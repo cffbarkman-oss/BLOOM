@@ -5,7 +5,7 @@ import { AccountDecodeError, decodeBondingCurve, decodeGlobalConfig } from "../s
 import { EventDecodeError, decodeCompleteEvent, decodeCreateEvent, decodePumpEvent, decodeTradeEvent } from "../src/events.js";
 import { decodePumpfunTransactionDetailed } from "../src/decode-transaction.js";
 import { quoteBuy } from "../src/curve.js";
-import type { VenuePause } from "../src/layout.js";
+import type { LayoutRead, VenuePause } from "../src/layout.js";
 import { DISCRIMINATORS } from "../src/programs.js";
 import { TRADE_CAPTURE, LAUNCH_CAPTURE } from "./fixtures.js";
 import { DRIFT_FIXTURES } from "./fixtures/decoder-drift.synthetic.js";
@@ -129,10 +129,29 @@ describe("synthetic pump.fun layout drift on the read path", () => {
     // It stays: a later read sharing the host's object is still refused, and nothing removed the entry.
     assert.throws(() => decodeBondingCurve(address, knownCurve, { network: "mainnet", pausedVenues }), refusal);
     assert.equal(pausedVenues.pumpswap, undefined);
-    // A drifted global account pauses the venue the same way, and an unstated network is mainnet.
+    // A drifted global account pauses the venue the same way.
     const fresh: { pumpfun?: VenuePause } = {};
-    assert.throws(() => decodeGlobalConfig(address, concatBytes(DRIFT_FIXTURES.newGlobal, unknownBytes), { pausedVenues: fresh }), refusal);
+    assert.throws(() => decodeGlobalConfig(address, concatBytes(DRIFT_FIXTURES.newGlobal, unknownBytes),
+      { network: "mainnet", pausedVenues: fresh }), refusal);
     assert.equal(fresh.pumpfun?.state, "unavailable");
+  });
+
+  // T3 decision t290 (13 Dec 2026): only an explicit "mainnet" takes the mainnet path.
+  it("a read context with no network, or an unknown one, never refuses or pauses", () => {
+    const driftedGlobal = concatBytes(DRIFT_FIXTURES.newGlobal, unknownBytes);
+    const unknown = ["testnet", "Mainnet", "mainnet-beta", "", null] as unknown as LayoutRead["network"][];
+    for (const network of [undefined, ...unknown]) {
+      for (const withKey of [false, true]) {
+        const pausedVenues: { pumpfun?: VenuePause } = {};
+        const read: LayoutRead = withKey ? { network, pausedVenues } : { pausedVenues };
+        const curve = decodeBondingCurve(address, driftedCurve, read);
+        assert.equal(curve.layout, "extended-unknown", String(network));
+        assert.ok(quoteBuy(curve, 1_000_000n).tokensOut > 0n);
+        assert.equal(decodeGlobalConfig(address, driftedGlobal, read).layout, "extended-unknown");
+        assert.deepEqual(pausedVenues, {});
+      }
+    }
+    assert.equal(decodeBondingCurve(address, driftedCurve, {}).layout, "extended-unknown");
   });
 
   it("a paused PumpSwap venue leaves pump.fun curves and quotes working", () => {

@@ -97,8 +97,9 @@ export interface IndexerOptions {
   onUnclassified?: (tx: RpcTransaction) => void;
   /**
    * Where these transactions were read. On "mainnet" an unknown layout pauses the venue; on devnet,
-   * localnet and synthetic data it is counted and flagged, and the known prefix stays indexed. Not
-   * stated is treated as mainnet: an unknown origin is no evidence that the data is not real.
+   * localnet and synthetic data it is counted and flagged, and the known prefix stays indexed. Only an
+   * explicit "mainnet" takes the mainnet path. A network that is not stated, or any other value (also
+   * one from untyped input), is never mainnet: it gets the devnet treatment and never pauses a venue.
    */
   network?: ReadNetwork;
   /**
@@ -164,7 +165,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     unverifiedMint: 0,
     extendedUnknown: {},
   };
-  const mainnet = (options.network ?? "mainnet") === "mainnet";
+  const mainnet = options.network === "mainnet";
   const paused = options.pausedVenues ?? {};
   let pause = mainnet ? paused[options.source] : undefined;
   const ready: { tx: RpcTransaction; trades: DecodedTrade[] }[] = [];

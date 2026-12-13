@@ -44,7 +44,9 @@ export interface VenuePause {
 export interface LayoutRead {
   /**
    * "mainnet" is the public read-only path a host opens only behind its BARK_MAINNET_READ=1 opt-in;
-   * this package reads no environment. Not stated is treated as mainnet.
+   * this package reads no environment. Only an explicit "mainnet" takes the mainnet path. A network
+   * that is not stated, or any other value (also one from untyped input), is never mainnet: it gets
+   * the devnet treatment and never refuses an account or pauses the venue.
    */
   readonly network?: "mainnet" | "devnet" | "localnet" | "synthetic";
   /**
@@ -57,7 +59,8 @@ export interface LayoutRead {
 /**
  * Applies the A8 rule to one decoded account. On the mainnet path a paused PumpSwap venue, or an
  * account longer than its decoder knows (which pauses the venue), is refused so that nothing prices
- * or quotes from it. Devnet, localnet and synthetic reads keep the decoded prefix and its layout flag.
+ * or quotes from it. Devnet, localnet and synthetic reads, and reads whose network is not stated or is
+ * any value other than "mainnet", keep the decoded prefix and its layout flag.
  * Without a read context nothing changes: callers that state no read path keep today's decode.
  */
 export function refuseChangedProgram(
@@ -66,7 +69,7 @@ export function refuseChangedProgram(
   address: string,
   refusal: (message: string) => Error,
 ): void {
-  if (read === undefined || (read.network ?? "mainnet") !== "mainnet") return;
+  if (read?.network !== "mainnet") return;
   const paused = read.pausedVenues;
   let pause = paused?.pumpswap;
   if (pause === undefined && layout === "extended-unknown") {

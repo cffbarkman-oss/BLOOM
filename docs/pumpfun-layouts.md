@@ -80,10 +80,14 @@ price and no amount: nothing is defaulted to 0, and it never reads as safe.
 
 The host states the network. "mainnet" means public read-only data read
 behind the `BARK_MAINNET_READ=1` opt-in. These packages read no environment.
-The indexer treats an unstated network as mainnet. The account decoders
-apply the rule only when they get a read context (`{ network, pausedVenues
-}`), and inside one an unstated network is mainnet. Without a read context
-an account decode is unchanged.
+Only an explicit `network: "mainnet"` takes the mainnet path. A network that
+is not stated, or any other value (also one from untyped input), is never
+mainnet: it gets the devnet treatment, so drift is counted and flagged and
+nothing is paused or refused (T3 decision t290, 13 Dec 2026: Bark is
+devnet-only until an outside audit). This holds for the indexer and for the
+account decoders, which apply the rule only when they get a read context
+(`{ network, pausedVenues }`). Without a read context an account decode is
+unchanged.
 
 ### How long a pause lasts and what lifts it
 
@@ -110,8 +114,10 @@ When a venue shows `unavailable: venue program changed`, or
 
 Wiring the runner, the CLI, the projection adapters and the health surface
 to pass `network` and one `pausedVenues` object, and to show the counter, is
-outside this item. Until then the runner's batches state no network, so the
-indexer treats them as mainnet and a pause covers each batch.
+outside this item (`decoders-01b-drift-host-wiring`). Until it lands the
+runner's batches state no network, so they are counted and flagged and never
+paused. That wiring must pass `network: "mainnet"` wherever the host reads
+mainnet behind `BARK_MAINNET_READ=1`; otherwise the A8 pause never fires.
 
 ## Block 0 extension fields (raw bytes only)
 

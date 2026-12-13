@@ -7,7 +7,7 @@ import { decodePumpswapTransaction } from "../src/decode-transaction.js";
 import { parseAmmTransaction } from "../src/parse.js";
 import { decodePumpswapMarkers } from "../src/markers.js";
 import { quoteBuy } from "../src/math.js";
-import type { UnknownTail, VenuePause } from "../src/layout.js";
+import type { LayoutRead, UnknownTail, VenuePause } from "../src/layout.js";
 import { DISCRIMINATORS } from "../src/programs.js";
 import { syntheticAmmTrace } from "./program-frame.synthetic.js";
 
@@ -172,7 +172,7 @@ describe("synthetic PumpSwap layout drift on the read path", () => {
     // The whole venue is paused: a known pool is refused, so no quote can be made from it.
     assert.throws(() => quoteBuy({ ...reserves, virtualQuote: decodePool(fixture.address, fixture.pool, read).virtualQuoteReserves },
       1_000_000n), refusal);
-    assert.throws(() => decodePool(fixture.address, baseline, { pausedVenues }), refusal);
+    assert.throws(() => decodePool(fixture.address, baseline, { network: "mainnet", pausedVenues }), refusal);
     assert.equal(pausedVenues.pumpfun, undefined);
   });
 
@@ -195,6 +195,22 @@ describe("synthetic PumpSwap layout drift on the read path", () => {
       assert.equal(decodePool(fixture.address, drifted, { network, pausedVenues }).layout, "extended-unknown");
       assert.deepEqual(pausedVenues, {});
     }
+  });
+
+  // T3 decision t290 (13 Dec 2026): only an explicit "mainnet" takes the mainnet path.
+  it("a read context with no network, or an unknown one, never refuses or pauses", () => {
+    const unknown = ["testnet", "Mainnet", "mainnet-beta", "", null] as unknown as LayoutRead["network"][];
+    for (const network of [undefined, ...unknown]) {
+      for (const withKey of [false, true]) {
+        const pausedVenues: { pumpswap?: VenuePause } = {};
+        const read: LayoutRead = withKey ? { network, pausedVenues } : { pausedVenues };
+        const pool = decodePool(fixture.address, drifted, read);
+        assert.equal(pool.layout, "extended-unknown", String(network));
+        assert.ok(quoteBuy({ ...reserves, virtualQuote: pool.virtualQuoteReserves }, 1_000_000n).baseOut > 0n);
+        assert.deepEqual(pausedVenues, {});
+      }
+    }
+    assert.equal(decodePool(fixture.address, drifted, {}).layout, "extended-unknown");
   });
 
   it("the paused state is never rendered as safe or as a zero", () => {

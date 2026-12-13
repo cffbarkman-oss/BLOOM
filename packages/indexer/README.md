@@ -13,7 +13,7 @@ The [package manifest](package.json) identifies the [public source entry](src/in
 
 Single-process reference transformation, not a complete observation source or finalized settlement proof. Confirmed and finalized tracks, unknown coverage and decode failures are distinct; host source wiring is separate from this package.
 
-`stats.extendedUnknown` counts unknown-layout events and accounts per venue on every network. On the mainnet read path (an unstated network counts as mainnet) one pauses the venue: none of its trades is indexed, and `venue` reports "unavailable: venue program changed" (owner pick A8; see [layout drift](../../docs/pumpfun-layouts.md)).
+`stats.extendedUnknown` counts unknown-layout events and accounts per venue on every network. On the mainnet read path (only an explicit `network: "mainnet"`; an unstated or unknown network is never mainnet and is only counted and flagged) one pauses the venue: none of its trades is indexed, and `venue` reports "unavailable: venue program changed" (owner pick A8; see [layout drift](../../docs/pumpfun-layouts.md)).
 
 Code written and tests passing are distinct from independent review and
 production readiness.

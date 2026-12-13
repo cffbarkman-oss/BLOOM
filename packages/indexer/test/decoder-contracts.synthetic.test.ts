@@ -159,12 +159,51 @@ describe("synthetic indexer layout drift on the read path", () => {
     assert.deepEqual(mainnet.stats.extendedUnknown, { pumpswap: { events: 1, accounts: 2 } });
   });
 
-  it("treats an unstated network as mainnet and counts the flags of a bare trade array", () => {
+  // T3 decision t290 (13 Dec 2026): an unstated or unknown network is never mainnet. Bark is devnet-only
+  // until an audit, so such a batch gets the devnet treatment: counted and flagged, never paused.
+  it("never treats an unstated network as mainnet: an unknown layout is counted and flagged, never paused", () => {
+    for (const network of [{}, { network: undefined }]) {
+      const pausedVenues: Paused = {};
+      const { events, stats, venue } = indexTransactions([at("known", 1), at("drift", 2)],
+        { source: "pumpfun", decode, pausedVenues, ...network });
+      assert.equal(events.length, 3);
+      assert.deepEqual(events.map(event => layoutOf(event.payload)), [undefined, "extended-unknown", "extended-unknown"]);
+      assert.deepEqual(stats.extendedUnknown, { pumpfun: { events: 2, accounts: 0 } });
+      assert.equal(stats.indexed, 2);
+      assert.deepEqual(stats.unclassifiedReasons, {});
+      assert.deepEqual(venue, { state: "observed" });
+      assert.deepEqual(pausedVenues, {});
+    }
+    // The flags of a bare trade array count the same way.
     const bare: TradeDecoder = () => [trade("sell", true)];
     const result = indexTransactions([at("drift-bare", 6)], { source: "pumpfun", decode: bare });
-    assert.deepEqual(result.events, []);
-    assert.deepEqual(result.venue, pauseAt("drift-bare", 6));
+    assert.equal(result.events.length, 1);
+    assert.deepEqual(result.venue, { state: "observed" });
     assert.deepEqual(result.stats.extendedUnknown, { pumpfun: { events: 1, accounts: 0 } });
+  });
+
+  it("never treats an unknown network value as mainnet, including one from untyped input", () => {
+    for (const value of ["testnet", "Mainnet", "MAINNET", " mainnet", "mainnet-beta", "", null, 1]) {
+      const pausedVenues: Paused = {};
+      const network = value as unknown as IndexerOptions["network"];
+      const { events, stats, venue } = indexTransactions([at("drift", 2)], { source: "pumpfun", decode, network, pausedVenues });
+      assert.equal(events.length, 2, String(value));
+      assert.deepEqual(stats.extendedUnknown, { pumpfun: { events: 2, accounts: 0 } });
+      assert.deepEqual(venue, { state: "observed" });
+      assert.deepEqual(pausedVenues, {});
+    }
+  });
+
+  it("only an explicit mainnet pauses; a later batch with no network neither adds nor applies a pause", () => {
+    const pausedVenues: Paused = {};
+    const mainnet = indexTransactions([at("drift", 2)], { source: "pumpfun", decode, network: "mainnet", pausedVenues });
+    assert.deepEqual(mainnet.venue, pauseAt("drift", 2));
+    assert.deepEqual(pausedVenues, { pumpfun: pauseAt("drift", 2) });
+    // A batch that states no network is off mainnet: it is indexed and flagged, and the pause is unchanged.
+    const unstated = indexTransactions([at("drift-later", 3)], { source: "pumpfun", decode, pausedVenues });
+    assert.equal(unstated.events.length, 2);
+    assert.deepEqual(unstated.venue, { state: "observed" });
+    assert.deepEqual(pausedVenues, { pumpfun: pauseAt("drift", 2) });
   });
 
   it("never renders the paused state as safe or as a zero", () => {
