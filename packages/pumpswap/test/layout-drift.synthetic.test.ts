@@ -6,7 +6,8 @@ import { decodeBuyEvent, decodeCreatePoolEvent, decodeSellEvent, decodeSwapEvent
 import { decodePumpswapTransaction } from "../src/decode-transaction.js";
 import { parseAmmTransaction } from "../src/parse.js";
 import { decodePumpswapMarkers } from "../src/markers.js";
-import type { UnknownTail } from "../src/layout.js";
+import { quoteBuy } from "../src/math.js";
+import type { UnknownTail, VenuePause } from "../src/layout.js";
 import { DISCRIMINATORS } from "../src/programs.js";
 import { syntheticAmmTrace } from "./program-frame.synthetic.js";
 
@@ -65,10 +66,15 @@ describe("synthetic PumpSwap layout drift", () => {
   it("synthetic PumpSwap Pool: exact prefix and observed/longer unknown tails", () => {
     assert.equal(decodePool(fixture.address, fixture.pool).poolBump, 51);
     assertDrift(fixture.pool, bytes => decodePool(fixture.address, bytes), "pool");
-    const extended = decodePool(fixture.address, concatBytes(fixture.pool, new Uint8Array(14)));
-    assert.equal(extended.layout, "extended-unknown");
-    assert.equal(extended.unknownTail?.length, 14);
-    assert.equal(extended.trailing.length, 14);
+    // rev11-003: the recorded 301-byte shape (14 zero bytes) is the known baseline, not drift.
+    const observed = decodePool(fixture.address, concatBytes(fixture.pool, new Uint8Array(14)));
+    assert.equal(observed.layout, "observed-unmapped");
+    assert.equal(observed.unknownTail?.length, 14);
+    assert.equal(observed.trailing.length, 14);
+    const written = new Uint8Array(14);
+    written[13] = 1;
+    assert.equal(decodePool(fixture.address, concatBytes(fixture.pool, written)).layout, "extended-unknown");
+    assert.equal(decodePool(fixture.address, concatBytes(fixture.pool, new Uint8Array(13))).layout, "extended-unknown");
     const longer = decodePool(fixture.address, concatBytes(fixture.pool, new Uint8Array(14), fixture.tail));
     assert.equal(longer.layout, "extended-unknown");
     assert.equal(longer.unknownTail?.length, 19);
@@ -116,5 +122,88 @@ describe("synthetic PumpSwap layout drift", () => {
     const marker = decodePumpswapMarkers({ meta: { err: null, logMessages: syntheticAmmTrace.frame(log(fixture.createPool)) } }).markers[0]!;
     assert.equal(marker.layout, "extended-unknown");
     assert.deepEqual(marker.unknownTail, expectedTail);
+  });
+});
+
+// Owner pick A8 (8 Dec 2026) and 6 Dec 2026 #4, on the synthetic records above.
+describe("synthetic PumpSwap layout drift on the read path", () => {
+  const SOL = "So11111111111111111111111111111111111111112";
+  const mintsForPool = () => ({ baseMint: fixture.address.toString(), quoteMint: SOL });
+  const line = (bytes: Uint8Array) => "Program data: " + Buffer.from(bytes).toString("base64");
+  const decodeLines = (...records: Uint8Array[]) => decodePumpswapTransaction(
+    { meta: { err: null, logMessages: syntheticAmmTrace.frame(...records.map(line)) } }, { mintsForPool });
+  const baseline = concatBytes(fixture.pool, new Uint8Array(14));
+  const drifted = concatBytes(fixture.pool, new Uint8Array(14), fixture.tail);
+  const refusal = (error: unknown) =>
+    error instanceof PoolDecodeError && error.message === "PumpSwap unavailable: venue program changed";
+  const reserves = { base: 1_000_000_000n, quote: 50_000_000_000n, virtualQuote: 0n };
+
+  it("counts an extended-unknown sell and buy, and a drifted create-pool event, off mainnet", () => {
+    const result = decodeLines(concatBytes(fixture.sell, fixture.tail), concatBytes(fixture.buy, fixture.tail),
+      concatBytes(fixture.createPool, fixture.tail));
+    assert.deepEqual(result.extendedUnknown, { events: 3 });
+    assert.deepEqual(result.trades.map(trade => [trade.side, trade.layout]),
+      [["sell", "extended-unknown"], ["buy", "extended-unknown"]]);
+    const known = decodeLines(fixture.sell, fixture.buy, fixture.createPool);
+    assert.deepEqual(known.extendedUnknown, { events: 0 });
+    assert.deepEqual(result.trades.map(trade => trade.price), known.trades.map(trade => trade.price));
+    // A swap whose pool is unknown is not a trade, but its drift still counts.
+    const unresolved = decodePumpswapTransaction({ meta: { err: null,
+      logMessages: syntheticAmmTrace.frame(line(concatBytes(fixture.sell, fixture.tail))) } }, { mintsForPool: () => undefined });
+    assert.equal(unresolved.unknownPools, 1);
+    assert.deepEqual(unresolved.extendedUnknown, { events: 1 });
+  });
+
+  it("on the mainnet read path a drifted pool pauses PumpSwap and the paused venue refuses a quote", () => {
+    const pausedVenues: { pumpfun?: VenuePause; pumpswap?: VenuePause } = {};
+    const read = { network: "mainnet", pausedVenues } as const;
+    // The recorded baseline shape does not pause.
+    const pool = decodePool(fixture.address, baseline, read);
+    assert.equal(pool.layout, "observed-unmapped");
+    assert.ok(quoteBuy({ ...reserves, virtualQuote: pool.virtualQuoteReserves }, 1_000_000n).baseOut > 0n);
+    assert.deepEqual(pausedVenues, {});
+    assert.throws(() => decodePool(fixture.address, drifted, read), refusal);
+    assert.deepEqual(pausedVenues.pumpswap, {
+      state: "unavailable",
+      reason: "venue-program-changed",
+      message: "unavailable: venue program changed",
+      evidence: { kind: "account", address: fixture.address.toBase58() },
+    });
+    // The whole venue is paused: a known pool is refused, so no quote can be made from it.
+    assert.throws(() => quoteBuy({ ...reserves, virtualQuote: decodePool(fixture.address, fixture.pool, read).virtualQuoteReserves },
+      1_000_000n), refusal);
+    assert.throws(() => decodePool(fixture.address, baseline, { pausedVenues }), refusal);
+    assert.equal(pausedVenues.pumpfun, undefined);
+  });
+
+  it("a paused pump.fun venue leaves PumpSwap pools and quotes working", () => {
+    const pumpfun: VenuePause = {
+      state: "unavailable",
+      reason: "venue-program-changed",
+      message: "unavailable: venue program changed",
+      evidence: { kind: "transaction", signature: "synthetic-pumpfun-signature", slot: 7 },
+    };
+    const pausedVenues = { pumpfun };
+    const pool = decodePool(fixture.address, baseline, { network: "mainnet", pausedVenues });
+    assert.ok(quoteBuy({ ...reserves, virtualQuote: pool.virtualQuoteReserves }, 1_000_000n).baseOut > 0n);
+    assert.deepEqual(pausedVenues, { pumpfun });
+  });
+
+  it("devnet, localnet and synthetic reads count and flag but never pause", () => {
+    for (const network of ["devnet", "localnet", "synthetic"] as const) {
+      const pausedVenues: { pumpswap?: VenuePause } = {};
+      assert.equal(decodePool(fixture.address, drifted, { network, pausedVenues }).layout, "extended-unknown");
+      assert.deepEqual(pausedVenues, {});
+    }
+  });
+
+  it("the paused state is never rendered as safe or as a zero", () => {
+    const pausedVenues: { pumpswap?: VenuePause } = {};
+    assert.throws(() => decodePool(fixture.address, drifted, { network: "mainnet", pausedVenues }), refusal);
+    const pause = pausedVenues.pumpswap;
+    assert.ok(pause !== undefined);
+    assert.doesNotMatch(JSON.stringify(pause), /safe|price|"0"|:0[,}]/i);
+    assert.notEqual(pause.state, "unknown");
+    assert.notEqual(pause.state, "observed");
   });
 });

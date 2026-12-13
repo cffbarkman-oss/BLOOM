@@ -36,6 +36,29 @@ interface TradeIdentity {
   /** The wallet that traded, when the program exposes it. */
   trader?: string;
   side?: "buy" | "sell";
+  /** Present when the decoded event had bytes past the layout its decoder knows. */
+  layout?: "extended-unknown";
+}
+
+/**
+ * Where a batch was read. "mainnet" is the public read-only path a host opens only behind its
+ * BARK_MAINNET_READ=1 opt-in. This package reads no environment, so the host says which path it is on.
+ */
+type ReadNetwork = "mainnet" | "devnet" | "localnet" | "synthetic";
+
+/**
+ * A venue paused because a decoder met a layout it does not know, which most likely means the venue
+ * program changed (owner decisions 6 Dec 2026 #4 and 8 Dec 2026 A8). A state, never a price or a 0.
+ * The venue account decoders take and write the same shape.
+ */
+interface VenuePause {
+  readonly state: "unavailable";
+  readonly reason: "venue-program-changed";
+  readonly message: "unavailable: venue program changed";
+  /** The first observation that showed the unknown layout. */
+  readonly evidence:
+    | { readonly kind: "transaction"; readonly signature: string; readonly slot: number }
+    | { readonly kind: "account"; readonly address: string };
 }
 
 /** Observed trades can retain activity when their quote asset is unknown.
@@ -58,6 +81,12 @@ export type DecodeOutcome = {
   version?: string;
   /** Why this transaction produced no trade, when the decoder can say. */
   reason?: string;
+  /**
+   * Events and accounts in this transaction whose layout is longer than the decoder knows
+   * ("extended-unknown"), including any that produced no trade. A trade that carries the layout is
+   * counted even when the decoder reports nothing here.
+   */
+  extendedUnknown?: { events?: number; accounts?: number };
 };
 export type TradeDecoder = (tx: RpcTransaction) => DecodedTrade[] | DecodeOutcome | null;
 
@@ -66,6 +95,19 @@ export interface IndexerOptions {
   decode: TradeDecoder;
   /** Called for every transaction the decoder could not classify, for observability. */
   onUnclassified?: (tx: RpcTransaction) => void;
+  /**
+   * Where these transactions were read. On "mainnet" an unknown layout pauses the venue; on devnet,
+   * localnet and synthetic data it is counted and flagged, and the known prefix stays indexed. Not
+   * stated is treated as mainnet: an unknown origin is no evidence that the data is not real.
+   */
+  network?: ReadNetwork;
+  /**
+   * Paused mainnet venues: one object for the life of the process, passed to every batch and to the
+   * venue account decoders. The indexer only ever adds a venue. Nothing in this package removes one,
+   * so a pause lasts until a reviewed decoder update ships and the process restarts. Without this
+   * object a pause covers the rest of the batch only.
+   */
+  pausedVenues?: { [venue in EventSource]?: VenuePause };
 }
 
 export interface IndexStats {
@@ -86,11 +128,21 @@ export interface IndexStats {
    * trades; counting it surfaces a decoder bug without pretending the check is precise.
    */
   unverifiedMint: number;
+  /**
+   * Events and accounts whose layout is longer than their decoder knows ("extended-unknown"), keyed
+   * by venue; empty when none. Counted on every network, including in batches a pause withholds.
+   */
+  extendedUnknown: Record<string, { events: number; accounts: number }>;
 }
 
 export interface IndexResult {
   events: EventEnvelope[];
   stats: IndexStats;
+  /**
+   * The venue on the mainnet path: "observed", or paused with "unavailable: venue program changed".
+   * Off mainnet it stays "observed"; drift shows in `stats.extendedUnknown` and on the trade payloads.
+   */
+  venue: { state: "observed" } | VenuePause;
 }
 
 /**
@@ -110,7 +162,12 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     deduped: 0,
     versions: {},
     unverifiedMint: 0,
+    extendedUnknown: {},
   };
+  const mainnet = (options.network ?? "mainnet") === "mainnet";
+  const paused = options.pausedVenues ?? {};
+  let pause = mainnet ? paused[options.source] : undefined;
+  const ready: { tx: RpcTransaction; trades: DecodedTrade[] }[] = [];
 
   for (const tx of transactions) {
     if (tx.meta === null || tx.meta === undefined) {
@@ -137,6 +194,21 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     if (version !== null) {
       stats.versions[version] = (stats.versions[version] ?? 0) + 1;
     }
+    const drift = layoutDrift(decoded, trades);
+    if (drift.events + drift.accounts > 0) {
+      const counted = stats.extendedUnknown[options.source] ??= { events: 0, accounts: 0 };
+      counted.events += drift.events;
+      counted.accounts += drift.accounts;
+      if (mainnet && pause === undefined) {
+        pause = {
+          state: "unavailable",
+          reason: "venue-program-changed",
+          message: "unavailable: venue program changed",
+          evidence: { kind: "transaction", signature: tx.signature, slot: tx.slot },
+        };
+        paused[options.source] = pause;
+      }
+    }
     if (trades !== null) {
       const keys = tx.transaction?.message?.accountKeys ?? [];
       if (keys.length > 0) {
@@ -152,7 +224,18 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
       options.onUnclassified?.(tx);
       continue;
     }
+    ready.push({ tx, trades });
+  }
 
+  for (const { tx, trades } of ready) {
+    if (pause !== undefined) {
+      // A changed program can also emit known-sized events whose meaning changed, and a batch is not
+      // in chain order, so a paused venue has no trade of the batch indexed or priced.
+      stats.unclassified += 1;
+      stats.unclassifiedReasons["venue-program-changed"] = (stats.unclassifiedReasons["venue-program-changed"] ?? 0) + 1;
+      options.onUnclassified?.(tx);
+      continue;
+    }
     const transactionIndex = transactionPosition(tx);
     trades.forEach((trade, index) => {
       events.push({
@@ -174,6 +257,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
           ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
           ...(trade.trader === undefined ? {} : { trader: trade.trader }),
           ...(trade.side === undefined ? {} : { side: trade.side }),
+          ...(trade.layout === "extended-unknown" ? { layout: trade.layout } : {}),
         },
       });
     });
@@ -182,5 +266,16 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
 
   const unique = dedupe(orderEvents(events));
   stats.deduped = events.length - unique.length;
-  return { events: unique, stats };
+  return { events: unique, stats, venue: pause ?? { state: "observed" } };
+}
+
+/** Unknown-layout events and accounts in one transaction. A flagged trade counts even when unreported. */
+function layoutDrift(decoded: ReturnType<TradeDecoder>, trades: DecodedTrade[] | null): { events: number; accounts: number } {
+  const reported = decoded !== null && !Array.isArray(decoded) ? decoded.extendedUnknown : undefined;
+  const flagged = trades === null ? 0 : trades.filter(trade => trade.layout === "extended-unknown").length;
+  return { events: Math.max(flagged, count(reported?.events)), accounts: count(reported?.accounts) };
+}
+
+function count(value: number | undefined): number {
+  return value !== undefined && Number.isSafeInteger(value) && value > 0 ? value : 0;
 }
