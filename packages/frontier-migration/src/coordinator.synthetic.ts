@@ -198,7 +198,10 @@ export class MigrationJournal {
         // An external result cannot close possible local exposure.
         if (receipt.actor === "external" && !external) {
           if (revision !== this.#entries.length) throw Error("journal conflict");
-          if (!this.#plan) {
+          // money-ledger-007: pin only a plan and fill that pass eligible and exactPlan. While the
+          // F4 fill is pending or absent the observation is recorded unpinned; the plan and fill
+          // are pinned at the first later step that validates them (the close below or a reserve).
+          if (!this.#plan && eligible(fill) && exactPlan(p,fill) && p.reserves[0].asset === binding.mint) {
             this.#plan = structuredClone(p);
             this.#fill = structuredClone(fill);
           }
@@ -219,6 +222,12 @@ export class MigrationJournal {
           if (reason) return reason;
         }
         cut("receipt");
+        if (!this.#plan) {
+          // An external observation recorded unpinned: denial() has now validated this plan and fill.
+          if (revision !== this.#entries.length) throw Error("journal conflict");
+          this.#plan = structuredClone(p);
+          this.#fill = structuredClone(fill);
+        }
         return append(receipt.outcome === "matched" ? "close" : "failure",node,receipt);
       }
       if (external || last === "uncertain") return "exposure-held";

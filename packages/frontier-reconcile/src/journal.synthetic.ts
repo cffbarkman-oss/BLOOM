@@ -125,6 +125,12 @@ export class Journal {
       ["incident","mismatch"].includes(e.decision.outcome) && affected(e.witness.movements).some(key => accounts.includes(key)));
   }
   #available(p: Intent) {
+    // money-ledger-008: the attempts this plan retries, nearest first, following retryOf links
+    // (bounded, so a malformed cycle ends). An earlier same-step attempt admits this plan only
+    // when it lies on this chain, is negatively resolved and has the same operation.
+    const chain: string[] = [];
+    for (let prior = p.retryOf; prior && !chain.includes(prior) && chain.length < this.#catalog.plans.length;
+      prior = this.#catalog.plans.find(q => q.id === prior)?.retryOf) chain.push(prior);
     return this.#catalog.plans.every(other => {
       if (other.id === p.id || !this.#phase(other.id)) return true;
       if (other.project === p.project && other.binding !== p.binding) return false;
@@ -133,7 +139,7 @@ export class Journal {
       if (other.project === p.project && other.step === p.step) {
         const distinctTrade = (p.step === "ordinary-buy" || p.step === "ordinary-sell") &&
           !!p.tradeIntent && !!other.tradeIntent && p.tradeIntent !== other.tradeIntent && p.request.operation !== other.request.operation;
-        if (!distinctTrade && (!negative || p.retryOf !== other.id || p.request.operation !== other.request.operation)) return false;
+        if (!distinctTrade && (!negative || !chain.includes(other.id) || p.request.operation !== other.request.operation)) return false;
       }
       return !this.#related(p,other) || negative || outcome === "matched";
     });
@@ -210,10 +216,18 @@ export class Journal {
     const p = this.#plan(id);
     const phase = this.#phase(id);
     if (phase === "no-dispatch") return this.status(id);
-    check(phase === "reserved" || phase === "prevented", "exposure cannot be excluded");
+    // money-ledger-009: an F3 reservation whose F4 "reserved" append was refused (for example
+    // authority changed during commitReservation) stays at "intent" with no exposure entry, so
+    // nothing was signed. It is released with the same zero-effect terminal. The terminal goes
+    // first here: an F3 store with no such reservation refuses it and the attempt stays at
+    // "intent", where reserve can still replay the identical request.
+    const unexposed = phase === "intent" && !this.#entries.some(e => e.id === id &&
+      (e.phase === "sign" || e.phase === "simulation" || e.phase === "send"));
+    check(phase === "reserved" || phase === "prevented" || unexposed, "exposure cannot be excluded");
     if (phase === "reserved") this.#append({ ...label,id,phase:"prevented" });
     this.store.reconcile({ synthetic:true,profile:"test",type:"terminal",operation:p.request.operation,key:p.request.idempotencyKey,
       outcome:"no-effect",actual:p.request.resources.map(r => ({ resource:r.resource,units:0n })) });
+    if (unexposed) this.#append({ ...label,id,phase:"prevented" });
     this.#append({ ...label,id,phase:"no-dispatch" });
     return this.status(id);
   }

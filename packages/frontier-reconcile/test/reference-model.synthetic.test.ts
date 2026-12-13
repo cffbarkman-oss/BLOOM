@@ -30,6 +30,13 @@ test("scheduled two-worker admissions preserve the shared effect fence through t
       assert.equal(ctx.store.posts.size,0);
       if (!disjoint) assert.equal(acks[1].status,"rejected");
       for (const p of order) assert.throws(() => ctx.journal.expose(p.id,"sign"));
+      // money-ledger-009: every committed F3 reservation is released with the zero-effect terminal, also one whose
+      // F4 "reserved" append was refused (authority revoked, or a stale writer after restart) and so stayed at intent.
+      for (const p of order) {
+        if (ctx.store.keys.has(p.request.idempotencyKey)) assert.equal(ctx.journal.preventDispatch(p.id).outcome,"proven-no-dispatch");
+        else assert.throws(() => ctx.journal.preventDispatch(p.id),/exposure cannot be excluded/);
+      }
+      assert.equal(ctx.store.posts.size,ctx.store.keys.size);
     }),{ seed,numRuns:1000 });
 });
 

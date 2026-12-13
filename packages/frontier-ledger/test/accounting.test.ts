@@ -163,6 +163,25 @@ test("§5a.3.3 complete token-time, same-period replay, reordered transfers and 
   empty.accrue(earning(13n));
   empty.close({ ...history, accounts: [history.accounts[3]], supply: 5n, transfers: [] });
   assert.deepEqual(empty.snapshot().lots.map(l => l.remaining), [exact(13n)]);
+  // money-ledger-010, owner decision Q10 (a) of 7 Dec 2026 23:15: a holder with no registered instruction keeps
+  // its exact share as a held lot bound to that owner; the rest is distributed and stays claimable.
+  const period = { ...history, supply: 10n, transfers: [], accounts: [
+    { id: "a", owner: "Alice", opening: 9n, closing: 9n }, { id: "d", owner: "Dave", opening: 1n, closing: 1n }] };
+  const unregistered = openSimulation(policy([direction("pool", 1000000n, "holder-pool")]), () => DAY);
+  unregistered.collect(collection(13n)); unregistered.accrue(earning(13n));
+  unregistered.close(period);
+  const split = unregistered.snapshot().lots;
+  assert.deepEqual(split.filter(l => l.instruction === "Alice").map(l => [l.purpose, l.earned]), [["holder", exact(117n, 10n)]]);
+  assert.deepEqual(split.filter(l => l.instruction === "Dave").map(l => [l.purpose, l.remaining]), [["pending", exact(13n, 10n)]]);
+  assert.equal(unregistered.canClaim(claim(1n, "Dave"), price, grant(claim(1n, "Dave"))), false);
+  unregistered.reserve(claim(11n), price, grant(claim(11n)));
+  assert.deepEqual(unregistered.snapshot().lots.find(l => l.instruction === "Dave")?.remaining, exact(13n, 10n));
+  // Two instructions for one owner stay ambiguous and refuse the close.
+  const twice = policy([direction("pool", 1000000n, "holder-pool")]);
+  const ambiguous = openSimulation({ ...twice, instructions: [...twice.instructions, { id: "Alice-2", beneficiary: "Alice",
+    destination: "dest-Alice-2" }] }, () => DAY);
+  ambiguous.collect(collection(13n)); ambiguous.accrue(earning(13n));
+  assert.throws(() => ambiguous.close(period), /unknown holder instruction/);
 });
 
 test("§5a.3.4 conservative price threshold and exclusive expiry", () => {
@@ -515,6 +534,21 @@ test("equivalent histories and replay preserve exact lot state, custody and one-
   assert.deepEqual(expected.lots.map(l => l.remaining), [exact(0n), exact(0n)]);
   assert.deepEqual(expected, run([1, 0, 1, 0]));
   assert.deepEqual(expected, run([0, 1]));
+  // money-ledger-006: the standalone head also commits to rights and to the hold, not only to custody movements.
+  const heads = [10n, 1000n].map(n => {
+    const s = openSimulation(policy(), () => 1n);
+    s.accrue(earning(n)); s.collect(collection(10n));
+    return s.snapshot().sourceJournalHead;
+  });
+  assert.notEqual(heads[0], heads[1]);
+  const held = openSimulation(policy(), () => 1n);
+  held.accrue(earning(10n)); held.collect(collection(10n));
+  const before = held.snapshot();
+  assert.equal(before.sourceJournalHead, heads[0]);
+  assert.throws(() => held.settle({ ...delivery(3n), claimKey: "never-reserved" }), /unexplained delivery/);
+  const after = held.snapshot();
+  assert.deepEqual([after.held, after.journal], [true, before.journal]);
+  assert.notEqual(after.sourceJournalHead, before.sourceJournalHead);
 });
 
 test("§5a.3.12 restore binds every complete frame to the acknowledged checkpoint", async () => {
