@@ -14,7 +14,7 @@ import { PublicKey } from "@bark/solana";
 
 export interface WalletAccount {
   address: string;
-  /** CAIP-2 style chain identifiers this account can sign for, e.g. solana:mainnet. */
+  /** CAIP-2 style chain identifiers this account can sign for, e.g. solana:devnet. */
   chains: string[];
 }
 
@@ -49,6 +49,16 @@ export const REQUIRED_FEATURES = [
   "solana:signTransaction",
 ] as const;
 
+/**
+ * Optional Wallet Standard features Bark knows how to use. Ranking counts only these: a feature
+ * string is self-declared, so a wallet cannot climb the list by advertising strings Bark ignores.
+ */
+const OPTIONAL_FEATURES: readonly string[] = [
+  "solana:signMessage",
+  "solana:signAndSendTransaction",
+  "solana:signIn",
+];
+
 export function validateWallet(wallet: WalletCapabilities): WalletError[] {
   const errors: WalletError[] = [];
   if (wallet.name.trim().length === 0) {
@@ -82,17 +92,25 @@ export interface Compatibility {
  *
  * A wallet can advertise a feature and still have no account on the chain Bark needs, so both are
  * checked: capability without an account is not compatibility.
+ *
+ * The chain has no default: the caller always names it (devnet comes first, and mainnet is out of
+ * scope until the outside audit). Without a named chain no account is usable.
  */
 export function checkCompatibility(
   wallet: WalletCapabilities,
-  chain = "solana:mainnet",
+  chain: string,
   required: readonly string[] = REQUIRED_FEATURES,
 ): Compatibility {
+  const named = typeof chain === "string" && chain.length > 0;
   const missing = required.filter((feature) => !wallet.features.includes(feature));
-  const usableAccounts = wallet.accounts.filter((account) => account.chains.includes(chain) && validAddress(account.address));
+  const usableAccounts = named
+    ? wallet.accounts.filter((account) => account.chains.includes(chain) && validAddress(account.address))
+    : [];
   const warnings: string[] = [];
 
-  if (usableAccounts.length === 0) {
+  if (!named) {
+    warnings.push("no chain was named, so no account can be used");
+  } else if (usableAccounts.length === 0) {
     warnings.push("wallet has no account on " + chain);
   }
   if (!wallet.features.includes("solana:signMessage")) {
@@ -108,34 +126,42 @@ export function checkCompatibility(
 }
 
 /**
- * Chooses among candidate wallets.
+ * Ranks the compatible wallets for the user to choose from. It never chooses one itself.
  *
- * Preference order is deliberate: the wallet the user chose last time, then the one with the most
- * of Bark's optional features, then alphabetical for determinism. A selection that changes between
- * renders is a bug users notice.
+ * A wallet's name and feature list are self-declared, so neither is a reason to connect without
+ * the user: a hostile extension can register the user's usual wallet name or list many features.
+ * The result is the ordered list of compatible wallets (empty when none is compatible); the user
+ * picks one, and that pick is the only selection.
+ *
+ * Order: the wallet the user chose last time, then the one with the most of Bark's known optional
+ * features, then alphabetical for determinism (a list that changes between renders is a bug users
+ * notice). The last choice is bound to the account address as well as the wallet name, and it moves
+ * a wallet to the top only when exactly one compatible wallet has that name and a usable account at
+ * that address; two wallets claiming the same name and address are ranked as if nothing was stored.
  */
 export function selectWallet(
   wallets: WalletCapabilities[],
-  preferred?: string,
-  chain = "solana:mainnet",
-): WalletCapabilities | null {
+  chain: string,
+  preferred?: { name: string; address: string },
+): WalletCapabilities[] {
   const compatible = wallets
     .map((wallet) => ({ wallet, check: checkCompatibility(wallet, chain) }))
-    .filter((entry) => entry.check.ok);
+    .filter((candidate) => candidate.check.ok)
+    .map((candidate) => ({
+      wallet: candidate.wallet,
+      optional: OPTIONAL_FEATURES.filter((feature) => candidate.wallet.features.includes(feature)).length,
+      matches: preferred !== undefined
+        && candidate.wallet.name === preferred.name
+        && candidate.check.usableAccounts.some((account) => account.address === preferred.address),
+    }));
 
-  if (compatible.length === 0) return null;
-
-  if (preferred !== undefined) {
-    const match = compatible.find((entry) => entry.wallet.name === preferred);
-    if (match !== undefined) return match.wallet;
-  }
+  const preferredOnly = compatible.filter((candidate) => candidate.matches).length === 1;
 
   compatible.sort((a, b) => {
-    const optionalA = a.wallet.features.filter((f) => !REQUIRED_FEATURES.includes(f as never)).length;
-    const optionalB = b.wallet.features.filter((f) => !REQUIRED_FEATURES.includes(f as never)).length;
-    if (optionalB !== optionalA) return optionalB - optionalA;
+    if (preferredOnly && a.matches !== b.matches) return a.matches ? -1 : 1;
+    if (b.optional !== a.optional) return b.optional - a.optional;
     return a.wallet.name.localeCompare(b.wallet.name);
   });
 
-  return compatible[0]!.wallet;
+  return compatible.map((candidate) => candidate.wallet);
 }
