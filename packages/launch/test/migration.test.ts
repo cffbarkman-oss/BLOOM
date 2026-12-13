@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ClaimLedger, type ClaimPolicy } from "../src/claims.js";
+import { routePayout, toClaimPolicies, type FeeRoute } from "../src/routes.js";
 import {
   planBalances,
   planMigration,
@@ -169,6 +171,95 @@ test("a split fee key requires both owners to have a share", () => {
   }
   assert.deepEqual(codes({ feeKeyOwner: "creator", surplusCreatorBps: 0, surplusProtocolBps: 10_000 }), []);
   assert.deepEqual(codes({ feeKeyOwner: "platform", surplusCreatorBps: 0, surplusProtocolBps: 10_000 }), []);
+
+  // Both zero-share sides of a split key next to each other (research-01, launch F5/S10): creator 0 is
+  // refused, protocol 0 is valid (N6, Z09). Both shares at 0 is refused for the unowned surplus and for
+  // the split key, and the plan names both reasons.
+  assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps: 0, surplusProtocolBps: 10_000 }), ["fee-key-split-without-platform-share"]);
+  assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps: 10_000, surplusProtocolBps: 0 }), []);
+  assert.deepEqual(codes({ feeKeyOwner: "split", surplusCreatorBps: 0, surplusProtocolBps: 0 }), ["surplus-split-not-whole", "fee-key-split-without-platform-share"]);
+  assert.throws(() => planMigration({ quoteReserveLamports: 2n, thresholdLamports: 1n, leftoverBase: 0n, poolBase: 0n },
+    config({ feeKeyOwner: "split", surplusCreatorBps: 0, surplusProtocolBps: 0 })), /surplus-split-not-whole: .*; fee-key-split-without-platform-share: /);
+  for (const feeKeyOwner of ["creator", "platform"] as const) {
+    assert.deepEqual(codes({ feeKeyOwner, surplusCreatorBps: 0, surplusProtocolBps: 0 }), ["surplus-split-not-whole"], feeKeyOwner);
+  }
+
+  // Migration-to-claim ownership fixture (research-01, launch F5/S10). Synthetic and test-side only.
+  // characterization, not qualification: research-01 launch F5 (no package function carries a migration
+  // plan, or plan.lock.feeKeyOwner, into claim policies). The fixture declares, before launch, the
+  // surplus buckets with the policies of the matching routes, and the locked position's fee stream in
+  // the liquidity bucket with the policy of the fee-key owner: the creator's for a creator key, the
+  // protocol's for a platform key. A split key names two owners and a ClaimPolicy holds one claimer, so
+  // the fixture has no policy for it. What it shows: the creator's pre-graduation fees stay bound to the
+  // creator's account whoever owns the fee key, the surplus is paid only where the plan says, and no
+  // declaration at migration moves an accrued bucket (the Raydium 2026-08-17 lesson in migration.ts).
+  const CREATOR = "CreatorWallet";
+  const TREASURY = "ProtocolTreasury";
+  const table: FeeRoute[] = [
+    { id: "protocol", bps: 5_000, destination: { kind: "wallet", address: TREASURY }, permissionless: false, bucket: "protocol" },
+    { id: "creator", bps: 5_000, destination: { kind: "wallet", address: CREATOR }, permissionless: true, bucket: "creator" },
+  ];
+  const owners = toClaimPolicies(table);
+  const creatorPolicy = owners.get("creator")!;
+  const platformPolicy = owners.get("protocol")!;
+  const graduation = { quoteReserveLamports: 85_000_001_001n, thresholdLamports: 85_000_000_000n, leftoverBase: 123_456n, poolBase: 0n };
+  const shares = [
+    { surplusCreatorBps: 5_000, surplusProtocolBps: 5_000, surplus: { surplus: 1_001n, creator: 500n, protocol: 501n, dust: 1n, creatorCarry: 5_000n } },
+    { surplusCreatorBps: 10_000, surplusProtocolBps: 0, surplus: { surplus: 1_001n, creator: 1_001n, protocol: 0n, dust: 0n, creatorCarry: 0n } },
+  ];
+  for (const feeKeyOwner of ["creator", "platform", "split"] as const) {
+    for (const share of shares) {
+      const label = feeKeyOwner + " " + share.surplusCreatorBps;
+      const keyPolicy: ClaimPolicy | undefined = feeKeyOwner === "creator" ? creatorPolicy : feeKeyOwner === "platform" ? platformPolicy : undefined;
+      const ledger = new ClaimLedger();
+      for (const [bucket, policy] of owners) ledger.setPolicy(bucket, policy);
+      ledger.setPolicy("surplusCreator", creatorPolicy);
+      ledger.setPolicy("surplusProtocol", platformPolicy);
+      if (keyPolicy !== undefined) ledger.setPolicy("liquidity", keyPolicy);
+      // Curve trading before graduation: 1,001 + 7 + 250,000 split 50/50, the odd units to the protocol.
+      for (const fee of [1_001n, 7n, 250_000n]) for (const row of routePayout(fee, table)) ledger.accrue(row.id, row.amount);
+      assert.equal(ledger.balance("creator"), 125_503n, label);
+      assert.equal(ledger.balance("protocol"), 125_505n, label);
+      assert.deepEqual(ledger.claim("creator", CREATOR, CREATOR, 100_000n), { ok: true, amount: 100_000n }, label);
+      // Graduation.
+      const migration = planMigration(graduation, config({ feeKeyOwner, surplusCreatorBps: share.surplusCreatorBps, surplusProtocolBps: share.surplusProtocolBps }));
+      assert.equal(planBalances(migration, graduation), true, label);
+      assert.equal(migration.lock.feeKeyOwner, feeKeyOwner, label);
+      assert.deepEqual(migration.surplus, share.surplus, label);
+      ledger.accrue("surplusCreator", migration.surplus.creator);
+      ledger.accrue("surplusProtocol", migration.surplus.protocol);
+      // Whoever owns the fee key, the platform cannot be declared owner of the creator's accrued buckets,
+      // nor collect them into the treasury; the creator cannot collect the protocol's.
+      for (const bucket of ["creator", "surplusCreator"] as const) {
+        assert.throws(() => ledger.setPolicy(bucket, platformPolicy), /cannot change after funds have accrued/, label + " " + bucket);
+        assert.deepEqual(ledger.claim(bucket, TREASURY, TREASURY), { ok: false, reason: "destination-not-canonical" }, label + " " + bucket);
+      }
+      assert.throws(() => ledger.setPolicy("protocol", creatorPolicy), /cannot change after funds have accrued/, label);
+      for (const bucket of ["protocol", "surplusProtocol"] as const) {
+        assert.deepEqual(ledger.claim(bucket, CREATOR, TREASURY), { ok: false, reason: "not-authorized" }, label + " " + bucket);
+        assert.deepEqual(ledger.claim(bucket, CREATOR, CREATOR), { ok: false, reason: "not-authorized" }, label + " " + bucket);
+      }
+      // The fee stream after graduation goes to the fee-key owner's account and to no one else's.
+      if (keyPolicy !== undefined) {
+        const otherPolicy = keyPolicy === creatorPolicy ? platformPolicy : creatorPolicy;
+        ledger.accrue("liquidity", 42n);
+        assert.throws(() => ledger.setPolicy("liquidity", otherPolicy), /cannot change after funds have accrued/, label);
+        assert.deepEqual(ledger.claim("liquidity", otherPolicy.claimer, otherPolicy.canonicalDestination),
+          { ok: false, reason: keyPolicy.permissionless ? "destination-not-canonical" : "not-authorized" }, label);
+        assert.deepEqual(ledger.claim("liquidity", keyPolicy.claimer, keyPolicy.canonicalDestination), { ok: true, amount: 42n }, label);
+      } else {
+        assert.deepEqual(ledger.claim("liquidity", CREATOR, CREATOR), { ok: false, reason: "unknown-bucket" }, label);
+      }
+      // Each side is then paid what it earned before and at graduation, into its own account.
+      assert.deepEqual(ledger.claim("creator", "AnyPayer", CREATOR), { ok: true, amount: 25_503n }, label);
+      assert.deepEqual(ledger.claim("surplusCreator", "AnyPayer", CREATOR), { ok: true, amount: share.surplus.creator }, label);
+      assert.deepEqual(ledger.claim("protocol", TREASURY, TREASURY), { ok: true, amount: 125_505n }, label);
+      assert.deepEqual(ledger.claim("surplusProtocol", TREASURY, TREASURY), share.surplus.protocol > 0n
+        ? { ok: true, amount: share.surplus.protocol }
+        : { ok: false, reason: "non-positive-amount" }, label);
+      assert.equal(ledger.total(), 0n, label);
+    }
+  }
 });
 
 test("an invalid config refuses to produce a plan at all", () => {
