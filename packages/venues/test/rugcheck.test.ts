@@ -254,6 +254,46 @@ test("placeholders, zero defaults and inexact numbers stay unknown, never revoke
   ]);
   undated.lockers = { only: { unlockDate: 1_893_456_000 } };
   assert.deepEqual(decode(undated).providerView.lockers, unknown("lockers", "ambiguous"));
+
+  // An empty default mint record (an unread mint) is no evidence: its nulls are not revoked
+  // authorities and its zeros are not a supply or decimals.
+  const blank = fixture();
+  blank.token = { mintAuthority: null, supply: 0, decimals: 0, isInitialized: false, freezeAuthority: null };
+  const mintFacts = (payload: Record<string, unknown>) => {
+    const facts = decode(payload).facts;
+    return [facts.mintAuthority, facts.freezeAuthority, facts.supply, facts.decimals];
+  };
+  const allAmbiguous = [
+    unknown("token.mintAuthority", "ambiguous"),
+    unknown("token.freezeAuthority", "ambiguous"),
+    unknown("token.supply", "ambiguous"),
+    unknown("token.decimals", "ambiguous"),
+  ];
+  assert.deepEqual(mintFacts(blank), allAmbiguous);
+  // Only an explicit isInitialized: true reads the record; a missing or non-boolean flag does not.
+  for (const flagValue of [undefined, null, "true", 1]) {
+    const unflagged = fixture();
+    const record = unflagged.token as Record<string, unknown>;
+    if (flagValue === undefined) delete record.isInitialized;
+    else record.isInitialized = flagValue;
+    assert.deepEqual(mintFacts(unflagged), allAmbiguous);
+  }
+  // An absent key is still missing, not ambiguous.
+  blank.token = { isInitialized: false };
+  assert.deepEqual(mintFacts(blank), [
+    unknown("token.mintAuthority", "field-missing"),
+    unknown("token.freezeAuthority", "field-missing"),
+    unknown("token.supply", "field-missing"),
+    unknown("token.decimals", "field-missing"),
+  ]);
+  // The same values in an initialised record are read as sent.
+  blank.token = { mintAuthority: null, supply: 0, decimals: 0, isInitialized: true, freezeAuthority: null };
+  assert.deepEqual(mintFacts(blank), [
+    { status: "observed", field: "token.mintAuthority", value: { kind: "revoked" } },
+    { status: "observed", field: "token.freezeAuthority", value: { kind: "revoked" } },
+    { status: "observed", field: "token.supply", value: 0n },
+    { status: "observed", field: "token.decimals", value: 0 },
+  ]);
 });
 
 test("missing sections stay unknown per field and no score is invented", () => {

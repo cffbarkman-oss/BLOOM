@@ -286,11 +286,12 @@ export function decodeRugCheckReport(mint: string, payload: unknown, fetchedAt: 
     facts: {
       tokenProgram,
       // `token` is the decoded mint account. A JSON null authority is the on-chain "none"; the live
-      // check raised no mismatch for these fields. The top-level duplicates are not read.
-      mintAuthority: fact("token.mintAuthority", pick(token, "mintAuthority"), authority),
-      freezeAuthority: fact("token.freezeAuthority", pick(token, "freezeAuthority"), authority),
-      supply: fact("token.supply", pick(token, "supply"), exactU64),
-      decimals: fact("token.decimals", pick(token, "decimals"), tokenDecimals),
+      // check raised no mismatch for these fields. The top-level duplicates are not read. Only a
+      // record with `isInitialized: true` is a read mint (see pickMint).
+      mintAuthority: fact("token.mintAuthority", pickMint(token, "mintAuthority"), authority),
+      freezeAuthority: fact("token.freezeAuthority", pickMint(token, "freezeAuthority"), authority),
+      supply: fact("token.supply", pickMint(token, "supply"), exactU64),
+      decimals: fact("token.decimals", pickMint(token, "decimals"), tokenDecimals),
       transferFee: transferFeeFact(payload, tokenProgram),
       metadataMutable: fact("tokenMeta.mutable", pick(metadata, "mutable"), flag),
       metadataUpdateAuthority: fact("tokenMeta.updateAuthority", pick(metadata, "updateAuthority"), address),
@@ -359,6 +360,21 @@ function pick(parent: unknown, key: string): unknown {
   if (parent === undefined) return undefined;
   if (!isRecord(parent)) return NOT_AN_OBJECT;
   return Object.hasOwn(parent, key) ? parent[key] : undefined;
+}
+
+/** Marks a field of a mint record that does not say `isInitialized: true`: ambiguous, not missing. */
+const NOT_INITIALIZED: unique symbol = Symbol("mint not initialized");
+
+/**
+ * A field of the decoded mint record, read only when the record says `isInitialized: true`. Every
+ * real mint account is initialised. An empty default record (null authorities, supply 0, decimals 0,
+ * `isInitialized: false` or no flag) is what an unread mint looks like, so its null authorities are
+ * never "revoked" and its zeros never a supply: each present field is ambiguous, an absent one missing.
+ */
+function pickMint(token: unknown, key: string): unknown {
+  const value = pick(token, key);
+  if (value === undefined || value === NOT_AN_OBJECT) return value;
+  return isRecord(token) && token.isInitialized === true ? value : NOT_INITIALIZED;
 }
 
 function nullAsMissing(value: unknown): unknown {
