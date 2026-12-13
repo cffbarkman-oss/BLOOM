@@ -151,7 +151,7 @@ async function launch(binary: string, fixture: Fixture, budget: Budget): Promise
       mkdirSync(out, {recursive:true});
       if (realpathSync(out) !== out) throw Error("Controller build directory redirected");
       build = mkdtempSync(join(out, "run-"));
-      await buildFixture(join(source, "build.localnet.sh"), build, budget.buildMs);
+      await buildFixture(join(source, "build.localnet.sh"), build, budget.buildMs, abort => { terminate = abort; });
       if (fixture.controller) {
         elf = join(build, "controller.localnet.so");
         args.push("--upgradeable-program", address(fixture.controller.program), elf, address(fixture.controller.authority));
@@ -295,12 +295,15 @@ async function bindLoopback(server: Server, choices = Array.from({length: 8}, ()
   }
   throw new ToolchainUnavailable(["loopback RPC port unavailable after " + choices.length + " attempts"]);
 }
-// The build runs in its own process group, so a timeout also stops the compiler and linker.
-function buildFixture(script: string, out: string, ms: number) {
-  return new Promise<void>((resolve, reject) => {
-    const child = spawn("bash", [script, out], {detached:true, stdio:["ignore","ignore","inherit"]});
-    let expired = false;
-    const timer = setTimeout(() => { expired = true; killGroup(child.pid); }, ms);
+// The build runs in its own process group, so a timeout also stops the compiler and linker. Its
+// own group keeps a terminal's Ctrl-C from reaching it, so `setAbort` gets the group kill at spawn
+// and undefined once the build ends: launch() keeps it as `terminate`, and stop(), run by the
+// SIGINT and SIGTERM handlers too, ends a running build before it removes the build folder.
+function buildFixture(script: string, out: string, ms: number, setAbort: (abort?: () => Promise<void>) => void) {
+  const child = spawn("bash", [script, out], {detached:true, stdio:["ignore","ignore","inherit"]});
+  let expired = false;
+  const timer = setTimeout(() => { expired = true; killGroup(child.pid); }, ms);
+  const done = new Promise<void>((resolve, reject) => {
     child.once("error", error => { clearTimeout(timer); reject(error); });
     child.once("close", code => {
       clearTimeout(timer);
@@ -309,6 +312,8 @@ function buildFixture(script: string, out: string, ms: number) {
       else reject(Error("Fixture program build failed (" + (code ?? "signal") + ")"));
     });
   });
+  setAbort(async () => { killGroup(child.pid); await done.catch(() => undefined); });
+  return done.finally(() => setAbort(undefined));
 }
 function killGroup(pid: number | undefined) {
   if (!pid) return;

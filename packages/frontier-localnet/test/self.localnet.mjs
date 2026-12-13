@@ -15,6 +15,7 @@ import { findValidator, signer, start, ToolchainUnavailable } from "@bark/fronti
 // "blocked: toolchain <kind>: <reasons>"; any other code is a failed check, including a toolchain
 // refusal after a first session ran. `--probe` only starts and stops one session (see exitChecks).
 const probeOnly = process.argv[2] === "--probe";
+const harness = import.meta.resolve("@bark/frontier-localnet/test");
 let session, ran = false;
 try {
   if (!probeOnly) exitChecks();
@@ -38,7 +39,7 @@ try {
     await orphanCheck();
     await buildCheck();
     console.log(JSON.stringify({...evidence, fundedGenesis:first, resetVerified:true,
-      hardeningVerified:["typed-exit","budgets","bind-retry","orphan-watchdog","build-timeout"]}));
+      hardeningVerified:["typed-exit","budgets","bind-retry","orphan-watchdog","build-timeout","build-stop"]}));
   }
 } catch (error) {
   if (ran || !(error instanceof ToolchainUnavailable)) throw error;
@@ -131,7 +132,6 @@ async function bindChecks() {
 // validator. The killed harness never removes its session folder (ledger, relay socket), so the
 // check removes it, found from the relay's working directory, never by listing the shared tmp.
 async function orphanCheck() {
-  const harness = import.meta.resolve("@bark/frontier-localnet/test");
   const holder = spawn(process.execPath, ["--input-type=module", "-e", "const session = await (await import(" +
     JSON.stringify(harness) + ")).start(); console.log(session.port); setInterval(() => {}, 1 << 30);"],
     {stdio:["ignore","pipe","inherit"]});
@@ -151,7 +151,10 @@ async function orphanCheck() {
   }
 }
 
-// A build over its budget is stopped and its output directory removed; no validator starts.
+// A build over its budget is stopped and its output directory removed; no validator starts. A
+// harness stopped by SIGTERM mid-build ends the build's whole process group too: the build has
+// its own group, so nothing else would reach it. That holder's LLVM directory (SBF_LLVM_BIN, set
+// in the holder itself) has a FIFO named clang, so the build waits in its pin check until killed.
 async function buildCheck() {
   const out = fileURLToPath(new URL("../../../programs/bark-wallet-receipt/dist/", import.meta.url));
   const runs = () => existsSync(out) ? readdirSync(out).filter(name => name.startsWith("run-")) : [];
@@ -159,6 +162,28 @@ async function buildCheck() {
   await assert.rejects(start({walletReceipt:true}, {buildMs:1}), /Fixture program build exceeded 1 ms/);
   assert.deepEqual(runs(), before);
   assert.deepEqual(descendants(process.pid), []);
+  const llvm = mkdtempSync(join(tmpdir(), "bark-localnet-llvm-"));
+  let holder, tree = [];
+  try {
+    assert.equal(spawnSync("mkfifo", [join(llvm, "clang")]).status, 0, "mkfifo failed");
+    holder = spawn(process.execPath, ["--input-type=module", "-e", "process.env.SBF_LLVM_BIN = process.argv[1]; (await import(" +
+      JSON.stringify(harness) + ")).start({walletReceipt:true}).catch(error => { process.exitCode = 3; console.error(String(error)); });",
+      llvm], {stdio:["ignore","ignore","inherit"]});
+    const ended = () => holder.exitCode !== null || holder.signalCode !== null;
+    await until(() => ended() || (tree = descendants(holder.pid)).some(pid => comm(pid) === "sha256sum"),
+      "the build never reached its pin check", 60_000);
+    assert.ok(!ended(), "the holder exited (" + (holder.exitCode ?? holder.signalCode) + ") before its build waited");
+    holder.kill("SIGTERM");
+    await until(ended, "the SIGTERMed holder did not exit", 20_000);
+    assert.equal(holder.exitCode, 143);
+    await until(() => tree.every(pid => !alive(pid)), "the build outlived its SIGTERMed harness");
+    tree = [];
+    assert.deepEqual(runs(), before);
+  } finally {
+    holder?.kill("SIGKILL");
+    for (const pid of tree) try { process.kill(pid, "SIGKILL"); } catch { /* already gone */ }
+    rmSync(llvm, {recursive:true, force:true});
+  }
 }
 
 function listen() {
@@ -180,6 +205,13 @@ function descendants(root) {
     found.push(...level);
   }
   return found;
+}
+function comm(pid) {
+  try {
+    return readFileSync("/proc/" + pid + "/comm", "utf8").trim();
+  } catch {
+    return undefined;
+  }
 }
 function alive(pid) {
   const fields = stat(String(pid));
