@@ -45,7 +45,7 @@ test("a signed claim verifies against its own creator", () => {
   assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: "" }), { valid: false, reason: "wrong-creator" });
 });
 
-test("tampering with any signed field breaks verification", () => {
+test("tampering with any signed field breaks verification", async (t) => {
   const signed = signClaim(claim(), SEED);
   assert.deepEqual(verifyClaim({ ...signed, name: "Bonk2" }, { now: NOW }), {
     valid: false,
@@ -54,6 +54,18 @@ test("tampering with any signed field breaks verification", () => {
   assert.deepEqual(verifyClaim({ ...signed, signedAt: NOW - 50 }, { now: NOW }), {
     valid: false,
     reason: "bad-signature",
+  });
+
+  await t.test("CLAUDE-wallet-authority-005: any version but 1 is refused, even when it is the version that was signed", () => {
+    for (const version of [99, 0, 2, -1, 1.5, "1", true, null, undefined]) {
+      // signed with that version, by the pinned creator, in date: only the version check can refuse it
+      const other = signClaim(claim({ version: version as never }), SEED);
+      assert.deepEqual(verifyClaim(other, { now: NOW, expectedCreator: other.creator }), {
+        valid: false,
+        reason: "unsupported-version",
+      }, "version " + String(version));
+    }
+    assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: signed.creator }), { valid: true });
   });
 });
 
@@ -151,15 +163,56 @@ test("pinning the expected creator refuses a valid claim by someone else", () =>
   assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: signed.creator }), { valid: true });
 });
 
-test("expiry and future dating are separate failures", () => {
+test("expiry and future dating are separate failures", async (t) => {
   const old = signClaim(claim({ signedAt: NOW - 400 * 86_400 }), SEED);
   assert.deepEqual(verifyClaim(old, { now: NOW }), { valid: false, reason: "expired" });
 
   const future = signClaim(claim({ signedAt: NOW + 3_600 }), SEED);
   assert.deepEqual(verifyClaim(future, { now: NOW }), { valid: false, reason: "future-dated" });
+
+  const FIFTY_YEARS = 50 * 365 * 86_400;
+
+  await t.test("CLAUDE-wallet-authority-005: a signedAt that is not whole seconds does not make a claim last for ever", () => {
+    // Both staleness comparisons are false for NaN, so each of these used to verify fifty years on.
+    for (const signedAt of [NaN, "never", undefined, null, Infinity, -Infinity, NOW + 0.5, -1, String(NOW)]) {
+      const timeless = signClaim(claim({ signedAt: signedAt as never }), SEED);
+      for (const now of [NOW, NOW + FIFTY_YEARS]) {
+        assert.deepEqual(verifyClaim(timeless, { now, expectedCreator: timeless.creator }), {
+          valid: false,
+          reason: "missing-field",
+        }, "signedAt " + String(signedAt));
+      }
+    }
+  });
+
+  await t.test("CLAUDE-wallet-authority-005: a clock or age limit that is not whole seconds is refused, not read as no limit", () => {
+    const fresh = signClaim(claim(), SEED);
+    const pin = { expectedCreator: fresh.creator };
+    const refused = { valid: false, reason: "invalid-clock" };
+    for (const now of [NaN, undefined, null, Infinity, -1, NOW + 0.5, String(NOW)]) {
+      // the 400-day-old claim used to pass as in date, because `NaN - signedAt > maxAge` is false
+      assert.deepEqual(verifyClaim(old, { ...pin, now: now as never }), refused, "now " + String(now));
+      assert.deepEqual(verifyClaim(fresh, { ...pin, now: now as never }), refused, "now " + String(now));
+    }
+    for (const maxAgeSeconds of [NaN, Infinity, -1, 0.5, "10", null]) {
+      assert.deepEqual(verifyClaim(old, { ...pin, now: NOW, maxAgeSeconds: maxAgeSeconds as never }), refused,
+        "maxAgeSeconds " + String(maxAgeSeconds));
+      assert.deepEqual(verifyClaim(fresh, { ...pin, now: NOW, maxAgeSeconds: maxAgeSeconds as never }), refused);
+    }
+    for (const options of [null, {}, 7]) {
+      assert.deepEqual(verifyClaim(fresh, options as never), refused);
+    }
+    // whole seconds still decide: the limit is inclusive, zero is a limit, and an absent one is a year
+    assert.deepEqual(verifyClaim(fresh, { ...pin, now: NOW, maxAgeSeconds: 100 }), { valid: true });
+    assert.deepEqual(verifyClaim(fresh, { ...pin, now: NOW, maxAgeSeconds: 99 }), { valid: false, reason: "expired" });
+    assert.deepEqual(verifyClaim(fresh, { ...pin, now: NOW, maxAgeSeconds: 0 }), { valid: false, reason: "expired" });
+    assert.deepEqual(verifyClaim(fresh, { ...pin, now: NOW - 100, maxAgeSeconds: 0 }), { valid: true });
+    assert.deepEqual(verifyClaim(fresh, { ...pin, now: NOW + 365 * 86_400 - 100 }), { valid: true });
+    assert.deepEqual(verifyClaim(fresh, { ...pin, now: NOW + 365 * 86_400 - 99 }), { valid: false, reason: "expired" });
+  });
 });
 
-test("a malformed or missing signature is named, not silently invalid", () => {
+test("a malformed or missing signature is named, not silently invalid", async (t) => {
   const signed = signClaim(claim(), SEED);
   assert.deepEqual(verifyClaim({ ...signed, signature: "short" }, { now: NOW }), {
     valid: false,
@@ -168,6 +221,61 @@ test("a malformed or missing signature is named, not silently invalid", () => {
   assert.deepEqual(verifyClaim({ ...signed, name: "" }, { now: NOW }), {
     valid: false,
     reason: "missing-field",
+  });
+  const pinned = { now: NOW, expectedCreator: signed.creator };
+
+  await t.test("CLAUDE-wallet-authority-005: a missing or mistyped field returns a reason instead of throwing", () => {
+    // a missing mint or signature used to throw a TypeError
+    const missing = { valid: false, reason: "missing-field" };
+    for (const field of ["mint", "creator", "name", "symbol", "signedAt", "signature"] as const) {
+      for (const value of [undefined, null]) {
+        assert.deepEqual(verifyClaim({ ...signed, [field]: value } as never, pinned), missing, field + " " + String(value));
+      }
+    }
+    for (const field of ["mint", "creator", "name", "symbol", "website"] as const) {
+      for (const value of [7, {}, ["x"], true]) {
+        assert.deepEqual(verifyClaim({ ...signed, [field]: value } as never, pinned), missing, field + " " + JSON.stringify(value));
+      }
+    }
+    for (const entry of [null, undefined, 7, "claim", []]) {
+      assert.deepEqual(verifyClaim(entry as never, pinned), missing);
+    }
+    for (const signature of [7, {}, ["x"], true, ""]) {
+      assert.deepEqual(verifyClaim({ ...signed, signature } as never, pinned), { valid: false, reason: "malformed-signature" });
+    }
+    // an absent website is still a valid claim, and a present one is signed
+    assert.deepEqual(verifyClaim(signed, pinned), { valid: true });
+    const withSite = signClaim(claim({ website: "https://example.invalid" }), SEED);
+    assert.deepEqual(verifyClaim(withSite, pinned), { valid: true });
+    assert.deepEqual(verifyClaim({ ...withSite, website: undefined }, pinned), { valid: false, reason: "bad-signature" });
+  });
+
+  await t.test("CLAUDE-wallet-authority-005: only the canonical base64 of the signature is accepted", () => {
+    const good = signed.signature;
+    assert.equal(good.length, 88);
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    // The last character before the padding carries two bits of the signature and four unused bits.
+    const lastIndex = ALPHABET.indexOf(good[85] as string);
+    assert.equal(lastIndex % 16, 0, "the canonical form leaves the unused bits zero");
+    const variants = [
+      good.slice(0, -2), // no padding
+      good.slice(0, -1), // half the padding
+      good + "=", // extra padding
+      good + "AAAA", // more characters after the padding
+      good.slice(0, 40) + "\n" + good.slice(40), // a line break, as wrapped base64 has
+      " " + good,
+      good.slice(0, 40) + "!" + good.slice(40), // a character outside the alphabet
+      good.replaceAll("+", "-").replaceAll("/", "_") + ".", // the URL-safe alphabet and a trailing dot
+      good.slice(0, 85) + ALPHABET[lastIndex + 1] + good.slice(86), // the unused bits set
+    ];
+    for (const variant of variants) {
+      assert.notEqual(variant, good);
+      // The lenient decoder reads every one of them as the same 64 bytes, so each used to verify.
+      assert.deepEqual(Buffer.from(variant, "base64"), Buffer.from(good, "base64"), JSON.stringify(variant));
+      assert.deepEqual(verifyClaim({ ...signed, signature: variant }, pinned), { valid: false, reason: "malformed-signature" },
+        JSON.stringify(variant));
+    }
+    assert.deepEqual(verifyClaim(signed, pinned), { valid: true });
   });
 });
 
