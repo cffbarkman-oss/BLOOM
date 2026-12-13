@@ -1,6 +1,18 @@
 import { requireAssumption } from "@bark/frontier-gates/decisions";
 import { Journal } from "./journal.synthetic.js";
-import { digest, label } from "./model.synthetic.js";
+import { digest, label, type Outcome } from "./model.synthetic.js";
+
+/** The outcome a finalized-transaction alert names (rev12-w-011). A finalized but unreconciled
+ * transaction reads as unknown, never as success. Confirmation and disputes name none. */
+function finalizedOutcome(outcome: Outcome) {
+  switch (outcome) {
+    case "matched": return "succeeded";
+    case "partial": return "partial";
+    case "finalized-no-success": return "failed";
+    case "finalized-unreconciled": return "unknown";
+    default: return null;
+  }
+}
 
 /** Bind recipient lookup and reconciliation to the same reviewed catalog, including on restart. */
 export function openAlertJournal(...[catalog, store, authority, loadProof]: Parameters<typeof Journal.create>) {
@@ -12,13 +24,15 @@ export function openAlertJournal(...[catalog, store, authority, loadProof]: Para
   function transactionFinalizedAlert(id: string) {
     const recipient = owners.get(id);
     if (!recipient) return null;
-    const outcome = journal.status(id).outcome;
-    if (outcome !== "matched" && outcome !== "partial" && outcome !== "finalized-no-success") return null;
+    const reconciled = journal.status(id).outcome;
+    const outcome = finalizedOutcome(reconciled);
+    if (!outcome) return null;
     const entry = journal.checkpoint().entries.find(e => e.id === id && e.phase === "observation" &&
-      e.decision.outcome === outcome && e.witness.commitment === "finalized");
+      e.decision.outcome === reconciled && e.witness.commitment === "finalized");
     if (entry?.phase !== "observation") return null;
-    return Object.freeze({ synthetic: true, profile: "test", type: "transaction-finalized", recipient,
-      eventId: digest(["transaction-finalized", label.genesis, recipient, entry.witness.tx]) } as const);
+    // The outcome is part of the event ID, so a later outcome for the same transaction is a new event.
+    return Object.freeze({ synthetic: true, profile: "test", type: "transaction-finalized", outcome, recipient,
+      eventId: digest(["transaction-finalized", label.genesis, recipient, entry.witness.tx, outcome]) } as const);
   }
   return {
     get journal() { return journal; },

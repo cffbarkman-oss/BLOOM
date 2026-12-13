@@ -25,7 +25,7 @@ export const GATES = [
   ["compliance-sites", ["node", "scripts/compliance-sites.mjs", "--check"]],
   ["compliance-sites selftests", ["node", "--test", "--test-reporter=tap", "scripts/compliance-sites.synthetic.test.mjs"]],
   ["commit scope", ["node", "scripts/check-commit-scope.mjs"]],
-  ["frontier boundary selftests", ["node", "--test", "--test-reporter=tap", "--test-concurrency=4", "scripts/check-frontier-boundary.synthetic.test.mjs", "scripts/check-commit-scope.synthetic.test.mjs", "scripts/frontier-source-policy.test.mjs"]],
+  ["frontier boundary selftests", ["node", "--test", "--test-reporter=tap", "--test-concurrency=4", "scripts/check-frontier-boundary.synthetic.test.mjs", "scripts/check-commit-scope.synthetic.test.mjs", "scripts/frontier-source-policy.test.mjs", "scripts/frontier-gates.synthetic.test.mjs"]],
   ["runtime dependencies", ["node", "scripts/dependency-check.mjs", "--check"]],
   ["licences and notices", ["node", "scripts/licence-check.mjs", "--check"]],
   ["SBOM", ["node", "scripts/sbom.mjs"]],

@@ -14,6 +14,8 @@
  * means two subscriptions; the client is built to be instantiated per address.
  */
 
+import { isReadRecord, safeEndpointHost } from "./read-transport-error.js";
+
 export interface LogsNotification {
   signature: string;
   /** Raw program log lines, in order. */
@@ -32,8 +34,14 @@ export interface LogsSubscriberOptions {
   reconnectBaseMs?: number;
   /** Reconnect backoff ceiling in ms. Default 30_000. */
   reconnectMaxMs?: number;
+  /** An exception thrown here is reported through onError; later frames are still delivered. */
   onLogs?: (notification: LogsNotification) => void;
+  /**
+   * Socket errors (host only), subscription errors, dropped malformed frames
+   * and exceptions from the other callbacks. An exception thrown here is discarded.
+   */
   onError?: (error: Error) => void;
+  /** An exception thrown here is reported through onError; the reconnect still happens. */
   onReconnect?: (attempt: number) => void;
 }
 
@@ -47,19 +55,15 @@ export interface WebSocketLike {
   onclose: ((event: unknown) => void) | null;
 }
 
-interface SubscriptionConfirmation {
-  id?: number;
-  result?: number;
-  error?: { message?: string };
-}
-
 /**
  * Subscribes to logs mentioning one or more accounts and re-emits them.
  *
  * Reconnection is deliberate: public websockets drop connections regularly, and
  * a discovery feed that silently stops receiving is worse than one that
  * reports the drop. onReconnect fires with the attempt number so the caller can
- * decide whether to resubscribe or alert.
+ * decide whether to resubscribe or alert. The attempt number, and with it the
+ * backoff, starts again at 1 after a connection whose subscription was
+ * acknowledged.
  */
 export class LogsSubscriber {
   private readonly options: LogsSubscriberOptions;
@@ -76,7 +80,21 @@ export class LogsSubscriber {
       throw new Error("LogsSubscriber requires at least one account to mention");
     }
     this.mentions = mentions;
-    this.options = options;
+    const endpoint = options.url;
+    const factory =
+      options.socketFactory ??
+      ((url: string) => new WebSocket(url) as unknown as WebSocketLike);
+    // CLAUDE-decoders-016: the endpoint may carry a credential (`?api-key=`).
+    // `options.url` keeps only its host, for socket errors. The full endpoint
+    // lives only in the closure below, so no field, serialization
+    // (JSON.stringify, util.inspect) or error message can reveal it. It gets
+    // no field of its own because this file's instance fields are
+    // fingerprinted by the reviewed privacy data map.
+    this.options = {
+      ...options,
+      url: safeEndpointHost(endpoint.replace(/^ws(s?):/iu, "http$1:")) ?? "unknown",
+      socketFactory: () => factory(endpoint),
+    };
   }
 
   get isSubscribed(): boolean {
@@ -99,23 +117,41 @@ export class LogsSubscriber {
     if (this.closed) {
       return;
     }
-    const factory =
-      this.options.socketFactory ??
-      ((url: string) => new WebSocket(url) as unknown as WebSocketLike);
-
+    // CLAUDE-decoders-015 (c): a reconnect or a repeated connect() first
+    // detaches and closes the previous socket, so it can neither deliver
+    // frames nor schedule another reconnect.
+    this.retireSocket();
+    // The constructor always installs the endpoint-bound factory; it ignores
+    // its argument, and `url` holds only the host.
+    const factory = this.options.socketFactory;
+    if (factory === undefined) {
+      throw new Error("LogsSubscriber has no socket factory");
+    }
     const socket = factory(this.options.url);
     this.socket = socket;
+    // CLAUDE-decoders-015 (b): an acknowledged subscription proves the
+    // endpoint works, so the next reconnect starts the backoff again.
+    let nextAttempt = attempt + 1;
+    // CLAUDE-decoders-015 (a): frames dropped on this connection for their shape.
+    let dropped = 0;
 
     socket.onopen = () => {
       this.subscribe();
     };
 
     socket.onmessage = (event) => {
-      this.handleMessage(event.data);
+      const outcome = this.handleMessage(event.data);
+      if (outcome === "acknowledged") {
+        nextAttempt = 1;
+      } else if (outcome === "dropped") {
+        dropped += 1;
+        this.report(new Error("malformed websocket frame dropped (" + dropped + " on this connection)"));
+      }
     };
 
     socket.onerror = () => {
-      this.options.onError?.(new Error("websocket error from " + this.options.url));
+      // CLAUDE-decoders-016: the host only, never the path, query or credentials.
+      this.report(new Error("websocket error (host=" + this.options.url + ")"));
     };
 
     socket.onclose = () => {
@@ -123,7 +159,7 @@ export class LogsSubscriber {
         return;
       }
       this.subscriptionId = null;
-      this.scheduleReconnect(attempt + 1);
+      this.scheduleReconnect(nextAttempt);
     };
   }
 
@@ -140,13 +176,40 @@ export class LogsSubscriber {
         this.open(attempt);
       }
     }, delay);
-    this.options.onReconnect?.(attempt);
+    try {
+      this.options.onReconnect?.(attempt);
+    } catch (error) {
+      this.report(new Error("onReconnect callback failed", { cause: error }));
+    }
   }
 
   private cancelReconnect(): void {
     if (this.reconnectTimer !== null) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
+    }
+  }
+
+  /** Detaches every listener of the current socket, then closes it. */
+  private retireSocket(): void {
+    const socket = this.socket;
+    if (socket === null) {
+      return;
+    }
+    this.socket = null;
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onerror = null;
+    socket.onclose = null;
+    socket.close();
+  }
+
+  /** Hands an error to onError. An onError that throws cannot break the receive loop. */
+  private report(error: Error): void {
+    try {
+      this.options.onError?.(error);
+    } catch {
+      // The error callback itself failed; there is nowhere left to report it.
     }
   }
 
@@ -167,41 +230,78 @@ export class LogsSubscriber {
     );
   }
 
-  private handleMessage(raw: unknown): void {
-    let message: {
-      id?: number;
-      result?: number;
-      error?: { message?: string };
-      method?: string;
-      params?: { result?: { context?: { slot?: number }; value?: { signature?: string; logs?: string[]; err?: unknown } } };
-    };
+  /**
+   * Checks one frame's shape, then dispatches it. Every field is checked
+   * before use: a null, array or mistyped frame from an untrusted endpoint is
+   * dropped (and counted by the caller), never dereferenced
+   * (CLAUDE-decoders-015 (a)).
+   */
+  private handleMessage(raw: unknown): "acknowledged" | "handled" | "dropped" {
+    let message: unknown;
     try {
-      message = JSON.parse(typeof raw === "string" ? raw : String(raw)) as typeof message;
+      message = JSON.parse(typeof raw === "string" ? raw : String(raw));
     } catch {
-      this.options.onError?.(new Error("malformed websocket frame"));
-      return;
+      return "dropped";
+    }
+    if (!isReadRecord(message)) {
+      return "dropped";
     }
 
-    const confirmation = message as SubscriptionConfirmation;
-    if (confirmation.id !== undefined && confirmation.result !== undefined) {
-      this.subscriptionId = confirmation.result;
-      return;
-    }
-    if (confirmation.error !== undefined) {
-      this.options.onError?.(new Error(confirmation.error.message ?? "subscription failed"));
-      return;
+    if (message.method === undefined) {
+      // A reply to one of this client's requests.
+      const failure = message.error;
+      if (failure !== undefined) {
+        if (!isReadRecord(failure)) {
+          return "dropped";
+        }
+        const text = failure.message;
+        this.report(new Error(typeof text === "string" && text !== "" ? text : "subscription failed"));
+        return "handled";
+      }
+      if (!Number.isSafeInteger(message.id)) {
+        return "dropped";
+      }
+      const reply = message.result;
+      if (typeof reply === "number" && Number.isSafeInteger(reply) && reply >= 0) {
+        this.subscriptionId = reply;
+        return "acknowledged";
+      }
+      // logsUnsubscribe answers with a boolean; no other reply is valid.
+      return typeof reply === "boolean" ? "handled" : "dropped";
     }
 
-    const value = message.params?.result?.value;
-    if (value === undefined || value.signature === undefined) {
-      return;
+    if (message.method !== "logsNotification" || !isReadRecord(message.params)) {
+      return "dropped";
     }
-    this.options.onLogs?.({
-      signature: value.signature,
-      logs: value.logs ?? [],
-      err: value.err ?? null,
-      slot: message.params?.result?.context?.slot ?? null,
-    });
+    const payload = message.params.result;
+    if (!isReadRecord(payload) || !isReadRecord(payload.value)) {
+      return "dropped";
+    }
+    const value = payload.value;
+    const signature = value.signature;
+    const lines = value.logs;
+    if (typeof signature !== "string" || signature === "" || !("err" in value) ||
+      !Array.isArray(lines) || !lines.every((line) => typeof line === "string")) {
+      return "dropped";
+    }
+    // The slot is optional; when the node reports it, it must be a slot number.
+    const context = payload.context;
+    if (context !== undefined && !isReadRecord(context)) {
+      return "dropped";
+    }
+    const slot = context?.slot ?? null;
+    if (slot !== null && !(typeof slot === "number" && Number.isSafeInteger(slot) && slot >= 0)) {
+      return "dropped";
+    }
+
+    try {
+      this.options.onLogs?.({ signature, logs: lines, err: value.err, slot });
+    } catch (error) {
+      // CLAUDE-decoders-015: a subscriber's exception is reported and cannot
+      // break the receive loop.
+      this.report(new Error("onLogs callback failed", { cause: error }));
+    }
+    return "handled";
   }
 
   unsubscribe(): void {
@@ -226,7 +326,6 @@ export class LogsSubscriber {
   close(): void {
     this.closed = true;
     this.unsubscribe();
-    this.socket?.close();
-    this.socket = null;
+    this.retireSocket();
   }
 }

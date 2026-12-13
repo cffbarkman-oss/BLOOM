@@ -1,0 +1,6 @@
+# Protected source changes: prot-06-wallet-embedded-defaults
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/embedded/ | 347abf6ff136efcb401d26aa9215319a74bf6b75dff4def1dfba622ab40213a1 | self | Review fixes CLAUDE-wallet-authority-003 and -012: assess allow-lists custody and recovery, requires boolean exportable (true) and policyEngine, reports unknown-custody/-export/-recovery/-policy-engine, keeps the score finite, and takes the Solana chain explicitly (no solana:mainnet default; chooseProvider and describeFit pass it on); regression checks inside existing tests | frontier review: pending |
+| whole:packages/wallet/ | fa5136ac1c20deb0a99029472cc09ebd3b65f34e9a7a2a9dd55fd875d248cef6 | self | Review fixes CLAUDE-wallet-authority-012 and -014: checkCompatibility and selectWallet take the chain explicitly (no solana:mainnet default; no named chain means no usable account); selectWallet no longer auto-selects but returns the ranked compatible list, binds a stored preference to wallet name plus usable account address (ambiguous match promotes nothing) and counts only known optional features once; regression checks inside existing tests | frontier review: pending |
