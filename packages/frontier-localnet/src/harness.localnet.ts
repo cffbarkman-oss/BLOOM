@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { connect, createServer } from "node:net";
+import { connect, createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,8 +21,7 @@ if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R"
 // over a Unix socket in the private session directory. PubSub and the faucet never leave it.
 const isolated = `
 const { execFileSync, spawn } = require("node:child_process");
-const net = require("node:net");
-const os = require("node:os");
+const net = require("node:net"), os = require("node:os");
 const [binary, socket, port, ...args] = process.argv.slice(1);
 const refuse = code => { console.error("network isolation unavailable"); process.exit(code); };
 try {
@@ -31,8 +30,9 @@ try {
   if (!links.length || links.some(link => !link.internal)) throw Error();
 } catch { refuse(97); }
 const validator = spawn(binary, args, { stdio: ["ignore", "ignore", "inherit"] });
-validator.once("error", () => process.exit(96));
-validator.once("exit", code => process.exit(code ?? 1));
+validator.once("error", () => process.exit(96)).once("exit", code => process.exit(code ?? 1));
+const orphaned = () => { validator.kill("SIGKILL"); process.exit(94); };
+process.stdin.once("end", orphaned).once("error", orphaned).resume();
 net.createServer(client => {
   const upstream = net.connect(Number(port), "127.0.0.1");
   const drop = () => { client.destroy(); upstream.destroy(); };
@@ -108,17 +108,17 @@ interface Session {
   stop(): Promise<void>;
   reset(): Promise<Session>;
 }
-async function launch(binary: string, fixture: Fixture): Promise<Session> {
+async function launch(binary: string, fixture: Fixture, budget: Budget): Promise<Session> {
   let validatorVersion: string;
   try { validatorVersion = execFileSync(binary, ["--version"], {encoding:"utf8", timeout:3000, stdio:["ignore","pipe","ignore"]}).trim(); }
-  catch { throw new ToolchainUnavailable(["version probe failed"]); }
+  catch (error) { throw new ToolchainUnavailable(["version probe failed"], absent(error) ? "missing" : "blocked"); }
   const validatorSha256 = digest(binary).toString("hex");
   const repo = fileURLToPath(new URL("../../../../", import.meta.url));
   const temp = realpathSync(tmpdir());
   if ((temp + "/").startsWith(repo)) throw Error("Validator ledger must be outside the repository");
   const dir = mkdtempSync(join(temp, "bark-localnet-"));
   const ledger = join(dir, "ledger");
-  const port = randomInt(160, 500) * 100;
+  const inner = 8899; // Validator ports live in the private namespace and never collide with the host.
   let build: string | undefined;
   let terminate: (() => Promise<void>) | undefined;
   let unbind: (() => void) | undefined;
@@ -138,9 +138,9 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
     }
   }
   try {
-    const args = ["--quiet", "--ledger", ledger, "--bind-address", "127.0.0.1", "--rpc-port", String(port),
-      "--gossip-port", String(port+3), "--faucet-port", String(port+4), "--dynamic-port-range",
-      (port+10)+"-"+(port+80), "--mint", encodeBase58(randomBytes(32))];
+    const args = ["--quiet", "--ledger", ledger, "--bind-address", "127.0.0.1", "--rpc-port", String(inner),
+      "--gossip-port", String(inner+3), "--faucet-port", String(inner+4), "--dynamic-port-range",
+      (inner+10)+"-"+(inner+80), "--mint", encodeBase58(randomBytes(32))];
     let elf: string | undefined;
     if (fixture.settlement && fixture.controller?.program !== settlementFixtureId("controller"))
       throw Error("Settlement requires the pinned fixture controller");
@@ -151,7 +151,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       mkdirSync(out, {recursive:true});
       if (realpathSync(out) !== out) throw Error("Controller build directory redirected");
       build = mkdtempSync(join(out, "run-"));
-      execFileSync("bash", [join(source, "build.localnet.sh"), build]);
+      await buildFixture(join(source, "build.localnet.sh"), build, budget.buildMs);
       if (fixture.controller) {
         elf = join(build, "controller.localnet.so");
         args.push("--upgradeable-program", address(fixture.controller.program), elf, address(fixture.controller.authority));
@@ -175,8 +175,10 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
     checkProgramArgs(args, elf, fixture.settlement ? build : undefined);
     const relay = join(dir, "rpc.sock");
     const child = spawn("unshare", ["--user", "--map-root-user", "--net", "--", process.execPath, "-e", isolated,
-      "--", binary, relay, String(port), ...args], {cwd:dir, detached:true, stdio:["ignore","ignore","pipe"],
+      "--", binary, relay, String(inner), ...args], {cwd:dir, detached:true, stdio:["pipe","ignore","pipe"],
       env:{HOME:dir, PATH:process.env.PATH}});
+    // Watchdog: the relay kills the validator once its stdin ends, which happens whenever this
+    // process exits, SIGKILL included. stop() still kills the whole group first.
     let diagnostics = "";
     child.stderr.on("data", chunk => { diagnostics = (diagnostics + chunk).slice(-4096); });
     let closed = false;
@@ -188,8 +190,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       // The group outlives its leader while the validator runs, so signal it even after the
       // relay has exited. A spawn failure has no group and never closes.
       if (child.pid) {
-        try { process.kill(-child.pid, "SIGKILL"); }
-        catch (error) { if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error; }
+        killGroup(child.pid);
         await done;
       }
     };
@@ -203,11 +204,8 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       client.pipe(upstream).pipe(client);
     });
     unbind = () => { if (forward.listening) forward.close(); };
-    await new Promise<void>((resolve, reject) => {
-      forward.once("error", () => reject(new ToolchainUnavailable(["loopback RPC port unavailable"])));
-      forward.listen(port, "127.0.0.1", resolve);
-    });
-    async function request(method: Method, params: unknown[] = [], timeout = 3000) {
+    const port = await bindLoopback(forward, budget.ports);
+    async function request(method: Method, params: unknown[] = [], timeout = budget.rpcMs) {
       if (stopped || closed) throw Error("Validator session closed");
       if (!methods.includes(method)) throw Error("Unsupported local RPC method");
       const response = await fetch("http://127.0.0.1:"+port, {method:"POST", redirect:"error",
@@ -217,7 +215,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       if (!response.ok || reply.error) throw Error(method+" failed ("+reply.error?.code+")");
       return reply.result;
     }
-    const deadline = Date.now()+30_000;
+    const deadline = Date.now()+budget.readyMs;
     let ready = false;
     while (!closed && Date.now()<deadline) {
       try { ready = await request("getHealth", [], Math.min(1000, Math.max(1,deadline-Date.now()))) === "ok" && existsSync(join(ledger,"genesis.bin")); }
@@ -229,7 +227,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       const log = join(ledger,"validator.log");
       if (existsSync(log)) diagnostics += readFileSync(log,"utf8").slice(-8192);
       const reason = diagnostics.match(/network isolation unavailable|io[_ -]?uring|seccomp|operation not permitted/i)?.[0];
-      throw new ToolchainUnavailable([reason ?? (closed ? "validator exited ("+child.exitCode+")" : "30s readiness timeout")]);
+      throw new ToolchainUnavailable([reason ?? (closed ? "validator exited ("+child.exitCode+")" : budget.readyMs/1000+"s readiness timeout")]);
     }
     const genesis = encodeBase58(digest(join(ledger, "genesis.bin")));
     const guard = () => requireCluster({getGenesisHash:() => request("getGenesisHash")}, "localnet", genesis);
@@ -237,7 +235,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
     const evidence: LocalEvidence = {synthetic:true, cluster:"localnet", profile:"test", genesis, validatorVersion, validatorSha256};
     async function rpc(method: Method, params: unknown[] = []) { await guard(); return request(method, params); }
     async function confirm(signature: string, pubkey: string) {
-      for (let i=0; i<100; i++) {
+      for (let i=0; i<Math.ceil(budget.confirmMs/100); i++) {
         const status = (await rpc("getSignatureStatuses", [[signature]])).value[0];
         if (status?.err) throw Error("Local transaction failed");
         if (["confirmed","finalized"].includes(status?.confirmationStatus)) {
@@ -256,13 +254,68 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
     return {evidence, port, elf, rpc, confirm, airdrop, stop, async reset(): Promise<Session> {
       if (stopped) throw Error("Validator session closed");
       await stop();
-      return start(fixture);
+      return start(fixture, budget);
     }};
   } catch (error) { await stop(); throw error; }
 }
-export function start(fixture: Fixture = {}) {
+export function start(fixture: Fixture = {}, options: Options = {}) {
   optIn();
-  return select(candidates(), binary => launch(binary, fixture));
+  const budget = budgets(options);
+  return select(candidates(), binary => launch(binary, fixture, budget));
 }
 // A successful probe owns its live session. Call stop() in a finally block.
 export const findValidator = start;
+
+// Per-session budgets, in milliseconds. The RPC, readiness and confirmation defaults are the
+// fixed values the harness always used (confirmation polls every 100 ms, so 10 s is 100 polls);
+// a loaded or shared host may raise them. The fixture build had no limit and now stops after
+// five minutes. `ports` lists host RPC ports to try in order instead of eight random ones.
+interface Options { rpcMs?: number; readyMs?: number; confirmMs?: number; buildMs?: number; ports?: readonly number[] }
+type Budget = ReturnType<typeof budgets>;
+function budgets({rpcMs = 3000, readyMs = 30_000, confirmMs = 10_000, buildMs = 300_000, ports}: Options) {
+  for (const [name, ms] of Object.entries({rpcMs, readyMs, confirmMs, buildMs}))
+    if (!Number.isSafeInteger(ms) || ms < 1 || ms > 3_600_000) throw RangeError("Invalid localnet budget: " + name);
+  if (ports !== undefined && (!Array.isArray(ports) || !ports.length || ports.length > 64 ||
+      ports.some(port => !Number.isSafeInteger(port) || port < 1024 || port > 65535))) throw RangeError("Invalid localnet ports");
+  return {rpcMs, readyMs, confirmMs, buildMs, ports};
+}
+// A port another process holds (EADDRINUSE) moves on to the next candidate, a bounded number of
+// times. Any other bind error, or running out of candidates, is a blocked toolchain.
+async function bindLoopback(server: Server, choices = Array.from({length: 8}, () => randomInt(160, 500) * 100)) {
+  for (const port of choices) {
+    const code = await new Promise<string | undefined>(resolve => {
+      const settle = (error?: NodeJS.ErrnoException) => {
+        server.removeListener("error", settle).removeListener("listening", settle);
+        resolve(error && (error.code ?? "unknown"));
+      };
+      server.once("error", settle).once("listening", settle).listen(port, "127.0.0.1");
+    });
+    if (code === undefined) return port;
+    if (code !== "EADDRINUSE") throw new ToolchainUnavailable(["loopback RPC bind failed (" + code + ")"]);
+  }
+  throw new ToolchainUnavailable(["loopback RPC port unavailable after " + choices.length + " attempts"]);
+}
+// The build runs in its own process group, so a timeout also stops the compiler and linker.
+function buildFixture(script: string, out: string, ms: number) {
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn("bash", [script, out], {detached:true, stdio:["ignore","ignore","inherit"]});
+    let expired = false;
+    const timer = setTimeout(() => { expired = true; killGroup(child.pid); }, ms);
+    child.once("error", error => { clearTimeout(timer); reject(error); });
+    child.once("close", code => {
+      clearTimeout(timer);
+      if (expired) reject(Error("Fixture program build exceeded " + ms + " ms"));
+      else if (code === 0) resolve();
+      else reject(Error("Fixture program build failed (" + (code ?? "signal") + ")"));
+    });
+  });
+}
+function killGroup(pid: number | undefined) {
+  if (!pid) return;
+  try { process.kill(-pid, "SIGKILL"); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error; }
+}
+// A validator path that does not exist or cannot be executed is missing, not blocked.
+function absent(error: unknown) {
+  return ["ENOENT", "EACCES"].includes((error as NodeJS.ErrnoException)?.code ?? "");
+}
