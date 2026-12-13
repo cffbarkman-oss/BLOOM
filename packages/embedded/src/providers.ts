@@ -30,12 +30,24 @@ export interface ProviderProfile {
   notes?: string;
 }
 
+/**
+ * Why a provider is rejected.
+ *
+ * A known bad value and a missing or unrecognised value are reported apart: "custodial" and
+ * "unknown-custody" both reject, but only one of them is a fact about the provider. A record loaded
+ * from JSON or built without type checking is not evidence, so anything outside the listed values
+ * is "unknown-*", never a pass.
+ */
 export type Failure =
   | "custodial"
+  | "unknown-custody"
   | "not-exportable"
+  | "unknown-export"
   | "no-solana"
   | "no-recovery"
-  | "no-policy-engine";
+  | "unknown-recovery"
+  | "no-policy-engine"
+  | "unknown-policy-engine";
 
 export interface Assessment {
   ok: boolean;
@@ -44,8 +56,6 @@ export interface Assessment {
   /** Higher is better; used only to order compatible providers. */
   score: number;
 }
-
-const SOLANA = "solana:mainnet";
 
 /**
  * What Bark requires.
@@ -70,55 +80,81 @@ const CUSTODY_SCORE: Record<Custody, number> = {
   custodial: 0,
 };
 
-export function assess(provider: ProviderProfile): Assessment {
+/** The only custody and recovery values Bark recognises; anything else is unknown, not acceptable. */
+const KNOWN_CUSTODY: readonly string[] = ["self", "enclave", "mpc", "custodial"];
+const KNOWN_RECOVERY: readonly string[] = ["passkey", "email", "social", "seed-phrase", "none"];
+
+/**
+ * Checks one provider against Bark's requirements for one Solana chain.
+ *
+ * The chain is always the caller's: there is no default, so a devnet pilot never inherits a mainnet
+ * requirement. A chain that is not a Solana chain (or no chain at all) cannot satisfy the Solana
+ * requirement and is reported as "no-solana".
+ *
+ * The score is total: unknown or missing values add nothing, so it is always a finite number.
+ */
+export function assess(provider: ProviderProfile, chain: string): Assessment {
   const failures: Failure[] = [];
   const warnings: string[] = [];
+  const custodyKnown = typeof provider.custody === "string" && KNOWN_CUSTODY.includes(provider.custody);
+  const recoveryKnown = typeof provider.recovery === "string" && KNOWN_RECOVERY.includes(provider.recovery);
+  const solanaChain = typeof chain === "string" && chain.startsWith("solana:") && chain.length > "solana:".length;
 
-  if (!REQUIREMENTS.allowCustodial && provider.custody === "custodial") {
+  if (!custodyKnown) {
+    failures.push("unknown-custody");
+  } else if (!REQUIREMENTS.allowCustodial && provider.custody === "custodial") {
     failures.push("custodial");
   }
-  if (REQUIREMENTS.requireExport && !provider.exportable) {
+  if (typeof provider.exportable !== "boolean") {
+    failures.push("unknown-export");
+  } else if (REQUIREMENTS.requireExport && provider.exportable !== true) {
     failures.push("not-exportable");
   }
-  if (REQUIREMENTS.requireSolana && !provider.chains.includes(SOLANA)) {
+  if (REQUIREMENTS.requireSolana && !(solanaChain && Array.isArray(provider.chains) && provider.chains.includes(chain))) {
     failures.push("no-solana");
   }
-  if (REQUIREMENTS.requireRecovery && provider.recovery === "none") {
+  if (!recoveryKnown) {
+    failures.push("unknown-recovery");
+  } else if (REQUIREMENTS.requireRecovery && provider.recovery === "none") {
     failures.push("no-recovery");
   }
-  if (REQUIREMENTS.preferPolicyEngine && !provider.policyEngine) {
+  if (typeof provider.policyEngine !== "boolean") {
+    failures.push("unknown-policy-engine");
+  } else if (REQUIREMENTS.preferPolicyEngine && !provider.policyEngine) {
     warnings.push("no policy engine: limits and allowlists cannot be enforced by the provider");
   }
   if (provider.recovery === "email") {
     warnings.push("email recovery makes the account as strong as the mailbox");
   }
 
-  const score = CUSTODY_SCORE[provider.custody] * 10 + (provider.policyEngine ? 5 : 0) + (provider.exportable ? 2 : 0);
+  const custodyPoints = custodyKnown ? CUSTODY_SCORE[provider.custody] : 0;
+  const score = custodyPoints * 10 + (provider.policyEngine === true ? 5 : 0) + (provider.exportable === true ? 2 : 0);
   return { ok: failures.length === 0, failures, warnings, score };
 }
 
 /**
- * Chooses a provider.
+ * Chooses a provider for one Solana chain, which the caller names.
  *
  * Compatible providers are ranked by custody strength, then policy engine, then export, then name.
  * The name tiebreak is arbitrary but stable, for the same reason as the wallet picker: a selection
- * that changes between builds is a bug someone has to debug.
+ * that changes between builds is a bug someone has to debug. Only providers that pass every
+ * requirement are ranked, so a provider of unknown custody is never chosen.
  */
-export function chooseProvider(providers: ProviderProfile[]): ProviderProfile | null {
-  const compatible = providers.filter((provider) => assess(provider).ok);
+export function chooseProvider(providers: ProviderProfile[], chain: string): ProviderProfile | null {
+  const compatible = providers
+    .map((provider) => ({ provider, assessment: assess(provider, chain) }))
+    .filter((candidate) => candidate.assessment.ok);
   if (compatible.length === 0) return null;
   compatible.sort((a, b) => {
-    const scoreA = assess(a).score;
-    const scoreB = assess(b).score;
-    if (scoreB !== scoreA) return scoreB - scoreA;
-    return a.name.localeCompare(b.name);
+    if (b.assessment.score !== a.assessment.score) return b.assessment.score - a.assessment.score;
+    return a.provider.name.localeCompare(b.provider.name);
   });
-  return compatible[0]!;
+  return compatible[0]!.provider;
 }
 
-/** A one-line verdict for a decision record. */
-export function describeFit(provider: ProviderProfile): string {
-  const assessment = assess(provider);
+/** A one-line verdict for a decision record, for the Solana chain the caller names. */
+export function describeFit(provider: ProviderProfile, chain: string): string {
+  const assessment = assess(provider, chain);
   if (!assessment.ok) {
     return provider.name + ": rejected (" + assessment.failures.join(", ") + ")";
   }
