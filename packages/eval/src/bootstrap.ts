@@ -93,7 +93,7 @@ export function mulberry32Uint32(seed: number): () => number {
 }
 
 /** A uniform integer in 0..bound-1 for 1 <= bound <= 2^32, by rejection on the raw output. */
-export function uniformIndex(next: () => number, bound: number): number {
+export function uniformBelow(next: () => number, bound: number): number {
   if (!Number.isSafeInteger(bound) || bound < 1 || bound > UINT32_RANGE) {
     throw new Error("index bound must be an integer within 1..2^32");
   }
@@ -172,10 +172,8 @@ export function bootstrapInterval<T>(
   const next = mulberry32Uint32(seed);
   const values: number[] = [];
   for (let round = 0; round < resamples; round += 1) {
-    const resample: T[] = new Array<T>(sampleCount);
-    for (let slot = 0; slot < sampleCount; slot += 1) {
-      resample[slot] = rows[uniformIndex(next, sampleCount)] as T;
-    }
+    const resample: T[] = [];
+    for (let slot = 0; slot < sampleCount; slot += 1) resample.push(rows[uniformBelow(next, sampleCount)] as T);
     const value = measure(metric, resample);
     if (value !== null) values.push(value);
   }

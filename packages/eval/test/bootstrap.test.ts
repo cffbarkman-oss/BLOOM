@@ -6,7 +6,7 @@ import {
   MAX_RESAMPLES,
   mulberry32Uint32,
   percentileSorted,
-  uniformIndex,
+  uniformBelow,
 } from "../src/bootstrap.js";
 import { confusionMatrix, type Labeled } from "../src/metrics.js";
 
@@ -76,12 +76,12 @@ describe("seeded percentile bootstrap", () => {
     const outputs = [4_294_967_295, 4_294_967_294, 5];
     let calls = 0;
     const next = () => outputs[calls++] as number;
-    assert.equal(uniformIndex(next, 3), 2);
+    assert.equal(uniformBelow(next, 3), 2);
     assert.equal(calls, 2);
-    assert.equal(uniformIndex(() => 4_294_967_295, 2 ** 32), 4_294_967_295);
-    assert.equal(uniformIndex(() => 123, 1), 0);
+    assert.equal(uniformBelow(() => 4_294_967_295, 2 ** 32), 4_294_967_295);
+    assert.equal(uniformBelow(() => 123, 1), 0);
     for (const bad of [0, -1, 1.5, 2 ** 32 + 1, Number.NaN]) {
-      assert.throws(() => uniformIndex(() => 0, bad), /index bound/);
+      assert.throws(() => uniformBelow(() => 0, bad), /index bound/);
     }
   });
 
