@@ -241,7 +241,8 @@ function referenceCheck(token: FuzzyToken, groups: ReferenceGroups, checked: boo
   if (alike === undefined) return { state: "not-listed" };
   const own = alike.find(entry => entry.mints.includes(token.mint));
   if (own !== undefined) return { state: "reference", symbol: own.symbol };
-  const referenceMints = [...new Set(alike.flatMap(entry => entry.mints))].sort(compare);
+  const referenceMints = alike.flatMap(entry => entry.mints).sort(compare)
+    .filter((mint, at, sorted) => at === 0 || sorted[at - 1] !== mint);
   return { state: "impersonation", symbol: alike[0]!.symbol, referenceMints, via: "skeleton" };
 }
 
