@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Candle } from "../src/candles.js";
+import { buildCandles, type Candle, type Trade } from "../src/candles.js";
 import {
   computeStudy,
   ema,
@@ -179,6 +179,33 @@ test("invalid samples are refused; zero and NaN are not stand-ins for unknown", 
 
 test("an overflowing average is refused instead of drawn as Infinity", () => {
   assert.throws(() => sma(series([Number.MAX_VALUE, Number.MAX_VALUE]), smaSpec(2)), /positive finite/);
+});
+
+test("an overflow from rounding is refused instead of drawn as Infinity", () => {
+  assert.throws(() => sma(series([Number.MAX_VALUE]), smaSpec(1, 1)), /positive finite/);
+});
+
+test("unevenly spaced samples are refused, so a missing bucket cannot be averaged across", () => {
+  assert.throws(
+    () => computeStudy([{ time: 0, value: 1 }, { time: 60, value: 2 }, { time: 180, value: 3 }], smaSpec(2)),
+    /evenly spaced/,
+  );
+  // Candles mapped straight from buildCandles skip the empty buckets between t=60 and t=6000.
+  const trades = [0, 60, 6000].map((timestamp, index) => ({
+    timestamp,
+    price: [1, 2, 100][index] as number,
+    baseSize: 1n,
+    quoteSize: 1n,
+  })) as Trade[];
+  const direct = buildCandles(trades, "1m").map((bar) => ({ time: bar.time, value: bar.close }));
+  for (const spec of [smaSpec(2), emaSpec(2), emaSpec(2, "first")] as StudySpec[]) {
+    assert.throws(() => computeStudy(direct, spec), /evenly spaced/);
+  }
+  // Through samplesFromCandles the hole is explicit, so t=6000 starts a fresh warm-up.
+  const filled = samplesFromCandles(buildCandles(trades, "1m"), "1m", "close", 0, 6000);
+  const points = sma(filled, smaSpec(2)).points;
+  assert.deepEqual(points.at(-1), { time: 6000, status: "unavailable", reason: "warm-up" });
+  assert.ok(points.every((point) => point.status === "unavailable" || point.value < 3));
 });
 
 test("candle samples fill every bucket and keep a missing bar unknown", () => {

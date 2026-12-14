@@ -13,6 +13,10 @@
  *   - An unknown input (a bucket with no bar, or a value the source did not report) is
  *     "unknown-input". The average restarts after it with a fresh warm-up: no price is carried
  *     across the gap and the unknown is never counted as zero.
+ *   - Samples must be evenly spaced in time. A missing bucket has to arrive as an explicit
+ *     `value: null` sample; a series with an uneven step (for example candles mapped straight from
+ *     `buildCandles`, which makes no candle for an empty bucket) is refused rather than averaged
+ *     across the hole. `samplesFromCandles` produces the evenly spaced form.
  *
  * Formulas (version 1, fixed; a change is a new version string):
  *
@@ -77,7 +81,7 @@ export type StudySpec = SmaSpec | EmaSpec;
  * did not report it). Zero is not a stand-in for unknown and is refused.
  */
 export interface StudySample {
-  /** Unix seconds, strictly increasing along a sample series. */
+  /** Unix seconds, strictly increasing by one constant step along a sample series. */
   time: number;
   value: number | null;
 }
@@ -151,12 +155,23 @@ function assertSamples(samples: readonly StudySample[]): void {
     throw new Error("study takes at most " + MAX_STUDY_SAMPLES + " samples");
   }
   let previous = -1;
+  let step: number | undefined;
   for (const sample of samples) {
     if (typeof sample !== "object" || sample === null) throw new Error("study sample must be an object");
     if (typeof sample.time !== "number" || !Number.isFinite(sample.time) || sample.time < 0) {
       throw new Error("study sample time must be a finite nonnegative number");
     }
     if (sample.time <= previous) throw new Error("study samples must be strictly increasing in time");
+    if (previous >= 0) {
+      const gap = sample.time - previous;
+      if (step === undefined) {
+        step = gap;
+      } else if (gap !== step) {
+        // An uneven step means a bucket is missing; averaging across it would carry a price over the hole.
+        throw new Error("study samples must be evenly spaced in time; send a missing bucket as value null, at " +
+          sample.time);
+      }
+    }
     previous = sample.time;
     if (sample.value === null) continue;
     if (typeof sample.value !== "number" || !Number.isFinite(sample.value) || sample.value <= 0) {
@@ -169,7 +184,10 @@ function rounded(value: number, significantDigits: number): number {
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error("study value is not a positive finite number");
   }
-  return Number(value.toPrecision(significantDigits));
+  const result = Number(value.toPrecision(significantDigits));
+  // Rounding up near Number.MAX_VALUE can overflow (toPrecision(1) of it is "2e+308").
+  if (!Number.isFinite(result)) throw new Error("study value is not a positive finite number after rounding");
+  return result;
 }
 
 function windowMean(values: readonly number[], end: number, period: number): number {
