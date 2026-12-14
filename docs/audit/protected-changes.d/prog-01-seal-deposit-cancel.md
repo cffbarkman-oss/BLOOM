@@ -1,0 +1,7 @@
+# Protected source changes: prog-01-seal-deposit-cancel
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:programs/bark-liquidity-controller/ | b65afac9c82990e1365f5714c05e62584bddb202d9df9975bf369fa7be64814a | self | prog-01 owner pick O3 (rev12d-w-003): opcode 6, a creator-signed cancel of a sealed and unfunded launch (state signature, seven accounts, the two sealed vaults bound by key, phase word becomes cancelled 3, no token call, terminal); host properties and test.localnet.sh cover it; elf.localnet.sha256 re-pinned from a rebuild with the pinned toolchain (build.localnet.sh), never hand-edited; no split, delay, rounding, fee cap or fee amount changed | frontier review: pending |
+| whole:programs/bark-settlement/ | 3d6d30e946fb8b9ffe0315662c425f38f856b26ad8bb79e7f979073f84e006a5 | self | prog-01 owner pick O3: elf.localnet.sha256 re-pinned from a rebuild of both paired ELFs with the pinned toolchain (build.localnet.sh), never hand-edited; the paired controller line changed with the cancel opcode, the settlement line and source are unchanged | frontier review: pending |
+| whole:packages/frontier-liquidity/ | b6865c3795d6974ed30d77f140830c9aa36077e74d054c894ae070ea7a1f57fc | self | prog-01 owner pick O3: test-only, two new localnet files (cancel.localnet.mjs for the cancel's refusals, terminal state and recovery; cancel-amounts.localnet.mjs, the separately written amounts check, owner N8); package source unchanged | frontier review: pending |

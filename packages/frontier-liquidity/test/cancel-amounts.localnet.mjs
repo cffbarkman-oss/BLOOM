@@ -1,0 +1,394 @@
+// Test-only amounts check for the creator's cancel of a sealed, unfunded launch (owner decision
+// N8: an independently authored, test-only money check). A separate session from the implementer
+// wrote it from the specification in section 4.6 of
+// docs/frontier/liquidity-controller-and-lp-locks.md, and not from the program source.
+// Synthetic localnet only: every signer is an ephemeral in-memory handle and every unit is a
+// genesis fixture. This is a same-model check. It is not an audit.
+//
+// The check keeps its own ledger: a map from every token account to the balance the
+// specification gives it, and the amount words of every launch state. It applies each step to
+// that ledger first, sends the transaction, and then reads every tracked account in one call
+// and compares. A refused transaction is sent and confirmed as failed, and must change nothing.
+import assert from "node:assert/strict";
+import { createHash, randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+import { start, signer as testSigner, mint, token, settlementFixtureId } from "@bark/frontier-localnet/test";
+import { PublicKey, encodeBase58, decodeBase58, findProgramAddress } from "@bark/solana";
+import { compileMessage, u64, TOKEN_PROGRAM, SYSTEM_PROGRAM } from "@bark/txbuilder";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
+import { profile } from "@bark/frontier-gates/profile";
+
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-FUNDED-LAUNCH").question);
+requireAssumption("DECISION-Q01-FUNDED-LAUNCH");
+
+const argument = process.argv[2];
+if (process.argv.length > 3 || (argument !== undefined && argument !== "paired"))
+  throw Error("Unknown argument: run with no argument or with \"paired\"");
+const build = argument === "paired" ? "paired" : "standalone";
+
+// Amounts. They differ per launch and per account, so a unit that lands in the wrong place, a
+// swapped launch or a 32-bit truncation shows up as a wrong number.
+const PRINCIPAL_1 = 1009n, FEE_CAP_1 = 41n, STRAY_INTO_FEE_RESERVE_1 = 3n;
+const PRINCIPAL_2 = 777n, FEE_CAP_2 = 29n, STRAY_INTO_VAULT_2 = 7n, STRAY_INTO_SOURCE_2 = 5n;
+const FEE_CAP_3 = 13n;
+const PRINCIPAL_4 = (1n << 32n) + 57n, FEE_CAP_4 = (1n << 33n) + 1n;
+const STRAY_PRINCIPAL_AT_GENESIS = 31n, STRAY_FEE_AT_GENESIS = 17n, CREATOR_AT_GENESIS = 11n;
+const FIXTURE_LAMPORTS = 1_000_000_000;
+
+const loader = "BPFLoaderUpgradeab1e11111111111111111111111";
+const program = build === "paired" ? settlementFixtureId("controller") : encodeBase58(randomBytes(32));
+const fresh = () => encodeBase58(randomBytes(32));
+function derive(seeds, id = program) {
+  const { address, bump } = findProgramAddress(seeds, new PublicKey(id));
+  return { address: address.toString(), bump };
+}
+const programData = derive([decodeBase58(program)], loader).address;
+
+// The payer pays the transaction fees and stands for the creator's wallet. The stray sender is
+// a third party with its own token accounts. Each launch has its own state signer: the
+// creator's key for that launch.
+const payer = testSigner(), stray = testSigner();
+function launch(name, feeCap) {
+  const state = testSigner(), seed = decodeBase58(state.publicKey);
+  return { name, state, feeCap, custody: derive([seed]), intakeOwner: derive(["intake", seed]),
+    vault: fresh(), fees: fresh(), intake: fresh(), source: fresh() };
+}
+const one = launch("launch1", FEE_CAP_1), two = launch("launch2", FEE_CAP_2);
+const three = launch("launch3", FEE_CAP_3), four = launch("launch4", FEE_CAP_4);
+const launches = [one, two, three, four];
+const principalMint = fresh(), feeMint = fresh();
+const strayPrincipal = fresh(), strayFee = fresh(), creatorAccount = fresh();
+
+const tokens = [];
+function track(label, address, mintAddress, owner, genesis) {
+  tokens.push({ kind: "token", label, address, mint: mintAddress, owner, genesis,
+    image: token(address, mintAddress, owner, genesis).data });
+}
+for (const [l, sourceUnits] of [[one, PRINCIPAL_1], [two, PRINCIPAL_2], [three, 0n], [four, PRINCIPAL_4]]) {
+  track(l.name + ".positionVault", l.vault, principalMint, l.custody.address, 0n);
+  track(l.name + ".feeReserve", l.fees, feeMint, l.custody.address, 0n);
+  track(l.name + ".intake", l.intake, feeMint, l.intakeOwner.address, 0n);
+  track(l.name + ".source", l.source, principalMint, l.state.publicKey, sourceUnits);
+}
+track("stray.principal", strayPrincipal, principalMint, stray.publicKey, STRAY_PRINCIPAL_AT_GENESIS);
+track("stray.fee", strayFee, feeMint, stray.publicKey, STRAY_FEE_AT_GENESIS);
+track("creator.principal", creatorAccount, principalMint, payer.publicKey, CREATOR_AT_GENESIS);
+
+// A mint's genesis supply is the sum of its genesis balances, so conservation is exact.
+const mints = [["principalMint", principalMint], ["feeMint", feeMint]].map(([label, address]) => {
+  const supply = tokens.filter(t => t.mint === address).reduce((sum, t) => sum + t.genesis, 0n);
+  return { kind: "mint", label, address, supply, image: mint(address, supply).data };
+});
+assert.equal(mints[0].supply, 4294969181n);
+assert.equal(mints[1].supply, 17n);
+const states = launches.map(l => ({ kind: "state", label: l.name + ".state", address: l.state.publicKey }));
+const watched = [...states, ...tokens, ...mints];
+const mintOf = new Map(tokens.map(t => [t.address, t.mint]));
+
+// ---- The independent ledger model, written from the specification. ----
+let model = {
+  upgradeAuthority: true,
+  balance: new Map(tokens.map(t => [t.address, t.genesis])),
+  state: new Map(states.map(s => [s.address, { phase: 0n, remaining: 0n, floor: 0n, timed: 0n, feeCap: 0n }])),
+};
+const copy = m => ({ upgradeAuthority: m.upgradeAuthority, balance: new Map(m.balance),
+  state: new Map([...m.state].map(([address, words]) => [address, { ...words }])) });
+function move(m, from, to, units) {
+  assert.equal(mintOf.get(from), mintOf.get(to), "one mint per transfer");
+  assert.ok(units > 0n && m.balance.get(from) >= units, "the scenario never overdraws");
+  m.balance.set(from, m.balance.get(from) - units);
+  m.balance.set(to, m.balance.get(to) + units);
+}
+// Each rule returns the custom error the specification gives, or null after applying its effect.
+const rule = {
+  removeUpgradeAuthority: () => m => { m.upgradeAuthority = false; return null; },
+  transfer: (from, to, units) => m => { move(m, from, to, units); return null; },
+  seal: l => m => {
+    if (m.upgradeAuthority) return 4;
+    const s = m.state.get(l.state.publicKey), units = m.balance.get(l.source);
+    if (s.phase !== 0n) return 5;
+    // The scenario seals only well-formed launches; other seal refusals are outside this check.
+    assert.ok(m.balance.get(l.vault) === 0n && m.balance.get(l.fees) === 0n && units > 0n);
+    Object.assign(s, { phase: 2n, floor: units, remaining: l.feeCap, feeCap: l.feeCap, timed: units * 11n / 100n });
+    return null;
+  },
+  deposit: l => m => {
+    if (m.upgradeAuthority) return 4;
+    const s = m.state.get(l.state.publicKey);
+    if (s.phase !== 2n) return 5;
+    if (m.balance.get(l.vault) !== 0n || m.balance.get(l.fees) !== 0n || m.balance.get(l.source) !== s.floor) return 7;
+    move(m, l.source, l.vault, s.floor);
+    s.phase = 1n;
+    return null;
+  },
+  cancel: (l, signed) => m => {
+    if (m.upgradeAuthority) return 4;
+    const s = m.state.get(l.state.publicKey);
+    if (!signed || s.phase !== 2n) return 5;
+    s.phase = 3n; // One word. No balance and no other amount word changes.
+    return null;
+  },
+};
+
+// ---- Instructions. ----
+const ro = pubkey => ({ pubkey, isWritable: false, isSigner: false });
+const rw = pubkey => ({ pubkey, isWritable: true, isSigner: false });
+const signs = (pubkey, isWritable) => ({ pubkey, isWritable, isSigner: true });
+const common = (l, signed) => [signed ? signs(l.state.publicKey, true) : rw(l.state.publicKey),
+  ro(program), ro(programData), ro(l.custody.address), ro(TOKEN_PROGRAM)];
+const launchAccounts = l => [rw(l.vault), ro(l.fees), ro(l.intake), rw(l.source), ro(principalMint),
+  ro(feeMint), ro(l.intakeOwner.address)];
+const action = {
+  removeUpgradeAuthority: () => ({ rule: rule.removeUpgradeAuthority(),
+    ix: { programId: loader, keys: [rw(programData), signs(payer.publicKey, true)], data: Uint8Array.of(4, 0, 0, 0) } }),
+  seal: l => ({ launch: l, rule: rule.seal(l), ix: { programId: program, keys: [...common(l, true), ...launchAccounts(l)],
+    data: Uint8Array.of(0, l.custody.bump, l.intakeOwner.bump, ...u64(l.feeCap)) } }),
+  deposit: l => ({ launch: l, rule: rule.deposit(l), ix: { programId: program,
+    keys: [...common(l, true), ...launchAccounts(l)], data: Uint8Array.of(4) } }),
+  cancel: (l, signed = true) => ({ launch: l, cancels: true, rule: rule.cancel(l, signed), ix: { programId: program,
+    keys: [...common(l, signed), ro(l.vault), ro(l.fees)], data: Uint8Array.of(6) } }),
+  // An ordinary SPL Token transfer, signed by the owner of the paying account.
+  transfer: (from, to, owner, units) => ({ rule: rule.transfer(from, to, units), ix: { programId: TOKEN_PROGRAM,
+    keys: [rw(from), rw(to), signs(owner, false)], data: Uint8Array.of(3, ...u64(units)) } }),
+};
+
+const fixtures = [
+  ...mints.map(m => mint(m.address, m.supply)),
+  { address: payer.publicKey, owner: SYSTEM_PROGRAM, data: Buffer.alloc(0) },
+  ...states.map(s => ({ address: s.address, owner: program, data: Buffer.alloc(288) })),
+  ...tokens.map(t => token(t.address, t.mint, t.owner, t.genesis)),
+];
+const controller = { program, authority: payer.publicKey };
+const session = await start(build === "paired" ? { settlement: true, controller, accounts: fixtures }
+  : { controller, accounts: fixtures });
+const { rpc, evidence } = session;
+const commitment = { commitment: "confirmed" };
+const signers = [payer, stray, ...launches.map(l => l.state)];
+const sent = new Set();
+let previousHash, last, checkedSteps = 0, refusedTransactions = 0;
+
+async function submit(title, instructions, expected) {
+  // A new blockhash makes a repeated instruction a distinct transaction.
+  let hash;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    hash = (await rpc("getLatestBlockhash", [commitment])).value.blockhash;
+    if (hash !== previousHash) break;
+    await delay(50);
+  }
+  assert.notEqual(hash, previousHash, title);
+  previousHash = hash;
+  const message = compileMessage(instructions, payer.publicKey, decodeBase58(hash));
+  const signatures = message.keys.slice(0, message.numRequiredSignatures).map(key => {
+    const handle = signers.find(s => s.publicKey === key);
+    assert.ok(handle, title + ": no signer handle");
+    return handle.sign(message.bytes);
+  });
+  const wire = Buffer.concat([Uint8Array.of(signatures.length), ...signatures, message.bytes]).toString("base64");
+  if (expected !== null) {
+    const simulated = await rpc("simulateTransaction", [wire, { ...commitment, encoding: "base64", sigVerify: true }]);
+    assert.deepEqual(simulated.value.err, expected, title + ": " + JSON.stringify(simulated.value.logs));
+  }
+  // Sent without preflight, so an expected refusal is committed as a failed transaction.
+  const signature = await rpc("sendTransaction", [wire, { encoding: "base64", skipPreflight: true }]);
+  assert.ok(!sent.has(signature), title + ": replayed transaction");
+  sent.add(signature);
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const row = (await rpc("getSignatureStatuses", [[signature]])).value[0];
+    if (row && ["confirmed", "finalized"].includes(row.confirmationStatus)) {
+      if (expected === null && row.err) {
+        const failed = await rpc("getTransaction", [signature, { ...commitment, maxSupportedTransactionVersion: 0 }]);
+        throw Error(title + ": " + JSON.stringify(row.err) + " " + JSON.stringify(failed?.meta?.logMessages));
+      }
+      assert.deepEqual(row.err, expected, title);
+      return row.slot;
+    }
+    await delay(100);
+  }
+  throw Error(title + ": local confirmation timed out");
+}
+
+// One read of every tracked account, compared with the model and with the genesis images.
+async function check(title, minContextSlot = 0) {
+  const { context, value } = await rpc("getMultipleAccounts",
+    [watched.map(w => w.address), { ...commitment, encoding: "base64", minContextSlot }]);
+  assert.ok(context.slot >= minContextSlot, title);
+  assert.equal(value.length, watched.length, title);
+  const rows = value.map((row, i) => {
+    assert.ok(row, title + ": " + watched[i].label + " is missing");
+    return { owner: row.owner, lamports: row.lamports, executable: row.executable, data: Buffer.from(row.data[0], "base64") };
+  });
+  const totals = new Map(mints.map(m => [m.address, 0n]));
+  for (const [i, w] of watched.entries()) {
+    const row = rows[i], where = title + ": " + w.label;
+    assert.equal(row.executable, false, where);
+    assert.equal(row.lamports, FIXTURE_LAMPORTS, where + " lamports");
+    if (w.kind === "token") {
+      assert.equal(row.owner, TOKEN_PROGRAM, where);
+      assert.equal(row.data.length, 165, where);
+      const units = row.data.readBigUInt64LE(64);
+      assert.equal(units, model.balance.get(w.address), where + " balance");
+      // Only the balance word may differ from the genesis image: same mint, owner and no delegate.
+      const rest = Buffer.from(row.data);
+      rest.writeBigUInt64LE(w.genesis, 64);
+      assert.deepEqual(rest, w.image, where + " changed outside its balance word");
+      totals.set(w.mint, totals.get(w.mint) + units);
+    } else if (w.kind === "mint") {
+      assert.equal(row.owner, TOKEN_PROGRAM, where);
+      assert.equal(row.data.length, 82, where);
+      assert.equal(row.data.readBigUInt64LE(36), w.supply, where + " supply");
+      assert.deepEqual(row.data, w.image, where + " changed");
+    } else {
+      assert.equal(row.owner, program, where);
+      assert.equal(row.data.length, 288, where);
+      const words = model.state.get(w.address);
+      assert.deepEqual({ phase: row.data.readBigUInt64LE(0), remaining: row.data.readBigUInt64LE(8),
+        floor: row.data.readBigUInt64LE(16), timed: row.data.readBigUInt64LE(256),
+        feeCap: row.data.readBigUInt64LE(280) }, words, where + " amount words");
+      if (words.phase === 0n) assert.ok(row.data.every(byte => byte === 0), where + " was never sealed");
+    }
+  }
+  // Conservation: no unit created, destroyed or moved to an account this check does not track.
+  for (const m of mints) assert.equal(totals.get(m.address), m.supply, title + ": " + m.label + " conservation");
+  checkedSteps++;
+  last = rows;
+  return rows;
+}
+
+// expected is null for a transaction that succeeds, or [instruction index, custom error].
+async function step(title, actions, expected) {
+  const trial = copy(model);
+  let predicted = null;
+  for (const [index, a] of actions.entries()) {
+    const code = a.rule(trial);
+    if (code !== null) { predicted = [index, code]; break; }
+  }
+  assert.deepEqual(predicted, expected, title + ": the model and the scenario disagree");
+  const before = last;
+  const slot = await submit(title, actions.map(a => a.ix),
+    expected === null ? null : { InstructionError: [expected[0], { Custom: expected[1] }] });
+  if (expected === null) model = trial; // A refused transaction leaves the model as it was.
+  const after = await check(title, slot);
+  if (expected !== null) {
+    refusedTransactions++;
+    assert.deepEqual(after, before, title + ": a refused transaction changed a tracked account");
+    return;
+  }
+  for (const [i, w] of watched.entries()) {
+    if (w.kind !== "state") continue;
+    const acting = actions.filter(a => a.launch?.state.publicKey === w.address);
+    if (acting.length === 0) {
+      assert.deepEqual(after[i], before[i], title + ": " + w.label + " is not part of this transaction");
+    } else if (acting.some(a => a.cancels)) {
+      // The cancel writes the phase word and nothing else in the 288 bytes.
+      assert.equal(acting.length, 1, title);
+      assert.equal(before[i].data.readBigUInt64LE(0), 2n, title + ": " + w.label + " was sealed and unfunded");
+      assert.equal(after[i].data.readBigUInt64LE(0), 3n, title + ": " + w.label + " is cancelled");
+      assert.deepEqual(after[i].data.subarray(8), before[i].data.subarray(8), title + ": " + w.label + " bytes 8..287");
+      assert.deepEqual({ ...after[i], data: null }, { ...before[i], data: null }, title + ": " + w.label);
+    }
+  }
+}
+// Literal expectations beside the model, read from the latest snapshot.
+const index = label => {
+  const i = watched.findIndex(w => w.label === label);
+  assert.ok(i >= 0, label);
+  return i;
+};
+const units = label => last[index(label)].data.readBigUInt64LE(64);
+const word = (label, offset) => last[index(label)].data.readBigUInt64LE(offset);
+function expectUnits(title, table) {
+  for (const [label, expected] of Object.entries(table)) assert.equal(units(label), expected, title + ": " + label);
+}
+
+async function exercise() {
+  for (let attempt = 0; attempt < 80 && await rpc("getSlot", [commitment]) < 3; attempt++) await delay(250);
+  const programSha256 = createHash("sha256").update(readFileSync(session.elf)).digest("hex");
+  await check("genesis");
+
+  await step("seal launch 1 while the program can still be upgraded", [action.seal(one)], [0, 4]);
+  await step("remove the upgrade authority", [action.removeUpgradeAuthority()], null);
+
+  // A. Launch 1: sealed alone, blocked by a stray unit, cancelled, principal recovered.
+  await step("A seal launch 1", [action.seal(one)], null);
+  assert.deepEqual([word("launch1.state", 0), word("launch1.state", 8), word("launch1.state", 16),
+    word("launch1.state", 256), word("launch1.state", 280)], [2n, 41n, 1009n, 110n, 41n]);
+  expectUnits("A seal moves no unit", { "launch1.source": 1009n, "launch1.positionVault": 0n });
+  await step("A stray units into launch 1's fee reserve",
+    [action.transfer(strayFee, one.fees, stray.publicKey, STRAY_INTO_FEE_RESERVE_1)], null);
+  await step("A deposit launch 1 with a stray unit in the fee reserve", [action.deposit(one)], [0, 7]);
+  await step("A cancel launch 1 without the state signature", [action.cancel(one, false)], [0, 5]);
+  await step("A cancel launch 1", [action.cancel(one)], null);
+  expectUnits("A cancel moves no unit", { "launch1.source": 1009n, "launch1.positionVault": 0n,
+    "launch1.feeReserve": 3n, "launch1.intake": 0n, "creator.principal": 11n, "stray.fee": 14n });
+  await step("A second cancel of launch 1", [action.cancel(one)], [0, 5]);
+  await step("A deposit into cancelled launch 1", [action.deposit(one)], [0, 5]);
+  await step("A seal of cancelled launch 1", [action.seal(one)], [0, 5]);
+  await step("A creator recovers the principal of launch 1",
+    [action.transfer(one.source, creatorAccount, one.state.publicKey, PRINCIPAL_1)], null);
+  expectUnits("A recovery", { "launch1.source": 0n, "creator.principal": 1020n, "launch1.feeReserve": 3n,
+    "launch1.positionVault": 0n });
+  assert.equal(word("launch1.state", 0), 3n);
+  assert.equal(word("launch1.state", 16), 1009n);
+
+  // B. Launch 2: sealed alone, dusted in the position vault and in the source, then relaunched
+  // as launch 3 in one transaction.
+  await step("B seal launch 2", [action.seal(two)], null);
+  assert.deepEqual([word("launch2.state", 0), word("launch2.state", 8), word("launch2.state", 16),
+    word("launch2.state", 256), word("launch2.state", 280)], [2n, 29n, 777n, 85n, 29n]);
+  await step("B stray units into launch 2's position vault",
+    [action.transfer(strayPrincipal, two.vault, stray.publicKey, STRAY_INTO_VAULT_2)], null);
+  await step("B stray units into launch 2's source",
+    [action.transfer(strayPrincipal, two.source, stray.publicKey, STRAY_INTO_SOURCE_2)], null);
+  expectUnits("B dusted", { "launch2.positionVault": 7n, "launch2.source": 782n, "stray.principal": 19n });
+  await step("B deposit launch 2 with stray units in the vault and the source", [action.deposit(two)], [0, 7]);
+  await step("B cancel launch 2, move its principal, seal and deposit launch 3 in one transaction", [
+    action.cancel(two),
+    action.transfer(two.source, three.source, two.state.publicKey, PRINCIPAL_2),
+    action.seal(three),
+    action.deposit(three),
+  ], null);
+  expectUnits("B relaunch", { "launch3.positionVault": 777n, "launch3.source": 0n, "launch2.source": 5n,
+    "launch2.positionVault": 7n, "launch2.feeReserve": 0n, "launch3.feeReserve": 0n });
+  assert.deepEqual([word("launch2.state", 0), word("launch2.state", 16)], [3n, 777n]);
+  assert.deepEqual([word("launch3.state", 0), word("launch3.state", 8), word("launch3.state", 16),
+    word("launch3.state", 256), word("launch3.state", 280)], [1n, 13n, 777n, 85n, 13n]);
+  await step("B second cancel of launch 2", [action.cancel(two)], [0, 5]);
+  await step("B creator moves the stray units beside the principal out of launch 2's source",
+    [action.transfer(two.source, creatorAccount, two.state.publicKey, STRAY_INTO_SOURCE_2)], null);
+  expectUnits("B sweep", { "launch2.source": 0n, "creator.principal": 1025n, "launch2.positionVault": 7n });
+
+  // C. Launch 4: sealed and funded in one transaction. A funded launch cannot be cancelled.
+  await step("C seal and deposit launch 4 in one transaction", [action.seal(four), action.deposit(four)], null);
+  expectUnits("C funded", { "launch4.positionVault": 4294967353n, "launch4.source": 0n });
+  assert.deepEqual([word("launch4.state", 0), word("launch4.state", 8), word("launch4.state", 16),
+    word("launch4.state", 256), word("launch4.state", 280)], [1n, 8589934593n, 4294967353n, 472446408n, 8589934593n]);
+  await step("C cancel funded launch 4", [action.cancel(four)], [0, 5]);
+  expectUnits("C refused cancel", { "launch4.positionVault": 4294967353n, "launch4.source": 0n });
+
+  // Closing table, in literal numbers, for every tracked token account.
+  const closing = {
+    "launch1.positionVault": 0n, "launch1.feeReserve": 3n, "launch1.intake": 0n, "launch1.source": 0n,
+    "launch2.positionVault": 7n, "launch2.feeReserve": 0n, "launch2.intake": 0n, "launch2.source": 0n,
+    "launch3.positionVault": 777n, "launch3.feeReserve": 0n, "launch3.intake": 0n, "launch3.source": 0n,
+    "launch4.positionVault": 4294967353n, "launch4.feeReserve": 0n, "launch4.intake": 0n, "launch4.source": 0n,
+    "stray.principal": 19n, "stray.fee": 14n, "creator.principal": 1025n,
+  };
+  assert.deepEqual(Object.keys(closing).sort(), tokens.map(t => t.label).sort());
+  expectUnits("closing", closing);
+  assert.deepEqual(launches.map(l => word(l.name + ".state", 0)), [3n, 3n, 1n, 1n]);
+  const totals = Object.fromEntries(mints.map(m => [m.label,
+    String(tokens.filter(t => t.mint === m.address).reduce((sum, t) => sum + units(t.label), 0n))]));
+  assert.deepEqual(totals, { principalMint: "4294969181", feeMint: "17" });
+  console.log(JSON.stringify({ ...evidence, check: "cancel-amounts", build, programSha256, checkedSteps,
+    refusedTransactions, totals,
+    supplies: Object.fromEntries(mints.map(m => [m.label, String(word(m.label, 36))])),
+    phases: Object.fromEntries(launches.map(l => [l.name, String(word(l.name + ".state", 0))])),
+    balances: Object.fromEntries(tokens.map(t => [t.label, String(units(t.label))])),
+    review: "same-model test-only check (owner N8), not an audit" }));
+}
+try {
+  await exercise();
+} finally {
+  await session.stop();
+}
