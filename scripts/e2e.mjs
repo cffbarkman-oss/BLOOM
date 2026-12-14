@@ -19,7 +19,7 @@
 import { buildCandles } from "../packages/chart/dist/src/candles.js";
 import { feeChangeMarkers, launchMarker, reserveMarkers } from "../packages/chart/dist/src/markers.js";
 import { composeTokenPage, fairnessVerdict } from "../packages/tokenpage/dist/src/page.js";
-import { buildSellSimulation, classifySimulation } from "../packages/simulate/dist/src/honeypot.js";
+import { buildSellSimulation, classifySimulation, honeypotFactor } from "../packages/simulate/dist/src/honeypot.js";
 import { confusionMatrix } from "../packages/eval/dist/src/metrics.js";
 import { tierForVolume } from "../packages/rewards/dist/src/cashback.js";
 import { feeAtPeriod } from "../packages/launch/dist/src/fee-schedule.js";
@@ -110,9 +110,9 @@ record("tokenpage: compose a page", () => {
 record("simulate: build and classify", () => {
   const request = buildSellSimulation("AQID");
   if (request.method !== "simulateTransaction") throw new Error("wrong method");
-  const detail = classifySimulation({ value: { err: { InstructionError: [0, { Custom: 1 }] } } });
-  if (!detail.honeypot) throw new Error("expected honeypot classification");
-  return detail.verdict;
+  // R3-G11-003, N9 and Q28 A: exact verdicts, not truthiness. The cases are in simulateVerdicts(),
+  // a function declaration after the live steps.
+  return simulateVerdicts();
 });
 
 record("eval: confusion matrix", () => {
@@ -263,7 +263,7 @@ record("runner+orders: snapshot to keeper fire", () => {
     side: "buy",
     sizeLamports: 1_000_000n,
     trigger: { kind: "price", op: "below", price: 3 },
-    settings: { slippageBps: 300, priorityLamports: 1_000n },
+    settings: { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 300 }, // exec-03: the keeper refuses a price order with no age limit
     createdAt: 1_700_000_000,
     status: "open",
   };
@@ -421,6 +421,32 @@ async function recordAsync(name, fn) {
     const ms = Number((process.hrtime.bigint() - started) / 1000n) / 1000;
     steps.push({ name, ok: false, ms, detail: error instanceof Error ? error.message : String(error) });
   }
+}
+
+// The contract of the "simulate: build and classify" step (hoisted, so the step can call it).
+function simulateVerdicts() {
+  const verdictOf = (detail) => [detail.verdict, String(detail.honeypot), String(detail.sellable), String(honeypotFactor(detail).severity)].join(" ");
+  const token = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  const expect = (label, actual, wanted) => {
+    if (actual !== wanted) throw new Error(label + ": expected " + wanted + ", got " + actual);
+  };
+  // R3-G11-003, N9: a revert the classifier cannot attribute is "unattributed", unsellable and high.
+  const detail = classifySimulation({ value: { err: { InstructionError: [0, { Custom: 1 }] } } });
+  expect("unattributed custom revert", verdictOf(detail), "reverts unattributed false high");
+  expect("built-in instruction error", verdictOf(classifySimulation({ value: { err: { InstructionError: [0, "ProgramFailedToComplete"] } } })),
+    "reverts unattributed false high");
+  // The separately attributed positive control: a verified direct token-program failure (AccountFrozen).
+  const attributed = classifySimulation({
+    value: { err: { InstructionError: [0, { Custom: 17 }] }, logs: ["Program " + token + " invoke [1]", "Program " + token + " failed: custom program error: 0x11"] },
+  }, { tokenProgram: token, instructionPrograms: [token] });
+  expect("attributed token revert", verdictOf(attributed), "reverts true false high");
+  // Q28 A: a sell that ran has no verdict and no severity until proceeds are checked.
+  const unchecked = classifySimulation({ context: { slot: 7 }, value: { err: null, logs: ["Program " + token + " invoke [1]", "Program " + token + " success"] } });
+  expect("sell ran, proceeds unchecked", verdictOf(unchecked), "ran-proceeds-unchecked null false null");
+  expect("sell ran sentence", honeypotFactor(unchecked).sentence, "the sell ran in simulation at slot 7; proceeds not checked");
+  // A failure before execution is unknown, not a verdict.
+  expect("expired blockhash", verdictOf(classifySimulation({ value: { err: "BlockhashNotFound" } })), "unknown null false null");
+  return verdictOf(detail) + "; " + verdictOf(unchecked);
 }
 
 // ---- report ----

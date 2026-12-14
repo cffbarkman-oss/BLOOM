@@ -1,6 +1,7 @@
 // MIT. Host-only instruction sequence tests. The loader, PDA and SPL calls
 // here are test doubles. controller.localnet.mjs exercises the real syscalls.
 #include <assert.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include "controller.localnet.c"
@@ -36,7 +37,9 @@ u64 sol_try_find_program_address(const Slice *seeds,u64 n,const Key *id,Key *out
     *bump=0;
     return sol_create_program_address(seeds,n+1,id,out);
 }
+static u64 cpi_calls;
 u64 sol_invoke_signed_c(const Instruction *ix,Account *accounts,u64 n,const Slice *groups,u64 group_count) {
+    cpi_calls++;
     assert(same(ix->program,&token) && ix->count==3 && ix->len==9 && ix->data[0]==3);
     Account *resolved[3]={0};
     for(int j=0;j<3;j++)
@@ -93,8 +96,11 @@ static void trace(void) {
             a[0].signer=choice!=14;
             accept=choice<13;
             if(accept) current=other;
+        } else if(qty&1) {
+            d[0]=6; a[5]=bank[current]; a[6]=bank[FEES]; // signed cancel of a funded launch
         } else d[0]=255;
         assert((process(a,7,d,len,&keys[PROGRAM])==0)==accept);
+        assert(state.initialized==FUNDED);
         assert(balance(current)==principal && balance(current==POSITION?SUCCESSOR:POSITION)==0 && !balance(SOURCE));
         assert(same(&state.position,&keys[current]) && state.floor==principal);
         assert(state.fee_cap==accrued);
@@ -228,11 +234,92 @@ static void refresh_binding(void) {
     }
     clock_now=clock_before;
 }
+// Owner pick O3 (rev12d-w-003): the creator-signed cancel of a sealed, unfunded launch.
+// Every other opcode must refuse a cancelled launch with 5 and change nothing, including a
+// deposit whose accounts would otherwise fund it.
+static void terminal(void) {
+    u8 seal[11]={0}, deposit[]={4}, cancel[]={6}, refresh[]={5}, replace[]={2}, unknown[]={255};
+    u8 claim[9]={1,1};
+    Account a[7];
+    memcpy(a,bank,sizeof(a)); refused(a,7,cancel,1,5); // a second cancel
+    refused(bank,12,deposit,1,5);
+    refused(bank,12,seal,11,5);
+    memcpy(a,bank,sizeof(a)); a[5]=bank[FEES]; a[6]=bank[INTAKE]; refused(a,7,claim,9,5);
+    memcpy(a,bank,sizeof(a)); a[6]=bank[SUCCESSOR]; refused(a,7,replace,1,5);
+    memcpy(a,bank,sizeof(a)); a[6]=bank[LP]; refused(a,7,refresh,1,5);
+    memcpy(a,bank,sizeof(a)); refused(a,7,unknown,1,5);
+}
+static void cancel_checks(void) {
+    const u64 principal=100;
+    u8 deposit[]={4}, cancel[]={6}, padded[9]={6};
+    // Stray units after the seal: fee reserve, position vault, both, source, none.
+    const u64 dust[][3]={{1,0,0},{0,1,0},{~0UL,~0UL,0},{0,0,1},{0,0,0}};
+    for (unsigned i=0;i<sizeof(dust)/sizeof(dust[0]);i++) {
+        sealed(principal);
+        amount(FEES,dust[i][0]); amount(POSITION,dust[i][1]); amount(SOURCE,principal+dust[i][2]);
+        if (i<4) refused(bank,12,deposit,1,7); // the deposit this cancel exists for
+        Account a[12];
+        // Only the state signer cancels, with exactly the five common accounts and the two
+        // sealed vaults, and one data byte.
+        memcpy(a,bank,sizeof(a)); a[STATE].signer=0; refused(a,7,cancel,1,5);
+        memcpy(a,bank,sizeof(a)); for (int j=0;j<7;j++) a[j].signer=j!=STATE; refused(a,7,cancel,1,5);
+        refused(bank,12,cancel,1,5);
+        refused(bank,8,cancel,1,5);
+        refused(bank,7,padded,2,5);
+        refused(bank,7,padded,9,5);
+        const int substitute[]={SUCCESSOR,FEES2};
+        for (int j=0;j<2;j++) {
+            memcpy(a,bank,sizeof(a)); a[5+j]=bank[substitute[j]]; refused(a,7,cancel,1,14);
+        }
+        memcpy(a,bank,sizeof(a)); a[5]=bank[FEES]; a[6]=bank[POSITION]; refused(a,7,cancel,1,14);
+        memcpy(a,bank,sizeof(a)); a[5]=bank[SOURCE]; refused(a,7,cancel,1,14);
+        memcpy(a,bank,sizeof(a)); a[AUTH].key=&keys[OTHER]; refused(a,7,cancel,1,6);
+        // The common account checks hold for the cancel as for every instruction.
+        memcpy(a,bank,sizeof(a)); a[STATE].writable=0; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[STATE].owner=&keys[OTHER]; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[STATE].len--; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[PROGRAM].key=&keys[OTHER]; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[PROGRAM].executable=0; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[DATA]=bank[OTHER]; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[DATA].owner=&keys[OTHER]; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[TOKEN]=bank[OTHER]; refused(a,7,cancel,1,4);
+        memcpy(a,bank,sizeof(a)); a[TOKEN].executable=0; refused(a,7,cancel,1,4);
+        buffers[DATA][12]=1; refused(bank,7,cancel,1,4); buffers[DATA][12]=0; // upgrade authority present
+        const int label[]={offsetof(State,synthetic),offsetof(State,profile_test),offsetof(State,cluster_localnet)};
+        for (int j=0;j<3;j++) {
+            ((u8 *)&state)[label[j]]=0; refused(bank,7,cancel,1,5); ((u8 *)&state)[label[j]]=1;
+        }
+        // The cancel changes the phase word and nothing else: no other state field, no
+        // account data, and no token CPI at all.
+        State before=state;
+        u8 saved[sizeof buffers];
+        memcpy(saved,buffers,sizeof buffers);
+        u64 calls=cpi_calls;
+        assert(!process(bank,7,cancel,1,&keys[PROGRAM]));
+        assert(state.initialized==CANCELLED && cpi_calls==calls);
+        before.initialized=CANCELLED;
+        assert(!memcmp(&before,&state,sizeof before) && !memcmp(saved,buffers,sizeof buffers));
+        assert(balance(SOURCE)==principal+dust[i][2] && balance(POSITION)==dust[i][1] && balance(FEES)==dust[i][0]);
+        terminal();
+        // Also with the stray units gone, when the same deposit would have funded the launch.
+        amount(FEES,0); amount(POSITION,0); amount(SOURCE,principal);
+        terminal();
+    }
+    // Not sealed yet, and already funded: both refuse, and a funded launch stays funded.
+    setup(principal);
+    refused(bank,7,cancel,1,5);
+    sealed(principal);
+    assert(!process(bank,12,deposit,1,&keys[PROGRAM]) && state.initialized==FUNDED);
+    refused(bank,7,cancel,1,5);
+    amount(FEES,1); refused(bank,7,cancel,1,5);
+    assert(state.initialized==FUNDED && balance(POSITION)==principal && !balance(SOURCE));
+}
 int main(void) {
     authority_checks();
     maturity();
     deposit_binding();
     refresh_binding();
+    cancel_checks();
     const u32 seeds[]={7,42,20261203,314159,2147483647};
     for(int s=0;s<5;s++) {
         rng=seeds[s];
