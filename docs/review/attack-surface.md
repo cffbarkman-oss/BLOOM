@@ -1292,6 +1292,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode`, `parse` |
+| [packages/search/src/paste-resolve.ts](../../packages/search/src/paste-resolve.ts) | `URL` |
 | [packages/search/src/search.ts](../../packages/search/src/search.ts) | `text`, `validateDocument` |
 | [packages/search/src/sources.ts](../../packages/search/src/sources.ts) | `JSON.stringify` |
 | [packages/series/src/index.ts](../../packages/series/src/index.ts) | `JSON.parse`, `parseSeries`, `parseTime` |
