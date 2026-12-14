@@ -69,7 +69,10 @@ export interface RouteTable {
   now: number;
   maxAgeMs: number;
   routes: VenueRoute[];
-  /** Observations dropped before grouping: malformed identity, the same mint on both sides, or a bad time. */
+  /**
+   * Observations dropped before grouping: malformed identity, the same mint on both sides, or a bad
+   * time (not a non-negative number, or more than maxAgeMs ahead of now).
+   */
   skipped: number;
 }
 
@@ -81,7 +84,12 @@ export interface RouteTableRequest {
   rankBy: string;
   /** Milliseconds since the Unix epoch; supplied by the caller so the table is a pure function. */
   now: number;
-  /** An observation older than this (now - observedAt > maxAgeMs) is stale. */
+  /**
+   * An observation older than this (now - observedAt > maxAgeMs) is stale. One stamped further ahead
+   * of now (observedAt - now > maxAgeMs) carries a bad clock or unit and is skipped, so it can neither
+   * show as observed nor hide a correctly timed reading. Smaller forward skew is accepted, so a caller
+   * may take `now` before fetching.
+   */
   maxAgeMs: number;
 }
 
@@ -197,7 +205,8 @@ function routeOrder(rankA: boolean) {
  * Build the route table for one mint pair from pool observations.
  *
  * Pure: reads only its arguments and returns new objects. Observations on other chains or for other
- * pairs are ignored. Readings of the same pool address are merged into one route: the newest reading
+ * pairs are ignored. A reading stamped more than maxAgeMs ahead of now is skipped as a bad time, like a
+ * negative one. Readings of the same pool address are merged into one route: the newest reading
  * with reserves decides the liquidity ("stale" when it is older than maxAgeMs), and without one the
  * newest reading's reason stands. If any reading of that address names another venue or another
  * pair, or two readings at the same time disagree on reserves, the route is still listed but its
@@ -216,8 +225,11 @@ export function buildRouteTable(observations: readonly PoolObservation[], reques
   for (const observation of observations) {
     const checked = validateVenuePairIdentity(observation);
     const observedAt = observation?.observedAt;
+    // A time far ahead of now (a skewed clock, or microseconds for milliseconds) would pass the stale
+    // check for its whole lead and win the newest-first pick, so it is a bad time, like a negative one.
     if (checked.status !== "valid" || checked.identity.baseMint === checked.identity.quoteMint
-      || typeof observedAt !== "number" || !Number.isFinite(observedAt) || observedAt < 0) {
+      || typeof observedAt !== "number" || !Number.isFinite(observedAt) || observedAt < 0
+      || observedAt - request.now > request.maxAgeMs) {
       skipped += 1;
       continue;
     }

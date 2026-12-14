@@ -146,6 +146,37 @@ describe("venue route table", () => {
       ["orca-whirlpool/pool-0 1:1"]);
   });
 
+  test("a reading stamped far ahead of now is a bad time: skipped, never observed, never hiding a fresh reading", () => {
+    // Microseconds where milliseconds belong, and a clock ten days fast.
+    const micros = pool("raydium-cpmm", "pool-1", X, Y, [9n, 9n], NOW * 1_000);
+    const tenDaysAhead = pool("raydium-cpmm", "pool-1", X, Y, [8n, 8n], NOW + 10 * 86_400_000);
+    const fresh = pool("raydium-cpmm", "pool-1", X, Y, [1n, 2n], NOW - 10);
+    for (const order of [[micros, tenDaysAhead, fresh], [fresh, tenDaysAhead, micros]]) {
+      const table = buildRouteTable(order, REQUEST);
+      assert.equal(table.skipped, 2);
+      assert.deepEqual(table.routes, [{
+        venue: "raydium-cpmm", pairAddress: "pool-1", baseMint: X, quoteMint: Y,
+        liquidity: { status: "observed", reserveA: 1n, reserveB: 2n }, observedAt: NOW - 10, observations: 1,
+      }]);
+    }
+    // Alone, a future-dated reading lists nothing rather than old depth shown as current.
+    const alone = buildRouteTable([tenDaysAhead], REQUEST);
+    assert.deepEqual([alone.routes, alone.skipped], [[], 1]);
+
+    // Forward skew up to maxAgeMs stays valid (a caller may take `now` before fetching); one more ms does not.
+    const skewEdge = pool("orca-whirlpool", "pool-2", X, Y, [3n, 4n], NOW + MAX_AGE);
+    const pastEdge = pool("meteora-dlmm", "pool-3", X, Y, [5n, 6n], NOW + MAX_AGE + 1);
+    const edges = buildRouteTable([skewEdge, pastEdge], REQUEST);
+    assert.deepEqual(summary(edges.routes), ["orca-whirlpool/pool-2 3:4"]);
+    assert.equal(edges.skipped, 1);
+    // A reading stamped slightly ahead, within the allowed skew, is the newest and decides.
+    const skewed = pool("raydium-cpmm", "pool-1", X, Y, [7n, 7n], NOW + 5);
+    assert.deepEqual(summary(buildRouteTable([fresh, skewed], REQUEST).routes), ["raydium-cpmm/pool-1 7:7"]);
+    // maxAgeMs 0 allows no forward skew.
+    const zero = buildRouteTable([pool("orca-whirlpool", "pool-0", X, Y, [1n, 1n], NOW + 1)], { ...REQUEST, maxAgeMs: 0 });
+    assert.deepEqual([zero.routes, zero.skipped], [[], 1]);
+  });
+
   test("malformed readings are skipped or labelled, and other chains and pairs stay out", () => {
     const valid = pool("raydium-cpmm", "pool-1", X, Y, [3n, 4n]);
     const malformed = [
