@@ -147,6 +147,20 @@ describe("synthetic views (CH02-SYNTHETIC)", () => {
     }
   });
 
+  test("synthetic bars are refused as Heikin Ashi source", () => {
+    const series = available([candle(60, 2, 4, 1, 3), candle(120, 3, 6, 2, 5)]);
+    for (const source of [series.bars, [candle(0, 1, 1, 1, 1), ...series.bars]]) {
+      assert.deepEqual(deriveHeikinAshi(source, "1m"), {
+        status: "unavailable",
+        reason: "invalid-source-candles",
+        detail: "synthetic bars are not trade candles",
+      });
+    }
+    // an explicit synthetic: false still counts as a trade candle
+    const explicit = [{ ...candle(60, 2, 4, 1, 3), synthetic: false }];
+    assert.equal(deriveHeikinAshi(explicit, "1m").status, "available");
+  });
+
   test("an unsupported interval is a caller error", () => {
     assert.throws(() => deriveHeikinAshi([candle(60, 1, 1, 1, 1)], "7m" as Interval), /interval/);
     assert.throws(() => deriveHeikinAshi([], "toString" as Interval), /interval/);

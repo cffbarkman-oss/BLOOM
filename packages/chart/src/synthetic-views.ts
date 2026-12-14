@@ -108,8 +108,9 @@ function midpoint(a: number, b: number): number {
 /**
  * Heikin Ashi from trade candles.
  *
- * Returns an explicit unavailable state for an empty series or for source candles that fail the
- * chart contract (`assertCandles`) or are not aligned to `interval`. An unsupported interval is a
+ * Returns an explicit unavailable state for an empty series, for input that carries a synthetic
+ * flag (a derived view is never a source), or for source candles that fail the chart contract
+ * (`assertCandles`) or are not aligned to `interval`. An unsupported interval is a
  * caller error and throws, as in `buildCandles`.
  */
 export function deriveHeikinAshi(candles: readonly Candle[], interval: Interval): SyntheticViewResult {
@@ -119,6 +120,9 @@ export function deriveHeikinAshi(candles: readonly Candle[], interval: Interval)
   }
   const size = INTERVAL_SECONDS[interval];
   try {
+    // Synthetic bars have the candle shape, so the type system cannot stop them; a second pass
+    // would be reported as one pass over trade candles, so it is refused.
+    if (candles.some(carriesSyntheticFlag)) throw new Error("synthetic bars are not trade candles");
     assertCandles([...candles]);
     for (const candle of candles) {
       if (candle.time % size !== 0) throw new Error("candle time is not aligned to " + interval + " at " + candle.time);
