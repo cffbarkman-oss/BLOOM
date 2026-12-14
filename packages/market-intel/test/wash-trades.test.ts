@@ -5,7 +5,13 @@ import { WalletClusterer } from "../src/clusters.js";
 import { detectWashTrades, type WashTradeLeg, type WashTradeOptions } from "../src/wash-trades.js";
 
 const OTHER_QUOTE = "QuoteMint1111111111111111111111111111111111";
-const NO_LINKS: WashTradeOptions = { clusters: [] };
+/** A supplied but empty cluster list: same-wallet pairing works, yet no wallet counts as looked up. */
+const EMPTY_CLUSTERS: WashTradeOptions = { clusters: [] };
+
+/** Each wallet as a one-wallet cluster: looked up, no links found. */
+function lookedUp(...wallets: string[]): WashTradeOptions {
+  return { clusters: wallets.map(wallet => ({ id: wallet, wallets: [wallet] })) };
+}
 
 function leg(
   id: string,
@@ -29,7 +35,7 @@ describe("detectWashTrades", () => {
       leg("a1", "alice", "buy", 1_000n, 100, { slot: 10 }),
       leg("a2", "alice", "sell", 980n, 130, { slot: 15 }),
       leg("b1", "bob", "buy", 2_020n, 200, { slot: 20 }),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.equal(report.finding, "observed");
     assert.equal(report.roundTrips.length, 1);
     const trip = report.roundTrips[0]!;
@@ -51,6 +57,7 @@ describe("detectWashTrades", () => {
     assert.equal(report.legs, 3);
     assert.equal(report.examined, 3);
     assert.equal(report.clusterEvidence, "supplied");
+    assert.equal(report.clusterUncovered, 2);
   });
 
   test("pairs wallets linked by the funding clusterer", () => {
@@ -73,9 +80,10 @@ describe("detectWashTrades", () => {
       leg("a1", "alice", "buy", 1_000n, 100),
       leg("b1", "bob", "sell", 1_000n, 105),
     ];
-    const examined = detectWashTrades(legs, NO_LINKS);
+    const examined = detectWashTrades(legs, lookedUp("alice", "bob"));
     assert.deepEqual(examined.roundTrips, []);
     assert.equal(examined.finding, "none-observed");
+    assert.equal(examined.clusterUncovered, 0);
     assert.deepEqual(examined.baseVolume, { affected: 0n, total: 2_000n, shareBps: 0n });
 
     // Without cluster evidence, cross-wallet round trips were never examined.
@@ -83,6 +91,7 @@ describe("detectWashTrades", () => {
     assert.deepEqual(unexamined.roundTrips, []);
     assert.equal(unexamined.finding, "unknown");
     assert.equal(unexamined.clusterEvidence, "not-supplied");
+    assert.equal(unexamined.clusterUncovered, 2);
     assert.ok(unexamined.limits.includes("no cluster evidence supplied: only same-wallet round trips examined"));
 
     // A null cluster list (for example a failed lookup) is no evidence, not an empty one.
@@ -90,6 +99,50 @@ describe("detectWashTrades", () => {
     assert.equal(nullClusters.finding, "unknown");
     assert.equal(nullClusters.clusterEvidence, "not-supplied");
     assert.ok(nullClusters.limits.includes("no cluster evidence supplied: only same-wallet round trips examined"));
+  });
+
+  test("wallets no supplied cluster lists keep cross-wallet round trips unknown", () => {
+    const legs = [
+      leg("a1", "alice", "buy", 1_000n, 100),
+      leg("b1", "bob", "sell", 1_000n, 105),
+    ];
+    const uncoveredLimit = "2 traders in no supplied cluster: cross-wallet round trips not examined for them";
+
+    // A clusterer with nothing recorded lists no wallet, so nobody was looked up.
+    const fresh = detectWashTrades(legs, { clusters: new WalletClusterer().clusters() });
+    assert.deepEqual(fresh.roundTrips, []);
+    assert.equal(fresh.finding, "unknown");
+    assert.equal(fresh.clusterEvidence, "supplied");
+    assert.equal(fresh.clusterUncovered, 2);
+    assert.ok(fresh.limits.includes(uncoveredLimit));
+
+    const empty = detectWashTrades(legs, EMPTY_CLUSTERS);
+    assert.equal(empty.finding, "unknown");
+    assert.ok(empty.limits.includes(uncoveredLimit));
+
+    // Links recorded only for other wallets say nothing about alice and bob.
+    const elsewhere = new WalletClusterer();
+    elsewhere.addFunding({ wallet: "carol", funder: "dan", slot: 1 });
+    const other = detectWashTrades(legs, { clusters: elsewhere.clusters() });
+    assert.equal(other.finding, "unknown");
+    assert.equal(other.clusterUncovered, 2);
+    assert.ok(other.limits.includes(uncoveredLimit));
+
+    // One wallet covered, one not: still unknown, and the count says which share is missing.
+    const partial = detectWashTrades(legs, lookedUp("alice"));
+    assert.equal(partial.finding, "unknown");
+    assert.equal(partial.clusterUncovered, 1);
+    assert.ok(partial.limits.includes("1 trader in no supplied cluster: cross-wallet round trips not examined for them"));
+
+    // A trader counts once however many legs it has, and only examined legs count.
+    const counted = detectWashTrades([
+      ...legs,
+      leg("a2", "alice", "buy", 3_000n, 900),
+      leg("z1", "zed", "sell", 0n, 901),
+      leg("u1", "uma", null, 1_000n, 902),
+    ], lookedUp("bob"));
+    assert.equal(counted.clusterUncovered, 1);
+    assert.equal(counted.finding, "unknown");
   });
 
   test("wallets in different clusters are not paired", () => {
@@ -102,7 +155,7 @@ describe("detectWashTrades", () => {
   });
 
   test("the time window is inclusive", () => {
-    const pair = (gap: number, options: WashTradeOptions = NO_LINKS) => detectWashTrades([
+    const pair = (gap: number, options: WashTradeOptions = EMPTY_CLUSTERS) => detectWashTrades([
       leg("a1", "alice", "buy", 1_000n, 1_000),
       leg("a2", "alice", "sell", 1_000n, 1_000 + gap),
     ], options).roundTrips.length;
@@ -114,7 +167,7 @@ describe("detectWashTrades", () => {
   });
 
   test("the size tolerance is exact and inclusive", () => {
-    const pair = (buy: bigint, sell: bigint, options: WashTradeOptions = NO_LINKS) => detectWashTrades([
+    const pair = (buy: bigint, sell: bigint, options: WashTradeOptions = EMPTY_CLUSTERS) => detectWashTrades([
       leg("a1", "alice", "buy", buy, 100),
       leg("a2", "alice", "sell", sell, 110),
     ], options).roundTrips;
@@ -135,7 +188,7 @@ describe("detectWashTrades", () => {
     const report = detectWashTrades([
       leg("a1", "alice", "sell", 1_000n, 100),
       leg("a2", "alice", "buy", 1_000n, 150),
-    ], NO_LINKS);
+    ], lookedUp("alice"));
     assert.deepEqual(report.roundTrips, []);
     assert.equal(report.finding, "none-observed");
   });
@@ -144,7 +197,7 @@ describe("detectWashTrades", () => {
     const run = (buy: Partial<WashTradeLeg>, sell: Partial<WashTradeLeg>) => detectWashTrades([
       leg("s", "alice", "sell", 1_000n, 100, sell),
       leg("b", "alice", "buy", 1_000n, 100, buy),
-    ], NO_LINKS).roundTrips;
+    ], EMPTY_CLUSTERS).roundTrips;
     assert.deepEqual(run({ slot: 9, transactionIndex: 5 }, { slot: 9, transactionIndex: 3 }), []);
     assert.deepEqual(run({ slot: 9 }, { slot: 8 }), []);
     const after = run({ slot: 9, transactionIndex: 5 }, { slot: 9, transactionIndex: 7 });
@@ -162,7 +215,7 @@ describe("detectWashTrades", () => {
     const sortsFirst = detectWashTrades([
       leg("a", "alice", "sell", 1_000n, 100),
       leg("b", "alice", "buy", 1_000n, 100),
-    ], NO_LINKS).roundTrips;
+    ], EMPTY_CLUSTERS).roundTrips;
     assert.deepEqual(sortsFirst.map(trip => [trip.buy.id, trip.sell.id, trip.orderEstablished]), [["b", "a", false]]);
     assert.equal(run({}, { slot: 9 })[0]?.orderEstablished, false);
   });
@@ -171,7 +224,7 @@ describe("detectWashTrades", () => {
     const run = (buy: Partial<WashTradeLeg>, sell: Partial<WashTradeLeg>) => detectWashTrades([
       leg("b", "alice", "buy", 1_000n, 100, buy),
       leg("s", "alice", "sell", 1_000n, 105, sell),
-    ], NO_LINKS).roundTrips;
+    ], EMPTY_CLUSTERS).roundTrips;
     assert.equal(run({}, {})[0]?.orderEstablished, true);
     assert.equal(run({ slot: 9 }, {})[0]?.orderEstablished, true);
     assert.equal(run({ slot: 9 }, { slot: 10 })[0]?.orderEstablished, true);
@@ -184,7 +237,7 @@ describe("detectWashTrades", () => {
     const report = detectWashTrades([
       leg("tx:0", "alice", "buy", 5_000n, 400, at(0)),
       leg("tx:1", "alice", "sell", 5_000n, 400, at(1)),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.equal(report.roundTrips.length, 1);
     assert.equal(report.roundTrips[0]?.gapSeconds, 0);
     assert.equal(report.roundTrips[0]?.orderEstablished, true);
@@ -193,7 +246,7 @@ describe("detectWashTrades", () => {
     const sellFirst = detectWashTrades([
       leg("tx:0", "alice", "sell", 5_000n, 400, at(0)),
       leg("tx:1", "alice", "buy", 5_000n, 400, at(1)),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.deepEqual(sellFirst.roundTrips, []);
   });
 
@@ -202,7 +255,7 @@ describe("detectWashTrades", () => {
       leg("b1", "alice", "buy", 1_000n, 0),
       leg("s1", "alice", "sell", 1_000n, 10),
       leg("s2", "alice", "sell", 1_000n, 20),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.deepEqual(one.roundTrips.map(trip => [trip.buy.id, trip.sell.id]), [["b1", "s1"]]);
     assert.deepEqual(one.baseVolume, { affected: 2_000n, total: 3_000n, shareBps: 6_666n });
 
@@ -211,14 +264,14 @@ describe("detectWashTrades", () => {
       leg("s1", "alice", "sell", 1_000n, 10),
       leg("b2", "alice", "buy", 1_000n, 15),
       leg("s2", "alice", "sell", 1_000n, 20),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.deepEqual(two.roundTrips.map(trip => [trip.buy.id, trip.sell.id]), [["b1", "s1"], ["b2", "s2"]]);
     // An out-of-tolerance sell does not block a later matching one.
     const skip = detectWashTrades([
       leg("b1", "alice", "buy", 1_000n, 0),
       leg("s1", "alice", "sell", 400n, 5),
       leg("s2", "alice", "sell", 990n, 9),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.deepEqual(skip.roundTrips.map(trip => trip.sell.id), ["s2"]);
   });
 
@@ -226,7 +279,7 @@ describe("detectWashTrades", () => {
     const dustOnly = detectWashTrades([
       leg("z1", "alice", "buy", 0n, 100),
       leg("z2", "alice", "sell", 0n, 101),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.deepEqual(dustOnly.roundTrips, []);
     assert.equal(dustOnly.dust, 2);
     assert.equal(dustOnly.examined, 0);
@@ -237,10 +290,12 @@ describe("detectWashTrades", () => {
       leg("d1", "alice", "buy", 50n, 100),
       leg("d2", "alice", "sell", 50n, 101),
       leg("b1", "bob", "buy", 1_000n, 102),
-    ], { clusters: [], minBaseSize: 100n });
+    ], { ...lookedUp("bob"), minBaseSize: 100n });
     assert.deepEqual(report.roundTrips, []);
     assert.equal(report.dust, 2);
     assert.equal(report.examined, 1);
+    // Only examined traders need cluster evidence; alice traded dust only.
+    assert.equal(report.clusterUncovered, 0);
     assert.equal(report.finding, "none-observed");
     assert.deepEqual(report.baseVolume, { affected: 0n, total: 1_100n, shareBps: 0n });
     assert.ok(report.limits.includes("2 dust legs below 100 base units not paired"));
@@ -257,7 +312,7 @@ describe("detectWashTrades", () => {
       leg("a1", "alice", "buy", 1_000n, 100),
       leg("a2", "alice", "sell", 1_000n, 110),
     ];
-    const report = detectWashTrades([...gaps, ...pair], NO_LINKS);
+    const report = detectWashTrades([...gaps, ...pair], EMPTY_CLUSTERS);
     assert.equal(report.finding, "observed");
     assert.equal(report.legs, 6);
     assert.equal(report.unattributed, 1);
@@ -274,12 +329,12 @@ describe("detectWashTrades", () => {
     assert.ok(report.limits.includes("1 leg without a trader not examined"));
     assert.ok(report.limits.includes("1 leg without a block time not examined"));
 
-    const noPair = detectWashTrades(gaps, NO_LINKS);
+    const noPair = detectWashTrades(gaps, EMPTY_CLUSTERS);
     assert.deepEqual(noPair.roundTrips, []);
     assert.equal(noPair.finding, "unknown");
 
     // An unattributed leg with a known amount still counts in the volume.
-    const partial = detectWashTrades([leg("u1", undefined, "buy", 500n, 100), ...pair], NO_LINKS);
+    const partial = detectWashTrades([leg("u1", undefined, "buy", 500n, 100), ...pair], EMPTY_CLUSTERS);
     assert.deepEqual(partial.baseVolume, { affected: 2_000n, total: 2_500n, shareBps: 8_000n });
     assert.equal(partial.unattributed, 1);
   });
@@ -287,22 +342,22 @@ describe("detectWashTrades", () => {
   test("replayed rows count once and conflicting replays are refused", () => {
     const buy = leg("a1", "alice", "buy", 1_000n, 100, { slot: 7 });
     const sell = leg("a2", "alice", "sell", 1_000n, 120, { slot: 8 });
-    const report = detectWashTrades([buy, sell, { ...sell }, { ...buy, quoteDecimals: undefined }], NO_LINKS);
+    const report = detectWashTrades([buy, sell, { ...sell }, { ...buy, quoteDecimals: undefined }], EMPTY_CLUSTERS);
     assert.equal(report.legs, 2);
     assert.equal(report.replayed, 2);
     assert.equal(report.roundTrips.length, 1);
     assert.deepEqual(report.baseVolume, { affected: 2_000n, total: 2_000n, shareBps: 10_000n });
     assert.ok(report.limits.includes("2 replayed rows counted once"));
 
-    assert.throws(() => detectWashTrades([buy, { ...buy, baseSize: 999n }], NO_LINKS), /conflicting trade occurrence/);
-    assert.throws(() => detectWashTrades([buy, { ...buy, side: "sell" }], NO_LINKS), /conflicting trade occurrence/);
+    assert.throws(() => detectWashTrades([buy, { ...buy, baseSize: 999n }], EMPTY_CLUSTERS), /conflicting trade occurrence/);
+    assert.throws(() => detectWashTrades([buy, { ...buy, side: "sell" }], EMPTY_CLUSTERS), /conflicting trade occurrence/);
   });
 
   test("quote volume needs one known denomination", () => {
     const mixed = detectWashTrades([
       leg("a1", "alice", "buy", 1_000n, 100),
       leg("a2", "alice", "sell", 1_000n, 110, { quoteMint: OTHER_QUOTE, quoteDecimals: 6 }),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.equal(mixed.roundTrips.length, 1);
     assert.equal(mixed.quoteVolume, null);
     assert.equal(mixed.quoteUnavailable, "mixed-denomination");
@@ -312,11 +367,11 @@ describe("detectWashTrades", () => {
     const unknown = detectWashTrades([
       leg("a1", "alice", "buy", 1_000n, 100, { quoteMint: null }),
       leg("a2", "alice", "sell", 1_000n, 110),
-    ], NO_LINKS);
+    ], EMPTY_CLUSTERS);
     assert.equal(unknown.quoteUnavailable, "unknown-denomination");
     assert.equal(unknown.roundTrips[0]?.buy.quote, null);
 
-    const empty = detectWashTrades([], NO_LINKS);
+    const empty = detectWashTrades([], EMPTY_CLUSTERS);
     assert.equal(empty.finding, "unknown");
     assert.equal(empty.baseUnavailable, "no-trades");
     assert.equal(empty.quoteUnavailable, "no-trades");
@@ -351,7 +406,7 @@ describe("detectWashTrades", () => {
       leg("b1", "alice", "buy", 1_000n, 100),
       leg("s1", "alice", "sell", 500n, 110),
       leg("s2", "alice", "sell", 500n, 120),
-    ], NO_LINKS);
+    ], lookedUp("alice"));
     assert.deepEqual(report.roundTrips, []);
     assert.equal(report.finding, "none-observed");
     assert.ok(report.limits.some(limit => limit.endsWith("the share is a lower bound")));
@@ -367,7 +422,7 @@ describe("detectWashTrades", () => {
     ];
     const refused = (error: unknown) => error instanceof TypeError || error instanceof RangeError;
     for (const fields of bad) {
-      assert.throws(() => detectWashTrades([{ ...good, ...fields }], NO_LINKS), refused);
+      assert.throws(() => detectWashTrades([{ ...good, ...fields }], EMPTY_CLUSTERS), refused);
     }
     assert.throws(() => detectWashTrades([good], { windowSeconds: -1 }), RangeError);
     assert.throws(() => detectWashTrades([good], { windowSeconds: 1.5 }), RangeError);

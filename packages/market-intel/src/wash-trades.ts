@@ -10,8 +10,9 @@
  * Evidence, not proof. A trader may buy and sell back quickly for honest
  * reasons, and a cluster is an association, not a person. Each round trip
  * carries the two trades that formed it, and every leg that could not be
- * examined is counted. A report with gaps, or one without cluster evidence,
- * says "unknown" rather than "none": missing evidence never reads as clean.
+ * examined is counted. A report with gaps, or one where any examined wallet
+ * is in no supplied cluster, says "unknown" rather than "none": missing
+ * evidence never reads as clean.
  *
  * The share of volume is a lower bound over the supplied legs. Split exits
  * (one buy, several smaller sells), sell-first round trips and links the
@@ -55,8 +56,12 @@ export interface WashTradeOptions {
   minBaseSize?: bigint;
   /**
    * Wallet clusters, for example WalletClusterer.clusters(). Undefined or null
-   * means no cluster evidence was supplied, so cross-wallet round trips stay
-   * unknown; an empty array means the evidence was examined and linked no wallets.
+   * means no cluster evidence was supplied. A wallet counts as looked up only
+   * when a supplied cluster lists it: WalletClusterer lists only wallets with a
+   * recorded link, so an empty array, or a wallet missing from every cluster,
+   * is a wallet whose links were never established, and its cross-wallet round
+   * trips stay unknown. To state "looked up, no links", pass that wallet as a
+   * one-wallet cluster.
    */
   clusters?: ReadonlyArray<Pick<WalletCluster, "id" | "wallets">> | null;
 }
@@ -103,10 +108,10 @@ export type WashFinding = "observed" | "none-observed" | "unknown";
 
 export interface WashTradeReport {
   /**
-   * observed: at least one round trip. none-observed: cluster evidence was
-   * supplied, at least one leg was examined and every nondust leg was, with
-   * no round trip found under these thresholds. unknown: anything less,
-   * including no legs. none-observed is not a safety verdict.
+   * observed: at least one round trip. none-observed: at least one leg was
+   * examined and every nondust leg was, every examined trader is in a supplied
+   * cluster, and no round trip was found under these thresholds. unknown:
+   * anything less, including no legs. none-observed is not a safety verdict.
    */
   finding: WashFinding;
   roundTrips: RoundTrip[];
@@ -129,6 +134,12 @@ export interface WashTradeReport {
   timeMissing: number;
   dust: number;
   clusterEvidence: "supplied" | "not-supplied";
+  /**
+   * Distinct traders of examined legs that no supplied cluster lists (all of
+   * them when no clusters were supplied). Their cross-wallet round trips were
+   * not examined.
+   */
+  clusterUncovered: number;
   /** Null when any leg lacks a base amount, or there are no legs. */
   baseVolume: WashVolume | null;
   baseUnavailable: "missing-amount" | "no-trades" | null;
@@ -318,6 +329,8 @@ export function detectWashTrades(legs: readonly WashTradeLeg[], options: WashTra
   let amountMissing = 0;
   let timeMissing = 0;
   let dust = 0;
+  let clusterUncovered = 0;
+  const uncovered: Record<string, true | undefined> = Object.create(null);
   const groups: Record<string, Pairable[] | undefined> = Object.create(null);
   for (const leg of distinct) {
     if (!present(leg.trader)) unattributed += 1;
@@ -327,6 +340,10 @@ export function detectWashTrades(legs: readonly WashTradeLeg[], options: WashTra
     else if (leg.baseSize < minBaseSize) dust += 1;
     else {
       const cluster = clusterOf[leg.trader];
+      if (cluster === undefined && uncovered[leg.trader] === undefined) {
+        uncovered[leg.trader] = true;
+        clusterUncovered += 1;
+      }
       const actor = cluster === undefined ? "wallet:" + leg.trader : "cluster:" + cluster;
       const group = groups[actor] ?? [];
       group.push({ leg, trader: leg.trader, side: leg.side, baseSize: leg.baseSize, blockTime: leg.blockTime });
@@ -419,10 +436,13 @@ export function detectWashTrades(legs: readonly WashTradeLeg[], options: WashTra
   if (dust > 0) limits.push(plural(dust, "dust leg") + " below " + minBaseSize + " base units not paired");
   if (replayed > 0) limits.push(plural(replayed, "replayed row") + " counted once");
   if (clusterEvidence === "not-supplied") limits.push("no cluster evidence supplied: only same-wallet round trips examined");
+  else if (clusterUncovered > 0) {
+    limits.push(plural(clusterUncovered, "trader") + " in no supplied cluster: cross-wallet round trips not examined for them");
+  }
   limits.push("buy-then-sell pairs only, within " + windowSeconds + " s and " + tolerance + " bps; the share is a lower bound");
 
   const finding: WashFinding = roundTrips.length > 0 ? "observed"
-    : examined > 0 && gaps === 0 && clusterEvidence === "supplied" ? "none-observed"
+    : examined > 0 && gaps === 0 && clusterEvidence === "supplied" && clusterUncovered === 0 ? "none-observed"
       : "unknown";
 
   return {
@@ -438,6 +458,7 @@ export function detectWashTrades(legs: readonly WashTradeLeg[], options: WashTra
     timeMissing,
     dust,
     clusterEvidence,
+    clusterUncovered,
     baseVolume,
     baseUnavailable,
     quoteVolume,
