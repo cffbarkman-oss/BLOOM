@@ -216,10 +216,18 @@ test("a split fee key requires both owners to have a share", () => {
       ledger.setPolicy("surplusCreator", creatorPolicy);
       ledger.setPolicy("surplusProtocol", platformPolicy);
       if (keyPolicy !== undefined) ledger.setPolicy("liquidity", keyPolicy);
-      // Curve trading before graduation: 1,001 + 7 + 250,000 split 50/50, the odd units to the protocol.
-      for (const fee of [1_001n, 7n, 250_000n]) for (const row of routePayout(fee, table)) ledger.accrue(row.id, row.amount);
-      assert.equal(ledger.balance("creator"), 125_503n, label);
-      assert.equal(ledger.balance("protocol"), 125_505n, label);
+      // Curve trading before graduation: 1,001 + 7 + 250,000 split 50/50, each payout's creator carry
+      // passed into the next. The creator's half unit from the 1,001 fee sits in that payout's protocol
+      // amount and is paid to the creator with the 7 fee, so each side accrues the 125,504 it earned.
+      let carry: { creator?: bigint } = {};
+      for (const fee of [1_001n, 7n, 250_000n]) {
+        const payout = routePayout(fee, table, carry);
+        for (const row of payout) ledger.accrue(row.id, row.amount);
+        carry = { creator: payout.find((row) => row.id === "creator")!.carry };
+      }
+      assert.deepEqual(carry, { creator: 0n }, label);
+      assert.equal(ledger.balance("creator"), 125_504n, label);
+      assert.equal(ledger.balance("protocol"), 125_504n, label);
       assert.deepEqual(ledger.claim("creator", CREATOR, CREATOR, 100_000n), { ok: true, amount: 100_000n }, label);
       // Graduation.
       const migration = planMigration(graduation, config({ feeKeyOwner, surplusCreatorBps: share.surplusCreatorBps, surplusProtocolBps: share.surplusProtocolBps }));
@@ -250,10 +258,16 @@ test("a split fee key requires both owners to have a share", () => {
       } else {
         assert.deepEqual(ledger.claim("liquidity", CREATOR, CREATOR), { ok: false, reason: "unknown-bucket" }, label);
       }
-      // Each side is then paid what it earned before and at graduation, into its own account.
-      assert.deepEqual(ledger.claim("creator", "AnyPayer", CREATOR), { ok: true, amount: 25_503n }, label);
+      // Each side is then paid what it earned before graduation, and the whole lamports the plan pays it
+      // at graduation, into its own account.
+      // characterization, not qualification: research-01 launch F5. With the 50/50 surplus the plan's
+      // protocol 501 still holds the creator's creatorCarry of 5,000 (half a lamport). migration.ts says
+      // that fraction is owed to the creator and is not protocol revenue, but planMigration takes no
+      // carry and the ledger holds whole lamports, so the treasury claims all 501 here. That pins today's
+      // behaviour; it does not make the half lamport the treasury's.
+      assert.deepEqual(ledger.claim("creator", "AnyPayer", CREATOR), { ok: true, amount: 25_504n }, label);
       assert.deepEqual(ledger.claim("surplusCreator", "AnyPayer", CREATOR), { ok: true, amount: share.surplus.creator }, label);
-      assert.deepEqual(ledger.claim("protocol", TREASURY, TREASURY), { ok: true, amount: 125_505n }, label);
+      assert.deepEqual(ledger.claim("protocol", TREASURY, TREASURY), { ok: true, amount: 125_504n }, label);
       assert.deepEqual(ledger.claim("surplusProtocol", TREASURY, TREASURY), share.surplus.protocol > 0n
         ? { ok: true, amount: share.surplus.protocol }
         : { ok: false, reason: "non-positive-amount" }, label);
