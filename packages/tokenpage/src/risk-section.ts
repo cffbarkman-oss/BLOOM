@@ -21,7 +21,7 @@
 
 import type { Severity } from "./page.js";
 
-export type RiskFactState = "observed" | "unknown" | "unavailable";
+export type RiskFactStatus = "observed" | "unknown" | "unavailable";
 
 interface RiskFactBase {
   /** Stable identifier of the check, unique within one section. */
@@ -78,7 +78,7 @@ export type RiskFact = ObservedPresentRiskFact | ObservedAbsentRiskFact | Unknow
 export interface RiskSectionRow {
   readonly id: string;
   readonly label: string;
-  readonly state: RiskFactState;
+  readonly state: RiskFactStatus;
   /** "present" or "absent" for observed rows; null when nothing was observed. */
   readonly finding: "present" | "absent" | null;
   /** Severity of a present finding; null on every other row. */
@@ -220,10 +220,10 @@ export function buildRiskSection(facts: readonly RiskFact[]): RiskSection {
   if (!Array.isArray(facts)) throw new TypeError("risk facts must be an array");
   const entries = facts.map((fact, index) => toRow(fact, index));
 
-  const seen = new Set<string>();
+  // A section holds a handful of flags, so a pairwise scan is enough and keeps the builder free of
+  // collection state.
   entries.forEach((entry, index) => {
-    if (seen.has(entry.row.id)) fail(index, "id repeats an earlier fact");
-    seen.add(entry.row.id);
+    if (entries.slice(0, index).some((earlier) => earlier.row.id === entry.row.id)) fail(index, "id repeats an earlier fact");
   });
 
   entries.sort((a, b) => a.group - b.group || (a.row.id < b.row.id ? -1 : a.row.id > b.row.id ? 1 : 0));
