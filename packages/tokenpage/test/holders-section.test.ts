@@ -7,9 +7,10 @@ import {
   type HoldersSectionInput,
 } from "../src/holders-section.js";
 
-// Synthetic fixture: supply of 1,000,000 raw units, twelve holders, offline only.
+// Synthetic fixture: supply of 1,000,000 raw units, offline only. Twelve named holders plus 441 small
+// ones that hold the rest, so a complete scan accounts for all of supply.
 const SUPPLY = 1_000_000n;
-const HOLDERS: HoldersFact[] = [
+const NAMED: HoldersFact[] = [
   { address: "HolderC", amount: 50_000n },
   { address: "HolderA", amount: 250_000n, label: "bonding curve" },
   { address: "HolderB", amount: 100_000n },
@@ -23,13 +24,18 @@ const HOLDERS: HoldersFact[] = [
   { address: "HolderK", amount: 1_000n },
   { address: "HolderL", amount: 0n },
 ];
+const SMALL: HoldersFact[] = Array.from({ length: 441 }, (_, i) => ({
+  address: "Small" + i.toString().padStart(3, "0"),
+  amount: i === 440 ? 667n : 1_000n,
+}));
+const HOLDERS: HoldersFact[] = [...NAMED, ...SMALL];
 
 function input(overrides: Partial<HoldersSectionInput> = {}): HoldersSectionInput {
   return {
     mint: "MintHolders",
     totalSupply: SUPPLY,
     holders: { state: "observed", holders: HOLDERS, coverage: "complete", identity: "owner", observedAt: 1_000 },
-    holderCount: 12,
+    holderCount: 453,
     clusters: [
       { id: "c-funder", members: ["HolderD", "HolderC", "HolderZ"], evidence: "common funder" },
       { id: "c-empty", members: ["HolderY"], evidence: "same creation slot" },
@@ -46,8 +52,8 @@ describe("holders section", () => {
     assert.equal(section.identity, "owner");
     assert.equal(section.coverage, "complete");
     assert.deepEqual(section.dataAge, { state: "observed", observedAt: 1_000, ageSeconds: 90 });
-    assert.deepEqual(section.holderCount, { state: "observed", value: 12 });
-    assert.equal(section.holdersCounted, 12);
+    assert.deepEqual(section.holderCount, { state: "observed", value: 453 });
+    assert.equal(section.holdersCounted, 453);
     assert.equal(section.generatedAt, 1_090);
 
     assert.equal(section.top.length, 10);
@@ -104,7 +110,7 @@ describe("holders section", () => {
     assert.equal(level([BigInt(high.top1Bps) * 100n - 100n]), "elevated");
     assert.equal(level([BigInt(elevated.top1Bps) * 100n]), "elevated");
     assert.equal(level(Array.from({ length: 10 }, () => BigInt(elevated.top10Bps) * 10n)), "elevated");
-    assert.equal(level(Array.from({ length: 20 }, () => 10_000n)), "below-thresholds");
+    assert.equal(level(Array.from({ length: 100 }, () => 10_000n)), "below-thresholds");
   });
 
   test("partial coverage reports lower bounds and never a calm level", () => {
@@ -117,10 +123,11 @@ describe("holders section", () => {
     assert.equal(calm.concentration.bound, "at-least");
     assert.equal(calm.concentration.level, "unknown");
     assert.equal(calm.concentration.top10Bps, 500);
-    assert.equal(calm.concentration.sentence, "The largest holder holds at least 1.00% of supply; the top ten hold at least 5.00%.");
+    assert.equal(calm.concentration.sentence,
+      "The largest token account holds at least 1.00% of supply; the top ten token accounts hold at least 5.00%.");
 
     const heavy = composeHoldersSection(input({
-      holders: { state: "observed", holders: HOLDERS.slice(0, 3), coverage: "partial", identity: "owner", observedAt: 1_000 },
+      holders: { state: "observed", holders: NAMED.slice(0, 3), coverage: "partial", identity: "owner", observedAt: 1_000 },
     }));
     assert.equal(heavy.concentration.state === "observed" && heavy.concentration.level, "high");
     assert.equal(heavy.clusters.state === "observed" && heavy.clusters.clusters[0]?.bound, "at-least");
@@ -128,6 +135,53 @@ describe("holders section", () => {
       heavy.clusters.state === "observed" && heavy.clusters.clusters[0]?.sentence,
       "3 linked addresses (common funder) hold at least 5.00% of supply.",
     );
+  });
+
+  test("per-account balances never give a calm level", () => {
+    // 100 token accounts of 1% each; one owner may hold all of them, so nothing calm is proven.
+    const accounts = Array.from({ length: 100 }, (_, i) => ({ address: "T" + i.toString().padStart(3, "0"), amount: 10_000n }));
+    const perAccount = composeHoldersSection(input({
+      holders: { state: "observed", holders: accounts, coverage: "complete", identity: "token-account", observedAt: 1_000 },
+      clusters: [],
+    }));
+    assert.deepEqual(perAccount.concentration, {
+      state: "observed",
+      bound: "exact",
+      top1Bps: 100,
+      top5Bps: 500,
+      top10Bps: 1_000,
+      level: "unknown",
+      sentence: "The largest token account holds 1.00% of supply; the top ten token accounts hold 10.00%.",
+    });
+    // A per-account share that reaches a threshold still proves it for that account's owner.
+    const heavy = composeHoldersSection(input({
+      holders: { state: "observed", holders: NAMED, coverage: "partial", identity: "token-account", observedAt: 1_000 },
+    }));
+    assert.equal(heavy.concentration.state === "observed" && heavy.concentration.level, "high");
+  });
+
+  test("a complete scan that misses supply gives lower bounds only", () => {
+    const section = composeHoldersSection(input({
+      holders: { state: "observed", holders: [{ address: "X", amount: 1_000n }], coverage: "complete", identity: "owner", observedAt: 1_000 },
+      clusters: [{ id: "c", members: ["X"], evidence: "common funder" }],
+    }));
+    assert.equal(section.coverage, "complete");
+    assert.deepEqual(section.concentration, {
+      state: "observed",
+      bound: "at-least",
+      top1Bps: 10,
+      top5Bps: 10,
+      top10Bps: 10,
+      level: "unknown",
+      sentence: "The largest holder holds at least 0.10% of supply; the top ten hold at least 0.10%.",
+    });
+    assert.equal(section.clusters.state === "observed" && section.clusters.clusters[0]?.bound, "at-least");
+    // The same scan with all of supply seen is exact and may be calm.
+    const whole = composeHoldersSection(input({
+      totalSupply: 1_000n,
+      holders: { state: "observed", holders: [{ address: "X", amount: 1_000n }], coverage: "complete", identity: "owner", observedAt: 1_000 },
+    }));
+    assert.equal(whole.concentration.state === "observed" && whole.concentration.bound, "exact");
   });
 
   test("unknown supply keeps amounts but leaves shares and concentration unknown", () => {
@@ -174,7 +228,7 @@ describe("holders section", () => {
     assert.deepEqual(unavailable.dataAge, { state: "unavailable" });
     assert.deepEqual(unavailable.concentration, { state: "unavailable", reason: "rpc timeout" });
     assert.deepEqual(unavailable.clusters, { state: "unavailable", reason: "cluster shares need holder balances: rpc timeout" });
-    assert.deepEqual(unavailable.holderCount, { state: "observed", value: 12 });
+    assert.deepEqual(unavailable.holderCount, { state: "observed", value: 453 });
   });
 
   test("malformed or contradictory facts are refused", () => {

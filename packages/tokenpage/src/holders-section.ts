@@ -10,6 +10,10 @@
  * - a partial holder scan proves only lower bounds: unseen accounts can hold more than the seen ones,
  *   so every share computed from it is "at least", and a concentration level is reported only when
  *   the lower bound already reaches it (otherwise the level is "unknown", never a calm one);
+ * - a "complete" scan whose balances add up to less than total supply is treated like a partial one
+ *   (shares "at least"): the unseen supply may sit in accounts the scan missed;
+ * - balances keyed by token account are per-account, not a wallet distribution: one owner can hold
+ *   many accounts, so they prove only lower bounds on what any owner holds and never a calm level;
  * - absent cluster evidence is "unknown", not "no clusters"; an empty cluster list is a checked
  *   result with no clusters found.
  *
@@ -67,7 +71,7 @@ export interface HoldersSectionInput {
   topCount?: number;
 }
 
-/** "exact" over a complete scan; "at-least" over a partial one. */
+/** "exact" over a complete scan that accounts for all of supply; "at-least" otherwise. */
 export type HoldersShareBound = "exact" | "at-least";
 
 export interface HoldersSectionRow {
@@ -97,7 +101,10 @@ export type HoldersSectionConcentration =
     top1Bps: number;
     top5Bps: number;
     top10Bps: number;
-    /** With bound "at-least" this is the lowest level the shares prove, and "unknown" when they prove none. */
+    /**
+     * With bound "at-least" or identity "token-account" this is the lowest level the shares prove, and
+     * "unknown" when they prove none.
+     */
     level: HoldersConcentrationLevel;
     sentence: string;
   };
@@ -172,9 +179,15 @@ function levelOf(top1Bps: number, top10Bps: number): Exclude<HoldersConcentratio
   return "below-thresholds";
 }
 
-function concentrationSentence(bound: HoldersShareBound, top1Bps: number, top10Bps: number): string {
+function concentrationSentence(
+  bound: HoldersShareBound,
+  identity: HoldersSectionIdentity,
+  top1Bps: number,
+  top10Bps: number,
+): string {
   const prefix = bound === "exact" ? "" : "at least ";
-  return "The largest holder holds " + prefix + percent(top1Bps) + " of supply; the top ten hold "
+  const [one, ten] = identity === "owner" ? ["holder", "top ten"] : ["token account", "top ten token accounts"];
+  return "The largest " + one + " holds " + prefix + percent(top1Bps) + " of supply; the " + ten + " hold "
     + prefix + percent(top10Bps) + ".";
 }
 
@@ -297,7 +310,11 @@ export function composeHoldersSection(input: HoldersSectionInput): HoldersSectio
     throw new RangeError("observed holder balances add up to more than total supply");
   }
 
-  const bound: HoldersShareBound = facts.coverage === "complete" ? "exact" : "at-least";
+  // A complete scan that sees less than total supply contradicts itself (or was read at another slot):
+  // the unseen units may sit in accounts it missed, so its shares are lower bounds only.
+  const bound: HoldersShareBound = facts.coverage === "complete" && (supply === null || held === supply)
+    ? "exact"
+    : "at-least";
   const top: HoldersSectionRow[] = holders.slice(0, topCount).map((holder, i) => ({
     rank: i + 1,
     address: holder.address,
@@ -318,10 +335,12 @@ export function composeHoldersSection(input: HoldersSectionInput): HoldersSectio
     const top5Bps = shareOf(topSum(holders, 5), supply) ?? 0;
     const top10Bps = shareOf(topSum(holders, 10), supply) ?? 0;
     const proven = levelOf(top1Bps, top10Bps);
-    const level: HoldersConcentrationLevel = bound === "at-least" && proven === "below-thresholds" ? "unknown" : proven;
+    // Per-account balances never add up one owner's accounts, so they cannot prove a calm level either.
+    const lowerBoundOnly = bound === "at-least" || facts.identity === "token-account";
+    const level: HoldersConcentrationLevel = lowerBoundOnly && proven === "below-thresholds" ? "unknown" : proven;
     concentration = {
       state: "observed", bound, top1Bps, top5Bps, top10Bps, level,
-      sentence: concentrationSentence(bound, top1Bps, top10Bps),
+      sentence: concentrationSentence(bound, facts.identity, top1Bps, top10Bps),
     };
   }
 
