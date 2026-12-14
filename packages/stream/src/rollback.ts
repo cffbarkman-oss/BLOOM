@@ -82,23 +82,26 @@ export function applyRollback<T extends EventEnvelope>(
   notice: RollbackNotice,
 ): RollbackResult<T> {
   if (!isOrdinal(notice.slot)) throw new RangeError("rollback slot must be a nonnegative safe integer");
-  const byId = new Map<string, CommittedEvent<T>[]>();
-  for (const observed of events) {
+  const tagged = events.map((observed) => {
     if (!isCommitment(observed.commitment)) {
       throw new RangeError("unknown commitment for event " + observed.event.id + ": " + String(observed.commitment));
     }
     if (!isOrdinal(observed.event.slot)) {
       throw new RangeError("event " + observed.event.id + " slot must be a nonnegative safe integer");
     }
-    const id = canonicalEventId(observed.event);
-    const group = byId.get(id);
-    if (group === undefined) byId.set(id, [observed]);
-    else group.push(observed);
+    return { id: canonicalEventId(observed.event), observed };
+  });
+  // Stable sort by id: each id's observations become one adjacent run, still in delivery order.
+  tagged.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const groups: CommittedEvent<T>[][] = [];
+  for (let i = 0; i < tagged.length; i += 1) {
+    if (i === 0 || tagged[i]!.id !== tagged[i - 1]!.id) groups.push([]);
+    groups[groups.length - 1]!.push(tagged[i]!.observed);
   }
   const kept: CommittedEvent<T>[] = [];
   const removed: CommittedEvent<T>[] = [];
   const finalizedAboveSlot: CommittedEvent<T>[] = [];
-  for (const group of byId.values()) {
+  for (const group of groups) {
     const survivors = group.filter((o) => o.commitment === "finalized" || o.event.slot <= notice.slot);
     if (survivors.length === 0) {
       removed.push(strongest(group));
