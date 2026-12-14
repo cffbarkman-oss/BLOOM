@@ -68,7 +68,7 @@ describe("fuzzy token search", () => {
     assert.equal(fuzzyKey("Dog Wif-Hat"), "dogwifhat");
     assert.equal(fuzzyKey("САТ"), "cat", "Cyrillic letters");
     assert.equal(fuzzyKey("CA‍T"), "cat", "zero-width joiner");
-    assert.notEqual(fuzzyKey("B0NK"), fuzzyKey("BONK"), "digits are not folded into letters");
+    assert.notEqual(fuzzyKey("B0NK"), fuzzyKey("BONK"), "ranking keeps digit swaps as typos");
   });
 
   test("typos find the token", () => {
@@ -137,6 +137,43 @@ describe("fuzzy token search", () => {
     for (const hit of fuzzyTokenSearch("cat", tokens).hits) {
       assert.deepEqual(hit.reference, { state: "unchecked" }, "no list means unchecked, never cleared");
     }
+  });
+
+  test("digit and letter look-alikes are flagged", () => {
+    const list = [...references, { symbol: "SOL", mint: "mint-sol-real" }, { symbol: "WIF", mint: "mint-wif-real" },
+      { symbol: "MEME", mint: "mint-meme-real" }];
+    const tokens = [
+      token("mint-bonk-copy", "Bonk", "B0NK"),
+      token("mint-sol-copy", "Sol", "S0L"),
+      token("mint-wif-copy", "Wif", "WlF"),
+      token("mint-wif-one", "Wif", "W1F"),
+      token("mint-meme-copy", "Meme", "MErnE"),
+      token("mint-bonk-real", "Bonk", "B0NK"),
+      token("mint-wif-real", "Wif", "WlF"),
+      token("mint-bink", "Bink", "BINK"),
+    ];
+    const by = (query: string) =>
+      Object.fromEntries(fuzzyTokenSearch(query, tokens, list).hits.map(hit => [hit.mint, hit.reference]));
+    const flagged = (symbol: string, mint: string) =>
+      ({ state: "impersonation", symbol, referenceMints: [mint], via: "skeleton" });
+    assert.deepEqual(by("b0nk")["mint-bonk-copy"], flagged("BONK", "mint-bonk-real"));
+    assert.deepEqual(by("s0l")["mint-sol-copy"], flagged("SOL", "mint-sol-real"));
+    assert.deepEqual(by("wlf")["mint-wif-copy"], flagged("WIF", "mint-wif-real"));
+    assert.deepEqual(by("w1f")["mint-wif-one"], flagged("WIF", "mint-wif-real"));
+    assert.deepEqual(by("merne")["mint-meme-copy"], flagged("MEME", "mint-meme-real"));
+    assert.deepEqual(by("b0nk")["mint-bonk-real"], { state: "reference", symbol: "BONK" }, "listed mint stays reference");
+    assert.deepEqual(by("wlf")["mint-wif-real"], { state: "reference", symbol: "WIF" });
+    assert.deepEqual(by("bink")["mint-bink"], { state: "not-listed" }, "only look-alikes fold, not other letters");
+  });
+
+  test("an own-key listing beats a look-alike listing", () => {
+    const list = [{ symbol: "WIF", mint: "mint-wif" }, { symbol: "WLF", mint: "mint-wlf" }];
+    const tokens = [token("mint-wlf", "Wolf", "WIF"), token("mint-w1f", "Wolf", "W1F")];
+    const named = Object.fromEntries(fuzzyTokenSearch("wolf", tokens, list).hits.map(hit => [hit.mint, hit.reference]));
+    assert.deepEqual(named["mint-wlf"],
+      { state: "impersonation", symbol: "WIF", referenceMints: ["mint-wif"], via: "exact" });
+    assert.deepEqual(named["mint-w1f"],
+      { state: "impersonation", symbol: "WIF", referenceMints: ["mint-wif", "mint-wlf"], via: "skeleton" });
   });
 
   test("a symbol bound to several mints lists all of them", () => {

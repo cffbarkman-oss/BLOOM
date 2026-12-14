@@ -9,8 +9,9 @@ import {
  * Matching runs on the package's own normalisation: NFKC, case folding and
  * the conservative confusable skeleton of `confusableSkeleton` (Greek and
  * Cyrillic look-alikes, default-ignorable code points). It is not a complete
- * UTS #39 table: digit/letter swaps such as `0`/`o` are typos here, never
- * confusables.
+ * UTS #39 table. For ranking, digit/letter swaps such as `0`/`o` are typos.
+ * The reference check folds further: `0`/`o`, `1`/`l`/`I` and `rn`/`m` count
+ * as the same symbol there, so `B0NK` copies `BONK`.
  *
  * The caller passes only tokens the viewer may see; visibility, compliance and
  * privacy checks stay with `SearchIndex` and its host. Results are facts about
@@ -46,8 +47,9 @@ export interface ReferenceSymbol {
  * - `unknown`: the token has no comparable symbol.
  * - `not-listed`: the symbol is not on the list. This is not a safety claim.
  * - `reference`: the symbol is on the list for this very mint.
- * - `impersonation`: the symbol (exactly, or through the confusable skeleton)
- *   is on the list for a different mint.
+ * - `impersonation`: the symbol (exactly, through the confusable skeleton, or
+ *   through the digit/letter look-alike fold) is on the list for a different
+ *   mint.
  */
 export type ReferenceCheck =
   | { readonly state: "unchecked" }
@@ -60,7 +62,8 @@ export type ReferenceCheck =
     readonly symbol: string;
     /** Every mint the list binds that symbol to, sorted. */
     readonly referenceMints: readonly string[];
-    /** `exact`: same folded words; `skeleton`: equal only after confusable folding. */
+    /** `exact`: same folded words; `skeleton`: equal only after folding
+     * separators and spacing, confusables or digit/letter look-alikes. */
     readonly via: "exact" | "skeleton";
   };
 
@@ -179,12 +182,27 @@ function stronger(a: FieldMatch | null, b: FieldMatch | null): FieldMatch | null
 }
 
 interface ReferenceGroup {
+  readonly key: string;
   readonly symbol: string;
   readonly words: string[];
   readonly mints: string[];
 }
 
-function referenceGroups(references: readonly ReferenceSymbol[]): Record<string, ReferenceGroup | undefined> {
+interface ReferenceGroups {
+  /** Groups by `fuzzyKey`. */
+  readonly byKey: Record<string, ReferenceGroup | undefined>;
+  /** The same groups by `lookalikeKey`, sorted by key; used only when no
+   * group has the token's own key. */
+  readonly byLookalike: Record<string, ReferenceGroup[] | undefined>;
+}
+
+/** Reference-check-only fold applied after `fuzzyKey` (already case folded):
+ * the digit/letter look-alikes of UTS #39 that ranking treats as typos. */
+function lookalikeKey(key: string): string {
+  return key.replaceAll("rn", "m").replace(/[01i]/g, char => char === "0" ? "o" : "l");
+}
+
+function referenceGroups(references: readonly ReferenceSymbol[]): ReferenceGroups {
   if (!Array.isArray(references) || references.length > MAX_REFERENCE_SYMBOLS) throw new RangeError("invalid reference list");
   const groups: Record<string, ReferenceGroup | undefined> = Object.create(null);
   for (const reference of references) {
@@ -193,26 +211,38 @@ function referenceGroups(references: readonly ReferenceSymbol[]): Record<string,
     }
     const key = fuzzyKey(reference.symbol);
     if (key === "") throw new RangeError("invalid reference symbol");
-    const group: ReferenceGroup = groups[key] ??= { symbol: reference.symbol, words: [], mints: [] };
+    const group: ReferenceGroup = groups[key] ??= { key, symbol: reference.symbol, words: [], mints: [] };
     const words = tokenize(reference.symbol).join(" ");
     if (!group.words.includes(words)) group.words.push(words);
     if (!group.mints.includes(reference.mint)) group.mints.push(reference.mint);
   }
-  for (const key in groups) groups[key]!.mints.sort(compare);
-  return groups;
+  const byLookalike: Record<string, ReferenceGroup[] | undefined> = Object.create(null);
+  for (const key of Object.keys(groups).sort(compare)) {
+    const group = groups[key]!;
+    group.mints.sort(compare);
+    (byLookalike[lookalikeKey(key)] ??= []).push(group);
+  }
+  return { byKey: groups, byLookalike };
 }
 
-function referenceCheck(token: FuzzyToken, groups: Record<string, ReferenceGroup | undefined>, checked: boolean): ReferenceCheck {
+function referenceCheck(token: FuzzyToken, groups: ReferenceGroups, checked: boolean): ReferenceCheck {
   if (!checked) return { state: "unchecked" };
   const key = token.symbol === null ? "" : fuzzyKey(token.symbol);
   if (key === "") return { state: "unknown" };
-  const group = groups[key];
-  if (group === undefined) return { state: "not-listed" };
-  if (group.mints.includes(token.mint)) return { state: "reference", symbol: group.symbol };
-  return {
-    state: "impersonation", symbol: group.symbol, referenceMints: [...group.mints],
-    via: group.words.includes(tokenize(token.symbol!).join(" ")) ? "exact" : "skeleton",
-  };
+  const group = groups.byKey[key];
+  if (group !== undefined) {
+    if (group.mints.includes(token.mint)) return { state: "reference", symbol: group.symbol };
+    return {
+      state: "impersonation", symbol: group.symbol, referenceMints: [...group.mints],
+      via: group.words.includes(tokenize(token.symbol!).join(" ")) ? "exact" : "skeleton",
+    };
+  }
+  const alike = groups.byLookalike[lookalikeKey(key)];
+  if (alike === undefined) return { state: "not-listed" };
+  const own = alike.find(entry => entry.mints.includes(token.mint));
+  if (own !== undefined) return { state: "reference", symbol: own.symbol };
+  const referenceMints = [...new Set(alike.flatMap(entry => entry.mints))].sort(compare);
+  return { state: "impersonation", symbol: alike[0]!.symbol, referenceMints, via: "skeleton" };
 }
 
 /** Strongest match first; ties put the reference-listed mint first, then a
