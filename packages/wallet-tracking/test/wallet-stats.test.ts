@@ -1,0 +1,305 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { encodeBase58 } from "@bark/solana";
+import { WalletTrackingInputError } from "../src/index.js";
+import { walletStats, type WalletStats, type WalletStatsFill } from "../src/wallet-stats.js";
+
+const wallet = (value: number) => encodeBase58(new Uint8Array(32).fill(value));
+const ADDRESS = wallet(7);
+const OTHER = wallet(8);
+const MINT_A = wallet(9);
+const MINT_B = wallet(10);
+const QUOTE = wallet(12);
+const OTHER_QUOTE = wallet(14);
+const epoch = 1_800_000_000;
+const options = { chain: "solana-localnet", quoteMint: QUOTE } as const;
+
+/** One synthetic fill; block time follows the slot unless overridden. */
+function fill(mint: string, slot: number, side: WalletStatsFill["side"], baseUnits: bigint,
+  quoteUnits: bigint | "unknown", overrides: Partial<WalletStatsFill> = {}): WalletStatsFill {
+  const base = {
+    synthetic: true as const, chain: "solana-localnet" as const, address: ADDRESS, mint, side, baseUnits, quoteUnits,
+    quoteMint: QUOTE, blockTime: epoch + slot, slot, transactionIndex: 0, eventIndex: 0, ...overrides,
+  };
+  const tag = mint === MINT_A ? "a" : mint === MINT_B ? "b" : "x";
+  return { ...base, id: overrides.id ?? `fill-${tag}-${slot}-${String(base.transactionIndex)}-${String(base.eventIndex)}-${side}` };
+}
+function mintRow(stats: WalletStats, mint: string) {
+  const row = stats.mints.find(entry => entry.mint === mint);
+  assert.ok(row, "missing mint row");
+  return row;
+}
+function refused(run: () => unknown, message?: RegExp) {
+  assert.throws(run, (error: unknown) => error instanceof WalletTrackingInputError && error.code === "bad_request" &&
+    (message === undefined || message.test(error.message)));
+}
+
+// Mint A: one lot closed by a win (+200, 10 s) and a loss (-100, 30 s).
+// Mint B: two lots; a win across both (+50, (10*20 + 5*18)/15 = 19 s) and a break-even sell (0, 20 s).
+const roundTrips: readonly WalletStatsFill[] = [
+  fill(MINT_A, 1, "buy", 100n, 1000n),
+  fill(MINT_A, 11, "sell", 40n, 600n),
+  fill(MINT_A, 31, "sell", 60n, 500n),
+  fill(MINT_B, 2, "buy", 10n, 100n),
+  fill(MINT_B, 4, "buy", 10n, 300n),
+  fill(MINT_B, 22, "sell", 15n, 300n),
+  fill(MINT_B, 24, "sell", 5n, 150n),
+];
+
+describe("wallet stats from observed fills", () => {
+  test("FIFO round trips give exact win rate, hold and realized PnL", () => {
+    const stats = walletStats(ADDRESS, roundTrips, options);
+    assert.equal(stats.synthetic, true);
+    assert.equal(stats.address, ADDRESS);
+    assert.equal(stats.quoteMint, QUOTE);
+    assert.equal(stats.coverage, "partial");
+    assert.deepEqual(stats.span, { first: epoch + 1, last: epoch + 31 });
+    assert.equal(stats.fills, 7);
+    assert.equal(stats.sells, 4);
+    assert.deepEqual([stats.wins, stats.losses, stats.breakeven, stats.unknownOutcomes], [2, 1, 1, 0]);
+    // Unreduced: the denominator is the sample; break-even counts there, not as a win.
+    assert.deepEqual(stats.winRate, { numerator: 2, denominator: 4 });
+    // Per-sell holds 10, 30, 19 and 20 seconds; their mean 19.75 rounds down.
+    assert.equal(stats.averageHoldSeconds, 19);
+    assert.equal(stats.realizedPnlQuoteUnits, "150");
+    assert.equal(stats.smallSample, true);
+    assert.equal(stats.minimumSample, 20);
+    assert.deepEqual(stats.unknownReasons, []);
+
+    const a = mintRow(stats, MINT_A);
+    assert.deepEqual([a.fills, a.sells, a.wins, a.losses, a.breakeven], [3, 2, 1, 1, 0]);
+    assert.deepEqual(a.winRate, { numerator: 1, denominator: 2 });
+    assert.equal(a.averageHoldSeconds, 20);
+    assert.equal(a.realizedPnlQuoteUnits, "100");
+    const b = mintRow(stats, MINT_B);
+    assert.deepEqual([b.fills, b.sells, b.wins, b.losses, b.breakeven], [4, 2, 1, 0, 1]);
+    assert.deepEqual(b.winRate, { numerator: 1, denominator: 2 });
+    assert.equal(b.averageHoldSeconds, 19);
+    assert.equal(b.realizedPnlQuoteUnits, "50");
+    assert.deepEqual(stats.mints.map(row => row.mint), [MINT_A, MINT_B].sort());
+
+    assert.ok(Object.isFrozen(stats) && Object.isFrozen(stats.mints) && Object.isFrozen(stats.winRate));
+    assert.ok(stats.mints.every(row => Object.isFrozen(row) && Object.isFrozen(row.unknownReasons)));
+    assert.equal(Object.keys(stats).some(key => /fee/i.test(key)), false);
+  });
+
+  test("pro rata cost release loses no quote unit to rounding", () => {
+    // One lot of 3 base for 10 quote, closed in thirds: released cost 3, 3, then the remainder 4.
+    const stats = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 3n, 10n),
+      fill(MINT_A, 2, "sell", 1n, 4n),
+      fill(MINT_A, 3, "sell", 1n, 3n),
+      fill(MINT_A, 4, "sell", 1n, 4n),
+    ], options);
+    assert.deepEqual([stats.wins, stats.losses, stats.breakeven], [1, 0, 2]);
+    assert.deepEqual(stats.winRate, { numerator: 1, denominator: 3 });
+    // Proceeds 11 minus the whole lot cost 10.
+    assert.equal(stats.realizedPnlQuoteUnits, "1");
+    // Holds 1, 2 and 3 seconds.
+    assert.equal(stats.averageHoldSeconds, 2);
+  });
+
+  test("unknown prices leave PnL unknown and never zero", () => {
+    const unpricedBuy = walletStats(ADDRESS, [
+      ...roundTrips.filter(entry => entry.mint === MINT_B),
+      fill(MINT_A, 1, "buy", 100n, "unknown"),
+      fill(MINT_A, 11, "sell", 100n, 600n),
+    ], options);
+    assert.equal(unpricedBuy.realizedPnlQuoteUnits, "unknown");
+    assert.equal(unpricedBuy.winRate, "unknown");
+    assert.equal(unpricedBuy.unknownOutcomes, 1);
+    assert.deepEqual([unpricedBuy.wins, unpricedBuy.losses, unpricedBuy.breakeven], [1, 0, 1]);
+    assert.deepEqual(unpricedBuy.unknownReasons, ["quote-unknown"]);
+    // Holding time does not depend on the price: (19 + 20 + 10) / 3 rounds down to 16.
+    assert.equal(unpricedBuy.averageHoldSeconds, 16);
+    const a = mintRow(unpricedBuy, MINT_A);
+    assert.equal(a.realizedPnlQuoteUnits, "unknown");
+    assert.equal(a.averageHoldSeconds, 10);
+    // The fully observed mint keeps its own figures.
+    assert.equal(mintRow(unpricedBuy, MINT_B).realizedPnlQuoteUnits, "50");
+
+    const unpricedSell = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 10n, 100n),
+      fill(MINT_A, 2, "sell", 10n, "unknown"),
+    ], options);
+    assert.equal(unpricedSell.realizedPnlQuoteUnits, "unknown");
+    assert.equal(unpricedSell.winRate, "unknown");
+
+    // An amount without an observed denomination is in no unit.
+    const undenominated = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 10n, 100n),
+      fill(MINT_A, 2, "sell", 10n, 150n, { quoteMint: "unknown" }),
+    ], options);
+    assert.equal(undenominated.realizedPnlQuoteUnits, "unknown");
+    assert.deepEqual(undenominated.unknownReasons, ["quote-unknown"]);
+    for (const stats of [unpricedBuy, unpricedSell, undenominated]) assert.notEqual(stats.realizedPnlQuoteUnits, "0");
+  });
+
+  test("sells beyond observed buys leave the whole mint unknown", () => {
+    const stats = walletStats(ADDRESS, [
+      ...roundTrips.filter(entry => entry.mint === MINT_B),
+      fill(MINT_A, 1, "buy", 10n, 100n),
+      // Alone this sell would be a win, but the next sell shows earlier history is missing.
+      fill(MINT_A, 2, "sell", 5n, 80n),
+      fill(MINT_A, 3, "sell", 10n, 50n),
+    ], options);
+    const a = mintRow(stats, MINT_A);
+    assert.deepEqual([a.sells, a.wins, a.losses, a.breakeven, a.unknownOutcomes], [2, 0, 0, 0, 2]);
+    assert.equal(a.winRate, "unknown");
+    assert.equal(a.averageHoldSeconds, "unknown");
+    assert.equal(a.realizedPnlQuoteUnits, "unknown");
+    assert.deepEqual(a.unknownReasons, ["sells-exceed-buys"]);
+    assert.equal(stats.winRate, "unknown");
+    assert.equal(stats.averageHoldSeconds, "unknown");
+    assert.equal(stats.realizedPnlQuoteUnits, "unknown");
+    assert.deepEqual(stats.unknownReasons, ["sells-exceed-buys"]);
+    assert.deepEqual(mintRow(stats, MINT_B).winRate, { numerator: 1, denominator: 2 });
+
+    // A sell with no observed buy at all.
+    const sellOnly = walletStats(ADDRESS, [fill(MINT_A, 1, "sell", 10n, 50n)], options);
+    assert.equal(sellOnly.realizedPnlQuoteUnits, "unknown");
+    assert.deepEqual(sellOnly.unknownReasons, ["sells-exceed-buys"]);
+  });
+
+  test("an unknown side leaves it and later sells unknown", () => {
+    const stats = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 10n, 100n),
+      fill(MINT_A, 2, "sell", 5n, 80n),
+      fill(MINT_A, 3, "unknown", 2n, 30n),
+      fill(MINT_A, 4, "sell", 5n, 40n),
+    ], options);
+    assert.equal(stats.sells, 2);
+    assert.equal(stats.wins, 1);
+    // The later sell, plus the unknown-side fill (which may be a sell).
+    assert.equal(stats.unknownOutcomes, 2);
+    assert.equal(stats.winRate, "unknown");
+    assert.equal(stats.averageHoldSeconds, "unknown");
+    assert.equal(stats.realizedPnlQuoteUnits, "unknown");
+    assert.deepEqual(stats.unknownReasons, ["side-unknown"]);
+
+    // Even with no sell after it, an unknown-side fill may itself be a sell.
+    const last = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 10n, 100n),
+      fill(MINT_A, 2, "sell", 10n, 120n),
+      fill(MINT_A, 3, "unknown", 2n, 30n),
+    ], options);
+    assert.equal(last.winRate, "unknown");
+    assert.equal(last.averageHoldSeconds, "unknown");
+    assert.deepEqual(last.unknownReasons, ["side-unknown"]);
+  });
+
+  test("fills sharing a slot need an observed order", () => {
+    const earlier = [fill(MINT_A, 1, "buy", 10n, 100n), fill(MINT_A, 2, "sell", 10n, 150n)];
+    const unordered = walletStats(ADDRESS, [
+      ...earlier,
+      fill(MINT_A, 5, "buy", 10n, 100n, { transactionIndex: "unknown" }),
+      fill(MINT_A, 5, "sell", 10n, 90n, { transactionIndex: 1 }),
+    ], options);
+    // The earlier slot keeps its outcome; the shared slot does not.
+    assert.deepEqual([unordered.sells, unordered.wins, unordered.unknownOutcomes], [2, 1, 1]);
+    assert.equal(unordered.winRate, "unknown");
+    assert.equal(unordered.averageHoldSeconds, "unknown");
+    assert.deepEqual(unordered.unknownReasons, ["order-unknown"]);
+
+    const sameEvent = walletStats(ADDRESS, [
+      ...earlier,
+      fill(MINT_A, 5, "buy", 10n, 100n, { transactionIndex: 3, eventIndex: 0, id: "fill-one" }),
+      fill(MINT_A, 5, "sell", 10n, 90n, { transactionIndex: 3, eventIndex: 0, id: "fill-two" }),
+    ], options);
+    assert.deepEqual(sameEvent.unknownReasons, ["order-unknown"]);
+
+    // Observed transaction or event positions order a shared slot.
+    for (const [buy, sell] of [[{ transactionIndex: 0 }, { transactionIndex: 1 }],
+      [{ transactionIndex: 2, eventIndex: 0 }, { transactionIndex: 2, eventIndex: 1 }]] as const) {
+      const ordered = walletStats(ADDRESS, [
+        ...earlier,
+        fill(MINT_A, 5, "buy", 10n, 100n, buy),
+        fill(MINT_A, 5, "sell", 10n, 90n, sell),
+      ], options);
+      assert.deepEqual(ordered.winRate, { numerator: 1, denominator: 2 });
+      assert.equal(ordered.realizedPnlQuoteUnits, "40");
+      // Holds 1 and 0 seconds.
+      assert.equal(ordered.averageHoldSeconds, 0);
+      assert.deepEqual(ordered.unknownReasons, []);
+    }
+
+    // An unordered pair of buys with no later sell leaves every figure known.
+    const quiet = walletStats(ADDRESS, [
+      ...earlier,
+      fill(MINT_A, 5, "buy", 10n, 100n, { transactionIndex: "unknown", id: "fill-three" }),
+      fill(MINT_A, 5, "buy", 10n, 200n, { transactionIndex: "unknown", id: "fill-four" }),
+    ], options);
+    assert.deepEqual(quiet.winRate, { numerator: 1, denominator: 1 });
+    assert.deepEqual(quiet.unknownReasons, []);
+  });
+
+  test("small samples are flagged below twenty sells", () => {
+    const trips = (count: number) => Array.from({ length: count }, (_, i) => [
+      fill(MINT_A, 10 * i + 1, "buy", 10n, 100n),
+      fill(MINT_A, 10 * i + 4, "sell", 10n, i % 4 === 0 ? 90n : 130n),
+    ]).flat();
+    const nineteen = walletStats(ADDRESS, trips(19), options);
+    assert.equal(nineteen.smallSample, true);
+    assert.deepEqual(nineteen.winRate, { numerator: 14, denominator: 19 });
+    const twenty = walletStats(ADDRESS, trips(20), options);
+    assert.equal(twenty.smallSample, false);
+    assert.equal(mintRow(twenty, MINT_A).smallSample, false);
+    assert.deepEqual(twenty.winRate, { numerator: 15, denominator: 20 });
+    assert.equal(twenty.realizedPnlQuoteUnits, String(15 * 30 - 5 * 10));
+    assert.equal(twenty.averageHoldSeconds, 3);
+  });
+
+  test("input order and identical repeats do not change the result", () => {
+    const expected = walletStats(ADDRESS, roundTrips, options);
+    const reordered = [...roundTrips.slice(4), ...roundTrips.slice(0, 4)].reverse();
+    assert.deepEqual(walletStats(ADDRESS, [...reordered, { ...roundTrips[2]! }], options), expected);
+  });
+
+  test("no observed fills or no sells leave every figure unknown", () => {
+    const empty = walletStats(ADDRESS, [], options);
+    assert.equal(empty.coverage, "unknown");
+    assert.equal(empty.span, null);
+    assert.deepEqual([empty.fills, empty.sells, empty.mints.length], [0, 0, 0]);
+    assert.equal(empty.smallSample, true);
+    const buysOnly = walletStats(ADDRESS, [fill(MINT_A, 1, "buy", 10n, 100n)], options);
+    assert.equal(buysOnly.coverage, "partial");
+    for (const stats of [empty, buysOnly]) {
+      assert.equal(stats.winRate, "unknown");
+      assert.equal(stats.averageHoldSeconds, "unknown");
+      assert.equal(stats.realizedPnlQuoteUnits, "unknown");
+    }
+  });
+
+  test("fills of another wallet, chain or denomination are refused", () => {
+    refused(() => walletStats(ADDRESS, [fill(MINT_A, 1, "buy", 10n, 100n, { address: OTHER })], options));
+    refused(() => walletStats(ADDRESS, [fill(MINT_A, 1, "buy", 10n, 100n, { chain: "solana-devnet" })], options));
+    refused(() => walletStats(ADDRESS, [fill(MINT_A, 1, "buy", 10n, 100n, { quoteMint: OTHER_QUOTE })], options),
+      /another denomination/);
+  });
+
+  test("contradictory or malformed fills are refused", () => {
+    const good = fill(MINT_A, 1, "buy", 10n, 100n);
+    refused(() => walletStats(ADDRESS, [good, { ...good, quoteUnits: 101n }], options), /Conflicting/);
+    refused(() => walletStats(ADDRESS, [good, fill(MINT_B, 1, "buy", 1n, 1n, { blockTime: epoch + 2 })], options),
+      /contradict slot order/);
+    refused(() => walletStats(ADDRESS, [good, fill(MINT_B, 2, "buy", 1n, 1n, { blockTime: epoch })], options),
+      /contradict slot order/);
+    const { eventIndex: _omitted, ...missingKey } = good;
+    for (const bad of [
+      { ...good, extra: true }, missingKey, { ...good, synthetic: false }, { ...good, baseUnits: 0n },
+      { ...good, baseUnits: 10 }, { ...good, quoteUnits: -1n }, { ...good, side: "transfer" },
+      { ...good, mint: "not-a-mint" }, { ...good, id: "" }, { ...good, slot: -1 }, { ...good, blockTime: 1.5 },
+      { ...good, transactionIndex: null }, { ...good, eventIndex: "later" }, null, [],
+    ]) refused(() => walletStats(ADDRESS, [bad as unknown as WalletStatsFill], options));
+    // A hole in a sparse array is refused, not skipped.
+    refused(() => walletStats(ADDRESS, [good, , good] as unknown as WalletStatsFill[], options));
+  });
+
+  test("invalid addresses and options are refused", () => {
+    refused(() => walletStats("not-an-address", [], options));
+    refused(() => walletStats(ADDRESS, [], { ...options, chain: "solana-mainnet" } as unknown as typeof options));
+    refused(() => walletStats(ADDRESS, [], { ...options, quoteMint: "unknown" }));
+    refused(() => walletStats(ADDRESS, [], { ...options, extra: 1 } as unknown as typeof options));
+    refused(() => walletStats(ADDRESS, {} as unknown as WalletStatsFill[], options));
+  });
+});
