@@ -186,5 +186,10 @@ test("model harness is deterministic for a seed and rejects invalid seeds", () =
 
 // CLAUDE-money-ledger-011: no empty todo test here. runLifecycleProperties runs against real
 // F4 journal sessions (frontier-reconcile) on every recorded seed in
+// scripts/frontier-reconcile-kit.synthetic.mjs, run by
 // packages/frontier-reconcile/test/kits.synthetic.test.ts, which npm test runs; this folder
-// may not import that package (frontier-boundary gate).
+// may not import that package (frontier-boundary gate). Only admissions are measured there:
+// newlyGraduated comes from observeGraduation, which always denies without F6/F7 evidence, and
+// protectedPrincipalReleased is a hardcoded 0n, so graduation-reconciliation never fires and
+// departure-principal cannot fail. The departure rule keeps its own renamed todo in
+// ./table.test.ts (F4-QUALIFICATION no-principal-release).

@@ -210,18 +210,26 @@ test("reconcile stays fail-closed for every pair of missing and supplied amount 
   }
 });
 
-// CLAUDE-money-ledger-011: the four lifecycle rules are not empty todo tests here. This recon
-// folder may not import @bark/frontier-reconcile (frontier-boundary gate). Each rule has direct
-// tests against the F4 synthetic model in that package, which npm test runs:
-// - no second effect while unreconciled, creator departure never releasing principal, and
-//   graduation only on a matched reconciliation: runLifecycleProperties (no-second-effect,
-//   departure-principal, graduation-reconciliation) on real F4 journal sessions in
-//   packages/frontier-reconcile/test/kits.synthetic.test.ts, plus the shared-funds race and
-//   restart-at-every-effect-boundary tests in store-schedules.synthetic.test.ts.
-// - graduation and the direct path: the same kit run passes unproven-graduation,
-//   unproven-direct-pool and unverified-departure, and guard-matrix.synthetic.test.ts denies
-//   observeGraduation and observeDirectPool without native F6/F7 evidence and denies
-//   graduation-pending without its final-fill and net-reserve proof leaves.
+// CLAUDE-money-ledger-011: three of the four lifecycle rules are not empty todo tests here. This
+// recon folder may not import @bark/frontier-reconcile (frontier-boundary gate). Three rules have
+// direct tests against the F4 synthetic model in that package, which npm test runs:
+// - no second effect while unreconciled: runLifecycleProperties (no-second-effect) in
+//   scripts/frontier-reconcile-kit.synthetic.mjs, run by
+//   packages/frontier-reconcile/test/kits.synthetic.test.ts, measures each admission on real F4
+//   journal sessions (journal.reserve); plus the shared-funds race and
+//   restart-at-every-effect-boundary tests in store-schedules.synthetic.test.ts. Admission is the
+//   only measured answer there: newlyGraduated comes from observeGraduation, which always denies,
+//   and protectedPrincipalReleased is a hardcoded 0n, so graduation-reconciliation never fires
+//   and departure-principal cannot fail in that composition.
+// - graduation only after its proofs, and the direct path: guard-matrix.synthetic.test.ts denies
+//   observeGraduation and observeDirectPool without native F6/F7 evidence ("every state, guard
+//   and candidate path matches the independent lifecycle worksheet") and denies
+//   graduation-pending without its fill.finalized and fill.netReserve proof leaves ("missing
+//   proof leaves deny admissible transitions"); the kit run also passes unproven-graduation and
+//   unproven-direct-pool.
 // The positive conjunctions (complete-graduation-conjunction, complete-direct-pool,
 // no-principal-release, no-second-effect-on-unknown) stay vector-needed and are listed one by
 // one in docs/frontier/F4-QUALIFICATION.json, which that kit run checks.
+// Creator departure has no principal model in F4 (recordCreatorDeparture is allowed once
+// authority is verified), so that rule keeps a todo renamed so it does not read as coverage.
+test("no direct test yet: creator departure never releases protected principal (F4-QUALIFICATION no-principal-release)", { todo: "TODO(frontier: F4)" }, () => {});
