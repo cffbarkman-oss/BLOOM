@@ -8,10 +8,10 @@ export type RiskFact = {
   readonly source: string | null;
   readonly observedAt: string | null;
 };
-export type RiskState = "observed" | "unknown" | "unavailable";
+export type RiskEvidence = "observed" | "unknown" | "unavailable";
 
 // The words carry the state; colour (data-state) only repeats it.
-export const riskStateWords: Readonly<Record<RiskState, string>> = {
+export const riskStateWords: Readonly<Record<RiskEvidence, string>> = {
   observed: "Observed", unknown: "Unknown — no observation", unavailable: "Unavailable — source could not supply this read",
 };
 const INVALID = "Unknown — reading invalid and not used";
@@ -27,7 +27,7 @@ function wording(text: unknown, fallback: string): string {
 }
 
 // Anything that is not a well-formed observation reads as unknown, never as observed or absent.
-export function riskRow(fact: RiskFact): {state: RiskState; stateText: string; reading: string} {
+export function riskRow(fact: RiskFact): {state: RiskEvidence; stateText: string; reading: string} {
   const reading: unknown = fact.reading;
   const state: unknown = reading !== null && typeof reading === "object" ? (reading as {state?: unknown}).state : undefined;
   if (state === "unknown" || state === "unavailable") return {state, stateText: riskStateWords[state], reading: "Not established"};
@@ -44,7 +44,7 @@ export function riskRow(fact: RiskFact): {state: RiskState; stateText: string; r
 
 export function RiskPanel({facts, caption}: {facts: readonly RiskFact[]; caption: string}) {
   const rows = facts.map(fact => ({fact, ...riskRow(fact)}));
-  const count = (state: RiskState) => rows.filter(row => row.state === state).length;
+  const count = (state: RiskEvidence) => rows.filter(row => row.state === state).length;
   if (rows.length === 0) return <p><strong>Risk facts unknown</strong> · no risk fact was read</p>;
   return <>
     <p><strong>{count("observed")} of {rows.length} facts observed</strong> · {count("unknown")} unknown · {count("unavailable")} unavailable.
