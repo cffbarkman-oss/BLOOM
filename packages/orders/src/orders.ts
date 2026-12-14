@@ -10,7 +10,9 @@
  * clock or a price feed. The market input names the one mint it was observed for, and an order
  * for any other mint is refused rather than decided. So is every order on an input with no valid
  * clock or event time, and an order whose own fields cannot be read (CLAUDE-execution-011): a
- * missing value is reported, and never fires, expires or waits.
+ * missing value is reported, and never fires, expires or waits. Two v1 rules are refused the same
+ * way (exec-03): a buy with a trailing stop (Money 16 A), and a price-dependent order with no
+ * maximum price age, which used to fire on a price of any age (H2).
  */
 
 export type Side = "buy" | "sell";
@@ -64,10 +66,21 @@ export interface Market {
 
 export type Decision = "fire" | "wait" | "expire" | "cancelled" | "refuse";
 
-export interface Evaluation {
-  decision: Decision;
-  reason: string;
-}
+/**
+ * A decision and its reason. Every "wait" also says why it waits (exec-03, M1), because missing
+ * evidence is not a condition that was checked: only "not-met" means the input was usable and the
+ * condition was looked at and is not met. "no-price" is an input with no usable price,
+ * "stale-price" a price older than the order's own limit, "price-age-unknown" a price with no valid
+ * observation time or slot (or one dated after the clock), and "source-cannot-observe" an input
+ * whose source cannot see the order's event.
+ */
+export type Evaluation =
+  | {
+    decision: "wait";
+    reason: string;
+    state: "not-met" | "no-price" | "stale-price" | "price-age-unknown" | "source-cannot-observe";
+  }
+  | { decision: Exclude<Decision, "wait">; reason: string };
 
 export class OrderError extends Error {
   public override readonly name = "OrderError";
@@ -89,14 +102,40 @@ function mintRefusal(order: Order, market: Market): string | null {
   return null;
 }
 
+/**
+ * Why the input's price cannot be used for this order, or null when it can. An order with no
+ * maximum price age, or one that is not whole seconds, admits no price at all (H2): the age of a
+ * price can only be judged against the order's own limit. `evaluate` refuses such an order before
+ * it gets here; for a direct caller of `usablePrice` it is "price-age-unknown", never usable.
+ */
+function priceProblem(order: Order, market: Market): {
+  state: "no-price" | "stale-price" | "price-age-unknown";
+  reason: string;
+} | null {
+  const price = market.price;
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
+    return { state: "no-price", reason: "no price: the market input has no usable price" };
+  }
+  const limit = order.settings.maxPriceAgeSeconds;
+  if (!validTime(limit) || !validTime(market.now) || !validTime(market.priceSlot) ||
+      !validTime(market.priceObservedAt) || market.priceObservedAt > market.now) {
+    return {
+      state: "price-age-unknown",
+      reason: "price age unknown: the price has no valid observation time or slot, or is dated after the clock",
+    };
+  }
+  if (market.now - market.priceObservedAt > limit) {
+    return {
+      state: "stale-price",
+      reason: "stale price: observed at " + market.priceObservedAt + ", more than " + limit + " s before " + market.now,
+    };
+  }
+  return null;
+}
+
 export function usablePrice(order: Order, market: Market): market is Market & { price: number } {
   if (mintRefusal(order, market) !== null) return false; // another mint's price is not this order's price
-  if (market.price === undefined || !Number.isFinite(market.price) || market.price <= 0) return false;
-  const limit = order.settings.maxPriceAgeSeconds;
-  if (limit === undefined) return true; // Historical offline replay has no age policy.
-  return validTime(limit) && validTime(market.now) && validTime(market.priceSlot) &&
-    validTime(market.priceObservedAt) && market.priceObservedAt <= market.now &&
-    market.now - market.priceObservedAt <= limit;
+  return priceProblem(order, market) === null;
 }
 
 /**
@@ -104,11 +143,14 @@ export function usablePrice(order: Order, market: Market): market is Market & { 
  *
  * Every field is checked by its value, not by its TypeScript type: an order read back from storage
  * can hold anything (CLAUDE-execution-011). That includes `status`: only the four exact strings
- * are a status. With "keeper", only the checks that say whether the order can be read are
- * applied, and `evaluate` reports a failure as a refusal. The rules after
- * that point are creation rules: `tick` reports an invalid trailing distance itself (it keeps the
- * high-water mark of a running stop), and the maximum-price-age rule and the protective-sell rule
- * are applied when an order is created, not on every tick.
+ * are a status. With "keeper", the checks that say whether the order can be read are applied, and
+ * two rules that must hold on every tick (exec-03): a buy with a trailing stop is refused, as v1
+ * does not support it (Money 16 A, 11 Dec 2026; trailing stops on sells are unchanged), and a
+ * price-dependent order (a price trigger or a trailing stop) needs a maximum price age, so the
+ * keeper can never fire it on a price of any age (H2). `evaluate` reports a failure as a refusal.
+ * The rules after that point are creation rules: `tick` reports an invalid trailing distance
+ * itself (it keeps the high-water mark of a running stop), and the protective-sell rule is applied
+ * when an order is created, not on every tick.
  */
 export function validateOrder(order: Order, boundary: "creation" | "keeper" = "creation"): void {
   const isRecord = (value: unknown): boolean => typeof value === "object" && value !== null;
@@ -148,17 +190,21 @@ export function validateOrder(order: Order, boundary: "creation" | "keeper" = "c
   } else if (trigger.kind !== "immediate") {
     throw new OrderError("unknown trigger kind");
   }
+  // Money 16 A: refused whatever the trailing value is, null included. A trailing buy used to fire
+  // when the price fell by the distance from its high (500 bps, high 100: it bought at 94).
+  if (order.side === "buy" && order.trailing !== undefined) throw new OrderError("trailing buys are not supported in v1");
   // null is a common stored form of an absent field; it is not a trailing stop.
   if (order.trailing !== undefined && !isRecord(order.trailing)) {
     throw new OrderError("a trailing stop must be an object when it is set");
+  }
+  // An invalid limit was refused above; an absent one is refused here, at both boundaries.
+  if ((trigger.kind === "price" || order.trailing !== undefined) && order.settings.maxPriceAgeSeconds === undefined) {
+    throw new OrderError("price-dependent orders require an explicit maximum price age");
   }
   if (boundary === "keeper") return;
 
   if (order.trailing && (!Number.isInteger(order.trailing.distanceBps) ||
       order.trailing.distanceBps <= 0 || order.trailing.distanceBps > 10000)) throw new OrderError("invalid trailing distance");
-  if ((order.trigger.kind === "price" || order.trailing !== undefined) && order.settings.maxPriceAgeSeconds === undefined) {
-    throw new OrderError("price-dependent orders require an explicit maximum price age");
-  }
   if (order.positionId !== undefined && order.side === "buy") {
     throw new OrderError("protective orders belong to sells; a buy cannot protect a position");
   }
@@ -174,8 +220,14 @@ export function validateOrder(order: Order, boundary: "creation" | "keeper" = "c
  * Nothing is decided on a value that was not checked first (CLAUDE-execution-011). An input with
  * no valid clock, or whose last event has no valid time, is refused for every order, as an input
  * for another mint is: with a missing `now` an expired order used to fire, and an event with no
- * `at` fired. An order whose own fields cannot be read is refused too. A refusal is reported by
- * `tick`; it is never a fire, an expiry or a silent wait.
+ * `at` fired. An order whose own fields cannot be read is refused too, and so is a trailing buy or
+ * a price-dependent order with no maximum price age (exec-03). A refusal is reported by `tick`; it
+ * is never a fire, an expiry or a silent wait.
+ *
+ * A price-dependent order waits without a usable price, and the wait says which fact is missing.
+ * A trailing stop is price-dependent whatever its base trigger, so it is held here too: without a
+ * usable price its base trigger is never evaluated (with one, `tick` decides it from the
+ * high-water mark).
  *
  * Only the three closed statuses close an order. A status that cannot be read is not known to be
  * closed, so it is never answered "cancelled": the order goes on as an open one does and is
@@ -210,31 +262,37 @@ export function evaluate(order: Order, market: Market): Evaluation {
   if (order.expiresAt !== undefined && market.now > order.expiresAt) {
     return { decision: "expire", reason: "expired at " + order.expiresAt };
   }
+  if (order.trigger.kind === "price" || order.trailing !== undefined) {
+    const problem = priceProblem(order, market);
+    if (problem !== null) return { decision: "wait", reason: problem.reason, state: problem.state };
+  }
 
   switch (order.trigger.kind) {
     case "immediate":
       return { decision: "fire", reason: "immediate order" };
 
     case "price": {
-      if (!usablePrice(order, market)) return { decision: "wait", reason: "no price within observation policy" };
+      // checked just above; kept so that nothing below reads a price that was not admitted
+      if (!usablePrice(order, market)) return { decision: "wait", reason: "no price: the market input has no usable price", state: "no-price" };
       const crossed =
         order.trigger.op === "below" ? market.price <= order.trigger.price : market.price >= order.trigger.price;
       return crossed
         ? { decision: "fire", reason: "price " + market.price + " crossed " + order.trigger.price }
-        : { decision: "wait", reason: "price " + market.price + " has not crossed " + order.trigger.price };
+        : { decision: "wait", reason: "price " + market.price + " has not crossed " + order.trigger.price, state: "not-met" };
     }
 
     case "event": {
       if (order.trigger.event === "migration" && market.migrationSupport === "unsupported")
-        return { decision: "wait", reason: "market source cannot observe verified migration" };
+        return { decision: "wait", reason: "market source cannot observe verified migration", state: "source-cannot-observe" };
       const event = market.lastEvent;
       if (event === undefined || event.kind !== order.trigger.event) {
-        return { decision: "wait", reason: "no " + order.trigger.event + " event yet" };
+        return { decision: "wait", reason: "no " + order.trigger.event + " event yet", state: "not-met" };
       }
       if (event.at <= order.createdAt) {
         return {
           decision: "wait",
           reason: "the " + order.trigger.event + " happened before this order was created",
+          state: "not-met",
         };
       }
       return { decision: "fire", reason: order.trigger.event + " observed" };
@@ -243,7 +301,7 @@ export function evaluate(order: Order, market: Market): Evaluation {
     case "time":
       return market.now >= order.trigger.at
         ? { decision: "fire", reason: "scheduled time reached" }
-        : { decision: "wait", reason: "scheduled for " + order.trigger.at };
+        : { decision: "wait", reason: "scheduled for " + order.trigger.at, state: "not-met" };
   }
 }
 
