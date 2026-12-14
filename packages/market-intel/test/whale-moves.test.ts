@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import fc from "fast-check";
 import { WalletClusterer } from "../src/clusters.js";
 import type { HolderBalance } from "../src/holders.js";
-import { buildHolderSnapshot } from "../src/snapshot.js";
+import { buildHolderSnapshot, type LargestAccount } from "../src/snapshot.js";
 import {
   detectWhaleMoves, type WhaleMoveReport, type WhaleSnapshot, type WhaleTransfer,
 } from "../src/whale-moves.js";
@@ -39,7 +39,7 @@ describe("whale moves", () => {
     assert.equal(report.finding, "observed");
     assert.deepEqual(only(report), {
       holder: "whale-a", identity: "owner", direction: "decrease",
-      before: 120_000n, after: 80_000n, change: -40_000n, changeBps: 400n,
+      before: 120_000n, after: 80_000n, mayBePartial: false, change: -40_000n, changeBps: 400n,
       beforeShareBps: 1_200n, afterShareBps: 800n,
       // Equal balances rank by holder key, so whale-a stays ahead of whale-b.
       beforeRank: 1, afterRank: 1, cluster: null, counterparty: "pool",
@@ -211,7 +211,7 @@ describe("whale moves", () => {
     assert.deepEqual(report.moves, []);
     assert.deepEqual(report.unresolved, [{
       holder: "whale-a", identity: "owner", reason: "absent-from-capped-after",
-      before: 120_000n, after: null, beforeRank: 1, afterRank: null,
+      before: 120_000n, after: null, beforeRank: 1, afterRank: null, mayBePartial: false,
     }]);
     assert.equal(report.finding, "unknown");
     assert.ok(report.limits.some(limit => limit.startsWith("A capped snapshot cannot show holders below its cap")));
@@ -228,6 +228,44 @@ describe("whale moves", () => {
     const entering = detectWhaleMoves(cappedBefore, afterWith(120_000n, [["new-1", 90_000n]]), { pools: [POOL] });
     assert.deepEqual(entering.unresolved.map(holder => [holder.holder, holder.reason, holder.before, holder.afterRank]),
       [["new-1", "absent-from-capped-before", null, 2]]);
+  });
+
+  test("an owner listed in a capped owner-keyed snapshot is possibly partial", () => {
+    // Twenty largest-account rows, as the RPC returns them: buildHolderSnapshot marks them truncated.
+    const capped = (rows: LargestAccount[]) => buildHolderSnapshot(rows, { totalSupply: SUPPLY });
+    const others = (amount: bigint, count: number): LargestAccount[] => Array.from({ length: count }, (_, i) =>
+      ({ address: "acct-o" + (i + 1), owner: "holder-o" + (i + 1), amount }));
+    const x1 = (amount: bigint): LargestAccount => ({ address: "acct-x1", owner: "whale-x", amount });
+    const x2: LargestAccount = { address: "acct-x2", owner: "whale-x", amount: 20_000n };
+
+    // whale-x does nothing; its 20,000 account drops below the cap as other holders grow.
+    const idle = detectWhaleMoves(capped([x1(100_000n), x2, ...others(15_000n, 18)]),
+      capped([x1(100_000n), ...others(21_000n, 19)]), { transfers: [] });
+    const move = only(idle);
+    assert.deepEqual([move.holder, move.change, move.mayBePartial], ["whale-x", -20_000n, true]);
+    assert.match(move.reasons[3]!, /counts only its accounts above the cap/);
+    assert.equal(idle.finding, "unknown");
+    assert.equal(idle.tracked, 10);
+    assert.equal(idle.mayBePartial, 10);
+    assert.ok(idle.limits.some(limit => limit.startsWith("In a capped owner-keyed snapshot")));
+
+    // whale-x sells 20,000 while its 20,000 account rises into the cap: the listed sum stays put.
+    const hiddenBefore = [x1(120_000n), ...others(21_000n, 19)];
+    const hiddenAfter = [x1(100_000n), x2, ...others(21_000n, 18)];
+    const hidden = detectWhaleMoves(capped(hiddenBefore), capped(hiddenAfter));
+    assert.deepEqual(hidden.moves, []);
+    assert.equal(hidden.unchanged, 10);
+    assert.equal(hidden.mayBePartial, 10);
+    assert.equal(hidden.finding, "unknown");
+
+    // Keyed by token account, a listed row is one whole account, so the same rows decide.
+    const accounts = (rows: LargestAccount[]) => capped(rows.map(({ address, amount }) => ({ address, amount })));
+    const exact = detectWhaleMoves(accounts(hiddenBefore), accounts(hiddenAfter));
+    assert.equal(exact.identity, "token-account");
+    assert.deepEqual(exact.moves.map(entry => [entry.holder, entry.change, entry.mayBePartial]), [["acct-x1", -20_000n, false]]);
+    assert.equal(exact.mayBePartial, 0);
+    assert.equal(exact.finding, "observed");
+    assert.ok(!exact.limits.some(limit => limit.startsWith("In a capped owner-keyed snapshot")));
   });
 
   test("an unknown supply leaves share-threshold moves unresolved", () => {

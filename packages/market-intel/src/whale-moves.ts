@@ -11,7 +11,9 @@
  * Evidence, not intent. A transfer to a pool may be a sale or a liquidity
  * deposit, and a cluster is an association, not a person. Missing evidence
  * never reads as an answer: a tracked holder that a capped snapshot does not
- * show is unresolved, not zero; a change the observed transfers do not account
+ * show is unresolved, not zero; an owner that a capped snapshot does show may
+ * hold more accounts below its cap, so its move is flagged as possibly partial
+ * and never decides the finding; a change the observed transfers do not account
  * for has an unknown counterparty; without transfer evidence the counterparty
  * is unavailable.
  *
@@ -28,8 +30,11 @@ import {
 const BPS = 10_000n;
 
 /**
- * One holder observation of a mint. A HolderSnapshot from snapshot.ts fits as
- * is; add the slot when it is known.
+ * One holder observation of a mint. A HolderSnapshot from snapshot.ts has this
+ * shape; add the slot when it is known. snapshot.ts sums an owner's accounts
+ * from the largest-account rows, so in a capped owner-keyed snapshot a listed
+ * owner's balance counts only its accounts above the cap: it is a lower bound,
+ * and moves of such holders carry mayBePartial. Token-account keys avoid that.
  */
 export interface WhaleSnapshot {
   /** Balances keyed as in holders.ts: owner wallets, token accounts, or both. */
@@ -126,6 +131,13 @@ export interface WhaleMove {
   direction: "increase" | "decrease";
   before: bigint;
   after: bigint;
+  /**
+   * True when a capped snapshot keyed by owner lists the holder: its balance
+   * there sums only the owner's accounts above the cap, so the change may be
+   * one of its accounts crossing the cap rather than a transfer. Such a move
+   * never makes the finding observed.
+   */
+  mayBePartial: boolean;
   /** after - before. */
   change: bigint;
   /** |change| in basis points of the reference supply, rounded down; null when no supply is known. */
@@ -160,16 +172,20 @@ export interface UnresolvedHolder {
   after: bigint | null;
   beforeRank: number | null;
   afterRank: number | null;
+  /** As WhaleMove.mayBePartial: a listed balance from a capped owner-keyed snapshot is a lower bound. */
+  mayBePartial: boolean;
 }
 
 export type WhaleFinding = "observed" | "none-observed" | "unknown";
 
 export interface WhaleMoveReport {
   /**
-   * observed: at least one move. none-observed: at least one holder was
-   * tracked and every tracked holder was decided, with no move under these
-   * thresholds. unknown: anything less, including empty snapshots.
-   * none-observed is not a safety verdict.
+   * observed: at least one move whose balances are not possibly partial.
+   * none-observed: at least one holder was tracked and every tracked holder
+   * was decided from balances that are not possibly partial, with no move
+   * under these thresholds. unknown: anything less, including empty snapshots
+   * and moves that are all possibly partial. none-observed is not a safety
+   * verdict.
    */
   finding: WhaleFinding;
   /** Largest |change| first, then by holder key. */
@@ -182,6 +198,8 @@ export interface WhaleMoveReport {
   tracked: number;
   unchanged: number;
   belowThreshold: number;
+  /** Tracked holders of any outcome whose balance in a capped owner-keyed snapshot is a lower bound. */
+  mayBePartial: number;
   beforeSupply: bigint | null;
   afterSupply: bigint | null;
   /** Supply the change thresholds use: the before supply, else the after supply; null when neither is positive. */
@@ -491,6 +509,7 @@ export function detectWhaleMoves(
   const unresolved: Array<{ key: string; holder: UnresolvedHolder }> = [];
   let unchanged = 0;
   let belowThreshold = 0;
+  let partial = 0;
 
   for (const key of trackedKeys) {
     const holding = (was[key] ?? now[key])!;
@@ -498,10 +517,14 @@ export function detectWhaleMoves(
     const afterAmount = now[key]?.amount ?? (after.truncated ? null : 0n);
     const beforeRank = beforeRanks.ranks[key] ?? null;
     const afterRank = afterRanks.ranks[key] ?? null;
+    // An owner-keyed row sums that owner's listed accounts; a capped source may omit others.
+    const mayBePartial = holding.identity === "owner"
+      && ((before.truncated && was[key] !== undefined) || (after.truncated && now[key] !== undefined));
+    if (mayBePartial) partial += 1;
     const unresolve = (reason: UnresolvedReason): void => {
       unresolved.push({ key, holder: {
         holder: holding.owner, identity: holding.identity, reason,
-        before: beforeAmount, after: afterAmount, beforeRank, afterRank,
+        before: beforeAmount, after: afterAmount, beforeRank, afterRank, mayBePartial,
       } });
     };
     if (beforeAmount === null || afterAmount === null) {
@@ -555,9 +578,13 @@ export function detectWhaleMoves(
       "rank " + rankText(beforeRank) + " -> " + rankText(afterRank),
       counterpartyReason(counterparty, unexplained),
     ];
+    if (mayBePartial) {
+      reasons.push("a capped owner-keyed snapshot lists this owner: its balance there counts only its accounts above the cap,"
+        + " so the change may be an account crossing the cap: possibly partial, not decided");
+    }
     found.push({ key, size, move: {
       holder: holding.owner, identity: holding.identity, direction,
-      before: beforeAmount, after: afterAmount, change, changeBps, beforeShareBps, afterShareBps,
+      before: beforeAmount, after: afterAmount, mayBePartial, change, changeBps, beforeShareBps, afterShareBps,
       beforeRank, afterRank, cluster, counterparty,
       counterparties: observed?.parties ?? [], transferFlow, unexplained, reasons,
     } });
@@ -574,6 +601,10 @@ export function detectWhaleMoves(
   }
   if (before.truncated || after.truncated) {
     limits.push("A capped snapshot cannot show holders below its cap: a tracked holder missing from it is unresolved, not zero.");
+  }
+  if (partial > 0) {
+    limits.push("In a capped owner-keyed snapshot an owner's balance counts only its accounts above the cap: a change may be"
+      + " an account crossing the cap, so " + String(partial) + " tracked holder(s) are possibly partial and do not decide the finding.");
   }
   if ((before.truncated && beforeRanks.order.length < topN) || (after.truncated && afterRanks.order.length < topN)) {
     limits.push("topN exceeds the holders a capped snapshot ranks: holders below its cap go untracked.");
@@ -600,8 +631,8 @@ export function detectWhaleMoves(
 
   const moves = found.map(entry => entry.move);
   return {
-    finding: moves.length > 0 ? "observed"
-      : trackedKeys.length > 0 && unresolved.length === 0 ? "none-observed" : "unknown",
+    finding: moves.some(move => !move.mayBePartial) ? "observed"
+      : trackedKeys.length > 0 && unresolved.length === 0 && partial === 0 ? "none-observed" : "unknown",
     moves,
     unresolved: unresolved.map(entry => entry.holder),
     identity,
@@ -609,6 +640,7 @@ export function detectWhaleMoves(
     tracked: trackedKeys.length,
     unchanged,
     belowThreshold,
+    mayBePartial: partial,
     beforeSupply,
     afterSupply,
     referenceSupply,
