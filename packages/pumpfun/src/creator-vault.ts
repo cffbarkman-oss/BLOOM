@@ -10,8 +10,9 @@ import { AccountDecodeError } from "./accounts.js";
 import { PUMP_PROGRAM_ID } from "./programs.js";
 
 /**
- * pump.fun creator fee vault: address derivation and an accrued-balance read
- * model. Read only: no claim transaction, no signing, no RPC.
+ * pump.fun creator fee vault: address derivation and a read model of the
+ * vault's collectable balance. Read only: no claim transaction, no signing,
+ * no RPC.
  *
  * Source of the seeds and of the payout rule: the pinned pump program source
  * in docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062 (MIT,
@@ -24,6 +25,17 @@ import { PUMP_PROGRAM_ID } from "./programs.js";
  *   payout         vault lamports minus Rent::minimum_balance(0), saturating
  *
  * Scope, stated so a caller does not over-read the number:
+ *   - Vault only, NOT the creator's total accrued fees. On the current
+ *     program the creator's share of a trade first builds up on that coin's
+ *     bonding curve: BondingCurveAccount.creatorFee (offset 125, "creator_fee
+ *     (accrued)", in docs/pumpfun.md), the measured sell in docs/pumpfun.md
+ *     ("accrued on the curve (creatorFeeUnclaimed grew)"), and the pinned
+ *     creator_migration.rs, which refuses with CreatorFeesNotSwept while
+ *     bonding_curve.creator_fee is not 0. Fees still held on curves are not
+ *     in this figure; the recorded curve in the test fixtures holds
+ *     110,997,350 lamports of them. How they reach the vault is not pinned
+ *     here. Every result therefore carries coverage "vault-only" and names
+ *     the figure vaultAccruedLamports: never show it as the creator's total.
  *   - One vault per creator key, shared by all of that creator's bonding-curve
  *     coins. The balance cannot be attributed to a single coin.
  *   - Native SOL only. Coins quoted in another mint keep the creator fee in
@@ -61,7 +73,14 @@ export function deriveCreatorVaultAddress(
   return findProgramAddress([CREATOR_VAULT_SEED, key.toBytes()], programId);
 }
 
-/** Accrued creator fees in one vault read. */
+/**
+ * Collectable creator fees in one vault read.
+ *
+ * `coverage` is always "vault-only": the figure leaves out creator fees still
+ * held on bonding curves (BondingCurveAccount.creatorFee), SPL-quoted vault
+ * token accounts and PumpSwap's creator vault. A caller that shows it must
+ * say it is the vault balance, not the creator's total accrued fees.
+ */
 export type CreatorVaultBalance =
   | {
       /**
@@ -72,18 +91,34 @@ export type CreatorVaultBalance =
        */
       state: "unknown";
       reason: "account-absent";
+      coverage: "vault-only";
       lamports: null;
-      accruedLamports: null;
+      vaultAccruedLamports: null;
     }
   | {
       state: "observed";
+      coverage: "vault-only";
       /** Whole native balance of the vault account. */
       lamports: bigint;
       /** Kept back by the program on collection; never paid out. */
       rentExemptMinimumLamports: bigint;
-      /** Lamports above the rent-exempt minimum, floored at 0, as the program pays out. */
-      accruedLamports: bigint;
+      /**
+       * Lamports above the rent-exempt minimum, floored at 0, as the program
+       * pays out from the vault. Vault only: creator fees still held on
+       * bonding curves are not included.
+       */
+      vaultAccruedLamports: bigint;
     };
+
+/** One caller-supplied read of a creator vault. */
+export interface CreatorVaultRead {
+  /** Creator key the caller has just observed (for example on the curve). */
+  creator: PublicKey | string;
+  /** Address the account was read at; must be the vault derived from `creator`. */
+  address: PublicKey | string;
+  /** The account at `address`, or `null` when the RPC reports no account. */
+  account: RpcAccountInfo | null;
+}
 
 export interface CreatorVaultReadOptions {
   /**
@@ -91,27 +126,47 @@ export interface CreatorVaultReadOptions {
    * the rent sysvar. Defaults to CREATOR_VAULT_RENT_EXEMPT_MINIMUM.
    */
   rentExemptMinimumLamports?: bigint;
+  /**
+   * Program the vault is derived under. Defaults to the pump program, as in
+   * deriveCreatorVaultAddress.
+   */
+  programId?: PublicKey;
 }
 
 /**
- * Turns a caller-supplied read of the vault address (`null` when the RPC
- * reports no account) into the accrued balance.
+ * Turns a caller-supplied read of a creator's vault into its collectable
+ * balance.
  *
- * Throws AccountDecodeError when the account cannot be a creator vault: it
- * must be a non-executable, System-owned account with no data, because the
- * program pays out with a System transfer from it. A wrong account is
- * refused rather than shown as a balance.
+ * Throws AccountDecodeError when the read cannot be this creator's vault:
+ *   - the address read is not deriveCreatorVaultAddress(creator).address, so
+ *     a read of the creator's own wallet or of another creator's vault is
+ *     refused, including when that read found no account;
+ *   - the account is not a non-executable, System-owned account with no data
+ *     (the program pays out with a System transfer from it).
+ * The address check holds only for the address the caller states: the caller
+ * must state the address it actually read.
  */
 export function readCreatorVaultBalance(
-  account: RpcAccountInfo | null,
+  read: CreatorVaultRead,
   options: CreatorVaultReadOptions = {},
 ): CreatorVaultBalance {
   const rentExemptMinimumLamports = options.rentExemptMinimumLamports ?? CREATOR_VAULT_RENT_EXEMPT_MINIMUM;
   if (typeof rentExemptMinimumLamports !== "bigint" || rentExemptMinimumLamports < 0n) {
     throw new RangeError("rentExemptMinimumLamports must be a non-negative bigint");
   }
+  const expected = deriveCreatorVaultAddress(read.creator, options.programId ?? PUMP_PROGRAM_ID).address;
+  if (!expected.equals(read.address)) {
+    throw new AccountDecodeError("Creator vault: the address read is not the vault derived from this creator");
+  }
+  const account = read.account;
   if (account === null) {
-    return { state: "unknown", reason: "account-absent", lamports: null, accruedLamports: null };
+    return {
+      state: "unknown",
+      reason: "account-absent",
+      coverage: "vault-only",
+      lamports: null,
+      vaultAccruedLamports: null,
+    };
   }
   if (account.owner !== SYSTEM_PROGRAM.toBase58() || account.executable !== false) {
     throw new AccountDecodeError("Creator vault: expected a non-executable System-owned account");
@@ -120,8 +175,8 @@ export function readCreatorVaultBalance(
     throw new AccountDecodeError("Creator vault: expected an account with no data");
   }
   const lamports = exactLamports(account.lamports);
-  const accruedLamports = lamports > rentExemptMinimumLamports ? lamports - rentExemptMinimumLamports : 0n;
-  return { state: "observed", lamports, rentExemptMinimumLamports, accruedLamports };
+  const vaultAccruedLamports = lamports > rentExemptMinimumLamports ? lamports - rentExemptMinimumLamports : 0n;
+  return { state: "observed", coverage: "vault-only", lamports, rentExemptMinimumLamports, vaultAccruedLamports };
 }
 
 /**

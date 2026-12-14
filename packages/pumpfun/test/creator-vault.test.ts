@@ -9,6 +9,8 @@ import {
   CREATOR_VAULT_SEED,
   deriveCreatorVaultAddress,
   readCreatorVaultBalance,
+  type CreatorVaultBalance,
+  type CreatorVaultReadOptions,
 } from "../src/creator-vault.js";
 import { decodeCreateEvent } from "../src/events.js";
 import { PUMP_FEE_PROGRAM_ID, PUMP_GLOBAL_ACCOUNT, PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "../src/programs.js";
@@ -27,15 +29,22 @@ import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
  * not a live balance.
  */
 const launchCreator = decodeCreateEvent(fromHex(LAUNCH_CAPTURE.createEventHex)).creator;
-const curveCreator = decodeBondingCurve(
+const recordedCurve = decodeBondingCurve(
   "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB",
   fromHex(TRADE_CAPTURE.bondingCurveHex),
-).creator;
+);
+const curveCreator = recordedCurve.creator;
+const launchVault = "2YsXzneqBCko4sWr1sNWSb8JPZDquZTpWaeKvz81pL77";
 
 const PINNED_SOURCE = join(
   process.cwd(),
   "docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/source/programs/pump/src/collect_v2.rs.txt",
 );
+
+/** Reads `account` as the launch creator's vault, at the derived address. */
+function readLaunchVault(account: RpcAccountInfo | null, options?: CreatorVaultReadOptions): CreatorVaultBalance {
+  return readCreatorVaultBalance({ creator: launchCreator, address: launchVault, account }, options);
+}
 
 function vault(lamports: number, overrides: Partial<RpcAccountInfo> = {}): RpcAccountInfo {
   return {
@@ -56,7 +65,7 @@ describe("pump.fun creator fee vault", () => {
     assert.equal(curveCreator.toBase58(), "4sx4AcnbZzZEZC1azTpH3FhCNYio2NLcyC3tvn5ob3p2");
 
     const fromLaunch = deriveCreatorVaultAddress(launchCreator);
-    assert.equal(fromLaunch.address.toBase58(), "2YsXzneqBCko4sWr1sNWSb8JPZDquZTpWaeKvz81pL77");
+    assert.equal(fromLaunch.address.toBase58(), launchVault);
     assert.equal(fromLaunch.bump, 254);
 
     const fromCurve = deriveCreatorVaultAddress(curveCreator);
@@ -105,8 +114,32 @@ describe("pump.fun creator fee vault", () => {
   });
 
   test("an absent account is unknown, never zero", () => {
-    const balance = readCreatorVaultBalance(null);
-    assert.deepEqual(balance, { state: "unknown", reason: "account-absent", lamports: null, accruedLamports: null });
+    const balance = readLaunchVault(null);
+    assert.deepEqual(balance, {
+      state: "unknown",
+      reason: "account-absent",
+      coverage: "vault-only",
+      lamports: null,
+      vaultAccruedLamports: null,
+    });
+  });
+
+  test("the figure is the vault only: creator fees still held on a bonding curve are not in it", () => {
+    // The recorded curve holds creator fees that no vault read can see.
+    assert.equal(recordedCurve.creatorFee, 110_997_350n);
+    assert.ok(curveCreator !== null);
+    const address = deriveCreatorVaultAddress(curveCreator).address;
+    const observed = readCreatorVaultBalance({ creator: curveCreator, address, account: vault(890_880) });
+    assert.deepEqual(observed, {
+      state: "observed",
+      coverage: "vault-only",
+      lamports: 890_880n,
+      rentExemptMinimumLamports: 890_880n,
+      vaultAccruedLamports: 0n,
+    });
+    assert.equal(readCreatorVaultBalance({ creator: curveCreator, address, account: null }).coverage, "vault-only");
+    // No field is named as a creator total, and the old unqualified name is gone.
+    assert.equal("accruedLamports" in observed, false);
   });
 
   test("the accrued balance is lamports minus the zero-byte rent-exempt minimum", () => {
@@ -116,27 +149,28 @@ describe("pump.fun creator fee vault", () => {
     const vectors: Array<[number, bigint]> = [
       [890_880, 0n],
       [890_881, 1n],
-      [82_108_237, 81_217_357n],
+      // Synthetic, not a recorded vault balance.
+      [12_345_678_901, 12_344_788_021n],
       [Number.MAX_SAFE_INTEGER, 9_007_199_253_850_111n],
     ];
     for (const [lamports, accrued] of vectors) {
-      const balance = readCreatorVaultBalance(vault(lamports));
+      const balance = readLaunchVault(vault(lamports));
       assert.equal(balance.state, "observed");
-      assert.equal(balance.accruedLamports, accrued);
+      assert.equal(balance.vaultAccruedLamports, accrued);
       assert.equal(balance.lamports?.toString(), String(lamports));
       if (balance.state === "observed") {
         assert.equal(balance.rentExemptMinimumLamports, 890_880n);
         // Nothing is deducted for Bark (0 bps): rent plus accrual is the whole balance.
-        assert.equal(balance.rentExemptMinimumLamports + balance.accruedLamports, balance.lamports);
+        assert.equal(balance.rentExemptMinimumLamports + balance.vaultAccruedLamports, balance.lamports);
       }
     }
   });
 
   test("a balance at or below the rent-exempt minimum accrues nothing (saturating, as the program pays)", () => {
     for (const lamports of [0, 1, 500_000, 890_879, 890_880]) {
-      const balance = readCreatorVaultBalance(vault(lamports));
+      const balance = readLaunchVault(vault(lamports));
       assert.equal(balance.state, "observed");
-      assert.equal(balance.accruedLamports, 0n);
+      assert.equal(balance.vaultAccruedLamports, 0n);
     }
   });
 
@@ -148,28 +182,28 @@ describe("pump.fun creator fee vault", () => {
       values.push(seed * 4_194_304 + (seed % 4_194_304));
     }
     for (const lamports of values) {
-      const balance = readCreatorVaultBalance(vault(lamports), { rentExemptMinimumLamports: 0n });
+      const balance = readLaunchVault(vault(lamports), { rentExemptMinimumLamports: 0n });
       assert.equal(balance.lamports?.toString(), String(lamports));
-      assert.equal(balance.accruedLamports?.toString(), String(lamports));
+      assert.equal(balance.vaultAccruedLamports?.toString(), String(lamports));
     }
   });
 
   test("an empty payload is accepted in either encoding the node reports", () => {
-    const base58 = readCreatorVaultBalance(vault(1_000_000, { data: ["", "base58"] }));
-    const noSpace = readCreatorVaultBalance(vault(1_000_000, { space: undefined }));
-    assert.equal(base58.accruedLamports, 109_120n);
-    assert.equal(noSpace.accruedLamports, 109_120n);
+    const base58 = readLaunchVault(vault(1_000_000, { data: ["", "base58"] }));
+    const noSpace = readLaunchVault(vault(1_000_000, { space: undefined }));
+    assert.equal(base58.vaultAccruedLamports, 109_120n);
+    assert.equal(noSpace.vaultAccruedLamports, 109_120n);
   });
 
   test("a caller-supplied rent-exempt minimum replaces the default", () => {
-    const balance = readCreatorVaultBalance(vault(1_500_000), { rentExemptMinimumLamports: 1_000_000n });
+    const balance = readLaunchVault(vault(1_500_000), { rentExemptMinimumLamports: 1_000_000n });
     assert.equal(balance.state, "observed");
-    assert.equal(balance.accruedLamports, 500_000n);
+    assert.equal(balance.vaultAccruedLamports, 500_000n);
     if (balance.state === "observed") {
       assert.equal(balance.rentExemptMinimumLamports, 1_000_000n);
     }
-    assert.throws(() => readCreatorVaultBalance(vault(1_500_000), { rentExemptMinimumLamports: -1n }), RangeError);
-    assert.throws(() => readCreatorVaultBalance(null, { rentExemptMinimumLamports: -1n }), RangeError);
+    assert.throws(() => readLaunchVault(vault(1_500_000), { rentExemptMinimumLamports: -1n }), RangeError);
+    assert.throws(() => readLaunchVault(null, { rentExemptMinimumLamports: -1n }), RangeError);
   });
 
   test("refuses an account that cannot be a creator vault", () => {
@@ -184,11 +218,52 @@ describe("pump.fun creator fee vault", () => {
       ["NaN lamports", vault(Number.NaN)],
     ];
     for (const [label, account] of refused) {
-      assert.throws(() => readCreatorVaultBalance(account), AccountDecodeError, label);
+      assert.throws(() => readLaunchVault(account), AccountDecodeError, label);
     }
     assert.throws(
-      () => readCreatorVaultBalance(vault(2_000_000, { data: ["", "jsonParsed"] })),
+      () => readLaunchVault(vault(2_000_000, { data: ["", "jsonParsed"] })),
       /Unsupported account encoding/,
+    );
+  });
+
+  test("refuses a read at any address other than the vault derived from the creator", () => {
+    const wrongAddress: Array<[string, PublicKey | string]> = [
+      ["the creator's own wallet", launchCreator],
+      ["another creator's vault", deriveCreatorVaultAddress(curveCreator ?? SYSTEM_PROGRAM).address],
+      ["PumpSwap's underscore-seed address", "5Aj9WGZbA7AA51ABS15zzN3Gy2TK92JEnhP7UkufUTf1"],
+      ["the vault under another program", "6XT4NqbwyWyfT4dcfvwe6HZeZAyzWJSLDP35unbY3Qpc"],
+      ["not a key", "not-a-key"],
+    ];
+    for (const [label, address] of wrongAddress) {
+      for (const account of [vault(2_000_000), null]) {
+        assert.throws(
+          () => readCreatorVaultBalance({ creator: launchCreator, address, account }),
+          /Creator vault: the address read is not the vault derived from this creator/,
+          label,
+        );
+      }
+    }
+    // The creator's wallet is the likeliest mix-up: an ordinary wallet passes every shape check.
+    assert.throws(
+      () => readCreatorVaultBalance({ creator: launchCreator, address: launchCreator, account: vault(5_000_000_000) }),
+      AccountDecodeError,
+    );
+  });
+
+  test("the address check follows the program id option and accepts a base58 string or a PublicKey", () => {
+    const underFeeProgram = "6XT4NqbwyWyfT4dcfvwe6HZeZAyzWJSLDP35unbY3Qpc";
+    const balance = readCreatorVaultBalance(
+      { creator: launchCreator.toBase58(), address: new PublicKey(underFeeProgram), account: vault(1_000_000) },
+      { programId: PUMP_FEE_PROGRAM_ID },
+    );
+    assert.equal(balance.vaultAccruedLamports, 109_120n);
+    assert.throws(
+      () => readCreatorVaultBalance({ creator: launchCreator, address: launchVault, account: null }, { programId: PUMP_FEE_PROGRAM_ID }),
+      AccountDecodeError,
+    );
+    assert.equal(
+      readCreatorVaultBalance({ creator: launchCreator.toBase58(), address: new PublicKey(launchVault), account: null }).state,
+      "unknown",
     );
   });
 });
