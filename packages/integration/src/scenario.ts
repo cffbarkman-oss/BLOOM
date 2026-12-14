@@ -124,7 +124,7 @@ export function runScenario(): ScenarioReport {
     side: "buy",
     sizeLamports: 1_000_000n,
     trigger: { kind: "price", op: "below", price: 20 },
-    settings: { slippageBps: 300, priorityLamports: 1_000n },
+    settings: { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 }, // exec-03: the keeper refuses a price order with no age limit
     createdAt: NOW,
     status: "open",
   };

@@ -166,7 +166,72 @@ test("Tables A and B literal base units, allocation, exact witnesses and minimal
   assert.equal(benchmark(2000n,1990n).adverse,10n);
   assert.equal(benchmark(2000n,2010n).favourable,10n);
   carryLiterals();
+  malformedSheets();
 });
+
+// research-01 fees, malformed sheets: every sheet-validation branch refuses at every pricing entry point,
+// before anything is charged. A 0% sheet is valid (owner picks F1 B, F3) and so is a 100% aggregate
+// reached only across stages. No rate here is a proposed fee; the rows are the provisional synthetic sheet's.
+function malformedSheets() {
+  const base = sheet(), rows = base.stages[0], M = (1n << 64n) - 1n;
+  const rated = (...bps: unknown[]) => rows.map((row, i) => ({ ...row, bps: bps[i] as bigint }));
+  const reviewed = grant("malformed-sheets").review, terms = reviewed.terms;
+  const entryPoints: [string, (policy: ReturnType<typeof sheet>) => unknown][] = [
+    ["waterfall", policy => waterfall(100n, policy)], ["waterfall at 0", policy => waterfall(0n, policy)],
+    ["minimumGross", policy => minimumGross(0n, policy)], ["notionalWaterfall", policy => notionalWaterfall(100n, policy)],
+    ["priceTerms", policy => priceTerms({ ...terms, sheet: policy })],
+  ];
+  const malformed: [string, unknown, RegExp][] = [
+    ["not synthetic", { ...base, synthetic: false }, /missing provisional sheet/],
+    ["not provisional", { ...base, provisional: false }, /missing provisional sheet/],
+    ["live profile", { ...base, profile: "live" }, /missing provisional sheet/],
+    ["empty version", { ...base, version: "" }, /missing provisional sheet/],
+    ["blank version", { ...base, version: "  " }, /missing provisional sheet/],
+    ["no stages", { ...base, stages: [] }, /missing provisional sheet/],
+    ["empty first stage", { ...base, stages: [[], rows] }, /missing stage/],
+    ["empty last stage", { ...base, stages: [rows, []] }, /missing stage/],
+    ["category repeated in a stage", { ...base, stages: [[...rows, rows[0]]] }, /duplicate or empty charge/],
+    ["category repeated across stages", { ...base, stages: [rows.slice(0, 3), [rows[3], rows[0]]] }, /duplicate or empty charge/],
+    ["empty category", { ...base, stages: [[...rows, { category: "", bps: 0n }]] }, /duplicate or empty charge/],
+    ["blank category", { ...base, stages: [[...rows, { category: " ", bps: 0n }]] }, /duplicate or empty charge/],
+    ["one row at 100%", { ...base, stages: [rated(10_000n, 0n, 0n, 0n)] }, /stage consumes entire basis/],
+    ["rows summing to 100%", { ...base, stages: [rated(2_500n, 2_500n, 2_500n, 2_500n)] }, /stage consumes entire basis/],
+    ["rows above 100%", { ...base, stages: [rated(9_999n, 0n, 0n, 2n)] }, /stage consumes entire basis/],
+    ["second stage at 100%", { ...base, stages: [rows.slice(0, 3), [{ ...rows[3], bps: 10_000n }]] }, /stage consumes entire basis/],
+    ["negative rate", { ...base, stages: [rated(61n, 3n, 5n, -1n)] }, /outside unsigned base-unit range/],
+    ["number rate", { ...base, stages: [rated(60, 3n, 5n, 12n)] }, /outside unsigned base-unit range/],
+    ["rate above u64", { ...base, stages: [rated(M + 1n, 3n, 5n, 12n)] }, /outside unsigned base-unit range/],
+  ];
+  for (const [name, policy, reason] of malformed) {
+    for (const [entry, price] of entryPoints) assert.throws(() => price(policy as ReturnType<typeof sheet>), reason, name + " / " + entry);
+  }
+
+  const zero = rated(0n, 0n, 0n, 0n);
+  const accepted: [string, ReturnType<typeof sheet>][] = [
+    ["0% common", { ...base, stages: [zero] }], ["0% sequential", { ...base, stages: [zero.slice(0, 3), zero.slice(3)] }],
+    ["100% only across stages", { ...base, stages: [rated(5_000n, 0n, 0n, 0n).slice(0, 3), [{ ...rows[3], bps: 5_000n }]] }],
+  ];
+  for (const [name, policy] of accepted) {
+    const free = name.startsWith("0%");
+    // The unapproved candidate rule sums every stage into one rate, so only the 0% sheets reach it here.
+    for (const [entry, price] of entryPoints) if (free || entry !== "notionalWaterfall") assert.doesNotThrow(() => price(policy), name + " / " + entry);
+    for (const gross of [0n, 1n, 2n, 125n, 9_999n, 10_001n, M]) {
+      const w = waterfall(gross, policy);
+      assert.equal(w.total + w.net, gross, name);
+      if (free) {
+        assert.deepEqual([w.total, w.net, w.rows.map(row => row.units)], [0n, gross, policy.stages.flat().map(() => 0n)], name);
+        assert.deepEqual([notionalWaterfall(gross, policy).total, minimumGross(gross, policy)], [0n, gross], name);
+      }
+    }
+    if (!free) assert.deepEqual([waterfall(3n, policy).net, waterfall(4n, policy).net, waterfall(10_000n, policy).net], [0n, 1n, 2_500n]);
+  }
+  // A 0% sheet prices and reviews: every fee row is 0, the receipt is the whole gross and no residual is disclosed.
+  const freeTerms = { ...terms, sheet: accepted[0][1] };
+  const { minimumReceipt, waterfall: charges, costs, totalPotentialDebit, disclosedResidual } = priceTerms(freeTerms);
+  assert.deepEqual([minimumReceipt.units, costs.potentialCost[0].units, disclosedResidual], [terms.grossInput.units, 0n, 0n]);
+  const review = reviewQuote({ ...reviewed.quote, minimumReceipt, waterfall: charges, costs, totalPotentialDebit }, reviewed.scope, freeTerms);
+  assert.deepEqual([review.quote.minimumReceipt.units, review.disclosedResidual], [terms.grossInput.units, 0n]);
+}
 
 test("Table C source, recipient, charges and recoverable reserve per branch", () => {
   const source = (resource: string, units: bigint) => ({ resource,units });

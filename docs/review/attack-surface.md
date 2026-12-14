@@ -968,6 +968,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/venues/src/jupiter.ts](../../packages/venues/src/jupiter.ts) | `https · lite-api.jup.ag` |
 | [packages/venues/src/pumpfun.ts](../../packages/venues/src/pumpfun.ts) | `https · frontend-api.pump.fun` |
 | [packages/venues/src/pyth.ts](../../packages/venues/src/pyth.ts) | `https · hermes.pyth.network` |
+| [packages/venues/src/rugcheck.ts](../../packages/venues/src/rugcheck.ts) | `https · api.rugcheck.xyz` |
 | [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `https · api.devnet.solana.com` |
 | [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `https · api.devnet.solana.com` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `http · 127.0.0.1:8080`, `https · discord.com`, `https · example.com`, `https · rpc.synthetic.invalid` |
@@ -1027,6 +1028,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/solana/src/ws.ts](../../packages/solana/src/ws.ts) | `WebSocket(url)` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `fetch(input)`, `fetchImpl(this.#endpoint)` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `fetch(input)`, `fetchImpl(url)` |
+| [packages/venues/src/rugcheck.ts](../../packages/venues/src/rugcheck.ts) | `fetch(input)` |
 | [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `createServer((handler/options))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `fetchImpl(url.href)` |
 | [scripts/dev-server.mjs](../../scripts/dev-server.mjs) | `createServer((handler/options))`, `listen(port)` |
@@ -1369,6 +1371,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/raydium-cpmm.ts](../../packages/venues/src/raydium-cpmm.ts) | `BigInt`, `decodeRaydiumCpmmPool` |
 | [packages/venues/src/raydium-launchlab.ts](../../packages/venues/src/raydium-launchlab.ts) | `BigInt`, `decodeRaydiumLaunchPool` |
 | [packages/venues/src/raydium-migration-events.ts](../../packages/venues/src/raydium-migration-events.ts) | `Buffer.from`, `decodeCpmmPoolInitialization`, `decodeLaunchLabMigration` |
+| [packages/venues/src/rugcheck.ts](../../packages/venues/src/rugcheck.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `decode`, `decodeRugCheckReport` |
 | [packages/wallet-tracking/src/portfolio-candles.ts](../../packages/wallet-tracking/src/portfolio-candles.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio.ts](../../packages/wallet-tracking/src/portfolio.ts) | `BigInt` |
 | [packages/wallet-tracking/src/store.ts](../../packages/wallet-tracking/src/store.ts) | `Buffer.from`, `JSON.stringify`, `parseWalletTrackingFlag` |
