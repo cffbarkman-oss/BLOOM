@@ -29,6 +29,12 @@
  *   result is `undecided: stale-price`. Missing evidence is never "not crossed".
  * - Unknown and unavailable entries carry no time: they never fire, never
  *   refresh freshness and stay distinct reasons when no price was observed.
+ *   When a price was observed, a "not crossed" or stale answer still carries
+ *   them: `unknownEntries` and `unavailableEntries` count every such entry
+ *   placed after the last observation from before creation (an entry with no
+ *   time is counted unless the series proves it predates the order), and
+ *   `missingSinceLastObservation` counts those after the latest usable
+ *   observation, so a feed whose latest reading was missing is never hidden.
  * - Rounding is against the user: a buy rounds paid cents up, a sell rounds
  *   received cents down. A sell that rounds to 0 cents is rejected.
  * - Fees. Bark's fee is 0 bps. Venue, network and other costs are not
@@ -91,6 +97,12 @@ export interface PaperTriggerCoverage {
   readonly lastObservedAtMs: number;
   /** Longest time since creation with no observation; prices inside it are unknown. */
   readonly longestGapMs: number;
+  /** Unknown entries not proven to predate the order (see the header). */
+  readonly unknownEntries: number;
+  /** Unavailable entries not proven to predate the order (see the header). */
+  readonly unavailableEntries: number;
+  /** Unknown or unavailable entries after the latest usable observation. */
+  readonly missingSinceLastObservation: number;
 }
 
 export type PaperTriggerRefusal = "asset-mismatch" | "invalid-observation" | "not-ascending" | "future-observation";
@@ -184,9 +196,20 @@ export function evaluatePaperTrigger(
 
   let previous: number | null = null;
   let longestGapMs = 0;
+  let unknownEntries = 0;
+  let unavailableEntries = 0;
+  let missingSinceLastObservation = 0;
   for (let position = 0; position < observations.length; position += 1) {
     const entry = observations[position]!;
-    if (entry.status !== "observed" || entry.value.observedAtMs < order.createdAtMs) continue;
+    if (entry.status === "unknown") { unknownEntries += 1; missingSinceLastObservation += 1; continue; }
+    if (entry.status === "unavailable") { unavailableEntries += 1; missingSinceLastObservation += 1; continue; }
+    missingSinceLastObservation = 0;
+    if (entry.value.observedAtMs < order.createdAtMs) {
+      // Everything before an observation from before creation predates the order.
+      unknownEntries = 0;
+      unavailableEntries = 0;
+      continue;
+    }
     const point = entry.value;
     longestGapMs = Math.max(longestGapMs, point.observedAtMs - (previous ?? order.createdAtMs));
     const cmp = comparePrice(order, point);
@@ -221,9 +244,12 @@ export function evaluatePaperTrigger(
   }
 
   if (previous !== null) {
+    const coverage: PaperTriggerCoverage = {
+      lastObservedAtMs: previous, longestGapMs, unknownEntries, unavailableEntries, missingSinceLastObservation,
+    };
     return policy.atMs - previous <= policy.maxObservationAgeMs
-      ? { ...base, status: "waiting", reason: "not-crossed", lastObservedAtMs: previous, longestGapMs }
-      : { ...base, status: "undecided", reason: "stale-price", lastObservedAtMs: previous, longestGapMs };
+      ? { ...base, status: "waiting", reason: "not-crossed", ...coverage }
+      : { ...base, status: "undecided", reason: "stale-price", ...coverage };
   }
   const reason = sawUnavailable ? "unavailable-price" : sawUnknown ? "unknown-price" : "no-price";
   return { ...base, status: "undecided", reason };

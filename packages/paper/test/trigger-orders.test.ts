@@ -101,6 +101,9 @@ describe("paper trigger orders (paper only, synthetic price observations)", () =
     assert.equal(result.reason, "not-crossed");
     assert.equal(result.lastObservedAtMs, 1_900);
     assert.equal(result.longestGapMs, 700);
+    assert.equal(result.unknownEntries, 0);
+    assert.equal(result.unavailableEntries, 0);
+    assert.equal(result.missingSinceLastObservation, 0);
     assert.equal("receipt" in result, false);
   });
 
@@ -135,6 +138,25 @@ describe("paper trigger orders (paper only, synthetic price observations)", () =
     // Unknown entries never refresh freshness.
     const stale = evaluatePaperTrigger(o, [at(600n, 1_100), unknown], fresh);
     assert.equal(stale.status === "undecided" && stale.reason, "stale-price");
+  });
+
+  test("unknown and unavailable entries are counted once a price was observed", () => {
+    const o = order("sell", "stop");
+    const unknown = { status: "unknown" } as const;
+    const unavailable = { status: "unavailable", reason: "synthetic feed down" } as const;
+    const coverageOf = (series: PaperPriceObservation[], policy = fresh) => {
+      const result = evaluatePaperTrigger(o, series, policy);
+      assert.ok(result.status === "waiting" || (result.status === "undecided" && result.reason === "stale-price"));
+      return [result.reason, result.unknownEntries, result.unavailableEntries, result.missingSinceLastObservation];
+    };
+    assert.deepEqual(coverageOf([at(520n, 1_200), unavailable, at(520n, 1_900), unknown]), ["not-crossed", 1, 1, 1]);
+    assert.deepEqual(coverageOf([at(520n, 1_200), at(520n, 1_900), unknown, unknown]), ["not-crossed", 2, 0, 2]);
+    assert.deepEqual(coverageOf([unknown, at(520n, 1_900)]), ["not-crossed", 1, 0, 0]);
+    assert.deepEqual(coverageOf([at(520n, 1_200), at(520n, 1_900)]), ["not-crossed", 0, 0, 0]);
+    // Entries before an observation from before creation predate the order.
+    assert.deepEqual(coverageOf([unknown, at(520n, CREATED - 1), unavailable, at(520n, 1_900)]), ["not-crossed", 0, 1, 0]);
+    assert.deepEqual(coverageOf([at(520n, 1_200), unavailable], { atMs: 2_000, maxObservationAgeMs: 100 }),
+      ["stale-price", 0, 1, 1]);
   });
 
   test("bad, foreign, unordered or future observations refuse the whole series", () => {
