@@ -62,17 +62,19 @@ describe("wallet stats from observed fills", () => {
     // Per-sell holds 10, 30, 19 and 20 seconds; their mean 19.75 rounds down.
     assert.equal(stats.averageHoldSeconds, 19);
     assert.equal(stats.realizedPnlQuoteUnits, "150");
+    // Four sells, but each mint's lots close once: two separate positions.
+    assert.equal(stats.positions, 2);
     assert.equal(stats.smallSample, true);
     assert.equal(stats.minimumSample, 20);
     assert.deepEqual(stats.unknownReasons, []);
 
     const a = mintRow(stats, MINT_A);
-    assert.deepEqual([a.fills, a.sells, a.wins, a.losses, a.breakeven], [3, 2, 1, 1, 0]);
+    assert.deepEqual([a.fills, a.sells, a.positions, a.wins, a.losses, a.breakeven], [3, 2, 1, 1, 1, 0]);
     assert.deepEqual(a.winRate, { numerator: 1, denominator: 2 });
     assert.equal(a.averageHoldSeconds, 20);
     assert.equal(a.realizedPnlQuoteUnits, "100");
     const b = mintRow(stats, MINT_B);
-    assert.deepEqual([b.fills, b.sells, b.wins, b.losses, b.breakeven], [4, 2, 1, 0, 1]);
+    assert.deepEqual([b.fills, b.sells, b.positions, b.wins, b.losses, b.breakeven], [4, 2, 1, 1, 0, 1]);
     assert.deepEqual(b.winRate, { numerator: 1, denominator: 2 });
     assert.equal(b.averageHoldSeconds, 19);
     assert.equal(b.realizedPnlQuoteUnits, "50");
@@ -144,7 +146,9 @@ describe("wallet stats from observed fills", () => {
       fill(MINT_A, 3, "sell", 10n, 50n),
     ], options);
     const a = mintRow(stats, MINT_A);
-    assert.deepEqual([a.sells, a.wins, a.losses, a.breakeven, a.unknownOutcomes], [2, 0, 0, 0, 2]);
+    // No position of the mint counts: its observed history is incomplete.
+    assert.deepEqual([a.sells, a.positions, a.wins, a.losses, a.breakeven, a.unknownOutcomes], [2, 0, 0, 0, 0, 2]);
+    assert.equal(stats.positions, 1);
     assert.equal(a.winRate, "unknown");
     assert.equal(a.averageHoldSeconds, "unknown");
     assert.equal(a.realizedPnlQuoteUnits, "unknown");
@@ -195,8 +199,8 @@ describe("wallet stats from observed fills", () => {
       fill(MINT_A, 5, "buy", 10n, 100n, { transactionIndex: "unknown" }),
       fill(MINT_A, 5, "sell", 10n, 90n, { transactionIndex: 1 }),
     ], options);
-    // The earlier slot keeps its outcome; the shared slot does not.
-    assert.deepEqual([unordered.sells, unordered.wins, unordered.unknownOutcomes], [2, 1, 1]);
+    // The earlier slot keeps its outcome; the shared slot does not, nor its position.
+    assert.deepEqual([unordered.sells, unordered.positions, unordered.wins, unordered.unknownOutcomes], [2, 1, 1, 1]);
     assert.equal(unordered.winRate, "unknown");
     assert.equal(unordered.averageHoldSeconds, "unknown");
     assert.deepEqual(unordered.unknownReasons, ["order-unknown"]);
@@ -233,20 +237,58 @@ describe("wallet stats from observed fills", () => {
     assert.deepEqual(quiet.unknownReasons, []);
   });
 
-  test("small samples are flagged below twenty sells", () => {
+  test("small samples are flagged below twenty separate positions", () => {
     const trips = (count: number) => Array.from({ length: count }, (_, i) => [
       fill(MINT_A, 10 * i + 1, "buy", 10n, 100n),
       fill(MINT_A, 10 * i + 4, "sell", 10n, i % 4 === 0 ? 90n : 130n),
     ]).flat();
     const nineteen = walletStats(ADDRESS, trips(19), options);
+    assert.equal(nineteen.positions, 19);
     assert.equal(nineteen.smallSample, true);
     assert.deepEqual(nineteen.winRate, { numerator: 14, denominator: 19 });
     const twenty = walletStats(ADDRESS, trips(20), options);
+    assert.equal(twenty.positions, 20);
     assert.equal(twenty.smallSample, false);
     assert.equal(mintRow(twenty, MINT_A).smallSample, false);
     assert.deepEqual(twenty.winRate, { numerator: 15, denominator: 20 });
     assert.equal(twenty.realizedPnlQuoteUnits, String(15 * 30 - 5 * 10));
     assert.equal(twenty.averageHoldSeconds, 3);
+  });
+
+  test("one position sold in many parts stays a small sample", () => {
+    // One buy of 20 base for 200 quote, then twenty sells of 1 base for 11 quote each.
+    const chunked = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 20n, 200n),
+      ...Array.from({ length: 20 }, (_, i) => fill(MINT_A, i + 2, "sell", 1n, 11n)),
+    ], options);
+    assert.equal(chunked.sells, 20);
+    assert.deepEqual(chunked.winRate, { numerator: 20, denominator: 20 });
+    assert.equal(chunked.realizedPnlQuoteUnits, "20");
+    assert.equal(chunked.positions, 1);
+    assert.equal(chunked.smallSample, true);
+    const a = mintRow(chunked, MINT_A);
+    assert.deepEqual([a.positions, a.smallSample], [1, true]);
+
+    // Later buys while the position is open join it; a buy at zero open base starts the next one.
+    const joined = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 10n, 100n),
+      fill(MINT_A, 2, "sell", 5n, 60n),
+      fill(MINT_A, 3, "buy", 10n, 100n),
+      fill(MINT_A, 4, "sell", 15n, 180n),
+      fill(MINT_A, 5, "buy", 10n, 100n),
+      fill(MINT_A, 6, "sell", 10n, 120n),
+    ], options);
+    assert.deepEqual([joined.sells, joined.positions], [3, 2]);
+
+    // A still-open position with a known sell counts once, one per mint.
+    const open = walletStats(ADDRESS, Array.from({ length: 20 }, (_, i) => {
+      const mint = wallet(40 + i);
+      return [fill(mint, 10 * i + 1, "buy", 10n, 100n), fill(mint, 10 * i + 2, "sell", 4n, 50n)];
+    }).flat(), options);
+    assert.deepEqual([open.sells, open.positions, open.smallSample], [20, 20, false]);
+    assert.ok(open.mints.every(row => row.positions === 1 && row.smallSample));
+    // Buys alone are no position.
+    assert.equal(walletStats(ADDRESS, [fill(MINT_A, 1, "buy", 10n, 100n)], options).positions, 0);
   });
 
   test("input order and identical repeats do not change the result", () => {

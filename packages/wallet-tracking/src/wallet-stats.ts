@@ -60,7 +60,9 @@ export interface WalletStatsFigures {
    * (each may be such a sell). */
   readonly unknownOutcomes: number;
   /** Exact, unreduced: wins over wins + losses + breakeven, so the
-   * denominator is the sample. Unknown with no sells or any unknown outcome. */
+   * denominator is the sample. One outcome per sell, so a position sold in
+   * parts gives several (see positions). Unknown with no sells or any
+   * unknown outcome. */
   readonly winRate: { readonly numerator: number; readonly denominator: number } | Unknown;
   /** Each sell's hold is the base-unit-weighted age of the FIFO lots it
    * closes; this is their mean, one weight per sell, in whole seconds
@@ -71,7 +73,14 @@ export interface WalletStatsFigures {
    * the last slice of a lot takes the remainder). Unknown with no sells or
    * any unknown outcome; never a partial sum. */
   readonly realizedPnlQuoteUnits: string | Unknown;
-  /** Fewer observed sells than minimumSample. */
+  /** Separate positions behind the sells: per mint, a position opens with a
+   * buy at zero observed open base and ends when the open base returns to
+   * zero, so one buy sold in twenty parts is one position. Only positions
+   * with a sell matched before any unknown order, side or history count; a
+   * still-open position with such a sell counts once. */
+  readonly positions: number;
+  /** Fewer positions than minimumSample, however many sells: the sells of
+   * one position are not independent outcomes. */
   readonly smallSample: boolean;
   /** Sorted, distinct causes of the unknown figures above. */
   readonly unknownReasons: readonly WalletStatsUnknownReason[];
@@ -108,6 +117,7 @@ interface Close {
 }
 interface MintCloses {
   readonly closes: readonly Close[];
+  readonly positions: number;
   readonly unknownSide: number;
   readonly reasons: readonly WalletStatsUnknownReason[];
 }
@@ -115,7 +125,8 @@ interface MintCloses {
 const MAX_TIME = 253402041599;
 const MAX_MAGNITUDE = 10n ** 128n - 1n;
 const MAX_FILLS = 100000;
-/** Below twenty sells, one more sell moves a win rate by over five points. */
+/** Below twenty separate positions, one more position moves a rate over
+ * positions by over five points; more sells of one position do not help. */
 const MINIMUM_SAMPLE = 20;
 const UNKNOWN_CLOSE: Close = Object.freeze({ pnl: "unknown", hold: "unknown" });
 const fillKeys = ["synthetic", "id", "chain", "address", "mint", "side", "baseUnits", "quoteUnits", "quoteMint",
@@ -203,7 +214,8 @@ function checkedFill(fill: unknown, address: string, options: WalletStatsOptions
 /** FIFO lot matching for one mint's fills in chainOrder. Matching is known
  * only before the first fill of an unordered slot and before the first fill
  * with an unknown side; later sells stay unknown. A sell beyond the observed
- * buys shows earlier history is missing, so every sell of the mint is unknown. */
+ * buys shows earlier history is missing, so every sell of the mint is unknown
+ * and no position of it counts. A position ends when no lot is left open. */
 function closeMint(run: readonly WalletStatsFill[]): MintCloses {
   let orderBreak = run.length;
   let groupStart = 0;
@@ -227,6 +239,8 @@ function closeMint(run: readonly WalletStatsFill[]): MintCloses {
   const closes: Close[] = [];
   const reasons: WalletStatsUnknownReason[] = [];
   let exceeded = false;
+  let positions = 0;
+  let sold = false;
   for (let i = 0; i < limit && !exceeded; i++) {
     const fill = run[i]!;
     const quote = fill.quoteMint === "unknown" ? "unknown" : fill.quoteUnits;
@@ -260,7 +274,11 @@ function closeMint(run: readonly WalletStatsFill[]): MintCloses {
     const pnl = quote === "unknown" || cost === "unknown" ? "unknown" : quote - cost;
     if (pnl === "unknown") reasons.push("quote-unknown");
     closes.push(Object.freeze({ pnl, hold: weighted / fill.baseUnits }));
+    // Every lot holds at least one base unit, so no open lot means zero open base.
+    sold = head < lots.length;
+    if (!sold) positions++;
   }
+  if (sold) positions++;
   let afterOrder = false;
   let afterSide = false;
   for (let i = limit; i < run.length; i++) {
@@ -273,12 +291,13 @@ function closeMint(run: readonly WalletStatsFill[]): MintCloses {
   if (afterSide || unknownSide > 0) reasons.push("side-unknown");
   if (exceeded) {
     reasons.push("sells-exceed-buys");
-    return { closes: run.filter(fill => fill.side === "sell").map(() => UNKNOWN_CLOSE), unknownSide, reasons };
+    return { closes: run.filter(fill => fill.side === "sell").map(() => UNKNOWN_CLOSE), positions: 0, unknownSide,
+      reasons };
   }
-  return { closes, unknownSide, reasons };
+  return { closes, positions, unknownSide, reasons };
 }
 
-function figures(fills: number, closes: readonly Close[], unknownSide: number,
+function figures(fills: number, closes: readonly Close[], positions: number, unknownSide: number,
   reasons: readonly WalletStatsUnknownReason[]): WalletStatsFigures {
   let wins = 0;
   let losses = 0;
@@ -309,7 +328,8 @@ function figures(fills: number, closes: readonly Close[], unknownSide: number,
     winRate: outcomesKnown ? Object.freeze({ numerator: wins, denominator: wins + losses + breakeven }) : "unknown",
     averageHoldSeconds: holdsKnown ? Number(held / count) : "unknown",
     realizedPnlQuoteUnits: outcomesKnown ? realized.toString() : "unknown",
-    smallSample: closes.length < MINIMUM_SAMPLE,
+    positions,
+    smallSample: positions < MINIMUM_SAMPLE,
     unknownReasons: Object.freeze(distinct),
   };
 }
@@ -351,6 +371,7 @@ export function walletStats(address: string, fills: readonly WalletStatsFill[],
   const mints: WalletMintStats[] = [];
   const closes: Close[] = [];
   const reasons: WalletStatsUnknownReason[] = [];
+  let positions = 0;
   let unknownSide = 0;
   for (let start = 0; start < sorted.length;) {
     let end = start + 1;
@@ -358,15 +379,16 @@ export function walletStats(address: string, fills: readonly WalletStatsFill[],
     const run = sorted.slice(start, end);
     const matched = closeMint(run);
     mints.push(Object.freeze({ mint: run[0]!.mint,
-      ...figures(run.length, matched.closes, matched.unknownSide, matched.reasons) }));
+      ...figures(run.length, matched.closes, matched.positions, matched.unknownSide, matched.reasons) }));
     closes.push(...matched.closes);
     reasons.push(...matched.reasons);
+    positions += matched.positions;
     unknownSide += matched.unknownSide;
     start = end;
   }
   return Object.freeze({
     synthetic: true, address, chain: settings.chain, quoteMint: settings.quoteMint,
     coverage: unique.length === 0 ? "unknown" : "partial", span, minimumSample: MINIMUM_SAMPLE,
-    ...figures(unique.length, closes, unknownSide, reasons), mints: Object.freeze(mints),
+    ...figures(unique.length, closes, positions, unknownSide, reasons), mints: Object.freeze(mints),
   });
 }
