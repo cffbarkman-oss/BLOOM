@@ -39,7 +39,7 @@ test("CLAUDE-execution-003: the snapshot names its mint and the keeper reports t
   assert.deepEqual(result.fired.map((f) => f.order.id), ["stop-SYNTHETIC-mint-A"], "the same mint still fires");
   assert.deepEqual(result.refused.map((r) => r.order.id), ["stop-SYNTHETIC-mint-B"]);
   assert.equal(result.refused[0].evaluation.decision, "refuse");
-  assert.equal(result.waiting, 0);
+  assert.deepEqual(result.waiting, []);
   assert.deepEqual(result.expired, []);
 });
 

@@ -33,7 +33,7 @@ test("CLAUDE-execution-011: an expired immediate order does not fire when the cl
     const result = tick([expired], { mint: MINT, now }, emptyState());
     assert.deepEqual(result.fired, []);
     assert.deepEqual(reasons(result), ["market input has no valid clock"]);
-    assert.equal(result.waiting, 0, "a missing clock is reported, not counted as waiting");
+    assert.deepEqual(result.waiting, [], "a missing clock is reported, not counted as waiting");
   }
 });
 
@@ -94,7 +94,7 @@ test("CLAUDE-execution-011: an order whose status cannot be read is reported, no
   const market = { mint: MINT, now: 1_100 };
   for (const status of ["fired", "cancelled", "expired"]) {
     const closed = tick([order("closed", { status })], market, emptyState());
-    assert.deepEqual([closed.fired, closed.expired, closed.refused, closed.waiting], [[], [], [], 0], "control: " + status + " is skipped");
+    assert.deepEqual([closed.fired, closed.expired, closed.refused, closed.waiting], [[], [], [], []], "control: " + status + " is skipped");
   }
   for (const status of [undefined, null, "OPEN", 7, ""]) {
     // an immediate order and a lapsed one: open, the first fires and the second expires
@@ -105,7 +105,7 @@ test("CLAUDE-execution-011: an order whose status cannot be read is reported, no
     const result = tick(damaged, market, emptyState());
     assert.deepEqual(result.fired, []);
     assert.deepEqual(result.expired, []);
-    assert.equal(result.waiting, 0);
+    assert.deepEqual(result.waiting, []);
     assert.deepEqual(reasons(result), [
       "invalid order: an order status must be open, fired, cancelled or expired",
       "invalid order: an order status must be open, fired, cancelled or expired",

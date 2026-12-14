@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ClaimLedger } from "../src/claims.js";
 import {
   assertRoutes,
   routePayout,
@@ -112,6 +113,26 @@ test("duplicate route ids are refused", () => {
     assert.deepEqual(codes(withStranger), ["unknown-route"], String(id));
   }
   assert.deepEqual(codes(routes().map((r) => (r.id === "liquidity" ? { ...r, id: "lp" as RouteId } : r))), ["unknown-route", "bucket-mismatch"]);
+
+  // characterization, not qualification: CLAUDE-money-curve-006. The policy the shared table used to
+  // give the creator bucket (the referral wallet's) still wins in the ledger when it is declared last,
+  // before anything accrues: the ledger has no duplicate-owner check, validateRoutes is the guard.
+  const valid = toClaimPolicies(routes());
+  const creatorOwner = valid.get("creator")!;
+  const referralOwner = valid.get("referral")!;
+  const lastWins = new ClaimLedger();
+  lastWins.setPolicy("creator", creatorOwner);
+  lastWins.setPolicy("creator", referralOwner);
+  lastWins.accrue("creator", 10n);
+  assert.deepEqual(lastWins.claim("creator", "CollectorBot", "pda:11:creator-fee,4:mint"), { ok: false, reason: "destination-not-canonical" });
+  assert.deepEqual(lastWins.claim("creator", "CollectorBot", "ReferrerPool"), { ok: true, amount: 10n });
+  // Once the creator bucket holds funds, that second declaration is refused (CLAUDE-money-curve-003).
+  const fixed = new ClaimLedger();
+  fixed.setPolicy("creator", creatorOwner);
+  fixed.accrue("creator", 10n);
+  assert.throws(() => fixed.setPolicy("creator", referralOwner), /cannot change after funds have accrued/);
+  assert.deepEqual(fixed.claim("creator", "CollectorBot", "ReferrerPool"), { ok: false, reason: "destination-not-canonical" });
+  assert.deepEqual(fixed.claim("creator", "CollectorBot", "pda:11:creator-fee,4:mint"), { ok: true, amount: 10n });
 });
 
 test("an unspecified destination is refused", () => {
@@ -216,6 +237,93 @@ test("routes convert into claim policies", () => {
   }
   // The buckets of a valid table are its route ids, each once, in the order of the routes.
   assert.deepEqual([...policies.keys()], ["protocol", "creator", "referral", "holders", "liquidity"]);
+
+  // research-01 (launch, F5/S10): payouts, the claim policies made from the same routes, accrual and
+  // partial claims, composed. Each route's payouts, carries passed on, accrue into its own bucket.
+  const ledger = new ClaimLedger();
+  for (const [bucket, policy] of policies) ledger.setPolicy(bucket, policy);
+  const zero = (): Record<RouteId, bigint> => ({ protocol: 0n, creator: 0n, referral: 0n, holders: 0n, liquidity: 0n });
+  const credited = zero();
+  let carry: Partial<Record<RouteId, bigint>> = {};
+  let charged = 0n;
+  for (const fee of fees(0x12c_0003n, 400)) {
+    const payout = routePayout(fee, routes(), carry);
+    for (const row of payout) {
+      ledger.accrue(row.id, row.amount);
+      credited[row.id] += row.amount;
+    }
+    carry = carriesOf(payout);
+    charged += fee;
+  }
+  // Above a 0 bps protocol share every unit of every fee is credited to a bucket, and each other route's
+  // bucket holds exactly the whole units of its share of all fees, its fraction in its carry.
+  assert.equal(ledger.total(), charged);
+  for (const route of routes()) {
+    assert.equal(ledger.balance(route.bucket), credited[route.id], route.id);
+    if (route.id !== "protocol") assert.equal(credited[route.id] * 10_000n + (carry[route.id] ?? 0n), charged * BigInt(route.bps), route.id);
+  }
+  // Every bucket refuses any destination but its own canonical one: another bucket's, a stranger's,
+  // and the old "/" joined seed texts. A private bucket refuses a stranger; any payer may collect the
+  // others. Each bucket is then claimed in two parts, and the parts are exactly what it was credited.
+  const destinations = [...policies.values()].map((p) => p.canonicalDestination);
+  const claimed = zero();
+  for (const [bucket, policy] of policies) {
+    const id = bucket as RouteId;
+    const balance = ledger.balance(bucket);
+    assert.ok(balance > 1n, id);
+    for (const wrong of [...destinations.filter((d) => d !== policy.canonicalDestination), "CollectorBot", "pda:creator-fee/mint", "pda:holder-pool/mint", ""]) {
+      assert.deepEqual(ledger.claim(bucket, policy.claimer, wrong, 1n), { ok: false, reason: "destination-not-canonical" }, id + " to " + wrong);
+    }
+    if (!policy.permissionless) {
+      assert.deepEqual(ledger.claim(bucket, "CollectorBot", policy.canonicalDestination, 1n), { ok: false, reason: "not-authorized" });
+    }
+    const payer = policy.permissionless ? "CollectorBot" : policy.claimer;
+    const half = balance / 2n;
+    for (const part of [ledger.claim(bucket, payer, policy.canonicalDestination, half),
+      ledger.claim(bucket, payer, policy.canonicalDestination, balance - half + 1n), ledger.claim(bucket, payer, policy.canonicalDestination)]) {
+      if (part.ok) claimed[id] += part.amount;
+      else assert.equal(part.reason, "insufficient-balance");
+    }
+    assert.equal(claimed[id], credited[id], id);
+    assert.deepEqual(ledger.claim(bucket, payer, policy.canonicalDestination), { ok: false, reason: "non-positive-amount" });
+  }
+  assert.equal(ledger.total(), 0n);
+  // Policies from the same table may be declared again. Policies from a changed table cannot take over
+  // a bucket that has received funds (CLAUDE-money-curve-003), a wallet or a pda alike.
+  for (const [bucket, policy] of toClaimPolicies(routes())) ledger.setPolicy(bucket, policy);
+  const movedCreator = toClaimPolicies(routes().map((r) => (r.id === "creator" ? { ...r, destination: { kind: "wallet" as const, address: "AttackerWallet" } } : r)));
+  const movedHolders = toClaimPolicies(routes().map((r) => (r.id === "holders" ? { ...r, destination: { kind: "pda" as const, seeds: ["holder-pool", "other"] } } : r)));
+  const movedProtocol = toClaimPolicies(routes().map((r) => (r.id === "protocol" ? { ...r, permissionless: true } : r)));
+  assert.throws(() => ledger.setPolicy("creator", movedCreator.get("creator")!), /cannot change after funds have accrued/);
+  assert.throws(() => ledger.setPolicy("holders", movedHolders.get("holders")!), /cannot change after funds have accrued/);
+  assert.throws(() => ledger.setPolicy("protocol", movedProtocol.get("protocol")!), /cannot change after funds have accrued/);
+  ledger.accrue("creator", 5n);
+  assert.deepEqual(ledger.claim("creator", "CollectorBot", "AttackerWallet"), { ok: false, reason: "destination-not-canonical" });
+  assert.deepEqual(ledger.claim("creator", "CollectorBot", "pda:11:creator-fee,4:mint"), { ok: true, amount: 5n });
+
+  // A 0 bps protocol share (owner decision, 10 Dec 2026): the protocol bucket is credited nothing, so
+  // claiming it is refused rather than sending zero, and what the other routes are not yet paid stays in
+  // their carries, in no bucket. Amounts worked by hand as in the 0 bps payout test below.
+  const halves = plan(0, 5_000, 5_000, 0, 0);
+  const zeroLedger = new ClaimLedger();
+  for (const [bucket, policy] of toClaimPolicies(halves)) zeroLedger.setPolicy(bucket, policy);
+  let zeroCarry: Partial<Record<RouteId, bigint>> = {};
+  let zeroCharged = 0n;
+  for (const fee of [3n, 3n, 1n, 7n, 1_000_003n]) {
+    const payout = routePayout(fee, halves, zeroCarry);
+    for (const row of payout) zeroLedger.accrue(row.id, row.amount);
+    zeroCarry = carriesOf(payout);
+    zeroCharged += fee;
+  }
+  assert.equal(zeroLedger.balance("creator"), 500_008n);
+  assert.equal(zeroLedger.balance("referral"), 500_008n);
+  assert.deepEqual(zeroCarry, { creator: 5_000n, referral: 5_000n, holders: 0n, liquidity: 0n });
+  assert.equal(zeroLedger.total() * 10_000n + 10_000n, zeroCharged * 10_000n);
+  for (const id of ["protocol", "holders", "liquidity"] as const) {
+    assert.equal(zeroLedger.balance(id), 0n, id);
+    const policy = toClaimPolicies(halves).get(id)!;
+    assert.deepEqual(zeroLedger.claim(id, policy.claimer, policy.canonicalDestination), { ok: false, reason: "non-positive-amount" }, id);
+  }
 });
 
 // The payout before the owner decision of 10 Dec 2026, written out here and not imported: every

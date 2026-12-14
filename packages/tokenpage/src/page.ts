@@ -142,9 +142,24 @@ export interface TokenPageInput {
 
 const ORDER: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
 
+/**
+ * Every risk factor carries a rating. A result without one (a sell that ran in simulation with
+ * proceeds unchecked, or a check that gave no answer) is not a risk factor: it is refused here, not
+ * sorted, dropped or coerced into a severity, because either coercion would invent safety or alarm.
+ */
+function assertRatedRisks(risks: readonly RiskFactor[]): void {
+  for (const risk of risks) {
+    const severity: unknown = typeof risk === "object" && risk !== null ? risk.severity : undefined;
+    if (typeof severity !== "string" || !Object.hasOwn(ORDER, severity)) {
+      throw new Error("a risk factor needs a severity of low, medium or high; a result without a rating is not a risk factor");
+    }
+  }
+}
+
 export function composeTokenPage(input: TokenPageInput): TokenPage {
   assertPageSubject(input.tradeSubject, input.identity);
   assertCandles(input.candles);
+  assertRatedRisks(input.risks);
 
   if (input.cost.priorityLamports < 0n || input.cost.rentLamports < 0n) {
     throw new Error("cost components cannot be negative");

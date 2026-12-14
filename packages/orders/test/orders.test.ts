@@ -19,6 +19,10 @@ function order(overrides: Partial<Order> = {}): Order {
   };
 }
 
+// exec-03: a price-dependent order needs a maximum price age, and a priced input an observation time and slot.
+const AGED = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
+const quoted = (now: number, price: number) => ({ mint: MINT, now, price, priceSlot: 7, priceObservedAt: now - 10 });
+
 test("an immediate order fires at once", () => {
   assert.deepEqual(evaluate(order(), { mint: MINT, now: 1_100 }), { decision: "fire", reason: "immediate order" });
   // CLAUDE-execution-003: not on an input for another mint, and not on one that names no mint
@@ -33,26 +37,33 @@ test("an immediate order fires at once", () => {
 });
 
 test("a price trigger fires only when the price crosses it", () => {
-  const below = order({ trigger: { kind: "price", op: "below", price: 2 } });
-  assert.equal(evaluate(below, { mint: MINT, now: 1_100, price: 2.5 }).decision, "wait");
-  assert.equal(evaluate(below, { mint: MINT, now: 1_100, price: 1.99 }).decision, "fire");
+  const below = order({ trigger: { kind: "price", op: "below", price: 2 }, settings: AGED });
+  assert.deepEqual(evaluate(below, quoted(1_100, 2.5)), { decision: "wait", reason: "price 2.5 has not crossed 2", state: "not-met" });
+  assert.equal(evaluate(below, quoted(1_100, 1.99)).decision, "fire");
 
-  const above = order({ trigger: { kind: "price", op: "above", price: 2 } });
-  assert.equal(evaluate(above, { mint: MINT, now: 1_100, price: 1.5 }).decision, "wait");
-  assert.equal(evaluate(above, { mint: MINT, now: 1_100, price: 2.01 }).decision, "fire");
+  const above = order({ trigger: { kind: "price", op: "above", price: 2 }, settings: AGED });
+  assert.equal(evaluate(above, quoted(1_100, 1.5)).decision, "wait");
+  assert.equal(evaluate(above, quoted(1_100, 2.01)).decision, "fire");
 
   // CLAUDE-execution-003: the same crossing prices, observed for another mint, decide nothing
-  assert.equal(evaluate(below, { mint: OTHER_MINT, now: 1_100, price: 1.99 }).decision, "refuse");
-  assert.equal(evaluate(above, { mint: OTHER_MINT, now: 1_100, price: 2.01 }).decision, "refuse");
-  assert.equal(usablePrice(below, { mint: MINT, now: 1_100, price: 1.99 }), true);
-  assert.equal(usablePrice(below, { mint: OTHER_MINT, now: 1_100, price: 1.99 }), false);
+  assert.equal(evaluate(below, { ...quoted(1_100, 1.99), mint: OTHER_MINT }).decision, "refuse");
+  assert.equal(evaluate(above, { ...quoted(1_100, 2.01), mint: OTHER_MINT }).decision, "refuse");
+  assert.equal(usablePrice(below, quoted(1_100, 1.99)), true);
+  assert.equal(usablePrice(below, { ...quoted(1_100, 1.99), mint: OTHER_MINT }), false);
   assert.equal(usablePrice(below, { now: 1_100, price: 1.99 } as never), false);
+  // exec-03 H2: an order with no age limit admits no price at all; it used to admit a price of any age
+  const unlimited = order({ trigger: { kind: "price", op: "below", price: 2 } });
+  assert.equal(usablePrice(unlimited, quoted(1_100, 1.99)), false);
+  assert.equal(usablePrice(unlimited, { mint: MINT, now: 1_100, price: 1.99 }), false);
+  assert.equal(usablePrice({ ...below, settings: { ...AGED, maxPriceAgeSeconds: NaN } }, quoted(1_100, 1.99)), false);
 });
 
 test("a price trigger with no price waits rather than guessing", () => {
-  const result = evaluate(order({ trigger: { kind: "price", op: "below", price: 2 } }), { mint: MINT, now: 1_100 });
+  const result = evaluate(order({ trigger: { kind: "price", op: "below", price: 2 }, settings: AGED }), { mint: MINT, now: 1_100 });
   assert.equal(result.decision, "wait");
   assert.match(result.reason, /no price/);
+  // exec-03 M1: the wait says which fact is missing; only a checked condition is "not-met"
+  assert.equal(result.decision === "wait" && result.state, "no-price");
 });
 
 test("an event trigger fires only for an event after the order existed", () => {
@@ -73,7 +84,9 @@ test("an event trigger fires only for an event after the order existed", () => {
   const unobservable = {
     mint: MINT, now: 1_100, migrationSupport: "unsupported" as const, lastEvent: { kind: "migration" as const, at: 1_050 },
   };
-  assert.deepEqual(evaluate(snipe, unobservable), { decision: "wait", reason: "market source cannot observe verified migration" });
+  assert.deepEqual(evaluate(snipe, unobservable), {
+    decision: "wait", reason: "market source cannot observe verified migration", state: "source-cannot-observe",
+  });
   // expiry is still decided before the gate, and the gate holds only migration orders
   assert.equal(evaluate({ ...snipe, expiresAt: 1_050 }, unobservable).decision, "expire");
   const graduation = order({ trigger: { kind: "event", event: "graduation" } });
@@ -269,12 +282,20 @@ test("validation refuses impossible orders", async (t) => {
   });
 
   await t.test("CLAUDE-execution-011: the keeper boundary reads the order; creation rules stay creation rules", () => {
-    // The age-limit rule is not applied at the keeper by this change (queue item exec-03 owns it):
-    // an order with no age limit is still decided, as before.
-    const noAgeLimit = order({ trigger: { kind: "price", op: "below", price: 20 } });
-    assert.throws(() => validateOrder(noAgeLimit), /maximum price age/);
-    assert.doesNotThrow(() => validateOrder(noAgeLimit, "keeper"));
-    assert.equal(evaluate(noAgeLimit, { mint: MINT, now: 1_100, price: 10 }).decision, "fire");
+    // exec-03 H2: the age-limit rule now holds at the keeper too. A price-dependent order with no age limit
+    // used to be decided there and fired on a price of any age; it is refused instead.
+    const ageRule = { decision: "refuse", reason: "invalid order: price-dependent orders require an explicit maximum price age" };
+    for (const noAgeLimit of [
+      order({ trigger: { kind: "price", op: "below", price: 20 } }),
+      order({ side: "sell", trailing: { distanceBps: 500 } }),
+    ]) {
+      assert.throws(() => validateOrder(noAgeLimit), { name: "OrderError", message: "price-dependent orders require an explicit maximum price age" });
+      assert.throws(() => validateOrder(noAgeLimit, "keeper"), { name: "OrderError", message: "price-dependent orders require an explicit maximum price age" });
+      assert.deepEqual(evaluate(noAgeLimit, { mint: MINT, now: 1_100, price: 10 }), ageRule);
+      assert.deepEqual(evaluate(noAgeLimit, { ...market, now: 3_000_000, priceObservedAt: 3_000_000 - 30 * 86_400 }), ageRule);
+      // with any valid limit it is decided again
+      assert.doesNotThrow(() => validateOrder({ ...noAgeLimit, settings }, "keeper"));
+    }
     // tick() reports an invalid trailing distance itself and keeps a running stop's high-water mark
     // (keeper.test.ts), so the distance is not part of what evaluate refuses.
     const badDistance = order({ side: "sell", settings, trailing: { distanceBps: 0 } });
@@ -296,6 +317,34 @@ test("validation refuses impossible orders", async (t) => {
       assert.doesNotThrow(() => validateOrder(candidate));
       assert.doesNotThrow(() => validateOrder(candidate, "keeper"));
     }
+  });
+
+  await t.test("exec-03 Money 16 A: a buy with any trailing value is refused at creation and at the keeper", () => {
+    const message = "trailing buys are not supported in v1";
+    for (const trailing of [{ distanceBps: 500 }, { distanceBps: 0 }, null, {}, [], 7]) {
+      // also with a position: the trailing rule is the one reported, before the protective-sell rule
+      for (const extra of [{}, { positionId: "p-1" }, { trigger: { kind: "price" as const, op: "below" as const, price: 95 } }]) {
+        const buy = order({ side: "buy", settings, trailing: trailing as never, ...extra });
+        assert.throws(() => validateOrder(buy), { name: "OrderError", message }, JSON.stringify(trailing));
+        assert.throws(() => validateOrder(buy, "keeper"), { name: "OrderError", message });
+        assert.deepEqual(evaluate(buy, market), { decision: "refuse", reason: "invalid order: " + message });
+      }
+    }
+    // trailing stops on sells are unchanged, and a buy with no trailing value is unchanged
+    assert.doesNotThrow(() => validateOrder(order({ side: "sell", settings, trailing: { distanceBps: 500 } })));
+    assert.doesNotThrow(() => validateOrder(order({ side: "buy", settings, trailing: undefined })));
+  });
+
+  await t.test("exec-03 M1: a trailing stop without a usable price waits on the price, never on its base trigger", () => {
+    // its base trigger is immediate; without a usable price evaluate used to answer "fire" for it
+    const trail = order({ side: "sell", settings, trailing: { distanceBps: 500 } });
+    assert.deepEqual(evaluate(trail, { mint: MINT, now: 1_100 }), {
+      decision: "wait", reason: "no price: the market input has no usable price", state: "no-price",
+    });
+    assert.equal(evaluate(trail, { ...market, priceObservedAt: 1_000 }).decision, "wait");
+    assert.equal(evaluate(trail, { ...market, priceSlot: undefined }).decision, "wait");
+    // expiry is still decided first
+    assert.equal(evaluate({ ...trail, expiresAt: 1_050 }, { mint: MINT, now: 1_100 }).decision, "expire");
   });
 });
 
@@ -329,14 +378,17 @@ test("AUD-052: numeric settings and timestamp domains are validated", () => {
   for (const overrides of [
     { settings: { slippageBps: 0.1, priorityLamports: 0n } }, { settings: { slippageBps: 0, priorityLamports: -1n } },
     { trigger: { kind: "price" as const, op: "above" as const, price: NaN } },
-    { expiresAt: 999 }, { createdAt: Infinity }, { trailing: { distanceBps: 0 } },
+    { expiresAt: 999 }, { createdAt: Infinity },
   ]) assert.throws(() => validateOrder(order(overrides)), OrderError);
+  // a sell with an age limit, so the distance itself is what is refused (a trailing buy is refused before it)
+  assert.throws(() => validateOrder(order({ side: "sell", settings: AGED, trailing: { distanceBps: 0 } })), /invalid trailing distance/);
 });
 
 test("AUD-047: price-dependent order admission requires an explicit freshness limit", () => {
-  for (const candidate of [order({ trailing: { distanceBps: 100 } }),
+  for (const candidate of [order({ side: "sell", trailing: { distanceBps: 100 } }),
     order({ trigger: { kind: "price", op: "above", price: 2 } })]) {
     assert.throws(() => validateOrder(candidate), /maximum price age/);
+    assert.throws(() => validateOrder(candidate, "keeper"), /maximum price age/); // exec-03 H2
     validateOrder({ ...candidate, settings: { ...candidate.settings, maxPriceAgeSeconds: 0 } });
   }
 });
