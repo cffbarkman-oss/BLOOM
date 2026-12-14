@@ -121,11 +121,11 @@ function requireCutoff(k: number): void {
  */
 function tieGroups(items: readonly Labeled[]): { groups: TieGroup[]; positives: number } {
   if (!Array.isArray(items)) throw new Error("ranked items must be an array");
-  const seen = new Set<string>();
+  const seen: Record<string, true | undefined> = Object.create(null);
   for (const item of items) {
     if (!isUnitMint(item?.id)) throw new Error("every ranked item needs a nonempty id without whitespace");
-    if (seen.has(item.id)) throw new Error("duplicate ranked id: " + item.id);
-    seen.add(item.id);
+    if (seen[item.id]) throw new Error("duplicate ranked id: " + item.id);
+    seen[item.id] = true;
     if (item.label !== 0 && item.label !== 1) throw new Error("label must be 0 or 1, got " + String(item.label));
     if (typeof item.score !== "number" || !Number.isFinite(item.score)) {
       throw new Error("ranked score must be a finite number, got " + String(item.score));
