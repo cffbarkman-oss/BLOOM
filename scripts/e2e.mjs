@@ -263,7 +263,7 @@ record("runner+orders: snapshot to keeper fire", () => {
     side: "buy",
     sizeLamports: 1_000_000n,
     trigger: { kind: "price", op: "below", price: 3 },
-    settings: { slippageBps: 300, priorityLamports: 1_000n },
+    settings: { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 300 }, // exec-03: the keeper refuses a price order with no age limit
     createdAt: 1_700_000_000,
     status: "open",
   };
