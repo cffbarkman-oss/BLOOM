@@ -11,6 +11,13 @@ import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
  * engine's bounded seen-set again), and repeats of one rule on one subject fold into one line with
  * a count and first and last times.
  *
+ * A replay is recognised by the caller's replay key when one is given (the engine's event key, say),
+ * scoped to the recipient, rule and subject. Without a key, the delivery's content stands in for it:
+ * recipient, rule, subject, time and message. A `Delivery` carries no event id, and the engine's
+ * message names only the rule, the subject prefix, the second and the quote, so two distinct events
+ * with identical content in the same second are then treated as one. Pass the event key to keep them
+ * apart.
+ *
  * Nothing here sends anything. A flush returns digest records; the host renders and delivers them
  * through its own channels. An unaccepted input is refused with a reason and counted, never dropped
  * silently, and the bound on buffered lines reports how much it left out.
@@ -48,7 +55,10 @@ export interface DigestLine {
   message: string;
   /** Union of requested channels, in fixed channel order. */
   channels: Channel[];
-  /** Distinct occurrences folded into this line. Exact replays are not counted. */
+  /**
+   * Occurrences folded into this line. Replays are not counted: by replay key when the caller gave
+   * one, otherwise by content, so unkeyed deliveries with identical content in one second count once.
+   */
   count: number;
   firstAt: number;
   lastAt: number;
@@ -105,8 +115,14 @@ export interface DigestStats {
 }
 
 export interface DigestBatcher {
-  /** Buffer one delivery for one recipient. Refusals are counted, never thrown. */
-  add(recipient: string, delivery: Delivery): DigestVerdict;
+  /**
+   * Buffer one delivery for one recipient. Refusals are counted, never thrown.
+   *
+   * `replayKey`, when given, identifies the underlying event (for example the engine's event key) and
+   * replaces the content-based replay check: the same key for the same recipient, rule and subject is
+   * a replay; different keys are distinct occurrences even when their content is identical.
+   */
+  add(recipient: string, delivery: Delivery, replayKey?: string): DigestVerdict;
   /** Emit a digest per recipient for every period that has closed by `now`, unless throttled. */
   flush(now: number): DigestFlush;
   stats(): DigestStats;
@@ -155,7 +171,7 @@ function orderedChannels(set: Record<string, true>): Channel[] {
   return CHANNEL_ORDER.filter(channel => set[channel] === true);
 }
 
-function deliveryProblem(recipient: unknown, delivery: unknown): string | null {
+function deliveryProblem(recipient: unknown, delivery: unknown, replayKey: unknown): string | null {
   if (typeof recipient !== "string" || recipient.trim().length === 0) return "recipient must be a nonempty string";
   if (typeof delivery !== "object" || delivery === null) return "delivery must be an object";
   const { ruleId, mint, message, at, channels } = delivery as Partial<Record<keyof Delivery, unknown>>;
@@ -166,6 +182,7 @@ function deliveryProblem(recipient: unknown, delivery: unknown): string | null {
   if (!Array.isArray(channels)) return "channels must be a list";
   if (channels.length === 0) return "no delivery channel configured";
   if (!channels.every(knownChannel)) return "unknown channel";
+  if (replayKey !== undefined && (typeof replayKey !== "string" || replayKey.length === 0)) return "replay key must be a nonempty string when given";
   return null;
 }
 
@@ -194,18 +211,21 @@ export function createDigestBatcher(options: DigestOptions): DigestBatcher {
   const periodStart = (at: number): number => origin + Math.floor((at - origin) / period) * period;
 
   return {
-    add(recipient, delivery) {
-      const problem = deliveryProblem(recipient, delivery);
+    add(recipient, delivery, replayKey) {
+      const problem = deliveryProblem(recipient, delivery, replayKey);
       if (problem !== null) {
         rejected += 1;
         return { accepted: false, reason: problem };
       }
-      const replayKey = keyOf([recipient, delivery.ruleId, delivery.mint, String(delivery.at), delivery.message]);
-      if (replays.has(replayKey)) {
+      // The second part tags the key's kind, so a caller key can never collide with a content key.
+      const seenKey = replayKey !== undefined
+        ? keyOf([recipient, "event", delivery.ruleId, delivery.mint, replayKey])
+        : keyOf([recipient, "content", delivery.ruleId, delivery.mint, String(delivery.at), delivery.message]);
+      if (replays.has(seenKey)) {
         replayed += 1;
         return { accepted: false, reason: "duplicate delivery" };
       }
-      replays.add(replayKey);
+      replays.add(seenKey);
       accepted += 1;
 
       const owner = recipients[recipient] ??= { periods: Object.create(null) as Record<string, Period>, lineCount: 0 };

@@ -199,4 +199,45 @@ describe("alerts digest", () => {
     assert.deepEqual([digest.total, digest.lines[0]!.firstAt, digest.lines[0]!.lastAt], [2, 10, 20]);
     assert.equal(batcher.stats().buffered, 1, "the 70 s delivery waits for its period");
   });
+
+  test("distinct engine events in one second count twice when keyed", async () => {
+    const written: Array<[string, Delivery]> = [];
+    let current = "";
+    const capture = fileChannel("app", "unused", (_path, text) => written.push([current, JSON.parse(text) as Delivery]));
+    const rule: AlertRule = { id: "watch", source: { kind: "token", mint: MINT_A }, channels: ["app"] };
+    const engine = createEngine({ rules: [rule], channels: [capture] });
+    for (const key of ["sigA", "sigB", "sigA"]) {
+      current = key;
+      await engine.handle({ mint: MINT_A, quoteSize: 5n, at: 10 }, key);
+    }
+    assert.equal(written.length, 2, "the engine keeps the two events apart and drops the retry");
+    assert.equal(written[0]![1].message, written[1]![1].message, "the two deliveries have identical content");
+
+    const keyed = createDigestBatcher({ periodSeconds: 60 });
+    for (const [key, item] of written) assert.equal(keyed.add("alice", item, key).accepted, true);
+    assert.deepEqual(keyed.add("alice", written[0]![1], "sigA"), { accepted: false, reason: "duplicate delivery" });
+    assert.equal(only(keyed.flush(60)).total, 2);
+    assert.equal(keyed.stats().replays, 1);
+
+    const unkeyed = createDigestBatcher({ periodSeconds: 60 });
+    for (const [, item] of written) unkeyed.add("alice", item);
+    assert.equal(only(unkeyed.flush(60)).total, 1, "without a key, identical content in one second counts once");
+  });
+
+  test("a replay key is scoped to recipient, rule and subject", () => {
+    const batcher = createDigestBatcher({ periodSeconds: 60 });
+    assert.equal(batcher.add("alice", delivery("r", MINT_A, 10), "ev1").accepted, true);
+    assert.equal(batcher.add("alice", delivery("s", MINT_A, 10), "ev1").accepted, true, "another rule on the same event");
+    assert.equal(batcher.add("bob", delivery("r", MINT_A, 10), "ev1").accepted, true, "another recipient");
+    assert.equal(batcher.add("alice", delivery("r", MINT_A, 10)).accepted, true, "an unkeyed copy never matches a keyed one");
+    assert.equal(batcher.add("alice", delivery("r", MINT_A, 12), "ev1").reason, "duplicate delivery");
+    assert.deepEqual(batcher.add("alice", delivery("r", MINT_A, 10), ""), {
+      accepted: false, reason: "replay key must be a nonempty string when given",
+    });
+    assert.equal(batcher.add("alice", delivery("r", MINT_A, 10), 7 as unknown as string).reason, "replay key must be a nonempty string when given");
+    assert.deepEqual(batcher.stats(), {
+      accepted: 4, replays: 1, rejected: 2, buffered: 4,
+      replayKeys: { size: 4, capacity: 100_000, evictions: 0 },
+    });
+  });
 });
