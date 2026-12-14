@@ -216,6 +216,8 @@ interface Reading {
   fee: (TransferFeeFacts & { extension: true }) | null;
   /** Setting readings only: this source's reading of the authority that can change the setting. */
   authority: FlagStatus | null;
+  /** Extension authority readings only: whether this source observed the extension; null when it did not say. */
+  extension: boolean | null;
 }
 
 interface Outcome {
@@ -224,6 +226,8 @@ interface Outcome {
   kind: ReadingKind | null;
   basis: Reading[];
   addresses: string[];
+  /** Extension authority flags only: sources disagree on whether the extension exists. */
+  extensionDisputed?: true;
 }
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -361,12 +365,12 @@ function checkFacts(name: string, value: unknown): AuthorityFacts {
 }
 
 function missing(source: FactSource, fact: { status: "unknown" | "unavailable"; reason: FlagReason }): Reading {
-  return { source, status: fact.status, reason: fact.reason, kind: null, address: null, fee: null, authority: null };
+  return { source, status: fact.status, reason: fact.reason, kind: null, address: null, fee: null, authority: null, extension: null };
 }
 
 function observed(source: FactSource, kind: ReadingKind, address: string | null = null): Reading {
   const status: FlagStatus = kind === "present" || kind === "charged" || kind === "program" ? "observed-true" : "observed-false";
-  return { source, status, reason: null, kind, address, fee: null, authority: null };
+  return { source, status, reason: null, kind, address, fee: null, authority: null, extension: null };
 }
 
 function slotReading(source: FactSource, fact: Fact<AddressSlot>): Reading {
@@ -380,7 +384,8 @@ function extensionAuthorityReading(
   fact: Fact<{ extension: false } | { extension: true; authority: Fact<AddressSlot> }>,
 ): Reading {
   if (fact.status !== "observed") return missing(source, fact);
-  return fact.value.extension ? slotReading(source, fact.value.authority) : observed(source, "no-extension");
+  if (!fact.value.extension) return { ...observed(source, "no-extension"), extension: false };
+  return { ...slotReading(source, fact.value.authority), extension: true };
 }
 
 function charges(rate: TransferFeeRate): boolean {
@@ -428,7 +433,8 @@ function combine(list: readonly Reading[]): Outcome {
 }
 
 function differs(reading: Reading, outcome: Outcome): boolean {
-  if (reading.kind === null) return false;
+  // A source that saw the extension without its authority still contradicts "no extension".
+  if (reading.kind === null) return reading.extension === true && (outcome.kind === "no-extension" || outcome.extensionDisputed === true);
   if (reading.kind !== outcome.kind) return true;
   const primary = outcome.basis[0];
   return (
@@ -529,7 +535,11 @@ function statement(
 }
 
 function readingText(id: AuthorityFlagId, reading: Reading): string {
-  if (reading.kind === null) return sourceScope(reading.source) + ": " + FLAG_REASON_TEXT[reading.reason as FlagReason];
+  if (reading.kind === null) {
+    const extension =
+      reading.extension !== true ? "" : id === "transfer-fee-authority" ? "Transfer-fee extension present. " : "Transfer-hook extension present. ";
+    return sourceScope(reading.source) + ": " + extension + FLAG_REASON_TEXT[reading.reason as FlagReason];
+  }
   const addresses = reading.address === null ? [] : [reading.address];
   const numbers = reading.source.kind === "bark-read";
   return sourceScope(reading.source) + ": " + statement(id, reading.kind, addresses, [reading], reading.authority, numbers);
@@ -577,10 +587,19 @@ function buildFlag(id: AuthorityFlagId, list: readonly Reading[], outcome: Outco
   };
 }
 
-/** An authority reading that says "no extension" cannot stand against an observed extension. */
+/**
+ * An authority reading that says "no extension" cannot stand against an observed extension (S-2). When
+ * the setting is observed with the extension, it is dropped. When no Bark read observed the setting and
+ * one source saw the extension while another saw none, the authority is "sources disagree" (S-8), even
+ * if no source that saw the extension reported its authority.
+ */
 function authorityOutcome(list: readonly Reading[], setting: Outcome): Outcome {
-  const eligible = EXTENSION_PRESENT.includes(setting.kind) ? list.filter((reading) => reading.kind !== "no-extension") : list;
-  return combine(eligible);
+  if (EXTENSION_PRESENT.includes(setting.kind)) return combine(list.filter((reading) => reading.kind !== "no-extension"));
+  const disputed = list.some((reading) => reading.extension === true) && list.some((reading) => reading.extension === false);
+  if (setting.kind === null && disputed) {
+    return { status: "unknown", reason: "sources-disagree", kind: null, basis: [], addresses: [], extensionDisputed: true };
+  }
+  return combine(list);
 }
 
 /**

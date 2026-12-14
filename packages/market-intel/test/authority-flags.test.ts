@@ -333,6 +333,54 @@ describe("authority flags", () => {
     assert.equal(report.checks.observedByProviderOnly, 1);
   });
 
+  test("providers that disagree on the extension leave its authority not known (S-2, S-8)", () => {
+    const sawNone = facts();
+    const sawExtensions = facts({
+      transferFee: feeExtension(rate(500, 1_000n), notReported),
+      transferHook: hookExtension(heldBy(HOOK_PROGRAM), notReported),
+    });
+    const cases: [SourcedAuthorityFacts[], number][] = [
+      [[from(GOPLUS, sawNone), from(RUGCHECK, sawExtensions)], 0],
+      [[from(BARK, every(readsOff as Fact<never>)), from(GOPLUS, sawNone), from(RUGCHECK, sawExtensions)], 1],
+    ];
+    for (const [sources, offset] of cases) {
+      const report = assessAuthorityFlags(MINT, sources);
+      for (const [setting, authority, name] of [
+        ["transfer-fee", "transfer-fee-authority", "Transfer-fee"],
+        ["transfer-hook", "transfer-hook-authority", "Transfer-hook"],
+      ] as const) {
+        assert.equal(flag(report, setting).reason, "sources-disagree");
+        const item = flag(report, authority);
+        assert.equal(item.status, "unknown");
+        assert.equal(item.reason, "sources-disagree");
+        assert.equal(item.text, "Not known: sources disagree.");
+        assert.deepEqual(item.basis, []);
+        assert.deepEqual(item.addresses, []);
+        assert.deepEqual(item.disagreements.map((reading) => reading.text), [
+          GOPLUS_SCOPE + ": No " + name.toLowerCase() + " extension",
+          RUGCHECK_SCOPE + ": " + name + " extension present. " + FLAG_REASON_TEXT["field-missing"],
+        ]);
+        assert.equal(item.readings.length, 2 + offset);
+        assert.equal(flag(report, setting).changeAuthority, "unknown");
+      }
+      assert.deepEqual(report.checks, { total: 8, observedByBarkRead: 0, observedByProviderOnly: 4, unknown: 4, unavailable: 0 });
+    }
+  });
+
+  test("Bark's no-extension wins and lists a provider that saw the extension (S-7)", () => {
+    const report = assessAuthorityFlags(MINT, [
+      from(BARK, facts()),
+      from(RUGCHECK, facts({ transferFee: feeExtension(rate(500, 1_000n), notReported) })),
+    ]);
+    const authority = flag(report, "transfer-fee-authority");
+    assert.equal(authority.status, "observed-false");
+    assert.equal(authority.text, "No transfer-fee extension. " + BARK_SCOPE + ".");
+    assert.deepEqual(authority.disagreements.map((reading) => reading.text), [
+      RUGCHECK_SCOPE + ": Transfer-fee extension present. " + FLAG_REASON_TEXT["field-missing"],
+    ]);
+    assert.deepEqual(flag(report, "transfer-fee").disagreements.map((reading) => reading.source.source), ["RugCheck"]);
+  });
+
   test("provider fee numbers are never shown", () => {
     for (const current of [rate(250, 100n), null]) {
       const report = assessAuthorityFlags(MINT, [from(GOPLUS, facts({ transferFee: feeExtension(current, notReported) }))]);
@@ -478,9 +526,20 @@ describe("authority flags", () => {
           }
           if (item.fee !== null) assert.equal(item.basis[0]?.kind, "bark-read");
         }
-        const fee = flag(report, "transfer-fee");
-        if (fee.status !== "unknown" && fee.status !== "unavailable" && !fee.text.startsWith("No transfer-fee extension")) {
-          assert.ok(!flag(report, "transfer-fee-authority").text.startsWith("No transfer-fee extension"));
+        // An authority reads "No … extension" only when its setting does, and, unless Bark's read decides
+        // it (S-7), only when no source observed the extension.
+        for (const [id, authorityId, none] of [
+          ["transfer-fee", "transfer-fee-authority", "No transfer-fee extension"],
+          ["transfer-hook", "transfer-hook-authority", "No transfer-hook extension"],
+        ] as const) {
+          const setting = flag(report, id);
+          const authority = flag(report, authorityId);
+          if (!authority.text.startsWith(none)) continue;
+          assert.ok(setting.text.startsWith(none), authority.text + " / " + setting.text);
+          const sawExtension = setting.readings.some(
+            (reading) => (reading.status === "observed-true" || reading.status === "observed-false") && !reading.text.endsWith(": " + none),
+          );
+          assert.ok(!sawExtension || setting.basis[0]?.kind === "bark-read", authorityId + ": " + authority.text);
         }
       }
     });
