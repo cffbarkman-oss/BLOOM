@@ -106,7 +106,7 @@ test("unavailable spans group warm-up and unknown inputs separately", () => {
   assert.deepEqual(unavailableSpans(sma(series([1, 2]), smaSpec(1)).points), []);
 });
 
-test("rounding is to pinned significant digits and keeps tiny prices above zero", () => {
+test("rounding uses the pinned significant digits, and a tiny price never rounds to zero", () => {
   // (1 + 1 + 2) / 3 = 1.333...
   assert.deepEqual(values(sma(series([1, 1, 2]), smaSpec(3, 4)).points), ["warm-up", "warm-up", 1.333]);
   assert.deepEqual(values(sma(series([1, 1, 2]), smaSpec(3, 1)).points), ["warm-up", "warm-up", 1]);
