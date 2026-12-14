@@ -54,10 +54,17 @@ test("default payout is native, conversion off, and no campaign funding is avail
     { status: "disabled", asset: request.assetOwed, units: 0n });
 });
 
-test("debits equal credits per asset", { todo: "TODO(frontier: F5)" });
-test("no fund class goes negative", { todo: "TODO(frontier: F5)" });
-test("splits apply only to the creator's share", { todo: "TODO(frontier: F5)" });
-test("a sale after accrual never reduces an earned entitlement", { todo: "TODO(frontier: F5)" });
-test("replaying a claim pays once", { todo: "TODO(frontier: F5)" });
-test("no ledger operation touches protected LP principal", { todo: "TODO(frontier: F5)" });
-test("gross fees and restricted funds never count as operating revenue", { todo: "TODO(frontier: F5)" });
+// CLAUDE-money-ledger-011: the seven ledger rules are not todo tests here. This recon folder
+// may not import @bark/frontier-ledger (frontier-boundary gate), and six of the rules already
+// have direct tests against the F5 synthetic sessions in that package, which npm test runs:
+// - per-asset balance, no negative fund class, splits only from the creator share and a
+//   replayed claim paying once: runLedgerProperties (conservation, nonnegative-class,
+//   creator-share, claim-replay) in packages/frontier-ledger/test/accounting.test.ts,
+//   test "wave-2 ledger property harness on fresh synthetic sessions"; the harness's own
+//   detection tests are in ./harness.synthetic.test.ts.
+// - a sale after accrual: packages/frontier-ledger/test/contract.synthetic.test.ts,
+//   test "§5a.3.2 prior thirds survive a sale over 100 completed P and P2 periods".
+// - operating revenue: packages/frontier-ledger/test/oracle.synthetic.test.ts, the
+//   independent accounting oracle tests (operating and restricted balances checked exactly).
+// The authoritative @bark/ledger operations stay the F5 stubs tested above.
+test("no direct test yet: protected LP principal is unreachable by ledger operations (claims-ledger §5 no. 14)", { todo: "TODO(frontier: F5)" });

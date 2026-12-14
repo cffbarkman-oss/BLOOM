@@ -210,7 +210,18 @@ test("reconcile stays fail-closed for every pair of missing and supplied amount 
   }
 });
 
-test("no second money-moving effect while a step is unreconciled", { todo: "TODO(frontier: F4)" }, () => {});
-test("graduation completes only after reconciled net reserves, final fill and protected successor liquidity", { todo: "TODO(frontier: F4)" }, () => {});
-test("creator departure never releases protected principal", { todo: "TODO(frontier: F4)" }, () => {});
-test("direct path requires verified funded pool", { todo: "TODO(frontier: F4)" }, () => {});
+// CLAUDE-money-ledger-011: the four lifecycle rules are not empty todo tests here. This recon
+// folder may not import @bark/frontier-reconcile (frontier-boundary gate). Each rule has direct
+// tests against the F4 synthetic model in that package, which npm test runs:
+// - no second effect while unreconciled, creator departure never releasing principal, and
+//   graduation only on a matched reconciliation: runLifecycleProperties (no-second-effect,
+//   departure-principal, graduation-reconciliation) on real F4 journal sessions in
+//   packages/frontier-reconcile/test/kits.synthetic.test.ts, plus the shared-funds race and
+//   restart-at-every-effect-boundary tests in store-schedules.synthetic.test.ts.
+// - graduation and the direct path: the same kit run passes unproven-graduation,
+//   unproven-direct-pool and unverified-departure, and guard-matrix.synthetic.test.ts denies
+//   observeGraduation and observeDirectPool without native F6/F7 evidence and denies
+//   graduation-pending without its final-fill and net-reserve proof leaves.
+// The positive conjunctions (complete-graduation-conjunction, complete-direct-pool,
+// no-principal-release, no-second-effect-on-unknown) stay vector-needed and are listed one by
+// one in docs/frontier/F4-QUALIFICATION.json, which that kit run checks.

@@ -184,4 +184,7 @@ test("model harness is deterministic for a seed and rejects invalid seeds", () =
   assert.throws(() => runLifecycleProperties(guardedAdapter([]), NaN), /integer seed required/);
 });
 
-test("FRONTIER-WORK F4: run model properties against real lifecycle implementation", { todo: "TODO(frontier: F4)" }, () => {});
+// CLAUDE-money-ledger-011: no empty todo test here. runLifecycleProperties runs against real
+// F4 journal sessions (frontier-reconcile) on every recorded seed in
+// packages/frontier-reconcile/test/kits.synthetic.test.ts, which npm test runs; this folder
+// may not import that package (frontier-boundary gate).
