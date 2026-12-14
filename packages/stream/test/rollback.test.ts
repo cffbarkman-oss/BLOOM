@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import { eventId, type EventEnvelope } from "../src/events.js";
 import { applyRollback, type CommittedEvent, type StreamCommitment } from "../src/rollback.js";
 
@@ -25,84 +25,86 @@ function observed(
 
 const ids = (events: CommittedEvent[]): string[] => events.map((e) => e.event.id);
 
-test("rollback mid-batch drops non-finalized events above the slot and keeps the slot itself", () => {
-  const batch = [
-    observed("sig-a", 100, "finalized", 0),
-    observed("sig-b", 101, "confirmed", 0),
-    observed("sig-c", 102, "processed", 0),
-    observed("sig-d", 102, "confirmed", 1),
-    observed("sig-e", 103, "processed", 0),
-  ];
-  const result = applyRollback(batch, { slot: 101 });
-  assert.deepEqual(ids(result.kept), ["sig-a:pumpfun:trade:0", "sig-b:pumpfun:trade:0"]);
-  assert.deepEqual(ids(result.removed), [
-    "sig-c:pumpfun:trade:0",
-    "sig-d:pumpfun:trade:0",
-    "sig-e:pumpfun:trade:0",
-  ]);
-  assert.deepEqual(result.finalizedAboveSlot, []);
-  assert.equal(batch.length, 5, "input is not mutated");
-});
+describe("applyRollback", () => {
+  test("rollback mid-batch drops non-finalized events above the slot and keeps the slot itself", () => {
+    const batch = [
+      observed("sig-a", 100, "finalized", 0),
+      observed("sig-b", 101, "confirmed", 0),
+      observed("sig-c", 102, "processed", 0),
+      observed("sig-d", 102, "confirmed", 1),
+      observed("sig-e", 103, "processed", 0),
+    ];
+    const result = applyRollback(batch, { slot: 101 });
+    assert.deepEqual(ids(result.kept), ["sig-a:pumpfun:trade:0", "sig-b:pumpfun:trade:0"]);
+    assert.deepEqual(ids(result.removed), [
+      "sig-c:pumpfun:trade:0",
+      "sig-d:pumpfun:trade:0",
+      "sig-e:pumpfun:trade:0",
+    ]);
+    assert.deepEqual(result.finalizedAboveSlot, []);
+    assert.equal(batch.length, 5, "input is not mutated");
+  });
 
-test("finalized events above the rollback slot are kept and reported as a conflict", () => {
-  const batch = [
-    observed("sig-a", 100, "processed", 0),
-    observed("sig-b", 105, "finalized", 0),
-    observed("sig-c", 105, "processed", 1),
-  ];
-  const result = applyRollback(batch, { slot: 100 });
-  assert.deepEqual(ids(result.kept), ["sig-a:pumpfun:trade:0", "sig-b:pumpfun:trade:0"]);
-  assert.deepEqual(ids(result.removed), ["sig-c:pumpfun:trade:0"]);
-  assert.deepEqual(ids(result.finalizedAboveSlot), ["sig-b:pumpfun:trade:0"]);
-  assert.equal(result.removed.some((e) => e.commitment === "finalized"), false);
-});
+  test("finalized events above the rollback slot are kept and reported as a conflict", () => {
+    const batch = [
+      observed("sig-a", 100, "processed", 0),
+      observed("sig-b", 105, "finalized", 0),
+      observed("sig-c", 105, "processed", 1),
+    ];
+    const result = applyRollback(batch, { slot: 100 });
+    assert.deepEqual(ids(result.kept), ["sig-a:pumpfun:trade:0", "sig-b:pumpfun:trade:0"]);
+    assert.deepEqual(ids(result.removed), ["sig-c:pumpfun:trade:0"]);
+    assert.deepEqual(ids(result.finalizedAboveSlot), ["sig-b:pumpfun:trade:0"]);
+    assert.equal(result.removed.some((e) => e.commitment === "finalized"), false);
+  });
 
-test("a rollback below every event never removes a finalized event", () => {
-  const batch = [observed("sig-a", 7, "finalized", 0), observed("sig-b", 9, "finalized", 2)];
-  const result = applyRollback(batch, { slot: 0 });
-  assert.deepEqual(ids(result.kept), ids(batch));
-  assert.deepEqual(result.removed, []);
-  assert.equal(result.finalizedAboveSlot.length, 2);
-});
+  test("a rollback below every event never removes a finalized event", () => {
+    const batch = [observed("sig-a", 7, "finalized", 0), observed("sig-b", 9, "finalized", 2)];
+    const result = applyRollback(batch, { slot: 0 });
+    assert.deepEqual(ids(result.kept), ids(batch));
+    assert.deepEqual(result.removed, []);
+    assert.equal(result.finalizedAboveSlot.length, 2);
+  });
 
-test("a repeated notice is idempotent", () => {
-  const batch = [
-    observed("sig-a", 50, "confirmed", 0),
-    observed("sig-b", 51, "processed", 0),
-    observed("sig-c", 52, "finalized", 0),
-  ];
-  const first = applyRollback(batch, { slot: 50 });
-  const second = applyRollback(first.kept, { slot: 50 });
-  assert.deepEqual(second.kept, first.kept);
-  assert.deepEqual(second.removed, []);
-  assert.deepEqual(second.finalizedAboveSlot, first.finalizedAboveSlot);
-  // A later, deeper notice composes with an earlier one like the deeper notice alone.
-  const deeper = applyRollback(first.kept, { slot: 49 });
-  assert.deepEqual(deeper.kept, applyRollback(batch, { slot: 49 }).kept);
-});
+  test("a repeated notice is idempotent", () => {
+    const batch = [
+      observed("sig-a", 50, "confirmed", 0),
+      observed("sig-b", 51, "processed", 0),
+      observed("sig-c", 52, "finalized", 0),
+    ];
+    const first = applyRollback(batch, { slot: 50 });
+    const second = applyRollback(first.kept, { slot: 50 });
+    assert.deepEqual(second.kept, first.kept);
+    assert.deepEqual(second.removed, []);
+    assert.deepEqual(second.finalizedAboveSlot, first.finalizedAboveSlot);
+    // A later, deeper notice composes with an earlier one like the deeper notice alone.
+    const deeper = applyRollback(first.kept, { slot: 49 });
+    assert.deepEqual(deeper.kept, applyRollback(batch, { slot: 49 }).kept);
+  });
 
-test("output order is replay order, independent of delivery order", () => {
-  const batch = [
-    observed("sig-c", 12, "processed", 1),
-    observed("sig-a", 10, "confirmed", 3),
-    observed("sig-d", 12, "confirmed", 0),
-    observed("sig-b", 10, "processed", 1),
-    observed("sig-e", 11, "finalized"),
-  ];
-  const forward = applyRollback(batch, { slot: 10 });
-  const reversed = applyRollback([...batch].reverse(), { slot: 10 });
-  assert.deepEqual(forward, reversed);
-  assert.deepEqual(ids(forward.kept), ["sig-b:pumpfun:trade:0", "sig-a:pumpfun:trade:0", "sig-e:pumpfun:trade:0"]);
-  assert.deepEqual(ids(forward.removed), ["sig-d:pumpfun:trade:0", "sig-c:pumpfun:trade:0"]);
-});
+  test("output order is replay order, independent of delivery order", () => {
+    const batch = [
+      observed("sig-c", 12, "processed", 1),
+      observed("sig-a", 10, "confirmed", 3),
+      observed("sig-d", 12, "confirmed", 0),
+      observed("sig-b", 10, "processed", 1),
+      observed("sig-e", 11, "finalized"),
+    ];
+    const forward = applyRollback(batch, { slot: 10 });
+    const reversed = applyRollback([...batch].reverse(), { slot: 10 });
+    assert.deepEqual(forward, reversed);
+    assert.deepEqual(ids(forward.kept), ["sig-b:pumpfun:trade:0", "sig-a:pumpfun:trade:0", "sig-e:pumpfun:trade:0"]);
+    assert.deepEqual(ids(forward.removed), ["sig-d:pumpfun:trade:0", "sig-c:pumpfun:trade:0"]);
+  });
 
-test("malformed notices, slots and commitments are refused", () => {
-  const batch = [observed("sig-a", 1, "processed", 0)];
-  for (const slot of [-1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1]) {
-    assert.throws(() => applyRollback(batch, { slot }), RangeError);
-  }
-  const unknown = { ...batch[0]!, commitment: "rooted" as unknown as StreamCommitment };
-  assert.throws(() => applyRollback([unknown], { slot: 0 }), /unknown commitment/);
-  const badSlot = observed("sig-b", -3, "processed", 0);
-  assert.throws(() => applyRollback([badSlot], { slot: 0 }), /slot must be/);
+  test("malformed notices, slots and commitments are refused", () => {
+    const batch = [observed("sig-a", 1, "processed", 0)];
+    for (const slot of [-1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1]) {
+      assert.throws(() => applyRollback(batch, { slot }), RangeError);
+    }
+    const unknown = { ...batch[0]!, commitment: "rooted" as unknown as StreamCommitment };
+    assert.throws(() => applyRollback([unknown], { slot: 0 }), /unknown commitment/);
+    const badSlot = observed("sig-b", -3, "processed", 0);
+    assert.throws(() => applyRollback([badSlot], { slot: 0 }), /slot must be/);
+  });
 });
