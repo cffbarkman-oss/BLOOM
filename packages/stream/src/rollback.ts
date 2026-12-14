@@ -33,7 +33,9 @@ export interface RollbackResult<T extends EventEnvelope = EventEnvelope> {
   finalizedAboveSlot: CommittedEvent<T>[];
 }
 
-const COMMITMENTS: ReadonlySet<string> = new Set<StreamCommitment>(["processed", "confirmed", "finalized"]);
+function isCommitment(value: unknown): value is StreamCommitment {
+  return value === "processed" || value === "confirmed" || value === "finalized";
+}
 
 function isOrdinal(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -59,7 +61,7 @@ export function applyRollback<T extends EventEnvelope>(
   const removed: CommittedEvent<T>[] = [];
   const finalizedAboveSlot: CommittedEvent<T>[] = [];
   for (const observed of events) {
-    if (!COMMITMENTS.has(observed.commitment)) {
+    if (!isCommitment(observed.commitment)) {
       throw new RangeError("unknown commitment for event " + observed.event.id + ": " + String(observed.commitment));
     }
     if (!isOrdinal(observed.event.slot)) {
