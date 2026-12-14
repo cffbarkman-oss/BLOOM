@@ -1,4 +1,4 @@
-import { compareEvents, type EventEnvelope } from "./events.js";
+import { canonicalEventId, compareEvents, type EventEnvelope } from "./events.js";
 
 /**
  * Fork rollback for events seen on a non-finalized commitment.
@@ -9,6 +9,13 @@ import { compareEvents, type EventEnvelope } from "./events.js";
  * through the normal stream. Finalized events are never removed. A finalized event above the
  * rollback slot contradicts the notice, so it is kept and reported for investigation instead of
  * being treated as either safe or gone.
+ *
+ * One event is often observed more than once (a retry, or the same transaction seen at processed and
+ * later at finalized, possibly in a different slot on another fork). Observations are grouped by
+ * canonical event id and each id is decided once: it survives when any of its observations is
+ * finalized or at or below the rollback slot, and only otherwise is it removed. So an id never
+ * appears in both `kept` and `removed`, and a consumer that deletes stored events by the ids in
+ * `removed` can never delete a finalized event.
  */
 
 export type StreamCommitment = "processed" | "confirmed" | "finalized";
@@ -25,9 +32,9 @@ export interface RollbackNotice {
 }
 
 export interface RollbackResult<T extends EventEnvelope = EventEnvelope> {
-  /** Events still valid after the rollback, in replay order. */
+  /** Events still valid after the rollback, one observation per event id, in replay order. */
   kept: CommittedEvent<T>[];
-  /** Non-finalized events above the rollback slot, in replay order. */
+  /** Events whose every observation is non-finalized and above the rollback slot, one per id, in replay order. */
   removed: CommittedEvent<T>[];
   /** Finalized events above the rollback slot: kept, but in conflict with the notice. */
   finalizedAboveSlot: CommittedEvent<T>[];
@@ -41,14 +48,32 @@ function isOrdinal(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+function commitmentRank(commitment: StreamCommitment): number {
+  if (commitment === "finalized") return 2;
+  if (commitment === "confirmed") return 1;
+  return 0;
+}
+
 function compareCommitted(a: CommittedEvent, b: CommittedEvent): number {
   return compareEvents(a.event, b.event);
+}
+
+/** Picks one observation of an event: highest commitment, then earliest in replay order. */
+function strongest<T extends EventEnvelope>(observations: readonly CommittedEvent<T>[]): CommittedEvent<T> {
+  let best = observations[0]!;
+  for (const candidate of observations.slice(1)) {
+    const byRank = commitmentRank(candidate.commitment) - commitmentRank(best.commitment);
+    if (byRank > 0 || (byRank === 0 && compareCommitted(candidate, best) < 0)) best = candidate;
+  }
+  return best;
 }
 
 /**
  * Applies a rollback notice to a set of observed events without mutating the input.
  *
- * Output order is the shared replay order, so the result does not depend on delivery order.
+ * Each event id is reported once, as its strongest observation (highest commitment, then replay
+ * order). Output order is the shared replay order, so the result does not depend on delivery order;
+ * only observations identical in id, commitment and replay key fall back to the first delivered.
  * Applying the same notice again to `kept` removes nothing and returns the same `kept`.
  * Throws on a malformed notice, slot or commitment, so a bad batch never reaches storage.
  */
@@ -57,9 +82,7 @@ export function applyRollback<T extends EventEnvelope>(
   notice: RollbackNotice,
 ): RollbackResult<T> {
   if (!isOrdinal(notice.slot)) throw new RangeError("rollback slot must be a nonnegative safe integer");
-  const kept: CommittedEvent<T>[] = [];
-  const removed: CommittedEvent<T>[] = [];
-  const finalizedAboveSlot: CommittedEvent<T>[] = [];
+  const byId = new Map<string, CommittedEvent<T>[]>();
   for (const observed of events) {
     if (!isCommitment(observed.commitment)) {
       throw new RangeError("unknown commitment for event " + observed.event.id + ": " + String(observed.commitment));
@@ -67,14 +90,23 @@ export function applyRollback<T extends EventEnvelope>(
     if (!isOrdinal(observed.event.slot)) {
       throw new RangeError("event " + observed.event.id + " slot must be a nonnegative safe integer");
     }
-    if (observed.event.slot <= notice.slot) {
-      kept.push(observed);
-    } else if (observed.commitment === "finalized") {
-      kept.push(observed);
-      finalizedAboveSlot.push(observed);
-    } else {
-      removed.push(observed);
+    const id = canonicalEventId(observed.event);
+    const group = byId.get(id);
+    if (group === undefined) byId.set(id, [observed]);
+    else group.push(observed);
+  }
+  const kept: CommittedEvent<T>[] = [];
+  const removed: CommittedEvent<T>[] = [];
+  const finalizedAboveSlot: CommittedEvent<T>[] = [];
+  for (const group of byId.values()) {
+    const survivors = group.filter((o) => o.commitment === "finalized" || o.event.slot <= notice.slot);
+    if (survivors.length === 0) {
+      removed.push(strongest(group));
+      continue;
     }
+    const chosen = strongest(survivors);
+    kept.push(chosen);
+    if (chosen.commitment === "finalized" && chosen.event.slot > notice.slot) finalizedAboveSlot.push(chosen);
   }
   return {
     kept: kept.sort(compareCommitted),

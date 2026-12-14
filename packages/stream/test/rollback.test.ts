@@ -97,6 +97,42 @@ describe("applyRollback", () => {
     assert.deepEqual(ids(forward.removed), ["sig-d:pumpfun:trade:0", "sig-c:pumpfun:trade:0"]);
   });
 
+  test("an event seen at processed and at finalized above the slot is kept once and never removed", () => {
+    const processed = observed("sig-x", 105, "processed", 0);
+    const finalized = observed("sig-x", 105, "finalized", 0);
+    for (const batch of [[processed, finalized], [finalized, processed]]) {
+      const result = applyRollback(batch, { slot: 100 });
+      assert.deepEqual(result.removed, []);
+      assert.deepEqual(result.kept, [finalized]);
+      assert.deepEqual(result.finalizedAboveSlot, [finalized]);
+    }
+  });
+
+  test("duplicate observations give one entry per id, whatever the delivery order", () => {
+    const batch = [
+      observed("sig-a", 10, "confirmed", 0),
+      observed("sig-a", 10, "processed", 0),
+      observed("sig-a", 10, "finalized", 0),
+      observed("sig-b", 12, "processed", 0),
+      observed("sig-b", 12, "confirmed", 0),
+    ];
+    const forward = applyRollback(batch, { slot: 11 });
+    const reversed = applyRollback([...batch].reverse(), { slot: 11 });
+    assert.deepEqual(forward, reversed);
+    assert.deepEqual(forward.kept, [batch[2]]);
+    assert.deepEqual(forward.removed, [batch[4]]);
+    const keptIds = new Set(ids(forward.kept));
+    assert.equal(ids(forward.removed).some((id) => keptIds.has(id)), false);
+  });
+
+  test("an id also observed at or below the slot on a surviving fork is kept, not removed", () => {
+    const abandoned = observed("sig-y", 105, "confirmed", 0);
+    const surviving = observed("sig-y", 103, "processed", 0);
+    const result = applyRollback([abandoned, surviving], { slot: 104 });
+    assert.deepEqual(result.kept, [surviving]);
+    assert.deepEqual(result.removed, []);
+  });
+
   test("malformed notices, slots and commitments are refused", () => {
     const batch = [observed("sig-a", 1, "processed", 0)];
     for (const slot of [-1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1]) {
