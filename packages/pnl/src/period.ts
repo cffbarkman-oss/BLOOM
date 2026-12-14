@@ -40,7 +40,12 @@ export interface PnlPeriod {
   fills: number;
   /** Realized PnL of the sells in this period, in quote units; 0n when there were none. */
   realizedPnl: bigint;
-  /** A sell in this period exceeded the recorded holdings, so the history before it is incomplete. */
+  /**
+   * A sell in this period exceeded the recorded holdings, so the history before it is incomplete.
+   * Every period with such a sell is marked, not only the first. With orderUnknown or
+   * timestampConflict the two ends of a period can come from different FIFO orders; a period whose
+   * unmatched sold base then differs between its ends in either direction is marked as well.
+   */
   oversold: boolean;
 }
 
@@ -238,7 +243,11 @@ export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string,
 
   const whole = computePosition(fills, wallet, mint);
   const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
-  const times = relevant.map((fill) => fill.at).sort((a, b) => a - b);
+  const byTime = [...relevant].sort((a, b) => a.at - b.at);
+  const times = byTime.map((fill) => fill.at);
+  /** netBase[count]: bought minus sold base of the position's first `count` fills by time. */
+  const netBase = [0n];
+  for (const fill of byTime) netBase.push(netBase[netBase.length - 1]! + (fill.side === "buy" ? fill.baseSize : -fill.baseSize));
   /** Number of the position's fills with at < instant. */
   function countBefore(instant: number): number {
     let low = 0;
@@ -267,12 +276,22 @@ export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string,
     return position;
   }
 
+  /**
+   * Base that FIFO sold without holdings before an instant: a prefix holds its net base plus the
+   * unmatched part of its sells, because FIFO drops exactly that part of an oversold sell.
+   */
+  function unmatchedBefore(instant: number): bigint {
+    return before(instant).baseHeld - netBase[countBefore(instant)]!;
+  }
+
   for (const period of periods) {
     const opening = before(period.start);
     const closing = before(period.end);
     period.fills = countBefore(period.end) - countBefore(period.start);
     period.realizedPnl = closing.realizedPnl - opening.realizedPnl;
-    period.oversold = closing.oversold && !opening.oversold;
+    // Exact per period, also after an earlier oversold period; computePosition's flag only says
+    // whether any sell before the instant was oversold.
+    period.oversold = unmatchedBefore(period.end) !== unmatchedBefore(period.start);
   }
 
   // The prefixes are FIFO prefixes only if no fill sorts into an earlier period than a fill before it

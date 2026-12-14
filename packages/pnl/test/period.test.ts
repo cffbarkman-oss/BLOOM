@@ -229,6 +229,35 @@ describe("realized PnL by local calendar period", () => {
     assert.equal(result.oversold, true);
   });
 
+  test("oversold sells on several days mark each of those days", () => {
+    // Holdings that predate the recorded history: each sell is oversold until the buys cover it.
+    const fills = [
+      fill("s1", "sell", 2n, 10n, "2026-06-02T12:00:00Z"), // nothing held: 2 unmatched
+      fill("s2", "sell", 3n, 9n, "2026-06-03T12:00:00Z"), // nothing held: 3 unmatched
+      fill("b1", "buy", 1n, 4n, "2026-06-04T01:00:00Z"),
+      // One held: 1 of 5 matched, floor(30 * 1 / 5) - 4 = 2 realized, 4 unmatched.
+      fill("s3", "sell", 5n, 30n, "2026-06-04T12:00:00Z"),
+      fill("b2", "buy", 2n, 6n, "2026-06-08T01:00:00Z"),
+      // Covered: floor(6 * 1 / 2) = 3 cost, so 5 - 3 = 2 realized.
+      fill("s4", "sell", 1n, 5n, "2026-06-08T12:00:00Z"),
+    ];
+    const days = report(fills, "UTC", "day", "2026-06-01T00:00:00Z", "2026-06-09T00:00:00Z");
+    assert.deepEqual(days.periods.map((period) => [period.label, period.fills, period.realizedPnl, period.oversold]), [
+      ["2026-06-01", 0, 0n, false], ["2026-06-02", 1, 0n, true], ["2026-06-03", 1, 0n, true],
+      ["2026-06-04", 2, 2n, true], ["2026-06-05", 0, 0n, false], ["2026-06-06", 0, 0n, false],
+      ["2026-06-07", 0, 0n, false], ["2026-06-08", 2, 2n, false],
+    ]);
+    assert.equal(days.oversold, true);
+    // 1 June 2026 is a Monday: the first week holds the oversold sells, the second only the covered one.
+    const weeks = report(fills, "UTC", "week", "2026-06-01T00:00:00Z", "2026-06-15T00:00:00Z");
+    assert.deepEqual(weeks.periods.map((period) => [period.label, period.fills, period.realizedPnl, period.oversold]),
+      [["2026-W23", 4, 2n, true], ["2026-W24", 2, 2n, false]]);
+    // A range that starts after the oversold sells marks none of its periods.
+    const later = report(fills, "UTC", "day", "2026-06-05T00:00:00Z", "2026-06-09T00:00:00Z");
+    assert.deepEqual(later.periods.map((period) => period.oversold), [false, false, false, false]);
+    assert.deepEqual([later.realizedBefore, later.oversold], [2n, true]);
+  });
+
   test("unknown order and slot-timestamp conflicts are flagged", () => {
     // Two slotless fills with one timestamp have no established order.
     const tied = [fill("b1", "buy", 1n, 4n, "2026-07-01T12:00:00Z"), fill("s1", "sell", 1n, 6n, "2026-07-01T12:00:00Z")];
@@ -242,6 +271,10 @@ describe("realized PnL by local calendar period", () => {
     const result = report(crossed, "UTC", "day", "2026-07-01T00:00:00Z", "2026-07-03T00:00:00Z");
     assert.equal(result.timestampConflict, true);
     assert.equal(result.orderUnknown, false);
+    // By timestamp the first day's sell is oversold; by slot order it is covered, so the second
+    // day's two ends disagree as well. Both days are marked, though the whole history is not oversold.
+    assert.deepEqual(result.periods.map((period) => period.oversold), [true, true]);
+    assert.equal(result.oversold, false);
     assert.equal(result.realizedPnl, 2n);
     assert.equal(result.realizedBefore + result.periods[0]!.realizedPnl + result.periods[1]!.realizedPnl
       + result.realizedAfter, 2n);
