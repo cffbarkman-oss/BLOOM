@@ -54,11 +54,11 @@ export interface WashTradeOptions {
   /** Legs below this many base units are dust: counted, never paired. Default 1n (only zero-size legs). */
   minBaseSize?: bigint;
   /**
-   * Wallet clusters, for example WalletClusterer.clusters(). Undefined means no
-   * cluster evidence was supplied, so cross-wallet round trips stay unknown; an
-   * empty array means the evidence was examined and linked no wallets.
+   * Wallet clusters, for example WalletClusterer.clusters(). Undefined or null
+   * means no cluster evidence was supplied, so cross-wallet round trips stay
+   * unknown; an empty array means the evidence was examined and linked no wallets.
    */
-  clusters?: ReadonlyArray<Pick<WalletCluster, "id" | "wallets">>;
+  clusters?: ReadonlyArray<Pick<WalletCluster, "id" | "wallets">> | null;
 }
 
 export type RoundTripRelation = "same-wallet" | "same-cluster";
@@ -295,7 +295,7 @@ function clusterLookup(clusters: WashTradeOptions["clusters"]): Record<string, s
 export function detectWashTrades(legs: readonly WashTradeLeg[], options: WashTradeOptions = {}): WashTradeReport {
   const { windowSeconds, tolerance, minBaseSize } = checkOptions(options);
   const clusterOf = clusterLookup(options.clusters);
-  const clusterEvidence = options.clusters === undefined ? "not-supplied" : "supplied";
+  const clusterEvidence = present(options.clusters) ? "supplied" : "not-supplied";
 
   const byId: Record<string, WashTradeLeg | undefined> = Object.create(null);
   const distinct: WashTradeLeg[] = [];

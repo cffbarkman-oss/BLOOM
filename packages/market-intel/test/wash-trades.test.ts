@@ -84,6 +84,12 @@ describe("detectWashTrades", () => {
     assert.equal(unexamined.finding, "unknown");
     assert.equal(unexamined.clusterEvidence, "not-supplied");
     assert.ok(unexamined.limits.includes("no cluster evidence supplied: only same-wallet round trips examined"));
+
+    // A null cluster list (for example a failed lookup) is no evidence, not an empty one.
+    const nullClusters = detectWashTrades(legs, { clusters: null });
+    assert.equal(nullClusters.finding, "unknown");
+    assert.equal(nullClusters.clusterEvidence, "not-supplied");
+    assert.ok(nullClusters.limits.includes("no cluster evidence supplied: only same-wallet round trips examined"));
   });
 
   test("wallets in different clusters are not paired", () => {
