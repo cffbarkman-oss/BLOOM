@@ -18,8 +18,8 @@
 
 import type { UnknownTail } from "./layout.js";
 import { detectTransactionVersion, NATIVE_SOL_MINT, programDataLines, type TransactionVersion } from "@bark/solana";
-import { decodeSwapEvent } from "./events.js";
-import { PUMPSWAP_PROGRAM_ID } from "./programs.js";
+import { decodeCreatePoolEvent, decodeSwapEvent } from "./events.js";
+import { DISCRIMINATORS, matchesDiscriminator, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 
 export interface RpcTransactionLike {
   meta?: { logMessages?: string[] | null; err?: unknown } | null;
@@ -109,6 +109,13 @@ export interface PumpswapDecodeResult {
   /** Data lines outside an established PumpSwap invocation. */
   unattributed: number;
   unpriceable: number;
+  /**
+   * Swap and create-pool events with bytes past the layout this decoder knows ("extended-unknown"),
+   * whether or not they became trades. The venue program has probably changed (owner pick A8): the
+   * indexer counts this and pauses the venue on the mainnet path. In the shape the indexer's
+   * `DecodeOutcome.extendedUnknown` takes; this decoder reads logs, never accounts.
+   */
+  extendedUnknown: { events: number };
   /** Swaps whose pool has no known mints in the caller's registry. */
   unknownPools: number;
   /**
@@ -137,6 +144,7 @@ export function decodePumpswapTransaction(
     unreadable: 0,
     unattributed: 0,
     unpriceable: 0,
+    extendedUnknown: { events: 0 },
     unknownPools: 0,
     unorientedPools: 0,
     version: null,
@@ -183,11 +191,13 @@ export function decodePumpswapTransaction(
         continue;
       }
       event = decodeSwapEvent(bytes);
+      if (event === null && createPoolDrift(bytes)) result.extendedUnknown.events += 1;
     } catch {
       result.unreadable += 1;
       continue;
     }
     if (event === null) continue;
+    if (event.layout === "extended-unknown") result.extendedUnknown.events += 1;
 
     const pool = event.pool.toBase58();
     const mints = options.mintsForPool(pool);
@@ -235,4 +245,17 @@ export function decodePumpswapTransaction(
   }
 
   return result;
+}
+
+/**
+ * A create-pool event is not a trade, but its layout is still evidence of the program's shape. A
+ * record that does not decode stays skipped, as before: only a complete prefix with extra bytes counts.
+ */
+function createPoolDrift(bytes: Uint8Array): boolean {
+  if (!matchesDiscriminator(bytes, DISCRIMINATORS.createPoolEvent)) return false;
+  try {
+    return decodeCreatePoolEvent(bytes).layout === "extended-unknown";
+  } catch {
+    return false;
+  }
 }
