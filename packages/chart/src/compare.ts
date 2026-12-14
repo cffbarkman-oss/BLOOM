@@ -176,12 +176,12 @@ function rawAxisOf(series: RawCompareSeries[]): RawAxis {
 }
 
 function quoteRelationOf(series: RawCompareSeries[]): QuoteRelation {
-  const mints = new Set<string>();
+  const mints: string[] = [];
   for (const entry of series) {
     if (entry.quote.status !== "known") return "quote-unknown";
-    mints.add(entry.quote.quoteMint);
+    mints.push(entry.quote.quoteMint);
   }
-  return mints.size <= 1 ? "same-quote" : "different-quote";
+  return mints.every((mint) => mint === mints[0]) ? "same-quote" : "different-quote";
 }
 
 function performanceOf(entry: RawCompareSeries, basisTime: number | null): PerformanceSeries {
@@ -227,11 +227,11 @@ function performanceOf(entry: RawCompareSeries, basisTime: number | null): Perfo
  * compared is returned as an explicit unavailable state instead. The output keeps input order.
  */
 export function compareSeries(inputs: readonly CompareSeriesInput[], options: CompareOptions = {}): Comparison {
-  const ids = new Set<string>();
+  const seen: string[] = [];
   const raw: RawCompareSeries[] = inputs.map((input) => {
     if (typeof input.id !== "string" || input.id === "") throw new Error("comparison series id must be a nonempty string");
-    if (ids.has(input.id)) throw new Error("duplicate comparison series id: " + input.id);
-    ids.add(input.id);
+    if (seen.includes(input.id)) throw new Error("duplicate comparison series id: " + input.id);
+    seen.push(input.id);
     if (!Array.isArray(input.candles)) throw new Error("comparison series candles must be an array");
     assertCandles(input.candles);
     const candles = input.candles.map((candle) => ({ ...candle }));
