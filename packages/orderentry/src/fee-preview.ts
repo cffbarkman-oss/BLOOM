@@ -8,7 +8,11 @@
  *
  * - **Bark's fee is 0 bps** (Bark fee policy: zero fees, owner t228u). The row is always shown, with
  *   amount 0 and state "configured". Any other rate is refused with {@link FeePreviewError}
- *   (`bark-fee-not-zero`); nothing here can charge or display a non-zero Bark fee.
+ *   (`bark-fee-not-zero`). Any share Bark takes of a venue, platform or creator fee is a Bark fee
+ *   too (owner pick C3), so a venue row whose label or recipient names Bark must be a known 0 and is
+ *   refused the same way otherwise (unknown included). Labels and recipients are compared after
+ *   folding compatibility forms (NFKC), dropping invisible format characters, collapsing whitespace
+ *   and ignoring case. Nothing here can charge or display a non-zero Bark fee.
  * - **A zero is never inferred.** Every venue fee is a row the caller states: a known amount
  *   (observed or configured, 0 included) or "unknown" / "unavailable" with the reason. A venue that
  *   did not report its fee is "unknown", never 0 bps (owner pick F5). An empty venue-fee list is
@@ -40,7 +44,10 @@ export type CostAmount =
   /** "unknown": a check was made and could not resolve it. "unavailable": there was no way to attempt it. */
   | { readonly status: "unknown" | "unavailable"; readonly reason: string };
 
-/** One venue charge (venue or protocol fee, pool (LP) fee, venue creator fee), as the venue reported it. */
+/**
+ * One venue charge (venue or protocol fee, pool (LP) fee, venue creator fee), as the venue reported it.
+ * A row named after or paid to Bark is Bark's share and must be a known 0.
+ */
 export interface VenueFeeInput {
   /** Plain name, for example "Venue fee", "Pool (LP) fee" or "Venue creator fee". */
   readonly label: string;
@@ -143,6 +150,13 @@ function requireText(value: unknown, what: string): string {
   return value;
 }
 
+// A label or recipient as a reader sees it: compatibility forms folded (a no-break or full-width
+// space, full-width letters), invisible format characters dropped, whitespace runs made one space,
+// case ignored. Name checks compare this form, so spacing, width or case cannot slip past them.
+function plainText(text: string): string {
+  return text.normalize("NFKC").replace(/\p{Cf}/gu, "").replace(/\s+/gu, " ").trim().toLowerCase();
+}
+
 // Fail closed on a partial or untyped amount: a missing number must not read as 0.
 function checkedCost(cost: CostAmount, what: string): CostAmount {
   if (cost === null || typeof cost !== "object") refuse(what + " needs a status");
@@ -170,8 +184,9 @@ function listUnits(sums: readonly AssetUnits[]): string {
 
 /**
  * Builds the all-in cost preview. Refuses (with {@link FeePreviewError}) a Bark fee other than
- * 0 bps, a cluster other than devnet or localnet, malformed input, an empty venue-fee list and a
- * priority fee larger than the network fee that should contain it.
+ * 0 bps, a venue fee row named after or paid to Bark that is not a known 0, a cluster other than
+ * devnet or localnet, malformed input, an empty venue-fee list and a priority fee larger than the
+ * network fee that should contain it.
  */
 export function feePreview(input: FeePreviewInput): FeePreview {
   if (input === null || typeof input !== "object") refuse("a fee preview needs its input");
@@ -192,7 +207,7 @@ export function feePreview(input: FeePreviewInput): FeePreview {
   }
   const transactionSource = requireText(input.transactionSource, "transaction source");
   // A venue charge must not pose as Bark's fee or as a transaction cost.
-  const reserved = [BARK_FEE, NETWORK_FEE, PRIORITY_FEE, RENT_DEPOSIT].map(label => label.toLowerCase());
+  const reserved = [BARK_FEE, NETWORK_FEE, PRIORITY_FEE, RENT_DEPOSIT].map(plainText);
 
   const itemised: FeePreviewRow[] = [{
     label: BARK_FEE,
@@ -205,15 +220,18 @@ export function feePreview(input: FeePreviewInput): FeePreview {
   for (const venue of input.venueFees) {
     if (venue === null || typeof venue !== "object") refuse("a venue fee row must be an object");
     const label = requireText(venue.label, "venue fee label");
-    if (reserved.includes(label.trim().toLowerCase())) refuse("a venue fee cannot be labelled " + label.trim());
-    itemised.push({
-      label,
-      recipient: requireText(venue.recipient, label + " recipient"),
-      asset: requireText(venue.asset, label + " asset"),
-      cost: checkedCost(venue.cost, label),
-      source: requireText(venue.source, label + " source"),
-      counted: "in-total",
-    });
+    const recipient = requireText(venue.recipient, label + " recipient");
+    const asset = requireText(venue.asset, label + " asset");
+    const cost = checkedCost(venue.cost, label);
+    // Any share Bark takes of a venue, platform or creator fee is a Bark fee (owner pick C3): a row
+    // named after or paid to Bark must be a known 0, so an unknown amount is refused as well.
+    if ((plainText(label).includes("bark") || plainText(recipient).includes("bark")) && !("units" in cost && cost.units === 0n)) {
+      throw new FeePreviewError("bark-fee-not-zero",
+        "a venue fee named after or paid to Bark is a Bark fee and must be a known 0 (Bark fee policy: zero fees); refused " +
+        label.trim() + " to " + recipient.trim() + ": " + ("units" in cost ? cost.units.toString() + " " + asset : cost.status));
+    }
+    if (reserved.includes(plainText(label))) refuse("a venue fee cannot be labelled " + label.trim());
+    itemised.push({ label, recipient, asset, cost, source: requireText(venue.source, label + " source"), counted: "in-total" });
   }
   const network = checkedCost(input.networkFee, NETWORK_FEE);
   const priority = checkedCost(input.priorityFee, PRIORITY_FEE);

@@ -163,6 +163,35 @@ test("any Bark fee above zero bps is refused with a typed error", async (t) => {
     assert.throws(() => feePreview(missing), refusedWith("invalid-input", /bigint number of bps/));
   });
 
+  await t.test("a venue row named after or paid to Bark must be a known zero", () => {
+    const venueRow = (label: string, recipient: string, cost: FeePreviewInput["venueFees"][number]["cost"]) =>
+      input({ venueFees: [{ label, recipient, asset: "lamports", cost, source: "synthetic venue response" }] });
+    const refusedCases: [string, string, FeePreviewInput["venueFees"][number]["cost"], RegExp][] = [
+      // A platform share paid to Bark.
+      ["Platform fee", "Bark", { status: "observed", units: 1_000_000n }, /refused Platform fee to Bark: 1000000 lamports$/],
+      // A Bark-named charge under any other label.
+      ["Bark service fee", "venue program", { status: "observed", units: 1_000_000n }, /refused Bark service fee to venue program: 1000000 lamports$/],
+      // A no-break space must not dodge the check or show a second, non-zero Bark fee.
+      ["Bark fee", "venue program", { status: "observed", units: 1n }, /: 1 lamports$/],
+      ["B​ark fee", "venue program", { status: "configured", units: 1n }, /: 1 lamports$/],
+      ["Ｂａｒｋ fee", "venue program", { status: "observed", units: 1n }, /: 1 lamports$/],
+      ["BarkFee", "venue program", { status: "observed", units: 1n }, /: 1 lamports$/],
+      ["Partner fee", "  BARK treasury ", { status: "observed", units: 1n }, /: 1 lamports$/],
+      // Bark's share must be known: an unknown or unavailable one could be non-zero.
+      ["Bark referral share", "venue program", { status: "unknown", reason: "not reported" }, /: unknown$/],
+      ["Platform fee", "Bark", { status: "unavailable", reason: "not built" }, /: unavailable$/],
+    ];
+    for (const [label, recipient, cost, pattern] of refusedCases) {
+      assert.throws(() => feePreview(venueRow(label, recipient, cost)),
+        refusedWith("bark-fee-not-zero", new RegExp("named after or paid to Bark is a Bark fee and must be a known 0 .*" + pattern.source)));
+    }
+
+    // A known zero share paid to Bark is shown as such and adds nothing.
+    const zero = feePreview(venueRow("Platform fee", "Bark", { status: "configured", units: 0n }));
+    assert.deepEqual(zero.total, { complete: true, byAsset: [{ asset: "lamports", units: 2_054_280n }] });
+    assert.match(zero.sentence, /^all-in cost: Bark fee 0 lamports \(0 bps\); Platform fee 0 lamports; /);
+  });
+
   await t.test("the Bark fee refusal comes before any other check", () => {
     const both = input({ cluster: "mainnet-beta" as "devnet", barkFee: { bps: 5n, asset: "lamports", source: "synthetic" } });
     assert.throws(() => feePreview(both), refusedWith("bark-fee-not-zero", /refused 5 bps$/));
@@ -190,7 +219,7 @@ test("malformed, mainnet or inconsistent input is refused", () => {
   assert.throws(() => feePreview(input({ priorityFee: { status: "unknown", reason: " " } })),
     refusedWith("invalid-input", /Priority fee reason must be a non-empty string/));
   assert.throws(() => feePreview(input({ transactionSource: "" })), refusedWith("invalid-input", /transaction source/));
-  for (const label of ["Bark fee", " bark FEE ", "Network fee", "Priority fee", "Rent deposit"]) {
+  for (const label of ["Bark fee", " bark FEE ", "Network fee", "Network fee", "Priority\t fee", "Rent deposit"]) {
     const venueFees = [{ label, recipient: "venue program", asset: "lamports", cost: { status: "observed" as const, units: 0n }, source: "synthetic" }];
     assert.throws(() => feePreview(input({ venueFees })), refusedWith("invalid-input", /a venue fee cannot be labelled/));
   }
