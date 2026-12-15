@@ -27,7 +27,7 @@ test("an order starts quoted and reaches landed through the happy path", () => {
 
   const landed = reconciler.applyChainStatus(
     "req-1",
-    { slot: 445_000_000, err: null, confirmationStatus: "confirmed" },
+    { slot: 445_000_000, err: null, confirmationStatus: "finalized" },
     EXPIRY,
     1_300,
   );
@@ -44,7 +44,7 @@ test("a reverted transaction is failed, not landed", () => {
 
   const failed = reconciler.applyChainStatus(
     "req-1",
-    { slot: 445_000_001, err: { InstructionError: [0, "x"] }, confirmationStatus: "confirmed" },
+    { slot: 445_000_001, err: { InstructionError: [0, "x"] }, confirmationStatus: "finalized" },
     EXPIRY,
     1_300,
   );
@@ -130,7 +130,7 @@ test("expireStale closes only orders past their block height", async (t) => {
   await t.test("CLAUDE-execution-001: a signed order past its height can still be recorded as landed", () => {
     for (const [status, state] of [
       [{ slot: 99, err: null, confirmationStatus: "finalized" }, "landed"],
-      [{ slot: 99, err: "reverted", confirmationStatus: "confirmed" }, "failed"],
+      [{ slot: 99, err: "reverted", confirmationStatus: "finalized" }, "failed"],
       [{ slot: 99, err: null, confirmationStatus: "processed" }, "pending"],
       [null, "unknown-pending-reconciliation"],
     ] as const) {
@@ -151,7 +151,7 @@ test("a terminal order cannot be moved again", () => {
   quoted(reconciler);
   reconciler.markSigned("req-1", "sig", 1_100);
   reconciler.markSubmitted("req-1", 1_200);
-  reconciler.applyChainStatus("req-1", { slot: 1, err: "boom", confirmationStatus: "confirmed" }, EXPIRY, 1_300);
+  reconciler.applyChainStatus("req-1", { slot: 1, err: "boom", confirmationStatus: "finalized" }, EXPIRY, 1_300);
 
   assert.throws(() => reconciler.markRejected("req-1", "late"), OrderStateError);
   // re-reading a terminal order is idempotent, not an error
@@ -268,7 +268,7 @@ test("AUD-151: a provisional error can reconcile to success", () => {
   r.markSubmitted("req-1");
   r.applyChainStatus("req-1", { confirmationStatus: "processed", err: "provisional", slot: 1 }, EXPIRY);
   assert.equal(r.inFlight().length, 1);
-  assert.equal(r.applyChainStatus("req-1", { confirmationStatus: "confirmed", err: null, slot: 2 }, EXPIRY).state, "landed");
+  assert.equal(r.applyChainStatus("req-1", { confirmationStatus: "finalized", err: null, slot: 2 }, EXPIRY).state, "landed");
 });
 
 test("AUD-157: repeated observations preserve the last transition and write count", () => {
@@ -367,7 +367,7 @@ describe("synthetic order recovery in the test profile", () => {
     assert.equal(r.reconcileAbsence("r", proof).state, "reconciled-absent");
     assert.deepEqual(r.inFlight(), []);
     quoted(r, "new-request");
-    assert.throws(() => r.markSigned("new-request", "original"), /signature already submitted/);
+    assert.throws(() => r.markSigned("new-request", "original"), /signature already recorded on another order/);
   });
 
   test("AUD-006: restart preserves the hold and release, and requires a fresh priced consent", () => {
@@ -407,5 +407,206 @@ describe("synthetic order recovery in the test profile", () => {
     } finally {
       process.env.BARK_FRONTIER_PROFILE = "test";
     }
+  });
+
+  // rev-fable-pm-52 F7 (prot-01c-unproven-closures): before, a confirmed status ended the order as
+  // landed or failed, one level below finality. Only a finalized status ends it now.
+  test("rev-fable-pm-52 F7: a confirmed landing or revert stays pending until a finalized status", () => {
+    for (const [err, final] of [[null, "landed"], [{ InstructionError: [0, "x"] }, "failed"]] as const) {
+      const r = new OrderReconciler();
+      quoted(r);
+      r.markSigned("req-1", "sig", 1_100);
+      r.markSubmitted("req-1", 1_200);
+      const confirmed = r.applyChainStatus("req-1", { slot: 7, err, confirmationStatus: "confirmed" }, EXPIRY, 1_300);
+      assert.equal(confirmed.state, "pending");
+      assert.equal(confirmed.slot, 7);
+      assert.deepEqual(confirmed.error, err);
+      assert.equal(confirmed.history.at(-1)?.note, "confirmed, awaiting finality");
+      assert.equal(isTerminal(confirmed.state), false);
+      assert.deepEqual(r.inFlight().map((order) => order.requestId), ["req-1"]);
+      // The same observation again writes nothing; a later empty lookup holds it, never closes it.
+      assert.deepEqual(r.applyChainStatus("req-1", { slot: 7, err, confirmationStatus: "confirmed" }, EXPIRY, 1_350), confirmed);
+      assert.equal(r.applyChainStatus("req-1", null, EXPIRY + 1n, 1_400).state, "unknown-pending-reconciliation");
+      const finalized = r.applyChainStatus("req-1", { slot: 7, err, confirmationStatus: "finalized" }, EXPIRY + 1n, 1_500);
+      assert.equal(finalized.state, final);
+      assert.deepEqual(finalized.history.map((step) => step.state),
+        ["quoted", "signed", "submitted", "pending", "unknown-pending-reconciliation", final]);
+      assert.deepEqual(r.inFlight(), []);
+    }
+    // A provisional error followed by a confirmed success is still not final (AUD-151).
+    const r = new OrderReconciler();
+    quoted(r);
+    r.markSigned("req-1", "synthetic");
+    r.markSubmitted("req-1");
+    r.applyChainStatus("req-1", { confirmationStatus: "processed", err: "provisional", slot: 1 }, EXPIRY);
+    const success = r.applyChainStatus("req-1", { confirmationStatus: "confirmed", err: null, slot: 2 }, EXPIRY);
+    assert.equal(success.state, "pending");
+    assert.equal(success.error, null);
+    assert.equal(r.inFlight().length, 1);
+  });
+
+  test("rev-fable-pm-52 H2 (a): a sender's refusal holds a signed order; only finalized evidence ends it", () => {
+    for (const [status, state] of [
+      [{ slot: 9, err: null, confirmationStatus: "finalized" }, "landed"],
+      [{ slot: 9, err: "reverted", confirmationStatus: "finalized" }, "failed"],
+      [{ slot: 9, err: null, confirmationStatus: "confirmed" }, "pending"],
+      [null, "unknown-pending-reconciliation"],
+    ] as const) {
+      const r = new OrderReconciler();
+      r.register({ requestId: "q", lastValidBlockHeight: 20n, now: 1 });
+      r.register({ requestId: "s", lastValidBlockHeight: 20n, now: 2 });
+      r.markSigned("s", "sig-s", 3);
+      const reason = { code: "synthetic-refusal" };
+
+      // Nothing was signed for a quoted order, so a refusal still closes it.
+      assert.equal(r.markRejected("q", "synthetic refusal", 4).state, "rejected");
+
+      // Before: rejected and terminal, without replaceable: false, and a later landing was ignored.
+      const held = r.markRejected("s", reason, 5);
+      assert.equal(held.state, "unknown-pending-reconciliation");
+      assert.equal(held.replaceable, false);
+      assert.equal(held.signature, "sig-s");
+      assert.deepEqual(held.error, reason);
+      // The note is a fixed text: the order route shows held notes, never a sender's reason.
+      assert.equal(held.history.at(-1)?.note, "sender refused a signed transaction; awaiting reconciliation");
+      assert.equal(isTerminal(held.state), false);
+      assert.deepEqual(r.inFlight().map((order) => order.requestId), ["s"]);
+      // Neither the refusal again, a passed height, a send nor another order with the signature ends or copies it.
+      assert.throws(() => r.markRejected("s", reason, 6), OrderStateError);
+      assert.deepEqual(r.expireStale(21n, 6), []);
+      assert.equal(r.get("s")?.updatedAt, 5);
+      assert.throws(() => r.markSubmitted("s", 6), /Can only submit a signed order/);
+      r.register({ requestId: "other", lastValidBlockHeight: 30n, now: 6 });
+      assert.throws(() => r.markSigned("other", "sig-s", 7), /signature already recorded on another order/);
+
+      const after = r.applyChainStatus("s", status, 21n, 8);
+      assert.equal(after.state, state);
+      assert.equal(after.replaceable, false);
+      assert.equal(after.signature, "sig-s");
+      assert.deepEqual(r.inFlight().map((order) => order.requestId), isTerminal(state) ? [] : ["s"]);
+    }
+  });
+
+  test("rev-fable-pm-52 H2 (b): a quote handed to a wallet is held at its height, and a late signature is recorded", () => {
+    const r = new OrderReconciler();
+    r.register({ requestId: "silent", lastValidBlockHeight: 100n, now: 1 });
+    r.register({ requestId: "answered", lastValidBlockHeight: 100n, now: 2 });
+    r.register({ requestId: "declined", lastValidBlockHeight: 100n, now: 3 });
+    r.register({ requestId: "plain", lastValidBlockHeight: 100n, now: 4 });
+    for (const id of ["silent", "answered", "declined"]) {
+      const handed = r.markHandedToWallet(id, 5);
+      assert.equal(handed.state, "quoted");
+      assert.equal(handed.history.at(-1)?.note, "handed to a wallet; awaiting its answer");
+    }
+    // Recording the hand-off twice adds nothing; only a quoted order can be handed over.
+    assert.equal(r.markHandedToWallet("silent", 6).history.length, 2);
+    assert.equal(r.get("silent")?.updatedAt, 5);
+    // A wallet answer before the height: a signature signs it, a definite decline closes it.
+    assert.equal(r.markSigned("answered", "sig-answered", 7).state, "signed");
+    assert.equal(r.markRejected("declined", "wallet declined", 7).state, "rejected");
+    assert.throws(() => r.markHandedToWallet("answered", 8), /Can only hand a quoted order to a wallet/);
+    assert.throws(() => r.markHandedToWallet("declined", 8), /Can only hand a quoted order to a wallet/);
+    // No signature yet, so there is nothing on chain to look up.
+    assert.throws(() => r.applyChainStatus("silent", null, 99n, 8), /Chain status needs a signed order/);
+
+    // Before: the silent wallet's quote expired at its height like any quote, and a later landing was lost.
+    assert.deepEqual(r.expireStale(101n, 9).map((order) => [order.requestId, order.state]), [["plain", "expired"]]);
+    const held = r.get("silent")!;
+    assert.equal(held.state, "unknown-pending-reconciliation");
+    assert.equal(held.replaceable, false);
+    assert.equal(held.signature, null);
+    assert.equal(held.history.at(-1)?.note, "handed to a wallet before block 100 passed; awaiting reconciliation");
+    assert.equal(r.get("answered")?.state, "unknown-pending-reconciliation");
+    // The held order without a signature is not polled: a lookup for it is refused.
+    assert.deepEqual(r.inFlight().map((order) => order.requestId), ["answered"]);
+    assert.throws(() => r.applyChainStatus("silent", null, 101n, 10), /Chain status needs a signed order/);
+    assert.throws(() => r.markRejected("silent", "late decline", 10), OrderStateError);
+    assert.throws(() => r.markSubmitted("silent", 10), /Can only submit a signed order/);
+    assert.deepEqual(r.expireStale(102n, 10), []);
+    assert.equal(r.get("silent")?.updatedAt, 9);
+
+    // A signature found later is recorded on the held order, which stays held until chain status decides.
+    assert.throws(() => r.markSigned("silent", "sig-answered", 11), /signature already recorded on another order/);
+    const late = r.markSigned("silent", "sig-late", 11);
+    assert.equal(late.state, "unknown-pending-reconciliation");
+    assert.equal(late.signature, "sig-late");
+    assert.equal(late.replaceable, false);
+    assert.equal(late.history.at(-1)?.note, "signature recorded after the wallet hand-off; awaiting reconciliation");
+    assert.deepEqual(r.inFlight().map((order) => order.requestId).sort(), ["answered", "silent"]);
+    assert.throws(() => r.markSigned("silent", "sig-other", 12), /Can only sign a quoted order/);
+    assert.equal(r.applyChainStatus("silent", null, 102n, 12).state, "unknown-pending-reconciliation");
+    const landed = r.applyChainStatus("silent", { slot: 99, err: null, confirmationStatus: "finalized" }, 102n, 13);
+    assert.equal(landed.state, "landed");
+    assert.deepEqual(landed.history.map((step) => step.state),
+      ["quoted", "quoted", "unknown-pending-reconciliation", "unknown-pending-reconciliation", "unknown-pending-reconciliation", "landed"]);
+    // The declined order was never signed and stays closed; a late signature cannot reopen it.
+    assert.throws(() => r.markSigned("declined", "sig-declined", 14), /Can only sign a quoted order/);
+  });
+
+  test("rev-fable-pm-52 H2: a held order with no recorded send is released only by the same proofs", () => {
+    const held = new OrderReconciler();
+    // A sender refused it after signing, or its height passed before a send was recorded.
+    held.register({ requestId: "refused", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    held.markSigned("refused", "original");
+    held.markRejected("refused", "synthetic refusal");
+    held.register({ requestId: "stale", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    held.markSigned("stale", "stale-signature");
+    held.expireStale(EXPIRY + 1n);
+    // A wallet that never answered: held with no signature, then a signature turns up.
+    held.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    held.markHandedToWallet("silent");
+    held.expireStale(EXPIRY + 1n);
+    assert.deepEqual(held.all().map((order) => order.state), Array(3).fill("unknown-pending-reconciliation"));
+
+    for (const [id, signature] of [["refused", "original"], ["stale", "stale-signature"]] as const) {
+      const evidence = { ...proof, signature };
+      for (const patch of [{ commitment: "confirmed" }, { blockHeight: EXPIRY }, { matchingDebit: true },
+        { signature: "other" }, { status: {} }]) {
+        assert.throws(() => held.reconcileAbsence(id, { ...evidence, ...patch }), OrderStateError);
+      }
+      // Before: refused (a closed rejection could not be reconciled, and a held order needed a recorded send).
+      assert.equal(held.reconcileAbsence(id, evidence).state, "reconciled-absent");
+    }
+    // No signature, so no proof can be bound to it: B2's absence proofs for a silent wallet are not built here.
+    for (const signature of [null, undefined, "late-signature"]) {
+      assert.throws(() => held.reconcileAbsence("silent", { ...proof, signature }), OrderStateError);
+    }
+    held.markSigned("silent", "late-signature");
+    assert.equal(held.reconcileAbsence("silent", { ...proof, signature: "late-signature" }).state, "reconciled-absent");
+    assert.deepEqual(held.inFlight(), []);
+  });
+
+  test("rev-fable-pm-52 H2: a release with no recorded send loads again after a restart", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "h2-absence-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    const first = open();
+    // Held after a sender refused it, after its height passed unsent, and after a late wallet answer.
+    first.register({ requestId: "refused", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    first.markSigned("refused", "original");
+    first.markRejected("refused", "synthetic refusal");
+    first.register({ requestId: "stale", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    first.markSigned("stale", "stale-signature");
+    first.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    first.markHandedToWallet("silent");
+    first.expireStale(EXPIRY + 1n);
+    first.markSigned("silent", "late-signature");
+    const released = [["refused", "original"], ["stale", "stale-signature"], ["silent", "late-signature"]]
+      .map(([id, signature]) => first.reconcileAbsence(id, { ...proof, signature }));
+
+    // Before: the loader asked for a recorded send, so each receipt refused the whole store on restart.
+    const restarted = open();
+    for (const record of released) {
+      assert.equal(record.state, "reconciled-absent");
+      assert.equal(record.history.some((step) => step.state === "submitted"), false);
+      assert.deepEqual(restarted.get(record.requestId), record);
+    }
+    assert.equal(new FileOrderStore(path).complete, true);
+    assert.deepEqual(restarted.inFlight(), []);
+    // The reloaded receipt still leads to a fresh priced consent, and nothing reopens the order.
+    const review = restarted.requestFreshConsent("refused", 30n, Date.now() + 60_000);
+    assert.equal(review.remainingQuantity, terms.remainingQuantity);
+    restarted.confirmFreshConsent("refused", review.consentId);
+    assert.equal(open().get("refused")?.state, "reconciled-absent");
+    assert.throws(() => restarted.markSigned("stale", "retry"), OrderStateError);
   });
 });
