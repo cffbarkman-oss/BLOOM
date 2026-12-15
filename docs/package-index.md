@@ -46,7 +46,7 @@ checks coverage and required sections for both locations.
 | [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 20 | - | #22 |
 | [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
 | [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |
-| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 73 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |
+| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 74 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |
 | [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |
 | [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 9 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |
 | [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 23 | @bark/frontier-gates | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4344 tests.
+**Totals:** 70 packages, 4345 tests.
 
 ## Package READMEs
 
@@ -466,7 +466,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/order-store.ts](../packages/execution/src/order-store.ts): `FileOrderStore`, `OrderPersister`.
   - From [src/settlement.ts](../packages/execution/src/settlement.ts): `ObservedSwap`, `SettlementError`, `SettlementReport`, `SettlementStatus`, `SwapIntent`, `reconcileSwap`.
   - From [src/jito.ts](../packages/execution/src/jito.ts): `JITO_TIP_ACCOUNTS`, `TipAccount`, `TipSummary`, `isJitoTipAccount`, `summarizeTips`.
-  - From [src/policy.ts](../packages/execution/src/policy.ts): `DEFAULT_POLICY`, `ExecutionPolicy`, `MevMode`, `PolicyResult`, `describePolicy`, `parsePolicy`.
+  - From [src/policy.ts](../packages/execution/src/policy.ts): `DEFAULT_POLICY`, `ExecutionPolicy`, `MAX_PRIORITY_PLUS_TIP_LAMPORTS`, `MevMode`, `PolicyResult`, `WARN_PRIORITY_PLUS_TIP_LAMPORTS`, `describePolicy`, `parsePolicy`.
   - From [src/sniper.ts](../packages/execution/src/sniper.ts): `Distribution`, `MigrationEvent`, `MigrationSnipeConfig`, `MigrationSnipePlan`, `MultiBuyPlan`, `MultiBuyRequest`, `SniperConfig`, `SniperTrigger`, `TriggerKind`, `analyzeMultiBuy`, `analyzeSniperConfig`, `backtestMigrationSnipe`, `planMigrationSnipe`, `planMultiBuy`, `validateSniperConfig`.
   - From [src/copy-trade.ts](../packages/execution/src/copy-trade.ts): `Chain`, `CopyDecision`, `CopyTradeConfig`, `FREE_WALLET_LIMIT`, `PREMIUM_WALLET_LIMIT`, `Sizing`, `analyzeCopyTradeConfig`, `backtestCopyTrade`, `planCopyTrade`, `validateCopyTradeConfig`.
   - From [src/confirmation.ts](../packages/execution/src/confirmation.ts): `ConfirmFailure`, `ConfirmationOptions`, `OrderConfirmationStore`, `ProposedOrder`.
