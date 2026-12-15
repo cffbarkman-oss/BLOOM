@@ -136,11 +136,26 @@ export function decodeFeeConfig(address: PublicKey | string, data: Uint8Array): 
     ...extensionMetadata(data.subarray(second.next + 24)) };
 }
 
-/** The tier that applies at a market cap, or the flat fee when no threshold is reached. */
+/**
+ * The tier pump.fun charges at a market cap, following the program's published rule
+ * (pump-public-docs 639b87fb, docs/FEE_PROGRAM_README.md, calculateFeeTier, "rust reference:
+ * pump-fees-math::calculate_fee_tier()"): scan the tiers from the end of the account and take the
+ * first whose threshold is at or below the market cap. Account order decides, so a repeated
+ * threshold resolves to its later tier and an unsorted vector is read the way the program reads it.
+ * Pass the program's floored market cap (marketCapQuote for a curve).
+ *
+ * An empty vector is refused: the program has no tier to charge. Below the first tier's threshold
+ * the program charges the first tier, but this still returns flatFees there (test/v3.test.ts pins
+ * it); every recorded config starts at threshold 0, where the two agree.
+ */
 export function selectFeeTier(config: FeeConfigAccount, marketCapLamports: bigint): Fees {
-  let chosen: FeeTier | null = null;
-  for (const tier of config.feeTiers) {
-    if (tier.marketCapLamports <= marketCapLamports && (chosen === null || tier.marketCapLamports > chosen.marketCapLamports)) chosen = tier;
+  const tiers = config.feeTiers;
+  const first = tiers[0];
+  if (first === undefined) throw new Error("pump fee config: no fee tiers");
+  if (marketCapLamports < first.marketCapLamports) return config.flatFees;
+  for (let i = tiers.length - 1; i > 0; i -= 1) {
+    const tier = tiers[i] as FeeTier;
+    if (tier.marketCapLamports <= marketCapLamports) return tier.fees;
   }
-  return chosen === null ? config.flatFees : chosen.fees;
+  return first.fees;
 }
