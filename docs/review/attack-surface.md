@@ -455,6 +455,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs)
 - [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs)
 - [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs)
+- [scripts/registers-fragments.synthetic.test.mjs](../../scripts/registers-fragments.synthetic.test.mjs)
+- [scripts/registers-refresh.mjs](../../scripts/registers-refresh.mjs)
 - [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs)
 - [scripts/review-surface.mjs](../../scripts/review-surface.mjs)
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
@@ -524,13 +526,13 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/counts.mjs:58`, `scripts/counts.mjs:74`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
 | `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
 | `BARK_CAPTURE_SIGNATURE` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:15` |
 | `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:506` |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:503`, `scripts/gate-mutations.mjs:104` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:103` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/counts.mjs:74`, `scripts/gate-mutations.mjs:103` |
 | `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994` |
 | `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs:993` |
@@ -591,7 +593,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
-| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:100`, `scripts/gate-mutations.mjs:42`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:100`, `scripts/gate-mutations.mjs:42`, `scripts/registers-fragments.synthetic.test.mjs:25`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72` |
 | `TEMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
@@ -680,7 +682,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `writeFileSync(target)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/history-pins.mjs](../../scripts/history-pins.mjs) | `cpSync(join(root, path), join(copy, path))`, `mkdirSync(dirname(join(copy, path)))`, `mkdtempSync(join(tmpdir(), "bark-history-pins."))`, `rmSync(copy)`, `rmSync(join(copy, created))`, `rmSync(join(copy, removed))`, `writeFileSync(join(copy, path))`, `writeFileSync(join(copy, removed))` |
-| [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
+| [scripts/index.mjs](../../scripts/index.mjs) | `mkdirSync(join(root, FRAGMENT_DIR))`, `rmSync(join(root, path))`, `writeFileSync(full)`, `writeFileSync(readmePath)`, `writeFileSync(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `appendFileSync(file)` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `writeFileSync(file)` |
 | [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs) | `writeFileSync(path)` |
@@ -790,7 +792,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `absent.jsonl`, `assets.json`, `bad-risks.json`, `basis.jsonl`, `cache.json`, `card.svg`, `config`, `curve-fixture.json`, `dataset.jsonl`, `dataset.synthetic.json`, `demo.html`, `dex-pairs.json`, `docs/commands.json`, `events.synthetic.jsonl`, `fills.synthetic.jsonl`, `holders-fixture.json`, `holders.json`, `labels.jsonl`, `lag.jsonl`, `launch.json`, `liq-empty-state.json`, `liq-empty.synthetic.json`, `liq-high.synthetic.json`, `liq-low.synthetic.json`, `liq-state.json`, `moderation.synthetic.jsonl`, `no-believe.json`, `no-fills.jsonl`, `no-posts.jsonl`, `no-record.json`, `packages/cli/test/fixtures/believe-record.json`, `packages/venues/test/fixtures/moonshot-curve.json`, `packages/venues/test/fixtures/raydium-launchlab-pool.json`, `page.html`, `posts.jsonl`, `project-events.synthetic.json`, `quotes.json`, `replay.synthetic.jsonl`, `risks.json`, `rules.json` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `.schema.json`, `common.schema.json`, `docs/commands.json`, `docs/commands.md` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `docs/compliance-hook-sites.md`, `docs/openapi.json` |
-| [scripts/counts.mjs](../../scripts/counts.mjs) | `README.md`, `docs/architecture.md`, `docs/claims.json`, `docs/e2e-golden.json`, `docs/research/bark-map.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `package.json` |
+| [scripts/counts.mjs](../../scripts/counts.mjs) | `README.md`, `docs/architecture.md`, `docs/claims.json`, `docs/e2e-golden.json`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `package.json` |
 | [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs) | `docs/dev-dependencies.md`, `docs/frontier/DEPENDENCIES.md` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `docs/e2e-golden.json`, `events.jsonl`, `events.synthetic.json`, `packages/projection/test/fixtures/pipeline-replay.synthetic.json` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
@@ -1446,7 +1448,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/history-pins.mjs](../../scripts/history-pins.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `JSON.parse` |
-| [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
+| [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `.json` |
