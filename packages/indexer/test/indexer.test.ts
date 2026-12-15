@@ -204,6 +204,7 @@ test("stats count everything the batch contained", () => {
     deduped: 0,
     versions: {},
     unverifiedMint: 1,
+    extendedUnknown: {},
   });
 });
 

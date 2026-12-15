@@ -21,8 +21,9 @@ extern u64 sol_create_program_address(const Slice *, u64, const Key *, Key *);
 static const Key token = {{6,221,246,225,215,101,161,147,217,203,225,70,206,235,121,172,28,180,133,237,95,91,55,145,58,140,245,133,126,255,0,169}};
 static const Key loader = {{2,168,246,145,78,136,161,176,226,16,21,62,247,99,174,43,0,194,185,61,22,193,36,210,192,83,122,16,4,128,0,0}};
 
-// The controller owns this 288-byte layout. Settlement reads only a sealed project
-// at the fixed localnet controller address and never writes these fields.
+// The controller owns this 288-byte layout. Settlement reads only a funded project
+// (initialized 1; sealed 2 and cancelled 3 are refused) at the fixed localnet controller
+// address and never writes these fields.
 typedef struct {
     u64 initialized, remaining, floor;
     Key position, principal_mint, fees, fee_mint, intake, intake_owner;

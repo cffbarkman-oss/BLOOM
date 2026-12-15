@@ -1,12 +1,15 @@
 /**
  * Cashback at centi-basis-point precision.
  *
- * Axiom publishes Silver at 0.125% and Platinum at 0.175%, which is 12.5 and 17.5 basis points. The
- * integer-bps model in cashback.ts cannot represent those: BigInt(12.5) throws. 1 centiBps is 1/100 of a
- * basis point, so a whole fee is 1,000,000 centiBps and every published rate is an exact integer.
+ * Every rate here is a share of the fee paid, not of the trade. 1 centiBps is 1/100 of a basis point
+ * of the fee, so a whole fee is 1,000,000 centiBps. The integer-bps model in cashback.ts takes the same
+ * basis in whole bps and cannot hold a fractional one (BigInt(12.5) throws); this one holds shares of
+ * the fee down to 1/100 bp. The integer API stays for callers that only have whole bps, and the two
+ * must agree wherever the rate is whole.
  *
- * The integer API stays for callers that only have whole bps; this one exists for schedules that do
- * not, and the two must agree wherever the rate is whole.
+ * A schedule published as a share of the trade is converted before it is used here: fee basis =
+ * trade basis * 10,000 / gross fee in bps of the trade. Axiom's Silver tier, 0.125% of the trade under
+ * a 1.00% gross fee, is 12.5% of the fee: 1,250 bps, or 125,000 centiBps.
  */
 
 export const CENTI_BPS_PER_WHOLE = 1_000_000;
@@ -59,9 +62,16 @@ export function tierForVolumePrecise(volumeLamports: bigint, program: PreciseCas
   return selected;
 }
 
-/** Lamports returned, floored, and never more than the fee that funded it. */
+/**
+ * Lamports returned, floored, and never more than the fee that funded it. The rate is checked here,
+ * as cashbackLamports checks its own, whether or not the program was validated: it must be an integer
+ * from 0 to CENTI_BPS_PER_WHOLE. A negative rate would turn the rebate into a charge.
+ */
 export function cashbackLamportsPrecise(feeLamports: bigint, tier: PreciseCashbackTier): bigint {
   if (feeLamports < 0n) throw new Error("fee cannot be negative");
+  if (!Number.isInteger(tier.cashbackCentiBps) || tier.cashbackCentiBps < 0 || tier.cashbackCentiBps > CENTI_BPS_PER_WHOLE) {
+    throw new RangeError("cashback rate must be an integer from 0 to " + CENTI_BPS_PER_WHOLE + " centiBps");
+  }
   const rebate = (feeLamports * BigInt(tier.cashbackCentiBps)) / BigInt(CENTI_BPS_PER_WHOLE);
   return rebate > feeLamports ? feeLamports : rebate;
 }

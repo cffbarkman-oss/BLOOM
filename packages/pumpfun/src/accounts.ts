@@ -1,7 +1,7 @@
 import { ByteReader, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
 import type { CurveState } from "./curve.js";
-import { describeUnknownTail, type UnknownTail } from "./layout.js";
+import { describeUnknownTail, refuseChangedProgram, type LayoutRead, type UnknownTail } from "./layout.js";
 
 /**
  * On-chain account decoders.
@@ -76,10 +76,16 @@ function isZeroKey(bytes: Uint8Array): boolean {
  * Throws on a mismatched discriminator rather than returning a half-filled
  * object: decoding the wrong account type is how an indexer attributes one
  * mint's reserves to another.
+ *
+ * With a read context on the mainnet path (owner pick A8), a curve longer than
+ * this decoder knows pauses the pump.fun venue, and a paused venue's curves are
+ * refused as "unavailable: venue program changed", so no price or quote is made
+ * from them. Without a read context the decode is unchanged.
  */
 export function decodeBondingCurve(
   address: PublicKey | string,
   data: Uint8Array,
+  read?: LayoutRead,
 ): BondingCurveAccount {
   if (!matchesDiscriminator(data, DISCRIMINATORS.bondingCurveAccount)) {
     throw new AccountDecodeError(
@@ -109,7 +115,7 @@ export function decodeBondingCurve(
   };
 
   if (data.length === BONDING_CURVE_V1_LENGTH) {
-    return {
+    return checked<BondingCurveAccount>(read, {
       address: new PublicKey(address),
       layout: "v1",
       creator: null,
@@ -131,7 +137,7 @@ export function decodeBondingCurve(
       taxExemptCreatorRaw: null,
       trailing: reader.rest(),
       ...state,
-    };
+    });
   }
 
   const creator = new PublicKey(reader.bytes(32));
@@ -155,7 +161,7 @@ export function decodeBondingCurve(
   // Buffer.slice can alias caller memory; keep the returned evidence independent.
   const trailing = reader.rest().map((byte) => byte);
 
-  return {
+  return checked<BondingCurveAccount>(read, {
     address: new PublicKey(address),
     layout: trailing.length === 0 ? "v2" : "extended-unknown",
     creator,
@@ -178,7 +184,7 @@ export function decodeBondingCurve(
     ...(trailing.length === 0 ? {} : { unknownTail: describeUnknownTail(trailing) }),
     trailing,
     ...state,
-  };
+  });
 }
 
 /** Global configuration account, owner = PUMP_PROGRAM_ID. */
@@ -239,10 +245,13 @@ function readKeys(reader: ByteReader, count: number): PublicKey[] {
  * Cross-checks against the capture: feeRecipient matches the recipient seen in
  * live TradeEvents, the four launch constants match the documented parameters
  * exactly. The fixture checks the historical 1088-byte prefix.
+ *
+ * Takes the same optional read context as decodeBondingCurve (A8).
  */
 export function decodeGlobalConfig(
   address: PublicKey | string,
   data: Uint8Array,
+  read?: LayoutRead,
 ): GlobalConfig {
   if (!matchesDiscriminator(data, DISCRIMINATORS.globalAccount)) {
     throw new AccountDecodeError("Not the pump.fun global account");
@@ -299,7 +308,7 @@ export function decodeGlobalConfig(
   const block0TaxBpsRaw = hasExtension ? Uint8Array.from(reader.bytes(8)) : null;
   // Buffer.slice can alias caller memory; keep the returned evidence independent.
   const trailing = reader.rest().map((byte) => byte);
-  return {
+  return checked<GlobalConfig>(read, {
     ...config,
     layout: trailing.length > 0 ? "extended-unknown" : hasExtension ? "v2" : "v1",
     minConfigurableCreatorFeeBps: null,
@@ -308,5 +317,11 @@ export function decodeGlobalConfig(
     block0TaxBpsRaw,
     ...(trailing.length === 0 ? {} : { unknownTail: describeUnknownTail(trailing) }),
     trailing,
-  };
+  });
+}
+
+/** Applies the A8 read rule to a decoded pump.fun account before it is returned. */
+function checked<T extends { address: PublicKey; layout: string }>(read: LayoutRead | undefined, account: T): T {
+  refuseChangedProgram(read, account.layout, account.address.toBase58(), message => new AccountDecodeError(message));
+  return account;
 }
