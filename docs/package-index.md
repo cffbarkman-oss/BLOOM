@@ -423,6 +423,9 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/protocol.ts](../packages/eval/src/protocol.ts): `EvalProtocol`, `HOLDOUT_COHORTS`, `HoldoutCohort`, `HoldoutLabel`, `HoldoutSplits`, `SplitIds`, `createHoldoutSplits`, `parseHoldoutLabels`, `renderSplitIds`, `sha256`, `validateEvalProtocol`.
   - From [src/holdout-metrics.ts](../packages/eval/src/holdout-metrics.ts): `HoldoutEvaluation`, `HoldoutInterval`, `HoldoutMetric`, `HoldoutMetrics`, `evaluateHoldout`, `holdoutMetrics`.
   - From [src/holdout.ts](../packages/eval/src/holdout.ts): `HOLDOUT_DETECTORS`, `HoldoutLabelCounts`, `HoldoutResults`, `buildHoldoutResults`, `holdoutLabelCounts`.
+  - From [src/ranking.ts](../packages/eval/src/ranking.ts): `RankingAtK`, `RankingMetrics`, `RankingOptions`, `RankingRate`, `averagePrecision`, `precisionAtK`, `rankingMetrics`, `recallAtK`.
+  - From [src/calibration-bins.ts](../packages/eval/src/calibration-bins.ts): `CalibrationSample`, `CalibrationSummary`, `MAX_CALIBRATION_BINS`, `ReliabilityBin`, `calibrationSummary`, `expectedCalibrationError`, `reliabilityBins`.
+  - From [src/bootstrap.ts](../packages/eval/src/bootstrap.ts): `BootstrapInterval`, `BootstrapMetric`, `BootstrapOptions`, `BootstrapResult`, `DEFAULT_CONFIDENCE`, `DEFAULT_MIN_SAMPLES`, `MAX_RESAMPLES`, `bootstrapInterval`, `mulberry32Uint32`, `percentileSorted`, `uniformBelow`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 
