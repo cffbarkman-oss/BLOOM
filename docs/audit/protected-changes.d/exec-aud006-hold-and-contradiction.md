@@ -1,0 +1,6 @@
+# Protected source changes: exec-aud006-hold-and-contradiction
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| packages/execution/src/order-state.ts#OrderReconciler | 1db01fd31a06fbf3b4fbdafd71d50625fe676823adfe057cc8c6d5cd8fd257e5 | self | exec-aud006: a chain status found for an order after its absence release is recorded as an incident that shows the chain's state, names any replacement and ends fresh consent (rev12-w-007); an order for the same payer and destination is held while one is outcome-unknown, and a consent receipt is used once by a replacement at the consented quantity and cost (rev12-w-008); a review takes the caller's clock and lasts at most 120 s (rev12-w-009); no fee amount, rate or split changes | frontier review: pending |
+| whole:packages/execution/ | fa8485adf293c1c754eca211b61cad943446f2b20850c01646e28d3629f3a9df | self | exec-aud006: OrderReconciler incident on a contradicted absence release, hold on shared recovery terms, one-use consent bound to the replacement quote, capped review on the caller's clock (rev12-w-007, rev12-w-008, rev12-w-009); order-state tests for each and the evidence refusal cases for synthetic false and a non-test profile (rev12-w-017) | frontier review: pending |

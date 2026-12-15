@@ -357,7 +357,7 @@ describe("synthetic order recovery in the test profile", () => {
     for (const patch of [{ status: undefined }, { status: {} }, { commitment: "confirmed" },
       { signature: "other" }, { blockHeight: EXPIRY }, { payer: "other" }, { destination: "other" },
       { matchingCredit: true }, { matchingDebit: true }, { matchingDebit: undefined },
-      { slot: 1 }, { historyFromSlot: 3 }]) {
+      { slot: 1 }, { historyFromSlot: 3 }, { synthetic: false }, { profile: "devnet" }, { profile: undefined }]) {
       assert.throws(() => r.reconcileAbsence("r", { ...proof, ...patch }), OrderStateError);
     }
     assert.throws(() => r.reconcileAbsence("r", { blockHeight: EXPIRY + 1n }), OrderStateError);
@@ -545,16 +545,17 @@ describe("synthetic order recovery in the test profile", () => {
 
   test("rev-fable-pm-52 H2: a held order with no recorded send is released only by the same proofs", () => {
     const held = new OrderReconciler();
+    // All three share recovery terms, so each is signed or handed to a wallet before any is held
+    // (rev12-w-008 holds a later one while one is outcome-unknown).
     // A sender refused it after signing, or its height passed before a send was recorded.
     held.register({ requestId: "refused", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
     held.markSigned("refused", "original");
-    held.markRejected("refused", "synthetic refusal");
     held.register({ requestId: "stale", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
     held.markSigned("stale", "stale-signature");
-    held.expireStale(EXPIRY + 1n);
     // A wallet that never answered: held with no signature, then a signature turns up.
     held.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
     held.markHandedToWallet("silent");
+    held.markRejected("refused", "synthetic refusal");
     held.expireStale(EXPIRY + 1n);
     assert.deepEqual(held.all().map((order) => order.state), Array(3).fill("unknown-pending-reconciliation"));
 
@@ -581,13 +582,14 @@ describe("synthetic order recovery in the test profile", () => {
     const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
     const first = open();
     // Held after a sender refused it, after its height passed unsent, and after a late wallet answer.
+    // Each is signed or handed over before any is held: they share recovery terms (rev12-w-008).
     first.register({ requestId: "refused", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
     first.markSigned("refused", "original");
-    first.markRejected("refused", "synthetic refusal");
     first.register({ requestId: "stale", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
     first.markSigned("stale", "stale-signature");
     first.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
     first.markHandedToWallet("silent");
+    first.markRejected("refused", "synthetic refusal");
     first.expireStale(EXPIRY + 1n);
     first.markSigned("silent", "late-signature");
     const released = [["refused", "original"], ["stale", "stale-signature"], ["silent", "late-signature"]]
@@ -608,5 +610,217 @@ describe("synthetic order recovery in the test profile", () => {
     restarted.confirmFreshConsent("refused", review.consentId);
     assert.equal(open().get("refused")?.state, "reconciled-absent");
     assert.throws(() => restarted.markSigned("stale", "retry"), OrderStateError);
+  });
+
+  /** The note of the step that records a chain status found after an absence release (rev12-w-007). */
+  const CONTRADICTED = "Chain status contradicts the absence release; incident recorded. Don't retry.";
+
+  // rev12-w-007 (rev-12a-astra-money-review): before, a chain status for the signature of an order
+  // already released by the absence proofs was ignored, so the order still read "no execution" and
+  // fresh consent could be asked for and given. The status contradicts the release: it is recorded
+  // as an incident, the order shows what the chain shows, and no consent follows.
+  test("rev12-w-007: a chain status after the absence release is recorded as an incident and ends consent", async (t) => {
+    for (const [status, state] of [
+      [{ slot: 11, err: null, confirmationStatus: "finalized" }, "landed"],
+      [{ slot: 11, err: "reverted", confirmationStatus: "finalized" }, "failed"],
+      [{ slot: 11, err: null, confirmationStatus: "confirmed" }, "pending"],
+      [{ slot: 11, err: "provisional", confirmationStatus: "processed" }, "pending"],
+    ] as const) {
+      const r = new OrderReconciler();
+      unknownOrder(r);
+      const released = r.reconcileAbsence("r", proof, 50);
+      const review = r.requestFreshConsent("r", 30n, Date.now() + 60_000);
+      // No status, or one that cannot be read, is no evidence: the release stands and nothing is written.
+      for (const nothing of [null, undefined, { slot: -1, err: null, confirmationStatus: "finalized" as const },
+        { slot: 11, err: null, confirmationStatus: null }]) {
+        assert.deepEqual(r.applyChainStatus("r", nothing, EXPIRY + 2n, 60), released);
+      }
+      const after = r.applyChainStatus("r", status, EXPIRY + 2n, 70);
+      assert.equal(after.state, state);
+      assert.equal(after.slot, 11);
+      assert.deepEqual(after.error, status.err);
+      assert.deepEqual(after.contradiction, { slot: 11, commitment: status.confirmationStatus, at: 70, replacement: null });
+      assert.deepEqual(after.history.slice(-2).map((step) => [step.state, step.note]),
+        [["reconciled-absent", "Finalized reconciliation found no execution."], [state, CONTRADICTED]]);
+      assert.deepEqual(after.absence, released.absence);
+      assert.equal(after.replaceable, false);
+      assert.equal(isTerminal(after.state), state !== "pending");
+      // Neither the review already shown nor a new one leads to consent.
+      assert.throws(() => r.confirmFreshConsent("r", review.consentId), OrderStateError);
+      assert.throws(() => r.requestFreshConsent("r", 30n, Date.now() + 60_000), OrderStateError);
+      assert.equal(r.get("r")?.consentReceipt, undefined);
+      // A status short of finality is polled until a finalized one decides it. The absence proofs
+      // never release this order again, even after an empty lookup holds it.
+      assert.deepEqual(r.inFlight().map((order) => order.requestId), isTerminal(state) ? [] : ["r"]);
+      if (state === "pending") {
+        assert.equal(r.applyChainStatus("r", null, EXPIRY + 3n, 80).state, "unknown-pending-reconciliation");
+        assert.throws(() => r.reconcileAbsence("r", proof, 90), OrderStateError);
+        assert.equal(r.applyChainStatus("r", { slot: 12, err: null, confirmationStatus: "finalized" }, EXPIRY + 3n, 100).state, "landed");
+        assert.equal(r.get("r")?.contradiction?.at, 70);
+      }
+    }
+
+    await t.test("the incident names the replacement that used the consent, and an unsigned replacement is held", () => {
+      const r = new OrderReconciler();
+      unknownOrder(r);
+      r.reconcileAbsence("r", proof);
+      const review = r.requestFreshConsent("r", 30n, Date.now() + 60_000);
+      r.confirmFreshConsent("r", review.consentId);
+      const next = { ...terms, startSlot: 20 };
+      const replaces = { requestId: "r", consentId: review.consentId, currentCost: 30n };
+      r.register({ requestId: "replacement", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, replaces });
+      const after = r.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n);
+      assert.equal(after.contradiction?.replacement, "replacement");
+      assert.equal(after.consentReceipt?.consentId, review.consentId);
+      // The released transaction may have executed after all, so its replacement is not signed or
+      // handed to a wallet, and the receipt makes no other replacement.
+      assert.throws(() => r.markSigned("replacement", "replacement-signature"), /replaced order is no longer released as absent/);
+      assert.throws(() => r.markHandedToWallet("replacement"), /replaced order is no longer released as absent/);
+      assert.deepEqual(r.get("replacement")?.history.map((step) => step.state), ["quoted"]);
+      assert.throws(() => r.register({ requestId: "another", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, replaces }),
+        OrderStateError);
+    });
+
+    await t.test("a contradicted release loads again after a restart and still gives no consent", () => {
+      const path = join(mkdtempSync(join(tmpdir(), "w007-")), "orders.synthetic.json");
+      const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+      const first = open();
+      unknownOrder(first);
+      first.reconcileAbsence("r", proof, 50);
+      const pending = first.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "processed" }, EXPIRY + 2n, 70);
+      const restarted = open();
+      assert.deepEqual(restarted.get("r"), pending);
+      assert.equal(new FileOrderStore(path).complete, true);
+      assert.throws(() => restarted.requestFreshConsent("r", 30n, Date.now() + 60_000), OrderStateError);
+      const landed = restarted.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 3n, 80);
+      assert.equal(landed.state, "landed");
+      assert.deepEqual(open().get("r"), landed);
+
+      // The loader takes a contradiction only right after the release it contradicts.
+      const stored = new FileOrderStore(path).all()[0]!;
+      const save = () => assert.fail("loading must never write");
+      const loads = (record: typeof stored) => new OrderReconciler({ persister: { complete: true, all: () => [record], save } });
+      loads(stored);
+      const { contradiction, ...uncontradicted } = stored;
+      for (const broken of [
+        uncontradicted,
+        { ...stored, contradiction: { ...contradiction!, commitment: "rumoured" } },
+        { ...stored, contradiction: { ...contradiction!, slot: -1 } },
+        { ...stored, contradiction: { ...contradiction!, replacement: "" } },
+        { ...stored, absence: undefined },
+        { ...stored, history: stored.history.filter((step) => step.note !== CONTRADICTED) },
+        { ...stored, replaces: { requestId: "r", consentId: "" } },
+      ]) {
+        assert.throws(() => loads(broken as typeof stored), /incomplete/);
+      }
+    });
+  });
+
+  // rev12-w-008: before, "Don't retry" held only the order itself. Another order for the same payer
+  // and destination could be signed, or handed to a wallet, while the first was outcome-unknown.
+  test("rev12-w-008: an order for the same payer and destination is held while one is outcome-unknown", () => {
+    const r = new OrderReconciler();
+    const same = { ...terms, startSlot: 3, remainingQuantity: 5n };
+    const later = EXPIRY + 100n;
+    // Handed to a wallet before the first order was held; the wallet answers later.
+    r.register({ requestId: "early", lastValidBlockHeight: later, recoveryTerms: same, now: 1 });
+    r.markHandedToWallet("early", 2);
+    unknownOrder(r);
+    r.register({ requestId: "again", lastValidBlockHeight: later, recoveryTerms: same, now: 3 });
+    r.register({ requestId: "handed", lastValidBlockHeight: later, recoveryTerms: same, now: 3 });
+    assert.throws(() => r.markSigned("again", "retry-signature", 4), /Outcome unknown\. Don't retry\./);
+    assert.throws(() => r.markHandedToWallet("handed", 4), /Outcome unknown\. Don't retry\./);
+    assert.deepEqual([r.get("again")?.history.length, r.get("again")?.signature, r.get("handed")?.history.length], [1, null, 1]);
+    // A wallet's answer to a hand-off made before the hold names a transaction that exists: recorded.
+    assert.equal(r.markSigned("early", "early-signature", 5).state, "signed");
+    // Another payer, another destination, or no recovery terms at all: not held.
+    for (const [id, other] of [["other-payer", { ...same, payer: "other-payer" }],
+      ["other-destination", { ...same, destination: "other-destination" }], ["no-terms", undefined]] as const) {
+      r.register({ requestId: id, lastValidBlockHeight: later, now: 6, ...(other && { recoveryTerms: other }) });
+      assert.equal(r.markSigned(id, id + "-signature", 7).state, "signed");
+    }
+    // The hold ends when the held order is resolved, here released by the absence proofs.
+    r.reconcileAbsence("r", proof);
+    assert.equal(r.markSigned("again", "retry-signature", 8).state, "signed");
+    assert.equal(r.markHandedToWallet("handed", 8).history.at(-1)?.note, "handed to a wallet; awaiting its answer");
+
+    // A held order with no signature (a wallet that never answered) holds the same way.
+    const silent = new OrderReconciler();
+    silent.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms, now: 1 });
+    silent.markHandedToWallet("silent", 2);
+    silent.expireStale(EXPIRY + 1n, 3);
+    silent.register({ requestId: "retry", lastValidBlockHeight: later, recoveryTerms: same, now: 4 });
+    assert.throws(() => silent.markSigned("retry", "retry-signature", 5), /Outcome unknown\. Don't retry\./);
+  });
+
+  // rev12-w-008 and rev12-w-009: before, the consent receipt was recorded and then used by nothing,
+  // and the cost it records was never compared with a quote.
+  test("rev12-w-008: a consent receipt is used once, by a replacement at the consented quantity and cost", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "w008-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    const r = open();
+    unknownOrder(r);
+    r.reconcileAbsence("r", proof);
+    const now = Date.now();
+    const next = { ...terms, startSlot: 20 };
+    const quote = (book: OrderReconciler, requestId: string, consentId: string, patch: object = {}) =>
+      book.register({ requestId, lastValidBlockHeight: EXPIRY + 500n, now: now + 1, recoveryTerms: next,
+        replaces: { requestId: "r", consentId, currentCost: 30n }, ...patch });
+    // Released, but no consent yet: nothing to use.
+    const review = r.requestFreshConsent("r", 30n, now + 60_000, now);
+    assert.throws(() => quote(r, "unconfirmed", review.consentId), /fresh consent required/);
+    r.confirmFreshConsent("r", review.consentId, now);
+    const replaces = { requestId: "r", consentId: review.consentId, currentCost: 30n };
+    for (const patch of [
+      { replaces: { ...replaces, consentId: "other-consent" } },
+      // A quote at another cost is not what was consented to: it needs its own review.
+      { replaces: { ...replaces, currentCost: 31n } },
+      { replaces: { ...replaces, currentCost: 30 } },
+      { replaces: { ...replaces, requestId: "missing" } },
+      { recoveryTerms: { ...next, remainingQuantity: next.remainingQuantity - 1n } },
+      { recoveryTerms: { ...next, payer: "other-payer" } },
+      { recoveryTerms: { ...next, destination: "other-destination" } },
+      { recoveryTerms: undefined },
+      // The consent has run out.
+      { now: review.expiresAt },
+    ]) {
+      assert.throws(() => quote(r, "refused", review.consentId, patch), OrderStateError);
+    }
+    assert.deepEqual(r.all().map((order) => order.requestId), ["r"]);
+    const replacement = quote(r, "replacement", review.consentId);
+    assert.deepEqual(replacement.replaces, { requestId: "r", consentId: review.consentId });
+    // One use only, also after a restart; the replacement goes on like any quote.
+    assert.throws(() => quote(r, "second", review.consentId), /fresh consent required/);
+    const restarted = open();
+    assert.deepEqual(restarted.get("replacement"), replacement);
+    assert.throws(() => quote(restarted, "second", review.consentId), /fresh consent required/);
+    assert.equal(restarted.markSigned("replacement", "replacement-signature", now + 2).state, "signed");
+
+    // An order that landed was never released, so it has no consent to replace it with.
+    const landed = new OrderReconciler();
+    landed.register({ requestId: "r", lastValidBlockHeight: EXPIRY, recoveryTerms: terms });
+    landed.markSigned("r", "original");
+    landed.applyChainStatus("r", { slot: 9, err: null, confirmationStatus: "finalized" }, EXPIRY);
+    assert.throws(() => quote(landed, "replacement", review.consentId), /fresh consent required/);
+  });
+
+  // rev12-w-009: before, a review's expiry was compared with the wall clock, while every other step
+  // takes the caller's clock, and any expiry however late was accepted.
+  test("rev12-w-009: a review runs on the caller's clock and lasts at most two minutes", () => {
+    const r = new OrderReconciler();
+    unknownOrder(r);
+    r.reconcileAbsence("r", proof);
+    const at = 1_000;
+    for (const expiresAt of [at, at - 1, at + 120_001, Number.MAX_SAFE_INTEGER, at + 0.5, Number.NaN]) {
+      assert.throws(() => r.requestFreshConsent("r", 30n, expiresAt, at), OrderStateError);
+    }
+    assert.throws(() => r.requestFreshConsent("r", 30n, at + 60_000, Number.NaN), OrderStateError);
+    const review = r.requestFreshConsent("r", 30n, at + 120_000, at);
+    assert.equal(review.expiresAt, at + 120_000);
+    // Confirmation takes the same clock: refused at the expiry, recorded just before it.
+    assert.throws(() => r.confirmFreshConsent("r", review.consentId, at + 120_000), OrderStateError);
+    const consented = r.confirmFreshConsent("r", review.consentId, at + 119_999);
+    assert.deepEqual(consented.consentReceipt, { consentId: review.consentId, currentCost: "30", expiresAt: at + 120_000 });
+    assert.equal(consented.updatedAt, at + 119_999);
   });
 });
