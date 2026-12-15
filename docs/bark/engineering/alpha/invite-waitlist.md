@@ -16,7 +16,7 @@ Each rule ends with its basis in brackets:
 
 - `[rests on: …]` names an approved rule or a dated owner decision.
 - `[engineering: …]` is a build choice inside an approved rule. A reviewer may change it without asking Charlie.
-- `[proposal: QW-n]` is a choice no owner decision covers. Section 9 lists it with options and a recommendation. Until Charlie answers, the recommendation is what the code builds, and the code marks the value as a proposal.
+- `[proposal: QW-n]` is a choice no owner decision covers. Section 9 lists it with options and a recommendation. Until Charlie answers, the recommendation is what the code builds, unless the row names another option for the meantime (QW-7, QW-10), and the code marks the value as a proposal.
 
 ## 0. What exists today
 
@@ -42,7 +42,7 @@ Times are integer Unix seconds (`Number.isSafeInteger`, ≥ 0), as in `packages/
 | --- | --- | --- | --- |
 | **Role** | One of the four pilot roles. | closed enum: `experienced-trader`, `beginner`, `creator`, `community-organizer`. | A participant has exactly one role, chosen when they join or are invited (A9). The role is self-declared, never inferred from wallet data (6 Dec #4). |
 | **Wave** | One cohort step. | `waveId` (1, 2, 3), `seatTarget` (15, 30, 60), `roleTargets{role: n}`, `status`: `planned`, `open`, `closed`, `openedBy`, `openedAt`, `reason`. | Only Charlie opens or closes a wave (A14). At most one wave is `open`. Each wave's `seatTarget` and `roleTargets` are at least those of the wave before it. |
-| **Person** | One human in the alpha's books. | `personId` (random, opaque), `role`, `contactRef` (section 7). | One person counts once in the cumulative total, ever (A6). A person who leaves and comes back is the same `personId` (W40). |
+| **Person** | One human in the alpha's books. | `personId` (random, opaque), `role`, `contactRef` (section 7). | One person counts once in the cumulative total, ever (A6). A person who leaves and comes back is the same `personId` while their contact is kept. After deletion or retention expiry this cannot be matched yet (W40; QW-10). |
 | **Waitlist entry** | A person's request for a place. | `entryId`, `personId`, `role`, `joinedAt`, `confirmedAt` or none, `state` (section 2.2). | Joining grants nothing (A12). An entry holds no wallet address, no Pro interest, no survey answer and no free text (K1; W35). |
 | **Invitation** | One place offered to one named person for one role in one wave. | `inviteId`, `codeHash`, `codePrefix`, `personId`, `role`, `waveId`, `issuedBy`, `issuedAt`, `expiresAt`, `source`: `direct` (wave 1) or `waitlist` (with `entryId`), `outOfOrderReason` or none, `state` (section 2.3). | Single use (A11). Issued only by Charlie or a person Charlie named (A10). |
 | **Access record** | The person's access to the alpha. | `personId`, `state` (section 2.1), `noticeVersion` agreed, history of events with `actor`, `at`, `reason`. | Four access states (A23). Every change records who, when and why (A23). |
@@ -56,7 +56,8 @@ A person is in exactly one **waitlist state** (or has no entry), at most one **l
 
 | Shown status | Derived from | What the person may do |
 | --- | --- | --- |
-| Removed | access `removed` | Read the reason and how to appeal (A30). Ask for a copy or deletion of their data (W39). |
+| You left | access `removed` with cause `left` | Join the waitlist again when it is open (W10), or accept a new invitation (W41). Ask for a copy or deletion of their data (W39). No appeal text: leaving is not a penalty (QW-7). |
+| Removed | access `removed` with any other cause | Read the reason and how to appeal (A30). Ask for a copy or deletion of their data (W39). |
 | Paused | access `paused` | Same as removed, plus see the pause scope. Their own wallet keeps working outside Bark (A26). |
 | Active | access `active` | Use the alpha. Leave at any time (A29). |
 | Invited | a live invitation (`issued`, not expired) | Redeem it, or let it expire. |
@@ -77,7 +78,8 @@ The shown status never contains a number of places, a queue position, a date or 
 | `paused` | `active` | `unpaused` | owner only | A recorded reason, after a fresh review session checks the fix. That review is same-model review, not an independent approval (10 Dec Q15 C; DRAFT I15). |
 | `active` or `paused` | `removed` | `removed` | owner, named-issuer | Two independent items of evidence. The removal stays appealable. The person is told the reason and how to appeal (A27, A30). Speed, wallet size or buying early alone is never a reason (A28). |
 | `active` or `paused` | `removed` with cause `left` | `left` | participant | Leaving ends access at once and frees the seat (A29). It is not a penalty: no appeal text, no conduct record (QW-7). |
-| `removed` | `active` | `restored` | owner only | Only after an appeal or a material-error correction, with a recorded reason (6 Dec #12). Restoring is never automatic. |
+| `removed` with cause `left` | `invited` | `invite-issued` | owner, named-issuer | A leaver comes back only through a new invitation (W41), which follows W1–W9 like any other. The `personId` stays the same, so the person does not count twice (A6). [proposal: QW-9] |
+| `removed` with any cause other than `left` | `active` | `restored` | owner only | Only after an appeal or a material-error correction, with a recorded reason (6 Dec #12). Restoring is never automatic. A removal for conduct never ends through a new invitation. |
 
 Every other transition is refused with `invalid-transition` and writes nothing. A pause or removal never takes funds, never blocks the person's own wallet and never invents consent (A26; DRAFT I13, I14).
 
@@ -117,6 +119,7 @@ The notice: when the notice version changes, an `active` person stays `active`, 
   The code never appears in a log, an event, an error or a metric. [engineering: `packages/auth/src/keys.ts` decisions 1–3]
 - **W8.** Issuing never asks for, reads or stores a wallet address, a payment, a token holding or a signature. An invitation grants no trading authority and no API key scope. [rests on: VISION principles ("a wallet connection grants no trading authority"); A16; 9 Dec C5]
 - **W9.** In wave 1 every invitation has `source: direct`, because there is no waitlist yet. From wave 2, an invitation may have either source. A `direct` invitation in wave 2 or later counts as out of order and needs a reason (W6). [rests on: A10, A12]
+- **W41.** A person whose access is `removed` with cause `left` may be invited again, from a new waitlist entry or directly. The invitation follows W1–W9 and takes a seat like any other (W5). It moves the access record from `removed` (cause `left`) to `invited` (section 2.1). The person keeps their `personId` while their contact is kept (W40), so `cumulativePeople` does not change when they become `active` again. A person removed for any other cause is refused with `invalid-transition`; only `restored` ends that removal. [rests on: A6 ("a returning person never counts twice"); A29; that a leaver may be invited again is proposal QW-9]
 
 ## 4. Joining the waitlist and redeeming an invitation
 
@@ -135,13 +138,20 @@ The notice: when the notice version changes, an `active` person stays `active`, 
   - **G1:** a live invitation exists;
   - **G2:** the current notice is agreed in the same flow (A20, A21);
   - **G3 and A8:** the compliance evaluator, given a counsel-approved matrix, returns `permit` for the alpha service, the person's country and the adult age tier;
-  - **G4:** the person is not paused or removed.
+  - **G4:** the person is not paused, and not removed for any cause other than `left` (a returning leaver passes G4; W41).
 
   Until a counsel-approved matrix exists, G3 fails, so **every redemption fails closed** with `not-eligible-yet`. That is the intended state before the legal answers. [rests on: G1–G4; 10 Dec Q18 A; A47; how adulthood is checked is proposal QW-4]
 - **W17.** Redemption needs the code and proof of control of the invitation's contact: a fresh single-use confirmation sent to that contact (W12 pattern, TTL 300 s). A forwarded code alone is not enough. [rests on: A11 ("one named person"); engineering]
 - **W18.** A code is parsed strictly: the exact prefix, base64url only, the exact length, no whitespace, no trailing text. Anything else is `malformed`. [engineering: `packages/auth/src/keys.ts:92-102`]
 - **W19.** The lookup hashes the presented code and compares it with every stored live hash in constant time, as `KeyStore.verify` does. [engineering: `packages/auth/src/keys.ts:137-144`]
-- **W20.** Redemption is atomic. Two concurrent redemptions of one code end with exactly one `redeemed` event and one `already-used` refusal. A redeemed code stays redeemed forever. Replaying the same request returns the first result and writes nothing new. [engineering: single-use]
+- **W20.** Redemption is atomic, and a replay is told apart from a second redemption:
+  - **Request key.** Every redemption request carries a `requestId` (random, opaque, chosen by the client per attempt). The `redeemed` event records the `requestId` together with the id of the single-use contact confirmation it consumed (W17). That pair is the **replay key**.
+  - **Atomic step.** Checking that the invitation is still `issued`, consuming the confirmation and writing `redeemed` happen in one serialized store operation. Inside it, the invitation's state is checked first.
+  - **Replay.** A request whose code matches a `redeemed` invitation and whose `requestId` and confirmation id both equal the recorded replay key is a replay. It returns the first result's outcome, writes nothing, and issues no second session or credential.
+  - **Any other request with a redeemed code** is a second redemption: a new `requestId`, another confirmation, or no confirmation. It answers `not-valid` publicly and is logged with reason `already-used` (W21). It does not count as a confirmation failure (W31).
+  - Two concurrent redemptions of one code with different `requestId`s therefore end with exactly one `redeemed` event and one `already-used` refusal. A redeemed code stays redeemed forever.
+
+  [engineering: single-use; the replay key binds a retry to the first redemption's single-use confirmation, so a copied code cannot reuse it]
 - **W21.** The public answer for an unknown, revoked or already-used code is one answer: `not-valid`. `expired` and `malformed` are answered as such, so the person knows to ask for a new invitation. The access log keeps the exact reason. [engineering: no enumeration; the code space is too large to guess]
 - **W22.** Redemption does not ask for a wallet. The participant connects an external wallet later, inside the alpha, under the wallet rules A15–A19. [rests on: A15, A16, A18; 6 Dec #16]
 
@@ -186,14 +196,16 @@ The default `roleTargets` come from the approved mix of 30 traders, 15 beginners
 
 All limits use `TokenBucketService` (`packages/api/src/limits.ts:256`). The numbers are engineering defaults, set as named constants in the implementing item and checked in review. They are the same for every person. No plan, role or wave changes them. [rests on: 9 Dec C5 (free features have no plan-dependent limit); engineering]
 
-| Route | Subject | Default budget |
-| --- | --- | --- |
-| Join the waitlist | `ip-hash` | 5 per hour |
-| Join the waitlist | `global` | 500 per hour |
-| Send a contact confirmation (join or redeem) | the normalized contact | 3 per hour |
-| Redeem an invitation | `ip-hash` | 10 per hour |
-| Redeem an invitation | the invitation's `inviteId` (after a hash match) | 5 per hour |
-| Redeem an invitation | `global` | 300 per hour |
+Every bucket is a `BucketKey` (`packages/api/src/limits.ts:23-27`): a `route` and a `subject` of one of the existing kinds (`:19-21`). No new subject kind is added. A bucket that is not per route uses an explicit internal budget name in `BucketKey.route`, as the field's comment allows, so it can never share a bucket with an account's own `principal` budget.
+
+| Route | `BucketKey.route` | `BucketKey.subject` | Default budget |
+| --- | --- | --- | --- |
+| Join the waitlist | the join route's method and template | `ip-hash` | 5 per hour |
+| Join the waitlist | the join route's method and template | `global` | 500 per hour |
+| Send a contact confirmation (join or redeem) | internal name `alpha-access:contact-confirmation` | `principal`, `id` = the `contactKey` (W37), never the contact itself | 3 per hour |
+| Redeem an invitation | the redeem route's method and template | `ip-hash` | 10 per hour |
+| Redeem an invitation | internal name `alpha-access:redeem-invite` | `principal`, `id` = the invitation's `inviteId`, used only after a hash match (W19), never the code | 5 per hour |
+| Redeem an invitation | the redeem route's method and template | `global` | 300 per hour |
 
 - **W30.** A refused request answers `rate-limited` with the retry time from the bucket, and writes no entry, event or confirmation. [engineering]
 - **W31.** Five failed contact confirmations on one invitation revoke it with reason `too-many-confirmation-failures`. The issuer may issue a new one. [engineering]
@@ -207,10 +219,10 @@ Sybil joins (one human with many contacts) are not solved by code in a 60-person
 
 - **W35.** Data kept, and nothing more: contact detail, role, join and confirmation times, invitation times, waves, access events with actor and reason, and the notice version agreed. No wallet address, no Pro interest, no survey answer, no free text from the person, no IP address (only the limiter's `ip-hash` bucket key, which the limiter keeps on its own). [rests on: K1; 6 Dec #4; A31, A32; alpha-metrics ST6]
 - **W36.** Nothing about the waitlist is public. There is no public list, count, position, role mix or wave fill. A person sees only their own status line (section 2). Metrics M01 and M02 report counts and medians only, to Charlie and the people he names. [rests on: A33; alpha-metrics M01, M02; QW-6]
-- **W37.** The contact detail lives in its own restricted record (`contactRef`). Access events, waitlist entries and invitations hold `personId` and never the contact. Reports and logs never carry it. The redacted logger (`telemetry` row in `docs/privacy-data-map.md`) must never receive it or a code. [rests on: A32; engineering]
+- **W37.** The contact detail lives in its own restricted record (`contactRef`). Access events, waitlist entries and invitations hold `personId` and never the contact. Reports and logs never carry it. The redacted logger (`telemetry` row in `docs/privacy-data-map.md`) must never receive it or a code. Where a value derived from the contact is needed before or outside the contact record (the limiter bucket in section 6), it is the `contactKey`: a keyed hash (HMAC-SHA-256) of the normalized contact, with a key held outside the limiter and alpha stores. A plain unkeyed hash is not allowed, because a contact list could reverse it. The limiter store therefore holds the `contactKey`, an `inviteId` or an `ip-hash`, and never the contact or a code. Where the key is held is decided by the implementing item in review, with no new environment variable outside that review. [rests on: A32; engineering]
 - **W38.** Before any store holds real data, the implementing item adds one row to `docs/privacy-data-map.md` (for example `alpha-access`, with key `retention.alpha-access.seconds`), and gate 48 is green. Retention follows alpha-metrics ST6, and stays a proposal until Q05 answers. Until then only Charlie and the people he names may read these records. [rests on: A33; 6 Dec #10; alpha-metrics ST6]
 - **W39.** Export and deletion go through `PrivacyRequests` (`packages/compliance`). Deletion erases the contact and every record that names it. A tombstone keeps only the `personId`, the role and the fact that the person was once `active`, so `cumulativePeople` never drops (A6). A waiting entry that is deleted is `withdrawn`. [rests on: A20 item 6; A6; engineering]
-- **W40.** A person who joins again after leaving is matched by their confirmed contact to the same `personId`, so they never count twice (A6). After a deletion, the tombstone cannot be matched, so a returning person counts again. Deletion wins over the count. [rests on: A6; 6 Dec #10]
+- **W40.** A person who joins again after leaving is matched by their confirmed contact to the same `personId` **while their contact record still exists**, so they never count twice (A6). The contact record is erased by a deletion request (W39), and also by ST6 retention, 30 days after the person leaves the waitlist or the alpha (`docs/bark/product/alpha-metrics/README.md`, row ST6). After either, nothing the code keeps can match the person, and a returning person gets a new `personId` and would count twice. **That breaks A6, and no owner or legal answer settles it yet: QW-10.** Until Charlie and the legal team (Q05) answer, the code builds QW-10 option (b): the tombstone keeps no value derived from the contact, and every cumulative count that could include such a return carries the label "may count a returning person twice after deletion or retention expiry". The code marks this behaviour as a proposal. It never presents the count as exact. [rests on: A6 (matching while the contact is kept); 6 Dec #10; ST6; the behaviour after erasure is proposal QW-10]
 
 ## 8. Acceptance tests for the implementing item
 
@@ -225,7 +237,7 @@ The implementing item writes these tests. Its first test (T-W1) fails on `main` 
 
 | ID | Covers | Setup | Pass when |
 | --- | --- | --- | --- |
-| T-W1 | W7, W19, W20 | Issue one invitation, then redeem it twice: once in sequence and once as two concurrent calls. | Exactly one `redeemed` event. The other call answers `not-valid` publicly and `already-used` in the log. |
+| T-W1 | W7, W19, W20 | Issue one invitation and redeem it. Then: (a) a second redemption in sequence with a new `requestId`; (b) the same `requestId` with another confirmation; (c) an exact replay (same `requestId`, same consumed confirmation). Separately, on a fresh invitation, two concurrent calls with different `requestId`s. | Exactly one `redeemed` event per invitation. (a), (b) and the losing concurrent call answer `not-valid` publicly and `already-used` in the log, and none counts toward W31. (c) returns the first outcome and writes nothing. |
 | T-W2 | W7 | Issue, then read every event, log line, error and metric the flow produced. | The plaintext code appears only in the issuing result. The store holds a 64-hex hash. |
 | T-W3 | W3, W23 | Clock at `expiresAt − 1`, `expiresAt`, `expiresAt + 1`. No sweep runs. | Redeemable only at `expiresAt − 1`. `expired` at the other two. One `invite-expired` event, even after a sweep and a second read. |
 | T-W4 | W3 | `expiresAt` equal to `issuedAt`, at `issuedAt + max + 1`, non-integer, negative. | Each is refused. Nothing is written. |
@@ -240,17 +252,18 @@ The implementing item writes these tests. Its first test (T-W1) fails on `main` 
 | T-W13 | W18, W21 | Malformed codes (wrong prefix, padding, whitespace, wrong length), an unknown well-formed code, a revoked code. | `malformed` for the first set. `not-valid` for the unknown and the revoked code, with the same answer shape. |
 | T-W14 | W12–W15 | Join twice with one contact. Join without confirming past the TTL. | One entry, same `joinedAt`. The unconfirmed one is `lapsed`, not in the order and not counted. |
 | T-W15 | W10 | Join while the waitlist is closed. | `waitlist-closed`. Nothing is written and no confirmation is sent. |
-| T-W16 | section 2.1 | Every pair of (state, event) not in the table. | `invalid-transition`. Nothing is written. |
+| T-W16 | section 2.1 | Every pair of (state, event) not in the table, including `restored` from `removed` with cause `left` and `invite-issued` from `removed` with any other cause. | `invalid-transition`. Nothing is written. |
 | T-W17 | W5, A29, section 5.1 | Wave 1 full. One person leaves, then a new person is invited. | `seatsHeld` drops by one on the leave. The invitation succeeds. `cumulativePeople` is 16 and never drops. |
-| T-W18 | W39, W40 | Delete an active person's data, then the same contact joins again. | Contact erased; tombstone kept; `cumulativePeople` unchanged by the deletion, then plus one on the new activation. |
-| T-W19 | W35, W37 | Snapshot every record and log line after a full join, invite, redeem, leave run. | No wallet address, no free text, no IP address. The contact detail appears only in the contact record. |
+| T-W18 | W39, W40, QW-10 | (a) A person leaves and the same contact joins again within the retention period, then is invited and redeems. (b) Delete an active person's data, then the same contact joins again and is activated. (c) A person leaves, the clock passes the ST6 contact retention, then the same contact joins again and is activated. | (a) The same `personId`; `cumulativePeople` unchanged. (b) and (c) Contact erased; tombstone kept with no contact-derived value; `cumulativePeople` unchanged by the erasure, then plus one on the new activation, and the count carries the QW-10 label. |
+| T-W19 | W35, W37, section 6 | Snapshot every record, log line and limiter bucket key and state after a full join, invite, redeem, leave run. | No wallet address, no free text, no IP address. The contact detail appears only in the contact record. Every limiter key is one of the six rows of section 6, and none holds the contact, its unkeyed hash or a code. |
 | T-W20 | W30, W33 | Exceed each budget in section 6. | `rate-limited` with a retry time. No entry, event or confirmation. No person's state changes. |
 | T-W21 | W34 | A messaging room invitation id presented as an alpha code, and the other way round. | Refused both ways. |
 | T-W22 | section 1 | Replay the event log into a fresh store. Then remove one event from the middle. | The replay gives the same states. The removal fails the hash chain check. |
+| T-W23 | W41, section 2, section 2.1 | An `active` person leaves. Then an issuer invites them again and they redeem. Separately, an issuer tries to invite a person removed for conduct. | After leaving, the shown status is "You left", with no appeal text. The new invitation and the redemption succeed for the same `personId`, and `cumulativePeople` does not change. The invitation for the conduct-removed person is refused with `invalid-transition` and nothing is written. |
 
 ## 9. Open questions for Charlie
 
-None of these is about a price. Pricing is not decided here (9 Dec C2; 10 Dec Money 8). Until Charlie answers, the code builds the recommendation and marks the value as a proposal.
+None of these is about a price. Pricing is not decided here (9 Dec C2; 10 Dec Money 8). Until Charlie answers, the code builds the recommendation, unless the row names another option for the meantime (QW-7, QW-10), and marks the value as a proposal.
 
 | ID | Question | Options | Recommendation |
 | --- | --- | --- | --- |
@@ -262,12 +275,14 @@ None of these is about a price. Pricing is not decided here (9 Dec C2; 10 Dec Mo
 | QW-6 | May a person see their waitlist position? | (a) No. Status only: "on the waitlist, no date promised". (b) Yes, a number. (c) A rough band ("early", "later"). | **(a).** A number invites gaming, would reveal the role mix, and changes when a role's need changes, which would look unfair. |
 | QW-7 | A23 lists four access states. Is leaving a fifth state, `left`? | (a) Yes, a separate `left` state, never shown as a penalty. (b) No: `removed` with cause `left`, as this spec builds it now. | **(a).** "Removed" reads as a penalty (A30 attaches appeal text to it). Until Charlie answers, the spec keeps A23's four states and uses (b). |
 | QW-8 | When an invitation from the waitlist expires unused, where does the person go? | (a) To the back of their role's order, as a new join. (b) Back to their original place, once. (c) Off the list. | **(a).** It is simple, cannot be gamed by letting codes lapse, and the person can still join again. |
+| QW-9 | May a person who left be invited again? A6 says "a returning person never counts twice", which assumes a return is possible. A29 says leaving "frees the place only for a new person", which can also be read as "the leaver never comes back". | (a) Yes. A leaver may join the waitlist again or be invited directly. The new invitation follows W1–W9 and takes a seat like any other, and the person keeps their `personId` (W41). (b) No. A leaver never returns to the alpha. Every invitation to them is refused. | **(a).** A6 only makes sense if people can return. A29 is read as "the leaver does not keep the place; it goes to whoever is invited next". Until Charlie answers, the code builds (a) (W41) and marks it as a proposal. |
+| QW-10 | A6 says a returning person never counts twice. A deletion request (W39) and ST6 retention (contact erased 30 days after leaving) erase the only thing that matches a returning person. Which gives way? This is a question for Charlie and for the legal team (Q05). | (a) The tombstone keeps a keyed hash (HMAC-SHA-256, key held outside the stores) of the normalized contact, used only to match a returning person, kept as long as the access history (A33, Q05). (b) The tombstone keeps nothing derived from the contact. A returning person after erasure counts again, and every cumulative count that could include that carries the label "may count a returning person twice after deletion or retention expiry". (c) (a) after retention expiry, (b) after an explicit deletion request. | **(c), if the legal team confirms that a keyed hash may be kept after retention expiry.** The keyed hash is still personal data, so the legal team decides. Until Charlie and the legal team answer, the code builds **(b)**, because it keeps no personal data that Q05 has not cleared, and labels the count. No real data is stored before Q05 answers anyway (W38). |
 
 ## 10. Where the code goes (proposal only)
 
 This item does not decide it. The code that follows this spec is an auth path, so every item on it is CRITICAL. A proposal for the implementing items, in order:
 
-1. The alpha-access module (entities, events, states, issuance, redemption, expiry, order) inside an existing package, most likely `packages/auth`, with T-W1–T-W16, T-W21 and T-W22. No new workspace package without its own decision. No runtime dependency.
+1. The alpha-access module (entities, events, states, issuance, redemption, expiry, order) inside an existing package, most likely `packages/auth`, with T-W1–T-W16, T-W21, T-W22 and T-W23. No new workspace package without its own decision. No runtime dependency.
 2. Abuse limits on the routes, through `TokenBucketService`, with T-W20.
 3. The privacy-map row (W38), export and deletion (W39, W40), with T-W17–T-W19. This item waits for the Q05 answer before any real data is stored.
 
