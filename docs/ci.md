@@ -133,13 +133,29 @@ pushes to main, dispatches and pull requests labelled `full-ci` (t247: the push 
 main after a merge is the full run for ordinary pull requests; money, protected
 and gate changes get `full-ci` before merge). A label-only run takes no runner.
 
-Every automatic and manual job runs on the owner-approved self-hosted runner,
-`runs-on: [self-hosted, linux, x64, netcup]`, because GitHub-hosted Actions
-minutes were exhausted (runner move of 7 Dec 2026; job names, and so the
-required check names, are unchanged). The local workflow schema pins that exact
-label array, in that order, for every job: a job that moves to a hosted image
-such as `ubuntu-latest`, drops, adds or reorders a label, or loses its
-`runs-on` field fails the schema check.
+Every automatic and manual job runs on the standard GitHub-hosted runner,
+`runs-on: ubuntu-latest`. BLOOM became a public repository on 15 Dec 2026
+(Charlie t251u), and standard hosted runners are free and unlimited for a
+public repository, so the netcup self-hosted move of 7 Dec 2026 (made when the
+private repository's hosted minutes were exhausted) is reversed; job names, and
+so the required check names, are unchanged. Only the standard runner is allowed:
+larger runners are billed, and a self-hosted runner on a public repository
+would run pull request code on the server. The local workflow schema pins the
+exact scalar `ubuntu-latest` for every job: a job that goes back to a
+self-hosted runner, uses a larger or other image or a label array, or loses its
+`runs-on` field fails the schema check. The standard runner limit on a
+GitHub Pro plan is 40 concurrent jobs.
+
+**Commit-scope areas on a hosted runner (ci-20).** The commit-scope gate checks
+each commit's paths against the areas its queue item declared, and the pull
+request under check must not be able to edit them. A hosted runner cannot read
+the queue runner's file on the server, so the queue runner publishes the same
+TSV to the `queue-areas` branch of this repository (file
+`commit-scope-areas.tsv`), and a CI run reads it from the remote-tracking
+ref `refs/remotes/origin/queue-areas` that its checkout fetched (every branch,
+`fetch-depth: 0`), never from the pull request's own tree. A missing ref or
+file fails the gate. `BARK_COMMIT_SCOPE_AREAS_FILE`, when set, still wins, so a
+self-hosted runner service keeps working. The branch holds ids and paths only.
 
 The workflow uses read-only repository permissions; normal checkout,
 setup-node caching and report upload are GitHub Actions infrastructure.
@@ -194,6 +210,12 @@ pick Q2 C of 10 Dec 2026), but they are not in the workflow yet: they need a
 browser download, which comes in its own supply-chain-checked pull request.
 
 ## Self-hosted runner execution policy (9 Dec 2026)
+
+**Superseded for BLOOM on 15 Dec 2026 (ci-20).** BLOOM's jobs now run on
+`ubuntu-latest`, so the host observations below no longer describe where
+BLOOM pull request code runs. The section stays as the record of the earlier
+setup (the bark-recon runners, which stay on the server, keep the same
+exposure).
 
 Recorded on 9 Dec 2026 from the workflow files at commit `97d64975`; line
 references updated for the ci-03 concurrency block, the ci-05 run layout and

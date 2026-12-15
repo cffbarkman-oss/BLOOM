@@ -379,15 +379,32 @@ test("areas file: parsed strictly and read only from outside the worktree", t =>
     assert.throws(() => readCommitScopeAreas(repo.root, { file: denied }), /outside the worktree/, denied);
   }
   // Outside CI with no file: one notice line and no areas.
-  const local = readCommitScopeAreas(repo.root, { runnerFile: external });
+  const local = readCommitScopeAreas(repo.root, {});
   assert.equal(local.areas, undefined);
   assert.match(local.notice, /^commit scope notice: item areas not checked/);
   assert.doesNotMatch(local.notice, /\n/);
-  // In CI the runner file is read; missing or unreadable fails, never "not checked".
-  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, runnerFile: external }).areas, itemAreas);
-  for (const runnerFile of [join(dir, "absent.synthetic.tsv"), join(repo.root, "areas.synthetic.tsv")]) {
-    assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, runnerFile }), /outside the worktree/);
-  }
+  // In CI without a file the areas come from the trusted ref; a missing ref or
+  // path fails, never "not checked", and a file in the worktree is never read.
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true }), /readable at refs\/remotes\/origin\/queue-areas/);
+  repo.write("commit-scope-areas.tsv", areasTsv);
+  repo.commit("synthetic: areas in the tree only");
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true }), /readable at refs\/remotes\/origin\/queue-areas/);
+  repo.git("update-ref", "refs/remotes/origin/queue-areas", "HEAD");
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true }).areas, itemAreas);
+  // The ref, not the tree, is the source: a changed tree file does not change what CI reads.
+  repo.write("commit-scope-areas.tsv", "#id\tareas\ngate-synthetic\tdocs/widened-synthetic/\n");
+  repo.commit("synthetic: tree edit");
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true }).areas, itemAreas);
+  // A file named by the variable still wins in CI (a self-hosted runner service sets it).
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, file: external }).areas, itemAreas);
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, file: join(dir, "absent.synthetic.tsv") }), /outside the worktree/);
+  // A ref whose file is absent or malformed fails too.
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, trustedRef: "refs/remotes/origin/absent-synthetic" }), /readable at/);
+  repo.git("update-ref", "refs/remotes/origin/queue-areas-bad", "HEAD");
+  repo.write("commit-scope-areas.tsv", "#id\tpaths\n");
+  repo.commit("synthetic: malformed");
+  repo.git("update-ref", "refs/remotes/origin/queue-areas-bad", "HEAD");
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, trustedRef: "refs/remotes/origin/queue-areas-bad" }), /commit scope areas/);
 });
 
 test("owner pick P3: commits at or before the trunk boundary skip only the areas check", () => {

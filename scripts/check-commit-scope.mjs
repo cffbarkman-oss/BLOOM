@@ -113,8 +113,14 @@ const CI_SUBJECT = /^ci(?:\([^()]+\))?: /;
 // The queue item a non-lane commit names. A bare `ci: ` names none.
 const SUBJECT_ITEM = [/^fix\(review-([a-z0-9-]+)\): /, /^review\(([^()]+)\): /, /^ci\(([^()]+)\): /];
 // Owner pick A7 (8 Dec 2026 23:10): the queue runner writes each item's
-// declared areas here, outside every worktree and checkout on the server.
-export const RUNNER_AREAS_FILE = "/home/bark/code/bark-queue/state/commit-scope-areas.tsv";
+// declared areas outside every worktree and checkout. Charlie t251u (15 Dec
+// 2026): CI now runs on GitHub-hosted runners, which cannot read a file on the
+// server, so the queue runner also publishes the same TSV to the queue-areas
+// branch of this repository. A CI run reads it from the remote-tracking ref
+// that its checkout fetched (never from the pull request's own tree), and a
+// missing or unreadable ref fails the gate, as a missing file always did.
+export const TRUSTED_AREAS_REF = "refs/remotes/origin/queue-areas";
+export const TRUSTED_AREAS_PATH = "commit-scope-areas.tsv";
 const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 function classify({ subject, prompts, results }) {
@@ -260,17 +266,25 @@ export function parseCommitScopeAreas(text) {
 }
 
 // Outside CI the areas are checked only when a file is named. In CI a
-// missing or unreadable file fails; it never means "not checked".
-export function readCommitScopeAreas(root, { file, ci = false, runnerFile = RUNNER_AREAS_FILE } = {}) {
-  const path = file ?? (ci ? runnerFile : undefined);
-  if (path === undefined) {
+// missing or unreadable source fails; it never means "not checked". The
+// source is the file named by BARK_COMMIT_SCOPE_AREAS_FILE when it is set (a
+// self-hosted runner service sets it), else the trusted ref above.
+export function readCommitScopeAreas(root, { file, ci = false, trustedRef = TRUSTED_AREAS_REF } = {}) {
+  if (file === undefined && !ci) {
     return { notice: "commit scope notice: item areas not checked (no BARK_COMMIT_SCOPE_AREAS_FILE outside CI)" };
   }
   let text;
   try {
-    text = readOutsideWorktree(root, path);
+    if (file !== undefined) text = readOutsideWorktree(root, file);
+    else {
+      const blob = readGitFile(root, trustedRef, TRUSTED_AREAS_PATH);
+      if (blob === null || blob.length > 1024 * 1024) throw new Error();
+      text = blob.toString("utf8");
+    }
   } catch {
-    throw new Error("commit scope areas file must be a readable file outside the worktree: " + path);
+    throw new Error(file === undefined
+      ? "commit scope areas must be readable at " + trustedRef + ":" + TRUSTED_AREAS_PATH
+      : "commit scope areas file must be a readable file outside the worktree: " + file);
   }
   return { areas: parseCommitScopeAreas(text) };
 }
