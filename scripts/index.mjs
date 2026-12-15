@@ -16,15 +16,15 @@
  * aggregate's generated part fails. scripts/registers-refresh.mjs renders the aggregates from the
  * fragments on main after merges. See docs/registers.d/README.md.
  *
- * Usage: node scripts/index.mjs [--check]
- *   Write mode writes the fragments, and on main also the aggregates (BARK_REGISTERS_MODE=main
- *   forces main mode).
+ * Usage: node scripts/index.mjs [--check] [--mode=pr|main]
+ *   Write mode writes the fragments, and in main mode also the aggregates. --mode overrides the
+ *   Git-derived mode (registersMode in counts.mjs).
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FRAGMENT_DIR, countTests, pullRequestPartProblems, registersMode, updateCounts, workspaceDirectories } from "./counts.mjs";
+import { FRAGMENT_DIR, countTests, modeFlag, pullRequestPartProblems, registersMode, updateCounts, workspaceDirectories } from "./counts.mjs";
 import { renderPackageSections } from "./package-sections.mjs";
 import { readmePath as packageReadmePath } from "./package-readmes.mjs";
 
@@ -284,8 +284,18 @@ function pullRequestIndexProblems(root, aggregates) {
 
 function main() {
   const root = process.cwd();
-  const checkOnly = process.argv.includes("--check");
-  const mode = registersMode({ root });
+  let parsed;
+  try {
+    parsed = modeFlag(process.argv.slice(2));
+  } catch {
+    parsed = { rest: ["--invalid"] };
+  }
+  if (parsed.rest.length > 1 || (parsed.rest.length === 1 && parsed.rest[0] !== "--check")) {
+    console.error("usage: node scripts/index.mjs [--check] [--mode=pr|main]");
+    process.exit(2);
+  }
+  const checkOnly = parsed.rest.length === 1;
+  const mode = registersMode({ root, mode: parsed.mode });
   const rows = packageRows(root);
   const computed = computeFragments(root, rows);
   const countProblems = updateCounts({ root, write: !checkOnly, mode });

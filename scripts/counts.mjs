@@ -10,7 +10,7 @@
  * they must equal the rendering, exactly as before. Every other count is checked in both modes.
  * See docs/registers.d/README.md.
  *
- * Usage: node scripts/counts.mjs --write | --check
+ * Usage: node scripts/counts.mjs --write | --check [--mode=pr|main]
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -40,18 +40,18 @@ function git(root, args) {
 }
 
 /**
- * "pr" or "main". BARK_REGISTERS_MODE wins when set. In GitHub Actions a pull_request event is
- * "pr" and every other event (push to main, manual or scheduled run) is "main". Locally, a named
- * branch other than main is "pr"; main, a detached commit already on the trunk (BARK_BASE_REF,
- * default origin/main), or no readable Git state is "main", the strict default.
+ * "pr" or "main". An explicit mode (the --mode=pr|main flag of index.mjs and counts.mjs) wins.
+ * Otherwise Git decides. A named branch other than main is "pr"; branch main is "main". A
+ * detached HEAD (CI checks out the event commit) is "main" when it is already on the trunk
+ * (BARK_BASE_REF, default origin/main: a push to main, a manual or scheduled run of main) and
+ * "pr" when it is not (a pull request's merge commit). No readable Git state, or no trunk ref,
+ * is "main", the strict default.
  */
-export function registersMode({ root = process.cwd(), env = process.env } = {}) {
-  const explicit = env.BARK_REGISTERS_MODE;
-  if (explicit !== undefined && explicit !== "") {
-    if (explicit !== "pr" && explicit !== "main") throw new Error("BARK_REGISTERS_MODE must be pr or main");
-    return explicit;
+export function registersMode({ root = process.cwd(), env = process.env, mode } = {}) {
+  if (mode !== undefined) {
+    if (mode !== "pr" && mode !== "main") throw new Error("the registers mode must be pr or main");
+    return mode;
   }
-  if (env.GITHUB_EVENT_NAME) return env.GITHUB_EVENT_NAME === "pull_request" ? "pr" : "main";
   try {
     const branch = git(root, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
     if (branch.status === 0) return branch.stdout.trim() === "main" ? "main" : "pr";
@@ -79,7 +79,7 @@ export function pullRequestBase({ root = process.cwd(), env = process.env } = {}
     return run.status === 0 ? run.stdout.trim() : null;
   };
   const tip = commit(name);
-  if (tip === null) throw new Error("registers: base " + name + " not found; fetch origin main, set BARK_BASE_REF, or set BARK_REGISTERS_MODE");
+  if (tip === null) throw new Error("registers: base " + name + " not found; fetch origin main, set BARK_BASE_REF, or pass --mode=main");
   const merged = git(root, ["merge-base", "--end-of-options", tip, "HEAD"]);
   if (merged.status !== 0) throw new Error("registers: HEAD has no merge base with " + name);
   const mergeBase = merged.stdout.trim();
@@ -303,18 +303,33 @@ export function updateCounts({ root = process.cwd(), write = false, paths, mode,
   }
 }
 
+// --mode=pr or --mode=main overrides the Git-derived registers mode (registersMode).
+export function modeFlag(args) {
+  const flags = args.filter(arg => arg.startsWith("--mode"));
+  if (flags.length === 0) return { mode: undefined, rest: args };
+  const match = flags.length === 1 ? /^--mode=(pr|main)$/.exec(flags[0]) : null;
+  if (match === null) throw new Error("--mode=pr or --mode=main, once");
+  return { mode: match[1], rest: args.filter(arg => arg !== flags[0]) };
+}
+
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  const mode = process.argv.slice(2);
-  if (mode.length !== 1 || !["--write", "--check"].includes(mode[0])) {
-    console.error("usage: node scripts/counts.mjs --write | --check");
+  let parsed;
+  try {
+    parsed = modeFlag(process.argv.slice(2));
+  } catch {
+    parsed = { rest: [] };
+  }
+  const args = parsed.rest;
+  if (args.length !== 1 || !["--write", "--check"].includes(args[0])) {
+    console.error("usage: node scripts/counts.mjs --write | --check [--mode=pr|main]");
     process.exitCode = 2;
   } else {
-    const problems = updateCounts({ write: mode[0] === "--write" });
+    const problems = updateCounts({ write: args[0] === "--write", mode: parsed.mode });
     if (problems.length > 0) {
       console.error("counts failed:\n  - " + problems.join("\n  - "));
       process.exitCode = 1;
     } else {
-      console.log(mode[0] === "--write" ? "counts regenerated" : "counts ok: generated counts match the source data");
+      console.log(args[0] === "--write" ? "counts regenerated" : "counts ok: generated counts match the source data");
     }
   }
 }

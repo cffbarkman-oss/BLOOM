@@ -12,7 +12,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readF
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { registersMode } from "./counts.mjs";
+import { modeFlag, registersMode } from "./counts.mjs";
 
 const SOURCE = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCRIPTS = join(SOURCE, "scripts");
@@ -21,15 +21,12 @@ const INPUTS = ["README.md", "docs/claims.json", "docs/audit/protected-regions.j
   "docs/state-of-the-project.md", "docs/surfaces.json"];
 let root;
 
-const baseEnv = () => {
-  const env = { PATH: process.env.PATH, HOME: root, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1",
-    GIT_AUTHOR_NAME: "synthetic", GIT_AUTHOR_EMAIL: "synthetic@example.invalid",
-    GIT_COMMITTER_NAME: "synthetic", GIT_COMMITTER_EMAIL: "synthetic@example.invalid", BARK_BASE_REF: "main" };
-  return env;
-};
+// Only the trunk ref is set; the pull request base defaults to it (BARK_COMMIT_SCOPE_BASE unset).
+const baseEnv = (trunk = "main") => ({ PATH: process.env.PATH, BARK_BASE_REF: trunk });
+const IDENTITY = ["-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid", "-c", "commit.gpgsign=false"];
 
 function git(...args) {
-  const run = spawnSync("git", args, { cwd: root, env: baseEnv(), encoding: "utf8" });
+  const run = spawnSync("git", [...IDENTITY, ...args], { cwd: root, env: baseEnv(), encoding: "utf8" });
   return { status: run.status, output: (run.stdout ?? "") + (run.stderr ?? "") };
 }
 
@@ -40,9 +37,9 @@ function gitOk(...args) {
 }
 
 // Runs a real gate script from this checkout with the synthetic repository as its working directory.
-function script(name, args = [], extra = {}) {
+function script(name, args = [], trunk = "main") {
   const run = spawnSync(process.execPath, [join(SCRIPTS, name), ...args],
-    { cwd: root, env: { ...baseEnv(), ...extra }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    { cwd: root, env: baseEnv(trunk), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   return { status: run.status, output: (run.stdout ?? "") + (run.stderr ?? "") };
 }
 
@@ -83,7 +80,7 @@ before(() => {
   gitOk("init", "-q", "-b", "main");
   // Make the copy a current main whatever state the checkout is in: fragments from the source,
   // aggregates from the fragments.
-  const generated = script("index.mjs", [], { BARK_REGISTERS_MODE: "main" });
+  const generated = script("index.mjs", ["--mode=main"]);
   assert.equal(generated.status, 0, generated.output);
   gitOk("add", "-A");
   gitOk("commit", "-q", "-m", "synthetic main");
@@ -118,7 +115,7 @@ test("a pull request that adds a test changes only its fragment and passes", () 
       assert.equal(run.status, 0, branch + " " + gate + ": " + run.output);
     }
     // The same branch would fail main mode: its aggregates are stale on purpose.
-    assert.notEqual(script("index.mjs", ["--check"], { BARK_REGISTERS_MODE: "main" }).status, 0);
+    assert.notEqual(script("index.mjs", ["--check", "--mode=main"]).status, 0);
   }
 });
 
@@ -128,12 +125,12 @@ test("two pull requests on different packages merge in either order", () => {
     gitOk("checkout", "-q", "-b", branch, "main");
     for (const pr of order) gitOk("merge", "-q", "--no-ff", "--no-edit", pr);
     // Main mode after the merges: fragments current, aggregates stale until the refresh.
-    const index = script("index.mjs", ["--check"], { BARK_REGISTERS_MODE: "main" });
+    const index = script("index.mjs", ["--check", "--mode=main"]);
     assert.notEqual(index.status, 0);
     assert.match(index.output, /docs\/package-index\.md is stale/);
     assert.match(index.output, /README\.md package table is stale|README\.md has stale counts/);
     assert.doesNotMatch(index.output, /registers\.d/);
-    const counts = script("counts.mjs", ["--check"], { BARK_REGISTERS_MODE: "main" });
+    const counts = script("counts.mjs", ["--check", "--mode=main"]);
     assert.notEqual(counts.status, 0);
     assert.match(counts.output, /README\.md has stale counts/);
     assert.notEqual(script("registers-refresh.mjs", ["--check"]).status, 0);
@@ -142,7 +139,7 @@ test("two pull requests on different packages merge in either order", () => {
     assert.ok(changedPaths().every(path => ["README.md", "docs/package-index.md", "docs/architecture.md",
       "docs/state-of-the-project.md", "docs/research/bark-map.md"].includes(path)), changedPaths().join(", "));
     for (const gate of ["index.mjs", "counts.mjs", "registers-refresh.mjs"]) {
-      const run = script(gate, ["--check"], { BARK_REGISTERS_MODE: "main" });
+      const run = script(gate, ["--check", ...(gate === "registers-refresh.mjs" ? [] : ["--mode=main"])]);
       assert.equal(run.status, 0, branch + " " + gate + ": " + run.output);
     }
     rendered.push(["README.md", "docs/package-index.md", "docs/state-of-the-project.md"].map(path => readFileSync(join(root, path), "utf8")));
@@ -154,7 +151,7 @@ test("two pull requests on different packages merge in either order", () => {
 test("a pull request that edits an aggregate's generated part fails naming the fragment", () => {
   gitOk("checkout", "-q", "pr-alerts");
   // The old habit: regenerate and commit the aggregates on the branch.
-  assert.equal(script("index.mjs", [], { BARK_REGISTERS_MODE: "main" }).status, 0);
+  assert.equal(script("index.mjs", ["--mode=main"]).status, 0);
   const index = script("index.mjs", ["--check"]);
   assert.notEqual(index.status, 0);
   assert.match(index.output, /docs\/package-index\.md is stale: this pull request changes a generated part/);
@@ -187,15 +184,14 @@ test("a pure refresh pull request passes and a mixed one fails", () => {
   gitOk("checkout", "-q", "-b", "refresh", "stale-main");
   assert.equal(script("registers-refresh.mjs").status, 0);
   gitOk("commit", "-q", "-am", "synthetic refresh");
-  const onStale = { BARK_BASE_REF: "stale-main" };
   for (const gate of ["index.mjs", "counts.mjs"]) {
-    const run = script(gate, ["--check"], onStale);
+    const run = script(gate, ["--check"], "stale-main");
     assert.equal(run.status, 0, gate + ": " + run.output);
   }
   // The same refresh with a package change in it is no longer a pure refresh.
   addTest("api");
-  assert.equal(script("index.mjs", [], { ...onStale, BARK_REGISTERS_MODE: "pr" }).status, 0);
-  const mixed = script("index.mjs", ["--check"], onStale);
+  assert.equal(script("index.mjs", ["--mode=pr"], "stale-main").status, 0);
+  const mixed = script("index.mjs", ["--check"], "stale-main");
   assert.notEqual(mixed.status, 0);
   assert.match(mixed.output, /docs\/registers\.d\/api\.json/);
   restore();
@@ -223,7 +219,7 @@ test("main mode catches a stale fragment, a missing fragment and a hand-edited a
   for (const [name, mutate, expected] of mutations) {
     mutate();
     for (const mode of ["main", "pr"]) {
-      const run = script("index.mjs", ["--check"], { BARK_REGISTERS_MODE: mode });
+      const run = script("index.mjs", ["--check", "--mode=" + mode]);
       assert.notEqual(run.status, 0, name + " (" + mode + ") was not caught");
       assert.match(run.output, expected, name + " (" + mode + ")");
     }
@@ -231,28 +227,33 @@ test("main mode catches a stale fragment, a missing fragment and a hand-edited a
   }
   const readme = readFileSync(join(root, "README.md"), "utf8");
   writeFileSync(join(root, "README.md"), readme.replace(/All (\d+) tests run offline/, (_, n) => "All " + (Number(n) + 1) + " tests run offline"));
-  const counts = script("counts.mjs", ["--check"], { BARK_REGISTERS_MODE: "main" });
+  const counts = script("counts.mjs", ["--check", "--mode=main"]);
   assert.notEqual(counts.status, 0);
   assert.match(counts.output, /README\.md has stale counts; run node scripts\/counts\.mjs --write/);
   assert.notEqual(script("registers-refresh.mjs", ["--check"]).status, 0);
   restore();
 });
 
-test("the mode follows the event, the branch and the trunk", () => {
-  assert.equal(registersMode({ root, env: { BARK_REGISTERS_MODE: "pr" } }), "pr");
-  assert.equal(registersMode({ root, env: { BARK_REGISTERS_MODE: "main", GITHUB_EVENT_NAME: "pull_request" } }), "main");
-  assert.throws(() => registersMode({ root, env: { BARK_REGISTERS_MODE: "loose" } }), /must be pr or main/);
-  assert.equal(registersMode({ root, env: { GITHUB_EVENT_NAME: "pull_request" } }), "pr");
-  for (const event of ["push", "workflow_dispatch", "schedule"]) assert.equal(registersMode({ root, env: { GITHUB_EVENT_NAME: event } }), "main");
+test("the mode follows the flag, the branch and the trunk", () => {
+  assert.equal(registersMode({ root, env: baseEnv(), mode: "pr" }), "pr");
+  assert.equal(registersMode({ root, env: baseEnv(), mode: "main" }), "main");
+  assert.throws(() => registersMode({ root, env: baseEnv(), mode: "loose" }), /must be pr or main/);
+  assert.equal(modeFlag(["--check", "--mode=pr"]).mode, "pr");
+  assert.deepEqual(modeFlag(["--check"]), { mode: undefined, rest: ["--check"] });
+  assert.throws(() => modeFlag(["--mode=loose"]), /--mode=pr or --mode=main/);
+  assert.throws(() => modeFlag(["--mode=pr", "--mode=main"]), /once/);
+  assert.equal(script("index.mjs", ["--check", "--mode=loose"]).status, 2);
+  assert.equal(script("counts.mjs", ["--check", "--mode"]).status, 2);
   gitOk("checkout", "-q", "main");
   assert.equal(registersMode({ root, env: baseEnv() }), "main");
   gitOk("checkout", "-q", "pr-api");
   assert.equal(registersMode({ root, env: baseEnv() }), "pr");
+  // CI checks out the event commit detached: a pull request's commit is off the trunk.
   gitOk("checkout", "-q", "--detach", "pr-api");
   assert.equal(registersMode({ root, env: baseEnv() }), "pr");
   gitOk("checkout", "-q", "--detach", "main");
   assert.equal(registersMode({ root, env: baseEnv() }), "main");
-  assert.equal(registersMode({ root, env: { ...baseEnv(), BARK_BASE_REF: "no-such-ref" } }), "main");
+  assert.equal(registersMode({ root, env: baseEnv("no-such-ref") }), "main");
   const bare = mkdtempSync(join(tmpdir(), "registers-no-git-"));
   try {
     assert.equal(registersMode({ root: bare, env: {} }), "main");

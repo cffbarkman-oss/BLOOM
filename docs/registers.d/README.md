@@ -59,14 +59,16 @@ pushes to main directly. A post-merge workflow may take this over later.
 
 `scripts/counts.mjs` (`registersMode`) decides:
 
-- `BARK_REGISTERS_MODE=pr` or `main` wins when set.
-- In GitHub Actions, a `pull_request` event is pull request mode; a push,
-  manual or scheduled run is main mode.
-- Locally, a named branch other than `main` is pull request mode; `main`, a
-  detached commit already on the trunk, or no readable Git state is main mode.
+- `--mode=pr` or `--mode=main` on `index.mjs` or `counts.mjs` wins.
+- A named branch other than `main` is pull request mode; branch `main` is
+  main mode.
+- A detached commit (CI checks out the event commit) is main mode when it is
+  already on the trunk (`BARK_BASE_REF`, default `origin/main`), as on a push
+  to main or a manual or scheduled run of main, and pull request mode when it
+  is not, as for a pull request's merge commit.
+- No readable Git state, or no trunk ref, is main mode, the strict default.
 
 Pull request mode compares against the merge base with
 `BARK_COMMIT_SCOPE_BASE`, `BARK_BASE_REF` or `origin/main` (in that order).
-`BARK_REGISTERS_MODE=main node scripts/index.mjs` writes the aggregates on any
-branch, for example to preview them; do not commit that output on a pull
-request.
+`node scripts/index.mjs --mode=main` writes the aggregates on any branch, for
+example to preview them; do not commit that output on a pull request.
