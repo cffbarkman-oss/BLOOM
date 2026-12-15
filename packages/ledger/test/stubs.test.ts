@@ -55,16 +55,21 @@ test("default payout is native, conversion off, and no campaign funding is avail
 });
 
 // CLAUDE-money-ledger-011: the seven ledger rules are not todo tests here. This recon folder
-// may not import @bark/frontier-ledger (frontier-boundary gate), and six of the rules already
+// may not import @bark/frontier-ledger (frontier-boundary gate), and five of the rules already
 // have direct tests against the F5 synthetic sessions in that package, which npm test runs:
-// - per-asset balance, no negative fund class, splits only from the creator share and a
-//   replayed claim paying once: runLedgerProperties (conservation, nonnegative-class,
-//   creator-share, claim-replay) in packages/frontier-ledger/test/accounting.test.ts,
-//   test "wave-2 ledger property harness on fresh synthetic sessions"; the harness's own
-//   detection tests are in ./harness.synthetic.test.ts.
+// - no negative fund class, splits only from the creator share and a replayed claim paying
+//   once: runLedgerProperties (nonnegative-class, creator-share, claim-replay) in
+//   packages/frontier-ledger/test/accounting.test.ts, test "wave-2 ledger property harness
+//   on fresh synthetic sessions"; the harness's own detection tests are in
+//   ./harness.synthetic.test.ts.
 // - a sale after accrual: packages/frontier-ledger/test/contract.synthetic.test.ts,
 //   test "§5a.3.2 prior thirds survive a sale over 100 completed P and P2 periods".
 // - operating revenue: packages/frontier-ledger/test/oracle.synthetic.test.ts, the
 //   independent accounting oracle tests (operating and restricted balances checked exactly).
+// Debits equal credits per asset keeps a todo: in that composition the harness conservation
+// check cannot fail, because scripts/frontier-ledger-properties.mjs turns each F5 journal row
+// into one debit and one credit of the same units. The oracle tests catch a created class
+// balance for one asset only. The open gap is R3-G5-002.
 // The authoritative @bark/ledger operations stay the F5 stubs tested above.
+test("no direct test yet: debits equal credits per asset (R3-G5-002)", { todo: "TODO(frontier: F5)" });
 test("no direct test yet: protected LP principal is unreachable by ledger operations (claims-ledger §5 no. 14)", { todo: "TODO(frontier: F5)" });
