@@ -1,0 +1,283 @@
+# Private-alpha invitations and waitlist: spec
+
+Queue item `spec-alpha-invite-waitlist`, written 15 Dec 2026. **Spec only. It adds no code, no test, no route and no store.** It states the rules that the code for invitations and the waitlist must follow, and the tests that code must pass. It changes no fee amount, rate or split (7 Dec 17:22 H17; 8 Dec 19:10 F-all). Bark charges nothing to join, to be invited or to take part (13 Dec t228u: zero fees; 9 Dec C2: the private alpha stays free).
+
+**Review tier for the implementing items: CRITICAL** (access and authorization). Two fresh reviewer sessions that are not the author, then CONTROL, then Charlie's merge as sign-off. Same-model AI review is not an independent or human audit. Nothing here clears anything for mainnet or real funds. The alpha runs on devnet and localnet only (A2, A3).
+
+| Fact | Value |
+| --- | --- |
+| Why | Gap G4 in `/home/bark/code/bark-queue/reports/2026-12-08/res-launchpad-readiness-gaps.md`: "zero invite/waitlist code". The access rules are approved, but no written contract says how the code issues, redeems, expires and orders. Proposal triage of 9 Dec 23:26 (`/home/bark/bark-context/ledger/PROPOSALS-TRIAGE-20261209.md`, row 3) deferred this spec until after the import; T3 queued it on 13 Dec (t299, under Charlie t221u–t228u). |
+| Approved rules this rests on | `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md` (approved by Charlie on 10 Dec 2026), rules **A6–A14** (cohort, invitation, waitlist), **A20–A21** (notice), **A23–A30** (access states), **A31–A33** (logging), **A35** (agents never decide access), **A47** (legal gate) and gates **G1–G4**. Cited below as "A*n*" and "G*n*". |
+| Owner decisions applied | 10 Dec 13:00–13:10 Q16 (B) "Waitlist order", Q18 (A) "Eligibility", Q14 (C) "Alpha coverage" (live `/home/bark/bark-context/DECISIONS.md`, section "Owner decisions 10 Dec 2026 about 13:00-13:10", read 15 Dec 2026; the repo copy at `4bf83d3e` does not have that section yet); 9 Dec K1 (the waitlist stays access-only), C2, C5, O6; 8 Dec evening B9, B11; 6 Dec #4, #10, #16, #18, #22, #24; 7 Dec 16:44 #2. |
+| Neighbouring specs | `docs/bark/product/alpha-metrics/README.md` (metrics M01 and M02, store ST6), `docs/bark/engineering/entitlements/README.md` (C5 free floor; plan state never orders anything), `docs/bark/engineering/support/SPEC.md`. |
+| Code read | BLOOM `main` at `4bf83d3e` (15 Dec 2026), read only. Nothing was built or run for this spec. |
+
+Each rule ends with its basis in brackets:
+
+- `[rests on: …]` names an approved rule or a dated owner decision.
+- `[engineering: …]` is a build choice inside an approved rule. A reviewer may change it without asking Charlie.
+- `[proposal: QW-n]` is a choice no owner decision covers. Section 9 lists it with options and a recommendation. Until Charlie answers, the recommendation is what the code builds, and the code marks the value as a proposal.
+
+## 0. What exists today
+
+- **No invitation, waitlist, cohort or access-state code exists on `main`.** `git grep -il "waitlist"` over `packages/` and `apps/` at `4bf83d3e` finds nothing. Every `invite` hit is a social or messaging room invitation, a different meaning (`packages/messaging/src/types.ts:11`: `MembershipState = "invited" | "active" | "left"`). Those room invitations must not be reused for alpha access (rule W34).
+- **Bearer-secret conventions already exist** in `packages/auth/src/keys.ts`:
+  - only a SHA-256 hash is stored (`:24-27`);
+  - the plaintext exists once, in the issuing call's result (`:35-39`);
+  - comparison is constant-time over every stored hash (`:137-144`);
+  - a recognisable prefix (`:18`) and strict parsing (`:92-102`);
+  - times are integer Unix seconds checked with `Number.isSafeInteger` (`:76-82`).
+  
+  Invitation codes follow the same conventions (section 3).
+- **A single-use, short-lived challenge pattern exists** in `packages/auth/src/telegram-binding.ts:28-70`: one pending challenge per subject, consumed on confirm, replaced on reissue, default TTL 300 s. Contact confirmation follows it (W12, W22).
+- **Rate budgets exist** in `packages/api/src/limits.ts`. `TokenBucketService` (`:256`) has integer token units and subjects `principal`, `key`, `ip-hash`, `anonymous` and `global` (`:19-21`). Identities are "verified host IDs, never presented credentials, IP addresses, URL parameters or query strings" (`:4-5`). Abuse limits use it (section 6).
+- **An eligibility evaluator exists** in `packages/compliance/src/evaluate.ts:17` (`evaluate(matrix, context, now)`). Its matrix axes are `service`, `country`, `ageTier` and `verificationLevel` (`packages/compliance/src/types.ts:9-14`). Today it accepts synthetic, fictitious policy data only (`types.ts:27-31`). G3 (region) and A8 (adults) use it, and fail closed until a counsel-approved matrix exists (W16).
+- **Privacy requests and tombstones exist** in `packages/compliance` (`PrivacyRequests`, `PrivacyTombstones`, exported at `packages/compliance/src/index.ts:8`). The privacy data map `docs/privacy-data-map.md` has **no row** for invitation or waitlist data. Gate 48 requires one before any store is used (W38).
+
+## 1. Entities
+
+Times are integer Unix seconds (`Number.isSafeInteger`, ≥ 0), as in `packages/auth/src/keys.ts` and `packages/api/src/limits.ts`. Counts are non-negative safe integers. Every record is append-only. A change is a new event, never an edit. Current state is always recomputed from the events, never stored as a flag. [engineering: same as `entitlements/README.md` §1.1]
+
+| Entity | What it is | Key fields | Rules |
+| --- | --- | --- | --- |
+| **Role** | One of the four pilot roles. | closed enum: `experienced-trader`, `beginner`, `creator`, `community-organizer`. | A participant has exactly one role, chosen when they join or are invited (A9). The role is self-declared, never inferred from wallet data (6 Dec #4). |
+| **Wave** | One cohort step. | `waveId` (1, 2, 3), `seatTarget` (15, 30, 60), `roleTargets{role: n}`, `status`: `planned`, `open`, `closed`, `openedBy`, `openedAt`, `reason`. | Only Charlie opens or closes a wave (A14). At most one wave is `open`. Each wave's `seatTarget` and `roleTargets` are at least those of the wave before it. |
+| **Person** | One human in the alpha's books. | `personId` (random, opaque), `role`, `contactRef` (section 7). | One person counts once in the cumulative total, ever (A6). A person who leaves and comes back is the same `personId` (W40). |
+| **Waitlist entry** | A person's request for a place. | `entryId`, `personId`, `role`, `joinedAt`, `confirmedAt` or none, `state` (section 2.2). | Joining grants nothing (A12). An entry holds no wallet address, no Pro interest, no survey answer and no free text (K1; W35). |
+| **Invitation** | One place offered to one named person for one role in one wave. | `inviteId`, `codeHash`, `codePrefix`, `personId`, `role`, `waveId`, `issuedBy`, `issuedAt`, `expiresAt`, `source`: `direct` (wave 1) or `waitlist` (with `entryId`), `outOfOrderReason` or none, `state` (section 2.3). | Single use (A11). Issued only by Charlie or a person Charlie named (A10). |
+| **Access record** | The person's access to the alpha. | `personId`, `state` (section 2.1), `noticeVersion` agreed, history of events with `actor`, `at`, `reason`. | Four access states (A23). Every change records who, when and why (A23). |
+| **Access event** | One append-only change. | `eventId`, `at`, `kind`, `personId` or scope, `actor` (account id, or `system` for expiry and automatic gates), `reason`, previous event hash. | The hash chain makes a gap or an edit visible. [engineering: same as `entitlements/README.md` §5] |
+
+**Actors.** `owner` (Charlie), `named-issuer` (a person Charlie named in a dated `DECISIONS.md` entry; A10, A24), `participant` (the person themselves), `system` (expiry timers and the automatic security gates G5–G11). There is **no agent actor**. An agent may draft a list of entries to invite (A10). It never issues an invitation, never grants, restores or unpauses access, and never decides an appeal (A24, A35; DRAFT I9). An action from any actor not allowed for it in section 2 fails with `not-allowed` and writes nothing.
+
+## 2. States a person can be in
+
+A person is in exactly one **waitlist state** (or has no entry), at most one **live invitation**, and exactly one **access state** once they redeem. The user always sees one plain status line, derived in this order (first match wins):
+
+| Shown status | Derived from | What the person may do |
+| --- | --- | --- |
+| Removed | access `removed` | Read the reason and how to appeal (A30). Ask for a copy or deletion of their data (W39). |
+| Paused | access `paused` | Same as removed, plus see the pause scope. Their own wallet keeps working outside Bark (A26). |
+| Active | access `active` | Use the alpha. Leave at any time (A29). |
+| Invited | a live invitation (`issued`, not expired) | Redeem it, or let it expire. |
+| On the waitlist | entry `waiting` with `confirmedAt` set | Withdraw. Nothing else. It grants nothing (A12). |
+| Confirm your contact | entry `waiting` without `confirmedAt` | Confirm, or let it lapse (W13). |
+| Not on the list | none of the above | Join the waitlist when it is open (W10). |
+
+The shown status never contains a number of places, a queue position, a date or a promise (W36; QW-6).
+
+### 2.1 Access states (A23)
+
+| From | To | Event | Allowed actor | Rule |
+| --- | --- | --- | --- | --- |
+| (none) | `invited` | `invite-issued` | owner, named-issuer | Section 3. The access record starts at `invited` when the invitation is issued. |
+| `invited` | `active` | `redeemed` | participant | Section 4. Needs every eligibility gate G1–G4 to pass and the current notice agreed (A20, A21). |
+| `invited` | (none) | `invite-expired` or `invite-revoked` | system or owner, named-issuer | The access record closes. The person may join the waitlist again (W24). |
+| `active` | `paused` | `paused` | owner, named-issuer, or system (gates G5–G11 only) | Smallest scope that stops the problem (A25). One reviewer-verified piece of hard evidence (A27). |
+| `paused` | `active` | `unpaused` | owner only | A recorded reason, after a fresh review session checks the fix. That review is same-model review, not an independent approval (10 Dec Q15 C; DRAFT I15). |
+| `active` or `paused` | `removed` | `removed` | owner, named-issuer | Two independent items of evidence. The removal stays appealable. The person is told the reason and how to appeal (A27, A30). Speed, wallet size or buying early alone is never a reason (A28). |
+| `active` or `paused` | `removed` with cause `left` | `left` | participant | Leaving ends access at once and frees the seat (A29). It is not a penalty: no appeal text, no conduct record (QW-7). |
+| `removed` | `active` | `restored` | owner only | Only after an appeal or a material-error correction, with a recorded reason (6 Dec #12). Restoring is never automatic. |
+
+Every other transition is refused with `invalid-transition` and writes nothing. A pause or removal never takes funds, never blocks the person's own wallet and never invents consent (A26; DRAFT I13, I14).
+
+The notice: when the notice version changes, an `active` person stays `active`, but every session is refused with `notice-not-agreed` until they agree to the new version (A21; G2). This is a gate, not a fifth state.
+
+### 2.2 Waitlist entry states
+
+| State | Meaning | Ends by |
+| --- | --- | --- |
+| `waiting` | Joined. Unconfirmed until `confirmedAt` is set. | `admitted`, `withdrawn`, `lapsed` |
+| `admitted` | An invitation was issued from this entry. | Terminal for the entry. The invitation's own state takes over. |
+| `withdrawn` | The person withdrew, or asked for deletion. | Terminal. |
+| `lapsed` | The contact was not confirmed in time (W13). | Terminal. |
+
+### 2.3 Invitation states
+
+| State | Meaning |
+| --- | --- |
+| `issued` | Live until `expiresAt`. |
+| `redeemed` | Used once. Can never be used again (W20). |
+| `expired` | `now ≥ expiresAt` and not redeemed. Derived from the clock. No job has to run for it to hold (W23). |
+| `revoked` | The issuer withdrew it before use, with a reason. |
+
+## 3. Issuing an invitation
+
+- **W1.** Only `owner` or `named-issuer` issues an invitation. An agent may produce a draft list from section 5. The draft is never an invitation, and no code path turns a draft into one without a human action. [rests on: A10, A24, A35]
+- **W2.** An invitation names one person, one role and one wave. The person's role on the invitation must equal their role on their waitlist entry when `source` is `waitlist`. Changing a person's role needs a new waitlist entry. [rests on: A9, A11]
+- **W3.** The issuer sets `expiresAt`. It must be later than `issuedAt` and at most `issuedAt + maxInviteSeconds`. The default is 7 days and the maximum is 30 days. Both are named constants in reviewed source. [rests on: A11 (issuer sets the expiry); the default and maximum are proposal QW-5]
+- **W4.** Issuing is refused with `wave-not-open` unless the invitation's wave is `open`. [rests on: A14]
+- **W5.** Issuing is refused with `seats-full` when it would make `seatsHeld` larger than the open wave's `seatTarget`. `seatsHeld` counts live invitations plus `active` and `paused` people (section 5.1). This cap is never overridden. [rests on: A6, A29; how a seat is counted is proposal QW-1]
+- **W6.** Issuing for a role whose `need` (section 5.1) is 0 or less is allowed only with a written `outOfOrderReason`, and only for `owner`. The same applies to skipping an earlier entry in the suggested order (section 5). [rests on: 10 Dec Q16 B; A13]
+- **W7.** The invitation code:
+  - is 24 random bytes from `node:crypto` `randomBytes`, base64url, behind a fixed recognisable prefix that differs from the API key prefix `bk_`;
+  - is returned only in the issuing call's result and delivered only to the person's confirmed contact;
+  - is stored only as its SHA-256 hash and a short display prefix.
+
+  The code never appears in a log, an event, an error or a metric. [engineering: `packages/auth/src/keys.ts` decisions 1–3]
+- **W8.** Issuing never asks for, reads or stores a wallet address, a payment, a token holding or a signature. An invitation grants no trading authority and no API key scope. [rests on: VISION principles ("a wallet connection grants no trading authority"); A16; 9 Dec C5]
+- **W9.** In wave 1 every invitation has `source: direct`, because there is no waitlist yet. From wave 2, an invitation may have either source. A `direct` invitation in wave 2 or later counts as out of order and needs a reason (W6). [rests on: A10, A12]
+
+## 4. Joining the waitlist and redeeming an invitation
+
+### 4.1 Joining
+
+- **W10.** The waitlist accepts joins only while Charlie has it open. It never opens before the legal team has answered for the alpha's regions and its participant notice. Before that, the join route answers `waitlist-closed`. [rests on: A47; 8 Dec evening B9; A14 (nothing opens by itself)]
+- **W11.** A join needs a role and a contact detail, and nothing else. No wallet, no social handle, no referral code, no payment, no free text. [rests on: K1; 6 Dec #4; A12]
+- **W12.** A join creates an unconfirmed entry and sends a single-use confirmation to the contact. The confirmation follows the `TelegramBindingStore` pattern: one pending challenge per contact, consumed on use, replaced on reissue. Its TTL is 24 hours. [engineering: `packages/auth/src/telegram-binding.ts:28-70`]
+- **W13.** An entry that is not confirmed within the TTL becomes `lapsed`. It has no place in the order and is not counted in M02. [engineering]
+- **W14.** One normalized contact holds at most one `waiting` entry. A second join with the same contact returns the existing entry unchanged, keeping its `joinedAt`, without saying whether it existed. [engineering: dedupe; no enumeration]
+- **W15.** `joinedAt` is the confirmation time, not the first submit. An unconfirmed submit does not reserve a place in the order. [engineering: a bulk of unconfirmed joins cannot push real people back]
+
+### 4.2 Redeeming
+
+- **W16.** Redemption passes only if every eligibility gate passes:
+  - **G1:** a live invitation exists;
+  - **G2:** the current notice is agreed in the same flow (A20, A21);
+  - **G3 and A8:** the compliance evaluator, given a counsel-approved matrix, returns `permit` for the alpha service, the person's country and the adult age tier;
+  - **G4:** the person is not paused or removed.
+
+  Until a counsel-approved matrix exists, G3 fails, so **every redemption fails closed** with `not-eligible-yet`. That is the intended state before the legal answers. [rests on: G1–G4; 10 Dec Q18 A; A47; how adulthood is checked is proposal QW-4]
+- **W17.** Redemption needs the code and proof of control of the invitation's contact: a fresh single-use confirmation sent to that contact (W12 pattern, TTL 300 s). A forwarded code alone is not enough. [rests on: A11 ("one named person"); engineering]
+- **W18.** A code is parsed strictly: the exact prefix, base64url only, the exact length, no whitespace, no trailing text. Anything else is `malformed`. [engineering: `packages/auth/src/keys.ts:92-102`]
+- **W19.** The lookup hashes the presented code and compares it with every stored live hash in constant time, as `KeyStore.verify` does. [engineering: `packages/auth/src/keys.ts:137-144`]
+- **W20.** Redemption is atomic. Two concurrent redemptions of one code end with exactly one `redeemed` event and one `already-used` refusal. A redeemed code stays redeemed forever. Replaying the same request returns the first result and writes nothing new. [engineering: single-use]
+- **W21.** The public answer for an unknown, revoked or already-used code is one answer: `not-valid`. `expired` and `malformed` are answered as such, so the person knows to ask for a new invitation. The access log keeps the exact reason. [engineering: no enumeration; the code space is too large to guess]
+- **W22.** Redemption does not ask for a wallet. The participant connects an external wallet later, inside the alpha, under the wallet rules A15–A19. [rests on: A15, A16, A18; 6 Dec #16]
+
+### 4.3 Expiry
+
+- **W23.** An invitation is expired when `now ≥ expiresAt`. Every read derives this from the clock. A missed expiry job can never keep a code alive. The `invite-expired` event is written on the first read after expiry, or by a sweep, whichever comes first. Both write the same event once. [engineering]
+- **W24.** When an invitation from the waitlist expires or is revoked, the person may join again. The new entry gets a new `joinedAt`, so it goes to the back of their role's order. [proposal: QW-8]
+- **W25.** An invitation's expiry is never extended. The issuer revokes it and issues a new one, which follows W3–W6 again. [engineering: one record, one expiry]
+
+## 5. Waitlist order (no paid skipping)
+
+### 5.1 Need and seats
+
+For the open wave and each role:
+
+- `seatsHeld(role)` = live invitations for that role + `active` people with that role + `paused` people with that role. [proposal: QW-1]
+- `need(role)` = `roleTargets[role]` − `seatsHeld(role)`.
+- `cumulativePeople(role)` = every person who has ever been `active` with that role. It never goes down, even when a person leaves, is removed or asks for deletion (W39). Reports use this count (A6, M01). [rests on: A6, A29]
+
+The default `roleTargets` come from the approved mix of 30 traders, 15 beginners, 10 creators and 5 organizers. Each value is scaled to the wave's `seatTarget` by the largest-remainder method, and ties are broken in the enum order of section 1. Charlie may set other targets when he opens a wave. [rests on: A7 ("roughly the same proportions"); the rounding rule is proposal QW-2]
+
+| Wave | Seats | Experienced traders | Beginners | Creators | Community organizers |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 15 | 8 | 4 | 2 | 1 |
+| 2 | 30 | 15 | 8 | 5 | 2 |
+| 3 | 60 | 30 | 15 | 10 | 5 |
+
+### 5.2 The suggested order
+
+- **W26.** The suggested order of confirmed `waiting` entries is: first every entry whose role has `need > 0`, then every other entry. Inside each group, entries are ordered by `joinedAt`, then by `entryId`. [rests on: 10 Dec Q16 B "The role the cohort still needs comes first, then join time"; the `entryId` tie-break is engineering]
+- **W27.** The order function takes **only** `role`, `joinedAt`, `entryId` and the per-role `need`. Its input type has no other field, so a caller cannot pass anything else. Nothing else can move a person up the waitlist:
+  - payment, a plan, Pro interest (K1) or a willingness-to-pay answer;
+  - wallet balance, token holdings or trading history;
+  - follower counts, referrals, or who the person knows;
+  - how often they joined, how fast they clicked, or the region they are in.
+
+  [rests on: K1 ("the alpha waitlist stays access-only"); 9 Dec C2, C5; A28; 6 Dec #18]
+- **W28.** The order is a suggestion for a human issuer. Admitting anyone in a different order is an out-of-order admission. Only `owner` may do it, with a written reason that is logged (W6). A reason never cites a payment, a plan, a promise of promotion or a relationship to a token. Reviewers check out-of-order reasons in the access log. [rests on: 10 Dec Q16 B; A13; 9 Dec C6 (no paid ranking)]
+- **W29.** The order is deterministic. The same entries and needs always give the same order, whatever order the store returns them in. [engineering]
+
+## 6. Abuse limits
+
+All limits use `TokenBucketService` (`packages/api/src/limits.ts:256`). The numbers are engineering defaults, set as named constants in the implementing item and checked in review. They are the same for every person. No plan, role or wave changes them. [rests on: 9 Dec C5 (free features have no plan-dependent limit); engineering]
+
+| Route | Subject | Default budget |
+| --- | --- | --- |
+| Join the waitlist | `ip-hash` | 5 per hour |
+| Join the waitlist | `global` | 500 per hour |
+| Send a contact confirmation (join or redeem) | the normalized contact | 3 per hour |
+| Redeem an invitation | `ip-hash` | 10 per hour |
+| Redeem an invitation | the invitation's `inviteId` (after a hash match) | 5 per hour |
+| Redeem an invitation | `global` | 300 per hour |
+
+- **W30.** A refused request answers `rate-limited` with the retry time from the bucket, and writes no entry, event or confirmation. [engineering]
+- **W31.** Five failed contact confirmations on one invitation revoke it with reason `too-many-confirmation-failures`. The issuer may issue a new one. [engineering]
+- **W32.** There are no participant referral codes and no "invite a friend". Every invitation comes from a human issuer (W1), so a participant cannot multiply places. [rests on: A10]
+- **W33.** Speed alone is never abuse. A fast join, a fast redeem or an early join is never a reason to lapse, reorder, pause or remove anyone. Limits only refuse requests. They never change a person's state. [rests on: A28; 6 Dec #18]
+- **W34.** Social and messaging room invitations (`packages/messaging`, `packages/community`) never grant alpha access, and alpha invitations never grant room membership. The two use separate types and stores. [engineering: same word, different meaning]
+
+Sybil joins (one human with many contacts) are not solved by code in a 60-person alpha. Every invitation is issued by a human who sees the draft list, and a person counts once (A6). If the issuer finds two entries for one human, the later ones are `withdrawn` with reason `duplicate-person`. [engineering; DRAFT A27 covers lasting penalties]
+
+## 7. Privacy of waitlist and invitation data
+
+- **W35.** Data kept, and nothing more: contact detail, role, join and confirmation times, invitation times, waves, access events with actor and reason, and the notice version agreed. No wallet address, no Pro interest, no survey answer, no free text from the person, no IP address (only the limiter's `ip-hash` bucket key, which the limiter keeps on its own). [rests on: K1; 6 Dec #4; A31, A32; alpha-metrics ST6]
+- **W36.** Nothing about the waitlist is public. There is no public list, count, position, role mix or wave fill. A person sees only their own status line (section 2). Metrics M01 and M02 report counts and medians only, to Charlie and the people he names. [rests on: A33; alpha-metrics M01, M02; QW-6]
+- **W37.** The contact detail lives in its own restricted record (`contactRef`). Access events, waitlist entries and invitations hold `personId` and never the contact. Reports and logs never carry it. The redacted logger (`telemetry` row in `docs/privacy-data-map.md`) must never receive it or a code. [rests on: A32; engineering]
+- **W38.** Before any store holds real data, the implementing item adds one row to `docs/privacy-data-map.md` (for example `alpha-access`, with key `retention.alpha-access.seconds`), and gate 48 is green. Retention follows alpha-metrics ST6, and stays a proposal until Q05 answers. Until then only Charlie and the people he names may read these records. [rests on: A33; 6 Dec #10; alpha-metrics ST6]
+- **W39.** Export and deletion go through `PrivacyRequests` (`packages/compliance`). Deletion erases the contact and every record that names it. A tombstone keeps only the `personId`, the role and the fact that the person was once `active`, so `cumulativePeople` never drops (A6). A waiting entry that is deleted is `withdrawn`. [rests on: A20 item 6; A6; engineering]
+- **W40.** A person who joins again after leaving is matched by their confirmed contact to the same `personId`, so they never count twice (A6). After a deletion, the tombstone cannot be matched, so a returning person counts again. Deletion wins over the count. [rests on: A6; 6 Dec #10]
+
+## 8. Acceptance tests for the implementing item
+
+All tests are offline and deterministic:
+
+- an injected clock (integer seconds), an injected random source and in-memory stores;
+- no network and no real contact delivery (a recording fake);
+- a synthetic, fictitious compliance matrix, marked synthetic as `packages/compliance/src/types.ts:27-31` requires;
+- no wallet, no RPC, no signing.
+
+The implementing item writes these tests. Its first test (T-W1) fails on `main` at `4bf83d3e`, because no alpha-access module exists. This spec item's areas are docs only, so it adds no test file (see the PR body).
+
+| ID | Covers | Setup | Pass when |
+| --- | --- | --- | --- |
+| T-W1 | W7, W19, W20 | Issue one invitation, then redeem it twice: once in sequence and once as two concurrent calls. | Exactly one `redeemed` event. The other call answers `not-valid` publicly and `already-used` in the log. |
+| T-W2 | W7 | Issue, then read every event, log line, error and metric the flow produced. | The plaintext code appears only in the issuing result. The store holds a 64-hex hash. |
+| T-W3 | W3, W23 | Clock at `expiresAt − 1`, `expiresAt`, `expiresAt + 1`. No sweep runs. | Redeemable only at `expiresAt − 1`. `expired` at the other two. One `invite-expired` event, even after a sweep and a second read. |
+| T-W4 | W3 | `expiresAt` equal to `issuedAt`, at `issuedAt + max + 1`, non-integer, negative. | Each is refused. Nothing is written. |
+| T-W5 | W1, A35 | Issue, unpause and restore as `participant`, as `system`, and as an unknown actor. | `not-allowed`, nothing written. |
+| T-W6 | W4, W5 | Wave closed. Then the wave open with `seatsHeld = seatTarget`. | `wave-not-open`, then `seats-full`, even for `owner` with a reason. |
+| T-W7 | W6, W28 | Issue for a role with `need = 0`, without and with a reason, as `named-issuer` and as `owner`. | Only `owner` with a reason succeeds, and the reason is in the event. |
+| T-W8 | W26, W29 | A fixed set of entries across roles and needs, fed in three different store orders. | The same order each time: needed roles first, then `joinedAt`, then `entryId`. |
+| T-W9 | W27 | The same entries, with extra fields (Pro interest, a WTP arm, a wallet balance, a plan) added by a cast. | The order is unchanged. The type check rejects the extra fields without the cast. |
+| T-W10 | W16 | Matrix missing, `deny`, `review-required` and `permit` for the alpha service and adult tier. | Only `permit` redeems. Every other case is `not-eligible-yet` and writes no access change. |
+| T-W11 | W16, A21 | Redeem without agreeing to the current notice. Then change the notice version for an `active` person. | No redemption. Then sessions are refused with `notice-not-agreed` and the state stays `active`. |
+| T-W12 | W17 | Redeem with the right code but no contact confirmation, then with a wrong confirmation, five times. | Refused each time. After the fifth failure the invitation is `revoked` (W31). |
+| T-W13 | W18, W21 | Malformed codes (wrong prefix, padding, whitespace, wrong length), an unknown well-formed code, a revoked code. | `malformed` for the first set. `not-valid` for the unknown and the revoked code, with the same answer shape. |
+| T-W14 | W12–W15 | Join twice with one contact. Join without confirming past the TTL. | One entry, same `joinedAt`. The unconfirmed one is `lapsed`, not in the order and not counted. |
+| T-W15 | W10 | Join while the waitlist is closed. | `waitlist-closed`. Nothing is written and no confirmation is sent. |
+| T-W16 | section 2.1 | Every pair of (state, event) not in the table. | `invalid-transition`. Nothing is written. |
+| T-W17 | W5, A29, section 5.1 | Wave 1 full. One person leaves, then a new person is invited. | `seatsHeld` drops by one on the leave. The invitation succeeds. `cumulativePeople` is 16 and never drops. |
+| T-W18 | W39, W40 | Delete an active person's data, then the same contact joins again. | Contact erased; tombstone kept; `cumulativePeople` unchanged by the deletion, then plus one on the new activation. |
+| T-W19 | W35, W37 | Snapshot every record and log line after a full join, invite, redeem, leave run. | No wallet address, no free text, no IP address. The contact detail appears only in the contact record. |
+| T-W20 | W30, W33 | Exceed each budget in section 6. | `rate-limited` with a retry time. No entry, event or confirmation. No person's state changes. |
+| T-W21 | W34 | A messaging room invitation id presented as an alpha code, and the other way round. | Refused both ways. |
+| T-W22 | section 1 | Replay the event log into a fresh store. Then remove one event from the middle. | The replay gives the same states. The removal fails the hash chain check. |
+
+## 9. Open questions for Charlie
+
+None of these is about a price. Pricing is not decided here (9 Dec C2; 10 Dec Money 8). Until Charlie answers, the code builds the recommendation and marks the value as a proposal.
+
+| ID | Question | Options | Recommendation |
+| --- | --- | --- | --- |
+| QW-1 | What does a wave's number (15, 30, 60) cap? A6 counts cumulative unique people. A29 says leaving frees the place for a new person. | (a) The number caps seats held at one time (live invitations + active + paused). The cumulative count is reported and may pass the number when someone leaves and is replaced. (b) The number caps cumulative people. A leaver's place is not refilled until the next wave. | **(a).** It is the only reading in which A29's "frees the place" does anything. The cumulative count stays honest in the metrics (M01). |
+| QW-2 | Per-wave role targets. | (a) The largest-remainder table in section 5.1 (8/4/2/1, 15/8/5/2, 30/15/10/5). (b) Charlie sets each wave's targets by hand when he opens it. | **(a) as the default, with (b) allowed when opening a wave.** It follows A7 without a new decision for every wave. |
+| QW-3 | Which contact channel carries waitlist confirmations and invitation codes? | (a) Email only. (b) Telegram only (an existing binding pattern, `packages/auth/src/telegram-binding.ts`). (c) Either, chosen by the person. | **(a) for the alpha.** One channel means one privacy-map row and one notice text, and email needs no third-party account. The legal pack (Q05) covers it either way. |
+| QW-4 | How is "adults only" (A8, 10 Dec Q18 A) checked in a devnet alpha? | (a) The person confirms they are an adult in the notice flow, and the legal team confirms that is enough for a devnet alpha. (b) A document check by a provider (a new paid service). (c) As the legal team decides per region. | **(a), and ask the legal team as part of the region question.** (b) is a new paid service and a new data store. |
+| QW-5 | Invitation expiry: default and maximum. | (a) Default 7 days, maximum 30. (b) Default 14 days, maximum 30. (c) No maximum. | **(a).** A short life limits a forwarded or leaked code. The issuer can always send a new one. |
+| QW-6 | May a person see their waitlist position? | (a) No. Status only: "on the waitlist, no date promised". (b) Yes, a number. (c) A rough band ("early", "later"). | **(a).** A number invites gaming, would reveal the role mix, and changes when a role's need changes, which would look unfair. |
+| QW-7 | A23 lists four access states. Is leaving a fifth state, `left`? | (a) Yes, a separate `left` state, never shown as a penalty. (b) No: `removed` with cause `left`, as this spec builds it now. | **(a).** "Removed" reads as a penalty (A30 attaches appeal text to it). Until Charlie answers, the spec keeps A23's four states and uses (b). |
+| QW-8 | When an invitation from the waitlist expires unused, where does the person go? | (a) To the back of their role's order, as a new join. (b) Back to their original place, once. (c) Off the list. | **(a).** It is simple, cannot be gamed by letting codes lapse, and the person can still join again. |
+
+## 10. Where the code goes (proposal only)
+
+This item does not decide it. The code that follows this spec is an auth path, so every item on it is CRITICAL. A proposal for the implementing items, in order:
+
+1. The alpha-access module (entities, events, states, issuance, redemption, expiry, order) inside an existing package, most likely `packages/auth`, with T-W1–T-W16, T-W21 and T-W22. No new workspace package without its own decision. No runtime dependency.
+2. Abuse limits on the routes, through `TokenBucketService`, with T-W20.
+3. The privacy-map row (W38), export and deletion (W39, W40), with T-W17–T-W19. This item waits for the Q05 answer before any real data is stored.
+
+The routes, their API reference entries and the generated client follow the repo's existing route registry (`packages/api/src/routes.ts`) and are part of step 2.
+
+## 11. What this spec does not do
+
+- It decides no price, plan or payment. Nothing is charged to join, be invited or take part. Bark's fee is 0 bps.
+- It sets no metric target (O6). Metrics M01 and M02 are defined in the alpha-metrics spec.
+- It opens no wave and no waitlist. It sends no invitation. Only Charlie does those things (A14, A10).
+- It adds no code, test, route, store, environment variable, dependency or network call.
+- It makes nothing public. The alpha does not start before the legal answers (A47; 8 Dec evening B9).
+- It touches no wallet, signing, mainnet read or real funds.
