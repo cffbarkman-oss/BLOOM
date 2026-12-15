@@ -110,6 +110,40 @@ mutation(
   "claims check fails",
 );
 
+// 3b. the claims check only reads (ci-19). Its verdict comes from docs/claims.json and the test
+// sources, so --check must leave docs/claims.md byte for byte as it found it: on the real tree, on a
+// corrupted ledger that still fails, and on a stale document. The corrupted ledger also renames its
+// item, so a check that wrote the file again could not leave it unchanged.
+{
+  const generated = "docs/claims.md";
+  const before = read(generated);
+  const record = (name, passed, expect) => results.push({ name, script: "claims.mjs", passed, expect });
+  try {
+    record("claim ledger check leaves docs/claims.md unchanged", run("claims.mjs") === 0 && read(generated) === before,
+      "the real tree passes and --check does not write docs/claims.md");
+    const ledger = read(ledgerPath);
+    const corrupted = JSON.parse(ledger);
+    corrupted.items[0].title = "synthetic renamed item";
+    corrupted.items[0].packages = ["package-that-does-not-exist"];
+    let failing = 0;
+    try {
+      write(ledgerPath, JSON.stringify(corrupted, null, 2) + "\n");
+      failing = run("claims.mjs");
+    } finally {
+      write(ledgerPath, ledger);
+    }
+    record("claim ledger check fails a corrupted ledger without writing", failing !== 0 && read(generated) === before,
+      "claims check fails and docs/claims.md is not rewritten");
+    const stale = before + "synthetic stale line\n";
+    write(generated, stale);
+    run("claims.mjs");
+    record("claim ledger check never heals docs/claims.md", read(generated) === stale,
+      "check mode leaves a stale docs/claims.md as it is; only the generator writes it");
+  } finally {
+    write(generated, before);
+  }
+}
+
 // 3. the map must notice a path that does not exist
 mutation(
   "map references reject a missing document",
