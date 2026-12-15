@@ -138,7 +138,7 @@ Field rows (GoPlus EVM names as observed in SCS and GTX; the live shape is check
 
 | GoPlus field | Slot (§3) | Scope | Mapping |
 | --- | --- | --- | --- |
-| `buy_tax`, `sell_tax`, `transfer_tax` | `buy-tax`, `sell-tax`, `transfer-tax` | `token-contract` at most | §3.2. A `"0"` never fills a tax slot. |
+| `buy_tax`, `sell_tax`, `transfer_tax` | `buy-tax`, `sell-tax`, `transfer-tax` | `token-contract` at most | §3.2, whose rows give the state and reason of each value. A `"0"` never fills a tax slot. |
 | `is_in_dex` | none (qualifier) | provider-label | `"0"` marks every tax field of that response `unknown`, reason `ambiguous`: GoPlus's own docs say no tax is returned then (GTX finding 2). |
 | `dex` (list with `pool_fee`, liquidity) | none | provider-label | Never used for pool identity, liquidity or fee (GTX finding 3, GTX rule 4). Absent: `unknown`, `field-missing` (SCS finding 9). |
 | `lp_holders`, `lp_total_supply` | `lp-lock` per RS §3 | provider-label | Absent: `unknown`, `field-missing` (SCS finding 9). Never "unlocked". |
@@ -170,7 +170,10 @@ Clanker's public API (token list, token record, market data). Four.meme's metada
 
 | Field | Slot | Mapping |
 | --- | --- | --- |
-| `extensions.tax.fees` (`buyTaxRate`, `sellTaxRate`, `percentScale` 1e8) | `buy-tax`, `sell-tax` (corroboration) | `observed`, scope `venue-path`, labelled "Clanker's record". GTX found it equal to the on-chain rate on all 30 tokens read. It never replaces Bark's hook read and is never a consent number (FD §1 rule 5). |
+| `extensions.tax.fees` (`buyTaxRate`, `sellTaxRate`, `percentScale` 1e8), rate above 0 | `buy-tax`, `sell-tax` (corroboration) | `observed`, scope `venue-path`, labelled "Clanker's record". GTX found it equal to the on-chain rate on all 30 tokens read. It never replaces Bark's hook read and is never a consent number (FD §1 rule 5). |
+| `buyTaxRate` or `sellTaxRate` equal to 0 | `buy-tax`, `sell-tax` | `unknown`, `ambiguous`. Only Bark's read sets a tax to 0 (ES-15). The expanded view shows "Clanker's record shows 0, fetched <time>". A sell tax of 0 on a configVersion 31 token is also outside the policy bound (ES-19). |
+| `extensions.tax`, `extensions.tax.fees` or one rate field absent or null (for example a token that is not Clanker v5) | `buy-tax`, `sell-tax` | `unknown`, `field-missing`. The adapter never fills a default. |
+| `percentScale` other than 1e8, or a rate that is not a non-negative integer | `buy-tax`, `sell-tax` | `unknown`, `ambiguous` |
 | `tags.verified` | `source-publication` (expanded view) | Shown only as "Clanker label: \"verified\" (Clanker's own tag; what it checks is not published)". It is never a source-verification badge. SCS finding 5: it disagrees with Sourcify on 13 of 25 tokens, in both directions. |
 | `holders` | `holder-count` | `observed`, basis not published; null: `unknown`, `field-missing` |
 | HTTP 400 "Unsupported chain", any error | `unavailable` | `source-error` |
@@ -218,13 +221,15 @@ GTX found GoPlus right on 0 of 29 Clanker v5 tokens: it reported `sell_tax "0"` 
 | Case | Summary state of the tax slot | Expanded view |
 | --- | --- | --- |
 | Bark venue or token read exists | the Bark read (ES-15, ES-16) | "GoPlus reports sell tax <value>, fetched <time>. GoPlus reads the token contract; this venue charges in <hook or manager>." when the values differ |
-| No Bark read; GoPlus field `""` or absent | `unknown`, `field-missing` | — |
+| No Bark read; GoPlus field `""` or absent | `unknown`, `field-missing` (also when `is_in_dex` is `"0"`) | — |
 | No Bark read; `is_in_dex "0"` | `unknown`, `ambiguous` | GoPlus value with its time |
-| No Bark read; token trades through a Uniswap v4 or Infinity hook pool, or a Four.meme curve | `unknown`, `outside-source-scope` | GoPlus value with its time |
+| No Bark read; GoPlus `"0"`, token trades through a Uniswap v4 or Infinity hook pool, or a Four.meme curve | `unknown`, `outside-source-scope` | GoPlus value with its time |
 | No Bark read; GoPlus `"0"` in any other case | `unknown`, `outside-source-scope` (a `"0"` is at most a token-contract fact; ES-5) | GoPlus value with its time |
 | No Bark read; GoPlus positive value | observed-true for **presence only**, labelled provider warning: "GoPlus reports a sell tax; rate not known." | GoPlus raw value with its time. The rate is not shown as a rate until GoPlus EVM tax units are checked (RS `transfer-fee` row has the same rule for Solana). |
 | GoPlus `code` not 1 | `unavailable`, `source-error` | — |
-| GoPlus and the venue record disagree, no Bark read | `unknown`, `sources-disagree` (RS S-8) | each value with source and time |
+| No Bark read; one provider reports a positive tax and another reports 0 (for example GoPlus positive and Clanker's record 0) | `unknown`, `sources-disagree` (RS S-8) | each value with source and time |
+
+The rows apply top to bottom; the first row that matches gives the GoPlus observation's state and reason. That observation then goes through §4 with every other observation of the slot, and the "Summary state" column is the result when GoPlus is the only provider observation. A Clanker record (§2.7) with a positive rate is in scope and becomes the summary under §4 step 5, as corroboration.
 
 - **ES-21.** A change in a provider's value between two fetches is not evidence that the chain changed. Each fetch is its own observation with its own time. Bark never picks the newer one silently (RS S-8). [GTX finding 2]
 
@@ -253,11 +258,12 @@ Owner, Safe, role, upgrade and halt facts are AW's (§5.5 user text, §4.8 pause
 The summary state of a slot is computed from its observations in this fixed order. The same observations always give the same result. Nothing depends on fetch order or clock.
 
 1. **Terms (ES-14).** On a user-facing surface, drop observations from sources without cleared terms. If none are left and at least one was dropped: `unavailable`, `source-not-cleared`.
-2. **Venue pause.** If AW or RA §3.3 reports an authority pause for the venue, or an A8 decode failure: `unavailable`, `venue-program-changed`, for every slot of that venue. If it reports an upgrade pause: fee and tax slots are `unavailable` with the banner text of FD §1 rule 11; other display slots continue with the banner (D1).
-3. **Reorged or out-of-scope.** Drop observations from blocks no longer canonical (CHN FN-4). Observations whose scope cannot fill the slot (ES-5) move to the expanded view.
+2. **Venue pause.** If AW or RA §3.3 reports an authority pause for the venue, or an A8 decode failure: `unavailable`, `venue-program-changed`, for every slot of that venue. If it reports an upgrade pause: fee and tax slots are `unavailable`, reason `venue-paused` (RA §10), shown with the banner text of FD §1 rule 11; other display slots continue with the banner (D1).
+3. **Reorged or out-of-scope.** Drop observations from blocks no longer canonical (CHN FN-4). An observation whose scope cannot fill the slot (ES-5) never becomes the summary value. It is listed in the expanded view and stays in the resolution as `unknown`, with the reason its field rule gave (§2.5 to §2.7, §3.2), or `outside-source-scope` where the field rule left it `observed`; step 6 counts it. One exception: a positive tax from a `token-contract` source keeps its presence-only observed-true state (§3.2), because a tax in the token's own code is charged on every path, and it takes part in step 5.
 4. **Bark read.** If a `bark-rpc-call` or `bark-rpc-logs` observation in the slot's scope is `observed`, it is the summary (RS S-7). Every other observation that differs is listed in the expanded view (§3.2 first row).
 5. **Provider values.** Otherwise take the `observed` provider observations in scope, after the field rules of §2.5 to §2.7 (which already turn a GoPlus tax `"0"`, a holder count `0` and a synthetic pool id into `unknown`).
-   - If all agree on the value: the summary is that value, labelled with each provider and its age (RS S-11; whether it counts toward coverage is RS Q5).
+   - If all agree on the value: the summary is that value, labelled with each provider and its age (RS S-11; whether it counts toward coverage is RS Q5). A presence-only tax observation (§3.2) agrees with any positive rate; the summary is then the rate.
+   - **Tax slots (ES-15).** A provider value never resolves to observed 0. A provider 0 is already `unknown` by its field rule (§2.5 to §2.7). If one provider reports 0 and another reports a positive tax, the slot is `unknown`, `sources-disagree`, each value listed.
    - If they disagree: `unknown`, `sources-disagree`, each value listed (RS S-8). Never averaged, never the more favourable, never the newer.
 6. **Nothing observed.** If any observation is `unknown`, the slot is `unknown` with the reason of the highest-ranked source in §3.1's order (for non-tax slots: Bark read, then registry, then token-security API, then venue API, then aggregator). Otherwise, if any observation exists, the slot is `unavailable` with the reason of the highest-ranked source. With no observation at all: `unavailable`, `not-integrated`.
 7. **Render check.** Before rendering, a slot that is not observed-false must not produce absence wording (RS S-2; ES-15). This is a check in the view model, not only in the adapter.
@@ -318,7 +324,7 @@ Tax values use the `FeeRate` shape of RA §7.1 (`numerator`, `scale`), never a f
 The code lands in the items listed in §10. Each rule below gets its own offline test with recorded or synthetic fixtures; no test makes a network call. Fixtures recorded from mainnet keep chain, block hash, finality and fetch time (RA §12 rule 8). Test titles must avoid the seed-phrase word counts that the secret scan flags.
 
 1. **No zero from unknown.** A property test feeds every `unknown` and `unavailable` reason through the tax slot resolver and the view model and checks that no "0", "0%", "0 bps", "no tax", "none" or empty value appears (ES-15).
-2. **GoPlus tax on Clanker v5 (lootbank fixture, GTX).** `is_in_dex "0"`, `sell_tax "0"`, no Bark read: summary `unknown`, `ambiguous`. With the Bark hook read of 1%: summary 1% observed at the read block; the expanded view holds the GoPlus line with its scope sentence.
+2. **GoPlus tax on Clanker v5 (lootbank fixture, GTX).** `is_in_dex "0"`, `sell_tax "0"`, no Bark read and no Clanker record: summary `unknown`, `ambiguous`. With the Bark hook read of 1%: summary 1% observed at the read block; the expanded view holds the GoPlus line with its scope sentence.
 3. **GoPlus with third-party pools only (AX1 fixture, GTX).** `is_in_dex "1"`, `dex` lists third-party v4 pools, `sell_tax "0"`, Bark read 1.5%: summary 1.5%; `dex` is used for nothing (no pool id, no liquidity, no fee).
 4. **Empty GoPlus tax (SCS).** `sell_tax ""`: `unknown`, `field-missing`.
 5. **Rate limit (GTX `4029` body).** Every field `unavailable`, `source-error`; never `no-provider-record`.
@@ -337,6 +343,10 @@ The code lands in the items listed in §10. Each rule below gets its own offline
 18. **Resolver determinism (§4).** The same observations in any order give the same summary, reason and expanded list.
 19. **Venue pause.** An AW authority pause makes every slot of the venue `unavailable`, `venue-program-changed`; an upgrade pause leaves display slots with the banner and fee and tax slots unavailable (FD §1 rule 11).
 20. **Clanker anti-snipe (GTX WOMSI fixture).** A read inside the window shows the current surcharge with its block time and the exact-output block (ES-18).
+21. **Clanker record of 0 (ES-15).** No Bark read, Clanker `sellTaxRate` 0: summary `unknown`, `ambiguous`; the render check finds no absence wording. With GoPlus `sell_tax` positive as well: `unknown`, `sources-disagree`.
+22. **Clanker tax absent.** No Bark read, a Clanker record without `extensions.tax`: summary `unknown`, `field-missing`; no default rate is filled.
+23. **Out-of-scope GoPlus tax (§4 step 3).** Each GoPlus row of §3.2 run through the §4 resolver with no other observation gives the state and reason in that row's summary column, including `""` with `is_in_dex "0"` (`field-missing`).
+24. **Upgrade pause reason.** An upgrade pause makes fee and tax slots `unavailable`, `venue-paused`, with the banner.
 
 ## 8. Findings
 
@@ -363,10 +373,10 @@ This is not a money-path question. No fee, price or custody choice depends on it
 
 | Item | What it takes from this spec |
 | --- | --- |
-| `evm-03-data-adapters` (CHN §5.2 #7; the `impl-evm-data-adapters` amendment of SCS and GTX) | §2.5 to §2.7 field mappings, ES-11, ES-12, ES-13, ES-14; tests 3 to 7, 9 to 13, 16, 17 |
+| `evm-03-data-adapters` (CHN §5.2 #7; the `impl-evm-data-adapters` amendment of SCS and GTX) | §2.5 to §2.7 field mappings, ES-11, ES-12, ES-13, ES-14; tests 3 to 7, 9 to 13, 16, 17, 21, 22 |
 | `evm-clanker-v5-tax-read` (GTX proposal) | §3.1 source 1, ES-16 to ES-18; tests 2, 8, 20 |
 | `evm-02-finality-reads` (CHN §5.2 #6) | §2.1, §2.2, ES-6; tests 14, 15 |
-| The token-page model item of RS §5 (R-1 to R-14), extended to EVM | §3.4, §3.5, §4, ES-15; tests 1, 18, 19 |
+| The token-page model item of RS §5 (R-1 to R-14), extended to EVM | §3.4, §3.5, §4, ES-15; tests 1, 18, 19, 23, 24 |
 
 They land in BLOOM `main` (the single trunk since the import), under B8 (one pinned viem package for on-chain reads; the HTTP adapters need no viem, CHN PK-6). Tiers and reviewers are set when each item is queued.
 
