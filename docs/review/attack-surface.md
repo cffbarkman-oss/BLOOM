@@ -1294,6 +1294,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode`, `parse` |
+| [packages/search/src/paste-resolve.ts](../../packages/search/src/paste-resolve.ts) | `URL` |
 | [packages/search/src/search.ts](../../packages/search/src/search.ts) | `text`, `validateDocument` |
 | [packages/search/src/sources.ts](../../packages/search/src/sources.ts) | `JSON.stringify` |
 | [packages/series/src/index.ts](../../packages/series/src/index.ts) | `JSON.parse`, `parseSeries`, `parseTime` |
@@ -1357,6 +1358,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URLSearchParams` |
 | [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `Buffer.from`, `parseOrder` |
 | [packages/venues/src/jupiter-swap.ts](../../packages/venues/src/jupiter-swap.ts) | `BigInt`, `parseQuote` |
+| [packages/venues/src/jupiter.ts](../../packages/venues/src/jupiter.ts) | `parseJupiterToken` |
 | [packages/venues/src/meteora-dlmm.ts](../../packages/venues/src/meteora-dlmm.ts) | `BigInt`, `decodeMeteoraLbPair` |
 | [packages/venues/src/moonshot.ts](../../packages/venues/src/moonshot.ts) | `BigInt`, `decodeMoonshotCurve` |
 | [packages/venues/src/onchain-price.ts](../../packages/venues/src/onchain-price.ts) | `BigInt` |

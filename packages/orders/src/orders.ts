@@ -13,6 +13,13 @@
  * missing value is reported, and never fires, expires or waits. Two v1 rules are refused the same
  * way (exec-03): a buy with a trailing stop (Money 16 A), and a price-dependent order with no
  * maximum price age, which used to fire on a price of any age (H2).
+ *
+ * A price is raw quote units per raw token unit, read from one trade in one pool. So a
+ * price-dependent order records the quote the user consented to: its quote mint, venue and pool
+ * (exec-02, H1). It is decided only on a price from that same quote mint, venue and pool. A price
+ * from any other, or one that does not say where it came from, is refused for the order and
+ * reported: never fired on and never used for a trailing mark. No pool is preferred over another;
+ * the order names its own.
  */
 
 export type Side = "buy" | "sell";
@@ -47,6 +54,14 @@ export interface Order {
   status: OrderStatus;
   /** When set, the keeper maintains a high-water mark and fires on the drawdown. */
   trailing?: { distanceBps: number };
+  /**
+   * The quote the user consented to (exec-02, H1): the quote asset the trigger price is in, and the
+   * venue and pool that quote came from. Required for a price-dependent order (a price trigger or
+   * a trailing stop), which the keeper decides only on a price from this same quote mint, venue
+   * and pool. `venue` uses the indexer's source names (for example "pumpswap"), as the runner's
+   * market snapshot does.
+   */
+  quote?: { quoteMint: string; venue: string; pool: string };
 }
 
 export interface Market {
@@ -58,6 +73,14 @@ export interface Market {
   price?: number;
   priceObservedAt?: number;
   priceSlot?: number;
+  /**
+   * The quote asset, venue and pool of the trade the price came from (exec-02, H1); absent when
+   * the source does not say. A price-dependent order is refused on a price whose quote asset,
+   * venue or pool is absent or differs from the order's own: unknown is never a match.
+   */
+  quoteMint?: string;
+  venue?: string;
+  pool?: string;
   migrationSupport?: "unsupported";
   /** The most recent chain event the keeper observed. */
   lastEvent?: { kind: "migration" | "graduation"; at: number };
@@ -133,8 +156,37 @@ function priceProblem(order: Order, market: Market): {
   return null;
 }
 
+/** The three labels that bind a price to one market, each with the words a reason uses for it. */
+const QUOTE_FIELDS = [["quoteMint", "quote asset"], ["venue", "venue"], ["pool", "pool"]] as const;
+
+/** True when `value` names a quote mint, venue and pool, each as a non-empty string. */
+function isQuoteBinding(value: unknown): value is NonNullable<Order["quote"]> {
+  if (typeof value !== "object" || value === null) return false;
+  const binding = value as Record<string, unknown>;
+  return QUOTE_FIELDS.every(([field]) => typeof binding[field] === "string" && binding[field] !== "");
+}
+
+/**
+ * Why the input's price is not this order's price, or null when it is (exec-02, H1). The input
+ * must name the quote asset, venue and pool of its price, and each must be the order's own: a
+ * missing label is unknown, and unknown is never a match. No pool is preferred over another.
+ */
+function quoteRefusal(order: Order, market: Market): string | null {
+  const bound = order.quote;
+  if (!isQuoteBinding(bound)) return "the order names no quote mint, venue and pool for its price";
+  for (const [field, words] of QUOTE_FIELDS) {
+    const seen = market[field];
+    if (typeof seen !== "string" || seen === "") {
+      return "price " + words + " unknown: the market input does not name the " + words + " of its price";
+    }
+    if (seen !== bound[field]) return "price " + words + " is " + seen + ", not this order's " + words + " " + bound[field];
+  }
+  return null;
+}
+
 export function usablePrice(order: Order, market: Market): market is Market & { price: number } {
   if (mintRefusal(order, market) !== null) return false; // another mint's price is not this order's price
+  if (quoteRefusal(order, market) !== null) return false; // nor is another quote asset's, venue's or pool's
   return priceProblem(order, market) === null;
 }
 
@@ -147,7 +199,9 @@ export function usablePrice(order: Order, market: Market): market is Market & { 
  * two rules that must hold on every tick (exec-03): a buy with a trailing stop is refused, as v1
  * does not support it (Money 16 A, 11 Dec 2026; trailing stops on sells are unchanged), and a
  * price-dependent order (a price trigger or a trailing stop) needs a maximum price age, so the
- * keeper can never fire it on a price of any age (H2). `evaluate` reports a failure as a refusal.
+ * keeper can never fire it on a price of any age (H2). A price-dependent order also needs the
+ * quote mint, venue and pool it was set against, and a quote binding that is set must name all
+ * three (exec-02, H1). `evaluate` reports a failure as a refusal.
  * The rules after that point are creation rules: `tick` reports an invalid trailing distance
  * itself (it keeps the high-water mark of a running stop), and the protective-sell rule is applied
  * when an order is created, not on every tick.
@@ -201,6 +255,15 @@ export function validateOrder(order: Order, boundary: "creation" | "keeper" = "c
   if ((trigger.kind === "price" || order.trailing !== undefined) && order.settings.maxPriceAgeSeconds === undefined) {
     throw new OrderError("price-dependent orders require an explicit maximum price age");
   }
+  // exec-02 H1: a price is in one quote asset's units, from one venue and pool. An order that does
+  // not say which cannot tell its own price from another market's, so it is refused at both
+  // boundaries; an older stored order without the binding is refused and reported by the keeper.
+  if (order.quote !== undefined && !isQuoteBinding(order.quote)) {
+    throw new OrderError("a quote binding must name a quote mint, venue and pool");
+  }
+  if ((trigger.kind === "price" || order.trailing !== undefined) && order.quote === undefined) {
+    throw new OrderError("price-dependent orders require the quote mint, venue and pool they were set against");
+  }
   if (boundary === "keeper") return;
 
   if (order.trailing && (!Number.isInteger(order.trailing.distanceBps) ||
@@ -221,8 +284,13 @@ export function validateOrder(order: Order, boundary: "creation" | "keeper" = "c
  * no valid clock, or whose last event has no valid time, is refused for every order, as an input
  * for another mint is: with a missing `now` an expired order used to fire, and an event with no
  * `at` fired. An order whose own fields cannot be read is refused too, and so is a trailing buy or
- * a price-dependent order with no maximum price age (exec-03). A refusal is reported by `tick`; it
- * is never a fire, an expiry or a silent wait.
+ * a price-dependent order with no maximum price age (exec-03) or with no quote binding (exec-02).
+ * A refusal is reported by `tick`; it is never a fire, an expiry or a silent wait.
+ *
+ * A price-dependent order is refused on a price whose quote asset, venue or pool is not named by
+ * the input or differs from the order's own binding (exec-02, H1): that price is another unit or
+ * another market. Expiry is decided before this, on the clock alone. An input with no price at
+ * all has nothing to attribute, so the order waits on "no-price" as before.
  *
  * A price-dependent order waits without a usable price, and the wait says which fact is missing.
  * A trailing stop is price-dependent whatever its base trigger, so it is held here too: without a
@@ -264,6 +332,10 @@ export function evaluate(order: Order, market: Market): Evaluation {
   }
   if (order.trigger.kind === "price" || order.trailing !== undefined) {
     const problem = priceProblem(order, market);
+    if (problem?.state !== "no-price") {
+      const mismatch = quoteRefusal(order, market);
+      if (mismatch !== null) return { decision: "refuse", reason: mismatch };
+    }
     if (problem !== null) return { decision: "wait", reason: problem.reason, state: problem.state };
   }
 
