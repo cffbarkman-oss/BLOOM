@@ -94,7 +94,6 @@ in the round-3 records:
 | [0012](adr/0012-skip-records.md) | Skip records and STOP taxonomy |
 | [0013](adr/0013-recorded-corpus-lane.md) | Separate recorded corpus lane |
 | [0014](adr/0014-author-split-reviews.md) | Author-split independent review |
-| [0015](adr/0015-open-source-code-adoption.md) | Adopting open-source source code |
 
 ## Current workspace package graph
 
