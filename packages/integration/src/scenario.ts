@@ -43,6 +43,9 @@ export interface ScenarioReport {
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const SYMBOL = "TEST";
 const NOW = 1_700_000_000;
+/** Quote asset of the scenario's trades (native SOL), and their pool: a synthetic label. */
+const QUOTE_MINT = "So11111111111111111111111111111111111111112";
+const POOL = "SYNTHETIC-pool-scenario";
 
 function transaction(
   signature: string,
@@ -79,9 +82,11 @@ export function runScenario(): ScenarioReport {
     return [
       {
         mint: MINT,
+        pool: POOL,
         price,
         baseSize: 100n,
         quoteSize: side === "buy" ? 1_000n : 1_500n,
+        quoteMint: QUOTE_MINT,
         trader,
         side: side as "buy" | "sell",
       },
@@ -127,11 +132,17 @@ export function runScenario(): ScenarioReport {
     settings: { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 }, // exec-03: the keeper refuses a price order with no age limit
     createdAt: NOW,
     status: "open",
+    // exec-02: the quote the order was set against; the stored trades name the same quote mint, venue and pool
+    quote: { quoteMint: QUOTE_MINT, venue: "pumpfun", pool: POOL },
   };
   // The same crossing trigger on another mint: this mint's stored price must not fire it
   // (CLAUDE-execution-003). keeperFired stays ["o-1"] only while the keeper refuses it.
   const otherMint: Order = { ...order, id: "o-other-mint", mint: "So11111111111111111111111111111111111111112" };
-  const ticked = tick([order, otherMint], market, emptyState());
+  // The same trigger set against another pool of this mint, and against another quote asset: the
+  // stored price is neither's (exec-02, H1), so keeperFired stays ["o-1"] only while both are refused.
+  const otherPool: Order = { ...order, id: "o-other-pool", quote: { ...order.quote!, pool: "SYNTHETIC-pool-other" } };
+  const otherQuote: Order = { ...order, id: "o-other-quote", quote: { ...order.quote!, quoteMint: "SYNTHETIC-quote-usdc" } };
+  const ticked = tick([order, otherMint, otherPool, otherQuote], market, emptyState());
 
   // 8. a page from the same store
   const page = pageFromStore(
