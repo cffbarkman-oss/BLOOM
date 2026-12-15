@@ -3,36 +3,51 @@ import { test } from "node:test";
 import { cashbackLamports } from "../src/cashback.js";
 import { CENTI_BPS_PER_WHOLE, cashbackLamportsPrecise, validatePreciseProgram, type PreciseCashbackTier } from "../src/cashback-precise.js";
 
+/** Gross fee, in bps of the trade (axiom-programs.test.ts). */
+const AXIOM_GROSS_TRADE_BPS = 100;
+
+/**
+ * Axiom's cashback tiers in centi-bps. Basis as published: a share of the trade (Wood 0.05% of the
+ * trade is 500 centiBps of it). cashbackLamportsPrecise takes a share of the fee, so each tier is
+ * converted first: fee-basis centiBps = trade-basis centiBps * 10,000 / gross fee in bps of the trade.
+ * Wood becomes 50,000 centiBps, 5% of the fee.
+ */
 const AXIOM_CENTI_BPS = [
-  { name: "Wood", centiBps: 500 },
-  { name: "Bronze", centiBps: 1_000 },
-  { name: "Silver", centiBps: 1_250 },
-  { name: "Gold", centiBps: 1500 },
-  { name: "Platinum", centiBps: 1_750 },
-  { name: "Diamond", centiBps: 2_000 },
-  { name: "Champion", centiBps: 2500 },
-];
+  { name: "Wood", tradeCentiBps: 500 },
+  { name: "Bronze", tradeCentiBps: 1_000 },
+  { name: "Silver", tradeCentiBps: 1_250 },
+  { name: "Gold", tradeCentiBps: 1500 },
+  { name: "Platinum", tradeCentiBps: 1_750 },
+  { name: "Diamond", tradeCentiBps: 2_000 },
+  { name: "Champion", tradeCentiBps: 2500 },
+].map((tier) => ({ ...tier, feeCentiBps: (tier.tradeCentiBps * 10_000) / AXIOM_GROSS_TRADE_BPS }));
 
 test("every Axiom tier is an exact integer in centi-bps", () => {
-  for (const tier of AXIOM_CENTI_BPS) assert.equal(Number.isInteger(tier.centiBps), true, tier.name);
-  assert.equal(AXIOM_CENTI_BPS[6]!.centiBps, 2500);
+  for (const tier of AXIOM_CENTI_BPS) {
+    assert.equal(Number.isInteger(tier.tradeCentiBps), true, tier.name);
+    assert.equal(Number.isInteger(tier.feeCentiBps), true, tier.name);
+  }
+  assert.deepEqual(AXIOM_CENTI_BPS.map((tier) => tier.feeCentiBps), [50_000, 100_000, 125_000, 150_000, 175_000, 200_000, 250_000]);
 });
 
-test("the previously inexpressible tiers now compute exactly", () => {
-  const fee = 10_000_000n; // 0.01 SOL
-  const silver = cashbackLamportsPrecise(fee, { name: "Silver", minVolumeLamports: 0n, cashbackCentiBps: 1_250 });
-  const platinum = cashbackLamportsPrecise(fee, { name: "Platinum", minVolumeLamports: 0n, cashbackCentiBps: 1_750 });
-  // 12.5 bps of 0.01 SOL is 0.0000125 SOL; 17.5 bps is 0.0000175 SOL
-  assert.equal(silver, 12_500n);
-  assert.equal(platinum, 17_500n);
+test("Silver and Platinum compute exactly on the fee basis", () => {
+  const fee = 10_000_000n; // 0.01 SOL, the gross fee on a 1 SOL trade
+  const silver = cashbackLamportsPrecise(fee, { name: "Silver", minVolumeLamports: 0n, cashbackCentiBps: AXIOM_CENTI_BPS[2]!.feeCentiBps });
+  const platinum = cashbackLamportsPrecise(fee, { name: "Platinum", minVolumeLamports: 0n, cashbackCentiBps: AXIOM_CENTI_BPS[4]!.feeCentiBps });
+  // 12.5% of the 0.01 SOL fee is 0.00125 SOL, the published 0.125% of the 1 SOL trade; 17.5% is 0.00175 SOL
+  assert.equal(silver, 1_250_000n);
+  assert.equal(platinum, 1_750_000n);
 });
 
 test("precise and integer models agree wherever the rate is whole", () => {
   const fee = 10_000_000n;
-  for (const tier of AXIOM_CENTI_BPS.filter((entry) => entry.centiBps % 100 === 0)) {
-    const wholeBps = tier.centiBps / 100;
+  const whole = AXIOM_CENTI_BPS.filter((entry) => entry.feeCentiBps % 100 === 0);
+  // on the fee basis every Axiom tier is whole bps, so all seven are compared
+  assert.equal(whole.length, AXIOM_CENTI_BPS.length);
+  for (const tier of whole) {
+    const wholeBps = tier.feeCentiBps / 100;
     const integer = cashbackLamports(fee, { name: tier.name, minVolumeLamports: 0n, cashbackBps: wholeBps });
-    const precise = cashbackLamportsPrecise(fee, { name: tier.name, minVolumeLamports: 0n, cashbackCentiBps: tier.centiBps });
+    const precise = cashbackLamportsPrecise(fee, { name: tier.name, minVolumeLamports: 0n, cashbackCentiBps: tier.feeCentiBps });
     assert.equal(precise, integer, tier.name);
   }
 });
