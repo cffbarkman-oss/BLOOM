@@ -300,15 +300,18 @@ export function selectAffected({ root = process.cwd(), base = "origin/main", hea
     // and each script is a node of its own. A global node reaches every workspace.
     const deps = Object.create(null);
     const why = Object.create(null);
-    const scan = (node, paths, extra, owner) => {
+    const projectOf = target => ownerOf(target.replace(/#.*$/, "") + "/");
+    const addEdges = (node, paths, extra, owner) => {
       const reach = [...extra];
       for (const path of paths) {
         const found = references(runtimeText(path, textOf(path)), ctx);
         if (found.global && !why[node]) why[node] = path + ": " + found.global;
-        reach.push(...found.targets, ...(owner !== null ? relativeTargets(path, textOf(path), ctx, owner) : []));
+        // Code outside test/ that names its own project's files by repository path is prose
+        // (docs, scenario text); its relative imports and reads still count.
+        reach.push(...found.targets.filter(target => !(node.endsWith(SRC) && projectOf(target) === owner)),
+          ...relativeTargets(path, textOf(path), ctx, owner));
       }
-      // A project's code outside test/ that names its own files (docs, scenario prose) adds nothing.
-      deps[node] = reach.filter(target => target !== node && !(node.endsWith(SRC) && ownerOf(target + "/") === owner));
+      deps[node] = reach.filter(target => target !== node);
     };
     const srcFiles = Object.create(null);
     for (const path of files) {
@@ -336,10 +339,10 @@ export function selectAffected({ root = process.cwd(), base = "origin/main", hea
       const { dependencies, devDependencies, peerDependencies, optionalDependencies, ...fields } = manifest;
       const manifestTargets = references(JSON.stringify(fields), ctx);
       if (manifestTargets.global) why[dir + SRC] = dir + "/package.json: " + manifestTargets.global;
-      scan(dir + SRC, srcFiles[dir] ?? [], manifestTargets.targets, dir);
+      addEdges(dir + SRC, srcFiles[dir] ?? [], manifestTargets.targets, dir);
       const tests = testsOf[dir] ?? [];
       for (const path of tests) {
-        if (SCANNED.test(path)) scan(path, [path], [dir + SRC], dir);
+        if (SCANNED.test(path)) addEdges(path, [path], [dir + SRC], dir);
         else deps[path] = [];
       }
       deps[dir + TESTS] = [...tests];
@@ -351,7 +354,7 @@ export function selectAffected({ root = process.cwd(), base = "origin/main", hea
     while (todo.length) {
       const path = todo.pop();
       if (deps[path]) continue;
-      scan(path, [path], [], undefined);
+      addEdges(path, [path], [], undefined);
       for (const target of deps[path]) if (isScript[target] && !deps[target]) todo.push(target);
     }
 
