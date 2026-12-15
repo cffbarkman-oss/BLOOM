@@ -19,6 +19,7 @@ const MAX_SECONDS = 31_536_000; // one year, bounds every window/half-life
 const MAX_COUNT = 1_000_000_000;
 // Bound reference arithmetic like candles.ts; reject over-wide quantities rather than truncate them.
 const MAX_AMOUNT = 10n ** 128n - 1n;
+const MAX_FLOOR_MINTS = 1_000;
 
 export class TrendingInputError extends Error {
   constructor(message: string) {
@@ -44,9 +45,15 @@ export interface TrendingPolicy {
   /** At least 2: one wallet alone never trends. */
   readonly minUniqueBuyers: number;
   readonly minTrades: number;
+  /** Least current effective volume that can trend, raw units per quote mint
+   * (raw units differ per mint). Growth alone is blind to size, so dust volume
+   * would otherwise read as all-new. A mint with no floor here is excluded. */
+  readonly minCurrentEffectiveVolumeQuote: Readonly<Record<string, bigint>>;
 }
 
-/** Reference values for tests and previews, not owner-approved product numbers. */
+/** Reference values for tests and previews, not owner-approved product numbers.
+ * No quote mint has a volume floor here, so this policy alone scores nothing:
+ * a host configures the per-mint floors. */
 export const DEFAULT_TRENDING_POLICY: TrendingPolicy = Object.freeze({
   windowSeconds: 3_600,
   weights: Object.freeze({ volumeGrowth: 1, uniqueBuyers: 1 }),
@@ -54,6 +61,7 @@ export const DEFAULT_TRENDING_POLICY: TrendingPolicy = Object.freeze({
   ageHalfLifeSeconds: 86_400,
   minUniqueBuyers: 3,
   minTrades: 5,
+  minCurrentEffectiveVolumeQuote: Object.freeze({}),
 });
 
 /** Observed volume in one window. Raw quote units, buys and sells, never USD.
@@ -90,7 +98,9 @@ export type TrendingExclusionReason =
   | "no-current-volume"
   | "concentrated-volume"
   | "too-few-unique-buyers"
-  | "too-few-trades";
+  | "too-few-trades"
+  | "unknown-volume-floor"
+  | "too-little-volume";
 
 export interface TrendingComponents {
   /** Current share of both windows' effective volume; 500_000 is flat, 1_000_000 is all new. */
@@ -159,9 +169,19 @@ function optionalAmount(value: unknown): boolean {
   return value === null || (typeof value === "bigint" && value >= 0n && value <= MAX_AMOUNT);
 }
 
+function checkedFloors(value: unknown): Readonly<Record<string, bigint>> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const entries = Object.entries(value);
+  if (entries.length > MAX_FLOOR_MINTS) return null;
+  for (const [mint, floor] of entries)
+    if (!plainText(mint, 128) || typeof floor !== "bigint" || floor < 1n || floor > MAX_AMOUNT) return null;
+  return Object.freeze(Object.fromEntries(entries) as Record<string, bigint>);
+}
+
 function checkedPolicy(policy: TrendingPolicy): TrendingPolicy {
   const weights = policy?.weights;
-  if (!policy || !weights || !whole(policy.windowSeconds, 1, MAX_SECONDS) ||
+  const floors = checkedFloors(policy?.minCurrentEffectiveVolumeQuote);
+  if (!policy || !weights || !floors || !whole(policy.windowSeconds, 1, MAX_SECONDS) ||
       !whole(weights.volumeGrowth, 0, MAX_WEIGHT) || !whole(weights.uniqueBuyers, 0, MAX_WEIGHT) ||
       weights.volumeGrowth + weights.uniqueBuyers === 0 ||
       !whole(policy.buyerSaturation, 1, MAX_COUNT) || !whole(policy.ageHalfLifeSeconds, 1, MAX_SECONDS) ||
@@ -174,6 +194,7 @@ function checkedPolicy(policy: TrendingPolicy): TrendingPolicy {
     ageHalfLifeSeconds: policy.ageHalfLifeSeconds,
     minUniqueBuyers: policy.minUniqueBuyers,
     minTrades: policy.minTrades,
+    minCurrentEffectiveVolumeQuote: floors,
   });
 }
 
@@ -233,6 +254,11 @@ function scoreChecked(stats: TrendingTokenStats, asOf: number, policy: TrendingP
   if (cv !== null && cv > 0n && currentEffective === 0n) reasons.push("concentrated-volume");
   if (current.uniqueBuyers !== null && current.uniqueBuyers < policy.minUniqueBuyers) reasons.push("too-few-unique-buyers");
   if (current.trades !== null && current.trades < policy.minTrades) reasons.push("too-few-trades");
+  if (currentEffective !== null && currentEffective > 0n && current.quoteMint !== null) {
+    const floors = policy.minCurrentEffectiveVolumeQuote;
+    if (!Object.hasOwn(floors, current.quoteMint)) reasons.push("unknown-volume-floor");
+    else if (currentEffective < floors[current.quoteMint]) reasons.push("too-little-volume");
+  }
   if (reasons.length > 0 || firstObservedAt === null || cv === null || pv === null || pl === null ||
       currentEffective === null || current.trades === null || current.uniqueBuyers === null || current.quoteMint === null)
     return { status: "excluded", asset, reasons: Object.freeze(reasons) };
