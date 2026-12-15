@@ -308,6 +308,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/ci-gate-summary.synthetic.test.mjs](../../scripts/ci-gate-summary.synthetic.test.mjs)
 - [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs)
 - [scripts/ci-optional.synthetic.test.mjs](../../scripts/ci-optional.synthetic.test.mjs)
+- [scripts/ci-tier.mjs](../../scripts/ci-tier.mjs)
+- [scripts/ci-tier.synthetic.test.mjs](../../scripts/ci-tier.synthetic.test.mjs)
 - [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs)
 - [scripts/ci-workflow-schema.synthetic.test.mjs](../../scripts/ci-workflow-schema.synthetic.test.mjs)
 - [scripts/claims.mjs](../../scripts/claims.mjs)
@@ -785,6 +787,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `docs/audit/findings.json`, `docs/audit/protected-regions.json` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `../docs/fixtures/recorded-tx.v2.schema.json`, `.recorded.json`, `manifest.recorded.json`, `recorded-tx.v2.schema.json` |
 | [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `.recorded.json` |
+| [scripts/ci-tier.mjs](../../scripts/ci-tier.mjs) | `docs/api-changelog.md`, `docs/api-launchpad.md`, `docs/bark/recon-import/combined-gate-scope.md`, `docs/embed-widget.md`, `docs/env.md`, `docs/frontier-todos.md`, `docs/gates.md`, `docs/lifecycle.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/runbooks/alerts.md`, `docs/serve.md`, `docs/state-of-the-project.md` |
 | [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `dist/gate-summary.json`, `dist/perf-budgets-report.synthetic.json`, `dist/program-drift.json`, `dist/sbom.cdx.json`, `docs/audit/OPEN.md`, `docs/frontier/STATUS.md` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `docs/claims.json`, `docs/claims.md` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `absent.jsonl`, `assets.json`, `bad-risks.json`, `basis.jsonl`, `cache.json`, `card.svg`, `config`, `curve-fixture.json`, `dataset.jsonl`, `dataset.synthetic.json`, `demo.html`, `dex-pairs.json`, `docs/commands.json`, `events.synthetic.jsonl`, `fills.synthetic.jsonl`, `holders-fixture.json`, `holders.json`, `labels.jsonl`, `lag.jsonl`, `launch.json`, `liq-empty-state.json`, `liq-empty.synthetic.json`, `liq-high.synthetic.json`, `liq-low.synthetic.json`, `liq-state.json`, `moderation.synthetic.jsonl`, `no-believe.json`, `no-fills.jsonl`, `no-posts.jsonl`, `no-record.json`, `packages/cli/test/fixtures/believe-record.json`, `packages/venues/test/fixtures/moonshot-curve.json`, `packages/venues/test/fixtures/raydium-launchlab-pool.json`, `page.html`, `posts.jsonl`, `project-events.synthetic.json`, `quotes.json`, `replay.synthetic.jsonl`, `risks.json`, `rules.json` |
@@ -871,7 +874,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/score-signals.mjs](../../scripts/score-signals.mjs) | `labels.jsonl` |
 | [scripts/secret-scan.mjs](../../scripts/secret-scan.mjs) | `../config/secret-scan-allowlist.json`, `config/forbidden-source-allowlist.json`, `config/secret-scan-allowlist.json`, `path.txt` |
 | [scripts/seed.mjs](../../scripts/seed.mjs) | `dataset.synthetic.json` |
-| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/blockers.json`, `docs/claims.json`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json` |
+| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/audit/x.md`, `docs/blockers.json`, `docs/claims.json`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `docs/x.md`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json`, `x.md` |
 | [scripts/serve-args.mjs](../../scripts/serve-args.mjs) | `.bark-data` |
 | [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs) | `docs/serve-flags.json`, `docs/serve-flags.md` |
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `events.jsonl` |
@@ -1396,6 +1399,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `normalize`, `parseApprovals`, `parseRegister` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseJson`, `validateClosedSchema`, `validateFile`, `validateRecordedFixture`, `validateRecordedFixturePath` |
 | [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `JSON.stringify` |
+| [scripts/ci-tier.mjs](../../scripts/ci-tier.mjs) | `JSON.stringify` |
 | [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `JSON.parse`, `parseWorkflowYaml`, `validateWorkflowSchema` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `JSON.parse` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `Buffer.from`, `JSON.parse`, `JSON.stringify`, `normalize` |
