@@ -245,7 +245,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/bags` ([src/index.ts](../packages/bags/src/index.ts))
-  - Declared: `ACCOUNT_DISCRIMINATORS`, `ACCOUNT_SIZES`, `DAMM_V2_POOL_OFFSETS`, `DBC_VIRTUAL_POOL_OFFSETS`, `DammV2InitializationIdentity`, `DammV2Pool`, `DammV2PoolStatus`, `DbcMigrationIdentity`, `DbcVirtualPool`, `INSTRUCTION_DISCRIMINATORS`, `METEORA_DAMM_V2_PROGRAM_ID`, `METEORA_DBC_PROGRAM_ID`, `MeteoraDecodeError`, `MeteoraIdentityInput`, `MeteoraIdentityResult`, `MeteoraInstruction`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDbcMigration`, `decodeDbcVirtualPool`, `identifyMeteoraInstruction`.
+  - Declared: `ACCOUNT_DISCRIMINATORS`, `ACCOUNT_SIZES`, `DAMM_V2_POOL_OFFSETS`, `DBC_VIRTUAL_POOL_OFFSETS`, `DammV2InitializationIdentity`, `DammV2Pool`, `DammV2PoolStatus`, `DbcMigrationIdentity`, `DbcQuotePool`, `DbcVirtualPool`, `INSTRUCTION_DISCRIMINATORS`, `METEORA_DAMM_V2_PROGRAM_ID`, `METEORA_DBC_PROGRAM_ID`, `MeteoraDecodeError`, `MeteoraIdentityInput`, `MeteoraIdentityResult`, `MeteoraInstruction`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDbcMigration`, `decodeDbcQuotePool`, `decodeDbcVirtualPool`, `identifyMeteoraInstruction`.
+  - From [src/dbc-quote.ts](../packages/bags/src/dbc-quote.ts): `DBC_FEE_DENOMINATOR`, `DBC_MAX_CURVE_POINTS`, `DBC_MAX_FEE_NUMERATOR`, `DbcBaseFeeConfig`, `DbcCurvePoint`, `DbcDynamicFeeConfig`, `DbcFeeSplit`, `DbcQuote`, `DbcQuoteConfig`, `DbcQuoteError`, `DbcQuoteErrorCode`, `DbcQuoteRequest`, `DbcQuoteResult`, `quoteDbcExactIn`.
 
 **Frontier stubs / TODOs:** [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (3 markers).
 
