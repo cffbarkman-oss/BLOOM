@@ -1359,6 +1359,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `Buffer.from`, `parseOrder` |
 | [packages/venues/src/jupiter-swap.ts](../../packages/venues/src/jupiter-swap.ts) | `BigInt`, `parseQuote` |
 | [packages/venues/src/jupiter.ts](../../packages/venues/src/jupiter.ts) | `parseJupiterToken` |
+| [packages/venues/src/meteora-dlmm-quote.ts](../../packages/venues/src/meteora-dlmm-quote.ts) | `BigInt`, `decodeDlmmFeeParameters`, `validateFees` |
 | [packages/venues/src/meteora-dlmm.ts](../../packages/venues/src/meteora-dlmm.ts) | `BigInt`, `decodeMeteoraLbPair` |
 | [packages/venues/src/moonshot.ts](../../packages/venues/src/moonshot.ts) | `BigInt`, `decodeMoonshotCurve` |
 | [packages/venues/src/onchain-price.ts](../../packages/venues/src/onchain-price.ts) | `BigInt` |
