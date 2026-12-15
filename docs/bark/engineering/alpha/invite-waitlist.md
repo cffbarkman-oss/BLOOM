@@ -43,7 +43,7 @@ Times are integer Unix seconds (`Number.isSafeInteger`, ≥ 0), as in `packages/
 | **Role** | One of the four pilot roles. | closed enum: `experienced-trader`, `beginner`, `creator`, `community-organizer`. | A participant has exactly one role, chosen when they join or are invited (A9). The role is self-declared, never inferred from wallet data (6 Dec #4). |
 | **Wave** | One cohort step. | `waveId` (1, 2, 3), `seatTarget` (15, 30, 60), `roleTargets{role: n}`, `status`: `planned`, `open`, `closed`, `openedBy`, `openedAt`, `reason`. | Only Charlie opens or closes a wave (A14). At most one wave is `open`. Each wave's `seatTarget` and `roleTargets` are at least those of the wave before it. |
 | **Person** | One human in the alpha's books. | `personId` (random, opaque), `role`, `contactRef` (section 7). | One person counts once in the cumulative total, ever (A6). A person who leaves and comes back is the same `personId` while their contact is kept. After deletion or retention expiry this cannot be matched yet (W40; QW-10). |
-| **Waitlist entry** | A person's request for a place. | `entryId`, `personId`, `role`, `joinedAt`, `confirmedAt` or none, `state` (section 2.2). | Joining grants nothing (A12). An entry holds no wallet address, no Pro interest, no survey answer and no free text (K1; W35). |
+| **Waitlist entry** | A person's request for a place. | `entryId`, `personId`, `role`, `confirmedAt` or none, `state` (section 2.2). There is no separate join-time field: `confirmedAt` is the only time the order uses (W15). | Joining grants nothing (A12). An entry holds no wallet address, no Pro interest, no survey answer and no free text (K1; W35). |
 | **Invitation** | One place offered to one named person for one role in one wave. | `inviteId`, `codeHash`, `codePrefix`, `personId`, `role`, `waveId`, `issuedBy`, `issuedAt`, `expiresAt`, `source`: `direct` (wave 1) or `waitlist` (with `entryId`), `outOfOrderReason` or none, `state` (section 2.3). | Single use (A11). Issued only by Charlie or a person Charlie named (A10). |
 | **Access record** | The person's access to the alpha. | `personId`, `state` (section 2.1), `noticeVersion` agreed, history of events with `actor`, `at`, `reason`. | Four access states (A23). Every change records who, when and why (A23). |
 | **Access event** | One append-only change. | `eventId`, `at`, `kind`, `personId` or scope, `actor` (account id, or `system` for expiry and automatic gates), `reason`, previous event hash. | The hash chain makes a gap or an edit visible. [engineering: same as `entitlements/README.md` §5] |
@@ -56,14 +56,16 @@ A person is in exactly one **waitlist state** (or has no entry), at most one **l
 
 | Shown status | Derived from | What the person may do |
 | --- | --- | --- |
-| You left | access `removed` with cause `left` | Join the waitlist again when it is open (W10), or accept a new invitation (W41). Ask for a copy or deletion of their data (W39). No appeal text: leaving is not a penalty (QW-7). |
-| Removed | access `removed` with any other cause | Read the reason and how to appeal (A30). Ask for a copy or deletion of their data (W39). |
+| Removed | access `removed` with any cause other than `left` | Read the reason and how to appeal (A30). Ask for a copy or deletion of their data (W39). |
 | Paused | access `paused` | Same as removed, plus see the pause scope. Their own wallet keeps working outside Bark (A26). |
 | Active | access `active` | Use the alpha. Leave at any time (A29). |
 | Invited | a live invitation (`issued`, not expired) | Redeem it, or let it expire. |
 | On the waitlist | entry `waiting` with `confirmedAt` set | Withdraw. Nothing else. It grants nothing (A12). |
 | Confirm your contact | entry `waiting` without `confirmedAt` | Confirm, or let it lapse (W13). |
+| You left | access `removed` with cause `left` | Join the waitlist again when it is open (W10), or accept a new invitation (W41). Ask for a copy or deletion of their data (W39). No appeal text: leaving is not a penalty (QW-7). |
 | Not on the list | none of the above | Join the waitlist when it is open (W10). |
+
+A live invitation or a `waiting` entry always outranks a `left` access record, because only `invite-issued` moves that record (section 2.1). A leaver who joins the waitlist again therefore sees "Confirm your contact" until they confirm, then "On the waitlist", and never a "You left" line that hides a pending confirmation (W13).
 
 The shown status never contains a number of places, a queue position, a date or a promise (W36; QW-6).
 
@@ -110,7 +112,7 @@ The notice: when the notice version changes, an `active` person stays `active`, 
 - **W3.** The issuer sets `expiresAt`. It must be later than `issuedAt` and at most `issuedAt + maxInviteSeconds`. The default is 7 days and the maximum is 30 days. Both are named constants in reviewed source. [rests on: A11 (issuer sets the expiry); the default and maximum are proposal QW-5]
 - **W4.** Issuing is refused with `wave-not-open` unless the invitation's wave is `open`. [rests on: A14]
 - **W5.** Issuing is refused with `seats-full` when it would make `seatsHeld` larger than the open wave's `seatTarget`. `seatsHeld` counts live invitations plus `active` and `paused` people (section 5.1). This cap is never overridden. [rests on: A6, A29; how a seat is counted is proposal QW-1]
-- **W6.** Issuing for a role whose `need` (section 5.1) is 0 or less is allowed only with a written `outOfOrderReason`, and only for `owner`. The same applies to skipping an earlier entry in the suggested order (section 5). [rests on: 10 Dec Q16 B; A13]
+- **W6.** Every invitation passes the in-order check of W28 when it is issued. An invitation that fails it is allowed only for `owner` and only with a written `outOfOrderReason`; otherwise issuing is refused with `out-of-order` and nothing is written. [rests on: 10 Dec Q16 B; A13]
 - **W7.** The invitation code:
   - is 24 random bytes from `node:crypto` `randomBytes`, base64url, behind a fixed recognisable prefix that differs from the API key prefix `bk_`;
   - is returned only in the issuing call's result and delivered only to the person's confirmed contact;
@@ -118,7 +120,7 @@ The notice: when the notice version changes, an `active` person stays `active`, 
 
   The code never appears in a log, an event, an error or a metric. [engineering: `packages/auth/src/keys.ts` decisions 1–3]
 - **W8.** Issuing never asks for, reads or stores a wallet address, a payment, a token holding or a signature. An invitation grants no trading authority and no API key scope. [rests on: VISION principles ("a wallet connection grants no trading authority"); A16; 9 Dec C5]
-- **W9.** In wave 1 every invitation has `source: direct`, because there is no waitlist yet. From wave 2, an invitation may have either source. A `direct` invitation in wave 2 or later counts as out of order and needs a reason (W6). [rests on: A10, A12]
+- **W9.** In wave 1 every invitation has `source: direct`, because there is no waitlist yet. From wave 2, an invitation may have either source. A `direct` invitation in wave 2 or later fails the in-order check (W28) and needs `owner` and a reason (W6). [rests on: A10, A12]
 - **W41.** A person whose access is `removed` with cause `left` may be invited again, from a new waitlist entry or directly. The invitation follows W1–W9 and takes a seat like any other (W5). It moves the access record from `removed` (cause `left`) to `invited` (section 2.1). The person keeps their `personId` while their contact is kept (W40), so `cumulativePeople` does not change when they become `active` again. A person removed for any other cause is refused with `invalid-transition`; only `restored` ends that removal. [rests on: A6 ("a returning person never counts twice"); A29; that a leaver may be invited again is proposal QW-9]
 
 ## 4. Joining the waitlist and redeeming an invitation
@@ -129,8 +131,8 @@ The notice: when the notice version changes, an `active` person stays `active`, 
 - **W11.** A join needs a role and a contact detail, and nothing else. No wallet, no social handle, no referral code, no payment, no free text. [rests on: K1; 6 Dec #4; A12]
 - **W12.** A join creates an unconfirmed entry and sends a single-use confirmation to the contact. The confirmation follows the `TelegramBindingStore` pattern: one pending challenge per contact, consumed on use, replaced on reissue. Its TTL is 24 hours. [engineering: `packages/auth/src/telegram-binding.ts:28-70`]
 - **W13.** An entry that is not confirmed within the TTL becomes `lapsed`. It has no place in the order and is not counted in M02. [engineering]
-- **W14.** One normalized contact holds at most one `waiting` entry. A second join with the same contact returns the existing entry unchanged, keeping its `joinedAt`, without saying whether it existed. [engineering: dedupe; no enumeration]
-- **W15.** `joinedAt` is the confirmation time, not the first submit. An unconfirmed submit does not reserve a place in the order. [engineering: a bulk of unconfirmed joins cannot push real people back]
+- **W14.** One normalized contact holds at most one `waiting` entry. A second join with the same contact leaves the existing entry unchanged (a confirmed entry keeps its `confirmedAt`; an unconfirmed one stays unconfirmed) and answers without saying whether it existed. [engineering: dedupe; no enumeration]
+- **W15.** The "join time" of Q16 B is `confirmedAt`, the time the contact was confirmed, not the first submit. An unconfirmed entry has no `confirmedAt` and no place in the order, so an unconfirmed submit reserves nothing. The W13 TTL counts from the `at` of the join event, which is never used for ordering. [engineering: a bulk of unconfirmed joins cannot push real people back]
 
 ### 4.2 Redeeming
 
@@ -158,7 +160,7 @@ The notice: when the notice version changes, an `active` person stays `active`, 
 ### 4.3 Expiry
 
 - **W23.** An invitation is expired when `now ≥ expiresAt`. Every read derives this from the clock. A missed expiry job can never keep a code alive. The `invite-expired` event is written on the first read after expiry, or by a sweep, whichever comes first. Both write the same event once. [engineering]
-- **W24.** When an invitation from the waitlist expires or is revoked, the person may join again. The new entry gets a new `joinedAt`, so it goes to the back of their role's order. [proposal: QW-8]
+- **W24.** When an invitation from the waitlist expires or is revoked, the person may join again. The new entry gets a new `confirmedAt` when confirmed, so it goes to the back of their role's order. [proposal: QW-8]
 - **W25.** An invitation's expiry is never extended. The issuer revokes it and issues a new one, which follows W3–W6 again. [engineering: one record, one expiry]
 
 ## 5. Waitlist order (no paid skipping)
@@ -181,15 +183,20 @@ The default `roleTargets` come from the approved mix of 30 traders, 15 beginners
 
 ### 5.2 The suggested order
 
-- **W26.** The suggested order of confirmed `waiting` entries is: first every entry whose role has `need > 0`, then every other entry. Inside each group, entries are ordered by `joinedAt`, then by `entryId`. [rests on: 10 Dec Q16 B "The role the cohort still needs comes first, then join time"; the `entryId` tie-break is engineering]
-- **W27.** The order function takes **only** `role`, `joinedAt`, `entryId` and the per-role `need`. Its input type has no other field, so a caller cannot pass anything else. Nothing else can move a person up the waitlist:
+- **W26.** The suggested order covers the **invitable** entries: confirmed `waiting` entries whose person could be invited now under section 2.1, that is, a person with no access record or with access `removed` with cause `left` (W41). An entry whose person has a live invitation, is `active` or `paused`, or is removed for any other cause is left out of the order. Its join still answers exactly like any other join (W14), so a join cannot tell anyone who is a member. The order is: first every invitable entry whose role has `need > 0`, then every other invitable entry. Inside each group, entries are ordered by `confirmedAt`, then by `entryId`. [rests on: 10 Dec Q16 B "The role the cohort still needs comes first, then join time"; the `entryId` tie-break and the invitable filter are engineering]
+- **W27.** The order function takes **only** `role`, `confirmedAt`, `entryId` and the per-role `need`. The invitable filter of W26 runs before it, on access states only. Its input type has no other field, so a caller cannot pass anything else. Nothing else can move a person up the waitlist:
   - payment, a plan, Pro interest (K1) or a willingness-to-pay answer;
   - wallet balance, token holdings or trading history;
   - follower counts, referrals, or who the person knows;
   - how often they joined, how fast they clicked, or the region they are in.
 
   [rests on: K1 ("the alpha waitlist stays access-only"); 9 Dec C2, C5; A28; 6 Dec #18]
-- **W28.** The order is a suggestion for a human issuer. Admitting anyone in a different order is an out-of-order admission. Only `owner` may do it, with a written reason that is logged (W6). A reason never cites a payment, a plan, a promise of promotion or a relationship to a token. Reviewers check out-of-order reasons in the access log. [rests on: 10 Dec Q16 B; A13; 9 Dec C6 (no paid ranking)]
+- **W28.** The order is a suggestion for a human issuer, and the code enforces it with one **in-order check** at every issuance. An invitation is **in order** only when all of these hold:
+  1. its `source` is `waitlist`, or its `source` is `direct` and its wave is wave 1 (W9);
+  2. its role has `need > 0` (section 5.1);
+  3. for `source: waitlist`, its entry is the **first invitable entry of that role** in the W26 order.
+
+  The check is computed at the moment of issuance, from the store's current state, inside the same serialized store operation that writes `invite-issued`. Each issuance in a batch is its own check, so the order and every `need` already reflect the invitations issued before it. Point 3 compares entries of the same role only: an issuer may pick any role with `need > 0`, but inside that role must take the entry that has waited longest. An invitation that is not in order is an out-of-order admission: `named-issuer` is refused with `out-of-order`, with or without a reason; `owner` is refused with `out-of-order` without a reason and succeeds with one. In every refusal nothing is written. On success the reason is stored in `outOfOrderReason` on the invitation and its `invite-issued` event, and so it is in the access log. A reason never cites a payment, a plan, a promise of promotion or a relationship to a token. Reviewers check out-of-order reasons in the access log. [rests on: 10 Dec Q16 B; A13; 9 Dec C6 (no paid ranking); the per-role comparison and the per-issuance recomputation are engineering]
 - **W29.** The order is deterministic. The same entries and needs always give the same order, whatever order the store returns them in. [engineering]
 
 ## 6. Abuse limits
@@ -244,13 +251,13 @@ The implementing item writes these tests. Its first test (T-W1) fails on `main` 
 | T-W5 | W1, A35 | Issue, unpause and restore as `participant`, as `system`, and as an unknown actor. | `not-allowed`, nothing written. |
 | T-W6 | W4, W5 | Wave closed. Then the wave open with `seatsHeld = seatTarget`. | `wave-not-open`, then `seats-full`, even for `owner` with a reason. |
 | T-W7 | W6, W28 | Issue for a role with `need = 0`, without and with a reason, as `named-issuer` and as `owner`. | Only `owner` with a reason succeeds, and the reason is in the event. |
-| T-W8 | W26, W29 | A fixed set of entries across roles and needs, fed in three different store orders. | The same order each time: needed roles first, then `joinedAt`, then `entryId`. |
+| T-W8 | W26, W29 | A fixed set of entries across roles and needs, fed in three different store orders. | The same order each time: needed roles first, then `confirmedAt`, then `entryId`. Entries of `active`, `paused`, invited or conduct-removed people are not in it (W26). |
 | T-W9 | W27 | The same entries, with extra fields (Pro interest, a WTP arm, a wallet balance, a plan) added by a cast. | The order is unchanged. The type check rejects the extra fields without the cast. |
 | T-W10 | W16 | Matrix missing, `deny`, `review-required` and `permit` for the alpha service and adult tier. | Only `permit` redeems. Every other case is `not-eligible-yet` and writes no access change. |
 | T-W11 | W16, A21 | Redeem without agreeing to the current notice. Then change the notice version for an `active` person. | No redemption. Then sessions are refused with `notice-not-agreed` and the state stays `active`. |
 | T-W12 | W17 | Redeem with the right code but no contact confirmation, then with a wrong confirmation, five times. | Refused each time. After the fifth failure the invitation is `revoked` (W31). |
 | T-W13 | W18, W21 | Malformed codes (wrong prefix, padding, whitespace, wrong length), an unknown well-formed code, a revoked code. | `malformed` for the first set. `not-valid` for the unknown and the revoked code, with the same answer shape. |
-| T-W14 | W12–W15 | Join twice with one contact. Join without confirming past the TTL. | One entry, same `joinedAt`. The unconfirmed one is `lapsed`, not in the order and not counted. |
+| T-W14 | W12–W15 | Join twice with one contact, (a) before confirming and (b) after confirming. Join without confirming past the TTL. | One entry each time, unchanged by the second join, with the same answer shape whether or not it existed: in (a) it is still unconfirmed and has no `confirmedAt`; in (b) it keeps its `confirmedAt`. The entry that is never confirmed is `lapsed`, not in the order and not counted. |
 | T-W15 | W10 | Join while the waitlist is closed. | `waitlist-closed`. Nothing is written and no confirmation is sent. |
 | T-W16 | section 2.1 | Every pair of (state, event) not in the table, including `restored` from `removed` with cause `left` and `invite-issued` from `removed` with any other cause. | `invalid-transition`. Nothing is written. |
 | T-W17 | W5, A29, section 5.1 | Wave 1 full. One person leaves, then a new person is invited. | `seatsHeld` drops by one on the leave. The invitation succeeds. `cumulativePeople` is 16 and never drops. |
@@ -259,7 +266,8 @@ The implementing item writes these tests. Its first test (T-W1) fails on `main` 
 | T-W20 | W30, W33 | Exceed each budget in section 6. | `rate-limited` with a retry time. No entry, event or confirmation. No person's state changes. |
 | T-W21 | W34 | A messaging room invitation id presented as an alpha code, and the other way round. | Refused both ways. |
 | T-W22 | section 1 | Replay the event log into a fresh store. Then remove one event from the middle. | The replay gives the same states. The removal fails the hash chain check. |
-| T-W23 | W41, section 2, section 2.1 | An `active` person leaves. Then an issuer invites them again and they redeem. Separately, an issuer tries to invite a person removed for conduct. | After leaving, the shown status is "You left", with no appeal text. The new invitation and the redemption succeed for the same `personId`, and `cumulativePeople` does not change. The invitation for the conduct-removed person is refused with `invalid-transition` and nothing is written. |
+| T-W23 | W41, W13, section 2, section 2.1 | An `active` person leaves. Then an issuer invites them again and they redeem. Separately, a second person leaves, joins the waitlist again and does not confirm, then confirms. Separately, an issuer tries to invite a person removed for conduct. | After leaving, the shown status is "You left", with no appeal text. The new invitation and the redemption succeed for the same `personId`, and `cumulativePeople` does not change. The second person's status is "Confirm your contact" until they confirm, then "On the waitlist", never "You left" while the entry is `waiting`. The invitation for the conduct-removed person is refused with `invalid-transition` and nothing is written. |
+| T-W24 | W6, W26, W28 | Wave 2 open, role `beginner` with `need = 2`, two invitable confirmed `beginner` entries E1 and E2 (E1 confirmed earlier), and one `creator` entry confirmed before both with `need > 0`. (a) `named-issuer` invites E2 while E1 is `waiting`, without and with a reason. (b) `owner` invites E2 without a reason, then with one. (c) On a fresh store, `named-issuer` invites E1, then E2, in one batch, then a third `beginner` entry E3. (d) `named-issuer` invites E1 while the earlier `creator` entry is `waiting`. (e) An `active` person's stray `beginner` entry confirmed before E1; `named-issuer` invites E1. (f) A `direct` invitation in wave 2 by `named-issuer`. | (a) `out-of-order` both times; nothing is written. (b) `out-of-order` without a reason, nothing written; then success, with the reason in `outOfOrderReason`, in the `invite-issued` event and in the access log. (c) E1 and E2 succeed, because the check is recomputed after E1's issuance; E3 is `out-of-order`, because `need` is now 0. (d) Success: each role is compared on its own. (e) Success: the stray entry is not in the order. (f) `out-of-order`; nothing is written. |
 
 ## 9. Open questions for Charlie
 
@@ -282,7 +290,7 @@ None of these is about a price. Pricing is not decided here (9 Dec C2; 10 Dec Mo
 
 This item does not decide it. The code that follows this spec is an auth path, so every item on it is CRITICAL. A proposal for the implementing items, in order:
 
-1. The alpha-access module (entities, events, states, issuance, redemption, expiry, order) inside an existing package, most likely `packages/auth`, with T-W1–T-W16, T-W21, T-W22 and T-W23. No new workspace package without its own decision. No runtime dependency.
+1. The alpha-access module (entities, events, states, issuance, redemption, expiry, order) inside an existing package, most likely `packages/auth`, with T-W1–T-W16 and T-W21–T-W24. No new workspace package without its own decision. No runtime dependency.
 2. Abuse limits on the routes, through `TokenBucketService`, with T-W20.
 3. The privacy-map row (W38), export and deletion (W39, W40), with T-W17–T-W19. This item waits for the Q05 answer before any real data is stored.
 
