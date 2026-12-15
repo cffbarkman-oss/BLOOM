@@ -1353,7 +1353,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/bonkswap.ts](../../packages/venues/src/bonkswap.ts) | `BigInt`, `decodeBonkswapPool` |
 | [packages/venues/src/boop.ts](../../packages/venues/src/boop.ts) | `BigInt`, `decodeBoopBondingCurve` |
 | [packages/venues/src/dexscreener-pairs.ts](../../packages/venues/src/dexscreener-pairs.ts) | `parseDexScreenerPairs` |
-| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
+| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `decode`, `decodeGoPlusTokenSecurity`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URLSearchParams` |
 | [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `Buffer.from`, `parseOrder` |
