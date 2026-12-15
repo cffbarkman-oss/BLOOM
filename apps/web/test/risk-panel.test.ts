@@ -107,7 +107,7 @@ test("labels, sources and the caption pass the same wording screen", () => {
   assert.match(html, /Time unknown/);
 });
 
-test("the panel renders every fact row of the synthetic example in order", () => {
+test("the panel renders each synthetic example fact row in order", () => {
   const html = panel(riskExample.facts, "Synthetic token risk facts");
   const cells = body(html);
   const states = [...cells.matchAll(/<tr data-state="([a-z]+)">/g)].map(match => match[1]);
@@ -127,7 +127,7 @@ test("the panel renders every fact row of the synthetic example in order", () =>
   assert.match(html, /<caption>Synthetic token risk facts<\/caption>/);
 });
 
-test("the synthetic example is labelled as unbound and shows only on a selected project screen", () => {
+test("the synthetic example is labelled as unbound and shows only on the project screen", () => {
   assert.equal(riskExample.synthetic, true);
   const example = renderToStaticMarkup(createElement(RiskExample, {project: "Copper Finch"}));
   assert.match(example, /Synthetic example · Test profile · Not read from Copper Finch\. No token or chain read\./);
@@ -140,7 +140,7 @@ test("the synthetic example is labelled as unbound and shows only on a selected 
   }
 });
 
-test("an empty fact list reads as unknown, not as a clean result", () => {
+test("an empty fact list reads as unknown and never as a clean result", () => {
   const html = panel([]);
   assert.equal(html, "<p><strong>Risk facts unknown</strong> · no risk fact was read</p>");
 });
