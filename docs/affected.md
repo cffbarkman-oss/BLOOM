@@ -103,10 +103,12 @@ A node is **global**, reaching every workspace, when its text walks or names
 workspaces at run time: a bare `"packages"` or `"apps"` literal, a templated
 `packages/${...}` or `../${...}` path, `packages/*`, an unnamed `"@bark/" + x`
 specifier, or running `git`, `npm` or `npx`. Global nodes and everything that
-reaches them are always selected. On 15 Dec 2026 that is the tests of `cli`
-(whose `src/operator-doctor.ts` runs git), `eval`, `frontier-gates`, `indexer`,
-`integration`, `pnl`, `frontier-reconcile`, `harness` and about twelve root
-script tests (`--explain` lists them).
+reaches them are always selected. On 15 Dec 2026 (main at `16be9203`) that
+floor is the tests of `cli` (its `src/operator-doctor.ts` runs git), `eval`,
+`frontier-gates`, `frontier-reconcile`, `indexer`, `integration` and `pnl`,
+plus four root script tests (`gate-mutations`, `slo`, `ops-status-metrics`,
+`frontier/corpus-lane.recorded`): 12 of 84 entries. `--explain` names the
+file and the text that makes each node global.
 
 ## Limits
 
