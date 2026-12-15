@@ -138,6 +138,53 @@ test("deletions and renames count on both sides", t => {
   assert.deepEqual(selected(selectAffected({ root, base: "base" })), ["b", "c", "d", "e"]);
 });
 
+// Moves the base branch to a commit holding `files`, so the next change is measured from there.
+function setUp(root, files) {
+  change(root, files);
+  git(root, "branch", "-f", "base", "HEAD");
+}
+
+test("a parent path completed by a concatenation is global", t => {
+  const root = synthetic();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  setUp(root, { "packages/d/test/d.test.ts": 'for (const module of ["b/dist/src/index.js"]) {\n' +
+    '  await import(new URL("../../../" + module, import.meta.url).href);\n}\n' });
+  // Even a change d's test cannot reach by name selects it.
+  assert.deepEqual(selected(change(root, { "packages/c/src/index.ts": "export const c = 6;\n" })), ["c", "d", "e"]);
+  assert.match(JSON.stringify(selectAffected({ root, base: "base", explain: true }).graph.globals), /d\.test\.ts: \\"\.\.\/\.\.\/\.\.\/\\" \+/);
+});
+
+test("a string starting with a sibling folder name reaches it", t => {
+  const root = synthetic();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  setUp(root, { "packages/d/test/d.test.ts": 'import { join } from "node:path";\nimport { fileURLToPath } from "node:url";\n' +
+    'const packages = fileURLToPath(new URL("../../../", import.meta.url));\nawait import(join(packages, "b/dist/src/index.js"));\n' });
+  assert.deepEqual(selected(change(root, { "packages/b/src/index.ts": 'import { a } from "@bark/a";\nexport const b = a + 2;\n' })), ["b", "c", "d", "e"]);
+  git(root, "branch", "-f", "base", "HEAD");
+  assert.deepEqual(selected(change(root, { "packages/c/src/index.ts": "export const c = 7;\n" })), ["c", "e"]);
+});
+
+test("a test file relative path also resolves from its compiled copy", t => {
+  const root = synthetic();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  // dist/test/fixture.js reads test/data.json; c imports that fixture.
+  setUp(root, { "packages/b/test/fixture.ts": 'import { readFileSync } from "node:fs";\n' +
+    'export const fixture = JSON.parse(readFileSync(new URL("../../test/data.json", import.meta.url), "utf8"));\n',
+  "packages/b/test/data.json": "2\n" });
+  assert.deepEqual(selected(change(root, { "packages/b/test/data.json": "3\n" })), ["b", "c", "e"]);
+});
+
+test("the members of a dependency cycle select each other", t => {
+  const root = synthetic();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  // c <-> d at run time.
+  setUp(root, { "packages/c/src/index.ts": 'import { b } from "@bark/b";\nimport "@bark/d";\nexport const c = b + 1;\n',
+    "packages/d/src/index.ts": 'import { c } from "@bark/c";\nexport const d = c;\n' });
+  assert.deepEqual(selected(change(root, { "packages/d/src/index.ts": 'import { c } from "@bark/c";\nexport const d = c + 1;\n' })), ["c", "d", "e"]);
+  git(root, "branch", "-f", "base", "HEAD");
+  assert.deepEqual(selected(change(root, { "packages/c/src/index.ts": 'import "@bark/b";\nimport "@bark/d";\nexport const c = 2;\n' })), ["c", "d", "e"]);
+});
+
 test("the json output and the human line", t => {
   const root = synthetic();
   t.after(() => rmSync(root, { recursive: true, force: true }));

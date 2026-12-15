@@ -125,8 +125,9 @@ function projectTargets(dir, rest, ctx, computedImport) {
 }
 
 // A bare "packages" or "apps" literal, a templated workspace path, an unnamed @bark/ import, a
-// templated parent path, or running git, npm or npx.
-const DYNAMIC = /["'`](?:packages|apps)["'`]|\b(?:packages|apps)\/(?:["'`]|\$\{|\*)|@bark\/(?![a-z0-9])|\.\.\/\$\{|["'`](?:git|npm|npx)["'`]/;
+// templated parent path, a parent path that a concatenation completes ("../../" + name), or
+// running git, npm or npx.
+const DYNAMIC = /["'`](?:packages|apps)["'`]|\b(?:packages|apps)\/(?:["'`]|\$\{|\*)|@bark\/(?![a-z0-9])|\.\.\/\$\{|["'`](?:\.\.\/)+["'`]\s*\+|["'`](?:git|npm|npx)["'`]/;
 
 /** import() or require() of anything but a literal path (alone or in new URL(..., import.meta.url)). */
 function hasComputedImport(text) {
@@ -168,6 +169,12 @@ export function references(text, ctx) {
     reach(ctx.projects.filter(dir => posix.basename(dir) === match[1]),
       ctx.projects.filter(dir => posix.basename(dir).startsWith(match[1])), match[2], match[3]);
   }
+  // A string that starts with a project's folder name and goes on into it
+  // ("frontier-solana/dist/src/x.js"), as joined onto a parent path at run time.
+  if (text.includes("/")) for (const match of text.matchAll(/["'`]([a-z0-9][a-z0-9-]*)(?=(\/[\w./-]*)(.{0,3}))/gs)) {
+    const exact = ctx.projects.filter(dir => posix.basename(dir) === match[1]);
+    if (exact.length) reach(exact, [], match[2], match[3]);
+  }
   if (text.includes("scripts/")) for (const match of text.matchAll(/(?<![\w.-])scripts\/([\w./-]*)/g)) {
     const path = ("scripts/" + match[1]).replace(/\.+$/, "");
     // An exact file, or every script under a directory or name prefix.
@@ -178,8 +185,8 @@ export function references(text, ctx) {
 
 /**
  * Relative module and file paths, resolved against the file's own folder. In a script they may
- * point anywhere; in a project file only targets inside the same project are taken (compiled
- * output sits one level deeper, so paths that leave the project are left to references()).
+ * point anywhere; in a project file only targets inside the same project are taken, from the
+ * source file and from its compiled copy (paths that leave the project are left to references()).
  */
 function relativeTargets(path, text, ctx, owner) {
   const reached = [];
@@ -188,7 +195,14 @@ function relativeTargets(path, text, ctx, owner) {
     const target = posix.normalize(posix.join(posix.dirname(path), match[1])).replace(/\/$/, "");
     const dir = ctx.ownerOf(target + "/");
     if (owner !== undefined) {
-      if (dir === owner) reached.push(...projectTargets(dir, target.slice(dir.length), ctx, computedImport));
+      // Compiled code runs from <dir>/dist/<same path>, one level deeper, so a code file's path is
+      // resolved from there too ("../../test/x.json" in test/a.ts reads test/x.json).
+      // A path that stays inside dist/ names compiled output: read it as the source path.
+      const built = CODE_EXT.test(path) && posix.normalize(posix.join(posix.dirname(owner + "/dist" + path.slice(owner.length)), match[1]))
+        .replace(/\/$/, "").replace(owner + "/dist/", owner + "/");
+      for (const at of built ? [target, built] : [target]) {
+        if (ctx.ownerOf(at + "/") === owner) reached.push(...projectTargets(owner, at.slice(owner.length), ctx, computedImport));
+      }
     } else if (ctx.isScript[target]) reached.push(target);
     else if (dir) reached.push(...projectTargets(dir, target.slice(dir.length), ctx, computedImport));
     // Any other folder beside or above a script is read as a whole: every script under it.

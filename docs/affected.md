@@ -71,8 +71,9 @@ renamed-away test file changes `<dir>#test`. The selection is every node that
 reaches a changed node or a global node (reverse-transitive closure). A test
 entry runs when its `<dir>` node or its script node is selected.
 
-Edges come from the code, because every runtime use of another workspace has
-to name it:
+Edges come from the code. A runtime use of another workspace is found only
+when the text names it in one of the shapes below, or is global (next
+section); the limits section lists what this misses:
 
 - `"@bark/<name>"` module specifiers (at the start of a string or after
   `node_modules/`) reach `<name>#src`;
@@ -81,12 +82,17 @@ to name it:
   `test/<file>` or `dist/test/<file>`, and `#src` plus `#test-files` for a path
   that stops at the project or names `test/` as a whole (plus `#test` instead
   of `#test-files` when the same file imports by computed path);
+- a string that starts with a project's folder name and goes on into it
+  (`"frontier-solana/dist/src/pause.synthetic.js"`, as joined onto a parent
+  path at run time) reaches that project the same way;
 - a name cut short by a template or a concatenation (`"../frontier-" + name`)
   reaches every project whose name starts with it;
 - `scripts/<path>` reaches that script, or every script under a folder or name
   prefix; relative paths inside scripts are resolved against the script;
-- relative paths inside a project's own `test/` files are resolved to the
-  matching test file or to `#src`;
+- relative paths inside a project's own files are resolved to the matching
+  test file or to `#src`, both from the source file and from its compiled copy
+  under `dist/` (one level deeper), so `"../../test/x.json"` in
+  `test/fixture.ts` reaches `test/x.json`;
 - `package.json` fields other than the dependency maps (exports, imports, bin)
   are scanned the same way.
 
@@ -101,27 +107,51 @@ and string contents are.
 
 A node is **global**, reaching every workspace, when its text walks or names
 workspaces at run time: a bare `"packages"` or `"apps"` literal, a templated
-`packages/${...}` or `../${...}` path, `packages/*`, an unnamed `"@bark/" + x`
+`packages/${...}` or `../${...}` path, a parent path that a concatenation
+completes (`"../../../" + module`), `packages/*`, an unnamed `"@bark/" + x`
 specifier, or running `git`, `npm` or `npx`. Global nodes and everything that
 reaches them are always selected. On 15 Dec 2026 (main at `16be9203`) that
 floor is the tests of `cli` (its `src/operator-doctor.ts` runs git), `eval`,
-`frontier-gates`, `frontier-reconcile`, `indexer`, `integration` and `pnl`,
-plus four root script tests (`gate-mutations`, `slo`, `ops-status-metrics`,
-`frontier/corpus-lane.recorded`): 12 of 84 entries. `--explain` names the
+`evidence`, `frontier-curve`, `frontier-gates`, `frontier-reconcile`,
+`indexer`, `integration` and `pnl`, plus four root script tests
+(`gate-mutations`, `slo`, `ops-status-metrics`,
+`frontier/corpus-lane.recorded`): 13 of 84 entries. `--explain` names the
 file and the text that makes each node global.
 
 ## Limits
 
 The scan is textual. It cannot see a test that reaches another workspace
-without naming it: for example a path assembled from pieces that never spell
-`packages/`, `../<name>` or `@bark/`, or a test file of another project that
-reads its own sibling files by a computed name and is imported from outside by
-file path. Over-matching only widens the selection; these misses would narrow
-it. Two guards make up for them: main, nightly and full-ci runs keep the full
-suite, so the merge commit is always fully tested, and the mutation check
-below ran against the current tree.
+without naming it in one of the shapes above: for example a path assembled
+from pieces that never spell `packages/`, `../<name>`, `<name>/...` or
+`@bark/` and never concatenate onto a parent path, or a test file of another
+project that reads its own sibling files by a computed name and is imported
+from outside by file path. Over-matching only widens the selection; these
+misses would narrow it. Two guards make up for them: main, nightly and full-ci
+runs keep the full suite, so the merge commit is always fully tested, and the
+trace check below ran against the current tree.
 
 ## Evidence (15 Dec 2026, main at `16be9203`)
 
 See the ci-12 pull request body for the table over the last 20 merged queue
-PRs (mode, workspaces, share of test files) and the mutation check.
+PRs (mode, workspaces, share of test files).
+
+Trace check (fix round 1). `npm test` ran once with a preload that logged,
+per Node process, every module loaded and every file path read under
+`packages/`, `apps/` and `docs/oracles/` (child processes started with their
+own `env` included). Each process was mapped to the root test entry that
+started it. For every workspace file an entry touched outside its own
+project, one probe commit changed that file (or added a file to that
+project), and the script had to select the entry. 1,765 processes gave 1,040
+probes.
+
+- Before this round the script missed three of them: `frontier-curve`'s tests
+  load `frontier-solana` and `frontier-ledger` modules through
+  `"../../../" + module`, and `docs/oracles/staged` plus
+  `scripts/frontier/store-durability` read
+  `frontier-fees/test/fee-sheet.synthetic.json` through a fixture's
+  `"../../test/..."` path, which is relative to its compiled copy. (That run was
+  stopped after about 40% of the probes, so there may have been more.)
+- With the concatenated-parent, folder-name and compiled-copy rules above,
+  every one of the 1,015 file probes selects its entries. The other 25 are
+  whole fixtures folders, read only by `gate-mutations` and
+  `frontier/corpus-lane.recorded`, which are in the always-selected floor.
