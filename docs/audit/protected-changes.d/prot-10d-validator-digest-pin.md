@@ -1,0 +1,5 @@
+# Protected source changes: prot-10d-validator-digest-pin
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/frontier-localnet/ | d0e1ad21fe14349f8a847a477181240d1dd9fa31bbbc50064700bef765431d8e | self | prot-10d (owner decision T3 t340 of 15 Dec 2026, under Charlie's mandate pt235u): CLAUDE-programs-009 second half. selection.ts pins the approved localnet validator SHA-256 (Agave 2.3.13, the digest recorded at docs/frontier/F7-DEPLOYMENT.localnet.json:7 and in every recorded localnet evidence file); select() hashes each candidate before its probe and runs only an approved one; when no readable candidate is approved the run stops with the typed ValidatorNotApproved (a missing toolchain, exit 2) before the validator starts, not even its --version probe runs; selection.synthetic.test.ts covers both outcomes; harness.localnet.ts unchanged; no localnet run in the agent sandbox (no validator there); localnet only, no fee, amount or key change | frontier review: pending |
