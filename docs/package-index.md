@@ -351,6 +351,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/costs` ([src/index.ts](../packages/costs/src/index.ts))
   - From [src/costs.ts](../packages/costs/src/costs.ts): `CostReport`, `HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION`, `HELIUS_PLANS`, `HELIUS_PROFESSIONAL_DATA_ADD_ON`, `LineItem`, `Profile`, `monthlyCost`.
+  - From [src/rpc-budget.ts](../packages/costs/src/rpc-budget.ts): `CreditWeight`, `HELIUS_RPC_TERMS`, `RpcBudgetLine`, `RpcBudgetReport`, `RpcLimitUsage`, `RpcMethodTerms`, `RpcPlanTerms`, `RpcProviderTerms`, `RpcWorkload`, `RpcWorkloadLine`, `estimateRpcBudget`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
