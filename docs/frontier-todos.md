@@ -164,6 +164,7 @@ register unchanged; search the file for the symbol.
 | [packages/ledger/src/stubs.ts](../packages/ledger/src/stubs.ts) | splitCreatorShare | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test-kit/index.ts](../packages/ledger/test-kit/index.ts) | deferred | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/stubs.test.ts](../packages/ledger/test/stubs.test.ts) | test(money-critical operations throw the exact frontier error and never calculate) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/ledger/test/stubs.test.ts](../packages/ledger/test/stubs.test.ts) | test(no direct test yet: debits equal credits per asset (R3-G5-002)) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/stubs.test.ts](../packages/ledger/test/stubs.test.ts) | test(no direct test yet: protected LP principal is unreachable by ledger operations (claims-ledger §5 no. 14)) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | beginFunding | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/guards.ts](../packages/lifecycle/src/guards.ts) | beginMigration | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
