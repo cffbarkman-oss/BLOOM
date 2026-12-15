@@ -1,5 +1,7 @@
 import { decodeBase58, encodeBase58 } from "@bark/solana";
 
+export * from "./dbc-quote.js";
+
 /**
  * The two Meteora programs bags.fm actually runs on, decoded from Meteora's official IDLs.
  *
@@ -46,6 +48,7 @@ export const DAMM_V2_POOL_OFFSETS = {
 
 /** Absolute byte offsets of fields inside VirtualPool.pool_state. */
 export const DBC_VIRTUAL_POOL_OFFSETS = {
+  "volatility_tracker.volatility_accumulator": 40,
   config: 72,
   creator: 104,
   base_mint: 136,
@@ -54,6 +57,8 @@ export const DBC_VIRTUAL_POOL_OFFSETS = {
   base_reserve: 232,
   quote_reserve: 240,
   sqrt_price: 280,
+  activation_point: 296,
+  pool_type: 304,
   is_migrated: 305,
   migration_progress: 308,
   creator_base_fee: 352,
@@ -184,6 +189,27 @@ export function decodeDbcVirtualPool(data: Uint8Array): DbcVirtualPool {
     migrationProgress: data[offsets.migration_progress] as number,
     creatorBaseFee: u64(data, offsets.creator_base_fee),
     creatorQuoteFee: u64(data, offsets.creator_quote_fee),
+  };
+}
+
+/** A DBC VirtualPool plus the three pool_state fields the curve quote reads (src/dbc-quote.ts). */
+export interface DbcQuotePool extends DbcVirtualPool {
+  /** pool_state.activation_point: a slot or a unix time, as the config's activation_type says. */
+  activationPoint: bigint;
+  /** pool_state.pool_type, kept raw: 0 is an SPL Token base mint, 1 a Token-2022 one. */
+  poolType: number;
+  /** pool_state.volatility_tracker.volatility_accumulator, which the dynamic fee reads. */
+  volatilityAccumulator: bigint;
+}
+
+/** decodeDbcVirtualPool and the quote fields. All of them lie inside the same 368-byte prefix. */
+export function decodeDbcQuotePool(data: Uint8Array): DbcQuotePool {
+  const offsets = DBC_VIRTUAL_POOL_OFFSETS;
+  return {
+    ...decodeDbcVirtualPool(data),
+    activationPoint: u64(data, offsets.activation_point),
+    poolType: data[offsets.pool_type] as number,
+    volatilityAccumulator: u128(data, offsets["volatility_tracker.volatility_accumulator"]),
   };
 }
 
