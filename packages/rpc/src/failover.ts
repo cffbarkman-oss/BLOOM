@@ -127,15 +127,30 @@ function comparable(result: unknown): unknown {
   return isRecord(result) && isRecord(result.context) && Object.hasOwn(result, "value") ? result.value : result;
 }
 
-function sameValue(left: unknown, right: unknown): boolean {
-  if (Object.is(left, right)) return true;
-  if (Array.isArray(left)) {
-    return Array.isArray(right) && left.length === right.length && left.every((item, at) => sameValue(item, right[at]));
+/**
+ * Structural equality of two parsed JSON values. Iterative with an explicit work list, so an
+ * endpoint's deeply nested answer (JSON.parse accepts far more nesting than the call stack) cannot
+ * overflow the stack. Results come from JSON.parse, so they have no cycles.
+ */
+function sameValue(leftRoot: unknown, rightRoot: unknown): boolean {
+  const work: Array<[unknown, unknown]> = [[leftRoot, rightRoot]];
+  for (let pair = work.pop(); pair !== undefined; pair = work.pop()) {
+    const [left, right] = pair;
+    if (Object.is(left, right)) continue;
+    if (Array.isArray(left)) {
+      if (!Array.isArray(right) || left.length !== right.length) return false;
+      for (let at = 0; at < left.length; at += 1) work.push([left[at], right[at]]);
+      continue;
+    }
+    if (!isRecord(left) || !isRecord(right)) return false;
+    const leftKeys = Object.keys(left);
+    if (leftKeys.length !== Object.keys(right).length) return false;
+    for (const key of leftKeys) {
+      if (!Object.hasOwn(right, key)) return false;
+      work.push([left[key], right[key]]);
+    }
   }
-  if (!isRecord(left) || !isRecord(right)) return false;
-  const leftKeys = Object.keys(left);
-  return leftKeys.length === Object.keys(right).length
-    && leftKeys.every((key) => Object.hasOwn(right, key) && sameValue(left[key], right[key]));
+  return true;
 }
 
 function failureKind(error: unknown): Exclude<FailoverFailureKind, "timeout" | "stale slot"> {
@@ -262,28 +277,39 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
         controllers.push(controller);
         void attempt(endpoints[at]!, controller).then((outcome) => {
           running -= 1;
-          if (done) return;
-          if ("timeout" in outcome) {
-            fail({ endpoint: at, host, kind: "timeout", code: 0, status: null });
-          } else if ("error" in outcome) {
-            const { error } = outcome;
-            const code = error instanceof RpcError ? error.code : 0;
-            const status = error instanceof RpcError ? error.status : null;
-            fail({ endpoint: at, host, kind: failureKind(error), code, status });
-          } else {
-            const slot = answerSlot(method, outcome.value);
-            const floor = newest[commitment];
-            if (slot === undefined) {
-              fail({ endpoint: at, host, kind: "invalid response", code: 0, status: null });
-            } else if (slot !== null && floor !== undefined && slot < floor) {
-              fail({ endpoint: at, host, kind: "stale slot", code: 0, status: null, slot });
-            } else {
-              answers.push({ endpoint: at, host, slot, result: outcome.value });
-            }
+          try {
+            handle(at, host, outcome);
+          } catch {
+            // Any unexpected throw still ends the read: abort the rest and reject with a plain
+            // error (never the thrown value), so the read cannot stay pending or go unhandled.
+            done = true;
+            try { stop(); } catch { /* the read is already over */ }
+            reject(new RpcError("invalid response", ""));
           }
-          settle();
         });
         return true;
+      }
+      function handle(at: number, host: string | null, outcome: Attempt): void {
+        if (done) return;
+        if ("timeout" in outcome) {
+          fail({ endpoint: at, host, kind: "timeout", code: 0, status: null });
+        } else if ("error" in outcome) {
+          const { error } = outcome;
+          const code = error instanceof RpcError ? error.code : 0;
+          const status = error instanceof RpcError ? error.status : null;
+          fail({ endpoint: at, host, kind: failureKind(error), code, status });
+        } else {
+          const slot = answerSlot(method, outcome.value);
+          const floor = newest[commitment];
+          if (slot === undefined) {
+            fail({ endpoint: at, host, kind: "invalid response", code: 0, status: null });
+          } else if (slot !== null && floor !== undefined && slot < floor) {
+            fail({ endpoint: at, host, kind: "stale slot", code: 0, status: null, slot });
+          } else {
+            answers.push({ endpoint: at, host, slot, result: outcome.value });
+          }
+        }
+        settle();
       }
 
       signal?.addEventListener("abort", cancel, { once: true });

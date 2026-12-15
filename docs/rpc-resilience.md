@@ -20,8 +20,8 @@ const read = await reader.read("getAccountInfo", [address, { commitment: "confir
 | Failover | The next endpoint is tried when an attempt times out (`timeoutMs`, default 5000 ms, enforced even when a fetch ignores its abort signal), fails in transport, gets an HTTP error, a non-JSON or malformed envelope, a JSON-RPC error, or a stale slot (below). |
 | Hedge | With `hedgeDelayMs` set, one extra request goes to the next endpoint if no answer has arrived by then. The first acceptable answer wins and the other attempt is aborted. The hedge is a latency tool only; it never compares answers. |
 | Slot monotonicity | An answer's slot is `context.slot` of a context-wrapped result, or the result of `getSlot`. An answer whose slot is lower than the newest slot already accepted for the same commitment is refused as `stale slot` and the next endpoint is tried. The floor is kept per commitment (a request without one is keyed `finalized`, the node default) and only rises. `getAccountInfo` without a valid `context.slot` counts as `invalid response`. Results without a context (`getTransaction`, `getBlock`, `getSignaturesForAddress`) report `slot: null` and are not slot-checked. |
-| Cross-check | With `{ crossCheck: true }`, two different endpoints must answer. Their values (the `value` of a context-wrapped result, else the whole result) are compared structurally. Equal values give `observed` at the newer of the two slots. Different values give `inconsistent`, with each endpoint's slot and no value: neither answer is picked. A cross-check needs at least two configured endpoints. |
-| Cancellation | A caller `AbortSignal` aborts every running attempt and rejects with a plain `RpcError` (`transport failure`, host unknown); the caller's abort reason is not copied. |
+| Cross-check | With `{ crossCheck: true }`, two different endpoints must answer. Their values (the `value` of a context-wrapped result, else the whole result) are compared structurally, without recursion, so a very deeply nested answer cannot overflow the stack. Equal values give `observed` at the newer of the two slots. Different values give `inconsistent`, with each endpoint's slot and no value: neither answer is picked. A cross-check needs at least two configured endpoints. |
+| Cancellation | A caller `AbortSignal` aborts every running attempt and rejects with a plain `RpcError` (`transport failure`, host unknown); the caller's abort reason is not copied. Any unexpected internal error also ends the read with a plain `RpcError` (`invalid response`), never a pending read or an unhandled rejection. |
 
 ## Outcomes
 
@@ -54,7 +54,7 @@ never part of an outcome or an error.
 
 `packages/rpc/test/failover.test.ts` drives fake endpoints with a hand-advanced clock, so delays and
 timeouts are deterministic: transport, HTTP and JSON-RPC failover, a hung endpoint that ignores
-abort, a hedge and its cancelled loser, stale slots per commitment, disagreement, agreement, all
-endpoints down, refused write methods and refused credential URLs, and caller cancellation.
+abort, a hedge and its cancelled loser, stale slots per commitment, disagreement, agreement, deeply nested cross-checked answers, an internal
+error that must reject, all endpoints down, refused write methods and refused credential URLs, and caller cancellation.
 
 Nothing here is cleared for real funds. Same-model AI review is not an independent audit.

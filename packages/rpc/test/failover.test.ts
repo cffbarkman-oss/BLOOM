@@ -45,6 +45,7 @@ function manualClock() {
 
 type Reply =
   | { result: unknown; delay?: number }
+  | { resultJson: string; delay?: number }
   | { rpcError: { code: number; message: string }; delay?: number }
   | { httpStatus: number; delay?: number }
   | { throws: true; delay?: number }
@@ -70,6 +71,11 @@ function fakeEndpoints(clock: ReturnType<typeof manualClock>, replies: Record<st
         }
         if ("httpStatus" in reply) {
           resolve({ ok: false, status: reply.httpStatus, text: async () => "upstream down" });
+          return;
+        }
+        if ("resultJson" in reply) {
+          const text = '{"jsonrpc":"2.0","id":' + body.id + ',"result":' + reply.resultJson + "}";
+          resolve({ ok: true, status: 200, text: async () => text });
           return;
         }
         const envelope = "rpcError" in reply
@@ -261,6 +267,48 @@ describe("RPC failover reader", () => {
     assert.equal(outcome.status === "observed" && outcome.slot, 62);
     assert.equal(outcome.failures.length, 1);
     assert.equal(reader.lastSlot("confirmed"), 62);
+  });
+
+  test("cross-checks very deeply nested answers without overflowing the stack", async () => {
+    const depth = 200_000;
+    const nested = (leaf: string) => '{"context":{"slot":5},"value":' + "[".repeat(depth) + leaf + "]".repeat(depth) + "}";
+    const clock = manualClock();
+    const same = fakeEndpoints(clock, { [A]: [{ resultJson: nested("1") }], [B]: [{ resultJson: nested("1") }] });
+    const reader = createFailoverReader({ endpoints: [A, B], fetchImpl: same.fetchImpl, timers: clock.timers });
+    const agreed = reader.read("getAccountInfo", ACCOUNT_PARAMS, { crossCheck: true });
+    await clock.advance(5);
+    const outcome = await agreed;
+    assert.equal(outcome.status === "observed" && outcome.slot, 5);
+
+    const differ = fakeEndpoints(clock, { [A]: [{ resultJson: nested("1") }], [B]: [{ resultJson: nested("2") }] });
+    const other = createFailoverReader({ endpoints: [A, B], fetchImpl: differ.fetchImpl, timers: clock.timers });
+    const disagreed = other.read("getAccountInfo", ACCOUNT_PARAMS, { crossCheck: true });
+    await clock.advance(5);
+    assert.equal((await disagreed).status, "inconsistent");
+    assert.equal(other.lastSlot("confirmed"), null);
+  });
+
+  test("an unexpected internal throw rejects the read rather than hang", async () => {
+    const clock = manualClock();
+    const { fetchImpl } = fakeEndpoints(clock, { [A]: [{ result: 7, delay: 9 }], [B]: [{ hang: true }] });
+    let hedgeHandle: unknown;
+    const timers: FailoverTimers = {
+      set(callback, delayMs) {
+        const handle = clock.timers.set(callback, delayMs);
+        if (delayMs === 50) hedgeHandle = handle;
+        return handle;
+      },
+      clear(handle) {
+        if (handle === hedgeHandle) throw new Error("timer port failed for https://rpc-a.test/private-path");
+        clock.timers.clear(handle);
+      },
+    };
+    const reader = createFailoverReader({ endpoints: [A, B], fetchImpl, hedgeDelayMs: 50, timers });
+    const refused = assert.rejects(reader.read("getSlot", []), (error: unknown) =>
+      error instanceof RpcError && !String(error).includes("private-path"));
+    await clock.advance(10);
+    await refused;
+    assert.equal(reader.lastSlot("finalized"), null);
   });
 
   test("returns unavailable when every endpoint is down", async () => {
