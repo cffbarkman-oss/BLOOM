@@ -654,7 +654,11 @@ describe("synthetic order recovery in the test profile", () => {
       assert.deepEqual(r.inFlight().map((order) => order.requestId), isTerminal(state) ? [] : ["r"]);
       if (state === "pending") {
         assert.equal(r.applyChainStatus("r", null, EXPIRY + 3n, 80).state, "unknown-pending-reconciliation");
-        assert.throws(() => r.reconcileAbsence("r", proof, 90), OrderStateError);
+        // The evidence is read at slot 12, at or after the contradicting status, so the earlier
+        // release is its only defect.
+        assert.throws(() => r.reconcileAbsence("r", { ...proof, slot: 12 }, 90), OrderStateError);
+        assert.equal(r.get("r")?.state, "unknown-pending-reconciliation");
+        assert.throws(() => r.requestFreshConsent("r", 30n, Date.now() + 60_000), OrderStateError);
         assert.equal(r.applyChainStatus("r", { slot: 12, err: null, confirmationStatus: "finalized" }, EXPIRY + 3n, 100).state, "landed");
         assert.equal(r.get("r")?.contradiction?.at, 70);
       }
