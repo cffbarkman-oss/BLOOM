@@ -144,7 +144,7 @@ would run pull request code on the server. The local workflow schema pins the
 exact scalar `ubuntu-latest` for every job: a job that goes back to a
 self-hosted runner, uses a larger or other image or a label array, or loses its
 `runs-on` field fails the schema check. The standard runner limit on a
-GitHub Pro plan is 40 concurrent jobs.
+GitHub Pro plan was 40 concurrent jobs when this was written (15 Dec 2026; a plan limit that the repository does not pin).
 
 **Commit-scope areas on a hosted runner (ci-20).** The commit-scope gate checks
 each commit's paths against the areas its queue item declared, and the pull
@@ -156,6 +156,8 @@ ref `refs/remotes/origin/queue-areas` that its checkout fetched (every branch,
 `fetch-depth: 0`), never from the pull request's own tree. A missing ref or
 file fails the gate. `BARK_COMMIT_SCOPE_AREAS_FILE`, when set, still wins, so a
 self-hosted runner service keeps working. The branch holds ids and paths only.
+
+**Trust model of the queue-areas branch.** The old file sat where agents and the CI account could not write it. The branch is only as protected as write access to the repository: whoever can push to queue-areas can change the areas the gate enforces. It must only be updated by the queue publisher (~/bin/publish-queue-areas.sh on the queue host, run every minute from cron, fast-forward pushes only), must never be a pull request branch, and should get a branch ruleset (no deletion, no force-push, updates limited to the publisher's identity) in the repository settings. Until the publisher has an identity of its own, the areas check guards against scope drift by mistake, not against an agent that deliberately edits the branch. Roll-out order: the branch exists and the publisher runs before a workflow that reads it merges. A queue item shows up on the branch within a minute of being added, and a pull request whose commit names an item that is not on the branch yet fails the gate until it is.
 
 The workflow uses read-only repository permissions; normal checkout,
 setup-node caching and report upload are GitHub Actions infrastructure.

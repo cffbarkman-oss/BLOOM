@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { parseWorkflowYaml, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
 
 const automatic = () => readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
@@ -536,4 +536,17 @@ test("ci-05: manual dispatch without inputs, no schedule, and a dispatch base fo
   reject("automatic", source, "  workflow_dispatch:\n", "");
   reject("automatic", source, "  workflow_dispatch:\n", "  workflow_dispatch:\n    inputs:\n      perf:\n        type: boolean\n");
   reject("automatic", source, " || 'origin/main' }}", " }}");
+});
+
+test("every workflow file under .github/workflows runs every job on ubuntu-latest, including the two the schema does not model (ci-20)", () => {
+  const dir = new URL("../.github/workflows/", import.meta.url);
+  const files = readdirSync(dir).filter(name => /\.ya?ml$/.test(name));
+  for (const name of ["quality.yml", "bark-workflow-v2.yml", "ci.yml", "ci-optional.yml"]) assert.ok(files.includes(name), name);
+  for (const name of files) {
+    const source = readFileSync(new URL(name, dir), "utf8");
+    assert.doesNotMatch(source, /self-hosted|netcup/i, name);
+    const lines = source.split("\n").filter(line => /^\s+runs-on:/.test(line));
+    assert.ok(lines.length > 0, name + " has no runs-on");
+    for (const line of lines) assert.equal(line.trim(), "runs-on: ubuntu-latest", name);
+  }
 });
