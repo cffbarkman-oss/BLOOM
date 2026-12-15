@@ -6,160 +6,337 @@
  * lines of research. The index is generated rather than written so it cannot describe a package
  * that no longer exists, and CI fails if it is stale.
  *
+ * Conflict-free registers (docs-registers-conflict-free, 15 Dec 2026): each workspace package or
+ * app has one generated fragment, docs/registers.d/<directory>.json, holding its README table
+ * row, its package-index row, its declared test count and its package-index section. The
+ * aggregates (the README package table and docs/package-index.md) are renderings of the
+ * fragments. Every run checks every fragment against the source. On main (see registersMode in
+ * counts.mjs) the aggregates must equal the rendering, as before. On a pull request branch they
+ * stay as on main: a pull request writes only its packages' fragments, and a change to an
+ * aggregate's generated part fails. scripts/registers-refresh.mjs renders the aggregates from the
+ * fragments on main after merges. See docs/registers.d/README.md.
+ *
  * Usage: node scripts/index.mjs [--check]
+ *   Write mode writes the fragments, and on main also the aggregates (BARK_REGISTERS_MODE=main
+ *   forces main mode).
  */
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { countTests, updateCounts, workspaceDirectories } from "./counts.mjs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { FRAGMENT_DIR, countTests, pullRequestPartProblems, registersMode, updateCounts, workspaceDirectories } from "./counts.mjs";
 import { renderPackageSections } from "./package-sections.mjs";
 import { readmePath as packageReadmePath } from "./package-readmes.mjs";
 
-const ROOT = process.cwd();
+const NL = String.fromCharCode(10);
+const TABLE_START = "<!-- packages:start -->";
+const TABLE_END = "<!-- packages:end -->";
+const FRAGMENT_KEYS = ["generatedBy", "package", "path", "tests", "readmeRow", "indexRow", "section"];
+const GENERATED_BY = "node scripts/index.mjs from the package source; do not edit by hand";
 
-
-const ledger = JSON.parse(readFileSync(join(ROOT, "docs/claims.json"), "utf8"));
-const usedBy = new Map();
-for (const item of ledger.items) {
-  for (const pkg of item.packages) {
-    const list = usedBy.get(pkg) ?? [];
-    list.push("#" + item.rank);
-    usedBy.set(pkg, list);
+/** One row per workspace package or app, from its manifest, tests, README location and the ledger. */
+export function packageRows(root) {
+  const ledger = JSON.parse(readFileSync(join(root, "docs/claims.json"), "utf8"));
+  const usedBy = new Map();
+  for (const item of ledger.items) {
+    for (const pkg of item.packages) {
+      const list = usedBy.get(pkg) ?? [];
+      list.push("#" + item.rank);
+      usedBy.set(pkg, list);
+    }
   }
+  const { wholePaths } = JSON.parse(readFileSync(join(root, "docs/audit/protected-regions.json"), "utf8"));
+  const rows = [];
+  for (const path of workspaceDirectories(root)) {
+    const dir = path.split("/")[1];
+    const manifestPath = join(root, path, "package.json");
+    if (!existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const deps = Object.keys(manifest.dependencies ?? {});
+    rows.push({
+      manifest,
+      path,
+      name: manifest.name,
+      dir,
+      readme: packageReadmePath(root, dir, wholePaths),
+      description: manifest.description ?? "",
+      license: manifest.license ?? "UNKNOWN",
+      tests: countTests(join(root, path)),
+      deps,
+      usedBy: usedBy.get(dir) ?? [],
+    });
+  }
+  return rows;
 }
 
-const { wholePaths } = JSON.parse(readFileSync(join(ROOT, "docs/audit/protected-regions.json"), "utf8"));
-const rows = [];
-for (const path of workspaceDirectories(ROOT)) {
-  const dir = path.split("/")[1];
-  const manifestPath = join(ROOT, path, "package.json");
-  if (!existsSync(manifestPath)) continue;
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const deps = Object.keys(manifest.dependencies ?? {});
-  rows.push({
-    manifest,
-    path,
-    name: manifest.name,
-    dir,
-    readme: packageReadmePath(ROOT, dir, wholePaths),
-    description: manifest.description ?? "",
-    license: manifest.license ?? "UNKNOWN",
-    tests: countTests(join(ROOT, path)),
-    deps,
-    usedBy: usedBy.get(dir) ?? [],
+const frontierRegistry = root => readFileSync(join(root, "docs/frontier-todos.md"), "utf8");
+
+/** The generated facts of each package, in workspace order (packages, then apps; each sorted). */
+export function computeFragments(root, rows = packageRows(root)) {
+  const registry = frontierRegistry(root);
+  const intro = renderPackageSections(root, [], registry).length;
+  const files = new Map();
+  return rows.map(row => {
+    const file = fragmentPath(row.path);
+    if (files.has(file)) throw new Error(file + " would hold both " + files.get(file) + " and " + row.path + "; rename one directory");
+    files.set(file, row.path);
+    return {
+      generatedBy: GENERATED_BY,
+      package: row.name,
+      path: row.path,
+      tests: row.tests,
+      readmeRow: "| [" + row.name + "](" + (row.readme.startsWith("docs/") ? row.readme : row.path) + ") | " + row.description + " | " + (row.deps.length > 0 ? row.deps.join(", ") : "none") + " |",
+      indexRow: "| [" + row.name + "](../" + row.readme + ") | " + row.description + " | " + row.tests + " | " +
+        (row.deps.length > 0 ? row.deps.join(", ") : "-") + " | " + (row.usedBy.length > 0 ? row.usedBy.join(", ") : "-") + " |",
+      section: renderPackageSections(root, [row], registry).slice(intro),
+    };
   });
 }
 
-const checkOnly = process.argv.includes("--check");
-const countProblems = updateCounts({ write: !checkOnly });
-if (!checkOnly && countProblems.length > 0) {
-  console.error("counts failed:\n  - " + countProblems.join("\n  - "));
-  process.exit(1);
+/** docs/registers.d/<directory>.json, named by the package's directory. */
+export function fragmentPath(path) {
+  return FRAGMENT_DIR + "/" + path.split("/")[1] + ".json";
 }
 
-const readmePath = join(ROOT, "README.md");
-const readmeText = existsSync(readmePath) ? readFileSync(readmePath, "utf8") : "";
-const tableStart = "<!-- packages:start -->";
-const tableEnd = "<!-- packages:end -->";
-const renderedTable = [
-  tableStart,
-  "| Package | What it gives Bark | Runtime deps |",
-  "| --- | --- | --- |",
-  ...rows.map((row) => "| [" + row.name + "](" + (row.readme.startsWith("docs/") ? row.readme : row.path) + ") | " + row.description + " | " + (row.deps.length > 0 ? row.deps.join(", ") : "none") + " |"),
-  tableEnd,
-].join(String.fromCharCode(10));
-
-const missingDescription = rows.filter((r) => r.description.length === 0).map((r) => r.name);
-
-const lines = [
-  "# Package index",
-  "",
-  "Generated from the package manifests, source exports, docs/claims.json and docs/frontier-todos.md",
-  "by scripts/index.mjs. Do not edit by hand; run the script. CI fails if this file is stale or",
-  "a package has no description.",
-  "",
-  "Package names link to individual READMEs. Whole-path protected packages use companion",
-  "READMEs under docs/packages/ to preserve the protection seals; the package READMEs gate",
-  "checks coverage and required sections for both locations.",
-  "",
-  "## Where to start",
-  "",
-  "| If you are building... | Use |",
-  "| --- | --- |",
-  "| a decoder for a Solana program | @bark/solana, then a venue package (pumpfun, pumpswap, bags) |",
-  "| a launchpad | @bark/launch (config, fees, reserve, migration, claims, routes) |",
-  "| payouts, cashback or referrals | @bark/rewards |",
-  "| order state and settlement | @bark/execution |",
-  "| a chart | @bark/chart for the data contract, lightweight-charts for rendering |",
-  "| an indexer | @bark/stream for the envelope, @bark/solana for decoding |",
-  "| a token page | @bark/tokenpage for the view-model |",
-  "| an HTTP client or server | @bark/api for the route table and pagination |",
-  "| honeypot checks | @bark/simulate |",
-  "| latency measurement | @bark/telemetry |",
-  "| wallet or market intelligence | @bark/market-intel, @bark/venues |",
-  "| detector evaluation | @bark/eval |",
-  "| an embeddable widget | @bark/embed |",
-  "",
-  "## Packages",
-  "",
-  "| Package | Purpose | Tests | Depends on | Backs ranked items |",
-  "| --- | --- | --- | --- | --- |"
-];
-
-for (const row of rows) {
-  lines.push(
-    "| " +
-      "[" + row.name + "](../" + row.readme + ")" +
-      " | " +
-      row.description +
-      " | " +
-      row.tests +
-      " | " +
-      (row.deps.length > 0 ? row.deps.join(", ") : "-") +
-      " | " +
-      (row.usedBy.length > 0 ? row.usedBy.join(", ") : "-") +
-      " |"
-  );
+export function serializeFragment(fragment) {
+  return JSON.stringify(Object.fromEntries(FRAGMENT_KEYS.map(key => [key, fragment[key]])), null, 2) + NL;
 }
 
-lines.push("");
-lines.push("**Totals:** " + rows.length + " packages, " + rows.reduce((s, r) => s + r.tests, 0) + " tests.");
-lines.push("");
+const workspaceOrder = (a, b) => {
+  const [baseA, dirA] = a.path.split("/");
+  const [baseB, dirB] = b.path.split("/");
+  const rank = base => base === "packages" ? 0 : 1;
+  return rank(baseA) - rank(baseB) || (dirA < dirB ? -1 : dirA > dirB ? 1 : 0);
+};
 
-lines.push(...renderPackageSections(ROOT, rows, readFileSync(join(ROOT, "docs/frontier-todos.md"), "utf8")));
+/**
+ * Read and validate the committed fragments. Returns { fragments, problems }; fragments are in
+ * workspace order. Anything in the directory but this README and well-formed fragments is a problem.
+ */
+export function readFragments(root) {
+  const dir = join(root, FRAGMENT_DIR);
+  const problems = [];
+  const fragments = [];
+  if (!existsSync(dir)) return { fragments, problems: [FRAGMENT_DIR + "/ is missing; run node scripts/index.mjs"] };
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
+    const path = FRAGMENT_DIR + "/" + entry.name;
+    if (entry.name === "README.md" && entry.isFile()) continue;
+    if (!entry.isFile() || !/^[a-z0-9][a-z0-9-]*\.json$/.test(entry.name)) {
+      problems.push(path + " is not a package fragment (only <directory>.json files and README.md belong here)");
+      continue;
+    }
+    let fragment;
+    try {
+      fragment = JSON.parse(readFileSync(join(dir, entry.name), "utf8"));
+    } catch {
+      problems.push(path + " is not valid JSON; run node scripts/index.mjs");
+      continue;
+    }
+    const valid = fragment !== null && typeof fragment === "object" && !Array.isArray(fragment) &&
+      JSON.stringify(Object.keys(fragment)) === JSON.stringify(FRAGMENT_KEYS) &&
+      typeof fragment.package === "string" && typeof fragment.path === "string" &&
+      /^(?:packages|apps)\/[a-z0-9][a-z0-9-]*$/.test(fragment.path) && fragmentPath(fragment.path) === path &&
+      Number.isSafeInteger(fragment.tests) && fragment.tests >= 0 &&
+      typeof fragment.readmeRow === "string" && typeof fragment.indexRow === "string" &&
+      Array.isArray(fragment.section) && fragment.section.every(line => typeof line === "string");
+    if (!valid) {
+      problems.push(path + " is malformed; run node scripts/index.mjs");
+      continue;
+    }
+    fragments.push(fragment);
+  }
+  return { fragments: fragments.sort(workspaceOrder), problems };
+}
 
-const target = join(ROOT, "docs/package-index.md");
-const rendered = lines.join("\n");
+/** The fragments on disk must be exactly the computed ones: none stale, missing or left over. */
+export function fragmentProblems(root, computed) {
+  const { fragments, problems } = readFragments(root);
+  const onDisk = new Map(fragments.map(fragment => [fragment.path, fragment]));
+  for (const fragment of computed) {
+    const path = fragmentPath(fragment.path);
+    const current = onDisk.get(fragment.path);
+    if (current === undefined) {
+      if (!problems.some(problem => problem.startsWith(path + " "))) problems.push(path + " is missing for " + fragment.path + "; run node scripts/index.mjs");
+    } else if (serializeFragment(current) !== serializeFragment(fragment)) {
+      problems.push(path + " is stale; run node scripts/index.mjs");
+    }
+    onDisk.delete(fragment.path);
+  }
+  for (const path of onDisk.keys()) problems.push(fragmentPath(path) + " has no package with a manifest at " + path + "; run node scripts/index.mjs");
+  return problems;
+}
 
-if (checkOnly) {
-  const problems = [...countProblems];
-  if (missingDescription.length > 0) {
-    problems.push("packages without a description: " + missingDescription.join(", "));
+/** The README package table (with its markers) and docs/package-index.md, rendered from fragments. */
+export function renderAggregates(root, fragments) {
+  const readmeTable = [
+    TABLE_START,
+    "| Package | What it gives Bark | Runtime deps |",
+    "| --- | --- | --- |",
+    ...fragments.map(fragment => fragment.readmeRow),
+    TABLE_END,
+  ].join(NL);
+
+  const lines = [
+    "# Package index",
+    "",
+    "Generated from the package manifests, source exports, docs/claims.json and docs/frontier-todos.md",
+    "by scripts/index.mjs. Do not edit by hand; run the script. CI fails if this file is stale or",
+    "a package has no description.",
+    "",
+    "Package names link to individual READMEs. Whole-path protected packages use companion",
+    "READMEs under docs/packages/ to preserve the protection seals; the package READMEs gate",
+    "checks coverage and required sections for both locations.",
+    "",
+    "## Where to start",
+    "",
+    "| If you are building... | Use |",
+    "| --- | --- |",
+    "| a decoder for a Solana program | @bark/solana, then a venue package (pumpfun, pumpswap, bags) |",
+    "| a launchpad | @bark/launch (config, fees, reserve, migration, claims, routes) |",
+    "| payouts, cashback or referrals | @bark/rewards |",
+    "| order state and settlement | @bark/execution |",
+    "| a chart | @bark/chart for the data contract, lightweight-charts for rendering |",
+    "| an indexer | @bark/stream for the envelope, @bark/solana for decoding |",
+    "| a token page | @bark/tokenpage for the view-model |",
+    "| an HTTP client or server | @bark/api for the route table and pagination |",
+    "| honeypot checks | @bark/simulate |",
+    "| latency measurement | @bark/telemetry |",
+    "| wallet or market intelligence | @bark/market-intel, @bark/venues |",
+    "| detector evaluation | @bark/eval |",
+    "| an embeddable widget | @bark/embed |",
+    "",
+    "## Packages",
+    "",
+    "| Package | Purpose | Tests | Depends on | Backs ranked items |",
+    "| --- | --- | --- | --- | --- |",
+    ...fragments.map(fragment => fragment.indexRow),
+    "",
+    "**Totals:** " + fragments.length + " packages, " + fragments.reduce((sum, fragment) => sum + fragment.tests, 0) + " tests.",
+    "",
+    // The section introduction does not depend on any package.
+    ...renderPackageSections(root, [], frontierRegistry(root)),
+    ...fragments.flatMap(fragment => fragment.section),
+  ];
+  return { readmeTable, packageIndex: lines.join(NL) };
+}
+
+/** Replace the marked README block; null when the markers are missing. */
+export function withReadmeTable(readmeText, readmeTable) {
+  const start = readmeText.indexOf(TABLE_START);
+  const end = readmeText.indexOf(TABLE_END);
+  if (start < 0 || end < start) return null;
+  return readmeText.slice(0, start) + readmeTable + readmeText.slice(end + TABLE_END.length);
+}
+
+const readmeBlock = text => {
+  const start = text.indexOf(TABLE_START);
+  const end = text.indexOf(TABLE_END);
+  return start < 0 || end < start ? "" : text.slice(start, end + TABLE_END.length);
+};
+
+/** Write the aggregates when they differ; returns the paths written. */
+export function writeAggregates(root, aggregates) {
+  const written = [];
+  const target = join(root, "docs/package-index.md");
+  if (!existsSync(target) || readFileSync(target, "utf8") !== aggregates.packageIndex) {
+    writeFileSync(target, aggregates.packageIndex);
+    written.push("docs/package-index.md");
   }
-  if (!existsSync(target) || readFileSync(target, "utf8") !== rendered) {
-    problems.push("docs/package-index.md is stale; run node scripts/index.mjs");
+  const readmePath = join(root, "README.md");
+  const readmeText = existsSync(readmePath) ? readFileSync(readmePath, "utf8") : "";
+  const updated = withReadmeTable(readmeText, aggregates.readmeTable);
+  if (updated !== null && updated !== readmeText) {
+    writeFileSync(readmePath, updated);
+    written.push("README.md");
   }
-  const startIndex = readmeText.indexOf(tableStart);
-  const endIndex = readmeText.indexOf(tableEnd);
-  if (startIndex < 0 || endIndex < startIndex) {
-    problems.push("README.md has no packages block; add the markers");
-  } else if (readmeText.slice(startIndex, endIndex + tableEnd.length) !== renderedTable) {
-    problems.push("README.md package table is stale; run node scripts/index.mjs");
+  return written;
+}
+
+/** Problems of the two index aggregates in main mode: each must equal the rendering. */
+export function aggregateProblems(root, aggregates) {
+  const problems = [];
+  const target = join(root, "docs/package-index.md");
+  if (!existsSync(target) || readFileSync(target, "utf8") !== aggregates.packageIndex) {
+    problems.push("docs/package-index.md is stale; run node scripts/index.mjs (on main) or node scripts/registers-refresh.mjs");
   }
-  if (problems.length > 0) {
-    console.error("package index failed:");
-    for (const problem of problems) console.error("  - " + problem);
+  const readmePath = join(root, "README.md");
+  const readmeText = existsSync(readmePath) ? readFileSync(readmePath, "utf8") : "";
+  const updated = withReadmeTable(readmeText, aggregates.readmeTable);
+  if (updated === null) problems.push("README.md has no packages block; add the markers");
+  else if (updated !== readmeText) problems.push("README.md package table is stale; run node scripts/index.mjs (on main) or node scripts/registers-refresh.mjs");
+  return problems;
+}
+
+/** Pull request mode: the index aggregates' generated parts stay as on the base. */
+function pullRequestIndexProblems(root, aggregates) {
+  const read = path => existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
+  const readme = read("README.md");
+  const index = read("docs/package-index.md");
+  const problems = [];
+  if (withReadmeTable(readme, aggregates.readmeTable) === null) problems.push("README.md has no packages block; add the markers");
+  problems.push(...pullRequestPartProblems({ root, path: "docs/package-index.md", text: index, patterns: [/^[\s\S]*$/],
+    current: index === aggregates.packageIndex, label: "is stale" }));
+  problems.push(...pullRequestPartProblems({ root, path: "README.md", text: readme,
+    patterns: [new RegExp(TABLE_START + "[\\s\\S]*?" + TABLE_END)],
+    current: readmeBlock(readme) === aggregates.readmeTable, label: "package table is stale" }));
+  return problems;
+}
+
+function main() {
+  const root = process.cwd();
+  const checkOnly = process.argv.includes("--check");
+  const mode = registersMode({ root });
+  const rows = packageRows(root);
+  const computed = computeFragments(root, rows);
+  const countProblems = updateCounts({ root, write: !checkOnly, mode });
+  if (!checkOnly && countProblems.length > 0) {
+    console.error("counts failed:\n  - " + countProblems.join("\n  - "));
     process.exit(1);
   }
-  console.log("package index ok: " + rows.length + " packages");
-} else {
-  writeFileSync(target, rendered);
-  const readmeStart = readmeText.indexOf(tableStart);
-  const readmeEnd = readmeText.indexOf(tableEnd);
-  if (readmeStart >= 0 && readmeEnd > readmeStart) {
-    const updatedReadme = readmeText.slice(0, readmeStart) + renderedTable + readmeText.slice(readmeEnd + tableEnd.length);
-    if (updatedReadme !== readmeText) writeFileSync(readmePath, updatedReadme);
-    console.log("updated README package table: " + rows.length + " packages");
+  const aggregates = renderAggregates(root, computed);
+
+  if (checkOnly) {
+    const problems = [...countProblems];
+    const missingDescription = rows.filter((r) => r.description.length === 0).map((r) => r.name);
+    if (missingDescription.length > 0) {
+      problems.push("packages without a description: " + missingDescription.join(", "));
+    }
+    problems.push(...fragmentProblems(root, computed));
+    problems.push(...(mode === "main" ? aggregateProblems(root, aggregates) : pullRequestIndexProblems(root, aggregates)));
+    if (problems.length > 0) {
+      console.error("package index failed (" + mode + " mode):");
+      for (const problem of problems) console.error("  - " + problem);
+      process.exit(1);
+    }
+    console.log("package index ok (" + mode + " mode): " + rows.length + " packages");
+    return;
   }
-  console.log("wrote docs/package-index.md: " + rows.length + " packages");
+
+  mkdirSync(join(root, FRAGMENT_DIR), { recursive: true });
+  const wanted = new Set();
+  for (const fragment of computed) {
+    const path = fragmentPath(fragment.path);
+    wanted.add(path);
+    const full = join(root, path);
+    const text = serializeFragment(fragment);
+    if (!existsSync(full) || readFileSync(full, "utf8") !== text) {
+      writeFileSync(full, text);
+      console.log("wrote " + path);
+    }
+  }
+  for (const entry of readdirSync(join(root, FRAGMENT_DIR))) {
+    const path = FRAGMENT_DIR + "/" + entry;
+    if (entry.endsWith(".json") && !wanted.has(path)) {
+      rmSync(join(root, path));
+      console.log("removed " + path + " (no package)");
+    }
+  }
+  if (mode === "main") {
+    for (const path of writeAggregates(root, aggregates)) console.log("wrote " + path);
+    console.log("package index written: " + rows.length + " packages");
+  } else {
+    console.log("pull request branch: wrote the fragments only (" + rows.length + " packages); the aggregate registers are refreshed on main after the merge");
+  }
 }
+
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();
