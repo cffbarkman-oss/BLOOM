@@ -69,7 +69,7 @@ checks coverage and required sections for both locations.
 | [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 66 | @bark/frontier | #3, #6, #7, #9 |
 | [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 77 | @bark/frontier | - |
-| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 134 | @bark/compliance | - |
+| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 146 | @bark/compliance | - |
 | [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 103 | @bark/solana, @bark/stream | #5, #16 |
 | [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
 | [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 55 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4336 tests.
+**Totals:** 70 packages, 4348 tests.
 
 ## Package READMEs
 
@@ -848,6 +848,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/watchlist.ts](../packages/market/src/watchlist.ts): `AccountWatchlists`, `PrivateWatchlistStore`.
   - From [src/listing-workflow.ts](../packages/market/src/listing-workflow.ts): `LISTING_POLICY_PENDING`, `LISTING_REQUEST_STATES`, `LISTING_REQUEST_TRANSITIONS`, `ListingAppealOutcome`, `ListingFeePolicy`, `ListingRemovalNotice`, `ListingRequest`, `ListingRequestAppeal`, `ListingRequestAppealReview`, `ListingRequestDecision`, `ListingRequestInput`, `ListingRequestRemoval`, `ListingRequestState`, `ListingWorkflow`, `ListingWorkflowError`, `ListingWorkflowLookup`, `ListingWorkflowOptions`.
   - From [src/candles.ts](../packages/market/src/candles.ts): `DEFAULT_REORDER_WINDOW_SECONDS`, `DISPLAY_ONLY`, `MARKET_INTERVAL_SECONDS`, `MARKET_PRICE_FRACTION_DIGITS`, `MAX_MARKET_CANDLES`, `MarketDataInputError`, `MarketDataSeries`, `MarketFinality`, `MarketInterval`, `MarketObservation`, `MarketPriceRatio`, `MarketPriceRounding`, `MarketPriceStatus`, `MarketStats`, `ObservedCandle`, `isMarketInterval`.
+  - From [src/trending.ts](../packages/market/src/trending.ts): `DEFAULT_TRENDING_POLICY`, `TRENDING_DISCLOSURE`, `TRENDING_FORMULA`, `TRENDING_PPM`, `TrendingBasis`, `TrendingComponents`, `TrendingCurrentWindow`, `TrendingEntry`, `TrendingExclusion`, `TrendingExclusionReason`, `TrendingInputError`, `TrendingList`, `TrendingPolicy`, `TrendingScore`, `TrendingTokenStats`, `TrendingVolumeWindow`, `TrendingWeights`, `rankTrending`, `scoreTrendingToken`.
   - From [src/alert-observations.ts](../packages/market/src/alert-observations.ts): `MarketAlertRead`, `capturedAlertSourceId`.
 - `@bark/market/test-kit` ([test-kit/index.ts](../packages/market/test-kit/index.ts))
   - Declared: `legacyWatchlistRepositoryContract`, `listingRepositoryContract`, `privateWatchlistRepositoryContract`, `searchRepositoryContract`.
