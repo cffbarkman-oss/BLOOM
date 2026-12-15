@@ -220,16 +220,17 @@ GTX found GoPlus right on 0 of 29 Clanker v5 tokens: it reported `sell_tax "0"` 
 
 | Case | Summary state of the tax slot | Expanded view |
 | --- | --- | --- |
+| GoPlus `code` not 1, including `4029` (§2.5; GTX finding 5) | `unavailable`, `source-error` | — |
+| GoPlus `code` 1 and no entry for the requested address (§2.5) | `unknown`, `no-provider-record` | — |
 | Bark venue or token read exists | the Bark read (ES-15, ES-16) | "GoPlus reports sell tax <value>, fetched <time>. GoPlus reads the token contract; this venue charges in <hook or manager>." when the values differ |
 | No Bark read; GoPlus field `""` or absent | `unknown`, `field-missing` (also when `is_in_dex` is `"0"`) | — |
 | No Bark read; `is_in_dex "0"` | `unknown`, `ambiguous` | GoPlus value with its time |
 | No Bark read; GoPlus `"0"`, token trades through a Uniswap v4 or Infinity hook pool, or a Four.meme curve | `unknown`, `outside-source-scope` | GoPlus value with its time |
 | No Bark read; GoPlus `"0"` in any other case | `unknown`, `outside-source-scope` (a `"0"` is at most a token-contract fact; ES-5) | GoPlus value with its time |
 | No Bark read; GoPlus positive value | observed-true for **presence only**, labelled provider warning: "GoPlus reports a sell tax; rate not known." | GoPlus raw value with its time. The rate is not shown as a rate until GoPlus EVM tax units are checked (RS `transfer-fee` row has the same rule for Solana). |
-| GoPlus `code` not 1 | `unavailable`, `source-error` | — |
 | No Bark read; one provider reports a positive tax and another reports 0 (for example GoPlus positive and Clanker's record 0) | `unknown`, `sources-disagree` (RS S-8) | each value with source and time |
 
-The rows apply top to bottom; the first row that matches gives the GoPlus observation's state and reason. That observation then goes through §4 with every other observation of the slot, and the "Summary state" column is the result when GoPlus is the only provider observation. A Clanker record (§2.7) with a positive rate is in scope and becomes the summary under §4 step 5, as corroboration.
+The rows apply top to bottom; the first row that matches gives the GoPlus observation's state and reason. The two response-level rows of §2.5 (`code` other than 1; `code` 1 with no entry for the address) come first, so a response without `result` is never read as an absent field: a rate limit is `unavailable`, `source-error`, never `field-missing` (ES-12). A discarded batch response (ES-11) produces no observation at all. That observation then goes through §4 with every other observation of the slot, and the "Summary state" column is the result when GoPlus is the only provider observation. A Clanker record (§2.7) with a positive rate is in scope and becomes the summary under §4 step 5, as corroboration.
 
 - **ES-21.** A change in a provider's value between two fetches is not evidence that the chain changed. Each fetch is its own observation with its own time. Bark never picks the newer one silently (RS S-8). [GTX finding 2]
 
@@ -345,7 +346,7 @@ The code lands in the items listed in §10. Each rule below gets its own offline
 20. **Clanker anti-snipe (GTX WOMSI fixture).** A read inside the window shows the current surcharge with its block time and the exact-output block (ES-18).
 21. **Clanker record of 0 (ES-15).** No Bark read, Clanker `sellTaxRate` 0: summary `unknown`, `ambiguous`; the render check finds no absence wording. With GoPlus `sell_tax` positive as well: `unknown`, `sources-disagree`.
 22. **Clanker tax absent.** No Bark read, a Clanker record without `extensions.tax`: summary `unknown`, `field-missing`; no default rate is filled.
-23. **Out-of-scope GoPlus tax (§4 step 3).** Each GoPlus row of §3.2 run through the §4 resolver with no other observation gives the state and reason in that row's summary column, including `""` with `is_in_dex "0"` (`field-missing`).
+23. **Out-of-scope GoPlus tax (§4 step 3).** Each GoPlus row of §3.2 run through the §4 resolver with no other observation gives the state and reason in that row's summary column, including a `4029` body (`unavailable`, `source-error`, never `field-missing`), `code` 1 with no entry for the address (`unknown`, `no-provider-record`, never `field-missing`) and `""` with `is_in_dex "0"` (`field-missing`).
 24. **Upgrade pause reason.** An upgrade pause makes fee and tax slots `unavailable`, `venue-paused`, with the banner.
 
 ## 8. Findings
