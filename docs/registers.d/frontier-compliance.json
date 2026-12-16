@@ -1,0 +1,27 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-compliance",
+  "path": "packages/frontier-compliance",
+  "tests": 9,
+  "readmeRow": "| [@bark/frontier-compliance](docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market |",
+  "indexRow": "| [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 9 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |",
+  "section": [
+    "### @bark/frontier-compliance",
+    "",
+    "**Purpose:** Scoped terms acceptance and retention review for synthetic F14 qualification.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-compliance` ([src/index.ts](../packages/frontier-compliance/src/index.ts))",
+    "- `@bark/frontier-compliance/hooks` ([src/hooks.ts](../packages/frontier-compliance/src/hooks.ts))",
+    "  - Declared: `Hook`, `MatrixSource`, `requireHook`.",
+    "  - From [src/review.ts](../packages/frontier-compliance/src/review.ts): `SyntheticTermsReview`, `Terms`.",
+    "- `@bark/frontier-compliance/test-kit` ([test-kit/index.ts](../packages/frontier-compliance/test-kit/index.ts))",
+    "  - Declared: `matrixFixture`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

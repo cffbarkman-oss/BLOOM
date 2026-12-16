@@ -7,43 +7,46 @@ authorized for merge, including after all CI jobs pass.
 ## Automatic workflow
 
 [.github/workflows/ci.yml](../.github/workflows/ci.yml) runs on pull requests
-(activity types `opened`, `synchronize`, `reopened` and `labeled`), pushes to main and manual dispatches (`workflow_dispatch`, without
-inputs). Four jobs each have a Node 22 and a Node 24 leg, so every run reports
-the same eight check names. Which legs do work depends on the run (owner pick
-Q3 of 9 Dec 2026 late, CPU plan B of 10 Dec 2026, ci-05; T3 decisions t226 and
-t229 of 11 Dec 2026, ci-bloom-main-trunk-mode). This replaces the earlier rule
-that neither matrix leg substitutes for the other.
+(activity types `opened`, `synchronize`, `reopened` and `labeled`), pushes to
+main, a nightly schedule (`cron: "17 1 * * *"`, 01:17 UTC) and manual
+dispatches (`workflow_dispatch`, without inputs). It has seven jobs: `changes`
+picks the tier, `light` runs the light gate subset, four jobs (`build`, `unit`,
+`system`, `gates`) each have a Node 22 and a Node 24 leg, and `CI result`
+combines them. Every run that is not label-only reports the same eleven check
+names: `changes`, `light`, `build (22)` ... `gates (24)` and `CI result`. Which
+legs do work depends on the tier (see [Two tiers (t296)](#two-tiers-t296);
+earlier: owner pick Q3 of 9 Dec 2026 late, CPU plan B of 10 Dec 2026, ci-05;
+T3 decisions t226 and t229 of 11 Dec 2026 and t247 of 12 Dec 2026).
 
 Since the bark-recon import (#102, merge commit `99f9e652`) BLOOM `main` is the
 single trunk. Before t226 a full run on a pull request was keyed on the head
 branch `frontier/round3b-2026-12` (the old bark-recon trunk); that branch name
 is no longer special.
 
-| Run | Legs that do work | Legs that only report success | Synthetic performance measurement |
+| Run | Tier | Checks that do work | Synthetic performance measurement |
 | --- | --- | --- | --- |
-| Pull request without the `full-ci` label, draft or not (light run) | `build (22)`, `gates (22)` | `build (24)`, `unit (22)`, `unit (24)`, `system (22)`, `system (24)`, `gates (24)` | no (`BARK_PERF_RUN=0`) |
-| Pull request labelled `full-ci`, draft or not (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
-| Push to `main` (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
-| Manual dispatch (full run) | all eight | none | yes (`BARK_PERF_RUN=1`) |
-| Label-only run: a `labeled` event that adds any label other than `full-ci` | none: all four jobs skip at the job level | none of the eight names (see below) | no |
+| Pull request that changes only light-eligible Markdown, without `full-ci` | light | `changes` (classifier), `light`, `CI result` | no |
+| Any other pull request without `full-ci`, draft or not | heavy | `changes` (classifier), `build (22)`, `gates (22)`, `CI result` | no (`BARK_PERF_RUN=0`) |
+| Pull request labelled `full-ci`, draft or not | full | `build`, `system` (e2e script only) and `gates` on 22 and 24, `CI result` | yes (`BARK_PERF_RUN=1`) |
+| Push to `main` | full | as for `full-ci` | yes |
+| Nightly schedule, manual dispatch | full | as for `full-ci`, plus `unit (22)`, `unit (24)` and `system`'s `npm run test:system` | yes |
+| Label-only run: a `labeled` event that adds any label other than `full-ci` | none | none: all seven jobs skip at the job level | no |
 
-**A pull request labelled `full-ci` needs 8/8 green on the reviewed head from a
-full run before merge; any other pull request needs `build (22)` and `gates (22)`
-green on the reviewed head** (T3 t247, replacing the t229 rule that every merge
-needs a full run; `gates (22)` runs every gate and suite). The push to `main`
-after the merge is the full run on Node 22 and 24 with the performance
-measurement. Six of a light run's eight successes only say that the leg was not
-needed, so a light run never shows Node 24 or perf results.
+A check that does no work skips every step and reports success; `changes` on a
+full run reports success without running the classifier (its output is `full`).
 
-The workflow-level variable `BARK_CI_TRUNK` (`ci.yml:31-32`) is `1` on a full
-run and `0` on a light run; every step's `if:` and the `gates` legs'
-`BARK_PERF_RUN` read it. It is `1` when the event is not `pull_request`, when
-`contains(github.event.pull_request.labels.*.name, 'full-ci')`. Any
-event other than `pull_request` counts as a full run, so a new trigger means
-more work, not less. A leg that does no work skips each of its steps, and
-GitHub reports a job whose steps were all skipped as a success (expected GitHub
-behaviour; not yet observed on this repository). Node 24 is tested on full runs
-only.
+The workflow-level variable `BARK_CI_TRUNK` (`ci.yml:43`) is `1` on a full run:
+when the event is not `pull_request`, or when
+`contains(github.event.pull_request.labels.*.name, 'full-ci')`. Any event other
+than `pull_request` counts as a full run, so a new trigger means more work, not
+less. The `changes` job's `tier` output (`ci.yml:52-53`) is `full` when
+`BARK_CI_TRUNK` is `1`, and otherwise what `scripts/ci-tier.mjs` prints for the
+pull request's base and head SHAs (`ci.yml:70-72`). Every step's `if:` in
+`light`, `build`, `unit`, `system` and `gates` reads that output, and the `gates`
+and `light` aggregate steps pass `BARK_PERF_RUN` from `BARK_CI_TRUNK`. A leg
+that does no work skips each of its steps, and GitHub reports a job whose steps
+were all skipped as a success (expected GitHub behaviour; observed on this
+repository for the light-run legs since ci-05).
 
 The run mode changes only when `full-ci` is added to a pull request (`labeled`,
 a full run starts). A `labeled` event for any other label changes
@@ -51,16 +54,21 @@ nothing, so it must not start a run that does work. GitHub cannot filter
 `labeled` by label name in the trigger, so the workflow handles it in two
 places:
 
-- Each of the four jobs has one job-level condition (`ci.yml:36,73,110,149`):
-  `github.event.action != 'labeled' || github.event.label.name == 'full-ci'`.
-  On a label-only run every job skips before it takes a runner. A matrix job
-  skipped at the job level is not expanded, so its skipped check is reported
-  under the bare job name (`build`, `unit`, `system`, `gates`; expected GitHub
-  behaviour, not yet observed on this repository), never under one of the eight
-  `(22)`/`(24)` names: a label-only run cannot replace a real result of the
-  eight checks on the same head. On every other run the condition is true, all
-  eight legs start, and the per-step conditions choose the light or full
-  layout (the `matrix` context is not available at the job level).
+- Each of the seven jobs has one job-level condition
+  (`ci.yml:48,77,121,159,197,237,318`):
+  `github.event.action != 'labeled' || github.event.label.name == 'full-ci'`
+  (for `CI result` inside `always() && (...)`). On a label-only run every job
+  skips before it takes a runner. A matrix job skipped at the job level is not
+  expanded, so its skipped check is reported under the bare job name (`build`,
+  `unit`, `system`, `gates`), never under one of the eight `(22)`/`(24)` names.
+  `light` and `CI result` take their check names from a one-entry matrix
+  (`name: ${{ matrix.check }}`), for the same reason: skipped at the job level
+  they do not report `light` or `CI result`, so a label-only run cannot replace
+  a real result of either required check on the same head (expected GitHub
+  behaviour, not yet observed for these two names). `changes` keeps its plain
+  name; nothing requires it from another run. On every other run the condition
+  is true, all jobs start, and the per-step conditions choose the layout (the
+  `matrix` context is not available at the job level).
 - The concurrency group of a label-only run is `ci-label-<run id>`, a group
   of its own, so it never cancels, or queues behind, the pull request's real
   run (see ci-03 below). Without this, adding a status label such as
@@ -68,28 +76,34 @@ places:
   result.
 
 `unlabeled` is not a trigger: removing `full-ci` only means a later push gets a
-light run.
+light or heavy run.
 
 Each leg that does work checks out main and then the event SHA with full Git
 history and no persisted checkout credentials, verifies the base ref, sets up
 Node with npm's lockfile-keyed download cache, checks the lockfile before
-installation, runs `npm ci`, and builds the workspace. Build outputs and
-installed dependencies are not shared between jobs; caching downloads does not
-replace the locked install.
+installation and runs `npm ci`. The four matrix jobs then build the whole
+workspace; `light` compiles only `packages/support` (and the projects it
+references) with `node_modules/.bin/tsc -b packages/support`, because the
+secret scan and the privacy data map import its compiled detectors. Build
+outputs and installed dependencies are not shared between jobs; caching
+downloads does not replace the locked install.
 
-| Job | Required check names | Work after the common build | Does work on |
+| Job | Required check names | Work after the common setup | Does work on |
 | --- | --- | --- | --- |
-| build | `build (22)`, `build (24)` | `npm run typecheck` | Node 22 on every run that is not label-only; Node 24 on full runs |
-| unit | `unit (22)`, `unit (24)` | `npm test` | full runs |
-| system | `system (22)`, `system (24)` | `npm run test:system` and `node scripts/e2e.mjs` | full runs |
-| gates | `gates (22)`, `gates (24)` | Full `npm run check`, with the event's base for the commit-scope gate; advisory synthetic performance measurement on full runs only | Node 22 on every run that is not label-only; Node 24 on full runs |
+| changes | `changes` | `node scripts/ci-tier.mjs --base <PR base SHA> --head <PR head SHA>` into the job output | pull requests without `full-ci` (on full runs it only reports `full`) |
+| light | `light` | `tsc -b packages/support`, then `node scripts/check-all.mjs --tier light` with the same variables as `gates` | the light tier |
+| build | `build (22)`, `build (24)` | `npm run typecheck` | Node 22 on heavy and full runs; Node 24 on full runs |
+| unit | `unit (22)`, `unit (24)` | `npm test` | the nightly schedule and manual dispatches |
+| system | `system (22)`, `system (24)` | `node scripts/e2e.mjs` on full runs; `npm run test:system` on the nightly schedule and manual dispatches | full runs |
+| gates | `gates (22)`, `gates (24)` | Full `npm run check`, with the event's base for the commit-scope gate; advisory synthetic performance measurement on full runs only | Node 22 on heavy and full runs; Node 24 on full runs |
+| CI result | `CI result` | `node scripts/ci-tier.mjs --result tier=... changes=... light=... build=... unit=... system=... gates=...` | every run that is not label-only, also after a failed or cancelled job |
 
-On a light run, the workspace, system and offline
-end-to-end suites still run once, inside `gates (22)`: `npm run check` runs
-its `system tests`, `e2e dry run` and `unit tests` gates
-(`scripts/check-all.mjs:71-73`; the e2e script runs dry unless `--live` is
-given), and since ci-04 it runs every gate even after one fails. Typechecking
-is not one of its gates, so `build (22)` keeps working on every run.
+On a heavy run, and on every full run, the workspace, system and offline
+end-to-end suites run inside `gates`: `npm run check` runs its `system tests`,
+`e2e dry run` and `unit tests` gates (`scripts/check-all.mjs:76-78`; the e2e
+script runs dry unless `--live` is given), and since ci-04 it runs every gate
+even after one fails. Typechecking is not one of its gates, so `build (22)`
+works on every heavy and full run.
 
 **Test worker cap (ci-06, 10 Dec CPU plan C).** Every `node --test` command
 that runs more than one file passes `--test-concurrency=4`: `npm test` and
@@ -101,37 +115,138 @@ CI jobs overload the host. Node refuses `--test-concurrency` in `NODE_OPTIONS`
 its old form because `scripts/api-docs-gate.synthetic.test.mjs` pins it; with
 three files it never starts more than three workers anyway.
 
-Require **all eight** automatic check runs to succeed, from a full run, on the
-PR's current (reviewed) revision. Do not treat a missing, skipped, incomplete,
-stale, or cancelled job as success. On a light run six of the eight succeed
-without doing anything: that success says only that the leg was not needed,
-not that Node 24 or a direct suite passed. A failure that only Node 24 or only
-a direct suite would show first appears on the next full run: when
-the PR gets `full-ci`, on the push to `main` after a merge, or
-on the nightly dispatch. The PR event SHA is the
-checked-out revision; the separately fetched main ref is for the history and
-diff-based checks. The event's PR base SHA (or the before SHA on a push, or
-`origin/main`, the fetched main ref, on a manual dispatch, which has neither)
-is used for commit-scope validation. The secret scan keeps the fetched main
-ref as its base on a pull request and a manual dispatch; on a push the step
+## Two tiers (t296)
+
+T3 decision t296 (13 Dec 2026, under Charlie's t227u "fix the CI load"; research
+option O3, item ci-07) splits CI by what a pull request touches. Measured on
+13 Dec (run 49146929372): a full run was 8 jobs and about 63 runner-minutes
+(gates 21-25 minutes per leg, unit about 5, system about 2.5, build about 1.3),
+and a pull request waited 50-150 minutes, mostly in the runner queue.
+
+**What each tier runs.**
+
+- **light**: a pull request whose changed files (`git diff --name-only
+  --no-renames <base>...<head>`) are all light-eligible Markdown. The `light`
+  job installs, compiles `packages/support` and runs
+  `node scripts/check-all.mjs --tier light`: the gates named in `LIGHT_GATES`
+  (`scripts/check-all.mjs`), with the same commands, order and keep-going
+  summary as the full list. No build, typecheck or test suite runs, because a
+  Markdown file that no test, build or heavy gate reads cannot change their
+  results.
+- **heavy**: every other pull request without `full-ci`, and every case the
+  classifier is unsure about: `build (22)` and `gates (22)`, as before ci-07
+  (t247).
+- **full**: a pull request labelled `full-ci`, a push to `main`, the nightly
+  schedule and a manual dispatch: `build`, `system` and `gates` on Node 22 and
+  24, with the perf measurement. The nightly schedule and a manual dispatch
+  also run `unit` on both Node versions and `system`'s `npm run test:system`.
+
+**Why `unit` and `test:system` moved to the nightly run.** `gates`' `npm run
+check` already runs `npm test` (its `unit tests` gate) and `npm run
+test:system` (`system tests`), plus the e2e dry run. On every full run the
+direct `unit` jobs and `system`'s `test:system` step repeated that work on the
+same Node versions. They now run once a day on the schedule (and on a manual
+dispatch), where a direct suite failure is still reported under its own check
+name. `system` keeps the real `node scripts/e2e.mjs` on every full run; the
+aggregate only runs it with `--dry-run`. The local aggregate (`npm run check`)
+is unchanged and still runs every gate and suite.
+
+**Merge rule** (what the queue runner and the merge pattern read; GitHub
+branch protection is not changed by this item):
+
+- light pull request: `light` and `CI result` green on the reviewed head;
+- ordinary (heavy) pull request: `build (22)`, `gates (22)` and `CI result`
+  green on the reviewed head;
+- `full-ci` pull request: `build`, `system` and `gates` on 22 and 24 and
+  `CI result` green on the reviewed head from a full run; `unit` is not
+  required (it does no work on a pull request);
+- `main` pushes and the nightly schedule run everything; a failure that only
+  Node 24, the direct suites or the real e2e run shows first appears there.
+
+Money, protected and gate changes still get `full-ci` before merge (t247). Do
+not treat a missing, incomplete, stale or cancelled job as success, and do not
+count a skipped job that the tier needs: on a light or heavy run most checks
+succeed without doing anything, which says only that the leg was not needed,
+not that Node 24 or a direct suite passed. The PR event SHA is the checked-out
+revision; the separately fetched main ref is for the history and diff-based
+checks. The event's PR base SHA (or the before SHA on a push, or `origin/main`,
+the fetched main ref, on a schedule or manual dispatch, which have neither) is
+used for commit-scope validation. The secret scan keeps the fetched main ref as
+its base on a pull request, a schedule and a manual dispatch; on a push the step
 passes `BARK_SECRET_SCAN_EVENT` and the before SHA (`BARK_SECRET_SCAN_BEFORE`),
 and it reads the pushed commits instead, failing closed if no range resolves
-([secret-scan runbook](runbooks/secret-scan.md)). The local aggregate still exercises its
-complete gate list, including deliberate additional workspace, system and
-offline E2E checks. Splitting CI does not remove coverage from the local
-aggregate.
+([secret-scan runbook](runbooks/secret-scan.md)). The local aggregate still
+exercises its complete gate list, including deliberate additional workspace,
+system and offline E2E checks. Splitting CI does not remove coverage from the
+local aggregate.
 
-**Runner time (ci-05).** Before ci-05 a pull-request push used about 55
-runner-minutes over eight working legs (queue research report research-15,
-9 Dec 2026). The estimate for a light run is about
-16: about 1.5 minutes for `build (22)` and 14 to 15 for `gates (22)` without
-the performance measurement (whose median was about 5 minutes), plus a few
-seconds for each of the six other legs. This is an estimate, not a
-measurement. Each of those six legs still needs a free runner for its few
-seconds, so it can wait in the runner queue. Full runs keep the full cost:
-pushes to main, dispatches and pull requests labelled `full-ci` (t247: the push to
-main after a merge is the full run for ordinary pull requests; money, protected
-and gate changes get `full-ci` before merge). A label-only run takes no runner.
+**`CI result`** (`ci.yml:315-332`) needs every other job and runs after a
+failure too (`always()`, except on label-only runs). Its one step fails unless
+`changes` succeeded, the tier is `light`, `heavy` or `full`, the jobs that tier
+needs succeeded (light: `light`; heavy: `build`, `gates`; full: `build`,
+`system`, `gates`, `unit`), and no job failed or was cancelled. It prints the
+tier and every job's result. A skipped job counts as success only when the tier
+does not need it.
+
+**The classifier** (`scripts/ci-tier.mjs`, pure Node, no dependencies, no
+network) prints `tier=light` or `tier=heavy`; the `changes` step appends that
+line to `$GITHUB_OUTPUT`. It fails closed: an empty diff, a malformed or
+unknown ref, a git failure or output it cannot parse gives `heavy`, with the
+reason on stderr, and the script still exits 0 (a classifier problem costs
+runner time, never coverage). Renames count as a deletion plus an addition, so
+moving a file out of `scripts/` into `docs/` is heavy. A path is light-eligible
+(`lightEligible`) only when it is a plain `*.md` path under `docs/` or at the
+repository root, outside `docs/audit/`, `docs/review/` and `docs/frontier/`,
+without `protected-changes` in it, and not in `HEAVY_READ_DOCS`: the docs that
+a gate outside `LIGHT_GATES` reads, listed per gate in `HEAVY_GATE_DOCS` (a
+trailing slash covers a folder that gate walks). Every `GATES` name is in
+exactly one of `LIGHT_GATES` and `HEAVY_GATE_DOCS`
+(`scripts/ci-tier.synthetic.test.mjs` and `selftest`), so a new gate cannot
+stay out of the light tier without stating which docs it reads. The
+bark-queue runner keeps its own copy of the rule, which may only be stricter.
+
+The heavy-read list was derived on 13 Dec 2026 from each gate's script and a
+traced run of every gate (every Markdown file and folder each gate process
+opened). In short: the unit tests read `docs/gates.md`, `docs/env.md`,
+`docs/lifecycle.md`, `docs/api-launchpad.md`, `docs/embed-widget.md`,
+`docs/frontier-todos.md`, `docs/runbooks/alerts.md` and the `docs/eval/`,
+`docs/evidence/`, `docs/fixtures/`, `docs/oracles/` and `docs/recon/` folders;
+the system tests walk `docs/recon/` and `docs/evidence/`; `selftest` mutates
+`docs/research/bark-map.md`, `docs/serve.md`, `docs/routes.md`,
+`docs/package-index.md`, `docs/state-of-the-project.md` and
+`docs/frontier-todos.md`; the documentation selftests read
+`docs/package-index.md`, `docs/state-of-the-project.md` and `docs/recon/`; the
+remaining build-dependent gates read `docs/env.md`, `docs/routes.md`,
+`docs/serve.md`, `docs/api-changelog.md`, `docs/embed-widget.md`,
+`docs/runbooks/alerts.md`, `docs/bark/recon-import/combined-gate-scope.md` and
+`docs/eval/`. `README.md` stays light: `selftest` mutates two of its strings,
+and the light `counts` and `index` gates pin both exactly. The gates that read
+every Markdown file (licences, SBOM, secret scan, forbidden sources, URLs,
+findings references) are all light.
+
+**LIGHT_GATES** are the fast tree-wide gates that need no `npm run build`
+output: `test-reporter-pinned`, `lockfile integrity`, `compliance-sites`,
+`commit scope`, `runtime dependencies`, `licences and notices`, `SBOM`,
+`secret scan`, `forbidden sources`, `claims`, `index`, `package READMEs`,
+`counts`, `frontier TODO registry`, `test TODO registry`, `history pins`,
+`history pins self test`, `workspace graph`, `protected-regions`,
+`audit-status`, `R3 audit status`, `project docs`, `privacy data map`, `map`,
+`serve doc`, `commands doc`, `api-docs`, `plan`, `blockers`, `sources`, `urls`,
+`findings refs`, `ranks`, `ledger refs`, `matrix`, `verification index` and
+`unverified`. Each was run without any build output on 13 Dec 2026; only
+`secret scan` and `privacy data map` need compiled code, from `packages/support`,
+which the light job compiles. `protected-regions` dominates the run time.
+
+**Runner time.** A light pull request does about 7-11 runner-minutes of work
+instead of about 26: on 13 Dec 2026 on netcup, without any build output,
+`tsc -b packages/support` took 27 s and `check-all.mjs --tier light` 9 min 1 s
+(all 37 gates ok) at a load average of 30-41 on 16 CPUs, 5 min 49 s in an
+earlier run at lower load; `protected-regions` took 423 s of it, the rest
+under 2 minutes together. A heavy pull
+request is unchanged at about 26; a full run drops from about 63 to about 52
+runner-minutes, plus one nightly run with `unit` (about 63) a day. Each
+check that does no work still needs a free runner for a few seconds, so it can
+wait in the runner queue. A label-only run takes no runner.
 
 Every automatic and manual job runs on the standard GitHub-hosted runner,
 `runs-on: ubuntu-latest`. BLOOM became a public repository on 15 Dec 2026
@@ -178,7 +293,7 @@ cancelled (GitHub's documented concurrency behaviour, not tested here: `main`
 pushes, and dispatches of one branch, then run one at a time, and a newer
 waiting run replaces an older one that has not started). A label-only run (see
 above) uses `ci-label-<run id>` instead (`format()` in the group expression,
-`ci.yml:18-20`), so it touches no other run. The schema pins exactly this
+`ci.yml:22-24`), so it touches no other run. The schema pins exactly this
 block; a cancelled run is evidence for nothing and never counts as a pass.
 
 **Every gate runs (ci-04).** `scripts/check-all.mjs` (`npm run check`) no
@@ -197,16 +312,22 @@ took about 27 minutes on netcup on 9 Dec 2026. A run cut off at the limit
 prints no `failed:` line and leaves the summary at `running`, so it never
 counts as a pass.
 
-**Nightly full run and browser tests (ci-05).** The workflow has no
-`schedule:` trigger; the nightly full run is a manual dispatch, which is always
-a full run. Before the import it was a dispatch of the bark-recon trunk
+**Nightly full run and browser tests (ci-05, ci-07).** Since ci-07 the
+workflow has a `schedule:` trigger (`cron: "17 1 * * *"`, `ci.yml:10-11`), so the
+nightly full run, with the direct `unit` and `test:system` suites, runs from the
+repository on the default branch `main` (GitHub's documented schedule
+behaviour; not yet observed on this repository). A manual dispatch is also a
+full run and runs the same work. Before ci-07 the nightly run was a manual
+dispatch. Before the import it was a dispatch of the bark-recon trunk
 (`gh workflow run ci.yml -R cffbarkman-oss/bark-recon --ref frontier/round3b-2026-12`,
 from a T3 cron job on netcup at 03:30 Europe/Stockholm). Since the import the
 trunk is BLOOM `main`, which carries this workflow with its
 `workflow_dispatch` trigger, so the matching dispatch is
 `gh workflow run ci.yml -R cffbarkman-oss/BLOOM --ref main`. The cron job lives
 on the host, not in the repository, and no gate checks it; whether it has been
-moved to BLOOM `main` is **unverified** here. The browser tests
+moved to BLOOM `main` is **unverified** here. With the schedule in place that
+cron dispatch is redundant; removing it is a host change outside this
+repository. The browser tests
 (`npm --prefix apps/web run test:browser`) belong to full runs only (owner
 pick Q2 C of 10 Dec 2026), but they are not in the workflow yet: they need a
 browser download, which comes in its own supply-chain-checked pull request.
@@ -221,45 +342,52 @@ exposure).
 
 Recorded on 9 Dec 2026 from the workflow files at commit `97d64975`; line
 references updated for the ci-03 concurrency block, the ci-05 run layout and
-the ci-bloom-main-trunk-mode job conditions. This
+the ci-bloom-main-trunk-mode job conditions and the ci-07 tiers. This
 section describes what the repository shows. It is not a security review, and
 it does not say the runner host is safe for untrusted code. Same-model review
 only; not an audit; nothing here is cleared for real funds.
 
-**Which jobs run there.** All eight automatic check runs (the `build`, `unit`,
-`system` and `gates` jobs on Node 22 and 24) and all three dispatch-only jobs
-(`localnet`, `capture`, `drift`) declare
-`runs-on: [self-hosted, linux, x64, netcup]`
-(`.github/workflows/ci.yml:37,74,111,150`;
+**Which jobs run there.** All eleven automatic check runs (`changes`, `light`,
+the `build`, `unit`, `system` and `gates` jobs on Node 22 and 24, and
+`CI result`) and all three dispatch-only jobs (`localnet`, `capture`, `drift`)
+declared `runs-on: [self-hosted, linux, x64, netcup]` until ci-20 (all of them, `changes`, `light` and `CI result` included, now declare `runs-on: ubuntu-latest`)
+(`.github/workflows/ci.yml:49,78,122,160,198,238,319`;
 `.github/workflows/ci-optional.yml:26,54,90`). The workflow schema pins that
 label array (`scripts/ci-workflow-schema.mjs:95-99`). No job runs on a
-GitHub-hosted image. A leg that does no work on a light run (ci-05) still takes
-a runner for the few seconds it needs to report success; a label-only run skips
+GitHub-hosted image. A leg that does no work (ci-05, ci-07) still takes a
+runner for the few seconds it needs to report success; a label-only run skips
 its jobs before they take a runner.
 
-**PR code runs on the host.** On a `pull_request` event each automatic leg
-that does work (on a light run, `build (22)` and `gates (22)`; on a full run,
-all eight) checks out the event's merge commit (GitHub's merge of the PR
-into its base, `refs/pull/<n>/merge`; `.github/workflows/ci.yml:50-55`) and
-then runs the PR's own code on the netcup host. Skipping the other legs
-changes how often PR code runs, not what it can reach: `gates (22)` alone
-installs, builds and runs the full aggregate, which runs the same suites.
+**PR code runs on the host.** On a `pull_request` event each automatic job
+that does work (`changes`, then `light` on a light run, `build (22)` and
+`gates (22)` on a heavy run, `build`, `system` and `gates` on both Node versions
+on a full run, and `CI result`) checks out the event's merge commit (GitHub's
+merge of the PR into its base, `refs/pull/<n>/merge`; for example
+`.github/workflows/ci.yml:135-140`) and then runs the PR's own code on the
+netcup host: `changes` runs the PR's `scripts/ci-tier.mjs` and `CI result` runs
+it again in `--result` mode, so a PR can change how its own tier is chosen or
+judged (the schema gate fails such a PR on a heavy run, after the fact; review
+and the owner's merge are the guard). Skipping legs changes how often PR code
+runs, not what it can reach: `gates (22)` alone installs, builds and runs the
+full aggregate, which runs the same suites.
 
 - `npm ci` with the PR's lockfile, including the install scripts of its
-  dependencies (`ci.yml:65,102,139,178`);
-- the PR's build, `npm run build` (`ci.yml:67,104,141,180`);
-- its tests: `npm test` (`ci.yml:106`), `npm run test:system` and
-  `node scripts/e2e.mjs` (`ci.yml:143,145`);
-- the full aggregate `npm run check` (`ci.yml:184`), which includes the
-  `selftest` gate (`scripts/check-all.mjs:66`). `selftest` corrupts tracked
-  files of the checkout in place and restores them in a `finally` block
-  (`scripts/selftest.mjs:9-11,47-62`). A job killed between the write and the
+  dependencies (`ci.yml:105,150,188,226,266`);
+- the PR's build, `npm run build` (`ci.yml:152,190,228,268`), or on a light
+  run `tsc -b packages/support` (`ci.yml:109`);
+- its tests: `npm test` (`ci.yml:192`), `npm run test:system` and
+  `node scripts/e2e.mjs` (`ci.yml:230,232`);
+- the full aggregate `npm run check` (`ci.yml:272`), which includes the
+  `selftest` gate (`scripts/check-all.mjs:71`), or on a light run
+  `check-all.mjs --tier light` (`ci.yml:111`), which does not. `selftest`
+  corrupts tracked files of the checkout in place and restores them in a
+  `finally` block (`scripts/selftest.mjs:9-11,50-68`). A job killed between the write and the
   restore can leave a mutated checkout on the host.
 
 On a pull request the jobs come from the workflow file in the PR's own
 revision, so a PR that edits `.github/workflows/*.yml` runs its edited jobs
 (GitHub's documented `pull_request` behaviour; not tested here:
-**unverified**). The schema gate (`scripts/ci-workflow-schema.mjs:263-277`,
+**unverified**). The schema gate (`scripts/ci-workflow-schema.mjs:327-346`,
 run by `scripts/verify-index.mjs`) then fails the `gates` job, but only after
 the changed jobs have run. The gate detects a changed workflow; it does not
 stop that workflow from running. It does so only for a PR that does not also
@@ -270,10 +398,10 @@ The gate catches an accidental workflow change; the guard against a deliberate
 one is review and the owner's merge.
 
 **What PR code can reach.** The repository limits the job token to
-`permissions: contents: read` (`ci.yml:10-11`; `ci-optional.yml:20-21`). Beyond
+`permissions: contents: read` (`ci.yml:13-14`; `ci-optional.yml:20-21`). Beyond
 the token, a job's processes run with the runner account's own rights: the
 files that account can read, the network, the npm download cache that
-`actions/setup-node` keeps on the host (`ci.yml:58-62`), and any files left in
+`actions/setup-node` keeps on the host (for example `ci.yml:143-147`), and any files left in
 the runner's work directory by earlier jobs. A self-hosted runner does not
 start each job on a clean machine. The repository does not describe the host
 side.
@@ -322,18 +450,21 @@ No repository change can close this; it is a host setting.
 
 **Fork pull requests.** The automatic workflow triggers on `push` to `main`,
 on `pull_request` (types `opened`, `synchronize`, `reopened`,
-`labeled`) and on `workflow_dispatch` (`ci.yml:3-8`); it
+`labeled`), on `workflow_dispatch` and on the nightly `schedule`
+(`ci.yml:4-11`); it
 does not use `pull_request_target`. The schema pins the trigger set and the
 activity types exactly
-(`scripts/ci-workflow-schema.mjs:193-197, 263-268`), so adding
+(`scripts/ci-workflow-schema.mjs:218-224, 327-346`), so adding
 `pull_request_target` or any other trigger fails the gate for a PR that does
 not also change the gate (the gate runs the PR's own scripts, so the guard
 against a deliberate change is review and the owner's merge). The dispatch
 trigger has no inputs; who may dispatch is a GitHub repository permission
 (write access, GitHub's documented behaviour; not tested here). A pull request
 labelled `full-ci`, a fork's included, is a
-full run (`ci.yml:32`): it runs all eight legs with the performance
-measurement. The head branch name no longer matters. That costs runner time
+full run (`ci.yml:43`): it runs `build`, `system` and `gates` on both Node
+versions with the performance measurement. A fork can also make a pull request
+light only by changing nothing but light-eligible Markdown, which the PR's own
+classifier decides (see above). The head branch name no longer matters. That costs runner time
 and grants nothing else; the token, permissions and steps are the same.
 The optional workflow is `workflow_dispatch` only
 (`ci-optional.yml:3-4`). Under `pull_request`, GitHub gives a run from a fork
@@ -348,18 +479,18 @@ unknown, not "off".
 
 - No workflow step references `secrets.*` or `github.token`, and neither a
   step environment nor the workflow-level one sets a credential
-  (`ci.yml:31-32,186-190`; `ci-optional.yml:48-50,76-80,112-116`). The schema
-  pins every step, including its `env` and its `if:`, and the workflow-level
-  `env` (`scripts/ci-workflow-schema.mjs:258-277`), so adding a secret fails the gate
+  (`ci.yml:43,113-117,273-278`; `ci-optional.yml:48-50,76-80,112-116`). The
+  schema pins every step, including its `env` and its `if:`, and the
+  workflow-level `env` (`scripts/ci-workflow-schema.mjs:218-346`), so adding a secret fails the gate
   for a PR that does not also change the gate; the gate runs the PR's own
   scripts, so the guard against a deliberate change is review and the owner's
   merge.
-- Both checkouts in every job use `persist-credentials: false`
-  (for example `ci.yml:44-55`), so the checkout token is not left in the
+- Every checkout in every job uses `persist-credentials: false`
+  (for example `ci.yml:129-140`), so the checkout token is not left in the
   checkout's Git configuration for later steps. The schema pins this
-  (`scripts/ci-workflow-schema.mjs:156-157`), and `selftest` checks that a
+  (`scripts/ci-workflow-schema.mjs:173,272`), and `selftest` checks that a
   persisted checkout credential fails the gate
-  (`scripts/selftest.mjs:657-660,673-676`).
+  (`scripts/selftest.mjs:660-663,676-679`).
 - The dispatch lanes use only the public devnet RPC root and pass the
   `program` and `signature` inputs through the environment
   (`ci-optional.yml:78-80,114`); both mainnet-read flags are set to `0`
@@ -408,14 +539,15 @@ updates existing settings nor opens, approves or merges PRs.
 
 Each `gates` leg that does work uploads only individually named reports, with
 a seven-day retention window: both legs on a full run, `gates (22)` alone on
-a light run. Read each artifact as evidence for **that run** and
+a heavy run. A light run uploads no artifact (the `light` job keeps its gate
+summary in the job log only). Read each artifact as evidence for **that run** and
 revision, not a stable release certificate.
 
 | Artifact name (append `22` or `24` to the prefix) | Source path | Meaning |
 | --- | --- | --- |
 | `status-node-` | `docs/frontier/STATUS.md` | Frontier status register; includes pending dispositions. |
 | `open-node-` | `docs/audit/OPEN.md` | Unresolved audit findings; not an assertion that all findings are closed. |
-| `perf-budgets-node-` | `dist/perf-budgets-report.synthetic.json` | Advisory synthetic performance comparison, not a production latency SLO. Measured on full runs only; on a light run the report records `not-run`. |
+| `perf-budgets-node-` | `dist/perf-budgets-report.synthetic.json` | Advisory synthetic performance comparison, not a production latency SLO. Measured on full runs only; on a heavy run the report records `not-run`. |
 | `sbom-node-` | `dist/sbom.cdx.json` | Lockfile/inventory SBOM, not an independent licence or security audit. |
 | `gate-summary-node-` | `dist/gate-summary.json` | Gate execution summary; an omitted or unrun gate is not successful. |
 
