@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-reconcile",
+  "path": "packages/frontier-reconcile",
+  "tests": 25,
+  "readmeRow": "| [@bark/frontier-reconcile](docs/packages/frontier-reconcile/README.md) | Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards. | @bark/frontier-gates, @bark/frontier-fees, @bark/lifecycle |",
+  "indexRow": "| [@bark/frontier-reconcile](../docs/packages/frontier-reconcile/README.md) | Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards. | 25 | @bark/frontier-gates, @bark/frontier-fees, @bark/lifecycle | - |",
+  "section": [
+    "### @bark/frontier-reconcile",
+    "",
+    "**Purpose:** Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-reconcile` ([src/index.ts](../packages/frontier-reconcile/src/index.ts))",
+    "  - Types only from [src/model.synthetic.ts](../packages/frontier-reconcile/src/model.synthetic.ts): `SyntheticOutcome`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

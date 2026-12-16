@@ -7,16 +7,33 @@
  * price as everyone else only if the fee is flat; a decaying fee taxes the first blocks and
  * refunds the patient.
  *
- * This is deliberately a pure function over integers-in-bps so it can be tested offline and
- * reproduced on chain.
+ * This is deliberately a pure function over integers-in-bps so it can be tested offline.
+ *
+ * It is a preview, and it is computed in floating point: the linear branch divides and rounds
+ * doubles, and the exponential branch uses Math.pow and Math.round. A program that works in
+ * integers will not reproduce the exponential branch bit for bit at every period, so the preview
+ * is not the on-chain definition of the schedule. Exact integer arithmetic gives a different
+ * whole-bps value at some periods: with a cliff of 9004 bps, a floor of 6520 bps and 100000
+ * periods, period 69460 previews 7196 bps here (measured on Node 22) and the exactly rounded value
+ * is 7195. Moving a previewed rate is a change to disclosed rates and needs its own decision, so
+ * the arithmetic and every value it gives are left exactly as they were.
+ *
+ * The mode must be one of the three known modes. Any other mode is refused; it used to be read as
+ * exponential.
  */
 
-import { MAX_SCHEDULE_PERIODS, type FeeSchedule } from "./config.js";
+import { MAX_SCHEDULE_PERIODS, type FeeSchedule, type FeeScheduleMode } from "./config.js";
 
 const BPS = 10_000;
 
+/** Every schedule mode, keyed so the compiler refuses a missing or an extra one. */
+const MODES: Record<FeeScheduleMode, true> = { fixed: true, linear: true, exponential: true };
+
 function assertSchedule(schedule: FeeSchedule): void {
   const { mode, periods, cliffBps, floorBps } = schedule;
+  if (typeof mode !== "string" || !Object.hasOwn(MODES, mode)) {
+    throw new RangeError("unknown schedule mode: it must be fixed, linear or exponential");
+  }
   if (!Number.isSafeInteger(periods) || periods > MAX_SCHEDULE_PERIODS || (mode === "fixed" ? periods !== 0 : periods < 1)) {
     throw new RangeError("invalid schedule period count");
   }
