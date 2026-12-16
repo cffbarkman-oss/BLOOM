@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/embed",
+  "path": "packages/embed",
+  "tests": 21,
+  "readmeRow": "| [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |",
+  "indexRow": "| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |",
+  "section": [
+    "### @bark/embed",
+    "",
+    "**Purpose:** Signed, allowlisted embed parameters for a Bark chart widget.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/embed` ([src/index.ts](../packages/embed/src/index.ts))",
+    "  - From [src/embed.ts](../packages/embed/src/embed.ts): `EmbedFailure`, `EmbedPartner`, `EmbedPolicy`, `EmbedRenderState`, `EmbedRequest`, `EmbedResult`, `canonicalPayload`, `embedRenderState`, `embedUrl`, `signEmbed`, `verifyEmbed`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
