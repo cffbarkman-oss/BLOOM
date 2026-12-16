@@ -984,6 +984,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/card.ts](../packages/pnl/src/card.ts): `PnlCardOptions`, `renderPnlCard`.
   - From [src/reporting-cost.ts](../packages/pnl/src/reporting-cost.ts): `OpenLot`, `Rational`, `ReportingFill`, `ReportingResult`, `ReportingRounding`, `RoundTrip`, `RoundTripPosition`, `WeightedAveragePosition`, `roundReportingRatio`, `roundTrips`, `weightedAverageCost`.
   - From [src/xirr.ts](../packages/pnl/src/xirr.ts): `XirrCashflow`, `XirrResult`, `XirrUnavailableReason`, `xirr`.
+  - From [src/fee-breakdown.ts](../packages/pnl/src/fee-breakdown.ts): `BARK_FEE_BPS`, `BarkFee`, `FeeAmount`, `FeeFill`, `FeeSummary`, `FeeTotal`, `FeeWindow`, `FillFeeBreakdown`, `FillFees`, `PeriodFees`, `PositionFees`, `VenueFeeTotal`, `fillFeeBreakdown`, `periodFees`, `positionFees`.
+  - From [src/period.ts](../packages/pnl/src/period.ts): `MAX_PNL_PERIODS`, `MAX_PNL_PERIOD_TIME`, `PnlPeriod`, `PnlPeriodOptions`, `PnlPeriodReport`, `PnlPeriodUnit`, `realizedPnlByPeriod`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
