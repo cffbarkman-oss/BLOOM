@@ -1,0 +1,24 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/orders",
+  "path": "packages/orders",
+  "tests": 24,
+  "readmeRow": "| [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |",
+  "indexRow": "| [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 24 | - | #10 |",
+  "section": [
+    "### @bark/orders",
+    "",
+    "**Purpose:** Conditional orders: trigger evaluation for price, event, time and trailing stops.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/orders` ([src/index.ts](../packages/orders/src/index.ts))",
+    "  - From [src/orders.ts](../packages/orders/src/orders.ts): `Decision`, `Evaluation`, `Market`, `Order`, `OrderError`, `OrderSettings`, `OrderStatus`, `Side`, `TrailingState`, `Trigger`, `evaluate`, `evaluateTrailing`, `usablePrice`, `validateOrder`.",
+    "  - From [src/keeper.ts](../packages/orders/src/keeper.ts): `KeeperState`, `TickResult`, `emptyState`, `tick`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
