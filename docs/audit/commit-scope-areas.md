@@ -63,9 +63,11 @@ column (other columns are ignored, so `queue.tsv` itself also parses), then one 
 comma-separated areas. Later lines starting with `#` are skipped. A missing column, a row without an
 id or areas cell, or a duplicate id fails the whole file.
 
-- **In CI** (`GITHUB_ACTIONS` set): when the variable is unset, the gate reads the runner's file at
-  `/home/bark/code/bark-queue/state/commit-scope-areas.tsv` (the netcup self-hosted runner runs on
-  the same server). A missing or unreadable file fails the gate. It never falls back to "not
+- **In CI** (`GITHUB_ACTIONS` set): when the variable is unset, the gate reads the same TSV from the
+  remote-tracking ref `refs/remotes/origin/queue-areas`, file `commit-scope-areas.tsv`: the queue runner
+  publishes its copy to that branch because CI runs on GitHub-hosted runners (ci-20, 15 Dec 2026), which cannot
+  read the server. The ref comes from the checkout's fetch, not from the pull request's tree. A missing ref,
+  file or unreadable text fails the gate. It never falls back to "not
   checked". The CI workflow already passes the PR base as `BARK_COMMIT_SCOPE_BASE`, so only the PR's
   own commits are in range.
 - **Outside CI**, with the variable unset, the gate keeps its earlier behaviour (review, review-fix

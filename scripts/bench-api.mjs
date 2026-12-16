@@ -22,6 +22,14 @@ import { createObservabilityMetrics } from "@bark/telemetry";
 export const BENCH_SIZES = Object.freeze([1_000, 100_000, 1_000_000]);
 export const BENCH_SAMPLES = Object.freeze({ 1000: 100, 100000: 100, 1000000: 20 });
 export const BENCH_WARMUPS = 3;
+/** Wall-clock limit for one full-run size child. The 1M size needs about 270-350 s
+ * on an idle-enough host and peaks near 4 GB resident; under CI memory throttling
+ * (both Node matrix jobs share one memory.high limit) it ran past the old 600 s and
+ * was killed. 900 s keeps headroom while the gates job stays inside its 60 minutes.
+ * A timeout is still a failure, never a pass. */
+export const BENCH_CHILD_TIMEOUT_MS = 900_000;
+const FAILURE_STDERR_LINES = 20;
+const FAILURE_STDERR_CHARS = 2000;
 const MINTS = 100;
 const MINT = "synthetic-mint-0";
 const TRADER = "synthetic-wallet-0";
@@ -229,6 +237,18 @@ export function machine() {
     heapLimitBytes: getHeapStatistics().heap_size_limit };
 }
 
+/** One line naming why a child process failed: exit status, signal, spawn error code
+ * (ETIMEDOUT for a timeout) and the tail of its stderr, so a gate message shows the
+ * cause instead of only "exit 1". Newlines are folded to keep it one log line. */
+export function describeChildFailure(child, timeoutMs) {
+  const code = child.error?.code ?? child.error?.message;
+  const parts = ["exit " + (child.status ?? "none"), "signal " + (child.signal ?? "none"), "error " + (code ?? "none")];
+  if (code === "ETIMEDOUT" && timeoutMs !== undefined) parts.push("timed out after " + timeoutMs + " ms");
+  const lines = String(child.stderr ?? "").split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+  const tail = lines.slice(-FAILURE_STDERR_LINES).join(" | ").slice(-FAILURE_STDERR_CHARS);
+  return parts.join(", ") + "; stderr: " + (tail.length > 0 ? tail : "(empty)");
+}
+
 function parseArgs(argv) {
   const options = {};
   for (let i = 0; i < argv.length; i += 2) {
@@ -260,12 +280,13 @@ async function main() {
     sizes = [];
     for (const size of BENCH_SIZES) {
       const child = spawnSync(process.execPath, ["--max-old-space-size=4096", fileURLToPath(import.meta.url), "--size", String(size)], {
-        encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 600_000,
+        encoding: "utf8", maxBuffer: 1024 * 1024, timeout: BENCH_CHILD_TIMEOUT_MS,
         // Do not read or forward the user's environment: all inputs are from
         // this deterministic synthetic seed; the child needs no provider config.
         env: { BARK_FRONTIER_PROFILE: "test" },
       });
-      if (child.status !== 0) throw new Error("Synthetic benchmark size " + size + " failed: " + (child.error?.code ?? child.signal ?? child.status));
+      if (child.status !== 0 || child.error)
+        throw new Error("Synthetic benchmark size " + size + " failed: " + describeChildFailure(child, BENCH_CHILD_TIMEOUT_MS));
       const report = JSON.parse(child.stdout);
       sizes.push(report.sizes[0]);
       host = report.machine;
