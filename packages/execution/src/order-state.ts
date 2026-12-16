@@ -231,9 +231,11 @@ export class OrderReconciler {
    * released by the absence proofs stands and no replacement has used its consent, an order with
    * recovery terms for the same payer and destination is registered only as a replacement
    * (QuoteInput.replaces). Any other is refused with FreshConsentRequiredError, so it never exists to
-   * be signed or handed to a wallet. Once a replacement has used the consent, a later order is a new
-   * order and only the holds apply (requireNoHold). An order without recovery terms names no payer or
-   * destination, so it is not compared, as in requireNoHold.
+   * be signed or handed to a wallet. One quoted before the release, while the released order was held,
+   * is refused the same way when it is signed or handed to a wallet (requireReplacement). Once a
+   * replacement has used the consent, a later order is a new order and only the holds apply
+   * (requireNoHold). An order without recovery terms names no payer or destination, so it is not
+   * compared, as in requireNoHold.
    */
   register(input: QuoteInput): OrderRecord {
     if (this.orders.has(input.requestId)) {
@@ -292,7 +294,7 @@ export class OrderReconciler {
    * order for this payer and destination stands (no chain status has contradicted the release) and no
    * replacement has used its consent, a new order without `replaces` is refused.
    */
-  private requireNoOpenRelease(terms: RecoveryTerms): void {
+  private requireNoOpenRelease(terms: Pick<RecoveryTerms, "payer" | "destination">): void {
     for (const other of this.orders.values()) {
       if (other.recoveryTerms?.payer === terms.payer && other.recoveryTerms.destination === terms.destination &&
           other.absence !== undefined && other.contradiction === undefined && this.holder(other.requestId, false) === undefined) {
@@ -300,6 +302,17 @@ export class OrderReconciler {
           "fresh consent required: an order for this payer and destination was released as absent; register its replacement");
       }
     }
+  }
+
+  /**
+   * The same rule when an order is signed or handed to a wallet (t253u): an order quoted before the
+   * release (for example while the released order was held) is no replacement either. Until a
+   * replacement has used the consent, only a replacement is signed or handed to a wallet for that payer
+   * and destination. A wallet's answer to a hand-off already recorded is not checked again (markSigned),
+   * nor is the send of an order already signed (markSubmitted): their transaction exists already.
+   */
+  private requireReplacement(record: OrderRecord): void {
+    if (record.recoveryTerms !== undefined && record.replaces === undefined) this.requireNoOpenRelease(record.recoveryTerms);
   }
 
   /**
@@ -424,12 +437,16 @@ export class OrderReconciler {
    * from here on the wallet may sign it whether or not it answers, so the order is never expired.
    * Its answer is recorded with markSigned (a signature) or markRejected (a definite decline). With
    * no answer by the quote's height, expireStale holds it as unknown-pending-reconciliation.
+   * After an absence release only a replacement is handed over for that payer and destination
+   * (requireReplacement), until one has used the consent.
    */
   markHandedToWallet(requestId: string, now = Date.now()): OrderRecord {
     if (this.get(requestId)?.state !== "quoted") {
       throw new OrderStateError("Can only hand a quoted order to a wallet: " + requestId);
     }
-    this.requireNoHold(this.orders.get(requestId)!);
+    const record = this.orders.get(requestId)!;
+    this.requireNoHold(record);
+    this.requireReplacement(record);
     return this.transition(requestId, "quoted", now, WALLET_HANDOFF_NOTE);
   }
 
@@ -462,8 +479,11 @@ export class OrderReconciler {
     }
     // A wallet's answer to a hand-off is recorded even under a hold: the hold was checked at the
     // hand-off, and the signature names a transaction that already exists. It is checked again
-    // before the send (markSubmitted).
-    if (record && !handedToWallet(record)) this.requireNoHold(record);
+    // before the send (markSubmitted). The fresh-consent rule (requireReplacement) was checked there too.
+    if (record && !handedToWallet(record)) {
+      this.requireNoHold(record);
+      this.requireReplacement(record);
+    }
     return this.transition(requestId, "signed", now, undefined, { signature });
   }
 
@@ -581,8 +601,9 @@ export class OrderReconciler {
    * (t253u), whether the status is pending or already finalized: `replacement` is null only when there is
    * none. The incident names one: one that is signed, handed to a wallet or still quoted before one that
    * closed unsigned, then one that names this order in `replaces`, then the later one in the book. The
-   * named order is held as a replacement is (requireNoHold). "Made after" compares its createdAt with the
-   * release step's time, both on the caller's clock, as every step is.
+   * named order is held as a replacement is (requireNoHold). An order is made after the release if it was
+   * quoted, signed or handed to a wallet at or after the release step's time (an order quoted before it
+   * and signed or handed over after it is made after it too), all on the caller's clock, as every step is.
    */
   private contradict(requestId: string, status: ChainStatusInput, now: number): OrderRecord {
     const record = this.orders.get(requestId)!;
@@ -591,11 +612,13 @@ export class OrderReconciler {
     const releasedAt = record.history.find(step => step.note === ABSENCE_MESSAGE)!.at;
     const rank = (other: OrderRecord) => (other.replaces?.requestId === requestId ? 1 : 0) +
       (other.signature !== null || handedToWallet(other) || other.state === "quoted" ? 2 : 0);
+    const madeAfter = (other: OrderRecord) => other.createdAt >= releasedAt || other.history.some(step =>
+      step.at >= releasedAt && (step.state === "signed" || step.note === WALLET_HANDOFF_NOTE));
     let replacement: OrderRecord | null = null;
     for (const other of this.orders.values()) {
       if (other.requestId === requestId || (other.replaces?.requestId !== requestId &&
           (other.recoveryTerms?.payer !== terms.payer || other.recoveryTerms.destination !== terms.destination ||
-           other.createdAt < releasedAt))) continue;
+           !madeAfter(other)))) continue;
       if (replacement === null || rank(other) >= rank(replacement)) replacement = other;
     }
     return this.commit({ ...record, state: outcome, slot: status.slot, error: status.err, updatedAt: now,
@@ -719,7 +742,8 @@ export class OrderReconciler {
  * A registration refused for want of fresh consent (owner decision 6 Dec 2026 #7, B2 of 8 Dec 2026, t253u
  * of 16 Dec 2026). After the absence proofs release an order, an order for the same payer and destination
  * is registered only as its replacement, under its consent receipt, until a replacement has used that
- * consent. A refused registration creates no order, so nothing is signed or handed to a wallet for it.
+ * consent. A refused registration creates no order, so nothing is signed or handed to a wallet for it. An
+ * order quoted before the release is refused the same way when it is signed or handed to a wallet.
  */
 export class FreshConsentRequiredError extends OrderStateError {
   constructor(message: string) {

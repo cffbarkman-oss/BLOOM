@@ -629,7 +629,7 @@ describe("synthetic order recovery in the test profile", () => {
       const r = new OrderReconciler();
       unknownOrder(r);
       // An order for the same payer and destination, quoted while the first was held, before its release
-      // (t253u: after the release only a replacement may be quoted), and signed while the release stood.
+      // (t253u: after the release only a replacement may be quoted).
       const next = { ...terms, startSlot: 20 };
       r.register({ requestId: "early", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 45 });
       const released = r.reconcileAbsence("r", proof, 50);
@@ -639,12 +639,17 @@ describe("synthetic order recovery in the test profile", () => {
         { slot: 11, err: null, confirmationStatus: null }]) {
         assert.deepEqual(r.applyChainStatus("r", nothing, EXPIRY + 2n, 60), released);
       }
-      r.markSigned("early", "early-signature", 66);
+      // It is no replacement either, so while the release stands it is not signed or handed to a wallet
+      // (t253u). Before: signed at 66, and sent once the status below was finalized.
+      assert.throws(() => r.markSigned("early", "early-signature", 66), FreshConsentRequiredError);
+      assert.throws(() => r.markHandedToWallet("early", 66), FreshConsentRequiredError);
+      assert.equal(r.get("early")?.history.length, 1);
       const after = r.applyChainStatus("r", status, EXPIRY + 2n, 70);
       assert.equal(after.state, state);
       assert.equal(after.slot, 11);
       assert.deepEqual(after.error, status.err);
-      // Quoted before the release, "early" is not its replacement; no order was made after it.
+      // Quoted before the release and neither signed nor handed over after it, "early" is not its
+      // replacement; no order was made after it.
       assert.deepEqual(after.contradiction, { slot: 11, commitment: status.confirmationStatus, at: 70, replacement: null });
       assert.deepEqual(after.history.slice(-2).map((step) => [step.state, step.note]),
         [["reconciled-absent", "Finalized reconciliation found no execution."], [state, CONTRADICTED]]);
@@ -660,14 +665,15 @@ describe("synthetic order recovery in the test profile", () => {
       assert.deepEqual(r.inFlight().map((order) => order.requestId), isTerminal(state) ? [] : ["r"]);
       if (state === "pending") {
         // Before: only an outcome-unknown order held others. A contradicted order still short of a
-        // finalized status may yet land, so no order for the same payer and destination is signed,
-        // handed to a wallet or sent, whether it was signed before the incident or not.
+        // finalized status may yet land, so no order for the same payer and destination is signed or
+        // handed to a wallet, whether it was quoted before the incident or not (the send of one signed
+        // before it is refused in the subtest below).
         r.register({ requestId: "same", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 71 });
         for (const step of [() => r.markSigned("same", "same-signature", 72), () => r.markHandedToWallet("same", 72),
-          () => r.markSubmitted("early", 72)]) {
+          () => r.markSigned("early", "early-signature", 72)]) {
           assert.throws(step, /incident recorded\. Don't retry\./);
         }
-        assert.deepEqual([r.get("same")?.history.length, r.get("early")?.state], [1, "signed"]);
+        assert.deepEqual([r.get("same")?.history.length, r.get("early")?.history.length], [1, 1]);
         assert.equal(r.applyChainStatus("r", null, EXPIRY + 3n, 80).state, "unknown-pending-reconciliation");
         // The evidence is read at slot 12, at or after the contradicting status, so the earlier
         // release is its only defect.
@@ -679,7 +685,10 @@ describe("synthetic order recovery in the test profile", () => {
         // A finalized status decided it, so the hold ends.
         assert.equal(r.markSigned("same", "same-signature", 110).state, "signed");
       }
-      assert.equal(r.markSubmitted("early", 120).state, "submitted");
+      // A finalized status decided the order, so the release no longer stands: "early" goes on as a new
+      // order, as after any decided order (rev12-w-008).
+      assert.equal(r.markSigned("early", "early-signature", 120).state, "signed");
+      assert.equal(r.markSubmitted("early", 121).state, "submitted");
     }
 
     await t.test("the incident names the replacement that used the consent, and an unsigned replacement is held", () => {
@@ -781,10 +790,13 @@ describe("synthetic order recovery in the test profile", () => {
       r.register({ requestId: id, lastValidBlockHeight: later, now: 6, ...(other && { recoveryTerms: other }) });
       assert.equal(r.markSigned(id, id + "-signature", 7).state, "signed");
     }
-    // The hold ends when the held order is resolved, here released by the absence proofs.
+    // The hold ends when the held order is resolved, here released by the absence proofs. Then only its
+    // replacement is signed or handed to a wallet (t253u): the retries quoted during the hold are not
+    // (before: both were). The wallet's answer to the hand-off made before the hold is sent.
     r.reconcileAbsence("r", proof);
-    assert.equal(r.markSigned("again", "retry-signature", 8).state, "signed");
-    assert.equal(r.markHandedToWallet("handed", 8).history.at(-1)?.note, "handed to a wallet; awaiting its answer");
+    assert.throws(() => r.markSigned("again", "retry-signature", 8), FreshConsentRequiredError);
+    assert.throws(() => r.markHandedToWallet("handed", 8), FreshConsentRequiredError);
+    assert.deepEqual([r.get("again")?.history.length, r.get("again")?.signature, r.get("handed")?.history.length], [1, null, 1]);
     assert.equal(r.markSubmitted("early", 9).state, "submitted");
 
     // A held order with no signature (a wallet that never answered) holds the same way.
@@ -1060,15 +1072,119 @@ describe("synthetic order recovery in the test profile", () => {
         });
       }
       const book = new OrderReconciler({ persister });
-      assert.equal(book.markSigned("before", "before-signature", 61).state, "signed");
+      // Neither is a replacement, so while the release stands neither is signed or handed to a wallet.
+      // Before: "before" was signed at 61, and sent after the incident below.
+      for (const requestId of ["before", "legacy"]) {
+        needsConsent(() => book.markSigned(requestId, requestId + "-signature", 61));
+        needsConsent(() => book.markHandedToWallet(requestId, 61));
+      }
       const incident = book.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 70);
       // Before: null, and "legacy" was then signed and sent (probe P1).
       assert.equal(incident.contradiction?.replacement, "legacy");
       for (const step of [() => book.markSigned("legacy", "legacy-signature", 71), () => book.markHandedToWallet("legacy", 71)]) {
         assert.throws(step, /replaced order is no longer released as absent: legacy/);
       }
-      assert.deepEqual(book.get("legacy")?.history.map((step) => step.state), ["quoted"]);
-      assert.equal(book.markSubmitted("before", 72).state, "submitted");
+      for (const requestId of ["legacy", "before"]) {
+        assert.deepEqual(book.get(requestId)?.history.map((step) => step.state), ["quoted"]);
+      }
     });
+  });
+
+  // Round-0 review of this item: rule 1 ran only at registration. An order for the same payer and
+  // destination quoted while the first was held, before its release, was signed or handed to a wallet after
+  // the release with no consent and sent; a status that then contradicted the release, already finalized
+  // and landed, named no replacement, so both trades ran (probe P1 by another route).
+  test("t253u rule 1: an order quoted during the hold is not signed or handed to a wallet after the release", () => {
+    for (const act of ["sign", "hand"] as const) {
+      const path = join(mkdtempSync(join(tmpdir(), "t253u-hold-")), "orders.synthetic.json");
+      const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+      const r = open();
+      unknownOrder(r);
+      const next = { ...terms, startSlot: 20 };
+      r.register({ requestId: "during-hold", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 40 });
+      r.reconcileAbsence("r", proof, 50);
+      const step = (book: OrderReconciler, requestId: string, now: number) => act === "sign"
+        ? book.markSigned(requestId, requestId + "-signature", now) : book.markHandedToWallet(requestId, now);
+      // Before: signed or handed over at 52, then sent. Refused also after a restart, while a review is
+      // shown, and while a consent is given but its replacement is only quoted.
+      needsConsent(() => step(r, "during-hold", 52));
+      needsConsent(() => step(open(), "during-hold", 52));
+      const replaces = consentFor(r, "r", 1_000);
+      needsConsent(() => step(r, "during-hold", 1_001));
+      r.register({ requestId: "replacement", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 1_002, replaces });
+      needsConsent(() => step(r, "during-hold", 1_003));
+      assert.equal(r.get("during-hold")?.history.length, 1);
+      // The replacement goes on and uses the consent; the earlier quote is then a new order.
+      step(r, "replacement", 1_004);
+      assert.equal(step(r, "during-hold", 1_005).history.length, 2);
+      // An order of another payer or destination, or with no recovery terms, is not compared.
+      const other = new OrderReconciler();
+      unknownOrder(other);
+      for (const [id, own] of [["other-payer", { ...next, payer: "other-payer" }],
+        ["other-destination", { ...next, destination: "other-destination" }], ["no-terms", undefined]] as const) {
+        other.register({ requestId: id, lastValidBlockHeight: EXPIRY + 500n, now: 40, ...(own && { recoveryTerms: own }) });
+      }
+      other.reconcileAbsence("r", proof, 50);
+      for (const id of ["other-payer", "other-destination", "no-terms"]) assert.equal(step(other, id, 52).history.length, 2);
+    }
+
+    // The probe: quoted at 40 during the hold, the release at 50, then a status already finalized and
+    // landed. Before: signed at 52, submitted at 53, and the incident named no replacement.
+    const book = new OrderReconciler();
+    unknownOrder(book);
+    book.register({ requestId: "b", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: { ...terms, startSlot: 20 }, now: 40 });
+    book.reconcileAbsence("r", proof, 50);
+    needsConsent(() => book.markSigned("b", "b-signature", 52));
+    needsConsent(() => book.markHandedToWallet("b", 52));
+    assert.throws(() => book.markSubmitted("b", 53), /Can only submit a signed order/);
+    const incident = book.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 60);
+    // Nothing of "b" was signed or handed over, so the incident names no replacement, and only "r" was sent.
+    assert.deepEqual(incident.contradiction, { slot: 11, commitment: "finalized", at: 60, replacement: null });
+    assert.deepEqual(book.all().filter((order) => order.signature !== null).map((order) => order.requestId), ["r"]);
+  });
+
+  // Rule 3, round-0 review of this item: before, an incident counted only orders created at or after the
+  // release. One quoted before it and signed or handed to a wallet after it was never named, so it was sent.
+  test("t253u rule 3: an order signed or handed to a wallet after the release is made after it", () => {
+    const next = { ...terms, startSlot: 20 };
+    const landed = { slot: 11, err: null, confirmationStatus: "finalized" } as const;
+    // Handed to a wallet before the hold; the wallet answers after the release. The answer is recorded
+    // (its hand-off was checked when it was made), but the incident names it and its send is refused.
+    const r = new OrderReconciler();
+    r.register({ requestId: "early", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 1 });
+    r.markHandedToWallet("early", 2);
+    unknownOrder(r);
+    r.reconcileAbsence("r", proof, 50);
+    assert.equal(r.markSigned("early", "early-signature", 52).state, "signed");
+    // Before: null, and "early" was then sent.
+    assert.equal(r.applyChainStatus("r", landed, EXPIRY + 2n, 60).contradiction?.replacement, "early");
+    assert.throws(() => r.markSubmitted("early", 61), /replaced order is no longer released as absent: early/);
+    assert.equal(r.get("early")?.state, "signed");
+
+    // Quoted before the release and stored signed, or handed to a wallet, after it by an earlier version.
+    for (const [after, last] of [
+      ["signed", { state: "signed", at: 52 }],
+      ["handed", { state: "quoted", at: 52, note: "handed to a wallet; awaiting its answer" }],
+    ] as const) {
+      const rows = new Map<string, OrderRecord>();
+      const persister = {
+        complete: true, all: () => [...rows.values()].map((row) => structuredClone(row)),
+        save: (row: OrderRecord) => { rows.set(row.requestId, structuredClone(row)); },
+      };
+      const first = new OrderReconciler({ persister });
+      unknownOrder(first);
+      first.reconcileAbsence("r", proof, 50);
+      rows.set("stored", {
+        requestId: "stored", principal: null, state: last.state, signature: after === "signed" ? "stored-signature" : null,
+        slot: null, error: null,
+        recoveryTerms: { ...next, remainingQuantity: next.remainingQuantity.toString(), synthetic: true, profile: "test" },
+        lastValidBlockHeight: EXPIRY + 500n, createdAt: 40, updatedAt: 52, history: [{ state: "quoted", at: 40 }, { ...last }],
+      });
+      const book = new OrderReconciler({ persister });
+      // Before: null.
+      assert.equal(book.applyChainStatus("r", landed, EXPIRY + 2n, 60).contradiction?.replacement, "stored");
+      if (after === "handed") assert.equal(book.markSigned("stored", "stored-signature", 61).state, "signed");
+      assert.throws(() => book.markSubmitted("stored", 62), /replaced order is no longer released as absent: stored/);
+    }
   });
 });
