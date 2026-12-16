@@ -53,8 +53,8 @@ uses an authenticated endpoint or a fallback URL.
 The `bark-recon` CLI and the eight mainnet research scripts listed under `BARK_MAINNET_READ` use the
 same permission. With it, the scripts ask every read for `finalized` commitment and keep the slot,
 the commitment and the read time of what they read (owner 6 Dec #4): in the label's `chainRead`
-field for the LaunchLab and launchpad samplers, in each cached observation for `score-signals`,
-and in the run output for the pump.fun launch sampler and the other score scripts.
+field for the LaunchLab, launchpad and pump.fun launch samplers, in each cached observation for
+`score-signals`, and in the run output for the other score scripts.
 
 The [program drift monitor](runbooks/program-drift.md) has its own explicit opt-in, public cluster roots and report-only output. Offline checks use synthetic accounts and never run its live CLI.
 
