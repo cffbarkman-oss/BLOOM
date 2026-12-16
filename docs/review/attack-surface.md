@@ -654,7 +654,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/audit-sample.mjs](../../scripts/audit-sample.mjs) | `mkdirSync(outDir)`, `writeFileSync(keyPath)`, `writeFileSync(sheetPath)` |
 | [scripts/audit-status.mjs](../../scripts/audit-status.mjs) | `writeFileSync(join(root, path))` |
 | [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs) | `fsyncSync(fd)`, `mkdtempSync(join(parent, ".bark-backfill-"))`, `openSync(parent, flags: "r")`, `renameSync(temp, statePath)`, `rmSync(tempDir)`, `writeFileSync(temp)` |
-| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `mkdtempSync(join(tmpdir(), "bark-api-perf-"))`, `openSync(path, flags: "wx")`, `rmSync(dir)`, `writeFileSync(fd)`, `writeFileSync(options.output)`, `writeFileSync(profile)` |
+| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `mkdtempSync(join(tmpRoot, "bark-api-perf-run-"))`, `mkdtempSync(join(tmpdir(), "bark-api-perf-"))`, `openSync(path, flags: "wx")`, `rmSync(dir)`, `rmSync(runDir)`, `writeFileSync(fd)`, `writeFileSync(options.output)`, `writeFileSync(profile)` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `mkdtempSync(joinPath(tmpdir(), "bark-dryrun-"))`, `writeFileSync(labelsPath)`, `writeFileSync(storePath)` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `writeFileSync(goldenPath)`, `writeFileSync(join(ROOT, "docs/calibration-synthetic.md"))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `link(staged, out)`, `mkdtemp(join(dirname(resolve(out)), ".bark-capture-"))`, `rm(staging)`, `writeFile(staged)` |
