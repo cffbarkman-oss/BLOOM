@@ -36,7 +36,7 @@ checks coverage and required sections for both locations.
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 27 | @bark/frontier, @bark/solana | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
-| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 57 | @bark/launch | #11 |
+| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 65 | @bark/launch | #11 |
 | [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | 314 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 206 | @bark/compliance, @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
@@ -67,20 +67,20 @@ checks coverage and required sections for both locations.
 | [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 90 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
 | [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 66 | @bark/frontier | #3, #6, #7, #9 |
-| [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |
-| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 77 | @bark/frontier | - |
-| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 134 | @bark/compliance | - |
+| [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 55 | @bark/frontier | - |
+| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 72 | @bark/frontier | - |
+| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 149 | @bark/compliance | - |
 | [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 103 | @bark/solana, @bark/stream | #5, #16 |
 | [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
 | [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 55 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
-| [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 12 | - | #10 |
+| [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 17 | - | #10 |
 | [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 24 | - | #10 |
 | [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 89 | @bark/frontier | - |
 | [@bark/pnl](../packages/pnl/README.md) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 70 | - | #17 |
 | [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 80 | - | - |
 | [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 132 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
 | [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 120 | @bark/solana | #1, #14 |
-| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 51 | @bark/solana | #1, #15 |
+| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 58 | @bark/solana | #1, #15 |
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
 | [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 40 | @bark/solana | - |
@@ -88,20 +88,20 @@ checks coverage and required sections for both locations.
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 39 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
 | [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 392 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
-| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
+| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 15 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 52 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
 | [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 116 | @bark/project, @bark/frontier, @bark/compliance | - |
-| [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 57 | @bark/api, @bark/support | #20 |
-| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |
+| [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 64 | @bark/api, @bark/support | #20 |
+| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 65 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 224 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 237 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 28 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4412 tests.
+**Totals:** 70 packages, 4469 tests.
 
 ## Package READMEs
 
@@ -423,6 +423,9 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/protocol.ts](../packages/eval/src/protocol.ts): `EvalProtocol`, `HOLDOUT_COHORTS`, `HoldoutCohort`, `HoldoutLabel`, `HoldoutSplits`, `SplitIds`, `createHoldoutSplits`, `parseHoldoutLabels`, `renderSplitIds`, `sha256`, `validateEvalProtocol`.
   - From [src/holdout-metrics.ts](../packages/eval/src/holdout-metrics.ts): `HoldoutEvaluation`, `HoldoutInterval`, `HoldoutMetric`, `HoldoutMetrics`, `evaluateHoldout`, `holdoutMetrics`.
   - From [src/holdout.ts](../packages/eval/src/holdout.ts): `HOLDOUT_DETECTORS`, `HoldoutLabelCounts`, `HoldoutResults`, `buildHoldoutResults`, `holdoutLabelCounts`.
+  - From [src/ranking.ts](../packages/eval/src/ranking.ts): `RankingAtK`, `RankingMetrics`, `RankingOptions`, `RankingRate`, `averagePrecision`, `precisionAtK`, `rankingMetrics`, `recallAtK`.
+  - From [src/calibration-bins.ts](../packages/eval/src/calibration-bins.ts): `CalibrationSample`, `CalibrationSummary`, `MAX_CALIBRATION_BINS`, `ReliabilityBin`, `calibrationSummary`, `expectedCalibrationError`, `reliabilityBins`.
+  - From [src/bootstrap.ts](../packages/eval/src/bootstrap.ts): `BootstrapInterval`, `BootstrapMetric`, `BootstrapOptions`, `BootstrapResult`, `DEFAULT_CONFIDENCE`, `DEFAULT_MIN_SAMPLES`, `MAX_RESAMPLES`, `bootstrapInterval`, `mulberry32Uint32`, `percentileSorted`, `uniformBelow`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 
@@ -801,7 +804,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/ledger/test-kit` ([test-kit/index.ts](../packages/ledger/test-kit/index.ts))
   - Declared: `ContractCaseResult`, `LedgerContractImplementation`, `LedgerRepositoryAdapter`, `ledgerRepositoryContract`, `runContractKit`.
 
-**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (17 markers).
+**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (10 markers).
 
 ### @bark/lifecycle
 
@@ -827,7 +830,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/lifecycle/test-kit` ([test-kit/index.ts](../packages/lifecycle/test-kit/index.ts))
   - Declared: `ContractKitImplementation`, `ContractKitResult`, `LifecycleRepositoryAdapter`, `lifecycleRepositoryContract`, `runContractKit`.
 
-**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (26 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).
+**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (21 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).
 
 ### @bark/market
 
@@ -848,6 +851,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/watchlist.ts](../packages/market/src/watchlist.ts): `AccountWatchlists`, `PrivateWatchlistStore`.
   - From [src/listing-workflow.ts](../packages/market/src/listing-workflow.ts): `LISTING_POLICY_PENDING`, `LISTING_REQUEST_STATES`, `LISTING_REQUEST_TRANSITIONS`, `ListingAppealOutcome`, `ListingFeePolicy`, `ListingRemovalNotice`, `ListingRequest`, `ListingRequestAppeal`, `ListingRequestAppealReview`, `ListingRequestDecision`, `ListingRequestInput`, `ListingRequestRemoval`, `ListingRequestState`, `ListingWorkflow`, `ListingWorkflowError`, `ListingWorkflowLookup`, `ListingWorkflowOptions`.
   - From [src/candles.ts](../packages/market/src/candles.ts): `DEFAULT_REORDER_WINDOW_SECONDS`, `DISPLAY_ONLY`, `MARKET_INTERVAL_SECONDS`, `MARKET_PRICE_FRACTION_DIGITS`, `MAX_MARKET_CANDLES`, `MarketDataInputError`, `MarketDataSeries`, `MarketFinality`, `MarketInterval`, `MarketObservation`, `MarketPriceRatio`, `MarketPriceRounding`, `MarketPriceStatus`, `MarketStats`, `ObservedCandle`, `isMarketInterval`.
+  - From [src/trending.ts](../packages/market/src/trending.ts): `DEFAULT_TRENDING_POLICY`, `TRENDING_DISCLOSURE`, `TRENDING_FORMULA`, `TRENDING_PPM`, `TrendingBasis`, `TrendingComponents`, `TrendingCurrentWindow`, `TrendingEntry`, `TrendingExclusion`, `TrendingExclusionReason`, `TrendingInputError`, `TrendingList`, `TrendingPolicy`, `TrendingScore`, `TrendingTokenStats`, `TrendingVolumeWindow`, `TrendingWeights`, `rankTrending`, `scoreTrendingToken`.
   - From [src/alert-observations.ts](../packages/market/src/alert-observations.ts): `MarketAlertRead`, `capturedAlertSourceId`.
 - `@bark/market/test-kit` ([test-kit/index.ts](../packages/market/test-kit/index.ts))
   - Declared: `legacyWatchlistRepositoryContract`, `listingRepositoryContract`, `privateWatchlistRepositoryContract`, `searchRepositoryContract`.
@@ -928,6 +932,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/orderentry` ([src/index.ts](../packages/orderentry/src/index.ts))
   - From [src/entry.ts](../packages/orderentry/src/entry.ts): `EntryStatus`, `OrderEntry`, `OrderEntryError`, `Preview`, `Quote`, `preview`.
+  - From [src/fee-preview.ts](../packages/orderentry/src/fee-preview.ts): `AssetUnits`, `CostAmount`, `CostStatus`, `FeePreview`, `FeePreviewError`, `FeePreviewInput`, `FeePreviewRefusal`, `FeePreviewRow`, `FeePreviewTotal`, `MissingCost`, `VenueFeeInput`, `feePreview`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1044,6 +1049,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/pumpfun` ([src/index.ts](../packages/pumpfun/src/index.ts))
   - From [src/accounts.ts](../packages/pumpfun/src/accounts.ts): `AccountDecodeError`, `BONDING_CURVE_CURRENT_LENGTH`, `BONDING_CURVE_V1_LENGTH`, `BONDING_CURVE_V2_LENGTH`, `BondingCurveAccount`, `CurveLayout`, `GLOBAL_CURRENT_LENGTH`, `GLOBAL_LENGTH`, `GlobalConfig`, `decodeBondingCurve`, `decodeGlobalConfig`.
+  - From [src/creator-vault.ts](../packages/pumpfun/src/creator-vault.ts): `CREATOR_VAULT_RENT_EXEMPT_MINIMUM`, `CREATOR_VAULT_SEED`, `CreatorVaultBalance`, `CreatorVaultRead`, `CreatorVaultReadOptions`, `deriveCreatorVaultAddress`, `readCreatorVaultBalance`.
   - From [src/curve.ts](../packages/pumpfun/src/curve.ts): `BuyQuote`, `CurveParams`, `CurveState`, `DEFAULT_CURVE_PARAMS`, `FeeBreakdown`, `SellQuote`, `completionQuoteReserves`, `feeBreakdown`, `graduationProgress`, `initialCurveState`, `invariant`, `marketCapQuote`, `maximumIn`, `minimumOut`, `quoteBuy`, `quoteBuyForTokens`, `quoteBuyWithBudget`, `quoteSell`, `splitBudget`, `spotPrice`, `spotPriceExact`, `totalCostForTokens`.
   - From [src/derive.ts](../packages/pumpfun/src/derive.ts): `deriveBondingCurveAddress`.
   - From [src/events.ts](../packages/pumpfun/src/events.ts): `CompleteEvent`, `CreateEvent`, `EventDecodeError`, `PumpEvent`, `Shareholder`, `TRADE_EVENT_V1_BODY_LENGTH`, `TRADE_EVENT_V2_MIN_BODY_LENGTH`, `TradeEvent`, `TradeEventBase`, `TradeEventV1`, `TradeEventV2`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePumpEvent`, `decodeTradeEvent`.
@@ -1052,6 +1058,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/launch.ts](../packages/pumpfun/src/launch.ts): `LaunchEconomics`, `LaunchParamsError`, `previewLaunch`, `validateLaunchParams`.
   - From [src/parse.ts](../packages/pumpfun/src/parse.ts): `ParseOptions`, `ParsedPumpTransaction`, `PumpCompletion`, `PumpCreate`, `PumpTrade`, `parsePumpLogs`, `parsePumpTransaction`, `toCreate`.
   - From [src/programs.ts](../packages/pumpfun/src/programs.ts): `BONDING_CURVE_SEED`, `DISCRIMINATORS`, `DiscriminatorName`, `PROGRAM_LOGS`, `PUMP_EVENT_AUTHORITY`, `PUMP_FEE_PROGRAM_ID`, `PUMP_FEE_RECIPIENT`, `PUMP_GLOBAL_ACCOUNT`, `PUMP_PROGRAM_ID`, `PUMP_ROUTER_PROGRAM_ID`, `PUMP_TOKEN_PROGRAM_ID`, `PumpAction`, `hexToDiscriminator`, `matchesDiscriminator`.
+  - From [src/progress.ts](../packages/pumpfun/src/progress.ts): `CurveGraduation`, `CurveGraduationInput`, `GraduationField`, `GraduationRatio`, `curveGraduation`, `formatGraduation`.
   - From [src/settlement.ts](../packages/pumpfun/src/settlement.ts): `NativeFlow`, `TradeSettlement`, `accountKeyList`, `nativeFlows`, `reconcileTrade`.
   - From [src/watch.ts](../packages/pumpfun/src/watch.ts): `LaunchWatcherOptions`, `PumpLaunchWatcher`.
   - From [src/v3.ts](../packages/pumpfun/src/v3.ts): `FeeConfigAccount`, `FeeTier`, `Fees`, `PumpV3Args`, `PumpV3Name`, `V3_INSTRUCTIONS`, `decodeFeeConfig`, `decodeV3Instruction`, `identifyV3Instruction`, `selectFeeTier`.
@@ -1074,6 +1081,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/parse.ts](../packages/pumpswap/src/parse.ts): `AmmSwap`, `ParsedAmmTransaction`, `parseAmmTransaction`.
   - From [src/pool.ts](../packages/pumpswap/src/pool.ts): `POOL_DECODED_LENGTH`, `POOL_OBSERVED_LENGTH`, `Pool`, `PoolDecodeError`, `decodePool`.
   - From [src/programs.ts](../packages/pumpswap/src/programs.ts): `DISCRIMINATORS`, `OBSERVED_FEES`, `PUMPSWAP_PROGRAM_ID`, `matchesDiscriminator`.
+  - From [src/quote.ts](../packages/pumpswap/src/quote.ts): `PumpswapFeeBreakdown`, `PumpswapFeeLine`, `PumpswapQuote`, `PumpswapQuoteError`, `PumpswapQuoteErrorCode`, `PumpswapQuoteRequest`, `quotePumpswapBuyExactIn`, `quotePumpswapBuyExactOut`, `quotePumpswapSellExactIn`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1249,7 +1257,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/account-data.ts](../packages/solana/src/account-data.ts): `ProgramAccountDataContract`, `decodeAccountData`, `readProgramAccountData`.
   - From [src/base58.ts](../packages/solana/src/base58.ts): `Base58Error`, `decodeBase58`, `encodeBase58`, `isBase58`.
   - From [src/bytes.ts](../packages/solana/src/bytes.ts): `ByteReader`, `bytesEqual`, `concatBytes`, `fromHex`, `toHex`, `utf8`.
+  - From [src/compute-budget.ts](../packages/solana/src/compute-budget.ts): `COMPUTE_BUDGET_PROGRAM_ID`, `ComputeBudgetInstruction`, `ComputeBudgetOptions`, `ComputeBudgetRefusal`, `ComputeBudgetSummary`, `ComputeUnitLimit`, `DEFAULT_INSTRUCTION_COMPUTE_UNIT_LIMIT`, `KnownComputeBudgetInstruction`, `MAX_BUILTIN_ALLOCATION_COMPUTE_UNIT_LIMIT`, `MAX_COMPUTE_UNIT_LIMIT`, `MAX_HEAP_FRAME_BYTES`, `MAX_LOADED_ACCOUNTS_DATA_SIZE_BYTES`, `MICRO_LAMPORTS_PER_LAMPORT`, `MIN_HEAP_FRAME_BYTES`, `NON_MIGRATING_BUILTIN_PROGRAM_IDS`, `PriorityFee`, `TopLevelInstruction`, `priorityFeeLamports`, `readComputeBudgetInstruction`, `summarizeComputeBudget`.
   - From [src/ed25519.ts](../packages/solana/src/ed25519.ts): `isOnCurve`.
+  - From [src/lookup-table.ts](../packages/solana/src/lookup-table.ts): `ADDRESS_LOOKUP_TABLE_PROGRAM`, `AddressLookupTable`, `AddressLookupTableReadError`, `LOOKUP_TABLE_MAX_ADDRESSES`, `LOOKUP_TABLE_META_SIZE`, `LookupGap`, `MessageAddressTableLookup`, `MessageKeyResolution`, `readAddressLookupTable`, `readAddressLookupTableAccount`, `resolveMessageAccountKeys`.
+  - From [src/metadata.ts](../packages/solana/src/metadata.ts): `MAX_METADATA_CREATORS`, `MAX_METADATA_NAME_LENGTH`, `MAX_METADATA_SYMBOL_LENGTH`, `MAX_METADATA_URI_LENGTH`, `METADATA_SEED`, `METADATA_V1_KEY`, `MetadataCreator`, `MetadataReadError`, `TOKEN_METADATA_PROGRAM`, `TokenMetadata`, `findMetadataAddress`, `readMintMetadata`, `readTokenMetadata`.
   - From [src/pda.ts](../packages/solana/src/pda.ts): `MAX_SEED_LENGTH`, `PDA_MARKER`, `PdaNotFoundError`, `ProgramAddress`, `createProgramAddress`, `findAssociatedTokenAddress`, `findProgramAddress`.
   - From [src/public-key.ts](../packages/solana/src/public-key.ts): `ASSOCIATED_TOKEN_PROGRAM`, `PUBLIC_KEY_LENGTH`, `PublicKey`, `SPL_TOKEN_PROGRAM`, `SYSTEM_PROGRAM`, `TOKEN_2022_PROGRAM`, `isTokenProgram`.
   - From [src/program-data.ts](../packages/solana/src/program-data.ts): `ProgramDataLine`, `programDataLines`.
@@ -1257,6 +1268,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/rpc.ts](../packages/solana/src/rpc.ts): `FetchLike`, `RpcError`, `RpcTransportError`, `SolanaRpc`, `SolanaRpcOptions`.
   - From [src/read-transport-error.ts](../packages/solana/src/read-transport-error.ts): `ProviderBodySummary`, `ReadFailureKind`, `ReadTransportError`, `isReadRecord`, `readJsonRpcResult`, `safeEndpointHost`, `summarizeProviderBody`.
   - From [src/token-account.ts](../packages/solana/src/token-account.ts): `TOKEN_ACCOUNT_MIN_LENGTH`, `TokenAccountDecodeError`, `TokenAccountInfo`, `decodeTokenAccount`.
+  - From [src/token2022-extensions.ts](../packages/solana/src/token2022-extensions.ts): `TOKEN_2022_MINT_BASE_LENGTH`, `Token2022ExtensionEntry`, `Token2022ExtensionError`, `Token2022Mint`, `Token2022TransferFee`, `Token2022TransferFeeAt`, `Token2022TransferFeeConfig`, `Token2022UndecodedExtension`, `readToken2022Mint`, `token2022TransferFeeAt`.
   - From [src/types.ts](../packages/solana/src/types.ts): `RpcAccountInfo`, `RpcAccountKey`, `RpcBlockhash`, `RpcContext`, `RpcInnerInstructionGroup`, `RpcInstruction`, `RpcLoadedAddresses`, `RpcMessage`, `RpcSignatureInfo`, `RpcTokenAmount`, `RpcTokenBalance`, `RpcTokenLargestAccount`, `RpcTokenSupply`, `RpcTransaction`, `RpcTransactionMeta`, `RpcValueResponse`.
   - From [src/units.ts](../packages/solana/src/units.ts): `AmountError`, `BPS_DENOMINATOR`, `FormatAmountOptions`, `LAMPORTS_PER_SOL`, `RoundingMode`, `applyBps`, `assertSafeLamports`, `formatAmount`, `lamportsToSol`, `mulDivCeil`, `mulDivFloor`, `parseAmount`, `ratio`, `solToLamports`, `toNumber`.
   - From [src/ws.ts](../packages/solana/src/ws.ts): `LogsNotification`, `LogsSubscriber`, `LogsSubscriberOptions`, `WebSocketLike`.
@@ -1321,6 +1333,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/telemetry` ([src/index.ts](../packages/telemetry/src/index.ts))
   - From [src/spans.ts](../packages/telemetry/src/spans.ts): `Moment`, `OrderTiming`, `Phase`, `measureOrder`, `phasesInOrder`.
   - From [src/percentiles.ts](../packages/telemetry/src/percentiles.ts): `Breach`, `Budget`, `Summary`, `breaches`, `percentile`, `summarize`.
+  - From [src/histogram.ts](../packages/telemetry/src/histogram.ts): `LATENCY_HISTOGRAM_BUCKETS`, `LATENCY_HISTOGRAM_EXACT_BELOW_US`, `LATENCY_HISTOGRAM_RELATIVE_ERROR`, `LatencyBucket`, `LatencyHistogram`, `LatencySummary`, `createLatencyHistogram`, `mergeLatencyHistograms`.
   - From [src/logger.ts](../packages/telemetry/src/logger.ts): `LogLevel`, `Logger`, `LoggerOptions`, `createLogger`, `currentRequestId`, `newRequestId`, `withRequestId`.
   - From [src/observability.ts](../packages/telemetry/src/observability.ts): `FRESHNESS_VIEWS`, `FreshnessView`, `OBSERVABILITY_METRICS`, `ObservabilityMetrics`, `OperationalHealthMetrics`, `PIPELINE_STAGES`, `PipelineHealth`, `STORES`, `STORE_EVENTS`, `UNMATCHED`, `VENUES`, `createObservabilityMetrics`, `observabilityMetrics`, `renderOperationalHealthMetrics`, `routeLabel`.
   - From [src/product-events.ts](../packages/telemetry/src/product-events.ts): `ProductAnalyticsInput`, `ProductAnalyticsRecord`, `ProductEvent`, `ProductViewId`, `isProductAnalyticsHour`, `validateProductAnalyticsInput`, `validateProductAnalyticsRecord`.
@@ -1378,7 +1391,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/backpack.ts](../packages/venues/src/backpack.ts): `AssetParse`, `BACKPACK_BASE_URL`, `BackpackAsset`, `BackpackAssetToken`, `BackpackBasis`, `BackpackMarket`, `BackpackParse`, `BackpackTicker`, `BackpackVenue`, `DEFAULT_CHAIN_OVERRIDES`, `DEFAULT_CHAIN_POLICY`, `OverrideDoc`, `PreferredResolution`, `TokenResolution`, `chainSlug`, `describeOverrides`, `describePolicy`, `parseBackpackAssets`, `parseBackpackMarkets`, `parseBackpackTicker`, `perpBasis`, `resolvePreferred`, `resolveToken`, `resolveWithOverrides`.
   - From [src/birdeye.ts](../packages/venues/src/birdeye.ts): `BIRDEYE_BASE_URL`, `BirdeyeVenue`.
   - From [src/dexscreener.ts](../packages/venues/src/dexscreener.ts): `DexScreenerPair`, `DexScreenerVenue`.
-  - From [src/goplus.ts](../packages/venues/src/goplus.ts): `AuthorityStatus`, `GoPlusVenue`, `SecurityFactor`, `TokenSecurity`, `securityFactors`.
+  - From [src/goplus.ts](../packages/venues/src/goplus.ts): `AuthorityStatus`, `GoPlusAuthority`, `GoPlusAuthorityHolder`, `GoPlusFlags`, `GoPlusReading`, `GoPlusRiskRead`, `GoPlusTransferFee`, `GoPlusUnavailableReason`, `GoPlusUnknownReason`, `GoPlusVenue`, `SecurityFactor`, `TokenSecurity`, `decodeGoPlusTokenSecurity`, `securityFactors`.
   - From [src/helius.ts](../packages/venues/src/helius.ts): `DasAsset`, `HeliusOptions`, `HeliusVenue`.
   - From [src/fomo.ts](../packages/venues/src/fomo.ts): `FOMO_DATA_HOST`, `FomoVenue`, `FomoVenueOptions`.
   - From [src/http.ts](../packages/venues/src/http.ts): `HttpError`, `JsonClientOptions`, `JsonHttpClient`, `ReadJsonHttpClient`.
