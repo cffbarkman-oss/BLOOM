@@ -618,7 +618,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `eval-cache` | `scripts/audit-sample.mjs` | `2133fac7ce3ca8c9-6e147ef7f8eef3f3-8ef747e151372ef8-53d4a70f08c1fe4f` |
 | `nonstore` | `scripts/audit-status.mjs` | `f3c208b9cad605ae-614a9debb3430ea5-a0be8b09e8be2312-bb7531cc8ede022e` |
 | `stream, cli-cache` | `scripts/backfill-demo.mjs` | `63dc578125141745-12c6b915211a8e31-230531e19370c42a-15a091c8726e2c78` |
-| `nonstore` | `scripts/bench-api.mjs` | `76aeeb25dd603a9c-5b210fc91c275c75-d9d9016d12324138-f1d4f4cc11a2b39c` |
+| `nonstore` | `scripts/bench-api.mjs` | `a8f2943ace0197fe-f5e3aa8cc82b8f92-2b4596765708292e-5a510235071ca0fb` |
 | `eval-cache` | `scripts/benchmark-dryrun.mjs` | `137fe9cd4cf1f7a4-fd63b316662e6bd7-09de09b199e8fd63-a7072c049fff78bf` |
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |

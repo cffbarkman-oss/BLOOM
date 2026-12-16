@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { describe, test } from "node:test";
 import { fromHex, PublicKey } from "@bark/solana";
 import { TradeIndexError, toIndexableTrade } from "../src/index-trades.js";
-import { decodeTradeEvent, type TradeEventV1, type TradeEventV2 } from "../src/events.js";
-import { TRADE_CAPTURE } from "./fixtures.js";
+import { decodePumpfunTransactionDetailed } from "../src/decode-transaction.js";
+import { decodeCreateEvent, decodeTradeEvent, type TradeEventV1, type TradeEventV2 } from "../src/events.js";
+import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
+import { syntheticPumpTrace } from "./program-frame.synthetic.js";
 
 const MINT = new PublicKey("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");
 const USER = new PublicKey("HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK");
@@ -96,3 +99,82 @@ test("SOL-quoted v2 and legacy v1 trades retain lamport pricing", () => {
     assert.equal(indexed.quoteSize, decoded.solAmount);
   }
 });
+
+// decoders-02: exec-02 binds a keeper price to its pool, and a pump.fun trade's pool is its bonding
+// curve. The event does not name it, so the transaction decoder reports it only when the transaction's
+// account list holds it. Recorded 8 Nov captures: the launch's create event names its curve, and the
+// sell's curve account was read with that capture (docs/evidence/mainnet-2026-11-08.json). The
+// transactions are synthetic reductions: the recorded events, framed under the pump program, with an
+// account list made of recorded addresses.
+describe("decoders-02: a decoded pump.fun trade names its curve only when the transaction shows it", () => {
+  const created = decodeCreateEvent(fromHex(LAUNCH_CAPTURE.createEventHex));
+  const launchMint = created.mint.toBase58();
+  const launchCurve = created.bondingCurve.toBase58();
+  const creator = created.user.toBase58();
+  const sold = decodeTradeEvent(fromHex(TRADE_CAPTURE.tradeEventHex));
+  const sellCurve = recordedSellCurve();
+  const launchLogs = syntheticPumpTrace.frame(programData(LAUNCH_CAPTURE.createEventHex), programData(LAUNCH_CAPTURE.buyEventHex));
+  const sellLogs = syntheticPumpTrace.frame(programData(TRADE_CAPTURE.tradeEventHex));
+  const decode = (logMessages: string[], accountKeys?: unknown) => decodePumpfunTransactionDetailed({
+    meta: { err: null, logMessages },
+    ...(accountKeys === undefined ? {} : { transaction: { message: { accountKeys: accountKeys as readonly unknown[] } } }),
+  });
+
+  test("the launch buy names the curve its create event names", () => {
+    const result = decode(launchLogs, [creator, launchMint, launchCurve]);
+    assert.equal(result.trades.length, 1);
+    const trade = result.trades[0]!;
+    assert.deepEqual([trade.mint, trade.side, trade.trader], [launchMint, "buy", creator]);
+    assert.equal(trade.pool, launchCurve);
+  });
+
+  test("the recorded sell names the curve account captured with it", () => {
+    const trader = sold.user.toBase58();
+    const trade = decode(sellLogs, [trader, sold.mint.toBase58(), sellCurve]).trades[0]!;
+    assert.deepEqual([trade.mint, trade.side, trade.trader], [sold.mint.toBase58(), "sell", trader]);
+    assert.equal(trade.pool, sellCurve);
+    assert.notEqual(sellCurve, launchCurve);
+  });
+
+  test("two trades in one transaction each name only their own curve", () => {
+    const both = syntheticPumpTrace.frame(programData(LAUNCH_CAPTURE.buyEventHex), programData(TRADE_CAPTURE.tradeEventHex));
+    const pools = (accountKeys: unknown[]) => decode(both, accountKeys).trades.map((trade) => [trade.mint, trade.pool]);
+    assert.deepEqual(pools([sellCurve, launchCurve]), [[launchMint, launchCurve], [sold.mint.toBase58(), sellCurve]]);
+    // the list holds the launch curve only: the sell names no pool, never the other trade's curve
+    assert.deepEqual(pools([launchMint, launchCurve, sold.mint.toBase58()]), [[launchMint, launchCurve], [sold.mint.toBase58(), undefined]]);
+  });
+
+  test("without its curve in the account list a trade names no pool, and nothing else changes", () => {
+    const { pool, ...unpooled } = decode(launchLogs, [creator, launchMint, launchCurve]).trades[0]!;
+    assert.equal(pool, launchCurve);
+    // no list, an empty one, one without the curve, one with another trade's curve, and lists this
+    // decoder does not read (it takes base58 strings, as the indexer stores them)
+    for (const accountKeys of [undefined, [], [creator, launchMint], [creator, launchMint, sellCurve], null, launchCurve,
+      [{ pubkey: launchCurve }], [created.bondingCurve]]) {
+      const label = JSON.stringify(accountKeys);
+      const trades = decode(launchLogs, accountKeys).trades;
+      assert.deepEqual(trades, [unpooled], label);
+      assert.equal(Object.hasOwn(trades[0]!, "pool"), false, label);
+    }
+    for (const transaction of [null, {}, { message: null }, { message: {} }, { message: { accountKeys: null } }]) {
+      const trades = decodePumpfunTransactionDetailed({ meta: { err: null, logMessages: launchLogs }, transaction }).trades;
+      assert.deepEqual(trades, [unpooled], JSON.stringify(transaction));
+    }
+    // the event alone never names a pool
+    assert.equal(Object.hasOwn(toIndexableTrade(decodeTradeEvent(fromHex(LAUNCH_CAPTURE.buyEventHex))), "pool"), false);
+  });
+});
+
+function programData(hex: string): string {
+  return "Program data: " + Buffer.from(fromHex(hex)).toString("base64");
+}
+
+/** The curve account address recorded with the 8 Nov sell capture. */
+function recordedSellCurve(): string {
+  const evidence = JSON.parse(readFileSync(new URL("../../../../docs/evidence/mainnet-2026-11-08.json", import.meta.url), "utf8")) as {
+    captures: Array<{ signature: string; accounts?: { bondingCurve?: { address?: unknown } } }>;
+  };
+  const address = evidence.captures.find((capture) => capture.signature === TRADE_CAPTURE.signature)?.accounts?.bondingCurve?.address;
+  assert.equal(typeof address, "string", "the sell capture records its curve account");
+  return address as string;
+}

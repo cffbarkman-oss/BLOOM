@@ -33,8 +33,22 @@ const boundary = process.argv[2];
 const units = {zero:0n, one:1n, max, overflow:max}[boundary] ?? 100n;
 const feeUnits = boundary ? units : 15n;
 // The overflow bank intentionally has inconsistent synthetic supply, to exercise
-// SPL's checked destination addition at the processor boundary.
-const openingIntake = boundary === "overflow" ? 1n : 0n;
+// SPL's checked destination addition at the processor boundary. Its extra fee unit starts
+// in a separate account and reaches the intake only after the deposit, because seal and
+// deposit refuse an intake that already holds a unit (programs-007).
+const intakeDust = boundary === "overflow" ? 1n : 0n;
+const dust = key();
+// prot-10b (programs-007): the default run also tries a third launch whose intake already holds a unit (see
+// prefundedIntake below). Own mints, so both genesis supplies stay exact: one fee unit is in that intake, the
+// other with a stray sender.
+const pre = {state:pair(), lp:key(), asset:key(), vault:key(), fees:key(), intake:key(), empty:key(), source:key(), stray:key()};
+const [preAuthority,preBump] = derive(program,[decodeBase58(pre.state.address)]);
+const [preIntakeOwner,preIntakeBump] = derive(program,["intake",decodeBase58(pre.state.address)]);
+const preGenesis = boundary ? [] : [mint(pre.lp,100n), mint(pre.asset,2n),
+  {address:pre.state.address,owner:program,data:Buffer.alloc(288)},
+  token(pre.vault,pre.lp,preAuthority,0n), token(pre.fees,pre.asset,preAuthority,0n),
+  token(pre.intake,pre.asset,preIntakeOwner,1n), token(pre.empty,pre.asset,preIntakeOwner,0n),
+  token(pre.source,pre.lp,pre.state.address,100n), token(pre.stray,pre.asset,payer.address,1n)];
 // localnet-03: the default run also seals a second launch with a 0% configuration (zeroFeeLaunch below). Its own
 // mints keep both genesis supplies exact; the fee mint's one unit belongs to a stray sender, not to the launch.
 const zero = {state:pair(), lp:key(), asset:key(), vault:key(), successor:key(), fees:key(), intake:key(), source:key(), stray:key()};
@@ -50,8 +64,9 @@ const session = await start({controller:{program, authority:payer.address}, acco
   {address:payer.address,owner:SYSTEM_PROGRAM,data:Buffer.alloc(0)},
   {address:state.address,owner:program,data:Buffer.alloc(288)},
   token(successor,lp,authority,0n), token(fees,asset,authority,0n),
-  token(intake,asset,intakeOwner,openingIntake), token(source,lp,state.address,units), token(feeSource,asset,payer.address,feeUnits),
-  ...zeroGenesis,
+  token(intake,asset,intakeOwner,0n), token(source,lp,state.address,units), token(feeSource,asset,payer.address,feeUnits),
+  ...(intakeDust ? [token(dust,asset,payer.address,intakeDust)] : []),
+  ...zeroGenesis, ...preGenesis,
 ]});
 const {rpc,evidence:label} = session;
 const ro = pubkey => ({pubkey,isWritable:false,isSigner:false});
@@ -66,7 +81,7 @@ async function submit(ixs,expected=null,errorIndex=0,commitFailure=false) {
   const hash=(await rpc("getLatestBlockhash",[commitment])).value.blockhash;
   const m=compileMessage(ixs,payer.address,decodeBase58(hash));
   const signatures=m.keys.slice(0,m.numRequiredSignatures).map(k=>{
-    const signer=[payer,state,vaultKey,zero.state].find(p=>p.address===k);
+    const signer=[payer,state,vaultKey,zero.state,pre.state].find(p=>p.address===k);
     assert.ok(signer);
     return signer.sign(m.bytes);
   });
@@ -150,7 +165,10 @@ async function exercise() {
     assert.equal(await balance(successor),units);
     await submit([{programId:TOKEN_PROGRAM,keys:[rw(feeSource),rw(fees),signer(payer.address)],
       data:Uint8Array.of(3,...u64(units))}]);
-    if (openingIntake) {
+    if (intakeDust) {
+      await submit([{programId:TOKEN_PROGRAM,keys:[rw(dust),rw(intake),signer(payer.address)],
+        data:Uint8Array.of(3,...u64(intakeDust))}]);
+      assert.equal(await balance(intake),intakeDust);
       await refused([claim(units)],14); // SPL Token Overflow
       await submit([claim(units-1n)]);
       assert.equal(await balance(fees),1n);
@@ -301,10 +319,51 @@ async function zeroFeeLaunch() {
   console.log(JSON.stringify({...label,zeroFee:{feeCap:"0",claim:"nothing to claim",refusedClaims:["0","max","1"],
     claimedUnits:"0",quarantinedUnits:"1",positionUnits:"100"}}));
 }
+// prot-10b (CLAUDE-programs-007): seal and deposit refuse an intake that already holds a unit, with 7, and change
+// nothing. A unit already in the intake would read as a collected fee, and the off-chain witness could not start.
+// It runs after exercise(), so the program is already sealed.
+async function prefundedIntake() {
+  const pix = (op, keys, data=[]) => ({programId:program,keys:[signer(pre.state.address),
+    ro(program),ro(programData),ro(preAuthority),ro(TOKEN_PROGRAM),...keys],data:Uint8Array.of(op,...data)});
+  const launch = into => [rw(pre.vault),ro(pre.fees),ro(into),rw(pre.source),ro(pre.lp),ro(pre.asset),ro(preIntakeOwner)];
+  const seal = into => pix(0,launch(into),[preBump,preIntakeBump,...u64(10n)]);
+  const deposit = into => pix(4,launch(into));
+  const watched = [pre.state.address,pre.vault,pre.fees,pre.intake,pre.empty,pre.source,pre.stray];
+  const snapshot = async (minContextSlot = 0) => (await rpc("getMultipleAccounts",
+    [watched,{...commitment,encoding:"base64",minContextSlot}])).value;
+  async function refused(ixs,error) {
+    const before = await snapshot();
+    const slot = await submit(ixs,error,0,true);
+    assert.deepEqual(await snapshot(slot),before);
+  }
+  const phase = async () => (await read(pre.state.address)).readBigUInt64LE(0);
+  const balances = () => Promise.all([pre.vault,pre.fees,pre.intake,pre.empty,pre.source,pre.stray].map(balance));
+  // The review's scenario: a seal with the pre-funded intake. Also seal and deposit in one transaction (owner pick O3).
+  await refused([seal(pre.intake)],7);
+  await refused([seal(pre.intake),deposit(pre.intake)],7);
+  assert.equal(await phase(),0n);
+  // The same launch with an empty intake of the same owner seals, so the intake balance was the only reason.
+  await submit([seal(pre.empty)]);
+  assert.equal(await phase(),2n);
+  // A unit sent into the sealed intake before the deposit: the deposit refuses with 7 and nothing moves.
+  await submit([{programId:TOKEN_PROGRAM,keys:[rw(pre.stray),rw(pre.empty),signer(payer.address)],data:Uint8Array.of(3,...u64(1n))}]);
+  await refused([deposit(pre.empty)],7);
+  assert.equal(await phase(),2n);
+  assert.deepEqual(await balances(),[0n,0n,1n,1n,100n,0n]);
+  // The creator-signed cancel of the sealed, unfunded launch is still the way out; the principal stays with the creator.
+  await submit([pix(6,[ro(pre.vault),ro(pre.fees)])]);
+  assert.equal(await phase(),3n);
+  assert.deepEqual(await balances(),[0n,0n,1n,1n,100n,0n]);
+  console.log(JSON.stringify({...label,prefundedIntake:{seal:"refused 7",deposit:"refused 7",cancel:"cancelled",
+    sourceUnits:"100"}}));
+}
 try {
   await exercise();
   if (boundary) console.log(JSON.stringify({...label,boundary}));
-  else await zeroFeeLaunch();
+  else {
+    await zeroFeeLaunch();
+    await prefundedIntake();
+  }
 } finally {
   await session.stop();
 }
