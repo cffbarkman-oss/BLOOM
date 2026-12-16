@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/lifecycle",
   "path": "packages/lifecycle",
-  "tests": 77,
+  "tests": 72,
   "readmeRow": "| [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | @bark/frontier |",
-  "indexRow": "| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 77 | @bark/frontier | - |",
+  "indexRow": "| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 72 | @bark/frontier | - |",
   "section": [
     "### @bark/lifecycle",
     "",
@@ -30,7 +30,7 @@
     "- `@bark/lifecycle/test-kit` ([test-kit/index.ts](../packages/lifecycle/test-kit/index.ts))",
     "  - Declared: `ContractKitImplementation`, `ContractKitResult`, `LifecycleRepositoryAdapter`, `lifecycleRepositoryContract`, `runContractKit`.",
     "",
-    "**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (26 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).",
+    "**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (21 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).",
     ""
   ]
 }

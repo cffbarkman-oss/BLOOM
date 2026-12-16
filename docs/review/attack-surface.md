@@ -278,6 +278,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 | [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
 | [packages/cli/package.json](../../packages/cli/package.json) |  | `bark`, `bark-recon` |
 
+- [scripts/affected.mjs](../../scripts/affected.mjs)
+- [scripts/affected.synthetic.test.mjs](../../scripts/affected.synthetic.test.mjs)
 - [scripts/api-docs-gate.synthetic.test.mjs](../../scripts/api-docs-gate.synthetic.test.mjs)
 - [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs)
 - [scripts/arch-graph.test.mjs](../../scripts/arch-graph.test.mjs)
@@ -298,6 +300,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs)
 - [scripts/capture-tx.synthetic.test.mjs](../../scripts/capture-tx.synthetic.test.mjs)
 - [scripts/check-all.mjs](../../scripts/check-all.mjs)
+- [scripts/check-all.synthetic.test.mjs](../../scripts/check-all.synthetic.test.mjs)
 - [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs)
 - [scripts/check-commit-scope.synthetic.test.mjs](../../scripts/check-commit-scope.synthetic.test.mjs)
 - [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs)
@@ -772,6 +775,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
+| [scripts/affected.mjs](../../scripts/affected.mjs) | `package.json` |
 | [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs) | `docs/architecture.md` |
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `docs/audit/labels-audit-key.jsonl`, `docs/audit/labels-audit-sheet.jsonl` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `findings.json`, `regressions.json` |
@@ -876,7 +880,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/score-signals.mjs](../../scripts/score-signals.mjs) | `labels.jsonl` |
 | [scripts/secret-scan.mjs](../../scripts/secret-scan.mjs) | `../config/secret-scan-allowlist.json`, `config/forbidden-source-allowlist.json`, `config/secret-scan-allowlist.json`, `path.txt` |
 | [scripts/seed.mjs](../../scripts/seed.mjs) | `dataset.synthetic.json` |
-| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/audit/x.md`, `docs/blockers.json`, `docs/claims.json`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `docs/x.md`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json`, `x.md` |
+| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/audit/x.md`, `docs/blockers.json`, `docs/claims.json`, `docs/claims.md`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `docs/x.md`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json`, `x.md` |
 | [scripts/serve-args.mjs](../../scripts/serve-args.mjs) | `.bark-data` |
 | [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs) | `docs/serve-flags.json`, `docs/serve-flags.md` |
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `events.jsonl` |
@@ -950,6 +954,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `https · api.dexscreener.com` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.mainnet-beta.solana.com` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
+| [packages/costs/src/rpc-budget.ts](../../packages/costs/src/rpc-budget.ts) | `https · www.helius.dev` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `https · json-schema.org` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `http · 127.0.0.1` |
@@ -1094,7 +1099,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
 | [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
-| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcVirtualPool` |
+| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
 | [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
 | [packages/chart/src/svg.ts](../../packages/chart/src/svg.ts) | `BigInt` |
@@ -1359,7 +1364,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/bonkswap.ts](../../packages/venues/src/bonkswap.ts) | `BigInt`, `decodeBonkswapPool` |
 | [packages/venues/src/boop.ts](../../packages/venues/src/boop.ts) | `BigInt`, `decodeBoopBondingCurve` |
 | [packages/venues/src/dexscreener-pairs.ts](../../packages/venues/src/dexscreener-pairs.ts) | `parseDexScreenerPairs` |
-| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
+| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `decode`, `decodeGoPlusTokenSecurity`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URLSearchParams` |
 | [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `Buffer.from`, `parseOrder` |
@@ -1386,6 +1391,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/webhooks/src/signatures.ts](../../packages/webhooks/src/signatures.ts) | `Buffer.from` |
 | [packages/webhooks/src/sources.ts](../../packages/webhooks/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `BigInt`, `Number.parseInt`, `URL`, `validateWebhookUrl` |
+| [scripts/affected.mjs](../../scripts/affected.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/astrasol-modelcards.mjs](../../scripts/astrasol-modelcards.mjs) | `URL` |
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `JSON.parse`, `parse` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `JSON.parse`, `JSON.stringify`, `validateRegressionMap` |

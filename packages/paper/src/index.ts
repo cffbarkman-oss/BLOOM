@@ -9,3 +9,5 @@ export * from "./rank.js";
 export * from "./records.js";
 export * from "./record-reporting.js";
 export * from "./leaderboard.js";
+export * from "./slippage.js";
+export * from "./trigger-orders.js";

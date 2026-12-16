@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-localnet",
   "path": "packages/frontier-localnet",
-  "tests": 3,
+  "tests": 4,
   "readmeRow": "| [@bark/frontier-localnet](packages/frontier-localnet) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | @bark/frontier-gates, @bark/solana |",
-  "indexRow": "| [@bark/frontier-localnet](../packages/frontier-localnet/README.md) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | 3 | @bark/frontier-gates, @bark/solana | - |",
+  "indexRow": "| [@bark/frontier-localnet](../packages/frontier-localnet/README.md) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | 4 | @bark/frontier-gates, @bark/solana | - |",
   "section": [
     "### @bark/frontier-localnet",
     "",
