@@ -1311,6 +1311,9 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/backfill-progress.ts](../packages/stream/src/backfill-progress.ts): `BackfillProgress`.
   - From [src/backfill-run.ts](../packages/stream/src/backfill-run.ts): `BackfillRunResult`, `BackfillSink`, `runBackfill`.
   - From [src/replay-merge.ts](../packages/stream/src/replay-merge.ts): `mergeReplayOccurrence`.
+  - From [src/gaps.ts](../packages/stream/src/gaps.ts): `GapBackfillRequest`, `GapCounts`, `GapDetector`, `GapReason`, `ObservationKind`, `ObservationResult`, `SequenceRange`, `StreamGap`, `StreamObservation`, `createGapDetector`.
+  - From [src/rollback.ts](../packages/stream/src/rollback.ts): `CommittedEvent`, `RollbackNotice`, `RollbackResult`, `StreamCommitment`, `applyRollback`.
+  - From [src/commitment.ts](../packages/stream/src/commitment.ts): `CommitmentBook`, `CommitmentBookStep`, `CommitmentChange`, `CommitmentClockNotice`, `CommitmentLevel`, `CommitmentNotice`, `CommitmentPhase`, `CommitmentPolicy`, `CommitmentRefusal`, `CommitmentStatusNotice`, `CommitmentStep`, `CommitmentTrack`, `applyCommitmentNotice`, `expireCommitment`, `stepCommitment`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
