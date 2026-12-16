@@ -598,13 +598,12 @@ document does not authorize putting it on main.
   automatic event starts it.
 
   **Dispatch needs the workflow on the default branch.** GitHub dispatches only
-  a workflow that is on the default branch (`main`). The workflow schema, its
-  tests and this entry describe the lane; the `mutations` lane can be
-  dispatched only once the hand-committed `.github/workflows/ci-optional.yml`
-  text with it is on `main`. When this was written it was not. The other lanes
-  here are not affected. The queue token has no workflow rights; the workflow
-  text is committed by hand after review. Until the `mutations` lane can be
-  dispatched, a weekly host job outside the repository runs the
+  a workflow that is on the default branch (`main`). The `mutations` job is in
+  `.github/workflows/ci-optional.yml` (gates-04e-ci-optional-file), so the lane
+  can be dispatched once that change is on `main`. The other lanes here are not
+  affected. Like every job here it runs on `ubuntu-latest` (ci-20); the 27 to 31
+  minutes were measured on netcup, not on the hosted runner. Until the lane can
+  be dispatched, a weekly host job outside the repository runs the
   suite on a clean copy of the trunk. That job is not in the repository, no
   gate checks it, and the repository keeps none of its logs.
 - **drift:** `BARK_DRIFT_ENABLED=1` and the official public devnet RPC root
