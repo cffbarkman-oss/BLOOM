@@ -1,5 +1,5 @@
 name: Bark workflow verification
-# push runs only on main: PR branches are checked by their pull_request run (halves CI load on the one BLOOM runner)
+# push runs only on main: PR branches are checked by their pull_request run (halves the runner minutes)
 on:
   push:
     branches: [main]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   workflow-contract:
     name: Bark workflow contract and handoff
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -31,7 +31,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
   accepted-runtime-contracts:
     name: Bark accepted runtime contracts
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -55,7 +55,7 @@ jobs:
         run: node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs
   legacy-v2-archive:
     name: Legacy V2 archive tests (not required)
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
     steps:
