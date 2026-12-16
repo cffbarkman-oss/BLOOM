@@ -106,7 +106,7 @@ serialized transaction contribute the fact, and leaves the rest silent instead o
 
 ---
 
-## The builder side: refused before signing
+## The builder side: refused before sending
 
 The decoder round trip has a mirror image. `assembleTransaction` **refuses a v1 message** with a typed
 error:
@@ -115,20 +115,39 @@ error:
 assembleTransaction(message, signatures, required)
   -> Uint8Array                       // legacy and v0
   -> throws UnsupportedVersionError   // v1
+  -> throws Error                     // any other version
 ~~~
 
 The reason is not caution, it is layout: v1 puts signatures **at the end** and addresses inline, so
 concatenating signature-count + signatures + message produces bytes that look like a transaction and
-fail verification. **Refusing before signing is the difference between an error and a lost fee.**
+fail verification. The assembler runs after the keys have signed and before anything is sent, so
+**refusing before sending is the difference between an error and a lost fee.**
 
 | Message first byte | Meaning | Builder |
 | --- | --- | --- |
 | below 0x80 | legacy | assembles |
 | 0x80 | v0 | assembles |
-| 0x81 | v1 | **refused** |
+| 0x81 | v1 | **refused** (`UnsupportedVersionError`) |
+| 0x82 to 0xff | unknown version | **refused**: its signer keys cannot be located |
 
 An empty message is refused too, because "no message" and "a message with no instructions" are both
 bugs that would otherwise surface as a cluster rejection.
+
+For legacy and v0 the signer set comes from the message, not from the caller:
+
+- the header's required-signature count must equal `required` and the number of signatures;
+- the compact-u16 account key count is read as the runtime reads it: a zero byte after the first
+  (an alias of a shorter encoding) or a value above u16 is refused, not normalised;
+- the signature slots are walked by index, so an empty slot (a hole in a sparse array, `undefined`
+  or `null`) is refused instead of skipped;
+- each signature must verify (ed25519, over the message bytes) against the account key at its index.
+
+What the assembler still does not inspect: the address-table lookups of a v0 message, its size
+against the packet limit, trailing bytes, or whether the message's signer set is the one a plan
+names. A cluster rejects the first three. An extra signer still has to sign, so it takes nobody's
+authority; the caller compares the signers it holds keys for (as `scripts/validator-send.mjs`
+does). The plan itself is checked against the reviewed params by `assertPlanOrder`
+([launch-write-path.md](launch-write-path.md)).
 
 
 ---

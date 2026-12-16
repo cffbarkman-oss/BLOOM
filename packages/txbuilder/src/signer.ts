@@ -73,13 +73,17 @@ function messageSigners(message: Uint8Array): { required: number; keysAt: number
   if (message.length < offset + 4) throw new Error("the message is shorter than its header");
   const required = message[offset]!;
   offset += 3;
-  // Compact-u16 account key count: up to three bytes, seven bits each.
+  // Compact-u16 account key count: up to three bytes, seven bits each, read as the runtime reads it
+  // (solana-sdk short-vec, decode_shortu16_len). A zero byte after the first is an alias of a
+  // shorter encoding and a value above u16 overflows; both are refused, not normalised.
   let keyCount = 0;
   for (let shift = 0; ; shift += 7) {
     if (shift > 14 || offset >= message.length) throw new Error("the message account key count is malformed");
     const byte = message[offset]!;
     offset += 1;
+    if (byte === 0 && shift > 0) throw new Error("the message account key count is not canonical: a zero byte after the first");
     keyCount |= (byte & 0x7f) << shift;
+    if (keyCount > 0xffff) throw new Error("the message account key count is malformed: above u16");
     if ((byte & 0x80) === 0) break;
   }
   if (required === 0) throw new Error("the message header requires no signers; a transaction needs a fee payer");
@@ -93,14 +97,15 @@ function messageSigners(message: Uint8Array): { required: number; keysAt: number
  *
  * Refuses a v1 message (0x81). The layout differs fundamentally - signatures move to the end and
  * addresses are inline - so concatenating would produce bytes that look like a transaction and fail
- * verification. Refusing before signing is the difference between an error and a lost fee. Any
+ * verification. Refusing before sending is the difference between an error and a lost fee. Any
  * other version except legacy and v0 is refused too, because its signer keys cannot be located.
  *
  * The signer set comes from the message itself, not from the caller: the header's
  * required-signature count must equal both `required` and the number of signatures, and each
  * signature must verify (ed25519, over the message bytes) against the account key at its index in
- * the message. A missing, extra, reordered or foreign signature is refused here rather than
- * producing a transaction that fails on chain or signs for someone else.
+ * the message. The slots are walked by index, so an empty slot (a hole in a sparse array, or
+ * `undefined`) is refused like a wrong signature. A missing, extra, reordered or foreign signature
+ * is refused here rather than producing a transaction that fails on chain or signs for someone else.
  */
 export function assembleTransaction(message: Uint8Array, signatures: Uint8Array[], required: number): Uint8Array {
   if (message.length === 0) {
@@ -113,9 +118,11 @@ export function assembleTransaction(message: Uint8Array, signatures: Uint8Array[
   if (signers.required !== required) {
     throw new Error("the message header requires " + signers.required + " signatures, not " + required);
   }
-  const parts: number[] = [signatures.length];
-  signatures.forEach((signature, index) => {
-    if (signature.length !== 64) throw new Error("an ed25519 signature is 64 bytes");
+  const parts: number[] = [required];
+  for (let index = 0; index < required; index += 1) {
+    const signature: Uint8Array | undefined = signatures[index];
+    if (signature === undefined || signature === null) throw new Error("signature slot " + index + " is empty");
+    if (!(signature instanceof Uint8Array) || signature.length !== 64) throw new Error("an ed25519 signature is 64 bytes");
     const key = message.subarray(signers.keysAt + index * 32, signers.keysAt + (index + 1) * 32);
     let valid = false;
     try {
@@ -125,7 +132,7 @@ export function assembleTransaction(message: Uint8Array, signatures: Uint8Array[
     }
     if (!valid) throw new Error("signature " + index + " does not verify against message signer key " + index);
     parts.push(...signature);
-  });
+  }
   parts.push(...message);
   return Uint8Array.from(parts);
 }
