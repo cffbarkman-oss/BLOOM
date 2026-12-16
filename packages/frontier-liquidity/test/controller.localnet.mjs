@@ -3,7 +3,6 @@ import { verifyPrefixes } from "../dist/src/controller.synthetic.js";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { start, signer as localSigner, mint, token } from "@bark/frontier-localnet/test";
 import { setTimeout as delay } from "node:timers/promises";
 import { PublicKey, encodeBase58, decodeBase58, findProgramAddress } from "@bark/solana";
@@ -224,10 +223,16 @@ async function exercise() {
   assert.deepEqual(recovered.subarray(220,272),sealed.subarray(220,272));
   assert.ok(recovered.readBigUInt64LE(272)>0n);
   const elfBytes = statSync(session.elf).size;
-  const rent = bytes => execFileSync("solana", ["--url","http://127.0.0.1:"+session.port,
-    "rent",String(bytes),"--lamports"], {encoding:"utf8"}).trim();
+  // CLAUDE-programs-010: rent comes from Solana's default rent formula, not an unpinned `solana`
+  // CLI outside the session: 3,480 lamports per byte-year over the two-year exemption threshold,
+  // on the data plus 128 bytes of account overhead. The genesis-loaded program and ProgramData
+  // accounts, read through the session, are held at exactly that minimum.
+  const rent = bytes => (BigInt(bytes) + 128n) * 3480n * 2n;
+  const lamports = async address => BigInt((await rpc("getAccountInfo",[address,{...commitment,encoding:"base64"}])).value.lamports);
+  assert.equal(await lamports(programData),rent(elfBytes+45));
+  assert.equal(await lamports(program),rent(36));
   console.log(JSON.stringify({...label,programSha256:binding.binaryHash,elfBytes,
-    programDataRentEstimate:rent(elfBytes+45),programAccountRentEstimate:rent(36),
+    programDataRentEstimate:String(rent(elfBytes+45)),programAccountRentEstimate:String(rent(36)),
     failedFeeTransferRollback:"confirmed",mutableAdmission:"denied",sealed:true,recoveredUnits:"100",principalLot:"synthetic-principal",feeLot:"synthetic-fee-lot",claimedUnits:"10",quarantinedUnits:"5"}));
 }
 try {

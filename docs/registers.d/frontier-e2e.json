@@ -1,0 +1,22 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-e2e",
+  "path": "packages/frontier-e2e",
+  "tests": 9,
+  "readmeRow": "| [@bark/frontier-e2e](docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | @bark/frontier-gates |",
+  "indexRow": "| [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 9 | @bark/frontier-gates | - |",
+  "section": [
+    "### @bark/frontier-e2e",
+    "",
+    "**Purpose:** Test-profile synthetic curve-to-claim composition.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-e2e` ([src/index.ts](../packages/frontier-e2e/src/index.ts))",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
