@@ -1437,6 +1437,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/portfolio.ts](../packages/wallet-tracking/src/portfolio.ts): `PortfolioBalanceObservation`, `PortfolioCandleClose`, `PortfolioHolding`, `PortfolioPrice`, `PortfolioPriceObservation`, `PortfolioSnapshot`, `PortfolioStore`, `PortfolioStoreOptions`, `PortfolioTransferObservation`.
   - From [src/portfolio-privacy.ts](../packages/wallet-tracking/src/portfolio-privacy.ts): `portfolioPrivacyPort`.
   - From [src/portfolio-candles.ts](../packages/wallet-tracking/src/portfolio-candles.ts): `PortfolioCandleInterval`, `PortfolioCandleRequest`, `PortfolioCandleSource`, `readPortfolioCandleClose`.
+  - From [src/activity-feed.ts](../packages/wallet-tracking/src/activity-feed.ts): `WalletActivityFeedItem`, `WalletActivityFeedPage`, `WalletFeedSide`, `walletActivityFeed`.
+  - From [src/wallet-stats.ts](../packages/wallet-tracking/src/wallet-stats.ts): `WalletMintStats`, `WalletStats`, `WalletStatsFigures`, `WalletStatsFill`, `WalletStatsOptions`, `WalletStatsUnknownReason`, `walletStats`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (8 markers).
 
