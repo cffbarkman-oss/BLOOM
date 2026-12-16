@@ -95,13 +95,13 @@ checks coverage and required sections for both locations.
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 57 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 190 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 224 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4370 tests.
+**Totals:** 70 packages, 4404 tests.
 
 ## Package READMEs
 
@@ -964,8 +964,6 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/records.ts](../packages/paper/src/records.ts): `PAPER_RECORD_SIMULATOR`, `PaperAccountArchive`, `PaperAccountReset`, `PaperLeaderboardPrivateAccount`, `PaperOrderHistoryPage`, `PaperOrderIntent`, `PaperOrderRecord`, `PaperOrderStatus`, `PaperOrderTransition`, `PaperRecords`, `PaperRecordsError`, `PaperRecordsErrorCode`.
   - From [src/record-reporting.ts](../packages/paper/src/record-reporting.ts): `PaperCompetitionPort`, `PaperCompetitionResult`, `PaperExportFormat`, `PaperRecordExport`, `PaperRecordsPerformance`, `PaperRecordsPerformanceInput`, `UnavailablePaperCompetitions`, `exportPaperRecords`, `paperRecordsPerformance`.
   - From [src/leaderboard.ts](../packages/paper/src/leaderboard.ts): `PaperLeaderboardModerationFlag`, `PaperLeaderboardPeriod`, `PaperLeaderboardResult`, `PaperLeaderboardRow`, `SyntheticPaperLeaderboard`, `SyntheticPaperLeaderboardOptions`.
-  - From [src/slippage.ts](../packages/paper/src/slippage.ts): `CONSTANT_PRODUCT_IMPACT_MODEL`, `ConstantProductImpactDisclosure`, `ConstantProductImpactRecord`, `ConstantProductPaperFill`, `ConstantProductRejectionReason`, `ConstantProductReserves`, `ConstantProductReservesInput`, `ConstantProductSimulationResult`, `constantProductDisclosure`, `constantProductQuoteUnits`, `simulateConstantProductFill`.
-  - From [src/trigger-orders.ts](../packages/paper/src/trigger-orders.ts): `PAPER_TRIGGER_BARK_FEE_BPS`, `PaperPriceObservation`, `PaperPricePoint`, `PaperTrigger`, `PaperTriggerCoverage`, `PaperTriggerEvaluation`, `PaperTriggerOrder`, `PaperTriggerPolicy`, `PaperTriggerReceipt`, `PaperTriggerRefusal`, `evaluatePaperTrigger`.
 - `@bark/paper/test-kit` ([test-kit/index.ts](../packages/paper/test-kit/index.ts))
   - Declared: `LedgerRecords`, `paperRepositoryContract`.
 

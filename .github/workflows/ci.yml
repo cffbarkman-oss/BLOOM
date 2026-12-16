@@ -1,4 +1,5 @@
 name: CI
+# bark-ci-tiers: v1
 
 on:
   push:
@@ -6,6 +7,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * *"
 
 permissions:
   contents: read
@@ -13,26 +16,108 @@ permissions:
 # A `labeled` event changes the run mode only when it adds `full-ci` to a
 # pull request. Any other `labeled` run gets its own concurrency group, so
 # it never cancels or queues behind the pull request's real run, and every job
-# skips at the job level (its skipped check is named `build`, `unit`, `system`
-# or `gates`, never one of the eight `(22)`/`(24)` names).
+# skips at the job level (its skipped check is named `changes`, `build`, `unit`,
+# `system` or `gates`, or keeps the unexpanded matrix name for `light` and
+# `CI result`; never one of the real check names below).
 concurrency:
   group: ${{ (github.event.action == 'labeled' && github.event.label.name != 'full-ci') && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Owner pick Q3 (9 Dec 2026), CPU plan B (10 Dec 2026) and T3 t226/t229
-# (11 Dec 2026) and t247 (12 Dec 2026), see docs/ci.md. main is the single
-# trunk. A full run is a push to main, a manual dispatch, or a pull request
-# that carries the full-ci label (money, protected and gate changes). It does
-# all the work on Node 22 and 24, with the perf measurement. Any other pull
-# request only does build (22) and gates (22), without the perf measurement;
-# the other six checks skip every step and report success. gates (22) still
-# runs every gate, including the workspace, system and offline e2e suites.
-# The push to main after a merge is the full run.
+# Two tiers (ci-07, T3 t296, 13 Dec 2026, on top of owner pick Q3, CPU plan B,
+# T3 t226/t229 and t247; see docs/ci.md). The `changes` job picks the tier:
+# - full: a push to main, the nightly schedule, a manual dispatch, or a pull
+#   request labelled full-ci (BARK_CI_TRUNK). build, system and gates work on
+#   Node 22 and 24, gates with the perf measurement; system runs the e2e
+#   script. unit and system's test:system work only on the schedule and on a
+#   dispatch: gates' npm run check already runs both suites on every full run.
+# - heavy: any other pull request whose changes are not all light-eligible
+#   Markdown (scripts/ci-tier.mjs; any doubt is heavy): build (22) and
+#   gates (22), which runs every gate and suite.
+# - light: a pull request that changes only light-eligible Markdown: the
+#   `light` job compiles packages/support only and runs
+#   `check-all.mjs --tier light` (LIGHT_GATES), without npm run build.
+# Legs that are not needed skip every step and report success. `CI result`
+# fails unless the jobs its tier needs succeeded and no job failed or was
+# cancelled.
 env:
   BARK_CI_TRUNK: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')) && '1' || '0' }}
 
 jobs:
+  changes:
+    name: changes
+    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tier: ${{ env.BARK_CI_TRUNK == '1' && 'full' || steps.classify.outputs.tier }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK != '1'
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK != '1'
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: env.BARK_CI_TRUNK != '1'
+        with:
+          node-version: 22
+      - id: classify
+        if: env.BARK_CI_TRUNK != '1'
+        run: node scripts/ci-tier.mjs --base ${{ github.event.pull_request.base.sha }} --head ${{ github.event.pull_request.head.sha }} >> "$GITHUB_OUTPUT"
+
+  light:
+    name: ${{ matrix.check }}
+    needs: changes
+    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        check: [light]
+    steps:
+      - uses: actions/checkout@v4
+        if: needs.changes.outputs.tier == 'light'
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: needs.changes.outputs.tier == 'light'
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+        if: needs.changes.outputs.tier == 'light'
+      - uses: actions/setup-node@v4
+        if: needs.changes.outputs.tier == 'light'
+        with:
+          node-version: 22
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+        if: needs.changes.outputs.tier == 'light'
+      - run: npm ci
+        if: needs.changes.outputs.tier == 'light'
+      # Only the compiled detectors that secret scan and privacy data map import
+      # (packages/support and the projects it references), not npm run build.
+      - run: node_modules/.bin/tsc -b packages/support
+        if: needs.changes.outputs.tier == 'light'
+      - run: node scripts/check-all.mjs --tier light
+        if: needs.changes.outputs.tier == 'light'
+        env:
+          BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}
+          BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+          BARK_SECRET_SCAN_EVENT: ${{ github.event_name }}
+          BARK_SECRET_SCAN_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+
   build:
+    needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -42,34 +127,35 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - uses: actions/setup-node@v4
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm ci
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm run build
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm run typecheck
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
 
   unit:
+    needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -79,34 +165,35 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
       - uses: actions/setup-node@v4
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
       - run: npm ci
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
       - run: npm run build
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
       - run: npm test
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
 
   system:
+    needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -116,36 +203,37 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
       - uses: actions/setup-node@v4
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
       - run: npm ci
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
       - run: npm run build
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
       - run: npm run test:system
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
       - run: node scripts/e2e.mjs
-        if: env.BARK_CI_TRUNK == '1'
+        if: needs.changes.outputs.tier == 'full'
 
   gates:
+    needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -155,71 +243,90 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - uses: actions/setup-node@v4
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm ci
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm run build
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       # The complete aggregate, with its own runs of the workspace, system and
-      # e2e suites: on a pull request without full-ci, the only run before the merge.
+      # e2e suites: on every pull request that is not light, and on every full run.
       - run: npm run check
-        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         env:
           BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}
           BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
           BARK_SECRET_SCAN_EVENT: ${{ github.event_name }}
           BARK_SECRET_SCAN_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
       - uses: actions/upload-artifact@v4
-        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
+        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
         with:
           name: perf-budgets-node-${{ matrix.node }}
           path: dist/perf-budgets-report.synthetic.json
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
+        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
         with:
           name: sbom-node-${{ matrix.node }}
           path: dist/sbom.cdx.json
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
+        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
         with:
           name: status-node-${{ matrix.node }}
           path: docs/frontier/STATUS.md
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
+        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
         with:
           name: open-node-${{ matrix.node }}
           path: docs/audit/OPEN.md
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
+        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
         with:
           name: gate-summary-node-${{ matrix.node }}
           path: dist/gate-summary.json
           if-no-files-found: warn
           retention-days: 7
+
+  ci-result:
+    name: ${{ matrix.check }}
+    needs: [changes, light, build, unit, system, gates]
+    if: ${{ always() && (github.event.action != 'labeled' || github.event.label.name == 'full-ci') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        check: [CI result]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} changes=${{ needs.changes.result }} light=${{ needs.light.result }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} system=${{ needs.system.result }} gates=${{ needs.gates.result }}
