@@ -143,9 +143,18 @@ export class JsonHttpClient {
       await this.delay(this.retryBaseMs * 2 ** attempt);
     }
 
-    throw lastError instanceof Error
-      ? lastError
-      : new Error("Request failed for " + url);
+    if (lastError instanceof HttpError) {
+      throw lastError;
+    }
+    // secrets-03 (AUD-113): a fetch, timeout or parse failure can name the
+    // whole request URL (Node's fetch does, credentials and query included)
+    // or quote provider text. Only the host leaves the client; a path can
+    // carry a key too. The original is not attached as a cause, which
+    // inspection would print.
+    const kind = lastError instanceof Error && (lastError.name === "AbortError" || lastError.name === "TimeoutError")
+      ? "timeout"
+      : lastError instanceof SyntaxError ? "non-JSON response" : "transport failure";
+    throw new Error(kind + " (host=" + (safeEndpointHost(url) ?? "unknown") + ")");
   }
 }
 
