@@ -8,19 +8,22 @@
  * The only state that must persist between ticks is the trailing high-water mark. Everything else is
  * derivable from the order and the market, which is why this function can be replayed in a test.
  * The mark records the mint it was built from (exec-03, H3), so a mark can never move from one
- * token's order to another's.
+ * token's order to another's, and the quote mint, venue and pool of the prices that built it
+ * (exec-02, H1), so a mark in one quote asset's units or from one pool is never compared with a
+ * price from another.
  */
 
 import { usablePrice, evaluate, evaluateTrailing, type Evaluation, type Market, type Order, type TrailingState } from "./orders.js";
 
 export interface KeeperState {
   /**
-   * Trailing state per order id. Absent means "not started". Each entry names the mint it was
-   * built from; an entry for another mint, with no mint, or with no valid high-water mark is never
-   * used: the order is refused and reported, and the entry is left as carried for the caller to
-   * repair (a caller that drops it restarts the stop from the next usable price).
+   * Trailing state per order id. Absent means "not started". Each entry names the mint and the
+   * quote binding (quote mint, venue and pool) it was built from; an entry for another mint or
+   * another binding, with no mint or no binding, or with no valid high-water mark is never used:
+   * the order is refused and reported, and the entry is left as carried for the caller to repair
+   * (a caller that drops it restarts the stop from the next usable price).
    */
-  trailing: Record<string, TrailingState & { mint: string }>;
+  trailing: Record<string, TrailingState & { mint: string; quote: NonNullable<Order["quote"]> }>;
 }
 
 export interface TickResult {
@@ -30,9 +33,10 @@ export interface TickResult {
    * Orders this tick would not evaluate. Closed orders are never listed. The market input is
    * for another mint, names no mint, or has no valid clock or event time; the order itself
    * cannot be read (its status included); it is a trailing buy or a price-dependent order with
-   * no maximum price age; its id is passed more than once; its carried trailing state is for
-   * another mint, names none or cannot be read; or the trailing distance is invalid. Reported
-   * apart from `waiting` because waiting does not fix them.
+   * no maximum price age or no quote binding; the price is from another quote asset, venue or
+   * pool than the order's, or does not say which; its id is passed more than once; its carried
+   * trailing state is for another mint or binding, names none or cannot be read; or the trailing
+   * distance is invalid. Reported apart from `waiting` because waiting does not fix them.
    */
   refused: Array<{ order: Order; evaluation: Evaluation }>;
   /**
@@ -61,6 +65,12 @@ export function emptyState(): KeeperState {
  * never move another token's order. The caller ticks each mint's orders with that mint's own
  * input.
  *
+ * A price-dependent order is decided only on a price from its own quote mint, venue and pool
+ * (exec-02, H1). On a price from another quote asset, venue or pool, or one that does not say
+ * which, `evaluate` refuses it: it does not fire, and its trailing mark is neither started,
+ * moved nor dropped. A price from another pool of the same mint therefore never sets a stop's
+ * high-water mark.
+ *
  * Neither the input nor an order is trusted to be well formed (CLAUDE-execution-011). An input
  * with no valid clock or event time is refused for every order, and so is an order whose fields
  * cannot be read (a trigger `op` that is not exactly "above" or "below", an unknown trigger kind,
@@ -76,9 +86,9 @@ export function emptyState(): KeeperState {
  * entries' statuses and mints, refuses every entry with that id that is not closed: none fires,
  * expires, waits or moves trailing state, so two orders never share one high-water mark. The
  * trailing state of a closed order is dropped in the first tick that is passed that order closed,
- * alone under its id and with state built from its own mint; a later order that reuses the id
- * then starts from a fresh mark. State is never dropped for an order that is not passed: the
- * caller ticks one mint at a time, so an absent id is not a closed one.
+ * alone under its id and with state built from its own mint and quote binding; a later order that
+ * reuses the id then starts from a fresh mark. State is never dropped for an order that is not
+ * passed: the caller ticks one mint at a time, so an absent id is not a closed one.
  */
 export function tick(orders: Order[], market: Market, state: KeeperState): TickResult {
   const fired: TickResult["fired"] = [];
@@ -113,7 +123,8 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
     // dropped with no report. It goes on, and the mint guard or evaluate() refuses it.
     if (order.status === "fired" || order.status === "cancelled" || order.status === "expired") {
       const closedMark = typeof order.id === "string" && passed[order.id] === 1 ? carriedFor(order.id) : undefined;
-      if (typeof closedMark === "object" && closedMark !== null && (closedMark as { mint?: unknown }).mint === order.mint) {
+      if (typeof closedMark === "object" && closedMark !== null && (closedMark as { mint?: unknown }).mint === order.mint &&
+          sameQuote((closedMark as { quote?: unknown }).quote, order.quote)) {
         delete trailing[order.id];
       }
       continue;
@@ -152,13 +163,14 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
       // high-water mark of a stop that was already running keeps rising on usable prices, so a
       // repaired distance measures the drawdown from the true peak; nothing fires from here.
       const distanceBps = order.trailing.distanceBps;
-      // H3: a carried mark is used only when it was built from this order's own mint.
+      // H3: a carried mark is used only when it was built from this order's own mint, and (exec-02)
+      // from prices of this order's own quote mint, venue and pool.
       const carried = carriedFor(order.id);
-      const carriedProblem = carried === undefined ? null : carriedRefusal(carried, order.mint);
+      const carriedProblem = carried === undefined ? null : carriedRefusal(carried, order);
       const running = carriedProblem === null ? (carried as KeeperState["trailing"][string] | undefined) : undefined;
       if (!Number.isInteger(distanceBps) || distanceBps <= 0 || distanceBps > 10_000) {
         if (running !== undefined && usablePrice(order, market) && market.price > running.highWater) {
-          trailing[order.id] = { highWater: market.price, distanceBps: running.distanceBps, mint: running.mint };
+          trailing[order.id] = { highWater: market.price, distanceBps: running.distanceBps, mint: running.mint, quote: running.quote };
         }
         refused.push({
           order,
@@ -182,7 +194,11 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
       // reason below reports the distance that was actually used.
       const previous = { highWater: running?.highWater ?? market.price, distanceBps: order.trailing.distanceBps };
       const result = evaluateTrailing(previous, market.price);
-      trailing[order.id] = { highWater: result.updated.highWater, distanceBps: result.updated.distanceBps, mint: order.mint };
+      // evaluate() admitted this order only with a readable binding that matches the input's price
+      const { quoteMint, venue, pool } = order.quote!;
+      trailing[order.id] = {
+        highWater: result.updated.highWater, distanceBps: result.updated.distanceBps, mint: order.mint, quote: { quoteMint, venue, pool },
+      };
       if (result.fire) {
         fired.push({
           order,
@@ -221,17 +237,37 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
 }
 
 /**
- * Why a carried trailing entry must not be used for an order on `mint`, or null when it may. The
- * entry can come from storage or from an older keeper, so every field is checked by its value. An
- * entry that names no mint is not known to be this mint's, so it is refused as well.
+ * Why a carried trailing entry must not be used for `order`, or null when it may. The entry can
+ * come from storage or from an older keeper, so every field is checked by its value. An entry that
+ * names no mint is not known to be this mint's, and one that names no quote binding (every entry
+ * written before exec-02) is not known to be in this order's units, so both are refused as well.
  */
-function carriedRefusal(carried: unknown, mint: string): string | null {
+function carriedRefusal(carried: unknown, order: Order): string | null {
   if (typeof carried !== "object" || carried === null) return "carried trailing state cannot be read";
-  const entry = carried as { mint?: unknown; highWater?: unknown };
+  const entry = carried as { mint?: unknown; quote?: unknown; highWater?: unknown };
   if (typeof entry.mint !== "string" || entry.mint === "") return "carried trailing state names no mint";
-  if (entry.mint !== mint) return "carried trailing state is for mint " + entry.mint + ", not this order's mint";
+  if (entry.mint !== order.mint) return "carried trailing state is for mint " + entry.mint + ", not this order's mint";
+  if (!namesQuote(entry.quote)) return "carried trailing state names no quote mint, venue and pool";
+  if (!sameQuote(entry.quote, order.quote)) {
+    return "carried trailing state was built from another quote mint, venue or pool than this order's";
+  }
   if (typeof entry.highWater !== "number" || !Number.isFinite(entry.highWater) || entry.highWater <= 0) {
     return "carried trailing state has no valid high-water mark";
   }
   return null;
+}
+
+/** True when `value` names a quote mint, venue and pool, each as a non-empty string. */
+function namesQuote(value: unknown): value is NonNullable<Order["quote"]> {
+  if (typeof value !== "object" || value === null) return false;
+  const binding = value as Record<string, unknown>;
+  return (["quoteMint", "venue", "pool"] as const).every((field) => typeof binding[field] === "string" && binding[field] !== "");
+}
+
+/**
+ * True when `a` and `b` both name a quote mint, venue and pool and name the same three. Either side
+ * can come from storage, so a missing or mistyped field is never a match.
+ */
+function sameQuote(a: unknown, b: unknown): boolean {
+  return namesQuote(a) && namesQuote(b) && a.quoteMint === b.quoteMint && a.venue === b.venue && a.pool === b.pool;
 }

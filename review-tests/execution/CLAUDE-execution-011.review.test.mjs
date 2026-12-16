@@ -53,9 +53,11 @@ test("CLAUDE-execution-011: an event with no time does not fire an event order",
 test("CLAUDE-execution-011: a stop whose op is not exactly \"below\" or \"above\" does not fire", () => {
   // "below 5" at a price of 10 must not fire. "Below" and a missing op used to be read as "above".
   const settings = { slippageBps: 100, priorityLamports: 0n, maxPriceAgeSeconds: 60 };
-  const market = { mint: MINT, now: 1_100, price: 10, priceSlot: 7, priceObservedAt: 1_090 };
+  // exec-02: the stop names the quote it was set against, and the price the same quote mint, venue and pool
+  const quote = { quoteMint: "SYNTHETIC-quote", venue: "pumpswap", pool: "SYNTHETIC-pool" };
+  const market = { mint: MINT, now: 1_100, price: 10, priceSlot: 7, priceObservedAt: 1_090, ...quote };
   for (const op of ["Below", undefined, "BELOW", ""]) {
-    const stop = order("stop", { side: "sell", settings, trigger: { kind: "price", op, price: 5 } });
+    const stop = order("stop", { side: "sell", settings, quote, trigger: { kind: "price", op, price: 5 } });
     const result = tick([stop], market, emptyState());
     assert.deepEqual(result.fired, [], "fired with op " + String(op));
     assert.deepEqual(reasons(result), ["invalid order: a price trigger must say above or below"]);
