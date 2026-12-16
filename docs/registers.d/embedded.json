@@ -1,0 +1,24 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/embedded",
+  "path": "packages/embedded",
+  "tests": 20,
+  "readmeRow": "| [@bark/embedded](docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | none |",
+  "indexRow": "| [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 20 | - | #22 |",
+  "section": [
+    "### @bark/embedded",
+    "",
+    "**Purpose:** Requirements and selection for embedded wallet providers.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/embedded` ([src/index.ts](../packages/embedded/src/index.ts))",
+    "  - From [src/providers.ts](../packages/embedded/src/providers.ts): `Assessment`, `Custody`, `Failure`, `ProviderProfile`, `REQUIREMENTS`, `Recovery`, `assess`, `chooseProvider`, `describeFit`.",
+    "  - From [src/cost.ts](../packages/embedded/src/cost.ts): `COST_TERMS`, `CostEstimate`, `CostTerms`, `Usage`, `estimateMonthlyCost`, `rankByCost`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

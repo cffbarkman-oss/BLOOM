@@ -5,7 +5,11 @@
  * CI invokes this same runner rather than copying the list into YAML. The verification index
  * checks the workflow entry point and describes the expanded list of commands.
  *
- * Usage: node scripts/check-all.mjs [--from <gate>]
+ * Usage: node scripts/check-all.mjs [--from <gate> | --tier light]
+ *
+ * `--tier light` (ci-07, T3 t296) runs only the gates named in LIGHT_GATES, in GATES order, with the
+ * same commands and the same keep-going summary. The `light` CI job runs it for a pull request whose
+ * changes are all light-eligible Markdown (scripts/ci-tier.mjs); every other run uses the full list.
  */
 
 import { spawnSync } from "node:child_process";
@@ -59,7 +63,7 @@ export const GATES = [
   ["audit-regressions", ["node", "scripts/audit-regressions.mjs"]],
   ["audit regression selftests", ["node", "--test", "--test-reporter=tap", "scripts/audit-regressions.synthetic.test.mjs"]],
   ["project docs", ["node", "scripts/project-docs.mjs", "--check"]],
-  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "--test-concurrency=4", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs", "scripts/ci-workflow-schema.synthetic.test.mjs", "scripts/ci-gate-summary.synthetic.test.mjs", "scripts/ci-optional.synthetic.test.mjs", "scripts/urls-check.synthetic.test.mjs"]],
+  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "--test-concurrency=4", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs", "scripts/ci-workflow-schema.synthetic.test.mjs", "scripts/ci-tier.synthetic.test.mjs", "scripts/ci-gate-summary.synthetic.test.mjs", "scripts/ci-optional.synthetic.test.mjs", "scripts/urls-check.synthetic.test.mjs"]],
   ["SQL migrations", ["node", "scripts/migrations-check.mjs"]],
   ["sql-lint selftests", ["node", "--test", "--test-reporter=tap", "--test-concurrency=4", "scripts/sql-migrations-inventory.synthetic.test.mjs", "scripts/sql-lint.synthetic.test.mjs"]],
   ["privacy data map", ["node", "scripts/privacy-data-map.mjs"]],
@@ -97,6 +101,49 @@ export const GATES = [
   ["unverified", ["node", "scripts/unverified.mjs", "--check"]],
 ];
 
+/** ci-07 (T3 t296, 13 Dec 2026): the light tier, by name from GATES. Fast tree-wide gates that need
+ * no `npm run build` output, plus every gate that reads a light-eligible doc (scripts/ci-tier.mjs).
+ * No gate is copied or changed here; scripts/ci-tier.synthetic.test.mjs pins that each name exists. */
+export const LIGHT_GATES = Object.freeze([
+  "test-reporter-pinned",
+  "lockfile integrity",
+  "compliance-sites",
+  "commit scope",
+  "runtime dependencies",
+  "licences and notices",
+  "SBOM",
+  "secret scan",
+  "forbidden sources",
+  "claims",
+  "index",
+  "package READMEs",
+  "counts",
+  "frontier TODO registry",
+  "test TODO registry",
+  "history pins",
+  "history pins self test",
+  "workspace graph",
+  "protected-regions",
+  "audit-status",
+  "R3 audit status",
+  "project docs",
+  "privacy data map",
+  "map",
+  "serve doc",
+  "commands doc",
+  "api-docs",
+  "plan",
+  "blockers",
+  "sources",
+  "urls",
+  "findings refs",
+  "ranks",
+  "ledger refs",
+  "matrix",
+  "verification index",
+  "unverified",
+]);
+
 // Publish complete snapshots with an atomic rename. Neither the child command
 // nor its output, environment or error text belongs in a downloadable report.
 function summaryWriter(root, synthetic) {
@@ -125,12 +172,17 @@ function summaryWriter(root, synthetic) {
  * gate cannot hide the result of a later one. The status stays "running" until
  * the last gate has finished; then it is "failed" if any gate failed, and one
  * final stderr line names every failed gate in manifest order. */
-export function runChecks({ root = process.cwd(), args = [], gates = GATES, synthetic = false,
+export function runChecks({ root = process.cwd(), args = [], gates = GATES, light = LIGHT_GATES, synthetic = false,
   clock = () => performance.now(), stdout = process.stdout, stderr = process.stderr, spawn = spawnSync } = {}) {
   const publish = summaryWriter(root, synthetic);
   const from = args.length === 2 && args[0] === "--from" ? args[1] : undefined;
-  const begin = args.length === 0 ? 0 : from === undefined ? -1 : gates.findIndex(([name]) => name === from);
-  const mode = begin < 0 ? "invalid" : args.length === 0 ? "full" : "partial";
+  const tier = args.length === 2 && args[0] === "--tier" ? args[1] : undefined;
+  // The light tier runs a subset by name; an unknown or missing name makes the request invalid.
+  const lightValid = tier === "light" && light.length > 0 &&
+    light.every((name, at) => light.indexOf(name) === at && gates.some(([gate]) => gate === name));
+  const begin = args.length === 0 || lightValid ? 0 : from === undefined ? -1 : gates.findIndex(([name]) => name === from);
+  const mode = begin < 0 ? "invalid" : args.length === 0 ? "full" : lightValid ? "light" : "partial";
+  const selected = index => index >= begin && (mode !== "light" || light.includes(gates[index][0]));
   const report = {
     schemaVersion: 1, synthetic, mode, status: begin < 0 ? "invalid" : "running",
     qualification: "not-evaluated",
@@ -138,12 +190,15 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, synt
   };
   publish(report);
   if (begin < 0) {
-    stderr.write(from === undefined ? "Usage: node scripts/check-all.mjs [--from <gate>]\n" : "unknown gate: " + from + "\n");
+    stderr.write(tier !== undefined ? "unknown tier: " + tier + "\n" : from === undefined ? "Usage: node scripts/check-all.mjs [--from <gate>]\n" : "unknown gate: " + from + "\n");
     return 2;
   }
 
   const failed = [];
+  let count = 0;
   for (let index = begin; index < gates.length; index++) {
+    if (!selected(index)) continue;
+    count++;
     const [name, command] = gates[index];
     const started = clock();
     // The full workspace's TAP output now exceeds spawnSync's default 1 MiB
@@ -178,7 +233,7 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, synt
   }
   report.status = mode === "full" ? "passed" : "partial";
   publish(report);
-  stdout.write("all " + (gates.length - begin) + " gates ok" + String.fromCharCode(10));
+  stdout.write("all " + count + " gates ok" + String.fromCharCode(10));
   return 0;
 }
 

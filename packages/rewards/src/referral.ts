@@ -68,7 +68,24 @@ export interface ReferralSplit {
   levels: bigint[];
   /** Total owed to referrers. */
   total: bigint;
-  /** What stays with the platform from this fee, including the carried fractions it holds. */
+  /**
+   * The platform's own share of this fee, floored: the part no level earns,
+   * fee * (10,000 - sum of level shares) / 10,000. A programme of zero shares leaves it the whole fee.
+   */
+  platformShare: bigint;
+  /**
+   * The rounding residue: fee - total - platformShare. In ten-thousandths of a lamport it equals the
+   * platform's own fraction below one lamport plus what `carry` grew by in this split (the levels'
+   * fractions the platform now holds for them). From zero carries it is between 0 and the number of
+   * levels. It is negative when a carried fraction comes due and is paid out of the platform's
+   * share, as `SurplusSplit.dust` in @bark/launch is.
+   */
+  residue: bigint;
+  /**
+   * Not rounding dust: everything the platform keeps from this fee, platformShare + residue, which
+   * is fee - total. Never negative. Kept under its old name and value for existing readers; disclose
+   * rounding from `residue`.
+   */
   dust: bigint;
   /**
    * Fraction each level earned but has not been paid, in ten-thousandths of a lamport, level 1
@@ -79,7 +96,8 @@ export interface ReferralSplit {
 
 /**
  * Splits a fee across referral levels. Each level is paid in whole lamports and the rest stays
- * with the platform.
+ * with the platform: its own floored share in `platformShare`, the rounding left over in
+ * `residue`, and the two together in `dust`.
  *
  * The fraction a level earns below one lamport is not dropped: it is returned in `carry`. Pass
  * the carry into the next split and a level is paid a lamport as soon as its fractions add up
@@ -111,5 +129,8 @@ export function splitReferral(feeLamports: bigint, program: ReferralProgram, car
     remaining.push(owed - amount * whole);
     total += amount;
   });
-  return { levels, total, dust: feeLamports - total, carry: remaining };
+  const levelShareSum = program.levelShareBps.reduce((sum, share) => sum + share, 0);
+  const platformShare = (feeLamports * (whole - BigInt(levelShareSum))) / whole;
+  const dust = feeLamports - total;
+  return { levels, total, platformShare, residue: dust - platformShare, dust, carry: remaining };
 }

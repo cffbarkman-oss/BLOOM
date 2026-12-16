@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths,
-  parseRegister, fragmentPaths } from "./check-protected.mjs";
+  parseRegister, fragmentPaths, gitHistory } from "./check-protected.mjs";
 import { writeSelfRow, itemFromBranch, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { indexRows, formatMergedView } from "./protected-changes-index.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
@@ -1388,4 +1388,109 @@ test("fragment rows are append-only in their own file: appending passes; deletin
   passes(f, base);
   f.commit("synthetic region change with its appended fragment row");
   passes(f, base);
+});
+
+// The gate run as the CLI, counting every Git process it starts: a preload
+// outside the repository wraps spawnSync and writes the count on exit.
+function countedCheck(t, root, base) {
+  const dir = mkdtempSync(join(tmpdir(), "bark-regions-spawns-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const counter = join(dir, "count.mjs");
+  writeFileSync(counter, [
+    "import childProcess from \"node:child_process\";",
+    "import { writeFileSync } from \"node:fs\";",
+    "import { syncBuiltinESMExports } from \"node:module\";",
+    "const spawn = childProcess.spawnSync;",
+    "let count = 0;",
+    "childProcess.spawnSync = function (...args) { count += 1; return spawn.apply(this, args); };",
+    "syncBuiltinESMExports();",
+    "process.on(\"exit\", () => writeFileSync(new URL(\"./count.txt\", import.meta.url), String(count)));",
+  ].join("\n"));
+  const check = spawnSync(process.execPath, ["--import", pathToFileURL(counter).href,
+    fileURLToPath(new URL("./check-protected.mjs", import.meta.url)), "--base", base], { cwd: root, encoding: "utf8" });
+  return { check, spawns: Number(readFileSync(join(dir, "count.txt"), "utf8")) };
+}
+
+test("the gate batches its Git reads: the processes it starts do not grow with the number of merged row branches", t => {
+  const spawnsAfter = merges => {
+    const f = gitFixture(t);
+    const trunk = f.git("symbolic-ref", "--short", "HEAD");
+    for (let i = 0; i < merges; i++) {
+      branchAt(f, "item-" + i, trunk);
+      f.write(file, initial.replace("return 1", "return " + (10 + i)));
+      appendFragmentRow(f, "item-" + i, "pinned", regionHash(f.root, f.region));
+      f.write("packages/execution/item-" + i + ".synthetic.ts", "// synthetic: true\n");
+      appendFragmentRow(f, "item-" + i, exec, scopeHash(f, exec));
+      f.commit("synthetic item " + i + " with its rows");
+      f.git("checkout", "--quiet", trunk);
+      mergeCommit(f, "item-" + i);
+    }
+    const { check, spawns } = countedCheck(t, f.root, "origin/main");
+    assert.equal(check.status, 0, check.stderr);
+    assert.match(check.stdout, /^protected regions ok: /);
+    return spawns;
+  };
+  // Before the batching, every merged row branch added more than twenty
+  // processes (a log, ls-tree and show per row and revision).
+  const few = spawnsAfter(2);
+  assert.ok(few < 60, "spawned " + few + " Git processes");
+  assert.equal(spawnsAfter(7), few);
+});
+
+test("the history reader's first-parent register history, parents, ancestry and merge bases equal Git's own", t => {
+  const repo = createSyntheticRepo(t);
+  const write = (path, text) => repo.write(path, text);
+  write(changesPath, table);
+  write("other.synthetic.md", "synthetic\n");
+  repo.commit("synthetic root");
+  const trunk = repo.git("symbolic-ref", "--short", "HEAD");
+  const merge = (...args) => repo.git("merge", "--quiet", "--no-ff", ...args);
+  // A merge equal to its second parent's register (listed), one equal to its
+  // first parent's only (not listed), a mode-only change and criss-cross merges.
+  repo.git("checkout", "--quiet", "-b", "rows");
+  write(fragmentDir + "item-a.md", table + approvalRow("pinned", "a".repeat(64)));
+  repo.commit("synthetic fragment row");
+  repo.git("checkout", "--quiet", trunk);
+  write("other.synthetic.md", "synthetic trunk\n");
+  repo.commit("synthetic unrelated trunk change");
+  merge("-m", "synthetic merge carrying a row", "rows");
+  repo.git("checkout", "--quiet", "-b", "dropped", "HEAD~1");
+  write(changesPath, table + approvalRow("pinned", "b".repeat(64)));
+  repo.commit("synthetic shared-file row");
+  repo.git("checkout", "--quiet", trunk);
+  merge("-s", "ours", "-m", "synthetic merge keeping the first parent", "dropped");
+  chmodSync(join(repo.root, changesPath), 0o755);
+  repo.commit("synthetic mode change");
+  repo.git("checkout", "--quiet", "-b", "cross-a");
+  write("a.synthetic.md", "a\n");
+  repo.commit("synthetic a");
+  repo.git("checkout", "--quiet", "-b", "cross-b", trunk);
+  write("b.synthetic.md", "b\n");
+  repo.commit("synthetic b");
+  merge("-m", "synthetic b takes a", "cross-a");
+  repo.git("checkout", "--quiet", "cross-a");
+  merge("-m", "synthetic a takes b", "cross-b~1");
+  write(fragmentDir + "item-b.md", table + approvalRow("pinned", "c".repeat(64)));
+  repo.commit("synthetic second fragment");
+  merge("-m", "synthetic criss-cross merge", "cross-b");
+  repo.git("checkout", "--quiet", trunk);
+  merge("-m", "synthetic trunk takes the criss-cross", "cross-a");
+
+  const history = gitHistory(repo.root);
+  const commits = repo.git("rev-list", "HEAD").split("\n");
+  for (const start of ["HEAD", ...commits]) {
+    assert.deepEqual(history.firstParentLog(start), repo.git("--literal-pathspecs", "log", "--first-parent", "--full-history",
+      "--format=%H", start, "--", ...PROTECTED_REGISTER).split("\n").filter(Boolean), start);
+  }
+  let crissCross = 0;
+  for (const line of repo.git("rev-list", "--merges", "--parents", "HEAD").split("\n")) {
+    const parents = line.split(" ").slice(1);
+    const bases = repo.git("merge-base", "--all", ...parents).split("\n").sort();
+    if (bases.length > 1) crissCross += 1;
+    assert.deepEqual([...history.mergeBases(parents)].sort(), bases, line);
+  }
+  assert.equal(crissCross, 1);
+  // The row keys and the self-row walk agree with register-self-row.
+  assert.deepEqual(history.selfRow({ id: "pinned", hash: "c".repeat(64), commit: "self", reason: "Synthetic reason" }).commit,
+    repo.git("rev-parse", "cross-a~1"));
 });

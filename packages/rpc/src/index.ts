@@ -3,3 +3,4 @@
  */
 
 export * from "./fetcher.js";
+export * from "./failover.js";
