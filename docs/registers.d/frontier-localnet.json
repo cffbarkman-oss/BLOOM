@@ -1,0 +1,25 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-localnet",
+  "path": "packages/frontier-localnet",
+  "tests": 3,
+  "readmeRow": "| [@bark/frontier-localnet](packages/frontier-localnet) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | @bark/frontier-gates, @bark/solana |",
+  "indexRow": "| [@bark/frontier-localnet](../packages/frontier-localnet/README.md) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | 3 | @bark/frontier-gates, @bark/solana | - |",
+  "section": [
+    "### @bark/frontier-localnet",
+    "",
+    "**Purpose:** Test-only loopback validator lifecycle and synthetic SPL fixtures.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-localnet` ([src/index.ts](../packages/frontier-localnet/src/index.ts))",
+    "  - Types only from [src/harness.localnet.ts](../packages/frontier-localnet/src/harness.localnet.ts): `LocalEvidence`.",
+    "- `@bark/frontier-localnet/test` ([src/harness.localnet.ts](../packages/frontier-localnet/src/harness.localnet.ts))",
+    "  - Declared: `LocalEvidence`, `ToolchainUnavailable`, `checkProgramArgs`, `findValidator`, `mint`, `settlementFixtureId`, `signer`, `start`, `token`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

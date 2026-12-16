@@ -36,10 +36,11 @@ try {
     session = undefined;
     await budgetChecks();
     await bindChecks();
+    await hangupCheck();
     await orphanCheck();
     await buildCheck();
     console.log(JSON.stringify({...evidence, fundedGenesis:first, resetVerified:true,
-      hardeningVerified:["typed-exit","budgets","bind-retry","orphan-watchdog","build-timeout","build-stop"]}));
+      hardeningVerified:["typed-exit","budgets","bind-retry","hangup-stop","orphan-watchdog","leftover-report","build-timeout","build-stop","build-exit-kill"]}));
   }
 } catch (error) {
   if (ran || !(error instanceof ToolchainUnavailable)) throw error;
@@ -56,8 +57,7 @@ function exitChecks() {
     assert.throws(() => start({}, options), RangeError);
   const home = mkdtempSync(join(tmpdir(), "bark-localnet-exit-"));
   try {
-    const probe = extra => spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--probe"], {encoding:"utf8", timeout:60_000,
-      env:{HOME:home, PATH:home, BARK_FRONTIER_PROFILE:"test", BARK_LOCALNET:"1", ...extra}});
+    const probe = extra => probeRun(home, extra);
     const missing = probe({BARK_VALIDATOR_BIN:join(home, "absent")});
     assert.equal(missing.status, ToolchainUnavailable.exitCode, missing.stderr);
     assert.match(missing.stderr, /^blocked: toolchain missing: /m);
@@ -72,6 +72,23 @@ function exitChecks() {
   } finally {
     rmSync(home, {recursive:true, force:true});
   }
+}
+
+// A --probe run of this script with `home` as its home, PATH and temporary directory, so it finds no
+// validator and sees only the session folders under `home`.
+function probeRun(home, extra) {
+  return spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--probe"], {encoding:"utf8", timeout:60_000,
+    env:{HOME:home, PATH:home, TMPDIR:home, BARK_FRONTIER_PROFILE:"test", BARK_LOCALNET:"1", ...extra}});
+}
+// A holder process that starts one session with `own` as its temporary directory, prints the
+// session's port and waits.
+function holdSession(own) {
+  return spawn(process.execPath, ["--input-type=module", "-e", "process.env.TMPDIR = process.argv[1]; " +
+    "const session = await (await import(" + JSON.stringify(harness) + ")).start(); console.log(session.port); setInterval(() => {}, 1 << 30);",
+    own], {stdio:["ignore","pipe","inherit"]});
+}
+function sessionFolders(dir) {
+  return readdirSync(dir).filter(name => name.startsWith("bark-localnet-"));
 }
 
 // Confirmation polling and a hung RPC stop at the session's budgets, not the defaults (10 s, 3 s); a
@@ -128,26 +145,57 @@ async function bindChecks() {
   await until(() => !descendants(process.pid).length, "a validator outlived a failed bind");
 }
 
+// A hang-up (a closed terminal or a dropped SSH session) stops the session like Ctrl-C: the holder
+// exits 129, its relay and validator end and its session folder is removed (CLAUDE-programs-006).
+async function hangupCheck() {
+  const own = realpathSync(mkdtempSync(join(tmpdir(), "bark-selftest-")));
+  const holder = holdSession(own);
+  let tree = [];
+  try {
+    assert.ok(Number(await firstLine(holder.stdout, 120_000)) > 0, "the holder reported no session");
+    tree = descendants(holder.pid);
+    assert.ok(tree.length >= 2, "relay and validator not found");
+    assert.equal(sessionFolders(own).length, 1, "the holder's session folder not found");
+    holder.kill("SIGHUP");
+    await until(() => holder.exitCode !== null || holder.signalCode !== null, "the SIGHUPed holder did not exit", 20_000);
+    assert.equal(holder.exitCode, 129, "the SIGHUPed holder ended by " + (holder.signalCode ?? holder.exitCode));
+    await until(() => tree.every(pid => !alive(pid)), "the validator outlived its SIGHUPed harness", 20_000);
+    assert.deepEqual(sessionFolders(own), [], "the SIGHUPed harness left its session folder");
+  } finally {
+    holder.kill("SIGKILL");
+    for (const pid of tree) try { process.kill(pid, "SIGKILL"); } catch { /* already gone */ }
+    rmSync(own, {recursive:true, force:true});
+  }
+}
+
 // A harness killed with SIGKILL runs no cleanup; the relay's stdin watchdog must still end the
-// validator. The killed harness never removes its session folder (ledger, relay socket), so the
-// check removes it, found from the relay's working directory, never by listing the shared tmp.
+// validator. The killed harness never removes its session folder (ledger, relay socket): the next
+// start() reports it, while a live session's folder is never reported (CLAUDE-programs-006). The
+// holder keeps its sessions in a temporary directory of its own, which the check then removes;
+// the shared tmp is never listed.
 async function orphanCheck() {
-  const holder = spawn(process.execPath, ["--input-type=module", "-e", "const session = await (await import(" +
-    JSON.stringify(harness) + ")).start(); console.log(session.port); setInterval(() => {}, 1 << 30);"],
-    {stdio:["ignore","pipe","inherit"]});
-  let folder;
+  const own = realpathSync(mkdtempSync(join(tmpdir(), "bark-selftest-")));
+  const holder = holdSession(own);
+  const leftovers = () => {
+    const run = probeRun(own, {BARK_VALIDATOR_BIN:join(own, "absent")});
+    assert.equal(run.status, ToolchainUnavailable.exitCode, run.stderr);
+    return run.stderr;
+  };
   try {
     assert.ok(Number(await firstLine(holder.stdout, 120_000)) > 0, "the holder reported no session");
     const tree = descendants(holder.pid);
     assert.ok(tree.length >= 2, "relay and validator not found");
-    const cwd = readlinkSync("/proc/" + tree[0] + "/cwd"), prefix = join(realpathSync(tmpdir()), "bark-localnet-");
+    const cwd = readlinkSync("/proc/" + tree[0] + "/cwd"), prefix = join(own, "bark-localnet-");
     assert.ok(cwd.startsWith(prefix) && !cwd.slice(prefix.length).includes("/"), "relay outside a session folder: " + cwd);
-    folder = cwd;
+    assert.doesNotMatch(leftovers(), /no validator serves/, "a live session's folder was reported as left over");
     holder.kill("SIGKILL");
     await until(() => tree.every(pid => !alive(pid)), "the validator outlived its SIGKILLed harness", 20_000);
+    const report = leftovers();
+    assert.match(report, /^localnet: 1 session folder\(s\) that no validator serves any more/m);
+    assert.ok(report.split("\n").includes(cwd), "the left-over folder was not named: " + report);
   } finally {
     holder.kill("SIGKILL");
-    if (folder) rmSync(folder, {recursive:true, force:true});
+    rmSync(own, {recursive:true, force:true});
   }
 }
 
@@ -163,7 +211,7 @@ async function buildCheck() {
   assert.deepEqual(runs(), before);
   assert.deepEqual(descendants(process.pid), []);
   const llvm = mkdtempSync(join(tmpdir(), "bark-localnet-llvm-"));
-  let holder, tree = [];
+  let holder, own, tree = [];
   try {
     assert.equal(spawnSync("mkfifo", [join(llvm, "clang")]).status, 0, "mkfifo failed");
     holder = spawn(process.execPath, ["--input-type=module", "-e", "process.env.SBF_LLVM_BIN = process.argv[1]; (await import(" +
@@ -179,10 +227,30 @@ async function buildCheck() {
     await until(() => tree.every(pid => !alive(pid)), "the build outlived its SIGTERMed harness");
     tree = [];
     assert.deepEqual(runs(), before);
+    // Any other exit skips stop(): here the holder's own SIGUSR2 handler calls process.exit(7)
+    // mid-build. The harness's exit hook must still kill the build's group, which nothing else
+    // reaches (CLAUDE-programs-006). The skipped stop() leaves the build folder and the session
+    // folder (in the holder's own temporary directory); the check removes both.
+    own = realpathSync(mkdtempSync(join(tmpdir(), "bark-selftest-")));
+    holder = spawn(process.execPath, ["--input-type=module", "-e", "process.env.SBF_LLVM_BIN = process.argv[1]; process.env.TMPDIR = process.argv[2]; " +
+      "process.once('SIGUSR2', () => process.exit(7)); (await import(" + JSON.stringify(harness) + ")).start({walletReceipt:true})" +
+      ".catch(error => { process.exitCode = 3; console.error(String(error)); });", llvm, own], {stdio:["ignore","ignore","inherit"]});
+    await until(() => ended() || (tree = descendants(holder.pid)).some(pid => comm(pid) === "sha256sum"),
+      "the build never reached its pin check", 60_000);
+    assert.ok(!ended(), "the holder exited (" + (holder.exitCode ?? holder.signalCode) + ") before its build waited");
+    holder.kill("SIGUSR2");
+    await until(ended, "the hard-exiting holder did not exit", 20_000);
+    assert.equal(holder.exitCode, 7);
+    await until(() => tree.every(pid => !alive(pid)), "the build outlived its hard-exiting harness");
+    tree = [];
+    assert.equal(runs().filter(name => !before.includes(name)).length, 1, "the hard exit's build folder not found");
+    assert.equal(sessionFolders(own).length, 1, "the hard exit's session folder not found");
   } finally {
     holder?.kill("SIGKILL");
     for (const pid of tree) try { process.kill(pid, "SIGKILL"); } catch { /* already gone */ }
     rmSync(llvm, {recursive:true, force:true});
+    if (own) rmSync(own, {recursive:true, force:true});
+    for (const name of runs().filter(name => !before.includes(name))) rmSync(join(out, name), {recursive:true, force:true});
   }
 }
 
