@@ -427,7 +427,7 @@ test("fired orders are reported in creation order, then by id", () => {
   assert.deepEqual(result.fired.map((f) => f.order.id), ["a", "b", "c"]);
 });
 
-test("expired orders are reported separately from fires", () => {
+test("expired orders are reported separately from fires", async (t) => {
   const result = tick([order("old", { expiresAt: 1_050 })], { mint: MINT, now: 1_100 }, emptyState());
   assert.equal(result.fired.length, 0);
   assert.equal(result.expired.length, 1);
@@ -446,6 +446,18 @@ test("expired orders are reported separately from fires", () => {
   );
   assert.deepEqual(lapsed.fired, []);
   assert.deepEqual(lapsed.expired.map((e) => e.order.id), ["z", "m", "q"], "expired by createdAt, then id");
+
+  await t.test("test-exec-04 M2: in its expiry second an order is decided by the keeper, not expired", () => {
+    // `>=` in evaluate's expiry check used to pass every gated test: the keeper would have expired these a
+    // second early instead of firing them.
+    const due = [order("now", { expiresAt: 1_100 }), order("timed", { trigger: { kind: "time", at: 1_050 }, expiresAt: 1_100 })];
+    const atExpiry = tick(due, { mint: MINT, now: 1_100 }, emptyState());
+    assert.deepEqual(atExpiry.fired.map((f) => [f.order.id, f.evaluation.reason]), [["now", "immediate order"], ["timed", "scheduled time reached"]]);
+    assert.deepEqual(atExpiry.expired, []);
+    const after = tick(due, { mint: MINT, now: 1_101 }, emptyState());
+    assert.deepEqual(after.fired, []);
+    assert.deepEqual(after.expired.map((e) => [e.order.id, e.evaluation.reason]), [["now", "expired at 1100"], ["timed", "expired at 1100"]]);
+  });
 });
 
 test("closed orders are skipped entirely", async (t) => {
@@ -655,6 +667,22 @@ test("a trailing stop carries its high-water mark across ticks", async (t) => {
     assert.deepEqual(lapsed.state, second.state);
   });
 
+  await t.test("test-exec-04 M2: a price exactly at the stop level fires the stop through the keeper", () => {
+    // `<` in evaluateTrailing used to pass every gated test; the CLAUDE-execution-009 review test, which no
+    // gate runs, was the only check. 500 bps from 100 is exactly 95, so 95 is the tie and not an ulp away.
+    assert.equal(100 * (1 - 500 / 10_000), 95);
+    const carried = { trailing: { t: { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE } } };
+    const tight = order("t", { side: "sell", positionId: "p-1", trailing: { distanceBps: 500 }, settings: AGED });
+    const atLevel = tick([tight], quoted(1_100, 95), carried);
+    assert.deepEqual(atLevel.fired.map((f) => [f.order.id, f.evaluation.reason]), [
+      ["t", "trailing stop: price 95 fell 500 bps below the high-water mark 100"],
+    ]);
+    assert.deepEqual(atLevel.state, carried);
+    const justAbove = tick([tight], quoted(1_100, 95.000001), carried);
+    assert.deepEqual(justAbove.fired, []);
+    assert.deepEqual(states(justAbove), [["t", "not-met"]]);
+  });
+
   await t.test("exec-03 H3: a mark carried from another mint is not used and is reported", () => {
     // The post-merge review's probe: two stops share the id o-1 on mints A and B, and one state is carried to
     // each mint's tick. B's stop fired on "price 1 fell 500 bps below the high-water mark 100" built from A.
@@ -775,7 +803,7 @@ test("a tick with no orders is a no-op that preserves state", () => {
   assert.deepEqual(result.waiting, []);
 });
 
-test("AUD-045: expiry wins before trailing price and state updates", () => {
+test("AUD-045: expiry wins before trailing price and state updates", async (t) => {
   const stop = order("t", { side: "sell", expiresAt: 1050, trailing: { distanceBps: 100 }, settings: AGED });
   for (const price of [undefined, 1]) {
     const result = tick([stop], { mint: MINT, now: 1100, price }, emptyState());
@@ -783,6 +811,29 @@ test("AUD-045: expiry wins before trailing price and state updates", () => {
     assert.equal(result.fired.length, 0);
     assert.deepEqual(result.state, emptyState());
   }
+
+  await t.test("test-exec-04 M2: in its expiry second a trailing stop is still a trailing stop, not its base trigger", () => {
+    // `>=` in the keeper's own expiry check for trailing orders used to pass every gated test. In the
+    // expiry second the stop then skipped its trailing check and fired its immediate base trigger: a
+    // protective sell turned into a market sell, with no drawdown at all.
+    const lapsing = order("t", { side: "sell", positionId: "p-1", expiresAt: 1_100, trailing: { distanceBps: 1_000 }, settings: AGED });
+    const atExpiry = tick([lapsing], quoted(1_100, 10), emptyState());
+    assert.deepEqual(atExpiry.fired, []);
+    assert.deepEqual(atExpiry.expired, []);
+    assert.deepEqual(states(atExpiry), [["t", "not-met"]]);
+    assert.deepEqual(atExpiry.state.trailing["t"], { highWater: 10, distanceBps: 1_000, mint: MINT, quote: QUOTE });
+    // in that second a drawdown still fires it, as a trailing stop
+    const carried = { trailing: { t: { highWater: 12, distanceBps: 1_000, mint: MINT, quote: QUOTE } } };
+    const fell = tick([lapsing], quoted(1_100, 10), carried);
+    assert.deepEqual(fell.fired.map((f) => [f.order.id, f.evaluation.reason]), [
+      ["t", "trailing stop: price 10 fell 1000 bps below the high-water mark 12"],
+    ]);
+    // one second later it expires, and its mark is left as carried
+    const after = tick([lapsing], quoted(1_101, 10), carried);
+    assert.deepEqual(after.fired, []);
+    assert.deepEqual(after.expired.map((e) => [e.order.id, e.evaluation]), [["t", { decision: "expire", reason: "expired at 1100" }]]);
+    assert.deepEqual(after.state, carried);
+  });
 });
 
 test("AUD-047: explicit price age bounds apply before firing or changing trailing state", () => {
