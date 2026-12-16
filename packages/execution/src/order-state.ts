@@ -343,7 +343,12 @@ export class OrderReconciler {
    * (rev12-w-007), no other order for the same payer and destination is signed, handed to a wallet or
    * sent. Orders without recovery terms name neither, so they are not compared. A replacement also
    * waits on the order it replaces: once a chain status contradicts that release, it may have executed.
-   * So does the order an incident names as the replacement without `replaces` (t253u, contradict).
+   * So does the order an incident names as the replacement without `replaces` (t253u, contradict), and
+   * every other order for that payer and destination made after the release and by the incident's time
+   * (madeWithin): each was a new order under the release, so each may be the retry. The name is fixed when
+   * the incident is recorded, and the named order may end without a trade later (declined, reverted or
+   * released itself), so holding it alone would let another such order run the trade twice. An order made
+   * after the incident's time is a new order: the user was told "Don't retry" before it was made.
    */
   private requireNoHold(record: OrderRecord): void {
     const terms = record.recoveryTerms;
@@ -351,14 +356,30 @@ export class OrderReconciler {
       if (!terms || other.requestId === record.requestId || other.recoveryTerms?.payer !== terms.payer ||
           other.recoveryTerms.destination !== terms.destination) continue;
       if (other.state === "unknown-pending-reconciliation") throw new OrderStateError(UNKNOWN_MESSAGE);
-      if (other.contradiction !== undefined && !isTerminal(other.state)) throw new OrderStateError(CONTRADICTION_MESSAGE);
-      if (other.contradiction?.replacement === record.requestId) {
+      const incident = other.contradiction;
+      if (incident !== undefined && !isTerminal(other.state)) throw new OrderStateError(CONTRADICTION_MESSAGE);
+      // A contradicted order was released first: the loader refuses a contradiction with no release step.
+      // Without one, the window opens at the start, so the hold fails closed.
+      if (incident !== undefined && (incident.replacement === record.requestId || this.madeWithin(record,
+          other.history.find(step => step.note === ABSENCE_MESSAGE)?.at ?? -Infinity, incident.at))) {
         throw new OrderStateError("replaced order is no longer released as absent: " + record.requestId);
       }
     }
     if (record.replaces && this.get(record.replaces.requestId)?.state !== "reconciled-absent") {
       throw new OrderStateError("replaced order is no longer released as absent: " + record.requestId);
     }
+  }
+
+  /**
+   * An order is made in a window if it was quoted, signed or handed to a wallet at or after `from` and at or
+   * before `to`, all on the caller's clock, as every step is (t253u). One quoted before the window and signed
+   * or handed over in it is made in it too. Both ends are inclusive: a step at the incident's own time may
+   * have come before it (a clock of seconds gives many steps one time), so it is held (fail closed).
+   */
+  private madeWithin(other: OrderRecord, from: number, to: number): boolean {
+    const within = (at: number) => at >= from && at <= to;
+    return within(other.createdAt) || other.history.some(step =>
+      within(step.at) && (step.state === "signed" || step.note === WALLET_HANDOFF_NOTE));
   }
 
   private checkRecovery(): void {
@@ -602,11 +623,12 @@ export class OrderReconciler {
    * none. The incident names one: one that may still run (quoted, signed, handed to a wallet, held) or
    * landed before one that ended without a trade (expired, refused, declined by the wallet it was handed
    * to, reverted, or released as absent itself), then one that names this order in `replaces`, then the
-   * later one in the book. The named order is held as a replacement is (requireNoHold). A replacement
-   * that ended without a trade never ran under the consent, so it is not the retry the hold must stop.
-   * An order is made after the release if it was quoted, signed or handed
-   * to a wallet at or after the release step's time (an order quoted before it and signed or handed over
-   * after it is made after it too), all on the caller's clock, as every step is.
+   * later one in the book. A replacement that ended without a trade never ran under the consent, so it is
+   * not the retry the hold must stop. The name is the record. The hold (requireNoHold) covers the named
+   * order and every other order for the payer and destination made after the release and by this
+   * incident's time, because the named one may still end without a trade after the incident is recorded.
+   * An order is made after the release if it was quoted, signed or handed to a wallet at or after the
+   * release step's time (madeWithin).
    */
   private contradict(requestId: string, status: ChainStatusInput, now: number): OrderRecord {
     const record = this.orders.get(requestId)!;
@@ -618,13 +640,11 @@ export class OrderReconciler {
     // rejected). Every other order is quoted, signed, handed to a wallet or held, or landed: the duplicate.
     const rank = (other: OrderRecord) => (other.replaces?.requestId === requestId ? 1 : 0) +
       (!isTerminal(other.state) || other.state === "landed" ? 2 : 0);
-    const madeAfter = (other: OrderRecord) => other.createdAt >= releasedAt || other.history.some(step =>
-      step.at >= releasedAt && (step.state === "signed" || step.note === WALLET_HANDOFF_NOTE));
     let replacement: OrderRecord | null = null;
     for (const other of this.orders.values()) {
       if (other.requestId === requestId || (other.replaces?.requestId !== requestId &&
           (other.recoveryTerms?.payer !== terms.payer || other.recoveryTerms.destination !== terms.destination ||
-           !madeAfter(other)))) continue;
+           !this.madeWithin(other, releasedAt, Infinity)))) continue;
       if (replacement === null || rank(other) >= rank(replacement)) replacement = other;
     }
     return this.commit({ ...record, state: outcome, slot: status.slot, error: status.err, updatedAt: now,

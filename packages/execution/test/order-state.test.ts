@@ -1303,4 +1303,113 @@ describe("synthetic order recovery in the test profile", () => {
     quote(dup, "N", 1_005);
     assert.equal(dup.applyChainStatus("r", landed, EXPIRY + 3n, 1_006).contradiction?.replacement, "R");
   });
+
+  // Round-4 review of this item (two reviewers): an incident names one order when it is recorded, and only
+  // that order was held. Another order made after the release was sent once the named one ended without a
+  // trade after the incident, or when two orders followed a declined replacement and only the later was named:
+  // the trade could run twice. Every order for the payer and destination made after the release and by the
+  // incident's time is now held. One made after it is a new order.
+  test("t253u rule 3: an incident holds every order made after the release and by its time", () => {
+    const next = { ...terms, startSlot: 20 };
+    const landed = { slot: 11, err: null, confirmationStatus: "finalized" } as const;
+    const quote = (book: OrderReconciler, requestId: string, now: number, replaces?: ReturnType<typeof consentFor>) =>
+      book.register({ requestId, lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now, ...(replaces && { replaces }) });
+    /** Refused as a replacement of the contradicted order: the send if it is signed, else the sign and the hand-off. */
+    const held = (book: OrderReconciler, id: string, now: number) => {
+      const pattern = new RegExp("replaced order is no longer released as absent: " + id + "$");
+      const state = book.get(id)?.state;
+      const steps = state === "signed" ? [() => book.markSubmitted(id, now)]
+        : [() => book.markSigned(id, id + "-signature", now), () => book.markHandedToWallet(id, now)];
+      for (const step of steps) assert.throws(step, pattern);
+      assert.equal(book.get(id)?.state, state);
+    };
+
+    // (a) The incident names "R", the replacement that used the consent, and "R" ends without a trade after
+    // it: the wallet declines it, or a sender refuses it and the absence proofs release it. Also across a
+    // restart. Before: "N", a new order signed after the release and before the incident, was sent.
+    for (const close of ["declined", "released"] as const) {
+      const path = join(mkdtempSync(join(tmpdir(), "t253u-window-")), "orders.synthetic.json");
+      const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+      const r = open();
+      unknownOrder(r);
+      r.reconcileAbsence("r", proof, 50);
+      quote(r, "R", 1_001, consentFor(r, "r", 1_000));
+      if (close === "declined") r.markHandedToWallet("R", 1_002);
+      else r.markSigned("R", "R-signature", 1_002);
+      assert.equal(quote(r, "N", 1_003).state, "quoted");
+      r.markSigned("N", "N-signature", 1_004);
+      assert.equal(r.applyChainStatus("r", landed, EXPIRY + 2n, 1_005).contradiction?.replacement, "R");
+      const book = open();
+      if (close === "declined") book.markRejected("R", "synthetic wallet decline", 1_006);
+      else {
+        book.markRejected("R", "synthetic sender refusal", 1_006);
+        book.reconcileAbsence("R", { ...proof, signature: "R-signature", blockHeight: EXPIRY + 501n, slot: 30, historyFromSlot: 20 }, 1_007);
+      }
+      assert.equal(book.get("R")?.state, close === "declined" ? "rejected" : "reconciled-absent");
+      held(book, "N", 1_008);
+      held(open(), "N", 1_008);
+      if (close === "released") continue;
+      // An order made after the incident is a new order: the user was told "Don't retry" before it was made.
+      assert.equal(quote(book, "after", 1_009).state, "quoted");
+      assert.equal(book.markSigned("after", "after-signature", 1_010).state, "signed");
+      assert.equal(book.markSubmitted("after", 1_011).state, "submitted");
+    }
+
+    // (b) Two new orders follow a declined replacement. Both rank the same and the incident names the later.
+    // Before: the earlier was signed, or sent, after the incident.
+    for (const [first, second] of [["signed", "quoted"], ["signed", "signed"], ["quoted", "signed"]] as const) {
+      const r = new OrderReconciler();
+      unknownOrder(r);
+      r.reconcileAbsence("r", proof, 50);
+      quote(r, "R", 1_001, consentFor(r, "r", 1_000));
+      r.markHandedToWallet("R", 1_002);
+      r.markRejected("R", "synthetic wallet decline", 1_003);
+      quote(r, "N1", 1_004);
+      if (first === "signed") r.markSigned("N1", "N1-signature", 1_005);
+      quote(r, "N2", 1_006);
+      if (second === "signed") r.markSigned("N2", "N2-signature", 1_007);
+      assert.equal(r.applyChainStatus("r", landed, EXPIRY + 2n, 1_008).contradiction?.replacement, "N2");
+      held(r, "N1", 1_009);
+      held(r, "N2", 1_009);
+      assert.deepEqual(["N1", "N2"].map((id) => r.get(id)?.state), [first, second]);
+    }
+
+    // (c) Made after the release by a step taken after it: "early", handed to a wallet before the hold, was
+    // signed by it after the release; "during-hold", quoted while "r" was held, was handed to a wallet after the
+    // release and its wallet signs after the incident. The incident names "R", which the wallet then declines.
+    // Before: each was sent.
+    for (const id of ["early", "during-hold"] as const) {
+      const r = new OrderReconciler();
+      if (id === "early") {
+        quote(r, "early", 1);
+        r.markHandedToWallet("early", 2);
+      }
+      unknownOrder(r);
+      if (id === "during-hold") quote(r, "during-hold", 40);
+      r.reconcileAbsence("r", proof, 50);
+      if (id === "early") r.markSigned("early", "early-signature", 52);
+      quote(r, "R", 1_001, consentFor(r, "r", 1_000));
+      r.markHandedToWallet("R", 1_002);
+      if (id === "during-hold") r.markHandedToWallet("during-hold", 1_003);
+      assert.equal(r.applyChainStatus("r", landed, EXPIRY + 2n, 1_005).contradiction?.replacement, "R");
+      r.markRejected("R", "synthetic wallet decline", 1_006);
+      if (id === "during-hold") assert.equal(r.markSigned("during-hold", "during-hold-signature", 1_007).state, "signed");
+      held(r, id, 1_008);
+    }
+
+    // (d) Both ends of the window are inclusive: "at-release" was quoted at the release step's time, and
+    // "same-time" was quoted and signed at the incident's time (a clock of seconds gives many steps one time).
+    const r = new OrderReconciler();
+    unknownOrder(r);
+    quote(r, "at-release", 50);
+    r.reconcileAbsence("r", proof, 50);
+    quote(r, "R", 1_001, consentFor(r, "r", 1_000));
+    r.markHandedToWallet("R", 1_002);
+    quote(r, "same-time", 1_005);
+    r.markSigned("same-time", "same-time-signature", 1_005);
+    assert.equal(r.applyChainStatus("r", landed, EXPIRY + 2n, 1_005).contradiction?.replacement, "R");
+    r.markRejected("R", "synthetic wallet decline", 1_006);
+    held(r, "at-release", 1_007);
+    held(r, "same-time", 1_007);
+  });
 });
