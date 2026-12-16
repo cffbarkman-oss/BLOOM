@@ -28,6 +28,36 @@ process.env.BARK_FRONTIER_PROFILE = "test";
 
 test("a sane configuration validates", () => {
   assert.deepEqual(validateLaunchConfig(config()), []);
+  // A 0% rate is accepted wherever a rate above 0% is (owner picks N6 and F1 B, 8 Dec 2026): every
+  // fee at 0, each fee alone at 0, on every venue, with a schedule that states 0%.
+  const zeroSchedules: LaunchConfig["feeSchedule"][] = [
+    { mode: "fixed", cliffBps: 0, floorBps: 0, periods: 0 },
+    { mode: "linear", cliffBps: 0, floorBps: 0, periods: 10 },
+    { mode: "linear", cliffBps: 500, floorBps: 0, periods: 10 },
+  ];
+  const paidSchedules: LaunchConfig["feeSchedule"][] = [
+    { mode: "fixed", cliffBps: 135, floorBps: 135, periods: 0 },
+    { mode: "linear", cliffBps: 500, floorBps: 100, periods: 10 },
+    { mode: "exponential", cliffBps: 500, floorBps: 100, periods: 8 },
+  ];
+  for (const migration of ["cpmm", "damm-v2", "pumpswap"] as const) {
+    for (const feeSchedule of [...paidSchedules, ...zeroSchedules]) {
+      for (const rates of [{}, { protocolFeeBps: 0 }, { creatorFeeBps: 0 }, { referralFeeBps: 0 },
+        { protocolFeeBps: 0, creatorFeeBps: 0, referralFeeBps: 0 }, { protocolFeeBps: -0, creatorFeeBps: -0, referralFeeBps: -0 }]) {
+        const cfg = config({ migration, feeSchedule, ...rates });
+        assert.deepEqual(validateLaunchConfig(cfg), [], migration + " " + JSON.stringify(feeSchedule) + " " + JSON.stringify(rates));
+        assert.doesNotThrow(() => assertLaunchConfig(cfg));
+      }
+    }
+  }
+  // The preview of a 0% schedule is 0% at every period, and the table has the same rows as a paid one.
+  for (const feeSchedule of zeroSchedules.slice(0, 2)) {
+    assert.ok(scheduleTable(feeSchedule).every((row) => row.feeBps === 0));
+    assert.equal(feeAtPeriod(feeSchedule, 0), 0);
+    assert.equal(feeAtPeriod(feeSchedule, 99), 0);
+    assert.equal(isMonotonic(feeSchedule), true);
+  }
+  assert.deepEqual(scheduleTable(zeroSchedules[2]!).map((row) => row.feeBps), [500, 450, 400, 350, 300, 250, 200, 150, 100, 50, 0]);
 });
 
 test("bounds reject the configurations that make a launch unfair", () => {
@@ -39,6 +69,54 @@ test("bounds reject the configurations that make a launch unfair", () => {
     "target-too-small",
   );
   assert.throws(() => assertLaunchConfig(config({ targetLamports: 1n })), /invalid launch config/);
+
+  // CLAUDE-money-curve-005: a NaN, a fraction, a value of the wrong type and an unknown mode or venue
+  // are each refused with a named reason. Before, every one of these returned no error.
+  const codes = (overrides: Record<string, unknown>) =>
+    validateLaunchConfig(config(overrides as Partial<LaunchConfig>)).map((e) => e.code);
+  assert.deepEqual(codes({ onCurveBps: NaN }), ["on-curve-out-of-range"]);
+  assert.deepEqual(codes({ onCurveBps: 6_500.5 }), ["on-curve-out-of-range"]);
+  assert.deepEqual(codes({ onCurveBps: "6500" }), ["on-curve-out-of-range"]);
+  assert.deepEqual(codes({ onCurveBps: Infinity }), ["on-curve-out-of-range"]);
+  assert.deepEqual(codes({ onCurveBps: undefined }), ["on-curve-out-of-range"]);
+  assert.deepEqual(codes({ totalSupply: "5" }), ["supply-invalid"]);
+  assert.deepEqual(codes({ totalSupply: 5 }), ["supply-invalid"]);
+  assert.deepEqual(codes({ totalSupply: undefined }), ["supply-invalid"]);
+  assert.deepEqual(codes({ totalSupply: -1n }), ["supply-zero"]);
+  assert.deepEqual(codes({ targetLamports: 85_000_000_000 }), ["target-invalid"]);
+  assert.deepEqual(codes({ targetLamports: "85000000000" }), ["target-invalid"]);
+  assert.deepEqual(codes({ targetLamports: null }), ["target-invalid"]);
+  assert.deepEqual(codes({ creatorFeeBps: NaN }), ["fee-bps-invalid"]);
+  assert.deepEqual(codes({ creatorFeeBps: 12.5 }), ["fee-bps-invalid"]);
+  assert.deepEqual(codes({ protocolFeeBps: "95" }), ["fee-bps-invalid"]);
+  // A bigint where a number belongs is a named reason too; the sums never mix the two types.
+  assert.deepEqual(codes({ protocolFeeBps: 95n }), ["fee-bps-invalid"]);
+  assert.deepEqual(codes({ onCurveBps: 6_500n }), ["on-curve-out-of-range"]);
+  assert.deepEqual(codes({ onCurveBps: 6_500n, reserved: { reservedBps: 3_500, rounds: [{ opensAt: 1, shareBps: 10_000 }] } }), ["on-curve-out-of-range"]);
+  assert.deepEqual(codes({ migration: "evil" }), ["migration-venue-unknown"]);
+  assert.deepEqual(codes({ migration: "toString" }), ["migration-venue-unknown"]);
+  assert.deepEqual(codes({ migration: undefined }), ["migration-venue-unknown"]);
+  assert.deepEqual(codes({ migration: 1 }), ["migration-venue-unknown"]);
+  const schedule = (overrides: Record<string, unknown>) =>
+    codes({ feeSchedule: { mode: "linear", cliffBps: 500, floorBps: 100, periods: 10, ...overrides } });
+  assert.deepEqual(schedule({ mode: "quadratic" }), ["schedule-mode-unknown"]);
+  assert.deepEqual(schedule({ mode: "constructor" }), ["schedule-mode-unknown"]);
+  assert.deepEqual(schedule({ mode: undefined }), ["schedule-mode-unknown"]);
+  assert.deepEqual(schedule({ mode: 2 }), ["schedule-mode-unknown"]);
+  assert.deepEqual(schedule({ cliffBps: NaN }), ["schedule-cliff-out-of-range"]);
+  assert.deepEqual(schedule({ cliffBps: 500.5 }), ["schedule-cliff-out-of-range"]);
+  assert.deepEqual(schedule({ floorBps: 99.5 }), ["schedule-floor-above-cliff"]);
+  assert.deepEqual(schedule({ floorBps: "100" }), ["schedule-floor-above-cliff"]);
+  assert.deepEqual(schedule({ periods: NaN }), ["schedule-periods-invalid"]);
+  assert.deepEqual(schedule({ periods: 2.5 }), ["schedule-periods-invalid"]);
+  assert.deepEqual(schedule({ periods: "10" }), ["schedule-periods-invalid"]);
+  assert.deepEqual(schedule({ mode: "fixed", cliffBps: 100, periods: NaN }), ["schedule-periods-invalid"]);
+  // A schedule that is not an object fails every schedule check and nothing throws.
+  for (const feeSchedule of [undefined, null, 7, "linear"]) {
+    assert.deepEqual(codes({ feeSchedule }),
+      ["schedule-mode-unknown", "schedule-cliff-out-of-range", "schedule-floor-above-cliff", "schedule-periods-invalid"]);
+  }
+  assert.throws(() => assertLaunchConfig(config({ migration: "evil" as LaunchConfig["migration"] })), /migration-venue-unknown/);
 });
 
 test("fees cannot exceed the ceiling or go negative", () => {
@@ -54,6 +132,16 @@ test("a fixed schedule never moves", () => {
   assert.equal(feeAtPeriod(fixed, 0), 300);
   assert.equal(feeAtPeriod(fixed, 99), 300);
   assert.equal(isMonotonic(fixed), true);
+  // CLAUDE-money-curve-014 and R3-G11-007: an unknown mode is refused by the preview. Before, it was read
+  // as exponential: mode "quadratic" with cliff 500, floor 100 and 10 periods returned 224 at period 5.
+  for (const mode of ["quadratic", "", "Linear", "toString", undefined, null, 1]) {
+    const odd = { mode, cliffBps: 500, floorBps: 100, periods: 10 } as unknown as LaunchConfig["feeSchedule"];
+    assert.throws(() => feeAtPeriod(odd, 5), { name: "RangeError", message: /unknown schedule mode/ });
+    assert.throws(() => isMonotonic(odd), { name: "RangeError", message: /unknown schedule mode/ });
+    assert.throws(() => scheduleTable(odd), { name: "RangeError", message: /unknown schedule mode/ });
+    assert.throws(() => feeAtPeriod({ ...odd, periods: 0 }, 0), { name: "RangeError", message: /unknown schedule mode/ });
+  }
+  assert.equal(feeAtPeriod({ mode: "exponential", cliffBps: 500, floorBps: 100, periods: 10 }, 5), 224);
 });
 
 test("a linear schedule starts at the cliff and lands exactly on the floor", () => {
@@ -66,6 +154,10 @@ test("a linear schedule starts at the cliff and lands exactly on the floor", () 
   const table = scheduleTable(linear);
   assert.equal(table.length, 11);
   assert.equal(table[5]?.feeBps, 300);
+  // The previewed values are the ones from before the unknown-mode refusal, written out here.
+  assert.deepEqual(table.map((row) => row.feeBps), [500, 460, 420, 380, 340, 300, 260, 220, 180, 140, 100]);
+  assert.deepEqual(scheduleTable({ mode: "linear", cliffBps: 135, floorBps: 0, periods: 7 }).map((row) => row.feeBps),
+    [135, 116, 96, 77, 58, 39, 19, 0]);
 });
 
 test("an exponential schedule converges on the floor without undershooting", () => {
@@ -77,6 +169,11 @@ test("an exponential schedule converges on the floor without undershooting", () 
   for (const row of scheduleTable(exp)) {
     assert.ok(row.feeBps >= 100 && row.feeBps <= 500, "fee out of range at period " + row.period);
   }
+  // The preview stays in floating point (CLAUDE-money-curve-014): these are the values from before the
+  // unknown-mode refusal, written out here, so a change of arithmetic cannot move a previewed rate unseen.
+  assert.deepEqual(scheduleTable(exp).map((row) => row.feeBps), [500, 409, 334, 273, 224, 183, 150, 122, 100]);
+  assert.deepEqual(scheduleTable({ mode: "exponential", cliffBps: 135, floorBps: 1, periods: 5 }).map((row) => row.feeBps),
+    [135, 51, 19, 7, 3, 1]);
 });
 
 test("an exponential schedule needs a floor to converge on", () => {

@@ -1,0 +1,123 @@
+{
+  "synthetic": true,
+  "syntheticNote": "Synthetic RugCheck GET /v1/tokens/{mint}/report body, not a capture. Keys follow the live shape check of 9 Dec 2026 and the public API description; every address is sha256('bark synthetic rugcheck <label>') in base58, not a real account.",
+  "mint": "CrTvEWYm4fxgUvne1Jmbp5nFd7wKHmahJppuTnztKkqh",
+  "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "creator": "4sEawKTTHor6vyvtRpW68f8WFxMrHZXzykBcJr4CuHvN",
+  "creatorBalance": 0,
+  "creatorTokens": null,
+  "token": {
+    "mintAuthority": null,
+    "supply": 999999000000000,
+    "decimals": 6,
+    "isInitialized": true,
+    "freezeAuthority": "AVVK5k9sQ4BqB9g9ZfCkcnYGNyjenjWLv2mJTN3AHaCk"
+  },
+  "token_extensions": {
+    "transferFeeConfig": {
+      "transferFeeConfigAuthority": "GogkCeRda3ivoozxp1QJWyxV18UEYiNZ2SjSjGtKmSnB",
+      "withdrawWithheldAuthority": "ErGR8iURXdgP6G1CPLAyNrz2DfW1qCiKAGVX3w4uqZ7J",
+      "withheldAmount": 0,
+      "olderTransferFee": {
+        "epoch": 624,
+        "maximumFee": 3906250000000000000,
+        "transferFeeBasisPoints": 420
+      },
+      "newerTransferFee": {
+        "epoch": 698,
+        "maximumFee": 5000000000,
+        "transferFeeBasisPoints": 269
+      }
+    }
+  },
+  "tokenMeta": {
+    "name": "Synthetic Fixture Token",
+    "symbol": "SYNTH",
+    "uri": "",
+    "mutable": true,
+    "updateAuthority": "11111111111111111111111111111111"
+  },
+  "topHolders": [
+    {
+      "address": "5s9Bhcsq982nKQyn5UAKLibENoRW4KHgmwLAfP5dDaDM",
+      "amount": 100000000000000,
+      "decimals": 6,
+      "pct": 10.0001,
+      "uiAmount": 100000000,
+      "uiAmountString": "100000000",
+      "owner": "5s9Bhcsq982nKQyn5UAKLibENoRW4KHgmwLAfP5dDaDM",
+      "insider": false
+    }
+  ],
+  "freezeAuthority": "AVVK5k9sQ4BqB9g9ZfCkcnYGNyjenjWLv2mJTN3AHaCk",
+  "mintAuthority": null,
+  "risks": [
+    {
+      "name": "Freeze Authority still enabled",
+      "value": "",
+      "description": "Synthetic: tokens can be frozen by the authority",
+      "score": 7500,
+      "level": "danger"
+    },
+    {
+      "name": "Fee config enabled",
+      "value": "",
+      "description": "Synthetic: the transfer fee can be changed",
+      "score": 500,
+      "level": "warn"
+    },
+    {
+      "name": "Creator history of rugged tokens",
+      "value": "",
+      "description": "Synthetic: creator attribution by RugCheck",
+      "score": 4000,
+      "level": "danger"
+    }
+  ],
+  "score": 12001,
+  "score_normalised": 45,
+  "lockers": {
+    "synthetic-locker-expired": {
+      "programID": "6NPYNJu3dXfTCTFDRKjrX8aN6FsBk93Ry7TbbAaPjuq7",
+      "tokenAccount": "CSQZWadXxCL6TBCsub8eHDUDkPdDnvVS3gpjcvH3tRRU",
+      "owner": "5e5w2nZkLfCPciZZyEfFxDwTAF8dLmN8JUwvs2kcVgME",
+      "uri": "",
+      "unlockDate": 1749612748,
+      "usdcLocked": 1234.5,
+      "type": "synthetic"
+    },
+    "synthetic-locker-open": {
+      "programID": "6NPYNJu3dXfTCTFDRKjrX8aN6FsBk93Ry7TbbAaPjuq7",
+      "tokenAccount": "VdFr8nd1NBEGgtm2FZyZUfGHw12Q3HTkKFxhZBr9seG",
+      "owner": "5e5w2nZkLfCPciZZyEfFxDwTAF8dLmN8JUwvs2kcVgME",
+      "uri": "",
+      "unlockDate": 1893456000,
+      "usdcLocked": 98765.25,
+      "type": "synthetic"
+    }
+  },
+  "lockerOwners": {},
+  "lockerScanStatus": "none",
+  "markets": [],
+  "totalMarketLiquidity": 0,
+  "totalStableLiquidity": 0,
+  "totalLPProviders": 0,
+  "totalHolders": 4321,
+  "price": 0.0001,
+  "rugged": false,
+  "tokenType": "",
+  "transferFee": {
+    "pct": 0,
+    "maxAmount": 0,
+    "authority": "11111111111111111111111111111111"
+  },
+  "knownAccounts": {},
+  "events": [],
+  "verification": null,
+  "graphInsidersDetected": 0,
+  "insiderNetworks": null,
+  "detectedAt": "2026-12-09T01:28:58Z",
+  "launchpad": null,
+  "deployPlatform": "unknown",
+  "lpLockedPct": 79.26
+}

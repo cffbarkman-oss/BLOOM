@@ -1,0 +1,25 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-migration",
+  "path": "packages/frontier-migration",
+  "tests": 25,
+  "readmeRow": "| [@bark/frontier-migration](docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | @bark/frontier-gates, @bark/projection |",
+  "indexRow": "| [@bark/frontier-migration](../docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | 25 | @bark/frontier-gates, @bark/projection | - |",
+  "section": [
+    "### @bark/frontier-migration",
+    "",
+    "**Purpose:** Provider-neutral synthetic migration coordination and fenced recovery.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-migration` ([src/index.ts](../packages/frontier-migration/src/index.ts))",
+    "  - Types only from [src/destination.ts](../packages/frontier-migration/src/destination.ts): `FeeDestinationPort`, `RightsContract`.",
+    "- `@bark/frontier-migration/destination` ([src/destination.ts](../packages/frontier-migration/src/destination.ts))",
+    "  - Declared: `DenyByDefaultFeeDestination`, `FeeDestinationPort`, `RightsContract`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
