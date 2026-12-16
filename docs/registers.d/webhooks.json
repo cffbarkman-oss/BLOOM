@@ -1,0 +1,27 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/webhooks",
+  "path": "packages/webhooks",
+  "tests": 33,
+  "readmeRow": "| [@bark/webhooks](packages/webhooks) | Scoped synthetic read-only webhook subscriptions and delivery worker. | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection |",
+  "indexRow": "| [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |",
+  "section": [
+    "### @bark/webhooks",
+    "",
+    "**Purpose:** Scoped synthetic read-only webhook subscriptions and delivery worker.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/webhooks` ([src/index.ts](../packages/webhooks/src/index.ts))",
+    "  - From [src/types.ts](../packages/webhooks/src/types.ts): `DeliveryLog`, `SubscriptionInput`, `WEBHOOK_SCOPES`, `WebhookEvent`, `WebhookScope`, `WebhookSubscription`.",
+    "  - From [src/signatures.ts](../packages/webhooks/src/signatures.ts): `WEBHOOK_REPLAY_WINDOW_SECONDS`, `signWebhook`, `validWebhookTime`, `verifyWebhookSignature`.",
+    "  - From [src/service.ts](../packages/webhooks/src/service.ts): `WebhookInputError`, `WebhookService`, `WebhookServiceOptions`.",
+    "  - From [src/sources.ts](../packages/webhooks/src/sources.ts): `AlertWebhookAudience`, `AlertWebhookSource`, `ListingWebhookAudience`, `alertFiredWebhookEvent`, `listingStatusWebhookEvent`, `projectObservedWebhookEvent`.",
+    "  - From [src/transport.ts](../packages/webhooks/src/transport.ts): `WebhookRequest`, `WebhookResolver`, `WebhookTarget`, `WebhookTransport`, `WebhookTransportError`, `WebhookTransportErrorCode`, `WebhookTransportOptions`, `createWebhookTransport`, `isPublicWebhookAddress`, `resolveWebhookTarget`, `validateWebhookUrl`.",
+    "",
+    "**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).",
+    ""
+  ]
+}

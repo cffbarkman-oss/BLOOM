@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/simulate",
+  "path": "packages/simulate",
+  "tests": 12,
+  "readmeRow": "| [@bark/simulate](docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | @bark/solana |",
+  "indexRow": "| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |",
+  "section": [
+    "### @bark/simulate",
+    "",
+    "**Purpose:** Sell-path simulation: build the request, classify the result, decide honeypot.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/simulate` ([src/index.ts](../packages/simulate/src/index.ts))",
+    "  - From [src/honeypot.ts](../packages/simulate/src/honeypot.ts): `SellSimulationContext`, `SimulationRequest`, `SimulationResponse`, `Verdict`, `VerdictDetail`, `buildSellSimulation`, `classifySimulation`, `honeypotFactor`, `simulationCapacity`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/harness",
+  "path": "packages/harness",
+  "tests": 92,
+  "readmeRow": "| [@bark/harness](packages/harness) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | none |",
+  "indexRow": "| [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |",
+  "section": [
+    "### @bark/harness",
+    "",
+    "**Purpose:** Offline synthetic launchpad scenario harness and fixture checks; no execution authority.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/harness` ([src/index.ts](../packages/harness/src/index.ts))",
+    "  - From [src/mock-provider.ts](../packages/harness/src/mock-provider.ts): `ScriptedMockProvider`, `ScriptedMockProviderOptions`, `ScriptedProviderReceipt`.",
+    "  - From [src/config.ts](../packages/harness/src/config.ts): `HarnessConfig`, `loadHarnessConfig`, `parseHarnessConfig`.",
+    "  - From [src/runner.ts](../packages/harness/src/runner.ts): `AssertionStep`, `FrontierStep`, `HARNESS_RESULT_LABEL`, `HarnessReport`, `Scenario`, `ScenarioResult`, `formatHarnessResult`, `loadScenarios`, `parseScenario`, `runHarness`, `runScenario`.",
+    "  - From [src/seed.ts](../packages/harness/src/seed.ts): `SEED_FILENAME`, `SeedDataset`, `buildDataset`, `serializeDataset`.",
+    "  - From [src/seed-read.ts](../packages/harness/src/seed-read.ts): `ReadDataError`, `openSeedReadModel`.",
+    "",
+    "**Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (2 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (2 markers); [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (2 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (3 markers); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (2 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (7 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker).",
+    ""
+  ]
+}
