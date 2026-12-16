@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { connect, createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -120,19 +120,19 @@ async function launch(binary: string, fixture: Fixture, budget: Budget): Promise
   const ledger = join(dir, "ledger");
   const inner = 8899; // Validator ports live in the private namespace and never collide with the host.
   let build: string | undefined;
-  let terminate: (() => Promise<void>) | undefined;
+  let terminate: (() => Promise<void>) | undefined, group: number | undefined; // The running build's or validator's.
   let unbind: (() => void) | undefined;
   let stopped = false;
-  const interrupt = () => { void stop().then(() => process.exit(130)); };
-  const terminateSignal = () => { void stop().then(() => process.exit(143)); };
-  process.once("SIGINT", interrupt);
-  process.once("SIGTERM", terminateSignal);
+  // SIGHUP stops the session like SIGINT and SIGTERM. An exit that skips stop() still kills the group (programs-006).
+  const signals = Object.entries({SIGINT:130, SIGHUP:129, SIGTERM:143})
+    .map(([event, code]) => [event, () => { void stop().then(() => process.exit(code)); }] as const);
+  const listeners = [...signals, ["exit", () => { try { killGroup(group); } catch { /* The process exits anyway. */ } }] as const];
+  for (const [event, listener] of listeners) process.once(event, listener);
   async function stop() {
     stopped = true;
     try { try { await terminate?.(); } finally { unbind?.(); } }
     finally {
-      process.removeListener("SIGINT", interrupt);
-      process.removeListener("SIGTERM", terminateSignal);
+      for (const [event, listener] of listeners) process.removeListener(event, listener);
       rmSync(dir, {recursive:true, force:true});
       if (build) rmSync(build, {recursive:true, force:true});
     }
@@ -151,7 +151,7 @@ async function launch(binary: string, fixture: Fixture, budget: Budget): Promise
       mkdirSync(out, {recursive:true});
       if (realpathSync(out) !== out) throw Error("Controller build directory redirected");
       build = mkdtempSync(join(out, "run-"));
-      await buildFixture(join(source, "build.localnet.sh"), build, budget.buildMs, abort => { terminate = abort; });
+      await buildFixture(join(source, "build.localnet.sh"), build, budget.buildMs, (abort, pid) => { terminate = abort; group = pid; });
       if (fixture.controller) {
         elf = join(build, "controller.localnet.so");
         args.push("--upgradeable-program", address(fixture.controller.program), elf, address(fixture.controller.authority));
@@ -186,6 +186,7 @@ async function launch(binary: string, fixture: Fixture, budget: Budget): Promise
       child.once("error", () => { closed = true; diagnostics += "network isolation unavailable"; });
       child.once("close", () => { closed = true; resolve(); });
     });
+    group = child.pid;
     terminate = async () => {
       // The group outlives its leader while the validator runs, so signal it even after the
       // relay has exited. A spawn failure has no group and never closes.
@@ -261,7 +262,34 @@ async function launch(binary: string, fixture: Fixture, budget: Budget): Promise
 export function start(fixture: Fixture = {}, options: Options = {}) {
   optIn();
   const budget = budgets(options);
-  return select(candidates(), binary => launch(binary, fixture, budget));
+  return reportLeftovers().then(() => select(candidates(), binary => launch(binary, fixture, budget)));
+}
+// CLAUDE-programs-006: launch() stops a session on SIGINT, SIGHUP (a closed terminal or a dropped
+// SSH session) and SIGTERM. Any other exit of this process (process.exit, an uncaught error) skips
+// stop(), so an exit hook kills the running build's or validator's process group synchronously;
+// on SIGKILL the relay's stdin watchdog still ends the validator. Either way the session's folder
+// stays behind, with the ledger and the Agave identity key files in it. A live session's relay
+// answers on its rpc.sock; a refused connection means no process serves that folder any more.
+// Each such folder is reported on stderr, to be removed once its process group has exited. A
+// folder still in its fixture build, or of another user, has no socket this user can reach and
+// is not reported. The check never fails start().
+async function reportLeftovers() {
+  let names: string[];
+  const temp = realpathSync(tmpdir());
+  try { names = readdirSync(temp).filter(name => name.startsWith("bark-localnet-")).sort(); }
+  catch { return; }
+  const leftover: string[] = [];
+  for (const name of names) if (await refused(join(temp, name, "rpc.sock"))) leftover.push(join(temp, name));
+  if (leftover.length) console.warn("localnet: " + leftover.length + " session folder(s) that no validator serves " +
+    "any more; they may hold Agave identity key files. Remove each once its process group has exited:\n" + leftover.join("\n"));
+}
+function refused(socket: string) {
+  return new Promise<boolean>(resolve => {
+    const probe = connect(socket);
+    const settle = (answer: boolean) => { probe.destroy(); resolve(answer); };
+    probe.once("connect", () => settle(false)).once("error", error => settle((error as NodeJS.ErrnoException).code === "ECONNREFUSED"));
+    probe.setTimeout(1000, () => settle(false));
+  });
 }
 // A successful probe owns its live session. Call stop() in a finally block.
 export const findValidator = start;
@@ -296,10 +324,11 @@ async function bindLoopback(server: Server, choices = Array.from({length: 8}, ()
   throw new ToolchainUnavailable(["loopback RPC port unavailable after " + choices.length + " attempts"]);
 }
 // The build runs in its own process group, so a timeout also stops the compiler and linker. Its
-// own group keeps a terminal's Ctrl-C from reaching it, so `setAbort` gets the group kill at spawn
-// and undefined once the build ends: launch() keeps it as `terminate`, and stop(), run by the
-// SIGINT and SIGTERM handlers too, ends a running build before it removes the build folder.
-function buildFixture(script: string, out: string, ms: number, setAbort: (abort?: () => Promise<void>) => void) {
+// own group keeps a terminal's Ctrl-C from reaching it, so `setAbort` gets the group kill and the
+// group's pid at spawn, and undefined once the build ends: launch() keeps them as `terminate` and
+// `group`, so stop(), run by the SIGINT, SIGHUP and SIGTERM handlers too, ends a running build
+// before it removes the build folder, and a hard exit kills it.
+function buildFixture(script: string, out: string, ms: number, setAbort: (abort?: () => Promise<void>, pid?: number) => void) {
   const child = spawn("bash", [script, out], {detached:true, stdio:["ignore","ignore","inherit"]});
   let expired = false;
   const timer = setTimeout(() => { expired = true; killGroup(child.pid); }, ms);
@@ -312,7 +341,7 @@ function buildFixture(script: string, out: string, ms: number, setAbort: (abort?
       else reject(Error("Fixture program build failed (" + (code ?? "signal") + ")"));
     });
   });
-  setAbort(async () => { killGroup(child.pid); await done.catch(() => undefined); });
+  setAbort(async () => { killGroup(child.pid); await done.catch(() => undefined); }, child.pid);
   return done.finally(() => setAbort(undefined));
 }
 function killGroup(pid: number | undefined) {
