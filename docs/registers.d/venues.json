@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/venues",
   "path": "packages/venues",
-  "tests": 210,
+  "tests": 224,
   "readmeRow": "| [@bark/venues](packages/venues) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | @bark/solana, @bark/frontier, @bark/i18n |",
-  "indexRow": "| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 210 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |",
+  "indexRow": "| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 224 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |",
   "section": [
     "### @bark/venues",
     "",
