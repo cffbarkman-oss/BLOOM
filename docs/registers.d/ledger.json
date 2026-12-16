@@ -1,0 +1,33 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/ledger",
+  "path": "packages/ledger",
+  "tests": 62,
+  "readmeRow": "| [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | @bark/frontier |",
+  "indexRow": "| [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |",
+  "section": [
+    "### @bark/ledger",
+    "",
+    "**Purpose:** Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/ledger` ([src/index.ts](../packages/ledger/src/index.ts))",
+    "  - Types only from `@bark/launch`: `ClaimLedger`, `FeeBucket`, `FeeRoute`.",
+    "  - Types only from `@bark/rewards`: `CashbackProgram`, `CreatorFeeSchedule`, `PreciseCashbackProgram`, `ReferralProgram`.",
+    "  - Types only from [src/types.ts](../packages/ledger/src/types.ts): `AccountId`, `AccrualPeriod`, `AssetIdentity`, `BarkOperatingMoney`, `BeneficiaryId`, `BeneficiaryInstruction`, `BeneficiaryLiabilities`, `CarriedFraction`, `ClaimReceipt`, `ClaimRequest`, `ConversionConsentReference`, `Entitlement`, `Evidence`, `EvidenceReference`, `FundClass`, `JournalEntry`, `LedgerAccount`, `LedgerRecord`, `LedgerRecordKind`, `ProjectId`, `RecordEvidence`, `RestrictedProgrammeFunds`, `SplitDirection`, `Timestamp`, `UserFunds`.",
+    "  - From [src/store.ts](../packages/ledger/src/store.ts): `FileLedgerStore`, `InMemoryLedgerStore`, `LedgerReadStore`, `LedgerStore`, `RecordConflictError`.",
+    "  - From [src/status.ts](../packages/ledger/src/status.ts): `ClaimFact`, `ClaimStatus`, `ClaimStatusQuery`, `claimStatus`, `createClaimStatusQuery`.",
+    "  - From [src/config.ts](../packages/ledger/src/config.ts): `LedgerConfig`, `LedgerConfigError`, `loadLedgerConfig`, `parseLedgerConfig`.",
+    "  - From [src/stubs.ts](../packages/ledger/src/stubs.ts): `AssetAmount`, `CreatorShareAllocation`, `DEFAULT_CONVERSION_ENABLED`, `DEFAULT_PAYOUT_MODE`, `FundingAvailability`, `FundingSource`, `HolderObservation`, `HolderWeight`, `NO_FUNDING_SOURCE`, `NativePayoutWithTopUpStrategy`, `NativeTopUpPlan`, `NotImplementedError`, `accrue`, `canClaim`, `holderWeights`, `settle`, `splitCreatorShare`.",
+    "- `@bark/ledger/harness` ([src/harness.ts](../packages/ledger/src/harness.ts))",
+    "  - Declared: `LedgerAssetInput`, `LedgerBalanceWitness`, `LedgerEntitlementWitness`, `LedgerExactAmount`, `LedgerHarnessEvent`, `LedgerObservation`, `LedgerPaymentWitness`, `LedgerPostingGroup`, `LedgerPropertyImplementation`, `LedgerScenario`, `LedgerSplitWitness`, `runLedgerProperties`.",
+    "- `@bark/ledger/test-kit` ([test-kit/index.ts](../packages/ledger/test-kit/index.ts))",
+    "  - Declared: `ContractCaseResult`, `LedgerContractImplementation`, `LedgerRepositoryAdapter`, `ledgerRepositoryContract`, `runContractKit`.",
+    "",
+    "**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (17 markers).",
+    ""
+  ]
+}
