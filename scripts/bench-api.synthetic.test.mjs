@@ -1,9 +1,37 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import net from "node:net";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import { ROUTES } from "@bark/api";
-import { BENCH_CHILD_TIMEOUT_MS, BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildFailure, percentile, seedEvent, runSize } from "./bench-api.mjs";
+import { BENCH_CHILD_TIMEOUT_MS, BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildFailure, percentile, seedEvent, runSize, runSizeChild } from "./bench-api.mjs";
+
+const BENCH_SCRIPT = fileURLToPath(new URL("./bench-api.mjs", import.meta.url));
+const JOURNAL = "events.synthetic.jsonl";
+
+/** Path of a size child's journal anywhere up to two folders below root, or undefined. */
+function findJournal(root) {
+  const below = dir => { try { return readdirSync(dir, { withFileTypes: true }).filter(entry => entry.isDirectory()); } catch { return []; } };
+  for (const outer of below(root)) {
+    const first = join(root, outer.name);
+    if (existsSync(join(first, JOURNAL))) return join(first, JOURNAL);
+    for (const inner of below(first)) if (existsSync(join(first, inner.name, JOURNAL))) return join(first, inner.name, JOURNAL);
+  }
+  return undefined;
+}
+
+/** Wait (sleeping, not spinning) until a size child has created its journal under root. */
+async function waitForJournal(root, limitMs = 120_000) {
+  for (const deadline = Date.now() + limitMs; Date.now() < deadline; await sleep(25)) {
+    const path = findJournal(root);
+    if (path !== undefined) return path;
+  }
+  assert.fail("size child created no journal within " + limitMs + " ms");
+}
 
 test("read API benchmark: complete size inventory and sample counts", () => {
   assert.deepEqual(BENCH_SIZES, [1000, 100_000, 1_000_000]);
@@ -78,4 +106,62 @@ test("read API benchmark: a failing child's exit status and stderr tail reach th
   assert.match(describeChildFailure({ status: 1, signal: null, stderr: "" }), /stderr: \(empty\)$/);
   assert.match(describeChildFailure({ status: null, signal: null, error: Object.assign(new Error("x"), { code: "ENOBUFS" }), stderr: "x".repeat(5000) }),
     /^exit none, signal none, error ENOBUFS; stderr: x{2000}$/);
+});
+
+test("read API benchmark: a size child killed by a signal leaves no bark-api-perf folder", async () => {
+  const root = mkdtempSync(join(tmpdir(), "bark-api-perf-test-"));
+  try {
+    // Control: a child spawned the old way (its own TMPDIR, no parent-owned folder)
+    // and killed mid-seed never runs its finally, so its journal folder stays behind.
+    const control = join(root, "control");
+    mkdirSync(control);
+    const plain = spawn(process.execPath, [BENCH_SCRIPT, "--size", "1000000"],
+      { stdio: "ignore", env: { BARK_FRONTIER_PROFILE: "test", TMPDIR: control } });
+    const closed = new Promise(resolve => plain.on("close", (status, signal) => resolve({ status, signal })));
+    await waitForJournal(control);
+    plain.kill("SIGTERM");
+    assert.deepEqual(await closed, { status: null, signal: "SIGTERM" });
+    assert.match(readdirSync(control).join(","), /^bark-api-perf-/, "the unowned folder leaks");
+
+    // Parent-owned: the same kill through runSizeChild leaves nothing under its root.
+    const owned = join(root, "owned");
+    mkdirSync(owned);
+    const abort = new AbortController();
+    const pending = runSizeChild(1_000_000, { tmpRoot: owned, signal: abort.signal });
+    const journal = await waitForJournal(owned);
+    assert.match(journal, /bark-api-perf-run-[^/]+\/bark-api-perf-[^/]+\/events\.synthetic\.jsonl$/);
+    abort.abort();
+    const child = await pending;
+    assert.equal(child.status, null);
+    assert.equal(child.signal, "SIGTERM");
+    assert.equal(child.error?.code, "ABORT_ERR");
+    assert.deepEqual(readdirSync(owned), []);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("read API benchmark: a timed-out size child is a failure and leaves no bark-api-perf folder", async () => {
+  const root = mkdtempSync(join(tmpdir(), "bark-api-perf-test-"));
+  try {
+    // The 1M size cannot finish in 2 s, so the timeout always fires; whether the
+    // child got as far as its journal by then depends on host load.
+    const child = await runSizeChild(1_000_000, { timeoutMs: 2000, tmpRoot: root });
+    assert.equal(child.status, null);
+    assert.equal(child.signal, "SIGTERM");
+    assert.equal(child.error?.code, "ETIMEDOUT");
+    assert.match(describeChildFailure(child, 2000), /^exit none, signal SIGTERM, error ETIMEDOUT, timed out after 2000 ms; stderr: /);
+    assert.deepEqual(readdirSync(root), []);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("read API benchmark: a completed size child returns its report and removes its folder", async () => {
+  const root = mkdtempSync(join(tmpdir(), "bark-api-perf-test-"));
+  try {
+    const child = await runSizeChild(1000, { tmpRoot: root });
+    assert.equal(child.error, undefined);
+    assert.equal(child.status, 0);
+    const report = JSON.parse(child.stdout);
+    assert.equal(report.sizes[0].events, 1000);
+    assert.equal(report.sizes[0].synthetic, true);
+    assert.deepEqual(readdirSync(root), []);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
