@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accrue } from "../src/stubs.js";
 import { runLedgerProperties } from "../src/harness.js";
 import type { LedgerObservation, LedgerPropertyImplementation, LedgerScenario } from "../src/harness.js";
 import type { FundClass } from "../src/types.js";
-import { syntheticJournal, syntheticPeriod } from "./fixtures/records.synthetic.js";
 
 const seed = 20261204;
 type Alter = (observation: LedgerObservation, stage: number, scenario: LedgerScenario) => LedgerObservation;
@@ -150,14 +148,9 @@ test("ledger harness rejects omitted observations instead of treating them as ze
   detects("claim-replay", (observation, stage) => stage !== 1 ? observation : ({ ...observation, payments: [] }));
 });
 
-test("authoritative claims ledger satisfies the synthetic invariant harness", {
-  todo: "TODO(frontier: F5): substitute the implemented offline ledger adapter (Q03)",
-}, () => {
-  runLedgerProperties({
-    open() {
-      // The real path still throws FrontierPendingError; no test double qualifies it.
-      accrue(syntheticPeriod(), [syntheticJournal()]);
-      throw new Error("real F5 observation adapter pending");
-    },
-  }, seed);
-});
+// CLAUDE-money-ledger-011: the always-failing todo body that ran the harness against the
+// F5 stub is gone (a failing todo never fails the run). runLedgerProperties runs against the
+// F5 synthetic sessions in packages/frontier-ledger/test/accounting.test.ts, test
+// "wave-2 ledger property harness on fresh synthetic sessions", which npm test runs. This
+// folder may not import @bark/frontier-ledger (frontier-boundary gate). The authoritative
+// @bark/ledger adapter is pending F5 and Q03; ./stubs.test.ts pins that its operations refuse.
