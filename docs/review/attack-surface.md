@@ -298,6 +298,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs)
 - [scripts/capture-tx.synthetic.test.mjs](../../scripts/capture-tx.synthetic.test.mjs)
 - [scripts/check-all.mjs](../../scripts/check-all.mjs)
+- [scripts/check-all.synthetic.test.mjs](../../scripts/check-all.synthetic.test.mjs)
 - [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs)
 - [scripts/check-commit-scope.synthetic.test.mjs](../../scripts/check-commit-scope.synthetic.test.mjs)
 - [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs)

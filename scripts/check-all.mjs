@@ -165,6 +165,35 @@ function summaryWriter(root, synthetic) {
   };
 }
 
+/** ci-18 (T3 t342, 15 Dec 2026): the 25-line tail of a failed test gate is only the TAP summary,
+ * so the failing test's name was lost. Collect every TAP "not ok" line (indented subtests included)
+ * that is not a TODO or SKIP directive, with up to FAIL_CONTEXT following lines (its YAML diagnostic
+ * block: error, failureType, location; it stops after the block's closing "..."), at most
+ * FAIL_LINE_CAP lines in total. Lines are only ever copied from the gate's own output. */
+const FAIL_CONTEXT = 30;
+const FAIL_LINE_CAP = 400;
+
+export function failingTestLines(lines, context = FAIL_CONTEXT, cap = FAIL_LINE_CAP) {
+  const picked = [];
+  let omitted = 0;
+  let next = 0;
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index].trimStart();
+    if (!line.startsWith("not ok") || /#\s*(TODO|SKIP)\b/iu.test(line)) continue;
+    // Overlapping windows (a parent test's line inside a subtest's block) are not repeated.
+    let end = Math.min(lines.length, index + 1 + context);
+    for (let at = index + 1; at < end; at++) {
+      if (lines[at].trim() === "...") { end = at + 1; break; }
+    }
+    for (let at = Math.max(index, next); at < end; at++) {
+      if (picked.length < cap) picked.push(lines[at]);
+      else omitted++;
+    }
+    next = Math.max(next, end);
+  }
+  return { picked, omitted };
+}
+
 /** The CLI uses the actual manifest and subprocesses. Local tests inject a
  * synthetic manifest and clock; their output is separately labelled.
  *
@@ -219,6 +248,14 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, ligh
     }
     stdout.write("FAIL " + name + " (" + ms + "ms)" + String.fromCharCode(10));
     const output = (run.stdout ?? "") + (run.stderr ?? "");
+    const failing = failingTestLines(output.split(String.fromCharCode(10)));
+    if (failing.picked.length > 0) {
+      stdout.write("failing tests in " + name + ":" + String.fromCharCode(10) + failing.picked.join(String.fromCharCode(10)) + String.fromCharCode(10));
+      if (failing.omitted > 0) {
+        stdout.write("(failing-test lines capped at " + FAIL_LINE_CAP + "; " + failing.omitted + " more not shown)" + String.fromCharCode(10));
+      }
+      stdout.write("last 25 lines of " + name + ":" + String.fromCharCode(10));
+    }
     stdout.write(output.split(String.fromCharCode(10)).slice(-25).join(String.fromCharCode(10)) + String.fromCharCode(10));
     if (run.error) stderr.write("gate process error: " + run.error.message + String.fromCharCode(10));
     failed.push(name);
