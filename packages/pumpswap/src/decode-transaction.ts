@@ -78,6 +78,12 @@ export interface PumpswapTrade {
   mint: string;
   /** The asset `price` and `quoteSize` are denominated in: the pool's other mint. */
   quoteMint: string;
+  /**
+   * The pool the swap happened in, base58: the pool account its event names, the same address the
+   * resolver was asked about. A price is bound to the pool it came from (exec-02), so this is what
+   * lets an order set against this pool be decided on this trade and on no other pool's.
+   */
+  pool: string;
   /** Raw `quoteMint` units per raw `mint` unit. */
   price: number;
   /** Token amount traded, in the token's base units. */
@@ -235,6 +241,7 @@ export function decodePumpswapTransaction(
     result.trades.push({
       mint: orientation.mint,
       quoteMint: orientation.quoteMint,
+      pool,
       price,
       baseSize,
       quoteSize,
