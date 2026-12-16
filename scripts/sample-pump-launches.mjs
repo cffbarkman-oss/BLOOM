@@ -11,7 +11,7 @@
 
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { decodePumpEvent } from "../packages/pumpfun/dist/src/events.js";
-import { structuredLabel as observationLabel } from "../packages/eval/dist/src/capture.js";
+import { structuredLabel } from "../packages/eval/dist/src/capture.js";
 import { fetchLaunchObservation } from "./label-observation.mjs";
 
 // Mainnet-beta public read-only data only, behind the runner opt-in (owner Q8, 7 Dec 2026; Q21, 10 Dec 2026;
@@ -72,16 +72,16 @@ for (const entry of signatures) {
 process.stdout.write("create events found: " + mints.length + String.fromCharCode(10));
 let written = 0;
 for (const found of mints) {
-  // Each label keeps the create event's chain read in `chainRead`, like the LaunchLab and launchpad samplers:
-  // its transaction slot, the commitment and when it was read (owner 6 Dec #4).
-  const structuredLabel = (value, verifier) => ({ ...observationLabel(value, verifier),
-    chainRead: { cluster: "mainnet-beta", slot: found.slot, commitment: COMMITMENT, observedAt: found.observedAt } });
   const observation = await fetchLaunchObservation(found.mint);
   if (observation.status === "unavailable") {
     await new Promise((resolve) => setTimeout(resolve, 1_100));
     continue;
   }
-  appendFileSync(file, JSON.stringify(structuredLabel(observation.value, "pump-create-event-sample")) + String.fromCharCode(10));
+  const record = structuredLabel(observation.value, "pump-create-event-sample");
+  // Each label keeps the create event's chain read, like the LaunchLab and launchpad samplers:
+  // its transaction slot, the commitment and when it was read (owner 6 Dec #4).
+  record.chainRead = { cluster: "mainnet-beta", slot: found.slot, commitment: COMMITMENT, observedAt: found.observedAt };
+  appendFileSync(file, JSON.stringify(record) + String.fromCharCode(10));
   process.stdout.write("  " + found.mint + ": create event at slot " + found.slot + " (" + COMMITMENT + "), read " + found.observedAt + String.fromCharCode(10));
   written += 1;
   await new Promise((resolve) => setTimeout(resolve, 1_100));
