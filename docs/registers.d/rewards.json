@@ -1,0 +1,26 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/rewards",
+  "path": "packages/rewards",
+  "tests": 32,
+  "readmeRow": "| [@bark/rewards](docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | none |",
+  "indexRow": "| [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |",
+  "section": [
+    "### @bark/rewards",
+    "",
+    "**Purpose:** Cashback tiers, multi-level referral splits and milestone creator fees.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/rewards` ([src/index.ts](../packages/rewards/src/index.ts))",
+    "  - From [src/cashback.ts](../packages/rewards/src/cashback.ts): `CashbackError`, `CashbackErrorCode`, `CashbackProgram`, `CashbackTier`, `cashbackLamports`, `tierForVolume`, `validateCashbackProgram`.",
+    "  - From [src/referral.ts](../packages/rewards/src/referral.ts): `MAX_LEVELS`, `ReferralError`, `ReferralErrorCode`, `ReferralProgram`, `ReferralSplit`, `splitReferral`, `validateReferralProgram`.",
+    "  - From [src/milestones.ts](../packages/rewards/src/milestones.ts): `CreatorFeeSchedule`, `MAX_CREATOR_FEE_BPS`, `MILESTONE_BPS`, `Milestone`, `MilestoneError`, `MilestoneErrorCode`, `creatorFeeBpsAt`, `milestoneTable`, `nextMilestone`, `validateCreatorFeeSchedule`.",
+    "  - From [src/cashback-precise.ts](../packages/rewards/src/cashback-precise.ts): `CENTI_BPS_PER_WHOLE`, `PreciseCashbackError`, `PreciseCashbackProgram`, `PreciseCashbackTier`, `cashbackLamportsPrecise`, `tierForVolumePrecise`, `validatePreciseProgram`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
