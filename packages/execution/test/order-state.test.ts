@@ -627,10 +627,14 @@ describe("synthetic order recovery in the test profile", () => {
       [{ slot: 11, err: "provisional", confirmationStatus: "processed" }, "pending"],
     ] as const) {
       const r = new OrderReconciler();
+      // An order for the same payer and destination, signed before the first was held: its transaction
+      // exists already, so the consent rule leaves its send alone, but a pending incident holds it.
+      const next = { ...terms, startSlot: 20 };
+      r.register({ requestId: "prior", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 1 });
+      r.markSigned("prior", "prior-signature", 2);
       unknownOrder(r);
       // An order for the same payer and destination, quoted while the first was held, before its release
       // (t253u: after the release only a replacement may be quoted).
-      const next = { ...terms, startSlot: 20 };
       r.register({ requestId: "early", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 45 });
       const released = r.reconcileAbsence("r", proof, 50);
       const review = r.requestFreshConsent("r", 30n, Date.now() + 60_000);
@@ -649,7 +653,7 @@ describe("synthetic order recovery in the test profile", () => {
       assert.equal(after.slot, 11);
       assert.deepEqual(after.error, status.err);
       // Quoted before the release and neither signed nor handed over after it, "early" is not its
-      // replacement; no order was made after it.
+      // replacement, nor is "prior", signed before it; no order was made after it.
       assert.deepEqual(after.contradiction, { slot: 11, commitment: status.confirmationStatus, at: 70, replacement: null });
       assert.deepEqual(after.history.slice(-2).map((step) => [step.state, step.note]),
         [["reconciled-absent", "Finalized reconciliation found no execution."], [state, CONTRADICTED]]);
@@ -665,15 +669,15 @@ describe("synthetic order recovery in the test profile", () => {
       assert.deepEqual(r.inFlight().map((order) => order.requestId), isTerminal(state) ? [] : ["r"]);
       if (state === "pending") {
         // Before: only an outcome-unknown order held others. A contradicted order still short of a
-        // finalized status may yet land, so no order for the same payer and destination is signed or
-        // handed to a wallet, whether it was quoted before the incident or not (the send of one signed
-        // before it is refused in the subtest below).
+        // finalized status may yet land, so no order for the same payer and destination is signed,
+        // handed to a wallet or sent, whether it was quoted or signed before the incident or not.
         r.register({ requestId: "same", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 71 });
         for (const step of [() => r.markSigned("same", "same-signature", 72), () => r.markHandedToWallet("same", 72),
-          () => r.markSigned("early", "early-signature", 72)]) {
+          () => r.markSigned("early", "early-signature", 72), () => r.markSubmitted("prior", 72)]) {
           assert.throws(step, /incident recorded\. Don't retry\./);
         }
-        assert.deepEqual([r.get("same")?.history.length, r.get("early")?.history.length], [1, 1]);
+        assert.deepEqual([r.get("same")?.history.length, r.get("early")?.history.length, r.get("prior")?.state],
+          [1, 1, "signed"]);
         assert.equal(r.applyChainStatus("r", null, EXPIRY + 3n, 80).state, "unknown-pending-reconciliation");
         // The evidence is read at slot 12, at or after the contradicting status, so the earlier
         // release is its only defect.
@@ -686,9 +690,10 @@ describe("synthetic order recovery in the test profile", () => {
         assert.equal(r.markSigned("same", "same-signature", 110).state, "signed");
       }
       // A finalized status decided the order, so the release no longer stands: "early" goes on as a new
-      // order, as after any decided order (rev12-w-008).
+      // order, as after any decided order (rev12-w-008), and "prior" is sent.
       assert.equal(r.markSigned("early", "early-signature", 120).state, "signed");
       assert.equal(r.markSubmitted("early", 121).state, "submitted");
+      assert.equal(r.markSubmitted("prior", 122).state, "submitted");
     }
 
     await t.test("the incident names the replacement that used the consent, and an unsigned replacement is held", () => {
