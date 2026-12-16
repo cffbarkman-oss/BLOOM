@@ -980,6 +980,14 @@ describe("synthetic order recovery in the test profile", () => {
         // Handed to a wallet: the consent is used, whatever the wallet answered. A later order is new.
         needsConsent(() => quote(restarted, "second", 1_004));
         assert.equal(quote(restarted, "new-order", 1_004, { replaces: undefined }).state, "quoted");
+        // Round-2 review: the wallet declined "first", so it closed unsigned and nothing of it can run. A
+        // status that contradicts the release names the new order, signed after it, and holds its send.
+        // Before: it named the declined "first", and "new-order" was sent, so the trade could run twice.
+        restarted.markSigned("new-order", "new-order-signature", 1_005);
+        const incident = restarted.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 1_006);
+        assert.equal(incident.contradiction?.replacement, "new-order");
+        assert.throws(() => restarted.markSubmitted("new-order", 1_007), /replaced order is no longer released as absent: new-order/);
+        assert.equal(restarted.get("new-order")?.state, "signed");
         continue;
       }
       // Before: refused, and nothing could replace the released order. Also after a restart.
@@ -1191,5 +1199,41 @@ describe("synthetic order recovery in the test profile", () => {
       if (after === "handed") assert.equal(book.markSigned("stored", "stored-signature", 61).state, "signed");
       assert.throws(() => book.markSubmitted("stored", 62), /replaced order is no longer released as absent: stored/);
     }
+  });
+
+  // Round-2 review nits: the edges of rule 3. An order quoted at the release step's own time is made after
+  // the release; one quoted before it is not, even later in the book.
+  test("t253u rule 3: an order quoted at the time of the release step is made after it", () => {
+    const next = { ...terms, startSlot: 20 };
+    const r = new OrderReconciler();
+    unknownOrder(r);
+    // Both quoted while "r" was held: one at 50, the release step's time, then one at 49.
+    r.register({ requestId: "at-release", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 50 });
+    r.register({ requestId: "before", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 49 });
+    r.reconcileAbsence("r", proof, 50);
+    const incident = r.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 60);
+    assert.equal(incident.contradiction?.replacement, "at-release");
+    assert.throws(() => r.markSigned("at-release", "at-release-signature", 61),
+      /replaced order is no longer released as absent: at-release/);
+    // The status decided "r", so its release no longer stands: the order quoted before it is a new order.
+    assert.equal(r.markSigned("before", "before-signature", 62).state, "signed");
+  });
+
+  // Of two orders that rank the same (here two replacements that each closed unsigned), the incident
+  // names the later in the book.
+  test("t253u rule 3: of two orders of equal rank, the incident names the later in the book", () => {
+    const r = new OrderReconciler();
+    unknownOrder(r);
+    r.reconcileAbsence("r", proof, 50);
+    const replaces = consentFor(r, "r", 1_000);
+    const quote = (requestId: string, now: number) => r.register({ requestId, lastValidBlockHeight: EXPIRY + 100n,
+      recoveryTerms: { ...terms, startSlot: 20 }, now, replaces });
+    quote("first", 1_001);
+    assert.equal(r.expireStale(EXPIRY + 101n, 1_002).length, 1);
+    quote("second", 1_003);
+    r.markRejected("second", "synthetic refusal before any hand-off", 1_004);
+    assert.deepEqual(["first", "second"].map((id) => r.get(id)?.state), ["expired", "rejected"]);
+    const incident = r.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 1_005);
+    assert.equal(incident.contradiction?.replacement, "second");
   });
 });
