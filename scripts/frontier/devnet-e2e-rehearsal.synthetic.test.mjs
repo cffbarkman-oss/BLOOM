@@ -1269,9 +1269,12 @@ test("S10: a stop whose record file already exists does not overwrite it, and th
   assert.equal(summary.status, "stopped");
 });
 
-test("R6-R11 D12: close-out spend, plan and floor arithmetic, and passed only with every step passing", async () => {
+test("R6-R11 D12: close-out spend, plan and floor arithmetic; passed only with every step passing, the floor held and the spend within the plan", async () => {
   const everyStep = { ...throughStep("D11"), D8: "unsupported" };
   // Opening 5 SOL (seeded D0). Spend = opening - closing; within plan when spend <= 1.5 SOL; floor held when closing >= 2 SOL.
+  // Owner rule (8 Dec R1, spec 4.2): a pass needs the floor held and the spend within the plan. A broken floor
+  // is a hard stop S7, a spend above the plan total S6 (exit 3); the floor's S7 is named when both broke.
+  // (Follow-up of the devnet-02-fix1 round-1 medium and the devnet-02b-tests review: devnet-02c-closeout-floor.)
   for (const [closing, spend, withinPlan, floorHeld] of [
     [4_250_000_000n, 750_000_000n, true, true],
     [3_500_000_000n, 1_500_000_000n, true, true],
@@ -1284,15 +1287,25 @@ test("R6-R11 D12: close-out spend, plan and floor arithmetic, and passed only wi
     const result = await run(s.args("--step", "closeout"), { devnet: fakeDevnet({ balance: closing }) });
     const summary = summaryOf(s);
     assert.equal(summary.exitCode, result.code, "the summary records the process exit code");
+    assert.deepEqual(summary.steps, everyStep, "every step has a passing record: only the balance check decides");
     if (withinPlan && floorHeld) {
       assert.equal(result.code, 0, result.err);
       assert.equal(summary.status, "passed");
+      assert.equal(summary.stop, undefined);
+      assert.equal(summary.reason, undefined);
+    } else {
+      const [id, broken] = floorHeld ? ["S6", /the cumulative spend is above the plan total/] : ["S7", /the closing balance is below the plan floor/];
+      assertNotPassed(summary, result.code);
+      assert.equal(result.code, 3, "closing " + closing + ": " + result.err);
+      assert.equal(summary.status, "stopped");
+      assert.deepEqual(Object.keys(summary.stop).sort(), ["id", "reason", "stopClass"]);
+      assert.equal(summary.stop.id, id, "stop at closing " + closing);
+      assert.equal(summary.stop.stopClass, "process");
+      assert.match(summary.stop.reason, /^D12: /);
+      assert.match(summary.stop.reason, broken);
+      if (!withinPlan) assert.match(summary.stop.reason, /the cumulative spend is above the plan total/);
+      assert.match(result.err, new RegExp("^STOP " + id + " \\[process\\]: D12: .* The run is not a pass\\.$", "m"));
     }
-    // Rows with withinPlan or floorHeld false: no status is asserted, on purpose. Owner rule: a pass needs
-    // the floor held and the spend within the plan. Today the script still reports `passed`, exit 0, for
-    // these rows (known gap: devnet-02-fix1 round-1 medium, both reviewers). It cannot be reached yet,
-    // because D5-D7 and D9-D11 never record a pass. The send-path item must close it before any of those
-    // steps can pass; it then asserts here that these rows stop (S7 for the floor, S6 for the plan, exit 3).
     assert.equal(summary.openingBalanceLamports, "5000000000");
     assert.equal(summary.closingBalanceLamports, closing.toString());
     assert.equal(summary.cumulativeSpendLamports, spend.toString());
@@ -1301,6 +1314,41 @@ test("R6-R11 D12: close-out spend, plan and floor arithmetic, and passed only wi
     assert.equal(summary.withinPlan, withinPlan, "within plan at closing " + closing);
     assert.equal(summary.floorHeld, floorHeld, "floor held at closing " + closing);
     assert.equal(summary.transactionsSent, 0);
+  }
+  // Every step passing, but a balance was not observed: missing evidence is never a pass. An unreadable
+  // closing balance, or a D0 record without an opening balance, leaves a check `unknown`: incomplete,
+  // exit 2. A floor seen broken still stops (S7), whatever else is unknown.
+  for (const [name, closing, opening, figures, outcome] of [
+    ["closing-unreadable", null, "5000000000",
+      { closingBalanceLamports: "unknown", cumulativeSpendLamports: "unknown", floorHeld: "unknown", withinPlan: "unknown" }, ["incomplete", 2]],
+    ["opening-missing", 4_250_000_000n, undefined,
+      { closingBalanceLamports: "4250000000", cumulativeSpendLamports: "unknown", floorHeld: true, withinPlan: "unknown" }, ["incomplete", 2]],
+    ["opening-missing-floor-broken", 1_999_999_999n, undefined,
+      { closingBalanceLamports: "1999999999", cumulativeSpendLamports: "unknown", floorHeld: false, withinPlan: "unknown" }, ["stopped", 3, "S7"]],
+  ]) {
+    const s = scenario("closeout-" + name);
+    seed(s, everyStep, { D0: { openingBalanceLamports: opening } });
+    const devnet = closing === null ? fakeDevnet({ failBalance: true }) : fakeDevnet({ balance: closing });
+    const result = await run(s.args("--step", "closeout"), { devnet });
+    const summary = summaryOf(s);
+    assertNotPassed(summary, result.code);
+    assert.equal(result.code, outcome[1], name + ": " + result.err);
+    assert.equal(summary.status, outcome[0], name);
+    assert.deepEqual(summary.steps, everyStep);
+    assert.equal(summary.openingBalanceLamports, opening ?? "unknown", name);
+    for (const [field, value] of Object.entries(figures)) assert.equal(summary[field], value, name + ": " + field);
+    assert.equal(summary.planTotalLamports, "1500000000");
+    assert.equal(summary.floorLamports, "2000000000");
+    assert.equal(summary.transactionsSent, 0);
+    if (outcome[0] === "incomplete") {
+      assert.equal(summary.stop, undefined, name);
+      assert.match(summary.reason, /^D12: the floor check or the plan total is unknown .*missing evidence is never a pass$/);
+      assert.match(result.err, /^INCOMPLETE: D12: /m);
+    } else {
+      assert.equal(summary.stop.id, outcome[2], name);
+      assert.match(summary.stop.reason, /the closing balance is below the plan floor/);
+      assert.doesNotMatch(summary.stop.reason, /plan total/, "an unknown spend is not reported as above the plan");
+    }
   }
   // One step short of a passing record: incomplete, exit 2.
   for (const missing of ["D3", "D11"]) {

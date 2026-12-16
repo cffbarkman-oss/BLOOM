@@ -250,4 +250,6 @@ test("RPC source cannot be relabelled as fixture data by pipeline admission", ()
   assert.equal(read, false);
 });
 
-test.todo("TODO(frontier: F4): authoritative lifecycle finality requires reconciled effects, not a synthetic projection link");
+// CLAUDE-money-ledger-011: renamed so the todo does not read as coverage. Today the pipeline
+// reports lifecycleFinality null, which the curve-to-pool replay test above asserts.
+test.todo("TODO(frontier: F4): no direct test yet: lifecycle finality from reconciled F4 effects in the projection (R3-G4-003)");

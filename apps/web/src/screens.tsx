@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { IntentScreen, Facts, Links, type IntentScreenProps } from "./intent-screen.js";
 import { LifecycleHistory } from "./lifecycle.js";
 import { CaseTrail } from "./case-trail.js";
+import { RiskExample } from "./risk-panel.synthetic.js";
 
 export { titles, type Page } from "./screen-titles.js";
 
@@ -28,5 +29,7 @@ export function ReleaseScreen(props:IntentScreenProps) {
       default: return null;
     }
   }
-  return <IntentScreen {...props} archive={archive}/>;
+  const screen = <IntentScreen {...props} archive={archive}/>;
+  // The synthetic risk example follows the project's own observation and is labelled as unbound.
+  return page==="project" && project ? <>{screen}<RiskExample project={project}/></> : screen;
 }
