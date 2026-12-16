@@ -280,9 +280,9 @@ export function runSizeChild(size, { timeoutMs = BENCH_CHILD_TIMEOUT_MS, tmpRoot
     result.pid = child.pid;
     const timer = setTimeout(() => fail("ETIMEDOUT", "ETIMEDOUT"), timeoutMs);
     for (const name of ["stdout", "stderr"]) {
-      child[name].setEncoding("utf8");
-      child[name].on("data", text => {
-        result[name] += text;
+      const stream = child[name].setEncoding("utf8");
+      stream.on("readable", () => {
+        for (let text = stream.read(); text !== null; text = stream.read()) result[name] += text;
         if (result[name].length > CHILD_MAX_BUFFER) fail("ENOBUFS", name + " maxBuffer exceeded");
       });
     }
