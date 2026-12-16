@@ -524,13 +524,13 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:539`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
 | `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
 | `BARK_CAPTURE_SIGNATURE` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:15` |
-| `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:506` |
-| `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:503`, `scripts/gate-mutations.mjs:104` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:489`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:103` |
+| `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:556` |
+| `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:553`, `scripts/gate-mutations.mjs:104` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:539`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:103` |
 | `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994` |
 | `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs:993` |
@@ -582,7 +582,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_VALIDATOR_BIN` | `packages/cli/src/operator-doctor.ts:391`, `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
 | `E2E_RPC_URL` | `scripts/e2e.mjs:381` |
-| `GITHUB_ACTIONS` | `packages/frontier-gates/test/guards.test.ts:276`, `scripts/check-commit-scope.mjs:506`, `scripts/unverified.mjs:134` |
+| `GITHUB_ACTIONS` | `packages/frontier-gates/test/guards.test.ts:276`, `scripts/check-commit-scope.mjs:556`, `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:218`, `scripts/openapi.mjs:219` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
 | `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:272` |
@@ -1090,6 +1090,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
 | [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcVirtualPool` |
+| [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
 | [packages/chart/src/svg.ts](../../packages/chart/src/svg.ts) | `BigInt` |
 | [packages/cli/src/alert-replay.ts](../../packages/cli/src/alert-replay.ts) | `BigInt`, `JSON.parse`, `parseTrade` |
@@ -1391,7 +1392,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `.json`, `Buffer.from`, `JSON.stringify`, `URL`, `parseArgs` |
 | [scripts/check-all.mjs](../../scripts/check-all.mjs) | `JSON.stringify` |
-| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `parseCommitRecords`, `parseCommitScopeAreas` |
+| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `parseCommitRecords`, `parseCommitScopeAreas` |
 | [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs) | `URL` |
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `normalize`, `parseApprovals`, `parseRegister` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseJson`, `validateClosedSchema`, `validateFile`, `validateRecordedFixture`, `validateRecordedFixturePath` |
