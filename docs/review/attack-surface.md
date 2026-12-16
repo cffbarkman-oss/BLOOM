@@ -278,6 +278,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 | [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
 | [packages/cli/package.json](../../packages/cli/package.json) |  | `bark`, `bark-recon` |
 
+- [scripts/affected.mjs](../../scripts/affected.mjs)
+- [scripts/affected.synthetic.test.mjs](../../scripts/affected.synthetic.test.mjs)
 - [scripts/api-docs-gate.synthetic.test.mjs](../../scripts/api-docs-gate.synthetic.test.mjs)
 - [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs)
 - [scripts/arch-graph.test.mjs](../../scripts/arch-graph.test.mjs)
@@ -773,6 +775,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
+| [scripts/affected.mjs](../../scripts/affected.mjs) | `package.json` |
 | [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs) | `docs/architecture.md` |
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `docs/audit/labels-audit-key.jsonl`, `docs/audit/labels-audit-sheet.jsonl` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `findings.json`, `regressions.json` |
@@ -1388,6 +1391,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/webhooks/src/signatures.ts](../../packages/webhooks/src/signatures.ts) | `Buffer.from` |
 | [packages/webhooks/src/sources.ts](../../packages/webhooks/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `BigInt`, `Number.parseInt`, `URL`, `validateWebhookUrl` |
+| [scripts/affected.mjs](../../scripts/affected.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/astrasol-modelcards.mjs](../../scripts/astrasol-modelcards.mjs) | `URL` |
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `JSON.parse`, `parse` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `JSON.parse`, `JSON.stringify`, `validateRegressionMap` |
