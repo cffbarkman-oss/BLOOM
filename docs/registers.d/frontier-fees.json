@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-fees",
+  "path": "packages/frontier-fees",
+  "tests": 14,
+  "readmeRow": "| [@bark/frontier-fees](packages/frontier-fees) | Synthetic fee waterfalls and atomic one-use consent reservations. | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance |",
+  "indexRow": "| [@bark/frontier-fees](../packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 14 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |",
+  "section": [
+    "### @bark/frontier-fees",
+    "",
+    "**Purpose:** Synthetic fee waterfalls and atomic one-use consent reservations.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-fees` ([src/index.ts](../packages/frontier-fees/src/index.ts))",
+    "  - Types only from [src/store.ts](../packages/frontier-fees/src/store.ts): `ConsentReservationStore`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

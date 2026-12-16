@@ -3,12 +3,13 @@ import test from "node:test";
 import { mkdtempSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { generateKeyPairSync, sign as signBytes } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval,
   buildScopeAuthorization, readExternalScopeAuthorization, parseCommitScopeAreas,
   readCommitScopeAreas, ACCEPTED_ROUND4_EXCEPTIONS, AREAS_TRUNK_BOUNDARY,
-  commitsAfterAreasBoundary } from "./check-commit-scope.mjs";
+  commitsAfterAreasBoundary, AREAS_SIGNATURE_DOMAIN, AREAS_VERIFY_KEY, verifyAreasSignature } from "./check-commit-scope.mjs";
 import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals, parseRegister } from "./check-protected.mjs";
 import { registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
@@ -379,15 +380,63 @@ test("areas file: parsed strictly and read only from outside the worktree", t =>
     assert.throws(() => readCommitScopeAreas(repo.root, { file: denied }), /outside the worktree/, denied);
   }
   // Outside CI with no file: one notice line and no areas.
-  const local = readCommitScopeAreas(repo.root, { runnerFile: external });
+  const local = readCommitScopeAreas(repo.root, {});
   assert.equal(local.areas, undefined);
   assert.match(local.notice, /^commit scope notice: item areas not checked/);
   assert.doesNotMatch(local.notice, /\n/);
-  // In CI the runner file is read; missing or unreadable fails, never "not checked".
-  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, runnerFile: external }).areas, itemAreas);
-  for (const runnerFile of [join(dir, "absent.synthetic.tsv"), join(repo.root, "areas.synthetic.tsv")]) {
-    assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, runnerFile }), /outside the worktree/);
+  // In CI without a file the areas come from the trusted ref; a missing ref or
+  // path fails, never "not checked", and a file in the worktree is never read.
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true }), /readable at refs\/remotes\/origin\/queue-areas/);
+  repo.write("commit-scope-areas.tsv", areasTsv);
+  repo.commit("synthetic: areas in the tree only");
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true }), /readable at refs\/remotes\/origin\/queue-areas/);
+  // A synthetic publisher key; the real one never leaves the queue host.
+  const pair = generateKeyPairSync("ed25519");
+  const publicKey = pair.publicKey.export({ format: "der", type: "spki" }).toString("base64");
+  const signAreas = text => signBytes(null, Buffer.concat([Buffer.from(AREAS_SIGNATURE_DOMAIN), Buffer.from(text)]), pair.privateKey).toString("base64") + "\n";
+  // An unsigned ref fails: whoever can push the branch cannot set the areas.
+  repo.git("update-ref", "refs/remotes/origin/queue-areas", "HEAD");
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, publicKey }), /lack a valid publisher signature/);
+  repo.write("commit-scope-areas.tsv.sig", signAreas(areasTsv));
+  repo.commit("synthetic: signed areas");
+  repo.git("update-ref", "refs/remotes/origin/queue-areas", "HEAD");
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, publicKey }).areas, itemAreas);
+  // The pinned key is the default: a signature by any other key fails.
+  assert.notEqual(publicKey, AREAS_VERIFY_KEY);
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true }), /lack a valid publisher signature/);
+  // A widened file under the old signature fails, as do malformed signatures.
+  const widened = "#id\tareas\ngate-synthetic\tdocs/widened-synthetic/\n";
+  repo.write("commit-scope-areas.tsv", widened);
+  repo.commit("synthetic: widened under the old signature");
+  repo.git("update-ref", "refs/remotes/origin/queue-areas-widened", "HEAD");
+  const widenedRef = { ci: true, publicKey, trustedRef: "refs/remotes/origin/queue-areas-widened" };
+  assert.throws(() => readCommitScopeAreas(repo.root, widenedRef), /lack a valid publisher signature/);
+  for (const bad of ["", "AAAA\n", signAreas(widened).trim() + "\n\n", signAreas(widened).replace(/^./, c => c === "A" ? "B" : "A")]) {
+    repo.write("commit-scope-areas.tsv.sig", bad);
+    repo.commit("synthetic: bad signature");
+    repo.git("update-ref", "refs/remotes/origin/queue-areas-widened", "HEAD");
+    assert.throws(() => readCommitScopeAreas(repo.root, widenedRef), /lack a valid publisher signature/, JSON.stringify(bad));
   }
+  // The signature binds the exact bytes: signed, the widened file is what it says.
+  repo.write("commit-scope-areas.tsv.sig", signAreas(widened));
+  repo.commit("synthetic: widened and signed");
+  repo.git("update-ref", "refs/remotes/origin/queue-areas-widened", "HEAD");
+  assert.deepEqual([...readCommitScopeAreas(repo.root, widenedRef).areas], [["gate-synthetic", ["docs/widened-synthetic/"]]]);
+  assert.equal(verifyAreasSignature(Buffer.from(widened), signAreas(widened), publicKey), true);
+  assert.equal(verifyAreasSignature(Buffer.from(widened + " "), signAreas(widened), publicKey), false);
+  assert.equal(verifyAreasSignature(Buffer.from(widened), null, publicKey), false);
+  // The ref, not the tree, is the source: a changed tree file does not change what CI reads.
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, publicKey }).areas, itemAreas);
+  // A file named by the variable still wins in CI (a self-hosted runner service sets it).
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, file: external }).areas, itemAreas);
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, file: join(dir, "absent.synthetic.tsv") }), /outside the worktree/);
+  // A ref whose file is absent or malformed fails too.
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, trustedRef: "refs/remotes/origin/absent-synthetic" }), /readable at/);
+  repo.git("update-ref", "refs/remotes/origin/queue-areas-bad", "HEAD");
+  repo.write("commit-scope-areas.tsv", "#id\tpaths\n");
+  repo.commit("synthetic: malformed");
+  repo.git("update-ref", "refs/remotes/origin/queue-areas-bad", "HEAD");
+  assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, trustedRef: "refs/remotes/origin/queue-areas-bad" }), /commit scope areas/);
 });
 
 test("owner pick P3: commits at or before the trunk boundary skip only the areas check", () => {

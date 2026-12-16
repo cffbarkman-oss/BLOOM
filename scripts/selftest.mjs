@@ -19,6 +19,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { migrationProblems, referenceSchemaProblems, repositoryProblems } from "./migrations-check.mjs";
 import { packageFrontiers } from "./package-sections.mjs";
+import { GATES, LIGHT_GATES } from "./check-all.mjs";
+import { HEAVY_GATE_DOCS, HEAVY_READ_DOCS, classify, lightEligible } from "./ci-tier.mjs";
 
 const ROOT = process.cwd();
 const results = [];
@@ -709,15 +711,16 @@ mutation("CI event checkout credentials persisted", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace(/(ref: \$\{\{ github\.sha \}\}\n {10}fetch-depth: 0\n {10}persist-credentials: )false/, "$1true"),
 }, null, "verify-index.mjs --check", "neither checkout may persist credentials");
-// Intentional overlap (ci-05): trunk runs keep the direct unit and system jobs on
-// both Node versions next to the aggregate. On any other pull request those jobs
-// skip every step, and the aggregate in gates (22) is the only run of the
-// workspace, system and offline e2e suites, so it must keep each of them.
+// Intentional overlap (ci-05, narrowed by ci-07/T3 t296): the direct unit job and
+// system's test:system step run on the nightly schedule and on a dispatch, next to
+// the aggregate; system's e2e script runs on every full run. On every other run the
+// aggregate in the gates legs is the only run of the workspace, system and offline
+// e2e dry-run suites, so it must keep each of them.
 for (const command of ["npm test", "npm run test:system", "node scripts/e2e.mjs"]) {
   mutation("CI direct suite missing: " + command, {
     file: ".github/workflows/ci.yml",
     to: (original) => withoutCiStep(original, ciRunStep(command)),
-  }, null, "verify-index.mjs --check", "trunk runs keep every direct suite on both Node versions");
+  }, null, "verify-index.mjs --check", "nightly runs keep every direct suite on both Node versions");
 }
 for (const [gate, command] of [["unit tests", '["npm", "test"]'], ["system tests", '["npm", "run", "test:system"]'], ["e2e dry run", '["node", "scripts/e2e.mjs", "--dry-run", "--check"]']]) {
   mutation("CI aggregate loses its " + gate + " gate", {
@@ -725,22 +728,58 @@ for (const [gate, command] of [["unit tests", '["npm", "test"]'], ["system tests
     to: (original) => original.replace('  ["' + gate + '", ' + command + '],\n', ""),
   }, null, "verify-index.mjs --check", "on other pull requests, gates (22) is the only run of this suite");
 }
+const heavyOrFull = "needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)";
 mutation("CI pull requests skip the aggregate", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("      - run: npm run check\n        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22\n", "      - run: npm run check\n        if: env.BARK_CI_TRUNK == '1'\n"),
-}, null, "verify-index.mjs --check", "gates (22) runs every gate on every pull request");
+  to: (original) => original.replace("      - run: npm run check\n        if: " + heavyOrFull + "\n", "      - run: npm run check\n        if: needs.changes.outputs.tier == 'full'\n"),
+}, null, "verify-index.mjs --check", "gates (22) runs every gate on every pull request that is not light");
 mutation("CI measures perf on every pull request", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}", 'BARK_PERF_RUN: "1"'),
 }, null, "verify-index.mjs --check", "only trunk runs take the perf measurement");
-mutation("CI trunk runs lose the Node 24 direct suites", {
+mutation("CI full runs lose the Node 24 system leg", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replaceAll("        if: env.BARK_CI_TRUNK == '1'\n", "        if: env.BARK_CI_TRUNK == '1' && matrix.node == 22\n"),
-}, null, "verify-index.mjs --check", "trunk runs keep Node 24");
+  to: (original) => original.replaceAll("        if: needs.changes.outputs.tier == 'full'\n", "        if: needs.changes.outputs.tier == 'full' && matrix.node == 22\n"),
+}, null, "verify-index.mjs --check", "full runs keep Node 24");
 mutation("CI duplicate aggregate workspace suite", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('  ["unit tests", ["npm", "test"]],\n', '  ["unit tests", ["npm", "test"]],\n  ["unit tests again", ["npm", "test"]],\n'),
 }, null, "verify-index.mjs --check", "intentional overlap does not permit a second run in one phase");
+// ci-07 (T3 t296, 13 Dec 2026): the two tiers. The schema pins the light job's
+// condition, the tier output, the CI result aggregate and the runner's marker.
+mutation("CI light subset outside the light tier", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("      - run: node scripts/check-all.mjs --tier light\n        if: needs.changes.outputs.tier == 'light'\n", "      - run: node scripts/check-all.mjs --tier light\n"),
+}, null, "verify-index.mjs --check", "the light subset runs only on the light tier");
+mutation("CI pull requests always light", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("&& 'full' || steps.classify.outputs.tier", "&& 'full' || 'light'"),
+}, null, "verify-index.mjs --check", "a pull request takes the light tier only from the classifier");
+mutation("CI result skipped after a failure", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("if: ${{ always() && (github.event.action", "if: ${{ (github.event.action"),
+}, null, "verify-index.mjs --check", "CI result runs after a failed or cancelled job and fails");
+mutation("CI two-tier marker missing", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("# bark-ci-tiers: v1\n", ""),
+}, null, "verify-index.mjs --check", "the runner's two-tier marker stays");
+mutation("CI unit suite back on every full run", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replaceAll("        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')\n", "        if: needs.changes.outputs.tier == 'full'\n"),
+}, null, "verify-index.mjs --check", "the duplicate direct suites run only on the schedule and a dispatch");
+// The light gate subset and the light-eligible rule, pinned directly.
+results.push({ name: "light tier keeps the tree-wide gates", script: "ci-tier.mjs",
+  passed: ["secret scan", "protected-regions", "commit scope", "licences and notices", "forbidden sources", "SBOM", "urls", "findings refs",
+    "index", "counts", "claims"].every(name => LIGHT_GATES.includes(name)) && LIGHT_GATES.every(name => GATES.some(([gate]) => gate === name)),
+  expect: "docs-only pull requests still run the secret, protected-region, scope, licence, URL and count gates" });
+results.push({ name: "every gate is classified for the light tier", script: "ci-tier.mjs",
+  passed: GATES.every(([name]) => LIGHT_GATES.includes(name) !== Object.hasOwn(HEAVY_GATE_DOCS, name)),
+  expect: "a gate outside LIGHT_GATES names the docs it reads" });
+results.push({ name: "heavy-read docs never take the light tier", script: "ci-tier.mjs",
+  passed: HEAVY_READ_DOCS.length > 0 && HEAVY_READ_DOCS.every(entry => !lightEligible(entry.endsWith("/") ? entry + "x.md" : entry)) &&
+    classify(["docs/x.md", "scripts/x.mjs"]).tier === "heavy" && classify([]).tier === "heavy" && classify(["docs/audit/x.md"]).tier === "heavy",
+  expect: "a doc a heavy-only gate reads, a mixed list or an empty list is heavy" });
+
 mutation("network source probe in local gates", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('"scripts/sources-check.mjs", "--offline"', '"scripts/sources-check.mjs"'),
