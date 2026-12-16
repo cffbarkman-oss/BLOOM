@@ -1,0 +1,30 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/messaging",
+  "path": "packages/messaging",
+  "tests": 54,
+  "readmeRow": "| [@bark/messaging](packages/messaging) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance |",
+  "indexRow": "| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |",
+  "section": [
+    "### @bark/messaging",
+    "",
+    "**Purpose:** Private pull-only project rooms, gated channels, message requests and auditable DMs.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/messaging` ([src/index.ts](../packages/messaging/src/index.ts))",
+    "  - From [src/gates.ts](../packages/messaging/src/gates.ts): `Eligibility`, `GateConfig`, `GatePorts`, `HolderSnapshotBinding`, `RoomGate`, `evaluateGate`, `requireRoomCompliance`, `validateGateConfig`.",
+    "  - From `@bark/support`: `assertNoSecrets`.",
+    "  - From [src/types.ts](../packages/messaging/src/types.ts): `Conversation`, `Membership`, `MembershipState`, `Message`, `MessageEvent`, `MessageModerationPort`, `MessageRequest`, `MessageScope`, `MessageState`, `MessageTarget`, `MessagingOptions`, `MessagingPageOptions`, `MessagingRecord`, `RequestState`, `Room`, `RoomInput`.",
+    "  - From [src/service.ts](../packages/messaging/src/service.ts): `MessagingConflict`, `MessagingDenied`, `MessagingInputError`, `MessagingRateLimited`, `MessagingService`, `messagingPageScope`.",
+    "  - From [src/moderation.ts](../packages/messaging/src/moderation.ts): `MessageModerationAction`, `MessageModerationDenied`, `MessageModerationRecord`, `MessageModerationService`, `MessageModerationState`, `MessageReport`.",
+    "  - From [src/backend.ts](../packages/messaging/src/backend.ts): `MessagingBackend`, `MessagingBackendOptions`, `MessagingJournalPaths`, `messagingReleaseStatus`.",
+    "- `@bark/messaging/test-kit` ([test-kit/index.ts](../packages/messaging/test-kit/index.ts))",
+    "  - Declared: `messagingModerationRepositoryContract`, `messagingRepositoryContract`, `repositoryClock`.",
+    "",
+    "**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).",
+    ""
+  ]
+}
