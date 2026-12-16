@@ -11,6 +11,7 @@ import { resolveBaseRef } from "./base-ref.mjs";
 import { regionHashSource, WHOLE_PATHS, requiredWholePaths, parseRegister, approvalIntroducesDigest } from "./check-protected.mjs";
 import { readGitFile, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { createPublicKey, verify as verifySignature } from "node:crypto";
 import { isAbsolute, relative, sep } from "node:path";
 import { parseSkipRecord, skipFileForPrompt, validateSkipCommit } from "./skip-record.mjs";
 import { git, nulFields } from "./security-scan-io.mjs";
@@ -121,6 +122,36 @@ const SUBJECT_ITEM = [/^fix\(review-([a-z0-9-]+)\): /, /^review\(([^()]+)\): /, 
 // missing or unreadable ref fails the gate, as a missing file always did.
 export const TRUSTED_AREAS_REF = "refs/remotes/origin/queue-areas";
 export const TRUSTED_AREAS_PATH = "commit-scope-areas.tsv";
+// Charlie t253u (16 Dec 2026): queue agents push with the same GitHub identity
+// as the publisher, so write access to the branch is not trust. The publisher
+// signs every TSV it publishes with an Ed25519 key that only the queue host's
+// bark user can read (agents and the runner account cannot), and puts the
+// signature beside it: base64 of the signature over AREAS_SIGNATURE_DOMAIN
+// followed by the exact TSV bytes. CI verifies it against the public key
+// pinned here, never one taken from the branch or the pull request's tree; a
+// missing or invalid signature fails the gate. Changing this key is a change to
+// this checker, which is a reviewed code change as before.
+export const TRUSTED_AREAS_SIGNATURE_PATH = "commit-scope-areas.tsv.sig";
+export const AREAS_SIGNATURE_DOMAIN = "bark-queue-areas/v1\n";
+export const AREAS_VERIFY_KEY = "MCowBQYDK2VwAyEAAHPP3DlqEWQ3J6v+eJ8rYCRWIXtBoCQznrB3o71u5pA=";
+const SIGNATURE_TEXT = /^[A-Za-z0-9+/]{86}==\n?$/;
+
+// True only for a well-formed Ed25519 signature by publicKey (SPKI DER, base64)
+// over the domain and the exact bytes of tsv.
+export function verifyAreasSignature(tsv, signature, publicKey = AREAS_VERIFY_KEY) {
+  try {
+    if (!Buffer.isBuffer(tsv) || signature === null || signature === undefined || signature.length > 200) return false;
+    const text = Buffer.isBuffer(signature) ? signature.toString("latin1") : String(signature);
+    if (!SIGNATURE_TEXT.test(text)) return false;
+    const key = createPublicKey({ key: Buffer.from(publicKey, "base64"), format: "der", type: "spki" });
+    if (key.asymmetricKeyType !== "ed25519") return false;
+    const raw = Buffer.from(text.trim(), "base64");
+    if (raw.length !== 64) return false;
+    return verifySignature(null, Buffer.concat([Buffer.from(AREAS_SIGNATURE_DOMAIN, "utf8"), tsv]), key, raw);
+  } catch {
+    return false;
+  }
+}
 const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 function classify({ subject, prompts, results }) {
@@ -269,22 +300,27 @@ export function parseCommitScopeAreas(text) {
 // missing or unreadable source fails; it never means "not checked". The
 // source is the file named by BARK_COMMIT_SCOPE_AREAS_FILE when it is set (a
 // self-hosted runner service sets it), else the trusted ref above.
-export function readCommitScopeAreas(root, { file, ci = false, trustedRef = TRUSTED_AREAS_REF } = {}) {
+export function readCommitScopeAreas(root, { file, ci = false, trustedRef = TRUSTED_AREAS_REF, publicKey = AREAS_VERIFY_KEY } = {}) {
   if (file === undefined && !ci) {
     return { notice: "commit scope notice: item areas not checked (no BARK_COMMIT_SCOPE_AREAS_FILE outside CI)" };
   }
   let text;
+  let signed = true;
   try {
     if (file !== undefined) text = readOutsideWorktree(root, file);
     else {
       const blob = readGitFile(root, trustedRef, TRUSTED_AREAS_PATH);
       if (blob === null || blob.length > 1024 * 1024) throw new Error();
+      signed = verifyAreasSignature(blob, readGitFile(root, trustedRef, TRUSTED_AREAS_SIGNATURE_PATH), publicKey);
       text = blob.toString("utf8");
     }
   } catch {
     throw new Error(file === undefined
       ? "commit scope areas must be readable at " + trustedRef + ":" + TRUSTED_AREAS_PATH
       : "commit scope areas file must be a readable file outside the worktree: " + file);
+  }
+  if (!signed) {
+    throw new Error("commit scope areas at " + trustedRef + " lack a valid publisher signature in " + TRUSTED_AREAS_SIGNATURE_PATH);
   }
   return { areas: parseCommitScopeAreas(text) };
 }
