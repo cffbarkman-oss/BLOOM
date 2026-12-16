@@ -36,7 +36,7 @@ checks coverage and required sections for both locations.
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 27 | @bark/frontier, @bark/solana | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
-| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
+| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 57 | @bark/launch | #11 |
 | [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | 314 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 206 | @bark/compliance, @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
@@ -95,13 +95,13 @@ checks coverage and required sections for both locations.
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 57 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 190 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 224 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4344 tests.
+**Totals:** 70 packages, 4404 tests.
 
 ## Package READMEs
 
@@ -1088,6 +1088,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/quote` ([src/index.ts](../packages/quote/src/index.ts))
   - From [src/types.ts](../packages/quote/src/types.ts): `AggregateRetryBound`, `AssetAmount`, `AssetIdentity`, `Consent`, `ConsentScope`, `CostAmounts`, `CostSplit`, `CreationReserve`, `Disclosure`, `DisclosureData`, `ExactFraction`, `FeeAmount`, `FeeWaterfall`, `OrderCostPreview`, `PriorGateRejections`, `Quote`, `QuoteAction`, `QuoteExpiry`, `QuoteFreshness`, `QuoteRoute`, `Unknown`.
   - From [src/disclosure.ts](../packages/quote/src/disclosure.ts): `DisclosureIssue`, `DisclosureValidationError`, `createDisclosure`, `validateDisclosure`.
+  - From [src/freshness.ts](../packages/quote/src/freshness.ts): `QuoteAgeNow`, `QuoteAgeStamp`, `QuoteFreshnessLimits`, `QuoteFreshnessReason`, `QuoteFreshnessVerdict`, `SlotAgeCheck`, `TimeAgeCheck`, `checkQuoteFreshness`.
   - From [src/hash.ts](../packages/quote/src/hash.ts): `canonicalJson`, `quoteHash`.
   - From [src/interfaces.ts](../packages/quote/src/interfaces.ts): `FakeQuoteSource`, `FeeSheet`, `FeeSheetObservation`, `FeeSheetProvider`, `QuoteObservation`, `QuoteRequest`, `QuoteSource`, `SyntheticQuoteRecord`.
   - From [src/stubs.ts](../packages/quote/src/stubs.ts): `ConsentContext`, `NotImplementedError`, `computeWaterfall`, `consumeConsent`, `isConsentValid`.
@@ -1124,6 +1125,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/rpc` ([src/index.ts](../packages/rpc/src/index.ts))
   - From [src/fetcher.ts](../packages/rpc/src/fetcher.ts): `FetchLike`, `RpcError`, `RpcFetchBatch`, `RpcFetcher`, `RpcFetcherOptions`, `RpcFetcherStatus`, `RpcHistoryGap`, `RpcTransactionLike`, `SignatureInfo`, `createRpcFetcher`, `getSignaturesForAddress`, `getTransaction`, `readRpc`.
+  - From [src/failover.ts](../packages/rpc/src/failover.ts): `FailoverFailure`, `FailoverFailureKind`, `FailoverObservation`, `FailoverRead`, `FailoverReadMethod`, `FailoverReadOptions`, `FailoverReader`, `FailoverReaderOptions`, `FailoverTimers`, `createFailoverReader`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1157,6 +1159,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/search.ts](../packages/search/src/search.ts): `MAX_SUGGESTIONS`, `RANKING_CONFIG`, `RANKING_VERSION`, `SearchIndex`, `searchDocumentAllows`.
   - From [src/sources.ts](../packages/search/src/sources.ts): `DiscoveryPermission`, `ProjectOriginObservation`, `ProjectSearchMetadata`, `ProjectVerificationObservation`, `SearchSourcePorts`, `SearchSources`, `SearchSubject`, `projectedTokenSearchId`.
   - From [src/help-content.ts](../packages/search/src/help-content.ts): `HelpContentSearchResult`, `searchHelpContent`.
+  - From [src/fuzzy.ts](../packages/search/src/fuzzy.ts): `DEFAULT_FUZZY_LIMIT`, `FuzzyField`, `FuzzyHit`, `FuzzyMatch`, `FuzzyOptions`, `FuzzyResponse`, `FuzzyToken`, `MAX_FUZZY_DISTANCE`, `MAX_FUZZY_KEY_LENGTH`, `MAX_FUZZY_LIMIT`, `MAX_FUZZY_TOKENS`, `MAX_REFERENCE_SYMBOLS`, `ReferenceCheck`, `ReferenceSymbol`, `boundedEditDistance`, `fuzzyBound`, `fuzzyKey`, `fuzzyTokenSearch`.
+  - From [src/paste-resolve.ts](../packages/search/src/paste-resolve.ts): `MAX_PASTE_LENGTH`, `PASTE_HOSTS`, `PasteAddressRole`, `PasteHost`, `PasteRefusal`, `PasteResolution`, `PasteRoute`, `PasteSource`, `PasteTake`, `isMintAddress`, `resolvePaste`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
 
@@ -1245,10 +1249,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/account-data.ts](../packages/solana/src/account-data.ts): `ProgramAccountDataContract`, `decodeAccountData`, `readProgramAccountData`.
   - From [src/base58.ts](../packages/solana/src/base58.ts): `Base58Error`, `decodeBase58`, `encodeBase58`, `isBase58`.
   - From [src/bytes.ts](../packages/solana/src/bytes.ts): `ByteReader`, `bytesEqual`, `concatBytes`, `fromHex`, `toHex`, `utf8`.
-  - From [src/compute-budget.ts](../packages/solana/src/compute-budget.ts): `COMPUTE_BUDGET_PROGRAM_ID`, `ComputeBudgetInstruction`, `ComputeBudgetOptions`, `ComputeBudgetRefusal`, `ComputeBudgetSummary`, `ComputeUnitLimit`, `DEFAULT_INSTRUCTION_COMPUTE_UNIT_LIMIT`, `KnownComputeBudgetInstruction`, `MAX_BUILTIN_ALLOCATION_COMPUTE_UNIT_LIMIT`, `MAX_COMPUTE_UNIT_LIMIT`, `MAX_HEAP_FRAME_BYTES`, `MAX_LOADED_ACCOUNTS_DATA_SIZE_BYTES`, `MICRO_LAMPORTS_PER_LAMPORT`, `MIN_HEAP_FRAME_BYTES`, `NON_MIGRATING_BUILTIN_PROGRAM_IDS`, `PriorityFee`, `TopLevelInstruction`, `priorityFeeLamports`, `readComputeBudgetInstruction`, `summarizeComputeBudget`.
   - From [src/ed25519.ts](../packages/solana/src/ed25519.ts): `isOnCurve`.
-  - From [src/lookup-table.ts](../packages/solana/src/lookup-table.ts): `ADDRESS_LOOKUP_TABLE_PROGRAM`, `AddressLookupTable`, `AddressLookupTableReadError`, `LOOKUP_TABLE_MAX_ADDRESSES`, `LOOKUP_TABLE_META_SIZE`, `LookupGap`, `MessageAddressTableLookup`, `MessageKeyResolution`, `readAddressLookupTable`, `readAddressLookupTableAccount`, `resolveMessageAccountKeys`.
-  - From [src/metadata.ts](../packages/solana/src/metadata.ts): `MAX_METADATA_CREATORS`, `MAX_METADATA_NAME_LENGTH`, `MAX_METADATA_SYMBOL_LENGTH`, `MAX_METADATA_URI_LENGTH`, `METADATA_SEED`, `METADATA_V1_KEY`, `MetadataCreator`, `MetadataReadError`, `TOKEN_METADATA_PROGRAM`, `TokenMetadata`, `findMetadataAddress`, `readMintMetadata`, `readTokenMetadata`.
   - From [src/pda.ts](../packages/solana/src/pda.ts): `MAX_SEED_LENGTH`, `PDA_MARKER`, `PdaNotFoundError`, `ProgramAddress`, `createProgramAddress`, `findAssociatedTokenAddress`, `findProgramAddress`.
   - From [src/public-key.ts](../packages/solana/src/public-key.ts): `ASSOCIATED_TOKEN_PROGRAM`, `PUBLIC_KEY_LENGTH`, `PublicKey`, `SPL_TOKEN_PROGRAM`, `SYSTEM_PROGRAM`, `TOKEN_2022_PROGRAM`, `isTokenProgram`.
   - From [src/program-data.ts](../packages/solana/src/program-data.ts): `ProgramDataLine`, `programDataLines`.
@@ -1256,7 +1257,6 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/rpc.ts](../packages/solana/src/rpc.ts): `FetchLike`, `RpcError`, `RpcTransportError`, `SolanaRpc`, `SolanaRpcOptions`.
   - From [src/read-transport-error.ts](../packages/solana/src/read-transport-error.ts): `ProviderBodySummary`, `ReadFailureKind`, `ReadTransportError`, `isReadRecord`, `readJsonRpcResult`, `safeEndpointHost`, `summarizeProviderBody`.
   - From [src/token-account.ts](../packages/solana/src/token-account.ts): `TOKEN_ACCOUNT_MIN_LENGTH`, `TokenAccountDecodeError`, `TokenAccountInfo`, `decodeTokenAccount`.
-  - From [src/token2022-extensions.ts](../packages/solana/src/token2022-extensions.ts): `TOKEN_2022_MINT_BASE_LENGTH`, `Token2022ExtensionEntry`, `Token2022ExtensionError`, `Token2022Mint`, `Token2022TransferFee`, `Token2022TransferFeeAt`, `Token2022TransferFeeConfig`, `Token2022UndecodedExtension`, `readToken2022Mint`, `token2022TransferFeeAt`.
   - From [src/types.ts](../packages/solana/src/types.ts): `RpcAccountInfo`, `RpcAccountKey`, `RpcBlockhash`, `RpcContext`, `RpcInnerInstructionGroup`, `RpcInstruction`, `RpcLoadedAddresses`, `RpcMessage`, `RpcSignatureInfo`, `RpcTokenAmount`, `RpcTokenBalance`, `RpcTokenLargestAccount`, `RpcTokenSupply`, `RpcTransaction`, `RpcTransactionMeta`, `RpcValueResponse`.
   - From [src/units.ts](../packages/solana/src/units.ts): `AmountError`, `BPS_DENOMINATOR`, `FormatAmountOptions`, `LAMPORTS_PER_SOL`, `RoundingMode`, `applyBps`, `assertSafeLamports`, `formatAmount`, `lamportsToSol`, `mulDivCeil`, `mulDivFloor`, `parseAmount`, `ratio`, `solToLamports`, `toNumber`.
   - From [src/ws.ts](../packages/solana/src/ws.ts): `LogsNotification`, `LogsSubscriber`, `LogsSubscriberOptions`, `WebSocketLike`.

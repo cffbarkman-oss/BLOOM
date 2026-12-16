@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/orderentry",
+  "path": "packages/orderentry",
+  "tests": 12,
+  "readmeRow": "| [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |",
+  "indexRow": "| [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 12 | - | #10 |",
+  "section": [
+    "### @bark/orderentry",
+    "",
+    "**Purpose:** Order entry state machine: quote freshness, cost preview and signing guards.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/orderentry` ([src/index.ts](../packages/orderentry/src/index.ts))",
+    "  - From [src/entry.ts](../packages/orderentry/src/entry.ts): `EntryStatus`, `OrderEntry`, `OrderEntryError`, `Preview`, `Quote`, `preview`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
