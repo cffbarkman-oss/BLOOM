@@ -19,7 +19,7 @@ function submittedOrder(r: OrderReconciler, requestId: string, at: number): Orde
 }
 
 const FINALIZED: ChainStatusInput = { slot: 19, err: null, confirmationStatus: "finalized" };
-const REVERTED: ChainStatusInput = { slot: 19, err: { InstructionError: [0, "synthetic"] }, confirmationStatus: "confirmed" };
+const REVERTED: ChainStatusInput = { slot: 19, err: { InstructionError: [0, "synthetic"] }, confirmationStatus: "finalized" };
 const PROCESSED: ChainStatusInput = { slot: 19, err: null, confirmationStatus: "processed" };
 
 test("a record survives a reload with its bigint and history intact", async (t) => {
@@ -110,8 +110,10 @@ test("every transition is persisted, not just the first", async (t) => {
   await t.test("F1/AUD-006: an unknown outcome resolves on later chain evidence, and the resolution persists", () => {
     for (const [status, state, error] of [
       [FINALIZED, "landed", null],
-      [{ ...FINALIZED, confirmationStatus: "confirmed" }, "landed", null],
       [REVERTED, "failed", { InstructionError: [0, "synthetic"] }],
+      // rev-fable-pm-52 F7: confirmed is one level below finality (before: landed).
+      [{ ...FINALIZED, confirmationStatus: "confirmed" }, "pending", null],
+      [{ ...REVERTED, confirmationStatus: "confirmed" }, "pending", { InstructionError: [0, "synthetic"] }],
       [PROCESSED, "pending", null],
     ] as const) {
       const unknownFile = path();
@@ -175,9 +177,9 @@ test("every transition is persisted, not just the first", async (t) => {
     assert.deepEqual(new FileOrderStore(quotedFile).get("q"), landed);
   });
 
-  // characterization, not qualification: F3. Current behaviour, not a qualification;
-  // prot-01c-unproven-closures changes signed-to-rejected.
-  await t.test("F3 characterization: markRejected closes a quoted or a signed order and the closure persists", () => {
+  // F3, changed by prot-01c-unproven-closures (rev-fable-pm-52 H2 (a)): this was a characterization
+  // of signed-to-rejected. A sender's refusal now closes only an order that was never signed.
+  await t.test("F3/H2 (a): markRejected closes a quoted order and holds a signed one, and both persist", () => {
     const rejectedFile = path();
     const r = new OrderReconciler({ persister: new FileOrderStore(rejectedFile) });
     r.register({ requestId: "q", lastValidBlockHeight: 20n, now: 1 });
@@ -193,30 +195,35 @@ test("every transition is persisted, not just the first", async (t) => {
     assert.equal(q.signature, null);
     assert.deepEqual(q.history.map((h) => h.state), ["quoted", "rejected"]);
 
+    // Before: rejected, terminal, replaceable unset, a later landing ignored and the signature free to reuse.
     const s = r.markRejected("s", reason, 5);
-    assert.equal(s.state, "rejected");
+    assert.equal(s.state, "unknown-pending-reconciliation");
     assert.deepEqual(s.error, reason);
-    assert.equal(s.history.at(-1)?.note, "[object Object]");
+    assert.equal(s.history.at(-1)?.note, "sender refused a signed transaction; awaiting reconciliation");
     assert.equal(s.signature, "sig-s");
-    assert.equal(s.replaceable, undefined);
-    assert.deepEqual(s.history.map((h) => h.state), ["quoted", "signed", "rejected"]);
+    assert.equal(s.replaceable, false);
+    assert.deepEqual(s.history.map((h) => h.state), ["quoted", "signed", "unknown-pending-reconciliation"]);
 
-    assert.equal(isTerminal(q.state) && isTerminal(s.state), true);
-    assert.deepEqual(r.inFlight(), []);
+    assert.equal(isTerminal(q.state), true);
+    assert.equal(isTerminal(s.state), false);
+    assert.deepEqual(r.inFlight().map((order) => order.requestId), ["s"]);
     assert.deepEqual(r.expireStale(21n, 6), []);
 
     const restarted = new OrderReconciler({ persister: new FileOrderStore(rejectedFile) });
     assert.deepEqual(restarted.get("q"), q);
     assert.deepEqual(restarted.get("s"), s);
-    assert.deepEqual(restarted.inFlight(), []);
+    assert.deepEqual(restarted.inFlight().map((order) => order.requestId), ["s"]);
     assert.throws(() => restarted.markRejected("q", "again", 7), OrderStateError);
+    assert.throws(() => restarted.markRejected("s", "again", 7), OrderStateError);
     assert.throws(() => restarted.markSigned("q", "sig-q", 7), /Can only sign a quoted order/);
     assert.throws(() => restarted.markSubmitted("s", 7), /Can only submit a signed order/);
-    // Signed-to-rejected today: a later landing of that signature is not recorded, and the signature
-    // is not treated as submitted, so another order may sign with it.
-    assert.deepEqual(restarted.applyChainStatus("s", FINALIZED, 21n, 8), s);
-    restarted.register({ requestId: "other", lastValidBlockHeight: 30n, now: 9 });
-    assert.equal(restarted.markSigned("other", "sig-s", 10).signature, "sig-s");
+    restarted.register({ requestId: "other", lastValidBlockHeight: 30n, now: 8 });
+    assert.throws(() => restarted.markSigned("other", "sig-s", 9), /signature already recorded on another order/);
+    // A later landing of the refused signature is recorded, and persists.
+    const landed = restarted.applyChainStatus("s", FINALIZED, 21n, 10);
+    assert.equal(landed.state, "landed");
+    assert.deepEqual(new FileOrderStore(rejectedFile).get("s"), landed);
+    assert.deepEqual(restarted.inFlight(), []);
   });
 });
 
@@ -289,6 +296,35 @@ test("AUD-009: restart restores polling and duplicate protection", async (t) => 
       assert.equal(readFileSync(heldFile, "utf8"), bytes);
       assert.throws(() => fourth.register({ requestId: "r", lastValidBlockHeight: 30n }), /registered/);
     }
+  });
+
+  await t.test("rev-fable-pm-52 H2 (b): a wallet hand-off survives a restart; at its height it is held, never expired", () => {
+    const handedFile = path();
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(handedFile) });
+    const first = open();
+    first.register({ requestId: "w", lastValidBlockHeight: 20n, now: 1 });
+    first.markHandedToWallet("w", 2);
+
+    // Restart 1: the hand-off is on disk, so the height holds the order instead of expiring it.
+    const second = open();
+    assert.deepEqual(second.get("w")?.history.map((h) => h.note ?? null), [null, "handed to a wallet; awaiting its answer"]);
+    assert.deepEqual(second.expireStale(21n, 3), []);
+
+    // Restart 2: held with no signature, not replaceable, not polled, and the file stays readable.
+    const third = open();
+    const held = third.get("w")!;
+    assert.equal(held.state, "unknown-pending-reconciliation");
+    assert.equal(held.signature, null);
+    assert.equal(held.replaceable, false);
+    assert.deepEqual(third.inFlight(), []);
+    assert.equal(new FileOrderStore(handedFile).complete, true);
+    third.markSigned("w", "sig-w", 4);
+
+    // Restart 3: the late signature is polled, and finality decides.
+    const fourth = open();
+    assert.deepEqual(fourth.inFlight().map((order) => [order.requestId, order.signature]), [["w", "sig-w"]]);
+    assert.equal(fourth.applyChainStatus("w", REVERTED, 21n, 5).state, "failed");
+    assert.equal(new FileOrderStore(handedFile).get("w")?.state, "failed");
   });
 
   await t.test("F11/AUD-006: past its height, a submitted order is not expired, before or after a restart", () => {
@@ -429,6 +465,31 @@ test("AUD-158: invalid storage refuses reconciliation and preserves evidence", a
     assert.equal(orderRecordDefect(row("unknown-name", unknownName, "sig-unknown-name")), null);
     assert.equal(readFileSync(file, "utf8"), bytes);
 
+    // rev-fable-pm-52 H2 (b): the one held order without a signature is the hold directly after a
+    // wallet hand-off, with nothing after it.
+    const first = { state: "quoted" as const, at: 1 };
+    const handoff = { state: "quoted" as const, at: 2, note: "handed to a wallet; awaiting its answer" };
+    const hold = (at: number) => ({ state: "unknown-pending-reconciliation" as const, at });
+    const unsigned = (requestId: string, history: OrderRecord["history"]): OrderRecord => ({
+      ...quotedOnly, requestId, signature: null, state: history.at(-1)!.state, updatedAt: history.length, history,
+    });
+    const allowed: Array<[string, OrderRecord["history"]]> = [
+      ["handed", [first, handoff]],
+      ["handed-held", [first, handoff, hold(3)]],
+      ["handed-held-twice", [first, handoff, hold(3), hold(4)]],
+      ["handed-declined", [first, handoff, { state: "rejected", at: 3 }]],
+    ];
+    for (const [name, history] of allowed) assert.equal(orderRecordDefect(unsigned(name, history)), null, name);
+    const refused: Array<[string, OrderRecord["history"]]> = [
+      ["held-without-handoff", [first, hold(2)]],
+      ["held-after-other-note", [first, { ...handoff, note: "awaiting its answer" }, hold(3)]],
+      ["held-after-closing", [first, handoff, { state: "rejected", at: 3 }, hold(4)]],
+      ["closed-after-hold", [first, handoff, hold(3), { state: "rejected", at: 4 }]],
+      ["expired-after-hold", [first, handoff, hold(3), { state: "expired", at: 4 }]],
+      ["landed-after-hold", [first, handoff, hold(3), { state: "landed", at: 4 }]],
+    ];
+    for (const [name, history] of refused) assert.equal(orderRecordDefect(unsigned(name, history)), "signature", name);
+
     // The same rows are storable once they carry a signature, and a quote closed before signing needs none.
     const signedStore = new FileOrderStore(path());
     for (const state of chainStates) signedStore.save(row("signed-" + state, ["quoted", state], "sig-" + state));
@@ -561,6 +622,35 @@ test("AUD-009: legacy expiry of a submitted signature resumes reconciliation", a
     const record = after.applyChainStatus("r", { slot: 19, err: null, confirmationStatus: "finalized" }, 21n, 4);
     assert.equal(record.state, "landed");
     assert.equal(new FileOrderStore(crashed).get("r")?.state, "landed");
+  });
+
+  await t.test("rev-fable-pm-52 H2 (a): a stored rejection of a signed order resumes reconciliation", () => {
+    const legacy = path();
+    const source = new OrderReconciler();
+    source.register({ requestId: "unsigned", lastValidBlockHeight: 20n, now: 1 });
+    source.register({ requestId: "signed", lastValidBlockHeight: 20n, now: 2 });
+    const signed = source.markSigned("signed", "sig-signed", 3);
+    const unsigned = source.get("unsigned")!;
+    // What the earlier markRejected wrote for both: terminal "rejected" on a sender's refusal alone.
+    const reject = (record: OrderRecord) => ({ ...record, lastValidBlockHeight: "20", state: "rejected",
+      error: "synthetic refusal", updatedAt: 4, history: [...record.history, { state: "rejected", at: 4, note: "synthetic refusal" }] });
+    const bytes = JSON.stringify([reject(unsigned), reject(signed)]);
+    writeFileSync(legacy, bytes);
+
+    const repaired = new OrderReconciler({ persister: new FileOrderStore(legacy) });
+    // Nothing was ever signed for the first order, so its rejection stands.
+    assert.equal(repaired.get("unsigned")?.state, "rejected");
+    const held = repaired.get("signed")!;
+    assert.equal(held.state, "unknown-pending-reconciliation");
+    assert.equal(held.replaceable, false);
+    assert.equal(held.error, "synthetic refusal");
+    assert.deepEqual(held.history.map((h) => h.state), ["quoted", "signed", "rejected", "unknown-pending-reconciliation"]);
+    assert.equal(held.history.at(-1)?.note, "legacy rejection of a signed order requires reconciliation");
+    assert.deepEqual(repaired.inFlight().map((order) => order.requestId), ["signed"]);
+    // Loading changed nothing on disk; the next save writes the held row.
+    assert.equal(readFileSync(legacy, "utf8"), bytes);
+    assert.equal(repaired.applyChainStatus("signed", FINALIZED, 21n, 5).state, "landed");
+    assert.equal(new FileOrderStore(legacy).get("signed")?.state, "landed");
   });
 
   await t.test("CLAUDE-server-api-008: a row stored before the binding is kept and reconciled, bound to no key, and reported", () => {

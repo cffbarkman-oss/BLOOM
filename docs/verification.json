@@ -181,9 +181,9 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs scripts/urls-check.synthetic.test.mjs",
-      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, gate summary coverage and keyless manual lane controls pin the offline CI contract",
-      "fails": "a regression in a documentation generator, protected-region gate, workflow schema, gate summary or optional lane control"
+      "command": "node --test --test-reporter=tap --test-concurrency=4 scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-tier.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs scripts/urls-check.synthetic.test.mjs",
+      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, the two-tier classifier (fail-closed light/heavy, light gate subset, CI result rule), gate summary coverage and keyless manual lane controls pin the offline CI contract",
+      "fails": "a regression in a documentation generator, protected-region gate, workflow schema, tier classifier, gate summary or optional lane control"
     },
     {
       "command": "node scripts/migrations-check.mjs",

@@ -73,7 +73,8 @@ Without `BARK_COMMIT_SCOPE_AREAS_FILE` the commit-scope gate prints a
 notice that item areas are not checked. Outside CI, it checks them only
 when you name the runner's copy of the areas file, which must be an
 absolute path outside the worktree. On the queue host that copy is
-`/srv/bark-queue/commit-scope-areas.tsv` (see [CI](../ci.md)).
+`/srv/bark-queue/commit-scope-areas.tsv`. In CI the gate reads the same
+list from the `queue-areas` branch (see [CI](../ci.md)).
 
 Without `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE`, only the historical
 exceptions pinned in the checker apply, and a new scope exception fails.
