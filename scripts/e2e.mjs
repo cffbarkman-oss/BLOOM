@@ -252,8 +252,8 @@ record("runner+orders: snapshot to keeper fire", () => {
       index: 0,
       blockTime: 1_700_000_000,
       signature: "sig",
-      mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-      payload: { price: 2.5, baseSize: 1n, quoteSize: 2n },
+      mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", pool: "SYNTHETIC-pool-e2e",
+      payload: { price: 2.5, baseSize: 1n, quoteSize: 2n, quoteMint: "So11111111111111111111111111111111111111112" },
     },
   ]);
   const market = marketFromStore(store, "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", 1_700_000_100);
@@ -265,7 +265,7 @@ record("runner+orders: snapshot to keeper fire", () => {
     trigger: { kind: "price", op: "below", price: 3 },
     settings: { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 300 }, // exec-03: the keeper refuses a price order with no age limit
     createdAt: 1_700_000_000,
-    status: "open",
+    status: "open", quote: { quoteMint: "So11111111111111111111111111111111111111112", venue: "pumpfun", pool: "SYNTHETIC-pool-e2e" }, // exec-02: the stored trade's quote mint, venue and pool
   };
   const result = tick([order], market, emptyState());
   if (result.fired.length !== 1) throw new Error("keeper did not fire on a stored price");

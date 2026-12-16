@@ -94,6 +94,32 @@ test("subscribes to the requested accounts on open", async (t) => {
     unparsed.fail();
     assert.deepEqual(unparsedErrors, ["websocket error (host=unknown)"]);
   });
+
+  await t.test("secrets-03: a socket constructor that names the endpoint cannot leak it", () => {
+    const marker = "synthetic-ws-ctor-marker";
+    const keyed = "wss://synthetic-user:" + marker + "@example.invalid:8900/v1/" + marker + "?api-key=" + marker;
+    const urls: string[] = [];
+    const errors: Error[] = [];
+    const refused = new LogsSubscriber(["program-a"], {
+      url: keyed,
+      // Like the `ws` package or a browser: the refusal names the URL it was given.
+      socketFactory: (url) => {
+        urls.push(url);
+        throw new SyntaxError("Invalid URL: " + url);
+      },
+      onError: (error) => errors.push(error),
+    });
+    assert.throws(() => refused.connect(), (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.equal(error.message, "websocket could not be opened (host=example.invalid:8900)");
+      assert.equal(error.cause, undefined);
+      assert.ok(!inspect(error, { depth: Infinity, showHidden: true }).includes(marker));
+      return true;
+    });
+    assert.deepEqual(urls, [keyed], "the socket is still asked for the full endpoint");
+    assert.deepEqual(errors, [], "a refused socket is thrown, as before, not reported");
+    assert.equal(refused.isSubscribed, false);
+  });
 });
 
 test("emits notifications with signature, logs, error and slot", async (t) => {
