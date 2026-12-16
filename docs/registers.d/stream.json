@@ -1,0 +1,29 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/stream",
+  "path": "packages/stream",
+  "tests": 67,
+  "readmeRow": "| [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |",
+  "indexRow": "| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 67 | @bark/chart | #24 |",
+  "section": [
+    "### @bark/stream",
+    "",
+    "**Purpose:** The indexer event envelope: identity, ordering, deduplication and validation.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/stream` ([src/index.ts](../packages/stream/src/index.ts))",
+    "  - From [src/events.ts](../packages/stream/src/events.ts): `EventEnvelope`, `EventError`, `EventErrorCode`, `EventKind`, `EventOrderKey`, `EventSource`, `assertEvents`, `canonicalEventId`, `compareEvents`, `dedupe`, `eventId`, `orderEvents`, `slotGaps`, `transactionPosition`, `validateEvent`.",
+    "  - From [src/trades.ts](../packages/stream/src/trades.ts): `TradePayload`, `tradeFromEvent`, `tradesFromEvents`.",
+    "  - From [src/benchmark.ts](../packages/stream/src/benchmark.ts): `ArrivalSample`, `StreamBenchmark`, `ThroughputMeter`, `summarizeStream`.",
+    "  - From [src/backfill.ts](../packages/stream/src/backfill.ts): `BackfillBatch`, `BackfillMerge`, `BackfillOptions`, `EventEnvelopeLike`, `ReplayConflict`, `ReplayConflictError`, `SlotRange`, `mergeBackfill`, `mergeBackfillWithConflicts`, `missingSlotCount`, `planBackfill`.",
+    "  - From [src/backfill-progress.ts](../packages/stream/src/backfill-progress.ts): `BackfillProgress`.",
+    "  - From [src/backfill-run.ts](../packages/stream/src/backfill-run.ts): `BackfillRunResult`, `BackfillSink`, `runBackfill`.",
+    "  - From [src/replay-merge.ts](../packages/stream/src/replay-merge.ts): `mergeReplayOccurrence`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

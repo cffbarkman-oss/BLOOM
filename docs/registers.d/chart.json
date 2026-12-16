@@ -1,0 +1,25 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/chart",
+  "path": "packages/chart",
+  "tests": 76,
+  "readmeRow": "| [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |",
+  "indexRow": "| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 76 | @bark/launch | #11 |",
+  "section": [
+    "### @bark/chart",
+    "",
+    "**Purpose:** Candles and event markers: the data contract behind every chart surface.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/chart` ([src/index.ts](../packages/chart/src/index.ts))",
+    "  - From [src/candles.ts](../packages/chart/src/candles.ts): `Candle`, `INTERVAL_SECONDS`, `Interval`, `Trade`, `assertCandles`, `bucketStart`, `buildCandles`, `isInterval`, `mergeCandles`.",
+    "  - From [src/svg.ts](../packages/chart/src/svg.ts): `RenderOptions`, `formatPrice`, `formatTime`, `isStaticChartSvg`, `renderCandlesSvg`.",
+    "  - From [src/markers.ts](../packages/chart/src/markers.ts): `Marker`, `MarkerKind`, `feeChangeMarkers`, `launchMarker`, `markersInWindow`, `reserveMarkers`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

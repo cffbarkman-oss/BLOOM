@@ -1,0 +1,432 @@
+#!/usr/bin/env node
+/**
+ * Affected-package selection for the unit-test gate, failing closed to ALL.
+ *
+ * Lists the paths a branch changed since its merge base with --base (default origin/main),
+ * maps them to workspaces and selects every workspace and test entry that can reach a changed
+ * workspace. The selection only ever narrows the root `test` script's own entry list, so it
+ * never names a test file the full suite would not run. Not wired into CI or check-all yet.
+ *
+ * The answer is ALL (the full list) when the base or head cannot be resolved, the diff or a tree
+ * read fails, nothing changed, any changed path lies outside a workspace directory (root files,
+ * scripts/, .github/, docs/ including docs/oracles/, shared fixtures, anything unclassified),
+ * a manifest or tsconfig cannot be read, or the root test script has an entry it cannot classify.
+ *
+ * Usage: node scripts/affected.mjs [--base <rev>] [--head <rev>] [--json] [--explain]
+ *
+ * Everything is read from Git objects (head defaults to HEAD), never from the working tree, so
+ * uncommitted edits are not seen. --explain writes the node graph to standard error.
+ *
+ * See docs/affected.md for the dependency rules and their limits.
+ */
+
+import { spawnSync } from "node:child_process";
+import { posix } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const GIT_BUFFER = 1 << 30;
+// Text that can drive a test: code, manifests, JSON fixtures and shell or Python helpers.
+const SCANNED = /\.(?:[cm]?[jt]s|[jt]sx|json|py|sh)$/;
+const DIST_TEST = /^(.+)\/dist\/test\/\*\.test\.js$/;
+const SRC = "#src";
+const TESTS = "#test";
+const TEST_BYTES = "#test-files";
+const CODE_EXT = /\.(?:[cm]?[jt]s|[jt]sx)$/;
+
+class AllError extends Error {}
+const fail = reason => { throw new AllError(reason); };
+
+function git(root, args, input) {
+  const run = spawnSync("git", ["-C", root, ...args], { input, maxBuffer: GIT_BUFFER });
+  if (run.error || run.status !== 0) return undefined;
+  return run.stdout;
+}
+
+function commitOf(root, rev, label) {
+  if (typeof rev !== "string" || rev === "" || rev.startsWith("-")) fail(label + " revision missing or invalid");
+  const out = git(root, ["rev-parse", "--verify", "--quiet", "--end-of-options", rev + "^{commit}"]);
+  const sha = out?.toString("utf8").trim();
+  if (!sha || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(sha)) fail(label + " " + rev + " not found");
+  return sha;
+}
+
+/** Tracked blobs of `rev` under `paths`: path -> object id (symlinks and submodules skipped). */
+function treeBlobs(root, rev, paths) {
+  const out = git(root, ["ls-tree", "-r", "-z", "--full-tree", rev, "--", ...paths]);
+  if (out === undefined) fail("tree read failed for " + rev);
+  const blobs = Object.create(null);
+  for (const line of out.toString("utf8").split("\0")) {
+    if (!line) continue;
+    const tab = line.indexOf("\t");
+    const [mode, type, oid] = line.slice(0, tab).split(" ");
+    if (type === "blob" && mode !== "120000") blobs[line.slice(tab + 1)] = oid;
+  }
+  return blobs;
+}
+
+/** Contents of many blobs with one `git cat-file --batch`. */
+function blobTexts(root, oids) {
+  const seen = Object.create(null);
+  const unique = oids.filter(oid => !seen[oid] && (seen[oid] = true));
+  const texts = Object.create(null);
+  if (!unique.length) return texts;
+  const out = git(root, ["cat-file", "--batch", "--buffer"], unique.join("\n") + "\n");
+  if (out === undefined) fail("blob read failed");
+  let at = 0;
+  for (const oid of unique) {
+    const end = out.indexOf(10, at);
+    const header = out.subarray(at, end).toString("utf8").split(" ");
+    if (header[0] !== oid || header[1] !== "blob") fail("blob read failed for " + oid);
+    const size = Number(header[2]);
+    const body = out.subarray(end + 1, end + 1 + size);
+    // A NUL byte marks binary content, which drives no test and is not scanned.
+    texts[oid] = body.includes(0) ? "" : body.toString("utf8");
+    at = end + 1 + size + 1;
+  }
+  return texts;
+}
+
+/** The root test script's file entries, or ALL when its shape is not one plain test-runner command with a file list. */
+export function testScriptEntries(script) {
+  if (typeof script !== "string" || /[;&|<>`$()]/.test(script)) fail("root test script is not one plain test-runner command");
+  const words = script.trim().split(/\s+/);
+  const start = words.indexOf("--test");
+  if (start < 0 || words.lastIndexOf("--test") !== start) fail("root test script does not start the test runner exactly once");
+  const files = words.slice(start + 1).filter(word => !word.startsWith("-"));
+  if (!files.length) fail("root test script lists no test files");
+  return files;
+}
+
+function jsonOf(text, label) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fail(label + " is not valid JSON");
+  }
+}
+
+/**
+ * The nodes a path into project `dir` reaches, given the text after the directory name. Code
+ * outside test/ is one node, "<dir>#src". Each file under test/ is its own node, so a reference
+ * to one fixture does not pull in every test of that project. A path that stops at the project
+ * or names test/ as a whole reaches "<dir>#src" and the bytes of every test/ file
+ * ("<dir>#test-files", changed whenever any of them changes); a file that also imports modules
+ * by computed path reaches all of test/ with what it imports ("<dir>#test") instead.
+ */
+function projectTargets(dir, rest, ctx, computedImport) {
+  if (/^\/(?:dist\/)?src\//.test(rest) || /^\/(?!dist(?:[^\w.-]|$)|test(?:[^\w.-]|$))[\w.-]/.test(rest)) return [dir + SRC];
+  const file = /^\/(?:dist\/)?test\/([\w./-]*[\w-])/.exec(rest);
+  if (file) {
+    const path = dir + "/test/" + file[1];
+    const hits = ctx.testFiles[path] ? [path] : ctx.stems[path.replace(CODE_EXT, "")];
+    if (hits) return hits;
+  }
+  return [dir + SRC, dir + (computedImport ? TESTS : TEST_BYTES)];
+}
+
+// A bare "packages" or "apps" literal, a templated workspace path, an unnamed @bark/ import, a
+// templated parent path, a parent path that a concatenation completes ("../../" + name), or
+// running git, npm or npx.
+const DYNAMIC = /["'`](?:packages|apps)["'`]|\b(?:packages|apps)\/(?:["'`]|\$\{|\*)|@bark\/(?![a-z0-9])|\.\.\/\$\{|["'`](?:\.\.\/)+["'`]\s*\+|["'`](?:git|npm|npx)["'`]/;
+
+/** import() or require() of anything but a literal path (alone or in new URL(..., import.meta.url)). */
+function hasComputedImport(text) {
+  return (text.includes("import(") || text.includes("require(")) &&
+    /\b(?:import|require)\(\s*(?!["'`][^"'`$]*["'`]\s*[,)]|new URL\(\s*["'`][^"'`$]*["'`]\s*,\s*import\.meta\.url\s*\)(?:\.href)?\s*[,)])/.test(text);
+}
+
+/**
+ * What one file's text can reach: project and script nodes, and whether it reads the workspace set
+ * dynamically (global). Over-matching only widens the selection; it never narrows it.
+ */
+export function references(text, ctx) {
+  // A file that walks or names workspaces at run time (DYNAMIC) is global.
+  const dynamic = DYNAMIC.exec(text);
+  const computedImport = hasComputedImport(text);
+  const targets = [];
+  // A name is cut short when a template or concatenation follows it, or when no project has it:
+  // then it reaches every project whose name starts with it.
+  const cut = (next, exists) => !exists || /^(?:\$\{|["'`]\s*\+)/.test(next);
+  // A module specifier starts a string, or follows node_modules/ in a path.
+  if (text.includes("@bark/")) for (const match of text.matchAll(/["'`/]@bark\/([a-z0-9][a-z0-9-]*)(?=(.{0,3}))/gs)) {
+    const name = "@bark/" + match[1];
+    for (const other of cut(match[2], ctx.byName[name]) ? ctx.names.filter(item => item.startsWith(name)) : [name]) {
+      targets.push(ctx.byName[other] + SRC);
+    }
+  }
+  // `exact` lists the projects with this name; `prefixed` those whose name starts with it. A path
+  // that goes on with "/" names the project; one that goes on with "." or "_" names a file.
+  const reach = (exact, prefixed, rest, next) => {
+    if (rest === "") {
+      for (const dir of cut(next, exact.length > 0) ? prefixed : exact) targets.push(...projectTargets(dir, "", ctx, computedImport));
+    } else if (rest.startsWith("/")) for (const dir of exact) targets.push(...projectTargets(dir, rest, ctx, computedImport));
+  };
+  if (text.includes("packages/") || text.includes("apps/")) for (const match of text.matchAll(/\b(packages|apps)\/([a-z0-9][a-z0-9-]*)(?=([\w./-]*)(.{0,3}))/gs)) {
+    const dir = match[1] + "/" + match[2];
+    reach(ctx.isProject[dir] ? [dir] : [], ctx.projects.filter(item => item.startsWith(dir)), match[3], match[4]);
+  }
+  if (text.includes("../")) for (const match of text.matchAll(/\.\.\/([a-z0-9][a-z0-9-]*)(?=([\w./-]*)(.{0,3}))/gs)) {
+    reach(ctx.projects.filter(dir => posix.basename(dir) === match[1]),
+      ctx.projects.filter(dir => posix.basename(dir).startsWith(match[1])), match[2], match[3]);
+  }
+  // A string that starts with a project's folder name and goes on into it
+  // ("frontier-solana/dist/src/x.js"), as joined onto a parent path at run time.
+  if (text.includes("/")) for (const match of text.matchAll(/["'`]([a-z0-9][a-z0-9-]*)(?=(\/[\w./-]*)(.{0,3}))/gs)) {
+    const exact = ctx.projects.filter(dir => posix.basename(dir) === match[1]);
+    if (exact.length) reach(exact, [], match[2], match[3]);
+  }
+  if (text.includes("scripts/")) for (const match of text.matchAll(/(?<![\w.-])scripts\/([\w./-]*)/g)) {
+    const path = ("scripts/" + match[1]).replace(/\.+$/, "");
+    // An exact file, or every script under a directory or name prefix.
+    targets.push(...(ctx.isScript[path] ? [path] : ctx.scripts.filter(item => item.startsWith(path))));
+  }
+  return { targets, global: dynamic ? dynamic[0] : false };
+}
+
+/**
+ * Relative module and file paths, resolved against the file's own folder. In a script they may
+ * point anywhere; in a project file only targets inside the same project are taken, from the
+ * source file and from its compiled copy (paths that leave the project are left to references()).
+ */
+function relativeTargets(path, text, ctx, owner) {
+  const reached = [];
+  const computedImport = hasComputedImport(text);
+  for (const match of text.matchAll(/["'`](\.\.?\/[^"'`\s]*)["'`]/g)) {
+    const target = posix.normalize(posix.join(posix.dirname(path), match[1])).replace(/\/$/, "");
+    const dir = ctx.ownerOf(target + "/");
+    if (owner !== undefined) {
+      // Compiled code runs from <dir>/dist/<same path>, one level deeper, so a code file's path is
+      // resolved from there too ("../../test/x.json" in test/a.ts reads test/x.json).
+      // A path that stays inside dist/ names compiled output: read it as the source path.
+      const built = CODE_EXT.test(path) && posix.normalize(posix.join(posix.dirname(owner + "/dist" + path.slice(owner.length)), match[1]))
+        .replace(/\/$/, "").replace(owner + "/dist/", owner + "/");
+      for (const at of built ? [target, built] : [target]) {
+        if (ctx.ownerOf(at + "/") === owner) reached.push(...projectTargets(owner, at.slice(owner.length), ctx, computedImport));
+      }
+    } else if (ctx.isScript[target]) reached.push(target);
+    else if (dir) reached.push(...projectTargets(dir, target.slice(dir.length), ctx, computedImport));
+    // Any other folder beside or above a script is read as a whole: every script under it.
+    else if (!/\.\w+$/.test(target)) reached.push(...ctx.scripts.filter(item => target === "." || item.startsWith(target + "/")));
+  }
+  return reached;
+}
+
+/**
+ * TypeScript text without its whole-statement type-only imports and re-exports. With the repo's
+ * verbatimModuleSyntax these are the only imports the compiler erases, so they cannot change
+ * what a test runs; every other import, `import { type X }` included, is kept in the output.
+ */
+export function runtimeText(path, text) {
+  if (!/\.(?:[cm]?[jt]s|[jt]sx)$/.test(path)) return text;
+  // Comments that start a line are prose. A trailing comment after code is kept: telling it
+  // apart from "//" inside a string needs a parser, and keeping it can only widen the selection.
+  let code = text.includes("/*") ? text.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, "") : text;
+  if (code.includes("//")) code = code.replace(/^[ \t]*\/\/.*$/gm, "");
+  if (!/\.(?:[cm]?ts|tsx)$/.test(path) || !code.includes("type")) return code;
+  return code.replace(/(^|[;\n])[ \t]*(?:import|export)[ \t]+type\b[^;'"`]*?\bfrom[ \t]*(["'])[^"'`\n]*\2/g, "$1");
+}
+
+/** Select the affected workspaces and test entries. Never throws: any doubt is mode "all". */
+export function selectAffected({ root = process.cwd(), base = "origin/main", head = "HEAD", explain = false } = {}) {
+  let full = [];
+  let workspaces = [];
+  try {
+    const headSha = commitOf(root, head, "head");
+    const blobs = treeBlobs(root, headSha, ["package.json", "packages", "apps", "scripts", "docs/oracles"]);
+    if (!blobs["package.json"]) fail("root package.json missing at head");
+    const rootText = blobTexts(root, [blobs["package.json"]])[blobs["package.json"]];
+    full = testScriptEntries(jsonOf(rootText, "root package.json").scripts?.test);
+    // Same rule as scripts/counts.mjs workspaceDirectories: packages/* and apps/* with a package.json.
+    const manifests = Object.keys(blobs).filter(path => path.endsWith("/package.json")).map(path => posix.dirname(path));
+    workspaces = ["packages", "apps"].flatMap(base => manifests.filter(dir => posix.dirname(dir) === base).sort());
+    const baseSha = commitOf(root, base, "base");
+    const mergeBase = git(root, ["merge-base", baseSha, headSha])?.toString("utf8").trim();
+    if (!mergeBase) fail("no merge base between " + base + " and " + head);
+    const diff = git(root, ["diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", mergeBase, headSha, "--"]);
+    if (diff === undefined) fail("git diff failed");
+    const changedPaths = diff.toString("utf8").split("\0").filter(Boolean);
+    if (!changedPaths.length) fail("no changed paths");
+
+    // Projects: workspaces plus any other folder whose dist tests the root test script runs.
+    const projects = [...workspaces];
+    const scriptTests = [];
+    for (const entry of full) {
+      const dist = DIST_TEST.exec(entry);
+      if (dist) {
+        if (!blobs[dist[1] + "/package.json"]) fail("test entry " + entry + " has no package.json at head");
+        if (!projects.includes(dist[1])) projects.push(dist[1]);
+      } else if (entry.startsWith("scripts/") && blobs[entry] && !entry.includes("*")) scriptTests.push(entry);
+      else fail("cannot classify test entry " + entry);
+    }
+    const scripts = Object.keys(blobs).filter(path => path.startsWith("scripts/")).sort();
+    const isProject = Object.create(null);
+    const isScript = Object.create(null);
+    for (const dir of projects) isProject[dir] = true;
+    for (const path of scripts) isScript[path] = true;
+    // The project a path lies in: a project folder is two or three segments deep.
+    const ownerOf = path => {
+      const parts = path.split("/");
+      for (let depth = 2; depth < parts.length && depth <= 3; depth += 1) {
+        const dir = parts.slice(0, depth).join("/");
+        if (isProject[dir]) return dir;
+      }
+      return undefined;
+    };
+    // Every file under a project's test/ folder, and the same paths without a code extension.
+    const testFiles = Object.create(null);
+    const stems = Object.create(null);
+    const testsOf = Object.create(null);
+    for (const path of Object.keys(blobs)) {
+      const owner = ownerOf(path);
+      if (!owner || !path.startsWith(owner + "/test/")) continue;
+      testFiles[path] = true;
+      (stems[path.replace(CODE_EXT, "")] ??= []).push(path);
+      (testsOf[owner] ??= []).push(path);
+    }
+
+    const changed = [];
+    const changedNodes = [];
+    for (const path of changedPaths) {
+      const owner = workspaces.find(dir => path.startsWith(dir + "/"));
+      if (!owner) fail("changed path outside every workspace: " + path);
+      if (!changed.includes(owner)) changed.push(owner);
+      // A deleted or renamed-away test file no longer has a node: the whole test folder stands in.
+      const inTests = path.startsWith(owner + "/test/");
+      for (const node of !inTests ? [owner + SRC] : [testFiles[path] ? path : owner + TESTS, owner + TEST_BYTES]) {
+        if (!changedNodes.includes(node)) changedNodes.push(node);
+      }
+    }
+
+    const files = Object.keys(blobs).filter(path => SCANNED.test(path) && (isScript[path] || ownerOf(path)));
+    const texts = blobTexts(root, files.map(path => blobs[path]));
+    const textOf = path => texts[blobs[path]] ?? "";
+    const byName = Object.create(null);
+    for (const dir of projects) {
+      const name = jsonOf(textOf(dir + "/package.json"), dir + "/package.json").name;
+      if (typeof name !== "string" || !name) fail(dir + "/package.json has no name");
+      if (byName[name]) fail("two projects named " + name);
+      byName[name] = dir;
+    }
+    const ctx = { projects, scripts, isProject, isScript, byName, names: Object.keys(byName), testFiles, stems, ownerOf };
+
+    // deps[node] lists what a node reaches. Nodes: "<dir>" runs a project's dist tests;
+    // "<dir>#src" is the project outside test/; "<dir>#test" is all of test/; each test file
+    // and each script is a node of its own. A global node reaches every workspace.
+    const deps = Object.create(null);
+    const why = Object.create(null);
+    const projectOf = target => ownerOf(target.replace(/#.*$/, "") + "/");
+    const addEdges = (node, paths, extra, owner) => {
+      const reach = [...extra];
+      for (const path of paths) {
+        const found = references(runtimeText(path, textOf(path)), ctx);
+        if (found.global && !why[node]) why[node] = path + ": " + found.global;
+        // Code outside test/ that names its own project's files by repository path is prose
+        // (docs, scenario text); its relative imports and reads still count.
+        reach.push(...found.targets.filter(target => !(node.endsWith(SRC) && projectOf(target) === owner)),
+          ...relativeTargets(path, textOf(path), ctx, owner));
+      }
+      deps[node] = reach.filter(target => target !== node);
+    };
+    const srcFiles = Object.create(null);
+    for (const path of files) {
+      const owner = ownerOf(path);
+      // The manifest and tsconfig are read as declarations below, not scanned as text.
+      if (owner && !testFiles[path] && path !== owner + "/package.json" && path !== owner + "/tsconfig.json") (srcFiles[owner] ??= []).push(path);
+    }
+    for (const dir of projects) {
+      // The declared graph (package.json dependencies, tsconfig references) must resolve; the
+      // runtime edges themselves come from the code, where every runtime use of a workspace
+      // names it (`@bark/<name>` or a path), and a dependency used only by `import type` is erased.
+      const manifest = jsonOf(textOf(dir + "/package.json"), dir + "/package.json");
+      for (const field of ["dependencies", "peerDependencies", "optionalDependencies", "devDependencies"]) {
+        if (manifest[field] !== undefined && (typeof manifest[field] !== "object" || manifest[field] === null)) fail(dir + "/package.json " + field + " is not an object");
+      }
+      if (blobs[dir + "/tsconfig.json"]) {
+        const tsconfig = jsonOf(textOf(dir + "/tsconfig.json"), dir + "/tsconfig.json");
+        if (tsconfig.references !== undefined && !Array.isArray(tsconfig.references)) fail(dir + "/tsconfig.json references is not a list");
+        for (const reference of tsconfig.references ?? []) {
+          const target = posix.normalize(posix.join(dir, String(reference?.path ?? ""))).replace(/\/tsconfig[^/]*\.json$/, "");
+          if (!isProject[target]) fail(dir + "/tsconfig.json references " + target + ", which is not a project");
+        }
+      }
+      // Package-level fields other than dependencies (exports, imports, bin, scripts) can name files.
+      const { dependencies, devDependencies, peerDependencies, optionalDependencies, ...fields } = manifest;
+      const manifestTargets = references(JSON.stringify(fields), ctx);
+      if (manifestTargets.global) why[dir + SRC] = dir + "/package.json: " + manifestTargets.global;
+      addEdges(dir + SRC, srcFiles[dir] ?? [], manifestTargets.targets, dir);
+      const tests = testsOf[dir] ?? [];
+      for (const path of tests) {
+        if (SCANNED.test(path)) addEdges(path, [path], [dir + SRC], dir);
+        else deps[path] = [];
+      }
+      deps[dir + TESTS] = [...tests];
+      deps[dir + TEST_BYTES] = [];
+      deps[dir] = [dir + SRC, dir + TESTS];
+    }
+    // Scripts are scanned only when something reaches them.
+    const todo = [...scriptTests, ...Object.values(deps).flat().filter(target => isScript[target])];
+    while (todo.length) {
+      const path = todo.pop();
+      if (deps[path]) continue;
+      addEdges(path, [path], [], undefined);
+      for (const target of deps[path]) if (isScript[target] && !deps[target]) todo.push(target);
+    }
+
+    // Reverse-transitive closure from the changed nodes and from every global node (a global node
+    // reaches every workspace, so it and whatever reaches it are always selected). A cycle is a set
+    // of nodes that reach each other, so its members are selected together.
+    const dependents = Object.create(null);
+    for (const [node, targets] of Object.entries(deps)) {
+      for (const target of targets) (dependents[target] ??= []).push(node);
+    }
+    const selected = Object.create(null);
+    const stack = [...changedNodes, ...Object.keys(why)];
+    for (const node of stack) selected[node] = true;
+    while (stack.length) {
+      for (const node of dependents[stack.pop()] ?? []) {
+        if (!selected[node]) {
+          selected[node] = true;
+          stack.push(node);
+        }
+      }
+    }
+
+    const testGlobs = full.filter(entry => selected[DIST_TEST.exec(entry)?.[1] ?? entry]);
+    const graph = explain ? { changedNodes, globals: why, deps } : undefined;
+    if (testGlobs.length === full.length) {
+      return { mode: "all", reason: "the selection covers every test entry (changed: " + changed.join(", ") + ")", workspaces, testGlobs: full, graph };
+    }
+    return { mode: "subset", reason: "changed: " + changed.join(", "), workspaces: workspaces.filter(dir => selected[dir]), testGlobs, graph };
+  } catch (error) {
+    const reason = error instanceof AllError ? error.message : "unexpected error: " + (error instanceof Error ? error.message : String(error));
+    return { mode: "all", reason, workspaces, testGlobs: full };
+  }
+}
+
+function usage() {
+  process.stderr.write("usage: node scripts/affected.mjs [--base <rev>] [--head <rev>] [--json] [--explain]\n");
+  process.exit(2);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(posix.resolve(process.argv[1])).href) {
+  const args = process.argv.slice(2);
+  const options = { base: "origin/main", head: "HEAD" };
+  let json = false;
+  for (let at = 0; at < args.length; at += 1) {
+    if (args[at] === "--json") json = true;
+    else if (args[at] === "--explain") options.explain = true;
+    else if ((args[at] === "--base" || args[at] === "--head") && at + 1 < args.length) options[args[at].slice(2)] = args[++at];
+    else usage();
+  }
+  const result = selectAffected(options);
+  if (result.graph) {
+    process.stderr.write(JSON.stringify(result.graph, null, 1) + "\n");
+    delete result.graph;
+  }
+  if (json) process.stdout.write(JSON.stringify(result) + "\n");
+  else if (result.mode === "all") process.stdout.write("affected: ALL (" + result.reason + ")\n");
+  else {
+    process.stdout.write("affected: " + result.workspaces.length + " workspaces, " + result.testGlobs.length +
+      " test entries (" + result.reason + "): " + result.workspaces.join(" ") + "\n");
+  }
+}

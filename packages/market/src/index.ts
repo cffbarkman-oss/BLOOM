@@ -12,4 +12,6 @@ export * from "./listing-workflow.js";
 
 export * from "./candles.js";
 
+export * from "./trending.js";
+
 export { capturedAlertSourceId, type MarketAlertRead } from "./alert-observations.js";

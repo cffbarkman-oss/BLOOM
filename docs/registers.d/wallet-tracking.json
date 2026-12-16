@@ -1,0 +1,30 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/wallet-tracking",
+  "path": "packages/wallet-tracking",
+  "tests": 34,
+  "readmeRow": "| [@bark/wallet-tracking](packages/wallet-tracking) | Private, synthetic wallet observation lists and read-only activity. | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana |",
+  "indexRow": "| [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |",
+  "section": [
+    "### @bark/wallet-tracking",
+    "",
+    "**Purpose:** Private, synthetic wallet observation lists and read-only activity.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/wallet-tracking` ([src/index.ts](../packages/wallet-tracking/src/index.ts))",
+    "  - From [src/types.ts](../packages/wallet-tracking/src/types.ts): `TrackWalletInput`, `TrackedWallet`, `TrackingChain`, `TrackingPage`, `TrackingPageOptions`, `WalletActivity`, `WalletActivityPage`.",
+    "  - From [src/store.ts](../packages/wallet-tracking/src/store.ts): `WalletTrackingInputError`, `WalletTrackingStore`, `isWalletAddress`, `parseWalletTrackingFlag`, `walletTrackingReleaseStatus`.",
+    "  - From [src/alerts.ts](../packages/wallet-tracking/src/alerts.ts): `walletActivityNotificationAccess`, `walletActivityNotificationEvent`.",
+    "  - From [src/portfolio.ts](../packages/wallet-tracking/src/portfolio.ts): `PortfolioBalanceObservation`, `PortfolioCandleClose`, `PortfolioHolding`, `PortfolioPrice`, `PortfolioPriceObservation`, `PortfolioSnapshot`, `PortfolioStore`, `PortfolioStoreOptions`, `PortfolioTransferObservation`.",
+    "  - From [src/portfolio-privacy.ts](../packages/wallet-tracking/src/portfolio-privacy.ts): `portfolioPrivacyPort`.",
+    "  - From [src/portfolio-candles.ts](../packages/wallet-tracking/src/portfolio-candles.ts): `PortfolioCandleInterval`, `PortfolioCandleRequest`, `PortfolioCandleSource`, `readPortfolioCandleClose`.",
+    "  - From [src/activity-feed.ts](../packages/wallet-tracking/src/activity-feed.ts): `WalletActivityFeedItem`, `WalletActivityFeedPage`, `WalletFeedSide`, `walletActivityFeed`.",
+    "  - From [src/wallet-stats.ts](../packages/wallet-tracking/src/wallet-stats.ts): `WalletMintStats`, `WalletStats`, `WalletStatsFigures`, `WalletStatsFill`, `WalletStatsOptions`, `WalletStatsUnknownReason`, `walletStats`.",
+    "",
+    "**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (8 markers).",
+    ""
+  ]
+}

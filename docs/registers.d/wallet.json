@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/wallet",
+  "path": "packages/wallet",
+  "tests": 9,
+  "readmeRow": "| [@bark/wallet](docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | @bark/solana |",
+  "indexRow": "| [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |",
+  "section": [
+    "### @bark/wallet",
+    "",
+    "**Purpose:** Wallet Standard capability checks and wallet selection.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/wallet` ([src/index.ts](../packages/wallet/src/index.ts))",
+    "  - From [src/standard.ts](../packages/wallet/src/standard.ts): `Compatibility`, `REQUIRED_FEATURES`, `WalletAccount`, `WalletCapabilities`, `WalletError`, `WalletErrorCode`, `checkCompatibility`, `selectWallet`, `validateWallet`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

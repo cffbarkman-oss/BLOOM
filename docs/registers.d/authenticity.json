@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/authenticity",
+  "path": "packages/authenticity",
+  "tests": 8,
+  "readmeRow": "| [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |",
+  "indexRow": "| [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |",
+  "section": [
+    "### @bark/authenticity",
+    "",
+    "**Purpose:** Creator-signed authenticity claims: canonical message, ed25519 verify, staleness.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/authenticity` ([src/index.ts](../packages/authenticity/src/index.ts))",
+    "  - From [src/claims.ts](../packages/authenticity/src/claims.ts): `ClaimFailure`, `CreatorClaim`, `Verification`, `claimMessage`, `signClaim`, `verifyClaim`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

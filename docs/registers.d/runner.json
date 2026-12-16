@@ -1,0 +1,26 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/runner",
+  "path": "packages/runner",
+  "tests": 89,
+  "readmeRow": "| [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage |",
+  "indexRow": "| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 89 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |",
+  "section": [
+    "### @bark/runner",
+    "",
+    "**Purpose:** Single-process runner: index to a file store, compose a token page from it.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/runner` ([src/index.ts](../packages/runner/src/index.ts))",
+    "  - From [src/store.ts](../packages/runner/src/store.ts): `AppendResult`, `CandleHistoryPage`, `DecodeFailure`, `EventStoreTelemetry`, `FileEventStore`, `HistoryGap`, `HistoryGapReason`, `HistoryPage`, `HistoryStatus`, `MAX_HISTORY_ITEMS`, `TradeObservationSummary`, `UnknownInterval`.",
+    "  - From [src/runner.ts](../packages/runner/src/runner.ts): `FetchHistoryGap`, `HistoryBatch`, `PageInputs`, `RunOptions`, `RunResult`, `decodeAttemptLimit`, `fetchEvidence`, `pageFromHistory`, `pageFromStore`, `prepareRun`, `runOnce`, `unknownFetchGap`.",
+    "  - From [src/scheduler.ts](../packages/runner/src/scheduler.ts): `SchedulerBatch`, `SchedulerHandle`, `SchedulerOptions`, `SchedulerStatus`, `startScheduler`.",
+    "  - From [src/market.ts](../packages/runner/src/market.ts): `MarketSnapshot`, `marketFromStore`.",
+    "",
+    "**Frontier stubs / TODOs:** [F17: Disposition of AUD-016 scope violation](handoff/wave2-14-integrate-wave1-and-audit.md#f17-kept-for-frontier-review) (2 markers).",
+    ""
+  ]
+}
