@@ -279,18 +279,19 @@ export class OrderReconciler {
   }
 
   /**
-   * "Don't retry" holds more than the one order (rev12-w-008). While an order is outcome-unknown, no
-   * other order for the same payer and destination is signed or handed to a wallet. Orders without
-   * recovery terms name neither, so they are not compared. A replacement also waits on the order it
-   * replaces: once a chain status contradicts that release (rev12-w-007), it may have executed.
+   * "Don't retry" holds more than the one order (rev12-w-008). While an order is outcome-unknown, or
+   * a chain status contradicted its absence release and no finalized status has decided it yet
+   * (rev12-w-007), no other order for the same payer and destination is signed, handed to a wallet or
+   * sent. Orders without recovery terms name neither, so they are not compared. A replacement also
+   * waits on the order it replaces: once a chain status contradicts that release, it may have executed.
    */
   private requireNoHold(record: OrderRecord): void {
     const terms = record.recoveryTerms;
     for (const other of this.orders.values()) {
-      if (terms && other.requestId !== record.requestId && other.state === "unknown-pending-reconciliation" &&
-          other.recoveryTerms?.payer === terms.payer && other.recoveryTerms.destination === terms.destination) {
-        throw new OrderStateError(UNKNOWN_MESSAGE);
-      }
+      if (!terms || other.requestId === record.requestId || other.recoveryTerms?.payer !== terms.payer ||
+          other.recoveryTerms.destination !== terms.destination) continue;
+      if (other.state === "unknown-pending-reconciliation") throw new OrderStateError(UNKNOWN_MESSAGE);
+      if (other.contradiction !== undefined && !isTerminal(other.state)) throw new OrderStateError(CONTRADICTION_MESSAGE);
     }
     if (record.replaces && this.get(record.replaces.requestId)?.state !== "reconciled-absent") {
       throw new OrderStateError("replaced order is no longer released as absent: " + record.requestId);
@@ -410,12 +411,18 @@ export class OrderReconciler {
         "signature recorded after the wallet hand-off; awaiting reconciliation", { signature });
     }
     // A wallet's answer to a hand-off is recorded even under a hold: the hold was checked at the
-    // hand-off, and the signature names a transaction that already exists.
+    // hand-off, and the signature names a transaction that already exists. It is checked again
+    // before the send (markSubmitted).
     if (record && !handedToWallet(record)) this.requireNoHold(record);
     return this.transition(requestId, "signed", now, undefined, { signature });
   }
 
-  /** The signed transaction was handed to an RPC or a sender. */
+  /**
+   * The signed transaction was handed to an RPC or a sender. Under a hold (requireNoHold) this is
+   * refused, so a caller that records it before the hand-off does not send. A send already made is
+   * not lost: the order stays signed and, at its height, is held as unknown-pending-reconciliation
+   * like any send that was never recorded.
+   */
   markSubmitted(requestId: string, now = Date.now()): OrderRecord {
     const record = this.get(requestId);
     if (record === null) {
@@ -424,6 +431,7 @@ export class OrderReconciler {
     if (record.state !== "signed") {
       throw new OrderStateError("Can only submit a signed order: " + requestId);
     }
+    this.requireNoHold(this.orders.get(requestId)!);
     return this.transition(requestId, "submitted", now);
   }
 
