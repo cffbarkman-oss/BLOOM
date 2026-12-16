@@ -14,6 +14,9 @@
  *
  * A delta of the wrong sign (the input mint grew, or the output mint shrank) is an anomaly: it is
  * reported as such, never folded into "empty" or a fill (CLAUDE-execution-012).
+ *
+ * Inputs it cannot vouch for are refused with a SettlementError, never read as zero: a minOut or
+ * inAmount that is not a positive bigint, and a delta that is not a bigint (rev-fable-pm-52 M1).
  */
 
 export interface SwapIntent {
@@ -70,6 +73,15 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
   // A minimum of zero or less guarantees nothing, so every debit would count as a fill.
   if (typeof intent.minOut !== "bigint" || intent.minOut <= 0n) {
     throw new SettlementError("minOut must be a positive amount of base units");
+  }
+  // Without the agreed input there is nothing to hold the debit against: a missing or zero inAmount
+  // would turn off the excess-input and partial checks and report any debit as a fill.
+  if (typeof intent.inAmount !== "bigint" || intent.inAmount <= 0n) {
+    throw new SettlementError("inAmount must be a positive amount of base units");
+  }
+  // A missing balance observation is unknown, not an observed zero (rev-fable-pm-52 M1).
+  if (!observed || typeof observed.inputDelta !== "bigint" || typeof observed.outputDelta !== "bigint") {
+    throw new SettlementError("observed deltas must be signed amounts of base units");
   }
   const received = observed.outputDelta > 0n ? observed.outputDelta : 0n;
   const spent = observed.inputDelta < 0n ? -observed.inputDelta : 0n;
