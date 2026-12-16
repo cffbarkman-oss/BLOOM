@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { it, test } from "node:test";
+import { ClaimLedger } from "../src/claims.js";
 import {
-  BOUNDS,
-  LAMPORTS_PER_SOL,
+  BOUNDS, LAMPORTS_PER_SOL,
   assertLaunchConfig,
   validateLaunchConfig,
   type LaunchConfig,
@@ -26,7 +26,7 @@ function config(overrides: Partial<LaunchConfig> = {}): LaunchConfig {
 
 process.env.BARK_FRONTIER_PROFILE = "test";
 
-test("a sane configuration validates", () => {
+test("a sane configuration validates", async (t) => {
   assert.deepEqual(validateLaunchConfig(config()), []);
   // A 0% rate is accepted wherever a rate above 0% is (owner picks N6 and F1 B, 8 Dec 2026): every
   // fee at 0, each fee alone at 0, on every venue, with a schedule that states 0%.
@@ -58,6 +58,42 @@ test("a sane configuration validates", () => {
     assert.equal(isMonotonic(feeSchedule), true);
   }
   assert.deepEqual(scheduleTable(zeroSchedules[2]!).map((row) => row.feeBps), [500, 450, 400, 350, 300, 250, 200, 150, 100, 50, 0]);
+
+  // Owner pick F1 B (8 Dec 2026): 0% is the default in every profile. research-01 launch F7/S8 asked for one
+  // explicit launch with every rate at 0 and a 0% schedule, taken through validation, the schedule preview,
+  // the live split, the unapproved candidate split and the claim ledger. It sits here, not in the pinned
+  // sum test, which the zero-fee plan keeps unchanged when splitFee is retired (Z06, zf-05).
+  await t.test("an all-zero-rate launch validates, previews 0% and charges, splits or accrues nothing at all", () => {
+    const allZero = config({ protocolFeeBps: 0, creatorFeeBps: 0, referralFeeBps: 0, feeSchedule: { mode: "fixed", cliffBps: 0, floorBps: 0, periods: 0 } });
+    assert.deepEqual(validateLaunchConfig(allZero), []);
+    assert.doesNotThrow(() => assertLaunchConfig(allZero));
+    assert.equal(totalPlatformFeeBps(allZero), 0);
+    assert.deepEqual(scheduleTable(allZero.feeSchedule), [{ period: 0, feeBps: 0 }]);
+    assert.equal(feeAtPeriod(allZero.feeSchedule, 0), 0);
+    assert.equal(feeAtPeriod(allZero.feeSchedule, 1_000), 0);
+    const ledger = new ClaimLedger();
+    ledger.setPolicy("creator", { claimer: "synthetic-creator", permissionless: true, canonicalDestination: "synthetic-creator-account" });
+    const draw = seededDraw(0x1a_0c_00n);
+    const largest = (1n << 64n) - 1n;
+    const fees = [...Array.from({ length: 10_001 }, (_, i) => BigInt(i)), (1n << 53n) + 1n, largest - 1n, largest,
+      ...Array.from({ length: 200 }, () => draw(largest + 1n))];
+    for (const fee of fees) {
+      const split = splitFee(fee, allZero);
+      assert.deepEqual(split, { gross: 0n, protocol: 0n, creator: 0n, referral: 0n, dust: 0n }, fee.toString());
+      assert.deepEqual(candidateNotionalSplit({ tradeNotional: fee }, allZero),
+        { gross: 0n, protocol: 0n, creator: 0n, referral: 0n, disclosedResidual: 0n }, fee.toString());
+      ledger.accrue("protocol", split.protocol);
+      ledger.accrue("creator", split.creator);
+      ledger.accrue("referral", split.referral);
+    }
+    assert.equal(fees.length, 10_204);
+    assert.equal(ledger.total(), 0n);
+    assert.deepEqual(ledger.claim("creator", "synthetic-bot", "synthetic-creator-account"), { ok: false, reason: "non-positive-amount" });
+    // Nothing accrued, so no bucket's owner is fixed: the protocol and referral owners can still be declared.
+    for (const leg of ["protocol", "referral"] as const) {
+      assert.doesNotThrow(() => ledger.setPolicy(leg, { claimer: "synthetic-" + leg, permissionless: false, canonicalDestination: "synthetic-" + leg + "-account" }));
+    }
+  });
 });
 
 test("bounds reject the configurations that make a launch unfair", () => {
@@ -119,12 +155,35 @@ test("bounds reject the configurations that make a launch unfair", () => {
   assert.throws(() => assertLaunchConfig(config({ migration: "evil" as LaunchConfig["migration"] })), /migration-venue-unknown/);
 });
 
-test("fees cannot exceed the ceiling or go negative", () => {
+test("fees cannot exceed the ceiling or go negative", async (t) => {
   const greedy = config({ protocolFeeBps: 400, creatorFeeBps: 400, referralFeeBps: 400 });
   assert.ok(validateLaunchConfig(greedy).some((e) => e.code === "fee-bps-sum-too-high"));
   assert.ok(
     validateLaunchConfig(config({ referralFeeBps: -1 })).some((e) => e.code === "fee-bps-negative"),
   );
+
+  // characterization, not qualification: research-01 launch F7/S8. splitFee does not validate its
+  // configuration; validateLaunchConfig is the guard. A non-integral rate that skipped it is refused by the
+  // bigint conversion with a RangeError, on a fee of 0 too, and is never rounded to a nearby rate. A bigint
+  // rate passes the conversion, so splitFee splits with it while validation refuses the same configuration.
+  await t.test("characterization: validation names non-integral rates and splitFee never rounds them", () => {
+    const nonIntegral: Partial<LaunchConfig>[] = [{ creatorFeeBps: 12.5 }, { referralFeeBps: NaN }, { protocolFeeBps: 0.5 },
+      { protocolFeeBps: -0.5 }, { creatorFeeBps: Infinity }, { referralFeeBps: -Infinity }, { protocolFeeBps: NaN }];
+    for (const overrides of nonIntegral) {
+      const cfg = config(overrides);
+      const label = JSON.stringify(overrides) + " " + String(Object.values(overrides)[0]);
+      assert.ok(validateLaunchConfig(cfg).some((e) => e.code === "fee-bps-invalid"), label);
+      assert.throws(() => assertLaunchConfig(cfg), /fee-bps-invalid/, label);
+      for (const fee of [0n, 1n, 1_000n, 10_000n]) {
+        assert.throws(() => splitFee(fee, cfg), RangeError, label);
+      }
+      assert.throws(() => candidateNotionalSplit({ tradeNotional: 1_000n }, cfg), /fee-bps-invalid/, label);
+    }
+    const bigintRate = config({ protocolFeeBps: 95n as unknown as number });
+    assert.deepEqual(validateLaunchConfig(bigintRate).map((e) => e.code), ["fee-bps-invalid"]);
+    assert.deepEqual(splitFee(1_000n, bigintRate), splitFee(1_000n, config()));
+    assert.deepEqual(splitFee(1_000n, bigintRate), { gross: 1_000n, protocol: 996n, creator: 3n, referral: 1n, dust: 987n });
+  });
 });
 
 test("a fixed schedule never moves", () => {
@@ -181,16 +240,84 @@ test("an exponential schedule needs a floor to converge on", () => {
   assert.ok(validateLaunchConfig(exp).some((e) => e.code === "schedule-exponential-needs-floor"));
 });
 
-test("fee splitting is exact for awkward amounts", () => {
+test("fee splitting is exact for awkward amounts", async (t) => {
   const cfg = config();
   for (const gross of [0n, 1n, 7n, 999n, 1_000_003n, 123_456_789n]) {
     const split = splitFee(gross, cfg);
     assert.doesNotThrow(() => assertSplitBalances(split));
     assert.equal(split.protocol + split.creator + split.referral, gross);
   }
+
+  // research-01 launch F7/S8: generated valid rate tuples and fees, not only the examples above. Every
+  // expected value is an inequality or an identity on the inputs, not the expressions splitFee uses:
+  // a floored share s of rate b on a fee g satisfies s * 10,000 <= g * b < (s + 1) * 10,000, and the dust is
+  // what the floors leave, dust * 10,000 = g * (10,000 - total rate) + the three remainders mod 10,000.
+  await t.test("generated valid rates and fees conserve every lamport and keep the dust identity", () => {
+    const BPS = 10_000n;
+    const draw = seededDraw(0x1a_0c_02n);
+    const rate = () => (draw(4n) === 0n ? [0, 1, 499, 500][Number(draw(4n))]! : Number(draw(501n)));
+    // [protocol, creator, referral] in basis points: the edges first, then generated tuples.
+    const tuples: [number, number, number][] = [[0, 0, 0], [0, 500, 500], [500, 500, 0], [500, 0, 500], [1, 0, 0], [0, 1, 0],
+      [0, 0, 1], [95, 30, 10], [0, 30, 10], [1, 500, 499], [334, 333, 333]];
+    while (tuples.length < 160) {
+      const tuple: [number, number, number] = [draw(5n) === 0n ? 0 : rate(), rate(), rate()];
+      if (tuple[0] + tuple[1] + tuple[2] <= BOUNDS.maxTotalFeeBps) tuples.push(tuple);
+    }
+    const largest = (1n << 64n) - 1n;
+    const grosses = Array.from({ length: 1_001 }, (_, i) => BigInt(i));
+    for (let k = 1n; k <= 5n; k++) grosses.push(k * BPS - 1n, k * BPS, k * BPS + 1n);
+    grosses.push((1n << 53n) - 1n, 1n << 53n, (1n << 53n) + 1n, largest - 1n, largest);
+    for (let i = 0; i < 100; i++) grosses.push(draw(1_000_000n), draw(largest + 1n));
+    const within = (share: bigint, product: bigint) => share * BPS <= product && product < (share + 1n) * BPS;
+    let paid = 0;
+    let zeroProtocol = 0;
+    for (const [protocolFeeBps, creatorFeeBps, referralFeeBps] of tuples) {
+      const cfg = config({ protocolFeeBps, creatorFeeBps, referralFeeBps });
+      const label = String(protocolFeeBps) + "/" + String(creatorFeeBps) + "/" + String(referralFeeBps) + " bps";
+      // The generator makes only configurations the launch validator accepts.
+      assert.deepEqual(validateLaunchConfig(cfg), [], label);
+      const total = protocolFeeBps + creatorFeeBps + referralFeeBps;
+      assert.equal(totalPlatformFeeBps(cfg), total, label);
+      const [p, c, r] = [BigInt(protocolFeeBps), BigInt(creatorFeeBps), BigInt(referralFeeBps)];
+      for (const gross of grosses) {
+        const split = splitFee(gross, cfg);
+        const at = label + " fee " + gross.toString();
+        assert.ok(within(split.creator, gross * c), at);
+        assert.ok(within(split.referral, gross * r), at);
+        assert.doesNotThrow(() => assertSplitBalances(split), at);
+        if (protocolFeeBps > 0) {
+          // Above 0% the whole fee passed in is charged and divided, the dust going to the protocol.
+          assert.equal(split.gross, gross, at);
+          assert.equal(split.protocol + split.creator + split.referral, gross, at);
+          assert.ok(within(split.protocol - split.dust, gross * p), at);
+          assert.equal(split.dust * BPS, gross * (BPS - BigInt(total)) + (gross * p) % BPS + (gross * c) % BPS + (gross * r) % BPS, at);
+        } else {
+          // At 0% (owner decision, 10 Dec 2026) only the floored creator and referral legs are charged;
+          // what is left is not charged, by the same identity without a protocol leg.
+          assert.equal(split.protocol, 0n, at);
+          assert.equal(split.dust, 0n, at);
+          assert.equal(split.gross, split.creator + split.referral, at);
+          assert.equal((gross - split.gross) * BPS, gross * (BPS - BigInt(total)) + (gross * c) % BPS + (gross * r) % BPS, at);
+        }
+      }
+      // A fee one lamport larger never lowers the creator or referral share and raises each by at most 1.
+      let previous = splitFee(0n, cfg);
+      for (let gross = 1n; gross <= 1_000n; gross++) {
+        const split = splitFee(gross, cfg);
+        assert.ok(split.creator - previous.creator >= 0n && split.creator - previous.creator <= 1n, label);
+        assert.ok(split.referral - previous.referral >= 0n && split.referral - previous.referral <= 1n, label);
+        previous = split;
+      }
+      if (protocolFeeBps > 0) paid++;
+      else zeroProtocol++;
+    }
+    // Both branches of splitFee are exercised by many tuples.
+    assert.equal(paid + zeroProtocol, 160);
+    assert.ok(paid >= 100 && zeroProtocol >= 20, String(paid) + " paid, " + String(zeroProtocol) + " at 0%");
+  });
 });
 
-test("rounding dust is assigned to the protocol, never lost", () => {
+test("rounding dust is assigned to the protocol, never lost", async (t) => {
   // A protocol rate above 0%. At 0% the protocol takes nothing (owner decision, 10 Dec 2026; tests below).
   const cfg = config({ protocolFeeBps: 1, creatorFeeBps: 33, referralFeeBps: 33 });
   const split = splitFee(101n, cfg);
@@ -198,6 +325,95 @@ test("rounding dust is assigned to the protocol, never lost", () => {
   assert.equal(split.referral, 0n);
   assert.equal(split.protocol, 101n);
   assert.equal(split.dust, 101n);
+
+  // research-01 launch F7/S8: repeated accrual and claims. Every leg of every split is accrued into a claim
+  // ledger (synthetic owners) and claimed back in random parts. After every step each bucket's balance plus
+  // what was claimed from it equals what was charged into it, and nothing is left once all is claimed.
+  const legs = ["protocol", "creator", "referral"] as const;
+  const rateSets = [[95, 30, 10], [1, 33, 33], [500, 500, 0], [1, 0, 0], [0, 30, 10], [0, 500, 500], [0, 0, 0]] as const;
+  await t.test("repeated splits accrued and claimed in parts conserve every lamport", () => {
+    const draw = seededDraw(0x1a_0c_03n);
+    for (const [protocolFeeBps, creatorFeeBps, referralFeeBps] of rateSets) {
+      const cfg = config({ protocolFeeBps, creatorFeeBps, referralFeeBps });
+      const label = String(protocolFeeBps) + "/" + String(creatorFeeBps) + "/" + String(referralFeeBps) + " bps";
+      const ledger = new ClaimLedger();
+      for (const leg of legs) {
+        ledger.setPolicy(leg, { claimer: "synthetic-" + leg, permissionless: false, canonicalDestination: "synthetic-" + leg + "-account" });
+      }
+      const charged = { protocol: 0n, creator: 0n, referral: 0n };
+      const claimed = { protocol: 0n, creator: 0n, referral: 0n };
+      let feesPassedIn = 0n;
+      let chargedTotal = 0n;
+      for (let step = 0; step < 500; step++) {
+        const fee = step % 50 === 0 ? draw(1n << 64n) : draw(20_000n);
+        const split = splitFee(fee, cfg);
+        feesPassedIn += fee;
+        chargedTotal += split.gross;
+        for (const leg of legs) {
+          ledger.accrue(leg, split[leg]);
+          charged[leg] += split[leg];
+        }
+        if (draw(3n) === 0n) {
+          const leg = legs[Number(draw(3n))]!;
+          const available = ledger.balance(leg);
+          const result = ledger.claim(leg, "synthetic-" + leg, "synthetic-" + leg + "-account", available === 0n ? undefined : 1n + draw(available));
+          if (available === 0n) {
+            assert.deepEqual(result, { ok: false, reason: "non-positive-amount" }, label);
+          } else {
+            assert.ok(result.ok && result.amount > 0n && result.amount <= available, label);
+            claimed[leg] += result.amount;
+          }
+        }
+        for (const leg of legs) assert.equal(ledger.balance(leg) + claimed[leg], charged[leg], label + " " + leg);
+        assert.equal(ledger.total() + claimed.protocol + claimed.creator + claimed.referral, chargedTotal, label);
+      }
+      if (protocolFeeBps > 0) {
+        // Above 0% every fee passed in is charged in full.
+        assert.equal(chargedTotal, feesPassedIn, label);
+      } else {
+        // At 0% the protocol bucket never receives anything and less than the fees passed in is charged.
+        assert.equal(charged.protocol, 0n, label);
+        assert.deepEqual(ledger.claim("protocol", "synthetic-protocol", "synthetic-protocol-account"), { ok: false, reason: "non-positive-amount" });
+        assert.ok(chargedTotal <= feesPassedIn, label);
+      }
+      for (const leg of legs) {
+        const rest = ledger.balance(leg);
+        if (rest > 0n) assert.deepEqual(ledger.claim(leg, "synthetic-" + leg, "synthetic-" + leg + "-account"), { ok: true, amount: rest });
+        claimed[leg] += rest;
+      }
+      assert.equal(ledger.total(), 0n, label);
+      assert.deepEqual(claimed, charged, label);
+    }
+  });
+
+  // Charging n trades one by one instead of their summed fee once: each floored creator or referral leg can
+  // only lose its fraction, under 1 per trade, so the n legs together get between 0 and n - 1 less. Above 0%
+  // that difference is dust and goes to the protocol; at 0% it is not charged at all.
+  await t.test("n trades split one by one move each leg by under n units against one split of their sum", () => {
+    const draw = seededDraw(0x1a_0c_05n);
+    for (const [protocolFeeBps, creatorFeeBps, referralFeeBps] of rateSets) {
+      const cfg = config({ protocolFeeBps, creatorFeeBps, referralFeeBps });
+      for (let run = 0; run < 200; run++) {
+        const n = 1n + draw(40n);
+        const fees = Array.from({ length: Number(n) }, () => (run % 4 === 0 ? draw(1n << 60n) : draw(30_000n)));
+        const parts = fees.map((fee) => splitFee(fee, cfg));
+        const once = splitFee(fees.reduce((sum, fee) => sum + fee, 0n), cfg);
+        const sum = (leg: "gross" | "protocol" | "creator" | "referral") => parts.reduce((total, part) => total + part[leg], 0n);
+        const creatorLoss = once.creator - sum("creator");
+        const referralLoss = once.referral - sum("referral");
+        const label = String(protocolFeeBps) + "/" + String(creatorFeeBps) + "/" + String(referralFeeBps) + " bps, " + n.toString() + " trades";
+        assert.ok(creatorLoss >= 0n && creatorLoss <= n - 1n, label);
+        assert.ok(referralLoss >= 0n && referralLoss <= n - 1n, label);
+        if (protocolFeeBps > 0) {
+          assert.equal(sum("gross"), once.gross, label);
+          assert.equal(sum("protocol") - once.protocol, creatorLoss + referralLoss, label);
+        } else {
+          assert.equal(sum("protocol"), 0n, label);
+          assert.equal(once.gross - sum("gross"), creatorLoss + referralLoss, label);
+        }
+      }
+    }
+  });
 });
 
 test("total platform fee is the sum of the three takes", () => {
@@ -418,3 +634,14 @@ test("a protocol rate that converts to zero is a 0% protocol rate", () => {
       { gross: 4n, protocol: 0n, creator: 3n, referral: 1n, dust: 0n });
   }
 });
+
+// A seeded 64-bit linear congruential generator, so every generated case is the same on every run. One
+// draw joins the high 32 bits of two steps, so draws below 2^64 reach the whole range.
+function seededDraw(start: bigint): (bound: bigint) => bigint {
+  let seed = start;
+  const step = () => {
+    seed = (seed * 6_364_136_223_846_793_005n + 1_442_695_040_888_963_407n) & ((1n << 64n) - 1n);
+    return seed >> 32n;
+  };
+  return (bound) => ((step() << 32n) | step()) % bound;
+}
