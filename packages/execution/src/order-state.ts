@@ -65,8 +65,8 @@ export interface OrderRecord {
   /** Finalized bank and inclusive history coverage used for the absence decision. */
   absence?: { slot: number; blockHeight: string; historyFromSlot: number };
   consentReceipt?: { consentId: string; currentCost: string; expiresAt: number };
-  /** A chain status for the signature found after the absence release: an incident (rev12-w-007).
-   * `replacement` names the order that used this order's consent, if one did. Never cleared. */
+  /** A chain status for the signature found after the absence release: an incident (rev12-w-007). `replacement`: this
+   * order's replacement, or else an order for its payer and destination made after the release (t253u). Never cleared. */
   contradiction?: { slot: number; commitment: "processed" | "confirmed" | "finalized"; at: number; replacement: string | null };
   /** The released order whose consent receipt this order used, once, as its replacement (rev12-w-008). */
   replaces?: { requestId: string; consentId: string };
@@ -86,8 +86,8 @@ export interface OrderRecord {
 
 export interface QuoteInput {
   recoveryTerms?: RecoveryTerms;
-  /** Registers a replacement for an order released by the absence proofs. It uses that order's
-   * consent receipt once, before it runs out, at the consented quantity and cost (rev12-w-008/009). */
+  /** Registers a replacement for an order released by the absence proofs (required: see register). It uses that
+   * order's consent receipt before it runs out, at the consented quantity and cost (rev12-w-008/009). */
   replaces?: { requestId: string; consentId: string; currentCost: bigint };
   requestId: string;
   principal?: string;
@@ -226,6 +226,14 @@ export class OrderReconciler {
    * `principal` is the id of the authenticated API key that creates the order; only that key can
    * read the order through the API. Without one the order is bound to no key (null) and no key can
    * read it. It is set here once and no transition changes it. The rule is in order-record.ts.
+   *
+   * Fresh consent is mandatory (owner decision 6 Dec 2026 #7; t253u of 16 Dec 2026). While an order
+   * released by the absence proofs stands and no replacement has used its consent, an order with
+   * recovery terms for the same payer and destination is registered only as a replacement
+   * (QuoteInput.replaces). Any other is refused with FreshConsentRequiredError, so it never exists to
+   * be signed or handed to a wallet. Once a replacement has used the consent, a later order is a new
+   * order and only the holds apply (requireNoHold). An order without recovery terms names no payer or
+   * destination, so it is not compared, as in requireNoHold.
    */
   register(input: QuoteInput): OrderRecord {
     if (this.orders.has(input.requestId)) {
@@ -241,6 +249,7 @@ export class OrderReconciler {
     const now = input.now ?? Date.now();
     const replaces = input.replaces;
     if (replaces !== undefined) this.requireConsent(replaces, terms, now);
+    else if (terms !== undefined) this.requireNoOpenRelease(terms);
     const record: OrderRecord = {
       requestId: input.requestId,
       principal: input.principal ?? null,
@@ -259,10 +268,10 @@ export class OrderReconciler {
   }
 
   /**
-   * A replacement uses the consent receipt of the order it replaces (rev12-w-008): once, before the
-   * receipt runs out, while that order is still released as absent, for the same payer, destination
-   * and remaining quantity, and at the consented cost (rev12-w-009). A quote at any other cost needs
-   * its own priced review.
+   * A replacement uses the consent receipt of the order it replaces (rev12-w-008): before the receipt
+   * runs out, while that order is still released as absent, for the same payer, destination and
+   * remaining quantity, and at the consented cost (rev12-w-009). A quote at any other cost needs its
+   * own priced review. While another replacement holds the consent (holder), none is registered beside it.
    */
   private requireConsent(replaces: NonNullable<QuoteInput["replaces"]>, terms: RecoveryTerms | undefined, now: number): void {
     const original = typeof replaces?.requestId === "string" ? this.orders.get(replaces.requestId) : undefined;
@@ -273,9 +282,46 @@ export class OrderReconciler {
         receipt.currentCost !== replaces.currentCost.toString() || !(now < receipt.expiresAt) ||
         before.payer !== terms.payer || before.destination !== terms.destination ||
         before.remainingQuantity !== terms.remainingQuantity.toString() ||
-        [...this.orders.values()].some(other => other.replaces?.consentId === receipt.consentId)) {
-      throw new OrderStateError("fresh consent required");
+        this.holder(original.requestId, true) !== undefined) {
+      throw new FreshConsentRequiredError("fresh consent required");
     }
+  }
+
+  /**
+   * The order released by the absence proofs is followed only by its replacement (t253u): while such an
+   * order for this payer and destination stands (no chain status has contradicted the release) and no
+   * replacement has used its consent, a new order without `replaces` is refused.
+   */
+  private requireNoOpenRelease(terms: RecoveryTerms): void {
+    for (const other of this.orders.values()) {
+      if (other.recoveryTerms?.payer === terms.payer && other.recoveryTerms.destination === terms.destination &&
+          other.absence !== undefined && other.contradiction === undefined && this.holder(other.requestId, false) === undefined) {
+        throw new FreshConsentRequiredError(
+          "fresh consent required: an order for this payer and destination was released as absent; register its replacement");
+      }
+    }
+  }
+
+  /**
+   * The replacement that holds a released order's consent (t253u). A replacement uses the consent once it is
+   * signed or handed to a wallet. With `open`, one still quoted holds it too, so that no second replacement
+   * is registered beside it. One that closed unsigned (it expired, or was refused before any hand-off) never
+   * used it: the receipt stays available for one new replacement while it lasts (probe P5).
+   */
+  private holder(requestId: string, open: boolean): OrderRecord | undefined {
+    for (const other of this.orders.values()) {
+      if (other.replaces?.requestId === requestId &&
+          (other.signature !== null || handedToWallet(other) || (open && other.state === "quoted"))) return other;
+    }
+    return undefined;
+  }
+
+  /** A released order takes a new priced review while it has no consent receipt, or once that receipt ran out
+   * with no replacement holding it (t253u, probe P5). Without this, a consent left to lapse would refuse
+   * every later order for the same payer and destination for good. */
+  private reviewable(record: OrderRecord, now: number): boolean {
+    const receipt = record.consentReceipt;
+    return receipt === undefined || (!(now < receipt.expiresAt) && this.holder(record.requestId, true) === undefined);
   }
 
   /**
@@ -284,6 +330,7 @@ export class OrderReconciler {
    * (rev12-w-007), no other order for the same payer and destination is signed, handed to a wallet or
    * sent. Orders without recovery terms name neither, so they are not compared. A replacement also
    * waits on the order it replaces: once a chain status contradicts that release, it may have executed.
+   * So does the order an incident names as the replacement without `replaces` (t253u, contradict).
    */
   private requireNoHold(record: OrderRecord): void {
     const terms = record.recoveryTerms;
@@ -292,6 +339,9 @@ export class OrderReconciler {
           other.recoveryTerms.destination !== terms.destination) continue;
       if (other.state === "unknown-pending-reconciliation") throw new OrderStateError(UNKNOWN_MESSAGE);
       if (other.contradiction !== undefined && !isTerminal(other.state)) throw new OrderStateError(CONTRADICTION_MESSAGE);
+      if (other.contradiction?.replacement === record.requestId) {
+        throw new OrderStateError("replaced order is no longer released as absent: " + record.requestId);
+      }
     }
     if (record.replaces && this.get(record.replaces.requestId)?.state !== "reconciled-absent") {
       throw new OrderStateError("replaced order is no longer released as absent: " + record.requestId);
@@ -526,16 +576,31 @@ export class OrderReconciler {
    * takes the state the status shows (pending until a finalized status) and keeps its absence receipt
    * and any consent receipt as evidence. The incident records the status and names that replacement.
    * No consent follows, and the absence proofs never release the order again.
+   *
+   * Every order for the same payer and destination made after the release is treated as its replacement
+   * (t253u), whether the status is pending or already finalized: `replacement` is null only when there is
+   * none. The incident names one: one that is signed, handed to a wallet or still quoted before one that
+   * closed unsigned, then one that names this order in `replaces`, then the later one in the book. The
+   * named order is held as a replacement is (requireNoHold). "Made after" compares its createdAt with the
+   * release step's time, both on the caller's clock, as every step is.
    */
   private contradict(requestId: string, status: ChainStatusInput, now: number): OrderRecord {
     const record = this.orders.get(requestId)!;
     const outcome: OrderState = status.confirmationStatus !== "finalized" ? "pending" : status.err === null ? "landed" : "failed";
-    let replacement: string | null = null;
+    const terms = record.recoveryTerms!;
+    const releasedAt = record.history.find(step => step.note === ABSENCE_MESSAGE)!.at;
+    const rank = (other: OrderRecord) => (other.replaces?.requestId === requestId ? 1 : 0) +
+      (other.signature !== null || handedToWallet(other) || other.state === "quoted" ? 2 : 0);
+    let replacement: OrderRecord | null = null;
     for (const other of this.orders.values()) {
-      if (other.replaces?.requestId === requestId) replacement = other.requestId;
+      if (other.requestId === requestId || (other.replaces?.requestId !== requestId &&
+          (other.recoveryTerms?.payer !== terms.payer || other.recoveryTerms.destination !== terms.destination ||
+           other.createdAt < releasedAt))) continue;
+      if (replacement === null || rank(other) >= rank(replacement)) replacement = other;
     }
     return this.commit({ ...record, state: outcome, slot: status.slot, error: status.err, updatedAt: now,
-      contradiction: { slot: status.slot, commitment: status.confirmationStatus as "processed" | "confirmed" | "finalized", at: now, replacement },
+      contradiction: { slot: status.slot, commitment: status.confirmationStatus as "processed" | "confirmed" | "finalized", at: now,
+        replacement: replacement === null ? null : replacement.requestId },
       history: [...record.history, { state: outcome, at: now, note: CONTRADICTION_MESSAGE }] });
   }
 
@@ -568,14 +633,15 @@ export class OrderReconciler {
   }
 
   /** A price refresh invalidates the previous review. Restart discards unaccepted reviews. Like every
-   * other step it takes the caller's clock, and a review lasts at most two minutes (rev12-w-009). */
+   * other step it takes the caller's clock, and a review lasts at most two minutes (rev12-w-009). Once
+   * consent is given, a new review waits until that receipt runs out with no replacement holding it. */
   requestFreshConsent(requestId: string, currentCost: bigint, expiresAt: number, now = Date.now()): FreshConsent {
     this.requireRecoveryTest();
     this.checkRecovery();
     this.reviews.delete(requestId);
     const record = this.get(requestId);
     if (record?.state !== "reconciled-absent" || !record.recoveryTerms || !record.absence ||
-        record.consentReceipt || typeof currentCost !== "bigint" || currentCost < 0n ||
+        !this.reviewable(record, now) || typeof currentCost !== "bigint" || currentCost < 0n ||
         !Number.isSafeInteger(expiresAt) || !Number.isSafeInteger(now) || expiresAt <= now ||
         expiresAt - now > CONSENT_REVIEW_MAX_MS) {
       throw new OrderStateError("fresh priced review unavailable");
@@ -587,12 +653,13 @@ export class OrderReconciler {
   }
 
   /** Records a one-use consent in the synthetic model. It creates no signed or executable order: one
-   * replacement may use it (QuoteInput.replaces). Refused once a chain status contradicts the release. */
+   * replacement may use it (QuoteInput.replaces). Refused once a chain status contradicts the release.
+   * It replaces an earlier receipt only one that ran out with no replacement holding it (reviewable). */
   confirmFreshConsent(requestId: string, consentId: string, now = Date.now()): OrderRecord {
     this.requireRecoveryTest();
     const review = this.reviews.get(requestId);
     const record = this.orders.get(requestId);
-    if (!record || this.get(requestId)?.state !== "reconciled-absent" || record.consentReceipt || !review ||
+    if (!record || this.get(requestId)?.state !== "reconciled-absent" || !this.reviewable(record, now) || !review ||
         review.consentId !== consentId || review.expiresAt <= now) {
       throw new OrderStateError("fresh consent required");
     }
@@ -645,5 +712,18 @@ export class OrderReconciler {
       (record) => record.signature !== null &&
         (record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation"),
     ).map(present);
+  }
+}
+
+/**
+ * A registration refused for want of fresh consent (owner decision 6 Dec 2026 #7, B2 of 8 Dec 2026, t253u
+ * of 16 Dec 2026). After the absence proofs release an order, an order for the same payer and destination
+ * is registered only as its replacement, under its consent receipt, until a replacement has used that
+ * consent. A refused registration creates no order, so nothing is signed or handed to a wallet for it.
+ */
+export class FreshConsentRequiredError extends OrderStateError {
+  constructor(message: string) {
+    super(message);
+    (this as { name: string }).name = "FreshConsentRequiredError";
   }
 }
