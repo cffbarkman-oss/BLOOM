@@ -888,6 +888,15 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/belief-sentiment.ts](../packages/market-intel/src/belief-sentiment.ts): `BeliefSplit`, `beliefSplit`.
   - From [src/sentiment-ingest.ts](../packages/market-intel/src/sentiment-ingest.ts): `PostIngestResult`, `parseSentimentPosts`.
   - From [src/quote-assets.ts](../packages/market-intel/src/quote-assets.ts): `PoolNameParts`, `isStockTicker`, `parsePoolName`.
+  - From [src/snipers.ts](../packages/market-intel/src/snipers.ts): `CreationObservation`, `EarlyBuyObservation`, `EarlyBuyerClusterFact`, `EarlyBuyerGroup`, `EarlySlotBuyer`, `EarlySlotCoverage`, `EarlySlotInput`, `EarlySlotOptions`, `EarlySlotReport`, `EarlySlotTotals`, `EarlySlotWindow`, `SniperEvidence`, `SupplyShare`, `findEarlySlotBuyers`.
+  - From [src/wash-trades.ts](../packages/market-intel/src/wash-trades.ts): `RoundTrip`, `RoundTripLeg`, `RoundTripRelation`, `WashFinding`, `WashTradeLeg`, `WashTradeOptions`, `WashTradeReport`, `WashVolume`, `detectWashTrades`.
+  - From [src/dev-flow.ts](../packages/market-intel/src/dev-flow.ts): `DevFlowError`, `DevFlowInput`, `DevFlowOptions`, `DevFlowPoint`, `DevFlowReport`, `DevFlowSet`, `DevFlowTransfer`, `DevOutflow`, `DevWallet`, `DevWalletCoverage`, `DevWalletFlow`, `FlowAmounts`, `FlowAsset`, `FlowSums`, `NetStatus`, `RecipientAge`, `RecipientAgeObservation`, `RecipientClass`, `analyseDevFlow`, `classifyRecipient`.
+  - From [src/holder-churn.ts](../packages/market-intel/src/holder-churn.ts): `HolderChurn`, `HolderChurnEntry`, `HolderChurnOptions`, `HolderChurnReport`, `HolderChurnStatus`, `HolderChurnUnavailable`, `HolderChurnWindow`, `HolderCoverage`, `HolderObservation`, `analyseHolderChurn`, `holderObservationFromFullHolders`, `holderObservationFromSnapshot`.
+  - From [src/whale-moves.ts](../packages/market-intel/src/whale-moves.ts): `CounterpartyKind`, `CounterpartySummary`, `UnresolvedHolder`, `UnresolvedReason`, `WhaleCounterparty`, `WhaleFinding`, `WhaleMove`, `WhaleMoveOptions`, `WhaleMoveReport`, `WhaleSnapshot`, `WhaleTransfer`, `detectWhaleMoves`.
+  - From [src/liquidity-depth.ts](../packages/market-intel/src/liquidity-depth.ts): `ConstantProductReserves`, `DEFAULT_DEPTH_LIMITS_BPS`, `DepthLevel`, `LiquidityDepthEvidence`, `LiquidityDepthOptions`, `LiquidityDepthReport`, `LiquidityDepthUnavailableReason`, `LiquidityDepthUnknownReason`, `POOL_CURVE_KINDS`, `PoolCurveKind`, `PoolReserveObservation`, `STANDARD_SOL_SIZES`, `SizeImpact`, `SizeImpacts`, `TradeImpact`, `analyseLiquidityDepth`.
+  - From [src/volume-profile.ts](../packages/market-intel/src/volume-profile.ts): `MAX_VOLUME_PROFILE_BINS`, `VolumeProfile`, `VolumeProfileBin`, `VolumeProfileCoverage`, `VolumeProfileHistogram`, `VolumeProfileOptions`, `VolumeProfilePointOfControl`, `VolumeProfilePrice`, `VolumeProfileSplit`, `VolumeProfileStatus`, `VolumeProfileUnavailable`, `VolumeProfileWindow`, `buildVolumeProfile`.
+  - From [src/risk-explain.ts](../packages/market-intel/src/risk-explain.ts): `RISK_COMPONENTS`, `RISK_EXPLANATION_KEYS`, `RiskComponent`, `RiskComponentExplanation`, `RiskEvidenceStatus`, `RiskEvidenceValue`, `RiskExplainOptions`, `RiskExplanation`, `RiskExplanationKey`, `RiskMessage`, `RiskMessageParams`, `explainRisk`.
+  - From [src/authority-flags.ts](../packages/market-intel/src/authority-flags.ts): `AUTHORITY_FLAG_IDS`, `AddressSlot`, `AuthorityFacts`, `AuthorityFlag`, `AuthorityFlagId`, `AuthorityFlagReport`, `FLAG_REASON_TEXT`, `Fact`, `FactSource`, `FactUnavailableReason`, `FactUnknownReason`, `FlagReading`, `FlagReason`, `FlagStatus`, `ScheduledTransferFee`, `SourcedAuthorityFacts`, `TransferFeeFacts`, `TransferFeeRate`, `TransferHookFacts`, `assessAuthorityFlags`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 
@@ -975,6 +984,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/records.ts](../packages/paper/src/records.ts): `PAPER_RECORD_SIMULATOR`, `PaperAccountArchive`, `PaperAccountReset`, `PaperLeaderboardPrivateAccount`, `PaperOrderHistoryPage`, `PaperOrderIntent`, `PaperOrderRecord`, `PaperOrderStatus`, `PaperOrderTransition`, `PaperRecords`, `PaperRecordsError`, `PaperRecordsErrorCode`.
   - From [src/record-reporting.ts](../packages/paper/src/record-reporting.ts): `PaperCompetitionPort`, `PaperCompetitionResult`, `PaperExportFormat`, `PaperRecordExport`, `PaperRecordsPerformance`, `PaperRecordsPerformanceInput`, `UnavailablePaperCompetitions`, `exportPaperRecords`, `paperRecordsPerformance`.
   - From [src/leaderboard.ts](../packages/paper/src/leaderboard.ts): `PaperLeaderboardModerationFlag`, `PaperLeaderboardPeriod`, `PaperLeaderboardResult`, `PaperLeaderboardRow`, `SyntheticPaperLeaderboard`, `SyntheticPaperLeaderboardOptions`.
+  - From [src/slippage.ts](../packages/paper/src/slippage.ts): `CONSTANT_PRODUCT_IMPACT_MODEL`, `ConstantProductImpactDisclosure`, `ConstantProductImpactRecord`, `ConstantProductPaperFill`, `ConstantProductRejectionReason`, `ConstantProductReserves`, `ConstantProductReservesInput`, `ConstantProductSimulationResult`, `constantProductDisclosure`, `constantProductQuoteUnits`, `simulateConstantProductFill`.
+  - From [src/trigger-orders.ts](../packages/paper/src/trigger-orders.ts): `PAPER_TRIGGER_BARK_FEE_BPS`, `PaperPriceObservation`, `PaperPricePoint`, `PaperTrigger`, `PaperTriggerCoverage`, `PaperTriggerEvaluation`, `PaperTriggerOrder`, `PaperTriggerPolicy`, `PaperTriggerReceipt`, `PaperTriggerRefusal`, `evaluatePaperTrigger`.
 - `@bark/paper/test-kit` ([test-kit/index.ts](../packages/paper/test-kit/index.ts))
   - Declared: `LedgerRecords`, `paperRepositoryContract`.
 
@@ -995,6 +1006,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/card.ts](../packages/pnl/src/card.ts): `PnlCardOptions`, `renderPnlCard`.
   - From [src/reporting-cost.ts](../packages/pnl/src/reporting-cost.ts): `OpenLot`, `Rational`, `ReportingFill`, `ReportingResult`, `ReportingRounding`, `RoundTrip`, `RoundTripPosition`, `WeightedAveragePosition`, `roundReportingRatio`, `roundTrips`, `weightedAverageCost`.
   - From [src/xirr.ts](../packages/pnl/src/xirr.ts): `XirrCashflow`, `XirrResult`, `XirrUnavailableReason`, `xirr`.
+  - From [src/fee-breakdown.ts](../packages/pnl/src/fee-breakdown.ts): `BARK_FEE_BPS`, `BarkFee`, `FeeAmount`, `FeeFill`, `FeeSummary`, `FeeTotal`, `FeeWindow`, `FillFeeBreakdown`, `FillFees`, `PeriodFees`, `PositionFees`, `VenueFeeTotal`, `fillFeeBreakdown`, `periodFees`, `positionFees`.
+  - From [src/period.ts](../packages/pnl/src/period.ts): `MAX_PNL_PERIODS`, `MAX_PNL_PERIOD_TIME`, `PnlPeriod`, `PnlPeriodOptions`, `PnlPeriodReport`, `PnlPeriodUnit`, `realizedPnlByPeriod`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1456,6 +1469,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/portfolio.ts](../packages/wallet-tracking/src/portfolio.ts): `PortfolioBalanceObservation`, `PortfolioCandleClose`, `PortfolioHolding`, `PortfolioPrice`, `PortfolioPriceObservation`, `PortfolioSnapshot`, `PortfolioStore`, `PortfolioStoreOptions`, `PortfolioTransferObservation`.
   - From [src/portfolio-privacy.ts](../packages/wallet-tracking/src/portfolio-privacy.ts): `portfolioPrivacyPort`.
   - From [src/portfolio-candles.ts](../packages/wallet-tracking/src/portfolio-candles.ts): `PortfolioCandleInterval`, `PortfolioCandleRequest`, `PortfolioCandleSource`, `readPortfolioCandleClose`.
+  - From [src/activity-feed.ts](../packages/wallet-tracking/src/activity-feed.ts): `WalletActivityFeedItem`, `WalletActivityFeedPage`, `WalletFeedSide`, `walletActivityFeed`.
+  - From [src/wallet-stats.ts](../packages/wallet-tracking/src/wallet-stats.ts): `WalletMintStats`, `WalletStats`, `WalletStatsFigures`, `WalletStatsFill`, `WalletStatsOptions`, `WalletStatsUnknownReason`, `walletStats`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (8 markers).
 
