@@ -1,0 +1,28 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/tokenpage",
+  "path": "packages/tokenpage",
+  "tests": 54,
+  "readmeRow": "| [@bark/tokenpage](packages/tokenpage) | The token page view-model: one typed object every surface renders. | @bark/chart |",
+  "indexRow": "| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |",
+  "section": [
+    "### @bark/tokenpage",
+    "",
+    "**Purpose:** The token page view-model: one typed object every surface renders.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/tokenpage` ([src/index.ts](../packages/tokenpage/src/index.ts))",
+    "  - From [src/page.ts](../packages/tokenpage/src/page.ts): `Concentration`, `CostSummary`, `FlowSummary`, `LaunchState`, `PageIdentity`, `PageIdentityMismatch`, `PageSubject`, `Phase`, `RiskFactor`, `Severity`, `TokenIdentity`, `TokenPage`, `TokenPageInput`, `assertPageSubject`, `composeTokenPage`, `fairnessVerdict`, `launchPhase`.",
+    "  - From [src/html.ts](../packages/tokenpage/src/html.ts): `PageHtmlView`, `VenueRow`, `escapeHtml`, `renderHtmlPage`.",
+    "  - From [src/demo.ts](../packages/tokenpage/src/demo.ts): `DemoAlertSample`, `DemoOptions`, `renderDemoPage`.",
+    "  - From [src/believe-record.ts](../packages/tokenpage/src/believe-record.ts): `BelieveCoinRecord`, `BelieveCoinStatus`, `BelieveMarketSummary`, `parseBelieveCoinRecord`.",
+    "  - From [src/believe-badges.ts](../packages/tokenpage/src/believe-badges.ts): `BadgeTone`, `BelieveBadge`, `believeBadges`.",
+    "  - From [src/believe-page.ts](../packages/tokenpage/src/believe-page.ts): `renderBelievePage`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

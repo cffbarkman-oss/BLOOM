@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/integration",
+  "path": "packages/integration",
+  "tests": 90,
+  "readmeRow": "| [@bark/integration](packages/integration) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues |",
+  "indexRow": "| [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 90 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |",
+  "section": [
+    "### @bark/integration",
+    "",
+    "**Purpose:** One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/integration` ([src/index.ts](../packages/integration/src/index.ts))",
+    "  - From [src/scenario.ts](../packages/integration/src/scenario.ts): `FailureReport`, `MigrationReport`, `ScenarioReport`, `runFailureScenario`, `runMigrationScenario`, `runScenario`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

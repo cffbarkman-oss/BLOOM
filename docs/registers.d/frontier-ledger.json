@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-ledger",
+  "path": "packages/frontier-ledger",
+  "tests": 36,
+  "readmeRow": "| [@bark/frontier-ledger](packages/frontier-ledger) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance |",
+  "indexRow": "| [@bark/frontier-ledger](../packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 36 | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance | - |",
+  "section": [
+    "### @bark/frontier-ledger",
+    "",
+    "**Purpose:** Synthetic exact fee accrual, holder periods and segregated claim accounting.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-ledger` ([src/index.ts](../packages/frontier-ledger/src/index.ts))",
+    "  - Types only from `@bark/ledger`: `NativePayoutWithTopUpStrategy`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

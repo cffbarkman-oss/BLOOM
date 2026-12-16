@@ -1,0 +1,32 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/quote",
+  "path": "packages/quote",
+  "tests": 89,
+  "readmeRow": "| [@bark/quote](packages/quote) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | @bark/frontier |",
+  "indexRow": "| [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |",
+  "section": [
+    "### @bark/quote",
+    "",
+    "**Purpose:** Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/quote` ([src/index.ts](../packages/quote/src/index.ts))",
+    "  - From [src/types.ts](../packages/quote/src/types.ts): `AggregateRetryBound`, `AssetAmount`, `AssetIdentity`, `Consent`, `ConsentScope`, `CostAmounts`, `CostSplit`, `CreationReserve`, `Disclosure`, `DisclosureData`, `ExactFraction`, `FeeAmount`, `FeeWaterfall`, `OrderCostPreview`, `PriorGateRejections`, `Quote`, `QuoteAction`, `QuoteExpiry`, `QuoteFreshness`, `QuoteRoute`, `Unknown`.",
+    "  - From [src/disclosure.ts](../packages/quote/src/disclosure.ts): `DisclosureIssue`, `DisclosureValidationError`, `createDisclosure`, `validateDisclosure`.",
+    "  - From [src/freshness.ts](../packages/quote/src/freshness.ts): `QuoteAgeNow`, `QuoteAgeStamp`, `QuoteFreshnessLimits`, `QuoteFreshnessReason`, `QuoteFreshnessVerdict`, `SlotAgeCheck`, `TimeAgeCheck`, `checkQuoteFreshness`.",
+    "  - From [src/hash.ts](../packages/quote/src/hash.ts): `canonicalJson`, `quoteHash`.",
+    "  - From [src/interfaces.ts](../packages/quote/src/interfaces.ts): `FakeQuoteSource`, `FeeSheet`, `FeeSheetObservation`, `FeeSheetProvider`, `QuoteObservation`, `QuoteRequest`, `QuoteSource`, `SyntheticQuoteRecord`.",
+    "  - From [src/stubs.ts](../packages/quote/src/stubs.ts): `ConsentContext`, `NotImplementedError`, `computeWaterfall`, `consumeConsent`, `isConsentValid`.",
+    "- `@bark/quote/harness` ([src/harness.ts](../packages/quote/src/harness.ts))",
+    "  - Declared: `ConsentHarness`, `ConsentHarnessSession`, `runConsentProperties`.",
+    "- `@bark/quote/test-kit` ([test-kit/index.ts](../packages/quote/test-kit/index.ts))",
+    "  - Declared: `ContractKitResult`, `QuoteContractImplementation`, `runContractKit`.",
+    "",
+    "**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (21 markers).",
+    ""
+  ]
+}

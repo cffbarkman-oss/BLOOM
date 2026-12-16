@@ -7,6 +7,9 @@
  * fails CI.
  *
  * Usage: node scripts/claims.mjs [--check]
+ *
+ * Without --check it writes docs/claims.md and prints the errors as warnings. With --check it writes
+ * nothing and exits 1 on any error.
  */
 
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
@@ -174,8 +177,9 @@ for (const [status, meaning] of Object.entries(MEANING)) {
 }
 lines.push("");
 
-writeFileSync(join(ROOT, "docs/claims.md"), lines.join("\n"));
-
+// --check only reads. Its verdict comes from docs/claims.json and the test sources above, never from
+// docs/claims.md, so rewriting that file in check mode changed no verdict and left every check run
+// with a dirty tree (ci-19). scripts/selftest.mjs pins this.
 if (process.argv.includes("--check")) {
   if (errors.length > 0) {
     console.error("claim ledger failed:");
@@ -184,6 +188,7 @@ if (process.argv.includes("--check")) {
   }
   console.log("claim ledger ok: " + summary + " of " + rows.length);
 } else {
+  writeFileSync(join(ROOT, "docs/claims.md"), lines.join("\n"));
   console.log("wrote docs/claims.md: " + summary + " of " + rows.length);
   for (const error of errors) console.log("  warning:", error);
 }
