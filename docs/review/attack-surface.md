@@ -876,7 +876,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/score-signals.mjs](../../scripts/score-signals.mjs) | `labels.jsonl` |
 | [scripts/secret-scan.mjs](../../scripts/secret-scan.mjs) | `../config/secret-scan-allowlist.json`, `config/forbidden-source-allowlist.json`, `config/secret-scan-allowlist.json`, `path.txt` |
 | [scripts/seed.mjs](../../scripts/seed.mjs) | `dataset.synthetic.json` |
-| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/audit/x.md`, `docs/blockers.json`, `docs/claims.json`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `docs/x.md`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json`, `x.md` |
+| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/audit/x.md`, `docs/blockers.json`, `docs/claims.json`, `docs/claims.md`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `docs/x.md`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json`, `x.md` |
 | [scripts/serve-args.mjs](../../scripts/serve-args.mjs) | `.bark-data` |
 | [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs) | `docs/serve-flags.json`, `docs/serve-flags.md` |
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `events.jsonl` |
@@ -1359,7 +1359,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/bonkswap.ts](../../packages/venues/src/bonkswap.ts) | `BigInt`, `decodeBonkswapPool` |
 | [packages/venues/src/boop.ts](../../packages/venues/src/boop.ts) | `BigInt`, `decodeBoopBondingCurve` |
 | [packages/venues/src/dexscreener-pairs.ts](../../packages/venues/src/dexscreener-pairs.ts) | `parseDexScreenerPairs` |
-| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
+| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `decode`, `decodeGoPlusTokenSecurity`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URLSearchParams` |
 | [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `Buffer.from`, `parseOrder` |

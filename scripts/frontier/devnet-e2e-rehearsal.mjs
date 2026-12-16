@@ -834,8 +834,8 @@ export function summaryOutcome(steps, outcome = {}) {
 }
 
 /**
- * D12, and the Phase L summary: always attempted; an unreadable balance is `unknown`, never 0.
- * Returns the exit code the summary records, which the process then exits with.
+ * D12, and the Phase L summary: always attempted; an unreadable balance is `unknown`, never 0. A
+ * devnet pass also needs `closeOutCheck` (end of file). Returns the exit code the summary records.
  */
 async function closeOut(context, target, outcome) {
   const steps = {};
@@ -845,8 +845,7 @@ async function closeOut(context, target, outcome) {
     const status = context.statuses.get(step.id) ?? (found ? found.status : "not-run");
     steps[step.id] = typeof status === "string" ? status : "unknown";
   }
-  const { status, exitCode } = summaryOutcome(steps, outcome);
-  const body = { step: target === "devnet" ? "D12" : "L3-summary", status, exitCode, stop: outcome.stop, steps };
+  const body = { step: target === "devnet" ? "D12" : "L3-summary", ...summaryOutcome(steps, outcome), stop: outcome.stop, steps };
   if (target === "devnet") {
     let closing = "unknown", opening = "unknown";
     try {
@@ -860,10 +859,11 @@ async function closeOut(context, target, outcome) {
       floorLamports: context.plan.floor, floorHeld: typeof closing === "bigint" ? closing >= context.plan.floor : "unknown",
       withinPlan: known ? opening - closing <= context.plan.runTotal : "unknown",
       transactionsSent: 0 }); // This file has no send call; the count changes only with the send path.
+    if (body.status === "passed") Object.assign(body, closeOutCheck(body)); // The figures above stay as observed.
   }
   const path = await record(context, target, target === "devnet" ? "summary" : "L3-summary", body);
-  console.log("Summary: " + path + " (" + status + ")");
-  return exitCode;
+  console.log("Summary: " + path + " (" + body.status + ")");
+  return body.exitCode;
 }
 
 function parse(argv) {
@@ -993,4 +993,27 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     mainnetRead: process.env.BARK_MAINNET_READ, rpcUrl: process.env.BARK_RPC_URL, devnetRpc: process.env.BARK_DEVNET_RPC,
     keypair: process.env.BARK_DEVNET_KEYPAIR, path: process.env.PATH,
   }));
+}
+
+/**
+ * The D12 balance check (8 Dec R1; spec 4.2, S6 and S7) for a devnet summary the step map would pass.
+ * It stays a pass only when the floor held and the spend stayed within the plan total, both observed
+ * (`true`). A closing balance below the floor stops (S7), a cumulative spend above the plan total
+ * stops (S6); both exit 3, like any hard stop. A check that is `unknown`, or anything but true or false,
+ * is missing evidence and never a pass: `incomplete`, exit 2. Returns undefined for a pass, else the
+ * fields that replace the summary's status and exit code, with the reason. Defined after the entry
+ * point so the environment reads above keep the line numbers the review surface records.
+ */
+function closeOutCheck({ floorHeld, withinPlan }) {
+  if (floorHeld === true && withinPlan === true) return undefined;
+  const broken = [floorHeld === false && "the closing balance is below the plan floor",
+    withinPlan === false && "the cumulative spend is above the plan total"].filter(Boolean);
+  if (broken.length > 0) {
+    const stop = { id: floorHeld === false ? "S7" : "S6", stopClass: "process", reason: "D12: " + broken.join(", and ") };
+    console.error("STOP " + stop.id + " [process]: " + stop.reason + ". The run is not a pass.");
+    return { status: "stopped", exitCode: 3, stop };
+  }
+  const reason = "D12: the floor check or the plan total is unknown (a balance was not observed); missing evidence is never a pass";
+  console.error("INCOMPLETE: " + reason + ".");
+  return { status: "incomplete", exitCode: 2, reason };
 }
