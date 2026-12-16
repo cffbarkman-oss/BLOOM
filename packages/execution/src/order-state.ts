@@ -4,15 +4,15 @@
  * A trading UI that shows one "failed" state is lying to the user. Four
  * different things can happen after a quote, and they need different actions:
  *
- *   expired  - the quote died before landing; nothing was attempted on chain
- *   rejected - the cluster refused it immediately; nothing is in flight
- *   failed   - it landed and reverted; funds moved, the trade did not happen
- *   landed   - it committed; settlement still has to be reconciled separately
+ *   expired  - the quote died before anything was signed or handed to a wallet
+ *   rejected - refused before anything was signed; nothing can be in flight
+ *   failed   - it landed and reverted (finalized); the trade did not happen
+ *   landed   - it committed (finalized); settlement is reconciled separately
  *
- * Block height bounds quote validity. A signature needs chain evidence to resolve
- * its outcome even after that height has passed, whether or not its submission
- * was recorded: the wallet may broadcast it, or the process may stop after the
- * send and before the record.
+ * Block height bounds quote validity, not a signature: a signed transaction, or one
+ * handed to a wallet, may be broadcast whether or not a send was recorded. Only
+ * finalized evidence closes such an order: a finalized landing or revert, or the
+ * absence proofs of owner pick B2. Anything less holds it, never closes it.
  *
  * This module is deliberately network-free: it takes chain status as input, so
  * the same state machine runs in a browser, a server, or a test.
@@ -21,7 +21,7 @@
 import { randomUUID } from "node:crypto";
 import { requireOwnerDecision } from "@bark/frontier";
 import { isDeepStrictEqual } from "node:util";
-import { orderRecordDefect } from "./order-record.js";
+import { handedToWallet, orderRecordDefect, WALLET_HANDOFF_NOTE } from "./order-record.js";
 import type { OrderPersister } from "./order-store.js";
 
 export type OrderState =
@@ -65,6 +65,11 @@ export interface OrderRecord {
   /** Finalized bank and inclusive history coverage used for the absence decision. */
   absence?: { slot: number; blockHeight: string; historyFromSlot: number };
   consentReceipt?: { consentId: string; currentCost: string; expiresAt: number };
+  /** A chain status for the signature found after the absence release: an incident (rev12-w-007).
+   * `replacement` names the order that used this order's consent, if one did. Never cleared. */
+  contradiction?: { slot: number; commitment: "processed" | "confirmed" | "finalized"; at: number; replacement: string | null };
+  /** The released order whose consent receipt this order used, once, as its replacement (rev12-w-008). */
+  replaces?: { requestId: string; consentId: string };
   requestId: string;
   principal: string | null;
   state: OrderState;
@@ -81,6 +86,9 @@ export interface OrderRecord {
 
 export interface QuoteInput {
   recoveryTerms?: RecoveryTerms;
+  /** Registers a replacement for an order released by the absence proofs. It uses that order's
+   * consent receipt once, before it runs out, at the consented quantity and cost (rev12-w-008/009). */
+  replaces?: { requestId: string; consentId: string; currentCost: bigint };
   requestId: string;
   principal?: string;
   lastValidBlockHeight: bigint;
@@ -112,6 +120,9 @@ export function isTerminal(state: OrderState): boolean {
 
 const UNKNOWN_MESSAGE = "Outcome unknown. Don't retry.";
 const ABSENCE_MESSAGE = "Finalized reconciliation found no execution.";
+const CONTRADICTION_MESSAGE = "Chain status contradicts the absence release; incident recorded. Don't retry.";
+/** The longest a fresh priced review stays open (rev12-w-009), as long as a chat order proposal. */
+const CONSENT_REVIEW_MAX_MS = 120_000;
 
 // Preserve the file store's versioned vocabulary. Older readers see a terminal
 // rejection. New readers also see the reconciled reason. Every held order keeps
@@ -168,13 +179,31 @@ export class OrderReconciler {
         throw new OrderStateError("incomplete recovery terms");
       }
       const absence = record.absence;
-      if (absence !== undefined && (!absence || !terms || !record.signature || record.state !== "rejected" ||
-          record.history.at(-1)?.note !== ABSENCE_MESSAGE || !record.history.some(step => step.state === "submitted") ||
-          !validSlot(absence.slot) || absence.slot < Math.max(terms.startSlot, record.slot ?? 0) ||
+      const contradiction = record.contradiction;
+      // The release is the step with the absence note, and the last step, unless a chain status
+      // contradicted it (rev12-w-007): then the step that records that status follows it directly.
+      const release = record.history.map(step => step.note).indexOf(ABSENCE_MESSAGE);
+      const after = record.history[release + 1];
+      if (absence !== undefined && (!absence || !terms || !record.signature || record.history[release]?.state !== "rejected" ||
+          (contradiction === undefined ? after !== undefined
+            : after?.note !== CONTRADICTION_MESSAGE || !["landed", "failed", "pending"].includes(after.state)) ||
+          !record.history.some(step => step.state === "unknown-pending-reconciliation") ||
+          // A contradicted order's slot is the later status, not the one known at the release.
+          !validSlot(absence.slot) || absence.slot < Math.max(terms.startSlot, contradiction === undefined ? record.slot ?? 0 : 0) ||
           !validSlot(absence.historyFromSlot) || absence.historyFromSlot > terms.startSlot ||
           typeof absence.blockHeight !== "string" || !/^\d+$/.test(absence.blockHeight) ||
           BigInt(absence.blockHeight) <= record.lastValidBlockHeight)) {
         throw new OrderStateError("incomplete absence receipt");
+      }
+      if (contradiction !== undefined && (!contradiction || !absence || !validSlot(contradiction.slot) ||
+          !["processed", "confirmed", "finalized"].includes(contradiction.commitment) || !Number.isSafeInteger(contradiction.at) ||
+          !(contradiction.replacement === null || (typeof contradiction.replacement === "string" && contradiction.replacement)))) {
+        throw new OrderStateError("incomplete contradiction record");
+      }
+      const replaces = record.replaces;
+      if (replaces !== undefined && (!replaces || !terms || typeof replaces.requestId !== "string" || !replaces.requestId ||
+          typeof replaces.consentId !== "string" || !replaces.consentId)) {
+        throw new OrderStateError("incomplete replacement");
       }
       const receipt = record.consentReceipt;
       if (receipt !== undefined && (!absence || !receipt || typeof receipt.consentId !== "string" ||
@@ -210,11 +239,14 @@ export class OrderReconciler {
       throw new OrderStateError("invalid recovery terms");
     }
     const now = input.now ?? Date.now();
+    const replaces = input.replaces;
+    if (replaces !== undefined) this.requireConsent(replaces, terms, now);
     const record: OrderRecord = {
       requestId: input.requestId,
       principal: input.principal ?? null,
       state: "quoted",
       ...(terms && { recoveryTerms: { ...terms, synthetic: true, profile: "test", remainingQuantity: terms.remainingQuantity.toString() } }),
+      ...(replaces && { replaces: { requestId: replaces.requestId, consentId: replaces.consentId } }),
       signature: null,
       slot: null,
       error: null,
@@ -224,6 +256,46 @@ export class OrderReconciler {
       history: [{ state: "quoted", at: now }],
     };
     return this.commit(record);
+  }
+
+  /**
+   * A replacement uses the consent receipt of the order it replaces (rev12-w-008): once, before the
+   * receipt runs out, while that order is still released as absent, for the same payer, destination
+   * and remaining quantity, and at the consented cost (rev12-w-009). A quote at any other cost needs
+   * its own priced review.
+   */
+  private requireConsent(replaces: NonNullable<QuoteInput["replaces"]>, terms: RecoveryTerms | undefined, now: number): void {
+    const original = typeof replaces?.requestId === "string" ? this.orders.get(replaces.requestId) : undefined;
+    const receipt = original?.consentReceipt;
+    const before = original?.recoveryTerms;
+    if (!terms || !original || !receipt || !before || present(original).state !== "reconciled-absent" ||
+        receipt.consentId !== replaces.consentId || typeof replaces.currentCost !== "bigint" ||
+        receipt.currentCost !== replaces.currentCost.toString() || !(now < receipt.expiresAt) ||
+        before.payer !== terms.payer || before.destination !== terms.destination ||
+        before.remainingQuantity !== terms.remainingQuantity.toString() ||
+        [...this.orders.values()].some(other => other.replaces?.consentId === receipt.consentId)) {
+      throw new OrderStateError("fresh consent required");
+    }
+  }
+
+  /**
+   * "Don't retry" holds more than the one order (rev12-w-008). While an order is outcome-unknown, or
+   * a chain status contradicted its absence release and no finalized status has decided it yet
+   * (rev12-w-007), no other order for the same payer and destination is signed, handed to a wallet or
+   * sent. Orders without recovery terms name neither, so they are not compared. A replacement also
+   * waits on the order it replaces: once a chain status contradicts that release, it may have executed.
+   */
+  private requireNoHold(record: OrderRecord): void {
+    const terms = record.recoveryTerms;
+    for (const other of this.orders.values()) {
+      if (!terms || other.requestId === record.requestId || other.recoveryTerms?.payer !== terms.payer ||
+          other.recoveryTerms.destination !== terms.destination) continue;
+      if (other.state === "unknown-pending-reconciliation") throw new OrderStateError(UNKNOWN_MESSAGE);
+      if (other.contradiction !== undefined && !isTerminal(other.state)) throw new OrderStateError(CONTRADICTION_MESSAGE);
+    }
+    if (record.replaces && this.get(record.replaces.requestId)?.state !== "reconciled-absent") {
+      throw new OrderStateError("replaced order is no longer released as absent: " + record.requestId);
+    }
   }
 
   private checkRecovery(): void {
@@ -297,24 +369,60 @@ export class OrderReconciler {
     return this.commit(updated);
   }
 
-  /** The taker signed; the transaction is ready to send. */
+  /**
+   * The transaction is about to be handed to a wallet for signing. Record this before the hand-off:
+   * from here on the wallet may sign it whether or not it answers, so the order is never expired.
+   * Its answer is recorded with markSigned (a signature) or markRejected (a definite decline). With
+   * no answer by the quote's height, expireStale holds it as unknown-pending-reconciliation.
+   */
+  markHandedToWallet(requestId: string, now = Date.now()): OrderRecord {
+    if (this.get(requestId)?.state !== "quoted") {
+      throw new OrderStateError("Can only hand a quoted order to a wallet: " + requestId);
+    }
+    this.requireNoHold(this.orders.get(requestId)!);
+    return this.transition(requestId, "quoted", now, WALLET_HANDOFF_NOTE);
+  }
+
+  /**
+   * The taker signed; the transaction is ready to send.
+   *
+   * A signature that arrives for an order already held after a wallet hand-off (the wallet answered
+   * late, or the signature was found another way) is recorded on that order. The order stays held:
+   * only chain status or the absence proofs resolve it.
+   */
   markSigned(requestId: string, signature: string, now = Date.now()): OrderRecord {
     if (signature.length === 0) {
       throw new OrderStateError("A signed order needs a signature");
     }
-    if (this.get(requestId)?.state !== "quoted") {
+    const record = this.orders.get(requestId);
+    const late = record?.state === "unknown-pending-reconciliation" && record.signature === null && handedToWallet(record);
+    if (record?.state !== "quoted" && !late) {
       throw new OrderStateError("Can only sign a quoted order: " + requestId);
     }
+    // A signature names one transaction. Another order that holds it may already be on chain, so
+    // recording it twice would count one transaction as two orders.
     for (const previous of this.orders.values()) {
-      if (previous.requestId !== requestId && previous.signature === signature &&
-          previous.history.some(step => step.state === "submitted")) {
-        throw new OrderStateError("signature already submitted");
+      if (previous.requestId !== requestId && previous.signature === signature) {
+        throw new OrderStateError("signature already recorded on another order");
       }
     }
+    if (late) {
+      return this.transition(requestId, "unknown-pending-reconciliation", now,
+        "signature recorded after the wallet hand-off; awaiting reconciliation", { signature });
+    }
+    // A wallet's answer to a hand-off is recorded even under a hold: the hold was checked at the
+    // hand-off, and the signature names a transaction that already exists. It is checked again
+    // before the send (markSubmitted).
+    if (record && !handedToWallet(record)) this.requireNoHold(record);
     return this.transition(requestId, "signed", now, undefined, { signature });
   }
 
-  /** The signed transaction was handed to an RPC or a sender. */
+  /**
+   * The signed transaction was handed to an RPC or a sender. Under a hold (requireNoHold) this is
+   * refused, so a caller that records it before the hand-off does not send. A send already made is
+   * not lost: the order stays signed and, at its height, is held as unknown-pending-reconciliation
+   * like any send that was never recorded.
+   */
   markSubmitted(requestId: string, now = Date.now()): OrderRecord {
     const record = this.get(requestId);
     if (record === null) {
@@ -323,13 +431,31 @@ export class OrderReconciler {
     if (record.state !== "signed") {
       throw new OrderStateError("Can only submit a signed order: " + requestId);
     }
+    this.requireNoHold(this.orders.get(requestId)!);
     return this.transition(requestId, "submitted", now);
   }
 
-  /** The sender refused it outright - nothing is in flight. */
+  /**
+   * A definite refusal before anything was sent.
+   *
+   * A quoted order closes as rejected: nothing was signed, so nothing can be in flight. That includes
+   * an order handed to a wallet that definitely reported it did not sign; a timeout or an unclear
+   * wallet error is not a refusal and must not be reported here.
+   *
+   * A signed order does not close. The signed bytes stay valid until the height passes and may have
+   * been sent another way (a wallet may broadcast them), so a sender's refusal proves nothing about
+   * the chain. The order is held as unknown-pending-reconciliation and never becomes replaceable;
+   * only a finalized landing or revert, or the absence proofs (reconcileAbsence), end it. The reason
+   * is kept as the record's error; the history note is a fixed text.
+   */
   markRejected(requestId: string, reason: unknown, now = Date.now()): OrderRecord {
     const state = this.orders.get(requestId)?.state;
     if (state !== "quoted" && state !== "signed") throw new OrderStateError("cannot reject after submission");
+    if (state === "signed") {
+      // A fixed note: the order route shows held notes, so a sender's reason text never becomes one.
+      return this.transition(requestId, "unknown-pending-reconciliation", now,
+        "sender refused a signed transaction; awaiting reconciliation", { error: reason });
+    }
     return this.transition(requestId, "rejected", now, String(reason), { error: reason });
   }
 
@@ -338,10 +464,15 @@ export class OrderReconciler {
    *
    * Missing status never proves absence, even beyond the quote deadline.
    *
-   * Chain status is evidence about a signature. An order with none (quoted, or closed before
-   * signing) has nothing on chain to look up, so a status for it is refused rather than applied:
-   * applied, it would park a never-signed order in reconciliation or mark it landed with no
-   * signature (CLAUDE-execution-010).
+   * Only a finalized status ends the order, as landed or failed. A confirmed or processed status
+   * is recorded as pending with its slot, error and commitment level in the note, and polling
+   * goes on: a confirmed block is one level below finality, and a revert that later disappears
+   * with its block could still land (rev-fable-pm-52 F7; owner pick B2 asks for finality).
+   *
+   * Chain status is evidence about a signature. An order with none (quoted, closed before
+   * signing, or held after a wallet hand-off with no answer) has nothing on chain to look up, so a
+   * status for it is refused rather than applied: applied, it would park a never-signed order in
+   * reconciliation or mark it landed with no signature (CLAUDE-execution-010).
    */
   applyChainStatus(
     requestId: string,
@@ -356,42 +487,72 @@ export class OrderReconciler {
     if (record.signature === null) {
       throw new OrderStateError("Chain status needs a signed order: " + requestId);
     }
+    const observed = status != null && Number.isSafeInteger(status.slot) && status.slot >= 0 &&
+      ["processed", "confirmed", "finalized"].includes(status.confirmationStatus ?? "") && status.err !== undefined;
     if (isTerminal(record.state)) {
-      return record;
+      // A status for an order released as absent contradicts the release (rev12-w-007). An empty or
+      // unreadable lookup is no evidence either way, so the release stands.
+      return record.state === "reconciled-absent" && observed ? this.contradict(requestId, status, now) : record;
     }
 
-    if (status == null || !Number.isSafeInteger(status.slot) || status.slot < 0 ||
-        !["processed", "confirmed", "finalized"].includes(status.confirmationStatus ?? "") ||
-        status.err === undefined) {
+    if (!observed) {
       return this.transition(requestId, "unknown-pending-reconciliation", now, UNKNOWN_MESSAGE);
     }
 
-    const confirmed = status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized";
-    if (confirmed && status.err !== null) {
+    const finalized = status.confirmationStatus === "finalized";
+    if (finalized && status.err !== null) {
       return this.transition(requestId, "failed", now, "landed and reverted", {
         slot: status.slot,
         error: status.err,
       });
     }
 
-    if (confirmed) {
+    if (finalized) {
+      // The note text is older than the finality rule. It is kept because readers match it
+      // (packages/harness scenarios); the state, not the note, says that this is final.
       return this.transition(requestId, "landed", now, "confirmed at slot " + status.slot, {
         slot: status.slot, error: null,
       });
     }
-    return this.transition(requestId, "pending", now, "processed, awaiting confirmation", {
+    const note = status.confirmationStatus === "confirmed" ? "confirmed, awaiting finality" : "processed, awaiting confirmation";
+    return this.transition(requestId, "pending", now, note, {
       slot: status.slot, error: status.err,
     });
   }
 
+  /**
+   * A chain status for the signature of an order the absence proofs released: the release was wrong,
+   * and a replacement made under its consent may execute the trade twice (rev12-w-007). The order
+   * takes the state the status shows (pending until a finalized status) and keeps its absence receipt
+   * and any consent receipt as evidence. The incident records the status and names that replacement.
+   * No consent follows, and the absence proofs never release the order again.
+   */
+  private contradict(requestId: string, status: ChainStatusInput, now: number): OrderRecord {
+    const record = this.orders.get(requestId)!;
+    const outcome: OrderState = status.confirmationStatus !== "finalized" ? "pending" : status.err === null ? "landed" : "failed";
+    let replacement: string | null = null;
+    for (const other of this.orders.values()) {
+      if (other.replaces?.requestId === requestId) replacement = other.requestId;
+    }
+    return this.commit({ ...record, state: outcome, slot: status.slot, error: status.err, updatedAt: now,
+      contradiction: { slot: status.slot, commitment: status.confirmationStatus as "processed" | "confirmed" | "finalized", at: now, replacement },
+      history: [...record.history, { state: outcome, at: now, note: CONTRADICTION_MESSAGE }] });
+  }
+
   /** All fields describe one finalized bank. Account history spans the signed
-   * order's entire validity window and matches transfers by its signature. */
+   * order's entire validity window and matches transfers by its signature.
+   *
+   * These are the two proofs of owner pick B2: the block height read at finality is past the
+   * order's height, so it can no longer land; and nothing matching it executed in the window. They
+   * release any held order that has a signature, whether it was held after a recorded send, after a
+   * sender refused it, or after its height passed with no send recorded. A held order with no
+   * signature (a wallet hand-off with no answer) is not released here. Nor is an order released
+   * before: a chain status contradicted that release (rev12-w-007), so these proofs were wrong once. */
   reconcileAbsence(requestId: string, evidence: Readonly<Record<string, unknown>>, now = Date.now()): OrderRecord {
     this.requireRecoveryTest();
     const record = this.orders.get(requestId);
     const terms = record?.recoveryTerms;
-    if (!record || record.state !== "unknown-pending-reconciliation" || !terms ||
-        !record.history.some(step => step.state === "submitted") || !record.signature ||
+    if (!record || record.state !== "unknown-pending-reconciliation" || !terms || !record.signature || record.absence !== undefined ||
         evidence?.synthetic !== true || evidence.profile !== "test" ||
         evidence.signature !== record.signature || evidence.commitment !== "finalized" ||
         evidence.status !== null || typeof evidence.blockHeight !== "bigint" ||
@@ -406,15 +567,17 @@ export class OrderReconciler {
       history: [...record.history, { state: "rejected", at: now, note: ABSENCE_MESSAGE }] });
   }
 
-  /** A price refresh invalidates the previous review. Restart discards unaccepted reviews. */
-  requestFreshConsent(requestId: string, currentCost: bigint, expiresAt: number): FreshConsent {
+  /** A price refresh invalidates the previous review. Restart discards unaccepted reviews. Like every
+   * other step it takes the caller's clock, and a review lasts at most two minutes (rev12-w-009). */
+  requestFreshConsent(requestId: string, currentCost: bigint, expiresAt: number, now = Date.now()): FreshConsent {
     this.requireRecoveryTest();
     this.checkRecovery();
     this.reviews.delete(requestId);
     const record = this.get(requestId);
     if (record?.state !== "reconciled-absent" || !record.recoveryTerms || !record.absence ||
         record.consentReceipt || typeof currentCost !== "bigint" || currentCost < 0n ||
-        !Number.isSafeInteger(expiresAt) || expiresAt <= Date.now()) {
+        !Number.isSafeInteger(expiresAt) || !Number.isSafeInteger(now) || expiresAt <= now ||
+        expiresAt - now > CONSENT_REVIEW_MAX_MS) {
       throw new OrderStateError("fresh priced review unavailable");
     }
     const review: FreshConsent = { synthetic: true, profile: "test", requestId, consentId: randomUUID(), remainingQuantity: BigInt(record.recoveryTerms.remainingQuantity),
@@ -423,13 +586,14 @@ export class OrderReconciler {
     return { ...review };
   }
 
-  /** Records a one-use consent in the synthetic model. It creates no signed or executable order. */
-  confirmFreshConsent(requestId: string, consentId: string): OrderRecord {
+  /** Records a one-use consent in the synthetic model. It creates no signed or executable order: one
+   * replacement may use it (QuoteInput.replaces). Refused once a chain status contradicts the release. */
+  confirmFreshConsent(requestId: string, consentId: string, now = Date.now()): OrderRecord {
     this.requireRecoveryTest();
     const review = this.reviews.get(requestId);
     const record = this.orders.get(requestId);
-    const now = Date.now();
-    if (!record || record.consentReceipt || !review || review.consentId !== consentId || review.expiresAt <= now) {
+    if (!record || this.get(requestId)?.state !== "reconciled-absent" || record.consentReceipt || !review ||
+        review.consentId !== consentId || review.expiresAt <= now) {
       throw new OrderStateError("fresh consent required");
     }
     const result = this.commit({ ...record, updatedAt: now, consentReceipt: {
@@ -445,6 +609,8 @@ export class OrderReconciler {
    * Height is evidence about a quote, not about a signature. A signed order past its height may
    * already have been broadcast, so it is not closed and not returned here: it moves to
    * reconciliation, where inFlight() lists it and a later chain status can still record a landing.
+   * A quote handed to a wallet that has not answered is held the same way, because the wallet may
+   * have signed it; a signature that turns up later is recorded with markSigned.
    */
   expireStale(currentBlockHeight: bigint, now = Date.now()): OrderRecord[] {
     const expired: OrderRecord[] = [];
@@ -454,12 +620,12 @@ export class OrderReconciler {
       }
       if (currentBlockHeight > record.lastValidBlockHeight) {
         const height = record.lastValidBlockHeight.toString();
-        if (record.state === "signed") {
+        if (record.state === "signed" || handedToWallet(record)) {
           this.transition(
             record.requestId,
             "unknown-pending-reconciliation",
             now,
-            "signed before block " + height + " passed; awaiting reconciliation",
+            (record.state === "signed" ? "signed" : "handed to a wallet") + " before block " + height + " passed; awaiting reconciliation",
           );
           continue;
         }
@@ -469,10 +635,15 @@ export class OrderReconciler {
     return expired;
   }
 
-  /** Orders that may be on chain, for a poller to re-check: sent, or signed and past their height. */
+  /**
+   * Orders that may be on chain and have a signature to look up, for a poller to re-check: sent, or
+   * held. A held order with no signature yet (a wallet hand-off with no answer) is not listed: a
+   * status lookup for it is refused. It stays held, visible through get() and all().
+   */
   inFlight(): OrderRecord[] {
     return [...this.orders.values()].filter(
-      (record) => record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation",
+      (record) => record.signature !== null &&
+        (record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation"),
     ).map(present);
   }
 }
