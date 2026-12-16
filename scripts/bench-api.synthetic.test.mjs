@@ -110,12 +110,14 @@ test("read API benchmark: a failing child's exit status and stderr tail reach th
 
 test("read API benchmark: a size child killed by a signal leaves no bark-api-perf folder", async () => {
   const root = mkdtempSync(join(tmpdir(), "bark-api-perf-test-"));
+  let plain;
+  const abort = new AbortController();
   try {
     // Control: a child spawned the old way (its own TMPDIR, no parent-owned folder)
     // and killed mid-seed never runs its finally, so its journal folder stays behind.
     const control = join(root, "control");
     mkdirSync(control);
-    const plain = spawn(process.execPath, [BENCH_SCRIPT, "--size", "1000000"],
+    plain = spawn(process.execPath, [BENCH_SCRIPT, "--size", "1000000"],
       { stdio: "ignore", env: { BARK_FRONTIER_PROFILE: "test", TMPDIR: control } });
     const closed = new Promise(resolve => plain.on("close", (status, signal) => resolve({ status, signal })));
     await waitForJournal(control);
@@ -126,7 +128,6 @@ test("read API benchmark: a size child killed by a signal leaves no bark-api-per
     // Parent-owned: the same kill through runSizeChild leaves nothing under its root.
     const owned = join(root, "owned");
     mkdirSync(owned);
-    const abort = new AbortController();
     const pending = runSizeChild(1_000_000, { tmpRoot: owned, signal: abort.signal });
     const journal = await waitForJournal(owned);
     assert.match(journal, /bark-api-perf-run-[^/]+\/bark-api-perf-[^/]+\/events\.synthetic\.jsonl$/);
@@ -136,7 +137,12 @@ test("read API benchmark: a size child killed by a signal leaves no bark-api-per
     assert.equal(child.signal, "SIGTERM");
     assert.equal(child.error?.code, "ABORT_ERR");
     assert.deepEqual(readdirSync(owned), []);
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    // A failed wait must not leave either 1M-row seed child running.
+    if (plain && plain.exitCode === null && plain.signalCode === null) plain.kill("SIGKILL");
+    abort.abort();
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("read API benchmark: a timed-out size child is a failure and leaves no bark-api-perf folder", async () => {
