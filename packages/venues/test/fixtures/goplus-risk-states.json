@@ -1,0 +1,162 @@
+{
+  "synthetic": true,
+  "syntheticNote": "Synthetic GoPlus GET /api/v1/solana/token_security bodies, not captures. Keys and types follow the live shape check of 9 Dec 2026 (res-safety-live-shape-verification) and the GoPlus OpenAPI page it read; every address is sha256('bark synthetic goplus <label>') in base58, not a real account. No live call was made.",
+  "mint": "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw",
+  "otherMint": "2pG1o4US2GVkDmYMnGqCLCbyNUNqenGhVnMC29Z7TcUQ",
+  "addresses": {
+    "mintAuthority": "B6FiCWtCgyfzQTsAF9VBLTYpRsVjBtjXfnxNMkUq8McE",
+    "balanceAuthority": "BRUybJgJhoeyHiRvXFtSH9RYzq5zJDZzcWDKL5pMFQjH",
+    "metadataAuthority": "AGtnPAhK7A1TFyR9JJkgiwaW44kw55vAkEgyyQoZqHze",
+    "feeAuthority": "GpTmrAtgA3VGYvkTn9VXBgD46wmGyJB1wZYh4e7axYjL"
+  },
+  "bodies": {
+    "observed": {
+      "code": 1,
+      "message": "ok",
+      "result": {
+        "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": {
+          "balance_mutable_authority": {
+            "authority": [{ "address": "BRUybJgJhoeyHiRvXFtSH9RYzq5zJDZzcWDKL5pMFQjH", "malicious_address": 1 }],
+            "status": "1"
+          },
+          "closable": { "authority": [], "status": "0" },
+          "creators": [],
+          "default_account_state": "1",
+          "default_account_state_upgradable": { "authority": [], "status": "0" },
+          "dex": [],
+          "freezable": { "authority": [], "status": "0" },
+          "holder_count": "57998",
+          "holders": [],
+          "lp_holders": [],
+          "metadata": { "description": "", "name": "Synthetic GoPlus Fixture", "symbol": "SYNTH", "uri": "" },
+          "metadata_mutable": {
+            "metadata_upgrade_authority": [{ "address": "AGtnPAhK7A1TFyR9JJkgiwaW44kw55vAkEgyyQoZqHze", "malicious_address": 0 }],
+            "status": "1"
+          },
+          "mintable": {
+            "authority": [{ "address": "B6FiCWtCgyfzQTsAF9VBLTYpRsVjBtjXfnxNMkUq8McE", "malicious_address": 0 }],
+            "status": "1"
+          },
+          "non_transferable": "0",
+          "total_supply": "943034930.31368",
+          "transfer_fee": {
+            "current_fee_rate": { "fee_rate": "0.0269", "maximum_fee": "3906250000000000000" },
+            "scheduled_fee_rate": [{ "epoch": "624", "fee_rate": "0.042", "maximum_fee": "3906250000000000000" }]
+          },
+          "transfer_fee_upgradable": {
+            "authority": [{ "address": "GpTmrAtgA3VGYvkTn9VXBgD46wmGyJB1wZYh4e7axYjL", "malicious_address": 0 }],
+            "status": "1"
+          },
+          "transfer_hook": [],
+          "transfer_hook_upgradable": { "authority": [], "status": "0" },
+          "trusted_token": 0
+        }
+      }
+    },
+    "zeroFee": {
+      "code": 1,
+      "message": "ok",
+      "result": {
+        "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": {
+          "balance_mutable_authority": { "authority": [], "status": "0" },
+          "closable": { "authority": [], "status": "0" },
+          "default_account_state": "1",
+          "default_account_state_upgradable": {
+            "authority": [{ "address": "GpTmrAtgA3VGYvkTn9VXBgD46wmGyJB1wZYh4e7axYjL" }],
+            "status": "1"
+          },
+          "freezable": { "authority": [], "status": "0" },
+          "metadata_mutable": { "metadata_upgrade_authority": [], "status": "0" },
+          "mintable": { "authority": [], "status": "0" },
+          "non_transferable": "0",
+          "transfer_fee": {
+            "current_fee_rate": { "fee_rate": "0", "maximum_fee": "0" },
+            "scheduled_fee_rate": []
+          },
+          "transfer_fee_upgradable": {
+            "authority": [{ "address": "GpTmrAtgA3VGYvkTn9VXBgD46wmGyJB1wZYh4e7axYjL", "malicious_address": 0 }],
+            "status": "1"
+          },
+          "transfer_hook": [],
+          "transfer_hook_upgradable": { "authority": [], "status": "1" },
+          "trusted_token": 1
+        }
+      }
+    },
+    "missingFields": {
+      "code": 1,
+      "message": "ok",
+      "result": {
+        "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": {
+          "metadata": { "description": "", "name": "", "symbol": "", "uri": "" }
+        }
+      }
+    },
+    "nullFields": {
+      "code": 1,
+      "message": "ok",
+      "result": {
+        "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": {
+          "balance_mutable_authority": null,
+          "closable": null,
+          "default_account_state": null,
+          "default_account_state_upgradable": null,
+          "freezable": null,
+          "metadata_mutable": null,
+          "mintable": null,
+          "non_transferable": null,
+          "transfer_fee": null,
+          "transfer_fee_upgradable": null,
+          "transfer_hook": null,
+          "transfer_hook_upgradable": null,
+          "trusted_token": null
+        }
+      }
+    },
+    "unexpectedTypes": {
+      "code": 1,
+      "message": "ok",
+      "result": {
+        "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": {
+          "balance_mutable_authority": { "authority": [], "status": true },
+          "closable": {
+            "authority": [{ "address": "B6FiCWtCgyfzQTsAF9VBLTYpRsVjBtjXfnxNMkUq8McE", "malicious_address": 0 }],
+            "status": "0"
+          },
+          "default_account_state": "frozen",
+          "default_account_state_upgradable": { "authority": [], "status": "1.0" },
+          "freezable": { "status": " 1" },
+          "metadata_mutable": "1",
+          "mintable": { "authority": [], "status": 2 },
+          "non_transferable": "01",
+          "transfer_fee": "0",
+          "transfer_fee_upgradable": { "authority": {}, "status": "0" },
+          "transfer_hook": {},
+          "transfer_hook_upgradable": [],
+          "trusted_token": "yes"
+        }
+      }
+    },
+    "noRecord": { "code": 1, "message": "ok", "result": {} },
+    "nullRecord": { "code": 1, "message": "ok", "result": { "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": null } },
+    "rateLimited": { "code": 4029, "message": "too many requests" },
+    "notFungible": { "code": 7012, "message": "Not fungible spl token address ", "result": null },
+    "unlistedCode": { "code": 5000, "message": "synthetic unlisted code", "result": null },
+    "missingCode": {
+      "message": "ok",
+      "result": { "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": { "mintable": { "authority": [], "status": "0" } } }
+    },
+    "textCode": {
+      "code": "1",
+      "message": "ok",
+      "result": { "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": { "mintable": { "authority": [], "status": "0" } } }
+    },
+    "otherMint": {
+      "code": 1,
+      "message": "ok",
+      "result": { "2pG1o4US2GVkDmYMnGqCLCbyNUNqenGhVnMC29Z7TcUQ": { "mintable": { "authority": [], "status": "0" } } }
+    },
+    "resultList": { "code": 1, "message": "ok", "result": [] },
+    "recordText": { "code": 1, "message": "ok", "result": { "HzLVtvc1PptHdqfwWDQcvDv9o7PTvuzPaioffZupZmw": "synthetic" } }
+  }
+}
