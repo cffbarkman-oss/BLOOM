@@ -10,6 +10,10 @@
 // an observation time and slot. The gated copies of these checks live in
 // packages/orders/test/keeper.test.ts and orders.test.ts.
 //
+// Migrated by queue item `exec-02-keeper-quote-binding` (H1): a price-dependent order records the
+// quote it was set against (quote mint, venue and pool), each input names the same three for its
+// price, and the carried mark records them too.
+//
 // Run from the repository root after `npm run build`:
 //   node --test review-tests/execution/CLAUDE-execution-009.review.test.mjs
 import assert from "node:assert/strict";
@@ -18,25 +22,26 @@ import { emptyState, tick } from "../../packages/orders/dist/src/index.js";
 
 const MINT = "SYNTHETIC-mint";
 const OTHER_MINT = "SYNTHETIC-other-mint";
+const QUOTE = { quoteMint: "SYNTHETIC-quote", venue: "pumpswap", pool: "SYNTHETIC-pool" };
 const stop = (distanceBps, overrides = {}) => ({
   id: "trail", mint: MINT, side: "sell", positionId: "SYNTHETIC-position", sizeLamports: 1n,
   status: "open", createdAt: 1, trigger: { kind: "immediate" }, trailing: { distanceBps },
-  settings: { slippageBps: 100, priorityLamports: 0n, maxPriceAgeSeconds: 60 }, ...overrides,
+  settings: { slippageBps: 100, priorityLamports: 0n, maxPriceAgeSeconds: 60 }, quote: QUOTE, ...overrides,
 });
-const at = (now, price, mint = MINT) => ({ mint, now, price, priceSlot: 7, priceObservedAt: now - 5 });
+const at = (now, price, mint = MINT) => ({ mint, now, price, priceSlot: 7, priceObservedAt: now - 5, ...QUOTE });
 
 test("CLAUDE-execution-009: a tightened trailing stop applies from the next tick", () => {
   const first = tick([stop(5_000)], at(10, 100), emptyState());
   assert.equal(first.fired.length, 0);
-  assert.deepEqual(first.state.trailing.trail, { highWater: 100, distanceBps: 5_000, mint: MINT });
+  assert.deepEqual(first.state.trailing.trail, { highWater: 100, distanceBps: 5_000, mint: MINT, quote: QUOTE });
 
   // The user tightens the stop to 5%. A 10% fall from the peak must now fire it.
   const second = tick([stop(500)], at(20, 90), first.state);
   assert.equal(second.fired.length, 1, "the keeper is still using the old 50% distance");
   assert.equal(second.fired[0].evaluation.reason, "trailing stop: price 90 fell 500 bps below the high-water mark 100");
-  assert.deepEqual(second.state.trailing.trail, { highWater: 100, distanceBps: 500, mint: MINT });
+  assert.deepEqual(second.state.trailing.trail, { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE });
   // The carried state is not edited in place.
-  assert.deepEqual(first.state.trailing.trail, { highWater: 100, distanceBps: 5_000, mint: MINT });
+  assert.deepEqual(first.state.trailing.trail, { highWater: 100, distanceBps: 5_000, mint: MINT, quote: QUOTE });
 });
 
 test("CLAUDE-execution-009: a loosened trailing stop stops firing, and the peak is kept", () => {
@@ -44,14 +49,14 @@ test("CLAUDE-execution-009: a loosened trailing stop stops firing, and the peak 
   const second = tick([stop(5_000)], at(20, 90), first.state);
   assert.equal(second.fired.length, 0);
   assert.deepEqual(second.waiting.map((w) => w.evaluation.state), ["not-met"]);
-  assert.deepEqual(second.state.trailing.trail, { highWater: 100, distanceBps: 5_000, mint: MINT });
+  assert.deepEqual(second.state.trailing.trail, { highWater: 100, distanceBps: 5_000, mint: MINT, quote: QUOTE });
   // Back to 5%: the peak of 100 was never lost, so 95 is the stop level again.
   assert.equal(tick([stop(500)], at(30, 95.1), second.state).fired.length, 0);
   assert.equal(tick([stop(500)], at(30, 95), second.state).fired.length, 1);
 });
 
 test("CLAUDE-execution-009: state written by an earlier keeper follows the order too", () => {
-  const carried = { trailing: { trail: { highWater: 100, distanceBps: 5_000, mint: MINT } } };
+  const carried = { trailing: { trail: { highWater: 100, distanceBps: 5_000, mint: MINT, quote: QUOTE } } };
   assert.equal(tick([stop(500)], at(10, 94), carried).fired.length, 1);
   assert.equal(tick([stop(500)], at(10, 96), carried).fired.length, 0);
   // An entry from before the mint was recorded is not known to be this mint's: refused, not used.
@@ -59,6 +64,11 @@ test("CLAUDE-execution-009: state written by an earlier keeper follows the order
   const refused = tick([stop(500)], at(10, 94), unnamed);
   assert.deepEqual(refused.fired, []);
   assert.deepEqual(refused.refused.map((r) => r.evaluation.reason), ["carried trailing state names no mint"]);
+  // Nor is an entry from before the quote binding was recorded (exec-02): it may be in another unit.
+  const unbound = { trailing: { trail: { highWater: 100, distanceBps: 5_000, mint: MINT } } };
+  const stale = tick([stop(500)], at(10, 94), unbound);
+  assert.deepEqual(stale.fired, []);
+  assert.deepEqual(stale.refused.map((r) => r.evaluation.reason), ["carried trailing state names no quote mint, venue and pool"]);
 });
 
 test("CLAUDE-execution-009: an unchanged trailing stop behaves as before", () => {
@@ -73,7 +83,7 @@ test("CLAUDE-execution-009: an unchanged trailing stop behaves as before", () =>
 
 test("CLAUDE-execution-009 (open part, Money 16 A): a trailing buy is refused, not fired", () => {
   // The post-merge review's probe: 500 bps from a high of 100, and the buy fired at 94.
-  const carried = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: MINT } } };
+  const carried = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE } } };
   const buy = stop(500, { side: "buy", positionId: undefined });
   const result = tick([buy], at(10, 94), carried);
   assert.deepEqual(result.fired, [], "a trailing buy fired: " + result.fired[0]?.evaluation.reason);

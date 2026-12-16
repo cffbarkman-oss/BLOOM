@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { parseWorkflowYaml, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
 
 const automatic = () => readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
@@ -258,14 +258,15 @@ test("workflow rejects dependencies, bypasses and missing runtime coverage", () 
   reject("automatic", source, system, system.replace("if: " + TRUNK_ONLY, "if: false"));
 });
 
-test("every job is pinned to the exact netcup self-hosted runner labels", async t => {
-  const labels = ["self-hosted", "linux", "x64", "netcup"];
-  const pinned = "runs-on: [self-hosted, linux, x64, netcup]";
+test("every job is pinned to the standard GitHub-hosted ubuntu-latest runner (Charlie t251u, 15 Dec 2026)", async t => {
+  const label = "ubuntu-latest";
+  const pinned = "runs-on: ubuntu-latest";
   for (const [kind, read, count] of [["automatic", automatic, 4], ["optional", optional, 3]]) {
-    await t.test(kind + " workflow accepts the netcup labels on every job", () => {
+    await t.test(kind + " workflow accepts ubuntu-latest on every job", () => {
       const source = read();
       assert.equal(source.split(pinned).length - 1, count);
-      for (const job of Object.values(validateWorkflowSchema(kind, source).jobs)) assert.deepEqual(job["runs-on"], labels);
+      assert.doesNotMatch(source, /self-hosted|netcup/);
+      for (const job of Object.values(validateWorkflowSchema(kind, source).jobs)) assert.equal(job["runs-on"], label);
     });
     await t.test(kind + " workflow rejects any other runner on any single job", () => {
       const source = read();
@@ -273,19 +274,21 @@ test("every job is pinned to the exact netcup self-hosted runner labels", async 
       for (let at = source.indexOf(pinned); at !== -1; at = source.indexOf(pinned, at + 1)) offsets.push(at);
       assert.equal(offsets.length, count);
       for (const replacement of [
-        "runs-on: ubuntu-latest",
+        "runs-on: [self-hosted, linux, x64, netcup]",
         "runs-on: [ubuntu-latest]",
         "runs-on: self-hosted",
         "runs-on: [self-hosted, linux, x64]",
-        "runs-on: [self-hosted, linux, netcup]",
-        "runs-on: [self-hosted, linux, x64, netcup, gpu]",
-        "runs-on: [netcup, self-hosted, linux, x64]",
-        "runs-on: [self-hosted, x64, linux, netcup]",
-        "runs-on: [self-hosted, linux, x64, netcup, netcup]",
-        "runs-on: [self-hosted, linux, arm64, netcup]",
-        "runs-on: [self-hosted, linux, x64, other]",
-        "runs-on: \"self-hosted\"",
-        "runs-on:\n      - self-hosted\n      - linux\n      - x64\n      - netcup\n      - extra",
+        "runs-on: [self-hosted, ubuntu-latest]",
+        "runs-on: ubuntu-24.04",
+        "runs-on: ubuntu-22.04",
+        "runs-on: ubuntu-latest-8-cores",
+        "runs-on: ubuntu-latest-xl",
+        "runs-on: ubuntu-24.04-arm",
+        "runs-on: macos-latest",
+        "runs-on: windows-latest",
+        "runs-on: " + "$" + "{{ vars.RUNNER }}",
+        "runs-on:\n      group: larger-runners",
+        "runs-on:\n      - ubuntu-latest\n      - extra",
       ]) {
         for (const at of offsets) {
           const changed = source.slice(0, at) + replacement + source.slice(at + pinned.length);
@@ -533,4 +536,17 @@ test("ci-05: manual dispatch without inputs, no schedule, and a dispatch base fo
   reject("automatic", source, "  workflow_dispatch:\n", "");
   reject("automatic", source, "  workflow_dispatch:\n", "  workflow_dispatch:\n    inputs:\n      perf:\n        type: boolean\n");
   reject("automatic", source, " || 'origin/main' }}", " }}");
+});
+
+test("every workflow file under .github/workflows runs every job on ubuntu-latest, including the two the schema does not model (ci-20)", () => {
+  const dir = new URL("../.github/workflows/", import.meta.url);
+  const files = readdirSync(dir).filter(name => /\.ya?ml$/.test(name));
+  for (const name of ["quality.yml", "bark-workflow-v2.yml", "ci.yml", "ci-optional.yml"]) assert.ok(files.includes(name), name);
+  for (const name of files) {
+    const source = readFileSync(new URL(name, dir), "utf8");
+    assert.doesNotMatch(source, /self-hosted|netcup/i, name);
+    const lines = source.split("\n").filter(line => /^\s+runs-on:/.test(line));
+    assert.ok(lines.length > 0, name + " has no runs-on");
+    for (const line of lines) assert.equal(line.trim(), "runs-on: ubuntu-latest", name);
+  }
 });

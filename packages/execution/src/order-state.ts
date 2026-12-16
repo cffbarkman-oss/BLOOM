@@ -4,15 +4,15 @@
  * A trading UI that shows one "failed" state is lying to the user. Four
  * different things can happen after a quote, and they need different actions:
  *
- *   expired  - the quote died before landing; nothing was attempted on chain
- *   rejected - the cluster refused it immediately; nothing is in flight
- *   failed   - it landed and reverted; funds moved, the trade did not happen
- *   landed   - it committed; settlement still has to be reconciled separately
+ *   expired  - the quote died before anything was signed or handed to a wallet
+ *   rejected - refused before anything was signed; nothing can be in flight
+ *   failed   - it landed and reverted (finalized); the trade did not happen
+ *   landed   - it committed (finalized); settlement is reconciled separately
  *
- * Block height bounds quote validity. A signature needs chain evidence to resolve
- * its outcome even after that height has passed, whether or not its submission
- * was recorded: the wallet may broadcast it, or the process may stop after the
- * send and before the record.
+ * Block height bounds quote validity, not a signature: a signed transaction, or one
+ * handed to a wallet, may be broadcast whether or not a send was recorded. Only
+ * finalized evidence closes such an order: a finalized landing or revert, or the
+ * absence proofs of owner pick B2. Anything less holds it, never closes it.
  *
  * This module is deliberately network-free: it takes chain status as input, so
  * the same state machine runs in a browser, a server, or a test.
@@ -21,7 +21,7 @@
 import { randomUUID } from "node:crypto";
 import { requireOwnerDecision } from "@bark/frontier";
 import { isDeepStrictEqual } from "node:util";
-import { orderRecordDefect } from "./order-record.js";
+import { handedToWallet, orderRecordDefect, WALLET_HANDOFF_NOTE } from "./order-record.js";
 import type { OrderPersister } from "./order-store.js";
 
 export type OrderState =
@@ -169,7 +169,7 @@ export class OrderReconciler {
       }
       const absence = record.absence;
       if (absence !== undefined && (!absence || !terms || !record.signature || record.state !== "rejected" ||
-          record.history.at(-1)?.note !== ABSENCE_MESSAGE || !record.history.some(step => step.state === "submitted") ||
+          record.history.at(-1)?.note !== ABSENCE_MESSAGE || !record.history.some(step => step.state === "unknown-pending-reconciliation") ||
           !validSlot(absence.slot) || absence.slot < Math.max(terms.startSlot, record.slot ?? 0) ||
           !validSlot(absence.historyFromSlot) || absence.historyFromSlot > terms.startSlot ||
           typeof absence.blockHeight !== "string" || !/^\d+$/.test(absence.blockHeight) ||
@@ -297,19 +297,45 @@ export class OrderReconciler {
     return this.commit(updated);
   }
 
-  /** The taker signed; the transaction is ready to send. */
+  /**
+   * The transaction is about to be handed to a wallet for signing. Record this before the hand-off:
+   * from here on the wallet may sign it whether or not it answers, so the order is never expired.
+   * Its answer is recorded with markSigned (a signature) or markRejected (a definite decline). With
+   * no answer by the quote's height, expireStale holds it as unknown-pending-reconciliation.
+   */
+  markHandedToWallet(requestId: string, now = Date.now()): OrderRecord {
+    if (this.get(requestId)?.state !== "quoted") {
+      throw new OrderStateError("Can only hand a quoted order to a wallet: " + requestId);
+    }
+    return this.transition(requestId, "quoted", now, WALLET_HANDOFF_NOTE);
+  }
+
+  /**
+   * The taker signed; the transaction is ready to send.
+   *
+   * A signature that arrives for an order already held after a wallet hand-off (the wallet answered
+   * late, or the signature was found another way) is recorded on that order. The order stays held:
+   * only chain status or the absence proofs resolve it.
+   */
   markSigned(requestId: string, signature: string, now = Date.now()): OrderRecord {
     if (signature.length === 0) {
       throw new OrderStateError("A signed order needs a signature");
     }
-    if (this.get(requestId)?.state !== "quoted") {
+    const record = this.orders.get(requestId);
+    const late = record?.state === "unknown-pending-reconciliation" && record.signature === null && handedToWallet(record);
+    if (record?.state !== "quoted" && !late) {
       throw new OrderStateError("Can only sign a quoted order: " + requestId);
     }
+    // A signature names one transaction. Another order that holds it may already be on chain, so
+    // recording it twice would count one transaction as two orders.
     for (const previous of this.orders.values()) {
-      if (previous.requestId !== requestId && previous.signature === signature &&
-          previous.history.some(step => step.state === "submitted")) {
-        throw new OrderStateError("signature already submitted");
+      if (previous.requestId !== requestId && previous.signature === signature) {
+        throw new OrderStateError("signature already recorded on another order");
       }
+    }
+    if (late) {
+      return this.transition(requestId, "unknown-pending-reconciliation", now,
+        "signature recorded after the wallet hand-off; awaiting reconciliation", { signature });
     }
     return this.transition(requestId, "signed", now, undefined, { signature });
   }
@@ -326,10 +352,27 @@ export class OrderReconciler {
     return this.transition(requestId, "submitted", now);
   }
 
-  /** The sender refused it outright - nothing is in flight. */
+  /**
+   * A definite refusal before anything was sent.
+   *
+   * A quoted order closes as rejected: nothing was signed, so nothing can be in flight. That includes
+   * an order handed to a wallet that definitely reported it did not sign; a timeout or an unclear
+   * wallet error is not a refusal and must not be reported here.
+   *
+   * A signed order does not close. The signed bytes stay valid until the height passes and may have
+   * been sent another way (a wallet may broadcast them), so a sender's refusal proves nothing about
+   * the chain. The order is held as unknown-pending-reconciliation and never becomes replaceable;
+   * only a finalized landing or revert, or the absence proofs (reconcileAbsence), end it. The reason
+   * is kept as the record's error; the history note is a fixed text.
+   */
   markRejected(requestId: string, reason: unknown, now = Date.now()): OrderRecord {
     const state = this.orders.get(requestId)?.state;
     if (state !== "quoted" && state !== "signed") throw new OrderStateError("cannot reject after submission");
+    if (state === "signed") {
+      // A fixed note: the order route shows held notes, so a sender's reason text never becomes one.
+      return this.transition(requestId, "unknown-pending-reconciliation", now,
+        "sender refused a signed transaction; awaiting reconciliation", { error: reason });
+    }
     return this.transition(requestId, "rejected", now, String(reason), { error: reason });
   }
 
@@ -338,10 +381,15 @@ export class OrderReconciler {
    *
    * Missing status never proves absence, even beyond the quote deadline.
    *
-   * Chain status is evidence about a signature. An order with none (quoted, or closed before
-   * signing) has nothing on chain to look up, so a status for it is refused rather than applied:
-   * applied, it would park a never-signed order in reconciliation or mark it landed with no
-   * signature (CLAUDE-execution-010).
+   * Only a finalized status ends the order, as landed or failed. A confirmed or processed status
+   * is recorded as pending with its slot, error and commitment level in the note, and polling
+   * goes on: a confirmed block is one level below finality, and a revert that later disappears
+   * with its block could still land (rev-fable-pm-52 F7; owner pick B2 asks for finality).
+   *
+   * Chain status is evidence about a signature. An order with none (quoted, closed before
+   * signing, or held after a wallet hand-off with no answer) has nothing on chain to look up, so a
+   * status for it is refused rather than applied: applied, it would park a never-signed order in
+   * reconciliation or mark it landed with no signature (CLAUDE-execution-010).
    */
   applyChainStatus(
     requestId: string,
@@ -366,32 +414,40 @@ export class OrderReconciler {
       return this.transition(requestId, "unknown-pending-reconciliation", now, UNKNOWN_MESSAGE);
     }
 
-    const confirmed = status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized";
-    if (confirmed && status.err !== null) {
+    const finalized = status.confirmationStatus === "finalized";
+    if (finalized && status.err !== null) {
       return this.transition(requestId, "failed", now, "landed and reverted", {
         slot: status.slot,
         error: status.err,
       });
     }
 
-    if (confirmed) {
+    if (finalized) {
+      // The note text is older than the finality rule. It is kept because readers match it
+      // (packages/harness scenarios); the state, not the note, says that this is final.
       return this.transition(requestId, "landed", now, "confirmed at slot " + status.slot, {
         slot: status.slot, error: null,
       });
     }
-    return this.transition(requestId, "pending", now, "processed, awaiting confirmation", {
+    const note = status.confirmationStatus === "confirmed" ? "confirmed, awaiting finality" : "processed, awaiting confirmation";
+    return this.transition(requestId, "pending", now, note, {
       slot: status.slot, error: status.err,
     });
   }
 
   /** All fields describe one finalized bank. Account history spans the signed
-   * order's entire validity window and matches transfers by its signature. */
+   * order's entire validity window and matches transfers by its signature.
+   *
+   * These are the two proofs of owner pick B2: the block height read at finality is past the
+   * order's height, so it can no longer land; and nothing matching it executed in the window. They
+   * release any held order that has a signature, whether it was held after a recorded send, after a
+   * sender refused it, or after its height passed with no send recorded. A held order with no
+   * signature (a wallet hand-off with no answer) is not released here. */
   reconcileAbsence(requestId: string, evidence: Readonly<Record<string, unknown>>, now = Date.now()): OrderRecord {
     this.requireRecoveryTest();
     const record = this.orders.get(requestId);
     const terms = record?.recoveryTerms;
-    if (!record || record.state !== "unknown-pending-reconciliation" || !terms ||
-        !record.history.some(step => step.state === "submitted") || !record.signature ||
+    if (!record || record.state !== "unknown-pending-reconciliation" || !terms || !record.signature ||
         evidence?.synthetic !== true || evidence.profile !== "test" ||
         evidence.signature !== record.signature || evidence.commitment !== "finalized" ||
         evidence.status !== null || typeof evidence.blockHeight !== "bigint" ||
@@ -445,6 +501,8 @@ export class OrderReconciler {
    * Height is evidence about a quote, not about a signature. A signed order past its height may
    * already have been broadcast, so it is not closed and not returned here: it moves to
    * reconciliation, where inFlight() lists it and a later chain status can still record a landing.
+   * A quote handed to a wallet that has not answered is held the same way, because the wallet may
+   * have signed it; a signature that turns up later is recorded with markSigned.
    */
   expireStale(currentBlockHeight: bigint, now = Date.now()): OrderRecord[] {
     const expired: OrderRecord[] = [];
@@ -454,12 +512,12 @@ export class OrderReconciler {
       }
       if (currentBlockHeight > record.lastValidBlockHeight) {
         const height = record.lastValidBlockHeight.toString();
-        if (record.state === "signed") {
+        if (record.state === "signed" || handedToWallet(record)) {
           this.transition(
             record.requestId,
             "unknown-pending-reconciliation",
             now,
-            "signed before block " + height + " passed; awaiting reconciliation",
+            (record.state === "signed" ? "signed" : "handed to a wallet") + " before block " + height + " passed; awaiting reconciliation",
           );
           continue;
         }
@@ -469,10 +527,15 @@ export class OrderReconciler {
     return expired;
   }
 
-  /** Orders that may be on chain, for a poller to re-check: sent, or signed and past their height. */
+  /**
+   * Orders that may be on chain and have a signature to look up, for a poller to re-check: sent, or
+   * held. A held order with no signature yet (a wallet hand-off with no answer) is not listed: a
+   * status lookup for it is refused. It stays held, visible through get() and all().
+   */
   inFlight(): OrderRecord[] {
     return [...this.orders.values()].filter(
-      (record) => record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation",
+      (record) => record.signature !== null &&
+        (record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation"),
     ).map(present);
   }
 }
