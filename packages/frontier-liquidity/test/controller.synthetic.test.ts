@@ -24,6 +24,7 @@ test("SDK cliff partition keeps the full synthetic basis restricted through matu
   assert.throws(()=>timerBuckets(100n,-1n));
   await t.test("sealed controller preserves custody through refusals and timer maturity",exerciseController);
   await t.test("prefix verifier accepts a synthetic custody history and refuses each changed field",checkPrefixes);
+  await t.test("0% configuration: prefix verifier accepts a zero fee lot and refuses any fee claim",checkZeroFeePrefixes);
 });
 
 test("non-test verifier exports require the pending owner decision", () => {
@@ -248,6 +249,51 @@ function checkPrefixes() {
   assert.equal(new Set([...histories, ...refusals].map(([name]) => name)).size, histories.length+refusals.length);
   for (const [name, change] of refusals) {
     const bank = bankHistory();
+    change(bank);
+    assert.throws(() => verifyPrefixes(bank.b, bank.steps, bank.prefixes), /Incomplete synthetic principal evidence/, name);
+  }
+}
+
+
+// localnet-03 (research-09 F12; owner decisions Q13 (a) of 7 Dec 2026, F1 (B) and R5 of 8 Dec, O5 of 9 Dec): the
+// same custody history under a 0% configuration, configuration only. The launch admits a fee lot of 0 and opens with
+// an empty fee reserve, so every checkpoint claims 0: the zero-amount claim drill reads "nothing to claim" and sends
+// nothing. controller.localnet.mjs runs the same launch on the loopback validator. The verifier divides only by the
+// constant 100 (the timed share of the principal), so a zero fee lot cannot reach a BigInt division by zero.
+function checkZeroFeePrefixes() {
+  const zero = {accrued:0n, initialFeeBalance:0n};
+  const drill: Checkpoint[] = history.map(({position}) => ({position, claimed:0n}));
+  // Z47 in docs/bark/engineering/zero-fee/SPEC.md: a fee lot of 0 with an opening fee balance of 0 verifies, and
+  // nothing in custody is left over.
+  const clean = bankHistory(zero, drill);
+  assert.deepEqual(verifyPrefixes(clean.b, clean.steps, clean.prefixes).quarantinedSurplus,
+    drill.map(() => ({position:0n, feeReserve:0n, intake:0n, retired:0n})));
+
+  // No unit in custody goes unaccounted for (O5): units anyone sends into the fee reserve or the intake of a 0% launch
+  // are never earned and never claimable. Each is reported as quarantined surplus, and the history still verifies.
+  const stray = bankHistory(zero, drill);
+  const add = (index: number, address: string, units: bigint) => {
+    const data = stray.bytes(index, address);
+    data.writeBigUInt64LE(data.readBigUInt64LE(64)+units, 64);
+  };
+  add(1, binding.fees, 1n); add(2, binding.intake, 2n); add(3, binding.fees, 3n); add(3, binding.intake, 4n);
+  assert.deepEqual(verifyPrefixes(stray.b, stray.steps, stray.prefixes).quarantinedSurplus, [
+    {position:0n, feeReserve:0n, intake:0n, retired:0n}, {position:0n, feeReserve:1n, intake:0n, retired:0n},
+    {position:0n, feeReserve:0n, intake:2n, retired:0n}, {position:0n, feeReserve:3n, intake:4n, retired:0n},
+    {position:0n, feeReserve:0n, intake:0n, retired:0n}]);
+
+  // A state that carries a fee allowance or a fee cap is not the zero configuration, and neither is a checkpoint that
+  // claims a unit, even with that unit sitting in the intake. Each refuses.
+  const refusals: [string, (bank: Bank) => void][] = [
+    ["remaining fee allowance on a zero lot", bank => { bank.bytes(2, binding.state).writeBigUInt64LE(1n, 8); }],
+    ["fee cap on a zero lot", bank => { bank.bytes(2, binding.state).writeBigUInt64LE(1n, 280); }],
+    ["claim of one unit from a zero lot", bank => {
+      for (const step of bank.steps.slice(1)) step.claimed = 1n;
+      for (let i = 1; i < bank.prefixes.length; i++) bank.bytes(i, binding.intake).writeBigUInt64LE(1n, 64);
+    }],
+  ];
+  for (const [name, change] of refusals) {
+    const bank = bankHistory(zero, drill);
     change(bank);
     assert.throws(() => verifyPrefixes(bank.b, bank.steps, bank.prefixes), /Incomplete synthetic principal evidence/, name);
   }
