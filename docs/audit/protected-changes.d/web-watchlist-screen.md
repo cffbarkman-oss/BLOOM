@@ -1,0 +1,5 @@
+# Protected source changes: web-watchlist-screen
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:apps/web/ | 98ea343944687a761a36ae370edeab5cc60e4c071dbbfd51037913ba2df789d7 | self | web-watchlist-screen: watchlist screen (watchlist.tsx) lists the @bark/market Watchlist projects in list order with an exact indicative price, a signed whole-bps change over a window and a risk badge that only counts the web-risk-panel row states (present, observed, unknown, unavailable; expands to the same RiskPanel), with no rating and no safe wording; unknown, unavailable and malformed readings stay apart, a watched project without an observation reads unknown, observations not on the list are not shown; explicit loading, source-unavailable, no-list, empty and invalid-list states; synthetic example (watchlist.synthetic.tsx) on the watchlist page, labelled as having no account binding and not read from any account, venue or chain; read-only, no network, no signing, no fee | frontier review: pending |

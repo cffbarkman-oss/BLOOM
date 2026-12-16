@@ -3,6 +3,7 @@ import { IntentScreen, Facts, Links, type IntentScreenProps } from "./intent-scr
 import { LifecycleHistory } from "./lifecycle.js";
 import { CaseTrail } from "./case-trail.js";
 import { RiskExample } from "./risk-panel.synthetic.js";
+import { WatchlistExample } from "./watchlist.synthetic.js";
 
 export { titles, type Page } from "./screen-titles.js";
 
@@ -31,5 +32,7 @@ export function ReleaseScreen(props:IntentScreenProps) {
   }
   const screen = <IntentScreen {...props} archive={archive}/>;
   // The synthetic risk example follows the project's own observation and is labelled as unbound.
-  return page==="project" && project ? <>{screen}<RiskExample project={project}/></> : screen;
+  if (page==="project" && project) return <>{screen}<RiskExample project={project}/></>;
+  // The synthetic watchlist example has no account binding and is labelled as such.
+  return page==="watchlist" ? <>{screen}<WatchlistExample/></> : screen;
 }
