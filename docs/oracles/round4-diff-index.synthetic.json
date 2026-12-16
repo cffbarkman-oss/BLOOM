@@ -55,7 +55,11 @@
       "count": 1,
       "classification": "doc-ambiguity",
       "question": "After the buy that completes the sale, must a curve sell be refused (completion latch) or quoted as non-executable zero-receipt dust, with neither executing?",
-      "design": "docs/frontier/curve-engine-and-final-fill.md §5 invariant 15 and §4 graduation threshold (O16)"
+      "design": "docs/frontier/curve-engine-and-final-fill.md §5 invariant 15 and §4 graduation threshold (O16)",
+      "idsSha256": "4200a462eee4598abee225c0348a2cd196d47bbb08abcfcd461d4b60819bfc8b",
+      "ids": [
+        "f1.preferred.graduated-sell-one"
+      ]
     },
     {
       "area": "F2",
@@ -63,7 +67,50 @@
       "count": 40,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-001",
-      "kind": "arithmetic-discrepancy"
+      "kind": "arithmetic-discrepancy",
+      "idsSha256": "2154e4e5b7dd0468c0de53bc8ac1afb361499fd6f0ded90f0f095a4b788190ca",
+      "ids": [
+        "f2.dbc.synthetic.0.0.exact-cap",
+        "f2.dbc.synthetic.0.0.partial-excess",
+        "f2.dbc.synthetic.1.0.exact-cap",
+        "f2.dbc.synthetic.1.0.partial-excess",
+        "f2.dbc.synthetic.10.0.exact-cap",
+        "f2.dbc.synthetic.10.0.partial-excess",
+        "f2.dbc.synthetic.11.0.exact-cap",
+        "f2.dbc.synthetic.11.0.partial-excess",
+        "f2.dbc.synthetic.12.0.exact-cap",
+        "f2.dbc.synthetic.12.0.partial-excess",
+        "f2.dbc.synthetic.13.0.exact-cap",
+        "f2.dbc.synthetic.13.0.partial-excess",
+        "f2.dbc.synthetic.14.0.exact-cap",
+        "f2.dbc.synthetic.14.0.partial-excess",
+        "f2.dbc.synthetic.15.0.exact-cap",
+        "f2.dbc.synthetic.15.0.partial-excess",
+        "f2.dbc.synthetic.16.0.exact-cap",
+        "f2.dbc.synthetic.16.0.partial-excess",
+        "f2.dbc.synthetic.17.0.exact-cap",
+        "f2.dbc.synthetic.17.0.partial-excess",
+        "f2.dbc.synthetic.18.0.exact-cap",
+        "f2.dbc.synthetic.18.0.partial-excess",
+        "f2.dbc.synthetic.19.0.exact-cap",
+        "f2.dbc.synthetic.19.0.partial-excess",
+        "f2.dbc.synthetic.2.0.exact-cap",
+        "f2.dbc.synthetic.2.0.partial-excess",
+        "f2.dbc.synthetic.3.0.exact-cap",
+        "f2.dbc.synthetic.3.0.partial-excess",
+        "f2.dbc.synthetic.4.0.exact-cap",
+        "f2.dbc.synthetic.4.0.partial-excess",
+        "f2.dbc.synthetic.5.0.exact-cap",
+        "f2.dbc.synthetic.5.0.partial-excess",
+        "f2.dbc.synthetic.6.0.exact-cap",
+        "f2.dbc.synthetic.6.0.partial-excess",
+        "f2.dbc.synthetic.7.0.exact-cap",
+        "f2.dbc.synthetic.7.0.partial-excess",
+        "f2.dbc.synthetic.8.0.exact-cap",
+        "f2.dbc.synthetic.8.0.partial-excess",
+        "f2.dbc.synthetic.9.0.exact-cap",
+        "f2.dbc.synthetic.9.0.partial-excess"
+      ]
     },
     {
       "area": "F2",
@@ -71,7 +118,110 @@
       "count": 100,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-002",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "538a49d66c5bb2794322b012cdba89b22fee1e99b7f3bc5bf5a868a6c302de67",
+      "ids": [
+        "f2.dbc.synthetic.0.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.0.100000000.exact-cap",
+        "f2.dbc.synthetic.0.100000000.exact-out",
+        "f2.dbc.synthetic.0.100000000.just-below",
+        "f2.dbc.synthetic.0.100000000.partial-excess",
+        "f2.dbc.synthetic.1.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.1.100000000.exact-cap",
+        "f2.dbc.synthetic.1.100000000.exact-out",
+        "f2.dbc.synthetic.1.100000000.just-below",
+        "f2.dbc.synthetic.1.100000000.partial-excess",
+        "f2.dbc.synthetic.10.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.10.100000000.exact-cap",
+        "f2.dbc.synthetic.10.100000000.exact-out",
+        "f2.dbc.synthetic.10.100000000.just-below",
+        "f2.dbc.synthetic.10.100000000.partial-excess",
+        "f2.dbc.synthetic.11.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.11.100000000.exact-cap",
+        "f2.dbc.synthetic.11.100000000.exact-out",
+        "f2.dbc.synthetic.11.100000000.just-below",
+        "f2.dbc.synthetic.11.100000000.partial-excess",
+        "f2.dbc.synthetic.12.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.12.100000000.exact-cap",
+        "f2.dbc.synthetic.12.100000000.exact-out",
+        "f2.dbc.synthetic.12.100000000.just-below",
+        "f2.dbc.synthetic.12.100000000.partial-excess",
+        "f2.dbc.synthetic.13.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.13.100000000.exact-cap",
+        "f2.dbc.synthetic.13.100000000.exact-out",
+        "f2.dbc.synthetic.13.100000000.just-below",
+        "f2.dbc.synthetic.13.100000000.partial-excess",
+        "f2.dbc.synthetic.14.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.14.100000000.exact-cap",
+        "f2.dbc.synthetic.14.100000000.exact-out",
+        "f2.dbc.synthetic.14.100000000.just-below",
+        "f2.dbc.synthetic.14.100000000.partial-excess",
+        "f2.dbc.synthetic.15.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.15.100000000.exact-cap",
+        "f2.dbc.synthetic.15.100000000.exact-out",
+        "f2.dbc.synthetic.15.100000000.just-below",
+        "f2.dbc.synthetic.15.100000000.partial-excess",
+        "f2.dbc.synthetic.16.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.16.100000000.exact-cap",
+        "f2.dbc.synthetic.16.100000000.exact-out",
+        "f2.dbc.synthetic.16.100000000.just-below",
+        "f2.dbc.synthetic.16.100000000.partial-excess",
+        "f2.dbc.synthetic.17.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.17.100000000.exact-cap",
+        "f2.dbc.synthetic.17.100000000.exact-out",
+        "f2.dbc.synthetic.17.100000000.just-below",
+        "f2.dbc.synthetic.17.100000000.partial-excess",
+        "f2.dbc.synthetic.18.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.18.100000000.exact-cap",
+        "f2.dbc.synthetic.18.100000000.exact-out",
+        "f2.dbc.synthetic.18.100000000.just-below",
+        "f2.dbc.synthetic.18.100000000.partial-excess",
+        "f2.dbc.synthetic.19.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.19.100000000.exact-cap",
+        "f2.dbc.synthetic.19.100000000.exact-out",
+        "f2.dbc.synthetic.19.100000000.just-below",
+        "f2.dbc.synthetic.19.100000000.partial-excess",
+        "f2.dbc.synthetic.2.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.2.100000000.exact-cap",
+        "f2.dbc.synthetic.2.100000000.exact-out",
+        "f2.dbc.synthetic.2.100000000.just-below",
+        "f2.dbc.synthetic.2.100000000.partial-excess",
+        "f2.dbc.synthetic.3.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.3.100000000.exact-cap",
+        "f2.dbc.synthetic.3.100000000.exact-out",
+        "f2.dbc.synthetic.3.100000000.just-below",
+        "f2.dbc.synthetic.3.100000000.partial-excess",
+        "f2.dbc.synthetic.4.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.4.100000000.exact-cap",
+        "f2.dbc.synthetic.4.100000000.exact-out",
+        "f2.dbc.synthetic.4.100000000.just-below",
+        "f2.dbc.synthetic.4.100000000.partial-excess",
+        "f2.dbc.synthetic.5.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.5.100000000.exact-cap",
+        "f2.dbc.synthetic.5.100000000.exact-out",
+        "f2.dbc.synthetic.5.100000000.just-below",
+        "f2.dbc.synthetic.5.100000000.partial-excess",
+        "f2.dbc.synthetic.6.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.6.100000000.exact-cap",
+        "f2.dbc.synthetic.6.100000000.exact-out",
+        "f2.dbc.synthetic.6.100000000.just-below",
+        "f2.dbc.synthetic.6.100000000.partial-excess",
+        "f2.dbc.synthetic.7.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.7.100000000.exact-cap",
+        "f2.dbc.synthetic.7.100000000.exact-out",
+        "f2.dbc.synthetic.7.100000000.just-below",
+        "f2.dbc.synthetic.7.100000000.partial-excess",
+        "f2.dbc.synthetic.8.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.8.100000000.exact-cap",
+        "f2.dbc.synthetic.8.100000000.exact-out",
+        "f2.dbc.synthetic.8.100000000.just-below",
+        "f2.dbc.synthetic.8.100000000.partial-excess",
+        "f2.dbc.synthetic.9.100000000.crossing-exact-in",
+        "f2.dbc.synthetic.9.100000000.exact-cap",
+        "f2.dbc.synthetic.9.100000000.exact-out",
+        "f2.dbc.synthetic.9.100000000.just-below",
+        "f2.dbc.synthetic.9.100000000.partial-excess"
+      ]
     },
     {
       "area": "F3",
@@ -79,7 +229,31 @@
       "count": 21,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-003",
-      "kind": "output-contract"
+      "kind": "output-contract",
+      "idsSha256": "55a8efef3e6fb1a1f40417f84bea540b4fe5e28ec3960a5f18495610bbee883b",
+      "ids": [
+        "f3.A.gross-0",
+        "f3.A.gross-1",
+        "f3.A.gross-10000",
+        "f3.A.gross-10001",
+        "f3.A.gross-125",
+        "f3.A.gross-126",
+        "f3.A.gross-18446744073709551615",
+        "f3.A.gross-2",
+        "f3.A.gross-208",
+        "f3.A.gross-209",
+        "f3.A.gross-9999",
+        "f3.A.near-one-10000",
+        "f3.A.near-one-9999",
+        "f3.A.tie-1",
+        "f3.A.tie-5000",
+        "f3.A.tie-5001",
+        "f3.A.zero-rate",
+        "f3.B.common-six",
+        "f3.B.reverse-two",
+        "f3.B.sequential-six",
+        "f3.B.sequential-two"
+      ]
     },
     {
       "area": "F3",
@@ -87,7 +261,13 @@
       "count": 3,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-004",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "3f271746bfe3e5d5014c8dfcc61600cf2cf5a6e4de13c98c53679c7b97bd6546",
+      "ids": [
+        "f3.Q03.bark-only-residual",
+        "f3.Q03.excess-residual-refused",
+        "f3.Q03.inverse-with-unproven-domain"
+      ]
     },
     {
       "area": "F3",
@@ -95,7 +275,11 @@
       "count": 1,
       "classification": "doc-ambiguity",
       "question": "Should the pure inverse reject target zero or return mathematical zero while the quote and consent boundary rejects?",
-      "design": "docs/frontier/fees-and-consent.md §4.3(3–4)"
+      "design": "docs/frontier/fees-and-consent.md §4.3(3–4)",
+      "idsSha256": "5df5b0a26e9101cb961bef5128a5d250f16c2ca9e3788b88646c78921161f17e",
+      "ids": [
+        "f3.A.inverse-zero"
+      ]
     },
     {
       "area": "F3",
@@ -103,7 +287,24 @@
       "count": 14,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-005",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "de15b822877e124fb5cdf674da2a2feb95ad29100e5604ff1974608fb7d21c20",
+      "ids": [
+        "f3.c.effect-alias",
+        "f3.c.executed-failure",
+        "f3.c.full-existing",
+        "f3.c.full-new",
+        "f3.c.overlap",
+        "f3.c.partial-new",
+        "f3.c.partial-unreviewed",
+        "f3.c.pre-dispatch",
+        "f3.c.recovery-change",
+        "f3.c.recovery-unknown",
+        "f3.c.table",
+        "f3.c.unknown-gas",
+        "f3.c.unknown-minimum",
+        "f3.c.withholding-over-gross"
+      ]
     },
     {
       "area": "F3",
@@ -111,7 +312,39 @@
       "count": 29,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-006",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "f83280759e321af1d7d6bf5d5f61803cb4ac2bf7e87613e417ed983f134a0e73",
+      "ids": [
+        "f3.d.authorized-partial",
+        "f3.d.bound-attempt-limit",
+        "f3.d.bound-candidate-unknown",
+        "f3.d.bound-cumulative-unknown",
+        "f3.d.bound-held-unknown",
+        "f3.d.bound-max-unknown",
+        "f3.d.bound-unlisted-asset",
+        "f3.d.bound-unlisted-payer",
+        "f3.d.bound-unresolved-unknown",
+        "f3.d.bound-unresolved-with-headroom",
+        "f3.d.bound-zero-hold-unresolved",
+        "f3.d.clock-authority-minimum",
+        "f3.d.conflicting-receipt",
+        "f3.d.duplicate-consumed",
+        "f3.d.failed-replay-confirmed",
+        "f3.d.finalized-incomplete",
+        "f3.d.full-after-failed-gas-return",
+        "f3.d.incomplete-breach",
+        "f3.d.no-dispatch",
+        "f3.d.no-dispatch-without-fence",
+        "f3.d.omitted-partial",
+        "f3.d.partial-minimum-shortfall",
+        "f3.d.possible-handoff",
+        "f3.d.retry-equality",
+        "f3.d.retry-one-over",
+        "f3.d.same-request-different-payload",
+        "f3.d.truthful-breach",
+        "f3.d.two-no-effects",
+        "f3.d.unlisted-actual"
+      ]
     },
     {
       "area": "F4",
@@ -119,7 +352,13 @@
       "count": 3,
       "classification": "doc-ambiguity",
       "question": "Must the computed scalar comparison preserve unavailable separately from unknown when both remain unresolved?",
-      "design": "docs/frontier/reconciliation.md §5a.2 V08/V12"
+      "design": "docs/frontier/reconciliation.md §5a.2 V08/V12",
+      "idsSha256": "0e90b963830e37ae1402518c8427b7c8124831f7592429ecbeebb8af8b4f7239",
+      "ids": [
+        "f4.scalar.v08-actual-unavailable",
+        "f4.scalar.v08-both-missing",
+        "f4.scalar.v08-expected-unavailable"
+      ]
     },
     {
       "area": "F4",
@@ -127,7 +366,12 @@
       "count": 2,
       "classification": "doc-ambiguity",
       "question": "Should invalid base units at the typed scalar boundary yield a structured unresolved result or a boundary exception, with both refusing?",
-      "design": "docs/frontier/reconciliation.md §5a.2 V10"
+      "design": "docs/frontier/reconciliation.md §5a.2 V10",
+      "idsSha256": "29f5f71edcc554e4a3691b1c9f4b9afd493035b7555357b2397c13313bcd81df",
+      "ids": [
+        "f4.scalar.v10-negative",
+        "f4.scalar.v10-overflow"
+      ]
     },
     {
       "area": "F4",
@@ -135,7 +379,17 @@
       "count": 7,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-007",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "ec5ce99e30b9a37e916a30dcfb2b125396b22c4e294d1e7413771204a1a725b1",
+      "ids": [
+        "f4.scalar.duplicate-manifest",
+        "f4.scalar.empty-manifest",
+        "f4.scalar.n02-complete",
+        "f4.scalar.n02-mismatch-plus-missing",
+        "f4.scalar.omitted-obligation",
+        "f4.scalar.v09-confirmed",
+        "f4.scalar.v09-unbound"
+      ]
     },
     {
       "area": "F4",
@@ -143,7 +397,51 @@
       "count": 41,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-008",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "bfbe9fed2f9b9bac4681841f863da683829790aede4ff710b99959d51160ec27",
+      "ids": [
+        "f4.trace.causal-predecessor",
+        "f4.trace.causal-predecessor.classification",
+        "f4.trace.confirmed-timeout-expiry",
+        "f4.trace.confirmed-timeout-expiry.classification",
+        "f4.trace.contradictory-negative-proof",
+        "f4.trace.contradictory-negative-proof.classification",
+        "f4.trace.cross-attempt-evidence-identity",
+        "f4.trace.finalized-before-negative-no-dispatch",
+        "f4.trace.finalized-before-negative-no-dispatch.classification",
+        "f4.trace.incompatible-actual-keeps-hold",
+        "f4.trace.incompatible-actual-keeps-hold.classification",
+        "f4.trace.incomplete-mismatch-then-accounting",
+        "f4.trace.journal-continuity",
+        "f4.trace.journal-continuity.classification",
+        "f4.trace.late-contradiction-not-hint",
+        "f4.trace.late-execution-after-proven-no-dispatch",
+        "f4.trace.lost-response-restart-idempotence",
+        "f4.trace.lost-response-restart-idempotence.classification",
+        "f4.trace.missing-finality-or-actual",
+        "f4.trace.missing-finality-or-actual.classification",
+        "f4.trace.n04-fee-retry-cap",
+        "f4.trace.n04-fee-retry-cap.classification",
+        "f4.trace.n04-known-breach",
+        "f4.trace.n04-proven-no-dispatch",
+        "f4.trace.n04-proven-no-dispatch.classification",
+        "f4.trace.n08-authorized-residual-only",
+        "f4.trace.n08-authorized-residual-only.classification",
+        "f4.trace.n08-unapproved-partial",
+        "f4.trace.negative-history-before-incomplete-execution",
+        "f4.trace.negative-history-before-incomplete-execution.classification",
+        "f4.trace.negative-history-not-expiry",
+        "f4.trace.negative-history-not-expiry.classification",
+        "f4.trace.original-budget-not-reset",
+        "f4.trace.original-budget-not-reset.classification",
+        "f4.trace.permanent-identities",
+        "f4.trace.permanent-identities.classification",
+        "f4.trace.revocation-after-possible-handoff",
+        "f4.trace.revocation-after-possible-handoff.classification",
+        "f4.trace.revocation-before-exposure",
+        "f4.trace.same-evidence-id-different-content",
+        "f4.trace.shared-conflict-independent-concurrency"
+      ]
     },
     {
       "area": "F4",
@@ -151,7 +449,12 @@
       "count": 2,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-009",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "3b66afb98de0d93165f7e331ed8df04cb7fe8d069bb29beed3eeedd21160a967",
+      "ids": [
+        "f4.admission.curve.graduation-pending.migration-entry",
+        "f4.admission.curve.migrating.migration-continuation"
+      ]
     },
     {
       "area": "F5",
@@ -159,7 +462,12 @@
       "count": 2,
       "classification": "implementation-finding",
       "finding": "R4-ORACLE-010",
-      "kind": "coverage-gap"
+      "kind": "coverage-gap",
+      "idsSha256": "e8a13f465dc3392a962a873e7a771c77f322e0c88ceb96d3ac705d022c1ffddb",
+      "ids": [
+        "f5.period.missing-effective-split",
+        "f5.period.unknown-opening-not-zero-holders"
+      ]
     },
     {
       "area": "F5",
@@ -167,7 +475,11 @@
       "count": 1,
       "classification": "doc-ambiguity",
       "question": "Which prospective split-effective-time policy governs mid-period earnings, the occurrence policy or whole-period boundaries?",
-      "design": "docs/frontier/claims-ledger.md §2 F5-O6 and §4.4/§4.6"
+      "design": "docs/frontier/claims-ledger.md §2 F5-O6 and §4.4/§4.6",
+      "idsSha256": "aec29e02a7f55f2c256d412855704cc17d959af329bbdee95647d5758058aba7",
+      "ids": [
+        "f5.period.split-version-changes-mid-period"
+      ]
     },
     {
       "area": "F5",
@@ -175,7 +487,11 @@
       "count": 1,
       "classification": "doc-ambiguity",
       "question": "What is the affected quarantine scope and what qualified correction or clearance permits an independent later period to proceed?",
-      "design": "docs/frontier/claims-ledger.md §4.5 and invariant 21"
+      "design": "docs/frontier/claims-ledger.md §4.5 and invariant 21",
+      "idsSha256": "4c4cd549bb547d0c1adfdf2e262d37176683938c005f042a0d6674b30a7b55df",
+      "ids": [
+        "f5.history.overlap-and-effect-reuse"
+      ]
     }
   ]
 }

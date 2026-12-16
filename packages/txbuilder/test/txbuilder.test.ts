@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
+import { encodeBase58 } from "@bark/solana";
 import {
   MINT_SIZE,
   TOKEN_PROGRAM,
@@ -81,21 +82,12 @@ test("createAta lists the six accounts the program expects", () => {
 });
 
 test("the launch plan is five steps in the safe order", () => {
-  const plan = buildLaunchPlan({
-    payer: PAYER,
-    mint: MINT,
-    poolOwner: PAYER,
-    poolAta: ATA,
-    totalSupply: 1_000_000_000n,
-    decimals: 6,
-    mintRentLamports: 1_461_600n,
-  });
+  const params = { payer: PAYER, mint: MINT, poolOwner: PAYER, poolAta: ATA, totalSupply: 1_000_000_000n, decimals: 6, mintRentLamports: 1_461_600n };
+  const plan = buildLaunchPlan(params);
   assert.equal(plan.length, 5);
-  assert.doesNotThrow(() => assertPlanOrder(plan));
   assert.equal(plan[0]?.label, "create-account");
   assert.equal(plan[4]?.label, "revoke-mint-authority");
   assert.equal(MINT_SIZE, 82);
-  const params = { payer: PAYER, mint: MINT, poolOwner: PAYER, poolAta: ATA, totalSupply: 1_000_000_000n, decimals: 6, mintRentLamports: 1_461_600n };
   assert.doesNotThrow(() => assertPlanOrder(plan, params));
   // CLAUDE-execution-014: the plan must match the reviewed params, not just carry the right labels.
   assert.throws(() => assertPlanOrder(plan, { ...params, totalSupply: 1n }), /step 3 \(mint-supply\) differs/);
@@ -111,17 +103,10 @@ test("the plan refuses impossible parameters", () => {
 });
 
 test("a plan that revokes before minting is rejected", () => {
-  const plan = buildLaunchPlan({
-    payer: PAYER,
-    mint: MINT,
-    poolOwner: PAYER,
-    poolAta: ATA,
-    totalSupply: 1_000n,
-    decimals: 6,
-    mintRentLamports: 1n,
-  });
+  const params = { payer: PAYER, mint: MINT, poolOwner: PAYER, poolAta: ATA, totalSupply: 1_000n, decimals: 6, mintRentLamports: 1n };
+  const plan = buildLaunchPlan(params);
   const swapped: PlanStep[] = [plan[0]!, plan[1]!, plan[4]!, plan[3]!, plan[2]!];
-  assert.throws(() => assertPlanOrder(swapped), /before the supply|final step/);
+  assert.throws(() => assertPlanOrder(swapped, params), /before the supply|final step/);
 
   // CLAUDE-execution-014: matching labels alone no longer pass. Each tampered plan keeps the
   // mint-before-revoke-last label order that the old label-only check accepted.
@@ -143,12 +128,56 @@ test("a plan that revokes before minting is rejected", () => {
     [plan[0]!, plan[1]!, relabelled, plan[3]!, plan[4]!],
     [plan[0]!, plan[1]!, plan[3]!, plan[4]!],
   ]) {
-    assert.throws(() => assertPlanOrder(tampered), /regenerated plan|cannot be regenerated/);
+    assert.throws(() => assertPlanOrder(tampered, params), /regenerated plan|cannot be regenerated/);
   }
-  assert.doesNotThrow(() => assertPlanOrder(plan));
+  assert.doesNotThrow(() => assertPlanOrder(plan, params));
 });
 
 test("AUD-104 refuses noncanonical public key widths", () => {
   for (const address of ["", "2".repeat(32), "1".repeat(33)]) assert.throws(() => pubkeyBytes(address));
   assert.deepEqual(pubkeyBytes("1".repeat(32)), new Uint8Array(32));
+});
+
+// prot-02b (rev-fable-pm-71-prot-02 H1 and round-0 nit 1). Wrapped in describe so the generated
+// top-level test counts stay as they are.
+describe("prot-02b: a plan is bound to the reviewed params", () => {
+  const params = { payer: PAYER, mint: MINT, poolOwner: PAYER, poolAta: ATA, totalSupply: 1_000_000_000n, decimals: 6, mintRentLamports: 1_461_600n };
+  const STRANGER = encodeBase58(new Uint8Array(32).fill(8));
+  const STRANGER_ATA = encodeBase58(new Uint8Array(32).fill(9));
+
+  test("missing, undefined or null params throw before the plan is read", () => {
+    const plan = buildLaunchPlan(params);
+    const check = assertPlanOrder as (plan: unknown, params?: unknown) => void;
+    assert.throws(() => check(plan), /needs the reviewed launch params/);
+    assert.throws(() => check(plan, undefined), /needs the reviewed launch params/);
+    assert.throws(() => check(plan, null), /needs the reviewed launch params/);
+    // The params refusal comes first, even for a plan that would fail every other check.
+    assert.throws(() => check([], null), /needs the reviewed launch params/);
+    assert.doesNotThrow(() => assertPlanOrder(plan, params));
+  });
+
+  test("a consistent plan with a substituted pool account is refused against the reviewed params", () => {
+    // The stranger's plan is internally consistent: it passes against the params it was built from,
+    // so a check of a plan against itself would accept it with the whole supply going to STRANGER.
+    for (const substitute of [{ poolOwner: STRANGER, poolAta: STRANGER_ATA }, { poolAta: STRANGER_ATA }, { poolOwner: STRANGER }]) {
+      const theirs = { ...params, ...substitute };
+      const substituted = buildLaunchPlan(theirs);
+      assert.doesNotThrow(() => assertPlanOrder(substituted, theirs));
+      assert.throws(() => assertPlanOrder(substituted, params), /step 2 \(create-ata\) differs from the regenerated plan/);
+      assert.throws(() => (assertPlanOrder as (plan: unknown) => void)(substituted), /needs the reviewed launch params/);
+    }
+  });
+
+  test("a step with an extra account is refused", () => {
+    const plan = buildLaunchPlan(params);
+    const extra = { pubkey: STRANGER, isSigner: false, isWritable: true };
+    plan.forEach((step, index) => {
+      const widened: PlanStep = { ...step, instruction: { ...step.instruction, keys: [...step.instruction.keys, extra] } };
+      const tampered = plan.map((original, at) => (at === index ? widened : original));
+      assert.throws(
+        () => assertPlanOrder(tampered, params),
+        new RegExp("step " + index + " \\(" + step.label + "\\) differs from the regenerated plan"),
+      );
+    });
+  });
 });
