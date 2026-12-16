@@ -89,4 +89,31 @@ test("AUD-040: excess input is visible independently of output shortfall", () =>
     assert.throws(() => reconcileSwap({ ...INTENT, minOut: minOut as unknown as bigint }, { inputDelta: -INTENT.inAmount, outputDelta: INTENT.quotedOut }),
       SettlementError, String(minOut));
   }
+
+  // rev-fable-pm-52 M1: before, a missing inAmount reported a 100x debit as "filled", inAmount 0 made
+  // a fill of nothing spent, and a missing delta read as an observed zero ("empty" or "shortfall").
+  const overDebit = { inputDelta: -100n * INTENT.inAmount, outputDelta: INTENT.quotedOut };
+  for (const inAmount of [undefined, null, 0n, -1n, 1_000_000_000, "1000000000", {}, true]) {
+    for (const observed of [overDebit, { inputDelta: 0n, outputDelta: INTENT.quotedOut }]) {
+      assert.throws(() => reconcileSwap({ ...INTENT, inAmount: inAmount as unknown as bigint }, observed),
+        (error: unknown) => error instanceof SettlementError && /inAmount must be a positive amount/.test(error.message), String(inAmount));
+    }
+  }
+  const delta = (value: unknown) => value as bigint;
+  for (const missing of [undefined, null, 0, -1_000_000_000, "-1000000000", {}]) {
+    for (const observed of [
+      { inputDelta: delta(missing), outputDelta: INTENT.quotedOut },
+      { inputDelta: -INTENT.inAmount, outputDelta: delta(missing) },
+      { inputDelta: delta(missing), outputDelta: delta(missing) },
+    ]) {
+      assert.throws(() => reconcileSwap(INTENT, observed),
+        (error: unknown) => error instanceof SettlementError && /observed deltas must be signed amounts/.test(error.message), String(missing));
+    }
+  }
+  for (const observed of [undefined, null, {}]) {
+    assert.throws(() => reconcileSwap(INTENT, observed as unknown as { inputDelta: bigint; outputDelta: bigint }), SettlementError);
+  }
+  // The smallest valid amounts still reconcile, and an observed zero is still "empty".
+  assert.equal(reconcileSwap({ ...INTENT, inAmount: 1n, minOut: 1n }, { inputDelta: -1n, outputDelta: 1n }).status, "filled");
+  assert.equal(reconcileSwap(INTENT, { inputDelta: 0n, outputDelta: 0n }).status, "empty");
 });
