@@ -3,11 +3,15 @@
 Two consecutive rounds went red on `commands-doc --check`. Both times the local checklist was green:
 it named fewer gates than CI. The check was right and the shortlist was wrong.
 
-On a full CI run (a push to `main`, a manual dispatch such as the nightly run, or a pull request
-labelled `full-ci`) the four parallel CI jobs cover the complete local verification sequence on both
-Node 22 and Node 24. On a light run (any other pull request) only `build (22)` and `gates (22)` do
-work: the sequence runs once, on Node 22, with the workspace, system and offline E2E suites inside
-the aggregate (see [ci.md](ci.md)). Run the same sequence in order locally:
+CI has three tiers (ci-07, T3 t296; see [ci.md](ci.md#two-tiers-t296)). On a full run (a push to
+`main`, the nightly schedule, a manual dispatch, or a pull request labelled `full-ci`) `build`,
+`system` (the E2E script) and `gates` (the whole aggregate) work on both Node 22 and Node 24; the
+direct `npm test` and `npm run test:system` jobs work only on the nightly schedule and on a dispatch,
+because the aggregate already runs both suites. On a heavy run (any other pull request that changes
+more than light-eligible Markdown) only `build (22)` and `gates (22)` work: the sequence runs once,
+on Node 22, with the workspace, system and offline E2E suites inside the aggregate. On a light run
+(a pull request that changes only light-eligible Markdown) only the `light` job works:
+`node scripts/check-all.mjs --tier light`. Run the same sequence in order locally:
 
 ```sh
 npm ci
@@ -22,7 +26,11 @@ npm run check
 `scripts/check-all.mjs` (`npm run check`) runs the offline gate list in order and keeps going after a
 failure: each failing gate prints its last twenty-five lines of output, every gate runs, and the run
 exits 1 with a final `failed: <name>, ...` line (see [ci.md](ci.md)). `--from <gate>` starts at a named
-gate for local iteration only. CI always runs the entire list.
+gate for local iteration only. `--tier light` runs only the gates named in `LIGHT_GATES`, with the
+same commands, order and keep-going summary; it needs `npm ci` and
+`node_modules/.bin/tsc -b packages/support` (the compiled detectors the secret scan and the privacy
+map import), not a full build. CI runs the entire list on every heavy and full run, and the light
+list only on a light run.
 
 The verification index expands the aggregate into its individual commands for the reference in
 [verification.md](verification.md). Its check rejects a workflow with missing, duplicated, extra or
@@ -32,7 +40,9 @@ then regenerate with `node scripts/verify-index.mjs`.
 
 The common locked install and build run in each job; no compiled output is shared. Typecheck,
 workspace tests, system tests with E2E, and the full aggregate have independent job results (on a
-light run the workspace and system jobs do no work and their suites run only inside the aggregate).
+heavy run the workspace and system jobs do no work and their suites run only inside the aggregate;
+on a full run that is not the nightly schedule or a dispatch the system job runs only the E2E
+script). `CI result` combines them per tier.
 Install, build and typecheck are not repeated inside the aggregate. The workspace and system
 suites deliberately run again inside it, and it retains the offline end-to-end golden-step check.
 The verification index rejects unauthorized command repetition or omission. See
@@ -166,8 +176,9 @@ Regenerate the gate guide after a manifest, case or runner change with
 
 ## History and base ref
 
-Each CI job explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
-triggering commit with a second full-depth checkout. Both actions use checkout-managed private
+Each CI job that installs (and the `changes` job on a pull request without `full-ci`) explicitly
+fetches `refs/heads/main` with a full-depth checkout, then checks out the exact triggering commit
+with a second full-depth checkout; `CI result` checks out only the triggering commit. Both actions use checkout-managed private
 repository authentication and deliberately do not persist credentials. Before the gates, a
 preflight checks that the repository is not shallow and that `refs/remotes/origin/main` resolves
 to a commit. Local runs require a fresh base ref (the runner fetches it before the unattended

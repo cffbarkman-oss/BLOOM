@@ -4,6 +4,9 @@ import { OrderError, evaluate, evaluateTrailing, usablePrice, validateOrder, typ
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const OTHER_MINT = "So11111111111111111111111111111111111111112";
+// exec-02: the quote every order below was set against (synthetic labels). A priced input names the
+// quote asset, venue and pool of its price with the same three fields, so `...QUOTE` binds it.
+const QUOTE = { quoteMint: "SYNTHETIC-quote-sol", venue: "pumpswap", pool: "SYNTHETIC-pool-A" };
 
 function order(overrides: Partial<Order> = {}): Order {
   return {
@@ -15,13 +18,14 @@ function order(overrides: Partial<Order> = {}): Order {
     settings: { slippageBps: 300, priorityLamports: 1_000n },
     createdAt: 1_000,
     status: "open",
+    quote: QUOTE,
     ...overrides,
   };
 }
 
 // exec-03: a price-dependent order needs a maximum price age, and a priced input an observation time and slot.
 const AGED = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
-const quoted = (now: number, price: number) => ({ mint: MINT, now, price, priceSlot: 7, priceObservedAt: now - 10 });
+const quoted = (now: number, price: number) => ({ mint: MINT, now, price, priceSlot: 7, priceObservedAt: now - 10, ...QUOTE });
 
 test("an immediate order fires at once", () => {
   assert.deepEqual(evaluate(order(), { mint: MINT, now: 1_100 }), { decision: "fire", reason: "immediate order" });
@@ -127,7 +131,7 @@ test("expiry wins over every trigger", async (t) => {
       order({ trigger: { kind: "event", event: "graduation" } }),
       order({ trigger: { kind: "time", at: 1_050 } }),
     ];
-    const input = { mint: MINT, price: 1, priceSlot: 7, priceObservedAt: 1_490, lastEvent: { kind: "graduation" as const, at: 1_080 } };
+    const input = { mint: MINT, price: 1, priceSlot: 7, priceObservedAt: 1_490, lastEvent: { kind: "graduation" as const, at: 1_080 }, ...QUOTE };
     assert.deepEqual(everyKind.map((candidate) => evaluate(candidate, { ...input, now: 1_501 }).decision), [
       "expire", "fire", "fire", "fire",
     ]);
@@ -209,7 +213,7 @@ test("validation refuses impossible orders", async (t) => {
   const settings = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
   // a fresh price of 10, and a graduation after every order below was created
   const market = {
-    mint: MINT, now: 1_100, price: 10, priceSlot: 7, priceObservedAt: 1_090, lastEvent: { kind: "graduation" as const, at: 1_080 },
+    mint: MINT, now: 1_100, price: 10, priceSlot: 7, priceObservedAt: 1_090, lastEvent: { kind: "graduation" as const, at: 1_080 }, ...QUOTE,
   };
 
   await t.test("CLAUDE-execution-011: an order that cannot be read is refused, not fired, expired or left waiting", () => {
@@ -345,6 +349,61 @@ test("validation refuses impossible orders", async (t) => {
     assert.equal(evaluate(trail, { ...market, priceSlot: undefined }).decision, "wait");
     // expiry is still decided first
     assert.equal(evaluate({ ...trail, expiresAt: 1_050 }, { mint: MINT, now: 1_100 }).decision, "expire");
+  });
+
+  await t.test("exec-02 H1: a price-dependent order needs its quote binding and is decided only on that quote's price", () => {
+    const required = "price-dependent orders require the quote mint, venue and pool they were set against";
+    const stop = order({ side: "sell", settings, trigger: { kind: "price", op: "below", price: 20 } });
+    const trail = order({ side: "sell", settings, trailing: { distanceBps: 500 } });
+    for (const unbound of [{ ...stop, quote: undefined }, { ...trail, quote: undefined }]) {
+      assert.throws(() => validateOrder(unbound), { name: "OrderError", message: required });
+      assert.throws(() => validateOrder(unbound, "keeper"), { name: "OrderError", message: required });
+      assert.deepEqual(evaluate(unbound, market), { decision: "refuse", reason: "invalid order: " + required });
+      assert.equal(usablePrice(unbound, market), false);
+    }
+    // orders that never read a price need no binding
+    for (const candidate of [order(), order({ trigger: { kind: "time", at: 0 } }), order({ trigger: { kind: "event", event: "graduation" } })]) {
+      assert.doesNotThrow(() => validateOrder({ ...candidate, quote: undefined }));
+      assert.doesNotThrow(() => validateOrder({ ...candidate, quote: undefined }, "keeper"));
+    }
+    // a binding that is set must name a quote mint, venue and pool as non-empty strings, on any order
+    for (const quote of [null, 7, "SYNTHETIC-pool-A", {}, [], { ...QUOTE, pool: undefined }, { ...QUOTE, venue: "" }, { ...QUOTE, quoteMint: 7 }]) {
+      for (const candidate of [stop, trail, order()]) {
+        for (const boundary of ["creation", "keeper"] as const) {
+          assert.throws(() => validateOrder({ ...candidate, quote } as never, boundary), {
+            name: "OrderError", message: "a quote binding must name a quote mint, venue and pool",
+          }, JSON.stringify(quote));
+        }
+      }
+    }
+    // the stop crosses at 10 on its own quote's price, and on no other
+    assert.equal(evaluate(stop, market).decision, "fire");
+    assert.equal(usablePrice(stop, market), true);
+    const others: Array<[object, string]> = [
+      [{ quoteMint: "SYNTHETIC-quote-usdc" }, "price quote asset is SYNTHETIC-quote-usdc, not this order's quote asset SYNTHETIC-quote-sol"],
+      [{ venue: "pumpfun" }, "price venue is pumpfun, not this order's venue pumpswap"],
+      [{ pool: "SYNTHETIC-pool-B" }, "price pool is SYNTHETIC-pool-B, not this order's pool SYNTHETIC-pool-A"],
+      [{ quoteMint: undefined }, "price quote asset unknown: the market input does not name the quote asset of its price"],
+      [{ venue: "" }, "price venue unknown: the market input does not name the venue of its price"],
+      [{ pool: null }, "price pool unknown: the market input does not name the pool of its price"],
+    ];
+    for (const [labels, reason] of others) {
+      for (const candidate of [stop, trail]) {
+        assert.deepEqual(evaluate(candidate, { ...market, ...labels } as never), { decision: "refuse", reason });
+        assert.equal(usablePrice(candidate, { ...market, ...labels } as never), false);
+      }
+    }
+    // a direct caller of usablePrice gets no price for an order without a binding, whatever the input names
+    assert.equal(usablePrice(order({ settings }), market), true);
+    assert.equal(usablePrice(order({ settings, quote: undefined }), market), false);
+    // expiry is decided on the clock first, and an input with no price has nothing to attribute: it waits
+    assert.equal(evaluate({ ...stop, expiresAt: 1_050 }, { ...market, pool: "SYNTHETIC-pool-B" }).decision, "expire");
+    assert.deepEqual(evaluate(stop, { mint: MINT, now: 1_100, pool: "SYNTHETIC-pool-B" }), {
+      decision: "wait", reason: "no price: the market input has no usable price", state: "no-price",
+    });
+    // a stale price from another pool is refused, not left waiting as stale
+    assert.equal(evaluate(stop, { ...market, priceObservedAt: 900, pool: "SYNTHETIC-pool-B" }).decision, "refuse");
+    assert.equal(evaluate(stop, { ...market, priceObservedAt: 900 }).decision, "wait");
   });
 });
 
