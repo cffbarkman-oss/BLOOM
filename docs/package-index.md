@@ -1377,6 +1377,9 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/believe-record.ts](../packages/tokenpage/src/believe-record.ts): `BelieveCoinRecord`, `BelieveCoinStatus`, `BelieveMarketSummary`, `parseBelieveCoinRecord`.
   - From [src/believe-badges.ts](../packages/tokenpage/src/believe-badges.ts): `BadgeTone`, `BelieveBadge`, `believeBadges`.
   - From [src/believe-page.ts](../packages/tokenpage/src/believe-page.ts): `renderBelievePage`.
+  - From [src/risk-section.ts](../packages/tokenpage/src/risk-section.ts): `ObservedAbsentRiskFact`, `ObservedPresentRiskFact`, `RiskFact`, `RiskFactStatus`, `RiskSection`, `RiskSectionCoverage`, `RiskSectionRow`, `UnavailableRiskFact`, `UnknownRiskFact`, `buildRiskSection`.
+  - From [src/holders-section.ts](../packages/tokenpage/src/holders-section.ts): `HOLDER_CONCENTRATION_THRESHOLDS`, `HoldersClusterFact`, `HoldersConcentrationLevel`, `HoldersDataAge`, `HoldersFact`, `HoldersFacts`, `HoldersSection`, `HoldersSectionClusterRow`, `HoldersSectionClusters`, `HoldersSectionConcentration`, `HoldersSectionCoverage`, `HoldersSectionIdentity`, `HoldersSectionInput`, `HoldersSectionRow`, `HoldersShareBound`, `composeHoldersSection`.
+  - From [src/venues-section.ts](../packages/tokenpage/src/venues-section.ts): `BARK_POOL_FEE_BPS`, `PoolFact`, `PoolLiquidity`, `VenuePoolLine`, `VenueRouteFact`, `VenuesCoverage`, `VenuesSection`, `VenuesSectionInput`, `buildVenuesSection`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
