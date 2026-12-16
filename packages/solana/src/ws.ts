@@ -127,7 +127,15 @@ export class LogsSubscriber {
     if (factory === undefined) {
       throw new Error("LogsSubscriber has no socket factory");
     }
-    const socket = factory(this.options.url);
+    let socket: WebSocketLike;
+    try {
+      socket = factory(this.options.url);
+    } catch {
+      // secrets-03: a socket constructor may name the endpoint it refused
+      // (the `ws` package and browsers do, credentials and query included).
+      // It is still thrown, with the host only and no cause.
+      throw new Error("websocket could not be opened (host=" + this.options.url + ")");
+    }
     this.socket = socket;
     // CLAUDE-decoders-015 (b): an acknowledged subscription proves the
     // endpoint works, so the next reconnect starts the backoff again.

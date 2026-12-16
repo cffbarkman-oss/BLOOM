@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS } from "./bench-api.mjs";
+import { BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildFailure } from "./bench-api.mjs";
 
 const METRICS = ["p50Ms", "p95Ms", "p99Ms"];
 const HEADROOM_PERCENT = 30;
@@ -138,13 +138,15 @@ export async function evaluateGate({ budgets, measure, env }) {
   return { exitCode: enforce && result.breaches.length > 0 ? 1 : 0, result };
 }
 
-function runBenchmark() {
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL("./bench-api.mjs", import.meta.url))], {
+/** Run the full benchmark in a child. Each size child carries its own timeout in
+ * bench-api.mjs; its failure line reaches the gate message through this stderr tail. */
+export function runBenchmark({ spawn = spawnSync } = {}) {
+  const result = spawn(process.execPath, [fileURLToPath(new URL("./bench-api.mjs", import.meta.url))], {
     encoding: "utf8", maxBuffer: 2 * 1024 * 1024, env: {},
   });
-  if (result.status !== 0) {
+  if (result.status !== 0 || result.error) {
     // A failed request, worker or benchmark is not a timing breach.
-    throw new Error(`synthetic benchmark failed (exit ${result.status ?? "unknown"})`);
+    throw new Error(`synthetic benchmark failed (${describeChildFailure(result)})`);
   }
   return JSON.parse(result.stdout);
 }
@@ -169,7 +171,7 @@ async function main(args) {
     console.log("perf-budgets: report dist/perf-budgets-report.synthetic.json");
     process.exitCode = exitCode;
   } catch (error) {
-    writeReport({ schemaVersion: 1, synthetic: true, status: "error", measurement: null, breaches: null });
+    writeReport({ schemaVersion: 1, synthetic: true, status: "error", error: String(error?.message ?? error), measurement: null, breaches: null });
     throw error;
   }
 }

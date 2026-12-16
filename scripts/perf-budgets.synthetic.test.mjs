@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS } from "./bench-api.mjs";
-import { compareReport, createBudgets, evaluateGate, validateBudgets, validateReport } from "./perf-budgets.mjs";
+import { compareReport, createBudgets, evaluateGate, runBenchmark, validateBudgets, validateReport } from "./perf-budgets.mjs";
 
 const machine = { node: "v22.synthetic", platform: "linux", arch: "x64", cpu: "synthetic CPU", logicalCpus: 4, totalMemoryBytes: 1024 };
 const report = (factor = 1) => ({
@@ -113,4 +113,15 @@ test("perf budgets: correctness and structural errors fail even in report-only m
   await assert.rejects(evaluateGate({ budgets, measure: () => { throw new Error("bad response"); }, env: { BARK_PERF_RUN: "1" } }), /bad response/);
   await assert.rejects(evaluateGate({ budgets, measure: () => ({}), env: { BARK_PERF_RUN: "1" } }), /report/);
   await assert.rejects(evaluateGate({ budgets: {}, measure: () => report(), env: {} }), /budget/);
+});
+
+test("perf budgets: a failed benchmark child names its exit, signal, error and stderr, never passes", () => {
+  const inner = "Synthetic benchmark size 1000000 failed: exit none, signal SIGTERM, error ETIMEDOUT, timed out after 900000 ms; stderr: (empty)";
+  const failed = () => runBenchmark({ spawn: () => ({ status: 1, signal: null, stdout: "", stderr: inner + "\n" }) });
+  assert.throws(failed, error => error.message === "synthetic benchmark failed (exit 1, signal none, error none; stderr: " + inner + ")");
+  const killed = () => runBenchmark({ spawn: () => ({ status: null, signal: "SIGKILL", stdout: "", stderr: "" }) });
+  assert.throws(killed, /^Error: synthetic benchmark failed \(exit none, signal SIGKILL, error none; stderr: \(empty\)\)$/);
+  const buffered = () => runBenchmark({ spawn: () => ({ status: 0, signal: null, error: Object.assign(new Error("full"), { code: "ENOBUFS" }), stdout: "{}", stderr: "" }) });
+  assert.throws(buffered, /error ENOBUFS/);
+  assert.deepEqual(runBenchmark({ spawn: () => ({ status: 0, signal: null, stdout: JSON.stringify(report()), stderr: "" }) }), report());
 });
