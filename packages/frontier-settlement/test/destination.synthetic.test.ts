@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { localFeeDestination, type LocalSettlementReceipt } from "../src/destination.localnet.js";
 
-test("F10 refuses an incomplete or unbalanced synthetic localnet receipt", () => {
+test("F10 refuses an incomplete or unbalanced synthetic localnet receipt", async t => {
   const receipt: LocalSettlementReceipt = {synthetic:true,cluster:"localnet",profile:"test",genesis:"g",
     collections:["c1","c2"],project:"p",settlement:"s",controller:"c",source:"f",collector:"a",intake:"i",vault:"v",mint:"m",
     tokenProgram:"token",decimals:0,journal:"1".repeat(64),destination:"d",checkpoint:"slot",
@@ -10,10 +10,10 @@ test("F10 refuses an incomplete or unbalanced synthetic localnet receipt", () =>
   const previous = process.env.BARK_LOCALNET;
   process.env.BARK_LOCALNET = "1";
   try {
-    // money-ledger-005: the base receipt above is valid and binds its exact single-controller contract
-    // (positive control); every negative case changes exactly one receipt or contract field. The helper
-    // is defined below this test so that the BARK_LOCALNET lines keep their places.
+    // money-ledger-005: the base receipt above is valid and binds its exact single-controller contract (positive control);
+    // every negative case changes exactly one receipt or contract field. Helpers sit below so BARK_LOCALNET lines stay put.
     bindsOnlyTheExactReceipt(receipt);
+    await t.test("0% configuration: a balanced receipt that paid nothing binds no destination", () => zeroFeeBindsNothing(receipt));
   } finally {
     if (previous === undefined) delete process.env.BARK_LOCALNET;
     else process.env.BARK_LOCALNET = previous;
@@ -53,4 +53,21 @@ function bindsOnlyTheExactReceipt(receipt: LocalSettlementReceipt) {
     {...expected,streams:[{...stream,remainingRight:[4n,1n]}]},{...expected,streams:[{...stream,authorizedDestination:"other"}]},
     {...expected,streams:[{...stream,intake:"other"}]},{...expected,streams:[{...stream,beneficiaryLot:"2".repeat(64)}]}];
   for (const contract of contractCases) assert.equal(port.assess(contract),"denied");
+}
+
+// localnet-03 (research-09 F12; owner decisions Q13 (a) of 7 Dec 2026, F1 (B) and R5 of 8 Dec, O5 of 9 Dec): under
+// a 0% configuration nothing accrues, nothing is collected and nothing is paid. The reconciled receipt is all zeros:
+// it balances (liabilities 0 = vault 0 + paid 0, so no earned unit is stranded), but no payment exists to bind. The
+// zero-amount claim drill sends nothing, so the port denies by default. Configuration only: no fee code changes.
+// settlement.localnet.mjs runs the same zero-fee project on the loopback validator.
+function zeroFeeBindsNothing(receipt: LocalSettlementReceipt) {
+  // Positive control: the funded receipt binds while BARK_LOCALNET is set, so each denial below is the amounts.
+  assert.notEqual(localFeeDestination(receipt,"localnet").constructor.name,"DenyByDefaultFeeDestination");
+  const zero = {liabilities:0n,vaultUnits:0n,recipientCredit:0n,paid:0n};
+  // As settlement.localnet.mjs reports it (no collect-and-forward ran, so no collection), and with the funded
+  // receipt's collection records kept, so that the amounts are the only difference.
+  for (const patch of [{...zero,collections:[]},zero]) {
+    const port = localFeeDestination({...receipt,...patch},"localnet");
+    assert.equal(port.constructor.name,"DenyByDefaultFeeDestination",Object.keys(patch).join());
+  }
 }

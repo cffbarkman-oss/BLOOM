@@ -25,12 +25,26 @@ const intakeOwner = derive(controller,"intake",key(project.publicKey));
 const vaultOwner = derive(settlement,key(state));
 const loader = "BPFLoaderUpgradeab1e11111111111111111111111";
 const programData = derive(loader,key(controller)).address.toString();
+// localnet-03: a second project in the same session with a 0% configuration (zeroFeeProject below). Its own mints
+// keep both genesis supplies exact; nothing ever funds its fee side.
+const zero = {project:signer()};
+[zero.lp,zero.asset,zero.position,zero.principal,zero.fees,zero.intake,zero.vault,zero.destination,zero.creator] =
+  Array.from({length:9},() => signer().publicKey);
+zero.state = encodeBase58(hash(key(zero.project.publicKey),"settlement",key(settlement)));
+zero.custody = derive(controller,key(zero.project.publicKey));
+zero.intakeOwner = derive(controller,"intake",key(zero.project.publicKey));
+zero.vaultOwner = derive(settlement,key(zero.state));
 const session = await start({settlement:true,controller:{program:controller,authority:payer.publicKey},accounts:[
   {address:project.publicKey,owner:controller,data:Buffer.alloc(288)},
   {address:state,owner:settlement,data:Buffer.alloc(200)},mint(lp,100n),mint(asset,10n),
   token(principal,lp,project.publicKey,100n),token(position,lp,custody.address.toString(),0n),
   token(feeLot,asset,payer.publicKey,10n),token(fees,asset,custody.address.toString(),0n),token(intake,asset,intakeOwner.address.toString(),0n),
-  token(vault,asset,vaultOwner.address.toString(),0n),token(destination,asset,creator,0n)
+  token(vault,asset,vaultOwner.address.toString(),0n),token(destination,asset,creator,0n),
+  {address:zero.project.publicKey,owner:controller,data:Buffer.alloc(288)},
+  {address:zero.state,owner:settlement,data:Buffer.alloc(200)},mint(zero.lp,100n),mint(zero.asset,0n),
+  token(zero.principal,zero.lp,zero.project.publicKey,100n),token(zero.position,zero.lp,zero.custody.address.toString(),0n),
+  token(zero.fees,zero.asset,zero.custody.address.toString(),0n),token(zero.intake,zero.asset,zero.intakeOwner.address.toString(),0n),
+  token(zero.vault,zero.asset,zero.vaultOwner.address.toString(),0n),token(zero.destination,zero.asset,zero.creator,0n)
 ]});
 const {rpc,evidence} = session;
 const meta = (address,isWritable=false,isSigner=false) => ({pubkey:address.toString(),isWritable,isSigner});
@@ -55,7 +69,7 @@ async function submit(stage,ix,expected=null) {
   previousHash = hash;
   const msg = compileMessage([ix],payer.publicKey,key(hash));
   const signatures = msg.keys.slice(0,msg.numRequiredSignatures).map(k=>
-    [payer,project].find(h=>h.publicKey===k).sign(msg.bytes));
+    [payer,project,zero.project].find(h=>h.publicKey===k).sign(msg.bytes));
   const wire = Buffer.concat([Uint8Array.of(signatures.length),...signatures,msg.bytes]).toString("base64");
   const signature = await rpc("sendTransaction",[wire,{encoding:"base64",skipPreflight:true}]);
   assert.ok(!stages.some(s=>s.signature===signature));
@@ -85,6 +99,90 @@ async function bank(commitment="confirmed",includeProject=false) {
     assert.equal(row.owner,i===0 ? settlement : addresses[i]===project.publicKey ? controller : TOKEN_PROGRAM);
     return Buffer.from(row.data[0],"base64");
   });
+}
+// localnet-03 (research-09 F12; owner decisions Q13 (a) of 7 Dec 2026, F1 (B) and R5 of 8 Dec, O5 of 9 Dec): the same
+// programs, F5 ledger and F10 port with a 0% configuration. Configuration only: the project seals a fee lot of 0 and
+// nothing funds its fee side. It runs after the funded project, so the controller is already sealed.
+async function zeroFeeProject() {
+  const first = stages.length;
+  const zeroControl = (accounts,data) => ({programId:controller,keys:[sig(zero.project.publicKey),meta(controller),
+    meta(programData),meta(zero.custody.address),meta(TOKEN_PROGRAM),...accounts],data:Uint8Array.from(data)});
+  const zeroSettle = (accounts,data,seal=false) => ({programId:settlement,keys:[rw(zero.state),
+    meta(zero.project.publicKey,false,seal),meta(zero.vaultOwner.address),meta(TOKEN_PROGRAM),rw(zero.vault),...accounts],
+    data:Uint8Array.from(data)});
+  const launch = [rw(zero.position),meta(zero.fees),meta(zero.intake),rw(zero.principal),
+    meta(zero.lp),meta(zero.asset),meta(zero.intakeOwner.address)];
+  // Z51: seal a fee lot of 0, then admit the principal.
+  await submit("seal zero-fee project",zeroControl(launch,[0,zero.custody.bump,zero.intakeOwner.bump,...u64(0n)]));
+  await submit("admit zero-fee synthetic-principal",zeroControl(launch,[4]));
+  // F5 under 0%: an earning and a collection of 0 add no lot and no journal row (Z44), and no claim can be planned
+  // (Z45): a claim of 0 is invalid and a claim of 1 has no backing.
+  const owed = {...fx.asset,assetId:zero.asset,decimals:0};
+  const ledger = fx.openSimulation({...fx.policy(),project:zero.project.publicKey,asset:owed,vault:zero.vault,
+    holderMint:zero.lp,instructions:[{id:"Alice",beneficiary:zero.creator,destination:zero.destination}]},()=>1n);
+  const role = name => ledger.forActor(() => ({role:name,subject:"fixture-"+name,project:zero.project.publicKey,
+    version:"v1",issued:0n,expires:2n}));
+  const scope = {asset:owed,project:zero.project.publicKey};
+  role("observer").accrue({...fx.earning(0n),...scope});
+  role("observer").collect({...fx.collection(0n),...scope,vault:zero.vault});
+  for (const [amount,reason] of [[0n,/invalid claim/],[1n,/insufficient backing/]]) {
+    const request = {...fx.claim(amount),projectId:zero.project.publicKey,beneficiaryId:zero.creator,assetOwed:owed};
+    const grant = {...fx.grant(request),destination:zero.destination}, price = {...fx.price,asset:owed};
+    assert.equal(ledger.canClaim(request,price,grant),false);
+    assert.throws(() => role("reservation").reserve(request,price,grant),reason);
+  }
+  const snapshot = ledger.snapshot();
+  assert.deepEqual([snapshot.lots.length,snapshot.journal.length,snapshot.receipts.length],[0,0,0]);
+  assert.deepEqual(role("creator").page(0,1).claims,[]);
+  // The settlement seals the empty F5 snapshot with the funded project's commitment shape, for 0 units.
+  const journal = Buffer.from(snapshot.sourceJournalHead,"hex");
+  const proof = Buffer.concat([u64(0n),u64(0n),Buffer.alloc(32)]);
+  const root = hash("bark-f10-localnet-v1",key(zero.state),journal,key(zero.destination),key(zero.creator),proof);
+  await submit("seal zero-fee F5 commitment",zeroSettle([meta(zero.destination),meta(zero.creator)],
+    [0,zero.vaultOwner.bump,...journal,...root],true));
+  async function zeroBank() {
+    const addresses = [zero.state,zero.fees,zero.intake,zero.vault,zero.destination,zero.position,zero.principal,
+      zero.project.publicKey];
+    const rows = await rpc("getMultipleAccounts",[addresses,{encoding:"base64",commitment:"confirmed",
+      minContextSlot:stages.at(-1).slot}]);
+    return rows.value.map((row,i)=>{
+      assert.equal(row.owner,i===0 ? settlement : i===7 ? controller : TOKEN_PROGRAM);
+      return Buffer.from(row.data[0],"base64");
+    });
+  }
+  async function zeroRefused(stage,ix,error) {
+    const before = await zeroBank();
+    await submit(stage,ix,error);
+    assert.deepEqual(await zeroBank(),before,stage);
+  }
+  // Z53: collect-and-forward of 0 or 1 unit refuses with 11 before any transfer, because the allowance is 0.
+  const zeroDeposit = units => zeroControl([rw(zero.fees),rw(zero.intake),meta(zero.intakeOwner.address),meta(settlement),
+    rw(zero.state),rw(zero.vault),meta(zero.vaultOwner.address)],[3,zero.intakeOwner.bump,...u64(units)]);
+  await zeroRefused("zero-fee deposit of 0",zeroDeposit(0n),11);
+  await zeroRefused("zero-fee deposit of 1",zeroDeposit(1n),11);
+  // Zero-amount claim drill (R5): the committed claim is for 0 units and refuses with 10. A 1-unit claim is not
+  // committed and refuses with 11. Nothing moves.
+  await zeroRefused("zero-fee committed claim",zeroSettle([rw(zero.destination),meta(zero.creator)],[2,...proof]),10);
+  await zeroRefused("zero-fee altered claim",zeroSettle([rw(zero.destination),meta(zero.creator)],
+    [2,...u64(0n),...u64(1n),...Buffer.alloc(32)]),11);
+  const final = await zeroBank();
+  // Fee reserve, intake, vault, destination, position, principal.
+  assert.deepEqual(final.slice(1,7).map(data=>data.readBigUInt64LE(64)),[0n,0n,0n,0n,100n,0n]);
+  // Settlement sealed, cursor, available, paid; controller remaining fee allowance and fee cap.
+  assert.deepEqual([0,8,16,24].map(at=>final[0].readBigUInt64LE(at)),[1n,0n,0n,0n]);
+  assert.deepEqual([8,280].map(at=>final[7].readBigUInt64LE(at)),[0n,0n]);
+  // O5: liabilities 0 = vault 0 + paid 0, so no earned unit is stranded, and F5 holds nothing available or reserved.
+  assert.equal(ledger.balance("beneficiary-liabilities","available"),0n);
+  assert.equal(ledger.balance("beneficiary-liabilities","reserved"),0n);
+  // F10: nothing was collected or paid, so no occurrence exists to bind and the port denies by default.
+  const receipt = {...evidence,collections:[],project:zero.project.publicKey,settlement,controller,source:zero.fees,
+    collector:zero.intakeOwner.address.toString(),intake:zero.intake,vault:zero.vault,mint:zero.asset,
+    tokenProgram:TOKEN_PROGRAM,decimals:0,journal:journal.toString("hex"),destination:zero.destination,
+    checkpoint:String(stages.at(-1).slot),occurrence:"",liabilities:0n,vaultUnits:0n,recipientCredit:0n,paid:0n};
+  assert.equal(localFeeDestination(receipt,"localnet").constructor.name,"DenyByDefaultFeeDestination");
+  console.log(JSON.stringify({...evidence,zeroFee:{project:zero.project.publicKey,state:zero.state,feeMint:zero.asset,
+    stages:stages.slice(first),journal:journal.toString("hex"),liabilities:"0",vault:"0",paid:"0",
+    claim:"nothing to claim",destination:"denied",qualification:false}}));
 }
 try {
   await session.airdrop(payer.publicKey,1000000000n);
@@ -203,6 +301,7 @@ try {
   console.log(JSON.stringify({...evidence,lots:{principal:"synthetic-principal",fees:"synthetic-fee-lot"},controller,settlement,project:project.publicKey,state,feeMint:asset,
     vaultAccount:vault,creatorAccount:destination,stages,journal:journalHex,liabilities:String(lot.earned.numerator),
     vault:String(vaultUnits),paid:String(paid),qualification:false}));
+  await zeroFeeProject();
 } finally {
   await session.stop();
 }
