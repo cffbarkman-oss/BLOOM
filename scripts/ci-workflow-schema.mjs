@@ -92,11 +92,14 @@ export function parseWorkflowYaml(source) {
   return parsed;
 }
 
-/** Owner-approved runner move (7 Dec 2026): every CI job runs on the netcup
- * self-hosted runner. Pin the exact label array, in order: a job that moves to
- * a hosted image, drops or adds a label, or reorders the labels fails the gate.
+/** Owner-approved runner move (15 Dec 2026, Charlie t251u): BLOOM is public, so
+ * every CI job runs on the standard GitHub-hosted runner, which is free and
+ * unlimited for a public repository. This replaces the netcup self-hosted move
+ * of 7 Dec 2026. Pin the exact scalar: a job that goes back to a self-hosted
+ * runner (a public repository must not run pull request code on the server), a
+ * larger or billed runner, a label array or another image fails the gate.
  */
-const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
+const runnerLabel = "ubuntu-latest";
 
 /** ci-bloom-main-trunk-mode (T3 t229, 11 Dec 2026): `main` is the single trunk
  * since the bark-recon import (#102). A `labeled` event matters only when it
@@ -201,7 +204,7 @@ function automaticJob(when, steps, timeout = 30) {
   return {
     needs: "changes",
     if: jobRuns,
-    "runs-on": [...runnerLabels],
+    "runs-on": runnerLabel,
     "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
     steps: [...setup("${{ matrix.node }}", when), ...steps],
@@ -281,7 +284,7 @@ function expectedAutomatic() {
 function optionalJob(lane, steps) {
   return {
     if: "${{ inputs.lane == '" + lane + "' }}",
-    "runs-on": [...runnerLabels],
+    "runs-on": runnerLabel,
     "timeout-minutes": 10,
     steps: [...setup(22), ...steps],
   };

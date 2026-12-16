@@ -36,7 +36,7 @@ checks coverage and required sections for both locations.
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 27 | @bark/frontier, @bark/solana | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
-| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
+| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 40 | @bark/launch | #11 |
 | [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | 314 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 206 | @bark/compliance, @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
@@ -79,7 +79,7 @@ checks coverage and required sections for both locations.
 | [@bark/pnl](../packages/pnl/README.md) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 70 | - | #17 |
 | [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 80 | - | - |
 | [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 132 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
-| [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 112 | @bark/solana | #1, #14 |
+| [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 120 | @bark/solana | #1, #14 |
 | [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 51 | @bark/solana | #1, #15 |
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4336 tests.
+**Totals:** 70 packages, 4353 tests.
 
 ## Package READMEs
 
@@ -1378,7 +1378,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/helius.ts](../packages/venues/src/helius.ts): `DasAsset`, `HeliusOptions`, `HeliusVenue`.
   - From [src/fomo.ts](../packages/venues/src/fomo.ts): `FOMO_DATA_HOST`, `FomoVenue`, `FomoVenueOptions`.
   - From [src/http.ts](../packages/venues/src/http.ts): `HttpError`, `JsonClientOptions`, `JsonHttpClient`, `ReadJsonHttpClient`.
-  - From [src/jupiter.ts](../packages/venues/src/jupiter.ts): `JupiterToken`, `JupiterVenue`, `JupiterVenueOptions`.
+  - From [src/jupiter.ts](../packages/venues/src/jupiter.ts): `JupiterField`, `JupiterToken`, `JupiterTokenFieldError`, `JupiterTokenFields`, `JupiterVenue`, `JupiterVenueOptions`, `hasJupiterTag`, `parseJupiterToken`.
   - From [src/jupiter-swap.ts](../packages/venues/src/jupiter-swap.ts): `JupiterQuote`, `JupiterRouteStep`, `JupiterSwapVenue`, `QuoteRequest`, `describeRoute`, `parseQuote`.
   - From [src/jupiter-swap-v2.ts](../packages/venues/src/jupiter-swap-v2.ts): `JupiterSwapV2Venue`, `JupiterV2ExecuteResult`, `JupiterV2Order`, `JupiterV2OrderRequest`, `JupiterV2RouteStep`, `isExpired`, `parseOrder`.
   - From [src/pyth.ts](../packages/venues/src/pyth.ts): `PythFeed`, `PythPrice`, `PythVenue`, `isStale`.

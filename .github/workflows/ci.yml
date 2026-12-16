@@ -119,7 +119,7 @@ jobs:
   build:
     needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -157,7 +157,7 @@ jobs:
   unit:
     needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -195,7 +195,7 @@ jobs:
   system:
     needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -235,7 +235,7 @@ jobs:
   gates:
     needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
