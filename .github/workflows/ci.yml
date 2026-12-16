@@ -46,7 +46,7 @@ jobs:
   changes:
     name: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       tier: ${{ env.BARK_CI_TRUNK == '1' && 'full' || steps.classify.outputs.tier }}
@@ -75,7 +75,7 @@ jobs:
     name: ${{ matrix.check }}
     needs: changes
     if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       matrix:
@@ -316,7 +316,7 @@ jobs:
     name: ${{ matrix.check }}
     needs: [changes, light, build, unit, system, gates]
     if: ${{ always() && (github.event.action != 'labeled' || github.event.label.name == 'full-ci') }}
-    runs-on: [self-hosted, linux, x64, netcup]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       matrix:

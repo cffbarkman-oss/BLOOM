@@ -232,7 +232,7 @@ function expectedAutomatic() {
       changes: {
         name: "changes",
         if: jobRuns,
-        "runs-on": [...runnerLabels],
+        "runs-on": runnerLabel,
         "timeout-minutes": 10,
         outputs: { tier: tierOutput },
         steps: [
@@ -246,7 +246,7 @@ function expectedAutomatic() {
         ...namedByMatrix("light"),
         needs: "changes",
         if: jobRuns,
-        "runs-on": [...runnerLabels],
+        "runs-on": runnerLabel,
         "timeout-minutes": 30,
         steps: [
           ...setup(22, onLight, false),
@@ -269,7 +269,7 @@ function expectedAutomatic() {
         ...namedByMatrix("CI result"),
         needs: [...resultJobs],
         if: resultRuns,
-        "runs-on": [...runnerLabels],
+        "runs-on": runnerLabel,
         "timeout-minutes": 10,
         steps: [
           { uses: "actions/checkout@v4", with: { ref: "${{ github.sha }}", "persist-credentials": false } },

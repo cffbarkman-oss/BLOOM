@@ -350,7 +350,7 @@ only; not an audit; nothing here is cleared for real funds.
 **Which jobs run there.** All eleven automatic check runs (`changes`, `light`,
 the `build`, `unit`, `system` and `gates` jobs on Node 22 and 24, and
 `CI result`) and all three dispatch-only jobs (`localnet`, `capture`, `drift`)
-declare `runs-on: [self-hosted, linux, x64, netcup]`
+declared `runs-on: [self-hosted, linux, x64, netcup]` until ci-20 (all of them, `changes`, `light` and `CI result` included, now declare `runs-on: ubuntu-latest`)
 (`.github/workflows/ci.yml:49,78,122,160,198,238,319`;
 `.github/workflows/ci-optional.yml:26,54,90`). The workflow schema pins that
 label array (`scripts/ci-workflow-schema.mjs:95-99`). No job runs on a
