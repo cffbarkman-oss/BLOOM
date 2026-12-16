@@ -259,10 +259,11 @@ const INCOMPLETE_EVIDENCE = [
  * must use nothing but its argument and its own imports.
  *
  * It reports facts and judges nothing: each route is "accepted", refused by the owner-decision
- * "fence", or refused by an "order-rule". Any other error ends the child with a failure.
+ * "fence", refused for want of a fresh consent ("consent-rule", FreshConsentRequiredError), or refused
+ * by another "order-rule". Any other error ends the child with a failure.
  */
 async function releaseHalf(order: ReleaseOrder) {
-  const { OrderReconciler, OrderStateError, isTerminal } = await import("@bark/execution");
+  const { OrderReconciler, OrderStateError, FreshConsentRequiredError, isTerminal } = await import("@bark/execution");
   const { FrontierPendingError } = await import("@bark/frontier");
   type Reconciler = InstanceType<typeof OrderReconciler>;
   // The reconciler reads the wall clock for consent expiry. This process exists only for this case,
@@ -280,11 +281,12 @@ async function releaseHalf(order: ReleaseOrder) {
   const firstCost = BigInt(order.firstCost);
   const currentCost = BigInt(order.currentCost);
 
-  const attempt = (call: () => unknown): "accepted" | "fence" | "order-rule" => {
+  const attempt = (call: () => unknown): "accepted" | "fence" | "consent-rule" | "order-rule" => {
     try {
       call();
     } catch (error) {
       if (error instanceof FrontierPendingError) return "fence";
+      if (error instanceof FreshConsentRequiredError) return "consent-rule";
       if (error instanceof OrderStateError) return "order-rule";
       throw error;
     }
@@ -304,11 +306,11 @@ async function releaseHalf(order: ReleaseOrder) {
   };
   if (Object.values(entryPoints).includes("fence")) return { side: order.side, releasePath: "fenced", entryPoints };
 
-  /** Quote with recovery terms, sign and submit one order. */
-  const submitted = (book: Reconciler, name: string) => {
+  /** Quote with recovery terms (by default the shared payer and destination), sign and submit one order. */
+  const submitted = (book: Reconciler, name: string, own: typeof terms = terms) => {
     const requestId = id(name);
     const signature = id(name + "-signature");
-    book.register({ requestId, lastValidBlockHeight: HEIGHT, now: clock, recoveryTerms: terms });
+    book.register({ requestId, lastValidBlockHeight: HEIGHT, now: clock, recoveryTerms: own });
     book.markSigned(requestId, signature, clock);
     book.markSubmitted(requestId, clock);
     // Both proofs in one finalized observation: the height has passed with no status for the
@@ -316,14 +318,14 @@ async function releaseHalf(order: ReleaseOrder) {
     const complete: Readonly<Record<string, unknown>> = {
       synthetic: true, profile: "test", signature, commitment: "finalized", status: null,
       blockHeight: HEIGHT + 1n, slot: START_SLOT + 10, historyFromSlot: START_SLOT,
-      payer: terms.payer, destination: terms.destination, matchingDebit: false, matchingCredit: false,
+      payer: own.payer, destination: own.destination, matchingDebit: false, matchingCredit: false,
     };
     return { book, requestId, signature, complete };
   };
   /** The same order after a status lookup past the height found nothing: held. With a processed
    * slot, the transaction was first seen processed at that slot, and only then lost. */
-  const held = (book: Reconciler, name: string, processedSlot?: number) => {
-    const result = submitted(book, name);
+  const held = (book: Reconciler, name: string, processedSlot?: number, own: typeof terms = terms) => {
+    const result = submitted(book, name, own);
     if (processedSlot !== undefined) {
       book.applyChainStatus(result.requestId, { slot: processedSlot, err: null, confirmationStatus: "processed" }, HEIGHT, clock);
     }
@@ -426,8 +428,9 @@ async function releaseHalf(order: ReleaseOrder) {
   });
   const first = book.requestFreshConsent(requestId, firstCost, clock + REVIEW_MS);
   const firstReview = shown(first, requestId);
-  // A second released order in the same book, with a review that runs out sooner.
-  const other = held(book, "other-order");
+  // A second released order in the same book, with a review that runs out sooner. It has its own payer
+  // and destination: after the release, an order for this one's is quoted only as its replacement (6.).
+  const other = held(book, "other-order", undefined, { ...terms, payer: id("other-payer"), destination: id("other-destination") });
   book.reconcileAbsence(other.requestId, other.complete, clock);
   const otherOffer = book.requestFreshConsent(other.requestId, firstCost, clock + 1_000);
   const refused = {
@@ -467,7 +470,29 @@ async function releaseHalf(order: ReleaseOrder) {
     submitAfterConsent: attempt(() => book.markSubmitted(requestId, clock)),
   };
 
-  // 6. An order that finalized evidence shows landed, or landed and reverted, is never released as
+  // 6. The retry (owner decision 6 Dec 2026 #7; t253u of 16 Dec 2026). After the release, an order for
+  //    the same payer and destination is quoted only as this order's replacement, under its consent, at
+  //    the consented quantity and cost. A refused quote creates no order, so nothing is signed or handed
+  //    to a wallet. Signing the replacement uses the consent; a later order is then a new order.
+  const quote = (name: string, replaces?: { requestId: string; consentId: string; currentCost: bigint }) => attempt(() =>
+    book.register({
+      requestId: id(name), lastValidBlockHeight: HEIGHT + 500n, now: clock,
+      recoveryTerms: { ...terms, startSlot: START_SLOT + 20 }, ...(replaces && { replaces }),
+    }));
+  const consentTerms = { requestId, consentId: second.consentId, currentCost };
+  const retry = {
+    withoutReplaces: quote("retry-without-consent"),
+    atEarlierCost: quote("retry-at-earlier-cost", { ...consentTerms, currentCost: firstCost }),
+    underEarlierReview: quote("retry-under-earlier-review", { ...consentTerms, consentId: first.consentId }),
+    replacement: quote("replacement-order", consentTerms),
+    secondReplacement: quote("second-replacement-order", consentTerms),
+    otherOrderBeforeSigning: quote("order-beside-replacement"),
+    signReplacement: attempt(() => book.markSigned(id("replacement-order"), id("replacement-signature"), clock)),
+    secondReplacementAfterSigning: quote("late-replacement-order", consentTerms),
+    newOrderAfterSigning: quote("new-order"),
+  };
+
+  // 7. An order that finalized evidence shows landed, or landed and reverted, is never released as
   //    absent and gets no review, whatever absence evidence is offered.
   const withOutcome = (name: string, err: unknown) => {
     const own = new OrderReconciler();
@@ -483,7 +508,7 @@ async function releaseHalf(order: ReleaseOrder) {
 
   return {
     side: order.side, releasePath: "open", entryPoints, beforeProof, incomplete, released, firstReview,
-    refused, refresh, expired, consented, outcomes,
+    refused, refresh, expired, consented, retry, outcomes,
   };
 }
 
@@ -538,6 +563,11 @@ function releaseExpected(order: ReleaseOrder) {
       receipt: { forNewestReview: true, currentCost: order.currentCost, expiresInMs: 59_000 },
       signatureUnchanged: true, newOrders: 0,
       consentAgain: "order-rule", reviewAgain: "order-rule", signAfterConsent: "order-rule", submitAfterConsent: "order-rule",
+    },
+    retry: {
+      withoutReplaces: "consent-rule", atEarlierCost: "consent-rule", underEarlierReview: "consent-rule",
+      replacement: "accepted", secondReplacement: "consent-rule", otherOrderBeforeSigning: "consent-rule",
+      signReplacement: "accepted", secondReplacementAfterSigning: "consent-rule", newOrderAfterSigning: "accepted",
     },
     outcomes: {
       landed: { release: "order-rule", ...released, state: "landed", note: "confirmed at slot 505", absence: null, review: "order-rule", consent: "order-rule" },
