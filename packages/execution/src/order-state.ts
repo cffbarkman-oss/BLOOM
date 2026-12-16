@@ -599,10 +599,12 @@ export class OrderReconciler {
    *
    * Every order for the same payer and destination made after the release is treated as its replacement
    * (t253u), whether the status is pending or already finalized: `replacement` is null only when there is
-   * none. The incident names one: one that is signed, handed to a wallet and not declined, or still quoted
-   * before one that closed unsigned (expired, refused, or declined by the wallet it was handed to), then
-   * one that names this order in `replaces`, then the later one in the book. The named order is held as a
-   * replacement is (requireNoHold). An order is made after the release if it was quoted, signed or handed
+   * none. The incident names one: one that may still run (quoted, signed, handed to a wallet, held) or
+   * landed before one that ended without a trade (expired, refused, declined by the wallet it was handed
+   * to, reverted, or released as absent itself), then one that names this order in `replaces`, then the
+   * later one in the book. The named order is held as a replacement is (requireNoHold). A replacement
+   * that ended without a trade never ran under the consent, so it is not the retry the hold must stop.
+   * An order is made after the release if it was quoted, signed or handed
    * to a wallet at or after the release step's time (an order quoted before it and signed or handed over
    * after it is made after it too), all on the caller's clock, as every step is.
    */
@@ -611,9 +613,11 @@ export class OrderReconciler {
     const outcome: OrderState = status.confirmationStatus !== "finalized" ? "pending" : status.err === null ? "landed" : "failed";
     const terms = record.recoveryTerms!;
     const releasedAt = record.history.find(step => step.note === ABSENCE_MESSAGE)!.at;
-    // A wallet's decline closes an order unsigned (markRejected): it ranks below an order that may still run.
+    // An order that ended without a trade ranks below one that may still run: one that expired, was refused or
+    // declined by its wallet (markRejected), reverted (failed), or was released as absent itself (stored as
+    // rejected). Every other order is quoted, signed, handed to a wallet or held, or landed: the duplicate.
     const rank = (other: OrderRecord) => (other.replaces?.requestId === requestId ? 1 : 0) +
-      (other.signature !== null || (handedToWallet(other) && other.state !== "rejected") || other.state === "quoted" ? 2 : 0);
+      (!isTerminal(other.state) || other.state === "landed" ? 2 : 0);
     const madeAfter = (other: OrderRecord) => other.createdAt >= releasedAt || other.history.some(step =>
       step.at >= releasedAt && (step.state === "signed" || step.note === WALLET_HANDOFF_NOTE));
     let replacement: OrderRecord | null = null;

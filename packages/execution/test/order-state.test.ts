@@ -1236,4 +1236,71 @@ describe("synthetic order recovery in the test profile", () => {
     const incident = r.applyChainStatus("r", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 1_005);
     assert.equal(incident.contradiction?.replacement, "second");
   });
+
+  // Round-3 review of this item: a signed replacement that ended without a trade still ranked as one that may
+  // run. It reverted (finalized as failed), or the absence proofs released it in turn. The incident named it,
+  // so the order made after it that may still run was not held and was sent: the trade could run twice.
+  test("t253u rule 3: an incident ranks a replacement that reverted or was released as absent as closed", () => {
+    const next = { ...terms, startSlot: 20 };
+    const landed = { slot: 11, err: null, confirmationStatus: "finalized" } as const;
+    const quote = (book: OrderReconciler, requestId: string, now: number, replaces?: ReturnType<typeof consentFor>) =>
+      book.register({ requestId, lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now, ...(replaces && { replaces }) });
+    // (a) The replacement reverted. Its signature used the consent, so the user's retry is a new order. Before:
+    // the incident named "R" and "N" was sent, signed before the incident or only quoted then.
+    for (const step of ["signed", "quoted"] as const) {
+      const path = join(mkdtempSync(join(tmpdir(), "t253u-failed-")), "orders.synthetic.json");
+      const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+      const r = open();
+      unknownOrder(r);
+      r.reconcileAbsence("r", proof, 50);
+      quote(r, "R", 1_001, consentFor(r, "r", 1_000));
+      r.markSigned("R", "R-signature", 1_002);
+      r.markSubmitted("R", 1_003);
+      r.applyChainStatus("R", { slot: 30, err: { InstructionError: [0, "x"] }, confirmationStatus: "finalized" }, EXPIRY + 2n, 1_004);
+      assert.equal(r.get("R")?.state, "failed");
+      // "R" holds the consent: no new review for "r" once its receipt ran out at 61,000.
+      assert.throws(() => r.requestFreshConsent("r", 30n, 70_000 + 60_000, 70_000), OrderStateError);
+      assert.equal(quote(r, "N", 70_001).state, "quoted");
+      if (step === "signed") r.markSigned("N", "N-signature", 70_002);
+      const book = open();
+      const incident = book.applyChainStatus("r", landed, EXPIRY + 3n, 70_003);
+      assert.equal(incident.contradiction?.replacement, "N");
+      if (step === "quoted") {
+        assert.throws(() => book.markSigned("N", "N-signature", 70_004), /replaced order is no longer released as absent: N/);
+        assert.throws(() => book.markHandedToWallet("N", 70_004), /replaced order is no longer released as absent: N/);
+      } else {
+        assert.throws(() => book.markSubmitted("N", 70_004), /replaced order is no longer released as absent: N/);
+      }
+      assert.equal(book.get("N")?.state, step);
+    }
+
+    // (b) The replacement was lost, held and released by the absence proofs in turn; with a consent for it,
+    // "R2" replaces it and is signed. Before: the incident on "r" named "R", and "R2", the replacement of r's
+    // replacement, was sent.
+    const r = new OrderReconciler();
+    unknownOrder(r);
+    r.reconcileAbsence("r", proof, 50);
+    r.register({ requestId: "R", lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now: 1_001, replaces: consentFor(r, "r", 1_000) });
+    r.markSigned("R", "R-signature", 1_002);
+    r.markSubmitted("R", 1_003);
+    r.applyChainStatus("R", null, EXPIRY + 501n, 1_004);
+    r.reconcileAbsence("R", { ...proof, signature: "R-signature", blockHeight: EXPIRY + 501n, slot: 30, historyFromSlot: 20 }, 1_005);
+    assert.equal(r.get("R")?.state, "reconciled-absent");
+    r.register({ requestId: "R2", lastValidBlockHeight: EXPIRY + 900n, recoveryTerms: next, now: 1_011, replaces: consentFor(r, "R", 1_010) });
+    r.markSigned("R2", "R2-signature", 1_012);
+    const incident = r.applyChainStatus("r", landed, EXPIRY + 502n, 1_013);
+    assert.equal(incident.contradiction?.replacement, "R2");
+    assert.throws(() => r.markSubmitted("R2", 1_014), /replaced order is no longer released as absent: R2/);
+    assert.equal(r.get("R2")?.state, "signed");
+    // A replacement that landed is the duplicate itself: the incident names it.
+    const dup = new OrderReconciler();
+    unknownOrder(dup);
+    dup.reconcileAbsence("r", proof, 50);
+    quote(dup, "R", 1_001, consentFor(dup, "r", 1_000));
+    dup.markSigned("R", "R-signature", 1_002);
+    dup.markSubmitted("R", 1_003);
+    dup.applyChainStatus("R", { slot: 30, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 1_004);
+    quote(dup, "N", 1_005);
+    assert.equal(dup.applyChainStatus("r", landed, EXPIRY + 3n, 1_006).contradiction?.replacement, "R");
+  });
 });
