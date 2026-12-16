@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import { encodeBase58 } from "@bark/solana";
 import { compileMessage, shortVec } from "../src/message.js";
 import { assembleTransaction, keypairFromSeed, verifySignature } from "../src/signer.js";
@@ -98,4 +98,71 @@ test("the assembled transaction carries the signature count and message", () => 
   tampered[tampered.length - 1] ^= 1;
   assert.throws(() => assembleTransaction(tampered, [payerSignature, mintSignature], 2), /signature 0 does not verify/);
   assert.throws(() => assembleTransaction(message.bytes, [payerSignature], 1), /header requires 2 signatures, not 1/);
+});
+
+// prot-02b (rev-fable-pm-71-prot-02 L1 and round-0 nit 3). Wrapped in describe so the generated
+// top-level test counts stay as they are.
+describe("prot-02b: signature slots and the account key count", () => {
+  const payer = keypairFromSeed(new Uint8Array(32).fill(3));
+  const mint = keypairFromSeed(new Uint8Array(32).fill(4));
+  const payerAddress = encodeBase58(payer.publicKey);
+  const mintAddress = encodeBase58(mint.publicKey);
+
+  test("an empty signature slot is refused, not skipped", () => {
+    const message = compileMessage([createAccount(payerAddress, mintAddress, 1n, 82n, TOKEN_PROGRAM)], payerAddress, BLOCKHASH);
+    const payerSignature = payer.sign(message.bytes);
+    const mintSignature = mint.sign(message.bytes);
+    // A wallet signs slot 0 and the local mint key fills slot 1 later; until it does, slot 1 is a hole.
+    const holeAtOne = new Array<Uint8Array>(2);
+    holeAtOne[0] = payerSignature;
+    const holeAtZero = new Array<Uint8Array>(2);
+    holeAtZero[1] = mintSignature;
+    const cases: Array<[unknown[], RegExp]> = [
+      [holeAtOne, /signature slot 1 is empty/],
+      [holeAtZero, /signature slot 0 is empty/],
+      [new Array(2), /signature slot 0 is empty/],
+      [[undefined, mintSignature], /signature slot 0 is empty/],
+      [[payerSignature, null], /signature slot 1 is empty/],
+    ];
+    for (const [signatures, refusal] of cases) {
+      assert.equal(signatures.length, 2, "the count check alone passes these");
+      assert.throws(() => assembleTransaction(message.bytes, signatures as Uint8Array[], 2), refusal);
+    }
+    assert.throws(() => assembleTransaction(message.bytes, [payerSignature, Array.from(mintSignature)] as Uint8Array[], 2), /64 bytes/);
+    assert.equal(assembleTransaction(message.bytes, [payerSignature, mintSignature], 2).length, 1 + 2 * 64 + message.bytes.length);
+  });
+
+  test("a non-canonical or overflowing account key count is refused", () => {
+    const message = compileMessage([createAccount(payerAddress, mintAddress, 1n, 82n, TOKEN_PROGRAM)], payerAddress, BLOCKHASH).bytes;
+    const signAll = (bytes: Uint8Array): Uint8Array[] => [payer.sign(bytes), mint.sign(bytes)];
+    // Legacy layout: three header bytes, then the compact-u16 key count (one byte here).
+    const count = message[3]!;
+    assert.ok(count > 2 && count < 0x80);
+    const rest = message.slice(4);
+    const legacyAlias = Uint8Array.from([...message.slice(0, 3), count | 0x80, 0, ...rest]);
+    const legacyAlias3 = Uint8Array.from([...message.slice(0, 3), count | 0x80, 0x80, 0, ...rest]);
+    const v0 = Uint8Array.from([0x80, ...message, 0]);
+    const v0Alias = Uint8Array.from([0x80, ...legacyAlias, 0]);
+    // Signed by the right keys: only the count encoding stands between these and an assembled transaction.
+    for (const alias of [legacyAlias, legacyAlias3, v0Alias]) {
+      assert.throws(() => assembleTransaction(alias, signAll(alias), 2), /key count is not canonical/);
+    }
+    assert.doesNotThrow(() => assembleTransaction(message, signAll(message), 2));
+    assert.doesNotThrow(() => assembleTransaction(v0, signAll(v0), 2));
+
+    // Hand-made one-signer headers: canonical two- and three-byte counts read, values above u16 refused.
+    const withCount = (encoded: number[]): Uint8Array => Uint8Array.from([1, 0, 0, ...encoded, ...payer.publicKey]);
+    for (const canonical of [[0x80, 0x01], [0xff, 0x7f], [0x80, 0x80, 0x01], [0xff, 0xff, 0x03]]) {
+      const bytes = withCount(canonical);
+      assert.equal(assembleTransaction(bytes, [payer.sign(bytes)], 1).length, 1 + 64 + bytes.length);
+    }
+    for (const overflow of [[0x80, 0x80, 0x04], [0xff, 0xff, 0x7f]]) {
+      const bytes = withCount(overflow);
+      assert.throws(() => assembleTransaction(bytes, [payer.sign(bytes)], 1), /key count is malformed: above u16/);
+    }
+    for (const alias of [[0x81, 0x00], [0xff, 0x80, 0x00]]) {
+      const bytes = withCount(alias);
+      assert.throws(() => assembleTransaction(bytes, [payer.sign(bytes)], 1), /key count is not canonical/);
+    }
+  });
 });
