@@ -1,0 +1,29 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/search",
+  "path": "packages/search",
+  "tests": 39,
+  "readmeRow": "| [@bark/search](packages/search) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance |",
+  "indexRow": "| [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 39 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |",
+  "section": [
+    "### @bark/search",
+    "",
+    "**Purpose:** Synthetic cross-entity visibility-filtered search index with explainable ranking.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/search` ([src/index.ts](../packages/search/src/index.ts))",
+    "  - From [src/types.ts](../packages/search/src/types.ts): `SEARCH_KINDS`, `SearchAudience`, `SearchComponents`, `SearchDocument`, `SearchHit`, `SearchKind`, `SearchResponse`, `SearchState`, `SearchVisibility`.",
+    "  - From [src/tokenizer.ts](../packages/search/src/tokenizer.ts): `MAX_ADDRESS_LENGTH`, `MAX_ID_LENGTH`, `MAX_QUERY_LENGTH`, `MAX_TEXT_LENGTH`, `MAX_TICKER_LENGTH`, `MAX_TITLE_LENGTH`, `confusableSkeleton`, `foldText`, `tokenize`, `wellFormed`.",
+    "  - From [src/search.ts](../packages/search/src/search.ts): `MAX_SUGGESTIONS`, `RANKING_CONFIG`, `RANKING_VERSION`, `SearchIndex`, `searchDocumentAllows`.",
+    "  - From [src/sources.ts](../packages/search/src/sources.ts): `DiscoveryPermission`, `ProjectOriginObservation`, `ProjectSearchMetadata`, `ProjectVerificationObservation`, `SearchSourcePorts`, `SearchSources`, `SearchSubject`, `projectedTokenSearchId`.",
+    "  - From [src/help-content.ts](../packages/search/src/help-content.ts): `HelpContentSearchResult`, `searchHelpContent`.",
+    "  - From [src/fuzzy.ts](../packages/search/src/fuzzy.ts): `DEFAULT_FUZZY_LIMIT`, `FuzzyField`, `FuzzyHit`, `FuzzyMatch`, `FuzzyOptions`, `FuzzyResponse`, `FuzzyToken`, `MAX_FUZZY_DISTANCE`, `MAX_FUZZY_KEY_LENGTH`, `MAX_FUZZY_LIMIT`, `MAX_FUZZY_TOKENS`, `MAX_REFERENCE_SYMBOLS`, `ReferenceCheck`, `ReferenceSymbol`, `boundedEditDistance`, `fuzzyBound`, `fuzzyKey`, `fuzzyTokenSearch`.",
+    "  - From [src/paste-resolve.ts](../packages/search/src/paste-resolve.ts): `MAX_PASTE_LENGTH`, `PASTE_HOSTS`, `PasteAddressRole`, `PasteHost`, `PasteRefusal`, `PasteResolution`, `PasteRoute`, `PasteSource`, `PasteTake`, `isMintAddress`, `resolvePaste`.",
+    "",
+    "**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).",
+    ""
+  ]
+}

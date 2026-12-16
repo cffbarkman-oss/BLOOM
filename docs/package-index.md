@@ -36,7 +36,7 @@ checks coverage and required sections for both locations.
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 27 | @bark/frontier, @bark/solana | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
-| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
+| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 57 | @bark/launch | #11 |
 | [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | 314 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 206 | @bark/compliance, @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
@@ -46,7 +46,7 @@ checks coverage and required sections for both locations.
 | [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 20 | - | #22 |
 | [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
 | [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |
-| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 74 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |
+| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 73 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |
 | [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |
 | [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 9 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |
 | [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 23 | @bark/frontier-gates | - |
@@ -95,13 +95,13 @@ checks coverage and required sections for both locations.
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 57 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 190 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 224 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
-| [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
+| [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 28 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4345 tests.
+**Totals:** 70 packages, 4412 tests.
 
 ## Package READMEs
 
@@ -466,7 +466,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/order-store.ts](../packages/execution/src/order-store.ts): `FileOrderStore`, `OrderPersister`.
   - From [src/settlement.ts](../packages/execution/src/settlement.ts): `ObservedSwap`, `SettlementError`, `SettlementReport`, `SettlementStatus`, `SwapIntent`, `reconcileSwap`.
   - From [src/jito.ts](../packages/execution/src/jito.ts): `JITO_TIP_ACCOUNTS`, `TipAccount`, `TipSummary`, `isJitoTipAccount`, `summarizeTips`.
-  - From [src/policy.ts](../packages/execution/src/policy.ts): `DEFAULT_POLICY`, `ExecutionPolicy`, `MAX_PRIORITY_PLUS_TIP_LAMPORTS`, `MevMode`, `PolicyResult`, `WARN_PRIORITY_PLUS_TIP_LAMPORTS`, `describePolicy`, `parsePolicy`.
+  - From [src/policy.ts](../packages/execution/src/policy.ts): `DEFAULT_POLICY`, `ExecutionPolicy`, `MevMode`, `PolicyResult`, `describePolicy`, `parsePolicy`.
   - From [src/sniper.ts](../packages/execution/src/sniper.ts): `Distribution`, `MigrationEvent`, `MigrationSnipeConfig`, `MigrationSnipePlan`, `MultiBuyPlan`, `MultiBuyRequest`, `SniperConfig`, `SniperTrigger`, `TriggerKind`, `analyzeMultiBuy`, `analyzeSniperConfig`, `backtestMigrationSnipe`, `planMigrationSnipe`, `planMultiBuy`, `validateSniperConfig`.
   - From [src/copy-trade.ts](../packages/execution/src/copy-trade.ts): `Chain`, `CopyDecision`, `CopyTradeConfig`, `FREE_WALLET_LIMIT`, `PREMIUM_WALLET_LIMIT`, `Sizing`, `analyzeCopyTradeConfig`, `backtestCopyTrade`, `planCopyTrade`, `validateCopyTradeConfig`.
   - From [src/confirmation.ts](../packages/execution/src/confirmation.ts): `ConfirmFailure`, `ConfirmationOptions`, `OrderConfirmationStore`, `ProposedOrder`.
@@ -1088,6 +1088,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/quote` ([src/index.ts](../packages/quote/src/index.ts))
   - From [src/types.ts](../packages/quote/src/types.ts): `AggregateRetryBound`, `AssetAmount`, `AssetIdentity`, `Consent`, `ConsentScope`, `CostAmounts`, `CostSplit`, `CreationReserve`, `Disclosure`, `DisclosureData`, `ExactFraction`, `FeeAmount`, `FeeWaterfall`, `OrderCostPreview`, `PriorGateRejections`, `Quote`, `QuoteAction`, `QuoteExpiry`, `QuoteFreshness`, `QuoteRoute`, `Unknown`.
   - From [src/disclosure.ts](../packages/quote/src/disclosure.ts): `DisclosureIssue`, `DisclosureValidationError`, `createDisclosure`, `validateDisclosure`.
+  - From [src/freshness.ts](../packages/quote/src/freshness.ts): `QuoteAgeNow`, `QuoteAgeStamp`, `QuoteFreshnessLimits`, `QuoteFreshnessReason`, `QuoteFreshnessVerdict`, `SlotAgeCheck`, `TimeAgeCheck`, `checkQuoteFreshness`.
   - From [src/hash.ts](../packages/quote/src/hash.ts): `canonicalJson`, `quoteHash`.
   - From [src/interfaces.ts](../packages/quote/src/interfaces.ts): `FakeQuoteSource`, `FeeSheet`, `FeeSheetObservation`, `FeeSheetProvider`, `QuoteObservation`, `QuoteRequest`, `QuoteSource`, `SyntheticQuoteRecord`.
   - From [src/stubs.ts](../packages/quote/src/stubs.ts): `ConsentContext`, `NotImplementedError`, `computeWaterfall`, `consumeConsent`, `isConsentValid`.
@@ -1124,6 +1125,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/rpc` ([src/index.ts](../packages/rpc/src/index.ts))
   - From [src/fetcher.ts](../packages/rpc/src/fetcher.ts): `FetchLike`, `RpcError`, `RpcFetchBatch`, `RpcFetcher`, `RpcFetcherOptions`, `RpcFetcherStatus`, `RpcHistoryGap`, `RpcTransactionLike`, `SignatureInfo`, `createRpcFetcher`, `getSignaturesForAddress`, `getTransaction`, `readRpc`.
+  - From [src/failover.ts](../packages/rpc/src/failover.ts): `FailoverFailure`, `FailoverFailureKind`, `FailoverObservation`, `FailoverRead`, `FailoverReadMethod`, `FailoverReadOptions`, `FailoverReader`, `FailoverReaderOptions`, `FailoverTimers`, `createFailoverReader`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1157,6 +1159,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/search.ts](../packages/search/src/search.ts): `MAX_SUGGESTIONS`, `RANKING_CONFIG`, `RANKING_VERSION`, `SearchIndex`, `searchDocumentAllows`.
   - From [src/sources.ts](../packages/search/src/sources.ts): `DiscoveryPermission`, `ProjectOriginObservation`, `ProjectSearchMetadata`, `ProjectVerificationObservation`, `SearchSourcePorts`, `SearchSources`, `SearchSubject`, `projectedTokenSearchId`.
   - From [src/help-content.ts](../packages/search/src/help-content.ts): `HelpContentSearchResult`, `searchHelpContent`.
+  - From [src/fuzzy.ts](../packages/search/src/fuzzy.ts): `DEFAULT_FUZZY_LIMIT`, `FuzzyField`, `FuzzyHit`, `FuzzyMatch`, `FuzzyOptions`, `FuzzyResponse`, `FuzzyToken`, `MAX_FUZZY_DISTANCE`, `MAX_FUZZY_KEY_LENGTH`, `MAX_FUZZY_LIMIT`, `MAX_FUZZY_TOKENS`, `MAX_REFERENCE_SYMBOLS`, `ReferenceCheck`, `ReferenceSymbol`, `boundedEditDistance`, `fuzzyBound`, `fuzzyKey`, `fuzzyTokenSearch`.
+  - From [src/paste-resolve.ts](../packages/search/src/paste-resolve.ts): `MAX_PASTE_LENGTH`, `PASTE_HOSTS`, `PasteAddressRole`, `PasteHost`, `PasteRefusal`, `PasteResolution`, `PasteRoute`, `PasteSource`, `PasteTake`, `isMintAddress`, `resolvePaste`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
 
