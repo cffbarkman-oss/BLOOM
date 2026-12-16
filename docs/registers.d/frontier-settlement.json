@@ -1,0 +1,25 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-settlement",
+  "path": "packages/frontier-settlement",
+  "tests": 1,
+  "readmeRow": "| [@bark/frontier-settlement](packages/frontier-settlement) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | @bark/frontier-gates, @bark/frontier-migration |",
+  "indexRow": "| [@bark/frontier-settlement](../packages/frontier-settlement/README.md) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | 1 | @bark/frontier-gates, @bark/frontier-migration | - |",
+  "section": [
+    "### @bark/frontier-settlement",
+    "",
+    "**Purpose:** Localnet-only synthetic fee-vault reconciliation and F10 destination assessment.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-settlement` ([src/index.ts](../packages/frontier-settlement/src/index.ts))",
+    "  - Types only from [src/destination.localnet.ts](../packages/frontier-settlement/src/destination.localnet.ts): `LocalSettlementReceipt`.",
+    "- `@bark/frontier-settlement/localnet` ([src/destination.localnet.ts](../packages/frontier-settlement/src/destination.localnet.ts))",
+    "  - Declared: `LocalSettlementReceipt`, `localFeeDestination`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

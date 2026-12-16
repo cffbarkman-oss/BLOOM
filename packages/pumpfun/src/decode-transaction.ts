@@ -34,6 +34,13 @@ export interface DecodeResult {
   unattributed: number;
   /** Recognised events that could not be priced, e.g. a trade that moved nothing. */
   unpriceable: number;
+  /**
+   * Accepted-program events of any kind (trade, create, complete) with bytes past the layout this
+   * decoder knows ("extended-unknown"), priced or not. The venue program has probably changed (owner
+   * pick A8): the indexer counts this and pauses the venue on the mainnet path. In the shape the
+   * indexer's `DecodeOutcome.extendedUnknown` takes; this decoder reads logs, never accounts.
+   */
+  extendedUnknown: { events: number };
   /** True when the transaction reverted; logs are not evidence of anything. */
   reverted: boolean;
   /**
@@ -70,6 +77,7 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
     unreadable: 0,
     unattributed: 0,
     unpriceable: 0,
+    extendedUnknown: { events: 0 },
     reverted: false,
     reason: "none",
     version: null,
@@ -122,6 +130,7 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
 
     try {
       const decoded = decodePumpEvent(bytes);
+      if (decoded.kind !== "unknown" && decoded.event.layout === "extended-unknown") result.extendedUnknown.events += 1;
       if (decoded.kind !== "trade") continue;
       try {
         result.trades.push(toIndexableTrade(decoded.event));

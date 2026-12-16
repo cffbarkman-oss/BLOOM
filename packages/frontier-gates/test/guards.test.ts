@@ -66,7 +66,7 @@ test("profile allow-list and deterministic Unicode mutation property", async t =
     const net = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
     const pin = encodeBase58(new Uint8Array(32).fill(42));
     const scripts = [
-      ...[[dev,"devnet",""],[net,"testnet",""],[pin,"localnet",pin]].map(([hash, target, local]) =>
+      ...[[dev,"devnet",""],[pin,"localnet",pin]].map(([hash, target, local]) =>
         `import {requireCluster} from "${moduleName}/cluster";
          await requireCluster({getGenesisHash:async()=>"${hash}"},"${target}","${local}" || undefined)`),
       `import {generateTestSigner} from "${moduleName}/keys"; generateTestSigner()`,
@@ -214,9 +214,9 @@ test("startup reads full genesis on each check and rejects mismatched or unavail
   const main = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
   const pin = encodeBase58(new Uint8Array(32).fill(42));
   const rpc = (hash: string) => ({ getGenesisHash: async () => hash });
-  await requireCluster(rpc(dev),"devnet");
-  await requireCluster(rpc(net),"testnet");
-  await requireCluster(rpc(pin),"localnet",pin);
+  await requireCluster(rpc(dev),"devnet"); await requireCluster(rpc(pin),"localnet",pin);
+  // CLAUDE-wallet-authority-011: the public testnet is no target, and its genesis hash passes under no target or local pin.
+  for (const target of ["testnet","devnet","localnet"]) for (const local of [undefined,net,pin]) await assert.rejects(requireCluster(rpc(net),target as never,local),ClusterNotAllowed);
   for (const hash of [main,net,dev,"", "x",dev.slice(0,32)]) {
     await assert.rejects(requireCluster(rpc(hash),"localnet",hash),ClusterNotAllowed);
   }
@@ -232,7 +232,7 @@ test("startup reads full genesis on each check and rejects mismatched or unavail
       await requireCluster({getGenesisHash:async()=>"${hash}"},"${target}",${JSON.stringify(local)})`,
       {BARK_FRONTIER_PROFILE:profile}).status === 0;
   assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,dev,"devnet")), [true,true,false]);
-  assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,net,"testnet")), [true,false,false]);
+  for (const [target,local] of [["testnet"],["devnet"],["localnet",net]] as [string,string?][]) assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,net,target,local)), [false,false,false], target);
   assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,pin,"localnet",pin)), [true,false,true]);
   assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,main,"devnet")), [false,false,false]);
 });

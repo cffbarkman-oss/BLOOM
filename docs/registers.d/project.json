@@ -1,0 +1,27 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/project",
+  "path": "packages/project",
+  "tests": 80,
+  "readmeRow": "| [@bark/project](packages/project) | Launchpad project domain, structural validation and append-only repositories. | none |",
+  "indexRow": "| [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 80 | - | - |",
+  "section": [
+    "### @bark/project",
+    "",
+    "**Purpose:** Launchpad project domain, structural validation and append-only repositories.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/project` ([src/index.ts](../packages/project/src/index.ts))",
+    "  - From [src/types.ts](../packages/project/src/types.ts): `Account`, `AccountId`, `AccountReference`, `Amount`, `AssetIdentity`, `AuthorityDisclosure`, `Balance`, `BeneficiaryInstruction`, `CanonicalTokenId`, `Chain`, `Creator`, `CreatorId`, `CurvePath`, `CurveStateReference`, `DemoAccount`, `DirectPoolPath`, `EventAccount`, `Evidence`, `EvidenceReference`, `FeeDisclosure`, `FeeSheet`, `Fill`, `IdentityDisclosure`, `LPControl`, `LaunchPath`, `LayoutSettings`, `LiveAccount`, `Mode`, `Obligation`, `OptionalSection`, `Order`, `PaperAccount`, `PoolId`, `Project`, `ProjectConfiguration`, `ProjectId`, `ProviderBinding`, `QuoteAsset`, `QuoteReference`, `Receipt`, `ReceiptReference`, `RequiredDisclosure`, `RequiredDisclosures`, `SupplyConfiguration`, `TeamSchedule`, `TeamVestingPolicy`, `TemplateVersion`, `Timestamp`, `WalletAssociation`.",
+    "  - From [src/validate.ts](../packages/project/src/validate.ts): `ValidationIssue`, `quickPreset`, `validateProjectConfig`, `walletVisibility`.",
+    "  - From [src/repository.ts](../packages/project/src/repository.ts): `FileRepository`, `InMemoryRepository`, `Repository`, `VersionConflictError`, `VersionedRecord`, `decodeFileRepositoryRecord`.",
+    "- `@bark/project/test-kit` ([test-kit/index.ts](../packages/project/test-kit/index.ts))",
+    "  - Declared: `ProjectRepositoryAdapter`, `SyntheticRepositoryRecord`, `projectRepositoryContract`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

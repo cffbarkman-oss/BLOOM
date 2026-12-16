@@ -32,9 +32,14 @@ export type ClaimFailure =
   | "wrong-creator"
   | "expired"
   | "future-dated"
+  /** A field of the claim is missing or is not of its type (a `signedAt` that is not whole seconds, for one). */
   | "missing-field"
   | "malformed-signature"
-  | "creator-unpinned";
+  | "creator-unpinned"
+  /** `version` is not 1: no other payload has a defined meaning. */
+  | "unsupported-version"
+  /** The verifier's own `now` or `maxAgeSeconds` is not whole seconds, so the claim's age cannot be checked. */
+  | "invalid-clock";
 
 export type Verification = { valid: true } | { valid: false; reason: ClaimFailure };
 
@@ -74,17 +79,46 @@ export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Arr
  * therefore requires `expectedCreator`: the wallet that launched the mint, taken from the launch
  * record and never from the claim itself. Without that pin a well-signed, in-date claim is
  * reported as "creator-unpinned", not as valid.
+ *
+ * Nothing is compared before it is known to be of its type (CLAUDE-wallet-authority-005). The two
+ * staleness comparisons are false for NaN, so a `signedAt`, `now` or `maxAgeSeconds` that is not a
+ * number used to mean "never expires": each must be whole Unix seconds, or the claim is refused.
+ * `version` must be 1. A missing or mistyped field returns a reason instead of throwing. The
+ * signature must be the canonical base64 of 64 bytes, because the lenient decoder reads many
+ * different strings (unpadded, with junk characters, with other trailing bits) as the same bytes.
  */
 export function verifyClaim(
   claim: CreatorClaim,
   options: { expectedCreator?: string; now: number; maxAgeSeconds?: number } = { now: Math.floor(Date.now() / 1000) },
 ): Verification {
-  if (claim.mint.length === 0 || claim.creator.length === 0 || claim.name.length === 0) {
+  const isText = (value: unknown): value is string => typeof value === "string";
+  const isSeconds = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+  if (typeof claim !== "object" || claim === null) {
     return { valid: false, reason: "missing-field" };
   }
-  const signature = Buffer.from(claim.signature, "base64");
-  if (signature.length !== 64) {
+  if (!isText(claim.mint) || !isText(claim.creator) || !isText(claim.name) ||
+      claim.mint.length === 0 || claim.creator.length === 0 || claim.name.length === 0) {
+    return { valid: false, reason: "missing-field" };
+  }
+  if (!isText(claim.symbol) || (claim.website !== undefined && !isText(claim.website)) ||
+      !isSeconds(claim.signedAt) || claim.signature === undefined || claim.signature === null) {
+    return { valid: false, reason: "missing-field" };
+  }
+  if (claim.version !== 1) {
+    return { valid: false, reason: "unsupported-version" };
+  }
+  if (!isText(claim.signature)) {
     return { valid: false, reason: "malformed-signature" };
+  }
+  const signature = Buffer.from(claim.signature, "base64");
+  if (signature.length !== 64 || signature.toString("base64") !== claim.signature) {
+    return { valid: false, reason: "malformed-signature" };
+  }
+  // The caller's clock is checked before anything is decided with it. An options object with no
+  // numeric `now` is refused; it does not fall back to the system clock or to "no age limit".
+  if (typeof options !== "object" || options === null || !isSeconds(options.now) ||
+      (options.maxAgeSeconds !== undefined && !isSeconds(options.maxAgeSeconds))) {
+    return { valid: false, reason: "invalid-clock" };
   }
   if (options.expectedCreator !== undefined && claim.creator !== options.expectedCreator) {
     return { valid: false, reason: "wrong-creator" };

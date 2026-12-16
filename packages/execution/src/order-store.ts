@@ -23,6 +23,11 @@
  *   it could be moved to is known to be true. It is not migrated: the loader refuses it like any
  *   other row it cannot vouch for, the store reports itself incomplete, and the file stays as it is
  *   until the row is repaired by hand.
+ * - **A signed order closed on a height or a refusal alone.** Earlier code expired a signed order
+ *   when its height passed, and rejected it when a sender refused it. Neither proved that the
+ *   signed bytes never reached the chain, so such a row loads held as unknown-pending-reconciliation
+ *   (not replaceable), with a history step that says why, and goes back to the poller. The file is
+ *   rewritten only on the next save.
  */
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -71,6 +76,13 @@ function deserialize(raw: SerializedOrder): OrderRecord {
       record.history.some(h => h.state === "signed" || h.state === "submitted" || h.state === "pending")) {
     record.state = "unknown-pending-reconciliation";
     record.history.push({ state: record.state, at: record.updatedAt, note: "legacy expiry requires reconciliation" });
+  }
+  // Older versions also closed a signed order as rejected when a sender refused it. The refusal
+  // proved nothing about the signed bytes either. A rejection with an absence receipt is the
+  // finalized release (reconciled-absent) and stands; the reconciler checks that receipt.
+  if (record.state === "rejected" && record.absence === undefined && record.history.some(h => h.state === "signed")) {
+    record.state = "unknown-pending-reconciliation";
+    record.history.push({ state: record.state, at: record.updatedAt, note: "legacy rejection of a signed order requires reconciliation" });
   }
   if (record.state === "unknown-pending-reconciliation") record.replaceable = false;
   return record;
