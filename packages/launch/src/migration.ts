@@ -110,7 +110,7 @@ export function validateMigrationConfig(config: MigrationConfig): MigrationError
   if (config.feeKeyOwner === "split" && config.surplusCreatorBps === 0) {
     errors.push({
       code: "fee-key-split-without-platform-share",
-      message: "a split fee key needs a non-zero share for both owners",
+      message: "a split fee key needs a creator surplus share above 0 bps; a 0 bps protocol share is valid",
     });
   }
   if (!known(VENUES, config.venue)) {
