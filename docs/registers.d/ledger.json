@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/ledger",
   "path": "packages/ledger",
-  "tests": 62,
+  "tests": 55,
   "readmeRow": "| [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | @bark/frontier |",
-  "indexRow": "| [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |",
+  "indexRow": "| [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 55 | @bark/frontier | - |",
   "section": [
     "### @bark/ledger",
     "",
@@ -27,7 +27,7 @@
     "- `@bark/ledger/test-kit` ([test-kit/index.ts](../packages/ledger/test-kit/index.ts))",
     "  - Declared: `ContractCaseResult`, `LedgerContractImplementation`, `LedgerRepositoryAdapter`, `ledgerRepositoryContract`, `runContractKit`.",
     "",
-    "**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (17 markers).",
+    "**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (10 markers).",
     ""
   ]
 }

@@ -8,6 +8,9 @@ Evaluate recorded detector outputs using temporal splits, activity-matched place
 
 The [package manifest](package.json) identifies the [public source entry](src/index.ts).
 `temporalSplit`, `assertNoLeakage`, `activityMatchedPlacebo`, `confusionMatrix`, `auditDataset`, `createHoldoutSplits` and `buildHoldoutResults` cover evaluation and record-processing contracts.
+`precisionAtK`, `recallAtK`, `averagePrecision` and `rankingMetrics` score ranked alerts; tied scores give the expected value with worst and best tie orders, never one silently chosen order.
+`reliabilityBins`, `expectedCalibrationError` and `calibrationSummary` report every calibration bin (empty bins as `null`, not zero), ECE, MCE and the base-rate Brier reference; an invalid label or score is refused, not dropped.
+`bootstrapInterval` gives a seeded, deterministic percentile interval for any metric; too few rows is the refusal `insufficient-samples`, not a narrow interval. Its helpers `mulberry32Uint32`, `uniformBelow` and `percentileSorted` and the constants `DEFAULT_MIN_SAMPLES`, `DEFAULT_CONFIDENCE` and `MAX_RESAMPLES` are exported with it.
 
 ## Stability
 
