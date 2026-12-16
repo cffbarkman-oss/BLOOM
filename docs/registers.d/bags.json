@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/bags",
+  "path": "packages/bags",
+  "tests": 26,
+  "readmeRow": "| [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |",
+  "indexRow": "| [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |",
+  "section": [
+    "### @bark/bags",
+    "",
+    "**Purpose:** bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/bags` ([src/index.ts](../packages/bags/src/index.ts))",
+    "  - Declared: `ACCOUNT_DISCRIMINATORS`, `ACCOUNT_SIZES`, `DAMM_V2_POOL_OFFSETS`, `DBC_VIRTUAL_POOL_OFFSETS`, `DammV2InitializationIdentity`, `DammV2Pool`, `DammV2PoolStatus`, `DbcMigrationIdentity`, `DbcVirtualPool`, `INSTRUCTION_DISCRIMINATORS`, `METEORA_DAMM_V2_PROGRAM_ID`, `METEORA_DBC_PROGRAM_ID`, `MeteoraDecodeError`, `MeteoraIdentityInput`, `MeteoraIdentityResult`, `MeteoraInstruction`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDbcMigration`, `decodeDbcVirtualPool`, `identifyMeteoraInstruction`.",
+    "",
+    "**Frontier stubs / TODOs:** [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (3 markers).",
+    ""
+  ]
+}

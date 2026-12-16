@@ -5,6 +5,9 @@ import type { Order } from "../src/orders.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const OTHER_MINT = "So11111111111111111111111111111111111111112";
+// exec-02: the quote every order below was set against (synthetic labels). A priced input names the
+// quote asset, venue and pool of its price with the same three fields, so `...QUOTE` binds it.
+const QUOTE = { quoteMint: "SYNTHETIC-quote-sol", venue: "pumpswap", pool: "SYNTHETIC-pool-A" };
 
 function order(id: string, overrides: Partial<Order> = {}): Order {
   return {
@@ -16,6 +19,7 @@ function order(id: string, overrides: Partial<Order> = {}): Order {
     settings: { slippageBps: 300, priorityLamports: 1_000n },
     createdAt: 1_000,
     status: "open",
+    quote: QUOTE,
     ...overrides,
   };
 }
@@ -23,7 +27,7 @@ function order(id: string, overrides: Partial<Order> = {}): Order {
 // exec-03: every price-dependent order carries a maximum price age, and every priced input an
 // observation time and slot, or the keeper refuses (no age limit) or holds (no observation) it.
 const AGED = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
-const quoted = (now: number, price: number) => ({ mint: MINT, now, price, priceSlot: 7, priceObservedAt: now - 10 });
+const quoted = (now: number, price: number) => ({ mint: MINT, now, price, priceSlot: 7, priceObservedAt: now - 10, ...QUOTE });
 const states = (result: ReturnType<typeof tick>) => result.waiting.map((w) => [w.order.id, w.evaluation.state]);
 
 test("a tick fires immediate orders and counts the rest as waiting", async (t) => {
@@ -40,7 +44,7 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
   assert.deepEqual(result.refused, []);
 
   const settings = { slippageBps: 100, priorityLamports: 0n, maxPriceAgeSeconds: 60 };
-  const fresh = { now: 1_100, price: 1, priceSlot: 7, priceObservedAt: 1_090 };
+  const fresh = { now: 1_100, price: 1, priceSlot: 7, priceObservedAt: 1_090, ...QUOTE };
   // one order of every kind, each of which fires or expires when the input is for its own mint
   const everyKind = (): Order[] => [
     order("stop-loss", { side: "sell", trigger: { kind: "price", op: "below", price: 5 }, settings }),
@@ -51,7 +55,7 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
     order("lapsed", { expiresAt: 1_050 }),
     order("trail", { side: "sell", positionId: "p-1", trailing: { distanceBps: 500 }, settings }),
   ];
-  const carried = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: MINT } } };
+  const carried = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE } } };
   const lastEvent = { kind: "graduation" as const, at: 1_080 };
 
   await t.test("CLAUDE-execution-003: the same mint fires, expires and trails as before", () => {
@@ -262,7 +266,7 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
     const monthOld = now - 30 * 86_400;
     for (const priceObservedAt of [monthOld, now - 10, undefined]) {
       for (const price of [1, 200]) {
-        const result = tick([stop, trail], { mint: MINT, now, price, priceSlot: 7, priceObservedAt }, carried);
+        const result = tick([stop, trail], { mint: MINT, now, price, priceSlot: 7, priceObservedAt, ...QUOTE }, carried);
         assert.deepEqual(result.fired, [], "observed at " + String(priceObservedAt));
         assert.deepEqual(result.waiting, []);
         assert.deepEqual(result.refused.map((r) => [r.order.id, r.evaluation]), [["stop-loss", refusal], ["trail", refusal]]);
@@ -274,7 +278,7 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
     // the same orders with a limit fire on the fresh price, and only on a fresh one
     const limited = [{ ...stop, settings }, { ...trail, settings }];
     assert.deepEqual(tick(limited, quoted(1_100, 1), carried).fired.map((f) => f.order.id), ["stop-loss", "trail"]);
-    const old = tick(limited, { mint: MINT, now, price: 1, priceSlot: 7, priceObservedAt: monthOld }, carried);
+    const old = tick(limited, { mint: MINT, now, price: 1, priceSlot: 7, priceObservedAt: monthOld, ...QUOTE }, carried);
     assert.deepEqual(old.fired, []);
     assert.deepEqual(states(old), [["stop-loss", "stale-price"], ["trail", "stale-price"]]);
     assert.deepEqual(old.state, carried);
@@ -290,7 +294,7 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
       order("d-graduation", { trigger: { kind: "event", event: "graduation" }, createdAt: 1_090 }),
       order("e-migration", { trigger: { kind: "event", event: "migration" } }),
     ];
-    const at = (market: object) => states(tick(orders, { mint: MINT, now: 1_100, migrationSupport: "unsupported", lastEvent, ...market }, emptyState()));
+    const at = (market: object) => states(tick(orders, { mint: MINT, now: 1_100, migrationSupport: "unsupported", lastEvent, ...QUOTE, ...market }, emptyState()));
     // a usable price: the price conditions were checked and are not met
     assert.deepEqual(at({ price: 1, priceSlot: 7, priceObservedAt: 1_090 }), [
       ["a-time", "not-met"], ["b-stop", "not-met"], ["c-trail", "not-met"], ["e-migration", "source-cannot-observe"], ["d-graduation", "not-met"],
@@ -307,13 +311,13 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
     }
     assert.deepEqual(priceStates({ price: 1, priceObservedAt: 1_090 }), ["price-age-unknown", "price-age-unknown"], "no slot");
     // the reasons name the fact
-    const reasons = tick([orders[1]!], { mint: MINT, now: 1_100, price: 1, priceSlot: 7, priceObservedAt: 1_000 }, emptyState());
+    const reasons = tick([orders[1]!], { mint: MINT, now: 1_100, price: 1, priceSlot: 7, priceObservedAt: 1_000, ...QUOTE }, emptyState());
     assert.deepEqual(reasons.waiting.map((w) => w.evaluation.reason), ["stale price: observed at 1000, more than 60 s before 1100"]);
-    const trailing = tick([orders[2]!], quoted(1_100, 99), { trailing: { "c-trail": { highWater: 100, distanceBps: 500, mint: MINT } } });
+    const trailing = tick([orders[2]!], quoted(1_100, 99), { trailing: { "c-trail": { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE } } });
     assert.deepEqual(trailing.waiting.map((w) => w.evaluation.reason), ["trailing stop: price 99 has not fallen 500 bps below the high-water mark 100"]);
     // without a usable price a trailing stop starts no state and moves none
-    const unpriced = { trailing: { "c-trail": { highWater: 100, distanceBps: 500, mint: MINT } } };
-    assert.deepEqual(tick([orders[2]!], { mint: MINT, now: 1_100, price: 1 }, unpriced).state, unpriced);
+    const unpriced = { trailing: { "c-trail": { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE } } };
+    assert.deepEqual(tick([orders[2]!], { mint: MINT, now: 1_100, price: 1, ...QUOTE }, unpriced).state, unpriced);
   });
 
   await t.test("exec-03 Money 16 A: a trailing buy is refused and reported, never fired", () => {
@@ -338,6 +342,79 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
     assert.deepEqual(tick([{ ...buy, side: "sell" }], quoted(1_100, 94), carried).fired.map((f) => f.order.id), ["trail"]);
     // and a buy without a trailing stop is unchanged
     assert.deepEqual(tick([order("plain", { side: "buy" })], quoted(1_100, 94), carried).fired.map((f) => f.order.id), ["plain"]);
+  });
+
+  await t.test("exec-02 H1: a price from another quote asset, venue or pool is refused for each price-dependent order", () => {
+    // On their own quote's price of 1 the three price orders (limit, stop-loss, trail) all fire; the other
+    // four read no price and are decided as before, whatever the price's labels say.
+    const words = { quoteMint: "quote asset", venue: "venue", pool: "pool" } as const;
+    const cases: Array<[object, string]> = [
+      [{ quoteMint: "SYNTHETIC-quote-usdc" }, "price quote asset is SYNTHETIC-quote-usdc, not this order's quote asset SYNTHETIC-quote-sol"],
+      [{ venue: "pumpfun" }, "price venue is pumpfun, not this order's venue pumpswap"],
+      [{ pool: "SYNTHETIC-pool-B" }, "price pool is SYNTHETIC-pool-B, not this order's pool SYNTHETIC-pool-A"],
+      // a label the input does not name is unknown, and unknown is never a match
+      ...(["quoteMint", "venue", "pool"] as const).flatMap((field) => [undefined, "", 7, null].map((value): [object, string] => [
+        { [field]: value }, "price " + words[field] + " unknown: the market input does not name the " + words[field] + " of its price",
+      ])),
+    ];
+    for (const [labels, reason] of cases) {
+      const orders = everyKind();
+      const before = structuredClone(orders);
+      const label = JSON.stringify(labels) + " " + reason;
+      const result = tick(orders, { mint: MINT, ...fresh, lastEvent, ...labels } as never, carried);
+      assert.deepEqual(result.refused.map((r) => [r.order.id, r.evaluation]), [
+        ["limit", { decision: "refuse", reason }], ["stop-loss", { decision: "refuse", reason }], ["trail", { decision: "refuse", reason }],
+      ], label);
+      assert.deepEqual(result.fired.map((f) => f.order.id), ["graduation", "now", "timed"], label);
+      assert.deepEqual(result.expired.map((e) => e.order.id), ["lapsed"], label);
+      assert.deepEqual(result.waiting, [], label);
+      assert.deepEqual(result.state, carried, label + ": the high-water mark is neither used nor moved");
+      assert.deepEqual(orders, before, "refused orders stay open and untouched");
+    }
+    // expiry is decided on the clock before the price is attributed, and an input with no price at all has
+    // nothing to attribute: the order waits on "no-price", as it does on its own quote
+    const stop = everyKind()[0]!;
+    const poolB = { mint: MINT, ...fresh, pool: "SYNTHETIC-pool-B" };
+    assert.deepEqual(tick([{ ...stop, expiresAt: 1_050 }], poolB, carried).expired.map((e) => e.order.id), ["stop-loss"]);
+    assert.deepEqual(states(tick([stop], { ...poolB, price: undefined }, carried)), [["stop-loss", "no-price"]]);
+    // a stale price from another pool is not this order's price either: refused, not left waiting as stale
+    assert.equal(tick([stop], { ...poolB, priceObservedAt: 1_000 }, carried).refused.length, 1);
+  });
+
+  await t.test("exec-02 H1 probe: a stop set in one quote asset never fires on a print in another", () => {
+    // The post-merge review's probe: a stop "below 25", with a last SOL-quoted print of 30, fired on a later
+    // USDC-quoted print of 6 for the same mint. A price is raw quote units per raw token unit: 6 is another unit.
+    const usdc = { ...QUOTE, quoteMint: "SYNTHETIC-quote-usdc" };
+    const stop = order("stop", { side: "sell", trigger: { kind: "price", op: "below", price: 25 }, settings });
+    assert.deepEqual(states(tick([stop], { mint: MINT, ...fresh, price: 30 }, emptyState())), [["stop", "not-met"]]);
+    const onUsdc = tick([stop], { mint: MINT, ...fresh, price: 6, ...usdc }, emptyState());
+    assert.deepEqual(onUsdc.fired, [], "fired on another quote asset's price: " + onUsdc.fired[0]?.evaluation.reason);
+    assert.deepEqual(onUsdc.refused.map((r) => r.evaluation.reason), [
+      "price quote asset is SYNTHETIC-quote-usdc, not this order's quote asset SYNTHETIC-quote-sol",
+    ]);
+    // the binding decides, not the number: a stop the user set against the USDC quote is decided on the USDC print
+    const usdcStop = { ...stop, id: "stop-usdc", quote: usdc };
+    assert.deepEqual(tick([usdcStop], { mint: MINT, ...fresh, price: 6, ...usdc }, emptyState()).fired.map((f) => f.order.id), ["stop-usdc"]);
+    // both stops in one tick: each is decided only on its own quote's price
+    const both = tick([stop, usdcStop], { mint: MINT, ...fresh, price: 6, ...usdc }, emptyState());
+    assert.deepEqual([both.fired.map((f) => f.order.id), both.refused.map((r) => r.order.id)], [["stop-usdc"], ["stop"]]);
+  });
+
+  await t.test("exec-02 H1: a price-dependent order with no quote binding is refused and reported", () => {
+    // Every price-dependent order stored before exec-02 has no binding, and used to fire on any pool's price.
+    const required = { decision: "refuse", reason: "invalid order: price-dependent orders require the quote mint, venue and pool they were set against" };
+    const unbound = everyKind().map((o) => ({ ...o, quote: undefined }));
+    const result = tick(unbound, { mint: MINT, ...fresh, lastEvent }, carried);
+    assert.deepEqual(result.refused.map((r) => [r.order.id, r.evaluation]), [["limit", required], ["stop-loss", required], ["trail", required]]);
+    assert.deepEqual(result.fired.map((f) => f.order.id), ["graduation", "now", "timed"], "orders that read no price need no binding");
+    assert.deepEqual(result.expired.map((e) => e.order.id), ["lapsed"]);
+    assert.deepEqual(result.state, carried, "the high-water mark is neither used nor moved");
+    // a binding that is set must name a quote mint, venue and pool as non-empty strings, on any order
+    for (const quote of [null, 7, "SYNTHETIC-pool-A", {}, [], { ...QUOTE, pool: undefined }, { ...QUOTE, venue: "" }, { ...QUOTE, quoteMint: 7 }]) {
+      const damaged = everyKind().map((o) => ({ ...o, quote: quote as never }));
+      allRefused(tick(damaged, { mint: MINT, ...fresh, lastEvent }, carried),
+        /^invalid order: a quote binding must name a quote mint, venue and pool$/, JSON.stringify(quote));
+    }
   });
 });
 
@@ -380,7 +457,7 @@ test("closed orders are skipped entirely", async (t) => {
   // and what expired "expired"; that mark is the only thing that stops a second fire. The subtests below run
   // the whole tick -> fire -> mark -> tick loop for every trigger kind, the trailing stop included.
   const settings = { slippageBps: 100, priorityLamports: 0n, maxPriceAgeSeconds: 60 };
-  const priced = (price: number, now: number) => ({ now, price, priceSlot: 7, priceObservedAt: now - 10 });
+  const priced = (price: number, now: number) => ({ now, price, priceSlot: 7, priceObservedAt: now - 10, ...QUOTE });
   const live = (): Order[] => [
     order("now"),
     order("limit", { trigger: { kind: "price", op: "above", price: 0.5 }, settings }),
@@ -393,7 +470,7 @@ test("closed orders are skipped entirely", async (t) => {
   const due = ["graduation", "limit", "now", "timed", "trail"];
   // price 1 is far under the carried mark of 100, so the trailing stop is due as well
   const market = { mint: MINT, ...priced(1, 1_100), lastEvent: { kind: "graduation" as const, at: 1_080 } };
-  const carried = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: MINT } } };
+  const carried = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE } } };
   const close = (orders: Order[], decided: Array<{ order: Order }>, status: Order["status"]): Order[] => {
     const ids = new Set(decided.map((d) => d.order.id));
     return orders.map((o) => (ids.has(o.id) ? { ...o, status } : o));
@@ -496,7 +573,7 @@ test("closed orders are skipped entirely", async (t) => {
       assert.deepEqual(tick([closedStop], { ...market, mint: input }, carried).state, { trailing: {} }, input);
     }
     // a mark built from another mint, or one that names no mint, is not this closed order's: it stays
-    const foreignMark = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: OTHER_MINT } } };
+    const foreignMark = { trailing: { trail: { highWater: 100, distanceBps: 500, mint: OTHER_MINT, quote: QUOTE } } };
     assert.deepEqual(tick([closedStop], market, foreignMark).state, foreignMark);
     const unnamedMark = { trailing: { trail: { highWater: 100, distanceBps: 500 } } } as never;
     assert.deepEqual(tick([closedStop], market, unnamedMark).state, unnamedMark);
@@ -506,7 +583,7 @@ test("closed orders are skipped entirely", async (t) => {
     const dropped = tick([closedStop], market, carried).state;
     const reuse = tick([{ ...closedStop, status: "open" }], { ...market, ...priced(94, 1_200) }, dropped);
     assert.deepEqual(reuse.fired, []);
-    assert.deepEqual(reuse.state.trailing["trail"], { highWater: 94, distanceBps: 500, mint: MINT });
+    assert.deepEqual(reuse.state.trailing["trail"], { highWater: 94, distanceBps: 500, mint: MINT, quote: QUOTE });
   });
 });
 
@@ -515,7 +592,7 @@ test("a trailing stop carries its high-water mark across ticks", async (t) => {
 
   const first = tick([stop], quoted(1_100, 10), emptyState());
   assert.equal(first.fired.length, 0);
-  assert.deepEqual(first.state.trailing["t"], { highWater: 10, distanceBps: 1_000, mint: MINT }, "the mark names its mint");
+  assert.deepEqual(first.state.trailing["t"], { highWater: 10, distanceBps: 1_000, mint: MINT, quote: QUOTE }, "the mark names its mint");
 
   const second = tick([stop], quoted(1_200, 12), first.state);
   assert.equal(second.state.trailing["t"]?.highWater, 12);
@@ -551,19 +628,19 @@ test("a trailing stop carries its high-water mark across ticks", async (t) => {
     const peak = tick([withDistance(0)], quoted(1_400, 20), second.state);
     assert.deepEqual(peak.fired, []);
     assert.equal(peak.refused.length, 1);
-    assert.deepEqual(peak.state.trailing["t"], { highWater: 20, distanceBps: 1_000, mint: MINT });
+    assert.deepEqual(peak.state.trailing["t"], { highWater: 20, distanceBps: 1_000, mint: MINT, quote: QUOTE });
     // without a usable price the mark stays where it was
     const settings = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 10 };
-    const stale = tick([{ ...withDistance(0), settings }], { mint: MINT, now: 1_500, price: 30, priceSlot: 1, priceObservedAt: 1_000 }, peak.state);
+    const stale = tick([{ ...withDistance(0), settings }], { mint: MINT, now: 1_500, price: 30, priceSlot: 1, priceObservedAt: 1_000, ...QUOTE }, peak.state);
     assert.deepEqual(stale.state, peak.state);
     assert.equal(stale.refused.length, 1);
     // corrupt carried state is preserved exactly, as evaluateTrailing preserves it (AUD-046)
     for (const highWater of [NaN, 0, -1, Infinity]) {
-      const corrupt = { trailing: { t: { highWater, distanceBps: 1_000, mint: MINT } } };
+      const corrupt = { trailing: { t: { highWater, distanceBps: 1_000, mint: MINT, quote: QUOTE } } };
       assert.deepEqual(tick([withDistance(0)], quoted(1_400, 20), corrupt).state, corrupt);
     }
     // exec-03: nor is a mark built from another mint raised by this mint's peak
-    const foreign = { trailing: { t: { highWater: 12, distanceBps: 1_000, mint: OTHER_MINT } } };
+    const foreign = { trailing: { t: { highWater: 12, distanceBps: 1_000, mint: OTHER_MINT, quote: QUOTE } } };
     assert.deepEqual(tick([withDistance(0)], quoted(1_400, 20), foreign).state, foreign);
     // repaired: 18.5 is more than 5% under the peak of 20 seen while refused, so the stop fires
     const repaired = tick([withDistance(500)], quoted(1_600, 18.5), peak.state);
@@ -583,7 +660,7 @@ test("a trailing stop carries its high-water mark across ticks", async (t) => {
     // each mint's tick. B's stop fired on "price 1 fell 500 bps below the high-water mark 100" built from A.
     const onMint = (mint: string): Order => order("o-1", { mint, side: "sell", positionId: "p-1", trailing: { distanceBps: 500 }, settings: AGED });
     const fromA = tick([onMint(MINT)], quoted(1_100, 100), emptyState());
-    assert.deepEqual(fromA.state.trailing["o-1"], { highWater: 100, distanceBps: 500, mint: MINT });
+    assert.deepEqual(fromA.state.trailing["o-1"], { highWater: 100, distanceBps: 500, mint: MINT, quote: QUOTE });
     const onB = tick([onMint(OTHER_MINT)], { ...quoted(1_200, 1), mint: OTHER_MINT }, fromA.state);
     assert.deepEqual(onB.fired, []);
     assert.deepEqual(onB.waiting, []);
@@ -601,7 +678,7 @@ test("a trailing stop carries its high-water mark across ticks", async (t) => {
       [null, "carried trailing state cannot be read"],
       ["100", "carried trailing state cannot be read"],
       ...[NaN, 0, -1, Infinity, "100", undefined].map((highWater): [unknown, string] => [
-        { highWater, distanceBps: 500, mint: MINT }, "carried trailing state has no valid high-water mark",
+        { highWater, distanceBps: 500, mint: MINT, quote: QUOTE }, "carried trailing state has no valid high-water mark",
       ]),
     ];
     for (const [entry, reason] of unusable) {
@@ -619,6 +696,51 @@ test("a trailing stop carries its high-water mark across ticks", async (t) => {
     // an id that names an Object.prototype member is an ordinary id with no state
     const named = tick([{ ...onMint(MINT), id: "toString" }], quoted(1_100, 10), emptyState());
     assert.deepEqual(states(named), [["toString", "not-met"]]);
+  });
+
+  await t.test("exec-02 H1 probe: a print from a second pool of the same mint and quote never moves the mark", () => {
+    // The post-merge review's probe: a 1000 bps stop saw prints of 30, then 150 on another pool, then 30
+    // again. The 150 print moved the high-water mark for good, and the stop fired on the next normal print.
+    const poolB = { ...QUOTE, pool: "SYNTHETIC-pool-B" };
+    const at30 = tick([stop], quoted(1_100, 30), emptyState());
+    assert.deepEqual(at30.state.trailing["t"], { highWater: 30, distanceBps: 1_000, mint: MINT, quote: QUOTE }, "the mark names its quote");
+    const at150 = tick([stop], { ...quoted(1_200, 150), ...poolB }, at30.state);
+    assert.deepEqual(at150.refused.map((r) => r.evaluation.reason), ["price pool is SYNTHETIC-pool-B, not this order's pool SYNTHETIC-pool-A"]);
+    assert.deepEqual([at150.fired, at150.waiting], [[], []]);
+    assert.deepEqual(at150.state, at30.state, "the other pool's 150 did not move the mark");
+    const back = tick([stop], quoted(1_300, 30), at150.state);
+    assert.deepEqual(back.fired, [], "fired on a mark another pool set: " + back.fired[0]?.evaluation.reason);
+    assert.deepEqual(states(back), [["t", "not-met"]]);
+    assert.equal(back.state.trailing["t"]?.highWater, 30);
+    // the stop still fires on its own pool's drawdown (26 is more than 10% under 30), and not on a crash
+    // that only the other pool printed
+    assert.deepEqual(tick([stop], quoted(1_400, 26), back.state).fired.map((f) => f.order.id), ["t"]);
+    assert.deepEqual(tick([stop], { ...quoted(1_400, 1), ...poolB }, back.state).fired, []);
+  });
+
+  await t.test("exec-02 H1: a mark built from another quote mint, venue or pool is not used and is reported", () => {
+    // A stop whose binding changed, or a new order that reuses the id, must not compare prices of one unit or
+    // pool with a mark built from another. second.state holds a mark of 12 built on SYNTHETIC-pool-A.
+    const poolB = { ...QUOTE, pool: "SYNTHETIC-pool-B" };
+    const rebound = { ...stop, quote: poolB };
+    const onB = tick([rebound], { ...quoted(1_400, 1), ...poolB }, second.state);
+    assert.deepEqual([onB.fired, onB.waiting], [[], []]);
+    assert.deepEqual(onB.refused.map((r) => r.evaluation.reason), [
+      "carried trailing state was built from another quote mint, venue or pool than this order's",
+    ]);
+    assert.deepEqual(onB.state, second.state, "the mark is neither used nor overwritten");
+    // a mark written before exec-02 names no binding, so it is not known to be in this order's units
+    for (const quote of [undefined, null, {}, { ...QUOTE, pool: "" }, { ...QUOTE, venue: 7 }]) {
+      const old = { trailing: { t: { highWater: 12, distanceBps: 1_000, mint: MINT, quote } } } as never;
+      const result = tick([stop], quoted(1_400, 1), old);
+      assert.deepEqual(result.refused.map((r) => r.evaluation.reason), ["carried trailing state names no quote mint, venue and pool"]);
+      assert.deepEqual([result.fired, result.state], [[], old], JSON.stringify(quote));
+    }
+    // a refused stop's new peak does not raise a mark of another binding, and a closed order of another
+    // binding does not drop it; the closed order it was built for does
+    assert.deepEqual(tick([{ ...withDistance(0), quote: poolB }], { ...quoted(1_400, 20), ...poolB }, second.state).state, second.state);
+    assert.deepEqual(tick([{ ...rebound, status: "cancelled" }], quoted(1_400, 1), second.state).state, second.state);
+    assert.deepEqual(tick([{ ...stop, status: "cancelled" }], quoted(1_400, 1), second.state).state, emptyState());
   });
 });
 
@@ -647,7 +769,7 @@ test("the state object is not mutated in place", () => {
 });
 
 test("a tick with no orders is a no-op that preserves state", () => {
-  const state = { trailing: { x: { highWater: 5, distanceBps: 100, mint: MINT } } };
+  const state = { trailing: { x: { highWater: 5, distanceBps: 100, mint: MINT, quote: QUOTE } } };
   const result = tick([], { mint: MINT, now: 1_100 }, state);
   assert.deepEqual(result.state, state);
   assert.deepEqual(result.waiting, []);
@@ -669,12 +791,12 @@ test("AUD-047: explicit price age bounds apply before firing or changing trailin
   const trailing = order("trail", { side: "sell", trailing: { distanceBps: 100 }, settings });
   const expected = { undefined: "price-age-unknown", 89: "stale-price", 101: "price-age-unknown" } as const;
   for (const priceObservedAt of [undefined, 89, 101] as const) {
-    const result = tick([limit, trailing], { mint: MINT, now: 100, price: 2, priceSlot: 3, priceObservedAt }, emptyState());
+    const result = tick([limit, trailing], { mint: MINT, now: 100, price: 2, priceSlot: 3, priceObservedAt, ...QUOTE }, emptyState());
     const state = expected[String(priceObservedAt) as keyof typeof expected];
     assert.deepEqual(states(result), [["limit", state], ["trail", state]]);
     assert.deepEqual(result.state, emptyState());
   }
-  const recovered = tick([limit, trailing], { mint: MINT, now: 100, price: 2, priceSlot: 3, priceObservedAt: 90 }, emptyState());
+  const recovered = tick([limit, trailing], { mint: MINT, now: 100, price: 2, priceSlot: 3, priceObservedAt: 90, ...QUOTE }, emptyState());
   assert.equal(recovered.fired[0]?.order.id, "limit");
   assert.equal(recovered.state.trailing.trail?.highWater, 2);
 });
