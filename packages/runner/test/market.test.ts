@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileEventStore } from "../src/store.js";
-import { marketFromStore } from "../src/market.js";
+import { marketFromStore, type MarketSnapshot } from "../src/market.js";
 import type { EventEnvelope } from "@bark/stream";
+import { indexTransactions, type DecodedTrade, type RpcTransaction } from "@bark/indexer";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const NOW = 1_700_000_000;
@@ -236,3 +237,142 @@ test("F17: replay selects the same occurrence in both delivery orders", () => {
     }
   }
 });
+
+// decoders-02: exec-02 decides a bound order only on a price from its own quote mint, venue and pool,
+// and only the decoders can name the pool. This runs the whole path on recorded 8 Nov captures: the
+// real decoders, the indexer, this store and marketFromStore, then the real keeper. The decoders,
+// captures and keeper are loaded from their own built packages (the runner does not depend on them;
+// the cli tests load pump.fun fixtures the same way). No stored trade below is given a pool by hand:
+// each pool comes from a decoded event or a recorded account list. Transactions are synthetic
+// reductions of the captures: the recorded events framed under their program.
+describe("decoders-02: an order bound to a decoded trade's pool fires on it, and on no other pool", () => {
+  const WSOL = "So11111111111111111111111111111111111111112";
+
+  test("PumpSwap: the recorded sell fires the bound stop, and the other pool's print is refused", async () => {
+    const real = await realChain();
+    const { AMM_CAPTURE, AMM_BUY_CAPTURE } = real;
+    const recorded = real.decodePool(AMM_CAPTURE.pool, Buffer.from(AMM_CAPTURE.poolHex, "hex"));
+    const [mint, quoteMint] = [recorded.baseMint.toBase58(), recorded.quoteMint.toBase58()];
+    // right for the recorded pool; the buy capture is another pool, and pairing it with these mints is synthetic
+    const mintsForPool = () => ({ baseMint: mint, quoteMint });
+    const swap = (signature: string, slot: number, blockTime: number, hex: string): RpcTransaction => ({
+      signature, slot, blockTime, transaction: { message: { accountKeys: [] } },
+      meta: { err: null, logMessages: framed(real.PUMPSWAP_PROGRAM_ID.toBase58(), hex) },
+    });
+    const s = store();
+    s.append(indexTransactions([
+      swap(AMM_CAPTURE.signature, AMM_CAPTURE.slot, AMM_CAPTURE.blockTime, AMM_CAPTURE.sellEventHex),
+      // the buy capture records no block time: a synthetic one, a minute after the sell
+      swap(AMM_BUY_CAPTURE.signature, AMM_BUY_CAPTURE.slot, AMM_CAPTURE.blockTime + 60, AMM_BUY_CAPTURE.buyEventHex),
+    ], { source: "pumpswap", decode: (tx) => real.decodePumpswapTransaction(tx, { mintsForPool }).trades }).events);
+    const [sold, bought] = s.all();
+    assert.equal(sold?.pool, AMM_CAPTURE.pool);
+    assert.equal(typeof bought?.pool, "string");
+    assert.notEqual(bought?.pool, sold?.pool);
+
+    const now = AMM_CAPTURE.blockTime + 70;
+    const binding = { quoteMint, venue: "pumpswap", pool: AMM_CAPTURE.pool };
+    const soldPrice = (sold?.payload as { price: number }).price;
+    const bound = marketFromStore(s, mint, now, binding);
+    assert.deepEqual([bound.price, bound.quoteMint, bound.venue, bound.pool], [soldPrice, quoteMint, "pumpswap", AMM_CAPTURE.pool]);
+    const stop = boundStop(mint, binding, soldPrice * 2);
+    const fired = real.tick([stop], bound, real.emptyState());
+    assert.deepEqual([fired.fired.map((f) => f.order.id), fired.refused], [["stop"], []]);
+    // the latest print of the mint is the other pool's: the same stop is refused on it, never fired
+    const latest = marketFromStore(s, mint, now);
+    assert.equal(latest.pool, bought?.pool);
+    const refused = real.tick([stop], latest, real.emptyState());
+    assert.deepEqual(refused.fired, []);
+    assert.deepEqual(refused.refused.map((r) => r.evaluation.reason), ["price pool is " + bought?.pool + ", not this order's pool " + AMM_CAPTURE.pool]);
+  });
+
+  test("pump.fun: a stop bound to the launch curve fires; another pool or no pool is refused", async () => {
+    const real = await realChain();
+    const { LAUNCH_CAPTURE, AMM_CAPTURE } = real;
+    const created = real.decodeCreateEvent(Buffer.from(LAUNCH_CAPTURE.createEventHex, "hex"));
+    const [mint, curve, creator] = [created.mint.toBase58(), created.bondingCurve.toBase58(), created.user.toBase58()];
+    const launch = (accountKeys: string[]): RpcTransaction => ({
+      signature: LAUNCH_CAPTURE.signature, slot: LAUNCH_CAPTURE.slot, blockTime: LAUNCH_CAPTURE.blockTime,
+      transaction: { message: { accountKeys } },
+      meta: { err: null, logMessages: framed(real.PUMP_PROGRAM_ID.toBase58(), LAUNCH_CAPTURE.createEventHex, LAUNCH_CAPTURE.buyEventHex) },
+    });
+    const indexed = (tx: RpcTransaction) => indexTransactions([tx], { source: "pumpfun", decode: (seen) => real.decodePumpfunTransaction(seen) }).events;
+    const s = store();
+    s.append(indexed(launch([creator, mint, curve])));
+
+    const now = LAUNCH_CAPTURE.blockTime + 10;
+    const binding = { quoteMint: WSOL, venue: "pumpfun", pool: curve };
+    const bound = marketFromStore(s, mint, now, binding);
+    assert.deepEqual([bound.quoteMint, bound.venue, bound.pool], [WSOL, "pumpfun", curve]);
+    assert.equal(typeof bound.price, "number");
+    const stop = boundStop(mint, binding, bound.price! * 2);
+    assert.deepEqual(real.tick([stop], bound, real.emptyState()).fired.map((f) => f.order.id), ["stop"]);
+
+    // another pool: a later PumpSwap print of the same mint (the recorded sell, paired with this mint synthetically)
+    s.append(indexTransactions([{
+      signature: AMM_CAPTURE.signature, slot: AMM_CAPTURE.slot, blockTime: AMM_CAPTURE.blockTime, transaction: { message: { accountKeys: [] } },
+      meta: { err: null, logMessages: framed(real.PUMPSWAP_PROGRAM_ID.toBase58(), AMM_CAPTURE.sellEventHex) },
+    }], { source: "pumpswap", decode: (tx) => real.decodePumpswapTransaction(tx, { mintsForPool: () => ({ baseMint: mint, quoteMint: WSOL }) }).trades }).events);
+    const latest = marketFromStore(s, mint, AMM_CAPTURE.blockTime + 10);
+    assert.deepEqual([latest.venue, latest.pool], ["pumpswap", AMM_CAPTURE.pool]);
+    const onOther = real.tick([stop], latest, real.emptyState());
+    assert.deepEqual([onOther.fired, onOther.refused.map((r) => r.evaluation.reason)], [[], ["price venue is pumpswap, not this order's venue pumpfun"]]);
+
+    // no pool: the same launch, its curve not in the account list, is stored with no pool and binds nothing
+    const unshown = store();
+    unshown.append(indexed(launch([creator, mint])));
+    assert.equal(marketFromStore(unshown, mint, now, binding).price, undefined);
+    const noPool = marketFromStore(unshown, mint, now);
+    assert.deepEqual([noPool.price, noPool.pool], [bound.price, undefined]);
+    const onUnknown = real.tick([stop], noPool, real.emptyState());
+    assert.deepEqual([onUnknown.fired, onUnknown.refused.map((r) => r.evaluation.reason)],
+      [[], ["price pool unknown: the market input does not name the pool of its price"]]);
+  });
+});
+
+function framed(program: string, ...hex: string[]): string[] {
+  return [`Program ${program} invoke [1]`, ...hex.map((data) => "Program data: " + Buffer.from(data, "hex").toString("base64")), `Program ${program} success`];
+}
+
+/** A sell stop the user set against one quote mint, venue and pool (exec-02), due below `below`. */
+function boundStop(mint: string, quote: { quoteMint: string; venue: string; pool: string }, below: number) {
+  return {
+    id: "stop", mint, side: "sell", sizeLamports: 1_000_000n, trigger: { kind: "price", op: "below", price: below },
+    settings: { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 600 }, createdAt: 1_000, status: "open", quote,
+  };
+}
+
+interface Key { toBase58(): string }
+interface Ticked { fired: Array<{ order: { id: string } }>; refused: Array<{ order: { id: string }; evaluation: { reason: string } }> }
+
+/** The real decoders, recorded captures and keeper, from the built packages next to this one. */
+async function realChain() {
+  const [pumpfunTx, pumpfunEvents, pumpfunPrograms, pumpfunFixtures, pumpswapTx, pumpswapPool, pumpswapPrograms, pumpswapFixtures, keeper] = await Promise.all([
+    import(new URL("../../../pumpfun/dist/src/decode-transaction.js", import.meta.url).href),
+    import(new URL("../../../pumpfun/dist/src/events.js", import.meta.url).href),
+    import(new URL("../../../pumpfun/dist/src/programs.js", import.meta.url).href),
+    import(new URL("../../../pumpfun/dist/test/fixtures.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/src/decode-transaction.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/src/pool.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/src/programs.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/test/fixtures.js", import.meta.url).href),
+    import(new URL("../../../orders/dist/src/keeper.js", import.meta.url).href),
+  ]) as [
+    { decodePumpfunTransaction(tx: RpcTransaction): DecodedTrade[] },
+    { decodeCreateEvent(data: Uint8Array): { mint: Key; bondingCurve: Key; user: Key } },
+    { PUMP_PROGRAM_ID: Key },
+    { LAUNCH_CAPTURE: { signature: string; slot: number; blockTime: number; createEventHex: string; buyEventHex: string } },
+    { decodePumpswapTransaction(tx: RpcTransaction, options: { mintsForPool(pool: string): { baseMint: string; quoteMint: string } | undefined }): { trades: DecodedTrade[] } },
+    { decodePool(address: string, data: Uint8Array): { baseMint: Key; quoteMint: Key } },
+    { PUMPSWAP_PROGRAM_ID: Key },
+    {
+      AMM_CAPTURE: { signature: string; slot: number; blockTime: number; pool: string; poolHex: string; sellEventHex: string };
+      AMM_BUY_CAPTURE: { signature: string; slot: number; buyEventHex: string };
+    },
+    { tick(orders: object[], market: MarketSnapshot, state: unknown): Ticked; emptyState(): unknown },
+  ];
+  return {
+    ...pumpfunTx, ...pumpfunEvents, ...pumpfunPrograms, ...pumpswapTx, ...pumpswapPool, ...pumpswapPrograms, ...keeper,
+    LAUNCH_CAPTURE: pumpfunFixtures.LAUNCH_CAPTURE, AMM_CAPTURE: pumpswapFixtures.AMM_CAPTURE, AMM_BUY_CAPTURE: pumpswapFixtures.AMM_BUY_CAPTURE,
+  };
+}
