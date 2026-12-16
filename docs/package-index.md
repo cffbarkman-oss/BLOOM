@@ -46,7 +46,7 @@ checks coverage and required sections for both locations.
 | [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 20 | - | #22 |
 | [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
 | [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |
-| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 73 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |
+| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 74 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |
 | [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |
 | [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 9 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |
 | [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 23 | @bark/frontier-gates | - |
@@ -90,7 +90,7 @@ checks coverage and required sections for both locations.
 | [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 392 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 15 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 52 | - | - |
-| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
+| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 67 | @bark/chart | #24 |
 | [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 116 | @bark/project, @bark/frontier, @bark/compliance | - |
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 64 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 65 | @bark/chart | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 28 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4469 tests.
+**Totals:** 70 packages, 4487 tests.
 
 ## Package READMEs
 
@@ -139,6 +139,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/sentiment-alert.ts](../packages/alerts/src/sentiment-alert.ts): `SentimentAlert`, `SentimentAlertOptions`, `SentimentSummaryLike`, `sentimentAlert`.
   - From [src/sentiment-delivery.ts](../packages/alerts/src/sentiment-delivery.ts): `SentimentAlertContext`, `sentimentDelivery`.
   - From [src/telegram-commands.ts](../packages/alerts/src/telegram-commands.ts): `TelegramCommand`, `TelegramCommandError`, `TelegramCommandName`, `isSolanaAddress`, `parseTelegramCommand`.
+  - From [src/concentration-alert.ts](../packages/alerts/src/concentration-alert.ts): `ConcentrationAlertOptions`, `ConcentrationAlerts`, `ConcentrationDelivery`, `ConcentrationEvidence`, `ConcentrationIdentity`, `ConcentrationObservation`, `ConcentrationOutcome`, `ConcentrationRule`, `createConcentrationAlerts`.
+  - From [src/dev-sell-alert.ts](../packages/alerts/src/dev-sell-alert.ts): `DEFAULT_DEV_SELL_HISTORY`, `DevSellAlertOptions`, `DevSellAlerts`, `DevSellDelivery`, `DevSellEvidence`, `DevSellOutcome`, `DevSellRule`, `DevSellTrade`, `DevSellTradeEvidence`, `DevWallet`, `DevWalletRole`, `createDevSellAlerts`.
+  - From [src/quiet-hours.ts](../packages/alerts/src/quiet-hours.ts): `MINUTES_PER_DAY`, `QUIET_HOURS_MAX_SECONDS`, `QuietCandidate`, `QuietDeferral`, `QuietHours`, `QuietHoursPolicy`, `QuietRecord`, `QuietRelease`, `createQuietHours`, `releaseDue`.
+  - From [src/digest.ts](../packages/alerts/src/digest.ts): `DEFAULT_DIGEST_LINES_PER_RECIPIENT`, `DEFAULT_DIGEST_REPLAY_CAPACITY`, `Digest`, `DigestBatcher`, `DigestFlush`, `DigestHold`, `DigestLine`, `DigestOptions`, `DigestStats`, `DigestVerdict`, `createDigestBatcher`.
   - From [src/market-alerts.ts](../packages/alerts/src/market-alerts.ts): `MarketAlertAsset`, `MarketAlertCondition`, `MarketAlertFire`, `MarketAlertInputError`, `MarketAlertMetric`, `MarketAlertObservation`, `MarketAlertOptions`, `MarketAlertRatio`, `MarketAlertRule`, `MarketAlertRuleInput`, `MarketAlertService`, `MarketWatchlist`, `MarketWatchlistInput`.
 - `@bark/alerts/test-kit` ([test-kit/index.ts](../packages/alerts/test-kit/index.ts))
   - Declared: `DeliveryLog`, `LiquidityCheckpoint`, `alertEngineRepositoryContract`, `deliveryRepositoryContract`, `liquidityCheckpointRepositoryContract`, `seenSetRepositoryContract`.
@@ -245,7 +249,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/bags` ([src/index.ts](../packages/bags/src/index.ts))
-  - Declared: `ACCOUNT_DISCRIMINATORS`, `ACCOUNT_SIZES`, `DAMM_V2_POOL_OFFSETS`, `DBC_VIRTUAL_POOL_OFFSETS`, `DammV2InitializationIdentity`, `DammV2Pool`, `DammV2PoolStatus`, `DbcMigrationIdentity`, `DbcVirtualPool`, `INSTRUCTION_DISCRIMINATORS`, `METEORA_DAMM_V2_PROGRAM_ID`, `METEORA_DBC_PROGRAM_ID`, `MeteoraDecodeError`, `MeteoraIdentityInput`, `MeteoraIdentityResult`, `MeteoraInstruction`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDbcMigration`, `decodeDbcVirtualPool`, `identifyMeteoraInstruction`.
+  - Declared: `ACCOUNT_DISCRIMINATORS`, `ACCOUNT_SIZES`, `DAMM_V2_POOL_OFFSETS`, `DBC_VIRTUAL_POOL_OFFSETS`, `DammV2InitializationIdentity`, `DammV2Pool`, `DammV2PoolStatus`, `DbcMigrationIdentity`, `DbcQuotePool`, `DbcVirtualPool`, `INSTRUCTION_DISCRIMINATORS`, `METEORA_DAMM_V2_PROGRAM_ID`, `METEORA_DBC_PROGRAM_ID`, `MeteoraDecodeError`, `MeteoraIdentityInput`, `MeteoraIdentityResult`, `MeteoraInstruction`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDbcMigration`, `decodeDbcQuotePool`, `decodeDbcVirtualPool`, `identifyMeteoraInstruction`.
+  - From [src/dbc-quote.ts](../packages/bags/src/dbc-quote.ts): `DBC_FEE_DENOMINATOR`, `DBC_MAX_CURVE_POINTS`, `DBC_MAX_FEE_NUMERATOR`, `DbcBaseFeeConfig`, `DbcCurvePoint`, `DbcDynamicFeeConfig`, `DbcFeeSplit`, `DbcQuote`, `DbcQuoteConfig`, `DbcQuoteError`, `DbcQuoteErrorCode`, `DbcQuoteRequest`, `DbcQuoteResult`, `quoteDbcExactIn`.
 
 **Frontier stubs / TODOs:** [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (3 markers).
 
@@ -351,6 +356,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/costs` ([src/index.ts](../packages/costs/src/index.ts))
   - From [src/costs.ts](../packages/costs/src/costs.ts): `CostReport`, `HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION`, `HELIUS_PLANS`, `HELIUS_PROFESSIONAL_DATA_ADD_ON`, `LineItem`, `Profile`, `monthlyCost`.
+  - From [src/rpc-budget.ts](../packages/costs/src/rpc-budget.ts): `CreditWeight`, `HELIUS_RPC_TERMS`, `RpcBudgetLine`, `RpcBudgetReport`, `RpcLimitUsage`, `RpcMethodTerms`, `RpcPlanTerms`, `RpcProviderTerms`, `RpcWorkload`, `RpcWorkloadLine`, `estimateRpcBudget`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -469,7 +475,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/order-store.ts](../packages/execution/src/order-store.ts): `FileOrderStore`, `OrderPersister`.
   - From [src/settlement.ts](../packages/execution/src/settlement.ts): `ObservedSwap`, `SettlementError`, `SettlementReport`, `SettlementStatus`, `SwapIntent`, `reconcileSwap`.
   - From [src/jito.ts](../packages/execution/src/jito.ts): `JITO_TIP_ACCOUNTS`, `TipAccount`, `TipSummary`, `isJitoTipAccount`, `summarizeTips`.
-  - From [src/policy.ts](../packages/execution/src/policy.ts): `DEFAULT_POLICY`, `ExecutionPolicy`, `MevMode`, `PolicyResult`, `describePolicy`, `parsePolicy`.
+  - From [src/policy.ts](../packages/execution/src/policy.ts): `DEFAULT_POLICY`, `ExecutionPolicy`, `MAX_PRIORITY_PLUS_TIP_LAMPORTS`, `MevMode`, `PolicyResult`, `WARN_PRIORITY_PLUS_TIP_LAMPORTS`, `describePolicy`, `parsePolicy`.
   - From [src/sniper.ts](../packages/execution/src/sniper.ts): `Distribution`, `MigrationEvent`, `MigrationSnipeConfig`, `MigrationSnipePlan`, `MultiBuyPlan`, `MultiBuyRequest`, `SniperConfig`, `SniperTrigger`, `TriggerKind`, `analyzeMultiBuy`, `analyzeSniperConfig`, `backtestMigrationSnipe`, `planMigrationSnipe`, `planMultiBuy`, `validateSniperConfig`.
   - From [src/copy-trade.ts](../packages/execution/src/copy-trade.ts): `Chain`, `CopyDecision`, `CopyTradeConfig`, `FREE_WALLET_LIMIT`, `PREMIUM_WALLET_LIMIT`, `Sizing`, `analyzeCopyTradeConfig`, `backtestCopyTrade`, `planCopyTrade`, `validateCopyTradeConfig`.
   - From [src/confirmation.ts](../packages/execution/src/confirmation.ts): `ConfirmFailure`, `ConfirmationOptions`, `OrderConfirmationStore`, `ProposedOrder`.
