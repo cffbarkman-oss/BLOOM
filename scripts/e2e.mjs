@@ -158,16 +158,16 @@ record("launch: fee schedule and config", () => {
 });
 
 record("txbuilder: launch plan", () => {
-  const plan = buildLaunchPlan({
+  const params = {
     payer: "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK",
     mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
     poolOwner: "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK",
     poolAta: "So11111111111111111111111111111111111111112",
     totalSupply: 1_000_000_000n,
-    decimals: 6,
-    mintRentLamports: 1_461_600n,
-  });
-  assertPlanOrder(plan);
+    decimals: 6, mintRentLamports: 1_461_600n,
+  };
+  const plan = buildLaunchPlan(params);
+  assertPlanOrder(plan, params); // bound to the params it was built from, never to the plan itself
   return plan.length + " instructions, revoke last";
 });
 

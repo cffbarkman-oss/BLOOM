@@ -65,6 +65,11 @@ test("F4 contract kit does not swallow ordinary errors or another frontier item'
   }
 });
 
-test("F4 contract kit full positive proof, journal, store and provider conformance", {
-  todo: "TODO(frontier: F4)",
-}, () => {});
+// CLAUDE-money-ledger-011: no empty todo test for the full positive proof. The kit runs
+// against the F4 synthetic model in packages/frontier-reconcile/test/kits.synthetic.test.ts
+// (52 cases: 32 pass, none fail or pending), and that run checks the 20 vector-needed cases
+// against docs/frontier/F4-QUALIFICATION.json, which names each one's synthetic control and
+// the evidence still required. Journal and store behaviour has direct tests in
+// store-schedules.synthetic.test.ts and reference-model.synthetic.test.ts there. Provider
+// (F6/F7) witnesses and the full matrix are the open finding R3-G4-001 in
+// docs/audit/R3-FINDINGS.json.

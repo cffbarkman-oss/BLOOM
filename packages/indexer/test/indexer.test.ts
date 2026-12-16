@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { indexTransactions, type RpcTransaction } from "../src/indexer.js";
+import { describe, test } from "node:test";
+import { indexTransactions, type DecodedTrade, type RpcTransaction } from "../src/indexer.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 
@@ -223,3 +223,86 @@ test("AUD-072: missing transaction metadata is counted as unavailable, separatel
   assert.deepEqual(stats.unclassifiedReasons, { "missing-metadata": 1 });
   assert.deepEqual(unclassified, ["missing-meta"]);
 });
+
+// decoders-02: the indexer stores the pool the real decoders name, so exec-02's pool binding has
+// something to match on indexed data. The decoders and their recorded 8 Nov captures are loaded
+// from their own built packages (the indexer does not depend on them; the cli tests load pump.fun
+// fixtures the same way). Transactions are synthetic reductions of the captures: the recorded events,
+// framed under their program, with block times and account lists taken from the recordings.
+describe("decoders-02: the indexer stores the pool the real decoders name", () => {
+  test("a recorded PumpSwap sell is stored under the pool its swap event names", async () => {
+    const { pumpswap, AMM_CAPTURE } = await realDecoders();
+    const recorded = pumpswap.decodePool(AMM_CAPTURE.pool, Buffer.from(AMM_CAPTURE.poolHex, "hex"));
+    const mints = { baseMint: recorded.baseMint.toBase58(), quoteMint: recorded.quoteMint.toBase58() };
+    const { events, stats } = indexTransactions([{
+      signature: AMM_CAPTURE.signature, slot: AMM_CAPTURE.slot, blockTime: AMM_CAPTURE.blockTime,
+      transaction: { message: { accountKeys: [] } },
+      meta: { err: null, logMessages: framed(pumpswap.PUMPSWAP_PROGRAM_ID.toBase58(), AMM_CAPTURE.sellEventHex) },
+    }], {
+      source: "pumpswap",
+      decode: (tx) => pumpswap.decodePumpswapTransaction(tx, {
+        mintsForPool: (pool) => pool === recorded.address.toBase58() ? mints : undefined,
+      }).trades,
+    });
+    assert.equal(stats.indexed, 1);
+    assert.equal(events.length, 1);
+    assert.deepEqual([events[0]?.source, events[0]?.mint, events[0]?.pool], ["pumpswap", mints.baseMint, AMM_CAPTURE.pool]);
+    assert.equal((events[0]?.payload as { quoteMint?: string }).quoteMint, mints.quoteMint);
+  });
+
+  test("a pump.fun trade is stored under its curve, or under no pool", async () => {
+    const { pumpfun, LAUNCH_CAPTURE } = await realDecoders();
+    const created = pumpfun.decodeCreateEvent(Buffer.from(LAUNCH_CAPTURE.createEventHex, "hex"));
+    const [mint, curve, creator] = [created.mint.toBase58(), created.bondingCurve.toBase58(), created.user.toBase58()];
+    const launch = (accountKeys: string[]): RpcTransaction => ({
+      signature: LAUNCH_CAPTURE.signature, slot: LAUNCH_CAPTURE.slot, blockTime: LAUNCH_CAPTURE.blockTime,
+      transaction: { message: { accountKeys } },
+      meta: { err: null, logMessages: framed(pumpfun.PUMP_PROGRAM_ID.toBase58(), LAUNCH_CAPTURE.createEventHex, LAUNCH_CAPTURE.buyEventHex) },
+    });
+    const index = (tx: RpcTransaction) => indexTransactions([tx], { source: "pumpfun", decode: (seen) => pumpfun.decodePumpfunTransaction(seen) });
+    const shown = index(launch([creator, mint, curve]));
+    assert.equal(shown.events.length, 1);
+    assert.deepEqual([shown.events[0]?.mint, shown.events[0]?.pool], [mint, curve]);
+    assert.equal(shown.stats.unverifiedMint, 0);
+    // the curve not in the account list: the trade is still indexed, with no pool rather than a guessed one
+    const unshown = index(launch([creator, mint]));
+    assert.equal(unshown.events.length, 1);
+    assert.equal(unshown.events[0]?.pool, undefined);
+    assert.deepEqual({ ...unshown.events[0], pool: curve }, shown.events[0]);
+  });
+});
+
+function framed(program: string, ...hex: string[]): string[] {
+  return [`Program ${program} invoke [1]`, ...hex.map((data) => "Program data: " + Buffer.from(data, "hex").toString("base64")), `Program ${program} success`];
+}
+
+interface Key { toBase58(): string }
+
+/** The real decoders and recorded captures, from the built packages next to this one. */
+async function realDecoders() {
+  const [pumpfunTx, pumpfunEvents, pumpfunPrograms, pumpfunFixtures, pumpswapTx, pumpswapPool, pumpswapPrograms, pumpswapFixtures] = await Promise.all([
+    import(new URL("../../../pumpfun/dist/src/decode-transaction.js", import.meta.url).href),
+    import(new URL("../../../pumpfun/dist/src/events.js", import.meta.url).href),
+    import(new URL("../../../pumpfun/dist/src/programs.js", import.meta.url).href),
+    import(new URL("../../../pumpfun/dist/test/fixtures.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/src/decode-transaction.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/src/pool.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/src/programs.js", import.meta.url).href),
+    import(new URL("../../../pumpswap/dist/test/fixtures.js", import.meta.url).href),
+  ]) as [
+    { decodePumpfunTransaction(tx: RpcTransaction): DecodedTrade[] },
+    { decodeCreateEvent(data: Uint8Array): { mint: Key; bondingCurve: Key; user: Key } },
+    { PUMP_PROGRAM_ID: Key },
+    { LAUNCH_CAPTURE: { signature: string; slot: number; blockTime: number; createEventHex: string; buyEventHex: string } },
+    { decodePumpswapTransaction(tx: RpcTransaction, options: { mintsForPool(pool: string): { baseMint: string; quoteMint: string } | undefined }): { trades: DecodedTrade[] } },
+    { decodePool(address: string, data: Uint8Array): { address: Key; baseMint: Key; quoteMint: Key } },
+    { PUMPSWAP_PROGRAM_ID: Key },
+    { AMM_CAPTURE: { signature: string; slot: number; blockTime: number; pool: string; poolHex: string; sellEventHex: string } },
+  ];
+  return {
+    pumpfun: { ...pumpfunTx, ...pumpfunEvents, ...pumpfunPrograms },
+    pumpswap: { ...pumpswapTx, ...pumpswapPool, ...pumpswapPrograms },
+    LAUNCH_CAPTURE: pumpfunFixtures.LAUNCH_CAPTURE,
+    AMM_CAPTURE: pumpswapFixtures.AMM_CAPTURE,
+  };
+}

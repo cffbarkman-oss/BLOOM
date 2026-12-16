@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier-solana",
+  "path": "packages/frontier-solana",
+  "tests": 17,
+  "readmeRow": "| [@bark/frontier-solana](docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | @bark/frontier-gates, @bark/projection |",
+  "indexRow": "| [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 17 | @bark/frontier-gates, @bark/projection | - |",
+  "section": [
+    "### @bark/frontier-solana",
+    "",
+    "**Purpose:** Read-only Raydium instruction-data fixtures for F6 qualification.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier-solana` ([src/index.ts](../packages/frontier-solana/src/index.ts))",
+    "  - Types only from [src/conduct.ts](../packages/frontier-solana/src/conduct.ts): `AppealRecord`, `ConductPolicy`, `ConductRule`, `OpeningHypothesis`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

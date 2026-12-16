@@ -52,11 +52,14 @@ static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
         return 0;
     }
     if (sealing || depositing) { // Verify the fixture authority graph again at first funding.
-        // position, fee reserve, intake, source, principal mint, fee mint, intake owner
+        // position, fee reserve, intake, source, principal mint, fee mint, intake owner.
+        // The position, the fee reserve and the intake all hold 0 at seal and at deposit
+        // (programs-007): a unit already in the intake would read as a collected fee.
         if (!fixed_mint(&a[9]) || !fixed_mint(&a[10])
             || !plain(&a[5],a[9].key,&authority) || word(a[5].data+64)
             || !plain(&a[6],a[10].key,&authority) || word(a[6].data+64)
-            || !plain(&a[7],a[10].key,a[11].key) || !plain(&a[8],a[9].key,a[0].key)) return 7;
+            || !plain(&a[7],a[10].key,a[11].key) || word(a[7].data+64)
+            || !plain(&a[8],a[9].key,a[0].key)) return 7;
         u64 floor = word(a[8].data+64);
         if (!floor) return 7;
         if (depositing) {

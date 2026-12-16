@@ -1,0 +1,26 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/frontier",
+  "path": "packages/frontier",
+  "tests": 14,
+  "readmeRow": "| [@bark/frontier](packages/frontier) | Shared pending-frontier error identity and fail-closed denial contract. | none |",
+  "indexRow": "| [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |",
+  "section": [
+    "### @bark/frontier",
+    "",
+    "**Purpose:** Shared pending-frontier error identity and fail-closed denial contract.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/frontier` ([src/index.ts](../packages/frontier/src/index.ts))",
+    "  - Declared: `FrontierDenial`, `FrontierItem`, `FrontierPendingError`, `FrontierQuestion`, `OwnerQuestionN`, `frontierDeny`, `isFrontierPending`.",
+    "  - From [src/registry.ts](../packages/frontier/src/registry.ts): `FrontierRegistryRow`, `readFrontierRegistry`.",
+    "  - From [src/gate.ts](../packages/frontier/src/gate.ts): `FrontierGate`, `OwnerDecision`, `isAnswered`.",
+    "  - From [src/decision.ts](../packages/frontier/src/decision.ts): `requireOwnerDecision`.",
+    "",
+    "**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (2 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).",
+    ""
+  ]
+}

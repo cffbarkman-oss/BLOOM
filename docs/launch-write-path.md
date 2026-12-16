@@ -11,8 +11,12 @@ Five instructions in a specific order. The order *is* the safety property:
 | 5 | revoke-mint-authority | irreversible; after this, nobody can mint, including Bark |
 
 Revoking before minting produces a token with no supply. Minting after revoking is impossible. So
-the plan is **generated, never hand-assembled**, and assertPlanOrder() rejects any arrangement where
-the revoke is not last.
+the plan is **generated, never hand-assembled**. `assertPlanOrder(plan, params)` takes the params
+the user reviewed, and they are required: missing, `undefined` or `null` throws. It regenerates the
+plan from those params and refuses any step, label, note, program, account meta or data byte that
+differs, so a reordered step, an extra mint, an extra account, a changed authority or a substituted
+pool account is refused. There is no check of a plan against itself: an internally consistent plan
+that sends the whole supply to someone else's token account would pass one.
 
 ---
 
@@ -29,13 +33,15 @@ That single byte is the difference between a token and a promise.
 
 **Verified by test:** the byte layouts for create-account, initialize-mint (with and without a freeze
 authority), set-authority with a null authority, mint-to, and create-ATA; u64 encoding and overflow;
-base58 key decoding; the plan order; and the refusal of impossible parameters (zero supply, decimals
-above 9, mint equal to payer).
+base58 key decoding; the plan order; the binding of a plan to the reviewed params (missing params,
+a substituted pool account and a step with an extra account are refused); and the refusal of
+impossible parameters (zero supply, decimals above 9, mint equal to payer).
 
-**Not verified:** none of these bytes has been executed by a validator. Following the published
-layout and succeeding on chain are different claims, and this package only makes the first. The
-honest next step is a local validator run - solana-test-validator plus a scripted send - which would
-convert every claim above from spec-derived to observed.
+**Observed once, on a local validator:** `scripts/validator-send.mjs` built, signed and sent the
+five-step plan to `solana-test-validator` on 2026-11-19 and read the result back
+([write-path.md](write-path.md)). In that run the pool owner is the payer, so the supply sits in the
+payer's associated token account and no curve or venue pool holds or prices it. Nothing here has run
+on devnet or mainnet; the test suite itself stays offline and spec-derived.
 
 **Missing by design:** the Bark program's create-launch instruction. Its discriminator does not
 exist until the program does, and inventing a constant for it would put a fabricated value in an
@@ -45,7 +51,8 @@ otherwise spec-derived file. The program lands first; the plan gains a sixth ste
 
 ## What this does not do
 
-- **Sign or serialize.** No key touches this package.
+- **Sign or serialize the plan.** The plan builder holds no key. Compiling and signing live in the
+  package's message and signer modules (below), and the caller supplies the key.
 - **Send.** There is no RPC client here.
 - **Compute rent.** The caller passes the mint account's rent; guessing it would be a number that
   silently breaks when rent parameters change.
@@ -54,8 +61,9 @@ otherwise spec-derived file. The program lands first; the plan gains a sixth ste
 
 ## Tests
 
-Eleven tests cover the encoders, their refusals, the five-step plan, its ordering invariant, and the
-parameter validation. They run offline, like everything else in this repository.
+`packages/txbuilder/test/txbuilder.test.ts` covers the encoders, their refusals, the five-step plan,
+its ordering invariant, its binding to the reviewed params, and the parameter validation. The tests
+run offline, like everything else in this repository.
 
 ---
 
@@ -70,8 +78,15 @@ Message compilation and ed25519 signing live in the same package, with no SDK de
   deliberately not implemented until something needs it.
 - **keypairFromSeed** wraps a 32-byte ed25519 seed in a PKCS8 envelope and signs the raw message.
   The tests verify the signature with the public key, offline.
+- **assembleTransaction** reads the signer set from the message header, not from the caller. The
+  header's count must equal the caller's count and the number of signatures, and the compact-u16
+  account key count must be canonical (a zero byte after the first, or a value above u16, is
+  refused). It walks the signature slots by index, so an empty slot is refused, and each signature
+  must verify against the message key at its index. See
+  [transaction-versions.md](transaction-versions.md) for the version rules.
 
-Nineteen tests now cover the encoders, the plan, the message layout and the signature round trip.
+The tests in `packages/txbuilder/test/` cover the encoders, the plan, the message layout, the
+signature round trip and the assembler's refusals.
 
 ## The verification attempt that failed
 

@@ -1,0 +1,23 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/web",
+  "path": "apps/web",
+  "tests": 38,
+  "readmeRow": "| [@bark/web](apps/web) | Fixture-only Night Orchard read workspace and accessible presentation components. | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection |",
+  "indexRow": "| [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |",
+  "section": [
+    "### @bark/web",
+    "",
+    "**Purpose:** Fixture-only Night Orchard read workspace and accessible presentation components.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/web` ([src/index.ts](../apps/web/src/index.ts))",
+    "  - Declared: `openWorkspace`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

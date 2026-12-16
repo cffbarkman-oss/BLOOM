@@ -278,6 +278,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 | [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
 | [packages/cli/package.json](../../packages/cli/package.json) |  | `bark`, `bark-recon` |
 
+- [scripts/affected.mjs](../../scripts/affected.mjs)
+- [scripts/affected.synthetic.test.mjs](../../scripts/affected.synthetic.test.mjs)
 - [scripts/api-docs-gate.synthetic.test.mjs](../../scripts/api-docs-gate.synthetic.test.mjs)
 - [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs)
 - [scripts/arch-graph.test.mjs](../../scripts/arch-graph.test.mjs)
@@ -298,6 +300,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs)
 - [scripts/capture-tx.synthetic.test.mjs](../../scripts/capture-tx.synthetic.test.mjs)
 - [scripts/check-all.mjs](../../scripts/check-all.mjs)
+- [scripts/check-all.synthetic.test.mjs](../../scripts/check-all.synthetic.test.mjs)
 - [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs)
 - [scripts/check-commit-scope.synthetic.test.mjs](../../scripts/check-commit-scope.synthetic.test.mjs)
 - [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs)
@@ -457,6 +460,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs)
 - [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs)
 - [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs)
+- [scripts/registers-fragments.synthetic.test.mjs](../../scripts/registers-fragments.synthetic.test.mjs)
+- [scripts/registers-refresh.mjs](../../scripts/registers-refresh.mjs)
 - [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs)
 - [scripts/review-surface.mjs](../../scripts/review-surface.mjs)
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
@@ -526,13 +531,13 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:539`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:539`, `scripts/check-protected.mjs:764`, `scripts/counts.mjs:58`, `scripts/counts.mjs:74`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
 | `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
 | `BARK_CAPTURE_SIGNATURE` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:15` |
 | `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:556` |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:553`, `scripts/gate-mutations.mjs:104` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:539`, `scripts/check-protected.mjs:764`, `scripts/gate-mutations.mjs:103` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:539`, `scripts/check-protected.mjs:764`, `scripts/counts.mjs:74`, `scripts/gate-mutations.mjs:103` |
 | `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994` |
 | `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs:993` |
@@ -593,7 +598,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
-| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:100`, `scripts/gate-mutations.mjs:42`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:100`, `scripts/gate-mutations.mjs:42`, `scripts/registers-fragments.synthetic.test.mjs:25`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72` |
 | `TEMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
@@ -652,7 +657,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/audit-sample.mjs](../../scripts/audit-sample.mjs) | `mkdirSync(outDir)`, `writeFileSync(keyPath)`, `writeFileSync(sheetPath)` |
 | [scripts/audit-status.mjs](../../scripts/audit-status.mjs) | `writeFileSync(join(root, path))` |
 | [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs) | `fsyncSync(fd)`, `mkdtempSync(join(parent, ".bark-backfill-"))`, `openSync(parent, flags: "r")`, `renameSync(temp, statePath)`, `rmSync(tempDir)`, `writeFileSync(temp)` |
-| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `mkdtempSync(join(tmpdir(), "bark-api-perf-"))`, `openSync(path, flags: "wx")`, `rmSync(dir)`, `writeFileSync(fd)`, `writeFileSync(options.output)`, `writeFileSync(profile)` |
+| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `mkdtempSync(join(tmpRoot, "bark-api-perf-run-"))`, `mkdtempSync(join(tmpdir(), "bark-api-perf-"))`, `openSync(path, flags: "wx")`, `rmSync(dir)`, `rmSync(runDir)`, `writeFileSync(fd)`, `writeFileSync(options.output)`, `writeFileSync(profile)` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `mkdtempSync(joinPath(tmpdir(), "bark-dryrun-"))`, `writeFileSync(labelsPath)`, `writeFileSync(storePath)` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `writeFileSync(goldenPath)`, `writeFileSync(join(ROOT, "docs/calibration-synthetic.md"))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `link(staged, out)`, `mkdtemp(join(dirname(resolve(out)), ".bark-capture-"))`, `rm(staging)`, `writeFile(staged)` |
@@ -682,7 +687,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `writeFileSync(target)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/history-pins.mjs](../../scripts/history-pins.mjs) | `cpSync(join(root, path), join(copy, path))`, `mkdirSync(dirname(join(copy, path)))`, `mkdtempSync(join(tmpdir(), "bark-history-pins."))`, `rmSync(copy)`, `rmSync(join(copy, created))`, `rmSync(join(copy, removed))`, `writeFileSync(join(copy, path))`, `writeFileSync(join(copy, removed))` |
-| [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
+| [scripts/index.mjs](../../scripts/index.mjs) | `mkdirSync(join(root, FRAGMENT_DIR))`, `rmSync(join(root, path))`, `writeFileSync(full)`, `writeFileSync(readmePath)`, `writeFileSync(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `appendFileSync(file)` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `writeFileSync(file)` |
 | [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs) | `writeFileSync(path)` |
@@ -770,6 +775,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
+| [scripts/affected.mjs](../../scripts/affected.mjs) | `package.json` |
 | [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs) | `docs/architecture.md` |
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `docs/audit/labels-audit-key.jsonl`, `docs/audit/labels-audit-sheet.jsonl` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `findings.json`, `regressions.json` |
@@ -793,7 +799,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `absent.jsonl`, `assets.json`, `bad-risks.json`, `basis.jsonl`, `cache.json`, `card.svg`, `config`, `curve-fixture.json`, `dataset.jsonl`, `dataset.synthetic.json`, `demo.html`, `dex-pairs.json`, `docs/commands.json`, `events.synthetic.jsonl`, `fills.synthetic.jsonl`, `holders-fixture.json`, `holders.json`, `labels.jsonl`, `lag.jsonl`, `launch.json`, `liq-empty-state.json`, `liq-empty.synthetic.json`, `liq-high.synthetic.json`, `liq-low.synthetic.json`, `liq-state.json`, `moderation.synthetic.jsonl`, `no-believe.json`, `no-fills.jsonl`, `no-posts.jsonl`, `no-record.json`, `packages/cli/test/fixtures/believe-record.json`, `packages/venues/test/fixtures/moonshot-curve.json`, `packages/venues/test/fixtures/raydium-launchlab-pool.json`, `page.html`, `posts.jsonl`, `project-events.synthetic.json`, `quotes.json`, `replay.synthetic.jsonl`, `risks.json`, `rules.json` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `.schema.json`, `common.schema.json`, `docs/commands.json`, `docs/commands.md` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `docs/compliance-hook-sites.md`, `docs/openapi.json` |
-| [scripts/counts.mjs](../../scripts/counts.mjs) | `README.md`, `docs/architecture.md`, `docs/claims.json`, `docs/e2e-golden.json`, `docs/research/bark-map.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `package.json` |
+| [scripts/counts.mjs](../../scripts/counts.mjs) | `README.md`, `docs/architecture.md`, `docs/claims.json`, `docs/e2e-golden.json`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `package.json` |
 | [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs) | `docs/dev-dependencies.md`, `docs/frontier/DEPENDENCIES.md` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `docs/e2e-golden.json`, `events.jsonl`, `events.synthetic.json`, `packages/projection/test/fixtures/pipeline-replay.synthetic.json` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
@@ -874,7 +880,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/score-signals.mjs](../../scripts/score-signals.mjs) | `labels.jsonl` |
 | [scripts/secret-scan.mjs](../../scripts/secret-scan.mjs) | `../config/secret-scan-allowlist.json`, `config/forbidden-source-allowlist.json`, `config/secret-scan-allowlist.json`, `path.txt` |
 | [scripts/seed.mjs](../../scripts/seed.mjs) | `dataset.synthetic.json` |
-| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/audit/x.md`, `docs/blockers.json`, `docs/claims.json`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `docs/x.md`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json`, `x.md` |
+| [scripts/selftest.mjs](../../scripts/selftest.mjs) | `0001_parity.sql`, `001_append_only.sql`, `001_parity.sql`, `001_records.sql`, `002_append_only.sql`, `002_records.sql`, `003_append_only.sql`, `1_Records.sql`, `README.md`, `docs`, `docs/audit/x.md`, `docs/blockers.json`, `docs/claims.json`, `docs/claims.md`, `docs/cli-schemas/project-list.schema.json`, `docs/commands.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/serve.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `docs/url-allowlist.json`, `docs/verification.json`, `docs/x.md`, `packages/example/dist/ignored.synthetic.json`, `packages/example/registry.synthetic.json`, `x.md` |
 | [scripts/serve-args.mjs](../../scripts/serve-args.mjs) | `.bark-data` |
 | [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs) | `docs/serve-flags.json`, `docs/serve-flags.md` |
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `events.jsonl` |
@@ -948,6 +954,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `https · api.dexscreener.com` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.mainnet-beta.solana.com` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
+| [packages/costs/src/rpc-budget.ts](../../packages/costs/src/rpc-budget.ts) | `https · www.helius.dev` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `https · json-schema.org` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `http · 127.0.0.1` |
@@ -1092,7 +1099,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
 | [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
-| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcVirtualPool` |
+| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
 | [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
 | [packages/chart/src/svg.ts](../../packages/chart/src/svg.ts) | `BigInt` |
@@ -1357,7 +1364,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/bonkswap.ts](../../packages/venues/src/bonkswap.ts) | `BigInt`, `decodeBonkswapPool` |
 | [packages/venues/src/boop.ts](../../packages/venues/src/boop.ts) | `BigInt`, `decodeBoopBondingCurve` |
 | [packages/venues/src/dexscreener-pairs.ts](../../packages/venues/src/dexscreener-pairs.ts) | `parseDexScreenerPairs` |
-| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
+| [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `decode`, `decodeGoPlusTokenSecurity`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URLSearchParams` |
 | [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `Buffer.from`, `parseOrder` |
@@ -1384,6 +1391,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/webhooks/src/signatures.ts](../../packages/webhooks/src/signatures.ts) | `Buffer.from` |
 | [packages/webhooks/src/sources.ts](../../packages/webhooks/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `BigInt`, `Number.parseInt`, `URL`, `validateWebhookUrl` |
+| [scripts/affected.mjs](../../scripts/affected.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/astrasol-modelcards.mjs](../../scripts/astrasol-modelcards.mjs) | `URL` |
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `JSON.parse`, `parse` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `JSON.parse`, `JSON.stringify`, `validateRegressionMap` |
@@ -1452,7 +1460,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/history-pins.mjs](../../scripts/history-pins.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `JSON.parse` |
-| [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
+| [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `.json` |
