@@ -95,13 +95,13 @@ checks coverage and required sections for both locations.
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 57 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 190 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 224 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4370 tests.
+**Totals:** 70 packages, 4404 tests.
 
 ## Package READMEs
 
@@ -1437,8 +1437,6 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/portfolio.ts](../packages/wallet-tracking/src/portfolio.ts): `PortfolioBalanceObservation`, `PortfolioCandleClose`, `PortfolioHolding`, `PortfolioPrice`, `PortfolioPriceObservation`, `PortfolioSnapshot`, `PortfolioStore`, `PortfolioStoreOptions`, `PortfolioTransferObservation`.
   - From [src/portfolio-privacy.ts](../packages/wallet-tracking/src/portfolio-privacy.ts): `portfolioPrivacyPort`.
   - From [src/portfolio-candles.ts](../packages/wallet-tracking/src/portfolio-candles.ts): `PortfolioCandleInterval`, `PortfolioCandleRequest`, `PortfolioCandleSource`, `readPortfolioCandleClose`.
-  - From [src/activity-feed.ts](../packages/wallet-tracking/src/activity-feed.ts): `WalletActivityFeedItem`, `WalletActivityFeedPage`, `WalletFeedSide`, `walletActivityFeed`.
-  - From [src/wallet-stats.ts](../packages/wallet-tracking/src/wallet-stats.ts): `WalletMintStats`, `WalletStats`, `WalletStatsFigures`, `WalletStatsFill`, `WalletStatsOptions`, `WalletStatsUnknownReason`, `walletStats`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (8 markers).
 
