@@ -27,22 +27,25 @@ export type FeeKeyOwner = "creator" | "platform" | "split";
 
 export interface MigrationConfig {
   venue: MigrationVenue;
-  /** Share of surplus paid to the creator, in bps. */
+  /** Share of surplus paid to the creator, in whole bps. */
   surplusCreatorBps: number;
-  /** Share of surplus paid to the protocol, in bps. */
+  /** Share of surplus paid to the protocol, in whole bps. 0 is valid: the creator then takes the whole surplus. */
   surplusProtocolBps: number;
   /** Where unsold base tokens go. */
   leftoverReceiver: LeftoverReceiver;
-  /** Share of the resulting LP position locked permanently, in bps. */
+  /** Share of the resulting LP position locked permanently, in whole bps. */
   lockBps: number;
-  /** Who owns the fee stream of the locked position. */
+  /** Who owns the fee stream of the locked position. A split key is refused when the creator's surplus share is 0. */
   feeKeyOwner: FeeKeyOwner;
 }
 
 export type MigrationErrorCode =
+  | "venue-unknown"
   | "surplus-split-not-whole"
   | "surplus-bps-out-of-range"
   | "lock-bps-out-of-range"
+  | "leftover-receiver-unknown"
+  | "fee-key-owner-unknown"
   | "fee-key-split-without-platform-share"
   | "negative-amount";
 
@@ -51,27 +54,73 @@ export interface MigrationError {
   message: string;
 }
 
+/** Every venue, receiver and fee-key owner, keyed so the compiler refuses a missing or an extra one. */
+const VENUES: Record<MigrationVenue, true> = { cpmm: true, "damm-v2": true, pumpswap: true };
+const LEFTOVER_RECEIVERS: Record<LeftoverReceiver, true> = { creator: true, treasury: true, burn: true };
+const FEE_KEY_OWNERS: Record<FeeKeyOwner, true> = { creator: true, platform: true, split: true };
+
+function known<T extends string>(names: Record<T, true>, value: unknown): value is T {
+  return typeof value === "string" && Object.hasOwn(names, value);
+}
+
+/** True for a whole number of basis points from 0 to 10000. */
+function wholeBps(value: unknown): boolean {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= BPS;
+}
+
+/** Refuses an amount that is not a bigint or is below zero. */
+function nonNegative(value: unknown, label: string): void {
+  if (typeof value !== "bigint" || value < 0n) {
+    throw new Error(label + " must be a non-negative bigint");
+  }
+}
+
+/**
+ * Lists every reason a migration policy cannot be used. An empty list means it is valid.
+ *
+ * Every share is a whole number of basis points. A protocol share of 0 is valid under every fee-key
+ * owner, with the creator taking the whole surplus. A split fee key is refused only when the
+ * creator's share is 0, as before.
+ */
 export function validateMigrationConfig(config: MigrationConfig): MigrationError[] {
   const errors: MigrationError[] = [];
 
-  const split = config.surplusCreatorBps + config.surplusProtocolBps;
+  const split = typeof config.surplusCreatorBps === "number" && typeof config.surplusProtocolBps === "number"
+    ? config.surplusCreatorBps + config.surplusProtocolBps
+    : NaN;
   if (split !== BPS) {
     errors.push({
       code: "surplus-split-not-whole",
       message: "surplus split is " + split + " bps; it must be exactly 10000 so no surplus is unowned",
     });
   }
-  if (config.surplusCreatorBps < 0 || config.surplusProtocolBps < 0) {
-    errors.push({ code: "surplus-bps-out-of-range", message: "surplus shares cannot be negative" });
+  if (!wholeBps(config.surplusCreatorBps) || !wholeBps(config.surplusProtocolBps)) {
+    errors.push({
+      code: "surplus-bps-out-of-range",
+      message: "surplus shares must be whole numbers of basis points and cannot be negative",
+    });
   }
-  if (config.lockBps < 0 || config.lockBps > BPS) {
-    errors.push({ code: "lock-bps-out-of-range", message: "lock share must be within 0..10000 bps" });
+  if (!wholeBps(config.lockBps)) {
+    errors.push({ code: "lock-bps-out-of-range", message: "lock share must be a whole number within 0..10000 bps" });
   }
+  // Only the creator's share is checked, as before. Checking the protocol's share too (the other
+  // half of CLAUDE-money-curve-010) would refuse protocol 0 and creator 10000 under a split key,
+  // the zero-fee split, which must stay valid (owner pick N6 of 8 Dec 2026; zero-fee spec row Z09).
+  // Whether a split key may carry a 0 protocol share is the owner's decision.
   if (config.feeKeyOwner === "split" && config.surplusCreatorBps === 0) {
     errors.push({
       code: "fee-key-split-without-platform-share",
-      message: "a split fee key needs a non-zero share for both owners",
+      message: "a split fee key needs a creator surplus share above 0 bps; a 0 bps protocol share is valid",
     });
+  }
+  if (!known(VENUES, config.venue)) {
+    errors.push({ code: "venue-unknown", message: "migration venue must be cpmm, damm-v2 or pumpswap" });
+  }
+  if (!known(LEFTOVER_RECEIVERS, config.leftoverReceiver)) {
+    errors.push({ code: "leftover-receiver-unknown", message: "leftover receiver must be creator, treasury or burn" });
+  }
+  if (!known(FEE_KEY_OWNERS, config.feeKeyOwner)) {
+    errors.push({ code: "fee-key-owner-unknown", message: "fee key owner must be creator, platform or split" });
   }
   return errors;
 }
@@ -83,8 +132,11 @@ export interface MigrationInput {
   thresholdLamports: bigint;
   /** Base tokens never sold, in base units. */
   leftoverBase: bigint;
-  /** Separate inventory reserved for seeding the pool. */
-  poolBase?: bigint;
+  /**
+   * Separate inventory reserved for seeding the pool, in base units. It must be stated, as 0n when
+   * the pool is seeded with none: a missing amount is refused, not read as zero.
+   */
+  poolBase: bigint;
 }
 
 export interface SurplusSplit {
@@ -109,7 +161,18 @@ export interface SurplusSplit {
  * cannot have less than the threshold, and if it appears to, the caller is reading the wrong
  * account.
  */
-export function splitSurplus(input: MigrationInput, config: MigrationConfig, creatorCarry = 0n): SurplusSplit {
+export function splitSurplus(
+  // The surplus is read from the quote side alone; the base inventory is not needed here.
+  input: Pick<MigrationInput, "quoteReserveLamports" | "thresholdLamports"> & Partial<MigrationInput>,
+  config: MigrationConfig,
+  creatorCarry = 0n,
+): SurplusSplit {
+  // A negative reserve or threshold is a wrong account read: -5 over -10 would pass as a surplus of 5.
+  nonNegative(input.quoteReserveLamports, "quote reserve");
+  nonNegative(input.thresholdLamports, "threshold");
+  if (!wholeBps(config.surplusCreatorBps) || !wholeBps(config.surplusProtocolBps)) {
+    throw new Error("surplus shares must be whole numbers of basis points within 0..10000");
+  }
   if (input.quoteReserveLamports < input.thresholdLamports) {
     throw new Error(
       "quote reserve " + input.quoteReserveLamports.toString() +
@@ -148,26 +211,31 @@ export function planMigration(input: MigrationInput, config: MigrationConfig): M
       "invalid migration config - " + errors.map((e) => e.code + ": " + e.message).join("; "),
     );
   }
-  if (input.leftoverBase < 0n || (input.poolBase ?? 0n) < 0n) {
-    throw new Error("leftover cannot be negative");
-  }
+  // Every amount is stated and none is negative. A missing pool inventory is refused, not planned as zero.
+  nonNegative(input.quoteReserveLamports, "quote reserve");
+  nonNegative(input.thresholdLamports, "threshold");
+  nonNegative(input.leftoverBase, "leftover");
+  nonNegative(input.poolBase, "pool inventory");
 
   return {
     venue: config.venue,
     poolQuoteLamports: input.thresholdLamports,
-    poolBaseAmount: input.poolBase ?? 0n,
+    poolBaseAmount: input.poolBase,
     surplus: splitSurplus(input, config),
     leftover: { amount: input.leftoverBase, receiver: config.leftoverReceiver },
     lock: { bps: config.lockBps, feeKeyOwner: config.feeKeyOwner },
   };
 }
 
-/** True when the plan accounts for every lamport and every base unit it was given. */
+/**
+ * True when the plan accounts for every lamport and every base unit it was given. An input with
+ * no stated pool inventory balances against no plan.
+ */
 export function planBalances(plan: MigrationPlan, input: MigrationInput): boolean {
   const quoteAccounted = plan.poolQuoteLamports + plan.surplus.surplus;
   return (
     quoteAccounted === input.quoteReserveLamports &&
-    plan.poolBaseAmount === (input.poolBase ?? 0n) && plan.leftover.amount === input.leftoverBase &&
+    plan.poolBaseAmount === input.poolBase && plan.leftover.amount === input.leftoverBase &&
     plan.surplus.creator + plan.surplus.protocol === plan.surplus.surplus
   );
 }

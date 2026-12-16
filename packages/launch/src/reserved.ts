@@ -14,9 +14,9 @@
 const BPS = 10_000;
 
 export interface ReleaseRound {
-  /** Unix seconds when this round opens. */
+  /** Unix seconds when this round opens. A whole number. */
   opensAt: number;
-  /** Share of the reserved amount released by this round, in basis points of the reserve. */
+  /** Share of the reserved amount released by this round, in basis points of the reserve. A whole number. */
   shareBps: number;
 }
 
@@ -45,17 +45,27 @@ export const RESERVED_BOUNDS = {
   maxReservedBps: 9_000,
 } as const;
 
-/** Validates a reserve schedule, returning named reasons rather than a boolean. */
+/**
+ * Validates a reserve schedule, returning named reasons rather than a boolean.
+ *
+ * Every share and opening time must be a whole number. A NaN, a fraction or a value of the wrong
+ * type is a named reason here: reservedAmount and releasedAmountAt convert the shares to bigints
+ * and would otherwise fail there, at the point of release.
+ */
 export function validateReserved(reserved: ReservedSupply): ReservedError[] {
   const errors: ReservedError[] = [];
 
-  if (reserved.reservedBps <= 0 || reserved.reservedBps > RESERVED_BOUNDS.maxReservedBps) {
+  if (typeof reserved !== "object" || reserved === null) {
+    errors.push({ code: "reserved-empty", message: "a reserve must state its share and its release rounds" });
+    return errors;
+  }
+  if (!Number.isSafeInteger(reserved.reservedBps) || reserved.reservedBps <= 0 || reserved.reservedBps > RESERVED_BOUNDS.maxReservedBps) {
     errors.push({
       code: "reserved-bps-out-of-range",
-      message: "reserved share must be between 1 and " + RESERVED_BOUNDS.maxReservedBps + " bps",
+      message: "reserved share must be a whole number between 1 and " + RESERVED_BOUNDS.maxReservedBps + " bps",
     });
   }
-  if (reserved.rounds.length === 0) {
+  if (!Array.isArray(reserved.rounds) || reserved.rounds.length === 0) {
     errors.push({ code: "rounds-empty", message: "a reserve needs at least one release round" });
     return errors;
   }
@@ -63,17 +73,21 @@ export function validateReserved(reserved: ReservedSupply): ReservedError[] {
   let previous = Number.NEGATIVE_INFINITY;
   let total = 0;
   for (const round of reserved.rounds) {
-    if (!Number.isFinite(round.shareBps) || round.shareBps <= 0) {
-      errors.push({ code: "round-share-invalid", message: "every round must release a positive share" });
+    if (typeof round !== "object" || round === null) {
+      errors.push({ code: "round-share-invalid", message: "every round must state when it opens and what it releases" });
+      continue;
     }
-    if (!Number.isFinite(round.opensAt) || round.opensAt <= previous) {
+    if (!Number.isSafeInteger(round.shareBps) || round.shareBps <= 0) {
+      errors.push({ code: "round-share-invalid", message: "every round must release a positive whole number of basis points" });
+    }
+    if (!Number.isSafeInteger(round.opensAt) || round.opensAt <= previous) {
       errors.push({
         code: "rounds-not-ordered",
-        message: "rounds must open in strictly increasing time order",
+        message: "rounds must open at whole Unix seconds, in strictly increasing time order",
       });
     }
     previous = round.opensAt;
-    total += round.shareBps;
+    total += typeof round.shareBps === "number" ? round.shareBps : NaN;
   }
   if (total !== BPS) {
     errors.push({

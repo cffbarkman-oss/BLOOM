@@ -1,0 +1,26 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/txbuilder",
+  "path": "packages/txbuilder",
+  "tests": 25,
+  "readmeRow": "| [@bark/txbuilder](docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | @bark/solana |",
+  "indexRow": "| [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |",
+  "section": [
+    "### @bark/txbuilder",
+    "",
+    "**Purpose:** Instruction encoding for a Bark launch: create, configure, fund.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/txbuilder` ([src/index.ts](../packages/txbuilder/src/index.ts))",
+    "  - From [src/instructions.ts](../packages/txbuilder/src/instructions.ts): `ATA_PROGRAM`, `AccountMeta`, `AuthorityType`, `Instruction`, `MINT_SIZE`, `SYSTEM_PROGRAM`, `TOKEN_PROGRAM`, `createAccount`, `createAta`, `initializeMint`, `mintTo`, `pubkeyBytes`, `setAuthority`, `u64`.",
+    "  - From [src/launch-plan.ts](../packages/txbuilder/src/launch-plan.ts): `LaunchPlanParams`, `PlanStep`, `assertPlanOrder`, `buildLaunchPlan`.",
+    "  - From [src/message.ts](../packages/txbuilder/src/message.ts): `CompiledMessage`, `MessageError`, `compileMessage`, `shortVec`.",
+    "  - From [src/signer.ts](../packages/txbuilder/src/signer.ts): `LocalKeypair`, `UnsupportedVersionError`, `assembleTransaction`, `keypairFromSeed`, `verifySignature`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

@@ -36,13 +36,60 @@ test("an empty store yields no price and no event", () => {
   assert.equal(marketFromStore(store(), "other", NOW).mint, "other");
 });
 
-test("the price is the most recent stored trade", () => {
+test("the price is the most recent stored trade", async (t) => {
   const s = store();
   s.append([
     event({ id: "a:0", slot: 100, payload: { price: 1.1, baseSize: 1n, quoteSize: 1n } }),
     event({ id: "b:0", slot: 200, payload: { price: 2.2, baseSize: 1n, quoteSize: 1n } }),
   ]);
   assert.equal(marketFromStore(s, MINT, NOW).price, 2.2);
+
+  const SOL = "So11111111111111111111111111111111111111112";
+  const poolA = { quoteMint: SOL, venue: "pumpswap", pool: "SYNTHETIC-pool-A" };
+  const empty = { mint: MINT, now: NOW, migrationSupport: "unsupported" };
+
+  await t.test("exec-02: the snapshot carries the quote asset, venue and pool of the trade it used", () => {
+    // The post-merge review's probe stores prints of 30 on pool A, then 150 on pool B (same mint and quote).
+    const two = store();
+    two.append([
+      event({ id: "a:0", source: "pumpswap", pool: "SYNTHETIC-pool-A", slot: 100, payload: { price: 30, baseSize: 1n, quoteSize: 30n, quoteMint: SOL } }),
+      event({ id: "b:0", source: "pumpswap", pool: "SYNTHETIC-pool-B", slot: 200, payload: { price: 150, baseSize: 1n, quoteSize: 150n, quoteMint: SOL } }),
+    ]);
+    // the last trade is pool B's and the snapshot says so, so the keeper can refuse it for an order bound to pool A
+    assert.deepEqual(marketFromStore(two, MINT, NOW), {
+      ...empty, price: 150, priceObservedAt: NOW - 10, priceSlot: 200, quoteMint: SOL, venue: "pumpswap", pool: "SYNTHETIC-pool-B",
+    });
+    // with an order's binding only that quote mint, venue and pool's trades are read: no pool is ranked or merged
+    assert.deepEqual(marketFromStore(two, MINT, NOW, poolA), {
+      ...empty, price: 30, priceObservedAt: NOW - 10, priceSlot: 100, ...poolA,
+    });
+    for (const other of [{ ...poolA, quoteMint: "SYNTHETIC-quote-usdc" }, { ...poolA, venue: "pumpfun" }, { ...poolA, pool: "SYNTHETIC-pool-C" },
+      { ...poolA, pool: "" }, { ...poolA, quoteMint: undefined as never }, null as never, "SYNTHETIC-pool-A" as never]) {
+      assert.deepEqual(marketFromStore(two, MINT, NOW, other), empty, JSON.stringify(other));
+    }
+    // the binding narrows the trades and nothing else: the mint and the clock still decide first
+    assert.deepEqual(marketFromStore(two, "other", NOW, poolA), { ...empty, mint: "other" });
+    assert.deepEqual(marketFromStore(two, MINT, NOW - 11, poolA), { ...empty, now: NOW - 11 });
+  });
+
+  await t.test("exec-02: a label the stored trade does not name stays absent, never guessed", () => {
+    // the shared fixture is a pump.fun trade that names no pool and no quote mint
+    const plain = store();
+    plain.append([event()]);
+    const snapshot = marketFromStore(plain, MINT, NOW);
+    assert.deepEqual(snapshot, { ...empty, price: 1.5, priceObservedAt: NOW - 10, priceSlot: 100, venue: "pumpfun" });
+    // and no binding matches a trade that does not name all three
+    assert.equal(marketFromStore(plain, MINT, NOW, { ...poolA, venue: "pumpfun" }).price, undefined);
+    // the indexer's "unknown" quote asset is not a quote asset, and is matched by no binding
+    const unknown = store();
+    unknown.append([event({ pool: "SYNTHETIC-pool-A", payload: { price: 1.5, baseSize: 10n, quoteSize: 15n, quoteMint: "unknown" } })]);
+    assert.equal(Object.hasOwn(marketFromStore(unknown, MINT, NOW), "quoteMint"), false);
+    assert.equal(marketFromStore(unknown, MINT, NOW, { quoteMint: "unknown", venue: "pumpfun", pool: "SYNTHETIC-pool-A" }).price, undefined);
+    // the labels describe a price: a last trade with no usable price sets none of them
+    const unpriced = store();
+    unpriced.append([event({ pool: "SYNTHETIC-pool-A", payload: { price: 0, baseSize: 1n, quoteSize: 1n, quoteMint: SOL } })]);
+    assert.deepEqual(marketFromStore(unpriced, MINT, NOW), empty);
+  });
 });
 
 test("the read-only market snapshot uses the last transaction position within a slot", () => {

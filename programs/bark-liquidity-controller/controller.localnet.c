@@ -6,9 +6,10 @@ static const Key settlement_program = {{44,67,178,107,8,113,239,112,35,46,249,16
 // Common accounts: state, executable, ProgramData, custody authority, SPL Token.
 // All instruction accounts are distinct. A state signer consents to the initial
 // synthetic fee lot and can later move the position only between equivalent vaults.
+// Before the deposit the same signer can cancel the sealed launch; no unit moves then.
 extern u64 sol_get_clock_sysvar(void *);
 extern u64 sol_try_find_program_address(const Slice *, u64, const Key *, Key *, u8 *);
-enum { FUNDED = 1, SEALED = 2 };
+enum { FUNDED = 1, SEALED = 2, CANCELLED = 3 };
 static u64 timed_units(u64 principal) {
     return (principal / 100) * 11 + ((principal % 100) * 11) / 100;
 }
@@ -24,13 +25,14 @@ static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
         || !same(a[2].owner,&loader) || a[2].len <= 45 || tag(a[2].data) != 3
         || a[2].data[12] != 0 || !same(a[4].key,&token) || !a[4].executable) return 4;
     State *s = (State *)a[0].data;
-    int sealing = d[0] == 0, depositing = d[0] == 4;
+    int sealing = d[0] == 0, depositing = d[0] == 4, cancelling = d[0] == 6;
     if (sealing) {
         if (len != 11 || n != 12 || s->initialized || !a[0].signer) return 5;
     } else {
-        if (s->initialized != (depositing ? SEALED : FUNDED) || s->synthetic != 1
+        if (s->initialized != (depositing || cancelling ? SEALED : FUNDED) || s->synthetic != 1
             || s->profile_test != 1 || s->cluster_localnet != 1) return 5;
         if (depositing && (len != 1 || n != 12 || !a[0].signer)) return 5;
+        if (cancelling && (len != 1 || n != 7 || !a[0].signer)) return 5;
     }
     u8 bump = d[0] == 0 ? d[1] : s->bump;
     Slice seeds[] = {{a[0].key,32},{&bump,1}};
@@ -40,6 +42,15 @@ static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
         if (sol_try_find_program_address(seeds,1,id,&authority,&canonical) || bump != canonical) return 6;
     } else if (sol_create_program_address(seeds,2,id,&authority)) return 6;
     if (!same(&authority,a[3].key)) return 6;
+    if (cancelling) { // Creator-signed exit while sealed and unfunded (owner pick O3).
+        // sealed position vault, sealed fee reserve. Both are named, never read or debited:
+        // the cancel makes no CPI and checks no balance, so no unit that anyone sends or
+        // withholds can make it refuse, and nothing leaves custody. Units already in the two
+        // vaults stay there. The source stays under the state signer's own SPL authority.
+        if (!same(a[5].key,&s->position) || !same(a[6].key,&s->fees)) return 14;
+        s->initialized=CANCELLED; // Terminal: seal, deposit and every funded opcode refuse with 5.
+        return 0;
+    }
     if (sealing || depositing) { // Verify the fixture authority graph again at first funding.
         // position, fee reserve, intake, source, principal mint, fee mint, intake owner
         if (!fixed_mint(&a[9]) || !fixed_mint(&a[10])
