@@ -1,0 +1,30 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/launch",
+  "path": "packages/launch",
+  "tests": 66,
+  "readmeRow": "| [@bark/launch](docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | @bark/frontier |",
+  "indexRow": "| [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 66 | @bark/frontier | #3, #6, #7, #9 |",
+  "section": [
+    "### @bark/launch",
+    "",
+    "**Purpose:** Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/launch` ([src/index.ts](../packages/launch/src/index.ts))",
+    "  - From [src/config.ts](../packages/launch/src/config.ts): `BOUNDS`, `ConfigError`, `ConfigErrorCode`, `FeeSchedule`, `FeeScheduleMode`, `LAMPORTS_PER_SOL`, `LaunchConfig`, `MAX_SCHEDULE_PERIODS`, `MigrationVenue`, `assertLaunchConfig`, `validateLaunchConfig`.",
+    "  - From [src/reserved.ts](../packages/launch/src/reserved.ts): `RESERVED_BOUNDS`, `ReleaseRound`, `ReserveRow`, `ReservedError`, `ReservedErrorCode`, `ReservedSupply`, `assertReserved`, `nextRound`, `releasedAmountAt`, `releasedBpsAt`, `reserveTable`, `reservedAmount`, `validateReserved`.",
+    "  - From [src/migration.ts](../packages/launch/src/migration.ts): `FeeKeyOwner`, `LeftoverReceiver`, `MigrationConfig`, `MigrationError`, `MigrationErrorCode`, `MigrationInput`, `MigrationPlan`, `SurplusSplit`, `planBalances`, `planMigration`, `splitSurplus`, `validateMigrationConfig`.",
+    "  - From [src/claims.ts](../packages/launch/src/claims.ts): `ClaimLedger`, `ClaimPolicy`, `ClaimResult`, `FeeBucket`.",
+    "  - From [src/routes.ts](../packages/launch/src/routes.ts): `Destination`, `FeeRoute`, `RouteError`, `RouteErrorCode`, `RouteId`, `RoutedAmount`, `assertRoutes`, `routePayout`, `toClaimPolicies`, `validateRoutes`.",
+    "  - From [src/risk.ts](../packages/launch/src/risk.ts): `FindingSeverity`, `RiskFinding`, `assessLaunchRisk`, `worstFinding`.",
+    "  - From [src/fee-schedule.ts](../packages/launch/src/fee-schedule.ts): `BPS`, `feeAtPeriod`, `isMonotonic`, `scheduleTable`.",
+    "  - From [src/fees.ts](../packages/launch/src/fees.ts): `FeeSplit`, `NotionalFeeSplit`, `assertSplitBalances`, `candidateNotionalSplit`, `splitFee`, `totalPlatformFeeBps`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
