@@ -16,7 +16,7 @@
     "",
     "- `@bark/execution` ([src/index.ts](../packages/execution/src/index.ts))",
     "  - From [src/gates.ts](../packages/execution/src/gates.ts): `GateContext`, `GateName`, `GateRejectionError`, `Rejection`, `assertGatesPass`, `evaluateGates`.",
-    "  - From [src/order-state.ts](../packages/execution/src/order-state.ts): `ChainStatusInput`, `OrderReconciler`, `OrderRecord`, `OrderState`, `OrderStateError`, `QuoteInput`, `StateTransition`, `isTerminal`.",
+    "  - From [src/order-state.ts](../packages/execution/src/order-state.ts): `ChainStatusInput`, `FreshConsentRequiredError`, `OrderReconciler`, `OrderRecord`, `OrderState`, `OrderStateError`, `QuoteInput`, `StateTransition`, `isTerminal`.",
     "  - From [src/order-store.ts](../packages/execution/src/order-store.ts): `FileOrderStore`, `OrderPersister`.",
     "  - From [src/settlement.ts](../packages/execution/src/settlement.ts): `ObservedSwap`, `SettlementError`, `SettlementReport`, `SettlementStatus`, `SwapIntent`, `reconcileSwap`.",
     "  - From [src/jito.ts](../packages/execution/src/jito.ts): `JITO_TIP_ACCOUNTS`, `TipAccount`, `TipSummary`, `isJitoTipAccount`, `summarizeTips`.",
