@@ -2,9 +2,11 @@
 /**
  * The write path, against a local validator.
  *
- * Builds a launch with @bark/txbuilder, compiles, signs and sends it, then asserts on chain what
- * the plan claimed: the mint exists under the SPL Token program, its supply is the total supply,
- * its mint authority is None, and the pool token account holds everything.
+ * Builds a launch with @bark/txbuilder, checks the plan against the params it was built from,
+ * compiles, signs and sends it, then asserts on chain what the plan claimed: the mint exists under
+ * the SPL Token program, its supply is the total supply, its mint authority is None, and the
+ * pool token account holds everything. The pool owner here is the payer, so that account is the
+ * payer's associated token account; no curve or venue pool holds or prices the supply in this run.
  *
  * It signs with a payer key and sends, so it talks to a local test validator and nothing else.
  * Two things must hold before the key file is opened, and again just before the send:
@@ -79,6 +81,10 @@ const mint = keypairFromSeed(randomBytes(32));
 const mintAddress = new PublicKey(mint.publicKey).toBase58();
 
 const tokenProgram = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+// The payer stands in for the pool owner: no curve or venue program exists on this validator, so the
+// whole supply lands in the payer's associated token account and nothing holds or prices it there.
+// docs/write-path.md says the same. A launch that a curve will price needs that program's pool
+// account here, and the plan and its review then name it.
 const poolOwner = payerAddress;
 const poolAta = findAssociatedTokenAddress(new PublicKey(poolOwner), new PublicKey(mintAddress), tokenProgram).address.toBase58();
 
@@ -86,8 +92,10 @@ const totalSupply = 1_000_000_000_000_000n;
 const decimals = 6;
 const mintRentLamports = 1_461_600n;
 
-const plan = buildLaunchPlan({ payer: payerAddress, mint: mintAddress, poolOwner, poolAta, totalSupply, decimals, mintRentLamports });
-assertPlanOrder(plan);
+// The plan is checked against the params it was built from, never against itself.
+const launchParams = { payer: payerAddress, mint: mintAddress, poolOwner, poolAta, totalSupply, decimals, mintRentLamports };
+const plan = buildLaunchPlan(launchParams);
+assertPlanOrder(plan, launchParams);
 console.log("plan:", plan.map((step) => step.label).join(" -> "));
 console.log("mint:", mintAddress);
 console.log("pool ata:", poolAta);

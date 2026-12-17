@@ -10,9 +10,11 @@
  *   5. revoke the mint authority
  *
  * Revoking before minting would produce a token with no supply; minting after revoking is
- * impossible. So the plan is generated, never hand-assembled. assertPlanOrder enforces that: it
- * regenerates the plan and refuses any step, account, flag or data byte that differs, so an extra
- * mint, a reordered step or a changed authority cannot pass on matching labels alone.
+ * impossible. So the plan is generated, never hand-assembled. assertPlanOrder enforces that: given
+ * the params the user reviewed (required; it has no fallback), it regenerates the plan from them and
+ * refuses any step, account, flag or data byte that differs, so an extra mint, a reordered step, a
+ * changed authority or a substituted pool account cannot pass on matching labels or on a plan that
+ * only agrees with itself.
  *
  * What this does not do: sign, serialize, or send. It also cannot include the Bark program's
  * create-launch instruction yet, because that discriminator does not exist until the program does -
@@ -88,17 +90,20 @@ export function buildLaunchPlan(params: LaunchPlanParams): PlanStep[] {
 }
 
 /**
- * Throws unless the plan is exactly what buildLaunchPlan generates.
+ * Throws unless the plan is exactly what buildLaunchPlan generates from the reviewed params.
+ *
+ * The params are required: missing, `undefined` or `null` throws before the plan is read. There is
+ * no fallback that reads them back out of the plan, because a plan compared with itself passes
+ * whatever payer, mint, pool owner, pool account, supply, decimals or rent it carries.
  *
  * The label checks below give the specific ordering errors. They are not the guard on their own:
- * labels are caller data. The plan is then regenerated and compared step by step - label, note,
- * program, every account meta and every data byte - and any difference is refused.
- *
- * Pass the params the user reviewed to bind the plan to them. Without params, they are read back
- * from the plan's own create-account, initialize-mint, create-ata and mint-supply steps, which
- * still proves the plan has the generated shape but not that it carries the reviewed values.
+ * labels are caller data. The plan is then regenerated from the params and compared step by step -
+ * label, note, program, every account meta and every data byte - and any difference is refused.
  */
-export function assertPlanOrder(plan: PlanStep[], params?: LaunchPlanParams): void {
+export function assertPlanOrder(plan: PlanStep[], params: LaunchPlanParams): void {
+  if (params === undefined || params === null) {
+    throw new Error("assertPlanOrder needs the reviewed launch params; a plan checked against itself binds nothing");
+  }
   const labels = plan.map((step) => step.label);
   const mintAt = labels.indexOf("mint-supply");
   const revokeAt = labels.indexOf("revoke-mint-authority");
@@ -114,7 +119,7 @@ export function assertPlanOrder(plan: PlanStep[], params?: LaunchPlanParams): vo
 
   let expected: PlanStep[];
   try {
-    expected = buildLaunchPlan(params ?? paramsFromPlan(plan));
+    expected = buildLaunchPlan(params);
   } catch (error) {
     throw new Error("the plan cannot be regenerated: " + (error instanceof Error ? error.message : String(error)));
   }
@@ -138,26 +143,4 @@ export function assertPlanOrder(plan: PlanStep[], params?: LaunchPlanParams): vo
       throw new Error("step " + index + " (" + String(got.label) + ") differs from the regenerated plan");
     }
   });
-}
-
-/** Reads the launch params back out of a plan's own steps; anything missing or short throws. */
-function paramsFromPlan(plan: PlanStep[]): LaunchPlanParams {
-  const step = (label: PlanStep["label"]): Instruction => {
-    const found = plan.find((candidate) => candidate.label === label);
-    if (!found) throw new Error("the plan has no " + label + " step");
-    return found.instruction;
-  };
-  const u64At = (data: Uint8Array, offset: number): bigint =>
-    new DataView(data.buffer, data.byteOffset, data.byteLength).getBigUint64(offset, true);
-  const create = step("create-account");
-  const ata = step("create-ata");
-  return {
-    payer: create.keys[0]!.pubkey,
-    mint: create.keys[1]!.pubkey,
-    poolOwner: ata.keys[2]!.pubkey,
-    poolAta: ata.keys[1]!.pubkey,
-    totalSupply: u64At(step("mint-supply").data, 1),
-    decimals: step("initialize-mint").data[1]!,
-    mintRentLamports: u64At(create.data, 4),
-  };
 }

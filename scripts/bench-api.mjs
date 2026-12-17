@@ -4,7 +4,7 @@
  * process so its resourceUsage high-water mark does not include larger/smaller stores.
  */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { closeSync, mkdtempSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { Session } from "node:inspector/promises";
@@ -22,6 +22,15 @@ import { createObservabilityMetrics } from "@bark/telemetry";
 export const BENCH_SIZES = Object.freeze([1_000, 100_000, 1_000_000]);
 export const BENCH_SAMPLES = Object.freeze({ 1000: 100, 100000: 100, 1000000: 20 });
 export const BENCH_WARMUPS = 3;
+/** Wall-clock limit for one full-run size child. The 1M size needs about 270-350 s
+ * on an idle-enough host and peaks near 4 GB resident; under CI memory throttling
+ * (both Node matrix jobs share one memory.high limit) it ran past the old 600 s and
+ * was killed. 900 s keeps headroom while the gates job stays inside its 60 minutes.
+ * A timeout is still a failure, never a pass. */
+export const BENCH_CHILD_TIMEOUT_MS = 900_000;
+const CHILD_MAX_BUFFER = 1024 * 1024;
+const FAILURE_STDERR_LINES = 20;
+const FAILURE_STDERR_CHARS = 2000;
 const MINTS = 100;
 const MINT = "synthetic-mint-0";
 const TRADER = "synthetic-wallet-0";
@@ -229,6 +238,65 @@ export function machine() {
     heapLimitBytes: getHeapStatistics().heap_size_limit };
 }
 
+/** One line naming why a child process failed: exit status, signal, spawn error code
+ * (ETIMEDOUT for a timeout) and the tail of its stderr, so a gate message shows the
+ * cause instead of only "exit 1". Newlines are folded to keep it one log line. */
+export function describeChildFailure(child, timeoutMs) {
+  const code = child.error?.code ?? child.error?.message;
+  const parts = ["exit " + (child.status ?? "none"), "signal " + (child.signal ?? "none"), "error " + (code ?? "none")];
+  if (code === "ETIMEDOUT" && timeoutMs !== undefined) parts.push("timed out after " + timeoutMs + " ms");
+  const lines = String(child.stderr ?? "").split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+  const tail = lines.slice(-FAILURE_STDERR_LINES).join(" | ").slice(-FAILURE_STDERR_CHARS);
+  return parts.join(", ") + "; stderr: " + (tail.length > 0 ? tail : "(empty)");
+}
+
+/** Run one full-run size in its own Node process; the parent owns the temp folder.
+ * A child killed by its timeout (SIGTERM), a cancelled job or SIGKILL never runs its
+ * own `finally`, and its journal (about 370 MB at 1M) would stay in a RAM-backed
+ * /tmp. So the parent creates a private `bark-api-perf-run-*` folder, points the
+ * child's TMPDIR at it (the child's own `bark-api-perf-*` folder lands inside), and
+ * removes it once the child has exited, whatever its status, signal or timeout.
+ * Resolves to a spawnSync-shaped result: { pid, status, signal, error, stdout, stderr };
+ * a timeout sets error.code ETIMEDOUT as spawnSync does. `signal` (an AbortSignal)
+ * and `tmpRoot` exist for tests; the benchmark passes neither. */
+export function runSizeChild(size, { timeoutMs = BENCH_CHILD_TIMEOUT_MS, tmpRoot = tmpdir(), signal } = {}) {
+  assert.ok(BENCH_SIZES.includes(size));
+  assert.ok(Number.isSafeInteger(timeoutMs) && timeoutMs >= 1);
+  const runDir = mkdtempSync(join(tmpRoot, "bark-api-perf-run-"));
+  let child;
+  const finished = new Promise(resolve => {
+    const result = { pid: undefined, status: null, signal: null, error: undefined, stdout: "", stderr: "" };
+    const fail = (code, message) => {
+      result.error ??= Object.assign(new Error("Synthetic benchmark child " + message), { code });
+      child.kill("SIGTERM");
+    };
+    child = spawn(process.execPath, ["--max-old-space-size=4096", fileURLToPath(import.meta.url), "--size", String(size)], {
+      stdio: ["ignore", "pipe", "pipe"], signal,
+      // Do not read or forward the user's environment: all inputs are from this
+      // deterministic synthetic seed; the child needs no provider config. TMPDIR
+      // only places the child's temp folder inside the parent-owned one.
+      env: { BARK_FRONTIER_PROFILE: "test", TMPDIR: runDir },
+    });
+    result.pid = child.pid;
+    const timer = setTimeout(() => fail("ETIMEDOUT", "ETIMEDOUT"), timeoutMs);
+    for (const name of ["stdout", "stderr"]) {
+      const stream = child[name].setEncoding("utf8");
+      stream.on("readable", () => {
+        for (let text = stream.read(); text !== null; text = stream.read()) result[name] += text;
+        if (result[name].length > CHILD_MAX_BUFFER) fail("ENOBUFS", name + " maxBuffer exceeded");
+      });
+    }
+    child.on("error", error => { result.error ??= error; });
+    child.on("close", (status, exitSignal) => {
+      clearTimeout(timer);
+      result.status = status;
+      result.signal = exitSignal;
+      resolve(result);
+    });
+  });
+  return finished.finally(() => rmSync(runDir, { recursive: true, force: true }));
+}
+
 function parseArgs(argv) {
   const options = {};
   for (let i = 0; i < argv.length; i += 2) {
@@ -259,13 +327,9 @@ async function main() {
   } else {
     sizes = [];
     for (const size of BENCH_SIZES) {
-      const child = spawnSync(process.execPath, ["--max-old-space-size=4096", fileURLToPath(import.meta.url), "--size", String(size)], {
-        encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 600_000,
-        // Do not read or forward the user's environment: all inputs are from
-        // this deterministic synthetic seed; the child needs no provider config.
-        env: { BARK_FRONTIER_PROFILE: "test" },
-      });
-      if (child.status !== 0) throw new Error("Synthetic benchmark size " + size + " failed: " + (child.error?.code ?? child.signal ?? child.status));
+      const child = await runSizeChild(size);
+      if (child.status !== 0 || child.error)
+        throw new Error("Synthetic benchmark size " + size + " failed: " + describeChildFailure(child, BENCH_CHILD_TIMEOUT_MS));
       const report = JSON.parse(child.stdout);
       sizes.push(report.sizes[0]);
       host = report.machine;

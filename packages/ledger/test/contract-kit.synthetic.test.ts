@@ -74,4 +74,10 @@ test("F5 contract kit: ordinary or wrong-item exceptions never masquerade as pen
   }
 });
 
-test.todo("TODO(frontier: F5) complete exact-right, custody, reservation and settlement vector acceptance");
+// CLAUDE-money-ledger-011: no todo test for the twelve deferred cases. They report
+// vector-needed for any implementation that returns, which the meta-test above pins.
+// The kit runs against the F5 synthetic sessions in
+// packages/frontier-ledger/test/contract.synthetic.test.ts (4 pass, 12 vector-needed, 0 fail),
+// and each §5a.3(1)-(12) vector is driven directly by the §5a.3.N tests in
+// packages/frontier-ledger/test/accounting.test.ts and contract.synthetic.test.ts.
+// The open gap is finding R3-G5-001 in docs/audit/R3-FINDINGS.json.

@@ -61,11 +61,14 @@ function exitChecks() {
     const missing = probe({BARK_VALIDATOR_BIN:join(home, "absent")});
     assert.equal(missing.status, ToolchainUnavailable.exitCode, missing.stderr);
     assert.match(missing.stderr, /^blocked: toolchain missing: /m);
-    const unusable = ["/usr/bin/false", "/bin/false"].find(file => existsSync(file));
-    assert.ok(unusable, "no false(1) binary for the blocked case");
-    const blocked = probe({BARK_VALIDATOR_BIN:unusable});
-    assert.equal(blocked.status, ToolchainUnavailable.exitCode, blocked.stderr);
-    assert.match(blocked.stderr, /^blocked: toolchain blocked: .*version probe failed/m);
+    // CLAUDE-programs-009: a named binary whose SHA-256 is not approved is refused before it runs,
+    // not even for its version probe, so it reads as a missing validator. The blocked-probe path is
+    // covered with an injected approved list in selection.synthetic.test.ts.
+    const unapproved = ["/usr/bin/false", "/bin/false"].find(file => existsSync(file));
+    assert.ok(unapproved, "no false(1) binary for the unapproved case");
+    const refused = probe({BARK_VALIDATOR_BIN:unapproved});
+    assert.equal(refused.status, ToolchainUnavailable.exitCode, refused.stderr);
+    assert.match(refused.stderr, /^blocked: toolchain missing: .*is not an approved validator/m);
     const failed = probe({BARK_LOCALNET:"0"});
     assert.equal(failed.status, 1, failed.stderr);
     assert.match(failed.stderr, /Set BARK_LOCALNET=1/);

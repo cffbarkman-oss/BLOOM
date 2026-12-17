@@ -92,11 +92,14 @@ export function parseWorkflowYaml(source) {
   return parsed;
 }
 
-/** Owner-approved runner move (7 Dec 2026): every CI job runs on the netcup
- * self-hosted runner. Pin the exact label array, in order: a job that moves to
- * a hosted image, drops or adds a label, or reorders the labels fails the gate.
+/** Owner-approved runner move (15 Dec 2026, Charlie t251u): BLOOM is public, so
+ * every CI job runs on the standard GitHub-hosted runner, which is free and
+ * unlimited for a public repository. This replaces the netcup self-hosted move
+ * of 7 Dec 2026. Pin the exact scalar: a job that goes back to a self-hosted
+ * runner (a public repository must not run pull request code on the server), a
+ * larger or billed runner, a label array or another image fails the gate.
  */
-const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
+const runnerLabel = "ubuntu-latest";
 
 /** ci-bloom-main-trunk-mode (T3 t229, 11 Dec 2026): `main` is the single trunk
  * since the bark-recon import (#102). A `labeled` event matters only when it
@@ -123,43 +126,65 @@ const supersededRunConcurrency = () => ({
 export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
 
 /** ci-05 (owner pick Q3, 9 Dec 2026 late; CPU plan B, 10 Dec 2026), narrowed by
- * T3 t226/t229 (11 Dec 2026). A full (trunk-mode) run is a push to main, a
- * manual dispatch, or a pull request that is out of draft or labelled
- * `ready-to-merge`; a draft pull request without that label is a light run. A
- * full run does the work in all eight legs, with the advisory perf
- * measurement; a merge needs 8/8 green from one on the reviewed head. A light
- * run does it only in `build (22)` and `gates (22)`, without the measurement;
- * the other six legs keep their check names and skip every step. A job-level
- * `if:` cannot read `matrix`, and a skipped matrix job may not report the
- * expanded check names, so each step carries the condition; the job-level
- * `if:` only skips label-only runs, whose skipped checks then cannot replace
- * the eight real ones. Pin the run-kind flag, every step condition and the
- * perf value: a leg without its condition, a gate that stops running on PRs,
- * Node 22 dropped from PRs, a direct suite or Node 24 dropped from full runs,
- * or perf measured on the wrong runs fails the gate.
+ * T3 t226/t229 (11 Dec 2026) and t247 (12 Dec 2026), and split into tiers by
+ * ci-07 (T3 t296, 13 Dec 2026). `BARK_CI_TRUNK` is 1 on a full run: a push to
+ * main, the nightly schedule, a manual dispatch, or a pull request labelled
+ * `full-ci`. The `changes` job then reports tier `full`; on any other pull
+ * request it reports what scripts/ci-tier.mjs prints for the PR's base and head,
+ * `light` (only light-eligible Markdown changed) or `heavy` (anything else, and
+ * every doubt). Each step of a leg carries its tier condition, because a
+ * job-level `if:` cannot read `matrix` and a skipped matrix job does not report
+ * the expanded check names:
+ * - build and gates work on Node 22 when the tier is heavy or full, on Node 24
+ *   only when it is full (gates with the advisory perf measurement on full runs);
+ * - system does its setup and the e2e script on full runs, and `npm run
+ *   test:system` only on the schedule and on a dispatch;
+ * - unit works only on the schedule and on a dispatch (gates' `npm run check`
+ *   already runs `npm test` and `npm run test:system` on every heavy and full run);
+ * - light works only on the light tier and runs `check-all.mjs --tier light`.
+ * `CI result` needs every job and fails unless the jobs its tier needs succeeded.
+ * The job-level `if:` only skips label-only runs. Pin every condition: a leg
+ * without its condition, a gate that stops running on heavy pull requests, a
+ * dropped Node version, a lost suite or perf measured on the wrong runs fails.
  */
 const trunkRunFlag = "${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, '" + readyLabel + "')) && '1' || '0' }}";
-const onTrunkRun = "env.BARK_CI_TRUNK == '1'";
-const onTrunkRunOrNode22 = onTrunkRun + " || matrix.node == 22";
-/** A manual dispatch has neither a PR base nor a push `before`. An empty value
- * would fail the commit-scope gate, so a dispatch compares with main, as a
- * local run does. */
+const notTrunkRun = "env.BARK_CI_TRUNK != '1'";
+const tier = "needs.changes.outputs.tier";
+const onLight = tier + " == 'light'";
+const onFull = tier + " == 'full'";
+const onHeavyOrFull = tier + " == 'full' || (" + tier + " == 'heavy' && matrix.node == 22)";
+const onNightly = tier + " == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')";
+/** The marker the bark-queue runner reads to know a run uses the two tiers. */
+export const TIERS_MARKER = "# bark-ci-tiers: v1";
+export const NIGHTLY_CRON = "17 1 * * *";
+const tierOutput = "${{ env.BARK_CI_TRUNK == '1' && 'full' || steps.classify.outputs.tier }}";
+export const classifyCommand = "node scripts/ci-tier.mjs --base ${{ github.event.pull_request.base.sha }} --head ${{ github.event.pull_request.head.sha }} >> \"$GITHUB_OUTPUT\"";
+export const resultJobs = Object.freeze(["changes", "light", "build", "unit", "system", "gates"]);
+export const resultCommand = "node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} " +
+  resultJobs.map(job => job + "=${{ needs." + job + ".result }}").join(" ");
+const resultRuns = "${{ always() && (github.event.action != 'labeled' || github.event.label.name == '" + readyLabel + "') }}";
+/** A manual dispatch or the schedule has neither a PR base nor a push `before`.
+ * An empty value would fail the commit-scope gate, so those runs compare with
+ * main, as a local run does. */
 const commitScopeBase = "${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}";
 const secretScanBefore = "${{ github.event_name == 'push' && github.event.before || '' }}";
+const gateEnv = () => ({ BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}", BARK_COMMIT_SCOPE_BASE: commitScopeBase,
+  BARK_SECRET_SCAN_EVENT: "${{ github.event_name }}", BARK_SECRET_SCAN_BEFORE: secretScanBefore });
 
 /** `when` is the step condition of an automatic job; dispatch lanes have none. */
 const run = (command, env, when) => ({ run: command, ...(when ? { if: when } : {}), ...(env ? { env } : {}) });
+const checkout = (ref, when) => ({ uses: "actions/checkout@v4", ...(when ? { if: when } : {}), with: { ref, "fetch-depth": 0, "persist-credentials": false } });
 
-function setup(version, when) {
+function setup(version, when, build = true) {
   const on = when ? { if: when } : {};
   return [
-    { uses: "actions/checkout@v4", ...on, with: { ref: "refs/heads/main", "fetch-depth": 0, "persist-credentials": false } },
-    { uses: "actions/checkout@v4", ...on, with: { ref: "${{ github.sha }}", "fetch-depth": 0, "persist-credentials": false } },
+    checkout("refs/heads/main", when),
+    checkout("${{ github.sha }}", when),
     run(historyPreflight, undefined, when),
     { uses: "actions/setup-node@v4", ...on, with: { "node-version": version, cache: "npm" } },
     run("node scripts/lockfile-check.mjs", undefined, when),
     run("npm ci", undefined, when),
-    run("npm run build", undefined, when),
+    ...(build ? [run("npm run build", undefined, when)] : []),
   ];
 }
 
@@ -177,49 +202,95 @@ function upload(name, path, when) {
  * so the `gates` job gets 60 minutes; the other automatic jobs keep 30. */
 function automaticJob(when, steps, timeout = 30) {
   return {
+    needs: "changes",
     if: jobRuns,
-    "runs-on": [...runnerLabels],
+    "runs-on": runnerLabel,
     "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
     steps: [...setup("${{ matrix.node }}", when), ...steps],
   };
 }
 
+/** `light` and `CI result` take their check name from a one-entry matrix, so a
+ * label-only run, which skips them at the job level before the matrix expands,
+ * cannot report a skipped (successful) check under either real name. */
+const namedByMatrix = check => ({ name: "${{ matrix.check }}", strategy: { matrix: { check: [check] } } });
+
 function expectedAutomatic() {
-  const prWork = onTrunkRunOrNode22;
-  const trunkOnly = onTrunkRun;
   return {
     name: "CI",
     on: {
       push: { branches: [trunkBranch] },
       pull_request: { types: ["opened", "synchronize", "reopened", "labeled"] },
       workflow_dispatch: null,
+      schedule: [{ cron: NIGHTLY_CRON }],
     },
     permissions: { contents: "read" },
     concurrency: supersededRunConcurrency(),
     env: { BARK_CI_TRUNK: trunkRunFlag },
     jobs: {
-      build: automaticJob(prWork, [run("npm run typecheck", undefined, prWork)]),
-      unit: automaticJob(trunkOnly, [run("npm test", undefined, trunkOnly)]),
-      system: automaticJob(trunkOnly, [run("npm run test:system", undefined, trunkOnly), run("node scripts/e2e.mjs", undefined, trunkOnly)]),
-      gates: automaticJob(prWork, [
-        run("npm run check", { BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}", BARK_COMMIT_SCOPE_BASE: commitScopeBase,
-          BARK_SECRET_SCAN_EVENT: "${{ github.event_name }}", BARK_SECRET_SCAN_BEFORE: secretScanBefore }, prWork),
-        upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", prWork),
-        upload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", prWork),
-        upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", prWork),
-        upload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", prWork),
-        upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", prWork),
+      changes: {
+        name: "changes",
+        if: jobRuns,
+        "runs-on": runnerLabel,
+        "timeout-minutes": 10,
+        outputs: { tier: tierOutput },
+        steps: [
+          checkout("refs/heads/main", notTrunkRun),
+          checkout("${{ github.sha }}", notTrunkRun),
+          { uses: "actions/setup-node@v4", if: notTrunkRun, with: { "node-version": 22 } },
+          { id: "classify", ...run(classifyCommand, undefined, notTrunkRun) },
+        ],
+      },
+      light: {
+        ...namedByMatrix("light"),
+        needs: "changes",
+        if: jobRuns,
+        "runs-on": runnerLabel,
+        "timeout-minutes": 30,
+        steps: [
+          ...setup(22, onLight, false),
+          run("node_modules/.bin/tsc -b packages/support", undefined, onLight),
+          run("node scripts/check-all.mjs --tier light", gateEnv(), onLight),
+        ],
+      },
+      build: automaticJob(onHeavyOrFull, [run("npm run typecheck", undefined, onHeavyOrFull)]),
+      unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)]),
+      system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)]),
+      gates: automaticJob(onHeavyOrFull, [
+        run("npm run check", gateEnv(), onHeavyOrFull),
+        upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", onHeavyOrFull),
+        upload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", onHeavyOrFull),
+        upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", onHeavyOrFull),
+        upload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", onHeavyOrFull),
+        upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", onHeavyOrFull),
       ], 60),
+      "ci-result": {
+        ...namedByMatrix("CI result"),
+        needs: [...resultJobs],
+        if: resultRuns,
+        "runs-on": runnerLabel,
+        "timeout-minutes": 10,
+        steps: [
+          { uses: "actions/checkout@v4", with: { ref: "${{ github.sha }}", "persist-credentials": false } },
+          { uses: "actions/setup-node@v4", with: { "node-version": 22 } },
+          run(resultCommand),
+        ],
+      },
     },
   };
 }
 
-function optionalJob(lane, steps) {
+/** gates-04b-dispatch-lane (owner Q27 A, 11 Dec 2026): the `mutations` lane runs
+ * the full gate mutation suite, which took 27 to 31 minutes on netcup, so it
+ * gets 60 minutes; the other dispatch lanes keep 10. It is dispatch-only like
+ * every lane here and never a required check. Its one step sets the exact
+ * opt-in and passes no other setting, input or argument. */
+function optionalJob(lane, steps, timeout = 10) {
   return {
     if: "${{ inputs.lane == '" + lane + "' }}",
-    "runs-on": [...runnerLabels],
-    "timeout-minutes": 10,
+    "runs-on": runnerLabel,
+    "timeout-minutes": timeout,
     steps: [...setup(22), ...steps],
   };
 }
@@ -228,7 +299,7 @@ function expectedOptional() {
   return {
     name: "CI optional",
     on: { workflow_dispatch: { inputs: {
-      lane: { description: "Select one optional lane", required: true, type: "choice", options: ["localnet", "capture", "drift"] },
+      lane: { description: "Select one optional lane", required: true, type: "choice", options: ["localnet", "capture", "drift", "mutations"] },
       program: { description: "Public devnet program address for capture", required: false, type: "string" },
       signature: { description: "Public devnet transaction signature for capture", required: false, type: "string" },
     } } },
@@ -251,19 +322,25 @@ function expectedOptional() {
         }),
         upload("program-drift-devnet", "dist/program-drift.json"),
       ]),
+      mutations: optionalJob("mutations", [run("node scripts/gate-mutations.mjs", { BARK_GATE_MUTATIONS: "1" })], 60),
     },
   };
 }
 
 /** Pin all fields, including every step's exact condition and the absence of
- * extra permissions, job-level conditions, job dependencies, deployment actions,
- * command interpolation, and any other unreviewed steps.
+ * extra permissions, job-level conditions, job dependencies other than the
+ * tier's, deployment actions, command interpolation other than the pinned SHA
+ * and job-result values, and any other unreviewed steps.
  * Parsed mapping order is irrelevant; execution/array order is significant.
  */
 export function validateWorkflowSchema(kind, source) {
   if (kind !== "automatic" && kind !== "optional") throw new Error("unknown CI workflow kind");
   const actual = parseWorkflowYaml(source);
   const expected = kind === "automatic" ? expectedAutomatic() : expectedOptional();
+  // The runner keys its two-tier reading on this exact comment line (ci-07).
+  if (kind === "automatic" && source.replaceAll("\r\n", "\n").split("\n").filter(line => line === TIERS_MARKER).length !== 1) {
+    throw new Error("automatic CI schema mismatch in workflow marker");
+  }
   // Identify the affected top-level field or job without dumping input values.
   for (const key of new Set([...Object.keys(expected), ...Object.keys(actual ?? {})])) {
     if (key !== "jobs" && !isDeepStrictEqual(actual?.[key], expected[key])) {

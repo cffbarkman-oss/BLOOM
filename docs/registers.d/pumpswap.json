@@ -1,0 +1,30 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/pumpswap",
+  "path": "packages/pumpswap",
+  "tests": 58,
+  "readmeRow": "| [@bark/pumpswap](packages/pumpswap) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | @bark/solana |",
+  "indexRow": "| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 58 | @bark/solana | #1, #15 |",
+  "section": [
+    "### @bark/pumpswap",
+    "",
+    "**Purpose:** PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/pumpswap` ([src/index.ts](../packages/pumpswap/src/index.ts))",
+    "  - From [src/events.ts](../packages/pumpswap/src/events.ts): `AmmBuyEvent`, `AmmCreatePoolEvent`, `AmmSellEvent`, `AmmSwapEvent`, `EventDecodeError`, `decodeBuyEvent`, `decodeCreatePoolEvent`, `decodeSellEvent`, `decodeSwapEvent`.",
+    "  - From [src/decode-transaction.ts](../packages/pumpswap/src/decode-transaction.ts): `DecodePumpswapOptions`, `PumpswapDecodeResult`, `PumpswapTrade`, `RpcTransactionLike`, `decodePumpswapTransaction`.",
+    "  - From [src/markers.ts](../packages/pumpswap/src/markers.ts): `DecodeMarkersResult`, `GraduationMarker`, `decodePumpswapMarkers`.",
+    "  - From [src/math.ts](../packages/pumpswap/src/math.ts): `AmmBuyQuote`, `AmmFeeConfig`, `AmmFees`, `AmmSellQuote`, `DEFAULT_AMM_FEES`, `GrossSplit`, `PoolReserves`, `effectiveQuote`, `quoteBuy`, `quoteBuyForBase`, `quoteSell`, `splitAmmFees`, `splitFromGross`, `spotPrice`.",
+    "  - From [src/parse.ts](../packages/pumpswap/src/parse.ts): `AmmSwap`, `ParsedAmmTransaction`, `parseAmmTransaction`.",
+    "  - From [src/pool.ts](../packages/pumpswap/src/pool.ts): `POOL_DECODED_LENGTH`, `POOL_OBSERVED_LENGTH`, `Pool`, `PoolDecodeError`, `decodePool`.",
+    "  - From [src/programs.ts](../packages/pumpswap/src/programs.ts): `DISCRIMINATORS`, `OBSERVED_FEES`, `PUMPSWAP_PROGRAM_ID`, `matchesDiscriminator`.",
+    "  - From [src/quote.ts](../packages/pumpswap/src/quote.ts): `PumpswapFeeBreakdown`, `PumpswapFeeLine`, `PumpswapQuote`, `PumpswapQuoteError`, `PumpswapQuoteErrorCode`, `PumpswapQuoteRequest`, `quotePumpswapBuyExactIn`, `quotePumpswapBuyExactOut`, `quotePumpswapSellExactIn`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}
