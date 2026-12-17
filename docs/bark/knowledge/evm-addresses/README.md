@@ -1,7 +1,7 @@
 # Pinned EVM contract addresses: Base, Base Sepolia, BNB Smart Chain, BSC testnet
 
 - **Item:** `res-evm-address-pin` (B6, P6). Docs only. Built 2026-12-09.
-- **Data:** [`addresses.json`](addresses.json). It holds 196 contract and authority records, 9 absence checks and 202 view calls that were recorded. 27 records and 45 view calls are the Four.meme dependency contracts added on 2026-12-12 (see [Four.meme dependency contracts](#fourmeme-dependency-contracts-added-2026-12-12)). 24 records and 86 view calls are the Flaunch generations, their owners and three Aerodrome contracts added on 2026-12-17 (see [Flaunch generations and Aerodrome additions](#flaunch-generations-and-aerodrome-additions-added-2026-12-17)).
+- **Data:** [`addresses.json`](addresses.json). It holds 197 contract and authority records, 9 absence checks and 215 view calls that were recorded. 27 records and 45 view calls are the Four.meme dependency contracts added on 2026-12-12 (see [Four.meme dependency contracts](#fourmeme-dependency-contracts-added-2026-12-12)). 24 records and 86 view calls are the Flaunch generations, their owners and three Aerodrome contracts added on 2026-12-17 (see [Flaunch generations and Aerodrome additions](#flaunch-generations-and-aerodrome-additions-added-2026-12-17)). The re-check of 2026-12-17 adds 1 record (the new zapRouter implementation) and 13 view calls, and updates 6 earlier records (see [Re-check: zapRouter upgrade and Sourcify updates](#re-check-zaprouter-upgrade-and-sourcify-updates-added-2026-12-17)).
 - **Status:** research pin by a same-model AI session. It is not an audit and does not clear anything for real funds, sends or signing. Devnet and localnet rules are unchanged. No fee amount, rate or split is changed or proposed (7 Dec 17:22; F-all).
 - **Inputs:** the 9 Dec queue reports `res-base-venue-dossiers` (DV-xx), `res-bnb-venue-dossiers` (Dxx), `res-evm-testnet-survey` §1 (Txx) and `res-bnb-licence-artefacts`, plus `res-base-watchlist-recheck` (Wxx) and `res-fourmeme-authority-probe` for two addresses.
 
@@ -10,7 +10,7 @@
 Each record has `chainId`, `venue`, `role`, `address`, `source`, `accessedAt`, `verifiedAt`, `deployer`, `codeHash` and `proxy`. It also has the block it was checked at, the Sourcify and explorer results, a `pinStatus` and notes.
 
 - `verifiedAt` is the Sourcify v2 `matchId`, with the match type (`exact_match` or `match`) and the Sourcify verification time. When Sourcify has no match it says `unverified`. An explorer result (Etherscan API v2 `getsourcecode`) is kept separately in `explorer`.
-- `deployer` is the deployer that Sourcify records. It is `unknown` when Sourcify has no deployment record (46 records, of which 25 come from the first build, 19 from 2026-12-12 and 2 from 2026-12-17). It is `n/a` when the address has no code. Etherscan creation lookups are not on the free plan for chains 56 and 8453, so they were not used.
+- `deployer` is the deployer that Sourcify records. It is `unknown` when Sourcify has no deployment record (43 records, of which 21 come from the first build, 19 from 2026-12-12 and 3 from 2026-12-17). It is `n/a` when the address has no code. Etherscan creation lookups are not on the free plan for chains 56 and 8453, so they were not used.
 - `codeHash` is keccak256 of `eth_getCode` at `checkedAtBlock`. `null` means there is no code.
 - `proxy` holds the EIP-1967 implementation slot value and the decoded address, or a Safe singleton from slot 0. It is `null` when no proxy slot is set. A `null` proxy does not prove the contract cannot be changed in other ways.
 - `pinStatus = pinned` means three things. The address comes from its cited source (a venue document or a recorded on-chain getter). It has code at `checkedAtBlock`. The code that runs has verified source (on Sourcify, or on Etherscan v2 where the status says `explorer-verified only`). A value of the form `pinned (…)` meets the same bar; the brackets only add context, such as the generation or "testnet only". Any value that does not start with `pinned` says what is missing or why the address must not be used. For example:
@@ -58,7 +58,7 @@ Each record has `chainId`, `venue`, `role`, `address`, `source`, `accessedAt`, `
 | --- | --- |
 | Base 8453 | Clanker v5 (13), Uniswap v4 incl. protocol-fee contracts (14), Aerodrome Slipstream, three generations (17), Aerodrome v2 PoolFactory (1), Zora (4), Flaunch with the current generation, Game Mode, four legacy generations and both owners (25), Virtuals (5), PancakeSwap v2 factory as context (1) |
 | Base Sepolia 84532 | Uniswap v4 (10), Clanker v4.0.0/v4.1.0 labelled "not v5" (2), Zora (2), Flaunch (4), undocumented PancakeSwap v2 factory (1) |
-| BSC 56 | Clanker v5 (12), Uniswap v4 incl. protocol-fee contracts (14), Four.meme (4, plus 27 dependency and authority records added 2026-12-12), PancakeSwap v2 (4), PancakeSwap Infinity (19) |
+| BSC 56 | Clanker v5 (12), Uniswap v4 incl. protocol-fee contracts (14), Four.meme (4, plus 27 dependency and authority records added 2026-12-12 and the new zapRouter implementation added 2026-12-17), PancakeSwap v2 (4), PancakeSwap Infinity (19) |
 | BSC testnet 97 | PancakeSwap v2 (2), PancakeSwap Infinity (15) |
 
 **Absence checks** (`eth_getCode` = `0x` at the pinned block):
@@ -101,7 +101,7 @@ Not pinned:
 | O-4 | **Base Sepolia ReservesLens** is listed with no code. | A documentation error or a deployment that never happened. | Tell Uniswap; never call it. |
 | O-5 | **Quoter `0x0d5e…` vs `0xE1A6…`** behave the same? Who controls deployer `0x6ed14770…`? | Contract name, PoolManager and deployer were checked. Quote equality was not, and the deployer's identity was not checked. | Only matters if someone wants `0x0d5e…`; the pin uses `0xE1A6…`. |
 | O-6 | **Authority holders.** See the list below. | Code type and threshold were read. Who the keyholders are was not checked. | 6 Dec #2 probes before any integration. |
-| O-7 | **46 records lack a deployer**, because Sourcify has no deployment record (e.g. Infinity BSC Vault, Clanker Base Launch Validation, the Uniswap V4FeeAdapters, all BSC-testnet Infinity contracts). | Etherscan creation lookups are not on the free plan for 56/8453. Testnet creation lookups were not tried. | Fill from a free source if one appears. No spend. |
+| O-7 | **43 records lack a deployer**, because Sourcify has no deployment record (e.g. Infinity BSC Vault, Clanker Base Launch Validation, the BSC Uniswap V4FeeAdapter, most BSC-testnet Infinity contracts). | Etherscan creation lookups are not on the free plan for 56/8453. Testnet creation lookups were not tried. | Fill from a free source if one appears. No spend. |
 
 Authority holders behind O-6:
 
@@ -116,7 +116,7 @@ Authority holders behind O-6:
 ## What stays unverified
 
 - The identities behind every Safe, EOA and relay listed under O-6, and the type of `0x75a9…8e`.
-- Four.meme on BSC. For TokenManager2, Helper3 and TRADING_FEES only the proxy shells are verified, not the implementations (status `code present; implementation source unverified`). TokenManager V1 has neither its proxy nor its implementation verified (status `code present; source unverified`). Of the 27 dependency and authority records added on 2026-12-12, only AddressSet is a Four.meme contract whose running code has verified source. Several proxy shells are verified but their implementations are not. The full list of what stays unverified is in the next section.
+- Four.meme on BSC. For TokenManager2, Helper3 and TRADING_FEES only the proxy shells are verified, not the implementations (status `code present; implementation source unverified`). TokenManager V1 has neither its proxy nor its implementation verified (status `code present; source unverified`). Of the 27 dependency and authority records added on 2026-12-12, only AddressSet is a Four.meme contract whose running code has verified source. Several proxy shells are verified but their implementations are not. The full list of what stays unverified is in the next section. The zapRouter implementation that replaced the pinned one on 2026-12-12 has no verified source either (see the re-check section).
 - Flaunch Base Sepolia PoolSwap `0xB32a…5c5c` and FeeEscrow `0xF4AF…4FCa`: neither Sourcify nor Etherscan v2 has their source (status `code present; source unverified`). The Flaunch Base ERC721 is a partial Sourcify `match`, and W02 is resolved as a metadata-hash difference only (see the 2026-12-17 section).
 - The Virtuals role of the "sell order" `0xF8DD…809e`, which is a Multicall3 (W07).
 - Base Sepolia Zora: which factory is canonical (O-1).
@@ -188,7 +188,7 @@ Sourcify v2 was queried keylessly for every address (2026-12-12 05:12 UTC). Ethe
 | `0x53fc1f9299d81d5c6b1ee860b4254d114b916bb1` | Helper3 `TOKEN_SWAP` (proxy; shell Sourcify-verified) | P |
 | `0xe1ec1906889f80666451b11a59ffc0c02828e218` | `TOKEN_SWAP` implementation | U |
 | `0x5d38bc071eb460e0c8513d481a4c57c00efec697` | Trade gate's zapRouter, slot `0x191` (proxy; shell Sourcify `exact_match`) | P |
-| `0x31b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2` | zapRouter implementation | U |
+| `0x31b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2` | zapRouter implementation (superseded at block 138,900,669; see the 2026-12-17 re-check) | U |
 | `0x161dd0cfdb0aa25e2504f725655ef9b799375b71` | Owner Safe, 3 of 7, of TM2 and every Safe-owned dependency | `authority` |
 | `0x48735904455eda3aa9a0c9e43ee9999c795e30b9` | Safe, 2 of 4: AddressSet owner and TM2 `_feeRecipient` | `authority` |
 | `0x7cf6b1c47b4a199a4af6da22726c2c8bfa64a3f1` | Trade gate's treasury, slot `0x192` (Safe 1.4.1, 2 of 4, different owners) | `authority (Safe; recipient of the trade gate's OPERATOR sweep)` |
@@ -305,3 +305,52 @@ Sourcify v2 was queried keylessly for every address (2026-12-17 06:06–06:15 UT
 - Swap activity on the legacy hooks; "still live" rests on the README statement plus code and owner at the block.
 - The deployers of the Any V1_3 hook and the legacy Safe (Sourcify has no deployment record).
 - **Point in time:** owners, fee calculators, modules and the pause state can change at any block. A later adapter re-reads them live and pauses on a changed code hash (A8 / 6 Dec #4 / D1).
+
+## Re-check: zapRouter upgrade and Sourcify updates (added 2026-12-17)
+
+- **Item:** `docs-evm-addresses-recheck-1215`. Docs only. Same-model AI work, not an audit. Nothing here clears Four.meme, Uniswap v4, Zora or PancakeSwap for quotes, trading, sends or real funds. No fee amount, rate or split is recorded, and Bark's own fee stays at 0 bps.
+- **Why:** the 15 Dec queue report `res-evm-data-followups` (§D1, F2 and F9) re-checked every pinned address on Sourcify. It found one proxy upgrade after its pin, one new Sourcify `exact_match` and three Sourcify matches that the first build never recorded.
+- **Inputs:** that report (on netcup under `~/code/bark-queue/reports/2026-12-15/`, not in this repo). Every value below was read again in this item; nothing was copied from the report without a fresh read.
+- The new record and the 13 view calls have `"addedBy": "docs-evm-addresses-recheck-1215"`. Six earlier records were updated; each gained a note starting with the item id. No other record changed.
+
+### How they were read
+
+Keyless public archive JSON-RPC on `bsc.rpc.sentio.xyz`, read-only, `BARK_MAINNET_READ=1`, one request at a time about 1.1 s apart. Nothing was signed or sent. Each read names its block number:
+
+| Block (BSC 56) | Hash | Time (UTC) | What was read |
+| --- | --- | --- | --- |
+| 138,900,668 | `0xa0ba7e23801027a33137a427c2ca4f3b3117808541f96500a4bbc07752e89784` | 2026-12-12 10:47:30 | the zapRouter implementation slot (old value), owner Safe `nonce()` 172, code of the new implementation |
+| 138,900,669 | `0xc8779fa983d3bc43d65b79f2010bea66623a0c24a6bd0f90f10ebf7041b10cba` | 2026-12-12 10:47:30 | the implementation slot (new value), the `Upgraded(address)` log, the upgrade transaction, owner Safe `nonce()` 173 |
+| 139,887,141 (finalized at read time) | `0xc0e323e47f7ec337109024f51433241faeaf5c9b000a2862db9be36cefa3f75e` | 2026-12-17 14:12:41 | EIP-1967 implementation, admin and beacon slots of the proxy and of the new implementation; code hashes of the proxy and both implementations; `owner()`; owner Safe `nonce()` |
+
+Both 12 Dec blocks carry the same timestamp, because BSC blocks are sub-second. Sourcify v2 was queried keylessly on 2026-12-17 at 14:13 UTC. For each match filled in, the keccak256 of Sourcify's on-chain runtime bytecode was compared with the record's `codeHash`, and all four are equal. Code hashes were computed locally with OpenSSL 3.5 `KECCAK-256`, checked against the empty-input vector. Etherscan v2 was not used.
+
+### zapRouter upgrade (F2)
+
+- **Proxy** `0x5d38bc071eb460e0c8513d481a4c57c00efec697`, the trade gate's zapRouter (slot `0x191`). Its EIP-1967 implementation slot held `0x31b4d1c6…4eb2` at the pin (block 138,856,054) and still at block 138,900,668. From block 138,900,669 it holds `0x41e81a7c6d580c934a4d2db809c57eae3fce95e5`.
+- **Who changed it:** transaction `0xbe65b77a…5d481d55eb` calls `execTransaction` (selector `0x6a761202`) on the owner Safe `0x161dd0cf…5b71` (3 of 7). It was sent by Safe owner `0x4682a691…70cd`. The Safe's `nonce()` is 172 at block 138,900,668 and 173 at block 138,900,669. The proxy's only log in that block is `Upgraded(address)` with the new implementation.
+- **At block 139,887,141:** the implementation slot still holds the new address. The admin and beacon slots are zero. The proxy's code hash is unchanged. `owner()` is still the owner Safe. The Safe's `nonce()` is now **175**: it has run two more steps since the upgrade, and the 15 Dec report saw only the first of them. Neither step was decoded here.
+- **New implementation:** 24,281 bytes, keccak256 `0x483ed830…f3ead36`, already present one block before the upgrade. Sourcify answers 404. Its own EIP-1967 slots are zero. Status: `code present; source unverified`. As in the 15 Dec report, the rev-night-61 M3 interim rule was applied. Only the code length and its hash were taken, so what the contract does is unknown.
+- **Old implementation** `0x31b4…4eb2`: its record keeps the 2026-12-12 values and gains the note "superseded at block 138,900,669". Its code is still present with the same hash, and Sourcify still answers 404.
+- **In the JSON:** the proxy record keeps its `proxy` block as the pin at block 138,856,054. A new field, `implementationHistory` (described in `fieldNotes`), lists both implementations, oldest first, with the upgrade block, transaction and Safe step.
+- **What it means for a reader:** under the use rule above, a changed implementation pauses the venue until a reviewed update lands (A8 / 6 Dec #4 / D1). This registry entry only records the change; it is not that reviewed re-baseline. The report rates the zapRouter as fee path only (N3 in `docs/venues/evm-authority-watch.md`), not the BNB-quoted trade path; that rating was not re-checked here.
+
+### Sourcify updates (F9)
+
+| Record | Before | Now (read 2026-12-17) | Status |
+| --- | --- | --- | --- |
+| Base Uniswap v4 V4FeeAdapter `0xc53DD825…4b55` | Sourcify 404; `pinned (explorer-verified only)` | `exact_match`, matchId 61941170, verified 2026-12-13T10:40:10Z; deployer `0x2CF8e5b1…CE43`, block 48,752,283 | `pinned` (the `explorer` block is kept) |
+| Base ZoraFactory owner Safe `0x004d6611…1ab3` | `sourcify: null` | `match` (GnosisSafeProxy), matchId 1731962, verified 2025-07-24; only `cborAuxdata` differs (W02) | `authority` (unchanged) |
+| BSC PancakeSwap v2 feeToSetter Safe `0xceba6028…4a0e` | `sourcify: null` | `match` (GnosisSafeProxy), matchId 43708670, verified 2026-08-17; only `cborAuxdata` differs (W02) | `authority` (unchanged) |
+| BSC testnet CLPoolManagerOwner `0x13f818bd…f792` | `sourcify: null` | `match` (CLPoolManagerOwner), matchId 31984433, verified 2026-06-10; Sourcify lists only `immutable` | `authority` (unchanged) |
+
+- The three file gaps were matches that existed before the 9 Dec pin; the first build did not query them. Only the V4FeeAdapter match is new since the pin.
+- Each of the four records now has `verifiedAt` and the deployer fields from Sourcify's deployment record. The testnet CLPoolManagerOwner's Sourcify deployer is the EOA `0x42571B84…9399` that its `owner()` returns.
+
+### What stays unverified (this re-check)
+
+- The source and purpose of the new zapRouter implementation `0x41e81a7c…95e5`, and its deployer and deployment block.
+- What the two owner-Safe transactions after the upgrade did (its `nonce()` moved from 173 to 175). The report says the upgrade transaction also touched other contracts (F4); that was not re-read here.
+- Whether the zapRouter can affect a BNB-quoted trade (the report's N3 reading was not re-checked here).
+- Why the testnet CLPoolManagerOwner is only a partial match.
+- **Point in time:** implementations, owners and Safe nonces can change at any block. A later adapter re-reads them live and pauses on a changed code hash or implementation (A8 / 6 Dec #4 / D1).
