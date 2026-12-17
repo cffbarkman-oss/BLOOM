@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { ROUTES } from "@bark/api";
-import { BENCH_CHILD_TIMEOUT_MS, BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildFailure, percentile, seedEvent, seedLine, runSize, runSizeChild, writeSeed } from "./bench-api.mjs";
+import { BENCH_CHILD_TIMEOUT_MS, BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildFailure, loadServerStack, percentile, seedEvent, seedLine, runSize, runSizeChild, writeSeed } from "./bench-api.mjs";
 
 const BENCH_SCRIPT = fileURLToPath(new URL("./bench-api.mjs", import.meta.url));
 const JOURNAL = "events.synthetic.jsonl";
@@ -91,30 +91,33 @@ test("read API benchmark: the written journal is byte-identical across chunk flu
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("read API benchmark: only a measuring process loads the server stack", () => {
-  // Records every @bark specifier that bench-api.mjs itself resolves. The gate and
-  // the full-run parent import only constants and runSizeChild; loadServerStack
-  // (called by runSize in each size child) resolves the four packages in order.
+test("read API benchmark: only a measuring process loads the server stack", async () => {
+  // Records every specifier that bench-api.mjs itself resolves while the gate and the
+  // benchmark module are imported, as perf-budgets.mjs and the full-run parent do.
+  // Its own node: imports are the control that the hook sees this module at all.
   const probe = [
     'import { registerHooks } from "node:module";',
     "const seen = [];",
     "registerHooks({ resolve(specifier, context, next) {",
-    '  if (specifier.startsWith("@bark/") && context.parentURL?.endsWith("/scripts/bench-api.mjs")) seen.push(specifier);',
+    '  if (context.parentURL?.endsWith("/scripts/bench-api.mjs")) seen.push(specifier);',
     "  return next(specifier, context); } });",
     "await import(" + JSON.stringify(new URL("./perf-budgets.mjs", import.meta.url).href) + ");",
-    "const bench = await import(" + JSON.stringify(new URL("./bench-api.mjs", import.meta.url).href) + ");",
-    "const before = [...seen];",
-    "const stack = await bench.loadServerStack();",
-    "console.log(JSON.stringify({ before, after: seen, exports: Object.keys(stack).sort(),",
-    '  callable: Object.values(stack).every(value => typeof value === "function") }));',
+    "await import(" + JSON.stringify(new URL("./bench-api.mjs", import.meta.url).href) + ");",
+    "console.log(JSON.stringify(seen));",
   ].join("\n");
   const child = spawnSync(process.execPath, ["--input-type=module", "-e", probe],
     { encoding: "utf8", cwd: fileURLToPath(new URL(".", import.meta.url)), env: { BARK_FRONTIER_PROFILE: "test" } });
   assert.equal(child.status, 0, child.stderr);
-  assert.deepEqual(JSON.parse(child.stdout), {
-    before: [], after: ["@bark/auth", "@bark/runner", "@bark/server", "@bark/telemetry"],
-    exports: ["FileEventStore", "KeyStore", "createObservabilityMetrics", "createServer", "issueKey"], callable: true,
-  });
+  const seen = JSON.parse(child.stdout);
+  assert.ok(seen.includes("node:child_process") && seen.includes("node:fs"), "the hook saw bench-api.mjs imports");
+  assert.deepEqual(seen.filter(specifier => specifier.startsWith("@bark/")), []);
+  // A measuring process gets the packages' own exports (runSize calls this first).
+  const stack = await loadServerStack();
+  const [auth, runner, server, telemetry] = await Promise.all(
+    [import("@bark/auth"), import("@bark/runner"), import("@bark/server"), import("@bark/telemetry")]);
+  assert.deepEqual(stack, { KeyStore: auth.KeyStore, issueKey: auth.issueKey, FileEventStore: runner.FileEventStore,
+    createServer: server.createServer, createObservabilityMetrics: telemetry.createObservabilityMetrics });
+  assert.ok(Object.values(stack).every(value => typeof value === "function"));
 });
 
 test("read API benchmark traverses every measured handler with synthetic records and no socket", async t => {
