@@ -30,7 +30,7 @@ checks coverage and required sections for both locations.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 129 | @bark/compliance, @bark/i18n | - |
+| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 136 | @bark/compliance, @bark/i18n | - |
 | [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 123 | @bark/i18n | #18 |
 | [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 54 | - | - |
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 31 | @bark/frontier, @bark/solana | - |
@@ -79,7 +79,7 @@ checks coverage and required sections for both locations.
 | [@bark/pnl](../packages/pnl/README.md) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 70 | - | #17 |
 | [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 80 | - | - |
 | [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 132 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
-| [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 120 | @bark/solana | #1, #14 |
+| [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 131 | @bark/solana | #1, #14 |
 | [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 58 | @bark/solana | #1, #15 |
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4618 tests.
+**Totals:** 70 packages, 4636 tests.
 
 ## Package READMEs
 
@@ -1079,7 +1079,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/creator-vault.ts](../packages/pumpfun/src/creator-vault.ts): `CREATOR_VAULT_RENT_EXEMPT_MINIMUM`, `CREATOR_VAULT_SEED`, `CreatorVaultBalance`, `CreatorVaultRead`, `CreatorVaultReadOptions`, `deriveCreatorVaultAddress`, `readCreatorVaultBalance`.
   - From [src/curve.ts](../packages/pumpfun/src/curve.ts): `BuyQuote`, `CurveParams`, `CurveState`, `DEFAULT_CURVE_PARAMS`, `FeeBreakdown`, `SellQuote`, `completionQuoteReserves`, `feeBreakdown`, `graduationProgress`, `initialCurveState`, `invariant`, `marketCapQuote`, `maximumIn`, `minimumOut`, `quoteBuy`, `quoteBuyForTokens`, `quoteBuyWithBudget`, `quoteSell`, `splitBudget`, `spotPrice`, `spotPriceExact`, `totalCostForTokens`.
   - From [src/derive.ts](../packages/pumpfun/src/derive.ts): `deriveBondingCurveAddress`.
-  - From [src/events.ts](../packages/pumpfun/src/events.ts): `CompleteEvent`, `CreateEvent`, `EventDecodeError`, `PumpEvent`, `Shareholder`, `TRADE_EVENT_V1_BODY_LENGTH`, `TRADE_EVENT_V2_MIN_BODY_LENGTH`, `TradeEvent`, `TradeEventBase`, `TradeEventV1`, `TradeEventV2`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePumpEvent`, `decodeTradeEvent`.
+  - From [src/events.ts](../packages/pumpfun/src/events.ts): `CompleteEvent`, `CreateEvent`, `EventDecodeError`, `PostCompleteBuyEvent`, `PumpEvent`, `Shareholder`, `TRADE_EVENT_V1_BODY_LENGTH`, `TRADE_EVENT_V2_MIN_BODY_LENGTH`, `TradeEvent`, `TradeEventBase`, `TradeEventV1`, `TradeEventV2`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePostCompleteBuyEvent`, `decodePumpEvent`, `decodeTradeEvent`.
   - From [src/index-trades.ts](../packages/pumpfun/src/index-trades.ts): `IndexableTrade`, `TradeIndexError`, `toIndexableTrade`.
   - From [src/decode-transaction.ts](../packages/pumpfun/src/decode-transaction.ts): `DecodeResult`, `RpcTransactionLike`, `decodePumpfunTransaction`, `decodePumpfunTransactionDetailed`.
   - From [src/launch.ts](../packages/pumpfun/src/launch.ts): `LaunchEconomics`, `LaunchParamsError`, `previewLaunch`, `validateLaunchParams`.
