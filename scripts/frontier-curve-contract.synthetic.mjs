@@ -24,11 +24,29 @@ if (suite === "kit") {
   const p = preferred.params;
   const small = { ...p, saleInventory: 12n, maxSupply: 15n, netPoolTokens: 3n, grossPoolTokens: 3n,
     netQuoteTarget: 9n, openingPrice: rational(3n,16n), terminalPrice: rational(3n) };
-  // V1 fixes numRuns at 100. Exercise distinct deterministic batches from each root seed.
+  // Admissible F1 deductions, from the F1 allocation policy rather than from observed outputs:
+  // idealOpening (packages/frontier-curve/src/policy.ts) refuses a sale at or below the net pool,
+  // so a deduction d must keep saleInventory - d > netPoolTokens. The harness checks deductions
+  // sampled up to this bound and requires F1 to refuse those sampled above it.
+  const engine = { ...legacyAdapter(policy), maxDeduction: q => q.saleInventory - q.netPoolTokens - 1n };
+  // The edge itself, explicitly: the bound leaves one sale unit above the net pool, and one
+  // deduction past it is refused by the F1 allocation check.
+  for (const params of [small, p]) {
+    const bound = engine.maxDeduction(params);
+    assert.equal(engine.recalibrateForDeductions(params,{ poolTokens: bound }).saleInventory, params.netPoolTokens + 1n);
+    assert.throws(() => engine.recalibrateForDeductions(params,{ poolTokens: bound + 1n }),
+      error => error instanceof RangeError && error.message === "infeasible allocation");
+  }
+  // V1 fixes numRuns at 100. Exercise distinct deterministic batches from each root seed. Every
+  // batch must pass, and the harness fails any batch without a paid positive round trip. The
+  // Configuration A parameters run as well wherever v1 can encode their opening seeds.
   for (const root of seeds) for (let batch = 0; batch < samples/100; batch++) {
     const seed = (root + batch*104729) | 0;
-    assert.throws(() => runCurveProperties(legacyAdapter(policy),small,seed), error => {
-      return error instanceof Error && error.cause instanceof RangeError && error.cause.message === "infeasible allocation";
-    });
+    runCurveProperties(engine,small,seed);
+    if (policy === ConservativeIntegerPolicy) runCurveProperties(engine,p,seed);
   }
+  // Exact Configuration A seeds are fractional, and a v1 CurveState cannot hold them: the
+  // same refusal as the two exact-policy kit pins.
+  if (policy === ExactRationalPolicy) assert.throws(() => runCurveProperties(engine,p,0),
+    error => error instanceof RangeError && error.message === "v1 cannot encode fractional seeds");
 } else throw new Error("unknown conformance suite");
