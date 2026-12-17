@@ -21,6 +21,14 @@ of internal workspaces. Compile strict ESM on the repository's supported
 Node version; build and test tools are separately inventoried development
 dependencies, not runtime exceptions.
 
+## Scope
+
+This ADR limits the dependency closure: npm packages and anything that
+resolves to one (peer, optional, bundled). It does not forbid copying or
+adapting source code under a permissive licence; that is governed by
+[ADR 0015](0015-open-source-code-adoption.md). Copied code must not
+import a third-party package that is not already in the closure.
+
 ## Consequences
 
 - Keep small primitives and contracts local; new code must not quietly

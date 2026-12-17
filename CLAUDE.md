@@ -52,6 +52,7 @@ History: `docs/history/` holds the old overlays, Workflow V2 and the cutover. Hi
 - New paid services or spend need Charlie's approval with the amount. Approved today: Claude Ultra and Helius.
 - No mainnet or public deployment. Devnet, localnet and private test deploys are allowed under the devnet rule.
 - New dependencies only in a scoped PR that passes the supply-chain checks (licence, lockfile, SBOM). Recon packages keep zero runtime dependencies.
+- Open-source code (owner decision 15 Dec 2026, ADR 0015): copying source is not adding a dependency. Copy or adapt code under MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0 or 0BSD in an ordinary task PR without asking, if you read the licence file at a pinned commit, keep the notice and add the register entry (vendor NOTICE). Never copy GPL, AGPL, non-commercial or source-available code. Any other licence, or none: stop and ask Charlie.
 - Do not change global Claude settings or widen permissions beyond the task.
 
 ## Product honesty
