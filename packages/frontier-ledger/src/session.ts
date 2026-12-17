@@ -217,14 +217,16 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   }
   /** A trade leg is refused unless its creator-leg witness matches the reviewed sheet in force (rev12-w-010). */
   function accrue(e: TradeEarning) {
-    book("earning", e, "trade");
+    book("earning", structuredClone(e), "trade");
   }
   /** An exact non-trade amount, booked and reported under its own kind. A trade earning carries its witness
    * and books only through accrue, so any witness is refused here before the effect is inspected. */
   function accrueNonTradeEarning(e: NonTradeEarning) {
-    check(!("trade" in e), "trade earning on the non-trade path");
-    book("non-trade-earning", e, "non-trade");
+    const copy = structuredClone(e);
+    check(!("trade" in copy), "trade earning on the non-trade path");
+    book("non-trade-earning", copy, "non-trade");
   }
+  // book gets a private copy, read once by structuredClone: the stored payload, the check and the lots see one value.
   function book(effect: "earning" | "non-trade-earning", e: Earning, kind: Lot["kind"]) {
     // The effect kind is part of the stored payload: one physical effect never books under both kinds.
     const event = inspect(effect, e);

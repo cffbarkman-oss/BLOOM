@@ -248,4 +248,29 @@ describe("rev12-w-010 creator-leg witness and the separate non-trade path", () =
     assert.deepEqual(state.lots.map(l => [l.kind, l.earned]), [["trade", exact(4n)]]);
     assert.deepEqual(restoreHistory(p, checkpoint.bytes, checkpoint.head, now, matrix).snapshot(), state);
   });
+
+  it("an earning is read once, so a field that changes between reads cannot book an unchecked value", () => {
+    const later = sheet("later", [["service", 0n], ["creator", 50n], ["restrictedSupport", 0n], ["venueOrLp", 12n]]);
+    const witnessed: TradeEarning = { ...trade(3n, 300n, 100n, "read-once"), occurrence: 999n };
+    const fraction: NonTradeEarning = { ...nonTradeEarning(1n, 7n), ...occurrence("read-once"), occurrence: 999n };
+    const huge = { numerator: 1_000_000n, denominator: 1n };
+    // A getter gives the plain value for its first reads, then a different one, as in the review's repro.
+    const cases = [[witnessed, "creator", huge], [witnessed, "occurrence", 1500n], [fraction, "creator", huge]] as const;
+    for (const [plain, field, swapped] of cases) for (const actor of [false, true]) for (let reads = 1; reads <= 10; reads++) {
+      const session = openSimulation(reviewed(feeSheet, later), () => 2000n);
+      const handle = actor ? session.forActor(observer) : session;
+      const submit = (e: TradeEarning | NonTradeEarning) =>
+        plain === fraction ? handle.accrueNonTradeEarning(e as NonTradeEarning) : handle.accrue(e as TradeEarning);
+      let count = 0;
+      const changing = Object.defineProperty({ ...plain }, field, { enumerable: true, get: () => count++ < reads ? plain[field] : swapped });
+      const before = session.snapshot();
+      try { submit(changing); } catch { assert.deepEqual(session.snapshot(), before); }
+      // Refused with nothing recorded, or booked as one consistent reading: the plain earning is then a duplicate or books afresh.
+      submit(plain);
+      const state = session.snapshot();
+      assert.deepEqual([state.held, state.lots.map(l => [l.occurred, l.kind, l.earned])],
+        [false, [[999n, plain === fraction ? "non-trade" : "trade", plain === fraction ? exact(1n, 7n) : exact(3n)]]],
+        field + " changing after " + reads + " reads" + (actor ? " on the actor handle" : ""));
+    }
+  });
 });
