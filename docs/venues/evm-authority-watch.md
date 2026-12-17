@@ -46,7 +46,19 @@ import.
   a graduation assertion for tax tokens that holds a token-scope halt until
   reviewed, the tokens' unpublished admin surface, the `_mode` caveat and
   the claim-blacklist gap (section 8.1, "TaxToken9 tokens"). Sections 7.2,
-  7.4 and 10, test 38 and the appendix carry them as well.
+  7.4 and 10, test 38 and the appendix carry them as well. Updated on
+  2026-12-17 by queue item `spec-evm-authority-zaprouter` for findings F2,
+  F3, F6 and F7 of `reports/2026-12-15/res-evm-data-followups.md` (the data
+  follow-ups report) and finding F1 of
+  `reports/2026-12-17/res-fourmeme-owner-safe-173-174.md` (the owner-Safe
+  steps report). The zapRouter proxy that the owner Safe upgraded on
+  2026-12-12 now has its own items: `pause` (authority) on OpenFour, whose
+  trade path uses it, and `flag` on Four.meme classic, where it only routes
+  fees (sections 4.5, 4.6, 8.1 and 8.2). Each log host now also carries a
+  result-size bound: a reply at or over it is `unavailable` and is re-paged,
+  never read as complete (sections 3.1, 5.3 and 7.2). The documented
+  provider caps are recorded as sources, not as defaults (section 5.3).
+  Tests 31 and 39, section 10 and the appendix carry both.
 - **Companion spec:** `docs/venues/evm-read-adapters.md`, merged as PR #60
   (`c61a1bd0`). Type names below are taken from that spec.
 - **Review:** CRITICAL spec (authority), two reviewers. Same-model review only.
@@ -308,6 +320,42 @@ contracts. Its output is one `VenueAuthorityStatus` per venue and chain
     the decoded steps of that change all class as `flag` (sections 4.3 and
     4.6).
   - A host without log bounds is never sent `eth_getLogs`.
+  - **Result-size bound (F6 and F7 of
+    `reports/2026-12-15/res-evm-data-followups.md`).** Providers cap the
+    size of an `eth_getLogs` reply, and their documents do not always say
+    what a reply at the cap looks like. dRPC's free tier caps a reply at
+    10,000 log entries, and its page does not say whether such a reply is an
+    error or is cut short (F6). A reply cut short at a provider's cap looks
+    like a complete one. Read as complete, it would turn missing events
+    into "no more events", which VISION rules out. Each log host's bounds
+    therefore also carry `maxResultLogs` and `maxResponseBytes` (section
+    7.2), and:
+    - A reply that holds `maxResultLogs` entries or more, or whose body
+      reaches `maxResponseBytes`, is `unavailable` for its whole range. It
+      is never complete and never "no more events". The watcher stops
+      reading a body when it reaches `maxResponseBytes` and parses none of
+      what it read.
+    - Such a range is re-paged with a smaller range: it is split into two
+      halves, and each half is sent as its own query to the same host. The
+      range is complete only when every part of it came back under both
+      bounds, and the parts cover the range exactly once. A one-block range
+      that is still at or over a bound cannot be split further: that block
+      is `unavailable` on that host (for P-8, the step is undecodable,
+      section 4.6, case 3). Re-paging stays inside the batch bounds and the
+      state window below; a range not finished in time leaves the sweep
+      incomplete (section 5.4).
+    - An error reply (for example Chainstack's documented
+      `-32602 Block range limit exceeded`) stays a failed read:
+      `unavailable`, never `[]`.
+    - The canary query above passes only when its reply is non-empty and
+      is under both bounds.
+    - The item that qualifies a log host sets both bounds, and each baseline
+      PR measures them again. Each bound is at or below the largest reply
+      that item measured complete against the archive reference, and at or
+      below the host's documented cap where the provider publishes one. So a
+      reply cut short at the host's real cap holds at least the bound, and
+      it is caught. A documented cap is a ceiling for the bound, never its
+      value; the documented caps of section 5.3 are sources, not defaults.
 - **Bounded batches (probe review R3).** JSON-RPC batching is allowed only
   within the per-endpoint bounds of section 5.3: at most `maxBatchSize` calls
   per batch (default 10) and at least `minBatchSpacingMs` between two batches
@@ -723,7 +771,16 @@ points at it, and Safe transaction #168 (2026-12-03, block 137,149,884) set
 OpenFour FeeRouter to the same gate with `0xffb9a536`
 (`res-fourmeme-safe-nonce-history` section 3 and SN1). Both baselines list
 the gate's items (sections 8.1 and 8.2), so a change to the gate's slots,
-code or owner pauses both venues.
+code or owner pauses both venues. Both baselines also list the zapRouter
+proxy `0x5d38…c697`, with different classes. On OpenFour its items are
+`pause` (authority), because OpenFour's trade path swaps users' BNB through
+it. On Four.meme classic the same items are `flag`, because there it
+routes fees only (N3), not trades. Each venue takes the class of its own
+item: a change of the zapRouter's slots, code or owner pauses OpenFour and
+flags Four.meme classic. An owner-Safe step that calls the zapRouter
+still pauses both venues through the shared Safe (section 4.6), because it
+is a watched contract (sections 8.1 and 8.2; F1 of
+`reports/2026-12-17/res-fourmeme-owner-safe-173-174.md`).
 
 Virtuals on Base is one venue for this rule (Virtuals map VA-10). Its eight
 proxies and their eight ProxyAdmins, the two migrator contracts, the token
@@ -776,7 +833,13 @@ review X4). Rule P-8 closes that gap:
   and the other hard-wired dependency contracts, the libraries, the lockers,
   AddressSet and the two Safe-upgraded proxies of SN5 (`0x7043…3a17` and
   `0x1956…cfe7`) of section 8.1, not only the four proxies the probe listed,
-  and each P-8 Safe itself. A pinned delegate target is not a watched
+  and each P-8 Safe itself. It also includes the zapRouter proxy
+  `0x5d38…c697` (sections 8.1 and 8.2). Without its items, the owner
+  Safe's `upgradeTo` call on it of 2026-12-12 would have been a decoded call
+  to no watched contract, so a `flag` if sent alone (the owner-Safe steps
+  report, section 3). With them, such a step pauses both venues as
+  `authority`, because the zapRouter is an OpenFour proxy and is never in
+  `plainUpgradeProxies`. A pinned delegate target is not a watched
   contract; the calls made through it are judged by their own targets.
 - **Undecodable (a structural test).** A step is undecodable when any of
   these holds:
@@ -1264,7 +1327,7 @@ PR. Proposed defaults, to be confirmed by the implementing item's review:
 | `maxBatchSize` (per host) | 10 | 10 | Calls per JSON-RPC batch. The official BSC endpoint refused 44 and passed 10 (probe review R3). |
 | `minBatchSpacingMs` (per host) | 1,100 | 1,100 | Minimum time between two batches to one host (probe review R3). |
 | `stateWindowSeconds` (per host) | measured per host; the official endpoint kept a pinned block's state for only about one minute (probe review 2 RV3) | measured per host; must reach the `finalized` block (about 20 minutes behind the head) for the host to serve finalized sweeps | Oldest block age, from its timestamp, whose state the host serves. Measured with a canary read by the implementing item and by each baseline PR (section 3.1). |
-| `logs` (per host; absent means the host is never sent `eth_getLogs`) | measured per log host; PublicNode BSC accepted a range of 10,000 blocks, served about 336k blocks and answered `[]` beyond (L1; `reports/2026-12-09/res-evm-free-log-sources.md` section A1) | measured per log host; PublicNode Base answered correctly to at least 12M blocks back and failed with a 403 at 15M (the same report, section A2; between the two it is unmeasured) | Verified log window in blocks behind the head, largest accepted block range, and the canary filter run before any `[]` is used (section 3.1). Set by the item that qualifies the log source and re-measured by each baseline PR. |
+| `logs` (per host; absent means the host is never sent `eth_getLogs`) | measured per log host; PublicNode BSC accepted a range of 10,000 blocks, served about 336k blocks and answered `[]` beyond (L1; `reports/2026-12-09/res-evm-free-log-sources.md` section A1) | measured per log host; PublicNode Base answered correctly to at least 12M blocks back and failed with a 403 at 15M (the same report, section A2; between the two it is unmeasured) | Verified log window in blocks behind the head, largest accepted block range, the result-size bounds `maxResultLogs` and `maxResponseBytes` (a reply at or over either is `unavailable` and is re-paged, F6 and F7), and the canary filter run before any `[]` is used (section 3.1). Set by the item that qualifies the log source and re-measured by each baseline PR. No result cap has been measured yet on any keyless host; the documented caps below are ceilings, not values. |
 | `terms` (per host) | `legal-confirmed` with the legal answer it rests on, or `research-only` | as for BSC | Section 3.1 (K8, M9, B9; rev-night-61 L5). A baseline with any `research-only` host is a qualification baseline: it runs internally only, and on every user-facing surface the venue is `unknown` (`no-baseline`). |
 
 When either age bound is exceeded, the status is `unavailable` with reason
@@ -1272,6 +1335,44 @@ When either age bound is exceeded, the status is `unavailable` with reason
 complete finalized sweep that matches the baseline returns the venue to
 `observed`. A trade path additionally needs the quote-time check
 (section 4.4), whatever the sweep age.
+
+**Documented `eth_getLogs` caps (sources, not defaults; F7).** The table
+records what each provider's own pages said when the data follow-ups
+report read them on 2026-12-15 (its Table A). These are the providers'
+statements, not measurements, and no row sets a bound or lists a host:
+
+| Provider | Block-range cap | Result cap | Source (path as the report gives it, read 2026-12-15) |
+| --- | --- | --- | --- |
+| QuickNode | free trial 5 blocks; paid plans 10,000 | not stated | quicknode.com/docs/{ethereum,bnb-smart-chain,base}/eth_getLogs |
+| Alchemy | Free 10 blocks; PAYG and Enterprise unlimited for Ethereum, Base and BNB, among others | 150 MB per response | alchemy.com/docs/chains/ethereum/ethereum-api-endpoints/eth-get-logs |
+| Chainstack | Developer 100; Growth, Pro, Business, Enterprise and PAYG 10,000 (100,000 with a filter, Ethereum Mainnet only); a wider range errors with `-32602 Block range limit exceeded` | not stated | docs.chainstack.com/docs/limits ("EVM Range limits") |
+| Ankr | Public 1,000; Freemium 3,000 (BNB Smart Chain Freemium temporarily 1,000); Premium 10,000 | 200,000 logs per response, all tiers | ankr.com/docs/rpc-service/service-plans/ (page dated 8 Dec 2026) |
+| dRPC | paid: not documented; free: 100 blocks measured on `base.drpc.org` (`reports/2026-12-09/res-evm-free-log-sources.md` section A2) | free tier 10,000 entries; whether a reply at the cap errors or is cut short is not documented (F6) | drpc.org/docs/howitworks/ratelimiting |
+| NodeReal (MegaNode) | not found in the pages read | not found | docs.nodereal.io/docs/compute-units-cus |
+| Etherscan v2 (`logs` module) | not applicable: it pages by `page` and `offset`; chains 56, 97, 8453 and 84532 are paid tier only | not stated (unverified) | docs.etherscan.io/api-reference/endpoint/getlogs-address-topics.md |
+
+How the table is used:
+
+- A documented cap is a ceiling for a host's bound (section 3.1), never
+  its value. The bound itself comes from the qualifying item's
+  measurement. A baseline whose `maxResultLogs` or `maxResponseBytes` is
+  above the matching documented cap of its host is refused (section 7.2).
+- "Not stated", "not documented" and "not found" mean unknown, never
+  unlimited. Such a host's bounds rest on measurement alone.
+- No provider in the table is a listed host. Most need a key or a
+  sign-up, and K8 allows neither. A keyless tier (Ankr's public one,
+  dRPC's free one) is listed only like any other host: with measured bounds,
+  a canary and a terms record (section 3.1).
+- Keyless hosts already measured for range (PublicNode, Sentio, Tenderly,
+  Pocket; `reports/2026-12-09/res-evm-free-log-sources.md` section A) have
+  no documented result cap in that report, and none is measured yet.
+- A byte bound is needed even on a host that never cuts a reply short:
+  the testnet soak saw a 42 MB unfiltered page
+  (`reports/2026-12-12/res-evm-testnet-read-soak.md` S6, as F7 cites it).
+- Provider pages change: Alchemy's `eth_getLogs` price moved between 9
+  and 15 Dec (the same report, Table B). Each baseline PR re-reads the
+  page of every documented cap it relies on and records the read date
+  (section 7.2).
 
 ### 5.4 Incomplete sweeps
 
@@ -1726,6 +1827,19 @@ interface CoverageGap {
 interface LogBounds {                  // section 3.1 (res-evm-free-log-sources L1)
   readonly windowBlocks: bigint;       // verified log window behind the head; a block outside it is "unavailable"
   readonly maxRangeBlocks: bigint;     // largest eth_getLogs block range the host accepted
+  readonly maxResultLogs: number;      // section 3.1 (F6, F7): a reply with this many log entries or more is
+                                       // "unavailable" for its whole range and is re-paged in halves, never complete;
+                                       // > 0, at most the largest reply measured complete and at most
+                                       // documentedCaps.resultLogs where that is non-null
+  readonly maxResponseBytes: number;   // the same rule for the reply body: reading stops at this size and nothing
+                                       // read is parsed; > 0, at most the largest body measured complete and at most
+                                       // documentedCaps.responseBytes where that is non-null
+  readonly documentedCaps: {           // section 5.3: what the provider's own page states; a source, never a default
+    readonly resultLogs: number | null;    // null: not stated, not documented or not found (unknown, never unlimited)
+    readonly responseBytes: number | null; // as above
+    readonly source: string;           // the page, as host and path only, no query string
+    readonly readOn: string;           // date the baseline PR read the page (ISO 8601)
+  } | null;                            // null: the host's provider publishes no page with caps
   readonly canary: {                   // run in the same sweep before any `[]` from this host is used
     readonly address: EvmAddress;      // a contract that logs in practically every block (e.g. the wrapped native token)
     readonly topic0: Hex;
@@ -2145,6 +2259,21 @@ behaviour, it says so:
   false in the review's run. The review infers that fees in a quote that is
   not on the whitelist go to this contract; it saw a zero balance and no user
   curve funds flowing through it.
+- **ZapRouter** `0x5d38…c697`, the address in the gate's slot `0x191`. It
+  is an OpenFour proxy owned by the owner Safe, and section 8.2 gives its
+  facts and its `pause` items. For Four.meme classic it is on no known
+  trade path: TM2 calls the gate only for ERC20-quoted tokens, and the gate
+  reaches the zapRouter only in its self-call fee swap `42e46342` (N3). The
+  owner-Safe steps report (section 4) also searched the runtime code of TM1,
+  TM2, Helper3, TOKEN_SWAP, TM2's libraries A to D, TRADING_FEES and the
+  trade-path proxy, with their implementations, for the zapRouter's 20-byte
+  address. None holds it as a constant. Storage was not searched, so an
+  address held in storage is not ruled out. So on Four.meme classic its
+  own items are `flag`, below the default class of section 4.2, with this
+  reason. That lowering covers its slots, code hashes and `owner()` only.
+  An owner-Safe step that calls the zapRouter pauses Four.meme classic
+  through P-8 (sections 4.5 and 4.6), as a step that calls any watched
+  contract does.
 - **Halt registry** `0xbf7b46eb…37ef` (TM2 getter `7cc6b9f9()`,
   implementation `0xc83bfc24…e148`), an ERC1967 proxy owned by the owner Safe.
   Every TM2 buy and sell calls `isHalted(creatorId)` (`0x5eefcead`) on it,
@@ -2240,6 +2369,7 @@ watched value changes.
 | Trade gate `0x0e562459…018f`: `hasRole(OPERATOR, 0x5c2356f0…5e2a)` (role id pinned by the baseline PR) | pause (authority) | Safe transaction #168 granted it (`res-fourmeme-safe-nonce-history` Appendix A row 168, SN1; what an OPERATOR can do on the gate is unread); the gate can block ERC20-quoted trades by reverting (bytecode review R2). Shared with OpenFour (section 8.2) |
 | Trade gate `0x0e562459…018f`: `eth_call` of `9c7de05e(quote)` with `from` set to TM2, for each ERC20 quote asset the baseline pins (the first baseline PR pins the read and the quote assets in use; until then a coverage gap, and no ERC20-quoted curve token gets an executable preview) | halt (scope: quote asset; `haltWhen: "reverts"`; read directly in every finalized and early-warning sweep and at every quote of a token with that quote asset, section 4.1) | the fix5 round-1 review; Money 3 (A) of 10 Dec (a halt check at every quote); bytecode review R2: the gate stops ERC20-quoted buys and sells only by reverting, with no event. "Trade gate revert path", below |
 | Trade gate `0x0e562459…018f`: `treasury` (slot `0x192`) and `zapRouter` (slot `0x191`), each read with `eth_getStorageAt`; the true or false answer of `9c7de05e(quote)` for each pinned quote asset (its entry in the whitelist map, slot `0x194`) | flag | bytecode review 2 N3 and F-z; rev-night-61 L4: they change where fees go, not whether a trade succeeds (N3). An owner-Safe transaction that edits them targets the gate, so it also pauses through P-8 |
+| ZapRouter proxy `0x5d38…c697` (the address in the gate's slot `0x191`): implementation, admin and beacon slots; code hash of proxy and implementation; `owner()`; the same items as section 8.2 lists for OpenFour | flag (lowered from the section 4.2 default with the reason in the "ZapRouter" entry above) | F2 and F3 of `reports/2026-12-15/res-evm-data-followups.md`: the owner Safe upgraded it at block 138,900,669 and no item saw the change, because the gate's pointer stayed the same. Fee path only on Four.meme classic (N3; the owner-Safe steps report, section 4). On OpenFour the same items are `pause` (authority), section 8.2 |
 | Halt registry `0xbf7b46eb…37ef` and dependency proxy `0x09b44a63…ef13`: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` (`0x09b4` labelled "use unverified") | pause | BC-P9 (BC3); for the halt registry also bytecode review R1 (P-11) |
 | Halt registry: `hasRole` of OPERATOR and of DEPLOYER for the deployer EOA `0xe096774f…f603`; the role admin of both roles (role ids pinned by the baseline PR; if the contract has no role-admin getter, a coverage gap, never a pass) | pause (authority) | bytecode review R1 (P-11): that EOA can halt buys and sells alone |
 | `hasRole` of OPERATOR and of DEPLOYER for `0xe096774f…f603` on `0x09b44a63…ef13`; `hasRole` of OPERATOR for it on TRADING_FEES | pause (authority) | bytecode review R5 (effect of the roles unverified) |
@@ -2787,6 +2917,52 @@ baseline PR names the getter from the published interfaces, or the slot as a
 simulation shows it; if it cannot, the pointer is listed as a coverage gap,
 never as a pass.
 
+**ZapRouter** (F1 of `reports/2026-12-17/res-fourmeme-owner-safe-173-174.md`,
+the owner-Safe steps report; F2 and F3 of
+`reports/2026-12-15/res-evm-data-followups.md`, the data follow-ups report).
+These are the reports' readings. The OpenFour baseline PR reads every value
+again at a finalized block, as for the contracts above:
+
+- Proxy `0x5d38bc071eb460e0c8513d481a4c57c00efec697`. Core's `zapRouter()`
+  (published `IOpenFourCore.sol:148`) and the trade gate's slot `0x191` both
+  returned it at the finalized block 139,822,830 (2026-12-17). It is an
+  EIP-1967 proxy with 209 bytes of runtime, the code hash of OpenFour's
+  common UUPS proxy (`0x124781bc…5f3cb53f8`). Its admin and beacon slots
+  read zero, and its `owner()` is the owner Safe (the owner-Safe steps
+  report, section 2.4).
+- The owner Safe upgraded it on 2026-12-12 at 10:47:30 UTC, block
+  138,900,669, in Safe step 172 to 173 (tx `0xbe65b77a…5d481d55eb`, the
+  first of seven calls in one multiSend). The implementation went from
+  `0x31b4d1c6…4eb2` to `0x41e81a7c6d580c934a4d2db809c57eae3fce95e5`:
+  24,281 bytes, keccak256 `0x483ed830…f3ead36`, with no source on Sourcify
+  or Etherscan (data follow-ups F2). The gate's slot `0x191` did not
+  change, so no item of this spec saw the upgrade itself. Only the owner
+  Safe's `nonce()` item did, as a step that no decode source can decode yet
+  (data follow-ups F3). Had a qualified decode source been live, and had the
+  step held only that call, it would have been a decoded step with no
+  watched target, so only a `flag` (the owner-Safe steps report, section 3).
+- It is on OpenFour's trade path according to the published integration
+  guide (`four-meme-community/openfour-docs` at `079a45e9`,
+  `docs/integration-guide.md:694-699`, `:786-792` and `:635`). A buy paid in
+  BNB, or a sell settled in BNB, of a token whose quote asset is not WBNB
+  swaps through it inside Core. After migration, wallets and aggregators
+  route through it directly. Data follow-ups F3 read it as fee path only
+  (N3); that holds for Four.meme classic (section 8.1), not for OpenFour.
+  The trade-path claim rests on the docs alone: no simulation against the
+  deployed Core was run (the owner-Safe steps report, sections 4 and 6).
+  A simulation that showed otherwise would not lower these items by
+  itself; only a reviewed change of this section does.
+- So its items here are `pause` (authority). It is an OpenFour proxy, so
+  it is never in `plainUpgradeProxies` (rev-night-61 M3), and no
+  upgrade-only Safe step can make a change of it an `upgrade` pause
+  (section 4.8). Its items are standard reads (EIP-1967 slots, keccak256 code
+  hashes, `owner()`). Under the reading rule above, nothing reads, lists the
+  selectors of or decompiles the zapRouter's implementations.
+- `addresses.json` still pins the old implementation (data follow-ups F2).
+  Fixing that record is queue item `docs-evm-addresses-recheck-1215`, not
+  this spec. The baseline pins whatever implementation the slot holds at
+  its own finalized block.
+
 | Items | Class | Reason |
 | --- | --- | --- |
 | For Registry, Core and FeeRouter: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` | pause | as P-1, P-2, P-3 (K3) |
@@ -2794,16 +2970,20 @@ never as a pass.
 | FeeRouter trade-gate pointer (set by `0xffb9a536`; the getter from the published interfaces, or the slot a simulation shows, named by the OpenFour baseline PR; a wiring getter or slot) | pause (authority) | wiring: Safe transaction #168 pointed it at the trade gate (SN1); a change points FeeRouter at a contract the baseline does not watch (what FeeRouter does with the gate is unread) |
 | Trade gate proxy `0x0e562459…018f`, the same items as section 8.1: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` | pause | shared with Four.meme classic (section 4.5); Safe transaction #168 and SN1; BC-P8 |
 | Trade gate `0x0e562459…018f`: `hasRole(OPERATOR, 0x5c2356f0…5e2a)`, the same item as section 8.1 | pause (authority) | Safe transaction #168 granted it (SN1; what an OPERATOR can do on the gate is unread); the gate can block ERC20-quoted trades by reverting (bytecode review R2) |
+| ZapRouter proxy `0x5d38…c697`: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` | pause (authority) | owner-Safe steps report F1: on OpenFour's trade path for BNB buys and sells of tokens not quoted in WBNB, and after migration (above); data follow-ups F2 and F3: upgraded at block 138,900,669 with no item of its own. Never in `plainUpgradeProxies` (rev-night-61 M3), so every change is `authority`; an admin or beacon slot that leaves zero is `authority` too (section 4.8). Four.meme classic lists the same items as `flag` (section 8.1, N3) |
+| Core `zapRouter()` (published `IOpenFourCore.sol:148`; a wiring getter) | pause (authority) | wiring (section 4.2): Core swaps users' BNB through the contract it names. A change points Core at a contract the baseline does not watch, even while the gate's slot `0x191` keeps the old address |
 | Registry entries that name Core and Tools | pause | wiring (integrators read Core and Tools from the Registry) |
 | Core's configured signer, through a getter of the published `contracts/interfaces/` | flag | token creation gate: the creation payload is signed by the Core-configured signer (`res-openfour-terms` sections 1 and 4). The pre-trade `cfg.paused` flag is not a venue-wide item: it is the per-token `paused` flag, read per token (below; rev-night-61 L10) |
 | FeeRouter `rebate()`, treasury and fee-config getters (partner share, protocol fee) | flag | fee disclosure; the protocol fee rate is unverified, so "unknown", never 0 (fee pick 5) |
 
-Addresses to be verified (not read by any report yet; never invented): Tools,
-ZapRouter, and the Core vault path that holds quote and token assets. Until
-the OpenFour baseline PR reads them, each is a coverage gap, and the venue
-stays `unknown` (`no-baseline`) anyway. OpenFour also carries section 8.1's
-trade-gate coverage gap: other OPERATOR holders on the trade gate, and the
-gate's configuration (unread).
+Addresses to be verified (not read by any report yet; never invented): Tools
+and the Core vault path that holds quote and token assets. Until the
+OpenFour baseline PR reads them, each is a coverage gap, and the venue stays
+`unknown` (`no-baseline`) anyway. The zapRouter has been read (above); what
+its new implementation does is unknown, because it has no source and M3
+forbids reading its code. That stays a listed coverage gap. OpenFour also
+carries section 8.1's trade-gate coverage gap: other OPERATOR holders on
+the trade gate, and the gate's configuration (unread).
 
 The gate's revert path (the fix5 round-1 review). Section 8.1's direct read
 repeats TM2's own call to the gate. How FeeRouter calls the gate is unread,
@@ -3782,6 +3962,35 @@ a transaction to any public network.
     clears a pause, resolves a provisional pause or turns a step into a flag.
     (e) A host without log bounds is never sent `eth_getLogs` (asserted on the
     recorded calls).
+    Result-size bound (section 3.1; F6 and F7 of
+    `reports/2026-12-15/res-evm-data-followups.md`), with a fixture
+    `maxResultLogs` of 10,000 and a fixture `maxResponseBytes`:
+    (f) A reply with exactly 10,000 entries is `unavailable` for its range,
+        never complete. The recorded calls then show two queries to the same
+        host whose ranges cover the first range exactly once. When both
+        come back under both bounds, their union is used. A reply with 9,999
+        entries is used as complete, and nothing is re-paged.
+    (g) A stub host that cuts every reply at 10,000 entries with no error
+        (the dRPC free-tier shape, F6): no range whose true count is
+        10,000 or more is ever read as complete, at any split depth.
+    (h) A reply body that reaches `maxResponseBytes`: the stub records that
+        the watcher stopped reading at the bound, nothing of it is parsed,
+        and the range is `unavailable` and re-paged. A body one byte under
+        the bound is parsed.
+    (i) A one-block range still at or over a bound: that block is
+        `unavailable` on that host. For P-8, the step is undecodable and
+        pauses as `authority`. A sweep whose re-paging cannot finish inside
+        the state window is incomplete, and it is never `observed`.
+    (j) A canary reply at or over a bound does not pass: every `[]` from
+        that host in that sweep is `unavailable`.
+    (k) An error reply such as `-32602 Block range limit exceeded` is a
+        failed read, never `[]`, and never a reason to send a wider range.
+    (l) The loader refuses a log host whose `maxResultLogs` or
+        `maxResponseBytes` is missing or zero, or above the matching
+        `documentedCaps` value where that is non-null (for example
+        `maxResultLogs` of 200,001 with an Ankr-style documented 200,000).
+        A null `documentedCaps` value is accepted, and the bound then rests
+        on measurement alone.
 32. **P-8 cursor and restart (section 4.6).** Every baseline's P-8 nonce item
     has class `pause` and kind `authority` (asserted). (a) The watcher stops
     with the owner Safe's cursor at nonce N; the Safe executes step N+1 while
@@ -4013,6 +4222,45 @@ a transaction to any public network.
     (j) The loader refuses a baseline with a `taxTokenTemplates` entry
         missing from `tokenCodeTemplates`, and one whose `taxTokenTemplates`
         is non-empty while `lifecycle.graduationAssertion` is null.
+39. **ZapRouter (sections 4.5, 4.6, 8.1 and 8.2; F1 of
+    `reports/2026-12-17/res-fourmeme-owner-safe-173-174.md`; F2 and F3 of
+    `reports/2026-12-15/res-evm-data-followups.md`).** Fixture Four.meme
+    classic and OpenFour baselines share the owner Safe. Each lists the
+    zapRouter proxy's items: OpenFour as `pause` (authority) with Core's
+    `zapRouter()`, Four.meme classic as `flag`.
+    (a) The 12 Dec upgrade alone: one decoded owner-Safe step whose only
+        call is `upgradeTo` (`0x3659cfe6`) on the zapRouter, sent directly
+        or as the only inner call of the pinned `MultiSendCallOnly`. The
+        implementation slot moves to the new address in that block, while
+        the gate's slot `0x191` and Core's `zapRouter()` are unchanged.
+        OpenFour pauses and latches as `authority`, never `upgrade`, with
+        display reads refused. Four.meme classic pauses with the same kind
+        through the shared Safe. The step is never a `flag`.
+    (b) The same step and chain data with fixture baselines that lack the
+        zapRouter items: the step is decoded with no watched target and is
+        a `flag` (the owner-Safe steps report, section 3). The test asserts
+        both results, so it fails if the zapRouter items are dropped.
+    (c) The zapRouter's implementation slot changes while the owner Safe's
+        nonce equals its cursor: OpenFour gets an `authority` pause, and
+        Four.meme classic stays `observed` with a flag.
+    (d) Each of these, alone: its admin or its beacon slot leaves zero, its
+        `owner()` changes, or its implementation's code hash changes at an
+        unchanged address. Each gives OpenFour an `authority` pause and
+        Four.meme classic a flag.
+    (e) Core's `zapRouter()` returns another address while the gate's slot
+        `0x191` keeps the old one: OpenFour gets an `authority` pause;
+        Four.meme classic stays `observed` with no flag.
+    (f) The gate's slot `0x191` changes while the owner Safe's nonce equals
+        its cursor: Four.meme classic stays `observed` with a flag, as in
+        test 29 (p). The gate pointer's N3 rating is unchanged.
+    (g) The loader refuses a fixture baseline that lists the zapRouter proxy
+        in `plainUpgradeProxies`, as it does for any OpenFour proxy (test
+        24 (l)). It also refuses one that gives any zapRouter item on
+        OpenFour a class other than `pause`.
+    (h) In one sweep of either venue, the recorded calls to the zapRouter
+        are exactly its items' reads: three slot reads, two `eth_getCode`
+        reads for the code-hash items, and `owner()`. Each `eth_getCode`
+        record holds only the keccak256 hash (rev-night-61 M3).
 
 ## 10. Dependencies and open points
 
@@ -4031,7 +4279,8 @@ a transaction to any public network.
 | TM2 per-token status getter or slot; TM1 per-token status read; how TM2 derives a token's creator id, and the creator ids in use; the lifecycle reads of the graduating state, the funded-pool read among them; the trade gate's revert read and the ERC20 quote assets in use (section 8.1) | Any executable preview for a Four.meme curve token; the direct creator-id halt reads; the hand-over of a graduated token to its pair; any executable preview for an ERC20-quoted curve token | Unverified. The first baseline PR names TM2's getter or slot, from the pinned bytecode or by a state-override simulation, or lists it as a coverage gap; until it is named, no TM2 curve token gets an executable preview. TM1's per-token setter `a34aa3d2` is unread; no TM1 curve token gets an executable preview until a TM1 status read is named. The first baseline PR also names the creator-id derivation (library B, bytecode review 2 N1) and pins the ids in use; a token whose creator id cannot be derived or is not pinned gets no quote. For the graduating state (L7), no report shows which direct read turns at `TradeStop`, that `liquidityAdded` turns in the transaction that emits `LiquidityAdded`, or which read shows the pool a graduation funded: the first baseline PR shows all three and names the reads in the baseline's `lifecycle` record, or lists the gaps; with the first gap listed no TM2 curve token gets an executable preview, and with the funded-pool gap listed no token is reported graduated. For the trade gate (the fix5 round-1 review), the first baseline PR pins the `9c7de05e(quote)` read with `from` set to TM2 and the ERC20 quote assets in use; until then no ERC20-quoted curve token gets an executable preview. |
 | TaxToken9 per-token reads (section 8.1, "TaxToken9 tokens"; `reports/2026-12-15/res-evm-goplus-tax-conduct.md` C2 and C3) | The graduation assertion; handing a graduated tax token to its pair | For the first baseline PR. It pins the clone template in `tokenCodeTemplates` and in `taxTokenTemplates`, and it pins the target's code hash. It re-derives the three getters from the pinned template bytecode. It confirms the expected `_mode()` and `migratedPools(pair)` values on a recorded graduation, because the report did not read them on a graduated token; if they differ, every graduated tax token halts until a reviewed change of section 8.1. What `postMigrate` does, what `_mode` 1 restricts, and whether a claim blacklist exists stay unverified and listed as coverage gaps. |
 | Full addresses of the SN5 proxies `0x7043…3a17` and `0x1956…cfe7` (section 8.1) | Their watch items | The Safe history gives only short forms. The first baseline PR reads them read-only from Safe transactions #80, #128 and #169; never completed by guessing. |
-| OpenFour authority probe (upgrade and withdraw simulations; Tools, ZapRouter and vault addresses; through code hashes, the published interfaces and simulation only, rev-night-61 M3) | The OpenFour baseline and disclosure (sections 6.2b, 8.2) | Not queued. |
+| OpenFour authority probe (upgrade and withdraw simulations; Tools and vault addresses; through code hashes, the published interfaces and simulation only, rev-night-61 M3) | The OpenFour baseline and disclosure (sections 6.2b, 8.2) | Not queued. The zapRouter's address, slots, code hashes and owner are now read (the owner-Safe steps report, section 2.4; section 8.2). |
+| `res-evm-data-followups` (`reports/2026-12-15/res-evm-data-followups.md`) and `res-fourmeme-owner-safe-173-174` (`reports/2026-12-17/res-fourmeme-owner-safe-173-174.md`) | The zapRouter items (sections 4.5, 4.6, 8.1, 8.2); the result-size bound and the documented caps (sections 3.1, 5.3, 7.2) | Reports done 2026-12-15 and 2026-12-17. Applied by queue item `spec-evm-authority-zaprouter`: data follow-ups F2, F3, F6 and F7, and owner-Safe steps F1, in the sections named, tests 31 (f) to (l) and 39. Not applied here, and why: data follow-ups F1 (a Sourcify 404 is no verdict) feeds `docs/bark/engineering/multichain/evm-source-states.md`; F2's record fix, and F9, are queue item `docs-evm-addresses-recheck-1215`; F4 (the other calls of Safe steps 173 and 174) is what the owner-Safe steps report decodes, and its F2 below carries it; F5, F8 and F10 are not authority-watch rules. Owner-Safe steps F2 (the Registry's upserts emit no event; module beacons and presets unwatched) is proposed as `spec-evm-authority-openfour-modules` and needs its own item. Its F3 (the WAIT preset's fee override of 0) changes no rule here: fee reads stay "unknown", never 0 (fee pick 5). Its F4 and F5 are file-only (scores 4 and 2). Open: whether OpenFour's deployed Core really swaps through the zapRouter (docs only, no simulation; proposed `res-openfour-zaprouter-sim`); the result caps of every keyless host, which the item that qualifies a log host measures. |
 | rev-night-61 M3: OpenFour's AGENTS.md line 31 forbids the bytecode reading this spec required for OpenFour | The OpenFour baseline, its re-baselines, tests 18 and 24 (l) | Settled 10 Dec ("Settled without you" in the doc "Bark owner decisions: 10 Dec"); legal question pending (BLOOM item `legal-03`, for the B9 pack). Interim rule applied (sections 4.6, 4.7, 5.2, 8.2): code hashes, the published interfaces and simulation only; OpenFour never in `plainUpgradeProxies`; a code-hash diff plus re-simulation instead of the selector diff. Only a reviewed change of this spec, after the legal answer, can relax it. |
 | Authority probes for Clanker v5, Uniswap v4, PancakeSwap v2 and Infinity, Aerodrome | Their baselines and pinned disclosures (section 6.3) | Not queued. For Aerodrome, the holder read is done (the Base follow-ups report, section 2.1; draft baseline in section 8.3a); the probe still has to pass review before the baseline PR. |
 | Q-AE1: P-8 and the Aerodrome Safe's routine fee calls (section 8.3a) | A usable Aerodrome baseline | **Open, for the Aerodrome baseline PR** (an engineering point, not an owner question). The Safe's nonce was 2,754 at block 70,566,925, so it executes often; how often was not measured. Its fee calls (`setCustomFee`, `setFee`, module parameter setters) target the factories and modules, which are watched contracts. Section 4.6 pauses on any decoded step that targets a watched contract, whatever the selector, so as written each routine fee change would latch an `authority` pause on the whole venue. The baseline PR measures the Safe's step rate and target mix and proposes a reviewed rule (for example, fully decoded fee-setter steps as `flag` with re-disclosure). Until a reviewed change of section 4.6 says otherwise, the stricter rule holds. |
@@ -4147,6 +4396,9 @@ closed by this document.
 | C1 (no Four.meme admin action is a Bark conduct ground; `halt` and the WHITE_LIST edits emit no event at all) | GoPlus tax and conduct report, `reports/2026-12-15/res-evm-goplus-tax-conduct.md` section 2.1 | No change: those levers are already `halt`, `pause` (authority) and `flag` items, and each is read directly (sections 4.1, 8.1) |
 | C2 (TaxToken9's per-token admin surface and graduation state are not watched) | GoPlus tax and conduct report, sections 2.1 and 5 | Sections 4.1 (the held token-scope exception), 5.4, 7.2 (`taxTokenTemplates`, `reviewedTokenStates`, `graduationAssertion`), 7.4 (`clears`), 8.1 ("TaxToken9 tokens": template implementation, unpublished surface, graduation assertion; two table rows; coverage gaps), 10, test 38 (a) to (g), (i), (j) |
 | C3 (`_mode` 1 did not block transfers in simulation, against the tax guide) | GoPlus tax and conduct report, sections 1.3 and 2.1 | Section 8.1 (no transfer-restriction text from `_mode`), test 38 (h) |
+| F2, F3 (the zapRouter proxy was upgraded at block 138,900,669; the spec watched only the gate's pointer to it) | Data follow-ups report, `reports/2026-12-15/res-evm-data-followups.md` | Sections 4.5, 4.6, 8.1 (the zapRouter as a `flag` on Four.meme classic, with the reason), 8.2 (facts and `pause` items), test 39 |
+| F1 (the zapRouter is on OpenFour's trade path and had no watch item) | Owner-Safe steps report, `reports/2026-12-17/res-fourmeme-owner-safe-173-174.md` | Sections 4.5, 4.6, 8.2 (`pause` (authority), Core's `zapRouter()` as a wiring item), test 39 |
+| F6, F7 (a capped log reply may be cut short with no error; result-size caps differ by provider and were not in the spec) | Data follow-ups report, Table A and findings F6, F7 | Sections 3.1 (result-size bound, re-paging), 5.3 (the `logs` row; documented caps as sources), 7.2 (`maxResultLogs`, `maxResponseBytes`, `documentedCaps`), tests 31 (f) to (l) |
 | Money 4 (A) of 10 Dec (Virtuals: read-only coverage, labelled single-key disclosure, no trading route) | Owner pick | Sections 1, 2 (no Virtuals route), 6.4 (facts; wording open as Q-VA1), 8.4, 10, test 36 |
 | VA-01 (two EOAs control the stack; no timelock, no multisig) | Virtuals map | Sections 6.4, 8.4 (slots, code hashes, ProxyAdmin owners, owners, role sets), test 36 (a) to (c) |
 | VA-02, VA-03 (the LP lock does not bind K2; `BE_OPS` drains) | Virtuals map | Section 6.4 (facts); section 8.4 (`REMOVE_LIQUIDITY`, `WITHDRAW` and `BE_OPS` pairs in the role sets; `maturityDuration` flag); whether they were ever used is a coverage gap |
