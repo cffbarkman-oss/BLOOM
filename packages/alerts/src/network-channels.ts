@@ -1,3 +1,4 @@
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import type { Channel } from "./alerts.js";
 import type { AlertChannel, Delivery, DeliveryResult } from "./delivery.js";
 
@@ -97,14 +98,30 @@ export interface HttpChannelOptions {
   fetch: FetchLike;
 }
 
+/** The result text of a send that the Q05 compliance hook refused before any network call. */
+const COMPLIANCE_PENDING_ERROR = "compliance-pending (Q05)";
+
 /**
  * A channel that POSTs JSON and reports the status it got. The response body is included on failure,
  * trimmed, because "failed with 403" without the platform's sentence is a support ticket, not a report.
+ *
+ * R3-G10-006: this is the one sender through which an alert leaves the process, so every family
+ * (rule deliveries, digests, quiet-hours releases, dev-sell alerts) is a Q05 publication here. The
+ * hook runs on every send, before any payload is built or fetched. A refusal is a
+ * failed result, never a throw. Outside the synthetic test profile, no alert is posted before Q05
+ * has an answer. Nothing is cached, so a profile change takes effect on the next send.
  */
 export function httpChannel(channel: Channel, options: HttpChannelOptions): AlertChannel {
   return {
     channel,
     async send(delivery: Delivery): Promise<DeliveryResult> {
+      try {
+        requireReconCompliance("publication");
+      } catch (error) {
+        // Fail closed on any refusal; only the hook's own Q05 refusal gets the fixed text.
+        if (error instanceof CompliancePendingError) return { channel, ok: false, error: COMPLIANCE_PENDING_ERROR };
+        return { channel, ok: false, error: error instanceof Error ? error.message : String(error) };
+      }
       let request: { url: string; body: unknown };
       try {
         request = options.build ? options.build(delivery) : { url: options.url, body: delivery };
