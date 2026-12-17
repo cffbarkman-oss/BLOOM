@@ -81,12 +81,25 @@ function checkQuote(params: CurveParams, before: CurveState, input: QuoteInput, 
   check(quote.stateAfter.tokensSold === expectedSold, "quote-contract", "sold position disagrees with quote");
 }
 
+/** The engine `runCurveProperties` checks: a v1 `CurveEngine` plus one optional test-only hook. */
+export interface CurveEngineUnderTest extends CurveEngine {
+  /**
+   * The largest pool-token deduction that the engine, by its own allocation policy, admits for
+   * `params`. Derive it from that policy, never from observed outputs. Without it, the checked
+   * domain is every deduction that leaves a nonempty sale: 0 to saleInventory − 1. A declared
+   * bound must lie in [1, saleInventory − 1], and the engine must then refuse (throw on) every
+   * deduction above it up to saleInventory − 1, so a narrower domain exempts no answered
+   * deduction from the checks.
+   */
+  maxDeduction?(params: CurveParams): bigint;
+}
+
 /**
  * Test one admissible, unit-resolved parameter set using reproducible generated cases.
  * Throws (with fast-check seed, path and counterexample) on any failed property.
  * Exact output is an engine-supplied witness, not an independent curve oracle.
  */
-export function runCurveProperties(engine: CurveEngine, params: CurveParams, seed: number): void {
+export function runCurveProperties(engine: CurveEngineUnderTest, params: CurveParams, seed: number): void {
   // Work with immutable snapshots so an engine cannot mutate a "before" value into its own result.
   const p = Object.freeze({
     ...params,
@@ -101,6 +114,12 @@ export function runCurveProperties(engine: CurveEngine, params: CurveParams, see
     p.saleInventory + p.grossPoolTokens + p.teamTokens === p.maxSupply,
     "test-domain", "need explicit inventory allocation with room for a positive deduction and sale");
   check(hasResolvedUnits(p), "test-domain", "need explicit unit-resolved parameters");
+  // Leave a nonempty sale allocation. This is a structural test domain, not a provider policy.
+  // An engine may narrow it to what its own allocation policy admits; see CurveEngineUnderTest.
+  const maxDeduction: unknown = engine.maxDeduction === undefined ? p.saleInventory - 1n
+    : typeof engine.maxDeduction === "function" ? engine.maxDeduction(p) : null;
+  check(typeof maxDeduction === "bigint" && maxDeduction > 0n && maxDeduction < p.saleInventory,
+    "test-domain", "maxDeduction must return a bigint in [1, saleInventory - 1]");
   const opening = Object.freeze({ ...engine.solve(p) });
   stateBounds(p, opening);
   check(opening.tokensSold === 0n, "quote-contract", "solve must return an opening position");
@@ -139,8 +158,6 @@ export function runCurveProperties(engine: CurveEngine, params: CurveParams, see
     }
   }), { ...options, examples: [[0n, p.saleInventory], [0n, 0n], [p.saleInventory, p.saleInventory]] });
 
-  // Leave a nonempty sale allocation. This is a structural test domain, not a provider policy.
-  const maxDeduction = p.saleInventory - 1n;
   fc.assert(fc.property(fc.bigInt({ min: 0n, max: maxDeduction }), poolTokens => {
     const revised = engine.recalibrateForDeductions(p, Object.freeze({ poolTokens }));
     check(revised.maxSupply === p.maxSupply && revised.netPoolTokens >= p.netPoolTokens,
@@ -152,4 +169,17 @@ export function runCurveProperties(engine: CurveEngine, params: CurveParams, see
       "recalibration", "gross inventory did not cover deductions or allocations do not conserve supply");
     check(hasResolvedUnits(revised), "recalibration", "revised parameters need explicit resolved units");
   }), { ...options, examples: [[0n], [1n], [maxDeduction]] });
+
+  // A declared bound is checked, not trusted. Every deduction above it that still leaves a sale
+  // must be refused, so a narrower domain exempts no answered parameter set from the checks above.
+  if (maxDeduction === p.saleInventory - 1n) return;
+  fc.assert(fc.property(fc.bigInt({ min: maxDeduction + 1n, max: p.saleInventory - 1n }), poolTokens => {
+    let refused = false;
+    try {
+      engine.recalibrateForDeductions(p, Object.freeze({ poolTokens }));
+    } catch {
+      refused = true;
+    }
+    check(refused, "recalibration", "engine answered a deduction above its declared bound");
+  }), { ...options, examples: [[maxDeduction + 1n], [p.saleInventory - 1n]] });
 }
