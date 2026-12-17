@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import net from "node:net";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { ROUTES } from "@bark/api";
-import { BENCH_CHILD_TIMEOUT_MS, BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildFailure, percentile, seedEvent, runSize, runSizeChild } from "./bench-api.mjs";
+import { BENCH_CHILD_TIMEOUT_MS, BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildFailure, percentile, seedEvent, seedLine, runSize, runSizeChild, writeSeed } from "./bench-api.mjs";
 
 const BENCH_SCRIPT = fileURLToPath(new URL("./bench-api.mjs", import.meta.url));
 const JOURNAL = "events.synthetic.jsonl";
@@ -57,6 +57,64 @@ test("read API benchmark seed rows are deterministic, named synthetic and distin
   assert.deepEqual(rows, Array.from({ length: 200 }, (_, i) => seedEvent(i)));
   assert.equal(rows.filter(row => row.kind === "launch").length, 100);
   assert.equal(rows.filter(row => row.kind === "trade").length, 100);
+});
+
+test("read API benchmark: the fast seed line equals the generic serialiser on every branch", () => {
+  // 0..2047 covers launch and trade rows, every mint and trader residue, both sides,
+  // blockTime steps and the 1024-row chunk edge; then each size's last row and its
+  // neighbours, and a fixed stride across the whole 1M journal.
+  const indexes = new Set(Array.from({ length: 2048 }, (_, i) => i));
+  for (const edge of [99_999, 100_000, 100_001, 999_998, 999_999]) indexes.add(edge);
+  for (let i = 0; i < 1_000_000; i += 9973) indexes.add(i);
+  for (const i of indexes) assert.equal(seedLine(i), JSON.stringify(seedEvent(i)), "row " + i);
+  assert.equal(JSON.parse(seedLine(100)).kind, "trade");
+  assert.equal(JSON.parse(seedLine(99)).kind, "launch");
+  // A changed event shape must show up here, not as a silently different journal.
+  const drifted = { ...seedEvent(150), payload: { ...seedEvent(150).payload, price: 3 } };
+  assert.notEqual(seedLine(150), JSON.stringify(drifted));
+});
+
+test("read API benchmark: the written journal is byte-identical across chunk flushes and refuses overwrites", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-api-perf-test-"));
+  try {
+    const expected = count => Array.from({ length: count }, (_, i) => JSON.stringify(seedEvent(i)) + "\n").join("");
+    // 1000 is the smallest real size; 2049 flushes two full chunks and a one-row tail.
+    for (const count of [0, 1, 1000, 1024, 2049]) {
+      const path = join(dir, "events-" + count + ".synthetic.jsonl");
+      writeSeed(path, count);
+      assert.equal(readFileSync(path, "utf8"), expected(count), count + " rows");
+    }
+    const taken = join(dir, "taken.synthetic.jsonl");
+    writeFileSync(taken, "kept\n");
+    assert.throws(() => writeSeed(taken, 10), { code: "EEXIST" });
+    assert.equal(readFileSync(taken, "utf8"), "kept\n");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("read API benchmark: only a measuring process loads the server stack", () => {
+  // Records every @bark specifier that bench-api.mjs itself resolves. The gate and
+  // the full-run parent import only constants and runSizeChild; loadServerStack
+  // (called by runSize in each size child) resolves the four packages in order.
+  const probe = [
+    'import { registerHooks } from "node:module";',
+    "const seen = [];",
+    "registerHooks({ resolve(specifier, context, next) {",
+    '  if (specifier.startsWith("@bark/") && context.parentURL?.endsWith("/scripts/bench-api.mjs")) seen.push(specifier);',
+    "  return next(specifier, context); } });",
+    "await import(" + JSON.stringify(new URL("./perf-budgets.mjs", import.meta.url).href) + ");",
+    "const bench = await import(" + JSON.stringify(new URL("./bench-api.mjs", import.meta.url).href) + ");",
+    "const before = [...seen];",
+    "const stack = await bench.loadServerStack();",
+    "console.log(JSON.stringify({ before, after: seen, exports: Object.keys(stack).sort(),",
+    '  callable: Object.values(stack).every(value => typeof value === "function") }));',
+  ].join("\n");
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", probe],
+    { encoding: "utf8", cwd: fileURLToPath(new URL(".", import.meta.url)), env: { BARK_FRONTIER_PROFILE: "test" } });
+  assert.equal(child.status, 0, child.stderr);
+  assert.deepEqual(JSON.parse(child.stdout), {
+    before: [], after: ["@bark/auth", "@bark/runner", "@bark/server", "@bark/telemetry"],
+    exports: ["FileEventStore", "KeyStore", "createObservabilityMetrics", "createServer", "issueKey"], callable: true,
+  });
 });
 
 test("read API benchmark traverses every measured handler with synthetic records and no socket", async t => {
