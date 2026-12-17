@@ -105,7 +105,7 @@ Rule letters (a) to (g) are the ones the queue item names.
 
 ## 3. Venue tables
 
-Columns: **Bark's own read** names the getter, its scale and the block rule; **GoPlus field** names what may appear; **View** says where; **Label** is the wording; **Unknown or unavailable when** says when the row is not an observed value. "Block" always means one pinned `BlockRef` per observation (RA §5.1), on Base `base:safe` for display and `base:finalized` for evidence records, on BNB `bsc:finalized`. Every own read on mainnet needs `BARK_MAINNET_READ` (7 Dec Q8); with it off the own read is unavailable `mainnet-read-off`. A detected upgrade or authority change follows D1 (FD rule 11).
+Columns: **Bark's own read** names the getter, its scale and the block rule; **GoPlus field** names what may appear; **View** says where; **Label** is the wording; **Unknown or unavailable when** says when the row is not an observed value. "Block" always means one pinned `BlockRef` per observation (RA §5.1), on Base `base:safe` for display and `base:finalized` for evidence records, on BNB `bsc:finalized`. Every own read on mainnet needs `BARK_MAINNET_READ` (7 Dec Q8); with it off the own read is unavailable `mainnet-read-off`. A detected upgrade or authority change follows D1 (FD rule 11). A venue table may be stricter than §2.4 (Clanker v5 and Uniswap v4 hook pools map every GoPlus tax to unknown); it never relaxes §2.
 
 ### 3.1 Clanker v5 (Base `eip155:8453`, BNB `eip155:56`)
 
