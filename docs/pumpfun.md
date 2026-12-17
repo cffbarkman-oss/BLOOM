@@ -348,6 +348,169 @@ of constant that silently becomes wrong the moment launch parameters change. Com
 
 ---
 
+## Reserves, price and progress: definitions
+
+What each number Bark shows about a pump.fun bonding curve (and its PumpSwap pool) means, and
+which third-party numbers may sit next to it, and how. Source: research report
+`res-pump-effective-reserves` of 2026-12-15, sections 1, 2 and 4. Bark's own fee is 0 bps;
+every fee named here is a venue fee.
+
+Upstream sources, all in pump-public-docs at commit `e244b35b`, read on 2026-12-15. That
+repository publishes no licence, so this section links to them and copies none of their text.
+
+| Topic | Upstream file at `e244b35b` |
+| --- | --- |
+| BondingCurve fields, all reserves `u64` | [idl/pump.json](https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl/pump.json) |
+| How a buy or sell moves the four reserves | [docs/PUMP_PROGRAM_README.md](https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/docs/PUMP_PROGRAM_README.md) |
+| Fees kept on the curve or pool until a sweep | [docs/instructions/SWEEP_FEES.md](https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/docs/instructions/SWEEP_FEES.md) |
+| The pool part of the buy that completes a curve | [docs/SYNTHETIC_MIGRATION.md](https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/docs/SYNTHETIC_MIGRATION.md) |
+| PumpSwap's signed virtual quote and waiting fees | [docs/VIRTUAL_QUOTE_RESERVES_FEE_ADJUSTMENT.md](https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/docs/VIRTUAL_QUOTE_RESERVES_FEE_ADJUSTMENT.md) |
+
+The research capsule in this repository pins an older pump-public-docs commit, `639b87fb`,
+instead. It lacks the last three files, so cite the commit above for them.
+
+Short names used below, all of them read from the decoded BondingCurve account
+(`decodeBondingCurve`) or from a TradeEvent's post-trade reserves:
+
+| Name | Field |
+| --- | --- |
+| vT | virtual_token_reserves |
+| vQ | virtual_quote_reserves |
+| rT | real_token_reserves |
+| rQ | real_quote_reserves |
+
+### The curve invariant
+
+Every buy adds one quote amount to both vQ and rQ. A sell takes the same amount from both. The
+difference therefore never moves:
+
+~~~text
+vQ - rQ = initial_virtual_quote_reserves      (30,000,000,000 lamports on every observed SOL curve so far)
+~~~
+
+The captured account in the BondingCurve table shows it (39,147,553,199 - 9,147,553,199), and so
+does the captured sell event (39,847,511,445 - 9,847,511,445). On a curve quoted in another mint
+the constant is that curve's own `initial_virtual_quote_reserves` field, never a hardcoded 30
+SOL; no such curve has been observed by Bark yet. The token side has no constant: vT - rT drifts
+with integer flooring (see the BondingCurve section), so take it from each observation.
+
+### Never add real to virtual on the pump curve
+
+On the pump curve vQ already contains rQ. Price, market cap and the trade formulas run on vQ and
+vT alone. A formula that uses vQ + rQ counts every lamport raised twice; one that uses vT + rT
+counts every unsold token twice.
+
+LaunchLab is the opposite case. Its virtual fields stay as set at launch, and its real fields
+count the base the curve has sold and the quote it has taken in. There the pricing reserves are
+`virtual_quote + real_quote` and `virtual_base - real_base` (the `prepare` step in
+`packages/venues/src/launchlab-quote.ts`). PumpSwap is a third case: its pricing quote is the
+vault balance plus the signed `virtual_quote_reserves` (see the display table). Code that serves
+more than one venue keeps these rules apart and never shares one "add the virtual part" helper
+between them.
+
+### Feeding a pump curve to the market-intel depth model
+
+`analyseLiquidityDepth` in `packages/market-intel/src/liquidity-depth.ts` takes
+`ConstantProductReserves`: a real balance the pool can pay out, plus a virtual depth it adds to
+that balance when it prices. Its `virtualBase` and `virtualQuote` are that added depth, which is
+**not** what the curve's `virtual_*` fields hold. A pump curve maps like this:
+
+| Depth field | Pump curve value | Why |
+| --- | --- | --- |
+| base | rT | the tokens the curve can still sell |
+| quote | rQ | the quote the curve can still pay to sellers |
+| virtualBase | vT - rT | so that base + virtualBase = vT |
+| virtualQuote | vQ - rQ | so that quote + virtualQuote = vQ; equals initial_virtual_quote_reserves |
+
+Passing vT and vQ straight into the virtual fields would price on vT + rT and vQ + rQ and
+overstate depth on both sides. No pump curve adapter feeds the depth model yet, so this table
+is the rule for the first such adapter. The depth model's own test of a pump-style curve already
+uses this split. A curve whose `complete` flag is set is no longer priced by its reserves, so it gets no
+curve depth at all: report it unavailable, never as zero depth.
+
+### What the curve's balance is not
+
+The v3 trades (`buy_v3`, `sell_v3` and a curve hop of `multi_hop_swap`) do not pay the protocol
+and creator fee out per trade. The fee stays on the curve, the curve counts it in `protocol_fees`
+and `creator_fee`, and none of the four reserves change for it. A permissionless sweep pays it
+out later. A sweep still works after migration, because migration moves the reserves and leaves
+the waiting fees behind. On a SOL curve the fees wait in the curve account's own lamports; on
+any other quote they wait in the curve's quote token account. So, for a SOL curve:
+
+~~~text
+curve lamports = rent-exempt minimum + rQ + protocol_fees + creator_fee + anything sent to it
+~~~
+
+Older trade instructions still pay their fees out on each trade, and the two kinds mix on one
+coin, so the gap between balance and rQ can be anything from zero upward. Sells pay fees too, so
+on a busy coin the gap can grow past the 85 SOL completion target. Any source that reports
+"SOL in the bonding curve" from the balance overstates both the raise and the liquidity by every
+unswept fee. Bark reads the decoded fields, never the balance.
+
+The buy that completes a curve through a v3 instruction or a curve hop can also buy past the
+curve's last token, from the tokens set aside for the PumpSwap pool, at the price that pool would
+charge. The curve records that pool part in `post_complete_base_out` and
+`post_complete_quote_in`. The trade itself is split across two events: the TradeEvent carries only
+the curve part and a PostCompleteBuyEvent carries the pool part, so the buyer's total is the sum
+of both. Bark decodes the two curve fields but not that event yet, so its trade totals miss the
+pool part of such a buy.
+
+### Display definitions
+
+All amounts are integers in quote base units (lamports on a SOL curve). Ratios are kept exact
+and floored only when shown.
+
+| Display | Definition | Label and states |
+| --- | --- | --- |
+| Price | vQ / vT (`spotPriceExact`), from the account or the latest TradeEvent. Never (vQ + rQ) / vT. | "curve spot price, before venue fees". A curve whose `complete` flag is set reads "unavailable: curve complete, pool not observed". Once Bark decodes PostCompleteBuyEvent: "pool opening price" = `pool_quote_reserves_after / pool_base_reserves_after`. |
+| Market cap | floor(vQ x token_total_supply / vT) (`marketCapQuote`) | "fully diluted, at curve price". A mayhem curve reads "unknown" until its `token_total_supply` is shown to equal the mint supply: the pump SDK uses the mint supply for those coins. |
+| Progress | `curveGraduation`: rQ / (rQ + quoteToGraduate), floored by `formatGraduation` | Show both numbers, "X of Y SOL raised" (Y = rQ + quoteToGraduate), and the floored percentage. A complete curve reads "graduated". Missing or contradictory fields read "unknown", never 0%. |
+| Tokens sold (optional) | (initial_real_token_reserves - rT) / initial_real_token_reserves, with the launch value taken from the Global account (793,100,000,000,000 observed) | Always labelled "tokens sold", never "progress". |
+| Curve liquidity | Payable: rQ. Pricing depth: vQ, shown separately. | Waiting fees (`protocol_fees` + `creator_fee`) read "venue fees waiting to be swept", never liquidity. |
+| PumpSwap liquidity | Payable quote: vault - `protocol_fees` - `creator_fees`. Pricing quote: vault + `virtual_quote_reserves`, added as a signed sum (`effectiveQuote` in `packages/pumpswap/src/math.ts`). | The raw vault balance is never shown as liquidity: it includes fees waiting to be swept. |
+| Provider value | As the provider reports it | "provider name, observed time, basis not published". Never ranked against an on-chain value, nor against a value of another basis. Internal research only (owner decision M9) until legal answers (B9). |
+
+### Third-party numbers: which basis they use
+
+Bitquery's public pump.fun API documentation (read 2026-12-15) defines "bonding curve progress"
+from the curve's **token** account balance: the share of the 793,100,000-token sale allocation
+that has left the account, which in whole tokens is
+100 - (balance - 206,900,000) x 100 / 793,100,000. That is a tokens-sold basis. Bark's progress
+is a quote-raised basis, and the two read very differently on the same curve:
+
+| Tokens sold (token basis) | Quote raised, lamports | Bark progress (`formatGraduation`) |
+| --- | --- | --- |
+| 10% | 2,394,408,720 | 2.81% |
+| 25% | 6,800,137,186 | 7.99% |
+| 50% | 17,586,665,682 | 20.68% |
+| 75% | 37,318,450,359 | 43.90% |
+| 90% | 59,613,318,115 | 70.12% |
+| 99% | 81,836,459,590 | 96.27% |
+
+Each row starts from a fresh curve with the observed launch parameters (`initialCurveState()`),
+buys exactly that share of 793,100,000,000,000 token units with `quoteBuyForTokens`, and formats
+`curveGraduation` of the resulting reserves. The token-basis formula also fails in three cases:
+
+1. **Synthetic migration.** The pool part of a completing v3 buy comes out of the tokens kept back
+   for the pool, so the balance falls below 206,900,000 tokens and the formula passes 100%.
+2. **Transfers in.** Tokens anyone sends to the curve's token account lower the result.
+3. **Other supplies.** The constants assume a supply of 1,000,000,000 tokens; mayhem coins are
+   unverified.
+
+Bark therefore shows a Bitquery value, if ever, only as "tokens sold" with the provider label,
+never as progress.
+
+The other sources publish no basis. CoinGecko and GeckoTerminal give a `graduation_percentage`
+with example values only and no formula. DexScreener lists `liquidity` and `marketCap` fields
+with no definition, and whether a curve pair reports real reserves, virtual reserves or the
+balance is unmeasured. pump.fun's own frontend API is gated and undocumented. PumpPortal's data
+feed is paid and keyed, and it defines no reserve fields. Moralis and Shyft could not be read.
+Values from any of them carry "basis not published" and stay out of every ranking that holds on-chain values. The
+market search sort on `graduationProgress` (`packages/market/src/search.ts`) does not yet carry a
+basis; the report proposes a separate code item for that.
+
+---
+
 ## Instruction discriminators
 
 | Instruction | Discriminator | Verified |
