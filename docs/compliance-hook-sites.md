@@ -103,6 +103,7 @@ register unchanged; search the file for the scope.
 | `packages/alerts/src/market-alerts.ts` | `MarketAlertService.privacyPort` #3 | `requireReconCompliance` | privacy |
 | `packages/alerts/src/market-alerts.ts` | `MarketAlertService.privacyPort` #4 | `requireReconCompliance` | privacy |
 | `packages/alerts/src/market-alerts.ts` | `MarketAlertService.update` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/network-channels.ts` | `httpChannel.send` | `requireReconCompliance` | publication |
 | `packages/cli/src/backup.ts` | `gate` | `requireReconCompliance` | privacy |
 | `packages/community/src/abuse.ts` | `assessAbuse` | `requireReconCompliance` | privacy |
 | `packages/community/src/abuse.ts` | `parseAbusePolicy` | `requireReconCompliance` | privacy |
