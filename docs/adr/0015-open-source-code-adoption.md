@@ -123,8 +123,12 @@ treats the `vendor/` directory itself as the root:
 - no licence header or SPDX line in files outside `vendor/` (the gate
   would flag it); own code refers to the vendor README instead;
 - regenerate `docs/licences.md` with `node scripts/licence-check.mjs`.
-  No package `tsconfig` lists `vendor/` in its `include`, so a `vendor/`
-  file is compiled only when package code imports it.
+- package tsconfigs are composite and include only `src/` and `test/`
+  (plus a few named files), so importing a `vendor/` `.ts` file from
+  package code fails the build with TS6307. The PR that adds such an
+  import must also add `vendor/**/*.ts` to that package's tsconfig
+  `include`. A copied `.js` file needs a typed wrapper and is not
+  covered by this ADR.
 
 `docs/licences-retained.json` stays the register for retained research
 excerpts that are not shipped. Adopted code that ships does not go there.
