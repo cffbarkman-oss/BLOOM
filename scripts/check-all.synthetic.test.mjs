@@ -87,3 +87,26 @@ test("the extra output is capped at 400 lines and the cap is reported", t => {
   assert.ok(r.stdout.includes("(failing-test lines capped at 400; 100 more not shown)\n"));
   assert.ok(r.stdout.includes("not ok 80 - g80\n") && !r.stdout.includes("not ok 81 - g81\n"));
 });
+
+// ci-13b: the same failing-test section under a pool of 2 jobs, with the failing gate finishing first.
+test("a pooled run prints the failing-test section exactly as the 1-job run does", async t => {
+  const outputs = [["passing", { status: 0, stdout: "ok 1 - fine\n" }], ["unit tests", { status: 1, stdout: bigTap(), stderr: "" }]];
+  const sequential = harness(t, outputs);
+  const root = mkdtempSync(join(tmpdir(), "bark-check-all-pool-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const out = { stdout: "", stderr: "" };
+  let releasePassing;
+  const code = await runChecks({
+    root, gates: outputs.map(([name]) => [name, ["synthetic", name]]), light: [], synthetic: true, clock: () => 0, jobs: 2,
+    poolSafe: outputs.map(([name]) => name),
+    stdout: { write(text) { out.stdout += text; } }, stderr: { write(text) { out.stderr += text; } },
+    // "unit tests" answers at once; "passing" answers only after it, so the later gate finishes first.
+    spawn: (_, [name]) => name === "passing"
+      ? new Promise(resolve => { releasePassing = () => resolve(outputs[0][1]); })
+      : Promise.resolve(outputs[1][1]).then(result => { setImmediate(releasePassing); return result; }),
+  });
+  assert.equal(code, sequential.code);
+  assert.equal(out.stdout, sequential.stdout);
+  assert.equal(out.stderr, sequential.stderr);
+  assert.ok(out.stdout.startsWith("ok   passing (0ms)\nFAIL unit tests (0ms)\nfailing tests in unit tests:\n"));
+});

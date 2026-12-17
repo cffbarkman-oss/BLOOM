@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { openSimulation } from "./fixtures.synthetic.js";
-import { claim, collection, delivery, direction, earning, grant, occurrence, policy, price } from "./fixtures.synthetic.js";
+import { claim, collection, delivery, direction, earning, grant, nonTradeEarning, occurrence, policy, price } from "./fixtures.synthetic.js";
 
 test("wave-3 public ledger kit runs on isolated test-profile sessions", () => {
   execFileSync(process.execPath, [new URL("../../../../scripts/frontier-ledger-kit.synthetic.mjs", import.meta.url).pathname]);
@@ -65,8 +65,8 @@ test("incompatible 3/5 lots retain both liabilities but cannot fund a whole-unit
   const base = policy();
   const s = openSimulation({ ...base, versions: [...base.versions,
     { ...base.versions[0], id: "v2", effective: 604800n }] }, () => 604800n);
-  s.accrue(earning(3n, 5n));
-  s.accrue({ ...earning(3n, 5n), ...occurrence("new"), occurrence: 604800n });
+  s.accrueNonTradeEarning(nonTradeEarning(3n, 5n));
+  s.accrueNonTradeEarning({ ...nonTradeEarning(3n, 5n), ...occurrence("new"), occurrence: 604800n });
   s.collect(collection(2n));
   assert.equal(s.canClaim(claim(1n), price, grant(claim(1n))), false);
   assert.deepEqual(s.snapshot().lots.map(l => l.remaining), Array(2).fill({ numerator: 3n, denominator: 5n }));
@@ -162,7 +162,7 @@ test("an older residue leaves the next independently payable version available",
   const base = policy();
   const s = openSimulation({ ...base, versions: [...base.versions,
     { ...base.versions[0], id: "v2", effective: 604800n }] }, () => 604800n);
-  s.accrue(earning(3n, 5n)); s.collect(collection(2n));
+  s.accrueNonTradeEarning(nonTradeEarning(3n, 5n)); s.collect(collection(2n));
   s.accrue({ ...earning(1n), ...occurrence("new"), occurrence: 604800n });
   const request = claim(1n), uncloneable = { ...price, extra: () => 1n };
   const initial = s.snapshot();

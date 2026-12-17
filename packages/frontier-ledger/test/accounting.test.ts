@@ -6,7 +6,7 @@ import { splitCreatorShare, type Closure } from "../src/session.js";
 import { openSimulation, matrix } from "./fixtures.synthetic.js";
 import { DAY, holderWeights } from "../src/holders.js";
 import { decodeFraction, exact, plus } from "../src/exact.js";
-import { asset, claim, collection, delivery, direction, earning, policy, price, occurrence, grant } from "./fixtures.synthetic.js";
+import { asset, claim, collection, delivery, direction, earning, nonTradeEarning, policy, price, occurrence, grant } from "./fixtures.synthetic.js";
 import type { Command } from "../src/replay.js";
 
 type Snapshot = ReturnType<ReturnType<typeof openSimulation>["snapshot"]>;
@@ -518,8 +518,8 @@ test("§5a.3.10 partial batch in all six outcome orders", () => {
 test("equivalent histories and replay preserve exact lot state, custody and one-use consent", () => {
   function run(order: readonly number[]) {
     const s = openSimulation(policy(), () => 1n);
-    const facts = [{ ...earning(3n, 5n), ...occurrence("first") }, { ...earning(2n, 5n), ...occurrence("second") }];
-    for (const i of order) s.accrue(facts[i]);
+    const facts = [{ ...nonTradeEarning(3n, 5n), ...occurrence("first") }, { ...nonTradeEarning(2n, 5n), ...occurrence("second") }];
+    for (const i of order) s.accrueNonTradeEarning(facts[i]);
     s.collect(collection(1n));
     const r = claim(1n);
     const approval = grant(r);
