@@ -2,7 +2,7 @@
 // existing test-profile session. No oracle helper is imported here.
 import { holderWeights } from "../packages/frontier-ledger/dist/src/holders.js";
 import { exact, plus } from "../packages/frontier-ledger/dist/src/exact.js";
-import { direction, earning, occurrence, openSimulation, policy } from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
+import { direction, nonTradeEarning, occurrence, openSimulation, policy } from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 
 const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const purpose = { beneficiary: "creator", holders: "holder-pool", pending: "charity-held" };
@@ -114,9 +114,11 @@ export function comparePeriodImplementation(input) {
   // Submit *all* earning observations, including t=end. The session assigns
   // its own period when closing; the report projects only the requested
   // period's source lots. No collection or settlement is invoked here.
+  // Period vectors carry exact (possibly fractional) creator amounts with no
+  // trade notional or rate. They book as non-trade earnings (rev12-w-010).
   for (const e of input.earnings) {
-    session.accrue({
-      ...earning(e.creator.numerator, e.creator.denominator),
+    session.accrueNonTradeEarning({
+      ...nonTradeEarning(e.creator.numerator, e.creator.denominator),
       ...occurrence("synthetic-earning-" + e.id), occurrence: e.at,
     });
   }

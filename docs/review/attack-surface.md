@@ -621,7 +621,7 @@ outputs; the script inventory is not a trace of external process internals.
 | --- | --- |
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `copyFileSync(path, backup)`, `mkdirSync(lock)`, `mkdtempSync(path + ".unreadable-")`, `renameSync(staged, path)`, `rmSync(archive)`, `rmSync(lock)`, `writeFileSync(staged)` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `fsyncSync(directory)`, `fsyncSync(fd)`, `mkdtempSync(join(parent, ".buckets-"))`, `openSync(candidate, flags: "wx")`, `openSync(lock, flags: "wx")`, `openSync(parent, flags: "r")`, `renameSync(candidate, path)`, `rmSync(temporary)`, `unlinkSync(lock)`, `writeFileSync(fd)` |
-| [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `renameSync(tmp, this.path)`, `writeFileSync(tmp)` |
+| [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `fsyncSync(directory)`, `fsyncSync(fd)`, `openSync(dirname(this.path), flags: "r")`, `openSync(tmp, flags: "wx")`, `renameSync(tmp, this.path)`, `unlinkSync(tmp)`, `writeFileSync(fd)` |
 | [packages/cli/src/asset-cache.ts](../../packages/cli/src/asset-cache.ts) | `writeFileSync(path)` |
 | [packages/cli/src/backup.ts](../../packages/cli/src/backup.ts) | `fsyncSync(fd)`, `mkdtempSync(join(parent, ".bark-backup-"))`, `openSync(directory, flags: "r")`, `openSync(path, flags: "wx")`, `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK &#124; constants.O_NOFOLLOW)`, `renameSync(stage, target)`, `rmSync(stage)`, `writeFileSync(fd)` |
 | [packages/cli/src/commands/alerts.ts](../../packages/cli/src/commands/alerts.ts) | `writeFileSync(outPath)` |
@@ -1086,6 +1086,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
 | [packages/alerts/src/market-alerts.ts](../../packages/alerts/src/market-alerts.ts) | `BigInt`, `JSON.stringify` |
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `.text`, `JSON.stringify`, `URL` |
+| [packages/alerts/src/price-cross-alert.ts](../../packages/alerts/src/price-cross-alert.ts) | `BigInt` |
 | [packages/alerts/src/telegram-commands.ts](../../packages/alerts/src/telegram-commands.ts) | `BigInt`, `parseTelegramCommand` |
 | [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `.json`, `.text`, `JSON.stringify`, `URL` |

@@ -263,7 +263,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/api/src/wire-listing.ts` | `573a31e1f5726286-05f0330b76b5ee63-52f4f8a0e41ffe46-45256209ec254b8c` |
 | `nonstore` | `packages/api/src/wire-privacy.ts` | `b5a53332462036b2-dfa373ffdc1d6996-13356be406a91f14-ef020100e2203254` |
 | `nonstore` | `packages/api/src/wire-social.ts` | `7a264c53b1f9bacf-38b6dcec1973a968-e1feea23c669561a-5516351369eb9be2` |
-| `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `93fa4499e4fb92cd-ab819be76bbe3cca-5a33683534695c30-80e93f62afd0670a` |
+| `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `de895cdd85ce2b21-832a4261980a58a9-709b0b7794801461-02e258598a2bd33a` |
 | `auth-keys` | `packages/auth/src/keys.ts` | `8659f230426f58f8-699061cf9be5061c-d7c0f00d600d4f54-ce2af73c921b6a16` |
 | `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `6de598c66325924d-50ce61e1698abc95-5d95bc434acb01e8-ff15a8e5fd4138d9` |
 | `nonstore` | `packages/bags/src/index.ts` | `10fddfafc63f1b3b-46925517941a6ec4-ebb159b90def439c-d17f404a462a17f7` |

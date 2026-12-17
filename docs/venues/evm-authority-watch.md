@@ -31,7 +31,15 @@ import.
   route): the Virtuals (Base) watch set (section 8.4), the facts its
   disclosure must state with the wording left open for Charlie (section
   6.4), the one-venue rule for its contract set (section 4.5), and the
-  "upgraded, source unverified" state (sections 4.8 and 5.5).
+  "upgraded, source unverified" state (sections 4.8 and 5.5). Updated on
+  2026-12-17 by queue item `spec-evm-authority-aerodrome-holder` for
+  findings AF-1 and CK-2 of `reports/2026-12-15/res-evm-base-venue-followups.md`
+  (the Base follow-ups report): the Aerodrome draft disclosure now names the
+  3-of-7 Safe and its lack of delay, with a separate v2 line that adds the
+  pause power (section 6.3); a draft Aerodrome baseline for the Safe and the
+  four factories (section 8.3a); and the Clanker v5 rule that tax-policy
+  drift is read from the `taxPolicy()` content, never from `configVersion`
+  alone (section 8.3b). Test 37 and the section 10 rows cover both.
 - **Companion spec:** `docs/venues/evm-read-adapters.md`, merged as PR #60
   (`c61a1bd0`). Type names below are taken from that spec.
 - **Review:** CRITICAL spec (authority), two reviewers. Same-model review only.
@@ -1472,10 +1480,46 @@ passes review and its baseline PR merges (6 Dec #2). The facts come from the
 | Uniswap v4 (Base, BNB) | "Venue admin: Uniswap governance can change this pool's protocol fee, up to 0.1%, at any time. The pool contract cannot be upgraded." | Coverage line when a pool has an unpinned hook: "This pool uses hook code Bark has not reviewed." | Protocol fee controller holder: unverified (Base dossier). |
 | PancakeSwap v2 (BNB) | "Venue admin: the factory's fee setter, an unidentified account (not checked yet), can switch the protocol share of the 0.25% swap fee on or off and choose who receives it. The swap fee itself is fixed." | none | `feeToSetter` holder: unverified (BNB dossier). Router upgradeability not checked. |
 | PancakeSwap Infinity (BNB) | "Venue admin: the protocol fee controller owner, an unidentified account (not checked yet), can change this pool's protocol fee, up to 0.4%, at any time. The core contracts cannot be upgraded." | Coverage line for unpinned hooks, as for Uniswap v4 | Controller owner `0x75a9…8e` read as a config value; whether it is a multisig or timelock is unverified. |
-| Aerodrome Slipstream (Base) | "Venue admin: the swap fee manager, an unidentified account (not checked yet), can change this pool's fee at any time, up to a 3% base fee with a 5% cap." | none | `swapFeeManager` holder: unverified (DV-07). |
+| Aerodrome Slipstream (Base) | "Venue admin: a 3-of-7 multisig can change this pool's fee at any time, up to a 3% base fee with a 5% cap, or replace the fee module, with no delay." | none | Holder type read (AF-1, below): Safe `0xE6A41fE61E7a1996B59d508661e3f524d6A32075`, 3 of 7. Keyholder identities: unverified. |
+| Aerodrome v2 basic pools (Base) | "Venue admin: a 3-of-7 multisig can change this pool's fee at any time, up to a 3% fee, and can pause all swaps, with no delay." | none | The same Safe and status as the Slipstream row. v2 pools have no read adapter yet (AF-2), so this line is shown only after that adapter and the v2 baseline items of section 8.3a exist. |
 
 The fee figures in these drafts are the venues' documented limits, quoted for
 disclosure. They change no Bark fee and no fee code.
+
+**Aerodrome holder facts (AF-1).** The Base follow-ups report (section
+2.1) read every Aerodrome fee and pause role at the finalized Base block
+70,566,925 (hash `0x581148a4…523a7153b`), and this item re-read the same
+values at that block on 2026-12-17. One Safe holds all of them: Safe
+`0xE6A41fE61E7a1996B59d508661e3f524d6A32075`, a proxy of the Safe L2
+v1.3.0 singleton, threshold 3 of 7 owners, all 7 without code, no modules,
+guard slot 0. It is the v2 PoolFactory's `feeManager` and `pauser`, and the
+`owner`, `swapFeeManager` and `unstakedFeeManager` of each of the three
+Slipstream factory generations. The factory setters check `msg.sender`
+directly, so no timelock sits in between, and the drafts above say "with no
+delay". Section 8.3a turns these facts into baseline items. Notes on the two
+lines:
+
+- **Slipstream.** "Up to a 3% base fee with a 5% cap" is the bound of the
+  current `DynamicSwapFeeModule` (base ≤ 30,000 pips, cap ≤ 50,000 pips;
+  report section 2.2). "Or replace the fee module" covers
+  `setSwapFeeModule`: after a replacement, only the factory's own 10% ceiling
+  (100,000 pips) bounds what a pool charges, and the line states no bound for
+  it. A replacement changes the `swapFeeModule()` pointer, which is a `pause`
+  item (section 8.3a). The venue pauses at the first sweep that sees the new
+  pointer and stays paused until a reviewed baseline names the new module and
+  its bounds. As the timing line says, the new module can already charge
+  before that pause comes (section 3.3).
+- **v2.** The Slipstream clauses "with a 5% cap" and "or replace the fee
+  module" are not carried over, because v2 has neither: `setFee` and
+  `setCustomFee` are bounded by `MAX_FEE()` = 300 bps (3%), and the sentinel
+  420 sets a pool's fee to 0 (report section 2.2). "And can pause all
+  swaps" is the factory's `setPauseState`: while `isPaused()` is true, every
+  v2 swap reverts. That flag is a `halt` item whose scope is the v2 pools
+  (section 8.3a).
+- Both lines contain "with no delay", so the baseline's `timingLine` flag
+  must be true for both lines (section 6.1).
+- Who holds the 7 keys stays **unverified**. No public attestation was read,
+  and the disclosure names the controller by kind and threshold only.
 
 ### 6.4 Virtuals (Base, Money 4 (A) of 10 Dec): facts stated, wording open
 
@@ -2647,11 +2691,169 @@ says what that probe must read.
 
 | Venue | Contracts | Pause items to read | Flags |
 | --- | --- | --- | --- |
-| Clanker v5 | factory, hook, FeeEscrow (per chain) | proxy slots and code hash of each (expected: no proxy); factory `owner()` | `pendingOwner()`, launch-creation switch, creator-admin appointments |
+| Clanker v5 | factory, hook, FeeEscrow (per chain) | proxy slots and code hash of each (expected: no proxy); factory `owner()` | `pendingOwner()`, launch-creation switch, creator-admin appointments; the decoded `taxPolicy()` content, field by field (section 8.3b; never on `configVersion` alone, CK-2) |
 | Uniswap v4 | PoolManager, StateView, V4Quoter, Permit2; each pinned hook | code hash of each; PoolManager `owner()` and protocol fee controller getter (names pinned from the verified ABI); hook proxy slots and code hash | protocol fee controller's own owner |
 | PancakeSwap v2 | factory, router | code hash of each; factory `feeToSetter()` | factory `feeTo()` |
 | PancakeSwap Infinity | Vault, CL and Bin pool managers, quoters, Universal Router, PancakeSwap Permit2 | code hash of each; owner and protocol fee controller of each manager (names pinned from the GPL source as ABI reference, P7) | controller owner's account kind (multisig, timelock or single account) |
-| Aerodrome Slipstream | pool factory, dynamic fee module, quoters | code hash of each; `swapFeeManager` holder getter; fee module pointer | fee module parameters |
+| Aerodrome Slipstream and v2 | the three Slipstream pool factories, their swap-fee and unstaked-fee modules, quoters; the v2 PoolFactory; the holder Safe | section 8.3a | section 8.3a |
+
+### 8.3a Aerodrome (Base `eip155:8453`): draft baseline of the holder Safe, its roles and its modules (AF-1)
+
+This is the draft that the Aerodrome authority probe confirms and the first
+Aerodrome baseline PR pins (section 5.2). The expected values below were read
+read-only at the finalized Base block 70,566,925 (hash
+`0x581148a4…523a7153b`, timestamp 1797303760), first by the Base follow-ups
+report (section 2.1) and again by this item on 2026-12-17 from the keyless
+PublicNode Base endpoint. They are not a baseline: that host is
+`research-only` until legal confirms its terms (section 3.1), and the
+baseline PR re-reads every value at its own finalized block. Classes and
+pause kinds are the section 4.2 defaults unless a row says otherwise; every
+`pause` row below is of kind `authority` except the venue contracts' code
+hashes, which are `upgrade` (section 4.8). None of the 10 factory and module contracts below
+has an EIP-1967 implementation, admin or beacon slot set at that block, so
+their code-hash items cover their logic (section 3.2).
+
+**The Safe** `0xE6A41fE61E7a1996B59d508661e3f524d6A32075` (owner Safe of the
+venue, listed for P-8):
+
+| Item | Read (section 3.2) | Expected at 70,566,925 | Class |
+| --- | --- | --- | --- |
+| Proxy code hash | keccak256 of `eth_getCode` (171 bytes) | `0xb89c1b3b…b133b000`, the same as the `addresses.json` record | pause, kind raised to `authority` (section 4.2): new code at the holder's address makes it a new holder, not an upgrade of a venue contract |
+| Singleton | `eth_getStorageAt(safe, 0x0)` | `0xfb1bffc9d739b8d520daf37df666da4c687191ea`, the canonical Safe L2 v1.3.0 singleton | pause |
+| Version | `VERSION()` | `"1.3.0"` | pause |
+| Threshold | `getThreshold()` | 3 | pause |
+| Owner set | `getOwners()`, lowercased and sorted, then its set digest (the encoding is the implementing item's, section 10) | 7 owners, sorted: `0x0aeda6fdc0a8277ff4646a6aa60efa61d8d741ac`, `0x0ebee8c53c228a5fc1ebba05f179bd99f577cb52`, `0x3c15f0ac6c0dc75906a4977f8b7b25cab667afe2`, `0x3cc42a196321994e637156851a0b247034983e46`, `0x3e4ee5e1fcc58acbaef449a7f2fe52ba7ba71d4c`, `0x9939578305136e255151f3cc1c0996368f7221ba`, `0xc6e5084b11ee98da7bdbc4f9cabf5e17bb209652` | pause |
+| Modules | `getModulesPaginated(0x1, 100)`, version-aware (section 3.2) | empty list, `next` = `0x1` | pause |
+| Guard | `eth_getStorageAt` of the guard slot | zero word | pause |
+| Fallback handler | `eth_getStorageAt` of the fallback-handler slot | `0x017062a1de2fe6b99be3d9d37841fed19f573804`, the canonical CompatibilityFallbackHandler v1.3.0 | pause |
+| Nonce | `nonce()` | 2,754 (the P-8 cursor starts at the baseline's own read) | pause, compared with the P-8 cursor (section 4.6) |
+| Signer accounts | `eth_getCode` of each of the 7 owners | empty code for all 7 | flag |
+
+The modules and guard rows apply D1 of 9 Dec evening, under which an
+authority change also stops read-only data. An enabled module could act for
+the Safe without the threshold and without moving the nonce that P-8 reads, and a guard could block or reshape its
+transactions. So **any** change of either, an added module, a non-zero guard
+or a later removal, is an authority change. It pauses the venue with kind
+`authority`, display reads stop, and the pause latches until a reviewed
+baseline PR merges (sections 4.1, 4.8). An incomplete module page on this
+v1.3.0 Safe is a mismatch (section 3.2). The same holds for the singleton,
+version, threshold and owner set, where even a higher threshold pauses
+(section 4.1).
+
+**Factory role getters.** Each one must read the Safe's address. Any other
+value, a revert where the baseline had a value, or an undecodable answer is
+an `authority` pause (wiring getters and owner, section 4.2):
+
+| Factory | Address | Code hash (pin) | Getters that must equal the Safe |
+| --- | --- | --- | --- |
+| v2 PoolFactory | `0x420DD381b31aEf6683db6B902084cB0FFECe40Da` | `0xe2a176e5…`, not yet in `addresses.json` | `feeManager()`, `pauser()` |
+| Slipstream Gauges V3 CLFactory | `0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef` | `0x49619634…` (pinned) | `owner()`, `swapFeeManager()`, `unstakedFeeManager()` |
+| Slipstream Gauge Caps CLFactory | `0xaDe65c38CD4849aDBA595a4323a8C7DdfE89716a` | `0x0e72100f…` (pinned) | `owner()`, `swapFeeManager()`, `unstakedFeeManager()` |
+| Slipstream Initial CLFactory | `0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A` | `0x7340cf80…` (pinned) | `owner()`, `swapFeeManager()`, `unstakedFeeManager()` |
+
+That is 11 role items in all. Each factory's code hash is a `pause` item of
+kind `upgrade`. The v2 factory also has `voter()` =
+`0x16613524e02ad97edfef371bc883f2f5d6c480a5` (a wiring getter, `pause`), and
+`implementation()` = `0xa4e46b4f701c62e14df11b48dce76a7d793cd6d7`, the pool
+implementation that every v2 pool clones (EIP-1167). That pointer is a
+wiring getter (`pause`), and the implementation's code hash (`0xd22754a0…`,
+21,057 bytes) is a `pause` item of kind `upgrade`.
+
+**Fee-module pins.** The module pointers are wiring getters (`pause`, kind
+`authority`): a new pointer means a new fee rule. Each module's code hash is
+a `pause` item of kind `upgrade`:
+
+| Generation | `swapFeeModule()` | Code hash | `unstakedFeeModule()` | Code hash |
+| --- | --- | --- | --- | --- |
+| Gauges V3 | `0x87D8f999BBa9343E8099552426775B51C338E8CB` (pinned) | `0x61088c29…` (9,270 bytes) | `0xc2cc3256434AfbC36Bb5e815e1Bb2151310a1a0b` (pinned) | `0xeabbc321…` (967 bytes) |
+| Gauge Caps | `0xF4Ecd78EBEB6d36CF7f80B5B6B41453515fe2785` (pinned) | `0x05f7ce8b…` (9,270 bytes) | `0xccc21f4750e8b3e9c095bcb5d2ff59247a2ccd35` (**not pinned**) | `0x2f93462f…` (967 bytes) |
+| Initial | `0x090b2A6bb475c00e2256e2095A60887cD710803b` (pinned) | `0xfe6ae775…` (9,270 bytes) | `0x0ad08370c76ff426f534bb2affd9b5555338ee68` (**not pinned**) | `0xab88b0a9…` (901 bytes) |
+
+"Pinned" means that the address and code hash are recorded in
+`docs/bark/knowledge/evm-addresses/addresses.json` (block 68,176,209) and the
+code hash read at 70,566,925 matches it. The two unstaked-fee modules marked
+**not pinned** (report section 2.1) have no `addresses.json` record and no
+read source: their address and code hash above come from the factory getters
+and `eth_getCode` only. The Gauge Caps module's code differs from the Gauges
+V3 module's code at the same size, and the Initial module is shorter. Until the address
+pin item records them with a verification status, the baseline lists their
+source as a coverage gap. Who can change their parameters is unverified for
+the same reason. The unstaked fee is a take from unstaked liquidity
+providers, not a trader fee (report section 2.2), so it is not in the
+disclosure, but its pointer and code are still `pause` items: a module
+contract can be replaced with code that does more than its name says.
+
+**Two venues, one holder Safe.** Aerodrome Slipstream and Aerodrome v2 are
+two venues for section 4.5 that share the holder Safe. Both baselines list
+the Safe items above, and each lists the role items of its own factories. A
+change to any Safe item, or a Safe step that section 4.6 pauses on, pauses
+both venues, each with that item's or step's pause kind (as for Four.meme
+classic and OpenFour, section 4.5). A change to a role, module or code item
+of one venue's factories pauses that venue only.
+
+**Halt and flag items.**
+
+- v2 `isPaused()` (expected false): a venue-scope `halt` item of the
+  Aerodrome v2 venue, read directly in every sweep and at every quote (section 4.1).
+  Only v2 pools read this flag (deployed `Pool.sol:3049`, report section
+  2.2), so it halts the v2 pools and not the Slipstream pools. Whether
+  Slipstream has any pause path of its own was not read here. The probe
+  checks it, and until then it is listed as a coverage gap.
+- Flags (re-disclosed when they change, section 4.1): v2 `stableFee()` 5 and
+  `volatileFee()` 30 bps, `MAX_FEE()` 300 and `ZERO_FEE_INDICATOR()` 420;
+  each Slipstream factory's `defaultUnstakedFee()` (100,000 pips, 10%, on
+  all three); the dynamic fee modules' parameters. Per-pool fees are read
+  for every quote by the read adapter (section 2.1), not by this watcher.
+
+**Coverage lines** for the baseline: the keyholder identities behind the 7
+owners (unverified); the two unstaked-fee module sources; and the setters
+that change no watched value, as section 3.3 lists. Section 10 keeps one
+open point for the baseline PR: how P-8 treats this Safe's routine fee
+calls (Q-AE1).
+
+### 8.3b Clanker v5: tax policy drift (CK-2)
+
+The factory's `configVersion()` is not a policy signal. On Base it went from
+31 at block 68,256,269 to 32 at block 70,566,925 while `taxPolicy()`
+returned the same words at both blocks (the Base follow-ups report, section
+3; re-read by this item at both blocks on 2026-12-17). A watcher that flags
+or pauses on a `configVersion` change alone would raise a false alarm. The
+rule, on Base and BNB alike:
+
+- **The flag item is the content.** Each finalized sweep calls
+  `taxPolicy()` on the factory and compares the decoded tuple field by field
+  with the baseline. The field names come from the factory's verified ABI
+  (Sourcify): `taxFeeBounds` (`minimumBuyTaxRate`, `maximumBuyTaxRate`,
+  `minimumSellTaxRate`, `maximumSellTaxRate`), `protocolFeeConfiguration`
+  (`protocolTaxShare`, `minimumProtocolFeeRate`, `maximumProtocolFeeRate`,
+  `protocolFeeRecipient`), `antiSnipeConfiguration` (`startTotalFeeRate`,
+  `windowSeconds`) and `minimumDividendHoldingRequirement`. Rates use the
+  1e8 = 100% scale.
+- Any field that differs is a `flag` with re-disclosure (section 4.2,
+  launch-only switches). It is a flag and not a pause, because existing pools
+  keep the tax they launched with (report section 3); the per-pool tax is
+  read by the read adapter for each token. Raising it to `pause` is the
+  baseline's choice (section 4.2).
+- **`TaxPolicyUpdated` is a trigger, not evidence.** When a qualified log
+  source exists (section 3.1), a `TaxPolicyUpdated` or `ConfigVersionUpdated`
+  event starts a full sweep (`resweep`). An event never sets the compared
+  value, and the lack of an event never shows that nothing has changed.
+  The ABI has separate setters, `setProtocolFeeConfiguration` and
+  `setAntiSnipeConfiguration`, besides `setTaxPolicy`. Which of them emit
+  `TaxPolicyUpdated` was not read from source, so only the content compare
+  decides.
+- **`configVersion` alone is a `resweep` item.** A move with identical
+  content changes nothing the user sees. The new value is recorded with the
+  sweep, so the baseline PR can update it, and no flag is shown.
+- A `taxPolicy()` read that fails, reverts or does not decode is never
+  "unchanged": the sweep is incomplete (section 5.4).
+
+Expected `taxPolicy()` on Base at 70,566,925 (and at 68,256,269): buy and
+sell bounds 1,000,000 to 10,000,000 (1% to 10%); `protocolTaxShare`
+10,000,000; protocol fee rate 500,000 to 1,000,000 (0.5% to 1%);
+`protocolFeeRecipient` `0x7a2e54e3aa9c4d02f6c9b950dcd33054d2043829`; anti-snipe start 99,000,000
+over 20 seconds; minimum dividend holding 1e22. The BNB factory was not
+re-read by this item; its baseline PR reads its own values.
 
 ### 8.4 Virtuals (Base `eip155:8453`, Money 4 (A) of 10 Dec)
 
@@ -3572,6 +3774,51 @@ a transaction to any public network.
         also refuses a Virtuals baseline whose `timingLine` is false.
     (i) An empty log answer from any host never clears a Virtuals pause or
         a role mismatch (section 3.1).
+37. **Aerodrome holder Safe and Clanker tax policy (sections 6.3, 8.3a,
+    8.3b; AF-1, CK-2).** A fixture Aerodrome baseline built from the
+    section 8.3a values, and a fixture Clanker v5 baseline whose
+    `taxPolicy()` and `configVersion()` are the section 8.3b values.
+    (a) Each of these, alone, gives an `authority` pause with display reads
+        refused, and the pause latches: `getModulesPaginated(0x1, 100)`
+        returns one module; the guard slot reads non-zero; the threshold
+        reads 4 (a higher threshold pauses too, section 4.1); one owner is
+        replaced; the singleton slot changes. After the module or guard
+        change is undone at a later block, the venue still stays paused.
+    (b) A `getModulesPaginated` answer whose `next` is not `0x1` on this
+        v1.3.0 Safe is a mismatch and makes the sweep incomplete (section
+        3.2), never an empty list.
+    (c) For each of the 11 role getters of section 8.3a, a value other
+        than the Safe gives an `authority` pause; so does a revert of one of
+        them. A role getter that returns the Safe's address with different
+        letter case matches.
+    (d) A changed `swapFeeModule()` or `unstakedFeeModule()` pointer on any
+        one generation gives an `authority` pause; a changed code hash at an
+        unchanged module address gives an `upgrade` pause, with display reads
+        continuing under the banner.
+    (e) v2 `isPaused()` true halts the v2 pools only (`venue-halted`), and
+        the Slipstream pools stay `observed`. A failed `isPaused()` read gives
+        `rpc-error` for the v2 pools at once; it never means "not halted".
+        The loader builds Aerodrome Slipstream and Aerodrome v2 as two
+        venues (section 8.3a), and each case in (a) pauses both of them. A
+        changed role getter of the v2 factory pauses Aerodrome v2 only, and
+        the Slipstream venue stays `observed`.
+    (f) The loader refuses an Aerodrome baseline whose `timingLine` is
+        false, for the Slipstream line and for the v2 line, since both
+        contain "with no delay" (section 6.1).
+    (g) Clanker: `configVersion()` moves from 32 to 33 while `taxPolicy()`
+        returns every field unchanged. No flag is shown, the status stays
+        `observed`, and the sweep records the new value 33 for use by the
+        next baseline PR.
+    (h) Clanker: one `taxPolicy()` field changes (for example
+        `maximumSellTaxRate` from 10,000,000 to 12,000,000) while
+        `configVersion()` stays 32. The change is flagged and re-disclosed.
+        The same holds when only `protocolFeeRecipient` changes and no
+        `TaxPolicyUpdated` event is seen.
+    (i) Clanker: a `TaxPolicyUpdated` event arrives while the next
+        finalized read shows identical content: a resweep runs and no flag
+        is shown. An empty log answer never stands in for a content read.
+    (j) Clanker: a reverting or short `taxPolicy()` answer makes the sweep
+        incomplete (section 5.4) and is never reported as "unchanged".
 
 ## 10. Dependencies and open points
 
@@ -3591,7 +3838,9 @@ a transaction to any public network.
 | Full addresses of the SN5 proxies `0x7043…3a17` and `0x1956…cfe7` (section 8.1) | Their watch items | The Safe history gives only short forms. The first baseline PR reads them read-only from Safe transactions #80, #128 and #169; never completed by guessing. |
 | OpenFour authority probe (upgrade and withdraw simulations; Tools, ZapRouter and vault addresses; through code hashes, the published interfaces and simulation only, rev-night-61 M3) | The OpenFour baseline and disclosure (sections 6.2b, 8.2) | Not queued. |
 | rev-night-61 M3: OpenFour's AGENTS.md line 31 forbids the bytecode reading this spec required for OpenFour | The OpenFour baseline, its re-baselines, tests 18 and 24 (l) | Settled 10 Dec ("Settled without you" in the doc "Bark owner decisions: 10 Dec"); legal question pending (BLOOM item `legal-03`, for the B9 pack). Interim rule applied (sections 4.6, 4.7, 5.2, 8.2): code hashes, the published interfaces and simulation only; OpenFour never in `plainUpgradeProxies`; a code-hash diff plus re-simulation instead of the selector diff. Only a reviewed change of this spec, after the legal answer, can relax it. |
-| Authority probes for Clanker v5, Uniswap v4, PancakeSwap v2 and Infinity, Aerodrome | Their baselines and pinned disclosures (section 6.3) | Not queued. |
+| Authority probes for Clanker v5, Uniswap v4, PancakeSwap v2 and Infinity, Aerodrome | Their baselines and pinned disclosures (section 6.3) | Not queued. For Aerodrome, the holder read is done (the Base follow-ups report, section 2.1; draft baseline in section 8.3a); the probe still has to pass review before the baseline PR. |
+| Q-AE1: P-8 and the Aerodrome Safe's routine fee calls (section 8.3a) | A usable Aerodrome baseline | **Open, for the Aerodrome baseline PR** (an engineering point, not an owner question). The Safe's nonce was 2,754 at block 70,566,925, so it executes often; how often was not measured. Its fee calls (`setCustomFee`, `setFee`, module parameter setters) target the factories and modules, which are watched contracts. Section 4.6 pauses on any decoded step that targets a watched contract, whatever the selector, so as written each routine fee change would latch an `authority` pause on the whole venue. The baseline PR measures the Safe's step rate and target mix and proposes a reviewed rule (for example, fully decoded fee-setter steps as `flag` with re-disclosure). Until a reviewed change of section 4.6 says otherwise, the stricter rule holds. |
+| Aerodrome keyholder identities; the Gauge Caps and Initial unstaked-fee module sources; the v2 read adapter (AF-2) | The Aerodrome coverage lines (section 8.3a); showing the v2 line of section 6.3 | Unverified, and listed as coverage gaps. The two modules and the v2 factory are for the address pin item proposed in the Base follow-ups report (`docs-evm-addresses-flaunch-gens`). The v2 adapter is for its read-adapter item (`spec-evm-ra-aerodrome-v2-clanker-scale`). |
 | Q-VA1: the pinned Virtuals disclosure wording (authority, operator and coverage lines) | Any Virtuals baseline (section 6.4); without a pinned disclosure no Virtuals baseline is admitted | **Open, for Charlie.** Money 4 (A) of 10 Dec decides that the single-key facts are shown as a labelled venue disclosure; it pins no words. Section 6.4 lists the facts the text must state. The example wording in the Virtuals map and the Virtuals review is a proposal, not adopted. Like D2 and Money 3 (A), this is a disclosure of authority, so it is asked on its own (9 Dec 21:04 rule). |
 | Virtuals log source on Base (section 8.4, "Role sets") | Role holders outside the candidate set, and short grants between sweeps (VA-09) | **Open.** Blockscout keyless is behind a Cloudflare challenge (Virtuals review, 2026-12-09). The keyless RPCs the Virtuals map tried refuse wide `eth_getLogs`. PublicNode Base's archive logs need a personal token per the Virtuals map, against a 12M-block window in the log-source report (section A2). No host is qualified under section 3.1. No sign-up or spend (K8). Until one is qualified, a coverage gap. |
 | Live FFactoryV3 implementation `0xc81844668fc9ec385b477848171a014a5aba1b6a` (VA-07) | Its `setTaxParams` bounds and other logic; its role list (taken from the reference copy until then) | **Unverified**: no published source on Sourcify or Basescan at the 2026-12-09 reads; not re-checked by this item. The Virtuals map proposes `res-virtuals-factory-impl-bytecode` (a bytecode comparison with the reference source); its queue state was not checked here. |
@@ -3697,7 +3946,9 @@ closed by this document.
 | D3 (Four.meme upgradeable, admin unknown) | BNB dossier | Sections 3, 8.1 |
 | D6 (protocol fees change at any time) | BNB dossier | Section 6.3 drafts; flags in section 8.3 |
 | D10 (Clanker dividend emergency powers) | BNB dossier | Section 6.3 |
-| DV-07, DV-20 (Aerodrome fee manager; Clanker factory owner) | Base dossier | Sections 6.3, 8.3 |
+| DV-07, DV-20 (Aerodrome fee manager; Clanker factory owner) | Base dossier | Sections 6.3, 8.3. DV-07's holder type is now read (AF-1 below); the keyholder identities stay unverified |
+| AF-1 (stale Aerodrome disclosure; the holder is a 3-of-7 Safe with no modules, no guard and no delay; two unstaked-fee modules not pinned) | Base follow-ups report, `reports/2026-12-15/res-evm-base-venue-followups.md` section 2.1 | Sections 6.3 (the Slipstream and v2 lines, holder facts), 8.3a (Safe, factory-role and module items), 10 (Q-AE1), test 37 (a) to (f) |
+| CK-2 (Clanker `configVersion` moved with no policy change) | Base follow-ups report, section 3 | Sections 8.3 and 8.3b (content compare, event as trigger, `configVersion` as resweep), test 37 (g) to (j) |
 | Money 4 (A) of 10 Dec (Virtuals: read-only coverage, labelled single-key disclosure, no trading route) | Owner pick | Sections 1, 2 (no Virtuals route), 6.4 (facts; wording open as Q-VA1), 8.4, 10, test 36 |
 | VA-01 (two EOAs control the stack; no timelock, no multisig) | Virtuals map | Sections 6.4, 8.4 (slots, code hashes, ProxyAdmin owners, owners, role sets), test 36 (a) to (c) |
 | VA-02, VA-03 (the LP lock does not bind K2; `BE_OPS` drains) | Virtuals map | Section 6.4 (facts); section 8.4 (`REMOVE_LIQUIDITY`, `WITHDRAW` and `BE_OPS` pairs in the role sets; `maturityDuration` flag); whether they were ever used is a coverage gap |
