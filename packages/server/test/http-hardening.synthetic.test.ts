@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { EventEmitter, once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
+import type { IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
+import { InMemoryBucketStore } from "@bark/api";
 import { FileEventStore } from "@bark/runner";
+import { createRateLimiter } from "../src/rate-limit.js";
 import { createServer, type ServerOptions } from "../src/server.js";
 
 const securityHeaders = (headers: Record<string, string>) => {
@@ -22,8 +26,9 @@ function harness(t: TestContext, options: Partial<ServerOptions> = {}) {
     now: () => 1000, logger: { log() {} }, ...options });
   return {
     synthetic: true, server,
-    request(method: string, url: string, headers: Record<string, string> = {}, stream = Readable.from([])) {
-      const req = Object.assign(stream, { synthetic: true, method, url, headers });
+    request(method: string, url: string, headers: Record<string, string> = {}, stream = Readable.from([]), remoteAddress?: string) {
+      const req = Object.assign(stream, { synthetic: true, method, url, headers },
+        remoteAddress === undefined ? {} : { socket: { remoteAddress } });
       return new Promise<{ status: number; headers: Record<string, string>; payload: string }>(resolve => {
         let status = 0, responseHeaders: Record<string, string> = {};
         const res = Object.assign(new EventEmitter(), {
@@ -95,6 +100,7 @@ test("S116 exact CORS origin and secure termination configuration apply to error
   assert.equal(preflight.headers["access-control-allow-headers"], "authorization");
   assert.equal(preflight.headers.vary, "Origin, Access-Control-Request-Method, Access-Control-Request-Headers");
   assert.equal(preflight.headers["cache-control"], "no-store");
+  assert.equal(preflight.headers["access-control-max-age"], "600");
   securityHeaders(preflight.headers);
   // A successful preflight never authorizes the actual request.
   assert.equal((await h.request("GET", "/orders/synthetic", { origin })).status, 401);
@@ -102,10 +108,13 @@ test("S116 exact CORS origin and secure termination configuration apply to error
     const denied = await h.request("OPTIONS", "/orders/synthetic", { origin: requestOrigin, "access-control-request-method": method });
     assert.equal(denied.status, status);
     assert.equal(denied.headers["access-control-allow-methods"], undefined);
+    assert.equal(denied.headers["access-control-max-age"], undefined);
     assert.equal(denied.headers["cache-control"], "no-store");
     securityHeaders(denied.headers);
   }
-  assert.equal((await h.request("OPTIONS", "/missing", { origin, "access-control-request-method": "GET" })).status, 404);
+  const missing = await h.request("OPTIONS", "/missing", { origin, "access-control-request-method": "GET" });
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers["access-control-max-age"], undefined);
   const ambiguous = Object.assign(Readable.from([]), { headersDistinct: { origin: [origin, origin] } });
   const duplicate = await h.request("GET", "/health", { origin }, ambiguous);
   assert.equal(duplicate.headers["access-control-allow-origin"], undefined);
@@ -113,6 +122,7 @@ test("S116 exact CORS origin and secure termination configuration apply to error
     "access-control-request-headers": "x-unconfigured" });
   assert.equal(invalidHeaders.status, 403);
   assert.equal(invalidHeaders.headers["access-control-allow-headers"], undefined);
+  assert.equal(invalidHeaders.headers["access-control-max-age"], undefined);
 });
 
 test("S116 loopback default ignores forwarded TLS and grants no CORS access", async t => {
@@ -150,22 +160,136 @@ test("S116 unexpected framed read body and unsupported Expect are denied without
   securityHeaders(expectation.headers);
 });
 
-test("S116 preflight and wrong methods reuse the bounded unmatched quota", async t => {
-  const origin = "https://synthetic.example";
-  const h = harness(t, { httpSecurity: { cors: { allowedOrigins: [origin] } } });
-  const first = await h.request("POST", "/health");
-  assert.equal(first.status, 405);
-  assert.equal(first.headers.allow, "GET");
-  const remaining = Number(first.headers["RateLimit-Remaining"]);
-  for (let i = 0; i < remaining; i++) {
-    assert.equal((await h.request("OPTIONS", "/health", { origin, "access-control-request-method": "GET" })).status, 204);
+const ORIGIN = "https://synthetic.example";
+const PEER_A = "192.0.2.10";
+const PEER_B = "198.51.100.20";
+const preflightHeaders = { origin: ORIGIN, "access-control-request-method": "GET" };
+type Harness = ReturnType<typeof harness>;
+const preflightFrom = (h: Harness, peer?: string, headers: Record<string, string> = preflightHeaders) =>
+  h.request("OPTIONS", "/health", headers, Readable.from([]), peer);
+
+test("S116 junk from one peer leaves other peers' preflights admitted", async t => {
+  let clock = 1000;
+  const h = harness(t, { now: () => clock, httpSecurity: { cors: { allowedOrigins: [ORIGIN] } } });
+  // Wrong methods, unknown paths and OPTIONS that are not preflights keep the shared,
+  // process-wide unmatched budget: 120 admitted, then 429 for every peer.
+  const junk: Array<[string, string, Record<string, string>]> = [
+    ["POST", "/health", {}], ["GET", "/missing", {}], ["OPTIONS", "/health", { origin: ORIGIN }],
+    ["OPTIONS", "/health", { "access-control-request-method": "GET" }], ["OPTIONS", "/missing", {}],
+  ];
+  const statuses: number[] = [];
+  for (let i = 0; i < 125; i++) {
+    const [method, path, headers] = junk[i % junk.length]!;
+    statuses.push((await h.request(method, path, headers, Readable.from([]), PEER_A)).status);
   }
-  const limited = await h.request("OPTIONS", "/health", { origin, "access-control-request-method": "GET" });
+  assert.deepEqual(statuses.slice(0, 120).filter(status => status === 429), []);
+  assert.deepEqual(statuses.slice(120), [429, 429, 429, 429, 429]);
+  assert.equal((await h.request("POST", "/health", {}, Readable.from([]), PEER_B)).status, 429);
+  // An ambiguous Origin is not a preflight; it stays on the exhausted unmatched budget.
+  const duplicateOrigin = Object.assign(Readable.from([]), { headersDistinct: { origin: [ORIGIN, ORIGIN] } });
+  assert.equal((await h.request("OPTIONS", "/health", preflightHeaders, duplicateOrigin, PEER_A)).status, 429);
+
+  const peerB = await preflightFrom(h, PEER_B);
+  assert.equal(peerB.status, 204);
+  assert.equal(peerB.headers["access-control-max-age"], "600");
+  assert.equal(peerB.headers["RateLimit-Limit"], "120");
+  assert.equal(peerB.headers["RateLimit-Remaining"], "119");
+  // The junk sender's own preflight window is untouched as well.
+  const peerA = await preflightFrom(h, PEER_A);
+  assert.equal(peerA.status, 204);
+  assert.equal(peerA.headers["RateLimit-Remaining"], "119");
+  for (let i = 0; i < 119; i++) assert.equal((await preflightFrom(h, PEER_A)).status, 204);
+  const limited = await preflightFrom(h, PEER_A);
   assert.equal(limited.status, 429);
+  assert.equal(limited.headers["RateLimit-Remaining"], "0");
   assert.ok(Number(limited.headers["Retry-After"]) > 0);
   assert.equal(limited.headers["access-control-allow-methods"], undefined);
+  assert.equal(limited.headers["access-control-max-age"], undefined);
   securityHeaders(limited.headers);
-  assert.equal((await h.request("GET", "/health")).status, 200);
+  const stillAdmitted = await preflightFrom(h, PEER_B);
+  assert.equal(stillAdmitted.status, 204);
+  assert.equal(stillAdmitted.headers["RateLimit-Remaining"], "118");
+  // Requests without a transport address share one window of their own.
+  assert.equal((await preflightFrom(h)).headers["RateLimit-Remaining"], "119");
+  assert.equal((await h.request("GET", "/health", {}, Readable.from([]), PEER_A)).status, 200);
+  clock += 60;
+  assert.equal((await preflightFrom(h, PEER_A)).status, 204);
+  assert.equal((await h.request("POST", "/health", {}, Readable.from([]), PEER_A)).status, 405);
+});
+
+test("S116 preflight-shaped transport rejects stay 413/417 on the preflight window", async t => {
+  const h = harness(t, { httpSecurity: { cors: { allowedOrigins: [ORIGIN] } } });
+  for (let i = 0; i < 120; i++) await h.request("GET", "/missing", {}, Readable.from([]), PEER_A);
+  assert.equal((await h.request("GET", "/missing", {}, Readable.from([]), PEER_A)).status, 429);
+  const oversized = await preflightFrom(h, PEER_A, { ...preflightHeaders, "content-length": String(64 * 1024 + 1) });
+  assert.equal(oversized.status, 413);
+  assert.equal(oversized.headers.connection, "close");
+  assert.equal(oversized.headers["RateLimit-Remaining"], "119");
+  const expectation = await preflightFrom(h, PEER_A, { ...preflightHeaders, expect: "100-continue" });
+  assert.equal(expectation.status, 417);
+  assert.equal(expectation.headers["RateLimit-Remaining"], "118");
+  assert.equal(expectation.headers["access-control-max-age"], undefined);
+  securityHeaders(expectation.headers);
+});
+
+test("S116 preflights still spend the anonymous process-wide ceiling, refusals excepted", async t => {
+  // A second limiter on the same bucket store spends the shared ceiling quickly; the
+  // server under test then meets that ceiling through its own preflight path.
+  const store = new InMemoryBucketStore();
+  const h = harness(t, { httpSecurity: { cors: { allowedOrigins: [ORIGIN] } }, rateLimits: { store } });
+  const other = createRateLimiter(1000, { store });
+  const fromPeer = (n: number) => ({ socket: { remoteAddress: "203.0.113." + n } }) as unknown as IncomingMessage;
+  // Peer 0's 30 refused preflights must not spend the shared 6,000 per minute.
+  const peer0 = Array.from({ length: 150 }, () => other.consumePreflight(1000, fromPeer(0)).allowed);
+  assert.deepEqual([peer0.filter(Boolean).length, peer0.slice(120).some(Boolean)], [120, false]);
+  let admitted = 120;
+  for (let n = 1; n < 50; n++) {
+    for (let i = 0; i < (n === 49 ? 119 : 120); i++) admitted += other.consumePreflight(1000, fromPeer(n)).allowed ? 1 : 0;
+  }
+  assert.equal(admitted, 5_999);
+  const last = await preflightFrom(h, PEER_A);
+  assert.equal(last.status, 204);
+  const overCeiling = await preflightFrom(h, PEER_B);
+  assert.equal(overCeiling.status, 429);
+  assert.equal(overCeiling.headers["access-control-max-age"], undefined);
+  assert.equal((await h.request("GET", "/health")).status, 429);
+});
+
+test("S116 host IP hash and ipRoutes override tune the preflight window", async t => {
+  const digest = (label: string) => createHash("sha256").update(label).digest("hex");
+  // PEER_A and PEER_C are one host-defined peer; unknown addresses have no identity.
+  const groups: Record<string, string> = { [PEER_A]: "group-1", "192.0.2.30": "group-1", [PEER_B]: "group-2" };
+  const records: unknown[] = [];
+  const h = harness(t, {
+    httpSecurity: { cors: { allowedOrigins: [ORIGIN] } },
+    rateLimits: {
+      ipHash: address => { const group = groups[address]; if (!group) throw new Error("unmapped"); return digest(group); },
+      ipRoutes: { "<preflight>": { max: 2, windowSeconds: 60 } },
+      abuse: { "auth-failure": { threshold: 1, windowSeconds: 60, action: "flag-for-review" } },
+      recordAbuse: record => { records.push(record); },
+    },
+  });
+  for (const expected of [204, 204, 429]) assert.equal((await preflightFrom(h, PEER_A)).status, expected);
+  assert.equal((await preflightFrom(h, "192.0.2.30")).status, 429);
+  const other = await preflightFrom(h, PEER_B);
+  assert.equal(other.status, 204);
+  assert.equal(other.headers["RateLimit-Limit"], "2");
+  // A host hash failure never falls back to the raw address: one shared window.
+  for (const expected of [204, 204]) assert.equal((await preflightFrom(h, "192.0.2.40")).status, expected);
+  assert.equal((await preflightFrom(h, "192.0.2.50")).status, 429);
+  // A refused preflight is still observed with the host digest, now under its own route key.
+  const refused = await preflightFrom(h, PEER_B, { origin: "https://other.example", "access-control-request-method": "GET" });
+  assert.equal(refused.status, 403);
+  assert.deepEqual(records.map(record => {
+    const { route, subject } = record as { route: string; subject: unknown };
+    return { route, subject };
+  }), [{ route: "<preflight>", subject: { kind: "ip-hash", id: digest("group-2") } }]);
+
+  for (const [rateLimits, message] of [
+    [{ ipRoutes: { "<preflight>": { max: 2, windowSeconds: 60 } } }, /IP hash provider required/],
+    [{ ipHash: digest, ipRoutes: { "<preflight>": { max: 0, windowSeconds: 60 } } }, /Invalid rate policy/],
+    [{ ipHash: digest, ipRoutes: { "<preflights>": { max: 2, windowSeconds: 60 } } }, /Invalid IP route policy/],
+  ] as const) assert.throws(() => harness(t, { rateLimits }), message);
 });
 
 test("S116 parser-level error events yield only fixed public headers and diagnostic text", t => {
