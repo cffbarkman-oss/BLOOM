@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { fromHex } from "@bark/solana";
 import { decodePumpswapTransaction, type DecodePumpswapOptions } from "../src/decode-transaction.js";
 import { decodeBuyEvent, decodeSellEvent } from "../src/events.js";
+import { decodePool } from "../src/pool.js";
 import { AMM_BUY_CAPTURE, AMM_CAPTURE } from "./fixtures.js";
 import { syntheticAmmTrace } from "./program-frame.synthetic.js";
 
@@ -93,6 +94,34 @@ test("a captured PumpSwap sell decodes with its pool resolved to a mint", async 
     assert.equal(trade.quoteMint, OTHER);
     assert.equal(trade.side, "buy");
   });
+
+  // decoders-02: exec-02 binds a keeper price to its pool, so a decoded trade must name the pool it
+  // traded in. Fully recorded here: the swap event, and the pool account captured with it, which
+  // names its own address and both mints (no synthetic pairing).
+  await t.test("decoders-02: the trade names the pool its swap event names", () => {
+    const recorded = decodePool(AMM_CAPTURE.pool, fromHex(AMM_CAPTURE.poolHex));
+    const asked: string[] = [];
+    const result = decodePumpswapTransaction({ meta: { logMessages: syntheticAmmTrace.frame(logFor(AMM_CAPTURE.sellEventHex)), err: null } }, {
+      mintsForPool: (pool) => {
+        asked.push(pool);
+        return pool === recorded.address.toBase58()
+          ? { baseMint: recorded.baseMint.toBase58(), quoteMint: recorded.quoteMint.toBase58() } : undefined;
+      },
+    });
+    assert.equal(result.trades.length, 1);
+    const trade = result.trades[0]!;
+    // the recorded pool address, the event's pool and the one the resolver was asked about are one pool
+    assert.equal(trade.pool, AMM_CAPTURE.pool);
+    assert.equal(trade.pool, sellEvent.pool.toBase58());
+    assert.deepEqual(asked, [AMM_CAPTURE.pool]);
+    assert.deepEqual([trade.mint, trade.quoteMint, trade.side], [recorded.baseMint.toBase58(), WSOL, "sell"]);
+    // the pool is the event's whichever side the token is on, and whatever the pool's mints are
+    for (const resolver of [solBase, options, { mintsForPool: () => ({ baseMint: MINT, quoteMint: USDC }) }]) {
+      assert.equal(decodeSell(resolver).trades[0]!.pool, AMM_CAPTURE.pool);
+    }
+    // a pool the resolver cannot answer for still yields no trade, so no pool is reported without its mints
+    assert.deepEqual(decodeSell({ mintsForPool: () => undefined }).trades, []);
+  });
 });
 
 test("a captured PumpSwap buy decodes as a buy", async (t) => {
@@ -118,6 +147,12 @@ test("a captured PumpSwap buy decodes as a buy", async (t) => {
     const natural = decodeBuy(options).trades[0]!;
     assert.equal(natural.side, "buy");
     assert.ok(Math.abs(trade.price * natural.price - 1) < 1e-12);
+  });
+
+  await t.test("decoders-02: the captured buy names its own pool, not the sell's", () => {
+    const trade = decodeBuy(options).trades[0]!;
+    assert.equal(trade.pool, buyEvent.pool.toBase58());
+    assert.notEqual(trade.pool, AMM_CAPTURE.pool);
   });
 });
 

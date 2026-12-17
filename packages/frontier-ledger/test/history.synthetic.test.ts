@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test, { it } from "node:test";
 import { importSnapshot, openHistory, restoreHistory } from "../src/replay.js";
 import { ClockRollback } from "../src/clock.js";
-import { claim, collection, delivery, grant, price, direction, earning, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
+import { claim, collection, delivery, grant, price, direction, earning, feeSheet, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
 
 test("F13-ASTRA-001 direct session refuses a regressive sample before accruing", () => {
   let time = 10n;
@@ -135,11 +135,14 @@ test("snapshot import verifies lane, checkpoint, accounting and independent head
     assert.deepEqual([first, second].map(w => w.snapshot().receipts.map(r => [r.effectId, r.sourceDebit])),
       [[[delivery(7n).effectId, 7n]], [[delivery(7n).effectId, 7n]]], boundary);
     // A conflicting reading of the occurrence holds the writer that already has it, while a fresh writer
-    // accepts that same reading as a new 8-unit right.
-    const misread = { ...fee, creator: exact(8n) };
+    // accepts that same reading as a new 8-unit right. Since rev12-w-010 the reading needs a witness that
+    // prices 8 units: an 8-unit amount on the 7-unit witness is refused even by a fresh writer.
+    const misread = { ...fee, creator: exact(8n), trade: { notional: 800n, creatorBps: 100n } };
     assert.equal(second.append({ kind: "accrue", args: [misread] }), "refused");
     assert.equal(second.snapshot().held, true);
     const fresh = openHistory(p, now, matrix);
+    assert.equal(fresh.append({ kind: "accrue", args: [{ ...fee, creator: exact(8n) }] }), "refused");
+    assert.deepEqual([fresh.snapshot().held, fresh.snapshot().lots], [false, []]);
     assert.equal(fresh.append({ kind: "accrue", args: [misread] }), "accepted");
     assert.deepEqual([fresh.snapshot().held, fresh.snapshot().lots.map(l => l.earned)], [false, [exact(8n)]], boundary);
 
@@ -353,16 +356,23 @@ it("Q03 creator and beneficiary each carry one earned unit through 32 payout per
   assert.equal(session.balance("bark-operating-money", "available"), 0n);
 });
 
-// Owner pick A2 (8 Dec 2026): F5 records the creator amount an earning carries, as on the trunk. On the
-// reviewed 60/3/5/12 sheet the live rule credits the creator 3 of a 9,999 notional (frontier-fees test
-// "A2: the reviewed quote keeps the trunk's ceiling rule ..."). A66's floor check is a candidate rule,
-// not approved, that nothing calls; it would refuse 3 and accept only 2.
-it("A2: F5 accrues the live creator amount and A66's floor check stays an uncalled candidate", () => {
-  const session = openSimulation(policy(), () => 10n);
+// Owner pick A2 (8 Dec 2026) keeps the trunk's rule live, and since the owner decision of 17 Dec 2026
+// (rev12-w-010) F5 checks every trade's creator leg by it. On the reviewed 60/3/5/12 sheet the live rule
+// credits the creator 3 of a 9,999 notional (frontier-fees test "A2: the reviewed quote keeps the trunk's
+// ceiling rule ..."), so F5 books 3 and refuses 2. A66's floor check is a candidate rule, not approved,
+// that nothing calls; it would refuse 3 and accept only 2.
+it("A2: F5 checks the live creator amount and A66's floor check stays an uncalled candidate", () => {
+  const planning = { ...feeSheet, version: "synthetic-planning-v1", stages: [[{ category: "service", bps: 60n },
+    { category: "creator", bps: 3n }, { category: "restrictedSupport", bps: 5n }, { category: "venueOrLp", bps: 12n }]] };
+  const session = openSimulation({ ...policy(), feeSheets: [{ effective: 0n, sheet: planning }] }, () => 10n);
   const trade = { notional: 9_999n, creatorBps: 3n };
+  const before = session.snapshot();
+  assert.throws(() => session.accrue({ ...earning(2n), trade }), /creator leg is not the trunk rule amount/);
+  assert.deepEqual(session.snapshot(), before);
   const live: TradeEarning = { ...earning(3n), trade };
   session.accrue(live);
-  assert.deepEqual(session.snapshot().lots.map(l => [l.instruction, l.purpose, l.earned]), [["Alice", "creator", exact(3n)]]);
+  assert.deepEqual(session.snapshot().lots.map(l => [l.instruction, l.purpose, l.kind, l.earned]),
+    [["Alice", "creator", "trade", exact(3n)]]);
   assert.throws(() => checkTradeEarning(trade, exact(3n)), /unmatched creator leg/);
   assert.doesNotThrow(() => checkTradeEarning(trade, exact(2n)));
 });

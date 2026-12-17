@@ -37,7 +37,13 @@ is explicitly reported, not interpreted as a pass against the measured budget.
 Three fixed sizes (1,000; 100,000; 1,000,000 accepted events) use the
 real `FileEventStore` and its in-memory read indexes. Each journal is
 created in a new temporary directory with the name `events.synthetic.jsonl`,
-loaded through the normal reader, and removed after the run. Every event
+loaded through the normal reader, and removed after the run. In a full
+run the parent owns that folder's lifecycle: it creates a private
+`bark-api-perf-run-*` folder, points each size child's `TMPDIR` at it and
+removes it after the child exits, whatever its exit status, signal or
+timeout. A child killed by its timeout or a signal never runs its own
+cleanup, and at 1M its journal is about 370 MB of RAM-backed `/tmp`. A
+timed-out or killed child is still a benchmark failure. Every event
 and payload has literal synthetic provenance. The same deterministic
 prefix is used at each size: 100 fictional mints, the first 100 rows
 launch observations (one per mint), the rest trades with constant recorded

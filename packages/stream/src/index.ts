@@ -13,3 +13,6 @@ export * from "./backfill.js";
 export * from "./backfill-progress.js";
 export * from "./backfill-run.js";
 export * from "./replay-merge.js";
+export * from "./gaps.js";
+export * from "./rollback.js";
+export * from "./commitment.js";

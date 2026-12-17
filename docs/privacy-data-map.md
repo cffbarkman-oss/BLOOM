@@ -59,7 +59,7 @@ lawfully indefinite archive.
 | `evidence` | `retention.evidence.seconds` | review-required | Evidence bundle/receipt snapshot ports and SQL evidence_bundle_receipts, developer/holder/modelcard inputs, AstraSol contract/read adapters, host provider responses | Wallet/address/creator associations, developer history, token/transaction and evidence IDs, holder positions/coverage, labels/confidence, provider linkage and timestamps; attribution is not proof of identity, export requires trusted linkage | TODO(Q05) |
 | `eval-cache` | `retention.eval-cache.seconds` | purge | Signal-cache, evaluation/capture/dataset/label outputs, pacing observations; score/queue/calibration scripts and host files | Wallet-derived features/labels, observation times, trade/token identifiers, scores/source/provenance; synthetic evaluation fixtures are not evidence of real subject ownership | TODO(Q05) |
 | `execution` | `retention.execution.seconds` | retain-history | Protected FileOrderStore, OrderReconciler, OrderConfirmationStore, TelegramOrderFlow and ChatRateLimiter; keeper trailing/order state and order-entry/pending effect ports | Order/client/account/chat/wallet IDs, intent/trade details, amounts, quote/reconciliation/settlement/confirmation, signatures, retries, time; unresolved effects preserved, no signing material or transaction bytes disclosed, no protected adapter changes | TODO(Q05) |
-| `indexer` | `retention.indexer.seconds` | review-required | Indexer input/output batches (no independent deployed DB), decoder projections and RPC cursor/pending fetch state | Trader/creator/wallet/account addresses, transaction signature/slot, prices/amounts, swap and source provenance, decode failure IDs; outputs persist in runner/stream/projection stores below | TODO(Q05) |
+| `indexer` | `retention.indexer.seconds` | review-required | Indexer input/output batches (no independent deployed DB), decoder projections, RPC cursor/pending fetch state and the resumable checkpoint text (last slot, its processed signatures) in a host-injected store | Trader/creator/wallet/account addresses, transaction signature/slot, prices/amounts, swap and source provenance, decode failure IDs; outputs persist in runner/stream/projection stores below | TODO(Q05) |
 | `labels` | `retention.labels.seconds` | review-required | FileLabelStore JSONL plus in-memory address lookup, CLI imports/observations/capture, provider-derived wallet labels | Address, label/kind, source or manual reviewer, confidence, evidence signature/link, observation time; public/third-party assertions and subject linking require separate basis/accuracy review | TODO(Q05) |
 | `launch-claims` | `retention.launch-claims.seconds` | retain-history | Protected ClaimLedger and claim/entitlement history/ports | Claimant/wallet/account/beneficiary references, mint, entitlement/amount, signature/receipt, claim time/status; preserve claims and accounting, no protected adapter changes | TODO(Q05) |
 | `ledger` | `retention.ledger.seconds` | retain-history | InMemoryLedgerStore and FileLedgerStore, immutable ledger_records and migrations ledger_journal_entries, ledger_entitlements, ledger_accrual_periods, ledger_claim_receipts | Debit/credit accounts, beneficiary IDs, beneficiary instruction/destination references, evidence IDs, idempotency/claim/receipt IDs, assets/amounts/time. Retain financial records; no deletion of ledger history or in-place pseudonymization of immutable originals | TODO(Q05) |
@@ -263,7 +263,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/api/src/wire-listing.ts` | `573a31e1f5726286-05f0330b76b5ee63-52f4f8a0e41ffe46-45256209ec254b8c` |
 | `nonstore` | `packages/api/src/wire-privacy.ts` | `b5a53332462036b2-dfa373ffdc1d6996-13356be406a91f14-ef020100e2203254` |
 | `nonstore` | `packages/api/src/wire-social.ts` | `7a264c53b1f9bacf-38b6dcec1973a968-e1feea23c669561a-5516351369eb9be2` |
-| `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `93fa4499e4fb92cd-ab819be76bbe3cca-5a33683534695c30-80e93f62afd0670a` |
+| `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `de895cdd85ce2b21-832a4261980a58a9-709b0b7794801461-02e258598a2bd33a` |
 | `auth-keys` | `packages/auth/src/keys.ts` | `8659f230426f58f8-699061cf9be5061c-d7c0f00d600d4f54-ce2af73c921b6a16` |
 | `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `6de598c66325924d-50ce61e1698abc95-5d95bc434acb01e8-ff15a8e5fd4138d9` |
 | `nonstore` | `packages/bags/src/index.ts` | `10fddfafc63f1b3b-46925517941a6ec4-ebb159b90def439c-d17f404a462a17f7` |
@@ -386,6 +386,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/i18n/src/catalogues.ts` | `cabe6f85c0865792-a85d5671ccea7332-0b66f02700932003-d5641814bdbf4f94` |
 | `nonstore` | `packages/i18n/src/locale.ts` | `2d044f3003d7bbb1-07634517b57fdbff-c32bddee21c3ce6a-16447647cab03e05` |
 | `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
+| `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
@@ -618,7 +619,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `eval-cache` | `scripts/audit-sample.mjs` | `2133fac7ce3ca8c9-6e147ef7f8eef3f3-8ef747e151372ef8-53d4a70f08c1fe4f` |
 | `nonstore` | `scripts/audit-status.mjs` | `f3c208b9cad605ae-614a9debb3430ea5-a0be8b09e8be2312-bb7531cc8ede022e` |
 | `stream, cli-cache` | `scripts/backfill-demo.mjs` | `63dc578125141745-12c6b915211a8e31-230531e19370c42a-15a091c8726e2c78` |
-| `nonstore` | `scripts/bench-api.mjs` | `76aeeb25dd603a9c-5b210fc91c275c75-d9d9016d12324138-f1d4f4cc11a2b39c` |
+| `nonstore` | `scripts/bench-api.mjs` | `a8f2943ace0197fe-f5e3aa8cc82b8f92-2b4596765708292e-5a510235071ca0fb` |
 | `eval-cache` | `scripts/benchmark-dryrun.mjs` | `137fe9cd4cf1f7a4-fd63b316662e6bd7-09de09b199e8fd63-a7072c049fff78bf` |
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
@@ -746,7 +747,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/frontier-gates/src/errors.ts` | `fa85d20e92b34be3-00e25cc2d8afe794-c58d162b981eca46-02d2bc32e5f1cab4` |
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
 | `nonstore` | `packages/frontier-localnet/src/harness.localnet.ts` | `fb687ddbb4220109-18e250be39c6c687-b85e05696acfb855-e0882bf185b9bed0` |
-| `nonstore` | `packages/frontier-localnet/src/selection.ts` | `58828ede25bd0a73-21071afc54ee08af-9cbbf019906bee83-31d6c73b5486b9da` |
+| `nonstore` | `packages/frontier-localnet/src/selection.ts` | `cedeab76588ee782-e5a65c0748cc9fbd-5e58de8a22d7a17e-e6ace8870b2d2323` |
 | `nonstore` | `packages/frontier-gates/src/keys.ts` | `d416c956d93328a3-d4e6d5ff963bb0ac-e6bc81c258456a98-040ce67465dc236b` |
 | `execution` | `packages/frontier-reconcile/src/alerts.synthetic.ts` | `d23cae02ec530c8b-b8d5a7e3e962c9b9-6964853033378ba0-95ad4f0a0b292874` |
 | `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |

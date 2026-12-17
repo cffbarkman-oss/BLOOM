@@ -1,30 +1,218 @@
 {
   "decisions": [
-    { "question": "Q01", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q02", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q03", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q04", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q05", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q06", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q07", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q08", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q09", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q10", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q11", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q12", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q13", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q14", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q15", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q16", "status": "unanswered", "source": null, "date": null },
-    { "question": "Q17", "status": "unanswered", "source": null, "date": null },
-    { "question": "N1", "status": "unanswered", "source": null, "date": null },
-    { "question": "N2", "status": "unanswered", "source": null, "date": null },
-    { "question": "N3", "status": "unanswered", "source": null, "date": null },
-    { "question": "N4", "status": "unanswered", "source": null, "date": null },
-    { "question": "N5", "status": "unanswered", "source": null, "date": null },
-    { "question": "N6", "status": "unanswered", "source": null, "date": null },
-    { "question": "N7", "status": "unanswered", "source": null, "date": null },
-    { "question": "N8", "status": "unanswered", "source": null, "date": null },
-    { "question": "N9", "status": "unanswered", "source": null, "date": null }
+    {
+      "question": "Q01",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #1, #2, #13 (Charlie, 2026-12-06 22:26); refined 7 Dec 2026 23:15 queue-Q11 (a)",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-Q01",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q02",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #16 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-Q02",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q03",
+      "status": "unanswered",
+      "source": null,
+      "answeredOn": null,
+      "fenceRelease": false,
+      "note": "Under review, so it stays unanswered (owner pick D3, 8 Dec 2026 19:10). 6 Dec #5 (B, publish rounding and preserve earned claims; 0.68% gross provisional) is under review since the zero-fee goal of 7 Dec 2026 17:22 H17: zero fees on launchpad and trading from day one, with fee code and interfaces that support a 0% configuration. Q03 waits for an approved fee sheet. This row changes no fee code."
+    },
+    {
+      "question": "Q04",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #18 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-Q04",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q05",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #10 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-Q05",
+      "fenceRelease": false,
+      "note": "Answered in part (owner pick D7, 8 Dec 2026 19:10): use the existing legal team, now. Open: no eligibility matrix is approved."
+    },
+    {
+      "question": "Q06",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #9 (Charlie, 2026-12-06 22:26); refined 7 Dec 2026 16:44 #2",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-Q06",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q07",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #12 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-Q07",
+      "fenceRelease": false,
+      "note": "Answered in part (owner pick D7, 8 Dec 2026 19:10): listing moderation gets one free independent appeal plus correction of material errors. Open: release-two admission scope."
+    },
+    {
+      "question": "Q08",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #15 (Charlie, 2026-12-06 22:26); refined 7 Dec 2026 16:14 (bark-recon consolidated into BLOOM), 7 Dec 2026 16:44 #1 and 7 Dec 2026 23:15 queue-Q6 (b)",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-Q08",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q09",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #19 (Charlie, 2026-12-06 22:26; matched by topic); refined 7 Dec 2026 17:22 H25 and 7 Dec 2026 17:26 #1",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-Q09",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q10",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #20 (Charlie, 2026-12-06 22:26; matched by topic); refined 7 Dec 2026 17:22 H09",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-Q10",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q11",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #21 (Charlie, 2026-12-06 22:26; matched by topic); held 8 Dec 2026 19:10 D6 (B); 8 Dec 2026 23:10 B10; 9 Dec 2026 00:16 O6; answered 10 Dec 2026 13:00-13:10 Money 13 (B), dec10-Q14 (C), dec10-Q16 (B), dec10-Q17 (B), dec10-Q18 (A) and dec10-Q20 (A) (section Owner decisions 10 Dec 2026 about 13:00-13:10 of the netcup live copy of DECISIONS.md, not yet synced into BLOOM); answer text: BLOOM docs/bark/product/private-alpha/DRAFT-Q11-Q16.md section 2",
+      "answeredOn": "2026-12-10",
+      "decisionId": "owner-2026-12-10-Q11",
+      "fenceRelease": false,
+      "note": "No metric targets: every alpha measure stays labelled 'no target set' until the first cohort gives real numbers (owner pick O6, 9 Dec 2026 00:16). Row D-21 of the owner record still carries the D6 (B) hold note."
+    },
+    {
+      "question": "Q12",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #22 (Charlie, 2026-12-06 22:26; matched by topic)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-Q12",
+      "fenceRelease": false,
+      "note": "Answered in part (owner pick D7, 8 Dec 2026 19:10): creators plus active traders and beginners. Open: acquisition priority inside those groups."
+    },
+    {
+      "question": "Q13",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #23 (Charlie, 2026-12-06 22:26; matched by topic); refined 7 Dec 2026 16:44 (the UI comes later)",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-Q13",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q14",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #14 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-Q14",
+      "fenceRelease": false
+    },
+    {
+      "question": "Q15",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #24 (Charlie, 2026-12-06 22:26; matched by topic)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-Q15",
+      "fenceRelease": false,
+      "note": "Answered in part (owner pick D7, 8 Dec 2026 19:10): gated public milestones. Open: funded dates; no ship date is promised."
+    },
+    {
+      "question": "Q16",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #25 (Charlie, 2026-12-06 22:26; matched by topic); held 8 Dec 2026 19:10 D6 (B); 8 Dec 2026 19:10 D7; 8 Dec 2026 23:10 B10; answered in part 10 Dec 2026 13:00-13:10 dec10-Q14 (C), dec10-Q15 (C), dec10-Q18 (A), dec10-Q19 (B) and dec10-Q20 (A) (section Owner decisions 10 Dec 2026 about 13:00-13:10 of the netcup live copy of DECISIONS.md, not yet synced into BLOOM); answer text: BLOOM docs/bark/product/private-alpha/DRAFT-Q11-Q16.md section 3",
+      "answeredOn": "2026-12-10",
+      "decisionId": "owner-2026-12-10-Q16",
+      "fenceRelease": false,
+      "note": "Answered in part (owner pick D7, 8 Dec 2026 19:10): the approved incident rules answer the incidents part (dec10-Q20 (A)). Open, for Charlie to write: his own risk ranking and explicit no-go list. Row D-25 of the owner record still carries the D6 (B) hold note."
+    },
+    {
+      "question": "Q17",
+      "status": "unanswered",
+      "source": null,
+      "answeredOn": null,
+      "fenceRelease": false,
+      "note": "Unmatched (owner pick D4, 8 Dec 2026 19:10): no owner row selects a later-initiative sequence, users, economics or acceptance criteria. Related rows, not answers: 6 Dec #26 (B, preserve the interfaces needed for the wider Home of DeFi roadmap), 7 Dec 2026 17:22 H09 (BTC and ETH on the long-term roadmap) and 7 Dec 2026 17:22 H10 (a Bark marketing coin stays a later go/no-go)."
+    },
+    {
+      "question": "N1",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #7 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-N1",
+      "fenceRelease": false
+    },
+    {
+      "question": "N2",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #6 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-N2",
+      "fenceRelease": false
+    },
+    {
+      "question": "N3",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #11 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-N3",
+      "fenceRelease": false
+    },
+    {
+      "question": "N4",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #2 (Charlie, 2026-12-06 22:26)",
+      "answeredOn": "2026-12-06",
+      "decisionId": "owner-2026-12-06-N4",
+      "fenceRelease": false
+    },
+    {
+      "question": "N5",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #8 (Charlie, 2026-12-06 22:26); refined 7 Dec 2026 16:44 #2",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-N5",
+      "fenceRelease": false
+    },
+    {
+      "question": "N6",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #4 (Charlie, 2026-12-06 22:26); refined 7 Dec 2026 23:15 queue-Q8 (a)",
+      "answeredOn": "2026-12-07",
+      "decisionId": "owner-2026-12-06-N6",
+      "fenceRelease": false
+    },
+    {
+      "question": "N7",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 #17 (Charlie, 2026-12-06 22:26); refined 7 Dec 2026 16:14 (cross-family reviewer dropped) and 8 Dec 2026 10:30 (review by the same Claude model)",
+      "answeredOn": "2026-12-08",
+      "decisionId": "owner-2026-12-06-N7",
+      "fenceRelease": false
+    },
+    {
+      "question": "N8",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 N8 (Charlie, 2026-12-05 18:32)",
+      "answeredOn": "2026-12-05",
+      "decisionId": "owner-2026-12-05-N8",
+      "fenceRelease": false
+    },
+    {
+      "question": "N9",
+      "status": "answered",
+      "source": "BLOOM docs/bark/context/DECISIONS.md: Owner decisions 5–6 Dec 2026 N9 (Charlie, 2026-12-05 18:32)",
+      "answeredOn": "2026-12-05",
+      "decisionId": "owner-2026-12-05-N9",
+      "fenceRelease": false
+    }
   ]
 }

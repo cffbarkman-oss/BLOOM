@@ -210,7 +210,26 @@ test("reconcile stays fail-closed for every pair of missing and supplied amount 
   }
 });
 
-test("no second money-moving effect while a step is unreconciled", { todo: "TODO(frontier: F4)" }, () => {});
-test("graduation completes only after reconciled net reserves, final fill and protected successor liquidity", { todo: "TODO(frontier: F4)" }, () => {});
-test("creator departure never releases protected principal", { todo: "TODO(frontier: F4)" }, () => {});
-test("direct path requires verified funded pool", { todo: "TODO(frontier: F4)" }, () => {});
+// CLAUDE-money-ledger-011: three of the four lifecycle rules are not empty todo tests here. This
+// recon folder may not import @bark/frontier-reconcile (frontier-boundary gate). Three rules have
+// direct tests against the F4 synthetic model in that package, which npm test runs:
+// - no second effect while unreconciled: runLifecycleProperties (no-second-effect) in
+//   scripts/frontier-reconcile-kit.synthetic.mjs, run by
+//   packages/frontier-reconcile/test/kits.synthetic.test.ts, measures each admission on real F4
+//   journal sessions (journal.reserve); plus the shared-funds race and
+//   restart-at-every-effect-boundary tests in store-schedules.synthetic.test.ts. Admission is the
+//   only measured answer there: newlyGraduated comes from observeGraduation, which always denies,
+//   and protectedPrincipalReleased is a hardcoded 0n, so graduation-reconciliation never fires
+//   and departure-principal cannot fail in that composition.
+// - graduation only after its proofs, and the direct path: guard-matrix.synthetic.test.ts denies
+//   observeGraduation and observeDirectPool without native F6/F7 evidence ("every state, guard
+//   and candidate path matches the independent lifecycle worksheet") and denies
+//   graduation-pending without its fill.finalized and fill.netReserve proof leaves ("missing
+//   proof leaves deny admissible transitions"); the kit run also passes unproven-graduation and
+//   unproven-direct-pool.
+// The positive conjunctions (complete-graduation-conjunction, complete-direct-pool,
+// no-principal-release, no-second-effect-on-unknown) stay vector-needed and are listed one by
+// one in docs/frontier/F4-QUALIFICATION.json, which that kit run checks.
+// Creator departure has no principal model in F4 (recordCreatorDeparture is allowed once
+// authority is verified), so that rule keeps a todo renamed so it does not read as coverage.
+test("no direct test yet: creator departure never releases protected principal (F4-QUALIFICATION no-principal-release)", { todo: "TODO(frontier: F4)" }, () => {});

@@ -358,7 +358,7 @@ test("workflow rejects dependencies, bypasses and missing runtime coverage", () 
 test("every job is pinned to the standard GitHub-hosted ubuntu-latest runner (Charlie t251u, 15 Dec 2026)", async t => {
   const label = "ubuntu-latest";
   const pinned = "runs-on: ubuntu-latest";
-  for (const [kind, read, count] of [["automatic", automatic, 7], ["optional", optional, 3]]) {
+  for (const [kind, read, count] of [["automatic", automatic, 7], ["optional", optional, 4]]) {
     await t.test(kind + " workflow accepts ubuntu-latest on every job", () => {
       const source = read();
       assert.equal(source.split(pinned).length - 1, count);
@@ -483,7 +483,8 @@ test("workflow rejects unexpected permissions and extra network commands", () =>
 test("manual workflow selects exactly one explicitly dispatched lane", () => {
   const { on, jobs } = validateWorkflowSchema("optional", optional());
   assert.deepEqual(Object.keys(on), ["workflow_dispatch"]);
-  assert.deepEqual(Object.keys(jobs).sort(), ["capture", "drift", "localnet"]);
+  assert.deepEqual(Object.keys(jobs).sort(), ["capture", "drift", "localnet", "mutations"]);
+  assert.deepEqual(on.workflow_dispatch.inputs.lane.options, ["localnet", "capture", "drift", "mutations"]);
   for (const [name, job] of Object.entries(jobs)) assert.equal(job.if, "${{ inputs.lane == '" + name + "' }}");
   const drift = jobs.drift.steps.find(step => step.run?.includes("program-drift.mjs"));
   assert.equal(drift.env.BARK_MAINNET_READ, "0");
@@ -497,6 +498,33 @@ test("manual workflow rejects automatic triggers, input interpolation and unsafe
   reject("optional", source, "node scripts/ci-optional.mjs capture", "node scripts/ci-optional.mjs capture ${{ inputs.signature }}");
   reject("optional", source, 'BARK_MAINNET_READ: "0"', 'BARK_MAINNET_READ: "1"');
   reject("optional", source, "path: dist/program-drift.json", "path: dist/");
+});
+
+test("gates-04b: the mutations lane is dispatch-only, has 60 minutes and sets only the exact opt-in (owner Q27 A, 11 Dec 2026)", () => {
+  const source = optional();
+  const { jobs } = validateWorkflowSchema("optional", source);
+  assert.equal(jobs.mutations["timeout-minutes"], 60);
+  for (const name of ["localnet", "capture", "drift"]) assert.equal(jobs[name]["timeout-minutes"], 10);
+  const last = jobs.mutations.steps.at(-1);
+  assert.deepEqual(last, { run: "node scripts/gate-mutations.mjs", env: { BARK_GATE_MUTATIONS: "1" } });
+  assert.equal(jobs.mutations.steps.filter(step => step.run?.includes("gate-mutations")).length, 1);
+  const lane = source.slice(source.indexOf("\n  mutations:\n"));
+  const inLane = (from, to) => source.slice(0, source.length - lane.length) + lane.replace(from, to);
+  // A shorter or longer limit, or the 10-minute default, fails.
+  for (const minutes of [10, 30, 120]) rejectChanged("optional", source, inLane("timeout-minutes: 60", "timeout-minutes: " + minutes), "timeout " + minutes);
+  // The opt-in is exact; no extra setting, argument, input or condition rides along.
+  rejectChanged("optional", source, inLane('BARK_GATE_MUTATIONS: "1"', 'BARK_GATE_MUTATIONS: "true"'), "inexact opt-in");
+  rejectChanged("optional", source, inLane('BARK_GATE_MUTATIONS: "1"', 'BARK_GATE_MUTATIONS: "1"\n          BARK_LOCALNET: "1"'), "extra opt-in");
+  rejectChanged("optional", source, inLane("node scripts/gate-mutations.mjs", "node scripts/gate-mutations.mjs --gate counts"), "narrowed run");
+  rejectChanged("optional", source, inLane("node scripts/gate-mutations.mjs", "node scripts/gate-mutations.mjs ${{ inputs.program }}"), "input interpolation");
+  rejectChanged("optional", source, inLane("- run: node scripts/gate-mutations.mjs", "- run: node scripts/gate-mutations.mjs\n        continue-on-error: true"), "continue on error");
+  rejectChanged("optional", source, inLane("- run: npm run build\n", ""), "unbuilt copy");
+  rejectChanged("optional", source, inLane("    if: ${{ inputs.lane == 'mutations' }}", "    if: ${{ inputs.lane == 'drift' }}"), "wrong lane condition");
+  // The lane cannot leave the choice list, and the workflow gains no automatic trigger for it.
+  reject("optional", source, "options: [localnet, capture, drift, mutations]", "options: [localnet, capture, drift]");
+  reject("optional", source, "on:\n  workflow_dispatch:", "on:\n  schedule:\n    - cron: '30 2 * * 0'\n  workflow_dispatch:");
+  // Removing the whole lane fails too.
+  rejectChanged("optional", source, source.slice(0, source.length - lane.length) + "\n", "lane removed");
 });
 
 test("YAML schema refuses duplicate keys, indentation drift and alias forms", () => {

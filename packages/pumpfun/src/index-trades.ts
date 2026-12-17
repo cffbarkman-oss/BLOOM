@@ -17,6 +17,12 @@ import type { UnknownTail } from "./layout.js";
 
 interface TradeIdentity {
   mint: string;
+  /**
+   * The trade's bonding-curve account, base58. The event does not carry it, so toIndexableTrade never
+   * sets it; the transaction decoder adds it only when the transaction's own account list shows it,
+   * and leaves it absent otherwise (exec-02 binds a price to its pool, and an absent pool binds nothing).
+   */
+  pool?: string;
   baseSize: bigint;
   trader: string;
   side: "buy" | "sell";

@@ -12,3 +12,5 @@ export * from "./card.js";
 // Separate reporting-only analytics; the legacy FIFO paths are unchanged.
 export * from "./reporting-cost.js";
 export * from "./xirr.js";
+export * from "./fee-breakdown.js";
+export * from "./period.js";

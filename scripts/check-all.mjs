@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * Every offline gate CI runs after install, build and typecheck, in the same order.
+ * Every offline gate CI runs after install, build and typecheck, in GATES order. CI invokes this runner
+ * rather than copying the list into YAML; the verification index checks the entry point and expands it.
  *
- * CI invokes this same runner rather than copying the list into YAML. The verification index
- * checks the workflow entry point and describes the expanded list of commands.
- *
- * Usage: node scripts/check-all.mjs [--from <gate> | --tier light]
- *
- * `--tier light` (ci-07, T3 t296) runs only the gates named in LIGHT_GATES, in GATES order, with the
- * same commands and the same keep-going summary. The `light` CI job runs it for a pull request whose
- * changes are all light-eligible Markdown (scripts/ci-tier.mjs); every other run uses the full list.
+ * Usage: node scripts/check-all.mjs [--from <gate> | --tier light]      Environment: BARK_GATE_JOBS, CI
+ * `--tier light` (ci-07, T3 t296) runs only the gates named in LIGHT_GATES, in GATES order, with the same
+ * commands and keep-going summary; the `light` CI job runs it for all-light-eligible Markdown (ci-tier.mjs).
+ * BARK_GATE_JOBS (ci-13b): how many gates may run at once. Unset: 2 when CI is exactly "true" (GitHub
+ * Actions sets it), else 1. An explicit integer from 1 to 16 wins; any other value exits 2 before any gate
+ * runs. A gate outside POOL_SAFE_GATES always runs alone. Results print in GATES order, so the output,
+ * summary and exit code match a 1-job run apart from timings.
  */
-
 import { spawnSync } from "node:child_process";
 import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { Worker } from "node:worker_threads";
 
 export const GATES = [
   ["test-reporter-pinned", ["node", "scripts/test-reporter-pinned.mjs", "--check"]],
@@ -165,85 +165,288 @@ function summaryWriter(root, synthetic) {
   };
 }
 
+/** ci-18 (T3 t342, 15 Dec 2026): the 25-line tail of a failed test gate is only the TAP summary,
+ * so the failing test's name was lost. Collect every TAP "not ok" line (indented subtests included)
+ * that is not a TODO or SKIP directive, with up to FAIL_CONTEXT following lines (its YAML diagnostic
+ * block: error, failureType, location; it stops after the block's closing "..."), at most
+ * FAIL_LINE_CAP lines in total. Lines are only ever copied from the gate's own output. */
+const FAIL_CONTEXT = 30;
+const FAIL_LINE_CAP = 400;
+
+export function failingTestLines(lines, context = FAIL_CONTEXT, cap = FAIL_LINE_CAP) {
+  const picked = [];
+  let omitted = 0;
+  let next = 0;
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index].trimStart();
+    if (!line.startsWith("not ok") || /#\s*(TODO|SKIP)\b/iu.test(line)) continue;
+    // Overlapping windows (a parent test's line inside a subtest's block) are not repeated.
+    let end = Math.min(lines.length, index + 1 + context);
+    for (let at = index + 1; at < end; at++) {
+      if (lines[at].trim() === "...") { end = at + 1; break; }
+    }
+    for (let at = Math.max(index, next); at < end; at++) {
+      if (picked.length < cap) picked.push(lines[at]);
+      else omitted++;
+    }
+    next = Math.max(next, end);
+  }
+  return { picked, omitted };
+}
+
+/** ci-13b (T3 16 Dec 2026): the largest pool size one run may use. The pool is bounded, never a process per gate. */
+export const MAX_GATE_JOBS = 16;
+
+/** ci-13b: the gates that may overlap another gate when the pool has more than one slot. Every gate NOT named
+ * here is exclusive: it starts only when nothing else runs, and nothing starts until it ends. A gate is
+ * listed only after its command and scripts were read and a write/listen trace of a full run (16 Dec 2026)
+ * showed that it writes nothing outside fresh mkdtemp directories, starts no server and binds no port,
+ * reads no output of another gate, edits no tracked file and has no timeout or timing assertion that
+ * contention could trip. A new or renamed gate is exclusive until someone reviews it, so an unreviewed
+ * gate is as safe as in a 1-job run. Why each of the other 15 gates runs alone is recorded in
+ * docs/audit/protected-changes.d/ci-13b-check-all-pool-no-workflow.md. */
+export const POOL_SAFE_GATES = Object.freeze([
+  "test-reporter-pinned", "test-reporter-pinned selftests", "lockfile integrity", "frontier-boundary",
+  "frontier gates", "recon-decisions", "recon-fence-sites", "recon-fence-sites selftests", "compliance-sites",
+  "compliance-sites selftests", "commit scope", "frontier boundary selftests", "runtime dependencies",
+  "licences and notices", "secret scan", "forbidden sources", "recorded fixtures", "recorded fixture selftests",
+  "observability SLO selftests", "program drift selftests", "claims", "index", "package READMEs", "i18n catalogues",
+  "i18n catalogue selftests", "counts", "frontier TODO registry", "test TODO registry", "history pins",
+  "history pins self test", "skip record selftests", "workspace graph", "protected-regions", "R3 audit status",
+  "project docs", "documentation selftests", "SQL migrations", "sql-lint selftests", "privacy data map",
+  "privacy map selftests", "map", "calibration", "held-out evaluation", "AstraSol model cards", "e2e dry run",
+  "serve doc", "commands doc", "review attack surface", "routes doc", "OpenAPI contract", "api-client-drift",
+  "api-client-drift selftests", "api-docs", "api-changelog", "api-docs selftests", "plan", "blockers", "sources",
+  "urls", "findings refs", "ranks", "ledger refs", "matrix", "verification index",
+]);
+
+/** ci-13b: the pool size from the environment. An explicit BARK_GATE_JOBS (decimal digits only, value 1 to
+ * MAX_GATE_JOBS) wins. Unset means 2 when CI is exactly "true" (GitHub Actions sets it on every job) and
+ * 1 everywhere else, so agents on a shared box keep one gate at a time. Any other value, the empty string
+ * included, is refused with a message, never replaced by a default. */
+export function gateJobs(env = process.env) {
+  const value = env.BARK_GATE_JOBS;
+  if (value === undefined) return { jobs: env.CI === "true" ? 2 : 1 };
+  const jobs = /^[0-9]+$/u.test(value) ? Number(value) : 0;
+  if (jobs >= 1 && jobs <= MAX_GATE_JOBS) return { jobs };
+  return { error: "invalid BARK_GATE_JOBS: expected a whole number from 1 to " + MAX_GATE_JOBS + " (unset: 2 when CI=true, else 1)" };
+}
+
+// Both drivers pass a fresh copy of the same options, so a pooled gate's process captures output exactly as a
+// 1-job run does. The TAP output of the full workspace now exceeds spawnSync's default 1 MiB buffer. Keep a
+// bounded capture for failure diagnostics without truncating a passing test run or ending it before its summary.
+const gateSpawnOptions = () => ({ stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+
+// The pooled spawner runs the very same spawnSync call (command, arguments, options) on a worker thread. The
+// worker inherits this process's environment and working directory, so each gate starts exactly as in a
+// 1-job run, with the same capture and maxBuffer limit; only the main thread stays free to start the next gate.
+const WORKER_SOURCE = [
+  "\"use strict\";",
+  "const { parentPort, workerData } = require(\"node:worker_threads\");",
+  "const { spawnSync } = require(\"node:child_process\");",
+  "const run = spawnSync(workerData.command, workerData.args, workerData.options);",
+  "parentPort.postMessage({ status: run.status, signal: run.signal, stdout: run.stdout, stderr: run.stderr,",
+  "  error: run.error === undefined ? null : String(run.error.message) });",
+].join(String.fromCharCode(10));
+
+/** spawnSync's result fields check-all reads, from a worker thread. A worker that dies before it answers
+ * rejects, and the pool reports that gate as failed. */
+export function spawnInWorker(command, args, options) {
+  return new Promise((resolve, reject) => {
+    let answered = false;
+    const worker = new Worker(WORKER_SOURCE, { eval: true, workerData: { command, args, options } });
+    worker.once("message", message => {
+      answered = true;
+      resolve({ status: message.status, signal: message.signal, stdout: message.stdout, stderr: message.stderr,
+        ...(message.error === null ? {} : { error: new Error(message.error) }) });
+    });
+    worker.once("error", error => {
+      if (!answered) reject(error);
+      answered = true;
+    });
+    worker.once("exit", code => {
+      if (!answered) reject(new Error("gate worker exited with code " + code + " before reporting a result"));
+      answered = true;
+    });
+  });
+}
+
+/** One finished gate's console output, exactly as the 1-job run has always written it: [stdout, stderr]. */
+function gateOutput(name, run, ms) {
+  const lf = String.fromCharCode(10);
+  if (run.status === 0 && !run.error) {
+    // Advisory measurements must remain visible on a successful gate exit.
+    return ["ok   " + name + " (" + ms + "ms)" + lf + (name === "perf-budgets" ? run.stdout ?? "" : ""), ""];
+  }
+  let text = "FAIL " + name + " (" + ms + "ms)" + lf;
+  const output = (run.stdout ?? "") + (run.stderr ?? "");
+  const failing = failingTestLines(output.split(lf));
+  if (failing.picked.length > 0) {
+    text += "failing tests in " + name + ":" + lf + failing.picked.join(lf) + lf;
+    if (failing.omitted > 0) {
+      text += "(failing-test lines capped at " + FAIL_LINE_CAP + "; " + failing.omitted + " more not shown)" + lf;
+    }
+    text += "last 25 lines of " + name + ":" + lf;
+  }
+  text += output.split(lf).slice(-25).join(lf) + lf;
+  return [text, run.error ? "gate process error: " + run.error.message + lf : ""];
+}
+
+/** ci-13b: starts order[0], order[1], ... strictly in that order, at most `jobs` at a time. A gate for which
+ * alone(index) is true starts only when nothing runs and holds every later start until it ends. launch(index)
+ * returns a promise that settles once that gate is recorded. Resolves after the last gate. The first internal
+ * error rejects it, and the caller reports that as a failed run, never as a pass. */
+function schedule(order, jobs, alone, launch) {
+  return new Promise((resolve, reject) => {
+    let next = 0;
+    let active = 0;
+    let solo = false;
+    let broken = false;
+    const pump = () => {
+      while (!broken && !solo && next < order.length && active < jobs && !(active > 0 && alone(order[next]))) {
+        const index = order[next++];
+        active++;
+        solo = alone(index);
+        launch(index).then(() => {
+          active--;
+          solo = false;
+          pump();
+        }).catch(error => {
+          broken = true;
+          reject(error);
+        });
+      }
+      if (!broken && next === order.length && active === 0) resolve();
+    };
+    pump();
+  });
+}
+
 /** The CLI uses the actual manifest and subprocesses. Local tests inject a
  * synthetic manifest and clock; their output is separately labelled.
  *
  * A failing gate does not stop the run: every selected gate runs, so one red
  * gate cannot hide the result of a later one. The status stays "running" until
  * the last gate has finished; then it is "failed" if any gate failed, and one
- * final stderr line names every failed gate in manifest order. */
+ * final stderr line names every failed gate in manifest order.
+ *
+ * ci-13b: `jobs` (default 1) is the pool size. With 1 the gates run one after another on this thread and the
+ * exit code is returned, exactly as before. With more, gates start in manifest order through the pool (see
+ * schedule above, where a gate outside `poolSafe` runs alone) and a promise of the exit code is returned.
+ * Each gate's lines are held until every earlier gate has printed, so stdout, stderr, the final "failed:"
+ * line, the summary and the exit code are those of the 1-job run apart from timings. `refusal` (a refused
+ * BARK_GATE_JOBS, see checkAll) makes the request invalid: exit 2, nothing runs. */
 export function runChecks({ root = process.cwd(), args = [], gates = GATES, light = LIGHT_GATES, synthetic = false,
-  clock = () => performance.now(), stdout = process.stdout, stderr = process.stderr, spawn = spawnSync } = {}) {
+  clock = () => performance.now(), stdout = process.stdout, stderr = process.stderr, spawn, jobs = 1,
+  poolSafe = POOL_SAFE_GATES, refusal } = {}) {
   const publish = summaryWriter(root, synthetic);
+  if (!Number.isSafeInteger(jobs) || jobs < 1 || jobs > MAX_GATE_JOBS) {
+    throw new RangeError("jobs must be a whole number from 1 to " + MAX_GATE_JOBS);
+  }
+  const answer = code => jobs === 1 ? code : Promise.resolve(code);
   const from = args.length === 2 && args[0] === "--from" ? args[1] : undefined;
   const tier = args.length === 2 && args[0] === "--tier" ? args[1] : undefined;
   // The light tier runs a subset by name; an unknown or missing name makes the request invalid.
   const lightValid = tier === "light" && light.length > 0 &&
     light.every((name, at) => light.indexOf(name) === at && gates.some(([gate]) => gate === name));
   const begin = args.length === 0 || lightValid ? 0 : from === undefined ? -1 : gates.findIndex(([name]) => name === from);
-  const mode = begin < 0 ? "invalid" : args.length === 0 ? "full" : lightValid ? "light" : "partial";
+  const mode = begin < 0 || refusal !== undefined ? "invalid" : args.length === 0 ? "full" : lightValid ? "light" : "partial";
   const selected = index => index >= begin && (mode !== "light" || light.includes(gates[index][0]));
   const report = {
-    schemaVersion: 1, synthetic, mode, status: begin < 0 ? "invalid" : "running",
+    schemaVersion: 1, synthetic, mode, status: mode === "invalid" ? "invalid" : "running",
     qualification: "not-evaluated",
     gates: gates.map(([name]) => ({ name, status: "not-run", elapsedMs: null })),
   };
   publish(report);
-  if (begin < 0) {
-    stderr.write(tier !== undefined ? "unknown tier: " + tier + "\n" : from === undefined ? "Usage: node scripts/check-all.mjs [--from <gate>]\n" : "unknown gate: " + from + "\n");
-    return 2;
+  if (mode === "invalid") {
+    stderr.write(refusal !== undefined ? refusal + "\n" : tier !== undefined ? "unknown tier: " + tier + "\n" : from === undefined ? "Usage: node scripts/check-all.mjs [--from <gate>]\n" : "unknown gate: " + from + "\n");
+    return answer(2);
   }
 
+  const order = gates.map((_, index) => index).filter(selected);
   const failed = [];
-  let count = 0;
-  for (let index = begin; index < gates.length; index++) {
-    if (!selected(index)) continue;
-    count++;
-    const [name, command] = gates[index];
-    const started = clock();
-    // The full workspace's TAP output now exceeds spawnSync's default 1 MiB
-    // buffer. Keep a bounded capture for failure diagnostics without truncating
-    // or terminating a passing test run before its summary.
-    const run = spawn(command[0], command.slice(1), {
-      stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
-    });
-    const ms = Math.max(0, Math.round(clock() - started));
+  // A finished gate goes into the summary at once; its console lines wait for the gates before it.
+  const record = (index, run, ms) => {
     const ok = run.status === 0 && !run.error;
-    report.gates[index] = { name, status: ok ? "pass" : "fail", elapsedMs: ms };
+    report.gates[index] = { name: gates[index][0], status: ok ? "pass" : "fail", elapsedMs: ms };
     publish(report);
-    if (ok) {
-      stdout.write("ok   " + name + " (" + ms + "ms)" + String.fromCharCode(10));
-      // Advisory measurements must remain visible on a successful gate exit.
-      if (name === "perf-budgets") stdout.write(run.stdout ?? "");
-      continue;
+  };
+  const print = (index, run, ms) => {
+    const [name] = gates[index];
+    const [out, err] = gateOutput(name, run, ms);
+    stdout.write(out);
+    if (err) stderr.write(err);
+    if (run.status !== 0 || run.error) failed.push(name);
+  };
+  const conclude = () => {
+    if (failed.length > 0) {
+      report.status = "failed";
+      publish(report);
+      // One line naming all failed gates; the queue runner parses this line.
+      stderr.write("failed: " + failed.join(", ") + String.fromCharCode(10));
+      return 1;
     }
-    stdout.write("FAIL " + name + " (" + ms + "ms)" + String.fromCharCode(10));
-    const output = (run.stdout ?? "") + (run.stderr ?? "");
-    stdout.write(output.split(String.fromCharCode(10)).slice(-25).join(String.fromCharCode(10)) + String.fromCharCode(10));
-    if (run.error) stderr.write("gate process error: " + run.error.message + String.fromCharCode(10));
-    failed.push(name);
+    report.status = mode === "full" ? "passed" : "partial";
+    publish(report);
+    stdout.write("all " + order.length + " gates ok" + String.fromCharCode(10));
+    return 0;
+  };
+
+  if (jobs === 1) {
+    const start = spawn ?? spawnSync;
+    for (const index of order) {
+      const [, command] = gates[index];
+      const started = clock();
+      const run = start(command[0], command.slice(1), gateSpawnOptions());
+      const ms = Math.max(0, Math.round(clock() - started));
+      record(index, run, ms);
+      print(index, run, ms);
+    }
+    return conclude();
   }
 
-  if (failed.length > 0) {
-    report.status = "failed";
-    publish(report);
-    // One line naming all failed gates; the queue runner parses this line.
-    stderr.write("failed: " + failed.join(", ") + String.fromCharCode(10));
-    return 1;
-  }
-  report.status = mode === "full" ? "passed" : "partial";
-  publish(report);
-  stdout.write("all " + count + " gates ok" + String.fromCharCode(10));
-  return 0;
+  const start = spawn ?? spawnInWorker;
+  const finished = [];
+  let printed = 0;
+  const launch = index => {
+    const [, command] = gates[index];
+    const started = clock();
+    // A spawner that throws or rejects fails its gate, with the reason on stderr, as a spawnSync error does.
+    return new Promise(resolve => resolve(start(command[0], command.slice(1), gateSpawnOptions())))
+      .then(run => run, error => ({ status: null, error: error instanceof Error ? error : new Error(String(error)) }))
+      .then(run => {
+        const ms = Math.max(0, Math.round(clock() - started));
+        record(index, run, ms);
+        finished[index] = [run, ms];
+        while (printed < order.length && finished[order[printed]] !== undefined) {
+          const at = order[printed++];
+          print(at, ...finished[at]);
+          finished[at] = null;
+        }
+      });
+  };
+  return schedule(order, jobs, index => !poolSafe.includes(gates[index][0]), launch).then(conclude);
+}
+
+/** The command line. The pool size comes from the environment (gateJobs). A refused BARK_GATE_JOBS is an
+ * invalid request, like an unknown gate: the old summary is discarded, no gate runs and the exit code is 2. */
+export function checkAll({ env = process.env, ...options } = {}) {
+  const pool = gateJobs(env);
+  return pool.error !== undefined ? runChecks({ ...options, refusal: pool.error }) : runChecks({ ...options, jobs: pool.jobs });
 }
 
 // Importing the gate manifest for documentation must not execute any commands.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    process.exitCode = runChecks({ args: process.argv.slice(2) });
-  } catch {
-    // An absent or incomplete report is not evidence of successful checks.
+  // An absent or incomplete report is not evidence of successful checks.
+  const unavailable = () => {
     console.error("gate summary or runner unavailable");
     process.exitCode = 1;
+  };
+  // Until the run settles, the exit code stays 1: a run that never finishes is never counted as a pass.
+  process.exitCode = 1;
+  try {
+    Promise.resolve(checkAll({ args: process.argv.slice(2) })).then(code => { process.exitCode = code; }, unavailable);
+  } catch {
+    unavailable();
   }
 }

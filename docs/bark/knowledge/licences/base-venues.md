@@ -196,6 +196,68 @@ Addresses: `flayerlabs/flaunchgg-contracts@77d7d23c` README, "current generation
 - Four of the nine contracts are partial matches (`match`), not only the ERC721 noted in the watchlist recheck (W02): also both hooks and FlaunchZap.
 - **SDK:** `@flaunch/sdk@0.17.1`: npm `license` MIT, no `gitHead`, integrity match; tarball `LICENSE` MIT "Copyright (c) https://flaunch.gg/", sha256 `dde66997d02c7f2a0eae7136c645a3251cd183d5c384862b473549a9826a5113`. Status: clear to read.
 
+### 7.1 Added 17 Dec 2026: Game Mode, the remaining current contracts and the legacy generations (FL-1, FL-4, FL-5)
+
+- **Queue item:** `docs-evm-addresses-flaunch-gens` (docs only). Input: queue report `res-evm-base-venue-followups` §1.1 (15 Dec 2026). Same-model AI work, not an audit and not legal advice.
+- **Read:** 17 Dec 2026, 06:05–06:15 UTC. Sourcify v2 was read with the §0 method. The bundle sha256 uses the §0 formula. The formula was checked first: it reproduces the §7 and Appendix A hashes, file counts and SPDX counts of PositionManager, AnyPositionManager, Flaunch, AnyFlaunch, BidWall, FeeCalculatorDispatcher and the Aerodrome v2 PoolFactory exactly.
+- **Addresses:** the pinned README (`flayerlabs/flaunchgg-contracts@77d7d23c`, still the head of `main` on 17 Dec) and the SDK maps (`@flaunch/sdk@0.17.1`, read as data only). Each hook's link to its ERC721 was confirmed on chain in both directions (`flaunchContract()` and `positionManager()`). The records, code hashes and owners are in [`evm-addresses/addresses.json`](../evm-addresses/addresses.json).
+- Unlike §0's "Not done", this item made read-only chain calls (`BARK_MAINNET_READ=1`) for the addresses, links and owners. The licence data below comes from Sourcify only.
+
+| Contract | Address | Sourcify matchId · match · verifiedAt | SPDX (files) | Bundle sha256 | Status | Copy |
+| --- | --- | --- | --- | --- | --- | --- |
+| AnyPositionManager (vested hook, Game Mode v1.5.0) | `0xE753a351…25DC` | 51198030 · match · 2026-09-17 | MIT 91 · **BUSL-1.1 4** · **UNLICENSED 2** | 21cf5f4a… | clear to invoke\* | bundle blocked |
+| AnyFlaunch (vested, ERC721) | `0xCC6C194f…6C9c` | 51182616 · exact_match · 2026-09-22 | MIT 64 · **BUSL-1.1 3** | 972a3610… | clear to invoke\* | bundle blocked |
+| SpendGatedSignerFeeCalculator v1 | `0xD8E46A2C…7b01` | 43871303 · exact_match · 2026-08-20 | MIT 72 · **BUSL-1.1 3** | 6ab85b05… | clear to invoke\* | bundle blocked |
+| SpendGatedSignerFeeCalculator v2 | `0x91938A66…3057` | 51472062 · exact_match · 2026-09-22 | MIT 72 · **BUSL-1.1 3** | bfdeecf0… | clear to invoke\* | bundle blocked |
+| AnyBidWall | `0x9D58CA80…047D` | 44149527 · exact_match · 2026-08-20 | MIT 93 · **BUSL-1.1 4** · **UNLICENSED 2** | d05c0ece… | clear to invoke\* | bundle blocked |
+| PairedTokenRegistry | `0x26958422…c6da` | 43873804 · exact_match · 2026-08-20 | MIT 5 | 881fbd98… | clear to invoke\* | MIT, with attribution |
+| PositionManager v1 (legacy hook) | `0x51Bba152…AFDC` | 5996555 · exact_match · 2025-01-31 | MIT 57 · **BUSL-1.1 4** · **UNLICENSED 3** · **GPL-3.0-or-later 2** · **GPL-2.0-or-later 1** | 97cd3570… | clear to invoke\* (P7) | blocked (GPL) |
+| Flaunch v1 (legacy ERC721) | `0x6A53F8b7…9571` | 5996614 · exact_match · 2025-01-31 | MIT 65 · **BUSL-1.1 4** · **UNLICENSED 3** · **GPL-3.0-or-later 2** · **GPL-2.0-or-later 1** | 05021469… | clear to invoke\* (P7) | blocked (GPL) |
+| FairLaunch v1 (the SDK's Base `FlaunchAddress`) | `0xCc7A4A00…b63B` | 6020020 · match · 2025-02-05 | MIT 21 · **UNLICENSED 1** | 2b1d7f3c… | clear to invoke\* | bundle blocked |
+| PositionManager V1_1 (legacy hook) | `0xF785bb58…Efdc` | 6683816 · exact_match · 2025-07-02 | MIT 87 · **BUSL-1.1 4** · **UNLICENSED 2** | 420aee01… | clear to invoke\* | bundle blocked |
+| Flaunch V1_1 (legacy ERC721) | `0xB4512bf5…C18C` | 6361367 · exact_match · 2025-05-16 | MIT 87 · **BUSL-1.1 4** · **UNLICENSED 2** | 420aee01… (same set as its hook) | clear to invoke\* | bundle blocked |
+| PositionManager V1_2 (legacy hook) | `0x23321f11…2FDc` | 9423965 · exact_match · 2025-10-07 | MIT 87 · **BUSL-1.1 4** · **UNLICENSED 2** | e8579cf1… | clear to invoke\* | bundle blocked |
+| Flaunch V1_2 (legacy ERC721) | `0x516af52D…0109` | 10465457 · exact_match · 2025-11-25 | MIT 87 · **BUSL-1.1 4** · **UNLICENSED 2** | e8579cf1… (same set as its hook) | clear to invoke\* | bundle blocked |
+| AnyPositionManager v1 (legacy hook) | `0x8DC3b85e…e5dC` | 6665390 · exact_match · 2025-06-24 | MIT 89 · **BUSL-1.1 4** · **UNLICENSED 2** | cf06ec5e… | clear to invoke\* | bundle blocked |
+| AnyFlaunch v1 (legacy ERC721) | `0xc5B2E8F1…95D5` | 10165041 · exact_match · 2025-11-18 | MIT 90 · **BUSL-1.1 4** · **UNLICENSED 2** | 3c27408d… | clear to invoke\* | bundle blocked |
+
+Files that are not MIT, beyond the §7 set (the sha256 is of the file content as Sourcify serves it):
+
+| File (path in the bundle) | SPDX | File sha256 | In |
+| --- | --- | --- | --- |
+| `lib/v4-periphery/src/base/hooks/BaseHook.sol` | GPL-3.0-or-later | `c60ed84bfff5c994cd8c9881d9377dceb3d7281f5e7b12d28732be893268133e` | v1 hook, v1 ERC721 |
+| `lib/v4-periphery/src/base/SafeCallback.sol` | GPL-3.0-or-later | `1f0974ab83a5d2329a1cc493333e2b40fc49a851e352aebabb4d9b29021fbc25` | v1 hook, v1 ERC721 |
+| `lib/v4-periphery/src/base/ImmutableState.sol` | GPL-2.0-or-later | `16e17b05cddcdfe9bd4755666efc87718a6f64756ead6600231b75f6fe8264ec` | v1 hook, v1 ERC721 |
+| `lib/v4-periphery/src/interfaces/IImmutableState.sol` | UNLICENSED | `6656428dc9f23d23e7d8fe1138af33e2f97878354db74d90ca342b4108bcceee` | v1 hook, v1 ERC721 |
+| `src/interfaces/ISubscriber.sol` (older version than the §7 file `2f417811ff8d…`) | UNLICENSED | `3f018f88288fc49880352288d0a3ae0dc5a17d64b9e8bb90c314fcd2827c3e87` | v1 hook, v1 ERC721 |
+| `lib/v4-core/test/utils/LiquidityAmounts.sol` | UNLICENSED | `2c766733b2696500b84f8dc129aed21dcc92d4af0929ae14684e0bf3cda15a95` (same file as §2) | FairLaunch v1, and the hooks as in §7 |
+
+- **GPL in the v1 generation (FL-4).** Both the v1 hook and the v1 ERC721 carry three Uniswap v4-periphery files under GPL (two GPL-3.0-or-later, one GPL-2.0-or-later). They stay invoke only (P7), and no file of either bundle may be copied. The other BUSL-1.1 files are the same four v4-core libraries as §2 (with the same file hashes). None of the V1_1, V1_2, Any v1 or current bundles checked here carries a GPL file.
+- **Partial matches (W02 resolved).** The four §7 partial matches (both current hooks, the ERC721 and FlaunchZap), the vested hook and FairLaunch differ from their verified source only in `cborAuxdata`, the compiler metadata hash. Their other runtime transformations are immutables and library links, which exact matches carry too. A partial match is therefore recorded as "match (metadata hash differs)", not as unverified. FlaunchZap was not re-read in this item; its "match" came from §7.
+- **SDK quirk (FL-5).** The SDK maps Base `FlaunchAddress` and `FairLaunchAddress` to one and the same address, `0xCc7A4A00…b63B`. Sourcify names that contract `FairLaunch`, and its `positionManager()` getter returns the v1 hook. The v1 Flaunch ERC721 is `0x6A53F8b7…9571`, which the v1 hook's `flaunchContract()` returns on chain. It is in neither the SDK maps nor the README tables. A reader that takes the SDK `FlaunchAddress` to be the v1 ERC721 reads the wrong contract.
+- **Copy column.** Only PairedTokenRegistry is MIT-only among the additions, so attribution is enough if its source is ever needed. Every other bundle is blocked for copying. Invoking stays "clear to invoke\*" (see legal question BL2 on calling BUSL code).
+- **What this closes in §13.** "The legacy generation: not scanned" is closed for the four legacy hooks, their ERC721s and FairLaunch v1. The question whether Sourcify's partial matches hide a metadata difference that matters is closed for the Flaunch bundles above. Still not scanned: ReferralEscrow, the treasury managers, AnyFlaunchZap, MemecoinVesting, the legacy BidWalls, the legacy fee calculators and the rest of the legacy table.
+
+Full bundle hashes for the additions (Sourcify, read 17 Dec 2026; §0 formula):
+
+| Contract | Address | Bundle sha256 | Files |
+| --- | --- | --- | --- |
+| AnyPositionManager (vested hook) | `0xE753a351FB498051a09Dc130fcC29aEBc76525DC` | 21cf5f4ad4991401b9c9d25042dcbd85f012cb6b680706473c0be95111bb2a18 | 97 |
+| AnyFlaunch (vested, ERC721) | `0xCC6C194fD1d2fbe5fCF2F228DfDF3892bfC76C9c` | 972a361053a35fd44b5e70041d882fda716d6cf02a3df7f6ac12fcb0d16eec7f | 67 |
+| SpendGatedSignerFeeCalculator v1 | `0xD8E46A2CA31915D9B76cC8e6B365b7ed46B77b01` | 6ab85b05f0d17b0b275d53911ea08a2a7a2dd57b367de9f009be5f14bf9e784a | 75 |
+| SpendGatedSignerFeeCalculator v2 | `0x91938A66323725252043c03ad3066542Ac793057` | bfdeecf0a30ee9d63b4bd9f238935700d9aad3514bfc395e81e207fed7c3cd1d | 75 |
+| AnyBidWall | `0x9D58CA8011096aD711baBF0d990c45b9D5bB047D` | d05c0ece3d50b9cb968d6d532122264cb518cb8faee04925b63b19a45cbf528d | 99 |
+| PairedTokenRegistry | `0x26958422636655b5a4eCE23a062e2EB61332c6da` | 881fbd9839175cfad4412c1412d6ff586e2d8333e70298ffd7300d01da1ab1dc | 5 |
+| PositionManager v1 | `0x51Bba15255406Cfe7099a42183302640ba7dAFDC` | 97cd357059fc12e9a2e8912f736d9a616d9bdf1dbc556c5c439e0402873b8c33 | 67 |
+| Flaunch v1 (ERC721) | `0x6A53F8b799bE11a2A3264eF0bfF183dCB12d9571` | 050214692830cdf420e62a72aa1d93d2d1e2cd2f1d890a9e247c4dc8e3674a71 | 75 |
+| FairLaunch v1 | `0xCc7A4A00072ccbeEEbd999edc812C0ce498Fb63B` | 2b1d7f3cd6066d623556c41c9965858a7f25753c591d3821c21a03362827d01b | 22 |
+| PositionManager V1_1 | `0xF785bb58059FAB6fb19bDdA2CB9078d9E546Efdc` | 420aee01730cb8668ef971d5ff5a12ea949218b175a0f4af9ce56cea0e9d9463 | 93 |
+| Flaunch V1_1 (ERC721) | `0xB4512bf57d50fbcb64a3adF8b17a79b2A204C18C` | 420aee01730cb8668ef971d5ff5a12ea949218b175a0f4af9ce56cea0e9d9463 | 93 |
+| PositionManager V1_2 | `0x23321f11a6d44Fd1ab790044FdFDE5758c902FDc` | e8579cf1ab4d95fa09d7fb7206011bc49561f3abac3ddf3127e274ba900f0ca2 | 93 |
+| Flaunch V1_2 (ERC721) | `0x516af52D0c629B5E378DA4DC64Ecb0744cE10109` | e8579cf1ab4d95fa09d7fb7206011bc49561f3abac3ddf3127e274ba900f0ca2 | 93 |
+| AnyPositionManager v1 | `0x8DC3b85e1dc1C846ebf3971179a751896842e5dC` | cf06ec5e1d5f2d4cbae2f0307250354137b8bf21fdda4cbf72b32c15b1695ed7 | 95 |
+| AnyFlaunch v1 (ERC721) | `0xc5B2E8F197407263F4B62a35C71bFc394ecF95D5` | 3c27408d10dc7edca0d88263462269bcfc18f56eb4abc939cf37a4fca55095e4 | 96 |
+
 ## 8. Virtuals (Base, 8453): secondary, watchlist
 
 Addresses: Virtuals whitepaper contract page (dossier E17) and the watchlist recheck (W12–W14). The BondingV5 implementation comes from Sourcify's proxy resolution and agrees with Basescan (`Implementation` `0x20c124e1…`).

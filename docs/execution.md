@@ -92,6 +92,33 @@ bigint. A missing balance observation is unknown, not an observed zero.
 
 ---
 
+## Priority fee and tip ceiling
+
+`parsePolicy` (`packages/execution/src/policy.ts`) validates the order ticket's knobs: priority fee,
+bribe (the tip), slippage and MEV mode. Fees are SOL amounts that must be whole lamports in the safe
+integer range; slippage is an integer from 0 to 10,000 bps (owner pick N7).
+
+The priority fee plus the tip has a per-transaction ceiling and a warn line, in integer lamports
+(owner decision Money 15 A, 11 Dec 2026):
+
+| Constant | Lamports | SOL | Effect |
+| --- | --- | --- | --- |
+| `MAX_PRIORITY_PLUS_TIP_LAMPORTS` | 10,000,000 | 0.01 | Above it the policy is refused with a `RangeError`; exactly 0.01 SOL is allowed |
+| `WARN_PRIORITY_PLUS_TIP_LAMPORTS` | 1,000,000 | 0.001 | Above it the policy warns and states the total in SOL; exactly 0.001 SOL does not warn |
+
+- The tip counts in every MEV mode, `off` included.
+- Both limits bound network and Jito costs the user pays. They are not Bark fees: Bark fees stay 0,
+  and a zero priority fee and zero tip stay valid (each with its own warning).
+- Both are reviewed constants. Raising either needs Charlie's sign-off. They are revisited with
+  private-alpha data.
+- The default policy (0.001 SOL priority fee plus 0.001 SOL tip, 0.002 SOL in total) is above the warn
+  line, so it warns. It is a model of a terminal's documented settings, not an approved Bark preset,
+  and the ceiling does not change it.
+- The signing gate `fee-above-limit` (`packages/execution/src/gates.ts`) is a separate check against
+  a limit the caller supplies.
+
+---
+
 ## What this does not do
 
 - It does not poll. Callers feed it getSignatureStatuses results; that keeps the state machine

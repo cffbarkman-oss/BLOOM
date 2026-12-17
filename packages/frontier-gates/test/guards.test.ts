@@ -61,9 +61,8 @@ test("profile allow-list and deterministic Unicode mutation property", async t =
     assert.equal(read({NODE_TEST_CONTEXT:"child"}).stdout, "test");
     // An explicit value wins inside a worker.
     assert.equal(read({NODE_TEST_CONTEXT:"child-v8", BARK_FRONTIER_PROFILE:"devnet"}).stdout, "devnet");
-    // With no profile nothing behind the gates is reachable: cluster, keys, assumptions, flags.
+    // With no profile nothing behind the gates loads: cluster, keys, assumptions, flags, F1 engine, F3 fees (money-curve-012).
     const dev = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
-    const net = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
     const pin = encodeBase58(new Uint8Array(32).fill(42));
     const scripts = [
       ...[[dev,"devnet",""],[pin,"localnet",pin]].map(([hash, target, local]) =>
@@ -72,6 +71,7 @@ test("profile allow-list and deterministic Unicode mutation property", async t =
       `import {generateTestSigner} from "${moduleName}/keys"; generateTestSigner()`,
       `import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("DECISION-Q01-CURVE-R")`,
       `import {flagEnabled} from "${moduleName}/flags"; flagEnabled("F01")`,
+      ...[new URL("../../../frontier-curve/dist/src/engine.js", import.meta.url), new URL("../../../frontier-fees/dist/src/waterfall.js", import.meta.url)].map(url => `await import("${url.href}")`),
     ];
     for (const script of scripts) {
       const refused = child(script);
@@ -140,11 +140,11 @@ test("owner decisions deny and registered assumptions carry their scope", async 
       assert.equal(probe.status, 0, probe.stderr);
     }
   });
-  await t.test("an unanswered owner row stays open and its assumptions keep resolving", () => {
-    // rev12-w-003, rev12-w-302, rev12-w-303: run the built reader and the report generator against
-    // a scratch copy of the registers, so the reviewed files are never edited by a test.
+  await t.test("recording an answer keeps every fence closed and its assumptions resolving", () => {
+    // rev12-w-003, rev12-w-302, rev12-w-303: run the built reader and the report generator against a scratch copy of the
+    // registers (`edit` changes Q03 in the owner record, `register` in the decision register), never the reviewed files.
     const repo = new URL("../../../../", import.meta.url);
-    const reviewed = JSON.parse(readFileSync(new URL("docs/frontier/owner/decisions.json", repo), "utf8"));
+    const [reviewed, recon, catalog] = ["owner/decisions.json", "decisions.json", "assumptions.json"].map(name => JSON.parse(readFileSync(new URL("docs/frontier/" + name, repo), "utf8")));
     const open = reviewed.decisions.filter((row: {status:string}) => row.status !== "answered");
     assert.deepEqual(open.map((row: {id:string; qid:string; status:string}) => [row.id, row.qid, row.status]),
       [["D-21", "Q11", "unanswered"], ["D-25", "Q16", "unanswered"]]);
@@ -154,23 +154,24 @@ test("owner decisions deny and registered assumptions carry their scope", async 
       assert.ok(!published.includes(". " + id + "\n"), id + " must not be published as an answer");
       assert.ok(openSection.includes(id + " (" + qid + "): unanswered."), id + " must be listed as open");
     }
-    const run = (edit: (q03: Record<string, unknown>) => void) => {
+    const run = (edit: (q03: Record<string, unknown>) => void, register: typeof edit = () => {}) => {
       const scratch = mkdtempSync(join(tmpdir(), "bark-owner-record-"));
       try {
         for (const name of ["docs/frontier/owner", "packages/frontier-gates/dist", "scripts/frontier"]) mkdirSync(join(scratch, name), { recursive: true });
-        for (const name of ["decisions.json", "assumptions.json"]) cpSync(new URL("docs/frontier/" + name, repo), join(scratch, "docs/frontier", name));
         cpSync(new URL("packages/frontier-gates/dist/src", repo), join(scratch, "packages/frontier-gates/dist/src"), { recursive: true });
         cpSync(new URL("scripts/frontier/blocking-questions.mjs", repo), join(scratch, "scripts/frontier/blocking-questions.mjs"));
-        const record = structuredClone(reviewed);
-        edit(record.decisions.find((row: {id:string}) => row.id === "Q03"));
-        writeFileSync(join(scratch, "docs/frontier/owner/decisions.json"), JSON.stringify(record));
+        const [record, decisions] = [structuredClone(reviewed), structuredClone(recon)];
+        edit(record.decisions.find((row: {id:string}) => row.id === "Q03")); register(decisions.decisions.find((row: {question:string}) => row.question === "Q03"));
+        for (const [name, value] of [["owner/decisions.json", record], ["decisions.json", decisions], ["assumptions.json", catalog]]) writeFileSync(join(scratch, "docs/frontier", name), JSON.stringify(value));
         const reader = JSON.stringify(join(scratch, "packages/frontier-gates/dist/src/decisions.js"));
+        // Every registered assumption must resolve (exit 3 at the first refusal), and every question must still refuse.
         const assumptions = child(`import { requireAssumption, requireDecision } from ${reader};
-          for (const id of ["ASSUME-Q03-ZERO-FEE-PLANNING", "ASSUME-Q03-SYNTHETIC-FEE-SHEET", "DECISION-Q03-EARNED-CLAIMS"]) {
+          for (const id of ${JSON.stringify(catalog.map((row: {id:string}) => row.id))}) {
             try { if (requireAssumption(id).status !== "assumed") process.exit(4); }
             catch (error) { process.exit(error.name === "OwnerDecisionPending" ? 3 : 5); }
           }
-          try { requireDecision("Q03"); process.exit(6); } catch (error) { if (error.name !== "OwnerDecisionPending") process.exit(7); }`, { BARK_FRONTIER_PROFILE: "test" });
+          for (let i = 1; i <= 17; i++) try { requireDecision("Q" + String(i).padStart(2, "0")); process.exit(6); }
+          catch (error) { if (error.name !== "OwnerDecisionPending") process.exit(7); }`, { BARK_FRONTIER_PROFILE: "test" });
         const report = spawnSync(process.execPath, [join(scratch, "scripts/frontier/blocking-questions.mjs"), "--write"], { encoding: "utf8" });
         const text = report.status === 0 ? readFileSync(join(scratch, "docs/frontier/BLOCKING-QUESTIONS.md"), "utf8") : "";
         return { assumptions: assumptions.status, report: report.status, text };
@@ -179,23 +180,22 @@ test("owner decisions deny and registered assumptions carry their scope", async 
     const answered = run(() => {});
     assert.deepEqual([answered.assumptions, answered.report], [0, 0]);
     assert.ok(answered.text.includes("\n### 5. Q03\n"));
+    // Owner pick D2: answered or not, a register row with `fenceRelease: false` releases nothing.
+    const recorded = run(() => {}, q03 => Object.assign(q03, { status: "answered", source: "Synthetic owner row", answeredOn: "2026-12-06", decisionId: "owner-2026-12-06-Q03" }));
+    assert.deepEqual([recorded.assumptions, recorded.report], [0, 0]);
     // Owner pick D3: Q03 unanswered with a note. Assumptions resolve, no fence opens, the report lists it as open.
     const unanswered = run(q03 => { q03.status = "unanswered"; q03.note = "Waits for an approved fee sheet."; });
     assert.deepEqual([unanswered.assumptions, unanswered.report], [0, 0]);
     assert.ok(!unanswered.text.includes("\n### 5. Q03\n"));
     assert.ok(unanswered.text.slice(unanswered.text.indexOf("\n## Open\n")).includes("- Item 5, Q03: unanswered. Waits for an approved fee sheet."));
-    // Any other state refuses in the reader and stops the report.
-    for (const edit of [
-      (q03: Record<string, unknown>) => { q03.status = "unanswered"; },
-      (q03: Record<string, unknown>) => { q03.status = "unanswered"; q03.note = " "; },
-      (q03: Record<string, unknown>) => { q03.status = "pending"; q03.note = "x"; },
-      (q03: Record<string, unknown>) => { q03.date = ""; },
-      (q03: Record<string, unknown>) => { q03.source = "agent"; },
-    ]) {
-      const refused = run(edit);
-      assert.equal(refused.assumptions, 3);
-      assert.notEqual(refused.report, 0);
+    // Any other owner record state refuses in the reader and stops the report.
+    for (const edit of [{ status: "unanswered" }, { status: "unanswered", note: " " }, { status: "pending", note: "x" }, { date: "" }, { source: "agent" }]) {
+      const refused = run(q03 => Object.assign(q03, edit));
+      assert.deepEqual([refused.assumptions, refused.report !== 0], [3, true]);
     }
+    // A decision register row that claims a release, lacks `fenceRelease: false` or keeps the old `date` field refuses too.
+    for (const register of [{ fenceRelease: true }, { fenceRelease: undefined }, { fenceRelease: "false" }, { date: null, answeredOn: undefined },
+      { status: "answered", source: " ", answeredOn: "2026-12-06", decisionId: "owner-2026-12-06-Q03" }]) assert.equal(run(() => {}, q03 => Object.assign(q03, register)).assumptions, 3);
   });
   const a = requireAssumption("DECISION-Q01-CURVE-R");
   assert.equal(a.status,"assumed");

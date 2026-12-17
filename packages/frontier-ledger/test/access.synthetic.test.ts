@@ -1,11 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { openSimulation, policy, claim, collection, delivery, earning, grant, price, direction, occurrence } from "./fixtures.synthetic.js";
+import { openSimulation, policy, claim, collection, delivery, earning, grant, nonTradeEarning, price, direction, occurrence } from "./fixtures.synthetic.js";
 import type { LedgerActor } from "../src/session.js";
 
 const roles = ["holder", "creator", "operator", "observer", "period-verifier", "reservation", "dispatcher", "reconciler", "expense-controller"] as const;
 const permitted = {
-  accrue: "observer", collect: "observer", close: "period-verifier", reserve: "reservation",
+  accrue: "observer", accrueNonTradeEarning: "observer", collect: "observer", close: "period-verifier", reserve: "reservation",
   reserveBatch: "reservation", handoff: "dispatcher", settle: "reconciler", release: "reconciler",
   reserveExpenses: "expense-controller", recordExpense: "reconciler"
 } as const;
@@ -29,6 +29,7 @@ describe("synthetic F5 project authority", () => {
       if (name === "recordExpense") ledger.reserveExpenses("cost");
       const calls = {
         accrue: () => session.accrue({...earning(1n), ...occurrence("second")}),
+        accrueNonTradeEarning: () => session.accrueNonTradeEarning({...nonTradeEarning(1n, 3n), ...occurrence("third")}),
         collect: () => session.collect({...collection(1n), ...occurrence("second")}),
         close: () => session.close({synthetic:true, complete:true, project:"P", mint:"M", earningsComplete:true,
           start:0n,end:86400n,excludedOwners:["pool"],accounts:[],transfers:[],supply:0n}),

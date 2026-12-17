@@ -147,6 +147,16 @@ static void authority_checks(void) {
     setup(1); amount(FEES,1); refused(bank,12,seal,11,7);
     setup(1); amount(POSITION,1); refused(bank,12,seal,11,7);
     setup(0); refused(bank,12,seal,11,7);
+    // programs-007: a pre-funded intake (1 unit, the review's 5 units, the u64 maximum) is
+    // refused at seal. The same accounts with an empty intake then seal, so the intake
+    // balance is the only reason for the refusal.
+    const u64 prefunded[]={1,5,~0UL};
+    for (unsigned i=0;i<sizeof(prefunded)/sizeof(prefunded[0]);i++) {
+        setup(100); amount(INTAKE,prefunded[i]);
+        refused(bank,12,seal,11,7);
+        amount(INTAKE,0);
+        assert(!process(bank,12,seal,11,&keys[PROGRAM]) && state.initialized==SEALED);
+    }
 }
 static void maturity(void) {
     setup(~0UL);
@@ -198,10 +208,11 @@ static void deposit_binding(void) {
         memcpy(buffers,saved,sizeof buffers);
         assert(!process(bank,12,deposit,1,&keys[PROGRAM]) && state.initialized==FUNDED);
     }
-    // A changed source balance, a non-empty position and a non-empty fee reserve.
-    const int role[]={SOURCE,SOURCE,POSITION,FEES};
-    const u64 value[]={principal-1,principal+1,1,1};
-    for (int i=0;i<4;i++) {
+    // A changed source balance, a non-empty position, a non-empty fee reserve and a
+    // non-empty intake (programs-007: a unit sent into the sealed intake before the deposit).
+    const int role[]={SOURCE,SOURCE,POSITION,FEES,INTAKE,INTAKE};
+    const u64 value[]={principal-1,principal+1,1,1,1,~0UL};
+    for (int i=0;i<6;i++) {
         sealed(principal);
         amount(role[i],value[i]);
         refused(bank,12,deposit,1,7);
@@ -252,12 +263,14 @@ static void terminal(void) {
 static void cancel_checks(void) {
     const u64 principal=100;
     u8 deposit[]={4}, cancel[]={6}, padded[9]={6};
-    // Stray units after the seal: fee reserve, position vault, both, source, none.
-    const u64 dust[][3]={{1,0,0},{0,1,0},{~0UL,~0UL,0},{0,0,1},{0,0,0}};
+    // Stray units after the seal: fee reserve, position vault, both, source, intake
+    // (programs-007), none.
+    const u64 dust[][4]={{1,0,0,0},{0,1,0,0},{~0UL,~0UL,0,0},{0,0,1,0},{0,0,0,1},{0,0,0,0}};
     for (unsigned i=0;i<sizeof(dust)/sizeof(dust[0]);i++) {
         sealed(principal);
         amount(FEES,dust[i][0]); amount(POSITION,dust[i][1]); amount(SOURCE,principal+dust[i][2]);
-        if (i<4) refused(bank,12,deposit,1,7); // the deposit this cancel exists for
+        amount(INTAKE,dust[i][3]);
+        if (i<5) refused(bank,12,deposit,1,7); // the deposit this cancel exists for
         Account a[12];
         // Only the state signer cancels, with exactly the five common accounts and the two
         // sealed vaults, and one data byte.
@@ -300,9 +313,10 @@ static void cancel_checks(void) {
         before.initialized=CANCELLED;
         assert(!memcmp(&before,&state,sizeof before) && !memcmp(saved,buffers,sizeof buffers));
         assert(balance(SOURCE)==principal+dust[i][2] && balance(POSITION)==dust[i][1] && balance(FEES)==dust[i][0]);
+        assert(balance(INTAKE)==dust[i][3]);
         terminal();
         // Also with the stray units gone, when the same deposit would have funded the launch.
-        amount(FEES,0); amount(POSITION,0); amount(SOURCE,principal);
+        amount(FEES,0); amount(POSITION,0); amount(SOURCE,principal); amount(INTAKE,0);
         terminal();
     }
     // Not sealed yet, and already funded: both refuse, and a funded launch stays funded.
