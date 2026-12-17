@@ -30,7 +30,7 @@ checks coverage and required sections for both locations.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 129 | @bark/compliance, @bark/i18n | - |
+| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 136 | @bark/compliance, @bark/i18n | - |
 | [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 123 | @bark/i18n | #18 |
 | [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 54 | - | - |
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 31 | @bark/frontier, @bark/solana | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4629 tests.
+**Totals:** 70 packages, 4636 tests.
 
 ## Package READMEs
 
