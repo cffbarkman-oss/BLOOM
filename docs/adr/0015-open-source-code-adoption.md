@@ -100,20 +100,31 @@ keep its own code private and sell it.
 ## Where it is recorded
 
 Today, with no gate change: adopted files live in a `vendor/` directory
-inside the package that uses them (for example
-`packages/<pkg>/vendor/<upstream-name>/`), because that is the only
-place the licence gate accepts a licence text or notice next to shipped
-files.
+inside the package that uses them (`packages/<pkg>/vendor/`), because
+that is the only place the licence gate accepts a licence text or notice
+next to shipped files. The layout is the one `packages/bags/idl/` and
+`packages/venues/idl/` already use, because `scripts/licence-check.mjs`
+treats the `vendor/` directory itself as the root:
 
-- one row per file in that directory's JSON `NOTICE` (`path`, `source`
-  with the pinned https URL, `version` with the tag or commit, `licence`);
-- the upstream licence text beside it as `LICENSE` or `LICENSE.<name>`;
-- a `README.md` there with the retrieval date, the file hashes, and what
+- the JSON `NOTICE`, the licence texts and one `README.md` sit directly
+  in `packages/<pkg>/vendor/` itself, never in a subfolder;
+- copied files may sit in subfolders (for example
+  `vendor/<upstream-name>/file.ts`);
+- one row for each copied file in `vendor/NOTICE` (`path` relative to
+  `vendor/`, such as `<upstream-name>/file.ts`; `source` with the pinned
+  https URL; `version` with the tag or commit; `licence`);
+- the upstream licence text as `vendor/LICENSE`, or as
+  `vendor/LICENSE.<name>` when a second upstream needs its own licence text;
+- an upstream Apache-2.0 `NOTICE` file cannot keep that name, since
+  `vendor/NOTICE` is the JSON inventory: put its text in
+  `vendor/LICENSE.<name>` or list it as its own artifact row;
+- the `README.md` records the retrieval date, the file hashes, and also what
   was changed and why when the code is adapted;
 - no licence header or SPDX line in files outside `vendor/` (the gate
   would flag it); own code refers to the vendor README instead;
-- regenerate `docs/licences.md` with `node scripts/licence-check.mjs` and
-  check that the package's build includes the directory.
+- regenerate `docs/licences.md` with `node scripts/licence-check.mjs`.
+  No package `tsconfig` lists `vendor/` in its `include`, so a `vendor/`
+  file is compiled only when package code imports it.
 
 `docs/licences-retained.json` stays the register for retained research
 excerpts that are not shipped. Adopted code that ships does not go there.
