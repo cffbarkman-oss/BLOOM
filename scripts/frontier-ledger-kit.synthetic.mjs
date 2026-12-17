@@ -1,7 +1,12 @@
 // The scaffold has no backing, grant or delivery fields. This offline composition
 // supplies the documented one-unit witnesses independently of the requested amount.
+// The optional v2 port runs each scope as one frontier history. Its witnesses come only
+// from that history's snapshot. The expected values live in the kit.
 import assert from "node:assert/strict";
 import { runContractKit } from "@bark/ledger/test-kit";
+import { decodeFraction } from "../packages/frontier-ledger/dist/src/exact.js";
+import { holderWeights as integrate } from "../packages/frontier-ledger/dist/src/holders.js";
+import { openHistory, restoreHistory } from "../packages/frontier-ledger/dist/src/replay.js";
 import { openSimulation } from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 import * as fx from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 
@@ -65,8 +70,121 @@ const impl = {
       evidence: { status: "unknown" } };
   }
 };
+
+// v2 port. One registered instruction per owner, named after the owner, so a lot's
+// instruction is its owner. Holder earnings go to a holder pool and other earnings to one owner.
+function policyOf(scope) {
+  const recipients = scope.recipient === "holders" ? [fx.direction("holder-pool", 1000000n, "holder-pool")]
+    : [fx.direction(scope.recipient.owner, 1000000n)];
+  return {
+    ...fx.policy(recipients), project: scope.project, asset: scope.asset, holderMint: scope.holderMint,
+    openingCustody: scope.openingCustody, exclusions: scope.excludedOwners, thresholdCents: scope.thresholdCents,
+    instructions: scope.owners.map(owner => ({ id: owner, beneficiary: owner, destination: "dest-" + owner })),
+    versions: scope.authorities.map(a => ({ id: a.label, effective: a.from, notice: a.notice, directions: recipients })),
+  };
+}
+// The observation's own identity, finality and reconciliation fields. Nothing is defaulted:
+// a missing signature or invocation path reaches the session as missing.
+function effectOf(o) {
+  const { effectId, manifest } = fx.occurrence(o.signature, o.invocation);
+  return {
+    effectId, manifest: { ...manifest, genesis: o.genesis, signature: o.signature, invocation: o.invocation, succeeded: o.succeeded },
+    finalized: o.status === "finalized", verdict: o.reconciliation, project: o.project, asset: o.asset,
+  };
+}
+function commandOf(o) {
+  if (o.kind === "earning") {
+    // The creator amount and its trade witness both derive from the observed units. A missing
+    // amount reaches the session with neither, so the session itself refuses it.
+    const amount = typeof o.units === "bigint" ? fx.earning(o.units) : { ...fx.earning(0n), creator: undefined, trade: undefined };
+    return { kind: "accrue", args: [{ ...amount, ...effectOf(o), occurrence: o.time }] };
+  }
+  // Units attributed to this scope's beneficiaries are the creator part of the gross receipt.
+  if (o.kind === "collection") return { kind: "collect", args: [{ ...fx.collection(o.units), ...effectOf(o), creator: o.attributed }] };
+  throw new Error("unknown effect kind");
+}
+// A claim reserves against exact rights and settles by one matched delivery of exactly its units.
+function claimOf(h, scope, step) {
+  const request = { ...fx.claim(step.units, step.owner), id: step.id, idempotencyKey: step.id,
+    projectId: scope.project, assetOwed: scope.asset };
+  const price = { ...fx.price, asset: scope.asset, centsPerUnit: step.centsPerUnit };
+  if (h.append({ kind: "reserve", args: [request, price, fx.grant(request)] }) === "refused") return "refused";
+  const delivery = { ...fx.delivery(step.units, step.owner), ...fx.occurrence("pay-" + step.id), claimKey: step.id,
+    project: scope.project, asset: scope.asset };
+  assert.equal(h.append({ kind: "settle", args: [delivery] }), "accepted", "a reserved claim did not settle");
+  return "accepted";
+}
+function witnessOf(h, scope) {
+  const view = h.snapshot();
+  const lots = [];
+  const pots = [];
+  for (const l of view.lots) {
+    const id = l.source + "/" + l.instruction + "/" + l.purpose;
+    if (l.purpose === "creator" || l.purpose === "holder") {
+      lots.push({ id, owner: l.instruction, authority: l.version, earned: l.earned, remaining: l.remaining });
+    } else pots.push({ id, authority: l.version, remaining: l.remaining });
+  }
+  let backing = 0n;
+  for (const m of view.journal) {
+    if (m.fundClass !== "beneficiary-liabilities") continue;
+    if (m.to === "available" || m.to === "reserved") backing += m.units;
+    if (m.from === "available" || m.from === "reserved") backing -= m.units;
+  }
+  const earned = view.lots.map(l => l.source);
+  const collected = view.journal.filter(m => m.from === "external").map(m => m.id);
+  return {
+    lots, pots, backing, held: view.held,
+    payments: view.receipts.map(r => ({ claim: r.claimKey, owner: scope.owners.find(owner => "dest-" + owner === r.destination),
+      units: r.sourceDebit })),
+    effects: [...earned.filter((id, i) => earned.indexOf(id) === i).map(id => ({ id, kind: "earning" })),
+      ...collected.filter((id, i) => collected.indexOf(id) === i).map(id => ({ id, kind: "collection" }))],
+  };
+}
+function sessionOf(scope, h) {
+  return {
+    apply(step) {
+      if (step.kind === "observe") return h.append(commandOf(step.effect));
+      if (step.kind === "close") return h.append({ kind: "close", args: [{ ...step.period, synthetic: true,
+        project: scope.project, earningsComplete: step.earningsComplete }] });
+      if (step.kind === "claim") return claimOf(h, scope, step);
+      throw new Error("unknown v2 step");
+    },
+    witness: () => witnessOf(h, scope),
+    // Reopen from the persisted frames alone, so the replay re-derives every exact lot.
+    reopen() {
+      const { bytes, head } = h.checkpoint();
+      return sessionOf(scope, restoreHistory(policyOf(scope), bytes, head, () => scope.now, fx.matrix));
+    },
+  };
+}
+const refusedOnRange = run => {
+  try { return run(); } catch (error) {
+    if (error instanceof RangeError) return "refused";
+    throw error;
+  }
+};
+impl.v2 = {
+  session: scope => sessionOf(scope, openHistory(policyOf(scope), () => scope.now, fx.matrix)),
+  // The balance-time of excluded owners comes from the same integral with no exclusions.
+  holderWeights: period => refusedOnRange(() => {
+    const eligible = integrate({ ...period, synthetic: true });
+    const everyone = integrate({ ...period, synthetic: true, excludedOwners: [] });
+    return {
+      eligible: [...eligible].map(([owner, unitSeconds]) => ({ owner, unitSeconds })),
+      excluded: [...everyone].filter(([owner]) => period.excludedOwners.includes(owner))
+        .map(([owner, unitSeconds]) => ({ owner, unitSeconds })),
+    };
+  }),
+  storedFraction: stored => refusedOnRange(() => decodeFraction(stored)),
+};
+
+const v1Only = runContractKit({ ...impl, v2: undefined });
+assert.deepEqual(v1Only.filter(r => r.status === "pass").map(r => r.id),
+  ["unknown-source-not-observed", "zero-creator-no-credit", "invalid-split-no-credit", "native-receipt-binding"]);
+assert.equal(v1Only.filter(r => r.status === "vector-needed").length, 12);
 const results = runContractKit(impl);
 assert.deepEqual(results.filter(r => r.status === "fail" || r.status === "frontier-pending"), []);
 assert.deepEqual(results.filter(r => r.status === "pass").map(r => r.id),
-  ["unknown-source-not-observed", "zero-creator-no-credit", "invalid-split-no-credit", "native-receipt-binding"]);
-assert.equal(results.filter(r => r.status === "vector-needed").length, 12);
+  ["unknown-source-not-observed", "zero-creator-no-credit", "invalid-split-no-credit", "native-receipt-binding",
+    "fractions-carry-and-lots", "holder-history-and-coverage", "earning-collection-and-effect-identity"]);
+assert.equal(results.filter(r => r.status === "vector-needed").length, 9);
