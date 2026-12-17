@@ -1,0 +1,694 @@
+{
+  "synthetic": true,
+  "recorded": false,
+  "note": "Synthetic: no account here was read from a chain. Layouts come from the venue IDLs named below, walked separately from the decoder, for the offset probes. DBC has no devnet PoolConfig an address-only read can find, so its buffers are built from report values.",
+  "layouts": {
+    "dbc-pool-config": {
+      "from": "DBC SDK 2.0.1 IDL (dynamic_bonding_curve 0.2.2, JSON sha256 63035b9a4a04b6a7f8fb9f81778275049c129a70d6f8bf6e08866516cf3da4cc), walked field by field; it matches DBC:state/config.rs:585-679",
+      "fields": [
+        {
+          "field": "feeClaimer",
+          "offset": 40,
+          "type": "address",
+          "source": "DBC:state/config.rs:589"
+        },
+        {
+          "field": "baseFee.cliffFeeNumerator",
+          "offset": 104,
+          "type": "u64",
+          "source": "DBC:state/config.rs:236"
+        },
+        {
+          "field": "baseFee.secondFactor",
+          "offset": 112,
+          "type": "u64",
+          "source": "DBC:state/config.rs:239"
+        },
+        {
+          "field": "baseFee.thirdFactor",
+          "offset": 120,
+          "type": "u64",
+          "source": "DBC:state/config.rs:240"
+        },
+        {
+          "field": "baseFee.firstFactor",
+          "offset": 128,
+          "type": "u16",
+          "source": "DBC:state/config.rs:241"
+        },
+        {
+          "field": "baseFee.baseFeeMode",
+          "offset": 130,
+          "type": "u8",
+          "source": "DBC:state/config.rs:60-67, 242",
+          "values": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "field": "dynamicFee.initialized",
+          "offset": 136,
+          "type": "u8",
+          "source": "DBC:state/config.rs:296",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "field": "dynamicFee.maxVolatilityAccumulator",
+          "offset": 144,
+          "type": "u32",
+          "source": "DBC:state/config.rs:298"
+        },
+        {
+          "field": "dynamicFee.variableFeeControl",
+          "offset": 148,
+          "type": "u32",
+          "source": "DBC:state/config.rs:299"
+        },
+        {
+          "field": "dynamicFee.binStep",
+          "offset": 152,
+          "type": "u16",
+          "source": "DBC:state/config.rs:300"
+        },
+        {
+          "field": "dynamicFee.filterPeriod",
+          "offset": 154,
+          "type": "u16",
+          "source": "DBC:state/config.rs:301"
+        },
+        {
+          "field": "dynamicFee.decayPeriod",
+          "offset": 156,
+          "type": "u16",
+          "source": "DBC:state/config.rs:302"
+        },
+        {
+          "field": "dynamicFee.reductionFactor",
+          "offset": 158,
+          "type": "u16",
+          "source": "DBC:state/config.rs:303"
+        },
+        {
+          "field": "collectFeeMode",
+          "offset": 232,
+          "type": "u8",
+          "source": "DBC:state/config.rs:611, state/virtual_pool.rs:40-45",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "field": "migrationFeeOption",
+          "offset": 243,
+          "type": "u8",
+          "source": "DBC:state/config.rs:544-552, 633",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "field": "creatorTradingFeePercentage",
+          "offset": 245,
+          "type": "u8",
+          "source": "DBC:state/config.rs:637"
+        },
+        {
+          "field": "migrationFeePercentage",
+          "offset": 247,
+          "type": "u8",
+          "source": "DBC:state/config.rs:641"
+        },
+        {
+          "field": "creatorMigrationFeePercentage",
+          "offset": 248,
+          "type": "u8",
+          "source": "DBC:state/config.rs:643"
+        },
+        {
+          "field": "migratedPoolFeeBps",
+          "offset": 362,
+          "type": "u16",
+          "source": "DBC:state/config.rs:664"
+        },
+        {
+          "field": "poolCreationFee",
+          "offset": 368,
+          "type": "u64",
+          "source": "DBC:state/config.rs:670"
+        }
+      ]
+    },
+    "damm-v2-config": {
+      "from": "cp-amm SDK 1.5.1 IDL (cp_amm 0.2.5, JSON sha256 7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5), walked field by field; it matches DAMM:state/config.rs:40-50, 144-155 and 182-207",
+      "fields": [
+        {
+          "field": "baseFee.cliffFeeNumerator",
+          "offset": 72,
+          "type": "u64",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:54"
+        },
+        {
+          "field": "baseFee.baseFeeMode",
+          "offset": 80,
+          "type": "u8",
+          "source": "DAMM:base_fee/base_fee_serde.rs:37, state/fee.rs:44-58",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "probe": [
+            0,
+            1
+          ]
+        },
+        {
+          "field": "baseFee.numberOfPeriod",
+          "offset": 86,
+          "type": "u16",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:57"
+        },
+        {
+          "field": "baseFee.periodFrequency",
+          "offset": 88,
+          "type": "u64",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:58"
+        },
+        {
+          "field": "baseFee.reductionFactor",
+          "offset": 96,
+          "type": "u64",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:59"
+        },
+        {
+          "field": "dynamicFee.initialized",
+          "offset": 104,
+          "type": "u8",
+          "source": "DAMM:state/config.rs:145",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "field": "dynamicFee.maxVolatilityAccumulator",
+          "offset": 112,
+          "type": "u32",
+          "source": "DAMM:state/config.rs:147"
+        },
+        {
+          "field": "dynamicFee.variableFeeControl",
+          "offset": 116,
+          "type": "u32",
+          "source": "DAMM:state/config.rs:148"
+        },
+        {
+          "field": "dynamicFee.binStep",
+          "offset": 120,
+          "type": "u16",
+          "source": "DAMM:state/config.rs:149"
+        },
+        {
+          "field": "dynamicFee.filterPeriod",
+          "offset": 122,
+          "type": "u16",
+          "source": "DAMM:state/config.rs:150"
+        },
+        {
+          "field": "dynamicFee.decayPeriod",
+          "offset": 124,
+          "type": "u16",
+          "source": "DAMM:state/config.rs:151"
+        },
+        {
+          "field": "dynamicFee.reductionFactor",
+          "offset": 126,
+          "type": "u16",
+          "source": "DAMM:state/config.rs:152"
+        },
+        {
+          "field": "protocolFeePercent",
+          "offset": 152,
+          "type": "u8",
+          "source": "DAMM:state/config.rs:43"
+        },
+        {
+          "field": "referralFeePercent",
+          "offset": 154,
+          "type": "u8",
+          "source": "DAMM:state/config.rs:45"
+        },
+        {
+          "field": "compoundingFeeBps",
+          "offset": 158,
+          "type": "u16",
+          "source": "DAMM:state/config.rs:48"
+        },
+        {
+          "field": "collectFeeMode",
+          "offset": 201,
+          "type": "u8",
+          "source": "DAMM:state/config.rs:192, state/pool.rs:49-57",
+          "values": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "field": "configType",
+          "offset": 202,
+          "type": "u8",
+          "source": "DAMM:state/config.rs:30-36, 194",
+          "values": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "damm-v2-pool": {
+      "from": "cp-amm SDK 1.5.1 IDL (as above), walked field by field; it matches DAMM:state/pool.rs:110-183 and state/fee.rs:66-90, 243-257",
+      "fields": [
+        {
+          "field": "baseFee.cliffFeeNumerator",
+          "offset": 8,
+          "type": "u64",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:54"
+        },
+        {
+          "field": "baseFee.baseFeeMode",
+          "offset": 16,
+          "type": "u8",
+          "source": "DAMM:base_fee/base_fee_serde.rs:37, state/fee.rs:44-58",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "probe": [
+            0,
+            1
+          ]
+        },
+        {
+          "field": "baseFee.numberOfPeriod",
+          "offset": 22,
+          "type": "u16",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:57"
+        },
+        {
+          "field": "baseFee.periodFrequency",
+          "offset": 24,
+          "type": "u64",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:58"
+        },
+        {
+          "field": "baseFee.reductionFactor",
+          "offset": 32,
+          "type": "u64",
+          "source": "DAMM:base_fee/fee_time_scheduler.rs:59"
+        },
+        {
+          "field": "protocolFeePercent",
+          "offset": 48,
+          "type": "u8",
+          "source": "DAMM:state/fee.rs:76"
+        },
+        {
+          "field": "referralFeePercent",
+          "offset": 50,
+          "type": "u8",
+          "source": "DAMM:state/fee.rs:80"
+        },
+        {
+          "field": "compoundingFeeBps",
+          "offset": 54,
+          "type": "u16",
+          "source": "DAMM:state/fee.rs:84"
+        },
+        {
+          "field": "dynamicFee.initialized",
+          "offset": 56,
+          "type": "u8",
+          "source": "DAMM:state/fee.rs:244",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "field": "dynamicFee.maxVolatilityAccumulator",
+          "offset": 64,
+          "type": "u32",
+          "source": "DAMM:state/fee.rs:246"
+        },
+        {
+          "field": "dynamicFee.variableFeeControl",
+          "offset": 68,
+          "type": "u32",
+          "source": "DAMM:state/fee.rs:247"
+        },
+        {
+          "field": "dynamicFee.binStep",
+          "offset": 72,
+          "type": "u16",
+          "source": "DAMM:state/fee.rs:248"
+        },
+        {
+          "field": "dynamicFee.filterPeriod",
+          "offset": 74,
+          "type": "u16",
+          "source": "DAMM:state/fee.rs:249"
+        },
+        {
+          "field": "dynamicFee.decayPeriod",
+          "offset": 76,
+          "type": "u16",
+          "source": "DAMM:state/fee.rs:250"
+        },
+        {
+          "field": "dynamicFee.reductionFactor",
+          "offset": 78,
+          "type": "u16",
+          "source": "DAMM:state/fee.rs:251"
+        },
+        {
+          "field": "collectFeeMode",
+          "offset": 484,
+          "type": "u8",
+          "source": "DAMM:state/pool.rs:49-57, 154",
+          "values": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "field": "feeVersion",
+          "offset": 486,
+          "type": "u8",
+          "source": "DAMM:state/pool.rs:158, constants.rs:143-149",
+          "values": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "launchlab-global-config": {
+      "from": "LL-IDL account GlobalConfig (devnet deployed IDL, JSON sha256 90d07f96b2322317d7810e8f6559812dce1cace2ca31afb8a13fab3cd3bd5830), walked field by field",
+      "fields": [
+        {
+          "field": "migrateFee",
+          "offset": 19,
+          "type": "u64",
+          "source": "LL-IDL GlobalConfig.migrate_fee"
+        },
+        {
+          "field": "tradeFeeRate",
+          "offset": 27,
+          "type": "u64",
+          "source": "LL-IDL GlobalConfig.trade_fee_rate"
+        },
+        {
+          "field": "maxShareFeeRate",
+          "offset": 35,
+          "type": "u64",
+          "source": "LL-IDL GlobalConfig.max_share_fee_rate"
+        }
+      ]
+    },
+    "launchlab-platform-config": {
+      "from": "LL-IDL account PlatformConfig (as above), walked field by field",
+      "fields": [
+        {
+          "field": "platformScale",
+          "offset": 80,
+          "type": "u64",
+          "source": "LL-IDL PlatformConfig.platform_scale"
+        },
+        {
+          "field": "creatorScale",
+          "offset": 88,
+          "type": "u64",
+          "source": "LL-IDL PlatformConfig.creator_scale"
+        },
+        {
+          "field": "burnScale",
+          "offset": 96,
+          "type": "u64",
+          "source": "LL-IDL PlatformConfig.burn_scale"
+        },
+        {
+          "field": "feeRate",
+          "offset": 104,
+          "type": "u64",
+          "source": "LL-IDL PlatformConfig.fee_rate"
+        },
+        {
+          "field": "cpswapConfig",
+          "offset": 688,
+          "type": "address",
+          "source": "LL-IDL PlatformConfig.cpswap_config"
+        },
+        {
+          "field": "creatorFeeRate",
+          "offset": 720,
+          "type": "u64",
+          "source": "LL-IDL PlatformConfig.creator_fee_rate"
+        },
+        {
+          "field": "platformVestingScale",
+          "offset": 792,
+          "type": "u64",
+          "source": "LL-IDL PlatformConfig.platform_vesting_scale"
+        },
+        {
+          "field": "platformCpCreator",
+          "offset": 800,
+          "type": "address",
+          "source": "LL-IDL PlatformConfig.platform_cp_creator"
+        }
+      ]
+    },
+    "cpmm-amm-config": {
+      "from": "CPMM:states/config.rs:8-34 (no IDL account exists, MR section 1); Borsh fields in order, no padding between them",
+      "fields": [
+        {
+          "field": "tradeFeeRate",
+          "offset": 12,
+          "type": "u64",
+          "source": "CPMM:states/config.rs:16"
+        },
+        {
+          "field": "protocolFeeRate",
+          "offset": 20,
+          "type": "u64",
+          "source": "CPMM:states/config.rs:18"
+        },
+        {
+          "field": "fundFeeRate",
+          "offset": 28,
+          "type": "u64",
+          "source": "CPMM:states/config.rs:20"
+        },
+        {
+          "field": "createPoolFee",
+          "offset": 36,
+          "type": "u64",
+          "source": "CPMM:states/config.rs:22"
+        },
+        {
+          "field": "creatorFeeRate",
+          "offset": 108,
+          "type": "u64",
+          "source": "CPMM:states/config.rs:28"
+        },
+        {
+          "field": "creatorFeeShareRate",
+          "offset": 116,
+          "type": "u64",
+          "source": "CPMM:states/config.rs:32"
+        }
+      ]
+    }
+  },
+  "dbcPoolConfigs": [
+    {
+      "id": "dbc-pool-config-48yNN4-report",
+      "synthetic": true,
+      "from": "MR section 2.2, first row: mainnet config 48yNN4EC1YKsioWCmqQsZdJ8TZVaXetwncE3En5BpZ84, read at slot 479601619 (account sha256 cee94436ca2877e0d0061f24660ec280090de084c2d4fadbf865240a33073e49). These bytes are built here, not read.",
+      "reportStates": "version 0; 0.25% flat; dynamic fee off; creator trading share 0; Customizable migration, 10 bps; WSOL quote",
+      "notInReport": [
+        "feeClaimer",
+        "baseFee.baseFeeMode",
+        "collectFeeMode",
+        "poolCreationFee",
+        "migrationFeePercentage",
+        "creatorMigrationFeePercentage",
+        "dynamicFee parameters"
+      ],
+      "chosen": "Every field the report does not state is 0 (the default key for feeClaimer). In these buffers a flat fee is mode 0, with no periods and no reduction factor.",
+      "values": {
+        "feeClaimer": "11111111111111111111111111111111",
+        "baseFee": {
+          "baseFeeMode": 0,
+          "cliffFeeNumerator": "2500000",
+          "firstFactor": "0",
+          "secondFactor": "0",
+          "thirdFactor": "0"
+        },
+        "dynamicFee": {
+          "initialized": 0,
+          "maxVolatilityAccumulator": "0",
+          "variableFeeControl": "0",
+          "binStep": "0",
+          "filterPeriod": "0",
+          "decayPeriod": "0",
+          "reductionFactor": "0"
+        },
+        "collectFeeMode": 0,
+        "creatorTradingFeePercentage": "0",
+        "poolCreationFee": "0",
+        "migrationFeeOption": 6,
+        "migrationFeePercentage": "0",
+        "creatorMigrationFeePercentage": "0",
+        "migratedPoolFeeBps": "10"
+      },
+      "context": [
+        {
+          "field": "quoteMint",
+          "offset": 8,
+          "type": "address",
+          "value": "So11111111111111111111111111111111111111112",
+          "source": "DBC:state/config.rs:587"
+        },
+        {
+          "field": "version",
+          "offset": 236,
+          "type": "u8",
+          "value": 0,
+          "source": "DBC:state/config.rs:619"
+        }
+      ],
+      "dataHex": "1a6c0e7b74e6812b069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f0000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a025260000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "dataSha256": "9bc2c9596fb2c0106ac03728097d76c37ab1e53fc3a979980ff9222efa761678"
+    },
+    {
+      "id": "dbc-pool-config-13Q8Ba-report",
+      "synthetic": true,
+      "from": "MR section 2.2, second row: mainnet config 13Q8BaKsqN9bjW4G5Fci9QpdCW7N268sR6qo6cGPyNvP, read at slot 479601623 (account sha256 0a4f6bd89be9e807b7efb92a23c8585fad488b6cc387e8d055327a37492953b2). These bytes are built here, not read.",
+      "reportStates": "version 1; 0.25% flat; creator trading share 100%; Customizable migration, 10 bps; no creation or migration fee; quote is a token mint (not named)",
+      "notInReport": [
+        "feeClaimer",
+        "baseFee.baseFeeMode",
+        "collectFeeMode",
+        "creatorMigrationFeePercentage",
+        "dynamicFee",
+        "quoteMint"
+      ],
+      "chosen": "Every field the report does not state is 0 (the default key for feeClaimer). In these buffers a flat fee is mode 0, with no periods and no reduction factor.",
+      "values": {
+        "feeClaimer": "11111111111111111111111111111111",
+        "baseFee": {
+          "baseFeeMode": 0,
+          "cliffFeeNumerator": "2500000",
+          "firstFactor": "0",
+          "secondFactor": "0",
+          "thirdFactor": "0"
+        },
+        "dynamicFee": {
+          "initialized": 0,
+          "maxVolatilityAccumulator": "0",
+          "variableFeeControl": "0",
+          "binStep": "0",
+          "filterPeriod": "0",
+          "decayPeriod": "0",
+          "reductionFactor": "0"
+        },
+        "collectFeeMode": 0,
+        "creatorTradingFeePercentage": "100",
+        "poolCreationFee": "0",
+        "migrationFeeOption": 6,
+        "migrationFeePercentage": "0",
+        "creatorMigrationFeePercentage": "0",
+        "migratedPoolFeeBps": "10"
+      },
+      "context": [
+        {
+          "field": "version",
+          "offset": 236,
+          "type": "u8",
+          "value": 1,
+          "source": "DBC:state/config.rs:619"
+        }
+      ],
+      "dataHex": "1a6c0e7b74e6812b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a025260000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000006006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "dataSha256": "62e7daccd196c8d637101aba45e699be22164d49e61a64f89270d74ae0642fbc"
+    },
+    {
+      "id": "dbc-pool-config-all-fields-distinct",
+      "synthetic": true,
+      "from": "Not from a report: every decoded field is non-zero, so a field read at a wrong offset cannot pass by reading 0.",
+      "reportStates": "none",
+      "notInReport": [
+        "all fields"
+      ],
+      "chosen": "Plausible values: exponential scheduler from 12% over 60 periods, dynamic fee on, fees in the output token, creator share 50%.",
+      "values": {
+        "feeClaimer": "Bp3BbhbyBNoTt3LgewDgCf2ckx5pHoUyPxdEMC6KHgyL",
+        "baseFee": {
+          "baseFeeMode": 1,
+          "cliffFeeNumerator": "120000000",
+          "firstFactor": "60",
+          "secondFactor": "3600",
+          "thirdFactor": "500"
+        },
+        "dynamicFee": {
+          "initialized": 1,
+          "maxVolatilityAccumulator": "350000",
+          "variableFeeControl": "1200",
+          "binStep": "7",
+          "filterPeriod": "30",
+          "decayPeriod": "600",
+          "reductionFactor": "5000"
+        },
+        "collectFeeMode": 1,
+        "creatorTradingFeePercentage": "50",
+        "poolCreationFee": "50000000",
+        "migrationFeeOption": 6,
+        "migrationFeePercentage": "5",
+        "creatorMigrationFeePercentage": "40",
+        "migratedPoolFeeBps": "200"
+      },
+      "context": [
+        {
+          "field": "version",
+          "offset": 236,
+          "type": "u8",
+          "value": 1,
+          "source": "DBC:state/config.rs:619"
+        }
+      ],
+      "dataHex": "1a6c0e7b74e6812b0000000000000000000000000000000000000000000000000000000000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf0000000000000000000000000000000000000000000000000000000000000000000e270700000000100e000000000000f4010000000000003c00010000000000010000000000000030570500b004000007001e005802881300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000000000600320005280000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c8000000000080f0fa0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "dataSha256": "f307939108468d00b7d9545c1022b693e4b8446c97c968ef777abe44703714fa"
+    }
+  ]
+}

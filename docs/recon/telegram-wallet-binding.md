@@ -45,9 +45,16 @@ derived by base58-encoding the raw public key, so the verification path is the o
 ## What is still missing
 
 - **A durable backend exists at file level.** `FileTelegramBindingStore` loads a JSON file on construction and
-  writes atomically (temp file then rename) after every successful issue or confirm, repairing a corrupt file only
-  when it next writes. Two tests cover the round trip and the corrupt-file path. It is **single-process**: no
-  locking, no schema version, no concurrent writers; a deployment with more than one bot process needs a database.
+  rewrites it after every successful issue, confirm or unbind. Each write creates an owner-only (0600) temp file
+  exclusively beside it, syncs it, renames it over the file and then syncs the directory, so a crash leaves the old
+  file or the new one. Memory changes only after all of that. A failed write leaves memory as it was and removes
+  its temp file. If only the final directory sync fails, the new file is already in place and the next
+  successful write replaces it from memory. A corrupt or foreign file is never repaired or emptied: the store
+  refuses to start and leaves it for the operator to restore or move aside. A file written by an older build
+  keeps its old mode until the next write replaces it. The tests in `packages/auth/test/binding-store-file.test.ts`
+  cover the round trip, the corrupt-file refusal, the mode under several umasks, the write and sync order, a
+  failure at each step and a planted temp-name entry. It is **single-process**: no locking, no schema version, no
+  concurrent writers; a deployment with more than one bot process needs a database.
 - **Rotation and revocation UX.** Unbind exists; telling a wallet it was unbound does not.
 - Per-chat rate limits and a confirmation step for every order, including which wallet a command would act for.
 - The transport itself. None of these are faked here.

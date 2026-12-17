@@ -149,7 +149,9 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     assert.equal(journal.transition(intent.id, guard, ref).allowed, true);
   }
   const asset = { ...quoteAsset, kind: "chainAsset" as const };
-  const policy = { ...ledger.policy(), ...label, project, asset, vault: "fee-vault", holderMint: successor.binding.mint };
+  // F5 checks each creator leg against the sheet the fill was reviewed with (rev12-w-010).
+  const policy = { ...ledger.policy(), ...label, project, asset, vault: "fee-vault", holderMint: successor.binding.mint,
+    feeSheets: [{ effective: 0n, sheet: review.terms.sheet }] };
   const revision = { id: "v2", effective: options.split?.effective ?? 691200n, notice: 3600n, directions: [ledger.direction("Bob", 1000000n)] };
   const book = (options.createBook ?? ledger.openSimulation)({ ...policy, versions: options.split ? [...policy.versions, revision] : policy.versions }, () => 700000n);
   function receipt() {
@@ -163,8 +165,14 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     const credit = r.movements.find(m => m.from === earned.to && m.to === policy.vault && m.asset === quote)!;
     assert.equal(earned.amount, credit.amount);
     const fact = { ...label, project, asset, ...ledger.occurrence(r.tx, earned.index) };
+    // The matched fill's creator-leg witness: the payer's reconciled quote debit, which the fees were priced
+    // on, and the reviewed sheet's creator rate. F5 recomputes the creator leg by the trunk rule.
+    const notional = r.movements.filter(m => m.from === "payer" && m.asset === quote).reduce((sum, m) => sum + m.amount, 0n);
+    assert.equal(notional, review.terms.grossInput.units);
+    const creatorBps = review.terms.sheet.stages.flat().find(row => row.category === "creator")!.bps;
     // Distinct reconciled leg indices identify earning and fee-only collection.
-    book.accrue({ ...ledger.earning(credit.amount), ...fact, occurrence: options.split?.time ?? 5000n });
+    book.accrue({ ...ledger.earning(credit.amount), ...fact, occurrence: options.split?.time ?? 5000n,
+      trade: { notional, creatorBps } });
     book.collect({ ...ledger.collection(credit.amount), ...fact, ...ledger.occurrence(r.tx, credit.index), vault: policy.vault });
     history.record("ledger");
     return credit.amount;
@@ -412,7 +420,7 @@ test("composition pins every participating workspace contract version", () => {
     ["curve", "model.synthetic", "2365b391e6589ed003a02ce4ed6ce9fc0d3b48713add8d233b1bd627cadbb8be"],
     ["fees", "store", "e496b8b94903d545fa0251710e3a41ab1f6675d9bdad1337a8b5d58d9de672f7"],
     ["reconcile", "journal.synthetic", "c0062d2027b179dc14fa3715c2fd138f5debbd7ac61f25602311892a60bb14ab"],
-    ["ledger", "session", "89634a790cc253c48c9126753c63a94a3218801976e313926ae72c6cd5fd9087"],
+    ["ledger", "session", "8ccce910a72d447994b8f1334e7c3c0f76fd21476881385174871ad838a1db2c"],
     ["ledger", "clock", "061e3be0bbb00e9ca154b3ab089eef968d006d4520963e414ae9ebb5b1fd9d4d"],
     ["migration", "coordinator.synthetic", "eaa698e5aea72b18876b72bdb578c372b204c716369eb4b8b8e01024c764ac81"],
     ["compliance", "hooks", "56228320bc1f3ac4a6d641cc8895457beca05ed8608833a3acf6c3a45920067c"],

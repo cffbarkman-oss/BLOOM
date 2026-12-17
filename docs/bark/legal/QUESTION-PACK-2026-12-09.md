@@ -1,10 +1,10 @@
-# Legal question pack: subscriptions, VAT, AI output, MiCA, AML and sanctions, sponsored slot, BNB and Base licences, data and RPC terms, OpenFour terms, private-alpha eligibility
+# Legal question pack: subscriptions, VAT, AI output, MiCA, AML and sanctions, sponsored slot, BNB and Base licences, data and RPC terms, OpenFour terms, private-alpha eligibility, grants
 
 | | |
 | --- | --- |
 | Date | 9 Dec 2026 (Europe/Stockholm). Updated 10 Dec 2026 (see "10 Dec picks"). |
 | Status | **Draft question pack for Charlie to send to the existing legal team.** It asks questions. It gives no answers and no legal conclusions. |
-| Queue items | `legal-02-question-pack` (kind: docs). Continued by `legal-02-r2`, which adds the K7, D3, M4 and M9 questions and splits the pack so that each number asks one question. Updated by `legal-03-pack-licence-openfour-regions` (10 Dec 2026), which adds Part 7 (Q116–Q123) and the Virtuals read-only note in Part 5.14. Q1–Q115 keep their numbers and wording. |
+| Queue items | `legal-02-question-pack` (kind: docs). Continued by `legal-02-r2`, which adds the K7, D3, M4 and M9 questions and splits the pack so that each number asks one question. Updated by `legal-03-pack-licence-openfour-regions` (10 Dec 2026), which adds Part 7 (Q116–Q123) and the Virtuals read-only note in Part 5.14. Q1–Q115 keep their numbers and wording. Updated by `legal-02c-virtuals-grants-questions` (15 Dec 2026), which adds Part 7A (grant questions Q124–Q133 and Virtuals bytecode questions Q134–Q137) and the Part 7B record note on the Orca Whirlpool quote. Q1–Q123 keep their numbers and wording. Updated by `legal-02d-evm-licence-questions` (17 Dec 2026), which adds Part 7C (EVM venue artefacts and data terms, Q138–Q158, and the unnumbered "E1: decided" record). Q1–Q137 keep their numbers and wording. |
 | Owner basis | 8 Dec evening B9: Charlie sends the legal questions; legal answers gate "anything that makes the repository or product public (private alpha onward), not the import between two private repositories", and the Meteora invocation answer gates the devnet rehearsal. 6 Dec #10 (use the existing legal team, now), #11 (factual reference with attribution and exact licence verification), #14 (first-party informational alerts allowed), #18 (conduct list), #19 (data providers). 7 Dec 17:22 (zero-fee goal; Vercel/Supabase evaluation only). |
 | 9 Dec morning picks | C7: queue the legal question pack now, docs only. C2: the private alpha stays free; the first paid product is "Bark Pro"; nothing is charged before a payment rail is decided at the public-launch gate. C5: an always-free list (warnings, evidence states, recovery, support, first-party alerts, creator AI assistance, basic trading and charting); a paid plan never gives rank, badges or trust signals. C6: a sponsored slot comes later, after launch. B3: one free Etherscan v2 key; research items may use it read-only within the free limits. |
 | 9 Dec afternoon picks | K7: this pack gets one MiCA question (crypto-asset offers and white papers when users launch tokens) and one AML/KYC/sanctions-screening question before Charlie sends it. Both are in Part 3, as two groups with one question per number (Q28–Q36). K8: no RPC-provider sign-ups now. |
@@ -12,7 +12,7 @@
 | 9 Dec night picks (M1–M14) | M2: Bark's own slot-stamped mint-account read is primary for mint authority and Token-2022 facts; GoPlus, RugCheck and Jupiter show as labelled second sources. M4: RugCheck becomes a second free Solana safety provider, shown as a labelled provider view; Bark's decoder takes facts only from its raw on-chain fields; "Its terms go into the legal pack; nothing user-facing uses it before legal answers (B9)." The RugCheck questions are Q108–Q115 (Part 6.14). M9: free keyless sources with unclear commercial terms "may be used for **internal research and qualification only**: nothing shown to users, every source recorded, no product code depending on them. Legal confirms each before private alpha (B9)." Applied in Parts 6.3, 6.4, 6.7, 6.8 and 6.13. |
 | 10 Dec picks | Read in the live copy `/home/bark/bark-context/DECISIONS.md` on 10 Dec 2026 (**L**); the repository copy does not have these rows yet. **t189-6:** the root `LICENSE` reads "Copyright (c) 2026 Bark. All rights reserved." (supersedes 8 Dec I6 for that file). **Q26 A:** every own package manifest says `"license": "UNLICENSED"` and `"private": true`. These two rewrote LEGAL-BRIEF Q1 on 10 Dec; Q123 points to it. **Q18 A:** the private alpha admits adults only, with region checks from the legal team before the first invitation (Q119–Q122). **Q20 A:** "Q11 (private alpha) is answered by the approved draft"; Charlie approved the private-alpha draft with his eight answers of 10 Dec (Money 13 and Q14–Q20), and 7.2 quotes its access rules. **Settled item on bark-recon #61 (finding M3):** until legal answers, Bark reads OpenFour only through code hashes, its published interfaces and simulation (Q116–Q118). **Money 3 A:** the Four.meme and OpenFour disclosure text, quoted in 7.1. **Money 4 A:** Virtuals is read-only with a labelled venue disclosure and no trading route (note in Part 5.14). **Q25 B:** BLOOM is docs-only until the import. |
 | Overlap | The twelve questions in [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md) (the root licence, rewritten on 10 Dec for the all-rights-reserved root; Meteora, Squads, Raydium, pump.fun reconstruction, retained docs, Python dependencies, sign-off) are **not repeated** here. Q123 only points to brief Q1. Where a question overlaps the brief or the Base licence register, Part 8 says so. |
-| Questions | 123 numbers, Q1–Q123. Q123 is a pointer to LEGAL-BRIEF Q1, not a question of its own, so this pack asks 122 questions. The brief asks twelve more. |
+| Questions | 158 numbers, Q1–Q158. Q123 is a pointer to LEGAL-BRIEF Q1, not a question of its own, so this pack asks 157 questions. The brief asks twelve more. The Part 7B note and the Part 7C.1 "E1: decided" record have no number. (Before 17 Dec: 137 numbers, 136 questions. Before 15 Dec: 123 numbers, 122 questions.) |
 | Review kind | Same-model (Claude) research only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
 ## How to read this pack
@@ -25,6 +25,7 @@
   - **L** = local read on **2026-12-09** of a file in this repository or in the live context copy (`/home/bark/bark-context/`), path named. Not fetched from the web.
   - **U** = unverified: not checked here, or the source could not be read.
   - In the 10 Dec additions (Part 7 and the note in Part 5.14), **V**, **R** and **L** mean fetched or read on **2026-12-10**, and each line says so.
+  - In Part 7C (added 17 Dec 2026), **V**, **R** and **L** mean fetched or read on **2026-12-17**; the opening paragraph of Part 7C gives the fetch window.
 - Owner decisions are cited by date and row (for example "9 Dec morning C2"). They are local reads (**L**) of `docs/bark/context/DECISIONS.md`, after `origin/main` was merged into this branch on 9 Dec; that copy has the 9 Dec evening D rows and the 9 Dec night M rows (M1–M14). The 10 Dec rows (t189-6, Q18 A, Q20 A, Q25 B, Q26 A, Money 3 A, Money 4 A, Money 8 A and the settled M3 item) are local reads (**L**) of the live copy `/home/bark/bark-context/DECISIONS.md` on 10 Dec 2026.
 - Missing evidence is never treated as a yes. Where a term is unknown, the question says so.
 
@@ -622,10 +623,231 @@ Added by `legal-03-pack-licence-openfour-regions` after the 10 Dec owner decisio
 
 ---
 
+## Part 7A. Grants and more Virtuals licence questions (added 15 Dec 2026)
+
+Added by `legal-02c-virtuals-grants-questions`, which merges the two report proposals `legal-02c-grants-questions` (report `res-grants-verify`, findings GV2–GV4) and `res-virtuals-licence-legal-pack` (report `res-base-watchlist-recheck`, W04 and W13). Q1–Q123 keep their numbers and wording. In this Part, **R** and **L** mean read on **2026-12-15**. Nothing was fetched from the web for this Part, so it has no **V** tags. Owner rows cited as "live" are local reads (**L**) of `/home/bark/bark-context/DECISIONS.md`; the repository copy of `docs/bark/context/DECISIONS.md` does not have the 10 Dec Money 4, Money 5 and Q24 rows yet.
+
+The two Virtuals points that `res-virtuals-licence-legal-pack` asked for are **already in this pack**: the repository's missing licence file (W04) is Q70, and the bondv5-trader provenance line (W13) is Q72 (Part 5.14). They are not repeated. Part 7A.5 adds only what the 12 Dec Virtuals research raised after Part 5.14 was written.
+
+Nothing here is an application. No grant has been applied for, and none is applied for before the legal answers (9 Dec afternoon K6).
+
+### 7A.1 Grant agreements: intellectual property and open-source clauses (Q124–Q126)
+
+- **Rests on:**
+  - 9 Dec afternoon K5: "No equity, SAFE, convertible or token terms from grants, accelerators or funds for now. Only equity-free programmes, after their terms are verified." K6: "Equity-free grants: prepare now, apply later. [...] Charlie applies after the B9 legal answers." (**L**, `docs/bark/context/DECISIONS.md`, K5 and K6). 10 Dec Money 10 A: K5 stands (**L**, live).
+  - 10 Dec Q3 A: the only component Bark may offer as a public good is "the token-facts reader (a slot-stamped mint and Token-2022 fact reader with observed, unknown and unavailable states). It is released only after the B9 legal answers and a clean O7 licence gate." (**L**, `docs/bark/context/DECISIONS.md`, Q3 (A)).
+  - Solana Foundation standard grant: "Milestone-based grants for public goods", and "the usable parts should be available to all" (**R**, `res-grants-verify.md`, row D and S8; unchanged on 15 Dec per `res-grants-recheck.md` row 1). Its grant agreement was **not read**: the application form returned HTTP 403 on 9 Dec, and on 15 Dec it loaded but renders in JavaScript, so its questions are still unread (**R**, both reports).
+  - Superteam Earn, Agentic Engineering grant: "open-source repos are encouraged, you may keep your repo private"; if private, the grantee shares code access with a named reviewer (**R**, `res-grants-verify.md`, row B and GV7). Superteam's Solana Foundation country listings "support teams that intend to open source soon after deploying on Solana's Mainnet Beta" (**R**, row A).
+  - BNB Chain Grants: grantees "may be required to agree to additional terms and conditions" (**R**, row F). 10 Dec Q24 A: BNB Chain's grant terms stay unverified until Bark's BNB code starts (**L**, live).
+  - The repository root `LICENSE` line 1 reads "Copyright (c) 2026 Bark. All rights reserved." and `packages/solana/package.json` says `"private": true` and `"license": "UNLICENSED"` (**L**, both files at `main` `4bf83d3e`).
+  - The reader is only partly built on `main`: the Token-2022 decoder and the evidence-state combiner exist, but nothing yet reads a mint over RPC with its slot (**R**, `res-grants-recheck.md`, finding R3).
+- **Why Bark needs it:** A public-goods grant asks Bark to publish code. Q3 A allows one component only, and the rest of the repository stays all rights reserved. Bark needs to know which licence to use and which agreement terms would reach further than that one component.
+- **Gates:** Any grant application (K6). Any open-source release of the token-facts reader (Q3 A, O7, 8 Dec evening B9).
+- **Options:** (a) Apply only for the Solana Foundation standard grant, offering the reader under a licence legal chooses. (b) Read the grant agreement first and choose the licence after. (c) No grant applications for now.
+- **Q124.** Which open-source licence should Bark use for the token-facts reader if it releases that one component for a public-goods grant, while the rest of the repository stays all rights reserved?
+- **Q125.** Which grant-agreement clauses should Bark refuse or ask to change before signing (for example an assignment of intellectual property, a licence back to the funder, a duty to publish more than the reader, or repayment on a missed milestone)?
+- **Q126.** For a grant that lets the repository stay private but requires code access for a named outside reviewer (Superteam Agentic), what confidentiality terms must be in place before Bark gives that access?
+
+### 7A.2 Tax and VAT on grants paid in tokens, in Sweden (Q127–Q129)
+
+- **Rests on:**
+  - Superteam Earn pays in USDG on Solana. The Agentic grant pays "50% upfront (post KYC …) and 50% upon shipping"; the country listings pay "25% of your requested funding in your SOL wallet" (**R**, `res-grants-verify.md`, rows A and B). For the Solana Foundation direct route, the payout chain and asset are **unverified** (**R**, row D).
+  - The draft applications give the team's location as Sweden (**R**, `res-grants-verify.md`, draft D, "Team and legal entity").
+  - No legal entity is named yet; Q6–Q7 ask about the seller entity (Part 1.2).
+  - **U:** no Swedish tax or VAT rule on grants was read.
+- **Why Bark needs it:** A grant paid in a stablecoin or a token is a receipt of crypto-assets. Bark needs to know the tax and VAT treatment before it accepts any grant.
+- **Gates:** Any grant application (K6).
+- **Options:** (a) Accept token-paid grants only after a written tax answer. (b) Prefer programmes that pay fiat to a bank account. (c) Receive grants through a company once one exists.
+- **Q127.** How is a grant paid in a stablecoin (for example USDG) or another token taxed in Sweden when it is received, and which value and date set the taxable amount?
+- **Q128.** Is a milestone-based grant, where money is paid against agreed deliverables, a supply of services for VAT purposes, and if so, who accounts for the VAT?
+- **Q129.** Do the answers to Q127 and Q128 change if Charlie receives the grant as a private person rather than through a company?
+
+### 7A.3 Identity checks (KYC) for grant payouts (Q130–Q131)
+
+- **Rests on:**
+  - Superteam Earn pays out after a Sumsub identity check that collects name, country, date of birth and ID number (**R**, `res-grants-verify.md`, GV4 and S6; the report read Superteam's AGPL-3.0 source and copied nothing).
+  - The BNB Chain grant form asks for the "Name of legal entity", "Fundraising History" and "Have you launched a token? (Y/N)" (**R**, row F and S11). The Solana Foundation and BNB identity checks are **unverified** (**R**, rows D and F).
+  - **U:** no data-protection rule on sharing identity data with a grant provider was read. Part 2.4 and 2.5 (Q20–Q27) ask about personal data in other Bark contexts.
+- **Why Bark needs it:** A grant payout needs one or more people to give identity data to a third-party checker. Bark wants to know what it must check before anyone does that.
+- **Gates:** Any grant payout (K6).
+- **Options:** (a) Only Charlie goes through grant identity checks. (b) Only programmes whose checker and data terms legal has read. (c) No grants that need an identity check.
+- **Q130.** Before Charlie gives identity data to a grant programme's identity-check provider, what must Bark check about that provider (for example who the controller is, the purpose, how long the data is kept, and transfers outside the EU)?
+- **Q131.** If a grant programme asks for the identity of team members other than Charlie, what notice or consent does Bark need from them first?
+
+### 7A.4 Receiving grant tokens on mainnet (Q132–Q133)
+
+- **Rests on:**
+  - Every paying grant programme pays into a mainnet wallet: USDG on Solana for Superteam; for the Solana Foundation and BNB the payout is **unverified** (**R**, `res-grants-verify.md`, GV2).
+  - 10 Dec Money 5 A: "Grant money lands in a wallet Charlie holds himself, outside every agent environment. It is treasury, not product money path. No agent ever sees its key, and it is never the devnet test wallet." (**L**, live).
+  - The repository rules keep mainnet, real funds and custody out of the product until the outside security audit and Charlie's approval (**L**, `CLAUDE.md`, "Money, keys and networks"). Money 5 A treats grant money as treasury, outside that product rule.
+  - Part 3 (Q28–Q36) asks about MiCA, AML/KYC and sanctions for token launches and trades in the product. It does not ask about treasury receipts.
+- **Why Bark needs it:** Holding grant tokens is the first time Bark, as a business, would hold crypto-assets of real value. Bark needs to know whether that alone brings any duty.
+- **Gates:** Any grant payout (K6, Money 5 A).
+- **Options:** (a) Receive into Charlie's treasury wallet (Money 5 A) once legal confirms. (b) Convert to fiat on receipt. (c) Only programmes that pay fiat.
+- **Q132.** Does receiving and holding a grant in stablecoins or other tokens, in a wallet Charlie holds as treasury (Money 5 A), bring Bark or Charlie under any registration, licensing or AML duty (for example under MiCA or the AMLR, Part 3)?
+- **Q133.** Which records must Bark keep of grant receipts in that wallet, for accounting, tax or AML purposes, and for how long?
+
+### 7A.5 Virtuals: reading unverified bytecode, and showing what it found (Q134–Q137)
+
+- **Rests on:**
+  - Part 5.14 (Q68–Q72) as written: no licence file in `Virtual-Protocol/protocol-contracts`, SPDX MIT lines in the verified sources, the unreachable "Pump.fun-Smart-Contract" upstream, and 10 Dec Money 4 A (read-only coverage with a labelled single-key venue disclosure and no trading route).
+  - The live FFactoryV3 implementation `0xc818…1b6a` and the BondingV5 implementation `0xcceb…3fab` on Base have **no published source**: Sourcify returned HTTP 404 and Basescan showed them as not verified, both on 2026-12-12 (**R**, `res-virtuals-factory-impl-bytecode.md`, §1, "Verification status").
+  - That report read both from public bytecode and labels every conclusion "bytecode reading, not source verification": function names are 4-byte selector matches against the reference ABI, positions are program-counter offsets, revert strings were read from the code, and the trade and launch selectors were compared by opcode diff (**R**, same report, header and "What differs"). It also reproduced the metadata hash of the embedded FPairV2 contract from the verified reference sources (**R**, Summary 3).
+  - From that reading the report proposes disclosure text that one Virtuals key "can change taxes at any time, up to 99% of a trade, silently". It marks the wording as a proposal only, and `eth_call` confirmed each bound (**R**, Summary 1 and 4, finding VB-01).
+  - The report works to the rule that "no Virtuals bytecode or decompiled logic goes into Bark" and cites P7 for it (**R**, "Binding decisions used"). P7 as recorded names only the GPL venues PancakeSwap v2 periphery and Infinity (**L**, `docs/bark/context/DECISIONS.md`, P7). So for Virtuals this is the research's working rule, not a recorded owner decision.
+  - **U:** Virtuals' own terms of use were not read, so whether they say anything about reading or decompiling its contracts is unknown. For OpenFour an explicit "do not decompile" rule was found (Part 7.1, Q116–Q117); for Virtuals none was looked for.
+- **Why Bark needs it:** Bark's Virtuals disclosure (Money 4 A) rests partly on reading contracts that publish no source. Before that disclosure reaches users (8 Dec evening B9), Bark needs to know whether the method is allowed and whether facts found this way may be shown.
+- **Gates:** A venue: Virtuals on Base, read-only display (Money 4 A). Showing the disclosure to users, private alpha onward (B9). Any later bytecode reading of unverified venue contracts.
+- **Options:** (a) Keep bytecode reading for internal research only, and show users only facts from verified source and `eth_call` results. (b) Show the disclosure with the label "bytecode reading, not source verification" once legal confirms. (c) Ask Virtuals for the source or for written permission. (d) Stop bytecode reading of unverified contracts.
+- **Q134.** May Bark read the runtime bytecode of Virtuals contracts that publish no source (matching function selectors, reading revert strings, and comparing the code with verified reference source), given that the repository has no licence file?
+- **Q135.** Does any copyright rule on decompiling software apply to that kind of reading, and if it does, which exception, if any, covers it?
+- **Q136.** May Bark show users a venue disclosure whose facts come partly from that reading, labelled "bytecode reading, not source verification"?
+- **Q137.** Do Virtuals' own terms of use, which were not read here, bind Bark when it only reads Virtuals contracts on chain?
+
+## Part 7B. Record note (added 15 Dec 2026)
+
+A record for the legal team. It adds no question number and changes no existing question.
+
+- **Note (14 Dec 2026, T3 t329), Orca Whirlpool quote (BLOOM #195, `venue-orca-whirlpool-quote`):** while writing this item, the implementer fetched and read about nine `orca-so/whirlpools` source files at the repository HEAD, which is under the non-commercial "Orca License" (from 28 Feb 2025). It then deleted those files and rebuilt the module from Orca's commit `e528dd23` (26 Feb 2025, Apache-2.0). T3 accepted the module as an independent implementation of the Apache-2.0 `e528dd23` maths, with no code change, following the reviewer's recommendation. Legal is asked whether anything more is needed before anything goes public.
+  - Source of the note: **L**, live `DECISIONS.md`, entry t329 (14 Dec 2026). The module is `packages/venues/src/whirlpool-quote.ts` on `main`; its header (lines 7–8) names `e528dd23` and gives the licence change as "From 27 Feb 2025". The day of the change (27 or 28 Feb 2025) was not re-checked here (**U**).
+
+## Part 7C. EVM venue artefacts and data terms (added 17 Dec 2026)
+
+Added by `legal-02d-evm-licence-questions` from the report `res-evm-licence-questions` (15 Dec 2026, findings F1–F8, sections 2–4; **R**, `/home/bark/code/bark-queue/reports/2026-12-15/res-evm-licence-questions.md`). Q1–Q137 keep their numbers and wording. In this Part, **V** means fetched with `curl -sL` on **2026-12-17**, about 15:50–16:10 UTC, with no keys; **R** and **L** mean read on 2026-12-17. HTTP 200 unless another code is stated. Where the report's E-question asked two things, this Part splits it so that each number asks one; each number names its E-item.
+
+Nothing in this Part has been sent. Charlie sends the pack (8 Dec evening B9). No fee code is touched; Bark's fee stays 0 bps (7 Dec 17:22; 8 Dec F-all).
+
+Not added, as the report proposes: Etherscan, Sourcify, DEX Screener, GoPlus, GeckoTerminal, CoinGecko, the Clanker API and the free RPCs (already Q75–Q107); viem (MIT, no question); paid EVM data providers (report F9, held until P9 brings a priced plan to Charlie); openchain selector labels and the `@flaunch/sdk` copyright line (report F10 and F11, file-only).
+
+### 7C.1 E1: decided. Runtime-bytecode copies in the repository are kept (no number)
+
+A record for the legal team. It adds no question number.
+
+- **Decision (Charlie, 17 Dec 2026, 01:07 CET, t266u, point 4):** "EVM bytecode copies (source: Charlie t266u): KEEP them. Charlie's legal team reviewed this, says there is no problem, and has contacted the HyperEVM team to confirm." The same entry says the later combined-tree licence gate "must allow the seven observed-runtime/*.hex files (T-37) rather than require their removal" (**L**, live `/home/bark/bark-context/DECISIONS.md`, section "17 Dec 2026 - owner t266u"; the repository copy of `docs/bark/context/DECISIONS.md` does not have this entry yet).
+- **What it covers:** the seven runtime-bytecode files under `docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/`: two HyperSwap v2 files, two Uniswap v4 PoolManager and two PositionManager files (HyperEVM and Robinhood), and one Robinhood router (**L**, directory listing). Their sha256 values are pinned in `docs/DOCUMENTATION_SYNC_MANIFEST_2026-10-23.sha256` lines 143–149 (**L**). The report found the same bytes in two archived zips in the repository (**R**, report F1).
+- **Effect on this pack:** the report's draft questions E1a–E1c (keeping the copies, a BUSL notice on each copy, removal before a public step) are **not asked**. The EVM licence-gate spec's earlier recommendation to remove the files (**L**, `docs/runbooks/licence-gate-evm.md`, "Needs Charlie's decision") is superseded by this decision. If the HyperEVM team's reply changes anything, Charlie records it as a new dated decision.
+
+### 7C.2 Four.meme classic: analysing closed bytecode (E2) (Q138–Q139)
+
+- **Rests on:**
+  - The current Four.meme classic implementations (TokenManager2, TokenManager and Helper3 on BNB Chain) have no published source: Sourcify returned HTTP 404 for all three on 2026-12-09 (**R**, `res-fourmeme-impl-bytecode.md`, the contract table).
+  - That report's method: "runtime bytes were disassembled and walked **offline** with a small, self-written abstract interpreter". It labels every conclusion "bytecode reading, not source verification", and says "No Four.meme bytecode or decompiled logic is copied into Bark" (**R**, same report, header).
+  - Its findings feed the Four.meme watch list of Bark's authority-watch spec (**L**, `docs/venues/evm-authority-watch.md` §8.1, which names "the bytecode reading's section 4"). The report says they also support the pinned Four.meme disclosure that 10 Dec Money 3 A set, quoted in Part 7.1 (**R**, report F3).
+  - The Four.meme docs repository has no `AGENTS.md`. Its root holds only `LICENSE`, `README.md`, `abi`, `assets`, `contracts` and `docs` (**V**, `https://api.github.com/repos/four-meme-community/fourmeme-docs/contents`). OpenFour's docs repository has a "do not decompile" rule (Part 7.1); none was found for Four.meme classic.
+  - No Four.meme terms page was found: the paths `/terms` and `/terms-of-service` on the four.meme site, and `/en/terms` on its www host, returned **HTTP 404** (**V**). Missing terms are missing evidence, not permission.
+  - Q134–Q137 (Part 7A.5) ask the same kind of question for Virtuals. Q116–Q118 (Part 7.1) ask it for OpenFour. Nothing in the pack asks it for Four.meme classic.
+- **Why Bark needs it:** The Four.meme authority watch and the pinned disclosure rest partly on this reading. Before the disclosure reaches users (8 Dec evening B9), Bark needs to know whether the method is allowed and whether its facts may be shown.
+- **Gates:** A venue: Four.meme classic on BNB Chain, read-only now (9 Dec morning C1; 9 Dec night P8). Showing the disclosure to users, private alpha onward (B9). Any later bytecode reading of closed venue contracts.
+- **Options:** (a) Keep bytecode reading for internal research; show users only facts from `eth_call` results and verified source. (b) Show the disclosure with the label "bytecode reading, not source verification" once legal confirms. (c) Ask Four.meme for the source or for written permission. (d) Stop bytecode reading of closed contracts.
+- **Q138.** (E2a) May Bark disassemble and analyse, without copying, the public runtime bytecode of deployed contracts that publish no source and for which no licence or terms were found, such as the Four.meme classic TokenManager2, TokenManager and Helper3 implementations, for its internal research?
+- **Q139.** (E2b) May Bark show users facts derived partly from that analysis in a pinned venue disclosure (for example who can upgrade the contract, withdraw funds or stop trading)?
+
+### 7C.3 ABIs as factual reference (E3) (Q140–Q141)
+
+- **Rests on:**
+  - The EVM licence-gate spec lists two ABI choices under "Needs Charlie's decision" (**L**, `docs/runbooks/licence-gate-evm.md`, that section). For a BUSL-1.1 target such as the Uniswap v4 PoolManager its default is "allow, with a row that lists L1 and L2". For a target with no licence line, such as PancakeSwap v2, its default is "block", using human-readable signatures until legal answers L4. No owner pick on either was found in the live `DECISIONS.md` (**L**, text search for ABI rows).
+  - The BNB register lists only the MIT Uniswap v4 periphery files and the MIT v4-sdk as Uniswap references (**L**, `docs/bark/knowledge/licences/bnb-venues.md` §0, the Uniswap v4 row). The read-adapter spec says "ABIs only, no code copied" for PancakeSwap v2 (**L**, `docs/venues/evm-read-adapters.md` §6.5).
+  - The Uniswap v4-core BUSL-1.1 grants "the right to copy, modify, create derivative works, redistribute, and make non-production use of the Licensed Work" (**V**, `https://raw.githubusercontent.com/Uniswap/v4-core/main/licenses/BUSL_LICENSE`, line 27).
+  - The deployed PancakeSwap v2 core has no licence line, and its core repositories return 404 (**R**, Part 5.5). Q49–Q50 ask only about the licence and about invoking the contracts.
+- **Why Bark needs it:** Bark's EVM read adapters need function and event signatures for every venue they read. An ABI file is the plainest way to pin them. The licence gate can only settle the two defaults above once legal and Charlie have answered.
+- **Gates:** A venue: Uniswap v4 and PancakeSwap v2 reads on Base and BNB Chain. The EVM licence-gate PR's ABI rows.
+- **Options:** (a) Keep ABI files for both kinds, as factual interface data, each with a register row. (b) ABI files for BUSL-1.1 targets only; human-readable signatures written by Bark for targets with no licence line. (c) Human-readable signatures written by Bark for both, with no copied ABI file.
+- **Q140.** (E3a) May Bark keep in its repository, and use in its product, an ABI (function and event signatures only, with no comments and no bytecode) taken from verified source whose contract file is BUSL-1.1, such as the Uniswap v4 PoolManager, before the BUSL change date?
+- **Q141.** (E3b) May Bark do the same for contracts whose verified source has no licence line at all, such as the PancakeSwap v2 factory, router and pair?
+
+### 7C.4 Birdeye: terms that bar automated capture and sharing (E4) (Q142–Q144)
+
+- **Rests on:**
+  - Birdeye's Terms of Service, "(Last updated: 11-April-2025)", from Wings Lab Pte. Ltd., describe themselves as "The terms that govern your use of Birdeye Data services and APIs." (**V**, `https://data.birdeye.so/docs/resources/terms.md`, lines 15, 19 and 21).
+  - Clause 2, point 8: "You will only use the Services for your personal own use and will not resell it to a third party" (**V**, same file, line 188).
+  - Clause 10.2, point 1: no "copy, scrape, extract, download, store, reproduce, replicate, record, or otherwise capture any data [...] in any form or by any means, whether manual or automated. This prohibition includes, without limitation, the use of bots, crawlers, scripts, APIs, or any other tools or methods to access, collect, or aggregate data from the Services" (**V**, same file, line 249).
+  - Clause 10.2, point 3: no "resell, sublicense, lease, rent, distribute, transfer, share, or otherwise provide access to the Services, or any data, content, or information obtained therefrom, to any third party, whether for commercial or non-commercial purposes, without the prior written consent of Wings Lab" (**V**, same file, line 251).
+  - Two pages that might hold separate API terms, `/docs/terms-of-service` and `/docs/data-api-terms-of-service` on the Birdeye docs host, returned **HTTP 404** (**V**). Whether paid API plans carry other terms is **U**.
+  - Bark already has a key-gated Solana Birdeye adapter (**L**, `packages/venues/src/birdeye.ts`, `BirdeyeVenue`, line 25 sets its base URL; `docs/env.md` line 132). The report found it is not wired into the server, API or CLI (**R**, report F2). The EVM read-adapter spec plans to make the Birdeye adapter chain-aware (**L**, `docs/venues/evm-read-adapters.md`, line 90).
+  - Q93 names Birdeye only for reselling derived data. No question in the pack asks about reading and showing Birdeye data.
+- **Why Bark needs it:** An adapter exists, and an EVM version is planned. If the terms bar API capture and any sharing with Bark's users, no product path can depend on Birdeye.
+- **Gates:** A data source: any product dependency on Birdeye, on Solana or EVM, private alpha onward (8 Dec evening B9).
+- **Options:** (a) No product path depends on Birdeye until legal answers. (b) Ask Wings Lab for written consent or written API terms. (c) Drop Birdeye and use other sources.
+- **Q142.** (E4a) Do clause 10.2, points 1 and 3, of Birdeye's Terms of Service forbid Bark from reading Birdeye data through its API and showing that data to Bark's users?
+- **Q143.** (E4b, first part) Do separate terms for Birdeye's paid API plans, if any exist, replace those clauses for API customers?
+- **Q144.** (E4b, second part) If they do, which plan or written consent allows display of Birdeye data in a product that a business runs?
+
+### 7C.5 Clanker v5: calling the deployed contracts (E5) (Q145)
+
+- **Rests on:**
+  - Every Clanker v5 bundle is SPDX MIT except vendored Uniswap files. The Factory, Hook, Dividend Deployer, Dividend Implementation, Launch Validation and Launch Operations bundles carry three BUSL-1.1 v4-core libraries, and the Launch Buy Adapter carries one. The UNLICENSED Uniswap test file `LiquidityAmounts.sol` sits in the Factory, Launch Validation and Launch Operations bundles. The split is the same on Base and BNB Chain (**L**, `docs/bark/knowledge/licences/base-venues.md` §2).
+  - The BNB register rates Clanker v5 "clear to invoke\*", where the star means legal still confirms invocation before trading or any public use (**L**, `bnb-venues.md`, "Status key" and §6, the Clanker v5 invoke row). Its question L1 and the Base question BL2 ask this only together with Uniswap v4 (**L**).
+  - The BUSL-1.1 grant covers "non-production use"; production use needs the Additional Use Grant (**V**, Uniswap BUSL file above, line 27). Q44 asks this for Uniswap's own PoolManager only. Q55 asks whether invocation is "the only route", which assumes invocation is allowed.
+- **Why Bark needs it:** Clanker is a primary launch venue on Base and BNB Chain (8 Dec evening B6). Bark reads it now and may trade through it later.
+- **Gates:** A venue: Clanker v5 on Base and BNB Chain, read-only now (M8), trading later.
+- **Options:** (a) Read-only calls now; trades only after legal answers. (b) Read-only calls only. (c) No Clanker integration until legal answers.
+- **Q145.** (E5) May Bark call the deployed Clanker v5 contracts on Base and BNB Chain, read-only now and for trades later, given that seven of their verified source bundles embed BUSL-1.1 Uniswap v4-core library files and three embed one UNLICENSED Uniswap test file?
+
+### 7C.6 Base and BNB register questions not yet in the pack (E6) (Q146–Q156)
+
+- **Rests on (shared):** The Base licence register lists BL1–BL6 (**L**, `base-venues.md` §12) and the BNB register lists L1–L9 (**L**, `bnb-venues.md` §10). Part 8 left BL1–BL6 unmerged. This group asks the parts that no earlier number asks: BL1, the velodrome ENS records of BL2, BL3's "Competitive Product" and Open Date, BL4, BL6 and the per-version date of BNB L2. Reading the ENS records needs Charlie's go-ahead for a mainnet read (**L**, `base-venues.md` §12, BL2).
+- **Gates:** A venue: Clanker, Aerodrome, Uniswap v4, Zora and Virtuals on Base and BNB Chain, as named in each question.
+
+**Bark-deployed Clanker v5 copy (BL1) (Q146–Q147).** Rests on: Clanker's `src/tax/TaxLaunchValidation.sol` imports the UNLICENSED `LiquidityAmounts.sol`, so a copy cannot drop that file without a code change (**L**, `base-venues.md` §1 and §2). 9 Dec night M8 rules out Bark-deployed venue copies, so these two are for the record only, at the lowest priority. Options: (a) Answer for the record; no copy is planned. (b) Defer until a copy is ever proposed.
+
+- **Q146.** (E6a, first part) Would a Bark-deployed copy of Clanker v5 on a testnet or a local fork, used only for rehearsal, be "non-production use" under BUSL-1.1?
+- **Q147.** (E6a, second part) May the UNLICENSED Uniswap test file `LiquidityAmounts.sol`, which Clanker's code imports, be compiled into such a copy?
+
+**Aerodrome and Slipstream ENS records (BL2, second half) (Q148–Q150).** Rests on: the Aerodrome contracts licence names its Additional Use Grant at `v2-license-grants.velodrome.eth` and its Change Date at `v2-license-date.velodrome.eth` (**V**, `https://raw.githubusercontent.com/aerodrome-finance/contracts/main/LICENSE`, lines 15–19). The Slipstream licence names its Change Date at `slipstream-license-date.velodrome.eth` (**L**, `base-venues.md` §5). The records were not read (**U**). Q64–Q65 ask what Bark may do before the grant text is read; they do not ask what the records say. Options: legal reads the ENS records directly and states the text in writing, as for Q46–Q47.
+
+- **Q148.** What does the ENS record `v2-license-grants.velodrome.eth` say? (E6b)
+- **Q149.** What change date does the ENS record `v2-license-date.velodrome.eth` give? (E6b)
+- **Q150.** What change date does the ENS record `slipstream-license-date.velodrome.eth` give? (E6b)
+
+**Aerodrome v2 Router (BL4) (Q151).** Rests on: the deployed Router's verified source has one BUSL-1.1 header, while the repository's `contracts/Router.sol` starts with `SPDX-License-Identifier: GPL-3.0-or-later` and the repository NOTICE lists it under GPL-3.0. The register treats it as BUSL-1.1 until legal answers (**L**, `base-venues.md` §1 and §5, "Conflict (BL4)"). Options: (a) Treat the Router as BUSL-1.1 (the register's default). (b) Follow the repository's GPL line if legal says it governs.
+
+- **Q151.** (E6c) For the Aerodrome v2 Router, where the deployed verified source says BUSL-1.1 and the repository file says GPL-3.0-or-later, which licence governs reference to or copying of that code?
+
+**Uniswap v4-core per-version date (BNB L2, second half) (Q152–Q153).** Rests on: "Effective on the Change Date, or the fourth anniversary of the first publicly available distribution of a specific version of the Licensed Work under this License, whichever comes first, the Licensor hereby grants you rights under the terms of the Change License", and "This License applies separately for each version of the Licensed Work and the Change Date may vary for each version" (**V**, Uniswap BUSL file above, lines 29 and 33). The Aerodrome licence has the same clause (**V**, lines 32–36). Q47 asks only for the date the ENS record gives. Options: legal states the date per deployed version in writing.
+
+- **Q152.** (E6d) For each Uniswap v4-core version deployed on Base and BNB Chain, which date counts as "the first publicly available distribution" of that version under the clause?
+- **Q153.** (E6d) Does that clause move any deployed version's change to MIT earlier than 2027-06-15?
+
+**Zora coins (BL3, second and third parts) (Q154–Q155).** Rests on: "'Competitive Product' means a Product provided for Commercial Purposes, and provides functionality substantially similar to or substitutable for, in whole or in part, the Licensed Work, and that is made available to third parties directly or indirectly". "'Open Date' means the earlier of: (i) the third anniversary of the first public distribution of the Licensed Work, and (ii) the date specified by the Licensor as the official date the Licensed Work shall become available under the MIT License." (**V**, `https://docs.zora.co/coins/license`). `@zoralabs/coins` was first published on npm on 2025-01-27; whether that is the "first public distribution" is open (**L**, `base-venues.md` §6). Q63 asks only about commercial use through the SDK. Zora is watchlist and read only (8 Dec evening B6). Options: (a) Watchlist only until legal answers. (b) No Zora integration in v1.
+
+- **Q154.** (E6e) Could Bark's product be a "Competitive Product" under the ZORA-DELAYED-OSL-v1 licence?
+- **Q155.** (E6e) What is the Open Date for the deployed Zora coins version?
+
+**VIRTUAL token (BL6) (Q156).** Rests on: the VIRTUAL token on Base embeds two LZBL-1.2 files (`AddressCast.sol` and `PacketV1Codec.sol` from LayerZero). That licence allows non-production use and says "Permissioned Applications shall not have a Change Date and may not use the Licensed Work" (**L**, `base-venues.md` §8, quoting the LayerZero licence at `9c741e7f`). The licence text was not re-fetched here (**R** through the register). Bark shows VIRTUAL with Virtuals tokens, read only, with no trading route (10 Dec Money 4 A, Part 5.14). Options: (a) Read and show only, as Money 4 A sets. (b) Ask LayerZero how "Permissioned Applications" applies to a token.
+
+- **Q156.** (E6f) Does reading, showing or routing the VIRTUAL token put any duty on Bark under the LZBL-1.2 licence of the two files it embeds?
+
+### 7C.7 Safe Transaction Service API (E7) (Q157)
+
+- **Rests on:**
+  - Bark's authority-watch spec names the Safe Transaction Service as a possible supplement for decoding Safe multisig steps: "The Safe Transaction Service can never decode a step on its own: at most it supplements the logs". It is "Pending qualification", and a log host also needs "a terms record" (**L**, `docs/venues/evm-authority-watch.md` §4.6 and line 4030).
+  - Safe's API page lists three plans: Builder (free), Growth (€199 a month) and Scale (from €499 a month), each with "Authentication Required". It says: "You can start Unauthenticated but for anything continuous, move to Builder, upgrade to Growth for production" (**V**, `https://safe.global/api`).
+  - Safe's Terms and Conditions ("Version 1.0, effective October 2025") are with Safe Labs GmbH, Berlin. For consumers they grant "a simple, limited license [...] solely for your own personal, non-commercial use"; their body speaks of the Safe{Wallet} App (**V**, `https://safe.global/terms`). Whether they, or separate API terms, govern the Transaction Service API is **U**.
+  - An API key needs a sign-up. 9 Dec afternoon K8 holds sign-ups, so Charlie decides on a key before any use; the prices above are facts, not a spend request.
+- **Why Bark needs it:** Safe multisigs hold the admin keys of several EVM venues that Bark watches (Part 7.1). Decoding a pending Safe step early helps the authority watch.
+- **Gates:** A data source: any use of the Safe Transaction Service, internal or in the product. A sign-up first needs Charlie's go-ahead (K8).
+- **Options:** (a) Decode from on-chain Safe logs only, with no Safe API. (b) Use the API as a supplement after legal answers and Charlie approves a key. (c) Ask Safe for written API terms.
+- **Q157.** (E7) Under which terms may Bark use the Safe Transaction Service API to help decode Safe multisig transactions for its authority watch, first internally and later in the product?
+
+### 7C.8 Blockscout keyless API (E8) (Q158)
+
+- **Rests on:**
+  - Blockscout's site links to its Terms & Conditions, "Last Updated: December 6, 2024", "Version: 1.1" (**V**, `https://eaas.blockscout.com/terms-and-conditions`, linked from `https://www.blockscout.com/`). They define "Products" as "Website, Explorer, DAppscout Apps Marketplace, Token Approval Tracker, the Underlying Infrastructure and other products", and "Underlying Infrastructure" includes the "Application Programming Interface (API)". They say: "Provision of the Services shall require a separate agreement between you and us" (**V**, same page).
+  - The two terms paths the report tried, `/about/terms-of-service` on the Blockscout docs host and `/terms` on its www host, returned **HTTP 404** (**V**).
+  - Bark's Virtuals research used keyless Blockscout for Base logs. A later review found it behind a Cloudflare challenge (HTTP 403, 2026-12-09) (**L**, `docs/venues/evm-authority-watch.md` §8.4). On 2026-12-17 the keyless Base stats endpoint `https://base.blockscout.com/api/v2/stats` still returned **HTTP 403** with a Cloudflare challenge page (**V**).
+  - Whether these Terms & Conditions govern keyless API use on the Base explorer is **U**.
+- **Why Bark needs it:** Bark has no qualified Base log source for the Virtuals role sets (**L**, `evm-authority-watch.md` §10, the open Virtuals log-source row). Blockscout is one candidate.
+- **Gates:** A data source: Blockscout, for research now and for any product use later. Low priority.
+- **Options:** (a) Research use only until legal answers. (b) Ask Blockscout for written API terms. (c) Use another log source.
+- **Q158.** (E8) Which terms govern Bark's keyless use of Blockscout's API for Base event logs, for research now and in a product later?
+
+---
+
 ## Part 8. Not in this pack
 
 - **LEGAL-BRIEF Q1–Q12** (the root licence, rewritten on 10 Dec for the all-rights-reserved root and `UNLICENSED` private manifests, which Q123 points to; Meteora DBC and DAMM v2, Squads, Raydium SDK and cp-swap, pump.fun program code reconstruction, retained docs and files, Chart and SDK notices, Python dependencies, sign-off). See [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md).
 - **Base licence register BL1–BL6** (`docs/bark/knowledge/licences/base-venues.md` §12, merged to `main` on 9 Dec, after this pack was first drafted). The register asks that they be merged with the BNB L1–L9 questions. This round does not merge them. Overlaps: BL2 with Q44–Q47 and Q67; BL3 with Q63; BL5 with Q52, Q54 and Q70. Charlie may send them together with this pack.
+- **Now asked in Part 7C (17 Dec 2026):** BL1 (Q146–Q147), BL3's "Competitive Product" and Open Date (Q154–Q155), BL4 (Q151), BL6 (Q156), the part of BL2 on the three velodrome ENS records (Q148–Q150) and the per-version date of BNB L2 (Q152–Q153). BL2's Clanker clause is Q145.
 - **Business decisions, not legal questions:** the payment rail (revenue report Q5, decided at the public-launch gate), alpha pricing (revenue report Q6; the alpha is free, 9 Dec morning C2), and the choice between premium tiers and creator add-ons (revenue report §5). Charlie decides these from the revenue report (9 Dec night P10).
 - **Fee code:** none. No item here changes a fee amount, rate or split (7 Dec 17:22; 8 Dec F-all).
 
@@ -677,6 +899,23 @@ Added by `legal-03-pack-licence-openfour-regions` after the 10 Dec owner decisio
 | OpenFour terms (Q116–Q118) | Line 31 of `AGENTS.md`, the repository's missing licence, the SPDX lines of the 32 interface files and the openfour.dev 404s are **V** (2026-12-10). Whether `AGENTS.md` binds a reader that does not use the toolkit is **U** (finding M3: "That is for legal"). Whether an SPDX line without a licence file is a grant is **U**. Four.meme's own terms are **U** (Q57–Q58). |
 | Alpha eligibility (Q119–Q122) | **U**: no rule on age limits, regional restrictions or data protection read. Q18 A is **L** (live `DECISIONS.md`). The draft's rules are **L**. Charlie approved the draft with his answers on 10 Dec 2026 (Money 13 and Q14–Q20; Q20 A, **L**, live `DECISIONS.md`). The repository copy keeps its "DRAFT" heading until `docs-alpha-owner-answers` lands. |
 | Root licence (Q123) | See LEGAL-BRIEF Part B, B3: `lic-01` (pull request #78) and `lic-02` had not merged at bark-recon trunk `ad70f52e` (10 Dec 2026, 13:32). |
+| Grant agreements (Q124–Q126) | **U**: no grant agreement read. The Solana Foundation form was unreadable (HTTP 403 on 9 Dec; client-rendered on 15 Dec) (**R**). BNB terms stay unverified until BNB code starts (Q24 A, **L** live). The page quotes are **R** from `res-grants-verify`. |
+| Swedish tax and VAT on token-paid grants (Q127–Q129) | **U**: not read. Payout assets are **R**; the Solana Foundation payout chain and asset are **U**. |
+| Grant identity checks (Q130–Q131) | Superteam's Sumsub fields are **R** (from its source code). Solana Foundation and BNB checks are **U**. No data-protection rule read (**U**). |
+| Treasury receipt of grant tokens (Q132–Q133) | **U**: no MiCA, AMLR or accounting rule read for treasury receipts. Money 5 A is **L** (live). |
+| Virtuals bytecode reading (Q134–Q137) | The bytecode findings are **R** (`res-virtuals-factory-impl-bytecode`, 12 Dec), labelled there "bytecode reading, not source verification". Virtuals' terms of use and any decompilation rule are **U**. |
+| Orca Licence date (Part 7B note) | **U**: the note says 28 Feb 2025; the module header says 27 Feb 2025. Not re-checked. |
+| Four.meme classic bytecode reading (Q138–Q139) | The bytecode findings are **R** (`res-fourmeme-impl-bytecode`, 9 Dec), labelled there "bytecode reading, not source verification". No Four.meme terms page found (three paths, HTTP 404, **V** 2026-12-17); the docs repository has no `AGENTS.md` (**V**). Four.meme's terms, if any, are **U**. |
+| ABI reference for BUSL-1.1 and no-licence targets (Q140–Q141) | The BUSL grant line is **V** (2026-12-17). The gate-spec defaults and the open owner pick are **L**. The legal status of an ABI copy is **U**. |
+| Birdeye terms (Q142–Q144) | Clause 2 point 8 and clause 10.2 points 1 and 3 are **V** (2026-12-17). Separate API or paid-plan terms: two candidate pages returned HTTP 404 (**V**); whether such terms exist is **U**. |
+| Clanker v5 invocation (Q145) | Bundle file licences are **L** (`base-venues.md` §2, read from Sourcify on 9 Dec). The BUSL grant line is **V**. The Additional Use Grant text is **U** (as Q46). |
+| Velodrome ENS records (Q148–Q150) | **U**: not read; a mainnet read needs Charlie's go-ahead. The record names for Aerodrome v2 are **V** (licence file); the Slipstream record name is **L** (register). |
+| Uniswap v4-core per-version dates (Q152–Q153) | The clause is **V**. The first public distribution date of each deployed version is **U**. |
+| Zora "Competitive Product" and Open Date (Q154–Q155) | Definitions are **V** (2026-12-17). The npm first-publish date is **L** (register); whether it is the first public distribution is **U**. |
+| LZBL-1.2 in the VIRTUAL token (Q156) | **R** through the register (`base-venues.md` §8); the LayerZero licence text was not re-fetched. |
+| Safe Transaction Service terms (Q157) | Plans, prices and the consumer licence line are **V** (2026-12-17). API-specific terms are **U**. No key and no sign-up (K8). |
+| Blockscout API terms (Q158) | The Terms & Conditions page (Version 1.1) and the Base endpoint's HTTP 403 are **V** (2026-12-17). Whether those terms cover keyless API use is **U**. |
+| Bytecode copies (Part 7C.1, no number) | Decided: kept (Charlie, t266u, 17 Dec 2026; **L**, live `DECISIONS.md`). The HyperEVM team's reply is **U** (not yet recorded). |
 
 ## Part 10. Sources
 
@@ -761,5 +1000,50 @@ Read locally on 2026-12-10 (**L**):
 - `docs/bark/context/DECISIONS.md`, the repository copy (6 Dec #4) (Q119)
 - `docs/bark/recon-import/LEGAL-BRIEF.md` (Q1 as rewritten on 10 Dec 2026) (Q123)
 - `docs/bark/context/VISION.md` ("Principles") (Q116–Q118)
+
+Quoted from the queue reports, read 2026-12-15 for Part 7A (**R**, not re-fetched; nothing was fetched from the web for Part 7A):
+
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-grants-verify.md` (Q124–Q133; programme rows A, B, D, F; GV2, GV4, GV7; S6, S8, S11; draft D)
+- `/home/bark/code/bark-queue/reports/2026-12-15/res-grants-recheck.md` (Q124–Q126; verdict row 1; finding R3)
+- `/home/bark/code/bark-queue/reports/2026-12-12/res-virtuals-factory-impl-bytecode.md` (Q134–Q137; header, Summary 1, 3 and 4, "Binding decisions used", §1, "What differs", VB-01)
+
+Read locally on 2026-12-15 (**L**):
+
+- `/home/bark/bark-context/DECISIONS.md`, the live copy: 10 Dec Money 4 A, Money 5 A, Money 10 A and Q24 A; entry t329 of 14 Dec 2026 (Part 7A and Part 7B)
+- `docs/bark/context/DECISIONS.md`, the repository copy: K5, K6, 10 Dec Q3 A, P7 (Q124–Q126, Q134)
+- `LICENSE` line 1 and `packages/solana/package.json` (Q124)
+- `CLAUDE.md` ("Money, keys and networks") (Q132)
+- `packages/venues/src/whirlpool-quote.ts`, lines 7–8 (Part 7B)
+
+Fetched with `curl -sL` on 2026-12-17, about 15:50–16:10 UTC, for Part 7C (**V**). No keys. HTTP 200 unless stated:
+
+- https://api.github.com/repos/four-meme-community/fourmeme-docs/contents (Q138)
+- the four.meme site paths `/terms` and `/terms-of-service`, and `/en/terms` on its www host: **HTTP 404** (Q138–Q139)
+- https://raw.githubusercontent.com/Uniswap/v4-core/main/licenses/BUSL_LICENSE, lines 27, 29 and 33 (Q140, Q145, Q152–Q153)
+- https://data.birdeye.so/docs/resources/terms.md, lines 15, 19, 21, 188, 249 and 251 (Q142–Q144)
+- the Birdeye docs host paths `/docs/terms-of-service` and `/docs/data-api-terms-of-service`: **HTTP 404** (Q143)
+- https://raw.githubusercontent.com/aerodrome-finance/contracts/main/LICENSE, lines 15–19 and 32–36 (Q148–Q149, Q152)
+- https://docs.zora.co/coins/license (Q154–Q155)
+- https://safe.global/api (Q157)
+- https://safe.global/terms (Q157)
+- https://www.blockscout.com/ (the link to the terms) and https://eaas.blockscout.com/terms-and-conditions (Q158)
+- the Blockscout docs host path `/about/terms-of-service` and `/terms` on its www host: **HTTP 404** (Q158)
+- https://base.blockscout.com/api/v2/stats: **HTTP 403**, Cloudflare challenge page (Q158)
+
+Quoted from the queue reports, read 2026-12-17 (**R**, not re-fetched unless listed above):
+
+- `/home/bark/code/bark-queue/reports/2026-12-15/res-evm-licence-questions.md` (Part 7C; sections 2–4, findings F1–F11)
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-fourmeme-impl-bytecode.md` (Q138–Q139; header, contract table)
+
+Read locally on 2026-12-17 (**L**):
+
+- `/home/bark/bark-context/DECISIONS.md`, the live copy: "17 Dec 2026 - owner t266u", point 4 (Part 7C.1); a text search for ABI owner rows (Q140–Q141)
+- `docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/` (listing) and `docs/DOCUMENTATION_SYNC_MANIFEST_2026-10-23.sha256`, lines 143–149 (Part 7C.1)
+- `docs/runbooks/licence-gate-evm.md`, "Needs Charlie's decision" (Part 7C.1, Q140–Q141)
+- `docs/bark/knowledge/licences/base-venues.md` §1, §2, §5, §6, §8 and §12 (Q145–Q156)
+- `docs/bark/knowledge/licences/bnb-venues.md`, "Status key", §0, §6 and §10 (Q140, Q145, Q152–Q153)
+- `docs/venues/evm-read-adapters.md` §6.5 and line 90 (Q141–Q144)
+- `docs/venues/evm-authority-watch.md` §4.6, §8.1, §8.4 and §10 (Q138–Q139, Q157–Q158)
+- `packages/venues/src/birdeye.ts`, line 25, and `docs/env.md`, line 132 (Q142–Q144)
 
 Same-model review only. Not an audit, not legal advice. Nothing here is cleared for real funds.

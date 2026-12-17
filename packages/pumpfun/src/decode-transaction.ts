@@ -14,8 +14,9 @@
  *    line, and a line that throws is counted and skipped rather than failing the batch.
  */
 
-import { detectTransactionVersion, programDataLines, type TransactionVersion } from "@bark/solana";
-import { decodePumpEvent } from "./events.js";
+import { detectTransactionVersion, programDataLines, type PublicKey, type TransactionVersion } from "@bark/solana";
+import { deriveBondingCurveAddress } from "./derive.js";
+import { decodePumpEvent, type PostCompleteBuyEvent } from "./events.js";
 import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import { toIndexableTrade, type IndexableTrade } from "./index-trades.js";
 
@@ -24,10 +25,24 @@ export interface RpcTransactionLike {
   meta?: { logMessages?: string[] | null; err?: unknown } | null;
   /** The serialized transaction, when the RPC returned base64 rather than jsonParsed. */
   transactionBase64?: string;
+  /**
+   * The accounts the transaction loads, as base58 strings, in the indexer's shape: lookup-table
+   * addresses included, as @bark/rpc's getTransaction appends them. Read only to confirm each trade's
+   * bonding curve; without a list no trade names a pool, and a curve loaded only through a lookup
+   * table the list leaves out is not seen.
+   */
+  transaction?: { message?: { accountKeys?: readonly unknown[] | null } | null } | null;
 }
 
 export interface DecodeResult {
   trades: IndexableTrade[];
+  /**
+   * The decoded pool part of each buy that completed its curve (PostCompleteBuyEvent), listed in log
+   * order. The TradeEvent of such a buy, in `trades`, covers only the curve part; the buyer's total
+   * is both parts together. Kept apart from `trades`: never priced here, and never a trade for `reason`.
+   * How the indexer records it is a later decision (res-pump-effective-reserves F2).
+   */
+  postCompleteBuys: PostCompleteBuyEvent[];
   /** Program data lines that were not decodable, e.g. truncated by the RPC. */
   unreadable: number;
   /** Data lines outside an established accepted program invocation. */
@@ -35,7 +50,7 @@ export interface DecodeResult {
   /** Recognised events that could not be priced, e.g. a trade that moved nothing. */
   unpriceable: number;
   /**
-   * Accepted-program events of any kind (trade, create, complete) with bytes past the layout this
+   * Accepted-program events of any kind (trade, create, complete or postComplete) with bytes past the layout this
    * decoder knows ("extended-unknown"), priced or not. The venue program has probably changed (owner
    * pick A8): the indexer counts this and pauses the venue on the mainnet path. In the shape the
    * indexer's `DecodeOutcome.extendedUnknown` takes; this decoder reads logs, never accounts.
@@ -74,6 +89,7 @@ export function decodePumpfunTransaction(transaction: RpcTransactionLike): Index
 export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike): DecodeResult {
   const result: DecodeResult = {
     trades: [],
+    postCompleteBuys: [],
     unreadable: 0,
     unattributed: 0,
     unpriceable: 0,
@@ -103,6 +119,8 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
     result.reason = "no-logs";
     return result;
   }
+  const keys = transaction.transaction?.message?.accountKeys;
+  const accounts: readonly unknown[] = Array.isArray(keys) ? keys : [];
   let hasProgramData = false;
   for (const line of programDataLines(logs)) {
     hasProgramData = true;
@@ -131,12 +149,20 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
     try {
       const decoded = decodePumpEvent(bytes);
       if (decoded.kind !== "unknown" && decoded.event.layout === "extended-unknown") result.extendedUnknown.events += 1;
+      if (decoded.kind === "postComplete") {
+        result.postCompleteBuys.push(decoded.event);
+        continue;
+      }
       if (decoded.kind !== "trade") continue;
+      let trade: IndexableTrade;
       try {
-        result.trades.push(toIndexableTrade(decoded.event));
+        trade = toIndexableTrade(decoded.event);
       } catch {
         result.unpriceable += 1;
+        continue;
       }
+      const pool = curveInTransaction(decoded.event.mint, accounts);
+      result.trades.push(pool === undefined ? trade : { ...trade, pool });
     } catch {
       // a truncated payload reaches here; one bad line must not discard the batch
       result.unreadable += 1;
@@ -151,4 +177,20 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
       : result.unattributed > 0 ? "unattributed" : "no-trade-event";
   }
   return result;
+}
+
+/**
+ * The bonding-curve account of a pump.fun trade, when the transaction itself shows it.
+ *
+ * The trade event names the mint, not the curve. A pump.fun curve sits at the address derived from
+ * ("bonding-curve", mint) (derive.ts), and both recorded 8 Nov mainnet captures reproduce it: the
+ * launch, and also the sell whose curve docs/pumpfun.md (open question 4) lists as not derivable.
+ * A derived address is still a computation, not an observation, so it is reported only when the
+ * transaction's account list holds it. With no list, or a list without it (a curve at any other
+ * address included), the trade names no pool rather than a guessed one.
+ */
+function curveInTransaction(mint: PublicKey, accounts: readonly unknown[]): string | undefined {
+  if (accounts.length === 0) return undefined;
+  const curve = deriveBondingCurveAddress(mint).address.toBase58();
+  return accounts.includes(curve) ? curve : undefined;
 }

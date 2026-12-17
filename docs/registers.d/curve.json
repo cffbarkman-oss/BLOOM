@@ -1,0 +1,29 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/curve",
+  "path": "packages/curve",
+  "tests": 62,
+  "readmeRow": "| [@bark/curve](packages/curve) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | @bark/frontier |",
+  "indexRow": "| [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 62 | @bark/frontier | - |",
+  "section": [
+    "### @bark/curve",
+    "",
+    "**Purpose:** Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented).",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/curve` ([src/index.ts](../packages/curve/src/index.ts))",
+    "  - From [src/config.ts](../packages/curve/src/config.ts): `ConfigurationA`, `ConfigurationError`, `loadConfigurationA`, `parseConfigurationA`.",
+    "  - From [src/types.ts](../packages/curve/src/types.ts): `CurveParams`, `CurveState`, `ExactRational`, `FeeComponents`, `FeeRates`, `ProviderDeductions`, `ProviderFillAdapter`, `ProviderFillObservation`, `ProviderFinalFill`, `Quote`, `QuoteAsset`, `QuoteInput`, `QuoteSide`, `RoundingMode`.",
+    "  - From [src/engine.ts](../packages/curve/src/engine.ts): `CurveEngine`, `NotImplementedError`, `StubCurveEngine`.",
+    "- `@bark/curve/harness` ([src/harness.ts](../packages/curve/src/harness.ts))",
+    "  - Declared: `CurveEngineUnderTest`, `compareRationals`, `runCurveProperties`.",
+    "- `@bark/curve/test-kit` ([test-kit/index.ts](../packages/curve/test-kit/index.ts))",
+    "  - Declared: `ContractCaseResult`, `runContractKit`.",
+    "",
+    "**Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (13 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (3 markers).",
+    ""
+  ]
+}

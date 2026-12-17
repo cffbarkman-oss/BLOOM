@@ -4,6 +4,9 @@ import { OrderError, evaluate, evaluateTrailing, usablePrice, validateOrder, typ
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const OTHER_MINT = "So11111111111111111111111111111111111111112";
+// exec-02: the quote every order below was set against (synthetic labels). A priced input names the
+// quote asset, venue and pool of its price with the same three fields, so `...QUOTE` binds it.
+const QUOTE = { quoteMint: "SYNTHETIC-quote-sol", venue: "pumpswap", pool: "SYNTHETIC-pool-A" };
 
 function order(overrides: Partial<Order> = {}): Order {
   return {
@@ -15,13 +18,14 @@ function order(overrides: Partial<Order> = {}): Order {
     settings: { slippageBps: 300, priorityLamports: 1_000n },
     createdAt: 1_000,
     status: "open",
+    quote: QUOTE,
     ...overrides,
   };
 }
 
 // exec-03: a price-dependent order needs a maximum price age, and a priced input an observation time and slot.
 const AGED = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
-const quoted = (now: number, price: number) => ({ mint: MINT, now, price, priceSlot: 7, priceObservedAt: now - 10 });
+const quoted = (now: number, price: number) => ({ mint: MINT, now, price, priceSlot: 7, priceObservedAt: now - 10, ...QUOTE });
 
 test("an immediate order fires at once", () => {
   assert.deepEqual(evaluate(order(), { mint: MINT, now: 1_100 }), { decision: "fire", reason: "immediate order" });
@@ -36,7 +40,7 @@ test("an immediate order fires at once", () => {
   assert.equal(evaluate(order({ mint: "" }), { mint: "", now: 1_100 }).decision, "refuse");
 });
 
-test("a price trigger fires only when the price crosses it", () => {
+test("a price trigger fires only when the price crosses it", async (t) => {
   const below = order({ trigger: { kind: "price", op: "below", price: 2 }, settings: AGED });
   assert.deepEqual(evaluate(below, quoted(1_100, 2.5)), { decision: "wait", reason: "price 2.5 has not crossed 2", state: "not-met" });
   assert.equal(evaluate(below, quoted(1_100, 1.99)).decision, "fire");
@@ -56,6 +60,29 @@ test("a price trigger fires only when the price crosses it", () => {
   assert.equal(usablePrice(unlimited, quoted(1_100, 1.99)), false);
   assert.equal(usablePrice(unlimited, { mint: MINT, now: 1_100, price: 1.99 }), false);
   assert.equal(usablePrice({ ...below, settings: { ...AGED, maxPriceAgeSeconds: NaN } }, quoted(1_100, 1.99)), false);
+
+  await t.test("test-exec-04 M2: a price exactly at the trigger crosses it, for below and for above", () => {
+    // Inclusive on both sides: at exactly 2, "below 2" and "above 2" both fire. `<` for below, or `>` for
+    // above, used to pass every gated test (post-merge review of #48, M2).
+    assert.deepEqual(evaluate(below, quoted(1_100, 2)), { decision: "fire", reason: "price 2 crossed 2" });
+    assert.deepEqual(evaluate(above, quoted(1_100, 2)), { decision: "fire", reason: "price 2 crossed 2" });
+    // a step to the other side still waits, so the tie itself is the boundary
+    assert.equal(evaluate(below, quoted(1_100, 2.000001)).decision, "wait");
+    assert.equal(evaluate(above, quoted(1_100, 1.999999)).decision, "wait");
+  });
+
+  await t.test("test-exec-04: a price observed in the clock's own second is fresh; one dated a second later is not", () => {
+    // Only a price dated after the clock has an unknown age. `>=` there used to pass every gated test,
+    // which would hold every order on a price observed in the current second.
+    const sameSecond = { ...quoted(1_100, 1.99), priceObservedAt: 1_100 };
+    assert.equal(usablePrice(below, sameSecond), true);
+    assert.deepEqual(evaluate(below, sameSecond), { decision: "fire", reason: "price 1.99 crossed 2" });
+    assert.deepEqual(evaluate(below, { ...sameSecond, priceObservedAt: 1_101 }), {
+      decision: "wait",
+      reason: "price age unknown: the price has no valid observation time or slot, or is dated after the clock",
+      state: "price-age-unknown",
+    });
+  });
 });
 
 test("a price trigger with no price waits rather than guessing", () => {
@@ -95,12 +122,28 @@ test("an event trigger fires only for an event after the order existed", () => {
   });
 });
 
-test("the wrong event kind does not fire", () => {
+test("the wrong event kind does not fire", async (t) => {
   const snipe = order({ trigger: { kind: "event", event: "graduation" } });
   assert.equal(
     evaluate(snipe, { mint: MINT, now: 1_100, lastEvent: { kind: "migration", at: 1_050 } }).decision,
     "wait",
   );
+
+  // Hosted here, not in the event-trigger test above: that test's title line is pinned by digest in the
+  // secret-scan allowlist (config/secret-scan-allowlist.json), so it stays byte-identical.
+  await t.test("test-exec-04 M2: an event in the order's creation second does not fire it; one a second later does", () => {
+    // `<` used to pass every gated test: an event in the same second as the order would have fired it,
+    // though nothing says the order existed before the event.
+    for (const kind of ["migration", "graduation"] as const) {
+      const entered = order({ trigger: { kind: "event", event: kind }, createdAt: 1_000 });
+      assert.deepEqual(evaluate(entered, { mint: MINT, now: 1_100, lastEvent: { kind, at: 1_000 } }), {
+        decision: "wait", reason: "the " + kind + " happened before this order was created", state: "not-met",
+      });
+      assert.deepEqual(evaluate(entered, { mint: MINT, now: 1_100, lastEvent: { kind, at: 1_001 } }), {
+        decision: "fire", reason: kind + " observed",
+      });
+    }
+  });
 });
 
 test("a time trigger fires at or after its moment", () => {
@@ -117,6 +160,27 @@ test("expiry wins over every trigger", async (t) => {
   // ...but not over the mint binding: another mint's input does not even expire this order
   assert.equal(evaluate(expiring, { mint: OTHER_MINT, now: 1_501 }).decision, "refuse");
 
+  await t.test("test-exec-04 M2: an order is still decided in its expiry second and expires one second later", () => {
+    // `>=` used to pass every gated test: every order would have expired a second early, in the last
+    // second it is valid, and a due order there would never fire.
+    const input = { mint: MINT, price: 1, priceSlot: 7, priceObservedAt: 1_490, lastEvent: { kind: "graduation" as const, at: 1_080 }, ...QUOTE };
+    const everyKind = [
+      order({ expiresAt: 1_500 }),
+      order({ trigger: { kind: "price", op: "below", price: 2 }, settings: AGED, expiresAt: 1_500 }),
+      order({ trigger: { kind: "event", event: "graduation" }, expiresAt: 1_500 }),
+      order({ trigger: { kind: "time", at: 1_050 }, expiresAt: 1_500 }),
+    ];
+    assert.deepEqual(everyKind.map((candidate) => evaluate(candidate, { ...input, now: 1_500 })), [
+      { decision: "fire", reason: "immediate order" },
+      { decision: "fire", reason: "price 1 crossed 2" },
+      { decision: "fire", reason: "graduation observed" },
+      { decision: "fire", reason: "scheduled time reached" },
+    ]);
+    for (const candidate of everyKind) {
+      assert.deepEqual(evaluate(candidate, { ...input, now: 1_501 }), { decision: "expire", reason: "expired at 1500" });
+    }
+  });
+
   await t.test("CLAUDE-execution-011: an input with no valid clock is refused, so an expired order cannot fire", () => {
     const refused = { decision: "refuse", reason: "market input has no valid clock" };
     const settings = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
@@ -127,7 +191,7 @@ test("expiry wins over every trigger", async (t) => {
       order({ trigger: { kind: "event", event: "graduation" } }),
       order({ trigger: { kind: "time", at: 1_050 } }),
     ];
-    const input = { mint: MINT, price: 1, priceSlot: 7, priceObservedAt: 1_490, lastEvent: { kind: "graduation" as const, at: 1_080 } };
+    const input = { mint: MINT, price: 1, priceSlot: 7, priceObservedAt: 1_490, lastEvent: { kind: "graduation" as const, at: 1_080 }, ...QUOTE };
     assert.deepEqual(everyKind.map((candidate) => evaluate(candidate, { ...input, now: 1_501 }).decision), [
       "expire", "fire", "fire", "fire",
     ]);
@@ -209,7 +273,7 @@ test("validation refuses impossible orders", async (t) => {
   const settings = { slippageBps: 300, priorityLamports: 1_000n, maxPriceAgeSeconds: 60 };
   // a fresh price of 10, and a graduation after every order below was created
   const market = {
-    mint: MINT, now: 1_100, price: 10, priceSlot: 7, priceObservedAt: 1_090, lastEvent: { kind: "graduation" as const, at: 1_080 },
+    mint: MINT, now: 1_100, price: 10, priceSlot: 7, priceObservedAt: 1_090, lastEvent: { kind: "graduation" as const, at: 1_080 }, ...QUOTE,
   };
 
   await t.test("CLAUDE-execution-011: an order that cannot be read is refused, not fired, expired or left waiting", () => {
@@ -346,9 +410,64 @@ test("validation refuses impossible orders", async (t) => {
     // expiry is still decided first
     assert.equal(evaluate({ ...trail, expiresAt: 1_050 }, { mint: MINT, now: 1_100 }).decision, "expire");
   });
+
+  await t.test("exec-02 H1: a price-dependent order needs its quote binding and is decided only on that quote's price", () => {
+    const required = "price-dependent orders require the quote mint, venue and pool they were set against";
+    const stop = order({ side: "sell", settings, trigger: { kind: "price", op: "below", price: 20 } });
+    const trail = order({ side: "sell", settings, trailing: { distanceBps: 500 } });
+    for (const unbound of [{ ...stop, quote: undefined }, { ...trail, quote: undefined }]) {
+      assert.throws(() => validateOrder(unbound), { name: "OrderError", message: required });
+      assert.throws(() => validateOrder(unbound, "keeper"), { name: "OrderError", message: required });
+      assert.deepEqual(evaluate(unbound, market), { decision: "refuse", reason: "invalid order: " + required });
+      assert.equal(usablePrice(unbound, market), false);
+    }
+    // orders that never read a price need no binding
+    for (const candidate of [order(), order({ trigger: { kind: "time", at: 0 } }), order({ trigger: { kind: "event", event: "graduation" } })]) {
+      assert.doesNotThrow(() => validateOrder({ ...candidate, quote: undefined }));
+      assert.doesNotThrow(() => validateOrder({ ...candidate, quote: undefined }, "keeper"));
+    }
+    // a binding that is set must name a quote mint, venue and pool as non-empty strings, on any order
+    for (const quote of [null, 7, "SYNTHETIC-pool-A", {}, [], { ...QUOTE, pool: undefined }, { ...QUOTE, venue: "" }, { ...QUOTE, quoteMint: 7 }]) {
+      for (const candidate of [stop, trail, order()]) {
+        for (const boundary of ["creation", "keeper"] as const) {
+          assert.throws(() => validateOrder({ ...candidate, quote } as never, boundary), {
+            name: "OrderError", message: "a quote binding must name a quote mint, venue and pool",
+          }, JSON.stringify(quote));
+        }
+      }
+    }
+    // the stop crosses at 10 on its own quote's price, and on no other
+    assert.equal(evaluate(stop, market).decision, "fire");
+    assert.equal(usablePrice(stop, market), true);
+    const others: Array<[object, string]> = [
+      [{ quoteMint: "SYNTHETIC-quote-usdc" }, "price quote asset is SYNTHETIC-quote-usdc, not this order's quote asset SYNTHETIC-quote-sol"],
+      [{ venue: "pumpfun" }, "price venue is pumpfun, not this order's venue pumpswap"],
+      [{ pool: "SYNTHETIC-pool-B" }, "price pool is SYNTHETIC-pool-B, not this order's pool SYNTHETIC-pool-A"],
+      [{ quoteMint: undefined }, "price quote asset unknown: the market input does not name the quote asset of its price"],
+      [{ venue: "" }, "price venue unknown: the market input does not name the venue of its price"],
+      [{ pool: null }, "price pool unknown: the market input does not name the pool of its price"],
+    ];
+    for (const [labels, reason] of others) {
+      for (const candidate of [stop, trail]) {
+        assert.deepEqual(evaluate(candidate, { ...market, ...labels } as never), { decision: "refuse", reason });
+        assert.equal(usablePrice(candidate, { ...market, ...labels } as never), false);
+      }
+    }
+    // a direct caller of usablePrice gets no price for an order without a binding, whatever the input names
+    assert.equal(usablePrice(order({ settings }), market), true);
+    assert.equal(usablePrice(order({ settings, quote: undefined }), market), false);
+    // expiry is decided on the clock first, and an input with no price has nothing to attribute: it waits
+    assert.equal(evaluate({ ...stop, expiresAt: 1_050 }, { ...market, pool: "SYNTHETIC-pool-B" }).decision, "expire");
+    assert.deepEqual(evaluate(stop, { mint: MINT, now: 1_100, pool: "SYNTHETIC-pool-B" }), {
+      decision: "wait", reason: "no price: the market input has no usable price", state: "no-price",
+    });
+    // a stale price from another pool is refused, not left waiting as stale
+    assert.equal(evaluate(stop, { ...market, priceObservedAt: 900, pool: "SYNTHETIC-pool-B" }).decision, "refuse");
+    assert.equal(evaluate(stop, { ...market, priceObservedAt: 900 }).decision, "wait");
+  });
 });
 
-test("a trailing stop tracks its high water mark and fires on the drawdown", () => {
+test("a trailing stop tracks its high water mark and fires on the drawdown", async (t) => {
   let state = { highWater: 10, distanceBps: 1_000 };
   let result = evaluateTrailing(state, 12);
   state = result.updated;
@@ -360,6 +479,16 @@ test("a trailing stop tracks its high water mark and fires on the drawdown", () 
 
   result = evaluateTrailing(state, 10.5);
   assert.equal(result.fire, true);
+
+  await t.test("test-exec-04 M2: a price exactly at the stop level fires", () => {
+    // `<` used to pass every gated test (only the ungated CLAUDE-execution-009 review test caught it).
+    // Each level below is exact in binary floating point, so the price is the tie and not an ulp away.
+    for (const [highWater, distanceBps, level] of [[16, 2_500, 12], [100, 500, 95]] as const) {
+      assert.equal(highWater * (1 - distanceBps / 10_000), level, "the stop level is exact");
+      assert.deepEqual(evaluateTrailing({ highWater, distanceBps }, level), { updated: { highWater, distanceBps }, fire: true });
+      assert.deepEqual(evaluateTrailing({ highWater, distanceBps }, level + 0.000001), { updated: { highWater, distanceBps }, fire: false });
+    }
+  });
 });
 
 test("AUD-046: invalid prices preserve the last valid high water", () => {

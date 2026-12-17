@@ -1,0 +1,24 @@
+{
+  "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
+  "package": "@bark/indexer",
+  "path": "packages/indexer",
+  "tests": 16,
+  "readmeRow": "| [@bark/indexer](packages/indexer) | Reference indexer: RPC transactions in, @bark/stream events out. | @bark/stream |",
+  "indexRow": "| [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 16 | @bark/stream | #24 |",
+  "section": [
+    "### @bark/indexer",
+    "",
+    "**Purpose:** Reference indexer: RPC transactions in, @bark/stream events out.",
+    "",
+    "**Status:** code written; tests passing",
+    "",
+    "**Public API:**",
+    "",
+    "- `@bark/indexer` ([src/index.ts](../packages/indexer/src/index.ts))",
+    "  - From [src/indexer.ts](../packages/indexer/src/indexer.ts): `DecodeOutcome`, `DecodedTrade`, `IndexResult`, `IndexStats`, `IndexerOptions`, `RpcTransaction`, `TradeDecoder`, `indexTransactions`.",
+    "  - From [src/checkpoint.ts](../packages/indexer/src/checkpoint.ts): `CHECKPOINT_VERSION`, `CheckpointError`, `CheckpointErrorCode`, `CheckpointStore`, `CheckpointTransaction`, `CheckpointedBatch`, `IndexerCheckpoint`, `ResumeCursor`, `advanceCheckpoint`, `decodeCheckpoint`, `encodeCheckpoint`, `pendingAfter`, `resumeCursor`, `runCheckpointedBatch`.",
+    "",
+    "**Frontier stubs / TODOs:** No direct registered markers.",
+    ""
+  ]
+}

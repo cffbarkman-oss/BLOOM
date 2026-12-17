@@ -90,6 +90,33 @@ function isArrayOf(value: unknown, accept: (entry: unknown) => boolean): boolean
   return Array.isArray(value) && value.every(accept);
 }
 
+function isSafeCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+/**
+ * An account as the node reports it for base64 encoding: its payload pair,
+ * owner and executable flag, a safe-integer balance and, if reported, a
+ * safe-integer size. `rentEpoch` is not checked, since nodes report u64::MAX
+ * for rent-exempt accounts, beyond any exact JavaScript number.
+ */
+function isBase64AccountOrNull(value: unknown): boolean {
+  if (value === null) return true;
+  if (!isReadRecord(value)) return false;
+  const { data, executable, lamports, owner, space } = value;
+  return Array.isArray(data) && data.length === 2 && typeof data[0] === "string" && data[1] === "base64"
+    && typeof executable === "boolean" && typeof owner === "string" && isSafeCount(lamports)
+    && (space === undefined || isSafeCount(space));
+}
+
+/** Refused before sending: a processed read can still be rolled back, so it is never slot-stamped evidence. */
+function slotCommitment(commitment: unknown): "confirmed" | "finalized" {
+  if (commitment !== "confirmed" && commitment !== "finalized") {
+    throw new RangeError("a slot-stamped read needs commitment confirmed or finalized");
+  }
+  return commitment;
+}
+
 /** A token amount as the node reports it: base units as a digit string, plus the mint decimals. */
 function isTokenAmount(value: unknown): boolean {
   return isReadRecord(value) && typeof value.amount === "string" && /^\d+$/.test(value.amount)
@@ -277,6 +304,16 @@ export class SolanaRpc {
     return this.shaped<RpcValueResponse<T>>(result, (reply) => isReadRecord(reply) && accept(reply.value)).value;
   }
 
+  /** Reads `{ context: { slot }, value }`. A missing or malformed slot is malformed: never a read without a slot. */
+  private atSlot<T>(result: unknown, accept: (value: unknown) => boolean): { slot: number; value: T } {
+    const reply = this.shaped<RpcValueResponse<T>>(
+      result,
+      (candidate) => isReadRecord(candidate) && isReadRecord(candidate.context)
+        && isSafeCount(candidate.context.slot) && accept(candidate.value),
+    );
+    return { slot: reply.context.slot, value: reply.value };
+  }
+
   async getSlot(): Promise<number> {
     return this.shaped<number>(
       await this.call<unknown>("getSlot", [{ commitment: "confirmed" }]),
@@ -310,6 +347,41 @@ export class SolanaRpc {
       }
     }
     return accounts;
+  }
+
+  /**
+   * The account at `address` and the slot the node read it at (`context.slot`),
+   * at an explicit commitment; `value` is null when no account exists at that
+   * slot. The request is the one `getAccountInfo` sends, with the given
+   * commitment. A reply without a non-negative safe-integer slot, or whose
+   * account lacks a base64 payload, owner, executable flag or safe-integer
+   * balance, is an invalid response, never a read without a slot.
+   */
+  async getAccountInfoAt(
+    address: string,
+    commitment: "confirmed" | "finalized",
+  ): Promise<{ slot: number; value: RpcAccountInfo | null }> {
+    const params = [address, { encoding: "base64", commitment: slotCommitment(commitment) }];
+    return this.atSlot(await this.call<unknown>("getAccountInfo", params), isBase64AccountOrNull);
+  }
+
+  /**
+   * Several accounts read from one bank: every entry holds at the returned
+   * slot, one entry per address in request order (null where no account
+   * exists). Commitment and shape rules are those of `getAccountInfoAt`. An
+   * empty list is refused before sending: it has no slot.
+   */
+  async getMultipleAccountsAt(
+    addresses: readonly string[],
+    commitment: "confirmed" | "finalized",
+  ): Promise<{ slot: number; value: Array<RpcAccountInfo | null> }> {
+    const count = addresses.length;
+    if (count === 0) throw new RangeError("getMultipleAccountsAt needs at least one address");
+    const params = [[...addresses], { encoding: "base64", commitment: slotCommitment(commitment) }];
+    return this.atSlot(
+      await this.call<unknown>("getMultipleAccounts", params),
+      (value) => isArrayOf(value, isBase64AccountOrNull) && (value as unknown[]).length === count,
+    );
   }
 
   /**

@@ -1,13 +1,13 @@
 /**
  * A file-backed binding store, so a restart does not forget who owns which chat.
- *
  * Composition over inheritance: the in-memory store owns the rules, this class owns the file. Every mutation that
- * changes state stages a snapshot, writes it to a new randomly named temp file beside it, renames that over the
- * file, then publishes it in memory. A corrupt file refuses startup and is left untouched for the operator.
+ * changes state writes a snapshot to a new owner-only (0600) temp file beside it, syncs it, renames it over the
+ * file, syncs the directory, then publishes it in memory. A corrupt file refuses startup and is left untouched.
  */
 
 import { requireOwnerDecision } from "@bark/frontier";
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { TelegramBindingStore, type BindingReason, type IssueResult, type TelegramBindingOptions } from "./telegram-binding.js";
 import { randomBytes } from "node:crypto";
 
@@ -85,10 +85,42 @@ export class FileTelegramBindingStore {
   private publish(candidate: TelegramBindingStore): void {
     // CLAUDE-wallet-authority-008: a fresh random name in the same directory (so the rename stays
     // atomic) instead of the fixed "<path>.tmp", which another local user could pre-place as a
-    // symlink for this write to follow.
+    // symlink for this write to follow. It is created exclusively ("wx": a file or symlink already
+    // at that name fails the write, and is neither followed nor removed) and owner-only (0600; a
+    // umask can only narrow it). The bytes are synced before the rename and the directory entry
+    // after it, so a crash leaves the old file or the new one, never a torn file that refuses
+    // startup. Memory changes only once all of that succeeded. On any failure the temp file is
+    // removed and memory keeps the old state; if only the directory sync failed, the new file is
+    // already in place and the next successful write replaces it from memory.
+    const text = JSON.stringify(candidate.toJSON(), null, 2) + String.fromCharCode(10);
     const tmp = this.path + "." + randomBytes(12).toString("hex") + ".tmp";
-    writeFileSync(tmp, JSON.stringify(candidate.toJSON(), null, 2) + String.fromCharCode(10));
-    renameSync(tmp, this.path);
+    const fd = openSync(tmp, "wx", 0o600);
+    let renamed = false;
+    try {
+      try {
+        writeFileSync(fd, text);
+        fsyncSync(fd);
+      } finally {
+        closeSync(fd);
+      }
+      renameSync(tmp, this.path);
+      renamed = true;
+      const directory = openSync(dirname(this.path), "r");
+      try {
+        fsyncSync(directory);
+      } finally {
+        closeSync(directory);
+      }
+    } catch (error) {
+      if (!renamed) {
+        try {
+          unlinkSync(tmp);
+        } catch {
+          // Report the write failure, not the cleanup: a leftover temp file is 0600 and never read.
+        }
+      }
+      throw error;
+    }
     this.store = candidate;
   }
 }

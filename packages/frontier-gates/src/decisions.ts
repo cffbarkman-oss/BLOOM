@@ -9,8 +9,20 @@ function register(name: string) {
   return JSON.parse(readFileSync(new URL(name, directory), "utf8"));
 }
 const decisions = register("decisions.json").decisions as readonly {
-  question: FrontierQuestion; status: string; source: unknown; date: unknown;
+  question: FrontierQuestion; status: string; source: unknown; answeredOn: unknown; fenceRelease: unknown;
 }[];
+// Owner pick D2 (8 Dec 2026 19:10): an assumption keeps resolving while its register row says
+// `fenceRelease: false`, answered (source and date) or unanswered (null source and date). Recording
+// an answer releases nothing; the item that implements the answer retires the assumption. Any other
+// shape, `fenceRelease` missing or not exactly `false` included, refuses the assumption.
+function unreleased(record: typeof decisions[number]) {
+  if (record.fenceRelease !== false) return false;
+  if (record.status === "answered") {
+    return typeof record.source === "string" && !!record.source.trim()
+      && typeof record.answeredOn === "string" && !!record.answeredOn.trim();
+  }
+  return record.status === "unanswered" && record.source === null && record.answeredOn === null;
+}
 const ownerAnswers = register("owner/decisions.json").decisions as readonly {
   id: string; qid?: string; status: string; source: string; date: string; note?: unknown;
 }[];
@@ -41,8 +53,7 @@ export function requireAssumption(id: string) {
   const records = decisions.filter(record => record.question === row?.question);
   const answers = ownerAnswers.filter(answer => answer.id === row?.decision && answer.qid === row.question);
   if (matches.length !== 1 || !row.source.trim() || !row.assumed.trim() || !Array.isArray(row.profiles) || !row.profiles.includes(profile)
-      || records.length !== 1 || records[0].status !== "unanswered" || records[0].source !== null
-      || records[0].date !== null || answers.length !== 1 || !recorded(answers[0])
+      || records.length !== 1 || !unreleased(records[0]) || answers.length !== 1 || !recorded(answers[0])
       || !(id.startsWith("ASSUME-" + row.question + "-") || id.startsWith("DECISION-" + row.question + "-")
         || id === "ASSUME-SETTLEMENT-OPTION-3" && row.question === "Q01")) {
     throw new OwnerDecisionPending("Assumption unavailable");

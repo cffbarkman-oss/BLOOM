@@ -3,7 +3,6 @@ import { verifyPrefixes } from "../dist/src/controller.synthetic.js";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { start, signer as localSigner, mint, token } from "@bark/frontier-localnet/test";
 import { setTimeout as delay } from "node:timers/promises";
 import { PublicKey, encodeBase58, decodeBase58, findProgramAddress } from "@bark/solana";
@@ -34,14 +33,40 @@ const boundary = process.argv[2];
 const units = {zero:0n, one:1n, max, overflow:max}[boundary] ?? 100n;
 const feeUnits = boundary ? units : 15n;
 // The overflow bank intentionally has inconsistent synthetic supply, to exercise
-// SPL's checked destination addition at the processor boundary.
-const openingIntake = boundary === "overflow" ? 1n : 0n;
+// SPL's checked destination addition at the processor boundary. Its extra fee unit starts
+// in a separate account and reaches the intake only after the deposit, because seal and
+// deposit refuse an intake that already holds a unit (programs-007).
+const intakeDust = boundary === "overflow" ? 1n : 0n;
+const dust = key();
+// prot-10b (programs-007): the default run also tries a third launch whose intake already holds a unit (see
+// prefundedIntake below). Own mints, so both genesis supplies stay exact: one fee unit is in that intake, the
+// other with a stray sender.
+const pre = {state:pair(), lp:key(), asset:key(), vault:key(), fees:key(), intake:key(), empty:key(), source:key(), stray:key()};
+const [preAuthority,preBump] = derive(program,[decodeBase58(pre.state.address)]);
+const [preIntakeOwner,preIntakeBump] = derive(program,["intake",decodeBase58(pre.state.address)]);
+const preGenesis = boundary ? [] : [mint(pre.lp,100n), mint(pre.asset,2n),
+  {address:pre.state.address,owner:program,data:Buffer.alloc(288)},
+  token(pre.vault,pre.lp,preAuthority,0n), token(pre.fees,pre.asset,preAuthority,0n),
+  token(pre.intake,pre.asset,preIntakeOwner,1n), token(pre.empty,pre.asset,preIntakeOwner,0n),
+  token(pre.source,pre.lp,pre.state.address,100n), token(pre.stray,pre.asset,payer.address,1n)];
+// localnet-03: the default run also seals a second launch with a 0% configuration (zeroFeeLaunch below). Its own
+// mints keep both genesis supplies exact; the fee mint's one unit belongs to a stray sender, not to the launch.
+const zero = {state:pair(), lp:key(), asset:key(), vault:key(), successor:key(), fees:key(), intake:key(), source:key(), stray:key()};
+const [zeroAuthority,zeroBump] = derive(program,[decodeBase58(zero.state.address)]);
+const [zeroIntakeOwner,zeroIntakeBump] = derive(program,["intake",decodeBase58(zero.state.address)]);
+const zeroGenesis = boundary ? [] : [mint(zero.lp,100n), mint(zero.asset,1n),
+  {address:zero.state.address,owner:program,data:Buffer.alloc(288)},
+  token(zero.vault,zero.lp,zeroAuthority,0n), token(zero.successor,zero.lp,zeroAuthority,0n),
+  token(zero.fees,zero.asset,zeroAuthority,0n), token(zero.intake,zero.asset,zeroIntakeOwner,0n),
+  token(zero.source,zero.lp,zero.state.address,100n), token(zero.stray,zero.asset,payer.address,1n)];
 const session = await start({controller:{program, authority:payer.address}, accounts:[
   mint(lp,units), mint(asset,feeUnits),
   {address:payer.address,owner:SYSTEM_PROGRAM,data:Buffer.alloc(0)},
   {address:state.address,owner:program,data:Buffer.alloc(288)},
   token(successor,lp,authority,0n), token(fees,asset,authority,0n),
-  token(intake,asset,intakeOwner,openingIntake), token(source,lp,state.address,units), token(feeSource,asset,payer.address,feeUnits),
+  token(intake,asset,intakeOwner,0n), token(source,lp,state.address,units), token(feeSource,asset,payer.address,feeUnits),
+  ...(intakeDust ? [token(dust,asset,payer.address,intakeDust)] : []),
+  ...zeroGenesis, ...preGenesis,
 ]});
 const {rpc,evidence:label} = session;
 const ro = pubkey => ({pubkey,isWritable:false,isSigner:false});
@@ -56,7 +81,7 @@ async function submit(ixs,expected=null,errorIndex=0,commitFailure=false) {
   const hash=(await rpc("getLatestBlockhash",[commitment])).value.blockhash;
   const m=compileMessage(ixs,payer.address,decodeBase58(hash));
   const signatures=m.keys.slice(0,m.numRequiredSignatures).map(k=>{
-    const signer=[payer,state,vaultKey].find(p=>p.address===k);
+    const signer=[payer,state,vaultKey,zero.state,pre.state].find(p=>p.address===k);
     assert.ok(signer);
     return signer.sign(m.bytes);
   });
@@ -140,7 +165,10 @@ async function exercise() {
     assert.equal(await balance(successor),units);
     await submit([{programId:TOKEN_PROGRAM,keys:[rw(feeSource),rw(fees),signer(payer.address)],
       data:Uint8Array.of(3,...u64(units))}]);
-    if (openingIntake) {
+    if (intakeDust) {
+      await submit([{programId:TOKEN_PROGRAM,keys:[rw(dust),rw(intake),signer(payer.address)],
+        data:Uint8Array.of(3,...u64(intakeDust))}]);
+      assert.equal(await balance(intake),intakeDust);
       await refused([claim(units)],14); // SPL Token Overflow
       await submit([claim(units-1n)]);
       assert.equal(await balance(fees),1n);
@@ -224,15 +252,118 @@ async function exercise() {
   assert.deepEqual(recovered.subarray(220,272),sealed.subarray(220,272));
   assert.ok(recovered.readBigUInt64LE(272)>0n);
   const elfBytes = statSync(session.elf).size;
-  const rent = bytes => execFileSync("solana", ["--url","http://127.0.0.1:"+session.port,
-    "rent",String(bytes),"--lamports"], {encoding:"utf8"}).trim();
+  // CLAUDE-programs-010: rent comes from Solana's default rent formula, not an unpinned `solana`
+  // CLI outside the session: 3,480 lamports per byte-year over the two-year exemption threshold,
+  // on the data plus 128 bytes of account overhead. The genesis-loaded program and ProgramData
+  // accounts, read through the session, are held at exactly that minimum.
+  const rent = bytes => (BigInt(bytes) + 128n) * 3480n * 2n;
+  const lamports = async address => BigInt((await rpc("getAccountInfo",[address,{...commitment,encoding:"base64"}])).value.lamports);
+  assert.equal(await lamports(programData),rent(elfBytes+45));
+  assert.equal(await lamports(program),rent(36));
   console.log(JSON.stringify({...label,programSha256:binding.binaryHash,elfBytes,
-    programDataRentEstimate:rent(elfBytes+45),programAccountRentEstimate:rent(36),
+    programDataRentEstimate:String(rent(elfBytes+45)),programAccountRentEstimate:String(rent(36)),
     failedFeeTransferRollback:"confirmed",mutableAdmission:"denied",sealed:true,recoveredUnits:"100",principalLot:"synthetic-principal",feeLot:"synthetic-fee-lot",claimedUnits:"10",quarantinedUnits:"5"}));
+}
+// localnet-03 (research-09 F12; owner decisions Q13 (a) of 7 Dec 2026, F1 (B) and R5 of 8 Dec, O3 and O5 of 9 Dec):
+// the same program, opcodes and account checks with a 0% configuration. Configuration only: the launch seals a fee
+// lot of 0 and receives no fee funding. It runs after exercise(), so the program is already sealed.
+async function zeroFeeLaunch() {
+  const zix = (op, keys, data=[], stateSigner=false) => ({programId:program,keys:[(stateSigner?signer:rw)(zero.state.address),
+    ro(program),ro(programData),ro(zeroAuthority),ro(TOKEN_PROGRAM),...keys],data:Uint8Array.of(op,...data)});
+  const launch = [rw(zero.vault),ro(zero.fees),ro(zero.intake),rw(zero.source),ro(zero.lp),ro(zero.asset),ro(zeroIntakeOwner)];
+  const claim = amount => zix(1,[rw(zero.fees),rw(zero.intake)],u64(amount));
+  const watched = [zero.state.address,zero.vault,zero.successor,zero.fees,zero.intake,zero.source,zero.stray];
+  const snapshot = async (minContextSlot = 0) => (await rpc("getMultipleAccounts",
+    [watched,{...commitment,encoding:"base64",minContextSlot}])).value;
+  async function refused(ixs,error) {
+    const before = await snapshot();
+    const slot = await submit(ixs,error,0,true);
+    assert.deepEqual(await snapshot(slot),before);
+  }
+  const binding = {...label,genesis:await rpc("getGenesisHash"),program,
+    binaryHash:createHash("sha256").update(readFileSync(session.elf)).digest("hex"),state:zero.state.address,
+    principalMint:zero.lp,feeMint:zero.asset,fees:zero.fees,intake:zero.intake,source:zero.source,
+    principal:100n,accrued:0n,initialFeeBalance:0n};
+  const steps=[], prefixes=[];
+  // One bank read per checkpoint, verified with every earlier one; returns this checkpoint's quarantined surplus.
+  async function observe(position) {
+    const addresses=[zero.state.address,program,programData,zero.lp,zero.asset,zero.vault,zero.fees,zero.intake,zero.successor];
+    const {context,value}=await rpc("getMultipleAccounts",[addresses,{...commitment,encoding:"base64"}]);
+    prefixes.push({...label,genesis:binding.genesis,slot:context.slot,index:prefixes.length,accounts:value.map((a,i)=>({
+      address:addresses[i],owner:a.owner,executable:a.executable,data:Buffer.from(a.data[0],"base64")}))});
+    steps.push({position,claimed:0n});
+    return verifyPrefixes(binding,steps,prefixes).quarantinedSurplus.at(-1);
+  }
+  const words = async (...offsets) => { const data = await read(zero.state.address); return offsets.map(at => data.readBigUInt64LE(at)); };
+  const balances = (...addresses) => Promise.all(addresses.map(balance));
+  // Z51: seal a fee lot of 0 and fund the position in one transaction (owner pick O3).
+  await submit([zix(0,launch,[zeroBump,zeroIntakeBump,...u64(0n)],true),zix(4,launch,[],true)]);
+  // Phase (funded), remaining fee allowance, floor, timed units, fee cap.
+  assert.deepEqual(await words(0,8,16,256,280),[1n,0n,100n,11n,0n]);
+  assert.deepEqual(await balances(zero.vault,zero.source,zero.fees,zero.intake),[100n,0n,0n,0n]);
+  assert.deepEqual(await observe(zero.vault),{position:0n,feeReserve:0n,intake:0n,retired:0n});
+  // Zero-amount claim drill (R5): the remaining allowance reads 0, so there is nothing to claim and nothing is
+  // sent. Z52: a claim attempt refuses with 8 and changes nothing, whatever its size.
+  await refused([claim(0n)],8);
+  await refused([claim(max)],8);
+  // A unit anyone sends into the fee reserve is not earned. It cannot be claimed, stays in custody and is reported
+  // as quarantined surplus, so no unit is unaccounted for (O5).
+  await submit([{programId:TOKEN_PROGRAM,keys:[rw(zero.stray),rw(zero.fees),signer(payer.address)],data:Uint8Array.of(3,...u64(1n))}]);
+  await refused([claim(1n)],8);
+  assert.deepEqual(await observe(zero.vault),{position:0n,feeReserve:1n,intake:0n,retired:0n});
+  // Custody still moves between equivalent vaults, and the allowance and the cap stay 0.
+  await submit([zix(2,[rw(zero.vault),rw(zero.successor)],[],true)]);
+  assert.deepEqual(await observe(zero.successor),{position:0n,feeReserve:1n,intake:0n,retired:0n});
+  assert.deepEqual(await words(8,280),[0n,0n]);
+  assert.deepEqual(await balances(zero.successor,zero.vault,zero.fees,zero.intake,zero.stray),[100n,0n,1n,0n,0n]);
+  console.log(JSON.stringify({...label,zeroFee:{feeCap:"0",claim:"nothing to claim",refusedClaims:["0","max","1"],
+    claimedUnits:"0",quarantinedUnits:"1",positionUnits:"100"}}));
+}
+// prot-10b (CLAUDE-programs-007): seal and deposit refuse an intake that already holds a unit, with 7, and change
+// nothing. A unit already in the intake would read as a collected fee, and the off-chain witness could not start.
+// It runs after exercise(), so the program is already sealed.
+async function prefundedIntake() {
+  const pix = (op, keys, data=[]) => ({programId:program,keys:[signer(pre.state.address),
+    ro(program),ro(programData),ro(preAuthority),ro(TOKEN_PROGRAM),...keys],data:Uint8Array.of(op,...data)});
+  const launch = into => [rw(pre.vault),ro(pre.fees),ro(into),rw(pre.source),ro(pre.lp),ro(pre.asset),ro(preIntakeOwner)];
+  const seal = into => pix(0,launch(into),[preBump,preIntakeBump,...u64(10n)]);
+  const deposit = into => pix(4,launch(into));
+  const watched = [pre.state.address,pre.vault,pre.fees,pre.intake,pre.empty,pre.source,pre.stray];
+  const snapshot = async (minContextSlot = 0) => (await rpc("getMultipleAccounts",
+    [watched,{...commitment,encoding:"base64",minContextSlot}])).value;
+  async function refused(ixs,error) {
+    const before = await snapshot();
+    const slot = await submit(ixs,error,0,true);
+    assert.deepEqual(await snapshot(slot),before);
+  }
+  const phase = async () => (await read(pre.state.address)).readBigUInt64LE(0);
+  const balances = () => Promise.all([pre.vault,pre.fees,pre.intake,pre.empty,pre.source,pre.stray].map(balance));
+  // The review's scenario: a seal with the pre-funded intake. Also seal and deposit in one transaction (owner pick O3).
+  await refused([seal(pre.intake)],7);
+  await refused([seal(pre.intake),deposit(pre.intake)],7);
+  assert.equal(await phase(),0n);
+  // The same launch with an empty intake of the same owner seals, so the intake balance was the only reason.
+  await submit([seal(pre.empty)]);
+  assert.equal(await phase(),2n);
+  // A unit sent into the sealed intake before the deposit: the deposit refuses with 7 and nothing moves.
+  await submit([{programId:TOKEN_PROGRAM,keys:[rw(pre.stray),rw(pre.empty),signer(payer.address)],data:Uint8Array.of(3,...u64(1n))}]);
+  await refused([deposit(pre.empty)],7);
+  assert.equal(await phase(),2n);
+  assert.deepEqual(await balances(),[0n,0n,1n,1n,100n,0n]);
+  // The creator-signed cancel of the sealed, unfunded launch is still the way out; the principal stays with the creator.
+  await submit([pix(6,[ro(pre.vault),ro(pre.fees)])]);
+  assert.equal(await phase(),3n);
+  assert.deepEqual(await balances(),[0n,0n,1n,1n,100n,0n]);
+  console.log(JSON.stringify({...label,prefundedIntake:{seal:"refused 7",deposit:"refused 7",cancel:"cancelled",
+    sourceUnits:"100"}}));
 }
 try {
   await exercise();
   if (boundary) console.log(JSON.stringify({...label,boundary}));
+  else {
+    await zeroFeeLaunch();
+    await prefundedIntake();
+  }
 } finally {
   await session.stop();
 }

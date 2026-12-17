@@ -11,3 +11,6 @@ export * from "./demo.js";
 export * from "./believe-record.js";
 export * from "./believe-badges.js";
 export * from "./believe-page.js";
+export * from "./risk-section.js";
+export * from "./holders-section.js";
+export * from "./venues-section.js";

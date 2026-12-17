@@ -19,22 +19,26 @@ The default `npm test` subset runs `lockfile integrity`, `counts`, `frontier TOD
 Each case runs the real gate unless a narrower evidence path is explicitly identified.
 Selftest-group mutations verify assertion-failure propagation, not a second independent audit of every assertion.
 The runner distinguishes caught, missed, infrastructure errors and advisory evidence; a miss/error exits nonzero.
-It uses copied files and read-only Git history, strips live/extended options, and removes the copy in a finally block.
+It uses copied files and read-only Git history, strips live/extended options, turns off the npm update check, and removes the copy in a finally block.
 No planted violation is written into the working checkout; expected diagnostics are matched, not just exit status.
 See the S127 [handoff](handoff/wave4-127-gate-mutation-tests.md) for the full-suite result recorded on 7 Dec 2026.
 
 ## When to run the full suite
 
-Nothing runs the full suite automatically. CI and `npm run check` run only the default subset
-(3 of the 79 cases), inside `npm test`. Run the full suite by hand at two points:
+No CI run starts the full suite automatically. CI and `npm run check` run only the default subset
+(3 of the 79 cases), inside `npm test`. Run the full suite at two points:
 
 - **Before every gate-changing merge**, on the head of the pull request, and again if that head moves.
   A pull request is gate-changing when it changes the gate list in `scripts/check-all.mjs`, a script that a
   gate command runs or a module that script imports, a mutation case or this runner
   (`scripts/gate-mutations*.mjs`), or a CI workflow file or its schema (`scripts/ci-workflow-schema.mjs`).
+  When the trunk has moved past the branch base, also run it on a throwaway local merge of that head with
+  the trunk head, and report both commits (the pull request head and the trunk head).
 - **Weekly**, on the trunk head, whether or not a gate changed. A case or its clean control can stop working
   because of a change elsewhere: a moved anchor, a renamed file, a reworded diagnostic, or a new build
-  output that the copy lacks.
+  output that the copy lacks. Until the dispatch-only `mutations` lane (open item 1) can be dispatched, a
+  weekly host job outside the repository runs the suite on a clean copy of the trunk (owner decision Q27 A,
+  11 Dec 2026). No gate checks that job, and the repository keeps none of its logs.
 
 [Local verification](verification-local.md#repository-gate-negative-controls) has the commands, the
 preconditions and what to do with each verdict.
@@ -101,7 +105,7 @@ A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing
 | audit-regressions | each locally fixed or partial audit ID has named compiled regression tests which run and pass without a TODO or skip | Remove existing mapped regression evidence for a fixed/partial finding | Nonzero exit; actual gate command |
 | audit regression selftests | the regression map checker rejects incomplete and invalid test evidence using synthetic test fixtures | Planted failing test assertion in the audit regression selftest group | Nonzero exit; actual gate command |
 | project docs | the state document lists the recorded open audit residuals and money-moving deferrals; frontier references are portable and superseded snapshots are marked | Stale generated audit inventory inside current project state | Nonzero exit; actual gate command |
-| documentation selftests | documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, gate summary coverage and keyless manual lane controls pin the offline CI contract | Planted failing test assertion in the documentation selftest group | Nonzero exit; actual gate command |
+| documentation selftests | documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, the two-tier classifier (fail-closed light/heavy, light gate subset, CI result rule), gate summary coverage and keyless manual lane controls pin the offline CI contract | Planted failing test assertion in the documentation selftest group | Nonzero exit; actual gate command |
 | SQL migrations | legacy and parity reference SQL names are sequential and unique; tables have primary keys, exact base units and declared parity mutation policies; append-only protection clauses exist and literal repository SQL has no mutation paths | Missing required table policy on synthetic-copy alert delivery SQL | Nonzero exit; actual gate command |
 | sql-lint selftests | the package SQL reference inventory contains the pinned paths and tables; synthetic candidates exercise the standalone SQL convention lint | Planted failing test assertion in the SQL lint selftest group | Nonzero exit; actual gate command |
 | privacy data map | storage evidence in workspace source and SQL matches the reviewed data map and synthetic runtime inventory; every group has a validated retention placeholder or explicit Q05 deferral in the synthetic test fixture (not an operational policy) | Unregistered synthetic in-memory storage evidence | Nonzero exit; actual gate command |
@@ -144,17 +148,19 @@ Recorded on 10 Dec 2026 by queue item gates-04-mutation-suite-cadence. Every gat
 exactly one case: the manifest check rejects a missing, extra or reordered case, and `npm test` runs that
 check. No gate is without a case. What remains open:
 
-1. **No automatic run and no CI lane.** A dispatch-only lane for the full suite is not in place.
-   `scripts/ci-workflow-schema.mjs` pins every field and job of `.github/workflows/ci-optional.yml`, so a
-   new lane has to change that schema and its selftests in the same pull request. The lane list in
-   `docs/ci.md` changes with it, and so does one generated row of `docs/review/attack-surface.md` if the
-   lane sets the opt-in in a step's `env`. The schema also gives every optional job ten minutes, and a full
-   run takes longer. That is a gate change with its own review. Until it lands, both runs in the cadence
-   above are local runs.
+1. **No automatic CI run, and the CI lane needs the workflow on the default branch.** Queue item
+   gates-04b-dispatch-lane makes `scripts/ci-workflow-schema.mjs` expect a dispatch-only `mutations` lane
+   in `.github/workflows/ci-optional.yml` (job limit 60 minutes; never a required check), with its
+   `docs/ci.md` entry and generated `docs/review/attack-surface.md` row. The workflow file itself is
+   committed by hand after review, and GitHub dispatches only a workflow on the default branch (`main`):
+   the `mutations` lane can be dispatched only once the hand-committed workflow text with it is there;
+   when this was written it was not. The other optional lanes are not affected. Until the `mutations`
+   lane can be dispatched, the gate-changing run in the cadence above is a local run and the weekly run
+   is the host job named there.
 2. **`validator` (gate 78) has no rejection case.** The gate exits zero when its toolchain is missing,
    so its case can only show the `SKIPPED` line. Nothing planted makes this gate fail.
 3. **One case per gate.** The manifest check allows exactly one case for each gate, so a gate with several
-   rules has only one of them planted here. Rules with no case:
+   rules has only one of them planted here. Among the rules with no case:
    - `commit scope` (gate 11): a path outside a queue item's declared areas. The runner passes neither
      the areas file nor the CI flag to the copy, so this rule cannot run under the suite as it is.
    - `protected-regions` (gate 38): a change row that is deleted, rewritten, moved or inserted out of
@@ -173,8 +179,11 @@ check. No gate is without a case. What remains open:
    `node scripts/e2e.mjs`, the pre-install `node scripts/lockfile-check.mjs` and the history preflight. The
    dispatch-only lanes are not covered either.
 5. **CI-only modes.** Each copy gets a minimal environment, so `perf-budgets` (gate 24) runs here
-   without its measurement mode (`BARK_PERF_RUN=1`), which CI sets.
-6. **A fixed time limit.** Each command gets 240 seconds; the aggregate sets no limit per gate. A slow
-   gate on a busy host can exceed the limit and is then reported as `ERROR`, with no verdict.
+   without its measurement mode (`BARK_PERF_RUN=1`), which CI sets on trunk runs only.
+6. **A fixed time limit.** Each clean and mutated command of every case gets 900 seconds
+   (`COMMAND_TIMEOUT_MS`); the aggregate sets no limit per gate. The limit was 240 seconds until the weekly
+   host run of 11 Dec 2026, where it killed the clean control of `unit tests` on a loaded host (an `ERROR`,
+   not a test failure); it now fits a full `npm test` there. A gate that still exceeds it on a busier host
+   is reported as `ERROR`, with no verdict.
 7. **No result file.** The runner only prints its verdicts. Its output names neither the commit nor the
    Node version, so whoever runs it has to record them.
