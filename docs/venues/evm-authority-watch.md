@@ -2783,10 +2783,18 @@ providers, not a trader fee (report section 2.2), so it is not in the
 disclosure, but its pointer and code are still `pause` items: a module
 contract can be replaced with code that does more than its name says.
 
+**Two venues, one holder Safe.** Aerodrome Slipstream and Aerodrome v2 are
+two venues for section 4.5 that share the holder Safe. Both baselines list
+the Safe items above, and each lists the role items of its own factories. A
+change to any Safe item, or a Safe step that section 4.6 pauses on, pauses
+both venues, each with that item's or step's pause kind (as for Four.meme
+classic and OpenFour, section 4.5). A change to a role, module or code item
+of one venue's factories pauses that venue only.
+
 **Halt and flag items.**
 
-- v2 `isPaused()` (expected false): a `halt` item of scope venue for the v2
-  pools only, read directly in every sweep and at every quote (section 4.1).
+- v2 `isPaused()` (expected false): a venue-scope `halt` item of the
+  Aerodrome v2 venue, read directly in every sweep and at every quote (section 4.1).
   Only v2 pools read this flag (deployed `Pool.sol:3049`, report section
   2.2), so it halts the v2 pools and not the Slipstream pools. Whether
   Slipstream has any pause path of its own was not read here. The probe
@@ -3790,6 +3798,10 @@ a transaction to any public network.
     (e) v2 `isPaused()` true halts the v2 pools only (`venue-halted`), and
         the Slipstream pools stay `observed`. A failed `isPaused()` read gives
         `rpc-error` for the v2 pools at once; it never means "not halted".
+        The loader builds Aerodrome Slipstream and Aerodrome v2 as two
+        venues (section 8.3a), and each case in (a) pauses both of them. A
+        changed role getter of the v2 factory pauses Aerodrome v2 only, and
+        the Slipstream venue stays `observed`.
     (f) The loader refuses an Aerodrome baseline whose `timingLine` is
         false, for the Slipstream line and for the v2 line, since both
         contain "with no delay" (section 6.1).
