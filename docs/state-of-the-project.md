@@ -21,8 +21,8 @@ data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hir
 coverage audit of all 33 targets. The workspace inventory is **70 packages and 4509 tests**
 (source declarations, including the app and pending TODOs; not Rust crates
 or standalone script tests). Actual offline runtime registrations and
-pass, TODO and failure counts come from the test runner. Pump.fun is a reference venue only;
-the product decision Q01 remains undecided. The
+pass, TODO and failure counts come from the test runner. Pump.fun is a reference venue only.
+Q01 has an owner answer (6 Dec 2026, refined 7 Dec), but no production venue or configuration is qualified. The
 [frontier designs](frontier/README.md) are constraints, not approval to implement financial effects.
 
 ---
@@ -44,10 +44,11 @@ revision description, not a claim that a hosted PR has been retargeted.
 
 The [architecture](architecture.md) and its round-3 ADRs describe the
 boundary and process decisions. [Gate requirements](frontier/GATES.md)
-remain open G1–G11. [Q01–Q17 and N1–N7](frontier/ASSUMPTIONS.md) remain
-unanswered. N8 authorizes a different model's test-only independent
+remain open G1–G11. The [decision register](frontier/ASSUMPTIONS.md#owner-decision-register)
+records the owner answers with their source and date; Q03 (fees, under review)
+and Q17 remain unanswered. N8 authorizes a different model's test-only independent
 checker; N9 authorizes the bounded AUD-044 unattributed label with
-high severity and unsellable status retained. Neither releases any
+high severity and unsellable status retained. Recording an answer releases no
 runtime fence. No mainnet, real funds or devnet sending is authorized.
 
 The preceding S129 [handoff](handoff/wave4-129-ci-workflow-artifacts.md)
