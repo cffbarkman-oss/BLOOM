@@ -26,7 +26,7 @@ The programme facts come from three research reports kept by the queue on netcup
 | --- | --- | --- | --- | --- |
 | Solana Foundation, standard grant (public goods, milestone-based) | solana.org/grants-funding | Eligible (standard track only) | Rolling, no deadline. The page says primarily commercial projects "usually won't qualify" and points them to convertible grants. The application form is client-rendered; its questions are **unread**. Agreement, payout asset and KYC **unverified**. | [Draft A](drafts.md#draft-a-solana-foundation-standard-grant) |
 | Superteam Earn, Agentic Engineering grant (Global, $200 USDG) | earn.superteam.fun | Eligible ("Equity-Free") | **Applications paused** since 22 Apr 2026. Half upfront after KYC, half on shipping a working MVP. | [Draft B](drafts.md#draft-b-superteam-earn-agentic-engineering-grant) |
-| Colosseum Eternal Award ($25,000 non-dilutive prize, any chain) | colosseum.com/eternal | Apparently equity-free (a prize); any follow-on accelerator offer is equity and must be declined | Sprints start until 20 Mar 2027. Needs a sign-up, weekly videos, a demo and repo access; listings are public by default. Rules, terms, IP and KYC **unread**. | None until Charlie answers G-2 |
+| Colosseum Eternal Award ($25,000 non-dilutive prize, any chain) | colosseum.com/eternal | Apparently equity-free (a prize); any follow-on accelerator offer is equity and must be declined | **Not entered: Charlie decided no on 17 Dec 2026 (G-2).** Sprints start until 20 Mar 2027. Needs a sign-up, weekly videos, a demo and repo access; listings are public by default. Rules, terms, IP and KYC **unread**. | None (not entered, G-2) |
 | Superteam Earn, regional listings (45 of 47) | earn.superteam.fun | Equity-free | Region-locked, no Swedish or Nordic chapter, all paused. Bark does not qualify. | None |
 | Superteam Earn, Startup Accelerator Grant (DD.xyz API credits) | earn.superteam.fun | Unverified | Open, in-kind credits for a third-party risk engine (restricted by M3 and M9). Not pursued. | None |
 | BNB Chain Grants | bnbchain.org/en/grants | Unverified | Terms not published. Stays unverified until BNB code starts (Q24). | None |
@@ -57,17 +57,22 @@ So until a slot-stamped RPC read merges, the drafts describe the token-facts rea
 
 ## Decisions Charlie needs to make
 
-Nothing below is decided here. Money and legal points are Charlie's alone.
+Nothing in this table is decided here. Money and legal points are Charlie's alone.
 
 | # | Decision | Kind | Notes |
 | --- | --- | --- | --- |
 | G-1 | When the B9 legal answers have arrived, so that applying can start (K6). | Legal | No record on main that they have arrived. |
-| G-2 | Enter Colosseum Eternal or not (Q-R1 of `res-grants-recheck`). | Legal, money | Needs a sign-up, repo access and a demo. Recommendation in the report: not before the B9 answers and a working devnet demo; decline any accelerator investment (K5). |
 | G-3 | Amount asked and the split per milestone in each draft. | Money | Every amount in [drafts.md](drafts.md) is a placeholder. |
 | G-4 | The licence for the token-facts reader, and the public repository it is released from. | Legal | Release only after the B9 answers and a clean O7 licence gate (Q3 A). |
 | G-5 | The legal entity, team details and KYC data given to a programme. | Legal | Superteam uses Sumsub identity checks; the Solana Foundation and BNB terms are unread. |
 | G-6 | For Superteam: a public repository, or a private one with reviewer access. | Legal | Touches code confidentiality and B9. |
 | G-7 | Tax and VAT on token-denominated grants in Sweden, and receiving grant tokens on mainnet. | Legal, money | Payouts go only to the wallet Charlie holds (Money 5). The questions are queued for the legal pack (`legal-02c-virtuals-grants-questions`). |
+
+## Decided
+
+| # | Decision | Answer | Date and source |
+| --- | --- | --- | --- |
+| G-2 | Enter Colosseum Eternal or not (Q-R1 of `res-grants-recheck`). | **No.** Bark does not enter Colosseum Eternal. | Charlie, 17 Dec 2026 01:07 CET (t266u). The held research item `res-colosseum-eternal-terms` was retired the same night. |
 
 ## Rules for editing this folder
 
