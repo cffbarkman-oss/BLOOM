@@ -1,0 +1,356 @@
+{
+  "provenance": [
+    "GoPlus token_security answers for res-evm-goplus-tax-conduct (TC, 15 Dec 2026, reports/2026-12-15) and res-evm-goplus-tax-onchain-check (OC, 9 Dec 2026, reports/2026-12-09).",
+    "The raw files of both runs were removed by the /tmp sweep (D6). Values were copied from the field rows those research sessions printed at fetch time.",
+    "Kept per record: every field the session printed, unchanged. Left out: creator and holder fields (third-party wallets, not needed here; 6 Dec #4).",
+    "The sessions printed at most 3 dex entries, as name, pair prefix and pool_fee. The full dex lists below come from a keyless re-fetch on 17 Dec 2026, 15:08 UTC, whose entry count, names, pair prefixes and pool_fee values match the 15 Dec rows. Their liquidity values are from 17 Dec.",
+    "The 15 Dec rows printed an absent and an empty dex the same way. The 17 Dec re-fetch had no dex key for clankerBnb, fourMemeCurve or zora, so their records here have none.",
+    "chainFacts hold Bark's reads as the reports recorded them, at the named block and in each venue's native scale (PT-8). Integers are kept as decimal strings.",
+    "lootbank: OC table row 15, buy and sell 1.0% at Base block 68,256,269 (latest minus 5, so base:unsafe), on the 1e24 effective scale. Its owner() was not read.",
+    "clankerBnb: TC section 1.2, hook effectiveFeeRates 1e22 on 1e24 for both sides, pool id from factory creatorRights. Its owner() was not read.",
+    "virtualsMyrad: TC section 1.3, totalBuyTaxBasisPoints and totalSellTaxBasisPoints 100, owner() K2, uniswapV2Pair() as ownPool.",
+    "fourMemeGraduated and fourMemeCurve: TC sections 1.2 and 1.3, feeRateBuy and feeRateSell in percent, owner() zero and TM2. The curve has no pool.",
+    "zora: no pinned read path exists (FD section 3.7), so every own read is not integrated. Its pool hook sets a 1% LP fee, which is not a tax (PT-7).",
+    "rateLimited: the verbatim 4029 body GoPlus sent for QTEST in the OC run. Its chainFacts are OC table row 21: buy and sell 2.0%, read at the lootbank block.",
+    "clankerBnb.refetch is the 17 Dec answer for the same token: buy_tax changed from 0 to empty and cannot_sell_all disappeared, with no change on chain (ES-21)."
+  ],
+  "cases": {
+    "lootbank": {
+      "label": "Clanker v5 on Base, lootbank 0x9cc6d130…cccC",
+      "chain": "eip155:8453",
+      "address": "0x9cc6d13047544CFb535de1dD362072D43da4cccC",
+      "fetched": "2026-12-09T18:43:13Z",
+      "body": {
+        "code": 1,
+        "message": "OK",
+        "result": {
+          "0x9cc6d13047544cfb535de1dd362072d43da4cccc": {
+            "anti_whale_modifiable": "0",
+            "buy_tax": "",
+            "can_take_back_ownership": "0",
+            "cannot_buy": "0",
+            "external_call": "0",
+            "hidden_owner": "0",
+            "holder_count": "2",
+            "honeypot_with_same_creator": "0",
+            "is_anti_whale": "0",
+            "is_blacklisted": "0",
+            "is_honeypot": "0",
+            "is_in_dex": "0",
+            "is_mintable": "0",
+            "is_open_source": "1",
+            "is_proxy": "0",
+            "is_whitelisted": "0",
+            "launchpad_token": { "is_launchpad_token": "1", "launchpad_name": "Clanker" },
+            "owner_address": "0x0000000000000000000000000000000000000000",
+            "owner_balance": "0",
+            "owner_change_balance": "0",
+            "owner_percent": "0",
+            "personal_slippage_modifiable": "0",
+            "selfdestruct": "0",
+            "sell_tax": "0",
+            "slippage_modifiable": "0",
+            "token_name": "lootbank",
+            "token_symbol": "lootbank",
+            "total_supply": "1000000000",
+            "trading_cooldown": "0",
+            "transfer_pausable": "0",
+            "transfer_tax": ""
+          }
+        }
+      },
+      "chainFacts": {
+        "block": {
+          "number": "68256269",
+          "hash": "0x3366ec439cd49376461e37e0317f3fc844d87f3e11e7db9f706c16e498383e2c",
+          "timestampSeconds": "1796841629",
+          "finalityAtRead": "base:unsafe"
+        },
+        "taxHook": "clanker-v5",
+        "buyTax": { "numerator": "10000000000000000000000", "denominator": "1000000000000000000000000" },
+        "sellTax": { "numerator": "10000000000000000000000", "denominator": "1000000000000000000000000" },
+        "owner": null,
+        "ownPool": null
+      }
+    },
+    "clankerBnb": {
+      "label": "Clanker v5 on BNB, SATOSHI 0xEFdA17d8…cCccC",
+      "chain": "eip155:56",
+      "address": "0xEFdA17d8Fee3376a35Fc89fECfB7B238a3c4CccC",
+      "fetched": "2026-12-15T03:59:11Z",
+      "body": {
+        "code": 1,
+        "message": "OK",
+        "result": {
+          "0xefda17d8fee3376a35fc89fecfb7b238a3c4cccc": {
+            "buy_tax": "0",
+            "sell_tax": "0",
+            "is_in_dex": "0",
+            "is_honeypot": "0",
+            "cannot_sell_all": "0",
+            "transfer_pausable": "0",
+            "trading_cooldown": "0",
+            "is_blacklisted": "0",
+            "is_whitelisted": "0",
+            "slippage_modifiable": "0",
+            "personal_slippage_modifiable": "0",
+            "owner_address": "0x0000000000000000000000000000000000000000",
+            "is_open_source": "1",
+            "is_proxy": "0",
+            "hidden_owner": "0",
+            "can_take_back_ownership": "0",
+            "launchpad_token": { "is_launchpad_token": "1", "launchpad_name": "Clanker" }
+          }
+        }
+      },
+      "refetch": {
+        "fetched": "2026-12-17T15:08:22Z",
+        "body": {
+          "code": 1,
+          "message": "OK",
+          "result": {
+            "0xefda17d8fee3376a35fc89fecfb7b238a3c4cccc": {
+              "buy_tax": "",
+              "sell_tax": "0",
+              "is_in_dex": "0",
+              "is_honeypot": "0",
+              "transfer_pausable": "0",
+              "trading_cooldown": "0",
+              "is_blacklisted": "0",
+              "is_whitelisted": "0",
+              "slippage_modifiable": "0",
+              "personal_slippage_modifiable": "0",
+              "owner_address": "0x0000000000000000000000000000000000000000",
+              "is_open_source": "1",
+              "is_proxy": "0",
+              "hidden_owner": "0",
+              "can_take_back_ownership": "0",
+              "launchpad_token": { "is_launchpad_token": "1", "launchpad_name": "Clanker" }
+            }
+          }
+        }
+      },
+      "chainFacts": {
+        "block": {
+          "number": "139419999",
+          "hash": "0x2e5075e280672ce1346ea183781f6378d4a5b2790947c2efdcbe5bb31c0c43a3",
+          "timestampSeconds": "1797306384",
+          "finalityAtRead": "bsc:finalized"
+        },
+        "taxHook": "clanker-v5",
+        "buyTax": { "numerator": "10000000000000000000000", "denominator": "1000000000000000000000000" },
+        "sellTax": { "numerator": "10000000000000000000000", "denominator": "1000000000000000000000000" },
+        "owner": null,
+        "ownPool": "0x8853698dc0eac15695720bd8d43a55816e33387932ffa78fc417cced1630466d"
+      }
+    },
+    "virtualsMyrad": {
+      "label": "Virtuals agent token on Base, MYRAD 0x693Bad96…0172",
+      "chain": "eip155:8453",
+      "address": "0x693Bad964F815F32FAbE0b9d4911865bfFC30172",
+      "fetched": "2026-12-15T04:04:22Z",
+      "body": {
+        "code": 1,
+        "message": "OK",
+        "result": {
+          "0x693bad964f815f32fabe0b9d4911865bffc30172": {
+            "buy_tax": "0",
+            "sell_tax": "0",
+            "transfer_tax": "0",
+            "is_in_dex": "1",
+            "is_honeypot": "0",
+            "cannot_sell_all": "0",
+            "transfer_pausable": "0",
+            "trading_cooldown": "0",
+            "is_blacklisted": "0",
+            "is_whitelisted": "0",
+            "slippage_modifiable": "0",
+            "personal_slippage_modifiable": "0",
+            "owner_address": "0x0000000000000000000000000000000000000000",
+            "is_open_source": "1",
+            "is_proxy": "0",
+            "hidden_owner": "0",
+            "can_take_back_ownership": "0",
+            "launchpad_token": { "is_launchpad_token": "1", "launchpad_name": "virtuals" },
+            "dex": [
+              { "liquidity_type": "UniV2", "name": "UniswapV2", "liquidity": "5.49239671", "pool_fee": "0.0030", "pair": "0x12d5e80f7b9913d28ded3da7e7b43fd23e25a945" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.833807271110", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.82", "pair": "0x04f30e95a42660455faa15361d033b5741569aa89b2cc65ebfedaf7a81bfe7f7" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.56721159986", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.5", "pair": "0x34c2518b7f1958ea35a069538bbaee5a8de3c880407b6f86f71437fd1f3b9c09" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.428951810110", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.89654", "pair": "0x77e25ab74ca3afa2593854e0426d0298b6c69c644076b9c9bde1256f84c86ae6" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.305664509350", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.77", "pair": "0xfabf92e90f514ba558544e1508f5a8bed5beec0da2b996554066294c9133324f" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.227251999530", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.040114", "pair": "0x5969d41da475da583a2ecb304f3736764027abe3011f789ca25b38c82f73084e" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.202470000000", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.05", "pair": "0x091e4a137b24744528be8460658b68bf91875aec78577044b5166e1a82c1c081" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.091252961070", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.88654", "pair": "0x0ecb65f147b94598af924c6a46802b85e66dc89c19d0ddef0309dc5fa1173dab" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.07538224499999813871", "pool_manager": "0x498581fF718922c3f8e6A244956aF099B2652b2b", "pool_fee": "0.950357", "pair": "0x4f8d82c1e719a5a3d4b3a3f1f282fa8233b80a87ba7a88d5ff08e04c3c83c5bd" }
+            ]
+          }
+        }
+      },
+      "chainFacts": {
+        "block": {
+          "number": "70578246",
+          "hash": "0x654ebe2c34b5d243df74fc4b5ad147ace326bb1bc5241219e8ebd1c76cb50a2a",
+          "timestampSeconds": "1797306024",
+          "finalityAtRead": "base:finalized"
+        },
+        "taxHook": "none",
+        "buyTax": { "numerator": "100", "denominator": "10000" },
+        "sellTax": { "numerator": "100", "denominator": "10000" },
+        "owner": "0xe220329659d41b2a9f26e83816b424bdacf62567",
+        "ownPool": "0xaec8baf88256ef04e4f96baca5d8f09f07321087"
+      }
+    },
+    "fourMemeGraduated": {
+      "label": "Four.meme graduated on PancakeSwap v2, CCB 0x57131f90…ffff",
+      "chain": "eip155:56",
+      "address": "0x57131f90416439b347cce5143d98ca1de66affff",
+      "fetched": "2026-12-15T03:59:00Z",
+      "body": {
+        "code": 1,
+        "message": "OK",
+        "result": {
+          "0x57131f90416439b347cce5143d98ca1de66affff": {
+            "buy_tax": "0.03",
+            "sell_tax": "0.03",
+            "transfer_tax": "0",
+            "is_in_dex": "1",
+            "is_honeypot": "0",
+            "cannot_sell_all": "0",
+            "transfer_pausable": "0",
+            "trading_cooldown": "0",
+            "is_blacklisted": "0",
+            "is_whitelisted": "0",
+            "slippage_modifiable": "0",
+            "personal_slippage_modifiable": "0",
+            "owner_address": "0x0000000000000000000000000000000000000000",
+            "is_open_source": "1",
+            "is_proxy": "0",
+            "hidden_owner": "0",
+            "can_take_back_ownership": "0",
+            "launchpad_token": { "is_launchpad_token": "1", "launchpad_name": "four.meme" },
+            "dex": [
+              { "liquidity_type": "UniV2", "name": "PancakeV2", "liquidity": "1648.58178066", "pool_fee": "0.0025", "pair": "0x4e497e4f4e67b6b01b5e4db490d9442bdd1b785c" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.238417273539617390847704", "pool_manager": "0x28e2ea090877bf75740558f6bfb36a5ffee9e9df", "pool_fee": "0.35", "pair": "0xcd347b450ac685f577185f3627c998450f88acb9b78cecff5b90e8020cb6749c" },
+              { "liquidity_type": "UniV4", "name": "UniswapV4", "liquidity": "0.115534527541477892410232", "pool_manager": "0x28e2ea090877bf75740558f6bfb36a5ffee9e9df", "pool_fee": "0.882", "pair": "0x2eab1fc771765a4d0ef75308438aa442020b87714c61b184630aa574c6be839a" }
+            ]
+          }
+        }
+      },
+      "chainFacts": {
+        "block": {
+          "number": "139419999",
+          "hash": "0x2e5075e280672ce1346ea183781f6378d4a5b2790947c2efdcbe5bb31c0c43a3",
+          "timestampSeconds": "1797306384",
+          "finalityAtRead": "bsc:finalized"
+        },
+        "taxHook": "none",
+        "buyTax": { "numerator": "3", "denominator": "100" },
+        "sellTax": { "numerator": "3", "denominator": "100" },
+        "owner": "0x0000000000000000000000000000000000000000",
+        "ownPool": "0x4e497e4f4e67b6b01b5e4db490d9442bdd1b785c"
+      }
+    },
+    "fourMemeCurve": {
+      "label": "Four.meme curve stage, type 9, 0xfd68a5ed…ffff",
+      "chain": "eip155:56",
+      "address": "0xfd68a5ed6d301717553025028fc01179002fffff",
+      "fetched": "2026-12-15T03:56:35Z",
+      "body": {
+        "code": 1,
+        "message": "OK",
+        "result": {
+          "0xfd68a5ed6d301717553025028fc01179002fffff": {
+            "buy_tax": "0",
+            "sell_tax": "0",
+            "transfer_tax": "",
+            "is_in_dex": "0",
+            "is_honeypot": "0",
+            "cannot_sell_all": "0",
+            "transfer_pausable": "0",
+            "trading_cooldown": "0",
+            "is_blacklisted": "0",
+            "is_whitelisted": "0",
+            "slippage_modifiable": "0",
+            "personal_slippage_modifiable": "0",
+            "owner_address": "0x0000000000000000000000000000000000000000",
+            "is_open_source": "1",
+            "is_proxy": "0",
+            "hidden_owner": "0",
+            "can_take_back_ownership": "0",
+            "launchpad_token": { "is_launchpad_token": "1", "launchpad_name": "four.meme" }
+          }
+        }
+      },
+      "chainFacts": {
+        "block": {
+          "number": "139419999",
+          "hash": "0x2e5075e280672ce1346ea183781f6378d4a5b2790947c2efdcbe5bb31c0c43a3",
+          "timestampSeconds": "1797306384",
+          "finalityAtRead": "bsc:finalized"
+        },
+        "taxHook": "none",
+        "buyTax": { "numerator": "2", "denominator": "100" },
+        "sellTax": { "numerator": "2", "denominator": "100" },
+        "owner": "0x5c952063c7fc8610ffdb798152d69f0b9550762b",
+        "ownPool": null
+      }
+    },
+    "zora": {
+      "label": "Zora content coin on Base, 0x84b8c8f8…d0d9",
+      "chain": "eip155:8453",
+      "address": "0x84b8c8f8b7f64b9e9edef498630e602e510fd0d9",
+      "fetched": "2026-12-15T04:06:09Z",
+      "body": {
+        "code": 1,
+        "message": "OK",
+        "result": {
+          "0x84b8c8f8b7f64b9e9edef498630e602e510fd0d9": {
+            "buy_tax": "",
+            "sell_tax": "",
+            "transfer_tax": "",
+            "is_in_dex": "0",
+            "is_honeypot": "0",
+            "transfer_pausable": "0",
+            "trading_cooldown": "0",
+            "is_blacklisted": "0",
+            "is_whitelisted": "0",
+            "slippage_modifiable": "0",
+            "personal_slippage_modifiable": "0",
+            "is_open_source": "1",
+            "is_proxy": "0",
+            "hidden_owner": "0",
+            "can_take_back_ownership": "0"
+          }
+        }
+      },
+      "chainFacts": {
+        "block": null,
+        "taxHook": "other-v4-hook",
+        "buyTax": null,
+        "sellTax": null,
+        "owner": null,
+        "ownPool": null
+      }
+    },
+    "rateLimited": {
+      "label": "4029 rate limit, QTEST 0xD2A87ef7…CCcc",
+      "chain": "eip155:8453",
+      "address": "0xD2A87ef79E719D97105e86D209568d243dD7CCcc",
+      "fetched": "2026-12-09T18:43:30Z",
+      "body": { "code": 4029, "message": "too many requests" },
+      "chainFacts": {
+        "block": {
+          "number": "68256269",
+          "hash": "0x3366ec439cd49376461e37e0317f3fc844d87f3e11e7db9f706c16e498383e2c",
+          "timestampSeconds": "1796841629",
+          "finalityAtRead": "base:unsafe"
+        },
+        "taxHook": "clanker-v5",
+        "buyTax": { "numerator": "20000000000000000000000", "denominator": "1000000000000000000000000" },
+        "sellTax": { "numerator": "20000000000000000000000", "denominator": "1000000000000000000000000" },
+        "owner": null,
+        "ownPool": null
+      }
+    }
+  }
+}
