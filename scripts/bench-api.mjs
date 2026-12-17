@@ -14,10 +14,6 @@ import { performance } from "node:perf_hooks";
 import { Readable } from "node:stream";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { getHeapStatistics } from "node:v8";
-import { KeyStore, issueKey } from "@bark/auth";
-import { FileEventStore } from "@bark/runner";
-import { createServer } from "@bark/server";
-import { createObservabilityMetrics } from "@bark/telemetry";
 
 export const BENCH_SIZES = Object.freeze([1_000, 100_000, 1_000_000]);
 export const BENCH_SAMPLES = Object.freeze({ 1000: 100, 100000: 100, 1000000: 20 });
@@ -57,14 +53,32 @@ export function seedEvent(i) {
   };
 }
 
-function writeSeed(path, count) {
+/** The journal line of seedEvent(i), byte for byte JSON.stringify(seedEvent(i)), built
+ * without an object and a generic serialiser: about 9x faster, which takes about 3 s
+ * of setup (outside every timed window) off the 1M size (ci-23). Every variable part
+ * is a safe integer (formatted by `+` exactly as JSON formats it) or a fixed ASCII
+ * literal with nothing to escape. The synthetic tests pin the equality on every
+ * branch, and the 1,000-row journal file against the generic serialiser. */
+export function seedLine(i) {
+  const kind = i < MINTS ? "launch" : "trade";
+  const signature = "synthetic-event-" + i;
+  return '{"synthetic":true,"id":"' + signature + ":bark:" + kind + ':0","kind":"' + kind +
+    '","source":"bark","slot":' + (i + 1) + ',"transactionIndex":0,"index":0,"blockTime":' +
+    (START_SECONDS + Math.floor(i / 10)) + ',"signature":"' + signature + '","mint":"synthetic-mint-' + i % MINTS +
+    '","payload":' + (kind === "launch"
+    ? '{"synthetic":true,"creator":"synthetic-creator","label":"Synthetic launch"}}'
+    : '{"synthetic":true,"baseSize":"1","quoteSize":"2","price":2,"quoteMint":"synthetic-quote","quoteDecimals":6,' +
+      '"trader":"synthetic-wallet-' + i % 91 + '","side":"' + (i % 2 === 0 ? "buy" : "sell") + '"}}');
+}
+
+export function writeSeed(path, count) {
   // Write bounded chunks, not one million retained strings, then reopen via the
   // ordinary file-backed store to exercise its actual in-memory read indexes.
   const fd = openSync(path, "wx", 0o600);
   try {
     let chunk = "";
     for (let i = 0; i < count; i++) {
-      chunk += JSON.stringify(seedEvent(i)) + "\n";
+      chunk += seedLine(i) + "\n";
       if ((i + 1) % 1024 === 0) { writeFileSync(fd, chunk); chunk = ""; }
     }
     if (chunk.length > 0) writeFileSync(fd, chunk);
@@ -104,6 +118,19 @@ const routeSpecs = [
     body.wallet === TRADER && body.fills > 0 && Array.isArray(body.positions) && body.labels === null },
 ];
 export const BENCH_ROUTES = Object.freeze(routeSpecs.map(spec => spec.route));
+
+/** The @bark server stack, imported on first use (ci-23). Only a size child (or a
+ * diagnostic single-size run) serves requests. perf-budgets.mjs and the full-run
+ * parent need only the constants and runSizeChild, and no longer load the whole
+ * server module graph (about 0.6 s each on netcup). Imported one by one, in the
+ * order the former static imports evaluated. */
+export async function loadServerStack() {
+  const { KeyStore, issueKey } = await import("@bark/auth");
+  const { FileEventStore } = await import("@bark/runner");
+  const { createServer } = await import("@bark/server");
+  const { createObservabilityMetrics } = await import("@bark/telemetry");
+  return { KeyStore, issueKey, FileEventStore, createServer, createObservabilityMetrics };
+}
 
 function registration() {
   return {
@@ -172,6 +199,9 @@ export async function runSize(count, { samples = BENCH_SAMPLES[count], warmups =
   assert.ok(Number.isSafeInteger(warmups) && warmups >= 0 && warmups <= 100);
   assert.ok(route === undefined || BENCH_ROUTES.includes(route));
   assert.ok(profile === undefined || route !== undefined, "Profile one named route");
+  // Load the server stack only where it is measured. Before any timed or reported
+  // window, so seedMs, storeOpenMs, the timings and peak RSS see the same modules.
+  const { KeyStore, issueKey, FileEventStore, createServer, createObservabilityMetrics } = await loadServerStack();
   const dir = mkdtempSync(join(tmpdir(), "bark-api-perf-"));
   try {
     const path = join(dir, "events.synthetic.jsonl");

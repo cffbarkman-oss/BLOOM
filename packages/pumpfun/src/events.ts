@@ -216,10 +216,10 @@ function readOptionalU64(reader: ByteReader, field: string): bigint | null {
   return reader.u64();
 }
 
-function readOptionalRaw8(reader: ByteReader, field: string): Uint8Array | null {
+function readOptionalRaw8(reader: ByteReader, field: string, event = "TradeEvent"): Uint8Array | null {
   if (reader.remaining === 0) return null;
   if (reader.remaining < 8) {
-    throw new EventDecodeError("TradeEvent has a partial " + field + " field");
+    throw new EventDecodeError(event + " has a partial " + field + " field");
   }
   return Uint8Array.from(reader.bytes(8));
 }
@@ -444,10 +444,134 @@ function readCompleteEvent(data: Uint8Array): CompleteEvent {
   };
 }
 
+/**
+ * The pool part of a buy that completes its curve.
+ *
+ * A buy larger than what is left on its curve completes the curve and continues in the pool the
+ * migration would create (`buy_v3` in the pinned IDL). Its TradeEvent reports only the curve part,
+ * and this event reports the pool part. The buyer's total is both parts together (research finding
+ * res-pump-effective-reserves F2). Not yet seen in a recorded transaction.
+ *
+ * Layout and discriminator 6fb06d8b316cd5fb come from the pinned IDL; the table leaves out the
+ * 8-byte discriminator. Facts only: the upstream repository has no licence, so no text is copied.
+ * https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl/pump.json#L14379
+ * https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl/pump.json#L12601
+ *
+ * Field                       Borsh type      Bytes
+ * user                        pubkey             32
+ * mint                        pubkey             32
+ * bonding_curve               pubkey             32
+ * quote_mint                  pubkey             32
+ * timestamp                   i64                 8
+ * base_out                    u64                 8
+ * quote_in                    u64                 8
+ * fee_basis_points            u64                 8
+ * fee                         u64                 8
+ * creator_fee_basis_points    u64                 8
+ * creator_fee                 u64                 8
+ * buyback_fee                 u64                 8
+ * pool_base_reserves_before   u64                 8
+ * pool_quote_reserves_before  u64                 8
+ * pool_base_reserves_after    u64                 8
+ * pool_quote_reserves_after   u64                 8
+ * -------------------------------------------------
+ * through pool_quote_reserves_after             224
+ * block0_fee                  u64                 8
+ * -------------------------------------------------
+ * total                                         232
+ *
+ * The event first appeared without block0_fee: the IDL from its introduction (8cda1fa3, 8 Oct
+ * 2026) to 639b87fb (13 Oct 2026) ends at pool_quote_reserves_after, and e244b35b (28 Nov 2026)
+ * appended the field:
+ * https://github.com/pump-fun/pump-public-docs/blob/639b87fb45c3adeffa6f7c4a1bf0cb85e392bf22/idl/pump.json#L14255
+ * A 224-byte body therefore decodes with block0FeeRaw null, as TradeEvent's appended fields do,
+ * and as there, length alone cannot tell it from a 232-byte body cut by exactly 8 bytes.
+ */
+export type PostCompleteBuyEvent = EventLayout<"known"> & {
+  user: PublicKey;
+  mint: PublicKey;
+  bondingCurve: PublicKey;
+  /** Zeroed for SOL-quoted curves, as in CompleteEvent and TradeEvent. */
+  quoteMint: PublicKey | null;
+  timestamp: number;
+  /** Base units the pool part delivered to the buyer, as reported. */
+  baseOut: bigint;
+  /** Quote units the pool part took, as reported; whether it includes the fees below is not established. */
+  quoteIn: bigint;
+  /** Rates stay bigint like every u64 here, so nothing is rounded. */
+  feeBasisPoints: bigint;
+  fee: bigint;
+  creatorFeeBasisPoints: bigint;
+  creatorFee: bigint;
+  buybackFee: bigint;
+  /** The post-completion pool's reserves around the pool part, as reported. */
+  poolBaseReservesBefore: bigint;
+  poolQuoteReservesBefore: bigint;
+  poolBaseReservesAfter: bigint;
+  poolQuoteReservesAfter: bigint;
+  /** Raw bytes of block0_fee, null when the body predates the field; no fee or tax meaning (F3). */
+  block0FeeRaw: Uint8Array | null;
+  /** Bytes beyond the known layout, kept for forward compatibility. */
+  trailing: Uint8Array;
+};
+
+export function decodePostCompleteBuyEvent(data: Uint8Array): PostCompleteBuyEvent {
+  return withEventDecodeError(() => readPostCompleteBuyEvent(data));
+}
+
+function readPostCompleteBuyEvent(data: Uint8Array): PostCompleteBuyEvent {
+  if (!matchesDiscriminator(data, DISCRIMINATORS.postCompleteBuyEvent)) {
+    throw new EventDecodeError("Not a pump.fun PostCompleteBuyEvent");
+  }
+  const reader = new ByteReader(data);
+  reader.skip(8);
+  const user = new PublicKey(reader.bytes(32));
+  const mint = new PublicKey(reader.bytes(32));
+  const bondingCurve = new PublicKey(reader.bytes(32));
+  const quoteMintBytes = reader.bytes(32);
+  const timestamp = Number(reader.i64());
+  const baseOut = reader.u64();
+  const quoteIn = reader.u64();
+  const feeBasisPoints = reader.u64();
+  const fee = reader.u64();
+  const creatorFeeBasisPoints = reader.u64();
+  const creatorFee = reader.u64();
+  const buybackFee = reader.u64();
+  const poolBaseReservesBefore = reader.u64();
+  const poolQuoteReservesBefore = reader.u64();
+  const poolBaseReservesAfter = reader.u64();
+  const poolQuoteReservesAfter = reader.u64();
+  // Kept raw like TradeEvent's block0FeeRaw; the F3 marker in readTradeEvent covers its meaning.
+  const block0FeeRaw = readOptionalRaw8(reader, "block0_fee", "PostCompleteBuyEvent");
+  const trailing = reader.rest();
+  return {
+    user,
+    mint,
+    bondingCurve,
+    quoteMint: isZero(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
+    timestamp,
+    baseOut,
+    quoteIn,
+    feeBasisPoints,
+    fee,
+    creatorFeeBasisPoints,
+    creatorFee,
+    buybackFee,
+    poolBaseReservesBefore,
+    poolQuoteReservesBefore,
+    poolBaseReservesAfter,
+    poolQuoteReservesAfter,
+    block0FeeRaw,
+    ...eventLayout("known", trailing),
+    trailing,
+  };
+}
+
 export type PumpEvent =
   | { kind: "trade"; event: TradeEvent }
   | { kind: "create"; event: CreateEvent }
   | { kind: "complete"; event: CompleteEvent }
+  | { kind: "postComplete"; event: PostCompleteBuyEvent }
   | { kind: "unknown"; discriminator: string };
 
 /** Dispatches a raw event payload to the right decoder. */
@@ -460,6 +584,9 @@ export function decodePumpEvent(data: Uint8Array): PumpEvent {
   }
   if (matchesDiscriminator(data, DISCRIMINATORS.completeEvent)) {
     return { kind: "complete", event: decodeCompleteEvent(data) };
+  }
+  if (matchesDiscriminator(data, DISCRIMINATORS.postCompleteBuyEvent)) {
+    return { kind: "postComplete", event: decodePostCompleteBuyEvent(data) };
   }
   let hex = "";
   for (let i = 0; i < Math.min(8, data.length); i += 1) {

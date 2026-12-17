@@ -15,7 +15,9 @@ function open(scenario) {
     for (const {fact,asset,session} of cases) {
       const assetId = asset.assetId;
       if (event.kind === "accrue") {
-        session.accrue({...fx.earning(fact.accrued.numerator,fact.accrued.denominator),asset});
+        // The harness accrues exact (often fractional) creator rights with no trade notional or rate:
+        // they are non-trade earnings, so they book through F5's separate exact path (rev12-w-010).
+        session.accrueNonTradeEarning({...fx.nonTradeEarning(fact.accrued.numerator,fact.accrued.denominator),asset});
         // The scenario explicitly funds the whole claim. Other fractional rights remain outstanding.
         const cash = assetId === scenario.claim.assetId ? scenario.claim.amount : 0n;
         session.collect({...fx.collection(cash),asset,operating:fact.serviceFee,restricted:fact.restrictedFee,

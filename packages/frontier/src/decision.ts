@@ -29,7 +29,8 @@ function calendarDate(value: unknown): value is string {
 }
 
 /** Package-internal schema check; tests may exercise this with synthetic records.
- * Reject an incomplete, ambiguous or malformed register as a whole. */
+ * Reject an incomplete, ambiguous or malformed register as a whole. Every row must carry
+ * `fenceRelease: false`; any other value, or a missing one, rejects the register. */
 export function parseDecisionRegister(input: unknown): FrontierGate {
   const invalid = (): never => { throw new Error("Invalid owner decision register"); };
   if (!plainRecord(input) || !exactKeys(input, ["decisions"]) ||
@@ -39,19 +40,23 @@ export function parseDecisionRegister(input: unknown): FrontierGate {
   const decisions: OwnerDecision[] = [];
   for (const row of input.decisions) {
     if (!plainRecord(row) || typeof row.question !== "string" ||
-        !questions.has(row.question) || seen.has(row.question)) return invalid();
+        !questions.has(row.question) || seen.has(row.question) || row.fenceRelease !== false) return invalid();
     const question = row.question as FrontierQuestion | OwnerQuestionN;
     seen.add(question);
+    const noted = Object.hasOwn(row, "note");
+    if (noted && (!nonempty(row.note) || row.note !== row.note.trim())) return invalid();
+    const note = noted ? { note: row.note as string } : {};
+    const common = ["question", "status", "source", "answeredOn", "fenceRelease", ...(noted ? ["note"] : [])];
     if (row.status === "unanswered") {
-      if (!exactKeys(row, ["question", "status", "source", "date"]) ||
-          row.source !== null || row.date !== null) return invalid();
-      decisions.push({ question, status: "unanswered", source: null, date: null });
+      if (!exactKeys(row, common) || row.source !== null || row.answeredOn !== null) return invalid();
+      decisions.push({ question, status: "unanswered", source: null, answeredOn: null, fenceRelease: false, ...note });
     } else if (row.status === "answered") {
-      if (!exactKeys(row, ["question", "status", "source", "date", "decisionId"]) ||
-          !nonempty(row.source) || !calendarDate(row.date) || !nonempty(row.decisionId) ||
+      if (!exactKeys(row, [...common, "decisionId"]) ||
+          !nonempty(row.source) || !calendarDate(row.answeredOn) || !nonempty(row.decisionId) ||
           row.decisionId !== row.decisionId.trim() || identifiers.has(row.decisionId)) return invalid();
       identifiers.add(row.decisionId);
-      decisions.push({ question, status: "answered", source: row.source, date: row.date, decisionId: row.decisionId });
+      decisions.push({ question, status: "answered", source: row.source, answeredOn: row.answeredOn,
+        decisionId: row.decisionId, fenceRelease: false, ...note });
     } else {
       return invalid();
     }

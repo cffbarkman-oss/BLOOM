@@ -5,6 +5,7 @@ import { isFrontierPending } from "@bark/frontier";
 import { StubCurveEngine, NotImplementedError } from "../src/index.js";
 import type { CurveEngine, CurveParams, ExactRational, Quote } from "../src/index.js";
 import { compareRationals, runCurveProperties } from "../src/harness.js";
+import type { CurveEngineUnderTest } from "../src/harness.js";
 import { fixture, SyntheticCurveEngine } from "./fixtures/engine.synthetic.js";
 import type { Fault } from "./fixtures/engine.synthetic.js";
 
@@ -286,6 +287,115 @@ test("harness recalibration preserves historical as well as incremental gross de
   runCurveProperties(new ExistingDeductions(), params, seed);
   detectsEngine(new ExistingDeductions(true), "recalibration",
     "gross inventory did not cover deductions or allocations do not conserve supply", params);
+});
+
+// Sale 5, pools 2, team 1: the fixture records for deductions 0 to 2 still conserve the supply of 8.
+const wide: CurveParams = { ...fixture.params, saleInventory: 5n, netPoolTokens: 2n, grossPoolTokens: 2n };
+
+/** Records each requested deduction; refuses those above `refuseAbove` when it is set. */
+class DeductionProbe extends SyntheticCurveEngine {
+  readonly answered: bigint[] = [];
+  readonly refused: bigint[] = [];
+  constructor(private readonly refuseAbove?: bigint) { super(); }
+  override recalibrateForDeductions(...args: Parameters<SyntheticCurveEngine["recalibrateForDeductions"]>) {
+    const { poolTokens } = args[1];
+    if (this.refuseAbove !== undefined && poolTokens > this.refuseAbove) {
+      this.refused.push(poolTokens);
+      throw new RangeError("synthetic refusal");
+    }
+    this.answered.push(poolTokens);
+    return super.recalibrateForDeductions(...args);
+  }
+}
+
+test("an engine with no declared bound is checked on deductions 0 to saleInventory - 1, as before", () => {
+  const plain = new DeductionProbe(2n);
+  runCurveProperties(plain, fixture.params, seed);
+  // fast-check runs the examples first: zero, one and the structural maximum.
+  assert.deepEqual(plain.answered.slice(0, 3), [0n, 1n, 2n]);
+  assert.equal(plain.answered.length, 100);
+  assert.ok(plain.answered.every(d => d >= 0n && d <= 2n));
+  assert.deepEqual(plain.refused, []);
+  // Declaring the structural maximum changes nothing: the same requests and no refusal probe.
+  class StructuralBound extends DeductionProbe {
+    maxDeduction(params: CurveParams) { return params.saleInventory - 1n; }
+  }
+  const declared = new StructuralBound(2n);
+  runCurveProperties(declared, fixture.params, seed);
+  assert.deepEqual(declared.answered, plain.answered);
+  assert.deepEqual(declared.refused, []);
+});
+
+test("a declared bound narrows checked deductions and requires refusal of every deduction above it", () => {
+  const seen: CurveParams[] = [];
+  class Bounded extends DeductionProbe {
+    maxDeduction(params: CurveParams) { seen.push(params); return 1n; }
+  }
+  const engine = new Bounded(1n);
+  runCurveProperties(engine, wide, seed);
+  // Read once, from the frozen snapshot rather than from the caller's object.
+  assert.equal(seen.length, 1);
+  assert.ok(Object.isFrozen(seen[0]));
+  assert.notEqual(seen[0], wide);
+  assert.deepEqual(seen[0], wide);
+  // Examples first: 0, 1 and the bound itself; then 2 and 4, both ends of the refused range.
+  assert.deepEqual(engine.answered.slice(0, 3), [0n, 1n, 1n]);
+  assert.deepEqual(engine.refused.slice(0, 2), [2n, 4n]);
+  assert.equal(engine.answered.length, 100);
+  assert.equal(engine.refused.length, 100);
+  // The generated cases alone, without the examples, cover each range exactly.
+  assert.deepEqual(new Set(engine.answered.slice(3)), new Set([0n, 1n]));
+  assert.deepEqual(new Set(engine.refused.slice(2)), new Set([2n, 3n, 4n]));
+});
+
+test("the harness fails an engine that answers any deduction above its declared bound", () => {
+  // The fixture answers 2 with a record that passes every recalibration check: the bound is understated.
+  class Understated extends SyntheticCurveEngine {
+    maxDeduction() { return 1n; }
+  }
+  // Refuses right past the bound but answers at the top: the whole range is checked, not its edge.
+  class AnswersAtTop extends Understated {
+    override recalibrateForDeductions(...args: Parameters<SyntheticCurveEngine["recalibrateForDeductions"]>) {
+      const { poolTokens } = args[1];
+      if (poolTokens === 2n || poolTokens === 3n) throw new RangeError("synthetic refusal");
+      if (poolTokens === 4n) return { ...args[0], saleInventory: 1n, grossPoolTokens: 6n };
+      return super.recalibrateForDeductions(...args);
+    }
+  }
+  for (const [engine, answered] of [[new Understated(), "2n"], [new AnswersAtTop(), "4n"]] as const) {
+    assert.throws(() => runCurveProperties(engine, wide, seed), error => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /seed: 20261203/);
+      assert.ok(error.message.includes("Counterexample: [" + answered + "]"), error.message);
+      assert.ok(error.cause instanceof Error);
+      assert.equal(error.cause.message,
+        "curve property [recalibration]: engine answered a deduction above its declared bound");
+      return true;
+    });
+  }
+});
+
+test("an invalid declared bound fails the test domain before the engine is sampled", () => {
+  class Unsampled extends SyntheticCurveEngine {
+    override solve(): never { throw new Error("engine sampled before its declared bound was checked"); }
+  }
+  const invalid = /curve property \[test-domain\]: maxDeduction must return a bigint in \[1, saleInventory - 1\]/;
+  // Zero leaves no positive deduction, saleInventory (3) and above leave no sale, and only a bigint
+  // counts: a method that returns undefined does not fall back to the structural maximum.
+  for (const declared of [0n, -1n, 3n, 4n, 1, "1", undefined, null]) {
+    class Invalid extends Unsampled {
+      maxDeduction() { return declared as unknown as bigint; }
+    }
+    assert.throws(() => runCurveProperties(new Invalid(), fixture.params, seed), invalid);
+  }
+  const notMethod = Object.assign(new Unsampled(), { maxDeduction: 1n }) as unknown as CurveEngineUnderTest;
+  assert.throws(() => runCurveProperties(notMethod, fixture.params, seed), invalid);
+  // A declaration that throws stops the run with its own error.
+  class Refusing extends Unsampled {
+    maxDeduction(): bigint { throw new RangeError("no admissible deduction"); }
+  }
+  assert.throws(() => runCurveProperties(new Refusing(), fixture.params, seed),
+    error => error instanceof RangeError && error.message === "no admissible deduction");
 });
 
 test("harness uses immutable input snapshots and samples both opening buy-budget boundaries", () => {

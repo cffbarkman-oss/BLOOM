@@ -30,8 +30,50 @@ const profiles = ["test", "localnet", "devnet"];
 const ids = new Set();
 const questions = Array.from({length: 17}, (_, i) => "Q" + String(i + 1).padStart(2, "0"));
 const ownerQuestions = [...questions, ...Array.from({length: 9}, (_, i) => "N" + (i + 1))];
-if (decisions.length !== ownerQuestions.length || !ownerQuestions.every(q => decisions.some(d =>
-  d.question === q && d.status === "unanswered" && d.source === null && d.date === null))) throw Error("Decision register must contain all unanswered Q and N questions");
+// The register records owner answers (picks D1-D8 of 8 Dec 2026 19:10 and the 10 Dec 2026 answers
+// to Q11 and Q16), one row per question in order. `answered` names the dated owner rows in `source`;
+// `unanswered` keeps a null source and date and says why in `note`. Every row has
+// `fenceRelease: false`: recording an answer releases no fence, and a release is never a register edit.
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const calendar = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(value + "T00:00:00Z");
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value;
+};
+// The dates that a source cites with a time, the way each dated owner row is cited, in ISO or spoken
+// form (2026-12-06 22:26, 7 Dec 2026 23:15). A section name such as "5–6 Dec 2026" carries no time of day.
+const timed = text => [...text.matchAll(/(?<![0-9])(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})) \d{2}:\d{2}/g)]
+  .map(m => m[1] ? m[1] + "-" + m[2] + "-" + m[3]
+    : m[6] + "-" + String(months.indexOf(m[5]) + 1).padStart(2, "0") + "-" + m[4].padStart(2, "0"));
+const oneLine = value => typeof value === "string" && value.length > 0 && value === value.trim() && !/[|\r\n]/.test(value);
+function decisionProblem(d, question) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return "not an object";
+  if (d.question !== question) return "found " + JSON.stringify(d.question) + " where " + question + " belongs";
+  const noted = Object.hasOwn(d, "note");
+  const keys = ["question", "status", "source", "answeredOn", ...(d.status === "answered" ? ["decisionId"] : []),
+    "fenceRelease", ...(noted ? ["note"] : [])];
+  if (Object.keys(d).length !== keys.length || !keys.every(key => Object.hasOwn(d, key))) return "keys must be exactly " + keys.join(", ");
+  if (d.fenceRelease !== false) return "fenceRelease must be false: recording an answer releases no fence";
+  if (noted && !oneLine(d.note)) return "note must be one trimmed line without |";
+  if (d.status === "unanswered") {
+    if (d.source !== null || d.answeredOn !== null) return "an unanswered row keeps a null source and answeredOn";
+    return noted ? "" : "an unanswered row needs a note that says why";
+  }
+  if (d.status !== "answered") return "status must be answered or unanswered";
+  if (!oneLine(d.source) || !/\bDECISIONS\.md\b/.test(d.source)) return "source must be one line that names DECISIONS.md and the dated owner rows";
+  if (!calendar(d.answeredOn)) return "answeredOn must be a calendar date";
+  const first = typeof d.decisionId === "string" ? d.decisionId.slice(6, 16) : "";
+  if (d.decisionId !== "owner-" + first + "-" + question || !calendar(first) || first > d.answeredOn) {
+    return "decisionId must be owner-<first answer date>-" + question + ", dated no later than answeredOn";
+  }
+  const cited = timed(d.source);
+  if (!cited.includes(d.answeredOn) || cited.some(date => date > d.answeredOn)) return "answeredOn must be the latest dated row the source cites";
+  return cited.includes(first) ? "" : "source must cite the first answer's dated row";
+}
+const decisionProblems = Array.isArray(decisions) && decisions.length === ownerQuestions.length
+  ? ownerQuestions.map((q, i) => [q, decisionProblem(decisions[i], q)]).filter(([, problem]) => problem).map(([q, problem]) => q + ": " + problem)
+  : ["expected " + ownerQuestions.length + " rows, Q01-Q17 then N1-N9"];
+if (decisionProblems.length) throw Error("Invalid decision register: " + decisionProblems.join("; "));
 const ownerRecord = json("owner/decisions.json");
 // An assumption keeps resolving while its owner row is recorded either way: answered with a source
 // and a date, or unanswered with a note. No status opens a fence (requireDecision always refuses).
@@ -53,9 +95,26 @@ function document(file, heading, headers, data, footer = "") {
   if (process.argv.includes("--write")) writeFileSync(dir + file, content);
   else if (readFileSync(dir + file, "utf8") !== content) throw Error(file + " is stale");
 }
+// The decision register as a generated table. The last column keeps the open parts of a partial
+// answer as open items (owner pick D7); the summary line is counted from the register.
+const unansweredQuestions = decisions.filter(d => d.status === "unanswered").map(d => d.question);
+const registerSection = "## Owner decision register\n\n" +
+  "Generated from `docs/frontier/decisions.json`. Charlie approved its wording with owner picks D1–D8 on 8 Dec 2026 at " +
+  "19:10. On 10 Dec 2026 he answered Q11, and Q16 in part. Every row has `fenceRelease: false`, so recording an answer " +
+  "never releases a fence. `requireDecision` always refuses, and `requireOwnerDecision` still denies an answered row pending independent G6 " +
+  "review. An assumption keeps resolving until the item that implements its answer retires it (owner pick D2). Releasing a " +
+  "fence is a separate owner step: its own dated decision, the gate review that the fence names, and a reviewed change at the " +
+  "call site.\n\n*Answered on* is the date of the latest owner row that changed the answer. The decision ID carries the date " +
+  "of the first answer. The last column keeps the open parts of a partial answer as open items (owner pick D7).\n\n" +
+  [["Question", "Status", "Answered on", "Decision ID", "Source", "Open part or note"], ["---", "---", "---", "---", "---", "---"],
+    ...decisions.map(d => [d.question, d.status, d.answeredOn ?? "—", d.decisionId ?? "—", d.source ?? "—", d.note ?? "—"])]
+    .map(cells => "| " + cells.join(" | ") + " |").join("\n") + "\n\n" + (decisions.length - unansweredQuestions.length) + " of " +
+  decisions.length + " questions are answered. Unanswered: " + unansweredQuestions.join(", ") + ". No row releases a fence.\n\n";
 document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement decision","Profiles","Assumed value or scope","Source","Restriction"],
   rows.map(r => [r.id,r.decision,r.profiles.join(", "),r.assumed,r.source,r.restriction]),
-  "\nProfile-scoped records grant no release authority. See [Blocking questions](BLOCKING-QUESTIONS.md) for owner answers and outstanding approvals.\n\n" +
+  "\nProfile-scoped records grant no release authority. The [owner decision register](#owner-decision-register) below shows " +
+  "which questions have a recorded owner answer. [Blocking questions](BLOCKING-QUESTIONS.md) keeps Charlie's owner record and " +
+  "the approvals that are still outstanding.\n\n" + registerSection +
   "## Historical IDs\n\nThese IDs occur in earlier handoffs. Current callers use the replacement above. The ten `DECISION-` IDs listed here with an `ASSUME-` replacement were used by handoffs A41 to A71 and were withdrawn: eight in review (rev12-w-301), because the owner answers they named do not settle those assumptions, and `DECISION-Q13-DARK-FIRST` and `DECISION-SETTLEMENT-OPTION-3` under owner pick Q13 (B) of 10 Dec 2026, because no code in this change implements those answers yet. The owner answers stay recorded under each row's replacement decision. Fee rounding callers that cited `DECISION-Q03-ROUNDING` now cite `DECISION-Q03-EARNED-CLAIMS`.\n\n| ID | Replacement |\n| --- | --- |\n" +
   rows.filter(r => r.supersedes).map(r => "| " + r.supersedes + " | " + r.id + " |").join("\n") + "\n\n| Prompt | Applicable assumptions | Disposition |\n| --- | --- | --- |\n| [A02c](../handoff/astra-A02c-f1-curve-engine-rework.md) | ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q03-SYNTHETIC-FEE-SHEET | Test-profile F1 candidates. G2 open. |\n| [A03c](../handoff/astra-A03c-f3-consent-store-rerecord.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE | Synthetic consent store and checkpoint recovery in the test profile. G3 open. |\n| [A04](../handoff/astra-A04-f4-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | STOP before runtime use. Native successor protection evidence is pending. |\n| [A04b](../handoff/astra-A04b-f4-synthetic-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | Synthetic reconciliation only. G4 and native proof remain open. |\n| [A05](../handoff/astra-A05-f5-claims-ledger.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Offline fixture accounting only. G5 and F10 delivery qualification remain open. |\n| [A05b](../handoff/astra-A05b-f5-ledger-rerun.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Test-profile ledger and synthetic delivery only. G5 remains open. |\n| [A06](../handoff/astra-A06-f16a-execution-orders.md) | ASSUME-Q14-OFF | STOP at AUD-006. The evidence required to authorize a replacement order is unresolved. |\n| [A06c](../handoff/astra-A06c-f16a-per-id-rework.md) | ASSUME-Q14-OFF | Copy and sniper entry points refuse in all profiles. N1 and Q14 remain pending. |\n| [A07](../handoff/astra-A07-f16b-venues-auth-launch.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q03-SYNTHETIC-FEE-SHEET | STOP before runtime use. AUD-050 requires the Q03 recipient rate basis. |\n| [A07b](../handoff/astra-A07b-f16b-per-id.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q03-SYNTHETIC-FEE-SHEET | AUD-050 characterized pending Q03. Hard STOP at AUD-044 attribution evidence. |\n| [A07c](../handoff/astra-A07c-f16b-per-id-rework.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | Synthetic binding, fee and F4 retry checks. G8 open. |\n| [A08](../handoff/astra-A08-f6-meteora-plans.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q02-EXTERNAL-WALLET | STOP at devnet IDL qualification. Only candidate-path selection was exercised. |\n| [A08b](../handoff/astra-A08b-f6-meteora-idl-diff-report.md) | ASSUME-Q01-CANDIDATE-PATHS | Read-only canonical devnet IDL and executable comparison. G7 binding remains open. |\n| [A09](../handoff/astra-A09-f6-raydium-plans.md) | ASSUME-Q01-CANDIDATE-PATHS | Synthetic instruction-data decoding only. The LaunchLab trade account layout is unqualified. |\n| [A09b](../handoff/astra-A09b-f6-raydium-partial.md) | ASSUME-Q01-CANDIDATE-PATHS | Disabled fixed-account descriptions and observed devnet parity. G7 remains open. |\n| [A10](../handoff/astra-A10-f2-final-fill-parity.md) | ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-GRAD-CROSSING | STOP before runtime use. Neither candidate has a qualified final-fill or migration execution corpus. |\n| [A10b](../handoff/astra-A10b-f2-synthetic-parity-plumbing.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q03-ZERO-FEE-PLANNING | Test-profile synthetic parity. G7 remains open. |\n| [A10c](../handoff/astra-A10c-f2-engine-reintegration.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING | Both F1 policies compared with synthetic venue quotes. G7 open. |\n| [A11](../handoff/astra-A11-f9-wallet-signing.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q05-DENY-EFFECTFUL | External-wallet synthetic rehearsal only. G8 and effectful use remain blocked. |\n| [A12](../handoff/astra-A12-f7-liquidity-controller.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP at lifetime custody assessment. The retained controller upgrade key can change principal policy. |\n| [A12b](../handoff/astra-A12b-f7-immutable-controller-localnet.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | Sealed localnet admission and partial synthetic prefix witnesses only. Production authority and independent review remain open. |\n| [A13](../handoff/astra-A13-f8-migration.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP before runtime use. The A14 fee destination and rights contract is missing. |\n" +
   "| [A13b](../handoff/astra-A13b-f8-coordinator-deny-default.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION | Synthetic coordinator only. Native ports deny both candidates. |\n" +

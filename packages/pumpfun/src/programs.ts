@@ -69,6 +69,8 @@ export const DISCRIMINATORS = {
   tradeEvent: "bddb7fd34ee661ee",
   createEvent: "1b72a94ddeeb6376",
   completeEvent: "5f72619cd42e9808",
+  // Not from IDL 4.3.1 and not yet seen in a capture: the pinned pump-public-docs IDL (events.ts).
+  postCompleteBuyEvent: "6fb06d8b316cd5fb",
   collectCreatorFeeEvent: "7a027f010ebf0caf",
 
   // framework

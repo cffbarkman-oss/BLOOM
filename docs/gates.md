@@ -19,7 +19,7 @@ The default `npm test` subset runs `lockfile integrity`, `counts`, `frontier TOD
 Each case runs the real gate unless a narrower evidence path is explicitly identified.
 Selftest-group mutations verify assertion-failure propagation, not a second independent audit of every assertion.
 The runner distinguishes caught, missed, infrastructure errors and advisory evidence; a miss/error exits nonzero.
-It uses copied files and read-only Git history, strips live/extended options, and removes the copy in a finally block.
+It uses copied files and read-only Git history, strips live/extended options, turns off the npm update check, and removes the copy in a finally block.
 No planted violation is written into the working checkout; expected diagnostics are matched, not just exit status.
 See the S127 [handoff](handoff/wave4-127-gate-mutation-tests.md) for the full-suite result recorded on 7 Dec 2026.
 
