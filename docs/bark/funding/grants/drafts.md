@@ -59,7 +59,7 @@ Programme: earn.superteam.fun, Global listing, $200 USDG, **applications paused*
 
 ## Not drafted
 
-- **Colosseum Eternal Award:** waits for Charlie's answer to G-2 in the README.
+- **Colosseum Eternal Award:** not pursued, Charlie decided no on 17 Dec 2026 (G-2).
 - **BNB Chain Grants, Base Builder Grant, DD.xyz credits:** terms unverified or prerequisites not met.
 - **Retro funding:** no programme running.
 - **Convertible, SAFE, token-warrant and investment programmes:** excluded by K5.
