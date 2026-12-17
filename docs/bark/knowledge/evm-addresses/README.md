@@ -1,7 +1,7 @@
 # Pinned EVM contract addresses: Base, Base Sepolia, BNB Smart Chain, BSC testnet
 
 - **Item:** `res-evm-address-pin` (B6, P6). Docs only. Built 2026-12-09.
-- **Data:** [`addresses.json`](addresses.json). It has 172 contract and authority records, 9 absence checks and 116 recorded view calls. 27 records and 45 view calls are the Four.meme dependency contracts added on 2026-12-12 (see [Four.meme dependency contracts](#fourmeme-dependency-contracts-added-2026-12-12)).
+- **Data:** [`addresses.json`](addresses.json). It holds 196 contract and authority records, 9 absence checks and 202 view calls that were recorded. 27 records and 45 view calls are the Four.meme dependency contracts added on 2026-12-12 (see [Four.meme dependency contracts](#fourmeme-dependency-contracts-added-2026-12-12)). 24 records and 86 view calls are the Flaunch generations, their owners and three Aerodrome contracts added on 2026-12-17 (see [Flaunch generations and Aerodrome additions](#flaunch-generations-and-aerodrome-additions-added-2026-12-17)).
 - **Status:** research pin by a same-model AI session. It is not an audit and does not clear anything for real funds, sends or signing. Devnet and localnet rules are unchanged. No fee amount, rate or split is changed or proposed (7 Dec 17:22; F-all).
 - **Inputs:** the 9 Dec queue reports `res-base-venue-dossiers` (DV-xx), `res-bnb-venue-dossiers` (Dxx), `res-evm-testnet-survey` §1 (Txx) and `res-bnb-licence-artefacts`, plus `res-base-watchlist-recheck` (Wxx) and `res-fourmeme-authority-probe` for two addresses.
 
@@ -10,7 +10,7 @@
 Each record has `chainId`, `venue`, `role`, `address`, `source`, `accessedAt`, `verifiedAt`, `deployer`, `codeHash` and `proxy`. It also has the block it was checked at, the Sourcify and explorer results, a `pinStatus` and notes.
 
 - `verifiedAt` is the Sourcify v2 `matchId`, with the match type (`exact_match` or `match`) and the Sourcify verification time. When Sourcify has no match it says `unverified`. An explorer result (Etherscan API v2 `getsourcecode`) is kept separately in `explorer`.
-- `deployer` is the deployer that Sourcify records. It is `unknown` when Sourcify has no deployment record (25 records). It is `n/a` when the address has no code. Etherscan creation lookups are not on the free plan for chains 56 and 8453, so they were not used.
+- `deployer` is the deployer that Sourcify records. It is `unknown` when Sourcify has no deployment record (46 records, of which 25 come from the first build, 19 from 2026-12-12 and 2 from 2026-12-17). It is `n/a` when the address has no code. Etherscan creation lookups are not on the free plan for chains 56 and 8453, so they were not used.
 - `codeHash` is keccak256 of `eth_getCode` at `checkedAtBlock`. `null` means there is no code.
 - `proxy` holds the EIP-1967 implementation slot value and the decoded address, or a Safe singleton from slot 0. It is `null` when no proxy slot is set. A `null` proxy does not prove the contract cannot be changed in other ways.
 - `pinStatus = pinned` means three things. The address comes from its cited source (a venue document or a recorded on-chain getter). It has code at `checkedAtBlock`. The code that runs has verified source (on Sourcify, or on Etherscan v2 where the status says `explorer-verified only`). A value of the form `pinned (…)` meets the same bar; the brackets only add context, such as the generation or "testnet only". Any value that does not start with `pinned` says what is missing or why the address must not be used. For example:
@@ -56,7 +56,7 @@ Each record has `chainId`, `venue`, `role`, `address`, `source`, `accessedAt`, `
 
 | Chain | Venues covered (records; see each record's `pinStatus`) |
 | --- | --- |
-| Base 8453 | Clanker v5 (13), Uniswap v4 incl. protocol-fee contracts (14), Aerodrome Slipstream, three generations (15), Zora (4), Flaunch current generation (4), Virtuals (5), PancakeSwap v2 factory as context (1) |
+| Base 8453 | Clanker v5 (13), Uniswap v4 incl. protocol-fee contracts (14), Aerodrome Slipstream, three generations (17), Aerodrome v2 PoolFactory (1), Zora (4), Flaunch with the current generation, Game Mode, four legacy generations and both owners (25), Virtuals (5), PancakeSwap v2 factory as context (1) |
 | Base Sepolia 84532 | Uniswap v4 (10), Clanker v4.0.0/v4.1.0 labelled "not v5" (2), Zora (2), Flaunch (4), undocumented PancakeSwap v2 factory (1) |
 | BSC 56 | Clanker v5 (12), Uniswap v4 incl. protocol-fee contracts (14), Four.meme (4, plus 27 dependency and authority records added 2026-12-12), PancakeSwap v2 (4), PancakeSwap Infinity (19) |
 | BSC testnet 97 | PancakeSwap v2 (2), PancakeSwap Infinity (15) |
@@ -71,7 +71,8 @@ These confirm T1 and D7: Clanker v5, Four.meme and Aerodrome have no testnet dep
 Not pinned:
 
 - Clanker v4 mainnet contracts.
-- Flaunch contracts beyond the four core ones.
+- Flaunch contracts other than the hooks, ERC721s, fee calculators, BidWalls, registry, PoolSwap and FeeEscrow listed in the 2026-12-17 section (for example ReferralEscrow, the treasury managers, AnyFlaunchZap, MemecoinVesting and the legacy BidWalls and fee calculators).
+- The Aerodrome v2 `Pool` implementation `0xA4e46b4f…D6d7`.
 - PancakeSwap v3.
 - Virtuals BondingConfig (its full address is not in the inputs).
 - Base Sepolia contracts for Aerodrome, Four.meme and Infinity (none are documented).
@@ -87,6 +88,8 @@ Not pinned:
 | T5 | PancakeSwap v2 factory bytecode on Base Sepolia, with unknown provenance. | **Provenance inferred, not confirmed.** Sourcify records deployer `0xDFA1A2Df…` on Base Sepolia and the same deployer for the documented Base mainnet factory at the same address (same account, same nonce). Pancake still does not document it, so it stays unofficial. | Sourcify exact_match on both chains; `feeToSetter()` = that deployer on Base Sepolia. |
 | T10 / D14 | Testnet contracts not on Sourcify. | **Explorer-verified:** BSC testnet PancakeRouter, Infinity Vault, Infinity Universal Router and test WBNB are source-verified on BscScan (via Etherscan v2). **Still unverified:** Four.meme TokenManager V1 (proxy and implementation) and the implementations behind TokenManager2, Helper3 and TRADING_FEES. | Etherscan v2 `getsourcecode`; Sourcify 404. |
 | W07 | Virtuals creator vault and sell wall. | **No code on Base** at the pinned block. Recorded as "do not use". The listed "sell order" `0xF8DD…809e` verifies as Multicall3, so its Virtuals role is unverified (status `role unverified (contract is Multicall3); do not use`). | `eth_getCode`; Sourcify. |
+| W02 | The Flaunch Base ERC721 `0x475a…6F7D` is only a partial Sourcify `match`. | **Resolved 2026-12-17: the metadata hash differs, nothing else.** The only runtime transformation Sourcify lists for it is `cborAuxdata` (the compiler metadata hash, offset 7538). The other Flaunch partial matches and the Aerodrome v2 PoolFactory add only immutables and library links, and exact matches carry those too. A partial match is recorded as "match (metadata hash differs)", not as unverified. | Sourcify v2 `runtimeBytecode.transformations` (2026-12-17); each record's `sourcify.runtimeTransformations` |
+| FL-5 | The SDK's Base `FlaunchAddress` looks like the v1 Flaunch ERC721. | **It is FairLaunch `0xCc7A…b63B`**, the same address as the SDK's `FairLaunchAddress`. The v1 ERC721 is `0x6A53…9571`, returned by the v1 hook's `flaunchContract()`. It is in neither the SDK maps nor the README tables. The FairLaunch record has the status `context only`, so that nobody uses it as the ERC721. | Sourcify name `FairLaunch`; its `positionManager()` is the v1 hook; `flaunchContract()` and `positionManager()` on chain (2026-12-17) |
 
 ## Conflicts and gaps left open
 
@@ -98,7 +101,7 @@ Not pinned:
 | O-4 | **Base Sepolia ReservesLens** is listed with no code. | A documentation error or a deployment that never happened. | Tell Uniswap; never call it. |
 | O-5 | **Quoter `0x0d5e…` vs `0xE1A6…`** behave the same? Who controls deployer `0x6ed14770…`? | Contract name, PoolManager and deployer were checked. Quote equality was not, and the deployer's identity was not checked. | Only matters if someone wants `0x0d5e…`; the pin uses `0xE1A6…`. |
 | O-6 | **Authority holders.** See the list below. | Code type and threshold were read. Who the keyholders are was not checked. | 6 Dec #2 probes before any integration. |
-| O-7 | **25 records lack a deployer**, because Sourcify has no deployment record (e.g. Infinity BSC Vault, Clanker Base Launch Validation, the Uniswap V4FeeAdapters, all BSC-testnet Infinity contracts). | Etherscan creation lookups are not on the free plan for 56/8453. Testnet creation lookups were not tried. | Fill from a free source if one appears. No spend. |
+| O-7 | **46 records lack a deployer**, because Sourcify has no deployment record (e.g. Infinity BSC Vault, Clanker Base Launch Validation, the Uniswap V4FeeAdapters, all BSC-testnet Infinity contracts). | Etherscan creation lookups are not on the free plan for 56/8453. Testnet creation lookups were not tried. | Fill from a free source if one appears. No spend. |
 
 Authority holders behind O-6:
 
@@ -107,13 +110,14 @@ Authority holders behind O-6:
 - Pancake v2 `feeToSetter` Safe (3 of 7).
 - Infinity owner Safe `0xfa20…6047` (3 of 7).
 - Zora factory owner Safe (3 of 6).
+- Flaunch: the single EOA `0xB8A70b4d…A973` that owns every current-generation contract, and the Safe `0x0646441c…fb6e` (3 of 5) that owns the legacy generations (added 2026-12-17).
 - Uniswap PoolManager owners. These are a CrossChainAccount on Base and a Wormhole message receiver on BSC; reading them as governance relays is an interpretation.
 
 ## What stays unverified
 
 - The identities behind every Safe, EOA and relay listed under O-6, and the type of `0x75a9…8e`.
 - Four.meme on BSC. For TokenManager2, Helper3 and TRADING_FEES only the proxy shells are verified, not the implementations (status `code present; implementation source unverified`). TokenManager V1 has neither its proxy nor its implementation verified (status `code present; source unverified`). Of the 27 dependency and authority records added on 2026-12-12, only AddressSet is a Four.meme contract whose running code has verified source. Several proxy shells are verified but their implementations are not. The full list of what stays unverified is in the next section.
-- Flaunch Base Sepolia PoolSwap `0xB32a…5c5c` and FeeEscrow `0xF4AF…4FCa`: neither Sourcify nor Etherscan v2 has their source (status `code present; source unverified`). The Flaunch Base ERC721 is a partial Sourcify `match` (W02).
+- Flaunch Base Sepolia PoolSwap `0xB32a…5c5c` and FeeEscrow `0xF4AF…4FCa`: neither Sourcify nor Etherscan v2 has their source (status `code present; source unverified`). The Flaunch Base ERC721 is a partial Sourcify `match`, and W02 is resolved as a metadata-hash difference only (see the 2026-12-17 section).
 - The Virtuals role of the "sell order" `0xF8DD…809e`, which is a Multicall3 (W07).
 - Base Sepolia Zora: which factory is canonical (O-1).
 - Which Universal Router is current on each chain (O-3).
@@ -207,3 +211,97 @@ The TM2 implementation `0x1f3aff43…ea8f` is already in the TokenManager2 recor
 - **Authorities:** every Safe owner identity, who controls the two single-key EOAs, and all other OPERATOR or DEPLOYER holders (unknown, not "none").
 - **AddressSet:** BscScan verification and its MIT licence (reported by the review) were not re-checked on BscScan. Sourcify verification and its MIT SPDX headers were re-checked.
 - **Point in time:** everything here is a read at the blocks above. Halt state, roles, owners and implementations can change at any block, and `halt` emits no event. A later adapter re-reads all of them live, at every quote (Money 3 (A)).
+
+
+## Flaunch generations and Aerodrome additions (added 2026-12-17)
+
+- **Item:** `docs-evm-addresses-flaunch-gens`. Docs only. Same-model AI work, not an audit. Nothing here clears Flaunch or Aerodrome for quotes, trading, sends or real funds. No fee amount, rate or split is recorded here, and Bark's own fee stays at 0 bps.
+- **Why:** the 15 Dec queue report `res-evm-base-venue-followups` (§1.1, §2.1) found seven Flaunch hook generations serving coins on Base with only one pinned (FL-1). It also found a single EOA owning the current Flaunch contracts (FL-2), missing licence rows (FL-4) and an SDK naming quirk (FL-5). On Aerodrome, the v2 PoolFactory and two unstaked-fee modules were not pinned yet.
+- **Inputs:** that report (on netcup under `~/code/bark-queue/reports/2026-12-15/`, not in this repo). The Flaunch README at `flayerlabs/flaunchgg-contracts@77d7d23c`, which was still the head of its `main` branch on 17 Dec. The MIT SDK `@flaunch/sdk@0.17.1`, with its npm `dist.integrity` recomputed and matching, read as data and never run. The Aerodrome v2 README at `aerodrome-finance/contracts@1ba30815`.
+- Each new record and view call has `"addedBy": "docs-evm-addresses-flaunch-gens"`. Notes that start with the item id were appended to seven earlier records (the Flaunch hook, ERC721, PoolSwap and FeeEscrow pins, the Aerodrome Safe and two Slipstream factories); no earlier value was changed. The licence rows are in [`base-venues.md` §7.1](../licences/base-venues.md#71-added-17-dec-2026-game-mode-the-remaining-current-contracts-and-the-legacy-generations-fl-1-fl-4-fl-5).
+
+### How they were read
+
+Every value was read fresh in this item, with the same method as above: keyless public JSON-RPC, read-only, `BARK_MAINNET_READ=1`, nothing signed or sent. All reads were batched and pinned to one finalized block:
+
+| Block | Hash | Read at (UTC) | Endpoint |
+| --- | --- | --- | --- |
+| 71,480,698 (Base 8453) | `0x016294349e933ca6847dd6e603913f882dc46f90108a1c38ad03b1a32e486f9b` | 2026-12-17 06:09:37 | `base-rpc.publicnode.com` |
+
+Sourcify v2 was queried keylessly for every address (2026-12-17 06:06–06:15 UTC), with the runtime transformations included. Etherscan v2 was not used. No bytecode or source was copied (P7).
+
+**Cross-checks (all hold):**
+- Each hook's `flaunchContract()` returns its ERC721, and that ERC721's `positionManager()` returns the hook, for all seven generations.
+- The code hashes of five earlier pins have not changed since block 68,176,209: the Flaunch PositionManager, ERC721, PoolSwap and FeeEscrow pins, and the Aerodrome swap-fee Safe.
+- `feeCalculator()` of all three current hooks is the FeeCalculatorDispatcher (as the report found).
+- `unstakedFeeModule()` of the Gauge Caps and Initial factories returns the two new modules, and each module's `factory()` points back to its factory.
+
+### Records added
+
+`L` = `pinned (older generation, still live)`. Legacy here means the README says superseded hooks still serve the coins launched on them, and coins never migrate. Code and owner are present at the block above; swap activity was not read.
+
+| Address | Role | Status |
+| --- | --- | --- |
+| `0x6ea0edee449a287504990df8d87951b9436825dc` | Flaunch AnyPositionManager (hook), current generation | pinned |
+| `0x299c7e6992a4630d77a8cbd60aa78e17189e53f7` | Flaunch AnyFlaunch (ERC721), current generation | pinned |
+| `0xe753a351fb498051a09dc130fcc29aebc76525dc` | Flaunch AnyPositionManager (vested hook, Game Mode v1.5.0) | pinned |
+| `0xcc6c194fd1d2fbe5fcf2f228dfdf3892bfc76c9c` | Flaunch AnyFlaunch (vested ERC721, Game Mode v1.5.0) | pinned |
+| `0x51bba15255406cfe7099a42183302640ba7dafdc` | Flaunch PositionManager (hook), legacy v1 | L |
+| `0x6a53f8b799be11a2a3264ef0bff183dcb12d9571` | Flaunch ERC721, legacy v1 (on-chain `flaunchContract()`; not in the SDK, FL-5) | L |
+| `0xf785bb58059fab6fb19bdda2cb9078d9e546efdc` | Flaunch PositionManager (hook), legacy V1_1 | L |
+| `0xb4512bf57d50fbcb64a3adf8b17a79b2a204c18c` | Flaunch ERC721, legacy V1_1 | L |
+| `0x23321f11a6d44fd1ab790044fdfde5758c902fdc` | Flaunch PositionManager (hook), legacy V1_2 | L |
+| `0x516af52d0c629b5e378da4dc64ecb0744ce10109` | Flaunch ERC721, legacy V1_2 | L |
+| `0x8dc3b85e1dc1c846ebf3971179a751896842e5dc` | Flaunch AnyPositionManager (hook), legacy v1 | L |
+| `0xc5b2e8f197407263f4b62a35c71bfc394ecf95d5` | Flaunch AnyFlaunch (ERC721), legacy v1 | L |
+| `0xdbc2f399bbac8cd766f20c9b917a9a6ecad5bc4b` | Flaunch FeeCalculatorDispatcher | pinned |
+| `0xd8e46a2ca31915d9b76cc8e6b365b7ed46b77b01` | Flaunch SpendGatedSignerFeeCalculator v1 (Game Mode) | pinned |
+| `0x91938a66323725252043c03ad3066542ac793057` | Flaunch SpendGatedSignerFeeCalculator v2 (Game Mode) | pinned |
+| `0x0dae90b70f62ce3b1d5278f4763bd1f595d6a687` | Flaunch BidWall, current generation | pinned |
+| `0x9d58ca8011096ad711babf0d990c45b9d5bb047d` | Flaunch AnyBidWall, current generation | pinned |
+| `0x26958422636655b5a4ece23a062e2eb61332c6da` | Flaunch PairedTokenRegistry | pinned |
+| `0xcc7a4a00072ccbeeebd999edc812c0ce498fb63b` | Flaunch FairLaunch v1, the SDK's Base `FlaunchAddress` (FL-5) | `context only (FairLaunch, not an ERC721; do not use as the Flaunch ERC721)` |
+| `0xb8a70b4d1547bf6193bd67a73f4f98ea9fd0a973` | Owner EOA of every current Flaunch contract | `authority (EOA, deployer)` |
+| `0x0646441c3ec556c1994420c3f9b0f31279befb6e` | Owner Safe (3 of 5) of all the legacy Flaunch hooks and ERC721s | `authority` |
+| `0x420dd381b31aef6683db6b902084cb0ffece40da` | Aerodrome v2 PoolFactory (basic pools) | pinned |
+| `0xccc21f4750e8b3e9c095bcb5d2ff59247a2ccd35` | Aerodrome Slipstream UnstakedFeeModule, Gauge Caps generation | L |
+| `0x0ad08370c76ff426f534bb2affd9b5555338ee68` | Aerodrome Slipstream UnstakedFeeModule, Initial generation | L |
+
+### Flaunch generations at a glance
+
+"Launch NFTs" is `nextTokenId()` minus 1 on the generation's ERC721: the counter starts at 1 and only ever counts up (`Flaunch.sol`), and burns are not subtracted. It counts launches, not coins that still trade.
+
+| Generation | Hook | ERC721 | `owner()` | `feeCalculator()` | Launch NFTs |
+| --- | --- | --- | --- | --- | --- |
+| V1_3 (current) | `0x588C…25DC` (earlier pin) | `0x475a…6F7D` (earlier pin) | EOA | dispatcher `0xdbC2…bc4b` | 3,377 |
+| Any V1_3 (current) | `0x6eA0…25Dc` | `0x299c…53F7` | EOA | dispatcher | 0 |
+| Any vested (Game Mode) | `0xE753…25DC` | `0xCC6C…6C9c` | EOA | dispatcher | 14 |
+| v1 (legacy) | `0x51Bb…AFDC` | `0x6A53…9571` | Safe | `0xaA27…faB9` (README: StaticFeeCalculator) | 4,777 |
+| V1_1 (legacy) | `0xF785…Efdc` | `0xB451…C18C` | Safe | `0xaA27…faB9` | 30,096 |
+| V1_2 (legacy) | `0x2332…2FDc` | `0x516a…0109` | Safe | `0xaA27…faB9` | 121,099 |
+| Any v1 (legacy) | `0x8DC3…e5dC` | `0xc5B2…95D5` | Safe | zero address (none set) | 1,542 |
+
+- About 98% of all Flaunch launch NFTs on Base (157,514 of 160,905) were minted on the four legacy generations. A reader that knew only the V1_3 hook would mark nearly every Flaunch coin as "unpinned hook → unknown". That state is safe but close to useless, which is why FL-1 mattered.
+- The Any v1 hook returns the zero address from `feeCalculator()`. Which fee then applies was not read: it is unknown, never 0.
+- The legacy fee calculator `0xaA27…faB9` and the legacy BidWalls (`0x6668…8aa8`, `0x7f22…ef9c`, `0x2154…40df`) are named by the hooks, but they are not pinned here.
+
+### Owners (FL-2)
+
+- **Current generation: one EOA, `0xB8A70b4d…A973`.** It has no code, and its nonce is 753 at the block above. It is `owner()` of the three current hooks, their ERC721s, both BidWalls, the FeeCalculatorDispatcher, both SpendGated calculators and the PairedTokenRegistry. Sourcify also records it as the deployer of every contract here that has a deployment record. On the current hooks it can swap the fee calculator at any time (`setFeeCalculator` is `onlyOwner`). So a Flaunch read must re-read `feeCalculator()` live and disclose that a single key controls it.
+- **Legacy generations: the Safe `0x0646441c…fb6e`, 3 of 5.** Slot 0 holds the Safe L2 v1.3.0 singleton `0xfb1bffc9…191ea`, and `VERSION()` is "1.3.0". It has no modules and its guard slot is 0. The fallback handler is the canonical CompatibilityFallbackHandler v1.3.0. Its nonce is 84. All five owners have no code (raw list in `viewCalls`). Sourcify has no match for this address. Its code hash equals that of the Aerodrome Safe proxy, which Sourcify verifies, so the proxy source is an inference.
+- Neither owner sits behind a timelock: `owner()` returns the EOA or the Safe itself, and the Safe has no module or guard. Who holds the keys is unverified for both.
+
+### Aerodrome additions
+
+- **v2 PoolFactory `0x420DD381…40Da`** (README line 99). Sourcify `match`, which differs only in `cborAuxdata` plus two immutables. `feeManager()` and `pauser()` are both the 3-of-7 Safe `0xe6a41fe6…2075`. That Safe can change any v2 pool's fee and can pause every v2 swap, with no delay. `voter()` is the pinned Voter, `isPaused()` is false, and there are 30,110 pools (`allPoolsLength()`). `implementation()` is the v2 Pool `0xA4e46b4f…D6d7` (not pinned). Fee values are not recorded: v2 fees are in bps (Slipstream uses pips) and are read live, never from this file.
+- **Unstaked-fee modules:** Gauge Caps `0xccc21f47…cd35` (`exact_match`) and Initial `0x0ad08370…ee68` (`match`, only `cborAuxdata` differs). Both are `CustomUnstakedFeeModule`. Each set has 14 files, GPL-2.0-or-later 9 and MIT 5, like the Gauges V3 module (bundle sha256 `999b2b5e…` and `5c963f22…`, §0 formula of the licence register). They are invoke only (P7). This item does not edit §5 of the licence register, because its licence scope is §7.
+- With these records, one Safe holds every fee and pause role on all four Aerodrome factories: `feeManager` and `pauser` on v2, and `owner`, `swapFeeManager` and `unstakedFeeManager` on each Slipstream generation.
+
+### What stays unverified (these additions)
+
+- Who controls the Flaunch EOA, the five owner keys of the legacy Safe and the seven Aerodrome Safe owners.
+- The legacy Flaunch Safe's proxy source (Sourcify 404, and sharing a verified Safe proxy's code hash is only an inference).
+- The fee that applies on the Any v1 hook, which has no calculator set, and every Flaunch fee figure: unknown until a live read exists.
+- Swap activity on the legacy hooks; "still live" rests on the README statement plus code and owner at the block.
+- The deployers of the Any V1_3 hook and the legacy Safe (Sourcify has no deployment record).
+- **Point in time:** owners, fee calculators, modules and the pause state can change at any block. A later adapter re-reads them live and pauses on a changed code hash (A8 / 6 Dec #4 / D1).
