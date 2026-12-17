@@ -20,13 +20,18 @@ const questions: readonly (FrontierQuestion | OwnerQuestionN)[] = [
 const synthetic = {
   synthetic: true,
   register: {
-    decisions: questions.map(question => ({ question, status: "unanswered", source: null, date: null })),
+    decisions: questions.map(question => ({ question, status: "unanswered", source: null, answeredOn: null, fenceRelease: false })),
   },
   answer: {
     question: "Q03", status: "answered", source: "synthetic status record",
-    date: "2000-02-29", decisionId: "synthetic-answer-1",
+    answeredOn: "2000-02-29", decisionId: "synthetic-answer-1", fenceRelease: false,
   },
 };
+// The reviewed register leaves just Q03 and Q17 unanswered, under owner picks D3 and D4 of 8 Dec 2026.
+const unanswered: readonly string[] = ["Q03", "Q17"];
+function checkedInRegister() {
+  return parseDecisionRegister(JSON.parse(readFileSync(new URL("../src/decisions.json", import.meta.url), "utf8")));
+}
 function withAnswer(answer: unknown) {
   return { decisions: synthetic.register.decisions.map(record => record.question === "Q03" ? answer : record) };
 }
@@ -49,10 +54,19 @@ test("the shared recon owner-decision fence is exported from the public index", 
 });
 
 test("every Q and N decision throws the shared pending error with question and site", () => {
+  // Recording an answer releases no fence: without its pinned ID an answered row denies on the ID,
+  // and with the reviewed ID pinned it still denies pending independent G6 review.
+  const recorded = checkedInRegister().decisions;
+  assert.deepEqual(recorded.filter(record => !frontier.isAnswered(record)).map(record => record.question), unanswered);
   for (const question of questions) {
     const site = "synthetic-fence:" + question;
-    assertPending(() => frontier.requireOwnerDecision(question, site), question, site);
-    assertPending(() => frontier.requireOwnerDecision(question, site, "synthetic-expected-id"), question, site);
+    const record = recorded.find(row => row.question === question)!;
+    const reason = frontier.isAnswered(record) ? /expected decision ID missing or mismatched/ : /unanswered or unknown question/;
+    assertPending(() => frontier.requireOwnerDecision(question, site), question, site, reason);
+    assertPending(() => frontier.requireOwnerDecision(question, site, "synthetic-expected-id"), question, site, reason);
+    if (frontier.isAnswered(record)) {
+      assertPending(() => frontier.requireOwnerDecision(question, site, record.decisionId), question, site, /independent review \(G6\)/);
+    }
   }
 });
 
@@ -61,8 +75,10 @@ test("unregistered question inputs remain pending at runtime", () => {
   assertPending(() => frontier.requireOwnerDecision(unknown, "synthetic-unknown"), unknown, "synthetic-unknown");
 });
 
-test("no profile selection or frontier flags release an unanswered recon decision", () => {
+test("no profile selection or frontier flags release a recorded or unanswered recon decision", () => {
   const entry = new URL("../src/index.js", import.meta.url).href;
+  // Each question with the reviewed decision ID pinned when it has one, and a synthetic ID otherwise.
+  const pinned = checkedInRegister().decisions.map(record => [record.question, frontier.isAnswered(record) ? record.decisionId : "synthetic-id"]);
   const testedProfiles = [undefined, "test", "localnet", "devnet", "", "unsupported", "production"];
   for (const profile of testedProfiles) {
     const flags = Object.fromEntries(Array.from({ length: 17 }, (_, i) => [
@@ -72,8 +88,8 @@ test("no profile selection or frontier flags release an unanswered recon decisio
     const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
       import assert from "node:assert/strict";
       import { requireOwnerDecision, FrontierPendingError, isFrontierPending } from ${JSON.stringify(entry)};
-      for (const question of ${JSON.stringify(questions)}) {
-        assert.throws(() => requireOwnerDecision(question, "synthetic-child", "synthetic-id"),
+      for (const [question, id] of ${JSON.stringify(pinned)}) {
+        assert.throws(() => requireOwnerDecision(question, "synthetic-child", id),
           error => error instanceof FrontierPendingError && isFrontierPending(error)
             && error.question === question && error.site === "synthetic-child");
       }
@@ -94,7 +110,8 @@ test("the packaged decision register exactly matches the checked-in register and
   const checkedIn = readFileSync(new URL("../../../../docs/frontier/decisions.json", import.meta.url), "utf8");
   const packaged = readFileSync(new URL("../src/decisions.json", import.meta.url), "utf8");
   assert.equal(packaged, checkedIn);
-  assert.deepEqual(parseDecisionRegister(JSON.parse(packaged)), synthetic.register);
+  // The schema check keeps every reviewed field, with notes and `fenceRelease: false` included.
+  assert.deepEqual(parseDecisionRegister(JSON.parse(packaged)), JSON.parse(checkedIn));
 });
 
 test("isolated packaged copy denies missing, malformed, unanswered and recorded-answer registers", async () => {
@@ -125,6 +142,12 @@ test("isolated packaged copy denies missing, malformed, unanswered and recorded-
     writeFileSync(artifact, JSON.stringify(withAnswer(synthetic.answer)));
     check(/expected decision ID missing or mismatched/);
     check(/independent review \(G6\)/, synthetic.answer.decisionId);
+    // A row that claims a release, or keeps the old `date` field, invalidates the whole register.
+    const { answeredOn, ...legacy } = synthetic.answer;
+    for (const answer of [{ ...synthetic.answer, fenceRelease: true }, { ...legacy, date: answeredOn }]) {
+      writeFileSync(artifact, JSON.stringify(withAnswer(answer)));
+      check(/invalid decision register/, synthetic.answer.decisionId);
+    }
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -140,7 +163,11 @@ test("decision register validation rejects missing, duplicated, unknown, and mal
     { decisions: [{ ...first, question: "N10" }, ...decisions.slice(1)] },
     { decisions: [{ ...first, status: "assumed" }, ...decisions.slice(1)] },
     { decisions: [{ ...first, source: "synthetic" }, ...decisions.slice(1)] },
-    { decisions: [{ ...first, date: "2000-01-01" }, ...decisions.slice(1)] },
+    { decisions: [{ ...first, answeredOn: "2000-01-01" }, ...decisions.slice(1)] },
+    { decisions: [{ question: first.question, status: "unanswered", source: null, date: null, fenceRelease: false }, ...decisions.slice(1)] },
+    ...[true, undefined, null, "false", 0].map(fenceRelease => ({ decisions: [{ ...first, fenceRelease }, ...decisions.slice(1)] })),
+    { decisions: [{ question: first.question, status: "unanswered", source: null, answeredOn: null }, ...decisions.slice(1)] },
+    ...["", " ", " synthetic", null, 1].map(note => ({ decisions: [{ ...first, note }, ...decisions.slice(1)] })),
     { decisions: [{ ...first, decisionId: "synthetic" }, ...decisions.slice(1)] },
     { decisions, extra: true },
     withAnswer({ ...synthetic.answer, status: "unanswered" }),
@@ -149,15 +176,23 @@ test("decision register validation rejects missing, duplicated, unknown, and mal
     withAnswer({ ...synthetic.answer, decisionId: " " }),
     withAnswer({ ...synthetic.answer, source: null }),
     withAnswer({ ...synthetic.answer, source: " " }),
-    withAnswer({ ...synthetic.answer, date: null }),
-    withAnswer({ ...synthetic.answer, date: "2024-02-30" }),
-    withAnswer({ ...synthetic.answer, date: "not a date" }),
+    withAnswer({ ...synthetic.answer, answeredOn: null }),
+    withAnswer({ ...synthetic.answer, answeredOn: "2024-02-30" }),
+    withAnswer({ ...synthetic.answer, answeredOn: "not a date" }),
     withAnswer({ ...synthetic.answer, extra: true }),
+    withAnswer({ ...synthetic.answer, fenceRelease: true }),
+    withAnswer({ ...synthetic.answer, fenceRelease: undefined }),
+    withAnswer({ ...synthetic.answer, note: "" }),
     { decisions: decisions.map(record => record.question === "Q01" || record.question === "Q02"
       ? { ...synthetic.answer, question: record.question } : record) },
   ];
   for (const input of invalid) assert.throws(() => parseDecisionRegister(input));
   assert.deepEqual(parseDecisionRegister(withAnswer(synthetic.answer)).decisions[2], synthetic.answer);
+  // A note is optional on either status and is kept as recorded; it never changes the answer.
+  const noted = { ...synthetic.answer, note: "synthetic open part" };
+  assert.deepEqual(parseDecisionRegister(withAnswer(noted)).decisions[2], noted);
+  assert.deepEqual(parseDecisionRegister({ decisions: [{ ...first, note: "synthetic reason" }, ...decisions.slice(1)] }).decisions[0],
+    { ...first, note: "synthetic reason" });
 });
 
 test("answered metadata without the expected decision id or independent release cannot authorize effects", () => {
