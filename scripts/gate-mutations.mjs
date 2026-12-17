@@ -140,11 +140,11 @@ export function runMutation(item, { source = process.cwd() } = {}) {
   const command = item.command ?? GATES.find(([name]) => name === item.gate)?.[1];
   if (!command) throw new Error("gate missing from manifest: " + item.gate);
   const temp = mkdtempSync(join(tmpdir(), "bark-gate-mutation.synthetic."));
-  const root = join(temp, "repo");
-  const home = join(temp, "home");
+  const root = join(temp, "repo"), home = join(temp, "home");
   try {
     mkdirSync(root);
     mkdirSync(home);
+    writeFileSync(join(home, ".npmrc"), "update-notifier=false\n"); // npm reads HOME/.npmrc: no registry check for a newer npm
     copyTree(source, root);
     const settings = childEnvironment(home);
     const control = invoke(command, root, settings);
@@ -199,7 +199,7 @@ export function renderGateGuide(root = process.cwd()) {
     "Each case runs the real gate unless a narrower evidence path is explicitly identified.",
     "Selftest-group mutations verify assertion-failure propagation, not a second independent audit of every assertion.",
     "The runner distinguishes caught, missed, infrastructure errors and advisory evidence; a miss/error exits nonzero.",
-    "It uses copied files and read-only Git history, strips live/extended options, and removes the copy in a finally block.",
+    "It uses copied files and read-only Git history, strips live/extended options, turns off the npm update check, and removes the copy in a finally block.",
     "No planted violation is written into the working checkout; expected diagnostics are matched, not just exit status.",
     "See the S127 [handoff](handoff/wave4-127-gate-mutation-tests.md) for the full-suite result recorded on 7 Dec 2026.",
     "", ...cadenceGuide(), "", "## Gates and planted violations", "",
