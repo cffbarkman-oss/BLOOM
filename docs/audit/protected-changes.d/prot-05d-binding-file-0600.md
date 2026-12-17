@@ -1,0 +1,7 @@
+# Protected source changes: prot-05d-binding-file-0600
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/auth/ | 8e533b6a9a2a5ef1f04cadebca366ddeaa4ae39d0743c4441ef31581359759c9 | self | prot-05d CLAUDE-wallet-authority-008 (t193u): the binding file is written 0600 through an exclusive random temp file, with a file fsync before the rename and a directory fsync after it, and the temp file is unlinked on failure; tests cover umask modes, the call order, a failure at each step and a planted temp-name entry | frontier review: pending |
+| packages/auth/src/binding-store-file.ts#FileTelegramBindingStore | 86acdb258f15619afb0a8ee450ec1ee75e6c8b443dfabfef61e7b3069c6d66ce | self | prot-05d CLAUDE-wallet-authority-008 (t193u): publish opens a random temp file with wx and mode 0600, writes, fsyncs and closes it, renames it, then fsyncs the directory; memory changes only after all of that, and a failure before the rename unlinks the temp file | frontier review: pending |
+| docs/recon/telegram-wallet-binding.md### What is still missing | 339f19221d1c7ae8ad5c2dff4ca8867a7769e92fa74794b7566e5a9ea7aa8017 | self | prot-05d CLAUDE-wallet-authority-008 (t193u): the durable-backend bullet now says that a corrupt file refuses startup and is never repaired, and describes the 0600 write with fsync and temp-file cleanup | frontier review: pending |
