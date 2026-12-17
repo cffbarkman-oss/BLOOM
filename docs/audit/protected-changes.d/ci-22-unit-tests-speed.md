@@ -1,36 +1,31 @@
-# ci-22-unit-tests-speed: eight test workers for the unit tests gate
+# ci-22-unit-tests-speed: profile of the unit tests gate, worker count stays at 4
 
 Owner decision: T3, 17 Dec 2026 15:40 under Charlie's delegation (Charlie 14:51: CI speed without touching
 `ci.yml`, verdicts unchanged, no gate skipped). This item changes no protected region, so the protected
-changes table at the end of this file has no rows. It records why `npm test` now passes
-`--test-concurrency=8`, and the text `docs/ci.md` should get in a later docs item.
+changes table at the end of this file has no rows. It records why `npm test` keeps `--test-concurrency=4` after this item first tried 8.
 
 ## What changed
 
-- The root `package.json` `test` script passes `--test-concurrency=8` instead of `--test-concurrency=4`.
-  Its file list, reporter and `scripts/with-tmpdir.mjs` wrapper are unchanged.
-- `test:system` and the multi-file selftest gates in `scripts/check-all.mjs` keep `--test-concurrency=4`.
+- Nothing in the root `package.json`: it is byte-identical to main. The first commit of this item
+  (`88ce2ed1`) raised the `test` script to `--test-concurrency=8`; review fix round 1 set it back to 4.
+- `reports/ci/ci-22-unit-tests-profile.md` holds the per-file profile, the shared-state trace and all of the
+  measurements.
 - No test, budget, threshold, sample count or timeout changed. No file under `.github/` changed.
 
-The measurements, the per-file profile and the shared-state trace are all in
-`reports/ci/ci-22-unit-tests-profile.md`. In short, every run printed tests 6523, pass 6386, fail 0,
-skipped 0, todo 137, and the sorted per-test verdict lines hash to one and the same SHA-256 in all nine runs.
-On the saturated agent server the mean wall time fell from 366.8 s (3 runs) to 304.2 s (4 runs).
+## Why the value stays at 4
 
-## Text for docs/ci.md (later docs item)
+BLOOM CI runs every job on a standard GitHub-hosted `ubuntu-latest` runner (`docs/ci.md` lines 251 to 257).
+GitHub documents that runner as 4 vCPUs per job for a public repository. `gates (22)` and `gates (24)` each
+get their own machine, and the unit tests gate runs alone in its job's `scripts/check-all.mjs` pool. Four
+workers already fill the machine. On CI the two jobs at 8 workers took 274.4 s and 286.4 s. Eighteen 4-worker
+jobs from the same afternoon took 164.0 s to 303.6 s (median 216.7 s). The 8-CPU agent server was faster at
+8 workers, but that server is not where the gate's time counts.
 
-`docs/ci.md` lines 107 to 115 still say that the `npm test` script passes `--test-concurrency=4`.
-That file is outside this item's areas. The paragraph should read:
+Every run at 4 and at 8 workers printed tests 6523, pass 6386, fail 0, skipped 0, todo 137, and the sorted
+per-test verdict lines hash to one and the same SHA-256 in all nine local runs.
 
-> **Test worker cap (ci-06, 10 Dec CPU plan C; ci-22, 17 Dec).** Every `node --test` command that runs more
-> than one file passes an explicit `--test-concurrency`. `npm test` passes 8 (ci-22): it is exclusive in the
-> `scripts/check-all.mjs` pool, CI jobs run inside `bark-ci.slice` (10 CPUs) and agents are pinned to
-> 8 CPUs, so 8 workers fit both. `npm run test:system` and the multi-file selftest gates in
-> `scripts/check-all.mjs` keep passing 4. Without a value Node starts one worker per CPU minus one (15 on the
-> 16-CPU netcup host) per run. Node refuses `--test-concurrency` in `NODE_OPTIONS` (exit 9), so the cap lives
-> in the commands. The `api-docs selftests` gate keeps its old command form, since
-> `scripts/api-docs-gate.synthetic.test.mjs` pins it. With three files it never starts more than three
-> workers anyway.
+`docs/ci.md` lines 107 to 115 say that `npm test` passes `--test-concurrency=4`. That stays true, so no
+docs follow-up is needed for the worker count.
 
 ## Protected changes
 

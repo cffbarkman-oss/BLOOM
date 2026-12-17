@@ -6,20 +6,48 @@ base `8547b177`, Node v22.23.5.
 
 ## Result
 
-The only change is `--test-concurrency=4` to `--test-concurrency=8` in the root `package.json` `test`
-script. The file list, the reporter, `with-tmpdir` and every test stay as they were. `test:system` and the
-multi-file selftest gates in `scripts/check-all.mjs` keep 4.
+`npm test` keeps `--test-concurrency=4`. The root `package.json` is byte-identical to main. The first version
+of this item (commit `88ce2ed1`) raised the value to 8. That was faster on the agent server, which gives an
+agent 8 CPUs. On CI it was slower, so review fix round 1 set the value back to 4. This item now delivers the profile, the shared-state trace and the list of
+test files that would make the whole gate faster. Those files lie outside this item's areas (see "Where the gain is" at the very end).
+
+### Why 8 workers do not help on CI
+
+Every BLOOM CI job runs on a standard GitHub-hosted runner, `runs-on: ubuntu-latest` (`docs/ci.md`
+lines 251 to 257, since ci-20). For a public repository GitHub documents that runner as one virtual machine
+with 4 vCPUs and 16 GB of memory per job. The job log does not print `nproc`, so the 4 is GitHub's published
+figure, not a reading. `gates (22)` and `gates (24)` each get their own machine; they share no CPUs. Inside a
+job the unit tests gate is exclusive in the `scripts/check-all.mjs` pool, so it runs alone. Four test
+workers, their child processes and the runner itself already fill 4 vCPUs. A fifth to eighth worker would only add switching, cache and memory pressure.
+
+Unit tests gate times on CI, 17 Dec 2026, read with `gh run view --job=<id> --log` from the last 40 CI runs.
+Every green `gates (22)` and `gates (24)` job that ran the gate is included:
+
+| Workers | Jobs | Fastest | Median | Mean | Slowest |
+| --- | --- | --- | --- | --- | --- |
+| 4 (main and other pull requests, 17:28 to 18:49 UTC) | 18 | 164.0 s | 216.7 s | 224.5 s | 303.6 s |
+| 8 (this item, run 50127971332) | 2 | 274.4 s | 280.4 s | 280.4 s | 286.4 s |
+
+The two 8-worker jobs (274.4 s on Node 24, 286.4 s on Node 22) are each slower than 15 of
+the 18 jobs at 4 workers. The pull request `ci-23-perf-budgets-speed` ran its unit tests gate at 4 workers in the same
+minutes (18:46:16 to 18:49:44 UTC, against 18:45:32 to 18:51:14 for this item) and took 164.0 s and 177.3 s.
+Hosted machines are separate and vary, so two samples alone prove very little. Together with the 4-vCPU size they
+leave no case for 8 on CI. No other value was tried on CI: each try costs a pushed commit, and with 4 vCPUs a
+value above 4 has no idle CPU to use.
+
+### First measurement: the agent server
+
+These numbers stand. But they describe a machine that gives the agent 8 CPUs. That is not the CI runner.
 
 | Concurrency | Runs | Mean wall | Mean CPU (user + sys) | Tests | Pass | Fail | Skipped | Todo |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4 (before) | 3 | 366.8 s | 1250.8 s | 6523 | 6386 | 0 | 0 | 137 |
-| 8 (after) | 4 | 304.2 s | 1440.2 s | 6523 | 6386 | 0 | 0 | 137 |
+| 4 | 3 | 366.8 s | 1250.8 s | 6523 | 6386 | 0 | 0 | 137 |
+| 8 | 4 | 304.2 s | 1440.2 s | 6523 | 6386 | 0 | 0 | 137 |
 
-On this CPU-saturated server the wall time drops by about 17% (62 s). On a runner with free CPUs the gain is
-larger: a schedule simulation from the per-file times below predicts 439 s with 4 workers and only 273 s with 8
-(minus 38%). The CPU seconds rise by about 15% here. That is contention, not extra work. Eight Node
-processes compete with other lanes' checks for the same cores, so each test runs a little slower. The
-median test duration went from 2.5 ms to 3.5 ms. No test does more work.
+On this CPU-saturated server 8 workers cut the mean wall time by about 17% (62 s).
+The CPU seconds rose by about 15%. That rise is contention, not extra work: the median test duration went from 2.5 ms to
+3.5 ms. The reviewer's own pair on the same server, run one after the other, went the other way (8 workers
+354 s, 4 workers 321 s), so even here the gain is within the noise of other lanes' load.
 
 ## How it was measured
 
@@ -32,7 +60,7 @@ median test duration went from 2.5 ms to 3.5 ms. No test does more work.
   `resource.getrusage(RUSAGE_CHILDREN)`. Those are the same counters `/usr/bin/time -v` prints, and they
   include every child process.
 - The "before" runs used the exact `npm test` command with only the concurrency value given as an argument. The
-  "after" runs `after1` and `after2` ran `npm test` itself from the changed `package.json`.
+  "after" runs `after1` and `after2` ran `npm test` itself from the 8-worker `package.json` of commit `88ce2ed1`.
 
 | Run | Workers | Start load (1 min) | Wall | CPU user | CPU sys | Peak RSS of one process |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -62,10 +90,12 @@ All nine runs give the same 6601 lines with SHA-256
 `baf7ec9241f76e98409815289bc004ca872ee287bb741cd7364d37127989edeb`. The single `not ok` line is the
 Configuration A harness test, marked `# TODO` on main, and counted under todo, not fail.
 
-## Why 8 is safe: shared state traced
+## Shared state traced (8 workers would have been safe)
 
-Node starts each test file in its own process, so a file can only clash with another file through the file
-system, a port, or the environment of a shared child. Each was checked.
+The value is back at 4 for speed, not for safety. This trace stays because it shows that the test files share no mutable state.
+A later change to the worker count can reuse it. Node starts each test file in its own
+process, so a file can only clash with another file through the file system, a port, or the environment of a
+shared child. Each was checked.
 
 - Write and listen trace. One full run at 4 workers loaded a write tracer into every Node process through
   `NODE_OPTIONS=--import`. It logged each write-family `fs` call (in sync, callback and promise forms, and
@@ -83,10 +113,13 @@ system, a port, or the environment of a shared child. Each was checked.
 - Timeouts. Tests that give a child process a 5 s or 10 s `timeout` stay far inside it at 8 workers under
   load. The tightest, "the public planner fails closed pending Q01 and G7" (one child, 5 s), took 127 to 131 ms at
   4 workers and at most 306 ms at 8. No test asserts on the wall time of the suite.
-- CI headroom. CI jobs run in `bark-ci.slice`, capped at 10 CPUs (`cpu.max` 1000000 per 100000). Over 7.4 days
-  of uptime that slice used 2,420,896 CPU seconds, an average of about 3.8 CPUs, and it was throttled in
-  137,538 of 4,789,597 periods (2.9%). The unit tests gate is exclusive in the `scripts/check-all.mjs` pool,
-  so no other gate of the same CI job runs beside it. With 8 workers it stays inside the 10-CPU slice.
+- CI headroom (corrected in fix round 1). The first version read the netcup `bark-ci.slice` and said that 8 workers fit its
+  10 CPUs. That was wrong twice. BLOOM's CI jobs no longer run on netcup at all: run
+  50127971332 ran on GitHub-hosted Azure machines (its job log says "Hosted Compute Agent", image
+  `ubuntu-26.04`). On netcup just two runner services for bark-recon are left in that slice. Each is
+  capped at 5 CPUs (`cpu.max` 500000 per 100000). The review also noted that `gates (22)` and `gates (24)` both start together. On hosted
+  runners each job has its own 4-vCPU machine, so the two jobs do not compete. But neither job has any CPU to
+  spare for more than 4 workers. See "Why 8 workers do not help on CI" above.
 
 ## Per-file profile
 
@@ -133,14 +166,25 @@ cannot change the start order: an argument such as `./scripts/...` would sort fi
 `scripts/test-todos.mjs` and `scripts/affected.mjs` match test files against these patterns literally, so it
 would silently change what those tools count. That is out of this item's scope.
 
-## Not changed, and why
+## Where the gain is
 
-- No test file changed. All 15 slow files are outside this item's areas, and the concurrency change met the
-  item's goal without them. Candidates for a later item, with their measured cost from the table above:
-  `scripts/registers-fragments.synthetic.test.mjs` (115.7 s, and it forms the tail),
-  `packages/cli/dist/test/read-cmd.synthetic.test.js` and the other CLI test files (one process per case),
-  and `packages/integration/dist/test/scope-rate-contract.synthetic.test.js` (98.0 s).
-- `docs/ci.md` (lines 107 to 115) still says that `npm test` passes `--test-concurrency=4`. It is outside this
-  item's areas; the text for a later docs item is in
-  `docs/audit/protected-changes.d/ci-22-unit-tests-speed.md`.
-- No budget, threshold, sample count or timeout changed, and no file under `.github/` changed either.
+On a 4-vCPU runner the gate is bound by CPU work and by its tail, so only cheaper test files make it faster.
+All of them lie outside this item's areas, so none of them changed here. The candidates, with the CPU seconds each
+cost when run alone on the agent server (the table above), are:
+
+- `scripts/registers-fragments.synthetic.test.mjs`: 194.2 s of CPU and 115.7 s of wall time. It sorts last,
+  so it also forms the tail. At 4 workers the schedule simulation gives 439 s in today's order and 378 s if
+  this file started first, so its position alone costs about 60 s. Its source is the test in `scripts/`.
+- The one-process-per-case CLI test files in `packages/cli/test/` (built to `packages/cli/dist/test/`):
+  `read-cmd.synthetic.test.ts` (123.9 s of CPU time), `fill-input.synthetic.test.ts` (38.5 s),
+  `alerts.test.ts` (29.8 s), `moderation-verify.synthetic.test.ts` (24.0 s) and
+  `launch-config.synthetic.test.ts` (14.7 s). Each process start costs 0.8 to 1.0 s here.
+- `packages/integration/test/scope-rate-contract.synthetic.test.ts`: 103.1 s of CPU, of which 78 s go to one test that builds a new server for each route.
+
+These are costs, not measured savings. A saving can only be measured once a file is changed. The change must keep every case, assertion and
+verdict.
+
+## Not changed
+
+- `docs/ci.md` (lines 107 to 115) says that `npm test` passes `--test-concurrency=4`, and that is still true.
+- No test, budget, threshold, sample count or timeout changed, and no file under `.github/` changed either.
