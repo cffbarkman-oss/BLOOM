@@ -74,9 +74,9 @@ The "2026-12-09" column is the sheet in `res-evm-data-costs`. The "2026-12-15" c
 | --- | --- | --- |
 | CoinGecko | API Terms "Latest Version: 5 Sept 2025". Products that incorporate the API may be charged for; access may not be sold, rented, leased, sub-licensed, re-distributed or syndicated; attribution is required | coingecko.com/en/api_terms |
 | Etherscan | "Last updated: 1 October 2026" (unchanged) | etherscan.io/apiterms |
-| QuickNode | Last updated 1 Dec 2025 (unchanged from 2026-12-09) | QuickNode terms page; its URL is in neither report (**unverified**) |
-| dRPC | Last updated 14 Jan 2025 (unchanged from 2026-12-09) | dRPC terms page; its URL is in neither report (**unverified**) |
-| Birdeye | Wings Lab terms, last updated 11 Apr 2025 (unchanged from 2026-12-09) | Birdeye terms page; its URL is in neither report (**unverified**) |
+| QuickNode | Last updated 1 Dec 2025 (unchanged from 2026-12-09) | quicknode.com/terms (read 2026-12-09; the 2026-12-15 report lists it as unchanged) |
+| dRPC | Last updated 14 Jan 2025 (unchanged from 2026-12-09) | drpc.org/terms-of-use (read 2026-12-09; the 2026-12-15 report lists it as unchanged) |
+| Birdeye | Wings Lab terms, last updated 11 Apr 2025 (unchanged from 2026-12-09) | data.birdeye.so/docs/resources/terms.md (read 2026-12-09; the 2026-12-15 report lists it as unchanged) |
 | DexScreener | Last updated 18 Aug 2023 (unchanged from 2026-12-09) | DexScreener API terms; its URL is in neither report (**unverified**) |
 | Alchemy | **unverified**: the legal hub renders no clause text to `curl` | legal.alchemy.com |
 | Chainstack | **unverified**: the legal hub renders no clause text to `curl` | chainstack.com/legal/ |
