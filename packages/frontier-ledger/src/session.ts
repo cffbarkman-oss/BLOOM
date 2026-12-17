@@ -8,6 +8,7 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import type { AssetIdentity, ClaimRequest, FundClass, SplitDirection } from "@bark/ledger";
 import { check, compare, exact, minus, plus, scale, type Exact } from "./exact.js";
 import { DAY, holderWeights, order, type History } from "./holders.js";
+import { checkCreatorLeg, checkFeeSheets, type NonTradeEarning, type ReviewedFeeSheet, type TradeEarning } from "./trade-earning.js";
 
 export type Direction = SplitDirection & {
   readonly purpose: "creator" | "holder-pool" | "charity-held";
@@ -41,6 +42,8 @@ export interface Policy {
   readonly versions: readonly Version[];
   readonly thresholdCents: bigint;
   readonly noticeSeconds: bigint;
+  /** Reviewed fee sheets by trade time. A trade earning's creator leg is checked against the sheet in force then. */
+  readonly feeSheets: readonly ReviewedFeeSheet[];
   readonly periodSeconds?: bigint;
   readonly replacementNoticeSeconds?: bigint;
   /** A separately approved aggregate fee-payer budget in this session's asset and vault. */
@@ -102,6 +105,8 @@ export interface Price {
 }
 export interface Lot {
   source: string; version: string; occurred: bigint; instruction: string; purpose: Direction["purpose"] | "holder" | "pending";
+  /** Which entry point booked the source earning: `accrue` (a witnessed trade leg) or `accrueNonTradeEarning`. */
+  kind: "trade" | "non-trade";
   earned: Exact; remaining: Exact; locked: Exact;
 }
 type Bucket = "available" | "reserved" | "referral" | "external";
@@ -149,6 +154,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     p.asset.chain === "synthetic-localnet" && p.asset.assetId && p.asset.assetId !== p.holderMint &&
     Number.isInteger(p.asset.decimals) && p.asset.decimals >= 0 && p.asset.decimals <= 255 &&
     typeof p.thresholdCents === "bigint" && p.thresholdCents >= 0n && typeof p.noticeSeconds === "bigint" && p.noticeSeconds > 0n && p.versions[0]?.effective === 0n, "invalid simulation policy");
+  checkFeeSheets(p.feeSheets);
   const duration = p.periodSeconds === undefined ? DAY : p.periodSeconds;
   check(typeof duration === "bigint" && duration > 0n, "invalid period length");
   const budget = p.operatingBudget;
@@ -197,8 +203,9 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     check(e.project === p.project && sameAsset(e.asset, p.asset), "effect scope mismatch");
     return { duplicate: old !== undefined, commit: () => effects.set(e.effectId, payload) };
   }
-  function lot(source: string, version: string, occurred: bigint, instruction: string, purpose: Lot["purpose"], amount: Exact) {
-    if (amount.numerator) lots.push({ source, version, occurred, instruction, purpose, earned: amount, remaining: amount, locked: exact(0n) });
+  function lot(source: string, version: string, occurred: bigint, instruction: string, purpose: Lot["purpose"], amount: Exact,
+    kind: Lot["kind"]) {
+    if (amount.numerator) lots.push({ source, version, occurred, instruction, purpose, kind, earned: amount, remaining: amount, locked: exact(0n) });
   }
   function move(id: string, fundClass: FundClass, from: Bucket, to: Bucket, units: bigint) {
     if (units > 0n) journal.push({ id, fundClass, asset: p.asset, from, to, units });
@@ -208,10 +215,23 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     return journal.filter(m => m.fundClass === fundClass).reduce((n, m) =>
       n + (m.to === bucket ? m.units : 0n) - (m.from === bucket ? m.units : 0n), 0n);
   }
-  function accrue(e: Earning) {
-    const event = inspect("earning", e);
+  /** A trade leg is refused unless its creator-leg witness matches the reviewed sheet in force (rev12-w-010). */
+  function accrue(e: TradeEarning) {
+    book("earning", e, "trade");
+  }
+  /** An exact non-trade amount, booked and reported under its own kind. A trade earning carries its witness
+   * and books only through accrue, so any witness is refused here before the effect is inspected. */
+  function accrueNonTradeEarning(e: NonTradeEarning) {
+    check(!("trade" in e), "trade earning on the non-trade path");
+    book("non-trade-earning", e, "non-trade");
+  }
+  function book(effect: "earning" | "non-trade-earning", e: Earning, kind: Lot["kind"]) {
+    // The effect kind is part of the stored payload: one physical effect never books under both kinds.
+    const event = inspect(effect, e);
     if (event.duplicate) return;
     check(!state.held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= clock.highWaterMark, "earning held");
+    // Before anything is recorded and outside the split fallback below, which would book a refusal as pending.
+    if (kind === "trade") checkCreatorLeg(e as TradeEarning, p.feeSheets);
     const value = exact(e.creator.numerator, e.creator.denominator);
     const version = versions.filter(v => v.effective <= e.occurrence).at(-1)!;
     const period = e.occurrence / duration * duration;
@@ -223,11 +243,11 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
         "unapproved creator");
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
-      lot(e.effectId, version.id, e.occurrence, version.id, "pending", value);
+      lot(e.effectId, version.id, e.occurrence, version.id, "pending", value, kind);
       event.commit();
       return;
     }
-    for (const a of allocations) lot(e.effectId, version.id, e.occurrence, a.direction.beneficiaryInstructionId, a.direction.purpose, a.amount);
+    for (const a of allocations) lot(e.effectId, version.id, e.occurrence, a.direction.beneficiaryInstructionId, a.direction.purpose, a.amount, kind);
     event.commit();
   }
   function collect(e: Collection) {
@@ -269,7 +289,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     });
     const pools = lots.filter(l => l.purpose === "holder-pool" && l.occurred >= history.start && l.occurred < history.end);
     if (sum) for (const pool of pools) {
-      for (const h of holders) lot(pool.source, pool.version, pool.occurred, h.instruction, h.purpose, scale(pool.remaining, h.w, sum));
+      for (const h of holders) lot(pool.source, pool.version, pool.occurred, h.instruction, h.purpose, scale(pool.remaining, h.w, sum), pool.kind);
       pool.remaining = exact(0n);
     }
     closes.set(history.start, digest);
@@ -517,7 +537,8 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
       });
     }
     return Object.freeze({
-      accrue: observed("observer", accrue), collect: observed("observer", collect),
+      accrue: observed("observer", accrue), accrueNonTradeEarning: observed("observer", accrueNonTradeEarning),
+      collect: observed("observer", collect),
       close: allowed("period-verifier", close), reserve: allowed("reservation", reserve),
       reserveBatch: allowed("reservation", reserveBatch), handoff: allowed("dispatcher", handoff),
       settle: observed("reconciler", settle), release: observed("reconciler", release),
@@ -546,7 +567,8 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   }
   return {
     forActor,
-    accrue: timed(accrue), collect: timed(collect), close: timed(close), canClaim: timed(canClaim),
+    accrue: timed(accrue), accrueNonTradeEarning: timed(accrueNonTradeEarning),
+    collect: timed(collect), close: timed(close), canClaim: timed(canClaim),
     reserve: timed(reserve), reserveBatch: timed(reserveBatch), handoff: timed(handoff),
     settle: timed(settle), release: timed(release), reserveExpenses: timed(reserveExpenses),
     recordExpense: timed(recordExpense), balance: timed(balance), snapshot: timed(snapshot)
