@@ -1223,6 +1223,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `validateCatalogues` |
 | [packages/i18n/src/format.ts](../../packages/i18n/src/format.ts) | `BigInt` |
 | [packages/i18n/src/message.ts](../../packages/i18n/src/message.ts) | `JSON.stringify`, `parse` |
+| [packages/indexer/src/checkpoint.ts](../../packages/indexer/src/checkpoint.ts) | `JSON.parse`, `JSON.stringify`, `decodeCheckpoint`, `encodeCheckpoint` |
 | [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode` |
 | [packages/labels/src/labels.ts](../../packages/labels/src/labels.ts) | `validateLabel` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
