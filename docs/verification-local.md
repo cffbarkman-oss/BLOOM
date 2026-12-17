@@ -120,11 +120,15 @@ Before you start:
 - The gate commands in the copy read the checkout's Git history, so the
   [base ref](#history-and-base-ref) must be present, as for `npm run check`.
   No violation is planted in the checkout itself.
-- Each command gets a minimal environment and an empty home directory inside
-  the copy's temporary directory. `PATH`, `BARK_BASE_REF`,
+- Each command gets a minimal environment, and `HOME` is a directory
+  inside the copy's temporary directory. `PATH`, `BARK_BASE_REF`,
   `BARK_COMMIT_SCOPE_BASE` and `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` are
   passed on. Live RPC, localnet and other extended-run settings are not
-  passed, and neither is `NODE_OPTIONS`.
+  passed, and neither is `NODE_OPTIONS`. The home starts with one file, an
+  `.npmrc` with `update-notifier=false`, which npm reads in place of your
+  own `~/.npmrc`. So the `npm test` and `npm run test:system` commands of
+  the `unit tests` and `system tests` cases make no update check against
+  the npm registry.
 - The copies go to the system temporary directory, one at a time, and each is
   removed when its case ends. A killed run can leave a
   `bark-gate-mutation.synthetic.*` directory there; delete it.
