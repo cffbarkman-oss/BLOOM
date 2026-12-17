@@ -1284,7 +1284,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpfun/src/curve.ts](../../packages/pumpfun/src/curve.ts) | `BigInt` |
 | [packages/pumpfun/src/decode-transaction.ts](../../packages/pumpfun/src/decode-transaction.ts) | `Buffer.from`, `decodePumpfunTransaction`, `decodePumpfunTransactionDetailed` |
 | [packages/pumpfun/src/derive.ts](../../packages/pumpfun/src/derive.ts) | `TextEncoder` |
-| [packages/pumpfun/src/events.ts](../../packages/pumpfun/src/events.ts) | `.decode`, `TextDecoder`, `decode`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePumpEvent`, `decodeTradeEvent` |
+| [packages/pumpfun/src/events.ts](../../packages/pumpfun/src/events.ts) | `.decode`, `TextDecoder`, `decode`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePostCompleteBuyEvent`, `decodePumpEvent`, `decodeTradeEvent` |
 | [packages/pumpfun/src/launch.ts](../../packages/pumpfun/src/launch.ts) | `validateLaunchParams` |
 | [packages/pumpfun/src/parse.ts](../../packages/pumpfun/src/parse.ts) | `Buffer.from`, `Number.parseInt`, `decodeBase64`, `parsePumpLogs`, `parsePumpTransaction` |
 | [packages/pumpfun/src/programs.ts](../../packages/pumpfun/src/programs.ts) | `Number.parseInt` |

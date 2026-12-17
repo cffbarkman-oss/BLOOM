@@ -16,7 +16,7 @@
 
 import { detectTransactionVersion, programDataLines, type PublicKey, type TransactionVersion } from "@bark/solana";
 import { deriveBondingCurveAddress } from "./derive.js";
-import { decodePumpEvent } from "./events.js";
+import { decodePumpEvent, type PostCompleteBuyEvent } from "./events.js";
 import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import { toIndexableTrade, type IndexableTrade } from "./index-trades.js";
 
@@ -36,6 +36,13 @@ export interface RpcTransactionLike {
 
 export interface DecodeResult {
   trades: IndexableTrade[];
+  /**
+   * The decoded pool part of each buy that completed its curve (PostCompleteBuyEvent), listed in log
+   * order. The TradeEvent of such a buy, in `trades`, covers only the curve part; the buyer's total
+   * is both parts together. Kept apart from `trades`: never priced here, and never a trade for `reason`.
+   * How the indexer records it is a later decision (res-pump-effective-reserves F2).
+   */
+  postCompleteBuys: PostCompleteBuyEvent[];
   /** Program data lines that were not decodable, e.g. truncated by the RPC. */
   unreadable: number;
   /** Data lines outside an established accepted program invocation. */
@@ -43,7 +50,7 @@ export interface DecodeResult {
   /** Recognised events that could not be priced, e.g. a trade that moved nothing. */
   unpriceable: number;
   /**
-   * Accepted-program events of any kind (trade, create, complete) with bytes past the layout this
+   * Accepted-program events of any kind (trade, create, complete or postComplete) with bytes past the layout this
    * decoder knows ("extended-unknown"), priced or not. The venue program has probably changed (owner
    * pick A8): the indexer counts this and pauses the venue on the mainnet path. In the shape the
    * indexer's `DecodeOutcome.extendedUnknown` takes; this decoder reads logs, never accounts.
@@ -82,6 +89,7 @@ export function decodePumpfunTransaction(transaction: RpcTransactionLike): Index
 export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike): DecodeResult {
   const result: DecodeResult = {
     trades: [],
+    postCompleteBuys: [],
     unreadable: 0,
     unattributed: 0,
     unpriceable: 0,
@@ -141,6 +149,10 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
     try {
       const decoded = decodePumpEvent(bytes);
       if (decoded.kind !== "unknown" && decoded.event.layout === "extended-unknown") result.extendedUnknown.events += 1;
+      if (decoded.kind === "postComplete") {
+        result.postCompleteBuys.push(decoded.event);
+        continue;
+      }
       if (decoded.kind !== "trade") continue;
       let trade: IndexableTrade;
       try {
