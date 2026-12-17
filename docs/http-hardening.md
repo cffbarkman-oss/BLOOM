@@ -80,12 +80,17 @@ admitted only for an exact configured origin, a valid concrete path,
 a matching requested method, no framed body, and a list containing only
 supported request-header names: `Authorization`, `Content-Type`,
 `Idempotency-Key` (case-insensitive). A successful preflight returns a
-bodyless 204 with the requested method and allowed header names, and
-`Cache-Control: no-store`. Unknown paths, unmatched methods and refused
-preflights return 404, 405 or 403 respectively, subject to transport and quota
-admission. No denied preflight emits a method/header grant. A successful
-preflight does not establish identity or guarantee that the actual request
-will pass authentication, route policy or owner gates.
+bodyless 204 with the requested method and allowed header names,
+`Cache-Control: no-store` and a fixed `Access-Control-Max-Age: 600`
+(`LIMIT_POLICY_V1.preflightMaxAgeSeconds`), so a browser reuses the grant
+for ten minutes. Only an admitted 204 carries `Access-Control-Max-Age`;
+refusals and 429 responses never do, and a handler cannot set it because
+`writeHead` drops every handler-supplied `Access-Control-*` header. Unknown
+paths, unmatched methods and refused preflights return 404, 405 or 403
+respectively, subject to transport and quota admission. No denied preflight
+emits a method/header grant. A successful preflight does not establish
+identity or guarantee that the actual request will pass authentication,
+route policy or owner gates.
 
 ## Transport limits
 
@@ -129,10 +134,55 @@ cancellation of an injected port or proof that an operation did not happen.
 
 S116 reuses the [wave-3 rate-limit service](rate-limits.md): the
 process-wide 6,000-per-minute safety ceiling, the 120-per-minute unmatched
-budget for wrong methods, unknown routes, preflights and early declared
-body/expectation rejections, and existing caller/route quotas. Admitted
-specialized adapters retain their existing verified-credential, principal
-and anonymous quota selection. A transport refusal is not a new quota
+budget for wrong methods, unknown routes, `OPTIONS` requests that are not
+preflights and early declared body/expectation rejections, and existing
+caller/route quotas.
+
+CORS preflights have their own quota (queue item `s116-preflight-quota`,
+finding N4 of the 15 Dec independent review). Before this, every preflight
+shared the process-wide unmatched bucket, so one client sending 120 junk
+requests a minute made the preflight of every browser return 429. Now:
+
+- A request is a preflight for quota purposes when it is `OPTIONS` with
+  exactly one `Origin` and exactly one `Access-Control-Request-Method`.
+  Missing or repeated values keep it on the unmatched budget.
+- Each preflight spends a per-peer window under the route key
+  `<preflight>`, 120 per 60 seconds (`LIMIT_POLICY_V1.preflight`), the same
+  `ip-hash` bucket shape as an `ipRoutes` entry. Junk traffic never spends
+  it, and a preflight never spends the unmatched budget either.
+- The peer is the host's `rateLimits.ipHash` digest of the transport
+  address when the host supplies one; a host may then tune the window as
+  `rateLimits.ipRoutes["<preflight>"]`. Without a host hash, the limiter
+  uses an HMAC-SHA-256 of the transport address under a random key made
+  per limiter and never exported. Such digests cannot be joined across
+  processes, restarts or other data. Forwarding headers are never read.
+- A request with no peer identity (no transport address, or a host hash
+  that fails) shares one window of the same size. A failing host hash
+  never falls back to the raw address.
+- An admitted preflight then also spends the anonymous process-wide share
+  (the 6,000-per-minute ceiling). A preflight refused by its own window
+  spends no shared bucket.
+- Oversized-body and `Expect` preflights still get 413 and 417 before any
+  adapter runs; they spend the preflight window, not the unmatched one.
+- Abuse observations of preflights use the route `<preflight>` and carry
+  only the host digest.
+
+Without a host hash, the default key groups an IPv6 peer by its /64 prefix,
+and maps an IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) to its IPv4
+address. Different spellings of one address, and IPv6 zone ids, do not
+make new peers.
+
+Limits: a client with many IPv4 addresses or many IPv6 /64 prefixes gets one
+window per address or prefix, bounded only by the anonymous ceiling. Each
+such peer is one `<preflight>` bucket in the limiter's store, kept until the
+store prunes it once per 60-second window, so the bucket count grows with the
+number of distinct peers seen in a window. A refused peer keeps its bucket.
+With a host `FileBucketStore`, every preflight rewrites the whole snapshot,
+which holds all of those buckets. Behind a proxy, a host sees only the proxy
+address, so it should supply its own `ipHash`.
+
+Admitted specialized adapters retain their existing verified-credential,
+principal and anonymous quota selection. A transport refusal is not a new quota
 namespace. Standard 429 responses retain the quota and Retry-After headers.
 Failures at the HTTP parser before a trustworthy request exists cannot be
 attributed to a route or principal and do not enter application quota
