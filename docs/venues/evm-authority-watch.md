@@ -39,7 +39,14 @@ import.
   pause power (section 6.3); a draft Aerodrome baseline for the Safe and the
   four factories (section 8.3a); and the Clanker v5 rule that tax-policy
   drift is read from the `taxPolicy()` content, never from `configVersion`
-  alone (section 8.3b). Test 37 and the section 10 rows cover both.
+  alone (section 8.3b). Test 37 and the section 10 rows cover both. Updated
+  on 2026-12-17 by queue item `spec-fourmeme-taxtoken-reads` for findings C2
+  and C3 of `reports/2026-12-15/res-evm-goplus-tax-conduct.md` (the GoPlus
+  tax and conduct report): the Four.meme TaxToken9 template implementation,
+  a graduation assertion for tax tokens that holds a token-scope halt until
+  reviewed, the tokens' unpublished admin surface, the `_mode` caveat and
+  the claim-blacklist gap (section 8.1, "TaxToken9 tokens"). Sections 7.2,
+  7.4 and 10, test 38 and the appendix carry them as well.
 - **Companion spec:** `docs/venues/evm-read-adapters.md`, merged as PR #60
   (`c61a1bd0`). Type names below are taken from that spec.
 - **Review:** CRITICAL spec (authority), two reviewers. Same-model review only.
@@ -498,7 +505,7 @@ Each watch item carries one class, fixed in the baseline:
 | Class | Effect |
 | --- | --- |
 | `pause` | A mismatch at a finalized block pauses the venue on that chain. The pause **latches**: it clears only through a merged baseline PR (section 5.2), even if the value later returns to the baseline. Text: "unavailable: venue program changed" (A8). Each `pause` item also has a pause kind, `upgrade` or `authority` (D1 of 9 Dec evening, section 4.8), which decides whether display reads continue while the venue is paused. |
-| `halt` | A halt or pause flag set by the venue, always read directly (rules below). Each `halt` item has a scope (`haltScope`, section 7.1): the venue, one creator id, one quote asset, or one token. While the flag is set, that scope is `unavailable` with reason `venue-halted`: the venue, every token of the creator id, every token of the quote asset, or the token. It clears when a finalized sweep's direct read, at a block at or after the block that showed the halt (rules below), shows the flag cleared (for the venue scope, also with every `pause` item matching); no PR is needed, because no authority or code changed. |
+| `halt` | A halt or pause flag set by the venue, always read directly (rules below). Each `halt` item has a scope (`haltScope`, section 7.1): the venue, one creator id, one quote asset, or one token. While the flag is set, that scope is `unavailable` with reason `venue-halted`: the venue, every token of the creator id, every token of the quote asset, or the token. It clears when a finalized sweep's direct read, at a block at or after the block that showed the halt (rules below), shows the flag cleared (for the venue scope, also with every `pause` item matching); no PR is needed, because no authority or code changed. One token-scope exception: the Four.meme TaxToken9 graduation assertion (section 8.1) is held until a reviewed baseline PR clears it, whatever later reads show. |
 | `flag` | The status stays `observed`. The change is shown next to the disclosure with its block and time, counted, and queued for review. A changed fee rate or recipient re-renders the fee disclosure (read adapters spec section 7). |
 | `resweep` | Starts a full sweep at the next finalized block. No user-visible effect by itself. |
 
@@ -1287,7 +1294,8 @@ complete finalized sweep that matches the baseline returns the venue to
 - Held halts, failed halt reads and graduating tokens are saved with the
   latch, each with the block that showed it (section 7.4). A restart does
   not clear them: they still end only under the block-order rule of
-  section 4.1. If that saved state is lost, the watcher starts with none,
+  section 4.1, or, for the TaxToken9 graduation assertion, only through a
+  reviewed baseline PR (section 8.1). If that saved state is lost, the watcher starts with none,
   and the fresh reads of every quote (section 4.4) and the next sweeps set
   them again.
 
@@ -1779,6 +1787,11 @@ interface AuthorityBaseline {
   readonly tokenCodeTemplates: readonly Hex[];      // keccak256 runtime code hashes a venue token may have (section 8.1)
   readonly tokenAdmins: readonly EvmAddress[] | null; // section 8.4: a token's owner() must be one of these, else that token
                                                     // has an authority pause; null for a venue without per-token owners
+  readonly taxTokenTemplates: readonly Hex[];       // section 8.1 (TaxToken9): the tokenCodeTemplates entries whose tokens get the
+                                                    // graduation assertion; the loader refuses an entry that is not in
+                                                    // tokenCodeTemplates, and a non-empty list while lifecycle.graduationAssertion is null
+  readonly reviewedTokenStates: readonly ReviewedTokenState[]; // section 8.1: tax tokens whose held assertion halt a
+                                                    // reviewed baseline PR cleared, with the values that review saw
   readonly implementationSources: readonly {        // section 4.8 (Virtuals map VA-08): one per implementation, token
     readonly address: EvmAddress;                   // template and listed non-proxy contract with a code-hash item
     readonly source: "exact-match" | "partial-match" | "none" | "not-checked";
@@ -1806,6 +1819,25 @@ interface TokenLifecycleReads {        // section 8.1 (L7): the direct reads tha
   readonly pairSelector: Hex;          // getPair(address,address); a zero or unread pair is "unavailable", never "no pair"
   readonly fundedPool: LifecycleRead | null; // the read that shows which pool the graduation funded; null until it is
                                        // named: then no token is reported "graduated" (section 8.1)
+  readonly graduationAssertion: GraduationAssertionReads | null; // section 8.1 (TaxToken9); null for a venue without
+                                       // tax-token templates
+}
+
+interface GraduationAssertionReads {   // section 8.1 (TaxToken9): read on the token, at the block of every read that
+                                       // reports a tax token "graduated"; each a "token-own-call", selector re-derived
+                                       // from the pinned template bytecode by the baseline PR (signature-database names)
+  readonly owner: WatchRead;           // owner(), expected the zero address
+  readonly mode: WatchRead;            // _mode(), expected 0
+  readonly migratedPools: WatchRead;   // migratedPools(address), arg { fromTokenRead: "graduatedPair" }, expected true
+}
+
+interface ReviewedTokenState {         // section 8.1: added only by a reviewed baseline PR; clears that token's held
+  readonly token: EvmAddress;          // assertion halt while every later read equals these values
+  readonly pair: EvmAddress;
+  readonly owner: EvmAddress;
+  readonly mode: bigint;
+  readonly migratedPool: boolean;
+  readonly readAt: BlockRef;           // the finalized read the review used
 }
 
 interface RebaselineRecord {           // section 5.2 steps 1 to 4 (L2; D1 of 9 Dec evening)
@@ -1953,6 +1985,8 @@ interface ScopedHalt {                 // section 4.1: a creator-id, quote-asset
   readonly itemId: string;
   readonly seenAt: BlockRef;           // the latest direct read that showed it. Only a finalized sweep's direct read clears
                                        // it, and only at a block number at or above this one (section 4.1)
+  readonly clears: "direct-read" | "baseline-pr"; // "baseline-pr" only for the TaxToken9 graduation assertion (section 8.1):
+                                       // no read clears it, only a reviewed baseline PR's reviewedTokenStates entry
 }
 
 type TokenLifecycle = "curve" | "graduating" | "graduated"; // section 8.1 (L7), from direct reads at one block
@@ -2070,7 +2104,9 @@ the Safe history's SN5 and SN6, by Money 3 (A) of 10 Dec (direct halt
 reads), by the log-source report's L5 (the operator set) and L7 (the
 graduating state), and by rev-night-61's L4 and L7 and the fix5 round-1
 review (the trade gate's vault slots and its revert read, WHITE_LIST's
-contents, the fee-recipient Safe's modules and guard). Values are not
+contents, the fee-recipient Safe's modules and guard), and by the GoPlus tax
+and conduct report's C2 and C3 (`reports/2026-12-15/res-evm-goplus-tax-conduct.md`;
+"TaxToken9 tokens", below). Values are not
 repeated here; they enter only through the first
 baseline PR (section 5.2). Contracts: TokenManager V1 `0xEC4549ca…bFbC`,
 TokenManager2 `0x5c952063…762b`, Helper3 `0xF251F83e…6034`, TRADING_FEES `0x293ef544…a310`,
@@ -2156,6 +2192,13 @@ behaviour, it says so:
   bytecode reading). The review's rule that Bark never routes through
   `930cc050` until it is decoded belongs to the later trade path, not to
   this watcher.
+- **TaxToken9 template implementation**
+  `0x7330d8865f4b6800b72bdd73e2007833a5d45c94` (18,002 bytes; a
+  bytecode reading, not source verification; GoPlus tax and conduct report,
+  section 2.1). It is the EIP-1167 target of every type-9 tax token sampled.
+  No report has read whether it has a path that changes its own code. So
+  its code hash is pinned like the code hashes of the TM2 libraries (table below). "TaxToken9 tokens",
+  below, gives its per-token surface.
 
 Two more Safe-owned, upgraded proxies sit next to the trade path (SN5).
 Etherscan lists both as ERC1967 proxies; their implementations, owners and
@@ -2205,6 +2248,8 @@ watched value changes.
 | SN5 proxies `0x7043…3a17` and `0x1956…cfe7` (each "role unverified"): implementation, admin and beacon slots; code hash of proxy and implementation; `owner()`; `hasRole(OPERATOR, 0x5c2356f0…5e2a)` (role id pinned by the baseline PR) | pause (slots and code hashes with the kinds of section 4.2; `owner()` and the role: authority) | SN5: Safe-owned and upgraded next to the trade path; Safe transactions #169 and #128 granted the role |
 | `0x7043…3a17` `signer()` | flag (`flagWhen: "differs-or-zero"`) | SN5, SN6 (#169 set it) |
 | Code hash of TM2 libraries A, B, C and D, UniV3LPLocker and LP_LOCKER | pause (upgrade) | BC-P10 (BC3; not proxies, expected never to change); library D: bytecode review R4 (P-13) |
+| Code hash of the TaxToken9 template implementation `0x7330d886…5c94` | pause (upgrade) | GoPlus tax and conduct report C2 (section 2.1, a bytecode reading): every type-9 token delegates to it. The per-token code pin fixes only the target's address, not the target's own code. "TaxToken9 tokens", below |
+| TaxToken9 graduation assertion, on each tax token at every read that reports it `graduated`: `owner()`, `_mode()` and `migratedPools(pair)`, with `pair` the `graduatedPair` of the same read (`token-own-call`) | halt (scope: token; expected the zero address, 0 and true; held until a reviewed baseline PR, never cleared by a later read) | GoPlus tax and conduct report C2 (sections 1.3 and 2.1). "TaxToken9 tokens", below |
 | AddressSet `owner()` | pause (authority) | bytecode review R3 (P-12) |
 | AddressSet `size()` | halt while zero (`haltWhen: "zero"`, section 7.1) | bytecode review R3 (P-12): `size() == 0` reverts every buy, sell, `createToken`, `addLiquidity` and `migrate` (simulated) |
 | AddressSet `size()` changing to another non-zero value | flag | bytecode review R3 (set changes stay flags) |
@@ -2254,6 +2299,8 @@ the per-token contracts that TM2 keeps in the mapping at slot `0x16f`, set at
 what they are, who can change them and what their code is are all unread;
 the first baseline PR either pins their code as it pins token templates, or
 keeps this gap listed; rev-night-61 L4);
+for TaxToken9 tokens, what `postMigrate` does, what `_mode` 1 restricts and
+the claim blacklist (no getter found; "TaxToken9 tokens", below);
 and which direct read turns at `TradeStop`, and which read shows the pool a
 graduation funded, until the first baseline PR shows them (the graduating
 state, below).
@@ -2566,6 +2613,112 @@ adapters spec section 6.3), and the other venues of section 8.3 have no
 curve. A later venue whose tokens move from a curve to a pool gets its own
 lifecycle reads in its own baseline (`lifecycle`, section 7.2), under the
 venue-agnostic `token-graduating` reason of section 5.5.
+
+**TaxToken9 tokens (GoPlus tax and conduct report, findings C2 and C3:
+`reports/2026-12-15/res-evm-goplus-tax-conduct.md` sections 1.3, 2.1 and
+5).** Most new TM2 launches are type-9 tax tokens: 1,519 of the 1,549
+launches in the report's 15-hour window, and 169 of 174 in its sample of
+20,000 blocks. Everything below comes from a bytecode reading plus `eth_call`
+simulation at BNB block 139,419,999 (`finalized`), not from source
+verification. Function and event names are signature-database matches
+(openchain), except `setMode`, which the published TaxToken lite ABI has.
+Nothing was signed or sent.
+
+- **Template implementation (bytecode reading).** Each tax token sampled is
+  an EIP-1167 minimal proxy, and its
+  target is `0x7330d8865f4b6800b72bdd73e2007833a5d45c94`. A clone's runtime code
+  embeds its target's address, so the per-token code pin above
+  (`tokenCodeTemplates`, checked at quote time) already fixes which
+  implementation a token runs. A clone of any other target matches no
+  pinned template and is `venue-program-changed` for that token. The first
+  baseline PR pins the clone's code hash in `tokenCodeTemplates` and also
+  lists it in `taxTokenTemplates` (section 7.2). It adds the target to
+  `implementationSources` (section 4.8) and pins the target's own code hash
+  as a `pause` item of kind `upgrade` (table above), as for the TM2
+  libraries. A token's address suffix (`…ffff` for type 9 and `…4444` for
+  type 0 in the report's sample) is an observation. It never decides
+  whether a token is a tax token: only the matched code template decides that.
+- **Unpublished admin surface.** Who can call each function was checked by
+  `eth_call` with `from` set, on a graduated tax token (`owner()` zero) and
+  on a curve tax token (`owner()` TM2):
+
+  | Function or event | In the published lite ABI? | Curve token | Graduated token | Reading |
+  | --- | --- | --- | --- | --- |
+  | `setMode(uint256)`, with the getter `_mode()` | `setMode` yes; no mode event (no mode topic in the implementation) | TM2 succeeds; a random caller, SHARE_HOLDER_MANAGER and TOKEN_HELPER_5 each revert with "Ownable: caller is not the owner" | every tested caller reverts (Ownable), TM2 included | owner only, so TM2 on the curve |
+  | `setMigratedPool(address,bool)`, `setMigratedPools(address[],bool)`, with the getter `migratedPools(address)`; events `MigratedPoolUpdated(address,bool)` and `MigratedPoolsUpdated(address[],bool)` | no | TM2 succeeds | every tested caller reverts (Ownable) | owner only, so TM2 on the curve |
+  | `postMigrate()` | no | every tested caller reverts (empty reason) | TM2 succeeds; every other tested caller reverts "Not allowed" | TM2 only, and still callable after graduation. Its effect is **unverified** |
+  | `sendToken` (three arguments) and `swapForToken` (two arguments) | no | as on a graduated token | "Not allowed" for a random caller, TM2, SHARE_HOLDER_MANAGER, TOKEN_HELPER_5, charityHelper, the pair, the router and the founder; with `from` set to the token itself the guard passes | self-only |
+
+  TM2's code is pinned (its implementation and code-hash items above), so a
+  new TM2 path to these functions comes only with a TM2 change, which
+  already pauses the venue. Whether TM2's present code calls `setMode`,
+  `setMigratedPool(s)` or `postMigrate`, and when, is unread. The watcher
+  reads none of these events. It reads state directly (section 4.1), and an
+  empty log answer means nothing at all (section 3.1).
+- **Graduation assertion.** At every read that reports a tax token
+  `graduated` (the `graduated` row of "Graduating state", above), the same
+  check reads three values on the token, at the same block, by
+  `token-own-call` (section 7.1): `owner()`, `_mode()` and
+  `migratedPools(pair)`, where `pair` is the `graduatedPair` of that read.
+  The first such read is the one that first shows the token graduated, which
+  is the read the report's C2 asks for. Every later read that reports the same token
+  `graduated` repeats it. So a later change, for example one made through
+  `postMigrate`, is seen by the next such read.
+  - Expected: `owner()` is the zero address, `_mode()` is 0, and
+    `migratedPools(pair)` is true. The report read `owner()` zero on all 3
+    graduated Four.meme tokens it sampled (2 of them tax tokens) and TM2 on
+    all 169 curve tax tokens. It did not report `_mode()` or
+    `migratedPools(pair)` on a graduated token. So the first baseline PR
+    confirms both on a recorded graduation. If they differ, every graduated
+    tax token halts under the next rule until a reviewed change of this
+    section.
+  - Any other value, a revert, or an answer that does not decode as one
+    word of the getter's type halts that token: class `halt`, scope token,
+    reason `venue-halted`. Nothing is quoted, routed or previewed for it,
+    through the pair or anywhere else. Display reads continue with the
+    status, and the venue and the other tokens stay as they were. It is a
+    halt, not a pause, because the token's code still matches its template,
+    so no code and no venue authority changed (section 4.1).
+  - **Held until reviewed.** Unlike the other halts of section 4.1, this one
+    does not clear when a later read shows the expected values. A token
+    that once showed a live owner, a non-zero mode or an unmarked pair after
+    graduation needs a reviewer to say why. It clears only when a reviewed
+    baseline PR records the token in `reviewedTokenStates` (section 7.2),
+    with the values that the review saw. A later read that differs from those
+    recorded values halts the token again. The held halt is saved with the
+    latch (section 5.4). Because no read clears it, it is not re-read in
+    sweeps and its token takes no place in the swept set (section 5.3). If
+    the saved state is lost, the next read that reports the token
+    `graduated` reads the assertion again and holds the halt again.
+  - A failed read, or one from a host that is not a checked host, is
+    `unavailable` (`rpc-error`) for that token in that check. It never means
+    that the assertion holds, and the token is not handed to the pair in
+    that check. Nothing is held; the next read decides.
+  - Until the first baseline PR names the funded-pool read, no token is
+    reported `graduated` ("Graduating state", above). So no assertion is
+    read yet, and no tax token is handed to its pair yet.
+  - This rule changes no class and no pause kind outside the token scope,
+    and it adds no disclosure wording (Money 3 (A) of 10 Dec covers the
+    venue text, section 6.2).
+- **`_mode` 1 has no verified meaning (C3).** The Four.meme tax guide (section 3,
+  line 115 onward) says that mode 1 makes "all transfers revert". All 169 curve tax
+  tokens read `_mode()` as 1. Yet `eth_call` of `transfer` from 3 real
+  holders, to `0x…dEaD` and to TM2, succeeded on 2 tokens. So the meaning of
+  mode 1 on TaxToken9 is **unverified**. No user-facing text such as
+  "transfers restricted" is ever derived from the `_mode` value. A provider's
+  `transfer_pausable` value (GoPlus read "0") is neither confirmed nor
+  refuted by it. On a curve token `_mode` is no watch item. At graduation it
+  is only one part of the assertion above.
+- **Claim blacklist: a coverage gap.** The tax guide (line 347) says
+  "Blacklisted addresses cannot claim". The report found no getter for it
+  among the 81 selectors of the TaxToken9 dispatcher, all resolved by
+  openchain. Whether such a list exists on chain, and who can write it, are
+  **unverified**. It stays a listed coverage gap, `unknown` and never "no
+  blacklist", with no watch item until a read is named.
+
+The report's C1 changes nothing here. Four.meme's halt, whitelist and role
+levers are no Bark conduct ground. They are already the `halt`, `pause`
+(authority) and `flag` items above, each read directly.
 
 TM1 curve tokens: TM1's operator-or-owner `a34aa3d2` ("per-token state change
 plus calls", `res-fourmeme-impl-bytecode` Q2; its selector equals that of
@@ -3819,6 +3972,47 @@ a transaction to any public network.
         is shown. An empty log answer never stands in for a content read.
     (j) Clanker: a reverting or short `taxPolicy()` answer makes the sweep
         incomplete (section 5.4) and is never reported as "unchanged".
+38. **TaxToken9 tokens (section 8.1; GoPlus tax and conduct report C2 and
+    C3, findings of the GoPlus report).** A fixture Four.meme baseline names every lifecycle read, including
+    the funded-pool read, and the three assertion reads. It pins one
+    clone template hash in both `tokenCodeTemplates` and
+    `taxTokenTemplates`. Chain data is a stub graduation as in test 33 (c).
+    (a) At the finalized block that reports `graduated`, `owner()` is zero,
+        `_mode()` is 0 and `migratedPools(pair)` is true: the token is
+        handed to its pair, and no halt is set. The recorded calls show the
+        three reads at that block, with the pair from the same read.
+    (b) Each of these, alone, at that block halts that token
+        (`venue-halted`, scope token): `owner()` is TM2; `_mode()` is 1;
+        `migratedPools(pair)` is false; one getter reverts; one answer is
+        two words long. Quotes, routing and previews of that token are
+        refused, its display reads continue, nothing latches, and the venue
+        and other tokens stay `observed`. A quote-time check at a final
+        block sets the same halt.
+    (c) Held: after (b), a finalized sweep at a later block reads the
+        expected values, yet the token stays halted (`clears`
+        is `"baseline-pr"`). A fixture baseline whose `reviewedTokenStates`
+        records that token with the values read in (b) clears it. A later read
+        that differs from those recorded values halts the token again.
+    (d) A failed assertion read, or one from a host that is not a checked
+        host: `rpc-error` for that token in that check. The token is not
+        handed to the pair, and no halt is held.
+    (e) A token whose code matches a template outside `taxTokenTemplates`
+        gets no assertion reads, and the recorded calls show none. A clone of
+        another target matches no template, so that token
+        is `venue-program-changed`. A token whose address ends in `…ffff`, but whose code matches
+        no tax template, is never handled as a tax token here.
+    (f) The template implementation's code hash changes: a `pause` of kind
+        `upgrade`.
+    (g) Restart with the saved state lost: the next quote-time check at a
+        final block that reports the token `graduated` reads the assertion
+        and holds the halt again.
+    (h) A curve tax token whose `_mode()` reads 1 renders no user-facing
+        text about restricted or paused transfers.
+    (i) With the funded-pool read unnamed, no tax token is reported
+        `graduated`, and the recorded calls hold no assertion read.
+    (j) The loader refuses a baseline with a `taxTokenTemplates` entry
+        missing from `tokenCodeTemplates`, and one whose `taxTokenTemplates`
+        is non-empty while `lifecycle.graduationAssertion` is null.
 
 ## 10. Dependencies and open points
 
@@ -3835,6 +4029,7 @@ a transaction to any public network.
 | `res-evm-free-log-sources` (P9; `reports/2026-12-09/res-evm-free-log-sources.md`) | Upgrade, ownership and role history; non-enumerable role holders (FM4); the P-8 decode source (section 4.6); the graduating state (section 8.1) | Report done 2026-12-09. Four of its findings are applied here, each cited with its report section where it is applied: L1 (sections A1, A2, C and D: empty answers outside a host's window) in sections 3.1 and 5.3, the `LogBounds` of section 7.2 and test 31; L2 (sections B and D: about two upgrades a month need a bounded re-baseline) in sections 4.7 and 5.2 (steps 1 to 5), section 7.2 and test 18; L5 (sections B and D: operator `0x5c2356f07a88580827a23e88433f857bdfaf5e2a`) in sections 6.2 and 8.1 ("Operator set") and test 29 (r); L7 (sections C and D: graduation is two events in two transactions) in sections 2.1, 4.5, 5.3, 5.5, 7.2, 7.4, 7.5 and 8.1 ("Graduating state") and test 33. Its L4 (the archive data came from hosts whose terms are unverified) is one reason the host terms rule of section 3.1 holds every host at `research-only` until legal confirms it (B9). Its L3 (no free keyless BSC endpoint serves full-history logs at a usable range; live tailing and an own event store instead) and L6 (public limits are unstable; a pool of endpoints with health checks) belong to the read-layer item the report proposes; here they change nothing beyond the measured bounds, the canary and the checked hosts of section 3.1. Its L8 to L12 add no rule here. A log source is not yet qualified for the watcher, so the history items stay coverage gaps, every Safe nonce step pauses, and a tail of role events stays out of scope (section 2). |
 | P-8 decode source (Safe `SafeMultiSigTransaction` logs; the Safe Transaction Service only as a supplement) | Section 4.6 | Pending qualification; no host added to the URL allowlist by this spec. A log host also needs measured log bounds and a canary, and a terms record (section 3.1). The Safe Transaction Service can never decode a step on its own: at most it supplements the logs (section 4.6; the fix4b round-1 review). |
 | TM2 per-token status getter or slot; TM1 per-token status read; how TM2 derives a token's creator id, and the creator ids in use; the lifecycle reads of the graduating state, the funded-pool read among them; the trade gate's revert read and the ERC20 quote assets in use (section 8.1) | Any executable preview for a Four.meme curve token; the direct creator-id halt reads; the hand-over of a graduated token to its pair; any executable preview for an ERC20-quoted curve token | Unverified. The first baseline PR names TM2's getter or slot, from the pinned bytecode or by a state-override simulation, or lists it as a coverage gap; until it is named, no TM2 curve token gets an executable preview. TM1's per-token setter `a34aa3d2` is unread; no TM1 curve token gets an executable preview until a TM1 status read is named. The first baseline PR also names the creator-id derivation (library B, bytecode review 2 N1) and pins the ids in use; a token whose creator id cannot be derived or is not pinned gets no quote. For the graduating state (L7), no report shows which direct read turns at `TradeStop`, that `liquidityAdded` turns in the transaction that emits `LiquidityAdded`, or which read shows the pool a graduation funded: the first baseline PR shows all three and names the reads in the baseline's `lifecycle` record, or lists the gaps; with the first gap listed no TM2 curve token gets an executable preview, and with the funded-pool gap listed no token is reported graduated. For the trade gate (the fix5 round-1 review), the first baseline PR pins the `9c7de05e(quote)` read with `from` set to TM2 and the ERC20 quote assets in use; until then no ERC20-quoted curve token gets an executable preview. |
+| TaxToken9 per-token reads (section 8.1, "TaxToken9 tokens"; `reports/2026-12-15/res-evm-goplus-tax-conduct.md` C2 and C3) | The graduation assertion; handing a graduated tax token to its pair | For the first baseline PR. It pins the clone template in `tokenCodeTemplates` and in `taxTokenTemplates`, and it pins the target's code hash. It re-derives the three getters from the pinned template bytecode. It confirms the expected `_mode()` and `migratedPools(pair)` values on a recorded graduation, because the report did not read them on a graduated token; if they differ, every graduated tax token halts until a reviewed change of section 8.1. What `postMigrate` does, what `_mode` 1 restricts, and whether a claim blacklist exists stay unverified and listed as coverage gaps. |
 | Full addresses of the SN5 proxies `0x7043…3a17` and `0x1956…cfe7` (section 8.1) | Their watch items | The Safe history gives only short forms. The first baseline PR reads them read-only from Safe transactions #80, #128 and #169; never completed by guessing. |
 | OpenFour authority probe (upgrade and withdraw simulations; Tools, ZapRouter and vault addresses; through code hashes, the published interfaces and simulation only, rev-night-61 M3) | The OpenFour baseline and disclosure (sections 6.2b, 8.2) | Not queued. |
 | rev-night-61 M3: OpenFour's AGENTS.md line 31 forbids the bytecode reading this spec required for OpenFour | The OpenFour baseline, its re-baselines, tests 18 and 24 (l) | Settled 10 Dec ("Settled without you" in the doc "Bark owner decisions: 10 Dec"); legal question pending (BLOOM item `legal-03`, for the B9 pack). Interim rule applied (sections 4.6, 4.7, 5.2, 8.2): code hashes, the published interfaces and simulation only; OpenFour never in `plainUpgradeProxies`; a code-hash diff plus re-simulation instead of the selector diff. Only a reviewed change of this spec, after the legal answer, can relax it. |
@@ -3949,6 +4144,9 @@ closed by this document.
 | DV-07, DV-20 (Aerodrome fee manager; Clanker factory owner) | Base dossier | Sections 6.3, 8.3. DV-07's holder type is now read (AF-1 below); the keyholder identities stay unverified |
 | AF-1 (stale Aerodrome disclosure; the holder is a 3-of-7 Safe with no modules, no guard and no delay; two unstaked-fee modules not pinned) | Base follow-ups report, `reports/2026-12-15/res-evm-base-venue-followups.md` section 2.1 | Sections 6.3 (the Slipstream and v2 lines, holder facts), 8.3a (Safe, factory-role and module items), 10 (Q-AE1), test 37 (a) to (f) |
 | CK-2 (Clanker `configVersion` moved with no policy change) | Base follow-ups report, section 3 | Sections 8.3 and 8.3b (content compare, event as trigger, `configVersion` as resweep), test 37 (g) to (j) |
+| C1 (no Four.meme admin action is a Bark conduct ground; `halt` and the WHITE_LIST edits emit no event at all) | GoPlus tax and conduct report, `reports/2026-12-15/res-evm-goplus-tax-conduct.md` section 2.1 | No change: those levers are already `halt`, `pause` (authority) and `flag` items, and each is read directly (sections 4.1, 8.1) |
+| C2 (TaxToken9's per-token admin surface and graduation state are not watched) | GoPlus tax and conduct report, sections 2.1 and 5 | Sections 4.1 (the held token-scope exception), 5.4, 7.2 (`taxTokenTemplates`, `reviewedTokenStates`, `graduationAssertion`), 7.4 (`clears`), 8.1 ("TaxToken9 tokens": template implementation, unpublished surface, graduation assertion; two table rows; coverage gaps), 10, test 38 (a) to (g), (i), (j) |
+| C3 (`_mode` 1 did not block transfers in simulation, against the tax guide) | GoPlus tax and conduct report, sections 1.3 and 2.1 | Section 8.1 (no transfer-restriction text from `_mode`), test 38 (h) |
 | Money 4 (A) of 10 Dec (Virtuals: read-only coverage, labelled single-key disclosure, no trading route) | Owner pick | Sections 1, 2 (no Virtuals route), 6.4 (facts; wording open as Q-VA1), 8.4, 10, test 36 |
 | VA-01 (two EOAs control the stack; no timelock, no multisig) | Virtuals map | Sections 6.4, 8.4 (slots, code hashes, ProxyAdmin owners, owners, role sets), test 36 (a) to (c) |
 | VA-02, VA-03 (the LP lock does not bind K2; `BE_OPS` drains) | Virtuals map | Section 6.4 (facts); section 8.4 (`REMOVE_LIQUIDITY`, `WITHDRAW` and `BE_OPS` pairs in the role sets; `maturityDuration` flag); whether they were ever used is a coverage gap |
