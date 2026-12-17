@@ -83,7 +83,7 @@ type Exact = { readonly numerator: bigint; readonly denominator: bigint };
 type Defect = "millionths" | "combine-authorities" | "lossy-reopen" | "lenient-stored" | "count-excluded" |
   "ingest-order" | "quiet-reclose" | "partial-close" | "late-redistribute" | "drop-empty-pool" | "collection-earns" |
   "count-duplicates" | "unfinal-earns" | "default-invocation" | "quiet-conflict" | "ignore-genesis" |
-  "attribution-unchecked" | "unbacked-claim";
+  "attribution-unchecked" | "unbacked-claim" | "default-time" | "default-units";
 interface ModelLot { id: string; owner: string; authority: string; occurred: bigint; earned: Exact; remaining: Exact }
 interface ModelPot { id: string; authority: string; occurred: bigint; remaining: Exact }
 interface ModelBook {
@@ -211,6 +211,8 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
   };
 
   function observe(e: EffectObservationV2): "accepted" | "refused" {
+    if (defects.has("default-time")) e = { ...e, time: e.time ?? 0n };
+    if (defects.has("default-units")) e = { ...e, units: e.units ?? 0n };
     const invocation = defects.has("default-invocation") ? e.invocation ?? "0" : e.invocation;
     if (typeof e.signature !== "string" || e.signature === "" || typeof invocation !== "string" || invocation === "") return "refused";
     const final = e.status === "finalized" || (defects.has("unfinal-earns") && e.status === "confirmed");
@@ -372,7 +374,7 @@ test("F5 contract kit v2: an independent exact model passes all three v2 cases",
 });
 
 test("F5 contract kit v2: each seeded model defect fails its case", () => {
-  const seeded: readonly (readonly [Defect, string])[] = [
+  const seeded: readonly (readonly [Defect, string, string?])[] = [
     ["millionths", "fractions-carry-and-lots"], ["combine-authorities", "fractions-carry-and-lots"],
     ["lossy-reopen", "fractions-carry-and-lots"], ["lenient-stored", "fractions-carry-and-lots"],
     ["count-excluded", "holder-history-and-coverage"], ["ingest-order", "holder-history-and-coverage"],
@@ -382,11 +384,15 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
     ["unfinal-earns", "earning-collection-and-effect-identity"], ["default-invocation", "earning-collection-and-effect-identity"],
     ["quiet-conflict", "earning-collection-and-effect-identity"], ["ignore-genesis", "earning-collection-and-effect-identity"],
     ["attribution-unchecked", "earning-collection-and-effect-identity"], ["unbacked-claim", "earning-collection-and-effect-identity"],
+    // A missing time or amount filled with zero fails on its own row.
+    ["default-time", "earning-collection-and-effect-identity", "missing occurrence time: changed an economic witness"],
+    ["default-units", "earning-collection-and-effect-identity", "missing units: changed an economic witness"],
   ];
-  for (const [defect, id] of seeded) {
+  for (const [defect, id, expected] of seeded) {
     const row = runContractKit({ ...fixtureControl, v2: model(defect) }).find(result => result.id === id);
     assert.equal(row?.status, "fail", defect + " was not caught: " + JSON.stringify(row));
     assert.ok(row?.reason, defect + ": a failure needs its assertion message");
+    if (expected !== undefined) assert.ok(row.reason.startsWith(expected), defect + " failed on another check: " + row.reason);
   }
 });
 

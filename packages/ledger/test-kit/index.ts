@@ -623,6 +623,8 @@ function effectIdentity(port: LedgerContractImplementationV2): void {
     ["another asset", { ...candidate, asset: asset("A-prime") }],
     ["another project", { ...candidate, project: "synthetic-project-Q" }],
     ["missing invocation", without(candidate, "invocation")],
+    ["missing occurrence time", without(candidate, "time")],
+    ["missing units", without(candidate, "units")],
     ["missing signature", without(candidate, "signature")],
     ["confirmed collection", { ...receipt, status: "confirmed" }],
     ["unattributed collection", without(receipt, "attributed")],
@@ -634,6 +636,13 @@ function effectIdentity(port: LedgerContractImplementationV2): void {
     const fresh = opened();
     accept(fresh, observeV2(collected), "final collection");
     inert(fresh, observeV2(effect), label);
+  }
+  // §5a.4: a missing time or amount is unknown evidence, never a recorded zero, so the complete effect still counts once.
+  for (const [label, field] of [["missing occurrence time", "time"], ["missing units", "units"]] as const) {
+    const fresh = opened();
+    inert(fresh, observeV2(without(candidate, field)), label);
+    accept(fresh, observeV2(candidate), label + ": the complete effect was refused");
+    assert.deepEqual(owned(witnessOf(fresh), alice).earned, whole(v.finalEarned), label + ": the complete effect did not count once");
   }
   // The same physical effect relabeled to another project still counts once.
   inert(opened(), observeV2({ ...earned, project: "synthetic-project-Q" }), "relabeled project");

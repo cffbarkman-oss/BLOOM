@@ -93,7 +93,12 @@ function effectOf(o) {
   };
 }
 function commandOf(o) {
-  if (o.kind === "earning") return { kind: "accrue", args: [{ ...fx.earning(o.units), ...effectOf(o), occurrence: o.time }] };
+  if (o.kind === "earning") {
+    // The creator amount and its trade witness both derive from the observed units. A missing
+    // amount reaches the session with neither, so the session itself refuses it.
+    const amount = typeof o.units === "bigint" ? fx.earning(o.units) : { ...fx.earning(0n), creator: undefined, trade: undefined };
+    return { kind: "accrue", args: [{ ...amount, ...effectOf(o), occurrence: o.time }] };
+  }
   // Units attributed to this scope's beneficiaries are the creator part of the gross receipt.
   if (o.kind === "collection") return { kind: "collect", args: [{ ...fx.collection(o.units), ...effectOf(o), creator: o.attributed }] };
   throw new Error("unknown effect kind");
