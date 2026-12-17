@@ -384,7 +384,8 @@ test("the worker spawner returns what spawnSync returns, with the same environme
     [node, ["-e", "process.stdout.write('out'); process.stderr.write('err')"], options()],
     [node, ["-e", "process.stderr.write('bad'); process.exit(3)"], options()],
     [node, ["-e", probe], options()],
-    [node, ["-e", "process.stdout.write('x'.repeat(4096))"], { ...options(), maxBuffer: 1024 }],
+    // The child stays alive after writing; without that it could exit 0 under load before the overflow kill arrives.
+    [node, ["-e", "process.stdout.write('x'.repeat(4096)); setTimeout(() => {}, 30_000)"], { ...options(), maxBuffer: 1024 }],
     ["bark-ci13b-no-such-command", [], options()],
   ];
   for (const [command, args, spawnOptions] of cases) {
@@ -393,6 +394,11 @@ test("the worker spawner returns what spawnSync returns, with the same environme
     const label = command + " " + args.join(" ").slice(0, 40);
     for (const key of ["status", "signal", "stdout", "stderr"]) assert.deepEqual(pooled[key], direct[key], label + " " + key);
     assert.equal(pooled.error?.message, direct.error?.message, label + " error");
+    if (spawnOptions.maxBuffer === 1024) {
+      // Both runs take the kill path: no exit status, SIGTERM, all 4096 bytes kept, ENOBUFS error.
+      assert.deepEqual([direct.status, direct.signal, direct.stdout.length], [null, "SIGTERM", 4096], label + " overflow");
+      assert.match(direct.error?.message ?? "", /ENOBUFS/, label + " overflow error");
+    }
   }
   assert.match(spawnSync(node, ["-e", "process.exit(0)"]).error?.message ?? "none", /^none$/);
 });
