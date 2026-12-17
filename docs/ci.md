@@ -342,17 +342,18 @@ exposure).
 
 Recorded on 9 Dec 2026 from the workflow files at commit `97d64975`; line
 references updated for the ci-03 concurrency block, the ci-05 run layout and
-the ci-bloom-main-trunk-mode job conditions and the ci-07 tiers. This
+the ci-bloom-main-trunk-mode job conditions, the ci-07 tiers and the gates-04b
+`mutations` lane. This
 section describes what the repository shows. It is not a security review, and
 it does not say the runner host is safe for untrusted code. Same-model review
 only; not an audit; nothing here is cleared for real funds.
 
 **Which jobs run there.** All eleven automatic check runs (`changes`, `light`,
 the `build`, `unit`, `system` and `gates` jobs on Node 22 and 24, and
-`CI result`) and all three dispatch-only jobs (`localnet`, `capture`, `drift`)
-declared `runs-on: [self-hosted, linux, x64, netcup]` until ci-20 (all of them, `changes`, `light` and `CI result` included, now declare `runs-on: ubuntu-latest`)
+`CI result`) and the three dispatch-only jobs `localnet`, `capture` and `drift`
+declared `runs-on: [self-hosted, linux, x64, netcup]` until ci-20 (all of them, `changes`, `light` and `CI result` included, now declare `runs-on: ubuntu-latest`, as does the later dispatch-only `mutations` job)
 (`.github/workflows/ci.yml:49,78,122,160,198,238,319`;
-`.github/workflows/ci-optional.yml:26,54,90`). The workflow schema pins that
+`.github/workflows/ci-optional.yml:26,54,90,126`). The workflow schema pins that
 label array (`scripts/ci-workflow-schema.mjs:95-99`). No job runs on a
 GitHub-hosted image. A leg that does no work (ci-05, ci-07) still takes a
 runner for the few seconds it needs to report success; a label-only run skips
@@ -387,7 +388,7 @@ full aggregate, which runs the same suites.
 On a pull request the jobs come from the workflow file in the PR's own
 revision, so a PR that edits `.github/workflows/*.yml` runs its edited jobs
 (GitHub's documented `pull_request` behaviour; not tested here:
-**unverified**). The schema gate (`scripts/ci-workflow-schema.mjs:327-346`,
+**unverified**). The schema gate (`scripts/ci-workflow-schema.mjs:333-352`,
 run by `scripts/verify-index.mjs`) then fails the `gates` job, but only after
 the changed jobs have run. The gate detects a changed workflow; it does not
 stop that workflow from running. It does so only for a PR that does not also
@@ -454,7 +455,7 @@ on `pull_request` (types `opened`, `synchronize`, `reopened`,
 (`ci.yml:4-11`); it
 does not use `pull_request_target`. The schema pins the trigger set and the
 activity types exactly
-(`scripts/ci-workflow-schema.mjs:218-224, 327-346`), so adding
+(`scripts/ci-workflow-schema.mjs:218-224, 333-352`), so adding
 `pull_request_target` or any other trigger fails the gate for a PR that does
 not also change the gate (the gate runs the PR's own scripts, so the guard
 against a deliberate change is review and the owner's merge). The dispatch
@@ -479,9 +480,9 @@ unknown, not "off".
 
 - No workflow step references `secrets.*` or `github.token`, and neither a
   step environment nor the workflow-level one sets a credential
-  (`ci.yml:43,113-117,273-278`; `ci-optional.yml:48-50,76-80,112-116`). The
+  (`ci.yml:43,113-117,273-278`; `ci-optional.yml:48-50,76-80,112-116,148-149`). The
   schema pins every step, including its `env` and its `if:`, and the
-  workflow-level `env` (`scripts/ci-workflow-schema.mjs:218-346`), so adding a secret fails the gate
+  workflow-level `env` (`scripts/ci-workflow-schema.mjs:218-352`), so adding a secret fails the gate
   for a PR that does not also change the gate; the gate runs the PR's own
   scripts, so the guard against a deliberate change is review and the owner's
   merge.
@@ -562,8 +563,8 @@ not distribute them outside the authorized review group.
 ## Explicit manual jobs
 
 The [CI optional workflow](../.github/workflows/ci-optional.yml) is
-dispatch-only. Choose the `lane` input (`localnet`, `capture` or `drift`) to
-request one of its three manual jobs. Each uses Node 22 and the common
+dispatch-only. Choose the `lane` input (`localnet`, `capture`, `drift` or
+`mutations`) to request one of its four manual jobs. Each uses Node 22 and the common
 checkout, lockfile validation, install and build setup. None is a required
 check for a draft PR. A successful dispatch does not replace any automatic
 check. Use the test profile only, without keys, seeds, wallet credentials
@@ -583,6 +584,28 @@ document does not authorize putting it on main.
   It retains the bounded recorded observation, not a signed transaction wire
   or a qualified parity result. The `capture-devnet` artifact contains only
   `dist/ci-capture/devnet/*.recorded.json`.
+- **mutations** (gates-04b-dispatch-lane, owner decision Q27 A of 11 Dec
+  2026): `BARK_GATE_MUTATIONS=1` and `node scripts/gate-mutations.mjs` run the
+  full offline gate mutation suite (every case, no `--gate` filter) on the
+  dispatched commit, as described in the [gate guide](gates.md#when-to-run-the-full-suite).
+  The job limit is 60 minutes (`ci-optional.yml:127`), not the 10 minutes of the
+  other lanes: the suite took 27 to 31 minutes on netcup. The schema pins the
+  limit, the exact opt-in and the single step
+  (`scripts/ci-workflow-schema.mjs:284-296,325`). The lane uploads nothing; the
+  verdict lines and the summary line are in the job log, and the job fails on
+  a `MISSED` or `ERROR` line. A run cut off at the limit has no summary line and
+  is not a result. Like every lane here it is never a required check, and no
+  automatic event starts it.
+
+  **Dispatch needs the workflow on the default branch.** GitHub dispatches only
+  a workflow that is on the default branch (`main`). The `mutations` job is in
+  `.github/workflows/ci-optional.yml` (gates-04e-ci-optional-file), so the lane
+  can be dispatched once that change is on `main`. The other lanes here are not
+  affected. Like every job here it runs on `ubuntu-latest` (ci-20); the 27 to 31
+  minutes were measured on netcup, not on the hosted runner. Until the lane can
+  be dispatched, a weekly host job outside the repository runs the
+  suite on a clean copy of the trunk. That job is not in the repository, no
+  gate checks it, and the repository keeps none of its logs.
 - **drift:** `BARK_DRIFT_ENABLED=1` and the official public devnet RPC root
   enable `node scripts/program-drift.mjs`. Both mainnet-read enable flags are
   explicitly off. The `program-drift-devnet` artifact contains
@@ -590,7 +613,8 @@ document does not authorize putting it on main.
   unavailable data, changed pins or refused requests do not imply an
   unchanged programme or qualification.
 
-Capture and drift uploads fail when their expected files are missing.
+Capture and drift uploads fail when their expected files are missing; the
+mutations lane has no upload.
 Retention is seven days within private Actions access controls. There is no deployment,
 funding or signing in any lane.
 

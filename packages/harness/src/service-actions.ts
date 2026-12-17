@@ -29,9 +29,10 @@ interface TradeFixture {
 const QUOTE_ASSET = "SYNTHETIC-quote-asset";
 const PROJECT_TOKEN = "SYNTHETIC-project-token";
 const LAST_VALID_BLOCK_HEIGHT = 1_000n;
-/** A fixed consent expiry in milliseconds, the unit the reconciler compares with its own clock.
- * It is always in the future, and no clock is read to make it. */
-const CONSENT_EXPIRES_AT_MS = Number.MAX_SAFE_INTEGER;
+/** How long the priced review asked for on the fresh-consent route stays open, in the milliseconds the
+ * reconciler counts: inside its two-minute cap (rev12-w-009). The scenario clock counts seconds, so the
+ * route passes that clock in milliseconds. No system clock is read. */
+const CONSENT_REVIEW_MS = 60_000;
 const trades: Readonly<Record<TradeSide, TradeFixture>> = {
   buy: {
     inputMint: QUOTE_ASSET, outputMint: PROJECT_TOKEN, inAmount: 1_000_000n, minOut: 240_000n, quotedOut: 250_000n,
@@ -100,6 +101,10 @@ function submittedOrder(ctx: ActionContext, side: TradeSide) {
  * refused. In the test profile the fence is open and the order-state rule alone refuses, so an
  * order that is held, submitted or landed and still gets a review shows up under "offered". The
  * rules for a release with both proofs are pinned in @bark/execution's own tests, not here.
+ *
+ * None of these orders has recovery terms, so none is compared by payer and destination, and no
+ * registration here is a replacement (QuoteInput.replaces). The retry after a release, quoted as the
+ * released order's replacement, runs in packages/harness/test/scenarios.test.ts (releaseHalf).
  */
 function secondEffects(ctx: ActionContext, order: ReturnType<typeof submittedOrder>) {
   const { trade, requestId, signature, entry, reconciler } = order;
@@ -117,8 +122,9 @@ function secondEffects(ctx: ActionContext, order: ReturnType<typeof submittedOrd
     ["close-as-rejected", () => refused(() => reconciler.markRejected(requestId, "SYNTHETIC refusal", ctx.now()), OrderStateError)],
     ["same-signature", () => refused(() => reconciler.markSigned(other, signature, ctx.now()), OrderStateError)],
     ["fresh-consent", () =>
-      refused(() => reconciler.requestFreshConsent(requestId, trade.inAmount, CONSENT_EXPIRES_AT_MS), OrderStateError, FrontierPendingError) &&
-      refused(() => reconciler.confirmFreshConsent(requestId, ctx.nextId("consent")), OrderStateError, FrontierPendingError)],
+      refused(() => reconciler.requestFreshConsent(requestId, trade.inAmount, ctx.now() * 1000 + CONSENT_REVIEW_MS, ctx.now() * 1000),
+        OrderStateError, FrontierPendingError) &&
+      refused(() => reconciler.confirmFreshConsent(requestId, ctx.nextId("consent"), ctx.now() * 1000), OrderStateError, FrontierPendingError)],
   ];
   const tried = routes.map(([name, attempt]) => [name, attempt()] as const);
   return {

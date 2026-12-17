@@ -1,14 +1,50 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { CASES, DEFAULT_GATES, assessMutation, renderGateGuide, runMutation, validateCases } from "./gate-mutations.mjs";
+import { CASES, COMMAND_TIMEOUT_MS, DEFAULT_GATES, assessMutation, gateNumber, renderGateGuide, runMutation, validateCases } from "./gate-mutations.mjs";
 
 test("gate mutation manifest and guide cover the aggregate in order", () => {
   validateCases();
   assert.throws(() => validateCases(CASES.slice(1)), /must match/);
   assert.throws(() => validateCases([...CASES, CASES[0]]), /must match/);
   assert.equal(readFileSync("docs/gates.md", "utf8"), renderGateGuide());
+});
+
+test("gate guide refuses an unknown gate name and numbers gates by aggregate position", () => {
+  assert.throws(() => gateNumber("no such gate"), /gate guide names an unknown gate: no such gate/);
+  // validateCases pins CASES to the aggregate's order, so case positions are gate numbers.
+  assert.equal(gateNumber(CASES[0].gate), 1);
+  assert.equal(gateNumber(CASES.at(-1).gate), CASES.length);
+});
+
+test("gate mutation commands get one time limit that fits a full npm test on a loaded host", () => {
+  // 11 Dec 2026 weekly host run: the former 240 s limit killed the clean `unit tests` control.
+  assert.equal(COMMAND_TIMEOUT_MS, 900_000);
+  assert.match(renderGateGuide(), /Each clean and mutated command of every case gets 900 seconds/);
+});
+
+test("gate mutation copy holds node_modules and the dist beside every package manifest", () => {
+  // Copy rule: node_modules plus the dist beside every package manifest below the root.
+  const listed = spawnSync("git", ["ls-files", "-z", "--", "*/package.json"], { encoding: "utf8" });
+  assert.equal(listed.status, 0);
+  const outputs = listed.stdout.split("\0").filter(path => /\/package\.json$/.test(path))
+    .map(path => path.replace(/package\.json$/, "dist")).filter(path => existsSync(path));
+  assert.ok(outputs.length > 0, "build the packages before the mutation tests");
+  const probe = [
+    "const { existsSync } = require('node:fs');",
+    "const missing = ['node_modules', ...process.argv.slice(1)].filter(path => !existsSync(path));",
+    "if (missing.length) { console.error('synthetic copy lacks ' + missing.join(', ')); process.exit(1); }",
+  ].join("\n");
+  const item = {
+    gate: "synthetic copy probe",
+    command: ["node", "-e", probe, ...outputs],
+    mutate: root => rmSync(root + "/" + outputs[0], { recursive: true, force: true }),
+    expect: new RegExp("synthetic copy lacks " + outputs[0].replaceAll(".", "\\.")),
+  };
+  const verdict = runMutation(item);
+  assert.equal(verdict.result, "caught", JSON.stringify(verdict));
+  assert.ok(existsSync(outputs[0]), "the checkout's own build output is untouched");
 });
 
 test("gate mutation verdict requires a passing control, targeted diagnostic and exit", () => {

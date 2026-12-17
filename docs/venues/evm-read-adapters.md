@@ -10,6 +10,11 @@ work can start right after the bark-recon → BLOOM import.
   trunk `a84ea260`: the Aerodrome LP fee comes from the pool's `fee()`
   (section 6.7), pin drift has the two pause kinds of D1 of 9 Dec evening
   (section 3.3), and keyless sources follow M9 (sections 10 and 11).
+- **Updated:** 2026-12-17 by `spec-evm-ra-aerodrome-v2-clanker-scale`, against
+  BLOOM `main` at `2d08d8ce`: Clanker's two rate scales, 1e8 for configuration
+  and 1e24 for `effectiveFeeRates` (section 6.3; fee-disclosure finding EF-1,
+  report finding CK-1), and Aerodrome v2 basic pools (section 6.7b; report
+  finding AF-2). No fee value changes; Bark's own fee stays 0 bps.
 - **Review:** same-model review only. This is not an audit, and nothing here is
   cleared for real funds, mainnet sends or custody.
 
@@ -55,8 +60,12 @@ reports' IDs. The owner picks D1 and D3 of 9 Dec evening are always written
 with their date, so they are not confused with the BNB dossier's findings D1
 (licences) and D3 (Four.meme upgradeable). Every contract fact in this spec
 comes from those reports, except the Aerodrome fee facts of section 6.7, which
-were read from the verified source on 2026-12-10. Facts the reports mark
-unverified stay unverified here.
+were read from the verified source on 2026-12-10, and the Clanker scale facts
+of section 6.3 and the Aerodrome v2 facts of section 6.7b, which come from the
+queue report `res-evm-base-venue-followups` (2026-12-15, same directory; cited
+below as "the Base follow-ups report"). That report read verified source and
+made read-only `eth_call`s on a public Base RPC at the finalized block
+70,566,925. Facts the reports mark unverified stay unverified here.
 
 ## 2. Scope
 
@@ -167,7 +176,8 @@ Pin rules:
     rather than from the read, such as a fee's `changeableBy` bounds, is shown
     as `unknown` while the pause lasts.
   - `authority`: the admin slot changed, or a venue-specific wiring pin did
-    (Aerodrome's fee module, section 6.7). On mainnet-read data every read of
+    (Aerodrome's fee module, section 6.7; the Aerodrome v2 factory's
+    `feeManager` and `pauser`, section 6.7b). On mainnet-read data every read of
     the venue, display reads included, returns `unavailable` with reason
     `venue-paused`, and only "unavailable: venue program changed" and the time
     of the last observation are shown. `checkPins` keeps running for both
@@ -200,7 +210,8 @@ type EvmPoolRef =
   | { readonly venue: "pancake-v2"; readonly chain: "eip155:56" | "eip155:97"; readonly pair: EvmAddress }
   | { readonly venue: "pancake-infinity-cl" | "pancake-infinity-bin"; readonly chain: "eip155:56" | "eip155:97"; readonly poolId: Hex; readonly key: InfinityPoolKey }
   | { readonly venue: "fourmeme"; readonly chain: "eip155:56"; readonly token: EvmAddress }
-  | { readonly venue: "aerodrome-slipstream"; readonly chain: "eip155:8453"; readonly pool: EvmAddress };
+  | { readonly venue: "aerodrome-slipstream"; readonly chain: "eip155:8453"; readonly pool: EvmAddress }
+  | { readonly venue: "aerodrome-v2"; readonly chain: "eip155:8453"; readonly pool: EvmAddress; readonly stable: boolean };
 ```
 
 This maps onto the chain-generic identity that already exists:
@@ -223,12 +234,18 @@ indistinguishable (survey finding 1).
   quote assets are identified by address, not symbol.
 - A failed or reverting `decimals()` makes amounts for that token `unavailable`.
 - Prices are kept as the venue's raw value (`sqrtPriceX96` for Uniswap v4,
-  Infinity CL and Aerodrome; the two reserves for PancakeSwap v2; `lastPrice`
-  for Four.meme) plus, where derived, an exact rational
+  Infinity CL and Aerodrome Slipstream; the two reserves for PancakeSwap v2 and
+  Aerodrome v2, where a stable pool's price is not the reserve ratio, section
+  6.7b; `lastPrice` for Four.meme) plus, where derived, an exact rational
   `{ numerator: bigint; denominator: bigint }`. A display float may be computed
   only at the presentation edge.
 - Fee rates keep the venue's native scale (section 7.2), not a converted bps
   figure. A bps value for display is derived, and its rounding is stated.
+  A rate never travels without its scale (`FeeRate.scale`, section 7.1): the
+  same raw number means different things across venues and even inside one.
+  Aerodrome's sentinel 420 is bps in v2 (section 6.7b) and pips in Slipstream
+  (section 6.7), and Clanker uses 1e8 for configuration and 1e24 for
+  `effectiveFeeRates` (section 6.3).
 - Tick and bin values are signed integers. `uint112` and `uint160` values are
   `bigint`.
 
@@ -376,7 +393,8 @@ type EvmVenueId =
   | "pancake-v2"
   | "pancake-infinity-cl"
   | "pancake-infinity-bin"
-  | "aerodrome-slipstream";
+  | "aerodrome-slipstream"
+  | "aerodrome-v2";       // basic (stable and volatile) pools, section 6.7b
 
 interface EvmReadCapabilities {
   readonly poolState: boolean;
@@ -426,6 +444,7 @@ Chain support for this spec (B6, with the dossiers' evidence):
 | PancakeSwap v2 | not admitted (code at mainnet addresses, provenance unverified; T5) | not admitted | read | read |
 | PancakeSwap Infinity | none | none | read | read |
 | Aerodrome Slipstream | read | none documented | — | — |
+| Aerodrome v2 (basic pools) | read | none documented | — | — |
 
 A Clanker v4.0.0 result from Base Sepolia is never evidence for v5, and is
 labelled "Clanker v4.0.0 testnet, not v5" if it is ever recorded (T6).
@@ -477,8 +496,61 @@ hook. Clanker-specific reads:
   `DividendTaxCredited`, `DividendTaxRedirected`, `BurnTaxCredited`,
   `IntegratorTaxCredited`; FeeEscrow `Credited`, `Claimed`.
 
-Units: Clanker rates use the scale 1e8 = 100%. Tokens have 18 decimals and a
-fixed supply, but the adapter still reads `decimals()` (section 4).
+Units: Clanker uses **two** rate scales, and the adapter never mixes the two.
+Source: the Base follow-ups report, section 3 and finding CK-1 (fee-disclosure
+finding EF-1, `docs/bark/engineering/evm-fee-disclosure/README.md`), from the
+verified source of the Base hook `TaxLaunchHook` at
+`0x5E320eA6278107968C119942E57d876c5F922AcC` (Sourcify `exact_match`, verified
+2026-11-03) and read-only calls at Base block 70,566,925. File and line
+references below are to that Sourcify record.
+
+| Value | Scale (= 100%) | Source |
+| --- | --- | --- |
+| Configuration rates: `poolConfig(poolId)` (`taxConfiguration.buyTaxRate`, `sellTaxRate` and the split shares, frozen at launch) and the factory's `taxPolicy()` bounds | 1e8 (`100_000_000n`) | `PERCENTAGE_SCALE`, `TaxSuiteConstants.sol:7`; the struct at `TaxLaunchHook.sol:67-81` and `TaxFeeMath.sol:40-48`, the mapping at `TaxLaunchHook.sol:141`, written once at registration (`:305-306`) |
+| `effectiveFeeRates(poolId, isBuy)`: every field of the returned `Rates(quoteRate, burnRate, protocolRate, creatorRate, dividendRate, integratorRate, surchargeRate)`; `exactOutputRestricted` is a plain flag | 1e24 (`10n ** 24n`) | `RATE_SCALE`, `TaxSuiteConstants.sol:8`; the getter at `TaxLaunchHook.sol:732-740` and the struct at `TaxFeeMath.sol:50-58`; on chain, the hook's own `RATE_SCALE()` getter returned 1e24 |
+
+- The side's total tax (the `hook` component, section 7.2) is
+  `(quoteRate + burnRate) / 1e24`, carried as
+  `FeeRate { numerator: quoteRate + burnRate, scale: 10n ** 24n }` with the sum
+  done in `bigint`. A display bps figure is
+  `(quoteRate + burnRate) * 10_000 / 10^24`; when that division is not exact,
+  it is rounded up (the user never sees less tax than the venue takes), and the
+  display says it was rounded.
+- How `protocolRate`, `creatorRate`, `dividendRate`, `integratorRate` and
+  `surchargeRate` relate to that total is pinned from `TaxFeeMath.sol` by the
+  implementing item, not assumed. They are shown on their 1e24 scale and are
+  never added to the side total (section 7.2, rule 4).
+- The venue's own docs say that all rates and shares use a scale of `1e8`, with
+  no exception (`docs.clanker.world`, page `references/core-contracts/v5.md`,
+  line 64, read 2026-12-15). That holds for `poolConfig` and `taxPolicy`, but
+  not for `effectiveFeeRates`. Read on 1e8, a 1.5% tax (1.5e22 on 1e24) would
+  come out as a ratio of 1.5e14, that is 1.5e16%, a factor of 1e16 too large.
+  The verified source decides, not the docs.
+- The hook's code is pinned (section 3.3), so its scale cannot change without
+  an `upgrade` drift. The pin records `RATE_SCALE()` as read from the hook at
+  the time of pinning. The 1e24 value above was read on the **Base** hook only. The BNB
+  hook (Appendix A) gets the same read before it is pinned; until then its
+  rates are `unavailable` with reason `unpinned-contract`, never assumed to
+  match Base.
+- A side total above `RATE_SCALE` (more than 100%) cannot be a tax. The
+  `hook` component is then `unavailable` with reason `decode-failed`, which on
+  mainnet-read data is the A8 case (section 10). It is never clamped to 100%,
+  nor replaced by the frozen `poolConfig` rate.
+- `poolConfig(poolId)` is a frozen cross-check on 1e8. In its flattened getter
+  output, `buyTaxRate` and `sellTaxRate` are words 16 and 17 (report section 3).
+  The two scales are compared only after both values are brought to an exact
+  common rational. The anti-snipe surcharge is computed from the read block's
+  `block.timestamp` and falls linearly over its window
+  (`TaxFeeMath.sol:181-198`), so a read taken before inclusion shows a
+  surcharge at least as large as the one charged at inclusion. The two reads
+  can therefore differ while that window is open. The implementing item pins
+  from `TaxFeeMath.sol` whether the surcharge sits inside `quoteRate` or only
+  in `surchargeRate`. A difference that the pinned formula does not explain
+  makes the `hook` component `unavailable` with reason `decode-failed`; the
+  adapter never picks one of the two values.
+
+Tokens have 18 decimals and a fixed supply, but the adapter still reads
+`decimals()` (section 4).
 
 Rules:
 
@@ -680,6 +752,143 @@ Rules:
 - Three deployment generations exist (DV-08). Each pin records its generation;
   a pool from an unpinned generation is `unavailable`.
 
+### 6.7b Aerodrome v2 basic pools (Base)
+
+Read-only, like section 6.7; trading through v2 is not specified. Aerodrome v2 "basic"
+pools are the stable and volatile pools of the v2 `PoolFactory`, a different
+contract family from Slipstream, with a different fee unit and a pause switch.
+The Base follow-ups report counted 30,090 of them (`allPoolsLength()`). Until
+this section is implemented, a v2 pool has no pin and stays `unavailable` with
+reason `unpinned-contract` (section 3.3).
+
+Source. Every fact in this section is from the Base follow-ups report,
+sections 2.1 and 2.2: the deployed verified source of the factory
+(`PoolFactory.sol`) and of the pool (`Pool.sol`), with their line numbers, and
+read-only calls at the finalized Base block 70,566,925. The pool lines are
+large because the deployed source is one flattened file. Licence: the
+factory's verified bundle is BUSL-1.1 (`docs/bark/knowledge/licences/base-venues.md`,
+PoolFactory row), so it is invoked only and never copied (P7 applies the same
+rule to GPL venues); the pool implementation's licence is not scanned yet.
+
+Contracts:
+
+| Role | Address (Base 8453) | What the report found |
+| --- | --- | --- |
+| v2 `PoolFactory` | `0x420DD381b31aEf6683db6B902084cB0FFECe40Da` | Named in the Aerodrome repository README (`aerodrome-finance/contracts` at `1ba30815`, line 99). Runtime code hash starts `0xe2a176e5`. Not yet recorded in `docs/bark/knowledge/evm-addresses/addresses.json`, so the pin of section 3.3 is still to be made. |
+| v2 `Pool` implementation | `0xA4e46b4f701c62e14DF11B48dCe76A7d793CD6d7` | Every v2 pool is an EIP-1167 minimal-proxy clone (45 bytes of runtime code) of this implementation. |
+| Fee and pause holder | Safe `0xE6A41fE61E7a1996B59d508661e3f524d6A32075` | `feeManager()` and `pauser()` of the factory both return it. Safe v1.3.0 L2, 3 of 7, with no modules, no guard and no timelock in front of the factory, so it can act with no delay. Its 7 owners are plain accounts whose holders are **unverified**. |
+
+The factory and the implementation are added to Appendix A as candidate addresses.
+
+Calls (one session, one pinned block, section 5.1):
+
+- Factory `getFee(pool, stable)`: the trader fee (rules below).
+- Factory `isPaused()`, `feeManager()`, `pauser()`; and, as configuration
+  facts only, `stableFee()`, `volatileFee()`, `customFee(pool)`, `MAX_FEE()`
+  and `ZERO_FEE_INDICATOR()`.
+- `eth_getCode(pool)`, compared with the EIP-1167 runtime that points at the
+  pinned implementation.
+- Pool membership and pool state: the pool's `factory()`, `token0()`,
+  `token1()`, `stable()` and reserves, and the factory's pool lookup for a
+  token pair and stable flag. The report read none of these. Each one is pinned
+  from the verified source by the implementing item; until then
+  `capabilities.poolState` is false and the pool is `unavailable` with reason
+  `unpinned-contract`.
+- Quotes: no quote call was read or pinned, so `capabilities.quotes` is false.
+- Events: not read by the report; they are pinned at implementation (section 5.2).
+
+Sample values at block 70,566,925 (report sections 2.1 and 2.2; for fixtures):
+`stableFee()` 5, `volatileFee()` 30, `MAX_FEE()` 300,
+`ZERO_FEE_INDICATOR()` 420, `isPaused()` false. Pools:
+
+| Pool (abbreviated) | Type | `customFee` | `getFee` (bps) |
+| --- | --- | --- | --- |
+| WETH/USDC `0xcdac0d6c…5c43` | volatile | 0 (unset) | 30 |
+| WETH/AERO `0x7f670f78…c2e6` | volatile | 100 | 100 |
+| AERO/USDC `0x6cdcb1c4…971d` | volatile | 30 | 30 |
+| USDC/USDbC `0x27a8afa3…b2bd` | stable | 0 (unset) | 5 |
+
+Rules:
+
+- **The pool must belong to the pinned factory.** Matching clone code alone
+  is not enough: anyone can deploy an EIP-1167 clone of the implementation,
+  and such a pool would charge whatever its own factory says. `getFee` reads
+  only `customFee[pool]` and the two defaults (`PoolFactory.sol:481-484`), so
+  it also answers for an address the factory never made, with a plausible
+  default value. The `pool` in `EvmPoolRef` therefore counts as a v2 pool only when
+  its code is the clone of the pinned implementation **and** the pinned
+  factory's lookup returns that pool for its tokens and stable flag **and**
+  the pool's `factory()` is the pinned factory. Anything else is
+  `unavailable` with reason `unpinned-contract`, never a fee.
+- **`stable` comes from the pool, not the caller.** `EvmPoolRef.stable` must
+  equal the pool's own stable flag at the read block; a mismatch is refused.
+  It matters because `getFee(pool, stable)` falls back to `stableFee` or
+  `volatileFee` by that argument when no custom fee is set, so asking with the
+  wrong flag returns the other default (5 instead of 30 bps at the sample
+  block).
+- **The `lp` rate is `factory.getFee(pool, stable)` at the pinned block, in
+  bps (10,000 = 100%).** It is carried as
+  `FeeRate { numerator: getFee, scale: 10_000n }`. `getFee` returns
+  `customFee[pool]` when that is non-zero, with the sentinel 420 meaning 0, and
+  otherwise `stableFee` or `volatileFee` (`PoolFactory.sol:481-484`). A swap
+  calls the same function (`Pool.sol:3072-3073`), so this is exactly the fee the
+  pool charges at that block. The fee does not depend on the caller; the call still
+  records its `from` (section 5.1).
+- **`customFee(pool)` is configuration, never the fee.** A stored 0 means "no
+  custom fee set", so the default applies; it never means a 0% fee. A stored
+  420 is `ZERO_FEE_INDICATOR` and means an explicit 0% fee. Raw 420 is never
+  shown as 4.2% (as if it were 420 bps), and no raw `customFee`, `stableFee` or `volatileFee`
+  value is ever shown as the `lp` rate. Only `getFee` is.
+- **Bounds.** The setters keep every fee the pinned code can charge at or
+  below `MAX_FEE` = 300 bps (3%): `setFee(stable, x)` needs 1 ≤ x ≤ 300
+  (`PoolFactory.sol:459-468`) and `setCustomFee(pool, x)` needs x ≤ 300 or
+  x = 420 (`:471-478`). A `getFee` answer above 300, including a raw 420,
+  cannot come from the pinned factory code. It makes `lp` `unavailable` with reason
+  `decode-failed`, which on mainnet-read data is the A8 case (section 10).
+  It is never clamped to 300 bps.
+- **Pause.** While `isPaused()` is true, every swap on every v2 pool reverts
+  (`Pool.sol:3049`). The adapter reads `isPaused()` in every session. True
+  gives pause kind `authority` (section 3.3) for the whole v2 venue: on
+  mainnet-read data every read, display reads included, returns `unavailable`
+  with reason `venue-paused`, and `previewReceipt` (once a later item adds it)
+  carries the blocker `venue-paused`. The text shown is "unavailable: venue
+  paused by its admin" with the time of the last observation; it does not say
+  the program changed, because it did not. Unlike a pin drift, this pause is
+  venue state: it follows `isPaused()` at each read block, so a later block
+  that reads false ends it. A failed `isPaused()` read is not "not paused":
+  every read of that session is then `unavailable` with reason `rpc-error`
+  or `revert`, whichever occurred.
+- **`feeManager` and `pauser` are wiring pins.** At the read block both must
+  equal the pinned Safe. A difference is drift of pause kind `authority`
+  (section 3.3), which, unlike the pause above, lasts until a reviewed re-pin.
+  The Safe's own owners, threshold, modules and guard are the authority
+  watcher's job (`docs/venues/evm-authority-watch.md`); the stricter of the
+  two pauses always applies.
+- **What can change the fee before inclusion** (`changeableBy`, section 7.2
+  rule 5). The holder (the Safe above: 3 of 7, no delay, keyholders
+  unverified) is reported as an authority fact, not as a risk score (as in
+  section 6.3).
+  - As `feeManager`, the Safe can set a pool's custom fee to any value up to
+    300 bps, or to 0 through the sentinel 420 (`setCustomFee`,
+    `PoolFactory.sol:471-478`); set the stable or volatile default to any value
+    from 1 to 300 bps (`setFee`, `:459-468`); and hand the role to another
+    account (`setFeeManager`, `:451-456`).
+  - As `pauser`, it can stop every v2 swap (`setPauseState`, `:445-449`).
+  - A custom fee can differ from the default in either direction (WETH/AERO
+    charged 100 bps against a 30 bps volatile default at the sample block).
+  - So the `lp` rate holds only at its block. It is **re-read for every
+    quote** and never cached from an earlier read or from pool admission.
+- **bps, not pips.** v2 fees are in bps (10,000 = 100%); Slipstream fees
+  (section 6.7) and Uniswap v4 fees are in pips (1,000,000 = 100%).
+  1 bps = 100 pips, so v2's 30 bps (0.30%) equals Slipstream's 3,000 pips. The
+  sentinel 420 exists in both families with different meanings of the raw
+  number: 4.2% if v2's 420 were read as bps, 0.042% if Slipstream's were read
+  as pips, and 0% in fact in both. The adapter never converts a stored rate;
+  a display figure is derived from `numerator` and `scale`, and v2 and
+  Slipstream numbers are compared only through their `FeeRate`.
+- Slipstream's unstaked-LP take (`getUnstakedFee`) is not a trader fee, and it has
+  no counterpart in v2.
+
 ## 7. Fee disclosure schema
 
 ### 7.1 Shape
@@ -699,7 +908,10 @@ type FeeComponentKind =
 
 interface FeeRate {
   readonly numerator: bigint;
-  readonly scale: bigint;     // 1_000_000n (pips), 100_000_000n (Clanker), 10_000n, 100n ...
+  readonly scale: bigint;     // = 100%. 1_000_000n: pips (Uniswap v4, Infinity CL, Aerodrome Slipstream);
+                              // 10_000n: bps (Aerodrome v2, section 6.7b);
+                              // 100_000_000n: Clanker configuration (poolConfig, taxPolicy; PERCENTAGE_SCALE);
+                              // 10n ** 24n: Clanker effectiveFeeRates (RATE_SCALE, section 6.3); 100n ...
   readonly direction?: "zeroForOne" | "oneForZero";
 }
 
@@ -740,11 +952,12 @@ interface FeeDisclosure {
 | Venue | Expected components |
 | --- | --- |
 | Uniswap v4 | lp, protocol (directional), hook (if a hook is set), token-transfer-tax (per token; unknown until read), network |
-| Clanker v5 | Uniswap v4 set, plus hook (buy or sell tax), launchpad-protocol (Clanker share of the tax), anti-snipe (while active), token-transfer-tax (quote side, per token; unknown until read), integrator, network |
+| Clanker v5 | Uniswap v4 set, plus hook (buy or sell tax: `(quoteRate + burnRate)` from `effectiveFeeRates` on scale 1e24, section 6.3), launchpad-protocol (Clanker share of the tax), anti-snipe (while active), token-transfer-tax (quote side, per token; unknown until read), integrator, network |
 | Four.meme | launchpad-protocol (with minimum), anti-snipe (if `feeSetting > 0`; schedule unknown), token-transfer-tax (by `creatorType`), integrator (router cut on sells; Bark's is 0), network |
 | PancakeSwap v2 | lp (0.25%), protocol-split-of-lp (on or off by `feeTo`), token-transfer-tax (per token), network |
 | PancakeSwap Infinity | lp, protocol (directional, changeable at any time), hook (if a hook is set), token-transfer-tax (per token; an observed non-zero or unknown tax makes the pool not routable, section 6.6), network |
 | Aerodrome Slipstream | lp (the pool's `fee()` at the block, for the recorded `from`; dynamic; never `customFee`; section 6.7), token-transfer-tax (per token; unknown until read), network |
+| Aerodrome v2 | lp (`factory.getFee(pool, stable)` at the block, scale 10,000 = 100% (bps, not pips); never raw `customFee`; 420 means 0, never 4.2%; changeable by the `feeManager` Safe with no delay; section 6.7b), token-transfer-tax (per token; unknown until read), network. While `isPaused()` is true there is no disclosure, only `unavailable` (`venue-paused`) |
 
    A token's transfer tax counts as observed 0 only when a read that establishes
    it is recorded with its `BlockRef` (the method is chosen and pinned by the
@@ -758,7 +971,8 @@ interface FeeDisclosure {
    example protocol fee taken before the LP fee) is pinned from source, not
    assumed.
 5. **Fees that can change before inclusion say so.** `changeableBy` names the
-   authority (governance, controller owner, `swapFeeManager`, a hook's own
+   authority (governance, controller owner, `swapFeeManager`, Aerodrome v2's
+   `feeManager`, a hook's own
    logic, a decaying anti-snipe schedule). The UI must not present such a
    rate as fixed.
 6. **Network fee** is reported from `eth_gasPrice` / `eth_feeHistory` at read
@@ -842,6 +1056,7 @@ Rules:
 | Four.meme `sellForEth` (ERC-20 quote pairs only) | `minFunds` | `net-at-recipient` | Not available on native-BNB pairs. Still not executable under P8. |
 | Four.meme buys (`buyTokenAMAP`) | `minAmount` | `net-at-router-output` (token amount out of the curve) | Token transfer tax and anti-snipe `extraFee` can reduce what arrives. No deadline parameter is documented. |
 | Aerodrome Slipstream | not specified (trading deferred) | — | — |
+| Aerodrome v2 | not specified (trading deferred) | — | — |
 
 4. Universal Router commands that continue on revert (flag bit 1) can partly
    fill. A later trade-path spec either forbids the flag or adds sweep and
@@ -885,6 +1100,7 @@ interface AllowanceRead {
 | PancakeSwap v2 | BNB, BSC testnet | erc20-direct → PancakeRouter | none |
 | Four.meme | BNB | erc20-direct → resolved token manager (sells, ERC-20 quote buys); native for BNB buys | none |
 | Aerodrome Slipstream | Base | not specified (trading deferred) | — |
+| Aerodrome v2 | Base | not specified (trading deferred) | — |
 
 Rules:
 
@@ -986,8 +1202,48 @@ set when it is queued, not by this spec.
     `token-transfer-tax` is `unknown` or observed non-zero returns
     `executable: false` with the blocker `router-output-guard-with-transfer-tax`;
     the same preview with the tax observed as 0 at that block is not blocked by
-    this rule. The disclosure for these venues and Aerodrome always lists
-    `token-transfer-tax`, as `unknown` when it was not read.
+    this rule. The disclosure for these venues and for both Aerodrome
+    families (Slipstream and v2) always lists `token-transfer-tax`, as
+    `unknown` when it was not read.
+11. Clanker scales (section 6.3; EF-1, CK-1). A fixture whose
+    `effectiveFeeRates` side total `quoteRate + burnRate` is `1.5e22`
+    (15,000,000,000,000,000,000,000) yields
+    `FeeRate { numerator: 15n * 10n ** 21n, scale: 10n ** 24n }` and displays 1.5%
+    (150 bps). It never displays 1.5e14 or 1.5e16%, the results of reading
+    that value on 1e8. A `poolConfig` fixture with `sellTaxRate` 1,500,000
+    on 1e8 also displays 1.5%, and the two values agree as exact rationals. The test
+    fails if either scale is swapped for the other. Further cases: a side
+    total of exactly 1e24 is 100% and is accepted; 1e24 + 1 is `unavailable`
+    with reason `decode-failed` and is never clamped; a total whose bps figure
+    is not a whole number is rounded up for display and marked as rounded; a
+    BNB hook pin without its own recorded `RATE_SCALE()` read leaves the BNB
+    rates `unavailable` with reason `unpinned-contract`. Recorded fixtures may
+    use the six Base tokens of the Base follow-ups report, section 3 (all
+    read with surcharge 0 at block 70,566,925).
+12. Aerodrome v2 (section 6.7b). Using the report's sample values:
+    - a volatile pool with `customFee` 0 and `volatileFee` 30 gives `lp`
+      30 bps on scale 10,000, and the stable pool gives 5;
+    - a pool with `customFee` 100 gives 100 bps against a 30 bps default;
+    - a pool with `customFee` 420 gives `lp` observed 0 (from `getFee`), and
+      no view model shows 420, 4.2% or 0.042% for it;
+    - raw `customFee` 0 is never shown as a 0% fee;
+    - a `stable` flag in the request that differs from the pool's own flag is
+      refused;
+    - a clone of the implementation that the pinned factory's lookup does not
+      return, or whose `factory()` is another contract, is `unavailable`
+      (`unpinned-contract`) even though `getFee` answers for it;
+    - a `getFee` answer of 301 or 420 is `unavailable` (`decode-failed`),
+      never clamped;
+    - `isPaused()` true makes every read, display reads included,
+      `unavailable` with reason `venue-paused` and pause kind `authority`,
+      and a later block reading false ends that pause; a failed `isPaused()`
+      read never counts as unpaused;
+    - a `feeManager()` or `pauser()` that differs from the pinned Safe gives
+      an `authority` drift that a later matching read does not clear;
+    - two quotes at two blocks with different `getFee` answers carry the two
+      different rates (no caching);
+    - a v2 30 bps rate and a Slipstream 3,000 pips rate display the same
+      0.30%, and neither stored numerator is rewritten into the other unit.
 
 ## Appendix A. Candidate addresses (from the dossiers; none pinned)
 
@@ -1009,6 +1265,8 @@ recorded.
 | 8453 | Aerodrome (Gauges V3) | DynamicSwapFeeModule | `0x87D8f999BBa9343E8099552426775B51C338E8CB` | explorer exact match |
 | 8453 | Aerodrome (Gauges V3) | Quoter | `0x514c8B5f54112481E28028F1166Bd78501089259` | not checked |
 | 8453 | Aerodrome (Gauges V3) | MixedQuoterV3 | `0xCd2A7D98e82D6107eac1828ce8DeAA6acB65b555` | not checked |
+| 8453 | Aerodrome v2 | PoolFactory | `0x420DD381b31aEf6683db6B902084cB0FFECe40Da` | Base follow-ups report section 2.1: code read on chain at block 70,566,925 (its hash starts `0xe2a176e5`); not in `addresses.json` |
+| 8453 | Aerodrome v2 | Pool implementation (EIP-1167 clone target) | `0xA4e46b4f701c62e14DF11B48dCe76A7d793CD6d7` | Base follow-ups report section 2.2 notes: sampled pools are 45-byte clones of it |
 | 84532 | Uniswap v4 | PoolManager | `0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408` | Sourcify match; code present |
 | 84532 | Uniswap v4 | StateView | `0x571291b572ed32ce6751a2cb2486ebee8defb9b4` | code present |
 | 84532 | Uniswap v4 | Quoter | `0x5e6B8B8AFA7e5CEF6C09dd2A67aBA9FB12C75623` | code present |
@@ -1067,6 +1325,8 @@ closed by this document.
 | T6 (Clanker v4 testnet is not v5) | Testnet survey | Section 6.1 |
 | Survey finding 1 (no chain discriminator) | 2026-12-08 survey | Section 3.4 (EVM side only) |
 | Survey finding 12 (Infinity rejects tax tokens) | 2026-12-08 survey | Section 6.6 |
+| CK-1 (Clanker `effectiveFeeRates` is on 1e24, not 1e8); the same as EF-1 of the fee-disclosure spec | Base follow-ups report; `docs/bark/engineering/evm-fee-disclosure/README.md` | Sections 4, 6.3, 7.1; acceptance 11 |
+| AF-2 (Aerodrome v2 basic pools not specified) | Base follow-ups report | Sections 3.4, 6.1, 6.7b, 7.2, 8, 9; acceptance 12 |
 
 Left open: DV-01 and D16 (addresses), T4 (finality and outcome flow), T9
 (Clanker licence), D1, D4 and D15 (licences; invoke-only here), and the P8 probe.
