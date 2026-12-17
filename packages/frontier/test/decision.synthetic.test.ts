@@ -54,8 +54,8 @@ test("the shared recon owner-decision fence is exported from the public index", 
 });
 
 test("every Q and N decision throws the shared pending error with question and site", () => {
-  // Recording an answer releases no fence: without its pinned ID an answered row denies on the ID,
-  // and with the reviewed ID pinned it still denies pending independent G6 review.
+  // Recording an answer releases no fence: without its pinned ID an answered row denies on the ID.
+  // The child test below pins every reviewed ID and expects the G6 review denial under each profile.
   const recorded = checkedInRegister().decisions;
   assert.deepEqual(recorded.filter(record => !frontier.isAnswered(record)).map(record => record.question), unanswered);
   for (const question of questions) {
@@ -64,9 +64,6 @@ test("every Q and N decision throws the shared pending error with question and s
     const reason = frontier.isAnswered(record) ? /expected decision ID missing or mismatched/ : /unanswered or unknown question/;
     assertPending(() => frontier.requireOwnerDecision(question, site), question, site, reason);
     assertPending(() => frontier.requireOwnerDecision(question, site, "synthetic-expected-id"), question, site, reason);
-    if (frontier.isAnswered(record)) {
-      assertPending(() => frontier.requireOwnerDecision(question, site, record.decisionId), question, site, /independent review \(G6\)/);
-    }
   }
 });
 
@@ -78,7 +75,10 @@ test("unregistered question inputs remain pending at runtime", () => {
 test("no profile selection or frontier flags release a recorded or unanswered recon decision", () => {
   const entry = new URL("../src/index.js", import.meta.url).href;
   // Each question with the reviewed decision ID pinned when it has one, and a synthetic ID otherwise.
-  const pinned = checkedInRegister().decisions.map(record => [record.question, frontier.isAnswered(record) ? record.decisionId : "synthetic-id"]);
+  // An answered row must still deny pending independent G6 review, and an unanswered row as unanswered.
+  const pinned = checkedInRegister().decisions.map(record => frontier.isAnswered(record)
+    ? [record.question, record.decisionId, "independent review (G6)"]
+    : [record.question, "synthetic-id", "unanswered or unknown question"]);
   const testedProfiles = [undefined, "test", "localnet", "devnet", "", "unsupported", "production"];
   for (const profile of testedProfiles) {
     const flags = Object.fromEntries(Array.from({ length: 17 }, (_, i) => [
@@ -88,10 +88,10 @@ test("no profile selection or frontier flags release a recorded or unanswered re
     const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
       import assert from "node:assert/strict";
       import { requireOwnerDecision, FrontierPendingError, isFrontierPending } from ${JSON.stringify(entry)};
-      for (const [question, id] of ${JSON.stringify(pinned)}) {
+      for (const [question, id, reason] of ${JSON.stringify(pinned)}) {
         assert.throws(() => requireOwnerDecision(question, "synthetic-child", id),
           error => error instanceof FrontierPendingError && isFrontierPending(error)
-            && error.question === question && error.site === "synthetic-child");
+            && error.question === question && error.site === "synthetic-child" && error.message.includes(reason));
       }
     `], {
       cwd: tmpdir(), encoding: "utf8", timeout: 5000,
