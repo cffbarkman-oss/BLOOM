@@ -12,7 +12,8 @@
     "codeHash": "keccak256 of eth_getCode at checkedAtBlock; null means no code.",
     "proxy": "EIP-1967 implementation slot value and decoded address, a Safe singleton, or null when no proxy slot is set. Null does not prove the contract is not upgradeable by other means.",
     "pinStatus": "pinned = taken from its cited source (a venue document or a recorded on-chain getter), code present at checkedAtBlock, and verified source for the code that runs (Sourcify, or Etherscan v2 where it says \"explorer-verified only\"). \"pinned (...)\" meets the same bar; the brackets add context only. A value that does not start with \"pinned\" (for example \"code present; source unverified\", \"code present; implementation source unverified\", \"role unverified (contract is Multicall3); do not use\") says what is missing or why the address must not be used. Missing evidence never means safe.",
-    "runtimeTransformations": "In records added by docs-evm-addresses-flaunch-gens, this lists the kinds of runtime transformation Sourcify reports for the match. cborAuxdata is the compiler metadata hash. Immutable and library are values that are filled in at deploy or link time. A partial match whose only extra kind is cborAuxdata differs in the metadata hash alone (W02)."
+    "runtimeTransformations": "In records added by docs-evm-addresses-flaunch-gens, this lists the kinds of runtime transformation Sourcify reports for the match. cborAuxdata is the compiler metadata hash. Immutable and library are values that are filled in at deploy or link time. A partial match whose only extra kind is cborAuxdata differs in the metadata hash alone (W02).",
+    "implementationHistory": "Added by docs-evm-addresses-recheck-1215 on a proxy whose EIP-1967 implementation changed after the proxy was pinned. The record's proxy block stays the read at checkedAtBlock and is kept as history. The list runs oldest first; its last entry is the implementation at its stillAtBlock."
   },
   "blocks": {
     "8453": {
@@ -729,19 +730,21 @@
       "source": "https://developers.uniswap.org/docs/protocols/protocol-fee/deployments.md",
       "sourceKind": "document",
       "accessedAt": "2026-12-09",
-      "verifiedAt": "unverified",
-      "deployer": "unknown",
-      "deploymentTx": null,
-      "deploymentBlock": null,
+      "verifiedAt": "sourcify matchId 61941170 (exact_match, 2026-12-13T10:40:10Z)",
+      "deployer": "0x2CF8e5b175aa29C1fDf0e9fe572735C78eacCE43",
+      "deploymentTx": "0x53a5d3a2f442c067df1f966b4e3e9fbf6626044732b108e44157c3e4ddbd986c",
+      "deploymentBlock": 48752283,
       "codeHash": "0xecc537953fbf4efdcd31267ef5f3212eebad8b6481bbac51b4b3ad14b588f6b8",
       "codeSize": 4544,
       "checkedAtBlock": 68176209,
       "proxy": null,
       "sourcify": {
-        "match": null,
-        "httpStatus": 404,
+        "match": "exact_match",
+        "matchId": "61941170",
+        "verifiedAt": "2026-12-13T10:40:10Z",
+        "contractName": "V4FeeAdapter",
         "url": "https://sourcify.dev/server/v2/contract/8453/0xc53dd825dedbe7814562528a1a30e8e5bcbb4b55",
-        "readAt": "2026-12-09T14:17:53Z"
+        "readAt": "2026-12-17T14:13:31Z"
       },
       "explorer": {
         "via": "Etherscan API v2 getsourcecode (free plan, read-only)",
@@ -750,9 +753,10 @@
         "sourceVerified": true,
         "contractName": "V4FeeAdapter"
       },
-      "pinStatus": "pinned (explorer-verified only)",
+      "pinStatus": "pinned",
       "notes": [
-        "Confirmed on chain as PoolManager.protocolFeeController(). Not in Sourcify; Basescan source-verified (Etherscan v2)."
+        "Confirmed on chain as PoolManager.protocolFeeController(). Not in Sourcify; Basescan source-verified (Etherscan v2).",
+        "docs-evm-addresses-recheck-1215: Sourcify verified this address after the 2026-12-09 pin (exact_match, matchId 61941170, verified 2026-12-13T10:40:10Z, read 2026-12-17). The keccak256 of Sourcify's on-chain runtime bytecode equals codeHash, so the match covers the pinned code. pinStatus moves to pinned; the explorer block is kept. The note above is as of 2026-12-09. Deployer, deploymentTx and deploymentBlock are Sourcify's deployment record."
       ]
     },
     {
@@ -4306,19 +4310,27 @@
       "source": "https://raw.githubusercontent.com/pancakeswap/infinity-core-bsc-base/main/script/config/bsc-testnet.json",
       "sourceKind": "document",
       "accessedAt": "2026-12-09",
-      "verifiedAt": "unverified",
-      "deployer": "unknown",
-      "deploymentTx": null,
-      "deploymentBlock": null,
+      "verifiedAt": "sourcify matchId 31984433 (match, 2026-06-10T12:32:18Z)",
+      "deployer": "0x42571B8414c68B63A2729146CE93F23639d25399",
+      "deploymentTx": "0xdbed01578393a17e6bad23a2f511e3275748c87ba9403f24fce7761d79bb56d3",
+      "deploymentBlock": 48839887,
       "codeHash": "0xdfce2e2fab589ac65c6060e7c0a0e7119b724e80ed71f1dc26b13dea1bbfd0e0",
       "codeSize": 2686,
       "checkedAtBlock": 147484162,
       "proxy": null,
-      "sourcify": null,
+      "sourcify": {
+        "match": "match",
+        "matchId": "31984433",
+        "verifiedAt": "2026-06-10T12:32:18Z",
+        "contractName": "CLPoolManagerOwner",
+        "url": "https://sourcify.dev/server/v2/contract/97/0x13f818bdc906c16764d8325809b4b67a9981f792",
+        "readAt": "2026-12-17T14:13:34Z"
+      },
       "explorer": null,
       "pinStatus": "authority",
       "notes": [
-        "Same address as on BSC mainnet, different code hash. owner() = EOA 0x42571B84...9399."
+        "Same address as on BSC mainnet, different code hash. owner() = EOA 0x42571B84...9399.",
+        "docs-evm-addresses-recheck-1215: Sourcify match filled from a fresh read (2026-12-17). This BSC testnet address has its own match, separate from the BSC mainnet record (matchId 30782456). Sourcify lists only immutable among its runtime transformations; why the match is partial was not read further. The keccak256 of Sourcify's on-chain runtime bytecode equals codeHash. The Sourcify deployer is the EOA 0x42571B84...9399 that owner() returns. pinStatus is unchanged."
       ]
     },
     {
@@ -4330,10 +4342,10 @@
       "source": "on chain: PancakeFactory 0xcA143Ce3...0c73 feeToSetter()",
       "sourceKind": "on-chain read",
       "accessedAt": "2026-12-09",
-      "verifiedAt": "unverified",
-      "deployer": "unknown",
-      "deploymentTx": null,
-      "deploymentBlock": null,
+      "verifiedAt": "sourcify matchId 43708670 (match, 2026-08-17T02:34:49Z)",
+      "deployer": "0x7d7b90E6d12142aF7B8bABd1953365416cC363C5",
+      "deploymentTx": "0xc695191bc27e507eb9a292ff4054bed8d359bdddfc5412a62b7c52ee69330aa2",
+      "deploymentBlock": 10724389,
       "codeHash": "0xb89c1b3bdf2cf8827818646bce9a8f6e372885f8c55e5c07acbd307cb133b000",
       "codeSize": 171,
       "checkedAtBlock": 138353228,
@@ -4342,11 +4354,19 @@
         "implementationSlot": null,
         "singleton": "0x3e5c63644e683549055b9be8653de26e0b4cd36e"
       },
-      "sourcify": null,
+      "sourcify": {
+        "match": "match",
+        "matchId": "43708670",
+        "verifiedAt": "2026-08-17T02:34:49Z",
+        "contractName": "GnosisSafeProxy",
+        "url": "https://sourcify.dev/server/v2/contract/56/0xceba60280fb0ecd9a5a26a1552b90944770a4a0e",
+        "readAt": "2026-12-17T14:13:33Z"
+      },
       "explorer": null,
       "pinStatus": "authority",
       "notes": [
-        "Safe proxy (singleton 0x3e5c6364...), threshold 3 of 7. Can turn the v2 protocol fee on or off and redirect it. Owner identities unverified."
+        "Safe proxy (singleton 0x3e5c6364...), threshold 3 of 7. Can turn the v2 protocol fee on or off and redirect it. Owner identities unverified.",
+        "docs-evm-addresses-recheck-1215: Sourcify match filled from a fresh read (2026-12-17); it existed before the 2026-12-09 pin, which never queried this address at all. Sourcify lists only cborAuxdata among its runtime transformations, so the partial match differs in the metadata hash alone (W02). The keccak256 of Sourcify's on-chain runtime bytecode equals codeHash. Deployer fields are Sourcify's deployment record. pinStatus is unchanged."
       ]
     },
     {
@@ -4468,10 +4488,10 @@
       "source": "on chain: ZoraFactory 0x7777...baF3 owner()",
       "sourceKind": "on-chain read",
       "accessedAt": "2026-12-09",
-      "verifiedAt": "unverified",
-      "deployer": "unknown",
-      "deploymentTx": null,
-      "deploymentBlock": null,
+      "verifiedAt": "sourcify matchId 1731962 (match, 2025-07-24T12:51:14Z)",
+      "deployer": "0xaD031EeE55f595dF6Dbd61e9ef3B908FaD1B3671",
+      "deploymentTx": "0xd6c76383fcb3bdb1a2d43c495506aef5002779149628f6810e8714abd6ab7f38",
+      "deploymentBlock": 1460766,
       "codeHash": "0xb89c1b3bdf2cf8827818646bce9a8f6e372885f8c55e5c07acbd307cb133b000",
       "codeSize": 171,
       "checkedAtBlock": 68177625,
@@ -4480,11 +4500,19 @@
         "implementationSlot": null,
         "singleton": "0xfb1bffc9d739b8d520daf37df666da4c687191ea"
       },
-      "sourcify": null,
+      "sourcify": {
+        "match": "match",
+        "matchId": "1731962",
+        "verifiedAt": "2025-07-24T12:51:14Z",
+        "contractName": "GnosisSafeProxy",
+        "url": "https://sourcify.dev/server/v2/contract/8453/0x004d6611884b4a661749b64b2adc78505c3e1ab3",
+        "readAt": "2026-12-17T14:13:32Z"
+      },
       "explorer": null,
       "pinStatus": "authority",
       "notes": [
-        "Safe proxy (singleton 0xfb1bffc9...), threshold 3 of 6. Owner identities unverified."
+        "Safe proxy (singleton 0xfb1bffc9...), threshold 3 of 6. Owner identities unverified.",
+        "docs-evm-addresses-recheck-1215: Sourcify match filled from a fresh read (2026-12-17); it existed before the 2026-12-09 pin, which never queried this address at all. Sourcify lists only cborAuxdata among its runtime transformations, so the partial match differs in the metadata hash alone (W02). The keccak256 of Sourcify's on-chain runtime bytecode equals codeHash. Deployer fields are Sourcify's deployment record. pinStatus is unchanged."
       ]
     },
     {
@@ -5157,6 +5185,31 @@
         "implementationVerified": "unverified (not in Sourcify; not re-checked on Etherscan v2 in this item)",
         "adminSlot": null
       },
+      "implementationHistory": [
+        {
+          "implementation": "0x31b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2",
+          "seenFromBlock": 138856054,
+          "lastBlock": 138900668,
+          "lastBlockHash": "0xa0ba7e23801027a33137a427c2ca4f3b3117808541f96500a4bbc07752e89784",
+          "status": "superseded at block 138,900,669",
+          "note": "First pinned at block 138,856,054; when it was first set was not read. The archive slot read at block 138,900,668 still returns it."
+        },
+        {
+          "implementation": "0x41e81a7c6d580c934a4d2db809c57eae3fce95e5",
+          "fromBlock": 138900669,
+          "fromBlockHash": "0xc8779fa983d3bc43d65b79f2010bea66623a0c24a6bd0f90f10ebf7041b10cba",
+          "fromUtc": "2026-12-12T10:47:30Z",
+          "tx": "0xbe65b77afd14d8e63256a77c7f9c2f7914ffeea1f45a8b483915aa5d481d55eb",
+          "event": "Upgraded(address) with this implementation, the only log of the proxy in that block (logIndex 0x360)",
+          "changedBy": "the owner Safe 0x161dd0cfdb0aa25e2504f725655ef9b799375b71 (3 of 7) execTransaction (selector 0x6a761202), sent by Safe owner 0x4682a6915f3c9723251cc514768baf6947a670cd. The Safe's nonce() was 172 at block 138,900,668 and 173 at block 138,900,669.",
+          "stillAtBlock": 139887141,
+          "stillAtBlockHash": "0xc0e323e47f7ec337109024f51433241faeaf5c9b000a2862db9be36cefa3f75e",
+          "codeHash": "0x483ed830372d93c847bd2fc5a9451480e87447fb8580e3c4867927732f3ead36",
+          "codeSize": 24281,
+          "pinStatus": "code present; source unverified",
+          "addedBy": "docs-evm-addresses-recheck-1215"
+        }
+      ],
       "sourcify": {
         "match": "exact_match",
         "matchId": "54585389",
@@ -5171,7 +5224,8 @@
         "Proxy shell is source-verified on Sourcify (ERC1967Proxy, exact_match); the implementation is not.",
         "owner() at block 138,856,054 = the 3-of-7 owner Safe 0x161dd0cf…5b71.",
         "The gate swaps through it (self-call only, report N3). Not on the BNB-quoted trade path.",
-        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1).",
+        "docs-evm-addresses-recheck-1215: the implementation changed at block 138,900,669 (2026-12-12 10:47:30 UTC) to 0x41e81a7c6d580c934a4d2db809c57eae3fce95e5, by an owner-Safe transaction. The proxy block above is the pin at block 138,856,054 and is kept as history; implementationHistory has both values. Re-read on 2026-12-17 at block 139,887,141: the implementation slot still holds the new address, the admin and beacon slots are zero, the proxy code hash is unchanged and owner() is still the owner Safe. This is the change the line above refers to. Per D1, quotes and trading through this path stay paused until a reviewed re-baseline; this registry entry is not that reviewed re-baseline."
       ],
       "addedBy": "docs-evm-addresses-fourmeme-deps"
     },
@@ -5201,7 +5255,8 @@
       "explorer": null,
       "pinStatus": "code present; source unverified",
       "notes": [
-        "Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked."
+        "Sourcify 404. Etherscan v2 was not re-queried in this item (no explorer key is available to it); explorer results quoted in notes are as reported, not re-checked.",
+        "docs-evm-addresses-recheck-1215: superseded at block 138,900,669 (2026-12-12 10:47:30 UTC); the zapRouter proxy has pointed to 0x41e81a7c6d580c934a4d2db809c57eae3fce95e5 since then. At block 139,887,141 its code is present with the same code hash and size, and Sourcify still answers 404 (2026-12-17). The record keeps its 2026-12-12 values as history."
       ],
       "addedBy": "docs-evm-addresses-fourmeme-deps"
     },
@@ -6287,6 +6342,40 @@
         "unstakedFeeManager() of that factory is the Aerodrome 3-of-7 Safe. This module sets the unstaked-LP take, not the trader fee."
       ],
       "addedBy": "docs-evm-addresses-flaunch-gens"
+    },
+    {
+      "chainId": 56,
+      "chain": "BNB Smart Chain",
+      "venue": "Four.meme",
+      "role": "zapRouter of the trade-gate contract (implementation from block 138,900,669)",
+      "address": "0x41e81a7c6d580c934a4d2db809c57eae3fce95e5",
+      "source": "on chain: EIP-1967 implementation slot of 0x5d38bc071eb460e0c8513d481a4c57c00efec697 at blocks 138,900,669 and 139,887,141; the Upgraded(address) log in tx 0xbe65b77afd14d8e63256a77c7f9c2f7914ffeea1f45a8b483915aa5d481d55eb",
+      "sourceKind": "on-chain read",
+      "accessedAt": "2026-12-17",
+      "verifiedAt": "unverified",
+      "deployer": "unknown",
+      "deploymentTx": null,
+      "deploymentBlock": null,
+      "codeHash": "0x483ed830372d93c847bd2fc5a9451480e87447fb8580e3c4867927732f3ead36",
+      "codeSize": 24281,
+      "checkedAtBlock": 139887141,
+      "proxy": null,
+      "sourcify": {
+        "match": null,
+        "httpStatus": 404,
+        "url": "https://sourcify.dev/server/v2/contract/56/0x41e81a7c6d580c934a4d2db809c57eae3fce95e5",
+        "readAt": "2026-12-17T14:13:36Z"
+      },
+      "explorer": null,
+      "pinStatus": "code present; source unverified",
+      "notes": [
+        "Sourcify 404 on 2026-12-17. Etherscan v2 was not queried in this item (it has no explorer key); the 2026-12-15 report found no explorer source, which this item did not re-check.",
+        "Its EIP-1967 implementation, admin and beacon slots are zero at block 139,887,141, so its proxy field is set to null. That does not prove the contract cannot change in other ways.",
+        "The same code hash is already present at block 138,900,668, one block before the upgrade; its deployment block and deployer were not read.",
+        "As in the 2026-12-15 report, the rev-night-61 M3 interim rule applies (OpenFour code is read only through code hashes): only the code length and keccak256 were taken. The bytecode was not read, disassembled or decompiled, so what this contract does is not known.",
+        "Implementation change, owner change or code-hash change must pause the venue (A8 / 6 Dec #4 / D1)."
+      ],
+      "addedBy": "docs-evm-addresses-recheck-1215"
     }
   ],
   "absenceChecks": [
@@ -7973,6 +8062,110 @@
       "block": 71480698,
       "result": "0x000000000000000000000000f48f2b2d2a534e402487b3ee7c18c33aec0fe5e4",
       "addedBy": "docs-evm-addresses-flaunch-gens"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "eth_getStorageAt(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)",
+      "block": 138856054,
+      "result": "0x00000000000000000000000031b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "eth_getStorageAt(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)",
+      "block": 138900668,
+      "result": "0x00000000000000000000000031b4d1c650fc1d25d49ab2c2387853ecbc9c4eb2",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "eth_getStorageAt(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)",
+      "block": 138900669,
+      "result": "0x00000000000000000000000041e81a7c6d580c934a4d2db809c57eae3fce95e5",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "call": "nonce()",
+      "block": 138900668,
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000ac",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "call": "nonce()",
+      "block": 138900669,
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000ad",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "eth_getStorageAt(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)",
+      "block": 139887141,
+      "result": "0x00000000000000000000000041e81a7c6d580c934a4d2db809c57eae3fce95e5",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "eth_getStorageAt(0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103)",
+      "block": 139887141,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "eth_getStorageAt(0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeee59ff6cb3582b35133d50)",
+      "block": 139887141,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x5d38bc071eb460e0c8513d481a4c57c00efec697",
+      "call": "owner()",
+      "block": 139887141,
+      "result": "0x000000000000000000000000161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x161dd0cfdb0aa25e2504f725655ef9b799375b71",
+      "call": "nonce()",
+      "block": 139887141,
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000af",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x41e81a7c6d580c934a4d2db809c57eae3fce95e5",
+      "call": "eth_getStorageAt(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)",
+      "block": 139887141,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x41e81a7c6d580c934a4d2db809c57eae3fce95e5",
+      "call": "eth_getStorageAt(0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103)",
+      "block": 139887141,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-recheck-1215"
+    },
+    {
+      "chainId": 56,
+      "to": "0x41e81a7c6d580c934a4d2db809c57eae3fce95e5",
+      "call": "eth_getStorageAt(0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeee59ff6cb3582b35133d50)",
+      "block": 139887141,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "addedBy": "docs-evm-addresses-recheck-1215"
     }
   ],
   "additions": [
@@ -8041,6 +8234,43 @@
       "recordsAdded": 24,
       "viewCallsAdded": 86,
       "notesAppendedTo": 7
+    },
+    {
+      "item": "docs-evm-addresses-recheck-1215",
+      "builtOn": "2026-12-17",
+      "status": "Docs only. Same-model AI work, not an audit. Not cleared for real funds or any send. No fee values recorded.",
+      "inputs": [
+        "/home/bark/code/bark-queue/reports/2026-12-15/res-evm-data-followups.md (section D1, F2, F9)"
+      ],
+      "rpc": "https://bsc.rpc.sentio.xyz",
+      "blocks": [
+        {
+          "chainId": 56,
+          "number": 138900668,
+          "hash": "0xa0ba7e23801027a33137a427c2ca4f3b3117808541f96500a4bbc07752e89784",
+          "timestamp": 1797072450,
+          "what": "the last block with the old zapRouter implementation; owner Safe nonce() 172"
+        },
+        {
+          "chainId": 56,
+          "number": 138900669,
+          "hash": "0xc8779fa983d3bc43d65b79f2010bea66623a0c24a6bd0f90f10ebf7041b10cba",
+          "timestamp": 1797072450,
+          "what": "upgrade block: implementation slot, Upgraded(address) log, upgrade tx, owner Safe nonce() 173"
+        },
+        {
+          "chainId": 56,
+          "number": 139887141,
+          "hash": "0xc0e323e47f7ec337109024f51433241faeaf5c9b000a2862db9be36cefa3f75e",
+          "timestamp": 1797516761,
+          "readAtUtc": "2026-12-17T14:12:41Z",
+          "what": "the finalized block at read time; EIP-1967 slots of the proxy and the new implementation, code hashes of the proxy and both implementations, owner(), owner Safe nonce()"
+        }
+      ],
+      "method": "Keyless public archive JSON-RPC, read-only, BARK_MAINNET_READ=1, one request at a time about 1.1 s apart; reads pinned to the block numbers above. Sourcify v2 lookups keyless at about 1 per second (2026-12-17 14:13 UTC), plus a keccak256 of Sourcify's on-chain runtime bytecode for each match filled in. Code hashes are keccak256 computed locally with OpenSSL 3.5 KECCAK-256, checked against the standard empty-input vector. Etherscan v2 was not used. Nothing was signed or sent; no bytecode read beyond its length and hash (rev-night-61 M3), and nothing copied (P7).",
+      "recordsAdded": 1,
+      "viewCallsAdded": 13,
+      "recordsUpdated": 6
     }
   ]
 }
