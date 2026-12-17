@@ -173,9 +173,11 @@ describe("resume cursor", () => {
   });
 
   test("same-slot transactions with unknown positions resume by signature set", () => {
-    const slot = [tx("s-q", 20), tx("s-p", 20), tx("s-r", 20)];
-    const cursor = { kind: "after", checkpoint: { version: 1, slot: 20, signature: "s-q", slotSignatures: ["s-p", "s-q"] } } as const;
-    assert.deepEqual(pendingAfter(cursor, slot).map((t) => t.signature), ["s-r"]);
+    // A processed signature above the cursor (s-z) must not repeat, and an unprocessed one below it
+    // (s-a) must not be dropped, so a plain signature comparison against the cursor fails here.
+    const slot = [tx("s-z", 20, 9), tx("s-q", 20), tx("s-a", 20)];
+    const cursor = { kind: "after", checkpoint: { version: 1, slot: 20, signature: "s-q", slotSignatures: ["s-q", "s-z"] } } as const;
+    assert.deepEqual(pendingAfter(cursor, slot).map((t) => t.signature), ["s-a"]);
   });
 
   test("a transaction it cannot order is refused", () => {
