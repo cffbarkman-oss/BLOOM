@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import type { IncomingMessage } from "node:http";
+import { isIPv4, isIPv6 } from "node:net";
 import {
   LIMIT_POLICY_V1, routePolicyKey, TokenBucketService, type BucketDecision, type BucketKey,
   type BucketStore, type RateLimit, type RouteMatch, type AbusePolicy, type AbuseSignalKind,
@@ -62,6 +63,29 @@ function configuredIpRoutes(options: RateLimiterOptions): ReadonlyMap<string, Ra
   }
   if (result.size > 0 && typeof options.ipHash !== "function") throw new Error("IP hash provider required");
   return result;
+}
+
+/** The address the default preflight peer key is made from: IPv4 as is, IPv4-mapped IPv6
+ * as its IPv4 address, any other IPv6 address as its /64 prefix (zone ids dropped). One
+ * client rotating through its /64 is then one peer and one bucket. */
+function preflightPeerAddress(address: string): string {
+  const bare = address.replace(/%.*$/su, "").toLowerCase();
+  if (isIPv4(bare) || !isIPv6(bare)) return bare;
+  let text = bare;
+  const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/u.exec(text);
+  if (dotted) {
+    const [a, b, c, d] = dotted.slice(1).map(Number) as [number, number, number, number];
+    text = text.slice(0, dotted.index) + (a * 256 + b).toString(16) + ":" + (c * 256 + d).toString(16);
+  }
+  const [head = "", tail] = text.split("::");
+  const left = head === "" ? [] : head.split(":");
+  const right = tail === undefined || tail === "" ? [] : tail.split(":");
+  const words = [...left, ...Array<string>(8 - left.length - right.length).fill("0"), ...right]
+    .map(word => Number("0x" + word));
+  const [w0, w1, w2, w3, w4, w5, w6 = 0, w7 = 0] = words;
+  if (w0 === 0 && w1 === 0 && w2 === 0 && w3 === 0 && w4 === 0 && w5 === 0xffff)
+    return [w6 >> 8, w6 & 255, w7 >> 8, w7 & 255].join(".");
+  return words.slice(0, 4).map(word => word.toString(16)).join(":") + "::/64";
 }
 
 function configuredSignals(options: RateLimiterOptions): ReadonlyMap<AbuseSignalKind, AbuseSignalPolicy> {
@@ -129,14 +153,14 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
   }
 
   // Preflights always get a per-peer window. Without a host `ipHash`, the peer is an HMAC
-  // of the transport address under a random key that never leaves this limiter, so the
+  // of the transport address (IPv6 by /64) under a random key that never leaves this limiter, so the
   // digest cannot be joined across processes, restarts or other data. Never forwarding headers.
   const preflightPolicy = asWindow(ipRoutes.get(PREFLIGHT) ?? validLimit(LIMIT_POLICY_V1.preflight));
   const localPeerKey = hashIp ? null : randomBytes(32);
   function localPeer(req?: IncomingMessage): IdentifiedSubject | null {
     const address = req?.socket?.remoteAddress;
     if (localPeerKey === null || typeof address !== "string" || address.length === 0) return null;
-    return { kind: "ip-hash", id: createHmac("sha256", localPeerKey).update(address).digest("hex") };
+    return { kind: "ip-hash", id: createHmac("sha256", localPeerKey).update(preflightPeerAddress(address)).digest("hex") };
   }
 
   return {

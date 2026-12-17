@@ -255,6 +255,23 @@ test("S116 preflights still spend the anonymous process-wide ceiling, refusals e
   assert.equal((await h.request("GET", "/health")).status, 429);
 });
 
+test("S116 default preflight peers group IPv6 by /64 and mapped IPv4 by address", () => {
+  const limiter = createRateLimiter(1000);
+  const from = (remoteAddress: string) => ({ socket: { remoteAddress } }) as unknown as IncomingMessage;
+  const remaining = (address: string) => limiter.consumePreflight(1000, from(address)).remaining;
+  // Rotating inside one /64 (any spelling, zone ids too) stays one window.
+  assert.deepEqual(["2001:db8:1:2::1", "2001:db8:1:2:ffff:ffff:ffff:ffff", "2001:0DB8:0001:0002:0:0:0:9",
+    "2001:db8:1:2::a%eth0"].map(remaining), [119, 118, 117, 116]);
+  // A neighbouring /64 is another peer.
+  assert.equal(remaining("2001:db8:1:3::1"), 119);
+  // An IPv4-mapped address is its IPv4 peer, in either spelling.
+  assert.deepEqual(["192.0.2.77", "::ffff:192.0.2.77", "::ffff:c000:24d"].map(remaining), [119, 118, 117]);
+  assert.equal(remaining("192.0.2.78"), 119);
+  for (let i = 0; i < 116; i++) limiter.consumePreflight(1000, from("2001:db8:1:2::" + i.toString(16)));
+  assert.equal(limiter.consumePreflight(1000, from("2001:db8:1:2:abcd::1")).allowed, false);
+  assert.equal(limiter.consumePreflight(1000, from("2001:db8:1:3::2")).allowed, true);
+});
+
 test("S116 host IP hash and ipRoutes override tune the preflight window", async t => {
   const digest = (label: string) => createHash("sha256").update(label).digest("hex");
   // PEER_A and PEER_C are one host-defined peer; unknown addresses have no identity.

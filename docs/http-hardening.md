@@ -167,9 +167,19 @@ requests a minute made the preflight of every browser return 429. Now:
 - Abuse observations of preflights use the route `<preflight>` and carry
   only the host digest.
 
-Limits: a client with many addresses (for example an IPv6 /64) gets one
-window per address and is bounded only by the anonymous ceiling. Behind a
-proxy, a host sees only the proxy address and should supply its own `ipHash`.
+Without a host hash, the default key groups an IPv6 peer by its /64 prefix,
+and maps an IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) to its IPv4
+address. Different spellings of one address, and IPv6 zone ids, do not
+make new peers.
+
+Limits: a client with many IPv4 addresses or many IPv6 /64 prefixes gets one
+window per address or prefix, bounded only by the anonymous ceiling. Each
+such peer is one `<preflight>` bucket in the limiter's store, kept until the
+store prunes it once per 60-second window, so the bucket count grows with the
+number of distinct peers seen in a window. A refused peer keeps its bucket.
+With a host `FileBucketStore`, every preflight rewrites the whole snapshot,
+which holds all of those buckets. Behind a proxy, a host sees only the proxy
+address, so it should supply its own `ipHash`.
 
 Admitted specialized adapters retain their existing verified-credential,
 principal and anonymous quota selection. A transport refusal is not a new quota
