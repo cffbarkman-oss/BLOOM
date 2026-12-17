@@ -47,6 +47,35 @@ test("gate mutation copy holds node_modules and the dist beside every package ma
   assert.ok(existsSync(outputs[0]), "the checkout's own build output is untouched");
 });
 
+test("npm in each gate mutation copy reads a home .npmrc that turns its update check off", () => {
+  // #80 review: with an empty home and no CI variable, npm asked the registry for a newer npm on every
+  // command of the unit and system test cases. The probe's own npm runs with CI=true, so reading the
+  // setting never starts that check, with or without the file.
+  const probe = [
+    "const { spawnSync } = require('node:child_process');",
+    "const npm = spawnSync('npm', ['config', 'get', 'update-notifier'], { encoding: 'utf8', env: { ...process.env, CI: 'true' } });",
+    "const value = npm.status === 0 ? npm.stdout.trim() : 'unreadable (' + (npm.error ? npm.error.code : 'npm exit ' + npm.status) + ')';",
+    "if (value !== 'false') { console.error('npm update check in the copy: ' + value); process.exit(1); }",
+  ].join("\n");
+  let home, npmrc;
+  const item = {
+    gate: "synthetic npm update check probe",
+    command: ["node", "-e", probe],
+    // Negative control: without the file, the same probe must see npm's default (true).
+    mutate: (root, settings) => {
+      home = settings.HOME;
+      npmrc = readFileSync(home + "/.npmrc", "utf8");
+      rmSync(home + "/.npmrc");
+    },
+    expect: /npm update check in the copy: true/,
+  };
+  const verdict = runMutation(item);
+  assert.equal(verdict.result, "caught", JSON.stringify(verdict));
+  assert.equal(npmrc, "update-notifier=false\n", "the home .npmrc holds this one setting and nothing else");
+  assert.match(home, /[/\\]bark-gate-mutation\.synthetic\.[^/\\]+[/\\]home$/, "the home is inside the disposable copy");
+  assert.equal(existsSync(home), false, "the home and its .npmrc are removed with the copy");
+});
+
 test("gate mutation verdict requires a passing control, targeted diagnostic and exit", () => {
   const item = { expect: /synthetic expected violation/ };
   const clean = { status: 0, output: "clean" };
