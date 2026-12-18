@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import type { Server } from "node:http";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { test, type TestContext } from "node:test";
+import { test as nodeTest } from "node:test";
 import { ROUTES, matchRoute, type ApiError, type LaunchpadScope, type RouteDef } from "@bark/api";
 import { schemaProblems, type Schema } from "@bark/api-client";
 import { hashKey, KeyStore, type Scope } from "@bark/auth";
@@ -30,6 +30,7 @@ import { notificationFixture } from "./fixtures/notifications-contract.synthetic
 import { watchlistsFixture } from "./fixtures/watchlists-contract.synthetic.js";
 import { webhooksFixture } from "./fixtures/webhooks-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
+import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
 const legacyScopes = ["read", "trade", "admin"] as const satisfies readonly Scope[];
 const launchpadScopes = ["launchpad:read", "launchpad:draft", "launchpad:consent", "launchpad:claim"] as const satisfies readonly LaunchpadScope[];
@@ -42,7 +43,6 @@ const fixture = {
   credential: "bk_synthetic-policy-contract-fixture",
   credentialId: "synthetic-policy-contract-id",
 };
-
 interface OperationPolicy {
   "x-required-scopes": string[];
   "x-rate-limit": RouteDef["rateLimit"];
@@ -59,7 +59,7 @@ function operation(route: RouteDef): OperationPolicy {
   return document.paths[route.path.replace(/:([A-Za-z][A-Za-z0-9]*)/g, "{$1}")]![route.method.toLowerCase()]!;
 }
 function label(route: RouteDef): string { return `${route.method} ${route.path}`; }
-function storeFor(t: TestContext): FileEventStore {
+function storeFor(t: Cleanup): FileEventStore {
   const dir = mkdtempSync(join(tmpdir(), "bark-http-policy-synthetic-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return new FileEventStore(join(dir, "events.synthetic.jsonl"));
@@ -141,7 +141,7 @@ function target(route: RouteDef, read?: ReadCase): string {
   return url.pathname + url.search;
 }
 
-function setup(t: TestContext) {
+function setup(t: Cleanup) {
   let time = now;
   const clock = () => time;
   const store = storeFor(t);
@@ -344,6 +344,10 @@ function legacyRequired(route: RouteDef): Scope | null {
   if (route.requiredScope === "admin" || route.marketScope === "admin") return "admin";
   return route.method === "POST" ? "trade" : "read";
 }
+
+// A rate-limit worker (see the end of this file) loads this module only for its helpers, so
+// there the tests below are not declared again.
+const test = isMainThread ? nodeTest : ((() => undefined) as unknown as typeof nodeTest);
 
 test("OpenAPI route policy: exact scopes, budgets and cache declarations", () => {
   for (const route of ROUTES) {
@@ -724,41 +728,102 @@ test("help content routes require exact read scope and a current role", async t 
 });
 
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
-  for (const route of ROUTES) {
-    // Each independent server has the same frozen local clock. Exercise a single
-    // route budget below the distinct process-wide ceiling, for both anonymous
-    // and authorized callers when a route requires authentication.
-    const { max, windowSeconds } = route.rateLimit;
-    for (const authenticated of route.auth === "key" ? [false, true] : [false]) {
-      // Fresh domain fixtures keep each clock monotonic when the next server is constructed.
-      const h = setup(t);
-      const request = h.requestFor(route);
-      const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
-      const server = h.create(scopes, h.binding([...launchpadScopes]),
-        request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding, request.watchlistBinding, request.rankingBinding, request.helpBinding);
-      const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
-      const context = label(route) + (authenticated ? " authorized" : " anonymous");
-      for (let i = 0; i < max; i++) {
-        const reply = await call(server, route, request, authenticated);
-        if (i === 0) assertResponse(reply, route, expected, context);
-        assert.equal(reply.status, expected, context);
-        if (requiresNoStore(route, expected)) assert.equal(reply.headers.get("cache-control"), "no-store", context);
-        assert.equal(reply.headers.get("ratelimit-limit"), String(max), context);
-        assert.equal(reply.headers.get("ratelimit-remaining"), String(max - i - 1), context);
-        assert.equal(reply.headers.get("ratelimit-reset"), String(now + windowSeconds), context);
-      }
-      const denied = await call(server, route, request, authenticated);
-      assertResponse(denied, route, 429, context);
-      assert.equal(denied.headers.get("ratelimit-remaining"), "0", context);
-      assert.equal(denied.headers.get("ratelimit-limit"), String(max), context);
-      assert.equal(denied.headers.get("ratelimit-reset"), String(now + windowSeconds), context);
-      assert.equal(denied.headers.get("retry-after"), String(windowSeconds), context);
-      h.setTime(now + windowSeconds);
-      const reset = await call(server, route, request, authenticated);
-      assertResponse(reset, route, expected, context);
-      assert.equal(reset.headers.get("ratelimit-remaining"), String(max - 1), context);
-      assert.equal(reset.headers.get("ratelimit-reset"), String(now + 2 * windowSeconds), context);
+  const blocks = rateBlocks();
+  const failed = await inWorkers(blocks.length);
+  // The first block in the old order that failed in a worker runs again here, so the test
+  // reports that block's own assertion error, as the one-at-a-time loop did.
+  for (const [index, { route, authenticated }] of blocks.entries()) {
+    if (failed.has(index)) await rateBlock(t, ROUTES[route]!, authenticated);
+  }
+  assert.deepEqual([...failed], [], "rate-limit blocks that failed in a worker");
+});
+
+// The rate-limit test has one block per route and caller kind: anonymous, and authorized as well
+// when the route needs a key. Each block sets up its own fixtures and server. Together the blocks
+// take most of this file's time, so a few worker threads share them out. Every block runs once.
+interface Cleanup { after(hook: () => void): void }
+interface RateBlock { route: number; authenticated: boolean }
+
+function rateBlocks(): RateBlock[] {
+  return ROUTES.flatMap((route, index) =>
+    (route.auth === "key" ? [false, true] : [false]).map(authenticated => ({ route: index, authenticated })));
+}
+
+async function rateBlock(t: Cleanup, route: RouteDef, authenticated: boolean): Promise<void> {
+  // Each independent server has the same frozen local clock. Exercise a single
+  // route budget below the distinct process-wide ceiling. Do so for both anonymous
+  // and authorized callers when a route requires authentication.
+  const { max, windowSeconds } = route.rateLimit;
+  // Fresh domain fixtures keep each clock monotonic when the next server is constructed.
+  const h = setup(t);
+  const request = h.requestFor(route);
+  const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
+  const server = h.create(scopes, h.binding([...launchpadScopes]),
+    request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
+    request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding, request.watchlistBinding, request.rankingBinding, request.helpBinding);
+  const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
+  const context = label(route) + (authenticated ? " authorized" : " anonymous");
+  for (let i = 0; i < max; i++) {
+    const reply = await call(server, route, request, authenticated);
+    if (i === 0) assertResponse(reply, route, expected, context);
+    assert.equal(reply.status, expected, context);
+    if (requiresNoStore(route, expected)) assert.equal(reply.headers.get("cache-control"), "no-store", context);
+    assert.equal(reply.headers.get("ratelimit-limit"), String(max), context);
+    assert.equal(reply.headers.get("ratelimit-remaining"), String(max - i - 1), context);
+    assert.equal(reply.headers.get("ratelimit-reset"), String(now + windowSeconds), context);
+  }
+  const denied = await call(server, route, request, authenticated);
+  assertResponse(denied, route, 429, context);
+  assert.equal(denied.headers.get("ratelimit-remaining"), "0", context);
+  assert.equal(denied.headers.get("ratelimit-limit"), String(max), context);
+  assert.equal(denied.headers.get("ratelimit-reset"), String(now + windowSeconds), context);
+  assert.equal(denied.headers.get("retry-after"), String(windowSeconds), context);
+  h.setTime(now + windowSeconds);
+  const reset = await call(server, route, request, authenticated);
+  assertResponse(reset, route, expected, context);
+  assert.equal(reset.headers.get("ratelimit-remaining"), String(max - 1), context);
+  assert.equal(reset.headers.get("ratelimit-reset"), String(now + 2 * windowSeconds), context);
+}
+
+// Up to four workers take block numbers from one shared counter until there are none left.
+// Resolves, once every worker has stopped, to the blocks that failed and their errors.
+async function inWorkers(count: number): Promise<Map<number, string>> {
+  const next = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
+  const failed = new Map<number, string>();
+  const ran = new Set<number>();
+  const pool = Array.from({ length: Math.max(1, Math.min(4, availableParallelism() - 1, count)) },
+    () => new Worker(new URL(import.meta.url), { workerData: { rateBlocks: next } }));
+  try {
+    await Promise.all(pool.map(worker => new Promise<void>((resolve, reject) => {
+      worker.on("message", ({ block, error }: { block: number; error?: string }) => {
+        ran.add(block);
+        if (error !== undefined) failed.set(block, error);
+      });
+      worker.on("error", reject);
+      worker.on("exit", code => code === 0 ? resolve() : reject(new Error("rate-limit worker exited with code " + code)));
+    })));
+  } finally {
+    for (const worker of pool) void worker.terminate();
+  }
+  assert.equal(ran.size, count, "every rate-limit block ran");
+  return failed;
+}
+
+// The worker side: runs the next block until none are left and reports the outcome of each.
+async function rateWorker(next: Int32Array): Promise<void> {
+  const blocks = rateBlocks();
+  for (let index = Atomics.add(next, 0, 1); index < blocks.length; index = Atomics.add(next, 0, 1)) {
+    const { route, authenticated } = blocks[index]!;
+    const hooks: (() => void)[] = [];
+    try {
+      await rateBlock({ after: hook => hooks.push(hook) }, ROUTES[route]!, authenticated);
+      parentPort!.postMessage({ block: index });
+    } catch (error) {
+      parentPort!.postMessage({ block: index, error: error instanceof Error ? error.stack ?? error.message : String(error) });
+    } finally {
+      for (const hook of hooks) hook();
     }
   }
-});
+}
+
+if (!isMainThread && workerData?.rateBlocks instanceof Int32Array) await rateWorker(workerData.rateBlocks);
