@@ -744,6 +744,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/indexer` ([src/index.ts](../packages/indexer/src/index.ts))
   - From [src/indexer.ts](../packages/indexer/src/indexer.ts): `DecodeOutcome`, `DecodedTrade`, `IndexResult`, `IndexStats`, `IndexerOptions`, `RpcTransaction`, `TradeDecoder`, `indexTransactions`.
   - From [src/checkpoint.ts](../packages/indexer/src/checkpoint.ts): `CHECKPOINT_VERSION`, `CheckpointError`, `CheckpointErrorCode`, `CheckpointStore`, `CheckpointTransaction`, `CheckpointedBatch`, `IndexerCheckpoint`, `ResumeCursor`, `advanceCheckpoint`, `decodeCheckpoint`, `encodeCheckpoint`, `pendingAfter`, `resumeCursor`, `runCheckpointedBatch`.
+  - From [src/checkpoint-file.ts](../packages/indexer/src/checkpoint-file.ts): `BoundedCheckpointedBatch`, `CheckpointBoundOptions`, `CheckpointLimitError`, `CheckpointLimitErrorCode`, `FileCheckpointStore`, `MAX_SLOT_SIGNATURES`, `runBoundedCheckpointedBatch`, `withoutRepeats`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
