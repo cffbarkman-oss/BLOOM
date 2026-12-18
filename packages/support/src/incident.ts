@@ -388,7 +388,8 @@ const HEX_RUN = /(?:0x)?[0-9a-f]{32,}/iu;
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/u;
 const HANDLE = /(?:^|[^\p{L}\p{N}_])@[\p{L}\p{N}_]{2,}/u;
 const PHONE = /\+\d(?:[\s().-]?\d){6,}|\d(?:[\s().-]?\d){8,}/u;
-const LINK = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.|\b(?:t\.me|discord\.gg)\/)\S/iu;
+// A bare domain with a path (x.com/name, site.com/claim) counts as a link too.
+const LINK = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}\/)\S/iu;
 const IP = /(?:^|[^\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d])/u;
 
 /** Kinds of identifier found in `text`. Empty means none was found, never that

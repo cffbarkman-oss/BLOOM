@@ -258,6 +258,9 @@ test("the summary refuses a slot that carries an identifier, however written", (
     ["Call +46 70 123 45 67 for help.", /phone/],
     ["The link was www.drain-example.invalid today.", /link/],
     ["See t.me/somebody for the thread.", /link/],
+    ["Profile x.com/amber_trades posted it.", /link/],
+    ["See drain-example.com/claim now.", /link/],
+    ["Read DRAIN.example.co.uk/a?b=1 first.", /link/],
     ["Traffic came from 192.168.10.20 overnight.", /ip-address/],
   ];
   for (const [whatHappened, kind] of leaks) {
