@@ -385,11 +385,13 @@ function compact(text: string): string {
 
 const BASE58_RUN = /[1-9A-HJ-NP-Za-km-z]{32,}/u;
 const HEX_RUN = /(?:0x)?[0-9a-f]{32,}/iu;
+// A wallet name (amber.sol, amber.eth, amber.bnb) stands for an address.
+const CHAIN_NAME = /\b[\p{L}\p{N}-]+\.(?:sol|eth|bnb)\b/iu;
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/u;
 const HANDLE = /(?:^|[^\p{L}\p{N}_])@[\p{L}\p{N}_]{2,}/u;
 const PHONE = /\+\d(?:[\s().-]?\d){6,}|\d(?:[\s().-]?\d){8,}/u;
-// A bare domain with a path (x.com/name, site.com/claim) counts as a link too.
-const LINK = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}\/)\S/iu;
+// A bare domain with a path, query or fragment (x.com/name, site.com?ref=a) counts as a link too.
+const LINK = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}[\/?#])\S/iu;
 const IP = /(?:^|[^\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d])/u;
 
 /** Kinds of identifier found in `text`. Empty means none was found, never that
@@ -401,7 +403,7 @@ export function identifierKinds(text: string, personIds: readonly string[]): rea
   const found: IdentifierKind[] = [];
   const squeezed = compact(plain);
   if (personIds.some(id => compact(id).length > 0 && squeezed.includes(compact(id)))) found.push("person-id");
-  if (BASE58_RUN.test(plain) || HEX_RUN.test(plain)) found.push("chain-address");
+  if (BASE58_RUN.test(plain) || HEX_RUN.test(plain) || CHAIN_NAME.test(plain)) found.push("chain-address");
   if (EMAIL.test(plain)) found.push("email");
   if (HANDLE.test(plain)) found.push("handle");
   if (PHONE.test(plain)) found.push("phone");
