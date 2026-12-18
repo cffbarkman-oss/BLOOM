@@ -184,9 +184,11 @@ export interface WitnessV2 {
   readonly handoffs: readonly string[];
   /**
    * Custody debits this ledger did not authorize, with the units credited at the destination.
-   * A debit the evidence does not state is unknown.
+   * A debit or credit the evidence does not state is unknown.
    */
-  readonly faults: readonly { readonly id: string; readonly debit: bigint | "unknown"; readonly credited: bigint }[];
+  readonly faults: readonly {
+    readonly id: string; readonly debit: bigint | "unknown"; readonly credited: bigint | "unknown";
+  }[];
   /** Whole operating units still in custody, available or reserved, after every recorded movement; unknown as for backing. */
   readonly operating: bigint | "unknown";
   /** Operating units still reserved under the approved expense bound. */
@@ -382,8 +384,7 @@ function witnessOf(session: LedgerSessionV2): WitnessV2 {
     return { id: effect.id, kind: effect.kind };
   }).sort(byId);
   const faults = seen.faults.map(fault => {
-    assert.ok(countable(fault.debit) && typeof fault.credited === "bigint" && fault.credited >= 0n,
-      "fault units missing or negative");
+    assert.ok(countable(fault.debit) && countable(fault.credited), "fault units missing or negative");
     return { id: fault.id, debit: fault.debit, credited: fault.credited };
   }).sort(byId);
   assert.ok(faults.every(fault => fault.debit !== "unknown") || seen.backing === "unknown" || seen.operating === "unknown",
@@ -445,6 +446,7 @@ function inert(session: LedgerSessionV2, step: StepV2, label: string): void {
  * The observation commits nothing: no discharge, release, consent, handoff or change of budget. Per §4.7
  * it may record its own actual custody debit as a fault and hold the scope. Backing (operating for a
  * cost) then falls by exactly that debit. A debit the evidence omits leaves that balance unknown.
+ * An omitted credit is recorded as unknown, never as zero.
  */
 function faultOnly(session: LedgerSessionV2, effect: EffectObservationV2, label: string): void {
   const before = witnessOf(session);
@@ -459,7 +461,8 @@ function faultOnly(session: LedgerSessionV2, effect: EffectObservationV2, label:
     return;
   }
   const debit = typeof effect.debit === "bigint" ? effect.debit : "unknown";
-  assert.deepEqual(added.map(fault => [fault.debit, fault.credited]), [[debit, effect.units]],
+  const credited = typeof effect.units === "bigint" ? effect.units : "unknown";
+  assert.deepEqual(added.map(fault => [fault.debit, fault.credited]), [[debit, credited]],
     label + ": fault misstates the movement");
   assert.equal(after.held, true, label + ": fault without a hold");
   const pool = effect.kind === "cost" ? "operating" : "backing";
@@ -862,6 +865,10 @@ function onceOnly(port: LedgerContractImplementationV2): void {
     ["timeout", closureV2("worker-1-timeout", first, false)],
     ["lease expiry", closureV2("worker-1-lease-expiry", first, false)],
     ["revoked after handoff", closureV2("worker-1-revoked", first, false)],
+    // Closures that are not final and matched release nothing either.
+    ["simulated closure", { ...closureV2("worker-1-closed-simulated", first), status: "simulated" }],
+    ["confirmed closure", { ...closureV2("worker-1-closed-confirmed", first), status: "confirmed" }],
+    ["unreconciled closure", { ...closureV2("worker-1-closed-unreconciled", first), reconciliation: "unknown" }],
   ];
   for (const [label, effect] of outcomes) unchanged(s, observeV2(effect), label + " outcome");
   // A matched final payout (source −1, destination +1, no other cost) discharges once.
@@ -872,6 +879,19 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   unchanged(s, observeV2(paid), "the same final evidence again");
   replay(s, reserveV2(first), "the settled key and terms");
   refuse(s, reserveV2({ ...first, units: v.spare }), "the settled key with changed terms");
+
+  // A paid leg is never released, nor paid by a second physical payout. A second reservation
+  // makes a wrong release show in V. With the spare unit, custody ends at zero, not below,
+  // after the recorded debit.
+  const twice = funded(v.spare);
+  accept(twice, reserveV2(first), "the first reservation");
+  accept(twice, reserveV2(second), "the second reservation");
+  accept(twice, handoffV2(first), "the handoff");
+  accept(twice, observeV2(paid), "the matched final payout");
+  unchanged(twice, observeV2(closureV2("worker-1-closed-after-pay", first)), "a closure of the paid leg");
+  faultOnly(twice, deliveryV2("worker-1-payout-again", first), "a second payout of the paid leg");
+  assert.deepEqual(witnessOf(twice).faults.map(fault => [fault.debit, fault.credited]), [[v.units, v.units]],
+    "a second payout of the paid leg left its debit unrecorded");
 
   // With a spare funded unit, only the key and consent rules can refuse.
   const spare = funded(v.spare);
@@ -902,6 +922,10 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   w = witnessOf(r);
   assert.deepEqual([tuple(w), w.consents], [tupleOf(v.reserved), [first.consent, fresh.consent].sort()],
     "two consents consumed for one release");
+  // A late payout of the released leg discharges nothing. Its actual debit becomes a held fault.
+  faultOnly(r, deliveryV2("worker-1-late-payout", first), "a late payout of the released leg");
+  assert.deepEqual(witnessOf(r).faults.map(fault => [fault.debit, fault.credited]), [[v.units, v.units]],
+    "a late payout of the released leg left its debit unrecorded");
 
   // One missing field each, in a fresh funded scope with the leg reserved: missing evidence never
   // discharges or releases. Only the actual debit may be recorded, as a held fault.
@@ -909,9 +933,14 @@ function onceOnly(port: LedgerContractImplementationV2): void {
     ["a payout without its claim", without(paid, "claim")],
     ["a payout without its owner", without(paid, "owner")],
     ["a payout without its debit", without(paid, "debit")],
+    ["a payout without its units", without(paid, "units")],
     ["a closure without its claim", without(closed, "claim")],
     ["a closure without its owner", without(closed, "owner")],
     ["a closure without its closed flag", without(closed, "closed")],
+    ["a closure without its debit", without(closed, "debit")],
+    ["a closure without its units", without(closed, "units")],
+    // §4.7: an unexplained effect is a mismatch, never a clean release.
+    ["a closure that reports a debit", { ...closed, debit: v.units }],
   ];
   for (const [label, effect] of missing) {
     const lacking = funded(v.units);
@@ -1078,6 +1107,7 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   const lacking: readonly (readonly [string, EffectObservationV2])[] = [
     ["a cost without its intent", without(cost, "claim")],
     ["a cost without its debit", without(cost, "debit")],
+    ["a cost without its units", without(cost, "units")],
     ["a collection without its operating units", without(collectionV2("batch-more", x.right), "operating")],
   ];
   for (const [label, effect] of lacking) faultOnly(budgeted(), { ...effect, asset: asset("B") }, label);
@@ -1111,7 +1141,8 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
     "no matched discharge: D = 0, R = 8");
   assert.equal(w.backing, v.backing, "actual remaining backing 4");
   assert.deepEqual(add(whole(known(w.backing, "backing")), whole(v.shortfall)), rights.remaining, "a coverage shortfall of 4");
-  assert.deepEqual(w.faults.map(fault => [fault.debit, fault.credited, known(fault.debit, "the debit") - fault.credited]),
+  assert.deepEqual(w.faults.map(fault =>
+    [fault.debit, fault.credited, known(fault.debit, "the debit") - known(fault.credited, "the credit")]),
     [[v.debit, v.credited, v.unexplained]], "the debit of 4 with 1 unexplained is recorded");
   assert.equal(w.held, true, "the affected scope is unavailable");
   assert.deepEqual({ ...w, backing: before.backing, faults: before.faults, held: before.held }, before,

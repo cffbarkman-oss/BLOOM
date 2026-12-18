@@ -174,8 +174,10 @@ function witnessOf(h, scope) {
     operating: custody(view, "bark-operating-money", "unexplained expense"),
     budget: unitsIn(view, "bark-operating-money", ["reserved"]),
     consents: view.consumedGrants, handoffs: view.handedOff,
+    // A debit or credit that the evidence omits stays unknown.
     faults: view.faults.map(f => ({ id: f.effect.effectId,
-      debit: typeof f.effect.sourceDebit === "bigint" ? f.effect.sourceDebit : "unknown", credited: f.effect.spendableCredit })),
+      debit: typeof f.effect.sourceDebit === "bigint" ? f.effect.sourceDebit : "unknown",
+      credited: typeof f.effect.spendableCredit === "bigint" ? f.effect.spendableCredit : "unknown" })),
     payments: view.receipts.map(r => ({ claim: r.claimKey, owner: scope.owners.find(owner => "dest-" + owner === r.destination),
       units: r.sourceDebit })),
     effects: [...earned.filter((id, i) => earned.indexOf(id) === i).map(id => ({ id, kind: "earning" })),
