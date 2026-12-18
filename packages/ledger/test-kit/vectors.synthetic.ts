@@ -160,6 +160,7 @@ export const vectorsV2 = {
     // §5a.5: C(4,2) read-reserve and C(6,3) read-reserve-handoff interleavings of two workers.
     schedules: [6, 20],
     // Hand-derived: one spare funded unit, so only the key and consent rules can refuse.
+    // Also hand-derived: a balanced payout of 2 over-pays a leg of 1.
     spare: 2n,
   },
   // §5a.3(10): legs 3, 5 and 7 of A, then an operating budget in B.
@@ -183,6 +184,7 @@ export const vectorsV2 = {
     // Hand-derived: a receipt of 1 finalized before the mismatch stays, and backing ends at 4 minus 1.
     prior: 1n,
     // Hand-derived: a delivery debiting the reserved 3 but crediting 2 withholds one unit.
+    // Also hand-derived: a balanced delivery of 2 under-pays the leg of 3.
     withheld: 2n,
   },
   // §5a.3(11) fallback (§4.8): owed 9, native net 4, approved funding 5, top-up 5.

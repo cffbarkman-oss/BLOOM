@@ -81,6 +81,10 @@ test("F5 contract kit: ordinary or wrong-item exceptions never masquerade as pen
 // An independent exact model of the optional v2 port. It follows claims-ledger.md §4.4, §4.5,
 // §4.7, §4.8 and §5a, never @bark/frontier-ledger. Each seeded defect breaks one documented rule.
 type Exact = { readonly numerator: bigint; readonly denominator: bigint };
+/** The fields that identify one physical effect and qualify it. A defaulting port guesses them. */
+const identityFields =
+  ["signature", "invocation", "status", "succeeded", "genesis", "project", "asset", "reconciliation"] as const;
+type IdentityField = typeof identityFields[number];
 type Defect = "millionths" | "combine-authorities" | "lossy-reopen" | "lenient-stored" | "count-excluded" |
   "ingest-order" | "quiet-reclose" | "partial-close" | "late-redistribute" | "drop-empty-pool" | "collection-earns" |
   "count-duplicates" | "unfinal-earns" | "default-invocation" | "quiet-conflict" | "ignore-genesis" |
@@ -110,9 +114,14 @@ type Defect = "millionths" | "combine-authorities" | "lossy-reopen" | "lenient-s
   // A leg field filled with a guess, an empty consent, or one consent for two legs.
   "default-leg-id" | "default-leg-owner" | "default-leg-units" | "default-leg-price" | "implicit-consent" | "empty-consent" |
   "batch-shared-consent" |
-  // One effect kind skips the success, genesis or project check.
+  // One effect kind skips the success, genesis, project or asset check.
   "failed-settles" | "foreign-genesis-settles" | "foreign-project-settles" | "failed-release" | "failed-native" |
-  "foreign-genesis-native";
+  "foreign-genesis-native" | "foreign-genesis-release" | "foreign-project-release" | "foreign-asset-release" |
+  "foreign-project-native" |
+  // A closure that credits units releases, or a balanced payout of any size discharges.
+  "credited-release" | "balanced-payout" |
+  // One effect kind fills one missing identity field with the value an in-scope effect carries.
+  `missing-${"delivery" | "closure" | "native" | "cost"}-${IdentityField}`;
 interface ModelLot { id: string; owner: string; authority: string; occurred: bigint; earned: Exact; remaining: Exact; locked: Exact }
 interface ModelPot { id: string; authority: string; occurred: bigint; remaining: Exact }
 interface ModelClaim {
@@ -289,6 +298,11 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
   const record = (id: string, kind: EffectObservationV2["kind"], content: string) => {
     book.effects.set(id + (book.effects.has(id) ? " again " + book.effects.size : ""), { kind, print: content });
   };
+  // A defaulting port's guess at a missing identity field: the value an in-scope effect carries.
+  const guess: { readonly [F in IdentityField]: EffectObservationV2[F] } = {
+    signature: "synthetic-guessed-signature", invocation: "0", status: "finalized", succeeded: true,
+    genesis: "synthetic-localnet", project: scope.project, asset: scope.asset, reconciliation: "matched",
+  };
 
   function observe(e: EffectObservationV2): "accepted" | "refused" {
     if (defects.has("default-time")) e = { ...e, time: e.time ?? 0n };
@@ -297,6 +311,10 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     if (defects.has("default-payout-units") && e.kind === "delivery") e = { ...e, units: e.units ?? e.debit };
     if (defects.has("default-cost-units") && e.kind === "cost") e = { ...e, units: e.units ?? e.debit };
     if (defects.has("default-closure-units") && e.kind === "closure") e = { ...e, units: e.units ?? 0n };
+    // Seeded: one effect kind fills one missing identity field with its guess.
+    for (const field of identityFields) {
+      if (e[field] === undefined && defects.has(`missing-${e.kind}-${field}` as Defect)) e = { ...e, [field]: guess[field] };
+    }
     const invocation = defects.has("default-invocation") ? e.invocation ?? "0" : e.invocation;
     if (typeof e.signature !== "string" || e.signature === "" || typeof invocation !== "string" || invocation === "") return "refused";
     const early = e.kind === "delivery" ? defects.has("unfinal-settles") : e.kind === "closure" ? defects.has("unfinal-release")
@@ -307,11 +325,13 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     const succeeded = e.succeeded === true || lax("delivery", "failed-settles") || lax("closure", "failed-release") ||
       lax("native", "failed-native");
     const genesis = e.genesis === "synthetic-localnet" || defects.has("ignore-genesis") ||
-      lax("delivery", "foreign-genesis-settles") || lax("native", "foreign-genesis-native");
+      lax("delivery", "foreign-genesis-settles") || lax("closure", "foreign-genesis-release") ||
+      lax("native", "foreign-genesis-native");
     if (!final || !succeeded || !genesis) return "refused";
     const converted = e.kind === "delivery" && defects.has("convert") && e.asset?.decimals === scope.asset.decimals;
-    const inScope = (e.project === scope.project || lax("delivery", "foreign-project-settles")) &&
-      (print(e.asset) === print(scope.asset) || converted);
+    const inScope = (e.project === scope.project || lax("delivery", "foreign-project-settles") ||
+      lax("closure", "foreign-project-release") || lax("native", "foreign-project-native")) &&
+      (print(e.asset) === print(scope.asset) || converted || lax("closure", "foreign-asset-release"));
     if (e.reconciliation === "mismatched" && inScope) {
       book.held = true;
       return "refused";
@@ -512,7 +532,9 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     // Seeded: the owner check accepts any named owner, and the credit check any amount.
     const named = defects.has("payout-owner-unchecked") ? typeof owner === "string" : owner === claim?.leg.owner;
     const credited = defects.has("credit-unchecked") ? typeof e.units === "bigint" : e.units === claim?.leg.units;
-    const exact = claim !== undefined && debit === claim.leg.units && credited;
+    // Seeded: a balanced payout counts as exact, whatever its size.
+    const exact = defects.has("balanced-payout") ? claim !== undefined && debit === e.units && debit > 0n
+      : claim !== undefined && debit === claim.leg.units && credited;
     // close-blocks-batch: a closure also finalizes its sibling legs.
     if (claim !== undefined && defects.has("close-blocks-batch") &&
       [...book.claims.values()].some(c => c.batch === claim.batch && c.status === "released")) return "refused";
@@ -541,10 +563,11 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     // Seeded: a paid leg is released again, or a closure that moved custody releases.
     const releasable = claim?.status === "reserved" || (claim?.status === "settled" && defects.has("release-paid"));
     const clean = debit === 0n || (typeof debit === "bigint" && defects.has("debited-release"));
-    // Seeded: the owner check accepts any named owner.
+    // Seeded: the owner check accepts any named owner, and a closure that credits units still releases.
     const named = defects.has("closure-owner-unchecked") ? typeof owner === "string" : owner === claim?.leg.owner;
+    const empty = e.units === 0n || (typeof e.units === "bigint" && defects.has("credited-release"));
     if ((closed !== true && !defects.has("open-release")) || claim === undefined || !releasable ||
-      !named || !clean || e.units !== 0n) return "refused";
+      !named || !clean || !empty) return "refused";
     // order-dependent-release: a closure before any payout in its batch releases nothing.
     const early = defects.has("order-dependent-release") &&
       ![...book.claims.values()].some(c => c.batch === claim.batch && c.status === "settled");
@@ -805,6 +828,21 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
     ["failed-release", once, "a failed closure: changed with no fault"],
     ["failed-native", mismatch, "a failed native payout: changed an economic witness"],
     ["foreign-genesis-native", mismatch, "a native payout on another genesis: changed an economic witness"],
+    // A closure on foreign evidence, or one that credits units, releases nothing. Nor does a foreign native payout discharge.
+    ["foreign-genesis-release", once, "a closure on another genesis: changed with no fault"],
+    ["foreign-project-release", once, "a closure in another project: changed with no fault"],
+    ["foreign-asset-release", once, "a closure in another asset: changed with no fault"],
+    ["credited-release", once, "a closure that credits units: changed with no fault"],
+    ["foreign-project-native", mismatch, "a native payout in another project: changed an economic witness"],
+    // A balanced payout above or below its leg discharges nothing.
+    ["balanced-payout", once, "a balanced payout above the leg: changed with no fault"],
+    ["balanced-payout", mismatch, "a balanced delivery below the leg: changed with no fault"],
+    // Evidence that lacks one identity field never settles, whatever its kind.
+    ...([["delivery", once, "a payout", "changed with no fault"], ["closure", once, "a closure", "changed with no fault"],
+      ["native", mismatch, "a native payout", "changed an economic witness"],
+      ["cost", batch, "a cost", "changed with no fault"]] as const)
+      .flatMap(([kind, id, row, outcome]) => identityFields.map((field): readonly [Defect, string, string] =>
+        [`missing-${kind}-${field}`, id, row + " without its " + field + ": " + outcome])),
   ];
   for (const [defect, id, expected] of seeded) {
     const row = runContractKit({ ...fixtureControl, v2: model(defect) }).find(result => result.id === id);

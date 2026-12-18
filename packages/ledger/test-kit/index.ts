@@ -511,6 +511,12 @@ function without<T extends object>(value: T, field: keyof T): T {
   return copy as T;
 }
 
+/**
+ * The fields that identify one physical effect and qualify it (§5a.2 finality_qualification_matrix).
+ * An observation without one of them is missing evidence, never the in-scope value.
+ */
+const identity = ["signature", "invocation", "status", "succeeded", "genesis", "project", "asset", "reconciliation"] as const;
+
 /** One completed, funded holder day: H = 1 earned at its start, 1 collected, then closed. */
 function holderDay(session: LedgerSessionV2, day: bigint, balances: readonly (readonly [string, bigint])[],
   label: string): void {
@@ -947,17 +953,24 @@ function onceOnly(port: LedgerContractImplementationV2): void {
     ["a closure without its units", without(closed, "units")],
     // §4.7: an unexplained effect is a mismatch, never a clean release.
     ["a closure that reports a debit", { ...closed, debit: v.units }],
+    ["a closure that credits units", { ...closed, units: v.units }],
     // §4.7, §5a.3(9): a payout or closure must name the leg's owner. A payout must also credit its
     // whole debit. A mismatched payout records its actual debit.
     ["a payout to another owner", { ...paid, owner: bob }, [[v.units, v.units]]],
     ["a payout that withholds its credit", deliveryV2("worker-1-withheld", first, 0n, v.units), [[v.units, 0n]]],
     ["a closure for another owner", { ...closed, owner: bob }],
     // §5a.2 finality_qualification_matrix: a failed transaction never discharges or releases.
-    // Nor does another genesis or project.
+    // Nor does another genesis, project or asset.
     ["a failed payout", { ...paid, succeeded: false }],
     ["a payout on another genesis", { ...paid, genesis: "synthetic-other-genesis" }],
     ["a payout in another project", { ...paid, project: "synthetic-project-Q" }],
     ["a failed closure", { ...closed, succeeded: false }],
+    ["a closure on another genesis", { ...closed, genesis: "synthetic-other-genesis" }],
+    ["a closure in another project", { ...closed, project: "synthetic-project-Q" }],
+    ["a closure in another asset", { ...closed, asset: asset("A-prime") }],
+    // Missing data never passes. Evidence without one identity field neither discharges nor releases.
+    ...identity.flatMap((field): (readonly [string, EffectObservationV2])[] =>
+      [["a payout without its " + field, without(paid, field)], ["a closure without its " + field, without(closed, field)]]),
   ];
   for (const [label, effect, recorded] of missing) {
     const lacking = funded(v.units);
@@ -968,6 +981,13 @@ function onceOnly(port: LedgerContractImplementationV2): void {
         label + " left its debit unrecorded");
     }
   }
+  // §5a.3(9): a payout discharges only by debiting and crediting exactly its leg's units. A balanced
+  // payout above the leg discharges nothing. It records its actual debit as a held fault.
+  const overpaid = funded(v.spare);
+  accept(overpaid, reserveV2(first), "the reservation");
+  faultOnly(overpaid, deliveryV2("worker-1-overpaid", first, v.spare, v.spare), "a balanced payout above the leg");
+  assert.deepEqual(witnessOf(overpaid).faults.map(fault => [fault.debit, fault.credited]), [[v.spare, v.spare]],
+    "a balanced payout above the leg left its debit unrecorded");
 
   // §5a.5: two workers in every interleaving. The first reservation wins. The other worker
   // gets neither a reservation nor a handoff.
@@ -1126,14 +1146,17 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   w = witnessOf(exactly);
   assert.deepEqual([w.operating, w.budget], [x.physical - x.retry, 0n], "the bound is used up");
   // One missing field each, in a fresh budgeted scope: no spend and no funding, at most a held fault.
-  const cost = costV2("batch-cost", intent, x.cost);
+  // Both effects are built in B, so a removed asset stays removed.
+  const cost: EffectObservationV2 = { ...costV2("batch-cost", intent, x.cost), asset: asset("B") };
+  const more: EffectObservationV2 = { ...collectionV2("batch-more", x.right), asset: asset("B") };
   const lacking: readonly (readonly [string, EffectObservationV2])[] = [
     ["a cost without its intent", without(cost, "claim")],
     ["a cost without its debit", without(cost, "debit")],
     ["a cost without its units", without(cost, "units")],
-    ["a collection without its operating units", without(collectionV2("batch-more", x.right), "operating")],
+    ["a collection without its operating units", without(more, "operating")],
+    ...identity.map((field): readonly [string, EffectObservationV2] => ["a cost without its " + field, without(cost, field)]),
   ];
-  for (const [label, effect] of lacking) faultOnly(budgeted(), { ...effect, asset: asset("B") }, label);
+  for (const [label, effect] of lacking) faultOnly(budgeted(), effect, label);
 }
 
 /**
@@ -1183,6 +1206,12 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
   faultOnly(withholding, deliveryV2("mismatch-withheld", leg, v.withheld, v.reserve), "a delivery that withholds one unit");
   assert.deepEqual(witnessOf(withholding).faults.map(fault => [fault.debit, fault.credited]), [[v.reserve, v.withheld]],
     "a delivery that withholds one unit left its debit unrecorded");
+  // A balanced delivery below the leg pays only part of it. It discharges nothing and records its actual debit.
+  const short = opened();
+  accept(short, reserveV2(leg), "reserve 3");
+  faultOnly(short, deliveryV2("mismatch-short", leg, v.withheld, v.withheld), "a balanced delivery below the leg");
+  assert.deepEqual(witnessOf(short).faults.map(fault => [fault.debit, fault.credited]), [[v.withheld, v.withheld]],
+    "a balanced delivery below the leg left its debit unrecorded");
   // A mismatch never deletes a receipt finalized for another leg.
   const p = opened();
   const earlier = legV2("mismatch-earlier", alice, v.prior);
@@ -1232,9 +1261,13 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
     ["missing native owner", without(native, "owner")],
     ["a native payout to another owner", nativeV2("native-payout", bob, t.native)],
     ["a native payout in A'", { ...native, asset: asset("A-prime") }],
-    // §5a.2 finality_qualification_matrix: no discharge from a failed transaction or another genesis.
+    // §5a.2 finality_qualification_matrix: no discharge from a failed transaction, another genesis or
+    // another project. Missing data never passes: a native payout without one identity field discharges nothing.
     ["a failed native payout", { ...native, succeeded: false }],
     ["a native payout on another genesis", { ...native, genesis: "synthetic-other-genesis" }],
+    ["a native payout in another project", { ...native, project: "synthetic-project-Q" }],
+    ...identity.map((field): readonly [string, EffectObservationV2] =>
+      ["a native payout without its " + field, without(native, field)]),
   ];
   const funded = () => {
     const fresh = owed();
