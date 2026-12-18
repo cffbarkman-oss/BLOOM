@@ -120,6 +120,8 @@ type Defect = "millionths" | "combine-authorities" | "lossy-reopen" | "lenient-s
   "foreign-project-native" |
   // A closure that credits units releases, or a balanced payout of any size discharges.
   "credited-release" | "balanced-payout" |
+  // One effect kind reads a mismatched verdict as matched.
+  `mismatched-${"delivery" | "closure" | "native"}` |
   // One effect kind fills one missing identity field with the value an in-scope effect carries.
   `missing-${"delivery" | "closure" | "native" | "cost"}-${IdentityField}`;
 interface ModelLot { id: string; owner: string; authority: string; occurred: bigint; earned: Exact; remaining: Exact; locked: Exact }
@@ -315,6 +317,8 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     for (const field of identityFields) {
       if (e[field] === undefined && defects.has(`missing-${e.kind}-${field}` as Defect)) e = { ...e, [field]: guess[field] };
     }
+    // Seeded: one effect kind reads a mismatched verdict as matched.
+    if (e.reconciliation === "mismatched" && defects.has(`mismatched-${e.kind}` as Defect)) e = { ...e, reconciliation: "matched" };
     const invocation = defects.has("default-invocation") ? e.invocation ?? "0" : e.invocation;
     if (typeof e.signature !== "string" || e.signature === "" || typeof invocation !== "string" || invocation === "") return "refused";
     const early = e.kind === "delivery" ? defects.has("unfinal-settles") : e.kind === "closure" ? defects.has("unfinal-release")
@@ -834,6 +838,10 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
     ["foreign-asset-release", once, "a closure in another asset: changed with no fault"],
     ["credited-release", once, "a closure that credits units: changed with no fault"],
     ["foreign-project-native", mismatch, "a native payout in another project: changed an economic witness"],
+    // A payout, closure or native payout with a mismatched verdict neither discharges nor releases.
+    ["mismatched-delivery", once, "a payout with a mismatched verdict: changed with no fault"],
+    ["mismatched-closure", once, "a closure with a mismatched verdict: changed with no fault"],
+    ["mismatched-native", mismatch, "a mismatched native payout: changed an economic witness"],
     // A balanced payout above or below its leg discharges nothing.
     ["balanced-payout", once, "a balanced payout above the leg: changed with no fault"],
     ["balanced-payout", mismatch, "a balanced delivery below the leg: changed with no fault"],

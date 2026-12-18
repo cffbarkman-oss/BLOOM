@@ -968,6 +968,9 @@ function onceOnly(port: LedgerContractImplementationV2): void {
     ["a closure on another genesis", { ...closed, genesis: "synthetic-other-genesis" }],
     ["a closure in another project", { ...closed, project: "synthetic-project-Q" }],
     ["a closure in another asset", { ...closed, asset: asset("A-prime") }],
+    // §5 no. 12, §4.7: a mismatched verdict keeps the reservation. It never discharges or releases.
+    ["a payout with a mismatched verdict", { ...paid, reconciliation: "mismatched" }],
+    ["a closure with a mismatched verdict", { ...closed, reconciliation: "mismatched" }],
     // Missing data never passes. Evidence without one identity field neither discharges nor releases.
     ...identity.flatMap((field): (readonly [string, EffectObservationV2])[] =>
       [["a payout without its " + field, without(paid, field)], ["a closure without its " + field, without(closed, field)]]),
@@ -1266,6 +1269,8 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
     ["a failed native payout", { ...native, succeeded: false }],
     ["a native payout on another genesis", { ...native, genesis: "synthetic-other-genesis" }],
     ["a native payout in another project", { ...native, project: "synthetic-project-Q" }],
+    // §4.7, §4.8: a mismatched native payout discharges nothing.
+    ["a mismatched native payout", { ...native, reconciliation: "mismatched" }],
     ...identity.map((field): readonly [string, EffectObservationV2] =>
       ["a native payout without its " + field, without(native, field)]),
   ];
