@@ -4,7 +4,7 @@ import { describe, test } from "node:test";
 import fc from "fast-check";
 import { ABUSE_REASONS } from "../src/abuse.js";
 import {
-  CONDUCT_GROUNDS, CONDUCT_RECORD_KINDS, CORROBORATION_LEVELS, ConductCorroborationError, TRADING_FACT_KINDS,
+  CONDUCT_GROUNDS, CONDUCT_PROOF_PARTS, CONDUCT_RECORD_KINDS, CORROBORATION_LEVELS, ConductCorroborationError, TRADING_FACT_KINDS,
   assessConductCorroboration, conductActionAllowed, corroborationLevel,
   type ConductCaseParties, type ConductEvidenceItem, type CorroborationLevel,
 } from "../src/conduct-corroboration.js";
@@ -89,6 +89,32 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
     assert.deepEqual(actions(result.level), { protective: true, lasting: false });
   });
 
+  // SPEC.md:91 (rule 5) and SPEC.md:133.
+  test("T-B1 untagged: parts without a proof id never reach the lasting penalty bar", () => {
+    const untagged = phishingProof("p1").map(({ proof: _, ...rest }) => rest);
+    const result = assessConductCorroboration(untagged, none);
+    assert.notEqual(result.level, "independently-corroborated");
+    assert.equal(result.level, "reported");
+    assert.deepEqual(result.excluded, [{ id: "p1-link", why: "incomplete-proof" }, { id: "p1-capture", why: "incomplete-proof" }]);
+    // A lone verified link lacks the capture L1 needs, so it stays reported.
+    const [link] = phishingProof("p2");
+    assert.equal(corroborationLevel([link!], none), "reported");
+    // Two untagged halves of two proofs reach nothing either.
+    assert.equal(corroborationLevel([...untagged, ...phishingProof("p3").map(({ proof: _, ...rest }) => rest)], none), "reported");
+  });
+
+  test("rule 5 table: each ground needs its listed part kinds and part count", () => {
+    for (const ground of CONDUCT_GROUNDS) {
+      const needs = CONDUCT_PROOF_PARTS[ground];
+      const groundTest = { ground, predicate: ground + "-test", version: 1 };
+      const full = Array.from({ length: Math.max(needs.minParts, needs.kinds.length) }, (_, i) =>
+        verified(ground + "-" + i, { proof: ground, groundTest, kind: needs.kinds[i] ?? "content-record", verifiedBy: "reviewer-" + i }));
+      assert.equal(corroborationLevel(full, none), "reviewer-verified", ground);
+      // Drop one part: the proof no longer counts.
+      assert.equal(corroborationLevel(full.slice(1), none), "reported", ground);
+    }
+  });
+
   // SPEC.md:134.
   test("T-B2: promotion plus its payment is one item", () => {
     const ground = { ground: "undisclosed-paid-promotion", predicate: "paid-promotion-test", version: 1 };
@@ -146,13 +172,14 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
       trading: fc.constantFrom(false, false, true),
       signal: fc.constantFrom(false, false, false, true),
       kind: fc.constantFrom(...CONDUCT_RECORD_KINDS),
+      phishingPart: fc.constantFrom("content-record", "destination-capture" as const),
       tradingKind: fc.constantFrom(...TRADING_FACT_KINDS),
       source: fc.constantFrom("bark-journal", "bark-observed-data", "onchain-public-read", "reviewer-capture", "reporter-supplied" as const),
       state: fc.constantFrom("reviewer-verified", "reviewer-verified", "reviewer-verified", "reported", "rejected", "unavailable" as const),
       reviewer: fc.constantFrom("reviewer-a", "reviewer-b", "reviewer-a", "reviewer-b", "conflicted-reviewer"),
       reporter: fc.constantFrom("reporter-x", "reporter-y", "reporter-z"),
       proof: fc.option(fc.nat(4), { nil: undefined, freq: 2 }),
-      ground: fc.constantFrom("phishing-link", "harassment", "scam-report" as const),
+      ground: fc.constantFrom("threatening-content", "threatening-content", "threatening-content", "threatening-content", "phishing-link", "scam-report" as const),
       digestSlot: fc.nat(400),
       subjectSlot: fc.nat(400),
       parents: fc.array(fc.nat(60), { maxLength: 2 }),
@@ -160,7 +187,7 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
     const parties: ConductCaseParties = { conflictedPrincipals: ["conflicted-reviewer"], linkedAccounts: [["reporter-x", "reporter-y"]] };
     const seen: Record<CorroborationLevel, number> = { "reported": 0, "reviewer-verified": 0, "independently-corroborated": 0 };
     let removedSome = 0;
-    fc.assert(fc.property(fc.array(item, { maxLength: 24 }), specs => {
+    fc.assert(fc.property(fc.array(item, { maxLength: 32 }), specs => {
       const evidence: ConductEvidenceItem[] = [];
       specs.forEach((s, i) => {
         const id = "item-" + i;
@@ -168,7 +195,9 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
         const sameClass = evidence.filter(other => TRADING_FACT_KINDS.includes(other.kind as never) === s.trading);
         const picked = s.parents.filter(p => p < sameClass.length).map(p => sameClass[p]!.id);
         const derivedFrom = picked.filter((id, at) => picked.indexOf(id) === at);
-        const kind = s.trading ? s.tradingKind : s.signal ? "abuse-signal" : s.kind;
+        // Proof parts of a phishing proof mostly carry an L1 part kind, so complete proofs occur.
+        const phishingPart = s.proof === 0 || s.proof === 2;
+        const kind = s.trading ? s.tradingKind : s.signal ? "abuse-signal" : phishingPart ? s.phishingPart : s.kind;
         const base: Extra = {
           kind, source: s.source, derivedFrom, digest: digest("slot-" + s.digestSlot), subjectRef: "subject-" + s.subjectSlot,
           ...(s.source === "reporter-supplied" ? { suppliedBy: s.reporter } : {}),
@@ -188,7 +217,7 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
       if (specs.some(s => s.trading)) removedSome++;
     }), { numRuns: 600, seed: 20261219 });
     // Non-vacuous: every level and real removals were exercised.
-    for (const level of CORROBORATION_LEVELS) assert.ok(seen[level] > 10, level + " seen " + seen[level]);
+    for (const level of CORROBORATION_LEVELS) assert.ok(seen[level] > 10, level + " seen " + seen[level] + " " + JSON.stringify(seen));
     assert.ok(removedSome > 300);
   });
 
@@ -234,15 +263,39 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
   });
 
   test("rule 3: one reporter or linked reporters count once", () => {
+    const groundTest = { ground: "harassment", predicate: "harassment-test", version: 1 };
     const proof = (name: string, reporter: string) => [
-      verified(name + "-post", { proof: name, subjectRef: "post:" + name }),
-      verified(name + "-shot", { proof: name, source: "reporter-supplied", suppliedBy: reporter, subjectRef: "shot:" + name, verifiedBy: "reviewer-b" }),
+      verified(name + "-post", { proof: name, groundTest, subjectRef: "post:" + name }),
+      verified(name + "-shot", { proof: name, groundTest, source: "reporter-supplied", suppliedBy: reporter, subjectRef: "shot:" + name, verifiedBy: "reviewer-b" }),
     ];
     assert.equal(corroborationLevel([...proof("h1", "reporter-x"), ...proof("h2", "reporter-x")], none), "reviewer-verified");
     assert.equal(corroborationLevel([...proof("h1", "reporter-x"), ...proof("h2", "reporter-y")], none), "independently-corroborated");
     // Links are transitive, so x and y are joined via w.
     const linked: ConductCaseParties = { conflictedPrincipals: [], linkedAccounts: [["reporter-x", "reporter-w"], ["reporter-w", "reporter-y"]] };
     assert.equal(corroborationLevel([...proof("h1", "reporter-x"), ...proof("h2", "reporter-y")], linked), "reviewer-verified");
+  });
+
+  // SPEC.md:78 (CE-S4).
+  test("CE-S4: reporters and linked accounts never verify", () => {
+    const groundTest = { ground: "harassment", predicate: "harassment-test", version: 1 };
+    const proof = (name: string, reporter: string, postReviewer: string, shotReviewer: string) => [
+      verified(name + "-post", { proof: name, groundTest, subjectRef: "post:" + name, verifiedBy: postReviewer }),
+      verified(name + "-shot", { proof: name, groundTest, source: "reporter-supplied", suppliedBy: reporter, subjectRef: "shot:" + name, verifiedBy: shotReviewer }),
+    ];
+    const h1 = proof("h1", "reporter-x", "reviewer-a", "reviewer-b");
+    // Control: two clean reviewers on h2 reach the lasting bar.
+    assert.equal(corroborationLevel([...h1, ...proof("h2", "reporter-y", "reviewer-a", "reviewer-c")], none), "independently-corroborated");
+    const cases: [string, ConductEvidenceItem[], ConductCaseParties, string][] = [
+      ["supplier verifies own item", proof("h2", "reporter-y", "reviewer-a", "reporter-y"), none, "h2-shot"],
+      ["verifier linked to the supplier", proof("h2", "reporter-y", "reviewer-a", "alt-y"), { conflictedPrincipals: [], linkedAccounts: [["reporter-y", "alt-y"]] }, "h2-shot"],
+      ["verifier linked to a conflicted principal", proof("h2", "reporter-y", "reviewer-a", "alt-c"), { conflictedPrincipals: ["creator-c"], linkedAccounts: [["creator-c", "alt-c"]] }, "h2-shot"],
+      ["another reporter of the case verifies", proof("h2", "reporter-y", "reporter-x", "reviewer-c"), none, "h2-post"],
+    ];
+    for (const [label, h2, parties, conflictedId] of cases) {
+      const result = assessConductCorroboration([...h1, ...h2], parties);
+      assert.equal(result.level, "reviewer-verified", label);
+      assert.ok(result.excluded.some(entry => entry.id === conflictedId && entry.why === "conflicted-verifier"), label);
+    }
   });
 
   test("rules 1, 2, 4: shared digest, subject or chain", () => {
@@ -265,9 +318,10 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
     // One reviewer verified every part of both proofs.
     assert.equal(corroborationLevel([...phishingProof("p1", "solo", "solo"), ...phishingProof("p2", "solo", "solo")], none), "reviewer-verified");
     // Captures only (off-platform screenshots): protective at most.
-    const capture = (id: string, reviewer: string) => verified(id, { kind: "destination-capture", source: "reviewer-capture", verifiedBy: reviewer });
+    const groundTest = { ground: "threatening-content", predicate: "threat-test", version: 1 };
+    const capture = (id: string, reviewer: string) => verified(id, { groundTest, source: "reviewer-capture", verifiedBy: reviewer });
     assert.equal(corroborationLevel([capture("c1", "reviewer-a"), capture("c2", "reviewer-b")], none), "reviewer-verified");
-    assert.equal(corroborationLevel([capture("c1", "reviewer-a"), verified("j2", { verifiedBy: "reviewer-b" })], none), "independently-corroborated");
+    assert.equal(corroborationLevel([capture("c1", "reviewer-a"), verified("j2", { groundTest, verifiedBy: "reviewer-b" })], none), "independently-corroborated");
   });
 
   test("a proof with an unverified part does not count (CE-S13)", () => {
@@ -298,7 +352,8 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
 
   test("two proofs under two grounds stay protective only", () => {
     const harassment = { ground: "harassment", predicate: "harassment-test", version: 1 };
-    const result = assessConductCorroboration([...phishingProof("p1"), verified("posts", { groundTest: harassment, verifiedBy: "reviewer-b" })], none);
+    const posts = ["posts-1", "posts-2"].map(id => verified(id, { proof: "posts", groundTest: harassment, verifiedBy: "reviewer-b" }));
+    const result = assessConductCorroboration([...phishingProof("p1"), ...posts], none);
     assert.equal(result.level, "reviewer-verified");
     assert.deepEqual(result.grounds.map(entry => [entry.ground, entry.level]), [["phishing-link", "reviewer-verified"], ["harassment", "reviewer-verified"]]);
   });

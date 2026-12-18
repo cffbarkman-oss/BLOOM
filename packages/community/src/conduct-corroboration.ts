@@ -66,6 +66,25 @@ export const CONDUCT_GROUNDS = Object.freeze([
 ] as const);
 export type ConductGround = typeof CONDUCT_GROUNDS[number];
 
+/**
+ * CE-S6 rule 5: the parts one ground proof needs (SPEC.md section 2 table).
+ * A unit that lacks a listed kind, or has fewer parts, does not count.
+ * An item without a `proof` id is its own unit.
+ * Proposal: ce-02 replaces this table with the versioned ground predicates.
+ */
+export const CONDUCT_PROOF_PARTS: Readonly<Record<ConductGround, { readonly kinds: readonly (typeof CONDUCT_RECORD_KINDS[number])[]; readonly minParts: number }>> = Object.freeze({
+  "phishing-link": Object.freeze({ kinds: Object.freeze(["content-record", "destination-capture"] as const), minParts: 2 }),
+  "impersonation-report": Object.freeze({ kinds: Object.freeze(["content-record", "role-record"] as const), minParts: 2 }),
+  "undisclosed-paid-promotion": Object.freeze({ kinds: Object.freeze(["content-record", "payment-proof"] as const), minParts: 2 }),
+  "fabricated-performance-claim": Object.freeze({ kinds: Object.freeze(["content-record", "observed-data"] as const), minParts: 2 }),
+  "threatening-content": Object.freeze({ kinds: Object.freeze([] as const), minParts: 1 }),
+  "doxxing": Object.freeze({ kinds: Object.freeze([] as const), minParts: 1 }),
+  "harassment": Object.freeze({ kinds: Object.freeze([] as const), minParts: 2 }),
+  "spam": Object.freeze({ kinds: Object.freeze([] as const), minParts: 2 }),
+  "coordinated-raid": Object.freeze({ kinds: Object.freeze([] as const), minParts: 2 }),
+  "appeals-abuse": Object.freeze({ kinds: Object.freeze([] as const), minParts: 1 }),
+});
+
 export interface ConductGroundTest {
   /** The ground whose test the reviewer ran. */
   readonly ground: string;
@@ -97,7 +116,9 @@ export interface ConductEvidenceItem {
 }
 
 export interface ConductCaseParties {
-  /** Reporter, affected person and creator may not verify (CE-S4). */
+  /** Reporter, affected person and creator may not verify (CE-S4).
+   * Every `suppliedBy` in the case is a reporter too.
+   * Accounts linked to any of them may not verify either. */
   readonly conflictedPrincipals: readonly string[];
   /** Groups of linked accounts, joined transitively (rule 3). */
   readonly linkedAccounts: readonly (readonly string[])[];
@@ -300,6 +321,8 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
     return seen;
   });
 
+  // CE-S4: conflicted principals and every case reporter, joined by link group.
+  const conflictRoots = new Set([...conflicted, ...items.flatMap(item => item.suppliedBy === undefined ? [] : [item.suppliedBy])].map(root));
   const excluded: { id: string; why: ConductExclusion }[] = [];
   const candidates: number[] = [];
   items.forEach((item, i) => {
@@ -307,7 +330,7 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
     if (trading(item)) why = "trading-fact";
     else if (heuristic(item)) why = "heuristic-signal";
     else if (item.state !== "reviewer-verified") why = "not-verified";
-    else if (conflicted.includes(item.verifiedBy!)) why = "conflicted-verifier";
+    else if (conflictRoots.has(root(item.verifiedBy!))) why = "conflicted-verifier";
     else if (!member(CONDUCT_GROUNDS, item.ground)) why = "not-conduct-ground";
     if (why) excluded.push({ id: item.id, why }); else candidates.push(i);
   });
@@ -315,6 +338,7 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
   // Rule 5: the parts of one ground proof form one unit.
   // A unit counts only when each weighted part counts.
   // All parts of a unit must prove the same ground.
+  // A unit also needs every part its ground lists.
   const unitKey = (item: Item): string => item.proof === undefined ? "item:" + item.id : "proof:" + item.proof;
   const keys: string[] = [];
   items.forEach(item => {
@@ -329,6 +353,11 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
     }
     const ground = items[parts[0]!]!.ground as ConductGround;
     if (parts.some(i => items[i]!.ground !== ground)) fail("proof " + key + " mixes grounds");
+    const needs = CONDUCT_PROOF_PARTS[ground];
+    if (parts.length < needs.minParts || !needs.kinds.every(kind => parts.some(i => items[i]!.kind === kind))) {
+      for (const i of parts) excluded.push({ id: items[i]!.id, why: "incomplete-proof" });
+      continue;
+    }
     units.push({ ground, parts });
   }
 
