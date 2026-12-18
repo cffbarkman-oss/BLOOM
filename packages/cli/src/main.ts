@@ -62,7 +62,8 @@ const USAGE = [
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
-  "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
+  "  SOLANA_RPC_URL     endpoint to use when --rpc is omitted (default: the public devnet root)",
+  "  BARK_MAINNET_READ  exact 1 allows a mainnet or other non-devnet endpoint, for public reads only",
   "",
   "Exit codes: 0 ok, 1 request failed, 2 usage error",
 ].join(String.fromCharCode(10));
@@ -232,6 +233,10 @@ async function main(): Promise<void> {
   }
 
   if (args.command === "alerts") {
+    // `alerts from` reads holders from any --rpc endpoint it is given: the same opt-in applies to each one.
+    if (args.target === "from") {
+      process.argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(process.argv[index + 1] ?? ""); });
+    }
     await commandAlerts(args);
     return;
   }
@@ -251,7 +256,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const rpcUrl = args.rpcUrl.length > 0 ? args.rpcUrl : "https://api.mainnet-beta.solana.com";
+  const rpcUrl = readableEndpoint(args.rpcUrl.length > 0 ? args.rpcUrl : DEVNET_RPC);
   const rpc = new SolanaRpc({
     endpoint: rpcUrl,
     maxRetries: 3,
@@ -310,7 +315,7 @@ async function main(): Promise<void> {
       return;
     }
     if (args.command === "watch") {
-      await commandWatch(args);
+      await commandWatch(args, rpcUrl);
       return;
     }
     fail("unknown command: " + args.command + String.fromCharCode(10) + USAGE, 2);
@@ -322,6 +327,33 @@ async function main(): Promise<void> {
       : "";
     fail(message + hint, 1);
   }
+}
+
+/** Devnet first (owner Q8, 7 Dec 2026): with no --rpc and no SOLANA_RPC_URL the CLI reads the public devnet root. */
+const DEVNET_RPC = "https://api.devnet.solana.com";
+
+/**
+ * The RPC endpoint the CLI may read (CLAUDE-decoders-013, CLAUDE-web-embed-cli-003). Without the exact
+ * BARK_MAINNET_READ=1 opt-in it uses only an endpoint that cannot be mainnet: a loopback host (a local
+ * validator), the public devnet root, or a reserved `.invalid` name, which never resolves (RFC 6761).
+ * A URL does not prove any other provider's cluster, so every other endpoint counts as possibly mainnet
+ * and is refused with exit 2 before any request. The opt-in allows public read-only data only (6 Dec #4).
+ */
+function readableEndpoint(endpoint: string): string {
+  if (process.env.BARK_MAINNET_READ === "1") return endpoint;
+  let url: URL | null = null;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    // not a URL, so not a known devnet or local endpoint either
+  }
+  const host = url === null ? "" : url.hostname.toLowerCase();
+  const web = url !== null && (url.protocol === "http:" || url.protocol === "https:");
+  const local = host === "127.0.0.1" || host === "localhost" || host === "[::1]";
+  const devnet = url !== null && url.protocol === "https:" && host === "api.devnet.solana.com" && url.port === "";
+  if (web && (local || devnet || host.endsWith(".invalid"))) return endpoint;
+  fail("refused: " + (url === null ? "the endpoint" : url.host) + " is not the public devnet root or a local validator," +
+    " so it may be mainnet; set BARK_MAINNET_READ=1 to allow public read-only mainnet data", 2);
 }
 
 void main();

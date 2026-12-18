@@ -10,14 +10,14 @@ may itself contain a credential; never track actual values or put them in logs o
 
 | Variable | Reader | Unset behaviour |
 | --- | --- | --- |
-| `SOLANA_RPC_URL` | `packages/cli/src/main.ts` (`parseArgs`, RPC client construction) | `--rpc` overrides it. Commands that need RPC otherwise use the existing public RPC default; provide a localnet/devnet endpoint for development. |
+| `SOLANA_RPC_URL` | `packages/cli/src/main.ts` (`parseArgs`, RPC client construction) | `--rpc` overrides it. With neither, commands that need RPC read the public devnet root (owner Q8, 7 Dec 2026), and `watch` subscribes on the websocket of the same endpoint. Without `BARK_MAINNET_READ=1` any other endpoint is refused (exit 2, before any request) unless it is a loopback (localnet) host or a reserved `.invalid` name. |
 | `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs`, `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs`, `scripts/program-drift.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. Both capture tools require an explicit official public HTTPS cluster root; custom hosts and paths are refused. The drift monitor accepts this explicit devnet URL only when its own devnet URL is unset. |
 | `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs` | Unset/empty/anything other than exact `1`: no capture RPC requests. Even when enabled, a cluster, pinned public HTTPS root and either a public signature (capture) or pinned devnet candidate program and limit (discovery) are required. |
 | `BARK_CAPTURE_PROGRAM` | `scripts/ci-optional.mjs` | Dispatch-only public devnet program address for capture. Missing or invalid input refuses before capture. |
 | `BARK_CAPTURE_SIGNATURE` | `scripts/ci-optional.mjs` | Dispatch-only public devnet transaction signature. Missing or invalid input refuses before capture. Never supply signing material. |
 | `BARK_DRIFT_ENABLED` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no drift RPC requests. Even when enabled, an explicit permitted cluster URL is required. |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs` | Falls back only to explicit BARK_RPC_URL when unset; only the official public HTTPS devnet root is accepted. |
-| `BARK_MAINNET_READ` | `scripts/capture-tx.mjs`, `scripts/program-drift.mjs` | The explicit mainnet-read opt-in (owner Q8, 7 Dec 2026): unset or anything other than exact `1` denies mainnet reads, so the tools stay on devnet. Exact `1` permits public read-only data only (owner 6 Dec #4); it never permits signing, sending or real funds. Separate tool opt-ins and pinned endpoints remain required. |
+| `BARK_MAINNET_READ` | `scripts/capture-tx.mjs`, `scripts/program-drift.mjs`, `packages/cli/src/main.ts` (`readableEndpoint`), and the mainnet research scripts `scripts/sample-pump-launches.mjs`, `scripts/sample-launchlab.mjs`, `scripts/sample-launchpads.mjs`, `scripts/score-signals.mjs`, `scripts/score-holders.mjs`, `scripts/score-combined.mjs`, `scripts/score-authorities.mjs`, `scripts/score-owner-count.mjs` | The explicit mainnet-read opt-in (owner Q8, 7 Dec 2026): unset or anything other than exact `1` denies mainnet reads, so the tools stay on devnet. Exact `1` permits public read-only data only (owner 6 Dec #4); it never permits signing, sending or real funds. Capture and drift still require their separate tool opt-ins and pinned endpoints. Without it the CLI uses only the public devnet root (its default), a loopback host or a reserved `.invalid` name; a URL does not prove any other provider's cluster, so every other endpoint is refused (exit 2) before any request. The research scripts read only mainnet-beta: without it they exit 2 before any file or network read (owner Q21, 10 Dec 2026). |
 | `BARK_DRIFT_MAINNET_READ` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no mainnet-beta drift reads. Exact `1` also requires the independent runner permission. |
 | `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs` | No implicit mainnet endpoint; mainnet entries also require both read permissions and the official public HTTPS mainnet-beta root. |
 | `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs`, `scripts/record-rpc.mjs` | Required public observation address, not a private key. The projection adapter itself takes this address as an explicit constructor option. |
@@ -49,6 +49,12 @@ round-3 live observations remain devnet-only. The tool does not accept authentic
 and never signs or sends transactions. The [devnet discovery corpus](recorded-corpus.md) uses
 the same opt-in, adds bounded paginated program-address reads, and never
 uses an authenticated endpoint or a fallback URL.
+
+The `bark-recon` CLI and the eight mainnet research scripts listed under `BARK_MAINNET_READ` use the
+same permission. With it, the scripts ask every read for `finalized` commitment and keep the slot,
+the commitment and the read time of what they read (owner 6 Dec #4): in the label's `chainRead`
+field for the LaunchLab, launchpad and pump.fun launch samplers, in each cached observation for
+`score-signals`, and in the run output for the other score scripts.
 
 The [program drift monitor](runbooks/program-drift.md) has its own explicit opt-in, public cluster roots and report-only output. Offline checks use synthetic accounts and never run its live CLI.
 
