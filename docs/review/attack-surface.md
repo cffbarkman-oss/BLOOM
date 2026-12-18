@@ -1342,6 +1342,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/solana/src/ed25519.ts](../../packages/solana/src/ed25519.ts) | `BigInt` |
 | [packages/solana/src/pda.ts](../../packages/solana/src/pda.ts) | `TextEncoder` |
 | [packages/solana/src/read-transport-error.ts](../../packages/solana/src/read-transport-error.ts) | `URL`, `readJsonRpcResult` |
+| [packages/solana/src/receipt-replay.ts](../../packages/solana/src/receipt-replay.ts) | `BigInt` |
 | [packages/solana/src/rpc.ts](../../packages/solana/src/rpc.ts) | `.json`, `JSON.stringify`, `parseRetryAfter` |
 | [packages/solana/src/token-account.ts](../../packages/solana/src/token-account.ts) | `BigInt`, `decodeTokenAccount` |
 | [packages/solana/src/units.ts](../../packages/solana/src/units.ts) | `BigInt`, `JSON.stringify`, `parseAmount` |
