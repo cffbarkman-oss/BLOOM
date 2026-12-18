@@ -44,6 +44,8 @@ export const LIMITS = Object.freeze({
   balanceCap: 10_000_000_000n, floorMin: 2_000_000_000n, runTotalMax: 1_500_000_000n,
   transactionMax: 500_000_000n, scaledTargetMax: 500_000_000n, barkFeeBps: 0,
 });
+// Owner decision Money 15 A (11 Dec 2026), lamports per transaction: see checkPriorityPlusTip at the end.
+export const PRIORITY_PLUS_TIP = Object.freeze({ max: 10_000_000n, warnAbove: 1_000_000n });
 // Where the pinned signer finds the Solana CLI (docs/frontier/devnet-signer.md). Only its presence
 // is checked here, to tell a missing toolchain from a refused key. This script never runs `solana`.
 const SIGNER_CLI = "/opt/bark/solana/bin/solana-keygen";
@@ -213,7 +215,7 @@ export function validatePlan(json) {
   shape(json.steps, STEP_NAMES, "steps");
   if (Object.keys(json.steps).length !== wanted.length || wanted.some(name => !Object.hasOwn(json.steps, name)))
     throw new Stop("S6", "process", "Plan: steps must be exactly " + wanted.join(", "));
-  const steps = {};
+  const steps = {}, warnings = [];
   let budgets = 0n;
   for (const name of wanted) {
     const step = shape(json.steps[name], ["budgetLamports", "transactions"], "steps." + name);
@@ -227,6 +229,7 @@ export function validatePlan(json) {
         networkFee: lamports(row.networkFeeLamports, at + ".networkFeeLamports"),
         priorityFee: lamports(row.priorityFeeLamports, at + ".priorityFeeLamports"),
         rent: lamports(row.rentLamports, at + ".rentLamports") };
+      warnings.push(...checkPriorityPlusTip(transaction.priorityFee, at)); // S6 above the Money 15 A ceiling
       transaction.worstCase = worstCaseDebit(transaction);
       if (transaction.worstCase > LIMITS.transactionMax)
         throw new Stop("S6", "process", "Plan: " + at + " is above " + sol(LIMITS.transactionMax) + " for one transaction");
@@ -238,7 +241,7 @@ export function validatePlan(json) {
     budgets += budget;
   }
   if (budgets > runTotal) throw new Stop("S6", "process", "Plan: the step budgets add up to more than the run total");
-  return { floor, runTotal, venue: { name: venue.name, legalConfirmation }, graduation, programs, steps };
+  return { floor, runTotal, venue: { name: venue.name, legalConfirmation }, graduation, programs, steps, warnings };
 }
 
 /** Reads the plan file and binds it to the SHA-256 of its exact bytes. */
@@ -453,7 +456,9 @@ export const STEPS = Object.freeze([
   { id: "D12", name: "closeout", target: "devnet", kind: "read", file: "summary",
     what: "Final balance, cumulative spend against the plan, the floor check and a status for every step. Runs after a stop too. "
       + "The summary is `passed` only when every step is passed, skipped or unsupported; otherwise `not-run` or `incomplete`, exit 2.",
-    stops: "none; an unreadable balance is `unknown`, never 0; a run with a step that has no passing record is never `passed`" },
+    stops: "a summary that would pass stops with S7 if the closing balance is below the plan floor, else with S6 if the cumulative spend is "
+      + "above the plan total (exit 3); otherwise it is `incomplete`, exit 2, if either check is `unknown`; an unreadable balance is `unknown`, never 0; "
+      + "a summary that cannot be written is never a pass (S10)" },
 ]);
 const WALLET_CHECKS = Object.freeze([
   ["W1", "cluster", "getGenesisHash from the fixed endpoint is the devnet hash, through requireCluster; mainnet and testnet are refused"],
@@ -467,7 +472,7 @@ const HARD_STOPS = Object.freeze([
   ["S1", "boundary", "wrong cluster or RPC host"], ["S2", "boundary", "unknown program ID in a message or a landed transaction"],
   ["S3", "evidence", "detected program change (slot, hash or IDL)"], ["S4", "boundary", "unexpected signer"],
   ["S5", "evidence", "outcome unknown without both proofs; expiry alone is not proof"],
-  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total"],
+  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above 0.01 SOL in one transaction (Money 15 A)"],
   ["S7", "process", "balance below the floor, or above 10 SOL"], ["S8", "boundary", "any airdrop or replenish attempt"],
   ["S9", "boundary", "any mainnet endpoint, genesis or BARK_MAINNET_READ"], ["S10", "process", "evidence cannot be written"],
   ["S11", "evidence", "a non-zero Bark fee leg, or a fee configuration other than 0%"],
@@ -478,16 +483,10 @@ function describe(options, plan) {
   const lines = ["Devnet end-to-end rehearsal: offline plan. No network is contacted, nothing is signed or sent, no file is written.",
     "Label: " + LABELS.devnet, "Endpoint (fixed): " + ENDPOINT, "Approved wallet (pinned): " + APPROVED_ADDRESS,
     "Owner limits: start 5 SOL, cap " + sol(LIMITS.balanceCap) + ", no top-up; run total <= " + sol(LIMITS.runTotalMax)
-      + "; one transaction <= " + sol(LIMITS.transactionMax) + "; floor >= " + sol(LIMITS.floorMin) + "; Bark fees 0% (configuration only)",
+      + "; one transaction <= " + sol(LIMITS.transactionMax) + "; floor >= " + sol(LIMITS.floorMin) + "; Bark fees 0% (configuration only)"
+      + "; priority fee plus tip <= " + sol(PRIORITY_PLUS_TIP.max) + " per transaction, with a warning above " + sol(PRIORITY_PLUS_TIP.warnAbove) + " (owner decision Money 15 A)",
     "Approved plan digest: " + (APPROVED_PLAN_SHA256 ?? "none recorded, so --send is refused")];
-  if (plan) {
-    lines.push("Plan: sha256 " + plan.sha256 + (plan.approved ? " (approved)" : " (not approved)"),
-      "  venue " + plan.venue.name + "; floor " + sol(plan.floor) + "; run total " + sol(plan.runTotal)
-        + "; graduation " + (plan.graduation ? sol(plan.graduation.scaledQuoteTarget) + " (" + plan.graduation.label + ")" : "none: D8 records unsupported"));
-    for (const [name, step] of Object.entries(plan.steps))
-      lines.push("  " + name + ": budget " + sol(step.budget) + ", " + step.transactions.length + " transaction(s), worst case " + sol(step.worstCase));
-  } else lines.push("Plan: none given. --target needs --plan <file>.");
-  lines.push("", "Pre-send checks (D0, and again immediately before every send):");
+  lines.push(...planLines(plan), "", "Pre-send checks (D0, and again immediately before every send):");
   for (const [id, name, rule] of WALLET_CHECKS) lines.push("  " + id + " " + name + ": " + rule);
   lines.push("  Before each send: worst case = amount + network fee + priority fee + rent; stop if it exceeds the step budget, "
     + "the per-transaction limit or the plan total (S6), or leaves the balance below the floor (S7).",
@@ -927,6 +926,7 @@ export async function main(argv, environment) {
       throw new Stop("S10", "process", "This run id is closed (its summary exists); start a new run id");
     context = draft;
     console.log("Run " + runId + " [" + target + ", " + context.mode + "]. " + LABELS[target]);
+    for (const warning of plan.warnings) console.log("Warning: " + warning);
     if (target === "localnet" && context.keypair !== undefined)
       throw new Stop("W2", "boundary", "BARK_DEVNET_KEYPAIR must be unset for Phase L; localnet uses in-memory signers only");
     if (context.keypair !== undefined) checkKeypairLocation(context.keypair);
@@ -1016,4 +1016,35 @@ function closeOutCheck({ floorHeld, withinPlan }) {
   const reason = "D12: the floor check or the plan total is unknown (a balance was not observed); missing evidence is never a pass";
   console.error("INCOMPLETE: " + reason + ".");
   return { status: "incomplete", exitCode: 2, reason };
+}
+
+// The two helpers below sit after the entry point too, so the environment reads above keep the line
+// numbers the review surface records.
+
+/**
+ * Owner decision Money 15 A (Charlie, 11 Dec 2026) for one planned transaction, counted in lamports.
+ * A priority fee plus tip above PRIORITY_PLUS_TIP.max (0.01 SOL) is a hard stop (S6), while exactly the
+ * ceiling is allowed. Above the warn line (0.001 SOL) it returns one warning, which the offline plan and
+ * runs print. The plan schema has no tip field (validatePlan refuses `tipLamports` as unknown), so the sum
+ * is the planned `priorityFeeLamports`. Both limits cap network and tip costs that the payer bears, and
+ * neither is a Bark fee. The values copy packages/execution/src/policy.ts rather than importing it.
+ * Raising them needs Charlie's sign-off.
+ */
+function checkPriorityPlusTip(total, at) {
+  if (total > PRIORITY_PLUS_TIP.max)
+    throw new Stop("S6", "process", "Plan: " + at + " has a priority fee plus tip of " + sol(total)
+      + ". The ceiling of owner decision Money 15 A is " + sol(PRIORITY_PLUS_TIP.max) + " per transaction");
+  return total > PRIORITY_PLUS_TIP.warnAbove ? [at + ": priority fee plus tip of " + sol(total) + " is above the "
+    + sol(PRIORITY_PLUS_TIP.warnAbove) + " warn line (owner decision Money 15 A)"] : [];
+}
+
+/** Plan lines of the offline plan: the digest, the venue, a line per step and any Money 15 A warnings. */
+function planLines(plan) {
+  if (!plan) return ["Plan: none given. --target needs --plan <file>."];
+  return ["Plan: sha256 " + plan.sha256 + (plan.approved ? " (approved)" : " (not approved)"),
+    "  venue " + plan.venue.name + "; floor " + sol(plan.floor) + "; run total " + sol(plan.runTotal)
+      + "; graduation " + (plan.graduation ? sol(plan.graduation.scaledQuoteTarget) + " (" + plan.graduation.label + ")" : "none: D8 records unsupported"),
+    ...Object.entries(plan.steps).map(([name, step]) => "  " + name + ": budget " + sol(step.budget) + ", " + step.transactions.length
+      + " transaction(s), worst case " + sol(step.worstCase)),
+    ...plan.warnings.map(warning => "  Warning: " + warning)];
 }

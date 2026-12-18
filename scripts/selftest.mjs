@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { migrationProblems, referenceSchemaProblems, repositoryProblems } from "./migrations-check.mjs";
 import { packageFrontiers } from "./package-sections.mjs";
-import { GATES, LIGHT_GATES } from "./check-all.mjs";
+import { GATES, LIGHT_GATES, spawnInWorker } from "./check-all.mjs";
 import { HEAVY_GATE_DOCS, HEAVY_READ_DOCS, classify, lightEligible } from "./ci-tier.mjs";
 
 const ROOT = process.cwd();
@@ -33,18 +33,39 @@ function write(relative, content) {
   writeFileSync(join(ROOT, relative), content, "utf8");
 }
 
-/** Runs a checker and returns its exit code. */
-function run(script) {
+/** The checker's path and arguments: `--check` unless the script names arguments of its own. */
+function checkerArgs(script) {
   const [file, ...args] = script.split(/\s+/);
   const path = join(ROOT, "scripts", file);
   if (!existsSync(path)) throw new Error("checker does not exist: " + path);
+  return [path, ...(args.length === 0 ? ["--check"] : args)];
+}
+
+/** Runs a checker and returns its exit code. */
+function run(script) {
+  const args = checkerArgs(script);
   try {
-    execFileSync(process.execPath, [path, ...(args.length === 0 ? ["--check"] : args)], { cwd: ROOT, stdio: "pipe" });
+    execFileSync(process.execPath, args, { cwd: ROOT, stdio: "pipe" });
     return 0;
   } catch (error) {
     if (typeof error.status !== "number") throw error;
     return error.status;
   }
+}
+
+/**
+ * ci-24: run(script) on a worker thread. It resolves to the same exit code.
+ * spawnInWorker (check-all.mjs) makes the spawnSync call that execFileSync makes in run().
+ * Same command, arguments and options, so the same child.
+ * execFileSync throws unless the child exits 0, and run() returns that thrown numeric status.
+ * So a numeric status is the answer here. A signal or a failed start throws, as in run().
+ */
+function runInBackground(script) {
+  const args = checkerArgs(script);
+  return spawnInWorker(process.execPath, args, { cwd: ROOT, stdio: "pipe" }).then(result => {
+    if (typeof result.status === "number") return result.status;
+    throw result.error ?? new Error("Command failed: " + [process.execPath, ...args].join(" ") + " (" + result.signal + ")");
+  });
 }
 
 function mutation(name, mutate, restore, script, expect) {
@@ -811,168 +832,175 @@ mutation("route frontier status drift", {
   },
 }, null, "routes-doc.mjs --check", "frontier-pending route cannot be documented as an active scaffold");
 
-// Exercise the actual scanner and comparator independently in a disposable fixture tree.
-// Assemble marker examples rather than adding intentional malformed literals to this source.
-const frontierFixture = mkdtempSync(join(tmpdir(), "bark-frontier-selftest-"));
+// ci-24: the clean CLI check is the longest run here. It starts one process per CLI case.
+// From here on nothing writes to the repository tree. Every mutation above has been restored, the frontier
+// fixture works in its own temporary directory, the SQL cases run in memory and the real-tree checks only read.
+// So the CLI check starts now on a worker thread and runs beside all of that. Its exit code joins the others
+// below, unchanged. The finally waits for it on every path, an error included, so no checker outlives the script.
+const cleanCliRun = runInBackground("cli-check.mjs");
 try {
-  const source = "packages/example/registry.synthetic.json";
-  const artifact = "docs/frontier-todos.md";
-  const prefix = "TODO" + "(frontier";
-  const marker = item => `${prefix}: ${item})`;
-  const example = markers => JSON.stringify({ synthetic: true, markers }, null, 2) + "\n";
-  const good = example([marker("F1"), `${marker("F3")} ${marker("F17")}`]);
-  const put = (file, contents) => writeFileSync(join(frontierFixture, file), contents);
-  const get = file => readFileSync(join(frontierFixture, file), "utf8");
-  for (const dir of ["packages/example/dist", "packages/example/src", "scripts", "docs"]) mkdirSync(join(frontierFixture, dir), { recursive: true });
-  put(source, good);
-  put("packages/example/dist/ignored.synthetic.json", example([prefix + ")"]));
-  const invoke = arg => spawnSync(process.execPath, [join(ROOT, "scripts/frontier-todos.mjs"), arg], {
-    cwd: frontierFixture, encoding: "utf8", stdio: "pipe",
-  });
-  const record = (name, passed, expect) => results.push({ name, script: "frontier-todos.mjs", passed, expect });
-  const built = invoke("--write");
-  if (built.status !== 0) throw new Error("frontier registry could not generate a valid fixture: " + built.stderr);
-  const rendered = get(artifact);
-  const rows = rendered.split("\n").filter(line => line.startsWith("| ["));
-  const sourceCell = `| [${source}](../${source}) | `;
-  record("frontier registry lists every marker", invoke("--check").status === 0 && rows.length === 3 &&
-    rendered.includes(sourceCell + "markers[0] | [F1: ") && rendered.includes(sourceCell + "markers[1] #1 | [F3: ") &&
-    rendered.includes(sourceCell + "markers[1] #2 | [F17: Disposition") && rendered.includes("Q01, Q03") &&
-    rendered.includes("unassigned"),
-  "every literal occurrence is listed by file and symbol, questions follow the item, and build output is ignored");
-  // Owner G3 (design B): no line numbers, #L links or totals anywhere in the register.
-  record("frontier registry pins no line numbers or totals", !/:\d+\]|#L\d+|\*\*\d+ markers\*\*/.test(rendered) &&
-    rows.every(row => /^\| \[[^\]:]+\]\(\.\.\/[^)#]+\) \| /.test(row)),
-  "rows are keyed by file and symbol; a line shift alone cannot change the document");
-  // Code sources: enclosing symbols, a comment above a declaration belongs to it,
-  // and RegExp.prototype.test is not a test title.
-  const code = "packages/example/src/client.synthetic.ts";
-  const codeSource = shift => "// synthetic: true\n" + shift + [
-    "export class Client {", "  request() {", `    // ${marker("F2")} synthetic`, "  }", "}",
-    `// ${marker("F4")} synthetic`, "export function standalone() {}",
-    `test("named", () => { /* ${marker("F6")} synthetic */ });`,
-    `const re = /x/.test("${marker("F7")}");`, "",
-  ].join("\n");
-  const moved = codeSource("").replace("export function standalone() {}", "export function other() {}");
-  put(code, codeSource(""));
-  invoke("--write");
-  const withCode = get(artifact);
-  const codeCell = `| [${code}](../${code}) | `;
-  record("frontier registry keys code markers by enclosing symbol", ["Client &gt; request | [F2: ", "standalone | [F4: ",
-    "test(named) | [F6: ", "(module) | [F7: "].every(text => withCode.includes(codeCell + text)),
-  "classes, members, functions and node:test titles name the row; other code is (module)");
-  put(code, codeSource("// unrelated\n\n// lines above\n"));
-  put(source, "\n\n" + good.replace("{", '{\n  "note": "unrelated line",'));
-  const shifted = invoke("--check");
-  record("frontier registry ignores unrelated line shifts", shifted.status === 0 && get(artifact) === withCode,
-    "inserting lines above markers leaves the register byte for byte unchanged");
-  // Rows sort by symbol, not position: reordering declarations changes nothing.
-  const reordered = codeSource("").replace(`// ${marker("F4")} synthetic\nexport function standalone() {}\n`, "");
-  put(code, `// ${marker("F4")} synthetic\nexport function standalone() {}\n` + reordered);
-  const reorderedCheck = invoke("--check");
-  record("frontier registry ignores reordered declarations", reorderedCheck.status === 0 && get(artifact) === withCode &&
-    ["(module) | [F7: ", "Client &gt; request | [F2: ", "standalone | [F4: ", "test(named) | [F6: "]
-      .map(text => withCode.indexOf(codeCell + text)).every((at, index, all) => at > 0 && (index === 0 || all[index - 1] < at)),
-  "rows within a file are sorted by symbol, so moving whole declarations leaves the register unchanged");
-  put(code, moved);
-  const movedCheck = invoke("--check");
-  record("frontier registry rejects a marker moved to another function", movedCheck.status === 1 &&
-    movedCheck.stderr.includes("stale") && get(artifact) === withCode,
-  "moving a marker to another symbol changes its row, so the stale register fails");
-  put(code, codeSource("") + `// ${marker("F5")} synthetic\nexport function added() {}\n`);
-  const addedCheck = invoke("--check");
-  record("frontier registry rejects an added marker", addedCheck.status === 1 && addedCheck.stderr.includes("stale"),
-    "a new marker changes the register even without any line number or total");
-  // The README generator reads the same rows (per-package F-item counts, titles and designs).
-  let parsed;
-  try { parsed = packageFrontiers(withCode).get("example"); } catch { parsed = undefined; }
-  record("frontier registry rows parse for package READMEs", parsed?.get("F1")?.count === 1 &&
-    parsed?.get("F2")?.count === 1 && parsed?.get("F7")?.count === 1 && parsed?.size === 7 &&
-    (() => { try { packageFrontiers(withCode.replace(`(../${code})`, "(../packages/other/x.ts)")); return false; } catch { return true; } })(),
-  "package-sections.mjs reads the symbol-keyed rows and refuses a mismatched link");
-  // An end-of-line comment belongs to the code it ends, not to the next declaration.
-  const trailing = "packages/example/src/trailing.synthetic.ts";
-  put(trailing, ["// synthetic: true", "export const guards = {",
-    `  first: () => 1, // ${marker("F8")} synthetic`, `  second: () => 2, // ${marker("F9")} synthetic`, "};",
-    `const lead = () => 1; // ${marker("F10")} synthetic`, "export function after() {}", ""].join("\n"));
-  invoke("--write");
-  const withTrailing = get(artifact);
-  put(trailing, "// synthetic: true\n");
-  const trailingCell = `| [${trailing}](../${trailing}) | `;
-  record("frontier registry keys end-of-line markers by the code they end", ["first | [F8: ", "second | [F9: ", "lead | [F10: "]
-    .every(text => withTrailing.includes(trailingCell + text)) && !withTrailing.includes(trailingCell + "after"),
-  "a trailing comment after a property or statement names that symbol, never the next one or (module)");
-  put(code, "// synthetic: true\n");
-  put(source, good);
-  invoke("--write");
-  for (const [name, invalid, diagnostic] of [
-    ["missing item", prefix + ")", "missing or malformed F-item"],
-    ["unknown item", marker("F18"), "unknown F-item F18"],
-    ["malformed item", prefix + ": F1, F2)", "missing or malformed F-item"],
-  ]) {
-    put(source, example([invalid]));
-    const checked = invoke("--check");
-    const generated = invoke("--write");
-    record(`frontier registry rejects ${name}`, checked.status === 1 && checked.stderr.includes(diagnostic) &&
-      generated.status === 1 && generated.stderr.includes(diagnostic) && get(artifact) === rendered,
-    "invalid marker fails check and generation, not merely the stale-document comparison");
+  // Exercise the actual scanner and comparator independently in a disposable fixture tree.
+  // Assemble marker examples rather than adding intentional malformed literals to this source.
+  const frontierFixture = mkdtempSync(join(tmpdir(), "bark-frontier-selftest-"));
+  try {
+    const source = "packages/example/registry.synthetic.json";
+    const artifact = "docs/frontier-todos.md";
+    const prefix = "TODO" + "(frontier";
+    const marker = item => `${prefix}: ${item})`;
+    const example = markers => JSON.stringify({ synthetic: true, markers }, null, 2) + "\n";
+    const good = example([marker("F1"), `${marker("F3")} ${marker("F17")}`]);
+    const put = (file, contents) => writeFileSync(join(frontierFixture, file), contents);
+    const get = file => readFileSync(join(frontierFixture, file), "utf8");
+    for (const dir of ["packages/example/dist", "packages/example/src", "scripts", "docs"]) mkdirSync(join(frontierFixture, dir), { recursive: true });
+    put(source, good);
+    put("packages/example/dist/ignored.synthetic.json", example([prefix + ")"]));
+    const invoke = arg => spawnSync(process.execPath, [join(ROOT, "scripts/frontier-todos.mjs"), arg], {
+      cwd: frontierFixture, encoding: "utf8", stdio: "pipe",
+    });
+    const record = (name, passed, expect) => results.push({ name, script: "frontier-todos.mjs", passed, expect });
+    const built = invoke("--write");
+    if (built.status !== 0) throw new Error("frontier registry could not generate a valid fixture: " + built.stderr);
+    const rendered = get(artifact);
+    const rows = rendered.split("\n").filter(line => line.startsWith("| ["));
+    const sourceCell = `| [${source}](../${source}) | `;
+    record("frontier registry lists every marker", invoke("--check").status === 0 && rows.length === 3 &&
+      rendered.includes(sourceCell + "markers[0] | [F1: ") && rendered.includes(sourceCell + "markers[1] #1 | [F3: ") &&
+      rendered.includes(sourceCell + "markers[1] #2 | [F17: Disposition") && rendered.includes("Q01, Q03") &&
+      rendered.includes("unassigned"),
+    "every literal occurrence is listed by file and symbol, questions follow the item, and build output is ignored");
+    // Owner G3 (design B): no line numbers, #L links or totals anywhere in the register.
+    record("frontier registry pins no line numbers or totals", !/:\d+\]|#L\d+|\*\*\d+ markers\*\*/.test(rendered) &&
+      rows.every(row => /^\| \[[^\]:]+\]\(\.\.\/[^)#]+\) \| /.test(row)),
+    "rows are keyed by file and symbol; a line shift alone cannot change the document");
+    // Code sources: enclosing symbols, a comment above a declaration belongs to it,
+    // and RegExp.prototype.test is not a test title.
+    const code = "packages/example/src/client.synthetic.ts";
+    const codeSource = shift => "// synthetic: true\n" + shift + [
+      "export class Client {", "  request() {", `    // ${marker("F2")} synthetic`, "  }", "}",
+      `// ${marker("F4")} synthetic`, "export function standalone() {}",
+      `test("named", () => { /* ${marker("F6")} synthetic */ });`,
+      `const re = /x/.test("${marker("F7")}");`, "",
+    ].join("\n");
+    const moved = codeSource("").replace("export function standalone() {}", "export function other() {}");
+    put(code, codeSource(""));
+    invoke("--write");
+    const withCode = get(artifact);
+    const codeCell = `| [${code}](../${code}) | `;
+    record("frontier registry keys code markers by enclosing symbol", ["Client &gt; request | [F2: ", "standalone | [F4: ",
+      "test(named) | [F6: ", "(module) | [F7: "].every(text => withCode.includes(codeCell + text)),
+    "classes, members, functions and node:test titles name the row; other code is (module)");
+    put(code, codeSource("// unrelated\n\n// lines above\n"));
+    put(source, "\n\n" + good.replace("{", '{\n  "note": "unrelated line",'));
+    const shifted = invoke("--check");
+    record("frontier registry ignores unrelated line shifts", shifted.status === 0 && get(artifact) === withCode,
+      "inserting lines above markers leaves the register byte for byte unchanged");
+    // Rows sort by symbol, not position: reordering declarations changes nothing.
+    const reordered = codeSource("").replace(`// ${marker("F4")} synthetic\nexport function standalone() {}\n`, "");
+    put(code, `// ${marker("F4")} synthetic\nexport function standalone() {}\n` + reordered);
+    const reorderedCheck = invoke("--check");
+    record("frontier registry ignores reordered declarations", reorderedCheck.status === 0 && get(artifact) === withCode &&
+      ["(module) | [F7: ", "Client &gt; request | [F2: ", "standalone | [F4: ", "test(named) | [F6: "]
+        .map(text => withCode.indexOf(codeCell + text)).every((at, index, all) => at > 0 && (index === 0 || all[index - 1] < at)),
+    "rows within a file are sorted by symbol, so moving whole declarations leaves the register unchanged");
+    put(code, moved);
+    const movedCheck = invoke("--check");
+    record("frontier registry rejects a marker moved to another function", movedCheck.status === 1 &&
+      movedCheck.stderr.includes("stale") && get(artifact) === withCode,
+    "moving a marker to another symbol changes its row, so the stale register fails");
+    put(code, codeSource("") + `// ${marker("F5")} synthetic\nexport function added() {}\n`);
+    const addedCheck = invoke("--check");
+    record("frontier registry rejects an added marker", addedCheck.status === 1 && addedCheck.stderr.includes("stale"),
+      "a new marker changes the register even without any line number or total");
+    // The README generator reads the same rows (per-package F-item counts, titles and designs).
+    let parsed;
+    try { parsed = packageFrontiers(withCode).get("example"); } catch { parsed = undefined; }
+    record("frontier registry rows parse for package READMEs", parsed?.get("F1")?.count === 1 &&
+      parsed?.get("F2")?.count === 1 && parsed?.get("F7")?.count === 1 && parsed?.size === 7 &&
+      (() => { try { packageFrontiers(withCode.replace(`(../${code})`, "(../packages/other/x.ts)")); return false; } catch { return true; } })(),
+    "package-sections.mjs reads the symbol-keyed rows and refuses a mismatched link");
+    // An end-of-line comment belongs to the code it ends, not to the next declaration.
+    const trailing = "packages/example/src/trailing.synthetic.ts";
+    put(trailing, ["// synthetic: true", "export const guards = {",
+      `  first: () => 1, // ${marker("F8")} synthetic`, `  second: () => 2, // ${marker("F9")} synthetic`, "};",
+      `const lead = () => 1; // ${marker("F10")} synthetic`, "export function after() {}", ""].join("\n"));
+    invoke("--write");
+    const withTrailing = get(artifact);
+    put(trailing, "// synthetic: true\n");
+    const trailingCell = `| [${trailing}](../${trailing}) | `;
+    record("frontier registry keys end-of-line markers by the code they end", ["first | [F8: ", "second | [F9: ", "lead | [F10: "]
+      .every(text => withTrailing.includes(trailingCell + text)) && !withTrailing.includes(trailingCell + "after"),
+    "a trailing comment after a property or statement names that symbol, never the next one or (module)");
+    put(code, "// synthetic: true\n");
+    put(source, good);
+    invoke("--write");
+    for (const [name, invalid, diagnostic] of [
+      ["missing item", prefix + ")", "missing or malformed F-item"],
+      ["unknown item", marker("F18"), "unknown F-item F18"],
+      ["malformed item", prefix + ": F1, F2)", "missing or malformed F-item"],
+    ]) {
+      put(source, example([invalid]));
+      const checked = invoke("--check");
+      const generated = invoke("--write");
+      record(`frontier registry rejects ${name}`, checked.status === 1 && checked.stderr.includes(diagnostic) &&
+        generated.status === 1 && generated.stderr.includes(diagnostic) && get(artifact) === rendered,
+      "invalid marker fails check and generation, not merely the stale-document comparison");
+    }
+    put(source, example([marker("F1"), marker("F2")]));
+    const stale = invoke("--check");
+    record("frontier registry rejects stale inventory", stale.status === 1 && stale.stderr.includes("stale") &&
+      get(artifact) === rendered, "changed sources require regeneration; check mode never heals the document");
+    put(source, good);
+    put(artifact, rendered + "stale manual edit\n");
+    const altered = invoke("--check");
+    record("frontier registry rejects a hand-edited inventory", altered.status === 1 && altered.stderr.includes("stale") &&
+      get(artifact) === rendered + "stale manual edit\n", "stale document fails without modifying the input");
+  } finally {
+    rmSync(frontierFixture, { recursive: true, force: true });
   }
-  put(source, example([marker("F1"), marker("F2")]));
-  const stale = invoke("--check");
-  record("frontier registry rejects stale inventory", stale.status === 1 && stale.stderr.includes("stale") &&
-    get(artifact) === rendered, "changed sources require regeneration; check mode never heals the document");
-  put(source, good);
-  put(artifact, rendered + "stale manual edit\n");
-  const altered = invoke("--check");
-  record("frontier registry rejects a hand-edited inventory", altered.status === 1 && altered.stderr.includes("stale") &&
-    get(artifact) === rendered + "stale manual edit\n", "stale document fails without modifying the input");
-} finally {
-  rmSync(frontierFixture, { recursive: true, force: true });
-}
 
-// In-memory synthetic manifests exercise the real parser without editing migrations.
-{
-  const fixture = (name, sql) => ({ name, sql, synthetic: true });
-  const one = fixture("001_records.sql", `-- DROP UPDATE FLOAT in a comment
+  // In-memory synthetic manifests exercise the real parser without editing migrations.
+  {
+    const fixture = (name, sql) => ({ name, sql, synthetic: true });
+    const one = fixture("001_records.sql", `-- DROP UPDATE FLOAT in a comment
     CREATE TABLE journal (id TEXT PRIMARY KEY, amount NUMERIC(30, 0), base_units TEXT, recorded_at timestamptz,
       CHECK (base_units <> 'update'));
     COMMENT ON TABLE journal IS 'Append-only';`);
-  const two = fixture("002_append_only.sql", `CREATE TRIGGER no_mutation
+    const two = fixture("002_append_only.sql", `CREATE TRIGGER no_mutation
     BEFORE UPDATE OR DELETE ON journal FOR EACH ROW EXECUTE FUNCTION deny_mutation();
     REVOKE UPDATE, DELETE, TRUNCATE ON journal FROM PUBLIC;`);
-  const cases = [
-    ["accepts ordered exact records and protective clauses", [two, one], undefined],
-    ["rejects duplicate migration number", [one, { ...two, name: "001_append_only.sql" }], "expected migration number"],
-    ["rejects sequence gap", [one, { ...two, name: "003_append_only.sql" }], "expected migration number"],
-    ["rejects reused slug", [one, { ...two, name: "002_records.sql" }], "repeated migration slug"],
-    ["rejects malformed filename", [{ ...one, name: "1_Records.sql" }], "expected NNN_lowercase_slug.sql"],
-    ["rejects UPDATE statement", [one, fixture(two.name, "UPDATE journal SET amount = 0;")], "must not contain UPDATE"],
-    ["rejects DROP statement", [one, fixture(two.name, "DROP TABLE journal;")], "must not contain DROP"],
-    ["rejects DELETE statement", [one, fixture(two.name, "DELETE FROM journal;")], "must not contain DELETE"],
-    ["rejects TRUNCATE statement", [one, fixture(two.name, "TRUNCATE TABLE journal;")], "must not contain TRUNCATE"],
-    ["rejects FLOAT type", [{ ...one, sql: "CREATE TABLE journal (amount FLOAT);" }], "floating-point SQL types"],
-    ["rejects REAL type", [{ ...one, sql: "CREATE TABLE journal (amount REAL);" }], "floating-point SQL types"],
-    ["rejects DOUBLE PRECISION type", [{ ...one, sql: "CREATE TABLE journal (amount DOUBLE PRECISION);" }], "floating-point SQL types"],
-    ["rejects missing primary key", [{ ...one, sql: "CREATE TABLE journal (id TEXT, amount TEXT);" }], "PRIMARY KEY"],
-    ["rejects fractional numeric encoding", [{ ...one, sql: "CREATE TABLE journal (id TEXT PRIMARY KEY, amount NUMERIC(78,2));" }], "integer precision"],
-    ["rejects nonexact base-unit encoding", [{ ...one, sql: "CREATE TABLE journal (id TEXT, amount BIGINT);" }], "column amount must use NUMERIC or TEXT"],
-    ["rejects column type drift", [one, fixture(two.name, "ALTER TABLE journal ALTER COLUMN base_units TYPE bigint;")], "column base_units must use NUMERIC or TEXT"],
-  ];
-  for (const [name, files, expected] of cases) {
-    const problems = migrationProblems(files);
-    const passed = expected === undefined ? problems.length === 0 : problems.some(problem => problem.includes(expected));
-    results.push({ name: "SQL migrations " + name, script: "migrations-check.mjs", passed,
-      expect: expected ?? "no migration problems" });
+    const cases = [
+      ["accepts ordered exact records and protective clauses", [two, one], undefined],
+      ["rejects duplicate migration number", [one, { ...two, name: "001_append_only.sql" }], "expected migration number"],
+      ["rejects sequence gap", [one, { ...two, name: "003_append_only.sql" }], "expected migration number"],
+      ["rejects reused slug", [one, { ...two, name: "002_records.sql" }], "repeated migration slug"],
+      ["rejects malformed filename", [{ ...one, name: "1_Records.sql" }], "expected NNN_lowercase_slug.sql"],
+      ["rejects UPDATE statement", [one, fixture(two.name, "UPDATE journal SET amount = 0;")], "must not contain UPDATE"],
+      ["rejects DROP statement", [one, fixture(two.name, "DROP TABLE journal;")], "must not contain DROP"],
+      ["rejects DELETE statement", [one, fixture(two.name, "DELETE FROM journal;")], "must not contain DELETE"],
+      ["rejects TRUNCATE statement", [one, fixture(two.name, "TRUNCATE TABLE journal;")], "must not contain TRUNCATE"],
+      ["rejects FLOAT type", [{ ...one, sql: "CREATE TABLE journal (amount FLOAT);" }], "floating-point SQL types"],
+      ["rejects REAL type", [{ ...one, sql: "CREATE TABLE journal (amount REAL);" }], "floating-point SQL types"],
+      ["rejects DOUBLE PRECISION type", [{ ...one, sql: "CREATE TABLE journal (amount DOUBLE PRECISION);" }], "floating-point SQL types"],
+      ["rejects missing primary key", [{ ...one, sql: "CREATE TABLE journal (id TEXT, amount TEXT);" }], "PRIMARY KEY"],
+      ["rejects fractional numeric encoding", [{ ...one, sql: "CREATE TABLE journal (id TEXT PRIMARY KEY, amount NUMERIC(78,2));" }], "integer precision"],
+      ["rejects nonexact base-unit encoding", [{ ...one, sql: "CREATE TABLE journal (id TEXT, amount BIGINT);" }], "column amount must use NUMERIC or TEXT"],
+      ["rejects column type drift", [one, fixture(two.name, "ALTER TABLE journal ALTER COLUMN base_units TYPE bigint;")], "column base_units must use NUMERIC or TEXT"],
+    ];
+    for (const [name, files, expected] of cases) {
+      const problems = migrationProblems(files);
+      const passed = expected === undefined ? problems.length === 0 : problems.some(problem => problem.includes(expected));
+      results.push({ name: "SQL migrations " + name, script: "migrations-check.mjs", passed,
+        expect: expected ?? "no migration problems" });
+    }
   }
-}
 
-// New parity references use explicit table policies; test both kinds and
-// ensure application SQL literals cannot mutate the append-only table.
-{
-  const file = {
-    synthetic: true,
-    name: "0001_parity.sql",
-    sql: `-- append-only: journal
+  // New parity references use explicit table policies; test both kinds and
+  // ensure application SQL literals cannot mutate the append-only table.
+  {
+    const file = {
+      synthetic: true,
+      name: "0001_parity.sql",
+      sql: `-- append-only: journal
 CREATE TABLE journal (id TEXT PRIMARY KEY, amount NUMERIC(78,0));
 CREATE FUNCTION deny_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -984,75 +1012,79 @@ CREATE TRIGGER no_truncate BEFORE TRUNCATE ON journal FOR EACH STATEMENT EXECUTE
 REVOKE UPDATE, DELETE, TRUNCATE ON journal FROM PUBLIC;
 -- mutable: checkpoint
 CREATE TABLE checkpoint (scope TEXT, position BIGINT, PRIMARY KEY (scope));`,
-  };
-  const cases = [
-    ["accepts both declared policies", file, undefined],
-    ["rejects missing policy", { ...file, sql: file.sql.replace("-- mutable: checkpoint", "") }, "missing table policy"],
-    ["rejects orphan policy", { ...file, sql: file.sql + "\n-- mutable: missing" }, "nonexistent table"],
-    ["rejects missing revoke", { ...file, sql: file.sql.replace("REVOKE UPDATE, DELETE, TRUNCATE ON journal FROM PUBLIC;", "") }, "missing append-only REVOKE"],
-    ["rejects missing truncate trigger", { ...file, sql: file.sql.replace("CREATE TRIGGER no_truncate BEFORE TRUNCATE ON journal FOR EACH STATEMENT EXECUTE FUNCTION deny_change();", "") }, "missing append-only mutation triggers"],
-    ["rejects pass-through trigger", { ...file, sql: file.sql.replace("RAISE EXCEPTION 'append-only';", "RETURN NEW;") }, "missing append-only mutation triggers"],
-    ["rejects wrong numeric precision", { ...file, sql: file.sql.replace("NUMERIC(78,0)", "NUMERIC(20,0)") }, "integer precision"],
-    ["rejects no primary key", { ...file, sql: file.sql.replace(", PRIMARY KEY (scope)", "") }, "PRIMARY KEY"],
-    ["rejects legacy number width", { ...file, name: "001_parity.sql" }, "expected NNNN_lowercase_slug.sql"],
-  ];
-  for (const [name, fixture, expected] of cases) {
-    const { problems } = referenceSchemaProblems([fixture]);
-    results.push({ name: "SQL parity " + name, script: "migrations-check.mjs",
-      passed: expected === undefined ? problems.length === 0 : problems.some(problem => problem.includes(expected)),
-      expect: expected ?? "no reference problems" });
+    };
+    const cases = [
+      ["accepts both declared policies", file, undefined],
+      ["rejects missing policy", { ...file, sql: file.sql.replace("-- mutable: checkpoint", "") }, "missing table policy"],
+      ["rejects orphan policy", { ...file, sql: file.sql + "\n-- mutable: missing" }, "nonexistent table"],
+      ["rejects missing revoke", { ...file, sql: file.sql.replace("REVOKE UPDATE, DELETE, TRUNCATE ON journal FROM PUBLIC;", "") }, "missing append-only REVOKE"],
+      ["rejects missing truncate trigger", { ...file, sql: file.sql.replace("CREATE TRIGGER no_truncate BEFORE TRUNCATE ON journal FOR EACH STATEMENT EXECUTE FUNCTION deny_change();", "") }, "missing append-only mutation triggers"],
+      ["rejects pass-through trigger", { ...file, sql: file.sql.replace("RAISE EXCEPTION 'append-only';", "RETURN NEW;") }, "missing append-only mutation triggers"],
+      ["rejects wrong numeric precision", { ...file, sql: file.sql.replace("NUMERIC(78,0)", "NUMERIC(20,0)") }, "integer precision"],
+      ["rejects no primary key", { ...file, sql: file.sql.replace(", PRIMARY KEY (scope)", "") }, "PRIMARY KEY"],
+      ["rejects legacy number width", { ...file, name: "001_parity.sql" }, "expected NNNN_lowercase_slug.sql"],
+    ];
+    for (const [name, fixture, expected] of cases) {
+      const { problems } = referenceSchemaProblems([fixture]);
+      results.push({ name: "SQL parity " + name, script: "migrations-check.mjs",
+        passed: expected === undefined ? problems.length === 0 : problems.some(problem => problem.includes(expected)),
+        expect: expected ?? "no reference problems" });
+    }
+    const { appendOnly } = referenceSchemaProblems([file]);
+    const codeCases = [
+      ["allows append", 'const sql = "INSERT INTO journal (id) VALUES ($1)";', false],
+      ["allows mutable snapshot update", 'const sql = "UPDATE checkpoint SET position = $1";', false],
+      ["ignores source comments", '// const sql = "UPDATE journal SET amount = 1";', false],
+      ["rejects direct update", 'const sql = "UPDATE journal SET amount = $1";', true],
+      ["rejects schema qualified quoted update", 'const sql = `UPDATE "data"."journal" SET amount = $1`;', true],
+      ["rejects upsert update", 'const sql = "INSERT INTO journal VALUES ($1) ON CONFLICT (id) DO UPDATE SET amount = $2";', true],
+      ["rejects deletion", 'const sql = "DELETE FROM journal WHERE id = $1";', true],
+      ["rejects truncate", 'const sql = "TRUNCATE TABLE checkpoint, journal";', true],
+      ["rejects SQL comment separating tokens", 'const sql = "UPDATE /* note */ journal SET amount = $1";', true],
+      ["rejects merge mutation", 'const sql = "MERGE INTO journal USING source ON journal.id = source.id WHEN MATCHED THEN UPDATE SET amount = 1";', true],
+      ["rejects constant concatenation", 'const sql = "UP" + "DATE " + "journal SET amount = $1";', true],
+    ];
+    for (const [name, source, reject] of codeCases) {
+      const problems = repositoryProblems("synthetic-repository.ts", source, appendOnly);
+      results.push({ name: "SQL repository " + name, script: "migrations-check.mjs",
+        passed: (problems.length > 0) === reject, expect: reject ? "append-only mutation rejected" : "no repository problems" });
+    }
   }
-  const { appendOnly } = referenceSchemaProblems([file]);
-  const codeCases = [
-    ["allows append", 'const sql = "INSERT INTO journal (id) VALUES ($1)";', false],
-    ["allows mutable snapshot update", 'const sql = "UPDATE checkpoint SET position = $1";', false],
-    ["ignores source comments", '// const sql = "UPDATE journal SET amount = 1";', false],
-    ["rejects direct update", 'const sql = "UPDATE journal SET amount = $1";', true],
-    ["rejects schema qualified quoted update", 'const sql = `UPDATE "data"."journal" SET amount = $1`;', true],
-    ["rejects upsert update", 'const sql = "INSERT INTO journal VALUES ($1) ON CONFLICT (id) DO UPDATE SET amount = $2";', true],
-    ["rejects deletion", 'const sql = "DELETE FROM journal WHERE id = $1";', true],
-    ["rejects truncate", 'const sql = "TRUNCATE TABLE checkpoint, journal";', true],
-    ["rejects SQL comment separating tokens", 'const sql = "UPDATE /* note */ journal SET amount = $1";', true],
-    ["rejects merge mutation", 'const sql = "MERGE INTO journal USING source ON journal.id = source.id WHEN MATCHED THEN UPDATE SET amount = 1";', true],
-    ["rejects constant concatenation", 'const sql = "UP" + "DATE " + "journal SET amount = $1";', true],
-  ];
-  for (const [name, source, reject] of codeCases) {
-    const problems = repositoryProblems("synthetic-repository.ts", source, appendOnly);
-    results.push({ name: "SQL repository " + name, script: "migrations-check.mjs",
-      passed: (problems.length > 0) === reject, expect: reject ? "append-only mutation rejected" : "no repository problems" });
+
+  // The checkers must pass on the real tree, or the mutations above prove nothing.
+  const cleanIndex = run("index.mjs");
+  const cleanClaims = run("claims.mjs");
+  const cleanMap = run("map-check.mjs");
+  const cleanVerify = run("verify-index.mjs");
+  const cleanCounts = run("counts.mjs");
+  const cleanRoutes = run("routes-doc.mjs");
+  const cleanSources = run("sources-check.mjs --offline");
+  const cleanUrls = run("urls-check.mjs");
+  const cleanFrontier = run("frontier-todos.mjs --check");
+  const cleanMigrations = run("migrations-check.mjs");
+  const cleanCli = await cleanCliRun;
+
+  let failed = 0;
+  for (const result of results) {
+    const mark = result.passed ? "ok  " : "FAIL";
+    if (!result.passed) failed += 1;
+    console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
   }
-}
+  if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0 || cleanCounts !== 0 || cleanRoutes !== 0 || cleanSources !== 0 || cleanUrls !== 0 || cleanFrontier !== 0 || cleanMigrations !== 0) {
+    console.log(
+      "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify + " counts=" + cleanCounts + " routes=" + cleanRoutes + " sources=" + cleanSources + " urls=" + cleanUrls + " frontier=" + cleanFrontier + " migrations=" + cleanMigrations,
+    );
+    failed += 1;
+  } else {
+    console.log("  ok   the real tree still passes all eleven checks");
+  }
 
-// The checkers must pass on the real tree, or the mutations above prove nothing.
-const cleanIndex = run("index.mjs");
-const cleanClaims = run("claims.mjs");
-const cleanMap = run("map-check.mjs");
-const cleanCli = run("cli-check.mjs");
-const cleanVerify = run("verify-index.mjs");
-const cleanCounts = run("counts.mjs");
-const cleanRoutes = run("routes-doc.mjs");
-const cleanSources = run("sources-check.mjs --offline");
-const cleanUrls = run("urls-check.mjs");
-const cleanFrontier = run("frontier-todos.mjs --check");
-const cleanMigrations = run("migrations-check.mjs");
-
-let failed = 0;
-for (const result of results) {
-  const mark = result.passed ? "ok  " : "FAIL";
-  if (!result.passed) failed += 1;
-  console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
+  if (failed > 0) {
+    console.log("selftest failed: " + failed + " check(s)");
+    process.exit(1);
+  }
+  console.log("selftest ok: " + results.length + " mutations caught, real tree clean");
+} finally {
+  // After an error above, the script still ends only once the background CLI check has ended.
+  await cleanCliRun.catch(() => {});
 }
-if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0 || cleanCounts !== 0 || cleanRoutes !== 0 || cleanSources !== 0 || cleanUrls !== 0 || cleanFrontier !== 0 || cleanMigrations !== 0) {
-  console.log(
-    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify + " counts=" + cleanCounts + " routes=" + cleanRoutes + " sources=" + cleanSources + " urls=" + cleanUrls + " frontier=" + cleanFrontier + " migrations=" + cleanMigrations,
-  );
-  failed += 1;
-} else {
-  console.log("  ok   the real tree still passes all eleven checks");
-}
-
-if (failed > 0) {
-  console.log("selftest failed: " + failed + " check(s)");
-  process.exit(1);
-}
-console.log("selftest ok: " + results.length + " mutations caught, real tree clean");
