@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 // script first imports it (lazily), so it is fixed here before the script is loaded.
 process.env.BARK_FRONTIER_PROFILE = "devnet";
 const {
-  APPROVED_ADDRESS, APPROVED_PLAN_SHA256, ENDPOINT, LIMITS, STEPS, Stop, checkEnvironment, checkEvidenceDirectory,
+  APPROVED_ADDRESS, APPROVED_PLAN_SHA256, ENDPOINT, LIMITS, PRIORITY_PLUS_TIP, STEPS, Stop, checkEnvironment, checkEvidenceDirectory,
   checkInvokedPrograms, checkKeypairLocation, checkMessage, checkPrograms, checkSpend, inspectMessage, insideGitWorktree,
   loadPlan, main, recoveryVerdict, sendBlockers, summaryOutcome, validatePlan, worstCaseDebit,
 } = await import("./devnet-e2e-rehearsal.mjs");
@@ -574,6 +574,87 @@ test("R6-R11 S6 S7: the spend check agrees with an independent oracle on 4000 bo
 });
 
 // =====================================================================================
+// Money 15 A: priority fee plus tip per transaction (owner decision, 11 Dec), checked independently
+// =====================================================================================
+
+// From the decision text: refuse above 0.01 SOL of priority fee plus tip per transaction; warn above 0.001 SOL.
+const CEILING = SOL / 100n;
+const WARN_LINE = SOL / 1000n;
+/** The fixture plan with one planned priority fee changed. A plan has no tip field, so this fee is the whole sum. */
+function withPriority(lamports, step = "buy", index = 0, options) {
+  const json = planJson(options);
+  json.steps[step].transactions[index].priorityFeeLamports = Number(lamports);
+  return json;
+}
+const BUY_WORST_BEFORE_PRIORITY = 200_000_000n + 5_000n + 2_039_280n;
+// The expected texts for the buy step's first transaction.
+const REFUSED_10_000_001 = "Plan: steps.buy.transactions[0] has a priority fee plus tip of 0.010000001 SOL. "
+  + "The ceiling of owner decision Money 15 A is 0.010000000 SOL per transaction";
+const WARNED_1_000_001 = "steps.buy.transactions[0]: priority fee plus tip of 0.001000001 SOL is above the 0.001000000 SOL "
+  + "warn line (owner decision Money 15 A)";
+
+test("Money 15 A: the ceiling (0.01 SOL) and the warn line (0.001 SOL) are frozen constants in the script", () => {
+  assert.equal(CEILING, 10_000_000n);
+  assert.equal(WARN_LINE, 1_000_000n);
+  assert.deepEqual({ ...PRIORITY_PLUS_TIP }, { max: CEILING, warnAbove: WARN_LINE });
+  assert.ok(Object.isFrozen(PRIORITY_PLUS_TIP));
+  // No import from @bark/execution: the script holds a local copy of the reviewed values.
+  assert.doesNotMatch(SOURCE, /@bark\/execution/);
+});
+
+test("Money 15 A S6: 10,000,001 lamports is refused, 10,000,000 is accepted and 1,000,001 warns", () => {
+  // The three values from the item: 10,000,001 is refused, 10,000,000 accepted with a warning, 1,000,001 warned.
+  const refused = stops(() => validatePlan(withPriority(10_000_001n)), "S6", "process");
+  assert.equal(refused.message, REFUSED_10_000_001);
+  const atCeiling = validatePlan(withPriority(10_000_000n));
+  assert.equal(atCeiling.steps.buy.transactions[0].priorityFee, 10_000_000n);
+  assert.equal(atCeiling.steps.buy.worstCase, BUY_WORST_BEFORE_PRIORITY + 10_000_000n);
+  assert.deepEqual(atCeiling.warnings, ["steps.buy.transactions[0]: priority fee plus tip of 0.010000000 SOL is above the "
+    + "0.001000000 SOL warn line (owner decision Money 15 A)"]);
+  assert.deepEqual(validatePlan(withPriority(1_000_001n)).warnings, [WARNED_1_000_001]);
+  assert.deepEqual(validatePlan(withPriority(1_000_000n)).warnings, []);
+  assert.deepEqual(validatePlan(planJson()).warnings, [], "the fixture plans 10,000 lamports, below the warn line");
+  // An oracle written from the decision alone covers three lamports either side of 0, the warn line and the ceiling.
+  for (const anchor of [0n, WARN_LINE, CEILING]) for (let delta = -3n; delta <= 3n; delta++) {
+    const value = anchor + delta;
+    if (value < 0n) continue;
+    if (value > CEILING) {
+      assert.match(stops(() => validatePlan(withPriority(value)), "S6", "process").message, /\. The ceiling of owner decision Money 15 A is 0\.010000000 SOL per transaction$/);
+      continue;
+    }
+    const plan = validatePlan(withPriority(value));
+    assert.equal(plan.warnings.length, value > WARN_LINE ? 1 : 0, value + " lamports");
+    assert.equal(plan.steps.buy.worstCase, BUY_WORST_BEFORE_PRIORITY + value, "exact worst case at " + value + " lamports");
+  }
+  // At the largest safe integer, far above the ceiling, it is refused too; nothing wraps or rounds.
+  assert.match(stops(() => validatePlan(withPriority(BigInt(Number.MAX_SAFE_INTEGER))), "S6", "process").message,
+    / of 9007199\.254740991 SOL\. The ceiling of owner decision Money 15 A /);
+});
+
+test("Money 15 A: the ceiling holds for each transaction in every step, not for a step's total", () => {
+  // One lamport over the ceiling in each step, where each budget still has room, so only Money 15 can refuse.
+  const scaled = { graduation: 500_000_000 };
+  for (const [step, options] of [["launch"], ["buy"], ["sell"], ["recovery-drill"], ["migrate", scaled]]) {
+    const { message } = stops(() => validatePlan(withPriority(CEILING + 1n, step, 0, options)), "S6", "process");
+    assert.ok(message.startsWith("Plan: steps." + step + ".transactions[0] has a priority fee plus tip of 0.010000001 SOL"), message);
+    assert.equal(validatePlan(withPriority(CEILING, step, 0, options)).warnings.length, 1, step);
+  }
+  // A later transaction over the ceiling is refused even when the first one is within it.
+  assert.match(stops(() => validatePlan(withPriority(CEILING + 1n, "recovery-drill", 1)), "S6", "process").message,
+    /^Plan: steps\.recovery-drill\.transactions\[1\] has a priority fee plus tip/);
+  // Two transactions at the ceiling make 0.02 SOL together yet each is within it, so both pass and each warns in plan order.
+  const json = withPriority(CEILING, "recovery-drill", 0);
+  json.steps["recovery-drill"].transactions[1].priorityFeeLamports = Number(CEILING);
+  json.steps.launch.transactions[0].priorityFeeLamports = Number(WARN_LINE + 1n);
+  assert.deepEqual(validatePlan(json).warnings.map(text => text.slice(0, text.indexOf(":"))),
+    ["steps.launch.transactions[0]", "steps.recovery-drill.transactions[0]", "steps.recovery-drill.transactions[1]"]);
+  // The 0.5 SOL limit is a separate check, which a fee at the ceiling plus 0.49 SOL and 1 lamport still breaks.
+  const sell = planJson();
+  sell.steps.sell = { budgetLamports: 600_000_000, transactions: [tx(490_000_000, 1, Number(CEILING), 0)] };
+  assert.match(stops(() => validatePlan(sell), "S6", "process").message, /steps\.sell\.transactions\[0\] is above 0\.500000000 SOL for one transaction/);
+});
+
+// =====================================================================================
 // Guards before signing and after landing (S2, S3, S4, S5)
 // =====================================================================================
 
@@ -847,6 +928,37 @@ test("S7 S10 via the command line: a plan without a floor, or evidence inside a 
   assert.match(result.err, /^STOP S10 \[process\]/);
   assert.equal(result.calls.length, 0);
   assert.equal(existsSync(inside), false, "nothing is written inside the repository");
+});
+
+test("Money 15 A via the command line: the warning is printed; a plan above the ceiling stops before any network", async () => {
+  const warned = scenario("money15-warned", { plan: withPriority(WARN_LINE + 1n) });
+  const text = "Warning: " + WARNED_1_000_001;
+  const warnings = out => out.split("\n").filter(line => line.includes("Warning"));
+  let result = await run(["--dry-run", "--plan", warned.planPath]);
+  assert.equal(result.code, 0, result.err);
+  assert.deepEqual(warnings(result.out), ["  " + text]);
+  const limits = result.out.split("\n").find(line => line.startsWith("Owner limits: "));
+  assert.ok(limits.endsWith("; Bark fees 0% (configuration only); priority fee plus tip <= 0.010000000 SOL per transaction, "
+    + "with a warning above 0.001000000 SOL (owner decision Money 15 A)"), limits);
+  // A devnet run in dry-run mode prints the warning once as well and otherwise runs as before: a fresh close-out is not-run.
+  result = await run(warned.args("--step", "closeout"));
+  assert.equal(result.code, 2, result.err);
+  assert.deepEqual(warnings(result.out), [text]);
+  assert.equal(summaryOf(warned).status, "not-run");
+  // Exactly at the warn line nothing is printed.
+  const quiet = scenario("money15-quiet", { plan: withPriority(WARN_LINE) });
+  for (const argv of [["--dry-run", "--plan", quiet.planPath], quiet.args("--step", "closeout")])
+    assert.deepEqual(warnings((await run(argv)).out), [], argv.join(" "));
+  // One lamport over the ceiling stops as the plan is read: no network call, file or step, and exit 3.
+  const over = scenario("money15-over", { plan: withPriority(CEILING + 1n) });
+  for (const argv of [["--dry-run", "--plan", over.planPath], over.args("--preflight"), over.args("--send")]) {
+    result = await run(argv);
+    assert.equal(result.code, 3, argv.join(" ") + "\n" + result.err);
+    assert.ok(result.err.startsWith("STOP S6 [process]: " + REFUSED_10_000_001 + " Nothing further is sent."), result.err);
+    assert.equal(result.calls.length, 0);
+    assert.doesNotMatch(result.out, /^Plan: sha256/m);
+  }
+  assert.deepEqual(files(join(over.base, "evidence")), []);
 });
 
 test("W2: a keypair path inside a Git worktree is refused and never appears in output or evidence", async () => {
@@ -1363,6 +1475,36 @@ test("R6-R11 D12: close-out spend, plan and floor arithmetic; passed only with e
     assert.equal(summary.status, "incomplete");
     assert.equal(summary.steps[missing], "not-run");
   }
+});
+
+test("D12 (follow-up of #173): the step text and the spec name S7, S6 and `incomplete` as the close-out applies them", async () => {
+  // With every step passing, the close-out is run against a broken floor, an overspent plan total and an unread balance.
+  const seen = [];
+  for (const [name, devnet] of [["floor", fakeDevnet({ balance: 1_999_999_999n })], ["spend", fakeDevnet({ balance: 3_499_999_999n })],
+    ["unread", fakeDevnet({ failBalance: true })]]) {
+    const s = scenario("closeout-text-" + name);
+    seed(s, EVERY_STEP);
+    const result = await run(s.args("--step", "closeout"), { devnet });
+    seen.push([summaryOf(s).stop?.id ?? summaryOf(s).status, result.code]);
+  }
+  assert.deepEqual(seen, [["S7", 3], ["S6", 3], ["incomplete", 2]]);
+  const { stops: text } = STEPS.find(step => step.id === "D12");
+  const spec = readFileSync(join(repo, "docs", "bark", "backend", "DEVNET-E2E-REHEARSAL.md"), "utf8");
+  const start = spec.indexOf("#### D12. Close-out"), end = spec.indexOf("\n## 4. Wallet rules");
+  assert.ok(start >= 0 && end > start, "the spec has its D12 section");
+  const condition = spec.slice(start, end).split("- **Stop condition:**")[1];
+  assert.ok(condition, "the spec's D12 section has a stop condition");
+  for (const [label, words] of [["step text", text], ["spec", condition]]) {
+    assert.doesNotMatch(words, /^\s*none\b/, label + ": a close-out can stop since #173");
+    for (const [outcome] of seen) assert.match(words, new RegExp("\\b" + outcome + "\\b"), label + " names " + outcome);
+    assert.ok(words.indexOf("S7") < words.indexOf("S6"), label + ": S7 comes first, as it wins when both checks break");
+    assert.match(words, /exit `?3\b/, label);
+    assert.match(words, /`incomplete`, exit `?2/, label);
+    assert.match(words, /`unknown`, never 0/, label);
+    assert.match(words, /never a pass \(S10\)/, label);
+  }
+  // The offline plan prints the step text as it is.
+  assert.ok((await run(["--dry-run"])).out.split("\n").includes("      evidence: summary.devnet.json; stops: " + text));
 });
 
 test("Phase L: the keypair must be unset, and a missing toolchain blocks with a summary that is not passed", async () => {
