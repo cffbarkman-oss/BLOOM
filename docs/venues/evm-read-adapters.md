@@ -377,6 +377,111 @@ interface EventPage<E> {
   not typed from memory. The dossiers did not verify the exact PoolManager,
   Infinity or Aerodrome event signatures, so each is pinned at implementation.
 
+### 5.3 A null block or receipt
+
+Public RPC hosts sometimes answer a block or receipt read with HTTP 200 and
+`"result": null`, while another host returns the item. On BSC mainnet one
+keyless host did this for 45 of 179 full-block reads and 136 of 364 receipt
+reads. A second host returned every one of them (queue report
+`res-fourmeme-eoa-e096-history`, 2026-12-12, finding EH3). In a second report,
+that same host gave `null` for 13 of 32 receipt reads on a first pass. All 13
+had come back by the third pass (`res-openfour-fee-getters`, 2026-12-12,
+finding OFG6). Both reports sit in the reports directory named in section 1.
+
+The rules are these.
+
+- **Null is a missing answer, never an answer.** The rule covers these methods:
+  `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockReceipts`,
+  `eth_getTransactionReceipt` and `eth_getTransactionByHash`. It also covers a
+  response with neither `result` nor `error`. The read is `unavailable` with
+  reason `rpc-error` (section 10). The read log marks that answer as
+  `null-result`. A null is never read as "block not found", "no transaction",
+  "not mined", "reverted" or as an empty block. It never counts as zero
+  transactions, as zero logs or as a closed gap. An event page that needed that
+  block has `coverage: "unavailable"` for it (section 5.2).
+- **At or below finalized.** Two kinds of item certainly exist. The first is a
+  block whose number is at or below the `finalized` block read in the same
+  session. The other is a transaction that a block body, log or receipt list
+  read in this session places in such a block. A null for either is a host
+  fault. The adapter re-reads it on a second configured host that has passed
+  the `eth_chainId` check (section 3.1). It may also re-ask the first host
+  after backoff (section 10). Attempts are bounded. When they run out, the read
+  stays `unavailable`. With one host configured, only the bounded re-asks
+  remain.
+- **What a re-read must match.** A returned block must have the requested
+  number. When the session already holds a hash for that number (its pinned
+  block, or a log's `blockHash`), the block hash must equal it. A receipt must
+  carry the requested `transactionHash` and the `blockHash` and `blockNumber`
+  the session's inclusion evidence names. A re-read that fails any of these is
+  `unavailable`, and neither answer is used.
+- **Above finalized, or position unknown.** A null block above `finalized` is
+  `unavailable` too. Its reason is `rpc-error`. The same holds for a receipt
+  with no inclusion evidence at or below `finalized`, or for any null read
+  while the `finalized` block itself could not be read. The item may not exist
+  yet on that host. It may also have been reorged out. The adapter does not
+  guess which. It selects its block again (reorg rule, section 5.1).
+- **Never proof of absence.** A null receipt is never evidence that a
+  transaction did not execute or cannot land. That proof belongs to the
+  unknown-outcome flow (B2, section 11). Only a receipt with `status` `0x0` says
+  "reverted", and only a non-null block body with no matching hash says "not in
+  this block".
+- **Recording.** Each null answer is kept in the read log. The entry holds the
+  host, the method, the requested block number, block hash or transaction hash,
+  and the `observedAt` time. A later good answer from another host does not
+  erase it, so each host's null rate can be measured. The observation's
+  `endpoint` names the host whose answer was used.
+
+Test vectors follow. They are synthetic and built for this spec, and their
+hashes are made-up values, not chain data. The implementing item turns each
+into an offline test with an injected RPC function, next to the section 12
+list. Session state for both vectors: the chain is `eip155:97`, and
+`eth_chainId` returned `0x61` on both hosts. The `finalized` read returned
+block 50,000,000 (`0x2faf080`). An event page that was read on host A placed
+transaction `T` in block 49,999,990 (`0x2faf076`), with block hash `H`. The two
+values are:
+
+- `T` = `0x1111111111111111111111111111111111111111111111111111111111111111`
+- `H` = `0x2222222222222222222222222222222222222222222222222222222222222222`
+
+**Vector N1: null block at or below finalized.** Host A gets:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x2faf076",false]}
+```
+
+It answers with HTTP 200 and:
+
+```json
+{"jsonrpc":"2.0","id":1,"result":null}
+```
+
+| Case | Host B | Expected |
+| --- | --- | --- |
+| N1a | none configured | `unavailable`, reason `rpc-error`; the read log holds one `null-result` for host A; no "not found" and no empty block |
+| N1b | returns block `0x2faf076` with hash `H` | `observed` from host B, and `endpoint` is host B; host A's `null-result` stays in the read log |
+| N1c | returns block `0x2faf076` with any hash other than `H` | `unavailable`; neither answer is used |
+| N1d | none; the request instead asks for `0x2faf081` (above `finalized`), and host A answers `null` | `unavailable`, reason `rpc-error`; the block is selected again (section 5.1) and is never reported as "not found" |
+
+**Vector N2: null receipt for an included transaction.** Host A gets:
+
+```json
+{"jsonrpc":"2.0","id":2,"method":"eth_getTransactionReceipt","params":["0x1111111111111111111111111111111111111111111111111111111111111111"]}
+```
+
+It answers with HTTP 200 and:
+
+```json
+{"jsonrpc":"2.0","id":2,"result":null}
+```
+
+| Case | Host B | Expected |
+| --- | --- | --- |
+| N2a | none configured | `unavailable`, reason `rpc-error`; never "no transaction", "not mined", "reverted" or "did not execute" |
+| N2b | returns a receipt with `transactionHash` `T`, `blockHash` `H`, `blockNumber` `0x2faf076` and `status` `0x1` | `observed` from host B; host A's `null-result` answer stays in the read log |
+| N2c | returns a receipt for `T` whose `blockHash` is not `H` | `unavailable`; neither answer is used |
+| N2d | returns a receipt for `T` with `status` `0x0` and `blockHash` `H` | `observed` as reverted; only a real receipt says "reverted" |
+| N2e | none; the session holds no inclusion evidence for `T` | `unavailable`, reason `rpc-error`; never evidence that `T` did not execute or cannot land (B2) |
+
 ## 6. Venue read adapters
 
 Every adapter below is read-only. `capabilities.trading` is `false` for all of
