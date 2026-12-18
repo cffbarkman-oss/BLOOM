@@ -497,6 +497,11 @@ export class OrderReconciler {
    * A signature that arrives for an order already held after a wallet hand-off (the wallet answered
    * late, or the signature was found another way) is recorded on that order. The order stays held:
    * only chain status or the absence proofs resolve it.
+   *
+   * Such a signature may also arrive after the absence proofs released the order (exec-06). It is
+   * recorded then too, as order-contract SPEC §1.4 asks. No step is added: the release stays the
+   * last step, so the order still reads as released. A chain status for that signature contradicts
+   * the release (contradict, rev12-w-007), exactly as for an order released with its signature.
    */
   markSigned(requestId: string, signature: string, now = Date.now()): OrderRecord {
     if (signature.length === 0) {
@@ -504,7 +509,9 @@ export class OrderReconciler {
     }
     const record = this.orders.get(requestId);
     const late = record?.state === "unknown-pending-reconciliation" && record.signature === null && handedToWallet(record);
-    if (record?.state !== "quoted" && !late) {
+    // Released with no signature (releaseUnanswered). No status could contradict that release: it needs a signature.
+    const released = record?.signature === null && record.absence !== undefined;
+    if (record?.state !== "quoted" && !late && !released) {
       throw new OrderStateError("Can only sign a quoted order: " + requestId);
     }
     // A signature names one transaction. Another order that holds it may already be on chain, so
@@ -514,6 +521,7 @@ export class OrderReconciler {
         throw new OrderStateError("signature already recorded on another order");
       }
     }
+    if (released) return this.commit({ ...record, signature, updatedAt: now });
     if (late) {
       return this.transition(requestId, "unknown-pending-reconciliation", now,
         "signature recorded after the wallet hand-off; awaiting reconciliation", { signature });

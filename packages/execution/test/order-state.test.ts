@@ -1466,11 +1466,10 @@ describe("synthetic order recovery in the test profile", () => {
     assert.deepEqual(released.absence, { slot: 9, blockHeight: "445072053", historyFromSlot: 2 });
     assert.deepEqual(released.absence, signedRelease.absence);
     assert.deepEqual(released.history.at(-1), signedRelease.history.at(-1));
-    // Released once: the proofs never run again, no chain status applies and no late signature reopens it.
+    // Released once: the proofs never run again. With no signature, no chain status applies yet.
     assert.throws(() => r.reconcileAbsence("silent", unanswered(digest), 41), /inconclusive finalized reconciliation/);
     assert.throws(() => r.applyChainStatus("silent", { slot: 9, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 41),
       /Chain status needs a signed order/);
-    assert.throws(() => r.markSigned("silent", "late-signature", 41), /Can only sign a quoted order/);
     assert.deepEqual(r.inFlight(), []);
     assert.deepEqual(r.get("silent"), released);
   });
@@ -1727,5 +1726,54 @@ describe("synthetic order recovery in the test profile", () => {
     // In the test profile the same evidence releases it.
     const book = new OrderReconciler({ persister: new FileOrderStore(path) });
     assert.equal(book.reconcileAbsence("silent", unanswered(digest), 40).state, "reconciled-absent");
+  });
+
+  // A wallet that answers after the unsigned release (order-contract SPEC §1.4, reviews of exec-06).
+  // Before: its signature was refused. So was a status for it, and no incident was recorded.
+  test("exec-06: a late signature after an unsigned release can contradict it", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const path = join(mkdtempSync(join(tmpdir(), "exec-06-late-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    const r = open();
+    unansweredOrder(r);
+    const released = r.reconcileAbsence("silent", unanswered(digest), 40);
+    // Its replacement is handed to a wallet under a fresh consent. Then a new order is quoted and signed.
+    const quote = (requestId: string, now: number, patch: object = {}) =>
+      r.register({ requestId, lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: { ...terms, startSlot: 20 }, now, ...patch });
+    quote("replacement", 1_001, { replaces: consentFor(r, "silent", 1_000) });
+    r.markHandedToWallet("replacement", 1_002, otherMessage);
+    quote("later", 1_003);
+    r.markSigned("later", "later-signature", 1_004);
+    // A signature that another order holds is refused, and writes nothing.
+    const before = r.get("silent")!;
+    assert.throws(() => r.markSigned("silent", "later-signature", 1_005), /signature already recorded on another order/);
+    assert.deepEqual(r.get("silent"), before);
+    // The late signature is recorded with no new step. The order still reads as released, and loads again.
+    const late = r.markSigned("silent", "late-signature", 1_005);
+    assert.deepEqual(late, { ...before, signature: "late-signature", updatedAt: 1_005 });
+    assert.deepEqual(open().get("silent"), late);
+    assert.equal(new FileOrderStore(path).complete, true);
+    // One signature only, and the proofs never run again.
+    assert.throws(() => r.markSigned("silent", "second-signature", 1_006), /Can only sign a quoted order/);
+    for (const evidence of [unanswered(digest), { ...proof, signature: "late-signature" }]) {
+      assert.throws(() => r.reconcileAbsence("silent", evidence, 1_006), /inconclusive finalized reconciliation/);
+    }
+    // An empty lookup is no evidence, so the release stands.
+    assert.deepEqual(r.applyChainStatus("silent", null, EXPIRY + 2n, 1_007), late);
+    // A finalized landing contradicts the release. The incident names the replacement and holds later orders.
+    const after = r.applyChainStatus("silent", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 1_008);
+    assert.equal(after.state, "landed");
+    assert.equal(after.signature, "late-signature");
+    assert.deepEqual(after.contradiction, { slot: 11, commitment: "finalized", at: 1_008, replacement: "replacement" });
+    assert.deepEqual(after.history.slice(-2).map((step) => [step.state, step.note]),
+      [["reconciled-absent", "Finalized reconciliation found no execution."], ["landed", CONTRADICTED]]);
+    assert.deepEqual([after.absence, after.handoff], [released.absence, released.handoff]);
+    // The replacement's wallet answer is recorded. Neither it nor the later order is sent.
+    assert.equal(r.markSigned("replacement", "replacement-signature", 1_009).state, "signed");
+    for (const id of ["replacement", "later"]) {
+      assert.throws(() => r.markSubmitted(id, 1_010), /replaced order is no longer released as absent/);
+      assert.equal(r.get(id)?.state, "signed");
+    }
+    assert.deepEqual(open().get("silent"), after);
   });
 });
