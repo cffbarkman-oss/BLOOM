@@ -1,7 +1,7 @@
 // ci-18 (T3 t342): a failed test gate names its failing tests before the 25-line tail.
 // Synthetic manifest and spawn only; no gate command runs.
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -107,6 +107,40 @@ test("a pooled run prints the failing-test section exactly as the 1-job run does
   });
   assert.equal(code, sequential.code);
   assert.equal(out.stdout, sequential.stdout);
-  assert.equal(out.stderr, sequential.stderr);
+  // ci-21: a pooled run first names its start order; the fresh root has no previous summary.
+  assert.equal(out.stderr, "start order: manifest order (no previous dist/gate-summary.synthetic.json)\n" + sequential.stderr);
   assert.ok(out.stdout.startsWith("ok   passing (0ms)\nFAIL unit tests (0ms)\nfailing tests in unit tests:\n"));
+});
+
+// ci-21: "unit tests" took longest in the previous summary, so here it starts first and ends last. The output is unchanged.
+test("a longest-first pooled run prints the failing-test section exactly as the 1-job run does", async t => {
+  const outputs = [["passing", { status: 0, stdout: "ok 1 - fine\n" }], ["unit tests", { status: 1, stdout: bigTap(), stderr: "" }]];
+  const sequential = harness(t, outputs);
+  const root = mkdtempSync(join(tmpdir(), "bark-check-all-longest-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "dist"));
+  writeFileSync(join(root, "dist", "gate-summary.synthetic.json"), JSON.stringify({
+    schemaVersion: 1, synthetic: true, mode: "full", status: "failed", qualification: "not-evaluated",
+    gates: [{ name: "passing", status: "pass", elapsedMs: 40 }, { name: "unit tests", status: "fail", elapsedMs: 281000 }],
+  }));
+  const out = { stdout: "", stderr: "" };
+  const started = [];
+  let releaseUnit;
+  const code = await runChecks({
+    root, gates: outputs.map(([name]) => [name, ["synthetic", name]]), light: [], synthetic: true, clock: () => 0, jobs: 2,
+    poolSafe: outputs.map(([name]) => name),
+    stdout: { write(text) { out.stdout += text; } }, stderr: { write(text) { out.stderr += text; } },
+    // "unit tests" starts first and answers only after "passing" has answered.
+    spawn: (_, [name]) => {
+      started.push(name);
+      return name === "unit tests"
+        ? new Promise(resolve => { releaseUnit = () => resolve(outputs[1][1]); })
+        : Promise.resolve(outputs[0][1]).then(result => { setImmediate(releaseUnit); return result; });
+    },
+  });
+  assert.deepEqual(started, ["unit tests", "passing"]);
+  assert.equal(code, 1);
+  assert.equal(out.stdout, sequential.stdout);
+  assert.equal(out.stderr, "start order: pool-safe longest first by dist/gate-summary.synthetic.json (2 of 2 timed), exclusive last\n" +
+    sequential.stderr);
 });

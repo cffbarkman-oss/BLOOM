@@ -624,7 +624,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
 | `stream, cli-cache` | `scripts/capture-tx.mjs` | `2ad2f5978b8742ee-7c3e56037f54c7e8-cc905b819ac3dc72-7eb0fb81002ef4db` |
-| `nonstore` | `scripts/check-all.mjs` | `2c687f5bfcd22a73-b0d3215d93c12b07-3ec142ebe27a1d6e-18b2621fecaf73dd` |
+| `nonstore` | `scripts/check-all.mjs` | `4f935caa41dc00db-718f570ea140f501-489d8b72d9ca8a6b-15c27925e6073f52` |
 | `nonstore` | `scripts/check-commit-scope.mjs` | `039505320449289a-dd82a889b4fbfa0b-704e9aced97e14db-b2139506f47dbde9` |
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `9745f9c55ca3f8e4-9218de7b261bc207-7438191e538a0dd5-9a88142f194c012e` |
 | `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
