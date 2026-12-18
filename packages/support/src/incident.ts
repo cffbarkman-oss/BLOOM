@@ -387,6 +387,9 @@ const BASE58_RUN = /[1-9A-HJ-NP-Za-km-z]{32,}/u;
 const HEX_RUN = /(?:0x)?[0-9a-f]{32,}/iu;
 // A wallet name (amber.sol, amber.eth, amber.bnb) stands for an address.
 const CHAIN_NAME = /\b[\p{L}\p{N}-]+\.(?:sol|eth|bnb)\b/iu;
+// A shortened address (7xKX...sAsU, 0x1a20..ff03) stands for one too. NFKC turns the
+// one-character ellipsis into three dots first. Prose with an ellipsis can over-refuse.
+const SHORT_ADDRESS = /(?:0x)?(?:[1-9A-HJ-NP-Za-km-z]{4,}\.{2,}[1-9A-HJ-NP-Za-km-z]{4,}|[0-9a-f]{4,}\.{2,}[0-9a-f]{4,})/iu;
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/u;
 const HANDLE = /(?:^|[^\p{L}\p{N}_])@[\p{L}\p{N}_]{2,}/u;
 const PHONE = /\+\d(?:[\s().-]?\d){6,}|\d(?:[\s().-]?\d){8,}/u;
@@ -403,7 +406,8 @@ export function identifierKinds(text: string, personIds: readonly string[]): rea
   const found: IdentifierKind[] = [];
   const squeezed = compact(plain);
   if (personIds.some(id => compact(id).length > 0 && squeezed.includes(compact(id)))) found.push("person-id");
-  if (BASE58_RUN.test(plain) || HEX_RUN.test(plain) || CHAIN_NAME.test(plain)) found.push("chain-address");
+  if (BASE58_RUN.test(plain) || HEX_RUN.test(plain) || CHAIN_NAME.test(plain) ||
+      SHORT_ADDRESS.test(plain)) found.push("chain-address");
   if (EMAIL.test(plain)) found.push("email");
   if (HANDLE.test(plain)) found.push("handle");
   if (PHONE.test(plain)) found.push("phone");

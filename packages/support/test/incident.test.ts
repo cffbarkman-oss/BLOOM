@@ -264,6 +264,12 @@ test("the summary refuses a slot that carries an identifier, however written", (
     ["Use drain-example.com?ref=amber now.", /link/],
     ["Open drain-example.com#amber today.", /link/],
     ["Funds went to amber.sol overnight.", /chain-address/],
+    ["Funds left " + SOLANA_SHAPED.slice(0, 4) + "..." + SOLANA_SHAPED.slice(-4) + " quickly.", /chain-address/],
+    ["Funds left 7xKX\u2026sAsU quickly.", /chain-address/],
+    ["Funds left 7xKXtg..sAsU quickly.", /chain-address/],
+    ["Funds left " + EVM_SHAPED.slice(0, 6) + "..." + EVM_SHAPED.slice(-4) + " quickly.", /chain-address/],
+    ["Funds left 0x1a20...ff03 quickly.", /chain-address/],
+    ["Funds left 1A20\u2026FF03 quickly.", /chain-address/],
     ["Funds went to AMBER.ETH overnight.", /chain-address/],
     ["Traffic came from 192.168.10.20 overnight.", /ip-address/],
   ];
@@ -319,6 +325,9 @@ test("identifierKinds reports kinds only and leaves plain wording alone", () => 
   assert.deepEqual(identifierKinds("A wallet-draining link was live in one project chat.", [AMBER]), []);
   assert.deepEqual(identifierKinds("Found at " + at(5) + " and fixed on 2026-12-19.", []), []);
   assert.deepEqual(identifierKinds("Losses of 12,500 lamports were refunded.", []), []);
+  // An ellipsis followed by a space is prose; only letters on both sides of the dots count.
+  assert.deepEqual(identifierKinds("Trades paused... then resumed.", []), []);
+  assert.deepEqual(identifierKinds("Sent to 7xKX...sAsU", []), ["chain-address"]);
   assert.deepEqual(identifierKinds("Ask " + AMBER + " at someone@example.org", [AMBER]), ["person-id", "email"]);
   assert.deepEqual(identifierKinds("Ask @someone", []), ["handle"]);
   assert.deepEqual(identifierKinds("ipfs://bafy", []), ["link"]);
