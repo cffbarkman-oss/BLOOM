@@ -25,22 +25,35 @@ export interface DexScreenerPair {
   pairCreatedAt?: number;
 }
 
+/**
+ * The pair that stands for the mint: one that prices it, else one that quotes it.
+ * Among pairs that publish a USD liquidity, the deepest stands.
+ * The pump.fun curves read on 17 Dec 2026 had no liquidity.
+ * Ranked as -1, that gap let a $0.94 side pool win.
+ * The curve it beat had $134,616 of 24h volume.
+ * So the busiest pair without liquidity competes on published 24h volume.
+ * It wins unless the deepest pair publishes at least as much.
+ * A missing liquidity is never ranked; ties keep the provider's order.
+ */
 function bestPair(pairs: DexScreenerPair[], mint: string): DexScreenerPair | null {
-  let bestBase: DexScreenerPair | null = null;
-  let bestQuote: DexScreenerPair | null = null;
-  for (const pair of pairs) {
-    if (validateDexPairIdentity(pair, { chainId: "solana", mint }).status !== "valid") continue;
-    if (pair.baseToken.address === mint) {
-      if (bestBase === null || (numberOrNull(pair.liquidity?.usd) ?? -1) > (numberOrNull(bestBase.liquidity?.usd) ?? -1)) {
-        bestBase = pair;
-      }
-    } else if (pair.quoteToken.address === mint &&
-      (bestQuote === null || (numberOrNull(pair.liquidity?.usd) ?? -1) > (numberOrNull(bestQuote.liquidity?.usd) ?? -1))) {
-      bestQuote = pair;
+  const scoped = pairs.filter(pair => validateDexPairIdentity(pair, { chainId: "solana", mint }).status === "valid");
+  // USD token metrics describe the base token; prefer a pair that prices this mint.
+  const priced = scoped.filter(pair => pair.baseToken.address === mint);
+  const candidates = priced.length > 0 ? priced : scoped.filter(pair => pair.quoteToken.address === mint);
+  let deepest: { pair: DexScreenerPair; depth: number; volume: number | null } | null = null;
+  let busiest: { pair: DexScreenerPair; volume: number } | null = null;
+  for (const pair of candidates) {
+    const depth = numberOrNull(pair.liquidity?.usd);
+    const volume = numberOrNull(pair.volume?.h24);
+    if (depth !== null) {
+      if (deepest === null || depth > deepest.depth) deepest = { pair, depth, volume };
+    } else if (volume !== null && (busiest === null || volume > busiest.volume)) {
+      busiest = { pair, volume };
     }
   }
-  // USD token metrics describe the base token; prefer a pair that prices this mint.
-  return bestBase ?? bestQuote;
+  // No published liquidity: the busiest pair stands, else the provider's first.
+  if (deepest === null) return busiest?.pair ?? candidates[0] ?? null;
+  return busiest !== null && (deepest.volume === null || busiest.volume > deepest.volume) ? busiest.pair : deepest.pair;
 }
 
 function toSnapshot(mint: string, pair: DexScreenerPair): MarketSnapshot {
@@ -64,6 +77,7 @@ function toSnapshot(mint: string, pair: DexScreenerPair): MarketSnapshot {
  * Verified against api.dexscreener.com on 2026-11-08. Returns one row per DEX
  * pair, so the adapter picks the deepest Solana pair with the requested mint
  * as base token (or quote token when no base pair exists) rather than averaging.
+ * A pair without published liquidity can still win on volume.
  */
 export class DexScreenerVenue implements VenueAdapter {
   public readonly id = "dexscreener";
