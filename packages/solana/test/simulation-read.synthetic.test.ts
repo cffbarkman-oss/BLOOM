@@ -420,16 +420,36 @@ test("every silent cut of the recorded logs stops, never succeeds", () => {
     ["succeeded", succeededReply, SUCCEEDED_MESSAGE],
     ["failed", failedReply, FAILED_MESSAGE],
   ];
+  // An unknown outcome adds its reason first. The stop stays the same.
+  const outcomes: Array<[string, (reply: ReplyJson) => unknown, DryRunReason[]]> = [
+    ["as reported", (reply) => reply, []],
+    ["no err field", (reply) => without(reply, "err"), [flag(NO_ERR)]],
+    ["an unreadable err", (reply) => changed(reply, { err: "not a name" }), [flag(ERR_UNREADABLE)]],
+    ["an err past the message", (reply) => changed(reply, { err: { InstructionError: [4, { Custom: 1 }] } }),
+      [flag(ERR_INSTRUCTION)]],
+  ];
   for (const [name, reply, instructions] of runs) {
     const lines = reply().value.logs;
     for (let cut = 0; cut < lines.length; cut += 1) {
-      const record = read(changed(reply(), { logs: lines.slice(0, cut) }), { instructions });
       const text = cut === 0 ? LOGS_EMPTY : BETWEEN_INSTRUCTIONS.includes(cut) ? LOGS_OTHER_MESSAGE : LOGS_INCOMPLETE;
-      assert.deepEqual(record.reasons, [evidence(text)], name + " cut at " + cut);
-      assert.equal(record.disposition, "stop");
-      assert.equal(record.programs, null);
+      for (const [outcome, change, first] of outcomes) {
+        const cutReply = reply();
+        cutReply.value.logs = lines.slice(0, cut);
+        const record = read(change(cutReply), { instructions });
+        const label = name + ", " + outcome + ", cut at " + cut;
+        assert.deepEqual(record.reasons, [...first, evidence(text)], label);
+        assert.equal(record.disposition, "stop", label);
+        assert.equal(record.programs, null, label);
+        assert.equal(record.unadmittedPrograms, null, label);
+      }
     }
   }
+  // This cut hides Token, which the plan does not admit.
+  const hidden = succeededReply();
+  hidden.value.logs = SUCCEEDED_LOGS.slice(0, 4);
+  assert.deepEqual(read(without(hidden, "err"), { programs: PLAN.filter((program) => program !== TOKEN) }), {
+    ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", accounts: null,
+  });
 });
 
 test("dropping an invoke or close line stops; other lines change nothing", () => {
@@ -693,6 +713,24 @@ test("an unreadable error leaves the outcome unknown, never succeeded", () => {
   for (const reply of [without(failedReply(), "err"), changed(failedReply(), { err: undefined })]) {
     assert.deepEqual(read(reply, { instructions: FAILED_MESSAGE }), unknownRecord(NO_ERR));
   }
+  // The trace must be complete for some outcome. A failure shown last ends the run.
+  const longer = [...FAILED_MESSAGE, TRANSFER];
+  assert.deepEqual(read(without(failedReply(), "err"), { instructions: longer }), unknownRecord(NO_ERR));
+  // Every instruction ran and none failed: complete for success.
+  assert.deepEqual(read(without(succeededReply(), "err")), {
+    ...SUCCEEDED_RECORD, disposition: "unknown", outcome: "unknown", accounts: null, reasons: [flag(NO_ERR)],
+  });
+  // No runtime runs an instruction after a failure.
+  const afterFailure = failedReply();
+  afterFailure.value.logs.push(invoked(SYSTEM, 1), closed(SYSTEM));
+  const twoFailures = failedReply();
+  twoFailures.value.logs[20] = "Program " + ATA + " failed: custom program error: 0x0";
+  const traces: Array<[ReplyJson, TopLevelInstruction[]]> = [[afterFailure, longer], [twoFailures, FAILED_MESSAGE]];
+  for (const [reply, instructions] of traces) {
+    assert.deepEqual(read(without(reply, "err"), { instructions }), {
+      ...cutRecord(FAILED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", error: null,
+    });
+  }
 });
 
 test("logs that contradict the reported error stop (S2 evidence)", () => {
@@ -722,6 +760,17 @@ test("logs from another message stop, even when well nested", () => {
   for (const instructions of [reordered, shorter]) {
     assert.deepEqual(read(succeededReply(), { instructions }), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_OTHER_MESSAGE)]));
   }
+  // With no err field, both still stop.
+  for (const instructions of [reordered, shorter]) {
+    assert.deepEqual(read(without(succeededReply(), "err"), { instructions }), {
+      ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", accounts: null,
+    });
+  }
+  // So does a reordered failure trace.
+  const failedOrder = [FAILED_MESSAGE[2]!, FAILED_MESSAGE[0]!, FAILED_MESSAGE[1]!, FAILED_MESSAGE[3]!];
+  assert.deepEqual(read(without(failedReply(), "err"), { instructions: failedOrder }), {
+    ...cutRecord(FAILED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", error: null,
+  });
 });
 
 test("unavailable, unreadable or badly nested logs stop (S2 evidence)", () => {
@@ -761,6 +810,14 @@ test("a top-level precompile logs nothing and is not named", () => {
   assert.deepEqual(failedRecord.error, { name: "InstructionError", instruction: 1, program: ED25519, detail: "Custom", customCode: 2 });
   assert.deepEqual(failedRecord.programs, [SYSTEM]);
   assert.deepEqual(failedRecord.payer, payerDelta(-5_000n, 5_000n));
+  // Without the error, a precompile failing midway looks like a cut.
+  const midway = { instructions: [TRANSFER, precompile, TRANSFER], accounts };
+  assert.equal(read(failed, midway).disposition, "failed");
+  assert.deepEqual(read(without(failed, "err"), midway).reasons, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]);
+  // At the end, it hides nothing, so the trace is read.
+  const atEnd = read(without(failed, "err"), { instructions: [TRANSFER, precompile], accounts });
+  assert.deepEqual(atEnd.programs, [SYSTEM]);
+  assert.deepEqual(atEnd.reasons, [flag(NO_ERR)]);
   // A trace showing the precompile running is not from this runtime.
   // It still names the precompile, which the plan does not admit.
   const logged = changed(transferReply(), { logs: [invoked(ED25519, 1), closed(ED25519), ...transferReply().value.logs] });

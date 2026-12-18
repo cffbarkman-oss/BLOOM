@@ -387,13 +387,22 @@ function sameList(a: readonly string[], b: readonly string[]): boolean {
  * A cut at an instruction boundary leaves a well-nested trace, so this check is what catches it.
  * Only the failing instruction may close with `failed`.
  * An instruction that fails before its invoke line also stops here. That is rare, and safe.
+ * An unknown outcome needs a trace complete for some outcome.
+ * Either every instruction that logs is there, and none failed.
+ * Or the last one there failed, and no other.
+ * So a precompile failing midway stops, as a cut would.
  */
 function topMatches(trace: Trace, instructions: readonly TopLevelInstruction[],
   outcome: DryRunOutcome, error: SimulationError | null): boolean {
   const logged = (count: number): string[] => instructions.slice(0, count)
     .filter((instruction) => !PRECOMPILE_PROGRAM_IDS.includes(instruction.programId))
     .map((instruction) => instruction.programId);
-  if (outcome === "unknown") return sameList(trace.top, logged(instructions.length).slice(0, trace.top.length));
+  if (outcome === "unknown") {
+    const all = logged(instructions.length);
+    const failedAt = trace.topFailed.indexOf(true);
+    if (failedAt === -1) return sameList(trace.top, all);
+    return failedAt === trace.top.length - 1 && sameList(trace.top, all.slice(0, trace.top.length));
+  }
   // The failing instruction is the last that ran. With logs present, a transaction error comes after every instruction ran.
   const failing = error === null ? null : error.instruction;
   if (!sameList(trace.top, logged(failing === null ? instructions.length : failing + 1))) return false;
