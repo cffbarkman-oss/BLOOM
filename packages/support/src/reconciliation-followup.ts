@@ -24,20 +24,18 @@ export type F4Outcome = typeof F4_OUTCOMES[number];
 
 /** Outcome to support verdict.
  *
- * - Only an outcome that F4 itself treats as closed may be `matched`
- *   (`guards.synthetic.ts` closes `matched`, `proven-no-dispatch` and
- *   `finalized-no-success`).
+ * - Only outcomes that F4 closes may be `matched`.
+ *   F4 guards close three: `matched`, `proven-no-dispatch`, `finalized-no-success`.
  * - `incident`, `partial` and `finalized-unreconciled` are never `matched`.
  * - `mismatch` and `incident` both mean the observed state disagrees with the
  *   intent or a guard fired, so both are `mismatched` and move the case to
  *   `in-progress` (support SPEC 1.3 step 5).
- * - `partial` follows a reviewed branch, so it is no mismatch, but the remainder of
- *   the request is still open: `unresolved`.
+ * - `partial` follows a reviewed branch, so it is no mismatch.
+ *   The rest of the request stays open: `unresolved`.
  *
- * Proposal: counting `proven-no-dispatch` and `finalized-no-success` as `matched`
- * is this module's recommended option. Open question: should support wait for a
- * human check of those two before treating the reconciliation as matched? Either
- * way a money case stays unresolvable until F10/F15 (case.ts gate).
+ * Proposal: the two negative closed outcomes count as `matched`.
+ * Open question: should a human check them first?
+ * Either way a money case stays unresolvable until F10/F15 (case.ts gate).
  */
 const VERDICTS: Readonly<Record<F4Outcome, ReconciliationVerdict>> = Object.freeze(Object.assign(
   Object.create(null) as Record<F4Outcome, ReconciliationVerdict>, {
@@ -106,15 +104,16 @@ export interface ProposedFollowUp {
 
 /** Proposes the case entries for one F4 outcome.
  *
- * Order: a status change (if any), then a reference link (if missing), then the
- * observation, then a note. The status change comes first so that a resolved case
- * is reopened before a link or observation that would invalidate its resolution.
+ * Order: status change, reference link, observation, note.
+ * The first two appear only when needed. The status change comes first so that a
+ * resolved case is reopened before a link or observation that would invalidate its
+ * resolution.
  *
  * - `mismatched` moves the case to `in-progress` unless already there.
  * - A resolved case is reopened to `in-progress` when the verdict is not `matched`
  *   or the reconciliation is not linked yet, because replay refuses both on a
  *   resolved case.
- * - No entry is ever `resolved`, a payment, a compensation or a correction.
+ * - No entry resolves a case or records money.
  */
 export function followUpFor(outcome: F4Outcome, context: FollowUpContext): ProposedFollowUp {
   const checked = f4Outcome(outcome);
