@@ -252,7 +252,13 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     for (const a of allocations) lot(e.effectId, version.id, e.occurrence, a.direction.beneficiaryInstructionId, a.direction.purpose, a.amount, kind);
     event.commit();
   }
+  // collect reads the caller's object once, as accrue does. structuredClone takes a plain copy, and only
+  // that copy reaches bookCollection. The stored payload, the custody manifest check and every move
+  // then see one value of each field, and a getter or proxy cannot book an amount nobody checked.
   function collect(e: Collection) {
+    bookCollection(structuredClone(e));
+  }
+  function bookCollection(e: Collection) {
     const event = inspect("collection", e);
     if (event.duplicate) return;
     check(!state.held && e.vault === p.vault && [e.creator, e.operating, e.restricted, e.referral].every(x => typeof x === "bigint" && x >= 0n) &&
