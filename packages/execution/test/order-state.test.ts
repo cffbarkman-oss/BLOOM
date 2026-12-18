@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { FileOrderStore } from "../src/order-store.js";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FrontierPendingError } from "@bark/frontier";
@@ -568,7 +568,7 @@ describe("synthetic order recovery in the test profile", () => {
       // Before: refused (a closed rejection could not be reconciled, and a held order needed a recorded send).
       assert.equal(held.reconcileAbsence(id, evidence).state, "reconciled-absent");
     }
-    // No signature, so no proof can be bound to it: B2's absence proofs for a silent wallet are not built here.
+    // Handed over without message bytes: no proof binds to it (exec-06).
     for (const signature of [null, undefined, "late-signature"]) {
       assert.throws(() => held.reconcileAbsence("silent", { ...proof, signature }), OrderStateError);
     }
@@ -1411,5 +1411,321 @@ describe("synthetic order recovery in the test profile", () => {
     r.markRejected("R", "synthetic wallet decline", 1_006);
     held(r, "at-release", 1_007);
     held(r, "same-time", 1_007);
+  });
+
+  // ---------------------------------------------------------------------------------------------------
+  // exec-06 (plan-02 rank 5, asked for by the reviews of #161 and #279). A wallet hand-off held with no
+  // signature had no release, so it held its payer and its destination for good. The two absence proofs of
+  // owner pick B2 now release it. They are bound to the message handed over, by its bytes, never by a guessed
+  // signature.
+
+  /** The serialized message handed to the wallet, the bytes it signs. Synthetic bytes, no real transaction. */
+  const handedMessage = Uint8Array.from({ length: 160 }, (_, index) => (index * 37 + 11) % 256);
+  /** The same message with its last byte changed, so another transaction. */
+  const otherMessage = handedMessage.map((byte, index) => index === handedMessage.length - 1 ? byte ^ 1 : byte);
+
+  /** SHA-256 as lowercase hex, computed apart from the reconciler (WebCrypto). */
+  async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  /** Quoted at 1, handed to a wallet at 2 with `message` (null for none), held at its height at 3. */
+  function unansweredOrder(r: OrderReconciler, requestId = "silent", message: Uint8Array | null = handedMessage) {
+    r.register({ requestId, lastValidBlockHeight: EXPIRY, recoveryTerms: terms, now: 1 });
+    r.markHandedToWallet(requestId, 2, message ?? undefined);
+    r.expireStale(EXPIRY + 1n, 3);
+  }
+
+  /** Both proofs of B2 for an unanswered hand-off, read at finalized and bound to its message. */
+  const unanswered = (messageSha256: string) => ({ synthetic: true, profile: "test", messageSha256, commitment: "finalized",
+    slot: 9, blockHeight: EXPIRY + 1n, historyFromSlot: 2, payer: "payer", matchingMessage: false });
+
+  test("exec-06: both finalized proofs for the message that was handed over release an unanswered wallet hand-off", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const r = new OrderReconciler();
+    unansweredOrder(r);
+    const held = r.get("silent")!;
+    assert.deepEqual([held.state, held.signature, held.handoff], ["unknown-pending-reconciliation", null, { messageSha256: digest }]);
+    // Before: refused like any evidence for an order with no signature, so the order stayed held.
+    const released = r.reconcileAbsence("silent", unanswered(digest), 40);
+    assert.equal(released.state, "reconciled-absent");
+    assert.equal(released.signature, null);
+    assert.equal(released.replaceable, false);
+    assert.deepEqual(released.handoff, { messageSha256: digest });
+    assert.deepEqual(released.history.map((step) => [step.state, step.at, step.note]), [
+      ["quoted", 1, undefined],
+      ["quoted", 2, "handed to a wallet; awaiting its answer"],
+      ["unknown-pending-reconciliation", 3, "handed to a wallet before block 445072052 passed; awaiting reconciliation"],
+      ["reconciled-absent", 40, "Finalized reconciliation found no execution."],
+    ]);
+    // The release records the receipt and the step that the signed path records, field for field.
+    const signed = new OrderReconciler();
+    unknownOrder(signed);
+    const signedRelease = signed.reconcileAbsence("r", proof, 40);
+    assert.deepEqual(released.absence, { slot: 9, blockHeight: "445072053", historyFromSlot: 2 });
+    assert.deepEqual(released.absence, signedRelease.absence);
+    assert.deepEqual(released.history.at(-1), signedRelease.history.at(-1));
+    // Released once: the proofs never run again, no chain status applies and no late signature reopens it.
+    assert.throws(() => r.reconcileAbsence("silent", unanswered(digest), 41), /inconclusive finalized reconciliation/);
+    assert.throws(() => r.applyChainStatus("silent", { slot: 9, err: null, confirmationStatus: "finalized" }, EXPIRY + 2n, 41),
+      /Chain status needs a signed order/);
+    assert.throws(() => r.markSigned("silent", "late-signature", 41), /Can only sign a quoted order/);
+    assert.deepEqual(r.inFlight(), []);
+    assert.deepEqual(r.get("silent"), released);
+  });
+
+  // Each refusal leaves the order held and unchanged; the complete proofs still release that same order.
+  test("exec-06: neither expiry alone, nor a read short of finalized, part of the window or a matching message releases it", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const evidence = unanswered(digest);
+    const refused: Array<[string, Readonly<Record<string, unknown>> | null]> = [
+      // Expiry alone: the height passed and nothing else was read.
+      ["expiry alone", { synthetic: true, profile: "test", messageSha256: digest, commitment: "finalized", slot: 9, blockHeight: EXPIRY + 1n }],
+      ["height not past", { ...evidence, blockHeight: EXPIRY }],
+      ["height as a number", { ...evidence, blockHeight: Number(EXPIRY + 1n) }],
+      ["confirmed read", { ...evidence, commitment: "confirmed" }],
+      ["processed read", { ...evidence, commitment: "processed" }],
+      ["no commitment", { ...evidence, commitment: undefined }],
+      // Part of the window: the history starts after the quote's start slot, or the bank precedes it.
+      ["window from a later slot", { ...evidence, historyFromSlot: 3 }],
+      ["no window start", { ...evidence, historyFromSlot: undefined }],
+      ["negative window start", { ...evidence, historyFromSlot: -1 }],
+      ["bank before the start slot", { ...evidence, slot: 1 }],
+      ["fractional bank slot", { ...evidence, slot: 9.5 }],
+      ["matching message", { ...evidence, matchingMessage: true }],
+      ["no match result", { ...evidence, matchingMessage: undefined }],
+      ["match result as text", { ...evidence, matchingMessage: "false" }],
+      ["another message", { ...evidence, messageSha256: await sha256Hex(otherMessage) }],
+      ["digest in upper case", { ...evidence, messageSha256: digest.toUpperCase() }],
+      ["no message", { ...evidence, messageSha256: undefined }],
+      // A signature, a status or a match by transfers is a guess for an order that has no signature.
+      ["guessed signature", { ...evidence, signature: "guessed" }],
+      ["null signature", { ...evidence, signature: null }],
+      ["status", { ...evidence, status: null }],
+      ["debit match", { ...evidence, matchingDebit: false }],
+      ["credit match", { ...evidence, matchingCredit: false }],
+      ["signed-order proof", proof],
+      ["another payer", { ...evidence, payer: "other" }],
+      ["not synthetic", { ...evidence, synthetic: false }],
+      ["devnet profile", { ...evidence, profile: "devnet" }],
+      ["nothing", {}],
+      ["null", null],
+    ];
+    for (const [name, patch] of refused) {
+      const r = new OrderReconciler();
+      unansweredOrder(r);
+      const held = r.get("silent");
+      assert.throws(() => r.reconcileAbsence("silent", patch!, 40), /inconclusive finalized reconciliation/, name);
+      assert.deepEqual(r.get("silent"), held, name);
+      // Not a refusal of every unsigned order: the complete proofs release this one.
+      assert.equal(r.reconcileAbsence("silent", evidence, 41).state, "reconciled-absent", name);
+    }
+  });
+
+  // Without a recorded message, a hold and recovery terms, the proofs have nothing to bind to.
+  test("exec-06: the unsigned proofs need a held hand-off, its recovery terms and a recorded message digest", async () => {
+    const digest = await sha256Hex(handedMessage);
+    // Handed over without its bytes: held, with no message to bind a proof to.
+    const noBytes = new OrderReconciler();
+    unansweredOrder(noBytes, "silent", null);
+    assert.equal(Object.hasOwn(noBytes.get("silent")!, "handoff"), false);
+    assert.throws(() => noBytes.reconcileAbsence("silent", unanswered(digest), 40), /inconclusive finalized reconciliation/);
+    assert.equal(noBytes.get("silent")?.state, "unknown-pending-reconciliation");
+    // Handed over and still within its height: the wallet may yet sign, so it is released only once held.
+    const open = new OrderReconciler();
+    open.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms, now: 1 });
+    open.markHandedToWallet("silent", 2, handedMessage);
+    assert.throws(() => open.reconcileAbsence("silent", unanswered(digest), 40), /inconclusive finalized reconciliation/);
+    assert.equal(open.get("silent")?.state, "quoted");
+    open.expireStale(EXPIRY + 1n, 41);
+    assert.equal(open.reconcileAbsence("silent", unanswered(digest), 42).state, "reconciled-absent");
+    // Declined by its wallet: it closed already, so there is nothing to release.
+    const declined = new OrderReconciler();
+    declined.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, recoveryTerms: terms, now: 1 });
+    declined.markHandedToWallet("silent", 2, handedMessage);
+    declined.markRejected("silent", "synthetic wallet decline", 3);
+    assert.throws(() => declined.reconcileAbsence("silent", unanswered(digest), 40), /inconclusive finalized reconciliation/);
+    assert.equal(declined.get("silent")?.state, "rejected");
+    // No recovery terms: no payer and no window to read.
+    const noTerms = new OrderReconciler();
+    noTerms.register({ requestId: "silent", lastValidBlockHeight: EXPIRY, now: 1 });
+    noTerms.markHandedToWallet("silent", 2, handedMessage);
+    noTerms.expireStale(EXPIRY + 1n, 3);
+    assert.throws(() => noTerms.reconcileAbsence("silent", unanswered(digest), 40), /inconclusive finalized reconciliation/);
+    assert.equal(noTerms.get("silent")?.state, "unknown-pending-reconciliation");
+    assert.throws(() => noTerms.reconcileAbsence("missing", unanswered(digest), 40), /inconclusive finalized reconciliation/);
+  });
+
+  // Each field is read once, so evidence that changes between reads cannot pass the check and store another value.
+  test("exec-06: the unsigned proofs read each evidence field once", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const r = new OrderReconciler();
+    unansweredOrder(r);
+    const reads = new Map<string, number>();
+    const counted = new Proxy(unanswered(digest), {
+      get(target, key, receiver) {
+        reads.set(String(key), (reads.get(String(key)) ?? 0) + 1);
+        // A second read of the slot would see an invalid one.
+        return key === "slot" && reads.get("slot")! > 1 ? -1 : Reflect.get(target, key, receiver);
+      },
+    });
+    assert.deepEqual(r.reconcileAbsence("silent", counted, 40).absence, { slot: 9, blockHeight: "445072053", historyFromSlot: 2 });
+    assert.deepEqual([...reads].filter(([, count]) => count !== 1), []);
+    assert.ok(reads.has("matchingMessage") && reads.has("messageSha256"));
+  });
+
+  // A released hand-off and a released signed order hold, then free, later orders for the same payer and
+  // destination in the same steps: the hold first, then fresh consent and one replacement (exec-aud006, t253u).
+  test("exec-06: a released unanswered hand-off frees later orders in exactly the same steps as a released signed order does", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const next = { ...terms, startSlot: 20 };
+    const outcome = (act: () => unknown) => {
+      try {
+        act();
+        return "done";
+      } catch (error) {
+        return (error as Error).name + "|" + (error as Error).message;
+      }
+    };
+    const steps = (kind: "signed" | "unanswered") => {
+      const path = join(mkdtempSync(join(tmpdir(), "exec-06-")), "orders.synthetic.json");
+      const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+      const r = open();
+      if (kind === "unanswered") unansweredOrder(r, "r");
+      else {
+        r.register({ requestId: "r", lastValidBlockHeight: EXPIRY, recoveryTerms: terms, now: 1 });
+        r.markSigned("r", "original", 2);
+        r.expireStale(EXPIRY + 1n, 3);
+      }
+      const quote = (book: OrderReconciler, requestId: string, now: number, patch: object = {}) =>
+        book.register({ requestId, lastValidBlockHeight: EXPIRY + 500n, recoveryTerms: next, now, ...patch });
+      // While "r" is held, an order for its payer and destination is quoted but not signed or handed over.
+      const seen = [
+        outcome(() => quote(r, "during-hold", 40)),
+        outcome(() => r.markSigned("during-hold", "during-hold-signature", 41)),
+        outcome(() => r.markHandedToWallet("during-hold", 41, otherMessage)),
+        outcome(() => r.reconcileAbsence("r", kind === "signed" ? proof : unanswered(digest), 50)),
+      ];
+      // After the release and a restart, only its replacement goes on, under a fresh priced consent, until one uses it.
+      const book = open();
+      seen.push(book.get("r")!.state, String(new FileOrderStore(path).complete),
+        outcome(() => quote(book, "retry", 60)),
+        outcome(() => book.markSigned("during-hold", "during-hold-signature", 61)),
+        outcome(() => book.markHandedToWallet("during-hold", 61, otherMessage)),
+        outcome(() => quote(book, "other-payer", 62, { recoveryTerms: { ...next, payer: "other-payer" } })));
+      const replaces = consentFor(book, "r", 1_000);
+      seen.push(outcome(() => quote(book, "replacement", 1_001, { replaces })),
+        outcome(() => quote(book, "beside", 1_002)),
+        outcome(() => book.markHandedToWallet("replacement", 1_003, otherMessage)),
+        outcome(() => quote(book, "later", 1_004)),
+        outcome(() => book.markSigned("during-hold", "during-hold-signature", 1_005)),
+        outcome(() => book.markSubmitted("during-hold", 1_006)));
+      return seen;
+    };
+    const held = "OrderStateError|Outcome unknown. Don't retry.";
+    const fresh = "FreshConsentRequiredError|fresh consent required: " +
+      "an order for this payer and destination was released as absent; register its replacement";
+    const expected = ["done", held, held, "done", "reconciled-absent", "true", fresh, fresh, fresh, "done",
+      "done", fresh, "done", "done", "done", "done"];
+    // Before: the unanswered hand-off was never released, and later orders for its payer stayed held for good.
+    assert.deepEqual(steps("unanswered"), expected);
+    assert.deepEqual(steps("signed"), expected);
+  });
+
+  test("exec-06: a released hand-off loads again after a restart, and a row that breaks its rules refuses the store", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const path = join(mkdtempSync(join(tmpdir(), "exec-06-load-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    const first = open();
+    unansweredOrder(first);
+    const released = first.reconcileAbsence("silent", unanswered(digest), 40);
+    assert.deepEqual(open().get("silent"), released);
+    assert.equal(new FileOrderStore(path).complete, true);
+
+    const stored = new FileOrderStore(path).all()[0]!;
+    const save = () => assert.fail("loading must never write");
+    const loads = (record: typeof stored) => new OrderReconciler({ persister: { complete: true, all: () => [record], save } });
+    assert.deepEqual(loads(stored).get("silent"), released);
+    const { handoff, ...unbound } = stored;
+    const [quote, handedOver, hold, release] = stored.history;
+    for (const [name, broken] of [
+      // No message binds the proofs, or the digest is malformed.
+      ["no message", unbound],
+      ["null message", { ...stored, handoff: null }],
+      ["short digest", { ...stored, handoff: { messageSha256: handoff!.messageSha256.slice(1) } }],
+      ["upper-case digest", { ...stored, handoff: { messageSha256: handoff!.messageSha256.toUpperCase() } }],
+      ["no hand-off step", { ...stored, history: [quote, { ...handedOver!, note: undefined }, hold, release] }],
+      // A release with no hold before it, a step after it, no receipt or another note.
+      ["release without a hold", { ...stored, history: [quote, handedOver, release] }],
+      ["step after the release", { ...stored, history: [...stored.history, { state: "rejected", at: 41 }] }],
+      ["no absence receipt", { ...stored, absence: undefined }],
+      ["another release note", { ...stored, history: [quote, handedOver, hold, { ...release!, note: "closed" }] }],
+      // No chain status can contradict an order with no signature.
+      ["a contradiction", { ...stored, contradiction: { slot: 11, commitment: "finalized", at: 50, replacement: null } }],
+    ] as const) {
+      assert.throws(() => loads(broken as typeof stored), /incomplete/, name);
+    }
+  });
+
+  test("exec-06: a hand-off records the SHA-256 of its message bytes, and one message names only one order", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const r = new OrderReconciler();
+    r.register({ requestId: "a", lastValidBlockHeight: EXPIRY, now: 1 });
+    const handed = r.markHandedToWallet("a", 2, handedMessage);
+    assert.deepEqual(handed.handoff, { messageSha256: digest });
+    // The same hand-off again adds nothing. Another message, or none, is refused and writes nothing.
+    assert.deepEqual(r.markHandedToWallet("a", 3, Uint8Array.from(handedMessage)), handed);
+    for (const message of [otherMessage, undefined]) {
+      assert.throws(() => r.markHandedToWallet("a", 4, message), /was handed to a wallet with another message/);
+    }
+    assert.deepEqual(r.get("a"), handed);
+    // A message names one transaction, so no other order is handed over with the same one.
+    r.register({ requestId: "b", lastValidBlockHeight: EXPIRY, now: 5 });
+    assert.throws(() => r.markHandedToWallet("b", 6, handedMessage), /message already handed to a wallet for another order/);
+    // Bytes only: empty bytes, a plain array, text, wider integers, a bare buffer or null are refused.
+    for (const message of [new Uint8Array(0), [1, 2, 3], "message", Uint16Array.of(1, 2), new ArrayBuffer(4), null]) {
+      assert.throws(() => r.markHandedToWallet("b", 7, message as unknown as Uint8Array), /must be non-empty bytes/);
+    }
+    assert.equal(r.get("b")?.history.length, 1);
+    // A hand-off without bytes records no digest. Bytes later would name a message the first did not.
+    assert.equal(Object.hasOwn(r.markHandedToWallet("b", 8), "handoff"), false);
+    assert.equal(r.markHandedToWallet("b", 9).history.length, 2);
+    assert.throws(() => r.markHandedToWallet("b", 10, otherMessage), /was handed to a wallet with another message/);
+    // The wallet's answer or decline leaves the digest on the record.
+    assert.deepEqual(r.markSigned("a", "a-signature", 11).handoff, { messageSha256: digest });
+    r.register({ requestId: "c", lastValidBlockHeight: EXPIRY, now: 12 });
+    r.markHandedToWallet("c", 13, otherMessage);
+    assert.deepEqual(r.markRejected("c", "synthetic wallet decline", 14).handoff, { messageSha256: await sha256Hex(otherMessage) });
+  });
+
+  // The N1 fence stands as before; outside the synthetic test profile no evidence releases any hand-off.
+  test("exec-06: outside the test profile the unsigned release is fenced by N1, like the signed one", async () => {
+    const digest = await sha256Hex(handedMessage);
+    const path = join(mkdtempSync(join(tmpdir(), "exec-06-fence-")), "orders.synthetic.json");
+    unansweredOrder(new OrderReconciler({ persister: new FileOrderStore(path) }));
+    const bytes = readFileSync(path);
+    const { spawnSync } = await import("node:child_process");
+    // The child runs with an empty environment, so no profile is set, as outside a test run.
+    const script = [
+      "const [state, store, path, messageSha256] = process.argv.slice(1);",
+      "const { OrderReconciler } = await import(state);",
+      "const { FileOrderStore } = await import(store);",
+      "const r = new OrderReconciler({ persister: new FileOrderStore(path) });",
+      "const evidence = { synthetic: true, profile: 'test', messageSha256, commitment: 'finalized', slot: 9,",
+      "  blockHeight: 445072053n, historyFromSlot: 2, payer: 'payer', matchingMessage: false };",
+      "let refusal = 'none';",
+      "try { r.reconcileAbsence('silent', evidence, 40); } catch (error) { refusal = error.constructor.name + '|' + error.question; }",
+      "console.log(JSON.stringify([refusal, r.get('silent').state]));",
+    ].join("\n");
+    const child = spawnSync(process.execPath, ["--input-type=module", "-e", script,
+      new URL("../src/order-state.js", import.meta.url).href, new URL("../src/order-store.js", import.meta.url).href, path, digest],
+    { encoding: "utf8", env: {}, timeout: 30_000 });
+    assert.equal(child.status, 0, child.stderr);
+    assert.deepEqual(JSON.parse(child.stdout), ["FrontierPendingError|N1", "unknown-pending-reconciliation"]);
+    assert.deepEqual(readFileSync(path), bytes);
+    // In the test profile the same evidence releases it.
+    const book = new OrderReconciler({ persister: new FileOrderStore(path) });
+    assert.equal(book.reconcileAbsence("silent", unanswered(digest), 40).state, "reconciled-absent");
   });
 });
