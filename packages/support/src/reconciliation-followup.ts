@@ -140,28 +140,28 @@ export function followUpFor(outcome: F4Outcome, context: FollowUpContext): Propo
   const toInProgress = record.status !== "in-progress" &&
     (verdict === "mismatched" || (resolved && (verdict !== "matched" || !linked)));
 
-  const entries: CaseEntry[] = [];
+  const proposed: CaseEntry[] = [];
   if (toInProgress) {
     const status: ActiveCaseStatus = "in-progress";
-    entries.push({ ...envelope("status"), type: "status-changed", status });
+    proposed.push({ ...envelope("status"), type: "status-changed", status });
   }
   if (!linked) {
-    entries.push({ ...envelope("link"), type: "reference-linked",
+    proposed.push({ ...envelope("link"), type: "reference-linked",
       reference: { kind: "reconciliation", id: reconciliationId } });
   }
-  entries.push({ ...envelope("observation"), type: "reconciliation-recorded",
+  proposed.push({ ...envelope("observation"), type: "reconciliation-recorded",
     observation: { reconciliationId, state: "observed", verdict } });
-  entries.push({ ...envelope("note"), type: "note",
+  proposed.push({ ...envelope("note"), type: "note",
     text: `F4 outcome "${checked}" maps to support verdict "${verdict}". ${EXPLANATIONS[checked]} ` +
       "This is a proposal. Nothing is resolved or paid." });
 
-  for (const entry of entries) {
+  for (const entry of proposed) {
     validateEntry(entry);
     // Defence in depth: the allowed entry kinds are fixed above.
     if (entry.type === "status-changed" && entry.status === "resolved") invalid();
   }
-  assertNoSecrets(entries);
-  return deepFreeze({ state: "proposed", outcome: checked, verdict, entries });
+  assertNoSecrets(proposed);
+  return deepFreeze({ state: "proposed", outcome: checked, verdict, entries: proposed });
 }
 
 function deepFreeze<T>(value: T): T {
