@@ -486,7 +486,8 @@ test("System instructions: only payer debits count, the rest is unknown", () => 
   assert.equal(most.lamports, 0xffff_ffff_ffff_ffffn + 10_000n);
   for (const [label, ix] of [
     ["payer as the new account", { program: SYSTEM, accounts: [SIGNER, P], data: createAccountData(1n, 0n, KEYS[VENUE_AT]!) }],
-    ["assign the payer", { program: SYSTEM, accounts: [P], data: bytes(u32(1), decodeBase58(VENUE)) }],
+    ["assign the payer", { program: SYSTEM, accounts: [P, RECIPIENT], data: bytes(u32(1), decodeBase58(VENUE), u64(0n), u64(0n)) }],
+    ["withdraw from a nonce payer", { program: SYSTEM, accounts: [P, RECIPIENT], data: bytes(u32(5), u64(7n), new Uint8Array(40)) }],
     ["an unread tag", { program: SYSTEM, accounts: [P, RECIPIENT], data: bytes(u32(11), u64(1n)) }],
     ["a short tag", { program: SYSTEM, accounts: [P, RECIPIENT], data: bytes([2, 0]) }],
     ["truncated lamports", { program: SYSTEM, accounts: [P, RECIPIENT], data: bytes(u32(2), [1, 0, 0]) }],
@@ -494,6 +495,12 @@ test("System instructions: only payer debits count, the rest is unknown", () => 
     ["a seed past the data", { program: SYSTEM, accounts: [P, RECIPIENT], data: bytes(u32(3), decodeBase58(PAYER), u64(900n)) }],
   ] as const) {
     assert.deepEqual(codes(one(ix)), ["unreadable-debit@0"], label);
+  }
+  // Each tag not read here is refused by the tag alone.
+  // The data is long enough to read as CreateAccount.
+  for (const tag of [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2 ** 32 - 1]) {
+    const ix = { program: SYSTEM, accounts: [P, RECIPIENT], data: bytes(u32(tag), u64(7n), new Uint8Array(40)) };
+    assert.deepEqual(codes(one(ix)), ["unreadable-debit@0"], "tag " + tag);
   }
 });
 
