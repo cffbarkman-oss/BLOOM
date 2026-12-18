@@ -182,6 +182,8 @@ export const vectorsV2 = {
     earned: 8n, reserve: 3n, debit: 4n, credited: 3n, backing: 4n, shortfall: 4n, unexplained: 1n,
     // Hand-derived: a receipt of 1 finalized before the mismatch stays, and backing ends at 4 minus 1.
     prior: 1n,
+    // Hand-derived: a delivery debiting the reserved 3 but crediting 2 withholds one unit.
+    withheld: 2n,
   },
   // §5a.3(11) fallback (§4.8): owed 9, native net 4, approved funding 5, top-up 5.
   topUp: { owed: 9n, native: 4n, remaining: 5n, funding: 5n, topUp: 5n, paid: 9n, over: 10n },

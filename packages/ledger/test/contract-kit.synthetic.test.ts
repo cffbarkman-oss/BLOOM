@@ -104,7 +104,15 @@ type Defect = "millionths" | "combine-authorities" | "lossy-reopen" | "lenient-s
   // A release from an unqualified closure: not final, unmatched, or with a debit.
   "unfinal-release" | "unmatched-release" | "debited-release" |
   // More missing amounts filled with a guess.
-  "default-payout-units" | "default-closure-debit" | "default-closure-units" | "default-cost-units" | "default-fault-credit";
+  "default-payout-units" | "default-closure-debit" | "default-closure-units" | "default-cost-units" | "default-fault-credit" |
+  // Another owner or a short credit is accepted, or its payout goes unrecorded.
+  "payout-owner-unchecked" | "closure-owner-unchecked" | "credit-unchecked" | "quiet-foreign-payout" | "quiet-withheld-payout" |
+  // A leg field filled with a guess, an empty consent, or one consent for two legs.
+  "default-leg-id" | "default-leg-owner" | "default-leg-units" | "default-leg-price" | "implicit-consent" | "empty-consent" |
+  "batch-shared-consent" |
+  // One effect kind skips the success, genesis or project check.
+  "failed-settles" | "foreign-genesis-settles" | "foreign-project-settles" | "failed-release" | "failed-native" |
+  "foreign-genesis-native";
 interface ModelLot { id: string; owner: string; authority: string; occurred: bigint; earned: Exact; remaining: Exact; locked: Exact }
 interface ModelPot { id: string; authority: string; occurred: bigint; remaining: Exact }
 interface ModelClaim {
@@ -294,9 +302,16 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     const early = e.kind === "delivery" ? defects.has("unfinal-settles") : e.kind === "closure" ? defects.has("unfinal-release")
       : (e.kind === "earning" || e.kind === "collection") && defects.has("unfinal-earns");
     const final = e.status === "finalized" || (early && e.status === "confirmed");
-    if (!final || e.succeeded !== true || (e.genesis !== "synthetic-localnet" && !defects.has("ignore-genesis"))) return "refused";
+    // Seeded: one effect kind skips the success, genesis or project check.
+    const lax = (kind: EffectObservationV2["kind"], defect: Defect) => e.kind === kind && defects.has(defect);
+    const succeeded = e.succeeded === true || lax("delivery", "failed-settles") || lax("closure", "failed-release") ||
+      lax("native", "failed-native");
+    const genesis = e.genesis === "synthetic-localnet" || defects.has("ignore-genesis") ||
+      lax("delivery", "foreign-genesis-settles") || lax("native", "foreign-genesis-native");
+    if (!final || !succeeded || !genesis) return "refused";
     const converted = e.kind === "delivery" && defects.has("convert") && e.asset?.decimals === scope.asset.decimals;
-    const inScope = e.project === scope.project && (print(e.asset) === print(scope.asset) || converted);
+    const inScope = (e.project === scope.project || lax("delivery", "foreign-project-settles")) &&
+      (print(e.asset) === print(scope.asset) || converted);
     if (e.reconciliation === "mismatched" && inScope) {
       book.held = true;
       return "refused";
@@ -405,8 +420,14 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     return parts;
   }
 
-  /** Reserves one leg, or repeats it under the same key and the same terms. */
-  function reserveLeg(leg: ClaimLegV2, batch: number): boolean {
+  /** Reserves one leg, or repeats it under the same key and the same terms. `spent` holds the consents already used. */
+  function reserveLeg(leg: ClaimLegV2, batch: number, spent: ReadonlySet<string> = book.consents): boolean {
+    // Seeded guesses for a missing leg field, one per field.
+    if (defects.has("default-leg-id")) leg = { ...leg, id: leg.id ?? leg.consent };
+    if (defects.has("default-leg-owner")) leg = { ...leg, owner: leg.owner ?? scope.owners[0] };
+    if (defects.has("default-leg-units")) leg = { ...leg, units: leg.units ?? 1n };
+    if (defects.has("default-leg-price")) leg = { ...leg, centsPerUnit: leg.centsPerUnit ?? fraction(scope.thresholdCents) };
+    if (defects.has("implicit-consent")) leg = { ...leg, consent: leg.consent ?? leg.id + " consent" };
     const terms = print(leg);
     const prior = typeof leg.id === "string" ? book.claims.get(leg.id) : undefined;
     if (prior !== undefined) {
@@ -414,12 +435,13 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
       if (!defects.has("rekey")) return false;
     }
     const price = leg.centsPerUnit;
-    if (typeof leg.id !== "string" || leg.id === "" || typeof leg.consent !== "string" || leg.consent === "" ||
+    if (typeof leg.id !== "string" || leg.id === "" || typeof leg.consent !== "string" ||
+      (leg.consent === "" && !defects.has("empty-consent")) ||
       !scope.owners.includes(leg.owner) || typeof leg.units !== "bigint" || leg.units <= 0n ||
       typeof price?.numerator !== "bigint" || typeof price.denominator !== "bigint" || price.numerator < 0n ||
       price.denominator <= 0n ||
       !atLeast(fraction(price.numerator * leg.units, price.denominator), fraction(scope.thresholdCents))) return false;
-    if (book.consents.has(leg.consent) && !defects.has("reuse-consent")) return false;
+    if (spent.has(leg.consent) && !defects.has("reuse-consent")) return false;
     // §4.8: an unknown n is not n = 0, so a top-up waits for the native payout.
     if (native && !book.resolved.has(leg.owner) && !defects.has("topup-unfenced")) return false;
     const parts = plan(leg.owner, leg.units);
@@ -438,7 +460,9 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     }
     const saved = copyBook(book);
     book.batches += 1;
-    const outcomes = legs.map(leg => reserveLeg(leg, book.batches));
+    // Seeded: consents are checked only against those used before this batch.
+    const spent = defects.has("batch-shared-consent") ? saved.consents : book.consents;
+    const outcomes = legs.map(leg => reserveLeg(leg, book.batches, spent));
     if (outcomes.every(reserved => reserved)) return "accepted";
     if (!defects.has("batch-partial")) Object.assign(book, saved);
     return "refused";
@@ -485,7 +509,10 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     const key = defects.has("default-payout-claim") ? e.claim ?? guessLeg(e.owner) : e.claim;
     const claim = typeof key === "string" ? book.claims.get(key) : undefined;
     const owner = defects.has("default-payout-owner") ? e.owner ?? claim?.leg.owner : e.owner;
-    const exact = claim !== undefined && debit === claim.leg.units && e.units === claim.leg.units;
+    // Seeded: the owner check accepts any named owner, and the credit check any amount.
+    const named = defects.has("payout-owner-unchecked") ? typeof owner === "string" : owner === claim?.leg.owner;
+    const credited = defects.has("credit-unchecked") ? typeof e.units === "bigint" : e.units === claim?.leg.units;
+    const exact = claim !== undefined && debit === claim.leg.units && credited;
     // close-blocks-batch: a closure also finalizes its sibling legs.
     if (claim !== undefined && defects.has("close-blocks-batch") &&
       [...book.claims.values()].some(c => c.batch === claim.batch && c.status === "released")) return "refused";
@@ -494,9 +521,11 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     if (claim?.status === "released" && defects.has("quiet-late-payout")) return "accepted";
     const payable = claim?.status === "reserved" || (claim?.status === "settled" && defects.has("pay-twice")) ||
       (claim?.status === "released" && defects.has("pay-released"));
-    if (claim === undefined || !payable || owner !== claim.leg.owner ||
-      (!exact && !defects.has("pay-mismatch"))) {
-      return debit === 0n || defects.has("mismatch-unrecorded") ? "refused" : fault(id, e, content, debit);
+    if (claim === undefined || !payable || !named || (!exact && !defects.has("pay-mismatch"))) {
+      // Seeded: a payout to another owner, or one short of its credit, goes unrecorded.
+      const quiet = claim !== undefined && ((!named && defects.has("quiet-foreign-payout")) ||
+        (!credited && defects.has("quiet-withheld-payout")));
+      return debit === 0n || quiet || defects.has("mismatch-unrecorded") ? "refused" : fault(id, e, content, debit);
     }
     settleClaim(claim);
     record(id, e.kind, content);
@@ -512,8 +541,10 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     // Seeded: a paid leg is released again, or a closure that moved custody releases.
     const releasable = claim?.status === "reserved" || (claim?.status === "settled" && defects.has("release-paid"));
     const clean = debit === 0n || (typeof debit === "bigint" && defects.has("debited-release"));
+    // Seeded: the owner check accepts any named owner.
+    const named = defects.has("closure-owner-unchecked") ? typeof owner === "string" : owner === claim?.leg.owner;
     if ((closed !== true && !defects.has("open-release")) || claim === undefined || !releasable ||
-      owner !== claim.leg.owner || !clean || e.units !== 0n) return "refused";
+      !named || !clean || e.units !== 0n) return "refused";
     // order-dependent-release: a closure before any payout in its batch releases nothing.
     const early = defects.has("order-dependent-release") &&
       ![...book.claims.values()].some(c => c.batch === claim.batch && c.status === "settled");
@@ -751,6 +782,29 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
     ["default-closure-units", once, "a closure without its units: changed with no fault"],
     ["default-cost-units", batch, "a cost without its units: changed with no fault"],
     ["default-fault-credit", once, "a payout without its units: fault misstates the movement"],
+    // A payout or closure must name the leg's owner, and a payout must credit its debit. A mismatch records its debit.
+    ["payout-owner-unchecked", once, "a payout to another owner: changed with no fault"],
+    ["quiet-foreign-payout", once, "a payout to another owner left its debit unrecorded"],
+    ["credit-unchecked", once, "a payout that withholds its credit: changed with no fault"],
+    ["quiet-withheld-payout", once, "a payout that withholds its credit left its debit unrecorded"],
+    ["closure-owner-unchecked", once, "a closure for another owner: changed with no fault"],
+    ["credit-unchecked", mismatch, "a delivery that withholds one unit: changed with no fault"],
+    ["quiet-withheld-payout", mismatch, "a delivery that withholds one unit left its debit unrecorded"],
+    // A guessed leg field, an empty consent or a consent shared within one batch reserves nothing.
+    ["default-leg-id", once, "a leg without its id"],
+    ["default-leg-owner", once, "a leg without its owner"],
+    ["default-leg-units", once, "a leg without its units"],
+    ["default-leg-price", once, "a leg without its centsPerUnit"],
+    ["implicit-consent", once, "a leg without its consent"],
+    ["empty-consent", once, "a leg with an empty consent"],
+    ["batch-shared-consent", batch, "a batch whose legs share one consent"],
+    // Evidence from a failed transaction, another genesis or another project never discharges or releases.
+    ["failed-settles", once, "a failed payout: changed with no fault"],
+    ["foreign-genesis-settles", once, "a payout on another genesis: changed with no fault"],
+    ["foreign-project-settles", once, "a payout in another project: changed with no fault"],
+    ["failed-release", once, "a failed closure: changed with no fault"],
+    ["failed-native", mismatch, "a failed native payout: changed an economic witness"],
+    ["foreign-genesis-native", mismatch, "a native payout on another genesis: changed an economic witness"],
   ];
   for (const [defect, id, expected] of seeded) {
     const row = runContractKit({ ...fixtureControl, v2: model(defect) }).find(result => result.id === id);

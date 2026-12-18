@@ -504,11 +504,11 @@ function permutations<T>(values: readonly T[]): (readonly T[])[] {
     permutations([...values.slice(0, i), ...values.slice(i + 1)]).map(rest => [value, ...rest]));
 }
 
-/** The observation with one field removed: missing evidence, never a default. */
-function without(effect: EffectObservationV2, field: keyof EffectObservationV2): EffectObservationV2 {
-  const copy: { -readonly [K in keyof EffectObservationV2]?: EffectObservationV2[K] } = { ...effect };
+/** The observation or leg with one field removed: missing evidence, never a default. */
+function without<T extends object>(value: T, field: keyof T): T {
+  const copy: { -readonly [K in keyof T]?: T[K] } = { ...value };
   delete copy[field];
-  return copy as EffectObservationV2;
+  return copy as T;
 }
 
 /** One completed, funded holder day: H = 1 earned at its start, 1 collected, then closed. */
@@ -829,7 +829,7 @@ function effectIdentity(port: LedgerContractImplementationV2): void {
  */
 function onceOnly(port: LedgerContractImplementationV2): void {
   const v = vectorsV2.reservation;
-  const { alice } = parties;
+  const { alice, bob } = parties;
   const scope = scopeV2({ owner: alice });
   const funded = (units: bigint) => {
     const opened = port.session(scope);
@@ -899,6 +899,11 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   refuse(spare, reserveV2({ ...first, centsPerUnit: { numerator: 600n, denominator: 1n }, consent: "synthetic-consent-repriced" }),
     "the same key with a changed price");
   refuse(spare, reserveV2({ ...second, consent: first.consent }), "a new key with the spent consent");
+  // Missing data never passes. A leg that lacks a field, or has an empty consent, reserves nothing.
+  for (const field of ["id", "owner", "units", "centsPerUnit", "consent"] as const) {
+    refuse(spare, reserveV2(without(second, field)), "a leg without its " + field);
+  }
+  refuse(spare, reserveV2({ ...second, consent: "" }), "a leg with an empty consent");
   accept(spare, reserveV2(second), "a new key with its own consent");
   accept(spare, observeV2(paid), "the first payout");
   // The same physical payout presented for the other reserved key is no second discharge.
@@ -927,9 +932,10 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   assert.deepEqual(witnessOf(r).faults.map(fault => [fault.debit, fault.credited]), [[v.units, v.units]],
     "a late payout of the released leg left its debit unrecorded");
 
-  // One missing field each, in a fresh funded scope with the leg reserved: missing evidence never
-  // discharges or releases. Only the actual debit may be recorded, as a held fault.
-  const missing: readonly (readonly [string, EffectObservationV2])[] = [
+  // Each row holds one missing or wrong field and runs in a fresh funded scope, leg reserved.
+  // Such evidence never discharges or releases. Only the actual debit may be recorded, as a held fault.
+  const missing: readonly (readonly [label: string, effect: EffectObservationV2,
+    recorded?: readonly (readonly [debit: bigint, credited: bigint])[]])[] = [
     ["a payout without its claim", without(paid, "claim")],
     ["a payout without its owner", without(paid, "owner")],
     ["a payout without its debit", without(paid, "debit")],
@@ -941,11 +947,26 @@ function onceOnly(port: LedgerContractImplementationV2): void {
     ["a closure without its units", without(closed, "units")],
     // §4.7: an unexplained effect is a mismatch, never a clean release.
     ["a closure that reports a debit", { ...closed, debit: v.units }],
+    // §4.7, §5a.3(9): a payout or closure must name the leg's owner. A payout must also credit its
+    // whole debit. A mismatched payout records its actual debit.
+    ["a payout to another owner", { ...paid, owner: bob }, [[v.units, v.units]]],
+    ["a payout that withholds its credit", deliveryV2("worker-1-withheld", first, 0n, v.units), [[v.units, 0n]]],
+    ["a closure for another owner", { ...closed, owner: bob }],
+    // §5a.2 finality_qualification_matrix: a failed transaction never discharges or releases.
+    // Nor does another genesis or project.
+    ["a failed payout", { ...paid, succeeded: false }],
+    ["a payout on another genesis", { ...paid, genesis: "synthetic-other-genesis" }],
+    ["a payout in another project", { ...paid, project: "synthetic-project-Q" }],
+    ["a failed closure", { ...closed, succeeded: false }],
   ];
-  for (const [label, effect] of missing) {
+  for (const [label, effect, recorded] of missing) {
     const lacking = funded(v.units);
     accept(lacking, reserveV2(first), label + ": the reservation");
     faultOnly(lacking, effect, label);
+    if (recorded !== undefined) {
+      assert.deepEqual(witnessOf(lacking).faults.map(fault => [fault.debit, fault.credited]), recorded,
+        label + " left its debit unrecorded");
+    }
   }
 
   // §5a.5: two workers in every interleaving. The first reservation wins. The other worker
@@ -1005,6 +1026,8 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   // One group: a leg that cannot reserve leaves the batch unreserved.
   refuse(s, reserveV2(legV2("batch-try-0", alice, v.legs[0]), legV2("batch-try-1", bob, v.legs[1]),
     legV2("batch-try-2", carol, v.over)), "a batch with one unreservable leg");
+  // Two legs of one batch never share a one-use consent (§5a.3(9)).
+  refuse(s, reserveV2(three, { ...five, consent: three.consent }, seven), "a batch whose legs share one consent");
   accept(s, reserveV2(...legs), "reserve all three legs");
   assert.deepEqual(tuple(witnessOf(s)), tupleOf(v.reserved), "reserved tuple (15, 15, 0, 0, 15)");
   // Leg 3 is matched and final, leg 5 only confirmed, leg 7 closed with no beneficiary effect.
@@ -1153,6 +1176,13 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
   faultOnly(s, deliveryV2("mismatch-repeat", leg), "a matching delivery for the held leg");
   unchanged(s, reserveV2(legV2("mismatch-new", alice, v.reserve)), "a new reservation in the held scope");
   refuse(s, handoffV2(leg), "a handoff in the held scope");
+  // §5a.2 settlement-mismatch with a withheld amount. The delivery credits less than its debit, so it
+  // discharges nothing. Its actual debit is recorded as a held fault.
+  const withholding = opened();
+  accept(withholding, reserveV2(leg), "reserve 3");
+  faultOnly(withholding, deliveryV2("mismatch-withheld", leg, v.withheld, v.reserve), "a delivery that withholds one unit");
+  assert.deepEqual(witnessOf(withholding).faults.map(fault => [fault.debit, fault.credited]), [[v.reserve, v.withheld]],
+    "a delivery that withholds one unit left its debit unrecorded");
   // A mismatch never deletes a receipt finalized for another leg.
   const p = opened();
   const earlier = legV2("mismatch-earlier", alice, v.prior);
@@ -1202,6 +1232,9 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
     ["missing native owner", without(native, "owner")],
     ["a native payout to another owner", nativeV2("native-payout", bob, t.native)],
     ["a native payout in A'", { ...native, asset: asset("A-prime") }],
+    // §5a.2 finality_qualification_matrix: no discharge from a failed transaction or another genesis.
+    ["a failed native payout", { ...native, succeeded: false }],
+    ["a native payout on another genesis", { ...native, genesis: "synthetic-other-genesis" }],
   ];
   const funded = () => {
     const fresh = owed();
