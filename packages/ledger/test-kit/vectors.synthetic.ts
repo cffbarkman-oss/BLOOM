@@ -6,7 +6,7 @@
 import type {
   AccrualPeriod, AssetIdentity, ClaimRequest, Entitlement, JournalEntry, RecordEvidence, SplitDirection,
 } from "../src/types.js";
-import type { EffectObservationV2, HolderHistoryV2, ScopeV2, StepV2 } from "./index.js";
+import type { ClaimLegV2, EffectObservationV2, HolderHistoryV2, ScopeV2, StepV2 } from "./index.js";
 
 export const vectors = {
   synthetic: true,
@@ -86,9 +86,9 @@ export function observed(): RecordEvidence {
 }
 
 // Optional v2 port (R3-G5-001). The expected values below are copied from
-// claims-ledger.md §5a.3(2), §5a.3(3), §5a.3(7) and §5a.4. The few values marked
-// "hand-derived" apply a stated rule to an input those vectors ask for. None
-// comes from an implementation run.
+// claims-ledger.md §5a.3(2), (3), (7), (9), (10), (11), §5a.4 and §5a.5. The few
+// values marked "hand-derived" apply a stated rule to an input that those vectors ask
+// for. None comes from an implementation run.
 const BOB = "synthetic-Bob";
 const CAROL = "synthetic-Carol";
 const POOL = "synthetic-pool";
@@ -154,6 +154,33 @@ export const vectorsV2 = {
   },
   // §5a.3(7): earned 7, collected 7, a second invocation path +2, shared receipt 11.
   effects: { ...vectors.earning, receipt: 11n, partial: 6n, overstated: 12n },
+  // §5a.3(9): one funded unit at 500 cents. Every tuple below is (E, R, D, A_v, V).
+  reservation: {
+    units: 1n, initial: [1n, 1n, 0n, 1n, 0n], reserved: [1n, 1n, 0n, 0n, 1n], paid: [1n, 0n, 1n, 0n, 0n],
+    // §5a.5: C(4,2) read-reserve and C(6,3) read-reserve-handoff interleavings of two workers.
+    schedules: [6, 20],
+    // Hand-derived: one spare funded unit, so only the key and consent rules can refuse.
+    spare: 2n,
+  },
+  // §5a.3(10): legs 3, 5 and 7 of A, then an operating budget in B.
+  batch: {
+    legs: [3n, 5n, 7n], total: 15n,
+    start: [15n, 15n, 0n, 15n, 0n], reserved: [15n, 15n, 0n, 0n, 15n],
+    mixed: [15n, 12n, 3n, 7n, 5n], outstanding: [0n, 5n, 7n], later: [15n, 7n, 8n, 7n, 0n],
+    // §5a.5: all 6 orderings of the three independent leg outcomes.
+    orderings: 6,
+    expenses: { backing: 4n, bound: 3n, cost: 2n, physical: 2n, reserved: 1n, free: 1n, retry: 1n },
+    // Hand-derived: Carol holds 7, so a batch that asks her for 8 reserves nothing.
+    over: 8n,
+  },
+  // §5a.3(11): source −4, destination +3 against a reservation of 3.
+  mismatch: {
+    earned: 8n, reserve: 3n, debit: 4n, credited: 3n, backing: 4n, shortfall: 4n, unexplained: 1n,
+    // Hand-derived: a receipt of 1 finalized before the mismatch stays, and backing ends at 4 minus 1.
+    prior: 1n,
+  },
+  // §5a.3(11) fallback (§4.8): owed 9, native net 4, approved funding 5, top-up 5.
+  topUp: { owed: 9n, native: 4n, remaining: 5n, funding: 5n, topUp: 5n, paid: 9n, over: 10n },
 } as const;
 
 function holderAccount(id: string, owner: string, opening: bigint, closing: bigint) {
@@ -263,8 +290,46 @@ export function earningV2(signature: string, units: bigint, time = 0n, invocatio
   };
 }
 
-export function collectionV2(signature: string, units: bigint, invocation = "0", attributed = units): EffectObservationV2 {
-  return { ...earningV2(signature, units, 0n, invocation), kind: "collection", attributed };
+export function collectionV2(signature: string, units: bigint, invocation = "0", attributed = units,
+  operating = 0n): EffectObservationV2 {
+  return { ...earningV2(signature, units, 0n, invocation), kind: "collection", attributed, operating };
+}
+
+/** A finalized delivery for one leg: `debit` left custody and `units` reached the destination. */
+export function deliveryV2(signature: string, leg: ClaimLegV2, units = leg.units, debit = units): EffectObservationV2 {
+  return { ...earningV2(signature, units), kind: "delivery", claim: leg.id, owner: leg.owner, debit };
+}
+
+/** A finalized closure of one leg. When `closed`, the exposure is permanently closed and nothing moved. */
+export function closureV2(signature: string, leg: ClaimLegV2, closed = true): EffectObservationV2 {
+  return { ...earningV2(signature, 0n), kind: "closure", claim: leg.id, owner: leg.owner, debit: 0n, closed };
+}
+
+/** A finalized cost, paid from the operating budget of one approved expense intent. */
+export function costV2(signature: string, intent: string, units: bigint): EffectObservationV2 {
+  return { ...earningV2(signature, units), kind: "cost", claim: intent, debit: units };
+}
+
+/** A finalized provider-native payout to an owner. It never touches custody. */
+export function nativeV2(signature: string, owner: string, units: bigint): EffectObservationV2 {
+  return { ...earningV2(signature, units), kind: "native", owner };
+}
+
+/** A leg priced at 500 cents per base unit, with its one-use consent. */
+export function legV2(id: string, owner: string, units: bigint, consent = "synthetic-consent-" + id): ClaimLegV2 {
+  return { id: "synthetic-claim-" + id, owner, units, centsPerUnit: { numerator: 500n, denominator: 1n }, consent };
+}
+
+export function reserveV2(...legs: readonly ClaimLegV2[]): StepV2 {
+  return { kind: "reserve", legs };
+}
+
+export function handoffV2(leg: ClaimLegV2): StepV2 {
+  return { kind: "handoff", leg };
+}
+
+export function budgetV2(intent: string): StepV2 {
+  return { kind: "budget", intent };
 }
 
 export function observeV2(effect: EffectObservationV2): StepV2 {

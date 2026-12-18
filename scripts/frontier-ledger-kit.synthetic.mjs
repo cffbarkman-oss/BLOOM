@@ -71,6 +71,9 @@ const impl = {
   }
 };
 
+// The destination of every approved operating expense in the v2 port.
+const feePayer = "synthetic-fee-payer";
+
 // v2 port. One registered instruction per owner, named after the owner, so a lot's
 // instruction is its owner. Holder earnings go to a holder pool and other earnings to one owner.
 function policyOf(scope) {
@@ -81,6 +84,7 @@ function policyOf(scope) {
     openingCustody: scope.openingCustody, exclusions: scope.excludedOwners, thresholdCents: scope.thresholdCents,
     instructions: scope.owners.map(owner => ({ id: owner, beneficiary: owner, destination: "dest-" + owner })),
     versions: scope.authorities.map(a => ({ id: a.label, effective: a.from, notice: a.notice, directions: recipients })),
+    ...(scope.expenses && { operatingBudget: { ...scope.expenses, destination: feePayer } }),
   };
 }
 // The observation's own identity, finality and reconciliation fields. Nothing is defaulted:
@@ -100,8 +104,27 @@ function commandOf(o) {
     return { kind: "accrue", args: [{ ...amount, ...effectOf(o), occurrence: o.time }] };
   }
   // Units attributed to this scope's beneficiaries are the creator part of the gross receipt.
-  if (o.kind === "collection") return { kind: "collect", args: [{ ...fx.collection(o.units), ...effectOf(o), creator: o.attributed }] };
+  if (o.kind === "collection") {
+    return { kind: "collect", args: [{ ...fx.collection(o.units), ...effectOf(o), creator: o.attributed, operating: o.operating }] };
+  }
+  // A payout, a closure or an expense is one debit of the vault and one credit at its destination.
+  const outflow = { ...effectOf(o), synthetic: true, claimKey: o.claim, source: "vault", sourceDebit: o.debit,
+    spendableCredit: o.units, otherDeltas: [] };
+  if (o.kind === "delivery") return { kind: "settle", args: [{ ...outflow, destination: "dest-" + o.owner }] };
+  if (o.kind === "closure") {
+    const closed = o.closed === true;
+    return { kind: "release", args: [{ ...outflow, destination: "dest-" + o.owner,
+      exposure: closed ? "permanently-closed" : "open", outcome: closed ? "verified-no-effect" : "unresolved" }] };
+  }
+  if (o.kind === "cost") return { kind: "recordExpense", args: [{ ...outflow, destination: feePayer }] };
   throw new Error("unknown effect kind");
+}
+// One claim leg as a request, a price and a grant (its one-use consent).
+function legOf(scope, leg) {
+  const request = { ...fx.claim(leg.units, leg.owner), id: leg.id, idempotencyKey: leg.id,
+    projectId: scope.project, assetOwed: scope.asset };
+  return { request, price: { ...fx.price, asset: scope.asset, centsPerUnit: leg.centsPerUnit },
+    grant: { ...fx.grant(request), id: leg.consent } };
 }
 // A claim reserves against exact rights and settles by one matched delivery of exactly its units.
 function claimOf(h, scope, step) {
@@ -114,6 +137,22 @@ function claimOf(h, scope, step) {
   assert.equal(h.append({ kind: "settle", args: [delivery] }), "accepted", "a reserved claim did not settle");
   return "accepted";
 }
+// Units of one fund class in the given buckets, from the journal alone.
+function unitsIn(view, fundClass, buckets) {
+  let units = 0n;
+  for (const m of view.journal) {
+    if (m.fundClass !== fundClass) continue;
+    if (buckets.includes(m.to)) units += m.units;
+    if (buckets.includes(m.from)) units -= m.units;
+  }
+  return units;
+}
+// A recorded fault is a vault debit that the ledger did not authorize. The journal does not post it,
+// so custody after every recorded movement is the journal balance less these debits.
+function faultDebits(view, reason) {
+  return view.faults.filter(f => f.reason === reason && f.effect.source === "vault")
+    .reduce((units, f) => units + f.effect.sourceDebit, 0n);
+}
 function witnessOf(h, scope) {
   const view = h.snapshot();
   const lots = [];
@@ -124,16 +163,17 @@ function witnessOf(h, scope) {
       lots.push({ id, owner: l.instruction, authority: l.version, earned: l.earned, remaining: l.remaining });
     } else pots.push({ id, authority: l.version, remaining: l.remaining });
   }
-  let backing = 0n;
-  for (const m of view.journal) {
-    if (m.fundClass !== "beneficiary-liabilities") continue;
-    if (m.to === "available" || m.to === "reserved") backing += m.units;
-    if (m.from === "available" || m.from === "reserved") backing -= m.units;
-  }
+  const custody = ["available", "reserved"];
   const earned = view.lots.map(l => l.source);
   const collected = view.journal.filter(m => m.from === "external").map(m => m.id);
   return {
-    lots, pots, backing, held: view.held,
+    lots, pots, held: view.held,
+    backing: unitsIn(view, "beneficiary-liabilities", custody) - faultDebits(view, "unexplained delivery"),
+    reserved: unitsIn(view, "beneficiary-liabilities", ["reserved"]),
+    operating: unitsIn(view, "bark-operating-money", custody) - faultDebits(view, "unexplained expense"),
+    budget: unitsIn(view, "bark-operating-money", ["reserved"]),
+    consents: view.consumedGrants, handoffs: view.handedOff,
+    faults: view.faults.map(f => ({ id: f.effect.effectId, debit: f.effect.sourceDebit, credited: f.effect.spendableCredit })),
     payments: view.receipts.map(r => ({ claim: r.claimKey, owner: scope.owners.find(owner => "dest-" + owner === r.destination),
       units: r.sourceDebit })),
     effects: [...earned.filter((id, i) => earned.indexOf(id) === i).map(id => ({ id, kind: "earning" })),
@@ -147,6 +187,12 @@ function sessionOf(scope, h) {
       if (step.kind === "close") return h.append({ kind: "close", args: [{ ...step.period, synthetic: true,
         project: scope.project, earningsComplete: step.earningsComplete }] });
       if (step.kind === "claim") return claimOf(h, scope, step);
+      if (step.kind === "reserve") return h.append({ kind: "reserveBatch", args: [step.legs.map(leg => legOf(scope, leg))] });
+      if (step.kind === "handoff") {
+        const { request, price, grant } = legOf(scope, step.leg);
+        return h.append({ kind: "handoff", args: [request, price, grant] });
+      }
+      if (step.kind === "budget") return h.append({ kind: "reserveExpenses", args: [step.intent] });
       throw new Error("unknown v2 step");
     },
     witness: () => witnessOf(h, scope),
@@ -186,5 +232,10 @@ const results = runContractKit(impl);
 assert.deepEqual(results.filter(r => r.status === "fail" || r.status === "frontier-pending"), []);
 assert.deepEqual(results.filter(r => r.status === "pass").map(r => r.id),
   ["unknown-source-not-observed", "zero-creator-no-credit", "invalid-split-no-credit", "native-receipt-binding",
-    "fractions-carry-and-lots", "holder-history-and-coverage", "earning-collection-and-effect-identity"]);
-assert.equal(results.filter(r => r.status === "vector-needed").length, 9);
+    "fractions-carry-and-lots", "holder-history-and-coverage", "earning-collection-and-effect-identity",
+    "once-only-reservation-and-discharge", "partial-batch-and-cumulative-costs"]);
+assert.equal(results.filter(r => r.status === "vector-needed").length, 7);
+// The frontier ledger has no provider-native payout path at all (§4.8). This case's mismatch half
+// passes; its funded top-up half stays open until a native session exists.
+assert.deepEqual(results.filter(r => r.id === "mismatch-and-funded-topup").map(r => [r.status, r.reason]),
+  [["vector-needed", "the v2 port lacks nativeSession"]]);
