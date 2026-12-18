@@ -169,7 +169,11 @@ export const vectorsV2 = {
     mixed: [15n, 12n, 3n, 7n, 5n], outstanding: [0n, 5n, 7n], later: [15n, 7n, 8n, 7n, 0n],
     // §5a.5: all 6 orderings of the three independent leg outcomes.
     orderings: 6,
-    expenses: { backing: 4n, bound: 3n, cost: 2n, physical: 2n, reserved: 1n, free: 1n, retry: 1n },
+    expenses: {
+      backing: 4n, bound: 3n, cost: 2n, physical: 2n, reserved: 1n, free: 1n, retry: 1n,
+      // Hand-derived: one receipt of 6 B funds a right of 2 B and the operating backing.
+      right: 2n, received: 6n,
+    },
     // Hand-derived: Carol holds 7, so a batch that asks her for 8 reserves nothing.
     over: 8n,
   },

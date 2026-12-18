@@ -148,10 +148,12 @@ function unitsIn(view, fundClass, buckets) {
   return units;
 }
 // A recorded fault is a vault debit that the ledger did not authorize. The journal does not post it,
-// so custody after every recorded movement is the journal balance less these debits.
-function faultDebits(view, reason) {
-  return view.faults.filter(f => f.reason === reason && f.effect.source === "vault")
-    .reduce((units, f) => units + f.effect.sourceDebit, 0n);
+// so custody after every recorded movement is the journal balance less these debits. A fault whose
+// evidence states no debit leaves that custody unknown.
+function custody(view, fundClass, reason) {
+  const debits = view.faults.filter(f => f.reason === reason && f.effect.source === "vault").map(f => f.effect.sourceDebit);
+  if (debits.some(units => typeof units !== "bigint")) return "unknown";
+  return debits.reduce((units, debit) => units - debit, unitsIn(view, fundClass, ["available", "reserved"]));
 }
 function witnessOf(h, scope) {
   const view = h.snapshot();
@@ -163,17 +165,17 @@ function witnessOf(h, scope) {
       lots.push({ id, owner: l.instruction, authority: l.version, earned: l.earned, remaining: l.remaining });
     } else pots.push({ id, authority: l.version, remaining: l.remaining });
   }
-  const custody = ["available", "reserved"];
   const earned = view.lots.map(l => l.source);
   const collected = view.journal.filter(m => m.from === "external").map(m => m.id);
   return {
     lots, pots, held: view.held,
-    backing: unitsIn(view, "beneficiary-liabilities", custody) - faultDebits(view, "unexplained delivery"),
+    backing: custody(view, "beneficiary-liabilities", "unexplained delivery"),
     reserved: unitsIn(view, "beneficiary-liabilities", ["reserved"]),
-    operating: unitsIn(view, "bark-operating-money", custody) - faultDebits(view, "unexplained expense"),
+    operating: custody(view, "bark-operating-money", "unexplained expense"),
     budget: unitsIn(view, "bark-operating-money", ["reserved"]),
     consents: view.consumedGrants, handoffs: view.handedOff,
-    faults: view.faults.map(f => ({ id: f.effect.effectId, debit: f.effect.sourceDebit, credited: f.effect.spendableCredit })),
+    faults: view.faults.map(f => ({ id: f.effect.effectId,
+      debit: typeof f.effect.sourceDebit === "bigint" ? f.effect.sourceDebit : "unknown", credited: f.effect.spendableCredit })),
     payments: view.receipts.map(r => ({ claim: r.claimKey, owner: scope.owners.find(owner => "dest-" + owner === r.destination),
       units: r.sourceDebit })),
     effects: [...earned.filter((id, i) => earned.indexOf(id) === i).map(id => ({ id, kind: "earning" })),
