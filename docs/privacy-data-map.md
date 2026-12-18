@@ -598,6 +598,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
 | `nonstore` | `packages/venues/src/jupiter.ts` | `3943ba132ef0ab08-aeb766c07ec04456-24737475d0f2ef48-fdc18bf0dda3bc46` |
 | `nonstore` | `packages/venues/src/launch-graduation.ts` | `a07d8951fb3018c1-cf978f3aad7452a1-ccb27e3937eacbdc-63627c8615f00fe0` |
+| `nonstore` | `packages/venues/src/launchlab-graduation-observe.ts` | `f3aa90c4b862b22a-3da136e9d097730e-33bd5121a8a3bf82-78f1e337d9a51ad8` |
 | `nonstore` | `packages/venues/src/meteora-dlmm.ts` | `4af87b7d1fb2ccb0-d8b2053c9d6b3aa3-b419fe88664b65c9-5c9fe56c1ae73909` |
 | `nonstore` | `packages/venues/src/moonshot.ts` | `8b3716ef4c59debc-89c8b01dc1594763-eea5057c755ae9a2-accbd9b6b19b2b02` |
 | `nonstore` | `packages/venues/src/orca-whirlpool.ts` | `3630cc23d021e36a-9604e2dd03669a7d-d9aad98e28bd3e36-cf430da31df9420b` |
