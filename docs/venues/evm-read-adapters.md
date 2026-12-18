@@ -437,8 +437,9 @@ into an offline test with an injected RPC function, next to the section 12
 list. Session state for both vectors: the chain is `eip155:97`, and
 `eth_chainId` returned `0x61` on both hosts. The `finalized` read returned
 block 50,000,000 (`0x2faf080`). An event page that was read on host A placed
-transaction `T` in block 49,999,990 (`0x2faf076`), with block hash `H`. The two
-values are:
+transaction `T` in block 49,999,990 (`0x2faf076`), with block hash `H`. Unless
+a case says otherwise, host A answers `null` to every attempt, re-asks after
+backoff included. The two values are:
 
 - `T` = `0x1111111111111111111111111111111111111111111111111111111111111111`
 - `H` = `0x2222222222222222222222222222222222222222222222222222222222222222`
@@ -457,7 +458,7 @@ It answers with HTTP 200 and:
 
 | Case | Host B | Expected |
 | --- | --- | --- |
-| N1a | none configured | `unavailable`, reason `rpc-error`; the read log holds one `null-result` for host A; no "not found" and no empty block |
+| N1a | none configured | `unavailable`, reason `rpc-error`; the read log holds one `null-result` for each attempt to host A (at least one); no "not found" and no empty block |
 | N1b | returns block `0x2faf076` with hash `H` | `observed` from host B, and `endpoint` is host B; host A's `null-result` stays in the read log |
 | N1c | returns block `0x2faf076` with any hash other than `H` | `unavailable`; neither answer is used |
 | N1d | none; the request instead asks for `0x2faf081` (above `finalized`), and host A answers `null` | `unavailable`, reason `rpc-error`; the block is selected again (section 5.1) and is never reported as "not found" |
