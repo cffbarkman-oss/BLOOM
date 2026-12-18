@@ -52,6 +52,13 @@ import {
  *   - Its curve types: 0 constant product, 1 fixed price, 2 linear price (:5071-5073).
  *   - The global config is a PDA. See create_config, seeds at :1545-1578.
  *     Its seeds: "global_config", the quote mint, curve_type, index.
+ *     The account stores index little-endian, but the seed is big-endian.
+ *     The IDL seed gives no byte order. Devnet shows it.
+ *     Config DQe2B8w3RYKsUkWBRipt1iNCuy6YwmN6krgdQspQBfrd holds index 1.
+ *     Only the big-endian seed derives its address, with bump 254.
+ *     The test records it, read at slot 534543831.
+ *     Raydium's CPMM seeds its config index the same way.
+ *     See raydium-cp-swap 3d691227, admin/create_config.rs line 21 (Apache-2.0).
  *   - buy_exact_in (:74-85) and sell_exact_in (:4056-4067) read both configs.
  *     From global_config: "protocol fee rates and curve type".
  *     From platform_config: the "platform fee rate".
@@ -88,7 +95,7 @@ const POOL_GLOBAL_CONFIG = 141;
 const POOL_PLATFORM_CONFIG = 173;
 /** GlobalConfig.curve_type, u8 (IDL :5069). */
 const GLOBAL_CURVE_TYPE = 16;
-/** GlobalConfig.index, u16 little-endian (IDL :5078). */
+/** GlobalConfig.index, u16 (IDL :5078). Stored little-endian, seeded big-endian. */
 const GLOBAL_INDEX = 17;
 /** GlobalConfig.quote_mint, 32 bytes (IDL :5141). */
 const GLOBAL_QUOTE_MINT = 83;
@@ -275,7 +282,8 @@ export function launchLabQuoteInputs(request: LaunchLabQuoteInputsRequest): Laun
     GLOBAL_CONFIG_PREFIX,
     globalQuoteMint,
     global.data.subarray(GLOBAL_CURVE_TYPE, GLOBAL_CURVE_TYPE + 1),
-    global.data.subarray(GLOBAL_INDEX, GLOBAL_INDEX + 2),
+    // The stored little-endian index, its two bytes swapped: the big-endian seed.
+    Uint8Array.of(global.data[GLOBAL_INDEX + 1], global.data[GLOBAL_INDEX]),
   ];
   if (!findProgramAddress(globalSeeds, program).address.equals(global.address)) {
     return refuse("global-config-seeds-mismatch", "globalConfig",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { findProgramAddress, PublicKey } from "@bark/solana";
@@ -51,6 +52,18 @@ const FEE_READS = JSON.parse(readFileSync(new URL("../../test/fixtures/venue-fee
   cluster: string;
   accounts: { id: string; kind: string; address: string; programId: string; dataHex: string; redacted?: { from: number; to: number } }[];
 };
+
+// RECORDED: a devnet global config of index 1. Read for this test on 18 Dec 2026.
+// One getMultipleAccounts read at finalized commitment. Its context slot is readSlot.
+// The endpoint answered the devnet genesis hash. The owner was the devnet program.
+// At slot 534543841, 234 devnet pools named it at offset 141.
+// Every recorded trade uses index 0. Both byte orders agree there.
+const INDEX_ONE_CONFIG = {
+  address: "DQe2B8w3RYKsUkWBRipt1iNCuy6YwmN6krgdQspQBfrd",
+  readSlot: 534_543_831,
+  sha256: "89f6ee31cccb1d991af6a9e8d0040b4536dee13501372fdb547fcdf0150058a2",
+  dataHex: "95089ccaa0fcb0d914040000000000000001000000000000000000c40900000000000010270000000000008096980000000000e093040000000000400d030000000000400d03000000000000ac23fc06000000069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f00000000001b898989910294fc017305d8c5ca7c2dbe6416aeed679c6857f538519f3ed6765b8989ab1c96f8a260e01f8a4266d879782dde3fc74d7a1b4259c8a167ad85ce3b898971e72d318d290871fdbb4757295ff34e395d17e47b12a8eb0dce3f2f808b89898490b8e81eb1f8f02dac8fcdc7736efdc4b3f18eadac807669945d2d5ae0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+} as const;
 
 interface RecordedTrade {
   action: "buy_exact_in" | "sell_exact_in";
@@ -165,15 +178,22 @@ function quoteRefused(result: { ok: boolean; error?: { code: LaunchLabQuoteError
   assert.equal(result.error?.code, code);
 }
 
+/**
+ * The PDA of a global config's own seeds. The account stores index little-endian.
+ * The program seeds it big-endian, as INDEX_ONE_CONFIG shows.
+ */
+function globalConfigPda(data: Uint8Array, indexOrder: "big-endian" | "little-endian"): PublicKey {
+  const stored = data.subarray(17, 19);
+  const index = indexOrder === "big-endian" ? Uint8Array.of(stored[1] as number, stored[0] as number) : stored;
+  return findProgramAddress(["global_config", data.subarray(83, 115), data.subarray(16, 17), index], new PublicKey(DEVNET)).address;
+}
+
 /** A global config for `curveType` at its own PDA. The pool names it. */
 function withCurveType(request: LaunchLabQuoteInputsRequest, curveType: number): LaunchLabQuoteInputsRequest {
   const global = edited(request.globalConfig, (data) => {
     data[16] = curveType;
   });
-  const derived = findProgramAddress(
-    ["global_config", global.data.subarray(83, 115), global.data.subarray(16, 17), global.data.subarray(17, 19)],
-    new PublicKey(DEVNET),
-  ).address;
+  const derived = globalConfigPda(global.data, "big-endian");
   const pool = edited(request.pool, (data) => {
     data.set(derived.toBytes(), POOL_GLOBAL_CONFIG);
   });
@@ -350,6 +370,35 @@ describe("LaunchLab quote inputs from chain accounts", () => {
       data.set(pool.data.subarray(POOL_BASE_MINT, POOL_BASE_MINT + 32), 83);
     });
     refused(launchLabQuoteInputs({ ...request, globalConfig: otherMint }), "quote-mint-mismatch", "globalConfig");
+  });
+
+  test("accepts a recorded devnet config of index 1, seeded big-endian", () => {
+    const data = bytesOf(INDEX_ONE_CONFIG.dataHex);
+    assert.equal(createHash("sha256").update(data).digest("hex"), INDEX_ONE_CONFIG.sha256);
+    // As stored: index bytes 01 00, so index 1. Curve 0, WSOL quote, trade fee 2,500.
+    assert.deepEqual([data.length, data[16], data[17], data[18], u64At(data, 27)], [371, 0, 1, 0, 2_500n]);
+    assert.equal(new PublicKey(data.subarray(83, 115)).toBase58(), "So11111111111111111111111111111111111111112");
+    // Only the big-endian index seed derives the recorded address.
+    const bigEndian = globalConfigPda(data, "big-endian");
+    const littleEndian = globalConfigPda(data, "little-endian");
+    assert.equal(bigEndian.toBase58(), INDEX_ONE_CONFIG.address);
+    assert.notEqual(littleEndian.toBase58(), INDEX_ONE_CONFIG.address);
+
+    // Synthetic: the recorded buy's pool before the trade. It now names this config.
+    const request = recordedRequest(BUY);
+    const event = eventOf(BUY);
+    const onConfig = (address: PublicKey): LaunchLabQuoteInputsRequest => ({
+      ...request,
+      pool: edited(poolBefore(request, event), (bytes) => bytes.set(address.toBytes(), POOL_GLOBAL_CONFIG)),
+      globalConfig: { address: address.toBase58(), owner: DEVNET, data },
+    });
+    const inputs = inputsOf(launchLabQuoteInputs(onConfig(bigEndian)));
+    assert.equal(inputs.curveType, LAUNCHLAB_CURVE_CONSTANT_PRODUCT);
+    assert.deepEqual(inputs.feeRates, { protocolFeeRate: 2_500n, platformFeeRate: 10_000n, creatorFeeRate: 5_000n });
+    // Its rates equal the recorded config's. So the recorded buy quotes the same.
+    assert.equal(quoted(quoteLaunchLabBuyExactIn({ ...inputs, amountIn: event.amountIn })).amountOut, event.amountOut);
+    // The same bytes at the little-endian address: refused.
+    refused(launchLabQuoteInputs(onConfig(littleEndian)), "global-config-seeds-mismatch", "globalConfig");
   });
 
   test("refuses pool bytes read under another pool's address", () => {
