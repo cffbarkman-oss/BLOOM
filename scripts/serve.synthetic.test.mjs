@@ -16,7 +16,6 @@ import { fileURLToPath } from "node:url";
 
 const SERVE = fileURLToPath(new URL("./serve.mjs", import.meta.url));
 const BANNER_END = /GET \/health {2}\/metrics/;
-const LIMIT = { timeout: 60_000 };
 
 function scratch(t) {
   const dir = mkdtempSync(join(tmpdir(), "serve-dev-key-"));
@@ -86,7 +85,7 @@ async function status(port, path, authorization) {
   return response.status;
 }
 
-test("serve writes the dev key to a 0600 file and prints only its fingerprint", LIMIT, async (t) => {
+test("serve writes the dev key to a 0600 file and prints only its fingerprint", { timeout: 60_000 }, async (t) => {
   const dataDir = join(scratch(t), "data");
   const run = serve(t, ["--port", "0", "--data", dataDir]);
   const out = await banner(run);
@@ -116,7 +115,7 @@ test("serve writes the dev key to a 0600 file and prints only its fingerprint", 
   assertNoKey(run.stdout + run.stderr, key, "the whole run");
 });
 
-test("a second serve refuses the key file of a running serve", LIMIT, async (t) => {
+test("a second serve refuses the key file of a running serve", { timeout: 60_000 }, async (t) => {
   const dataDir = join(scratch(t), "data");
   const first = serve(t, ["--port", "0", "--data", dataDir]);
   await banner(first);
@@ -139,7 +138,7 @@ test("a second serve refuses the key file of a running serve", LIMIT, async (t) 
   assert.equal(existsSync(file), false);
 });
 
-test("a key file left behind blocks the next start and is never overwritten", LIMIT, async (t) => {
+test("a key file left behind blocks the next start and is never overwritten", { timeout: 60_000 }, async (t) => {
   const dataDir = scratch(t);
   const file = join(dataDir, "dev-key");
   writeFileSync(file, "left by a killed serve", { mode: 0o644 });
@@ -150,7 +149,7 @@ test("a key file left behind blocks the next start and is never overwritten", LI
   assert.equal(lstatSync(file).mode & 0o777, 0o644);
 });
 
-test("a symlink at the key path is refused and its target is never created", LIMIT, async (t) => {
+test("a symlink at the key path is refused and its target is never created", { timeout: 60_000 }, async (t) => {
   const dir = scratch(t);
   const target = join(dir, "elsewhere");
   symlinkSync(target, join(dir, "dev-key"));
@@ -162,7 +161,7 @@ test("a symlink at the key path is refused and its target is never created", LIM
 });
 
 for (const umask of ["000", "277"]) {
-  test("umask " + umask + " still gives a 0600 key file", LIMIT, async (t) => {
+  test("umask " + umask + " still gives a 0600 key file", { timeout: 60_000 }, async (t) => {
     const dataDir = scratch(t);
     const run = serve(t, ["--port", "0", "--data", dataDir], { umask });
     await banner(run);
@@ -171,7 +170,7 @@ for (const umask of ["000", "277"]) {
   });
 }
 
-test("after a clean stop the next serve gets a fresh key", LIMIT, async (t) => {
+test("after a clean stop the next serve gets a fresh key", { timeout: 60_000 }, async (t) => {
   const dataDir = scratch(t);
   const first = serve(t, ["--port", "0", "--data", dataDir]);
   await banner(first);
@@ -184,7 +183,7 @@ test("after a clean stop the next serve gets a fresh key", LIMIT, async (t) => {
   assert.deepEqual(await stop(second), { code: 0, signal: null });
 });
 
-test("exit leaves alone a different file that replaced the key file", LIMIT, async (t) => {
+test("exit leaves alone a different file that replaced the key file", { timeout: 60_000 }, async (t) => {
   const dataDir = scratch(t);
   const run = serve(t, ["--port", "0", "--data", dataDir]);
   await banner(run);
@@ -195,7 +194,7 @@ test("exit leaves alone a different file that replaced the key file", LIMIT, asy
   assert.equal(readFileSync(file, "utf8"), "not the serve's file");
 });
 
-test("a refused fetcher exits without leaving the key file", LIMIT, async (t) => {
+test("a refused fetcher exits without leaving the key file", { timeout: 60_000 }, async (t) => {
   const dir = scratch(t);
   const fetcher = join(dir, "no-fetch.mjs");
   writeFileSync(fetcher, "export const nothing = 1;\n");
@@ -206,7 +205,7 @@ test("a refused fetcher exits without leaving the key file", LIMIT, async (t) =>
   assert.equal(existsSync(join(dataDir, "dev-key")), false);
 });
 
-test("self-test issues no key file and prints no key", LIMIT, async (t) => {
+test("self-test issues no key file and prints no key", { timeout: 60_000 }, async (t) => {
   const dataDir = scratch(t);
   const run = serve(t, ["--self-test", "--data", dataDir]);
   assert.deepEqual(await run.exit, { code: 0, signal: null });
