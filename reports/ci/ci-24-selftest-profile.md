@@ -26,6 +26,8 @@ No file under `.github/` changed.
   `POOL_SAFE_GATES` is unchanged.
   `scripts/check-all.mjs` is unchanged too.
   The traces are in `docs/audit/protected-changes.d/ci-24-selftest-pool-review.md`.
+- A full check passed all 79 gates at pool 1 and at pool 2.
+  The verdicts were identical.
 
 ## How it was measured
 
@@ -92,10 +94,9 @@ No file under `.github/` changed.
 The CPU drop on 4 CPUs is noise.
 The two base runs alone differ by 20.8 s of CPU.
 
-Every run printed the same 137 lines.
-Their SHA-256 starts with `3d768a26`.
-Its last line: `selftest ok: 135 mutations caught, real tree clean`.
-The exit code was 0 every time.
+Every run printed the same 137 lines, with exit code 0.
+The SHA-256 of that output starts with `3d768a26`.
+It ends with `selftest ok: 135 mutations caught, real tree clean`.
 
 ### Timeouts of the CLI cases
 
@@ -117,7 +118,7 @@ They are not in the tables above.
 | Longest case | 2.44 s | 2.51 s |
 
 The overlap slows the clean cases by about 6%.
-The longest case stays 24 times below its limit.
+The longest case stays about 24 times below its limit.
 Each run made 264 timed spawns.
 None of them ended on a signal.
 
@@ -140,11 +141,11 @@ The 4-CPU base runs differ by 16.6 s.
 On a quiet machine, expect about 24 s.
 The 8-CPU mean is inflated by load.
 
-### An earlier pair compared two modes
+### Earlier runs compared two modes
 
-A first pair of runs on 8 CPUs is not used.
-Its base copy was on a branch, so it ran in pull request mode.
-Its new copy had a detached HEAD on the trunk.
+Four earlier runs on 8 CPUs are not used.
+The base copy was on a branch, so it ran in pull request mode.
+The new copy had a detached HEAD on the trunk.
 So that copy ran in main mode.
 In main mode, a clean `3807cad9` fails three checks too.
 They are `index`, `map` and `counts`.
@@ -327,7 +328,7 @@ Each fake logs its start and end.
 The tests then check the order of those lines.
 
 1. The clean CLI check overlaps the fixture and the clean runs.
-   The output equals a run without any overlap.
+   Its output equals a run where the fake CLI check ends at once.
 2. A failing clean CLI check changes only two lines.
    These are the real-tree line and the failure count.
 3. A clean CLI check killed by a signal stops `selftest`.
@@ -339,6 +340,7 @@ On this branch the file passed 11 of 11 tests.
 It took 24.8 s.
 On `origin/main` tests 1 and 4 fail.
 The other two pass there, because they pin behaviour that stays the same.
+The A/B runs above compare against the old code.
 Command: `node --test --test-reporter=tap scripts/check-all.synthetic.test.mjs`.
 
 No gate runs this file yet.
@@ -348,8 +350,114 @@ Both are outside this item's areas.
 
 ## Verdicts at pool 1 and pool 2
 
-The full checks use the commit adding this report.
-Their status lists follow in the next commit.
+Both full checks ran on `a5719908`.
+That commit holds all of this item's code, tests and documents.
+The next commit changes only this report.
+Each ran `node scripts/check-all.mjs` in a clone on a named branch.
+The commit scope gate read the runner's areas file.
+`BARK_GATE_JOBS` was 1, then 2.
+Both runs used `nice -n 10` on 8 CPUs.
+
+| Run | Status | Mode | Gates | Pass | Fail | Not run | Wall |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| pool 1 | passed | full | 79 | 79 | 0 | 0 | 1128.2 s |
+| pool 2 | passed | full | 79 | 79 | 0 | 0 | 875.8 s |
+
+| Run | SHA-256 of the name and status pairs |
+| --- | --- |
+| pool 1 | `6699b84f66ed5a797ca4060d213a2c884f276ce4890f2a198a504e730294508f` |
+| pool 2 | `6699b84f66ed5a797ca4060d213a2c884f276ce4890f2a198a504e730294508f` |
+
+The digest covers the `[name, status]` pairs as compact JSON.
+
+| # | Gate | Pool 1 | Pool 2 |
+| --- | --- | --- | --- |
+| 1 | `test-reporter-pinned` | pass | pass |
+| 2 | `test-reporter-pinned selftests` | pass | pass |
+| 3 | `lockfile integrity` | pass | pass |
+| 4 | `frontier-boundary` | pass | pass |
+| 5 | `frontier gates` | pass | pass |
+| 6 | `recon-decisions` | pass | pass |
+| 7 | `recon-fence-sites` | pass | pass |
+| 8 | `recon-fence-sites selftests` | pass | pass |
+| 9 | `compliance-sites` | pass | pass |
+| 10 | `compliance-sites selftests` | pass | pass |
+| 11 | `commit scope` | pass | pass |
+| 12 | `frontier boundary selftests` | pass | pass |
+| 13 | `runtime dependencies` | pass | pass |
+| 14 | `licences and notices` | pass | pass |
+| 15 | `SBOM` | pass | pass |
+| 16 | `secret scan` | pass | pass |
+| 17 | `forbidden sources` | pass | pass |
+| 18 | `supply chain selftests` | pass | pass |
+| 19 | `recorded fixtures` | pass | pass |
+| 20 | `recorded fixture selftests` | pass | pass |
+| 21 | `observability SLO selftests` | pass | pass |
+| 22 | `program drift selftests` | pass | pass |
+| 23 | `perf-budgets selftests` | pass | pass |
+| 24 | `perf-budgets` | pass | pass |
+| 25 | `claims` | pass | pass |
+| 26 | `index` | pass | pass |
+| 27 | `package READMEs` | pass | pass |
+| 28 | `i18n catalogues` | pass | pass |
+| 29 | `i18n catalogue selftests` | pass | pass |
+| 30 | `counts` | pass | pass |
+| 31 | `frontier TODO registry` | pass | pass |
+| 32 | `test TODO registry` | pass | pass |
+| 33 | `test hygiene selftests` | pass | pass |
+| 34 | `history pins` | pass | pass |
+| 35 | `history pins self test` | pass | pass |
+| 36 | `skip record selftests` | pass | pass |
+| 37 | `workspace graph` | pass | pass |
+| 38 | `protected-regions` | pass | pass |
+| 39 | `audit-status` | pass | pass |
+| 40 | `R3 audit status` | pass | pass |
+| 41 | `audit-regressions` | pass | pass |
+| 42 | `audit regression selftests` | pass | pass |
+| 43 | `project docs` | pass | pass |
+| 44 | `documentation selftests` | pass | pass |
+| 45 | `SQL migrations` | pass | pass |
+| 46 | `sql-lint selftests` | pass | pass |
+| 47 | `privacy data map` | pass | pass |
+| 48 | `privacy map selftests` | pass | pass |
+| 49 | `selftest` | pass | pass |
+| 50 | `map` | pass | pass |
+| 51 | `calibration` | pass | pass |
+| 52 | `held-out evaluation` | pass | pass |
+| 53 | `AstraSol model cards` | pass | pass |
+| 54 | `system tests` | pass | pass |
+| 55 | `e2e dry run` | pass | pass |
+| 56 | `unit tests` | pass | pass |
+| 57 | `serve doc` | pass | pass |
+| 58 | `serve self test` | pass | pass |
+| 59 | `cli` | pass | pass |
+| 60 | `commands doc` | pass | pass |
+| 61 | `review attack surface` | pass | pass |
+| 62 | `routes doc` | pass | pass |
+| 63 | `OpenAPI contract` | pass | pass |
+| 64 | `api-client-drift` | pass | pass |
+| 65 | `api-client-drift selftests` | pass | pass |
+| 66 | `api-docs` | pass | pass |
+| 67 | `api-changelog` | pass | pass |
+| 68 | `api-docs selftests` | pass | pass |
+| 69 | `plan` | pass | pass |
+| 70 | `blockers` | pass | pass |
+| 71 | `sources` | pass | pass |
+| 72 | `urls` | pass | pass |
+| 73 | `findings refs` | pass | pass |
+| 74 | `ranks` | pass | pass |
+| 75 | `ledger refs` | pass | pass |
+| 76 | `matrix` | pass | pass |
+| 77 | `verification index` | pass | pass |
+| 78 | `validator` | pass | pass |
+| 79 | `unverified` | pass | pass |
+
+The two lists are identical, gate by gate.
+The `ok` and `FAIL` lines match too, once timings are removed.
+The pool 2 run also printed its start order (ci-21).
+The clone stayed clean after both runs.
+The two wall times say nothing about this item.
+The load changed between the runs.
 
 ## Next levers
 
