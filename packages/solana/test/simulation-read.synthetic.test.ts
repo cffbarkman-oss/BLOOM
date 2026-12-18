@@ -1,0 +1,936 @@
+/**
+ * Dry-run record (rehearsal dry run) tested on recorded devnet replies and on synthetic ones.
+ *
+ * RECORDED: three simulateTransaction replies from the public Solana devnet RPC endpoint.
+ * They were read on 18 Dec 2026 at 22:32 UTC, with no key.
+ * A genesis hash check came first.
+ * The node ran solana-core 4.5.0, feature set 1114245175.
+ * Each request sent RECORDED_CONFIG, which simulationReadConfig builds (see the config test).
+ * Each message was legacy and unsigned: one zero signature, as sigVerify false allows.
+ * Its blockhash came from slot 534571907.
+ * The fee payer is the capped rehearsal wallet. Its address is public and pinned in the rehearsal script.
+ * RECIPIENT is the base58 of sha256("bark devnet-18 dry-run recipient"). No one holds its key.
+ *
+ * - succeeded: limit 100,000 units at 1,000 micro-lamports per unit.
+ *   It creates the recipient's wSOL token account (CreateIdempotent).
+ *   Then it sends the recipient 1,000,000 lamports.
+ * - failed: the same message, with a transfer of 1,000,000,000,000 lamports (Custom 1).
+ * - dropped: the succeeded message with an unknown blockhash (BlockhashNotFound).
+ *
+ * Message digests: sha256, first and last 8 hex characters.
+ * - succeeded: edf831a1...e36cae9b.
+ * - failed: d93d3e10...dc3ada6c.
+ * - dropped: 1dfe4087...464c29c1.
+ *
+ * Every field of each reply is kept verbatim, with one change.
+ * The token account's data (165 bytes as base64) is replaced by an empty string.
+ * The reader never reads account data, and `space` stays.
+ * rentEpoch is u64::MAX, which JSON.parse reads as 2 ** 64.
+ */
+
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { fromHex } from "../src/bytes.js";
+import type { TopLevelInstruction } from "../src/compute-budget.js";
+import {
+  SIMULATED_NOT_PROOF, readSimulationDryRun, simulationReadConfig,
+  type DryRunReason, type SimulatedPayerDelta, type SimulationDryRun, type SimulationError, type SimulationReadInput,
+} from "../src/simulation-read.js";
+
+const PAYER = "FFJ3H7Dc1ardw88RuG9ErhQtBN5xvNmqJFuFYhjKRHpv";
+const ATA_ACCOUNT = "Hv9t4eYH78mLhoyUVFrXKKmT7XNwe2FdyQgpaoE81W53";
+const RECIPIENT = "FCTVKJZ51LBmffszDTKnjFZ4FgUvkPJRnGZWDd6zLS5q";
+const WSOL = "So11111111111111111111111111111111111111112";
+const SYSTEM = "11111111111111111111111111111111";
+const TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+const ATA = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
+const COMPUTE_BUDGET = "ComputeBudget111111111111111111111111111111";
+const ED25519 = "Ed25519SigVerify111111111111111111111111111";
+const STAKE = "Stake11111111111111111111111111111111111111";
+const MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
+const METADATA = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
+
+/** The rehearsal's admitted programs (spec S2), with no venue program. */
+const PLAN = [SYSTEM, TOKEN, TOKEN_2022, ATA, COMPUTE_BUDGET];
+/** The addresses each recorded request listed under `accounts`. */
+const REQUESTED = [PAYER, ATA_ACCOUNT, RECIPIENT];
+/** The simulateTransaction config each recorded request sent. */
+const RECORDED_CONFIG = {
+  encoding: "base64",
+  sigVerify: false,
+  replaceRecentBlockhash: false,
+  commitment: "confirmed",
+  accounts: { encoding: "base64", addresses: [PAYER, ATA_ACCOUNT, RECIPIENT] },
+};
+
+const LOGS_UNAVAILABLE = "program logs unavailable: invoked programs unknown";
+const LOGS_EMPTY = "program logs empty: invoked programs unknown";
+const LOGS_UNREADABLE = "program logs unreadable: invoked programs unknown";
+const LOGS_TRUNCATED = "program logs truncated: invoked programs unknown";
+const LOGS_NO_PROGRAM = "program logs name no program: invoked programs unknown";
+const LOGS_INCOMPLETE = "program logs incomplete: invoked programs unknown";
+const LOGS_OTHER_MESSAGE = "program logs do not match the message or its outcome: invoked programs unknown";
+const NO_SLOT = "the reply has no context slot";
+const NO_VALUE = "the reply has no simulation value";
+const NO_ERR = "the reply has no err field: success is never assumed";
+const ERR_UNREADABLE = "the transaction error is unreadable";
+const ERR_INSTRUCTION = "the error names an instruction the message lacks";
+const REPLACED_BLOCKHASH = "the node replaced the message's blockhash";
+const UNITS_UNREADABLE = "units consumed not reported or unreadable";
+const LIMIT_UNKNOWN = "the message's compute-unit limit is unknown";
+const UNITS_ABOVE_LIMIT = "units consumed exceed the message's compute-unit limit";
+const ACCOUNTS_UNREADABLE = "post-simulation accounts not reported or unreadable";
+const BALANCES_UNREADABLE = "lamport balances not reported or unreadable";
+const FEE_UNREADABLE = "the reported fee is unreadable";
+const NO_FEE = "a simulation that executed reports no fee";
+const NOT_CONSERVED = "lamports not conserved: the deltas do not match the fee";
+const PAYER_MISMATCH = "the payer's account and post balance disagree";
+
+interface AccountJson {
+  data: [string, "base64"];
+  executable: boolean;
+  lamports: number;
+  owner: string;
+  rentEpoch: number;
+  space: number;
+}
+
+/** A simulateTransaction result as JSON.parse returns it. */
+interface ReplyJson {
+  context: { apiVersion: string; slot: number };
+  value: {
+    accounts: Array<AccountJson | null> | null;
+    err: unknown;
+    fee: number | null;
+    innerInstructions: null;
+    loadedAccountsDataSize: number;
+    loadedAddresses: { readonly: string[]; writable: string[] };
+    logs: string[];
+    postBalances: number[];
+    postTokenBalances: unknown[];
+    preBalances: number[];
+    preTokenBalances: unknown[];
+    replacementBlockhash: null;
+    returnData: null;
+    unitsConsumed: number;
+  };
+}
+
+/** Recorded lines 0-20 of both executed runs. They hold two Compute Budget instructions, then CreateIdempotent. */
+const EXECUTED_LOGS: readonly string[] = [
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]",
+  "Program log: CreateIdempotent",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 179 of 92772 compute units",
+  "Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+  "Program 11111111111111111111111111111111 invoke [2]",
+  "Program 11111111111111111111111111111111 success",
+  "Program log: Initialize the associated token account",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 37 of 87683 compute units",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 229 of 85221 compute units",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+  "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 15012 of 99700 compute units",
+  "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success",
+];
+const SUCCEEDED_LOGS: readonly string[] = [
+  ...EXECUTED_LOGS,
+  "Program 11111111111111111111111111111111 invoke [1]",
+  "Program 11111111111111111111111111111111 success",
+];
+const FAILED_LOGS: readonly string[] = [
+  ...EXECUTED_LOGS,
+  "Program 11111111111111111111111111111111 invoke [1]",
+  "Transfer: insufficient lamports 4999240425, need 1000000000000",
+  "Program 11111111111111111111111111111111 failed: custom program error: 0x1",
+];
+/** Cuts at these lines fall between top-level instructions. */
+const BETWEEN_INSTRUCTIONS = [2, 4, 21];
+
+/** Lamports of the five accounts no instruction writes: the wSOL mint, then four programs. */
+const UNWRITTEN = [1_512_439_952_450, 1, 20_518_277_857, 5_938_070_540, 1];
+
+function account(lamports: number, owner: string, space: number): AccountJson {
+  return { data: ["", "base64"], executable: false, lamports, owner, rentEpoch: 2 ** 64, space };
+}
+
+function succeededReply(): ReplyJson {
+  return {
+    context: { apiVersion: "4.5.0", slot: 534_571_908 },
+    value: {
+      accounts: [account(4_998_240_425, SYSTEM, 0), account(754_475, TOKEN, 165), account(1_000_000, SYSTEM, 0)],
+      err: null,
+      fee: 5100,
+      innerInstructions: null,
+      loadedAccountsDataSize: 214_279,
+      loadedAddresses: { readonly: [], writable: [] },
+      logs: [...SUCCEEDED_LOGS],
+      postBalances: [4_998_240_425, 754_475, 1_000_000, ...UNWRITTEN],
+      postTokenBalances: [{
+        accountIndex: 1, mint: WSOL, owner: RECIPIENT, programId: TOKEN,
+        uiTokenAmount: { amount: "0", decimals: 9, uiAmount: 0, uiAmountString: "0" },
+      }],
+      preBalances: [5_000_000_000, 0, 0, ...UNWRITTEN],
+      preTokenBalances: [],
+      replacementBlockhash: null,
+      returnData: null,
+      unitsConsumed: 15_462,
+    },
+  };
+}
+
+function failedReply(): ReplyJson {
+  return {
+    context: { apiVersion: "4.5.0", slot: 534_571_913 },
+    value: {
+      accounts: [null, null, null],
+      err: { InstructionError: [3, { Custom: 1 }] },
+      fee: 5100,
+      innerInstructions: null,
+      loadedAccountsDataSize: 214_279,
+      loadedAddresses: { readonly: [], writable: [] },
+      logs: [...FAILED_LOGS],
+      postBalances: [4_999_994_900, 0, 0, ...UNWRITTEN],
+      postTokenBalances: [],
+      preBalances: [5_000_000_000, 0, 0, ...UNWRITTEN],
+      preTokenBalances: [],
+      replacementBlockhash: null,
+      returnData: null,
+      unitsConsumed: 15_462,
+    },
+  };
+}
+
+function droppedReply(): ReplyJson {
+  return {
+    context: { apiVersion: "4.5.0", slot: 534_571_921 },
+    value: {
+      accounts: [null, null, null],
+      err: "BlockhashNotFound",
+      fee: null,
+      innerInstructions: null,
+      loadedAccountsDataSize: 0,
+      loadedAddresses: { readonly: [], writable: [] },
+      logs: [],
+      postBalances: [5_000_000_000, 0, 0, ...UNWRITTEN],
+      postTokenBalances: [],
+      preBalances: [5_000_000_000, 0, 0, ...UNWRITTEN],
+      preTokenBalances: [],
+      replacementBlockhash: null,
+      returnData: null,
+      unitsConsumed: 0,
+    },
+  };
+}
+
+/** Synthetic: a System transfer of 1,000,000 lamports from PAYER to RECIPIENT. The fee is 5,000. */
+function transferReply(): ReplyJson {
+  return {
+    context: { apiVersion: "4.5.0", slot: 1_000 },
+    value: {
+      accounts: [account(4_998_995_000, SYSTEM, 0), account(1_000_000, SYSTEM, 0)],
+      err: null,
+      fee: 5_000,
+      innerInstructions: null,
+      loadedAccountsDataSize: 0,
+      loadedAddresses: { readonly: [], writable: [] },
+      logs: ["Program 11111111111111111111111111111111 invoke [1]", "Program 11111111111111111111111111111111 success"],
+      postBalances: [4_998_995_000, 1_000_000, 1],
+      postTokenBalances: [],
+      preBalances: [5_000_000_000, 0, 1],
+      preTokenBalances: [],
+      replacementBlockhash: null,
+      returnData: null,
+      unitsConsumed: 150,
+    },
+  };
+}
+
+/** The recorded message's instructions; only the transfer's data differs between runs. */
+function recordedMessage(transferHex: string): TopLevelInstruction[] {
+  return [
+    { programId: COMPUTE_BUDGET, data: fromHex("02a0860100") }, // SetComputeUnitLimit 100,000
+    { programId: COMPUTE_BUDGET, data: fromHex("03e803000000000000") }, // SetComputeUnitPrice 1,000
+    { programId: ATA, data: fromHex("01") }, // CreateIdempotent
+    { programId: SYSTEM, data: fromHex(transferHex) }, // Transfer
+  ];
+}
+const SUCCEEDED_MESSAGE = recordedMessage("0200000040420f0000000000");
+const FAILED_MESSAGE = recordedMessage("020000000010a5d4e8000000");
+const TRANSFER: TopLevelInstruction = { programId: SYSTEM, data: fromHex("0200000040420f0000000000") };
+
+/** The reply with some value fields replaced. An undefined field stays, as undefined. */
+function changed(reply: ReplyJson, fields: Record<string, unknown>): unknown {
+  return { ...reply, value: { ...reply.value, ...fields } };
+}
+
+/** The reply without the named value fields. */
+function without(reply: ReplyJson, ...names: string[]): unknown {
+  const value: Record<string, unknown> = { ...reply.value };
+  for (const name of names) delete value[name];
+  return { ...reply, value };
+}
+
+function read(reply: unknown, change: Partial<SimulationReadInput> = {}): SimulationDryRun {
+  return readSimulationDryRun({
+    reply, payer: PAYER, instructions: SUCCEEDED_MESSAGE, programs: PLAN, accounts: REQUESTED, ...change,
+  });
+}
+
+function evidence(text: string): DryRunReason {
+  return { stop: { id: "S2", stopClass: "evidence" }, text };
+}
+
+function boundary(program: string): DryRunReason {
+  return { stop: { id: "S2", stopClass: "boundary" }, text: "unknown program invoked: " + program };
+}
+
+function flag(text: string): DryRunReason {
+  return { stop: null, text };
+}
+
+function payerDelta(deltaLamports: bigint | null, feeLamports: bigint | null): SimulatedPayerDelta {
+  return { address: PAYER, deltaLamports, feeLamports, label: "simulated, not proof" };
+}
+
+function invoked(program: string, depth: number): string {
+  return "Program " + program + " invoke [" + depth + "]";
+}
+
+function closed(program: string): string {
+  return "Program " + program + " success";
+}
+
+const SUCCEEDED_RECORD: SimulationDryRun = {
+  evidence: "simulated, not proof",
+  disposition: "succeeded",
+  contextSlot: 534_571_908,
+  outcome: "succeeded",
+  error: null,
+  programs: [COMPUTE_BUDGET, ATA, TOKEN, SYSTEM],
+  unadmittedPrograms: [],
+  computeUnits: { consumed: 15_462, limit: 100_000, aboveLimit: false },
+  payer: payerDelta(-1_759_575n, 5_100n),
+  accounts: [
+    { address: PAYER, exists: true, lamports: 4_998_240_425n, owner: SYSTEM, executable: false },
+    { address: ATA_ACCOUNT, exists: true, lamports: 754_475n, owner: TOKEN, executable: false },
+    { address: RECIPIENT, exists: true, lamports: 1_000_000n, owner: SYSTEM, executable: false },
+  ],
+  reasons: [],
+};
+
+const FAILED_RECORD: SimulationDryRun = {
+  evidence: "simulated, not proof",
+  disposition: "failed",
+  contextSlot: 534_571_913,
+  outcome: "failed",
+  error: { name: "InstructionError", instruction: 3, program: SYSTEM, detail: "Custom", customCode: 1 },
+  programs: [COMPUTE_BUDGET, ATA, TOKEN, SYSTEM],
+  unadmittedPrograms: [],
+  computeUnits: { consumed: 15_462, limit: 100_000, aboveLimit: false },
+  payer: payerDelta(-5_100n, 5_100n),
+  accounts: null,
+  reasons: [],
+};
+
+const DROPPED_RECORD: SimulationDryRun = {
+  evidence: "simulated, not proof",
+  disposition: "stop",
+  contextSlot: 534_571_921,
+  outcome: "failed",
+  error: { name: "BlockhashNotFound", instruction: null, program: null, detail: null, customCode: null },
+  programs: null,
+  unadmittedPrograms: null,
+  computeUnits: { consumed: 0, limit: 100_000, aboveLimit: false },
+  payer: payerDelta(0n, null),
+  accounts: null,
+  reasons: [evidence(LOGS_EMPTY)],
+};
+
+/** A damaged trace: no program list, and a stop. */
+function cutRecord(record: SimulationDryRun, reasons: DryRunReason[]): SimulationDryRun {
+  return { ...record, disposition: "stop", programs: null, unadmittedPrograms: null, reasons };
+}
+
+test("recorded success: programs, units and payer delta, all simulated", () => {
+  const record = read(succeededReply());
+  assert.deepEqual(record, SUCCEEDED_RECORD);
+  // The same delta, worked out from the message and the reply.
+  const baseFee = 5_000n; // one signature.
+  const priorityFee = (1_000n * 100_000n + 999_999n) / 1_000_000n; // price times limit, rounded up.
+  const newAccount = 754_475n; // the new token account's lamports, from the reply.
+  assert.equal(record.payer.feeLamports, baseFee + priorityFee);
+  assert.equal(record.payer.deltaLamports, -(baseFee + priorityFee + newAccount + 1_000_000n));
+  assert.equal(record.payer.label, SIMULATED_NOT_PROOF);
+  assert.equal(SIMULATED_NOT_PROOF, "simulated, not proof");
+});
+
+test("recorded program error: the failing instruction and program are named", () => {
+  const record = read(failedReply(), { instructions: FAILED_MESSAGE });
+  assert.deepEqual(record, FAILED_RECORD);
+  // A failed run keeps only its fee.
+  assert.equal(record.payer.deltaLamports, -5_100n);
+});
+
+test("recorded dropped run: empty logs leave programs unknown, a stop", () => {
+  assert.deepEqual(read(droppedReply()), DROPPED_RECORD);
+});
+
+test("truncated logs stop (S2 evidence), wherever the marker sits", () => {
+  for (let cut = 0; cut <= SUCCEEDED_LOGS.length; cut += 1) {
+    const logs = [...SUCCEEDED_LOGS.slice(0, cut), "Log truncated"];
+    assert.deepEqual(read(changed(succeededReply(), { logs })), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED)]),
+      "cut at " + cut);
+  }
+  const inside = [...SUCCEEDED_LOGS.slice(0, 10), "Log truncated", ...SUCCEEDED_LOGS.slice(10)];
+  assert.deepEqual(read(changed(succeededReply(), { logs: inside })).reasons, [evidence(LOGS_TRUNCATED)]);
+  const failed = read(changed(failedReply(), { logs: [...FAILED_LOGS.slice(0, 22), "Log truncated"] }),
+    { instructions: FAILED_MESSAGE });
+  assert.deepEqual(failed, cutRecord(FAILED_RECORD, [evidence(LOGS_TRUNCATED)]));
+});
+
+test("a truncated trace cannot hide an outside program it names", () => {
+  const plan = PLAN.filter((program) => program !== TOKEN);
+  // This cut falls inside the first Token CPI.
+  const inside = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 8), "Log truncated"] }),
+    { programs: plan });
+  assert.deepEqual(inside, cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED), boundary(TOKEN)]));
+  // A cut before that CPI names no outside program.
+  const before = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"] }),
+    { programs: plan });
+  assert.deepEqual(before.reasons, [evidence(LOGS_TRUNCATED)]);
+  // A badly nested trace is checked the same way.
+  const nested = read(changed(succeededReply(), { logs: SUCCEEDED_LOGS.filter((_, at) => at !== 0) }),
+    { programs: plan });
+  assert.deepEqual(nested.reasons, [evidence(LOGS_INCOMPLETE), boundary(TOKEN)]);
+  assert.equal(nested.unadmittedPrograms, null);
+});
+
+test("every silent cut of the recorded logs stops, never succeeds", () => {
+  const runs: Array<[string, () => ReplyJson, TopLevelInstruction[]]> = [
+    ["succeeded", succeededReply, SUCCEEDED_MESSAGE],
+    ["failed", failedReply, FAILED_MESSAGE],
+  ];
+  for (const [name, reply, instructions] of runs) {
+    const lines = reply().value.logs;
+    for (let cut = 0; cut < lines.length; cut += 1) {
+      const record = read(changed(reply(), { logs: lines.slice(0, cut) }), { instructions });
+      const text = cut === 0 ? LOGS_EMPTY : BETWEEN_INSTRUCTIONS.includes(cut) ? LOGS_OTHER_MESSAGE : LOGS_INCOMPLETE;
+      assert.deepEqual(record.reasons, [evidence(text)], name + " cut at " + cut);
+      assert.equal(record.disposition, "stop");
+      assert.equal(record.programs, null);
+    }
+  }
+});
+
+test("dropping an invoke or close line stops; other lines change nothing", () => {
+  const structural = /^Program \S+ (?:invoke \[\d\]|success)$/;
+  let stops = 0;
+  for (let at = 0; at < SUCCEEDED_LOGS.length; at += 1) {
+    const record = read(changed(succeededReply(), { logs: SUCCEEDED_LOGS.filter((_, index) => index !== at) }));
+    if (structural.test(SUCCEEDED_LOGS[at]!)) {
+      stops += 1;
+      assert.deepEqual(record, cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_INCOMPLETE)]), "line " + at);
+    } else {
+      assert.deepEqual(record, SUCCEEDED_RECORD, "line " + at);
+    }
+  }
+  assert.equal(stops, 16);
+});
+
+test("an unknown CPI program is named and stops (S2 boundary)", () => {
+  const plan = PLAN.filter((program) => program !== TOKEN);
+  // No top-level instruction names Token: it runs only through CPI.
+  assert.ok(SUCCEEDED_MESSAGE.every((instruction) => instruction.programId !== TOKEN));
+  const record = read(succeededReply(), { programs: plan });
+  assert.deepEqual(record, {
+    ...SUCCEEDED_RECORD, disposition: "stop", unadmittedPrograms: [TOKEN], reasons: [boundary(TOKEN)],
+  });
+  const failed = read(failedReply(), { instructions: FAILED_MESSAGE, programs: plan });
+  assert.deepEqual(failed, {
+    ...FAILED_RECORD, disposition: "stop", unadmittedPrograms: [TOKEN], reasons: [boundary(TOKEN)],
+  });
+});
+
+test("deeper unknown CPI programs are named once, in first-invoked order", () => {
+  const logs = [...SUCCEEDED_LOGS];
+  // Spliced from the end, so earlier line numbers stay put.
+  logs.splice(19, 0, invoked(MEMO, 2), closed(MEMO));
+  logs.splice(16, 0, invoked(METADATA, 2), closed(METADATA));
+  logs.splice(7, 0, invoked(MEMO, 3), "Program log: Memo (len 2)", closed(MEMO));
+  const record = read(changed(succeededReply(), { logs }));
+  assert.deepEqual(record, {
+    ...SUCCEEDED_RECORD,
+    disposition: "stop",
+    programs: [COMPUTE_BUDGET, ATA, TOKEN, MEMO, SYSTEM, METADATA],
+    unadmittedPrograms: [MEMO, METADATA],
+    reasons: [boundary(MEMO), boundary(METADATA)],
+  });
+  // Admitted, the same trace is clean.
+  const admitted = read(changed(succeededReply(), { logs }), { programs: [...PLAN, MEMO, METADATA] });
+  assert.equal(admitted.disposition, "succeeded");
+  assert.deepEqual(admitted.unadmittedPrograms, []);
+});
+
+test("a missing or unreadable context slot gives disposition unknown", () => {
+  const expected = { ...SUCCEEDED_RECORD, contextSlot: null, disposition: "unknown", reasons: [flag(NO_SLOT)] };
+  const value = succeededReply().value;
+  const replies: Array<[string, unknown]> = [
+    ["no context", { value }],
+    ["context null", { context: null, value }],
+    ["no slot", { context: { apiVersion: "4.5.0" }, value }],
+    ["slot as text", { context: { slot: "534571908" }, value }],
+    ["negative slot", { context: { slot: -1 }, value }],
+    ["fractional slot", { context: { slot: 1.5 }, value }],
+    ["slot past 2^53 - 1", { context: { slot: 2 ** 53 }, value }],
+  ];
+  for (const [label, reply] of replies) assert.deepEqual(read(reply), expected, label);
+  // A slot of 0 is still a slot.
+  assert.equal(read({ context: { slot: 0 }, value }).contextSlot, 0);
+});
+
+test("units above the message's compute-unit limit are flagged", () => {
+  const above = read(changed(succeededReply(), { unitsConsumed: 100_001 }));
+  assert.deepEqual(above, {
+    ...SUCCEEDED_RECORD,
+    disposition: "unknown",
+    computeUnits: { consumed: 100_001, limit: 100_000, aboveLimit: true },
+    reasons: [flag(UNITS_ABOVE_LIMIT)],
+  });
+  const atLimit = read(changed(succeededReply(), { unitsConsumed: 100_000 }));
+  assert.deepEqual(atLimit, { ...SUCCEEDED_RECORD, computeUnits: { consumed: 100_000, limit: 100_000, aboveLimit: false } });
+  for (const unitsConsumed of [undefined, null, -1, 1.5, "15462", 2 ** 53]) {
+    const record = read(changed(succeededReply(), { unitsConsumed }));
+    assert.deepEqual(record, {
+      ...SUCCEEDED_RECORD,
+      disposition: "unknown",
+      computeUnits: { consumed: null, limit: 100_000, aboveLimit: null },
+      reasons: [flag(UNITS_UNREADABLE)],
+    }, String(unitsConsumed));
+  }
+});
+
+test("without a limit instruction the default limit applies", () => {
+  const input = { instructions: [TRANSFER], accounts: [PAYER, RECIPIENT] };
+  // One builtin instruction: 3,000 units.
+  const within = read(transferReply(), input);
+  assert.deepEqual(within.computeUnits, { consumed: 150, limit: 3_000, aboveLimit: false });
+  assert.equal(within.disposition, "succeeded");
+  assert.deepEqual(within.programs, [SYSTEM]);
+  assert.deepEqual(within.payer, payerDelta(-1_005_000n, 5_000n));
+  const above = read(changed(transferReply(), { unitsConsumed: 3_001 }), input);
+  assert.deepEqual(above.computeUnits, { consumed: 3_001, limit: 3_000, aboveLimit: true });
+  assert.deepEqual(above.reasons, [flag(UNITS_ABOVE_LIMIT)]);
+  assert.equal(above.disposition, "unknown");
+});
+
+test("a refused or unread compute budget leaves the limit unknown", () => {
+  const limit = SUCCEEDED_MESSAGE[0]!;
+  // Each message below logs one more Compute Budget instruction.
+  const logs = [invoked(COMPUTE_BUDGET, 1), closed(COMPUTE_BUDGET), ...SUCCEEDED_LOGS];
+  const messages: Array<[string, TopLevelInstruction[]]> = [
+    ["a second limit instruction", [limit, ...SUCCEEDED_MESSAGE]],
+    ["an unknown budget instruction", [{ programId: COMPUTE_BUDGET, data: fromHex("09") }, ...SUCCEEDED_MESSAGE]],
+  ];
+  for (const [label, instructions] of messages) {
+    const record = read(changed(succeededReply(), { logs }), { instructions });
+    assert.deepEqual(record, {
+      ...SUCCEEDED_RECORD,
+      disposition: "unknown",
+      computeUnits: { consumed: 15_462, limit: null, aboveLimit: null },
+      reasons: [flag(LIMIT_UNKNOWN)],
+    }, label);
+  }
+  // The default limit for stake depends on whether stake has migrated. The caller did not say.
+  const stake = read(changed(transferReply(), { logs: [invoked(STAKE, 1), closed(STAKE)] }), {
+    instructions: [{ programId: STAKE, data: fromHex("02000000") }], programs: [...PLAN, STAKE], accounts: [PAYER, RECIPIENT],
+  });
+  assert.deepEqual(stake.computeUnits, { consumed: 150, limit: null, aboveLimit: null });
+  assert.deepEqual(stake.reasons, [flag(LIMIT_UNKNOWN)]);
+  // With no simulation value, the unknown limit is still reported.
+  const empty = read({ context: { slot: 1 }, value: null }, { instructions: messages[0]![1] });
+  assert.deepEqual(empty.reasons, [flag(NO_VALUE), evidence(LOGS_UNAVAILABLE), flag(LIMIT_UNKNOWN)]);
+});
+
+test("the payer delta needs readable balances that sum to the fee", () => {
+  const unreadable: Array<[string, Record<string, unknown>]> = [
+    ["no pre balances", { preBalances: undefined }],
+    ["post balances null", { postBalances: null }],
+    ["empty lists", { preBalances: [], postBalances: [] }],
+    ["lists of unequal length", { postBalances: [4_998_240_425, 754_475, 1_000_000] }],
+    ["a balance past 2^53 - 1", { preBalances: [2 ** 53, 0, 0, ...UNWRITTEN] }],
+    ["a negative balance", { postBalances: [-1, 754_475, 1_000_000, ...UNWRITTEN] }],
+    ["a balance as text", { preBalances: ["5000000000", 0, 0, ...UNWRITTEN] }],
+  ];
+  for (const [label, fields] of unreadable) {
+    assert.deepEqual(read(changed(succeededReply(), fields)), {
+      ...SUCCEEDED_RECORD, disposition: "unknown", payer: payerDelta(null, 5_100n), reasons: [flag(BALANCES_UNREADABLE)],
+    }, label);
+  }
+  const notConserved: Array<[string, ReplyJson]> = [];
+  const extra = succeededReply();
+  extra.value.postBalances[2]! += 1;
+  notConserved.push(["a lamport from nowhere", extra]);
+  const fee = succeededReply();
+  fee.value.fee = 5_000;
+  notConserved.push(["a fee the balances do not show", fee]);
+  for (const [label, reply] of notConserved) {
+    const record = read(reply);
+    assert.equal(record.payer.deltaLamports, null, label);
+    assert.deepEqual(record.reasons, [flag(NOT_CONSERVED)], label);
+    assert.equal(record.disposition, "unknown", label);
+  }
+});
+
+test("a fee must be readable; an executed run must report one", () => {
+  for (const fee of ["5100", -1, 1.5, 2 ** 53, true]) {
+    assert.deepEqual(read(changed(succeededReply(), { fee })), {
+      ...SUCCEEDED_RECORD, disposition: "unknown", payer: payerDelta(null, null), reasons: [flag(FEE_UNREADABLE)],
+    }, String(fee));
+  }
+  for (const reply of [changed(succeededReply(), { fee: null }), without(succeededReply(), "fee")]) {
+    assert.deepEqual(read(reply), {
+      ...SUCCEEDED_RECORD, disposition: "unknown", payer: payerDelta(null, null), reasons: [flag(NO_FEE)],
+    });
+  }
+  const failed = read(changed(failedReply(), { fee: null }), { instructions: FAILED_MESSAGE });
+  assert.deepEqual(failed, { ...FAILED_RECORD, disposition: "unknown", payer: payerDelta(null, null), reasons: [flag(NO_FEE)] });
+});
+
+test("a run that never executed may charge a fee, never more", () => {
+  // Fees only: the fee is charged, nothing runs, and the logs are empty.
+  const feesOnly = droppedReply();
+  feesOnly.value.err = "ProgramAccountNotFound";
+  feesOnly.value.fee = 5_000;
+  feesOnly.value.postBalances[0] = 4_999_995_000;
+  assert.deepEqual(read(feesOnly), {
+    ...DROPPED_RECORD,
+    error: { name: "ProgramAccountNotFound", instruction: null, program: null, detail: null, customCode: null },
+    payer: payerDelta(-5_000n, 5_000n),
+  });
+  // A dropped run reports no fee, so any debit breaks conservation.
+  const debited = droppedReply();
+  debited.value.postBalances[0] = 4_999_995_000;
+  const record = read(debited);
+  assert.deepEqual(record.payer, payerDelta(null, null));
+  assert.deepEqual(record.reasons, [evidence(LOGS_EMPTY), flag(NOT_CONSERVED)]);
+});
+
+test("the payer's reported account must agree with its post balance", () => {
+  const lower = succeededReply();
+  lower.value.accounts![0]!.lamports -= 1;
+  const absent = succeededReply();
+  absent.value.accounts![0] = null;
+  for (const [label, reply] of [["one lamport less", lower], ["no account", absent]] as const) {
+    const record = read(reply);
+    assert.equal(record.payer.deltaLamports, null, label);
+    assert.deepEqual(record.reasons, [flag(PAYER_MISMATCH)], label);
+    assert.equal(record.disposition, "unknown", label);
+  }
+  // One lamport moved from the payer to the recipient. The sum holds; the cross-check does not.
+  const moved = succeededReply();
+  moved.value.postBalances[0]! -= 1;
+  moved.value.postBalances[2]! += 1;
+  assert.deepEqual(read(moved).reasons, [flag(PAYER_MISMATCH)]);
+  // With the payer not requested, the balances alone give the delta.
+  const unrequested = succeededReply();
+  unrequested.value.accounts = unrequested.value.accounts!.slice(1);
+  const record = read(unrequested, { accounts: [ATA_ACCOUNT, RECIPIENT] });
+  assert.deepEqual(record, { ...SUCCEEDED_RECORD, accounts: SUCCEEDED_RECORD.accounts!.slice(1) });
+});
+
+test("errors map to a name, the instruction, its program and code", () => {
+  const failing = (cause: unknown): unknown => ({ InstructionError: [3, cause] });
+  const named = (detail: string, customCode: number | null): SimulationError =>
+    ({ name: "InstructionError", instruction: 3, program: SYSTEM, detail, customCode });
+  const cases: Array<[unknown, SimulationError]> = [
+    [failing({ Custom: 0 }), named("Custom", 0)],
+    [failing({ Custom: 0xffff_ffff }), named("Custom", 0xffff_ffff)],
+    [failing("InsufficientFunds"), named("InsufficientFunds", null)],
+    [failing({ BorshIoError: "Unknown" }), named("BorshIoError", null)],
+  ];
+  for (const [err, error] of cases) {
+    assert.deepEqual(read(changed(failedReply(), { err }), { instructions: FAILED_MESSAGE }), { ...FAILED_RECORD, error },
+      JSON.stringify(err));
+  }
+  // A transaction error after every instruction ran: success logs, and only the fee moved.
+  const afterRun = succeededReply();
+  afterRun.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  afterRun.value.accounts = [null, null, null];
+  afterRun.value.postBalances = [4_999_994_900, 0, 0, ...UNWRITTEN];
+  assert.deepEqual(read(afterRun), {
+    ...FAILED_RECORD,
+    contextSlot: 534_571_908,
+    error: { name: "InsufficientFundsForRent", instruction: null, program: null, detail: null, customCode: null },
+  });
+});
+
+test("an unreadable error leaves the outcome unknown, never succeeded", () => {
+  const unreadable: unknown[] = [
+    5, true, [], {}, { A: 1, B: 2 }, "not a name", "InstructionError", { lower: 1 },
+    { InstructionError: 3 }, { InstructionError: [3] }, { InstructionError: [-1, "X"] }, { InstructionError: [1.5, "X"] },
+    { InstructionError: [3, "Custom"] }, { InstructionError: [3, { Custom: -1 }] }, { InstructionError: [3, { Custom: 1.5 }] },
+    { InstructionError: [3, { Custom: 0x1_0000_0000 }] }, { InstructionError: [3, { Custom: "1" }] },
+    { InstructionError: [3, {}] }, { InstructionError: [3, "lower"] }, { InstructionError: [3, { Custom: 1 }], Extra: 1 },
+  ];
+  const unknownRecord = (text: string): SimulationDryRun =>
+    ({ ...FAILED_RECORD, disposition: "unknown", outcome: "unknown", error: null, reasons: [flag(text)] });
+  for (const err of unreadable) {
+    assert.deepEqual(read(changed(failedReply(), { err }), { instructions: FAILED_MESSAGE }), unknownRecord(ERR_UNREADABLE),
+      JSON.stringify(err));
+  }
+  const pastEnd = read(changed(failedReply(), { err: { InstructionError: [4, { Custom: 1 }] } }), { instructions: FAILED_MESSAGE });
+  assert.deepEqual(pastEnd, unknownRecord(ERR_INSTRUCTION));
+  for (const reply of [without(failedReply(), "err"), changed(failedReply(), { err: undefined })]) {
+    assert.deepEqual(read(reply, { instructions: FAILED_MESSAGE }), unknownRecord(NO_ERR));
+  }
+});
+
+test("logs that contradict the reported error stop (S2 evidence)", () => {
+  const stopped = (record: SimulationDryRun): DryRunReason[] => {
+    assert.equal(record.disposition, "stop");
+    assert.equal(record.programs, null);
+    return record.reasons;
+  };
+  // Failure logs under err null. The failed run's null accounts contradict the payer's balance too.
+  assert.deepEqual(stopped(read(changed(failedReply(), { err: null }), { instructions: FAILED_MESSAGE })),
+    [evidence(LOGS_OTHER_MESSAGE), flag(PAYER_MISMATCH)]);
+  // Success logs under an instruction error.
+  assert.deepEqual(stopped(read(changed(succeededReply(), { err: { InstructionError: [3, { Custom: 1 }] } }))),
+    [evidence(LOGS_OTHER_MESSAGE)]);
+  // The error names an earlier instruction than the logs show failing.
+  assert.deepEqual(stopped(read(changed(failedReply(), { err: { InstructionError: [2, { Custom: 1 }] } }),
+    { instructions: FAILED_MESSAGE })), [evidence(LOGS_OTHER_MESSAGE)]);
+  // A transaction error with logs comes after every instruction ran. None may fail.
+  const afterRun = { InsufficientFundsForRent: { account_index: 2 } };
+  assert.deepEqual(stopped(read(changed(failedReply(), { err: afterRun }), { instructions: FAILED_MESSAGE })),
+    [evidence(LOGS_OTHER_MESSAGE)]);
+});
+
+test("logs from another message stop, even when well nested", () => {
+  const reordered = [SUCCEEDED_MESSAGE[2]!, SUCCEEDED_MESSAGE[0]!, SUCCEEDED_MESSAGE[1]!, SUCCEEDED_MESSAGE[3]!];
+  const shorter = SUCCEEDED_MESSAGE.slice(0, 3);
+  for (const instructions of [reordered, shorter]) {
+    assert.deepEqual(read(succeededReply(), { instructions }), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_OTHER_MESSAGE)]));
+  }
+});
+
+test("unavailable, unreadable or badly nested logs stop (S2 evidence)", () => {
+  const replaced = (at: number, line: string): string[] => SUCCEEDED_LOGS.map((old, index) => (index === at ? line : old));
+  const cases: Array<[string, unknown, string]> = [
+    ["logs null", null, LOGS_UNAVAILABLE],
+    ["logs as one text", SUCCEEDED_LOGS.join("\n"), LOGS_UNAVAILABLE],
+    ["a line that is not text", [...SUCCEEDED_LOGS.slice(0, 4), 7, ...SUCCEEDED_LOGS.slice(4)], LOGS_UNREADABLE],
+    ["a program of 33 bytes", replaced(0, invoked("1".repeat(33), 1)), LOGS_UNREADABLE],
+    ["a depth that skips a level", replaced(6, invoked(TOKEN, 3)), LOGS_INCOMPLETE],
+    ["a close for another program", replaced(9, closed(SYSTEM)), LOGS_INCOMPLETE],
+    ["no invoke line at all", ["Program log: CreateIdempotent"], LOGS_NO_PROGRAM],
+  ];
+  for (const [label, logs, text] of cases) {
+    assert.deepEqual(read(changed(succeededReply(), { logs })), cutRecord(SUCCEEDED_RECORD, [evidence(text)]), label);
+  }
+  assert.deepEqual(read(without(succeededReply(), "logs")), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_UNAVAILABLE)]));
+});
+
+test("a top-level precompile logs nothing and is not named", () => {
+  const precompile: TopLevelInstruction = { programId: ED25519, data: fromHex("0000") }; // synthetic
+  const accounts = [PAYER, RECIPIENT];
+  const record = read(transferReply(), { instructions: [precompile, TRANSFER], accounts });
+  // The plan does not admit Ed25519. Top-level programs are checkMessage's check, before signing.
+  assert.equal(record.disposition, "succeeded");
+  assert.deepEqual(record.programs, [SYSTEM]);
+  assert.deepEqual(record.reasons, []);
+  // Two builtins at 3,000 units each.
+  assert.equal(record.computeUnits.limit, 6_000);
+  // A precompile fails after the transfer. Only the transfer logs, and only the fee moves.
+  const failed = transferReply();
+  failed.value.err = { InstructionError: [1, { Custom: 2 }] };
+  failed.value.accounts = [null, null];
+  failed.value.postBalances = [4_999_995_000, 0, 1];
+  const failedRecord = read(failed, { instructions: [TRANSFER, precompile], accounts });
+  assert.equal(failedRecord.disposition, "failed");
+  assert.deepEqual(failedRecord.error, { name: "InstructionError", instruction: 1, program: ED25519, detail: "Custom", customCode: 2 });
+  assert.deepEqual(failedRecord.programs, [SYSTEM]);
+  assert.deepEqual(failedRecord.payer, payerDelta(-5_000n, 5_000n));
+  // A trace showing the precompile running is not from this runtime.
+  // It still names the precompile, which the plan does not admit.
+  const logged = changed(transferReply(), { logs: [invoked(ED25519, 1), closed(ED25519), ...transferReply().value.logs] });
+  assert.deepEqual(read(logged, { instructions: [precompile, TRANSFER], accounts }).reasons,
+    [evidence(LOGS_OTHER_MESSAGE), boundary(ED25519)]);
+  const admitted = read(logged, { instructions: [precompile, TRANSFER], accounts, programs: [...PLAN, ED25519] });
+  assert.deepEqual(admitted.reasons, [evidence(LOGS_OTHER_MESSAGE)]);
+});
+
+test("post-simulation accounts: unreadable, absent or not requested", () => {
+  const good = succeededReply().value.accounts!;
+  const unreadable: Array<[string, unknown]> = [
+    ["not reported", undefined],
+    ["null", null],
+    ["one entry short", good.slice(1)],
+    ["lamports as text", [good[0], { ...good[1], lamports: "754475" }, good[2]]],
+    ["an owner that is not an address", [good[0], { ...good[1], owner: "Token" }, good[2]]],
+    ["executable as text", [good[0], good[1], { ...good[2], executable: "false" }]],
+    ["an entry that is a list", [good[0], [], good[2]]],
+  ];
+  for (const [label, accounts] of unreadable) {
+    // The balances still give the payer delta.
+    assert.deepEqual(read(changed(succeededReply(), { accounts })), {
+      ...SUCCEEDED_RECORD, disposition: "unknown", accounts: null, reasons: [flag(ACCOUNTS_UNREADABLE)],
+    }, label);
+  }
+  // A requested address with no account after the run.
+  const absent = read(changed(succeededReply(), { accounts: [...good, null] }), { accounts: [...REQUESTED, MEMO] });
+  assert.deepEqual(absent, { ...SUCCEEDED_RECORD, accounts: [...SUCCEEDED_RECORD.accounts!, { address: MEMO, exists: false }] });
+  // Nothing requested: Agave sends null, and the record lists none.
+  assert.deepEqual(read(changed(succeededReply(), { accounts: null }), { accounts: [] }), { ...SUCCEEDED_RECORD, accounts: [] });
+  // A failed run maps no accounts, whatever the reply holds.
+  assert.equal(read(changed(failedReply(), { accounts: good }), { instructions: FAILED_MESSAGE }).accounts, null);
+});
+
+test("a replaced blockhash means the node simulated another message", () => {
+  const replaced = changed(succeededReply(), { replacementBlockhash: { blockhash: "stand-in", lastValidBlockHeight: 1 } });
+  assert.deepEqual(read(replaced), { ...SUCCEEDED_RECORD, disposition: "unknown", reasons: [flag(REPLACED_BLOCKHASH)] });
+  assert.deepEqual(read(without(succeededReply(), "replacementBlockhash")), SUCCEEDED_RECORD);
+});
+
+test("malformed caller input throws; a malformed reply never does", () => {
+  const good: SimulationReadInput = {
+    reply: succeededReply(), payer: PAYER, instructions: SUCCEEDED_MESSAGE, programs: PLAN, accounts: REQUESTED,
+  };
+  const cases: Array<[string, Record<string, unknown>, typeof TypeError | typeof RangeError]> = [
+    ["payer not an address", { payer: "wallet" }, TypeError],
+    ["payer of 33 bytes", { payer: "1".repeat(33) }, TypeError],
+    ["programs not a list", { programs: SYSTEM }, TypeError],
+    ["no programs", { programs: [] }, TypeError],
+    ["program twice", { programs: [SYSTEM, SYSTEM] }, RangeError],
+    ["program not an address", { programs: ["System"] }, TypeError],
+    ["accounts not a list", { accounts: null }, TypeError],
+    ["account twice", { accounts: [PAYER, PAYER] }, RangeError],
+    ["instructions not a list", { instructions: null }, TypeError],
+    ["instruction not an object", { instructions: [null] }, TypeError],
+    ["instruction data as numbers", { instructions: [{ programId: SYSTEM, data: [2, 0, 0, 0] }] }, TypeError],
+    ["instruction program not an address", { instructions: [{ programId: "System", data: new Uint8Array(1) }] }, TypeError],
+  ];
+  for (const [label, change, kind] of cases) {
+    assert.throws(() => readSimulationDryRun({ ...good, ...change } as SimulationReadInput), kind, label);
+  }
+  assert.throws(() => readSimulationDryRun(null as unknown as SimulationReadInput), TypeError);
+  assert.deepEqual(readSimulationDryRun(good), SUCCEEDED_RECORD);
+
+  const noReply: SimulationDryRun = {
+    evidence: "simulated, not proof",
+    disposition: "stop",
+    contextSlot: null,
+    outcome: "unknown",
+    error: null,
+    programs: null,
+    unadmittedPrograms: null,
+    computeUnits: { consumed: null, limit: 100_000, aboveLimit: null },
+    payer: payerDelta(null, null),
+    accounts: null,
+    reasons: [flag(NO_SLOT), flag(NO_VALUE), evidence(LOGS_UNAVAILABLE)],
+  };
+  for (const reply of [undefined, null, 0, "reply", [], {}, { value: [] }, { value: "value" }]) {
+    assert.deepEqual(read(reply), noReply, JSON.stringify(reply));
+  }
+  assert.deepEqual(read({ context: { slot: 7 }, value: null }), {
+    ...noReply, contextSlot: 7, reasons: [flag(NO_VALUE), evidence(LOGS_UNAVAILABLE)],
+  });
+});
+
+test("the reply is copied once, as plain data", () => {
+  let reads = 0;
+  const value = succeededReply().value;
+  const reply = {
+    context: { slot: 534_571_908 },
+    get value(): unknown {
+      reads += 1;
+      return reads === 1 ? value : null;
+    },
+  };
+  assert.deepEqual(read(reply), SUCCEEDED_RECORD);
+  assert.equal(reads, 1);
+  // A proxy or a function cannot be copied, so nothing in it is read.
+  let traps = 0;
+  const proxy = new Proxy(succeededReply(), { get: (target, name, receiver) => {
+    traps += 1;
+    return Reflect.get(target, name, receiver) as unknown;
+  } });
+  assert.equal(read(proxy).disposition, "stop");
+  assert.equal(read(proxy).contextSlot, null);
+  assert.equal(traps, 0);
+  assert.equal(read({ ...succeededReply(), hook: () => 1 }).disposition, "stop");
+  // The caller's reply is left as it was.
+  const kept = succeededReply();
+  read(kept);
+  assert.deepEqual(kept, succeededReply());
+});
+
+test("the dry-run config is exact, frozen and copied", () => {
+  const addresses = [...REQUESTED];
+  const config = simulationReadConfig(addresses);
+  assert.deepEqual(config, RECORDED_CONFIG);
+  assert.ok(Object.isFrozen(config));
+  assert.ok(Object.isFrozen(config.accounts));
+  assert.ok(Object.isFrozen(config.accounts.addresses));
+  addresses.push(SYSTEM);
+  assert.deepEqual(config.accounts.addresses, REQUESTED);
+  assert.deepEqual(simulationReadConfig([]).accounts.addresses, []);
+  assert.throws(() => simulationReadConfig([PAYER, PAYER]), RangeError);
+  assert.throws(() => simulationReadConfig(["payer"]), TypeError);
+  assert.throws(() => simulationReadConfig(PAYER as unknown as string[]), TypeError);
+});
+
+test("the module imports no transport and calls no RPC method", async () => {
+  const sourceOf = (file: string): Promise<string> => readFile(new URL("../../src/" + file, import.meta.url), "utf8");
+  const importsOf = (source: string): string[] => [...source.matchAll(/^import [^;]*? from "([^"]+)";$/gmu)].map((found) => found[1]!);
+  const module = await sourceOf("simulation-read.ts");
+  assert.deepEqual(importsOf(module), ["./base58.js", "./compute-budget.js"]);
+  // Every module it loads, followed to the end.
+  const closure = ["simulation-read.ts"];
+  for (let at = 0; at < closure.length; at += 1) {
+    const source = await sourceOf(closure[at]!);
+    for (const pattern of [/\bfetch\b/u, /WebSocket/u, /https?:\/\//u, /process\.env/u, /\bimport\(/u, /from "node:/u,
+      /\bsend[A-Z]\w*\(/u, /"\.\/rpc\.js"/u, /\bXMLHttpRequest\b/u]) {
+      assert.doesNotMatch(source, pattern, closure[at]);
+    }
+    for (const specifier of importsOf(source)) {
+      assert.match(specifier, /^\.\/[a-z0-9-]+\.js$/u);
+      const file = specifier.slice(2, -3) + ".ts";
+      if (!closure.includes(file)) closure.push(file);
+    }
+  }
+  assert.deepEqual(closure, ["simulation-read.ts", "base58.ts", "compute-budget.ts", "bytes.ts"]);
+
+  // At run time, no network global is touched.
+  const saved = { fetch: globalThis.fetch, WebSocket: globalThis.WebSocket };
+  let calls = 0;
+  globalThis.fetch = (() => {
+    calls += 1;
+    throw new Error("no network in this test");
+  }) as typeof fetch;
+  globalThis.WebSocket = class {
+    constructor() {
+      calls += 1;
+      throw new Error("no network in this test");
+    }
+  } as unknown as typeof WebSocket;
+  try {
+    read(succeededReply());
+    read(failedReply(), { instructions: FAILED_MESSAGE });
+    read(droppedReply());
+  } finally {
+    globalThis.fetch = saved.fetch;
+    globalThis.WebSocket = saved.WebSocket;
+  }
+  assert.equal(calls, 0);
+});
