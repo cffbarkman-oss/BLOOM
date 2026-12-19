@@ -373,6 +373,9 @@ describe("signer set", () => {
     assert.doesNotThrow(() => checkLaunchLabLaunchSigners(ix, CREATOR, MINT));
     const other = buildLaunchLabInitializeV2(request({ creator: synthetic(7), mint: synthetic(8) }));
     assert.deepEqual(other.accounts.filter(meta => meta.isSigner).map(meta => meta.pubkey), [synthetic(7), synthetic(8)]);
+    // The built instruction, its account list and each meta are frozen.
+    assert.ok(Object.isFrozen(ix) && Object.isFrozen(ix.accounts));
+    assert.ok(ix.accounts.every(meta => Object.isFrozen(meta)));
   });
 
   test("the check refuses any other signer set", () => {
@@ -394,6 +397,13 @@ describe("signer set", () => {
       accounts[at("quote_mint")] = mint;
     });
     refused("signer-set-mismatch", () => checkLaunchLabLaunchSigners(swapped, CREATOR, MINT));
+    // The unsigned IDL creator role holds the pool's creator rights; it must be the signing creator.
+    const creatorRoleSwapped = tampered(accounts => { accounts[at("creator")].pubkey = synthetic(9); });
+    refused("signer-set-mismatch", () => checkLaunchLabLaunchSigners(creatorRoleSwapped, CREATOR, MINT));
+    const creatorRoleSigns = tampered(accounts => { accounts[at("creator")].isSigner = true; });
+    refused("signer-set-mismatch", () => checkLaunchLabLaunchSigners(creatorRoleSigns, CREATOR, MINT));
+    const otherProgram = { ...ix, programId: synthetic(9) };
+    refused("signer-set-mismatch", () => checkLaunchLabLaunchSigners(otherProgram, CREATOR, MINT));
     const short = { ...ix, accounts: ix.accounts.slice(0, 17) };
     refused("signer-set-mismatch", () => checkLaunchLabLaunchSigners(short, CREATOR, MINT));
     refused("signer-set-mismatch", () => checkLaunchLabLaunchSigners(ix, synthetic(9), MINT));

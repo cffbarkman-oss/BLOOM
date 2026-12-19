@@ -453,10 +453,15 @@ function argumentBytes(name: Uint8Array, symbol: Uint8Array, uri: Uint8Array, cu
 /**
  * Throws signer-set-mismatch unless the instruction's signers are exactly {creator, mint}: two distinct keys, the
  * creator signing as payer (account 0) and the mint as base_mint (account 6). Spec S4, checked before any signing.
+ * It also binds the launch to that signer: the program must be LAUNCHLAB_DEVNET_PROGRAM_ID and the unsigned IDL
+ * creator role (account 1), which holds the pool's creator rights, must be the same creator.
  */
 export function checkLaunchLabLaunchSigners(instruction: LaunchLabLaunchInstruction, creator: string, mint: string): void {
   const code = "signer-set-mismatch";
   if (!isObject(instruction) || !Array.isArray(instruction.accounts)) throw refusal(code, "not a LaunchLab launch instruction");
+  if (instruction.programId !== LAUNCHLAB_DEVNET_PROGRAM_ID) {
+    throw refusal(code, "the instruction must call the devnet LaunchLab program");
+  }
   const accounts = instruction.accounts;
   if (accounts.length !== LAUNCHLAB_LAUNCH_ACCOUNT_ROLES.length) {
     throw refusal(code, "a launch instruction has exactly 18 accounts");
@@ -475,6 +480,9 @@ export function checkLaunchLabLaunchSigners(instruction: LaunchLabLaunchInstruct
     throw refusal(code, "the signers must be exactly the creator and the fresh mint");
   }
   if (accounts[0].pubkey !== creator || !accounts[0].isSigner) throw refusal(code, "the creator must sign as payer");
+  if (accounts[1].pubkey !== creator || accounts[1].isSigner) {
+    throw refusal(code, "the unsigned creator role must be the signing creator");
+  }
   if (accounts[6].pubkey !== mint || !accounts[6].isSigner) throw refusal(code, "the fresh mint must sign as base_mint");
 }
 
@@ -536,11 +544,12 @@ export function buildLaunchLabInitializeV2(request: LaunchLabLaunchIxRequest): L
     }
   }
 
-  const instruction: LaunchLabLaunchInstruction = {
+  // Frozen so no later edit can swap a role or a signer flag. The data bytes stay a Uint8Array, which cannot be frozen.
+  const instruction: LaunchLabLaunchInstruction = Object.freeze({
     programId: LAUNCHLAB_DEVNET_PROGRAM_ID,
-    accounts,
+    accounts: Object.freeze(accounts.map(meta => Object.freeze(meta))),
     data: argumentBytes(name, symbol, uri, curve),
-  };
+  });
   checkLaunchLabLaunchSigners(instruction, creator.toBase58(), mint.toBase58());
   return instruction;
 }
