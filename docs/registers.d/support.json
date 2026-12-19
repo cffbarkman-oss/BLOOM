@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/support",
   "path": "packages/support",
-  "tests": 139,
+  "tests": 141,
   "readmeRow": "| [@bark/support](packages/support) | Offline support cases, append-only history, evidence references and response targets. | @bark/project, @bark/frontier, @bark/compliance |",
-  "indexRow": "| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 139 | @bark/project, @bark/frontier, @bark/compliance | - |",
+  "indexRow": "| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 141 | @bark/project, @bark/frontier, @bark/compliance | - |",
   "section": [
     "### @bark/support",
     "",
