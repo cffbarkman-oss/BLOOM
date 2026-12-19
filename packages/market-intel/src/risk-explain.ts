@@ -13,8 +13,10 @@ import { assessRisk, type RiskFactor, type RiskInput, type RiskLevel } from "./r
  *   assessRisk used, the input values they were computed from, and a message
  *   id whose parameters reproduce the factor's detail text;
  * - components with no supplied evidence are "unknown", and components whose
- *   source ran but could not supply the measurement are "unavailable". Neither
- *   adds score points, and neither is ever explained as low risk;
+ *   source ran but could not supply the measurement are "unavailable" (also a
+ *   bundle report that examined no buy, and a creator history with no launch
+ *   whose outcome was observed). Neither adds score points, and neither is
+ *   ever explained as a low risk;
  * - an assessment with no observed component has no score and an unknown level
  *   (assessRisk reports 0 / low for it, which is not evidence of safety).
  *
@@ -61,7 +63,7 @@ export const RISK_EXPLANATION_KEYS = {
   "market-intel.risk.bundled-entry.unavailable": [],
   "market-intel.risk.bundled-entry.unknown": [],
   "market-intel.risk.creator-history.observed": ["collapsed", "launches"],
-  "market-intel.risk.creator-history.no-launches": [],
+  "market-intel.risk.creator-history.observed-partial": ["collapsed", "judged", "unobserved"],
   "market-intel.risk.creator-history.unavailable": [],
   "market-intel.risk.creator-history.unknown": [],
   "market-intel.risk.liquidity.observed": ["usd"],
@@ -174,9 +176,9 @@ const ORDER: Readonly<Record<RiskEvidenceStatus, number>> = { observed: 0, unava
  * Explains assessRisk(input) component by component.
  *
  * Throws whatever assessRisk throws for invalid evidence, and additionally
- * rejects a creator history whose collapsed count exceeds its launches or
- * disagrees with its collapse rate, an unknown component in
- * options.unavailable, a component that is both supplied and marked
+ * rejects a creator history whose collapsed count exceeds its judged launches
+ * (launches - outcomeUnknown) or disagrees with its collapse rate, an unknown
+ * component in options.unavailable, a component that is both supplied and marked
  * unavailable, and any factor this module cannot explain.
  */
 export function explainRisk(input: RiskInput, options: RiskExplainOptions = {}): RiskExplanation {
@@ -184,12 +186,14 @@ export function explainRisk(input: RiskInput, options: RiskExplainOptions = {}):
   for (const factor of assessment.factors) {
     if (!isComponent(factor.id)) throw new Error("risk factor without an explanation: " + factor.id);
   }
-  // The message shows collapsed and launches while the severity is collapseRate: they must agree.
+  // The message shows the collapsed and judged launch counts, and the severity is collapseRate,
+  // so the three must agree. assessRisk has already checked that outcomeUnknown does not exceed launches.
   if (input.dev !== undefined) {
-    const { collapsed, launches, collapseRate } = input.dev;
-    if (collapsed > launches) throw new RangeError("dev.collapsed must not exceed dev.launches");
-    if (collapseRate !== (launches === 0 ? 0 : collapsed / launches)) {
-      throw new RangeError("dev.collapseRate must equal dev.collapsed / dev.launches");
+    const { collapsed, launches, outcomeUnknown, collapseRate } = input.dev;
+    const judged = launches - outcomeUnknown;
+    if (collapsed > judged) throw new RangeError("dev.collapsed must not exceed dev.launches - dev.outcomeUnknown");
+    if (collapseRate !== (judged === 0 ? 0 : collapsed / judged)) {
+      throw new RangeError("dev.collapseRate must equal dev.collapsed / (dev.launches - dev.outcomeUnknown)");
     }
   }
   const unavailable = options.unavailable ?? [];
@@ -273,11 +277,15 @@ function explainComponent(
     }
     case "bundled-entry": {
       const report = input.bundles;
-      if (report === undefined || factor === undefined) return notScored(component, missing, { bundles: null });
+      if (report === undefined) return notScored(component, missing, { bundles: null });
       const evidence = {
         "bundles.bundledTokenShare": report.bundledTokenShare,
         "bundles.bundledWallets": report.bundledWallets,
+        "bundles.buysExamined": report.buysExamined ?? null,
+        "bundles.withoutFunder": report.withoutFunder ?? null,
       };
+      // A report that examined no buy was not scored, because it measured nothing.
+      if (factor === undefined) return notScored(component, "unavailable", evidence);
       // No bundle found in the supplied buys is not proof that none happened.
       const message: RiskMessage = report.bundledWallets === 0 && report.bundledTokenShare === 0
         ? { key: "market-intel.risk.bundled-entry.none-detected", params: {} }
@@ -289,16 +297,22 @@ function explainComponent(
     }
     case "creator-history": {
       const profile = input.dev;
-      if (profile === undefined || factor === undefined) return notScored(component, missing, { dev: null });
+      if (profile === undefined) return notScored(component, missing, { dev: null });
       const evidence = {
         "dev.collapseRate": profile.collapseRate,
         "dev.collapsed": profile.collapsed,
         "dev.launches": profile.launches,
+        "dev.outcomeUnknown": profile.outcomeUnknown,
       };
-      // assessRisk scores an empty history at severity 0; say that it was empty.
-      const message: RiskMessage = profile.launches === 0
-        ? { key: "market-intel.risk.creator-history.no-launches", params: {} }
-        : { key: "market-intel.risk.creator-history.observed", params: { collapsed: profile.collapsed, launches: profile.launches } };
+      // A history with no launch whose outcome was observed was not scored, as it measured nothing.
+      if (factor === undefined) return notScored(component, "unavailable", evidence);
+      const judged = profile.launches - profile.outcomeUnknown;
+      const message: RiskMessage = profile.outcomeUnknown === 0
+        ? { key: "market-intel.risk.creator-history.observed", params: { collapsed: profile.collapsed, launches: profile.launches } }
+        : {
+          key: "market-intel.risk.creator-history.observed-partial",
+          params: { collapsed: profile.collapsed, judged, unobserved: profile.outcomeUnknown },
+        };
       return scored(component, factor, totalWeight, message, evidence);
     }
     case "liquidity": {
