@@ -11,7 +11,8 @@
 // The check keeps its own ledger: a map from every token account to the balance the
 // specification gives it, and the amount words of every launch state. It applies each step to
 // that ledger first, sends the transaction, and then reads every tracked account in one call
-// and compares. A refused transaction is sent and confirmed as failed, and must change nothing.
+// and compares. A refused transaction is sent and finalized as failed, must change nothing, and
+// prints one JSON evidence row (refusal below).
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -197,14 +198,22 @@ const fixtures = [
   ...states.map(s => ({ address: s.address, owner: program, data: Buffer.alloc(288) })),
   ...tokens.map(t => token(t.address, t.mint, t.owner, t.genesis)),
 ];
+// The attribution, checked before the validator starts: a token error that the controller only passes on from a CPI
+// shows SPL Token failing first, so it fails the check, and so does a log that names no failing program.
+const passedOn = ["Program " + program + " invoke [1]", "Program " + TOKEN_PROGRAM + " invoke [2]",
+  "Program " + TOKEN_PROGRAM + " failed: custom program error: 0xe", "Program " + program + " failed: custom program error: 0xe"];
+assert.equal(failingProgram("attribution", [passedOn[0], passedOn[3]], 14, program), program);
+assert.throws(() => failingProgram("attribution", passedOn, 14, program), /another program/);
+assert.throws(() => failingProgram("attribution", passedOn.slice(0, 2), 14, program), /no failing program/);
 const controller = { program, authority: payer.publicKey };
 const session = await start(build === "paired" ? { settlement: true, controller, accounts: fixtures }
   : { controller, accounts: fixtures });
 const { rpc, evidence } = session;
-const commitment = { commitment: "confirmed" };
+const commitment = { commitment: "confirmed" }, finalized = { commitment: "finalized" };
 const signers = [payer, stray, ...launches.map(l => l.state)];
 const sent = new Set();
-let previousHash, last, checkedSteps = 0, refusedTransactions = 0;
+// tip is the slot of the latest transaction this check landed.
+let previousHash, last, tip = 0, checkedSteps = 0, refusedTransactions = 0, refusalRows = 0;
 
 async function submit(title, instructions, expected) {
   // A new blockhash makes a repeated instruction a distinct transaction.
@@ -223,33 +232,104 @@ async function submit(title, instructions, expected) {
     return handle.sign(message.bytes);
   });
   const wire = Buffer.concat([Uint8Array.of(signatures.length), ...signatures, message.bytes]).toString("base64");
+  let fee = null;
   if (expected !== null) {
     const simulated = await rpc("simulateTransaction", [wire, { ...commitment, encoding: "base64", sigVerify: true }]);
     assert.deepEqual(simulated.value.err, expected, title + ": " + JSON.stringify(simulated.value.logs));
+    // The fee this message costs, quoted before it is sent.
+    const quoted = (await rpc("getFeeForMessage", [Buffer.from(message.bytes).toString("base64"), commitment])).value;
+    assert.ok(Number.isSafeInteger(quoted) && quoted >= 0, title + ": no fee quote");
+    fee = BigInt(quoted);
   }
   // Sent without preflight, so an expected refusal is committed as a failed transaction.
   const signature = await rpc("sendTransaction", [wire, { encoding: "base64", skipPreflight: true }]);
+  assert.equal(signature, encodeBase58(signatures[0]), title);
   assert.ok(!sent.has(signature), title + ": replayed transaction");
   sent.add(signature);
-  for (let attempt = 0; attempt < 300; attempt++) {
+  // A success counts once confirmed; a refusal only once finalized (R3-G7b-001).
+  for (let attempt = 0; attempt < 600; attempt++) {
     const row = (await rpc("getSignatureStatuses", [[signature]])).value[0];
-    if (row && ["confirmed", "finalized"].includes(row.confirmationStatus)) {
+    if (row && (row.confirmationStatus === "finalized" || (expected === null && row.confirmationStatus === "confirmed"))) {
       if (expected === null && row.err) {
         const failed = await rpc("getTransaction", [signature, { ...commitment, maxSupportedTransactionVersion: 0 }]);
         throw Error(title + ": " + JSON.stringify(row.err) + " " + JSON.stringify(failed?.meta?.logMessages));
       }
       assert.deepEqual(row.err, expected, title);
-      return row.slot;
+      tip = Math.max(tip, row.slot);
+      return { signature, slot: row.slot, fee };
     }
     await delay(100);
   }
   throw Error(title + ": local confirmation timed out");
 }
 
-// One read of every tracked account, compared with the model and with the genesis images.
-async function check(title, minContextSlot = 0) {
+// ---- Refusal evidence (R3-G7b-001). ----
+// A refused step is read back at finalized. The tracked accounts and the fee payer are read in the finalized bank
+// before it (from the latest landed slot on) and after it (from its own slot on). Every tracked account is unchanged;
+// the payer differs only in lamports, by exactly the quoted fee, which the transaction's own balances show too. The
+// logs must show the instruction's own program as the one that failed first, so a refusal that another program
+// raised, for example SPL Token through a CPI, fails the check. Each refused step prints one JSON evidence row.
+async function refusal(title, instructions, expected) {
+  const top = instructions[expected.InstructionError[0]].programId;
+  const tracked = [...watched, { label: "payer", address: payer.publicKey }], at = watched.length;
+  const before = await finalBank(tracked, tip);
+  const { signature, slot, fee } = await submit(title, instructions, expected);
+  const landed = await rpc("getTransaction", [signature, { ...finalized, encoding: "json", maxSupportedTransactionVersion: 0 }]);
+  assert.ok(landed, title + ": no finalized transaction");
+  assert.deepEqual([landed.slot, landed.transaction.signatures[0], landed.transaction.message.accountKeys[0]],
+    [slot, signature, payer.publicKey], title);
+  assert.deepEqual(landed.meta.err, expected, title);
+  const program = failingProgram(title, landed.meta.logMessages, expected.InstructionError[1].Custom, top);
+  const after = await finalBank(tracked, slot);
+  assert.ok(before.slot < slot && after.slot >= slot, title + ": finalized reads out of order");
+  for (let i = 0; i < at; i++) assert.deepEqual(after.value[i], before.value[i], title + ": " + tracked[i].label + " changed");
+  const [was, is] = [before.value[at], after.value[at]];
+  assert.deepEqual([is.owner, is.executable, is.data], [was.owner, was.executable, was.data], title + ": payer");
+  const { fee: charged, preBalances, postBalances } = landed.meta;
+  assert.deepEqual(postBalances.slice(1), preBalances.slice(1), title + ": balances other than the fee payer's");
+  assert.deepEqual([BigInt(charged), BigInt(was.lamports) - BigInt(is.lamports), BigInt(preBalances[0]), BigInt(postBalances[0])],
+    [fee, fee, BigInt(was.lamports), BigInt(is.lamports)], title + ": fee payer debit");
+  console.log(JSON.stringify({ ...evidence, check: "cancel-amounts", build, refusal: ++refusalRows, step: title,
+    signature: signature.slice(0, 8) + "..." + signature.slice(-8), slot, commitment: "finalized", beforeSlot: before.slot,
+    afterSlot: after.slot, err: expected, program, instructionProgram: top, feeLamports: String(fee), payer: payer.publicKey,
+    accounts: tracked.map((t, i) => ({ label: t.label, address: t.address,
+      before: digest(t.address, before.value[i]), after: digest(t.address, after.value[i]) })) }));
+  return slot;
+}
+// One read of the tracked accounts in the finalized bank, once the finalized slot has reached `slot`.
+async function finalBank(tracked, slot) {
+  for (let poll = 0; await rpc("getSlot", [finalized]) < slot; poll++) {
+    if (poll === 300) throw Error("local finalization timed out");
+    await delay(200);
+  }
   const { context, value } = await rpc("getMultipleAccounts",
-    [watched.map(w => w.address), { ...commitment, encoding: "base64", minContextSlot }]);
+    [tracked.map(t => t.address), { ...finalized, encoding: "base64", minContextSlot: slot }]);
+  assert.ok(context.slot >= slot);
+  return { slot: context.slot, value };
+}
+// The programs that the logs show failing, innermost first. The first is where the error started. It must be the
+// instruction's own program, which also fails last; each reports this custom error.
+function failingProgram(title, logs, error, top) {
+  const failed = (logs ?? []).map(entry => /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) failed: (.+)$/.exec(entry)).filter(Boolean);
+  assert.ok(failed.length > 0, title + ": no failing program in the logs");
+  for (const [, , reason] of failed) assert.equal(reason, "custom program error: 0x" + error.toString(16), title);
+  assert.equal(failed.at(-1)[1], top, title + ": the instruction's own program did not fail");
+  assert.equal(failed[0][1], top, title + ": the refusal came from another program");
+  return failed[0][1];
+}
+// The SHA-256 of one account as read: its address, owner, lamports (u64 little-endian), executable flag and data. An
+// absent account is recorded as absent, never as a digest.
+function digest(address, account) {
+  if (account === null) return "absent";
+  return createHash("sha256").update(decodeBase58(address)).update(decodeBase58(account.owner))
+    .update(u64(BigInt(account.lamports))).update(Uint8Array.of(account.executable ? 1 : 0))
+    .update(Buffer.from(account.data[0], "base64")).digest("hex");
+}
+
+// One read of every tracked account, compared with the model and with the genesis images.
+async function check(title, minContextSlot = 0, level = commitment) {
+  const { context, value } = await rpc("getMultipleAccounts",
+    [watched.map(w => w.address), { ...level, encoding: "base64", minContextSlot }]);
   assert.ok(context.slot >= minContextSlot, title);
   assert.equal(value.length, watched.length, title);
   const rows = value.map((row, i) => {
@@ -303,10 +383,11 @@ async function step(title, actions, expected) {
   }
   assert.deepEqual(predicted, expected, title + ": the model and the scenario disagree");
   const before = last;
-  const slot = await submit(title, actions.map(a => a.ix),
-    expected === null ? null : { InstructionError: [expected[0], { Custom: expected[1] }] });
+  const instructions = actions.map(a => a.ix);
+  const slot = expected === null ? (await submit(title, instructions, null)).slot
+    : await refusal(title, instructions, { InstructionError: [expected[0], { Custom: expected[1] }] });
   if (expected === null) model = trial; // A refused transaction leaves the model as it was.
-  const after = await check(title, slot);
+  const after = await check(title, slot, expected === null ? commitment : finalized);
   if (expected !== null) {
     refusedTransactions++;
     assert.deepEqual(after, before, title + ": a refused transaction changed a tracked account");
@@ -501,7 +582,7 @@ async function exercise() {
     String(tokens.filter(t => t.mint === m.address).reduce((sum, t) => sum + units(t.label), 0n))]));
   assert.deepEqual(totals, { principalMint: "4294970348", feeMint: "29" });
   console.log(JSON.stringify({ ...evidence, check: "cancel-amounts", build, programSha256, checkedSteps,
-    refusedTransactions, totals,
+    refusedTransactions, refusalRows, totals,
     supplies: Object.fromEntries(mints.map(m => [m.label, String(word(m.label, 36))])),
     phases: Object.fromEntries(launches.map(l => [l.name, String(word(l.name + ".state", 0))])),
     balances: Object.fromEntries(tokens.map(t => [t.label, String(units(t.label))])),
