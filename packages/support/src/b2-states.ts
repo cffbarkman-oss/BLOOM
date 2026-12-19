@@ -268,7 +268,9 @@ export function b2View(input: {
   const unsent = handoff > submitted;
 
   if (order.contradiction !== undefined) {
-    if (order.absence === undefined || !CHAIN_STATUS_STATES.includes(state)) refuse("contradiction record");
+    // After the incident, an empty status lookup puts the order on hold again (applyChainStatus). It keeps its
+    // receipt and its incident, so it stays the incident: the absence proofs never release it again.
+    if (order.absence === undefined || !(CHAIN_STATUS_STATES.includes(state) || state === HELD)) refuse("contradiction record");
     return { flow: "left", reason: "a chain status contradicts the absence release; incident recorded" };
   }
   if (order.absence !== undefined && state !== RELEASED) refuse("absence receipt on an order that is not released");

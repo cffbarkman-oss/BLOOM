@@ -281,6 +281,31 @@ test("a landed match leaves B2, whether a reading finds it or a chain status rec
     { flow: "left", reason: "a chain status contradicts the absence release; incident recorded" });
 });
 
+test("a contradicted order that execution holds again stays an incident and never returns to step 4", () => {
+  const incident = { flow: "left", reason: "a chain status contradicts the absence release; incident recorded" };
+  const { reconciler } = heldOrder();
+  reconciler.reconcileAbsence("req-1", PROOF, 5);
+  reconciler.applyChainStatus("req-1", { slot: 10, err: null, confirmationStatus: "processed" }, EXPIRY + 1n, 6);
+  // The status disappears again: execution puts the incident order on hold, with its receipt and incident.
+  const reheld = reconciler.applyChainStatus("req-1", null, EXPIRY + 1n, 7);
+  assert.equal(reheld.state, "unknown-pending-reconciliation");
+  assert.notEqual(reheld.absence, undefined);
+  assert.notEqual(reheld.contradiction, undefined);
+  assert.deepEqual(b2View({ order: reheld }), incident);
+  // Even with both proofs read again, support never shows the release step, and the order side agrees.
+  assert.deepEqual(b2View({ order: reheld, proofs: readings() }), incident);
+  assert.throws(() => reconciler.reconcileAbsence("req-1", PROOF, 8), /inconclusive/);
+  // A later finalized landing keeps the incident view.
+  const landed = reconciler.applyChainStatus("req-1", { slot: 11, err: null, confirmationStatus: "finalized" }, EXPIRY + 1n, 9);
+  assert.equal(landed.state, "landed");
+  assert.deepEqual(b2View({ order: landed }), incident);
+  // An incident record on any other state is still refused.
+  for (const state of ["quoted", "signed", "submitted", "expired", "rejected"]) {
+    assert.throws(() => b2View({ order: { ...reheld, state, history: [...reheld.history, { state }] } }),
+      /B2 view refused: contradiction record/, state);
+  }
+});
+
 test("a wallet that never answered stays short of step 4: the order side cannot release it", () => {
   const reconciler = new execution.OrderReconciler();
   reconciler.register({ requestId: "req-1", lastValidBlockHeight: EXPIRY, recoveryTerms: TERMS, now: 1 });
