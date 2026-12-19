@@ -39,7 +39,7 @@ checks coverage and required sections for both locations.
 | [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 119 | @bark/launch | #11 |
 | [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | 314 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 206 | @bark/compliance, @bark/project, @bark/api | - |
-| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
+| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 59 | @bark/frontier | - |
 | [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 62 | @bark/frontier | - |
 | [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
@@ -70,7 +70,7 @@ checks coverage and required sections for both locations.
 | [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 72 | @bark/frontier | - |
 | [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 149 | @bark/compliance | - |
-| [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 115 | @bark/solana, @bark/stream | #5, #16 |
+| [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 120 | @bark/solana, @bark/stream | #5, #16 |
 | [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
 | [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 55 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
 | [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 17 | - | #10 |
@@ -88,20 +88,20 @@ checks coverage and required sections for both locations.
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 39 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
 | [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 396 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
-| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 15 | @bark/solana | #19 |
-| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 106 | - | - |
+| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 16 | @bark/solana | #19 |
+| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 123 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 67 | @bark/chart | #24 |
-| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 116 | @bark/project, @bark/frontier, @bark/compliance | - |
+| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 125 | @bark/project, @bark/frontier, @bark/compliance | - |
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 73 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 65 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 259 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 271 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4684 tests.
+**Totals:** 70 packages, 4742 tests.
 
 ## Package READMEs
 
@@ -906,6 +906,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/volume-profile.ts](../packages/market-intel/src/volume-profile.ts): `MAX_VOLUME_PROFILE_BINS`, `VolumeProfile`, `VolumeProfileBin`, `VolumeProfileCoverage`, `VolumeProfileHistogram`, `VolumeProfileOptions`, `VolumeProfilePointOfControl`, `VolumeProfilePrice`, `VolumeProfileSplit`, `VolumeProfileStatus`, `VolumeProfileUnavailable`, `VolumeProfileWindow`, `buildVolumeProfile`.
   - From [src/risk-explain.ts](../packages/market-intel/src/risk-explain.ts): `RISK_COMPONENTS`, `RISK_EXPLANATION_KEYS`, `RiskComponent`, `RiskComponentExplanation`, `RiskEvidenceStatus`, `RiskEvidenceValue`, `RiskExplainOptions`, `RiskExplanation`, `RiskExplanationKey`, `RiskMessage`, `RiskMessageParams`, `explainRisk`.
   - From [src/authority-flags.ts](../packages/market-intel/src/authority-flags.ts): `AUTHORITY_FLAG_IDS`, `AddressSlot`, `AuthorityFacts`, `AuthorityFlag`, `AuthorityFlagId`, `AuthorityFlagReport`, `FLAG_REASON_TEXT`, `Fact`, `FactSource`, `FactUnavailableReason`, `FactUnknownReason`, `FlagReading`, `FlagReason`, `FlagStatus`, `ScheduledTransferFee`, `SourcedAuthorityFacts`, `TransferFeeFacts`, `TransferFeeRate`, `TransferHookFacts`, `assessAuthorityFlags`.
+  - From [src/mint-facts-read.ts](../packages/market-intel/src/mint-facts-read.ts): `MintFactsReadOptions`, `readMintFacts`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 
@@ -1301,6 +1302,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/units.ts](../packages/solana/src/units.ts): `AmountError`, `BPS_DENOMINATOR`, `FormatAmountOptions`, `LAMPORTS_PER_SOL`, `RoundingMode`, `applyBps`, `assertSafeLamports`, `formatAmount`, `lamportsToSol`, `mulDivCeil`, `mulDivFloor`, `parseAmount`, `ratio`, `solToLamports`, `toNumber`.
   - From [src/ws.ts](../packages/solana/src/ws.ts): `LogsNotification`, `LogsSubscriber`, `LogsSubscriberOptions`, `WebSocketLike`.
   - From [src/denomination.ts](../packages/solana/src/denomination.ts): `Denominated`, `Denomination`, `NATIVE_SOL_MINT`, `UNKNOWN_QUOTE_MINT`, `denominationKey`, `quoteDenomination`, `sameDenomination`.
+  - From [src/receipt-replay.ts](../packages/solana/src/receipt-replay.ts): `RECEIPT_READ_CONFIG`, `replayReceipts`.
+  - Types only from [src/receipt-replay.ts](../packages/solana/src/receipt-replay.ts): `BalanceObservation`, `BarkFeeLegEntry`, `LamportDelta`, `ReceiptDisposition`, `ReceiptReadConfig`, `ReceiptReason`, `ReceiptReplay`, `ReceiptReplayInput`, `ReceiptRow`, `ReceiptTransactionReader`, `TokenDelta`.
+  - From [src/outcome-observer.ts](../packages/solana/src/outcome-observer.ts): `MAX_WATCHED_ACCOUNTS`, `OutcomeReadError`, `observeOutcome`, `readBalanceSnapshot`.
+  - Types only from [src/outcome-observer.ts](../packages/solana/src/outcome-observer.ts): `BalanceSnapshot`, `ObservedSignatureStatus`, `OutcomeAttempt`, `OutcomeObservation`, `OutcomeRead`, `OutcomeReadMethod`, `WatchedBalance`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (2 markers).
 
@@ -1429,7 +1434,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/helius.ts](../packages/venues/src/helius.ts): `DasAsset`, `HeliusOptions`, `HeliusVenue`.
   - From [src/fomo.ts](../packages/venues/src/fomo.ts): `FOMO_DATA_HOST`, `FomoVenue`, `FomoVenueOptions`.
   - From [src/http.ts](../packages/venues/src/http.ts): `HttpError`, `JsonClientOptions`, `JsonHttpClient`, `ReadJsonHttpClient`.
-  - From [src/jupiter.ts](../packages/venues/src/jupiter.ts): `JupiterField`, `JupiterToken`, `JupiterTokenFieldError`, `JupiterTokenFields`, `JupiterVenue`, `JupiterVenueOptions`, `hasJupiterTag`, `parseJupiterToken`.
+  - From [src/jupiter.ts](../packages/venues/src/jupiter.ts): `JupiterField`, `JupiterMarketSnapshot`, `JupiterToken`, `JupiterTokenFieldError`, `JupiterTokenFields`, `JupiterVenue`, `JupiterVenueOptions`, `hasJupiterTag`, `parseJupiterToken`.
   - From [src/jupiter-swap.ts](../packages/venues/src/jupiter-swap.ts): `JupiterQuote`, `JupiterRouteStep`, `JupiterSwapVenue`, `QuoteRequest`, `describeRoute`, `parseQuote`.
   - From [src/jupiter-swap-v2.ts](../packages/venues/src/jupiter-swap-v2.ts): `JupiterSwapV2Venue`, `JupiterV2ExecuteResult`, `JupiterV2Order`, `JupiterV2OrderRequest`, `JupiterV2RouteStep`, `isExpired`, `parseOrder`.
   - From [src/pyth.ts](../packages/venues/src/pyth.ts): `PythFeed`, `PythPrice`, `PythVenue`, `isStale`.
