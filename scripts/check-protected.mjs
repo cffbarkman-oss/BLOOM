@@ -728,15 +728,22 @@ export function legacyApprovalPolicy(root, round2Tip = BARK_ROUND2_TIP, ancestor
   return approval => ancestor(approval.commit, round2Tip) && approvalIn(markdown, approval);
 }
 
-function main() {
+// The gate as its command runs it, callable in-process. `argv` is the command
+// line after the script name and `cwd` the directory it runs in; without
+// `--base` the base comes from the environment, as for the command. `log` and
+// `error` each print one line to standard output or standard error
+// (console.log and console.error for the command). Returns the exit status:
+// 0, or 1 for any failure, a usage error included. It never sets
+// process.exitCode; the command line at the end of this file does.
+export function main(argv, { cwd = process.cwd(), log = console.log, error: printError = console.error } = {}) {
   try {
     // `--base <ref>` names the rows base directly (as the commit-scope gate's
     // flag does); otherwise the environment decides, as below.
-    const args = process.argv.slice(2);
-    if (!(args.length === 0 || args.length === 2 && args[0] === "--base" && args[1] && !args[1].startsWith("-"))) {
+    if (!Array.isArray(argv) || !(argv.length === 0 || argv.length === 2 && argv[0] === "--base" &&
+        typeof argv[1] === "string" && argv[1] && !argv[1].startsWith("-"))) {
       throw new Error("usage: check-protected.mjs [--base <ref>]");
     }
-    const root = process.cwd(), history = gitHistory(root);
+    const root = cwd, history = gitHistory(root);
     const json = path => JSON.parse(read(root, path).toString("utf8"));
     const registry = json(REGISTRY);
     const commitExists = (known => commit => known[commit] ??= history.isAncestor(commit, "HEAD"))(Object.create(null));
@@ -761,7 +768,7 @@ function main() {
     // The same base precedence as the commit-scope gate (CI sets
     // BARK_COMMIT_SCOPE_BASE to the pull request's base); a base that does not
     // resolve fails closed.
-    const baseName = args[1] ?? process.env.BARK_COMMIT_SCOPE_BASE ?? process.env.BARK_BASE_REF ?? "origin/main";
+    const baseName = argv[1] ?? process.env.BARK_COMMIT_SCOPE_BASE ?? process.env.BARK_BASE_REF ?? "origin/main";
     try {
       const base = registerGit(root, ["rev-parse", "--verify", "--quiet", "--end-of-options", baseName + "^{commit}"])
         .toString("ascii").trim();
@@ -783,10 +790,11 @@ function main() {
       errors.push("cannot check that protected change rows are append-only against " + baseName + ": " + error.message);
     }
     if (errors.length) throw new Error(errors.join("\n"));
-    console.log("protected regions ok: " + registry.regions.length + " regions, " + registry.wholePaths.length + " whole-path protections");
+    log("protected regions ok: " + registry.regions.length + " regions, " + registry.wholePaths.length + " whole-path protections");
+    return 0;
   } catch (error) {
-    console.error("protected regions check failed: " + error.message);
-    process.exitCode = 1;
+    printError("protected regions check failed: " + error.message);
+    return 1;
   }
 }
 
@@ -1344,4 +1352,4 @@ export function gitHistory(root) {
     firstParentLog,
   };
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2), { cwd: process.cwd() });
