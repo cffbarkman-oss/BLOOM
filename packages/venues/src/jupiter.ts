@@ -112,12 +112,34 @@ export class JupiterTokenFieldError extends Error {
   }
 }
 
+/**
+ * Jupiter's market figures for one mint, timed by Jupiter, not by the reader. A malformed
+ * `updatedAt` is not unknown: the whole record is refused with `JupiterTokenFieldError`.
+ */
+export interface JupiterMarketSnapshot extends MarketSnapshot {
+  /**
+   * Jupiter's `updatedAt` (its last update of the record), Unix milliseconds. A price that Jupiter
+   * last updated a day ago reads a day old. A time ahead of the reader's clock is passed on
+   * unchanged, for the consumer's clock to judge.
+   *
+   * Negative infinity when Jupiter sent no `updatedAt`: the shared type has no unknown state. Any
+   * age computed from it is infinite, so the snapshot is never fresh. It fails `Number.isFinite`,
+   * so a checked consumer refuses it. JSON writes it as null.
+   */
+  observedAt: number;
+  /** Jupiter's `updatedAt` with its state: unknown (`field-missing`) when absent or null. */
+  updatedAt: JupiterField<number>;
+}
+
 export interface JupiterVenueOptions {
   baseUrl?: string;
   fetch?: FetchLike;
 }
 
 const SEARCH_PATH = "/tokens/v2/search";
+
+/** `observedAt` when Jupiter sent no `updatedAt` (see `JupiterMarketSnapshot`). */
+const UNKNOWN_OBSERVED_AT = Number.NEGATIVE_INFINITY;
 
 /** How a present key is read: `read` returns undefined for any value it refuses. */
 interface FieldKind<T> {
@@ -364,7 +386,8 @@ export class JupiterVenue implements VenueAdapter {
     return token === null ? null : toIdentity(token);
   }
 
-  async getMarket(mint: string): Promise<MarketSnapshot | null> {
+  /** Market figures of `mint`, timed by Jupiter's `updatedAt` (see `JupiterMarketSnapshot`). */
+  async getMarket(mint: string): Promise<JupiterMarketSnapshot | null> {
     const token = await this.tokenFields(mint);
     if (token === null) {
       return null;
@@ -377,8 +400,9 @@ export class JupiterVenue implements VenueAdapter {
       liquidityUsd: observedOrNull(token.liquidity),
       volume24hUsd: null,
       priceChange24h: null,
-      observedAt: Date.now(),
+      observedAt: token.updatedAt.status === "observed" ? token.updatedAt.value : UNKNOWN_OBSERVED_AT,
       source: "jupiter",
+      updatedAt: token.updatedAt,
     };
   }
 }
