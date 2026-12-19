@@ -230,6 +230,13 @@ interface LimitPolicyV1 {
   readonly version: 1;
   readonly global: Readonly<RateLimit>;
   readonly unmatched: Readonly<RateLimit>;
+  /** Per-peer window for CORS preflights (`OPTIONS` with `Origin` and
+   * `Access-Control-Request-Method`), apart from the unmatched budget so junk
+   * traffic from one peer cannot refuse another peer's preflight. */
+  readonly preflight: Readonly<RateLimit>;
+  /** Fixed `Access-Control-Max-Age` on an admitted preflight, so a browser reuses
+   * the grant for this many seconds instead of spending the preflight window. */
+  readonly preflightMaxAgeSeconds: number;
   readonly routes: Readonly<Record<string, RateLimit>>;
   readonly ipRoutes: IpRateLimitPolicy;
   readonly abuse: AbusePolicy;
@@ -239,6 +246,10 @@ export const LIMIT_POLICY_V1: LimitPolicyV1 = Object.freeze({
   version: 1,
   global: window(6_000, 60),
   unmatched: window(120, 60),
+  // s116-preflight-quota (rev-r3-recon-fixes-independent N4): per peer, plus the
+  // anonymous process-wide share. 600 s stays under every browser's own cap.
+  preflight: window(120, 60),
+  preflightMaxAgeSeconds: 600,
   routes,
   // TODO(policy): no approved separate per-IP quota.
   ipRoutes: Object.freeze({}),

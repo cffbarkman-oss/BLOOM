@@ -8,11 +8,11 @@
  * commands and keep-going summary; the `light` CI job runs it for all-light-eligible Markdown (ci-tier.mjs).
  * BARK_GATE_JOBS (ci-13b): how many gates may run at once. Unset: 2 when CI is exactly "true" (GitHub
  * Actions sets it), else 1. An explicit integer from 1 to 16 wins; any other value exits 2 before any gate
- * runs. A gate outside POOL_SAFE_GATES always runs alone. Results print in GATES order, so the output,
- * summary and exit code match a 1-job run apart from timings.
+ * runs. A gate outside POOL_SAFE_GATES always runs alone. Results print in GATES order, so the output
+ * (plus one stderr line naming the start order, ci-21), summary and exit code match a 1-job run apart from timings.
  */
 import { spawnSync } from "node:child_process";
-import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
@@ -150,7 +150,7 @@ function summaryWriter(root, synthetic) {
   const directory = join(root, "dist");
   mkdirSync(directory, { recursive: true });
   if (!lstatSync(directory).isDirectory()) throw new Error("invalid summary directory");
-  const destination = join(directory, synthetic ? "gate-summary.synthetic.json" : "gate-summary.json");
+  const destination = join(root, summaryFile(synthetic));
   // Discard old evidence before executing any gate, including invalid requests.
   rmSync(destination, { force: true });
   return report => {
@@ -322,6 +322,90 @@ function schedule(order, jobs, alone, launch) {
   });
 }
 
+/** ci-21 (T3 17 Dec 2026): the gate summary's path, relative to the root. summaryWriter publishes it there, and a
+ * pooled run reads the old copy first (previousSummary). */
+function summaryFile(synthetic) {
+  return "dist/" + (synthetic ? "gate-summary.synthetic.json" : "gate-summary.json");
+}
+
+/** ci-21: the largest previous summary a pooled run reads. The real one is about 6 KiB for 79 gates. */
+const PREVIOUS_SUMMARY_BYTES = 1024 * 1024;
+
+/** ci-21: the gate times in a previous summary's text, as [name, elapsedMs] pairs in row order, or the reason
+ * they cannot be used. The text must hold exactly what runChecks writes: schema version 1, the same
+ * synthetic flag as this run, a known mode and status, and rows with a unique name, a known status and a time.
+ * A row's time is a whole number of ms, or null when its gate did not run. Any other text is a schema mismatch. */
+export function recordedGateTimes(text, synthetic) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { reason: "is not JSON" };
+  }
+  const plain = item => item !== null && typeof item === "object" && !Array.isArray(item);
+  const fields = item => Object.keys(item).sort().join(",");
+  const mismatch = { reason: "does not match the gate summary schema" };
+  if (!plain(value) || fields(value) !== "gates,mode,qualification,schemaVersion,status,synthetic" ||
+    value.schemaVersion !== 1 || value.synthetic !== synthetic || !["full", "partial", "light", "invalid"].includes(value.mode) ||
+    !["running", "passed", "partial", "failed", "invalid"].includes(value.status) || value.qualification !== "not-evaluated" ||
+    !Array.isArray(value.gates)) return mismatch;
+  const names = value.gates.map(row => plain(row) ? row.name : undefined);
+  const valid = (row, at) => plain(row) && fields(row) === "elapsedMs,name,status" && typeof row.name === "string" &&
+    names.indexOf(row.name) === at && (row.status === "not-run" ? row.elapsedMs === null
+      : (row.status === "pass" || row.status === "fail") && Number.isSafeInteger(row.elapsedMs) && row.elapsedMs >= 0);
+  if (!value.gates.every(valid)) return mismatch;
+  return { times: value.gates.filter(row => row.elapsedMs !== null).map(row => [row.name, row.elapsedMs]) };
+}
+
+/** ci-21: reads the summary that a pooled run will replace, before summaryWriter discards it. It returns
+ * { file, times } with the usable times, or { file, reason } without them. Only a regular file of at most
+ * PREVIOUS_SUMMARY_BYTES is read: summaryWriter never leaves a link or a directory there, and a FIFO in its
+ * place would block the run. */
+export function previousSummary(root, synthetic) {
+  const file = summaryFile(synthetic);
+  let text;
+  try {
+    const found = lstatSync(join(root, file));
+    if (!found.isFile() || found.size > PREVIOUS_SUMMARY_BYTES) {
+      return { file, reason: "previous " + file + " is oversized or not a regular file" };
+    }
+    text = readFileSync(join(root, file), "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return { file, reason: "no previous " + file };
+    return { file, reason: "previous " + file + " is unreadable (" + (typeof error?.code === "string" ? error.code : "error") + ")" };
+  }
+  const recorded = recordedGateTimes(text, synthetic);
+  return recorded.times === undefined ? { file, reason: "previous " + file + " " + recorded.reason } : { file, times: recorded.times };
+}
+
+/** ci-21: the order in which a pooled run starts the selected gates (`order`, manifest indices), with the note it
+ * prints. With times from previousSummary, the pool-safe gates start longest first (equal times keep manifest
+ * order), then the pool-safe gates without a time in manifest order, then the exclusive gates in manifest order.
+ *
+ * Why the exclusive gates go last, in one block: they never overlap anything, so together they take the same time
+ * in any order. An exclusive gate between pool-safe gates makes the pool drain first, and a drain can leave a slot
+ * idle. Manifest order has many such places, while one block has a single drain. The block would take as long at
+ * the start as at the end. At the end, every pool-safe gate (none reads another gate's output) runs before the
+ * exclusive gates of this run, so it sees none of their files. Every exclusive gate keeps the exclusive gates it
+ * had before it in manifest order. The numbers behind this choice are in
+ * docs/audit/protected-changes.d/ci-21-pool-longest-first.md.
+ *
+ * Without times (no file, an unreadable file, a schema mismatch, or no time for any selected pool-safe gate)
+ * the start order is the manifest order, exactly as before ci-21. */
+export function startOrder(order, gates, poolSafe, previous) {
+  if (previous.times === undefined) return { starts: order, note: "manifest order (" + previous.reason + ")" };
+  const timeOf = index => previous.times.find(([name]) => name === gates[index][0])?.[1];
+  const safe = order.filter(index => poolSafe.includes(gates[index][0]));
+  const timed = safe.filter(index => timeOf(index) !== undefined).sort((a, b) => timeOf(b) - timeOf(a) || a - b);
+  if (timed.length === 0) {
+    return { starts: order, note: "manifest order (no selected pool-safe gate has a time in " + previous.file + ")" };
+  }
+  return {
+    starts: [...timed, ...safe.filter(index => timeOf(index) === undefined), ...order.filter(index => !poolSafe.includes(gates[index][0]))],
+    note: "pool-safe longest first by " + previous.file + " (" + timed.length + " of " + safe.length + " timed), exclusive last",
+  };
+}
+
 /** The CLI uses the actual manifest and subprocesses. Local tests inject a
  * synthetic manifest and clock; their output is separately labelled.
  *
@@ -331,14 +415,18 @@ function schedule(order, jobs, alone, launch) {
  * final stderr line names every failed gate in manifest order.
  *
  * ci-13b: `jobs` (default 1) is the pool size. With 1 the gates run one after another on this thread and the
- * exit code is returned, exactly as before. With more, gates start in manifest order through the pool (see
- * schedule above, where a gate outside `poolSafe` runs alone) and a promise of the exit code is returned.
- * Each gate's lines are held until every earlier gate has printed, so stdout, stderr, the final "failed:"
- * line, the summary and the exit code are those of the 1-job run apart from timings. `refusal` (a refused
- * BARK_GATE_JOBS, see checkAll) makes the request invalid: exit 2, nothing runs. */
+ * exit code is returned, exactly as before. With more, gates start through the pool (see schedule above, where a
+ * gate outside `poolSafe` runs alone) and a promise of the exit code is returned. ci-21: a pooled run starts them
+ * in startOrder's order, after one stderr line that names that order.
+ * Each gate's lines are held until every earlier gate has printed, so stdout, stderr after that line, the final
+ * "failed:" line, the summary and the exit code are those of the 1-job run apart from timings. `refusal` (a
+ * refused BARK_GATE_JOBS, see checkAll) makes the request invalid: exit 2, nothing runs. */
 export function runChecks({ root = process.cwd(), args = [], gates = GATES, light = LIGHT_GATES, synthetic = false,
   clock = () => performance.now(), stdout = process.stdout, stderr = process.stderr, spawn, jobs = 1,
   poolSafe = POOL_SAFE_GATES, refusal } = {}) {
+  // ci-21: only a pooled run reads the old summary, and it does so before summaryWriter discards it.
+  const pooled = Number.isSafeInteger(jobs) && jobs > 1 && jobs <= MAX_GATE_JOBS;
+  const previous = pooled ? previousSummary(root, synthetic) : undefined;
   const publish = summaryWriter(root, synthetic);
   if (!Number.isSafeInteger(jobs) || jobs < 1 || jobs > MAX_GATE_JOBS) {
     throw new RangeError("jobs must be a whole number from 1 to " + MAX_GATE_JOBS);
@@ -425,7 +513,10 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, ligh
         }
       });
   };
-  return schedule(order, jobs, index => !poolSafe.includes(gates[index][0]), launch).then(conclude);
+  // ci-21: only the start order changes; `order` (manifest order) still decides what prints when.
+  const plan = startOrder(order, gates, poolSafe, previous);
+  stderr.write("start order: " + plan.note + "\n");
+  return schedule(plan.starts, jobs, index => !poolSafe.includes(gates[index][0]), launch).then(conclude);
 }
 
 /** The command line. The pool size comes from the environment (gateJobs). A refused BARK_GATE_JOBS is an

@@ -1,0 +1,167 @@
+# Dependabot: security updates for Bark's own dependency roots only.
+# Owner decision Q1 A (17 Dec 2026). Rules and reasons: docs/dependency-updates.md.
+#
+# Every entry sets open-pull-requests-limit 0, so Dependabot opens no version-update PRs.
+# Security updates still use each entry's labels, commit-message and groups.
+# The exclude-paths lists act on version updates only, relative to the entry's directory.
+# A security update uses the entry whose directories hold its manifest.
+# So the last three entries list the retained copies and ignore every version.
+#
+# Keep commit-message without include "scope".
+# That option gives "ci(dependabot)(deps): ..." subjects, and the commit scope gate rejects them.
+version: 2
+updates:
+  # Root npm workspace: package.json, package-lock.json, packages/* and apps/*.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    exclude-paths:
+      - "docs/bark/**"
+      - "**/*.zip"
+      - "**/*.tar.gz"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
+    groups:
+      root-npm:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  # phase-a: own nested npm root with its own lockfile.
+  # The excluded trees hold retained third-party excerpts (docs/licences-retained.json).
+  - package-ecosystem: "npm"
+    directory: "/phase-a"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    exclude-paths:
+      - "evaluation/a02/quarantine/**"
+      - "launchpad/holder-comparison/source-excerpts/**"
+      - "launchpad/qualification/source-excerpts/**"
+      - "launchpad/research/public-docs/**"
+      - "launchpad/research/sources/**"
+      - "**/*.zip"
+      - "**/*.tar.gz"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
+    groups:
+      phase-a-npm:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  # engineering/ae-pilot: own nested npm root with its own lockfile.
+  - package-ecosystem: "npm"
+    directory: "/engineering/ae-pilot"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    exclude-paths:
+      - "**/*.zip"
+      - "**/*.tar.gz"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
+    groups:
+      ae-pilot-npm:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  # requirements-bark-control-app.txt: hash-pinned pip requirements at the root.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    exclude-paths:
+      - "docs/bark/**"
+      - "**/*.zip"
+      - "**/*.tar.gz"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
+    groups:
+      control-app-pip:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  # Actions used by the workflows in .github/workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    exclude-paths:
+      - "docs/bark/**"
+      - "**/*.zip"
+      - "**/*.tar.gz"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
+    groups:
+      workflow-actions:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  # Retained third-party copies under docs/bark: frozen, never installed or run.
+  # Ignoring every version (">= 0") makes Dependabot skip their security updates.
+  - package-ecosystem: "npm"
+    directories:
+      - "/docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript"
+      - "/docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex"
+      - "/docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/typescript"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
+        versions:
+          - ">= 0"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
+
+  # The pyproject.toml copy is a uv project (uv_build, tool.uv tables).
+  # A security update for it may run as pip or as uv, so both are ignored.
+  - package-ecosystem: "pip"
+    directories:
+      - "/docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/python"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
+        versions:
+          - ">= 0"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
+
+  - package-ecosystem: "uv"
+    directories:
+      - "/docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/sdk/python"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
+        versions:
+          - ">= 0"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(dependabot)"
