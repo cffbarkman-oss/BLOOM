@@ -356,7 +356,7 @@
     "status": "fixed",
     "partId": "DEC-014",
     "statusSource": "docs/audit/WAVE2-STATUS.md:465",
-    "commit": "df6a75f9"
+    "commit": "df6a75f"
   },
   {
     "id": "AUD-022",
@@ -877,7 +877,7 @@
     "status": "fixed",
     "partId": "XCT-002",
     "statusSource": "docs/audit/WAVE2-STATUS.md:466",
-    "commit": "5091e036"
+    "commit": "5091e03"
   },
   {
     "id": "AUD-054",
@@ -893,7 +893,7 @@
     "status": "fixed",
     "partId": "XCT-003",
     "statusSource": "docs/audit/WAVE2-STATUS.md:467",
-    "commit": "5091e036"
+    "commit": "5091e03"
   },
   {
     "id": "AUD-055",
@@ -1057,7 +1057,7 @@
     "status": "fixed",
     "partId": "XCT-016",
     "statusSource": "docs/audit/WAVE2-STATUS.md:468",
-    "commit": "df6a75f9"
+    "commit": "df6a75f"
   },
   {
     "id": "AUD-065",
@@ -1125,7 +1125,7 @@
     "status": "fixed",
     "partId": "DEC-012",
     "statusSource": "docs/audit/WAVE2-STATUS.md:469",
-    "commit": "a56ed4a7"
+    "commit": "a56ed4a"
   },
   {
     "id": "AUD-069",
@@ -1177,7 +1177,7 @@
     "status": "partial",
     "partId": "DEC-021",
     "statusSource": "docs/audit/WAVE2-STATUS.md:470",
-    "commit": "3fb6f6a9"
+    "commit": "3fb6f6a"
   },
   {
     "id": "AUD-072",
@@ -1864,7 +1864,7 @@
     "status": "partial",
     "partId": "XCT-019",
     "statusSource": "docs/audit/WAVE2-STATUS.md:471",
-    "commit": "248319b6"
+    "commit": "248319b"
   },
   {
     "id": "AUD-114",
