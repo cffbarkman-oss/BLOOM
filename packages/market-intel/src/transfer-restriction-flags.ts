@@ -263,7 +263,7 @@ function checkPause(name: string, value: unknown): PauseFacts {
   };
 }
 
-function checkDefaultState(name: string, value: unknown): DefaultAccountStateFacts {
+function checkDefaultAccountStateFacts(name: string, value: unknown): DefaultAccountStateFacts {
   const record = extensionRecord(name, value, ["state"]);
   if (record === null) return { extension: false };
   const { state } = record;
@@ -296,7 +296,7 @@ function checkFacts(name: string, value: unknown): TransferRestrictionFacts {
     closeAuthority: field("closeAuthority", checkClose),
     pause: field("pause", checkPause),
     nonTransferable: field("nonTransferable", checkBoolean),
-    defaultAccountState: field("defaultAccountState", checkDefaultState),
+    defaultAccountState: field("defaultAccountState", checkDefaultAccountStateFacts),
     freezeAuthority: field("freezeAuthority", checkAddressSlot),
   };
 }
