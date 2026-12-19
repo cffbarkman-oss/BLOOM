@@ -15,23 +15,8 @@ import {
 } from "../src/launch-openers.js";
 import type {
   FundingLinks, LaunchCaseOpening, LaunchFundingSource, LaunchLinks, LaunchSourceKind, MigrationEntrySource,
-  MigrationStepSource, ReconciliationRead,
+  MigrationPhase, MigrationStepSource, ReconciliationRead,
 } from "../src/launch-openers.js";
-
-// The real synthetic migration coordinator proves the structural journal input matches the package that
-// writes it. Loaded from the built package by URL: support declares no dependency on frontier-migration.
-interface MigrationScenario {
-  readonly ports: { availability: (binding: unknown, node: string) => "enabled" | "paused" | "unknown" };
-  readonly journal: { checkpoint(): MigrationEntrySource[] };
-  step(): string;
-  observe(node: string, changes?: Record<string, unknown>): void;
-  clear(): void;
-  restart(): void;
-}
-const migration = await import(
-  new URL("../../../frontier-migration/dist/test/fixture.synthetic.js", import.meta.url).href) as {
-  fixture(): MigrationScenario;
-};
 
 const AT = "2026-12-19T10:00:00.000Z";
 const LATER = "2026-12-19T11:00:00.000Z";
@@ -39,7 +24,7 @@ const LATER = "2026-12-19T11:00:00.000Z";
 const SIGNATURE = "5".repeat(44) + "K".repeat(44);
 const LAUNCH = "launch-1";
 const FUND_STEP = "fund-1";
-// The migration fixture binds its launch as project "project" with the plan nodes "install" and "migrate".
+// A migration launch with the plan nodes of the coordinator tests, "install" then "migrate".
 const PROJECT = "project";
 const UNKNOWN: ReconciliationRead = { status: "unknown" };
 const fundingLinks: FundingLinks = { accountId: "account-1", reconciliationId: "recon-fund-1", receiptId: "receipt-1" };
@@ -58,20 +43,29 @@ function funding(reconciliation: ReconciliationRead): LaunchFundingSource {
   return { launchId: LAUNCH, stepId: FUND_STEP, reconciliation, synthetic: true };
 }
 
-function stepOf(scenario: MigrationScenario, node: string, availability: MigrationStepSource["availability"] = "enabled",
-  reconciliation: ReconciliationRead = UNKNOWN): MigrationStepSource {
-  return { launchId: PROJECT, stepId: node, journal: scenario.journal.checkpoint(), availability, reconciliation };
+// Journals shaped like the frontier-migration coordinator's checkpoint (coordinator.synthetic.ts: the `Entry`
+// type and `append`): every entry carries the synthetic label, and a receipt phase carries its receipt. Their
+// phase sequences follow coordinator tests M08, M12, M14 and M16. Support may not load
+// frontier code, not even in a test (gate frontier-boundary), so the entries are written out here.
+const LABEL = { synthetic: true, profile: "test", genesis: "synthetic-f8" } as const;
+
+function at(phase: MigrationPhase, node: string, occurrence?: string,
+  receipt: { readonly actor?: "local" | "external"; readonly outcome?: string; readonly cost?: bigint } = {}): MigrationEntrySource {
+  const { actor = "local", outcome = "matched", cost = 3n } = receipt;
+  const written = { ...LABEL, phase, node, ...(occurrence === undefined ? {} : { receipt: { ...LABEL, node,
+    reservation: actor === "local" ? 0 : null, actor, outcome, occurrence, payer: "operator", costAsset: "network", cost } }) };
+  return written;
 }
 
-function dispatch(scenario: MigrationScenario): void {
-  for (const phase of ["reserve", "sign", "simulation", "send"]) assert.equal(scenario.step(), phase);
+function dispatched(node: string): MigrationEntrySource[] {
+  return (["reserve", "sign", "simulation", "send"] as const).map(phase => at(phase, node));
 }
 
-function close(scenario: MigrationScenario, node: string): void {
-  dispatch(scenario);
-  scenario.observe(node);
-  assert.equal(scenario.step(), "close");
-  scenario.clear();
+const closedInstall = [...dispatched("install"), at("close", "install", "install-tx")];
+
+function stepOf(journal: readonly MigrationEntrySource[], node: string,
+  availability: MigrationStepSource["availability"] = "enabled", reconciliation: ReconciliationRead = UNKNOWN): MigrationStepSource {
+  return { launchId: PROJECT, stepId: node, journal, availability, reconciliation };
 }
 
 const projectLink = (id = PROJECT): ReferenceLink => ({ kind: "project", id });
@@ -173,15 +167,12 @@ test("O-3: observed matched opens nothing; a matched record of another step is r
   assert.deepEqual(repository.all(), []);
 });
 
-test("O-4 opens for a real migration journal whose step failed, linking its receipt as a digest", () => {
-  const scenario = migration.fixture();
-  dispatch(scenario);
-  scenario.observe("install", { outcome: "finalized-no-success", cost: 5n });
-  assert.equal(scenario.step(), "exposure-held");
-  scenario.observe("install", { outcome: "finalized-no-success", cost: 2n });
-  assert.equal(scenario.step(), "failure");
-  const journal = scenario.journal.checkpoint();
-  const step = stepOf(scenario, "install");
+test("O-4 opens for a migration step that failed, linking its receipt as a digest", () => {
+  // M08: a receipt over the cost cap holds the exposure, then a finalized failure ends the step.
+  const journal = deepFreeze([...dispatched("install"), at("uncertain", "install"),
+    at("failure", "install", "install-tx", { outcome: "finalized-no-success", cost: 2n })]);
+  const before = structuredClone(journal);
+  const step = stepOf(journal, "install");
   const repository = inMemoryCaseRepository(clock);
   // The coordinator's journal is synthetic, so its case must be labelled synthetic too.
   assert.throws(() => openMigrationStepCase({ repository, at: AT }, { step, links: migrationLinks }),
@@ -199,78 +190,68 @@ test("O-4 opens for a real migration journal whose step failed, linking its rece
   assert.equal(entry.summary, "O-4: migration step failed; reconciliation unknown.");
   assert.deepEqual(entry.references, [projectLink(), migrationReconciliation, signatureEvidence("install-tx")]);
   assert.equal(JSON.stringify(repository.history(result.case.id)).includes("install-tx"), false);
-  // Nothing was written to the journal, and the coordinator still reports the step failed.
-  assert.deepEqual(scenario.journal.checkpoint(), journal);
-  assert.equal(scenario.step(), "failed");
+  assert.deepEqual(journal, before, "nothing is written to the journal");
+  // M12: a later step that failed gets its own case, and the closed earlier step opens none.
+  const twoSteps = [...closedInstall, ...dispatched("migrate"),
+    at("failure", "migrate", "migration", { outcome: "finalized-no-success", cost: 1n })];
+  assert.equal(opened(openMigrationStepCase(context(repository), { step: stepOf(twoSteps, "migrate"), links: migrationLinks }))
+    .case.summary, "O-4: migration step failed; reconciliation unknown.");
+  assert.deepEqual(openMigrationStepCase(context(), { step: stepOf(twoSteps, "install"), links: migrationLinks }),
+    { outcome: "none", reason: "migration step closed; reconciliation unknown" });
   assertUnresolvable(repository, result.case);
 });
 
 test("O-4 opens when the outcome is unknown; once closed, a fresh check opens nothing", () => {
-  const scenario = migration.fixture();
-  dispatch(scenario);
-  scenario.observe("install", { payer: "another" });
-  assert.equal(scenario.step(), "exposure-held");
+  // The coordinator records a receipt it cannot accept (another payer) as `uncertain`, which carries no receipt.
+  const held = [...dispatched("install"), at("uncertain", "install")];
   const repository = inMemoryCaseRepository(clock);
-  const held = opened(openMigrationStepCase(context(repository), { step: stepOf(scenario, "install"), links: migrationLinks }));
-  assert.equal(held.case.summary,
+  const opening4 = opened(openMigrationStepCase(context(repository), { step: stepOf(held, "install"), links: migrationLinks }));
+  assert.equal(opening4.case.summary,
     "O-4: migration step outcome unknown; reconciliation unknown. Not linked (unknown): evidence.");
-  assert.deepEqual(held.case.references, [projectLink(), migrationReconciliation]);
-  scenario.observe("install");
-  assert.equal(scenario.step(), "close");
-  // The case stays: the closed step returns it and appends nothing.
-  assert.deepEqual(openMigrationStepCase(context(repository), { step: stepOf(scenario, "install"), links: migrationLinks }),
-    { outcome: "existing", case: held.case });
-  assert.equal(repository.history(held.case.id).length, 1);
-  assert.deepEqual(openMigrationStepCase(context(), { step: stepOf(scenario, "install"), links: migrationLinks }),
+  assert.deepEqual(opening4.case.references, [projectLink(), migrationReconciliation]);
+  // A valid receipt later closes the step: the case stays, and nothing is appended.
+  const closed = [...held, at("close", "install", "install-tx")];
+  assert.deepEqual(openMigrationStepCase(context(repository), { step: stepOf(closed, "install"), links: migrationLinks }),
+    { outcome: "existing", case: opening4.case });
+  assert.equal(repository.history(opening4.case.id).length, 1);
+  assert.deepEqual(openMigrationStepCase(context(), { step: stepOf(closed, "install"), links: migrationLinks }),
     { outcome: "none", reason: "migration step closed; reconciliation unknown" });
-  assertUnresolvable(repository, held.case);
+  // A proven no-dispatch releases the hold: the step is open again, not unknown.
+  assert.deepEqual(openMigrationStepCase(context(), {
+    step: stepOf([...held, at("no-dispatch", "install", "install-tx", { outcome: "proven-no-dispatch", cost: 0n })], "install"),
+    links: migrationLinks }), { outcome: "none", reason: "migration step in progress; reconciliation unknown" });
+  assertUnresolvable(repository, opening4.case);
 });
 
 test("O-4 opens for a paused or unknown action while the step is open, never after it closed", () => {
   for (const availability of ["paused", "unknown"] as const) {
     const action = availability === "paused" ? "action paused" : "action availability unknown";
-    const idle = migration.fixture();
-    idle.ports.availability = () => availability;
-    assert.equal(idle.step(), "action-unavailable");
-    assert.deepEqual(idle.journal.checkpoint(), []);
+    // M14: the coordinator refuses a paused or unknown action before it journals anything.
     const repository = inMemoryCaseRepository(clock);
     const notStarted = opened(openMigrationStepCase(context(repository),
-      { step: stepOf(idle, "install", availability), links: migrationLinks }));
+      { step: stepOf([], "install", availability), links: migrationLinks }));
     assert.equal(notStarted.case.summary, "O-4: migration step not started, " + action +
       "; reconciliation unknown. Not linked (unknown): evidence.");
     assert.deepEqual(notStarted.case.references, [projectLink(), migrationReconciliation]);
     assertUnresolvable(repository, notStarted.case);
-
-    const moving = migration.fixture();
-    assert.equal(moving.step(), "reserve");
-    moving.ports.availability = () => availability;
-    assert.equal(moving.step(), "action-unavailable");
-    assert.equal(opened(openMigrationStepCase(context(), { step: stepOf(moving, "install", availability), links: migrationLinks }))
-      .case.summary, "O-4: migration step in progress, " + action + "; reconciliation unknown. Not linked (unknown): evidence.");
-
-    const done = migration.fixture();
-    close(done, "install");
-    done.ports.availability = () => availability;
-    assert.equal(done.step(), "action-unavailable");
-    assert.deepEqual(openMigrationStepCase(context(), { step: stepOf(done, "install", availability), links: migrationLinks }),
+    assert.equal(opened(openMigrationStepCase(context(),
+      { step: stepOf([at("reserve", "install")], "install", availability), links: migrationLinks })).case.summary,
+    "O-4: migration step in progress, " + action + "; reconciliation unknown. Not linked (unknown): evidence.");
+    assert.deepEqual(openMigrationStepCase(context(), { step: stepOf(closedInstall, "install", availability), links: migrationLinks }),
       { outcome: "none", reason: "migration step closed; reconciliation unknown" });
     // The next step, which the pause holds before it starts, opens.
-    assert.equal(opened(openMigrationStepCase(context(), { step: stepOf(done, "migrate", availability), links: migrationLinks }))
+    assert.equal(opened(openMigrationStepCase(context(), { step: stepOf(closedInstall, "migrate", availability), links: migrationLinks }))
       .case.id, launchCaseIdFor("migration-step", PROJECT, "migrate"));
   }
-  const running = migration.fixture();
-  assert.equal(running.step(), "reserve");
-  assert.deepEqual(openMigrationStepCase(context(), { step: stepOf(running, "install"), links: migrationLinks }),
+  assert.deepEqual(openMigrationStepCase(context(), { step: stepOf([at("reserve", "install")], "install"), links: migrationLinks }),
     { outcome: "none", reason: "migration step in progress; reconciliation unknown" });
 });
 
 test("O-4 opens for a mismatched or unresolved reconciliation, even on a closed step", () => {
-  const scenario = migration.fixture();
-  close(scenario, "install");
   for (const verdict of ["mismatched", "unresolved"] as const) {
     const repository = inMemoryCaseRepository(clock);
     const result = opened(openMigrationStepCase(context(repository),
-      { step: stepOf(scenario, "install", "enabled", observed(verdict, PROJECT, "install")), links: migrationLinks }));
+      { step: stepOf(closedInstall, "install", "enabled", observed(verdict, PROJECT, "install")), links: migrationLinks }));
     assert.equal(result.rule, "O-4");
     assert.equal(result.case.summary, "O-4: migration step closed; reconciliation " + verdict + ".");
     assert.deepEqual(result.case.references, [projectLink(), migrationReconciliation, signatureEvidence("install-tx")]);
@@ -278,24 +259,17 @@ test("O-4 opens for a mismatched or unresolved reconciliation, even on a closed 
     assertUnresolvable(repository, result.case);
   }
   assert.deepEqual(openMigrationStepCase(context(),
-    { step: stepOf(scenario, "install", "enabled", observed("matched", PROJECT, "install")), links: migrationLinks }),
+    { step: stepOf(closedInstall, "install", "enabled", observed("matched", PROJECT, "install")), links: migrationLinks }),
   { outcome: "none", reason: "migration step closed; reconciliation matched" });
   // The last step closes and then graduates the launch: still a closed step.
-  close(scenario, "migrate");
-  assert.equal(scenario.step(), "graduate");
-  const graduated = opened(openMigrationStepCase(context(),
-    { step: stepOf(scenario, "migrate", "enabled", observed("unresolved", PROJECT, "migrate")), links: migrationLinks }));
-  assert.equal(graduated.case.summary, "O-4: migration step closed; reconciliation unresolved.");
-  assert.deepEqual(graduated.case.references, [projectLink(), migrationReconciliation, signatureEvidence("migration")]);
-  // An external receipt observed and then closed is one transaction: it is linked once.
-  const external = migration.fixture();
-  external.observe("install", { actor: "external" });
-  assert.equal(external.step(), "observe-external");
-  external.restart();
-  external.clear();
-  assert.equal(external.step(), "exposure-held");
-  external.observe("install", { actor: "external" });
-  assert.equal(external.step(), "close");
+  const graduated = [...closedInstall, ...dispatched("migrate"), at("close", "migrate", "migration"), at("graduate", "migrate")];
+  const last = opened(openMigrationStepCase(context(),
+    { step: stepOf(graduated, "migrate", "enabled", observed("unresolved", PROJECT, "migrate")), links: migrationLinks }));
+  assert.equal(last.case.summary, "O-4: migration step closed; reconciliation unresolved.");
+  assert.deepEqual(last.case.references, [projectLink(), migrationReconciliation, signatureEvidence("migration")]);
+  // M16: an external receipt observed and then closed is one transaction, so it is linked once.
+  const external = [at("observe-external", "install", "install-tx", { actor: "external" }),
+    at("close", "install", "install-tx", { actor: "external" })];
   assert.deepEqual(opened(openMigrationStepCase(context(),
     { step: stepOf(external, "install", "enabled", observed("mismatched", PROJECT, "install")), links: migrationLinks }))
     .case.references, [projectLink(), migrationReconciliation, signatureEvidence("install-tx")]);
@@ -307,10 +281,8 @@ test("re-running either opener or reopening the persisted journal appends nothin
     const path = join(dir, "cases.jsonl");
     const repository = fileCaseRepository(path, clock);
     const fund = opened(openLaunchFundingCase(context(repository), { funding: funding(UNKNOWN), links: fundingLinks }));
-    const sent: MigrationEntrySource[] = ["reserve", "sign", "simulation", "send"]
-      .map(phase => ({ synthetic: true, phase: phase as MigrationEntrySource["phase"], node: "install" }));
-    const failed = [...sent, { synthetic: true, phase: "failure", node: "install", receipt: { occurrence: "install-tx" } } as const];
-    const closed = [...sent, { synthetic: true, phase: "close", node: "install", receipt: { occurrence: "install-tx" } } as const];
+    const failed = [...dispatched("install"),
+      at("failure", "install", "install-tx", { outcome: "finalized-no-success", cost: 2n })];
     const step = (journal: readonly MigrationEntrySource[], reconciliation: ReconciliationRead): MigrationStepSource =>
       ({ launchId: PROJECT, stepId: "install", journal, availability: "enabled", reconciliation });
     const migrate = opened(openMigrationStepCase(context(repository), { step: step(failed, UNKNOWN), links: migrationLinks }));
@@ -326,7 +298,7 @@ test("re-running either opener or reopening the persisted journal appends nothin
       assert.deepEqual(openMigrationStepCase(later, { step: step(failed, UNKNOWN), links: migrationLinks }),
         { outcome: "existing", case: migrate.case });
       assert.deepEqual(openMigrationStepCase(later,
-        { step: step(closed, observed("matched", PROJECT, "install")), links: migrationLinks }),
+        { step: step(closedInstall, observed("matched", PROJECT, "install")), links: migrationLinks }),
       { outcome: "existing", case: migrate.case });
       assert.equal(replayed.all().length, 2);
     }
