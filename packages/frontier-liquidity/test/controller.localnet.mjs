@@ -59,6 +59,19 @@ const zeroGenesis = boundary ? [] : [mint(zero.lp,100n), mint(zero.asset,1n),
   token(zero.vault,zero.lp,zeroAuthority,0n), token(zero.successor,zero.lp,zeroAuthority,0n),
   token(zero.fees,zero.asset,zeroAuthority,0n), token(zero.intake,zero.asset,zeroIntakeOwner,0n),
   token(zero.source,zero.lp,zero.state.address,100n), token(zero.stray,zero.asset,payer.address,1n)];
+// prot-12 (rev12-w-004): the default run also seals a launch whose sealed accounts a stranger dusts before the deposit
+// (dustedDeposit below). Own mints keep both genesis supplies exact: 100 principal units in the source and 5 with the
+// stranger; a fee lot of 4 units with the payer and 3 fee units with the stranger.
+const dusted = {state:pair(), stranger:pair(), lp:key(), asset:key(), vault:key(), successor:key(), fees:key(),
+  intake:key(), source:key(), lot:key(), strayLp:key(), strayAsset:key()};
+const [dustedAuthority,dustedBump] = derive(program,[decodeBase58(dusted.state.address)]);
+const [dustedIntakeOwner,dustedIntakeBump] = derive(program,["intake",decodeBase58(dusted.state.address)]);
+const dustedGenesis = boundary ? [] : [mint(dusted.lp,105n), mint(dusted.asset,7n),
+  {address:dusted.state.address,owner:program,data:Buffer.alloc(288)},
+  token(dusted.vault,dusted.lp,dustedAuthority,0n), token(dusted.successor,dusted.lp,dustedAuthority,0n),
+  token(dusted.fees,dusted.asset,dustedAuthority,0n), token(dusted.intake,dusted.asset,dustedIntakeOwner,0n),
+  token(dusted.source,dusted.lp,dusted.state.address,100n), token(dusted.lot,dusted.asset,payer.address,4n),
+  token(dusted.strayLp,dusted.lp,dusted.stranger.address,5n), token(dusted.strayAsset,dusted.asset,dusted.stranger.address,3n)];
 const session = await start({controller:{program, authority:payer.address}, accounts:[
   mint(lp,units), mint(asset,feeUnits),
   {address:payer.address,owner:SYSTEM_PROGRAM,data:Buffer.alloc(0)},
@@ -66,7 +79,7 @@ const session = await start({controller:{program, authority:payer.address}, acco
   token(successor,lp,authority,0n), token(fees,asset,authority,0n),
   token(intake,asset,intakeOwner,0n), token(source,lp,state.address,units), token(feeSource,asset,payer.address,feeUnits),
   ...(intakeDust ? [token(dust,asset,payer.address,intakeDust)] : []),
-  ...zeroGenesis, ...preGenesis,
+  ...zeroGenesis, ...preGenesis, ...dustedGenesis,
 ]});
 const {rpc,evidence:label} = session;
 const ro = pubkey => ({pubkey,isWritable:false,isSigner:false});
@@ -81,7 +94,7 @@ async function submit(ixs,expected=null,errorIndex=0,commitFailure=false) {
   const hash=(await rpc("getLatestBlockhash",[commitment])).value.blockhash;
   const m=compileMessage(ixs,payer.address,decodeBase58(hash));
   const signatures=m.keys.slice(0,m.numRequiredSignatures).map(k=>{
-    const signer=[payer,state,vaultKey,zero.state,pre.state].find(p=>p.address===k);
+    const signer=[payer,state,vaultKey,zero.state,pre.state,dusted.state,dusted.stranger].find(p=>p.address===k);
     assert.ok(signer);
     return signer.sign(m.bytes);
   });
@@ -319,9 +332,10 @@ async function zeroFeeLaunch() {
   console.log(JSON.stringify({...label,zeroFee:{feeCap:"0",claim:"nothing to claim",refusedClaims:["0","max","1"],
     claimedUnits:"0",quarantinedUnits:"1",positionUnits:"100"}}));
 }
-// prot-10b (CLAUDE-programs-007): seal and deposit refuse an intake that already holds a unit, with 7, and change
-// nothing. A unit already in the intake would read as a collected fee, and the off-chain witness could not start.
-// It runs after exercise(), so the program is already sealed.
+// prot-10b (CLAUDE-programs-007): the seal refuses an intake that already holds a unit, with 7, and changes nothing. A
+// unit already in the intake would read as a collected fee, and the off-chain witness could not start. A unit that lands
+// in the intake after the seal no longer blocks the deposit (prot-12, rev12-w-004): only a credit can reach the sealed
+// intake before funding, so it stays there as quarantined surplus. It runs after exercise(), so the program is sealed.
 async function prefundedIntake() {
   const pix = (op, keys, data=[]) => ({programId:program,keys:[signer(pre.state.address),
     ro(program),ro(programData),ro(preAuthority),ro(TOKEN_PROGRAM),...keys],data:Uint8Array.of(op,...data)});
@@ -345,17 +359,98 @@ async function prefundedIntake() {
   // The same launch with an empty intake of the same owner seals, so the intake balance was the only reason.
   await submit([seal(pre.empty)]);
   assert.equal(await phase(),2n);
-  // A unit sent into the sealed intake before the deposit: the deposit refuses with 7 and nothing moves.
+  // A unit sent into the sealed intake before the deposit: the deposit still funds the launch with exactly the sealed
+  // floor, and the unit stays in the intake. Funded, the launch can no longer be cancelled.
   await submit([{programId:TOKEN_PROGRAM,keys:[rw(pre.stray),rw(pre.empty),signer(payer.address)],data:Uint8Array.of(3,...u64(1n))}]);
-  await refused([deposit(pre.empty)],7);
-  assert.equal(await phase(),2n);
   assert.deepEqual(await balances(),[0n,0n,1n,1n,100n,0n]);
-  // The creator-signed cancel of the sealed, unfunded launch is still the way out; the principal stays with the creator.
-  await submit([pix(6,[ro(pre.vault),ro(pre.fees)])]);
-  assert.equal(await phase(),3n);
-  assert.deepEqual(await balances(),[0n,0n,1n,1n,100n,0n]);
-  console.log(JSON.stringify({...label,prefundedIntake:{seal:"refused 7",deposit:"refused 7",cancel:"cancelled",
-    sourceUnits:"100"}}));
+  await submit([deposit(pre.empty)]);
+  assert.equal(await phase(),1n);
+  assert.deepEqual(await balances(),[100n,0n,1n,1n,0n,0n]);
+  await refused([pix(6,[ro(pre.vault),ro(pre.fees)])],5);
+  console.log(JSON.stringify({...label,prefundedIntake:{seal:"refused 7",depositAfterStrayIntakeUnit:"funded",
+    cancelAfterFunding:"refused 5",vaultUnits:"100",intakeUnits:"1"}}));
+}
+// prot-12 (rev12-w-004, rev12d-w-003): between a separate seal and the deposit, a stranger with no right in the launch
+// sends units into the sealed fee reserve (the review's case), the sealed position vault, the sealed intake and the
+// source. None of them blocks or skews the deposit: it moves exactly the sealed floor and writes only the phase and the
+// migration time. The stray units stay where they landed, claims stop at the sealed allowance, and the prefix verifier
+// reports exactly the stray units as quarantined surplus. A source below the floor still refuses. Runs after exercise().
+async function dustedDeposit() {
+  const dix = (op, keys, data=[], stateSigner=false) => ({programId:program,keys:[(stateSigner?signer:rw)(dusted.state.address),
+    ro(program),ro(programData),ro(dustedAuthority),ro(TOKEN_PROGRAM),...keys],data:Uint8Array.of(op,...data)});
+  const launch = [rw(dusted.vault),ro(dusted.fees),ro(dusted.intake),rw(dusted.source),ro(dusted.lp),ro(dusted.asset),
+    ro(dustedIntakeOwner)];
+  const deposit = dix(4,launch,[],true);
+  const claim = amount => dix(1,[rw(dusted.fees),rw(dusted.intake)],u64(amount));
+  // An ordinary SPL transfer signed by the owner of the paying account (the stranger unless named).
+  const send = (from, to, amount, owner=dusted.stranger.address) => ({programId:TOKEN_PROGRAM,
+    keys:[rw(from),rw(to),{...ro(owner),isSigner:true}],data:Uint8Array.of(3,...u64(amount))});
+  const watched = [dusted.state.address,dusted.vault,dusted.successor,dusted.fees,dusted.intake,dusted.source,dusted.lot,
+    dusted.strayLp,dusted.strayAsset];
+  const snapshot = async (minContextSlot = 0) => (await rpc("getMultipleAccounts",
+    [watched,{...commitment,encoding:"base64",minContextSlot}])).value;
+  async function refused(ixs,error,index=0) {
+    const before = await snapshot();
+    const slot = await submit(ixs,error,index,true);
+    assert.deepEqual(await snapshot(slot),before);
+  }
+  const balances = (...addresses) => Promise.all(addresses.map(balance));
+  const binding = {...label,genesis:await rpc("getGenesisHash"),program,
+    binaryHash:createHash("sha256").update(readFileSync(session.elf)).digest("hex"),state:dusted.state.address,
+    principalMint:dusted.lp,feeMint:dusted.asset,fees:dusted.fees,intake:dusted.intake,source:dusted.source,
+    principal:100n,accrued:4n,initialFeeBalance:4n};
+  const steps=[], prefixes=[];
+  // One bank read per checkpoint, verified with every earlier one; returns this checkpoint's quarantined surplus.
+  async function observe(position,claimed) {
+    const addresses=[dusted.state.address,program,programData,dusted.lp,dusted.asset,dusted.vault,dusted.fees,dusted.intake,
+      dusted.successor];
+    const {context,value}=await rpc("getMultipleAccounts",[addresses,{...commitment,encoding:"base64"}]);
+    prefixes.push({...label,genesis:binding.genesis,slot:context.slot,index:prefixes.length,accounts:value.map((a,i)=>({
+      address:addresses[i],owner:a.owner,executable:a.executable,data:Buffer.from(a.data[0],"base64")}))});
+    steps.push({position,claimed});
+    return verifyPrefixes(binding,steps,prefixes).quarantinedSurplus.at(-1);
+  }
+  // Seal alone, with a fee allowance of 4. Phase (sealed), remaining allowance, floor, timed units, fee cap.
+  await submit([dix(0,launch,[dustedBump,dustedIntakeBump,...u64(4n)],true)]);
+  const sealed = await read(dusted.state.address);
+  assert.deepEqual([0,8,16,256,280].map(at=>sealed.readBigUInt64LE(at)),[2n,4n,100n,11n,4n]);
+  // The review's case first: one stray fee unit in the sealed fee reserve. Then three principal units in the sealed position
+  // vault, two fee units in the sealed intake and two principal units beside the floor in the source.
+  await submit([send(dusted.strayAsset,dusted.fees,1n)]);
+  await submit([send(dusted.strayLp,dusted.vault,3n),send(dusted.strayAsset,dusted.intake,2n),send(dusted.strayLp,dusted.source,2n)]);
+  assert.deepEqual(await balances(dusted.vault,dusted.fees,dusted.intake,dusted.source),[3n,1n,2n,102n]);
+  // The binding to the floor stays: the creator moves 3 units out of the source, leaving 99, and the deposit after it in
+  // the same transaction refuses with 7. The whole transaction rolls back.
+  await refused([send(dusted.source,dusted.strayLp,3n,dusted.state.address),deposit],7,1);
+  // The deposit alone funds the launch. Exactly the floor moves; the state is the sealed state with the phase set to
+  // funded and the migration time written, nothing else.
+  await submit([deposit]);
+  const funded = await read(dusted.state.address);
+  assert.equal(funded.readBigUInt64LE(0),1n);
+  assert.ok(funded.readBigInt64LE(272)>0n);
+  assert.deepEqual(funded.subarray(8,272),sealed.subarray(8,272));
+  assert.deepEqual(funded.subarray(280),sealed.subarray(280));
+  assert.deepEqual(await balances(dusted.vault,dusted.source,dusted.fees,dusted.intake,dusted.strayLp,dusted.strayAsset),
+    [103n,2n,1n,2n,0n,0n]);
+  // The fee lot arrives. Every stray unit is reported as quarantined surplus, never as principal or earned fees.
+  await submit([send(dusted.lot,dusted.fees,4n,payer.address)]);
+  assert.deepEqual(await observe(dusted.vault,0n),{position:3n,feeReserve:1n,intake:2n,retired:0n});
+  // Claims stop at the sealed allowance of 4 although the fee reserve holds 5 units, and the stray unit stays in it.
+  await submit([claim(3n)]);
+  await refused([claim(2n)],8);
+  await submit([claim(1n)]);
+  await refused([claim(1n)],8);
+  assert.deepEqual(await balances(dusted.fees,dusted.intake),[1n,6n]);
+  const claimed = await read(dusted.state.address);
+  assert.deepEqual([8,280].map(at=>claimed.readBigUInt64LE(at)),[0n,4n]); // remaining allowance, fee cap
+  assert.deepEqual(await observe(dusted.vault,4n),{position:3n,feeReserve:1n,intake:2n,retired:0n});
+  // The stray units of the position move with it to an equivalent vault and stay quarantined there.
+  await submit([dix(2,[rw(dusted.vault),rw(dusted.successor)],[],true)]);
+  assert.deepEqual(await balances(dusted.vault,dusted.successor),[0n,103n]);
+  assert.deepEqual(await observe(dusted.successor,4n),{position:3n,feeReserve:1n,intake:2n,retired:0n});
+  console.log(JSON.stringify({...label,strayUnitsBeforeDeposit:{deposit:"funded",movedUnits:"100",
+    strayUnits:{feeReserve:"1",positionVault:"3",intake:"2",source:"2"},shortSourceDeposit:"refused 7",claimedUnits:"4",
+    refusedClaims:["2","1"],quarantinedUnits:{position:"3",feeReserve:"1",intake:"2"}}}));
 }
 try {
   await exercise();
@@ -363,6 +458,7 @@ try {
   else {
     await zeroFeeLaunch();
     await prefundedIntake();
+    await dustedDeposit();
   }
 } finally {
   await session.stop();
