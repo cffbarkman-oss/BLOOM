@@ -1355,6 +1355,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/stream/src/events.ts](../../packages/stream/src/events.ts) | `validateEvent` |
 | [packages/stream/src/slot-ranges.ts](../../packages/stream/src/slot-ranges.ts) | `normalizeSlotRanges`, `validateSlotRange` |
 | [packages/support/src/attachments.ts](../../packages/support/src/attachments.ts) | `Buffer.from`, `JSON.parse` |
+| [packages/support/src/launch-openers.ts](../../packages/support/src/launch-openers.ts) | `JSON.stringify` |
 | [packages/support/src/retention-policy.ts](../../packages/support/src/retention-policy.ts) | `JSON.parse`, `parseRetentionPolicies` |
 | [packages/support/src/routing.ts](../../packages/support/src/routing.ts) | `JSON.stringify` |
 | [packages/support/src/secrets.ts](../../packages/support/src/secrets.ts) | `scan` |
