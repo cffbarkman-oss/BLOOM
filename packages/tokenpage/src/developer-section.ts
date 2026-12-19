@@ -14,7 +14,8 @@
  *   wording that contains them.
  * - The rollup line is the single most recent activity observed across the examined prior tokens,
  *   with its observation time and the number of tokens whose activity read answered. A token nobody
- *   could read may hold later activity, so the line always states how many of them were read.
+ *   could read may hold later activity, so the line always states how many of them were read. It names
+ *   a read scope only when every answered read stated that same scope.
  * - Coverage is stated as examined/total. A source that is not an address-wide census gives total
  *   null: the count is then "at least" the examined tokens, and an empty list is never "no prior
  *   tokens".
@@ -350,6 +351,16 @@ function limitation(covers: readonly DeveloperActivityKind[] | null): string {
   return "Covers on-chain " + listing(covers.map((kind) => KIND_TEXT[kind].many)) + " only. " + OFF_CHAIN;
 }
 
+/** Rollup scope text when the answered reads do not all state one and the same scope. */
+const MIXED_SCOPE =
+  "Read scopes differ between prior tokens or are not stated, so later activity of a kind one read did not cover may exist. "
+  + "Each prior token lists its own scope. " + OFF_CHAIN;
+
+/** Same stated scope; kinds() already puts every scope in spec order. A scope that was not stated matches nothing. */
+function sameScope(a: readonly DeveloperActivityKind[] | null, b: readonly DeveloperActivityKind[] | null): boolean {
+  return a !== null && b !== null && a.length === b.length && a.every((kind, index) => kind === b[index]);
+}
+
 /** The wallet age line and its wording, read together so the text never disagrees with the fields. */
 function walletAge(value: unknown, now: number): { line: DeveloperWalletAgeLine; text: string } {
   const raw = record(value, "deployer.walletAge");
@@ -509,14 +520,19 @@ function rollup(prior: DeveloperPriorTokens): DeveloperActivityRollup {
   let earliestEmptyRead: number | null = null;
   let answered = 0;
   let unknown = 0;
+  // Scope of every answered read. The rollup states a scope only when all of them stated the same one:
+  // a read with a narrower or unstated scope cannot rule out later activity of kinds it did not examine.
+  const scopes: (readonly DeveloperActivityKind[] | null)[] = [];
   for (const row of prior.tokens) {
     const line = row.lastActivity;
     if (line.state === "unknown") unknown += 1;
     if (line.state === "none-observed" && line.observedAt !== null) {
       answered += 1;
+      scopes.push(line.covers);
       if (earliestEmptyRead === null || line.observedAt < earliestEmptyRead) earliestEmptyRead = line.observedAt;
     } else if (line.state === "observed" && line.activityAt !== null && line.source !== null && line.observedAt !== null) {
       answered += 1;
+      scopes.push(line.covers);
       // Most recent activity wins; equal times go to the lower mint, so input order never matters.
       if (latest === null || line.activityAt > latest.activityAt || (line.activityAt === latest.activityAt && row.mint < latest.mint)) {
         latest = { mint: row.mint, line, activityAt: line.activityAt, source: line.source, observedAt: line.observedAt };
@@ -527,11 +543,13 @@ function rollup(prior: DeveloperPriorTokens): DeveloperActivityRollup {
   const read = "activity read for " + answered.toString() + " of " + plural(examined, "examined prior token", "examined prior tokens");
   if (latest !== null) {
     const { line } = latest;
+    const uniformScope = scopes.every((covers) => sameScope(line.covers, covers));
     return {
       state: "observed", mint: latest.mint, kind: line.kind, activityAt: latest.activityAt, source: latest.source,
       observedAt: latest.observedAt, coverage,
       text: "Last observed activity (rollup): " + activityName(line.kind) + " at " + iso(latest.activityAt) + " on prior token "
-        + latest.mint + " (" + provenance(latest.source, latest.observedAt) + "); " + read + ". " + limitation(line.covers),
+        + latest.mint + " (" + provenance(latest.source, latest.observedAt) + "); " + read + ". "
+        + (uniformScope ? limitation(line.covers) : MIXED_SCOPE),
     };
   }
   if (earliestEmptyRead !== null) {

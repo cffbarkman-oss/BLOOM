@@ -277,6 +277,35 @@ describe("developer section: rollup", () => {
     assert.equal(empty.lastActivity.text, "Last observed activity (rollup): unavailable; no prior tokens were examined.");
   });
 
+  test("names no scope beyond what every answered read covered", () => {
+    const MIXED = "Read scopes differ between prior tokens or are not stated, so later activity of a kind one read did not "
+      + "cover may exist. Each prior token lists its own scope. " + OFF_CHAIN;
+    const tradeOnly: DeveloperLastActivityFact = { ...TRADE, covers: ["trade"] };
+    // A narrower read elsewhere: its trades were never examined.
+    const narrower = composeDeveloperSection(input(withTokens([
+      token("MintScopeA", tradeOnly),
+      token("MintScopeB", { state: "none-observed", covers: ["authority-change"], source: "r", observedAt: NOW }),
+    ])));
+    assert.equal(narrower.lastActivity.mint, "MintScopeA");
+    assert.deepEqual(narrower.lastActivity.coverage, { answered: 2, examined: 2 });
+    assert.ok(narrower.lastActivity.text.endsWith("; activity read for 2 of 2 examined prior tokens. " + MIXED), narrower.lastActivity.text);
+    assert.doesNotMatch(narrower.lastActivity.text, /Covers on-chain trades only/);
+    // A broader winning read: the other token was only read for authority changes.
+    const broader = composeDeveloperSection(input(withTokens([
+      token("MintScopeC", { ...TRADE, covers: ["authority-change", "trade", "liquidity-withdrawal"] }),
+      token("MintScopeD", { state: "none-observed", covers: ["authority-change"], source: "r", observedAt: NOW }),
+    ])));
+    assert.equal(broader.lastActivity.mint, "MintScopeC");
+    assert.ok(broader.lastActivity.text.endsWith(". " + MIXED), broader.lastActivity.text);
+    assert.doesNotMatch(broader.lastActivity.text, /Covers on-chain/);
+    // A read that stated no scope leaves the rollup no scope to name.
+    const unstated = composeDeveloperSection(input(withTokens([token("MintScopeE", { ...TRADE, covers: null })])));
+    assert.ok(unstated.lastActivity.text.endsWith(". " + MIXED), unstated.lastActivity.text);
+    // The same scope listed in another order is one scope, so the rollup keeps naming it.
+    const uniform = composeDeveloperSection(input(withTokens([token("MintScopeF", TRADE), token("MintScopeG", WITHDRAWAL)])));
+    assert.ok(uniform.lastActivity.text.endsWith(". " + LIMITATION_BOTH), uniform.lastActivity.text);
+  });
+
   test("follows the prior-token read when that read did not answer", () => {
     const section = composeDeveloperSection(input({
       priorTokens: { state: "unknown", reason: "projection lagging", source: "synthetic-projection", observedAt: NOW },
