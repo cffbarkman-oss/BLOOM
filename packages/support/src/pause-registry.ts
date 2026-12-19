@@ -7,10 +7,15 @@
  * - An unpause needs a recorded reason and a fresh review reference (I15, owner pick Q15 C).
  *   That reference is labelled same-model review. It is never an independent approval.
  * - A pause never blocks the user's own exit (I14). `isPaused` is always false for `exit`.
+ * - A repeat of an active (scope, id, gate) pause by another actor or for another
+ *   incident is appended as a `repeat` record linked to that pause by its hash, so each
+ *   pause keeps its own who, when and why (I21). The same actor and incident again is a
+ *   no-op. Lifting the pause lifts its repeats with it: they are evidence, not new holds.
  *
  * The chain is append-only. Each record carries a SHA-256 over its fields and the
  * previous record's hash, so `replayAlphaPauses` detects edits, gaps and reordering.
  * Every rule is checked again on replay, so a forged record with recomputed hashes still fails.
+ * Record times never decrease along the chain, live or on replay.
  * Without a trusted head (`expectedHead`), replay cannot see a cut-off tail.
  *
  * Boundaries: the `actor` value is asserted by the trusted host. This module does
@@ -84,7 +89,18 @@ export interface UnpauseRecord extends Linked {
   readonly reason: string;
   readonly freshReviewRef: FreshReviewRef;
 }
-export type PauseChainRecord = PauseRecord | UnpauseRecord;
+/**
+ * Another actor or incident asserting a pause that is already active. `repeatOf` is the
+ * `hash` of that pause, which fixes the scope, id and gate. It is never a hold of its own.
+ */
+export interface PauseRepeatRecord extends Linked {
+  readonly kind: "repeat";
+  readonly repeatOf: string;
+  readonly actor: PauseActor;
+  readonly incidentId: string | null;
+  readonly reason: string;
+}
+export type PauseChainRecord = PauseRecord | UnpauseRecord | PauseRepeatRecord;
 
 export type AlphaPauseErrorCode =
   | "invalid" | "denied" | "reason-required" | "review-required" | "review-reused"
@@ -99,14 +115,20 @@ export class AlphaPauseError extends Error {
 }
 
 export interface AlphaPauses {
-  /** Appends a pause. Repeating an active (scope, id, gate) pause returns that record and appends nothing. */
+  /**
+   * Appends a pause and returns it. If an active pause already has this (scope, id, gate),
+   * returns that pause instead. A new (actor, incident) pair is then appended as a linked
+   * `repeat` record (see `repeats`). A pair already on that pause or its repeats appends nothing.
+   */
   pause(input: PauseInput): PauseRecord;
   /** Owner only, with a reason and an unused fresh review reference. */
   unpause(input: UnpauseInput): UnpauseRecord;
   /** The narrowest active pause that applies, or false. Always false for `exit`. */
   isPaused(query: PauseQuery): PauseRecord | false;
-  /** Active pauses in chain order. */
+  /** Active pauses in chain order. Repeats are not listed: they hold nothing on their own. */
   active(): readonly PauseRecord[];
+  /** Repeat records linked to the pause with this hash, in chain order (kept after it is lifted). */
+  repeats(pauseId: string): readonly PauseRepeatRecord[];
   /** The whole chain, frozen. */
   history(): readonly PauseChainRecord[];
   /** Hash of the last record, or the genesis value for an empty chain. */
@@ -139,10 +161,18 @@ function plain(value: unknown, required: readonly string[], optional: readonly s
   return value as Record<string, unknown>;
 }
 
-/** Non-blank, at most 500 code units, no control characters. Missing or blank is `reason-required`. */
+/** A lone surrogate. With the `u` flag a valid pair counts as one code point and does not match. */
+const LONE_SURROGATE = /[\uD800-\uDFFF]/u;
+
+/**
+ * Non-blank, at most 500 code units, no control characters, well-formed Unicode.
+ * Missing or blank is `reason-required`. A lone surrogate is `invalid`: UTF-8 hashing
+ * would turn it into U+FFFD, so two different reasons would share one record hash.
+ */
 function reasonText(value: unknown): string {
   if (typeof value !== "string" || value.trim().length === 0) fail("reason-required");
   if (value.length > MAX_REASON || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(value)) fail("invalid");
+  if (LONE_SURROGATE.test(value)) fail("invalid");
   return value;
 }
 
@@ -177,13 +207,31 @@ function frame(values: readonly (string | number | null)[]): string {
     : "s" + String(value.length) + ":" + value).join("|");
 }
 
-/** SHA-256 hex over every record field except `hash`, including `previousHash`. */
-export function pauseRecordHash(record: PauseChainRecord | Omit<PauseRecord, "hash"> | Omit<UnpauseRecord, "hash">): string {
-  const fields = record.kind === "pause"
-    ? frame(["bark-alpha-pause/v1", "pause", record.sequence, record.at, record.previousHash,
-      record.scope, record.id, record.gate, record.actor, record.incidentId, record.reason])
-    : frame(["bark-alpha-pause/v1", "unpause", record.sequence, record.at, record.previousHash,
-      record.pauseId, record.actor, record.reason, record.freshReviewRef.ref, record.freshReviewRef.label]);
+type UnsignedRecord = Omit<PauseRecord, "hash"> | Omit<UnpauseRecord, "hash"> | Omit<PauseRepeatRecord, "hash">;
+
+/**
+ * SHA-256 hex over every record field except `hash`, including `previousHash`.
+ * The pause and unpause frames are unchanged from the first version of this chain.
+ * The `repeat` frame is new; its kind tag is framed, so it can never match either of those frames.
+ */
+export function pauseRecordHash(record: PauseChainRecord | UnsignedRecord): string {
+  let fields: string;
+  switch (record.kind) {
+    case "pause":
+      fields = frame(["bark-alpha-pause/v1", "pause", record.sequence, record.at, record.previousHash,
+        record.scope, record.id, record.gate, record.actor, record.incidentId, record.reason]);
+      break;
+    case "unpause":
+      fields = frame(["bark-alpha-pause/v1", "unpause", record.sequence, record.at, record.previousHash,
+        record.pauseId, record.actor, record.reason, record.freshReviewRef.ref, record.freshReviewRef.label]);
+      break;
+    case "repeat":
+      fields = frame(["bark-alpha-pause/v1", "repeat", record.sequence, record.at, record.previousHash,
+        record.repeatOf, record.actor, record.incidentId, record.reason]);
+      break;
+    default:
+      return fail("invalid");
+  }
   return createHash("sha256").update(fields, "utf8").digest("hex");
 }
 
@@ -236,12 +284,22 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
     return checkedAt(clock());
   };
 
+  /** Every record, live or replayed, goes through here: `at` may equal the last record's time, never precede it. */
   function link<T extends PauseChainRecord>(body: Omit<T, keyof Linked>, at: string): T {
+    const last = chain[chain.length - 1];
+    if (last !== undefined && timestamp(at) < timestamp(last.at)) fail("invalid");
     const unsigned = { ...body, sequence: chain.length, at, previousHash: head() } as Omit<T, "hash">;
-    return Object.freeze({ ...unsigned, hash: pauseRecordHash(unsigned as Omit<PauseRecord, "hash">) }) as T;
+    return Object.freeze({ ...unsigned, hash: pauseRecordHash(unsigned as UnsignedRecord) }) as T;
   }
   function existing(fields: Omit<PauseRecord, keyof Linked | "kind">): PauseRecord | undefined {
     return active().find(record => record.scope === fields.scope && record.id === fields.id && record.gate === fields.gate);
+  }
+  function repeats(pauseId: string): PauseRepeatRecord[] {
+    return chain.filter((record): record is PauseRepeatRecord => record.kind === "repeat" && record.repeatOf === pauseId);
+  }
+  /** True when no record already on this pause (the pause or a repeat) has the same actor and incident. */
+  function newWitness(target: PauseRecord, actor: PauseActor, incidentId: string | null): boolean {
+    return ![target, ...repeats(target.hash)].some(record => record.actor === actor && record.incidentId === incidentId);
   }
   /** Rules shared by live calls and replay. Returns the pause an unpause lifts. */
   function liftable(fields: Omit<UnpauseRecord, keyof Linked | "kind">): PauseRecord {
@@ -263,11 +321,17 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
     pause(input) {
       const fields = pauseFields(input);
       const at = now();
-      const repeat = existing(fields);
-      if (repeat !== undefined) return repeat;
-      const record = link<PauseRecord>({ kind: "pause", ...fields }, at);
-      commit(record);
-      return record;
+      const target = existing(fields);
+      if (target === undefined) {
+        const record = link<PauseRecord>({ kind: "pause", ...fields }, at);
+        commit(record);
+        return record;
+      }
+      if (newWitness(target, fields.actor, fields.incidentId)) {
+        const { actor, incidentId, reason } = fields;
+        commit(link<PauseRepeatRecord>({ kind: "repeat", repeatOf: target.hash, actor, incidentId, reason }, at));
+      }
+      return target;
     },
     unpause(input) {
       const fields = unpauseFields(input);
@@ -295,6 +359,10 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
       return false;
     },
     active: () => Object.freeze(active()),
+    repeats(pauseId) {
+      if (typeof pauseId !== "string" || !HASH.test(pauseId)) fail("invalid");
+      return Object.freeze(repeats(pauseId));
+    },
     history: () => Object.freeze(chain.slice()),
     head,
     replayOne(raw) {
@@ -307,7 +375,7 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
           const value = plain(raw, [...linked, "scope", "id", "gate", "actor", "incidentId", "reason"]);
           const { kind: _kind, sequence: _sequence, at: _at, previousHash: _previous, hash: _hash, incidentId, ...rest } = value;
           const fields = pauseFields(incidentId === null ? rest : { ...rest, incidentId });
-          // A live call never appends a repeat of an active pause. So a repeat in a chain is forged.
+          // A live call records a repeat of an active pause as `repeat`, never as a second `pause`.
           if (existing(fields) !== undefined) fail("tampered");
           record = link<PauseRecord>({ kind: "pause", ...fields }, checkedAt(value.at));
         } else if (kind === "unpause") {
@@ -315,6 +383,17 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
           const fields = unpauseFields({ pauseId: value.pauseId, actor: value.actor, reason: value.reason, freshReviewRef: value.freshReviewRef });
           liftable(fields);
           record = link<UnpauseRecord>({ kind: "unpause", ...fields }, checkedAt(value.at));
+        } else if (kind === "repeat") {
+          const value = plain(raw, [...linked, "repeatOf", "actor", "incidentId", "reason"]);
+          const { repeatOf, actor, incidentId } = value;
+          if (typeof repeatOf !== "string" || !HASH.test(repeatOf) || !isActor(actor) ||
+            (incidentId !== null && !identifier(incidentId))) fail("tampered");
+          const reason = reasonText(value.reason);
+          // A live call links a repeat only to an active pause, and only for a new actor or incident.
+          const target = chain.find(entry => entry.hash === repeatOf);
+          if (target === undefined || target.kind !== "pause" || lifted[target.hash] === true ||
+            !newWitness(target, actor, incidentId)) fail("tampered");
+          record = link<PauseRepeatRecord>({ kind: "repeat", repeatOf, actor, incidentId, reason }, checkedAt(value.at));
         } else {
           return fail("tampered");
         }
@@ -329,7 +408,10 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
   };
 }
 
-/** A new, empty pause chain. `clock` returns ISO-8601 UTC (`2026-12-18T09:00:00.000Z`). */
+/**
+ * A new, empty pause chain. `clock` returns ISO-8601 UTC (`2026-12-18T09:00:00.000Z`).
+ * A clock reading earlier than the last record's time is refused as `invalid`, and nothing is appended.
+ */
 export function createAlphaPauses(clock: () => string): AlphaPauses {
   if (typeof clock !== "function") fail("invalid");
   const { replayOne: _replay, ...pauses } = build(clock);
