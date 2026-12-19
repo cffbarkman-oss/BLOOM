@@ -1266,6 +1266,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/messaging/src/service.ts](../../packages/messaging/src/service.ts) | `JSON.stringify`, `URL`, `validateConversation`, `validateHistoricalContent`, `validateMessageText`, `validateRoomInput` |
 | [packages/messaging/test-kit/repository.ts](../../packages/messaging/test-kit/repository.ts) | `JSON.stringify` |
 | [packages/notify/src/engine.ts](../../packages/notify/src/engine.ts) | `JSON.stringify` |
+| [packages/notify/src/lifecycle-kinds.ts](../../packages/notify/src/lifecycle-kinds.ts) | `JSON.stringify`, `text` |
 | [packages/notify/src/preferences.ts](../../packages/notify/src/preferences.ts) | `parseNotificationConfig`, `parsePreference` |
 | [packages/notify/src/sources.ts](../../packages/notify/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
