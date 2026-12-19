@@ -11,7 +11,7 @@
 
 import { currentLocale, negotiateLocale, translate, withLocale, type Locale } from "@bark/i18n";
 import { createServer as createHttpServer, IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
+import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, LIMIT_POLICY_V1, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope, type VerifyFailure } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
@@ -501,23 +501,27 @@ export function createServer(options: ServerOptions): Server {
         return;
       }
       const { match, allow } = resolveHttpMethod(req.method, url.pathname);
-      // Rejected transports and preflights share the existing bounded unmatched
-      // budget. Do not invoke an adapter or consume authenticated identity.
+      // Rejected transports never invoke an adapter or consume authenticated identity.
+      // A CORS preflight (one Origin and one Access-Control-Request-Method) spends its peer's
+      // own preflight window; other OPTIONS and transport rejects share the unmatched budget.
       if (declaredBodyTooLarge(req) || req.headers.expect !== undefined || req.method === "OPTIONS") {
-        const state = limiter.consumeRoute(null, null, at, req);
+        const requestedMethod = singleHeader(req, "access-control-request-method");
+        const requestedHeaders = singleHeader(req, "access-control-request-headers");
+        const state = req.method === "OPTIONS" && origin !== undefined && requestedMethod != null
+          ? limiter.consumePreflight(at, req) : limiter.consumeRoute(null, null, at, req);
         headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
         if (isExhausted(state)) { tooManyRequests(res, requestId, headers); return; }
         if (declaredBodyTooLarge(req)) { transportFailure(413, translate("error.request-body-too-large")); return; }
         if (req.headers.expect !== undefined) { transportFailure(417, translate("error.request-expectation-not-supported")); return; }
-        const requestedMethod = singleHeader(req, "access-control-request-method");
-        const requestedHeaders = singleHeader(req, "access-control-request-headers");
         const preflightMatch = requestedMethod != null ? resolveHttpMethod(requestedMethod, url.pathname).match : null;
         const preflight = requestedHeaders !== null && !hasFramedBody(req) && preflightMatch !== null &&
           !preflightMatch.invalidParams
           ? security.preflight(origin, requestedMethod ?? undefined, requestedHeaders, allow)
           : null;
         if (preflight !== null) {
-          Object.assign(commonHeaders, preflight);
+          // Only an admitted grant is cacheable; refusals and 429s carry no Max-Age.
+          Object.assign(commonHeaders, preflight,
+            { "access-control-max-age": String(LIMIT_POLICY_V1.preflightMaxAgeSeconds) });
           res.writeHead(204, headers);
           res.end();
         } else if (allow.length === 0) {

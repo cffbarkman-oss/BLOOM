@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/chart",
   "path": "packages/chart",
-  "tests": 119,
+  "tests": 146,
   "readmeRow": "| [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |",
-  "indexRow": "| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 119 | @bark/launch | #11 |",
+  "indexRow": "| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 146 | @bark/launch | #11 |",
   "section": [
     "### @bark/chart",
     "",

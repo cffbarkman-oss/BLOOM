@@ -153,7 +153,7 @@ npm run build
 npm test
 ~~~
 
-All 4636 tests run offline. No API keys, no RPC endpoint, no network.
+All 4780 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 
@@ -163,10 +163,11 @@ Then, against a live endpoint.
 
 **Devnet or localnet only.** In the current round no mainnet use, real funds or devnet sending is
 authorized ([state of the project](docs/state-of-the-project.md)). The four commands below only
-read, but they still fall back to the public mainnet RPC when neither `--rpc` nor `SOLANA_RPC_URL`
-is set (the devnet default and the `BARK_MAINNET_READ` opt-in for the CLI are a separate, gated
-item). So always set a devnet or localnet endpoint first. Mainnet reads are for the runner only,
-behind `BARK_MAINNET_READ=1` ([environment variables](docs/env.md)).
+read. When neither `--rpc` nor `SOLANA_RPC_URL` is set they read the public devnet root. Without
+`BARK_MAINNET_READ=1` the CLI refuses every other endpoint except a local validator, because a URL
+does not prove its cluster. Mainnet reads are public read-only data for the runner only, behind
+`BARK_MAINNET_READ=1`; the mainnet research scripts refuse to start without it, and what they read
+keeps its slot, commitment and read time ([environment variables](docs/env.md)).
 
 ~~~bash
 # devnet (or http://127.0.0.1:8899 for a local validator)
@@ -177,9 +178,9 @@ npm run recon -- holders <devnet-mint>
 npm run recon -- pool <devnet-pumpswap-pool-address>
 ~~~
 
-**Do not run `watch` in the current round.** It ignores both `--rpc` and `SOLANA_RPC_URL` and always
-opens a subscription to the public mainnet websocket, so setting a devnet endpoint does not keep it
-off mainnet. Making it follow the configured endpoint is a CLI change for a separate, gated item.
+`watch` subscribes on the websocket of the same endpoint: `wss` for `https`, and the next port when
+the endpoint names one, so a local validator's RPC on 8899 is watched on 8900. On devnet it sees
+devnet launches only.
 
 The capture command prints decoded trades, fees, launches and the balance-delta settlement that
 shows where the money actually went. The watch command is a live discovery feed: it subscribes to
@@ -189,7 +190,8 @@ The pool command reads a PumpSwap pool plus its token accounts and quotes a buy 
 against live reserves — including the virtual offset that makes the pricing correct. The holders command measures top-N concentration from
 getTokenLargestAccounts - capped at 20 accounts by the RPC, and labelled as such in the output.
 
-Public endpoints throttle these calls; point SOLANA_RPC_URL at your own devnet or localnet node.
+Public endpoints throttle these calls; point SOLANA_RPC_URL at a local validator. Any other provider
+endpoint counts as possibly mainnet and needs `BARK_MAINNET_READ=1`.
 
 ---
 

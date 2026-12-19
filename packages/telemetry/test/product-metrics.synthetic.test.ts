@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type ProductAnalyticsRecord, type ProductEvent } from "../src/product-events.js";
 import {
-  PRODUCT_ANALYTICS_METRICS, countProductAnalyticsMetrics,
+  NO_TARGET_SET, PRODUCT_ANALYTICS_METRICS, countProductAnalyticsMetrics,
   type ProductAnalyticsMetricSource, type ProductAnalyticsWindow,
 } from "../src/product-metrics.js";
 
@@ -18,8 +18,10 @@ function source(records: readonly unknown[], completeWindow: ProductAnalyticsWin
   return { synthetic: true, records, completeWindow };
 }
 
-test("product metric definitions enumerate the closed observation vocabulary with every target unresolved Q11", () => {
+test("product metric definitions enumerate the closed observation vocabulary, each with no target set", () => {
   const definitions = PRODUCT_ANALYTICS_METRICS;
+  assert.equal(NO_TARGET_SET, "no target set");
+  assert.ok(!JSON.stringify(definitions).includes("TODO"));
   assert.deepEqual(definitions.map(metric => metric.name), [
     "page_view.home", "page_view.launch", "page_view.market", "page_view.claims", "page_view.support",
     "screen_view.home", "screen_view.launch", "screen_view.market", "screen_view.claims", "screen_view.support",
@@ -29,7 +31,8 @@ test("product metric definitions enumerate the closed observation vocabulary wit
   assert.equal(new Set(definitions.map(metric => metric.name)).size, definitions.length);
   assert.ok(Object.isFrozen(definitions));
   for (const metric of definitions) {
-    assert.equal(metric.target, "TODO(Q11)");
+    assert.equal(metric.target, "no target set");
+    assert.deepEqual(Object.keys(metric), ["name", "denominator", "window", "source", "target"]);
     assert.equal(metric.denominator, "accepted_product_events");
     assert.equal(metric.window, "explicit_utc_hour_half_open");
     assert.ok(Object.isFrozen(metric));
