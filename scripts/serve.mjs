@@ -146,6 +146,21 @@ await new Promise((resolve) => server.listen(port, "127.0.0.1", resolve));
 const address = server.address();
 const bound = address === null || typeof address === "string" ? port : address.port;
 
+// The handlers go in before the banner.
+// A caller that waits for the banner, then signals, always gets a drain.
+let closing = false;
+async function shutdown(signal) {
+  if (closing) return;
+  closing = true;
+  console.log("");
+  console.log("  " + signal + ": draining");
+  const result = await closeGracefully(server, { indexer: indexer ?? undefined });
+  console.log("  drained: " + result.drained + " in " + result.waitedMs + "ms; indexer: " + result.indexerStatus);
+  process.exit(result.drained && (result.indexerStatus === "absent" || result.indexerStatus === "stopped") ? 0 : 1);
+}
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+
 console.log("bark serve");
 console.log("");
 console.log("  data      : " + dataDir);
@@ -159,16 +174,3 @@ console.log("  not persisted: a restart issues a new key. Exit removes the file.
 console.log("  Send it as: Authorization: Bearer <contents of the file>. Do not use this key outside localhost.");
 console.log("");
 console.log("  GET /health  /metrics  /trades  /tokens/search  /launches");
-
-let closing = false;
-async function shutdown(signal) {
-  if (closing) return;
-  closing = true;
-  console.log("");
-  console.log("  " + signal + ": draining");
-  const result = await closeGracefully(server, { indexer: indexer ?? undefined });
-  console.log("  drained: " + result.drained + " in " + result.waitedMs + "ms; indexer: " + result.indexerStatus);
-  process.exit(result.drained && (result.indexerStatus === "absent" || result.indexerStatus === "stopped") ? 0 : 1);
-}
-process.on("SIGINT", () => void shutdown("SIGINT"));
-process.on("SIGTERM", () => void shutdown("SIGTERM"));

@@ -213,3 +213,15 @@ test("self-test issues no key file and prints no key", { timeout: 60_000 }, asyn
   assert.doesNotMatch(run.stdout + run.stderr, /bk_/);
   assert.equal(existsSync(join(dataDir, "dev-key")), false);
 });
+
+// Callers wait for the banner before they signal.
+// So the drain handlers must be in place before the first banner line.
+test("serve installs its signal handlers before it prints the banner", () => {
+  const source = readFileSync(SERVE, "utf8");
+  const bannerAt = source.indexOf("console.log(\"bark serve\");");
+  assert.ok(bannerAt > 0, "banner line found");
+  for (const signal of ["SIGINT", "SIGTERM"]) {
+    const handlerAt = source.indexOf("process.on(\"" + signal + "\"");
+    assert.ok(handlerAt > 0 && handlerAt < bannerAt, signal + " handler precedes the banner");
+  }
+});
