@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/compliance",
   "path": "packages/compliance",
-  "tests": 56,
+  "tests": 70,
   "readmeRow": "| [@bark/compliance](packages/compliance) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | @bark/frontier |",
-  "indexRow": "| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 56 | @bark/frontier | - |",
+  "indexRow": "| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 70 | @bark/frontier | - |",
   "section": [
     "### @bark/compliance",
     "",
