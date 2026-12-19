@@ -322,7 +322,7 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
   });
 
   // CE-S4: conflicted principals and every case reporter, joined by link group.
-  const conflictRoots = new Set([...conflicted, ...items.flatMap(item => item.suppliedBy === undefined ? [] : [item.suppliedBy])].map(root));
+  const conflictRoots = [...conflicted, ...items.flatMap(item => item.suppliedBy === undefined ? [] : [item.suppliedBy])].map(root);
   const excluded: { id: string; why: ConductExclusion }[] = [];
   const candidates: number[] = [];
   items.forEach((item, i) => {
@@ -330,7 +330,7 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
     if (trading(item)) why = "trading-fact";
     else if (heuristic(item)) why = "heuristic-signal";
     else if (item.state !== "reviewer-verified") why = "not-verified";
-    else if (conflictRoots.has(root(item.verifiedBy!))) why = "conflicted-verifier";
+    else if (conflictRoots.includes(root(item.verifiedBy!))) why = "conflicted-verifier";
     else if (!member(CONDUCT_GROUNDS, item.ground)) why = "not-conduct-ground";
     if (why) excluded.push({ id: item.id, why }); else candidates.push(i);
   });
