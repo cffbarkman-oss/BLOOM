@@ -185,22 +185,23 @@ function strongestFirst(a: TradeObservation, b: TradeObservation): number {
  * Returns trades in replay order.
  */
 function resolveTrades(observations: readonly TradeObservation[], counts: EventCandleCounts): ResolvedTrade[] {
-  const groups = new Map<string, TradeObservation[]>();
+  // Null-prototype records: no event id can reach Object.prototype.
+  const groups: Record<string, TradeObservation[]> = Object.create(null);
   for (const observed of observations) {
     if (observed.event.kind !== "trade") {
       counts.nonTrade += 1;
       continue;
     }
     const id = canonicalEventId(observed.event);
-    const group = groups.get(id);
-    if (group === undefined) groups.set(id, [observed]);
+    const group = groups[id];
+    if (group === undefined) groups[id] = [observed];
     else group.push(observed);
   }
 
   const conflicts: ReplayConflict[] = [];
   const resolved: ResolvedTrade[] = [];
-  for (const id of [...groups.keys()].sort(compareIds)) {
-    const [reference, ...others] = [...groups.get(id)!].sort(strongestFirst);
+  for (const id of Object.keys(groups).sort(compareIds)) {
+    const [reference, ...others] = [...groups[id]!].sort(strongestFirst);
     const commitment = reference!.commitment;
     let event: EventEnvelope<TradeEventPayload> = { ...reference!.event, id };
     let refused = false;
@@ -270,11 +271,11 @@ export function buildEventCandles(
   checkSingleMint(resolved);
 
   const priced: Trade[] = [];
-  const buckets = new Map<number, BucketFacts>();
+  const buckets: Record<number, BucketFacts> = Object.create(null);
   for (const { event, commitment } of resolved) {
     const payload = payloadOf(event);
     const time = bucketStart(event.blockTime, interval);
-    const facts = buckets.get(time) ?? { unpricedTrades: 0, unpricedVolumeBase: 0n, commitment };
+    const facts = buckets[time] ?? { unpricedTrades: 0, unpricedVolumeBase: 0n, commitment };
     facts.commitment = weaker(facts.commitment, commitment);
     if (payload.price === null) {
       if (typeof payload.baseSize !== "bigint" || payload.baseSize <= 0n) {
@@ -289,14 +290,15 @@ export function buildEventCandles(
       priced.push(tradeFromEvent(event as EventEnvelope<TradePayload>));
       counts.priced += 1;
     }
-    buckets.set(time, facts);
+    buckets[time] = facts;
   }
   counts.trades = resolved.length;
 
   // Replay-ordered input: buildCandles keeps that order for equal timestamps.
+  const drawn: Record<number, true> = Object.create(null);
   const candles: EventCandle[] = buildCandles(priced, interval).map((candle) => {
-    const facts = buckets.get(candle.time)!;
-    buckets.delete(candle.time);
+    const facts = buckets[candle.time]!;
+    drawn[candle.time] = true;
     return {
       ...candle,
       unpricedTrades: facts.unpricedTrades,
@@ -306,16 +308,21 @@ export function buildEventCandles(
       provisional: facts.commitment !== "finalized",
     };
   });
-  const unpricedBuckets: UnpricedBucket[] = [...buckets.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([time, facts]) => ({
-      time,
-      unpricedTrades: facts.unpricedTrades,
-      unpricedVolumeBase: facts.unpricedVolumeBase,
-      volumeComplete: false,
-      commitment: facts.commitment,
-      provisional: facts.commitment !== "finalized",
-    }));
+  const unpricedBuckets: UnpricedBucket[] = Object.keys(buckets)
+    .map(Number)
+    .filter((time) => drawn[time] !== true)
+    .sort((a, b) => a - b)
+    .map((time) => {
+      const facts = buckets[time]!;
+      return {
+        time,
+        unpricedTrades: facts.unpricedTrades,
+        unpricedVolumeBase: facts.unpricedVolumeBase,
+        volumeComplete: false,
+        commitment: facts.commitment,
+        provisional: facts.commitment !== "finalized",
+      };
+    });
   return { interval, candles, unpricedBuckets, counts };
 }
 
@@ -338,12 +345,13 @@ export function rebuildEventCandlesAfterRollback(
   const survivors = observations.filter((o) => o.commitment === "finalized" || o.event.slot <= notice.slot);
   const series = buildEventCandles(survivors, interval);
   const removedTrades = rollback.removed.filter((o) => o.event.kind === "trade");
-  const removedIds = new Set(removedTrades.map((o) => canonicalEventId(o.event)));
+  const removedIds: Record<string, true> = Object.create(null);
+  for (const o of removedTrades) removedIds[canonicalEventId(o.event)] = true;
   // Every copy of a removed trade counts: any of them could have put it in a bar.
-  const affected = new Set<number>();
+  const affected: Record<number, true> = Object.create(null);
   for (const o of observations) {
-    if (o.event.kind === "trade" && removedIds.has(canonicalEventId(o.event))) {
-      affected.add(bucketStart(o.event.blockTime, interval));
+    if (o.event.kind === "trade" && removedIds[canonicalEventId(o.event)] === true) {
+      affected[bucketStart(o.event.blockTime, interval)] = true;
     }
   }
   return {
@@ -352,6 +360,6 @@ export function rebuildEventCandlesAfterRollback(
     finalizedAboveSlot: rollback.finalizedAboveSlot
       .filter((o) => o.event.kind === "trade")
       .map((o) => canonicalEventId(o.event)),
-    affectedBuckets: [...affected].sort((a, b) => a - b),
+    affectedBuckets: Object.keys(affected).map(Number).sort((a, b) => a - b),
   };
 }

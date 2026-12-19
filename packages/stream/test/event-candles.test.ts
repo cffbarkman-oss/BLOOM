@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { buildCandles } from "@bark/chart";
 import { ReplayConflictError } from "../src/backfill.js";
 import {
@@ -475,5 +478,14 @@ describe("refusals and edges", () => {
     assert.equal(series.candles[0]!.volumeBase, 2n * huge + 3n);
     assert.equal(series.candles[0]!.volumeQuote, huge + 2n);
     assert.equal(series.candles[0]!.unpricedVolumeBase, huge);
+  });
+
+  // Pure module: scratch records are not stored data. Run from the repo root.
+  test("the module allocates nothing that the privacy data map gate counts as storage", async () => {
+    const gate = await import(pathToFileURL(join(process.cwd(), "scripts/privacy-data-map.mjs")).href) as {
+      storageSignals: (path: string, source: string) => string[];
+    };
+    const path = "packages/stream/src/event-candles.ts";
+    assert.deepEqual(gate.storageSignals(path, readFileSync(join(process.cwd(), path), "utf8")), []);
   });
 });
