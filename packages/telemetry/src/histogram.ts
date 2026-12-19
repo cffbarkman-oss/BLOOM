@@ -14,17 +14,20 @@
  * its lowest value. That is 256 + 45 * 128 = 6,016 buckets, allocated once per histogram as one
  * Float64Array (47 KiB), whatever is recorded.
  *
- * Error bound. A percentile uses the same nearest rank as `percentile()`, then reports the highest
- * value of the bucket holding that rank, capped at the exact observed maximum. If t is what
- * `percentile()` returns for the same samples and r is what the histogram reports, then t <= r and
- * r - t < t / 128 (under 0.79%). Below 256 microseconds r equals t. The error only ever rounds up,
- * so a slow tail is never understated. The minimum and maximum are kept exactly.
+ * Error bound. A percentile takes its rank from `nearestRank()` in percentiles.ts, the exact rank
+ * `percentile()` uses, then reports the highest value of the bucket holding that rank, capped at
+ * the exact observed maximum. If t is what `percentile()` returns for the same samples and r is
+ * what the histogram reports, then t <= r and r - t < t / 128 (under 0.79%). Below 256
+ * microseconds r equals t. The error only ever rounds up, so a slow tail is never understated. The
+ * minimum and maximum are kept exactly.
  *
  * Merge. Merging adds the counts bucket by bucket and keeps the overall minimum and maximum. Counts
  * are integers and stay exact while the total stays below 2^53 samples, so merging is associative
  * and commutative: any grouping or order of the same histograms gives the same buckets, and the
  * same buckets as recording every sample into one histogram.
  */
+
+import { nearestRank } from "./percentiles.js";
 
 const SUB_BUCKET_BITS = 7;
 const SUB_BUCKETS = 2 ** SUB_BUCKET_BITS;
@@ -102,15 +105,6 @@ function boundsOf(bucket: number): { lowUs: number; highUs: number } {
   return { lowUs: mantissa * 2 ** shift, highUs: (mantissa + 1) * 2 ** shift - 1 };
 }
 
-/** Same rank rule as `percentile()` in percentiles.ts. */
-function rankOf(p: number, total: number): number {
-  if (total === 0) throw new Error("cannot take a percentile of no values");
-  if (!Number.isFinite(p) || p <= 0 || p > 100) {
-    throw new Error("percentile must be finite and within 0..100");
-  }
-  return Math.min(total, Math.max(1, Math.ceil((p / 100) * total)));
-}
-
 function valueAtRank(tally: Tally, rank: number): number {
   let seen = 0;
   for (let bucket = 0; bucket < LATENCY_HISTOGRAM_BUCKETS; bucket += 1) {
@@ -151,16 +145,16 @@ function recorder(): Recorder {
       if (value > tally.max) tally.max = value;
     },
     percentile(p) {
-      return valueAtRank(tally, rankOf(p, tally.total));
+      return valueAtRank(tally, nearestRank(p, tally.total));
     },
     summary() {
       if (tally.total === 0) throw new Error("cannot summarize no values");
       return {
         count: tally.total,
         minUs: tally.min,
-        p50Us: valueAtRank(tally, rankOf(50, tally.total)),
-        p95Us: valueAtRank(tally, rankOf(95, tally.total)),
-        p99Us: valueAtRank(tally, rankOf(99, tally.total)),
+        p50Us: valueAtRank(tally, nearestRank(50, tally.total)),
+        p95Us: valueAtRank(tally, nearestRank(95, tally.total)),
+        p99Us: valueAtRank(tally, nearestRank(99, tally.total)),
         maxUs: tally.max,
       };
     },
