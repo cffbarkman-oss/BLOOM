@@ -372,7 +372,8 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
   const corroborating = (u: typeof units[number], v: typeof units[number]): boolean => {
     if (!u.parts.every(a => v.parts.every(b => independentItems(a, b)))) return false;
     // Q-C1 (b), proposal: two different reviewers, one per item.
-    const reviewers = (parts: readonly number[]) => parts.map(i => items[i]!.verifiedBy!);
+    // Linked reviewer accounts are one person, so compare link roots.
+    const reviewers = (parts: readonly number[]) => parts.map(i => root(items[i]!.verifiedBy!));
     if (!reviewers(u.parts).some(r => reviewers(v.parts).some(s => s !== r))) return false;
     // Q-C5 (b), proposal: one part comes from first-party data.
     return [...u.parts, ...v.parts].some(i => FIRST_PARTY_SOURCES.includes(items[i]!.source));

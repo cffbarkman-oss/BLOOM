@@ -317,6 +317,10 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
   test("proposals Q-C1 (b) and Q-C5 (b)", () => {
     // One reviewer verified every part of both proofs.
     assert.equal(corroborationLevel([...phishingProof("p1", "solo", "solo"), ...phishingProof("p2", "solo", "solo")], none), "reviewer-verified");
+    // Two linked reviewer accounts belong to one person.
+    const split = [...phishingProof("p1", "ra", "ra"), ...phishingProof("p2", "ra-alt", "ra-alt")];
+    assert.equal(corroborationLevel(split, none), "independently-corroborated");
+    assert.equal(corroborationLevel(split, { conflictedPrincipals: [], linkedAccounts: [["ra", "ra-alt"]] }), "reviewer-verified");
     // Captures only (off-platform screenshots): protective at most.
     const groundTest = { ground: "threatening-content", predicate: "threat-test", version: 1 };
     const capture = (id: string, reviewer: string) => verified(id, { groundTest, source: "reviewer-capture", verifiedBy: reviewer });
