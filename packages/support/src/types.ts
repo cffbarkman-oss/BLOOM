@@ -9,6 +9,11 @@ export const CASE_CATEGORIES = Object.freeze(["trading", "launch", "claims", "mo
 export type CaseCategory = typeof CASE_CATEGORIES[number];
 export type FinancialImpact = "unknown" | "money-related" | "not-money-related";
 export type CaseRole = "requester" | "support-agent" | "reviewer" | "system";
+/** Host-supplied fact about who wrote an entry (support spec S-2), not a verified identity.
+ * An `ai` actor may write `note` entries only. An omitted kind keeps the pre-S-2 meaning:
+ * the host vouches for the role. A host running an AI assistant must mark its entries `ai`.
+ */
+export type ActorKind = "human" | "ai";
 export type ActiveCaseStatus = "open" | "in-progress" | "waiting-on-user";
 export type CaseStatus = ActiveCaseStatus | "resolved";
 
@@ -107,6 +112,8 @@ interface EntryBase {
   readonly caseId: string;
   readonly actorId: string;
   readonly role: CaseRole;
+  /** Optional and additive (S-2); see `ActorKind`. */
+  readonly actorKind?: ActorKind;
   /** Trusted host-supplied UTC ISO-8601 time. */
   readonly at: Timestamp;
   readonly synthetic?: true;
