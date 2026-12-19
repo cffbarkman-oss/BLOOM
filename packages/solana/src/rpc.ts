@@ -7,6 +7,7 @@ import type {
   RpcTransaction,
   RpcValueResponse,
 } from "./types.js";
+import { decodeBase58, isBase58 } from "./base58.js";
 import { assertSafeLamports } from "./units.js";
 import { isReadRecord, readJsonRpcResult, ReadTransportError, safeEndpointHost } from "./read-transport-error.js";
 
@@ -80,6 +81,7 @@ const READ_METHODS: readonly string[] = [
   "getSlot", "getAccountInfo", "getMultipleAccounts", "getTransaction",
   "getSignaturesForAddress", "getProgramAccounts", "getTokenLargestAccounts",
   "getTokenAccountBalance", "getTokenSupply", "getLatestBlockhash",
+  "getGenesisHash", "isBlockhashValid",
 ];
 
 function isRecordOrNull(value: unknown): boolean {
@@ -121,6 +123,15 @@ function slotCommitment(commitment: unknown): "confirmed" | "finalized" {
 function isTokenAmount(value: unknown): boolean {
   return isReadRecord(value) && typeof value.amount === "string" && /^\d+$/.test(value.amount)
     && typeof value.decimals === "number" && Number.isSafeInteger(value.decimals) && value.decimals >= 0;
+}
+
+/**
+ * Base58 text of exactly `bytes` bytes: 32 for a hash, 64 for a signature.
+ * Longer text (over 44 or 88 characters) is refused undecoded.
+ */
+function isBase58Bytes(value: unknown, bytes: 32 | 64): value is string {
+  return typeof value === "string" && value.length <= (bytes === 32 ? 44 : 88) && isBase58(value)
+    && decodeBase58(value).length === bytes;
 }
 
 /** Throws unless `method` is in READ_METHODS. The message never echoes an unprintable method name. */
@@ -488,5 +499,59 @@ export class SolanaRpc {
         && typeof value.lastValidBlockHeight === "number" && Number.isSafeInteger(value.lastValidBlockHeight)
         && value.lastValidBlockHeight >= 0,
     );
+  }
+
+  /**
+   * The genesis hash of the cluster behind this endpoint, read afresh on every call.
+   * A cluster check (for example `requireCluster`) decides which hash is admitted.
+   * This read checks only the shape: base58 text of 32 bytes.
+   * Any other reply is an invalid response, never a hash.
+   */
+  async getGenesisHash(): Promise<string> {
+    return this.shaped<string>(await this.call<unknown>("getGenesisHash", []), (hash) => isBase58Bytes(hash, 32));
+  }
+
+  /**
+   * Whether the finalized bank still accepts `blockhash`, with that bank's slot.
+   * The request always sends commitment finalized; no option changes that.
+   *
+   * True: that bank accepts it, so expiry is not proven.
+   * False alone does not prove expiry.
+   * That bank reads false for any hash it has not seen.
+   * It may be too new for that bank, or from another fork or cluster.
+   * Expiry is proven by finalized block height (outcome-observer.ts).
+   * This read can only confirm that proof.
+   *
+   * Any blockhash other than base58 text of 32 bytes is refused before sending.
+   */
+  async isBlockhashValid(blockhash: string): Promise<{ slot: number; value: boolean }> {
+    if (!isBase58Bytes(blockhash, 32)) throw new TypeError("isBlockhashValid needs a base58 blockhash of 32 bytes");
+    return this.atSlot(
+      await this.call<unknown>("isBlockhashValid", [blockhash, { commitment: "finalized" }]),
+      (value) => typeof value === "boolean",
+    );
+  }
+
+  /**
+   * One transaction's finalized receipt: the node's raw `getTransaction` result.
+   * The request is fixed: commitment finalized, encoding json, maxSupportedTransactionVersion 0.
+   * That is RECEIPT_READ_CONFIG (receipt-replay.ts), the one read replayReceipts makes.
+   *
+   * Null means the node has no such transaction at finalized commitment.
+   * It never means the transaction did not land.
+   * A result that is neither an object nor null is an invalid response.
+   * Nothing inside it is checked here: replayReceipts checks what it reads.
+   * Parsing loses precision past 2^53; replayReceipts reads such numbers as unknown.
+   * A version 1 transaction is refused by the node (-32015).
+   * That throws RpcError, never null.
+   *
+   * Any signature other than base58 text of 64 bytes is refused before sending.
+   */
+  async getFinalizedReceipt(signature: string): Promise<Record<string, unknown> | null> {
+    if (!isBase58Bytes(signature, 64)) throw new TypeError("getFinalizedReceipt needs a base58 signature of 64 bytes");
+    return this.shaped<Record<string, unknown> | null>(await this.call<unknown>("getTransaction", [
+      signature,
+      { commitment: "finalized", encoding: "json", maxSupportedTransactionVersion: 0 },
+    ]), isRecordOrNull);
   }
 }
