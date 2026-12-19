@@ -333,6 +333,37 @@ test("the class list matches the exclusion slot of the evidence layer, and each 
   }
 });
 
+test("prototype names are plain keys: such owners exclude normally and such classes are refused", () => {
+  const holders: HolderBalance[] = [
+    { owner: "__proto__", amount: 400n },
+    { owner: "constructor", amount: 300n },
+    { owner: "toString", identity: "token-account", amount: 200n },
+    { owner: "hasOwnProperty", amount: 100n },
+  ];
+  const report = balances([
+    { owner: "__proto__", identity: "owner", classification: "pool", source: "bark-read:pool" },
+    { owner: "constructor", identity: "owner", classification: "curve", source: "__proto__" },
+    { owner: "constructor", identity: "owner", classification: "curve", source: "constructor", observedAt: 4 },
+    { owner: "toString", identity: "token-account", classification: "toString", source: "bark-read:x" },
+    { owner: "hasOwnProperty", identity: "owner", classification: "__proto__", source: "bark-read:x" },
+    { owner: "hasOwnProperty", identity: "owner", classification: "constructor", source: "bark-read:x" },
+    { owner: "valueOf", identity: "owner", classification: "burn", source: "bark-read:x" },
+  ], holders);
+  assert.deepEqual(report.exclusions.map(item => [item.owner, item.classification, item.amount]), [
+    ["__proto__", "pool", 400n], ["constructor", "curve", 300n],
+  ]);
+  assert.deepEqual(report.exclusions[1]!.sources, [
+    { source: "__proto__", observedAt: null }, { source: "constructor", observedAt: 4 },
+  ]);
+  assert.deepEqual(report.refused.map(item => [item.index, item.reason]), [
+    [3, "unknown-class"], [4, "unknown-class"], [5, "unknown-class"], [6, "no-balance"],
+  ]);
+  assert.deepEqual(owners(report.raw.top), ["__proto__", "constructor", "toString", "hasOwnProperty"]);
+  assert.deepEqual(owners(report.afterExclusion.top), ["toString", "hasOwnProperty"]);
+  assert.throws(() => balances([], [{ owner: "a", identity: "constructor" as never, amount: 1n }]), /invalid holder identity/);
+  assert.throws(() => balances([{ ...POOL, identity: "__proto__" as never }]), /identity must be/);
+});
+
 test("ordering is deterministic: input order is irrelevant, ties break by identity then key", () => {
   const holders: HolderBalance[] = [
     { owner: "b", amount: 100n },

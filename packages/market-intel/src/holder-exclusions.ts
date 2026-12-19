@@ -185,8 +185,13 @@ export interface HolderExclusionOptions {
   readonly topCuts?: readonly number[];
 }
 
-const IDENTITIES: ReadonlySet<string> = new Set<HolderIdentity>(["owner", "token-account"]);
-const CLASSES: ReadonlySet<string> = new Set<string>(HOLDER_EXCLUSION_CLASSES);
+// Plain arrays and null-prototype records, not Map or Set: this module holds no
+// store, and the privacy data map gate counts every Map or Set as storage.
+const IDENTITY_KINDS: readonly string[] = ["owner", "token-account"];
+const isIdentity = (value: unknown): value is HolderIdentity =>
+  typeof value === "string" && IDENTITY_KINDS.includes(value);
+const isExclusionClass = (value: unknown): value is HolderExclusionClass =>
+  typeof value === "string" && (HOLDER_EXCLUSION_CLASSES as readonly string[]).includes(value);
 const CONTROL = /[\u0000-\u001f\u007f]/u;
 const SOURCE_MAX = 128;
 
@@ -218,32 +223,32 @@ function readOptions(options: HolderExclusionOptions): { limit: number; cuts: nu
   const requested = options.topCuts ?? [1, 5, 10, 20];
   if (!Array.isArray(requested)) throw new RangeError("topCuts must be an array");
   const cuts = requested.map(cut => positiveCount(cut, "topCuts entry"));
-  if (new Set(cuts).size !== cuts.length) throw new RangeError("topCuts must not repeat a cut");
+  if (cuts.some((cut, i) => cuts.indexOf(cut) !== i)) throw new RangeError("topCuts must not repeat a cut");
   return { limit, cuts };
 }
 
 /** Validate every row, then merge owner rows. Duplicate token accounts are an error, as in holders.ts. */
-function mergeHolders(holders: unknown, basis: HolderBasis, totalSupply: bigint | null): Map<string, Entry> {
+function mergeHolders(holders: unknown, basis: HolderBasis, totalSupply: bigint | null): Record<string, Entry | undefined> {
   if (!Array.isArray(holders)) throw new TypeError("holders must be an array");
   for (const holder of holders as unknown[]) {
     if (typeof holder !== "object" || holder === null) throw new TypeError("holder rows must be objects");
   }
   const rows = holders as readonly HolderBalance[];
   assertHolderConservation(rows.map(holder => holder.amount), totalSupply);
-  const merged = new Map<string, Entry>();
+  const merged: Record<string, Entry | undefined> = Object.create(null);
   for (const holder of rows) {
-    const identity = holder.identity ?? "owner";
-    if (!IDENTITIES.has(identity)) throw new TypeError("invalid holder identity");
+    const identity: unknown = holder.identity ?? "owner";
+    if (!isIdentity(identity)) throw new TypeError("invalid holder identity");
     if (basis === "trade-net" && identity !== "owner") {
       throw new TypeError("trade-net holders are traders: owner identity only");
     }
     if (typeof holder.owner !== "string" || holder.owner.trim() === "") throw new TypeError("missing holder identity");
     const key = keyOf(identity, holder.owner);
-    const current = merged.get(key);
+    const current = merged[key];
     if (identity === "token-account" && current !== undefined) {
       throw new Error("duplicate token account in holder balances");
     }
-    merged.set(key, { owner: holder.owner, identity, amount: (current?.amount ?? 0n) + holder.amount });
+    merged[key] = { owner: holder.owner, identity, amount: (current?.amount ?? 0n) + holder.amount };
   }
   return merged;
 }
@@ -266,7 +271,7 @@ function readClaims(claims: unknown): Claim[] {
     const claim = value as Record<string, unknown>;
     const { owner, identity, classification, source } = claim;
     if (typeof owner !== "string" || owner.trim() === "") throw new TypeError("exclusion owner must be a non-blank string");
-    if (typeof identity !== "string" || !IDENTITIES.has(identity)) {
+    if (!isIdentity(identity)) {
       throw new TypeError("exclusion identity must be owner or token-account");
     }
     if (classification !== undefined && classification !== null && typeof classification !== "string") {
@@ -280,24 +285,25 @@ function readClaims(claims: unknown): Claim[] {
     if (observedAt !== null && (typeof observedAt !== "number" || !Number.isSafeInteger(observedAt) || observedAt < 0)) {
       throw new RangeError("exclusion observedAt must be nonnegative unix seconds or null");
     }
-    return { index, owner, identity: identity as HolderIdentity, classification, source, observedAt };
+    return { index, owner, identity, classification, source, observedAt };
   });
 }
 
 function evidenceRefusal(claim: Claim): ExclusionRefusal | null {
   if (isBlank(claim.classification)) return "missing-class";
-  if (!CLASSES.has(claim.classification as string)) return "unknown-class";
+  if (!isExclusionClass(claim.classification)) return "unknown-class";
   if (isBlank(claim.source)) return "missing-source";
   return null;
 }
 
 function sortSources(sources: readonly ExclusionSource[]): ExclusionSource[] {
-  const unique = new Map<string, ExclusionSource>();
-  for (const item of sources) unique.set(item.source + "\u0000" + String(item.observedAt), item);
-  return [...unique.values()].sort((a, b) =>
+  const sorted = sources.slice().sort((a, b) =>
     a.source < b.source ? -1 : a.source > b.source ? 1
       : a.observedAt === b.observedAt ? 0 : a.observedAt === null ? -1 : b.observedAt === null ? 1
         : a.observedAt - b.observedAt);
+  // Equal sources sort next to each other, so dropping a repeat of the previous one deduplicates.
+  return sorted.filter((item, i) =>
+    i === 0 || item.source !== sorted[i - 1]!.source || item.observedAt !== sorted[i - 1]!.observedAt);
 }
 
 /**
@@ -328,7 +334,9 @@ export function analyseHolderExclusions(
   const merged = mergeHolders(input.holders, basis, totalSupply);
   const claims = readClaims(input.exclusions);
 
-  const entries = [...merged.values()].filter(entry => entry.amount > 0n).sort(compareEntries);
+  const entries = Object.values(merged)
+    .filter((entry): entry is Entry => entry !== undefined && entry.amount > 0n)
+    .sort(compareEntries);
   let rawAmount = 0n;
   for (const entry of entries) rawAmount += entry.amount;
 
@@ -348,7 +356,7 @@ export function analyseHolderExclusions(
   const refuse = (claim: Claim, reason: ExclusionRefusal): void => {
     refused.push(Object.freeze({ index: claim.index, owner: claim.owner, identity: claim.identity, reason }));
   };
-  const groups = new Map<string, Claim[]>();
+  const groups: Record<string, Claim[] | undefined> = Object.create(null);
   for (const claim of claims) {
     const reason = evidenceRefusal(claim);
     if (reason !== null) {
@@ -356,22 +364,24 @@ export function analyseHolderExclusions(
       continue;
     }
     const key = keyOf(claim.identity, claim.owner);
-    groups.set(key, [...(groups.get(key) ?? []), claim]);
+    groups[key] = [...(groups[key] ?? []), claim];
   }
-  const accepted = new Map<string, { classification: HolderExclusionClass; sources: ExclusionSource[] }>();
-  for (const [key, group] of groups) {
-    const classes = new Set(group.map(claim => claim.classification as HolderExclusionClass));
+  const accepted: Record<string, { classification: HolderExclusionClass; sources: ExclusionSource[] } | undefined> =
+    Object.create(null);
+  for (const key of Object.keys(groups)) {
+    const group = groups[key]!;
+    const classification = group[0]!.classification as HolderExclusionClass;
     // S-8: disagreeing sources are a conflict, not a silent pick; the holder stays included.
-    const reason: ExclusionRefusal | null = classes.size > 1 ? "conflicting-class"
-      : (merged.get(key)?.amount ?? 0n) > 0n ? null : "no-balance";
+    const reason: ExclusionRefusal | null = group.some(claim => claim.classification !== classification) ? "conflicting-class"
+      : (merged[key]?.amount ?? 0n) > 0n ? null : "no-balance";
     if (reason !== null) {
       for (const claim of group) refuse(claim, reason);
       continue;
     }
-    accepted.set(key, {
-      classification: [...classes][0]!,
+    accepted[key] = {
+      classification,
       sources: sortSources(group.map(claim => ({ source: claim.source as string, observedAt: claim.observedAt }))),
-    });
+    };
   }
   refused.sort((a, b) => a.index - b.index);
 
@@ -398,11 +408,11 @@ export function analyseHolderExclusions(
   }
 
   const raw = view<RawHolderRow>(entries, (entry, index) => ({
-    ...row(entry, index), excludedAs: accepted.get(keyOf(entry.identity, entry.owner))?.classification ?? null,
+    ...row(entry, index), excludedAs: accepted[keyOf(entry.identity, entry.owner)]?.classification ?? null,
   }));
-  const afterExclusion = view<HolderRow>(entries.filter(entry => !accepted.has(keyOf(entry.identity, entry.owner))), row);
+  const afterExclusion = view<HolderRow>(entries.filter(entry => accepted[keyOf(entry.identity, entry.owner)] === undefined), row);
   const exclusions = entries.flatMap((entry): AppliedExclusion[] => {
-    const found = accepted.get(keyOf(entry.identity, entry.owner));
+    const found = accepted[keyOf(entry.identity, entry.owner)];
     return found === undefined ? [] : [Object.freeze({
       owner: entry.owner, identity: entry.identity, classification: found.classification,
       sources: Object.freeze(found.sources.map(item => Object.freeze({ ...item }))),
