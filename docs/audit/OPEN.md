@@ -14,17 +14,13 @@ non-money backlog. F16 covers money-moving and retained frontier boundaries (inc
 AUD-016's F17 review). An assignment does not authorize edits across protected regions.
 See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.md).
 
-## medium (15)
+## medium (11)
 
 ### Prompt 47
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-021 | partial | self | [WAVE2-STATUS.md:435](WAVE2-STATUS.md#L435) | partial — Named index-reader fix: proven native mint and token quote units preserved; an unknown quote retains unpriced activity and no fabricated SOL amount. Legacy history provenance and multi-quote chart/wallet contracts remain F16. |
 | AUD-033 | partial | self | [WAVE2-STATUS.md:436](WAVE2-STATUS.md#L436) | partial — Shared exact base-unit JSON serializer for unprotected CLI commands with explicit unit evidence; protected runQuote serializer migration requires independent scope authorization. |
-| AUD-053 | partial | self | [WAVE2-STATUS.md:437](WAVE2-STATUS.md#L437) | partial — Numeric chain positions precede provisional order; signature and ID spelling cannot choose a FIFO lot; ambiguous estimates are flagged. Denomination-aware wallet grouping and valuation remain F16. |
-| AUD-054 | partial | self | [WAVE2-STATUS.md:438](WAVE2-STATUS.md#L438) | partial — Unknown amounts excluded with an explicit unknownCostTrades count and exact PnL unavailable note; direct incomplete fills refused. Legacy quote denomination grouping remains F16. |
-| AUD-064 | partial | self | [WAVE2-STATUS.md:439](WAVE2-STATUS.md#L439) | partial — Event-time endpoints independent of append and slot order; stable replay ties and explicit contradiction flag, separate quote ranges. Legacy scoped multi-quote chart selection and coverage contract remains F16. |
 
 ### F16
 
@@ -41,15 +37,14 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-049 | partial | self | [WAVE2-STATUS.md:412](WAVE2-STATUS.md#L412) | partial — A single write attempt returns unknown on transport ambiguity. F4 retains exposure. Replacement policy awaits N1. |
 | AUD-050 | partial | self | [WAVE2-STATUS.md:413](WAVE2-STATUS.md#L413) | partial — Explicit test profile characterizes the existing split. All other profiles refuse pending Q03. |
 
-## low (7)
+## low (6)
 
 ### Prompt 46
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-068 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:446](WAVE2-STATUS.md#L446) | partial — S104 reverified existing invocation-attributed parser, decoder and marker contracts. PumpLaunchWatcher.handle remains protected and its F16 attribution test is still TODO. |
-| AUD-071 | partial | self | [WAVE2-STATUS.md:448](WAVE2-STATUS.md#L448) | partial — Reconnect timers are active-intent-only and canceled on unsubscribe or explicit reconnect; prior cancellation and acknowledgement regression remains green. Protected message/open request correlation and retired-socket isolation remain F16. |
-| AUD-113 | partial | self | [WAVE2-STATUS.md:449](WAVE2-STATUS.md#L449) | partial — Shared public transport errors retain host/status/code and a bounded fully redacted body summary; HttpError message/body sanitized at construction. Protected raw client non-HTTP exceptions, WebSocket error callbacks and transaction-adjacent reporting remain F16; explicit private debug contract is not public evidence. |
+| AUD-071 | partial | 3fb6f6a9 | [WAVE2-STATUS.md:470](WAVE2-STATUS.md#L470) | partial — Narrowed. prot-08 (BLOOM#163, this commit) detaches and closes a retired socket before any reconnect, so it can deliver no frame, and a late acknowledgement still cannot undo a local cancel. Residual: `LogsSubscriber` takes any safe-integer `id` with a non-negative integer `result` as the subscribe acknowledgement, without matching the pending request id. The `isSubscribed` comment in `ws.ts` and the TODO in solana `ws.test.ts` still describe the wider residual. File only (frequency 1 x severity 2); protected socket file, F16. |
+| AUD-113 | partial | 248319b6 | [WAVE2-STATUS.md:471](WAVE2-STATUS.md#L471) | partial — Narrowed. secrets-03 (BLOOM#172, this commit) rethrows every non-HTTP `JsonHttpClient` failure (fetch refusal, timeout, non-JSON body) as a host-only error with no cause, and `LogsSubscriber` open and error reports name only the host (secrets-03, prot-08). `HttpError` keeps only status, host and a redacted body summary (S104). Residual: the transaction-path diagnostics (Jupiter swap and order adapters, CLI error output) are not yet reviewed against the shared sanitized error; TODOs in `ReadJsonHttpClient.get` and venues `read-contract.synthetic.test.ts`. File only (frequency 2 x severity 2); protected client, F16. |
 
 ### F16
 
