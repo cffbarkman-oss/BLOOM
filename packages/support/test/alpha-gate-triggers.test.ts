@@ -5,7 +5,7 @@ import * as triggersModule from "../src/alpha-gate-triggers.js";
 import {
   GateTriggerError, MAX_AFFECTED_TARGETS, SIGNAL_GATES, createAlphaGateTriggers,
 } from "../src/alpha-gate-triggers.js";
-import type { GatePauseSink, GateSignal, OwnerPage, TriggerOutcome } from "../src/alpha-gate-triggers.js";
+import type { GatePauseSink, GateSignal, OwnerPageRecord, TriggerOutcome } from "../src/alpha-gate-triggers.js";
 import { FRESH_REVIEW_LABEL, createAlphaPauses, replayAlphaPauses } from "../src/pause-registry.js";
 import type { AlphaPauses, PauseQuery, PauseRecord } from "../src/pause-registry.js";
 
@@ -16,7 +16,7 @@ function stepClock(): () => string {
 }
 function setup(): { pauses: AlphaPauses; triggers: ReturnType<typeof createAlphaGateTriggers> } {
   const pauses = createAlphaPauses(stepClock());
-  return { pauses, triggers: createAlphaGateTriggers(pauses) };
+  return { pauses, triggers: createAlphaGateTriggers(pauses, stepClock()) };
 }
 function code(expected: GateTriggerError["code"]) {
   return (error: unknown): boolean => {
@@ -56,7 +56,6 @@ const GATE_CASES: readonly GateCase[] = [
     scopes: [["feature", "claim"], ["feature", "launch"], ["feature", "trade"]] },
   { signal: { kind: "ledger-chain-mismatch", signalId: "sig-g8", actor: "agent", token: "tok-b" }, gate: "G8",
     scopes: [["token", "tok-b"]] },
-  { signal: unknownOutcome, gate: "G9", scopes: [["participant", "p-ann"]] },
   { signal: { kind: "phishing-link-verified", signalId: "sig-g10", actor: "agent", linkId: "lnk-1",
     participant: "p-bob", token: "tok-c" }, gate: "G10", scopes: [["participant", "p-bob"]] },
   { signal: { kind: "open-s1", signalId: "sig-g11", actor: "agent", incidentId: "inc-s1",
@@ -66,6 +65,7 @@ const GATE_CASES: readonly GateCase[] = [
 
 test("gates G5-G11: one scoped pause set, one page per pause", () => {
   assert.deepEqual(Object.values(SIGNAL_GATES), ["G5", "G6", "G7", "G8", "G9", "G10", "G11"]);
+  assert.deepEqual(GATE_CASES.map(({ gate }) => gate), ["G5", "G6", "G7", "G8", "G10", "G11"]);
   for (const { signal, gate, scopes } of GATE_CASES) {
     const { pauses, triggers } = setup();
     const outcome = triggers.trigger(signal);
@@ -110,17 +110,66 @@ test("each gate stops exactly the draft target in the registry", () => {
   assert.equal(hit(ledger.pauses.isPaused(query("claim", "p-ann", "tok-b"))).gate, "G8");
   assert.equal(ledger.pauses.isPaused(query("claim", "p-ann", "tok-other")), false);
 
+  // G9: execution holds the attempt. The registry stays open, so the user keeps access.
   const attempt = setup();
-  attempt.triggers.trigger(unknownOutcome);
-  assert.equal(hit(attempt.pauses.isPaused(query("trade", "p-ann", "tok-a", "venue-demo"))).reason,
-    "G9: a transaction attempt has an unknown outcome. Retry of that attempt is blocked. (attempt att-42)");
-  assert.equal(attempt.pauses.isPaused(query("trade", "p-cat", "tok-a", "venue-demo")), false);
+  const g9 = attempt.triggers.trigger(unknownOutcome);
+  assert.deepEqual(g9.pauses, []);
+  assert.equal(attempt.pauses.history().length, 0);
+  for (const action of ["access", "trade"] as const) {
+    assert.equal(attempt.pauses.isPaused(query(action, "p-ann", "tok-a", "venue-demo")), false);
+  }
+});
+
+test("G9 records one attempt-hold page and no registry pause", () => {
+  const { pauses, triggers } = setup();
+  const first = triggers.trigger({ ...unknownOutcome, incidentId: "inc-9" });
+  assert.deepEqual(first.pages, [{
+    kind: "owner-page-attempt-hold", to: "owner", delivery: "recorded-only", gate: "G9",
+    at: "2026-12-19T09:00:00.000Z", signalId: "sig-g9", incidentId: "inc-9",
+    attemptId: "att-42", participant: "p-ann", token: "tok-a", venue: "venue-demo",
+  }]);
+  assert.ok(Object.isFrozen(first.pages[0]));
+  // A replay of that attempt adds no page. A second attempt is its own page.
+  assert.deepEqual(triggers.trigger(unknownOutcome).pages, []);
+  const second = triggers.trigger({ ...unknownOutcome, signalId: "sig-g9-b", attemptId: "att-43" });
+  assert.equal(second.pages.length, 1);
+  assert.equal(triggers.pages().length, 2);
+  assert.equal(pauses.history().length, 0);
+});
+
+test("a distinct detection on an active pause gets one merged page", () => {
+  const { pauses, triggers } = setup();
+  const link = { kind: "phishing-link-verified", signalId: "sig-l1", actor: "agent", linkId: "lnk-1",
+    participant: "p-bob", token: "tok-c" } as const;
+  const [created] = triggers.trigger(link).pages;
+  assert.equal(created.kind, "owner-page");
+  const pauseId = hit(pauses.isPaused(query("trade", "p-bob"))).hash;
+  // A second link from the same poster: same pause, but Charlie is told.
+  const other = triggers.trigger({ ...link, signalId: "sig-l2", linkId: "lnk-2" });
+  assert.equal(other.pauses[0].hash, pauseId);
+  assert.deepEqual(other.pages, [{
+    kind: "owner-page-merged", to: "owner", delivery: "recorded-only", gate: "G10", scope: "participant",
+    scopeId: "p-bob", pauseId, subject: "link lnk-2", at: "2026-12-19T09:00:00.000Z",
+    signalId: "sig-l2", incidentId: null,
+  }]);
+  assert.ok(Object.isFrozen(other.pages[0]));
+  // Replays of either link add nothing more.
+  assert.deepEqual(triggers.trigger({ ...link, signalId: "sig-l2", linkId: "lnk-2" }).pages, []);
+  assert.deepEqual(triggers.trigger(link).pages, []);
+  // A second S1 on a token that an earlier S1 paused: merged, with its own incident.
+  const s1 = { kind: "open-s1", signalId: "sig-s1", actor: "system", incidentId: "inc-1",
+    affected: [{ scope: "token", id: "tok-a" }] } as const;
+  const s1Pause = triggers.trigger(s1).pauses[0];
+  const s1b = triggers.trigger({ ...s1, signalId: "sig-s1b", incidentId: "inc-2" });
+  assert.deepEqual(s1b.pages.map(page => [page.kind, page.incidentId]), [["owner-page-merged", "inc-2"]]);
+  assert.equal(s1b.pauses[0], s1Pause);
+  assert.deepEqual(triggers.trigger({ ...s1, signalId: "sig-s1c", incidentId: "inc-2" }).pages, []);
+  assert.equal(pauses.history().length, 2);
+  assert.deepEqual(triggers.pages().map(page => page.kind),
+    ["owner-page", "owner-page-merged", "owner-page", "owner-page-merged"]);
 });
 
 test("scope precedence picks the narrowest scope a gate allows", () => {
-  // G9 names participant, token and venue: only the participant is paused.
-  const g9 = setup();
-  assert.deepEqual(g9.triggers.trigger(unknownOutcome).pauses.map(record => record.scope), ["participant"]);
   // G10: the poster wins over the token page; with no poster, the token page.
   const link = { kind: "phishing-link-verified", signalId: "sig-l", actor: "agent", linkId: "lnk-9" } as const;
   const poster = setup().triggers.trigger({ ...link, participant: "p-eve", token: "tok-e" });
@@ -187,15 +236,17 @@ test("a new signal on an active pause adds no pause and no page", () => {
 test("the page names the pause the owner lifts; the module never lifts it", () => {
   const { pauses, triggers } = setup();
   const [page] = triggers.trigger(GATE_CASES[1].signal).pages;
+  assert.ok(page.kind === "owner-page");
   // Only the owner, through the registry, with a reason and a fresh review.
   pauses.unpause({ pauseId: page.pauseId, actor: "owner", reason: "Decoder update reviewed.",
     freshReviewRef: { ref: "rev-1", label: FRESH_REVIEW_LABEL } });
   assert.equal(pauses.isPaused(query("trade", null, null, "venue-demo")), false);
   // The signal sent again after the unpause fails closed: a new pause and a new page.
-  const again = triggers.trigger(GATE_CASES[1].signal);
-  assert.equal(again.pages.length, 1);
-  assert.notEqual(again.pages[0].pauseId, page.pauseId);
-  assert.equal(hit(pauses.isPaused(query("trade", null, null, "venue-demo"))).hash, again.pages[0].pauseId);
+  const [repaged, ...rest] = triggers.trigger(GATE_CASES[1].signal).pages;
+  assert.deepEqual(rest, []);
+  assert.ok(repaged.kind === "owner-page");
+  assert.notEqual(repaged.pauseId, page.pauseId);
+  assert.equal(hit(pauses.isPaused(query("trade", null, null, "venue-demo"))).hash, repaged.pauseId);
   assert.equal(triggers.pages().length, 2);
   assert.deepEqual(pauses.history().map(record => record.kind), ["pause", "unpause", "pause"]);
 });
@@ -211,12 +262,13 @@ test("no unpause path is exported or reachable", () => {
   const real = createAlphaPauses(stepClock());
   let unpauseCalls = 0;
   const sink = { pause: real.pause, head: real.head, unpause: () => { unpauseCalls++; throw new Error("never"); } };
-  const guarded = createAlphaGateTriggers(sink as GatePauseSink);
+  const guarded = createAlphaGateTriggers(sink as GatePauseSink, stepClock());
   for (const { signal } of GATE_CASES) guarded.trigger({ ...signal, signalId: signal.signalId + "-u" } as GateSignal);
   assert.equal(unpauseCalls, 0);
   // Changing the sink afterwards cannot redirect the triggers.
   sink.pause = () => { throw new Error("redirected"); };
-  assert.equal(guarded.trigger({ ...unknownOutcome, signalId: "sig-after" } as GateSignal).pauses.length, 1);
+  assert.equal(guarded.trigger({ kind: "ledger-chain-mismatch", signalId: "sig-after", actor: "system", token: "tok-new" })
+    .pauses.length, 1);
   // The source has no unpause call, no network and no environment read.
   const source = readFileSync(new URL("../../src/alpha-gate-triggers.ts", import.meta.url), "utf8");
   assert.doesNotMatch(source, /\.unpause\s*\(|\bfetch\s*\(|node:(?:http|https|net|dgram|tls|child_process)|process\.env/u);
@@ -225,6 +277,7 @@ test("no unpause path is exported or reachable", () => {
 test("the exit action is never paused by any gate", () => {
   const { pauses, triggers } = setup();
   for (const { signal } of GATE_CASES) triggers.trigger(signal);
+  triggers.trigger(unknownOutcome);
   triggers.trigger({ kind: "open-s1", signalId: "sig-all", actor: "system", incidentId: "inc-2", affected: "unknown" });
   for (const participant of ["p-ann", "p-bob", null]) {
     assert.equal(pauses.isPaused(query("exit", participant, "tok-a", "venue-demo")), false);
@@ -248,7 +301,8 @@ test("only system or agent may trigger; owner is denied", () => {
     assert.throws(() => triggers.trigger({ ...unknownOutcome, actor } as unknown as GateSignal), code("invalid"));
   }
   assert.equal(pauses.history().length, 0);
-  assert.equal(triggers.trigger({ ...unknownOutcome, actor: "agent" }).pauses[0].actor, "agent");
+  assert.equal(triggers.pages().length, 0);
+  assert.equal(triggers.trigger({ ...GATE_CASES[3].signal, actor: "system" } as GateSignal).pauses[0].actor, "system");
 });
 
 test("an unknown signal kind is refused and pauses nothing", () => {
@@ -328,22 +382,30 @@ test("a clock failure partway keeps earlier pages and a resend finishes", () => 
     if (calls === 2) throw new Error("clock down");
     return clock();
   });
-  const triggers = createAlphaGateTriggers(pauses);
+  const triggers = createAlphaGateTriggers(pauses, stepClock());
   assert.throws(() => triggers.trigger(GATE_CASES[0].signal), /clock down/u);
   assert.equal(pauses.history().length, 1);
   assert.equal(triggers.pages().length, 1);
   const resent: TriggerOutcome = triggers.trigger(GATE_CASES[0].signal);
   assert.equal(resent.pauses.length, 3);
   assert.equal(resent.pages.length, 2);
-  const all: readonly OwnerPage[] = triggers.pages();
-  assert.deepEqual(all.map(page => page.scopeId), ["claim", "launch", "trade"]);
-  assert.equal(new Set(all.map(page => page.pauseId)).size, 3);
+  const all: readonly OwnerPageRecord[] = triggers.pages();
+  assert.deepEqual(all.map(page => page.kind === "owner-page" ? page.scopeId : null), ["claim", "launch", "trade"]);
+  assert.equal(new Set(all.map(page => page.kind === "owner-page" ? page.pauseId : null)).size, 3);
   assert.equal(pauses.history().length, 3);
 });
 
 test("a sink without pause or head is refused", () => {
   for (const sink of [null, undefined, {}, { pause: () => undefined }, { head: () => "" }, "pauses"]) {
-    assert.throws(() => createAlphaGateTriggers(sink as unknown as GatePauseSink), code("invalid"));
+    assert.throws(() => createAlphaGateTriggers(sink as unknown as GatePauseSink, stepClock()), code("invalid"));
+  }
+  const real = createAlphaPauses(stepClock());
+  assert.throws(() => createAlphaGateTriggers(real, undefined as unknown as () => string), code("invalid"));
+  // A bad page time is refused before the page is recorded.
+  for (const at of ["2026-12-19", "not a time", "2026-13-40T00:00:00.000Z", 5]) {
+    const triggers = createAlphaGateTriggers(real, () => at as string);
+    assert.throws(() => triggers.trigger(unknownOutcome), code("invalid"));
+    assert.equal(triggers.pages().length, 0);
   }
   assert.ok(Object.isFrozen(SIGNAL_GATES));
 });

@@ -1,6 +1,8 @@
 /**
  * Alpha security gates G5-G11: map one detector signal to the smallest scoped pause
  * in the alpha pause chain (`pause-registry.ts`), plus one owner-page record per new pause.
+ * A distinct detection that lands on an already active pause gets its own merged page,
+ * so Charlie never lifts a pause without hearing of every event it stands for.
  *
  * Rules from the approved alpha draft `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md` 3.3-3.4.
  * - Security gates pause automatically, then page Charlie (G5-G11, I7). Agents may apply only
@@ -16,15 +18,19 @@
  * | G6   | venue-program-changed     | that venue                           | venue                              |
  * | G7   | secret-may-be-exposed     | signing with the capped test wallet  | feature launch, trade and claim    |
  * | G8   | ledger-chain-mismatch     | claims for that launch               | token of that launch               |
- * | G9   | unknown-outcome           | retry of that attempt                | participant who owns the attempt   |
+ * | G9   | unknown-outcome           | retry of that attempt                | none: execution holds the attempt  |
  * | G10  | phishing-link-verified    | the link (hidden at once)            | poster, else the token page        |
  * | G11  | open-s1                   | affected launches, trades or claims  | each named target; unknown = alpha |
  *
  * Proposal (open question for Charlie): the registry knows five scopes (participant, token,
  * venue, feature, alpha). It has no attempt, link, signing or token-plus-feature scope.
- * So G7, G8, G9 and G10 pause the narrowest registry scope that contains the draft's target,
- * which is wider than the draft's wording. The attempt hold itself stays in execution (3.5),
- * and hiding the link stays with moderation. A narrower registry scope is a later item.
+ * So G7, G8 and G10 pause the narrowest registry scope that contains the draft's target,
+ * which is wider than the draft's wording. Hiding the link stays with moderation.
+ * G9 writes no registry pause. Its narrowest scope, the participant, also blocks `access`,
+ * and 8 Dec B2 lets the user place a new order after proof with fresh consent and no owner step.
+ * The retry hold itself is execution's. `order-state.ts` refuses every other order for that payer
+ * and destination while one is `unknown-pending-reconciliation`.
+ * G9 records one attempt-hold page instead. A narrower registry scope is a later item.
  *
  * Owner pages are records only. Nothing here sends a message, opens a socket or reads
  * the environment. Delivery, durable storage and wiring into execution, launch or claims
@@ -80,28 +86,58 @@ export type GateSignal =
   | ClusterCheckFailedSignal | VenueProgramChangedSignal | SecretMayBeExposedSignal | LedgerChainMismatchSignal
   | UnknownOutcomeSignal | PhishingLinkVerifiedSignal | OpenS1Signal;
 
-/** One record per new automatic pause. Recorded only: no external delivery. */
-export interface OwnerPage {
-  readonly kind: "owner-page";
+interface PageBase {
   readonly to: "owner";
   readonly delivery: "recorded-only";
   readonly gate: TriggerGate;
+  readonly at: string;
+  readonly signalId: string;
+  readonly incidentId: string | null;
+}
+/** One record per new automatic pause. Recorded only: no external delivery. */
+export interface OwnerPage extends PageBase {
+  readonly kind: "owner-page";
   readonly scope: PauseScope;
   readonly scopeId: string;
   /** The `hash` of the pause record: the id an owner unpause names. */
   readonly pauseId: string;
   /** The pause record's time. */
   readonly at: string;
-  readonly signalId: string;
-  readonly incidentId: string | null;
 }
+/**
+ * A detection whose incident or subject differs from the active pause it lands on.
+ * The registry keeps one pause per scope and gate, so this page is its only record.
+ * Charlie checks it before he lifts `pauseId`. `at` is this module's clock time.
+ */
+export interface OwnerPageMerged extends PageBase {
+  readonly kind: "owner-page-merged";
+  readonly scope: PauseScope;
+  readonly scopeId: string;
+  /** The active pause this detection was merged into. */
+  readonly pauseId: string;
+  /** The attempt or link this detection names, or null. */
+  readonly subject: string | null;
+}
+/** G9: execution holds the attempt (3.5); no registry pause. `at` is this module's clock time. */
+export interface OwnerPageAttemptHold extends PageBase {
+  readonly kind: "owner-page-attempt-hold";
+  readonly gate: "G9";
+  readonly attemptId: string;
+  readonly participant: string;
+  readonly token: string;
+  readonly venue: string;
+}
+export type OwnerPageRecord = OwnerPage | OwnerPageMerged | OwnerPageAttemptHold;
 export interface TriggerOutcome {
   readonly signalId: string;
   readonly gate: TriggerGate;
-  /** Every pause that now holds this signal's scope, new or already active, narrowest first. */
+  /** Every pause that now holds this signal's scope, new or already active, narrowest first. Empty for G9. */
   readonly pauses: readonly PauseRecord[];
-  /** Pages for the pauses this call created. Empty when every pause was already active. */
-  readonly pages: readonly OwnerPage[];
+  /**
+   * Pages this call recorded: one per new pause, one per distinct detection merged into an
+   * active pause, and one G9 attempt-hold page. Empty for a true replay.
+   */
+  readonly pages: readonly OwnerPageRecord[];
 }
 /** The registry calls this module may make. It never receives or calls `unpause`. */
 export type GatePauseSink = Pick<AlphaPauses, "pause" | "head">;
@@ -110,12 +146,13 @@ export interface AlphaGateTriggers {
   /**
    * Validates the signal, pauses its scope and records one page per new pause.
    * A replay while the pause is active adds no pause and no page (the registry returns
-   * the active record). After an owner unpause, the same signal pauses and pages again:
+   * the active record). A different incident or subject on an active pause adds one merged
+   * page, once. After an owner unpause, the same signal pauses and pages again:
    * a resend fails closed, and the new page shows Charlie that the detector still fires.
    */
   trigger(signal: GateSignal): TriggerOutcome;
   /** Every owner page in the order recorded, frozen. */
-  pages(): readonly OwnerPage[];
+  pages(): readonly OwnerPageRecord[];
 }
 
 export type GateTriggerErrorCode = "invalid" | "unknown-signal" | "denied";
@@ -138,12 +175,11 @@ export const SIGNAL_GATES: Readonly<Record<GateSignalKind, TriggerGate>> = Objec
   "open-s1": "G11",
 });
 /** Fixed registry reasons from the draft's gate text. Caller text is never copied in. */
-const GATE_REASONS: Readonly<Record<TriggerGate, string>> = Object.freeze({
+const GATE_REASONS: Readonly<Record<Exclude<TriggerGate, "G9">, string>> = Object.freeze({
   G5: "G5: the cluster check failed. All transaction building stops.",
   G6: "G6: venue program change detected on real read data. Venue unavailable until a reviewed decoder update.",
   G7: "G7: a secret or key may be exposed. Signing stops and the secret is replaced.",
   G8: "G8: ledger and chain records disagree for this launch. Claims stop until the records agree.",
-  G9: "G9: a transaction attempt has an unknown outcome. Retry of that attempt is blocked.",
   G10: "G10: a reported link is verified as phishing or wallet-draining. The link is hidden at once.",
   G11: "G11: an S1 incident is open. The affected launches, trades or claims stop.",
 });
@@ -197,8 +233,10 @@ interface Checked {
   readonly incidentId: string | null;
   /** Shown in the registry reason: the attempt or link the pause stands for. */
   readonly subject: string | null;
-  /** Narrowest first, no duplicates. */
+  /** Narrowest first, no duplicates. Empty for G9. */
   readonly targets: readonly Target[];
+  /** G9 only: the attempt execution holds. */
+  readonly hold: { readonly attemptId: string; readonly participant: string; readonly token: string; readonly venue: string } | null;
 }
 
 function affectedTarget(raw: unknown): Target {
@@ -243,6 +281,7 @@ function check(signal: unknown): Checked {
   let value: Record<string, unknown>;
   let targets: Target[];
   let subject: string | null = null;
+  let hold: Checked["hold"] = null;
   switch (kind) {
     case "cluster-check-failed":
     case "secret-may-be-exposed":
@@ -259,11 +298,12 @@ function check(signal: unknown): Checked {
       break;
     case "unknown-outcome": {
       value = plain(signal, [...COMMON, "attemptId", "participant", "token", "venue"], ["incidentId"]);
-      subject = "attempt " + identifier(value.attemptId);
-      // Token and venue are checked but not paused: the participant is narrower.
-      identifier(value.token);
-      identifier(value.venue);
-      targets = [{ scope: "participant", id: identifier(value.participant) }];
+      // No registry pause: execution holds the attempt (see the header). One page names it.
+      hold = Object.freeze({
+        attemptId: identifier(value.attemptId), participant: identifier(value.participant),
+        token: identifier(value.token), venue: identifier(value.venue),
+      });
+      targets = [];
       break;
     }
     case "phishing-link-verified": {
@@ -287,52 +327,82 @@ function check(signal: unknown): Checked {
   if (value.actor !== "system" && value.actor !== "agent") fail("invalid");
   const incidentId = Object.hasOwn(value, "incidentId") ? identifier(value.incidentId) : null;
   targets.sort((a, b) => SCOPE_RANK[a.scope] - SCOPE_RANK[b.scope] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return Object.freeze({ signalId, gate, actor: value.actor, incidentId, subject, targets: Object.freeze(targets) });
+  return Object.freeze({ signalId, gate, actor: value.actor, incidentId, subject, targets: Object.freeze(targets), hold });
 }
 
 function pauseInput(checked: Checked, target: Target): PauseInput {
   // Defence in depth for I14: `check` already refuses it, and the registry refuses it too.
   if (target.scope === "feature" && !TRANSACTION_FEATURES.includes(target.id as PausableFeature)) fail("invalid");
+  if (checked.gate === "G9") fail("invalid");
   const reason = GATE_REASONS[checked.gate] + (checked.subject === null ? "" : " (" + checked.subject + ")");
   const base = { scope: target.scope, id: target.id, gate: checked.gate, actor: checked.actor, reason };
   return checked.incidentId === null ? base : { ...base, incidentId: checked.incidentId };
 }
 
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
+
 /**
  * Gate triggers over one pause chain. Pass the chain returned by `createAlphaPauses`;
- * only its `pause` and `head` are used. A signal that throws partway (for example a
- * clock failure) keeps the pauses and pages made so far; sending it again pauses the
- * rest and pages only those.
+ * only its `pause` and `head` are used. `clock` returns an ISO time. It stamps merged
+ * and attempt-hold pages; new-pause pages keep the pause record's time. A signal that
+ * throws partway (for example a clock failure) keeps the pauses and pages made so far;
+ * sending it again pauses the rest and pages only those.
  */
-export function createAlphaGateTriggers(pauses: GatePauseSink): AlphaGateTriggers {
+export function createAlphaGateTriggers(pauses: GatePauseSink, clock: () => string): AlphaGateTriggers {
   if (pauses === null || typeof pauses !== "object" || typeof pauses.pause !== "function" ||
-    typeof pauses.head !== "function") fail("invalid");
+    typeof pauses.head !== "function" || typeof clock !== "function") fail("invalid");
+  const now = (): string => {
+    const at: unknown = clock();
+    if (typeof at !== "string" || !ISO_TIME.test(at) || Number.isNaN(Date.parse(at)) ||
+      new Date(at).toISOString() !== at) fail("invalid");
+    return at;
+  };
   // Bind once, so later changes to the caller's object cannot redirect calls.
   const pause = pauses.pause.bind(pauses);
   const head = pauses.head.bind(pauses);
   // The only state: the page log. Deduplication rests on the registry's active pauses,
   // so no per-signal memory grows without bound.
-  const pages: OwnerPage[] = [];
+  const pages: OwnerPageRecord[] = [];
 
   return Object.freeze({
     trigger(signal: GateSignal): TriggerOutcome {
       const checked = check(signal);
       const held: PauseRecord[] = [];
-      const paged: OwnerPage[] = [];
-      for (const target of checked.targets) {
-        const before = head();
-        const record = pause(pauseInput(checked, target));
-        held.push(record);
-        // The registry returns the active record for a repeat and appends nothing.
-        // So the chain head moves to this record only when the pause is new.
-        if (before === head() || record.hash !== head() || record.previousHash !== before) continue;
-        const page: OwnerPage = Object.freeze({
-          kind: "owner-page", to: "owner", delivery: "recorded-only",
-          gate: checked.gate, scope: record.scope, scopeId: record.id, pauseId: record.hash, at: record.at,
-          signalId: checked.signalId, incidentId: checked.incidentId,
-        });
+      const paged: OwnerPageRecord[] = [];
+      const record = (page: OwnerPageRecord): void => {
+        Object.freeze(page);
         pages.push(page);
         paged.push(page);
+      };
+      const common = { to: "owner", delivery: "recorded-only", signalId: checked.signalId, incidentId: checked.incidentId } as const;
+      const hold = checked.hold;
+      // One hold page per attempt: a replay of the same attempt finds it in the log.
+      if (hold !== null && !pages.some(page => page.kind === "owner-page-attempt-hold" &&
+        page.attemptId === hold.attemptId && page.participant === hold.participant)) {
+        record({ kind: "owner-page-attempt-hold", gate: "G9", ...common, at: now(), ...hold });
+      }
+      for (const target of checked.targets) {
+        const input = pauseInput(checked, target);
+        const before = head();
+        const pauseRecord = pause(input);
+        held.push(pauseRecord);
+        // The registry returns the active record for a repeat and appends nothing.
+        // So the chain head moves to this record only when the pause is new.
+        if (before !== head() && pauseRecord.hash === head() && pauseRecord.previousHash === before) {
+          record({
+            kind: "owner-page", gate: checked.gate, scope: pauseRecord.scope, scopeId: pauseRecord.id,
+            pauseId: pauseRecord.hash, ...common, at: pauseRecord.at,
+          });
+          continue;
+        }
+        // A repeat. Same incident and same subject: a true replay, nothing to tell.
+        if (pauseRecord.incidentId === checked.incidentId && pauseRecord.reason === input.reason) continue;
+        if (pages.some(page => page.kind === "owner-page-merged" && page.pauseId === pauseRecord.hash &&
+          page.incidentId === checked.incidentId && page.subject === checked.subject)) continue;
+        record({
+          kind: "owner-page-merged", gate: checked.gate, scope: pauseRecord.scope, scopeId: pauseRecord.id,
+          pauseId: pauseRecord.hash, subject: checked.subject, ...common, at: now(),
+        });
       }
       return Object.freeze({
         signalId: checked.signalId, gate: checked.gate, pauses: Object.freeze(held), pages: Object.freeze(paged),
