@@ -13,7 +13,15 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { structuredLabel } from "../packages/eval/dist/src/capture.js";
 import { fetchLaunchObservation } from "./label-observation.mjs";
 
+// Mainnet-beta public read-only data only, behind the runner opt-in (owner Q8, 7 Dec 2026; Q21, 10 Dec 2026;
+// 6 Dec #4). Anything but exact 1 stops here, before any file or network read (CLAUDE-gates-docs-004).
+if (process.env.BARK_MAINNET_READ !== "1") {
+  process.stderr.write("refused: this script reads mainnet-beta; set BARK_MAINNET_READ=1 for public read-only data" + String.fromCharCode(10));
+  process.exit(2);
+}
 const RPC = "https://api.mainnet-beta.solana.com";
+// Every read is pinned to finalized, and what it saw keeps its slot and read time (owner 6 Dec #4).
+const COMMITMENT = "finalized";
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
@@ -48,15 +56,20 @@ if (existsSync(file)) {
 let written = 0;
 for (const pad of PADS) {
   const prefix = [Math.floor(Math.random() * ((pad.maxPrefix ?? 255) + 1))];
-  const body = { jsonrpc: "2.0", id: 1, method: "getProgramAccounts", params: [pad.program, { encoding: "base64", dataSlice: { offset: pad.mintOffset, length: 32 }, filters: [{ dataSize: pad.size }, { memcmp: { offset: pad.mintOffset, bytes: b58(Uint8Array.from(prefix)) } }] }] };
+  const body = { jsonrpc: "2.0", id: 1, method: "getProgramAccounts", params: [pad.program, { encoding: "base64", commitment: COMMITMENT, withContext: true, dataSlice: { offset: pad.mintOffset, length: 32 }, filters: [{ dataSize: pad.size }, { memcmp: { offset: pad.mintOffset, bytes: b58(Uint8Array.from(prefix)) } }] }] };
   let mints = [];
+  // withContext: the accounts come with the slot they were read at.
+  let listing = null;
+  let observedAt = "";
   try {
     const response = await (await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify(body) })).json();
+    observedAt = new Date().toISOString();
     if (response.error !== undefined) throw new Error(response.error.message);
-    for (const row of response.result) {
+    listing = response.result;
+    for (const row of listing.value) {
       try { const mint = b58(Buffer.from(row.account.data[0], "base64")); if (!known.has(mint)) mints.push(mint); } catch { /* skip */ }
     }
-    process.stdout.write(pad.name + " prefix " + prefix[0] + " matched " + response.result.length + " accounts" + String.fromCharCode(10));
+    process.stdout.write(pad.name + " prefix " + prefix[0] + " matched " + listing.value.length + " accounts at slot " + listing.context.slot + " (" + COMMITMENT + ")" + String.fromCharCode(10));
   } catch (error) {
     process.stdout.write(pad.name + " probe failed: " + (error instanceof Error ? error.message : String(error)) + String.fromCharCode(10));
     continue;
@@ -69,6 +82,7 @@ for (const pad of PADS) {
     }
     const record = structuredLabel(observation.value, pad.name + "-uniform-sample");
     record.notes = record.notes + "; sampled by mint prefix on " + pad.name + ", age unknown";
+    record.chainRead = { cluster: "mainnet-beta", slot: listing.context.slot, commitment: COMMITMENT, observedAt };
     appendFileSync(file, JSON.stringify(record) + String.fromCharCode(10));
     written += 1;
     await new Promise((resolve) => setTimeout(resolve, 1_100));

@@ -573,7 +573,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:184`, `packages/telemetry/test/observability.synthetic.test.ts:186`, `packages/telemetry/test/observability.synthetic.test.ts:192`, `packages/telemetry/test/observability.synthetic.test.ts:193` |
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:15`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
-| `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:346` |
+| `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/src/main.ts:343`, `packages/eval/test/sampler-provider.test.ts:118`, `packages/eval/test/sampler-provider.test.ts:119`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:346`, `scripts/sample-launchlab.mjs:19`, `scripts/sample-launchpads.mjs:18`, `scripts/sample-pump-launches.mjs:19`, `scripts/score-authorities.mjs:17`, `scripts/score-combined.mjs:17`, `scripts/score-holders.mjs:18`, `scripts/score-owner-count.mjs:17`, `scripts/score-signals.mjs:21` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:128` |
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:129` |
@@ -602,7 +602,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `NODE_OPTIONS` | `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
 | `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:100`, `scripts/gate-mutations.mjs:42`, `scripts/registers-fragments.synthetic.test.mjs:25`, `scripts/verify-chain.mjs:26` |
-| `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72` |
+| `SOLANA_RPC_URL` | `packages/cli/src/main.ts:73` |
 | `TEMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMP` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMPDIR` | `scripts/with-tmpdir.mjs:51`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
@@ -956,7 +956,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/demo.ts](../../packages/cli/src/commands/demo.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `https · api.dexscreener.com` |
-| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.mainnet-beta.solana.com` |
+| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.devnet.solana.com` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
 | [packages/costs/src/rpc-budget.ts](../../packages/costs/src/rpc-budget.ts) | `https · www.helius.dev` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
@@ -966,7 +966,6 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `http · 127.0.0.1` |
 | [packages/pnl/src/card.ts](../../packages/pnl/src/card.ts) | `http · www.w3.org` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `host policy · 127.0.0.1`, `host policy · [::1]`, `host policy · api.devnet.solana.com`, `host policy · api.mainnet-beta.solana.com`, `host policy · bloxroute.com`, `host policy · jito.network`, `host policy · jito.wtf`, `host policy · localhost`, `host policy · nextblock.io`, `host policy · nozomi.pro` |
-| [packages/pumpfun/src/watch.ts](../../packages/pumpfun/src/watch.ts) | `wss · api.mainnet-beta.solana.com` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `http · localhost` |
 | [packages/venues/src/backpack.ts](../../packages/venues/src/backpack.ts) | `https · api.backpack.exchange` |
 | [packages/venues/src/birdeye.ts](../../packages/venues/src/birdeye.ts) | `https · public-api.birdeye.so` |
@@ -1132,11 +1131,12 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/commands/prices.ts](../../packages/cli/src/commands/prices.ts) | `JSON.parse` |
 | [packages/cli/src/commands/resolve.ts](../../packages/cli/src/commands/resolve.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `JSON.stringify` |
+| [packages/cli/src/commands/watch.ts](../../packages/cli/src/commands/watch.ts) | `URL` |
 | [packages/cli/src/exact-amount.ts](../../packages/cli/src/exact-amount.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `parseExactAmount` |
 | [packages/cli/src/format.ts](../../packages/cli/src/format.ts) | `BigInt` |
 | [packages/cli/src/holders-data.ts](../../packages/cli/src/holders-data.ts) | `parseHolderSupply`, `parseLargestHolderRows` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `.json`, `JSON.stringify`, `parseHealth`, `parseLagSeries` |
-| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `BigInt`, `JSON.stringify`, `parseArgs` |
+| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `BigInt`, `JSON.stringify`, `URL`, `parseArgs` |
 | [packages/cli/src/operator-cmd.ts](../../packages/cli/src/operator-cmd.ts) | `JSON.stringify` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `.decode`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `TextDecoder` |
 | [packages/cli/src/operator-status.ts](../../packages/cli/src/operator-status.ts) | `.decode`, `Buffer.alloc`, `JSON.parse`, `TextDecoder` |
