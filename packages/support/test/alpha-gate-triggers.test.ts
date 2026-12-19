@@ -70,7 +70,6 @@ test("gates G5-G11: one scoped pause set, one page per pause", () => {
     const { pauses, triggers } = setup();
     const outcome = triggers.trigger(signal);
     assert.equal(outcome.gate, gate);
-    assert.equal(outcome.replayed, false);
     assert.deepEqual(outcome.pauses.map(record => [record.scope, record.id]), scopes);
     assert.equal(pauses.history().length, scopes.length, gate);
     assert.equal(outcome.pages.length, scopes.length, gate);
@@ -158,17 +157,14 @@ test("replaying the same signal pauses once and pages once", () => {
   const headAfterFirst = pauses.head();
   for (let i = 0; i < 3; i++) {
     const again = triggers.trigger({ ...GATE_CASES[0].signal } as GateSignal);
-    assert.equal(again.replayed, true);
     assert.deepEqual(again.pages, []);
     assert.deepEqual(again.pauses, first.pauses);
   }
   assert.equal(pauses.head(), headAfterFirst);
   assert.equal(pauses.history().length, 3);
   assert.equal(triggers.pages().length, 3);
-  // The same id with other content is refused and changes nothing.
-  assert.throws(() => triggers.trigger({ kind: "cluster-check-failed", signalId: "sig-g5", actor: "agent" }),
-    code("signal-conflict"));
-  assert.throws(() => triggers.trigger({ ...GATE_CASES[1].signal, signalId: "sig-g5" }), code("signal-conflict"));
+  // The same signal from the other trigger actor is still the same pause.
+  assert.deepEqual(triggers.trigger({ kind: "cluster-check-failed", signalId: "sig-g5", actor: "agent" }).pages, []);
   assert.equal(pauses.head(), headAfterFirst);
   assert.equal(triggers.pages().length, 3);
 });
@@ -177,7 +173,6 @@ test("a new signal on an active pause adds no pause and no page", () => {
   const { pauses, triggers } = setup();
   const first = triggers.trigger(GATE_CASES[1].signal);
   const second = triggers.trigger({ ...GATE_CASES[1].signal, signalId: "sig-g6-b", actor: "system" } as GateSignal);
-  assert.equal(second.replayed, false);
   assert.deepEqual(second.pages, []);
   assert.equal(second.pauses[0], first.pauses[0]);
   assert.equal(pauses.history().length, 1);
@@ -196,13 +191,13 @@ test("the page names the pause the owner lifts; the module never lifts it", () =
   pauses.unpause({ pauseId: page.pauseId, actor: "owner", reason: "Decoder update reviewed.",
     freshReviewRef: { ref: "rev-1", label: FRESH_REVIEW_LABEL } });
   assert.equal(pauses.isPaused(query("trade", null, null, "venue-demo")), false);
-  // The old signal replayed changes nothing; a fresh detection pauses and pages again.
-  assert.equal(triggers.trigger(GATE_CASES[1].signal).replayed, true);
-  assert.equal(pauses.isPaused(query("trade", null, null, "venue-demo")), false);
-  const fresh = triggers.trigger({ ...GATE_CASES[1].signal, signalId: "sig-g6-later" } as GateSignal);
-  assert.equal(fresh.pages.length, 1);
-  assert.notEqual(fresh.pages[0].pauseId, page.pauseId);
-  assert.equal(hit(pauses.isPaused(query("trade", null, null, "venue-demo"))).hash, fresh.pages[0].pauseId);
+  // The signal sent again after the unpause fails closed: a new pause and a new page.
+  const again = triggers.trigger(GATE_CASES[1].signal);
+  assert.equal(again.pages.length, 1);
+  assert.notEqual(again.pages[0].pauseId, page.pauseId);
+  assert.equal(hit(pauses.isPaused(query("trade", null, null, "venue-demo"))).hash, again.pages[0].pauseId);
+  assert.equal(triggers.pages().length, 2);
+  assert.deepEqual(pauses.history().map(record => record.kind), ["pause", "unpause", "pause"]);
 });
 
 test("no unpause path is exported or reachable", () => {
@@ -338,7 +333,6 @@ test("a clock failure partway keeps earlier pages and a resend finishes", () => 
   assert.equal(pauses.history().length, 1);
   assert.equal(triggers.pages().length, 1);
   const resent: TriggerOutcome = triggers.trigger(GATE_CASES[0].signal);
-  assert.equal(resent.replayed, false);
   assert.equal(resent.pauses.length, 3);
   assert.equal(resent.pages.length, 2);
   const all: readonly OwnerPage[] = triggers.pages();

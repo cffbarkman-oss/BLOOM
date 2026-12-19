@@ -40,7 +40,7 @@ export type GateSignalKind =
   | "unknown-outcome" | "phishing-link-verified" | "open-s1";
 
 interface SignalBase {
-  /** Detector-assigned id. The same id with the same content is a replay and changes nothing. */
+  /** Detector-assigned id, copied into each page so Charlie can trace the detection. */
   readonly signalId: string;
   readonly actor: TriggerActor;
   /** Optional, except for `open-s1`, where it names the open S1 incident. */
@@ -100,10 +100,8 @@ export interface TriggerOutcome {
   readonly gate: TriggerGate;
   /** Every pause that now holds this signal's scope, new or already active, narrowest first. */
   readonly pauses: readonly PauseRecord[];
-  /** Pages for the pauses this call created. Empty on a replay or when every pause was already active. */
+  /** Pages for the pauses this call created. Empty when every pause was already active. */
   readonly pages: readonly OwnerPage[];
-  /** True when this signal id was already handled: nothing was paused or paged again. */
-  readonly replayed: boolean;
 }
 /** The registry calls this module may make. It never receives or calls `unpause`. */
 export type GatePauseSink = Pick<AlphaPauses, "pause" | "head">;
@@ -111,15 +109,16 @@ export type GatePauseSink = Pick<AlphaPauses, "pause" | "head">;
 export interface AlphaGateTriggers {
   /**
    * Validates the signal, pauses its scope and records one page per new pause.
-   * The same signal id with the same content returns `replayed: true` and changes nothing,
-   * even after an owner unpause; a new detection needs a new signal id.
+   * A replay while the pause is active adds no pause and no page (the registry returns
+   * the active record). After an owner unpause, the same signal pauses and pages again:
+   * a resend fails closed, and the new page shows Charlie that the detector still fires.
    */
   trigger(signal: GateSignal): TriggerOutcome;
   /** Every owner page in the order recorded, frozen. */
   pages(): readonly OwnerPage[];
 }
 
-export type GateTriggerErrorCode = "invalid" | "unknown-signal" | "denied" | "signal-conflict";
+export type GateTriggerErrorCode = "invalid" | "unknown-signal" | "denied";
 
 /** Fixed messages: no caller text is echoed. */
 export class GateTriggerError extends Error {
@@ -291,13 +290,6 @@ function check(signal: unknown): Checked {
   return Object.freeze({ signalId, gate, actor: value.actor, incidentId, subject, targets: Object.freeze(targets) });
 }
 
-/** Length-prefixed, so no field can shift into another. Equal signals give equal text. */
-function fingerprint(checked: Checked): string {
-  const parts: (string | null)[] = [checked.gate, checked.actor, checked.incidentId, checked.subject];
-  for (const target of checked.targets) parts.push(target.scope, target.id);
-  return parts.map(part => part === null ? "n" : "s" + String(part.length) + ":" + part).join("|");
-}
-
 function pauseInput(checked: Checked, target: Target): PauseInput {
   // Defence in depth for I14: `check` already refuses it, and the registry refuses it too.
   if (target.scope === "feature" && !TRANSACTION_FEATURES.includes(target.id as PausableFeature)) fail("invalid");
@@ -309,7 +301,8 @@ function pauseInput(checked: Checked, target: Target): PauseInput {
 /**
  * Gate triggers over one pause chain. Pass the chain returned by `createAlphaPauses`;
  * only its `pause` and `head` are used. A signal that throws partway (for example a
- * clock failure) keeps the pauses and pages made so far and may be sent again.
+ * clock failure) keeps the pauses and pages made so far; sending it again pauses the
+ * rest and pages only those.
  */
 export function createAlphaGateTriggers(pauses: GatePauseSink): AlphaGateTriggers {
   if (pauses === null || typeof pauses !== "object" || typeof pauses.pause !== "function" ||
@@ -317,18 +310,13 @@ export function createAlphaGateTriggers(pauses: GatePauseSink): AlphaGateTrigger
   // Bind once, so later changes to the caller's object cannot redirect calls.
   const pause = pauses.pause.bind(pauses);
   const head = pauses.head.bind(pauses);
+  // The only state: the page log. Deduplication rests on the registry's active pauses,
+  // so no per-signal memory grows without bound.
   const pages: OwnerPage[] = [];
-  const seen = new Map<string, { readonly fingerprint: string; readonly outcome: TriggerOutcome }>();
 
   return Object.freeze({
     trigger(signal: GateSignal): TriggerOutcome {
       const checked = check(signal);
-      const print = fingerprint(checked);
-      const replay = seen.get(checked.signalId);
-      if (replay !== undefined) {
-        if (replay.fingerprint !== print) fail("signal-conflict");
-        return Object.freeze({ ...replay.outcome, pages: Object.freeze([]), replayed: true });
-      }
       const held: PauseRecord[] = [];
       const paged: OwnerPage[] = [];
       for (const target of checked.targets) {
@@ -346,11 +334,9 @@ export function createAlphaGateTriggers(pauses: GatePauseSink): AlphaGateTrigger
         pages.push(page);
         paged.push(page);
       }
-      const outcome: TriggerOutcome = Object.freeze({
-        signalId: checked.signalId, gate: checked.gate, pauses: Object.freeze(held), pages: Object.freeze(paged), replayed: false,
+      return Object.freeze({
+        signalId: checked.signalId, gate: checked.gate, pauses: Object.freeze(held), pages: Object.freeze(paged),
       });
-      seen.set(checked.signalId, { fingerprint: print, outcome });
-      return outcome;
     },
     pages: () => Object.freeze(pages.slice()),
   });
