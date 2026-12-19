@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/market-intel",
   "path": "packages/market-intel",
-  "tests": 120,
+  "tests": 144,
   "readmeRow": "| [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana, @bark/stream |",
-  "indexRow": "| [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 120 | @bark/solana, @bark/stream | #5, #16 |",
+  "indexRow": "| [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 144 | @bark/solana, @bark/stream | #5, #16 |",
   "section": [
     "### @bark/market-intel",
     "",
