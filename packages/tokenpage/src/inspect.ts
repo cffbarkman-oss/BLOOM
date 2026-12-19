@@ -129,7 +129,7 @@ const NOT_SUPPLIED: Record<InspectSectionKey, string> = {
 const RISK_EMPTY = "no risk flag was checked; missing evidence is not an all-clear";
 const VENUES_EMPTY = "no pool was observed, which does not mean the token has no pool";
 const LEVEL_NOT_PROVEN = "the observed shares are lower bounds and prove no concentration level";
-const INPUT_KEYS: ReadonlySet<string> = new Set(["mint", "now", ...INSPECT_SECTION_KEYS]);
+const INPUT_KEYS: readonly string[] = ["mint", "now", ...INSPECT_SECTION_KEYS];
 
 interface TrackedField {
   path: readonly string[];
@@ -174,20 +174,20 @@ function riskFields(section: RiskSection): TrackedField[] {
   }));
 }
 
-type FieldState = Omit<TrackedField, "path">;
-const OBSERVED: FieldState = { state: "observed", reason: null };
+type FieldReading = Omit<TrackedField, "path">;
+const OBSERVED: FieldReading = { state: "observed", reason: null };
 
-function stated(fact: { state: "observed" } | { state: "unknown" | "unavailable"; reason: string }): FieldState {
+function stated(fact: { state: "observed" } | { state: "unknown" | "unavailable"; reason: string }): FieldReading {
   return fact.state === "observed" ? OBSERVED : { state: fact.state, reason: fact.reason };
 }
 
 function holdersFields(facts: InspectHoldersFacts, section: HoldersSection): TrackedField[] {
   const concentration = section.concentration;
-  let level: FieldState;
+  let level: FieldReading;
   if (concentration.state !== "observed") level = stated(concentration);
   else if (concentration.level === "unknown") level = { state: "unknown", reason: LEVEL_NOT_PROVEN };
   else level = OBSERVED;
-  const states: Record<(typeof INSPECT_HOLDERS_FIELDS)[number], FieldState> = {
+  const states: Record<(typeof INSPECT_HOLDERS_FIELDS)[number], FieldReading> = {
     // Without balances, the builder puts the holder source's reason on its concentration field.
     balances: section.state === "observed" ? OBSERVED : { state: section.state, reason: stated(concentration).reason },
     // composeHoldersSection has already refused anything but a positive bigint or null.
@@ -243,7 +243,7 @@ function unavailable(key: InspectSectionKey, reason: string, notKnown: InspectNo
 export function buildTokenInspect(input: TokenInspectInput): TokenInspect {
   if (!isPlainObject(input)) throw new TypeError("token inspect input must be an object");
   for (const key of Object.keys(input)) {
-    if (!INPUT_KEYS.has(key)) throw new TypeError("token inspect input has a key that is not mint, now or a section");
+    if (!INPUT_KEYS.includes(key)) throw new TypeError("token inspect input has a key that is not mint, now or a section");
   }
   if (!nonEmptyString(input.mint)) throw new TypeError("mint must be a non-empty string");
   const now: unknown = input.now;
