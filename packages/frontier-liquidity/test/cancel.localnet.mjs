@@ -44,8 +44,9 @@ function launch(funds = principal) {
       token(vault,lp,authority,0n), token(fees,asset,authority,0n),
       token(intake,asset,intakeOwner,0n), token(source,lp,state.address,funds)]};
 }
-const launches = {blocked:launch(), vaulted:launch(), next:launch(0n), funded:launch(), plain:launch(), blank:launch()};
-const {blocked, vaulted, next, funded, plain, blank} = launches;
+const launches = {abandoned:launch(), vaulted:launch(), next:launch(0n), funded:launch(), plain:launch(), blank:launch(),
+  dusted:launch()};
+const {abandoned, vaulted, next, funded, plain, blank, dusted} = launches;
 const tokens = [...Object.values(launches).flatMap(l => l.accounts.slice(1)),
   token(strayLp,lp,stranger.address,5n), token(strayAsset,asset,stranger.address,5n), token(refund,lp,payer.address,0n)];
 const supply = of => tokens.filter(t => encodeBase58(t.data.subarray(0,32)) === of)
@@ -147,56 +148,67 @@ async function exercise() {
   await refused([cancel(blank)],5); // never sealed
   assert.equal(await phase(blank),UNSEALED);
 
-  // 1. A separate seal, then one stray fee unit in the fee reserve: the deposit refuses for good.
-  await submit([seal(blocked)]);
+  // 0. The review's case (rev12-w-004): a separate seal, then one stray fee unit in the sealed fee reserve. The
+  // deposit still funds the launch and moves exactly the principal; the stray unit stays in the fee reserve, and the
+  // funded launch can no longer be cancelled.
+  await submit([seal(dusted)]);
+  await submit([spl(strayAsset,dusted.fees,stranger.address,1n)]);
+  await submit([deposit(dusted)]);
+  assert.equal(await phase(dusted),FUNDED);
+  assert.equal(await balance(dusted.vault),principal);
+  assert.equal(await balance(dusted.source),0n);
+  assert.equal(await balance(dusted.fees),1n);
+  await refused([cancel(dusted)],5);
+
+  // 1. A separate seal, then one stray fee unit lands in the fee reserve. The deposit would still fund this launch, but its
+  // creator leaves it instead: the cancel is the exit from a sealed, unfunded launch, whatever its vaults hold.
+  await submit([seal(abandoned)]);
   await submit([seal(vaulted)]);
-  assert.equal(await phase(blocked),SEALED);
-  await submit([spl(strayAsset,blocked.fees,stranger.address,1n)]);
-  await refused([deposit(blocked)],7);
+  assert.equal(await phase(abandoned),SEALED);
+  await submit([spl(strayAsset,abandoned.fees,stranger.address,1n)]);
 
   // Nobody but the state signer cancels: not the fee payer alone, not the stranger, and not the
   // creator of another sealed launch (who can only name the vaults of his own).
-  await refused([cancel(blocked,false)],5);
-  await refused([spl(strayAsset,strayAsset,stranger.address,0n),cancel(blocked,false)],5,1);
-  await refused([controller(vaulted,6,[ro(blocked.vault),ro(blocked.fees)])],14);
+  await refused([cancel(abandoned,false)],5);
+  await refused([spl(strayAsset,strayAsset,stranger.address,0n),cancel(abandoned,false)],5,1);
+  await refused([controller(vaulted,6,[ro(abandoned.vault),ro(abandoned.fees)])],14);
   // The creator's own cancel still needs exactly its accounts and its one data byte.
-  const good = cancel(blocked);
-  await refused([controller(blocked,6,[ro(blocked.fees),ro(blocked.vault)])],14);
-  await refused([controller(blocked,6,[ro(vaulted.vault),ro(blocked.fees)])],14);
-  await refused([controller(blocked,6,[ro(blocked.vault),ro(vaulted.fees)])],14);
-  await refused([{...good,keys:[...good.keys,ro(blocked.intake)]}],5);
+  const good = cancel(abandoned);
+  await refused([controller(abandoned,6,[ro(abandoned.fees),ro(abandoned.vault)])],14);
+  await refused([controller(abandoned,6,[ro(vaulted.vault),ro(abandoned.fees)])],14);
+  await refused([controller(abandoned,6,[ro(abandoned.vault),ro(vaulted.fees)])],14);
+  await refused([{...good,keys:[...good.keys,ro(abandoned.intake)]}],5);
   await refused([{...good,data:Uint8Array.of(6,0)}],5);
   await refused([replaced(good,3,ro(vaulted.authority))],6);
-  await refused([replaced(good,2,ro(blocked.intake))],4);
-  await refused([replaced(good,0,{...ro(blocked.state.address),isSigner:true})],4);
+  await refused([replaced(good,2,ro(abandoned.intake))],4);
+  await refused([replaced(good,0,{...ro(abandoned.state.address),isSigner:true})],4);
   await refused([replaced(good,4,ro(SYSTEM_PROGRAM))],4);
-  await refused([replaced(good,6,ro(blocked.vault))],2); // the same account twice
-  assert.equal(await phase(blocked),SEALED);
+  await refused([replaced(good,6,ro(abandoned.vault))],2); // the same account twice
+  assert.equal(await phase(abandoned),SEALED);
 
   // The creator's cancel: the phase word changes, and nothing else in any watched account.
-  const sealedState = await read(blocked.state.address);
+  const sealedState = await read(abandoned.state.address);
   const before = await snapshot();
   await submit([good]);
-  const cancelledState = await read(blocked.state.address);
+  const cancelledState = await read(abandoned.state.address);
   assert.equal(cancelledState.readBigUInt64LE(),CANCELLED);
   assert.deepEqual(cancelledState.subarray(8),sealedState.subarray(8));
-  assert.deepEqual(except(await snapshot(),blocked.state.address),except(before,blocked.state.address));
-  assert.equal(await balance(blocked.source),principal);
-  assert.equal(await balance(blocked.vault),0n);
-  assert.equal(await balance(blocked.fees),1n);
-  await terminal(blocked);
+  assert.deepEqual(except(await snapshot(),abandoned.state.address),except(before,abandoned.state.address));
+  assert.equal(await balance(abandoned.source),principal);
+  assert.equal(await balance(abandoned.vault),0n);
+  assert.equal(await balance(abandoned.fees),1n);
+  await terminal(abandoned);
   // The principal never left the source, which the state signer owns: an ordinary SPL
   // transfer signed by that key recovers it. The stray fee unit stays in the fee reserve.
-  await refused([spl(blocked.source,refund,payer.address,principal)],4); // SPL: owner does not match
-  await submit([spl(blocked.source,refund,blocked.state.address,principal)]);
+  await refused([spl(abandoned.source,refund,payer.address,principal)],4); // SPL: owner does not match
+  await submit([spl(abandoned.source,refund,abandoned.state.address,principal)]);
   assert.equal(await balance(refund),principal);
-  assert.equal(await balance(blocked.source),0n);
-  assert.equal(await balance(blocked.fees),1n);
+  assert.equal(await balance(abandoned.source),0n);
+  assert.equal(await balance(abandoned.fees),1n);
 
-  // 2. One stray principal unit in the position vault blocks the deposit the same way. One
-  // transaction then leaves that launch and funds a fresh one with the same principal.
+  // 2. One stray principal unit lands in the position vault, and the creator leaves this launch too. One
+  // transaction leaves it and funds a fresh one with the same principal.
   await submit([spl(strayLp,vaulted.vault,stranger.address,1n)]);
-  await refused([deposit(vaulted)],7);
   await submit([cancel(vaulted),spl(vaulted.source,next.source,vaulted.state.address,principal),seal(next),deposit(next)]);
   assert.equal(await phase(vaulted),CANCELLED);
   assert.equal(await phase(next),FUNDED);
@@ -230,8 +242,8 @@ async function exercise() {
   prefix.accounts[0].data.writeBigUInt64LE(CANCELLED);
   assert.throws(() => verifyPrefixes(binding,step,[prefix]),/Incomplete synthetic principal evidence/);
 
-  // 4. The creator may also cancel a sealed launch that nothing blocks. A stray unit that
-  // lands in the source afterwards leaves with the principal, under the same signer.
+  // 4. The creator may also cancel a sealed launch that holds no stray unit anywhere. A stray unit
+  // that lands in the source afterwards leaves with the principal, under the same signer.
   await submit([seal(plain)]);
   await submit([cancel(plain)]);
   assert.equal(await phase(plain),CANCELLED);
@@ -245,7 +257,7 @@ async function exercise() {
   assert.equal(await phase(blank),UNSEALED);
 
   console.log(JSON.stringify({...label,build:paired ? "paired" : "standalone",programSha256:binaryHash,
-    blockedDeposit:"refused-7",cancelByOthers:"refused",cancelAfterFunding:"refused-5",replayedCancel:"refused-5",
+    depositAfterStrayFeeUnit:"funded",cancelByOthers:"refused",cancelAfterFunding:"refused-5",replayedCancel:"refused-5",
     cancelled:["fee-reserve-stray","position-vault-stray","no-stray"],unitsMovedByCancel:"0",
     recoveredBySigner:String(2n*principal+1n),relaunchedPrincipal:String(principal),strayUnitsLeftInVaults:"2"}));
 }

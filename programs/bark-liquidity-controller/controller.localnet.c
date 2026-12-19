@@ -53,23 +53,29 @@ static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
     }
     if (sealing || depositing) { // Verify the fixture authority graph again at first funding.
         // position, fee reserve, intake, source, principal mint, fee mint, intake owner.
-        // The position, the fee reserve and the intake all hold 0 at seal and at deposit
-        // (programs-007): a unit already in the intake would read as a collected fee.
+        // The seal admits only an empty position, fee reserve and intake (programs-007: a
+        // unit already in the intake would otherwise read as a collected fee). Until the deposit only
+        // a credit can change them: they stay plain, their mints have no mint or freeze
+        // authority, and their owners sign only funded opcodes, which refuse a sealed launch
+        // with 5. A unit found there at the deposit is therefore an unsolicited credit, never
+        // principal and never an earned fee, so the deposit reads none of their balances and
+        // no stray unit can block it (rev12-w-004, rev12d-w-003).
         if (!fixed_mint(&a[9]) || !fixed_mint(&a[10])
-            || !plain(&a[5],a[9].key,&authority) || word(a[5].data+64)
-            || !plain(&a[6],a[10].key,&authority) || word(a[6].data+64)
-            || !plain(&a[7],a[10].key,a[11].key) || word(a[7].data+64)
-            || !plain(&a[8],a[9].key,a[0].key)) return 7;
+            || !plain(&a[5],a[9].key,&authority) || !plain(&a[6],a[10].key,&authority)
+            || !plain(&a[7],a[10].key,a[11].key) || !plain(&a[8],a[9].key,a[0].key)
+            || (sealing && (word(a[5].data+64) || word(a[6].data+64) || word(a[7].data+64)))) return 7;
         u64 floor = word(a[8].data+64);
         if (!floor) return 7;
         if (depositing) {
+            // The source must still hold the sealed floor. Exactly that floor moves, and a
+            // unit beside it stays in the source under the state signer's own authority.
             if (!same(a[5].key,&s->position) || !same(a[6].key,&s->fees)
                 || !same(a[7].key,&s->intake) || !same(a[8].key,&s->source)
                 || !same(a[9].key,&s->principal_mint) || !same(a[10].key,&s->fee_mint)
-                || !same(a[11].key,&s->intake_owner) || floor != s->floor) return 7;
+                || !same(a[11].key,&s->intake_owner) || floor < s->floor) return 7;
             u64 now = clock_seconds();
             if (!now) return 7;
-            u64 err = transfer(a,n,8,5,0,floor,0);
+            u64 err = transfer(a,n,8,5,0,s->floor,0);
             if (err) return err;
             s->migration_time=now; s->initialized=FUNDED;
             return 0;
