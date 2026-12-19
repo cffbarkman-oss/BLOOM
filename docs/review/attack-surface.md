@@ -1364,6 +1364,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/support/src/workspace.ts](../../packages/support/src/workspace.ts) | `JSON.stringify` |
 | [packages/telemetry/src/logger.ts](../../packages/telemetry/src/logger.ts) | `JSON.stringify` |
 | [packages/telemetry/src/observability.ts](../../packages/telemetry/src/observability.ts) | `BigInt`, `JSON.parse`, `JSON.stringify` |
+| [packages/telemetry/src/percentiles.ts](../../packages/telemetry/src/percentiles.ts) | `BigInt` |
 | [packages/telemetry/src/product-events.ts](../../packages/telemetry/src/product-events.ts) | `BigInt`, `validateProductAnalyticsInput`, `validateProductAnalyticsRecord` |
 | [packages/telemetry/src/product-metrics.ts](../../packages/telemetry/src/product-metrics.ts) | `parseWindow` |
 | [packages/telemetry/src/product-sinks.ts](../../packages/telemetry/src/product-sinks.ts) | `JSON.stringify` |
