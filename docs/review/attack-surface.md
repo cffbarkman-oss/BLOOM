@@ -1253,6 +1253,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/market/src/candles.ts](../../packages/market/src/candles.ts) | `BigInt`, `text` |
 | [packages/market/src/listing-workflow.ts](../../packages/market/src/listing-workflow.ts) | `JSON.stringify`, `validateAt`, `validateDecision`, `validateRequestInput`, `validateRevision` |
 | [packages/market/src/listing.ts](../../packages/market/src/listing.ts) | `validateRecord` |
+| [packages/market/src/price-change.ts](../../packages/market/src/price-change.ts) | `BigInt`, `text` |
 | [packages/market/src/routes.ts](../../packages/market/src/routes.ts) | `text` |
 | [packages/market/src/search.ts](../../packages/market/src/search.ts) | `normalize` |
 | [packages/market/src/watchlist.ts](../../packages/market/src/watchlist.ts) | `JSON.stringify`, `validateRecord` |
