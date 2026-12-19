@@ -25,11 +25,11 @@ Every protected scope (a whole path such as `packages/execution/`, or a source
 region) has a SHA-256 digest. When the current digest differs from the
 registered baseline, the gate needs a row in `protected-changes.md` that names
 that exact digest. Without one it reports
-`protected digest changed (expected …, got …)` (`scripts/check-protected.mjs:267-273`).
+`protected digest changed (expected …, got …)` (`scripts/check-protected.mjs:602-608`).
 A `self` row must be introduced by the commit that produced the digest: the
 digest is present at that commit, differs from every parent, and is new to
-every branch the row was later merged onto (`scripts/check-protected.mjs:242-245`,
-`scripts/register-self-row.mjs:40-71`).
+every branch the row was later merged onto (`scripts/check-protected.mjs:302-305`,
+`scripts/register-self-row.mjs:100-131`).
 
 An unrecorded combined digest is a state of a protected scope that no row
 names, although every change that led to it was recorded on its own branch.
@@ -53,7 +53,7 @@ items update by merge (next sections).
 
 A row added afterwards in a separate commit does not help. It is a late row:
 the digest already exists in that commit's parent, so the row fails
-(`scripts/check-protected.mjs:244`).
+(`scripts/check-protected.mjs:304`).
 
 This happened on the trunk on 8 Dec 2026. PRs #21 and #39 both changed
 `packages/execution/` in disjoint files and were both merged with merge
@@ -80,7 +80,7 @@ parallel protected merges).
 4. No GitHub "require branches to be up to date" ruleset setting for now. It
    can be switched on later if a red line recurs.
 5. Never reset or regenerate the baseline, and never weaken, skip or delete
-   the gate (`scripts/check-protected.mjs:8-9`, `:393-394`).
+   the gate (`scripts/check-protected.mjs:8-10`, `:758-759`).
 
 ### How a fold or update merge records the combined digest
 
@@ -97,12 +97,12 @@ combined digest. Record it in the merge commit itself:
 4. Run the gate again on the committed merge.
 
 No parent of that merge has the new row, so the merge commit itself is the
-row's introduction (`scripts/register-self-row.mjs:51-54`). The combined
+row's introduction (`scripts/register-self-row.mjs:111-114`). The combined
 digest differs from both parents, so the gate accepts it
-(`scripts/check-protected.mjs:244`). When the trunk later merges this branch
+(`scripts/check-protected.mjs:304`). When the trunk later merges this branch
 with a merge commit, the row is traced back into the branch to the update
 merge, and the digest must be new to the trunk side as well
-(`scripts/register-self-row.mjs:61-64`, `scripts/check-protected.mjs:245`).
+(`scripts/register-self-row.mjs:121-124`, `scripts/check-protected.mjs:305`).
 Fold PRs are merged with "Create a merge commit" (owner pick A4, 8 Dec 2026).
 
 Any branch whose update merge carries a `self` row must land with "Create a
@@ -113,23 +113,23 @@ picks N4/I4 (8 Dec 2026) set "Rebase and merge" for protected-row PRs only
 until R1 made the history gates merge-aware; R1 is on the trunk (commit
 `4b4a96fd`). "Squash and merge" should also keep the row, because the squash commit
 is the first commit to carry the combined digest; that is reasoned from
-`scripts/check-protected.mjs:244`, not tested.
+`scripts/check-protected.mjs:304`, not tested.
 
 A row for the combined digest in any later commit of the branch is a late row
 and fails, as described above.
 
-**Known gap: a conflict resolution can drop a recorded change.** While
-resolving conflicts in step 1, keep both sides' protected changes. On this
-trunk the gate does not catch a merge whose resolution keeps one side's older
+**Closed gap: a conflict resolution could drop a recorded protected change.**
+While resolving conflicts in step 1, keep both sides' protected changes.
+Before gate-39b the gate missed a merge whose resolution keeps one side's older
 recorded digest and throws away the other side's newer recorded change: both
-rows still validate, and nothing records the move away from the dropped digest
-(queue report `rev-46-gate-r1-second-review`, 8 Dec 2026, finding F3,
-scenario S9b). The gate fix, gate-39b, is ordered by owner pick O2 (9 Dec
-2026) before the import and is not on the trunk yet. Until it lands, a green
-`protected-regions` result does not prove that a merge kept every recorded
-protected change. Reviewers compare each protected scope of the merge result
-against both parents and treat an unexplained loss of either side's change as
-blocking.
+rows still validated, and nothing recorded the move away from the dropped
+digest (queue report `rev-46-gate-r1-second-review`, 8 Dec 2026, finding F3,
+scenario S9b). Gate-39b (owner pick O2, 9 Dec 2026; first commit `43d35698`)
+is on the trunk. Its merge rule fails such a merge with `drops a protected
+change of one parent`, unless Git's own clean merge of the two parents gives
+the same content (`scripts/check-protected.mjs:362-484`). The synthetic test
+"a merge whose resolution drops a recorded protected change fails until the
+merge records its own digest" pins it.
 
 ### If a red line appears anyway
 
