@@ -67,7 +67,8 @@ Network column: **none** = offline; **localnet** = private loopback validator; *
   - `observedAt` (UTC), `slot`, `commitment`;
   - `rpc` (endpoint root, never a URL with a key);
   - `sourceCommit` (repository SHA of the script);
-  - `runId`.
+  - `runId`;
+  - `planSha256`, `planApproved` and `planWarnings` (the plan's Money 15 A warnings from section 4.2, the same text the run prints; an empty list when the plan has none).
 - **Never record:** key bytes, keypair paths, seed phrases, environment dumps, or signed transaction bytes that were not sent (R1-DEVNET-FLOW: "Keep any secret or signed material outside logs and artifacts"). Landed transaction signatures are public and are recorded.
 - **Unknown stays unknown.** A missing or unreadable result is recorded as `unknown` or `unavailable`, never as success or zero.
 - **No step retries a send.** A failed or ambiguous send goes to the stop path. It never goes to a retry loop.
@@ -147,7 +148,7 @@ All Phase D commands use `BARK_FRONTIER_PROFILE=devnet`. **D0–D4 are read-only
   - The script prints the public address, the balance in lamports, the plan total, the floor and the program allowlist.
   - No signature is produced.
   - Exit `0`.
-- **Evidence:** `$EVID/D0-preflight.devnet.json` (genesis, address, balance, slot, plan digest, allowlist with program data slot and hash per program).
+- **Evidence:** `$EVID/D0-preflight.devnet.json` (genesis, address, balance, slot, plan digest, the plan's Money 15 A warnings as `planWarnings`, allowlist with program data slot and hash per program). A D0 that blocks or stops keeps the warnings in its record too.
 - **Stop condition:** any of W1–W6 fails, or any hard stop S1–S12.
 
 #### D1. Existing R1 devnet smoke
@@ -312,8 +313,8 @@ All Phase D commands use `BARK_FRONTIER_PROFILE=devnet`. **D0–D4 are read-only
   - The summary is `passed`, exit `0`, only when every step is `passed`, `skipped` or `unsupported` and the balance check below holds.
   - A run that ended in a stop, a block or an error keeps that outcome and its exit code.
   - Otherwise a run where no step ran is `not-run`, and a run with any step short of a passing record is `incomplete`. Both exit `2`.
-- **Evidence:** `$EVID/summary.devnet.json`. This is the file handed to the evidence reviewer (OD9).
-- **Stop condition:** close-out always runs. Since #173 it can also stop the run. A summary that would pass goes through the balance check (`closeOutCheck` in the script):
+- **Evidence:** `$EVID/summary.devnet.json`. This is the file handed to the evidence reviewer (OD9). Its `planWarnings` lists every Money 15 A warning of the plan, so the reviewer sees them without the console output.
+- **Stop condition:** close-out always runs once a run has started (a hard stop before that writes nothing; see section 5). Since #173 it can also stop the run. A summary that would pass goes through the balance check (`closeOutCheck` in the script):
   - A closing balance below the plan floor stops with S7. Otherwise a cumulative spend above the plan total stops with S6. Both exit `3`, and the summary is `stopped` with the stop and its reason. When both checks break, it names S7 and gives both reasons.
   - Otherwise, if either check is `unknown` because a balance was not observed, the summary is `incomplete`, exit `2`. Missing evidence is never a pass.
   - If it cannot read the closing balance, it records `unknown`, never 0.
@@ -336,7 +337,7 @@ All Phase D commands use `BARK_FRONTIER_PROFILE=devnet`. **D0–D4 are read-only
 
 - Before each send, the script computes the worst-case debit: amount + network fee + priority fee + rent of the accounts created. It then re-reads the balance. If balance − worst-case debit < floor, it stops (S7) without sending.
 - It tracks the cumulative debit per step and for the run. A step that would exceed its budget, or the run total, stops (S6).
-- Owner decision Money 15 A (11 Dec 2026) caps the priority fee plus tip per transaction. The plan check refuses a transaction above 0.01 SOL (10,000,000 lamports) with S6. Exactly 0.01 SOL is allowed. Above 0.001 SOL (1,000,000 lamports), the offline plan and each run print one warning per transaction. The plan has no tip field, so its `priorityFeeLamports` is the whole sum. These limits cap network and tip costs that the payer bears, and they are not Bark fees. The script holds its own copy of both values from `packages/execution/src/policy.ts`.
+- Owner decision Money 15 A (11 Dec 2026) caps the priority fee plus tip per transaction. The plan check refuses a transaction above 0.01 SOL (10,000,000 lamports) with S6. Exactly 0.01 SOL is allowed. Above 0.001 SOL (1,000,000 lamports), the offline plan and each run print one warning per transaction. A run also records the same warnings as `planWarnings` in every record, D0 and the summary included, so the evidence reviewer (OD9) sees them; the list is empty when the plan has none. The plan has no tip field, so its `priorityFeeLamports` is the whole sum. These limits cap network and tip costs that the payer bears, and they are not Bark fees. The script holds its own copy of both values (`MAX_PRIORITY_PLUS_TIP_LAMPORTS` and `WARN_PRIORITY_PLUS_TIP_LAMPORTS` in `packages/execution/src/policy.ts`), and every Money 15 A amount in its printed texts comes from that copy. A synthetic test reads `policy.ts` and fails when either copy drifts.
 - It never signs a message whose signer set differs from the expected one (S4).
 
 ### 4.3 Keypair
@@ -359,7 +360,9 @@ Mainnet stays out of scope until the outside audit and Charlie's approval.
 
 ## 5. Hard stop conditions
 
-On any hard stop the script: sends nothing further; does not retry; writes `$EVID/STOP-<step>.devnet.json` with the class and the facts; runs D12 close-out; exits `3`. Charlie is notified with the summary path. The stop classes follow `docs/frontier/STOP-TAXONOMY.md`.
+On a hard stop during a run the script: sends nothing further; does not retry; writes `$EVID/STOP-<step>.devnet.json` with the class and the facts; runs D12 close-out; exits `3`. Charlie is notified with the summary path. The stop classes follow `docs/frontier/STOP-TAXONOMY.md`.
+
+A run starts only after the script has accepted the environment, the plan, the evidence directory and the run id. A hard stop found before that writes nothing: no STOP record, no close-out and no summary. The script prints the STOP line and exits `3`, and nothing was sent. These early stops are the environment refusals (W6: S1, S9), every plan-check refusal (for example a plan without a floor, with a non-zero Bark fee or above the Money 15 A ceiling), an evidence directory inside a repository (S10) and a run id whose summary already exists (S10). The plan is checked the same way in the offline plan, which never writes a file.
 
 | # | Condition | Detected by | Class |
 | --- | --- | --- | --- |
@@ -424,7 +427,7 @@ Path: `scripts/frontier/devnet-e2e-rehearsal.mjs` (under the post-import prefix 
   - a keypair path inside a Git worktree;
   - a plan without a floor;
   - a planned transaction with a priority fee plus tip above 0.01 SOL (owner decision Money 15 A of 11 Dec 2026).
-- **Exit codes:** `0` all requested steps passed or were recorded `unsupported` by plan; `2` blocked (toolchain or decision) before any send; `3` hard stop; `1` unexpected error. Close-out runs on `2`, `3` and `1`.
+- **Exit codes:** `0` all requested steps passed or were recorded `unsupported` by plan; `2` blocked (toolchain or decision) before any send; `3` hard stop; `1` unexpected error. Once a run has started, close-out runs on `2`, `3` and `1`; a hard stop before that writes nothing (section 5).
 - **Sends are never retried.**
 - **Tests:** offline synthetic tests for every refusal and every stop condition S1–S12. The tests use a fake RPC and never touch devnet. Independently written money checks (test-only) for the debit, budget and floor arithmetic, as CRITICAL review requires.
 

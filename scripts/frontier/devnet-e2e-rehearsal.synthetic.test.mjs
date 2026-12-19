@@ -1552,3 +1552,161 @@ test("S12: an unset, unsupported or non-devnet frontier profile blocks devnet mo
     assert.equal(record(s.evidence, "D0-preflight.devnet.json").status, "blocked");
   }
 });
+
+// =====================================================================================
+// Follow-ups of the devnet-08 review (queue item devnet-08b-ceiling-from-policy, plan-03): the Money 15 A
+// copy cannot drift from policy.ts, its warnings reach the evidence, and a stop before any run writes nothing.
+// Unlike the header above says of the file, the item's implementer wrote these tests, as the item asked; they
+// check text, records and a constant copy, not money arithmetic, and are no independent check.
+// =====================================================================================
+
+const POLICY = join(repo, "packages", "execution", "src", "policy.ts");
+/**
+ * The value of the one `export const <name> = <integer literal>;` line of policy.ts, as a bigint. It
+ * fails closed: a missing or repeated declaration, or any other form (an expression, a type annotation,
+ * an exponent, a trailing comment), throws, so a drift can never pass by going unread.
+ */
+function policyLamports(source, name) {
+  const found = [...source.matchAll(new RegExp("^export const " + name + " = ([0-9][0-9_]*);$", "gm"))];
+  if (found.length !== 1) throw new Error(name + ": expected one integer literal declaration in policy.ts, found " + found.length);
+  return BigInt(found[0][1].replaceAll("_", ""));
+}
+
+test("Money 15 A drift: the script's ceiling and warn line equal the reviewed constants in packages/execution/src/policy.ts", () => {
+  const source = readFileSync(POLICY, "utf8");
+  const policy = { max: policyLamports(source, "MAX_PRIORITY_PLUS_TIP_LAMPORTS"),
+    warnAbove: policyLamports(source, "WARN_PRIORITY_PLUS_TIP_LAMPORTS") };
+  // Three sources agree: the decision text (CEILING and WARN_LINE above), policy.ts and the script's frozen copy.
+  assert.deepEqual(policy, { max: CEILING, warnAbove: WARN_LINE });
+  assert.deepEqual({ ...PRIORITY_PLUS_TIP }, policy);
+  // The reader cannot pass vacuously: a changed value reads as that value, and any other form or count refuses.
+  for (const name of ["MAX_PRIORITY_PLUS_TIP_LAMPORTS", "WARN_PRIORITY_PLUS_TIP_LAMPORTS"]) {
+    const [line] = source.match(new RegExp("^export const " + name + " = .*$", "m"));
+    const declare = rest => "export const " + name + rest;
+    assert.equal(policyLamports(source.replace(line, declare(" = 20_000_000;")), name), 20_000_000n, name);
+    assert.equal(policyLamports(source.replace(line, declare(" = 1_000_001;")), name), WARN_LINE + 1n, name);
+    for (const changed of [declare(" = 2 * 5_000_000;"), declare(": number = 10_000_000;"), declare(" = 1e7;"),
+      declare(" = 10_000_000; // raised"), "", line + "\n" + line])
+      assert.throws(() => policyLamports(source.replace(line, changed), name), /expected one integer literal declaration/, name + ": " + changed);
+  }
+});
+
+test("Money 15 A: the S6 hard-stop line takes its amount from the constant, and no code line hard-codes one", async () => {
+  const { code, out } = await run(["--dry-run"]);
+  assert.equal(code, 0);
+  assert.deepEqual(out.split("\n").filter(line => line.startsWith("  S6 ")), ["  S6 [process] spend above the step budget, "
+    + "the per-transaction limit or the plan total, or a priority fee plus tip above 0.010000000 SOL in one transaction (Money 15 A)"]);
+  // Comments may name the decided amounts. Code must format them from PRIORITY_PLUS_TIP, so no literal such as
+  // 0.01 SOL, 0.001 SOL or 0.010000000 SOL may sit in a line of code.
+  const codeLines = SOURCE.split("\n").filter(line => !/^\s*(?:\/\/|\/\*\*|\*)/.test(line));
+  for (const kept of ['  ["S6", "process", ', "      + \"; priority fee plus tip <= \"", "    throw new Stop(\"S6\", \"process\", \"Plan: \" + at"])
+    assert.ok(codeLines.some(line => line.startsWith(kept)), "the filter keeps the code line " + kept.trim());
+  for (const line of codeLines) assert.doesNotMatch(line, /\b0\.0*10*\s?SOL\b/, line.trim());
+  for (const sample of ["0.01 SOL", "0.001 SOL", "0.010000000 SOL", "0.001000000 SOL"]) assert.match(sample, /\b0\.0*10*\s?SOL\b/);
+});
+
+test("Money 15 A: every record of a run carries the plan's warnings as planWarnings, D0 and the summary included", async () => {
+  // Two warned transactions, in plan order: the launch at the ceiling and the buy one lamport over the warn line.
+  const warnedPlan = () => {
+    const json = withPriority(WARN_LINE + 1n);
+    json.steps.launch.transactions[0].priorityFeeLamports = Number(CEILING);
+    return json;
+  };
+  const expected = ["steps.launch.transactions[0]: priority fee plus tip of 0.010000000 SOL is above the 0.001000000 SOL "
+    + "warn line (owner decision Money 15 A)", WARNED_1_000_001];
+  const everyRecord = (s, want) => {
+    const names = files(s.evidence).filter(name => name.endsWith(".json"));
+    assert.ok(names.length >= 2, names.join(", "));
+    for (const name of names) assert.deepEqual(record(s.evidence, name).planWarnings, want, name);
+    return names;
+  };
+
+  // D0 blocked at W2 (no keypair): the D0 record and the summary hold both warnings; the console prints each once.
+  const blocked = scenario("money15-records-blocked", { plan: warnedPlan() });
+  let result = await run(blocked.args("--preflight"));
+  assert.equal(result.code, 2, result.err);
+  assert.equal(record(blocked.evidence, "D0-preflight.devnet.json").status, "blocked");
+  assert.deepEqual(everyRecord(blocked, expected), ["D0-preflight.devnet.json", "summary.devnet.json"]);
+  assert.deepEqual(result.out.split("\n").filter(line => line.includes("Warning")), expected.map(text => "Warning: " + text));
+
+  // D0 stopped (mainnet genesis, S1): the STOP record and the summary keep them.
+  const stopped = scenario("money15-records-stopped", { plan: warnedPlan() });
+  result = await run(stopped.args("--preflight"), { devnet: fakeDevnet({ genesis: MAINNET_GENESIS }) });
+  assert.equal(result.code, 3, result.err);
+  assert.deepEqual(everyRecord(stopped, expected), ["STOP-D0.devnet.json", "summary.devnet.json"]);
+  assert.equal(summaryOf(stopped).status, "stopped");
+
+  // A later step, blocked at its send boundary: its record and the summary carry them too (seeded D0-D4 are fixtures).
+  const launch = scenario("money15-records-launch", { plan: warnedPlan() });
+  seed(launch, throughStep("D4"));
+  result = await run(launch.args("--step", "launch"));
+  assert.equal(result.code, 2, result.err);
+  assert.deepEqual(record(launch.evidence, "D5-launch.devnet.json").planWarnings, expected);
+  assert.deepEqual(summaryOf(launch).planWarnings, expected);
+
+  // The Phase L summary as well (toolchain block: npm is not on the empty PATH).
+  const local = scenario("money15-records-localnet", { plan: warnedPlan() });
+  result = await run(["--target", "localnet", "--plan", local.planPath, "--run-id", RUN, "--evidence-dir", local.evidence,
+    "--validator", join(local.base, "no-solana-test-validator")]);
+  assert.equal(result.code, 2, result.err);
+  assert.deepEqual(everyRecord(local, expected), ["L1-test-localnet.localnet.json", "L3-summary.localnet.json"]);
+
+  // Exactly at the warn line: an empty list in every record, never a missing field.
+  const quiet = scenario("money15-records-quiet", { plan: withPriority(WARN_LINE) });
+  result = await run(quiet.args("--preflight"));
+  assert.equal(result.code, 2, result.err);
+  assert.deepEqual(everyRecord(quiet, []), ["D0-preflight.devnet.json", "summary.devnet.json"]);
+  for (const name of files(quiet.evidence)) assert.ok(Object.hasOwn(record(quiet.evidence, name), "planWarnings"), name);
+});
+
+test("Section 5: a hard stop before the run starts writes nothing and runs no close-out, as the spec now says", async () => {
+  const noFloor = planJson();
+  delete noFloor.floorLamports;
+  const feeOn = planJson();
+  feeOn.feeConfig.barkFeeBps = 1;
+  for (const [id, s, options] of [
+    ["S9", scenario("early-mainnet-read"), { environment: { mainnetRead: "1" } }],
+    ["S1", scenario("early-rpc-override"), { environment: { rpcUrl: DEVNET_RPC } }],
+    ["S7", scenario("early-no-floor", { plan: noFloor })],
+    ["S11", scenario("early-fee", { plan: feeOn })],
+    ["S6", scenario("early-ceiling", { plan: withPriority(CEILING + 1n) })],
+  ]) {
+    for (const argv of [s.args("--preflight"), s.args("--step", "closeout")]) {
+      const result = await run(argv, options);
+      assert.equal(result.code, 3, id + ": " + result.err);
+      assert.match(result.err, new RegExp("^STOP " + id + " \\["), id);
+      assert.doesNotMatch(result.out, /^Summary: /m, id + ": no close-out");
+      assert.equal(result.calls.length, 0, id);
+    }
+    assert.deepEqual(files(join(s.base, "evidence")), [], id + ": nothing is written");
+  }
+  // S10 before the run: evidence inside a repository is never created, and a closed run id stays as it was.
+  const inRepo = scenario("early-evidence-in-repo");
+  const inside = join(repo, "scripts", "frontier", "devnet-e2e-early-stop-probe-" + process.pid);
+  let result = await run(["--target", "devnet", "--plan", inRepo.planPath, "--run-id", RUN, "--evidence-dir", inside, "--step", "closeout"]);
+  assert.equal(result.code, 3, result.err);
+  assert.match(result.err, /^STOP S10 \[process\]: The evidence directory must be/);
+  assert.equal(existsSync(inside), false);
+  const closed = scenario("early-closed-run");
+  assert.equal((await run(closed.args("--step", "closeout"))).code, 2);
+  const before = snapshot(closed.evidence);
+  result = await run(closed.args("--step", "closeout"));
+  assert.equal(result.code, 3, result.err);
+  assert.match(result.err, /^STOP S10 \[process\]: This run id is closed/);
+  assert.doesNotMatch(result.out, /^Summary: /m);
+  assert.deepEqual(snapshot(closed.evidence), before);
+
+  // The spec: the STOP record and close-out are promised for a stop during a run only, and the early stops are named.
+  const spec = readFileSync(join(repo, "docs", "bark", "backend", "DEVNET-E2E-REHEARSAL.md"), "utf8");
+  const start = spec.indexOf("## 5. Hard stop conditions"), end = spec.indexOf("\n| # | Condition |", start);
+  assert.ok(start >= 0 && end > start, "the spec has its section 5 preamble");
+  const preamble = spec.slice(start, end);
+  assert.doesNotMatch(preamble, /On any hard stop/);
+  assert.match(preamble, /^On a hard stop during a run the script: .*writes `\$EVID\/STOP-<step>\.devnet\.json`.*runs D12 close-out/m);
+  const early = preamble.split("\n").find(line => line.startsWith("A run starts only after"));
+  assert.ok(early, "the spec names the stops before a run");
+  assert.match(early, /writes nothing: no STOP record, no close-out and no summary/);
+  assert.match(early, /exits `3`/);
+  assert.match(early, /every plan-check refusal/);
+  for (const stop of ["S1", "S9", "S10"]) assert.match(early, new RegExp("\\b" + stop + "\\b"), stop);
+});
