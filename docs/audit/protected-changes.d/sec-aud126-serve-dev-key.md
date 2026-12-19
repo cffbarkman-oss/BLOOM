@@ -54,6 +54,18 @@ It also holds the key file write and its exit cleanup.
 The display region now runs from the url line to the route list.
 Both old display lines sat inside that span.
 
+## Gate 11 exception (19 Dec 2026)
+
+Gate 11 keeps every round-2 entry (`d7704ce6`) byte for byte.
+The two moves above broke that rule for these two ids.
+`ACCEPTED_BASELINE_REANCHORS` in `scripts/check-commit-scope.mjs` now accepts them.
+Each row pins the old entry and its one replacement, digests included and exact.
+Any other change to these two entries still fails.
+Every other round-2 entry is checked exactly as before.
+`scripts/check-commit-scope.mjs` is not a protected path.
+So the exception needs no row in the table below.
+Tests: the AUD-126 cases in `scripts/check-commit-scope.synthetic.test.mjs`.
+
 ## Not done here
 
 - No scope cut, no persisted key store, no new flag.
