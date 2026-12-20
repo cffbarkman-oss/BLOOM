@@ -526,6 +526,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `api-quota` | `packages/server/src/rate-limit.ts` | `2e35965a45ce307b-9c0b5102e1a058da-3a90e92838040183-cabefe018d3e4192` |
 | `nonstore` | `packages/server/src/routes/creator/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `evidence` | `packages/server/src/routes/intel/read.ts` | `a6a229a07dd59e47-8822d23d7edf660f-bb3d1846d0b2b076-39538775fbf366b5` |
+| `nonstore` | `packages/tokenpage/src/identity-section.ts` | `3adb674312328418-aa48a57c5ea5e6df-3d377de629f3aaad-9dd48d9c7d99eecd` |
 | `project, server-idempotency` | `packages/server/src/routes/launchpad/body.ts` | `f5df4f4efc7f1977-49d59611a93743a4-b31c51b169914d17-5ccb2699726b7b41` |
 | `project, server-idempotency` | `packages/server/src/routes/launchpad/http.ts` | `d4e2009d7ef4cf76-4c6eb42ccdec3814-e97241e1d82f80c0-d76a7ef5e418482c` |
 | `server-idempotency` | `packages/server/src/routes/launchpad/idempotency.ts` | `4f3663cd06b85009-e9049e09442fe5bd-28a70c362aa865ba-46a690127d7257fd` |

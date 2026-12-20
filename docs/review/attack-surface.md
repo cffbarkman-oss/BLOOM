@@ -1372,6 +1372,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/telemetry/src/product-sinks.ts](../../packages/telemetry/src/product-sinks.ts) | `JSON.stringify` |
 | [packages/tokenpage/src/believe-record.ts](../../packages/tokenpage/src/believe-record.ts) | `parseBelieveCoinRecord`, `parseMarketSummary` |
 | [packages/tokenpage/src/demo.ts](../../packages/tokenpage/src/demo.ts) | `JSON.stringify`, `URL`, `encodeIdentifier`, `parseBase` |
+| [packages/tokenpage/src/identity-section.ts](../../packages/tokenpage/src/identity-section.ts) | `BigInt` |
 | [packages/txbuilder/src/launch-plan.ts](../../packages/txbuilder/src/launch-plan.ts) | `BigInt` |
 | [packages/txbuilder/src/signer.ts](../../packages/txbuilder/src/signer.ts) | `Buffer.from` |
 | [packages/venues/src/backpack.ts](../../packages/venues/src/backpack.ts) | `parseBackpackAssets`, `parseBackpackMarkets`, `parseBackpackTicker` |
