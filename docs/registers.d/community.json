@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/community",
   "path": "packages/community",
-  "tests": 206,
+  "tests": 215,
   "readmeRow": "| [@bark/community](packages/community) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | @bark/compliance, @bark/project, @bark/api |",
-  "indexRow": "| [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 206 | @bark/compliance, @bark/project, @bark/api | - |",
+  "indexRow": "| [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 215 | @bark/compliance, @bark/project, @bark/api | - |",
   "section": [
     "### @bark/community",
     "",
