@@ -30,7 +30,7 @@ checks coverage and required sections for both locations.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 164 | @bark/compliance, @bark/i18n | - |
+| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 174 | @bark/compliance, @bark/i18n | - |
 | [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 153 | @bark/i18n | #18 |
 | [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 54 | - | - |
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 31 | @bark/frontier, @bark/solana | - |
@@ -61,7 +61,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-settlement](../packages/frontier-settlement/README.md) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | 1 | @bark/frontier-gates, @bark/frontier-migration | - |
 | [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 17 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 17 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |
-| [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
+| [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 100 | - | - |
 | [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 32 | - | - |
 | [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 16 | @bark/stream | #24 |
 | [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 90 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
@@ -69,7 +69,7 @@ checks coverage and required sections for both locations.
 | [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 66 | @bark/frontier | #3, #6, #7, #9 |
 | [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 72 | @bark/frontier | - |
-| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 183 | @bark/compliance | - |
+| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 191 | @bark/compliance | - |
 | [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 140 | @bark/solana, @bark/stream | #5, #16 |
 | [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 67 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
 | [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 95 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 5392 tests.
+**Totals:** 70 packages, 5418 tests.
 
 ## Package READMEs
 
