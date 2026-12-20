@@ -18,7 +18,7 @@ isolated frontier implementations, local program crates and fixture UI.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 33 targets. The workspace inventory is **70 packages and 5130 tests**
+coverage audit of all 33 targets. The workspace inventory is **70 packages and 5150 tests**
 (source declarations, including the app and pending TODOs; not Rust crates
 or standalone script tests). Actual offline runtime registrations and
 pass, TODO and failure counts come from the test runner. Pump.fun is a reference venue only.
@@ -209,7 +209,7 @@ tracks the unresolved implementation boundaries and their source/test sites.
 ~~~text
 npm run typecheck            # all 70 package projects
 npm run build                # compile the workspace
-npm test                     # 5130 tests in source inventory; actual runtime counts in runner summary
+npm test                     # 5150 tests in source inventory; actual runtime counts in runner summary
 npm run test:system          # the seams, 90 tests (included in npm test)
 node scripts/e2e.mjs         # 19 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
