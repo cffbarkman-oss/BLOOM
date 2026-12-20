@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/telemetry",
   "path": "packages/telemetry",
-  "tests": 92,
+  "tests": 100,
   "readmeRow": "| [@bark/telemetry](packages/telemetry) | Order timing, redacted structured logs, and bounded in-process operational metrics. | @bark/api, @bark/support |",
-  "indexRow": "| [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 92 | @bark/api, @bark/support | #20 |",
+  "indexRow": "| [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 100 | @bark/api, @bark/support | #20 |",
   "section": [
     "### @bark/telemetry",
     "",
