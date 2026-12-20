@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/tokenpage",
   "path": "packages/tokenpage",
-  "tests": 65,
+  "tests": 82,
   "readmeRow": "| [@bark/tokenpage](packages/tokenpage) | The token page view-model: one typed object every surface renders. | @bark/chart |",
-  "indexRow": "| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 65 | @bark/chart | - |",
+  "indexRow": "| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 82 | @bark/chart | - |",
   "section": [
     "### @bark/tokenpage",
     "",
