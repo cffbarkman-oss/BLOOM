@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/embed",
   "path": "packages/embed",
-  "tests": 21,
+  "tests": 31,
   "readmeRow": "| [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |",
-  "indexRow": "| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |",
+  "indexRow": "| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 31 | - | - |",
   "section": [
     "### @bark/embed",
     "",

@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import test, { describe } from "node:test";
 import ts from "typescript";
 import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths,
-  parseRegister, fragmentPaths, gitHistory } from "./check-protected.mjs";
+  parseRegister, fragmentPaths, gitHistory, main } from "./check-protected.mjs";
 import { writeSelfRow, itemFromBranch, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { indexRows, formatMergedView } from "./protected-changes-index.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
@@ -85,11 +85,25 @@ async function gitFixture(t, extraPaths = []) {
   return { ...repo, ...f };
 }
 
-// The rows base is always given with --base, which takes precedence over the
-// base CI sets in the environment (a real commit, never a synthetic one): the
-// given synthetic base, or else the fixture's origin/main.
-function cliCheck(root, base = "origin/main") {
-  return runScript("./check-protected.mjs", ["--base", base], root);
+// The gate's command line, run in this process (see inProcessGate). The rows
+// base is always given with --base, which takes precedence over the base CI
+// sets in the environment (a real commit, never a synthetic one): the given
+// synthetic base, or else the fixture's origin/main.
+async function cliCheck(root, base = "origin/main") {
+  return inProcessGate(["--base", base], root);
+}
+
+// main() of check-protected.mjs with the arguments and working directory the
+// command gets, in spawnSync's result shape: each printed line ends in a
+// newline, as console.log and console.error print it. A test below proves the
+// result equals the command's own. The gate runs synchronously, so its result
+// belongs to the repository state when it is called. A run here saves the Node
+// start and the TypeScript import that a gate process costs (most of its CPU).
+function inProcessGate(argv, cwd) {
+  let stdout = "";
+  let stderr = "";
+  const status = main(argv, { cwd, log: line => { stdout += line + "\n"; }, error: line => { stderr += line + "\n"; } });
+  return { status, signal: null, stdout, stderr };
 }
 
 // A script of this folder in its own Node process, started the way spawnSync
@@ -130,8 +144,9 @@ async function inSlot(run) {
 }
 
 // Every test below that needs a repository makes its own temporary one, so all
-// of them start at once. Their gate runs take turns on the process slots above,
-// so a long test progresses from the start rather than after the tests before it.
+// of them start at once and take turns at each await. Gate runs happen in this
+// process. The few commands still started (the index and self-row commands,
+// the spawn count, the command and main comparison) share the slots above.
 describe("check-protected.mjs on synthetic repositories", { concurrency: true }, () => {
   test("self approvals bind exact regional and whole-path changes before and after the runner commit", async t => {
     const f = await gitFixture(t);
@@ -1440,6 +1455,41 @@ describe("check-protected.mjs on synthetic repositories", { concurrency: true },
     await passes(f, base);
     f.commit("synthetic region change with its appended fragment row");
     await passes(f, base);
+  });
+
+  // The tests above run the gate in-process; this one runs the command too and
+  // proves both give the same status, output and errors byte for byte.
+  test("in-process main gives the command's exit status, standard output and standard error, and leaves the process exit code alone", async t => {
+    const f = await gitFixture(t);
+    const same = async (argv, status) => {
+      const command = await runScript("./check-protected.mjs", argv, f.root);
+      const exitCode = process.exitCode;
+      assert.deepEqual(inProcessGate(argv, f.root), command, JSON.stringify(argv));
+      assert.equal(process.exitCode, exitCode);
+      // No --base: both read the same base from the environment, so only
+      // their agreement is asserted, not a verdict.
+      if (status !== undefined) assert.equal(command.status, status, command.stderr);
+      return command;
+    };
+    let command = await same(["--base", "origin/main"], 0);
+    assert.match(command.stdout, /^protected regions ok: 1 regions, \d+ whole-path protections\n$/);
+    assert.equal(command.stderr, "");
+    await same([]);
+    for (const argv of [["--base"], ["--base", ""], ["--base", "-x"], ["--other", "origin/main"], ["--base", "origin/main", "extra"]]) {
+      command = await same(argv, 1);
+      assert.equal(command.stderr, "protected regions check failed: usage: check-protected.mjs [--base <ref>]\n");
+      assert.equal(command.stdout, "");
+    }
+    // A failing check with several error lines, one of them from the base.
+    f.write(file, initial.replace("return 1", "return 4"));
+    command = await same(["--base", "refs/heads/synthetic-missing"], 1);
+    assert.match(command.stderr, /^protected regions check failed: pinned: protected digest changed .*\ncannot check that protected change rows are append-only against refs\/heads\/synthetic-missing: .*\n$/);
+    assert.equal(command.stdout, "");
+    // Inputs only an in-process caller can give fail closed with the usage error.
+    for (const argv of [undefined, "--base origin/main", ["--base", 5]]) {
+      assert.deepEqual(inProcessGate(argv, f.root), { status: 1, signal: null, stdout: "",
+        stderr: "protected regions check failed: usage: check-protected.mjs [--base <ref>]\n" });
+    }
   });
 
   // The gate run as the CLI, counting every Git process it starts: a preload

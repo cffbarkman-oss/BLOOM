@@ -30,7 +30,11 @@ import { toCreate, type PumpCreate } from "./parse.js";
 const EVENT_PROGRAM = PUMP_PROGRAM_ID.toBase58();
 
 export interface LaunchWatcherOptions {
-  url?: string;
+  /**
+   * Websocket endpoint, required: there is no default cluster (CLAUDE-decoders-013). The host picks
+   * devnet or localnet, or mainnet only behind its own BARK_MAINNET_READ=1 opt-in (public read-only data).
+   */
+  url: string;
   socketFactory?: (url: string) => WebSocketLike;
   onLaunch: (launch: PumpCreate) => void;
   onError?: (error: Error) => void;
@@ -46,6 +50,10 @@ export class PumpLaunchWatcher {
   private readonly seen = new Set<string>();
 
   constructor(options: LaunchWatcherOptions) {
+    // No silent mainnet default: a watcher without an endpoint is refused before any socket exists.
+    if (typeof options.url !== "string" || options.url.length === 0) {
+      throw new Error("PumpLaunchWatcher needs an explicit websocket endpoint (url); there is no default");
+    }
     this.onError = options.onError;
     this.onLaunch = options.onLaunch;
 
@@ -57,7 +65,7 @@ export class PumpLaunchWatcher {
     for (const program of programs) {
       this.subscribers.push(
         new LogsSubscriber([program], {
-          url: options.url ?? "wss://api.mainnet-beta.solana.com",
+          url: options.url,
           ...(options.socketFactory === undefined ? {} : { socketFactory: options.socketFactory }),
           ...(options.onError === undefined ? {} : { onError: options.onError }),
           ...(options.onReconnect === undefined ? {} : { onReconnect: options.onReconnect }),
