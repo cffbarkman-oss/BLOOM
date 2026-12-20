@@ -739,6 +739,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `state.json` |
 | [packages/api-client/src/generated.ts](../../packages/api-client/src/generated.ts) | `data` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `state.json` |
+| [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `data` |
 | [packages/cli/src/backup.ts](../../packages/cli/src/backup.ts) | `checkpoint.synthetic.json`, `manifest.synthetic.json` |
 | [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `.bark-basis.jsonl` |
 | [packages/cli/src/commands/demo.ts](../../packages/cli/src/commands/demo.ts) | `.bark-demo.html` |
@@ -1101,6 +1102,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/api/src/views/r2/conditional.ts](../../packages/api/src/views/r2/conditional.ts) | `BigInt` |
 | [packages/api/src/views/r2/market.ts](../../packages/api/src/views/r2/market.ts) | `text` |
 | [packages/api/src/views/r2/social.ts](../../packages/api/src/views/r2/social.ts) | `BigInt` |
+| [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `Buffer.from`, `JSON.stringify`, `parseAlphaInviteCode`, `parseSecret`, `validateEvent` |
 | [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
 | [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
