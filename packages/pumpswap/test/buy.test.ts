@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AmountError, fromHex } from "@bark/solana";
+import { fromHex } from "@bark/solana";
 import { decodeBuyEvent } from "../src/events.js";
 import { DEFAULT_AMM_FEES, quoteBuy, quoteBuyForBase, splitAmmFees, splitFromGross } from "../src/math.js";
 import { AMM_BUY_CAPTURE } from "./fixtures.js";
@@ -93,67 +93,77 @@ test("splitFromGross reproduces the program's split", async (t) => {
     }
   });
 
-  await t.test("splitFromGross settles in a few steps for any size and any non-negative rates", () => {
+  await t.test("splitFromGross settles in a few steps for any size and any accepted rates", () => {
     // research-03 F4: the split used to give up after 8 corrections with parts
     // that did not add up. It now starts from an estimate that is never below
     // the answer and whose net plus fees exceeds the input by at most 2, then
-    // steps down one unit at a time, so it evaluates the fees at most 3 times.
-    // Each evaluation reads the LP rate once (plus once for the estimate); the
-    // getter throws past 8 reads, so a walk down from the gross fails here
-    // instead of hanging for ~10^30 steps.
+    // steps down one unit at a time. So the answer lies at most 2 below the
+    // estimate; this walk checks that for sizes up to 10^30. A walk down from
+    // the gross would not finish on inputs this large.
+    // pumpswap-math-input-validation: the rates are checked and copied once,
+    // so the getter is read exactly once per split.
     const rates: Array<[number, number, number]> = [
       [20, 5, 75],
       [0, 0, 0],
       [10_000, 0, 0],
-      [9_999, 9_999, 9_999],
-      [65_535, 65_535, 65_535],
-      [1_000_000, 0, 1],
+      [0, 0, 10_000],
+      [3_333, 3_333, 3_334],
+      [9_999, 0, 1],
+      [1, 1, 1],
     ];
     for (const [lpFeeBps, protocolFeeBps, coinCreatorFeeBps] of rates) {
       const config = { lpFeeBps, protocolFeeBps, coinCreatorFeeBps };
+      const totalBps = BigInt(lpFeeBps + protocolFeeBps + coinCreatorFeeBps);
       for (const gross of [0n, 1n, 4n, 999n, event.quoteAmountIn, 10n ** 18n, (1n << 64n) - 1n, 10n ** 30n]) {
         const label = "gross " + gross.toString() + " at " + lpFeeBps + "/" + protocolFeeBps + "/" + coinCreatorFeeBps;
         let reads = 0;
         const counted = {
           get lpFeeBps() {
             reads += 1;
-            if (reads > 8) throw new Error(label + ": more than 8 fee evaluations");
             return lpFeeBps;
           },
           protocolFeeBps,
           coinCreatorFeeBps,
         };
         const split = splitFromGross(gross, counted);
+        assert.equal(reads, 1, label + ": the LP rate is read once");
         assert.equal(split.net + split.fees.total + split.unspent, gross, label);
         assert.ok(split.net >= 0n && split.unspent >= 0n, label + ": negative part");
         assert.deepEqual(split.fees, splitAmmFees(split.net, config), label);
         // the largest net that fits: one more unit does not
         const next = split.net + 1n;
         assert.ok(next + splitAmmFees(next, config).total > gross, label + ": net is not maximal");
+        const estimate = (gross * 10_000n) / (10_000n + totalBps);
+        assert.ok(split.net <= estimate && estimate - split.net <= 2n, label + ": net is more than 2 below the estimate");
       }
     }
   });
 
-  await t.test("fractional rates are refused, negative rates are not", () => {
+  await t.test("fractional, negative and out-of-range rates are refused", () => {
     const fractional = { lpFeeBps: 2.5, protocolFeeBps: 2.5, coinCreatorFeeBps: 0 };
     assert.throws(() => splitFromGross(10_000n, fractional), RangeError);
 
-    // characterization, not qualification: research-03 F4. splitFromGross
-    // promises that no part is ever negative but does not check the rates.
-    // At -1% it returns a negative fee and a net above the input, at -200% a
-    // negative net, and a total of exactly -100% divides by zero. Refusing
-    // these rates changes quote behaviour, so it is a separate item for Charlie.
-    const rebate = splitFromGross(10_000n, { lpFeeBps: -100, protocolFeeBps: 0, coinCreatorFeeBps: 0 });
-    assert.equal(rebate.net, 10_100n);
-    assert.equal(rebate.fees.lp, -101n);
-    assert.equal(rebate.unspent, 1n);
-    const inverted = splitFromGross(10_000n, { lpFeeBps: -20_000, protocolFeeBps: 0, coinCreatorFeeBps: 0 });
-    assert.equal(inverted.net, -10_000n);
-    assert.equal(inverted.fees.lp, 20_000n);
-    assert.throws(
-      () => splitFromGross(10_000n, { lpFeeBps: -10_000, protocolFeeBps: 0, coinCreatorFeeBps: 0 }),
-      AmountError,
-    );
+    // research-03 F4 pinned the unchecked rates here: -1% gave a negative fee
+    // and a net above the input, and -200% gave a negative net. A total of
+    // exactly -100% divided by zero. pumpswap-math-input-validation refuses
+    // each of these by name before any arithmetic, as it does any single rate
+    // above 10,000 bps.
+    for (const lpFeeBps of [-100, -20_000, -10_000, -1, 10_001, 65_535, 1_000_000]) {
+      assert.throws(
+        () => splitFromGross(10_000n, { lpFeeBps, protocolFeeBps: 0, coinCreatorFeeBps: 0 }),
+        { name: "RangeError", message: /fees\.lpFeeBps/ },
+        "lpFeeBps " + lpFeeBps,
+      );
+    }
+    // each rate in range, but together above 100%
+    const sums: Array<[number, number, number]> = [[9_999, 9_999, 9_999], [10_000, 0, 1], [5_000, 5_000, 1]];
+    for (const [lpFeeBps, protocolFeeBps, coinCreatorFeeBps] of sums) {
+      assert.throws(
+        () => splitFromGross(10_000n, { lpFeeBps, protocolFeeBps, coinCreatorFeeBps }),
+        { name: "RangeError", message: /fees must sum to at most 10,000 bps/ },
+        lpFeeBps + "/" + protocolFeeBps + "/" + coinCreatorFeeBps,
+      );
+    }
   });
 
   await t.test("dust inputs produce no negative amounts", () => {
