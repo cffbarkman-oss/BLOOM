@@ -3,10 +3,11 @@
  *
  * The Kolscan shape - wallets ranked by PnL - is a view over positions this package already computes. The
  * ranking is deterministic (realized PnL, then volume, then address) so two exports of the same data do not
- * disagree, and a wallet whose history is incomplete is marked rather than silently ranked.
+ * disagree, and a wallet whose history is incomplete is marked rather than silently ranked. Malformed input is
+ * refused with PnlError before any ranking. The caller's array and fills are never modified.
  */
 
-import { computePosition, type Fill, type Position } from "./pnl.js";
+import { computePosition, PnlError, type Fill, type Position } from "./pnl.js";
 
 const NATIVE_SOL_MINT = "So11111111111111111111111111111111111111112";
 
@@ -35,15 +36,55 @@ export interface WalletRank {
 }
 
 export interface LeaderboardOptions {
-  /** Maximum rows; zero or absent means every wallet. */
+  /** Maximum rows as a safe integer of 0 or more. Zero or absent means every wallet. */
   limit?: number;
 }
 
-export function walletLeaderboard(fills: Fill[], options: LeaderboardOptions = {}): WalletRank[] {
-  const limit = options.limit ?? 0;
-  if (!Number.isInteger(limit) || limit < 0) throw new Error("limit must be a non-negative integer");
+/**
+ * The row limit, read once. Absent means every wallet. A non-object options value, and a limit that is not a
+ * safe integer of 0 or more, are refused, because past 2^53 - 1 a number no longer names one exact row count.
+ */
+function rowLimit(options: unknown): number {
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new PnlError("options must be an object");
+  }
+  const limit: unknown = (options as LeaderboardOptions).limit;
+  if (limit === undefined) return 0;
+  if (typeof limit !== "number" || !Number.isSafeInteger(limit) || limit < 0) {
+    throw new PnlError("limit must be a non-negative safe integer");
+  }
+  return limit;
+}
+
+/**
+ * The fill at index i, read once. A hole and an element that is not an object are refused, and so is a
+ * wallet or a mint that is not a string, because rows are grouped and ordered by those strings and any other
+ * value could compare equal to a different one and let the input order decide the ranking. A hole is any
+ * index the array does not own itself, so a value inherited from a prototype never stands in for a missing
+ * fill.
+ */
+function checkedFill(fills: readonly Fill[], i: number): Fill {
+  if (!Object.hasOwn(fills, i)) throw new PnlError("fills has a hole at index " + i);
+  const fill: unknown = fills[i];
+  if (typeof fill !== "object" || fill === null) throw new PnlError("fill at index " + i + " is not an object");
+  const { wallet, mint } = fill as Partial<Fill>;
+  if (typeof wallet !== "string") throw new PnlError("fill at index " + i + " has no string wallet");
+  if (typeof mint !== "string") throw new PnlError("fill at index " + i + " has no string mint");
+  return fill as Fill;
+}
+
+/**
+ * Wallets ranked by realized PnL, then volume, then address. Throws PnlError when fills is not an array,
+ * has a hole or holds an invalid fill, when options is not an object, or when the limit is not a safe
+ * integer of 0 or more. Neither argument is modified, and the same fills in any input order give the
+ * same rows.
+ */
+export function walletLeaderboard(fills: readonly Fill[], options: LeaderboardOptions = {}): WalletRank[] {
+  if (!Array.isArray(fills)) throw new PnlError("fills must be an array");
+  const limit = rowLimit(options);
   const byWallet = new Map<string, Fill[]>();
-  for (const fill of fills) {
+  for (let i = 0; i < fills.length; i++) {
+    const fill = checkedFill(fills, i);
     const list = byWallet.get(fill.wallet) ?? [];
     list.push(fill);
     byWallet.set(fill.wallet, list);
@@ -64,6 +105,10 @@ export function walletLeaderboard(fills: Fill[], options: LeaderboardOptions = {
       } catch (error) {
         // Only the mixed-denomination refusal is absorbed. Any other invalid fill fails as before.
         if (mintFills.every((fill) => quoteIdentity(fill) === quote)) throw error;
+        // computePosition checks each fill before it compares denominations, so on a mixed mint the error caught
+        // here can still be a bad fill. One fill has one denomination, so checking each alone refuses a bad one
+        // (a negative or non-bigint quote would otherwise reach the volume sum below).
+        for (const fill of mintFills) computePosition([fill], wallet, mint);
         incomplete = true;
         continue;
       }
