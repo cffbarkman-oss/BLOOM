@@ -13,6 +13,30 @@ export class AmountError extends Error {
   public override readonly name = "AmountError";
 }
 
+/**
+ * Largest `decimals` value the amount helpers accept. SPL Token keeps mint
+ * decimals in a u8, so 255 covers every mint and matches the bound in
+ * `quoteDenomination`. The cap stops a hostile value from building a huge
+ * padding string or power of ten. It is wider than any real mint on purpose:
+ * `@bark/market` reuses `formatAmount` as a fixed-point printer for candle
+ * prices and passes up to 157 fractional digits.
+ */
+const MAX_DECIMALS = 255;
+
+/** Throws AmountError unless `decimals` is a safe integer in 0..255. */
+function assertDecimals(decimals: unknown): asserts decimals is number {
+  if (typeof decimals !== "number" || !Number.isSafeInteger(decimals) || decimals < 0 || decimals > MAX_DECIMALS) {
+    throw new AmountError("Decimals must be an integer from 0 to " + MAX_DECIMALS);
+  }
+}
+
+/** Throws AmountError unless `amount` is a bigint count of base units. */
+function assertBaseUnits(amount: unknown): asserts amount is bigint {
+  if (typeof amount !== "bigint") {
+    throw new AmountError("Amount must be a bigint in base units");
+  }
+}
+
 /** Reject native u64 amounts whose precision cannot be trusted after JSON parsing. */
 export function assertSafeLamports(value: number, field: string): void {
   if (!Number.isSafeInteger(value) || value < 0) {
@@ -26,8 +50,9 @@ export function assertSafeLamports(value: number, field: string): void {
  * instead of silently truncating.
  */
 export function parseAmount(value: string, decimals: number): bigint {
-  if (!Number.isInteger(decimals) || decimals < 0) {
-    throw new AmountError("Decimals must be a non-negative integer");
+  assertDecimals(decimals);
+  if (typeof value !== "string") {
+    throw new AmountError("Amount must be a decimal string");
   }
   const trimmed = value.trim();
   const match = /^(-)?(\d*)(?:\.(\d*))?$/.exec(trimmed);
@@ -66,8 +91,16 @@ export function formatAmount(
   decimals: number,
   options: FormatAmountOptions = {},
 ): string {
+  assertBaseUnits(amount);
+  assertDecimals(decimals);
+  if (options === null || typeof options !== "object") {
+    throw new AmountError("Format options must be an object");
+  }
   const trim = options.trim ?? true;
   const grouping = options.grouping ?? false;
+  if (typeof trim !== "boolean" || typeof grouping !== "boolean") {
+    throw new AmountError("Format options trim and grouping must be booleans");
+  }
 
   const negative = amount < 0n;
   const absolute = negative ? -amount : amount;
@@ -94,16 +127,30 @@ export function solToLamports(sol: string): bigint {
 }
 
 export function lamportsToSol(lamports: bigint): number {
+  assertBaseUnits(lamports);
   return Number(lamports) / Number(LAMPORTS_PER_SOL);
 }
 
 /** Converts base units to a JS number. Lossy above 2^53 - use for display only. */
 export function toNumber(amount: bigint, decimals: number): number {
+  assertBaseUnits(amount);
+  assertDecimals(decimals);
   return Number(amount) / 10 ** decimals;
+}
+
+/**
+ * A number operand would make the helpers below return a fraction or Infinity,
+ * not an exact integer. Every operand must therefore be a bigint.
+ */
+function assertBigintOperands(a: unknown, b: unknown, c: unknown): void {
+  if (typeof a !== "bigint" || typeof b !== "bigint" || typeof c !== "bigint") {
+    throw new AmountError("mulDiv operands must be bigints");
+  }
 }
 
 /** floor(a * b / c) for non-negative operands; throws on division by zero. */
 export function mulDivFloor(a: bigint, b: bigint, c: bigint): bigint {
+  assertBigintOperands(a, b, c);
   if (c === 0n) {
     throw new AmountError("Division by zero");
   }
@@ -112,6 +159,7 @@ export function mulDivFloor(a: bigint, b: bigint, c: bigint): bigint {
 
 /** ceil(a * b / c) for non-negative operands; throws on division by zero. */
 export function mulDivCeil(a: bigint, b: bigint, c: bigint): bigint {
+  assertBigintOperands(a, b, c);
   if (c === 0n) {
     throw new AmountError("Division by zero");
   }
@@ -128,6 +176,13 @@ export function applyBps(
   bps: number | bigint,
   rounding: RoundingMode = "floor",
 ): bigint {
+  assertBaseUnits(amount);
+  if (typeof bps !== "bigint" && !Number.isSafeInteger(bps)) {
+    throw new AmountError("Basis points must be a bigint or a safe integer");
+  }
+  if (rounding !== "floor" && rounding !== "ceil") {
+    throw new AmountError('Rounding must be "floor" or "ceil"');
+  }
   const rate = BigInt(bps);
   if (rate < 0n) {
     throw new AmountError("Basis points must be non-negative");
@@ -137,11 +192,22 @@ export function applyBps(
     : mulDivFloor(amount, rate, BPS_DENOMINATOR);
 }
 
-/** part / whole as a 0..1 float. Returns 0 for an empty denominator. */
+/**
+ * part / whole as a display float; never NaN or Infinity. Returns 0 when an
+ * operand is not a number or bigint, when either operand is not finite as a
+ * number, when the denominator is zero, and when the quotient overflows.
+ */
 export function ratio(part: bigint | number, whole: bigint | number): number {
-  const denominator = Number(whole);
-  if (denominator === 0) {
+  // The typeof checks come first so an object operand never runs its valueOf.
+  if ((typeof part !== "number" && typeof part !== "bigint") ||
+    (typeof whole !== "number" && typeof whole !== "bigint")) {
     return 0;
   }
-  return Number(part) / denominator;
+  const numerator = Number(part);
+  const denominator = Number(whole);
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) {
+    return 0;
+  }
+  const quotient = numerator / denominator;
+  return Number.isFinite(quotient) ? quotient : 0;
 }
