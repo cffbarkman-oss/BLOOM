@@ -1048,10 +1048,11 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-002",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-003",
@@ -1065,10 +1066,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-003",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-004",
@@ -1082,10 +1084,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-004",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-005",
@@ -1099,10 +1102,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-005",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-006",
@@ -1116,9 +1120,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-006",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   }
 ]

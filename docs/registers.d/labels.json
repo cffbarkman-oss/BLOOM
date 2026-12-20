@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/labels",
   "path": "packages/labels",
-  "tests": 71,
+  "tests": 96,
   "readmeRow": "| [@bark/labels](packages/labels) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | @bark/telemetry |",
-  "indexRow": "| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 71 | @bark/telemetry | #13 |",
+  "indexRow": "| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 96 | @bark/telemetry | #13 |",
   "section": [
     "### @bark/labels",
     "",
