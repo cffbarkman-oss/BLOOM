@@ -28,8 +28,13 @@ export interface LookalikeMatch {
 export interface LookalikeOptions {
   /** Ignore pairs that share a creator - a relaunch is not impersonation. */
   ignoreSameCreator?: boolean;
-  /** Minimum score to report. Default 0.6. */
+  /**
+   * Minimum score to report, a finite number from 0 to 1. Default 0.6.
+   * A candidate is reported only when at least one rule fired, so even 0
+   * never reports the token itself or an unrelated token.
+   */
   threshold?: number;
+  /** Most matches to return, a non-negative safe integer. Default 10. */
   limit?: number;
 }
 
@@ -70,17 +75,58 @@ const HOMOGLYPHS: Record<string, string> = {
   "ω": "w",
 };
 
+/** Names the runtime type of a rejected value without echoing the value itself. */
+function kindOf(value: unknown): string {
+  if (value === null) {
+    return "null";
+  }
+  return Array.isArray(value) ? "array" : typeof value;
+}
+
+function requireString(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string") {
+    throw new TypeError(label + " must be a string, got " + kindOf(value));
+  }
+}
+
+/**
+ * Checks one fingerprint from an untyped caller. The mint must be a non-empty
+ * string. Otherwise two missing mints would compare as one token and hide a
+ * clone. A creator, when present, must also be a non-empty string: under
+ * `ignoreSameCreator`, two unknown creators are not one creator.
+ */
+function requireFingerprint(value: unknown, label: string): asserts value is TokenFingerprint {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new TypeError(label + " must be an object, got " + kindOf(value));
+  }
+  const fields = value as Record<string, unknown>;
+  requireString(fields.mint, label + ".mint");
+  if (fields.mint.length === 0) {
+    throw new TypeError(label + ".mint must not be empty");
+  }
+  requireString(fields.symbol, label + ".symbol");
+  requireString(fields.name, label + ".name");
+  if (fields.creator !== undefined) {
+    requireString(fields.creator, label + ".creator");
+    if (fields.creator.length === 0) {
+      throw new TypeError(label + ".creator must not be empty; leave it out when the creator is unknown");
+    }
+  }
+}
+
 /** Lowercases, strips decoration, folds homoglyphs and collapses separators. */
 export function normalizeTokenText(value: string): string {
+  requireString(value, "normalizeTokenText: value");
   const lowered = value.toLowerCase().normalize("NFKD");
   let stripped = "";
   for (const char of lowered) {
     if (char.charCodeAt(0) >= 0x300 && char.charCodeAt(0) <= 0x36f) {
       continue;
     }
-    const mapped = HOMOGLYPHS[char];
-    if (mapped !== undefined) {
-      stripped += mapped;
+    // Own keys only: an inherited property (for example from a polluted
+    // Object.prototype) must never rewrite a character.
+    if (Object.hasOwn(HOMOGLYPHS, char)) {
+      stripped += HOMOGLYPHS[char] as string;
       continue;
     }
     if (/[a-z0-9]/.test(char)) {
@@ -90,8 +136,10 @@ export function normalizeTokenText(value: string): string {
   return stripped;
 }
 
-/** Levenshtein distance, iterative with two rows. */
+/** Levenshtein distance over UTF-16 code units, iterative with two rows. */
 export function editDistance(a: string, b: string): number {
+  requireString(a, "editDistance: a");
+  requireString(b, "editDistance: b");
   if (a === b) {
     return 0;
   }
@@ -128,8 +176,20 @@ function similarity(a: string, b: string): number {
  * Scores how closely one token imitates another, with reasons.
  *
  * Returns 0 for the same mint (that is the token itself, not an imitation).
+ * Throws TypeError unless each fingerprint is an object with a non-empty string
+ * mint, string symbol and name, and an optional non-empty string creator.
  */
 export function compareFingerprints(
+  target: TokenFingerprint,
+  candidate: TokenFingerprint,
+): { score: number; reasons: string[] } {
+  requireFingerprint(target, "compareFingerprints: target");
+  requireFingerprint(candidate, "compareFingerprints: candidate");
+  return scorePair(target, candidate);
+}
+
+/** The scoring rules, for fingerprints that were already checked. */
+function scorePair(
   target: TokenFingerprint,
   candidate: TokenFingerprint,
 ): { score: number; reasons: string[] } {
@@ -187,26 +247,67 @@ export function compareFingerprints(
   return { score: Number(score.toFixed(3)), reasons };
 }
 
-/** Ranks candidates that look like the target, most similar first. */
+/**
+ * Ranks candidates that look like the target, most similar first. Equal scores
+ * are ordered by candidate mint, comparing UTF-16 code units (not locale
+ * collation), so the result and any cut at `limit` do not depend on the order
+ * of `candidates`.
+ *
+ * Fails closed instead of silently reporting fewer lookalikes. A malformed
+ * target or candidate throws TypeError, even one that `ignoreSameCreator` would
+ * skip. So does a non-array `candidates`. An out-of-range `threshold` or
+ * `limit` throws RangeError.
+ */
 export function findLookalikes(
   target: TokenFingerprint,
   candidates: TokenFingerprint[],
   options: LookalikeOptions = {},
 ): LookalikeMatch[] {
-  const threshold = options.threshold ?? 0.6;
-  const limit = options.limit ?? 10;
-  const matches: LookalikeMatch[] = [];
+  requireFingerprint(target, "findLookalikes: target");
+  if (!Array.isArray(candidates)) {
+    throw new TypeError("findLookalikes: candidates must be an array, got " + kindOf(candidates));
+  }
+  for (let i = 0; i < candidates.length; i += 1) {
+    requireFingerprint(candidates[i], "findLookalikes: candidates[" + i + "]");
+  }
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new TypeError("findLookalikes: options must be an object, got " + kindOf(options));
+  }
+  const { ignoreSameCreator, threshold = 0.6, limit = 10 } = options;
+  if (ignoreSameCreator !== undefined && typeof ignoreSameCreator !== "boolean") {
+    throw new TypeError("findLookalikes: options.ignoreSameCreator must be a boolean, got " + kindOf(ignoreSameCreator));
+  }
+  if (typeof threshold !== "number") {
+    throw new TypeError("findLookalikes: options.threshold must be a number, got " + kindOf(threshold));
+  }
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new RangeError("findLookalikes: options.threshold must be a finite number from 0 to 1");
+  }
+  if (typeof limit !== "number") {
+    throw new TypeError("findLookalikes: options.limit must be a number, got " + kindOf(limit));
+  }
+  if (!Number.isSafeInteger(limit) || limit < 0) {
+    throw new RangeError("findLookalikes: options.limit must be a non-negative safe integer");
+  }
 
+  const matches: LookalikeMatch[] = [];
   for (const candidate of candidates) {
-    if (options.ignoreSameCreator === true && target.creator !== undefined && candidate.creator === target.creator) {
+    if (ignoreSameCreator === true && target.creator !== undefined && candidate.creator === target.creator) {
       continue;
     }
-    const result = compareFingerprints(target, candidate);
-    if (result.score >= threshold) {
+    const result = scorePair(target, candidate);
+    // No match without a rule that fired. At threshold 0, a zero score (the
+    // token itself or an unrelated one) is not a lookalike.
+    if (result.reasons.length > 0 && result.score >= threshold) {
       matches.push({ candidate, score: result.score, reasons: result.reasons });
     }
   }
 
-  matches.sort((a, b) => (a.score === b.score ? 0 : b.score - a.score));
+  matches.sort((a, b) => {
+    if (a.score !== b.score) {
+      return b.score - a.score;
+    }
+    return a.candidate.mint < b.candidate.mint ? -1 : a.candidate.mint > b.candidate.mint ? 1 : 0;
+  });
   return matches.slice(0, limit);
 }
