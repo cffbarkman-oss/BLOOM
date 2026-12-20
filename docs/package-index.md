@@ -350,6 +350,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/privacy-reference.ts](../packages/compliance/src/privacy-reference.ts): `SyntheticPrivacyStore`.
   - Types only from [src/recon.ts](../packages/compliance/src/recon.ts): `ReconComplianceCategory`, `ReconComplianceDecision`.
   - From [src/recon.ts](../packages/compliance/src/recon.ts): `CompliancePendingError`, `reconCompliance`, `requireReconCompliance`.
+  - Types only from [src/alpha-eligibility.ts](../packages/compliance/src/alpha-eligibility.ts): `AlphaEligibilityDecision`, `AlphaEligibilityInput`, `AlphaNotEligibleReason`.
+  - From [src/alpha-eligibility.ts](../packages/compliance/src/alpha-eligibility.ts): `ALPHA_ADULT_AGE_TIER`, `ALPHA_ADULT_SELF_CONFIRMED`, `ALPHA_SERVICE`, `alphaEligibility`.
+  - Types only from [src/alpha-notice.ts](../packages/compliance/src/alpha-notice.ts): `AlphaNoticeAgreement`, `AlphaNoticeCheck`, `AlphaNoticePoint`, `AlphaNoticePointStatus`.
+  - From [src/alpha-notice.ts](../packages/compliance/src/alpha-notice.ts): `ALPHA_NOTICE_LANGUAGE`, `ALPHA_NOTICE_PENDING_POINTS`, `ALPHA_NOTICE_POINTS`, `ALPHA_NOTICE_SOURCE`, `ALPHA_NOTICE_VERSION`, `alphaNoticeCanonicalText`, `alphaNoticeVersion`, `checkNoticeAgreement`, `noticeAgreed`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (7 markers).
 
