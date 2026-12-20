@@ -40,11 +40,12 @@ function generator(seed: number): () => number {
 }
 
 /**
- * Id fragments that stress the cursor payload: JSON escapes, multibyte and astral characters, a lone
- * surrogate, NUL, combining marks, right-to-left text, the scope strings and a real cursor string.
+ * Id fragments that stress the cursor payload: JSON escapes, multibyte and astral characters, a line
+ * separator, NUL, combining marks, right-to-left text, the scope strings and a real cursor string.
+ * No fragment is a lone surrogate. Such an id is not a cursor position; the last test pins that refusal.
  */
 const FRAGMENTS = [
-  "tx", "é", "€", "🐕", "\ud800", "\"", "\\", "/", "\u0000", "e\u0301", "漢", "ש", " ",
+  "tx", "é", "€", "🐕", "\u2028", "\"", "\\", "/", "\u0000", "e\u0301", "漢", "ש", " ",
   "list", LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, R1_DISCOVERY_CURSOR_SCOPE, encodeCursor("x"),
 ];
 
@@ -61,6 +62,18 @@ function syntheticItems(size: number, seed: number): Item[] {
 }
 
 const ids = (list: readonly Item[]) => list.map((item) => item.id);
+
+/** Matches only an unpaired surrogate. Under the `u` flag a valid pair counts as one astral code point. */
+const LONE_SURROGATE = /[\uD800-\uDFFF]/u;
+/**
+ * Any code points, astral pairs included, but never a lone surrogate, because encodeCursor refuses
+ * those with RangeError. fast-check 4 already skips U+D800 to U+DFFF for the binary unit. The filter
+ * keeps that domain explicit if a later generator version ever widens it.
+ */
+const wellFormedId = (maxLength: number) =>
+  fc.string({ unit: "binary", minLength: 1, maxLength }).filter((text) => !LONE_SURROGATE.test(text));
+/** Raw UTF-16 code units, lone surrogates included, for wire text that is never a valid position. */
+const codeUnit = fc.integer({ min: 0, max: 0xffff }).map((code) => String.fromCharCode(code));
 
 /** Follows nextCursor until it is absent. A chain longer than one page per item plus one is a poll loop. */
 function walk(items: Item[], limit: number, scope: Scope): Page<Item>[] {
@@ -157,7 +170,7 @@ test("head arrivals between pages are never repeated or skipped", () => {
 test("cursors from one discovery scope decode to null in the other", () => {
   assert.notEqual(LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, R1_DISCOVERY_CURSOR_SCOPE);
   const scopes = [LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, R1_DISCOVERY_CURSOR_SCOPE, undefined] as const;
-  fc.assert(fc.property(fc.string({ unit: "binary", minLength: 1, maxLength: 64 }), (id) => {
+  fc.assert(fc.property(wellFormedId(64), (id) => {
     for (const own of scopes) {
       const cursor = encodeCursor(id, own);
       assert.equal(decodeCursor(cursor, own), id);
@@ -191,7 +204,7 @@ const idBytes = (id: string) => Buffer.byteLength(JSON.stringify(id), "utf8") - 
 const idBudget = (scope: string) => PAYLOAD_BUDGET - Buffer.byteLength(JSON.stringify([1, scope, ""]), "utf8");
 /** Units of known payload width: ASCII, 2-, 3- and 4-byte UTF-8, and characters JSON must escape. */
 const UNITS: ReadonlyArray<readonly [unit: string, bytes: number]> = [
-  ["a", 1], ["é", 2], ["€", 3], ["\u2028", 3], ["🐕", 4], ["\"", 2], ["\\", 2], ["\u0001", 6], ["\ud800", 6],
+  ["a", 1], ["é", 2], ["€", 3], ["\u2028", 3], ["🐕", 4], ["\"", 2], ["\\", 2], ["\u0001", 6], ["\u001f", 6],
 ];
 /** An id of exactly `bytes` payload bytes, mostly `unit`, padded with ASCII "a". */
 function idOfWidth(unit: string, width: number, bytes: number, padFirst: boolean): string {
@@ -312,7 +325,7 @@ function aliasPayloads(id: string, scope: string): string[] {
 test("non-canonical base64url and JSON aliases of a cursor decode to null", () => {
   const seen = new Set<string>();
   fc.assert(fc.property(
-    fc.string({ unit: "binary", minLength: 1, maxLength: 48 }), fc.constantFrom(...NAMED_SCOPES),
+    wellFormedId(48), fc.constantFrom(...NAMED_SCOPES),
     (id, scope) => {
       const cursor = encodeCursor(id, scope);
       const bytes = Buffer.from(cursor, "base64url");
@@ -337,7 +350,8 @@ test("an unknown cursor restarts at page 1", () => {
   // Documented in paginate: a stale bookmark yields the first page rather than an error.
   fc.assert(fc.property(
     fc.integer({ min: 1, max: 300 }), fc.integer(), fc.constantFrom(...LIMITS), fc.constantFrom(...SCOPES),
-    fc.nat(), fc.string({ unit: "binary", maxLength: 40 }),
+    // Junk is wire text, so it may hold lone surrogates: a malformed cursor restarts and never throws.
+    fc.nat(), fc.string({ unit: codeUnit, maxLength: 40 }),
     (size, seed, [limit, pageSize], scope, pick, junk) => {
       const items = syntheticItems(size, seed);
       const present = items[pick % items.length]!.id;
@@ -365,6 +379,32 @@ test("a cursor naming the last item ends the walk", () => {
     for (const [limit] of LIMITS) {
       const items = syntheticItems(12, 0xfeed);
       assert.deepEqual(paginate(items, limit, encodeCursor(items.at(-1)!.id, scope), scope), { items: [] });
+    }
+  }
+});
+
+test("a lone-surrogate id fails its page boundary loudly and a lone-surrogate wire cursor restarts", () => {
+  const refused = (error: unknown) => error instanceof RangeError && /lone UTF-16 surrogate/.test(error.message);
+  for (const id of ["\ud800", "\udfff", "tx\ud83d", "\ude00tx", "a\udc00\ud800b"]) {
+    assert.ok(LONE_SURROGATE.test(id), "precondition: the fixture is not well-formed text");
+    const broken = { id };
+    const list = [{ id: "head" }, broken, { id: "tail" }];
+    for (const scope of SCOPES) {
+      const first = paginate(list, 1, undefined, scope);
+      assert.deepEqual(first.items, [list[0]]);
+      assert.equal(decodeCursor(first.nextCursor!, scope), "head");
+      // Items remain after this page, so its cursor would have to name the id, and the pager refuses instead.
+      assert.throws(() => paginate(list, 1, first.nextCursor, scope), refused);
+      assert.throws(() => paginate(list, 2, undefined, scope), refused);
+      // As the last item served it needs no cursor, so the pager passes it through by reference.
+      const whole = paginate(list.slice(0, 2), 1, first.nextCursor, scope);
+      assert.deepEqual(whole, { items: [broken] });
+      assert.equal(whole.items[0], broken);
+      assert.deepEqual(paginate(list, 3, undefined, scope), { items: list });
+      // A wire cursor carrying a lone surrogate is malformed, never a position, so the walk restarts.
+      for (const wire of [id, first.nextCursor + id, id + first.nextCursor]) {
+        assert.deepEqual(paginate(list, 1, wire, scope), first, JSON.stringify(wire));
+      }
     }
   }
 });
