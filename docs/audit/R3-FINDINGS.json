@@ -939,10 +939,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "open",
+    "status": "closed (model review)",
     "partId": "R3-G11-005",
-    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/r3-closures/R3-G11-005-007.md",
+    "commit": "e09fb1aedb6016297b262e3fb3284c741653c569",
+    "reviewStatus": "2026-12-20 r3-close-g11-005-007 — Fixed on main by the prot-03 commit e09fb1ae (merged as BLOOM#155): planMigration refuses a missing pool inventory (pool inventory must be a non-negative bigint) instead of planning it as 0n, and planBalances returns false for an input that does not state it, where the parent 43d18297 planned 0n and balanced true (packages/launch/test/migration.test.ts:290-303 and :313-329); same-model re-check by a fresh session that is not the author, not an audit, and real inventory provenance is still reviewed before qualification."
   },
   {
     "id": "R3-G11-006",
@@ -974,10 +975,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "open",
+    "status": "closed (model review)",
     "partId": "R3-G11-007",
-    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/r3-closures/R3-G11-005-007.md",
+    "commit": "e09fb1aedb6016297b262e3fb3284c741653c569",
+    "reviewStatus": "2026-12-20 r3-close-g11-005-007 — Fixed on main by the prot-03 commit e09fb1ae (merged as BLOOM#155): the shared assertSchedule guard admits only fixed, linear and exponential before the period and rate checks, so feeAtPeriod with mode quadratic, cliff 500, floor 100 and 10 periods throws a RangeError at period 5 where the parent 43d18297 returned 224, and validateLaunchConfig names schedule-mode-unknown (packages/launch/test/launch.test.ts:135-145 and :194-204); same-model re-check by a fresh session that is not the author, not an audit, and Q03 fee policy is not approved by it."
   },
   {
     "id": "R3-G11-008",

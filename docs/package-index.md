@@ -30,8 +30,8 @@ checks coverage and required sections for both locations.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 147 | @bark/compliance, @bark/i18n | - |
-| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 123 | @bark/i18n | #18 |
+| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 164 | @bark/compliance, @bark/i18n | - |
+| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 143 | @bark/i18n | #18 |
 | [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 54 | - | - |
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 31 | @bark/frontier, @bark/solana | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
@@ -69,7 +69,7 @@ checks coverage and required sections for both locations.
 | [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 66 | @bark/frontier | #3, #6, #7, #9 |
 | [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 72 | @bark/frontier | - |
-| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 166 | @bark/compliance | - |
+| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 183 | @bark/compliance | - |
 | [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 140 | @bark/solana, @bark/stream | #5, #16 |
 | [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
 | [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 84 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
@@ -84,7 +84,7 @@ checks coverage and required sections for both locations.
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 102 | @bark/frontier | - |
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
 | [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 40 | @bark/solana | - |
-| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 89 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
+| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 95 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 39 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
 | [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 396 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 5090 tests.
+**Totals:** 70 packages, 5150 tests.
 
 ## Package READMEs
 
@@ -1468,6 +1468,16 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/launchlab-quote.ts](../packages/venues/src/launchlab-quote.ts): `LAUNCHLAB_CURVE_CONSTANT_PRODUCT`, `LAUNCHLAB_FEE_RATE_DENOMINATOR`, `LaunchLabCurvePool`, `LaunchLabCurveRequest`, `LaunchLabFeeRates`, `LaunchLabFeeSplit`, `LaunchLabGraduationDistance`, `LaunchLabGraduationResult`, `LaunchLabQuote`, `LaunchLabQuoteError`, `LaunchLabQuoteErrorCode`, `LaunchLabQuoteResult`, `LaunchLabTradeRequest`, `launchLabGraduationDistance`, `quoteLaunchLabBuyExactIn`, `quoteLaunchLabSellExactIn`.
   - From [src/route-table.ts](../packages/venues/src/route-table.ts): `CanonicalPair`, `PoolObservation`, `PoolReserves`, `RouteLiquidity`, `RouteTable`, `RouteTableRequest`, `RouteUnknownReason`, `VenueRoute`, `buildRouteTable`, `canonicalPair`.
   - From [src/price-consensus.ts](../packages/venues/src/price-consensus.ts): `DEFAULT_MIN_AGREEING`, `DecimalPrice`, `MAX_PRICE_DECIMALS`, `NoConsensusReason`, `PriceConsensus`, `PriceConsensusCounts`, `PriceConsensusOptions`, `PriceObservation`, `SourceSetAside`, `SourceVerdict`, `SourceVerdictKind`, `priceConsensus`.
+  - From [src/launchlab-trade-ix.ts](../packages/venues/src/launchlab-trade-ix.ts): `LAUNCHLAB_DEVNET_PROGRAM_ID`, `LAUNCHLAB_DOCS_COMMIT`, `LAUNCHLAB_TRADE_ACCOUNT_ROLES`, `LAUNCHLAB_TRADE_SEEDS`, `LaunchLabTradeIxError`, `buildLaunchLabBuyExactIn`, `buildLaunchLabSellExactIn`.
+  - Types only from [src/launchlab-trade-ix.ts](../packages/venues/src/launchlab-trade-ix.ts): `LaunchLabAccountMeta`, `LaunchLabSeedAddress`, `LaunchLabTradeInstruction`, `LaunchLabTradeIxErrorCode`, `LaunchLabTradeIxRequest`, `LaunchLabTradeRole`, `LaunchLabTradeRoleName`, `LaunchLabTradeSeed`.
+  - From [src/launchlab-launch-ix.ts](../packages/venues/src/launchlab-launch-ix.ts): `LAUNCHLAB_BASE_MINT_DECIMALS`, `LAUNCHLAB_FULL_BURN_SCALE`, `LAUNCHLAB_GLOBAL_CONFIG_SEED`, `LAUNCHLAB_LAUNCH_ACCOUNT_ROLES`, `LAUNCHLAB_LAUNCH_IDL_RELEASE`, `LaunchLabLaunchIxError`, `buildLaunchLabInitializeV2`, `checkLaunchLabLaunchSigners`.
+  - Types only from [src/launchlab-launch-ix.ts](../packages/venues/src/launchlab-launch-ix.ts): `LaunchLabLaunchCurve`, `LaunchLabLaunchInstruction`, `LaunchLabLaunchIxErrorCode`, `LaunchLabLaunchIxRequest`, `LaunchLabLaunchPlan`, `LaunchLabLaunchRole`, `LaunchLabLaunchRoleName`, `LaunchLabLaunchToken`.
+  - From [src/launchlab-claim-read.ts](../packages/venues/src/launchlab-claim-read.ts): `LAUNCHLAB_FEE_VAULT_SEEDS`, `LaunchLabClaimReadError`, `launchLabFeeVaultAddresses`, `readLaunchLabClaimBalance`.
+  - Types only from [src/launchlab-claim-read.ts](../packages/venues/src/launchlab-claim-read.ts): `LaunchLabClaimRead`, `LaunchLabClaimReadErrorCode`, `LaunchLabClaimReadPort`, `LaunchLabClaimReadRequest`, `LaunchLabClaimUnavailableReason`, `LaunchLabClaimUnknownReason`, `LaunchLabFeeVaultAddresses`, `LaunchLabFeeVaultKind`, `LaunchLabFeeVaultSeeds`, `LaunchLabVaultDerivation`, `LaunchLabVaultRead`.
+  - From [src/launchlab-graduation-observe.ts](../packages/venues/src/launchlab-graduation-observe.ts): `DEVNET_SCALED_LABEL`, `DEVNET_SCALED_TARGET_CAP_LAMPORTS`, `LaunchLabGraduationError`, `RAYDIUM_DEVNET_PROGRAM_IDS`, `observeLaunchLabGraduation`.
+  - Types only from [src/launchlab-graduation-observe.ts](../packages/venues/src/launchlab-graduation-observe.ts): `CreatorFeeSide`, `CurveStatus`, `GraduationAccountRead`, `GraduationCurve`, `GraduationLiveFee`, `GraduationLpProtection`, `GraduationLpRead`, `GraduationMigration`, `GraduationSuccessor`, `GraduationTransactionRead`, `LaunchLabGraduationErrorCode`, `LaunchLabGraduationReads`, `LaunchLabGraduationRecord`, `MigrationUnknownReason`.
+  - From [src/venue-fee-configs.ts](../packages/venues/src/venue-fee-configs.ts): `VENUE_FEE_ACCOUNTS`, `VENUE_FEE_FIELD_NAMES`, `VenueFeeConfigError`, `decodeCpmmAmmConfigFees`, `decodeDammV2ConfigFees`, `decodeDammV2PoolFees`, `decodeDbcPoolConfigFees`, `decodeLaunchLabGlobalConfigFees`, `decodeLaunchLabPlatformConfigFees`, `observeVenueFees`.
+  - Types only from [src/venue-fee-configs.ts](../packages/venues/src/venue-fee-configs.ts): `CpmmAmmConfigFees`, `DammV2BaseFee`, `DammV2ConfigFees`, `DammV2PoolFees`, `DbcBaseFee`, `DbcPoolConfigFees`, `FeeReading`, `LaunchLabGlobalConfigFees`, `LaunchLabPlatformConfigFees`, `MeteoraDynamicFee`, `VenueFeeAccountKind`, `VenueFeeAccountSpec`, `VenueFeeConfigErrorCode`, `VenueFeeFieldsByKind`, `VenueFeeReadings`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (2 markers).
 
