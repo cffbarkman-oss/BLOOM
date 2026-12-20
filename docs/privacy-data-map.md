@@ -232,6 +232,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
+| `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
 | `alerts` | `packages/alerts/sql/0001_liquidity_state.sql` | `572e5be4c851e8c4-194d2256f64c98b0-1259525b99e3e38e-213102bf8c778ed5` |
 | `alerts` | `packages/alerts/sql/0002_engine_state.sql` | `445e9d673d7c9bcc-612806002119e8ca-04d80c34427827f9-3331b341a76a8e5d` |
@@ -697,7 +698,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-pools.mjs` | `08bfc6c4ed7d74a0-4aaf67f984625f71-c96672de6b0d9c17-96767a6737be6805` |
-| `cli-cache` | `scripts/sample-pump-launches.mjs` | `3b919bcbd8a8e031-ac6e60c22e6e3a41-0c8e06dfc34786be-bed0fed214b7adbe` |
+| `cli-cache` | `scripts/sample-pump-launches.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `nonstore` | `scripts/sbom.mjs` | `2283dd258cc77318-bf7ed06813d8c8b0-19045b82df0bd88d-1b090065e0690d88` |
 | `eval-cache` | `scripts/score-authorities.mjs` | `a8803d18c08afee8-8e54fd1aa8393f73-32ecb54a38e4ffac-cf73ad2aace1d5dc` |
 | `eval-cache` | `scripts/score-combined.mjs` | `8fd3521d392dff2a-1c2c0cb6d7996415-66e96db0c963b108-f1ae4e23935345d2` |
@@ -712,7 +713,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/selftest.mjs` | `09d998125b500091-ff2d940a69809660-1c3998364792731a-9e5f26bda0d09ab7` |
 | `nonstore` | `scripts/serve-args.mjs` | `2476151283b672dd-4509ec54462829c9-cb75ac1c8f34ff6a-4c36dd1fd83eb765` |
 | `nonstore` | `scripts/serve-doc.mjs` | `4bd7ad57b8b69c49-6639de60aea08046-6c54a5a3b65dea38-b0e41aafafd991dc` |
-| `runner-events, auth-keys` | `scripts/serve.mjs` | `1ff9ac99ea314579-938649b9ecb1f6b1-b770619c1af6d634-54ff1315ad27e2e6` |
+| `runner-events, auth-keys` | `scripts/serve.mjs` | `710d9c4a71816be2-3c1d53f2dd302f37-3d6d8a3ebd2831b8-5e4ef53d6db38916` |
 | `cli-cache` | `scripts/source-probe.mjs` | `78f638c7ad894deb-38ff5eaa31e8aaac-e3903b4749256e8b-9e88e3b77e851a90` |
 | `nonstore` | `scripts/skip-record.mjs` | `8bebbcbe7daefbac-bed761f24666aaf4-0c27e4dc31c78920-70bc69588394ba16` |
 | `nonstore` | `scripts/slo.mjs` | `4126345d1c07be6b-b86b29dce0e58acb-1deaff8cc2bf7ff1-e2c97ce4d98e76ee` |

@@ -87,10 +87,10 @@ import type {
 export interface MintFactsReadOptions {
   /**
    * A `SolanaRpc`, or anything with its `host` and `getMultipleAccountsAt`. A
-   * loopback endpoint also needs `getGenesisHash`, which answers the base58
-   * genesis hash of the cluster behind it. `SolanaRpc` does not offer it yet.
+   * loopback endpoint also needs `getGenesisHash` (as on `SolanaRpc`), which
+   * answers the base58 genesis hash of the cluster behind it; its reply is re-checked here.
    */
-  rpc: Pick<SolanaRpc, "host" | "getMultipleAccountsAt"> & { getGenesisHash?: () => Promise<string> };
+  rpc: Pick<SolanaRpc, "host" | "getMultipleAccountsAt"> & Partial<Pick<SolanaRpc, "getGenesisHash">>;
   /** Commitment of the read, recorded with the facts. */
   commitment: "confirmed" | "finalized";
   /** The caller's environment: a mainnet endpoint is read only when `BARK_MAINNET_READ` is exactly "1". */

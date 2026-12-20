@@ -69,15 +69,31 @@ static void setup(u64 principal) {
     account(POSITION,LP,AUTH,0); account(SUCCESSOR,LP,AUTH,0);
     account(SOURCE,LP,STATE,principal); account(FEES,ASSET,AUTH,0); account(INTAKE,ASSET,RECEIVER,0);
 }
+// Units a third party sends between the seal and the deposit (rev12-w-004): half the time
+// none, otherwise 1 to 13 units or a large amount of up to 2^44 units.
+static u64 stray(void) {
+    u32 kind=next()>>30;
+    return kind<2 ? 0 : kind==2 ? 1+next()%13 : (u64)next()<<12;
+}
 static void trace(void) {
     u64 principal=1+(next()%10000), accrued=next()%33, paid=0;
     setup(principal);
     u8 init[11]={0}; memcpy(init+3,&accrued,8);
     assert(process(bank,12,init,11,&keys[PROGRAM])==0);
     assert(balance(SOURCE)==principal && balance(POSITION)==0); // seal precedes deposit
+    // Stray units in the sealed position vault, fee reserve and intake, and units beside the floor
+    // in the source. The deposit still funds the launch, moves exactly the sealed floor and
+    // writes only the phase and the migration time; every stray unit stays where it landed.
+    const u64 dust[4]={stray(),stray(),stray(),stray()};
+    amount(POSITION,dust[0]); amount(FEES,dust[1]); amount(INTAKE,dust[2]); amount(SOURCE,principal+dust[3]);
+    State funded=state;
+    funded.initialized=FUNDED; funded.migration_time=clock_now;
     u8 deposit[]={4};
     assert(process(bank,12,deposit,1,&keys[PROGRAM])==0);
-    amount(FEES,accrued+1); // known fixture lot plus an unsolicited unit
+    assert(!memcmp(&funded,&state,sizeof state));
+    assert(balance(POSITION)==principal+dust[0] && balance(SOURCE)==dust[3]);
+    assert(balance(FEES)==dust[1] && balance(INTAKE)==dust[2]);
+    amount(FEES,dust[1]+accrued+1); // known fixture lot plus an unsolicited unit
     int current=POSITION;
     for(int i=0;i<24;i++) {
         u32 choice=next()>>28;
@@ -101,10 +117,14 @@ static void trace(void) {
         } else d[0]=255;
         assert((process(a,7,d,len,&keys[PROGRAM])==0)==accept);
         assert(state.initialized==FUNDED);
-        assert(balance(current)==principal && balance(current==POSITION?SUCCESSOR:POSITION)==0 && !balance(SOURCE));
+        // The position's stray units move with it. Claims stay within the sealed allowance
+        // whatever the fee reserve holds, so it always keeps its stray units on top of the
+        // unclaimed lot, and the intake holds its stray units plus exactly the claims.
+        assert(balance(current)==principal+dust[0] && balance(current==POSITION?SUCCESSOR:POSITION)==0);
+        assert(balance(SOURCE)==dust[3]);
         assert(same(&state.position,&keys[current]) && state.floor==principal);
         assert(state.fee_cap==accrued);
-        assert(balance(FEES)==accrued+1-paid && balance(INTAKE)==paid && state.remaining==accrued-paid);
+        assert(balance(FEES)==dust[1]+accrued+1-paid && balance(INTAKE)==dust[2]+paid && state.remaining==accrued-paid);
         assert(same(&state.intake,&keys[INTAKE]) && same(&state.intake_owner,&keys[RECEIVER]));
     }
 }
@@ -208,17 +228,60 @@ static void deposit_binding(void) {
         memcpy(buffers,saved,sizeof buffers);
         assert(!process(bank,12,deposit,1,&keys[PROGRAM]) && state.initialized==FUNDED);
     }
-    // A changed source balance, a non-empty position, a non-empty fee reserve and a
-    // non-empty intake (programs-007: a unit sent into the sealed intake before the deposit).
-    const int role[]={SOURCE,SOURCE,POSITION,FEES,INTAKE,INTAKE};
-    const u64 value[]={principal-1,principal+1,1,1,1,~0UL};
-    for (int i=0;i<6;i++) {
+    // A source holding less than the sealed floor: one unit short, and empty.
+    const u64 short_of_floor[]={principal-1,0};
+    for (int i=0;i<2;i++) {
         sealed(principal);
-        amount(role[i],value[i]);
+        amount(SOURCE,short_of_floor[i]);
         refused(bank,12,deposit,1,7);
-        amount(role[i],role[i]==SOURCE?principal:0);
+        amount(SOURCE,principal);
         assert(!process(bank,12,deposit,1,&keys[PROGRAM]) && state.initialized==FUNDED);
     }
+}
+// rev12-w-004 and rev12d-w-003: units anyone sends to the sealed position vault, fee reserve
+// or intake, or beside the floor in the source, between the seal and the deposit. The deposit
+// still funds the launch with one token call that moves exactly the sealed floor, and writes
+// the phase and the migration time and nothing else. Every stray unit stays where it landed,
+// and none of them becomes claimable: the fee allowance sealed here is 0.
+static void stray_units(void) {
+    const u64 principal=100;
+    u8 deposit[]={4}, claim[9]={1,1};
+    // position vault, fee reserve, intake, and units beside the floor in the source
+    const u64 dust[][4]={
+        {0,1,0,0}, // the review's case: one fee unit in the sealed fee reserve
+        {1,0,0,0},{0,0,1,0},{0,0,0,1},{0,5,0,0},{0,~0UL,0,0},{0,0,~0UL,0},
+        {~0UL-principal,0,0,0}, // the fullest vault the floor still fits into
+        {0,0,0,~0UL-principal}, // a source at the u64 maximum
+        {3,5,7,11},{0,0,0,0}};
+    for (unsigned i=0;i<sizeof(dust)/sizeof(dust[0]);i++) {
+        sealed(principal);
+        State funded=state;
+        funded.initialized=FUNDED; funded.migration_time=clock_now;
+        amount(POSITION,dust[i][0]); amount(FEES,dust[i][1]); amount(INTAKE,dust[i][2]);
+        amount(SOURCE,principal+dust[i][3]);
+        u8 want[COUNT][256];
+        memcpy(want,buffers,sizeof want);
+        const u64 position=principal+dust[i][0];
+        memcpy(want[POSITION]+64,&position,8); memcpy(want[SOURCE]+64,&dust[i][3],8);
+        u64 calls=cpi_calls;
+        assert(!process(bank,12,deposit,1,&keys[PROGRAM]));
+        assert(cpi_calls==calls+1 && !memcmp(&funded,&state,sizeof state) && !memcmp(want,buffers,sizeof want));
+        Account a[7]; memcpy(a,bank,sizeof(a)); a[5]=bank[FEES]; a[6]=bank[INTAKE];
+        refused(a,7,claim,9,8);
+    }
+    // A vault so full that the floor no longer fits fails closed: the token transfer refuses,
+    // the launch stays sealed and nothing changes. Real SPL balances never exceed the fixed
+    // supply, which already holds the floor in the source, so this needs a synthetic bank.
+    sealed(principal);
+    amount(POSITION,~0UL-principal+1);
+    refused(bank,12,deposit,1,11);
+    assert(state.initialized==SEALED);
+    amount(POSITION,~0UL-principal);
+    assert(!process(bank,12,deposit,1,&keys[PROGRAM]) && balance(POSITION)==~0UL);
+    // Stray units do not help a source that is short of the floor.
+    sealed(principal);
+    amount(POSITION,1); amount(FEES,1); amount(INTAKE,1); amount(SOURCE,principal-1);
+    refused(bank,12,deposit,1,7);
 }
 // rev12d-w-001 and w-004: after the cliff, refresh refuses a wrong position, a wrong mint
 // and a position under the floor, and changes nothing; the right accounts then refresh.
@@ -264,13 +327,13 @@ static void cancel_checks(void) {
     const u64 principal=100;
     u8 deposit[]={4}, cancel[]={6}, padded[9]={6};
     // Stray units after the seal: fee reserve, position vault, both, source, intake
-    // (programs-007), none.
+    // (programs-007), none. Since rev12-w-004 they no longer block the deposit (stray_units),
+    // so the cancel is the creator's choice; it must still work with any of them present.
     const u64 dust[][4]={{1,0,0,0},{0,1,0,0},{~0UL,~0UL,0,0},{0,0,1,0},{0,0,0,1},{0,0,0,0}};
     for (unsigned i=0;i<sizeof(dust)/sizeof(dust[0]);i++) {
         sealed(principal);
         amount(FEES,dust[i][0]); amount(POSITION,dust[i][1]); amount(SOURCE,principal+dust[i][2]);
         amount(INTAKE,dust[i][3]);
-        if (i<5) refused(bank,12,deposit,1,7); // the deposit this cancel exists for
         Account a[12];
         // Only the state signer cancels, with exactly the five common accounts and the two
         // sealed vaults, and one data byte.
@@ -315,7 +378,7 @@ static void cancel_checks(void) {
         assert(balance(SOURCE)==principal+dust[i][2] && balance(POSITION)==dust[i][1] && balance(FEES)==dust[i][0]);
         assert(balance(INTAKE)==dust[i][3]);
         terminal();
-        // Also with the stray units gone, when the same deposit would have funded the launch.
+        // Also with the stray units gone: the cancelled launch refuses the same deposit.
         amount(FEES,0); amount(POSITION,0); amount(SOURCE,principal); amount(INTAKE,0);
         terminal();
     }
@@ -332,6 +395,7 @@ int main(void) {
     authority_checks();
     maturity();
     deposit_binding();
+    stray_units();
     refresh_binding();
     cancel_checks();
     const u32 seeds[]={7,42,20261203,314159,2147483647};
