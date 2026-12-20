@@ -110,6 +110,13 @@ test("visible values are shown without surrounding blank characters", () => {
     assert.equal(badge.label, expected.label);
     assert.equal(badge.tone, expected.tone);
   }
+  // A long inner blank run stays in the label; trimming it is linear.
+  const blankRun = " ".repeat(200_000);
+  const started = performance.now();
+  const long = believeBadges(withField("source", "a" + blankRun + "a" + blankRun)).find((candidate) => candidate.id === "source");
+  const elapsedMs = performance.now() - started;
+  assert.equal(long?.label, "Launched on a" + blankRun + "a");
+  assert.ok(elapsedMs < 1000, "trim took " + elapsedMs.toFixed(0) + " ms");
 });
 
 test("null, array and primitive records throw a TypeError naming the record", () => {

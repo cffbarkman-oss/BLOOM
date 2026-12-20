@@ -28,8 +28,13 @@ export interface BelieveBadge {
   field: string;
 }
 
-/** Leading or trailing characters that render as nothing: whitespace, control and format characters. */
-const EDGE_BLANK = /^[\p{White_Space}\p{Cc}\p{Cf}]+|[\p{White_Space}\p{Cc}\p{Cf}]+$/gu;
+/**
+ * Leading and trailing characters that render as nothing: whitespace, control and format characters.
+ * The trailing pattern starts only right after a visible character. So a long inner blank run is scanned
+ * once, not once per start position. An unanchored `[...]+$` is quadratic there.
+ */
+const LEADING_BLANK = /^[\p{White_Space}\p{Cc}\p{Cf}]+/u;
+const TRAILING_BLANK = /(?<![\p{White_Space}\p{Cc}\p{Cf}])[\p{White_Space}\p{Cc}\p{Cf}]+$/u;
 
 function typeName(value: unknown): string {
   if (value === null) return "null";
@@ -43,7 +48,7 @@ function optionalText(value: unknown, field: "coinHealth" | "source" | "vanityId
   if (typeof value !== "string") {
     throw new TypeError("believeBadges: record." + field + " must be a string or null, got " + typeName(value));
   }
-  const text = value.replace(EDGE_BLANK, "");
+  const text = value.replace(LEADING_BLANK, "").replace(TRAILING_BLANK, "");
   return text.length > 0 ? text : null;
 }
 
