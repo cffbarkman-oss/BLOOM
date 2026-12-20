@@ -28,6 +28,19 @@ export const V3_INSTRUCTIONS: Record<PumpV3Name, string> = {
   claim_cashback_v2: "7af3cc415e741d37",
 };
 
+const U64_MAX = (1n << 64n) - 1n;
+const U128_MAX = (1n << 128n) - 1n;
+
+/**
+ * Refuses any input that is not a byte array before a decoder indexes it. A string or a plain
+ * number array also has a length and indexes, so without this a hex string would read as a
+ * different tag and an array of numbers would decode as an instruction. A Node Buffer is a
+ * Uint8Array and passes.
+ */
+function requireBytes(data: unknown, what: string): asserts data is Uint8Array {
+  if (!(data instanceof Uint8Array)) throw new TypeError(what + " must be a Uint8Array");
+}
+
 function hexOf(data: Uint8Array, offset: number, length: number): string {
   let out = "";
   for (let i = 0; i < length; i += 1) out += (data[offset + i] as number).toString(16).padStart(2, "0");
@@ -35,6 +48,7 @@ function hexOf(data: Uint8Array, offset: number, length: number): string {
 }
 
 export function identifyV3Instruction(data: Uint8Array): PumpV3Name | null {
+  requireBytes(data, "pump v3: instruction data");
   if (data.length < 8) return null;
   const tag = hexOf(data, 0, 8);
   for (const [name, hex] of Object.entries(V3_INSTRUCTIONS)) {
@@ -60,6 +74,7 @@ export type PumpV3Args = (
 ) & ExtendedLayout;
 
 export function decodeV3Instruction(data: Uint8Array): PumpV3Args {
+  requireBytes(data, "pump v3: instruction data");
   const kind = identifyV3Instruction(data);
   if (kind === null) throw new Error("Not a pump.fun v3 instruction");
   if (kind === "claim_cashback" || kind === "claim_cashback_v2") return { kind, ...extensionMetadata(data.subarray(8)) };
@@ -125,12 +140,15 @@ function readTiers(data: Uint8Array, offset: number): { tiers: FeeTier[]; next: 
 }
 
 export function decodeFeeConfig(address: PublicKey | string, data: Uint8Array): FeeConfigAccount {
+  requireBytes(data, "pump fee config: account data");
   if (data.length < 8 + 1 + 32 + 24) throw new Error("pump fee config: truncated account");
   if (hexOf(data, 0, 8) !== DISCRIMINATORS.feeConfigAccount) throw new Error("Not a pump.fun FeeConfig account");
   const admin = readPubkey(data, 9);
   const flatFees = readFees(data, 41);
   const first = readTiers(data, 65);
   const second = readTiers(data, first.next);
+  // Checked here so the error names this field; readU64 alone would report a "pump v3" cut.
+  if (data.length < second.next + 24) throw new Error("pump fee config: truncated exoticFlatFees");
   const exoticFlatFees = readFees(data, second.next);
   return { address: new PublicKey(address), admin, flatFees, feeTiers: first.tiers, stableFeeTiers: second.tiers, exoticFlatFees,
     ...extensionMetadata(data.subarray(second.next + 24)) };
@@ -147,15 +165,52 @@ export function decodeFeeConfig(address: PublicKey | string, data: Uint8Array): 
  * An empty vector is refused: the program has no tier to charge. Below the first tier's threshold
  * the program charges the first tier, but this still returns flatFees there (test/v3.test.ts pins
  * it); every recorded config starts at threshold 0, where the two agree.
+ *
+ * Values outside the program's types are refused, never priced. A market cap must be a u128
+ * bigint: TypeError for any other type, RangeError for a negative or oversized value. feeTiers must
+ * be a non-empty array of tiers with u128 bigint thresholds, and flatFees and every tier's fees must
+ * hold u64 bigint rates. Everything is checked before selection, so the answer never depends on
+ * which tier the cap reaches. Without this a hand-built config could compare a number or string
+ * threshold loosely, skip a missing one, or return missing fees that a caller reads as zero.
+ *
+ * Threshold order is not checked, on purpose. The program accepts any order, so refusing an
+ * unsorted vector would leave a fee the venue really charges unpriced. The account-order reading
+ * is pinned in test/v3-fee-fidelity.test.ts.
  */
 export function selectFeeTier(config: FeeConfigAccount, marketCapLamports: bigint): Fees {
-  const tiers = config.feeTiers;
-  const first = tiers[0];
-  if (first === undefined) throw new Error("pump fee config: no fee tiers");
+  checkUnsigned(marketCapLamports, "u128", "market cap");
+  const tiers: unknown = config.feeTiers;
+  if (!Array.isArray(tiers)) throw new TypeError("pump fee config: feeTiers must be an array");
+  if (tiers.length === 0) throw new Error("pump fee config: no fee tiers");
+  checkFees(config.flatFees, "flatFees");
+  for (let i = 0; i < tiers.length; i += 1) {
+    const tier: unknown = tiers[i];
+    if (typeof tier !== "object" || tier === null) throw new TypeError("pump fee config: feeTiers[" + i + "] is not a tier");
+    checkUnsigned((tier as FeeTier).marketCapLamports, "u128", "feeTiers[" + i + "].marketCapLamports");
+    checkFees((tier as FeeTier).fees, "feeTiers[" + i + "].fees");
+  }
+  const checked = tiers as FeeTier[];
+  const first = checked[0] as FeeTier;
   if (marketCapLamports < first.marketCapLamports) return config.flatFees;
-  for (let i = tiers.length - 1; i > 0; i -= 1) {
-    const tier = tiers[i] as FeeTier;
+  for (let i = checked.length - 1; i > 0; i -= 1) {
+    const tier = checked[i] as FeeTier;
     if (tier.marketCapLamports <= marketCapLamports) return tier.fees;
   }
   return first.fees;
+}
+
+/** Throws TypeError for a non-bigint, RangeError outside the program's unsigned width. */
+function checkUnsigned(value: unknown, width: "u64" | "u128", what: string): void {
+  if (typeof value !== "bigint") throw new TypeError("pump fee config: " + what + " must be a bigint");
+  if (value < 0n || value > (width === "u64" ? U64_MAX : U128_MAX)) {
+    throw new RangeError("pump fee config: " + what + " is outside the " + width + " range");
+  }
+}
+
+function checkFees(fees: unknown, what: string): void {
+  if (typeof fees !== "object" || fees === null) throw new TypeError("pump fee config: " + what + " is missing");
+  const { lpFeeBps, protocolFeeBps, creatorFeeBps } = fees as Fees;
+  checkUnsigned(lpFeeBps, "u64", what + ".lpFeeBps");
+  checkUnsigned(protocolFeeBps, "u64", what + ".protocolFeeBps");
+  checkUnsigned(creatorFeeBps, "u64", what + ".creatorFeeBps");
 }
