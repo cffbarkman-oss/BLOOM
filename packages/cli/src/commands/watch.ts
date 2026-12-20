@@ -3,9 +3,24 @@ import { join } from "node:path";
 import { terminalText } from "../format.js";
 import { type Args, serializeJson } from "./shared.js";
 
-async function runWatch(seconds: number, json: boolean): Promise<void> {
+/**
+ * The websocket endpoint of the RPC endpoint the CLI chose (CLAUDE-web-embed-cli-003): wss for https,
+ * ws for http, and the next port when one is given, because a local validator serves RPC on 8899 and
+ * its websocket on 8900. Host, path and query are kept, so the feed reads the cluster the RPC reads.
+ */
+function socketEndpoint(rpcUrl: string): string {
+  const url = new URL(rpcUrl);
+  if (url.protocol === "https:" || url.protocol === "http:") {
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    if (url.port !== "") url.port = String(Number(url.port) + 1);
+  }
+  return url.href;
+}
+
+async function runWatch(seconds: number, json: boolean, rpcUrl: string): Promise<void> {
   const launches: string[] = [];
   const watcher = new PumpLaunchWatcher({
+    url: socketEndpoint(rpcUrl),
     onLaunch: (launch) => {
       launches.push(launch.mint.toBase58());
       if (json) {
@@ -40,8 +55,9 @@ async function runWatch(seconds: number, json: boolean): Promise<void> {
   process.stderr.write("saw " + launches.length + " launch(es)" + String.fromCharCode(10));
 }
 
-async function commandWatch(args: Args): Promise<void> {
-      await runWatch(args.seconds, args.json);
+/** `rpcUrl` is the endpoint main.ts already chose and checked against the mainnet-read opt-in. */
+async function commandWatch(args: Args, rpcUrl: string): Promise<void> {
+      await runWatch(args.seconds, args.json, rpcUrl);
       return;
     }
 
