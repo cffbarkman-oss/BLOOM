@@ -822,6 +822,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/oracle-diff-f5-period.mjs` | `b1c8890db545242b-d2e55a14ca396d29-1921bdc3515184ec-3eb70a7d01ce4375` |
 | `nonstore` | `scripts/oracle-diff-round4.mjs` | `5f4fcc37f00ba71a-abcaf0b2b4c66d3c-a54b5ea87e8efe70-87b1932c5c238319` |
 | `nonstore` | `scripts/oracle-diff.mjs` | `d304a901e68bb147-9211e39da1cbc46f-ac7ecff3e108cfd1-6f88c6e65b035960` |
+| `nonstore` | `packages/stream/src/bar-coverage.ts` | `6b7b754f903ec232-0d1db50503df691a-32f7cd0516f690a5-0a330a0dc928f559` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.
 
