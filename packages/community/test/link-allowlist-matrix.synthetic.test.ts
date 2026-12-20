@@ -58,7 +58,8 @@ const accepted: readonly Accepted[] = [
   { why: "host case folds; path, query and fragment keep case",
     input: "https://ExAmPlE.oRg/Path?Q=1#F", href: "https://example.org/Path?Q=1#F" },
   { why: "dot segments collapse on the allowed host", input: "https://example.org/a/%2e%2e/./b", href: "https://example.org/b" },
-  { why: "unsafe path characters are percent-encoded", input: "https://example.org/{}|^", href: "https://example.org/%7B%7D|^" },
+  // No caret here: Node 24 (ada 4) percent-encodes "^" in a path, Node 22 keeps it.
+  { why: "unsafe path characters are percent-encoded", input: "https://example.org/{}|", href: "https://example.org/%7B%7D|" },
   { why: "a single quote in the query is percent-encoded", input: "https://example.org/?a'b", href: "https://example.org/?a%27b" },
   { why: "a host-only allowlist admits any path on that host",
     input: "https://example.org//evil.test/", href: "https://example.org//evil.test/" },
