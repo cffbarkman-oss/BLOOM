@@ -17,6 +17,8 @@
  *   bucket the series did not fill is partial even if its missing minutes were simply quiet.
  * - Misaligned bars, duplicate bars, inconsistent bars and a target that is not a whole multiple
  *   of the base are refused with a `ResampleError`; nothing is guessed or silently dropped.
+ *   Options that are not an object are refused as `invalid-interval`. A sparse `bars` array is
+ *   refused as `invalid-bar` at its first hole: a hole is not a bar, so it is never skipped.
  *
  * Pure: no clock, no I/O, input is not mutated.
  */
@@ -176,6 +178,10 @@ function checkBar(bar: unknown, position: number, baseMs: number): OhlcvBar {
  * consumer never has to infer a missing bucket from a jump in timestamps.
  */
 export function resampleOhlcv(bars: readonly OhlcvBar[], options: ResampleOptions): ResampleResult {
+  // Untyped callers (JSON, JS) can pass anything; refuse with the typed error, never a raw TypeError.
+  if (typeof options !== "object" || options === null) {
+    throw new ResampleError("invalid-interval", "options must be an object holding baseIntervalMs and targetIntervalMs");
+  }
   const baseMs = options.baseIntervalMs;
   const targetMs = options.targetIntervalMs;
   if (!positiveSafeInteger(baseMs) || !positiveSafeInteger(targetMs)) {
@@ -197,7 +203,16 @@ export function resampleOhlcv(bars: readonly OhlcvBar[], options: ResampleOption
     }
   }
 
-  const ordered = bars.map((bar, position) => ({ bar: checkBar(bar, position, baseMs), position }));
+  // A plain index loop, not Array.prototype.map, which skips holes and so never shows them to
+  // checkBar. A hole, or an index the array only inherits from its prototype, is not a bar the
+  // caller sent, so it is refused at its position.
+  const ordered: { bar: OhlcvBar; position: number }[] = [];
+  for (let position = 0; position < bars.length; position += 1) {
+    if (!Object.hasOwn(bars, position)) {
+      throw new ResampleError("invalid-bar", "bar " + position + " is a hole in a sparse array", position);
+    }
+    ordered.push({ bar: checkBar(bars[position], position, baseMs), position });
+  }
   ordered.sort((a, b) => a.bar.startMs - b.bar.startMs);
   for (let at = 1; at < ordered.length; at += 1) {
     const previous = ordered[at - 1]!;

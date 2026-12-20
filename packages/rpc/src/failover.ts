@@ -168,13 +168,46 @@ function checkDelay(name: string, value: number): void {
   }
 }
 
+/**
+ * The timer port the reader uses. A supplied port must have callable `set` and `clear`: without
+ * them an attempt would throw inside a pending promise or an abort listener, so a read would hang
+ * or crash the process instead of failing over. Both methods are read once here and then called
+ * with the port as `this`, so the functions in use are the ones that were checked.
+ */
+function timerPort(timers: unknown): FailoverTimers {
+  if (timers === undefined) return defaultTimers;
+  if (timers === null || (typeof timers !== "object" && typeof timers !== "function")) {
+    throw new TypeError("timers must provide set and clear functions");
+  }
+  const { set, clear } = timers as { set?: unknown; clear?: unknown };
+  if (typeof set !== "function" || typeof clear !== "function") {
+    throw new TypeError("timers must provide set and clear functions");
+  }
+  return {
+    set: (callback, delayMs) => Reflect.apply(set, timers, [callback, delayMs]) as unknown,
+    clear: (handle) => { Reflect.apply(clear, timers, [handle]); },
+  };
+}
+
 // userinfo before the host, as in https://user:secret@host/
 const credentialsInUrl = /^[a-z][a-z0-9+.-]*:\/\/[^/?#]*@/iu;
 
 type Attempt = { value: unknown } | { error: unknown } | { timeout: true };
 
-/** Build a read-only multi-endpoint reader. Configuration errors never echo an endpoint URL. */
+/**
+ * Build a read-only multi-endpoint reader. Configuration errors never echo an endpoint URL.
+ *
+ * A misconfiguration throws here, before any request or timer, and never surfaces later as an
+ * endpoint outage. `TypeError`: `options` is not an object, `fetchImpl` is not a function, or a
+ * supplied `timers` port does not have callable `set` and `clear`. `RangeError`: a bad endpoint
+ * list, a delay that is not a positive integer timer delay, or a `hedgeDelayMs` not shorter than
+ * `timeoutMs` (that hedge could only fire after the first attempt had already timed out).
+ */
 export function createFailoverReader(options: FailoverReaderOptions): FailoverReader {
+  if (!isRecord(options)) throw new TypeError("options must be an object");
+  const { fetchImpl } = options;
+  if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
+  const timers = timerPort(options.timers);
   const endpoints = [...options.endpoints];
   if (endpoints.length === 0) throw new RangeError("at least one endpoint is required");
   endpoints.forEach((endpoint, at) => {
@@ -188,9 +221,10 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
   const timeoutMs = options.timeoutMs ?? 5_000;
   checkDelay("timeoutMs", timeoutMs);
   const hedgeDelayMs = options.hedgeDelayMs;
-  if (hedgeDelayMs !== undefined) checkDelay("hedgeDelayMs", hedgeDelayMs);
-  const timers = options.timers ?? defaultTimers;
-  const { fetchImpl } = options;
+  if (hedgeDelayMs !== undefined) {
+    checkDelay("hedgeDelayMs", hedgeDelayMs);
+    if (hedgeDelayMs >= timeoutMs) throw new RangeError("hedgeDelayMs must be less than timeoutMs");
+  }
   // Newest accepted context slot per commitment; never lowered.
   const newest: Record<string, number> = Object.create(null) as Record<string, number>;
 
