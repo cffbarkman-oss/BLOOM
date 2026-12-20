@@ -11,7 +11,7 @@
  *
  * 1. Codes follow keys.ts: 24 random bytes in base64url behind a fixed prefix, only the SHA-256
  *    hash stored, the plaintext returned once, strict parsing, and a constant-time compare over every
- *    stored hash. No event, log line, error or reason text may ever hold a code.
+ *    stored hash. No event, log line, error, reason or requestId may ever hold a code or a confirmation.
  * 2. Roles come from the roster, never from the caller. The caller names an account id that the host
  *    has verified, and the store decides if that account is the owner or a named issuer. There is
  *    no agent actor, and a malformed actor is refused as `not-allowed`.
