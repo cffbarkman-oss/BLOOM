@@ -286,6 +286,11 @@
       "fails": "a stale route reference, unknown path, missing evidence shape or inconsistent route metadata"
     },
     {
+      "command": "node scripts/lifecycle-doc.mjs --check",
+      "proves": "the generated launch lifecycle reference matches the compiled @bark/lifecycle states, terminal states and candidate transition table, byte for byte",
+      "fails": "a transition, guard, evidence label or next action changed without regenerating docs/lifecycle.md, a hand edit to or removal of that file, or no lifecycle build output"
+    },
+    {
       "command": "node scripts/openapi.mjs --check",
       "proves": "OpenAPI and standalone client agree with typed routes and wire shapes; committed breaking changes require a matching changelog entry",
       "fails": "missing or stale generated contract, undocumented route, or unacknowledged breaking change, or a missing configured base ref"
