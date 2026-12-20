@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/evidence",
   "path": "packages/evidence",
-  "tests": 112,
+  "tests": 127,
   "readmeRow": "| [@bark/evidence](packages/evidence) | Typed provenance, coverage and model limitations for market research observations. | none |",
-  "indexRow": "| [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |",
+  "indexRow": "| [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 127 | - | - |",
   "section": [
     "### @bark/evidence",
     "",

@@ -9,19 +9,21 @@
  * is an estimate says so rather than blending into the published numbers.
  */
 
-import { estimateMonthlyCost } from "@bark/embedded";
+import { COST_TERMS, estimateMonthlyCost } from "@bark/embedded";
 
 export interface Profile {
+  /** Monthly active traders: a whole, nonnegative count within the safe integer range. */
   traders: number;
+  /** Average signatures per trader per day: finite and nonnegative; fractions are averages. */
   signaturesPerTraderPerDay: number;
   /** RPC calls per month, all sources; finite estimate within the safe numeric range.
    * For Helius budgeting, assume one credit per call. */
   rpcCallsPerMonth: number;
-  /** Peak transactions per second submitted. Zero means no sender subscription. */
+  /** Peak transactions per second submitted, finite and nonnegative. Zero means no sender subscription. */
   senderTpsPeak: number;
   /** Whether mainnet LaserStream gRPC access is required (traffic volume is not modelled). */
   streaming: boolean;
-  /** Wallet vendor key from @bark/embedded's published terms. */
+  /** Wallet vendor key from @bark/embedded's published terms, exactly as listed there (no padding). */
   walletVendor: string;
 }
 
@@ -77,21 +79,57 @@ const SENDER_TIERS: Array<{ tps: number; usd: number }> = [
 /** Hosting for Postgres plus ClickHouse plus a small app tier. No provider was priced in the map. */
 const HOSTING_ESTIMATE_USD = 150;
 
-export function monthlyCost(profile: Profile): CostReport {
-  if (profile.traders < 0 || profile.rpcCallsPerMonth < 0 || profile.senderTpsPeak < 0) {
-    throw new Error("usage cannot be negative");
+// A malformed profile is refused by name rather than priced. A "< 0" check alone lets it through:
+// NaN < 0 is false, so a NaN peak rate used to read as "no sender", and 1.5 traders passed as a head count.
+// Strings are not coerced either: "5" compares as 5 and would quietly buy a sender tier.
+
+function requireCount(value: unknown, field: string): number {
+  if (typeof value !== "number") throw new TypeError(field + " must be a number, got " + typeof value);
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new RangeError(field + " must be a nonnegative safe integer, got " + value);
   }
-  if (!Number.isFinite(profile.rpcCallsPerMonth) || profile.rpcCallsPerMonth > Number.MAX_SAFE_INTEGER) {
+  return value;
+}
+
+function requireRate(value: unknown, field: string): number {
+  if (typeof value !== "number") throw new TypeError(field + " must be a number, got " + typeof value);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError(field + " must be a finite nonnegative number, got " + value);
+  }
+  return value;
+}
+
+function requireWalletVendor(value: unknown): string {
+  if (typeof value !== "string") throw new TypeError("wallet vendor must be a string key, got " + typeof value);
+  if (value.length === 0 || value.trim() !== value) {
+    throw new RangeError("wallet vendor must be a non-empty key without surrounding whitespace");
+  }
+  // An own key only: an inherited name such as "toString" would index a function and price as NaN.
+  if (!Object.hasOwn(COST_TERMS, value)) throw new RangeError("no published wallet terms for " + value);
+  return value;
+}
+
+export function monthlyCost(profile: Profile): CostReport {
+  // Read each field once, then price only the validated copies, so a getter or proxy cannot
+  // pass validation with one value and be priced with another.
+  const { traders: rawTraders, signaturesPerTraderPerDay: rawSignatures, rpcCallsPerMonth, senderTpsPeak: rawSenderTps,
+    streaming, walletVendor: rawWalletVendor } = profile;
+  const traders = requireCount(rawTraders, "trader count");
+  const signaturesPerTraderPerDay = requireRate(rawSignatures, "signatures per trader per day");
+  const senderTpsPeak = requireRate(rawSenderTps, "peak sender TPS");
+  if (rpcCallsPerMonth < 0) throw new Error("usage cannot be negative");
+  if (!Number.isFinite(rpcCallsPerMonth) || rpcCallsPerMonth > Number.MAX_SAFE_INTEGER) {
     throw new Error("RPC call estimate must be finite and within the safe numeric range");
   }
-  if (typeof profile.streaming !== "boolean") throw new Error("mainnet streaming requirement must be a boolean");
+  if (typeof streaming !== "boolean") throw new Error("mainnet streaming requirement must be a boolean");
+  const walletVendor = requireWalletVendor(rawWalletVendor);
 
   const lines: LineItem[] = [];
 
   // The profile supplies calls, not metered credits. Model one credit per call;
   // actual credit consumption depends on the RPC methods and streaming traffic.
-  const credits = profile.rpcCallsPerMonth;
-  const planName = heliusPlan(credits, profile.streaming);
+  const credits = rpcCallsPerMonth;
+  const planName = heliusPlan(credits, streaming);
   const plan = HELIUS_PLANS[planName];
   const billableCredits = Math.max(0, credits - plan.includedCredits);
   // At $5/M, each 200,000 extra credits costs one dollar. Divide once and round
@@ -104,11 +142,11 @@ export function monthlyCost(profile: Profile): CostReport {
     basis: billableCredits > 0 ? "estimate" : "published",
     detail: `Helius ${planName}: $${plan.usdPerMonth}/month, ${plan.includedCredits / 1_000_000}M credits; ` +
       `gRPC ${plan.grpc}; $5 per million additional credits; assumes 1 credit per RPC call` +
-      (profile.streaming ? "; mainnet gRPC access included, streaming traffic credits unavailable (not included in estimate)" : ""),
+      (streaming ? "; mainnet gRPC access included, streaming traffic credits unavailable (not included in estimate)" : ""),
   });
 
-  if (profile.senderTpsPeak > 0) {
-    const tier = SENDER_TIERS.find((candidate) => profile.senderTpsPeak <= candidate.tps);
+  if (senderTpsPeak > 0) {
+    const tier = SENDER_TIERS.find((candidate) => senderTpsPeak <= candidate.tps);
     if (tier === undefined) {
       lines.push({
         name: "sender",
@@ -126,15 +164,15 @@ export function monthlyCost(profile: Profile): CostReport {
     }
   }
 
-  const wallet = estimateMonthlyCost(profile.walletVendor, {
-    maus: profile.traders,
-    signaturesPerUserPerDay: profile.signaturesPerTraderPerDay,
+  const wallet = estimateMonthlyCost(walletVendor, {
+    maus: traders,
+    signaturesPerUserPerDay: signaturesPerTraderPerDay,
   });
   lines.push({
     name: "wallets",
     usdPerMonth: wallet.usdPerMonth,
     basis: "published",
-    detail: profile.walletVendor + " at " + wallet.signatures + " signatures/month",
+    detail: walletVendor + " at " + wallet.signatures + " signatures/month",
   });
 
   lines.push({

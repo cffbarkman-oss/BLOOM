@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/alerts",
   "path": "packages/alerts",
-  "tests": 136,
+  "tests": 147,
   "readmeRow": "| [@bark/alerts](packages/alerts) | Alert rules over the event stream: first-touch, value thresholds and throttling. | @bark/compliance, @bark/i18n |",
-  "indexRow": "| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 136 | @bark/compliance, @bark/i18n | - |",
+  "indexRow": "| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 147 | @bark/compliance, @bark/i18n | - |",
   "section": [
     "### @bark/alerts",
     "",
