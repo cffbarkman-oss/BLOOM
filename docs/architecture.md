@@ -297,7 +297,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ### Testing strategy
 
-The current generated source declaration inventory is **5521 tests, no network**.
+The current generated source declaration inventory is **5543 tests, no network**.
 It excludes standalone script tests; use the test runner for actual counts.
 The following original three-tier sketch is historical.
 
