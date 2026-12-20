@@ -80,7 +80,7 @@ checks coverage and required sections for both locations.
 | [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 88 | - | - |
 | [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 132 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
 | [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 130 | @bark/solana | #1, #14 |
-| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 58 | @bark/solana | #1, #15 |
+| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 72 | @bark/solana | #1, #15 |
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 102 | @bark/frontier | - |
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
 | [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 40 | @bark/solana | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 5294 tests.
+**Totals:** 70 packages, 5308 tests.
 
 ## Package READMEs
 
