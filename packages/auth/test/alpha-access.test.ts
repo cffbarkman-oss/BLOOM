@@ -215,6 +215,35 @@ test("T-W2: a reason holding a code is refused; nothing is written", () => {
     { ok: false, reason: "invalid-input" });
 });
 
+test("T-W2: a requestId holding a code or confirmation is refused, live and on replay", () => {
+  const h = harness();
+  openWave(h);
+  const issued = issue(h, "creator");
+  const secret = confirm(h, issued.code);
+  assert.ok(secret.startsWith(ALPHA_CONFIRMATION_PREFIX));
+  for (const pasted of [issued.code, secret, "request-" + secret, issued.code + "-request"]) {
+    writesNothing(h, () => h.store.redeem({ code: issued.code, requestId: pasted, confirmation: secret, agreedNoticeVersion: NOTICE }),
+      { ok: false, reason: "invalid-request" });
+    assert.equal(lastLog(h)?.reason, "invalid-request");
+  }
+  // the refusals burned nothing, so a clean requestId still redeems
+  const clean = requestId();
+  assert.equal(h.store.redeem({ code: issued.code, requestId: clean, confirmation: secret, agreedNoticeVersion: NOTICE }).ok, true);
+  const body = issued.code.slice(ALPHA_INVITE_PREFIX.length);
+  const log = JSON.stringify(h.store.eventLog());
+  assert.equal(log.includes(body) || log.includes(secret), false);
+
+  // a re-hashed redeemed event carrying either secret fails replay
+  for (const pasted of [issued.code, secret]) {
+    const forged = rechain(h.store.eventLog().map(event => event.kind === "redeemed"
+      ? { ...event, data: { ...event.data, requestId: pasted } } as AlphaAccessEvent : structuredClone(event)));
+    const replayed = AlphaAccessStore.fromEvents(forged, h.options);
+    assert.ok(!replayed.ok && replayed.reason === "invalid-event");
+  }
+  const honest = AlphaAccessStore.fromEvents(rechain(h.store.eventLog()), h.options);
+  assert.ok(honest.ok);
+});
+
 // ------------------------------------------------------------------------------------------
 // T-W3: expiry is derived from the clock (W3, W23)
 

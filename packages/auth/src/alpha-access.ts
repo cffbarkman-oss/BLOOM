@@ -727,7 +727,8 @@ export class AlphaAccessStore {
     const invitation = found.invitation;
     const id = invitation.inviteId;
     const { requestId, confirmation, agreedNoticeVersion } = input;
-    if (typeof requestId !== "string" || !REQUEST_ID.test(requestId)
+    // W7: a pasted code or confirmation never becomes a requestId
+    if (typeof requestId !== "string" || !REQUEST_ID.test(requestId) || EMBEDDED_SECRET.test(requestId)
       || (confirmation !== undefined && typeof confirmation !== "string")) {
       return this.answer(now, "redeem", "invalid-request", "invalid-request", id);
     }
@@ -1316,7 +1317,8 @@ function validData(event: AlphaAccessEvent): boolean {
       return invite(["inviteId", "personId", "failures"]) && Number.isSafeInteger(d.failures) && (d.failures as number) >= 1;
     case "redeemed":
       return invite(["inviteId", "personId", "requestId", "confirmationId", "noticeVersion"])
-        && typeof d.requestId === "string" && REQUEST_ID.test(d.requestId) && isId(d.confirmationId) && isNoticeVersion(d.noticeVersion);
+        && typeof d.requestId === "string" && REQUEST_ID.test(d.requestId) && !EMBEDDED_SECRET.test(d.requestId)
+        && isId(d.confirmationId) && isNoticeVersion(d.noticeVersion);
     case "notice-agreed":
       return person(["personId", "noticeVersion"]) && isNoticeVersion(d.noticeVersion);
     case "paused":
