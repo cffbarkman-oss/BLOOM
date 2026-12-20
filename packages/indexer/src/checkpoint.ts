@@ -120,27 +120,56 @@ function digest(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
-function checkShape(checkpoint: IndexerCheckpoint): string | null {
-  if (!isSlot(checkpoint.slot)) return "slot is not a nonnegative safe integer";
-  if (!isSignature(checkpoint.signature)) return "signature is not 1-128 printable ASCII characters";
-  const all = checkpoint.slotSignatures;
-  if (!Array.isArray(all) || all.length === 0) return "slotSignatures is not a nonempty array";
-  for (let i = 0; i < all.length; i += 1) {
-    if (!isSignature(all[i])) return "slotSignatures holds an invalid signature";
-    if (i > 0 && compareText(all[i - 1]!, all[i]!) >= 0) return "slotSignatures is not sorted and unique";
-  }
-  if (!all.includes(checkpoint.signature)) return "slotSignatures does not contain signature";
-  return null;
+/** A well-formed version this module does not handle: a safe integer other than CHECKPOINT_VERSION. */
+function isOtherVersion(version: unknown): boolean {
+  return typeof version === "number" && Number.isSafeInteger(version) && version !== CHECKPOINT_VERSION;
 }
 
-/** Canonical text with a SHA-256 checksum over the fields, so a flipped digit is refused, not resumed. */
+/**
+ * Checks the slot, signature and slotSignatures fields and returns them as a fresh record, or the
+ * reason they are refused. Every field and every slotSignatures element is read exactly once, and
+ * only the array's own elements count, so a hole is refused even when a prototype supplies a value
+ * for it. The returned copy holds exactly the values that passed; encoding hashes and writes that
+ * copy, so a getter, an array `toJSON` or a later mutation of the caller's object cannot put
+ * different signatures into the stored text. The version is the caller's to check first.
+ */
+function checkShape(fields: object): IndexerCheckpoint | string {
+  const { slot, signature, slotSignatures: all } = fields as Record<string, unknown>;
+  if (!isSlot(slot)) return "slot is not a nonnegative safe integer";
+  if (!isSignature(signature)) return "signature is not 1-128 printable ASCII characters";
+  if (!Array.isArray(all)) return "slotSignatures is not a nonempty array";
+  const length = all.length;
+  if (length === 0) return "slotSignatures is not a nonempty array";
+  const copy: string[] = [];
+  for (let i = 0; i < length; i += 1) {
+    if (!Object.hasOwn(all, i)) return "slotSignatures is sparse: index " + i + " is a hole";
+    const value: unknown = all[i];
+    if (!isSignature(value)) return "slotSignatures holds an invalid signature";
+    if (i > 0 && compareText(copy[i - 1]!, value) >= 0) return "slotSignatures is not sorted and unique";
+    copy.push(value);
+  }
+  if (!copy.includes(signature)) return "slotSignatures does not contain signature";
+  return { version: CHECKPOINT_VERSION, slot, signature, slotSignatures: Object.freeze(copy) };
+}
+
+/**
+ * Canonical text with a SHA-256 checksum over the fields, so a flipped digit is refused, not resumed.
+ * A value that is not a checkpoint object (null, a primitive, an array, a function) or a missing or
+ * malformed version is refused as corrupt; a safe-integer version other than CHECKPOINT_VERSION is
+ * refused as unsupported, the same split decodeCheckpoint makes.
+ */
 export function encodeCheckpoint(checkpoint: IndexerCheckpoint): string {
-  if (checkpoint.version !== CHECKPOINT_VERSION) {
+  const refused = (why: string) => new CheckpointError("corrupt", "refusing to write checkpoint: " + why);
+  const value: unknown = checkpoint;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) throw refused("it is not an object");
+  const version = (value as Record<string, unknown>).version;
+  if (isOtherVersion(version)) {
     throw new CheckpointError("unsupported-version", "only checkpoint version " + CHECKPOINT_VERSION + " is written");
   }
-  const problem = checkShape(checkpoint);
-  if (problem !== null) throw new CheckpointError("corrupt", "refusing to write checkpoint: " + problem);
-  const text = body(checkpoint);
+  if (version !== CHECKPOINT_VERSION) throw refused("missing or invalid version");
+  const fields = checkShape(value);
+  if (typeof fields === "string") throw refused(fields);
+  const text = body(fields);
   return text.slice(0, -1) + ",\"sha256\":\"" + digest(text) + "\"}";
 }
 
@@ -157,23 +186,17 @@ export function decodeCheckpoint(text: unknown): IndexerCheckpoint {
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw corrupt("not an object");
   const record = parsed as Record<string, unknown>;
   const version = record.version;
-  if (typeof version === "number" && Number.isSafeInteger(version) && version !== CHECKPOINT_VERSION) {
+  if (isOtherVersion(version)) {
     throw new CheckpointError("unsupported-version", "checkpoint version " + version + " is not readable here");
   }
   if (version !== CHECKPOINT_VERSION) throw corrupt("missing or invalid version");
   const keys = Object.keys(record);
   if (keys.length !== KEYS.length || KEYS.some((key) => !Object.hasOwn(record, key))) throw corrupt("unexpected fields");
-  const checkpoint: IndexerCheckpoint = {
-    version: CHECKPOINT_VERSION,
-    slot: record.slot as number,
-    signature: record.signature as string,
-    slotSignatures: record.slotSignatures as string[],
-  };
-  const problem = checkShape(checkpoint);
-  if (problem !== null) throw corrupt(problem);
+  const checkpoint = checkShape(record);
+  if (typeof checkpoint === "string") throw corrupt(checkpoint);
   if (record.sha256 !== digest(body(checkpoint))) throw corrupt("checksum mismatch");
   if (encodeCheckpoint(checkpoint) !== text) throw corrupt("not in canonical form");
-  return { ...checkpoint, slotSignatures: Object.freeze([...checkpoint.slotSignatures]) };
+  return checkpoint;
 }
 
 /** Loads the cursor to resume from. A corrupt checkpoint throws; it is never treated as "start". */
