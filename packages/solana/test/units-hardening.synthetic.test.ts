@@ -26,14 +26,14 @@ const amountError = (message: RegExp) => (error: unknown): boolean => {
   return true;
 };
 
-const DECIMALS = /^Decimals must be an integer from 0 to 255$/;
+const DECIMALS = /^Decimals must be an integer from 0 to 1024$/;
 const BASE_UNITS = /^Amount must be a bigint in base units$/;
 const HUGE = 10n ** 400n;
 
 /** Decimals values that must be refused before any padding or power is built. */
 const BAD_DECIMALS: unknown[] = [
   -1, -255, 1.5, 0.1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY,
-  256, 1_000, 1e9, 2 ** 31, 2 ** 53, Number.MAX_VALUE,
+  1_025, 4_096, 1e9, 2 ** 31, 2 ** 53, Number.MAX_VALUE,
   "6", "", 6n, null, undefined, true, {}, [6], Symbol("decimals"),
 ];
 
@@ -54,7 +54,7 @@ describe("parseAmount refuses malformed input with AmountError", () => {
     }
   });
 
-  test("decimals outside 0..255 or not a safe integer are refused", () => {
+  test("decimals outside 0..1024 or not a safe integer are refused", () => {
     for (const decimals of BAD_DECIMALS) {
       assert.throws(() => parseAmount("1", bad(decimals)), amountError(DECIMALS));
       // The decimals check runs first, so a wrong value type cannot mask it.
@@ -62,15 +62,19 @@ describe("parseAmount refuses malformed input with AmountError", () => {
     }
   });
 
-  test("the decimals boundary is inclusive at 0 and 255", () => {
+  test("the decimals boundary is inclusive at 0 and 1024", () => {
     assert.equal(parseAmount("7", 0), 7n);
     assert.equal(parseAmount("7", -0), 7n);
     assert.equal(parseAmount("1", 36), 10n ** 36n);
     assert.equal(parseAmount("1", 37), 10n ** 37n);
     assert.equal(parseAmount("1", 255), 10n ** 255n);
-    assert.equal(parseAmount("0." + "0".repeat(254) + "1", 255), 1n);
-    assert.equal(parseAmount("-0." + "0".repeat(254) + "1", 255), -1n);
-    assert.throws(() => parseAmount("0." + "0".repeat(255) + "1", 255), amountError(/more than 255 decimal places/));
+    assert.equal(parseAmount("1", 256), 10n ** 256n);
+    assert.equal(parseAmount("1", 425), 10n ** 425n);
+    assert.equal(parseAmount("1", 1_024), 10n ** 1_024n);
+    assert.equal(parseAmount("0." + "0".repeat(1_023) + "1", 1_024), 1n);
+    assert.equal(parseAmount("-0." + "0".repeat(1_023) + "1", 1_024), -1n);
+    assert.throws(() => parseAmount("0." + "0".repeat(1_024) + "1", 1_024), amountError(/more than 1024 decimal places/));
+    assert.throws(() => parseAmount("1", 1_025), amountError(DECIMALS));
   });
 
   test("valid strings keep their exact base-unit value", () => {
@@ -99,7 +103,7 @@ describe("formatAmount and toNumber refuse malformed input", () => {
     }
   });
 
-  test("decimals outside 0..255 or not a safe integer are refused", () => {
+  test("decimals outside 0..1024 or not a safe integer are refused", () => {
     for (const decimals of BAD_DECIMALS) {
       assert.throws(() => formatAmount(100n, bad(decimals)), amountError(DECIMALS));
       assert.throws(() => formatAmount(100n, bad(decimals), { trim: false }), amountError(DECIMALS));
@@ -126,13 +130,22 @@ describe("formatAmount and toNumber refuse malformed input", () => {
     assert.equal(formatAmount(1n, 255), "0." + "0".repeat(254) + "1");
     assert.equal(formatAmount(10n ** 255n, 255), "1");
     assert.equal(formatAmount(-(10n ** 255n), 255, { trim: false }), "-1." + "0".repeat(255));
-    // @bark/market prints candle prices with up to 157 fractional digits.
+    assert.equal(formatAmount(1n, 1_024), "0." + "0".repeat(1_023) + "1");
+    assert.equal(formatAmount(10n ** 1_024n, 1_024), "1");
+    assert.equal(formatAmount(-(10n ** 1_024n), 1_024, { trim: false }), "-1." + "0".repeat(1_024));
+    // @bark/market prints terminating candle prices with up to 425 digits and recurring ones with up to 157.
+    // A base size of 2^425 is the worst terminating case.
+    const marketPrice = formatAmount(5n ** 425n, 425);
+    assert.equal(marketPrice, "0." + (5n ** 425n).toString().padStart(425, "0"));
+    assert.equal(marketPrice.length, 427);
+    assert.equal(parseAmount(marketPrice, 425), 5n ** 425n);
     assert.equal(formatAmount(3n, 157), "0." + "0".repeat(156) + "3");
   });
 
-  test("format and parse round-trip at every decimals value", () => {
+  test("format and parse round-trip at every u8 decimals value, at 425 and at 1024", () => {
     const amounts = [0n, 1n, -1n, 9_007_199_254_740_993n, -(10n ** 300n) - 7n];
-    for (let decimals = 0; decimals <= 255; decimals += 1) {
+    const decimalsValues = [...Array.from({ length: 256 }, (_, index) => index), 425, 1_024];
+    for (const decimals of decimalsValues) {
       for (const amount of amounts) {
         for (const trim of [true, false]) {
           assert.equal(parseAmount(formatAmount(amount, decimals, { trim }), decimals), amount);
@@ -141,13 +154,14 @@ describe("formatAmount and toNumber refuse malformed input", () => {
     }
   });
 
-  test("toNumber stays a finite display number up to 255 decimals", () => {
+  test("toNumber gives a finite display number for safe amounts up to 1024 decimals", () => {
     assert.equal(toNumber(1_500_000n, 6), 1.5);
     assert.equal(toNumber(-25n, 1), -2.5);
     assert.equal(toNumber(42n, 0), 42);
     assert.equal(toNumber(42n, -0), 42);
     const tiny = toNumber(1n, 255);
     assert.ok(Number.isFinite(tiny) && tiny > 0 && tiny < 1e-254, "got " + tiny);
+    assert.equal(toNumber(9_007_199_254_740_991n, 1_024), 0);
   });
 });
 

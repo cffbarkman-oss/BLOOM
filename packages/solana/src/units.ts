@@ -14,16 +14,18 @@ export class AmountError extends Error {
 }
 
 /**
- * Largest `decimals` value the amount helpers accept. SPL Token keeps mint
- * decimals in a u8, so 255 covers every mint and matches the bound in
- * `quoteDenomination`. The cap stops a hostile value from building a huge
- * padding string or power of ten. It is wider than any real mint on purpose:
+ * Largest `decimals` value the amount helpers accept. The cap stops a hostile
+ * value such as 1e9 from building a huge padding string or power of ten. It
+ * is far wider than any mint (SPL Token keeps decimals in a u8) on purpose:
  * `@bark/market` reuses `formatAmount` as a fixed-point printer for candle
- * prices and passes up to 157 fractional digits.
+ * prices. A terminating price takes as many digits as the larger count of 2s
+ * or 5s in its reduced base size, and market allows base sizes up to
+ * 10^128 - 1, so a base size of 2^425 needs 425 digits. A recurring price
+ * needs at most 157. 1,024 leaves room above both.
  */
-const MAX_DECIMALS = 255;
+const MAX_DECIMALS = 1_024;
 
-/** Throws AmountError unless `decimals` is a safe integer in 0..255. */
+/** Throws AmountError unless `decimals` is a safe integer in 0..MAX_DECIMALS. */
 function assertDecimals(decimals: unknown): asserts decimals is number {
   if (typeof decimals !== "number" || !Number.isSafeInteger(decimals) || decimals < 0 || decimals > MAX_DECIMALS) {
     throw new AmountError("Decimals must be an integer from 0 to " + MAX_DECIMALS);
