@@ -8,7 +8,8 @@
  * microtasks queued so far run. A stop or a write that needs more than that is not "prompt".
  *
  * The store is a real FileEventStore in a fresh temporary directory, reopened where a test
- * claims something was, or was not, persisted.
+ * claims something was, or was not, persisted. Each test has a 5 s timeout, so a hung loop
+ * fails its own test rather than hanging the run.
  */
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -23,8 +24,6 @@ import { startScheduler, type SchedulerHandle, type SchedulerOptions, type Sched
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const START = 1_700_000_000_000;
-/** A hung loop fails its own test here instead of hanging the whole run. */
-const BOUNDED = { timeout: 5_000 };
 
 function tx(signature: string, slot = 1): RpcTransaction {
   return {
@@ -159,7 +158,7 @@ const row = (status: SchedulerStatus) =>
 
 describe("startScheduler concurrency contract", () => {
   describe("stop()", () => {
-    test("aborts the in-flight fetch signal once and resolves without a failure", BOUNDED, async (t) => {
+    test("aborts the in-flight fetch signal once and resolves without a failure", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       let signal: AbortSignal | undefined;
       let fetches = 0;
@@ -200,7 +199,7 @@ describe("startScheduler concurrency contract", () => {
       assert.equal(fetches, 1, "and starts no new fetch");
     });
 
-    test("concurrent stop() calls all wait for the one in-flight batch and settle together", BOUNDED, async (t) => {
+    test("concurrent stop() calls all wait for the one in-flight batch and settle together", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       const batch = deferred<RpcTransaction[]>();
       let fetches = 0;
@@ -241,7 +240,7 @@ describe("startScheduler concurrency contract", () => {
       assert.deepEqual(reopened.historyStatus().unknownIntervals, [], "the pending marker was cleared");
     });
 
-    test("a deadline given to any concurrent stop() binds them all", BOUNDED, async (t) => {
+    test("a deadline given to any concurrent stop() binds them all", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       const batch = deferred<RpcTransaction[]>();
       let fetchSignal: AbortSignal | undefined;
@@ -277,7 +276,7 @@ describe("startScheduler concurrency contract", () => {
       assert.deepEqual(reopened.historyStatus().unknownIntervals, [], "not even the pending marker");
     });
 
-    test("an already-aborted deadline returns promptly from a backoff sleep", BOUNDED, async (t) => {
+    test("an already-aborted deadline returns promptly from a backoff sleep", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       let fetches = 0;
       const handle = r.start({
@@ -300,7 +299,7 @@ describe("startScheduler concurrency contract", () => {
       assert.deepEqual(row(handle.status()), [0, 1, 1, 2_000, "EIO"]);
     });
 
-    test("an already-aborted deadline returns promptly from a cooperative fetch and records no gap", BOUNDED, async (t) => {
+    test("an already-aborted deadline returns promptly from a cooperative fetch and records no gap", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       let fetches = 0;
       const handle = r.start({
@@ -321,7 +320,7 @@ describe("startScheduler concurrency contract", () => {
       assert.equal(new FileEventStore(r.file).historyStatus().unknownExtent, false);
     });
 
-    test("stop() called from inside onError ends recovery without a deadlock", BOUNDED, async (t) => {
+    test("stop() called from inside onError ends recovery without a deadlock", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       let fetches = 0;
       let stopping: Promise<void> | undefined;
@@ -342,7 +341,7 @@ describe("startScheduler concurrency contract", () => {
       assert.deepEqual(row(status), [0, 1, 1, 2_000, "EIO"]);
     });
 
-    test("stop() called from inside the fetcher still persists the batch that it delivers", BOUNDED, async (t) => {
+    test("stop() called from inside the fetcher still persists the batch that it delivers", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       let fetches = 0;
       let abortedInside: boolean | undefined;
@@ -368,7 +367,7 @@ describe("startScheduler concurrency contract", () => {
   });
 
   describe("backoff", () => {
-    test("doubles from the interval to the default 30 s ceiling and counts each failure", BOUNDED, async (t) => {
+    test("doubles from the interval to the default 30 s ceiling and counts each failure", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       const handle = r.start({ fetchBatch: async () => { throw providerDown(); } });
       await drive(r, 7);
@@ -389,7 +388,7 @@ describe("startScheduler concurrency contract", () => {
       await handle.stop();
     });
 
-    test("a ceiling equal to the interval holds the delay constant", BOUNDED, async (t) => {
+    test("a ceiling equal to the interval holds the delay constant", { timeout: 5_000 }, async (t) => {
       // Above 30 s the default ceiling is the interval itself, so a failure never polls sooner.
       const long = rig(t);
       const slow = long.start({ intervalMs: 45_000, fetchBatch: async () => { throw providerDown(); } });
@@ -407,7 +406,7 @@ describe("startScheduler concurrency contract", () => {
       await flat.stop();
     });
 
-    test("resets to the interval after a success and keeps runs and failures exact", BOUNDED, async (t) => {
+    test("resets to the interval after a success and keeps runs and failures exact", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       const script = "FFSFFFFSS";
       let attempt = 0;
@@ -441,7 +440,7 @@ describe("startScheduler concurrency contract", () => {
       await handle.stop();
     });
 
-    test("a failure count past the float range stays at the ceiling, then one success resets it", BOUNDED, async (t) => {
+    test("a failure count past the float range stays at the ceiling, then one success resets it", { timeout: 5_000 }, async (t) => {
       // 2 ** 1100 is Infinity. The delay must stay at the finite ceiling and never become NaN or 0.
       const outage = 1_100;
       const r = rig(t);
@@ -486,7 +485,7 @@ describe("startScheduler concurrency contract", () => {
   });
 
   describe("freshness", () => {
-    test("lastSuccessAt marks the finished write, and a hung fetch turns stale past the window", BOUNDED, async (t) => {
+    test("lastSuccessAt marks the finished write, and a hung fetch turns stale past the window", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       const hung = deferred<RpcTransaction[]>();
       let fetches = 0;
@@ -524,7 +523,7 @@ describe("startScheduler concurrency contract", () => {
       assert.equal(isStale(pastWindow, r.clock.now), true, "one millisecond past the window is stale");
     });
 
-    test("failures never refresh lastSuccessAt and the window stays fixed as backoff outgrows it", BOUNDED, async (t) => {
+    test("failures never refresh lastSuccessAt and the window stays fixed as backoff outgrows it", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       let fetches = 0;
       const handle = r.start({
@@ -551,7 +550,7 @@ describe("startScheduler concurrency contract", () => {
       ["rejects", async () => { throw new Error("observer unavailable"); }],
     ];
     for (const [label, observer] of observers) {
-      test("an observer that " + label + " interrupts neither backoff nor recovery", BOUNDED, async (t) => {
+      test("an observer that " + label + " interrupts neither backoff nor recovery", { timeout: 5_000 }, async (t) => {
         const r = rig(t);
         let attempt = 0;
         let calls = 0;
@@ -579,7 +578,7 @@ describe("startScheduler concurrency contract", () => {
       });
     }
 
-    test("receives a fixed diagnostic, never the provider's exception, text or getters", BOUNDED, async (t) => {
+    test("receives a fixed diagnostic, never the provider's exception, text or getters", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       let getterReads = 0;
       const withGetter = new Error(RAW);
@@ -627,7 +626,7 @@ describe("startScheduler concurrency contract", () => {
   });
 
   describe("batches", () => {
-    test("never overlap, even with a zero-delay sleep and two stop() calls racing a fetch", BOUNDED, async (t) => {
+    test("never overlap, even with a zero-delay sleep and two stop() calls racing a fetch", { timeout: 5_000 }, async (t) => {
       const r = rig(t);
       const total = 21;
       const gates: Array<ReturnType<typeof deferred<RpcTransaction[]>>> = [];
