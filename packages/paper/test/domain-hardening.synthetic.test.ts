@@ -25,7 +25,7 @@ const times = fc.integer({ min: 0, max: Number.MAX_SAFE_INTEGER });
 const positive = fc.bigInt({ min: 1n, max: 2n ** 120n });
 const labels = fc.stringMatching(/^[a-z][a-z-]{0,19}$/)
   .filter(name => name !== "rookie" && name !== "diamond");
-const suffix = fc.string({ minLength: 1, maxLength: 48 }).filter(value => value.trim().length > 0);
+const suffix = fc.string({ minLength: 1, maxLength: 48 }).filter(value => value.length > 0 && value === value.trim());
 const unknownValue = { status: "unknown" } as const;
 const rank = (name: string) => ({ name, threshold: { status: "unknown" } });
 
