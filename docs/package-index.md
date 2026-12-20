@@ -78,7 +78,7 @@ checks coverage and required sections for both locations.
 | [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 89 | @bark/frontier | - |
 | [@bark/pnl](../packages/pnl/README.md) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 79 | - | #17 |
 | [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 88 | - | - |
-| [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 132 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
+| [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 136 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
 | [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 130 | @bark/solana | #1, #14 |
 | [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 72 | @bark/solana | #1, #15 |
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 102 | @bark/frontier | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 5339 tests.
+**Totals:** 70 packages, 5343 tests.
 
 ## Package READMEs
 
