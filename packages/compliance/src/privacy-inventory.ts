@@ -8,6 +8,7 @@ export const PRIVACY_STORES = [
   { id: "api-quota", retentionKey: "retention.api-quota.seconds", disposition: "purge" },
   { id: "auth-keys", retentionKey: "retention.auth-keys.seconds", disposition: "review-required" },
   { id: "auth-bindings", retentionKey: "retention.auth-bindings.seconds", disposition: "review-required" },
+  { id: "alpha-access", retentionKey: "retention.alpha-access.seconds", disposition: "review-required" },
   { id: "cli-cache", retentionKey: "retention.cli-cache.seconds", disposition: "purge" },
   { id: "community-content", retentionKey: "retention.community-content.seconds", disposition: "purge" },
   { id: "community-preferences", retentionKey: "retention.community-preferences.seconds", disposition: "purge" },
