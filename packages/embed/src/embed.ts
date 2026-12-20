@@ -240,15 +240,73 @@ export function embedRenderState(result: EmbedResult): EmbedRenderState {
   return result.ok === true ? { state: "ready" } : { state: "unavailable", message: "Widget unavailable" };
 }
 
-/** Builds the iframe URL a partner embeds, signature included. */
+/** A host is a dot-separated run of letters, digits and hyphens, or a bracketed IPv6 literal. */
+const BASE_HOST = /^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])$/;
+
+/**
+ * The origin part of an embed URL.
+ * `base` must already be a serialized https origin, optionally followed by one "/".
+ * Anything else is refused, never repaired:
+ * no other scheme, userinfo, path, query, fragment, whitespace or control character,
+ * and no implicit canonicalization such as an upper-case host,
+ * an explicit ":443" or a Unicode host (pass its xn-- form).
+ * Error messages never repeat the input, which could carry a credential.
+ */
+function httpsOriginBase(base: unknown): string {
+  if (typeof base !== "string") throw new TypeError("embed base must be a string");
+  const origin = base.endsWith("/") ? base.slice(0, -1) : base;
+  let parsed: URL;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    throw new RangeError("embed base must be an https origin");
+  }
+  if (parsed.protocol !== "https:" || parsed.origin !== origin || !BASE_HOST.test(parsed.hostname)) {
+    throw new RangeError("embed base must be an https origin");
+  }
+  return origin;
+}
+
+/**
+ * The fields embedUrl signs, read once from a plain data record,
+ * so the signature and the URL always describe the same values.
+ * A field of the wrong type throws TypeError.
+ * A value that verifyEmbed would refuse throws RangeError.
+ * Messages name the field but never repeat its value.
+ */
+function signableRequest(request: unknown): Omit<EmbedRequest, "signature" | "origin"> {
+  if (!isRecord(request)) throw new TypeError("embed request must be a plain data record");
+  const partnerId = ownValue(request, "partnerId");
+  const mint = ownValue(request, "mint");
+  const theme = ownValue(request, "theme");
+  const expiresAt = ownValue(request, "expiresAt");
+  if (typeof partnerId !== "string") throw new TypeError("embed partnerId must be a string");
+  if (!isNonblankString(partnerId)) throw new RangeError("embed partnerId must not be blank");
+  if (typeof mint !== "string") throw new TypeError("embed mint must be a string");
+  if (!BASE58.test(mint)) throw new RangeError("embed mint must be 32 to 44 base58 characters");
+  if (typeof theme !== "string") throw new TypeError("embed theme must be a string");
+  if (theme !== "light" && theme !== "dark") throw new RangeError("embed theme must be light or dark");
+  if (typeof expiresAt !== "number") throw new TypeError("embed expiresAt must be a number");
+  if (!isUnixSecond(expiresAt)) throw new RangeError("embed expiresAt must be a nonnegative safe integer");
+  return { partnerId, mint, theme, expiresAt };
+}
+
+/**
+ * Builds the iframe URL a partner embeds, signature included.
+ * Both checks run before signing. `base` must be an https origin (see httpsOriginBase).
+ * The request must have the shape that verifyEmbed accepts,
+ * so the issuer never signs a URL that the verifier refuses on shape alone.
+ */
 export function embedUrl(base: string, request: Omit<EmbedRequest, "signature" | "origin">, secret: string): string {
-  const signature = signEmbed(request, secret);
+  const origin = httpsOriginBase(base);
+  const fields = signableRequest(request);
+  const signature = signEmbed(fields, secret);
   const params = new URLSearchParams({
-    partner: request.partnerId,
-    mint: request.mint,
-    theme: request.theme,
-    exp: String(request.expiresAt),
+    partner: fields.partnerId,
+    mint: fields.mint,
+    theme: fields.theme,
+    exp: String(fields.expiresAt),
     sig: signature,
   });
-  return base.replace(/\/$/, "") + "/embed?" + params.toString();
+  return origin + "/embed?" + params.toString();
 }

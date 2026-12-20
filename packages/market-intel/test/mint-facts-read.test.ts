@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { RpcError, SolanaRpc } from "@bark/solana";
+import { encodeBase58, ReadTransportError, RpcError, RpcTransportError, SolanaRpc } from "@bark/solana";
 import {
   assessAuthorityFlags,
   type AuthorityFacts,
@@ -10,6 +10,7 @@ import {
   type FactSource,
   type SourcedAuthorityFacts,
 } from "../src/authority-flags.js";
+import * as marketIntel from "../src/index.js";
 import { readMintFacts, type MintFactsReadOptions } from "../src/mint-facts-read.js";
 
 /*
@@ -24,6 +25,7 @@ import { readMintFacts, type MintFactsReadOptions } from "../src/mint-facts-read
 
 const DEVNET = "https://api.devnet.solana.com";
 const MAINNET = "https://api.mainnet-beta.solana.com";
+const LOOPBACK = "http://127.0.0.1:8899";
 const CLOCK_SYSVAR = "SysvarC1ock11111111111111111111111111111111";
 const SYSVAR_OWNER = "Sysvar1111111111111111111111111111111111111";
 const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -31,6 +33,13 @@ const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 const SYSTEM_PROGRAM = "11111111111111111111111111111111";
 const AT = 1_797_524_800; // 2026-12-17T16:26:40.000Z
 const AT_TEXT = "2026-12-17T16:26:40.000Z";
+
+/** The public clusters' genesis hashes, as `getGenesisHash` answers them. */
+const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const TESTNET_GENESIS = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
+/** Synthetic: the genesis hash of a fresh local validator, which matches no public cluster. */
+const LOCAL_GENESIS = encodeBase58(Uint8Array.from({ length: 32 }, (_, index) => index + 1));
 
 interface Recorded {
   address: string;
@@ -172,6 +181,55 @@ function replay(answer: string | (() => Promise<Response>), endpoint = DEVNET): 
   return { rpc, sent };
 }
 
+const GENESIS_READ: Sent = { method: "getGenesisHash", params: [] };
+
+/**
+ * A loopback client. The accounts replay `answer` through a real SolanaRpc. A scripted `genesis` answers
+ * the genesis read, so the reader's own check sees replies that SolanaRpc's shape check would refuse first.
+ * Both requests land in `sent`, in order.
+ */
+function loopback(genesis: () => Promise<unknown>, answer = result(NATIVE), endpoint = LOOPBACK): {
+  rpc: MintFactsReadOptions["rpc"];
+  sent: Sent[];
+} {
+  const { rpc: client, sent } = replay(answer, endpoint);
+  const rpc = {
+    host: client.host,
+    getMultipleAccountsAt: client.getMultipleAccountsAt.bind(client),
+    getGenesisHash: async (): Promise<string> => {
+      sent.push(GENESIS_READ);
+      return (await genesis()) as string;
+    },
+  };
+  return { rpc, sent };
+}
+
+/**
+ * A real SolanaRpc on a loopback endpoint. Its own getGenesisHash request is answered with `genesis`
+ * (a JSON result, or a whole HTTP reply), and every other request with `answer`.
+ */
+function nodeLoopback(genesis: string | (() => Promise<Response>), answer = result(NATIVE)): { rpc: SolanaRpc; sent: Sent[] } {
+  const sent: Sent[] = [];
+  const rpc = new SolanaRpc({
+    endpoint: LOOPBACK,
+    maxRetries: 0,
+    fetch: async (_input, init) => {
+      const body = JSON.parse(String(init?.body)) as { id: number; method: string; params: unknown[] };
+      sent.push({ method: body.method, params: body.params });
+      const reply = body.method === "getGenesisHash" ? genesis : answer;
+      if (typeof reply !== "string") return reply();
+      return new Response(`{"jsonrpc":"2.0","id":${body.id},"result":${reply}}`);
+    },
+  });
+  return { rpc, sent };
+}
+
+/** A loopback client that has the accounts read and no genesis read. */
+function noGenesisRead(endpoint: string): { rpc: MintFactsReadOptions["rpc"]; sent: Sent[] } {
+  const { rpc: client, sent } = replay(result(NATIVE), endpoint);
+  return { rpc: { host: client.host, getMultipleAccountsAt: client.getMultipleAccountsAt.bind(client) }, sent };
+}
+
 function options(rpc: MintFactsReadOptions["rpc"], extra: Partial<MintFactsReadOptions> = {}): MintFactsReadOptions {
   return { rpc, commitment: "finalized", env: {}, now: () => AT * 1000, ...extra };
 }
@@ -256,7 +314,8 @@ function every(fact: Fact<never>): AuthorityFacts {
   };
 }
 
-function barkRead(slot: number, source = "Solana devnet RPC", commitment: "confirmed" | "finalized" = "finalized"): FactSource {
+/** Bark's read source; slot null when the read observed nothing. */
+function barkRead(slot: number | null, source = "Solana devnet RPC", commitment: "confirmed" | "finalized" = "finalized"): FactSource {
   return { kind: "bark-read", source, observedAt: AT, slot, commitment };
 }
 
@@ -284,6 +343,14 @@ function flag(facts: SourcedAuthorityFacts, id: AuthorityFlagId): AuthorityFlag 
 function scope(slot: number, source = "Solana devnet RPC"): string {
   return "Bark read via " + source + " at slot " + slot + " (finalized, " + AT_TEXT + ")";
 }
+
+/** The scope of a read that observed nothing names no slot. */
+function unansweredScope(source: string): string {
+  return "Bark read via " + source + " (finalized, " + AT_TEXT + ")";
+}
+
+const MAINNET_OFF = { status: "unavailable", reason: "mainnet-read-off" } as const;
+const SOURCE_ERROR = { status: "unavailable", reason: "source-error" } as const;
 
 /** A transfer-fee rate as the flag text writes it. */
 function rate(basisPoints: number, cap: string): string {
@@ -452,7 +519,7 @@ test("transport, HTTP, JSON-RPC and malformed-reply failures are source errors",
     assert.equal(sent.length, 1, name);
     assert.deepEqual(facts, {
       mint: NATIVE.address,
-      source: barkRead(0),
+      source: barkRead(null),
       facts: every({ status: "unavailable", reason: "source-error" }),
     }, name);
     const reading = flag(facts, "mint-authority");
@@ -475,7 +542,7 @@ test("a Clock or size that contradicts the reply makes it a source error", async
     ["mint size contradicts its bytes", result(NATIVE, { mint: mintJson(NATIVE, { space: 81 }) })],
   ];
   for (const [name, answer] of contradictions) {
-    assert.deepEqual(await readReplayed(NATIVE.address, answer), { mint: NATIVE.address, source: barkRead(0), facts: sourceError }, name);
+    assert.deepEqual(await readReplayed(NATIVE.address, answer), { mint: NATIVE.address, source: barkRead(null), facts: sourceError }, name);
   }
   // Without a reported size the bytes are taken as they are.
   const unsized = await readReplayed(NATIVE.address, result(NATIVE, { mint: mintJson(NATIVE, { space: null }), clock: clockJson(NATIVE.clockHex, { space: null }) }));
@@ -530,7 +597,7 @@ test("mainnet endpoints are read only with BARK_MAINNET_READ exactly 1", async (
       assert.equal(sent.length, 0, endpoint + " " + JSON.stringify(env));
       assert.deepEqual(facts, {
         mint: NATIVE.address,
-        source: barkRead(0, label),
+        source: barkRead(null, label),
         facts: every({ status: "unavailable", reason: "mainnet-read-off" }),
       });
     }
@@ -543,11 +610,8 @@ test("mainnet endpoints are read only with BARK_MAINNET_READ exactly 1", async (
   const offFlag = flag(await readMintFacts(NATIVE.address, options(replay(result(NATIVE), MAINNET).rpc)), "freeze-authority");
   assert.equal(offFlag.text, "Unavailable: mainnet reads are off.");
 
-  // Loopback and the official devnet hosts need no opt-in.
+  // The official devnet hosts need no opt-in. A loopback host needs a genesis check first (tests below).
   const open: Array<[string, string]> = [
-    ["http://127.0.0.1:8899", "Solana localnet RPC"],
-    ["http://localhost:8899", "Solana localnet RPC"],
-    ["http://[::1]:8899", "Solana localnet RPC"],
     [DEVNET, "Solana devnet RPC"],
     ["https://devnet.helius-rpc.com/", "Solana devnet RPC"],
   ];
@@ -557,6 +621,223 @@ test("mainnet endpoints are read only with BARK_MAINNET_READ exactly 1", async (
     assert.equal(sent.length, 1, endpoint);
     assert.deepEqual(facts.source, barkRead(NATIVE.slot, label));
   }
+});
+
+test("a loopback host is localnet only when its genesis hash names no public cluster", async () => {
+  const accountsRead: Sent = {
+    method: "getMultipleAccounts",
+    params: [[NATIVE.address, CLOCK_SYSVAR], { encoding: "base64", commitment: "finalized" }],
+  };
+  // A fresh local validator needs no opt-in: its genesis hash is read first, and then the accounts.
+  for (const endpoint of [LOOPBACK, "http://localhost:8899", "http://[::1]:8899", "http://127.0.0.1"]) {
+    const { rpc, sent } = loopback(async () => LOCAL_GENESIS, result(NATIVE), endpoint);
+    const facts = await readMintFacts(NATIVE.address, options(rpc));
+    assert.deepEqual(sent, [GENESIS_READ, accountsRead], endpoint);
+    assert.deepEqual(facts.source, barkRead(NATIVE.slot, "Solana localnet RPC"), endpoint);
+    assert.deepEqual(facts.facts.mintAuthority, revoked, endpoint);
+  }
+  const localnet = await readMintFacts(NATIVE.address, options(loopback(async () => LOCAL_GENESIS).rpc));
+  assert.equal(flag(localnet, "mint-authority").text, "Mint authority revoked. " + scope(NATIVE.slot, "Solana localnet RPC") + ".");
+
+  // A tunnel to devnet reads as devnet, still without the opt-in.
+  const devnet = loopback(async () => DEVNET_GENESIS);
+  assert.deepEqual((await readMintFacts(NATIVE.address, options(devnet.rpc))).source, barkRead(NATIVE.slot, "Solana devnet RPC"));
+  assert.deepEqual(devnet.sent, [GENESIS_READ, accountsRead]);
+
+  // A tunnel to mainnet is a mainnet endpoint, and testnet is gated like the testnet host.
+  const gated: Array<[string, string]> = [[MAINNET_GENESIS, "Solana mainnet RPC"], [TESTNET_GENESIS, "Solana RPC"]];
+  const off: Array<Record<string, string | undefined>> = [
+    {}, { BARK_MAINNET_READ: "0" }, { BARK_MAINNET_READ: "true" }, { BARK_MAINNET_READ: " 1" },
+  ];
+  for (const [genesis, label] of gated) {
+    for (const env of off) {
+      const { rpc, sent } = loopback(async () => genesis);
+      const facts = await readMintFacts(NATIVE.address, options(rpc, { env }));
+      // Only the genesis read goes out.
+      assert.deepEqual(sent, [GENESIS_READ], label + " " + JSON.stringify(env));
+      assert.deepEqual(facts, { mint: NATIVE.address, source: barkRead(null, label), facts: every(MAINNET_OFF) }, label);
+    }
+    // With the opt-in it is read, under its own name.
+    const { rpc, sent } = loopback(async () => genesis);
+    const facts = await readMintFacts(NATIVE.address, options(rpc, { env: { BARK_MAINNET_READ: "1" } }));
+    assert.deepEqual(sent, [GENESIS_READ, accountsRead], label);
+    assert.deepEqual(facts.source, barkRead(NATIVE.slot, label));
+    assert.deepEqual(facts.facts.mintAuthority, revoked, label);
+  }
+});
+
+test("an unreadable genesis hash refuses any loopback read", async () => {
+  const unreadable: Array<[string, () => Promise<unknown>]> = [
+    ["method not found", async () => { throw new RpcError("RPC error", LOOPBACK, { code: -32601 }); }],
+    ["dropped socket", async () => { throw new RpcTransportError("transport failure", LOOPBACK); }],
+    ["not JSON", async () => { throw new ReadTransportError("non-JSON response", LOOPBACK); }],
+    ["empty string", async () => ""],
+    ["not base58", async () => "0OIl" + MAINNET_GENESIS.slice(4)],
+    ["31 bytes", async () => encodeBase58(new Uint8Array(31).fill(9))],
+    ["33 bytes", async () => encodeBase58(new Uint8Array(33).fill(9))],
+    ["mainnet genesis and a space", async () => MAINNET_GENESIS + " "],
+    ["mainnet genesis after a leading 1", async () => "1" + MAINNET_GENESIS],
+    ["a number", async () => 7],
+    ["null", async () => null],
+    ["an object", async () => ({ genesis: MAINNET_GENESIS })],
+  ];
+  for (const env of [{}, { BARK_MAINNET_READ: "1" }]) {
+    for (const [name, genesis] of unreadable) {
+      const { rpc, sent } = loopback(genesis);
+      const facts = await readMintFacts(NATIVE.address, options(rpc, { env }));
+      // Nothing more is sent, and the endpoint is not named localnet.
+      assert.deepEqual(sent, [GENESIS_READ], name);
+      assert.deepEqual(facts, { mint: NATIVE.address, source: barkRead(null, "Solana RPC"), facts: every(SOURCE_ERROR) }, name);
+    }
+  }
+  // A fault that is no read failure is thrown, as on the account read.
+  const bug = loopback(async () => { throw new TypeError("genesis bug"); });
+  await assert.rejects(() => readMintFacts(NATIVE.address, options(bug.rpc)), { name: "TypeError", message: "genesis bug" });
+  assert.deepEqual(bug.sent, [GENESIS_READ]);
+  // A client with no genesis read cannot check a loopback endpoint: a caller error, before any request.
+  // A genesis read that is no function counts as none.
+  for (const endpoint of [LOOPBACK, "http://localhost", "http://[::1]:8899"]) {
+    const { rpc, sent } = noGenesisRead(endpoint);
+    const notCallable = { ...rpc, getGenesisHash: MAINNET_GENESIS } as unknown as MintFactsReadOptions["rpc"];
+    for (const client of [rpc, notCallable]) {
+      for (const env of [{}, { BARK_MAINNET_READ: "1" }]) {
+        await assert.rejects(() => readMintFacts(NATIVE.address, options(client, { env })), {
+          name: "TypeError", message: "a loopback endpoint needs rpc.getGenesisHash",
+        }, endpoint);
+      }
+    }
+    assert.equal(sent.length, 0, endpoint);
+  }
+  // The same client still reads a devnet host, which needs no genesis check.
+  const devnetHost = noGenesisRead(DEVNET);
+  assert.deepEqual((await readMintFacts(NATIVE.address, options(devnetHost.rpc))).source, barkRead(NATIVE.slot));
+  assert.equal(devnetHost.sent.length, 1);
+});
+
+test("a real SolanaRpc on a loopback host runs its own genesis read first", async () => {
+  const accountsRead: Sent = {
+    method: "getMultipleAccounts",
+    params: [[NATIVE.address, CLOCK_SYSVAR], { encoding: "base64", commitment: "finalized" }],
+  };
+  const quoted = (text: string): string => JSON.stringify(text);
+  // A plain SolanaRpc sends its own genesis read, then the accounts read.
+  const local = nodeLoopback(quoted(LOCAL_GENESIS));
+  const localnet = await readMintFacts(NATIVE.address, options(local.rpc));
+  assert.deepEqual(local.sent, [GENESIS_READ, accountsRead]);
+  assert.deepEqual(localnet.source, barkRead(NATIVE.slot, "Solana localnet RPC"));
+  assert.deepEqual(localnet.facts.mintAuthority, revoked);
+  assert.deepEqual(localnet.facts.freezeAuthority, revoked);
+
+  // A tunnel to devnet reads as devnet; a tunnel to mainnet or testnet waits for the opt-in.
+  const devnet = nodeLoopback(quoted(DEVNET_GENESIS));
+  assert.deepEqual((await readMintFacts(NATIVE.address, options(devnet.rpc))).source, barkRead(NATIVE.slot));
+  assert.deepEqual(devnet.sent, [GENESIS_READ, accountsRead]);
+  for (const [genesis, label] of [[MAINNET_GENESIS, "Solana mainnet RPC"], [TESTNET_GENESIS, "Solana RPC"]] as const) {
+    const off = nodeLoopback(quoted(genesis));
+    assert.deepEqual(await readMintFacts(NATIVE.address, options(off.rpc)), {
+      mint: NATIVE.address, source: barkRead(null, label), facts: every(MAINNET_OFF),
+    }, label);
+    assert.deepEqual(off.sent, [GENESIS_READ], label);
+    const on = nodeLoopback(quoted(genesis));
+    const read = await readMintFacts(NATIVE.address, options(on.rpc, { env: { BARK_MAINNET_READ: "1" } }));
+    assert.deepEqual(read.source, barkRead(NATIVE.slot, label));
+    assert.deepEqual(read.facts.mintAuthority, revoked, label);
+    assert.deepEqual(on.sent, [GENESIS_READ, accountsRead], label);
+  }
+
+  // Every failed or malformed genesis reply refuses the read as a source error, opt-in or not.
+  // The genesis read is a fresh client's first request, so its reply id is 1.
+  const failed: Array<[string, string | (() => Promise<Response>)]> = [
+    ["null", "null"],
+    ["a number", "7"],
+    ["empty string", quoted("")],
+    ["an object", JSON.stringify({ genesis: MAINNET_GENESIS })],
+    ["31 bytes", quoted(encodeBase58(new Uint8Array(31).fill(9)))],
+    ["33 bytes", quoted(encodeBase58(new Uint8Array(33).fill(9)))],
+    ["mainnet genesis and a space", quoted(MAINNET_GENESIS + " ")],
+    ["not base58", quoted("0OIl" + MAINNET_GENESIS.slice(4))],
+    ["method not found", async () => new Response(`{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}`)],
+    ["another request's id", async () => new Response(`{"jsonrpc":"2.0","id":2,"result":${quoted(LOCAL_GENESIS)}}`)],
+    ["HTTP 503", async () => new Response("unavailable", { status: 503 })],
+    ["not JSON", async () => new Response("<html>")],
+    ["dropped socket", async () => { throw new TypeError("fetch failed"); }],
+  ];
+  for (const env of [{}, { BARK_MAINNET_READ: "1" }]) {
+    for (const [name, genesis] of failed) {
+      const { rpc, sent } = nodeLoopback(genesis);
+      const facts = await readMintFacts(NATIVE.address, options(rpc, { env }));
+      // Nothing more is sent, and the endpoint is not named localnet.
+      assert.deepEqual(sent, [GENESIS_READ], name);
+      assert.deepEqual(facts, { mint: NATIVE.address, source: barkRead(null, "Solana RPC"), facts: every(SOURCE_ERROR) }, name);
+    }
+  }
+});
+
+test("refused and failed reads print no slot; answered reads print theirs", async () => {
+  const sourceErrorText = "Unavailable: the source could not be reached. Try again later.";
+  const offText = "Unavailable: mainnet reads are off.";
+  const unanswered: Array<[string, () => Promise<SourcedAuthorityFacts>, string, string]> = [
+    ["mainnet host", () => readMintFacts(NATIVE.address, options(replay(result(NATIVE), MAINNET).rpc)), "Solana mainnet RPC", offText],
+    ["loopback, mainnet genesis", () => readMintFacts(NATIVE.address, options(loopback(async () => MAINNET_GENESIS).rpc)), "Solana mainnet RPC", offText],
+    ["loopback, no genesis", () => readMintFacts(NATIVE.address, options(loopback(async () => null).rpc)), "Solana RPC", sourceErrorText],
+    ["dropped socket", () => readMintFacts(NATIVE.address, options(replay(async () => { throw new TypeError("fetch failed"); }).rpc)), "Solana devnet RPC", sourceErrorText],
+    ["Clock names the next slot", () => readReplayed(NATIVE.address, result(NATIVE, {
+      clock: clockJson(clockEdited(NATIVE.clockHex, "slot", BigInt(NATIVE.slot + 1))),
+    })), "Solana devnet RPC", sourceErrorText],
+  ];
+  for (const [name, read, label, text] of unanswered) {
+    const facts = await read();
+    assert.deepEqual(facts.source, barkRead(null, label), name);
+    for (const reading of assessAuthorityFlags(NATIVE.address, [facts]).flags) {
+      const reason = reading.id === "metadata-authority" ? "Unavailable — analysis not integrated" : text;
+      assert.equal(reading.text, reason, name + " " + reading.id);
+      assert.deepEqual(reading.readings.map((entry) => entry.text), [unansweredScope(label) + ": " + reason], name + " " + reading.id);
+    }
+  }
+  // An answered read keeps its slot, even when it found no account there.
+  const noAccount = flag(await readReplayed(NATIVE.address, result(NATIVE, { mint: null })), "mint-authority");
+  assert.deepEqual(noAccount.readings.map((entry) => entry.text), [scope(NATIVE.slot) + ": Not known: the source did not report this."]);
+  const answered = flag(await readReplayed(NATIVE.address, result(NATIVE)), "mint-authority");
+  assert.deepEqual(answered.readings.map((entry) => entry.text), [scope(NATIVE.slot) + ": Mint authority revoked"]);
+});
+
+test("a Bark read without a slot can observe nothing", () => {
+  const unanswered = barkRead(null, "Solana localnet RPC");
+  const failed = every(SOURCE_ERROR);
+  const bark = (facts: AuthorityFacts, source: unknown = unanswered): SourcedAuthorityFacts =>
+    ({ mint: NATIVE.address, source: source as FactSource, facts });
+  // Each covered fact observed in turn is a contract error, and the same fact at a slot is accepted.
+  const observations: Array<[keyof AuthorityFacts, Fact<unknown>]> = [
+    ["mintAuthority", revoked], ["freezeAuthority", heldBy(USDC_FREEZE_AUTHORITY)], ["metadataUpdateAuthority", revoked],
+    ["permanentDelegate", revoked], ["transferFee", seen({ extension: false })], ["transferHook", seen({ extension: false })],
+  ];
+  for (const [field, fact] of observations) {
+    const facts = { ...failed, [field]: fact } as AuthorityFacts;
+    assert.throws(() => assessAuthorityFlags(NATIVE.address, [bark(facts)]), {
+      name: "RangeError", message: "sources[0] is a Bark read with observed facts but no slot",
+    }, field);
+    assert.equal(assessAuthorityFlags(NATIVE.address, [bark(facts, barkRead(NATIVE.slot))]).checks.observedByBarkRead > 0, true, field);
+  }
+  // Only null means no slot: a missing or malformed slot is still refused.
+  for (const slot of [undefined, -1, 0.5, "0", Number.NaN]) {
+    assert.throws(() => assessAuthorityFlags(NATIVE.address, [bark(failed, { ...unanswered, slot })]), {
+      name: "RangeError", message: "sources[0].source.slot must be an integer from 0 to 9007199254740991",
+    }, String(slot));
+  }
+  // With nothing observed it stands beside a provider, whose observation then leads; Bark's reading comes first.
+  const provider: SourcedAuthorityFacts = {
+    mint: NATIVE.address,
+    source: { kind: "provider", source: "Provider A", observedAt: AT },
+    facts: { ...failed, mintAuthority: revoked },
+  };
+  const mint = assessAuthorityFlags(NATIVE.address, [provider, bark(failed)]).flags.find((entry) => entry.id === "mint-authority");
+  assert.ok(mint);
+  assert.equal(mint.status, "observed-false");
+  assert.deepEqual(mint.basis, [provider.source]);
+  assert.deepEqual(mint.readings.map((entry) => entry.text), [
+    unansweredScope("Solana localnet RPC") + ": Unavailable: the source could not be reached. Try again later.",
+    "Provider A (provider view, fetched " + AT_TEXT + "): Mint authority revoked",
+  ]);
 });
 
 test("caller errors throw, and only read failures become facts", async () => {
@@ -605,6 +886,12 @@ test("the read records its commitment and the observation second", async () => {
   assert.deepEqual(sent[0]?.params[1], { encoding: "base64", commitment: "confirmed" });
 });
 
+test("the package index exports the reader and its options", async () => {
+  const viaIndex: marketIntel.MintFactsReadOptions = options(replay(result(NATIVE)).rpc);
+  assert.equal(marketIntel.readMintFacts, readMintFacts);
+  assert.deepEqual((await marketIntel.readMintFacts(NATIVE.address, viaIndex)).source, barkRead(NATIVE.slot));
+});
+
 /** Writes a mark into every object of `value`, nested ones included. */
 function scribble(value: unknown): void {
   if (typeof value !== "object" || value === null) return;
@@ -631,11 +918,17 @@ test("a caller editing returned facts never changes a later read", async () => {
     }],
     ["mainnet read off", () => readMintFacts(NATIVE.address, options(replay(result(NATIVE), MAINNET).rpc)), {
       mint: NATIVE.address,
-      source: barkRead(0, "Solana mainnet RPC"),
+      source: barkRead(null, "Solana mainnet RPC"),
       facts: every({ status: "unavailable", reason: "mainnet-read-off" }),
     }],
     ["source error", () => readReplayed(NATIVE.address, result(NATIVE, { clock: null })), {
-      mint: NATIVE.address, source: barkRead(0), facts: sourceError,
+      mint: NATIVE.address, source: barkRead(null), facts: sourceError,
+    }],
+    ["loopback localnet, no account", () => readMintFacts(NATIVE.address, options(loopback(async () => LOCAL_GENESIS, result(NATIVE, { mint: null })).rpc)), {
+      mint: NATIVE.address, source: barkRead(NATIVE.slot, "Solana localnet RPC"), facts: every(fieldMissing),
+    }],
+    ["loopback, unreadable genesis", () => readMintFacts(NATIVE.address, options(loopback(async () => "").rpc)), {
+      mint: NATIVE.address, source: barkRead(null, "Solana RPC"), facts: sourceError,
     }],
     ["no account", () => readReplayed(NATIVE.address, result(NATIVE, { mint: null })), {
       mint: NATIVE.address, source: barkRead(NATIVE.slot), facts: every(fieldMissing),

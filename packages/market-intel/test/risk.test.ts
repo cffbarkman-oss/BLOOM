@@ -110,8 +110,13 @@ test("rejects invalid numeric risk evidence, including nested metrics and explan
 
 test("preserves valid zero and upper-endpoint risk severities", () => {
   const concentration = analyseConcentration([], 1n);
-  const bundles = detectBundles([]);
-  const dev = buildDevProfile("creator", []);
+  // Observed zeros are examined buys without a bundle and judged launches without a collapse.
+  // Empty buy sets and empty histories add no factor (risk-unknown-inputs.test.ts).
+  const bundles = detectBundles([
+    { wallet: "a", slot: 1, txIndex: 1, tokens: 100n, sol: 1n },
+    { wallet: "b", slot: 500, txIndex: 1, tokens: 100n, sol: 1n },
+  ]);
+  const dev = buildDevProfile("creator", [{ mint: "a", createdAt: 0, peakMarketCap: 100n, currentMarketCap: 90n }]);
   const low = assessRisk({ concentration, bundles, dev, liquidityUsd: 25_000, holderCount: 200, ageMinutes: 60 });
   assert.equal(low.score, 0);
   assert.deepEqual(low.factors.map((factor) => factor.severity), [0, 0, 0, 0, 0, 0]);
