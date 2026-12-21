@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-wallet",
   "path": "packages/frontier-wallet",
-  "tests": 30,
+  "tests": 31,
   "readmeRow": "| [@bark/frontier-wallet](docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance |",
-  "indexRow": "| [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 30 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |",
+  "indexRow": "| [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 31 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |",
   "section": [
     "### @bark/frontier-wallet",
     "",
