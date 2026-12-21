@@ -297,12 +297,29 @@ describe("LaunchLab creator fee vault attribution (read only)", () => {
       unattributedAs(result, "vault-decreased", -74_119n, 74_119n, /^the vault fell by 74119: /);
     });
 
-    test("one trade listed twice, under two ids, is counted twice and so refused", async () => {
+    test("one trade listed twice, under two ids, is unknown", async () => {
       const result = attributeVaultDelta({
         vault: VAULT_A, vaultBefore: await readOf(VAULT_A, 0n, null), vaultAfter: await readOf(VAULT_A, BUY_FEE, null),
         events: [event("a7947ada:0", eventOf(BUY_A)), event("a7947ada:1", eventOf(BUY_A))],
       });
-      unattributedAs(result, "fee-not-in-vault", BUY_FEE, 2n * BUY_FEE, /: 25000 never reached it$/);
+      unknownAs(result, [["duplicate-event", "events[1]"]], BUY_FEE);
+      assert.equal(result.reasons[0].message, "events[1] holds the same bytes as events[0]");
+    });
+
+    test("a retried trade never takes the fee of a missing trade of equal size", async () => {
+      // SYNTHETIC. The vault got 5000 from pool A and another 5000 from pool C. Pool C's event is missing.
+      // Pool A's event comes twice, as two copies under two schemes of id. So the sums agree at 10000.
+      const result = attributeVaultDelta({
+        vault: VAULT_A, vaultBefore: await readOf(VAULT_A, 0n, null), vaultAfter: await readOf(VAULT_A, 10_000n, null),
+        events: [event("sigX:0", syntheticBuy(POOL_A.pool, 5_000n)), event("sigX-retry:0", syntheticBuy(POOL_A.pool, 5_000n))],
+      });
+      unknownAs(result, [["duplicate-event", "events[1]"]], 10_000n);
+      // Two trades of one pool, equal fees and other bytes: still two trades.
+      const twoTrades = attributed(attributeVaultDelta({
+        vault: VAULT_A, vaultBefore: await readOf(VAULT_A, 0n, null), vaultAfter: await readOf(VAULT_A, 10_000n, null),
+        events: [event("sigX:0", syntheticBuy(POOL_A.pool, 5_000n)), event("sigY:0", syntheticBuy(POOL_A.pool, 5_000n, 2_501n))],
+      }));
+      assert.deepEqual(twoTrades.pools.map(pool => [pool.pool, pool.creatorFee, pool.trades.length]), [[POOL_A.pool, 10_000n, 2]]);
     });
 
     test("one unit either way is never attributed", async () => {

@@ -1,3 +1,4 @@
+import { toHex } from "@bark/solana";
 import { LaunchLabClaimReadError, launchLabFeeVaultAddresses } from "./launchlab-claim-read.js";
 import type { LaunchLabClaimRead, LaunchLabClaimReadRequest, LaunchLabFeeVaultAddresses } from "./launchlab-claim-read.js";
 import { decodeLaunchLabTradeEvent } from "./launchlab-trade-event.js";
@@ -18,6 +19,7 @@ import type { LaunchLabTradeEventErrorCode } from "./launchlab-trade-event.js";
  *   - vault: the creator fee vault, a LaunchLabClaimReadRequest of kind creator on the devnet program.
  *   - vaultBefore, vaultAfter: readLaunchLabClaimBalance answers for that vault, at both ends of the window.
  *   - events: every TradeEvent of the window, each as raw bytes with an id unique in the call.
+ *     Equal bytes under two ids are one trade listed twice. The answer is then unknown.
  * decodeLaunchLabTradeEvent (launchlab-trade-event.ts) decodes and balance-checks each event here.
  *
  * Rule, in exact bigint. delta is vaultAfter.amount minus vaultBefore.amount.
@@ -93,6 +95,8 @@ export type LaunchLabAttributionReasonCode =
   | "invalid-event-entry"
   /** Two entries share one id. */
   | "duplicate-event-id"
+  /** Two entries hold the same TradeEvent bytes. Real trades never do, since the reserves move each time. */
+  | "duplicate-event"
   /** The bytes are not a trusted TradeEvent. The code is the decoder's own. */
   | LaunchLabTradeEventErrorCode
   /** The vault fell between the reads. */
@@ -253,6 +257,8 @@ function checkTrades(value: unknown, reasons: LaunchLabAttributionReason[]): Tru
   const given: unknown[] = [...value];
   // id -> position of its first entry. No prototype, so any string is a plain key.
   const firstAt = Object.create(null) as Record<string, number>;
+  // Hex of decoded bytes -> position of their first entry. One trade under two ids would count twice.
+  const firstBytesAt = Object.create(null) as Record<string, number>;
   const trades: TrustedTrade[] = [];
   let trusted = true;
   for (let at = 0; at < given.length; at += 1) {
@@ -281,6 +287,14 @@ function checkTrades(value: unknown, reasons: LaunchLabAttributionReason[]): Tru
       trusted = false;
       continue;
     }
+    // The decoder took these as a Uint8Array of 147 bytes.
+    const hex = toHex(data as Uint8Array);
+    if (Object.hasOwn(firstBytesAt, hex)) {
+      reasons.push(unknownReason("duplicate-event", input, input + " holds the same bytes as events[" + firstBytesAt[hex] + "]"));
+      trusted = false;
+      continue;
+    }
+    firstBytesAt[hex] = at;
     trades.push({ id, pool: decoded.event.pool, creatorFee: decoded.event.creatorFee });
   }
   return trusted ? trades : null;
