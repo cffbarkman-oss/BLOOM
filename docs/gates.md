@@ -26,7 +26,7 @@ See the S127 [handoff](handoff/wave4-127-gate-mutation-tests.md) for the full-su
 ## When to run the full suite
 
 No CI run starts the full suite automatically. CI and `npm run check` run only the default subset
-(3 of the 79 cases), inside `npm test`. Run the full suite at two points:
+(3 of the 80 cases), inside `npm test`. Run the full suite at two points:
 
 - **Before every gate-changing merge**, on the head of the pull request, and again if that head moves.
   A pull request is gate-changing when it changes the gate list in `scripts/check-all.mjs`, a script that a
@@ -124,6 +124,7 @@ A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing
 | commands doc | every CLI command is described, and every --json command is shape-checked or says why not | Drift the generated command reference. | Nonzero exit; actual gate command |
 | review attack surface | the F13 review inventory matches the compiled route registry, statically discovered environment names and source surface index | Drift the generated review-surface inventory. | Nonzero exit; actual gate command |
 | routes doc | the route reference matches the route table, including launchpad and market policies and evidence shapes | Drift the generated route reference. | Nonzero exit; actual gate command |
+| lifecycle doc | the generated launch lifecycle reference matches the compiled @bark/lifecycle states, terminal states and candidate transition table, byte for byte | Rename one compiled transition guard without regenerating the lifecycle reference. | Nonzero exit; actual gate command |
 | OpenAPI contract | OpenAPI and standalone client agree with typed routes and wire shapes; committed breaking changes require a matching changelog entry | Add an unreviewed required query parameter to the read-only health contract and regenerate both artifacts. | Nonzero exit; actual gate command |
 | api-client-drift | the standalone client source exactly matches deterministic generation from the checked-in OpenAPI document | Drift the generated client artifact. | Nonzero exit; actual gate command |
 | api-client-drift selftests | offline generation covers the declared read operation methods and refuses drift | Plant a failing assertion in the client generator selftest suite. | Nonzero exit; actual gate command |
@@ -157,7 +158,7 @@ check. No gate is without a case. What remains open:
    when this was written it was not. The other optional lanes are not affected. Until the `mutations`
    lane can be dispatched, the gate-changing run in the cadence above is a local run and the weekly run
    is the host job named there.
-2. **`validator` (gate 78) has no rejection case.** The gate exits zero when its toolchain is missing,
+2. **`validator` (gate 79) has no rejection case.** The gate exits zero when its toolchain is missing,
    so its case can only show the `SKIPPED` line. Nothing planted makes this gate fail.
 3. **One case per gate.** The manifest check allows exactly one case for each gate, so a gate with several
    rules has only one of them planted here. Among the rules with no case:
@@ -169,7 +170,7 @@ check. No gate is without a case. What remains open:
      unknown pull request.
    - `secret scan` (gate 16): every shape except the one base58 marker, and a finding that is only in
      the branch history.
-   - `verification index` (gate 77): a changed CI workflow. Only a stale generated index is planted.
+   - `verification index` (gate 78): a changed CI workflow. Only a stale generated index is planted.
 
    These rules are tested elsewhere, not by a case in this suite: in the selftest gates that run those
    scripts' own test files and, for the workflow, in `scripts/selftest.mjs`. On 10 Dec 2026 other queue

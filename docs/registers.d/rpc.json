@@ -17,6 +17,7 @@
     "- `@bark/rpc` ([src/index.ts](../packages/rpc/src/index.ts))",
     "  - From [src/fetcher.ts](../packages/rpc/src/fetcher.ts): `FetchLike`, `RpcError`, `RpcFetchBatch`, `RpcFetcher`, `RpcFetcherOptions`, `RpcFetcherStatus`, `RpcHistoryGap`, `RpcTransactionLike`, `SignatureInfo`, `createRpcFetcher`, `getSignaturesForAddress`, `getTransaction`, `readRpc`.",
     "  - From [src/failover.ts](../packages/rpc/src/failover.ts): `FailoverFailure`, `FailoverFailureKind`, `FailoverObservation`, `FailoverRead`, `FailoverReadMethod`, `FailoverReadOptions`, `FailoverReader`, `FailoverReaderOptions`, `FailoverTimers`, `createFailoverReader`.",
+    "  - From [src/failover-summary.ts](../packages/rpc/src/failover-summary.ts): `FailoverEndpointSummary`, `FailoverFlaggedRecord`, `FailoverSlotSummary`, `FailoverSummary`, `summarizeFailoverObservations`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

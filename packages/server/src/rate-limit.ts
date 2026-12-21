@@ -1,4 +1,6 @@
+import { createHmac, randomBytes } from "node:crypto";
 import type { IncomingMessage } from "node:http";
+import { isIPv4, isIPv6 } from "node:net";
 import {
   LIMIT_POLICY_V1, routePolicyKey, TokenBucketService, type BucketDecision, type BucketKey,
   type BucketStore, type RateLimit, type RouteMatch, type AbusePolicy, type AbuseSignalKind,
@@ -14,6 +16,9 @@ const GLOBAL: BucketKey = { route: "<global>", subject: { kind: "global" } };
  * can never spend the share of callers with a verified key or bound principal. */
 const ANONYMOUS_CEILING: BucketKey = { route: "<global>", subject: { kind: "anonymous" } };
 const UNMATCHED = "<unmatched>";
+/** Route key of the CORS preflight bucket. A host may tune its per-peer window as
+ * `ipRoutes["<preflight>"]`, which then needs an `ipHash`. */
+const PREFLIGHT = "<preflight>";
 
 /** A private observation, not a moderation decision or an authority grant. */
 export interface AbuseSignalRecord {
@@ -52,11 +57,35 @@ const asWindow = (policy: RateLimit) => ({ ...policy, refill: "window" as const 
 function configuredIpRoutes(options: RateLimiterOptions): ReadonlyMap<string, RateLimit> {
   const result = new Map<string, RateLimit>();
   for (const [route, policy] of Object.entries(options.ipRoutes ?? LIMIT_POLICY_V1.ipRoutes)) {
-    if (!Object.hasOwn(LIMIT_POLICY_V1.routes, route) || !policy) throw new Error("Invalid IP route policy");
+    if ((route !== PREFLIGHT && !Object.hasOwn(LIMIT_POLICY_V1.routes, route)) || !policy)
+      throw new Error("Invalid IP route policy");
     result.set(route, validLimit(policy));
   }
   if (result.size > 0 && typeof options.ipHash !== "function") throw new Error("IP hash provider required");
   return result;
+}
+
+/** The address the default preflight peer key is made from: IPv4 as is, IPv4-mapped IPv6
+ * as its IPv4 address, any other IPv6 address as its /64 prefix (zone ids dropped). One
+ * client rotating through its /64 is then one peer and one bucket. */
+function preflightPeerAddress(address: string): string {
+  const bare = address.replace(/%.*$/su, "").toLowerCase();
+  if (isIPv4(bare) || !isIPv6(bare)) return bare;
+  let text = bare;
+  const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/u.exec(text);
+  if (dotted) {
+    const [a, b, c, d] = dotted.slice(1).map(Number) as [number, number, number, number];
+    text = text.slice(0, dotted.index) + (a * 256 + b).toString(16) + ":" + (c * 256 + d).toString(16);
+  }
+  const [head = "", tail] = text.split("::");
+  const left = head === "" ? [] : head.split(":");
+  const right = tail === undefined || tail === "" ? [] : tail.split(":");
+  const words = [...left, ...Array<string>(8 - left.length - right.length).fill("0"), ...right]
+    .map(word => Number("0x" + word));
+  const [w0, w1, w2, w3, w4, w5, w6 = 0, w7 = 0] = words;
+  if (w0 === 0 && w1 === 0 && w2 === 0 && w3 === 0 && w4 === 0 && w5 === 0xffff)
+    return [w6 >> 8, w6 & 255, w7 >> 8, w7 & 255].join(".");
+  return words.slice(0, 4).map(word => word.toString(16)).join(":") + "::/64";
 }
 
 function configuredSignals(options: RateLimiterOptions): ReadonlyMap<AbuseSignalKind, AbuseSignalPolicy> {
@@ -123,6 +152,17 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
     } catch { return null; }
   }
 
+  // Preflights always get a per-peer window. Without a host `ipHash`, the peer is an HMAC
+  // of the transport address (IPv6 by /64) under a random key that never leaves this limiter, so the
+  // digest cannot be joined across processes, restarts or other data. Never forwarding headers.
+  const preflightPolicy = asWindow(ipRoutes.get(PREFLIGHT) ?? validLimit(LIMIT_POLICY_V1.preflight));
+  const localPeerKey = hashIp ? null : randomBytes(32);
+  function localPeer(req?: IncomingMessage): IdentifiedSubject | null {
+    const address = req?.socket?.remoteAddress;
+    if (localPeerKey === null || typeof address !== "string" || address.length === 0) return null;
+    return { kind: "ip-hash", id: createHmac("sha256", localPeerKey).update(preflightPeerAddress(address)).digest("hex") };
+  }
+
   return {
     /** The verified callers' process-wide share; consumeRoute spends it after the caller's
      * own buckets admit the request. */
@@ -148,6 +188,20 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
       // Rejected credentials are anonymous here, so they spend only the anonymous share.
       const shared = ceiling("id" in subject ? GLOBAL : ANONYMOUS_CEILING, at);
       // Keep advertised caller quotas unless a process-wide share denies.
+      return shared.allowed ? primary : shared;
+    },
+    /** CORS preflight admission: the peer's own preflight window, then the anonymous
+     * process-wide share. It never spends the unmatched bucket, so junk 404/405 traffic
+     * cannot refuse a preflight. Requests with no peer identity share one peer-sized window. */
+    consumePreflight(at: number, req?: IncomingMessage): BucketDecision {
+      const subject: Subject = { kind: "anonymous" };
+      const hostIp = peer(req);
+      // Abuse observations keep only the host digest, as consumeRoute does.
+      if (req && signals.size > 0) observations.set(req, { route: PREFLIGHT, subject, ip: hostIp });
+      const ip = localPeerKey === null ? hostIp : localPeer(req);
+      const primary = service.consume({ route: PREFLIGHT, subject: ip ?? subject }, preflightPolicy, at);
+      if (!primary.allowed) return primary;
+      const shared = ceiling(ANONYMOUS_CEILING, at);
       return shared.allowed ? primary : shared;
     },
     /** Invoke once for completed HTTP responses; no effect on auth, access or moderation. */

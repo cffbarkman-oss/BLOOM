@@ -353,10 +353,10 @@
     ],
     "area": "decoders",
     "moneyMoving": false,
-    "status": "partial",
+    "status": "fixed",
     "partId": "DEC-014",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:435",
-    "commit": "self"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:465",
+    "commit": "df6a75f"
   },
   {
     "id": "AUD-022",
@@ -874,10 +874,10 @@
     ],
     "area": "crosscutting",
     "moneyMoving": false,
-    "status": "partial",
+    "status": "fixed",
     "partId": "XCT-002",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:437",
-    "commit": "self"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:466",
+    "commit": "5091e03"
   },
   {
     "id": "AUD-054",
@@ -890,10 +890,10 @@
     ],
     "area": "crosscutting",
     "moneyMoving": false,
-    "status": "partial",
+    "status": "fixed",
     "partId": "XCT-003",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:438",
-    "commit": "self"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:467",
+    "commit": "5091e03"
   },
   {
     "id": "AUD-055",
@@ -1054,10 +1054,10 @@
     ],
     "area": "crosscutting",
     "moneyMoving": false,
-    "status": "partial",
+    "status": "fixed",
     "partId": "XCT-016",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:439",
-    "commit": "self"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:468",
+    "commit": "df6a75f"
   },
   {
     "id": "AUD-065",
@@ -1122,10 +1122,10 @@
     ],
     "area": "decoders",
     "moneyMoving": false,
-    "status": "partial",
+    "status": "fixed",
     "partId": "DEC-012",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:446",
-    "commit": "Prompt: wave3-46"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:469",
+    "commit": "a56ed4a"
   },
   {
     "id": "AUD-069",
@@ -1176,8 +1176,8 @@
     "moneyMoving": false,
     "status": "partial",
     "partId": "DEC-021",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:448",
-    "commit": "self"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:470",
+    "commit": "3fb6f6a"
   },
   {
     "id": "AUD-072",
@@ -1863,8 +1863,8 @@
     "moneyMoving": false,
     "status": "partial",
     "partId": "XCT-019",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:449",
-    "commit": "self"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:471",
+    "commit": "248319b"
   },
   {
     "id": "AUD-114",

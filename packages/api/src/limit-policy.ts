@@ -6,8 +6,30 @@
 
 import type { Method, RateLimit } from "./routes.js";
 
-/** The method and declared template, never the raw request target. */
+/** A method token: uppercase ASCII letters only, so it can never hold the key's space separator. */
+const POLICY_METHOD = /^[A-Z]+$/;
+/** Any Unicode whitespace (`\s`), every C0 control and DEL; none may appear in a policy path. */
+const POLICY_PATH_UNSAFE = /[\s\x00-\x1f\x7f]/;
+
+/**
+ * The method and declared template, never the raw request target.
+ *
+ * Fails closed on malformed input instead of coercing it: a non-string is a `TypeError`;
+ * a blank string, a method outside `^[A-Z]+$`, or a path that does not start with `/`
+ * or holds whitespace or an ASCII control character is a `RangeError`. With both
+ * halves free of whitespace the key splits back at its single space, so no two
+ * distinct (method, path) pairs can share a key. Messages never echo the input.
+ */
 export function routePolicyKey(method: Method, path: string): string {
+  if (typeof method !== "string") throw new TypeError("Route policy method must be a string");
+  if (typeof path !== "string") throw new TypeError("Route policy path must be a string");
+  if (method.trim() === "") throw new RangeError("Route policy method must not be blank");
+  if (path.trim() === "") throw new RangeError("Route policy path must not be blank");
+  if (!POLICY_METHOD.test(method)) throw new RangeError("Route policy method must be uppercase ASCII letters");
+  if (!path.startsWith("/")) throw new RangeError("Route policy path must start with \"/\"");
+  if (POLICY_PATH_UNSAFE.test(path)) {
+    throw new RangeError("Route policy path must not contain whitespace or control characters");
+  }
   return method + " " + path;
 }
 
@@ -230,6 +252,13 @@ interface LimitPolicyV1 {
   readonly version: 1;
   readonly global: Readonly<RateLimit>;
   readonly unmatched: Readonly<RateLimit>;
+  /** Per-peer window for CORS preflights (`OPTIONS` with `Origin` and
+   * `Access-Control-Request-Method`), apart from the unmatched budget so junk
+   * traffic from one peer cannot refuse another peer's preflight. */
+  readonly preflight: Readonly<RateLimit>;
+  /** Fixed `Access-Control-Max-Age` on an admitted preflight, so a browser reuses
+   * the grant for this many seconds instead of spending the preflight window. */
+  readonly preflightMaxAgeSeconds: number;
   readonly routes: Readonly<Record<string, RateLimit>>;
   readonly ipRoutes: IpRateLimitPolicy;
   readonly abuse: AbusePolicy;
@@ -239,6 +268,10 @@ export const LIMIT_POLICY_V1: LimitPolicyV1 = Object.freeze({
   version: 1,
   global: window(6_000, 60),
   unmatched: window(120, 60),
+  // s116-preflight-quota (rev-r3-recon-fixes-independent N4): per peer, plus the
+  // anonymous process-wide share. 600 s stays under every browser's own cap.
+  preflight: window(120, 60),
+  preflightMaxAgeSeconds: 600,
   routes,
   // TODO(policy): no approved separate per-IP quota.
   ipRoutes: Object.freeze({}),
@@ -246,8 +279,22 @@ export const LIMIT_POLICY_V1: LimitPolicyV1 = Object.freeze({
   abuse: Object.freeze({}),
 });
 
+/**
+ * The configured budget for one declared route template.
+ * Malformed input is refused by `routePolicyKey`, then rethrown with its class and
+ * the original as `cause`.
+ * A template without an own entry (prototype names too) is a plain `Error`.
+ * Both messages start "No configured limit".
+ */
 export function routeLimit(method: Method, path: string): Readonly<RateLimit> {
-  const key = routePolicyKey(method, path);
+  let key: string;
+  try {
+    key = routePolicyKey(method, path);
+  } catch (error) {
+    const message = "No configured limit for route template: " + (error as Error).message;
+    if (error instanceof TypeError) throw new TypeError(message, { cause: error });
+    throw new RangeError(message, { cause: error });
+  }
   if (!Object.hasOwn(routes, key)) throw new Error("No configured limit for route template");
   return routes[key]!;
 }
