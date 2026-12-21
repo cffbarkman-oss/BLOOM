@@ -21,6 +21,7 @@
     "  - From [src/hash.ts](../packages/quote/src/hash.ts): `canonicalJson`, `quoteHash`.",
     "  - From [src/interfaces.ts](../packages/quote/src/interfaces.ts): `FakeQuoteSource`, `FeeSheet`, `FeeSheetObservation`, `FeeSheetProvider`, `QuoteObservation`, `QuoteRequest`, `QuoteSource`, `SyntheticQuoteRecord`.",
     "  - From [src/stubs.ts](../packages/quote/src/stubs.ts): `ConsentContext`, `NotImplementedError`, `computeWaterfall`, `consumeConsent`, `isConsentValid`.",
+    "  - From [src/preflight.ts](../packages/quote/src/preflight.ts): `PreflightDisclosure`, `QuotePreflightInput`, `QuotePreflightRefusal`, `QuotePreflightVerdict`, `evaluateQuotePreflight`.",
     "- `@bark/quote/harness` ([src/harness.ts](../packages/quote/src/harness.ts))",
     "  - Declared: `ConsentHarness`, `ConsentHarnessSession`, `runConsentProperties`.",
     "- `@bark/quote/test-kit` ([test-kit/index.ts](../packages/quote/test-kit/index.ts))",
