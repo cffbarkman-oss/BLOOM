@@ -28,6 +28,7 @@ export const LISTING_ANOMALY_CODES = Object.freeze([
   "unknown-origin",
   "unknown-admission-state",
   "unknown-admission-reason",
+  "invalid-admission-evidence",
   "unknown-delist-reason",
   "delisted-without-reason",
   "reason-without-delist",
@@ -35,6 +36,7 @@ export const LISTING_ANOMALY_CODES = Object.freeze([
   "unknown-audit-action",
   "audit-status-mismatch",
   "audit-reason-mismatch",
+  "invalid-audit-actor",
   "invalid-audit-time",
   "duplicate-id",
   "id-mismatch",
@@ -129,6 +131,18 @@ function checkIsoTime(value: unknown): value is Timestamp {
   return typeof value === "string" && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
 }
 
+function checkEvidenceReference(value: unknown): boolean {
+  return isObject(value) && typeof value.id === "string" && value.id.trim() !== "" &&
+    typeof value.source === "string" && value.source.trim() !== "" && checkIsoTime(value.observedAt);
+}
+
+/** Admission evidence: an array of well-formed references, never empty once admitted. */
+function checkAdmissionEvidence(admission: Loose): boolean {
+  const references = admission.evidenceReferences;
+  if (!Array.isArray(references) || !references.every(checkEvidenceReference)) return false;
+  return admission.state !== "admitted" || references.length > 0;
+}
+
 function compareAnomalies(a: ListingAnomaly, b: ListingAnomaly): number {
   const left = a.position ?? Number.MAX_SAFE_INTEGER;
   const right = b.position ?? Number.MAX_SAFE_INTEGER;
@@ -148,6 +162,7 @@ function inspectRecord(value: unknown): ListingAnomalyCode[] {
   if (!member(LISTING_ORIGINS, originState)) found.push("unknown-origin");
   if (admission !== null && !member(ADMISSION_STATES, admission.state)) found.push("unknown-admission-state");
   if (admission !== null && !member(ADMISSION_REASONS, admission.reason)) found.push("unknown-admission-reason");
+  if (admission !== null && !checkAdmissionEvidence(admission)) found.push("invalid-admission-evidence");
   if (delistReason !== null && !member(DELIST_REASONS, delistReason)) found.push("unknown-delist-reason");
   if (status === "delisted" && delistReason === null) found.push("delisted-without-reason");
   if (status !== "delisted" && delistReason !== null && delistReason !== undefined) found.push("reason-without-delist");
@@ -157,9 +172,11 @@ function inspectRecord(value: unknown): ListingAnomalyCode[] {
   if (audit !== null) {
     const action = audit.action;
     if (action !== "admission" && action !== "delist") found.push("unknown-audit-action");
-    if (audit.status !== status || (action === "delist" && status !== "delisted")) found.push("audit-status-mismatch");
+    if (audit.status !== status || (action === "delist" && status !== "delisted") ||
+        (action === "admission" && status === "delisted")) found.push("audit-status-mismatch");
     const expected = action === "delist" ? delistReason : admission?.reason;
     if ((action === "admission" || action === "delist") && audit.reason !== expected) found.push("audit-reason-mismatch");
+    if (typeof audit.actorId !== "string" || !audit.actorId.trim()) found.push("invalid-audit-actor");
     if (!checkIsoTime(audit.at)) found.push("invalid-audit-time");
   }
   return found;
@@ -212,8 +229,9 @@ export function summarizeListingRecords(records: readonly ListingRecord[]): List
   return { ...countRecords(list), anomalies: anomalies.sort(compareAnomalies) };
 }
 
-/** Summarise one project's retained revisions in order, flagging any history
- * that ListingService itself would refuse to present.
+/** Summarise one project's retained revisions in order. Each refusal shape that
+ * ListingService checks is flagged with a code from LISTING_ANOMALY_CODES; unknown
+ * extra fields on a record are not reported.
  */
 export function summarizeListingHistory(history: ListingHistory): ListingHistoryAudit {
   if (!isObject(history)) throw new TypeError("Listing history must be an object");

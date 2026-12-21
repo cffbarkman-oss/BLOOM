@@ -269,6 +269,37 @@ test("audit entry mismatches inside one revision are flagged", () => {
   assert.equal(second.admissions + second.delists, 0);
 });
 
+test("a delisting recorded as an admission action is flagged", () => {
+  const [admitted, removed] = delisted("p-a", "owner-request").history as [ListingRecord, ListingRecord];
+  const broken = { ...removed, audit: { ...removed.audit, action: "admission", reason: removed.admission.reason } } as ListingRecord;
+  assert.deepEqual(codes(summarizeListingRecords([broken]).anomalies), ["0:audit-status-mismatch"]);
+  const audit = summarizeListingHistory({ record: broken, history: [admitted, broken] });
+  assert.deepEqual(codes(audit.anomalies), ["1:audit-status-mismatch"]);
+  assert.equal(audit.delists, 0);
+});
+
+test("admitted listing without evidence or actor is flagged", () => {
+  const listed = reviewed("p-e", origins.bark).record;
+  const pending = reviewed("p-u", origins.unknown).record;
+  assert.deepEqual(summarizeListingRecords([listed, pending]).anomalies, []);
+  const withEvidence = (record: ListingRecord, evidenceReferences: unknown) =>
+    ({ ...record, admission: { ...record.admission, evidenceReferences } }) as unknown as ListingRecord;
+  const broken = [
+    withEvidence(listed, []),
+    withEvidence(pending, "none"),
+    withEvidence(listed, [{ ...reference, id: " " }]),
+    withEvidence(listed, [{ ...reference, observedAt: "2026-12-05" }]),
+    { ...listed, audit: { ...listed.audit, actorId: "  " } },
+    { ...listed, audit: { ...listed.audit, actorId: 7 } } as unknown as ListingRecord,
+  ].map((record, index) => ({ ...record, id: `p-e${index}` }));
+  assert.deepEqual(codes(summarizeListingRecords(broken).anomalies), [
+    "0:invalid-admission-evidence", "1:invalid-admission-evidence", "2:invalid-admission-evidence",
+    "3:invalid-admission-evidence", "4:invalid-audit-actor", "5:invalid-audit-actor",
+  ]);
+  const audit = summarizeListingHistory({ record: broken[0]!, history: [broken[0]!] });
+  assert.deepEqual(codes(audit.anomalies), ["0:invalid-admission-evidence"]);
+});
+
 test("empty history is reported and malformed history input throws", () => {
   const audit = summarizeListingHistory({ record: null, history: [] } as unknown as ListingHistory);
   assert.equal(audit.revisions, 0);
