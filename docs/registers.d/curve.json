@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/curve",
   "path": "packages/curve",
-  "tests": 74,
+  "tests": 87,
   "readmeRow": "| [@bark/curve](packages/curve) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | @bark/frontier |",
-  "indexRow": "| [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 74 | @bark/frontier | - |",
+  "indexRow": "| [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 87 | @bark/frontier | - |",
   "section": [
     "### @bark/curve",
     "",
