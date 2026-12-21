@@ -87,7 +87,7 @@ checks coverage and required sections for both locations.
 | [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 95 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 45 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 413 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
+| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 421 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 16 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 154 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 120 | @bark/chart | #24 |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 5592 tests.
+**Totals:** 70 packages, 5600 tests.
 
 ## Package READMEs
 
