@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { generateKeyPairSync, sign } from "node:crypto";
+import { ClusterNotAllowed, requireCluster } from "@bark/frontier-gates/cluster";
 import { encodeBase58 } from "@bark/solana";
 import { summarizeWalletBindingAudit as summarize, type WalletBindingAuditInput } from "../src/binding-session-audit.js";
 import { connectExternal, embeddedWallet } from "../src/connection.js";
@@ -12,6 +13,9 @@ import { devnetGenesis, fixtureBlockhash } from "../src/transaction.js";
 
 const receiptOperation = "transfer-with-localnet-receipt";
 const localGenesis = encodeBase58(Buffer.alloc(32, 7));
+// The public cluster hashes from `@bark/frontier-gates/src/cluster.ts`.
+const mainnetGenesis = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+const testnetGenesis = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
 
 // A real external connection and login proof. The counters show the audit itself never
 // prompts, signs or disconnects the wallet. Everything here is synthetic.
@@ -233,13 +237,13 @@ test("qualification follows the frontier profile outside the test worker", () =>
   // A child process selects its profile explicitly. Only the qualification section is read.
   const url = new URL("../src/binding-session-audit.js", import.meta.url).href;
   const script = [
-    "const [url, chain, operation] = process.argv.slice(1);",
+    "const [url, chain, operation, pin] = process.argv.slice(1);",
     "const { summarizeWalletBindingAudit } = await import(url);",
     "const { devnetGenesis, fixtureBlockhash } = await import(new URL(\"./transaction.js\", url).href);",
     "const local = chain === \"solana:localnet\";",
-    "const consent = { synthetic: true, chain, operation, genesis: local ? \"pin\" : devnetGenesis,",
+    "const consent = { synthetic: true, chain, operation, genesis: local ? pin : devnetGenesis,",
     "  recentHashHex: local ? \"ab\".repeat(32) : fixtureBlockhash };",
-    "const audit = summarizeWalletBindingAudit({ wallet: { kind: \"embedded\" }, consent, genesisPin: \"pin\" });",
+    "const audit = summarizeWalletBindingAudit({ wallet: { kind: \"embedded\" }, consent, genesisPin: pin });",
     "console.log(JSON.stringify([audit.profile, audit.verdict, audit.qualification.failed]));",
   ].join("\n");
   const runs: [string, Chain, string, readonly string[]][] = [
@@ -249,7 +253,7 @@ test("qualification follows the frontier profile outside the test worker", () =>
     ["localnet", "solana:devnet", "transfer", ["profile-not-qualification"]],
   ];
   for (const [selected, chain, operation, expected] of runs) {
-    const child = spawnSync(process.execPath, ["--input-type=module", "-e", script, url, chain, operation],
+    const child = spawnSync(process.execPath, ["--input-type=module", "-e", script, url, chain, operation, localGenesis],
       { encoding: "utf8", env: { BARK_FRONTIER_PROFILE: selected } });
     assert.equal(child.status, 0, child.stderr);
     assert.deepEqual(JSON.parse(child.stdout), [selected, "refused", expected], selected + " " + chain);
@@ -266,12 +270,30 @@ test("the localnet receipt lane needs the pinned validator genesis", async () =>
     assert.equal(unpinned.verdict, "incomplete");
     assert.deepEqual(unpinned.unobserved, ["qualification:localnet-genesis-unpinned"]);
   }
-  const wrong = summarize({ ...b.input, genesisPin: devnetGenesis });
+  const wrong = summarize({ ...b.input, genesisPin: encodeBase58(Buffer.alloc(32, 8)) });
   assert.deepEqual(wrong.failed, ["qualification:localnet-genesis-mismatch"]);
   // A plain localnet transfer qualifies too, and has no receipt review to audit.
-  const plain = summarize((await bound("solana:localnet")).input);
+  const local = await bound("solana:localnet");
+  const plain = summarize(local.input);
   assert.equal(plain.verdict, "consistent");
   assert.equal(plain.receipt.status, "not-applicable");
+  // Consent and pin agree here, yet a public cluster hash or a malformed pin never qualifies.
+  const pins: [string, string, string][] = [
+    ["mainnet genesis", mainnetGenesis, "localnet-genesis-public"],
+    ["devnet genesis", devnetGenesis, "localnet-genesis-public"],
+    ["testnet genesis", testnetGenesis, "localnet-genesis-public"],
+    ["short text pin", "pin", "localnet-genesis-malformed"],
+    ["31-byte pin", encodeBase58(Buffer.alloc(31, 7)), "localnet-genesis-malformed"],
+    ["non-base58 pin", "0".repeat(44), "localnet-genesis-malformed"],
+  ];
+  for (const [label, pin, code] of pins) {
+    const audit = summarize({ ...withConsent(local, { genesis: pin }), genesisPin: pin });
+    assert.equal(audit.verdict, "refused", label);
+    assert.deepEqual([audit.failed, audit.unobserved], [["qualification:" + code], []], label);
+    // The audit agrees with the cluster gate on every pin, so the copied hashes stay twins.
+    await assert.rejects(requireCluster({ getGenesisHash: async () => pin }, "localnet", pin), ClusterNotAllowed, label);
+  }
+  await requireCluster({ getGenesisHash: async () => localGenesis }, "localnet", localGenesis);
 });
 
 test("receipt review flags every shown field that differs from the consent", async () => {

@@ -62,6 +62,11 @@ const receiptOperation = "transfer-with-localnet-receipt";
 const loginHeader = "Bark synthetic wallet login\n";
 const hex64 = /^[0-9a-f]{64}$/;
 const u64Max = (1n << 64n) - 1n;
+// Twins of the mainnet and testnet constants in `@bark/frontier-gates/src/cluster.ts`, which
+// does not export them. `requireCluster` never admits a public cluster hash as a local pin.
+const mainnetGenesis = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+const testnetGenesis = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
+const publicGenesis: readonly string[] = [mainnetGenesis, devnetGenesis, testnetGenesis];
 const notApplicable: WalletAuditCheck = Object.freeze({ status: "not-applicable", failed: Object.freeze([]), unobserved: Object.freeze([]) });
 
 function section(failed: readonly string[], unobserved: readonly string[]): WalletAuditCheck {
@@ -78,13 +83,14 @@ function throws(run: () => unknown): boolean {
   try { run(); return false; } catch { return true; }
 }
 
-function filled(value: unknown): boolean {
+function filled(value: unknown): value is string {
   return typeof value === "string" && value !== "";
 }
 
 // Qualification-only restrictions come from `rehearse`. They need a qualification profile,
 // a synthetic consent and a devnet or localnet chain. Devnet stays on the pinned genesis
 // with the non-landable fixture blockhash. Localnet needs the test profile and a pinned genesis.
+// That pin must be a 32-byte base58 hash and no public cluster's genesis, as `requireCluster` says.
 function auditQualification(c: ConsumedConsent, genesisPin: string | undefined): WalletAuditCheck {
   const failed: string[] = [], unobserved: string[] = [];
   if (throws(qualificationOnly)) failed.push("profile-not-qualification");
@@ -96,6 +102,8 @@ function auditQualification(c: ConsumedConsent, genesisPin: string | undefined):
   } else if (local) {
     if (profile !== "test") failed.push("localnet-outside-test-profile");
     if (!filled(genesisPin)) unobserved.push("localnet-genesis-unpinned");
+    else if (throws(() => publicBytes(genesisPin))) failed.push("localnet-genesis-malformed");
+    else if (publicGenesis.includes(genesisPin)) failed.push("localnet-genesis-public");
     else if (c.genesis !== genesisPin) failed.push("localnet-genesis-mismatch");
   } else failed.push("chain-not-qualification");
   const receiptLane = local && profile === "test" && c.operation === receiptOperation;
