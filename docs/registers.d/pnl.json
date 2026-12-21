@@ -23,6 +23,8 @@
     "  - From [src/xirr.ts](../packages/pnl/src/xirr.ts): `XirrCashflow`, `XirrResult`, `XirrUnavailableReason`, `xirr`.",
     "  - From [src/fee-breakdown.ts](../packages/pnl/src/fee-breakdown.ts): `BARK_FEE_BPS`, `BarkFee`, `FeeAmount`, `FeeFill`, `FeeSummary`, `FeeTotal`, `FeeWindow`, `FillFeeBreakdown`, `FillFees`, `PeriodFees`, `PositionFees`, `VenueFeeTotal`, `fillFeeBreakdown`, `periodFees`, `positionFees`.",
     "  - From [src/period.ts](../packages/pnl/src/period.ts): `MAX_PNL_PERIODS`, `MAX_PNL_PERIOD_TIME`, `PnlPeriod`, `PnlPeriodOptions`, `PnlPeriodReport`, `PnlPeriodUnit`, `realizedPnlByPeriod`.",
+    "  - From [src/drawdown.ts](../packages/pnl/src/drawdown.ts): `DrawdownBps`, `DrawdownEpisode`, `DrawdownInputCode`, `DrawdownInputError`, `DrawdownRecovery`, `DrawdownReport`, `EquityPoint`, `MaxRelativeDrawdown`, `drawdownStats`.",
+    "  - From [src/portfolio-summary.ts](../packages/pnl/src/portfolio-summary.ts): `NetRealizedAfterFees`, `PnlPeriodResult`, `PortfolioDrawdownSummary`, `PortfolioRealizedSummary`, `PortfolioRiskInput`, `PortfolioRiskInputCode`, `PortfolioRiskInputError`, `PortfolioRiskSnapshot`, `computePortfolioRiskSnapshot`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
