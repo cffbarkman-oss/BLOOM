@@ -47,6 +47,7 @@ lawfully indefinite archive.
 | `api-quota` | `retention.api-quota.seconds` | purge | TokenBucketService, InMemoryBucketStore and FileBucketStore, server abuse limiter/rate-limit history | Stable bound principal or credential/transport quota subject, route, bucket timestamps, token units, denial/retry evidence; redact other caller buckets and identifying transport data | TODO(Q05) |
 | `auth-keys` | `retention.auth-keys.seconds` | review-required | KeyStore (host-held in-memory record set), issuance output and identity binding ports, protected @bark/auth | ApiKey.id, label, scopes, prefix, hash, creation/expiry and binding to identity; never export plaintext, credential hash, or bearer material. No protected adapter changes | TODO(Q05) |
 | `auth-bindings` | `retention.auth-bindings.seconds` | review-required | TelegramBindingStore and FileTelegramBindingStore, wallet proof challenges, host identity providers (protected) | Telegram chat ID, challenge nonce, expiry, bound wallet/address, proof and linkage; do not export nonce/signature/other party credentials. Pending authorization for deletion and binding revocation | TODO(Q05) |
+| `alpha-access` | `retention.alpha-access.seconds` | review-required | AlphaAccessStore (in-memory, protected @bark/auth): hash-chained private-alpha access events, waves, invitations, pending redemption confirmations and the refusal log. The contact record and the delivery port stay with the host | Person ID and role, invitation ID, code hash and display prefix, issuer account ID, wave, issue and expiry times, out-of-order reason, confirmation ID, hash, expiry and failure count, redemption request ID, notice version, access state with actor, reason, evidence references and pause scope; refusal log time, answer and exact reason. No contact detail, wallet, plaintext code or confirmation; never export hashes. Synthetic only until W38 and Q05 (spec docs/bark/engineering/alpha/invite-waitlist.md) | TODO(Q05) |
 | `cli-cache` | `retention.cli-cache.seconds` | purge | Host-provided CLI input/output paths, asset resolution cache, charts/pages/cards/demo output, price/holder/lag/basis/research snapshots, local captures not managed by server | Wallet/account/creator IDs, optional addresses, labels/text, trade/holding and historical observation IDs/times, provider responses, generated exports; public chain records themselves out of deletion control, operator-owned files need separate ownership/restore review | TODO(Q05) |
 | `community-content` | `retention.community-content.seconds` | purge | CommunityRepository (memory or append-only FileCommunityRepository) for announcements, chat, legacy moderation and appeal records; scheduled announcement projection; SQL community_journal | Post IDs, author/project IDs, content/markup, X post/claimed handle, attribution/time and original versions; moderator/actor/reviewer/appellant, case/reasons. Synthetic heuristic evidence, accepted account-age snapshot, pending appeal and coalesced denial actor/project/time are private journal metadata. Shared content and audit portions require separate hold/retention decision, not wholesale raw journal export | TODO(Q05) |
 | `community-preferences` | `retention.community-preferences.seconds` | purge | PreferenceStore and its versioned preference repository, SQL community_preference_revisions | Owner ID, target ID, mute/block kind/state, revision/timestamp; export own setting without exposing target's private data or reciprocal settings | TODO(Q05) |
@@ -59,7 +60,7 @@ lawfully indefinite archive.
 | `evidence` | `retention.evidence.seconds` | review-required | Evidence bundle/receipt snapshot ports and SQL evidence_bundle_receipts, developer/holder/modelcard inputs, AstraSol contract/read adapters, host provider responses | Wallet/address/creator associations, developer history, token/transaction and evidence IDs, holder positions/coverage, labels/confidence, provider linkage and timestamps; attribution is not proof of identity, export requires trusted linkage | TODO(Q05) |
 | `eval-cache` | `retention.eval-cache.seconds` | purge | Signal-cache, evaluation/capture/dataset/label outputs, pacing observations; score/queue/calibration scripts and host files | Wallet-derived features/labels, observation times, trade/token identifiers, scores/source/provenance; synthetic evaluation fixtures are not evidence of real subject ownership | TODO(Q05) |
 | `execution` | `retention.execution.seconds` | retain-history | Protected FileOrderStore, OrderReconciler, OrderConfirmationStore, TelegramOrderFlow and ChatRateLimiter; keeper trailing/order state and order-entry/pending effect ports | Order/client/account/chat/wallet IDs, intent/trade details, amounts, quote/reconciliation/settlement/confirmation, signatures, retries, time; unresolved effects preserved, no signing material or transaction bytes disclosed, no protected adapter changes | TODO(Q05) |
-| `indexer` | `retention.indexer.seconds` | review-required | Indexer input/output batches (no independent deployed DB), decoder projections, RPC cursor/pending fetch state and the resumable checkpoint text (last slot, its processed signatures) in a host-injected store | Trader/creator/wallet/account addresses, transaction signature/slot, prices/amounts, swap and source provenance, decode failure IDs; outputs persist in runner/stream/projection stores below | TODO(Q05) |
+| `indexer` | `retention.indexer.seconds` | review-required | Indexer input/output batches (no independent deployed DB), decoder projections, RPC cursor/pending fetch state and the resumable checkpoint text (last slot, its processed signatures) in a host-injected store or one owner-only FileCheckpointStore file (write then rename) | Trader/creator/wallet/account addresses, transaction signature/slot, prices/amounts, swap and source provenance, decode failure IDs; outputs persist in runner/stream/projection stores below | TODO(Q05) |
 | `labels` | `retention.labels.seconds` | review-required | FileLabelStore JSONL plus in-memory address lookup, CLI imports/observations/capture, provider-derived wallet labels | Address, label/kind, source or manual reviewer, confidence, evidence signature/link, observation time; public/third-party assertions and subject linking require separate basis/accuracy review | TODO(Q05) |
 | `launch-claims` | `retention.launch-claims.seconds` | retain-history | Protected ClaimLedger and claim/entitlement history/ports | Claimant/wallet/account/beneficiary references, mint, entitlement/amount, signature/receipt, claim time/status; preserve claims and accounting, no protected adapter changes | TODO(Q05) |
 | `ledger` | `retention.ledger.seconds` | retain-history | InMemoryLedgerStore and FileLedgerStore, immutable ledger_records and migrations ledger_journal_entries, ledger_entitlements, ledger_accrual_periods, ledger_claim_receipts | Debit/credit accounts, beneficiary IDs, beneficiary instruction/destination references, evidence IDs, idempotency/claim/receipt IDs, assets/amounts/time. Retain financial records; no deletion of ledger history or in-place pseudonymization of immutable originals | TODO(Q05) |
@@ -232,6 +233,8 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
+| `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
+| `nonstore` | `packages/tokenpage/src/developer-section.ts` | `791eba165d66cdda-1eb6cc6e1225f3e2-0721eb22a5fce85e-b4ab67c03ee4e1d8` |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
 | `alerts` | `packages/alerts/sql/0001_liquidity_state.sql` | `572e5be4c851e8c4-194d2256f64c98b0-1259525b99e3e38e-213102bf8c778ed5` |
 | `alerts` | `packages/alerts/sql/0002_engine_state.sql` | `445e9d673d7c9bcc-612806002119e8ca-04d80c34427827f9-3331b341a76a8e5d` |
@@ -266,6 +269,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `de895cdd85ce2b21-832a4261980a58a9-709b0b7794801461-02e258598a2bd33a` |
 | `auth-keys` | `packages/auth/src/keys.ts` | `8659f230426f58f8-699061cf9be5061c-d7c0f00d600d4f54-ce2af73c921b6a16` |
 | `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `6de598c66325924d-50ce61e1698abc95-5d95bc434acb01e8-ff15a8e5fd4138d9` |
+| `alpha-access` | `packages/auth/src/alpha-access.ts` | `f12ae449b1fbe8f9-b3b4d275f89e3695-26bb838facf24628-c589b2a7e9548e02` |
 | `nonstore` | `packages/bags/src/index.ts` | `10fddfafc63f1b3b-46925517941a6ec4-ebb159b90def439c-d17f404a462a17f7` |
 | `nonstore` | `packages/chart/src/candles.ts` | `cdf2e2bfca0595a2-1a97d660e0428241-376cc927316d3db4-3d7688e4568226da` |
 | `nonstore` | `packages/chart/src/svg.ts` | `93d18b07d3995c4e-a2aeebe6fecb805a-78abd145e6f48be8-920b0775c7857858` |
@@ -386,6 +390,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/i18n/src/catalogues.ts` | `cabe6f85c0865792-a85d5671ccea7332-0b66f02700932003-d5641814bdbf4f94` |
 | `nonstore` | `packages/i18n/src/locale.ts` | `2d044f3003d7bbb1-07634517b57fdbff-c32bddee21c3ce6a-16447647cab03e05` |
 | `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
+| `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
@@ -524,6 +529,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `api-quota` | `packages/server/src/rate-limit.ts` | `2e35965a45ce307b-9c0b5102e1a058da-3a90e92838040183-cabefe018d3e4192` |
 | `nonstore` | `packages/server/src/routes/creator/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `evidence` | `packages/server/src/routes/intel/read.ts` | `a6a229a07dd59e47-8822d23d7edf660f-bb3d1846d0b2b076-39538775fbf366b5` |
+| `nonstore` | `packages/tokenpage/src/identity-section.ts` | `3adb674312328418-aa48a57c5ea5e6df-3d377de629f3aaad-9dd48d9c7d99eecd` |
 | `project, server-idempotency` | `packages/server/src/routes/launchpad/body.ts` | `f5df4f4efc7f1977-49d59611a93743a4-b31c51b169914d17-5ccb2699726b7b41` |
 | `project, server-idempotency` | `packages/server/src/routes/launchpad/http.ts` | `d4e2009d7ef4cf76-4c6eb42ccdec3814-e97241e1d82f80c0-d76a7ef5e418482c` |
 | `server-idempotency` | `packages/server/src/routes/launchpad/idempotency.ts` | `4f3663cd06b85009-e9049e09442fe5bd-28a70c362aa865ba-46a690127d7257fd` |
@@ -598,6 +604,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
 | `nonstore` | `packages/venues/src/jupiter.ts` | `3943ba132ef0ab08-aeb766c07ec04456-24737475d0f2ef48-fdc18bf0dda3bc46` |
 | `nonstore` | `packages/venues/src/launch-graduation.ts` | `a07d8951fb3018c1-cf978f3aad7452a1-ccb27e3937eacbdc-63627c8615f00fe0` |
+| `nonstore` | `packages/venues/src/launchlab-graduation-observe.ts` | `f3aa90c4b862b22a-3da136e9d097730e-33bd5121a8a3bf82-78f1e337d9a51ad8` |
 | `nonstore` | `packages/venues/src/meteora-dlmm.ts` | `4af87b7d1fb2ccb0-d8b2053c9d6b3aa3-b419fe88664b65c9-5c9fe56c1ae73909` |
 | `nonstore` | `packages/venues/src/moonshot.ts` | `8b3716ef4c59debc-89c8b01dc1594763-eea5057c755ae9a2-accbd9b6b19b2b02` |
 | `nonstore` | `packages/venues/src/orca-whirlpool.ts` | `3630cc23d021e36a-9604e2dd03669a7d-d9aad98e28bd3e36-cf430da31df9420b` |
@@ -624,7 +631,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
 | `stream, cli-cache` | `scripts/capture-tx.mjs` | `2ad2f5978b8742ee-7c3e56037f54c7e8-cc905b819ac3dc72-7eb0fb81002ef4db` |
-| `nonstore` | `scripts/check-all.mjs` | `2c687f5bfcd22a73-b0d3215d93c12b07-3ec142ebe27a1d6e-18b2621fecaf73dd` |
+| `nonstore` | `scripts/check-all.mjs` | `4f935caa41dc00db-718f570ea140f501-489d8b72d9ca8a6b-15c27925e6073f52` |
 | `nonstore` | `scripts/check-commit-scope.mjs` | `039505320449289a-dd82a889b4fbfa0b-704e9aced97e14db-b2139506f47dbde9` |
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `9745f9c55ca3f8e4-9218de7b261bc207-7438191e538a0dd5-9a88142f194c012e` |
 | `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
@@ -634,7 +641,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
-| `nonstore` | `scripts/counts.mjs` | `b23cfecb0a215821-2b55ce111b969d5f-b5f13f31b7d31c54-353e2e2b90f4e079` |
+| `nonstore` | `scripts/counts.mjs` | `1bcff07750246428-30e41082fa7da63a-241a9e7530bd145f-9b2f739d06181e61` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2bae411914fd097e-d664b45bdc320bc1-d37c5f395b261179-9803249293970884` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
 | `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
@@ -695,7 +702,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-pools.mjs` | `08bfc6c4ed7d74a0-4aaf67f984625f71-c96672de6b0d9c17-96767a6737be6805` |
-| `cli-cache` | `scripts/sample-pump-launches.mjs` | `3b919bcbd8a8e031-ac6e60c22e6e3a41-0c8e06dfc34786be-bed0fed214b7adbe` |
+| `cli-cache` | `scripts/sample-pump-launches.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `nonstore` | `scripts/sbom.mjs` | `2283dd258cc77318-bf7ed06813d8c8b0-19045b82df0bd88d-1b090065e0690d88` |
 | `eval-cache` | `scripts/score-authorities.mjs` | `a8803d18c08afee8-8e54fd1aa8393f73-32ecb54a38e4ffac-cf73ad2aace1d5dc` |
 | `eval-cache` | `scripts/score-combined.mjs` | `8fd3521d392dff2a-1c2c0cb6d7996415-66e96db0c963b108-f1ae4e23935345d2` |
@@ -710,7 +717,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/selftest.mjs` | `09d998125b500091-ff2d940a69809660-1c3998364792731a-9e5f26bda0d09ab7` |
 | `nonstore` | `scripts/serve-args.mjs` | `2476151283b672dd-4509ec54462829c9-cb75ac1c8f34ff6a-4c36dd1fd83eb765` |
 | `nonstore` | `scripts/serve-doc.mjs` | `4bd7ad57b8b69c49-6639de60aea08046-6c54a5a3b65dea38-b0e41aafafd991dc` |
-| `runner-events, auth-keys` | `scripts/serve.mjs` | `1ff9ac99ea314579-938649b9ecb1f6b1-b770619c1af6d634-54ff1315ad27e2e6` |
+| `runner-events, auth-keys` | `scripts/serve.mjs` | `710d9c4a71816be2-3c1d53f2dd302f37-3d6d8a3ebd2831b8-5e4ef53d6db38916` |
 | `cli-cache` | `scripts/source-probe.mjs` | `78f638c7ad894deb-38ff5eaa31e8aaac-e3903b4749256e8b-9e88e3b77e851a90` |
 | `nonstore` | `scripts/skip-record.mjs` | `8bebbcbe7daefbac-bed761f24666aaf4-0c27e4dc31c78920-70bc69588394ba16` |
 | `nonstore` | `scripts/slo.mjs` | `4126345d1c07be6b-b86b29dce0e58acb-1deaff8cc2bf7ff1-e2c97ce4d98e76ee` |
@@ -817,8 +824,11 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/oracle-diff-f5-period.mjs` | `b1c8890db545242b-d2e55a14ca396d29-1921bdc3515184ec-3eb70a7d01ce4375` |
 | `nonstore` | `scripts/oracle-diff-round4.mjs` | `5f4fcc37f00ba71a-abcaf0b2b4c66d3c-a54b5ea87e8efe70-87b1932c5c238319` |
 | `nonstore` | `scripts/oracle-diff.mjs` | `d304a901e68bb147-9211e39da1cbc46f-ac7ecff3e108cfd1-6f88c6e65b035960` |
+| `nonstore` | `packages/stream/src/bar-coverage.ts` | `6b7b754f903ec232-0d1db50503df691a-32f7cd0516f690a5-0a330a0dc928f559` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.
+
+alpha-01 adds the private-alpha access core as its own group. It keeps an in-memory, hash-chained event log of waves, invitations, redemption confirmations and access states, plus a refusal log with exact reasons. It holds person IDs and never a contact detail. To deliver a confirmation, the host looks up the restricted contact record for that person ID. Codes and confirmations exist only as SHA-256 hashes. No real personal data may enter it before W38 is met and Q05 answers, so its retention stays decision-needed.
 
 A12b localnet program state falls under project history. It stores synthetic position, mint, fee intake and authority references and an amount floor and fee allowance. The test removes the temporary validator ledger. Project retention and privacy review remain open. The client computes a witness in one call.
 

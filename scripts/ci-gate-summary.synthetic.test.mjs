@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import fs, { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -175,9 +176,11 @@ test("an unknown --from gate exits 2 without running any gate", t => {
 
 // Drives a pooled run: every spawn returns a pending promise and, once the pool has started all it can,
 // the gate chosen by pick(inflight) ends. Records starts, ends, the running set and pool violations.
-async function poolRun(t, { manifest, jobs, poolSafe = manifest.map(([name]) => name), outcomes = {}, pick = list => list.length - 1, args = [], env, light }) {
+// prepare(root) runs first in the fresh root, for example to plant a previous summary there (ci-21).
+async function poolRun(t, { manifest, jobs, poolSafe = manifest.map(([name]) => name), outcomes = {}, pick = list => list.length - 1, args = [], env, light, prepare }) {
   const root = mkdtempSync(join(tmpdir(), "bark-ci-pool-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
+  prepare?.(root);
   const inflight = [], log = [], violations = [], active = [];
   let peak = 0;
   const output = { stdout: "", stderr: "" };
@@ -213,6 +216,12 @@ async function poolRun(t, { manifest, jobs, poolSafe = manifest.map(([name]) => 
   return { result, code: await result, log, violations, peak, summary, ...output };
 }
 
+// ci-21: a pooled run writes one stderr line about its start order before it starts any gate. A fresh root
+// has no previous summary, so the pooled runs below keep manifest order and print this line.
+const NO_SUMMARY = "start order: manifest order (no previous dist/gate-summary.synthetic.json)\n";
+const startedNames = run => run.log.filter(entry => entry.startsWith("start ")).map(entry => entry.slice(6));
+const endedNames = run => run.log.filter(entry => entry.startsWith("end ")).map(entry => entry.slice(4));
+
 const poolManifest = ["a", "b", "c", "d", "e", "f"].map(name => [name, ["fixture", name]]);
 const poolTail = Array.from({ length: 30 }, (_, line) => "pool diagnostic " + line).join("\n");
 const poolOutcomes = {
@@ -236,7 +245,7 @@ test("pooled runs print, summarise and exit exactly like the 1-job run when gate
     assert.equal(pooled.peak, jobs);
     assert.equal(pooled.code, sequential.code);
     assert.equal(pooled.stdout, sequential.stdout);
-    assert.equal(pooled.stderr, sequential.stderr);
+    assert.equal(pooled.stderr, NO_SUMMARY + sequential.stderr);
     assert.deepEqual(pooled.summary, sequential.summary);
   }
 });
@@ -268,7 +277,7 @@ test("one failing gate in the middle of a pooled run is reported in its place an
   for (const jobs of [1, 2]) {
     const run = await poolRun(t, { manifest, jobs, outcomes });
     assert.equal(run.code, 1);
-    assert.equal(run.stderr, "failed: c\n");
+    assert.equal(run.stderr, (jobs === 1 ? "" : NO_SUMMARY) + "failed: c\n");
     assert.equal(run.summary.status, "failed");
     assert.deepEqual(run.summary.gates.map(row => row.status), ["pass", "pass", "fail", "pass", "pass"]);
     assert.ok(run.stdout.startsWith("ok   a (0ms)\nok   b (0ms)\nFAIL c (0ms)\n" + poolTail.split("\n").slice(-25).join("\n") + "\nok   d (0ms)\n"));
@@ -282,7 +291,8 @@ test("--from and --tier light select the same gates and print the same lines wit
     const one = await poolRun(t, { manifest: poolManifest, jobs: 1, args, light, outcomes });
     const two = await poolRun(t, { manifest: poolManifest, jobs: 2, args, light, outcomes });
     assert.equal(one.code, 1);
-    for (const key of ["code", "stdout", "stderr"]) assert.equal(two[key], one[key], key);
+    for (const key of ["code", "stdout"]) assert.equal(two[key], one[key], key);
+    assert.equal(two.stderr, NO_SUMMARY + one.stderr);
     assert.deepEqual(two.summary, one.summary);
     assert.deepEqual(two.log.filter(entry => entry.startsWith("start ")), one.log.filter(entry => entry.startsWith("start ")));
   }
@@ -361,12 +371,13 @@ test("a spawner that throws or rejects fails its gate, and a crash of the pool n
     } });
   assert.equal(code, 1);
   assert.equal(stdout, "FAIL a (0ms)\n\nFAIL b (0ms)\n\nok   c (0ms)\n");
-  assert.equal(stderr, "gate process error: synthetic throw\ngate process error: synthetic rejection\nfailed: a, b\n");
-  // A worker that cannot even start (options it cannot clone) fails its gate in the same way.
+  assert.equal(stderr, NO_SUMMARY + "gate process error: synthetic throw\ngate process error: synthetic rejection\nfailed: a, b\n");
+  // A worker that cannot even start (options it cannot clone) fails its gate in the same way. The first run's
+  // summary is now the previous one, but its gates are not pool-safe here, so manifest order stays.
   stdout = stderr = "";
   assert.equal(await runner.runChecks({ root, gates: manifest.slice(0, 1), synthetic: true, clock: () => 0, jobs: 2, ...sinks,
     spawn: (command, args, options) => runner.spawnInWorker(command, args, { ...options, notCloneable: () => 0 }) }), 1);
-  assert.match(stderr, /^gate process error: .*clone.*\nfailed: a\n$/s);
+  assert.match(stderr, /^start order: manifest order \(no selected pool-safe gate has a time in dist\/gate-summary\.synthetic\.json\)\ngate process error: .*clone.*\nfailed: a\n$/s);
   // An error inside the runner itself rejects; the summary is left "running", never "passed".
   const crashed = runner.runChecks({ root, gates: manifest, synthetic: true, clock: () => 0, jobs: 2,
     stdout: { write() { throw new Error("synthetic stdout failure"); } }, stderr: sinks.stderr, spawn: () => ({ status: 0 }) });
@@ -420,4 +431,249 @@ test("every pool-safe gate exists, once, and the 15 gates traced as shared, serv
   assert.deepEqual(runner.POOL_SAFE_GATES, names.filter(name => runner.POOL_SAFE_GATES.includes(name)));
   assert.equal(runner.POOL_SAFE_GATES.length + exclusive.length, names.length);
   assert.ok(runner.MAX_GATE_JOBS === 16);
+});
+
+// ci-21 (T3 17 Dec 2026): a pooled run starts its pool-safe gates longest first, by the times in the summary it
+// replaces, and its exclusive gates last. Synthetic manifests, summaries and spawners only; no gate command runs.
+
+// A previous summary exactly as runChecks writes it for a synthetic run, from [name, status, elapsedMs] rows.
+function previousFixture(rows, changes = {}) {
+  return { schemaVersion: 1, synthetic: true, mode: "full", status: "passed", qualification: "not-evaluated",
+    gates: rows.map(([name, status, elapsedMs]) => ({ name, status, elapsedMs })), ...changes };
+}
+
+function writePrevious(root, content, file = "gate-summary.synthetic.json") {
+  mkdirSync(join(root, "dist"), { recursive: true });
+  writeFileSync(join(root, "dist", file), typeof content === "string" ? content : JSON.stringify(content, null, 2) + "\n");
+}
+
+// The summary as JSON text, padded with trailing spaces (still valid JSON) to exactly `bytes` bytes.
+function padded(value, bytes) {
+  const text = JSON.stringify(value);
+  return text + " ".repeat(bytes - Buffer.byteLength(text));
+}
+
+const orderManifest = ["a", "b", "X", "c", "d", "Y", "e", "f"].map(name => [name, ["fixture", name]]);
+const orderSafe = ["a", "b", "c", "d", "e", "f"];
+// b and c tie at 50 ms, e did not run, f has no row, X's time moves no exclusive gate and "gone" left the manifest.
+const orderPrevious = previousFixture([["a", "pass", 10], ["b", "pass", 50], ["X", "pass", 999], ["c", "fail", 50],
+  ["d", "pass", 5], ["Y", "pass", 1], ["e", "not-run", null], ["gone", "pass", 500]], { status: "failed" });
+const LONGEST_FIRST = "start order: pool-safe longest first by dist/gate-summary.synthetic.json (4 of 6 timed), exclusive last\n";
+
+test("pooled runs start longest first from the previous summary and still print and exit like 1 job", async t => {
+  const outcomes = {
+    c: { status: 1, stdout: poolTail, stderr: "" },
+    e: { status: null, error: new Error("synthetic spawn failure"), stdout: "", stderr: "" },
+  };
+  const prepare = root => writePrevious(root, orderPrevious);
+  const one = await poolRun(t, { manifest: orderManifest, jobs: 1, poolSafe: orderSafe, outcomes, prepare });
+  // One job never reads the previous summary: manifest order and no start-order line.
+  assert.deepEqual(startedNames(one), orderManifest.map(([name]) => name));
+  assert.equal(one.code, 1);
+  assert.equal(one.stderr, "gate process error: synthetic spawn failure\nfailed: c, e\n");
+  assert.deepEqual(one.summary.gates.map(row => row.status), ["pass", "pass", "pass", "fail", "pass", "pass", "fail", "pass"]);
+  for (const [ending, pick] of [["newest", list => list.length - 1], ["oldest", () => 0]]) {
+    for (const jobs of [2, 3]) {
+      const run = await poolRun(t, { manifest: orderManifest, jobs, poolSafe: orderSafe, outcomes, pick, prepare });
+      const label = jobs + " jobs, " + ending + " running gate ends first";
+      // b and c take 50 ms each and keep manifest order. Then a, d, the untimed e and f, and last X and Y.
+      assert.deepEqual(startedNames(run), ["b", "c", "a", "d", "e", "f", "X", "Y"], label);
+      assert.notDeepEqual(endedNames(run), orderManifest.map(([name]) => name), label);
+      assert.deepEqual(run.violations, [], label);
+      assert.equal(run.peak, jobs, label);
+      for (const name of orderSafe) assert.ok(run.log.indexOf("end " + name) < run.log.indexOf("start X"), label + ", " + name);
+      assert.ok(run.log.indexOf("end X") < run.log.indexOf("start Y"), label);
+      // The failing gate c and the spawn failure of e are reported in their places, and the run fails.
+      assert.equal(run.code, one.code, label);
+      assert.equal(run.stdout, one.stdout, label);
+      assert.equal(run.stderr, LONGEST_FIRST + one.stderr, label);
+      assert.deepEqual(run.summary, one.summary, label);
+    }
+  }
+});
+
+test("without usable times a pooled run keeps manifest order and names the reason", async t => {
+  const manifest = ["a", "X", "b", "c"].map(name => [name, ["fixture", name]]);
+  const poolSafe = ["a", "b", "c"];
+  const good = previousFixture([["a", "pass", 1], ["X", "pass", 9], ["b", "pass", 2], ["c", "fail", 3]], { status: "failed" });
+  const one = await poolRun(t, { manifest, jobs: 1, poolSafe });
+  // Control: the untouched fixture does reorder, so each case below must fall back for its own reason.
+  const control = await poolRun(t, { manifest, jobs: 2, poolSafe, prepare: root => writePrevious(root, good) });
+  assert.deepEqual(startedNames(control), ["c", "b", "a", "X"]);
+  const file = "previous dist/gate-summary.synthetic.json";
+  const mismatch = file + " does not match the gate summary schema";
+  const untimed = "no selected pool-safe gate has a time in dist/gate-summary.synthetic.json";
+  const unreadable = file + " is oversized or not a regular file";
+  const changed = change => root => {
+    const value = structuredClone(good);
+    change(value);
+    writePrevious(root, value);
+  };
+  const cases = [
+    ["no file", () => {}, "no previous dist/gate-summary.synthetic.json"],
+    ["empty file", root => writePrevious(root, ""), file + " is not JSON"],
+    ["cut short", root => writePrevious(root, JSON.stringify(good).slice(0, -1)), file + " is not JSON"],
+    ["null", root => writePrevious(root, "null"), mismatch],
+    ["a list", root => writePrevious(root, "[]"), mismatch],
+    ["a number", root => writePrevious(root, "7"), mismatch],
+    ["schema version 2", changed(value => { value.schemaVersion = 2; }), mismatch],
+    ["schema version as text", changed(value => { value.schemaVersion = "1"; }), mismatch],
+    ["written by a real run", changed(value => { value.synthetic = false; }), mismatch],
+    ["an extra field", changed(value => { value.extra = 1; }), mismatch],
+    ["no qualification", changed(value => { delete value.qualification; }), mismatch],
+    ["an unknown mode", changed(value => { value.mode = "fast"; }), mismatch],
+    ["an unknown status", changed(value => { value.status = "done"; }), mismatch],
+    ["another qualification", changed(value => { value.qualification = "qualified"; }), mismatch],
+    ["gates as an object", changed(value => { value.gates = {}; }), mismatch],
+    ["a null row", changed(value => { value.gates[1] = null; }), mismatch],
+    ["a row with an extra field", changed(value => { value.gates[1].note = "x"; }), mismatch],
+    ["a row without a time", changed(value => { delete value.gates[1].elapsedMs; }), mismatch],
+    ["an unknown row status", changed(value => { value.gates[1].status = "skipped"; }), mismatch],
+    ["a time for a gate that did not run", changed(value => { value.gates[1].status = "not-run"; }), mismatch],
+    ["no time for a gate that ran", changed(value => { value.gates[1].elapsedMs = null; }), mismatch],
+    ["a negative time", changed(value => { value.gates[1].elapsedMs = -1; }), mismatch],
+    ["a fractional time", changed(value => { value.gates[1].elapsedMs = 1.5; }), mismatch],
+    ["a time as text", changed(value => { value.gates[1].elapsedMs = "9"; }), mismatch],
+    ["a time past the safe integers", changed(value => { value.gates[1].elapsedMs = 2 ** 53; }), mismatch],
+    ["a name that is not text", changed(value => { value.gates[1].name = 7; }), mismatch],
+    ["a repeated name", changed(value => { value.gates[2].name = "a"; }), mismatch],
+    ["no gate ran", root => writePrevious(root, previousFixture(manifest.map(([name]) => [name, "not-run", null]),
+      { mode: "invalid", status: "invalid" })), untimed],
+    ["only an exclusive gate timed", root => writePrevious(root, previousFixture([["X", "pass", 9]])), untimed],
+    ["only gates that left the manifest", root => writePrevious(root, previousFixture([["old", "pass", 5]])), untimed],
+    ["a link to a good summary", root => {
+      writePrevious(root, good, "elsewhere.json");
+      symlinkSync("elsewhere.json", join(root, "dist", "gate-summary.synthetic.json"));
+    }, unreadable],
+    ["one byte over 1 MiB", root => writePrevious(root, padded(good, 1024 * 1024 + 1)), unreadable],
+  ];
+  for (const [label, prepare, reason] of cases) {
+    const run = await poolRun(t, { manifest, jobs: 2, poolSafe, prepare });
+    assert.equal(run.stderr, "start order: manifest order (" + reason + ")\n" + one.stderr, label);
+    assert.deepEqual(startedNames(run), ["a", "X", "b", "c"], label);
+    assert.equal(run.code, one.code, label);
+    assert.equal(run.stdout, one.stdout, label);
+    assert.deepEqual(run.summary, one.summary, label);
+  }
+  // A summary of exactly 1 MiB is still read.
+  const edge = await poolRun(t, { manifest, jobs: 2, poolSafe, prepare: root => writePrevious(root, padded(good, 1024 * 1024)) });
+  assert.deepEqual(startedNames(edge), ["c", "b", "a", "X"]);
+});
+
+test("previousSummary reads only a regular file and names the code of a failed lookup", t => {
+  const root = mkdtempSync(join(tmpdir(), "bark-ci-previous-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const synthetic = "dist/gate-summary.synthetic.json";
+  // A directory where the summary belongs is never read.
+  mkdirSync(join(root, synthetic), { recursive: true });
+  assert.deepEqual(runner.previousSummary(root, true), { file: synthetic, reason: "previous " + synthetic + " is oversized or not a regular file" });
+  // If dist is a file, the lookup fails with ENOTDIR, and that is not reported as a missing summary.
+  const flat = mkdtempSync(join(tmpdir(), "bark-ci-previous-flat-"));
+  t.after(() => rmSync(flat, { recursive: true, force: true }));
+  writeFileSync(join(flat, "dist"), "");
+  assert.deepEqual(runner.previousSummary(flat, true), { file: synthetic, reason: "previous " + synthetic + " is unreadable (ENOTDIR)" });
+  // A real run reads dist/gate-summary.json and accepts only a real run's summary there.
+  writePrevious(root, previousFixture([["a", "pass", 7], ["b", "not-run", null]], { synthetic: false }), "gate-summary.json");
+  assert.deepEqual(runner.previousSummary(root, false), { file: "dist/gate-summary.json", times: [["a", 7]] });
+  writePrevious(root, previousFixture([["a", "pass", 7]]), "gate-summary.json");
+  assert.deepEqual(runner.previousSummary(root, false),
+    { file: "dist/gate-summary.json", reason: "previous dist/gate-summary.json does not match the gate summary schema" });
+  assert.deepEqual(runner.previousSummary(join(root, "missing"), false), { file: "dist/gate-summary.json", reason: "no previous dist/gate-summary.json" });
+});
+
+test("the next pooled run orders its gates by the summary this runner wrote, whatever shape it has", async t => {
+  const durations = { a: 3, b: 40, X: 700, c: 12, d: 12 };
+  const manifest = Object.keys(durations).map(name => [name, ["fixture", name]]);
+  const quiet = { write() {} };
+  // A 1-job run, where each gate takes durations[name] ms, writes the summary for the pooled run.
+  const prepare = root => {
+    let now = 0;
+    assert.equal(runner.runChecks({ root, gates: manifest, synthetic: true, clock: () => now, stdout: quiet, stderr: quiet,
+      spawn: (_command, [name]) => { now += durations[name]; return { status: name === "c" ? 1 : 0 }; } }), 1);
+  };
+  const run = await poolRun(t, { manifest, jobs: 2, poolSafe: ["a", "b", "c", "d"], prepare });
+  // b (40 ms), then c and d (12 ms each, manifest order), then a (3 ms), then the exclusive X.
+  assert.deepEqual(startedNames(run), ["b", "c", "d", "a", "X"]);
+  assert.equal(run.stderr, "start order: pool-safe longest first by dist/gate-summary.synthetic.json (4 of 4 timed), exclusive last\n");
+  // Every summary the runner leaves behind is accepted: passed, failed, partial (--from and --tier light),
+  // invalid, and "running", which is what an interrupted run leaves.
+  const texts = [];
+  for (const synthetic of [true, false]) {
+    const root = mkdtempSync(join(tmpdir(), "bark-ci-shapes-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const read = () => readFileSync(join(root, "dist", synthetic ? "gate-summary.synthetic.json" : "gate-summary.json"), "utf8");
+    for (const [args, failing] of [[[], ""], [[], "b"], [["--from", "c"], ""], [["--tier", "light"], ""], [["--from", "zz"], ""]]) {
+      runner.runChecks({ root, gates: manifest, args, light: ["a", "X"], synthetic, clock: () => 0, stdout: quiet, stderr: quiet,
+        spawn: (_command, [name]) => { texts.push([synthetic, read()]); return { status: name === failing ? 1 : 0 }; } });
+      texts.push([synthetic, read()]);
+    }
+  }
+  const seen = new Set();
+  for (const [synthetic, text] of texts) {
+    const value = JSON.parse(text);
+    seen.add(value.mode + " " + value.status);
+    const times = value.gates.filter(row => row.status !== "not-run").map(row => [row.name, row.elapsedMs]);
+    assert.deepEqual(runner.recordedGateTimes(text, synthetic), { times }, text);
+    assert.deepEqual(runner.recordedGateTimes(text, !synthetic), { reason: "does not match the gate summary schema" }, text);
+  }
+  assert.deepEqual([...seen].sort(), ["full failed", "full passed", "full running", "invalid invalid", "light partial",
+    "light running", "partial partial", "partial running"]);
+});
+
+test("startOrder orders only the selected gates and keeps manifest order wherever no time decides", () => {
+  const gates = ["a", "X", "b", "c", "Y", "d"].map(name => [name, ["fixture", name]]);
+  const poolSafe = ["a", "b", "c", "d"];
+  const file = "dist/gate-summary.synthetic.json";
+  const previous = { file, times: [["d", 30], ["c", 20], ["a", 20], ["X", 99], ["zz", 50]] };
+  // d at 30 ms, then a and c at 20 ms (manifest order), then b without a time, then X and Y.
+  assert.deepEqual(runner.startOrder([0, 1, 2, 3, 4, 5], gates, poolSafe, previous),
+    { starts: [5, 0, 3, 2, 1, 4], note: "pool-safe longest first by " + file + " (3 of 4 timed), exclusive last" });
+  // A --from c selection (c, Y, d) is ordered within itself.
+  assert.deepEqual(runner.startOrder([3, 4, 5], gates, poolSafe, previous).starts, [5, 3, 4]);
+  // Only untimed pool-safe gates and exclusive gates selected: manifest order, with the reason.
+  assert.deepEqual(runner.startOrder([1, 2, 4], gates, poolSafe, previous),
+    { starts: [1, 2, 4], note: "manifest order (no selected pool-safe gate has a time in " + file + ")" });
+  // Equal times keep manifest order among the pool-safe gates.
+  const even = { file, times: gates.map(([name]) => [name, 0]) };
+  assert.deepEqual(runner.startOrder([0, 1, 2, 3, 4, 5], gates, poolSafe, even).starts, [0, 2, 3, 5, 1, 4]);
+  // No times at all: the selection as given, and the reason passed through.
+  assert.deepEqual(runner.startOrder([0, 1, 2], gates, poolSafe, { file, reason: "no previous " + file }),
+    { starts: [0, 1, 2], note: "manifest order (no previous " + file + ")" });
+});
+
+test("a 1-job run never reads the previous summary, and a pooled run reads it once, before it is replaced", async t => {
+  const root = mkdtempSync(join(tmpdir(), "bark-ci-previous-spy-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const summary = join(root, "dist", "gate-summary.synthetic.json");
+  // A spy that calls the real readFileSync; syncing the builtin exports lets check-all's own import see it.
+  const read = t.mock.method(fs, "readFileSync");
+  syncBuiltinESMExports();
+  try {
+    for (const jobs of [1, 2]) {
+      writePrevious(root, orderPrevious);
+      read.mock.resetCalls();
+      let stderr = "";
+      const code = await runner.runChecks({ root, gates: orderManifest, synthetic: true, clock: () => 0, jobs, poolSafe: orderSafe,
+        stdout: { write() {} }, stderr: { write(text) { stderr += text; } }, spawn: () => ({ status: 0, stdout: "", stderr: "" }) });
+      assert.equal(code, 0);
+      assert.equal(read.mock.calls.filter(call => call.arguments[0] === summary).length, jobs === 1 ? 0 : 1, jobs + " jobs");
+      // The pooled run got the old times, so it read the file before summaryWriter replaced it.
+      assert.equal(stderr, jobs === 1 ? "" : LONGEST_FIRST, jobs + " jobs");
+    }
+  } finally {
+    read.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test("an invalid pooled request writes no start-order line and still discards the previous summary", async t => {
+  for (const [args, message] of [[["--from", "zz"], "unknown gate: zz\n"], [["--tier", "heavy"], "unknown tier: heavy\n"]]) {
+    const run = await poolRun(t, { manifest: orderManifest, jobs: 2, poolSafe: orderSafe, args, prepare: root => writePrevious(root, orderPrevious) });
+    assert.equal(run.code, 2);
+    assert.deepEqual(run.log, []);
+    assert.equal(run.stdout, "");
+    assert.equal(run.stderr, message);
+    assert.equal(run.summary.status, "invalid");
+    assert.ok(run.summary.gates.every(row => row.status === "not-run" && row.elapsedMs === null));
+  }
 });

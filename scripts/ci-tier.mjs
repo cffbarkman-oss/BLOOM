@@ -91,6 +91,8 @@ export const HEAVY_GATE_DOCS = Object.freeze({
   "cli": ["docs/frontier-todos.md"],
   "review attack surface": ["docs/env.md"],
   "routes doc": ["docs/routes.md", "docs/serve.md"],
+  // docs-05e: imports the compiled lifecycle table, which needs the build, then reads only docs/lifecycle.md.
+  "lifecycle doc": ["docs/lifecycle.md"],
   "OpenAPI contract": ["docs/api-changelog.md"],
   "api-client-drift": [],
   "api-client-drift selftests": [],

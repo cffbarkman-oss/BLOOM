@@ -18,5 +18,6 @@ export * from "./percent-scale.js";
 export * from "./studies.js";
 export * from "./synthetic-views.js";
 export * from "./compare.js";
+export * from "./compare-summary.js";
 export * from "./annotations.js";
 export * from "./drawings.js";

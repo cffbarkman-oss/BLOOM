@@ -79,21 +79,75 @@ export const DISCRIMINATORS = {
 
 export type DiscriminatorName = keyof typeof DISCRIMINATORS;
 
-/** Decodes a hex discriminator into its 8 raw bytes. */
+/** Exactly 8 bytes as 16 hex digits: no "0x" prefix, sign, whitespace or separator. */
+const DISCRIMINATOR_HEX = /^[0-9a-fA-F]{16}$/;
+
+/** Names the kind received ("Null", "Number", "Array", "Int8Array") without echoing the value itself. */
+function kindOf(value: unknown): string {
+  return Object.prototype.toString.call(value).slice(8, -1);
+}
+
+/**
+ * Refuses anything that is not exactly 16 hex digits.
+ *
+ * Number.parseInt alone is not a validator: it returns NaN for "zz" and for the
+ * missing pairs of a short string (a Uint8Array stores NaN as 0), reads "6g" as
+ * 6, " 1" as 1 and "-1" as -1 (stored as 255), and ignores everything past the
+ * 16th character. Each of those used to yield a wrong discriminator, and some
+ * made matchesDiscriminator accept bytes the real discriminator would refuse.
+ *
+ * Both failures are TypeError on purpose. The decoders turn RangeError from a
+ * short payload into a data error (see withEventDecodeError in events.ts), and a
+ * malformed discriminator is a programming error that must not pass as bad data.
+ */
+function requireDiscriminatorHex(hex: unknown): string {
+  if (typeof hex !== "string") {
+    throw new TypeError("pump.fun discriminator must be a string of 16 hex digits (8 bytes), got " + kindOf(hex));
+  }
+  if (!DISCRIMINATOR_HEX.test(hex)) {
+    throw new TypeError(
+      "pump.fun discriminator must be exactly 16 hex digits (8 bytes), got "
+        + (hex.length === 16 ? "a non-hex character" : hex.length + " characters"),
+    );
+  }
+  return hex;
+}
+
+/**
+ * Decodes a hex discriminator into its 8 raw bytes. Upper- and lower-case
+ * digits decode alike.
+ *
+ * @throws TypeError unless `hex` is a string of 16 hex digits.
+ */
 export function hexToDiscriminator(hex: string): Uint8Array {
+  const valid = requireDiscriminatorHex(hex);
   const out = new Uint8Array(8);
   for (let i = 0; i < 8; i += 1) {
-    out[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    out[i] = Number.parseInt(valid.slice(i * 2, i * 2 + 2), 16);
   }
   return out;
 }
 
+/**
+ * True when `data` starts with the 8 bytes that `hex` encodes. Data shorter
+ * than 8 bytes never matches. Bytes after the first 8 are ignored.
+ *
+ * Both arguments are checked before the length, so a malformed discriminator
+ * throws even for data too short to compare.
+ *
+ * @throws TypeError unless `data` is a Uint8Array (a Buffer is one) and `hex`
+ *   is a string of 16 hex digits.
+ */
 export function matchesDiscriminator(data: Uint8Array, hex: string): boolean {
+  if (!(data instanceof Uint8Array)) {
+    throw new TypeError("pump.fun discriminator data must be a Uint8Array, got " + kindOf(data));
+  }
+  const valid = requireDiscriminatorHex(hex);
   if (data.length < 8) {
     return false;
   }
   for (let i = 0; i < 8; i += 1) {
-    if (data[i] !== Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16)) {
+    if (data[i] !== Number.parseInt(valid.slice(i * 2, i * 2 + 2), 16)) {
       return false;
     }
   }

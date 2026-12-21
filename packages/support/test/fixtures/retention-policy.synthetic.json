@@ -70,6 +70,35 @@
       "basis": "decision-needed: Q05"
     },
     {
+      "store": "alpha-access",
+      "fields": [
+        "personId",
+        "role",
+        "inviteId",
+        "codeHash",
+        "codePrefix",
+        "issuerAccountId",
+        "waveId",
+        "issuedAt",
+        "expiresAt",
+        "outOfOrderReason",
+        "confirmationId",
+        "confirmationHash",
+        "confirmationFailures",
+        "requestId",
+        "noticeVersion",
+        "accessState",
+        "actor",
+        "reason",
+        "evidenceRefs",
+        "pauseScope",
+        "refusalLog"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
       "store": "cli-cache",
       "fields": [
         "walletId",
