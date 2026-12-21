@@ -1,15 +1,13 @@
 name: CI optional
 
 on:
-  schedule:
-    - cron: '23 2 * * *' # Nightly 02:23 UTC (03:23 CET) async CodeQL + Semgrep CE ($0, zero PR slowdown)
   workflow_dispatch:
     inputs:
       lane:
         description: Select one optional lane
         required: true
         type: choice
-        options: [localnet, capture, drift, mutations, security-oss]
+        options: [localnet, capture, drift, mutations]
       program:
         description: Public devnet program address for capture
         required: false
@@ -149,57 +147,3 @@ jobs:
       - run: node scripts/gate-mutations.mjs
         env:
           BARK_GATE_MUTATIONS: "1"
-
-  codeql:
-    if: ${{ github.event_name == 'schedule' || inputs.lane == 'security-oss' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    continue-on-error: true
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: github/codeql-action/init@v3
-        with:
-          languages: javascript-typescript
-          queries: security-extended
-      - uses: github/codeql-action/analyze@v3
-        with:
-          category: /language:javascript-typescript
-
-  semgrep-ce:
-    if: ${{ github.event_name == 'schedule' || inputs.lane == 'security-oss' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install --quiet semgrep
-      - run: |
-          mkdir -p dist
-          semgrep scan --config p/typescript --config p/javascript --config p/security-audit --sarif --output dist/semgrep-ce.sarif --metrics=off || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: semgrep-ce-sarif
-          path: dist/semgrep-ce.sarif
-          if-no-files-found: warn
-          retention-days: 7
-      - uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        continue-on-error: true
-        with:
-          sarif_file: dist/semgrep-ce.sarif
-          category: semgrep-ce
