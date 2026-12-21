@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/rewards",
   "path": "packages/rewards",
-  "tests": 48,
+  "tests": 56,
   "readmeRow": "| [@bark/rewards](docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | none |",
-  "indexRow": "| [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 48 | - | #8, #12 |",
+  "indexRow": "| [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 56 | - | #8, #12 |",
   "section": [
     "### @bark/rewards",
     "",
