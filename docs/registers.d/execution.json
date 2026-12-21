@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/execution",
   "path": "packages/execution",
-  "tests": 74,
+  "tests": 78,
   "readmeRow": "| [@bark/execution](docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/alerts, @bark/frontier, @bark/solana |",
-  "indexRow": "| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 74 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |",
+  "indexRow": "| [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 78 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |",
   "section": [
     "### @bark/execution",
     "",
