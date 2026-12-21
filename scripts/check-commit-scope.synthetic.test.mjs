@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtempSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, symlinkSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateKeyPairSync, sign as signBytes } from "node:crypto";
@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval,
   buildScopeAuthorization, readExternalScopeAuthorization, parseCommitScopeAreas,
   readCommitScopeAreas, ACCEPTED_ROUND4_EXCEPTIONS, AREAS_TRUNK_BOUNDARY,
-  commitsAfterAreasBoundary, AREAS_SIGNATURE_DOMAIN, AREAS_VERIFY_KEY, verifyAreasSignature } from "./check-commit-scope.mjs";
+  commitsAfterAreasBoundary, AREAS_SIGNATURE_DOMAIN, AREAS_VERIFY_KEY, verifyAreasSignature,
+  ACCEPTED_BASELINE_REANCHORS, checkRound2Baseline } from "./check-commit-scope.mjs";
 import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals, parseRegister } from "./check-protected.mjs";
 import { registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
@@ -670,4 +671,102 @@ test("a commit-bound approval may come from a fragment row, and a fragment follo
     assert.equal(round3({ commits: [{ ...next("wave4-85"), prompts: [""], subject: "ci(item-a): synthetic" }], paths: [path],
       itemAreas: new Map([["item-a", ["scripts/"]]]) }).errors.length, 1);
   }
+});
+
+// The round-2 baseline and its dated AUD-126 re-anchor exception.
+const ROUND2_TIP = "d7704ce676d9fd72c921025260ffd8d06cc6ff7c";
+const REGIONS = "docs/audit/protected-regions.json";
+const clone = value => JSON.parse(JSON.stringify(value));
+const unrelated = { id: "packages/example/src/module.synthetic.ts#pinned", file,
+  selector: { kind: "symbol", name: "pinned" }, auditIds: ["AUD-001"], sha256: "0".repeat(64) };
+const baseline = () => ({ regions: [clone(unrelated), ...ACCEPTED_BASELINE_REANCHORS.map(row => clone(row.from))] });
+const reanchored = () => ({ regions: [clone(unrelated), ...ACCEPTED_BASELINE_REANCHORS.map(row => clone(row.to))] });
+const [display, issuance] = ACCEPTED_BASELINE_REANCHORS;
+const altered = id => ["missing or altered baseline protected region: " + id];
+
+test("AUD-126 re-anchor rows are dated, exact and frozen", () => {
+  assert.deepEqual(ACCEPTED_BASELINE_REANCHORS.map(row => [row.date, row.auditId, row.from.id, row.to.id]), [
+    ["2026-12-19", "AUD-126", "scripts/serve.mjs#development credential display", "scripts/serve.mjs#development credential display"],
+    ["2026-12-19", "AUD-126", "scripts/serve.mjs#development credential issuance", "scripts/serve.mjs#development credential issuance"],
+  ]);
+  for (const row of ACCEPTED_BASELINE_REANCHORS) {
+    assert.match(row.to.sha256, /^[0-9a-f]{64}$/);
+    assert.notEqual(row.to.sha256, row.from.sha256);
+    assert.equal(Object.isFrozen(row) && Object.isFrozen(row.to) && Object.isFrozen(row.to.selector), true);
+    assert.throws(() => { row.to.sha256 = row.from.sha256; }, TypeError);
+  }
+  assert.throws(() => ACCEPTED_BASELINE_REANCHORS.push(display), TypeError);
+});
+
+test("AUD-126 rows match the round-2 and current registry bytes", () => {
+  const atRound2 = JSON.parse(execFileSync("git", ["show", ROUND2_TIP + ":" + REGIONS], { encoding: "utf8" }));
+  const current = JSON.parse(readFileSync(new URL("../" + REGIONS, import.meta.url), "utf8"));
+  for (const row of ACCEPTED_BASELINE_REANCHORS) {
+    assert.equal(atRound2.regions.filter(entry => JSON.stringify(entry) === JSON.stringify(row.from)).length, 1);
+    assert.equal(current.regions.filter(entry => JSON.stringify(entry) === JSON.stringify(row.to)).length, 1);
+  }
+  assert.deepEqual(checkRound2Baseline({ original: atRound2, registry: current }), []);
+  // Without the dated rows the current registry fails on exactly these two ids.
+  assert.deepEqual(checkRound2Baseline({ original: atRound2, registry: current, reanchors: [] }),
+    [...altered(display.from.id), ...altered(issuance.from.id)]);
+});
+
+test("the baseline accepts unchanged entries and the exact AUD-126 re-anchors", () => {
+  assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: baseline() }), []);
+  assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: reanchored() }), []);
+  // One re-anchored and one untouched is also fine.
+  const mixed = { regions: [clone(unrelated), clone(display.to), clone(issuance.from)] };
+  assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: mixed }), []);
+});
+
+test("unrelated round-2 entries stay fail-closed beside the exception", () => {
+  const changedDigest = reanchored();
+  changedDigest.regions[0].sha256 = "1".repeat(64);
+  assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: changedDigest }), altered(unrelated.id));
+  const deleted = reanchored();
+  deleted.regions.shift();
+  assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: deleted }), altered(unrelated.id));
+  // A range re-anchor of another id gains nothing.
+  const moved = reanchored();
+  moved.regions[0] = { ...clone(unrelated), selector: { kind: "range", name: "pinned", start: "a", end: "b" } };
+  assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: moved }), altered(unrelated.id));
+});
+
+test("any drift from the pinned AUD-126 replacement is refused", () => {
+  const drift = [
+    entry => { entry.sha256 = "2".repeat(64); },
+    entry => { entry.selector.start = "const keys = new KeyStore([devKey.record]);"; },
+    entry => { entry.selector.end += " "; },
+    entry => { entry.auditIds.push("AUD-127"); },
+    entry => { entry.auditIds = []; },
+    entry => { entry.file = "scripts/serve-other.mjs"; },
+    entry => { entry.extra = true; },
+    entry => { const { file: path } = entry; delete entry.file; entry.file = path; },
+  ];
+  for (const [index, row] of ACCEPTED_BASELINE_REANCHORS.entries()) {
+    for (const mutate of drift) {
+      const registry = reanchored();
+      mutate(registry.regions[index + 1]);
+      assert.deepEqual(checkRound2Baseline({ original: baseline(), registry }), altered(row.from.id));
+    }
+    // A second entry with the same id (old or new bytes) is refused, as is deletion.
+    const twice = reanchored();
+    twice.regions.push({ ...clone(row.to), sha256: "3".repeat(64) });
+    assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: twice }), altered(row.from.id));
+    const gone = reanchored();
+    gone.regions.splice(index + 1, 1);
+    assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: gone }), altered(row.from.id));
+  }
+});
+
+test("the exception applies only to the exact round-2 bytes it names", () => {
+  // A round-2 entry with the same id but other bytes is not pinned.
+  const otherBaseline = baseline();
+  otherBaseline.regions[1].sha256 = "4".repeat(64);
+  assert.deepEqual(checkRound2Baseline({ original: otherBaseline, registry: reanchored() }), altered(display.from.id));
+  // Swapping the two replacements does not satisfy either id.
+  const swapped = { regions: [clone(unrelated), clone(issuance.to), clone(display.to)].map((entry, i) =>
+    i === 0 ? entry : { ...entry, id: i === 1 ? display.from.id : issuance.from.id }) };
+  assert.deepEqual(checkRound2Baseline({ original: baseline(), registry: swapped }),
+    [...altered(display.from.id), ...altered(issuance.from.id)]);
 });

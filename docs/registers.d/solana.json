@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/solana",
   "path": "packages/solana",
-  "tests": 62,
+  "tests": 154,
   "readmeRow": "| [@bark/solana](packages/solana) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | none |",
-  "indexRow": "| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 62 | - | - |",
+  "indexRow": "| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 154 | - | - |",
   "section": [
     "### @bark/solana",
     "",
@@ -34,6 +34,10 @@
     "  - From [src/units.ts](../packages/solana/src/units.ts): `AmountError`, `BPS_DENOMINATOR`, `FormatAmountOptions`, `LAMPORTS_PER_SOL`, `RoundingMode`, `applyBps`, `assertSafeLamports`, `formatAmount`, `lamportsToSol`, `mulDivCeil`, `mulDivFloor`, `parseAmount`, `ratio`, `solToLamports`, `toNumber`.",
     "  - From [src/ws.ts](../packages/solana/src/ws.ts): `LogsNotification`, `LogsSubscriber`, `LogsSubscriberOptions`, `WebSocketLike`.",
     "  - From [src/denomination.ts](../packages/solana/src/denomination.ts): `Denominated`, `Denomination`, `NATIVE_SOL_MINT`, `UNKNOWN_QUOTE_MINT`, `denominationKey`, `quoteDenomination`, `sameDenomination`.",
+    "  - From [src/receipt-replay.ts](../packages/solana/src/receipt-replay.ts): `RECEIPT_READ_CONFIG`, `replayReceipts`.",
+    "  - Types only from [src/receipt-replay.ts](../packages/solana/src/receipt-replay.ts): `BalanceObservation`, `BarkFeeLegEntry`, `LamportDelta`, `ReceiptDisposition`, `ReceiptReadConfig`, `ReceiptReason`, `ReceiptReplay`, `ReceiptReplayInput`, `ReceiptRow`, `ReceiptTransactionReader`, `TokenDelta`.",
+    "  - From [src/outcome-observer.ts](../packages/solana/src/outcome-observer.ts): `MAX_WATCHED_ACCOUNTS`, `OutcomeReadError`, `observeOutcome`, `readBalanceSnapshot`.",
+    "  - Types only from [src/outcome-observer.ts](../packages/solana/src/outcome-observer.ts): `BalanceSnapshot`, `ObservedSignatureStatus`, `OutcomeAttempt`, `OutcomeObservation`, `OutcomeRead`, `OutcomeReadMethod`, `WatchedBalance`.",
     "",
     "**Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (2 markers).",
     ""

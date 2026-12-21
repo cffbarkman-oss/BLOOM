@@ -18,8 +18,21 @@ function check(condition: boolean, property: Property, detail: string): asserts 
   if (!condition) throw new Error("curve property [" + property + "]: " + detail);
 }
 
-function nonNegative(value: bigint): boolean {
+function nonNegative(value: unknown): value is bigint {
   return typeof value === "bigint" && value >= 0n;
+}
+
+/**
+ * The numerator and denominator of an exact non-negative rational object.
+ * Anything else, null and primitives included, gives null.
+ * Each field is read just once, so a getter cannot pass this check
+ * and then hand the caller another value.
+ */
+function exactParts(value: unknown): readonly [numerator: bigint, denominator: bigint] | null {
+  if (value === null || typeof value !== "object") return null;
+  const { numerator, denominator } = value as Record<"numerator" | "denominator", unknown>;
+  if (!nonNegative(numerator) || typeof denominator !== "bigint" || denominator <= 0n) return null;
+  return [numerator, denominator];
 }
 
 /** Check structural evidence only; no chosen unit convention or applicable fee policy. */
@@ -30,19 +43,21 @@ function hasResolvedUnits(params: CurveParams): boolean {
       params.feeRates?.serviceBps, params.feeRates?.creatorBps,
       params.feeRates?.restrictedSupportBps, params.feeRates?.poolBps]
       .every(value => Number.isSafeInteger(value) && value >= 0) &&
-    [params.openingPrice, params.terminalPrice].every(value =>
-      nonNegative(value?.numerator) && typeof value?.denominator === "bigint" && value.denominator > 0n);
+    [params.openingPrice, params.terminalPrice].every(value => exactParts(value) !== null);
 }
 
-/** Test-only exact comparison by cross-multiplication; no floating-point conversion. */
+/**
+ * Test-only exact comparison by cross-multiplication; no floating-point conversion.
+ * Throws RangeError, never TypeError, when either operand is not an exact non-negative rational.
+ */
 export function compareRationals(left: ExactRational, right: ExactRational): -1 | 0 | 1 {
-  for (const value of [left, right]) {
-    if (!nonNegative(value.numerator) || typeof value.denominator !== "bigint" || value.denominator <= 0n) {
-      throw new RangeError("expected non-negative numerators and positive bigint denominators");
-    }
+  const leftParts = exactParts(left);
+  const rightParts = exactParts(right);
+  if (leftParts === null || rightParts === null) {
+    throw new RangeError("expected rational objects with non-negative bigint numerators and positive bigint denominators");
   }
-  const a = left.numerator * right.denominator;
-  const b = right.numerator * left.denominator;
+  const a = leftParts[0] * rightParts[1];
+  const b = rightParts[0] * leftParts[1];
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
@@ -61,8 +76,7 @@ function checkQuote(params: CurveParams, before: CurveState, input: QuoteInput, 
     quote.input.rounding === input.rounding, "quote-contract", "quote input mismatch");
   check(nonNegative(quote.amountIn) && quote.amountIn <= input.amountIn && nonNegative(quote.amountOut),
     "quote-contract", "invalid consumed input or output");
-  check(nonNegative(quote.exactAmountOut.numerator) && typeof quote.exactAmountOut.denominator === "bigint" &&
-    quote.exactAmountOut.denominator > 0n, "floored-output", "invalid exact output witness");
+  check(exactParts(quote.exactAmountOut) !== null, "floored-output", "invalid exact output witness");
   check(compareRationals({ numerator: quote.amountOut, denominator: 1n }, quote.exactAmountOut) <= 0,
     "floored-output", "rounded output exceeds exact output witness");
 

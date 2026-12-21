@@ -20,6 +20,25 @@
       ]
     },
     {
+      "path": "raydium-launchlab-initialize.json",
+      "source": "https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json",
+      "version": "2026-09-09",
+      "licence": "MIT",
+      "licenceStatements": [
+        {
+          "licence": "CC-BY-4.0",
+          "statement": "Unless an individual page states otherwise, the prose, code samples, and examples on this site are made available under **Creative Commons Attribution 4.0** (CC-BY-4.0).",
+          "requires": "Provide visible attribution to \"Raydium documentation\" with a link back to `docs.raydium.io`.",
+          "attribution": "Contains material from Raydium documentation (https://docs.raydium.io), published by the Raydium project, under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Excerpted: only the fields listed in README.md are kept. This is not the official Raydium documentation.",
+          "source": "https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/resources/license.mdx",
+          "sourceSha256": "d84e12ef2a24985664da77ba57425651511424d65e040b417ae5fd194f8e6b1b",
+          "livePage": "https://docs.raydium.io/resources/license",
+          "accessed": "2026-12-19",
+          "scope": "The same repository's LICENSE is MIT (kept as LICENSE.raydium-docs-v1), so the MIT label stays. Whether the CC-BY-4.0 page also covers IDL JSON under public/ is unverified; the attribution above is given so both readings are met."
+        }
+      ]
+    },
+    {
       "path": "raydium-launchlab-migration.json",
       "source": "https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json",
       "version": "2026-09-09",

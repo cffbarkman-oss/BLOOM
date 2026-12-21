@@ -42,8 +42,26 @@ function decisionTime(value: string): number {
   return Date.parse(value);
 }
 
+/**
+ * Input guards. Each public entry point refuses a malformed argument instead of returning a figure
+ * built from it: a NaN threshold or a negative target would otherwise print as a real measurement.
+ */
+function requireRecordList(records: unknown, caller: string): asserts records is LabelRecord[] {
+  if (!Array.isArray(records)) throw new TypeError(caller + ": records must be an array");
+  for (let index = 0; index < records.length; index += 1) {
+    const record: unknown = records[index];
+    if (typeof record !== "object" || record === null) throw new TypeError(caller + ": record " + index + " is not an object");
+  }
+}
+
+function requireCount(value: unknown, caller: string, name: string): asserts value is number {
+  if (typeof value !== "number") throw new TypeError(caller + ": " + name + " must be a number");
+  if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(caller + ": " + name + " must be a non-negative safe integer");
+}
+
 /** Parse a JSONL label file, reporting every problem instead of failing on the first. */
 export function parseLabels(text: string): LabelFile {
+  if (typeof text !== "string") throw new TypeError("parseLabels: text must be a string");
   const records: LabelRecord[] = [];
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -123,8 +141,17 @@ export interface LabelProgress {
 }
 
 export function labellingProgress(records: LabelRecord[], target = 200): LabelProgress {
+  requireRecordList(records, "labellingProgress");
+  requireCount(target, "labellingProgress", "target");
   const byVerdict: Record<Verdict, number> = { rug: 0, survivor: 0, unclear: 0 };
-  for (const record of records) byVerdict[record.verdict] += 1;
+  for (let index = 0; index < records.length; index += 1) {
+    const verdict: unknown = (records[index] as LabelRecord).verdict;
+    // Own keys only: "__proto__" must not reach the prototype or add a bucket.
+    if (typeof verdict !== "string" || !Object.hasOwn(byVerdict, verdict)) {
+      throw new RangeError("labellingProgress: record " + index + " has an unknown verdict");
+    }
+    byVerdict[verdict as Verdict] += 1;
+  }
   return {
     labelled: records.length,
     target,
@@ -171,8 +198,13 @@ export interface LabellingCost {
  * thinking and second-guessing. That is the thing being estimated.
  */
 export function labellingCost(records: LabelRecord[], breakSeconds = 1800): LabellingCost {
+  requireRecordList(records, "labellingCost");
+  if (typeof breakSeconds !== "number") throw new TypeError("labellingCost: breakSeconds must be a number");
+  if (!Number.isFinite(breakSeconds) || breakSeconds <= 0) {
+    throw new RangeError("labellingCost: breakSeconds must be finite and above zero");
+  }
   const times = records
-    .map((record) => decisionTime(record.labelledAt))
+    .map((record) => (typeof record.labelledAt === "string" ? decisionTime(record.labelledAt) : Number.NaN))
     .filter((time) => Number.isFinite(time))
     .sort((a, b) => a - b);
   const gaps: number[] = [];
@@ -197,6 +229,9 @@ export function labellingCost(records: LabelRecord[], breakSeconds = 1800): Labe
 }
 
 export function renderCost(cost: LabellingCost, decisions: number, target = 200): string {
+  if (typeof cost !== "object" || cost === null) throw new TypeError("renderCost: cost must be an object");
+  requireCount(decisions, "renderCost", "decisions");
+  requireCount(target, "renderCost", "target");
   const NL = String.fromCharCode(10);
   if (cost.medianSeconds === null) {
     return ["labelling cost", "", "  not measurable yet: need at least two decisions in the same session"].join(NL);

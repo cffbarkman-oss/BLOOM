@@ -15,8 +15,36 @@ export interface RankingInputs {
   readonly volume: Evidence<NonNullable<MarketSnapshot["volume24hUsd"]>>;
   /** Owner count from a provider with a disclosed population, never top account count. */
   readonly holders: Evidence<number>;
-  /** Source-reported graduation progress, basis points. No curve computation. */
+  /** Graduation progress, basis points. No curve computation. The evidence
+   * `method` names its {@link GraduationProgressBasis}; only `quote-raised`
+   * values rank (see {@link graduationProgressBasis}). */
   readonly graduationProgress: Evidence<number>;
+}
+
+/** What a graduation-progress value measures. Its evidence `method` is
+ * exactly one of these strings; the wire shape is unchanged.
+ * The bases measure different things. Half of a fresh pump.fun curve's
+ * tokens sold reads 50.00% as `tokens-sold` but 20.69% as `quote-raised`
+ * (res-pump-effective-reserves, section 2).
+ * - `quote-raised`: quote raised over the quote needed to graduate.
+ *   Read from the decoded on-chain curve (`curveGraduation` in `@bark/pumpfun`).
+ * - `tokens-sold`: curve tokens sold over the tokens the curve offers.
+ * - `provider-unpublished:<provider>`: a provider value with no published formula.
+ *   The provider name is lowercase, for example `geckoterminal`. */
+export type GraduationProgressBasis = "quote-raised" | "tokens-sold" | `provider-unpublished:${string}`;
+
+/** The one basis that ranks. Other bases are shown with their name, never ranked. */
+export const RANKED_GRADUATION_PROGRESS_BASIS = "quote-raised" satisfies GraduationProgressBasis;
+
+const PROVIDER_UNPUBLISHED = /^provider-unpublished:[a-z0-9][a-z0-9.-]{0,63}$/u;
+
+/** The basis a graduation-progress evidence `method` names, or null when it
+ * names none. Legacy methods (for example `market.graduation-progress`), the
+ * evidence layer's `method not disclosed` and near misses (case, spacing, a
+ * missing provider name) all return null. A null basis never ranks. */
+export function graduationProgressBasis(method: unknown): GraduationProgressBasis | null {
+  if (method === "quote-raised" || method === "tokens-sold") return method;
+  return typeof method === "string" && PROVIDER_UNPUBLISHED.test(method) ? method as GraduationProgressBasis : null;
 }
 
 export interface SearchDocument {
@@ -131,8 +159,15 @@ function match(document: SearchDocument, query: string): SearchMatch | null {
 
 const MATCH_ORDER: Record<SearchMatch, number> = { "exact-address": 0, prefix: 1, "approximate-prefix": 2, browse: 3 };
 
-function compareMetric(a: Evidence<number>, b: Evidence<number>): number {
-  const left = observed(a), right = observed(b);
+/** The value a sort ranks by. Null is "unknown" and sorts after every ranked
+ * value, so an unranked value never reads as 0. Graduation progress ranks only
+ * `quote-raised` values: another basis, or none, measures something else. */
+function rankedValue(entry: Evidence<number>, sort: MarketSort): number | null {
+  if (sort === "graduationProgress" && graduationProgressBasis(entry.method) !== RANKED_GRADUATION_PROGRESS_BASIS) return null;
+  return observed(entry);
+}
+
+function compareMetric(left: number | null, right: number | null): number {
   if (left === null) return right === null ? 0 : 1;
   if (right === null) return -1;
   return left > right ? -1 : left < right ? 1 : 0;
@@ -185,7 +220,7 @@ export class MarketSearchIndex {
       const matched = match(document, q);
       return matched === null ? [] : [{ ...document, match: matched }];
     }).sort((a, b) => Number(b.match === "exact-address") - Number(a.match === "exact-address")
-      || compareMetric(a.rankingInputs[sort], b.rankingInputs[sort])
+      || compareMetric(rankedValue(a.rankingInputs[sort], sort), rankedValue(b.rankingInputs[sort], sort))
       || MATCH_ORDER[a.match] - MATCH_ORDER[b.match] || compareText(a.id, b.id));
     return marketCopy({
       query: q, sort,

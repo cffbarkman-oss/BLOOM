@@ -68,6 +68,7 @@ interface Row {
 
 const RAN = "the sell ran in simulation at slot " + SLOT + "; proceeds not checked";
 const NO_VALUE = "no simulation value in response";
+const SHORT = "probe wallet short of tokens";
 const unattributed = (detail: string) => "sell simulation reverted for an unattributed reason with " + detail;
 const attributed = (code: number) => "token program rejected the transfer with custom code " + code;
 const ran = { probeFailure: false, verdict: "ran-proceeds-unchecked", honeypot: null, severity: null } as const;
@@ -96,6 +97,10 @@ const MATRIX: readonly Row[] = [
     reply: result({ InstructionError: [2, { Custom: 6004 }] }, [...BUDGET, invoke(VENUE), "Program log: Instruction: Sell",
       "Program log: AnchorError occurred. Error Code: SlippageExceeded. Error Number: 6004.", consumed(VENUE, 18_300, 199_700), failedWith(VENUE, "0x1774")]),
     context: sell(TOKEN, BUDGET_PROGRAM, BUDGET_PROGRAM, VENUE), ...revertsUnattributed, reason: unattributed("custom code 6004") },
+  { outcome: "program error", name: "the venue refuses the sell with code 1",
+    reply: result({ InstructionError: [2, { Custom: 1 }] }, [...BUDGET, invoke(VENUE), "Program log: Instruction: Sell", consumed(VENUE, 9_100, 199_700),
+      failedWith(VENUE, "0x1")]),
+    context: sell(TOKEN, BUDGET_PROGRAM, BUDGET_PROGRAM, VENUE), ...revertsUnattributed, reason: unattributed("custom code 1") },
   { outcome: "program error", name: "the venue runs out of compute",
     reply: result({ InstructionError: [2, "ProgramFailedToComplete"] }, [...BUDGET, invoke(VENUE), consumed(VENUE, 199_700, 199_700),
       "Program " + VENUE + " failed: exceeded CUs meter at BPF instruction #18233"], 200_000),
@@ -105,7 +110,8 @@ const MATRIX: readonly Row[] = [
       failedWith(TOKEN, "0x4"), failedWith(VENUE, "0x4")]),
     context: sell(TOKEN, BUDGET_PROGRAM, BUDGET_PROGRAM, VENUE), ...revertsUnattributed, reason: unattributed("custom code 4") },
 
-  // insufficient funds: a fee payer that cannot pay is the probe failing; a token balance short is an observed revert.
+  // insufficient funds: a short fee payer is the probe failing. So is a short probe on its own transfer.
+  // Code 1 inside a venue sell stays an observed revert. The short account may be the pool's.
   { outcome: "insufficient funds", name: "the probe wallet cannot pay the fee",
     reply: result("InsufficientFundsForFee", []), context: sell(TOKEN, BUDGET_PROGRAM, BUDGET_PROGRAM, VENUE), ...probeUnknown,
     reason: "the test wallet cannot pay fees or rent" },
@@ -116,13 +122,16 @@ const MATRIX: readonly Row[] = [
     reply: result({ InstructionError: [2, { Custom: 1 }] }, [...BUDGET, invoke(VENUE), invoke(TOKEN, 2), "Program log: Error: insufficient funds",
       failedWith(TOKEN, "0x1"), failedWith(VENUE, "0x1")]),
     context: sell(TOKEN, BUDGET_PROGRAM, BUDGET_PROGRAM, VENUE), ...revertsUnattributed, reason: unattributed("custom code 1") },
-  // Characterization, not qualification (open in docs/simulation.md, simulate-02): token code 1 is the
-  // probe wallet being short, not a token rejection, yet a direct transfer attributes it today. It is
-  // high either way, so it never reads as safe; a source fix that makes it unknown updates this row.
+  // A probe whose own transfer fails with code 1 is short.
+  // That is no token rejection: unknown with no rating (simulate-honeypot-probe-shortfall).
   { outcome: "insufficient funds", name: "the probe wallet holds fewer tokens than a direct transfer moves",
     reply: result({ InstructionError: [2, { Custom: 1 }] }, [...BUDGET, invoke(TOKEN), "Program log: Instruction: Transfer", "Program log: Error: insufficient funds",
       consumed(TOKEN, 2_100, 199_700), failedWith(TOKEN, "0x1")]),
-    context: sell(TOKEN, BUDGET_PROGRAM, BUDGET_PROGRAM, TOKEN), ...revertsAttributed, reason: attributed(1) },
+    context: sell(TOKEN, BUDGET_PROGRAM, BUDGET_PROGRAM, TOKEN), ...probeUnknown, reason: SHORT },
+  { outcome: "insufficient funds", name: "the probe wallet is short for a Token-2022 transfer",
+    reply: result({ InstructionError: [2, { Custom: 1 }] }, [...BUDGET, invoke(TOKEN_2022), "Program log: Instruction: TransferChecked",
+      "Program log: Error: insufficient funds", consumed(TOKEN_2022, 2_300, 199_700), failedWith(TOKEN_2022, "0x1")]),
+    context: sell(TOKEN_2022, BUDGET_PROGRAM, BUDGET_PROGRAM, TOKEN_2022), ...probeUnknown, reason: SHORT },
 
   // transfer-hook or freeze refusal: only a direct, top-level token-program failure is attributed.
   { outcome: "transfer-hook or freeze refusal", name: "a transfer hook refuses the Token-2022 transfer",
@@ -130,6 +139,11 @@ const MATRIX: readonly Row[] = [
       "Program log: AnchorError occurred. Error Code: TransferBlocked. Error Number: 6000.", failedWith(HOOK, "0x1770"),
       consumed(TOKEN_2022, 9_800, 199_700), failedWith(TOKEN_2022, "0x1770")]),
     context: sell(TOKEN_2022, BUDGET_PROGRAM, BUDGET_PROGRAM, TOKEN_2022), ...revertsUnattributed, reason: unattributed("custom code 6000") },
+  // A hook that fails with code 1 and logs "insufficient funds" cannot pass for a short probe.
+  { outcome: "transfer-hook or freeze refusal", name: "a transfer hook fails a Token-2022 transfer with code 1",
+    reply: result({ InstructionError: [2, { Custom: 1 }] }, [...BUDGET, invoke(TOKEN_2022), "Program log: Instruction: TransferChecked", invoke(HOOK, 2),
+      "Program log: Error: insufficient funds", failedWith(HOOK, "0x1"), consumed(TOKEN_2022, 9_800, 199_700), failedWith(TOKEN_2022, "0x1")]),
+    context: sell(TOKEN_2022, BUDGET_PROGRAM, BUDGET_PROGRAM, TOKEN_2022), ...revertsUnattributed, reason: unattributed("custom code 1") },
   { outcome: "transfer-hook or freeze refusal", name: "a transfer hook refuses the transfer inside the venue sell",
     reply: result({ InstructionError: [2, { Custom: 6000 }] }, [...BUDGET, invoke(VENUE), invoke(TOKEN_2022, 2), invoke(HOOK, 3),
       failedWith(HOOK, "0x1770"), failedWith(TOKEN_2022, "0x1770"), failedWith(VENUE, "0x1770")]),
@@ -263,9 +277,11 @@ test("no sell outcome reads as safe, with or without a context", async (t) => {
         assert.equal(honeypotFactor(detail).severity, detail.verdict === "reverts" ? "high" : null);
       }
       // Without a context attribution can only weaken to "unattributed"; a revert never turns into
-      // a run or an unknown, and a probe failure stays unknown.
-      if (row.verdict === "reverts") assert.deepEqual([unscoped.verdict, unscoped.honeypot], ["reverts", "unattributed"]);
-      if (row.probeFailure && row.reason !== "the simulated programs do not match the sell transaction") assert.equal(unscoped.verdict, "unknown");
+      // a run or an unknown, and a probe failure stays unknown. Code 1 is the probe's only when the
+      // context shows it. Without one, a shortfall stays a high revert (N9).
+      const shortfall = row.reason === SHORT;
+      if (row.verdict === "reverts" || shortfall) assert.deepEqual([unscoped.verdict, unscoped.honeypot], ["reverts", "unattributed"]);
+      if (row.probeFailure && !shortfall && row.reason !== "the simulated programs do not match the sell transaction") assert.equal(unscoped.verdict, "unknown");
     });
   }
 });

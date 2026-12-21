@@ -1,0 +1,5 @@
+# Protected source changes: w4-12b-launch-reserved-math-hardening
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/launch/ | 9b1a7cadeb21ea5a86665e33c7263ca082adad21f4015378873e199a9dce1c25 | self | w4-12b (T3 decision, supersedes w4-12): reservedAmount, releasedBpsAt, releasedAmountAt, nextRound and reserveTable fail closed; a total supply must be a non-negative bigint and a moment a finite number (TypeError for a wrong type, RangeError otherwise), and any schedule that validateReserved refuses throws the assertReserved error before an amount is computed; validateReserved names a hole in a sparse rounds array as a missing round, even where Array.prototype supplies a value there, and refuses more than 10,000 rounds before reading any (new code rounds-too-many); reserveTable checks its inputs once and takes each row from its cumulative share; the reserved.test.ts characterization subtest now asserts these refusals; every valid schedule releases the same amounts as before; no fee amount, rate or split changes and the Bark fee stays 0 bps | frontier review: pending |

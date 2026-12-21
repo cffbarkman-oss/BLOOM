@@ -67,5 +67,3 @@ test("AUD-021/AUD-064: legacy CLI candles and chart summaries refuse missing den
   assert.throws(() => chartQuote([{}]), /quote denomination/);
   assert.throws(() => chartQuote([quote, { quoteMint: "different-quote" }]), /mixed quote denomination/);
 });
-test.todo("TODO(frontier: F16) AUD-021/AUD-053/AUD-054: wallet reports need reviewed per-denomination grouping before FIFO and valuation");
-test.todo("TODO(frontier: F16) AUD-021/AUD-064: scoped legacy chart selection and coverage for multiple quote assets need a reviewed contract");

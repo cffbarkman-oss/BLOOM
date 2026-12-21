@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/i18n",
   "path": "packages/i18n",
-  "tests": 7,
+  "tests": 47,
   "readmeRow": "| [@bark/i18n](packages/i18n) | Server message catalogues, locale negotiation and exact bigint display formatting. | none |",
-  "indexRow": "| [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 7 | - | - |",
+  "indexRow": "| [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 47 | - | - |",
   "section": [
     "### @bark/i18n",
     "",
@@ -19,6 +19,7 @@
     "  - From [src/format.ts](../packages/i18n/src/format.ts): `MessageParameter`, `MessageParameters`, `formatAmount`, `formatNumber`.",
     "  - From [src/message.ts](../packages/i18n/src/message.ts): `placeholderSignature`, `renderMessage`.",
     "  - From [src/catalogues.ts](../packages/i18n/src/catalogues.ts): `translate`, `validateCatalogues`.",
+    "  - From [src/format-summary.ts](../packages/i18n/src/format-summary.ts): `LocaleContext`, `formatLocalizedSummary`, `selectLocaleContext`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
