@@ -5,8 +5,8 @@
  * `latencySamplesMs` are request latencies in milliseconds. `latencyBudget` bounds p50, p90 and p99
  * the way percentiles.ts does. `maxErrorRatio` is the largest error ratio the SLO allows, written as
  * a fraction: 0.01 means 1%. Without it the error ratio is reported, not judged. An empty budget
- * likewise reports latency without judging it. At least one objective must be set: a
- * snapshot that judges nothing would call every window healthy.
+ * likewise reports latency without judging it. At least one objective must be set: a snapshot
+ * that judges nothing would call every window healthy.
  *
  * Status. A breach is an observed fact, so any breach makes the snapshot "degraded", even when
  * the window is partial. Without a breach, missing evidence gives "insufficient-window":
@@ -20,9 +20,9 @@
  *
  * Exactness. Latency is percentiles.ts `summarize` (nearest rank) then `breaches`: a percentile
  * above its budget breaches, and one equal to it holds. The error ratio is judged in whole basis
- * points. maxErrorRatio must be a multiple of 0.0001, so its limit L in basis points is
- * whole. The reading's errorRatioBps is ceil(errors * 10,000 / events), and for whole L that
- * exceeds L exactly when errors / events exceeds L / 10,000. No division is rounded on the way.
+ * points. maxErrorRatio must be a multiple of 0.0001, so its limit L in basis points is whole. The
+ * reading's errorRatioBps is ceil(errors * 10,000 / events), and for whole L that exceeds L exactly
+ * when errors / events exceeds L / 10,000. No floating-point quotient decides a breach.
  * A finer limit such as 0.00005 is refused rather than rounded to a neighbour.
  *
  * Fail closed. Every input is checked before anything is judged. These all throw: a reading whose
