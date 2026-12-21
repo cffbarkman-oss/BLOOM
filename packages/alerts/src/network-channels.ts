@@ -17,11 +17,49 @@ import type { AlertChannel, Delivery, DeliveryResult } from "./delivery.js";
 export const TELEGRAM_MAX = 4096;
 export const DISCORD_MAX = 2000;
 
+/**
+ * Type guards for callers outside TypeScript (CLI flags, JSON-built rules, injected fetch results).
+ * A non-string would otherwise be coerced: `String(undefined)` posts the word "undefined" as an alert,
+ * and `.replace` on a number throws an unhelpful message. The error names the input, never its value.
+ */
+function requireString(value: unknown, what: string): asserts value is string {
+  if (typeof value !== "string") throw new TypeError(what + " must be a string");
+}
+
+/** Every request builder reads `delivery.message`; refuse a missing delivery before touching it. */
+function requireDeliveryMessage(delivery: unknown): asserts delivery is Delivery {
+  if (typeof delivery !== "object" || delivery === null) throw new TypeError("a delivery must be an object");
+  requireString((delivery as { message?: unknown }).message, "a delivery message");
+}
+
+/**
+ * Strict WHATWG parse of an outbound HTTPS destination. The returned URL is the one that was checked,
+ * so the caller posts to `href` and the fetch cannot re-read a different authority from the raw text.
+ * Embedded credentials are refused, since they would leak into logs and previews and are never needed.
+ * The error text is fixed and never echoes the URL, which may hold a webhook token.
+ */
+function httpsDestination(raw: unknown, refusal: string): URL {
+  requireString(raw, "a destination URL");
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(refusal);
+  }
+  if (url.protocol !== "https:" || url.hostname.length === 0 || url.username !== "" || url.password !== "") throw new Error(refusal);
+  return url;
+}
+
+const DISCORD_HOSTS: readonly string[] = ["discord.com", "discordapp.com"];
+const DISCORD_WEBHOOK_PATH = "/api/webhooks/";
+
 export function escapeTelegramMarkdownV2(text: string): string {
+  requireString(text, "Telegram text");
   return text.replace(/[_*[\]()~`>#+\-=|{}.!\\]/g, (match) => "\\" + match);
 }
 
 export function clampMessage(text: string, max: number): string {
+  requireString(text, "message text");
   return clampEncodedMessage(text, max, value => value);
 }
 
@@ -50,7 +88,9 @@ export interface TelegramRequest {
 }
 
 export function telegramRequest(chatId: string, delivery: Delivery): TelegramRequest {
+  requireString(chatId, "a Telegram chat id");
   if (chatId.trim().length === 0) throw new Error("a Telegram channel needs a chat id");
+  requireDeliveryMessage(delivery);
   const text = clampEncodedMessage(delivery.message, TELEGRAM_MAX, escapeTelegramMarkdownV2);
   return { method: "sendMessage", chatId, body: { chat_id: chatId, text, parse_mode: "MarkdownV2", disable_web_page_preview: true } };
 }
@@ -60,9 +100,18 @@ export interface DiscordRequest {
   body: { content: string; allowed_mentions: { parse: [] } };
 }
 
+/**
+ * Only Discord's own webhook endpoint on the default port. The check runs on the parsed, lowercased
+ * hostname: a suffix host, a trailing-dot host, or a "discord.com@" prefix that makes the real host
+ * something else all fail. The first segment after /api/webhooks/ (the webhook id) must be present.
+ */
 export function discordRequest(webhookUrl: string, delivery: Delivery): DiscordRequest {
-  if (!/^https:\/\/discord(app)?\.com\/api\/webhooks\//.test(webhookUrl)) throw new Error("not a Discord webhook URL");
-  return { url: webhookUrl, body: { content: clampMessage(delivery.message, DISCORD_MAX), allowed_mentions: { parse: [] } } };
+  const refusal = "not a Discord webhook URL";
+  const url = httpsDestination(webhookUrl, refusal);
+  if (!DISCORD_HOSTS.includes(url.hostname) || url.port !== "" || !url.pathname.startsWith(DISCORD_WEBHOOK_PATH)) throw new Error(refusal);
+  if (url.pathname.slice(DISCORD_WEBHOOK_PATH.length).split("/")[0] === "") throw new Error(refusal);
+  requireDeliveryMessage(delivery);
+  return { url: url.href, body: { content: clampMessage(delivery.message, DISCORD_MAX), allowed_mentions: { parse: [] } } };
 }
 
 export interface WebhookRequest {
@@ -70,9 +119,17 @@ export interface WebhookRequest {
   body: { ruleId: string; mint: string; message: string; at: number; channels: Channel[] };
 }
 
+/** Every body field is forwarded as is, so each one is checked here rather than serialized blindly. */
 export function webhookRequest(url: string, delivery: Delivery): WebhookRequest {
-  if (!/^https:\/\//.test(url)) throw new Error("a webhook needs an https URL");
-  return { url, body: { ruleId: delivery.ruleId, mint: delivery.mint, message: delivery.message, at: delivery.at, channels: delivery.channels } };
+  const destination = httpsDestination(url, "not a valid https webhook URL");
+  requireDeliveryMessage(delivery);
+  requireString(delivery.ruleId, "a delivery rule id");
+  requireString(delivery.mint, "a delivery mint");
+  if (typeof delivery.at !== "number" || !Number.isFinite(delivery.at)) throw new TypeError("a delivery time must be a finite number");
+  if (!Array.isArray(delivery.channels) || !delivery.channels.every(channel => typeof channel === "string")) {
+    throw new TypeError("delivery channels must be a list of strings");
+  }
+  return { url: destination.href, body: { ruleId: delivery.ruleId, mint: delivery.mint, message: delivery.message, at: delivery.at, channels: delivery.channels } };
 }
 
 /** A dry-run preview may be shared or logged. Do not include destination details beyond the origin.

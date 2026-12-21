@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/txbuilder",
   "path": "packages/txbuilder",
-  "tests": 25,
+  "tests": 45,
   "readmeRow": "| [@bark/txbuilder](docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | @bark/solana |",
-  "indexRow": "| [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |",
+  "indexRow": "| [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 45 | @bark/solana | - |",
   "section": [
     "### @bark/txbuilder",
     "",

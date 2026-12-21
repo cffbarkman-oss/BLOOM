@@ -24,7 +24,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FRAGMENT_DIR, countTests, modeFlag, pullRequestPartProblems, registersMode, updateCounts, workspaceDirectories } from "./counts.mjs";
+import { FRAGMENT_DIR, countTests, modeFlag, pullRequestPartProblems, registersDriftNoticeOnly, registersMode, updateCounts, workspaceDirectories } from "./counts.mjs";
 import { renderPackageSections } from "./package-sections.mjs";
 import { readmePath as packageReadmePath } from "./package-readmes.mjs";
 
@@ -295,10 +295,12 @@ function main() {
     process.exit(2);
   }
   const checkOnly = parsed.rest.length === 1;
-  const mode = registersMode({ root, mode: parsed.mode });
+  const explicitMode = parsed.mode;
+  const mode = registersMode({ root, mode: explicitMode });
+  const driftNoticeOnly = checkOnly && registersDriftNoticeOnly({ mode, env: process.env, explicitMode });
   const rows = packageRows(root);
   const computed = computeFragments(root, rows);
-  const countProblems = updateCounts({ root, write: !checkOnly, mode });
+  const countProblems = updateCounts({ root, write: !checkOnly, mode: explicitMode });
   if (!checkOnly && countProblems.length > 0) {
     console.error("counts failed:\n  - " + countProblems.join("\n  - "));
     process.exit(1);
@@ -312,7 +314,22 @@ function main() {
       problems.push("packages without a description: " + missingDescription.join(", "));
     }
     problems.push(...fragmentProblems(root, computed));
-    problems.push(...(mode === "main" ? aggregateProblems(root, aggregates) : pullRequestIndexProblems(root, aggregates)));
+    if (mode === "main") {
+      const aggProblems = aggregateProblems(root, aggregates);
+      if (driftNoticeOnly) {
+        for (const problem of aggProblems) {
+          if (problem.includes("has no packages block")) {
+            problems.push(problem);
+          } else {
+            console.log("registers-drift notice (push to main): " + problem);
+          }
+        }
+      } else {
+        problems.push(...aggProblems);
+      }
+    } else {
+      problems.push(...pullRequestIndexProblems(root, aggregates));
+    }
     if (problems.length > 0) {
       console.error("package index failed (" + mode + " mode):");
       for (const problem of problems) console.error("  - " + problem);

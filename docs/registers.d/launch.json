@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/launch",
   "path": "packages/launch",
-  "tests": 66,
+  "tests": 101,
   "readmeRow": "| [@bark/launch](docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | @bark/frontier |",
-  "indexRow": "| [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 66 | @bark/frontier | #3, #6, #7, #9 |",
+  "indexRow": "| [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 101 | @bark/frontier | #3, #6, #7, #9 |",
   "section": [
     "### @bark/launch",
     "",

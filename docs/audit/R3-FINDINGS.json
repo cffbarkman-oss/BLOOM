@@ -791,10 +791,11 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "decision-needed",
     "partId": "R3-G10-003",
     "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
-    "commit": null
+    "commit": null,
+    "reviewStatus": "2026-12-19 reg-r3-s148-close: decision-needed on the open part of Q05 (answered in part 6 Dec 2026: use the existing legal team; no eligibility matrix is approved, so ASSUME-Q05-DENY-EFFECTFUL stays in force). Partial repair by wave4-102 (3a1f8298): direct HTTP privacy create, bundle and run and the compliance worker and adapter paths call the Q05 hook and deny outside test; the get and getAdmin status reads stay ungated on purpose. Remaining: retention resolves to retention-unresolved, authenticated schedule generation is absent, and durable restore and processor disposal stay fenced on Q05 and Q08 (fenceRelease false). Evidence: report res-r3-recheck-compliance-display (bark-queue, 2026-12-15) section 2."
   },
   {
     "id": "R3-G10-004",
@@ -810,11 +811,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "open",
+    "status": "decision-needed",
     "partId": "R3-G10-004",
     "statusSource": "docs/audit/R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30",
     "commit": null,
-    "reviewStatus": "S100 decision-needed Q05; F14 non-test admission and missing evidence deny; authenticated complete scope/shared revocation unqualified."
+    "reviewStatus": "2026-12-19 reg-r3-s148-close: decision-needed on the open part of Q05 (answered in part 6 Dec 2026: use the existing legal team; no eligibility matrix is approved, so ASSUME-Q05-DENY-EFFECTFUL stays in force). Partial context: the wave4-102 partial repair (3a1f8298) wired the recon @bark/compliance hooks, which deny every effectful path outside test; it left this finding's frontier-compliance files unchanged. requireHook still trusts the host MatrixSource on each call, with no authenticated scope and no shared durable revocation store; outside test, or with F14 enabled, it calls requireDecision and denies. After Q05 the design is a CRITICAL money-adjacent item. Earlier: S100 decision-needed Q05. Evidence: report res-r3-recheck-compliance-display (bark-queue, 2026-12-15) section 2."
   },
   {
     "id": "R3-G10-005",
@@ -829,11 +830,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "open",
+    "status": "decision-needed",
     "partId": "R3-G10-005",
     "statusSource": "docs/audit/R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30",
     "commit": null,
-    "reviewStatus": "S100 decision-needed Q05; no money path admitted, migration denied and rehearsal matrix checks pass; separate internal wallet association purpose is not qualified, so blanket fail-closed not confirmed."
+    "reviewStatus": "2026-12-19 reg-r3-s148-close: decision-needed on the open part of Q05 (answered in part 6 Dec 2026: use the existing legal team; no eligibility matrix is approved, so ASSUME-Q05-DENY-EFFECTFUL stays in force). Partial context: the wave4-102 partial repair (3a1f8298) wired the recon @bark/compliance hooks, which deny every effectful path outside test; it left this finding's frontier-wallet and frontier-migration files unchanged. The wallet session admits only test and devnet on the Q02 and Q05 assumptions and calls no compliance hook; the synthetic migration coordinator denies non-test at import, and MigrationJournal.deliver has no F14 hook. Earlier: S100 decision-needed Q05. Evidence: report res-r3-recheck-compliance-display (bark-queue, 2026-12-15) section 2."
   },
   {
     "id": "R3-G10-006",
@@ -903,10 +904,11 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "closed (model review)",
     "partId": "R3-G11-003",
     "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
-    "commit": null
+    "commit": "b4c1f9912ec4212f8e27a843247c34be69b3cee0",
+    "reviewStatus": "2026-12-19 reg-r3-s148-close — Fixed on main by prot-02c-b b4c1f991 (merged as BLOOM#176). scripts/e2e.mjs:427-449 (simulateVerdicts) replaces the truthiness check with exact verdict strings: an unattributed custom revert and a built-in instruction error give \"reverts unattributed false high\", the separately attributed AccountFrozen control gives \"reverts true false high\", a sell that ran with unchecked proceeds has no verdict or severity (Q28 A), and BlockhashNotFound gives unknown. Unit pins stay in packages/simulate/test/honeypot.test.ts. Evidence: report res-r3-recheck-compliance-display (bark-queue, 2026-12-15) section 3. Same-model re-check, not an independent audit. Bounded synthetic/test only."
   },
   {
     "id": "R3-G11-004",
@@ -937,10 +939,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "open",
+    "status": "closed (model review)",
     "partId": "R3-G11-005",
-    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/r3-closures/R3-G11-005-007.md",
+    "commit": "e09fb1aedb6016297b262e3fb3284c741653c569",
+    "reviewStatus": "2026-12-20 r3-close-g11-005-007 — Fixed on main by the prot-03 commit e09fb1ae (merged as BLOOM#155): planMigration refuses a missing pool inventory (pool inventory must be a non-negative bigint) instead of planning it as 0n, and planBalances returns false for an input that does not state it, where the parent 43d18297 planned 0n and balanced true (packages/launch/test/migration.test.ts:290-303 and :313-329); same-model re-check by a fresh session that is not the author, not an audit, and real inventory provenance is still reviewed before qualification."
   },
   {
     "id": "R3-G11-006",
@@ -954,11 +957,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "decision-needed",
     "partId": "R3-G11-006",
     "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#2026-12-06--s100-closure-verdict-a30",
     "commit": null,
-    "reviewStatus": "S100 decision-needed Q05; non-test file binding denies before path read, fixture expiry pruning passes; durable idle-file cleanup and retention policy absent."
+    "reviewStatus": "2026-12-19 reg-r3-s148-close: decision-needed on the open part of Q05 (answered in part 6 Dec 2026: use the existing legal team; no retention schedule is approved, so ASSUME-Q05-DENY-EFFECTFUL stays in force). Partial context: the wave4-102 partial repair (3a1f8298) wired the recon @bark/compliance hooks, which deny every effectful path outside test; it did not touch packages/auth. FileTelegramBindingStore rewrites its file only on a successful issue, confirm or unbind, so idle expired pending records stay in the file bytes; in-memory pruning exists, and non-test construction stops at Q02 before the file is read. Earlier: S100 decision-needed Q05. Evidence: report res-r3-recheck-compliance-display (bark-queue, 2026-12-15) section 3."
   },
   {
     "id": "R3-G11-007",
@@ -972,10 +975,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "open",
+    "status": "closed (model review)",
     "partId": "R3-G11-007",
-    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/r3-closures/R3-G11-005-007.md",
+    "commit": "e09fb1aedb6016297b262e3fb3284c741653c569",
+    "reviewStatus": "2026-12-20 r3-close-g11-005-007 — Fixed on main by the prot-03 commit e09fb1ae (merged as BLOOM#155): the shared assertSchedule guard admits only fixed, linear and exponential before the period and rate checks, so feeAtPeriod with mode quadratic, cliff 500, floor 100 and 10 periods throws a RangeError at period 5 where the parent 43d18297 returned 224, and validateLaunchConfig names schedule-mode-unknown (packages/launch/test/launch.test.ts:135-145 and :194-204); same-model re-check by a fresh session that is not the author, not an audit, and Q03 fee policy is not approved by it."
   },
   {
     "id": "R3-G11-008",
@@ -991,10 +995,11 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "closed (model review)",
     "partId": "R3-G11-008",
     "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
-    "commit": null
+    "commit": "c86c55b82f3f89187886998c63a5703dc6d10119",
+    "reviewStatus": "2026-12-19 reg-r3-s148-close — Fixed on main by prot-04 c86c55b8 (merged as BLOOM#158). The stale milli-bps comment is gone from packages/rewards/test/axiom-programs.test.ts, the Axiom fixtures convert trade-basis rates to the fee basis explicitly, and the cashback-precise.ts module header states the fee basis (CENTI_BPS_PER_WHOLE = 1,000,000). A case-insensitive search for milli-bps, millibps and milli bps over packages/rewards, docs/recon/trojan-telegram.md, docs/recon/bonkbot-telegram.md and docs/research/bark-map.md finds nothing. Evidence: report res-r3-recheck-compliance-display (bark-queue, 2026-12-15) section 3. Same-model re-check, not an independent audit. Bounded synthetic/test only."
   },
   {
     "id": "R3-G11-009",
@@ -1043,10 +1048,11 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-002",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-003",
@@ -1060,10 +1066,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-003",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-004",
@@ -1077,10 +1084,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-004",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-005",
@@ -1094,10 +1102,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-005",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   },
   {
     "id": "R3-RECON-006",
@@ -1111,9 +1120,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-RECON-006",
-    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#2026-12-20--independent-review-verdicts-for-r3-recon-001-to-006",
+    "commit": "e3099c9d196f42746db8fd0ea431d1b3e4f61211",
+    "reviewStatus": "independent model review confirmed fixed (rev-r3-recon-fixes-independent, 2026-12-15, same-model review, not an outside audit)"
   }
 ]

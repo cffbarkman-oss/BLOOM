@@ -30,22 +30,22 @@ checks coverage and required sections for both locations.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 136 | @bark/compliance, @bark/i18n | - |
-| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 123 | @bark/i18n | #18 |
-| [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 54 | - | - |
-| [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 31 | @bark/frontier, @bark/solana | - |
+| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 206 | @bark/compliance, @bark/i18n | - |
+| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 168 | @bark/i18n | #18 |
+| [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 64 | - | - |
+| [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 66 | @bark/frontier, @bark/solana | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
-| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 119 | @bark/launch | #11 |
-| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | 314 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
+| [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 197 | @bark/launch | #11 |
+| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, read venue prices and graduation progress. | 332 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 206 | @bark/compliance, @bark/project, @bark/api | - |
-| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
-| [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
-| [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 62 | @bark/frontier | - |
-| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
+| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 70 | @bark/frontier | - |
+| [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 54 | @bark/embedded | - |
+| [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 74 | @bark/frontier | - |
+| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 31 | - | - |
 | [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 20 | - | #22 |
-| [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
-| [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |
+| [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 160 | @bark/stream | #25 |
+| [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 127 | - | - |
 | [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 74 | @bark/alerts, @bark/frontier, @bark/solana | #4, #17 |
 | [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |
 | [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 9 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |
@@ -61,47 +61,47 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-settlement](../packages/frontier-settlement/README.md) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | 1 | @bark/frontier-gates, @bark/frontier-migration | - |
 | [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 17 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 17 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |
-| [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
-| [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 7 | - | - |
+| [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 100 | - | - |
+| [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 47 | - | - |
 | [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 16 | @bark/stream | #24 |
-| [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 90 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
-| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
-| [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 66 | @bark/frontier | #3, #6, #7, #9 |
+| [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 99 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
+| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 134 | @bark/telemetry | #13 |
+| [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 79 | @bark/frontier | #3, #6, #7, #9 |
 | [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 72 | @bark/frontier | - |
-| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 149 | @bark/compliance | - |
-| [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 115 | @bark/solana, @bark/stream | #5, #16 |
-| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
-| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 55 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
+| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 211 | @bark/compliance | - |
+| [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 140 | @bark/solana, @bark/stream | #5, #16 |
+| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 67 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
+| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 95 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
 | [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 17 | - | #10 |
-| [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 24 | - | #10 |
-| [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 89 | @bark/frontier | - |
-| [@bark/pnl](../packages/pnl/README.md) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 70 | - | #17 |
-| [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 80 | - | - |
-| [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 132 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
-| [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 131 | @bark/solana | #1, #14 |
-| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 58 | @bark/solana | #1, #15 |
-| [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
+| [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 48 | - | #10 |
+| [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 100 | @bark/frontier | - |
+| [@bark/pnl](../packages/pnl/README.md) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 87 | - | #17 |
+| [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 88 | - | - |
+| [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 149 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
+| [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 130 | @bark/solana | #1, #14 |
+| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 72 | @bark/solana | #1, #15 |
+| [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 102 | @bark/frontier | - |
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
 | [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 40 | @bark/solana | - |
-| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 89 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
-| [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 39 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
-| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 396 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
-| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 15 | @bark/solana | #19 |
-| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 94 | - | - |
-| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 67 | @bark/chart | #24 |
-| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 116 | @bark/project, @bark/frontier, @bark/compliance | - |
-| [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 73 | @bark/api, @bark/support | #20 |
-| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 65 | @bark/chart | - |
+| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 95 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
+| [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 45 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
+| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 40 | - | - |
+| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 421 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
+| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 16 | @bark/solana | #19 |
+| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 154 | - | - |
+| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 120 | @bark/chart | #24 |
+| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 171 | @bark/project, @bark/frontier, @bark/compliance | - |
+| [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 116 | @bark/api, @bark/support | #20 |
+| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 91 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 259 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 293 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
-| [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
-| [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
+| [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 43 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
+| [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 4672 tests.
+**Totals:** 70 packages, 5795 tests.
 
 ## Package READMEs
 
@@ -144,6 +144,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/quiet-hours.ts](../packages/alerts/src/quiet-hours.ts): `MINUTES_PER_DAY`, `QUIET_HOURS_MAX_SECONDS`, `QuietCandidate`, `QuietDeferral`, `QuietHours`, `QuietHoursPolicy`, `QuietRecord`, `QuietRelease`, `createQuietHours`, `releaseDue`.
   - From [src/digest.ts](../packages/alerts/src/digest.ts): `DEFAULT_DIGEST_LINES_PER_RECIPIENT`, `DEFAULT_DIGEST_REPLAY_CAPACITY`, `Digest`, `DigestBatcher`, `DigestFlush`, `DigestHold`, `DigestLine`, `DigestOptions`, `DigestStats`, `DigestVerdict`, `createDigestBatcher`.
   - From [src/market-alerts.ts](../packages/alerts/src/market-alerts.ts): `MarketAlertAsset`, `MarketAlertCondition`, `MarketAlertFire`, `MarketAlertInputError`, `MarketAlertMetric`, `MarketAlertObservation`, `MarketAlertOptions`, `MarketAlertRatio`, `MarketAlertRule`, `MarketAlertRuleInput`, `MarketAlertService`, `MarketWatchlist`, `MarketWatchlistInput`.
+  - From [src/risk-correlation.ts](../packages/alerts/src/risk-correlation.ts): `TOKEN_RISK_CORRELATION_RULE_ID`, `TaggedConcentrationOutcome`, `TaggedDevSellOutcome`, `TokenRiskAlert`, `TokenRiskAlertBatch`, `TokenRiskCorrelationInput`, `TokenRiskDelivery`, `TokenRiskEvidence`, `TokenRiskReading`, `TokenRiskSignal`, `TokenRiskSignalName`, `TokenRiskSignalStatus`, `TokenRiskStatus`, `TokenRiskSuppression`, `TokenRiskUnattributed`, `correlateTokenRiskOutcomes`.
 - `@bark/alerts/test-kit` ([test-kit/index.ts](../packages/alerts/test-kit/index.ts))
   - Declared: `DeliveryLog`, `LiquidityCheckpoint`, `alertEngineRepositoryContract`, `deliveryRepositoryContract`, `liquidityCheckpointRepositoryContract`, `seenSetRepositoryContract`.
 
@@ -271,6 +272,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/studies.ts](../packages/chart/src/studies.ts): `EMA_FORMULA`, `EMA_SEEDS`, `EmaSeed`, `EmaSpec`, `MAX_SIGNIFICANT_DIGITS`, `MAX_STUDY_PERIOD`, `MAX_STUDY_SAMPLES`, `SMA_FORMULA`, `STUDY_SOURCES`, `SmaSpec`, `StudyPoint`, `StudyResult`, `StudySample`, `StudySource`, `StudySpec`, `StudyUnavailableReason`, `StudyUnavailableSpan`, `computeStudy`, `ema`, `samplesFromCandles`, `sma`, `unavailableSpans`.
   - From [src/synthetic-views.ts](../packages/chart/src/synthetic-views.ts): `HeikinAshiParameters`, `ObservedSeries`, `SyntheticBar`, `SyntheticMethod`, `SyntheticSeries`, `SyntheticUnavailableReason`, `SyntheticViewResult`, `TriggerSourceCheck`, `TriggerSourceRefusal`, `checkTriggerSource`, `deriveHeikinAshi`, `observedSeries`, `syntheticBadge`.
   - From [src/compare.ts](../packages/chart/src/compare.ts): `CompareOptions`, `CompareQuote`, `CompareSeriesInput`, `Comparison`, `PerformanceBasis`, `PerformancePoint`, `PerformanceSeries`, `PerformanceUnavailableReason`, `QuoteRelation`, `RawAxis`, `RawAxisUnavailableReason`, `RawCompareSeries`, `compareSeries`.
+  - From [src/compare-summary.ts](../packages/chart/src/compare-summary.ts): `ComparisonSummary`, `ComparisonUnavailableSeries`, `NormalizedOnlyReason`, `SharedRawAxis`, `summarizeComparison`.
   - From [src/annotations.ts](../packages/chart/src/annotations.ts): `Annotation`, `AnnotationAudience`, `AnnotationKind`, `AnnotationRequest`, `AnnotationRetrieval`, `AnnotationSet`, `AnnotationUnavailableReason`, `MarketAnnotationKind`, `NoteAnnotationKind`, `PrivateActivityKind`, `assertAnnotationRenderInput`, `isAnnotationAudience`, `isAnnotationKind`, `isPrivateActivityKind`, `retrieveAnnotations`.
   - From [src/drawings.ts](../packages/chart/src/drawings.ts): `AnchorCoverage`, `DRAWINGS_FORMAT`, `DRAWINGS_VERSION`, `DRAWING_ANCHOR_COUNT`, `DRAWING_KINDS`, `Drawing`, `DrawingAnchor`, `DrawingEdit`, `DrawingHistory`, `DrawingKind`, `DrawingSeries`, `DrawingSet`, `DrawingsDocument`, `DrawingsResult`, `DrawingsUnavailableReason`, `MAX_DRAWINGS`, `MAX_HISTORY`, `MAX_TEXT_LENGTH`, `anchorCoverage`, `applyDrawingEdit`, `drawingsDocument`, `drawingsInWindow`, `editHistory`, `emptyDrawings`, `readDrawingsDocument`, `redoDrawing`, `startHistory`, `undoDrawing`.
 
@@ -287,7 +289,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - Executable `bark` ([src/entry.ts](../packages/cli/src/entry.ts)); see the [command reference](commands.md).
 - Executable `bark-recon` ([src/entry.ts](../packages/cli/src/entry.ts)); see the [command reference](commands.md).
 
-**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (6 markers).
+**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (4 markers).
 
 ### @bark/community
 
@@ -350,6 +352,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/privacy-reference.ts](../packages/compliance/src/privacy-reference.ts): `SyntheticPrivacyStore`.
   - Types only from [src/recon.ts](../packages/compliance/src/recon.ts): `ReconComplianceCategory`, `ReconComplianceDecision`.
   - From [src/recon.ts](../packages/compliance/src/recon.ts): `CompliancePendingError`, `reconCompliance`, `requireReconCompliance`.
+  - Types only from [src/alpha-eligibility.ts](../packages/compliance/src/alpha-eligibility.ts): `AlphaEligibilityDecision`, `AlphaEligibilityInput`, `AlphaNotEligibleReason`.
+  - From [src/alpha-eligibility.ts](../packages/compliance/src/alpha-eligibility.ts): `ALPHA_ADULT_AGE_TIER`, `ALPHA_ADULT_SELF_CONFIRMED`, `ALPHA_SERVICE`, `alphaEligibility`.
+  - Types only from [src/alpha-notice.ts](../packages/compliance/src/alpha-notice.ts): `AlphaNoticeAgreement`, `AlphaNoticeCheck`, `AlphaNoticePoint`, `AlphaNoticePointStatus`.
+  - From [src/alpha-notice.ts](../packages/compliance/src/alpha-notice.ts): `ALPHA_NOTICE_LANGUAGE`, `ALPHA_NOTICE_PENDING_POINTS`, `ALPHA_NOTICE_POINTS`, `ALPHA_NOTICE_SOURCE`, `ALPHA_NOTICE_VERSION`, `alphaNoticeCanonicalText`, `alphaNoticeVersion`, `checkNoticeAgreement`, `noticeAgreed`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (7 markers).
 
@@ -439,6 +445,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/ranking.ts](../packages/eval/src/ranking.ts): `RankingAtK`, `RankingMetrics`, `RankingOptions`, `RankingRate`, `averagePrecision`, `precisionAtK`, `rankingMetrics`, `recallAtK`.
   - From [src/calibration-bins.ts](../packages/eval/src/calibration-bins.ts): `CalibrationSample`, `CalibrationSummary`, `MAX_CALIBRATION_BINS`, `ReliabilityBin`, `calibrationSummary`, `expectedCalibrationError`, `reliabilityBins`.
   - From [src/bootstrap.ts](../packages/eval/src/bootstrap.ts): `BootstrapInterval`, `BootstrapMetric`, `BootstrapOptions`, `BootstrapResult`, `DEFAULT_CONFIDENCE`, `DEFAULT_MIN_SAMPLES`, `MAX_RESAMPLES`, `bootstrapInterval`, `mulberry32Uint32`, `percentileSorted`, `uniformBelow`.
+  - From [src/eval-report.ts](../packages/eval/src/eval-report.ts): `DetectorEvalInput`, `DetectorEvalReport`, `DetectorHoldoutInput`, `DetectorHoldoutStatus`, `MAX_DETECTOR_ID_LENGTH`, `buildDetectorEvalReport`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 
@@ -730,6 +737,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/format.ts](../packages/i18n/src/format.ts): `MessageParameter`, `MessageParameters`, `formatAmount`, `formatNumber`.
   - From [src/message.ts](../packages/i18n/src/message.ts): `placeholderSignature`, `renderMessage`.
   - From [src/catalogues.ts](../packages/i18n/src/catalogues.ts): `translate`, `validateCatalogues`.
+  - From [src/format-summary.ts](../packages/i18n/src/format-summary.ts): `LocaleContext`, `formatLocalizedSummary`, `selectLocaleContext`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -744,6 +752,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/indexer` ([src/index.ts](../packages/indexer/src/index.ts))
   - From [src/indexer.ts](../packages/indexer/src/indexer.ts): `DecodeOutcome`, `DecodedTrade`, `IndexResult`, `IndexStats`, `IndexerOptions`, `RpcTransaction`, `TradeDecoder`, `indexTransactions`.
   - From [src/checkpoint.ts](../packages/indexer/src/checkpoint.ts): `CHECKPOINT_VERSION`, `CheckpointError`, `CheckpointErrorCode`, `CheckpointStore`, `CheckpointTransaction`, `CheckpointedBatch`, `IndexerCheckpoint`, `ResumeCursor`, `advanceCheckpoint`, `decodeCheckpoint`, `encodeCheckpoint`, `pendingAfter`, `resumeCursor`, `runCheckpointedBatch`.
+  - From [src/checkpoint-file.ts](../packages/indexer/src/checkpoint-file.ts): `BoundedCheckpointedBatch`, `CheckpointBoundOptions`, `CheckpointLimitError`, `CheckpointLimitErrorCode`, `FileCheckpointStore`, `MAX_SLOT_SIGNATURES`, `runBoundedCheckpointedBatch`, `withoutRepeats`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -774,6 +783,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/from-launches.ts](../packages/labels/src/from-launches.ts): `EVIDENCE_THRESHOLD`, `LaunchRecord`, `labelsFromLaunches`.
   - From [src/from-trades.ts](../packages/labels/src/from-trades.ts): `BehaviourOptions`, `TradeLike`, `labelsFromTrades`.
   - From [src/arkham.ts](../packages/labels/src/arkham.ts): `ArkhamEntityRecord`, `ArkhamLabelEntry`, `ArkhamTag`, `KIND_TO_TAG`, `toArkhamRecords`.
+  - From [src/entity-merge.ts](../packages/labels/src/entity-merge.ts): `EntityFreshness`, `EntityMergeCoverage`, `EntityMergeError`, `EntityMergeErrorCode`, `EntityMergeOptions`, `MergedEntity`, `MergedEntityLabels`, `RejectedLabel`, `mergeEntityLabels`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -858,7 +868,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/discovery.ts](../packages/market/src/discovery.ts): `MarketAge`, `discoveryRows`, `evidenceAge`, `marketAge`, `pipelineRows`, `projectionAge`.
   - From [src/admission.ts](../packages/market/src/admission.ts): `AdmissionDecision`, `AdmissionPolicy`, `AdmissionReason`, `AdmissionState`, `AdmissionSubject`, `LaunchOrigin`, `barkOnlyAdmission`, `referenceCopy`.
   - From [src/listing.ts](../packages/market/src/listing.ts): `DELIST_REASONS`, `DelistReason`, `ListingAuditEntry`, `ListingConflictError`, `ListingHistory`, `ListingRecord`, `ListingService`, `ListingStatus`.
-  - From [src/search.ts](../packages/market/src/search.ts): `MARKET_SORTS`, `MarketSearchIndex`, `MarketSearchStore`, `MarketSort`, `RankingInputs`, `SearchDocument`, `SearchHit`, `SearchIndexSnapshot`, `SearchMatch`, `SearchResult`.
+  - From [src/search.ts](../packages/market/src/search.ts): `GraduationProgressBasis`, `MARKET_SORTS`, `MarketSearchIndex`, `MarketSearchStore`, `MarketSort`, `RANKED_GRADUATION_PROGRESS_BASIS`, `RankingInputs`, `SearchDocument`, `SearchHit`, `SearchIndexSnapshot`, `SearchMatch`, `SearchResult`, `graduationProgressBasis`.
   - From [src/views.ts](../packages/market/src/views.ts): `EvidenceTools`, `EvidenceView`, `HolderAccountSnapshot`, `HolderView`, `evidenceView`, `fromProjection`, `holderView`.
   - From [src/routes.ts](../packages/market/src/routes.ts): `PreviewNetwork`, `ReadOnlyQuoteVenue`, `RouteQuotePreview`, `RouteQuoteRequest`, `RouteQuoteService`, `RouteQuoteStep`, `VenueExpiryFields`, `VenueFeeFields`, `VenueQuoteObservation`, `VenueQuoteReport`, `Watchlist`, `WatchlistStore`.
   - From [src/service.ts](../packages/market/src/service.ts): `MarketCandleQuery`, `MarketCandleResult`, `MarketChart`, `MarketDataProvider`, `MarketInputError`, `MarketOptions`, `MarketProjectInputs`, `MarketProjectPage`, `MarketQuoteView`, `MarketService`, `MarketTrade`, `SearchFieldAges`.
@@ -867,6 +877,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/candles.ts](../packages/market/src/candles.ts): `DEFAULT_REORDER_WINDOW_SECONDS`, `DISPLAY_ONLY`, `MARKET_INTERVAL_SECONDS`, `MARKET_PRICE_FRACTION_DIGITS`, `MAX_MARKET_CANDLES`, `MarketDataInputError`, `MarketDataSeries`, `MarketFinality`, `MarketInterval`, `MarketObservation`, `MarketPriceRatio`, `MarketPriceRounding`, `MarketPriceStatus`, `MarketStats`, `ObservedCandle`, `isMarketInterval`.
   - From [src/trending.ts](../packages/market/src/trending.ts): `DEFAULT_TRENDING_POLICY`, `TRENDING_DISCLOSURE`, `TRENDING_FORMULA`, `TRENDING_PPM`, `TrendingBasis`, `TrendingComponents`, `TrendingCurrentWindow`, `TrendingEntry`, `TrendingExclusion`, `TrendingExclusionReason`, `TrendingInputError`, `TrendingList`, `TrendingPolicy`, `TrendingScore`, `TrendingTokenStats`, `TrendingVolumeWindow`, `TrendingWeights`, `rankTrending`, `scoreTrendingToken`.
   - From [src/alert-observations.ts](../packages/market/src/alert-observations.ts): `MarketAlertRead`, `capturedAlertSourceId`.
+  - From [src/listing-report.ts](../packages/market/src/listing-report.ts): `ADMISSION_REASONS`, `LISTING_ANOMALY_CODES`, `LISTING_ORIGINS`, `LISTING_STATUSES`, `ListingAnomaly`, `ListingAnomalyCode`, `ListingAuditSummary`, `ListingHistoryAudit`, `ListingOrigin`, `ListingTransitionSummary`, `ListingUnrecognizedCounts`, `summarizeListingHistory`, `summarizeListingRecords`.
 - `@bark/market/test-kit` ([test-kit/index.ts](../packages/market/test-kit/index.ts))
   - Declared: `legacyWatchlistRepositoryContract`, `listingRepositoryContract`, `privateWatchlistRepositoryContract`, `searchRepositoryContract`.
 
@@ -905,6 +916,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/volume-profile.ts](../packages/market-intel/src/volume-profile.ts): `MAX_VOLUME_PROFILE_BINS`, `VolumeProfile`, `VolumeProfileBin`, `VolumeProfileCoverage`, `VolumeProfileHistogram`, `VolumeProfileOptions`, `VolumeProfilePointOfControl`, `VolumeProfilePrice`, `VolumeProfileSplit`, `VolumeProfileStatus`, `VolumeProfileUnavailable`, `VolumeProfileWindow`, `buildVolumeProfile`.
   - From [src/risk-explain.ts](../packages/market-intel/src/risk-explain.ts): `RISK_COMPONENTS`, `RISK_EXPLANATION_KEYS`, `RiskComponent`, `RiskComponentExplanation`, `RiskEvidenceStatus`, `RiskEvidenceValue`, `RiskExplainOptions`, `RiskExplanation`, `RiskExplanationKey`, `RiskMessage`, `RiskMessageParams`, `explainRisk`.
   - From [src/authority-flags.ts](../packages/market-intel/src/authority-flags.ts): `AUTHORITY_FLAG_IDS`, `AddressSlot`, `AuthorityFacts`, `AuthorityFlag`, `AuthorityFlagId`, `AuthorityFlagReport`, `FLAG_REASON_TEXT`, `Fact`, `FactSource`, `FactUnavailableReason`, `FactUnknownReason`, `FlagReading`, `FlagReason`, `FlagStatus`, `ScheduledTransferFee`, `SourcedAuthorityFacts`, `TransferFeeFacts`, `TransferFeeRate`, `TransferHookFacts`, `assessAuthorityFlags`.
+  - From [src/mint-facts-read.ts](../packages/market-intel/src/mint-facts-read.ts): `MintFactsReadOptions`, `readMintFacts`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 
@@ -937,10 +949,11 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/notify` ([src/index.ts](../packages/notify/src/index.ts))
-  - From [src/types.ts](../packages/notify/src/types.ts): `ExternalChannel`, `InboxItem`, `NOTIFICATION_CATEGORIES`, `NOTIFICATION_CHANNELS`, `NotificationCategory`, `NotificationChannel`, `NotificationConfig`, `NotificationEvent`, `NotificationRule`, `OutboxMessage`, `Preference`, `QuietHours`, `WalletActivityAccess`.
+  - From [src/types.ts](../packages/notify/src/types.ts): `ExternalChannel`, `InboxItem`, `NOTIFICATION_CATEGORIES`, `NOTIFICATION_CHANNELS`, `NotificationCategory`, `NotificationChannel`, `NotificationConfig`, `NotificationEvent`, `NotificationRule`, `ORDER_ALERT_KINDS`, `ORDER_NOTIFICATION_CATEGORY`, `OrderAlertKind`, `OrderNotificationCategory`, `OrderNotificationEvent`, `OutboxMessage`, `Preference`, `QuietHours`, `WalletActivityAccess`.
   - From [src/preferences.ts](../packages/notify/src/preferences.ts): `nextNotificationTime`, `parseNotificationConfig`, `parsePreference`.
   - From [src/engine.ts](../packages/notify/src/engine.ts): `NOTIFICATION_RULES`, `NotificationEngine`, `notificationCategoryAllows`, `notificationReleaseStatus`.
   - From [src/sources.ts](../packages/notify/src/sources.ts): `ClaimAudience`, `ProjectAudience`, `ProjectionAudience`, `SourceAudience`, `SupportAudience`, `claimNotificationEvent`, `lifecycleNotificationEvent`, `moderationNotificationEvent`, `projectionNotificationEvent`, `socialNotificationEvent`, `supportNotificationEvent`.
+  - From [src/order-sources.ts](../packages/notify/src/order-sources.ts): `ORDER_ALERT_COPY`, `OrderAlertSource`, `OrderAlertThread`, `OrderOwnerBinding`, `latestOrderAlerts`, `orderAlertHref`, `orderAttemptClosableEvent`, `orderOutcomeUnknownEvent`.
   - From [src/delivery.ts](../packages/notify/src/delivery.ts): `DeliveryEnvelope`, `DeliveryResult`, `EXTERNAL_DELIVERY`, `EmailAdapter`, `ExternalChannelAdapter`, `PushAdapter`, `WebhookAdapter`, `previewWebhookDestination`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (7 markers).
@@ -970,6 +983,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/orders` ([src/index.ts](../packages/orders/src/index.ts))
   - From [src/orders.ts](../packages/orders/src/orders.ts): `Decision`, `Evaluation`, `Market`, `Order`, `OrderError`, `OrderSettings`, `OrderStatus`, `Side`, `TrailingState`, `Trigger`, `evaluate`, `evaluateTrailing`, `usablePrice`, `validateOrder`.
   - From [src/keeper.ts](../packages/orders/src/keeper.ts): `KeeperState`, `TickResult`, `emptyState`, `tick`.
+  - From [src/order-summary.ts](../packages/orders/src/order-summary.ts): `OrderBatchResult`, `OrderBatchSettings`, `OrderBatchSummary`, `OrderWaitCause`, `summarizeOrderBatch`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1016,6 +1030,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/xirr.ts](../packages/pnl/src/xirr.ts): `XirrCashflow`, `XirrResult`, `XirrUnavailableReason`, `xirr`.
   - From [src/fee-breakdown.ts](../packages/pnl/src/fee-breakdown.ts): `BARK_FEE_BPS`, `BarkFee`, `FeeAmount`, `FeeFill`, `FeeSummary`, `FeeTotal`, `FeeWindow`, `FillFeeBreakdown`, `FillFees`, `PeriodFees`, `PositionFees`, `VenueFeeTotal`, `fillFeeBreakdown`, `periodFees`, `positionFees`.
   - From [src/period.ts](../packages/pnl/src/period.ts): `MAX_PNL_PERIODS`, `MAX_PNL_PERIOD_TIME`, `PnlPeriod`, `PnlPeriodOptions`, `PnlPeriodReport`, `PnlPeriodUnit`, `realizedPnlByPeriod`.
+  - From [src/drawdown.ts](../packages/pnl/src/drawdown.ts): `DrawdownBps`, `DrawdownEpisode`, `DrawdownInputCode`, `DrawdownInputError`, `DrawdownRecovery`, `DrawdownReport`, `EquityPoint`, `MaxRelativeDrawdown`, `drawdownStats`.
+  - From [src/portfolio-summary.ts](../packages/pnl/src/portfolio-summary.ts): `NetRealizedAfterFees`, `PnlPeriodResult`, `PortfolioDrawdownSummary`, `PortfolioRealizedSummary`, `PortfolioRiskInput`, `PortfolioRiskInputCode`, `PortfolioRiskInputError`, `PortfolioRiskSnapshot`, `computePortfolioRiskSnapshot`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1090,7 +1106,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/watch.ts](../packages/pumpfun/src/watch.ts): `LaunchWatcherOptions`, `PumpLaunchWatcher`.
   - From [src/v3.ts](../packages/pumpfun/src/v3.ts): `FeeConfigAccount`, `FeeTier`, `Fees`, `PumpV3Args`, `PumpV3Name`, `V3_INSTRUCTIONS`, `decodeFeeConfig`, `decodeV3Instruction`, `identifyV3Instruction`, `selectFeeTier`.
 
-**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (5 markers); [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) (2 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
+**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (5 markers); [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) (2 markers).
 
 ### @bark/pumpswap
 
@@ -1127,6 +1143,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/hash.ts](../packages/quote/src/hash.ts): `canonicalJson`, `quoteHash`.
   - From [src/interfaces.ts](../packages/quote/src/interfaces.ts): `FakeQuoteSource`, `FeeSheet`, `FeeSheetObservation`, `FeeSheetProvider`, `QuoteObservation`, `QuoteRequest`, `QuoteSource`, `SyntheticQuoteRecord`.
   - From [src/stubs.ts](../packages/quote/src/stubs.ts): `ConsentContext`, `NotImplementedError`, `computeWaterfall`, `consumeConsent`, `isConsentValid`.
+  - From [src/preflight.ts](../packages/quote/src/preflight.ts): `PreflightDisclosure`, `QuotePreflightInput`, `QuotePreflightRefusal`, `QuotePreflightVerdict`, `evaluateQuotePreflight`.
 - `@bark/quote/harness` ([src/harness.ts](../packages/quote/src/harness.ts))
   - Declared: `ConsentHarness`, `ConsentHarnessSession`, `runConsentProperties`.
 - `@bark/quote/test-kit` ([test-kit/index.ts](../packages/quote/test-kit/index.ts))
@@ -1161,6 +1178,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/rpc` ([src/index.ts](../packages/rpc/src/index.ts))
   - From [src/fetcher.ts](../packages/rpc/src/fetcher.ts): `FetchLike`, `RpcError`, `RpcFetchBatch`, `RpcFetcher`, `RpcFetcherOptions`, `RpcFetcherStatus`, `RpcHistoryGap`, `RpcTransactionLike`, `SignatureInfo`, `createRpcFetcher`, `getSignaturesForAddress`, `getTransaction`, `readRpc`.
   - From [src/failover.ts](../packages/rpc/src/failover.ts): `FailoverFailure`, `FailoverFailureKind`, `FailoverObservation`, `FailoverRead`, `FailoverReadMethod`, `FailoverReadOptions`, `FailoverReader`, `FailoverReaderOptions`, `FailoverTimers`, `createFailoverReader`.
+  - From [src/failover-summary.ts](../packages/rpc/src/failover-summary.ts): `FailoverEndpointSummary`, `FailoverFlaggedRecord`, `FailoverSlotSummary`, `FailoverSummary`, `summarizeFailoverObservations`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1209,6 +1227,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/series` ([src/index.ts](../packages/series/src/index.ts))
   - Declared: `Gap`, `MetricScan`, `ParsedSeries`, `Sample`, `SampleOptions`, `SampleRun`, `SampledPoint`, `Summary`, `detectGaps`, `detectMetric`, `parseSeries`, `sampleFor`, `summarize`.
+  - From [src/coverage-summary.ts](../packages/series/src/coverage-summary.ts): `ResampleCoverageSummary`, `summarizeResampleCoverage`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -1300,6 +1319,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/units.ts](../packages/solana/src/units.ts): `AmountError`, `BPS_DENOMINATOR`, `FormatAmountOptions`, `LAMPORTS_PER_SOL`, `RoundingMode`, `applyBps`, `assertSafeLamports`, `formatAmount`, `lamportsToSol`, `mulDivCeil`, `mulDivFloor`, `parseAmount`, `ratio`, `solToLamports`, `toNumber`.
   - From [src/ws.ts](../packages/solana/src/ws.ts): `LogsNotification`, `LogsSubscriber`, `LogsSubscriberOptions`, `WebSocketLike`.
   - From [src/denomination.ts](../packages/solana/src/denomination.ts): `Denominated`, `Denomination`, `NATIVE_SOL_MINT`, `UNKNOWN_QUOTE_MINT`, `denominationKey`, `quoteDenomination`, `sameDenomination`.
+  - From [src/receipt-replay.ts](../packages/solana/src/receipt-replay.ts): `RECEIPT_READ_CONFIG`, `replayReceipts`.
+  - Types only from [src/receipt-replay.ts](../packages/solana/src/receipt-replay.ts): `BalanceObservation`, `BarkFeeLegEntry`, `LamportDelta`, `ReceiptDisposition`, `ReceiptReadConfig`, `ReceiptReason`, `ReceiptReplay`, `ReceiptReplayInput`, `ReceiptRow`, `ReceiptTransactionReader`, `TokenDelta`.
+  - From [src/outcome-observer.ts](../packages/solana/src/outcome-observer.ts): `MAX_WATCHED_ACCOUNTS`, `OutcomeReadError`, `observeOutcome`, `readBalanceSnapshot`.
+  - Types only from [src/outcome-observer.ts](../packages/solana/src/outcome-observer.ts): `BalanceSnapshot`, `ObservedSignatureStatus`, `OutcomeAttempt`, `OutcomeObservation`, `OutcomeRead`, `OutcomeReadMethod`, `WatchedBalance`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (2 markers).
 
@@ -1362,14 +1385,17 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/telemetry` ([src/index.ts](../packages/telemetry/src/index.ts))
   - From [src/spans.ts](../packages/telemetry/src/spans.ts): `Moment`, `OrderTiming`, `Phase`, `measureOrder`, `phasesInOrder`.
-  - From [src/percentiles.ts](../packages/telemetry/src/percentiles.ts): `Breach`, `Budget`, `Summary`, `breaches`, `percentile`, `summarize`.
+  - From [src/percentiles.ts](../packages/telemetry/src/percentiles.ts): `Breach`, `Budget`, `Summary`, `breaches`, `nearestRank`, `percentile`, `summarize`.
   - From [src/histogram.ts](../packages/telemetry/src/histogram.ts): `LATENCY_HISTOGRAM_BUCKETS`, `LATENCY_HISTOGRAM_EXACT_BELOW_US`, `LATENCY_HISTOGRAM_RELATIVE_ERROR`, `LatencyBucket`, `LatencyHistogram`, `LatencySummary`, `createLatencyHistogram`, `mergeLatencyHistograms`.
   - From [src/logger.ts](../packages/telemetry/src/logger.ts): `LogLevel`, `Logger`, `LoggerOptions`, `createLogger`, `currentRequestId`, `newRequestId`, `withRequestId`.
   - From [src/observability.ts](../packages/telemetry/src/observability.ts): `FRESHNESS_VIEWS`, `FreshnessView`, `OBSERVABILITY_METRICS`, `ObservabilityMetrics`, `OperationalHealthMetrics`, `PIPELINE_STAGES`, `PipelineHealth`, `STORES`, `STORE_EVENTS`, `UNMATCHED`, `VENUES`, `createObservabilityMetrics`, `observabilityMetrics`, `renderOperationalHealthMetrics`, `routeLabel`.
   - From [src/product-events.ts](../packages/telemetry/src/product-events.ts): `ProductAnalyticsInput`, `ProductAnalyticsRecord`, `ProductEvent`, `ProductViewId`, `isProductAnalyticsHour`, `validateProductAnalyticsInput`, `validateProductAnalyticsRecord`.
   - From [src/product-analytics.ts](../packages/telemetry/src/product-analytics.ts): `InMemoryProductAnalyticsConsent`, `ProductAnalyticsConsentSource`, `ProductAnalyticsIngestionResult`, `ProductAnalyticsOptions`, `ProductAnalyticsPipeline`.
-  - From [src/product-metrics.ts](../packages/telemetry/src/product-metrics.ts): `PRODUCT_ANALYTICS_METRICS`, `ProductAnalyticsCounts`, `ProductAnalyticsMetricDefinition`, `ProductAnalyticsMetricSource`, `ProductAnalyticsWindow`, `countProductAnalyticsMetrics`.
+  - From [src/product-metrics.ts](../packages/telemetry/src/product-metrics.ts): `NO_TARGET_SET`, `PRODUCT_ANALYTICS_METRICS`, `ProductAnalyticsCounts`, `ProductAnalyticsMetricDefinition`, `ProductAnalyticsMetricSource`, `ProductAnalyticsWindow`, `countProductAnalyticsMetrics`.
+  - From [src/alpha-metrics.ts](../packages/telemetry/src/alpha-metrics.ts): `ALPHA_METRICS`, `ALPHA_METRICS_EXCLUDED`, `ALPHA_METRIC_SOURCES`, `ALPHA_ROLES`, `ALPHA_WAVES`, `AlphaCellRef`, `AlphaCount`, `AlphaEvidence`, `AlphaMetricCell`, `AlphaMetricDefinition`, `AlphaMetricId`, `AlphaMetricSource`, `AlphaMetricsInput`, `AlphaMetricsReport`, `AlphaParticipantCount`, `AlphaParticipantsInput`, `AlphaRole`, `AlphaRolePlan`, `AlphaRoleReport`, `AlphaSourceEvidence`, `AlphaSourceInput`, `AlphaWave`, `AlphaWavePlan`, `AlphaWaveReport`, `reportAlphaMetrics`.
   - From [src/product-sinks.ts](../packages/telemetry/src/product-sinks.ts): `FileProductAnalyticsSink`, `InMemoryProductAnalyticsSink`, `ProductAnalyticsSink`.
+  - From [src/sliding-rate.ts](../packages/telemetry/src/sliding-rate.ts): `SLIDING_RATE_MAX_BUCKETS`, `SLIDING_RATE_MAX_EVENTS`, `SlidingRateCounter`, `SlidingRateMeasured`, `SlidingRateNoEvents`, `SlidingRateOptions`, `SlidingRateOutcome`, `SlidingRateReading`, `SlidingRateSpan`, `createSlidingRateCounter`, `errorRatioBps`, `eventsPerMinute`.
+  - From [src/slo-snapshot.ts](../packages/telemetry/src/slo-snapshot.ts): `SloBreach`, `SloErrorRatioBreach`, `SloEvidenceGap`, `SloHealthInput`, `SloHealthSnapshot`, `SloHealthStatus`, `SloLatencyBreach`, `computeSloHealthSnapshot`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).
 
@@ -1428,7 +1454,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/helius.ts](../packages/venues/src/helius.ts): `DasAsset`, `HeliusOptions`, `HeliusVenue`.
   - From [src/fomo.ts](../packages/venues/src/fomo.ts): `FOMO_DATA_HOST`, `FomoVenue`, `FomoVenueOptions`.
   - From [src/http.ts](../packages/venues/src/http.ts): `HttpError`, `JsonClientOptions`, `JsonHttpClient`, `ReadJsonHttpClient`.
-  - From [src/jupiter.ts](../packages/venues/src/jupiter.ts): `JupiterField`, `JupiterToken`, `JupiterTokenFieldError`, `JupiterTokenFields`, `JupiterVenue`, `JupiterVenueOptions`, `hasJupiterTag`, `parseJupiterToken`.
+  - From [src/jupiter.ts](../packages/venues/src/jupiter.ts): `JupiterField`, `JupiterMarketSnapshot`, `JupiterToken`, `JupiterTokenFieldError`, `JupiterTokenFields`, `JupiterVenue`, `JupiterVenueOptions`, `hasJupiterTag`, `parseJupiterToken`.
   - From [src/jupiter-swap.ts](../packages/venues/src/jupiter-swap.ts): `JupiterQuote`, `JupiterRouteStep`, `JupiterSwapVenue`, `QuoteRequest`, `describeRoute`, `parseQuote`.
   - From [src/jupiter-swap-v2.ts](../packages/venues/src/jupiter-swap-v2.ts): `JupiterSwapV2Venue`, `JupiterV2ExecuteResult`, `JupiterV2Order`, `JupiterV2OrderRequest`, `JupiterV2RouteStep`, `isExpired`, `parseOrder`.
   - From [src/pyth.ts](../packages/venues/src/pyth.ts): `PythFeed`, `PythPrice`, `PythVenue`, `isStale`.
@@ -1460,6 +1486,16 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/launchlab-quote.ts](../packages/venues/src/launchlab-quote.ts): `LAUNCHLAB_CURVE_CONSTANT_PRODUCT`, `LAUNCHLAB_FEE_RATE_DENOMINATOR`, `LaunchLabCurvePool`, `LaunchLabCurveRequest`, `LaunchLabFeeRates`, `LaunchLabFeeSplit`, `LaunchLabGraduationDistance`, `LaunchLabGraduationResult`, `LaunchLabQuote`, `LaunchLabQuoteError`, `LaunchLabQuoteErrorCode`, `LaunchLabQuoteResult`, `LaunchLabTradeRequest`, `launchLabGraduationDistance`, `quoteLaunchLabBuyExactIn`, `quoteLaunchLabSellExactIn`.
   - From [src/route-table.ts](../packages/venues/src/route-table.ts): `CanonicalPair`, `PoolObservation`, `PoolReserves`, `RouteLiquidity`, `RouteTable`, `RouteTableRequest`, `RouteUnknownReason`, `VenueRoute`, `buildRouteTable`, `canonicalPair`.
   - From [src/price-consensus.ts](../packages/venues/src/price-consensus.ts): `DEFAULT_MIN_AGREEING`, `DecimalPrice`, `MAX_PRICE_DECIMALS`, `NoConsensusReason`, `PriceConsensus`, `PriceConsensusCounts`, `PriceConsensusOptions`, `PriceObservation`, `SourceSetAside`, `SourceVerdict`, `SourceVerdictKind`, `priceConsensus`.
+  - From [src/launchlab-trade-ix.ts](../packages/venues/src/launchlab-trade-ix.ts): `LAUNCHLAB_DEVNET_PROGRAM_ID`, `LAUNCHLAB_DOCS_COMMIT`, `LAUNCHLAB_TRADE_ACCOUNT_ROLES`, `LAUNCHLAB_TRADE_SEEDS`, `LaunchLabTradeIxError`, `buildLaunchLabBuyExactIn`, `buildLaunchLabSellExactIn`.
+  - Types only from [src/launchlab-trade-ix.ts](../packages/venues/src/launchlab-trade-ix.ts): `LaunchLabAccountMeta`, `LaunchLabSeedAddress`, `LaunchLabTradeInstruction`, `LaunchLabTradeIxErrorCode`, `LaunchLabTradeIxRequest`, `LaunchLabTradeRole`, `LaunchLabTradeRoleName`, `LaunchLabTradeSeed`.
+  - From [src/launchlab-launch-ix.ts](../packages/venues/src/launchlab-launch-ix.ts): `LAUNCHLAB_BASE_MINT_DECIMALS`, `LAUNCHLAB_FULL_BURN_SCALE`, `LAUNCHLAB_GLOBAL_CONFIG_SEED`, `LAUNCHLAB_LAUNCH_ACCOUNT_ROLES`, `LAUNCHLAB_LAUNCH_IDL_RELEASE`, `LaunchLabLaunchIxError`, `buildLaunchLabInitializeV2`, `checkLaunchLabLaunchSigners`.
+  - Types only from [src/launchlab-launch-ix.ts](../packages/venues/src/launchlab-launch-ix.ts): `LaunchLabLaunchCurve`, `LaunchLabLaunchInstruction`, `LaunchLabLaunchIxErrorCode`, `LaunchLabLaunchIxRequest`, `LaunchLabLaunchPlan`, `LaunchLabLaunchRole`, `LaunchLabLaunchRoleName`, `LaunchLabLaunchToken`.
+  - From [src/launchlab-claim-read.ts](../packages/venues/src/launchlab-claim-read.ts): `LAUNCHLAB_FEE_VAULT_SEEDS`, `LaunchLabClaimReadError`, `launchLabFeeVaultAddresses`, `readLaunchLabClaimBalance`.
+  - Types only from [src/launchlab-claim-read.ts](../packages/venues/src/launchlab-claim-read.ts): `LaunchLabClaimRead`, `LaunchLabClaimReadErrorCode`, `LaunchLabClaimReadPort`, `LaunchLabClaimReadRequest`, `LaunchLabClaimUnavailableReason`, `LaunchLabClaimUnknownReason`, `LaunchLabFeeVaultAddresses`, `LaunchLabFeeVaultKind`, `LaunchLabFeeVaultSeeds`, `LaunchLabVaultDerivation`, `LaunchLabVaultRead`.
+  - From [src/launchlab-graduation-observe.ts](../packages/venues/src/launchlab-graduation-observe.ts): `DEVNET_SCALED_LABEL`, `DEVNET_SCALED_TARGET_CAP_LAMPORTS`, `LaunchLabGraduationError`, `RAYDIUM_DEVNET_PROGRAM_IDS`, `observeLaunchLabGraduation`.
+  - Types only from [src/launchlab-graduation-observe.ts](../packages/venues/src/launchlab-graduation-observe.ts): `CreatorFeeSide`, `CurveStatus`, `GraduationAccountRead`, `GraduationCurve`, `GraduationLiveFee`, `GraduationLpProtection`, `GraduationLpRead`, `GraduationMigration`, `GraduationSuccessor`, `GraduationTransactionRead`, `LaunchLabGraduationErrorCode`, `LaunchLabGraduationReads`, `LaunchLabGraduationRecord`, `MigrationUnknownReason`.
+  - From [src/venue-fee-configs.ts](../packages/venues/src/venue-fee-configs.ts): `VENUE_FEE_ACCOUNTS`, `VENUE_FEE_FIELD_NAMES`, `VenueFeeConfigError`, `decodeCpmmAmmConfigFees`, `decodeDammV2ConfigFees`, `decodeDammV2PoolFees`, `decodeDbcPoolConfigFees`, `decodeLaunchLabGlobalConfigFees`, `decodeLaunchLabPlatformConfigFees`, `observeVenueFees`.
+  - Types only from [src/venue-fee-configs.ts](../packages/venues/src/venue-fee-configs.ts): `CpmmAmmConfigFees`, `DammV2BaseFee`, `DammV2ConfigFees`, `DammV2PoolFees`, `DbcBaseFee`, `DbcPoolConfigFees`, `FeeReading`, `LaunchLabGlobalConfigFees`, `LaunchLabPlatformConfigFees`, `MeteoraDynamicFee`, `VenueFeeAccountKind`, `VenueFeeAccountSpec`, `VenueFeeConfigErrorCode`, `VenueFeeFieldsByKind`, `VenueFeeReadings`.
 
 **Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (2 markers).
 

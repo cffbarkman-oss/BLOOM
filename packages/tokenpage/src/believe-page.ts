@@ -9,13 +9,28 @@ import { believeBadges } from "./believe-badges.js";
 import type { BelieveCoinRecord } from "./believe-record.js";
 
 function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
+/**
+ * Throws a TypeError unless the record is a non-null object. A captured or hand-built record is not a
+ * TypeScript guarantee; a null record must never reach the property reads below.
+ */
 export function renderBelievePage(record: BelieveCoinRecord): string {
-  const title = record.name.length > 0 ? record.name : record.ticker.length > 0 ? record.ticker : record.mint.slice(0, 8);
+  if (typeof record !== "object" || record === null) {
+    throw new TypeError("renderBelievePage expects a record object, got " + (record === null ? "null" : typeof record));
+  }
+  // A whitespace-only name or ticker counts as blank, so the title falls through to the next source rather than an empty heading.
+  const name = record.name.trim();
+  const ticker = record.ticker.trim();
+  const title = name.length > 0 ? name : ticker.length > 0 ? ticker : record.mint.slice(0, 8);
   const badges = believeBadges(record)
-    .map((badge) => "<li class=badge data-tone=" + escapeHtml(badge.tone) + ">" + escapeHtml(badge.label) + "</li>")
+    .map((badge) => "<li class=badge data-tone=\"" + escapeHtml(badge.tone) + "\">" + escapeHtml(badge.label) + "</li>")
     .join("");
   const supply = record.totalSupply !== null && Number.isFinite(record.totalSupply) && record.totalSupply >= 0
     ? String(record.totalSupply) : "unknown";
