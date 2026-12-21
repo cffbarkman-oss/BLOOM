@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/orders",
   "path": "packages/orders",
-  "tests": 48,
+  "tests": 61,
   "readmeRow": "| [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |",
-  "indexRow": "| [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 48 | - | #10 |",
+  "indexRow": "| [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 61 | - | #10 |",
   "section": [
     "### @bark/orders",
     "",
