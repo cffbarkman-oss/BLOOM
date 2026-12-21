@@ -28,3 +28,4 @@ export * from "./quiet-hours.js";
 export * from "./digest.js";
 
 export * from "./market-alerts.js";
+export * from "./risk-correlation.js";
