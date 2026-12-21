@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/paper",
   "path": "packages/paper",
-  "tests": 89,
+  "tests": 100,
   "readmeRow": "| [@bark/paper](packages/paper) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | @bark/frontier |",
-  "indexRow": "| [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 89 | @bark/frontier | - |",
+  "indexRow": "| [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 100 | @bark/frontier | - |",
   "section": [
     "### @bark/paper",
     "",
