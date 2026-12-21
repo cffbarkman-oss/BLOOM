@@ -17,11 +17,12 @@
  *   summary shows every fill quoted in native SOL with 9 decimals, the unit realized PnL is then in.
  *   A complete zero needs no unit. With no fee summary the fees are unavailable, never 0.
  *
- * The fee summary should cover the same position: positionFees(fills, wallet, mint). Its wallet and
- * mint, when present, must match the period report's. A periodFees total spans every mint of the
- * wallet, so it is refused rather than charged to one position. A transaction that also traded
- * another mint is counted whole here (see PositionFees.sharedTransactions), which can only lower
- * the net.
+ * The fee summary should be positionFees of the position's fills inside the report window. Its wallet
+ * and mint, when present, must match the period report's. A breakdown line timed outside the window is
+ * refused, because realized PnL there is not counted. A summary without a breakdown is taken as the
+ * caller's own statement of scope. A periodFees total spans every mint of the wallet, so it is refused
+ * rather than charged to one position. A transaction that also traded another mint is counted whole
+ * here (see PositionFees.sharedTransactions), which can only lower the net.
  *
  * Bad input throws: DrawdownInputError for the equity series, PortfolioRiskInputError for the rest,
  * both PnlErrors. Every input is checked before a result is returned, and nothing is modified.
@@ -260,9 +261,9 @@ function checkedFees(value: unknown, report: CheckedReport): CheckedFees {
   if (typeof value !== "object" || value === null) {
     throw feeError("must be an object; omit it when fees are not available");
   }
-  const { network, priority, venue, wallet, mint, start, end } = value as {
+  const { network, priority, venue, wallet, mint, start, end, breakdown } = value as {
     network?: unknown; priority?: unknown; venue?: unknown;
-    wallet?: unknown; mint?: unknown; start?: unknown; end?: unknown;
+    wallet?: unknown; mint?: unknown; start?: unknown; end?: unknown; breakdown?: unknown;
   };
   if (wallet !== undefined && wallet !== report.wallet) {
     throw new PortfolioRiskInputError("fee-scope-mismatch", null, "fee summary belongs to another wallet");
@@ -283,7 +284,27 @@ function checkedFees(value: unknown, report: CheckedReport): CheckedFees {
     const { quoteMint, quoteDecimals } = group as { quoteMint?: unknown; quoteDecimals?: unknown };
     if (quoteMint !== NATIVE_SOL_MINT || quoteDecimals !== 9) quotedInLamports = false;
   }
+  if (breakdown !== undefined) checkFeeWindow(breakdown, report);
   return { transaction: combinedTotal(networkTotal, priorityTotal), quotedInLamports };
+}
+
+/**
+ * Realized PnL covers only the report window, so a positionFees line outside it would charge fees
+ * of trades the window does not count. Each line's time is read once.
+ */
+function checkFeeWindow(breakdown: unknown, report: CheckedReport): void {
+  if (!Array.isArray(breakdown)) throw feeError("breakdown must be an array when present");
+  const windowStart = report.periods[0]!.start;
+  const windowEnd = report.periods[report.periods.length - 1]!.end;
+  for (const line of breakdown as unknown[]) {
+    if (typeof line !== "object" || line === null) throw feeError("breakdown lines must be objects");
+    const { at } = line as { at?: unknown };
+    if (typeof at !== "number" || !Number.isFinite(at)) throw feeError("breakdown lines need a finite at");
+    if (at < windowStart || at >= windowEnd) {
+      throw new PortfolioRiskInputError("fee-scope-mismatch", null, "fee summary has fills outside the period"
+        + " report's window; pass positionFees of only the window's fills");
+    }
+  }
 }
 
 /** Adds two totals of one unit: the unknown counts add up, and the known part stays a lower bound. */

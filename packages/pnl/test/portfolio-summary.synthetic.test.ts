@@ -332,6 +332,38 @@ describe("portfolio risk snapshot", () => {
     assert.deepEqual(result.netRealizedAfterFees, { status: "complete", amount: 200_000_000n });
   });
 
+  test("fees come only from the report window's own fills, never the whole history", () => {
+    const fills = positionFills();
+    const JAN_4 = Date.UTC(2026, 0, 4) / 1000;
+    const periodReport = realizedPnlByPeriod(fills, WALLET, MINT, { timeZone: "UTC", unit: "day", from: JAN_4, to: JAN_6 });
+    assert.equal(periodReport.realizedBefore, 100_000_000n);
+    // The whole history paid 26,000 lamports; only s3 on 5 January, with 8,000, falls inside the window.
+    refused(() => snapshot({ periodReport, feeSummary: positionFees(fills, WALLET, MINT) }),
+      "fee-scope-mismatch", null, /outside the period report's window/);
+    const inside = positionFees(fills.filter((fill) => fill.at >= JAN_4 && fill.at < JAN_6), WALLET, MINT);
+    const result = snapshot({ periodReport, feeSummary: inside });
+    assert.equal(result.realized.total, 100_000_000n);
+    assert.deepEqual(result.transactionFeesLamports, { status: "complete", amount: 8_000n });
+    assert.deepEqual(result.netRealizedAfterFees, { status: "complete", amount: 99_992_000n });
+    // A window before every fill shows no fee loss from trades made later.
+    const DEC_1 = Date.UTC(2025, 11, 1) / 1000;
+    const early = realizedPnlByPeriod(fills, WALLET, MINT, { timeZone: "UTC", unit: "day", from: DEC_1, to: DEC_1 + 2 * 86_400 });
+    refused(() => snapshot({ periodReport: early, feeSummary: positionFees(fills, WALLET, MINT) }),
+      "fee-scope-mismatch", null, /outside the period report's window/);
+    const none = snapshot({ periodReport: early, feeSummary: positionFees([], WALLET, MINT) });
+    assert.deepEqual(none.netRealizedAfterFees, { status: "complete", amount: 0n });
+    // The window's start is inside it and its end is not; a line needs a finite time.
+    const timed = (at: number): typeof inside =>
+      ({ ...inside, breakdown: inside.breakdown.map((line) => ({ ...line, at })) });
+    assert.deepEqual(snapshot({ periodReport, feeSummary: timed(JAN_4) }).netRealizedAfterFees,
+      result.netRealizedAfterFees);
+    refused(() => snapshot({ periodReport, feeSummary: timed(JAN_6) }), "fee-scope-mismatch", null, /outside/);
+    refused(() => snapshot({ periodReport, feeSummary: timed(JAN_4 - 1) }), "fee-scope-mismatch", null, /outside/);
+    refused(() => snapshot({ periodReport, feeSummary: timed(Number.NaN) }), "invalid-fee-summary", null, /finite at/);
+    refused(() => snapshot({ periodReport, feeSummary: { ...inside, breakdown: {} } as FeeSummary }),
+      "invalid-fee-summary", null, /breakdown must be an array/);
+  });
+
   test("fees of another wallet, mint or a wallet-wide window are refused", () => {
     const fills = positionFills();
     const periodReport = dailyReport(fills);
