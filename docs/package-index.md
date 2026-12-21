@@ -65,7 +65,7 @@ checks coverage and required sections for both locations.
 | [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 32 | - | - |
 | [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 16 | @bark/stream | #24 |
 | [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 99 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
-| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 118 | @bark/telemetry | #13 |
+| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 134 | @bark/telemetry | #13 |
 | [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 79 | @bark/frontier | #3, #6, #7, #9 |
 | [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 72 | @bark/frontier | - |
@@ -101,7 +101,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 38 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 70 packages, 5732 tests.
+**Totals:** 70 packages, 5748 tests.
 
 ## Package READMEs
 
@@ -781,6 +781,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/from-launches.ts](../packages/labels/src/from-launches.ts): `EVIDENCE_THRESHOLD`, `LaunchRecord`, `labelsFromLaunches`.
   - From [src/from-trades.ts](../packages/labels/src/from-trades.ts): `BehaviourOptions`, `TradeLike`, `labelsFromTrades`.
   - From [src/arkham.ts](../packages/labels/src/arkham.ts): `ArkhamEntityRecord`, `ArkhamLabelEntry`, `ArkhamTag`, `KIND_TO_TAG`, `toArkhamRecords`.
+  - From [src/entity-merge.ts](../packages/labels/src/entity-merge.ts): `EntityFreshness`, `EntityMergeCoverage`, `EntityMergeError`, `EntityMergeErrorCode`, `EntityMergeOptions`, `MergedEntity`, `MergedEntityLabels`, `RejectedLabel`, `mergeEntityLabels`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
