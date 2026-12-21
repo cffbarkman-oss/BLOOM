@@ -64,6 +64,19 @@ export function registersMode({ root = process.cwd(), env = process.env, mode } 
   }
 }
 
+/**
+ * On a CI push-to-main run (GITHUB_EVENT_NAME=push and GITHUB_REF=refs/heads/main),
+ * package-derived aggregate drift is emitted as a non-failing notice instead of turning
+ * main CI red. Nightly schedule, workflow_dispatch, explicit --mode=main, and
+ * registers-refresh --check remain strictly hard-failing.
+ */
+export function registersDriftNoticeOnly({ mode, env = process.env, explicitMode } = {}) {
+  return mode === "main"
+    && explicitMode === undefined
+    && env.GITHUB_EVENT_NAME === "push"
+    && env.GITHUB_REF === "refs/heads/main";
+}
+
 const baseCache = new Map();
 /**
  * What a pull request branch changes, against its base (BARK_COMMIT_SCOPE_BASE, BARK_BASE_REF,
@@ -207,7 +220,9 @@ export function matrixSummaryProblems(mapText) {
  */
 export function updateCounts({ root = process.cwd(), write = false, paths, mode, fragments, env = process.env } = {}) {
   try {
+    const explicitMode = mode;
     mode ??= registersMode({ root, env });
+    const driftNoticeOnly = !write && registersDriftNoticeOnly({ mode, env, explicitMode });
     const read = (path) => readFileSync(join(root, path), "utf8");
     const json = (path) => JSON.parse(read(path));
     let packages, tests, systemTests;
@@ -283,7 +298,7 @@ export function updateCounts({ root = process.cwd(), write = false, paths, mode,
     };
     const selected = (files) => [...files].filter(([path]) => paths === undefined || paths.includes(path));
     const full = renderAll(false);
-    const files = mode === "pr" ? renderAll(true) : full;
+    const files = (mode === "pr" || driftNoticeOnly) ? renderAll(true) : full;
     const changed = selected(files).filter(([, { original, rendered }]) => original !== rendered);
     if (write) {
       // Render and validate all documents before writing any; a malformed template is a failure.
@@ -291,6 +306,14 @@ export function updateCounts({ root = process.cwd(), write = false, paths, mode,
       return [];
     }
     const problems = changed.map(([path]) => path + " has stale counts; run node scripts/counts.mjs --write");
+    if (driftNoticeOnly) {
+      const hardChanged = new Set(changed.map(([path]) => path));
+      for (const [path, { original, rendered }] of selected(full)) {
+        if (original !== rendered && !hardChanged.has(path)) {
+          console.log("registers-drift notice (push to main): " + path + " has stale package-derived counts; run node scripts/registers-refresh.mjs");
+        }
+      }
+    }
     if (mode === "pr") {
       for (const [path, { original, rendered }] of selected(full)) {
         problems.push(...pullRequestPartProblems({ root, env, path, text: original, patterns: PACKAGE_COUNT_PARTS[path],
