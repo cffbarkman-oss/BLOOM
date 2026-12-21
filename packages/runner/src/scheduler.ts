@@ -132,7 +132,45 @@ async function sleepUntilStopped(ms: number, signal: AbortSignal, sleep?: Schedu
   }
 }
 
+/**
+ * Reject a misconfigured scheduler before it fetches, touches the store or arms a timer.
+ *
+ * Without this, a bad option fails late and looks like something else: a non-function fetcher
+ * is recorded as an unknown provider gap and retried forever, a non-function decoder
+ * quarantines every fetched transaction as a decode error, and a bad clock or sleep ends the
+ * background loop as an internal fault. Messages name the option, never its value. Values are
+ * checked once, here; replacing an option after start is not supported.
+ */
+function checkSchedulerOptions(options: SchedulerOptions): void {
+  // Check the container before reading any property of it.
+  if (options === null || typeof options !== "object") {
+    throw new TypeError("scheduler options must be an object");
+  }
+  if (options.store === null || typeof options.store !== "object") {
+    throw new TypeError("store must be an object");
+  }
+  if (typeof options.fetchBatch !== "function") throw new TypeError("fetchBatch must be a function");
+  if (typeof options.decode !== "function") throw new TypeError("decode must be a function");
+  // Optional hooks: only undefined means "use the default". null is a misconfiguration.
+  for (const name of ["now", "sleep", "onError"] as const) {
+    if (options[name] !== undefined && typeof options[name] !== "function") {
+      throw new TypeError(name + " must be a function when provided");
+    }
+  }
+  // The source labels every gap, marker and event this loop writes. An unnamed source
+  // would persist unattributable evidence.
+  const source: unknown = options.source;
+  if (typeof source !== "string" || source.length === 0 || source.trim() !== source) {
+    throw new TypeError("source must be a non-empty string without surrounding whitespace");
+  }
+}
+
+/**
+ * Start the indexing loop. Invalid options throw synchronously, before any side effect.
+ * A wrong type throws TypeError; an out of range timing value throws RangeError.
+ */
 export function startScheduler(options: SchedulerOptions): SchedulerHandle {
+  checkSchedulerOptions(options);
   // Node timers outside this range are coerced to a near-immediate delay.
   const maxTimerMs = 2_147_483_647;
   const validDelay = (ms: number): boolean => Number.isSafeInteger(ms) && ms > 0 && ms <= maxTimerMs;

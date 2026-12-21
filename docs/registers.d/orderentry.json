@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/orderentry",
   "path": "packages/orderentry",
-  "tests": 17,
+  "tests": 31,
   "readmeRow": "| [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |",
-  "indexRow": "| [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 17 | - | #10 |",
+  "indexRow": "| [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 31 | - | #10 |",
   "section": [
     "### @bark/orderentry",
     "",

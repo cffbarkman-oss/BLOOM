@@ -105,6 +105,12 @@ export const CASES = [
     expect: /docs\/routes\.md is stale/,
   },
   {
+    // The drift the gate catches: the compiled table changed, the doc was not regenerated.
+    gate: "lifecycle doc", description: "Rename one compiled transition guard without regenerating the lifecycle reference.",
+    mutate: root => replace(root, "packages/lifecycle/dist/src/table.js", 'guard: "validateDraft",', 'guard: "syntheticUnregeneratedGuard",'),
+    expect: /docs\/lifecycle\.md is stale; run node scripts\/lifecycle-doc\.mjs after build/,
+  },
+  {
     gate: "OpenAPI contract", description: "Add an unreviewed required query parameter to the read-only health contract and regenerate both artifacts.",
     mutate: (root, settings) => {
       replace(root, "packages/api/dist/src/wire-legacy.js",

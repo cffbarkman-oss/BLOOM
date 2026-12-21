@@ -28,9 +28,15 @@ const ENGLISH: Partial<Record<RiskExplanationKey, (params: RiskMessageParams) =>
   "market-intel.risk.holder-concentration.observed": (p) => "Top 10 wallets hold " + num(p, "top10Percent").toFixed(1) + "% of supply",
   "market-intel.risk.bundled-entry.observed": (p) =>
     num(p, "wallets") + " wallets bundled for " + num(p, "bundledPercent").toFixed(1) + "% of observed tokens",
+  "market-intel.risk.holder-concentration.observed-accounts": (p) =>
+    "Top 10 token accounts hold " + num(p, "top10Percent").toFixed(1) + "% of supply",
   "market-intel.risk.creator-history.observed": (p) => num(p, "collapsed") + " of " + num(p, "launches") + " prior launches collapsed",
+  "market-intel.risk.creator-history.observed-partial": (p) =>
+    num(p, "collapsed") + " of " + num(p, "judged") + " prior launches collapsed; " +
+    num(p, "unobserved") + " more had no observed peak market cap",
   "market-intel.risk.liquidity.observed": (p) => "Liquidity is $" + num(p, "usd").toLocaleString("en-US"),
   "market-intel.risk.holder-base.observed": (p) => num(p, "holders") + " holders",
+  "market-intel.risk.holder-base.observed-accounts": (p) => num(p, "accounts") + " token accounts",
   "market-intel.risk.age.observed": (p) => "Launched " + num(p, "minutes") + " minutes ago",
 };
 
@@ -161,6 +167,17 @@ describe("risk explanations", () => {
           { mint: "c", createdAt: 0, peakMarketCap: 100n, currentMarketCap: 2n },
         ]),
       },
+      // Token-account counts and a history with unobserved outcomes.
+      {
+        concentration: analyseConcentration([
+          { owner: "acct-1", amount: 600n, identity: "token-account" },
+          { owner: "acct-2", amount: 300n, identity: "token-account" },
+        ], 1_000n),
+        dev: buildDevProfile("creator", [
+          { mint: "a", createdAt: 0, peakMarketCap: 100n, currentMarketCap: 1n },
+          { mint: "b", createdAt: 0, peakMarketCap: 0n, currentMarketCap: 0n },
+        ]),
+      },
     ];
     let compared = 0;
     for (const input of inputs) {
@@ -173,7 +190,7 @@ describe("risk explanations", () => {
         compared += 1;
       }
     }
-    assert.equal(compared, 12);
+    assert.equal(compared, 15);
   });
 
   test("an empty input has no score and an unknown level", () => {
@@ -290,10 +307,17 @@ describe("risk explanations", () => {
     assert.equal(entry.state, "observed");
     assert.equal(entry.key, "market-intel.risk.bundled-entry.none-detected");
     assert.deepEqual(entry.params, {});
-    assert.deepEqual(entry.evidence, { "bundles.bundledTokenShare": 0, "bundles.bundledWallets": 0 });
+    assert.deepEqual(entry.evidence, {
+      "bundles.bundledTokenShare": 0,
+      "bundles.bundledWallets": 0,
+      "bundles.buysExamined": 2,
+      "bundles.withoutFunder": 0,
+    });
     assert.equal(entry.points, 0);
-    // An empty buy set is also explained as nothing detected, never as safe.
-    assert.equal(component(explainRisk({ bundles: detectBundles([]) }), "bundled-entry").key, "market-intel.risk.bundled-entry.none-detected");
+    // An empty buy set measured nothing, so it is unavailable and not "none detected".
+    const empty = component(explainRisk({ bundles: detectBundles([]) }), "bundled-entry");
+    assert.equal(empty.state, "unavailable");
+    assert.equal(empty.key, "market-intel.risk.bundled-entry.unavailable");
   });
 
   test("self-funded wallets in one slot still explain as a bundle", () => {
@@ -332,9 +356,11 @@ describe("risk explanations", () => {
     assert.deepEqual(base.params, { accounts: 0 });
     assert.equal(base.severity, 1);
     assert.equal(explanation.components[0], base);
+    // An empty creator history measured nothing, so it is unavailable and keeps its counts as evidence.
     const history = component(explanation, "creator-history");
-    assert.equal(history.key, "market-intel.risk.creator-history.no-launches");
-    assert.deepEqual(history.evidence, { "dev.collapseRate": 0, "dev.collapsed": 0, "dev.launches": 0 });
+    assert.equal(history.state, "unavailable");
+    assert.equal(history.key, "market-intel.risk.creator-history.unavailable");
+    assert.deepEqual(history.evidence, { "dev.collapseRate": 0, "dev.collapsed": 0, "dev.launches": 0, "dev.outcomeUnknown": 0 });
     // A hand-built report that claims a share without holders is not called empty.
     const contradictory = explainRisk({ concentration: { ...report, topShares: { "10": 0.9 } } });
     assert.equal(component(contradictory, "holder-concentration").key, "market-intel.risk.holder-concentration.observed-accounts");
@@ -401,6 +427,13 @@ describe("risk explanations", () => {
       [{ liquidityUsd: 10_000 }, []],
       [{ liquidityUsd: 25_000 }, []],
       [{ bundles: detectBundles([]), dev: buildDevProfile("c", []) }, []],
+      [{
+        bundles: detectBundles([{ wallet: "a", slot: 1, txIndex: 1, tokens: 1n, sol: 1n }]),
+        dev: buildDevProfile("c", [
+          { mint: "a", createdAt: 0, peakMarketCap: 100n, currentMarketCap: 1n },
+          { mint: "b", createdAt: 0, peakMarketCap: 0n, currentMarketCap: 0n },
+        ]),
+      }, []],
       [{ concentration: analyseConcentration([], 1n) }, []],
       [{ concentration: analyseConcentration([{ owner: "t", amount: 1n, identity: "token-account" }], 1n) }, []],
       [{ concentration: analyseConcentration([{ owner: "o", amount: 1n }], 1n, { topCuts: [] }) }, []],

@@ -116,6 +116,7 @@ provenance; no SDK or programme implementation is thereby licensed for import.
 | `packages/bags/idl/dbc-migration-damm-v2.json` | https://registry.npmjs.org/@meteora-ag/dynamic-bonding-curve-sdk/-/dynamic-bonding-curve-sdk-2.0.1.tgz | SDK 2.0.1 / IDL 0.2.2 | MIT |
 | `packages/bags/idl/dbc-virtual-pool.json` | https://registry.npmjs.org/@meteora-ag/dynamic-bonding-curve-sdk/-/dynamic-bonding-curve-sdk-2.0.1.tgz | SDK 2.0.1 / IDL 0.2.2 | MIT |
 | `packages/venues/idl/raydium-cpmm-initialize.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json | 2026-10-30 | MIT |
+| `packages/venues/idl/raydium-launchlab-initialize.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json | 2026-09-09 | MIT |
 | `packages/venues/idl/raydium-launchlab-migration.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json | 2026-09-09 | MIT |
 
 ## Combined tree

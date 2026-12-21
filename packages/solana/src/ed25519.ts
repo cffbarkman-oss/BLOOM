@@ -71,8 +71,25 @@ function decompressY(bytes: Uint8Array): bigint {
  *
  * Solves x^2 = (y^2 - 1) / (d * y^2 + 1) and applies Euler's criterion to
  * decide whether x^2 is a quadratic residue.
+ *
+ * Input contract:
+ * - Anything that is not a Uint8Array (a number array, a string, null, an
+ *   ArrayBuffer, another typed array) throws TypeError. Reading such a value
+ *   by index would either crash inside BigInt or, for a string of digits,
+ *   silently answer for the wrong bytes.
+ * - A Uint8Array whose length is not 32 is not a point: returns false.
+ * - The sign bit (top bit of byte 31) only selects x, so it never changes
+ *   the answer. Negative zero (x = 0, sign bit set) is accepted, as the
+ *   Solana runtime's curve25519-dalek decompression does.
+ * - y must be canonical (y < p). The runtime instead reduces the 19
+ *   non-canonical values p <= y < 2^255 modulo p, so for those 38 encodings
+ *   (either sign bit) this check can be stricter than the runtime. A 32-byte
+ *   hash output lands on one of those encodings with probability near 2^-250.
  */
 export function isOnCurve(bytes: Uint8Array): boolean {
+  if (!(bytes instanceof Uint8Array)) {
+    throw new TypeError("isOnCurve expects a Uint8Array, got " + (bytes === null ? "null" : typeof bytes));
+  }
   if (bytes.length !== 32) {
     return false;
   }

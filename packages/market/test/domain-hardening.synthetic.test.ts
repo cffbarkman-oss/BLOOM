@@ -10,7 +10,7 @@ import {
   MarketSearchIndex, MarketSearchStore, MARKET_SORTS,
   type AdmissionSubject, type AdmissionDecision, type ListingRecord, type SearchDocument, type SearchIndexSnapshot,
 } from "../src/index.js";
-import { synthetic as fixture, fact, missing, subject, searchDocuments } from "./fixtures/domain.synthetic.js";
+import { synthetic as fixture, fact, missing, progress, subject, searchDocuments } from "./fixtures/domain.synthetic.js";
 
 const clock = () => fixture.reviewAt;
 const seeds = (seed: number) => ({ seed, numRuns: 200 });
@@ -150,24 +150,33 @@ test("listing validators reject malformed administrative fields before appending
 });
 
 const metrics = fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 10_000 }));
+// Graduation progress names its basis in the evidence method; a legacy method names none.
+const progressMethods = ["quote-raised", "tokens-sold", "provider-unpublished:synthetic-provider", "synthetic.fact"] as const;
 const documentRows = fc.uniqueArray(fc.record({
   id: fc.nat({ max: 150 }),
   recency: metrics, volume: metrics, holders: metrics, graduationProgress: metrics,
+  progressMethod: fc.constantFrom(...progressMethods),
 }), { selector: row => row.id, minLength: 1, maxLength: 15 });
 const rankingEvidence = (n: number | null, unavailable = false) => n === null ? missing<number>(unavailable ? "unavailable" : "unknown") : fact(n);
-type DocumentRow = { id: number; recency: number | null; volume: number | null; holders: number | null; graduationProgress: number | null };
+type DocumentRow = {
+  id: number; recency: number | null; volume: number | null; holders: number | null; graduationProgress: number | null;
+  progressMethod: typeof progressMethods[number];
+};
 function documents(rows: readonly DocumentRow[]): SearchDocument[] {
-  return rows.map(({ id, recency, volume, holders, graduationProgress }) => ({
+  return rows.map(({ id, recency, volume, holders, graduationProgress, progressMethod }) => ({
     id: "synthetic-project-" + id,
     name: fact("Orchard " + id),
     symbol: fact("OR" + id),
     address: fact({ chain: "simulation", address: "SyntheticMint" + id }),
     rankingInputs: {
-      recency: rankingEvidence(recency), volume: rankingEvidence(volume, true),
-      holders: rankingEvidence(holders), graduationProgress: rankingEvidence(graduationProgress, true),
+      recency: rankingEvidence(recency), volume: rankingEvidence(volume, true), holders: rankingEvidence(holders),
+      graduationProgress: graduationProgress === null ? missing<number>("unavailable") : progress(graduationProgress, progressMethod),
     },
   }));
 }
+/** The model's rank key: graduation progress ranks only quote-raised values, others are unknown. */
+const modelValue = (row: DocumentRow, sort: typeof MARKET_SORTS[number]): number | null =>
+  sort === "graduationProgress" && row.progressMethod !== "quote-raised" ? null : row[sort];
 
 test("all search sorts match an independent rank and stable-id model across input permutations", () => {
   fc.assert(fc.property(documentRows, fc.integer({ min: 1, max: 200 }), (rows, limit) => {
@@ -176,7 +185,7 @@ test("all search sorts match an independent rank and stable-id model across inpu
     const reversed = new MarketSearchIndex([...docs].reverse());
     for (const sort of MARKET_SORTS) {
       const ids = [...rows].sort((a, b) => {
-        const x = a[sort], y = b[sort];
+        const x = modelValue(a, sort), y = modelValue(b, sort);
         if (x === null && y !== null) return 1;
         if (x !== null && y === null) return -1;
         if (x !== null && y !== null && x !== y) return y - x;
