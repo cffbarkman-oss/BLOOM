@@ -41,12 +41,15 @@ async function bound(chain: Chain = "solana:devnet", operation = "transfer") {
   const signature: Uint8Array = sign(null, challenge, pair.privateKey);
   const { scope } = session.complete(challenge, signature);
   const local = chain === "solana:localnet";
-  const consent: ConsumedConsent = { synthetic: true, attempt: "attempt", consentId: "grant", operation,
+  const draft: ConsumedConsent = { synthetic: true, attempt: "attempt", consentId: "grant", operation,
     quoteHash: digest("synthetic fee quote"), reviewHash: digest("synthetic reviewed transfer"),
     messageDigest: digest("synthetic transfer message"), genesis: local ? localGenesis : devnetGenesis,
     recentHashHex: local ? digest("synthetic local blockhash") : fixtureBlockhash, ...scope,
     issuedAt: 100, expiresAt: 130, lastValidHeight: 11n, recipient: encodeBase58(Buffer.alloc(32, 3)),
     asset: "SOL", decimals: 9, maxDebit: 5090n, minReceipt: 90n, fee: 5000n };
+  // The receipt lane commits to the exact review the stub shows, as the localnet harness does.
+  const consent: ConsumedConsent = operation === receiptOperation
+    ? { ...draft, reviewHash: digest(JSON.stringify(receiptReview(draft, 90n))) } : draft;
   const input: WalletBindingAuditInput = { wallet: { kind: "external", connection }, consent, scope,
     committedBinding: binding(consent), proof: { message: challenge, signature },
     ...(local && { genesisPin: localGenesis }),
@@ -157,29 +160,56 @@ test("invalid proofs are rejected and an unusable address fails closed", async (
   const b = await bound(), stranger = await bound();
   const flipped = Uint8Array.from(b.signature);
   flipped[40] ^= 1;
+  // The altered byte is the closing bracket, so the bytes still name this login.
   const altered = Uint8Array.from(b.challenge);
-  altered[0] ^= 1;
-  const proofs: [string, { message: Uint8Array; signature: Uint8Array }, string][] = [
+  altered[altered.length - 1] ^= 1;
+  const proofs: [string, { message: Uint8Array; signature: Uint8Array }, string | readonly string[]][] = [
     ["altered message", { message: altered, signature: b.signature }, "proof-rejected"],
     ["flipped signature bit", { message: b.challenge, signature: flipped }, "proof-rejected"],
     ["short signature", { message: b.challenge, signature: b.signature.subarray(0, 63) }, "proof-rejected"],
     ["long signature", { message: b.challenge, signature: Uint8Array.from([...b.signature, 0]) }, "proof-rejected"],
     ["zero signature", { message: b.challenge, signature: new Uint8Array(64) }, "proof-rejected"],
     ["stranger key", { message: b.challenge, signature: sign(null, b.challenge, stranger.pair.privateKey) }, "proof-rejected"],
-    ["stranger login", { message: stranger.challenge, signature: stranger.signature }, "proof-rejected"],
+    ["stranger login", { message: stranger.challenge, signature: stranger.signature },
+      ["proof-rejected", "proof-not-login-challenge"]],
     ["array message", { message: [...b.challenge] as unknown as Uint8Array, signature: b.signature }, "proof-malformed"],
   ];
   for (const [label, proof, code] of proofs) {
     const audit = summarize({ ...b.input, proof });
-    assert.deepEqual(audit.proof, { status: "fail", failed: [code], unobserved: [] }, label);
-    assert.deepEqual(audit.failed, ["proof:" + code], label);
+    const codes = typeof code === "string" ? [code] : code;
+    assert.deepEqual(audit.proof, { status: "fail", failed: codes, unobserved: [] }, label);
+    assert.deepEqual(audit.failed, codes.map(each => "proof:" + each), label);
     assert.equal(audit.verdict, "refused", label);
   }
   // The untouched proof still verifies, so each refusal above comes from its single change.
   assert.equal(summarize(b.input).proof.status, "pass");
   const unparsable = summarize(withConsent(b, { address: "0OIl" }));
-  assert.deepEqual(unparsable.proof.failed, ["proof-address-invalid"]);
+  assert.deepEqual(unparsable.proof.failed, ["proof-address-invalid", "proof-not-login-challenge"]);
   assert.equal(unparsable.verdict, "refused");
+});
+
+test("a valid signature over bytes other than this login challenge is no proof", async () => {
+  const b = await bound(), stranger = await bound();
+  const login = (chain: string, principal: string, address: string) => Buffer.from("Bark synthetic wallet login\n"
+    + JSON.stringify(["https://bark.invalid", chain, principal, { mode: "demo", id: "demo" }, "beneficiary", address,
+      "00".repeat(24), 100, 200]));
+  const messages: [string, Uint8Array][] = [
+    ["synthetic transaction bytes", Buffer.from("synthetic unsigned transfer message")],
+    ["login header not first", Buffer.concat([Buffer.from("x"), b.challenge])],
+    ["another principal", login("solana:devnet", "another-person", b.address)],
+    ["another chain", login("solana:localnet", "person", b.address)],
+    ["another address", login("solana:devnet", "person", stranger.address)],
+  ];
+  for (const [label, message] of messages) {
+    // The consent's own key signs each message, so only the challenge check refuses it.
+    const audit = summarize({ ...b.input, proof: { message, signature: sign(null, message, b.pair.privateKey) } });
+    assert.deepEqual(audit.proof, { status: "fail", failed: ["proof-not-login-challenge"], unobserved: [] }, label);
+    assert.deepEqual(audit.failed, ["proof:proof-not-login-challenge"], label);
+  }
+  // The same builder with this consent's chain, principal and address passes.
+  const own = login("solana:devnet", "person", b.address);
+  assert.equal(summarize({ ...b.input, proof: { message: own, signature: sign(null, own, b.pair.privateKey) } }).proof.status,
+    "pass");
 });
 
 test("qualification-only restrictions refuse other chains and landable devnet terms", async () => {
@@ -255,7 +285,7 @@ test("receipt review flags every shown field that differs from the consent", asy
     ["shown extra fields", { amount: 90n, shown: { zeta: 1, ...shown, alpha: 2 } },
       ["receipt-field-extra:alpha", "receipt-field-extra:zeta"]],
     ["plan amount", { amount: 91n, shown },
-      ["min-receipt-not-exact", "max-debit-not-exact", "receipt-field-differs:amountLamports"]],
+      ["min-receipt-not-exact", "max-debit-not-exact", "review-hash-mismatch", "receipt-field-differs:amountLamports"]],
     ["zero amount", { amount: 0n, shown }, ["receipt-amount-invalid"]],
     ["number amount", { amount: 90 as unknown as bigint, shown }, ["receipt-amount-invalid"]],
     ["shown null", { amount: 90n, shown: null as never }, ["receipt-shown-malformed"]],
@@ -268,7 +298,10 @@ test("receipt review flags every shown field that differs from the consent", asy
   const terms: [string, Record<string, unknown>, readonly string[]][] = [
     ["consent receipt", { minReceipt: 89n }, ["min-receipt-not-exact"]],
     ["consent cap", { maxDebit: 5091n }, ["max-debit-not-exact"]],
-    ["consent fee", { fee: 4999n }, ["max-debit-not-exact", "receipt-field-differs:feeLamports"]],
+    ["consent fee", { fee: 4999n }, ["max-debit-not-exact", "review-hash-mismatch", "receipt-field-differs:feeLamports"]],
+    ["placeholder review hash", { reviewHash: digest("synthetic reviewed transfer") }, ["review-hash-mismatch"]],
+    ["one hex digit off", { reviewHash: b.consent.reviewHash.replace(/^./, c => c === "0" ? "1" : "0") },
+      ["review-hash-mismatch"]],
     ["number fee", { fee: 5000 }, ["receipt-terms-invalid"]],
     ["missing height", { lastValidHeight: undefined }, ["receipt-review-uncomputable"]],
     ["unknown operation", { operation: "swap" }, ["operation-unknown"]],
@@ -277,7 +310,8 @@ test("receipt review flags every shown field that differs from the consent", asy
     assert.deepEqual(summarize(withConsent(b, override)).receipt.failed, expected, label);
   // The stub always says localnet, so a devnet consent cannot carry a receipt review.
   const devnet = await bound();
-  const consent = { ...devnet.consent, operation: receiptOperation };
+  const draft = { ...devnet.consent, operation: receiptOperation };
+  const consent = { ...draft, reviewHash: digest(JSON.stringify(receiptReview(draft, 90n))) };
   const onDevnet = summarize({ ...devnet.input, consent, receipt: { amount: 90n, shown: { ...receiptReview(consent, 90n) } } });
   assert.deepEqual(onDevnet.receipt.failed, ["receipt-chain-not-localnet"]);
   const plain = summarize({ ...devnet.input, receipt: b.input.receipt });

@@ -1,14 +1,13 @@
 import { profile, type Profile } from "@bark/frontier-gates/profile";
 import { embeddedWallet, type connectExternal } from "./connection.js";
 import { binding, receiptReview, type Account, type ConsumedConsent, type Wallet } from "./gate.js";
-import { publicBytes, verifies } from "./proof.js";
+import { digest, publicBytes, verifies } from "./proof.js";
 import { qualificationOnly, type SessionScope } from "./session.js";
 import { devnetGenesis, fixtureBlockhash } from "./transaction.js";
 
 // Read-only audit of one synthetic F9 wallet binding, built from the package's own fences.
 // It never signs, connects, reserves, reads a clock or uses the network at all.
 // Liveness stays with `rehearse`: session window, block height, observed fee and genesis RPC.
-// So does the review hash, which this module does not recompute.
 // A "consistent" verdict is a report on synthetic inputs. It grants no signing authority.
 
 type ExternalConnection = Awaited<ReturnType<typeof connectExternal>>;
@@ -60,6 +59,7 @@ export interface WalletBindingAudit {
 }
 
 const receiptOperation = "transfer-with-localnet-receipt";
+const loginHeader = "Bark synthetic wallet login\n";
 const hex64 = /^[0-9a-f]{64}$/;
 const u64Max = (1n << 64n) - 1n;
 const notApplicable: WalletAuditCheck = Object.freeze({ status: "not-applicable", failed: Object.freeze([]), unobserved: Object.freeze([]) });
@@ -177,6 +177,7 @@ function auditBinding(input: WalletBindingAuditInput): { check: WalletAuditCheck
 
 // The receipt lane has exact terms: the receipt equals the plan amount and the cap equals
 // amount plus fee. Every field the approval stub showed must equal `receiptReview`.
+// The consent's review hash must commit to that same review, as `rehearse` requires.
 function receiptFlags(receipt: NonNullable<WalletBindingAuditInput["receipt"]>, c: ConsumedConsent, failed: string[]): void {
   const { amount, shown } = receipt;
   if (typeof amount !== "bigint" || amount <= 0n) {
@@ -189,11 +190,15 @@ function receiptFlags(receipt: NonNullable<WalletBindingAuditInput["receipt"]>, 
   }
   if (c.minReceipt !== amount) failed.push("min-receipt-not-exact");
   if (c.maxDebit !== amount + c.fee) failed.push("max-debit-not-exact");
-  let review: Readonly<Record<string, unknown>>;
-  try { review = receiptReview(c, amount); } catch {
+  let review: Readonly<Record<string, unknown>>, reviewHash: string;
+  try {
+    review = receiptReview(c, amount);
+    reviewHash = digest(JSON.stringify(review));
+  } catch {
     failed.push("receipt-review-uncomputable");
     return;
   }
+  if (c.reviewHash !== reviewHash) failed.push("review-hash-mismatch");
   // The stub always says cluster "localnet". A consent on any other chain contradicts it.
   if (review.chain !== "solana:localnet") failed.push("receipt-chain-not-localnet");
   if (typeof shown !== "object" || shown === null || Array.isArray(shown)) {
@@ -218,6 +223,15 @@ function auditReceipt(input: WalletBindingAuditInput): WalletAuditCheck {
   return section(failed, unobserved);
 }
 
+// The signed bytes must be a Bark login challenge naming the consent's chain, principal and address.
+// Exact byte matching, so no parser runs on the message. Other signed bytes are no login proof.
+function loginChallenge(message: Uint8Array, c: ConsumedConsent): boolean {
+  const bytes = Buffer.from(message);
+  return bytes.indexOf(loginHeader) === 0
+    && bytes.includes("," + JSON.stringify(c.chain) + "," + JSON.stringify(c.principal) + ",")
+    && bytes.includes("," + JSON.stringify(c.address) + ",");
+}
+
 // The signature must verify for the consent's address over the exact supplied bytes.
 // Challenge freshness and single use stay with `WalletSession.complete`.
 function auditProof(input: WalletBindingAuditInput): WalletAuditCheck {
@@ -230,6 +244,7 @@ function auditProof(input: WalletBindingAuditInput): WalletAuditCheck {
     try { verified = verifies(input.consent.address, proof.message, proof.signature); }
     catch { failed.push("proof-address-invalid"); }
     if (verified !== true && !failed.length) failed.push("proof-rejected");
+    if (!loginChallenge(proof.message, input.consent)) failed.push("proof-not-login-challenge");
   }
   return section(failed, unobserved);
 }
