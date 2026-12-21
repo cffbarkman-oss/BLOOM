@@ -16,3 +16,5 @@ export * from "./product-analytics.js";
 export * from "./product-metrics.js";
 export * from "./alpha-metrics.js";
 export * from "./product-sinks.js";
+export * from "./sliding-rate.js";
+export * from "./slo-snapshot.js";
