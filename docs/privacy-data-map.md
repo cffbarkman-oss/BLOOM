@@ -231,6 +231,12 @@ host-supplied preference resolver does not add a preference store; localized
 copy remains in the existing authorized synthetic inbox/outbox rows under
 `notifications`, with the same retention and export boundary.
 
+W5-08 maps the indexer recovery report (`packages/indexer/src/recovery-report.ts`)
+to `indexer`. It inspects a checkpoint the host already loaded, opens no
+store and keeps nothing. Its report repeats the checkpoint slot, the `until`
+signature and the two counts. Those are checkpoint fields the `indexer` group
+row covers.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
@@ -393,6 +399,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
+| `indexer` | `packages/indexer/src/recovery-report.ts` | `b9d1a9f3a063bf11-52537d8489ce7b1a-2e1c399c874c99ca-f52d49cbfd7c7085` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
 | `labels` | `packages/labels/src/from-launches.ts` | `f73901e5ffa06235-ba62c88df160a395-42a2a2d6eeedd62f-db8fb342022e6116` |
