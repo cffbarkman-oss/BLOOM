@@ -3,20 +3,20 @@
  *
  * A chart, a cached rollup or a result that came over the wire should be checkable against
  * the exact minute bars it was built from. This helper recomputes every bucket from the source
- * bars on its own and reports each place where the result loses, invents or moves value:
+ * bars independently and reports each place where the result loses, invents or moves value:
  *
  * - Volume: each bar bucket's volume must equal the exact bigint sum of the source volumes
  *   inside `[startMs, endMs)`. A gap holds no source bar. Every source bar is counted by exactly
  *   one bucket.
  * - Envelope: each bar bucket's high must be >= the highest source high and its low must be <=
- *   the lowest source low. A breach (`high-below-source`, `low-above-source`) means a traded
+ *   the lowest of the source lows. A breach (`high-below-source`, `low-above-source`) means a traded
  *   price is hidden. A wider envelope (`high-above-source`, `low-below-source`) is reported too,
  *   since it invents a price that never traded.
  * - Open, close and source counts must match the first bar, the last bar and the number of bars.
  * - Grid: status, coverage, bucket bounds, `partial` and `expectedSourceBars` must match what
- *   `resampleOhlcv` gives for the same bars, intervals and (when the result names one) window.
- * - The coverage summary of the audited result comes from `summarizeResampleCoverage`, so gaps
- *   stay gaps: they are counted, never filled, and they add no volume.
+ *   `resampleOhlcv` gives for these bars, intervals and window, when the result names one.
+ * - The coverage summary of the result comes from `summarizeResampleCoverage`, so gaps
+ *   stay gaps: they are counted, never filled, and add no volume.
  *
  * Fail closed. Source bars `resampleOhlcv` refuses (misaligned, duplicate, inconsistent, outside
  * the result's window) throw its `ResampleError`. A result shape the resampler could never
@@ -49,7 +49,7 @@ export type ResampleAuditFindingCode =
   | "open-mismatch"
   | "close-mismatch"
   | "source-count-mismatch"
-  // Source level: a source bar no bucket counts, or one that two buckets count.
+  // Source level: a source bar that no bucket counts, or that two or more buckets count.
   | "source-double-counted"
   | "source-unbucketed";
 
