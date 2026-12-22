@@ -293,20 +293,23 @@ test("breaches() ignores a budget key it does not know, while the audit refuses 
 
 // ---- Latency SLO audit: verdict bands, budgets and workers ----
 
+/** Bucket bounds that hold p50, p90, p95 and p99 of BANDED, each bucket wider than the last. */
+const BANDS = [
+  { low: 256, high: 257 }, { low: 1_000, high: 1_003 },
+  { low: 2 ** 20, high: 2 ** 20 + 2 ** 13 - 1 }, { low: 2 ** 40, high: 2 ** 40 + 2 ** 33 - 1 },
+] as const;
+/** 200 samples that put ranks 100, 180, 190 and 198 at the lowest value of those four buckets. */
+const BANDED: readonly number[] = [
+  ...repeated(BANDS[0].low, 100), ...repeated(BANDS[1].low, 80), ...repeated(BANDS[2].low, 10),
+  ...repeated(BANDS[3].low, 8), ...repeated(2 ** 50, 2),
+];
+
 test("verdicts flip exactly at the bucket bounds for p50, p90, p95 and p99", () => {
-  // 200 samples put ranks 100, 180, 190 and 198 at the lowest value of four buckets of growing width.
-  const lows = [256, 1_000, 2 ** 20, 2 ** 40];
-  const widths = [2, 4, 2 ** 13, 2 ** 33];
-  const values = [
-    ...repeated(lows[0]!, 100), ...repeated(lows[1]!, 80), ...repeated(lows[2]!, 10), ...repeated(lows[3]!, 8),
-    ...repeated(2 ** 50, 2),
-  ];
   for (const [at, { metric, key, p }] of OBJECTIVES.entries()) {
-    const low = lows[at]!;
-    const high = low + widths[at]! - 1;
-    assert.equal(percentile(values, p), low);
+    const { low, high } = BANDS[at]!;
+    assert.equal(percentile([...BANDED], p), low);
     const verdictAt = (thresholdUs: number) => {
-      const { checks, status } = searchRoute(values, { [key]: thresholdUs });
+      const { checks, status } = searchRoute(BANDED, { [key]: thresholdUs });
       const verdict = checks[0]!.verdict;
       assert.deepEqual(checks, [{ metric, thresholdUs, verdict, lowUs: low, highUs: high }]);
       assert.equal(status, verdict === "within" ? "met" : verdict);
@@ -316,6 +319,69 @@ test("verdicts flip exactly at the bucket bounds for p50, p90, p95 and p99", () 
     assert.deepEqual([0, low - 1, low, high - 1, high, MAX].map(verdictAt),
       ["breached", "breached", "indeterminate", "indeterminate", "within", "within"], metric);
   }
+});
+
+test("the exact minimum and maximum narrow a middle rank inside every wide bucket", () => {
+  let ranges = 0;
+  for (let low = 512; low < 2 ** 53; low *= 2) {
+    // All samples share the first bucket of the range, and none sits on either of its bounds.
+    const [minUs, maxUs] = [low + 1, low + low * LATENCY_HISTOGRAM_RELATIVE_ERROR - 2];
+    const values = [...repeated(minUs, 50), ...repeated(maxUs, 50)];
+    const histogram = filled(values);
+    assert.deepEqual(histogram.buckets(), [{ lowUs: minUs - 1, highUs: maxUs + 1, count: 100 }]);
+    const parts = [{ route: SEARCH, histogram }];
+    for (const [thresholdUs, verdict] of [
+      // The bare bucket could settle neither the first threshold nor the last one.
+      [minUs - 1, "breached"], [minUs, "indeterminate"], [maxUs - 1, "indeterminate"], [maxUs, "within"],
+    ] as const) {
+      const budget = { p50Us: thresholdUs, p90Us: thresholdUs, p95Us: thresholdUs, p99Us: thresholdUs };
+      // At 512 us the two samples are neighbours, so `minUs` and `maxUs - 1` are the same threshold.
+      assert.deepEqual(summarizeTelemetryLatencySlo({ parts, budget }).routes[0]!.checks,
+        OBJECTIVES.map(({ metric }) => ({ metric, thresholdUs, verdict, lowUs: minUs, highUs: maxUs })), `range ${low}`);
+    }
+    ranges += 1;
+  }
+  assert.equal(ranges, 44);
+});
+
+test("a status is the worst of its members, over 81 verdict mixes and 15 route mixes", () => {
+  // Inside one route: every way to give p50, p90, p95 and p99 one of three verdicts each.
+  const verdicts = ["breached", "indeterminate", "within"] as const;
+  const tally = { breached: 0, indeterminate: 0, met: 0 };
+  for (let mix = 0; mix < 3 ** OBJECTIVES.length; mix += 1) {
+    const levels = OBJECTIVES.map((_, at) => Math.floor(mix / 3 ** at) % 3);
+    const budget: LatencySloBudget = Object.fromEntries(OBJECTIVES.map(({ key }, at) => {
+      const { low, high } = BANDS[at]!;
+      return [key, [low - 1, low, high][levels[at]!]!];
+    }));
+    const { checks, status } = searchRoute(BANDED, budget);
+    assert.deepEqual(checks.map(({ verdict }) => verdict), levels.map(level => verdicts[level]!), `mix ${mix}`);
+    const worst = (["breached", "indeterminate", "met"] as const)[Math.min(...levels)]!;
+    assert.equal(status, worst, `mix ${mix}`);
+    tally[worst] += 1;
+  }
+  assert.deepEqual(tally, { breached: 81 - 16, indeterminate: 16 - 1, met: 1 });
+
+  // Across routes, listed from worst to best. The labels sort the other way round, so order cannot decide.
+  const members = [
+    { status: "breached", route: "/v1/paper/leaderboard", values: [900] },
+    { status: "indeterminate", route: "/market/search", values: [256, 256, 256, 257] },
+    { status: "no-samples", route: "/market/discovery", values: [] },
+    { status: "met", route: "/launchpad/discovery", values: [3] },
+  ] as const;
+  const auditOf = (chosen: readonly (typeof members)[number][]) => summarizeTelemetryLatencySlo({
+    parts: chosen.map(({ route, values }) => ({ route, histogram: filled(values) })), budget: { p50Us: 256 },
+  });
+  for (let mask = 1; mask < 16; mask += 1) {
+    const chosen = members.filter((_, bit) => (mask & (1 << bit)) !== 0);
+    for (const listed of [chosen, [...chosen].reverse()]) {
+      const summary = auditOf(listed);
+      assert.equal(summary.status, chosen[0]!.status, `mask ${mask}`);
+      assert.deepEqual(summary.routes.map(({ route, status }) => ({ route, status })),
+        [...chosen].reverse().map(({ route, status }) => ({ route, status })), `mask ${mask}`);
+    }
+  }
+  assert.equal(auditOf([]).status, "no-samples");
 });
 
 test("below 256 us the audit and breaches() judge every threshold alike", () => {
@@ -402,7 +468,8 @@ test("an attested cell of a source is observed there and in no other cell", () =
   for (const source of ALPHA_METRIC_SOURCES) {
     for (const cell of CELLS) {
       const report = accepted(alphaInput([{ source, state: "observed", cells: [cell] }]));
-      // The report always covers the full grid, in the order of the constants.
+      // The report always covers the full grid, in the order of the constants, beside the plan.
+      assert.deepEqual(report.waves.map(({ wave, planned }) => ({ wave, participants: planned })), ALPHA_WAVES);
       assert.deepEqual(evidenceRows(report), grid.map(row => ({
         ...row,
         state: row.source !== source ? "unavailable"
@@ -453,6 +520,8 @@ test("input order never changes the alpha report", () => {
         : { source, state: "observed", cells: CELLS.filter((_, cell) => (cell + at) % 3 !== 0) });
   const people = CELLS.map(({ wave, role }, at): AlphaParticipantCount => ({ wave, role, count: wave * (1 + (at % 4)) }));
   const forward = accepted(alphaInput(sources, people));
+  // Observed people never replace the planned size of a wave.
+  assert.deepEqual(forward.waves.map(({ wave, planned }) => ({ wave, participants: planned })), ALPHA_WAVES);
   assert.deepEqual(forward.waves.map(({ participants }) => participants.count), [10, 20, 30]);
   assert.deepEqual([...new Set(evidenceRows(forward).map(({ state }) => state))].sort(), ["observed", "unavailable", "unknown"]);
   const backward = [...sources].reverse().map((input): AlphaSourceInput =>
@@ -464,6 +533,26 @@ test("input order never changes the alpha report", () => {
   ];
   // Comparing text pins the order of every list and field too.
   for (const reordered of reorderings) assert.equal(JSON.stringify(accepted(reordered)), JSON.stringify(forward));
+});
+
+test("a role never shrinks from one wave to a later one, for every pair of waves", () => {
+  let pairs = 0;
+  for (const { role } of ALPHA_ROLES) {
+    const other = ALPHA_ROLES.find(plan => plan.role !== role)!.role;
+    for (const [at, { wave: early }] of ALPHA_WAVES.entries()) {
+      for (const { wave: late } of ALPHA_WAVES.slice(at + 1)) {
+        const first = { wave: early, role, count: 5 };
+        const verdictOn = (second: AlphaParticipantCount) =>
+          [[first, second], [second, first]].map(cells => reportAlphaMetrics(alphaInput([], cells)) !== null);
+        assert.deepEqual(verdictOn({ wave: late, role, count: 5 }), [true, true], `${role} ${early} to ${late}: equal`);
+        assert.deepEqual(verdictOn({ wave: late, role, count: 4 }), [false, false], `${role} ${early} to ${late}: one fewer`);
+        // The rule holds per role: a small count of another role is no fall.
+        assert.deepEqual(verdictOn({ wave: late, role: other, count: 4 }), [true, true], `${other} beside ${role}`);
+        pairs += 1;
+      }
+    }
+  }
+  assert.equal(pairs, 4 * 3);
 });
 
 test("the ALPHA_ROLES cohorts fill the last wave exactly, and one person more is refused", () => {
