@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/messaging",
   "path": "packages/messaging",
-  "tests": 75,
+  "tests": 106,
   "readmeRow": "| [@bark/messaging](packages/messaging) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance |",
-  "indexRow": "| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 75 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |",
+  "indexRow": "| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 106 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |",
   "section": [
     "### @bark/messaging",
     "",
