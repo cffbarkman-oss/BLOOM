@@ -31,7 +31,6 @@ import type { DecodeFailure, FileEventStore } from "../src/store.js";
 import { startScheduler, type SchedulerHandle, type SchedulerOptions, type SchedulerStatus } from "../src/scheduler.js";
 
 const MAX = Number.MAX_SAFE_INTEGER;
-const LIMIT = { timeout: 5_000 };
 
 /** Values that are never a slot. Each one is wrong for exactly the reason in its label. */
 const NOT_SLOTS: ReadonlyArray<readonly [string, unknown]> = [
@@ -367,7 +366,7 @@ const counts = (status: SchedulerStatus) =>
   [status.runs, status.failures, status.consecutiveFailures, status.nextDelayMs, status.lastError];
 
 describe("scheduler batches and status", () => {
-  test("one script always gives the same writes and status", LIMIT, async (t) => {
+  test("one script always gives the same writes and status", { timeout: 5_000 }, async (t) => {
     const run = async () => {
       const r = rig(t, scripted(
         [tx("a", 10), tx("b", 11)],
@@ -411,7 +410,7 @@ describe("scheduler batches and status", () => {
     assert.deepEqual(again.seen, seen);
   });
 
-  test("a batch counts as unknown history until its last write, and snapshots do not change later", LIMIT, async (t) => {
+  test("a batch counts as unknown history until its last write, and snapshots do not change later", { timeout: 5_000 }, async (t) => {
     let handle: SchedulerHandle | undefined;
     const during: SchedulerStatus[] = [];
     const source = scripted([], [tx("a", 20), tx("b", 21)]);
@@ -443,7 +442,7 @@ describe("scheduler batches and status", () => {
     await handle.stop();
   });
 
-  test("the decoder is retried up to its limit, then only that record is quarantined", LIMIT, async (t) => {
+  test("the decoder is retried up to its limit, then only that record is quarantined", { timeout: 5_000 }, async (t) => {
     const attempts = new Map<string, number>();
     const errors: unknown[] = [];
     const r = rig(t, {
@@ -476,7 +475,7 @@ describe("scheduler fault isolation", () => {
   const WRITES = ["pending:ok,bad,lost", "gaps:lost", "failures:bad", "append:ok", "clear:"];
   const cases: ReadonlyArray<readonly WriteStep[]> = [...STEPS.map((step) => [step]), STEPS];
   for (const faults of cases) {
-    test("a fault at " + faults.join(" + ") + " resumes there and repeats no completed write", LIMIT, async (t) => {
+    test("a fault at " + faults.join(" + ") + " resumes there and repeats no completed write", { timeout: 5_000 }, async (t) => {
       const calls: string[] = [];
       const source = scripted(Object.assign([tx("ok", 40), tx("bad", 41)], {
         historyGaps: [{ signature: "lost", slot: 42, reason: "fetch-expired" as const, attempts: 2 }],
@@ -506,7 +505,7 @@ describe("scheduler fault isolation", () => {
     });
   }
 
-  test("a logger and metrics that throw or reject change neither writes nor counters", LIMIT, async (t) => {
+  test("a logger and metrics that throw or reject change neither writes nor counters", { timeout: 5_000 }, async (t) => {
     const observers: Array<() => unknown> = [
       () => { throw new Error("synthetic observer fault"); },
       () => Promise.reject(new Error("synthetic observer fault")),
@@ -531,7 +530,7 @@ describe("scheduler fault isolation", () => {
     }
   });
 
-  test("a clock fault after the last write fails the cycle but repeats no write", LIMIT, async (t) => {
+  test("a clock fault after the last write fails the cycle but repeats no write", { timeout: 5_000 }, async (t) => {
     let reads = 0;
     const source = scripted([tx("a", 60)], [tx("b", 61)]);
     const r = rig(t, {
@@ -552,7 +551,7 @@ describe("scheduler fault isolation", () => {
     await r.handle.stop();
   });
 
-  test("a fetcher that resolves to null fails that cycle, then the next poll recovers", LIMIT, async (t) => {
+  test("a fetcher that resolves to null fails that cycle, then the next poll recovers", { timeout: 5_000 }, async (t) => {
     const source = scripted(() => null as unknown as HistoryBatch, [tx("a", 70)]);
     const r = rig(t, source);
     await turn();
@@ -565,7 +564,7 @@ describe("scheduler fault isolation", () => {
     await r.handle.stop();
   });
 
-  test("current behaviour: a fetcher that resolves to undefined is never polled again", LIMIT, async (t) => {
+  test("current behaviour: a fetcher that resolves to undefined is never polled again", { timeout: 5_000 }, async (t) => {
     // The loop retains any delivery that is not null. So undefined is kept as a batch that
     // the loop can never write. It keeps failing visibly and stores nothing, but it cannot recover.
     const source = scripted(() => undefined as unknown as HistoryBatch, [tx("a", 71)]);
@@ -581,7 +580,7 @@ describe("scheduler fault isolation", () => {
     await r.handle.stop();
   });
 
-  test("current behaviour: a fetcher that resolves to a plain object makes status() throw and stop() reject", LIMIT, async (t) => {
+  test("current behaviour: a fetcher that resolves to a plain object makes status() throw and stop() reject", { timeout: 5_000 }, async (t) => {
     // Nothing is written and the shutdown fails closed. A health endpoint gets an exception.
     const source = scripted(() => ({}) as unknown as HistoryBatch);
     const r = rig(t, source);
@@ -595,7 +594,7 @@ describe("scheduler fault isolation", () => {
 });
 
 describe("scheduler stop", () => {
-  test("repeated stop() calls after a clean stop resolve and change nothing", LIMIT, async (t) => {
+  test("repeated stop() calls after a clean stop resolve and change nothing", { timeout: 5_000 }, async (t) => {
     const source = scripted([tx("a", 80)], () => { throw outage(); });
     const r = rig(t, source);
     await turn();
@@ -618,7 +617,7 @@ describe("scheduler stop", () => {
     assert.deepEqual(r.delays, [1_000, 2_000]);
   });
 
-  test("stop() keeps rejecting for an unwritten batch and writes its marker exactly once", LIMIT, async (t) => {
+  test("stop() keeps rejecting for an unwritten batch and writes its marker exactly once", { timeout: 5_000 }, async (t) => {
     const source = scripted([tx("a", 81), tx("b", 82)]);
     const r = rig(t, source);
     r.faults.push("pending", "pending");
@@ -638,7 +637,7 @@ describe("scheduler stop", () => {
     assert.equal(source.state.fetches, 1);
   });
 
-  test("stop() resolves after writing a rejected poll's gap evidence exactly once", LIMIT, async (t) => {
+  test("stop() resolves after writing a rejected poll's gap evidence exactly once", { timeout: 5_000 }, async (t) => {
     const source = scripted(() => {
       throw Object.assign(outage(), { historyGaps: [{ signature: "lost", slot: 83, reason: "fetch-unavailable" }] });
     });
@@ -656,7 +655,7 @@ describe("scheduler stop", () => {
 });
 
 describe("scheduler timers and listeners", () => {
-  test("the default timer polls exactly at the interval, never after stop()", LIMIT, async (t) => {
+  test("the default timer polls exactly at the interval, never after stop()", { timeout: 5_000 }, async (t) => {
     t.mock.timers.enable({ apis: ["setTimeout"] });
     const source = scripted([tx("a", 90)], () => { throw outage(); });
     const r = rig(t, { ...source, sleep: undefined });
@@ -676,7 +675,7 @@ describe("scheduler timers and listeners", () => {
     assert.equal(await advance(60_000), 3, "no poll after stop()");
   });
 
-  test("stop() releases the armed timer, in an interval or a backoff", LIMIT, async (t) => {
+  test("stop() releases the armed timer, in an interval or a backoff", { timeout: 5_000 }, async (t) => {
     // Real timers, observed through a spy: a leaked one is released again after the test, so a
     // regression fails here instead of keeping the test process alive for the whole delay.
     const spy = t.mock.method(globalThis, "setTimeout");
@@ -694,7 +693,7 @@ describe("scheduler timers and listeners", () => {
     }
   });
 
-  test("every fetch shares one signal, and no cycle leaks a listener", LIMIT, async (t) => {
+  test("every fetch shares one signal, and no cycle leaks a listener", { timeout: 5_000 }, async (t) => {
     const signals = new Set<AbortSignal>();
     const atFetch: number[] = [];
     const r = rig(t, {
