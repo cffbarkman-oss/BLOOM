@@ -777,6 +777,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `../../../../config/ledger.json` |
 | [packages/ledger/test-kit/index.ts](../../packages/ledger/test-kit/index.ts) | `claims-ledger.md` |
 | [packages/lifecycle/src/policy.ts](../../packages/lifecycle/src/policy.ts) | `../../../../config/lifecycle-policy.json` |
+| [packages/messaging/src/gates.ts](../../packages/messaging/src/gates.ts) | `config` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `../../../../config/paper.json` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `pipeline-state.bin` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
