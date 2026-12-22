@@ -7,7 +7,7 @@
  *
  * Zero-Waste (22 Dec 2026): PR branches compute fragments in memory during --check and do not
  * commit per-PR docs/registers.d/*.json updates. Nightly refresh (.github/workflows/registers-refresh.yml)
- * runs this script once per night with [skip ci] to keep fragments and aggregates current on main.
+ * runs this script once per night with [skip ci] to keep fragments and aggregate registers current on main.
  *
  * Usage: node scripts/registers-refresh.mjs [--check]
  *   --check  exit 1 when any fragment or aggregate differs from package sources (no writes)
