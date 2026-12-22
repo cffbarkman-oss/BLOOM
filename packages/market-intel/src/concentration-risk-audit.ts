@@ -16,9 +16,18 @@
  * It never replaces the individually stated flags on a token page.
  *
  * Missing evidence never lowers a tier and never reads as absence. Everything not
- * established is listed in `gaps`. With any gap, the tier is a floor: closing the
- * gap can raise it, never lower it. "none-observed" needs no signal and no gap at
- * all. With a gap and no signal the tier is "undetermined".
+ * established is listed in `gaps`. With any gap, the tier is a floor while the
+ * authority evidence and the holder keying stay the same. Closing a gap can raise it,
+ * and lowers it in two cases only, where the new evidence removes a signal:
+ *
+ * - The signal rests on a provider's view. Bark's own read overrules that view.
+ *   Another provider that disagrees leaves the flag unknown.
+ * - The balances are keyed by token account. Once they are keyed by owner, an
+ *   exclusion claim that names the owner applies and takes its balances out.
+ *
+ * While either case is still possible, a surface must not show the tier as "at least".
+ * "none-observed" needs no signal and no gap at all. With a gap and no signal the
+ * tier is "undetermined".
  *
  * Tier decisions use exact integer fractions, so a balance one base unit under a
  * threshold is under it, even where the displayed double rounds up to it.
@@ -206,7 +215,10 @@ export type HolderConcentrationRiskSummary =
       readonly tier: HolderRiskTier;
       /** Concentration signals first, then authority signals, each in fixed id order. */
       readonly signals: readonly HolderRiskSignal[];
-      /** What was not established. If this is not empty, `tier` is a floor. */
+      /**
+       * What was not established. If this is not empty, `tier` is a floor while the authority
+       * evidence and the holder keying stay the same. The file header names both exceptions.
+       */
       readonly gaps: readonly HolderRiskGap[];
       /** Null when supply is unknown or zero. */
       readonly concentration: ConcentrationEvidence | null;

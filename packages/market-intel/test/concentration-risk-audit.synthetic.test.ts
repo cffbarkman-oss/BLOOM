@@ -437,7 +437,7 @@ test("partly observed supply: no signal is undetermined, and a signal is a floor
   assert.equal(measured(sample).unobservedSupply, 9_400n);
 });
 
-test("a tier with gaps is a floor: the complete owner-keyed list never lowers it", () => {
+test("with one Bark read and no exclusions, the complete owner-keyed list never lowers a tier with gaps", () => {
   const next = generator(16);
   const rank = (summary: Assessed): number => ["elevated", "high", "critical"].indexOf(summary.tier) + 1;
   const raised = [0, 0, 0, 0];
@@ -463,6 +463,44 @@ test("a tier with gaps is a floor: the complete owner-keyed list never lowers it
   }
   assert.ok(raised.every((rounds) => rounds > 0), "a tier never occurred: " + raised.join(", "));
   assert.ok(lower > 0, "partial evidence never read lower");
+});
+
+test("floor exception, authority sources: a new source can close a gap and still lower a provider-only tier", () => {
+  const unread = { status: "unknown", reason: "field-missing" } as const;
+  // Bark's own read overrules the provider (risk-state spec S-7).
+  const goplus = from(GOPLUS, { mintAuthority: seen(held), freezeAuthority: unread });
+  const before = assessed({ authoritySources: [goplus] });
+  assert.equal(before.tier, "high");
+  assert.deepEqual(before.gaps[0], gap("flag-not-observed", "freeze-authority", "field-missing"));
+  const after = assessed({ authoritySources: [goplus, from(BARK)] });
+  assert.equal(after.tier, "none-observed");
+  assert.deepEqual(after.gaps, []);
+
+  // A second provider answers the freeze flag, but disagrees about the delegate (S-8).
+  const delegate = from(GOPLUS, { permanentDelegate: seen(held), freezeAuthority: unread });
+  assert.equal(assessed({ authoritySources: [delegate] }).tier, "critical");
+  const disputed = assessed({ authoritySources: [delegate, from(RUGCHECK, { freezeAuthority: seen(held) })] });
+  assert.equal(disputed.tier, "high");
+  assert.deepEqual(disputed.signals.map(({ id }) => id), ["freeze-authority"]);
+  assert.deepEqual(disputed.gaps.find(({ flag }) => flag === "balance-authority"),
+    gap("flag-not-observed", "balance-authority", "sources-disagree"));
+});
+
+test("floor exception, holder keying: owner keys let a refused exclusion apply and lower the tier", () => {
+  // One pool token account holds half of supply. The claim names the owner of that account.
+  const exclusions = [{ owner: POOL, identity: "owner" as const, classification: "pool", source: "venue registry" }];
+  const byAccount = assessed({
+    holders: [{ owner: "pool-vault", amount: 256_000n }, ...DISPERSED].map((holder) => ({ ...holder, identity: "token-account" as const })),
+    totalSupply: 512_000n, exclusions,
+  });
+  assert.equal(byAccount.tier, "critical");
+  assert.deepEqual(byAccount.gaps, [gap("holders-not-owner-keyed")]);
+  assert.deepEqual(measured(byAccount).refusedExclusions, [{ index: 0, owner: POOL, identity: "owner", reason: "no-balance" }]);
+
+  const byOwner = assessed({ holders: [{ owner: POOL, amount: 256_000n }, ...DISPERSED], totalSupply: 512_000n, exclusions });
+  assert.equal(byOwner.tier, "none-observed");
+  assert.deepEqual(byOwner.gaps, []);
+  assert.deepEqual(measured(byOwner).excluded.map(({ owner, amount }) => [owner, amount]), [[POOL, 256_000n]]);
 });
 
 test("token-account balances leave ownership open: one owner may hold several accounts", () => {
