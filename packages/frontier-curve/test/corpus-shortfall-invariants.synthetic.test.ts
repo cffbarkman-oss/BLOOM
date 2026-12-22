@@ -92,6 +92,32 @@ test("assessRecorded rejects reversed rows from one program", {
   assert.throws(() => assessRecorded(a.path, [b, a]), TypeError);
 });
 
+test("assessRecorded rejects tampered metadata, populated state and duplicate rows", {
+  todo: "F2 malformed or duplicate candidates pass in packages/frontier-curve/src/corpus.ts:37",
+}, () => {
+  const [a, b] = recorded("dbc-damm");
+  const { recordSha256, ...missingDigest } = b;
+  const cases = {
+    missingDigest: [a, missingDigest],
+    emptyDigest: [a, { ...b, recordSha256: "" }],
+    swappedDigests: [{ ...a, recordSha256 }, { ...b, recordSha256: a.recordSha256 }],
+    invalidClassification: [a, { ...b, classification: "invalid" }],
+    populatedPre: [a, { ...b, pre: ["mock-state"] }],
+    populatedPost: [a, { ...b, post: ["mock-state"] }],
+    duplicate: [a, structuredClone(a)],
+  };
+  const accepted: string[] = [];
+  for (const [name, rows] of Object.entries(cases)) {
+    try {
+      assessRecorded(a.path, rows as RecordedCandidate[]);
+      accepted.push(name);
+    } catch (error) {
+      assert.ok(error instanceof TypeError);
+    }
+  }
+  assert.deepEqual(accepted, []);
+});
+
 test("assessRecorded refuses relabelled or newly populated execution evidence", () => {
   const [a, b] = recorded("dbc-damm");
   for (const change of [{ lane: "synthetic" }, { recorded: false }, { synthetic: true }, { profile: "test" },
@@ -317,24 +343,52 @@ test("integer finishing budgets cover the exact target without undercharging", (
   }
 });
 
-test("sell receipts floor the rational payout at each effective reserve pair", () => {
-  // Smaller x and larger y can favour a seller. Compare like reserves.
+function* matchedSells() {
   for (const params of calibrations()) {
     const sold = params.netPoolTokens;
     const backing = params.netQuoteTarget;
-    for (const policy of [ExactRationalPolicy, ConservativeIntegerPolicy]) {
-      const engine = createTestEngine(params, policy, "bounded-exact-in");
-      const state = engine.snapshot(sold, backing);
-      const { x, y } = state;
-      for (const tokens of new Set([1n, sold / 2n, sold])) {
-        const sell = engine.quote(state, "sell", "exact-in", tokens);
-        // Clear both denominators in y * tokens / (x + tokens).
-        const n = y.numerator * tokens * x.denominator;
-        const d = y.denominator * (x.numerator + tokens * x.denominator);
-        assert.deepEqual([sell.amountIn, sell.fees.total], [tokens, 0n]);
-        assert.ok(sell.amountOut * d <= n && n < (sell.amountOut + 1n) * d);
-        assert.equal(sell.stateAfter.actualQuoteReserve, backing - sell.amountOut);
-      }
+    const exact = createTestEngine(params, ExactRationalPolicy, "bounded-exact-in");
+    const integer = createTestEngine(params, ConservativeIntegerPolicy, "bounded-exact-in");
+    const rState = exact.snapshot(sold, backing);
+    const iState = integer.snapshot(sold, backing);
+    for (const tokens of new Set([1n, sold / 2n, sold])) {
+      const r = exact.quote(rState, "sell", "exact-in", tokens);
+      const i = integer.quote(iState, "sell", "exact-in", tokens);
+      yield { rState, iState, tokens, backing, r, i };
     }
+  }
+}
+
+test("sell receipts respect both floors and the reserve drift bound", () => {
+  let higher = 0;
+  for (const { rState, iState, tokens, backing, r, i } of matchedSells()) {
+    for (const [state, sell] of [[rState, r], [iState, i]] as const) {
+      const { x, y } = state;
+      // Clear both denominators in y * tokens / (x + tokens).
+      const n = y.numerator * tokens * x.denominator;
+      const d = y.denominator * (x.numerator + tokens * x.denominator);
+      assert.deepEqual([sell.amountIn, sell.fees.total], [tokens, 0n]);
+      assert.equal(sell.reserveStage.numerator * d, n * sell.reserveStage.denominator);
+      assert.ok(sell.amountOut * d <= n && n < (sell.amountOut + 1n) * d);
+      assert.equal(sell.stateAfter.actualQuoteReserve, backing - sell.amountOut);
+    }
+    // (S_i - S_r)(x_i + tokens) = tokens(y_i - y_r) + S_r(x_r - x_i).
+    // Both reserve shifts lie in [0, 1).
+    const { numerator: nr, denominator: dr } = r.reserveStage;
+    const { numerator: ni, denominator: di } = i.reserveStage;
+    const gap = ni * dr - nr * di;
+    assert.equal(iState.x.denominator, 1n);
+    assert.ok(0n <= gap && gap * (iState.x.numerator + tokens) < (tokens * dr + nr) * di);
+    if (i.amountOut > r.amountOut) higher++;
+  }
+  assert.ok(higher > 0);
+});
+
+test("integer sells never exceed exact payouts at equal sold and backing", {
+  todo: "F1 integer sells pay more than exact at equal sold and backing, packages/frontier-curve/src/policy.ts:21",
+}, () => {
+  for (const { iState, tokens, backing, r, i } of matchedSells()) {
+    assert.ok(i.amountOut <= r.amountOut,
+      `sold=${iState.tokensSold} backing=${backing} tokens=${tokens} integer=${i.amountOut} exact=${r.amountOut}`);
   }
 });
