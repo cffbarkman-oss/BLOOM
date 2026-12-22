@@ -261,3 +261,52 @@ test("the mode follows the flag, the branch and the trunk", () => {
     rmSync(bare, { recursive: true, force: true });
   }
 });
+
+
+test("push-to-main emits a non-failing registers-drift notice for package-derived aggregates only", () => {
+  gitOk("checkout", "-q", "main");
+  // Create a stale aggregate state on main by adding a test and updating only the fragment.
+  const testFile = addTest("api");
+  const fragOnly = script("index.mjs", ["--mode=pr"]);
+  assert.equal(fragOnly.status, 0, fragOnly.output);
+
+  const runWithEnv = (name, args, extraEnv) => {
+    const run = spawnSync(process.execPath, [join(SCRIPTS, name), ...args],
+      { cwd: root, env: { ...baseEnv(), ...extraEnv }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    return { status: run.status, output: (run.stdout ?? "") + (run.stderr ?? "") };
+  };
+
+  try {
+    const pushEnv = { GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" };
+    // Push to main: package-derived aggregate drift is a non-failing notice.
+    const idxPush = runWithEnv("index.mjs", ["--check"], pushEnv);
+    assert.equal(idxPush.status, 0, idxPush.output);
+    assert.match(idxPush.output, /registers-drift notice \(push to main\)/);
+    const cntPush = runWithEnv("counts.mjs", ["--check"], pushEnv);
+    assert.equal(cntPush.status, 0, cntPush.output);
+    assert.match(cntPush.output, /registers-drift notice \(push to main\)/);
+
+    // Strict gates stay hard-failing: explicit --mode=main, registers-refresh --check, schedule, workflow_dispatch.
+    assert.notEqual(runWithEnv("index.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("counts.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("registers-refresh.mjs", ["--check"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("index.mjs", ["--check"], { GITHUB_EVENT_NAME: "schedule", GITHUB_REF: "refs/heads/main" }).status, 0);
+    assert.notEqual(runWithEnv("counts.mjs", ["--check"], { GITHUB_EVENT_NAME: "schedule", GITHUB_REF: "refs/heads/main" }).status, 0);
+    assert.notEqual(runWithEnv("index.mjs", ["--check"], { GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main" }).status, 0);
+
+    // Non-package count drift still hard-fails even on push to main.
+    const mapPath = join(root, "docs/research/bark-map.md");
+    const origMap = readFileSync(mapPath, "utf8");
+    writeFileSync(mapPath, origMap.replace(/All (\d+) findings with the chapter/, (_, n) => "All " + (Number(n) + 1) + " findings with the chapter"));
+    const nonPkgFail = runWithEnv("counts.mjs", ["--check"], pushEnv);
+    assert.notEqual(nonPkgFail.status, 0, "non-package count drift must still fail on push to main");
+    writeFileSync(mapPath, origMap);
+
+    // Fragment != source still hard-fails even on push to main.
+    addTest("api");
+    const fragFail = runWithEnv("index.mjs", ["--check"], pushEnv);
+    assert.notEqual(fragFail.status, 0, "fragment drift must still fail on push to main");
+  } finally {
+    gitOk("checkout", "-q", "--", testFile, "docs/registers.d/api.json", "docs/research/bark-map.md");
+  }
+});

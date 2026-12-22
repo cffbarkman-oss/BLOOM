@@ -41,11 +41,21 @@ function checkerArgs(script) {
   return [path, ...(args.length === 0 ? ["--check"] : args)];
 }
 
+/**
+ * The environment of the mutation runs. On a CI push to main, scripts/counts.mjs
+ * (registersDriftNoticeOnly) turns package-derived aggregate drift into a notice, so a planted
+ * README count or package row would pass and the case would prove nothing. The mutations run
+ * without GITHUB_EVENT_NAME and GITHUB_REF, so they always meet the strict gates. The real-tree
+ * runs below keep the CI environment, as check-all's own index and counts gates do.
+ */
+const MUTATION_ENV = Object.fromEntries(Object.entries(process.env)
+  .filter(([name]) => name !== "GITHUB_EVENT_NAME" && name !== "GITHUB_REF"));
+
 /** Runs a checker and returns its exit code. */
-function run(script) {
+function run(script, env = process.env) {
   const args = checkerArgs(script);
   try {
-    execFileSync(process.execPath, args, { cwd: ROOT, stdio: "pipe" });
+    execFileSync(process.execPath, args, { cwd: ROOT, stdio: "pipe", env });
     return 0;
   } catch (error) {
     if (typeof error.status !== "number") throw error;
@@ -79,7 +89,7 @@ function mutation(name, mutate, restore, script, expect) {
   let unchanged;
   try {
     write(mutate.file, changed);
-    exitCode = run(script);
+    exitCode = run(script, MUTATION_ENV);
     unchanged = read(mutate.file) === changed;
   } finally {
     write(mutate.file, original);

@@ -7,3 +7,4 @@
  */
 
 export * from "./embed.js";
+export * from "./policy-audit.js";

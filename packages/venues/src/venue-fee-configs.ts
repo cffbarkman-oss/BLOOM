@@ -10,8 +10,10 @@ import { encodeBase58 } from "@bark/solana";
  * does not define. A decoder does not judge whether a stored rate is sensible. The quote modules
  * refuse rates that cannot price (launchlab-quote.ts, raydium-cpmm-quote.ts).
  *
- * observeVenueFees() turns already-fetched bytes into one reading per fee field. With bytes, every field is
- * "observed" and carries the slot of the read. With undefined (a failed or missing read), every field is "unknown",
+ * observeVenueFees() turns already-fetched bytes into one reading per fee field. With bytes, a field is "observed"
+ * and carries the slot of the read, with one exception. A type-1 (dynamic) DAMM v2 Config holds no pool fees, so its
+ * fee fields are "unavailable" and name the DAMM v2 Pool to read instead.
+ * Undefined bytes, from a failed or missing read, make every field "unknown" and
  * never 0 (F5). Malformed bytes throw, which is not the same as unknown. This module holds no venue fee value, no
  * endpoint, no environment read and no default network: a venue fee is read live, never kept as a constant
  * (LAUNCH-VENUE-ZERO-FEE-PROFILE.md section 7.1).
@@ -27,10 +29,30 @@ import { encodeBase58 } from "@bark/solana";
  * - CPMM: raydium-cp-swap@3d691227, files under programs/cp-swap/src/.
  */
 
-/** One fee field: "observed" was read from a fetched account at that slot; "unknown" was not read. */
+/**
+ * One fee field: "observed" was read from a fetched account at that slot; "unknown" was not read. "unavailable" was
+ * read at that slot, but the account holds no such fee. Its `readFrom` names the kind of account that holds the fee,
+ * and its `reason` says who sets it there. Only a type-1 (dynamic) DAMM v2 Config gives it.
+ */
 export type FeeReading<T> =
   | { readonly state: "observed"; readonly value: T; readonly slot: number }
-  | { readonly state: "unknown" };
+  | { readonly state: "unknown" }
+  | {
+    readonly state: "unavailable";
+    readonly reason: FeeUnavailableReason;
+    readonly readFrom: VenueFeeAccountKind;
+    readonly slot: number;
+  };
+
+/**
+ * Why a fee field of a type-1 (dynamic) DAMM v2 Config is "unavailable". The program writes no fee into such a config
+ * (DAMM:state/config.rs:326-336). Each of its pools stores its own fees in the DAMM v2 Pool account:
+ * - "set by the pool creator": the creator's parameters set the base fee, dynamic fee, compounding fee and collect
+ *   mode (DAMM:instructions/initialize_pool/ix_initialize_pool_with_dynamic_config.rs:188-199, 240-256).
+ * - "set by the program for each pool": the protocol and referral percents, which are program constants
+ *   (DAMM:params/fee_parameters.rs:96-97, 106-107).
+ */
+export type FeeUnavailableReason = "set by the pool creator" | "set by the program for each pool";
 
 /**
  * The dynamic-fee parameters, stored in the same order by DBC:state/config.rs:295-303, DAMM:state/config.rs:144-152
@@ -88,7 +110,14 @@ export type DammV2BaseFee =
     readonly reductionFactor: bigint;
   }
   | {
-    /** 2 rate limiter: deprecated, and existing pools charge the cliff as a flat base fee (DAMM:state/fee.rs:50-51). */
+    /**
+     * 2 rate limiter, deprecated: no new config or pool can choose it (DAMM:params/fee_parameters.rs:38-41,
+     * instructions/initialize_pool/ix_initialize_pool.rs:219). For an existing pool, the program charges the cliff as a
+     * flat base fee at any point and size (DAMM:base_fee/fee_rate_limiter.rs:105-113). The limiter fields below are
+     * stored, but they do not change the fee. The cp-amm SDK 1.5.1 quote still applies the limiter
+     * (src/math/poolFees/baseFee/baseFeesHandler.ts:70-99). So inside the limiter window it can quote more than the
+     * pool charges.
+     */
     readonly baseFeeMode: 2;
     readonly cliffFeeNumerator: bigint;
     /** u16. */
@@ -139,7 +168,12 @@ export interface DbcPoolConfigFees {
   readonly migratedPoolFeeBps: bigint;
 }
 
-/** Fee fields of a DAMM v2 Config. A static config (type 0) gives these fees to every pool it creates. */
+/**
+ * Fee fields of a DAMM v2 Config. Every pool made from a static config (type 0) takes these fees
+ * (DAMM:state/config.rs:121-140). A dynamic config (type 1) gives none. Its fee bytes stay 0, and each of its pools
+ * keeps its own fees. observeVenueFees() reads each of those fields as "unavailable" (FeeUnavailableReason), never as
+ * an observed 0.
+ */
 export interface DammV2ConfigFees {
   readonly baseFee: DammV2BaseFee;
   readonly dynamicFee: MeteoraDynamicFee;
@@ -151,7 +185,7 @@ export interface DammV2ConfigFees {
   readonly compoundingFeeBps: bigint;
   /** 0 both tokens, 1 only token B, 2 compounding (DAMM:state/pool.rs:49-57). */
   readonly collectFeeMode: 0 | 1 | 2;
-  /** 0 static: pools take these fees. 1 dynamic: the pool creator sets them (DAMM:state/config.rs:30-36). */
+  /** 0 static: pools take these fees. 1 dynamic: each pool keeps its own (DAMM:state/config.rs:30-36). */
   readonly configType: 0 | 1;
 }
 
@@ -419,7 +453,11 @@ export function decodeDbcPoolConfigFees(data: Uint8Array): DbcPoolConfigFees {
   });
 }
 
-/** DAMM v2 Config, 328 bytes. Offsets: DAMM:state/config.rs (Config :182-207, PoolFeesConfig :40-50). */
+/**
+ * DAMM v2 Config, 328 bytes. Offsets: DAMM:state/config.rs (Config :182-207, PoolFeesConfig :40-50). It returns the
+ * stored bytes for both config types. In a type-1 config they are zeros that no pool pays. Show fees through
+ * observeVenueFees(), which reads them as "unavailable".
+ */
 export function decodeDammV2ConfigFees(data: Uint8Array): DammV2ConfigFees {
   const view = accountView(data, "damm-v2-config");
   const what = "damm-v2-config";
@@ -430,7 +468,7 @@ export function decodeDammV2ConfigFees(data: Uint8Array): DammV2ConfigFees {
     referralFeePercent: u8(view, 154), // :45
     compoundingFeeBps: u16(view, 158), // :48
     collectFeeMode: code(view, 201, DAMM_COLLECT_FEE_MODES, what + " collect_fee_mode"), // :192, DAMM:state/pool.rs:49-57
-    configType: code(view, 202, DAMM_CONFIG_TYPES, what + " config_type"), // :194, variants :30-36
+    configType: code(view, 202, DAMM_CONFIG_TYPES, what + " config_type"), // :194, variants :30-36; type 1 holds no pool fees
   });
 }
 
@@ -502,9 +540,25 @@ const DECODERS: { readonly [K in VenueFeeAccountKind]: (data: Uint8Array) => Ven
 const UNKNOWN: FeeReading<never> = Object.freeze({ state: "unknown" });
 
 /**
+ * The reason of each fee field in a type-1 DAMM v2 Config (FeeUnavailableReason). configType is left out: it stays
+ * observed, and its value withholds the rest.
+ */
+const DAMM_DYNAMIC_CONFIG_REASONS = Object.freeze({
+  baseFee: "set by the pool creator",
+  dynamicFee: "set by the pool creator",
+  protocolFeePercent: "set by the program for each pool",
+  referralFeePercent: "set by the program for each pool",
+  compoundingFeeBps: "set by the pool creator",
+  collectFeeMode: "set by the pool creator",
+} satisfies { readonly [F in Exclude<keyof DammV2ConfigFees, "configType">]: FeeUnavailableReason });
+
+/**
  * One reading per fee field of `kind`, from bytes the caller already fetched.
  * - `data` undefined, a failed or missing read: every field is { state: "unknown" } and never 0 (F5).
- * - `data` present: every field is { state: "observed", value, slot }. The slot must be a non-negative safe integer.
+ * - `data` present: every field is { state: "observed", value, slot }, except in the case below. The slot must be a
+ *   non-negative safe integer.
+ * - A type-1 (dynamic) DAMM v2 Config is the exception. Its configType is observed, and each other field is
+ *   { state: "unavailable", reason, readFrom: "damm-v2-pool", slot }. The fees are in the Pool, never 0 here.
  * - Bytes of another length or discriminator, or an undefined enum or flag byte: VenueFeeConfigError, never unknown.
  */
 export function observeVenueFees<K extends VenueFeeAccountKind>(
@@ -519,7 +573,13 @@ export function observeVenueFees<K extends VenueFeeAccountKind>(
     throw new VenueFeeConfigError("slot", kind + ": the read slot must be a non-negative safe integer");
   }
   const fees = DECODERS[kind](data) as unknown as Readonly<Record<string, unknown>>;
+  // Only a static config (type 0) holds pool fees. The decoder refuses any type byte but 0 and 1.
+  // Any other type is withheld too, so a new type can never read as an observed 0.
+  const withheld: Readonly<Record<string, FeeUnavailableReason>> | undefined =
+    kind === "damm-v2-config" && fees.configType !== 0 ? DAMM_DYNAMIC_CONFIG_REASONS : undefined;
   return Object.freeze(Object.fromEntries(names.map((name) => [
-    name, Object.freeze({ state: "observed", value: fees[name], slot }),
+    name, Object.freeze(withheld !== undefined && Object.hasOwn(withheld, name)
+      ? { state: "unavailable", reason: withheld[name], readFrom: "damm-v2-pool", slot }
+      : { state: "observed", value: fees[name], slot }),
   ]))) as VenueFeeReadings<K>;
 }
