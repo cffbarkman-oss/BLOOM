@@ -47,7 +47,7 @@ test("changing any payload byte to any other value breaks verification", () => {
       if (value === original[position]) continue;
       const copy = Buffer.from(original);
       copy[position] = value;
-      // Invalid UTF-8 reaches a string receiver as U+FFFD, which is a different body too.
+      // Invalid UTF-8 decodes to U+FFFD for a string receiver, also a different body.
       assert.equal(accepts(copy.toString("utf8")), false, position + ":" + value);
       tampered++;
     }
@@ -72,7 +72,7 @@ test("inserting or deleting one character anywhere breaks verification", () => {
   assert.equal(checked, 6 * (points.length + 1) + points.length);
 });
 
-test("verification covers the raw text: no trimming, re-serialising, case folding or normalising", () => {
+test("verification covers the raw text: no trimming, re-serialising, case folding or Unicode normalising", () => {
   const raw = '{"a":1,"b":"caf\u00E9"}\n';
   const header = signWebhook(secret, raw, AT);
   assert.equal(accepts(raw, secret, header), true);
@@ -118,7 +118,7 @@ test("acceptance is exactly ages 0 through the replay window at any injected clo
     }
     assert.deepEqual(accepted, Array.from({ length: 301 }, (_, age) => age), String(at));
   }
-  // A receiver clock in milliseconds is a unit mistake; it must refuse rather than accept.
+  // A millisecond clock is a unit mistake, and it must refuse rather than accept.
   assert.equal(verifyWebhookSignature(secret, body, String(AT), signature, AT * 1_000), false);
 });
 
