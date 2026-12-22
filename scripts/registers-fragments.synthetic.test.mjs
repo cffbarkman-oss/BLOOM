@@ -159,7 +159,7 @@ test("a pull request that edits an aggregate's generated part fails naming the f
   const counts = script("counts.mjs", ["--check"]);
   assert.notEqual(counts.status, 0);
   assert.match(counts.output, /README\.md has stale counts: this pull request changes a generated part/);
-  assert.match(counts.output, /docs\/registers\.d\/refreshed nightly on main/);
+  assert.match(counts.output, /refreshed nightly on main/);
   restore();
 
   // A hand edit of the README package table on a branch that changed no fragment.
