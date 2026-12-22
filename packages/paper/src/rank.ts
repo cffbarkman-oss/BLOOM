@@ -18,6 +18,34 @@ export interface PaperRankResult extends PaperResult {
   };
 }
 
+/** Only an object literal or a null-prototype record counts; arrays and class instances do not. */
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+/**
+ * Copy a supplied observation, or refuse it with a `TypeError`. An omitted (`null` or
+ * `undefined`) observation is unknown. Each field is read once, so the value that was
+ * checked is the value returned, even from an accessor.
+ */
+function readPaperVolume(input: unknown): PaperObservation<bigint> {
+  if (input === null || input === undefined) return { status: "unknown" };
+  if (isPlainRecord(input)) {
+    const status = input.status;
+    if (status === "unknown") return { status };
+    if (status === "observed") {
+      const value = input.value;
+      if (typeof value === "bigint" && value >= 0n) return { status, value };
+    } else if (status === "unavailable") {
+      const reason = input.reason;
+      if (nonempty(reason)) return { status, reason };
+    }
+  }
+  throw new TypeError("Invalid paper volume observation");
+}
+
 /** TODO(Q03): thresholds and qualification method require an owner decision.
  * A supplied paper volume is a fictional statistic only; it cannot qualify for a live programme.
  */
@@ -26,13 +54,7 @@ export function paperRank(
 ): PaperRankResult {
   const disclosure = checkAccount(account);
   const config = loadPaperConfig(configPath);
-  let volume: PaperObservation<bigint>;
-  if (paperVolume == null || paperVolume.status === "unknown") volume = { status: "unknown" };
-  else if (paperVolume.status === "observed" && typeof paperVolume.value === "bigint" && paperVolume.value >= 0n) {
-    volume = { status: "observed", value: paperVolume.value };
-  } else if (paperVolume.status === "unavailable" && nonempty(paperVolume.reason)) {
-    volume = { status: "unavailable", reason: paperVolume.reason };
-  } else throw new TypeError("Invalid paper volume observation");
+  const volume = readPaperVolume(paperVolume);
   return {
     mode: "paper", disclosure, accountId: account.id, quoteAsset: PAPER_QUOTE_ASSET,
     paperVolume: volume,
