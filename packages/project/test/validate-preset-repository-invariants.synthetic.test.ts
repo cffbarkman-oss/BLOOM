@@ -207,6 +207,10 @@ test("walletVisibility is public only for the exact lowercase string", () => {
     assert.equal(walletVisibility(association), "private", String(visibility));
   }
   assert.equal(walletVisibility(Object.freeze({ ...wallet, visibility: "public" as const })), "public");
+  // Current behaviour: a visibility inherited from the prototype still counts.
+  const inherited = Object.create({ visibility: "public" }) as WalletAssociation;
+  assert.equal(Object.hasOwn(inherited, "visibility"), false);
+  assert.equal(walletVisibility(inherited), "public");
 });
 
 test("stale, repeated and future writes throw VersionConflictError and preserve all state", () => {
