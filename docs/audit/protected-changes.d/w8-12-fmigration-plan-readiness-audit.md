@@ -1,0 +1,5 @@
+# Protected source changes: w8-12-fmigration-plan-readiness-audit
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/frontier-migration/ | 15c0f013f0528750b73a836a03cf9a79f472b10979647c7f294d6a4d04ea45a1 | self | w8-12 (Wave 8 C4): new read-only plan-readiness-audit.ts with its synthetic test. summarizeMigrationPlanReadiness names each exactPlan clause, replays MigrationJournal transitions and keeps the deny-by-default F10 posture. Existing src files unchanged; no fee, amount, rate or split change | frontier review: pending |
