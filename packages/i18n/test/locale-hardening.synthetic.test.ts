@@ -85,29 +85,47 @@ function assertEnglish(header: string): void {
   assert.equal(negotiateLocale(header, undefined), "en", JSON.stringify(header));
 }
 
-// Every C0, DEL and C1 code unit that ECMAScript does not treat as white space.
+// Every C0, DEL and C1 code unit.
 const controls = [...Array(0xa0).keys()]
   .filter(code => code < 0x20 || code >= 0x7f)
-  .map(code => String.fromCharCode(code))
-  .filter(unit => !/\s/.test(unit));
+  .map(code => String.fromCharCode(code));
+
+/** Puts `unit` before, after and between every part of a weighted range. */
+function around(unit: string): string[] {
+  const parts = ["sv", ";", "q", "=", "1"];
+  return [...Array(parts.length + 1).keys()]
+    .map(at => [...parts.slice(0, at), unit, ...parts.slice(at)].join(""));
+}
 
 test("negotiateLocale falls back to English on control characters", () => {
-  assert.equal(controls.length, 60);
+  assert.equal(controls.length, 65);
   for (const unit of controls) {
-    for (const value of [unit, unit + "sv", "sv" + unit, "s" + unit + "v", "sv-SE" + unit]) assertEnglish(value);
-    assert.equal(negotiateLocale(null, "sv;q=0.5" + unit), "en");
-    assert.equal(negotiateLocale(null, "sv;q=" + unit + "1"), "en");
+    for (const value of [unit, unit + "sv", "sv" + unit, "s" + unit + "v", "sv-SE" + unit]) {
+      assert.equal(negotiateLocale(value, undefined), "en", JSON.stringify(value));
+    }
+    // Tab is HTTP white space, so a header may carry it between parts.
+    if (unit === "\t") continue;
+    for (const value of [unit, unit + "sv", "sv" + unit, "s" + unit + "v", ...around(unit)]) {
+      assert.equal(negotiateLocale(null, value), "en", JSON.stringify(value));
+    }
+    // Only the broken entry is dropped, and a refused preference defers to the header.
+    assert.equal(negotiateLocale(null, "en" + unit + ",sv;q=0.1"), "sv", JSON.stringify(unit));
+    assert.equal(negotiateLocale("en" + unit, "sv"), "sv", JSON.stringify(unit));
   }
 });
 
-test("white space controls only pad a tag and never join two", () => {
-  // Tab is legal HTTP white space. The other four are trimmed the same way.
-  for (const unit of ["\t", "\n", "\u000b", "\f", "\r"]) {
-    assert.equal(negotiateLocale(unit + "sv" + unit, "en"), "sv");
-    assert.equal(negotiateLocale(null, unit + "sv" + unit + ";" + unit + "q=0.5" + unit), "sv");
+test("only space and tab may pad a header range", () => {
+  for (const unit of [" ", "\t"]) {
+    for (const value of around(unit)) {
+      assert.equal(negotiateLocale(null, value), "sv", JSON.stringify(value));
+    }
     assertEnglish("s" + unit + "v");
     assertEnglish("sv" + unit + "sv");
   }
+  for (const unit of ["\u00a0", "\u2028", "\u2029", "\u3000", "\ufeff"]) {
+    for (const value of around(unit)) assert.equal(negotiateLocale(null, value), "en", JSON.stringify(value));
+  }
+  assert.equal(negotiateLocale("  sv  ", "en"), "sv");
 });
 
 test("negotiateLocale falls back to English on lone UTF-16 surrogates", () => {

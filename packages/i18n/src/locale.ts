@@ -17,9 +17,12 @@ function supportedLanguage(tag: string): Locale | undefined {
 
 /** A supported preference wins. Otherwise use weighted language ranges, then
  * English. Unknown or malformed ranges are ignored; q=0 ranges are excluded.
+ * A preference with any control character is ignored. A header range allows
+ * only space and tab (HTTP white space) around its parts.
  * Never retain the header or treat its contents as an identity or preference. */
 export function negotiateLocale(preference?: string | null, acceptLanguage?: string | null): Locale {
-  const preferred = typeof preference === "string" ? supportedLanguage(preference.trim()) : undefined;
+  const preferred = typeof preference === "string" && !/\p{Cc}/u.test(preference)
+    ? supportedLanguage(preference.trim()) : undefined;
   if (preferred !== undefined) return preferred;
   if (typeof acceptLanguage !== "string" || acceptLanguage.length > 4096) return DEFAULT_LOCALE;
 
@@ -31,7 +34,7 @@ export function negotiateLocale(preference?: string | null, acceptLanguage?: str
   for (const [index, entry] of acceptLanguage.split(",").entries()) {
     // HTTP qvalue permits at most three decimal digits. Ignore malformed
     // parameters instead of accidentally giving them the default weight.
-    const match = /^\s*([A-Za-z0-9-]+|\*)\s*(?:;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?\s*$/i.exec(entry);
+    const match = /^[ \t]*([A-Za-z0-9-]+|\*)[ \t]*(?:;[ \t]*q[ \t]*=[ \t]*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?[ \t]*$/i.exec(entry);
     if (!match) continue;
     const candidate = { quality: match[2] === undefined ? 1 : Number(match[2]), index };
     if (match[1] === "*") {
