@@ -1,9 +1,9 @@
 /**
- * Invariants for the server's transport limits, security headers, rate-limiter subjects and the
+ * Invariants for server transport limits, security headers, rate-limiter subjects and the
  * health/limits matrix. Sibling suites cover the main paths. It pins exact sets, exact
  * boundaries and isolation between requests, callers and servers.
  *
- * Synthetic and offline: in-memory fakes and hand-emitted requests; nothing listens or connects.
+ * Synthetic and offline: it uses in-memory fakes and hand-emitted requests; nothing listens or connects.
  */
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
@@ -58,20 +58,29 @@ const healthInput = { store: synthStore, indexer: null, pipeline: null, now: 1_0
 const buildServer = (options: Partial<ServerOptions> = {}) =>
   createServer({ store: synthStore, now: () => 1_000, logger: { log() {} }, ...options });
 
-/** Drives one synchronous GET /health. An aborted send closes without ever finishing. */
-function send(server: ReturnType<typeof buildServer>, headers: Record<string, string> = {}, abort = false) {
+/**
+ * Drives one synchronous GET /health. An aborted send closes without ever finishing. A stalled
+ * send never ends at all, so only the server's response deadline can settle it.
+ */
+function send(server: ReturnType<typeof buildServer>, headers: Record<string, string> = {},
+  ending: "finish" | "abort" | "stall" = "finish") {
   const req = { method: "GET", url: "/health", headers } as unknown as IncomingMessage;
   let status = 0;
   let sent: Record<string, string> = {};
   const res = Object.assign(new EventEmitter(), {
     headersSent: false, writableEnded: false, destroyed: false,
     writeHead(code: number, values: Record<string, string>) { status = code; sent = values; res.headersSent = true; },
-    end() { res.writableEnded = true; if (!abort) res.emit("finish"); res.emit("close"); },
+    end() {
+      if (ending === "stall") return;
+      res.writableEnded = true;
+      if (ending === "finish") res.emit("finish");
+      res.emit("close");
+    },
     destroy() { res.destroyed = true; res.emit("close"); },
   });
   server.emit("request", req, res);
   assert.notEqual(status, 0, "the route answers synchronously");
-  return { req, status, headers: sent };
+  return { req, res, status, headers: sent };
 }
 
 // ---------------------------------------------------------------- transport limits
@@ -145,7 +154,7 @@ test("request markers and body caps never leak between request objects", () => {
   assert.deepEqual(state(clone), untouched);
   assert.deepEqual([declaredBodyTooLarge(marked), declaredBodyTooLarge(clone)], [true, false]);
 
-  // Current behaviour: the latest valid cap wins, even if looser than the one before it. The
+  // Current behaviour: the latest valid cap wins, even when it is looser than the previous one. The
   // server sets the cap once per request; only the transport ceiling is a hard bound.
   setBodyLimit(marked, 9);
   assert.equal(bodyLimit(marked), 9);
@@ -188,9 +197,21 @@ test("a server's tightened body cap applies per request and stays on that server
 test("only a response that closed unfinished expires its request", () => {
   const server = buildServer();
   const finished = send(server);
-  const aborted = send(server, {}, true);
+  const aborted = send(server, {}, "abort");
   const later = send(server);
   assert.deepEqual([finished, aborted, later].map(result => requestExpired(result.req)), [false, true, false]);
+});
+
+test("the response deadline expires a stalled request on its exact millisecond", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const server = buildServer({ httpLimits: { headersTimeoutMs: 20, requestTimeoutMs: 50 } });
+  const finished = send(server);
+  const stalled = send(server, {}, "stall");
+  const state = () => [stalled, finished].map(({ req, res }) => [requestExpired(req), res.destroyed]);
+  t.mock.timers.tick(49);
+  assert.deepEqual(state(), [[false, false], [false, false]]);
+  t.mock.timers.tick(1);
+  assert.deepEqual(state(), [[true, true], [false, false]]);
 });
 
 // ---------------------------------------------------------------- security headers
@@ -245,8 +266,11 @@ test("no returned object or late option edit can loosen later responses", () => 
   loosened["x-frame-options"] = "ALLOWALL";
   loosened["access-control-allow-origin"] = "*";
   cors.credentials = true;
+  cors.allowedOrigins.push("https://other.example");
   assert.deepEqual(security.headers(), pristine);
   assert.deepEqual(createHttpSecurity().headers(), pristine, "instances share no mutable state");
+  assert.deepEqual(security.headers("https://other.example"), pristine, "a late origin is not admitted");
+  assert.equal(security.preflight("https://other.example", "GET", undefined, ["GET"]), null);
   assert.equal(security.headers(ORIGIN)["access-control-allow-credentials"], undefined);
   assert.equal(security.preflight(ORIGIN, "GET", undefined, ["GET"])?.["access-control-allow-credentials"], undefined);
   assert.throws(() => { (security as { headers: unknown }).headers = () => ({}); }, TypeError);
@@ -324,7 +348,7 @@ test("hostile look-alike identities each own a separate full window", () => {
 
 test("unusable identities or clocks fail closed without spending any budget", () => {
   const limiter = createRateLimiter(T0);
-  // The subject helpers only tag an id; the bucket store refuses it at spend time.
+  // The subject helpers only tag an id; the bucket store refuses it later, at spend time.
   for (const id of ["", "a\u0000b", "line\nbreak", "\u007f", "\u0085", "x".repeat(1_025)]) {
     for (const subject of [principalSubject(id), keySubject(id)]) {
       assert.throws(() => limiter.consumeRoute(search, subject, T0), /Invalid bucket identity/u, JSON.stringify(id.slice(0, 8)));
