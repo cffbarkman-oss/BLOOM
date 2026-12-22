@@ -372,7 +372,7 @@ test("a profile with nothing to check is blocked three times and counts zero che
 });
 
 test("every input ordering gives the same bytes in code-unit order", () => {
-  // Locale order would put a before Z, numeric order 9 before 10, and code-point order the emoji last.
+  // Locale order puts a before Z, numeric order 9 before 10, code-point order the emoji last.
   const ids = ["Z10", "Z9", "a", "\u{1f600}", "\uff5e"];
   const permute = <T>(list: readonly T[]): T[][] => list.length < 2 ? [[...list]]
     : list.flatMap((first, position) => permute(list.filter((_, other) => other !== position)).map(rest => [first, ...rest]));
