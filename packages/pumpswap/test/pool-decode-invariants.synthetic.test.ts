@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { PublicKey } from "@bark/solana";
+import type { LayoutRead } from "../src/layout.js";
 import {
   decodePool, POOL_DECODED_LENGTH, POOL_OBSERVED_LENGTH, PoolDecodeError, type Pool,
 } from "../src/pool.js";
@@ -133,6 +134,26 @@ test("a write anywhere in the observed tail changes its classification", () => {
     const tail = new Uint8Array(14);
     tail[i] = 0x80;
     checkExtension(tail);
+  }
+});
+
+test("mainnet reads refuse unknown pool tails and pause PumpSwap", () => {
+  for (const length of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1024]) {
+    const tail = new Uint8Array(length);
+    if (length === 14) tail[13] = 1;
+    const bytes = poolBytes(sample, tail);
+    const pausedVenues: LayoutRead["pausedVenues"] = {};
+    assert.throws(() => decodePool(address, bytes, { network: "mainnet", pausedVenues }),
+      (error: unknown) => error instanceof PoolDecodeError && error.message === "PumpSwap unavailable: venue program changed",
+      `length ${bytes.length}`);
+    assert.equal(pausedVenues.pumpswap?.reason, "venue-program-changed", `length ${bytes.length}`);
+  }
+
+  for (const bytes of [poolBytes(), poolBytes(sample, new Uint8Array(14))]) {
+    const pausedVenues: LayoutRead["pausedVenues"] = {};
+    const expected = decodePool(address, bytes);
+    assert.deepEqual(decodePool(address, bytes, { network: "mainnet", pausedVenues }), expected);
+    assert.deepEqual(pausedVenues, {});
   }
 });
 
