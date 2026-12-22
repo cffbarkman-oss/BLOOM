@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/wallet",
   "path": "packages/wallet",
-  "tests": 27,
+  "tests": 44,
   "readmeRow": "| [@bark/wallet](docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | @bark/solana |",
-  "indexRow": "| [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 27 | @bark/solana | #21 |",
+  "indexRow": "| [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 44 | @bark/solana | #21 |",
   "section": [
     "### @bark/wallet",
     "",
