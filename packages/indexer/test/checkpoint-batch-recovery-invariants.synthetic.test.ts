@@ -2,7 +2,7 @@
  * Cross-function invariants of the indexer checkpoint. Synthetic labels only.
  * No chain data, network, filesystem or environment is used.
  *
- * The replay test checks seeded batch sequences against an in-memory store.
+ * The replay test checks seeded batch sequences against a memory store.
  * Its expected values are computed here, not taken from src.
  */
 import assert from "node:assert/strict";
@@ -119,6 +119,10 @@ function expectedUntil(fresh: readonly CheckpointTransaction[]): string {
 test("seeded replays stay monotonic, exact and truthfully counted", async () => {
   const seen = {
     sameSlot: 0, deduplicated: 0, skipped: 0, idle: 0, atCapacity: 0, resumable: 0, sortsBelow: 0,
+    callbackCrash: 0, writeCrash: 0,
+  };
+  const crash = () => {
+    throw new Error("injected crash");
   };
   for (let seed = 1; seed <= 12; seed += 1) {
     const next = seeded(seed);
@@ -128,6 +132,13 @@ test("seeded replays stay monotonic, exact and truthfully counted", async () => 
     const memory = memoryStore();
     const delivered: string[] = [];
     let committed = 0;
+
+    const empty = await runBoundedCheckpointedBatch(memory.store, [], () => undefined, bounds);
+    const unused = summarizeBatchOutcome(empty, bounds).next;
+    assert.deepEqual(
+      [unused.status, unused.signatureCount, unused.headroom, unused.atCapacity],
+      ["fresh", 0, bound, false],
+    );
 
     for (let round = 0; committed < history.length; round += 1) {
       assert.ok(round < 500, "seed " + seed + " did not finish");
@@ -146,6 +157,17 @@ test("seeded replays stay monotonic, exact and truthfully counted", async () => 
       const distinct = new Set(sigs(input)).size;
       // Delivery keeps input order and hands over the first copy only.
       const fresh = input.filter((entry, i) => newly.has(entry.signature) && sigs(input).indexOf(entry.signature) === i);
+
+      // Sometimes one attempt crashes first. The run below gets it all again.
+      if (fresh.length > 0 && next(4) === 0) {
+        const held = memory.text();
+        const atWrite = next(2) === 0;
+        const store = atWrite ? { read: memory.store.read, write: crash } : memory.store;
+        const handle = atWrite ? () => undefined : crash;
+        await assert.rejects(runBoundedCheckpointedBatch(store, input, handle, bounds), /injected crash/u, label);
+        assert.equal(memory.text(), held, label);
+        seen[atWrite ? "writeCrash" : "callbackCrash"] += 1;
+      }
 
       const batch = await runBoundedCheckpointedBatch(memory.store, input, (pending) => sigs(pending), bounds);
       assert.deepEqual(batch.result, sigs(fresh), label);
@@ -184,9 +206,18 @@ test("seeded replays stay monotonic, exact and truthfully counted", async () => 
       }
 
       const status = committed === 0 ? "fresh" : listed.length === bound ? "at-capacity" : "resumable";
-      assert.equal(summary.next.status, status, label);
-      assert.equal(summary.next.signatureCount, listed.length, label);
-      assert.equal(summary.next.headroom, bound - listed.length, label);
+      assert.deepEqual({ ...summary.next, detail: undefined }, {
+        status,
+        canResume: true,
+        slot: toSlot,
+        signature: after?.signature ?? null,
+        signatureCount: listed.length,
+        maxSlotSignatures: bound,
+        headroom: bound - listed.length,
+        atCapacity: listed.length === bound,
+        refusal: null,
+        detail: undefined,
+      }, label);
       assert.deepEqual(inspectCheckpointState(after, bounds), summary.next, label);
 
       seen.sameSlot += sameSlot;
@@ -230,6 +261,8 @@ test("the codec keeps its version and refuses altered records", () => {
     refusedWith("corrupt", /checksum mismatch/u),
   );
   assert.throws(() => decodeCheckpoint(text.slice(0, -1)), refusedWith("corrupt", /not valid JSON/u));
+  // Same fields and checksum, but not the exact stored text.
+  assert.throws(() => decodeCheckpoint(text + " "), refusedWith("corrupt", /not in canonical form/u));
 });
 
 test("batch order never changes the advanced checkpoint", () => {
@@ -323,6 +356,11 @@ test("the cursor filter returns a fresh, idempotent list", () => {
 test("advancing trusts its input across slots and positions", () => {
   // Only the newest slot keeps a list of signatures. Later reuse passes.
   assert.deepEqual(advanceCheckpoint(mark(12, "s-d"), [tx("s-d", 13)]), mark(13, "s-d"));
+  // Inside one batch the same reuse is refused.
+  assert.throws(
+    () => advanceCheckpoint(null, [tx("s-d", 12), tx("s-d", 13)]),
+    refusedWith("invalid-transaction", /two slots/u),
+  );
   // Conflicting positions pass here. The bounded path refuses them.
   const conflicting = [tx("s-a", 5, 0), tx("s-a", 5, 2), tx("s-b", 5, 1)];
   assert.deepEqual(advanceCheckpoint(null, conflicting), {
@@ -468,7 +506,19 @@ test("a stalled slot stays stalled until the bound rises", async () => {
   assert.deepEqual([at(4).status, at(4).headroom], ["at-capacity", 0]);
   assert.deepEqual([at(5).status, at(5).headroom], ["resumable", 1]);
   // Lowering the bound again refuses the stored list.
-  assert.deepEqual([at(3).status, at(3).refusal?.code], ["refused", "slot-signatures-over-limit"]);
+  const over = at(3);
+  assert.deepEqual(
+    [over.status, over.refusal?.code, over.canResume, over.headroom, over.atCapacity],
+    ["refused", "slot-signatures-over-limit", false, 0, true],
+  );
+  // A full list lets a later slot pass. A list over the bound does not.
+  await assert.rejects(
+    runBoundedCheckpointedBatch(memory.store, [tx("s-e", 31)], () => assert.fail("no callback"), { maxSlotSignatures: 3 }),
+    (error: unknown) => error instanceof CheckpointLimitError && error.actual === 4,
+  );
+  const later = await runBoundedCheckpointedBatch(memory.store, [tx("s-e", 31)], (pending) => sigs(pending), { maxSlotSignatures: 4 });
+  assert.deepEqual(later.result, ["s-e"]);
+  assert.deepEqual([at(3).status, at(3).headroom], ["resumable", 2]);
 });
 
 test("a base batch result lacks the repeat count summaries need", async () => {
