@@ -26,12 +26,11 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Copy a supplied observation, or refuse it with a `TypeError`. An omitted (`null` or
- * `undefined`) observation is unknown. Each field is read once, so the value that was
+ * Copy a supplied observation, or refuse it with a `TypeError`. An omitted observation is
+ * refused too: unknown has to be stated. Each field is read once, so the value that was
  * checked is the value returned, even from an accessor.
  */
 function readPaperVolume(input: unknown): PaperObservation<bigint> {
-  if (input === null || input === undefined) return { status: "unknown" };
   if (isPlainRecord(input)) {
     const status = input.status;
     if (status === "unknown") return { status };

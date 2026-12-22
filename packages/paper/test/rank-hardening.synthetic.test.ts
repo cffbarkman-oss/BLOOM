@@ -73,8 +73,8 @@ test("valid observations are copied exactly, including null-prototype records", 
   }
 });
 
-test("an omitted paper volume stays unknown", () => {
-  for (const input of [null, undefined]) assert.deepEqual(rankOf(input).paperVolume, { status: "unknown" });
+test("null and undefined paper volumes are refused", () => {
+  for (const input of [null, undefined]) assert.throws(() => rankOf(input), refusal, String(input));
 });
 
 test("accessor fields are read once, so the checked value is the returned value", () => {
