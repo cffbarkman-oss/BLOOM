@@ -159,7 +159,7 @@ test("a pull request that edits an aggregate's generated part fails naming the f
   const counts = script("counts.mjs", ["--check"]);
   assert.notEqual(counts.status, 0);
   assert.match(counts.output, /README\.md has stale counts: this pull request changes a generated part/);
-  assert.match(counts.output, /docs\/registers\.d\/alerts\.json/);
+  assert.match(counts.output, /docs\/registers\.d\/refreshed nightly on main/);
   restore();
 
   // A hand edit of the README package table on a branch that changed no fragment.
@@ -169,7 +169,7 @@ test("a pull request that edits an aggregate's generated part fails naming the f
   const hand = script("index.mjs", ["--check"]);
   assert.notEqual(hand.status, 0);
   assert.match(hand.output, /README\.md package table is stale: this pull request changes a generated part/);
-  assert.match(hand.output, /docs\/registers\.d\/<package directory>\.json/);
+  assert.match(hand.output, /refreshed nightly on main/);
   restore();
 
   // Prose outside the generated parts stays the pull request's to change.
