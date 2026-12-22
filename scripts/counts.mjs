@@ -125,12 +125,9 @@ export function pullRequestPartProblems({ root = process.cwd(), env = process.en
       sameParts(now, partsOf(base.read(base.tip, path), patterns))) return [];
   const refreshOnly = [...base.changed].every(changed => AGGREGATE_REGISTERS.includes(changed));
   if (refreshOnly && current) return [];
-  const fragments = [...base.changed].filter(changed => changed.startsWith(FRAGMENT_DIR + "/") && changed.endsWith(".json")).sort();
   return [path + " " + label + ": this pull request changes a generated part, but on pull requests the aggregate registers stay as on " +
-    base.name + " and are refreshed on main after the merge (node scripts/registers-refresh.mjs). Restore " + path +
-    "'s generated parts from " + base.name + " and update " +
-    (fragments.length > 0 ? fragments.join(", ") : FRAGMENT_DIR + "/<package directory>.json") +
-    " instead (node scripts/index.mjs writes it)"];
+    base.name + " and are refreshed nightly on main (node scripts/registers-refresh.mjs). Restore " + path +
+    "'s generated parts from " + base.name + " (no per-PR docs/registers.d/*.json commit is needed)"];
 }
 
 // Shared with the package index so the per-package rows and the prose use the same convention.

@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/notify",
   "path": "packages/notify",
-  "tests": 95,
+  "tests": 110,
   "readmeRow": "| [@bark/notify](packages/notify) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support |",
-  "indexRow": "| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 95 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |",
+  "indexRow": "| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 110 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |",
   "section": [
     "### @bark/notify",
     "",
@@ -21,6 +21,7 @@
     "  - From [src/sources.ts](../packages/notify/src/sources.ts): `ClaimAudience`, `ProjectAudience`, `ProjectionAudience`, `SourceAudience`, `SupportAudience`, `claimNotificationEvent`, `lifecycleNotificationEvent`, `moderationNotificationEvent`, `projectionNotificationEvent`, `socialNotificationEvent`, `supportNotificationEvent`.",
     "  - From [src/order-sources.ts](../packages/notify/src/order-sources.ts): `ORDER_ALERT_COPY`, `OrderAlertSource`, `OrderAlertThread`, `OrderOwnerBinding`, `latestOrderAlerts`, `orderAlertHref`, `orderAttemptClosableEvent`, `orderOutcomeUnknownEvent`.",
     "  - From [src/delivery.ts](../packages/notify/src/delivery.ts): `DeliveryEnvelope`, `DeliveryResult`, `EXTERNAL_DELIVERY`, `EmailAdapter`, `ExternalChannelAdapter`, `PushAdapter`, `WebhookAdapter`, `previewWebhookDestination`.",
+    "  - From [src/order-routing-preview.ts](../packages/notify/src/order-routing-preview.ts): `OrderChannelRoute`, `OrderChannelSkip`, `OrderFinalRoutingPreview`, `OrderRoutingDeferral`, `OrderRoutingPreference`, `OrderRoutingRefusal`, `OrderRoutingSettings`, `previewOrderFinalRouting`.",
     "",
     "**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (7 markers).",
     ""
