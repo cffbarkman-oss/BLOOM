@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/lifecycle",
   "path": "packages/lifecycle",
-  "tests": 92,
+  "tests": 118,
   "readmeRow": "| [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | @bark/frontier |",
-  "indexRow": "| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 92 | @bark/frontier | - |",
+  "indexRow": "| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 118 | @bark/frontier | - |",
   "section": [
     "### @bark/lifecycle",
     "",
