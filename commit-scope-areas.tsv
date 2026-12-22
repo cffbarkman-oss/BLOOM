@@ -982,4 +982,3 @@ money-ledger	review-tests/money-ledger/,docs/review/
 money-curve	review-tests/money-curve/,docs/review/
 import-07-licence-rows	docs/licences-retained.json,config/forbidden-source-allowlist.json,docs/licences.md,phase-a/package.json,phase-a/package-lock.json,engineering/ae-pilot/package.json,engineering/ae-pilot/package-lock.json,requirements-bark-control-app.licences.json
 quality	.github/workflows/quality.yml
-p1-ci-job-if	.github/workflows/ci.yml,scripts/ci-workflow-schema.mjs,scripts/ci-workflow-schema.synthetic.test.mjs
