@@ -269,6 +269,29 @@ test("the floor is checked on arrival, so a slow read cannot land below a newer 
   assert.equal(reader.lastSlot("finalized"), 200);
 });
 
+test("PINNED: the floor holds when a cross-check settles below it", async () => {
+  const clock = manualClock();
+  // A wraps its block in a context slot and B sends the same block bare. That takes a mixed pool.
+  const { fetchImpl } = scripted(clock, {
+    [A]: [{ result: { context: { slot: 100 }, value: "block" } }, { result: { context: { slot: 200 }, value: "next" }, after: 2 }],
+    [B]: [{ result: "block", after: 20 }],
+  });
+  const reader = createFailoverReader({ endpoints: [A, B], fetchImpl, timers: clock.timers });
+  const crossed = reader.read("getBlock", [100], { crossCheck: true });
+  const newer = reader.read("getBlock", [200]);
+  await clock.advance(30);
+  const [settled, raised] = await Promise.all([crossed, newer]);
+
+  assert.equal(raised.status === "observed" && raised.slot, 200);
+  assert.deepEqual(settled.observations, [
+    { endpoint: 0, host: HOSTS[0], slot: 100 },
+    { endpoint: 1, host: HOSTS[1], slot: null },
+  ]);
+  // Slot 100 passed the check before the floor moved. A follow-up should refuse it at settle time.
+  assert.equal(settled.status === "observed" && settled.slot, 100);
+  assert.equal(reader.lastSlot("finalized"), 200, "an older answer never lowers the floor");
+});
+
 test("one dead read surfaces all seven failure kinds with exact code, status and slot", async () => {
   const clock = manualClock();
   const urls = KINDS.map((_, index) => "https://rpc-" + index + ".test/");
