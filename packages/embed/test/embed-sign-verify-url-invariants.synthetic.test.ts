@@ -105,12 +105,14 @@ test("canonical payload keeps hostile partner IDs exact and distinct", () => {
   });
 });
 
-test("unvalidated non-finite expiry serializes as null and never verifies", () => {
+test("non-finite expiry serializes as null, never verifies and builds no URL", () => {
   // Current behavior: signing skips shape checks, so NaN and null collide.
   // The verifier rejects both before comparing any signature, so neither passes.
   const nan = { ...FIELDS, expiresAt: Number.NaN };
   const nul = { ...FIELDS, expiresAt: null } as unknown as Signable;
   assert.equal(canonicalPayload(nan), canonicalPayload(nul));
+  assert.throws(() => embedUrl(BASE, nan, SECRET), RangeError);
+  assert.throws(() => embedUrl(BASE, nul, SECRET), TypeError);
   for (const request of [nan, nul]) {
     const signature = signEmbed(request, SECRET);
     assert.deepEqual(verifyEmbed({ ...request, signature }, policyFor(), NOW), refused("invalid-expiry"));
@@ -330,6 +332,24 @@ test("embed URL bytes are pinned for a known request", () => {
     embedUrl(BASE, FIELDS, SECRET),
     `${BASE}/embed?partner=token-page&mint=${MINT}&theme=dark&exp=2000000000&sig=${SIGNATURE_VECTOR}`,
   );
+});
+
+test("embed URL refuses invalid request parameters", () => {
+  const cases: Array<[Record<string, unknown>, typeof RangeError | typeof TypeError]> = [
+    [{ partnerId: " " }, RangeError],
+    [{ partnerId: 1 }, TypeError],
+    [{ mint: "0".repeat(32) }, RangeError],
+    [{ mint: undefined }, TypeError],
+    [{ theme: "blue" }, RangeError],
+    [{ theme: null }, TypeError],
+    [{ expiresAt: -1 }, RangeError],
+    [{ expiresAt: 1.5 }, RangeError],
+    [{ expiresAt: "2000000000" }, TypeError],
+  ];
+  for (const [change, error] of cases) {
+    const request = { ...FIELDS, ...change } as unknown as Signable;
+    assert.throws(() => embedUrl(BASE, request, SECRET), error, Object.keys(change).join());
+  }
 });
 
 test("hostile partner IDs are escaped and survive the URL round trip", () => {
