@@ -204,6 +204,17 @@ test("holderAge is exact at every millisecond boundary and never negative", () =
   assert.ok(Number.isFinite(widest.ageSeconds));
 });
 
+test("holderAge reports a non-finite computed age as unknown", () => {
+  const event = holdersEvent("bad-age", 54, holdersPayload([]));
+  const snapshot = observed(event, holderFact(event, holdersPayload([])), "truncated");
+  const asOf = time(1_900_000_000);
+  // Valid reference time and limit: only the snapshot time is unusable, so the difference is NaN.
+  for (const observedAt of ["", "not-a-time"]) {
+    assert.deepStrictEqual(holderAge({...snapshot, observedAt}, asOf, 60),
+      {ageSeconds: null, freshness: "unknown", asOf, limitSeconds: 60}, observedAt);
+  }
+});
+
 test("holderAge gives no age without an observed snapshot yet validates options", () => {
   const event = holdersEvent("no-age", 53, holdersPayload([]));
   const asOf = time(1_900_000_000);
