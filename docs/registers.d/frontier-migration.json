@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-migration",
   "path": "packages/frontier-migration",
-  "tests": 25,
+  "tests": 45,
   "readmeRow": "| [@bark/frontier-migration](docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | @bark/frontier-gates, @bark/projection |",
-  "indexRow": "| [@bark/frontier-migration](../docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | 25 | @bark/frontier-gates, @bark/projection | - |",
+  "indexRow": "| [@bark/frontier-migration](../docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | 45 | @bark/frontier-gates, @bark/projection | - |",
   "section": [
     "### @bark/frontier-migration",
     "",
