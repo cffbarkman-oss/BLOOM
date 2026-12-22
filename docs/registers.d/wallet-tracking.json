@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/wallet-tracking",
   "path": "packages/wallet-tracking",
-  "tests": 43,
+  "tests": 57,
   "readmeRow": "| [@bark/wallet-tracking](packages/wallet-tracking) | Private, synthetic wallet observation lists and read-only activity. | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana |",
-  "indexRow": "| [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 43 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |",
+  "indexRow": "| [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 57 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |",
   "section": [
     "### @bark/wallet-tracking",
     "",
