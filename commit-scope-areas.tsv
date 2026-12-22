@@ -1006,4 +1006,4 @@ quality	.github/workflows/quality.yml
 p1-ci-job-if	.github/workflows/ci.yml,scripts/ci-workflow-schema.mjs,scripts/ci-workflow-schema.synthetic.test.mjs
 zw-b6-opus56-claude-md	AGENTS.md,CLAUDE.md
 zw-b4-ci-fast-paths	.github/workflows/ci.yml,.github/workflows/quality.yml,.github/workflows/bark-workflow-v2.yml,scripts/ci-workflow-schema.mjs,scripts/ci-workflow-schema.synthetic.test.mjs,scripts/selftest.mjs
-zw-b1-registers-decouple	scripts/index.mjs,scripts/counts.mjs,scripts/registers-refresh.mjs,scripts/registers-fragments.synthetic.test.mjs,scripts/gate-mutations.mjs,scripts/gate-mutations.synthetic.test.mjs,scripts/selftest.mjs,docs/registers.d/README.md,.github/workflows/registers-refresh.yml
+zw-b1-registers-decouple	scripts/index.mjs,scripts/counts.mjs,scripts/registers-refresh.mjs,scripts/registers-fragments.synthetic.test.mjs,scripts/gate-mutations.mjs,scripts/gate-mutations.synthetic.test.mjs,scripts/selftest.mjs,docs/registers.d/README.md,docs/privacy-data-map.md,.github/workflows/registers-refresh.yml
