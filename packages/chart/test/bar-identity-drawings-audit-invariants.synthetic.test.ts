@@ -47,6 +47,8 @@ import {
 } from "../src/drawings.js";
 
 // Synthetic inputs only: every mint, bar, note and drawing here is made up.
+// Each assertion marked "Current behavior" pins what the source does today, not what it should do.
+// A follow-up that tightens the source must update that assertion on purpose.
 
 const ASSET = "BarkAsset1111111111111111111111111111111111";
 const SOL = "So11111111111111111111111111111111111111112";
