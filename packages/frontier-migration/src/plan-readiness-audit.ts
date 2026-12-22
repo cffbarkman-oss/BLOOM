@@ -26,10 +26,14 @@ export interface MigrationPlanReadinessInput {
 }
 
 /**
- * `ready`: a new reservation may start now. `held`: an exposure or evidence is outstanding.
+ * `ready`: plan, fill, F10 destination and journal admit a new reservation.
+ * The coordinator also needs the evidence in `unassessed` before one starts.
+ * `held`: an exposure or evidence is outstanding.
  * `graduated`: the journal is complete. `blocked`: a denial applies. `invalid`: input malformed.
  */
 export type MigrationReadinessStatus = "ready" | "held" | "graduated" | "blocked" | "invalid";
+/** Evidence the coordinator reads that this audit never sees. */
+export type MigrationReadinessUnassessed = "F7-protection" | "availability" | "later-node-observation" | "pinned-plan";
 export type MigrationReadinessCode =
   | "input-invalid" | "input-binding-invalid" | "input-plan-invalid" | "input-fill-invalid"
   | "input-journal-invalid" | "input-destination-invalid"
@@ -78,6 +82,8 @@ export interface MigrationPlanReadiness {
   readonly findings: readonly MigrationReadinessFinding[];
   /** Outstanding exposure or evidence; never blocking by itself. */
   readonly holds: readonly MigrationReadinessFinding[];
+  /** Always the same list: no status, `ready` included, covers this evidence. */
+  readonly unassessed: readonly MigrationReadinessUnassessed[];
 }
 
 const PHASES: readonly Phase[] = ["reserve", "sign", "simulation", "send", "observe-external", "close", "failure", "graduate", "no-dispatch", "uncertain"];
@@ -86,6 +92,11 @@ const WITH_RECEIPT: readonly Phase[] = ["observe-external", "no-dispatch", "clos
 const WITH_POST_EFFECT: readonly Phase[] = ["observe-external", "close", "failure"];
 const ORDINAL = /^(0|[1-9]\d*)(\.(0|[1-9]\d*))*$/;
 const U64 = 1n << 64n;
+// Evidence outside the audit's input, in order:
+// the F7 protected answer (the native default says unqualified),
+// node availability, observations of later nodes,
+// and the plan and fill the journal pinned.
+const UNASSESSED: readonly MigrationReadinessUnassessed[] = ["F7-protection", "availability", "later-node-observation", "pinned-plan"];
 
 type Loose = Record<string, unknown>;
 function isRecord(value: unknown): value is Loose {
@@ -355,7 +366,7 @@ export function summarizeMigrationPlanReadiness(input: MigrationPlanReadinessInp
       synthetic: true, status: "invalid", next: { action: "none", node: null }, plan: "unchecked", fill: "unchecked",
       destination: { source: "unchecked", verdict: "unchecked", nativeDefault: "unchecked" },
       journal: { length: null, replay: "unchecked", closed: [], node: null, spent: null, graduated: false },
-      findings: inputFindings, holds: [],
+      findings: inputFindings, holds: [], unassessed: [...UNASSESSED],
     });
   }
 
@@ -453,6 +464,6 @@ export function summarizeMigrationPlanReadiness(input: MigrationPlanReadinessInp
     next: status === "ready" || status === "held" ? next : { action: "none", node: null },
     plan: planVerdict, fill: fillVerdict,
     destination: { source: supplied === undefined ? "native-default" : "supplied", verdict, nativeDefault },
-    journal: summary, findings, holds,
+    journal: summary, findings, holds, unassessed: [...UNASSESSED],
   });
 }

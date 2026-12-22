@@ -38,6 +38,7 @@ function retouch(entry: MigrationJournalEntry, change: Partial<Receipt>) {
   if (entry.postEffect) Object.assign(entry.postEffect.receipt, change);
 }
 const BLOCKED_NONE = { action: "none", node: null };
+const UNASSESSED = ["F7-protection", "availability", "later-node-observation", "pinned-plan"];
 
 test("R01 ready plan pins the full report", () => {
   const s = fixture();
@@ -45,9 +46,19 @@ test("R01 ready plan pins the full report", () => {
     synthetic: true, status: "ready", next: { action: "reserve", node: "install" }, plan: "exact", fill: "eligible",
     destination: { source: "supplied", verdict: "synthetic-bound", nativeDefault: "denied" },
     journal: { length: 0, replay: "consistent", closed: [], node: "install", spent: 0n, graduated: false },
-    findings: [], holds: [],
+    findings: [], holds: [], unassessed: UNASSESSED,
   });
   assert.equal(s.step(), "reserve");
+  // A ready report leaves F7 and availability to the coordinator, which may refuse.
+  for (const [swap, outcome] of [
+    [(p: Scenario["ports"]) => { p.protected = () => "unqualified"; }, "F7-unqualified"],
+    [(p: Scenario["ports"]) => { p.availability = () => "paused"; }, "action-unavailable"],
+  ] as const) {
+    const g = fixture();
+    swap(g.ports);
+    assert.deepEqual([audit(g).status, audit(g).unassessed], ["ready", UNASSESSED]);
+    assert.equal(g.step(), outcome);
+  }
 });
 
 test("R02 real coordinator walk from empty to graduated", () => {
@@ -288,6 +299,16 @@ test("R10 tampered checkpoints fail at the first impossible entry", () => {
       "post-effect does not match its receipt"],
     ["foreign binding", cp => retouch(cp[4]!, { binding: { ...s.binding, mint: "other" } }), 4, "receipt is not bound to this node"],
     ["repeated uncertain", cp => { cp.splice(1, 0, uncertain, uncertain); }, 2, "uncertain entry repeated"],
+    ["double reservation", cp => { cp.splice(1, 0, structuredClone(cp[0]!)); }, 1, "reserve while exposure is open"],
+    ["matched failure", cp => { cp[4]!.phase = "failure"; }, 4, "outcome does not fit phase"],
+    ["unsuccessful close", cp => retouch(cp[4]!, { outcome: "finalized-no-success" }), 4, "outcome does not fit phase"],
+    ["foreign cost asset", cp => retouch(cp[4]!, { costAsset: "other" }), 4, "receipt cost or asset is invalid"],
+    ["cost beyond u64", cp => retouch(cp[4]!, { cost: 1n << 64n }), 4, "receipt cost or asset is invalid"],
+    ["post-effect on reserve", cp => { cp[0]!.postEffect = null; }, 0, "post-effect key does not fit this phase"],
+    ["post-effect key dropped", cp => { delete cp[4]!.postEffect; }, 4, "post-effect key does not fit this phase"],
+    ["unproven first close", cp => { cp[4]!.postEffect = null; }, 5, "reserve after an unproven post-effect"],
+    ["unproven last close", cp => { cp[9]!.postEffect = null; }, 10, "graduate after an unproven post-effect"],
+    ["graduate on first node", cp => { cp[10]!.node = "install"; }, 10, "graduate names another node"],
   ];
   for (const [name, tamper, at, detail] of cases) {
     const cp = structuredClone(base);
@@ -326,8 +347,8 @@ test("R11 invalid inputs report invalid with every verdict unchecked", () => {
   for (const [name, change, expected] of cases) {
     const input = change === null ? null : { binding: s.binding, plan: s.plan, fill: s.fill, journal: s.journal, ...(change as object) };
     const r = summarizeMigrationPlanReadiness(input as never);
-    assert.deepEqual([r.status, r.next, r.plan, r.fill, r.destination, r.holds], ["invalid", BLOCKED_NONE, "unchecked", "unchecked",
-      { source: "unchecked", verdict: "unchecked", nativeDefault: "unchecked" }, []], name);
+    assert.deepEqual([r.status, r.next, r.plan, r.fill, r.destination, r.holds, r.unassessed], ["invalid", BLOCKED_NONE, "unchecked",
+      "unchecked", { source: "unchecked", verdict: "unchecked", nativeDefault: "unchecked" }, [], UNASSESSED], name);
     assert.deepEqual(r.journal, { length: null, replay: "unchecked", closed: [], node: null, spent: null, graduated: false }, name);
     assert.deepEqual(r.findings.map(f => [f.code, f.at]), expected, name);
   }
@@ -380,10 +401,76 @@ test("R13 the audit is pure, repeatable and frozen", () => {
   assert.equal(first.destination.verdict, "synthetic-bound");
   assert.deepEqual({ binding: s.binding, plan: s.plan, fill: s.fill, journal: s.journal.checkpoint() }, before);
   assert.deepEqual(audit(s, { journal: s.journal.checkpoint() }), audit(s));
-  for (const part of [first, first.next, first.destination, first.journal, first.journal.closed, first.findings, first.holds])
+  for (const part of [first, first.next, first.destination, first.journal, first.journal.closed, first.findings, first.holds, first.unassessed])
     assert.equal(Object.isFrozen(part), true);
   assert.equal(Object.isFrozen(s.plan.nodes) || Object.isFrozen(s.binding.rights), false);
   const blocked = audit(s, { destination: undefined });
   assert.equal(Object.isFrozen(blocked.findings[0]), true);
   assert.throws(() => { (blocked.findings as unknown[]).push("x"); }, TypeError);
+});
+
+test("R14 exposure rules hold on short hand-built journals", () => {
+  // Source journals written by the real coordinator.
+  const outsider = fixture();
+  outsider.observe("install", { actor: "external" });
+  assert.equal(outsider.step(), "observe-external");
+  assert.equal(outsider.step(), "close");
+  const outside = outsider.journal.checkpoint();
+  const mixed = fixture();
+  assert.equal(mixed.step(), "reserve");
+  mixed.observe("install", { actor: "external" });
+  assert.equal(mixed.step(), "observe-external");
+  const overlap = mixed.journal.checkpoint();
+  const undone = fixture();
+  dispatch(undone);
+  undone.observe("install", { outcome: "proven-no-dispatch", cost: 0n });
+  assert.equal(undone.step(), "no-dispatch");
+  const withdrawn = undone.journal.checkpoint();
+  const failed = fixture();
+  dispatch(failed);
+  failed.observe("install", { outcome: "finalized-no-success", cost: 2n });
+  assert.equal(failed.step(), "failure");
+  const ended = failed.journal.checkpoint();
+  const localClose = graduated().journal.checkpoint()[4]!;
+  assert.deepEqual([localClose.phase, localClose.receipt?.actor, localClose.receipt?.reservation], ["close", "local", 0]);
+  for (const source of [outside, overlap, withdrawn, ended])
+    assert.equal(audit(fixture(), { journal: source }).journal.replay, "consistent");
+  assert.deepEqual(brief(audit(fixture(), { journal: overlap })),
+    ["held", "await-receipt", "install", "local-reservation-open+external-observation-open"]);
+
+  const reserve = { ...label, phase: "reserve" as const, node: "install" };
+  const uncertain = { ...label, phase: "uncertain" as const, node: "install" };
+  const copy = (...parts: MigrationJournalEntry[]) => structuredClone(parts);
+  const touched = (list: readonly MigrationJournalEntry[], at: number, change: Partial<Receipt> | null) => {
+    const cp = structuredClone([...list]);
+    if (change === null) cp[at]!.postEffect = null;
+    else retouch(cp[at]!, change);
+    return cp;
+  };
+  const cases: [string, MigrationJournalEntry[], number, string][] = [
+    ["reserve over uncertainty", copy(uncertain, reserve), 1, "reserve while exposure is open"],
+    ["reserve over observation", copy(outside[0]!, reserve), 1, "reserve while exposure is open"],
+    ["local observation", touched(outside.slice(0, 1), 0, { actor: "local" }), 0, "observation is not external"],
+    ["reserved observation", touched(outside.slice(0, 1), 0, { reservation: 0 }), 0, "observation is not external"],
+    ["second observation", copy(outside[0]!, outside[0]!), 1, "second external observation"],
+    ["unreserved no-dispatch", copy(withdrawn[4]!), 0, "no-dispatch without its reservation"],
+    ["stale no-dispatch", touched(withdrawn, 4, { reservation: 1 }), 4, "no-dispatch without its reservation"],
+    ["external no-dispatch", touched(withdrawn, 4, { actor: "external" }), 4, "no-dispatch without its reservation"],
+    ["costly no-dispatch", touched(withdrawn, 4, { cost: 1n }), 4, "no-dispatch receipt is not proven"],
+    ["matched no-dispatch", touched(withdrawn, 4, { outcome: "matched" }), 4, "no-dispatch receipt is not proven"],
+    ["no-dispatch payer", touched(withdrawn, 4, { payer: "another" }), 4, "no-dispatch receipt is not proven"],
+    ["no-dispatch asset", touched(withdrawn, 4, { costAsset: "other" }), 4, "no-dispatch receipt is not proven"],
+    ["external over reservation", copy(...overlap, outside[1]!), 2, "external result over a local reservation"],
+    ["local after observation", copy(...overlap, localClose), 2, "local result after external observation"],
+    ["external without observation", copy(outside[1]!), 0, "external result without its observation"],
+    ["external other occurrence", touched(outside, 1, { occurrence: "other-tx" }), 1, "external result without its observation"],
+    ["external with reservation", touched(outside, 1, { reservation: 0 }), 1, "external result without its observation"],
+    ["unproven observation", touched(outside, 0, null), 1, "external result after an unproven post-effect"],
+    ["uncertain after failure", copy(...ended, uncertain), 5, "entry after node failure"],
+  ];
+  for (const [name, journal, at, detail] of cases) {
+    const r = audit(fixture(), { journal });
+    assert.deepEqual([r.status, r.journal.replay, r.findings.map(f => [f.code, f.node, f.at, f.detail]), r.next],
+      ["blocked", "inconsistent", [["journal-transition-invalid", "install", at, detail]], BLOCKED_NONE], name);
+  }
 });
