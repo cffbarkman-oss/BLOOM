@@ -412,8 +412,10 @@ test("hostile reasons, grounds and verbs never reach the journal", () => {
     refusedWithoutWrite(d, () => d.service.report(member, id, "room-note", "spam", "Synthetic report"), "record id");
   }
   // The bounds are inclusive, and every closed ground is usable.
+  const length = d.repo.all().length;
   d.service.report(member, "x".repeat(1_024), "room-note", "spam", longest);
   for (const ground of MODERATION_GROUNDS) d.service.report(member, "ground-" + ground, "room-note", ground, "Synthetic report");
+  assert.equal(d.repo.all().length, length + 1 + MODERATION_GROUNDS.length);
 });
 
 test("reviewer assignment must answer exactly true for the case scope", () => {
@@ -750,13 +752,13 @@ test("constructor refuses unusable budgets and host hooks", () => {
   // Unsolicited requests must stay strictly under the account budget.
   assert.throws(() => open({ accountMax: 5, requestMax: 5 }), MessagingInputError);
   assert.throws(() => open({ accountMax: 5, requestMax: 6 }), MessagingInputError);
-  assert.ok(open({ accountMax: 5, requestMax: 4 }));
+  assert.doesNotThrow(() => open({ accountMax: 5, requestMax: 4 }));
   const view = () => () => false;
   for (const bad of [
     { relationship: undefined }, { relationship: "friends" }, { eligibility: undefined }, { moderation: true },
     { accountCreatedAt: 1 }, { moderationSnapshot: view }, { moderation: () => false, moderationSnapshot: 1 },
   ]) assert.throws(() => open(bad), MessagingInputError, Object.keys(bad).join(" "));
-  assert.ok(open({ moderation: () => false, moderationSnapshot: view }));
+  assert.doesNotThrow(() => open({ moderation: () => false, moderationSnapshot: view }));
 
   // A snapshot hook that yields no view fails the list closed.
   const h = host({ moderationSnapshot: () => undefined as unknown as () => boolean });
