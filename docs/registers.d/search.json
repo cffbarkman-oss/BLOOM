@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/search",
   "path": "packages/search",
-  "tests": 45,
+  "tests": 52,
   "readmeRow": "| [@bark/search](packages/search) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance |",
-  "indexRow": "| [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 45 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |",
+  "indexRow": "| [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 52 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |",
   "section": [
     "### @bark/search",
     "",
