@@ -7,6 +7,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { frontierDeny } from "@bark/frontier";
 import {
   LifecycleLogError, checkIntegerLiterals, decodeEvent, encodeJSON, evidence, record, text, timestamp,
 } from "../src/codec.js";
@@ -640,6 +641,8 @@ test("a provider lookup is exact, detached and never invents a policy", () => {
 // Mock provider
 
 const REQUEST: ProviderDraftRequest = { launchId: "synthetic-launch", path: "curve" };
+/** The exact pending marker, from its shared source; provider.test.ts pins the spelled-out text. */
+const F6_PENDING = frontierDeny("F6").reason;
 const NO_OBSERVATION = { status: "unavailable", reason: "mock has no provider observations" } as const;
 
 /** Policy state, provider id and the disclosure it must produce, written out by hand. */
@@ -661,7 +664,7 @@ test("mock outcomes depend only on policy and request, never on call order or ta
     const draft = { ...REQUEST, providerId, timingPolicy, synthetic: true };
     const expected = {
       draft,
-      plan: { ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier: F6)" },
+      plan: { ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: F6_PENDING },
       observe: { launchId: REQUEST.launchId, providerId, timingPolicy, synthetic: true, step: NO_OBSERVATION },
     };
     const input = structuredClone(draft) as ProviderDraft;
@@ -693,7 +696,7 @@ test("a mock plan discards every claim in the draft except its launch and path",
     } as unknown as ProviderDraft;
     assert.deepEqual(await adapter.plan(forged), {
       launchId: "synthetic-forged", path: "direct-pool", providerId, synthetic: true, timingPolicy,
-      kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier: F6)",
+      kind: "metadata-only", unsigned: true, broadcastable: false, execution: F6_PENDING,
     }, label);
     for (const other of ["", providerId + " ", providerId.toUpperCase(), undefined]) {
       const mismatch = adapter.plan({ ...forged, providerId: other } as ProviderDraft);
