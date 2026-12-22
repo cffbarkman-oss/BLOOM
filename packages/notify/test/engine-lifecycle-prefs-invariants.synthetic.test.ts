@@ -100,7 +100,7 @@ test("every lifecycle alert kind has closed copy and one reproducible event", ()
   assert.equal(new Set(ids).size, LIFECYCLE_ALERT_KINDS.length);
 });
 
-test("inherited object names and near-miss lifecycle types never select an alert", () => {
+test("inherited object names and near-miss lifecycle types select no alert", () => {
   const base = logged("failure-recorded").event;
   assert.equal(lifecycleAlertKind(base), "launch-needs-review");
   for (const type of ["toString", "constructor", "__proto__", "hasOwnProperty", "", "Failure-recorded", "failure-recorded ",
@@ -127,7 +127,7 @@ function finalAlert(kind: OrderFinalAlertKind, overrides: Partial<OrderFinalAler
   assert(alert, kind);
   return alert;
 }
-/** An O3 or O4 alert built by hand. It is always dated before the final alert, so a tie sorts the final first. */
+/** An O3 or O4 alert built by hand. Its date is always before the final alert. On a tie in step, the final sorts first. */
 function earlier(kind: OrderNotificationEvent["kind"], step: number, subjectId = "order-a", ownerId = "user-a"): OrderNotificationEvent {
   return { synthetic: true, eventId: "orders:" + sha([kind, step, subjectId, ownerId].join("|")), category: "orders", kind, subjectId,
     recipientIds: [ownerId], observedAt: 1_764_999_000 + step, step };
@@ -283,7 +283,7 @@ test("only a stored notice opens a dedupe window", () => {
   optedOut.ingest(notice("shown"), NOW + 1);
   assert.deepEqual(ids(optedOut, NOW + 1), [id("shown")]);
 
-  // Nor does an event that would still be quiet at its expiry.
+  // An event that is still quiet at its expiry opens no window either.
   const quiet = new NotificationEngine({ ...config, retentionSeconds: 3600 });
   quiet.setPreference("user-a", optIn({ quietHours: { timeZone: "UTC", start: "12:00", end: "13:00" } }));
   quiet.ingest(notice("expires-in-quiet"), NOW);
