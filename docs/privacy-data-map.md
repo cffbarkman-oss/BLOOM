@@ -672,7 +672,7 @@ row covers.
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
 | `nonstore` | `scripts/history-pins.mjs` | `f81673b70a292aa6-cfbafa17d6962143-aac07067c92fab3b-c4e00a895fae8afc` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
-| `nonstore` | `scripts/index.mjs` | `20b5ddbcd0f1339a-7356fa40972fc7a9-675640b120b65454-849e47ba5af226d7` |
+| `nonstore` | `scripts/index.mjs` | `652832308a8bc259-f740116753334dbd-dce17f0611002278-535327c93e9a890e` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
 | `nonstore` | `scripts/ledger-refs-check.mjs` | `ce3e9ca833a0f544-0e72f2ab1c3c184f-ad8f11bf4fd07316-3944415c3b9aef62` |
@@ -700,7 +700,7 @@ row covers.
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
 | `nonstore` | `scripts/register-self-row.mjs` | `6cbaf4e0ab9adc49-20853e8c511ff19e-13d26b4564b0ed72-ba23cb7c9b573888` |
-| `nonstore` | `scripts/registers-refresh.mjs` | `b8f01245a29ee05c-82723ad6965befe0-1f26953043053251-63f7c514522ae360` |
+| `nonstore` | `scripts/registers-refresh.mjs` | `735d36fb6292d8bb-670653e5a7092c9b-c7e5f10d26c7586b-2482e35fe6f03159` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
 | `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |

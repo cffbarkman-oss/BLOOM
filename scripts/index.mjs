@@ -252,6 +252,31 @@ export function writeAggregates(root, aggregates) {
   return written;
 }
 
+/** Write per-package fragments to docs/registers.d/, removing any left-over *.json files. */
+export function writeFragments(root, computed) {
+  mkdirSync(join(root, FRAGMENT_DIR), { recursive: true });
+  const written = [];
+  const wanted = new Set();
+  for (const fragment of computed) {
+    const path = fragmentPath(fragment.path);
+    wanted.add(path);
+    const full = join(root, path);
+    const text = serializeFragment(fragment);
+    if (!existsSync(full) || readFileSync(full, "utf8") !== text) {
+      writeFileSync(full, text);
+      written.push(path);
+    }
+  }
+  for (const entry of readdirSync(join(root, FRAGMENT_DIR))) {
+    const path = FRAGMENT_DIR + "/" + entry;
+    if (entry.endsWith(".json") && !wanted.has(path)) {
+      rmSync(join(root, path));
+      written.push(path);
+    }
+  }
+  return written;
+}
+
 /** Problems of the two index aggregates in main mode: each must equal the rendering. */
 export function aggregateProblems(root, aggregates) {
   const problems = [];
@@ -313,10 +338,17 @@ function main() {
     if (missingDescription.length > 0) {
       problems.push("packages without a description: " + missingDescription.join(", "));
     }
-    problems.push(...fragmentProblems(root, computed));
     if (mode === "main") {
+      const fragProblems = fragmentProblems(root, computed);
       const aggProblems = aggregateProblems(root, aggregates);
       if (driftNoticeOnly) {
+        for (const problem of fragProblems) {
+          if (problem.includes("is not valid JSON") || problem.includes("is malformed") || problem.includes("is not a package fragment")) {
+            problems.push(problem);
+          } else {
+            console.log("registers-drift notice (push to main): " + problem);
+          }
+        }
         for (const problem of aggProblems) {
           if (problem.includes("has no packages block")) {
             problems.push(problem);
@@ -325,9 +357,10 @@ function main() {
           }
         }
       } else {
-        problems.push(...aggProblems);
+        problems.push(...fragProblems, ...aggProblems);
       }
     } else {
+      // Zero-Waste (22 Dec 2026): PR --check computes fragments in memory; no per-PR docs/registers.d/*.json commits required.
       problems.push(...pullRequestIndexProblems(root, aggregates));
     }
     if (problems.length > 0) {
