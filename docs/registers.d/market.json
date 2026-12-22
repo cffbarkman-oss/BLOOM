@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/market",
   "path": "packages/market",
-  "tests": 235,
+  "tests": 256,
   "readmeRow": "| [@bark/market](packages/market) | Read-only marketplace discovery, listing, evidence and route preview contracts. | @bark/compliance |",
-  "indexRow": "| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 235 | @bark/compliance | - |",
+  "indexRow": "| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 256 | @bark/compliance | - |",
   "section": [
     "### @bark/market",
     "",
