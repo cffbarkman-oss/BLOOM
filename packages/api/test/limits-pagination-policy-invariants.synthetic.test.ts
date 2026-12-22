@@ -8,7 +8,7 @@ import {
   type BucketKey, type BucketPolicy, type BucketState,
 } from "../src/limits.js";
 import {
-  DEFAULT_LIMIT, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, MAX_LIMIT, R1_DISCOVERY_CURSOR_SCOPE,
+  DEFAULT_LIMIT, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, MAX_CURSOR_LENGTH, MAX_LIMIT, R1_DISCOVERY_CURSOR_SCOPE,
   clampLimit, decodeCursor, encodeCursor, paginate,
 } from "../src/pagination.js";
 import { evaluateRouteLimitMatrix, type RouteLimitScenario } from "../src/rate-limit-matrix.js";
@@ -31,11 +31,19 @@ const concreteTarget = (path: string, value: (name: string) => string) =>
 
 const principal = (id: string, route = "GET /synthetic/:id"): BucketKey => ({ route, subject: { kind: "principal", id } });
 
-/** Requests admitted back to back at one instant. The bound stops a limiter that never refuses. */
+/**
+ * Requests admitted back to back at one instant. Each decision must count down the rest exactly.
+ * The bound stops a limiter that never refuses.
+ */
 function admittedAt(limiter: TokenBucketService, key: BucketKey, policy: BucketPolicy, now: number): number {
-  let admitted = 0;
-  while (admitted <= 1_000 && limiter.consume(key, policy, now).allowed) admitted += 1;
-  return admitted;
+  const left: number[] = [];
+  while (left.length <= 1_000) {
+    const decision = limiter.consume(key, policy, now);
+    if (!decision.allowed) break;
+    left.push(decision.remaining);
+  }
+  assert.deepEqual(left, left.map((_, spent) => left.length - 1 - spent), "remaining miscounts what is still admitted");
+  return left.length;
 }
 
 test("every served target spelling stays on its own template", () => {
@@ -97,8 +105,11 @@ test("no altered spelling of a configured template borrows its budget", () => {
       [method, path.replace(/:[A-Za-z]+/g, ":other")], [method === "GET" ? "POST" : "GET", path],
     ];
     for (const [verb, spelling] of variants) {
-      // A variant declared in its own right has its own entry, so skip it.
-      if (Object.hasOwn(LIMIT_POLICY_V1.routes, routePolicyKey(verb, spelling))) continue;
+      // The key is the spelling as written, so two spellings can never share one.
+      assert.equal(routePolicyKey(verb, spelling), verb + " " + spelling);
+      // A variant declared in its own right has its own entry, so skip it. The raw join is used
+      // on purpose. A normalising key function must never pick its own exemptions.
+      if (Object.hasOwn(LIMIT_POLICY_V1.routes, verb + " " + spelling)) continue;
       assert.throws(() => routeLimit(verb, spelling),
         { message: "No configured limit for route template" }, verb + " " + spelling);
       refused += 1;
@@ -256,7 +267,7 @@ test("a rejected store operation keeps the committed spend and clock", () => {
   const policy = { max: 3, windowSeconds: 60, refill: "window" } as const;
   assert.equal(limiter.consume(key, policy, 100).remaining, 2);
 
-  // Attempted far in the future: an accepted write would move the clock and open another window.
+  // Attempted far in the future. An accepted write would move the clock and open a window.
   const later = 10_000;
   const forgeries: Array<(state: BucketState, at: number) => object> = [
     (state, at) => ({ ...state, lastAt: at, resetAt: at + 60, units: 240 }),
@@ -340,6 +351,8 @@ test("no single-character edit of a cursor keeps its position or scope", () => {
   for (const id of ["synthetic-42", "caf\u00e9-\u{1F415}"]) {
     for (const scope of CURSOR_SCOPES) {
       const cursor = encodeCursor(id, scope);
+      // Without this the sweep below would pass against a decoder that refuses everything.
+      assert.equal(decodeCursor(cursor, scope), id);
       const edits = new Set<string>();
       for (let at = 0; at <= cursor.length; at += 1) {
         for (const symbol of ALPHABET + "=+/. ") {
@@ -357,6 +370,22 @@ test("no single-character edit of a cursor keeps its position or scope", () => {
         for (const other of CURSOR_SCOPES) if (other !== scope) assert.equal(decodeCursor(edited, other), null, edited);
       }
     }
+  }
+});
+
+test("the longest fitting cursor round-trips and one more character is refused", () => {
+  assert.equal(MAX_CURSOR_LENGTH, 4_096);
+  for (const scope of CURSOR_SCOPES) {
+    // The payload is [1,"scope","id"], nine bytes around the two strings. 3072 bytes fill the limit.
+    const longest = "x".repeat(3_072 - 9 - scope.length);
+    const cursor = encodeCursor(longest, scope);
+    assert.equal(cursor.length, MAX_CURSOR_LENGTH, scope);
+    assert.equal(decodeCursor(cursor, scope), longest, scope);
+    assert.throws(() => encodeCursor(longest + "x", scope), { name: "RangeError" }, scope);
+    // A well-formed wire cursor one byte past the budget is refused on the way in as well.
+    const oversized = Buffer.from(JSON.stringify([1, scope, longest + "x"]), "utf8").toString("base64url");
+    assert.equal(oversized.length, MAX_CURSOR_LENGTH + 2, scope);
+    assert.equal(decodeCursor(oversized, scope), null, scope);
   }
 });
 
@@ -390,6 +419,7 @@ test("removals between pages never repeat or skip a surviving item", () => {
         if (page.nextCursor === undefined) break;
         cursor = page.nextCursor;
         const anchor = page.items.at(-1);
+        assert.notEqual(anchor, live.at(-1), "a cursor was offered past the last item");
         for (const pick of removals[request] ?? []) {
           const index = pick % live.length;
           // The anchor itself stays: losing it restarts the walk, which the contract tests pin.
@@ -407,8 +437,8 @@ test("removals between pages never repeat or skip a surviving item", () => {
 });
 
 test("duplicate ids trap the walk, so ids must be unique", () => {
-  // Current behavior: the pager resumes after the first match, so the second "a" sends it back.
-  // It never reaches "c". Every list handed to paginate must have unique ids.
+  // Current behavior. The pager resumes after the first match of an id.
+  // The second "a" sends it back and "c" is never reached. Callers need unique ids.
   const rows = [{ id: "a" }, { id: "b" }, { id: "a" }, { id: "c" }];
   const served: string[] = [];
   let cursor: string | undefined;
@@ -422,6 +452,8 @@ test("duplicate ids trap the walk, so ids must be unique", () => {
 });
 
 test("clampLimit is bounded, idempotent and monotonic for any number", () => {
+  // Literal values. Widening the page ceiling changes the public contract.
+  assert.deepEqual([DEFAULT_LIMIT, MAX_LIMIT], [50, 200]);
   fc.assert(fc.property(fc.double(), fc.double(), (first, second) => {
     const size = clampLimit(first);
     assert.ok(Number.isInteger(size) && size >= 1 && size <= MAX_LIMIT);
