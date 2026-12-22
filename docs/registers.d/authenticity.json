@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/authenticity",
   "path": "packages/authenticity",
-  "tests": 8,
+  "tests": 16,
   "readmeRow": "| [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |",
-  "indexRow": "| [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |",
+  "indexRow": "| [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 16 | @bark/txbuilder | #16 |",
   "section": [
     "### @bark/authenticity",
     "",

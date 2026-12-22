@@ -14,3 +14,6 @@ export * from "./reporting-cost.js";
 export * from "./xirr.js";
 export * from "./fee-breakdown.js";
 export * from "./period.js";
+// The snapshot's input and output name the drawdown types, and its callers catch DrawdownInputError.
+export * from "./drawdown.js";
+export * from "./portfolio-summary.js";

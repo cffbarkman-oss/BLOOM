@@ -275,3 +275,4 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
   return { points, failures, unmeasured, lateReads };
 }
 
+export * from "./coverage-summary.js";

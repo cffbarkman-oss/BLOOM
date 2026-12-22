@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/api",
   "path": "packages/api",
-  "tests": 154,
+  "tests": 194,
   "readmeRow": "| [@bark/api](packages/api) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | @bark/i18n |",
-  "indexRow": "| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 154 | @bark/i18n | #18 |",
+  "indexRow": "| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 194 | @bark/i18n | #18 |",
   "section": [
     "### @bark/api",
     "",

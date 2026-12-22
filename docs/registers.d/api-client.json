@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/api-client",
   "path": "packages/api-client",
-  "tests": 54,
+  "tests": 64,
   "readmeRow": "| [@bark/api-client](packages/api-client) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | none |",
-  "indexRow": "| [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 54 | - | - |",
+  "indexRow": "| [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 64 | - | - |",
   "section": [
     "### @bark/api-client",
     "",

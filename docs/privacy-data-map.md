@@ -47,6 +47,7 @@ lawfully indefinite archive.
 | `api-quota` | `retention.api-quota.seconds` | purge | TokenBucketService, InMemoryBucketStore and FileBucketStore, server abuse limiter/rate-limit history | Stable bound principal or credential/transport quota subject, route, bucket timestamps, token units, denial/retry evidence; redact other caller buckets and identifying transport data | TODO(Q05) |
 | `auth-keys` | `retention.auth-keys.seconds` | review-required | KeyStore (host-held in-memory record set), issuance output and identity binding ports, protected @bark/auth | ApiKey.id, label, scopes, prefix, hash, creation/expiry and binding to identity; never export plaintext, credential hash, or bearer material. No protected adapter changes | TODO(Q05) |
 | `auth-bindings` | `retention.auth-bindings.seconds` | review-required | TelegramBindingStore and FileTelegramBindingStore, wallet proof challenges, host identity providers (protected) | Telegram chat ID, challenge nonce, expiry, bound wallet/address, proof and linkage; do not export nonce/signature/other party credentials. Pending authorization for deletion and binding revocation | TODO(Q05) |
+| `alpha-access` | `retention.alpha-access.seconds` | review-required | AlphaAccessStore (in-memory, protected @bark/auth): hash-chained private-alpha access events, waves, invitations, pending redemption confirmations and the refusal log. The contact record and the delivery port stay with the host | Person ID and role, invitation ID, code hash and display prefix, issuer account ID, wave, issue and expiry times, out-of-order reason, confirmation ID, hash, expiry and failure count, redemption request ID, notice version, access state with actor, reason, evidence references and pause scope; refusal log time, answer and exact reason. No contact detail, wallet, plaintext code or confirmation; never export hashes. Synthetic only until W38 and Q05 (spec docs/bark/engineering/alpha/invite-waitlist.md) | TODO(Q05) |
 | `cli-cache` | `retention.cli-cache.seconds` | purge | Host-provided CLI input/output paths, asset resolution cache, charts/pages/cards/demo output, price/holder/lag/basis/research snapshots, local captures not managed by server | Wallet/account/creator IDs, optional addresses, labels/text, trade/holding and historical observation IDs/times, provider responses, generated exports; public chain records themselves out of deletion control, operator-owned files need separate ownership/restore review | TODO(Q05) |
 | `community-content` | `retention.community-content.seconds` | purge | CommunityRepository (memory or append-only FileCommunityRepository) for announcements, chat, legacy moderation and appeal records; scheduled announcement projection; SQL community_journal | Post IDs, author/project IDs, content/markup, X post/claimed handle, attribution/time and original versions; moderator/actor/reviewer/appellant, case/reasons. Synthetic heuristic evidence, accepted account-age snapshot, pending appeal and coalesced denial actor/project/time are private journal metadata. Shared content and audit portions require separate hold/retention decision, not wholesale raw journal export | TODO(Q05) |
 | `community-preferences` | `retention.community-preferences.seconds` | purge | PreferenceStore and its versioned preference repository, SQL community_preference_revisions | Owner ID, target ID, mute/block kind/state, revision/timestamp; export own setting without exposing target's private data or reciprocal settings | TODO(Q05) |
@@ -230,6 +231,12 @@ host-supplied preference resolver does not add a preference store; localized
 copy remains in the existing authorized synthetic inbox/outbox rows under
 `notifications`, with the same retention and export boundary.
 
+W5-08 maps the indexer recovery report (`packages/indexer/src/recovery-report.ts`)
+to `indexer`. It inspects a checkpoint the host already loaded, opens no
+store and keeps nothing. Its report repeats the checkpoint slot, the `until`
+signature and the two counts. Those are checkpoint fields the `indexer` group
+row covers.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
@@ -268,6 +275,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `de895cdd85ce2b21-832a4261980a58a9-709b0b7794801461-02e258598a2bd33a` |
 | `auth-keys` | `packages/auth/src/keys.ts` | `8659f230426f58f8-699061cf9be5061c-d7c0f00d600d4f54-ce2af73c921b6a16` |
 | `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `6de598c66325924d-50ce61e1698abc95-5d95bc434acb01e8-ff15a8e5fd4138d9` |
+| `alpha-access` | `packages/auth/src/alpha-access.ts` | `f12ae449b1fbe8f9-b3b4d275f89e3695-26bb838facf24628-c589b2a7e9548e02` |
 | `nonstore` | `packages/bags/src/index.ts` | `10fddfafc63f1b3b-46925517941a6ec4-ebb159b90def439c-d17f404a462a17f7` |
 | `nonstore` | `packages/chart/src/candles.ts` | `cdf2e2bfca0595a2-1a97d660e0428241-376cc927316d3db4-3d7688e4568226da` |
 | `nonstore` | `packages/chart/src/svg.ts` | `93d18b07d3995c4e-a2aeebe6fecb805a-78abd145e6f48be8-920b0775c7857858` |
@@ -391,6 +399,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
+| `indexer` | `packages/indexer/src/recovery-report.ts` | `b9d1a9f3a063bf11-52537d8489ce7b1a-2e1c399c874c99ca-f52d49cbfd7c7085` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
 | `labels` | `packages/labels/src/from-launches.ts` | `f73901e5ffa06235-ba62c88df160a395-42a2a2d6eeedd62f-db8fb342022e6116` |
@@ -639,7 +648,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
-| `nonstore` | `scripts/counts.mjs` | `b23cfecb0a215821-2b55ce111b969d5f-b5f13f31b7d31c54-353e2e2b90f4e079` |
+| `nonstore` | `scripts/counts.mjs` | `1bcff07750246428-30e41082fa7da63a-241a9e7530bd145f-9b2f739d06181e61` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2bae411914fd097e-d664b45bdc320bc1-d37c5f395b261179-9803249293970884` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
 | `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
@@ -825,6 +834,8 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/stream/src/bar-coverage.ts` | `6b7b754f903ec232-0d1db50503df691a-32f7cd0516f690a5-0a330a0dc928f559` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.
+
+alpha-01 adds the private-alpha access core as its own group. It keeps an in-memory, hash-chained event log of waves, invitations, redemption confirmations and access states, plus a refusal log with exact reasons. It holds person IDs and never a contact detail. To deliver a confirmation, the host looks up the restricted contact record for that person ID. Codes and confirmations exist only as SHA-256 hashes. No real personal data may enter it before W38 is met and Q05 answers, so its retention stays decision-needed.
 
 A12b localnet program state falls under project history. It stores synthetic position, mint, fee intake and authority references and an amount floor and fee allowance. The test removes the temporary validator ledger. Project retention and privacy review remain open. The client computes a witness in one call.
 

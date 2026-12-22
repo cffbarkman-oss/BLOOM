@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/labels",
   "path": "packages/labels",
-  "tests": 96,
+  "tests": 149,
   "readmeRow": "| [@bark/labels](packages/labels) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | @bark/telemetry |",
-  "indexRow": "| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 96 | @bark/telemetry | #13 |",
+  "indexRow": "| [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 149 | @bark/telemetry | #13 |",
   "section": [
     "### @bark/labels",
     "",
@@ -20,6 +20,7 @@
     "  - From [src/from-launches.ts](../packages/labels/src/from-launches.ts): `EVIDENCE_THRESHOLD`, `LaunchRecord`, `labelsFromLaunches`.",
     "  - From [src/from-trades.ts](../packages/labels/src/from-trades.ts): `BehaviourOptions`, `TradeLike`, `labelsFromTrades`.",
     "  - From [src/arkham.ts](../packages/labels/src/arkham.ts): `ArkhamEntityRecord`, `ArkhamLabelEntry`, `ArkhamTag`, `KIND_TO_TAG`, `toArkhamRecords`.",
+    "  - From [src/entity-merge.ts](../packages/labels/src/entity-merge.ts): `EntityFreshness`, `EntityMergeCoverage`, `EntityMergeError`, `EntityMergeErrorCode`, `EntityMergeOptions`, `MergedEntity`, `MergedEntityLabels`, `RejectedLabel`, `mergeEntityLabels`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
