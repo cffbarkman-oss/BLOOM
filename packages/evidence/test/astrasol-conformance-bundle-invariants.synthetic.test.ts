@@ -78,8 +78,10 @@ test("request vocabulary is frozen and accepts only declared members", () => {
 });
 
 test("response parser rejects skewed, hostile and out-of-range payloads", () => {
+  // An error envelope has no value or confidence, so only the status check can reject these.
+  assert.equal(accepts(draftOf("error")), true);
   for (const status of ["OK", "Ok", "ok ", "fresh", "unavailable", "", null, undefined, 0, ["ok"]]) {
-    assert.equal(accepts(edited("ok", draft => { draft.status = status; })), false, String(status));
+    assert.equal(accepts(edited("error", draft => { draft.status = status; })), false, String(status));
   }
   for (const version of ["v0", "v2", "V1", 1]) {
     assert.equal(accepts(edited("ok", draft => { draft.version = version; })), false, String(version));
