@@ -153,8 +153,8 @@ export interface TokenPageFairnessAudit {
   readonly phase: Phase | "unknown";
   /** The verdict the flow figures give; null without usable figures. */
   readonly verdict: string | null;
-  /** The highest level the shown shares prove. Shares of two tokens are never mixed,
-   * and "unknown" is not a calm level.
+  /** The highest level the shown shares prove for `address`. Shares of another token
+   * never count, and "unknown" is not a calm level.
    */
   readonly concentration: HoldersConcentrationLevel;
   /** In `FAIRNESS_AUDIT_CODES` order, then in identity field order. */
@@ -176,6 +176,8 @@ const FIELD_NAMES = Object.keys(FIELD_LABELS) as (keyof IdentityFields)[];
 /** The identity fields that the page view shows a second time. */
 const PAGE_FIELDS: readonly (keyof IdentityFields)[] = ["name", "symbol", "decimals"];
 const MAX_BPS = 10_000;
+const U8_MAX = 255;
+const U64_MAX = (1n << 64n) - 1n;
 
 function looseOf(value: unknown): Loose | null {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Loose : null;
@@ -198,6 +200,27 @@ function provenLevel(top1Bps: number, top10Bps: number): "high" | "elevated" | n
   return null;
 }
 
+/** False for an observed value that `composeIdentitySection` could not have built. */
+function isUsableValue(name: keyof IdentityFields, value: unknown): boolean {
+  switch (name) {
+    case "name":
+    case "symbol":
+      return typeof value === "string" && value.trim().length > 0;
+    case "decimals":
+      return isCount(value) && value <= U8_MAX;
+    case "supply":
+      return typeof value === "bigint" && value >= 0n && value <= U64_MAX;
+    case "mintAuthority":
+    case "freezeAuthority": {
+      const authority = looseOf(value);
+      if (authority?.status === "revoked") return true;
+      const holder = authority?.holder;
+      return authority?.status === "present"
+        && (holder === null || (typeof holder === "string" && addressProblem(holder) === null));
+    }
+  }
+}
+
 function auditFields(section: Loose, pageIdentity: Loose | null, report: Report): void {
   const fields = looseOf(section.fields);
   const read = FIELD_NAMES.map((name) => ({ name, field: looseOf(fields?.[name]) }));
@@ -218,11 +241,13 @@ function auditFields(section: Loose, pageIdentity: Loose | null, report: Report)
       if (resolved) report("identity-field-unknown", label + ": " + text, name);
     } else if (field.state === "unavailable") {
       if (resolved) report("identity-field-unavailable", label + ": " + IDENTITY_FIELD_TEXT["source-error"], name);
+    } else if (!isUsableValue(name, field.value) || !Array.isArray(field.disagreeing)) {
+      report("identity-malformed", label + ": observed, but without a usable value or registry list.", name);
     } else {
       if (pageIdentity !== null && PAGE_FIELDS.includes(name) && pageIdentity[name] !== field.value) {
         report("identity-field-mismatch", label + ": the page view shows another value.", name);
       }
-      if (Array.isArray(field.disagreeing) && field.disagreeing.length > 0) {
+      if (field.disagreeing.length > 0) {
         report("identity-field-disputed",
           label + ": registries that differ: " + field.disagreeing.length.toString() + ".", name);
       }
@@ -373,9 +398,17 @@ function auditHolders(section: Loose | null, report: Report): ProvenShares | nul
   return { top1Bps, top10Bps, exact };
 }
 
-/** Page figures count only when `tied`: shares of two tokens are never mixed. */
+/** Which token the holder figures belong to. A part that names no mint is never tied. */
+interface MintTies {
+  /** The page view and the holders section name one mint, so their figures can be compared. */
+  pageToHolders: boolean;
+  /** The part names the audited address, so its shares count towards the level. */
+  pageToAddress: boolean;
+  holdersToAddress: boolean;
+}
+
 function auditConcentration(
-  proven: ProvenShares | null, page: Loose | null, holders: Loose | null, tied: boolean, report: Report,
+  shown: ProvenShares | null, page: Loose | null, holders: Loose | null, ties: MintTies, report: Report,
 ): HoldersConcentrationLevel {
   const count = looseOf(holders?.holderCount);
   const pageShares = looseOf(page?.concentration);
@@ -387,20 +420,22 @@ function auditConcentration(
     if (pageShares === null || !isBps(pageShares.top10Bps) || !isCount(pageShares.holders)) {
       report("page-concentration-malformed", "The page view has no usable holder figures.");
     } else {
-      if (tied) pageTop10 = pageShares.top10Bps;
-      if (tied && count?.state === "observed" && count.value !== pageShares.holders) {
+      pageTop10 = pageShares.top10Bps;
+      if (ties.pageToHolders && count?.state === "observed" && count.value !== pageShares.holders) {
         report("holder-count-mismatch", "The page view and the section give different holder counts.");
       }
     }
   }
-  if (proven !== null && pageTop10 !== null
-    && (proven.exact ? pageTop10 !== proven.top10Bps : pageTop10 < proven.top10Bps)) {
+  if (ties.pageToHolders && shown !== null && pageTop10 !== null
+    && (shown.exact ? pageTop10 !== shown.top10Bps : pageTop10 < shown.top10Bps)) {
     report("page-concentration-mismatch", "The page view says " + pageTop10.toString() + " bps for the top ten. The section says "
-      + (proven.exact ? "" : "at least ") + proven.top10Bps.toString() + " bps.");
+      + (shown.exact ? "" : "at least ") + shown.top10Bps.toString() + " bps.");
   }
+  // Shares of another token say nothing about this one.
+  const proven = ties.holdersToAddress ? shown : null;
   // The page figure can raise the level. It has no stated scope, so it never calms one.
   const top1 = proven?.top1Bps ?? null;
-  const top10 = Math.max(proven?.top10Bps ?? 0, pageTop10 ?? 0);
+  const top10 = Math.max(proven?.top10Bps ?? 0, ties.pageToAddress ? pageTop10 ?? 0 : 0);
   const level = provenLevel(top1 ?? 0, top10);
   if (level === null) return proven?.exact === true ? "below-thresholds" : "unknown";
   const limit = HOLDER_CONCENTRATION_THRESHOLDS[level];
@@ -460,8 +495,12 @@ export function summarizeTokenPageFairnessAudit(input: TokenPageFairnessAuditInp
   auditIdentity(identity, problem, sameToken ? pageIdentity : null, report);
   const phase = auditLaunch(page, report);
   const verdict = auditFairness(page, parts.shownVerdict, phase, report);
-  const tied = holders === null || pageIdentity?.mint === holders.mint;
-  const concentration = auditConcentration(auditHolders(holders, report), page, holders, tied, report);
+  const ties: MintTies = {
+    pageToHolders: pageIdentity !== null && holders !== null && pageIdentity.mint === holders.mint,
+    pageToAddress: pageIdentity !== null && pageIdentity.mint === address,
+    holdersToAddress: holders !== null && holders.mint === address,
+  };
+  const concentration = auditConcentration(auditHolders(holders, report), page, holders, ties, report);
 
   // The sort is stable, so findings of one code keep the identity field order.
   findings.sort((a, b) => CODE_ORDER.indexOf(a.code) - CODE_ORDER.indexOf(b.code));

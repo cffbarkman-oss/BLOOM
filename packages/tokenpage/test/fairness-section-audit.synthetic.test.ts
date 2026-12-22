@@ -274,11 +274,50 @@ test("a state that its fields do not support is a defect", () => {
   assert.deepEqual(auditedCodes({ identity: forged({ state: "identified" }) }), ["identity-malformed"]);
 });
 
+test("an observed field needs a usable value", () => {
+  const base = identity();
+  // The page view is left out, so that only the field itself is judged.
+  const audited = (name: string, change: object) => {
+    const fields = forged<Record<string, object>>(base.fields);
+    const odd = forged<IdentitySection>({ ...base, fields: { ...fields, [name]: { ...fields[name], ...change } } });
+    return summarizeTokenPageFairnessAudit(input({ identity: odd, page: null }));
+  };
+  const rest = ["launch-missing", "flow-missing"];
+  const bad: [string, unknown[]][] = [
+    ["name", [undefined, "", "  ", 7]],
+    ["symbol", [undefined, "", "  ", 7]],
+    ["decimals", [undefined, -1, 256, 1.5, "6", 6n]],
+    ["supply", [undefined, "1000000", 1_000_000, -1n, 1n << 64n]],
+    ...["mintAuthority", "freezeAuthority"].map((name): [string, unknown[]] => [name, [
+      undefined, null, "revoked", {}, { status: "unknown", holder: null }, { status: "present" }, { status: "present", holder: "0" },
+    ]]),
+  ];
+  for (const [name, values] of bad) {
+    for (const value of values) {
+      const report = audited(name, { value });
+      assert.deepEqual(codes(report), ["identity-malformed:" + name, ...rest], name + " " + String(value));
+      assert.equal(report.sections.identity, "defective");
+    }
+    for (const disagreeing of [undefined, null, {}]) {
+      assert.deepEqual(codes(audited(name, { disagreeing })), ["identity-malformed:" + name, ...rest]);
+    }
+  }
+  const good: [string, unknown[]][] = [
+    ["decimals", [0, 255]],
+    ["supply", [0n, (1n << 64n) - 1n]],
+    ["mintAuthority", [{ status: "revoked" }, { status: "present", holder: null }, { status: "present", holder: MINT }]],
+  ];
+  for (const [name, values] of good) {
+    for (const value of values) assert.deepEqual(codes(audited(name, { value })), rest);
+  }
+});
+
 test("parts of two tokens are never compared or mixed", () => {
   const foreign = holders([600_000n], {}, { mint: OTHER_MINT });
   const calm = page(holders());
   const report = summarizeTokenPageFairnessAudit(input({ holders: foreign, page: calm }));
-  assert.deepEqual(codes(report), ["holders-mint-mismatch", "concentration-high"]);
+  // The 60% holder belongs to the other token, and calm page figures prove nothing.
+  assert.deepEqual([codes(report), report.concentration], [["holders-mint-mismatch"], "unknown"]);
   assert.equal(report.status, "defective");
 
   const other = { ...calm, identity: { mint: OTHER_MINT, name: "Other", symbol: "OTHER", decimals: 2 } };
@@ -288,6 +327,37 @@ test("parts of two tokens are never compared or mixed", () => {
   assert.deepEqual(codes(mixed), ["page-mint-mismatch"]);
   assert.equal(mixed.concentration, "below-thresholds");
   assert.deepEqual(auditedCodes({ page: forged({ ...calm, identity: null }) }), ["page-identity-malformed"]);
+});
+
+test("calm holders of another token never calm this one", () => {
+  const foreign = holders([], {}, { mint: OTHER_MINT });
+  const view = page();
+  const crowded = { ...view, concentration: { ...view.concentration, top10Bps: 9_000 } };
+  const high = summarizeTokenPageFairnessAudit(input({ holders: foreign, page: crowded }));
+  assert.deepEqual([codes(high), high.concentration], [["holders-mint-mismatch", "concentration-high"], "high"]);
+  // The largest holder of the other token is not named either.
+  assert.equal(detailOf(high, "concentration-high"),
+    "Largest holder: not known (limit 2000). Top ten: 9000 bps (limit 5000).");
+
+  const alone = summarizeTokenPageFairnessAudit(input({ holders: foreign, page: null }));
+  assert.deepEqual([codes(alone), alone.concentration],
+    [["launch-missing", "flow-missing", "holders-mint-mismatch"], "unknown"]);
+});
+
+test("a page for another token raises no level", () => {
+  const view = page();
+  const crowded = { ...view.concentration, top10Bps: 9_000 };
+  const other = { ...view, identity: { ...view.identity, mint: OTHER_MINT }, concentration: crowded };
+  const report = summarizeTokenPageFairnessAudit(input({ holders: null, page: other }));
+  assert.deepEqual([codes(report), report.concentration], [["page-mint-mismatch", "holders-missing"], "unknown"]);
+  // Nor does a page that names no token.
+  const nameless = summarizeTokenPageFairnessAudit(input({ holders: null, page: forged({ ...other, identity: null }) }));
+  assert.deepEqual([codes(nameless), nameless.concentration], [["page-identity-malformed", "holders-missing"], "unknown"]);
+
+  // Parts of the other token are still compared with each other.
+  const both = summarizeTokenPageFairnessAudit(input({ holders: holders([], {}, { mint: OTHER_MINT }), page: other }));
+  assert.deepEqual([codes(both), both.concentration],
+    [["page-mint-mismatch", "holders-mint-mismatch", "page-concentration-mismatch"], "unknown"]);
 });
 
 // Launch phase.
