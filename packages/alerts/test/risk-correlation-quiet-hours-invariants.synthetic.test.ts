@@ -241,7 +241,8 @@ test("liquidity drop: basis points match integer rounding away from half points"
       const expected = exactDrop(previousUsd, currentUsd);
       if (expected.half) continue;
       const actual = liquidityDrop({ previousUsd, currentUsd }).dropBps;
-      if (actual !== expected.bps) wrong.push([previousUsd, currentUsd, actual]);
+      // Keep a few: a diff of thousands of rows would hang the run instead of failing it.
+      if (actual !== expected.bps && wrong.length < 5) wrong.push([previousUsd, currentUsd, actual]);
       checked += 1;
     }
   }
