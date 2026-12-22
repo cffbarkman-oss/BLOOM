@@ -48,7 +48,7 @@ import {
 
 // Synthetic inputs only: every mint, bar, note and drawing here is made up.
 // Each assertion marked "Current behavior" pins what the source does today, not what it should do.
-// A follow-up that tightens the source must update that assertion on purpose.
+// A follow-up that tightens the source must update such an assertion on purpose.
 
 const ASSET = "BarkAsset1111111111111111111111111111111111";
 const SOL = "So11111111111111111111111111111111111111112";
@@ -237,7 +237,7 @@ test("a successful combination is order independent, idempotent and detached fro
   assert.deepEqual(forward.series.bars, [bar(60), bar(120), bar(180), bar(240), bar(300)]);
   assert.deepEqual(combineBarSeries(forward.series, forward.series), forward);
   assert.deepEqual(combineBarSeries(forward.series, left), forward);
-  // Frozen inputs give unfrozen copies, so no element of the result is an input object.
+  // Frozen inputs give unfrozen copies, so neither the identity nor any bar is an input object.
   assert.notEqual(forward.series.identity, left.identity);
   for (const item of forward.series.bars) assert.equal(Object.isFrozen(item), false);
 });
@@ -332,7 +332,7 @@ test("every anchor is checked and only time and price are stored", () => {
   }
 });
 
-test("each edit leaves a frozen input intact and returns a frozen set", () => {
+test("every edit kind leaves its frozen input intact and returns a frozen set", () => {
   const before = oneOfEach();
   const snapshot = JSON.stringify(drawingsDocument(before));
   const edits: DrawingEdit[] = [
@@ -355,7 +355,7 @@ test("each edit leaves a frozen input intact and returns a frozen set", () => {
   }
 });
 
-test("starting a history copies the set shallowly and freezes its own arrays", () => {
+test("starting a history shallow-copies a set and freezes the copied arrays", () => {
   const stored: Drawing = { id: "d1", kind: "vertical-line", anchors: [{ time: 1, price: 1 }] };
   const drawings: Drawing[] = [stored];
   const set: DrawingSet = { series: { mint: "SyntheticMintA", quoteMint: null }, nextId: 2, drawings };
@@ -422,7 +422,7 @@ test("the text bound and control character rule hold on add and on retext", () =
     { type: "add", kind: "text", anchors: [{ time: 1, price: 1 }], text },
     { type: "set-text", id: "d1", text },
   ];
-  // The bound counts UTF-16 code units, so an astral symbol costs two.
+  // The bound counts UTF-16 code units, so one astral symbol costs two units.
   for (const text of ["x".repeat(280), "\u{1F680}".repeat(140), "  padded  "]) {
     for (const edit of both(text)) assert.equal(applyDrawingEdit(base, edit).drawings.at(-1)!.text, text);
   }
@@ -467,7 +467,7 @@ test("bounded history drops the oldest steps and never rewrites earlier values",
   assert.equal(branched.past[0], oldest);
   assert.deepEqual([kept.past.length, kept.present.drawings.length, undone.value.future.length], [100, 103, 1]);
 
-  // Redo applies the same bound to a history that already holds the most undo steps.
+  // Redo applies the same bound to a history already holding the most undo steps.
   const forward = redoDrawing({ past: kept.past, present: kept.present, future: [emptyDrawings(SERIES)] });
   assert.equal(forward.status === "ok" ? forward.value.past.length : -1, 100);
   assert.equal(forward.status === "ok" ? forward.value.past[0] : null, kept.past[1]);
@@ -487,7 +487,7 @@ function auditInput(over: Partial<ChartCandleAnnotationInput> = {}): ChartCandle
   return { identity: CHART, sources: [], annotations: [], request: { audience: "public" }, ...over };
 }
 
-test("an audit over three overlapping sources gives exact sums, counts and order", () => {
+test("auditing three overlapping sources gives exact sums, counts and order", () => {
   const first = source("a", [bar(60), bar(120, { open: 1.5 }), bar(180, { open: 1.25, low: 0.5 })]);
   const second = source("b", [bar(120, { close: 2.5 }), bar(180, { high: 9 }), bar(240)]);
   const third = source("c", [bar(180, { close: 2.75, volumeBase: 0n, volumeQuote: 0n, trades: 0 }), bar(360)]);
