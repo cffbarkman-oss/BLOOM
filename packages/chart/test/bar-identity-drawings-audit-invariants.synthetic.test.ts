@@ -526,6 +526,8 @@ test("auditing three overlapping sources gives exact sums, counts and order", ()
 
 test("a degenerate audit keeps zero, empty and unreadable apart", () => {
   const empty = summarizeChartCandleAnnotations(deepFreeze(auditInput()));
+  assertOnlyFiniteNumbers(empty);
+  assert.deepEqual(empty.series, { status: "merged", bars: [], first: null, last: null, overlapTimes: [] });
   assert.deepEqual(empty.annotations, {
     status: "available",
     audience: "public",
