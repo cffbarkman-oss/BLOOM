@@ -159,6 +159,7 @@ test("mismatched receipt reviews are refused field by field on the localnet rece
   const unreviewed = { port: linkedStub, consent: f.c, committedBinding: committed(f) };
   // A negative fee would put the cap below the amount while amount plus fee still equals it.
   const negativeFee: ConsumedConsent = { ...reviewed, fee: -1n, maxDebit: 89n };
+  const zeroHash: ConsumedConsent = { ...reviewed, reviewHash: "0".repeat(64) };
   const cases: readonly [WalletSessionGateAttempt, string[]][] = [
     [{ ...base, receipt: { amount: 90n, shown } }, []],
     [{ ...unreviewed, receipt: { amount: 90n, shown } }, ["review-hash-mismatch"]],
@@ -190,11 +191,13 @@ test("mismatched receipt reviews are refused field by field on the localnet rece
     { ...base, ...settledFine, receipt: { amount: 90n, shown } },
     { ...unreviewed, ...settledFine, receipt: { amount: 90n, shown } },
     { ...base, ...settledFine, consent: negativeFee, committedBinding: binding(negativeFee), receipt: { amount: 90n, shown } },
+    { ...base, ...settledFine, consent: zeroHash, committedBinding: binding(zeroHash), receipt: { amount: 90n, shown } },
   ]);
   assert.deepEqual(completed.attempts.map(a => [a.verdict, a.failed]), [
     ["approved", []],
     ["breached", ["review:review-hash-mismatch"]],
     ["breached", ["review:receipt-terms-invalid"]],
+    ["breached", ["review:review-hash-mismatch"]],
   ]);
 });
 
