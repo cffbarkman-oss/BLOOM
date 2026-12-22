@@ -200,10 +200,16 @@ function upload(name, path, when) {
 
 /** ci-04 (owner decision on #69, 9 Dec 2026): every gate runs after a red one,
  * so the `gates` job gets 60 minutes; the other automatic jobs keep 30. */
-function automaticJob(when, steps, timeout = 30) {
+const jobRunsBase = "(github.event.action != 'labeled' || github.event.label.name == '" + readyLabel + "')";
+const jobRunsTier = cond => "${{ " + jobRunsBase + " && " + cond + " }}";
+const jobRunsLight = jobRunsTier(onLight);
+const jobRunsHeavyOrFull = jobRunsTier("(" + tier + " == 'heavy' || " + onFull + ")");
+const jobRunsFull = jobRunsTier(onFull);
+
+function automaticJob(when, steps, timeout = 30, jobIf = jobRunsHeavyOrFull) {
   return {
     needs: "changes",
-    if: jobRuns,
+    if: jobIf,
     "runs-on": runnerLabel,
     "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
@@ -245,7 +251,7 @@ function expectedAutomatic() {
       light: {
         ...namedByMatrix("light"),
         needs: "changes",
-        if: jobRuns,
+        if: jobRunsLight,
         "runs-on": runnerLabel,
         "timeout-minutes": 30,
         steps: [
@@ -255,8 +261,8 @@ function expectedAutomatic() {
         ],
       },
       build: automaticJob(onHeavyOrFull, [run("npm run typecheck", undefined, onHeavyOrFull)]),
-      unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)]),
-      system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)]),
+      unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)], 30, jobRunsFull),
+      system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)], 30, jobRunsFull),
       gates: automaticJob(onHeavyOrFull, [
         run("npm run check", gateEnv(), onHeavyOrFull),
         upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", onHeavyOrFull),

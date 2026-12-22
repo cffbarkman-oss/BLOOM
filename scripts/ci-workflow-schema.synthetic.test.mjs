@@ -201,7 +201,7 @@ function layout(workflow, github, classified) {
   const legs = {};
   for (const [name, job] of Object.entries(workflow.jobs)) {
     // A job-level `if:` sees `github` but not `matrix`; a false one skips the whole job.
-    if (!evaluate(wholeExpression(job.if), { github }).truthy) { skippedJobs.push(name); continue; }
+    if (!evaluate(wholeExpression(job.if), { github, needs: { changes: { outputs: { tier } } } }).truthy) { skippedJobs.push(name); continue; }
     const matrix = job.strategy?.matrix;
     const entries = matrix?.node ? matrix.node.map(node => ({ node })) : matrix?.check ? matrix.check.map(check => ({ check })) : [{}];
     for (const entry of entries) {
@@ -247,17 +247,23 @@ test("automatic CI: changes, light, four matrix jobs and CI result; every leg ne
   assert.deepEqual(Object.keys(jobs), ["changes", "light", "build", "unit", "system", "gates", "ci-result"]);
   assert.equal(jobs.changes.needs, undefined);
   assert.equal(jobs.changes.name, "changes");
+  const JOB_BASE = "(github.event.action != 'labeled' || github.event.label.name == '" + READY + "')";
+  const EXPECTED_JOB_IF = {
+    light: "${{ " + JOB_BASE + " && " + LIGHT_ONLY + " }}",
+    build: "${{ " + JOB_BASE + " && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}",
+    gates: "${{ " + JOB_BASE + " && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}",
+    unit: "${{ " + JOB_BASE + " && " + FULL_ONLY + " }}",
+    system: "${{ " + JOB_BASE + " && " + FULL_ONLY + " }}",
+  };
   for (const name of ["build", "unit", "system", "gates"]) {
     const job = jobs[name];
     assert.equal(job.needs, "changes");
-    // The only job-level condition skips label-only runs; every other run starts
-    // every leg, so all eight check names are reported (ci-05).
-    assert.equal(job.if, JOB_RUNS);
+    assert.equal(job.if, EXPECTED_JOB_IF[name]);
     assert.deepEqual(job.strategy.matrix.node, [22, 24]);
     assert.equal(job.steps.find(step => step.uses === "actions/setup-node@v4").with.cache, "npm");
   }
   assert.equal(jobs.light.needs, "changes");
-  assert.equal(jobs.light.if, JOB_RUNS);
+  assert.equal(jobs.light.if, EXPECTED_JOB_IF.light);
   assert.deepEqual(jobs["ci-result"].needs, ["changes", "light", "build", "unit", "system", "gates"]);
   assert.deepEqual(resultJobs, jobs["ci-result"].needs);
 });
@@ -579,11 +585,11 @@ test("ci-07: the tier decides which checks work; label-only runs skip every job 
       assert.notEqual(group, "ci-" + run.github.event.pull_request.number, label);
       continue;
     }
-    assert.deepEqual(skippedJobs, [], label);
-    assert.deepEqual(Object.keys(legs).sort(), [...CHECKS].sort(), label);
+    const expectedSkipped = tier === "light" ? ["build", "unit", "system", "gates"] : tier === "heavy" ? ["light", "unit", "system"] : ["light"];
+    assert.deepEqual(skippedJobs, expectedSkipped, label);
     assert.equal(flag, run.kind === "full" ? "1" : "0", label);
     assert.equal(tier, run.kind === "full" ? "full" : classified, label);
-    assert.deepEqual(["light", ...EIGHT].filter(name => legs[name].work), working(tier, run.github).sort((a, b) => ["light", ...EIGHT].indexOf(a) - ["light", ...EIGHT].indexOf(b)), label);
+    assert.deepEqual(["light", ...EIGHT].filter(name => legs[name]?.work), working(tier, run.github).sort((a, b) => ["light", ...EIGHT].indexOf(a) - ["light", ...EIGHT].indexOf(b)), label);
     assert.deepEqual(legs.changes.commands, run.kind === "full" ? [] : [classifyCommand], label);
     assert.deepEqual(legs["CI result"].commands, [resultCommand], label);
     if (tier === "full") {
@@ -624,9 +630,10 @@ test("ci-07: a workflow that drops a gate, a Node version or a tier condition, o
     rejectChanged("automatic", source, source.replace(check, check.replace("- run: npm run check", "- run: npm run check -- --from map")), "aggregate starts late");
     rejectChanged("automatic", source, source.replace(check, check.replace("- run: npm run check", "- run: node scripts/check-all.mjs --tier light")), "light subset in gates");
     rejectChanged("automatic", source, source.replace(check, check.replace("        if: ", "        continue-on-error: true\n        if: ")), "aggregate may fail");
-    rejectChanged("automatic", source, inJob(source, "gates", "    if: " + JOB_RUNS + "\n", "    if: github.event_name != 'pull_request'\n"), "job-level skip");
-    rejectChanged("automatic", source, inJob(source, "gates", "    if: " + JOB_RUNS + "\n", ""), "job-level condition removed");
-    rejectChanged("automatic", source, inJob(source, "unit", "== '" + READY + "' }}", "!= '" + READY + "' }}"), "full-ci label skipped");
+    const GATES_JOB_IF = "${{ (github.event.action != 'labeled' || github.event.label.name == '" + READY + "') && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}";
+    rejectChanged("automatic", source, inJob(source, "gates", "    if: " + GATES_JOB_IF + "\n", "    if: github.event_name != 'pull_request'\n"), "job-level skip");
+    rejectChanged("automatic", source, inJob(source, "gates", "    if: " + GATES_JOB_IF + "\n", ""), "job-level condition removed");
+    rejectChanged("automatic", source, inJob(source, "unit", "== '" + READY + "')", "!= '" + READY + "')"), "full-ci label skipped");
     rejectChanged("automatic", source, inJob(source, "system", "github.event.action != 'labeled' || ", ""), "only full-ci runs");
     rejectChanged("automatic", source, source.slice(0, source.indexOf("\n  gates:\n") + 1) + source.slice(source.indexOf("\n  ci-result:\n") + 1), "gates job removed");
     // A light tier that did heavy work, or heavy work keyed on light, is a different workflow.
