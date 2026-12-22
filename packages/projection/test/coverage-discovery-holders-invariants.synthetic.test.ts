@@ -62,6 +62,34 @@ test("every declared sort key orders expanded and pre-epoch years by instant, un
   }
 });
 
+test("equal and unknown sort values fall back to ascending project ID under every key", () => {
+  // Slot order is the reverse of ID order, so keeping replay order on a tie would be visible.
+  const tied = ["tie-c", "tie-b", "tie-a"].flatMap((id, n) => {
+    const identity = {projectId: id, mint: key(140 + n), blockTime: 1_800_000_000, observedAt: time(1_800_000_001)};
+    return [
+      fixture("tie-trade-" + n, 10 + n, {type: "trade", baseSize: 1n, quoteSize: 2n}, identity),
+      fixture("tie-migration-" + n, 20 + n, {type: "migration", fromCurve: "tie-curve-" + n},
+        {...identity, source: "pumpswap", programId: PUMP_SWAP, pool: "tie-pool-" + n}),
+    ];
+  });
+  const untimed = ["none-b", "none-a"].map((id, n) =>
+    holdersEvent("tie-" + id, 30 + n, holdersPayload([]), {projectId: id, mint: key(143 + n)}));
+  const projection = replay([...tied, ...untimed]);
+  assert.deepEqual([...projection.projects.keys()], ["tie-c", "tie-b", "tie-a", "none-b", "none-a"]);
+  for (const {key: sort} of DISCOVERY_SORTS) {
+    const items = discover(projection, {commitment: "confirmed", sort}).items;
+    // The tie is real: every timed row carries one instant and every untimed row carries none.
+    if (sort !== "projectId") {
+      assert.equal(new Set(items.slice(0, 3).map(row => row.sortKeys[sort])).size, 1, sort);
+      assert.notEqual(items[0]!.sortKeys[sort], null, sort);
+      assert.deepEqual(items.slice(3).map(row => row.sortKeys[sort]), [null, null], sort);
+    }
+    assert.deepEqual(items.map(row => row.id), sort === "projectId"
+      ? ["none-a", "none-b", "tie-a", "tie-b", "tie-c"]
+      : ["tie-a", "tie-b", "tie-c", "none-a", "none-b"], sort);
+  }
+});
+
 test("discover filters before limiting and never mutates the projection or query", () => {
   // Curve accounts give each project a program ID, so the program filter has something to match.
   const curve = (signature: string, slot: number, overrides: Overrides) =>
