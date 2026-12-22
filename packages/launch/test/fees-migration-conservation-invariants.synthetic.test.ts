@@ -166,6 +166,12 @@ test("creator fractions reconcile across migrations without overdrawing surplus"
     assert.ok(split.creator >= 0n && split.protocol >= 0n);
     assert.equal(split.dust, split.protocol - surplus * 5n / 8n);
   }
+  // Prior debt exceeds this surplus. Pay one unit and preserve the rest.
+  const limited = splitSurplus({ quoteReserveLamports: 1n, thresholdLamports: 0n }, migration, 20_000n);
+  assert.deepEqual(limited, { surplus: 1n, creator: 1n, protocol: 0n, dust: 0n, creatorCarry: 13_750n });
+  // Repayment reduces protocol funds by one whole unit.
+  assert.deepEqual(splitSurplus({ quoteReserveLamports: 8n, thresholdLamports: 0n }, migration, limited.creatorCarry),
+    { surplus: 8n, creator: 4n, protocol: 4n, dust: -1n, creatorCarry: 3_750n });
   assert.throws(() => splitSurplus(inventory, migration, -1n), /carry must be/);
 });
 
