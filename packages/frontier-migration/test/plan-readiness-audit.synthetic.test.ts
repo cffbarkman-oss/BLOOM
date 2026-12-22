@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fc from "fast-check";
-import { exactPlan, label, type Receipt } from "../src/coordinator.synthetic.js";
+import { exactPlan, label, nativePorts, type Receipt } from "../src/coordinator.synthetic.js";
 import { DenyByDefaultFeeDestination, type FeeDestinationPort, type RightsContract } from "../src/destination.js";
 import {
   summarizeMigrationPlanReadiness, type MigrationJournalEntry, type MigrationPlanReadiness, type MigrationPlanReadinessInput,
@@ -131,6 +131,19 @@ test("R04 a permissive native default blocks even when the coordinator admits", 
     assert.equal(s.step(), "reserve");
   } finally {
     DenyByDefaultFeeDestination.prototype.assess = original;
+  }
+  // Object.freeze(nativePorts) is shallow, so the instance itself can be patched.
+  const t = fixture();
+  try {
+    (nativePorts.destination as { assess: unknown }).assess = () => "synthetic-bound";
+    for (const destination of [t.ports.destination, undefined]) {
+      const r = audit(t, { destination });
+      assert.deepEqual([r.status, r.destination.nativeDefault, codes(r)], ["blocked", "not-denied", ["destination-default-not-deny"]]);
+    }
+    delete t.ports.destination;
+    assert.equal(t.step(), "reserve");
+  } finally {
+    delete (nativePorts.destination as { assess?: unknown }).assess;
   }
   assert.equal(audit(fixture()).status, "ready");
 });
@@ -265,6 +278,18 @@ test("R08 incomplete journal states report holds and failures", () => {
   assert.deepEqual([blocked.status, blocked.findings.map(f => [f.code, f.node, f.at]), blocked.next],
     ["blocked", [["post-effect-unproven", "install", 4]], BLOCKED_NONE]);
   assert.equal(unproven.step(), "F7-unqualified");
+
+  // Every node closed, but the last close carries a foreign occurrence.
+  const wrong = fixture();
+  close(wrong, "install");
+  dispatch(wrong);
+  wrong.observe("migrate", { occurrence: "other-tx" });
+  assert.equal(wrong.step(), "close");
+  wrong.clear();
+  const mismatch = audit(wrong);
+  assert.deepEqual([mismatch.status, mismatch.findings.map(f => [f.code, f.node, f.at]), mismatch.holds.map(h => h.code), mismatch.next],
+    ["blocked", [["graduation-occurrence-mismatch", "migrate", 9]], ["completion-unassessed"], BLOCKED_NONE]);
+  assert.equal(wrong.step(), "completion-held");
 });
 
 test("R09 the next reservation must fit the remaining cost cap", () => {
@@ -298,6 +323,11 @@ test("R10 tampered checkpoints fail at the first impossible entry", () => {
     ["rights drift", cp => { (cp[4]!.postEffect!.rightsAfter as { project: string }).project = "other"; }, 4,
       "post-effect does not match its receipt"],
     ["foreign binding", cp => retouch(cp[4]!, { binding: { ...s.binding, mint: "other" } }), 4, "receipt is not bound to this node"],
+    ["foreign receipt label", cp => retouch(cp[4]!, { genesis: "other" as never }), 4, "receipt is not bound to this node"],
+    ["receipt for next node", cp => retouch(cp[4]!, { node: "migrate" }), 4, "receipt is not bound to this node"],
+    ["post-effect label", cp => { (cp[4]!.postEffect as { genesis: string }).genesis = "other"; }, 4,
+      "post-effect does not match its receipt"],
+    ["post-effect cost", cp => { cp[4]!.postEffect!.receipt.cost = 2n; }, 4, "post-effect does not match its receipt"],
     ["repeated uncertain", cp => { cp.splice(1, 0, uncertain, uncertain); }, 2, "uncertain entry repeated"],
     ["double reservation", cp => { cp.splice(1, 0, structuredClone(cp[0]!)); }, 1, "reserve while exposure is open"],
     ["matched failure", cp => { cp[4]!.phase = "failure"; }, 4, "outcome does not fit phase"],
@@ -332,6 +362,9 @@ test("R11 invalid inputs report invalid with every verdict unchecked", () => {
     ["devnet binding", { binding: { ...s.binding, profile: "devnet" } }, [["input-binding-invalid", null]]],
     ["live mode", { binding: { ...s.binding, rights: { ...s.binding.rights, mode: "live" } } }, [["input-binding-invalid", null]]],
     ["same pools", { binding: { ...s.binding, rights: { ...s.binding.rights, successor: "curve" } } }, [["input-binding-invalid", null]]],
+    ["unknown route", { binding: { ...s.binding, route: "other" } }, [["input-binding-invalid", null]]],
+    ["mainnet rights", { binding: { ...s.binding, rights: { ...s.binding.rights, genesis: "mainnet" } } }, [["input-binding-invalid", null]]],
+    ["empty mint", { binding: { ...s.binding, mint: "" } }, [["input-binding-invalid", null]]],
     ["number gross", { plan: { ...s.plan, reserves: [{ ...s.plan.reserves[0], gross: 40 }, s.plan.reserves[1]] } }, [["input-plan-invalid", null]]],
     ["one reserve", { plan: { ...s.plan, reserves: [s.plan.reserves[0]] } }, [["input-plan-invalid", null]]],
     ["sparse nodes", { plan: { ...s.plan, nodes: holes } }, [["input-plan-invalid", null]]],
@@ -454,6 +487,7 @@ test("R14 exposure rules hold on short hand-built journals", () => {
     ["reserved observation", touched(outside.slice(0, 1), 0, { reservation: 0 }), 0, "observation is not external"],
     ["second observation", copy(outside[0]!, outside[0]!), 1, "second external observation"],
     ["unreserved no-dispatch", copy(withdrawn[4]!), 0, "no-dispatch without its reservation"],
+    ["second no-dispatch", copy(...withdrawn, withdrawn[4]!), 5, "no-dispatch without its reservation"],
     ["stale no-dispatch", touched(withdrawn, 4, { reservation: 1 }), 4, "no-dispatch without its reservation"],
     ["external no-dispatch", touched(withdrawn, 4, { actor: "external" }), 4, "no-dispatch without its reservation"],
     ["costly no-dispatch", touched(withdrawn, 4, { cost: 1n }), 4, "no-dispatch receipt is not proven"],
