@@ -209,7 +209,11 @@ test("XIRR results do not depend on where the calendar starts", () => {
     yearly(-100n, 230n, -132n),
     [flow(0, -5n), flow(7, 6n)],
   ];
-  assert.deepEqual(series.map((rows) => xirr(rows).status), ["observed", "observed", "unavailable", "unavailable"]);
+  const outcomes = series.map((rows) => {
+    const result = xirr(rows);
+    return result.status === "observed" ? result.status : result.reason;
+  });
+  assert.deepEqual(outcomes, ["observed", "observed", "ambiguous-root", "no-convergence"]);
   for (const rows of series) {
     for (const offset of [1, Date.UTC(2026, 11, 22), Number.MAX_SAFE_INTEGER - 3 * YEAR_MS]) {
       assert.deepEqual(xirr(rows.map((row) => flow(row.atMs + offset, row.amount))), xirr(rows));
@@ -337,8 +341,8 @@ test("XIRR names the first broken precondition and refuses every non-array", () 
   assert.deepEqual(xirr([rows[0], , rows[1]] as XirrCashflow[]), noRate("invalid-cashflows"));
   // A guess just inside the domain is a starting point, not an error.
   near(rate(xirr(rows, -1 + Number.EPSILON)), 0.1);
-  // One instant, or money that only ever moves one way, has no rate.
-  for (const flows of [[flow(0, -100n), flow(0, 110n)], yearly(-1n, -2n, -3n), yearly(0n, 5n, 5n), yearly(0n, 0n)]) {
+  // Nothing, one instant, or money that only ever moves one way has no rate.
+  for (const flows of [[], [flow(0, -100n), flow(0, 110n)], yearly(-1n, -2n, -3n), yearly(0n, 5n, 5n), yearly(0n, 0n)]) {
     assert.deepEqual(xirr(flows), noRate("no-sign-change"));
   }
 });
@@ -705,4 +709,14 @@ test("falling periods, downside periods and drawdowns agree on one curve", () =>
   const report = drawdownStats(equityCurve(roundTrip));
   assert.ok(report.status === "drawdown");
   assert.deepEqual(report.maxDrawdown.bps, { status: "observed", value: 2_000n, rounding: "ceil" });
+  assert.equal(report.maxDrawdown.recovery.status, "not-recovered");
+
+  // The other way round, the same 2,000 bps fall is made good one year later.
+  const madeGood = drawdownStats(equityCurve([-2_000n, 2_500n]));
+  assert.ok(madeGood.status === "drawdown");
+  assert.deepEqual(madeGood.episodes, [{
+    peakAtMs: 0, peakEquity: 100_000_000n, troughAtMs: YEAR_MS, troughEquity: 80_000_000n, amount: 20_000_000n,
+    bps: { status: "observed", value: 2_000n, rounding: "ceil" }, declineMs: YEAR_MS, durationMs: 2 * YEAR_MS,
+    recovery: { status: "recovered", atMs: 2 * YEAR_MS, equity: 100_000_000n, troughToRecoveryMs: YEAR_MS },
+  }]);
 });
