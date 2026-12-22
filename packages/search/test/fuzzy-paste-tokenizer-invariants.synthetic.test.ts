@@ -32,7 +32,7 @@ const awkward = fc.string({
 
 test("wellFormed agrees with a unit scan at any length", () => {
   // Oracle: every high surrogate is followed by a low one, with no spare low.
-  const scan = (value: string): boolean => {
+  const unitOracle = (value: string): boolean => {
     for (let i = 0; i < value.length; i++) {
       const unit = value.charCodeAt(i);
       if (unit < 0xd800 || unit > 0xdfff) continue;
@@ -46,8 +46,8 @@ test("wellFormed agrees with a unit scan at any length", () => {
   let accepted = 0, refused = 0;
   for (const a of units) for (const b of units) for (const c of units) {
     const value = a + b + c;
-    assert.equal(wellFormed(value), scan(value), hex(value));
-    if (scan(value)) accepted++; else refused++;
+    assert.equal(wellFormed(value), unitOracle(value), hex(value));
+    if (unitOracle(value)) accepted++; else refused++;
   }
   assert.ok(accepted > 0 && refused > 0);
   // The predicate has no length bound of its own; the readers below add one.
@@ -233,21 +233,21 @@ test("fuzzy search caps the page while total counts every match", () => {
 
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 /** Base58 text of a big-endian value held in `size` bytes. */
-function encode(value: bigint, size = 32): string {
+function base58Fixture(value: bigint, size = 32): string {
   let digits = "", rest = value, used = 0;
   for (let v = value; v > 0n; v >>= 8n) used++;
   for (; rest > 0n; rest /= 58n) digits = ALPHABET[Number(rest % 58n)]! + digits;
   return "1".repeat(size - used) + digits;
 }
 const TOP = 1n << 256n;
-const mint = encode(TOP / 3n);
-const otherMint = encode(TOP / 7n);
+const mint = base58Fixture(TOP / 3n);
+const otherMint = base58Fixture(TOP / 7n);
 
 test("isMintAddress is exact at every byte-length boundary", () => {
   // For each leading-zero count, the smallest and largest 32-byte values pass.
   for (let used = 1n; used <= 32n; used++) {
     for (const value of [1n << (8n * (used - 1n)), (1n << (8n * used)) - 1n]) {
-      const address = encode(value);
+      const address = base58Fixture(value);
       assert.equal(isMintAddress(address), true, address);
       // One zero byte more or fewer is a wrong length.
       assert.equal(isMintAddress("1" + address), false, address);
@@ -256,8 +256,8 @@ test("isMintAddress is exact at every byte-length boundary", () => {
   }
   assert.equal(isMintAddress("1".repeat(32)), true, "all-zero address");
   // 2^256 needs 33 bytes, yet its text is as long as that of 2^256 - 1.
-  assert.equal(encode(TOP, 33).length, encode(TOP - 1n).length);
-  assert.equal(isMintAddress(encode(TOP, 33)), false);
+  assert.equal(base58Fixture(TOP, 33).length, base58Fixture(TOP - 1n).length);
+  assert.equal(isMintAddress(base58Fixture(TOP, 33)), false);
   assert.equal(isMintAddress("z".repeat(44)), false);
   // A character outside the alphabet is refused at every position.
   for (let i = 0; i < mint.length; i++) {
@@ -397,6 +397,35 @@ test("searchDocumentAllows admits only external public rows outside the test pro
   for (const kind of SEARCH_KINDS) {
     if (kind === "token" || kind === "project") assert.equal(searchDocumentAllows(row("fact", { kind })), true, kind);
   }
+});
+
+test("search rechecks the compliance decision for rows already in the index", async () => {
+  // Only the decision is replaced, in a child, so the indexed row stays put.
+  const script = `
+    import { mock } from "node:test";
+    const [search, compliance] = process.argv.slice(1);
+    const real = await import(compliance);
+    let denied = false;
+    mock.module(compliance, { namedExports: { ...real, reconCompliance: category => denied
+      ? { state: "deny", reason: "compliance-pending", question: "Q05" } : real.reconCompliance(category) } });
+    const { SearchIndex } = await import(search);
+    const index = new SearchIndex();
+    index.upsert({ synthetic: true, kind: "project", id: "row", title: "Cedar", ticker: "CDR", text: "", address: null,
+      ownerId: null, visibility: "public", state: "visible", observedAt: null, barkLaunched: false, verifiedProject: null });
+    const pages = [false, true, false].map(next => {
+      denied = next;
+      const { items, total, suggestions } = index.search("cedar", { viewerId: "viewer", canView: () => true });
+      return { ids: items.map(item => item.id), total, suggestions };
+    });
+    console.log(JSON.stringify(pages));
+  `;
+  const { stdout } = await promisify(execFile)(process.execPath,
+    ["--experimental-test-module-mocks", "--input-type=module", "-e", script,
+      new URL("../src/index.js", import.meta.url).href, import.meta.resolve("@bark/compliance")],
+    { encoding: "utf8", env: {} });
+  const shown = { ids: ["project:row"], total: 1, suggestions: ["Cedar", "CDR"] };
+  // The last page proves the row was withheld by the read, not removed.
+  assert.equal(stdout.trim(), JSON.stringify([shown, { ids: [], total: 0, suggestions: [] }, shown]));
 });
 
 test("suggestions stop at the cap in rank order", () => {
