@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-fees",
   "path": "packages/frontier-fees",
-  "tests": 36,
+  "tests": 55,
   "readmeRow": "| [@bark/frontier-fees](packages/frontier-fees) | Synthetic fee waterfalls and atomic one-use consent reservations. | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance |",
-  "indexRow": "| [@bark/frontier-fees](../packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 36 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |",
+  "indexRow": "| [@bark/frontier-fees](../packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 55 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |",
   "section": [
     "### @bark/frontier-fees",
     "",
