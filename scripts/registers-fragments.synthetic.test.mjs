@@ -155,7 +155,7 @@ test("a pull request that edits an aggregate's generated part fails naming the f
   const index = script("index.mjs", ["--check"]);
   assert.notEqual(index.status, 0);
   assert.match(index.output, /docs\/package-index\.md is stale: this pull request changes a generated part/);
-  assert.match(index.output, /update docs\/registers\.d\/alerts\.json instead/);
+  assert.match(index.output, /refreshed nightly on main/);
   const counts = script("counts.mjs", ["--check"]);
   assert.notEqual(counts.status, 0);
   assert.match(counts.output, /README\.md has stale counts: this pull request changes a generated part/);
@@ -193,7 +193,7 @@ test("a pure refresh pull request passes and a mixed one fails", () => {
   assert.equal(script("index.mjs", ["--mode=pr"], "stale-main").status, 0);
   const mixed = script("index.mjs", ["--check"], "stale-main");
   assert.notEqual(mixed.status, 0);
-  assert.match(mixed.output, /docs\/registers\.d\/api\.json/);
+  assert.match(mixed.output, /refreshed nightly on main/);
   restore();
 });
 
@@ -218,13 +218,21 @@ test("main mode catches a stale fragment, a missing fragment and a hand-edited a
   ];
   for (const [name, mutate, expected] of mutations) {
     mutate();
-    for (const mode of ["main", "pr"]) {
+    const modes = name.includes("hand-edited") ? ["main", "pr"] : ["main"];
+    for (const mode of modes) {
       const run = script("index.mjs", ["--check", "--mode=" + mode]);
       assert.notEqual(run.status, 0, name + " (" + mode + ") was not caught");
       assert.match(run.output, expected, name + " (" + mode + ")");
     }
     restore();
   }
+  // Zero-Waste: PR mode computes fragments in memory; adding a test without touching docs/registers.d/*.json passes.
+  gitOk("checkout", "-q", "-b", "pr-in-memory", "main");
+  addTest("api");
+  assert.equal(script("index.mjs", ["--check", "--mode=pr"]).status, 0, "PR --check must compute fragments in memory");
+  assert.equal(script("counts.mjs", ["--check", "--mode=pr"]).status, 0, "PR counts --check must pass without fragment commit");
+  restore();
+  gitOk("checkout", "-q", "main");
   const readme = readFileSync(join(root, "README.md"), "utf8");
   writeFileSync(join(root, "README.md"), readme.replace(/All (\d+) tests run offline/, (_, n) => "All " + (Number(n) + 1) + " tests run offline"));
   const counts = script("counts.mjs", ["--check", "--mode=main"]);
@@ -302,10 +310,13 @@ test("push-to-main emits a non-failing registers-drift notice for package-derive
     assert.notEqual(nonPkgFail.status, 0, "non-package count drift must still fail on push to main");
     writeFileSync(mapPath, origMap);
 
-    // Fragment != source still hard-fails even on push to main.
+    // Zero-Waste: fragment staleness on push to main emits a non-failing notice; strict main & registers-refresh --check still fail.
     addTest("api");
-    const fragFail = runWithEnv("index.mjs", ["--check"], pushEnv);
-    assert.notEqual(fragFail.status, 0, "fragment drift must still fail on push to main");
+    const fragNotice = runWithEnv("index.mjs", ["--check"], pushEnv);
+    assert.equal(fragNotice.status, 0, "fragment drift on push to main must be notice-only: " + fragNotice.output);
+    assert.match(fragNotice.output, /registers-drift notice \(push to main\): docs\/registers\.d\/api\.json is stale/);
+    assert.notEqual(runWithEnv("index.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("registers-refresh.mjs", ["--check"], pushEnv).status, 0);
   } finally {
     gitOk("checkout", "-q", "--", testFile, "docs/registers.d/api.json", "docs/research/bark-map.md");
   }
