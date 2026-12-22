@@ -360,7 +360,7 @@ test("configuration accepts exactly its bounds and returns a frozen copy", () =>
   }
 });
 
-test("a stored preference is canonical, so storing it again changes nothing", () => {
+test("a stored preference is canonical, and malformed civil times are refused", () => {
   const plain = parsePreference(optIn());
   assert.deepEqual(plain, { category: "claims", channel: "in-app", enabled: true, digest: "immediate" });
   const full = parsePreference(optIn({ digest: "daily", digestAt: "00:00", digestTimeZone: "Asia/Kathmandu",
@@ -376,6 +376,21 @@ test("a stored preference is canonical, so storing it again changes nothing", ()
   }
   assert.throws(() => parsePreference(optIn({ digest: "daily", digestAt: "08:00" })), /^Error: Invalid notification time zone$/);
   assert.throws(() => parsePreference(optIn({ digest: "daily", digestTimeZone: "UTC" })), /^Error: Invalid notification civil time$/);
+  // Each bad time is tried in all three fields, and the scheduler refuses it as well.
+  for (const time of ["24:00", "25:01", "29:59", "30:00", "99:00", "12:60", "12:99", "8:00", "08:0", "008:00", "08:000", "0800", "08.00",
+    "-1:00", "08:-1", "", " 08:00", "08:00 ", "08:00\n", "08:00:00", "08:00Z", "8pm", "\u0660\u0668:00", 480, null, ["08:00"]]) {
+    const bad = time as string;
+    const malformed: Readonly<Record<string, Preference>> = {
+      digestAt: optIn({ digest: "daily", digestAt: bad, digestTimeZone: "UTC" }),
+      start: optIn({ quietHours: { timeZone: "UTC", start: bad, end: "07:00" } }),
+      end: optIn({ quietHours: { timeZone: "UTC", start: "22:00", end: bad } }),
+    };
+    for (const [field, preference] of Object.entries(malformed)) {
+      const label = field + " " + JSON.stringify(time);
+      assert.throws(() => parsePreference(preference), /^Error: Invalid notification civil time$/, label);
+      assert.throws(() => nextNotificationTime(preference, NOW), /^Error: Invalid notification civil time$/, label);
+    }
+  }
 });
 
 test("UTC schedules match plain integer arithmetic at every sampled minute", () => {
