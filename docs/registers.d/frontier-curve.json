@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-curve",
   "path": "packages/frontier-curve",
-  "tests": 58,
+  "tests": 76,
   "readmeRow": "| [@bark/frontier-curve](docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | @bark/frontier-gates |",
-  "indexRow": "| [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 58 | @bark/frontier-gates | - |",
+  "indexRow": "| [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 76 | @bark/frontier-gates | - |",
   "section": [
     "### @bark/frontier-curve",
     "",
