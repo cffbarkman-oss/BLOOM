@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-liquidity",
   "path": "packages/frontier-liquidity",
-  "tests": 4,
+  "tests": 18,
   "readmeRow": "| [@bark/frontier-liquidity](docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | @bark/frontier-gates, @bark/solana |",
-  "indexRow": "| [@bark/frontier-liquidity](../docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | 4 | @bark/frontier-gates, @bark/solana | - |",
+  "indexRow": "| [@bark/frontier-liquidity](../docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | 18 | @bark/frontier-gates, @bark/solana | - |",
   "section": [
     "### @bark/frontier-liquidity",
     "",
