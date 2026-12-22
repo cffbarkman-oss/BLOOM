@@ -48,8 +48,15 @@ export function negotiateLocale(preference?: string | null, acceptLanguage?: str
   return ranked[0]?.locale ?? DEFAULT_LOCALE;
 }
 
-/** Localized request text, isolated across concurrent and nested callbacks. */
+/** Localized request text, isolated across concurrent and nested callbacks.
+ * Both arguments are checked before any context is entered, so a cast or
+ * untyped caller can never make currentLocale() report another value.
+ * A locale other than "en" or "sv" throws RangeError, with no coercion or tag
+ * matching (negotiateLocale handles input text). A callback that is not a
+ * function throws TypeError. Neither message echoes the refused value. */
 export function withLocale<T>(locale: Locale, callback: () => T): T {
+  if (locale !== "en" && locale !== "sv") throw new RangeError('unsupported locale: expected "en" or "sv"');
+  if (typeof callback !== "function") throw new TypeError("locale callback must be a function");
   return context.run(locale, callback);
 }
 
