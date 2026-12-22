@@ -169,16 +169,17 @@ function displayFlags(c: ConsumedConsent, display: NonNullable<WalletSessionGate
   if (c.reviewHash !== digest(expected)) failed.push("review-hash-mismatch");
 }
 
-// Receipt lane: the receipt is the plan amount and the cap is amount plus fee, exactly. Every field
-// the approval stub showed must equal `receiptReview`. The review hash over that text is checked
-// by `rehearse` itself, so this lane can only be approved with a completed rehearsal.
+// Receipt lane: the receipt must be the plan amount and the fee must not be negative. The cap
+// is amount plus fee, exactly. `rehearse` requires the consent's review hash to be the digest of
+// the `receiptReview` text, and every shown field must equal that text. A settled outcome is
+// only evidence, so the audit repeats each of these checks.
 function receiptFlags(c: ConsumedConsent, receipt: NonNullable<WalletSessionGateAttempt["receipt"]>, failed: string[]): void {
   const { amount, shown } = receipt;
   if (typeof amount !== "bigint" || amount <= 0n) {
     failed.push("receipt-amount-invalid");
     return;
   }
-  if (typeof c.minReceipt !== "bigint" || typeof c.maxDebit !== "bigint" || typeof c.fee !== "bigint") {
+  if (typeof c.minReceipt !== "bigint" || typeof c.maxDebit !== "bigint" || typeof c.fee !== "bigint" || c.fee < 0n) {
     failed.push("receipt-terms-invalid");
     return;
   }
@@ -189,6 +190,7 @@ function receiptFlags(c: ConsumedConsent, receipt: NonNullable<WalletSessionGate
     failed.push("receipt-review-uncomputable");
     return;
   }
+  if (c.reviewHash !== digest(JSON.stringify(review))) failed.push("review-hash-mismatch");
   // The stub always says cluster "localnet". A consent on any other chain contradicts it.
   if (review.chain !== "solana:localnet") failed.push("receipt-chain-not-localnet");
   if (typeof shown !== "object" || shown === null || Array.isArray(shown)) {

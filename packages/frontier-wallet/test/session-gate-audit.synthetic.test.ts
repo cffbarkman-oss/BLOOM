@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { ClusterNotAllowed } from "@bark/frontier-gates/cluster";
 import { OwnerDecisionPending } from "@bark/frontier-gates/decisions";
 import { encodeBase58 } from "@bark/solana";
-import { rehearse, type ConsumedConsent, type Reservation } from "../src/gate.js";
+import { binding, rehearse, type ConsumedConsent, type Reservation } from "../src/gate.js";
 import { DenyEmbeddedWallet, linkedFixturePort, selectEmbeddedWallet, transferDisplay, type WalletPort } from "../src/port.js";
 import { digest } from "../src/proof.js";
 import { summarizeWalletSessionGateAudit, type WalletSessionGateAttempt } from "../src/session-gate-audit.js";
@@ -152,20 +152,29 @@ test("mismatched receipt reviews are refused field by field on the localnet rece
     operation: receiptOperation, amountLamports: "90", feeLamports: "5000", receiptProgram: localReceiptProgram,
     receiptOpcode: 1, recentHashHex: "ab".repeat(32), lastValidHeight: "11", messageDigest: f.c.messageDigest };
   const { feeLamports: _dropped, ...withoutFee } = shown;
-  const base = { port: linkedStub, consent: f.c, committedBinding: committed(f) };
+  // The reviewed consent hashes the hand-written fields above, in the stub's own order.
+  const reviewed: ConsumedConsent = { ...f.c, reviewHash: digest(JSON.stringify(shown)) };
+  const base = { port: linkedStub, consent: reviewed, committedBinding: binding(reviewed) };
+  // The scenario's own consent keeps the hash of another text, which `rehearse` refuses.
+  const unreviewed = { port: linkedStub, consent: f.c, committedBinding: committed(f) };
+  // A negative fee would put the cap below the amount while amount plus fee still equals it.
+  const negativeFee: ConsumedConsent = { ...reviewed, fee: -1n, maxDebit: 89n };
   const cases: readonly [WalletSessionGateAttempt, string[]][] = [
     [{ ...base, receipt: { amount: 90n, shown } }, []],
+    [{ ...unreviewed, receipt: { amount: 90n, shown } }, ["review-hash-mismatch"]],
     [{ ...base, receipt: { amount: 90n, shown: { ...shown, amountLamports: "91" } } }, ["receipt-field-differs:amountLamports"]],
     [{ ...base, receipt: { amount: 90n, shown: withoutFee } }, ["receipt-field-differs:feeLamports"]],
     [{ ...base, receipt: { amount: 90n, shown: { ...shown, receiptOpcode: "1" } } }, ["receipt-field-differs:receiptOpcode"]],
     [{ ...base, receipt: { amount: 90n, shown: { ...shown, memo: "x", aside: 1 } } }, ["receipt-field-extra:aside", "receipt-field-extra:memo"]],
-    [{ ...base, receipt: { amount: 91n, shown: { ...shown, amountLamports: "91" } } }, ["min-receipt-not-exact", "max-debit-not-exact"]],
-    [{ ...base, consent: { ...f.c, maxDebit: 5091n }, receipt: { amount: 90n, shown } }, ["max-debit-not-exact"]],
+    [{ ...base, receipt: { amount: 91n, shown: { ...shown, amountLamports: "91" } } },
+      ["min-receipt-not-exact", "max-debit-not-exact", "review-hash-mismatch"]],
+    [{ ...base, consent: { ...reviewed, maxDebit: 5091n }, receipt: { amount: 90n, shown } }, ["max-debit-not-exact"]],
+    [{ ...base, consent: negativeFee, receipt: { amount: 90n, shown } }, ["receipt-terms-invalid"]],
     [{ ...base, receipt: { amount: 0n, shown } }, ["receipt-amount-invalid"]],
     [{ ...base, receipt: { amount: 90n, shown: null as unknown as Record<string, unknown> } }, ["receipt-shown-malformed"]],
     [{ ...base, receipt: { amount: 90n, shown }, display: { unsigned: f.unsigned, displayed: "" } }, ["display-unexpected"]],
-    [{ ...base, consent: { ...f.c, chain: "solana:devnet" }, receipt: { amount: 90n, shown } },
-      ["receipt-chain-not-localnet", "receipt-field-differs:chain"]],
+    [{ ...base, consent: { ...reviewed, chain: "solana:devnet" }, receipt: { amount: 90n, shown } },
+      ["review-hash-mismatch", "receipt-chain-not-localnet", "receipt-field-differs:chain"]],
   ];
   for (const [attempt, failed] of cases) {
     const [audit] = summarizeWalletSessionGateAudit([attempt]).attempts;
@@ -175,6 +184,18 @@ test("mismatched receipt reviews are refused field by field on the localnet rece
   }
   const [missing] = summarizeWalletSessionGateAudit([base]).attempts;
   assert.deepEqual(missing.review, { status: "unknown", failed: [], unobserved: ["receipt-unobserved"] });
+  // A settled outcome never stands in for these checks: a completed rehearsal on a bad review is a breach.
+  const settledFine = { outcome: { status: "fulfilled", value: undefined } as const, walletPrompted: true };
+  const completed = summarizeWalletSessionGateAudit([
+    { ...base, ...settledFine, receipt: { amount: 90n, shown } },
+    { ...unreviewed, ...settledFine, receipt: { amount: 90n, shown } },
+    { ...base, ...settledFine, consent: negativeFee, committedBinding: binding(negativeFee), receipt: { amount: 90n, shown } },
+  ]);
+  assert.deepEqual(completed.attempts.map(a => [a.verdict, a.failed]), [
+    ["approved", []],
+    ["breached", ["review:review-hash-mismatch"]],
+    ["breached", ["review:receipt-terms-invalid"]],
+  ]);
 });
 
 test("the shown transfer text binds the review hash and a mismatch is refused before any prompt", async t => {
