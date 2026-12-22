@@ -110,11 +110,11 @@ test("decisions depend on origin evidence only, never on the project id, and rep
   ];
   fc.assert(fc.property(fc.string(), fc.constantFrom(...origins), (projectId, origin) => {
     const input = freezeDeep(structuredClone({ projectId, origin }));
-    const reference = barkOnlyAdmission.evaluate({ projectId: "bark-launched", origin });
+    const baseline = barkOnlyAdmission.evaluate({ projectId: "bark-launched", origin });
     const first = barkOnlyAdmission.evaluate(input);
-    assert.deepEqual(first, reference);
+    assert.deepEqual(first, baseline);
     (first.evidenceReferences as EvidenceReference[]).push(fixture.ref);
-    assert.deepEqual(barkOnlyAdmission.evaluate(input), reference, "results are detached from later calls");
+    assert.deepEqual(barkOnlyAdmission.evaluate(input), baseline, "results are detached from later calls");
   }), seeds(61601));
 });
 
@@ -248,6 +248,8 @@ test("discovery and pipeline rows agree over real projections", () => {
     assert.deepEqual(rows.map(row => row.id),
       Array.from({ length: 401 }, (_, i) => "project-" + String(i).padStart(3, "0")));
     assert.deepEqual(pipelineRows(result, commitment), rows);
+    assert.deepEqual(discoveryRows(result.projection, discover, commitment), rows);
+    assert.deepEqual(pipelineRows(result, commitment), rows);
   }
 });
 
@@ -336,6 +338,14 @@ test("a sub-second limit can read stale at its own boundary, never fresh beyond 
   assert.equal(exact.freshness, "stale");
   assert.equal(marketAge(observedAt, (BASE_MS + 199) / 1000, 0.1).freshness, "fresh");
   assert.equal(marketAge(observedAt, (BASE_MS + 201) / 1000, 0.1).freshness, "stale");
+  // One millisecond either side is always exact, for any millisecond limit.
+  fc.assert(fc.property(fc.integer({ min: 0, max: 100_000_000 }), fc.integer({ min: 1, max: 100_000 }),
+    (offset, limitMs) => {
+      const start = BASE_MS + offset, limit = limitMs / 1000;
+      const freshness = (gapMs: number) => marketAge(start / 1000, (start + gapMs) / 1000, limit).freshness;
+      assert.equal(freshness(limitMs - 1), "fresh");
+      assert.equal(freshness(limitMs + 1), "stale");
+    }), seeds(61604));
 });
 
 test("a future source time leaves the age unknown", () => {
@@ -399,6 +409,8 @@ test("evidence age is unknown without an observed, timed fact and rejects malfor
   }
   assert.equal(evidenceAge(forged("observed", 90), 100, 10).freshness, "fresh");
   assert.equal(evidenceAge(forged("observed", 89), 100, 10).freshness, "stale");
+  assert.equal(evidenceAge(forged("observed", 101), 100, 10).freshness, "unknown");
+  assert.equal(evidenceAge(forged("observed", 0), 0, 0).ageSeconds, 0);
   for (const observedAt of [-1, NaN, Infinity, undefined, "90"]) {
     assert.throws(() => evidenceAge(forged("observed", observedAt), 100, 10), TypeError, String(observedAt));
   }
