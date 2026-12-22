@@ -395,6 +395,6 @@ export function evaluateTrailing(state: TrailingState, price: number): { updated
     return { updated: state, fire: false };
   }
   const highWater = Math.max(state.highWater, price);
-  const stopLevel = highWater * (1 - state.distanceBps / 10_000);
+  const stopLevel = highWater * (10_000 - state.distanceBps) / 10_000;
   return { updated: { highWater, distanceBps: state.distanceBps }, fire: price <= stopLevel };
 }
