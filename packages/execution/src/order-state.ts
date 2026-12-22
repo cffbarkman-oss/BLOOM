@@ -18,7 +18,7 @@
  * the same state machine runs in a browser, a server, or a test.
  */
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { requireOwnerDecision } from "@bark/frontier";
 import { isDeepStrictEqual } from "node:util";
 import { handedToWallet, orderRecordDefect, WALLET_HANDOFF_NOTE } from "./order-record.js";
@@ -70,6 +70,7 @@ export interface OrderRecord {
   contradiction?: { slot: number; commitment: "processed" | "confirmed" | "finalized"; at: number; replacement: string | null };
   /** The released order whose consent receipt this order used, once, as its replacement (rev12-w-008). */
   replaces?: { requestId: string; consentId: string };
+  handoff?: { messageSha256: string };
   requestId: string;
   principal: string | null;
   state: OrderState;
@@ -124,9 +125,8 @@ const CONTRADICTION_MESSAGE = "Chain status contradicts the absence release; inc
 /** The longest a fresh priced review stays open (rev12-w-009), as long as a chat order proposal. */
 const CONSENT_REVIEW_MAX_MS = 120_000;
 
-// Preserve the file store's versioned vocabulary. Older readers see a terminal
-// rejection. New readers also see the reconciled reason. Every held order keeps
-// one name, unknown-pending-reconciliation, whatever its note says.
+// Preserve the file store's versioned vocabulary. Older readers see a terminal rejection. New readers
+// also see the reconciled reason. Every held order keeps one name, unknown-pending-reconciliation, whatever its note says.
 function present(record: OrderRecord): OrderRecord {
   const view = structuredClone(record);
   for (const step of view.history) {
@@ -180,12 +180,12 @@ export class OrderReconciler {
       }
       const absence = record.absence;
       const contradiction = record.contradiction;
-      // The release is the step with the absence note, and the last step, unless a chain status
-      // contradicted it (rev12-w-007): then the step that records that status follows it directly.
+      // The release is the step with the absence note, and the last step, unless a chain status contradicted it (rev12-w-007): then
+      // the step that records that status follows it directly. With no signature (exec-06), the release needs the hand-off's message digest.
       const release = record.history.map(step => step.note).indexOf(ABSENCE_MESSAGE);
       const after = record.history[release + 1];
-      if (absence !== undefined && (!absence || !terms || !record.signature || record.history[release]?.state !== "rejected" ||
-          (contradiction === undefined ? after !== undefined
+      if (absence !== undefined && (!absence || !terms || !(record.signature || record.handoff) ||
+          record.history[release]?.state !== "rejected" || (contradiction === undefined ? after !== undefined
             : after?.note !== CONTRADICTION_MESSAGE || !["landed", "failed", "pending"].includes(after.state)) ||
           !record.history.some(step => step.state === "unknown-pending-reconciliation") ||
           // A contradicted order's slot is the later status, not the one known at the release.
@@ -426,7 +426,7 @@ export class OrderReconciler {
     next: OrderState,
     at: number,
     note?: string,
-    patch: Partial<Pick<OrderRecord, "signature" | "slot" | "error">> = {},
+    patch: Partial<Pick<OrderRecord, "signature" | "slot" | "error" | "handoff">> = {},
   ): OrderRecord {
     const record = this.orders.get(requestId);
     if (record === undefined) {
@@ -460,15 +460,35 @@ export class OrderReconciler {
    * no answer by the quote's height, expireStale holds it as unknown-pending-reconciliation.
    * After an absence release only a replacement is handed over for that payer and destination
    * (requireReplacement), until one has used the consent.
+   *
+   * `message` holds the serialized message that is handed over, the bytes the wallet signs. Its SHA-256
+   * is kept as `handoff.messageSha256`. If the wallet never answers, the absence proofs (reconcileAbsence)
+   * look for exactly that message. An order handed over without it stays held until a signature turns up
+   * later. One order is handed over with one message; the same hand-off again adds nothing. A repeat
+   * that names other bytes, or bytes where the first named none, or none where it named some, is
+   * refused: a proof could miss the other message. Like a signature (markSigned), a message names one
+   * transaction, so it belongs to one order only.
    */
-  markHandedToWallet(requestId: string, now = Date.now()): OrderRecord {
+  markHandedToWallet(requestId: string, now = Date.now(), message?: Uint8Array): OrderRecord {
     if (this.get(requestId)?.state !== "quoted") {
       throw new OrderStateError("Can only hand a quoted order to a wallet: " + requestId);
+    }
+    if (message !== undefined && !(message instanceof Uint8Array && message.length > 0)) {
+      throw new OrderStateError("A wallet hand-off message must be non-empty bytes: " + requestId);
     }
     const record = this.orders.get(requestId)!;
     this.requireNoHold(record);
     this.requireReplacement(record);
-    return this.transition(requestId, "quoted", now, WALLET_HANDOFF_NOTE);
+    const handoff = message === undefined ? undefined : { messageSha256: createHash("sha256").update(message).digest("hex") };
+    if (handedToWallet(record) && record.handoff?.messageSha256 !== handoff?.messageSha256) {
+      throw new OrderStateError("Order " + requestId + " was handed to a wallet with another message");
+    }
+    for (const other of this.orders.values()) {
+      if (handoff !== undefined && other.requestId !== requestId && other.handoff?.messageSha256 === handoff.messageSha256) {
+        throw new OrderStateError("message already handed to a wallet for another order");
+      }
+    }
+    return this.transition(requestId, "quoted", now, WALLET_HANDOFF_NOTE, handoff === undefined ? {} : { handoff });
   }
 
   /**
@@ -477,6 +497,11 @@ export class OrderReconciler {
    * A signature that arrives for an order already held after a wallet hand-off (the wallet answered
    * late, or the signature was found another way) is recorded on that order. The order stays held:
    * only chain status or the absence proofs resolve it.
+   *
+   * Such a signature may also arrive after the absence proofs released the order (exec-06). It is
+   * recorded then too, as order-contract SPEC §1.4 asks. No step is added: the release stays the
+   * last step, so the order still reads as released. A chain status for that signature contradicts
+   * the release (contradict, rev12-w-007), exactly as for an order released with its signature.
    */
   markSigned(requestId: string, signature: string, now = Date.now()): OrderRecord {
     if (signature.length === 0) {
@@ -484,7 +509,9 @@ export class OrderReconciler {
     }
     const record = this.orders.get(requestId);
     const late = record?.state === "unknown-pending-reconciliation" && record.signature === null && handedToWallet(record);
-    if (record?.state !== "quoted" && !late) {
+    // Released with no signature (releaseUnanswered). No status could contradict that release: it needs a signature.
+    const released = record?.signature === null && record.absence !== undefined;
+    if (record?.state !== "quoted" && !late && !released) {
       throw new OrderStateError("Can only sign a quoted order: " + requestId);
     }
     // A signature names one transaction. Another order that holds it may already be on chain, so
@@ -494,6 +521,7 @@ export class OrderReconciler {
         throw new OrderStateError("signature already recorded on another order");
       }
     }
+    if (released) return this.commit({ ...record, signature, updatedAt: now });
     if (late) {
       return this.transition(requestId, "unknown-pending-reconciliation", now,
         "signature recorded after the wallet hand-off; awaiting reconciliation", { signature });
@@ -660,12 +688,15 @@ export class OrderReconciler {
    * order's height, so it can no longer land; and nothing matching it executed in the window. They
    * release any held order that has a signature, whether it was held after a recorded send, after a
    * sender refused it, or after its height passed with no send recorded. A held order with no
-   * signature (a wallet hand-off with no answer) is not released here. Nor is an order released
-   * before: a chain status contradicted that release (rev12-w-007), so these proofs were wrong once. */
+   * signature (a wallet hand-off with no answer) has its own evidence, which is bound to the message
+   * that was handed over (releaseUnanswered). Nor is an order released before: a chain status
+   * contradicted that release (rev12-w-007), so these proofs were wrong once. Both paths pass the N1
+   * fence first. */
   reconcileAbsence(requestId: string, evidence: Readonly<Record<string, unknown>>, now = Date.now()): OrderRecord {
     this.requireRecoveryTest();
     const record = this.orders.get(requestId);
     const terms = record?.recoveryTerms;
+    if (record?.signature === null) return this.releaseUnanswered(record, evidence, now);
     if (!record || record.state !== "unknown-pending-reconciliation" || !terms || !record.signature || record.absence !== undefined ||
         evidence?.synthetic !== true || evidence.profile !== "test" ||
         evidence.signature !== record.signature || evidence.commitment !== "finalized" ||
@@ -678,6 +709,40 @@ export class OrderReconciler {
     }
     return this.commit({ ...record, state: "rejected", updatedAt: now,
       absence: { slot: evidence.slot, blockHeight: evidence.blockHeight.toString(), historyFromSlot: evidence.historyFromSlot },
+      history: [...record.history, { state: "rejected", at: now, note: ABSENCE_MESSAGE }] });
+  }
+
+  /**
+   * The two proofs of owner pick B2 for a wallet that never answered (exec-06, asked for by the reviews
+   * of #161 and #279). The order is held after a hand-off, with no signature. There is no signature to
+   * look up, so the evidence is bound to the message that was handed over. It names that message by the
+   * SHA-256 that markHandedToWallet recorded (`messageSha256`); an order handed over without one stays held.
+   *
+   * Proof A is as on the signed path: the block height read at finalized is past the order's height, so
+   * that message can no longer land. Proof B: the payer's address history over the whole validity
+   * window, from the quote's start slot to that finalized bank, holds no transaction whose message is
+   * the one handed over (`matchingMessage: false`). Messages are compared by bytes or their hash,
+   * never by a signature: evidence that names a signature, a status or a match by signature is a
+   * guess, and is refused. Expiry alone is refused, and so are a read short of finalized, a window
+   * that starts after the quote's start slot, another message and a matching one.
+   *
+   * Each evidence field is read once. The release is recorded as on the signed path: the same
+   * absence receipt and the same history step, so the consent and hold rules apply unchanged.
+   */
+  private releaseUnanswered(record: OrderRecord, evidence: Readonly<Record<string, unknown>>, now: number): OrderRecord {
+    const { synthetic, profile, messageSha256, commitment, blockHeight, slot, historyFromSlot, payer, matchingMessage,
+      signature, status, matchingDebit, matchingCredit } = evidence ?? {};
+    const terms = record.recoveryTerms;
+    if (record.state !== "unknown-pending-reconciliation" || !terms || !record.handoff ||
+        synthetic !== true || profile !== "test" || messageSha256 !== record.handoff.messageSha256 ||
+        signature !== undefined || status !== undefined || matchingDebit !== undefined || matchingCredit !== undefined ||
+        commitment !== "finalized" || typeof blockHeight !== "bigint" || blockHeight <= record.lastValidBlockHeight ||
+        !validSlot(slot) || slot < terms.startSlot || !validSlot(historyFromSlot) || historyFromSlot > terms.startSlot ||
+        payer !== terms.payer || matchingMessage !== false) {
+      throw new OrderStateError("inconclusive finalized reconciliation");
+    }
+    return this.commit({ ...record, state: "rejected", updatedAt: now,
+      absence: { slot, blockHeight: blockHeight.toString(), historyFromSlot },
       history: [...record.history, { state: "rejected", at: now, note: ABSENCE_MESSAGE }] });
   }
 

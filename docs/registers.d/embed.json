@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/embed",
   "path": "packages/embed",
-  "tests": 31,
+  "tests": 48,
   "readmeRow": "| [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |",
-  "indexRow": "| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 31 | - | - |",
+  "indexRow": "| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 48 | - | - |",
   "section": [
     "### @bark/embed",
     "",
@@ -16,6 +16,7 @@
     "",
     "- `@bark/embed` ([src/index.ts](../packages/embed/src/index.ts))",
     "  - From [src/embed.ts](../packages/embed/src/embed.ts): `EmbedFailure`, `EmbedPartner`, `EmbedPolicy`, `EmbedRenderState`, `EmbedRequest`, `EmbedResult`, `canonicalPayload`, `embedRenderState`, `embedUrl`, `signEmbed`, `verifyEmbed`.",
+    "  - From [src/policy-audit.ts](../packages/embed/src/policy-audit.ts): `EMBED_DEFAULT_MAX_LIFETIME_SECONDS`, `EmbedPolicyAudit`, `auditEmbedPolicy`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
