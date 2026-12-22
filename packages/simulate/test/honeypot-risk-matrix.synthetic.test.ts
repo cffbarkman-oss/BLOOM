@@ -112,6 +112,35 @@ test("an unattributed revert stays high (N9); a short probe stays unknown", () =
   assert.deepEqual(matrix.counts, { high: 2, unknown: 1, unrated: 0, blocked: 3 });
 });
 
+test("a clean run without resolved programs stays unknown and blocked", () => {
+  const SYSTEM = "11111111111111111111111111111111";
+  const systemOnly = (): SimulationResponse => ({
+    context: { slot: 412_331_207 },
+    value: { err: null, logs: [invoke(SYSTEM), "Program " + SYSTEM + " success"] },
+  });
+  const matrix = loose([
+    candidate(0, { response: systemOnly(), context: undefined }),
+    { ...candidate(1, { response: systemOnly() }), context: null },
+    candidate(2, { context: undefined }),
+    // With the sell's programs supplied, the same System Program run does not match them.
+    candidate(3, { response: systemOnly() }),
+    // A revert without programs is still high (N9).
+    { ...candidate(4, { response: revertReply(TOKEN, 17) }), context: null },
+  ]);
+  const noPrograms = "the sell programs were not resolved";
+  const mismatch = "the simulated programs do not match the sell transaction";
+  const row = (n: number, reason: string) =>
+    [buildSellSimulation(TX[n] as string), "unknown", null, unrated(PREFIX + reason), "unknown", true, [reason, NO_FEE]];
+  assert.deepEqual(matrix.tokens.map(token => [token.request, token.simulation, token.honeypot, token.factor, token.risk, token.blocked, token.reasons]), [
+    row(0, noPrograms), row(1, noPrograms), row(2, noPrograms), row(3, mismatch),
+    [buildSellSimulation(TX[4] as string), "reverts", "unattributed",
+      { id: "honeypot", severity: "high", sentence: "the sell simulation reverted for an unattributed reason" }, "high", true,
+      ["sell simulation reverted for an unattributed reason with custom code 17", NO_FEE]],
+  ]);
+  assert.deepEqual([matrix.counts, matrix.blocked, matrix.worst],
+    [{ high: 1, unknown: 4, unrated: 0, blocked: 5 }, true, { risk: "high", position: 4 }]);
+});
+
 test("a transfer fee above the limit is high; at the limit it is not", async (t) => {
   await t.test("limit 300 bps: current and scheduled fees both count", () => {
     const matrix = summarizeHoneypotRiskMatrix([

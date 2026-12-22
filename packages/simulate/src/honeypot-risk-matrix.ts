@@ -23,6 +23,7 @@ import {
  * - A sell that ran in simulation still has its proceeds unchecked (Q28 A).
  * - Any revert is high, including one not attributed to the token program (N9).
  * - A missing reply, a missing fee read, a malformed candidate or one past the budget is unknown.
+ * - A sell that ran counts only beside the programs resolved from its transaction.
  * - A fee that was not read is unknown, never 0 bps.
  *
  * A row is unblocked only when the sell ran and the fee read answered within the limit. That is
@@ -40,7 +41,10 @@ export interface HoneypotRiskCandidate {
   transactionBase64: string;
   /** The simulateTransaction `result` for that transaction. Absent when no reply came back. */
   response?: SimulationResponse;
-  /** Programs resolved from the same transaction. Without them no revert is attributed. */
+  /**
+   * Programs resolved from the same transaction. Without them no revert is attributed, and a sell
+   * that ran stays unknown.
+   */
   context?: SellSimulationContext;
   /**
    * The fee from `token2022TransferFeeAt` on the same slot-stamped mint read, or "none" when that
@@ -145,6 +149,7 @@ const DUPLICATE = "the mint appears more than once in the batch";
 const NO_TRANSACTION = "the candidate has no base64 transaction";
 const REPLY_UNUSED = "a supplied reply is not counted without its request";
 const NO_REPLY = "the candidate has no simulation reply";
+const NO_PROGRAMS = "the sell programs were not resolved";
 const REPLY_UNREADABLE = "the simulation reply could not be read";
 const NO_FEE_READ = "no transfer fee read was supplied";
 const FEE_MALFORMED = "the transfer fee read is malformed";
@@ -296,6 +301,8 @@ function rateToken(
       } catch {
         detail = unknownDetail([REPLY_UNREADABLE]);
       }
+      // Without resolved programs, nothing ties a clean run to this sell. A revert stays high (N9).
+      if (detail.verdict === "ran-proceeds-unchecked" && view.context == null) detail = unknownDetail([NO_PROGRAMS]);
     }
     simulation = detail.verdict;
   }
