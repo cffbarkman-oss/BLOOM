@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  CHECKPOINT_VERSION,
   CheckpointError,
   CheckpointLimitError,
   advanceCheckpoint,
@@ -207,6 +208,30 @@ function permutations<T>(items: readonly T[]): T[][] {
     permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [head, ...rest]));
 }
 
+test("the codec keeps its version and refuses altered records", () => {
+  const checkpoint = advanceCheckpoint(null, [tx("s-a", 11), tx("s-b", 12), tx("s-c", 12)])!;
+  const text = encodeCheckpoint(checkpoint);
+  const decoded = decodeCheckpoint(text);
+  assert.equal(CHECKPOINT_VERSION, 1);
+  assert.equal(decoded.version, CHECKPOINT_VERSION);
+  assert.deepEqual(decoded, checkpoint);
+  assert.equal(encodeCheckpoint(decoded), text, "a second round trip changes nothing");
+
+  const other = { ...checkpoint, version: CHECKPOINT_VERSION + 1 } as unknown as IndexerCheckpoint;
+  assert.throws(() => encodeCheckpoint(other), refusedWith("unsupported-version"));
+  const altered = (from: string, to: string) => {
+    assert.ok(text.includes(from), from);
+    return text.replace(from, to);
+  };
+  assert.throws(() => decodeCheckpoint(altered("\"version\":1", "\"version\":2")), refusedWith("unsupported-version"));
+  // A slot edited downwards fails the checksum, so nothing rewinds.
+  assert.throws(
+    () => decodeCheckpoint(altered("\"slot\":12", "\"slot\":11")),
+    refusedWith("corrupt", /checksum mismatch/u),
+  );
+  assert.throws(() => decodeCheckpoint(text.slice(0, -1)), refusedWith("corrupt", /not valid JSON/u));
+});
+
 test("batch order never changes the advanced checkpoint", () => {
   const batch = [tx("s-e", 12, 5), tx("s-a", 12), tx("s-d", 12, 3), tx("s-z", 11, 9), tx("s-b", 12)];
   const previous = mark(12, "s-c");
@@ -225,7 +250,7 @@ test("batch order never changes the advanced checkpoint", () => {
   assert.deepEqual(previous, mark(12, "s-c"), "the previous checkpoint is not mutated");
 });
 
-test("the newest batch names the cursor, even sorting lower", () => {
+test("the newest batch names the cursor, even when it sorts lower", () => {
   // The host's batch order carries chain order. Signature text does not.
   const previous = mark(8, "s-z");
   const next = advanceCheckpoint(previous, [tx("s-a", 8)]);
@@ -365,7 +390,7 @@ test("a callback that rewrites its input cannot change the commit", async () => 
   }
 });
 
-test("an async failure commits nothing and the batch returns", async () => {
+test("an async failure commits nothing and redelivers the batch", async () => {
   for (const [name, run] of RUNNERS) {
     const memory = memoryStore(mark(9, "s-z"));
     const start = memory.text();
