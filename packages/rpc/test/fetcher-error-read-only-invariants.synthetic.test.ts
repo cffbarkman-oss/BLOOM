@@ -269,7 +269,7 @@ test("PINNED: history inputs are forwarded verbatim without local checks", async
   assert.equal(transport.calls.at(-1)?.params[0], "");
 });
 
-test("PINNED: history reads follow the transport redirect default", async () => {
+test("history reads ask the transport to refuse redirects", async () => {
   const transport = stub((sent) => ok(sent.method === "getTransaction" ? null : []));
   const { fetchImpl } = transport;
   const signal = new AbortController().signal;
@@ -280,8 +280,7 @@ test("PINNED: history reads follow the transport redirect default", async () => 
   for (const [index, { init }] of transport.calls.entries()) {
     assert.equal(init.method, "POST");
     assert.deepEqual(init.headers, { "content-type": "application/json" });
-    // Only readRpc asks the transport to refuse redirects.
-    assert.equal(Object.hasOwn(init, "redirect"), false);
+    assert.equal(init.redirect, "error");
     assert.equal(Object.hasOwn(init, "signal"), index >= 2);
     if (index >= 2) assert.equal(init.signal, signal);
   }

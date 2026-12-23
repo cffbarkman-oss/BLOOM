@@ -68,7 +68,8 @@ async function call(
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
       ...(signal === undefined ? {} : { signal }),
-      ...(strictRead ? { redirect: "error" as const } : {}),
+      // A followed redirect would let an unapproved host supply the answer.
+      redirect: "error",
     });
     signal?.throwIfAborted();
   } catch (detail) {
