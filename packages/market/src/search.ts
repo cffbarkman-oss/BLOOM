@@ -78,13 +78,17 @@ const WORD_BREAKS = /[\t\n\v\f\r\u0085]/gu;
 /** Characters a reader cannot see: controls, lone surrogates and default
  * ignorables (zero-width spaces and joiners, bidi marks, soft hyphen). */
 const INVISIBLE = /[\p{Cc}\p{Cs}\p{Default_Ignorable_Code_Point}]/gu;
-/** Text-matching form, applied alike to queries and indexed text. NFKC runs
- * again at the end, because dropping invisibles and lowercasing can both leave
- * composable sequences. Final sigma is the only context-dependent lowercase
- * mapping; folding it keeps a prefix of a word a prefix of its matched form. */
-const normalize = (text: string): string => text.normalize("NFKC")
+/** Printable ASCII is what most names are, and only case can change in it. */
+const PLAIN_ASCII = /^[\x20-\x7e]*$/u;
+/** NFKC runs again at the end, because dropping invisibles and lowercasing can
+ * both leave composable sequences. Final sigma is the only context-dependent
+ * lowercase mapping; folding it keeps a prefix of a word a prefix of its form. */
+const foldUnicode = (text: string): string => text.normalize("NFKC")
   .replace(WORD_BREAKS, " ").replace(INVISIBLE, "").toLowerCase().replaceAll("\u03c2", "\u03c3")
-  .normalize("NFKC").replace(/\s+/gu, " ").trim();
+  .normalize("NFKC");
+/** Text-matching form, applied alike to queries and indexed text. */
+const normalize = (text: string): string => (PLAIN_ASCII.test(text) ? text.toLowerCase() : foldUnicode(text))
+  .replace(/\s+/gu, " ").trim();
 const nonempty = (text: string): boolean => typeof text === "string" && text.trim() !== "";
 const nonnegative = (value: number): boolean => Number.isFinite(value) && value >= 0;
 const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
@@ -134,7 +138,7 @@ function rankEvidence<T>(
     : { ...base, state: entry.state, value: null };
 }
 
-function oneEdit(a: readonly string[], b: readonly string[]): boolean {
+function oneEdit(a: ArrayLike<string>, b: ArrayLike<string>): boolean {
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0, j = 0, edits = 0;
   while (i < a.length && j < b.length) {
@@ -149,10 +153,13 @@ function oneEdit(a: readonly string[], b: readonly string[]): boolean {
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
+/** Text indexable by code point. Without surrogates the string already is. */
+const points = (text: string): string | readonly string[] => /[\ud800-\udfff]/.test(text) ? Array.from(text) : text;
+
 /** Bounded prefix matching on code points, so an emoji or other astral character
  * is one typo. No dictionary, language-specific collation, or provider ranking. */
 function approximatePrefix(query: string, field: string): boolean {
-  const typed = Array.from(query), target = Array.from(field);
+  const typed = points(query), target = points(field);
   return typed.length >= 3 && [typed.length - 1, typed.length, typed.length + 1]
     .some(length => length <= target.length && oneEdit(typed, target.slice(0, length)));
 }

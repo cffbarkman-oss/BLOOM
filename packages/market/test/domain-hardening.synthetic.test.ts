@@ -575,6 +575,19 @@ test("search ignores invisible insertions, letter case and full-width forms", ()
   }), seeds(51117));
 });
 
+test("search matches plain ASCII text and the full Unicode fold alike", () => {
+  const letters = fc.string({ unit: fc.constantFrom("a", "A", "b", "c", "I", " ", ".", "-"), maxLength: 8 });
+  // Only the name can match: the other text fields hold one unrelated symbol.
+  const matched = (name: string, query: string) =>
+    new MarketSearchIndex([named("\u2603", name, "\u2603", "\u2603")]).search(query).results[0]?.match;
+  fc.assert(fc.property(letters.filter(name => name.trim() !== ""), letters, (name, query) => {
+    const expected = matched(name, query);
+    // A soft hyphen sends the same letters down the non-ASCII path.
+    assert.equal(matched(name + "\u00ad", query), expected);
+    assert.equal(matched(name, query + "\u00ad"), expected);
+  }), { seed: 51119, numRuns: 500 });
+});
+
 test("search ties resolve identically for every input order and repeated call", () => {
   // Tiny value domains force collisions on every rank key except the project id.
   // Several ids normalize alike, so their order must come from the raw text.
