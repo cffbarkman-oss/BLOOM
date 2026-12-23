@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
   schedule:
     - cron: "17 1 * * *"
@@ -20,7 +20,7 @@ permissions:
 # `system` or `gates`, or keeps the unexpanded matrix name for `light` and
 # `CI result`; never one of the real check names below).
 concurrency:
-  group: ${{ (github.event.action == 'labeled' && github.event.label.name != 'full-ci') && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}
+  group: ${{ format('ci-{0}', github.event.pull_request.number || github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Two tiers (ci-07, T3 t296, 13 Dec 2026, on top of owner pick Q3, CPU plan B,
@@ -45,7 +45,6 @@ env:
 jobs:
   changes:
     name: changes
-    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -74,7 +73,7 @@ jobs:
   light:
     name: ${{ matrix.check }}
     needs: changes
-    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    if: ${{ needs.changes.outputs.tier == 'light' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -118,7 +117,7 @@ jobs:
 
   build:
     needs: changes
-    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    if: ${{ needs.changes.outputs.tier == 'heavy' || needs.changes.outputs.tier == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -156,7 +155,7 @@ jobs:
 
   unit:
     needs: changes
-    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    if: ${{ needs.changes.outputs.tier == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -194,7 +193,7 @@ jobs:
 
   system:
     needs: changes
-    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    if: ${{ needs.changes.outputs.tier == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -234,7 +233,7 @@ jobs:
 
   gates:
     needs: changes
-    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    if: ${{ needs.changes.outputs.tier == 'heavy' || needs.changes.outputs.tier == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -315,7 +314,7 @@ jobs:
   ci-result:
     name: ${{ matrix.check }}
     needs: [changes, light, build, unit, system, gates]
-    if: ${{ always() && (github.event.action != 'labeled' || github.event.label.name == 'full-ci') }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:

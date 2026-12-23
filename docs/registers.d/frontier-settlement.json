@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-settlement",
   "path": "packages/frontier-settlement",
-  "tests": 1,
+  "tests": 15,
   "readmeRow": "| [@bark/frontier-settlement](packages/frontier-settlement) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | @bark/frontier-gates, @bark/frontier-migration |",
-  "indexRow": "| [@bark/frontier-settlement](../packages/frontier-settlement/README.md) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | 1 | @bark/frontier-gates, @bark/frontier-migration | - |",
+  "indexRow": "| [@bark/frontier-settlement](../packages/frontier-settlement/README.md) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | 15 | @bark/frontier-gates, @bark/frontier-migration | - |",
   "section": [
     "### @bark/frontier-settlement",
     "",
