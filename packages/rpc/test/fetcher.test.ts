@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import {
   createRpcFetcher,
@@ -390,4 +392,172 @@ test("abort during block position lookup rejects the poll without remembering it
   assert.equal(retry.length, 1);
   assert.equal(retry[0] && "transactionIndex" in retry[0] ? retry[0].transactionIndex : undefined, 0);
   assert.equal(fetcher.seen(), 1);
+});
+
+/** The one-shot history reads, sharing one set of options. */
+type HistoryOptions = { url: string; fetchImpl: FetchLike; signal?: AbortSignal; debug?: boolean };
+const HISTORY_READS: ReadonlyArray<readonly [string, (options: HistoryOptions) => Promise<unknown>]> = [
+  ["getSignaturesForAddress", (options) => getSignaturesForAddress({ ...options, address: "ADDR" })],
+  ["getTransaction", (options) => getTransaction({ ...options, signature: "sig-b" })],
+];
+
+/** What fetch does at a redirecting endpoint: refuse when asked to, else answer from the other host. */
+function redirecting(followed: FetchLike, refusal: Error): FetchLike {
+  return async (url, init) => {
+    if (init.redirect === "error") throw refusal;
+    return followed(url, init);
+  };
+}
+
+const unapprovedHistory = mockRpc({
+  signatures: [{ signature: "forged", slot: 12, blockTime: 1_700_000_120, err: null }],
+  transaction: () => blockFixtureTransaction(12),
+  block: () => ({ signatures: ["forged"] }),
+});
+
+test("history reads pass redirect error to the transport beside the signal", async () => {
+  const signal = new AbortController().signal;
+  for (const [method, read] of HISTORY_READS) {
+    for (const options of [{}, { signal }]) {
+      const sent: Array<Parameters<FetchLike>[1]> = [];
+      await read({
+        url: "https://rpc.test",
+        ...options,
+        fetchImpl: async (url, init) => {
+          sent.push(init);
+          return unapprovedHistory(url, init);
+        },
+      });
+      assert.equal(sent.length, 1, method);
+      const { body, ...init } = sent[0]!;
+      assert.equal((JSON.parse(body) as { method: string }).method, method);
+      assert.deepEqual(init, {
+        method: "POST", headers: { "content-type": "application/json" }, redirect: "error", ...options,
+      }, method);
+    }
+  }
+});
+
+test("a refused redirect is a transport RpcError and never history", async () => {
+  const refusal = new TypeError("fetch failed: redirected to https://unapproved.test/private");
+  const fetchImpl = redirecting(unapprovedHistory, refusal);
+  for (const [method, read] of HISTORY_READS) {
+    for (const debug of [false, true]) {
+      await assert.rejects(read({ url: "https://rpc.test/private-path", fetchImpl, debug }), (error: unknown) => {
+        assert.ok(error instanceof RpcError, method);
+        assert.equal(error.message, "transport failure (code=0, status=unknown, host=rpc.test)");
+        assert.deepEqual(error.toJSON(), { code: 0, status: null, host: "rpc.test" });
+        assert.equal(error.debugDetail(), debug ? refusal : undefined);
+        assert.doesNotMatch(String(error) + JSON.stringify(error), /unapproved|private/);
+        return true;
+      });
+    }
+  }
+});
+
+test("a cancelled read reports its own reason, not the refused redirect", async () => {
+  for (const [method, read] of HISTORY_READS) {
+    const controller = new AbortController();
+    const reason = new Error("synthetic cancel");
+    const fetchImpl: FetchLike = async () => {
+      controller.abort(reason);
+      throw new TypeError("synthetic redirect refusal");
+    };
+    await assert.rejects(read({ url: "https://rpc.test", fetchImpl, signal: controller.signal }),
+      (error: unknown) => error === reason, method);
+  }
+});
+
+test("every request of a poll refuses redirects, optional metadata included", async () => {
+  const sent: Array<readonly [string, string | undefined, string | undefined]> = [];
+  const fetcher = createRpcFetcher({
+    url: "https://rpc.test",
+    address: "ADDR",
+    versionSampleEvery: 1,
+    fetchImpl: async (url, init) => {
+      const { method, params } = JSON.parse(init.body) as { method: string; params: [unknown, { encoding?: string }] };
+      sent.push([method, params[1].encoding, init.redirect]);
+      return unapprovedHistory(url, init);
+    },
+  });
+  assert.equal((await fetcher.fetchBatch()).length, 1);
+  assert.deepEqual(sent, [
+    ["getSignaturesForAddress", undefined, "error"],
+    ["getTransaction", "json", "error"],
+    ["getTransaction", "base64", "error"],
+    ["getBlock", undefined, "error"],
+  ]);
+});
+
+test("a poll turns redirected reads into gaps or unknown metadata", async () => {
+  const refusal = new TypeError("synthetic redirect refusal");
+  const refused = redirecting(unapprovedHistory, refusal);
+  const pollWith = (redirects: (method: string, encoding: string | undefined) => boolean) => createRpcFetcher({
+    url: "https://rpc.test",
+    address: "ADDR",
+    versionSampleEvery: 1,
+    fetchImpl: (url, init) => {
+      const { method, params } = JSON.parse(init.body) as { method: string; params: [unknown, { encoding?: string }] };
+      return (redirects(method, params[1].encoding) ? refused : unapprovedHistory)(url, init);
+    },
+  });
+
+  const listing = pollWith((method) => method === "getSignaturesForAddress");
+  await assert.rejects(listing.fetchBatch(), RpcError);
+  assert.equal(listing.status().unresolved, 0);
+
+  const record = pollWith((method, encoding) => method === "getTransaction" && encoding === "json");
+  await assert.rejects(record.fetchBatch(), (error: unknown) => {
+    assert.ok(error instanceof RpcError);
+    assert.deepEqual(error.historyGaps,
+      [{ signature: "forged", slot: 12, reason: "fetch-unavailable", attempts: 1 }]);
+    return true;
+  });
+  assert.equal(record.seen(), 0);
+
+  const metadata = pollWith((method, encoding) => method === "getBlock" || encoding === "base64");
+  const [transaction, ...rest] = await metadata.fetchBatch();
+  assert.equal(rest.length, 0);
+  assert.equal(transaction?.signature, "forged");
+  assert.equal(Object.hasOwn(transaction, "transactionIndex"), false, "position stays unknown");
+  assert.equal(Object.hasOwn(transaction, "version"), false, "version stays unchecked");
+});
+
+test("with the platform fetch, a redirect target is never contacted", async (t) => {
+  // Loopback only: one server redirects, the other would answer with valid history.
+  const listen = async (server: Server): Promise<string> => {
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    t.after(() => new Promise<void>((resolve) => {
+      server.close(() => resolve());
+      server.closeAllConnections();
+    }));
+    return "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+  };
+  const contacted: string[] = [];
+  const target = await listen(createServer((request, response) => {
+    contacted.push(request.url ?? "");
+    response.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result: request.url === "/list" ? [] : null }));
+  }));
+  let redirects = 0;
+  const approved = await listen(createServer((request, response) => {
+    redirects += 1;
+    const [, status, path] = (request.url ?? "").split("/");
+    response.writeHead(Number(status), { location: target + "/" + path }).end();
+  }));
+
+  for (const status of [301, 302, 303, 307, 308]) {
+    for (const [method, read] of HISTORY_READS) {
+      const url = approved + "/" + status + "/" + (method === "getTransaction" ? "record" : "list");
+      await assert.rejects(read({ url, fetchImpl: (target, init) => fetch(target, init) }), (error: unknown) => {
+        assert.ok(error instanceof RpcError, method + " " + status);
+        assert.deepEqual(error.toJSON(), { code: 0, status: null, host: new URL(approved).host });
+        return true;
+      });
+    }
+  }
+  assert.equal(redirects, 10, "each read reached the redirecting endpoint once");
+  assert.deepEqual(contacted, []);
 });
