@@ -5,7 +5,8 @@ import { parseProfile, type Profile } from "./profile.js";
 // requireCluster, requireDecision, requireAssumption, flagEnabled and the root import rule of
 // index.ts. It reads no environment, file or network. The caller passes the raw profile, the flag
 // map, the observed genesis hash and the parsed registers. It never admits what a gate would refuse.
-// It does not throw for input that matches its types; every value typed `unknown` is checked.
+// It does not throw and changes no input: caller data is read by own key, and lists and rows are copied first.
+// A malformed, inherited or unreadable value ends in an explicit refusal.
 // The parity tests compare it with the real gates under the loaded profile.
 // Loading this module still needs a profile, like every module that imports ./profile.js.
 
@@ -19,18 +20,26 @@ const QUESTION = /^Q(?:0[1-9]|1[0-7])$/;
 const KNOWN_FLAGS: readonly string[] = Array.from({ length: 17 }, (_, i) => "F" + String(i + 1).padStart(2, "0"));
 // decisions.ts accepts an answered owner row only from this source.
 const OWNER_SOURCE = "Charlie via T3";
+const PROFILES: readonly unknown[] = ["test", "localnet", "devnet"];
+// The register fields the gates read, plus `restriction`, which scripts/frontier-gates.mjs demands.
+const CATALOG_FIELDS = ["id", "question", "profiles", "source", "assumed", "restriction", "decision"];
+const RECORD_FIELDS = ["question", "status", "source", "answeredOn", "fenceRelease"];
+const ANSWER_FIELDS = ["id", "qid", "status", "source", "date", "note"];
+// Stands for a value that is merely inherited, or one whose read throws. It is private to this module,
+// so it equals no profile, target, hash or flag value, and every check below refuses it.
+const UNREADABLE = Symbol("unreadable");
 
 export type GateTarget = "devnet" | "localnet";
 export type GateCheck = "profile" | "cluster" | "decision" | "assumption" | "flag" | "root";
 export type GateProfileReason = "unset" | "unsupported";
 export type GateClusterReason = "profile-refused" | "unknown-target" | "genesis-unavailable" | "genesis-malformed"
   | "mainnet-genesis" | "profile-not-admitted" | "public-cluster-pin" | "genesis-mismatch";
-export type GateDecisionReason = "profile-refused" | "unknown-question" | "owner-decision-pending";
-export type GateAssumptionReason = "profile-refused" | "registers-unavailable" | "registers-malformed"
-  | "not-registered" | "duplicate-id" | "incomplete-row" | "profile-not-in-scope"
+export type GateDecisionReason = "profile-refused" | "requests-malformed" | "unknown-question" | "owner-decision-pending";
+export type GateAssumptionReason = "profile-refused" | "requests-malformed" | "registers-unavailable" | "registers-malformed"
+  | "not-registered" | "duplicate-id" | "incomplete-row" | "unknown-question" | "profile-not-in-scope"
   | "decision-record-missing" | "decision-record-duplicate" | "fence-released" | "decision-record-incomplete"
   | "owner-answer-missing" | "owner-answer-duplicate" | "owner-answer-unrecorded" | "id-prefix-mismatch";
-export type GateFlagReason = "profile-refused" | "unknown-item" | "invalid-value";
+export type GateFlagReason = "profile-refused" | "flags-malformed" | "unknown-item" | "invalid-value";
 export type GateRootReason = "profile-refused" | "invalid-flag" | "owner-decision-pending";
 export type GateReason = GateProfileReason | GateClusterReason | GateDecisionReason | GateAssumptionReason
   | GateFlagReason | GateRootReason;
@@ -51,6 +60,7 @@ export interface GateRegisters {
   /** The `decisions` array of docs/frontier/owner/decisions.json. */
   readonly ownerAnswers: unknown;
 }
+/** Only own properties count. A section left undefined is not requested; any other malformed section is refused. */
 export interface GateProfilePolicyInput {
   /** The raw profile, as BARK_FRONTIER_PROFILE would carry it; undefined means unset. */
   readonly profile: unknown;
@@ -78,18 +88,21 @@ export interface GateClusterVerdict {
   readonly reason: GateClusterReason | null;
 }
 export interface GateDecisionVerdict {
+  /** Null when the request is no string, or when the whole list is malformed. */
   readonly question: string | null;
   readonly verdict: "pending" | "refused";
   readonly reason: GateDecisionReason;
 }
 export interface GateAssumptionVerdict {
+  /** Null when the request is no string, or when the whole list is malformed. */
   readonly id: string | null;
   readonly question: string | null;
   readonly verdict: "assumed" | "refused";
   readonly reason: GateAssumptionReason | null;
 }
 export interface GateFlagVerdict {
-  readonly item: string;
+  /** Null when the whole map is malformed. */
+  readonly item: string | null;
   readonly verdict: "enabled" | "disabled" | "refused";
   readonly reason: GateFlagReason | null;
 }
@@ -99,7 +112,7 @@ export interface GateRootVerdict {
 }
 export interface GateBlocker {
   readonly check: GateCheck;
-  /** The cluster target, question, assumption id or flag item; null for profile and root. */
+  /** The cluster target, question, assumption id or flag item; null for profile, root and anything unnamed. */
   readonly subject: string | null;
   readonly reason: GateReason;
 }
@@ -109,11 +122,17 @@ export interface GateProfilePolicySummary {
   readonly profile: GateProfileVerdict;
   /** Null when no cluster was requested. */
   readonly cluster: GateClusterVerdict | null;
-  /** In input order. A required decision never passes, since requireDecision always throws while G6 stays open. */
+  /**
+   * In input order, or one unnamed refusal for a malformed list.
+   * A required decision never passes, since requireDecision always throws while G6 stays open.
+   */
   readonly decisions: readonly GateDecisionVerdict[];
-  /** In input order. */
+  /** In input order, or one unnamed refusal for a malformed list. */
   readonly assumptions: readonly GateAssumptionVerdict[];
-  /** The map's own keys: known items in F01 to F17 order, then unknown keys in code-unit order. */
+  /**
+   * The map's own keys: known items in F01 to F17 order, then unknown keys in code-unit order.
+   * A malformed map gives one unnamed refusal.
+   */
   readonly flags: readonly GateFlagVerdict[];
   /** The root import of @bark/frontier-gates, as index.ts would decide it. */
   readonly root: GateRootVerdict;
@@ -126,6 +145,52 @@ interface Registers {
   readonly catalog: readonly Row[];
   readonly records: readonly Row[];
   readonly answers: readonly Row[];
+}
+
+// A caller's own value. A key that is absent from the whole prototype chain reads as undefined.
+// Null and primitives throw here, so a source that is no object is unreadable.
+function own(source: unknown, key: string): unknown {
+  try {
+    if (Object.hasOwn(source as object, key)) return (source as Row)[key];
+    return key in (source as object) ? UNREADABLE : undefined;
+  } catch {
+    return UNREADABLE;
+  }
+}
+
+// A keyed object, as JSON.parse returns one. A Map, an array or a primitive would hide its entries.
+function isRecord(value: unknown): value is Row {
+  try {
+    return Object.prototype.toString.call(value) === "[object Object]";
+  } catch {
+    return false;
+  }
+}
+
+// A fresh copy of a dense array. A hole reads Array.prototype, so a sparse array is malformed.
+function list(value: unknown): readonly unknown[] | undefined {
+  try {
+    if (!Array.isArray(value)) return undefined;
+    const copy: unknown[] = [];
+    for (let i = 0; i < value.length; i++) {
+      if (!Object.hasOwn(value, i)) return undefined;
+      copy.push(value[i]);
+    }
+    return copy;
+  } catch {
+    return undefined;
+  }
+}
+
+// Every own key of a flag map, hidden ones included. A symbol names no flag, so it spoils the map.
+function flagKeys(map: unknown): readonly string[] | undefined {
+  try {
+    if (!isRecord(map)) return undefined;
+    const keys = Reflect.ownKeys(map);
+    return keys.every(key => typeof key === "string") ? keys : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function filled(value: unknown): value is string {
@@ -143,12 +208,13 @@ function profileVerdict(value: unknown, nodeTestWorker: boolean): GateProfileVer
 
 // requireCluster wants a well-formed 32-byte hash that is not mainnet's and a profile naming
 // the target. Then it wants devnet's own hash, or the local pin, which may not be a public hash.
-function clusterVerdict(profile: Profile | null, request: GateClusterRequest): GateClusterVerdict {
-  const target = request.target === "devnet" || request.target === "localnet" ? request.target : null;
+function clusterVerdict(profile: Profile | null, request: unknown): GateClusterVerdict {
+  const named = own(request, "target");
+  const target = named === "devnet" || named === "localnet" ? named : null;
   const refuse = (reason: GateClusterReason): GateClusterVerdict => ({ target, verdict: "refused", reason });
   if (profile === null) return refuse("profile-refused");
   if (target === null) return refuse("unknown-target");
-  const hash = request.genesisHash;
+  const hash = own(request, "genesisHash");
   if (hash === undefined || hash === null) return refuse("genesis-unavailable");
   if (typeof hash !== "string" || hash.length > 44 || !isBase58(hash) || decodeBase58(hash).length !== 32) {
     return refuse("genesis-malformed");
@@ -156,7 +222,7 @@ function clusterVerdict(profile: Profile | null, request: GateClusterRequest): G
   if (hash === MAINNET_GENESIS) return refuse("mainnet-genesis");
   if (profile !== "test" && profile !== target) return refuse("profile-not-admitted");
   if (target === "localnet" && (hash === DEVNET_GENESIS || hash === TESTNET_GENESIS)) return refuse("public-cluster-pin");
-  const expected = target === "devnet" ? DEVNET_GENESIS : request.localGenesis;
+  const expected = target === "devnet" ? DEVNET_GENESIS : own(request, "localGenesis");
   return hash === expected ? { target, verdict: "admitted", reason: null } : refuse("genesis-mismatch");
 }
 
@@ -167,10 +233,28 @@ function decisionVerdict(profile: Profile | null, question: unknown): GateDecisi
   return { question: subject, verdict: "pending", reason: "owner-decision-pending" };
 }
 
-// Stricter than decisions.ts in one way: an element that is not an object refuses every assumption.
-function registerRows(value: unknown): readonly Row[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.every(row => typeof row === "object" && row !== null && !Array.isArray(row)) ? value : undefined;
+// Copies the named fields of every row. Stricter than decisions.ts: a hole, an element that is no
+// keyed object, or a field that a row only inherits refuses every assumption.
+function registerRows(value: unknown, fields: readonly string[]): readonly Row[] | undefined {
+  const rows = list(value);
+  if (rows === undefined) return undefined;
+  const copies: Row[] = [];
+  for (const row of rows) {
+    if (!isRecord(row)) return undefined;
+    const copy: Record<string, unknown> = Object.create(null);
+    for (const field of fields) copy[field] = own(row, field);
+    if (fields.some(field => copy[field] === UNREADABLE)) return undefined;
+    copies.push(copy);
+  }
+  return copies;
+}
+
+function readRegisters(value: unknown): Registers | "registers-unavailable" | "registers-malformed" {
+  if (value === undefined) return "registers-unavailable";
+  const catalog = registerRows(own(value, "assumptions"), CATALOG_FIELDS);
+  const records = registerRows(own(value, "decisions"), RECORD_FIELDS);
+  const answers = registerRows(own(value, "ownerAnswers"), ANSWER_FIELDS);
+  return catalog && records && answers ? { catalog, records, answers } : "registers-malformed";
 }
 
 // decisions.ts `unreleased`, with its two ways to fail named apart.
@@ -187,7 +271,9 @@ function ownerAnswerRecorded(answer: Row): boolean {
   return answer.status === "unanswered" && filled(answer.note);
 }
 
-// requireAssumption's conditions in its own order, with the explicit profile.
+// requireAssumption's conditions in its own order, with the explicit profile. Stricter in the row
+// shape, as scripts/frontier-gates.mjs is: a row must name a question from Q01 to Q17, a restriction,
+// its owner decision and only supported profiles. Without that, two absent ids would match each other.
 function assumptionVerdict(profile: Profile | null, id: unknown,
   registers: Registers | "registers-unavailable" | "registers-malformed"): GateAssumptionVerdict {
   const subject = typeof id === "string" ? id : null;
@@ -201,8 +287,11 @@ function assumptionVerdict(profile: Profile | null, id: unknown,
   const row = matches[0];
   if (typeof row.question !== "string") return refuse("incomplete-row");
   const question = row.question;
-  if (!filled(row.source) || !filled(row.assumed) || !Array.isArray(row.profiles)) return refuse("incomplete-row", question);
-  if (!row.profiles.includes(profile)) return refuse("profile-not-in-scope", question);
+  if (!QUESTION.test(question)) return refuse("unknown-question", question);
+  const profiles = list(row.profiles);
+  if (!filled(row.source) || !filled(row.assumed) || !filled(row.restriction) || !filled(row.decision)
+    || !profiles?.every(name => PROFILES.includes(name))) return refuse("incomplete-row", question);
+  if (!profiles.includes(profile)) return refuse("profile-not-in-scope", question);
   const records = registers.records.filter(record => record.question === question);
   if (records.length !== 1) return refuse(records.length ? "decision-record-duplicate" : "decision-record-missing", question);
   const recordReason = decisionRecordReason(records[0]);
@@ -225,11 +314,23 @@ function flagVerdict(profile: Profile | null, item: string, value: unknown): Gat
   return { item, verdict: "refused", reason: "invalid-value" };
 }
 
+// Known items in F01 to F17 order, then every other key in code-unit order.
+function flagVerdicts(profile: Profile | null, map: unknown): readonly GateFlagVerdict[] {
+  if (map === undefined) return [];
+  const keys = flagKeys(map);
+  if (keys === undefined) return [{ item: null, verdict: "refused", reason: profile === null ? "profile-refused" : "flags-malformed" }];
+  return KNOWN_FLAGS.filter(item => keys.includes(item)).concat(keys.filter(key => !FLAG_ITEM.test(key)).sort())
+    .map(item => flagVerdict(profile, item, own(map, item)));
+}
+
 // index.ts: an invalid known flag fails the import of flags.ts, and any enabled flag makes the root
-// call requireDecision for the Q08 store assumption, which throws while G6 is open.
+// call requireDecision for the Q08 store assumption, which throws while G6 is open. A malformed map
+// may hide either kind, so it refuses the import too.
 function rootVerdict(profile: Profile | null, flags: readonly GateFlagVerdict[]): GateRootVerdict {
   if (profile === null) return { verdict: "refused", reason: "profile-refused" };
-  if (flags.some(flag => flag.reason === "invalid-value")) return { verdict: "refused", reason: "invalid-flag" };
+  if (flags.some(flag => flag.reason === "invalid-value" || flag.reason === "flags-malformed")) {
+    return { verdict: "refused", reason: "invalid-flag" };
+  }
   if (flags.some(flag => flag.verdict === "enabled")) return { verdict: "refused", reason: "owner-decision-pending" };
   return { verdict: "loads", reason: null };
 }
@@ -240,22 +341,21 @@ function rootVerdict(profile: Profile | null, flags: readonly GateFlagVerdict[])
  * Pure and deterministic. The result admits only when no check refuses or waits for the owner.
  */
 export function summarizeGateProfilePolicy(input: GateProfilePolicyInput): GateProfilePolicySummary {
-  const profile = profileVerdict(input.profile, input.nodeTestWorker === true);
+  const profile = profileVerdict(own(input, "profile"), own(input, "nodeTestWorker") === true);
   const admittedProfile = profile.value;
-  const cluster = input.cluster === undefined ? null : clusterVerdict(admittedProfile, input.cluster);
-  const decisions = (input.decisions ?? []).map(question => decisionVerdict(admittedProfile, question));
-  let registers: Registers | "registers-unavailable" | "registers-malformed" = "registers-unavailable";
-  if (input.registers !== undefined) {
-    const catalog = registerRows(input.registers.assumptions);
-    const records = registerRows(input.registers.decisions);
-    const answers = registerRows(input.registers.ownerAnswers);
-    registers = catalog && records && answers ? { catalog, records, answers } : "registers-malformed";
-  }
-  const assumptions = (input.assumptions ?? []).map(id => assumptionVerdict(admittedProfile, id, registers));
-  const map = input.flags ?? {};
-  const keys = Object.keys(map);
-  const ordered = KNOWN_FLAGS.filter(item => keys.includes(item)).concat(keys.filter(key => !FLAG_ITEM.test(key)).sort());
-  const flags = ordered.map(item => flagVerdict(admittedProfile, item, map[item]));
+  const malformed = admittedProfile === null ? "profile-refused" : "requests-malformed";
+  const request = own(input, "cluster");
+  const cluster = request === undefined ? null : clusterVerdict(admittedProfile, request);
+  const questions = own(input, "decisions");
+  const decisions: readonly GateDecisionVerdict[] = questions === undefined ? []
+    : list(questions)?.map(question => decisionVerdict(admittedProfile, question))
+      ?? [{ question: null, verdict: "refused", reason: malformed }];
+  const ids = own(input, "assumptions");
+  const registers = readRegisters(own(input, "registers"));
+  const assumptions: readonly GateAssumptionVerdict[] = ids === undefined ? []
+    : list(ids)?.map(id => assumptionVerdict(admittedProfile, id, registers))
+      ?? [{ id: null, question: null, verdict: "refused", reason: malformed }];
+  const flags = flagVerdicts(admittedProfile, own(input, "flags"));
   const root = rootVerdict(admittedProfile, flags);
 
   const blockers: GateBlocker[] = [];
