@@ -72,7 +72,7 @@ test("the hand-built history passes whole and at every prefix", () => {
 
 test("accepted and refused checks leave caller arrays untouched", () => {
   const genesis = fundedGenesis(), frames = fullHistory(), destination = { ...scope };
-  // A slice is a new outer array, so it needs its own freeze and comparison.
+  // A slice is a new outer array and needs its own freeze and comparison.
   const prefix = frames.slice(0, 4);
   const tampered = fullHistory();
   tampered[8].balances[5].closing += 1n;
