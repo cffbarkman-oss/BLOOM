@@ -483,7 +483,8 @@ test("every failed or malformed reply ends the run after one request without lea
       let calls = 0;
       const progress = [];
       await refusal(() => runDiscovery(args(2, sig(8)), {
-        ...offline(root), onProgress: cursor => progress.push(cursor),
+        // The delay must pass: a throwing one hides a second request.
+        ...offline(root), wait: async () => {}, onProgress: cursor => progress.push(cursor),
         fetchImpl: async (...call) => { calls++; return fail(...call); },
       }), /^(?:Public (?:RPC HTTP|discovery RPC)|Invalid, unordered|Discovery rejected)/u, marker, rpcUrl);
       assert.equal(calls, 1);
