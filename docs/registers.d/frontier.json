@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier",
   "path": "packages/frontier",
-  "tests": 14,
+  "tests": 30,
   "readmeRow": "| [@bark/frontier](packages/frontier) | Shared pending-frontier error identity and fail-closed denial contract. | none |",
-  "indexRow": "| [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |",
+  "indexRow": "| [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 30 | - | - |",
   "section": [
     "### @bark/frontier",
     "",
