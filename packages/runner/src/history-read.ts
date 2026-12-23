@@ -12,7 +12,8 @@ export interface HistoryPage<T> {
   /** Exclusive position; absent when this direction of indexed history is exhausted. */
   nextPosition?: string;
   total: number;
-  /** Retained view; refresh could not establish current observations. */
+  /** Retained view; refresh could not establish current observations. The index itself sets it on
+   * a candle page whose accepted rows are not all rebuilt into candles yet (see `prepare`). */
   stale?: true;
 }
 
@@ -220,6 +221,8 @@ export class HistoryReadIndex {
     }
   }
 
+  /** A position that is not one of `rows` (unknown, copied or from another view) is no cursor:
+   * the read restarts at its first page. `nextPosition` is set only while rows remain. */
   private eventPage(rows: EventEnvelope[], limit: number, position: EventEnvelope | undefined, reverse: boolean): HistoryPage<EventEnvelope> {
     const index = position === undefined ? -1 : lowerBound(rows, position, compareEvents);
     const found = index >= 0 && rows[index] === position;
@@ -269,6 +272,8 @@ export class HistoryReadIndex {
     return {
       items, total: rows.length, orderingUncertain: (data?.orderingUncertain ?? 0) > 0,
       unpricedTrades: data?.unpricedTrades ?? 0,
+      // Without this, accepted trades awaiting a rebuild would read as "no trades" or as current candles.
+      ...(series !== undefined && series.dirty.size > 0 ? { stale: true as const } : {}),
       ...(start > 0 && items[0] !== undefined ? { nextPosition: String(items[0].time) } : {}),
     };
   }
