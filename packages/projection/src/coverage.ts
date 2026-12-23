@@ -1,4 +1,4 @@
-import { dedupe, orderEvents, slotGaps, missingSlotCount, type EventEnvelope, type SlotRange } from "@bark/stream";
+import { dedupe, orderEvents, slotGaps, missingSlotCount, type SlotRange } from "@bark/stream";
 import { assertFixtureEvent, type Commitment, type FixtureEvent } from "./source.js";
 
 export interface UnknownInterval extends SlotRange {
@@ -19,11 +19,11 @@ export interface StreamCoverage {
   readonly missingSlots: number;
 }
 
-const compareId = (a: EventEnvelope, b: EventEnvelope) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-
 /** Partition before deduplication: a finalized observation is not a retry of a confirmed one.
  * Use the first event per id within a chain/commitment, as @bark/stream specifies.
- * Equal slot/index ties are sorted by id for deterministic fixture replay.
+ * orderEvents breaks every tie down to the canonical id, which is unique within a partition, so its
+ * order needs no id pre-sort. Only the same id in two partitions still ties; the stable final sort
+ * then keeps partition key order (chain, then commitment), whatever the delivery order was.
  */
 export function prepareReplay(input: readonly FixtureEvent[]): {
   readonly events: readonly FixtureEvent[];
@@ -41,7 +41,7 @@ export function prepareReplay(input: readonly FixtureEvent[]): {
   const events: FixtureEvent[] = [];
   const streamCoverage: StreamCoverage[] = [];
   for (const key of [...buckets.keys()].sort()) {
-    const ordered = orderEvents(dedupe(buckets.get(key)!).sort(compareId)) as FixtureEvent[];
+    const ordered = orderEvents(dedupe(buckets.get(key)!)) as FixtureEvent[];
     const first = ordered[0]!;
     const gaps = slotGaps(ordered);
     streamCoverage.push({
@@ -53,7 +53,8 @@ export function prepareReplay(input: readonly FixtureEvent[]): {
       // Reuse the backfill helper for missing-slot counts only. No backfill is executed.
       missingSlots: missingSlotCount(gaps),
     });
-    events.push(...ordered);
+    // Spreading would pass one call argument per event and overflow the stack on a large partition.
+    for (const item of ordered) events.push(item);
   }
-  return { events: orderEvents(events.sort(compareId)) as FixtureEvent[], streamCoverage };
+  return { events: orderEvents(events) as FixtureEvent[], streamCoverage };
 }
