@@ -8,6 +8,11 @@ import { BENCH_ROUTES, BENCH_SIZES, BENCH_SAMPLES, BENCH_WARMUPS, describeChildF
 
 const METRICS = ["p50Ms", "p95Ms", "p99Ms"];
 const HEADROOM_PERCENT = 30;
+const REPORT_KEYS = ["schemaVersion", "synthetic", "startedAt", "machine", "sizes"];
+const MACHINE_TEXT = ["node", "platform", "arch", "release", "cpu"];
+const MACHINE_COUNTS = ["logicalCpus", "totalMemoryBytes", "heapLimitBytes"];
+const BUDGET_KEYS = ["schemaVersion", "synthetic", "headroomPercent", "calibration", "sizes"];
+const CALIBRATION_KEYS = ["synthetic", "machine", "runs"];
 const BUDGET_URL = new URL("../docs/perf-budgets.json", import.meta.url);
 const REPORT_URL = new URL("../dist/perf-budgets-report.synthetic.json", import.meta.url);
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -15,11 +20,34 @@ const positive = value => typeof value === "number" && Number.isFinite(value) &&
 const positiveInt = value => Number.isSafeInteger(value) && value > 0;
 const text = value => typeof value === "string" && value.trim().length > 0;
 const instant = value => text(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
-const hasKeys = (value, keys) => Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 const require = (condition, detail) => { if (!condition) throw new Error(detail); };
+/** Numbers verbatim (0, -1, NaN and Infinity must be told apart); anything else by type only. */
+const shown = value => typeof value === "number" ? String(value)
+  : value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+
+/** Exactly these own keys. Missing keys read in contract order and extra keys sorted, so the
+ * message depends on the defect and never on the key order of the file. */
+function requireKeys(value, keys, context) {
+  require(record(value), `${context}: expected an object, got ${shown(value)}`);
+  const missing = keys.filter(key => !Object.hasOwn(value, key));
+  require(missing.length === 0, `${context}: missing ${missing.join(", ")}`);
+  const extra = Object.keys(value).filter(key => !keys.includes(key)).sort();
+  require(extra.length === 0, `${context}: unexpected ${JSON.stringify(extra)}`);
+}
+
+/** Zero is refused, never scored. No request, seed or process takes 0 ms or 0 bytes, so a zero is a
+ * lost measurement; as a baseline it would make a zero limit that every later run breaches. */
+function requirePositive(value, context, field) {
+  require(positive(value), `${context}: ${field} must be a positive finite number, got ${shown(value)}`);
+}
+
+function requirePositiveInt(value, context, field) {
+  require(positiveInt(value), `${context}: ${field} must be a positive safe integer, got ${shown(value)}`);
+}
 
 function exactRows(rows, key, expected, context) {
-  require(Array.isArray(rows) && rows.length === expected.length, `${context}: missing or extra rows`);
+  require(Array.isArray(rows) && rows.length === expected.length,
+    `${context}: missing or extra rows, expected ${expected.length}, got ${Array.isArray(rows) ? rows.length : shown(rows)}`);
   const byKey = new Map();
   for (const row of rows) {
     require(record(row) && row.synthetic === true, `${context}: row must be synthetic`);
@@ -30,47 +58,57 @@ function exactRows(rows, key, expected, context) {
   return byKey;
 }
 
-function validateMachine(machine) {
-  require(record(machine) && ["node", "platform", "arch", "cpu"].every(key => text(machine[key])) &&
-    ["logicalCpus", "totalMemoryBytes"].every(key => positiveInt(machine[key])), "report: incomplete machine metadata");
+function validateMachine(machine, context) {
+  requireKeys(machine, [...MACHINE_TEXT, ...MACHINE_COUNTS], context);
+  for (const key of MACHINE_TEXT) require(text(machine[key]), `${context}: ${key} must be non-empty text, got ${shown(machine[key])}`);
+  for (const key of MACHINE_COUNTS) requirePositiveInt(machine[key], context, key);
 }
 
 function indexSizes(sizes, measured, context) {
   const indexed = exactRows(sizes, "events", BENCH_SIZES, context);
   const result = new Map();
   for (const [events, size] of indexed) {
-    require(hasKeys(size, ["synthetic", "events", "peakRssBytes", "routes", ...(measured ? ["warmups", "seedMs", "storeOpenMs"] : [])]),
-      `${context}: unexpected or missing size fields for ${events}`);
-    require(positiveInt(size.peakRssBytes), `${context}: invalid peakRssBytes for ${events}`);
+    const at = `${context}: ${events} events`;
+    requireKeys(size, ["synthetic", "events", "peakRssBytes", "routes", ...(measured ? ["warmups", "seedMs", "storeOpenMs"] : [])], at);
+    requirePositiveInt(size.peakRssBytes, at, "peakRssBytes");
     if (measured) {
-      require(size.warmups === BENCH_WARMUPS, `${context}: incorrect warmup count for ${events}`);
-      require(positive(size.seedMs) && positive(size.storeOpenMs), `${context}: invalid setup durations for ${events}`);
+      require(size.warmups === BENCH_WARMUPS, `${at}: warmups must be ${BENCH_WARMUPS}, got ${shown(size.warmups)}`);
+      requirePositive(size.seedMs, at, "seedMs");
+      requirePositive(size.storeOpenMs, at, "storeOpenMs");
     }
-    const routes = exactRows(size.routes, "route", BENCH_ROUTES, `${context}: ${events} routes`);
+    const routes = exactRows(size.routes, "route", BENCH_ROUTES, `${at} routes`);
     for (const [route, row] of routes) {
-      require(hasKeys(row, ["synthetic", "route", ...METRICS, ...(measured ? ["samples"] : [])]),
-        `${context}: unexpected or missing route fields for ${events} ${route}`);
-      if (measured) require(row.samples === BENCH_SAMPLES[events], `${context}: incorrect sample count for ${events} ${route}`);
-      require(METRICS.every(metric => positive(row[metric])) && row.p50Ms <= row.p95Ms && row.p95Ms <= row.p99Ms,
-        `${context}: invalid latency quantiles for ${events} ${route}`);
+      const where = `${at} ${route}`;
+      requireKeys(row, ["synthetic", "route", ...METRICS, ...(measured ? ["samples"] : [])], where);
+      if (measured) require(row.samples === BENCH_SAMPLES[events], `${where}: samples must be ${BENCH_SAMPLES[events]}, got ${shown(row.samples)}`);
+      for (const metric of METRICS) requirePositive(row[metric], where, metric);
+      require(row.p50Ms <= row.p95Ms && row.p95Ms <= row.p99Ms, `${where}: latency quantiles must not decrease`);
     }
     result.set(events, { size, routes });
   }
   return result;
 }
 
+/** The context names which report is at fault: the fresh measurement or one calibration run. */
+function indexReport(report, context) {
+  requireKeys(report, REPORT_KEYS, context);
+  require(report.schemaVersion === 1 && report.synthetic === true, `${context}: invalid schema or provenance`);
+  require(instant(report.startedAt), `${context}: missing or invalid run start time`);
+  validateMachine(report.machine, `${context} machine`);
+  return indexSizes(report.sizes, true, context);
+}
+
 /** Reject partial diagnostics and unusable measurements, including any missing labels. */
 export function validateReport(report) {
-  require(record(report) && report.schemaVersion === 1 && report.synthetic === true, "report: invalid schema or provenance");
-  require(instant(report.startedAt), "report: missing or invalid run start time");
-  validateMachine(report.machine);
-  return indexSizes(report.sizes, true, "report");
+  return indexReport(report, "report");
 }
 
 /** Calibrate from the worst of three complete local measurements with upward-rounded headroom. */
 export function createBudgets(reports) {
-  require(Array.isArray(reports) && reports.length === 3, "calibration requires exactly three runs");
-  const indexed = reports.map(validateReport);
+  require(Array.isArray(reports) && reports.length === 3,
+    `calibration requires exactly three runs, got ${Array.isArray(reports) ? reports.length : shown(reports)}`);
+  // Array.from visits holes that map would skip, so an absent run is refused.
+  const indexed = Array.from(reports, (run, i) => indexReport(run, `calibration run ${i + 1}`));
   require(new Set(reports.map(run => run.startedAt)).size === 3, "calibration requires three distinct run start times");
   require(reports.every(run => isDeepStrictEqual(run.machine, reports[0].machine)), "calibration requires a consistent machine");
   const sizes = BENCH_SIZES.map(events => {
@@ -92,8 +130,10 @@ export function createBudgets(reports) {
 
 /** Validate both the static coverage manifest and the reproducible calibration, without timing. */
 export function validateBudgets(budgets) {
-  require(record(budgets) && budgets.schemaVersion === 1 && budgets.synthetic === true &&
-    budgets.headroomPercent === HEADROOM_PERCENT && record(budgets.calibration) && budgets.calibration.synthetic === true,
+  requireKeys(budgets, BUDGET_KEYS, "budget");
+  requireKeys(budgets.calibration, CALIBRATION_KEYS, "budget calibration");
+  require(budgets.schemaVersion === 1 && budgets.synthetic === true &&
+    budgets.headroomPercent === HEADROOM_PERCENT && budgets.calibration.synthetic === true,
     "budget: invalid schema, provenance or headroom");
   const expected = createBudgets(budgets.calibration.runs);
   require(isDeepStrictEqual(budgets.calibration.machine, expected.calibration.machine), "budget: calibration machine mismatch");
@@ -122,9 +162,12 @@ export function compareReport(report, budgets) {
   return breaches;
 }
 
-/** Default is deterministic, no measurement. Exact opt-ins only; enforcing implies measuring. */
+/** Default is deterministic, no measurement. Exact opt-ins only; enforcing implies measuring.
+ * Report-only mode forgives a measured breach, never malformed evidence or a failed measurement. */
 export async function evaluateGate({ budgets, measure, env }) {
   validateBudgets(budgets);
+  require(record(env), `gate: env must be an object, got ${shown(env)}`);
+  require(typeof measure === "function", `gate: measure must be a function, got ${shown(measure)}`);
   const enforce = env.BARK_PERF_ENFORCE === "1";
   const run = enforce || env.BARK_PERF_RUN === "1";
   const result = { schemaVersion: 1, synthetic: true, enforced: enforce, status: "not-run",
