@@ -15,10 +15,12 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { constants, tmpdir } from "node:os";
 import { join } from "node:path";
+import { applyTestConcurrency } from "./test-concurrency.mjs";
 
 const FORWARDED = ["SIGINT", "SIGTERM", "SIGHUP"];
 
-const [command, ...args] = process.argv.slice(2);
+const [command, ...rawArgs] = process.argv.slice(2);
+const args = applyTestConcurrency(rawArgs);
 if (!command) {
   process.stderr.write("usage: node scripts/with-tmpdir.mjs <command> [args...]\n");
   process.exit(2);

@@ -78,6 +78,10 @@ export function registersDriftNoticeOnly({ mode, env = process.env, explicitMode
 }
 
 const baseCache = new Map();
+/** Drop the pull-request base cache so an in-process registers check sees later Git mutations. */
+export function resetRegistersCache() {
+  baseCache.clear();
+}
 /**
  * What a pull request branch changes, against its base (BARK_COMMIT_SCOPE_BASE, BARK_BASE_REF,
  * then origin/main, as the commit scope gate): the merge base, the base tip, and every path the
@@ -332,24 +336,35 @@ export function modeFlag(args) {
   return { mode: match[1], rest: args.filter(arg => arg !== flags[0]) };
 }
 
-if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+/** Same contract as `node scripts/counts.mjs ...`, callable in-process for tests. */
+export function runCountsCli({
+  root = process.cwd(),
+  argv = process.argv.slice(2),
+  env = process.env,
+  stdout = process.stdout,
+  stderr = process.stderr,
+} = {}) {
   let parsed;
   try {
-    parsed = modeFlag(process.argv.slice(2));
+    parsed = modeFlag(argv);
   } catch {
     parsed = { rest: [] };
   }
   const args = parsed.rest;
   if (args.length !== 1 || !["--write", "--check"].includes(args[0])) {
-    console.error("usage: node scripts/counts.mjs --write | --check [--mode=pr|main]");
-    process.exitCode = 2;
-  } else {
-    const problems = updateCounts({ write: args[0] === "--write", mode: parsed.mode });
-    if (problems.length > 0) {
-      console.error("counts failed:\n  - " + problems.join("\n  - "));
-      process.exitCode = 1;
-    } else {
-      console.log(args[0] === "--write" ? "counts regenerated" : "counts ok: generated counts match the source data");
-    }
+    stderr.write("usage: node scripts/counts.mjs --write | --check [--mode=pr|main]\n");
+    return 2;
   }
+  const problems = updateCounts({ root, write: args[0] === "--write", mode: parsed.mode, env });
+  if (problems.length > 0) {
+    stderr.write("counts failed:\n  - " + problems.join("\n  - ") + "\n");
+    return 1;
+  }
+  stdout.write((args[0] === "--write" ? "counts regenerated" : "counts ok: generated counts match the source data") + "\n");
+  return 0;
+}
+
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const code = runCountsCli();
+  if (code) process.exitCode = code;
 }

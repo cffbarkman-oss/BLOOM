@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
-import { ROUTES, matchRoute, type ApiError, type LaunchpadScope, type RouteDef } from "@bark/api";
+import { ROUTES, matchRoute, InMemoryBucketStore, type ApiError, type BucketState, type BucketStore, type LaunchpadScope, type RouteDef } from "@bark/api";
 import { schemaProblems, type Schema } from "@bark/api-client";
 import { hashKey, KeyStore, type Scope } from "@bark/auth";
 import { FileEventStore } from "@bark/runner";
@@ -141,7 +141,16 @@ function target(route: RouteDef, read?: ReadCase): string {
   return url.pathname + url.search;
 }
 
-function setup(t: TestContext) {
+class ResettableBucketStore implements BucketStore {
+  private inner = new InMemoryBucketStore();
+  reset() { this.inner = new InMemoryBucketStore(); }
+  update<T>(key: string, at: number, operation: (state: BucketState | undefined, effectiveAt: number) => { state: BucketState; result: T }): T {
+    return this.inner.update(key, at, operation);
+  }
+  prune(at: number) { return this.inner.prune(at); }
+}
+
+function setup(t: TestContext, buckets?: BucketStore) {
   let time = now;
   const clock = () => time;
   const store = storeFor(t);
@@ -280,17 +289,18 @@ function setup(t: TestContext) {
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
     }]);
-    if (helpGrant !== undefined) return serverFor({ store, now: clock, keys, helpContent: help.options(fixture.credentialId, helpGrant) });
-    if (rankingGrant !== undefined) return serverFor({ store, now: clock, keys, rankings: rankings.options(fixture.credentialId, rankingGrant) });
-    if (watchlistGrant !== undefined) return serverFor({ store, now: clock, keys, watchlists: watchlists.options(fixture.credentialId, watchlistGrant) });
-    if (webhookGrant !== undefined) return serverFor({ store, now: clock, keys, webhooks: webhooks.options(fixture.credentialId, webhookGrant) });
-    if (privacyGrant !== undefined) return serverFor({ store, now: clock, keys, privacy: privacy.options(fixture.credentialId, privacyGrant) });
-    if (paperGrant !== undefined) return serverFor({ store, now: clock, keys, paperRecords: paper.options(fixture.credentialId, paperGrant) });
-    if (listingGrant !== undefined) return serverFor({ store, now: clock, keys, listing: listing.options(fixture.credentialId, listingGrant) });
+    const rateLimits = buckets === undefined ? undefined : { store: buckets };
+    if (helpGrant !== undefined) return serverFor({ store, now: clock, keys, rateLimits, helpContent: help.options(fixture.credentialId, helpGrant) });
+    if (rankingGrant !== undefined) return serverFor({ store, now: clock, keys, rateLimits, rankings: rankings.options(fixture.credentialId, rankingGrant) });
+    if (watchlistGrant !== undefined) return serverFor({ store, now: clock, keys, rateLimits, watchlists: watchlists.options(fixture.credentialId, watchlistGrant) });
+    if (webhookGrant !== undefined) return serverFor({ store, now: clock, keys, rateLimits, webhooks: webhooks.options(fixture.credentialId, webhookGrant) });
+    if (privacyGrant !== undefined) return serverFor({ store, now: clock, keys, rateLimits, privacy: privacy.options(fixture.credentialId, privacyGrant) });
+    if (paperGrant !== undefined) return serverFor({ store, now: clock, keys, rateLimits, paperRecords: paper.options(fixture.credentialId, paperGrant) });
+    if (listingGrant !== undefined) return serverFor({ store, now: clock, keys, rateLimits, listing: listing.options(fixture.credentialId, listingGrant) });
     const bindings = new Map<string, KeyBinding>();
     if (binding) bindings.set(fixture.credentialId, binding);
     const identity = new KeyIdentityProvider(keys, bindings);
-    return serverFor({ ...legacy.options, store, now: clock, keys, market: market.market, intel: market.intel,
+    return serverFor({ ...legacy.options, store, now: clock, keys, rateLimits, market: market.market, intel: market.intel,
       launchpad: { ...launchpad.launchpad, identity },
       r1: { synthetic: true, identity, ports: launchpad.launchpad.ports },
       social: { ...social.social, bind: id => id === fixture.credentialId ? socialBinding ?? null : null },
@@ -725,18 +735,23 @@ test("help content routes require exact read scope and a current role", async t 
 
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
   for (const route of ROUTES) {
-    // Each independent server has the same frozen local clock. Exercise a single
+    // Fresh domain fixtures per route keep request handlers isolated. The same
+    // server is reused for the anonymous and authorized passes; the bucket
+    // store and frozen clock reset between those passes.
+    const buckets = new ResettableBucketStore();
+    const h = setup(t, buckets);
+    const request = h.requestFor(route);
+    const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
+    const server = h.create(scopes, h.binding([...launchpadScopes]),
+      request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
+      request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding, request.watchlistBinding, request.rankingBinding, request.helpBinding);
+    // Each reused server has the same frozen local clock. Exercise a single
     // route budget below the distinct process-wide ceiling, for both anonymous
     // and authorized callers when a route requires authentication.
     const { max, windowSeconds } = route.rateLimit;
     for (const authenticated of route.auth === "key" ? [false, true] : [false]) {
-      // Fresh domain fixtures keep each clock monotonic when the next server is constructed.
-      const h = setup(t);
-      const request = h.requestFor(route);
-      const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
-      const server = h.create(scopes, h.binding([...launchpadScopes]),
-        request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding, request.watchlistBinding, request.rankingBinding, request.helpBinding);
+      buckets.reset();
+      h.setTime(now);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

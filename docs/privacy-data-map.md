@@ -282,6 +282,7 @@ row covers.
 | `alerts, cli-cache` | `packages/cli/src/alert-replay.ts` | `e3c04322347ca06c-9b2be721751c5e17-4b0810867eacb1d1-76d59fb1733c017f` |
 | `cli-cache` | `packages/cli/src/asset-cache.ts` | `24f0fd249e709a95-47ead27c872fee06-e4dbc5ea01757220-96b2d971f662a3ff` |
 | `cli-cache` | `packages/cli/src/chart-page.ts` | `df579b2a8edac59f-8b3f5264d77668ac-5b977558db03c9d9-3634ec537bf4e7aa` |
+| `nonstore` | `packages/cli/src/entry.ts` | `1ae782e1907eb09d-dcad32a24f3df0b2-1dc8947ee2704683-d93aab4934a53348` |
 | `alerts, cli-cache` | `packages/cli/src/commands/alerts.ts` | `7069c8827eca1abd-16f05323b6bf752a-61a55c0fd24b5154-d28fa3e2360ffae8` |
 | `cli-cache` | `packages/cli/src/commands/basis.ts` | `285c37f8219edfcf-3a1a096b9227149f-92b2333bf0635aab-d63e5d6b200cae02` |
 | `cli-cache` | `packages/cli/src/commands/believe.ts` | `71e8e8db5c04ca30-5902e85858ff8362-6e01f1a1b9628947-e67d9742e4789650` |
@@ -648,7 +649,7 @@ row covers.
 | `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
-| `nonstore` | `scripts/counts.mjs` | `1bcff07750246428-30e41082fa7da63a-241a9e7530bd145f-9b2f739d06181e61` |
+| `nonstore` | `scripts/counts.mjs` | `f1fc53077483ef77-042c2d218d74fe33-df5f3219eb1aee6c-85d5549fe76a2afd` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2bae411914fd097e-d664b45bdc320bc1-d37c5f395b261179-9803249293970884` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
 | `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
@@ -672,7 +673,7 @@ row covers.
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
 | `nonstore` | `scripts/history-pins.mjs` | `f81673b70a292aa6-cfbafa17d6962143-aac07067c92fab3b-c4e00a895fae8afc` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
-| `nonstore` | `scripts/index.mjs` | `652832308a8bc259-f740116753334dbd-dce17f0611002278-535327c93e9a890e` |
+| `nonstore` | `scripts/index.mjs` | `683a0f4dab94bfe2-981d2e410c6aa2b9-0851410ba46bbab3-eebbdf96783c37b3` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
 | `nonstore` | `scripts/ledger-refs-check.mjs` | `ce3e9ca833a0f544-0e72f2ab1c3c184f-ad8f11bf4fd07316-3944415c3b9aef62` |
