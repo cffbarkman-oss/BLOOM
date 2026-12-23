@@ -6,19 +6,24 @@
  * docs/frontier/STATUS.md are retired, so scripts/handoff-index.mjs and
  * scripts/frontier-status.mjs no longer run in the aggregate check. Both trees
  * are frozen instead: the exact file list under docs/handoff/ and the SHA-256
- * of every pinned file. Any edit, added file, removed file, symlink or other
- * non-regular entry fails. There is no write mode; a change to a frozen file
- * needs a reviewed edit of the table below.
+ * of every pinned file. Any edit, any added or removed file, and any symlink or
+ * special file fails. An empty or damaged pin table fails too. No
+ * link is followed at any level below the root, so nothing outside it is read.
+ * The check assumes a checkout at rest, with no other writer. There is no write
+ * mode; a change to a frozen file needs a reviewed edit of the table below.
  *
- * Usage: node scripts/history-pins.mjs --check | --self-test | --print
+ * Usage: node scripts/history-pins.mjs [--check] | --self-test | --print
  */
 import { createHash } from "node:crypto";
-import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
-/** Frozen directories: every file under them must be pinned, and nothing else may exist. */
+/** Frozen directories: every file under them must be pinned, and no other file may exist.
+ * An empty subdirectory is not reported, because Git cannot record one. */
 export const FROZEN_DIRS = ["docs/handoff"];
 
 /** Repository-relative path and grouped SHA-256 of each frozen file, sorted by path.
@@ -254,33 +259,98 @@ export const PINS = [
   ["docs/handoff/wave4-99-fix-r3-recon-findings.md", "b9e1b49777dfb697-37b5d3c38b1ec86e-d9d6e3782c3cd10a-b339aa350bda6261"],
 ];
 
-// SHA-256 as four dash-separated groups of 16 hex digits (the docs/privacy-data-map.md
-// footprint style), so no pinned literal is one long key-shaped run for the secret scan.
-const sha256 = bytes => createHash("sha256").update(bytes).digest("hex").match(/.{16}/g).join("-");
+const PIN_DIGEST = /^[0-9a-f]{16}(?:-[0-9a-f]{16}){3}$/;
+const PLAIN_PATH = /^[\w.-]+(?:\/[\w.-]+)*$/;
+
+/** SHA-256 as four dash-separated groups of 16 hex digits (the docs/privacy-data-map.md
+ * footprint style), so no pinned literal is one long key-shaped run for the secret scan. */
+export const pinDigest = bytes => createHash("sha256").update(bytes).digest("hex").match(/.{16}/g).join("-");
+
+/** A relative path of plain ASCII names. Without "." and ".." it cannot leave the root it is joined to. */
+const isPlainPath = path => typeof path === "string" && PLAIN_PATH.test(path) &&
+  !path.split("/").some(name => name === "." || name === "..");
+
+/** Problems in the pin table itself, found without touching the disk (empty when it is sound).
+ * Paths must be strictly ascending, so a duplicated or misplaced entry is an error. */
+export function pinTableProblems(pins = PINS, dirs = FROZEN_DIRS) {
+  if (!Array.isArray(pins) || pins.length === 0) return ["pin table: no pins"];
+  if (!Array.isArray(dirs) || dirs.length === 0) return ["pin table: no frozen directories"];
+  const problems = [];
+  const paths = [];
+  for (const [index, pin] of pins.entries()) {
+    const entry = "pin table: entry " + index;
+    if (!Array.isArray(pin) || pin.length !== 2) {
+      problems.push(entry + " is not a [path, digest] pair");
+      continue;
+    }
+    const [path, digest] = pin;
+    if (!isPlainPath(path)) {
+      problems.push(entry + " has no plain repository-relative path");
+      continue;
+    }
+    if (typeof digest !== "string" || !PIN_DIGEST.test(digest)) problems.push(entry + " (" + path + ") has a malformed digest");
+    if (paths.length && path <= paths.at(-1)) problems.push(entry + " (" + path + ") is a duplicate or out of order");
+    paths.push(path);
+  }
+  for (const [index, dir] of dirs.entries()) {
+    const entry = "pin table: frozen directory " + index;
+    if (!isPlainPath(dir)) problems.push(entry + " has no plain repository-relative path");
+    else if (!paths.some(path => path.startsWith(dir + "/"))) problems.push(entry + " (" + dir + ") has no pinned file");
+  }
+  return problems;
+}
+
+/** What is at a repository-relative path: "file", "directory", "missing" or the reason it is none of these.
+ * Each component below root is inspected in turn, because lstat follows links in all but the last. */
+function entryKind(root, path) {
+  const names = path.split("/");
+  let kind = "directory";
+  for (let depth = 1; depth <= names.length; depth += 1) {
+    if (kind !== "directory") return "missing";
+    const at = names.slice(0, depth).join("/");
+    let info;
+    try {
+      info = lstatSync(join(root, at));
+    } catch (error) {
+      if (error.code === "ENOENT") return "missing";
+      return "cannot inspect " + at + ": " + error.code;
+    }
+    if (info.isSymbolicLink()) return "symlink at " + at;
+    kind = info.isDirectory() ? "directory" : info.isFile() ? "file" : "special file at " + at;
+  }
+  return kind;
+}
 
 /** Regular files under a directory, as sorted repository-relative POSIX paths. */
 function walk(root, dir, problems) {
   const found = [];
+  const top = entryKind(root, dir);
+  if (top !== "directory") {
+    problems.push(dir + (top === "missing" ? "/: frozen directory is missing" : "/: frozen directory is not a real directory (" + top + ")"));
+    return found;
+  }
   let names;
   try {
     names = readdirSync(join(root, dir)).sort();
-  } catch {
-    problems.push(dir + "/: frozen directory is missing");
+  } catch (error) {
+    problems.push(dir + "/: frozen directory cannot be read (" + error.code + ")");
     return found;
   }
   for (const name of names) {
     const path = dir + "/" + name;
-    const info = lstatSync(join(root, path));
-    if (info.isDirectory()) found.push(...walk(root, path, problems));
-    else if (info.isFile()) found.push(path);
-    else problems.push(path + ": not a regular file in a frozen tree");
+    const kind = entryKind(root, path);
+    if (kind === "directory") found.push(...walk(root, path, problems));
+    else if (kind === "file") found.push(path);
+    else problems.push(path + ": not a regular file in a frozen tree (" + kind + ")");
   }
   return found;
 }
 
 /** Compare the tree under root with the pins. Returns a list of problems (empty when frozen). */
 export function checkPins(root = process.cwd(), pins = PINS, dirs = FROZEN_DIRS) {
-  const problems = [];
+  // A damaged table proves nothing, so none of its paths reaches the disk.
+  const problems = pinTableProblems(pins, dirs);
+  if (problems.length) return problems;
   const pinned = pins.map(([path]) => path);
   for (const dir of dirs) {
     for (const path of walk(root, dir, problems)) {
@@ -288,18 +358,16 @@ export function checkPins(root = process.cwd(), pins = PINS, dirs = FROZEN_DIRS)
     }
   }
   for (const [path, digest] of pins) {
-    let info;
+    const kind = entryKind(root, path);
+    if (kind !== "file") {
+      problems.push(path + (kind === "missing" ? ": frozen file removed" : ": frozen file is not a regular file (" + kind + ")"));
+      continue;
+    }
     try {
-      info = lstatSync(join(root, path));
-    } catch {
-      problems.push(path + ": frozen file removed");
-      continue;
+      if (pinDigest(readFileSync(join(root, path))) !== digest) problems.push(path + ": frozen file changed (sha256 differs)");
+    } catch (error) {
+      problems.push(path + ": frozen file cannot be read (" + error.code + ")");
     }
-    if (!info.isFile()) {
-      problems.push(path + ": frozen file is not a regular file");
-      continue;
-    }
-    if (sha256(readFileSync(join(root, path))) !== digest) problems.push(path + ": frozen file changed (sha256 differs)");
   }
   return problems;
 }
@@ -308,8 +376,7 @@ export function checkPins(root = process.cwd(), pins = PINS, dirs = FROZEN_DIRS)
 export function selfTest(root = process.cwd()) {
   const copy = mkdtempSync(join(tmpdir(), "bark-history-pins."));
   const failures = [];
-  const expect = (label, prefix) => {
-    const problems = checkPins(copy);
+  const expect = (label, prefix, problems = checkPins(copy)) => {
     if (!problems.some(line => line.startsWith(prefix))) failures.push(label + ": not rejected (" + JSON.stringify(problems) + ")");
   };
   try {
@@ -349,6 +416,19 @@ export function selfTest(root = process.cwd()) {
 
     const restored = checkPins(copy);
     if (restored.length) failures.push("restored copy: " + JSON.stringify(restored));
+
+    // An empty table, then a damaged digest, on the clean copy.
+    expect("empty pin table", "pin table: no pins", checkPins(copy, []));
+    expect("damaged pin digest", "pin table: entry 0 ", checkPins(copy, [[PINS[0][0], PINS[0][1].slice(1)], ...PINS.slice(1)]));
+
+    // Links to the right bytes: docs/ itself, then one entry. They stay until the copy is deleted.
+    mkdirSync(join(copy, "linked"));
+    symlinkSync("../docs", join(copy, "linked/docs"));
+    const linked = checkPins(join(copy, "linked"));
+    expect("docs/ is a link to the frozen directory", "docs/handoff/: frozen directory is not a real directory (symlink at docs)", linked);
+    expect("docs/ is a link to a frozen file", "docs/frontier/STATUS.md: frozen file is not a regular file (symlink at docs)", linked);
+    symlinkSync("INDEX.md", join(copy, "docs/handoff/zz-synthetic-link.md"));
+    expect("link added to a frozen tree", "docs/handoff/zz-synthetic-link.md: not a regular file in a frozen tree (symlink at ");
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
@@ -356,7 +436,8 @@ export function selfTest(root = process.cwd()) {
 }
 
 function main(args) {
-  if (args.length === 1 && args[0] === "--check") {
+  const mode = args.length === 0 ? "--check" : args.length === 1 ? args[0] : "";
+  if (mode === "--check") {
     const problems = checkPins();
     if (problems.length) {
       console.error("history pins failed: the retired runner registers are frozen byte for byte (owner G6)");
@@ -366,26 +447,41 @@ function main(args) {
     console.log("history pins ok: " + PINS.length + " frozen files unchanged");
     return 0;
   }
-  if (args.length === 1 && args[0] === "--self-test") {
+  if (mode === "--self-test") {
     const failures = selfTest();
     if (failures.length) {
       for (const line of failures) console.error("FAIL " + line);
       return 1;
     }
-    console.log("history pins self-test ok: changed byte, added file and removed file are rejected");
+    console.log("history pins self-test ok: changed byte, added file, removed file, symlink and damaged pin table are rejected");
     return 0;
   }
-  if (args.length === 1 && args[0] === "--print") {
+  if (mode === "--print") {
     // Read-only: prints the digests the working tree would need, for review. Never writes.
-    const paths = [...FROZEN_DIRS.flatMap(dir => walk(process.cwd(), dir, [])),
+    // An entry that cannot be pinned is named and fails the run, never left out in silence.
+    const problems = [];
+    const paths = [...FROZEN_DIRS.flatMap(dir => walk(process.cwd(), dir, problems)),
       ...PINS.map(([path]) => path).filter(path => !FROZEN_DIRS.some(dir => path.startsWith(dir + "/")))].sort();
-    for (const path of paths) console.log(JSON.stringify([path, sha256(readFileSync(path))]));
-    return 0;
+    for (const path of paths) {
+      const kind = entryKind(process.cwd(), path);
+      if (kind === "file") console.log(JSON.stringify([path, pinDigest(readFileSync(path))]));
+      else problems.push(path + ": cannot be pinned (" + kind + ")");
+    }
+    for (const line of problems) console.error("  - " + line);
+    return problems.length ? 1 : 0;
   }
-  console.error("usage: node scripts/history-pins.mjs --check | --self-test | --print");
+  console.error("usage: node scripts/history-pins.mjs [--check] | --self-test | --print");
   return 2;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = main(process.argv.slice(2));
+// Node resolves symlinks for import.meta.url but not for argv[1]. Compare real
+// paths, or a run through a symlinked checkout exits 0 without checking.
+function invokedDirectly() {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false; // No script argument, or one which is not a file.
+  }
 }
+
+if (invokedDirectly()) process.exitCode = main(process.argv.slice(2));
