@@ -1,0 +1,5 @@
+# Protected source changes: w12-20-c2-frontier-e2e-flow-history-invariants
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/frontier-e2e/ | 05607453e85e12aa4e04dfc3ceb936c5960a23dac89af925efa611588e7fc759 | self | w12-20 class C2 (23 Dec 2026): history replay and tamper tests. New file: test/history-replay-tamper-invariants.synthetic.test.ts. No source file and no existing test line changed. | frontier review: pending |
