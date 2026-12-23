@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -166,7 +166,7 @@ test("SBOM refuses malformed integrity metadata rather than claiming a digest", 
 });
 
 test("SBOM writer emits deterministic JSON; failed generation preserves the last completed output", () => {
-  const directory = mkdtempSync(join(tmpdir(), "bark-sbom.synthetic."));
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), "bark-sbom.synthetic."));
   try {
     const bom = writeSBOM(fixture(), directory);
     const path = join(directory, "sbom.cdx.json");
@@ -181,16 +181,16 @@ test("SBOM writer emits deterministic JSON; failed generation preserves the last
   }
 });
 
-test("SBOM writer refuses an output directory symlink and replaces rather than follows a file symlink", () => {
-  const directory = mkdtempSync(join(tmpdir(), "bark-sbom.synthetic."));
+test("SBOM writer refuses a symlinked output directory or output file", () => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), "bark-sbom.synthetic."));
   try {
     const output = join(directory, "sbom.cdx.json");
     const sentinel = join(directory, "sentinel.synthetic.txt");
     writeFileSync(sentinel, "synthetic sentinel\n");
     symlinkSync(sentinel, output);
-    writeSBOM(fixture(), directory);
+    assert.throws(() => writeSBOM(fixture(), directory), /SBOM output must be a regular file/);
     assert.equal(readFileSync(sentinel, "utf8"), "synthetic sentinel\n");
-    assert.equal(JSON.parse(readFileSync(output, "utf8")).bomFormat, "CycloneDX");
+    assert.ok(lstatSync(output).isSymbolicLink());
     const alias = join(directory, "alias.synthetic");
     symlinkSync(directory, alias, "dir");
     assert.throws(() => writeSBOM(fixture(), alias), /must not be a symlink/);
@@ -280,4 +280,216 @@ test("SBOM records an own UNLICENSED manifest as a named licence, not an SPDX ex
   assert.deepEqual(componentAt(bom, "docs/oracles/staged").licenses, named);
   assert.deepEqual(componentAt(bom, "packages/two").licenses, [{ expression: "Apache-2.0" }]);
   assert.deepEqual(componentAt(bom, "node_modules/helper").licenses, [{ expression: "MIT" }]);
+});
+
+// Fail-closed metadata. Each case is one bad value in an otherwise good tree.
+const refuses = (lock, extra, pattern) => assert.throws(() => generateSBOM(lock, extra), pattern);
+
+test("SBOM refuses malformed, placeholder and unlisted licences in every component kind", () => {
+  const bad = [undefined, null, "", "  ", 7, [], ["MIT"], { type: "MIT" }, "unknown", "UNKNOWN", "NONE", "NOASSERTION",
+    "SEE LICENSE IN LICENSE", "mit", " MIT", "MIT ", "MIT\n", "MTI", "MIT OR", "(MIT", "MIT OR GPL-3.0-only", "GPL-3.0-only", "UNLICENCED"];
+  const pattern = /(?:missing|malformed or unlisted) licence: /;
+  for (const license of bad) {
+    for (const path of ["", "packages/two", "node_modules/helper", "packages/one/node_modules/helper"]) {
+      const lock = fixture();
+      lock.packages[path].license = license;
+      refuses(lock, {}, pattern);
+    }
+    const nested = nestedLock();
+    nested.packages[""].license = license;
+    refuses(fixture(), { nested: [{ dir: "phase-x", lock: nested }] }, pattern);
+    refuses(fixture(), { nested: [{ dir: "phase-x", lock: nestedLock(license ?? null) }] }, pattern);
+    refuses(fixture(), { python: [pythonPin({ licence: license })] }, pattern);
+  }
+});
+
+test("SBOM accepts UNLICENSED only for own local source, never for an outside package", () => {
+  const pattern = /malformed or unlisted licence: /;
+  const external = fixture();
+  external.packages["node_modules/helper"].license = "UNLICENSED";
+  refuses(external, {}, /malformed or unlisted licence: node_modules\/helper/);
+  const own = nestedLock();
+  own.packages[""].license = "UNLICENSED";
+  // phase-a is a listed own nested root; phase-x is not.
+  const bom = generateSBOM(fixture(), { nested: [{ dir: "phase-a", lock: own }] });
+  assert.deepEqual(componentAt(bom, "phase-a").licenses, [{ license: { name: "UNLICENSED" } }]);
+  refuses(fixture(), { nested: [{ dir: "phase-x", lock: own }] }, pattern);
+  refuses(fixture(), { nested: [{ dir: "phase-a", lock: nestedLock("UNLICENSED") }] }, pattern);
+  refuses(fixture(), { python: [pythonPin({ licence: "UNLICENSED" })] }, pattern);
+});
+
+test("SBOM refuses blank, malformed and path-like package names", () => {
+  for (const name of [null, "", " ", 7, "..", ".", ".hidden", "@../x", "@synthetic/..", "@synthetic", "a b", "a/b", "a@1", "helper\n"]) {
+    for (const path of ["", "packages/two", "node_modules/helper"]) {
+      const lock = fixture();
+      lock.packages[path].name = name;
+      refuses(lock, {}, /missing or invalid package name|invalid workspace link/);
+    }
+    refuses(fixture(), { python: [pythonPin({ name })] }, /invalid Python package name/);
+  }
+  // A name alone does not turn an entry outside node_modules into a package.
+  const lock = fixture();
+  lock.packages["elsewhere/helper"] = external("1.0.0", { name: "helper" });
+  refuses(lock, {}, /invalid npm package location: elsewhere\/helper/);
+});
+
+test("SBOM refuses npm versions that are not exact semantic versions", () => {
+  for (const version of ["", " ", null, 1, "1", "1.0", "v1.0.0", "^1.0.0", "1.x.0", "latest", "01.0.0", "1.0.0-", "1.0.0-01", "1.0.0-a..b", "1.0.0+", "1.0.0 ", "1.0.0\n"]) {
+    for (const path of ["", "packages/two", "node_modules/helper"]) {
+      const lock = fixture();
+      lock.packages[path].version = version;
+      refuses(lock, {}, /(?:missing|invalid) version: /);
+    }
+  }
+  for (const version of ["0.0.0", "10.20.30", "1.0.0-0", "1.0.0-rc.1", "1.0.0-x-y.0a+build.01"]) {
+    const lock = fixture();
+    lock.packages["node_modules/helper"].version = version;
+    assert.equal(componentAt(generateSBOM(lock), "node_modules/helper").version, version);
+  }
+});
+
+test("SBOM refuses Python versions outside PEP 440 and escapes an epoch in the purl", () => {
+  for (const version of ["", null, 1, "latest", "==1.0", ">=1.0", "1.*", "1.0 ", "1..0", "1.0+", "1.0-beta-x"]) {
+    refuses(fixture(), { python: [pythonPin({ version })] }, /(?:missing|invalid) version: /);
+  }
+  for (const [version, encoded] of [["2", "2"], ["1.0rc1", "1.0rc1"], ["1.0.post2.dev3", "1.0.post2.dev3"], ["1!2.0+local.1", "1%212.0%2Blocal.1"]]) {
+    const bom = generateSBOM(fixture(), { python: [pythonPin({ version })] });
+    assert.ok(bom.components.some(component => component.purl === `pkg:pypi/synthetic-crypto@${encoded}`));
+  }
+});
+
+test("SBOM refuses Python pins with bad hashes, paths or licence sources", () => {
+  const hex = "ab".repeat(32);
+  for (const hashes of [null, "ab", [null], [{ alg: "md5", content: hex }], [{ alg: "sha256", content: hex.slice(2) }], [{ alg: "sha512", content: hex }],
+    [{ alg: "sha256", content: hex.toUpperCase() }], [{ alg: "sha256", content: [hex] }]]) {
+    refuses(fixture(), { python: [pythonPin({ hashes })] }, /invalid hash: /);
+  }
+  for (const path of [undefined, "", "/requirements.txt", "../requirements.txt", "./requirements.txt", "a//requirements.txt", "a\\requirements.txt"]) {
+    refuses(fixture(), { python: [pythonPin({ path })] }, /invalid Python requirements file path/);
+  }
+  for (const source of [undefined, "", "http://example.invalid/x", "https://"]) {
+    refuses(fixture(), { python: [pythonPin({ source })] }, /missing licence source/);
+  }
+  refuses(fixture(), { python: [null] }, /invalid Python requirements file path/);
+});
+
+test("SBOM refuses every lockfile schema except a pure version 3 inventory, root or nested", () => {
+  for (const change of [{ lockfileVersion: undefined }, { lockfileVersion: 1 }, { lockfileVersion: 2 }, { lockfileVersion: 4 }, { lockfileVersion: "3" },
+    { packages: undefined }, { packages: [] }, { dependencies: {} }, { dependencies: { helper: { version: "1.0.0" } } }]) {
+    refuses({ ...fixture(), ...change }, {}, /lockfileVersion 3|unsupported lockfile schema/);
+    refuses(fixture(), { nested: [{ dir: "phase-x", lock: { ...nestedLock(), ...change } }] },
+      /phase-x\/package-lock\.json: (?:expected npm lockfileVersion 3|unsupported lockfile schema)/);
+  }
+  refuses(null, {}, /lockfileVersion 3/);
+});
+
+test("SBOM refuses malformed or repeated nested roots and reference collisions", () => {
+  for (const item of [null, "phase-x", {}, { dir: "/phase-x" }, { dir: "phase-x/" }, { dir: "phase-x/node_modules/x" }, { dir: "node_modules/x" }, { dir: "a\\b" }]) {
+    refuses(fixture(), { nested: [item] }, /invalid nested npm root/);
+  }
+  const item = { dir: "phase-x", lock: nestedLock() };
+  refuses(fixture(), { nested: [item, item] }, /duplicate component location: phase-x/);
+  // A directory named "root" would share the root application's bom-ref.
+  refuses(fixture(), { nested: [{ dir: "root", lock: nestedLock() }] }, /duplicate component reference: npm:root/);
+  // One package under two spellings is still one pin; two versions of it conflict.
+  refuses(fixture(), { python: [pythonPin(), pythonPin({ name: "synthetic.crypto", version: "2.0.0" })] }, /duplicate Python pin/);
+  for (const extra of [{ nested: null }, { nested: {} }, { python: null }, { python: "pin" }]) refuses(fixture(), extra, /expected arrays/);
+});
+
+test("SBOM bytes do not depend on the order of nested roots, Python pins, hashes or lock entries", () => {
+  const hashes = ["cd", "ab", "ef"].map(byte => ({ alg: "sha256", content: byte.repeat(32) }));
+  hashes.push({ alg: "sha512", content: "01".repeat(64) });
+  const nested = ["phase-z", "phase-x", "phase-y"].map(dir => ({ dir, lock: nestedLock() }));
+  const python = [pythonPin({ hashes }), pythonPin({ name: "alpha", version: "2.0" }), pythonPin({ name: "alpha", version: "1.0", path: "tools/requirements.txt" }),
+    pythonPin({ name: "alpha", version: "2.0", path: "tools/a-requirements.txt" })];
+  const reversedLock = lock => ({ ...lock, packages: Object.fromEntries(Object.entries(lock.packages).reverse()) });
+  const rotate = (list, by) => [...list.slice(by), ...list.slice(0, by)];
+  const expected = JSON.stringify(generateSBOM(fixture(), { nested, python }));
+  for (let by = 0; by < 4; by++) {
+    const extra = {
+      nested: rotate(nested, by % 3).map(item => ({ ...item, lock: reversedLock(item.lock) })),
+      python: rotate(python, by).reverse().map(pin => ({ ...pin, hashes: rotate(pin.hashes, by % pin.hashes.length).reverse() })),
+    };
+    assert.equal(JSON.stringify(generateSBOM(reversedLock(fixture()), extra)), expected);
+  }
+  // A repeated hash is one digest, and inputs are left as they were given.
+  const repeated = [{ ...python[0], hashes: [...hashes, hashes[0]] }, ...python.slice(1)];
+  assert.equal(JSON.stringify(generateSBOM(fixture(), { nested, python: repeated })), expected);
+  assert.deepEqual(nested.map(item => item.dir), ["phase-z", "phase-x", "phase-y"]);
+});
+
+test("SBOM lists components by purl and dependency records by bom-ref", () => {
+  const nested = ["phase-z", "phase-x"].map(dir => ({ dir, lock: nestedLock() }));
+  const bom = generateSBOM(fixture(), { nested, python: [pythonPin()] });
+  assert.deepEqual(bom.components.map(component => [component.purl, component["bom-ref"]]), [
+    ["pkg:npm/%40synthetic/one@1.0.0", "npm:packages/one"],
+    ["pkg:npm/%40synthetic/two@1.0.0", "npm:packages/two"],
+    ["pkg:npm/helper@1.0.0", "npm:node_modules/helper"],
+    ["pkg:npm/helper@2.0.0", "npm:packages/one/node_modules/helper"],
+    ["pkg:npm/nested-tool@5.0.0", "npm:phase-x/node_modules/nested-tool"],
+    ["pkg:npm/nested-tool@5.0.0", "npm:phase-z/node_modules/nested-tool"],
+    ["pkg:npm/synthetic-nested@0.0.1", "npm:phase-x"],
+    ["pkg:npm/synthetic-nested@0.0.1", "npm:phase-z"],
+    ["pkg:npm/test-tool@1.0.0", "npm:node_modules/test-tool"],
+    ["pkg:pypi/synthetic-crypto@1.0.0", "pypi:requirements-synthetic.txt#synthetic-crypto"],
+  ]);
+  const refs = bom.dependencies.map(dependency => dependency.ref);
+  assert.deepEqual(refs, [...refs].sort());
+  assert.equal(refs.length, bom.components.length + 1);
+});
+
+test("SBOM writer refuses traversal, symlinked parents and non-directories without writing anything", () => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), "bark-sbom.synthetic."));
+  try {
+    const outside = join(directory, "outside");
+    const inside = join(directory, "inside");
+    mkdirSync(outside);
+    mkdirSync(inside);
+    symlinkSync(outside, join(inside, "link"), "dir");
+    symlinkSync(join(directory, "absent"), join(inside, "dangling"), "dir");
+    writeFileSync(join(inside, "file"), "synthetic file\n");
+    const cases = [
+      [inside + "/../outside", /must not contain '\.\.'/],
+      ["../outside", /must not contain '\.\.'/],
+      [inside + "/link", /must not be a symlink or sit below one/],
+      [inside + "/link/dist", /must not be a symlink or sit below one/],
+      [inside + "/dangling/dist", /must not be a symlink or sit below one/],
+      [inside + "/file", /must be a real directory/],
+      [inside + "/file/dist", /must be a real directory/],
+      ["", /output directory required/],
+      [undefined, /output directory required/],
+    ];
+    for (const [path, pattern] of cases) assert.throws(() => writeSBOM(fixture(), path), pattern);
+    assert.deepEqual(readdirSync(outside), []);
+    assert.deepEqual(readdirSync(inside).sort(), ["dangling", "file", "link"]);
+    assert.equal(existsSync(join(directory, "absent")), false);
+    // A directory in place of the output file is refused too.
+    mkdirSync(join(outside, "sbom.cdx.json"));
+    assert.throws(() => writeSBOM(fixture(), outside), /SBOM output must be a regular file/);
+    // A missing directory below real ones is created, and no staging is left.
+    writeSBOM(fixture(), join(inside, "new", "dist"));
+    assert.deepEqual(readdirSync(join(inside, "new", "dist")), ["sbom.cdx.json"]);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("SBOM generator imports only its sibling scripts and offline Node built-ins", () => {
+  const offline = ["node:child_process", "node:fs", "node:path", "node:url", "node:util"];
+  const pending = ["./sbom.mjs"];
+  const seen = new Set(pending);
+  while (pending.length > 0) {
+    const source = readFileSync(new URL(pending.pop(), import.meta.url), "utf8");
+    const specifiers = [...source.matchAll(/^(?:import|export\s*[*{])[^"';]*"([^"]+)"/gm)].map(match => match[1]);
+    assert.ok(specifiers.length > 0);
+    assert.doesNotMatch(source, /\bimport\s*\(|\brequire\s*\(|\bfetch\s*\(/);
+    for (const specifier of specifiers) {
+      if (!specifier.startsWith("./")) assert.ok(offline.includes(specifier), specifier);
+      else if (!seen.has(specifier)) {
+        seen.add(specifier);
+        pending.push(specifier);
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), ["./licence-check.mjs", "./lockfile-check.mjs", "./sbom.mjs", "./supply-chain-inventory.mjs"]);
 });
