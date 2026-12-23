@@ -4,12 +4,13 @@
  * `runScenario`, `runFailureScenario` and `runMigrationScenario` each return a report. On their own
  * they only say what happened. This evaluator says whether it is what the fixtures guarantee. It runs
  * each scenario twice and checks named invariants per pipeline stage on the first report. Then it
- * checks that the second report renders identically. The result is one table of pass, fail and errored
- * outcomes with fixed step counts.
+ * checks that the second report renders identically, where key order and number form count. The
+ * result is one table of passed, failed and errored outcomes, each with its fixed step count.
  *
  * Fail closed. A missing field, a wrong type, a non-object report or a throwing runner
- * never counts as a pass. A runner that throws marks only its own scenario `errored`. The other
- * scenarios still run, because a suite that stops at the first broken seam hides the rest.
+ * never counts as a pass. A report must be plain data, and it is copied as soon as its run returns.
+ * A runner that throws, or returns something unreadable, marks only its own scenario `errored`. The
+ * other scenarios still run, because a suite that stops at one broken seam hides the rest.
  *
  * This module does no I/O itself: no file system, no network, no environment reads. The default
  * runners are the existing scenario exports, which write their fixture stores under `os.tmpdir()`.
@@ -49,7 +50,7 @@ export interface ScenarioOutcome {
   status: ScenarioStatus;
   /** The pipeline stages the scenario covers, in execution order. */
   stages: readonly string[];
-  /** Runs that returned a report; `SUITE_RUNS` when nothing threw. */
+  /** Runs that returned a readable report; `SUITE_RUNS` unless the scenario errored. */
   runs: number;
   /** `stages.length` times `runs`: the stages that completed. */
   steps: number;
@@ -84,48 +85,93 @@ export interface ScenarioSuiteSummary {
 /** Each scenario runs this many times. The second run shows the first was no fluke. */
 export const SUITE_RUNS = 2;
 
-/** Stages per scenario, named after the numbered steps in `scenario.ts`. */
-export const SCENARIO_STAGES: Readonly<Record<ScenarioKind, readonly string[]>> = {
-  normal: ["index", "store", "chart", "fills", "label", "claim", "keeper", "page"],
-  failure: ["reverted-transaction", "malformed-trade", "expired-order", "tampered-claim", "sourceless-label"],
-  migration: ["index-curve", "index-amm", "store", "chart", "graduation-marker"],
-};
+/**
+ * Stages per scenario, named after the numbered steps in `scenario.ts`. Frozen, because every
+ * summary shares these lists and a caller must not be able to change the step counts.
+ */
+export const SCENARIO_STAGES: Readonly<Record<ScenarioKind, readonly string[]>> = Object.freeze({
+  normal: Object.freeze(["index", "store", "chart", "fills", "label", "claim", "keeper", "page"]),
+  failure: Object.freeze(["reverted-transaction", "malformed-trade", "expired-order", "tampered-claim", "sourceless-label"]),
+  migration: Object.freeze(["index-curve", "index-amm", "store", "chart", "graduation-marker"]),
+});
 
 const ORDER: readonly ScenarioKind[] = ["normal", "failure", "migration"];
 
 /** Time of the AMM trade in `runMigrationScenario`, where the graduation marker must sit. */
 const GRADUATION_TIME = 1_700_000_060;
 
+/** Real reports nest three levels. The bound keeps hostile nesting from overflowing the stack. */
+const MAX_DEPTH = 32;
+
 /**
- * A stable, readable rendering of any report value. Object keys are sorted so key order never
- * counts as a difference. A bigint keeps its `n` so `500n` never equals the number 500, and a
- * missing field reads `missing`, never an empty string.
+ * Copies a report value into plain data, reading each field once. Only primitives, dense arrays and
+ * plain objects holding enumerable data fields are accepted; anything else throws and names where it
+ * sits. A date, map, getter or inherited field could otherwise render as equal when different.
+ * The copy also stops a runner that reuses one object from rewriting earlier runs.
+ */
+function snapshot(value: unknown, at: string, ancestors = new Map<object, unknown>()): unknown {
+  if (typeof value === "function" || typeof value === "symbol") throw new TypeError(`${at} is a ${typeof value}`);
+  if (typeof value !== "object" || value === null) return value;
+  const seen = ancestors.get(value);
+  if (seen !== undefined) return seen;
+  // an async runner is refused below; its rejection must not take the whole process down later
+  if (value instanceof Promise) value.catch(() => undefined);
+  const list = Array.isArray(value);
+  const prototype: unknown = Object.getPrototypeOf(value);
+  const plain = list ? prototype === Array.prototype : prototype === Object.prototype || prototype === null;
+  if (!plain) throw new TypeError(`${at} is not a plain object or array`);
+  if (ancestors.size >= MAX_DEPTH) throw new TypeError(`${at} is nested deeper than ${MAX_DEPTH} levels`);
+  const keys = Reflect.ownKeys(value).filter((key) => !(list && key === "length"));
+  if (list && (keys.length !== value.length || !keys.every((key, i) => key === String(i)))) {
+    throw new TypeError(`${at} is a sparse array or has extra keys`);
+  }
+  const copy: object = list ? [] : {};
+  ancestors.set(value, copy);
+  for (const key of keys) {
+    if (typeof key !== "string") throw new TypeError(`${at} has a symbol key`);
+    const field = Object.getOwnPropertyDescriptor(value, key);
+    if (field === undefined || !("value" in field) || !field.enumerable) {
+      throw new TypeError(`${at}.${key} is an accessor or a hidden field`);
+    }
+    const item = snapshot(field.value, `${at}.${key}`, ancestors);
+    Object.defineProperty(copy, key, { value: item, enumerable: true, writable: true, configurable: true });
+  }
+  ancestors.delete(value);
+  return copy;
+}
+
+/**
+ * A readable rendering that never shows two different reports alike. Object keys keep their own
+ * order. Strings are quoted and escaped. A bigint keeps its `n` and `-0` keeps its sign. A missing
+ * value reads `missing`, never an empty string.
  */
 function render(value: unknown, path: readonly object[] = []): string {
   if (value === undefined) return "missing";
   if (value === null) return "null";
   if (typeof value === "bigint") return `${value}n`;
-  if (typeof value === "string") return `"${value}"`;
+  if (typeof value === "string") return JSON.stringify(value);
+  if (Object.is(value, -0)) return "-0";
   if (typeof value === "number" || typeof value === "boolean") return String(value);
   if (typeof value !== "object") return `<${typeof value}>`;
-  if (path.includes(value)) return "<cycle>";
+  const seen = path.indexOf(value);
+  if (seen !== -1) return `<cycle ^${path.length - seen}>`;
   const inner = [...path, value];
   if (Array.isArray(value)) return `[${value.map((item) => render(item, inner)).join(", ")}]`;
   const fields = value as Record<string, unknown>;
-  const keys = Object.keys(fields).sort();
-  return `{${keys.map((key) => `${key}: ${render(fields[key], inner)}`).join(", ")}}`;
+  const name = (key: string) => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key));
+  return `{${Object.keys(fields).map((key) => `${name(key)}: ${render(fields[key], inner)}`).join(", ")}}`;
 }
 
-/** Strict equality for primitives, element-wise strict equality for arrays. */
+/** `Object.is` for primitives and for each array element, so `-0` is not 0. */
 function same(actual: unknown, expected: unknown): boolean {
   if (Array.isArray(expected)) {
     return (
       Array.isArray(actual) &&
       actual.length === expected.length &&
-      expected.every((item, i) => actual[i] === item)
+      expected.every((item, i) => Object.is(actual[i], item))
     );
   }
-  return actual === expected;
+  return Object.is(actual, expected);
 }
 
 function equals(id: string, stage: string, actual: unknown, expected: unknown): InvariantOutcome {
@@ -137,7 +183,7 @@ function holds(id: string, stage: string, expected: string, actual: unknown, pas
 }
 
 function namedString(value: unknown, refused: string): boolean {
-  return typeof value === "string" && value.trim() !== "" && value !== refused;
+  return typeof value === "string" && value.trim() !== "" && value.trim() !== refused;
 }
 
 /**
@@ -149,7 +195,14 @@ function normalInvariants(report: ScenarioReport): InvariantOutcome[] {
     equals("normal.synthetic", "index", report.synthetic, true),
     equals("normal.events-stored", "store", report.events, 2),
     equals("normal.candles", "chart", report.candles, 1),
-    holds("normal.fill-per-event", "fills", "fills equal stored events", report.fills, report.fills === report.events),
+    // the type check matters: two missing counts would otherwise be equal
+    holds(
+      "normal.fill-per-event",
+      "fills",
+      "fills equal stored events",
+      report.fills,
+      Number.isSafeInteger(report.fills) && report.fills === report.events,
+    ),
     // sold 100 for 1,500 after buying 100 for 1,000: 500 quote units, in bigint
     equals("normal.realized-pnl", "fills", report.realizedPnl, 500n),
     holds("normal.creator-label", "label", "a named label, not \"unlabelled\"", report.label, namedString(report.label, "unlabelled")),
@@ -191,7 +244,8 @@ function migrationInvariants(report: MigrationScenarioReport): InvariantOutcome[
     marker !== null &&
     marker.kind === "graduation" &&
     marker.synthetic === true &&
-    marker.time === GRADUATION_TIME;
+    marker.time === GRADUATION_TIME &&
+    namedString(marker.label, "");
   return [
     equals("migration.synthetic", "index-curve", report.synthetic, true),
     equals("migration.sources", "index-amm", report.sources, ["pumpfun", "pumpswap"]),
@@ -210,27 +264,58 @@ function migrationInvariants(report: MigrationScenarioReport): InvariantOutcome[
   ];
 }
 
-/** Compares two runs' reports field by field and names the first field that differs. */
+/**
+ * Compares two runs' reports and names the first field that differs. When every field matches but
+ * the fields arrived in another order, both orders are named instead.
+ */
 function rerunInvariant(scenario: ScenarioKind, first: object, second: object): InvariantOutcome {
   const a = first as Record<string, unknown>;
   const b = second as Record<string, unknown>;
+  // a field that is absent and a field that holds `undefined` are different reports
+  const field = (report: Record<string, unknown>, key: string) => {
+    if (!Object.hasOwn(report, key)) return "missing";
+    return report[key] === undefined ? "undefined" : render(report[key], [report]);
+  };
   const keys = [...Object.keys(a), ...Object.keys(b)].sort();
-  const differing = keys.find((key) => render(a[key]) !== render(b[key]));
+  const differing = keys.find((key) => field(a, key) !== field(b, key));
+  const orders = [render(Object.keys(a)), render(Object.keys(b))];
+  let drift: string | undefined;
+  if (differing !== undefined) drift = `differs at ${differing}: ${field(a, differing)} then ${field(b, differing)}`;
+  else if (orders[0] !== orders[1]) drift = `differs in key order: ${orders[0]} then ${orders[1]}`;
   return {
     id: `${scenario}.deterministic`,
     stage: "rerun",
     expected: `identical across ${SUITE_RUNS} runs`,
-    observed:
-      differing === undefined
-        ? `identical across ${SUITE_RUNS} runs`
-        : `differs at ${differing}: ${render(a[differing])} then ${render(b[differing])}`,
-    passed: differing === undefined,
+    observed: drift ?? `identical across ${SUITE_RUNS} runs`,
+    passed: drift === undefined,
   };
 }
 
+/** Describes a thrown value. Reading it can throw again, which must not escape the scenario. */
 function messageOf(error: unknown): string {
-  if (error instanceof Error) return `${error.name}: ${error.message}`;
-  return `non-error thrown: ${render(error)}`;
+  try {
+    if (error instanceof Error) return `${error.name}: ${error.message}`;
+    return `non-error thrown: ${render(error)}`;
+  } catch {
+    return "a value that cannot be read";
+  }
+}
+
+/** One run: either the report's plain copy, or why there is none. Never throws. */
+function runOnce(run: () => unknown): { report: object } | { problem: string } {
+  let value: unknown;
+  try {
+    value = run();
+  } catch (thrown) {
+    return { problem: `threw ${messageOf(thrown)}` };
+  }
+  try {
+    if (typeof value !== "object" || value === null) return { problem: `returned ${render(value)}, not a report object` };
+    if (Array.isArray(value)) return { problem: "returned an array, not a report object" };
+    return { report: snapshot(value, "report") as object };
+  } catch (unreadable) {
+    return { problem: `returned an unreadable report: ${messageOf(unreadable)}` };
+  }
 }
 
 function evaluateOne(scenario: ScenarioKind, run: () => unknown, check: (report: never) => InvariantOutcome[]): ScenarioOutcome {
@@ -238,16 +323,9 @@ function evaluateOne(scenario: ScenarioKind, run: () => unknown, check: (report:
   const reports: object[] = [];
   let error: string | undefined;
   for (let i = 0; i < SUITE_RUNS && error === undefined; i += 1) {
-    try {
-      const report: unknown = run();
-      if (typeof report !== "object" || report === null || Array.isArray(report)) {
-        error = `run ${i + 1} returned ${render(report)}, not a report object`;
-      } else {
-        reports.push(report);
-      }
-    } catch (thrown) {
-      error = `run ${i + 1} threw ${messageOf(thrown)}`;
-    }
+    const result = runOnce(run);
+    if ("report" in result) reports.push(result.report);
+    else error = `run ${i + 1} ${result.problem}`;
   }
   const runs = reports.length;
   const base = { scenario, stages, runs, steps: stages.length * runs };
@@ -264,14 +342,15 @@ function evaluateOne(scenario: ScenarioKind, run: () => unknown, check: (report:
  * Runs the normal, failure and migration scenarios `SUITE_RUNS` times each and summarises the
  * outcome per scenario, per stage and per invariant.
  *
- * `runners` replaces any of the three scenario functions; by default the existing exports run.
+ * `runners` replaces any of the three scenario functions; by default the existing exports run. Only
+ * an absent or `undefined` entry takes the default, so any other non-function errors its scenario.
  * The summary is identical for identical runner behaviour.
  */
 export function evaluateScenarioSuite(runners: Partial<ScenarioSuiteRunners> = {}): ScenarioSuiteSummary {
   const chosen: ScenarioSuiteRunners = {
-    normal: runners.normal ?? runScenario,
-    failure: runners.failure ?? runFailureScenario,
-    migration: runners.migration ?? runMigrationScenario,
+    normal: runners.normal === undefined ? runScenario : runners.normal,
+    failure: runners.failure === undefined ? runFailureScenario : runners.failure,
+    migration: runners.migration === undefined ? runMigrationScenario : runners.migration,
   };
   const checkers: Record<ScenarioKind, (report: never) => InvariantOutcome[]> = {
     normal: normalInvariants,
