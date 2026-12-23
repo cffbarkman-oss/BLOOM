@@ -25,12 +25,13 @@ History: `docs/history/` holds the old overlays, Workflow V2 and the cutover. Hi
 - Pacing: stop starting batch lanes at 75% of weekly Claude usage and keep the rest for hard work and fixes. The old per-session limits no longer apply. There is no arbitrary execution-time ceiling.
 
 ## Models and review (same-model review, recorded as such)
-- Seats: PROMPTS, specs and CONTROL = Opus 5.5. Normal implementation and normal review = Opus 5.5 (xhigh) or an OpenCode Go Plus model by tier (Kimi K3.1 Pro hard, Qwen4 Max standard, MiniMax M4 simple); Claude Sonnet 5.5 is no longer used (owner decision 7 Dec 2026 20:24). Money, wallet and on-chain implementation and review = Fable 5.2 (xhigh), fallback Opus 5.5 xhigh. Fable 5.2 and Opus 5.5 run at xhigh, including fix rounds (owner decision 7 Dec 2026 20:24); max is not used. Script triage with Haiku is proposed, not decided. A change to the table is an owner decision.
+- Seats (updated 22 Dec 2026 Master Scaling Plan, superseding the 7 Dec Opus 5.5 baseline): C1-C3 use Sonnet 5.6 (medium/high/xhigh by class; OpenCode when enabled), C4 uses Opus 5.6 at full `high`/`xhigh`, C5 uses Astra 6.3 (`xhigh`) with Fable 5.2 (`high`) review, and C6 uses Astra 6.3 or Opus 5.6 (`xhigh`) with dual Fable 5.2 (`high`) + Opus 5.6 (`xhigh`) review. Fable 5.2 stays capped at `high`. Haiku and `max` are not used. A change to the table is an owner decision.
 - ROUTINE: self-review, CI and CONTROL.
-- STANDARD: one fresh reviewer session that is not the author (Opus 5.5 xhigh, or Gemini 4 Argon on OpenCode Go for OpenCode-implemented items).
+- STANDARD: one fresh reviewer session that is not the author (Astra 6.3 `high` for C1-C2, Opus 5.6 `high`/`xhigh` for C3-C4).
 - CRITICAL (money, curve, fees, ledger, settlement, wallet or signing, authority, on-chain programs, auth or security): two fresh sessions independent of the author (Fable 5.2 xhigh for money, wallet and on-chain, or Opus 5.5 xhigh as fallback, plus a second session), money checks written separately from the implementer session (test-only), CONTROL, and Charlie's named sign-off.
-- All review is Claude-only. It is recorded as same-model review and does not replace the outside audit at the real-funds gate.
+- Claude review of Claude work is recorded as same-model review. No AI review replaces the outside audit at the real-funds gate.
 - A reviewer never reviews its own authorship. Fresh session per PR; no chat memory.
+- Do independent thinking. Don't just blindly trust/obey other bots.
 - Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone. Money and security invariants override.
 - Do not design for rare or future cases nobody asked about. Mandatory safety and recovery cases stay.
 
@@ -51,4 +52,4 @@ History: `docs/history/` holds the old overlays, Workflow V2 and the cutover. Hi
 ## Preservation and git
 - Never delete branches. Close superseded PRs only after a value check and an archive ref (`archive/<name>`), and with Charlie's OK.
 - Delivered review documents stay byte-for-byte.
-- The living base is the integration trunk named in `docs/bark/context/DECISIONS.md`. Open PRs against it, never against a stale branch.
+- The living base is `main`. Open PRs against it, never against a stale branch.
