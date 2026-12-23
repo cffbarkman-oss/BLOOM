@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,15 +69,18 @@ test("scoped follow-ups preserve residuals", () => {
 });
 
 test("unrecognized and conflicting rows are not fixes", () => {
-  const result = run(fixTable(fixed), waveTable(
-    "| AUD-001 | Fixed | def5678 | Local test. |",
-    "| AUD-001 | Open | — | Contradictory row. |",
-    "| AUD-002 / AUD-003 | Fixed | def5678 | Unclear scope. |",
-    "| AUD-004 | Maybe fixed | def5678 | Unclear disposition. |"));
-  assert.deepEqual(result.findings.slice(0, 4).map(f => f.status), Array(4).fill("conflict"));
-  assert.equal(result.findings[0].statusSource, "docs/audit/WAVE2-STATUS.md:5; docs/audit/WAVE2-STATUS.md:6");
-  assert.ok(result.findings.slice(0, 4).every(f => f.commit === null));
+  const unclear = "| AUD-002 / AUD-003 | Fixed | def5678 | Unclear scope. |";
+  const result = run(fixTable(fixed), waveTable(unclear) + "\n" + waveTable(unclear));
+  assert.deepEqual(result.findings.slice(1, 3).map(f => f.status), ["conflict", "conflict"]);
+  assert.equal(result.findings[1].statusSource, "docs/audit/WAVE2-STATUS.md:5; docs/audit/WAVE2-STATUS.md:11");
+  assert.ok(result.findings.slice(1, 3).every(f => f.commit === null));
   assert.match(renderOpen(result), /AUD-002 \| conflict/);
+  // Contradictory or unknown rows once passed as conflicts. Now they fail.
+  assert.throws(() => run(fixTable(fixed), waveTable(
+    "| AUD-001 | Fixed | def5678 | Local test. |",
+    "| AUD-001 | Open | — | Contradictory row. |")), /WAVE2-STATUS\.md:6: duplicate finding ID AUD-001 in one status section/);
+  assert.throws(() => run(fixTable(fixed), waveTable(
+    "| AUD-004 | Maybe fixed | def5678 | Unclear disposition. |")), /unknown disposition status "Maybe fixed" \(AUD-004\)/);
 });
 
 test("invalid status inputs fail closed", () => {
@@ -388,6 +391,205 @@ test("audit self references carried by a merge still reject late, split, merge-w
   assert.deepEqual(repo.check().drift, []);
 });
 
+// A wave table under any header, so that the column shape itself can vary.
+const shaped = (header, ...rows) => ["## Prompt", "", header, header.replace(/[^|]+/g, " --- "), ...rows, ""].join("\n");
+
+test("duplicate finding IDs are rejected wherever they appear", () => {
+  const open = "| AUD-003 | Open | — | Local test. |";
+  // A row naming one ID twice was once silently deduplicated.
+  assert.throws(() => run(fixTable(fixed), waveTable("| AUD-003 / AUD-003 | Open | — | Local test. |")),
+    /WAVE2-STATUS\.md:5: duplicate finding ID in one row \(AUD-003\)/);
+  assert.throws(() => run(fixTable(fixed), waveTable(open, open)),
+    /WAVE2-STATUS\.md:6: duplicate finding ID AUD-003 in one status section/);
+  // A second table under one heading stays inside that section.
+  const second = waveTable(open).split("\n").slice(2).join("\n");
+  assert.throws(() => run(fixTable(fixed), waveTable(open) + "\n" + second),
+    /WAVE2-STATUS\.md:9: duplicate finding ID AUD-003 in one status section/);
+  // A row in a later section is history, which supersedes the earlier one.
+  const later = run(fixTable(fixed), waveTable(open) + "\n" + waveTable("| AUD-003 | Fixed | def5678 | Local test. |"));
+  assert.equal(later.findings[2].status, "fixed");
+
+  const twice = fixTable(fixed, "| AUD-003 | low | Example | open | pending |", fixed);
+  assert.throws(() => frozenFixTable(twice), /duplicate finding ID AUD-001 in the frozen status table/);
+  assert.throws(() => run(twice), /FIX-STATUS\.md:7: duplicate finding ID AUD-001 in one status section/);
+});
+
+test("unknown disposition statuses are rejected, never recorded", () => {
+  for (const status of ["", "—", "Done", "wontfix", "Fixed (mostly)", "Openly fixed", "Open — STOP F17"]) {
+    const wave = waveTable("| AUD-003 | " + status + " | def5678 | Local test. |");
+    assert.throws(() => run(fixTable(fixed), wave), /WAVE2-STATUS\.md:5: unknown disposition status/, status);
+    const fix = fixTable(fixed, "| AUD-003 | low | Example | " + status + " | pushed abc1234 |");
+    assert.throws(() => run(fix), /FIX-STATUS\.md:6: unknown disposition status/, status);
+    assert.throws(() => frozenFixTable(fix), /unknown disposition status/, status);
+  }
+});
+
+test("reordered or reshaped columns are rejected, never misread", () => {
+  // Reading the last cell as the note missed this open residual.
+  const moved = shaped("| ID | Status | Regression / remaining work | Commit |",
+    "| AUD-003 | Fixed | The F16 boundary remains open. | def5678 |");
+  assert.throws(() => run(fixTable(fixed), moved), /WAVE2-STATUS\.md:3: malformed or reordered status table columns/);
+  for (const header of ["| ID | Commit | Status | Note |", "| ID | Status | Commit | Note | Status |",
+    "| ID | Status | Commit |", "| ID | Status | Commit | Owner |"]) {
+    assert.throws(() => run(fixTable(fixed), shaped(header)), /malformed or reordered status table columns/, header);
+  }
+  for (const header of ["| ID | Severity | Title | Note | Status |", "| ID | Status | Note |",
+    "| ID | Severity | Title | Status | Note | Status |"]) {
+    assert.throws(() => run(shaped(header)), /FIX-STATUS\.md:3: malformed or reordered status table columns/, header);
+    assert.throws(() => frozenFixTable(shaped(header)), /malformed or reordered status table columns/, header);
+  }
+  for (const header of ["| ID | Status | Commit | Note |",
+    "| ID | Status | Commit | Regression / remaining work (package test file) |"]) {
+    const row = "| AUD-003 | Fixed | def5678 | Local test. |";
+    assert.equal(run(fixTable(fixed), shaped(header, row)).findings[2].status, "fixed", header);
+  }
+});
+
+test("broken table structure is rejected, never skipped", () => {
+  const header = "| ID | Status | Commit | Note |";
+  const separator = "| --- | --- | --- | --- |";
+  const row = "| AUD-003 | Open | — | Local test. |";
+  const wave = (...lines) => () => run(fixTable(fixed), ["## Prompt", "", ...lines, ""].join("\n"));
+  assert.throws(wave(header, row), /without a matching separator row/);
+  assert.throws(wave(header), /without a matching separator row/);
+  assert.throws(wave(header, "| --- | --- | --- |", row), /without a matching separator row/);
+  assert.throws(wave(header, separator, row, separator), /WAVE2-STATUS\.md:6: cannot map row/);
+  assert.throws(wave(header, separator, "| AUD-003 | Open | — | Keeps a | b. |"), /expected 4 cells, found 5/);
+  assert.throws(wave(header, separator, "| AUD-003 | Open | Local test. |"), /expected 4 cells, found 3/);
+
+  // Each of these looks like a row, yet was once ignored.
+  for (const loose of ["AUD-004 | Fixed | def5678 | No leading pipe.", "**AUD-004** | Open | — | Bold.",
+    "AUD-004 / AUD-005 | Open | — | Two findings.", "> | AUD-004 | Open | — | Quoted. |"]) {
+    assert.throws(wave(header, separator, row, loose), /WAVE2-STATUS\.md:6: audit row without a leading pipe/, loose);
+  }
+  for (const stray of ["| AUD-004 | Open |", "| aud-004 | Open |", "| AUD-0004 | Open |", "| AUD_4 | Open |"]) {
+    assert.throws(wave(header, separator, row, "", stray), /WAVE2-STATUS\.md:7: audit row outside a status table/, stray);
+  }
+  assert.doesNotThrow(wave(header, separator, row, "", "AUD-003 stays open in prose.", "| Count |", "| --- |", "| 1 |"));
+});
+
+test("the frozen table holds only rows for single findings", () => {
+  const head = "| ID | Severity | Title | Status | Note |\n| --- | --- | --- | --- | --- |\n";
+  const row = "| AUD-003 | low | Example | open | pending |";
+  const message = /each frozen table line needs exactly one finding ID/;
+  assert.throws(() => frozenFixTable(fixTable(fixed) + head + row + "\n"), message);
+  assert.throws(() => frozenFixTable(fixTable("| AUD-001 / AUD-002 | low | Example | open | pending |")), message);
+  // A blank line cannot quietly drop rows from the pin.
+  assert.throws(() => frozenFixTable(fixTable(fixed) + "\n" + row + "\n"), /audit row outside a status table/);
+  assert.throws(() => frozenFixTable(fixTable("| AUD-001 | low | Example | fixed | — |")), /fixed row without a commit/);
+  assert.equal(frozenFixTable(fixTable(fixed, row)).rows, 2);
+});
+
+test("commit references must be explicit and well formed", () => {
+  for (const note of ["pushed ABC1234", "pushed abc123", "pushed abc1234x", "Pushed abc1234", "pushed -p",
+    "pushed self", "pushed abc1234 remark"]) {
+    const fix = fixTable(fixed, "| AUD-003 | low | Example | open | " + note + " |");
+    assert.throws(() => run(fix), /FIX-STATUS\.md:6: invalid commit reference \(AUD-003\)/, note);
+    assert.throws(() => frozenFixTable(fix), /invalid commit reference/, note);
+  }
+  for (const cell of ["", "-", "N/A", "HEAD", "--all", "-abc1234", "ABC1234", "abc123", "abc1234^", "Self"]) {
+    const wave = waveTable("| AUD-003 | Open | " + cell + " | Local test. |");
+    assert.throws(() => run(fixTable(fixed), wave), /WAVE2-STATUS\.md:5: invalid commit reference/, cell);
+  }
+  assert.equal(run(fixTable(fixed), waveTable("| AUD-003 | Open | — | Local test. |")).findings[2].commit, null);
+});
+
+test("commit validation never hands a flag, ref or revision to git", () => {
+  const calls = [];
+  const git = args => { calls.push(args); return "commit"; };
+  for (const reference of ["-abc1234", "-p", "--batch-all-objects", "HEAD", "main", "abc1234^", "abc1234~1",
+    "abc1234:path", "abc1234 --", " abc1234", "abc1234\n", "ABC1234", "abc123", "a".repeat(65),
+    "Prompt: wave3-4", "self", "", undefined, null, 1234567, ["abc1234"]]) {
+    assert.throws(() => validateAuditCommit("/synthetic", reference, git),
+      /invalid audit commit reference/, String(reference));
+  }
+  assert.deepEqual(calls, []);
+  for (const reference of ["abc1234", "a".repeat(64)]) validateAuditCommit("/synthetic", reference, git);
+  assert.deepEqual(calls, [["cat-file", "-t", "abc1234"], ["cat-file", "-t", "a".repeat(64)]]);
+});
+
+test("commit validation fails closed when git exits non-zero", t => {
+  const failing = () => { throw Object.assign(new Error("Command failed: git"), { status: 128 }); };
+  assert.throws(() => validateAuditCommit("/synthetic", "abc1234", failing), /not available/);
+  assert.throws(() => validateAuditCommit("/synthetic", "Prompt: wave3-42", failing), /Command failed/);
+  // The same through the real default git, against a throwaway repository.
+  const repo = createSyntheticRepo(t);
+  const head = repo.commit("synthetic base");
+  assert.doesNotThrow(() => validateAuditCommit(repo.root, head));
+  assert.throws(() => validateAuditCommit(repo.root, "0".repeat(40)), /not available/);
+  assert.throws(() => validateAuditCommit(repo.root, repo.git("rev-parse", "HEAD^{tree}")), /not available/);
+});
+
+const permutations = list => list.length < 2 ? [list]
+  : list.flatMap((head, i) => permutations(list.toSpliced(i, 1)).map(tail => [head, ...tail]));
+
+test("the open register is identical for every input order", () => {
+  const catalog = [
+    finding("AUD-001", { severity: "critical", moneyMoving: true }), finding("AUD-016", { severity: "high" }),
+    finding("AUD-003", { severity: "high" }), finding("AUD-010"), finding("AUD-002"), finding("AUD-169"),
+  ];
+  const details = new Map(catalog.map(f => [f.id, { reason: "Synthetic reason." }]));
+  const rendered = renderOpen({ findings: catalog, details });
+  // Severity first, then owner, then ID.
+  assert.deepEqual(rendered.match(/^\| AUD-\d{3}/gm).map(cell => cell.slice(2)),
+    ["AUD-001", "AUD-003", "AUD-016", "AUD-169", "AUD-002", "AUD-010"]);
+  const orders = permutations(catalog);
+  assert.equal(orders.length, 720);
+  for (const order of orders) assert.equal(renderOpen({ findings: order, details }), rendered);
+
+  const wave = waveTable(waveFixed, "| AUD-003 | Partial | def5678 | Local fix only. |");
+  assert.equal(renderOpen(deriveAuditStatus(findings.toReversed(), fixTable(fixed), wave)),
+    renderOpen(run(fixTable(fixed), wave)));
+});
+
+test("rendering rejects what it cannot place in one order", () => {
+  const details = new Map([["AUD-001", { reason: "Synthetic reason." }]]);
+  assert.throws(() => renderOpen({ findings: [finding("AUD-001"), finding("AUD-001", { severity: "high" })], details }),
+    /cannot render duplicate finding ID AUD-001/);
+  // An unlisted severity once dropped its finding from the register.
+  assert.throws(() => renderOpen({ findings: [finding("AUD-001", { severity: "urgent" })], details }),
+    /cannot render unknown severity of AUD-001/);
+});
+
+test("a pipe inside a note stays in its own table cell", () => {
+  const open = renderOpen(run(fixTable(fixed), waveTable("| AUD-003 | Open | — | Keeps a \\| b. |")));
+  assert.ok(open.includes("\n| AUD-003 | open | — | [WAVE2-STATUS.md:5](WAVE2-STATUS.md#L5) | Open — Keeps a \\| b. |\n"));
+  for (const [reason, escaped] of [["a | b", "a \\| b"], ["a \\\\| b", "a \\\\\\| b"], ["||", "\\|\\|"]]) {
+    const text = renderOpen({ findings: [finding("AUD-001")], details: new Map([["AUD-001", { reason }]]) });
+    assert.ok(text.includes("| — | " + escaped + " |\n"), reason);
+  }
+});
+
+// Every path with its bytes and write time, so that any write shows.
+const snapshot = root => readdirSync(root, { recursive: true }).sort().map(name => {
+  const info = statSync(join(root, name));
+  return [name, info.isFile() ? readFileSync(join(root, name), "hex") : "directory", info.mtimeMs];
+});
+// Old write times expose a rewrite without waiting for the clock.
+const age = root => {
+  for (const name of readdirSync(root, { recursive: true })) utimesSync(join(root, name), 0, 0);
+};
+
+test("check mode and rejected registers leave every file untouched", t => {
+  const repo = selfFixture(t);
+  repo.write(repo.first, "// Synthetic repair.\n");
+  repo.rows(true, false);
+  const unchanged = action => {
+    age(repo.root);
+    const before = snapshot(repo.root);
+    action();
+    assert.deepEqual(snapshot(repo.root), before);
+  };
+  // Both outputs are stale here, and check mode only reports that.
+  unchanged(() => assert.equal(repo.check().drift.length, 2));
+  rmSync(join(repo.root, "docs/audit/OPEN.md"));
+  unchanged(() => assert.equal(repo.check().drift.length, 2));
+  // Write mode derives everything before its first write.
+  repo.write(repo.wave, waveTable("| AUD-001 | Maybe fixed | self | Synthetic repair. |"));
+  unchanged(() => assert.throws(() => repo.check(true), /unknown disposition status/));
+  unchanged(() => assert.throws(() => repo.check(), /unknown disposition status/));
+});
+
 // Owner decision G8 (8 Dec 2026): rows after the frozen first table may cite a merged PR.
 const laterTable = (...rows) => "\n## Later\n\n" + fixTable(...rows).split("\n").slice(2).join("\n");
 
@@ -426,8 +628,9 @@ test("malformed pull request references fail closed", () => {
   assert.throws(() => run(fixTable(fixed, "| AUD-002 | low | Example | fixed | PR #12 |")), /malformed PR reference/);
   assert.throws(() => run(later("synthetic merge")), /fixed row without a commit/);
   assert.throws(() => run(fixTable(fixed), waveTable("| AUD-002 | Partial | PR #12 | Local test. |")), /invalid commit reference/);
-  // A row with a missing cell is a conflict, never a fix.
-  assert.equal(run(fixTable(fixed) + laterTable("| AUD-002 | low | fixed | PR #12 |")).findings[1].status, "conflict");
+  // A row with a missing cell is rejected outright.
+  assert.throws(() => run(fixTable(fixed) + laterTable("| AUD-002 | low | fixed | PR #12 |")),
+    /FIX-STATUS\.md:11: malformed row \(AUD-002\); expected 5 cells, found 4/);
 });
 
 test("pull request references are checked with gh or reported as not verified offline", () => {

@@ -19,6 +19,23 @@ const commitPattern = /^[0-9a-f]{7,64}$/;
 const promptPattern = /^Prompt: wave3-(\d{2})$/;
 const handoffPattern = /^wave3-(\d{2})-[\w-]+\.md$/;
 const severities = ["critical", "high", "medium", "low", "info"];
+// The one column order each status file is read in. A reordered, repeated,
+// renamed or extra column would be misread, for example by skipping the note
+// that says a finding is still open.
+const tableColumns = Object.freeze({
+  [FIX]: { header: /^ID\|Severity\|Title\|Status\|Note$/, expected: "ID | Severity | Title | Status | Note" },
+  [WAVE]: {
+    header: /^ID\|Status\|Commit\|(?:Note|Regression \/ remaining work(?: \([^)]*\))?)$/,
+    expected: "ID | Status | Commit | Note (or Regression / remaining work)",
+  },
+});
+// GitHub also renders quoted rows and rows without a leading pipe.
+// The parser would skip them. One that opens with a finding ID fails.
+const looseRow = /^\s*(?:>\s*)*\|?\s*[*_`\[]*AUD[-_]?\d+\b[^|]*(?<!\\)\|/i;
+
+const tableCells = line => line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(cell => cell.trim());
+const isSeparator = cells => cells.every(cell => /^:?-+:?$/.test(cell));
+
 // Owner decision G8 (8 Dec 2026): first-parent commit provenance does not
 // survive the BLOOM import merge. The first FIX-STATUS table holds the rows
 // recorded before that decision; they stay exactly as they are. The sha256
@@ -82,58 +99,85 @@ function classify(status, note) {
     // A scoped success is not evidence that explicitly unresolved work closed.
     return (/\b(?:remains? open|adapter open)\b/i.test(note) || /\b(?:F16|STOP)\b/.test(note)) ? "partial" : "fixed";
   }
-  // Unknown/contradictory wording must never silently become a fix.
-  return "conflict";
+  // Unknown or contradictory wording is no disposition: the caller rejects it.
+  return undefined;
 }
 
+/**
+ * Every finding row of one status file. Malformed rows and tables throw with
+ * their source line. `known` holds the cataloged IDs. It is null when only the
+ * table structure is checked.
+ */
 function readRows(text, path, known) {
   const rows = [];
   let header;
+  let separator;
   let section = 0;
   let table = 0;
   const lines = text.split(/\r?\n/);
   for (const [offset, line] of lines.entries()) {
-    if (/^#{1,6}\s/.test(line)) { header = undefined; section++; }
-    if (!line.trim().startsWith("|")) { header = undefined; continue; }
     const source = path + ":" + (offset + 1);
-    const cells = line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(s => s.trim());
+    if (/^#{1,6}\s/.test(line)) { header = undefined; section++; }
+    if (!line.trim().startsWith("|")) {
+      header = undefined;
+      if (looseRow.test(line)) throw new Error(source + ": audit row without a leading pipe would be skipped");
+      continue;
+    }
+    const cells = tableCells(line);
     if (cells[0] === "ID") {
       header = cells;
       table++;
-      if (!header.includes("Status") || (path === FIX ? !header.includes("Note") : !header.includes("Commit")))
-        throw new Error(source + ": missing status or commit column");
+      if (!tableColumns[path].header.test(cells.join("|")))
+        throw new Error(source + ": malformed or reordered status table columns; expected " + tableColumns[path].expected);
+      separator = offset + 1;
+      const below = lines[separator]?.trim() ?? "";
+      if (!below.startsWith("|") || tableCells(below).length !== cells.length || !isSeparator(tableCells(below)))
+        throw new Error(source + ": status table header without a matching separator row");
       continue;
     }
-    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
+    if (offset === separator) continue;
     if (!header) {
-      if (/\bAUD-\d{3}\b/.test(line)) throw new Error(source + ": audit row outside a status table");
+      if (/\bAUD[-_]?\d/i.test(line)) throw new Error(source + ": audit row outside a status table");
       continue;
     }
     const ids = [...new Set(cells[0].match(/\bAUD-\d{3}\b/g) ?? [])];
     for (const id of line.match(/\bAUD-\d{3}\b/g) ?? []) {
-      if (!known.has(id)) throw new Error(source + ": unknown audit ID " + id);
+      if (known && !known.has(id)) throw new Error(source + ": unknown audit ID " + id);
     }
     if (ids.length === 0) throw new Error(source + ": cannot map row to audit ID");
-    const rawStatus = cells[header.indexOf("Status")] ?? "";
-    const note = cells[path === FIX ? header.indexOf("Note") : header.length - 1] ?? "";
+    if (ids.length !== cells[0].match(/\bAUD-\d{3}\b/g).length)
+      throw new Error(source + ": duplicate finding ID in one row (" + ids.join(", ") + ")");
+    if (cells.length !== header.length)
+      throw new Error(source + ": malformed row (" + ids.join(", ") + "); expected " + header.length +
+        " cells, found " + cells.length + " (write a literal pipe as \\|)");
+    const rawStatus = cells[header.indexOf("Status")];
+    const note = cells.at(-1);
     const pullRequest = path === FIX && table > 1 ? prNote.exec(note)?.[1] : undefined;
     if (path === FIX && prMention.test(note) && !pullRequest)
       throw new Error(source + ": malformed PR reference (" + ids.join(", ") + "); a row after the frozen table opens its note with `PR #<n>`");
     if (pullRequest && !pullRequestTarget(pullRequest))
       throw new Error(source + ": unknown PR repository in " + pullRequest + " (" + ids.join(", ") + "); use `PR #<n>`, `PR bark-recon#<n>` or `PR BLOOM#<n>`");
-    const rawCommit = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] ?? pullRequest : cells[header.indexOf("Commit")];
+    const pushed = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] : undefined;
+    if (path === FIX && /^pushed\b/i.test(note) && !pushed)
+      throw new Error(source + ": invalid commit reference (" + ids.join(", ") + "); write `pushed <commit>` with 7 to 64 lowercase hex characters");
+    const rawCommit = path === FIX ? pushed ?? pullRequest : cells[header.indexOf("Commit")];
     const commit = commitPattern.test(rawCommit ?? "") || (path === FIX && pullRequestTarget(rawCommit) !== undefined) ||
-      (path === WAVE && (rawCommit === "self" || promptPattern.test(rawCommit ?? ""))) ? rawCommit : null;
-    const status = cells.length !== header.length || !idPattern.test(cells[0]) ? "conflict" : classify(rawStatus, note);
+      (path === WAVE && (rawCommit === "self" || promptPattern.test(rawCommit))) ? rawCommit : null;
+    const disposition = classify(rawStatus, note);
+    if (!disposition)
+      throw new Error(source + ": unknown disposition status " + JSON.stringify(rawStatus) + " (" + ids.join(", ") + ")");
+    // A row for several findings has unclear scope: it stays visible as a conflict.
+    const status = idPattern.test(cells[0]) ? disposition : "conflict";
     if ((status === "fixed" || fullFix.test(rawStatus) || residualFix.test(rawStatus) || /^fixed;/i.test(rawStatus)) && !commit) throw new Error(source + ": fixed row without a commit (" + ids.join(", ") + ")");
-    if (path === WAVE && rawCommit && rawCommit !== "—" && !commit)
+    // Only an em dash says that no commit is recorded.
+    if (path === WAVE && rawCommit !== "—" && !commit)
       throw new Error(source + ": invalid commit reference");
     for (const id of ids) rows.push({ id, section, table, source, status, rawStatus, note, commit, line: line.trim() });
   }
   if (!rows.length) throw new Error(path + ": audit status table is missing");
   // Also check explicit cross-references outside tables, including scope notes.
   for (const id of text.match(/\bAUD-\d{3}\b/g) ?? []) {
-    if (!known.has(id)) throw new Error(path + ": unknown audit ID " + id);
+    if (known && !known.has(id)) throw new Error(path + ": unknown audit ID " + id);
   }
   return rows;
 }
@@ -173,10 +217,8 @@ export function deriveAuditStatus(findings, fixText, waveText, validateCommit) {
     const seenSections = new Set();
     for (const row of history) {
       const sectionKey = row.source.split(":")[0] + ":" + row.section;
-      if (seenSections.has(sectionKey)) {
-        if (last) conflicts.push(last);
-        conflicts.push(row);
-      }
+      if (seenSections.has(sectionKey))
+        throw new Error(row.source + ": duplicate finding ID " + finding.id + " in one status section; keep one row per finding");
       seenSections.add(sectionKey);
       if (row.status === "conflict") conflicts.push(row);
       if (row.status === "fixed" && !fullFix.test(row.rawStatus) && (!last || status === "open")) {
@@ -222,7 +264,16 @@ function sourceLinks(source) {
   }).join("; ");
 }
 
+const compareIds = (left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+
 export function renderOpen({ findings, details }) {
+  // The text follows from the set of findings, not their order. A repeated ID
+  // would keep its input order, and an unknown severity would drop the finding.
+  const ids = findings.map(f => f.id).sort();
+  const duplicate = ids.find((id, index) => id === ids[index - 1]);
+  if (duplicate !== undefined) throw new Error("cannot render duplicate finding ID " + duplicate);
+  const unlisted = findings.find(f => !severities.includes(f.severity));
+  if (unlisted) throw new Error("cannot render unknown severity of " + unlisted.id);
   const out = [
     "# Unresolved audit findings",
     "",
@@ -246,11 +297,14 @@ export function renderOpen({ findings, details }) {
     if (!matching.length) continue;
     out.push("## " + severity + " (" + matching.length + ")", "");
     for (const owner of ["Prompt 42", "Prompt 43", "Prompt 44", "Prompt 45", "Prompt 46", "Prompt 47", "F16"]) {
-      const group = matching.filter(f => ownerFor(f) === owner).sort((a, b) => a.id.localeCompare(b.id));
+      const group = matching.filter(f => ownerFor(f) === owner).sort(compareIds);
       if (!group.length) continue;
       out.push("### " + owner, "", "| ID | Status | Commit | Source row | Disposition |", "| --- | --- | --- | --- | --- |");
       for (const f of group) {
-        const reason = details.get(f.id).reason.replaceAll("|", "\\|");
+        // Escape bare pipes only. Notes already hold `\|` for a literal pipe.
+        // Escaping that again would split the cell.
+        const reason = details.get(f.id).reason.replace(/(\\*)\|/g,
+          (match, slashes) => slashes.length % 2 ? match : slashes + "\\|");
         out.push("| " + f.id + " | " + f.status + " | " + (f.commit ?? "—") + " | " + sourceLinks(f.statusSource) + " | " + reason + " |");
       }
       out.push("");
@@ -261,8 +315,12 @@ export function renderOpen({ findings, details }) {
 
 export function validateAuditCommit(root, commit, git = args =>
   execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim()) {
-  const prompt = promptPattern.exec(commit);
+  const prompt = typeof commit === "string" ? promptPattern.exec(commit) : null;
   if (!prompt) {
+    // No option or revision expression reaches git, only plain hex.
+    if (typeof commit !== "string" || !commitPattern.test(commit))
+      throw new Error("invalid audit commit reference " + JSON.stringify(commit) +
+        "; expected 7 to 64 lowercase hex characters or `Prompt: wave3-NN`");
     try {
       const type = git(["cat-file", "-t", commit]);
       if (type !== "commit") throw new Error("not a commit");
@@ -310,7 +368,7 @@ function matchesAuditRow(markdown, row) {
   for (const line of markdown.split(/\r?\n/)) {
     const text = line.trim();
     if (!text.startsWith("|")) { header = []; continue; }
-    const cells = text.replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(cell => cell.trim());
+    const cells = tableCells(text);
     if (cells[0] === "ID") { header = cells; continue; }
     if (text === row.line && cells[0] === row.id && header.includes("Status") &&
         cells[header.indexOf("Commit")] === "self") count++;
@@ -370,22 +428,40 @@ function validateSelfAuditRow(root, { row, finding }) {
   if (!changed) throw new Error(row.source + ": " + finding.id + " self reference has no change to a finding file in " + (commit ?? "the worktree"));
 }
 
-/** The first status table of a FIX-STATUS text: its row count and the sha256 of its lines. */
-export function frozenFixTable(text) {
+/** The lines of the first status table of a FIX-STATUS text. */
+function frozenBlock(text) {
   const lines = text.split(/\r?\n/);
   let start = 0;
   while (start < lines.length && !/^\|\s*ID\s*\|/.test(lines[start].trim())) start++;
   if (start === lines.length) throw new Error(FIX + ": frozen status table is missing");
   let end = start;
   while (end < lines.length && lines[end].trim().startsWith("|")) end++;
-  const block = lines.slice(start, end);
-  return { rows: block.length - 2, sha256: createHash("sha256").update(block.join("\n")).digest("hex") };
+  return lines.slice(start, end);
+}
+
+const blockDigest = block => ({ rows: block.length - 2, sha256: createHash("sha256").update(block.join("\n")).digest("hex") });
+
+/**
+ * The first status table of a FIX-STATUS text: its row count and the sha256 of
+ * its lines. A pin is never computed over a file whose rows would be dropped or
+ * misread, or over a frozen table that names a finding twice.
+ */
+export function frozenFixTable(text) {
+  const block = frozenBlock(text);
+  readRows(text, FIX, null);
+  const ids = block.slice(2).map(line => tableCells(line)[0]);
+  if (!ids.every(id => idPattern.test(id)))
+    throw new Error(FIX + ": each frozen table line needs exactly one finding ID");
+  const duplicate = ids.find((id, index) => ids.indexOf(id) !== index);
+  if (duplicate) throw new Error(FIX + ": duplicate finding ID " + duplicate + " in the frozen status table");
+  return blockDigest(block);
 }
 
 function checkFrozenFix(text, frozen) {
   // Any edit, addition, removal or reordering inside the first table fails;
   // a changed disposition is recorded as a new row in a later table.
-  const actual = frozenFixTable(text);
+  // The pin is compared before any row is parsed.
+  const actual = blockDigest(frozenBlock(text));
   if (actual.rows !== frozen.rows || actual.sha256 !== frozen.sha256)
     throw new Error(FIX + ": the frozen status table changed (pinned " + frozen.rows + " rows, sha256 " +
       frozen.sha256 + "; found " + actual.rows + " rows, sha256 " + actual.sha256 +
