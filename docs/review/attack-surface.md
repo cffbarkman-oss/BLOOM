@@ -537,7 +537,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:771`, `scripts/counts.mjs:58`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:104`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:771`, `scripts/counts.mjs:58`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:104`, `scripts/gen-api-changelog.mjs:513`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
 | `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
 | `BARK_CAPTURE_SIGNATURE` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:15` |
@@ -603,9 +603,9 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:218`, `scripts/openapi.mjs:219` |
 | `GITHUB_REF` | `scripts/counts.mjs:77` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
-| `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:272` |
-| `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs:272` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:272`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:14` |
+| `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585` |
+| `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:14` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
@@ -1488,7 +1488,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `JSON.parse`, `JSON.stringify`, `json` |
 | [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `JSON.parse`, `JSON.stringify`, `validateCases` |
-| [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `JSON.parse`, `JSON.stringify`, `parseContract` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `text` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
