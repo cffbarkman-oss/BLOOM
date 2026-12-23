@@ -16,8 +16,9 @@
  *   .github/, docs/ including docs/oracles/, shared fixtures, anything unclassified), a workspace
  *   whose package name changed, or a change that reaches no test entry at all;
  * - the tree: a symlink or submodule among the scanned folders, a manifest or tsconfig that is
- *   missing, cannot be read or has the wrong shape, an inherited or referenced config that does not
- *   resolve, an unknown @bark/ dependency, a project name outside @bark/, a project folder that
+ *   missing, cannot be read or has the wrong shape, a compiler option TypeScript rejects, an inherited
+ *   or referenced config that does not resolve, an absolute reference, an unknown @bark/ dependency or
+ *   an unsupported range for a known one, a manifest path that leaves its package, a project name outside @bark/, a project folder that
  *   imports cannot spell, a project nested in another, or a root test script with an entry or
  *   runner option it cannot classify.
  *
@@ -35,6 +36,7 @@ import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
+import ts from "typescript";
 
 const GIT_BUFFER = 1 << 30;
 // Text that can drive a test: code, manifests, JSON fixtures and shell or Python helpers.
@@ -50,9 +52,9 @@ const TRACEABLE = /^@bark\/[a-z0-9][a-z0-9-]*$/;
 const TRACEABLE_FOLDER = /^[a-z0-9][a-z0-9-]*$/;
 const DEPENDENCY_NAME = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
 // Test runner options the root script may use. Any other option could change what the words mean.
-const VALUE_OPTIONS = new Set(["--test-reporter", "--test-reporter-destination", "--test-concurrency",
-  "--test-name-pattern", "--test-skip-pattern", "--test-timeout"]);
-const BARE_OPTIONS = new Set(["--test-only", "--test-force-exit"]);
+const VALUE_OPTIONS = ["--test-reporter", "--test-reporter-destination", "--test-concurrency",
+  "--test-name-pattern", "--test-skip-pattern", "--test-timeout"];
+const BARE_OPTIONS = ["--test-only", "--test-force-exit"];
 // Inherited variables can point Git at another repository, index or history; these are dropped.
 const REDIRECTS = ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE"];
 
@@ -122,9 +124,10 @@ function blobTexts(root, oids) {
 
 /** The root test script's file entries, or ALL when its shape is not one plain test-runner command with a file list. */
 export function testScriptEntries(script) {
-  // Quotes, escapes and comments would need a shell to split the words.
-  if (typeof script !== "string" || /[;&|<>`$()"'\\#\r\n]/.test(script)) fail("root test script is not one plain test-runner command");
-  const words = script.trim().split(/\s+/);
+  // Quotes, escapes and comments would all need a shell to split the words. A shell splits them only
+  // at spaces and tabs, so other white space would make this split disagree with it.
+  if (typeof script !== "string" || /[;&|<>`$()"'\\#]|[^\S \t]/.test(script)) fail("root test script is not one plain test-runner command");
+  const words = script.trim().split(/[ \t]+/);
   const start = words.indexOf("--test");
   if (start < 0 || words.lastIndexOf("--test") !== start) fail("root test script does not start the test runner exactly once");
   if (!/^node(?: scripts\/[\w./-]+\.mjs node)?$/.test(words.slice(0, start).join(" "))) {
@@ -139,9 +142,9 @@ export function testScriptEntries(script) {
     }
     // Node hands words after the first file to the tests instead of reading them as options.
     if (files.length) fail("root test script has an option after its test files: " + word);
-    if (BARE_OPTIONS.has(word)) continue;
+    if (BARE_OPTIONS.includes(word)) continue;
     const equals = word.indexOf("=");
-    if (!VALUE_OPTIONS.has(equals < 0 ? word : word.slice(0, equals))) fail("unsupported test runner option " + word);
+    if (!VALUE_OPTIONS.includes(equals < 0 ? word : word.slice(0, equals))) fail("unsupported test runner option " + word);
     const value = equals < 0 ? words[++at] : word.slice(equals + 1);
     if (!value || (equals < 0 && value.startsWith("-"))) fail("test runner option " + word + " has no value");
   }
@@ -163,6 +166,66 @@ function objectOf(text, label) {
   const value = jsonOf(text, label);
   if (!isObject(value)) fail(label + " is not a JSON object");
   return value;
+}
+
+// The manifest fields that name files, with the shapes each may take at the top level.
+const PATH_FIELDS = {
+  main: ["string"], module: ["string"], types: ["string"], typings: ["string"], browser: ["string", "object"],
+  bin: ["string", "object"], man: ["string", "array"], exports: ["string", "array", "object"], imports: ["object"],
+  files: ["array"], directories: ["object"], typesVersions: ["object"], workspaces: ["array"],
+};
+
+const shapeOf = value => value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+
+// Strings in a path field must be paths that stay inside the package.
+function localPaths(value) {
+  if (typeof value === "string") return value !== "" && !value.startsWith("/") && !value.split("/").includes("..");
+  if (value === null || value === false) return true;
+  return typeof value === "object" && Object.values(value).every(localPaths);
+}
+
+/** Root and project manifests alike: dependency maps, internal ranges and the fields that name files. */
+function checkManifest(manifest, label, byName, versions) {
+  for (const field of ["dependencies", "peerDependencies", "optionalDependencies", "devDependencies"]) {
+    const map = manifest[field];
+    if (map !== undefined && !(isObject(map) && Object.values(map).every(range => typeof range === "string"))) {
+      fail(label + " " + field + " is not a name-to-range object");
+    }
+    for (const [name, range] of Object.entries(map ?? {})) {
+      if (!DEPENDENCY_NAME.test(name)) fail(label + " " + field + " has an invalid name: " + name);
+      if (!range.trim()) fail(label + " " + field + " has a blank range for " + name);
+      if (!name.startsWith("@bark/")) continue;
+      if (!byName[name]) fail(label + " depends on " + name + ", which is not a project");
+      // Any other range could install something else than the workspace.
+      if (range !== "*" && !(/^\d+\.\d+\.\d+$/.test(range) && (versions[name] ?? range) === range)) {
+        fail(label + " " + field + " has an unsupported range for " + name + ": " + range);
+      }
+    }
+  }
+  for (const [field, shapes] of Object.entries(PATH_FIELDS)) {
+    const value = manifest[field];
+    if (value !== undefined && !(shapes.includes(shapeOf(value)) && localPaths(value))) {
+      fail(label + " " + field + " is malformed or names a path outside its package");
+    }
+  }
+  const { scripts, version } = manifest;
+  if (scripts !== undefined && !(isObject(scripts) && Object.values(scripts).every(command => typeof command === "string"))) {
+    fail(label + " scripts is not a name-to-command object");
+  }
+  if (version !== undefined && typeof version !== "string") fail(label + " version is not a string");
+}
+
+/** Option values as the installed compiler reads them, which would refuse to build with a bad one. */
+function checkCompilerOptions(value, path) {
+  if (value === undefined) return;
+  if (!isObject(value)) fail(path + " compilerOptions is not an object");
+  const { errors } = ts.convertCompilerOptionsFromJson(value, posix.dirname(path), posix.basename(path));
+  if (errors.length) fail(path + " compilerOptions: " + ts.flattenDiagnosticMessageText(errors[0].messageText, " "));
+  // The converter only checks that paths is an object, so each substitution list is checked here.
+  const substitutions = Object.values(value.paths ?? {});
+  if (!substitutions.every(list => Array.isArray(list) && list.every(item => typeof item === "string"))) {
+    fail(path + " compilerOptions paths is not a pattern-to-list object");
+  }
 }
 
 /**
@@ -244,9 +307,9 @@ export function references(text, ctx) {
 }
 
 /**
- * Relative module and file paths, resolved against the file's own folder. In a script they may
- * point anywhere; in a project file only targets inside the same project are taken, from the
- * source file and from its compiled copy (paths that leave the project are left to references()).
+ * Relative module and file paths, resolved against the file's own folder. They may point anywhere,
+ * so "../.././c" is followed as far as its normal form. A project file's paths resolve from the
+ * source file and from its compiled copy.
  */
 function relativeTargets(path, text, ctx, owner) {
   const reached = [];
@@ -261,7 +324,9 @@ function relativeTargets(path, text, ctx, owner) {
       const built = CODE_EXT.test(path) && posix.normalize(posix.join(posix.dirname(owner + "/dist" + path.slice(owner.length)), match[1]))
         .replace(/\/$/, "").replace(owner + "/dist/", owner + "/");
       for (const at of built ? [target, built] : [target]) {
-        if (ctx.ownerOf(at + "/") === owner) reached.push(...projectTargets(owner, at.slice(owner.length), ctx, computedImport));
+        const other = ctx.ownerOf(at + "/");
+        if (other !== undefined) reached.push(...projectTargets(other, at.slice(other.length), ctx, computedImport));
+        else if (ctx.isScript[at]) reached.push(at);
       }
     } else if (ctx.isScript[target]) reached.push(target);
     else if (dir) reached.push(...projectTargets(dir, target.slice(dir.length), ctx, computedImport));
@@ -390,13 +455,16 @@ export function selectAffected({ root = process.cwd(), base = "origin/main", hea
     const texts = blobTexts(root, files.map(path => blobs[path]));
     const textOf = path => texts[blobs[path]] ?? "";
     const byName = Object.create(null);
+    const versions = Object.create(null);
     for (const dir of projects) {
-      const name = objectOf(textOf(dir + "/package.json"), dir + "/package.json").name;
+      const { name, version } = objectOf(textOf(dir + "/package.json"), dir + "/package.json");
       if (typeof name !== "string" || !name) fail(dir + "/package.json has no name");
       if (!TRACEABLE.test(name)) fail(dir + "/package.json name " + name + " is not a traceable @bark/ name");
       if (byName[name]) fail("two projects named " + name);
       byName[name] = dir;
+      versions[name] = version;
     }
+    checkManifest(objectOf(rootText, "root package.json"), "root package.json", byName, versions);
     // Dependents import a project by name, so renaming it would silently lose them.
     for (const dir of changed) {
       const path = dir + "/package.json";
@@ -440,7 +508,7 @@ export function selectAffected({ root = process.cwd(), base = "origin/main", hea
       const oid = findBlob(path);
       if (!oid) fail("config " + path + " is missing");
       const config = objectOf(texts[oid] ?? blobTexts(root, [oid])[oid], path);
-      if (config.compilerOptions !== undefined && !isObject(config.compilerOptions)) fail(path + " compilerOptions is not an object");
+      checkCompilerOptions(config.compilerOptions, path);
       for (const field of ["include", "exclude", "files"]) {
         const list = config[field];
         if (list !== undefined && !(Array.isArray(list) && list.every(item => typeof item === "string"))) {
@@ -461,6 +529,8 @@ export function selectAffected({ root = process.cwd(), base = "origin/main", hea
       if (config.references !== undefined && !Array.isArray(config.references)) fail(path + " references is not a list");
       for (const reference of config.references ?? []) {
         if (typeof reference?.path !== "string" || !reference.path) fail(path + " has a reference without a path");
+        // Joining would read an absolute path as one below this config.
+        if (posix.isAbsolute(reference.path)) fail(path + " has an absolute reference: " + reference.path);
         const target = posix.join(posix.dirname(path), reference.path).replace(/\/$/, "");
         const file = target.endsWith(".json") ? target : target + "/tsconfig.json";
         const project = posix.dirname(file);
@@ -480,17 +550,7 @@ export function selectAffected({ root = process.cwd(), base = "origin/main", hea
       // runtime edges themselves come from the code, where every runtime use of a workspace
       // names it (`@bark/<name>` or a path), and a dependency used only by `import type` is erased.
       const manifest = objectOf(textOf(dir + "/package.json"), dir + "/package.json");
-      for (const field of ["dependencies", "peerDependencies", "optionalDependencies", "devDependencies"]) {
-        const map = manifest[field];
-        if (map !== undefined && !(isObject(map) && Object.values(map).every(range => typeof range === "string"))) {
-          fail(dir + "/package.json " + field + " is not a name-to-range object");
-        }
-        for (const [name, range] of Object.entries(map ?? {})) {
-          if (!DEPENDENCY_NAME.test(name)) fail(dir + "/package.json " + field + " has an invalid name: " + name);
-          if (!range.trim()) fail(dir + "/package.json " + field + " has a blank range for " + name);
-          if (name.startsWith("@bark/") && !byName[name]) fail(dir + "/package.json depends on " + name + ", which is not a project");
-        }
-      }
+      checkManifest(manifest, dir + "/package.json", byName, versions);
       // Every project builds from its tsconfig.json. A config inherited from another project
       // changes how this one compiles, however long the chain to it is.
       const inherited = checkConfig(dir + "/tsconfig.json", []);

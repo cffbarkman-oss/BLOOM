@@ -394,6 +394,23 @@ test("a manifest or tsconfig that is unreadable or misshapen selects everything"
     ["tsconfig.json", '{ "compilerOptions": 5 }', /compilerOptions is not an object/],
     ["tsconfig.json", '{ "compilerOptions": [] }', /compilerOptions is not an object/],
     ["tsconfig.json", '{ "include": "src" }', /include is not a list of strings/],
+    ["tsconfig.json", '{ "compilerOptions": { "strict": "false" } }', /compilerOptions: .*'strict'/],
+    ["tsconfig.json", '{ "compilerOptions": { "paths": 42 } }', /compilerOptions: .*'paths'/],
+    ["tsconfig.json", '{ "compilerOptions": { "module": "bogus" } }', /compilerOptions: .*'--module'/],
+    ["tsconfig.json", '{ "compilerOptions": { "noSuchOption": true } }', /compilerOptions: .*noSuchOption/],
+    ["tsconfig.json", '{ "compilerOptions": { "paths": { "x": 42 } } }', /paths is not a pattern-to-list object/],
+    // Joined, "/" would name d itself and "/../a" its sibling a; both exist.
+    ["tsconfig.json", '{ "references": [{ "path": "/" }] }', /absolute reference: \/$/],
+    ["tsconfig.json", '{ "references": [{ "path": "/../../a" }] }', /absolute reference/],
+    ["package.json", manifest({ dependencies: { "@bark/a": "not a range" } }), /unsupported range for @bark\/a/],
+    ["package.json", manifest({ dependencies: { "@bark/a": "file:../a" } }), /unsupported range for @bark\/a/],
+    ["package.json", manifest({ main: 5 }), /main is malformed/],
+    ["package.json", manifest({ main: "../a/index.js" }), /main is malformed/],
+    ["package.json", manifest({ exports: { ".": { default: 5 } } }), /exports is malformed/],
+    ["package.json", manifest({ bin: ["x.js"] }), /bin is malformed/],
+    ["package.json", manifest({ files: [1] }), /files is malformed/],
+    ["package.json", manifest({ scripts: { build: 1 } }), /scripts is not a name-to-command object/],
+    ["package.json", manifest({ version: 1 }), /version is not a string/],
     ["package.json", manifest({ dependencies: { "Not A Name": "1.0.0" } }), /has an invalid name/],
     ["package.json", manifest({ peerDependencies: { "@bark/a": " " } }), /has a blank range/],
     ["package.json", manifest({ optionalDependencies: { "left-pad": "" } }), /has a blank range/],
@@ -411,6 +428,26 @@ test("a manifest or tsconfig that is unreadable or misshapen selects everything"
   restart(root);
   assertAll(change(root, { "packages/d/tsconfig.json": '{ "references": [{ "path": "../a/tsconfig.build.json" }] }',
     "packages/a/tsconfig.build.json": '{ "extends": 1 }' }), /tsconfig\.build\.json extends something other/);
+  // Root manifests need the same shapes, and internal ranges must match named versions.
+  const script = "node --test --test-reporter=tap " + ENTRIES.join(" ");
+  const original = git(root, "rev-parse", "base");
+  // setUp moves the base branch, so each case first puts it back again.
+  const rewind = () => {
+    git(root, "branch", "-f", "base", original);
+    restart(root);
+  };
+  for (const [fields, reason] of [
+    [{ dependencies: [] }, /root package\.json dependencies is not a name-to-range object/],
+    [{ devDependencies: { "@bark/absent": "0.1.0" } }, /root package\.json depends on @bark\/absent/],
+    [{ workspaces: "packages/*" }, /root package\.json workspaces is malformed/],
+  ]) {
+    rewind();
+    setUp(root, { "package.json": JSON.stringify({ scripts: { test: script }, ...fields }) });
+    assertAll(change(root, { "packages/c/src/index.ts": "export const c = 13;\n" }), reason);
+  }
+  rewind();
+  assertAll(change(root, { "packages/a/package.json": JSON.stringify({ name: "@bark/a", version: "0.2.0" }) }),
+    /unsupported range for @bark\/a: 0\.1\.0/);
   restart(root);
   const broken = change(root, { "package.json": "{bad" });
   assert.deepEqual([broken.mode, broken.testGlobs], ["all", []]);
@@ -511,7 +548,7 @@ test("an import of a binding named type$ is a runtime edge", t => {
 test("a project folder that imports cannot spell selects everything", t => {
   const root = scratch(t);
   const entries = [...ENTRIES, "packages/test_lib/dist/test/*.test.js"];
-  setUp(root, { "package.json": JSON.stringify({ scripts: { test: "node --test " + entries.join(" ") } }),
+  setUp(root, { "package.json": JSON.stringify({ scripts: { test: "node --test --test-reporter=tap " + entries.join(" ") } }),
     ...project("test_lib", [], "export const lib = 1;\n", "export {};\n"),
     "packages/test_lib/package.json": JSON.stringify({ name: "@bark/test-lib" }),
     "packages/d/test/d.test.ts": 'import "../../test_lib/src/index.mjs";\n' });
@@ -540,7 +577,7 @@ test("index flags that hide edits select everything for the checked-out head", t
 test("a subset is sorted whatever the root script order, across both workspace roots", t => {
   const root = scratch(t);
   const entries = [...ENTRIES, "apps/web/dist/test/*.test.js"].reverse();
-  setUp(root, { "package.json": JSON.stringify({ scripts: { test: "node --test " + entries.join(" ") } }),
+  setUp(root, { "package.json": JSON.stringify({ scripts: { test: "node --test --test-reporter=tap " + entries.join(" ") } }),
     "apps/web/package.json": JSON.stringify({ name: "@bark/web", dependencies: { "@bark/c": "0.1.0" } }),
     "apps/web/tsconfig.json": "{}",
     "apps/web/test/web.test.ts": 'import "@bark/c";\n' });
@@ -555,12 +592,32 @@ test("a subset is sorted whatever the root script order, across both workspace r
 });
 
 test("runner option values are never entries, and unknown shapes are refused", () => {
-  assert.deepEqual(testScriptEntries("node --test --test-name-pattern scripts/reader.synthetic.test.mjs a.js"), ["a.js"]);
-  assert.deepEqual(testScriptEntries("node scripts/with-tmpdir.mjs node --test --test-concurrency 4 --test-only a.js"), ["a.js"]);
-  for (const script of ["node --test --test-name-pattern", "node --test --test-name-pattern --test-only a.js",
-    "node --test --test-reporter= a.js", "node --test --import ./setup.mjs a.js", "node --test --watch a.js",
-    "node --test a.js --test-only", 'node --test --test-name-pattern "x b.mjs y" a.js', "node --test a.js # b.js",
-    "node --import ./setup.mjs --test a.js", "npx node --test a.js"]) {
+  assert.deepEqual(testScriptEntries("node --test --test-reporter=tap --test-name-pattern scripts/reader.synthetic.test.mjs a.js"), ["a.js"]);
+  assert.deepEqual(testScriptEntries("node scripts/with-tmpdir.mjs node --test --test-reporter=tap --test-concurrency 4 --test-only a.js"), ["a.js"]);
+  for (const script of ["node --test --test-reporter=tap --test-name-pattern", "node --test --test-reporter=tap --test-name-pattern --test-only a.js",
+    "node --test --test-reporter=tap --test-reporter= a.js", "node --test --test-reporter=tap --import ./setup.mjs a.js", "node --test --test-reporter=tap --watch a.js",
+    "node --test --test-reporter=tap a.js --test-only", 'node --test --test-reporter=tap --test-name-pattern "x b.mjs y" a.js', "node --test --test-reporter=tap a.js # b.js",
+    "node --import ./setup.mjs --test --test-reporter=tap a.js", "npx node --test --test-reporter=tap a.js"]) {
     assert.throws(() => testScriptEntries(script), script);
+  }
+});
+
+test("a relative import leaving and re-entering a project closes a cycle", t => {
+  const root = scratch(t);
+  // c names d, and d reaches c by a path that only normalising reveals.
+  setUp(root, { "packages/c/src/index.mjs": "export const c = 1;\n", "packages/c/src/index.ts": 'import "@bark/d";\n',
+    "packages/d/src/index.mjs": 'export { c } from "../.././c/src/index.mjs";\n' });
+  const result = change(root, { "packages/c/src/index.mjs": "export const c = 2;\n" });
+  assert.deepEqual(selected(result), ["c", "d", "e"]);
+  assert.deepEqual(result.testGlobs, ["packages/c/dist/test/*.test.js", "packages/d/dist/test/*.test.js",
+    "packages/e/dist/test/*.test.js", "scripts/reader.synthetic.test.mjs"]);
+});
+
+test("only spaces and tabs separate the words of the test script", () => {
+  assert.deepEqual(testScriptEntries("node\t--test --test-reporter=tap\t a.js \t b.mjs"), ["a.js", "b.mjs"]);
+  // A shell keeps these together as one word, so nothing may be read out of them.
+  for (const space of ["\u00a0", "\u2003", "\u000b", "\f", "\ufeff"]) {
+    assert.throws(() => testScriptEntries("node --test --test-reporter=tap a.js x" + space + "scripts/reader.synthetic.test.mjs"),
+      /not one plain test-runner command/, JSON.stringify(space));
   }
 });
