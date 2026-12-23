@@ -454,10 +454,26 @@ test("faults are reported in one fixed order until none is left", () => {
   }
   accepts(claim, "every fault repaired", options);
 
+  // An empty or cut-off signature is canonical base64, so only its length gives it away.
+  // That is reported before the broken clock, which the whole signature does reach.
+  const broken = { ...PINNED, now: NaN };
+  refuses(SIGNED, "invalid-clock", "64 signature bytes", broken);
+  assert.equal(withSignature(SIGNATURE.subarray(0, 0)).signature, "");
+  for (const length of [0, 63]) {
+    refuses(withSignature(SIGNATURE.subarray(0, length)), "malformed-signature", length + " signature bytes", broken);
+  }
+
   // The chain met the forged signature while the clock ran behind. A clock that runs ahead
   // gets the same reason. Only a genuine claim has its age judged.
-  const forged = { ...SIGNED, signature: sibling.signature };
-  refuses(forged, "bad-signature", "forged and stale", { ...PINNED, now: SIGNED_AT + YEAR + 1 });
+  const stale = { ...PINNED, now: SIGNED_AT + YEAR + 1 };
+  refuses(SIGNED, "expired", "genuine and stale", stale);
+  refuses({ ...SIGNED, signature: sibling.signature }, "bad-signature", "forged and stale", stale);
+  // One wrong byte is enough, in the first half of the signature or in the second.
+  for (const at of [0, 63]) {
+    const changed = Buffer.from(SIGNATURE);
+    changed[at] = (changed[at] as number) ^ 1;
+    refuses(withSignature(changed), "bad-signature", "signature byte " + at + " changed and stale", stale);
+  }
 });
 
 test("verifyClaim is a pure check that repeats its verdict", () => {
