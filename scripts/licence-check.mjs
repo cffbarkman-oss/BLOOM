@@ -28,6 +28,7 @@ export const OWN_NESTED_ROOTS = Object.freeze([
   "docs/oracles/staged", // bark-recon's own staged oracle stub (lic-02)
   "engineering/ae-pilot", // BLOOM bark-isolated-ae-pilot, BLOOM's own code (import-06 F1)
   "phase-a", // BLOOM bark-phase-a-comparison, BLOOM's own code (import-06 F1)
+  "scripts/tsgo-canary", // Bark's own isolated pin of the TypeScript 7 native compiler for the opt-in shadow canary
 ]);
 const ownUnlicensed = (own, value) => own !== undefined && value === OWN_LICENCE && isRecord(own) && own.private === true && own.license === OWN_LICENCE;
 

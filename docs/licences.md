@@ -9,7 +9,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.
 
 This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A every own
-manifest (the root package.json, every root npm workspace, including those under protected paths, and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`)
+manifest (the root package.json, every root npm workspace, including those under protected paths, and the own nested roots `docs/oracles/staged`, `engineering/ae-pilot`, `phase-a`, `scripts/tsgo-canary`)
 says `UNLICENSED` and `"private": true`. The gate accepts `UNLICENSED` only for
 an own manifest that is private; an outside package, or an own manifest that is not private, still needs an allowed
 identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.
@@ -166,6 +166,29 @@ archive passes on its register entry alone.
 | `engineering/ae-pilot/node_modules/@openai/codex-win32-x64` | @openai/codex | 0.159.2-win32-x64 | Apache-2.0 |
 | `phase-a/package.json` | bark-phase-a-comparison | 0.0.1 | UNLICENSED |
 | `phase-a/node_modules/typescript` | typescript | 5.9.3 | Apache-2.0 |
+| `scripts/tsgo-canary/package.json` | bark-tsgo-canary | 0.0.1 | UNLICENSED |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-aix-ppc64` | @typescript/typescript-aix-ppc64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-android-arm64` | @typescript/typescript-android-arm64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-darwin-arm64` | @typescript/typescript-darwin-arm64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-darwin-x64` | @typescript/typescript-darwin-x64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-freebsd-arm64` | @typescript/typescript-freebsd-arm64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-freebsd-x64` | @typescript/typescript-freebsd-x64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-arm` | @typescript/typescript-linux-arm | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-arm64` | @typescript/typescript-linux-arm64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-loong64` | @typescript/typescript-linux-loong64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-mips64el` | @typescript/typescript-linux-mips64el | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-ppc64` | @typescript/typescript-linux-ppc64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-riscv64` | @typescript/typescript-linux-riscv64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-s390x` | @typescript/typescript-linux-s390x | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-linux-x64` | @typescript/typescript-linux-x64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-netbsd-arm64` | @typescript/typescript-netbsd-arm64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-netbsd-x64` | @typescript/typescript-netbsd-x64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-openbsd-arm64` | @typescript/typescript-openbsd-arm64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-openbsd-x64` | @typescript/typescript-openbsd-x64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-sunos-x64` | @typescript/typescript-sunos-x64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-win32-arm64` | @typescript/typescript-win32-arm64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/@typescript/typescript-win32-x64` | @typescript/typescript-win32-x64 | 7.1.2 | Apache-2.0 |
+| `scripts/tsgo-canary/node_modules/typescript` | typescript | 7.1.2 | Apache-2.0 |
 
 ### Python requirements
 
