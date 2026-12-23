@@ -210,6 +210,13 @@ are temporary schema inventories and not retained person-linked data.
 The root migration baseline and runner are deferred; no database or
 durable migration journal is added.
 
+W6-06 maps the indexer recovery summary
+(`packages/indexer/src/checkpoint-recovery-summary.ts`) to `indexer`. It
+reads a log of batch attempts from the host. It opens no store and keeps
+nothing. Its collections live for one call. The summary repeats
+checkpoint fields, and the slot and signature of open transactions. The
+`indexer` group row covers both.
+
 S116 adds HTTP transport control state: per-socket active-response counts
 and closing flags, plus per-request numeric body ceilings/exceeded/expiry
 flags, are weakly keyed by
@@ -398,6 +405,7 @@ row covers.
 | `nonstore` | `packages/i18n/src/locale.ts` | `2d044f3003d7bbb1-07634517b57fdbff-c32bddee21c3ce6a-16447647cab03e05` |
 | `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
 | `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
+| `indexer` | `packages/indexer/src/checkpoint-recovery-summary.ts` | `38426e430d0eb755-fd41b4ca6dddbbeb-4a00d246682f994a-254cb78ba8212e1b` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
 | `indexer` | `packages/indexer/src/recovery-report.ts` | `b9d1a9f3a063bf11-52537d8489ce7b1a-2e1c399c874c99ca-f52d49cbfd7c7085` |
