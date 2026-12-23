@@ -389,6 +389,128 @@ test("evidence expiring between tombstone and purge halts disposal until renewal
   assert.deepEqual(outcome(), { storeId: "alerts", status: "purged" });
 });
 
+// --- repeated, retried and out-of-order privacy requests ---
+
+test("a repeated request returns the open job until a finished export allows another", () => {
+  let live = true;
+  const trace: string[] = [], leaver = "synthetic-leaver";
+  const worker = privacyWorker({ synthetic: true, retention: everyRetention,
+    adapters: externalStores.map(def => tracedAdapter(def.id, trace)) },
+  (hook, scope) => live ? permitPrivacy(hook, scope) : undefined);
+  const copy = worker.create(subject, "export", 101n), erasure = worker.create(leaver, "delete", 101n);
+  assert.notEqual(copy.id, erasure.id);
+  assert.equal(worker.create(subject, "export", 102n), copy);
+  assert.equal(worker.create(leaver, "delete", 102n), erasure);
+  // Revoked evidence refuses even a repeat, and the open job outlives that refusal.
+  live = false;
+  assert.throws(() => worker.create(subject, "export", 103n), exactly("matrix-unapproved"));
+  live = true;
+  assert.equal(worker.create(subject, "export", 103n), copy);
+  const finished = worker.run(copy.id, 103n);
+  assert.equal(finished?.status, "complete");
+  assert.equal(trace.splice(0).length, externalStores.length);
+  assert.equal(worker.run(copy.id, 104n), finished);
+  assert.deepEqual(trace, []);
+  // A finished export allows a fresh one. A deletion waiting for review stays one job.
+  assert.notEqual(worker.create(subject, "export", 104n).id, copy.id);
+  assert.equal(worker.run(erasure.id, 104n)?.status, "review-required");
+  assert.equal(worker.create(leaver, "delete", 105n).id, erasure.id);
+});
+
+test("retrying a deletion repeats no finished effect and reuses the same receipt reference", () => {
+  const trace: string[] = [], references: string[] = [];
+  let outage = true, held = false;
+  const worker = privacyWorker({ synthetic: true,
+    retention: { "retention.alerts.seconds": 0n, "retention.ledger.seconds": 0n, "retention.search.seconds": 0n },
+    adapters: [tracedAdapter("alerts", trace),
+      tracedAdapter("ledger", trace, { pseudonymize(who, reference) {
+        trace.push(`call ledger pseudonymize ${who}`);
+        references.push(reference);
+        if (outage) throw Error("synthetic outage");
+      } }),
+      tracedAdapter("search", trace, {
+        retentionFacts(who) { trace.push(`call search retentionFacts ${who}`); return { hold: held, triggerAt: 0n }; },
+        purge(who) { trace.push(`call search purge ${who}`); if (outage) throw Error("synthetic outage"); },
+      })] }, permitPrivacy);
+  const job = worker.create(subject, "delete", 101n);
+  const calls = (id: string, ...steps: string[]) => steps.map(step => `call ${id} ${step} ${subject}`);
+  const outcomes = (record: ReturnType<PrivacyRequests["run"]>) => ["alerts", "ledger", "search"].map(id => {
+    const store = record?.stores.find(entry => entry.storeId === id);
+    return [store?.status, store?.reason];
+  });
+  const purged = ["purged", undefined], retained = ["retained-pseudonymous", "history-required"];
+  assert.deepEqual(outcomes(worker.run(job.id, 101n)), [purged, ["tombstoned", "adapter-failed"], ["tombstoned", "adapter-failed"]]);
+  assert.deepEqual(trace.splice(0), [...calls("alerts", "retentionFacts", "tombstone", "purge"),
+    ...calls("ledger", "retentionFacts", "tombstone", "pseudonymize"), ...calls("search", "retentionFacts", "tombstone", "purge")]);
+  // A hold placed after the failed purge stops the retry, and the tombstone stays on record.
+  outage = false;
+  held = true;
+  assert.deepEqual(outcomes(worker.run(job.id, 102n)), [purged, retained, ["tombstoned", "legal-hold"]]);
+  assert.deepEqual(trace.splice(0), [...calls("ledger", "retentionFacts", "tombstone", "pseudonymize"),
+    ...calls("search", "retentionFacts")]);
+  assert.equal(references.length, 2);
+  assert.equal(references[1], references[0]);
+  held = false;
+  assert.deepEqual(outcomes(worker.run(job.id, 103n)), [purged, retained, purged]);
+  assert.deepEqual(trace.splice(0), calls("search", "retentionFacts", "tombstone", "purge"));
+  // All effects that could finish have finished, so another run touches no adapter.
+  const last = worker.run(job.id, 104n);
+  assert.deepEqual(outcomes(last), [purged, retained, purged]);
+  assert.equal(last?.status, "review-required");
+  assert.deepEqual(trace, []);
+});
+
+test("a deletion request withdraws the finished export and holds later exports without reading them", () => {
+  const trace: string[] = [], asked: string[] = [];
+  const worker = privacyWorker({ synthetic: true, retention: everyRetention,
+    adapters: externalStores.map(def => tracedAdapter(def.id, trace)) }, (hook, scope) => {
+    asked.push((scope as PrivacyScope).operation);
+    return permitPrivacy(hook, scope);
+  });
+  const copy = worker.create(subject, "export", 101n), done = worker.run(copy.id, 101n);
+  assert.notEqual(worker.bundle(subject, copy.id, 101n), null);
+  // The request alone withdraws the bundle, before any deletion step runs.
+  worker.create(subject, "delete", 102n);
+  assert.equal(worker.bundle(subject, copy.id, 102n), null);
+  assert.equal(worker.run(copy.id, 102n), done);
+  assert.equal(worker.bundle(subject, copy.id, 102n), null);
+  trace.length = 0;
+  asked.length = 0;
+  const later = worker.create(subject, "export", 103n);
+  assert.notEqual(later.id, copy.id);
+  const blocked = worker.run(later.id, 103n);
+  assert.equal(blocked?.status, "review-required");
+  assert.deepEqual(blocked?.stores,
+    PRIVACY_STORES.map(def => ({ storeId: def.id, status: "review-required", reason: "deletion-requested" })));
+  assert.equal(worker.bundle(subject, later.id, 103n), null);
+  assert.deepEqual(trace, []);
+  assert.equal(asked.includes("exportRows"), false);
+  // Another subject is not caught by that deletion request.
+  const other = worker.create("synthetic-other", "export", 103n);
+  assert.equal(worker.run(other.id, 103n)?.status, "complete");
+});
+
+test("early, unknown or rewound calls change nothing and read no store", () => {
+  const trace: string[] = [];
+  const worker = privacyWorker({ synthetic: true, retention: everyRetention,
+    adapters: externalStores.map(def => tracedAdapter(def.id, trace)) }, permitPrivacy);
+  const job = worker.create(subject, "export", 105n);
+  // Read before the job has run, there is no bundle to hand out.
+  assert.equal(worker.bundle(subject, job.id, 105n), null);
+  assert.equal(worker.run("synthetic-missing", 105n), null);
+  const rewound = { name: "RangeError", message: "privacy clock unavailable" };
+  assert.throws(() => worker.run(job.id, 104n), rewound);
+  assert.throws(() => worker.create(subject, "delete", 104n), rewound);
+  assert.deepEqual(trace, []);
+  assert.equal(worker.get(subject, job.id), job);
+  // A stored deletion would hold this export, so completion proves the refused one left no job.
+  assert.equal(worker.run(job.id, 105n)?.status, "complete");
+  assert.equal(worker.bundle(subject, job.id, 104n), null);
+  assert.notEqual(worker.bundle(subject, job.id, 105n), null);
+  // Follow-up: the wrapper answers an unknown id before any clock check. The base service would throw.
+  assert.equal(worker.run("synthetic-missing", 1n), null);
+});
+
 // --- publication hooks ---
 
 interface DeskCall { method: string; self: unknown; args: unknown[] }
