@@ -25,8 +25,8 @@ const hex = (value: string) => [...value].map(char => char.codePointAt(0)!.toStr
 const awkward = fc.string({
   unit: fc.constantFrom("a", "Z", "0", " ", "-", "$", "\u{301}", "\u{308}", "\u{327}", "\u{345}", "\u{342}", "\u{200D}",
     "\u{130}", "\u{131}", "\u{DF}", "\u{1E9E}", "\u{3A3}", "\u{3C2}", "\u{3B1}", "\u{3C5}", "\u{413}", "\u{421}",
-    "\u{1F50}", "\u{1F88}", "\u{1FB7}", "\u{FB03}", "\u{FF21}", "\u{13A0}", "\u{AB70}", "\u{1D400}", "\u{10400}",
-    "\u{1112}", "\u{1161}", "\u{11AB}", "\u{1F331}", "\u{3164}"),
+    "\u{3F2}", "\u{3F9}", "\u{1F50}", "\u{1F88}", "\u{1FB7}", "\u{FB03}", "\u{FF21}", "\u{13A0}", "\u{AB70}",
+    "\u{1D400}", "\u{10400}", "\u{1112}", "\u{1161}", "\u{11AB}", "\u{1F331}", "\u{3164}"),
   maxLength: 12,
 });
 
@@ -80,7 +80,7 @@ test("ignorable characters vanish from a skeleton but still split words", () => 
 
 test("folding and skeletons are idempotent for every basic-plane character", () => {
   // Joined failures are compared so that one run names every bad code point.
-  const unstable: string[] = [];
+  const unstable: string[] = [], reshaped: string[] = [];
   let changed = 0;
   for (let code = 0; code <= 0xffff; code++) {
     if (code >= 0xd800 && code <= 0xdfff) continue;
@@ -88,10 +88,12 @@ test("folding and skeletons are idempotent for every basic-plane character", () 
     const folded = foldText(char);
     const skeleton = confusableSkeleton(char);
     if (folded !== char) changed++;
-    if (foldText(folded) !== folded || confusableSkeleton(skeleton) !== skeleton ||
-        confusableSkeleton(folded) !== skeleton) unstable.push(code.toString(16));
+    if (foldText(folded) !== folded || confusableSkeleton(skeleton) !== skeleton) unstable.push(code.toString(16));
+    if (confusableSkeleton(folded) !== skeleton) reshaped.push(code.toString(16));
   }
   assert.deepEqual(unstable, []);
+  // Only the two lunate sigmas lose their shape when folded first.
+  assert.deepEqual(reshaped, ["3f2", "3f9"]);
   assert.ok(changed > 1000, "the sweep reached real folds");
 });
 
@@ -122,13 +124,15 @@ test("every listed confusable collapses to its Latin letter in both cases", () =
   };
   for (const [latin, characters] of Object.entries(lookalikes)) {
     for (const lower of characters) {
-      // U+03F2 folds to sigma under NFKC, so it never maps to c.
-      // Its table entry is unreachable today; this records that behaviour.
-      const expected = lower === "\u{3F2}" ? "\u{3C3}" : latin;
       for (const char of [lower, lower.toUpperCase()]) {
-        assert.equal(confusableSkeleton(char), expected, hex(char));
-        assert.equal(confusableSkeleton("q" + char + "q"), "q" + expected + "q", hex(char));
-        assert.equal(confusableSkeleton(char + "\u{301}"), confusableSkeleton(expected + "\u{301}"), hex(char));
+        assert.equal(confusableSkeleton(char), latin, hex(char));
+        assert.equal(confusableSkeleton("q" + char + "q"), "q" + latin + "q", hex(char));
+        assert.equal(confusableSkeleton(char + "\u{301}"), confusableSkeleton(latin + "\u{301}"), hex(char));
+        // A copied symbol is flagged against the listed one, whichever letter was swapped.
+        const copy = fuzzyTokenSearch("copy", [{ mint: "mint-copy", name: "Copy", symbol: "Q" + char + "Q" }],
+          [{ symbol: "Q" + latin.toUpperCase() + "Q", mint: "mint-real" }]);
+        assert.deepEqual(copy.hits.map(hit => hit.reference), [{ state: "impersonation",
+          symbol: "Q" + latin.toUpperCase() + "Q", referenceMints: ["mint-real"], via: "skeleton" }], hex(char));
       }
       // Folding alone keeps the scripts apart; only the skeleton joins them.
       assert.notEqual(foldText(lower), latin, hex(lower));
