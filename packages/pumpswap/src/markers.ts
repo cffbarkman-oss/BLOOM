@@ -75,6 +75,11 @@ export interface DecodeMarkersResult {
   /** Every pool created in the transaction. Only `kind: "graduation"` entries are graduations. */
   markers: GraduationMarker[];
   reverted: boolean;
+  /**
+   * PumpSwap data lines that could not be read: a line shorter than the 8 bytes that name the event
+   * type, or a create-pool event that fails to decode. Above zero, `markers` may be missing a pool.
+   * A complete event of another type is skipped, not counted.
+   */
   unreadable: number;
   /** Data lines outside an established PumpSwap invocation. */
   unattributed: number;
@@ -110,7 +115,12 @@ export function decodePumpswapMarkers(
     let event;
     try {
       const bytes = Uint8Array.from(Buffer.from(encoded, "base64"));
-      if (bytes.length < 8 || !matchesDiscriminator(bytes, DISCRIMINATORS.createPoolEvent)) continue;
+      if (bytes.length < 8) {
+        // The event type itself is cut, so this may have been a create-pool event.
+        result.unreadable += 1;
+        continue;
+      }
+      if (!matchesDiscriminator(bytes, DISCRIMINATORS.createPoolEvent)) continue;
       event = decodeCreatePoolEvent(bytes);
     } catch {
       result.unreadable += 1;

@@ -4,6 +4,7 @@ import { findProgramAddress, fromHex, PublicKey } from "@bark/solana";
 import { decodePumpswapTransaction } from "../src/decode-transaction.js";
 import { decodeCreatePoolEvent } from "../src/events.js";
 import { decodePumpswapMarkers } from "../src/markers.js";
+import { DISCRIMINATORS } from "../src/programs.js";
 import { AMM_CAPTURE, AMM_CREATE_POOL_CAPTURE } from "./fixtures.js";
 import { syntheticAmmTrace } from "./program-frame.synthetic.js";
 
@@ -146,4 +147,53 @@ test("AUD-068: an unframed data fragment cannot establish a marker", () => {
   const result = decodePumpswapMarkers({ meta: { logMessages: ["Program data: AAAA"], err: null } });
   assert.deepEqual(result.markers, []);
   assert.equal(result.unattributed, 1);
+});
+
+test("a data line too short to name its event type is counted as unreadable", async (t) => {
+  const decode = (...lines: string[]) =>
+    decodePumpswapMarkers({ meta: { logMessages: syntheticAmmTrace.frame(...lines), err: null } });
+  const createPool = AMM_CREATE_POOL_CAPTURE.createPoolEventHex;
+
+  await t.test("three bytes", () => {
+    assert.deepEqual(decode("Program data: AAAA"), { markers: [], reverted: false, unreadable: 1, unattributed: 0 });
+  });
+
+  await t.test("beside a readable event, which keeps its marker", () => {
+    const { markers } = decode(logFor(createPool));
+    assert.equal(markers.length, 1);
+    const result = decode("Program data: AAAA", logFor(createPool), "Program data: AAAA");
+    assert.deepEqual(result, { markers, reverted: false, unreadable: 2, unattributed: 0 });
+  });
+
+  await t.test("every cut of the recorded create-pool event counts once", () => {
+    for (let length = 0; length < createPool.length / 2; length += 1) {
+      const result = decode(logFor(createPool.slice(0, length * 2)));
+      assert.deepEqual([result.unreadable, result.markers], [1, []], `cut at ${length}`);
+    }
+  });
+
+  await t.test("eight bytes name the type, so another event is skipped", () => {
+    const other = DISCRIMINATORS.sellEvent;
+    assert.equal(decode(logFor(other)).unreadable, 0);
+    assert.equal(decode(logFor(AMM_CAPTURE.sellEventHex)).unreadable, 0);
+    assert.equal(decode(logFor(other.slice(0, 14))).unreadable, 1);
+  });
+
+  await t.test("the trade decoder counts the same short lines alike", () => {
+    for (let length = 0; length < 8; length += 1) {
+      const logMessages = syntheticAmmTrace.frame(logFor("00".repeat(length)));
+      const trades = decodePumpswapTransaction({ meta: { logMessages, err: null } }, { mintsForPool: () => undefined });
+      assert.equal(trades.unreadable, 1);
+      assert.equal(decodePumpswapMarkers({ meta: { logMessages, err: null } }).unreadable, trades.unreadable);
+    }
+  });
+
+  await t.test("never for another program's line or a reverted transaction", () => {
+    const foreign = new PublicKey(Buffer.alloc(32, 7)).toBase58();
+    const logMessages = [`Program ${foreign} invoke [1]`, "Program data: AAAA", `Program ${foreign} success`];
+    const result = decodePumpswapMarkers({ meta: { logMessages, err: null } });
+    assert.deepEqual([result.unreadable, result.unattributed], [0, 1]);
+    const reverted = decodePumpswapMarkers({ meta: { logMessages: syntheticAmmTrace.frame("Program data: AAAA"), err: { x: 1 } } });
+    assert.deepEqual([reverted.unreadable, reverted.reverted], [0, true]);
+  });
 });

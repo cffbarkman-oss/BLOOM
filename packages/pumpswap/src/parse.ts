@@ -1,7 +1,7 @@
 import type { RpcInstruction, RpcTransaction } from "@bark/solana";
 import type { UnknownTail } from "./layout.js";
 import { decodeBase58, programDataLines, PublicKey } from "@bark/solana";
-import { DISCRIMINATORS, PUMPSWAP_PROGRAM_ID } from "./programs.js";
+import { DISCRIMINATORS, matchesDiscriminator, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 import { decodeSwapEvent, type AmmSwapEvent } from "./events.js";
 
 /**
@@ -12,6 +12,9 @@ import { decodeSwapEvent, type AmmSwapEvent } from "./events.js";
  * Equal-payload copies are matched by occurrence count; log order is retained,
  * followed by unmatched CPI occurrences in CPI order. This is not proof of
  * chronological ordering across incomplete traces.
+ *
+ * A swap that cannot be decoded is counted in `unreadable`, never dropped in
+ * silence, and the swaps around it are still returned.
  */
 
 export interface AmmSwap {
@@ -47,6 +50,20 @@ export interface ParsedAmmTransaction {
   failed: boolean;
   /** Data lines outside an established PumpSwap invocation. */
   unattributed: number;
+  /**
+   * PumpSwap frames that could not be read: a data line or emit_cpi event shorter than the 8 bytes
+   * that name the event type, a swap event that does not decode, or inner-instruction data that is
+   * not base58. PumpswapDecodeResult.unreadable is the same count over the log lines of a landed
+   * transaction.
+   *
+   * Equal undecodable bytes in a log line and an emit_cpi instruction are two copies of one event
+   * and count once. This counts frames, not lost swaps, so a cut log line counts even when its
+   * intact CPI copy decodes. A complete event of another type is not a swap and is not counted.
+   *
+   * Above zero, `swaps` may be missing some. Zero means every frame present was read, not that the
+   * trace is complete.
+   */
+  unreadable: number;
   swaps: AmmSwap[];
 }
 
@@ -100,15 +117,17 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
   const swaps: AmmSwap[] = [];
   const logs = transaction.meta?.logMessages ?? [];
   let unattributed = 0;
+  let unreadable = 0;
   const programId = PUMPSWAP_PROGRAM_ID.toBase58();
   const logOccurrences = new Map<string, number>();
 
   const ingest = (payload: Uint8Array, source: "log" | "cpi"): void => {
-    let event: AmmSwapEvent | null;
+    let event: AmmSwapEvent | null | undefined;
     try {
-      event = decodeSwapEvent(payload);
+      // Under 8 bytes the event type itself is cut: the frame is unreadable, not another event.
+      if (payload.length >= 8) event = decodeSwapEvent(payload);
     } catch {
-      return;
+      // Counted below, after its log and CPI copies are matched like those of any other swap.
     }
     if (event === null) {
       return;
@@ -122,6 +141,10 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
       logOccurrences.set(key, logged - 1);
       return;
     }
+    if (event === undefined) {
+      unreadable += 1;
+      return;
+    }
     swaps.push(toSwap(event, context));
   };
 
@@ -130,11 +153,7 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
       unattributed += 1;
       continue;
     }
-    try {
-      ingest(decodeBase64(line.encoded), "log");
-    } catch {
-      continue;
-    }
+    ingest(decodeBase64(line.encoded), "log");
   }
 
   // Read CPI events even when the log trace was partially present.
@@ -142,16 +161,19 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
   for (const group of transaction.meta?.innerInstructions ?? []) {
     for (const instruction of group.instructions ?? []) {
       const typed = instruction as RpcInstruction;
-      if (typed.programId !== PUMPSWAP_PROGRAM_ID.toBase58() || typeof typed.data !== "string") {
+      if (typed.programId !== programId || typeof typed.data !== "string") {
         continue;
       }
       let payload: Uint8Array;
       try {
         payload = decodeBase58(typed.data);
       } catch {
+        // The bytes are lost, so this may have been a swap.
+        unreadable += 1;
         continue;
       }
-      if (payload.length > 8 && DISCRIMINATORS.eventCpi === toHex(payload.subarray(0, 8))) {
+      // A prefix with no event after it is a cut frame, which ingest counts.
+      if (matchesDiscriminator(payload, DISCRIMINATORS.eventCpi)) {
         ingest(payload.subarray(8), "cpi");
       }
     }
@@ -163,14 +185,7 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
     blockTime: transaction.blockTime ?? null,
     failed: transaction.meta?.err !== null && transaction.meta?.err !== undefined,
     unattributed,
+    unreadable,
     swaps,
   };
-}
-
-function toHex(bytes: Uint8Array): string {
-  let out = "";
-  for (const byte of bytes) {
-    out += byte.toString(16).padStart(2, "0");
-  }
-  return out;
 }
