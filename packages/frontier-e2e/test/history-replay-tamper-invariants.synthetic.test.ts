@@ -101,7 +101,8 @@ test("the destination flags must be exact and are checked first", () => {
 });
 
 test("each frame must repeat the three synthetic flags exactly", () => {
-  const patches = [{ synthetic: false }, { synthetic: 1 }, { profile: "devnet" }, { profile: "mainnet" },
+  const patches = [{ synthetic: false }, { synthetic: 1 }, { synthetic: "true" }, { synthetic: undefined },
+    { profile: "devnet" }, { profile: "localnet" }, { profile: "mainnet" }, { profile: undefined },
     { lane: "rpc" }, { lane: "recorded" }, { lane: undefined }];
   let checked = 0;
   for (let index = 0; index < boundaries.length; index++) for (const patch of patches) {
@@ -111,7 +112,7 @@ test("each frame must repeat the three synthetic flags exactly", () => {
       { name: "AssertionError", operator: "deepStrictEqual", expected: [true, "test", "synthetic"] });
     checked++;
   }
-  assert.equal(checked, 63);
+  assert.equal(checked, 99);
 });
 
 test("frames from another project, path or column are foreign", () => {
