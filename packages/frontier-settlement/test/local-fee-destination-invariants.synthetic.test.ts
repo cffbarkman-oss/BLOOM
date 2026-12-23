@@ -361,8 +361,8 @@ async function perform(task: Task) {
 // Each worker gets exactly the listed settings, so nothing is inherited from or leaked to this process.
 type Settings = Record<string, string>;
 const enabled: Settings = { BARK_FRONTIER_PROFILE: "test", BARK_LOCALNET: "1" };
-async function isolated(task: Task, env: Settings = enabled) {
-  const worker = new Worker(import.meta.filename, { workerData: task, env });
+async function isolated(task: Task, settings: Settings = enabled) {
+  const worker = new Worker(import.meta.filename, { workerData: task, env: settings });
   const completed: unknown[] = [];
   worker.on("message", value => completed.push(value));
   assert.deepEqual(await once(worker, "exit"), [0]);
