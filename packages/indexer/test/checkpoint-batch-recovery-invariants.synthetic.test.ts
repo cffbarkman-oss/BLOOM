@@ -1,16 +1,22 @@
 /**
  * Cross-function invariants of the indexer checkpoint. Synthetic labels only.
- * No chain data, network, filesystem or environment is used.
+ * No chain data, network or environment is used.
+ * File tests write only below a fresh folder in os.tmpdir().
  *
  * The replay test checks seeded batch sequences against a memory store.
  * Its expected values are computed here, not taken from src.
  */
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test, type TestContext } from "node:test";
 import {
   CHECKPOINT_VERSION,
   CheckpointError,
   CheckpointLimitError,
+  FileCheckpointStore,
   advanceCheckpoint,
   decodeCheckpoint,
   encodeCheckpoint,
@@ -530,4 +536,363 @@ test("a base batch result lacks the repeat count summaries need", async () => {
   );
   // Adding the count does not hide the double delivery.
   assert.throws(() => summarizeBatchOutcome({ ...base, repeated: 0 }), /s-a was processed twice/u);
+});
+
+/** Runs `body` with a checkpoint path in a fresh folder, then removes the folder. */
+async function inFolder(body: (file: string, folder: string, root: string) => void | Promise<void>): Promise<void> {
+  const root = fs.mkdtempSync(join(tmpdir(), "bark-indexer-invariants-"));
+  const folder = join(root, "state");
+  fs.mkdirSync(folder);
+  try {
+    await body(join(folder, "checkpoint"), folder, root);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+/** What a restarted host loads: the checkpoint, null, or the error the load threw. */
+async function load(store: CheckpointStore): Promise<IndexerCheckpoint | null | Error> {
+  try {
+    const cursor = await resumeCursor(store);
+    return cursor.kind === "after" ? cursor.checkpoint : null;
+  } catch (error) {
+    assert.ok(error instanceof Error, String(error));
+    return error;
+  }
+}
+
+/** Replaces fs.openSync until `body` returns. The mock may call the real function it is given. */
+function withOpen(t: TestContext, open: (real: typeof fs.openSync, ...args: Parameters<typeof fs.openSync>) => number, body: () => void): void {
+  const real = fs.openSync;
+  const mock = t.mock.method(fs, "openSync", (...args: Parameters<typeof fs.openSync>) => open(real, ...args));
+  syncBuiltinESMExports();
+  try {
+    body();
+  } finally {
+    mock.mock.restore();
+    syncBuiltinESMExports();
+  }
+}
+
+test("no damage to the file or its folder reads as a fresh start", async () => {
+  const committed = mark(12, "s-c", "s-d");
+  const history = [tx("s-a", 11), tx("s-c", 12), tx("s-d", 12), tx("s-e", 12), tx("s-f", 13)];
+  const good = encodeCheckpoint(committed);
+  const rewrite = (content: string | Uint8Array) => (file: string) => fs.writeFileSync(file, content);
+  type Damage = (file: string, folder: string, root: string) => void;
+  const faults: readonly (readonly [string, Damage, "refused" | "unavailable", string | null])[] = [
+    ["empty file", rewrite(""), "refused", "corrupt"],
+    ["torn file", rewrite(good.slice(0, 60)), "refused", "corrupt"],
+    ["zeroed tail", rewrite(good.slice(0, 60) + "\0".repeat(good.length - 60)), "refused", "corrupt"],
+    ["byte order mark", rewrite("\ufeff" + good), "refused", "corrupt"],
+    ["two records", rewrite(good + good), "refused", "corrupt"],
+    ["other version", rewrite(good.replace("\"version\":1", "\"version\":2")), "refused", "unsupported-version"],
+    ["oversize file", rewrite(" ".repeat(1200)), "refused", "file-over-limit"],
+    ["folder at the path", (file) => { fs.rmSync(file); fs.mkdirSync(file); }, "refused", "corrupt"],
+    ["link to the file", (file, _folder, root) => {
+      fs.renameSync(file, join(root, "moved"));
+      fs.symlinkSync(join(root, "moved"), file);
+    }, "refused", "corrupt"],
+    ["link to nothing", (file, _folder, root) => { fs.rmSync(file); fs.symlinkSync(join(root, "gone"), file); }, "refused", "corrupt"],
+    ["missing folder", (_file, folder) => fs.rmSync(folder, { recursive: true }), "unavailable", "ENOENT"],
+    ["file in place of the folder", (_file, folder) => {
+      fs.rmSync(folder, { recursive: true });
+      fs.writeFileSync(folder, "");
+    }, "unavailable", "ENOTDIR"],
+  ];
+  for (const [name, damage, status, code] of faults) {
+    await inFolder(async (file, folder, root) => {
+      const store = new FileCheckpointStore(file, { maxSlotSignatures: 4 });
+      store.write(good);
+      damage(file, folder, root);
+      const listing = () => fs.readdirSync(root, { recursive: true }).map((entry) => {
+        const info = fs.lstatSync(join(root, String(entry)));
+        return [entry, info.ino, info.size, info.mode, info.mtimeMs];
+      });
+      const before = listing();
+
+      const report = inspectCheckpointState(await load(store), { maxSlotSignatures: 4 });
+      assert.deepEqual({ ...report, detail: undefined, refusal: report.refusal?.code }, {
+        status,
+        canResume: false,
+        slot: null,
+        signature: null,
+        signatureCount: null,
+        maxSlotSignatures: 4,
+        headroom: null,
+        atCapacity: null,
+        refusal: code,
+        detail: undefined,
+      }, name);
+      if (status === "refused" && code !== "file-over-limit") {
+        assert.throws(() => store.read(), refusedWith(code as CheckpointErrorCode), name);
+      }
+      await assert.rejects(
+        runBoundedCheckpointedBatch(store, history, () => assert.fail("no callback")),
+        (error: NodeJS.ErrnoException) => error.code === code,
+        name,
+      );
+      assert.deepEqual(listing(), before, name + ": a refused load changes nothing on disk");
+
+      // Restoring the record resumes at the exact place. Nothing was lost meanwhile.
+      fs.rmSync(folder, { recursive: true, force: true });
+      fs.mkdirSync(folder);
+      fs.writeFileSync(file, good);
+      const resumed = await runBoundedCheckpointedBatch(store, history, (pending) => sigs(pending));
+      assert.deepEqual(resumed.result, ["s-e", "s-f"], name);
+      assert.equal(summarizeBatchOutcome(resumed).fromSlot, 12, name);
+    });
+  }
+  // The one state that is fresh: the folder exists and holds no such file.
+  await inFolder(async (file) => {
+    const report = inspectCheckpointState(await load(new FileCheckpointStore(file)));
+    assert.deepEqual([report.status, report.signatureCount], ["fresh", 0]);
+  });
+});
+
+test("every single flipped bit in the file is refused", async () => {
+  await inFolder((file) => {
+    const store = new FileCheckpointStore(file);
+    const good = Buffer.from(encodeCheckpoint(mark(12, "s-c")), "ascii");
+    let refused = 0;
+    for (let at = 0; at < good.length; at += 1) {
+      for (let bit = 0; bit < 8; bit += 1) {
+        const flipped = Buffer.from(good);
+        flipped[at]! ^= 1 << bit;
+        fs.writeFileSync(file, flipped);
+        assert.throws(() => store.read(), (error: unknown) => {
+          assert.ok(error instanceof CheckpointError, at + "/" + bit + ": " + String(error));
+          const report = inspectCheckpointState(error);
+          assert.deepEqual([report.status, report.signatureCount, report.headroom], ["refused", null, null]);
+          return true;
+        });
+        refused += 1;
+      }
+    }
+    assert.equal(refused, good.length * 8);
+  });
+});
+
+test("a write never replaces or follows a link or a folder", async () => {
+  const old = encodeCheckpoint(mark(10, "s-a"));
+  const next = encodeCheckpoint(mark(11, "s-b"));
+  await inFolder((file, folder, root) => {
+    const target = join(root, "target");
+    fs.writeFileSync(target, old);
+    fs.symlinkSync(target, file);
+    const store = new FileCheckpointStore(file);
+    assert.throws(() => store.write(next), refusedWith("corrupt", /symbolic link/u));
+    assert.equal(fs.readlinkSync(file), target, "the link is still there");
+    assert.equal(fs.readFileSync(target, "utf8"), old, "its target is untouched");
+    assert.deepEqual(fs.readdirSync(folder), ["checkpoint"], "no temp file was created");
+
+    fs.rmSync(target);
+    assert.throws(() => store.write(next), refusedWith("corrupt", /symbolic link/u));
+    assert.equal(fs.existsSync(target), false, "a link to nothing creates nothing");
+
+    fs.rmSync(file);
+    fs.mkdirSync(file);
+    assert.throws(() => store.write(next), refusedWith("corrupt", /not a regular file/u));
+    assert.deepEqual(fs.readdirSync(folder), ["checkpoint"]);
+
+    // A linked folder is fine. Only the checkpoint itself must be a plain file.
+    fs.rmdirSync(file);
+    fs.symlinkSync(folder, join(root, "linked"));
+    new FileCheckpointStore(join(root, "linked", "checkpoint")).write(next);
+    assert.equal(store.read(), next);
+  });
+});
+
+test("a special file is refused before anything opens it", async (t) => {
+  // Opening a pipe would block until some other process writes to it.
+  await inFolder((file) => {
+    fs.mkdirSync(file);
+    const store = new FileCheckpointStore(file);
+    withOpen(t, () => assert.fail("the path was opened"), () => {
+      assert.throws(() => store.read(), refusedWith("corrupt", /not a regular file/u));
+      assert.throws(() => store.write(encodeCheckpoint(mark(1, "s-a"))), refusedWith("corrupt", /not a regular file/u));
+    });
+  });
+});
+
+test("a file swapped while it is opened is unavailable, not fresh", async (t) => {
+  const swaps: readonly (readonly [string, (file: string, other: string) => void])[] = [
+    ["removed", (file) => fs.rmSync(file)],
+    ["renamed over", (file, other) => fs.renameSync(other, file)],
+    ["linked", (file, other) => { fs.rmSync(file); fs.symlinkSync(other, file); }],
+  ];
+  for (const [name, swap] of swaps) {
+    await inFolder((file, _folder, root) => {
+      const store = new FileCheckpointStore(file);
+      store.write(encodeCheckpoint(mark(12, "s-d")));
+      const other = join(root, "other");
+      fs.writeFileSync(other, encodeCheckpoint(mark(3, "s-a")));
+      const opened: number[] = [];
+      let caught: unknown;
+      withOpen(t, (real, ...args) => {
+        swap(file, other);
+        const fd = real(...args);
+        opened.push(fd);
+        return fd;
+      }, () => {
+        assert.throws(() => store.read(), (error: unknown) => {
+          caught = error;
+          return true;
+        }, name);
+      });
+      assert.ok(caught instanceof Error);
+      assert.match(caught.message, /replaced or removed while it was being opened/u, name);
+      const report = inspectCheckpointState(caught);
+      assert.deepEqual([report.status, report.refusal?.source, report.signatureCount], ["unavailable", "load", null], name);
+      assert.equal(opened.length, name === "removed" ? 0 : 1, name);
+      for (const fd of opened) assert.throws(() => fs.fstatSync(fd), { code: "EBADF" }, name + ": the descriptor is closed");
+    });
+  }
+});
+
+test("the lower of the two bounds refuses before the callback", async () => {
+  const batch = [tx("s-a", 7), tx("s-b", 7), tx("s-c", 7)];
+  const cases: readonly (readonly [number, number | undefined, number])[] = [[2, undefined, 2], [2, 9, 2], [9, 2, 2], [2, 2, 2]];
+  for (const [ofStore, ofRun, limit] of cases) {
+    await inFolder(async (file, folder) => {
+      const store = new FileCheckpointStore(file, { maxSlotSignatures: ofStore });
+      const options = ofRun === undefined ? {} : { maxSlotSignatures: ofRun };
+      const label = ofStore + " and " + ofRun;
+      await assert.rejects(
+        runBoundedCheckpointedBatch(store, batch, () => assert.fail("no callback"), options),
+        (error: unknown) => error instanceof CheckpointLimitError && error.code === "slot-signatures-over-limit"
+          && error.limit === limit && error.actual === 3,
+        label,
+      );
+      assert.deepEqual(fs.readdirSync(folder), [], label);
+      const fits = await runBoundedCheckpointedBatch(store, batch.slice(0, limit), (pending) => pending.length, options);
+      assert.equal(fits.result, limit, label);
+      assert.equal(inspectCheckpointState(decodeCheckpoint(store.read()), { maxSlotSignatures: limit }).status, "at-capacity", label);
+    });
+  }
+});
+
+test("a store never writes text that it would refuse to read", async () => {
+  // JSON writes a backslash as two characters, so a short list can be a long text.
+  // One listed signature allows 512 + 131 characters.
+  const most = 643;
+  const textOf = (slot: number, slashes: number) => encodeCheckpoint(mark(slot, "\\".repeat(slashes) + "s"));
+  // Every backslash adds four characters and every slot digit adds one.
+  const base = textOf(1, 0).length;
+  const slashes = Math.floor((most - base) / 4);
+  const digits = most - base - 4 * slashes;
+  assert.ok(slashes < 128, "the signature stays within its own limit");
+  const exact = tx("\\".repeat(slashes) + "s", 10 ** digits);
+  const over = { ...exact, slot: 10 ** (digits + 1) };
+  assert.equal(encodeCheckpoint(mark(exact.slot, exact.signature)).length, most);
+
+  await inFolder(async (file, folder) => {
+    const store = new FileCheckpointStore(file, { maxSlotSignatures: 1 });
+    const tooLong = (error: unknown) => error instanceof CheckpointLimitError && error.code === "file-over-limit"
+      && error.limit === most && error.actual === most + 1;
+    assert.throws(() => store.write(encodeCheckpoint(mark(over.slot, over.signature))), tooLong);
+    await assert.rejects(runBoundedCheckpointedBatch(store, [over], () => assert.fail("no callback")), tooLong);
+    assert.deepEqual(fs.readdirSync(folder), []);
+
+    const batch = await runBoundedCheckpointedBatch(store, [exact], (pending) => pending.length);
+    assert.equal(batch.result, 1);
+    assert.equal(store.read()?.length, most, "the longest allowed text reads back");
+    // Raising the bound lets the refused batch through.
+    const wider = new FileCheckpointStore(file, { maxSlotSignatures: 2 });
+    assert.equal((await runBoundedCheckpointedBatch(wider, [{ ...over, signature: over.signature + "t" }], () => 1)).written, true);
+  });
+});
+
+test("a signature the checkpoint lists cannot return at another slot", async () => {
+  for (let size = 1; size <= 9; size += 1) {
+    const listed = Array.from({ length: size }, (_, i) => "s-" + (2 * i + 1) + "x");
+    const held = mark(12, ...listed);
+    // Unlisted neighbours below, between and above every listed signature.
+    const unlisted = Array.from({ length: size + 1 }, (_, i) => "s-" + 2 * i + "x");
+    for (const slot of [11, 13]) {
+      for (const signature of listed) {
+        const memory = memoryStore(held);
+        const before = memory.text();
+        await assert.rejects(
+          runBoundedCheckpointedBatch(memory.store, [tx("s-new", 14), tx(signature, slot)], () => assert.fail("no callback")),
+          refusedWith("invalid-transaction", new RegExp("^signature " + signature + " is processed at slot 12 .* at slot " + slot, "u")),
+        );
+        assert.deepEqual([memory.writes(), memory.text()], [0, before]);
+      }
+      const passed = await runBoundedCheckpointedBatch(memoryStore(held).store, unlisted.map((entry) => tx(entry, slot)), sigs);
+      assert.deepEqual(passed.result, slot === 13 ? unlisted : [], size + " listed, slot " + slot);
+    }
+    // At its own slot a listed signature is an ordinary overlap.
+    const overlap = await runBoundedCheckpointedBatch(memoryStore(held).store, listed.map((entry) => tx(entry, 12)), sigs);
+    assert.deepEqual([overlap.result, overlap.skipped], [[], size]);
+  }
+});
+
+test("counts describe the batch as handed in, not a live buffer", async () => {
+  const changes: readonly (readonly [string, (live: CheckpointTransaction[]) => void])[] = [
+    ["filled", (live) => { live.push(tx("s-x", 20), tx("s-y", 21)); }],
+    ["drained", (live) => { live.length = 0; }],
+  ];
+  for (const [name, change] of changes) {
+    const live = [tx("s-a", 10), tx("s-b", 11), tx("s-b", 11), tx("s-c", 12)];
+    const batch = await runBoundedCheckpointedBatch(memoryStore(mark(10, "s-a")).store, live, async (pending) => {
+      await Promise.resolve();
+      change(live);
+      return sigs(pending);
+    });
+    assert.deepEqual(batch.result, ["s-b", "s-c"], name);
+    const { received, processed, deduplicated, skipped } = summarizeBatchOutcome(batch);
+    assert.deepEqual([received, processed, deduplicated, skipped], [4, 2, 1, 1], name);
+  }
+});
+
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === "object") {
+    Object.freeze(value);
+    for (const inner of Object.values(value)) deepFreeze(inner);
+  }
+  return value;
+}
+
+test("each broken delivery is a named violation and mutates nothing", async () => {
+  const input = [tx("s-e", 13, 4), tx("s-g", 13), tx("s-f", 13), tx("s-d", 13, 9), tx("s-c", 12), tx("s-b", 12)];
+  const batch = await runBoundedCheckpointedBatch(memoryStore(mark(12, "s-a", "s-b")).store, input, () => 0);
+  type Batch = typeof batch;
+  const resumedAfter = (signature: string) => ({ checkpoint: { ...batch.checkpoint!, signature } });
+  const violations: readonly (readonly [string, Partial<Batch>, string])[] = [
+    ["duplicate", { pending: [...batch.pending, tx("s-c", 14)] }, "signature s-c was processed twice"],
+    ["duplicate of the cursor, same slot", { pending: [...batch.pending, tx("s-a", 12)] }, "signature s-a at slot 12 was already covered by the cursor"],
+    ["duplicate of the cursor, later slot", { pending: [...batch.pending, tx("s-a", 13)] }, "signature s-a at slot 13 was already covered by the cursor"],
+    ["before the cursor", { pending: [...batch.pending, tx("s-z", 11)] }, "signature s-z at slot 11 was already covered by the cursor"],
+    ["until is an earlier position", resumedAfter("s-e"), "the checkpoint resumes after s-e, not after the latest processed signature s-g"],
+    ["until is the last known position", resumedAfter("s-d"), "the checkpoint resumes after s-d, not after the latest processed signature s-g"],
+    ["until is an earlier unknown position", resumedAfter("s-f"), "the checkpoint resumes after s-f, not after the latest processed signature s-g"],
+    ["skips after a fresh start", { cursor: { kind: "start" } }, "a fresh start skipped 1 transactions, but nothing covers them"],
+  ];
+  const checked = (value: Batch, run: () => void) => {
+    const snapshot = structuredClone(deepFreeze(value));
+    run();
+    assert.deepEqual(value, snapshot);
+  };
+  for (const [name, change, message] of violations) {
+    const broken: Batch = { ...batch, ...change };
+    checked(broken, () => {
+      assert.throws(() => summarizeBatchOutcome(broken), { name: "RangeError", message: "not a consistent bounded batch result: " + message }, name);
+    });
+  }
+
+  // Input order is free. Every order of the same delivery gives the same summary.
+  const { pending } = batch;
+  checked(batch, () => {
+    const summary = summarizeBatchOutcome(batch);
+    assert.deepEqual([summary.processed, summary.skipped, summary.sameSlot, summary.next.signature], [5, 1, 1, "s-g"]);
+    for (const order of permutations(pending)) assert.deepEqual(summarizeBatchOutcome({ ...batch, pending: order }), summary);
+  });
+  const known = pending.filter((entry) => entry.transactionIndex !== undefined);
+  for (const order of permutations(known)) {
+    const checkpoint = mark(13, "s-d", "s-e");
+    const result: Batch = { ...batch, pending: order, checkpoint: { ...checkpoint, signature: "s-d" } };
+    assert.equal(summarizeBatchOutcome(result).next.signature, "s-d", "the higher position is the latest");
+    assert.throws(() => summarizeBatchOutcome({ ...result, checkpoint: { ...checkpoint, signature: "s-e" } }), /resumes after s-e/u);
+  }
 });
