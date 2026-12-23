@@ -5,7 +5,9 @@ import { assertEvidence, marketCopy } from "./data.js";
 import type { EvidenceTools } from "./views.js";
 
 export type PreviewNetwork = "simulation" | "devnet" | "localnet";
-/** Read-only, exact-input preview. No taker, wallet, referral or signing parameters. */
+/** Read-only, exact-input preview. No taker, wallet, referral, fee or signing
+ * parameters: a request carrying any further field is refused at runtime.
+ */
 export type RouteQuoteRequest = Readonly<Pick<QuoteRequest, "inputMint" | "outputMint" | "amount">> & {
   readonly network: PreviewNetwork;
 };
@@ -76,25 +78,53 @@ const nonnegative = (value: number): boolean => number(value) && value >= 0;
 const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
 const percentage = (value: number): boolean => nonnegative(value) && value <= 100;
 const basisPoints = (value: number): boolean => count(value) && value <= 10_000;
+/** A mint or pool address: printable ASCII without spaces, at most the 128
+ * characters the public market route accepts. Base58, hex, bech32 and synthetic
+ * identifiers fit. Padding and zero-width characters therefore cannot make one
+ * asset pass as two different ones. */
+const address = (value: string): boolean => typeof value === "string" && /^[\x21-\x7e]{1,128}$/.test(value);
+
+const PREVIEW_NETWORKS: readonly string[] = ["simulation", "devnet", "localnet"];
+const REQUEST_FIELDS: readonly PropertyKey[] = ["inputMint", "outputMint", "amount", "network"];
+
+/** The public market route answers this error name with 400, not 500. */
+const invalidRequest = (): TypeError =>
+  Object.assign(new TypeError("Invalid route preview request"), { name: "MarketInputError" });
+
+/** A plain record holding nothing except request fields. An extra parameter
+ * is refused, never silently dropped. */
+function onlyRequestFields(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return (prototype === Object.prototype || prototype === null) &&
+    Reflect.ownKeys(value).every(key => REQUEST_FIELDS.includes(key));
+}
 
 function requestCopy(request: RouteQuoteRequest): RouteQuoteRequest {
-  const { inputMint, outputMint, amount, network } = request;
-  if (!text(inputMint) || !text(outputMint) || inputMint === outputMint ||
-      !units(amount) || amount === 0n || !["simulation", "devnet", "localnet"].includes(network))
-    throw new TypeError("Invalid route preview request");
-  return { inputMint, outputMint, amount, network };
+  if (onlyRequestFields(request)) {
+    const { inputMint, outputMint, amount, network } = request;
+    if (address(inputMint) && address(outputMint) && inputMint !== outputMint &&
+        units(amount) && amount > 0n && PREVIEW_NETWORKS.includes(network))
+      return { inputMint, outputMint, amount, network };
+  }
+  throw invalidRequest();
 }
 
 function sameRequest(expected: RouteQuoteRequest, actual: RouteQuoteRequest): boolean {
-  return expected.inputMint === actual.inputMint && expected.outputMint === actual.outputMint &&
+  return onlyRequestFields(actual) &&
+    expected.inputMint === actual.inputMint && expected.outputMint === actual.outputMint &&
     expected.amount === actual.amount && expected.network === actual.network;
 }
 
-function routeSteps(steps: readonly RouteQuoteStep[]): readonly RouteQuoteStep[] {
+/** Null means no route was reported. `parseQuote` in @bark/venues turns a
+ * missing plan into `[]`, so an empty plan is not an observation of a route. */
+function routeSteps(steps: readonly RouteQuoteStep[]): readonly RouteQuoteStep[] | null {
   if (!Array.isArray(steps)) throw new TypeError("Invalid route steps");
-  return steps.map(step => {
+  if (steps.length === 0) return null;
+  // Array.from visits holes, so a sparse plan fails instead of passing through.
+  return Array.from(steps, (step: RouteQuoteStep) => {
     const { ammKey, label, inputMint, outputMint, inAmount, outAmount, percent, updateContextSlot } = step;
-    if (![ammKey, label, inputMint, outputMint].every(text) || !units(inAmount) || !units(outAmount) ||
+    if (![ammKey, inputMint, outputMint].every(address) || !text(label) || !units(inAmount) || !units(outAmount) ||
         !percentage(percent) || (updateContextSlot !== null && !count(updateContextSlot)))
       throw new TypeError("Invalid route step");
     return { ammKey, label, inputMint, outputMint, inAmount, outAmount, percent, updateContextSlot };
@@ -111,7 +141,8 @@ export class RouteQuoteService {
     try {
       const response = await this.venue.quote(marketCopy(request));
       if (response.state === "observed") {
-        if (!sameRequest(request, response.value.request) ||
+        // An observation needs provenance and an exact echo of the request.
+        if (response.context == null || !sameRequest(request, response.value.request) ||
             (response.value.quote.inAmount != null && response.value.quote.inAmount !== request.amount))
           return this.view(request, { state: "unavailable" });
       } else if (response.state !== "unknown" && response.state !== "unavailable") {
@@ -147,7 +178,7 @@ export class RouteQuoteService {
     };
     const fees = {
       feeBps: field("feeBps", report?.fees?.feeBps, basisPoints),
-      feeMint: field("feeMint", report?.fees?.feeMint, text),
+      feeMint: field("feeMint", report?.fees?.feeMint, address),
       signatureFeeLamports: field("signatureFeeLamports", report?.fees?.signatureFeeLamports, units),
       prioritizationFeeLamports: field("prioritizationFeeLamports", report?.fees?.prioritizationFeeLamports, units),
       rentFeeLamports: field("rentFeeLamports", report?.fees?.rentFeeLamports, units),

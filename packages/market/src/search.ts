@@ -73,7 +73,18 @@ export interface SearchResult {
 }
 
 const compareText = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
-const normalize = (text: string): string => text.normalize("NFKC").trim().toLowerCase();
+/** Line breaks and tabs separate words. NEL (U+0085) is not in JavaScript `\s`. */
+const WORD_BREAKS = /[\t\n\v\f\r\u0085]/gu;
+/** Characters a reader cannot see: controls, lone surrogates and default
+ * ignorables (zero-width spaces and joiners, bidi marks, soft hyphen). */
+const INVISIBLE = /[\p{Cc}\p{Cs}\p{Default_Ignorable_Code_Point}]/gu;
+/** Text-matching form, applied alike to queries and indexed text. NFKC runs
+ * again at the end, because dropping invisibles and lowercasing can both leave
+ * composable sequences. Final sigma is the only context-dependent lowercase
+ * mapping; folding it keeps a prefix of a word a prefix of its matched form. */
+const normalize = (text: string): string => text.normalize("NFKC")
+  .replace(WORD_BREAKS, " ").replace(INVISIBLE, "").toLowerCase().replaceAll("\u03c2", "\u03c3")
+  .normalize("NFKC").replace(/\s+/gu, " ").trim();
 const nonempty = (text: string): boolean => typeof text === "string" && text.trim() !== "";
 const nonnegative = (value: number): boolean => Number.isFinite(value) && value >= 0;
 const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
@@ -123,7 +134,7 @@ function rankEvidence<T>(
     : { ...base, state: entry.state, value: null };
 }
 
-function oneEdit(a: string, b: string): boolean {
+function oneEdit(a: readonly string[], b: readonly string[]): boolean {
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0, j = 0, edits = 0;
   while (i < a.length && j < b.length) {
@@ -138,21 +149,26 @@ function oneEdit(a: string, b: string): boolean {
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
-/** Bounded prefix matching, no dictionary, language-specific collation, or provider ranking. */
+/** Bounded prefix matching on code points, so an emoji or other astral character
+ * is one typo. No dictionary, language-specific collation, or provider ranking. */
 function approximatePrefix(query: string, field: string): boolean {
-  return query.length >= 3 && [query.length - 1, query.length, query.length + 1]
-    .some(length => length <= field.length && oneEdit(query, field.slice(0, length)));
+  const typed = Array.from(query), target = Array.from(field);
+  return typed.length >= 3 && [typed.length - 1, typed.length, typed.length + 1]
+    .some(length => length <= target.length && oneEdit(typed, target.slice(0, length)));
 }
 
-function match(document: SearchDocument, query: string): SearchMatch | null {
-  if (!query) return "browse";
+/** `query` is the trimmed input, used byte for byte on chain addresses. `folded`
+ * is its text-matching form. */
+function match(document: SearchDocument, query: string, folded: string): SearchMatch | null {
+  // Empty, blank and invisible-only queries browse. An empty string must never
+  // reach the prefix test below, where every field would match it.
+  if (!folded) return "browse";
   const address = observed(document.address)?.address;
   if (address === query) return "exact-address"; // case-sensitive chain address
   const text = [document.id, observed(document.name), observed(document.symbol)]
     .filter((value): value is string => value !== null).map(normalize);
-  const q = normalize(query);
-  if (address?.startsWith(query) || text.some(field => field.startsWith(q))) return "prefix";
-  if ((address !== undefined && approximatePrefix(query, address)) || text.some(field => approximatePrefix(q, field)))
+  if (address?.startsWith(query) || text.some(field => field.startsWith(folded))) return "prefix";
+  if ((address !== undefined && approximatePrefix(query, address)) || text.some(field => approximatePrefix(folded, field)))
     return "approximate-prefix";
   return null;
 }
@@ -209,15 +225,21 @@ export class MarketSearchIndex {
     return marketCopy({ id, documents: this.documents });
   }
 
+  /** The result echoes the trimmed query. The order is total (project ids are
+   * unique), so it never depends on the order documents were supplied in. */
   search(query: string, sort: MarketSort = "recency", limit = 50): SearchResult {
-    const q = query.trim();
-    if (q.length > 128 || !MARKET_SORTS.includes(sort) || !Number.isSafeInteger(limit) || limit < 1 || limit > 200)
+    // The length bound applies to the input, before any normalization work.
+    // NFKC expands one character to at most 18, so that work stays bounded too.
+    const q = typeof query === "string" ? query.trim() : null;
+    if (q === null || q.length > 128 || !MARKET_SORTS.includes(sort) ||
+        !Number.isSafeInteger(limit) || limit < 1 || limit > 200)
       throw new TypeError("Invalid search parameters");
     // An old listed index in memory is subject to current approval on every
     // read. Unlike cross-entity factual search, this contract is all publication.
     requireReconCompliance("promotion");
+    const folded = normalize(q);
     const matches = this.documents.flatMap(document => {
-      const matched = match(document, q);
+      const matched = match(document, q, folded);
       return matched === null ? [] : [{ ...document, match: matched }];
     }).sort((a, b) => Number(b.match === "exact-address") - Number(a.match === "exact-address")
       || compareMetric(rankedValue(a.rankingInputs[sort], sort), rankedValue(b.rankingInputs[sort], sort))
