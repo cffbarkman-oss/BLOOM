@@ -331,6 +331,9 @@ test("SBOM refuses blank, malformed and path-like package names", () => {
   const lock = fixture();
   lock.packages["elsewhere/helper"] = external("1.0.0", { name: "helper" });
   refuses(lock, {}, /invalid npm package location: elsewhere\/helper/);
+  const hidden = fixture();
+  hidden.packages["node_modules/.hidden"] = external("1.0.0", { name: "helper" });
+  refuses(hidden, {}, /invalid npm package location: node_modules\/\.hidden/);
 });
 
 test("SBOM refuses npm versions that are not exact semantic versions", () => {
