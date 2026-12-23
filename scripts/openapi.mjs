@@ -257,7 +257,7 @@ function main() {
 }
 
 // Input checks. The typed tables in @bark/api already meet every rule here. They matter when a table and this
-// generator drift apart: each refused input used to produce a contract that was wrong but looked complete.
+// generator drift apart. Without them, most such inputs produced a contract that was wrong but looked complete.
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const repeated = names => names.find((name, index) => names.indexOf(name) !== index);
 function checkKeys(value, known, what, at) {
