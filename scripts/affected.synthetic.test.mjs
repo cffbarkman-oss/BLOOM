@@ -69,9 +69,10 @@ function change(root, files, removed = []) {
   return selectAffected({ root, base: "base" });
 }
 
+// ENTRIES is written in sorted order, so one comparison covers both a subset and the full list.
 function assertSubset(result) {
   for (const glob of result.testGlobs) assert.ok(ENTRIES.includes(glob), glob + " is not in the root test script");
-  assert.deepEqual(result.testGlobs, ENTRIES.filter(entry => result.testGlobs.includes(entry)), "order of the full list");
+  assert.deepEqual(result.testGlobs, ENTRIES.filter(entry => result.testGlobs.includes(entry)), "sorted order");
 }
 
 function selected(result) {
@@ -118,6 +119,15 @@ test("root files and unknown paths select everything", t => {
   assertAll(change(root, { "misc/notes.txt": "x\n" }), /outside every workspace: misc\/notes\.txt/);
   git(root, "branch", "-f", "base", "HEAD");
   assertAll(change(root, { "scripts/reader.synthetic.test.mjs": "\n" }), /scripts\/reader/);
+  // CI and docs paths, alone and beside a workspace change.
+  for (const path of [".github/workflows/ci.yml", "docs/notes.md", "docs/oracles/readme.md"]) {
+    for (const workspace of [{}, { "packages/c/src/index.ts": "export const c = 30;\n" }]) {
+      restart(root);
+      const result = change(root, { [path]: "x\n", ...workspace });
+      assertAll(result, /outside every workspace/);
+      assert.ok(result.reason.endsWith(path), result.reason);
+    }
+  }
 });
 
 test("a missing base, an empty diff or a bad graph selects everything", t => {
@@ -217,7 +227,8 @@ test("a bad, repeated or valueless flag exits 2 and prints no answer", t => {
   const root = scratch(t);
   change(root, { "packages/c/src/index.ts": "export const c = 4;\n" });
   for (const args of [["--base"], ["--head"], ["--base", "--json"], ["--head", ""], ["--base", "base", "--base", "base"],
-    ["--base=base"], ["--nope"], ["extra"]]) {
+    ["--base=base"], ["--nope"], ["extra"], ["--json", "--json"], ["--explain", "--explain"],
+    ["--base", "base", "--json", "--explain", "--json"], ["--head", "HEAD", "--head", "HEAD"]]) {
     const run = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: root, encoding: "utf8" });
     assert.equal(run.status, 2, JSON.stringify(args) + " " + run.stdout);
     assert.equal(run.stdout, "", JSON.stringify(args));
@@ -373,10 +384,33 @@ test("a manifest or tsconfig that is unreadable or misshapen selects everything"
     ["tsconfig.json", '{ "references": {} }', /references is not a list/],
     ["tsconfig.json", '{ "references": [{}] }', /reference without a path/],
     ["tsconfig.json", '{ "references": [null] }', /reference without a path/],
+    ["tsconfig.json", '{ "references": [{ "path": "../a/tsconfig.gone.json" }] }', /tsconfig\.gone\.json is missing/],
+    ["tsconfig.json", '{ "extends": 42 }', /other than a relative path/],
+    ["tsconfig.json", '{ "extends": null }', /other than a relative path/],
+    ["tsconfig.json", '{ "extends": "@tsconfig/node22/tsconfig.json" }', /other than a relative path/],
+    ["tsconfig.json", '{ "extends": "./gone.json" }', /config packages\/d\/gone\.json is missing/],
+    ["tsconfig.json", '{ "extends": "../../tsconfig.gone" }', /config tsconfig\.gone\.json is missing/],
+    ["tsconfig.json", '{ "extends": "./tsconfig.json" }', /extends itself/],
+    ["tsconfig.json", '{ "compilerOptions": 5 }', /compilerOptions is not an object/],
+    ["tsconfig.json", '{ "compilerOptions": [] }', /compilerOptions is not an object/],
+    ["tsconfig.json", '{ "include": "src" }', /include is not a list of strings/],
+    ["package.json", manifest({ dependencies: { "Not A Name": "1.0.0" } }), /has an invalid name/],
+    ["package.json", manifest({ peerDependencies: { "@bark/a": " " } }), /has a blank range/],
+    ["package.json", manifest({ optionalDependencies: { "left-pad": "" } }), /has a blank range/],
+    ["package.json", manifest({ dependencies: { "@bark/absent": "0.1.0" } }), /@bark\/absent, which is not a project/],
   ]) {
     restart(root);
     assertAll(change(root, { ["packages/d/" + file]: text }), reason);
   }
+  restart(root);
+  assertAll(change(root, {}, ["packages/d/tsconfig.json"]), /config packages\/d\/tsconfig\.json is missing/);
+  // A fault further along an inherited chain, or in a referenced config of another name.
+  restart(root);
+  assertAll(change(root, { "packages/d/tsconfig.json": '{ "extends": "./one" }', "packages/d/one.json": '{ "extends": "./gone" }' }),
+    /config packages\/d\/gone\.json is missing/);
+  restart(root);
+  assertAll(change(root, { "packages/d/tsconfig.json": '{ "references": [{ "path": "../a/tsconfig.build.json" }] }',
+    "packages/a/tsconfig.build.json": '{ "extends": 1 }' }), /tsconfig\.build\.json extends something other/);
   restart(root);
   const broken = change(root, { "package.json": "{bad" });
   assert.deepEqual([broken.mode, broken.testGlobs], ["all", []]);
@@ -452,4 +486,81 @@ test("the real tree: same workspace list and full test list as the root scripts"
   assert.deepEqual(result.workspaces, workspaceDirectories(REPO));
   const head = spawnSync("git", ["-C", REPO, "show", "HEAD:package.json"], { encoding: "utf8" });
   assert.deepEqual(result.testGlobs, testScriptEntries(JSON.parse(head.stdout).scripts.test));
+});
+
+test("an inherited root config and a longer chain still narrow", t => {
+  const root = scratch(t);
+  setUp(root, { "tsconfig.base.json": "{}", "packages/b/tsconfig.shared.json": "{}",
+    "packages/a/tsconfig.shared.json": '{ "extends": ["../../tsconfig.base", "../b/tsconfig.shared.json"] }',
+    "packages/d/tsconfig.json": '{ "extends": "../a/tsconfig.shared.json", "references": [{ "path": "../a" }] }' });
+  assert.deepEqual(selected(change(root, { "packages/c/src/index.ts": "export const c = 11;\n" })), ["c", "e"]);
+  git(root, "branch", "-f", "base", "HEAD");
+  // d reaches b only through the config that a's shared config extends.
+  assert.ok(selected(change(root, { "packages/b/tsconfig.shared.json": '{ "compilerOptions": {} }' })).includes("d"));
+});
+
+test("an import of a binding named type$ is a runtime edge", t => {
+  const root = scratch(t);
+  for (const name of ["type$", "type\u00e9", "type_"]) {
+    assert.ok(runtimeText("x.ts", "import " + name + ' from "@bark/c";\n').includes("@bark/c"), name);
+  }
+  setUp(root, { "packages/d/src/index.ts": 'import type$ from "@bark/c";\nexport const d = type$;\n' });
+  assert.deepEqual(selected(change(root, { "packages/c/src/index.ts": "export default 3;\n" })), ["c", "d", "e"]);
+});
+
+test("a project folder that imports cannot spell selects everything", t => {
+  const root = scratch(t);
+  const entries = [...ENTRIES, "packages/test_lib/dist/test/*.test.js"];
+  setUp(root, { "package.json": JSON.stringify({ scripts: { test: "node --test " + entries.join(" ") } }),
+    ...project("test_lib", [], "export const lib = 1;\n", "export {};\n"),
+    "packages/test_lib/package.json": JSON.stringify({ name: "@bark/test-lib" }),
+    "packages/d/test/d.test.ts": 'import "../../test_lib/src/index.mjs";\n' });
+  const result = change(root, { "packages/test_lib/src/index.ts": "export const lib = 2;\n" });
+  assert.deepEqual([result.mode, result.testGlobs], ["all", entries]);
+  assert.match(result.reason, /packages\/test_lib is not traceable/);
+});
+
+test("index flags that hide edits select everything for the checked-out head", t => {
+  const root = scratch(t);
+  change(root, { "packages/c/src/index.ts": "export const c = 4;\n" });
+  const head = git(root, "rev-parse", "HEAD");
+  for (const flag of ["assume-unchanged", "skip-worktree"]) {
+    git(root, "update-index", "--" + flag, "README.md");
+    write(root, { "README.md": "hidden " + flag + "\n" });
+    assert.equal(git(root, "status", "--porcelain"), "", "the edit is invisible to status");
+    assertAll(selectAffected({ root, base: "base" }), /index flag can hide edits to README\.md/);
+    // A subfolder as root still sees the whole index.
+    assertAll(selectAffected({ root: join(root, "packages"), base: "base" }), /index flag/);
+    assert.deepEqual(selected(selectAffected({ root, base: "base", head })), ["c", "e"]);
+    git(root, "update-index", "--no-" + flag, "README.md");
+    git(root, "checkout", "-q", "--", "README.md");
+  }
+});
+
+test("a subset is sorted whatever the root script order, across both workspace roots", t => {
+  const root = scratch(t);
+  const entries = [...ENTRIES, "apps/web/dist/test/*.test.js"].reverse();
+  setUp(root, { "package.json": JSON.stringify({ scripts: { test: "node --test " + entries.join(" ") } }),
+    "apps/web/package.json": JSON.stringify({ name: "@bark/web", dependencies: { "@bark/c": "0.1.0" } }),
+    "apps/web/tsconfig.json": "{}",
+    "apps/web/test/web.test.ts": 'import "@bark/c";\n' });
+  const result = change(root, { "packages/c/src/index.ts": "export const c = 12;\n" });
+  assert.equal(result.mode, "subset", result.reason);
+  assert.deepEqual(result.workspaces, ["apps/web", "packages/c", "packages/e"]);
+  assert.deepEqual(result.testGlobs, ["apps/web/dist/test/*.test.js", "packages/c/dist/test/*.test.js",
+    "packages/e/dist/test/*.test.js", "scripts/reader.synthetic.test.mjs"]);
+  // The full list is handed back as the root script writes it.
+  git(root, "branch", "-f", "base", "HEAD");
+  assert.deepEqual(change(root, { "README.md": "again\n" }).testGlobs, entries);
+});
+
+test("runner option values are never entries, and unknown shapes are refused", () => {
+  assert.deepEqual(testScriptEntries("node --test --test-name-pattern scripts/reader.synthetic.test.mjs a.js"), ["a.js"]);
+  assert.deepEqual(testScriptEntries("node scripts/with-tmpdir.mjs node --test --test-concurrency 4 --test-only a.js"), ["a.js"]);
+  for (const script of ["node --test --test-name-pattern", "node --test --test-name-pattern --test-only a.js",
+    "node --test --test-reporter= a.js", "node --test --import ./setup.mjs a.js", "node --test --watch a.js",
+    "node --test a.js --test-only", 'node --test --test-name-pattern "x b.mjs y" a.js', "node --test a.js # b.js",
+    "node --import ./setup.mjs --test a.js", "npx node --test a.js"]) {
+    assert.throws(() => testScriptEntries(script), script);
+  }
 });
