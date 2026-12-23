@@ -3,7 +3,6 @@ import { timingSafeEqual } from "node:crypto";
 import { test } from "node:test";
 import { detectTransactionVersion, encodeBase58 } from "@bark/solana";
 import {
-  MessageError,
   UnsupportedVersionError,
   assembleTransaction,
   compileMessage,
@@ -67,17 +66,22 @@ test("shared accounts keep their indices when two instructions reverse their ope
   ]);
 });
 
-// Shared accounts across instructions are intentional. These cases repeat an operand within one instruction.
-test("duplicate operands in one instruction raise MessageError", {
-  todo: "F6 identical metas merge at packages/txbuilder/src/message.ts:68",
-}, () => {
-  assert.throws(() => compile([meta(observer), meta(reader, true), meta(observer)]), MessageError);
+// Repeated operands share one key but keep each instruction position.
+test("duplicate operands reuse the observer index around a signer", () => {
+  const message = compile([meta(observer), meta(reader, true), meta(observer)]);
+  assert.deepEqual(message.keys, [payer, reader, program, observer]);
+  assert.deepEqual([...message.bytes.subarray(0, 4)], [2, 1, 2, 4]);
+  assert.deepEqual([...message.bytes.subarray(4 + 5 * 32)], [1, 2, 3, 3, 1, 3, 3, ...data]);
 });
 
-test("conflicting signer and write privileges raise MessageError", {
-  todo: "F6 conflicting metas combine privileges at packages/txbuilder/src/message.ts:68-69",
-}, () => {
-  assert.throws(() => compile([meta(writer, true), meta(writer, false, true)]), MessageError);
+test("repeated metas combine signer and write privileges in either order", () => {
+  const operands = [meta(writer, true), meta(writer, false, true)];
+  for (const keys of [operands, operands.slice().reverse()]) {
+    const message = compile(keys);
+    assert.deepEqual(message.keys, [payer, writer, program]);
+    assert.deepEqual([...message.bytes.subarray(0, 4)], [2, 0, 1, 3]);
+    assert.deepEqual([...message.bytes.subarray(4 + 4 * 32)], [1, 2, 2, 1, 1, 3, ...data]);
+  }
 });
 
 // The Solana reader exposes the decoded count through the message offset.
