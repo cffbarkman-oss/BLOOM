@@ -183,6 +183,8 @@ export function statementProblems(statement, report, reference = false) {
   if (!STATEMENTS.includes(words[0]) && !MUTATION.has(words[0])) {
     report(statement[0], "append-only migration must contain only these statements: " + STATEMENTS.join(", ").toUpperCase());
   }
+  // ALTER SYSTEM, ROLE or DATABASE could switch every deny trigger off.
+  if (words[0] === "alter" && words[1] !== "table") report(statement[0], "ALTER TABLE is the only ALTER statement that can be checked");
   if (words[0] === "create" && words[1] === "or") report(statement[1], "append-only migration must not contain CREATE OR REPLACE");
   for (const [index, token] of statement.entries()) {
     const word = words[index];

@@ -151,6 +151,8 @@ test("synthetic statements other than the known DDL are refused", () => {
     assert.deepEqual(problemsOf(TABLE + "\n" + sql), ["2: " + ONLY_DDL], sql);
   }
   expectAll([
+    ...["SYSTEM SET session_replication_role = 'replica'", "ROLE app SET session_replication_role TO 'replica'", "FUNCTION deny() STABLE", "\"table\" x"]
+      .map(rest => ["ALTER " + rest + ";", "1: ALTER TABLE is the only ALTER statement that can be checked"]),
     ["CREATE OR REPLACE VIEW v AS SELECT 1;", "1: " + never("CREATE OR REPLACE")],
     ["ALTER TABLE journal DISABLE TRIGGER ALL;", "1: " + never("ALTER ... DISABLE")],
     ["ALTER TABLE journal ENABLE REPLICA TRIGGER no_change;", "1: " + never("ALTER ... REPLICA")],
