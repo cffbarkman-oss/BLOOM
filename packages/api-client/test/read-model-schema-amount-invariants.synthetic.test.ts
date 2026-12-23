@@ -134,15 +134,18 @@ test("readModelError treats an undeclared state as unavailable", () => {
   for (const state of ["", "ready", "OBSERVED", "Empty", "partial ", "synthetic-new-state", "toString", "__proto__"]) {
     assert.equal(readModelError(viewOf(state, "not-established", {}))?.kind, "unavailable", JSON.stringify(state));
   }
-  // Only null means missing data, so a falsy recorded value is still data.
+  // Only null and undefined mean missing data. A falsy recorded value is still data.
   for (const data of [0, false, ""]) assert.equal(readModelError(viewOf("observed", "not-established", data)), null);
-  // Current behaviour: the helper relies on the wire schema for these two shapes.
-  // An absent data field or an undeclared freshness value raises no issue here.
-  assert.equal(readModelError(viewOf("observed", "not-established", undefined)), null);
-  assert.equal(readModelError(viewOf("observed", "synthetic-fresh", {})), null);
+  // The helper fails closed on these two shapes without relying on the wire schema.
+  for (const view of [viewOf("observed", "not-established", undefined), viewOf("observed", "synthetic-fresh", {})]) {
+    const issue = readModelError(view);
+    assert.ok(issue instanceof ReadModelError);
+    assert.equal(issue.kind, "unavailable");
+    assert.equal(issue.view, view);
+  }
 });
 
-test("the client refuses the view shapes that readModelError relies on the schema to stop", async () => {
+test("the client refuses undeclared view shapes before readModelError can see them", async () => {
   const operation = "GET /v1/views/r1/discovery";
   const input = { query: { mode: "demo", commitment: "confirmed" } } as const;
   const valid = viewOf("observed", "not-established", null);

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ApiClientError, BarkApiClient, paginateReadModel, parseBaseUnits, readModelContinuation, readModelError,
-  type Inputs, type R1Activity, type R1Claims, type R1Discovery } from "../src/index.js";
+import { ApiClientError, BarkApiClient, ReadModelError, paginateReadModel, parseBaseUnits, readModelContinuation, readModelError,
+  type Inputs, type R1Activity, type R1Claims, type R1Discovery, type ReadModelEnvelope, type ReadModelErrorKind } from "../src/index.js";
 
 const synthetic = { synthetic: true, origin: "http://synthetic.invalid" } as const;
 const fixture = <T>(name: string): T => JSON.parse(readFileSync(new URL(
@@ -77,6 +77,92 @@ test("read-model issue classification retains original evidence and never invent
   assert.equal(readModelError({ ...observed, state: "empty" }), null);
   assert.equal(readModelError({ ...observed, state: "partial", freshness: "stale" })?.kind, "stale");
   assert.equal(readModelError({ ...observed, data: null })?.kind, "unavailable");
+});
+
+/** The issue of each declared state for a view with data and without a stale marker. */
+const issueByState: Record<ReadModelEnvelope["state"], ReadModelErrorKind | null> = {
+  "loading": "unavailable",
+  "empty": null,
+  "partial": "partial",
+  "stale": "stale",
+  "blocked": "unavailable",
+  "error": "unavailable",
+  "frontier-pending": "unavailable",
+  "observed": null,
+};
+const envelopeStates = Object.keys(issueByState) as ReadModelEnvelope["state"][];
+/** Classifies any runtime value, as an untyped direct caller could. */
+function classify(value: unknown, label: string): ReadModelErrorKind | null {
+  const issue = readModelError(value as ReadModelEnvelope);
+  if (issue === null) return null;
+  assert.ok(issue instanceof ReadModelError, label);
+  assert.equal(issue.message, "Bark read model: " + issue.kind, label);
+  assert.equal(issue.view, value, label);
+  return issue.kind;
+}
+
+test("each valid envelope state keeps its classification with recorded data", () => {
+  const observed = discovery();
+  for (const state of envelopeStates) {
+    assert.equal(classify({ ...observed, state, freshness: "not-established" }, state), issueByState[state], state);
+    assert.equal(classify({ ...observed, state, freshness: "stale" }, state + " stale"), "stale", state);
+    assert.equal(classify({ ...observed, state, data: null }, state + " null"), state === "stale" ? "stale" : "unavailable", state);
+  }
+});
+
+test("every recorded view fixture keeps the classification of its state", () => {
+  let healthy = 0;
+  for (const release of ["r1", "r2"]) {
+    const root = new URL("../../../../docs/fixtures/" + release + "/", import.meta.url);
+    const names = readdirSync(root).filter(name => name.endsWith(".synthetic.json"));
+    assert.ok(names.length > 0, release);
+    for (const name of names) {
+      const view = JSON.parse(readFileSync(new URL(name, root), "utf8")) as ReadModelEnvelope;
+      const expected = view.data === null && view.state !== "stale" ? "unavailable" : issueByState[view.state];
+      assert.equal(classify(view, name), expected, name);
+      if (expected === null) healthy++;
+    }
+  }
+  // The stricter checks must leave some recorded views without an issue.
+  assert.ok(healthy > 0);
+});
+
+test("undefined or omitted data is missing evidence in every state", () => {
+  const observed = discovery();
+  const { data: _data, ...omitted } = observed;
+  assert.equal(Object.hasOwn(omitted, "data"), false);
+  for (const state of envelopeStates) {
+    const expected = state === "stale" ? "stale" : "unavailable";
+    for (const [label, view] of [["undefined", { ...observed, state, data: undefined }], ["omitted", { ...omitted, state }]] as const) {
+      assert.equal(classify(view, state + " " + label), expected, state + " " + label);
+      // A stale marker still says more than the missing data does.
+      assert.equal(classify({ ...view, freshness: "stale" }, state + " stale " + label), "stale", state + " " + label);
+    }
+  }
+});
+
+test("an undeclared or omitted freshness value never yields a healthy or partial view", () => {
+  const observed = discovery();
+  const { freshness: _freshness, ...omitted } = observed;
+  const undeclared: readonly unknown[] = ["expired", "unknown", "fresh", "", "Stale", "STALE", " stale", "stale ", "not-established ",
+    "Not-Established", "not_established", "toString", "__proto__", undefined, null, true, false, 0, 1, Number.NaN, 1n, {},
+    ["not-established"], ["stale"], new String("not-established"), new String("stale"), Symbol.for("not-established")];
+  for (const state of envelopeStates) {
+    const expected = state === "stale" ? "stale" : "unavailable";
+    assert.equal(classify({ ...omitted, state }, state + " omitted"), expected, state + " omitted");
+    for (const [index, freshness] of undeclared.entries()) {
+      const label = state + " undeclared freshness " + index;
+      assert.equal(classify({ ...observed, state, freshness }, label), expected, label);
+    }
+  }
+});
+
+test("an absent or shapeless view is unavailable instead of throwing", () => {
+  for (const [index, value] of [null, undefined, {}, [], Object.create(null) as unknown, "", "observed", 0, false,
+    { state: "observed" }, { state: "observed", freshness: "not-established" }, { state: "observed", data: {} },
+    { freshness: "not-established", data: {} }].entries()) {
+    assert.equal(classify(value, "value " + index), "unavailable", "value " + index);
+  }
 });
 
 test("discovery pagination keeps scoped filters and provenance on every page", async () => {
