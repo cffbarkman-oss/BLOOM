@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/simulate",
   "path": "packages/simulate",
-  "tests": 28,
+  "tests": 41,
   "readmeRow": "| [@bark/simulate](docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | @bark/solana |",
-  "indexRow": "| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 28 | @bark/solana | #19 |",
+  "indexRow": "| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 41 | @bark/solana | #19 |",
   "section": [
     "### @bark/simulate",
     "",

@@ -155,11 +155,11 @@ test("a pull request that edits an aggregate's generated part fails naming the f
   const index = script("index.mjs", ["--check"]);
   assert.notEqual(index.status, 0);
   assert.match(index.output, /docs\/package-index\.md is stale: this pull request changes a generated part/);
-  assert.match(index.output, /update docs\/registers\.d\/alerts\.json instead/);
+  assert.match(index.output, /refreshed nightly on main/);
   const counts = script("counts.mjs", ["--check"]);
   assert.notEqual(counts.status, 0);
   assert.match(counts.output, /README\.md has stale counts: this pull request changes a generated part/);
-  assert.match(counts.output, /docs\/registers\.d\/alerts\.json/);
+  assert.match(counts.output, /refreshed nightly on main/);
   restore();
 
   // A hand edit of the README package table on a branch that changed no fragment.
@@ -169,7 +169,7 @@ test("a pull request that edits an aggregate's generated part fails naming the f
   const hand = script("index.mjs", ["--check"]);
   assert.notEqual(hand.status, 0);
   assert.match(hand.output, /README\.md package table is stale: this pull request changes a generated part/);
-  assert.match(hand.output, /docs\/registers\.d\/<package directory>\.json/);
+  assert.match(hand.output, /refreshed nightly on main/);
   restore();
 
   // Prose outside the generated parts stays the pull request's to change.
@@ -193,7 +193,7 @@ test("a pure refresh pull request passes and a mixed one fails", () => {
   assert.equal(script("index.mjs", ["--mode=pr"], "stale-main").status, 0);
   const mixed = script("index.mjs", ["--check"], "stale-main");
   assert.notEqual(mixed.status, 0);
-  assert.match(mixed.output, /docs\/registers\.d\/api\.json/);
+  assert.match(mixed.output, /refreshed nightly on main/);
   restore();
 });
 
@@ -218,13 +218,21 @@ test("main mode catches a stale fragment, a missing fragment and a hand-edited a
   ];
   for (const [name, mutate, expected] of mutations) {
     mutate();
-    for (const mode of ["main", "pr"]) {
+    const modes = name.includes("hand-edited") ? ["main", "pr"] : ["main"];
+    for (const mode of modes) {
       const run = script("index.mjs", ["--check", "--mode=" + mode]);
       assert.notEqual(run.status, 0, name + " (" + mode + ") was not caught");
       assert.match(run.output, expected, name + " (" + mode + ")");
     }
     restore();
   }
+  // Zero-Waste: PR mode computes fragments in memory; adding a test without touching docs/registers.d/*.json passes.
+  gitOk("checkout", "-q", "-b", "pr-in-memory", "main");
+  addTest("api");
+  assert.equal(script("index.mjs", ["--check", "--mode=pr"]).status, 0, "PR --check must compute fragments in memory");
+  assert.equal(script("counts.mjs", ["--check", "--mode=pr"]).status, 0, "PR counts --check must pass without fragment commit");
+  restore();
+  gitOk("checkout", "-q", "main");
   const readme = readFileSync(join(root, "README.md"), "utf8");
   writeFileSync(join(root, "README.md"), readme.replace(/All (\d+) tests run offline/, (_, n) => "All " + (Number(n) + 1) + " tests run offline"));
   const counts = script("counts.mjs", ["--check", "--mode=main"]);
@@ -259,5 +267,57 @@ test("the mode follows the flag, the branch and the trunk", () => {
     assert.equal(registersMode({ root: bare, env: {} }), "main");
   } finally {
     rmSync(bare, { recursive: true, force: true });
+  }
+});
+
+
+test("push-to-main emits a non-failing registers-drift notice for package-derived aggregates only", () => {
+  gitOk("checkout", "-q", "main");
+  // Create a stale aggregate state on main by adding a test and updating only the fragment.
+  const testFile = addTest("api");
+  const fragOnly = script("index.mjs", ["--mode=pr"]);
+  assert.equal(fragOnly.status, 0, fragOnly.output);
+
+  const runWithEnv = (name, args, extraEnv) => {
+    const run = spawnSync(process.execPath, [join(SCRIPTS, name), ...args],
+      { cwd: root, env: { ...baseEnv(), ...extraEnv }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    return { status: run.status, output: (run.stdout ?? "") + (run.stderr ?? "") };
+  };
+
+  try {
+    const pushEnv = { GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" };
+    // Push to main: package-derived aggregate drift is a non-failing notice.
+    const idxPush = runWithEnv("index.mjs", ["--check"], pushEnv);
+    assert.equal(idxPush.status, 0, idxPush.output);
+    assert.match(idxPush.output, /registers-drift notice \(push to main\)/);
+    const cntPush = runWithEnv("counts.mjs", ["--check"], pushEnv);
+    assert.equal(cntPush.status, 0, cntPush.output);
+    assert.match(cntPush.output, /registers-drift notice \(push to main\)/);
+
+    // Strict gates stay hard-failing: explicit --mode=main, registers-refresh --check, schedule, workflow_dispatch.
+    assert.notEqual(runWithEnv("index.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("counts.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("registers-refresh.mjs", ["--check"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("index.mjs", ["--check"], { GITHUB_EVENT_NAME: "schedule", GITHUB_REF: "refs/heads/main" }).status, 0);
+    assert.notEqual(runWithEnv("counts.mjs", ["--check"], { GITHUB_EVENT_NAME: "schedule", GITHUB_REF: "refs/heads/main" }).status, 0);
+    assert.notEqual(runWithEnv("index.mjs", ["--check"], { GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main" }).status, 0);
+
+    // Non-package count drift still hard-fails even on push to main.
+    const mapPath = join(root, "docs/research/bark-map.md");
+    const origMap = readFileSync(mapPath, "utf8");
+    writeFileSync(mapPath, origMap.replace(/All (\d+) findings with the chapter/, (_, n) => "All " + (Number(n) + 1) + " findings with the chapter"));
+    const nonPkgFail = runWithEnv("counts.mjs", ["--check"], pushEnv);
+    assert.notEqual(nonPkgFail.status, 0, "non-package count drift must still fail on push to main");
+    writeFileSync(mapPath, origMap);
+
+    // Zero-Waste: fragment staleness on push to main emits a non-failing notice; strict main & registers-refresh --check still fail.
+    addTest("api");
+    const fragNotice = runWithEnv("index.mjs", ["--check"], pushEnv);
+    assert.equal(fragNotice.status, 0, "fragment drift on push to main must be notice-only: " + fragNotice.output);
+    assert.match(fragNotice.output, /registers-drift notice \(push to main\): docs\/registers\.d\/api\.json is stale/);
+    assert.notEqual(runWithEnv("index.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
+    assert.notEqual(runWithEnv("registers-refresh.mjs", ["--check"], pushEnv).status, 0);
+  } finally {
+    gitOk("checkout", "-q", "--", testFile, "docs/registers.d/api.json", "docs/research/bark-map.md");
   }
 });
