@@ -6,6 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { GATES, LIGHT_GATES, runChecks } from "./check-all.mjs";
 import {
   HEAVY_GATE_DOCS, HEAVY_READ_DOCS, LIGHT_EXCLUDED_PREFIXES, REQUIRED_BY_TIER, changedFiles, classify,
@@ -277,7 +278,7 @@ test("classifyRange: every argument list but the exact one is heavy, and git nev
   }
   assert.deepEqual(ran, []);
   assert.equal(classifyRange(["--base", "a", "--head", "b"], options).tier, "light");
-  assert.deepEqual(ran, [["diff", "--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none", "a...b", "--"]]);
+  assert.deepEqual(ran, [["--no-lazy-fetch", "-c", "protocol.allow=never", "diff", "--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none", "a...b", "--"]]);
 });
 
 test("a move between a heavy and a light folder is heavy both ways, also when Git is set to detect renames", () => {
@@ -317,6 +318,37 @@ test("Git settings cannot hide a heavy path from the list", () => {
     git("commit", "--quiet", "-m", "synthetic pointer move");
     assert.equal(cli(modules.root, ["--base", base, "--head", git("rev-parse", "HEAD")]), "heavy", "ignored submodule");
   } finally { modules.cleanup(); }
+});
+
+test("a partial clone with missing objects is heavy and fetches nothing", () => {
+  // The promisor remote is a local folder, so even the control fetch below stays on this machine.
+  const origin = repository({ "docs/foo.md": "light\n" });
+  const clones = mkdtempSync(join(tmpdir(), "bark-ci-tier-partial.synthetic."));
+  try {
+    const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" });
+    git(origin.root, "config", "uploadpack.allowFilter", "true");
+    git(origin.root, "config", "uploadpack.allowAnySHA1InWant", "true");
+    const clone = name => {
+      git(clones, "clone", "--quiet", "--no-checkout", "--filter=tree:0", pathToFileURL(origin.root).href, name);
+      // The clone itself allows the transport, so only the classifier's own options can stop the fetch.
+      git(join(clones, name), "config", "protocol.file.allow", "always");
+      return join(clones, name);
+    };
+    const missing = root => git(root, "rev-list", "--objects", "--all", "--missing=print").split("\n").filter(line => line.startsWith("?")).length;
+    const range = ["--base", origin.base, "--head", origin.head];
+    const partial = clone("partial");
+    const before = missing(partial);
+    assert.ok(before > 0, "the clone lacks objects");
+    assert.equal(cli(partial, range), "heavy");
+    assert.equal(missing(partial), before, "nothing was fetched");
+    // Control: plain Git fetches the trees by itself, and with them present the same range is light.
+    const control = clone("control");
+    assert.equal(git(control, "diff", "--name-only", origin.base + "..." + origin.head), "docs/foo.md\n");
+    assert.equal(cli(control, range), "light");
+  } finally {
+    rmSync(clones, { recursive: true, force: true });
+    origin.cleanup();
+  }
 });
 
 test("CI result: a job result GitHub never gives fails every tier, required or not", () => {

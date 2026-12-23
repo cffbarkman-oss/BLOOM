@@ -135,6 +135,11 @@ export function classify(files) {
 
 const REF = /^[0-9A-Za-z][0-9A-Za-z._/-]{0,199}$/u;
 
+/** In a partial clone Git downloads a missing object from the promisor remote on its own. Here a missing
+ * object must fail (heavy) instead. An option, not `GIT_NO_LAZY_FETCH`: a Git too old for it stops with
+ * an error, where it would ignore the variable and fetch. The protocol default is a second barrier. */
+const OFFLINE = Object.freeze(["--no-lazy-fetch", "-c", "protocol.allow=never"]);
+
 /** The changed files of `<base>...<head>`, NUL-separated so no name is quoted. Throws on any problem. */
 export function changedFiles(base, head, { git = (args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 }) } = {}) {
   for (const ref of [base, head]) {
@@ -142,7 +147,7 @@ export function changedFiles(base, head, { git = (args) => execFileSync("git", a
   }
   // `diff.relative` would drop every path outside the current folder, and a `.gitmodules`
   // entry with `ignore = all` would drop a moved submodule pointer.
-  const output = git(["diff", "--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none", base + "..." + head, "--"]);
+  const output = git([...OFFLINE, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none", base + "..." + head, "--"]);
   if (typeof output !== "string") throw new Error("git diff gave no text output");
   if (output === "") return [];
   if (!output.endsWith("\0")) throw new Error("git diff output is not NUL-terminated");
