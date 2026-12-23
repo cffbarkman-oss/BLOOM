@@ -1,10 +1,10 @@
 // Synthetic git repositories for scripts/affected.mjs: what a branch's changes select.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { workspaceDirectories } from "./counts.mjs";
 import { references, runtimeText, selectAffected, testScriptEntries } from "./affected.mjs";
@@ -201,9 +201,226 @@ test("the json output and the human line", t => {
   assert.equal(spawnSync(process.execPath, [SCRIPT, "--base"], { cwd: root }).status, 2);
 });
 
+// A scratch repository that is removed when the test ends.
+function scratch(t) {
+  const root = synthetic();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+// Starts a scratch repository over from its base commit.
+function restart(root) {
+  git(root, "checkout", "-q", "-f", "-B", "main", "base");
+}
+
+test("a bad, repeated or valueless flag exits 2 and prints no answer", t => {
+  const root = scratch(t);
+  change(root, { "packages/c/src/index.ts": "export const c = 4;\n" });
+  for (const args of [["--base"], ["--head"], ["--base", "--json"], ["--head", ""], ["--base", "base", "--base", "base"],
+    ["--base=base"], ["--nope"], ["extra"]]) {
+    const run = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: root, encoding: "utf8" });
+    assert.equal(run.status, 2, JSON.stringify(args) + " " + run.stdout);
+    assert.equal(run.stdout, "", JSON.stringify(args));
+    assert.match(run.stderr, /^usage: /);
+  }
+});
+
+test("a symlinked invocation still answers", t => {
+  const root = scratch(t);
+  const links = mkdtempSync(join(tmpdir(), "affected-link-"));
+  t.after(() => rmSync(links, { recursive: true, force: true }));
+  change(root, { "packages/c/src/index.ts": "export const c = 4;\n" });
+  symlinkSync(SCRIPT, join(links, "affected.mjs"));
+  const run = spawnSync(process.execPath, [join(links, "affected.mjs"), "--base", "base", "--json"], { cwd: root, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.notEqual(run.stdout, "", "a silent exit 0 reads as nothing to run");
+  assert.equal(JSON.parse(run.stdout).mode, "subset");
+});
+
+test("uncommitted and untracked files select everything for the checked-out head", t => {
+  const root = scratch(t);
+  change(root, { "packages/c/src/index.ts": "export const c = 4;\n" });
+  const head = git(root, "rev-parse", "HEAD");
+  for (const [path, text] of [["README.md", "edited\n"], ["packages/a/src/new.ts", "export {};\n"]]) {
+    write(root, { [path]: text });
+    assertAll(selectAffected({ root, base: "base" }), /uncommitted or untracked/);
+    assertAll(selectAffected({ root, base: "base", head: "@" }), /uncommitted or untracked/);
+    // Naming the commit asks about that commit alone.
+    assert.deepEqual(selected(selectAffected({ root, base: "base", head })), ["c", "e"]);
+    git(root, "stash", "push", "-q", "-u");
+    assert.deepEqual(selected(selectAffected({ root, base: "base" })), ["c", "e"]);
+  }
+});
+
+test("ambiguous revisions, unknown heads and unrelated histories select everything", t => {
+  const root = scratch(t);
+  change(root, { "packages/c/src/index.ts": "export const c = 4;\n" });
+  // Without a readable head there is no test list to report.
+  const unknown = selectAffected({ root, base: "base", head: "no-such-head" });
+  assert.deepEqual([unknown.mode, unknown.testGlobs], ["all", []]);
+  assert.match(unknown.reason, /head no-such-head not found/);
+  assertAll(selectAffected({ root, base: "-x" }), /base revision missing or invalid/);
+  git(root, "tag", "base", "base");
+  assertAll(selectAffected({ root, base: "base" }), /base base is ambiguous/);
+  git(root, "tag", "-d", "base");
+  git(root, "checkout", "-q", "--orphan", "lone");
+  git(root, "commit", "-q", "-m", "unrelated");
+  git(root, "checkout", "-q", "main");
+  assertAll(selectAffected({ root, base: "lone" }), /no merge base/);
+});
+
+test("a criss-cross history with two merge bases selects everything", t => {
+  const root = scratch(t);
+  git(root, "checkout", "-q", "-b", "left", "base");
+  change(root, { "packages/c/src/index.ts": "export const c = 8;\n" });
+  const left = git(root, "rev-parse", "HEAD");
+  git(root, "checkout", "-q", "-b", "right", "base");
+  change(root, { "packages/d/src/index.ts": "export const d = 8;\n" });
+  const right = git(root, "rev-parse", "HEAD");
+  git(root, "merge", "-q", "--no-ff", "-m", "right takes left", left);
+  git(root, "checkout", "-q", "left");
+  git(root, "merge", "-q", "--no-ff", "-m", "left takes right", right);
+  assertAll(selectAffected({ root, base: "right" }), /2 merge bases/);
+});
+
+test("a shallow clone selects everything", t => {
+  const root = scratch(t);
+  setUp(root, { "packages/d/src/index.ts": "export const d = 1;\n" });
+  change(root, { "packages/c/src/index.ts": "export const c = 9;\n" });
+  const clone = mkdtempSync(join(tmpdir(), "affected-shallow-"));
+  t.after(() => rmSync(clone, { recursive: true, force: true }));
+  git(tmpdir(), "clone", "-q", "--depth", "2", pathToFileURL(root).href, clone);
+  git(clone, "branch", "base", "HEAD~1");
+  assertAll(selectAffected({ root: clone, base: "base" }), /shallow repository/);
+});
+
+test("replace refs, diff settings and Git variables cannot hide a change", t => {
+  const root = scratch(t);
+  change(root, { "README.md": "changed\n", "packages/c/src/index.ts": "export const c = 4;\n" });
+  const real = git(root, "rev-parse", "HEAD");
+  git(root, "checkout", "-q", "-b", "decoy", "base");
+  change(root, { "packages/c/src/index.ts": "export const c = 4;\n" });
+  const decoy = git(root, "rev-parse", "HEAD");
+  git(root, "checkout", "-q", "main");
+  git(root, "replace", real, decoy);
+  assertAll(selectAffected({ root, base: "base" }), /outside every workspace: README\.md/);
+
+  // A root submodule, while Git is configured to ignore submodules.
+  restart(root);
+  write(root, { "packages/c/src/index.ts": "export const c = 5;\n" });
+  mkdirSync(join(root, "vendor/sub"), { recursive: true });
+  git(root, "add", "packages");
+  git(root, "update-index", "--add", "--cacheinfo", "160000," + git(root, "rev-parse", "base") + ",vendor/sub");
+  git(root, "commit", "-q", "-m", "submodule");
+  git(root, "config", "diff.ignoreSubmodules", "all");
+  assertAll(selectAffected({ root, base: "base" }), /outside every workspace: vendor\/sub/);
+
+  // As inside another repository's Git hook, where root alone must pick the history.
+  restart(root);
+  change(root, { "packages/c/src/index.ts": "export const c = 6;\n" });
+  const other = scratch(t);
+  const env = { ...process.env, GIT_DIR: join(other, ".git"), GIT_WORK_TREE: other };
+  const run = spawnSync(process.execPath, [SCRIPT, "--base", "base", "--json"], { cwd: root, encoding: "utf8", env });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(JSON.parse(run.stdout).mode, "subset", run.stdout);
+});
+
+test("a symlink among the scanned folders selects everything", t => {
+  const root = scratch(t);
+  symlinkSync("../../b/test/fixture.ts", join(root, "packages/d/test/link.ts"));
+  setUp(root, {});
+  // d reads b's fixture through the link, which no text in d names.
+  assertAll(change(root, { "packages/b/test/fixture.ts": "export const fixture = 9;\n" }), /symlink or submodule.*link\.ts/);
+});
+
+test("a raw NUL byte in a source file does not hide its imports", t => {
+  const root = scratch(t);
+  setUp(root, { "packages/d/test/d.test.ts": 'export const separator = "\0";\nimport "@bark/c";\n' });
+  assert.deepEqual(selected(change(root, { "packages/c/src/index.ts": "export const c = 10;\n" })), ["c", "d", "e"]);
+});
+
+test("a tsconfig inherited from another project is an edge", t => {
+  const root = scratch(t);
+  setUp(root, { "packages/b/tsconfig.shared.json": "{}",
+    "packages/d/tsconfig.json": JSON.stringify({ extends: "../b/tsconfig.shared.json", references: [{ path: "../a" }] }) });
+  assert.deepEqual(selected(change(root, { "packages/b/tsconfig.shared.json": '{ "compilerOptions": {} }' })), ["b", "c", "d", "e"]);
+});
+
+test("a renamed or untraceable package name selects everything", t => {
+  const root = scratch(t);
+  // c still imports @bark/b, which no project has any more.
+  const renamed = JSON.stringify({ name: "@bark/z", dependencies: { "@bark/a": "0.1.0" } });
+  assertAll(change(root, { "packages/b/package.json": renamed }), /packages\/b\/package\.json changed its name/);
+  restart(root);
+  setUp(root, { "packages/b/package.json": JSON.stringify({ name: "plain-b" }), "packages/c/src/index.ts": 'import "plain-b";\n' });
+  assertAll(change(root, { "packages/b/src/index.ts": "export const b = 9;\n" }), /plain-b is not a traceable/);
+});
+
+test("a manifest or tsconfig that is unreadable or misshapen selects everything", t => {
+  const root = scratch(t);
+  const manifest = fields => JSON.stringify({ name: "@bark/d", ...fields });
+  for (const [file, text, reason] of [
+    ["package.json", "{bad", /not valid JSON/],
+    ["package.json", "null", /not a JSON object/],
+    ["package.json", "[]", /not a JSON object/],
+    ["package.json", manifest({ dependencies: [] }), /dependencies is not a name-to-range object/],
+    ["package.json", manifest({ devDependencies: { "@bark/a": 1 } }), /devDependencies is not/],
+    ["package.json", "{}", /has no name/],
+    ["package.json", JSON.stringify({ name: "@bark/a" }), /two projects named @bark\/a/],
+    ["tsconfig.json", "{bad", /not valid JSON/],
+    ["tsconfig.json", "5", /not a JSON object/],
+    ["tsconfig.json", "[]", /not a JSON object/],
+    ["tsconfig.json", '{ "references": {} }', /references is not a list/],
+    ["tsconfig.json", '{ "references": [{}] }', /reference without a path/],
+    ["tsconfig.json", '{ "references": [null] }', /reference without a path/],
+  ]) {
+    restart(root);
+    assertAll(change(root, { ["packages/d/" + file]: text }), reason);
+  }
+  restart(root);
+  const broken = change(root, { "package.json": "{bad" });
+  assert.deepEqual([broken.mode, broken.testGlobs], ["all", []]);
+  assert.match(broken.reason, /root package\.json is not valid JSON/);
+});
+
+test("a change that reaches no test entry selects everything, never an empty list", t => {
+  const root = scratch(t);
+  // f has no root test entry and nothing depends on it; e stops walking the packages.
+  setUp(root, { "packages/e/test/e.test.ts": "export {};\n", ...project("f", [], "export const f = 1;\n", "export {};\n") });
+  assertAll(change(root, { "packages/f/src/index.ts": "export const f = 2;\n" }), /reaches no test entry \(changed: packages\/f\)/);
+});
+
+test("a project nested in another cannot drop its own entry", t => {
+  const root = scratch(t);
+  const entries = [...ENTRIES, "packages/a/examples/dist/test/*.test.js"];
+  setUp(root, { "package.json": JSON.stringify({ scripts: { test: "node --test --test-reporter=tap " + entries.join(" ") } }),
+    "packages/a/examples/package.json": JSON.stringify({ name: "@bark/examples" }),
+    "packages/a/examples/test/x.test.ts": 'import "@bark/b";\n' });
+  const result = change(root, { "packages/b/src/index.ts": "export const b = 9;\n" });
+  assert.equal(result.mode, "all");
+  assert.match(result.reason, /packages\/a\/examples is nested/);
+  assert.deepEqual(result.testGlobs, entries);
+});
+
+test("package and script cycles select every dependent deterministically", t => {
+  const root = scratch(t);
+  setUp(root, { "packages/a/src/index.ts": 'import "@bark/c";\nexport const a = 1;\n',
+    "scripts/reader.synthetic.test.mjs": 'import "./one.mjs";\n',
+    "scripts/one.mjs": 'import "./two.mjs";\n',
+    "scripts/two.mjs": 'import "./one.mjs";\nimport "../packages/d/dist/src/index.js";\n' });
+  const first = change(root, { "packages/b/src/index.ts": 'import { a } from "@bark/a";\nexport const b = a + 3;\n' });
+  assert.deepEqual(selected(first), ["a", "b", "c", "e"]);
+  assert.deepEqual(selectAffected({ root, base: "base" }), first);
+  git(root, "branch", "-f", "base", "HEAD");
+  // Only the script cycle reaches d, so it carries the root script test along.
+  const scripts = change(root, { "packages/d/src/index.ts": "export const d = 3;\n" });
+  assert.deepEqual(scripts.testGlobs, ["packages/d/dist/test/*.test.js", "packages/e/dist/test/*.test.js", "scripts/reader.synthetic.test.mjs"]);
+});
+
 test("only a plain test-runner command can be narrowed", () => {
   assert.deepEqual(testScriptEntries("node --test --test-reporter=tap a/*.js b.mjs"), ["a/*.js", "b.mjs"]);
-  for (const script of ["node --test --test-reporter=tap a.js && rm -rf x", "node a.js", "node --test --test-reporter=tap", undefined]) {
+  for (const script of ["node --test --test-reporter=tap a.js && rm -rf x", "node a.js", "node --test --test-reporter=tap", undefined,
+    "node --test --test-reporter=tap a.js\nrm b"]) {
     assert.throws(() => testScriptEntries(script));
   }
 });
@@ -211,6 +428,14 @@ test("only a plain test-runner command can be narrowed", () => {
 test("text rules: type-only imports, comments, dynamic workspace reads", () => {
   assert.equal(runtimeText("x.ts", 'import type { A } from "@bark/a";\nexport type { B } from "@bark/b";\n').includes("@bark"), false);
   assert.ok(runtimeText("x.ts", 'import { type A, a } from "@bark/a";\n').includes("@bark/a"));
+  for (const kept of ['import type from "@bark/a";\n', 'import type, { a } from "@bark/a";\n',
+    'export type X = number\nexport * from "@bark/a"\n', 'export type Y = { a: 1 }\nimport { a } from "@bark/a"\n']) {
+    assert.ok(runtimeText("x.ts", kept).includes("@bark/a"), kept);
+  }
+  for (const erased of ['import type A from "@bark/a";\n', 'import type * as A from "@bark/a";\n', 'import type{ A }from"@bark/a";\n',
+    'import type {\n  A,\n} from "@bark/a";\n', 'export type * from "@bark/a";\n', 'export type * as A from "@bark/a";\n']) {
+    assert.equal(runtimeText("x.ts", erased).includes("@bark"), false, erased);
+  }
   assert.ok(runtimeText("x.mjs", 'const s = "// not a comment @bark/a";\n').includes("@bark/a"));
   const ctx = { projects: ["packages/a", "packages/ab"], scripts: [], isProject: { "packages/a": true, "packages/ab": true }, isScript: {},
     byName: { "@bark/a": "packages/a", "@bark/ab": "packages/ab" }, names: ["@bark/a", "@bark/ab"], testFiles: {}, stems: {} };
