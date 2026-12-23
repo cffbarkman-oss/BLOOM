@@ -604,10 +604,10 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_REF` | `scripts/counts.mjs:77` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
 | `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:272` |
-| `GIT_DIR` | `scripts/affected.synthetic.test.mjs:322` |
+| `GIT_DIR` | `scripts/affected.synthetic.test.mjs:333` |
 | `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs:272` |
 | `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:272`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:14` |
-| `GIT_WORK_TREE` | `scripts/affected.synthetic.test.mjs:322` |
+| `GIT_WORK_TREE` | `scripts/affected.synthetic.test.mjs:333` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
