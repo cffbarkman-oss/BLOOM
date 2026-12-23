@@ -187,9 +187,55 @@ test("identity description cannot bypass the content restriction", () => {
   for (const [name, symbol] of [
     ["Synthetic Project", "TEST"], ["Проект", "ПР"], ["مشروع", "م"], ["प्रोजेक्ट", "प्र"],
     ["プロジェクト", "プロ"], ["โครงการ", "ก"], ["Synthetic 😀", "SYN"],
+    // Visible neighbours of the refused fillers stay allowed.
+    ["비트코인", "비트"], ["\u1112\u1161\u11ab", "\u115e\u1161"], ["ﾋﾞｯﾄ", "\uffa1"], ["⠃⠁⠗⠅", "\u2801"],
+    ["គម្រោង", "គម"], ["ᠮᠣᠩᠭᠣᠯ", "ᠮᠣ"], ["柴犬 币", "柴犬"], ["Cafe\u0301 Ünï", "CAFÉ"], ["O'Bark & Co. 100% v2.0", "$B-1_x"],
   ]) {
     assert.deepEqual(validateProjectConfig({ ...config, identity: { ...config.identity, name, symbol } }), []);
   }
+
+  const refusal = "invisible and bidirectional control characters are not allowed";
+  // Soft hyphen, grapheme joiner, Hangul fillers, Khmer vowels, Mongolian separator, blank Braille cell, tags.
+  for (const hidden of [
+    "\u00ad", "\u034f", "\u115f", "\u1160", "\u17b4", "\u180e", "\u2800", "\u3164", "\uffa0",
+    "\u{e0001}", "\u{e0020}", "\u{e0041}", "\u{e007f}",
+  ]) {
+    // A lone filler is a blank name that still has a nonzero length.
+    for (const text of [hidden, hidden + "BONK", "BO" + hidden + "NK", "BONK" + hidden]) {
+      for (const field of ["name", "symbol"] as const) {
+        assert.deepEqual(validateProjectConfig({ ...config, identity: { ...config.identity, [field]: text } }),
+          [{ path: "identity." + field, message: refusal }], JSON.stringify(text));
+      }
+    }
+  }
+
+  // The complete refused set, written out so a pattern or engine change fails here.
+  // Source: Unicode Default_Ignorable_Code_Point, plus control characters and U+2800.
+  const refused: readonly (readonly [number, number])[] = [
+    [0x0, 0x1f], [0x7f, 0x9f], [0xad, 0xad], [0x34f, 0x34f], [0x61c, 0x61c], [0x115f, 0x1160], [0x17b4, 0x17b5],
+    [0x180b, 0x180f], [0x200b, 0x200f], [0x202a, 0x202e], [0x2060, 0x206f], [0x2800, 0x2800], [0x3164, 0x3164],
+    [0xfe00, 0xfe0f], [0xfeff, 0xfeff], [0xffa0, 0xffa0], [0xfff0, 0xfff8], [0x1bca0, 0x1bca3], [0x1d173, 0x1d17a],
+    [0xe0000, 0xe0fff],
+  ];
+  let next = 0;
+  for (const [first, last] of [...refused, [0x110000, 0x110000]] as const) {
+    // Everything between two refused ranges is accepted, apart from markup brackets and lone surrogates.
+    while (next < first) {
+      let shown = "x";
+      for (const end = Math.min(next + 4096, first); next < end; next++) {
+        if (next !== 0x3c && next !== 0x3e && (next < 0xd800 || next > 0xdfff)) shown += String.fromCodePoint(next);
+      }
+      assert.deepEqual(validateProjectConfig({ ...config, identity: { ...config.identity, name: shown, symbol: shown } }), [],
+        "refused before U+" + next.toString(16));
+    }
+    for (; next <= last && next < 0x110000; next++) {
+      const text = "BO" + String.fromCodePoint(next) + "NK";
+      const paths = validateProjectConfig({ ...config, identity: { ...config.identity, name: text, symbol: text } })
+        .filter(issue => issue.message === refusal).map(issue => issue.path);
+      assert.deepEqual(paths, ["identity.name", "identity.symbol"], "accepted U+" + next.toString(16));
+    }
+  }
+  assert.equal(next, 0x110000);
 });
 
 test("fixed supply must be positive and bigint in base units", () => {

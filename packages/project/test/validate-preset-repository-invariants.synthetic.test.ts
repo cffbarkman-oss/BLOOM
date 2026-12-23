@@ -190,13 +190,13 @@ test("identity refuses zero-width and direction controls in name and symbol only
   }
 });
 
-test("current behaviour: some invisible characters still pass identity checks", () => {
-  // Spoofing gap: these invisible or layout code points are accepted today.
+test("identity refuses formerly accepted invisible characters in name and symbol", () => {
   const base = quick();
-  for (const code of [0x00ad, 0x034f, 0x115f, 0x3164, 0xffa0, 0x206a, 0xe0041, 0xe007f, 0x0085, 0x000a, 0x0009]) {
+  for (const code of [0x00ad, 0x034f, 0x115f, 0x1160, 0x2800, 0x3164, 0xffa0, 0x206a, 0xe0041, 0xe007f,
+    0x0085, 0x000a, 0x0009]) {
     const value = "BON" + String.fromCodePoint(code) + "K";
-    assert.deepEqual(issuesOf({ ...base, identity: { ...base.identity, name: value, symbol: value } }), [],
-      code.toString(16));
+    assert.deepEqual(issuesOf({ ...base, identity: { name: value, symbol: value, description: value } }),
+      ["identity.name | " + INVISIBLE, "identity.symbol | " + INVISIBLE], code.toString(16));
   }
 });
 
