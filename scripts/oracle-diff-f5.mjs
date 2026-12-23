@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Offline synthetic report extension. Disagreement is triage, not authority.
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { buildReport, updateReport } from "./oracle-diff.mjs";
 import { allocatePeriod, replayHistory } from "../docs/oracles/staged/dist/src/f5-ledger.js";
 import { f5PeriodVectors } from "../docs/oracles/staged/dist/src/f5-vectors.synthetic.js";
@@ -29,6 +30,15 @@ async function main() {
   console.log("F5 synthetic oracle differences: " + (rows.length - disagreements) +
     " agree, " + disagreements + " disagree (report only)");
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Node resolves symlinks for import.meta.url but not for argv[1]. Compare real paths,
+// or a symlinked run would exit 0 without checking its arguments, profile or report.
+function invokedDirectly() {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false; // No script argument, or one which is not a file.
+  }
+}
+if (invokedDirectly()) {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
