@@ -8,15 +8,17 @@
  * 2. `allocation`: the unit-resolved params carry that record's whole-token allocation, at exactly
  *    10^tokenDecimals base units per whole token.
  * 3. `price-order`, `antisymmetry` and `transitivity`: the comparator (`compareRationals` unless
- *    another is under test) puts the opening price, the exact mean price and the terminal price in
- *    strict order, and every answer it gives on them agrees with the exact cross-products.
+ *    another is under test) puts a positive opening price, the exact mean price and the terminal price
+ *    in strict order, and every answer it gives on them agrees with the exact cross-products.
  * 4. `harness`: `runCurveProperties` passes for the engine.
  *
- * A refused record leaves every later check `not-run`, and only an all-pass case passes, so missing,
- * refused or pending evidence never reads as a pass. Nothing here solves a curve, rounds, converts a
- * quote asset or composes a fee. A pass is evidence about one synthetic engine and one case list only;
+ * A refused record or unreadable params leave every later check `not-run`, and only an all-pass case
+ * passes, so missing, refused or pending evidence never reads as a pass. A pending harness result is
+ * searched for a violation behind it first; see `hiddenViolation`. Nothing here solves a curve, rounds,
+ * converts a quote asset or composes a fee. A pass is evidence about one synthetic engine and one case list only;
  * it is not an economic, provider or real-funds approval.
  */
+import fc from "fast-check";
 import { isFrontierPending } from "@bark/frontier";
 import { parseConfigurationA } from "./config.js";
 import type { ConfigurationA } from "./config.js";
@@ -26,7 +28,7 @@ import type { CurveParams, ExactRational } from "./types.js";
 
 /** One synthetic case: a raw planning record and the unit-resolved parameters derived from it. */
 export interface CurvePropertyCase {
-  /** Unique, non-empty label. The report keeps input order. */
+  /** Unique label that is not blank. The report keeps input order. */
   readonly id: string;
   /** Raw Configuration A record (whole tokens), checked by `parseConfigurationA`. */
   readonly configuration: unknown;
@@ -103,7 +105,7 @@ export interface CurvePropertyReport {
   /** `pass` only for a nonempty case list in which every check of every single case passed. */
   readonly verdict: "pass" | "fail";
   readonly cases: readonly CurveCaseReport[];
-  /** Number of checks with each status, over all cases. */
+  /** Number of checks with each status, over all cases. The four numbers sum to six per case. */
   readonly counts: Readonly<Record<CurveCheckStatus, number>>;
 }
 
@@ -116,9 +118,20 @@ function result(name: CurveCheckName, status: CurveCheckStatus, detail: string,
   return Object.freeze({ name, status, detail, witnesses: Object.freeze(witnesses.map(w => Object.freeze(w))) });
 }
 
+const unreadableError = "an unreadable error was thrown";
+
+/** Never throws and never returns an empty text. */
 function describe(error: unknown): string {
-  return error instanceof Error ? error.name + ": " + error.message
-    : typeof error === "string" ? error : "a non-Error value was thrown";
+  try {
+    return error instanceof Error ? error.name + ": " + error.message
+      : typeof error === "string" && error !== "" ? error : "a non-Error value was thrown";
+  } catch {
+    return unreadableError;
+  }
+}
+
+function notRun(names: readonly CurveCheckName[], detail: string): readonly CurveCheck[] {
+  return names.map(name => result(name, "not-run", detail));
 }
 
 /**
@@ -183,6 +196,10 @@ function agrees(witness: ComparisonWitness): boolean {
 
 const disagreement = "the comparator disagrees with the exact cross-products";
 
+function isOrder(answer: unknown): answer is -1 | 0 | 1 {
+  return answer === -1 || answer === 0 || answer === 1;
+}
+
 function ordering(openingValue: unknown, terminalValue: unknown, compare: RationalComparator): readonly CurveCheck[] {
   try {
     // The reference comparator refuses malformed operands (zero denominators included) before any
@@ -191,8 +208,7 @@ function ordering(openingValue: unknown, terminalValue: unknown, compare: Ration
   } catch (error) {
     return [
       result("price-order", "fail", describe(error)),
-      result("antisymmetry", "not-run", "price rationals refused"),
-      result("transitivity", "not-run", "price rationals refused"),
+      ...notRun(["antisymmetry", "transitivity"], "price rationals refused"),
     ];
   }
   const opening = openingValue as ExactRational;
@@ -205,21 +221,30 @@ function ordering(openingValue: unknown, terminalValue: unknown, compare: Ration
   const rationals = points.map(([point, value]): RationalWitness =>
     ({ kind: "rational", point, numerator: value.numerator, denominator: value.denominator }));
 
-  // matrix[3 * i + j] compares point i with point j, the diagonal included.
-  let matrix: readonly ComparisonWitness[];
+  const refuseAnswers = (detail: string): readonly CurveCheck[] => [
+    result("price-order", "fail", detail, rationals),
+    result("antisymmetry", "fail", detail),
+    result("transitivity", "fail", detail),
+  ];
+  // Index 3 * i + j of answers and matrix compares point i with point j, the diagonal included.
+  let answers: readonly unknown[];
   try {
-    matrix = points.flatMap(([left, l]) => points.map(([right, r]): ComparisonWitness => ({
-      kind: "comparison", left, right, order: compare(l, r),
-      leftProduct: l.numerator * r.denominator, rightProduct: r.numerator * l.denominator,
-    })));
+    answers = points.flatMap(([, l]) => points.map(([, r]): unknown => compare(l, r)));
   } catch (error) {
-    const detail = "the comparator threw: " + describe(error);
-    return [result("price-order", "fail", detail, rationals),
-      result("antisymmetry", "fail", detail), result("transitivity", "fail", detail)];
+    return refuseAnswers("the comparator threw: " + describe(error));
   }
+  // Without this, an answer such as 2 or "1" is no `i ≤ j` premise, so transitivity would hold vacuously.
+  if (!answers.every(isOrder)) return refuseAnswers("the comparator gave an answer other than -1, 0 or 1");
+  // -0 also counts as "equal"; the witnesses record it as 0.
+  const orders = answers.map(order => order === 0 ? 0 : order);
+  const matrix = points.flatMap(([left, l], i) => points.map(([right, r], j): ComparisonWitness => ({
+    kind: "comparison", left, right, order: orders[3 * i + j],
+    leftProduct: l.numerator * r.denominator, rightProduct: r.numerator * l.denominator,
+  })));
   const at = (i: number, j: number) => matrix[3 * i + j];
   const firstOrder = at(0, 2);
   const priceOrder = !agrees(firstOrder) ? result("price-order", "fail", disagreement, [...rationals, firstOrder])
+    : opening.numerator === 0n ? result("price-order", "fail", "opening price is zero", [...rationals, firstOrder])
     : firstOrder.order !== -1 ? result("price-order", "fail", "terminal price does not exceed opening price", [...rationals, firstOrder])
     : result("price-order", "pass", "", [...rationals, firstOrder]);
 
@@ -254,40 +279,102 @@ function ordering(openingValue: unknown, terminalValue: unknown, compare: Ration
   return [priceOrder, antisymmetry, transitivity];
 }
 
+/** fast-check reports a counterexample in this form and keeps the failed assertion as `cause`. */
+function isCounterexample(error: unknown): error is Error {
+  return error instanceof Error && error.message.startsWith("Property failed after ");
+}
+
+/** The root cause comes first. For a counterexample, the second part carries its seed and path. */
+function violation(error: unknown, note = ""): CurveCheck {
+  const origin: unknown = error instanceof Error && error.cause !== undefined ? error.cause : error;
+  return result("harness", "fail", describe(origin) + (origin === error ? "" : "\n" + (error as Error).message) + note);
+}
+
+/** The same engine, but fast-check skips every run in which a call throws frontier-pending. */
+function skippingPending(engine: CurveEngineUnderTest): CurveEngineUnderTest {
+  return new Proxy({} as CurveEngineUnderTest, {
+    get(_target, name) {
+      const method: unknown = Reflect.get(engine, name);
+      if (typeof method !== "function") return method;
+      return (...inputs: unknown[]): unknown => {
+        try {
+          return Reflect.apply(method, engine, inputs);
+        } catch (error) {
+          if (isFrontierPending(error)) fc.pre(false);
+          throw error;
+        }
+      };
+    },
+  });
+}
+
+/**
+ * While shrinking, fast-check moves to any smaller input that throws. In a partly implemented engine,
+ * a pending call can therefore replace the violation that was found first. Repeat the same seed with
+ * pending runs skipped: a counterexample that is left is a real failure. Any other outcome, too many
+ * skipped runs included, has found no violation and leaves the check pending.
+ */
+function hiddenViolation(engine: CurveEngineUnderTest, params: CurveParams, seed: number): CurveCheck | undefined {
+  try {
+    runCurveProperties(skippingPending(engine), params, seed);
+  } catch (error) {
+    if (isCounterexample(error)) return violation(error, "\nFound with frontier-pending runs skipped.");
+  }
+  return undefined;
+}
+
+/**
+ * Pending only when an engine call threw the shared pending error itself, directly or inside a
+ * counterexample. An engine error that only names a pending error as its cause is a plain failure.
+ */
+function harnessFailure(engine: CurveEngineUnderTest, params: CurveParams, seed: number, error: unknown): CurveCheck {
+  const counterexample = isCounterexample(error);
+  const origin: unknown = counterexample ? error.cause : error;
+  if (!isFrontierPending(origin)) return violation(error);
+  return (counterexample ? hiddenViolation(engine, params, seed) : undefined) ??
+    result("harness", "frontier-pending", (origin.item ?? "owner decision") + " pending at " + origin.site +
+      (origin.question === undefined ? "" : " (" + origin.question + ")"));
+}
+
 function harness(engine: CurveEngineUnderTest, params: CurveParams, seed: number): CurveCheck {
   try {
     runCurveProperties(engine, params, seed);
-    return result("harness", "pass", "");
   } catch (error) {
-    // fast-check keeps the failed assertion as `cause`; its own message carries seed and counterexample.
-    const origin: unknown = error instanceof Error && error.cause !== undefined ? error.cause : error;
-    if (isFrontierPending(origin)) {
-      return result("harness", "frontier-pending", (origin.item ?? "owner decision") + " pending at " + origin.site +
-        (origin.question === undefined ? "" : " (" + origin.question + ")"));
+    try {
+      return harnessFailure(engine, params, seed, error);
+    } catch {
+      // The fields of a thrown value can themselves throw; that is still a failure of this check.
+      return result("harness", "fail", unreadableError);
     }
-    return result("harness", "fail", describe(origin) + (origin === error ? "" : "\n" + (error as Error).message));
   }
+  return result("harness", "pass", "");
+}
+
+function caseChecks(
+  engine: CurveEngineUnderTest, input: CurvePropertyCase, seed: number, compare: RationalComparator,
+): readonly CurveCheck[] {
+  let record: ConfigurationA;
+  try {
+    record = parseConfigurationA(input.configuration);
+  } catch (error) {
+    return [result("configuration", "fail", describe(error)), ...notRun(afterConfiguration, "configuration refused")];
+  }
+  const accepted = result("configuration", "pass", "");
+  let params: CurveParams;
+  try {
+    params = paramsSnapshot(input.params);
+  } catch (error) {
+    return [accepted, result("allocation", "fail", "unreadable params: " + describe(error)),
+      ...notRun(afterConfiguration.slice(1), "params refused")];
+  }
+  return [accepted, allocation(record, params),
+    ...ordering(params.openingPrice, params.terminalPrice, compare), harness(engine, params, seed)];
 }
 
 function summarizeCase(
   engine: CurveEngineUnderTest, input: CurvePropertyCase, seed: number, compare: RationalComparator,
 ): CurveCaseReport {
-  let record: ConfigurationA | undefined;
-  let refusal = "";
-  try {
-    record = parseConfigurationA(input.configuration);
-  } catch (error) {
-    refusal = describe(error);
-  }
-  let checks: readonly CurveCheck[];
-  if (record === undefined) {
-    checks = [result("configuration", "fail", refusal),
-      ...afterConfiguration.map(name => result(name, "not-run", "configuration refused"))];
-  } else {
-    const params = paramsSnapshot(input.params);
-    checks = [result("configuration", "pass", ""), allocation(record, params),
-      ...ordering(params.openingPrice, params.terminalPrice, compare), harness(engine, params, seed)];
-  }
+  const checks = caseChecks(engine, input, seed, compare);
   return Object.freeze({
     id: input.id,
     verdict: checks.every(check => check.status === "pass") ? "pass" : "fail",
@@ -295,24 +382,33 @@ function summarizeCase(
   });
 }
 
+/** Reads each case field once. */
+function readCase(entry: unknown): CurvePropertyCase {
+  if (entry === null || typeof entry !== "object") throw new RangeError("expected curve property case objects");
+  let id: unknown, configuration: unknown, params: unknown;
+  try {
+    ({ id, configuration, params } = entry as Record<keyof CurvePropertyCase, unknown>);
+  } catch (error) {
+    throw new RangeError("expected readable curve property case fields", { cause: error });
+  }
+  if (typeof id !== "string" || id.trim().length === 0) throw new RangeError("expected a non-empty case id");
+  return { id, configuration, params: params as CurveParams };
+}
+
 /**
  * Check each case in input order and aggregate a deterministic, frozen pass/fail report.
  * `compare` is the comparator under test in the three ordering checks; the harness always uses
  * `compareRationals`. Throws RangeError, before the engine is called, for a non-array list, a
- * non-object case, or an empty or duplicate id. Every other problem becomes a failed check.
+ * non-object case, a case field that cannot be read, or a blank or duplicate id. Every other problem
+ * becomes a failed check, so one bad case never costs the others their evidence.
  */
 export function summarizeCurveProperties(
   engine: CurveEngineUnderTest, cases: readonly CurvePropertyCase[], seed: number,
   compare: RationalComparator = compareRationals,
 ): CurvePropertyReport {
   if (!Array.isArray(cases)) throw new RangeError("expected an array of curve property cases");
-  // Array.from visits holes too, and each case field is read once.
-  const inputs = Array.from(cases as readonly unknown[], (entry): CurvePropertyCase => {
-    if (entry === null || typeof entry !== "object") throw new RangeError("expected curve property case objects");
-    const { id, configuration, params } = entry as Record<keyof CurvePropertyCase, unknown>;
-    if (typeof id !== "string" || id.length === 0) throw new RangeError("expected a non-empty case id");
-    return { id, configuration, params: params as CurveParams };
-  });
+  // Reading by index visits holes too, and a list's own iterator cannot leave out a failing case.
+  const inputs = Array.from({ length: cases.length }, (_, at) => readCase((cases as readonly unknown[])[at]));
   const ids = inputs.map(input => input.id);
   const repeated = ids.find((id, at) => ids.indexOf(id) !== at);
   if (repeated !== undefined) throw new RangeError("duplicate case id: " + repeated);
