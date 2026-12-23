@@ -467,6 +467,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
 - [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs)
 - [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs)
+- [scripts/runner-preflight.synthetic.test.mjs](../../scripts/runner-preflight.synthetic.test.mjs)
 - [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs)
 - [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs)
 - [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs)
