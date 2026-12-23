@@ -26,9 +26,18 @@ export class ReadModelError<T extends ReadModelEnvelope = ReadModelEnvelope> ext
   }
 }
 
+/** The presentation issue of a view, or null for none.
+ * `BarkApiClient` validates every response against the wire schema, but a
+ * direct caller can pass any runtime value. So an absent view, absent data or
+ * an undeclared freshness or state is "unavailable", never healthy. A stale
+ * marker outranks missing evidence, which outranks "partial". */
 export function readModelError<T extends ReadModelEnvelope>(view: T): ReadModelError<T> | null {
+  if (view === null || view === undefined) return new ReadModelError("unavailable", view);
   if (view.freshness === "stale" || view.state === "stale") return new ReadModelError("stale", view);
-  if (view.data === null) return new ReadModelError("unavailable", view);
+  if (view.data === null || view.data === undefined) return new ReadModelError("unavailable", view);
+  // The contract's only freshness value besides "stale". A value added later
+  // stays unavailable until this helper classifies it.
+  if (view.freshness !== "not-established") return new ReadModelError("unavailable", view);
   switch (view.state) {
     case "partial": return new ReadModelError("partial", view);
     case "observed":
