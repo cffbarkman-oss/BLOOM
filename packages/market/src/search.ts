@@ -82,7 +82,7 @@ const INVISIBLE = /[\p{Cc}\p{Cs}\p{Default_Ignorable_Code_Point}]/gu;
 const PLAIN_ASCII = /^[\x20-\x7e]*$/u;
 /** NFKC runs again at the end, because dropping invisibles and lowercasing can
  * both leave composable sequences. Final sigma is the only context-dependent
- * lowercase mapping; folding it keeps a prefix of a word a prefix of its form. */
+ * lowercase mapping. Folding it keeps word prefixes matching. */
 const foldUnicode = (text: string): string => text.normalize("NFKC")
   .replace(WORD_BREAKS, " ").replace(INVISIBLE, "").toLowerCase().replaceAll("\u03c2", "\u03c3")
   .normalize("NFKC");
@@ -164,8 +164,8 @@ function approximatePrefix(query: string, field: string): boolean {
     .some(length => length <= target.length && oneEdit(typed, target.slice(0, length)));
 }
 
-/** `query` is the trimmed input, used byte for byte on chain addresses. `folded`
- * is its text-matching form. */
+/** `query` is the trimmed input, compared byte for byte with addresses.
+ * `folded` is its text-matching form. */
 function match(document: SearchDocument, query: string, folded: string): SearchMatch | null {
   // Empty, blank and invisible-only queries browse. An empty string must never
   // reach the prefix test below, where every field would match it.

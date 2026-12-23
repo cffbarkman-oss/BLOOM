@@ -6,7 +6,7 @@ import type { EvidenceTools } from "./views.js";
 
 export type PreviewNetwork = "simulation" | "devnet" | "localnet";
 /** Read-only, exact-input preview. No taker, wallet, referral, fee or signing
- * parameters: a request carrying any further field is refused at runtime.
+ * parameters. A request carrying any further field is refused.
  */
 export type RouteQuoteRequest = Readonly<Pick<QuoteRequest, "inputMint" | "outputMint" | "amount">> & {
   readonly network: PreviewNetwork;
@@ -87,7 +87,7 @@ const address = (value: string): boolean => typeof value === "string" && /^[\x21
 const PREVIEW_NETWORKS: readonly string[] = ["simulation", "devnet", "localnet"];
 const REQUEST_FIELDS: readonly PropertyKey[] = ["inputMint", "outputMint", "amount", "network"];
 
-/** The public market route answers this error name with 400, not 500. */
+/** The public market route answers this error name with 400. */
 const invalidRequest = (): TypeError =>
   Object.assign(new TypeError("Invalid route preview request"), { name: "MarketInputError" });
 
@@ -121,7 +121,7 @@ function sameRequest(expected: RouteQuoteRequest, actual: RouteQuoteRequest): bo
 function routeSteps(steps: readonly RouteQuoteStep[]): readonly RouteQuoteStep[] | null {
   if (!Array.isArray(steps)) throw new TypeError("Invalid route steps");
   if (steps.length === 0) return null;
-  // Array.from visits holes, so a sparse plan fails instead of passing through.
+  // Array.from visits holes, so a sparse plan fails.
   return Array.from(steps, (step: RouteQuoteStep) => {
     const { ammKey, label, inputMint, outputMint, inAmount, outAmount, percent, updateContextSlot } = step;
     if (![ammKey, inputMint, outputMint].every(address) || !text(label) || !units(inAmount) || !units(outAmount) ||

@@ -336,7 +336,7 @@ test("search evidence validator preserves valid metadata and refuses inconsisten
 const previewRequest = fixture.request;
 const refusedRequest = (error: unknown): boolean => {
   assert.ok(error instanceof TypeError);
-  // The public market route maps this name to 400 instead of 500.
+  // The public market route maps this name to 400.
   assert.equal(error.name, "MarketInputError");
   assert.equal(error.message, "Invalid route preview request");
   return true;
@@ -577,7 +577,7 @@ test("search ignores invisible insertions, letter case and full-width forms", ()
 
 test("search matches plain ASCII text and the full Unicode fold alike", () => {
   const letters = fc.string({ unit: fc.constantFrom("a", "A", "b", "c", "I", " ", ".", "-"), maxLength: 8 });
-  // Only the name can match: the other text fields hold one unrelated symbol.
+  // Only the name can match. Other text fields hold one unrelated symbol.
   const matched = (name: string, query: string) =>
     new MarketSearchIndex([named("\u2603", name, "\u2603", "\u2603")]).search(query).results[0]?.match;
   fc.assert(fc.property(letters.filter(name => name.trim() !== ""), letters, (name, query) => {
