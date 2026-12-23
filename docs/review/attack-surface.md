@@ -791,7 +791,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
 | [scripts/affected.mjs](../../scripts/affected.mjs) | `package.json` |
-| [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs) | `docs/architecture.md` |
+| [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs) | `docs/architecture.md`, `package.json` |
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `docs/audit/labels-audit-key.jsonl`, `docs/audit/labels-audit-sheet.jsonl` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `findings.json`, `regressions.json` |
 | [scripts/audit-sample.mjs](../../scripts/audit-sample.mjs) | `labels.jsonl` |
