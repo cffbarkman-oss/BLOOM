@@ -418,7 +418,7 @@ row covers.
 | `lifecycle` | `packages/lifecycle/sql/0001_lifecycle_log.sql` | `8a27e03ee7a86b37-caf9b7590238eae0-011293340a7aad72-135fa4927a193f83` |
 | `lifecycle` | `packages/lifecycle/src/codec.ts` | `391b3e18e9617057-9c3c695c3a117ce5-b060bf916a7058fc-153dac7657526f70` |
 | `lifecycle` | `packages/lifecycle/src/harness.ts` | `d2bb1c1164d1da89-ef8f96b48df0752a-7f9db209f04c5b2b-e81b84bfeb7fb8cd` |
-| `lifecycle` | `packages/lifecycle/src/log.ts` | `79e708647b84255a-75fc35fc6b65fc62-ea1a2d464f3e9126-82ef42acd5a0bd3a` |
+| `lifecycle` | `packages/lifecycle/src/log.ts` | `793dd0b03c02582b-ec1c6c195950e2c7-50c6933652815e06-d0242638106004b3` |
 | `lifecycle` | `packages/lifecycle/src/policy.ts` | `caaff39e42cda554-8d9e42879898bfa4-6a9f4f9b5ee90f29-ba2f24f7905b8747` |
 | `lifecycle` | `packages/lifecycle/src/provider.ts` | `42882c2c0be9c626-709a7602f9f44727-9f20ca8c3c9bc70c-0a06de0b9b153a76` |
 | `lifecycle` | `packages/lifecycle/src/states.ts` | `e607464d9875e8d5-85a3dcd832e8a770-6abf1bd4f9687a55-4a0c2da1d3a1ae10` |
