@@ -1,0 +1,44 @@
+name: Nightly register refresh
+# Zero-Waste (22 Dec 2026): per-PR docs/registers.d/*.json commits are decoupled.
+# Refreshes docs/registers.d/*.json and aggregate registers once nightly on main via [skip ci],
+# 17 minutes before the 01:17 UTC nightly CI run.
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registers-refresh-main
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh package registers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh fragments and aggregate registers
+        run: |
+          node scripts/registers-refresh.mjs
+          node scripts/registers-refresh.mjs --check
+      - name: Commit and push nightly refresh [skip ci]
+        run: |
+          if [ -z "$(git status --porcelain -- docs/registers.d README.md docs/package-index.md docs/architecture.md docs/state-of-the-project.md docs/research/bark-map.md)" ]; then
+            echo "Registers already current; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/registers.d README.md docs/package-index.md docs/architecture.md docs/state-of-the-project.md docs/research/bark-map.md
+          git commit -m "ci(docs-registers-refresh): nightly register refresh [skip ci]"
+          git push origin main

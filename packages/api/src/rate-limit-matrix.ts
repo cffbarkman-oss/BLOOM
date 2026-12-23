@@ -21,6 +21,9 @@
  * Scenario numbers must be non-negative safe integers; anything else is refused before any header
  * is built, so the matrix can never carry `NaN`, `Infinity` or negative `RateLimit-Remaining`.
  * Messages name the scenario position and field, never the caller's value.
+ *
+ * `routeLimitCatalog` is the other half: the matrix judges any template, falling back for unknown
+ * ones, while the catalog lists the declared routes and refuses to let any of them fall back.
  */
 
 import { translate } from "@bark/i18n";
@@ -35,7 +38,47 @@ import {
   type RequestFailureCode,
 } from "./http.js";
 import { LIMIT_POLICY_V1, routeLimit, routePolicyKey } from "./limit-policy.js";
-import type { Method, RateLimit } from "./routes.js";
+import { assertDistinctTemplates, ROUTES, type Method, type RateLimit, type RouteDef } from "./routes.js";
+
+/** The rate-limit bucket of one declared route. */
+export interface RouteLimitBucket {
+  /** `routePolicyKey(method, path)`: the bucket name the server charges for this route. */
+  readonly key: string;
+  readonly method: Method;
+  readonly path: string;
+  /** The configured budget, never a default. */
+  readonly limit: Readonly<RateLimit>;
+}
+
+/**
+ * The bucket of every route in `routes`, ordered by key, so the list does not depend on declaration
+ * order. Throws an `Error` (a `TypeError` or `RangeError` for a malformed method or path) when:
+ *
+ * - two templates of one method match the same requests;
+ * - a route has no budget of its own in `budgets`, so it could only be served on a default one;
+ * - a route's `rateLimit` differs from its budget;
+ * - `budgets` names a bucket that no route declares.
+ */
+export function routeLimitCatalog(
+  routes: readonly RouteDef[] = ROUTES,
+  budgets: Readonly<Record<string, Readonly<RateLimit>>> = LIMIT_POLICY_V1.routes,
+): readonly RouteLimitBucket[] {
+  assertDistinctTemplates(routes);
+  const catalog = routes.map(({ method, path, rateLimit }): RouteLimitBucket => {
+    const key = routePolicyKey(method, path);
+    if (!Object.hasOwn(budgets, key)) throw new Error("Route has no configured budget: " + key);
+    const limit = budgets[key]!;
+    if (rateLimit.max !== limit.max || rateLimit.windowSeconds !== limit.windowSeconds) {
+      throw new Error("Route budget differs from the policy: " + key);
+    }
+    return Object.freeze({ key, method, path, limit });
+  });
+  const declared = catalog.map((bucket) => bucket.key);
+  const orphans = Object.keys(budgets).filter((key) => !declared.includes(key));
+  if (orphans.length > 0) throw new Error("Budgets without a route: " + orphans.sort().join(", "));
+  // Keys are distinct here, so this order is total.
+  return Object.freeze(catalog.sort((a, b) => a.key < b.key ? -1 : 1));
+}
 
 /** One request against one route template's window. */
 export interface RouteLimitScenario {

@@ -9,8 +9,9 @@
  * redaction contract. A host in the result is a bare host, never a URL, path or query string. A
  * record that broke the contract is not counted and makes the health `unverified`.
  *
- * Missing evidence never reads as healthy. No reads is `no data`. An endpoint without a clean record is
- * `unobserved` with a null error rate. Latency without a timed answer is null, never zero.
+ * Missing evidence never reads as healthy. No reads is `no data`. An observed read without a clean
+ * answer record is `unverified`. An endpoint without a clean record is `unobserved` with a null error
+ * rate. Latency without a timed answer is null, never zero.
  */
 
 import type { FailoverFailureKind, FailoverRead } from "./failover.js";
@@ -29,7 +30,8 @@ export type RpcEndpointHealth = "healthy" | "degraded" | "failing" | "unobserved
  * - `no data`: there are no reads.
  * - `outage`: every read was unavailable. The summary checks read statuses, so a broken record
  *   never hides an outage.
- * - `unverified`: a record broke the redaction contract; counts may be incomplete.
+ * - `unverified`: a record broke the redaction contract, or an observed read has no answer record;
+ *   counts may be incomplete.
  * - `degraded`: a read was not observed, or some endpoint failed.
  * - `healthy`: every read was observed and no endpoint failed.
  */
@@ -61,6 +63,7 @@ export interface RpcFailureCount {
 /**
  * Time to an accepted answer, over the observed reads that carry a timing. Percentiles use the
  * nearest rank `ceil(p * count / 100)` of the sorted timings, so each value is a measured one.
+ * The caller times whole reads, so a flagged record never removes a timing.
  */
 export interface RpcAnswerLatency {
   count: number;
@@ -82,7 +85,7 @@ export interface RpcFailoverDiagnosticsOptions {
 
 export interface RpcFailoverDiagnostics {
   health: RpcFailoverHealth;
-  /** Observed reads that also carry a failure record: failover recovered them. */
+  /** Observed reads that carry a clean failure record: failover recovered them. */
   recovered: number;
   /** One row per configured endpoint position, in configured order. */
   endpoints: RpcEndpointDiagnostics[];
@@ -173,11 +176,13 @@ function checkOptions(options: unknown, readCount: number): { endpointCount: num
   if (elapsedMs === undefined) return { endpointCount, elapsedMs: null };
   if (!Array.isArray(elapsedMs)) throw new TypeError("elapsedMs must be an array");
   if (elapsedMs.length !== readCount) throw new RangeError("elapsedMs must hold one entry per read");
-  for (let at = 0; at < elapsedMs.length; at += 1) {
+  const timings: Array<number | null> = [];
+  for (let at = 0; at < readCount; at += 1) {
     const value: unknown = elapsedMs[at];
     if (value !== null && !isWhole(value)) throw new RangeError("elapsedMs " + at + " must be null or whole milliseconds");
+    timings.push(value);
   }
-  return { endpointCount, elapsedMs: elapsedMs as readonly (number | null)[] };
+  return { endpointCount, elapsedMs: timings };
 }
 
 /**
@@ -191,7 +196,7 @@ function checkOptions(options: unknown, readCount: number): { endpointCount: num
  */
 export function buildRpcFailoverDiagnostics(reads: readonly FailoverRead[], options: RpcFailoverDiagnosticsOptions): RpcFailoverDiagnostics {
   const summary = summarizeFailoverObservations(reads);
-  const { endpointCount, elapsedMs } = checkOptions(options, reads.length);
+  const { endpointCount, elapsedMs } = checkOptions(options, summary.reads);
 
   const counted = Object.create(null) as Record<string, FailoverEndpointSummary>;
   for (const row of summary.endpoints) {
@@ -226,13 +231,17 @@ export function buildRpcFailoverDiagnostics(reads: readonly FailoverRead[], opti
   const failed = errors.reduce((total, { count }) => total + count, 0);
 
   let recovered = 0;
+  let unanswered = 0;
   const answerTimes: number[] = [];
-  reads.forEach((read, at) => {
-    if (read.status !== "observed") return;
-    if (read.failures.length > 0) recovered += 1;
+  for (let at = 0; at < summary.reads; at += 1) {
+    // One read through the same contract check, so a flagged record is no evidence here either.
+    const single = summarizeFailoverObservations([reads[at]!]);
+    if (single.observed === 0) continue;
+    if (single.endpoints.some((row) => row.failures > 0)) recovered += 1;
+    if (!single.endpoints.some((row) => row.answers > 0)) unanswered += 1;
     const elapsed = elapsedMs?.[at] ?? null;
     if (elapsed !== null) answerTimes.push(elapsed);
-  });
+  }
   answerTimes.sort((left, right) => left - right);
   const latency = answerTimes.length === 0 ? null : {
     count: answerTimes.length,
@@ -245,7 +254,7 @@ export function buildRpcFailoverDiagnostics(reads: readonly FailoverRead[], opti
   let health: RpcFailoverHealth;
   if (summary.reads === 0) health = "no data";
   else if (summary.unavailable === summary.reads) health = "outage";
-  else if (!summary.redactionClean) health = "unverified";
+  else if (!summary.redactionClean || unanswered > 0) health = "unverified";
   else if (summary.observed < summary.reads || failed > 0) health = "degraded";
   else health = "healthy";
 

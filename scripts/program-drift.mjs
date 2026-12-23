@@ -12,7 +12,11 @@ const loaderKey = new PublicKey(upgradeableLoader);
 const idlDiscriminator = createHash("sha256").update("internal:IdlAccount").digest().subarray(0, 8);
 const maxAccountBytes = 10 * 1024 * 1024;
 const maxResponseBytes = Math.ceil(maxAccountBytes / 3) * 4 + 64 * 1024;
-const maxIdlBytes = maxAccountBytes;
+// An IDL document is bounded on its own, not by the account size: deflate
+// expands about 1000:1, so 10 KB of chain data can demand 10 MiB of JSON and
+// hundreds of MiB of parsed objects. The largest retained IDL is under 150 KB.
+const maxIdlBytes = 2 * 1024 * 1024;
+const requestTimeoutMs = 30_000;
 const endpoints = Object.freeze({ devnet: "https://api.devnet.solana.com", "mainnet-beta": "https://api.mainnet-beta.solana.com" });
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isSlot = value => Number.isSafeInteger(value) && value >= 0 && !Object.is(value, -0);
@@ -65,6 +69,9 @@ function parseUnambiguousJson(text, reason) {
 
 /** Compare JSON values independently of JSON whitespace and object key ordering.
  * Ordered arrays remain ordered; no IDL field is removed or rewritten.
+ * Anything JSON cannot carry unchanged is refused. A Map, Date, hidden member,
+ * symbol member or array hole would vanish from the canonical text. Two
+ * different values would then share one digest.
  */
 function canonicalJson(value, depth = 0) {
   requireDrift(depth <= 128, "invalid-idl-json");
@@ -73,21 +80,38 @@ function canonicalJson(value, depth = 0) {
     requireDrift(Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)), "invalid-idl-json");
     return JSON.stringify(value);
   }
-  if (Array.isArray(value)) return "[" + value.map(child => canonicalJson(child, depth + 1)).join(",") + "]";
-  requireDrift(isRecord(value), "invalid-idl-json");
-  return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonicalJson(value[key], depth + 1)).join(",") + "}";
+  if (Array.isArray(value)) {
+    // Own keys are the indices plus "length". Array.from visits holes, which are refused as undefined.
+    requireDrift(Reflect.ownKeys(value).length === value.length + 1, "invalid-idl-json");
+    return "[" + Array.from(value, child => canonicalJson(child, depth + 1)).join(",") + "]";
+  }
+  requireDrift(isRecord(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value)), "invalid-idl-json");
+  const keys = Object.keys(value);
+  requireDrift(Reflect.ownKeys(value).length === keys.length, "invalid-idl-json");
+  return "{" + keys.sort().map(key => JSON.stringify(key) + ":" + canonicalJson(value[key], depth + 1)).join(",") + "}";
 }
+/** SHA-256 of the canonical JSON text. Throws "invalid-idl-json" for a value that is not plain JSON. */
 export function canonicalIdlSha256(idl) {
   return sha256(canonicalJson(idl));
 }
 
-/** Only public account addresses are derived; no transaction or signing material. */
+// Accept only the canonical base58 text of a 32-byte key. The reason is constant.
+// The base58 decoder's own error carries the refused input. That input may be
+// a misplaced endpoint URL with a credential.
+function programKey(programId) {
+  requireDrift(isAddress(programId), "invalid-program-id");
+  return new PublicKey(programId);
+}
+
+/** Only public account addresses are derived; no transaction or signing material.
+ * Both helpers throw "invalid-program-id" for anything but a base58 address string.
+ */
 export function programDataAddress(programId) {
-  const key = new PublicKey(programId);
+  const key = programKey(programId);
   return findProgramAddress([key.toBytes()], loaderKey).address.toBase58();
 }
 export function anchorIdlAddress(programId) {
-  const key = new PublicKey(programId);
+  const key = programKey(programId);
   const base = findProgramAddress([], key).address;
   // Anchor uses create_with_seed(base, "anchor:idl", programId), not a second PDA.
   const address = createHash("sha256").update(base.toBytes()).update("anchor:idl").update(key.toBytes()).digest();
@@ -161,14 +185,17 @@ async function readPayload(response) {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
+      // Only bytes can be counted against the bound; a text chunk has no byteLength.
+      requireDrift(value instanceof Uint8Array, "rpc-invalid-response");
       length += value.byteLength;
-      if (length > maxResponseBytes) {
-        await reader.cancel();
-        throw new DriftError("rpc-response-too-large");
-      }
+      requireDrift(length <= maxResponseBytes, "rpc-response-too-large");
       chunks.push(Buffer.from(value));
     }
-  } finally { reader.releaseLock(); }
+  } finally {
+    // Drop an unfinished body; never wait for the provider here.
+    reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
   try { return parseUnambiguousJson(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks)), "rpc-invalid-response"); }
   catch { throw new DriftError("rpc-invalid-response"); }
 }
@@ -184,6 +211,24 @@ function accountData(value) {
   return { owner: value.owner, executable: value.executable, bytes };
 }
 
+/** Bound one whole request, body included, even if the transport ignores its signal. */
+async function withinDeadline(request) {
+  const controller = new AbortController();
+  let timer;
+  const expired = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new DriftError("rpc-timeout"));
+      controller.abort();
+    }, requestTimeoutMs);
+  });
+  try { return await Promise.race([request(controller.signal), expired]); }
+  finally {
+    clearTimeout(timer);
+    // Also release a refused response whose body was never read.
+    controller.abort();
+  }
+}
+
 function accountReader(endpoint, fetchImpl) {
   let id = 0;
   return async (address, minContextSlot) => {
@@ -192,13 +237,14 @@ function accountReader(endpoint, fetchImpl) {
     if (minContextSlot !== undefined) options.minContextSlot = minContextSlot;
     let payload;
     try {
-      const response = await fetchImpl(endpoint, {
-        method: "POST", headers: { "content-type": "application/json" }, redirect: "error", credentials: "omit",
-        signal: AbortSignal.timeout(30_000),
-        body: JSON.stringify({ jsonrpc: "2.0", id: requestId, method: "getAccountInfo", params: [address, options] }),
+      payload = await withinDeadline(async signal => {
+        const response = await fetchImpl(endpoint, {
+          method: "POST", headers: { "content-type": "application/json" }, redirect: "error", credentials: "omit", signal,
+          body: JSON.stringify({ jsonrpc: "2.0", id: requestId, method: "getAccountInfo", params: [address, options] }),
+        });
+        requireDrift(response.status !== 401 && response.status !== 403, "rpc-auth-required-or-denied");
+        return readPayload(response);
       });
-      requireDrift(response.status !== 401 && response.status !== 403, "rpc-auth-required-or-denied");
-      payload = await readPayload(response);
     } catch (error) {
       if (error instanceof DriftError) throw error;
       throw new DriftError("rpc-transport-failure");
@@ -255,7 +301,7 @@ function parseIdlAccount(account, programId) {
     json = parseUnambiguousJson(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(result.buffer), "invalid-idl-json");
   } catch (error) {
     if (error instanceof DriftError) throw error;
-    throw new DriftError("invalid-idl-payload");
+    throw new DriftError(error?.code === "ERR_BUFFER_TOO_LARGE" ? "idl-payload-too-large" : "invalid-idl-payload");
   }
   requireDrift(isRecord(json) && Array.isArray(json.instructions) &&
     (json.metadata === undefined || isRecord(json.metadata)), "invalid-idl-json");

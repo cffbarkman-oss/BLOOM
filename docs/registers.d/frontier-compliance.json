@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-compliance",
   "path": "packages/frontier-compliance",
-  "tests": 50,
+  "tests": 67,
   "readmeRow": "| [@bark/frontier-compliance](docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market |",
-  "indexRow": "| [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 50 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |",
+  "indexRow": "| [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 67 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |",
   "section": [
     "### @bark/frontier-compliance",
     "",

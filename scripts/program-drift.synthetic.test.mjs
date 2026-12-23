@@ -3,10 +3,13 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { deflateSync } from "node:zlib";
+import { inspect } from "node:util";
+import { deflateRawSync, deflateSync, gzipSync } from "node:zlib";
+import { PublicKey } from "../packages/solana/dist/src/public-key.js";
+import { findProgramAddress } from "../packages/solana/dist/src/pda.js";
 import { candidatePrograms } from "./devnet-programs.mjs";
 import {
-  anchorIdlAddress, canonicalIdlSha256, programDataAddress, runDrift,
+  anchorIdlAddress, canonicalIdlSha256, programDataAddress, runDrift, upgradeableLoader,
 } from "./program-drift.mjs";
 
 // Recorded-response shaped but entirely invented accounts. No live program or
@@ -443,6 +446,368 @@ test("unsupported IDL publication and unverified deployment bindings deny qualif
 test("canonical IDL hashing includes all object fields and preserves arrays", () => {
   assert.equal(canonicalIdlSha256({ z: { b: 2, a: 1 }, a: [true, null] }),
     createHash("sha256").update('{"a":[true,null],"z":{"a":1,"b":2}}').digest("hex"));
+});
+
+// Rebuild a JSON value with the members of every object reordered.
+function reorder(value, order) {
+  if (Array.isArray(value)) return value.map(child => reorder(child, order));
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(order(Object.keys(value)).map(key => [key, reorder(value[key], order)]));
+}
+const orders = {
+  reversed: keys => keys.toReversed(),
+  rotated: keys => [...keys.slice(1), ...keys.slice(0, 1)],
+  sorted: keys => keys.toSorted(),
+};
+const nestedIdl = {
+  version: "0.1.7", name: "synthetic_program",
+  instructions: [
+    { name: "open", accounts: [{ name: "payer", isMut: true, isSigner: true }, { name: "vault", isMut: true, isSigner: false }], args: [] },
+    { name: "close", accounts: [], args: [{ name: "amount", type: { option: { vec: "u64" } } }] },
+  ],
+  types: [{ name: "Vault", type: { kind: "struct", fields: [{ name: "owner", type: "publicKey" }, { name: "bump", type: "u8" }] } }],
+};
+
+test("key order at any depth never changes the digest while array order always does", async () => {
+  const digest = canonicalIdlSha256(nestedIdl);
+  const programs = [{ ...entry, expected: { ...entry.expected, idlSha256: digest } }];
+  for (const [name, order] of Object.entries(orders)) {
+    const shuffled = reorder(nestedIdl, order);
+    assert.notEqual(JSON.stringify(shuffled), JSON.stringify(nestedIdl), name + " must really change the text");
+    assert.equal(canonicalIdlSha256(shuffled), digest, name);
+    const row = one(await runDrift(stub({ accounts: idlWith(shuffled), programs }).options));
+    assert.equal(row.status, "unchanged", name);
+    assert.equal(row.observed.idlSha256, digest, name);
+  }
+  // Account and argument order is part of the ABI, so it must stay visible.
+  const reversals = [
+    idl => { idl.instructions.reverse(); },
+    idl => { idl.instructions[0].accounts.reverse(); },
+    idl => { idl.types[0].type.fields.reverse(); },
+  ];
+  const digests = new Set([digest]);
+  for (const reverse of reversals) {
+    const changed = structuredClone(nestedIdl);
+    reverse(changed);
+    digests.add(canonicalIdlSha256(changed));
+    const row = one(await runDrift(stub({ accounts: idlWith(changed), programs }).options));
+    assert.equal(row.status, "idl-mismatch");
+    assert.deepEqual(row.reasons, ["idl-hash-changed"]);
+  }
+  assert.equal(digests.size, reversals.length + 1);
+});
+
+test("canonical text is pinned for integer-like, escaped and prototype-named keys", () => {
+  const cases = [
+    ['{"b":1,"10":2,"9":3,"":4}', '{"":4,"10":2,"9":3,"b":1}'],
+    ['{"\\u00e9":1,"z":2,"\\ud83d\\ude00":3,"\\uffff":4}', '{"z":2,"\u00e9":1,"\u{1f600}":3,"\uffff":4}'],
+    ['{"__proto__":{"b":1,"a":2},"constructor":null}', '{"__proto__":{"a":2,"b":1},"constructor":null}'],
+    ['[ 1.50, 1e3,-0.25 ,true, [ ], { } ]', "[1.5,1000,-0.25,true,[],{}]"],
+    ['"\\ud800"', '"\\ud800"'],
+  ];
+  for (const [source, canonical] of cases) {
+    assert.equal(canonicalIdlSha256(JSON.parse(source)), createHash("sha256").update(canonical).digest("hex"), source);
+  }
+  const bare = Object.assign(Object.create(null), { b: 1, a: 2 });
+  assert.equal(canonicalIdlSha256(bare), canonicalIdlSha256({ a: 2, b: 1 }));
+  assert.notEqual(canonicalIdlSha256(JSON.parse('{"__proto__":{}}')), canonicalIdlSha256({}));
+});
+
+test("values that JSON cannot carry unchanged are refused instead of hashed", () => {
+  class Instance { constructor() { this.a = 1; } }
+  const cycle = {};
+  cycle.self = cycle;
+  const listCycle = [];
+  listCycle.push(listCycle);
+  const refused = {
+    undefined, function: () => 1, symbol: Symbol("invented"), bigint: 1n,
+    nan: NaN, infinity: Infinity, negativeInfinity: -Infinity,
+    unsafeInteger: 2 ** 53, negativeUnsafeInteger: -(2 ** 53),
+    map: new Map([["a", 1]]), set: new Set([1]), date: new Date(0), regexp: /a/u, error: new Error("invented"),
+    bytes: new Uint8Array(2), buffer: Buffer.from("a"), promise: Promise.resolve(1),
+    instance: new Instance(), boxedString: Object("a"), boxedNumber: Object(1), inherited: Object.create({ a: 1 }),
+    symbolMember: { [Symbol("invented")]: 1 }, hiddenMember: Object.defineProperty({}, "a", { value: 1 }),
+    hole: [, 1], allHoles: new Array(3), namedArrayMember: Object.assign([1], { a: 1 }),
+    holeAndNamedMember: Object.assign([, 1], { a: 1 }),
+    cycle, listCycle,
+  };
+  const nested = [
+    value => value, value => ({ a: value }), value => [value], value => ({ ...fixture.idlObject, instructions: [{ args: [value] }] }),
+  ];
+  for (const [name, value] of Object.entries(refused)) {
+    for (const place of nested) {
+      assert.throws(() => canonicalIdlSha256(place(value)), { message: "invalid-idl-json" }, name);
+    }
+  }
+  const nest = depth => { let value = 0; for (let level = 0; level < depth; level++) value = [value]; return value; };
+  assert.match(canonicalIdlSha256(nest(128)), /^[0-9a-f]{64}$/u);
+  assert.throws(() => canonicalIdlSha256(nest(129)), { message: "invalid-idl-json" });
+});
+
+test("address helpers accept only the base58 text of a 32-byte key", () => {
+  const zeroKey = "1".repeat(32);
+  const wide = "z".repeat(44); // Alphabet and length are fine, but the value needs 33 bytes.
+  const misplaced = "https://rpc.invalid/?api-key=invented-marker";
+  const refused = {
+    empty: "", blank: " ", undefined, null: null, number: 5, bigint: 5n, boolean: true, object: {}, list: [], boxed: Object(programId),
+    zeroBytes31: "1".repeat(31), zeroBytes33: "1".repeat(33), wide, truncated: programId.slice(0, -1), doubled: programId + programId,
+    leadingSpace: " " + programId, trailingNewline: programId + "\n", nullByte: programId + "\0",
+    zero: "0" + programId.slice(1), capitalO: "O" + programId.slice(1), capitalI: "I" + programId.slice(1), lowerL: "l" + programId.slice(1),
+    fullwidth: "\uff13" + programId.slice(1), hex: "0x" + "ab".repeat(20), longInput: "2".repeat(100_000), misplaced,
+    bytes: new Uint8Array(32), byteList: Array(32).fill(1), shortBytes: new Uint8Array(31), stringList: [programId],
+  };
+  for (const derive of [programDataAddress, anchorIdlAddress]) {
+    for (const [name, value] of Object.entries(refused)) {
+      assert.throws(() => derive(value), error => {
+        assert.equal(error.message, "invalid-program-id", name);
+        // The base58 decoder attaches its raw input to its own error.
+        assert.equal(inspect(error, { showHidden: true, depth: 5 }).includes("invented-marker"), false, name);
+        return true;
+      }, name);
+    }
+    assert.match(derive(zeroKey), /^[1-9A-HJ-NP-Za-km-z]{32,44}$/u);
+  }
+  // Independent derivation of both layouts from the recorded bump.
+  const hash = (...parts) => parts.reduce((digest, part) => digest.update(part), createHash("sha256")).digest();
+  const key = Buffer.from(new PublicKey(programId).toBytes());
+  const base = findProgramAddress([], new PublicKey(programId));
+  const seeded = hash(hash(Buffer.of(base.bump), key, "ProgramDerivedAddress"), "anchor:idl", key);
+  assert.equal(anchorIdlAddress(programId), new PublicKey(seeded).toBase58());
+  const loader = new PublicKey(upgradeableLoader).toBytes();
+  assert.equal(programDataAddress(programId),
+    new PublicKey(hash(key, Buffer.of(fixture.pdaBump), loader, "ProgramDerivedAddress")).toBase58());
+});
+
+// The IDL read failed: earlier evidence stays, and nothing about the IDL is reported.
+function assertIdlRefused(row, reason, label) {
+  assert.equal(row.status, "unavailable", label);
+  assert.equal(row.pinsMatch, false, label);
+  assert.deepEqual(row.reasons, [reason, "idl-version-unavailable", "idl-hash-unavailable"], label);
+  assert.equal(row.observed.idlVersion, null, label);
+  assert.equal(row.observed.idlSha256, null, label);
+  assert.equal(row.observed.idlAddressMatches, null, label);
+  assert.equal(row.observed.executableSha256, fixture.executableSha256, label);
+}
+
+test("decompressed IDL size is bounded at exactly 2 MiB", async () => {
+  const limit = 2 * 1024 * 1024;
+  const sized = bytes => {
+    const frame = JSON.stringify({ ...fixture.idlObject, docs: "" });
+    return frame.slice(0, -2) + "a".repeat(bytes - frame.length) + '"}';
+  };
+  const largest = sized(limit);
+  assert.equal(Buffer.byteLength(largest), limit);
+  const accepted = one(await runDrift(stub({ accounts: idlWithJson(largest) }).options));
+  assert.equal(accepted.observed.idlSha256, canonicalIdlSha256(JSON.parse(largest)));
+  assert.deepEqual(accepted.reasons, ["idl-hash-changed"]);
+  for (const json of [sized(limit + 1), sized(8 * limit)]) {
+    const accounts = idlWithJson(json);
+    // The account itself is small, so no limit on account size can catch it.
+    assert.ok(Buffer.from(accounts[idlAddress].value.data[0], "base64").length < 20_000);
+    assertIdlRefused(one(await runDrift(stub({ accounts }).options)), "idl-payload-too-large", String(json.length));
+  }
+});
+
+test("every truncated or corrupted IDL stream is refused", async () => {
+  const account = Buffer.from(fixture.accounts[idlAddress].value.data[0], "base64");
+  const length = account.readUInt32LE(40);
+  const replace = (stream, declared = stream.length, padding = 0) => changeBytes(idlAddress, old => {
+    const bytes = Buffer.concat([old.subarray(0, 44), stream, Buffer.alloc(padding)]);
+    bytes.writeUInt32LE(declared, 40);
+    return bytes;
+  });
+  const stream = account.subarray(44, 44 + length);
+  const refuse = async (accounts, reason, label) =>
+    assertIdlRefused(one(await runDrift(stub({ accounts }).options)), reason, label);
+  assert.ok(length > 16);
+  for (let index = 0; index < length; index++) {
+    if (index > 0) await refuse(replace(stream.subarray(0, index)), "invalid-idl-payload", "cut at " + index);
+    const flipped = Buffer.from(stream);
+    flipped[index] ^= 0xff;
+    await refuse(replace(flipped), "invalid-idl-payload", "flipped at " + index);
+  }
+  // Allocation padding is normal, but only outside the declared stream.
+  const padded = one(await runDrift(stub({ accounts: replace(stream, length, 64) }).options));
+  assert.equal(padded.status, "unchanged");
+  await refuse(replace(stream, length + 1, 64), "invalid-idl-compression", "padding declared as data");
+  await refuse(replace(Buffer.concat([stream, stream])), "invalid-idl-compression", "second stream");
+  await refuse(replace(stream, 0), "invalid-idl-length", "nothing declared");
+  await refuse(replace(stream, length + 1), "invalid-idl-length", "one byte past the account");
+  await refuse(replace(deflateRawSync(JSON.stringify(fixture.idlObject))), "invalid-idl-payload", "no zlib wrapper");
+  await refuse(replace(gzipSync(JSON.stringify(fixture.idlObject))), "invalid-idl-payload", "gzip wrapper");
+  await refuse(replace(deflateSync(JSON.stringify(fixture.idlObject), { dictionary: Buffer.from("instructions") })),
+    "invalid-idl-payload", "preset dictionary");
+  await refuse(replace(deflateSync(Buffer.from([0x7b, 0xff, 0x7d]))), "invalid-idl-payload", "invalid UTF-8");
+  for (const json of ["", "null", "[]", "{}", '{"instructions":{}}', '{"instructions":[]', "\ufeff" + JSON.stringify(fixture.idlObject),
+    '{"version":"0.1.7","instructions":' + "[".repeat(100_000) + "]".repeat(100_000) + "}",
+    '{"version":"0.1.7","instructions":[9007199254740993]}', '{"version":"0.1.7","instructions":[1e999]}']) {
+    await refuse(idlWithJson(json), "invalid-idl-json", json.slice(0, 40));
+  }
+});
+
+test("provider failures give one exact reason at every read stage", async () => {
+  const envelope = (body, change) => Response.json({ jsonrpc: "2.0", id: body.id, ...change });
+  const slotted = slot => (body, result) => envelope(body, { result: { ...result, context: { slot } } });
+  const valued = change => (body, result) => envelope(body, { result: { ...result, value: { ...result.value, ...change(result.value) } } });
+  const failures = [
+    ["rpc-transport-failure", () => { throw new TypeError("fetch failed"); }],
+    ["rpc-transport-failure", () => { throw new DOMException("invented", "TimeoutError"); }],
+    ["rpc-transport-failure", () => undefined],
+    ["rpc-transport-failure", () => new Response(new ReadableStream({ pull(stream) { stream.error(new Error("reset")); } }))],
+    ...[400, 404, 429, 500, 503].map(status => ["rpc-http-failure", (body, result) => Response.json({ jsonrpc: "2.0", id: body.id, result }, { status })]),
+    ["rpc-http-failure", (body, result) => Object.defineProperty(envelope(body, { result }), "redirected", { value: true })],
+    ["rpc-invalid-response", () => new Response(null, { status: 204 })],
+    ...["", "null", "[]", "<html>", '{"jsonrpc":"2.0"'].map(text => ["rpc-invalid-response", () => new Response(text)]),
+    ["rpc-invalid-response", () => new Response(Buffer.from([0x22, 0xff, 0x22]))],
+    ["rpc-invalid-response", body => envelope(body, { error: { code: -32005, message: "node is behind" } })],
+    ["rpc-invalid-response", (body, result) => envelope(body, { result, error: null })],
+    ["rpc-invalid-response", (body, result) => envelope(body, { result, jsonrpc: "1.0" })],
+    ["rpc-invalid-response", (body, result) => envelope(body, { result, id: String(body.id) })],
+    ["rpc-invalid-response", body => envelope(body, { result: null })],
+    ["rpc-invalid-response", (body, { context }) => envelope(body, { result: { context } })],
+    ...[-1, 450.5, "450", null].map(slot => ["rpc-invalid-response", slotted(slot)]),
+    ["invalid-account-data", valued(value => ({ data: [value.data[0].slice(0, -1), "base64"] }))],
+    ["invalid-account-data", valued(value => ({ data: [value.data[0], "base58"] }))],
+    ["invalid-account-data", valued(value => ({ data: value.data[0] }))],
+    ["invalid-account-data", valued(value => ({ space: value.space + 1 }))],
+    ["invalid-account-data", valued(() => ({ owner: "invented" }))],
+    ["invalid-account-data", valued(() => ({ executable: "true" }))],
+  ];
+  const evidence = ["programAccountContextSlot", "programDataContextSlot", "idlAccountContextSlot"];
+  for (const [index, [reason, fail]] of failures.entries()) {
+    for (const [stage, address] of [programId, dataAddress, idlAddress].entries()) {
+      const label = reason + " #" + index + " at stage " + stage;
+      const io = stub({ response: (body, result) => body.params[0] === address ? fail(body, result) : envelope(body, { result }) });
+      const row = one(await runDrift(io.options));
+      assert.equal(row.status, "unavailable", label);
+      assert.equal(row.pinsMatch, false, label);
+      assert.equal(row.reasons[0], reason, label);
+      assert.equal(io.calls.length, stage + 1, label + " must not be retried or followed up");
+      assert.deepEqual(evidence.map(field => row.observed[field]), evidence.map((_field, at) => at < stage ? 450 : null), label);
+      assert.equal(row.observed.executableSha256, stage === 2 ? fixture.executableSha256 : null, label);
+      assert.equal(row.observed.idlSha256, null, label);
+    }
+  }
+});
+
+test("response bodies are byte-counted, bounded and dropped without waiting", async () => {
+  const chunk = new Uint8Array(1024 * 1024).fill(0x20);
+  let pulled = 0, cancelled = 0;
+  const endless = stub({ response: () => new Response(new ReadableStream({
+    pull(stream) { pulled++; stream.enqueue(chunk); },
+    cancel() { cancelled++; return new Promise(() => {}); },
+  })) });
+  assert.equal(one(await runDrift(endless.options)).reasons[0], "rpc-response-too-large");
+  assert.equal(cancelled, 1);
+  assert.ok(pulled >= 14 && pulled <= 16, "read " + pulled + " MiB");
+  // Text chunks have no byte length, so they could never reach the bound.
+  const text = stub({ response: (body, result) => new Response(new ReadableStream({
+    start(stream) { stream.enqueue(JSON.stringify({ jsonrpc: "2.0", id: body.id, result })); stream.close(); },
+  })) });
+  assert.equal(one(await runDrift(text.options)).reasons[0], "rpc-invalid-response");
+});
+
+test("a request deadline holds even when the transport ignores its signal", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const secret = "https://rpc.invalid/?api-key=invented-marker";
+  const hang = {
+    "never answers": () => new Promise(() => {}),
+    "rejects late": signal => new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(new Error("aborted " + secret)));
+    }),
+    "stalls inside the body": () => new Response(new ReadableStream({ start(stream) { stream.enqueue(Buffer.from('{"jsonrpc":')); } })),
+  };
+  for (const [name, respond] of Object.entries(hang)) {
+    let calls = 0;
+    const report = await runDrift({ ...stub().options, fetchImpl: async (_url, { signal }) => {
+      calls++;
+      const pending = respond(signal);
+      t.mock.timers.tick(29_999);
+      assert.equal(signal.aborted, false, name);
+      t.mock.timers.tick(1);
+      assert.equal(signal.aborted, true, name);
+      return pending;
+    } });
+    const row = one(report);
+    assert.equal(row.reasons[0], "rpc-timeout", name);
+    assert.equal(row.status, "unavailable", name);
+    assert.equal(calls, 1, name);
+    assert.equal(JSON.stringify(report).includes("invented-marker"), false, name);
+  }
+});
+
+test("each request releases its timer and connection once it settles", async t => {
+  const started = t.mock.method(globalThis, "setTimeout");
+  const cleared = t.mock.method(globalThis, "clearTimeout");
+  const signals = [];
+  for (const [response, reads] of [
+    [(body, result) => Response.json({ jsonrpc: "2.0", id: body.id, result }), 3],
+    [() => new Response("unavailable", { status: 503 }), 1],
+    [() => { throw new Error("offline provider"); }, 1],
+  ]) {
+    const io = stub({ response });
+    const before = signals.length;
+    const { fetchImpl } = io.options;
+    await runDrift({ ...io.options, fetchImpl: (url, options) => {
+      assert.equal(options.signal.aborted, false);
+      signals.push(options.signal);
+      return fetchImpl(url, options);
+    } });
+    assert.equal(signals.length - before, reads);
+  }
+  assert.ok(signals.every(signal => signal.aborted));
+  const deadlines = started.mock.calls.filter(call => call.arguments[1] === 30_000).map(call => call.result);
+  assert.equal(deadlines.length, signals.length);
+  const released = new Set(cleared.mock.calls.map(call => call.arguments[0]));
+  assert.ok(deadlines.every(timer => released.has(timer)));
+});
+
+test("endpoint credentials and provider text never reach any output", async () => {
+  const marker = "invented-marker";
+  const urls = [
+    "https://rpc.invalid/?api-key=" + marker, "https://rpc.invalid/v2/" + marker, "https://" + marker + ".rpc.invalid/",
+    "https://api.devnet.solana.com/?api-key=" + marker, "https://" + marker + "@api.devnet.solana.com/",
+  ];
+  const mainnet = { ...entry, cluster: "mainnet-beta" };
+  for (const url of urls) {
+    for (const env of [
+      { ...enabled, BARK_RPC_URL: url }, { ...enabled, BARK_DRIFT_DEVNET_RPC_URL: url },
+      { ...enabled, BARK_MAINNET_READ: "1", BARK_DRIFT_MAINNET_READ: "1", BARK_DRIFT_MAINNET_RPC_URL: url },
+    ]) {
+      const io = stub({ env, programs: [entry, mainnet] });
+      const report = await runDrift(io.options);
+      assert.equal(io.calls.length, 0);
+      assert.equal(report.enabled, false);
+      assert.ok(report.rows.every(row => row.reasons[0] === "invalid-rpc-url"));
+      assert.equal(JSON.stringify(report).includes(marker), false);
+    }
+    const echoes = [
+      () => { throw new Error("connect failed " + url, { cause: { url } }); },
+      () => { throw url; },
+      () => new Response(url, { status: 429, statusText: marker, headers: { location: url } }),
+      () => new Response(url, { status: 401 }),
+      () => new Response(url),
+      body => Response.json({ jsonrpc: "2.0", id: body.id, error: { code: -32000, message: url, data: { url } } }),
+      (body, result) => Response.json({ jsonrpc: "2.0", id: body.id, result: { ...result, value: { ...result.value, owner: url } } }),
+    ];
+    for (const response of echoes) {
+      const report = await runDrift(stub({ response }).options);
+      assert.equal(one(report).status, "unavailable");
+      assert.equal(JSON.stringify(report).includes(marker), false);
+      assert.ok(one(report).reasons.every(reason => /^[a-z0-9-]{1,64}$/u.test(reason)));
+    }
+    // A published IDL is provider text too. Only validated fields are reported.
+    const idl = one(await runDrift(stub({ accounts: idlWith({ ...fixture.idlObject, version: url, name: url }) }).options));
+    assertIdlRefused(idl, "invalid-idl-version", url);
+    assert.equal(JSON.stringify(idl).includes(marker), false);
+  }
+  const guard = "globalThis.fetch = () => { process.exit(77); };";
+  const call = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(guard), new URL("./program-drift.mjs", import.meta.url).pathname,
+  ], { env: { ...enabled, BARK_RPC_URL: urls[0] }, encoding: "utf8" });
+  assert.equal(call.status, 0, call.stderr);
+  assert.equal(JSON.parse(call.stdout).enabled, false);
+  assert.equal((call.stdout + call.stderr).includes(marker), false);
 });
 
 test("repository inventory covers devnet candidates and decoder sources", async () => {

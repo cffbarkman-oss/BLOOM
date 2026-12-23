@@ -33,7 +33,6 @@ function inJob(source, job, from, to) {
 // branch name is no longer special (T3 t226/t229, 11 Dec 2026).
 const OLD_TRUNK = "frontier/round3b-2026-12";
 const READY = "full-ci";
-const JOB_RUNS = "${{ github.event.action != 'labeled' || github.event.label.name == '" + READY + "' }}";
 // ci-07 (T3 t296, 13 Dec 2026): every leg's step condition reads the tier the `changes` job reports.
 const TIER = "needs.changes.outputs.tier";
 const HEAVY_WORK = TIER + " == 'full' || (" + TIER + " == 'heavy' && matrix.node == 22)";
@@ -166,8 +165,6 @@ const RUNS = [
   { kind: "full", label: "push to main", github: { event_name: "push", head_ref: "", ref: "refs/heads/main", run_id: RUN_ID, event: { before: BEFORE_SHA } }, base: BEFORE_SHA, group: "ci-refs/heads/main" },
   { kind: "full", label: "manual dispatch", github: { event_name: "workflow_dispatch", head_ref: "", ref: "refs/heads/main", run_id: RUN_ID, event: { inputs: null } }, base: "origin/main", group: "ci-refs/heads/main" },
   { kind: "full", label: "nightly schedule", github: { event_name: "schedule", head_ref: "", ref: "refs/heads/main", run_id: RUN_ID, event: { schedule: NIGHTLY_CRON } }, base: "origin/main", group: "ci-refs/heads/main" },
-  { kind: "full", label: "full-ci added to a draft", github: pullRequest("labeled", 105, { draft: true, labels: ["in-progress", READY], label: READY }), base: BASE_SHA, group: "ci-105" },
-  { kind: "full", label: "full-ci added out of draft", github: pullRequest("labeled", 109, { draft: false, labels: [READY], label: READY }), base: BASE_SHA, group: "ci-109" },
   { kind: "full", label: "push to a draft labelled full-ci", github: pullRequest("synchronize", 106, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-106" },
   { kind: "full", label: "push to a pull request out of draft labelled full-ci", github: pullRequest("synchronize", 102, { draft: false, labels: ["in-progress", READY] }), base: BASE_SHA, group: "ci-102" },
   { kind: "full", label: "draft opened with full-ci", github: pullRequest("opened", 107, { draft: true, labels: [READY] }), base: BASE_SHA, group: "ci-107" },
@@ -180,10 +177,6 @@ const RUNS = [
   { kind: "pr", label: "draft from the old trunk branch", github: pullRequest("synchronize", 114, { draft: true, head: OLD_TRUNK }), base: BASE_SHA, group: "ci-114" },
   { kind: "pr", label: "pull request out of draft from the old trunk branch", github: pullRequest("synchronize", 108, { draft: false, head: OLD_TRUNK }), base: BASE_SHA, group: "ci-108" },
   { kind: "pr", label: "draft with a label that only starts like full-ci", github: pullRequest("synchronize", 115, { draft: true, labels: [READY + "-later"] }), base: BASE_SHA, group: "ci-115" },
-  { kind: "label-only", label: "in-progress added to a draft", github: pullRequest("labeled", 121, { draft: true, labels: ["in-progress"], label: "in-progress" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
-  { kind: "label-only", label: "needs-attention added out of draft", github: pullRequest("labeled", 122, { draft: false, labels: ["needs-attention"], label: "needs-attention" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
-  { kind: "label-only", label: "ready-to-merge added to a draft", github: pullRequest("labeled", 123, { draft: true, labels: ["ready-to-merge"], label: "ready-to-merge" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
-  { kind: "label-only", label: "on-hold added to a draft that has full-ci", github: pullRequest("labeled", 124, { draft: true, labels: [READY, "on-hold"], label: "on-hold" }), base: BASE_SHA, group: "ci-label-" + RUN_ID },
 ];
 const isSetup = step => step.uses === "actions/checkout@v4" || step.uses === "actions/setup-node@v4" || SETUP_RUNS.includes(step.run);
 const wholeExpression = text => /^\$\{\{ (.+) \}\}$/.exec(text)[1];
@@ -201,7 +194,7 @@ function layout(workflow, github, classified) {
   const legs = {};
   for (const [name, job] of Object.entries(workflow.jobs)) {
     // A job-level `if:` sees `github` but not `matrix`; a false one skips the whole job.
-    if (!evaluate(wholeExpression(job.if), { github, needs: { changes: { outputs: { tier } } } }).truthy) { skippedJobs.push(name); continue; }
+    if (job.if !== undefined && !evaluate(wholeExpression(job.if), { github, needs: { changes: { outputs: { tier } } } }).truthy) { skippedJobs.push(name); continue; }
     const matrix = job.strategy?.matrix;
     const entries = matrix?.node ? matrix.node.map(node => ({ node })) : matrix?.check ? matrix.check.map(check => ({ check })) : [{}];
     for (const entry of entries) {
@@ -247,13 +240,12 @@ test("automatic CI: changes, light, four matrix jobs and CI result; every leg ne
   assert.deepEqual(Object.keys(jobs), ["changes", "light", "build", "unit", "system", "gates", "ci-result"]);
   assert.equal(jobs.changes.needs, undefined);
   assert.equal(jobs.changes.name, "changes");
-  const JOB_BASE = "(github.event.action != 'labeled' || github.event.label.name == '" + READY + "')";
   const EXPECTED_JOB_IF = {
-    light: "${{ " + JOB_BASE + " && " + LIGHT_ONLY + " }}",
-    build: "${{ " + JOB_BASE + " && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}",
-    gates: "${{ " + JOB_BASE + " && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}",
-    unit: "${{ " + JOB_BASE + " && " + FULL_ONLY + " }}",
-    system: "${{ " + JOB_BASE + " && " + FULL_ONLY + " }}",
+    light: "${{ " + LIGHT_ONLY + " }}",
+    build: "${{ " + TIER + " == 'heavy' || " + FULL_ONLY + " }}",
+    gates: "${{ " + TIER + " == 'heavy' || " + FULL_ONLY + " }}",
+    unit: "${{ " + FULL_ONLY + " }}",
+    system: "${{ " + FULL_ONLY + " }}",
   };
   for (const name of ["build", "unit", "system", "gates"]) {
     const job = jobs[name];
@@ -296,11 +288,11 @@ test("changes job: the classifier on pull requests without full-ci, tier full ot
 test("CI result: runs after every job, also after a failure, and evaluates the tier", () => {
   const { jobs } = validateWorkflowSchema("automatic", automatic());
   const job = jobs["ci-result"];
-  assert.equal(job.if, "${{ always() && (github.event.action != 'labeled' || github.event.label.name == '" + READY + "') }}");
+  assert.equal(job.if, "${{ always() }}");
   assert.deepEqual(job.steps.map(step => step.run ?? step.uses), ["actions/checkout@v4", "actions/setup-node@v4", resultCommand]);
   assert.equal(resultCommand, "node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} changes=${{ needs.changes.result }} light=${{ needs.light.result }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} system=${{ needs.system.result }} gates=${{ needs.gates.result }}");
   const source = automatic();
-  rejectChanged("automatic", source, inJob(source, "ci-result", "${{ always() && (", "${{ ("), "skipped after a failure");
+  rejectChanged("automatic", source, inJob(source, "ci-result", "${{ always() }}", "${{ success() }}"), "skipped after a failure");
   rejectChanged("automatic", source, inJob(source, "ci-result", "needs: [changes, light, build, unit, system, gates]", "needs: [changes, light, build, system, gates]"), "unit not needed");
   rejectChanged("automatic", source, source.replace(" gates=${{ needs.gates.result }}", " gates=success"), "gates result hard-coded");
   rejectChanged("automatic", source, source.replace(resultCommand, resultCommand + " || true"), "result ignored");
@@ -420,7 +412,7 @@ test("workflow rejects history, cache and lockfile-preflight drift", () => {
 });
 
 test("automatic CI cancels only an older run of the same PR", async t => {
-  const groupValue = "${{ (github.event.action == 'labeled' && github.event.label.name != '" + READY + "') && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}";
+  const groupValue = "${{ format('ci-{0}', github.event.pull_request.number || github.ref) }}";
   const group = "  group: " + groupValue + "\n";
   const cancel = "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
   const block = "concurrency:\n" + group + cancel;
@@ -451,8 +443,7 @@ test("automatic CI cancels only an older run of the same PR", async t => {
     const source = automatic();
     for (const replacement of [
       "  group: ci-${{ github.event.pull_request.number || github.ref }}\n",
-      "  group: " + groupValue.replace("format('ci-label-{0}', github.run_id)", "format('ci-{0}', github.event.pull_request.number)") + "\n",
-      "  group: " + groupValue.replace("'labeled'", "'unlabeled'") + "\n",
+      "  group: ${{ format('ci-label-{0}', github.run_id) }}\n",
       "  group: ci-${{ github.ref }}\n",
       "  group: ci\n",
       "  group: ${{ github.event.pull_request.number || github.ref }}\n",
@@ -630,11 +621,11 @@ test("ci-07: a workflow that drops a gate, a Node version or a tier condition, o
     rejectChanged("automatic", source, source.replace(check, check.replace("- run: npm run check", "- run: npm run check -- --from map")), "aggregate starts late");
     rejectChanged("automatic", source, source.replace(check, check.replace("- run: npm run check", "- run: node scripts/check-all.mjs --tier light")), "light subset in gates");
     rejectChanged("automatic", source, source.replace(check, check.replace("        if: ", "        continue-on-error: true\n        if: ")), "aggregate may fail");
-    const GATES_JOB_IF = "${{ (github.event.action != 'labeled' || github.event.label.name == '" + READY + "') && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}";
+    const GATES_JOB_IF = "${{ " + TIER + " == 'heavy' || " + FULL_ONLY + " }}";
     rejectChanged("automatic", source, inJob(source, "gates", "    if: " + GATES_JOB_IF + "\n", "    if: github.event_name != 'pull_request'\n"), "job-level skip");
     rejectChanged("automatic", source, inJob(source, "gates", "    if: " + GATES_JOB_IF + "\n", ""), "job-level condition removed");
-    rejectChanged("automatic", source, inJob(source, "unit", "== '" + READY + "')", "!= '" + READY + "')"), "full-ci label skipped");
-    rejectChanged("automatic", source, inJob(source, "system", "github.event.action != 'labeled' || ", ""), "only full-ci runs");
+    rejectChanged("automatic", source, inJob(source, "unit", FULL_ONLY, TIER + " != 'light'"), "unit on heavy runs");
+    rejectChanged("automatic", source, inJob(source, "system", FULL_ONLY, TIER + " != 'light'"), "system on heavy runs");
     rejectChanged("automatic", source, source.slice(0, source.indexOf("\n  gates:\n") + 1) + source.slice(source.indexOf("\n  ci-result:\n") + 1), "gates job removed");
     // A light tier that did heavy work, or heavy work keyed on light, is a different workflow.
     rejectChanged("automatic", source, source.replaceAll("== 'heavy' && matrix.node == 22", "!= 'full' && matrix.node == 22"), "light runs gates too");
@@ -668,7 +659,7 @@ test("ci-07: a workflow that drops a gate, a Node version or a tier condition, o
     rejectChanged("automatic", source, source.replace("BARK_PERF_RUN:", "BARK_PERF_ENFORCE:"), "perf enforced");
     rejectChanged("automatic", source, source.replace("&& '1' || '0' }}", "&& '0' || '1' }}"), "flag values swapped");
     rejectChanged("automatic", source, source.replace("contains(github.event.pull_request.labels.*.name, '" + READY + "')", "contains(github.event.pull_request.labels.*.name, 'ready')"), "full-ci label ignored");
-    rejectChanged("automatic", source, source.replace("types: [opened, synchronize, reopened, labeled]", "types: [opened, synchronize, reopened, ready_for_review, labeled]"), "ready_for_review would add runs that change nothing");
+    rejectChanged("automatic", source, source.replace("types: [opened, synchronize, reopened]", "types: [opened, synchronize, reopened, ready_for_review]"), "ready_for_review would add runs that change nothing");
     rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request' || contains", "github.head_ref == '" + OLD_TRUNK + "' || contains"), "old trunk head instead of push and dispatch");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "1"'), "every run a trunk run");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "0"'), "no run a trunk run");
@@ -684,15 +675,14 @@ test("ci-07: manual dispatch without inputs, one nightly schedule, and a dispatc
   const { on } = validateWorkflowSchema("automatic", source);
   assert.deepEqual(Object.keys(on).sort(), ["pull_request", "push", "schedule", "workflow_dispatch"]);
   assert.deepEqual(on.push, { branches: ["main"] });
-  assert.deepEqual(on.pull_request, { types: ["opened", "synchronize", "reopened", "labeled"] });
+  assert.deepEqual(on.pull_request, { types: ["opened", "synchronize", "reopened"] });
   assert.deepEqual(on.schedule, [{ cron: "17 1 * * *" }]);
-  // Without labeled, adding full-ci would start no full run.
-  for (const type of ["labeled", "synchronize"]) {
-    reject("automatic", source, "types: [opened, synchronize, reopened, labeled]", "types: [" + ["opened", "synchronize", "reopened", "labeled"].filter(entry => entry !== type).join(", ") + "]");
+  for (const type of ["opened", "synchronize"]) {
+    reject("automatic", source, "types: [opened, synchronize, reopened]", "types: [" + ["opened", "synchronize", "reopened"].filter(entry => entry !== type).join(", ") + "]");
   }
-  // unlabeled would start runs that change nothing; edited would rerun on every title change.
-  reject("automatic", source, "reopened, labeled]", "reopened, labeled, unlabeled]");
-  reject("automatic", source, "    types: [opened, synchronize, reopened, labeled]\n", "");
+  reject("automatic", source, "reopened]", "reopened, labeled]");
+  reject("automatic", source, "reopened]", "reopened, unlabeled]");
+  reject("automatic", source, "    types: [opened, synchronize, reopened]\n", "");
   // Exactly one nightly run (T3 t296), at the pinned time.
   reject("automatic", source, "  schedule:\n    - cron: \"17 1 * * *\"\n", "");
   reject("automatic", source, "    - cron: \"17 1 * * *\"\n", "    - cron: \"17 1 * * *\"\n    - cron: \"17 13 * * *\"\n");

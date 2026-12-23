@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import fs, { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { renderArchitecture, updateArchitecture, workspaceGraph } from "./arch-graph.mjs";
 
+const START = "<!-- workspace-graph:start -->";
+const END = "<!-- workspace-graph:end -->";
+const script = fileURLToPath(new URL("./arch-graph.mjs", import.meta.url));
 const architecture = [
   "# Synthetic architecture", "", "<!-- workspace-graph:start -->", "",
   "<!-- workspace-graph:end -->", "", "Historical notes", "",
@@ -88,4 +94,96 @@ test("missing internal dependency targets fail closed", () => withWorkspace((roo
 test("duplicate workspace package names are rejected rather than collapsed into a single node", () => withWorkspace((root, writeManifest) => {
   writeManifest("packages/four", { name: "@bark/ant" });
   assert.throws(() => updateArchitecture(root, { write: true }), /duplicate package name/);
+}));
+
+test("graph and rendering ignore directory enumeration and manifest key order", (t) => withWorkspace((root) => {
+  const expected = workspaceGraph(root);
+  const reversed = (value) => Object.fromEntries(Object.entries(value).reverse()
+    .map(([key, child]) => [key, child !== null && typeof child === "object" ? reversed(child) : child]));
+  const path = join(root, "packages/one/package.json");
+  const manifest = JSON.parse(readFileSync(path, "utf8"));
+  writeFileSync(path, JSON.stringify(reversed(manifest)));
+  assert.notDeepEqual(Object.keys(JSON.parse(readFileSync(path, "utf8")).dependencies), Object.keys(manifest.dependencies));
+  const readdir = fs.readdirSync;
+  const listing = t.mock.method(fs, "readdirSync", (...args) => readdir(...args).reverse());
+  syncBuiltinESMExports();
+  try {
+    const graph = workspaceGraph(root);
+    assert.ok(listing.mock.callCount() > 0);
+    assert.deepEqual(graph, expected);
+    assert.equal(renderArchitecture(architecture, graph), renderArchitecture(architecture, expected));
+  } finally {
+    listing.mock.restore();
+    syncBuiltinESMExports();
+  }
+}));
+
+test("every unknown workspace reference is reported by manifest, field and target in a fixed order", () => withWorkspace((root, writeManifest) => {
+  const missing = [
+    ["dependencies", "@bark/absent-a"], ["dependencies", "@bark/absent-b"], ["optionalDependencies", "@bark/absent-c"],
+    ["peerDependencies", "@bark/absent-d"], ["devDependencies", "@bark/absent-e"],
+  ];
+  const expected = missing.map(([field, target]) => "packages/two/package.json: unknown workspace dependency in " + field + ": " + target).join("\n");
+  for (const order of [missing, [...missing].reverse()]) {
+    const manifest = { name: "@bark/ant" };
+    for (const [field, target] of order) manifest[field] = { ...manifest[field], [target]: "1.0.0" };
+    writeManifest("packages/two", manifest);
+    assert.throws(() => workspaceGraph(root), { message: expected });
+  }
+}));
+
+test("unknown workspace references in the root manifest fail closed", () => withWorkspace((root, writeManifest) => {
+  const manifest = { name: "synthetic-root", workspaces: ["packages/*"] };
+  writeManifest("", { ...manifest, devDependencies: { "@bark/ant": "1.0.0", "external-test-tool": "1.0.0" } });
+  assert.equal(workspaceGraph(root).length, 3);
+  writeManifest("", { ...manifest, devDependencies: { "@bark/absent": "1.0.0" } });
+  assert.throws(() => workspaceGraph(root), { message: "package.json: unknown workspace dependency in devDependencies: @bark/absent" });
+}));
+
+test("each marker defect has its own diagnostic and never changes the document text", () => withWorkspace((root) => {
+  const path = join(root, "docs/architecture.md");
+  const malformed = (line) => "malformed marker on line " + line + "; each marker must be alone on its line";
+  for (const [text, reason] of [
+    ["", "missing " + START],
+    [architecture.replace(START, ""), "missing " + START],
+    [architecture.replace(END, ""), "missing " + END],
+    [architecture + START + "\n", "duplicate " + START + " on lines 3, 8"],
+    [architecture + END + "\n", "duplicate " + END + " on lines 5, 8"],
+    [architecture + START + "\n" + END + "\n", "duplicate " + START + " on lines 3, 8"],
+    [END + "\nHistorical notes\n" + START + "\n", "end marker on line 1 precedes start marker on line 3"],
+    [architecture + "See " + START + "\n", malformed(8)],
+    [architecture + "  " + END + "\n", malformed(8)],
+    [architecture.replace(START, START + "\nHistorical notes " + END), malformed(4)],
+    [architecture.replace(START, START + "\n<!--workspace-graph:end-->"), malformed(4)],
+    [architecture.replace(START, START + "\n<!-- Workspace-Graph:edn -->"), malformed(4)],
+    [architecture.replaceAll("\n", "\r\n"), malformed(3)],
+  ]) {
+    writeFileSync(path, text);
+    for (const write of [false, true]) {
+      assert.throws(() => updateArchitecture(root, { write }),
+        { message: "docs/architecture.md: expected exactly one ordered workspace graph block: " + reason });
+      assert.equal(readFileSync(path, "utf8"), text);
+    }
+  }
+}));
+
+test("check mode never writes, whether the document is fresh, stale or malformed", () => withWorkspace((root) => {
+  const path = join(root, "docs/architecture.md");
+  const run = (mode) => spawnSync(process.execPath, [script, mode], { cwd: root, encoding: "utf8" });
+  const checkTwice = (status, output) => {
+    const before = { text: readFileSync(path, "utf8"), modified: statSync(path, { bigint: true }).mtimeNs };
+    for (let pass = 0; pass < 2; pass += 1) {
+      const result = run("--check");
+      assert.equal(result.status, status);
+      assert.match(result.stdout + result.stderr, output);
+      assert.deepEqual({ text: readFileSync(path, "utf8"), modified: statSync(path, { bigint: true }).mtimeNs }, before);
+    }
+  };
+  checkTwice(1, /stale workspace graph/);
+  assert.equal(run("--write").status, 0);
+  checkTwice(0, /workspace package graph ok: 3 packages/);
+  const fresh = readFileSync(path, "utf8");
+  assert.equal(renderArchitecture(fresh, workspaceGraph(root)), fresh);
+  writeFileSync(path, fresh + START + "\n");
+  checkTwice(1, /duplicate <!-- workspace-graph:start -->/);
 }));
