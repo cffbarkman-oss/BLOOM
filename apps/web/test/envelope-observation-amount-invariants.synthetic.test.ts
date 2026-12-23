@@ -163,6 +163,15 @@ test("unwrapFixture rejects each tampered field and never reports it as observed
   assert.equal(observed, 1);
 });
 
+test("the content hash detects changes but does not authenticate the sender", async () => {
+  const good = await fixtureEnvelope(base, "test", {amount: "10"});
+  const data = {amount: "11"};
+  await assert.rejects(unwrapFixture(reply({...good, data}), base), QUALIFICATION);
+  // Current behaviour: the digest has no key, so data replaced together with its hash is accepted.
+  const rehashed = {...good, data, contentHash: sha256(JSON.stringify(data))};
+  assert.deepEqual(await (await unwrapFixture(reply(rehashed), base)).json(), data);
+});
+
 test("unwrapFixture hands back a failed response untouched and keeps other success codes", async () => {
   for (const status of [400, 404, 500, 503]) {
     const failed = reply({error: "synthetic"}, {}, status);
