@@ -97,7 +97,7 @@ test("supply that is zero, negative or above u64 is refused", () => {
   for (const totalSupply of [0n, -1n, -U64_MAX]) {
     refusesBuild(withField("totalSupply", totalSupply), "a launch needs a positive supply");
   }
-  // 2^64 + 1 would wrap to a supply of one if the bound were missing.
+  // Without the bound, 2^64 + 1 would wrap to a supply of one.
   for (const totalSupply of [U64_MAX + 1n, U64_MAX + 2n, 1n << 128n]) {
     refusesBuild(withField("totalSupply", totalSupply), "totalSupply does not fit its instruction field: u64 out of range");
   }
@@ -146,7 +146,7 @@ test("a pasted 64-byte secret is refused without being echoed", () => {
   }
 });
 
-test("neither the all-zero key nor a program can be an account", () => {
+test("the all-zero key and program addresses are refused as accounts", () => {
   assert.equal(address(0), SYSTEM_PROGRAM);
   for (const field of ACCOUNTS) {
     for (const program of [SYSTEM_PROGRAM, TOKEN_PROGRAM, ATA_PROGRAM]) {
@@ -198,6 +198,23 @@ test("each param is read once so a changing value cannot slip past its check", (
     },
   });
   assert.deepEqual(buildLaunchPlan(shifting), buildLaunchPlan(PARAMS));
+  assert.deepEqual([...reads].sort(), Object.keys(PARAMS).sort());
+});
+
+test("a pool account that changes after regeneration is still refused", () => {
+  const diverted = { ...PARAMS, poolAta: PARAMS.payer };
+  const reads: string[] = [];
+  const shifting = new Proxy(diverted, {
+    get(target, field: keyof LaunchPlanParams) {
+      reads.push(field);
+      // The first read is the wallet the plan pays. Any later read would show a proper pool account.
+      return field === "poolAta" && reads.filter((name) => name === field).length > 1 ? PARAMS.poolAta : target[field];
+    },
+  });
+  refuses(
+    () => assertPlanOrder(buildLaunchPlan(diverted), shifting),
+    "the pool token account must be separate from the payer and the pool owner",
+  );
   assert.deepEqual([...reads].sort(), Object.keys(PARAMS).sort());
 });
 

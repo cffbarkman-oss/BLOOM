@@ -92,8 +92,8 @@ function requireAccount(name: string, value: unknown): void {
  * accounts they only list. The mint must differ from the other three accounts. The payer may own
  * the pool, as it does in the localnet rehearsal.
  *
- * A pool token account equal to the payer or the pool owner still builds. assertPlanOrder refuses
- * it, once every step is known to match the reviewed params.
+ * A pool token account equal to the payer or the pool owner still builds, so that assertPlanOrder
+ * can name the step such a plan diverts. It refuses the plan even when every step matches the params.
  */
 export function buildLaunchPlan(params: LaunchPlanParams): PlanStep[] {
   if (typeof params !== "object" || params === null) {
@@ -240,7 +240,9 @@ export function assertPlanOrder(plan: PlanStep[], params: LaunchPlanParams): voi
 
   // Last, so a substituted pool account is reported as the step it changed. An associated token
   // account has no private key, so it cannot be the signing payer, and it is never its own owner.
-  if (params.poolAta === params.payer || params.poolAta === params.poolOwner) {
+  // Compared from the regenerated create-ata step, so that params are never read twice.
+  const [payer, poolAta, poolOwner] = expected[2]!.instruction.keys.map((meta) => meta.pubkey);
+  if (poolAta === payer || poolAta === poolOwner) {
     throw new Error("the pool token account must be separate from the payer and the pool owner");
   }
 }
