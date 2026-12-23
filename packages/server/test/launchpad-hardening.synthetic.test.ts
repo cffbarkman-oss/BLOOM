@@ -4,12 +4,13 @@ import { Readable } from "node:stream";
 import { test } from "node:test";
 import fc from "fast-check";
 import {
-  LAUNCHPAD_MODES, LAUNCHPAD_ROUTES, encodeCursor, matchRoute,
+  LAUNCHPAD_MODES, LAUNCHPAD_ROUTES, WIRE_ROUTES, WIRE_SCHEMAS, encodeCursor, matchRoute,
   type ApiError, type LaunchpadMode, type LaunchpadScope, type Method,
 } from "@bark/api";
 import { hashKey, KeyStore } from "@bark/auth";
 import type { AccountReference, Evidence } from "@bark/project";
 import type { DiscoveryQuery } from "@bark/projection";
+import { localizeStoredError } from "../src/localized-error.js";
 import { createRateLimiter } from "../src/rate-limit.js";
 import { readBody } from "../src/routes/launchpad/body.js";
 import { parseDraftInput } from "../src/routes/launchpad/draft.js";
@@ -21,6 +22,7 @@ import type { AccountContext, DraftInput, DraftRecord, LaunchpadPorts, Launchpad
 import { LaunchpadInputError } from "../src/routes/launchpad/ports.js";
 import { readLaunchpad } from "../src/routes/launchpad/read.js";
 import { safeView } from "../src/routes/launchpad/view.js";
+import { readEmbed, readWatchlist, type R2EmbedPorts, type R2WatchlistPorts } from "../src/routes/r2/conditional.js";
 import { allScopes, beneficiaryId, credential, draftInput, observed, projectId, scoped } from "./fixtures/launchpad.synthetic.js";
 
 // All fixtures are generated local test data. No listener or provider transport is used.
@@ -379,4 +381,197 @@ test("seeded evidence view preserves absent observations consistently across all
         evidence: { state: missing.status, value: null, source: null, observedAt: null, coverage: "unknown" } });
     }
   }), options(490710));
+});
+
+const scan = (json: string) => readBody(message([Buffer.from(json)]));
+// The message is fixed, so a refusal cannot echo any part of the request.
+const refused = { name: "LaunchpadInputError", code: "secret-fields-forbidden", message: "forbidden request field" };
+const marker = "synthetic-secret-marker";
+const unicodeEscape = (text: string) => Array.from({ length: text.length },
+  (_, index) => "\\u" + text.charCodeAt(index).toString(16).padStart(4, "0")).join("");
+
+test("secret field scanner rejects disguised property names at every depth", async () => {
+  // Raw JSON member names, so escapes reach the scanner exactly as written here.
+  const names = [
+    "seeds", "\uff53\uff45\uff45\uff44", "\u{1d42c}\u{1d41e}\u{1d41e}\u{1d41d}", "se\u0301ed", "s\u00e9ed",
+    "\u0455\u0435\u0435\u0501", "\u0440rivate_key", "pr\u0131vate.key", "\u03a1RIVATE KEY", "mne\u200cmonic",
+    "privKey", "priv-keys", "keypair", "Key Pair", "seed_words", "master-seed", "secretRecoveryPhrase",
+    "recovery phrase", "wallet.seed", "rawTx", "raw_tx_base64", "signedRawTx", "serialized-tx",
+    "signed_transaction", "signedTxn",
+    // Accents and lookalikes must not hide a name that plain NFKC already refuses.
+    "see\u00e9d", "se\u043eed", "private\u00e9key",
+  ];
+  const tokens = [
+    '"\\u0073eed"', '"\\u0053EED\\u0053"', '"private\\u005fkey"', '"private\\/key"', '"seed\\u200bphrase"',
+    '"' + unicodeEscape("\u0455\u0435\u0435\u0501") + '"', ...names.map(name => JSON.stringify(name)),
+  ];
+  const wrappers = [
+    (key: string) => "{" + key + ':"' + marker + '"}',
+    (key: string) => '{"metadata":[[{"deep":{' + key + ':"' + marker + '"}}]]}',
+    // A later duplicate overwrites the object that carried the field.
+    (key: string) => '{"metadata":{' + key + ':"' + marker + '"},"metadata":{}}',
+    (key: string) => "{" + key + '\t\r\n :"' + marker + '",' + key + ":1}",
+  ];
+  for (const token of tokens) {
+    for (const wrap of wrappers) await assert.rejects(scan(wrap(token)), refused, wrap(token));
+  }
+});
+
+test("seeded disguises of forbidden names are refused before any route", async () => {
+  const names = ["seed", "seeds", "privatekey", "privkey", "secretkey", "keypair", "seedphrase", "seedwords",
+    "masterseed", "walletseed", "recoveryphrase", "mnemonic", "signedtransaction", "signedtx", "signedrawtx",
+    "rawtx", "rawtransaction", "serializedtransaction", "serializedtx"];
+  // Hand-picked imitations, deliberately written apart from the scanner's table.
+  const imitations: Readonly<Record<string, string>> = { a: "\u0430", c: "\u0441", e: "\u0435",
+    i: "\u0456", k: "\u043a", o: "\u043e", p: "\u0440", s: "\u0455", x: "\u0445", y: "\u0443" };
+  const disguise = (letter: string, kind: number) => [letter, letter.toUpperCase(),
+    String.fromCodePoint(letter.codePointAt(0)! + 0xfee0), letter + "\u0301", imitations[letter] ?? letter][kind]!;
+  const choice = fc.record({ kind: fc.nat({ max: 4 }), escaped: fc.boolean(),
+    gap: fc.constantFrom("", "", "_", "-", ".", " ", "/", "\u00ad", "\u200b") });
+  await fc.assert(fc.asyncProperty(fc.constantFrom(...names), fc.array(choice, { minLength: 24, maxLength: 24 }),
+    async (name, choices) => {
+      const token = '"' + Array.from(name, (letter, index) => {
+        const { kind, escaped, gap } = choices[index]!;
+        const text = disguise(letter, kind) + gap;
+        return escaped ? unicodeEscape(text) : text;
+      }).join("") + '"';
+      await assert.rejects(scan('{"synthetic":[{' + token + ":0}]}"), refused, token);
+    }), options(490711));
+});
+
+test("secret field scanner ignores values and admits documented request fields", async () => {
+  // Values may say anything, including text shaped like a forbidden property.
+  for (const json of [
+    '"seed_phrase"', '["seed",["privateKey"]]', '{"note":"seed"}', '{"tags":["mnemonic","signedTransaction"]}',
+    '{"note":"{\\"privateKey\\":0}"}', '{"note":"\\"seed\\":"}', '{"note":"\\u0073eed","other":"rawTx"}',
+  ]) assert.deepEqual(await scan(json), { body: JSON.parse(json), hasBody: true }, json);
+  const documented = new Set<string>();
+  const visited = new Set<string>();
+  const walk = (node: unknown): void => {
+    if (node === null || typeof node !== "object") return;
+    const { $ref, properties } = node as { $ref?: unknown; properties?: object };
+    if (properties) for (const name of Object.keys(properties)) documented.add(name);
+    const target = typeof $ref === "string" ? $ref.slice($ref.lastIndexOf("/") + 1) : undefined;
+    if (target !== undefined && !visited.has(target)) { visited.add(target); walk(WIRE_SCHEMAS[target]); }
+    Object.values(node).forEach(walk);
+  };
+  for (const route of Object.values(WIRE_ROUTES)) walk(route.body);
+  assert.ok(documented.has("walletId") && documented.has("quoteId") && documented.size > 50);
+  // Near misses, plus ordinary words written in other scripts.
+  const ordinary = ["seedLiquidity", "seedFunding", "reseed", "withdrawTx", "drawTxId", "signature",
+    "signedMessage", "publicKey", "keyId", "idempotencyKey", "transactionId", "secret",
+    "\u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435", "\u03cc\u03bd\u03bf\u03bc\u03b1", "__proto__"];
+  for (const name of [...documented, ...ordinary]) {
+    await assert.doesNotReject(scan("{" + JSON.stringify(name) + ":0}"), name);
+  }
+});
+
+test("conditional watchlist reads fail closed on absent ports and unusable bindings", () => {
+  let binds = 0;
+  let reads = 0;
+  let selected: unknown;
+  const store = { forAccount(account: AccountReference) { reads++; selected = account; return { list: () => [] }; } };
+  const bind = () => { binds++; return null; };
+  for (const ports of [undefined, {}, { store }, { bind }, { bind, store: {} }]) {
+    assert.throws(() => readWatchlist(ports as unknown as R2WatchlistPorts | undefined, "demo", "synthetic-credential"),
+      { name: "R2ReadError", code: "not_implemented" });
+  }
+  assert.equal(binds, 0);
+  const read = (binding: unknown, mode: LaunchpadMode) =>
+    readWatchlist({ bind: () => binding, store } as unknown as R2WatchlistPorts, mode, "synthetic-credential");
+  for (const mode of LAUNCHPAD_MODES) {
+    const account = localAccount(mode);
+    const otherMode = LAUNCHPAD_MODES.find(other => other !== mode)!;
+    const rejected: unknown[] = [null, undefined, {}, "synthetic", { synthetic: false, account },
+      { synthetic: "true", account }, { account }, { synthetic: true }, { synthetic: true, account: null },
+      { synthetic: true, account: localAccount(otherMode) },
+      ...["", " \t", 7, null, undefined].map(id => ({ synthetic: true, account: { ...account, id } }))];
+    if (mode === "event") rejected.push(...["", " ", 7, null, undefined]
+      .map(eventId => ({ synthetic: true, account: { ...account, eventId } })));
+    for (const binding of rejected) {
+      assert.throws(() => read(binding, mode), { name: "R2ReadError", code: "unauthorized" },
+        JSON.stringify([mode, binding]));
+    }
+  }
+  assert.equal(reads, 0, "no refused binding may reach the store");
+  for (const mode of LAUNCHPAD_MODES) {
+    const account = localAccount(mode);
+    let accountReads = 0;
+    const view = read({ synthetic: true, get account() { accountReads++; return account; } }, mode);
+    assert.equal(view.screen, "R2-04");
+    assert.equal(accountReads, 1);
+    assert.equal(selected, account);
+  }
+  assert.equal(reads, LAUNCHPAD_MODES.length);
+});
+
+test("conditional embed reads fail closed before any project lookup", () => {
+  let binds = 0;
+  let lookups = 0;
+  const projects = { project() { lookups++; return null; } };
+  const origin = "https://synthetic-partner.invalid";
+  const grant = { synthetic: true, projectId, origin, expiresAt: now + 10 };
+  const bind = () => { binds++; return grant; };
+  for (const ports of [undefined, {}, { projects }, { bind }, { bind, projects: {} }]) {
+    assert.throws(() => readEmbed(ports as unknown as R2EmbedPorts | undefined, "demo", "synthetic-credential",
+      projectId, origin, now), { name: "R2ReadError", code: "not_implemented" });
+  }
+  const read = (approval: unknown, requestOrigin: string | undefined = origin, at = now, mode: LaunchpadMode = "demo") =>
+    readEmbed({ bind: () => { binds++; return approval; }, projects } as unknown as R2EmbedPorts, mode,
+      "synthetic-credential", projectId, requestOrigin, at);
+  for (const mode of LAUNCHPAD_MODES.filter(other => other !== "demo")) {
+    assert.throws(() => read(grant, origin, now, mode), { name: "R2ReadError", code: "mode-mismatch" }, mode);
+  }
+  assert.equal(binds, 0, "an absent port or wrong mode never asks the host");
+  const unauthorized = { name: "R2ReadError", code: "unauthorized" };
+  for (const approval of [null, undefined, {}, "synthetic", { ...grant, synthetic: false },
+    { ...grant, synthetic: "true" }, { ...grant, projectId: projectId + "-other" }, { ...grant, origin: undefined },
+    ...[now, now - 1, Number.NaN, Number.POSITIVE_INFINITY, now + 0.5, String(now + 10), undefined]
+      .map(expiresAt => ({ ...grant, expiresAt })),
+  ]) assert.throws(() => read(approval), unauthorized, JSON.stringify(approval));
+  for (const at of [Number.NaN, -1, now + 0.5, now + 10]) assert.throws(() => read(grant, origin, at), unauthorized);
+  for (const other of ["", "https://other.invalid", origin + "/"]) {
+    assert.throws(() => read(grant, other), unauthorized, other);
+  }
+  // Passing undefined to the helper would select its default, so call the route directly.
+  assert.throws(() => readEmbed({ bind, projects } as unknown as R2EmbedPorts, "demo", "synthetic-credential",
+    projectId, undefined, now), unauthorized);
+  // Even a matching host approval must name a canonical https origin.
+  for (const bad of ["null", "http://synthetic.invalid", "https://Synthetic.invalid", "https://synthetic.invalid/",
+    "https://synthetic.invalid:443", "https://user@synthetic.invalid", "https://synthetic.invalid/path"]) {
+    assert.throws(() => read({ ...grant, origin: bad }, bad), unauthorized, bad);
+  }
+  assert.equal(lookups, 0);
+  // Control: the last second of a valid grant reaches the lookup.
+  // The compliance gate admits synthetic reads under node:test by default.
+  assert.throws(() => read(grant, origin, now + 9), { name: "R2ReadError", code: "not_found" });
+  assert.equal(lookups, 1);
+});
+
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === "object") Object.values(value).forEach(deepFreeze);
+  return Object.freeze(value);
+}
+
+test("stored error localization changes only an exact own canonical message", () => {
+  const canonical = "synthetic canonical refusal";
+  const localized = "synthetic localized refusal";
+  // Parsed as a store would, with an own __proto__ field.
+  const stored = deepFreeze(JSON.parse('{"mode":"paper","__proto__":{"kept":true},"error":{"code":"not_found",' +
+    '"message":"' + canonical + '","requestId":"req-synthetic","extra":[1,{"b":null}]},"tail":"last"}') as object);
+  const before = JSON.stringify(stored);
+  const result = localizeStoredError(stored, "not_found", canonical, localized);
+  // Every other byte on the wire, including order and correlation id, is unchanged.
+  assert.equal(JSON.stringify(result), before.replace(canonical, localized));
+  assert.equal(JSON.stringify(stored), before);
+  // Nothing that only resembles a stored wire receipt is rewritten.
+  const error = { code: "not_found", message: canonical };
+  for (const body of [
+    Object.assign([], { error }), { error: Object.assign([], error) }, Object.create({ error }) as object,
+    { error: Object.create(error) as object },
+    { error: Object.assign(Object.create({ code: "not_found" }) as object, { message: canonical }) },
+    { error: Object.assign(Object.create({ message: canonical }) as object, { code: "not_found" }) },
+    { error: { ...error, message: "prefix " + canonical } }, { error: { ...error, message: canonical + "." } },
+    { error: { ...error, code: "bad_request" } }, { message: canonical, code: "not_found" },
+  ]) assert.equal(localizeStoredError(body, "not_found", canonical, localized), body);
 });
