@@ -532,6 +532,8 @@ function sequence(seed: number) {
   };
 }
 
+const DIRTY_COMMITMENT = "https://rpc.test/?api-key=synthetic-dirty";
+
 /** A random history of reads, plus the set of records that it broke. */
 function history(next: (below: number) => number) {
   const endpointCount = 1 + next(5);
@@ -561,7 +563,7 @@ function history(next: (below: number) => number) {
     }
     reads.push(made({
       status,
-      commitment: ["processed", "confirmed", "finalized"][next(3)]!,
+      commitment: next(12) === 0 ? DIRTY_COMMITMENT : ["processed", "confirmed", "finalized"][next(3)]!,
       hedged: next(2) === 0,
       slot: next(4) === 0 ? null : next(1_000),
       observations,
@@ -599,11 +601,12 @@ function oracle({ endpointCount, reads, elapsedMs, broken }: ReturnType<typeof h
   const failureKinds = Object.fromEntries(KINDS.map((kind) =>
     [kind, reads.flatMap((read) => read.failures).filter((r) => r.kind === kind && !broken.has(r)).length]));
   const highestSlots = ["confirmed", "finalized", "processed"].flatMap((commitment) => {
-    const slots = reads.flatMap((read) =>
+    const slots = reads.filter((read) => !read.observations.some((r) => broken.has(r))).flatMap((read) =>
       read.commitment === commitment && read.status === "observed" && read.slot !== null ? [read.slot] : []);
     return slots.length === 0 ? [] : [{ commitment, slot: Math.max(...slots) }];
   });
   const flagged = reads.flatMap((read, index) => [
+    ...(read.commitment === DIRTY_COMMITMENT ? [{ read: index, record: "commitment", at: 0 }] : []),
     ...read.observations.flatMap((r, position) => (broken.has(r) ? [{ read: index, record: "observation", at: position }] : [])),
     ...read.failures.flatMap((r, position) => (broken.has(r) ? [{ read: index, record: "failure", at: position }] : [])),
   ]);
@@ -648,7 +651,7 @@ function oracle({ endpointCount, reads, elapsedMs, broken }: ReturnType<typeof h
   else if (summary.unavailable === reads.length) health = "outage";
   else if (flagged.length > 0) health = "unverified";
   else if (summary.observed < reads.length || errors.length > 0) health = "degraded";
-  const recovered = reads.filter((read) => read.status === "observed" && read.failures.length > 0).length;
+  const recovered = reads.filter((read) => read.status === "observed" && read.failures.some((r) => !broken.has(r))).length;
   return { health, recovered, endpoints: rows, ranking, errors, latency, summary };
 }
 
@@ -695,6 +698,7 @@ test("diagnostics of generated histories match an exact oracle and add up across
     const { endpointCount, reads, elapsedMs } = generated;
     const actual = buildRpcFailoverDiagnostics(reads, { endpointCount, elapsedMs });
     assert.deepEqual(actual, oracle(generated), "round " + round);
+    assert.ok(!JSON.stringify(actual).includes("synthetic-dirty"), "leak in round " + round);
 
     const cut = next(reads.length + 1);
     assert.deepEqual(
@@ -742,21 +746,43 @@ test("health follows one fixed precedence over every combination of evidence", (
   assert.equal(checked, 29);
 });
 
-test("PINNED: an observed read that carries no record at all reads as healthy", () => {
-  // The reader never emits this shape. A replayed or hand-built outcome can. The module says
-  // missing evidence never reads as healthy, so a follow-up should answer `unverified` here.
-  const diagnostics = buildRpcFailoverDiagnostics([made({})], { endpointCount: 2 });
-  assert.equal(diagnostics.health, "healthy");
-  assert.deepEqual(diagnostics.endpoints.map((row) => row.health), ["unobserved", "unobserved"]);
+test("an observed read without an answer record is unverified, never healthy", () => {
+  // The reader never emits this shape. A replayed or hand-built outcome can.
+  const bare = buildRpcFailoverDiagnostics([made({})], { endpointCount: 2, elapsedMs: [4] });
+  assert.equal(bare.health, "unverified");
+  assert.equal(bare.summary.redactionClean, true, "nothing was flagged: the evidence is missing");
+  assert.deepEqual(bare.endpoints.map((row) => row.health), ["unobserved", "unobserved"]);
+
+  const answered = made({ observations: [observation(0)] });
+  const health = (reads: FailoverRead[]) => buildRpcFailoverDiagnostics(reads, { endpointCount: 2 }).health;
+  assert.equal(health([answered]), "healthy");
+  // One bare read among answered ones is enough, and it outranks a plain failure.
+  assert.equal(health([answered, made({}), answered]), "unverified");
+  assert.equal(health([answered, made({ failures: [failure(1, "timeout")] })]), "unverified");
+  // Reads that promise no answer need no record.
+  assert.equal(health([answered, made({ status: "unavailable" })]), "degraded");
+  assert.equal(health([made({ status: "unavailable" })]), "outage");
 });
 
-test("PINNED: `recovered` still counts a read whose only failure record is off contract", () => {
-  // Every other count leaves a flagged record out. `recovered` looks at the raw list.
-  const read = made({ observations: [observation(0)], failures: [{ ...failure(1, "timeout"), host: "bad/host" }] });
-  const diagnostics = buildRpcFailoverDiagnostics([read], { endpointCount: 2 });
-  assert.equal(diagnostics.recovered, 1);
-  assert.deepEqual(diagnostics.errors, []);
-  assert.equal(diagnostics.health, "unverified");
+test("`recovered` counts clean failure records only, and a timing outlives a flagged record", () => {
+  const dirty = { ...failure(1, "timeout"), host: "bad/host" };
+  const build = (...reads: FailoverRead[]) =>
+    buildRpcFailoverDiagnostics(reads, { endpointCount: 3, elapsedMs: reads.map((_, index) => index + 5) });
+  const only = build(made({ observations: [observation(0)], failures: [dirty] }));
+  assert.equal(only.recovered, 0);
+  assert.deepEqual(only.errors, []);
+  assert.equal(only.health, "unverified");
+
+  const mixed = build(
+    made({ observations: [observation(0)], failures: [dirty, failure(2, "timeout")] }),
+    made({ observations: [observation(0)], failures: [failure(1, "timeout"), failure(2, "timeout")] }),
+    made({ observations: [observation(0)] }),
+    made({ status: "unavailable", failures: [failure(1, "timeout")] }),
+  );
+  assert.equal(mixed.recovered, 2);
+  assert.deepEqual(mixed.errors, [{ kind: "timeout", count: 4 }]);
+  // The caller timed the whole read, so the latency keeps it.
+  assert.deepEqual(mixed.latency, { count: 3, minMs: 5, p50Ms: 6, p95Ms: 7, maxMs: 7 });
 });
 
 test("PINNED: params that cannot be serialised read as an outage with no request sent", async () => {
@@ -792,4 +818,370 @@ test("PINNED: two spellings of one URL pass the repeat check and can cross-check
   assert.deepEqual(asked, [A, A]);
   assert.equal(outcome.status, "observed");
   assert.deepEqual(outcome.observations.map((record) => record.host), [HOSTS[0], HOSTS[0]]);
+});
+
+// The redaction contract. Every off-contract value below carries this marker, so one leak check
+// covers them all.
+const SECRET = "synthetic-secret";
+const NO_KINDS = Object.fromEntries(KINDS.map((kind) => [kind, 0]));
+
+/** The whole diagnostics of one observed read whose only answer record is flagged. */
+const ONE_FLAGGED_ANSWER = {
+  health: "unverified",
+  recovered: 0,
+  endpoints: [{ endpoint: 0, host: null, health: "unobserved", attempts: 0, answers: 0, failures: 0, errorRateBps: null }],
+  ranking: [0],
+  errors: [],
+  latency: null,
+  summary: {
+    reads: 1, observed: 1, inconsistent: 0, unavailable: 0, hedged: 0, hedgeWins: 0,
+    endpoints: [],
+    failureKinds: NO_KINDS,
+    highestSlots: [],
+    flagged: [{ read: 0, record: "observation", at: 0 }],
+    redactionClean: false,
+  },
+};
+
+const answerFrom = (host: string | null) => made({ slot: 7, observations: [{ endpoint: 0, host, slot: 7 }] });
+const isClean = (host: string) => summarizeFailoverObservations([answerFrom(host)]).redactionClean;
+
+/** A flagged host leaves the fixed result above, so nothing of it can be in the output. */
+function assertFlagged(host: string) {
+  const label = JSON.stringify(host);
+  assert.deepEqual(buildRpcFailoverDiagnostics([answerFrom(host)], { endpointCount: 1 }), ONE_FLAGGED_ANSWER, label);
+}
+
+function assertClean(host: string) {
+  const { health, endpoints, summary } = buildRpcFailoverDiagnostics([answerFrom(host)], { endpointCount: 1 });
+  assert.deepEqual([health, endpoints[0]!.host, summary.endpoints[0]!.host, summary.redactionClean], ["healthy", host, host, true], host);
+  assert.deepEqual(summary.highestSlots, [{ commitment: "finalized", slot: 7 }]);
+}
+
+test("bare hosts pass and every other host text is flagged without a trace", () => {
+  const label63 = "a".repeat(63);
+  const name253 = [label63, label63, label63, "b".repeat(61)].join(".");
+  const name254 = name253 + "b";
+  for (const host of [
+    "rpc-a.test", "localhost", "rpc_node", "a", "7.test", "xn--bcher-kva.test", "a--b.test", "rpc-a.test.", "0x7f.test",
+    label63 + ".test", name253, name253 + ".", name253 + ".:65535",
+    "0.0.0.0", "127.0.0.1", "255.255.255.255", "127.0.0.1:8899",
+    "[::]", "[::1]", "[::1]:8899", "[2001:db8::1]", "[2001:db8:0:0:0:0:0:1]", "[1:2:3:4:5:6:7::]", "[::ffff:192.0.2.1]",
+    "[2001:db8:1:2:3:4:255.255.255.255]:1",
+  ]) assertClean(host);
+
+  for (const host of [
+    // Names: upper case, a bad label, or too long.
+    "", ".", "..", "RPC-A.test", "rpc-a.tesT", ".rpc.test", "rpc..test", "rpc.test..", "-rpc.test", "rpc-.test", "rpc.test-",
+    "a" + label63 + ".test", name254, name254 + ".", name254 + ":80",
+    // Not IPv4: the URL parser never leaves these as they are.
+    "256.0.0.1", "1.2.3", "1.2.3.4.5", "01.2.3.4", "1.2.3.4.", "2130706433", "0x7f000001", "rpc.test.1", "rpc.0x", "1.2.3.-4",
+    // Ports.
+    "rpc.test:", "rpc.test:0", "rpc.test:00", "rpc.test:080", "rpc.test:65536", "rpc.test:99999", "rpc.test:100000",
+    "rpc.test:-1", "rpc.test:+1", "rpc.test:1e3", "rpc.test:0x50", "rpc.test:80:80", "rpc.test: 80", "rpc.test:80 ", "rpc.test:\u0663",
+    "127.0.0.1:0", "[::1]:0", "[::1]:", "[::1]:65536", "[::1]:08", ":80",
+    // IPv6: bad brackets, groups, zone or IPv4 tail.
+    "[", "]", "[]", "[]:80", "::1", "[::1", "::1]", "[[::1]]", "[::1]]", "[::1]8899", "[::1].test", "a[::1]", "[:]", "[:::]", "[1]",
+    "[1:2:3:4:5:6:7]", "[1:2:3:4:5:6:7:8:9]", "[1:2:3:4:5:6:7:8::]", "[1::2::3]", "[:1:2:3:4:5:6:7]", "[1:2:3:4:5:6:7:]",
+    "[12345::]", "[g::1]", "[2001:DB8::1]", "[::1%eth0]", "[127.0.0.1]", "[::1.2.3]", "[::1.2.3.256]", "[::01.2.3.4]",
+    "[1.2.3.4::]", "[1:2:3:4:5:6:7:1.2.3.4]",
+    // URL parts, with and without a value worth stealing.
+    "https://rpc.test", "//rpc.test", "rpc.test/", "rpc.test/" + SECRET, "rpc.test?" + SECRET, "rpc.test#" + SECRET,
+    SECRET + "@rpc.test", "user:" + SECRET + "@rpc.test", "api-key=" + SECRET + ".rpc.test", "a&b.test", "a%2eb.test",
+    "rpc.test:8899/" + SECRET, "[::1]:8899?" + SECRET, "[" + SECRET + "]",
+  ]) assertFlagged(host);
+});
+
+test("one extra character is clean only where a host name can hold it", () => {
+  // The first 592 code units, then separators, lookalikes and halves of a surrogate pair.
+  const codes = [...Array.from({ length: 0x250 }, (_, code) => code), 0x2028, 0x2029, 0x212a, 0x3002, 0xfeff, 0xff0e, 0xff21, 0xd800, 0xdc00];
+  for (const code of codes) {
+    const extra = String.fromCharCode(code);
+    const word = /^[a-z0-9_]$/u.test(extra);
+    const cases: Array<[string, boolean]> = [
+      [extra + "rpc.test", word],
+      ["r" + extra + "pc.test", word || extra === "-" || extra === "."],
+      ["rpc.test" + extra, word || extra === "."],
+      ["rpc.test:80" + extra, /^[0-9]$/u.test(extra)],
+      ["[::1" + extra + "]", /^[a-f0-9]$/u.test(extra)],
+    ];
+    for (const [host, clean] of cases) assert.equal(isClean(host), clean, "code unit " + code + " in " + JSON.stringify(host));
+  }
+});
+
+test("exactly the ports from 1 to 65535 pass", () => {
+  const passed: number[] = [];
+  for (let port = 0; port <= 70_000; port += 1) if (isClean("rpc.test:" + port)) passed.push(port);
+  assert.deepEqual([passed.length, passed[0], passed.at(-1)], [65_535, 1, 65_535]);
+});
+
+test("generated addresses and names agree with the URL parser that made the hosts", () => {
+  const next = sequence(20_261_223);
+  /** The host the parser returns for this text, or null when it refuses it. */
+  const parsed = (host: string) => (URL.canParse("https://" + host) ? new URL("https://" + host).host : null);
+  const tally = { ipv6: [0, 0], ipv4: [0, 0], name: [0, 0] };
+  const group = () => (next(24) === 0 ? "12345" : next(24) === 0 ? "" : next(0x10000).toString(16));
+  const octet = () => (next(16) === 0 ? "0" + next(256) : String(next(next(8) === 0 ? 400 : 256)));
+  for (let round = 0; round < 6_000; round += 1) {
+    const groups = Array.from({ length: 1 + next(9) }, group);
+    if (next(3) === 0) groups[groups.length - 1] = [octet(), octet(), octet(), octet()].join(".");
+    let ipv6 = groups[0]!;
+    for (const part of groups.slice(1)) ipv6 += (next(6) === 0 ? "::" : ":") + part;
+    if (next(8) === 0) ipv6 = "::" + ipv6;
+    if (next(8) === 0) ipv6 += "::";
+    // The parser shortens IPv6 addresses, so compare only its verdict.
+    const accepted = parsed("[" + ipv6 + "]") !== null;
+    assert.equal(isClean("[" + ipv6 + "]"), accepted, ipv6);
+    tally.ipv6[accepted ? 1 : 0]! += 1;
+
+    const ipv4 = Array.from({ length: next(6) === 0 ? 3 + next(3) : 4 }, octet).join(".");
+    const kept = parsed(ipv4) === ipv4;
+    assert.equal(isClean(ipv4), kept, ipv4);
+    tally.ipv4[kept ? 1 : 0]! += 1;
+
+    const alphabet = "abxyz0189_-.";
+    const name = Array.from({ length: 1 + next(10) }, () => alphabet[next(alphabet.length)]).join("");
+    // The parser also keeps empty labels and edge hyphens. A clean name must survive it.
+    const clean = isClean(name);
+    if (clean) assert.equal(parsed(name), name);
+    tally.name[clean ? 1 : 0]! += 1;
+  }
+  for (const [shape, counts] of Object.entries(tally)) assert.ok(Math.min(...counts) > 500, shape + " " + counts.join("/"));
+});
+
+test("hosts the reader takes from odd endpoint URLs stay clean", async () => {
+  const expected: Array<[string, string, boolean]> = [
+    ["https://RPC-A.Test/v1/" + SECRET, "rpc-a.test", true],
+    ["https://rpc-a.test:443/?api-key=" + SECRET, "rpc-a.test", true],
+    ["http://rpc-a.test:443/", "rpc-a.test:443", true],
+    ["http://rpc-a.test.:08899/", "rpc-a.test.:8899", true],
+    ["http://b\u00fccher.test/", "xn--bcher-kva.test", true],
+    ["http://2130706433:8899/", "127.0.0.1:8899", true],
+    ["http://[2001:DB8:0:0:0:0:0:1]:8899/", "[2001:db8::1]:8899", true],
+    ["http://[::ffff:192.0.2.1]/", "[::ffff:c000:201]", true],
+    ["http://rpc_node:8899/", "rpc_node:8899", true],
+    // The parser keeps these, but they are not bare hosts.
+    ["http://rpc-a.test:0/", "rpc-a.test:0", false],
+    ["http://key=" + SECRET + ".test/", "key=" + SECRET + ".test", false],
+    ["http://key&" + SECRET + ".test/", "key&" + SECRET + ".test", false],
+  ];
+  for (const [url, host, clean] of expected) {
+    const reader = createFailoverReader({
+      endpoints: [url],
+      timers: inertTimers,
+      fetchImpl: async () => ({ ok: true, status: 200, text: async () => '{"jsonrpc":"2.0","id":1,"result":7}' }),
+    });
+    const outcome = await reader.read("getSlot", []);
+    assert.equal(outcome.observations[0]!.host, host);
+    if (clean) assertClean(host);
+    else assertFlagged(host);
+    assert.ok(!JSON.stringify(buildRpcFailoverDiagnostics([outcome], { endpointCount: 1 })).includes(SECRET), "leak from case " + host.length);
+  }
+});
+
+test("a record with another own property or a wrong field type is flagged by position only", () => {
+  const url = "https://rpc.test/?api-key=" + SECRET;
+  const hide = (record: object, key: PropertyKey) => Object.defineProperty({ ...record }, key, { value: url, enumerable: false });
+  const drop = (record: object, key: string) => Object.fromEntries(Object.entries(record).filter(([name]) => name !== key));
+  const good = { observation: observation(0, 5), failure: { ...failure(0, "stale slot"), slot: 5 } };
+  const wrong: Record<string, unknown[]> = {
+    endpoint: ["0", -1, 0.5, Number.NaN, 2 ** 53, null, undefined, 0n, [0], url],
+    host: [undefined, 7, true, [HOSTS[0]], { toString: () => HOSTS[0] }, new String(HOSTS[0]), url],
+    slot: ["5", -1, 0.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53, undefined, 5n, new Number(5), url],
+    kind: ["Timeout", "timeout ", "", "__proto__", "constructor", "hasOwnProperty", null, undefined, ["timeout"], url],
+    code: ["0", 0.5, Number.NaN, 2 ** 53, null, undefined, 0n, url],
+    status: ["200", 0.5, Number.POSITIVE_INFINITY, undefined, [200], url],
+  };
+  const broken: Array<["observation" | "failure", unknown]> = [];
+  for (const [name, record] of Object.entries(good) as Array<["observation" | "failure", object]>) {
+    for (const key of Object.keys(record)) {
+      for (const value of wrong[key]!) broken.push([name, { ...record, [key]: value }]);
+      // The slot of a failure is the one optional field.
+      if (name !== "failure" || key !== "slot") broken.push([name, drop(record, key)]);
+      // A field that is only inherited is a missing one.
+      if (name !== "failure" || key !== "slot") broken.push([name, Object.assign(Object.create({ ...record }) as object, drop(record, key))]);
+    }
+    broken.push(
+      [name, { ...record, url }], [name, { ...record, [Symbol(url)]: 1 }], [name, { ...record, [url]: 1 }],
+      [name, hide(record, "url")], [name, hide(record, Symbol("url"))], [name, { ...record, toJSON: () => url }],
+      [name, Object.defineProperty({ ...record }, "__proto__", { value: { url }, enumerable: true })],
+      [name, null], [name, undefined], [name, url], [name, 5], [name, [0, url, 5]], [name, () => url],
+    );
+  }
+  assert.equal(broken.length, 120, "wrong values, missing or inherited fields, extra properties, and no record at all");
+  for (const [record, value] of broken) {
+    const lists = record === "observation" ? { observations: [good.observation, value] } : { failures: [good.failure, value] };
+    const outcome = made({ status: "unavailable", ...lists } as Parameters<typeof made>[0]);
+    const diagnostics = buildRpcFailoverDiagnostics([outcome], { endpointCount: 1 });
+    // The clean twin beside it is still counted.
+    const [answers, failures] = record === "observation" ? [1, 0] : [0, 1];
+    assert.deepEqual(diagnostics.summary, {
+      reads: 1, observed: 0, inconsistent: 0, unavailable: 1, hedged: 0, hedgeWins: 0,
+      endpoints: [{ endpoint: 0, host: HOSTS[0], attempts: 1, answers, failures }],
+      failureKinds: { ...NO_KINDS, "stale slot": failures },
+      highestSlots: [],
+      flagged: [{ read: 0, record, at: 1 }],
+      redactionClean: false,
+    });
+    assert.ok(!JSON.stringify(diagnostics).includes(SECRET));
+  }
+});
+
+test("a commitment that is not a plain name is flagged, and its slot is not tracked", async () => {
+  const other = made({ commitment: "confirmed", slot: 5, observations: [observation(0, 5)] });
+  for (const commitment of ["processed", "confirmed", "finalized", "recent", "singleGossip", "root", "max"]) {
+    const summary = summarizeFailoverObservations([made({ commitment, slot: 9, observations: [observation(0, 9)] })]);
+    assert.deepEqual([summary.highestSlots, summary.flagged], [[{ commitment, slot: 9 }], []]);
+  }
+  for (const commitment of [
+    "", " ", "finalized ", "finalized\n", "finalized\u0000", "https://rpc.test/" + SECRET, "finalized?" + SECRET, SECRET + "@rpc.test",
+    "a=b", "a&b", "a%20b", "deadbeef0123", "rpc.test", "a".repeat(17), "\uff46inalized",
+  ]) {
+    const read = made({ commitment, slot: 9, observations: [observation(1, 9)], failures: [failure(0, "timeout")] });
+    const diagnostics = buildRpcFailoverDiagnostics([other, read], { endpointCount: 2 });
+    assert.deepEqual(diagnostics.summary.flagged, [{ read: 1, record: "commitment", at: 0 }], JSON.stringify(commitment));
+    assert.deepEqual(diagnostics.summary.highestSlots, [{ commitment: "confirmed", slot: 5 }]);
+    assert.equal(diagnostics.health, "unverified");
+    // The commitment is no part of a record, so the clean records beside it still count.
+    assert.deepEqual(diagnostics.endpoints.map((row) => row.attempts), [2, 1]);
+    assert.equal(diagnostics.recovered, 1);
+    assert.ok(!JSON.stringify(diagnostics).includes(SECRET));
+  }
+
+  // The reader copies the caller's text into the outcome, so a real read can carry this.
+  const reader = createFailoverReader({
+    endpoints: [A],
+    timers: inertTimers,
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => '{"jsonrpc":"2.0","id":1,"result":7}' }),
+  });
+  const outcome = await reader.read("getSlot", [{ commitment: "https://rpc.test/?api-key=" + SECRET }]);
+  const summary = summarizeFailoverObservations([outcome]);
+  assert.deepEqual([summary.highestSlots, summary.flagged], [[], [{ read: 0, record: "commitment", at: 0 }]]);
+  assert.ok(!JSON.stringify(summary).includes(SECRET));
+});
+
+test("values that throw, change or go missing while they are read leak nothing", () => {
+  const boom = () => { throw new Error("https://rpc.test/?api-key=" + SECRET); };
+  const revoked = () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    return proxy;
+  };
+  const good = observation(0, 5);
+  const hostile: unknown[] = [
+    { endpoint: 0, slot: 5, get host() { return boom(); } },
+    { endpoint: 0, host: HOSTS[0], get slot() { return boom(); } },
+    new Proxy({ ...good }, { ownKeys: boom }),
+    new Proxy({ ...good }, { get: boom }),
+    revoked(),
+  ];
+  const observations = [...hostile, good] as FailoverObservation[];
+  // A hole in the list is a record that went missing.
+  delete observations[1];
+  const failures = [new Proxy(failure(1, "timeout"), { getOwnPropertyDescriptor: boom }), failure(1, "timeout")];
+  const { summary, recovered } = buildRpcFailoverDiagnostics([made({ observations, failures, slot: 5 })], { endpointCount: 2 });
+  assert.deepEqual(summary.flagged, [
+    ...hostile.map((_, index) => ({ read: 0, record: "observation", at: index })), { read: 0, record: "failure", at: 0 },
+  ]);
+  assert.deepEqual(summary.endpoints.map((row) => [row.answers, row.failures]), [[1, 0], [0, 1]]);
+  assert.deepEqual([summary.highestSlots, recovered], [[], 1]);
+
+  const fine = made({ observations: [good] });
+  const missing = [fine, fine, fine];
+  delete missing[1];
+  const refused: unknown[][] = [
+    missing,
+    [fine, { ...fine, get status() { return boom(); } }],
+    [fine, Object.defineProperty({ ...fine }, "commitment", { get: boom })],
+    [fine, { ...fine, observations: new Proxy([good], { get: boom }) }],
+    [fine, revoked()],
+  ];
+  for (const reads of refused) {
+    for (const run of [
+      () => summarizeFailoverObservations(reads as FailoverRead[]),
+      () => buildRpcFailoverDiagnostics(reads as FailoverRead[], { endpointCount: 1 }),
+    ]) {
+      assert.throws(run, (error: unknown) => {
+        assert.ok(error instanceof TypeError && !("cause" in error));
+        return error.message === "read 1 is not a failover read outcome";
+      });
+    }
+  }
+
+  // Each value is read once and used as checked, so a second answer never reaches the result.
+  const flips = <T>(first: T) => {
+    let reads = 0;
+    return () => { reads += 1; return reads === 1 ? first : SECRET; };
+  };
+  const shifty = made({ observations: [good], slot: 5 });
+  Object.defineProperty(shifty, "status", { get: flips("observed"), enumerable: true });
+  Object.defineProperty(shifty, "commitment", { get: flips("finalized"), enumerable: true });
+  Object.defineProperty(shifty, "slot", { get: flips(5), enumerable: true });
+  const once = summarizeFailoverObservations([shifty]);
+  assert.deepEqual(once, summarizeFailoverObservations([made({ observations: [good], slot: 5 })]));
+  const elapsedMs = Object.defineProperty([0], 0, { get: flips(8) });
+  assert.deepEqual(buildRpcFailoverDiagnostics([fine], { endpointCount: 1, elapsedMs }).latency,
+    { count: 1, minMs: 8, p50Ms: 8, p95Ms: 8, maxMs: 8 });
+});
+
+test("clean hosts that disagree give null, and a flagged host has no say", () => {
+  const seen = (...hosts: Array<string | null>) =>
+    summarizeFailoverObservations(hosts.map((host) => made({ observations: [{ endpoint: 0, host, slot: null }] }))).endpoints;
+  const row = (host: string | null, answers: number) => [{ endpoint: 0, host, attempts: answers, answers, failures: 0 }];
+  assert.deepEqual(seen("a.test", "a.test"), row("a.test", 2));
+  for (const pair of [["a.test", "b.test"], ["a.test", "a.test:80"], ["a.test:1", "a.test:2"], ["a.test", null], ["[::1]", "[::2]"]]) {
+    assert.deepEqual(seen(...pair), row(null, 2));
+    assert.deepEqual(seen(...[...pair].reverse()), row(null, 2));
+    // Going back to the first host does not settle the dispute.
+    assert.deepEqual(seen(...pair, pair[0]!), row(null, 3));
+  }
+  for (const dirty of ["b.test/" + SECRET, "A.test", "a.test:0", "[::1"]) {
+    assert.deepEqual(seen(dirty, "a.test"), row("a.test", 1));
+    assert.deepEqual(seen("a.test", dirty), row("a.test", 1));
+    assert.deepEqual(seen(dirty), []);
+  }
+
+  // An answer and a failure at one position are compared too.
+  const { endpoints } = buildRpcFailoverDiagnostics([
+    made({ observations: [observation(0)] }),
+    made({ status: "unavailable", failures: [failure(0, "timeout", 0, null, "moved.test")] }),
+  ], { endpointCount: 1 });
+  assert.deepEqual(endpoints, [
+    { endpoint: 0, host: null, health: "degraded", attempts: 2, answers: 1, failures: 1, errorRateBps: 5_000 },
+  ]);
+});
+
+test("a lower or malformed slot never replaces an accepted one", () => {
+  const accepted = (slot: number, commitment = "finalized") => made({ slot, commitment, observations: [observation(0, slot)] });
+  const highest = (reads: FailoverRead[]) => summarizeFailoverObservations(reads).highestSlots;
+  const top = [{ commitment: "finalized", slot: 500 }];
+  assert.deepEqual(highest([accepted(499), accepted(500), accepted(0)]), top);
+  assert.deepEqual(highest([accepted(500), made({ observations: [observation(0)] })]), top);
+  assert.deepEqual(highest([accepted(500), accepted(9_000, "processed"), accepted(7, "confirmed")]), [
+    { commitment: "confirmed", slot: 7 }, ...top, { commitment: "processed", slot: 9_000 },
+  ]);
+  assert.deepEqual(highest([accepted(500), accepted(Number.MAX_SAFE_INTEGER)]), [{ commitment: "finalized", slot: Number.MAX_SAFE_INTEGER }]);
+
+  const malformed: unknown[] = [-1, 500.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53, "900", 900n, undefined, [900], SECRET];
+  for (const slot of malformed) {
+    // In a record it is flagged. The read's own slot was copied from that record, so it goes too.
+    const read = made({ slot: 900, observations: [{ endpoint: 0, host: HOSTS[0]!, slot: slot as number }] });
+    for (const reads of [[accepted(500), read], [read, accepted(500)]]) {
+      const summary = summarizeFailoverObservations(reads);
+      assert.deepEqual(summary.highestSlots, top);
+      assert.deepEqual(summary.flagged, [{ read: reads.indexOf(read), record: "observation", at: 0 }]);
+      assert.equal(summary.endpoints[0]!.answers, 1);
+    }
+    // On an observed read it refuses the whole list.
+    const outcome = { ...accepted(500), slot } as FailoverRead;
+    assert.throws(() => highest([accepted(500), outcome]), (error: unknown) =>
+      error instanceof TypeError && error.message === "read 1 is not a failover read outcome");
+    // Other reads accepted no slot, so a stray one is ignored.
+    for (const status of ["inconsistent", "unavailable"] as const) {
+      assert.deepEqual(highest([accepted(500), { ...made({ status }), slot } as FailoverRead]), top);
+    }
+  }
+  // In a cross-check the slot may come from the flagged answer.
+  const crossed = made({ slot: 900, observations: [observation(0, 600), { ...observation(1, 900), host: "bad/host" }] });
+  assert.deepEqual(highest([accepted(500), crossed]), top);
 });
