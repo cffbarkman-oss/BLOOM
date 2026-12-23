@@ -63,12 +63,65 @@ test("synthetic probe can use explicit literal loopback origin only; credentials
   assert.equal(validateBaseUrl("http://127.0.0.1:8090/"), "http://127.0.0.1:8090");
   assert.equal(validateBaseUrl("https://[::1]:8090"), "https://[::1]:8090");
   assert.equal(validateBaseUrl("http://127.0.0.1/"), "http://127.0.0.1");
-  for (const target of ["", "https://example.invalid", "http://localhost:8080", "http://127.1",
+  for (const target of ["", "https://example.invalid", "http://127.1",
     "http://127.0.0.1:65536", "http://127.0.0.1:0", "http://127.0.0.1\n", "http://127.0.0.1:8080/health",
     "http://127.0.0.1/?q=synthetic", "http://127.0.0.1/#synthetic",
     "http://synthetic@127.0.0.1:8080", "file:///tmp", "http://127.0.0.1.example.invalid", null]) {
     assert.throws(() => validateBaseUrl(target), /loopback origin/);
   }
+});
+
+test("synthetic probe accepts the localhost name but never asks a resolver for its address", async () => {
+  assert.equal(validateBaseUrl("http://localhost"), "http://127.0.0.1");
+  assert.equal(validateBaseUrl("http://localhost:8080/"), "http://127.0.0.1:8080");
+  assert.equal(validateBaseUrl("https://localhost:8443"), "https://127.0.0.1:8443");
+  const hosts = [];
+  await runSyntheticCheck({
+    baseUrl: "http://localhost:8090", now: clock(), wallNow: wallClock,
+    fetchImpl: async url => { hosts.push(url.host); return sample(health); },
+  });
+  assert.deepEqual(hosts, ["127.0.0.1:8090", "127.0.0.1:8090", "127.0.0.1:8090"]);
+});
+
+test("synthetic probe target refusals make no request and carry only the fixed message", async () => {
+  const user = ["synthetic-user", "synthetic-word"].join(":") + "@";
+  const targets = [];
+  for (const host of ["127.0.0.1", "[::1]", "localhost"]) {
+    targets.push(
+      "http://" + user + host, "http://synthetic-user@" + host + ":8080", "http://@" + host, "http://:@" + host,
+      "http://" + host + "@example.invalid", "http://" + host + ":8080@example.invalid",
+      "http://" + host + "\\@example.invalid", "http://" + host + ".example.invalid", "http://" + host + ".",
+      "http://" + host + "?q=1", "http://" + host + "/?q=1", "http://" + host + "#x", "http://" + host + "/#x",
+      "http://" + host + "/health", "http://" + host + "//", "http://" + host + "/..", "http://" + host + "/%2e",
+      "http://" + host + ":", "http://" + host + ":0", "http://" + host + ":08080", "http://" + host + ":65536",
+      "http://" + host + ":+80", "http://" + host + ":80:80", "http://" + host + ":8080\u0660",
+      " http://" + host, "http://" + host + "\t", "http://" + host + "\n", "http://" + host + "\u00a0",
+      "http://" + host + "\nhttp://" + host, "ht\ttp://" + host, "http://\t" + host,
+      "ftp://" + host, "ws://" + host, "file://" + host, "http:" + host, "http:/" + host, "//" + host, host,
+      "HTTP://" + host, "http:\\\\" + host,
+    );
+  }
+  targets.push(
+    "http://LOCALHOST", "http://localhost.localdomain", "http://sub.localhost", "http://xlocalhost",
+    "http://127.0.0.2", "http://127.0.0.1.", "http://0.0.0.0", "http://[::]", "http://[::2]", "http://::1",
+    "http://[::ffff:127.0.0.1]", "http://[0:0:0:0:0:0:0:1]", "http://[::1%25lo]", "http://2130706433",
+    "http://0x7f.0.0.1", "http://0177.0.0.1", "http://127.0.0.01", "http://\uff11\uff12\uff17.0.0.1", "http://%31%32%37.0.0.1",
+    "http://", "data:,x", undefined, 0, true, {}, ["http://127.0.0.1"], new URL("http://127.0.0.1"),
+    Object("http://127.0.0.1"), { toString: () => "http://127.0.0.1" },
+  );
+  let calls = 0;
+  for (const target of targets) {
+    const refused = error => {
+      assert.equal(error.message, "Synthetic check requires a literal HTTP(S) loopback origin", String(target));
+      assert.equal(error.cause, undefined);
+      return true;
+    };
+    assert.throws(() => validateBaseUrl(target), refused);
+    // An undefined option means the documented default, not a refused target.
+    if (target !== undefined)
+      await assert.rejects(runSyntheticCheck({ baseUrl: target, fetchImpl: async () => { ++calls; } }), refused);
+  }
+  assert.equal(calls, 0);
 });
 
 test("synthetic closed result validation rejects HTTP errors, degraded health, malformed/stale/non-sentinel reads", async () => {
@@ -124,6 +177,227 @@ test("synthetic probe cancels a body once it exceeds the byte cap and never emit
   });
   assert.equal(report.probes[0].outcome, "invalid-body");
   assert.equal(cancelled, true);
+});
+
+/** Run one check whose three attempts all use the same transport. */
+const outcomes = async fetchImpl => {
+  const report = await runSyntheticCheck({ fetchImpl, now: clock(), wallNow: wallClock });
+  return report.probes.map(probe => probe.outcome);
+};
+const every = outcome => [outcome, outcome, outcome];
+const json = { "content-type": "application/json" };
+/** A valid sentinel body for whichever route is asked for. */
+const valid = url => ({ "/health": health, "/trades": trades, "/tokens/search": search })[url.pathname];
+
+test("synthetic probe fails every redirect and every status other than 200 without a second request", async () => {
+  const seen = [];
+  for (const status of [201, 202, 204, 206, 300, 301, 302, 303, 304, 307, 308, 400, 401, 404, 429, 500, 503]) {
+    const empty = [204, 304].includes(status);
+    let cancelled = 0;
+    assert.deepEqual(await outcomes(async url => {
+      seen.push(url.href);
+      const body = empty ? null : new ReadableStream({ cancel() { ++cancelled; } });
+      return new Response(body, { status, headers: { ...json, location: "http://example.invalid/private" } });
+    }), every("http-error"), String(status));
+    assert.equal(cancelled, empty ? 0 : 3, "an unread body is discarded");
+  }
+  assert.equal(seen.length, 17 * 3);
+  assert.ok(seen.every(href => href.startsWith(DEFAULT_BASE_URL + "/")));
+
+  // A valid 200 body does not count when the transport reached it by a redirect.
+  const reached = extra => async url => Object.defineProperties(sample(valid(url)),
+    Object.fromEntries(Object.entries(extra(url)).map(([key, value]) => [key, { value }])));
+  assert.deepEqual(await outcomes(reached(url => ({ url: url.href }))), every("ok"));
+  assert.deepEqual(await outcomes(reached(url => ({ url: url.href, redirected: true }))), every("http-error"));
+  assert.deepEqual(await outcomes(reached(() => ({ url: "http://example.invalid/health" }))), every("http-error"));
+  assert.deepEqual(await outcomes(reached(() => ({ url: DEFAULT_BASE_URL + "/other" }))), every("http-error"));
+  // Manual redirect mode reports an opaque response with status 0.
+  assert.deepEqual(await outcomes(reached(() => ({ status: 0, type: "opaqueredirect" }))), every("http-error"));
+});
+
+test("synthetic probe accepts a body of exactly the byte cap, not one byte more", async () => {
+  const cap = 64 * 1024;
+  const sized = (size, headers = {}) => async url =>
+    new Response(JSON.stringify(valid(url)).padEnd(size), { headers: { ...json, ...headers } });
+  assert.deepEqual(await outcomes(sized(cap)), every("ok"));
+  assert.deepEqual(await outcomes(sized(cap, { "content-length": String(cap) })), every("ok"));
+  assert.deepEqual(await outcomes(sized(cap + 1)), every("invalid-body"));
+  // The declared length is only an early refusal; the counted bytes decide.
+  assert.deepEqual(await outcomes(sized(cap + 1, { "content-length": "2" })), every("invalid-body"));
+  for (const declared of [String(cap + 1), "9".repeat(400), "-1", "1e3", "0x10", "2, 2", "synthetic"])
+    assert.deepEqual(await outcomes(sized(0, { "content-length": declared })), every("invalid-body"), declared);
+});
+
+test("synthetic probe bounds a body of endless empty chunks and refuses chunks that are not bytes", async () => {
+  let pulls = 0;
+  let cancelled = 0;
+  assert.deepEqual(await outcomes(async () => new Response(new ReadableStream({
+    pull(controller) {
+      // Stop far above the cap: an unbounded reader then fails here instead of hanging.
+      if (++pulls > 5_000) controller.close();
+      else controller.enqueue(new Uint8Array(0));
+    },
+    cancel() { ++cancelled; },
+  }), { headers: json })), every("invalid-body"));
+  assert.equal(cancelled, 3);
+  assert.ok(pulls <= 3 * 1_030, String(pulls));
+  for (const chunk of ["{}", 1, null, { byteLength: 1 }])
+    assert.deepEqual(await outcomes(async () => ({
+      status: 200, headers: new Headers(json),
+      body: new ReadableStream({ start(controller) { controller.enqueue(chunk); controller.close(); } }),
+    })), every("invalid-body"));
+});
+
+test("synthetic probe times out at three seconds when its transport ignores the abort", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const late = [];
+  let cancelled = 0;
+  const report = await runSyntheticCheck({
+    now: clock(), wallNow: wallClock,
+    fetchImpl: (url, { signal }) => {
+      setImmediate(() => {
+        t.mock.timers.tick(2_999);
+        assert.equal(signal.aborted, false);
+        t.mock.timers.tick(1);
+        assert.equal(signal.aborted, true);
+      });
+      return new Promise((resolve, reject) => late.push({ resolve, reject }));
+    },
+  });
+  assert.deepEqual(report.probes.map(probe => probe.outcome), every("timeout"));
+  // Late answers are discarded unread, and a late failure is not an unhandled rejection.
+  const body = () => new ReadableStream({ cancel() { ++cancelled; } });
+  late[0].resolve(new Response(body(), { headers: json }));
+  late[1].reject(new Error("private late diagnostic"));
+  late[2].resolve(undefined);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(cancelled, 1);
+});
+
+test("synthetic probe times out and cancels a body that stalls after its headers", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let cancelled = 0;
+  assert.deepEqual(await outcomes(async () => new Response(new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode('{"status":"ok"')); },
+    pull() { setImmediate(() => t.mock.timers.tick(3_000)); return new Promise(() => {}); },
+    cancel() { ++cancelled; },
+  }, { highWaterMark: 0 }), { headers: json })), every("timeout"));
+  assert.equal(cancelled, 3);
+});
+
+test("synthetic probe reports an aborted transport as a timeout and clears finished deadlines", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  assert.deepEqual(await outcomes((url, { signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener("abort", () => reject(new Error("private abort diagnostic")));
+    setImmediate(() => t.mock.timers.tick(3_000));
+  })), every("timeout"));
+  const signals = [];
+  assert.deepEqual(await outcomes(async (url, { signal }) => { signals.push(signal); return sample(valid(url)); }), every("ok"));
+  t.mock.timers.tick(60_000);
+  assert.deepEqual(signals.map(signal => signal.aborted), [false, false, false]);
+});
+
+test("synthetic probe output never contains a body, a target or an error from any failure path", async () => {
+  const secret = "private-marker";
+  const target = "http://127.0.0.1:18080";
+  const fail = () => { throw new Error(secret + " " + target); };
+  const badStream = extra => new ReadableStream({ cancel: fail, ...extra });
+  const transports = {
+    "synchronous throw": [fail, "transport-error"],
+    "rejection with text": [async () => { throw secret; }, "transport-error"],
+    "no response": [async () => undefined, "transport-error"],
+    "throwing getter": [async () => ({ get status() { return fail(); } }), "transport-error"],
+    "failed cancel": [async () => new Response(badStream(), { status: 500, statusText: secret }), "http-error"],
+    "cancel that throws": [async () => ({ status: 500, body: { cancel: fail } }), "http-error"],
+    "body error": [async () => new Response(badStream({ pull: fail }), { headers: json }), "invalid-body"],
+    "text body": [async () => new Response(secret, { headers: json }), "invalid-body"],
+    "wrong type": [async () => new Response(secret, { headers: { "content-type": secret } }), "invalid-body"],
+    "extra fields": [async url => sample({ ...valid(url), note: secret, url: target }), "ok"],
+  };
+  for (const [name, [fetchImpl, expected]] of Object.entries(transports)) {
+    const report = await runSyntheticCheck({ baseUrl: target, fetchImpl, now: clock(), wallNow: wallClock });
+    assert.deepEqual(report.probes.map(probe => probe.outcome), every(expected), name);
+    for (const text of [JSON.stringify(report), syntheticExposition(report)])
+      assert.doesNotMatch(text, /private-marker|127\.0\.0\.1|18080|https?:/, name);
+  }
+});
+
+const goodReport = () => ({
+  synthetic: true,
+  probes: paths.map(route => ({ synthetic: true, route, outcome: "ok", elapsedSeconds: 0.25, observedAtSeconds: 1_700_000_000 })),
+});
+
+test("synthetic exposition is a closed grammar of the four gauges with finite numbers", () => {
+  const report = goodReport();
+  report.probes[1] = { ...report.probes[1], outcome: "timeout", elapsedSeconds: 1e-7, body: "private-marker", url: DEFAULT_BASE_URL };
+  report.probes[2] = { ...report.probes[2], elapsedSeconds: Number.MAX_VALUE, observedAtSeconds: null };
+  report.error = new Error("private-marker");
+  const lines = syntheticExposition(report).split("\n");
+  assert.equal(lines.pop(), "");
+  const samples = [];
+  let family;
+  for (const line of lines) {
+    const help = /^# HELP (\w+) [\w ().;-]+$/.exec(line);
+    const type = /^# TYPE (\w+) gauge$/.exec(line);
+    const row = /^(\w+)\{route="([^"\\]+)",synthetic="true"\} (\S+)$/.exec(line);
+    if (help) family = help[1];
+    else if (type) assert.equal(type[1], family);
+    else {
+      assert.ok(row, line);
+      assert.equal(row[1], family);
+      assert.ok(paths.includes(row[2]) && Number.isFinite(Number(row[3])), line);
+      samples.push([row[1], row[2], Number(row[3])]);
+    }
+  }
+  const [success, duration, observed, timestamp] = SYNTHETIC_METRICS;
+  assert.deepEqual(samples, [
+    [success, "/health", 1], [success, "/trades", 0], [success, "/tokens/search", 1],
+    [duration, "/health", 0.25], [duration, "/trades", 1e-7], [duration, "/tokens/search", Number.MAX_VALUE],
+    [observed, "/health", 1], [observed, "/trades", 1], [observed, "/tokens/search", 1],
+    [timestamp, "/health", 1_700_000_000], [timestamp, "/trades", 1_700_000_000],
+  ]);
+});
+
+test("synthetic exposition refuses malformed reports with one fixed error", () => {
+  const refused = (report, label) => assert.throws(() => syntheticExposition(report), error => {
+    assert.equal(error.message, "Invalid synthetic probe report", label);
+    assert.equal(error.cause, undefined);
+    return true;
+  }, label);
+  const fail = () => { throw new Error("private-marker"); };
+  for (const report of [undefined, null, 0, "private-marker", [], {}, { synthetic: true }, { synthetic: true, probes: {} },
+    { synthetic: true, probes: [] }, { synthetic: true, probes: new Array(3) }, { synthetic: true, probes: [null, null, null] },
+    { ...goodReport(), synthetic: "true" }, { ...goodReport(), probes: goodReport().probes.slice(1) },
+    { ...goodReport(), probes: [...goodReport().probes, goodReport().probes[0]] },
+    { ...goodReport(), probes: goodReport().probes.reverse() },
+    { synthetic: true, get probes() { return fail(); } }]) refused(report, "report shape");
+  const fields = {
+    synthetic: [false, 1, "true", undefined],
+    route: ["/other", '/health"} 1', undefined],
+    outcome: ["private-marker", "OK", undefined, null],
+    elapsedSeconds: [NaN, Infinity, -1, "1", 1n, undefined, "private-marker", { valueOf: () => 1 }],
+    observedAtSeconds: [NaN, Infinity, 0, -1, 8_640_000_000_001, "1", 1n, undefined],
+  };
+  for (const [field, values] of Object.entries(fields)) {
+    for (const value of values) {
+      const report = goodReport();
+      report.probes[2][field] = value;
+      refused(report, field);
+    }
+    const report = goodReport();
+    Object.defineProperty(report.probes[2], field, { get: fail });
+    refused(report, field + " accessor");
+  }
+});
+
+test("synthetic exposition prints only values it checked, even from changing accessors", () => {
+  for (const [field, good] of Object.entries(goodReport().probes[0])) {
+    const report = goodReport();
+    let reads = 0;
+    Object.defineProperty(report.probes[0], field, { get: () => ++reads === 1 ? good : "private-marker" });
+    assert.equal(syntheticExposition(report), syntheticExposition(goodReport()), field);
+    assert.equal(reads, 1, field);
+  }
 });
 
 test("synthetic probe emits only fixed synthetic route gauges; invalid elapsed clocks are absent, never zero", async () => {
