@@ -72,16 +72,18 @@ test("the hand-built history passes whole and at every prefix", () => {
 
 test("accepted and refused checks leave caller arrays untouched", () => {
   const genesis = fundedGenesis(), frames = fullHistory(), destination = { ...scope };
+  // A slice is a new outer array, so it needs its own freeze and comparison.
+  const prefix = frames.slice(0, 4);
   const tampered = fullHistory();
   tampered[8].balances[5].closing += 1n;
-  const before = structuredClone({ genesis, frames, destination, tampered });
-  freezeDeep({ genesis, frames, destination, tampered });
+  const before = structuredClone({ genesis, frames, prefix, destination, tampered });
+  freezeDeep({ genesis, frames, prefix, destination, tampered });
   // A write to a frozen row or array would throw a TypeError here.
   checkHistory(genesis, frames, destination);
-  checkHistory(genesis, frames.slice(0, 4), destination, false);
+  checkHistory(genesis, prefix, destination, false);
   checkHistory(genesis, frames, destination);
   assert.throws(() => checkHistory(genesis, tampered, destination), { name: "AssertionError", message: /^unexplained closing/ });
-  assert.deepEqual({ genesis, frames, destination, tampered }, before);
+  assert.deepEqual({ genesis, frames, prefix, destination, tampered }, before);
 });
 
 test("the destination flags must be exact and are checked first", () => {
