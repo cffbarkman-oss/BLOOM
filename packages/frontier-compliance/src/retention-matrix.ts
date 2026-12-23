@@ -60,6 +60,8 @@ export interface ComplianceRetentionMatrixInput {
 
 export type AcceptanceStatus = "accepted" | "missing" | "refused";
 export type RetentionOutcome = ReturnType<typeof retentionReview>;
+/** Why a retention check could not be reviewed. A broken timestamp or window is named before a missing policy. */
+export type RetentionFault = "trigger-invalid" | "trigger-in-future" | "duration-invalid" | "policy-unavailable";
 export type PublicationStatus = "permitted" | "refused" | "unavailable";
 export type ComplianceVerdict = "clean" | "review-due" | "blocked";
 
@@ -72,7 +74,10 @@ export interface PublicationResult {
   readonly reason: string;
 }
 
-/** A fail-closed reason the profile cannot be called clean. `coverage` means a dimension had no checks at all. */
+/**
+ * A fail-closed reason the profile cannot be called clean. `coverage` means a dimension had no checks at all.
+ * A `retention` reason is a `RetentionFault`: the outcome stays `policy-unavailable`, the reason says what to repair.
+ */
 export interface ComplianceBlocker {
   readonly profile: string;
   readonly kind: "coverage" | "acceptance" | "retention" | "publication";
@@ -108,6 +113,7 @@ export interface ComplianceRetentionMatrix {
 }
 
 const INVALID = "compliance-matrix-input-invalid";
+const UNRECOGNIZED = "refusal-unrecognized";
 
 // A full Record type: a new eligibility denial reason fails typecheck until listed here.
 const KNOWN_REFUSALS: Readonly<Record<DenialReason | "eligibility-unavailable", true>> = Object.freeze({
@@ -132,36 +138,101 @@ function isFence(error: unknown): boolean {
   return error instanceof OwnerDecisionPending || error instanceof CompliancePendingError;
 }
 
-function sortById<T extends { readonly id: string }>(list: readonly T[]): T[] {
+/** A caller entry with its id as read once, so the id that was validated is the id that is reported. */
+interface Keyed<T> {
+  readonly id: string;
+  readonly entry: T;
+}
+
+function sortById<T extends { readonly id: string }>(list: readonly T[]): Keyed<T>[] {
   if (!Array.isArray(list)) throw Error(INVALID);
-  for (const entry of list as readonly unknown[]) {
-    const id = typeof entry === "object" && entry !== null ? (entry as { id?: unknown }).id : undefined;
+  const sorted: Keyed<T>[] = [];
+  // Walked by position: a list with its own iterator could otherwise leave out a failing entry.
+  const { length } = list;
+  for (let at = 0; at < length; at++) {
+    const entry = list[at] as T | null | undefined;
+    const id: unknown = typeof entry === "object" && entry !== null ? entry.id : undefined;
     if (typeof id !== "string" || !id.trim()) throw Error(INVALID);
+    sorted.push({ id, entry: entry as T });
   }
-  // Code-unit order, independent of locale and of input order.
-  const sorted = [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // Code-unit order, independent of locale and of input order. Only this copy is sorted.
+  sorted.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (let at = 1; at < sorted.length; at++) if (sorted[at - 1]!.id === sorted[at]!.id) throw Error(INVALID);
   return sorted;
 }
 
+function readProbe({ id, entry }: Keyed<PublicationProbe>): PublicationProbe {
+  const route: unknown = entry.route;
+  const args: unknown = entry.args;
+  if (typeof route !== "string" || !Object.hasOwn(ROUTES, route) || !Array.isArray(args)) throw Error(INVALID);
+  // The list is copied, its values are not: the host must see the very objects the domain would get.
+  return { id, route, args: Array.from({ length: args.length }, (_, at) => args[at] as unknown) } as unknown as PublicationProbe;
+}
+
+// The review functions read a field several times. These copies read it once, so a host object that
+// changes between reads cannot pass the check with one timestamp and be judged on another.
+function copyTerms({ scope, version, hash }: Terms): Terms {
+  return { scope, version, hash };
+}
+function copyAcceptance({ synthetic, lane, profile, subject, scope, version, hash, acceptedAt }: Acceptance): Acceptance {
+  return { synthetic, lane, profile, subject, scope, version, hash, acceptedAt };
+}
+function copyRule({ matrixVersion, recordClass, purpose, duration }: NonNullable<RetentionCheck["rule"]>) {
+  return { matrixVersion, recordClass, purpose, duration };
+}
+function copyRecord({ matrixVersion, recordClass, purpose, trigger }: RetentionCheck["record"]) {
+  return { matrixVersion, recordClass, purpose, trigger };
+}
+
 function acceptanceStatus(check: AcceptanceCheck, now: bigint): AcceptanceStatus {
+  let missing = false;
   try {
-    checkSyntheticAcceptance(check.record, check.subject, check.current, now, check.grantedAt);
+    const { subject, current, record, grantedAt } = check;
+    missing = record === undefined || record === null;
+    // The shared check trusts both of these. The terms store never records a blank subject, so matching
+    // blanks prove nobody accepted, and a grant dated after the trusted clock cannot have happened yet.
+    if (typeof subject !== "string" || !subject.trim() || (typeof grantedAt === "bigint" && grantedAt > now)) throw Error(INVALID);
+    checkSyntheticAcceptance(record && copyAcceptance(record), subject, copyTerms(current), now, grantedAt);
     return "accepted";
   } catch (error) {
     if (isFence(error)) throw error;
-    return check.record === undefined || check.record === null ? "missing" : "refused";
+    return missing ? "missing" : "refused";
   }
 }
 
-function retentionOutcome(check: RetentionCheck, now: bigint): RetentionOutcome {
+function retentionFault(rule: RetentionCheck["rule"], { trigger }: RetentionCheck["record"], now: bigint): RetentionFault {
+  if (typeof trigger !== "bigint" || trigger < 0n) return "trigger-invalid";
+  if (trigger > now) return "trigger-in-future";
+  // A check without any rule is a missing policy, not a broken window.
+  if (rule && (typeof rule.duration !== "bigint" || rule.duration < 0n)) return "duration-invalid";
+  return "policy-unavailable";
+}
+
+function retentionResult(check: RetentionCheck, now: bigint): { outcome: RetentionOutcome; fault: RetentionFault | null } {
   try {
-    return retentionReview(check.rule, check.record, now, check.held, check.unresolved);
+    const { rule: givenRule, record: givenRecord, held, unresolved } = check;
+    const rule = givenRule ? copyRule(givenRule) : undefined;
+    const record = copyRecord(givenRecord);
+    const outcome = retentionReview(rule, record, now, held, unresolved);
+    // Listed one by one, so an outcome added later blocks until someone decides what it means here.
+    if (outcome === "held" || outcome === "not-due" || outcome === "disposal-review") return { outcome, fault: null };
+    return { outcome: "policy-unavailable", fault: retentionFault(rule, record, now) };
   } catch (error) {
     // A malformed record cannot be reviewed, which is the same as no applicable policy.
     if (isFence(error)) throw error;
-    return "policy-unavailable";
+    return { outcome: "policy-unavailable", fault: "policy-unavailable" };
   }
+}
+
+// Only a known denial reason is echoed; any other error text stays out of the summary.
+function refusalReason(error: unknown): string {
+  try {
+    const message: unknown = error instanceof Error ? error.message : undefined;
+    if (typeof message === "string" && Object.hasOwn(KNOWN_REFUSALS, message)) return message;
+  } catch {
+    // A message that cannot even be read is not a known reason.
+  }
+  return UNRECOGNIZED;
 }
 
 function invokeRoute(handlers: Handlers, probe: PublicationProbe): ReturnType<Handlers["reuse"]> | undefined {
@@ -187,7 +258,7 @@ function publicationRow(source: MatrixSource | undefined, probes: readonly Publi
   return probes.map(probe => {
     consulted = null;
     let status: PublicationStatus = "refused";
-    let reason = "refusal-unrecognized";
+    let reason: string = UNRECOGNIZED;
     try {
       const result = invokeRoute(handlers, probe);
       if (result?.state === "unavailable") {
@@ -202,8 +273,7 @@ function publicationRow(source: MatrixSource | undefined, probes: readonly Publi
           reason = "synthetic-match";
         } else reason = "hook-not-consulted";
       } else if (isFence(error)) throw error;
-      // Only a known denial reason is echoed; any other error text stays out of the summary.
-      else if (error instanceof Error && Object.hasOwn(KNOWN_REFUSALS, error.message)) reason = error.message;
+      else reason = refusalReason(error);
     }
     return Object.freeze({ id: probe.id, route: probe.route, hook: consulted, status, reason });
   });
@@ -217,6 +287,10 @@ function publicationRow(source: MatrixSource | undefined, probes: readonly Publi
  * missing, refused or unknown result is a blocker. With no blocker, an expired retention period makes
  * the row `review-due`. Malformed structure (bad clock, empty or duplicate ids, unknown route) throws.
  * Refuses outside the test profile, and while F14 is enabled, before reading any input.
+ *
+ * Order of work: the whole structure is validated, then every acceptance and retention check of every
+ * profile is judged, and only then is a host source called. So a source that edits the caller's input
+ * cannot change a row, and rows do not depend on input order. The caller's lists are never written.
  */
 export function summarizeComplianceRetentionMatrix(input: ComplianceRetentionMatrixInput): ComplianceRetentionMatrix {
   if (requireAssumption("ASSUME-Q05-DENY-EFFECTFUL").profile !== "test" || flagEnabled("F14")) {
@@ -226,14 +300,18 @@ export function summarizeComplianceRetentionMatrix(input: ComplianceRetentionMat
   if (typeof now !== "bigint" || now < 0n) throw Error(INVALID);
   const profiles = sortById(input.profiles);
   if (profiles.length === 0) throw Error(INVALID);
-  const probes = sortById(input.probes);
-  for (const probe of probes) {
-    if (!Object.hasOwn(ROUTES, probe.route) || !Array.isArray(probe.args)) throw Error(INVALID);
-  }
-  const checked = profiles.map(profile => ({
-    profile,
-    acceptance: sortById(profile.acceptance),
-    retention: sortById(profile.retention),
+  const probes = sortById(input.probes).map(readProbe);
+  const structured = profiles.map(({ id, entry }) => ({
+    owner: id,
+    source: entry.source,
+    acceptance: sortById(entry.acceptance),
+    retention: sortById(entry.retention),
+  }));
+  const judged = structured.map(({ owner, source, acceptance, retention }) => ({
+    owner,
+    source,
+    accepted: acceptance.map(({ id, entry }) => Object.freeze({ id, status: acceptanceStatus(entry, now) })),
+    retained: retention.map(({ id, entry }) => ({ id, ...retentionResult(entry, now) })),
   }));
 
   const verdicts: Record<ComplianceVerdict, number> = { clean: 0, "review-due": 0, blocked: 0 };
@@ -244,28 +322,26 @@ export function summarizeComplianceRetentionMatrix(input: ComplianceRetentionMat
   const publicationTotals: Record<PublicationStatus, number> = { permitted: 0, refused: 0, unavailable: 0 };
   const blockers: ComplianceBlocker[] = [];
 
-  const summaries = checked.map(({ profile, acceptance, retention }) => {
-    const owner = profile.id;
+  const summaries = judged.map(({ owner, source, accepted, retained }) => {
     const found: ComplianceBlocker[] = [];
     const block = (kind: ComplianceBlocker["kind"], id: string, reason: string) =>
       found.push(Object.freeze({ profile: owner, kind, id, reason }));
 
-    const accepted = acceptance.map(check => Object.freeze({ id: check.id, status: acceptanceStatus(check, now) }));
     if (accepted.length === 0) block("coverage", "acceptance", "no-checks");
     for (const result of accepted) {
       acceptanceTotals[result.status]++;
       if (result.status !== "accepted") block("acceptance", result.id, result.status);
     }
 
-    const reviewed = retention.map(check => Object.freeze({ id: check.id, outcome: retentionOutcome(check, now) }));
-    if (reviewed.length === 0) block("coverage", "retention", "no-checks");
-    for (const result of reviewed) {
+    if (retained.length === 0) block("coverage", "retention", "no-checks");
+    for (const result of retained) {
       retentionTotals[result.outcome]++;
-      if (result.outcome === "policy-unavailable") block("retention", result.id, result.outcome);
+      if (result.fault !== null) block("retention", result.id, result.fault);
     }
+    const reviewed = retained.map(({ id, outcome }) => Object.freeze({ id, outcome }));
     const expired = reviewed.filter(result => result.outcome === "disposal-review").map(result => result.id);
 
-    const publication = publicationRow(profile.source, probes);
+    const publication = publicationRow(source, probes);
     if (publication.length === 0) block("coverage", "publication", "no-checks");
     for (const result of publication) {
       publicationTotals[result.status]++;
