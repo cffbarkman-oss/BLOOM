@@ -50,6 +50,60 @@ test("read API benchmark uses nearest-rank noninterpolated percentiles", () => {
   assert.throws(() => percentile([], 0.99));
 });
 
+test("read API benchmark percentile refuses empty, sparse, non-finite and non-array samples", () => {
+  const badSamples = { message: "Invalid percentile input: expected finite nonnegative samples" };
+  const notArray = { message: "Invalid percentile input: expected a non-empty array of samples" };
+  for (const values of [[], undefined, null, 5, "123", { length: 1, 0: 1 }, new Set([1])])
+    assert.throws(() => percentile(values, 0.5), notArray);
+  for (const bad of [NaN, Infinity, -Infinity, -1, -Number.MIN_VALUE, "1", 1n, null, undefined])
+    for (const values of [[bad], [bad, 1, 2], [1, bad, 2], [1, 2, bad]])
+      assert.throws(() => percentile(values, 0.5), badSamples, String(bad));
+  // A hole is a missing sample. every() skips it, so p99 of this array was undefined.
+  const sparse = [1, 2, 3];
+  delete sparse[1];
+  for (const fraction of [0, 0.5, 0.99, 1]) assert.throws(() => percentile(sparse, fraction), badSamples);
+});
+
+test("read API benchmark percentile accepts only fractions from 0 to 1", () => {
+  const badFraction = { message: "Invalid percentile input: expected a fraction within 0 to 1" };
+  for (const bad of [-Number.MIN_VALUE, -0.01, -1, 1 + Number.EPSILON, 1.01, 50, 99, NaN, Infinity, -Infinity,
+    "0.5", 1n, null, undefined])
+    assert.throws(() => percentile([1, 2, 3], bad), badFraction, String(bad));
+  const values = [30, 10, 20];
+  for (const lowest of [0, -0, Number.MIN_VALUE, 1 / 3]) assert.equal(percentile(values, lowest), 10);
+  for (const highest of [1 - Number.EPSILON, 1]) assert.equal(percentile(values, highest), 30);
+  for (const fraction of [0, 0.5, 1]) assert.equal(percentile([7], fraction), 7);
+});
+
+test("read API benchmark percentile sorts by value and leaves the caller's array alone", () => {
+  // The default sort compares text and would put 10 and 100 before 9.
+  const values = [100, 9, 10, 0.5, 9];
+  const before = [...values];
+  assert.deepEqual([0, 0.2, 0.4, 0.6, 0.8, 1].map(fraction => percentile(values, fraction)), [0.5, 0.5, 9, 9, 10, 100]);
+  assert.deepEqual(values, before);
+  // Any write to a frozen array throws, even one that is undone afterwards.
+  assert.equal(percentile(Object.freeze([3, 1, 2]), 0.5), 2);
+});
+
+test("read API benchmark percentile takes the exact rank where the float product drifts", () => {
+  // Samples 1..n make the result its own rank. The oracle is integer arithmetic on
+  // percent points: ceil(points * n / 100). 0.07 * 100 is 7.000000000000001.
+  const wrong = [];
+  for (const n of [1, 2, 3, 7, 20, 99, 100, 101]) {
+    const values = Array.from({ length: n }, (_, i) => n - i);
+    for (let points = 0; points <= 100; points++) {
+      const rank = Math.max(1, (points * n + (100 - points * n % 100) % 100) / 100);
+      if (percentile(values, points / 100) !== rank) wrong.push([n, points]);
+    }
+  }
+  assert.deepEqual(wrong, []);
+  // The drift goes down too: the next double after 1/3, times 3, rounds to exactly 1,
+  // yet one sample of three is a smaller share than that fraction.
+  const aboveThird = 0.33333333333333337;
+  assert.ok(aboveThird > 1 / 3 && 3 * aboveThird === 1);
+  assert.deepEqual([1 / 3, aboveThird].map(fraction => percentile([1, 2, 3], fraction)), [1, 2]);
+});
+
 test("read API benchmark seed rows are deterministic, named synthetic and distinct", () => {
   const rows = Array.from({ length: 200 }, (_, i) => seedEvent(i));
   assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
@@ -88,6 +142,64 @@ test("read API benchmark: the written journal is byte-identical across chunk flu
     writeFileSync(taken, "kept\n");
     assert.throws(() => writeSeed(taken, 10), { code: "EEXIST" });
     assert.equal(readFileSync(taken, "utf8"), "kept\n");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("read API benchmark: seed rows refuse a bad index", () => {
+  const refused = { message: "Invalid seed index: expected a nonnegative safe integer" };
+  // The largest safe integer is out too: its slot (index + 1) would no longer be safe.
+  for (const bad of [-1, -100, 0.5, 1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER, 2 ** 53, "5", 5n, null, undefined]) {
+    assert.throws(() => seedEvent(bad), refused, "seedEvent " + String(bad));
+    assert.throws(() => seedLine(bad), refused, "seedLine " + String(bad));
+  }
+  const last = Number.MAX_SAFE_INTEGER - 1;
+  assert.equal(seedEvent(last).slot, Number.MAX_SAFE_INTEGER);
+  assert.equal(seedLine(last), JSON.stringify(seedEvent(last)));
+  assert.equal(seedLine(-0), seedLine(0));
+});
+
+test("read API benchmark: seed lines are fixed valid JSONL without clock, randomness or network", t => {
+  // Written out in full: comparing seedLine with seedEvent alone misses a change to both.
+  const launch = '{"synthetic":true,"id":"synthetic-event-0:bark:launch:0","kind":"launch","source":"bark","slot":1,' +
+    '"transactionIndex":0,"index":0,"blockTime":1700000000,"signature":"synthetic-event-0","mint":"synthetic-mint-0",' +
+    '"payload":{"synthetic":true,"creator":"synthetic-creator","label":"Synthetic launch"}}';
+  const trade = '{"synthetic":true,"id":"synthetic-event-101:bark:trade:0","kind":"trade","source":"bark","slot":102,' +
+    '"transactionIndex":0,"index":0,"blockTime":1700000010,"signature":"synthetic-event-101","mint":"synthetic-mint-1",' +
+    '"payload":{"synthetic":true,"baseSize":"1","quoteSize":"2","price":2,"quoteMint":"synthetic-quote","quoteDecimals":6,' +
+    '"trader":"synthetic-wallet-10","side":"sell"}}';
+  const used = [];
+  for (const [obj, name] of [[net.Server.prototype, "listen"], [net.Socket.prototype, "connect"], [globalThis, "fetch"],
+    [Date, "now"], [Math, "random"]])
+    t.mock.method(obj, name, () => { used.push(name); throw new Error("Seed rows use no " + name); });
+  const dir = mkdtempSync(join(tmpdir(), "bark-api-perf-test-"));
+  try {
+    const journals = ["first", "second"].map(name => {
+      const path = join(dir, name + ".synthetic.jsonl");
+      writeSeed(path, 1030);
+      return readFileSync(path, "utf8");
+    });
+    assert.equal(journals[1], journals[0]);
+    const lines = journals[0].split("\n");
+    assert.equal(lines.pop(), "", "the last row ends with a newline");
+    assert.equal(lines.length, 1030);
+    assert.deepEqual([lines[0], lines[101]], [launch, trade]);
+    lines.forEach((line, i) => assert.deepEqual(JSON.parse(line), seedEvent(i)));
+    assert.deepEqual(used, []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("read API benchmark: a bad seed count is refused before the journal file exists", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-api-perf-test-"));
+  try {
+    const path = join(dir, "events.synthetic.jsonl");
+    // Infinity comes after -1, because an unchecked Infinity fills the disk.
+    for (const bad of [-1, -1000, 0.5, 1.5, NaN, -Infinity, 2 ** 53, Infinity, "10", 10n, null, undefined]) {
+      assert.throws(() => writeSeed(path, bad), { message: "Invalid seed count: expected a nonnegative safe integer" }, String(bad));
+      assert.deepEqual(readdirSync(dir), [], String(bad) + " left a file");
+    }
+    // The refused calls did not claim the path.
+    writeSeed(path, 1);
+    assert.equal(readFileSync(path, "utf8"), seedLine(0) + "\n");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
