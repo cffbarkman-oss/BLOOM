@@ -275,7 +275,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 | Manifest | Scripts | Binaries |
 | --- | --- | --- |
-| [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
+| [package.json](../../package.json) | `build`, `build:tsgo`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
 | [packages/cli/package.json](../../packages/cli/package.json) |  | `bark`, `bark-recon` |
 
 - [scripts/affected.mjs](../../scripts/affected.mjs)
@@ -509,6 +509,9 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/test-reporter-pinned.test.mjs](../../scripts/test-reporter-pinned.test.mjs)
 - [scripts/test-todos.mjs](../../scripts/test-todos.mjs)
 - [scripts/test-todos.synthetic.test.mjs](../../scripts/test-todos.synthetic.test.mjs)
+- [scripts/tsgo-canary.mjs](../../scripts/tsgo-canary.mjs)
+- [scripts/tsgo-canary.synthetic.test.mjs](../../scripts/tsgo-canary.synthetic.test.mjs)
+- [scripts/tsgo-canary/package.json](../../scripts/tsgo-canary/package.json)
 - [scripts/unverified.mjs](../../scripts/unverified.mjs)
 - [scripts/urls-check.mjs](../../scripts/urls-check.mjs)
 - [scripts/urls-check.synthetic.test.mjs](../../scripts/urls-check.synthetic.test.mjs)
@@ -729,6 +732,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/sources-check.mjs](../../scripts/sources-check.mjs) | `writeFileSync(join(ROOT, MAP))` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `writeFileSync(join(root, path))` |
 | [scripts/test-todos.mjs](../../scripts/test-todos.mjs) | `writeFileSync(join(root, TARGET))` |
+| [scripts/tsgo-canary.mjs](../../scripts/tsgo-canary.mjs) | `cpSync(join(root, "node_modules"), join(sandbox, "node_modules"))`, `cpSync(join(root, path), join(sandbox, path))`, `mkdirSync(join(sandbox, dirname(path)))`, `mkdtempSync(join(tmpdir(), "bark-tsgo-canary-"))`, `rmSync(join(sandbox, path))`, `rmSync(sandbox)`, `writeFileSync(join(sandbox, CONTROL_FILE))` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `appendFileSync(process.env.GITHUB_STEP_SUMMARY)` |
 | [scripts/validator.mjs](../../scripts/validator.mjs) | `appendFileSync(process.env.GITHUB_STEP_SUMMARY)` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `writeFileSync(join(ROOT, "docs/evidence/write-path-latest.json"))` |
@@ -900,6 +904,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `.package-lock.json`, `package-lock.json`, `package.json` |
 | [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `package.json` |
 | [scripts/test-todos.mjs](../../scripts/test-todos.mjs) | `.synthetic.json`, `audit/F13-FINDINGS.json`, `audit/R3-FINDINGS.json`, `audit/findings.json`, `docs/frontier/decisions.json`, `docs/test-todos.md`, `frontier-todos.md`, `frontier/compliance.md`, `frontier/decisions.json`, `handoff/wave3-63-notifications.md`, `handoff/wave3-64-search.md`, `handoff/wave4-119-portfolio-read-view.md`, `handoff/wave4-122-onboarding-help-content.md`, `package.json` |
+| [scripts/tsgo-canary.mjs](../../scripts/tsgo-canary.mjs) | `package.json` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `docs/claims.json`, `docs/unverified.json` |
 | [scripts/urls-check.mjs](../../scripts/urls-check.mjs) | `docs`, `docs/research/bark-map.md`, `docs/url-allowlist.json` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `docs/evidence/write-path-latest.json` |
@@ -1025,6 +1030,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `http · 127.0.0.1` |
 | [scripts/source-probe.mjs](../../scripts/source-probe.mjs) | `host policy · aka.fun`, `host policy · api-v3.raydium.io`, `host policy · api.backpack.exchange`, `host policy · api.dexscreener.com`, `host policy · arxiv.org`, `host policy · bags.fm`, `host policy · bloom.trade`, `host policy · bubblemaps.io`, `host policy · bullx.io`, `host policy · crt.sh`, `host policy · docs.axiom.trade`, `host policy · docs.backpack.exchange`, `host policy · docs.bonkbot.io`, `host policy · docs.gmgn.ai`, `host policy · docs.gopluslabs.io`, `host policy · docs.jito.wtf`, `host policy · docs.maestrobots.com`, `host policy · docs.meteora.ag`, `host policy · docs.padre.gg`, `host policy · docs.raydium.io`, `host policy · dynamic.xyz`, `host policy · github.com`, `host policy · helius.dev`, `host policy · jito.wtf`, `host policy · jup.ag`, `host policy · kolscan.io`, `host policy · letsbonk.fun`, `host policy · lunarcrush.com`, `host policy · maestrobots.com`, `host policy · padre.gg`, `host policy · privy.io`, `host policy · pump.fun`, `host policy · tierzero.dev`, `host policy · trade.padre.gg`, `host policy · turnkey.com`, `host policy · web.archive.org`, `host policy · www.tradingview.com` |
 | [scripts/synthetic-check.mjs](../../scripts/synthetic-check.mjs) | `http · 127.0.0.1:8080` |
+| [scripts/tsgo-canary.mjs](../../scripts/tsgo-canary.mjs) | `https · registry.npmjs.org` |
 | [scripts/validator-send.mjs](../../scripts/validator-send.mjs) | `http · 127.0.0.1:8899` |
 | [scripts/validator.mjs](../../scripts/validator.mjs) | `http · 127.0.0.1:8899` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `http · 127.0.0.1:8899` |
@@ -1557,6 +1563,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/synthetic-check.mjs](../../scripts/synthetic-check.mjs) | `.decode`, `JSON.parse`, `TextDecoder`, `URL`, `validateBaseUrl` |
 | [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `JSON.parse` |
 | [scripts/test-todos.mjs](../../scripts/test-todos.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `scanTodoDeclarations` |
+| [scripts/tsgo-canary.mjs](../../scripts/tsgo-canary.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `parseArguments`, `parseDiagnostics` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `JSON.parse` |
 | [scripts/urls-check.mjs](../../scripts/urls-check.mjs) | `JSON.parse`, `URL` |
 | [scripts/validator-send.mjs](../../scripts/validator-send.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
