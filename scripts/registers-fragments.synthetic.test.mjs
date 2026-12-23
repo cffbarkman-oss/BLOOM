@@ -12,7 +12,9 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readF
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { modeFlag, registersMode } from "./counts.mjs";
+import { modeFlag, registersMode, resetRegistersCache, runCountsCli } from "./counts.mjs";
+import { runIndexCli } from "./index.mjs";
+import { runRefreshCli } from "./registers-refresh.mjs";
 
 const SOURCE = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCRIPTS = join(SOURCE, "scripts");
@@ -36,11 +38,46 @@ function gitOk(...args) {
   return run.output;
 }
 
-// Runs a real gate script from this checkout with the synthetic repository as its working directory.
-function script(name, args = [], trunk = "main") {
+function captureCli(run) {
+  let stdout = "";
+  let stderr = "";
+  const originalLog = console.log;
+  const originalError = console.error;
+  console.log = (...args) => { stdout += args.map(String).join(" ") + "\n"; };
+  console.error = (...args) => { stderr += args.map(String).join(" ") + "\n"; };
+  try {
+    const status = run({
+      stdout: { write(chunk) { stdout += chunk; return true; } },
+      stderr: { write(chunk) { stderr += chunk; return true; } },
+    });
+    return { status, output: stdout + stderr };
+  } finally {
+    console.log = originalLog;
+    console.error = originalError;
+  }
+}
+
+// In-process gate checks against the synthetic repository. Matrix cases use this path.
+function scriptInProcess(name, args = [], trunk = "main", extraEnv = {}) {
+  resetRegistersCache();
+  const env = { ...baseEnv(trunk), ...extraEnv };
+  const io = { root, argv: args, env };
+  if (name === "index.mjs") return captureCli(writers => runIndexCli({ ...io, ...writers }));
+  if (name === "counts.mjs") return captureCli(writers => runCountsCli({ ...io, ...writers }));
+  if (name === "registers-refresh.mjs") return captureCli(writers => runRefreshCli({ root, argv: args, ...writers }));
+  throw new Error("unknown registers script " + name);
+}
+
+// Real subprocess CLI smoke: entrypoint, argv parsing and exit-code wiring.
+function scriptSpawn(name, args = [], trunk = "main", extraEnv = {}) {
   const run = spawnSync(process.execPath, [join(SCRIPTS, name), ...args],
-    { cwd: root, env: baseEnv(trunk), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    { cwd: root, env: { ...baseEnv(trunk), ...extraEnv }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   return { status: run.status, output: (run.stdout ?? "") + (run.stderr ?? "") };
+}
+
+// Runs a gate against the synthetic repository. `spawn: true` keeps a real CLI smoke.
+function script(name, args = [], trunk = "main", extraEnv = {}, spawn = false) {
+  return spawn ? scriptSpawn(name, args, trunk, extraEnv) : scriptInProcess(name, args, trunk, extraEnv);
 }
 
 const changedPaths = () => gitOk("status", "--porcelain", "--untracked-files=all").split("\n").filter(Boolean).map(line => line.slice(3)).sort();
@@ -91,14 +128,14 @@ after(() => {
 });
 
 test("rendering the aggregates from the fragments on main is byte-identical", () => {
-  const check = script("registers-refresh.mjs", ["--check"]);
+  const check = script("registers-refresh.mjs", ["--check"], "main", {}, true);
   assert.equal(check.status, 0, check.output);
   const write = script("registers-refresh.mjs");
   assert.equal(write.status, 0, write.output);
   assert.match(write.output, /nothing written/);
   assert.deepEqual(changedPaths(), []);
   for (const gate of ["index.mjs", "counts.mjs"]) {
-    const run = script(gate, ["--check"]);
+    const run = script(gate, ["--check"], "main", {}, gate === "index.mjs");
     assert.equal(run.status, 0, gate + ": " + run.output);
     assert.match(run.output, gate === "index.mjs" ? /main mode/ : /counts ok/);
   }
@@ -250,7 +287,7 @@ test("the mode follows the flag, the branch and the trunk", () => {
   assert.deepEqual(modeFlag(["--check"]), { mode: undefined, rest: ["--check"] });
   assert.throws(() => modeFlag(["--mode=loose"]), /--mode=pr or --mode=main/);
   assert.throws(() => modeFlag(["--mode=pr", "--mode=main"]), /once/);
-  assert.equal(script("index.mjs", ["--check", "--mode=loose"]).status, 2);
+  assert.equal(script("index.mjs", ["--check", "--mode=loose"], "main", {}, true).status, 2);
   assert.equal(script("counts.mjs", ["--check", "--mode"]).status, 2);
   gitOk("checkout", "-q", "main");
   assert.equal(registersMode({ root, env: baseEnv() }), "main");
@@ -278,11 +315,7 @@ test("push-to-main emits a non-failing registers-drift notice for package-derive
   const fragOnly = script("index.mjs", ["--mode=pr"]);
   assert.equal(fragOnly.status, 0, fragOnly.output);
 
-  const runWithEnv = (name, args, extraEnv) => {
-    const run = spawnSync(process.execPath, [join(SCRIPTS, name), ...args],
-      { cwd: root, env: { ...baseEnv(), ...extraEnv }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-    return { status: run.status, output: (run.stdout ?? "") + (run.stderr ?? "") };
-  };
+  const runWithEnv = (name, args, extraEnv) => script(name, args, "main", extraEnv);
 
   try {
     const pushEnv = { GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" };
