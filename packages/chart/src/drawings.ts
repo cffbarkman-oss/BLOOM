@@ -129,13 +129,25 @@ function assertAnchor(anchor: DrawingAnchor): void {
   }
 }
 
+/** Every Unicode control character: C0 (U+0000 to U+001F), DEL (U+007F) and C1 (U+0080 to U+009F). */
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/;
+
+/**
+ * Every Unicode bidirectional control: marks (U+061C, U+200E, U+200F), embeddings and overrides
+ * (U+202A to U+202E), isolates (U+2066 to U+2069). They are invisible and reorder the text around
+ * them: U+202E makes a stored "LOS" read as "SOL". Hebrew and Arabic letters carry their own
+ * direction and need none of these.
+ */
+const BIDI_CONTROL = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+
 function assertText(text: unknown): asserts text is string {
   if (typeof text !== "string" || text.trim().length === 0) {
     throw new Error("drawing text must be a nonempty string");
   }
   if (text.length > MAX_TEXT_LENGTH) throw new Error("drawing text is longer than " + MAX_TEXT_LENGTH);
-  // Control characters have no place in a chart label and would let a note disguise its content.
-  if (/[\u0000-\u001f\u007f]/.test(text)) throw new Error("drawing text must not contain control characters");
+  // Neither kind has a place in a chart label: each would let a note disguise its content.
+  if (CONTROL_CHARACTER.test(text)) throw new Error("drawing text must not contain control characters");
+  if (BIDI_CONTROL.test(text)) throw new Error("drawing text must not contain bidirectional control characters");
 }
 
 /** Validates the anchors (and text) of one drawing; returns a frozen copy of the anchors. */

@@ -129,6 +129,79 @@ describe("chart drawings model", () => {
     assert.equal(add(empty, "text", [at(60, 1)], "x".repeat(MAX_TEXT_LENGTH)).drawings[0]?.text?.length, MAX_TEXT_LENGTH);
   });
 
+  test("refuses every bidirectional and C1 control on add, on retext and on read", () => {
+    const base = add(emptyDrawings(SERIES), "text", [at(60, 1)], "note");
+    const good = drawingsDocument(base);
+    const bidi: [string, string][] = [
+      ["ALM", "\u061c"], ["LRM", "\u200e"], ["RLM", "\u200f"],
+      ["LRE", "\u202a"], ["RLE", "\u202b"], ["PDF", "\u202c"], ["LRO", "\u202d"], ["RLO", "\u202e"],
+      ["LRI", "\u2066"], ["RLI", "\u2067"], ["FSI", "\u2068"], ["PDI", "\u2069"],
+    ];
+    const c1 = Array.from({ length: 32 }, (_, i): [string, string] => ["C1 " + (0x80 + i).toString(16), String.fromCharCode(0x80 + i)]);
+    const bidiMessage = "drawing text must not contain bidirectional control characters";
+    const controlMessage = "drawing text must not contain control characters";
+    const cases = [
+      ...bidi.map(([name, char]) => ({ name, char, message: bidiMessage })),
+      ...c1.map(([name, char]) => ({ name, char, message: controlMessage })),
+    ];
+    assert.equal(cases.length, 44);
+    for (const { name, char, message } of cases) {
+      // One hidden character is enough, wherever it sits in the label.
+      for (const text of [char + "LOS", "buy " + char + "LOS", "LOS" + char]) {
+        assert.throws(() => add(base, "text", [at(60, 1)], text), { message }, name);
+        assert.throws(() => applyDrawingEdit(base, { type: "set-text", id: "d1", text }), { message }, name);
+        // A shared document cannot carry it past the edit path, not even as a JSON escape.
+        const raw = JSON.parse(JSON.stringify({ ...good, drawings: [{ ...good.drawings[0], text }] })) as unknown;
+        assert.deepEqual(readDrawingsDocument(raw, SERIES),
+          { status: "unavailable", reason: "invalid-drawings", detail: message }, name);
+      }
+    }
+    // A balanced override or isolate pair is refused too, and the refused edits left the set alone.
+    for (const text of ["\u202eLOS\u202c", "\u2067LOS\u2069"]) {
+      assert.throws(() => add(base, "text", [at(60, 1)], text), { message: bidiMessage });
+    }
+    assert.equal(base.drawings[0]?.text, "note");
+  });
+
+  test("across the basic plane, only the control and bidirectional control characters are refused", () => {
+    const base = add(emptyDrawings(SERIES), "text", [at(60, 1)], "note");
+    const refused: number[] = [];
+    for (let code = 0; code <= 0xffff; code += 1) {
+      const text = "a" + String.fromCharCode(code) + "b";
+      try {
+        assert.equal(applyDrawingEdit(base, { type: "set-text", id: "d1", text }).drawings[0]?.text, text);
+      } catch (error) {
+        assert.match((error as Error).message, /^drawing text must not contain (bidirectional )?control characters$/);
+        refused.push(code);
+      }
+    }
+    const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    assert.deepEqual(refused, [
+      ...range(0x00, 0x1f), ...range(0x7f, 0x9f), 0x061c, 0x200e, 0x200f, ...range(0x202a, 0x202e), ...range(0x2066, 0x2069),
+    ]);
+  });
+
+  test("keeps normal multilingual labels, punctuation and emoji byte for byte", () => {
+    const base = add(emptyDrawings(SERIES), "text", [at(60, 1)], "note");
+    for (const text of [
+      "Support @ 1.25 (70%)?",
+      "motst\u00e5nd \u2013 n\u00e4sta niv\u00e5", // Swedish with an en dash
+      "\u00a0\u00a1soporte!", // the first characters after the C1 block
+      "\u0441\u043e\u043f\u0440\u043e\u0442\u0438\u0432\u043b\u0435\u043d\u0438\u0435", // Cyrillic
+      "\u652f\u6491\u4f4d \u30b5\u30dd\u30fc\u30c8 \uc9c0\uc9c0\uc120", // Chinese, Japanese, Korean
+      "\u05ea\u05de\u05d9\u05db\u05d4 1.25", // Hebrew with a number
+      "\u062f\u0639\u0645\u060c \u0645\u0642\u0627\u0648\u0645\u0629 SOL", // Arabic with its comma and a Latin symbol
+      "\u0938\u092e\u0930\u094d\u0925\u0928", // Devanagari with a combining sign
+      "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645", // Persian needs the zero-width non-joiner
+      "\u{1f680} \u2764\ufe0f \u{1f9d1}\u200d\u{1f4bb} \u{1f1f8}\u{1f1ea}", // emoji with a selector, a joiner and a flag
+    ]) {
+      const set = applyDrawingEdit(add(base, "text", [at(60, 1)], text), { type: "set-text", id: "d1", text });
+      assert.deepEqual(set.drawings.map((drawing) => drawing.text), [text, text]);
+      const back = ok(readDrawingsDocument(JSON.parse(JSON.stringify(drawingsDocument(set))), SERIES));
+      assert.deepEqual(back, set);
+    }
+  });
+
   test("moves, retexts, removes and clears by id; removed ids are never reused", () => {
     const set = sample();
     const moved = applyDrawingEdit(set, { type: "move", id: "d1", anchors: [at(0, 1), at(600, 4)] });
