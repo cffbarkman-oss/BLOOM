@@ -6,7 +6,8 @@
  *
  * prints `tier=light` or `tier=heavy` on stdout (the workflow appends that line
  * to `$GITHUB_OUTPUT`) and the reason on stderr. It lists the changed files with
- * `git diff --name-only -z --no-renames <base>...<head>`. The tier is light only
+ * `git diff --name-only -z --no-renames <base>...<head>`, with the two Git settings
+ * that could hide a changed path overridden. The tier is light only
  * when that list is non-empty and every file is light-eligible (`lightEligible`).
  * Anything else fails closed to heavy: an empty list, a missing or malformed
  * argument, a bad ref, a git failure or output it cannot parse. Classification
@@ -17,13 +18,15 @@
  *   node scripts/ci-tier.mjs --result tier=<t> changes=<r> light=<r> build=<r> unit=<r> system=<r> gates=<r>
  *
  * is the `CI result` job: it prints the tier and every job result and exits 1
- * unless the jobs that tier needs succeeded (`evaluateResult`).
+ * unless the jobs that tier needs succeeded (`evaluateResult`). A call that names
+ * a job result but is not exactly this form (`isResultCall`) also exits 1.
  *
  * Pure Node, no dependencies, no network. The bark-queue runner keeps its own
  * copy of the light rules, which may only be stricter (docs/ci-policy.md there).
  */
 import { execFileSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 /** Folders whose Markdown is never light: review and audit evidence, frontier
  * registers and anything a protected-change fragment can name. Paths outside
@@ -112,15 +115,18 @@ export function lightEligible(path) {
   if (!/^[A-Za-z0-9._/-]+$/u.test(path) || path.startsWith("/") || path.split("/").some(part => part === "" || part === "." || part === "..")) return false;
   if (!path.endsWith(".md")) return false;
   if (path.includes("/") && !path.startsWith("docs/")) return false;
-  if (LIGHT_EXCLUDED_PREFIXES.some(prefix => path.startsWith(prefix))) return false;
-  if (path.includes("protected-changes")) return false;
-  return !HEAVY_READ_DOCS.some(entry => entry.endsWith("/") ? path.startsWith(entry) : path === entry);
+  // Compared without case: docs/Audit/x.md is docs/audit/x.md on a case-insensitive checkout.
+  const folded = path.toLowerCase();
+  if (LIGHT_EXCLUDED_PREFIXES.some(prefix => folded.startsWith(prefix))) return false;
+  if (folded.includes("protected-changes")) return false;
+  return !HEAVY_READ_DOCS.some(entry => entry.endsWith("/") ? folded.startsWith(entry.toLowerCase()) : folded === entry.toLowerCase());
 }
 
 /** The tier for a changed-file list: light only when it is non-empty and every file is light-eligible. */
 export function classify(files) {
   if (!Array.isArray(files) || files.length === 0) return { tier: "heavy", reason: "no changed files listed" };
-  const heavy = files.filter(file => !lightEligible(file));
+  // Array.from turns a hole into undefined; filter alone would skip it and call the list light.
+  const heavy = Array.from(files).filter(file => !lightEligible(file));
   if (heavy.length > 0) {
     return { tier: "heavy", reason: heavy.length + " of " + files.length + " changed files are not light-eligible, first: " + JSON.stringify(heavy[0]) };
   }
@@ -134,18 +140,20 @@ export function changedFiles(base, head, { git = (args) => execFileSync("git", a
   for (const ref of [base, head]) {
     if (typeof ref !== "string" || !REF.test(ref) || ref.includes("..")) throw new Error("malformed ref " + JSON.stringify(ref));
   }
-  const output = git(["diff", "--name-only", "-z", "--no-renames", base + "..." + head, "--"]);
+  // `diff.relative` would drop every path outside the current folder, and a `.gitmodules`
+  // entry with `ignore = all` would drop a moved submodule pointer.
+  const output = git(["diff", "--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none", base + "..." + head, "--"]);
   if (typeof output !== "string") throw new Error("git diff gave no text output");
   if (output === "") return [];
   if (!output.endsWith("\0")) throw new Error("git diff output is not NUL-terminated");
   const files = output.slice(0, -1).split("\0");
-  if (files.some(file => file === "" || /[\n\r]/u.test(file))) throw new Error("git diff output could not be parsed");
+  if (files.some(file => file === "" || /\p{Cc}/u.test(file))) throw new Error("git diff output could not be parsed");
   return files;
 }
 
 /** Parse `--base <sha> --head <sha>` and classify; every problem fails closed to heavy. */
 export function classifyRange(args, options = {}) {
-  if (args.length !== 4 || args[0] !== "--base" || args[2] !== "--head") {
+  if (!Array.isArray(args) || args.length !== 4 || args[0] !== "--base" || args[2] !== "--head") {
     return { tier: "heavy", reason: "usage: node scripts/ci-tier.mjs --base <sha> --head <sha>" };
   }
   try {
@@ -163,12 +171,17 @@ export const REQUIRED_BY_TIER = Object.freeze({
   full: Object.freeze(["changes", "build", "system", "gates", "unit"]),
 });
 
-/** `CI result`: pass only when the tier is known, every job it needs succeeded and no job failed or was cancelled. */
+/** The values GitHub gives `needs.<job>.result`. */
+const JOB_RESULTS = Object.freeze(["success", "failure", "cancelled", "skipped"]);
+
+/** `CI result`: pass only when the tier is known, every job it needs succeeded, every other job
+ * reported a known result and no job failed or was cancelled. */
 export function evaluateResult(args) {
   const given = Object.create(null);
   const problems = [];
-  for (const arg of args) {
-    const match = /^([a-z]+)=([a-z]*)$/u.exec(arg);
+  if (!Array.isArray(args)) problems.push("no argument list given");
+  for (const arg of Array.isArray(args) ? args : []) {
+    const match = typeof arg === "string" ? /^([a-z]+)=([a-z]*)$/u.exec(arg) : null;
     if (!match || (match[1] !== "tier" && !RESULT_JOBS.includes(match[1])) || match[1] in given) {
       problems.push("unexpected argument " + JSON.stringify(arg));
       continue;
@@ -182,6 +195,7 @@ export function evaluateResult(args) {
     lines.push(job + ": " + (result || "(none)"));
     if (result === undefined) problems.push("no result given for " + job);
     else if (result === "failure" || result === "cancelled") problems.push(job + " " + result);
+    else if (!JOB_RESULTS.includes(result)) problems.push(job + " has the unknown result " + JSON.stringify(result));
   }
   const required = Object.hasOwn(REQUIRED_BY_TIER, tier) ? REQUIRED_BY_TIER[tier] : null;
   if (required === null) problems.push("unknown tier " + JSON.stringify(tier));
@@ -189,13 +203,24 @@ export function evaluateResult(args) {
   return { ok: problems.length === 0, lines, problems: problems.filter((problem, at) => problems.indexOf(problem) === at) };
 }
 
+/** True when the call asks for a `CI result`. Classification exits 0 on any problem, so a result call
+ * with a missing, misspelt or misplaced `--result` must not fall through to it and pass the check.
+ * A call that starts with a classification option stays a classification call. */
+export function isResultCall(args) {
+  if (args[0] === "--base" || args[0] === "--head") return false;
+  return args.some(arg => /^--result(?:=|$)/u.test(arg) || ["tier", ...RESULT_JOBS].some(key => arg.startsWith(key + "=")));
+}
+
 function main(args) {
-  if (args[0] === "--result") {
-    const { ok, lines, problems } = evaluateResult(args.slice(1));
+  if (isResultCall(args)) {
+    // Only a leading `--result` is dropped; anywhere else it is an unexpected argument.
+    const { ok, lines, problems } = evaluateResult(args[0] === "--result" ? args.slice(1) : args);
+    if (args[0] !== "--result") problems.unshift("--result must be the first argument");
     for (const line of lines) process.stdout.write(line + "\n");
     for (const problem of problems) process.stderr.write("CI result: " + problem + "\n");
-    process.stdout.write(ok ? "CI result: pass\n" : "CI result: FAIL\n");
-    return ok ? 0 : 1;
+    const pass = ok && problems.length === 0;
+    process.stdout.write(pass ? "CI result: pass\n" : "CI result: FAIL\n");
+    return pass ? 0 : 1;
   }
   const { tier, reason } = classifyRange(args);
   process.stderr.write("ci-tier: " + tier + ": " + reason + "\n");
@@ -203,12 +228,22 @@ function main(args) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** True when Node was started with this file. Real paths, because through a symlinked checkout
+ * a plain comparison is false and `--result` would do nothing and exit 0. */
+function startedDirectly() {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (startedDirectly()) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch {
     // An unexpected classifier fault still fails closed; a result fault fails the check.
-    if (process.argv[2] === "--result") { console.error("CI result: evaluator fault"); process.exitCode = 1; }
+    if (isResultCall(process.argv.slice(2))) { console.error("CI result: evaluator fault"); process.exitCode = 1; }
     else { console.error("ci-tier: heavy: classifier fault"); console.log("tier=heavy"); process.exitCode = 0; }
   }
 }

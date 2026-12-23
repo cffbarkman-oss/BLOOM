@@ -3,13 +3,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { GATES, LIGHT_GATES, runChecks } from "./check-all.mjs";
 import {
   HEAVY_GATE_DOCS, HEAVY_READ_DOCS, LIGHT_EXCLUDED_PREFIXES, REQUIRED_BY_TIER, changedFiles, classify,
-  classifyRange, evaluateResult, lightEligible,
+  classifyRange, evaluateResult, isResultCall, lightEligible,
 } from "./ci-tier.mjs";
 
 const CLASSIFIER = new URL("./ci-tier.mjs", import.meta.url).pathname;
@@ -226,4 +226,141 @@ test("CI result: each tier needs its jobs, and no job may fail or be cancelled",
   const pass = spawnSync(process.execPath, [CLASSIFIER, "--result", ...all("light", { build: "skipped" })], { encoding: "utf8" });
   assert.equal(pass.status, 0);
   assert.match(pass.stdout, /CI result: pass\n$/);
+});
+
+// w13-12: ways a malformed input could still have reached `tier=light` or a passing CI result.
+const RESULT_ARGS = Object.freeze(["changes", "light", "build", "unit", "system", "gates"]);
+const resultArgs = (tier, results = {}) => ["tier=" + tier, ...RESULT_ARGS.map(job => job + "=" + (results[job] ?? "success"))];
+
+test("classify: a hole, a non-string or an anomalous path anywhere in the list is heavy", () => {
+  const holed = ["docs/foo.md", "docs/bar.md"];
+  delete holed[1];
+  for (const files of [holed, new Array(1), [undefined], [null], [["docs/foo.md"]], [{ toString: () => "docs/foo.md" }], "docs/foo.md", { 0: "docs/foo.md", length: 1 }]) {
+    assert.equal(classify(files).tier, "heavy");
+  }
+  for (const path of [
+    "docs/../docs/foo.md", "docs/x/../../scripts/x.md", "../docs/foo.md", "docs/..", "docs/./foo.md", "docs\\..\\x.md", "docs/%2e%2e/x.md",
+    "docs/foo.md\0", "docs/\0foo.md", "docs/a\tb.md", "docs/a\rb.md", "docs/a\u001bb.md", "docs/a\u007fb.md", "docs/a\u0085b.md",
+    "docs/a\u202eb.md", "docs/a\u200bb.md", "docs/\uff0e\uff0e/x.md", "docs/{a => b}.md", "R100\tdocs/a.md", "docs/" + "a".repeat(4096) + ".md",
+  ]) {
+    for (const files of [[path], ["docs/foo.md", path], [path, "docs/foo.md"]]) assert.equal(classify(files).tier, "heavy", JSON.stringify(path.slice(0, 40)));
+  }
+});
+
+test("excluded folders and heavy-read docs stay heavy in any letter case", () => {
+  for (const prefix of LIGHT_EXCLUDED_PREFIXES) assert.equal(lightEligible("docs/" + prefix.slice(5).toUpperCase() + "x.md"), false, prefix);
+  for (const entry of HEAVY_READ_DOCS) {
+    const path = entry.endsWith("/") ? entry + "any.md" : entry;
+    assert.equal(lightEligible("docs/" + path.slice(5, -3).toUpperCase() + ".md"), false, entry);
+  }
+  assert.equal(lightEligible("docs/x/Protected-Changes.md"), false);
+  // The rule only folds case for the exclusions; ordinary upper-case names stay light.
+  assert.equal(lightEligible("docs/bark/context/STATE.md"), true);
+});
+
+test("a control character in any listed name is a parse failure, whatever its neighbours", () => {
+  for (const code of [...Array(0x20).keys()].slice(1).concat(0x7f, 0x85)) {
+    const { tier, reason } = classifyRange(["--base", "a", "--head", "b"], { git: () => "docs/foo.md\0docs/a" + String.fromCharCode(code) + ".md\0" });
+    assert.deepEqual([tier, reason], ["heavy", "cannot list changed files: git diff output could not be parsed"], "code " + code);
+  }
+});
+
+test("classifyRange: every argument list but the exact one is heavy, and git never runs for it", () => {
+  const ran = [];
+  const options = { git: args => { ran.push(args); return "docs/foo.md\0"; } };
+  for (const args of [undefined, null, "--base a --head b", [], ["--base", "a"], ["--base", "a", "--head"], ["--base", "a", "--head", "b", "c"],
+    ["--base=a", "--head=b"], ["--base", "a", "--base", "b"], ["--BASE", "a", "--head", "b"], ["--base", "a", "--head", undefined],
+    ["--base", ["a"], "--head", "b"], ["--base", "a\0", "--head", "b"], ["--base", "a\n", "--head", "b"], ["--base", "a b", "--head", "b"],
+    ["--base", "a..b", "--head", "b"], ["--base", "a", "--head", "-b"], ["--base", "a^", "--head", "b"], ["--base", "a", "--head", "b:docs"],
+    ["--base", "a", "--head", "b".repeat(201)]]) {
+    assert.equal(classifyRange(args, options).tier, "heavy", JSON.stringify(args));
+  }
+  assert.deepEqual(ran, []);
+  assert.equal(classifyRange(["--base", "a", "--head", "b"], options).tier, "light");
+  assert.deepEqual(ran, [["diff", "--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none", "a...b", "--"]]);
+});
+
+test("a move between a heavy and a light folder is heavy both ways, also when Git is set to detect renames", () => {
+  const text = "same content\n".repeat(20);
+  for (const [from, to] of [["scripts/moved.md", "docs/moved.md"], ["docs/moved.md", "scripts/moved.md"], ["docs/audit/moved.md", "docs/moved.md"],
+    ["docs/moved.md", "docs/audit/moved.md"], ["docs/moved.md", "docs/moved.json"], ["docs/moved.md", "docs/recon/moved.md"]]) {
+    const repo = repository({ [to]: text }, { remove: [from], base: { "docs/base.md": "base\n", [from]: text } });
+    try {
+      execFileSync("git", ["config", "diff.renames", "copies"], { cwd: repo.root });
+      assert.equal(cli(repo.root, ["--base", repo.base, "--head", repo.head]), "heavy", from + " to " + to);
+    } finally { repo.cleanup(); }
+  }
+  // Control: the same move inside the light area stays light.
+  const light = repository({ "docs/new.md": text }, { remove: ["docs/moved.md"], base: { "docs/moved.md": text } });
+  try {
+    assert.equal(cli(light.root, ["--base", light.base, "--head", light.head]), "light");
+  } finally { light.cleanup(); }
+});
+
+test("Git settings cannot hide a heavy path from the list", () => {
+  const relative = repository({ "docs/foo.md": "light\n", "scripts/z.mjs": "heavy\n" });
+  try {
+    execFileSync("git", ["config", "diff.relative", "true"], { cwd: relative.root });
+    assert.equal(cli(join(relative.root, "docs"), ["--base", relative.base, "--head", relative.head]), "heavy", "diff.relative");
+  } finally { relative.cleanup(); }
+  const modules = repository({}, { base: { "docs/base.md": "base\n", ".gitmodules": "[submodule \"v\"]\n\tpath = v\n\turl = ./v\n\tignore = all\n" } });
+  try {
+    const git = (...args) => execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=synthetic",
+      "-c", "user.email=synthetic@example.invalid", ...args], { cwd: modules.root, encoding: "utf8", stdio: "pipe" }).trim();
+    const pin = digit => git("update-index", "--add", "--cacheinfo", "160000," + digit.repeat(40) + ",v");
+    pin("1");
+    git("commit", "--quiet", "-m", "synthetic pointer");
+    const base = git("rev-parse", "HEAD");
+    writeFileSync(join(modules.root, "docs/base.md"), "changed\n");
+    git("add", "docs/base.md");
+    pin("2");
+    git("commit", "--quiet", "-m", "synthetic pointer move");
+    assert.equal(cli(modules.root, ["--base", base, "--head", git("rev-parse", "HEAD")]), "heavy", "ignored submodule");
+  } finally { modules.cleanup(); }
+});
+
+test("CI result: a job result GitHub never gives fails every tier, required or not", () => {
+  for (const tier of ["light", "heavy", "full"]) {
+    for (const job of RESULT_ARGS) {
+      for (const value of ["", "neutral", "succes", "pending", "constructor"]) {
+        const { ok, problems } = evaluateResult(resultArgs(tier, { [job]: value }));
+        assert.equal(ok, false, tier + " " + job + "=" + value);
+        assert.ok(problems.includes(job + " has the unknown result " + JSON.stringify(value)), problems.join("; "));
+      }
+      assert.equal(evaluateResult(resultArgs(tier).filter(arg => !arg.startsWith(job + "="))).ok, false, tier + " without " + job);
+      const skipped = evaluateResult(resultArgs(tier, { [job]: "skipped" })).ok;
+      assert.equal(skipped, !REQUIRED_BY_TIER[tier].includes(job), tier + " " + job + "=skipped");
+      for (const value of ["failure", "cancelled"]) assert.equal(evaluateResult(resultArgs(tier, { [job]: value })).ok, false, tier + " " + job + "=" + value);
+    }
+  }
+  for (const args of [undefined, null, "tier=light", [], [["tier=light"], ...resultArgs("light").slice(1)], [...resultArgs("light"), undefined],
+    resultArgs("light").slice(1), [...resultArgs("light"), "tier=light"], resultArgs("constructor"), resultArgs("light", { light: "success\n" }),
+    resultArgs("light", { light: "SUCCESS" }), resultArgs("light", { light: "success=success" })]) {
+    assert.equal(evaluateResult(args).ok, false, JSON.stringify(args));
+  }
+});
+
+test("the CLI never answers a malformed CI result call with exit 0", () => {
+  const good = resultArgs("light");
+  const run = (args, script = CLASSIFIER) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  for (const args of [good, [...good, "--result"], ["--results", ...good], ["--result=" + good[0], ...good.slice(1)], ["--result", "--result", ...good],
+    ["--result"], ["", "--result", ...good], ["--result", good.join(" ")], ["gates=success"]]) {
+    const { status, stdout } = run(args);
+    assert.equal(status, 1, JSON.stringify(args));
+    assert.match(stdout, /CI result: FAIL\n$/);
+    assert.doesNotMatch(stdout, /^tier=|CI result: pass/m);
+  }
+  assert.match(run(good).stderr, /CI result: --result must be the first argument/);
+  // A classification call keeps its exit 0 and heavy answer even when a value looks like a result.
+  assert.equal(isResultCall(["--base", "--result", "--head", "tier=light"]), false);
+  assert.equal(cli(tmpdir(), ["--base", "--result", "--head", "tier=light"]), "heavy");
+  // Through a symlink the script must still run: doing nothing would exit 0.
+  const root = mkdtempSync(join(tmpdir(), "bark-ci-tier-link.synthetic."));
+  try {
+    const link = join(root, "linked.mjs");
+    symlinkSync(CLASSIFIER, link);
+    assert.equal(run(["--result", ...resultArgs("heavy", { gates: "failure" })], link).status, 1);
+    assert.equal(run(["--result", ...good], link).status, 0);
+    assert.equal(run([], link).stdout, "tier=heavy\n");
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
