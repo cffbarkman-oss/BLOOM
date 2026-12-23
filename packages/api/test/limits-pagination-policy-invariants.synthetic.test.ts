@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import fc from "fast-check";
 import { rateLimitHeaders } from "../src/http.js";
 import { LIMIT_POLICY_V1, routeLimit, routePolicyKey } from "../src/limit-policy.js";
@@ -11,8 +11,8 @@ import {
   DEFAULT_LIMIT, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, MAX_CURSOR_LENGTH, MAX_LIMIT, R1_DISCOVERY_CURSOR_SCOPE,
   clampLimit, decodeCursor, encodeCursor, paginate,
 } from "../src/pagination.js";
-import { evaluateRouteLimitMatrix, type RouteLimitScenario } from "../src/rate-limit-matrix.js";
-import { ROUTES, matchRoute, type Method, type RateLimit } from "../src/routes.js";
+import { evaluateRouteLimitMatrix, routeLimitCatalog, type RouteLimitScenario } from "../src/rate-limit-matrix.js";
+import { ROUTES, assertDistinctTemplates, matchRoute, type Method, type RateLimit, type RouteDef } from "../src/routes.js";
 
 // Synthetic and offline: fixed seeds and caller-supplied clocks, with no network or keys.
 
@@ -533,4 +533,274 @@ test("matrix verdicts depend on their own scenario, never on the batch", () => {
   for (const [index, scenario] of scenarios.entries()) {
     assert.deepEqual(evaluateRouteLimitMatrix([scenario]).verdicts[0], batch[index]);
   }
+});
+
+test("every declared route has its own bucket and none falls back", () => {
+  const catalog = routeLimitCatalog();
+  const keys = catalog.map(bucket => bucket.key);
+  assert.deepEqual(keys, ROUTES.map(route => route.method + " " + route.path).sort());
+  assert.equal(new Set(keys).size, keys.length);
+  assert.deepEqual(keys, Object.keys(LIMIT_POLICY_V1.routes).sort(), "no budget is left without a route");
+  const { verdicts } = evaluateRouteLimitMatrix(catalog.map(({ method, path }, n) =>
+    ({ method, path, used: 0, resetAt: 0, now: T0, requestId: "req-" + n })));
+  for (const [at, verdict] of verdicts.entries()) {
+    assert.equal(verdict.source, "route", keys[at]);
+    assert.equal(verdict.key, keys[at]);
+    assert.equal(verdict.limit, catalog[at]!.limit, keys[at]);
+    assert.equal(verdict.limit, LIMIT_POLICY_V1.routes[keys[at]!], keys[at]);
+  }
+  assert.deepEqual(routeLimitCatalog([...ROUTES].reverse()), catalog, "declaration order does not matter");
+  assert.ok(Object.isFrozen(catalog) && catalog.every(Object.isFrozen));
+});
+
+const BUDGET = { windowSeconds: 60, max: 5 };
+const declared = (method: Method, path: string, rateLimit: RateLimit = BUDGET): RouteDef =>
+  ({ method, path, auth: "none", rateLimit, description: "synthetic" });
+
+test("two templates that match the same requests are refused", () => {
+  for (const [first, second] of [
+    ["/synthetic/:id", "/synthetic/:id"],
+    ["/synthetic/:id", "/synthetic/:other"],
+    ["/synthetic", "/synthetic/"],
+    ["/synthetic/:id/x", "//synthetic//:slug//x"],
+  ] as const) {
+    const pair = [declared("GET", first), declared("GET", second)];
+    const message = `Route templates match the same requests: GET ${first} and GET ${second}`;
+    assert.throws(() => assertDistinctTemplates(pair), { message });
+    assert.throws(() => routeLimitCatalog(pair, { ["GET " + first]: BUDGET, ["GET " + second]: BUDGET }), { message });
+  }
+  // A different method, literal or length is a different surface.
+  assert.doesNotThrow(() => assertDistinctTemplates([
+    declared("GET", "/synthetic/:id"), declared("POST", "/synthetic/:id"),
+    declared("GET", "/synthetic/list"), declared("GET", "/synthetic/:id/x"),
+  ]));
+});
+
+test("the catalog refuses a missing, different or orphaned budget", () => {
+  const route = declared("GET", "/synthetic");
+  assert.deepEqual(routeLimitCatalog([route], { "GET /synthetic": BUDGET }),
+    [{ key: "GET /synthetic", method: "GET", path: "/synthetic", limit: BUDGET }]);
+  const missing = { message: "Route has no configured budget: GET /synthetic" };
+  assert.throws(() => routeLimitCatalog([route], {}), missing);
+  // An inherited entry is not a configured budget.
+  assert.throws(() => routeLimitCatalog([route], Object.create({ "GET /synthetic": BUDGET })), missing);
+  for (const drift of [{ ...BUDGET, max: 6 }, { ...BUDGET, windowSeconds: 61 }]) {
+    assert.throws(() => routeLimitCatalog([declared("GET", "/synthetic", drift)], { "GET /synthetic": BUDGET }),
+      { message: "Route budget differs from the policy: GET /synthetic" });
+  }
+  assert.throws(() => routeLimitCatalog([route], { "POST /synthetic": BUDGET, "GET /synthetic": BUDGET, "GET /gone": BUDGET }),
+    { message: "Budgets without a route: GET /gone, POST /synthetic" });
+  // A template that cannot be keyed is refused, never normalised.
+  assert.throws(() => routeLimitCatalog([declared("GET", "/synthetic x")], {}), RangeError);
+});
+
+/**
+ * Decodes once with spies on the three steps that turn wire text into bytes, text and values.
+ * `built` lists what JSON.parse returned, so a test can prove no object ever came out of it.
+ */
+function decodeWork(t: TestContext, wire: string, scope: string) {
+  const from = t.mock.method(Buffer, "from");
+  const decode = t.mock.method(TextDecoder.prototype, "decode");
+  const parse = t.mock.method(JSON, "parse");
+  const position = decodeCursor(wire, scope);
+  const work = {
+    bytes: from.mock.calls.filter(call => (call.arguments as unknown[])[0] === wire).length,
+    text: decode.mock.callCount(),
+    values: parse.mock.callCount(),
+  };
+  const built: unknown[] = parse.mock.calls.filter(call => call.error === undefined).map(call => call.result);
+  for (const spy of [from, decode, parse]) spy.mock.restore();
+  return { position, work, built };
+}
+
+const wireOf = (payload: string | Uint8Array) => Buffer.from(payload).toString("base64url");
+const UNTOUCHED = { bytes: 0, text: 0, values: 0 };
+
+test("a cursor the wire text condemns is refused before any of it is decoded", (t) => {
+  const scope = "/trades";
+  const good = encodeCursor("synthetic-1", scope);
+  // Positive control: the spies do see all three steps of an accepted cursor.
+  assert.deepEqual(decodeWork(t, good, scope),
+    { position: "synthetic-1", work: { bytes: 1, text: 1, values: 1 }, built: ["synthetic-1"] });
+
+  // Two characters left over in the last group, so four of its bits carry nothing and must be zero.
+  const short = encodeCursor("abc", scope);
+  assert.equal(short.length % 4, 2);
+  const last = ALPHABET.indexOf(short.at(-1)!);
+  assert.equal(last % 16, 0);
+  const strayBit = short.slice(0, -1) + ALPHABET[last + 1];
+  assert.deepEqual(Buffer.from(strayBit, "base64url"), Buffer.from(short, "base64url"), "the same bytes");
+  const oversized = wireOf(JSON.stringify([1, scope, "x".repeat(MAX_CURSOR_LENGTH)]));
+
+  const refused = [
+    "", "A".repeat(MAX_CURSOR_LENGTH + 1), oversized, good + "=", "+" + good, good + " ", "A", good + "A".repeat(5 - good.length % 4),
+    strayBit, encodeCursor("synthetic-1", "/launches"), wireOf(JSON.stringify([2, scope, "synthetic-1"])),
+    wireOf("{\"__proto__\":{\"polluted\":true}}"),
+    wireOf("{\"constructor\":{\"prototype\":{\"polluted\":true}}}"),
+    wireOf("{\"prototype\":{\"polluted\":true}}"),
+    wireOf("[1,{\"__proto__\":1},\"synthetic-1\"]"),
+  ];
+  for (const wire of refused) {
+    assert.deepEqual(decodeWork(t, wire, scope), { position: null, work: UNTOUCHED, built: [] }, wire.slice(0, 80));
+  }
+  // The position slot can only hold a string. The check covers each alignment of the scope to base64 groups.
+  for (const own of ["/a", "/ab", "/abc"]) {
+    for (const value of ["{\"__proto__\":{}}", "[\"constructor\"]", "7", "null", "true"]) {
+      const wire = wireOf(`[1,${JSON.stringify(own)},${value}]`);
+      assert.deepEqual(decodeWork(t, wire, own), { position: null, work: UNTOUCHED, built: [] }, own + " " + value);
+    }
+  }
+});
+
+test("another list's cursor is never decoded, however close the two scopes are", (t) => {
+  const near: Array<readonly [string, string]> = [
+    ["list", "lists"], ["/trades", "/trade"], ["/trades", "/trades/"], ["a", "ab"], ["abc", "abd"],
+    ["x", "x\""], ["x", "x\\"], ["e", "\u00e9"], ["\u{1F415}", "\u{1F415}\u{1F415}"],
+    [LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, R1_DISCOVERY_CURSOR_SCOPE],
+  ];
+  const text = fc.string({ unit: "binary", minLength: 1, maxLength: 12 });
+  const sampled = fc.sample(fc.tuple(text, text), { seed: 110908, numRuns: 200 }).filter(([a, b]) => a !== b);
+  for (const [a, b] of [...near, ...sampled, ...sampled.map(([a, b]) => [a, a + b] as const)]) {
+    for (const [own, other] of [[a, b], [b, a]] as const) {
+      const wire = encodeCursor("synthetic-position", own);
+      assert.deepEqual(decodeWork(t, wire, other).work, UNTOUCHED, JSON.stringify([own, other]));
+    }
+  }
+});
+
+test("bytes that are not UTF-8 are refused before anything is parsed", (t) => {
+  const head = Buffer.from("[1,\"/trades\",\"", "utf8");
+  // A stray byte, an overlong slash, an encoded surrogate and a truncated three-byte sequence.
+  for (const bytes of [[0xff], [0xc0, 0xaf], [0xed, 0xa0, 0x80], [0xe2, 0x82]]) {
+    const wire = wireOf(Buffer.concat([head, Buffer.from(bytes), Buffer.from("\"]")]));
+    assert.deepEqual(decodeWork(t, wire, "/trades"),
+      { position: null, work: { bytes: 1, text: 1, values: 0 }, built: [] }, String(bytes));
+  }
+});
+
+test("trailing structure after the position is refused without building it", (t) => {
+  for (const tail of [
+    ",{\"__proto__\":{\"polluted\":true}}]", ",{\"constructor\":\"x\"}]", ",[\"prototype\"]]", ",\"b\"]",
+    "],{\"__proto__\":\"x\"}", "],[\"x\"]", "]]", " ]",
+  ]) {
+    const { position, built } = decodeWork(t, wireOf("[1,\"/trades\",\"a\"" + tail), "/trades");
+    assert.equal(position, null, tail);
+    assert.ok(built.every(value => typeof value === "string"), tail);
+  }
+  // A space shares the leading bits of a quote, so this one is decoded. It is still never parsed.
+  for (const spaced of [" {\"__proto__\":1},\"", " {\"constructor\":\"x\"}"]) {
+    assert.deepEqual(decodeWork(t, wireOf(`[1,"/trades",${spaced}]`), "/trades"),
+      { position: null, work: { bytes: 1, text: 1, values: 0 }, built: [] }, spaced);
+  }
+  assert.equal(({} as Record<string, unknown>).polluted, undefined);
+});
+
+/** The plain decoder: parse the whole payload, then require the one spelling the encoder mints. */
+function plainDecode(wire: string, scope: string): string | null {
+  if (wire.length > MAX_CURSOR_LENGTH) return null;
+  try {
+    const payload: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(wire, "base64url")));
+    const position: unknown = Array.isArray(payload) ? payload[2] : null;
+    return typeof position === "string" && encodeCursor(position, scope) === wire ? position : null;
+  } catch {
+    return null;
+  }
+}
+
+test("the early refusals accept exactly what a plain decoder accepts", () => {
+  let accepted = 0;
+  let rejected = 0;
+  const scope = fc.constantFrom("list", "/trades", "a", "ab", "q\"\\", "\u00e9\u{1F415}");
+  const id = fc.string({ unit: "binary", minLength: 1, maxLength: 24 });
+  const payload = (own: string) => fc.oneof(
+    id.map(value => JSON.stringify([1, own, value])),
+    fc.tuple(fc.constantFrom(1, 2, "1"), fc.oneof(fc.constant(own), id), fc.oneof(id, fc.jsonValue()))
+      .map(tuple => JSON.stringify(tuple)),
+    fc.tuple(id, fc.constantFrom("", " ", "x", ",1", "]", "\"", "\"]"))
+      .map(([value, extra]) => JSON.stringify([1, own, value]).slice(0, -1) + extra + "]"),
+    fc.string({ unit: "binary", maxLength: 24 }).map(rest => `[1,${JSON.stringify(own)},"${rest}"]`),
+    // Other JSON spellings of one position: every code unit escaped, or a space before it.
+    id.map(value => `[1,${JSON.stringify(own)},"${Array.from({ length: value.length },
+      (_, at) => "\\u" + value.charCodeAt(at).toString(16).padStart(4, "0")).join("")}"]`),
+    id.map(value => `[1,${JSON.stringify(own)}, ${JSON.stringify(value)}]`),
+  );
+  fc.assert(fc.property(scope.chain(own => fc.tuple(fc.constant(own), payload(own))), ([own, text]) => {
+    const wire = wireOf(text);
+    const position = decodeCursor(wire, own);
+    assert.equal(position, plainDecode(wire, own), text);
+    if (position === null) rejected += 1;
+    else accepted += 1;
+  }), { seed: 110909, numRuns: 1_000 });
+  assert.ok(accepted > 200 && rejected > 200, `both outcomes were exercised: ${accepted} and ${rejected}`);
+});
+
+test("a reserved object name is an ordinary position that is only ever compared", () => {
+  const prototypeNames = Object.getOwnPropertyNames(Object.prototype);
+  const names = ["__proto__", "constructor", "prototype", "tail"];
+  const rows = names.map(id => ({ id }));
+  const served: string[] = [];
+  let cursor: string | undefined;
+  for (let request = 0; request < names.length; request += 1) {
+    const page = paginate(rows, 1, cursor, "/trades");
+    served.push(...page.items.map(item => item.id));
+    cursor = page.nextCursor;
+  }
+  assert.equal(cursor, undefined);
+  assert.deepEqual(served, names);
+  for (const name of names) assert.equal(decodeCursor(encodeCursor(name, "/trades"), "/trades"), name);
+  assert.deepEqual(Object.getOwnPropertyNames(Object.prototype), prototypeNames);
+});
+
+test("any page size follows the one contract: clamp a finite number, default the rest", () => {
+  const rows = Array.from({ length: MAX_LIMIT + 1 }, (_, n) => ({ id: "row-" + n }));
+  const table: ReadonlyArray<readonly [unknown, number]> = [
+    // Finite numbers are rounded down, then clamped.
+    [-Number.MAX_VALUE, 1], [-Number.MAX_SAFE_INTEGER, 1], [-1, 1], [-0.5, 1], [-0, 1], [0, 1], [Number.MIN_VALUE, 1],
+    [1 - Number.EPSILON, 1], [1, 1], [1 + Number.EPSILON, 1], [1.999, 1], [2, 2], [199.5, 199], [200, 200], [200.5, 200],
+    [201, 200], [2 ** 32, 200], [Number.MAX_SAFE_INTEGER + 1, 200], [Number.MAX_VALUE, 200],
+    // Anything else counts as no limit, so an infinity never asks for the largest page.
+    [undefined, 50], [Number.NaN, 50], [Number.POSITIVE_INFINITY, 50], [Number.NEGATIVE_INFINITY, 50], [null, 50],
+    ["200", 50], ["1e3", 50], [200n, 50], [new Number(7), 50], [false, 50], [{}, 50],
+  ];
+  for (const [input, size] of table) {
+    assert.equal(clampLimit(input as number), size, String(input));
+    const page = paginate(rows, input as number);
+    assert.deepEqual(page.items, rows.slice(0, size), String(input));
+    assert.equal(decodeCursor(page.nextCursor!), "row-" + (size - 1), String(input));
+  }
+});
+
+test("items added at either end between fetches never move where a walk resumes", () => {
+  let appendedServed = 0;
+  let prepended = 0;
+  fc.assert(fc.property(
+    fc.integer({ min: 1, max: 30 }), fc.integer({ min: 1, max: 7 }),
+    fc.array(fc.record({ head: fc.integer({ min: 0, max: 3 }), tail: fc.integer({ min: 0, max: 3 }) }), { maxLength: 40 }),
+    (size, limit, arrivals) => {
+      let made = 0;
+      const fresh = (count: number, label: string) => Array.from({ length: count }, () => ({ id: label + "-" + made++ }));
+      // What one walk owes the caller: the starting list plus everything appended while it ran.
+      const owed = fresh(size, "initial");
+      let live = [...owed];
+      const served: string[] = [];
+      let cursor: string | undefined;
+      for (let request = 0; ; request += 1) {
+        assert.ok(request <= 200, "the cursor chain loops");
+        const page = paginate(live, limit, cursor, "/trades");
+        served.push(...page.items.map(item => item.id));
+        if (page.nextCursor === undefined) break;
+        const arrival = arrivals[request] ?? { head: 0, tail: 0 };
+        const appended = fresh(arrival.tail, "appended");
+        owed.push(...appended);
+        live = [...fresh(arrival.head, "prepended"), ...live, ...appended];
+        prepended += arrival.head;
+        // Asking again after the list grew gives the very same page and next cursor.
+        if (cursor !== undefined) assert.deepEqual(paginate(live, limit, cursor, "/trades"), page);
+        cursor = page.nextCursor;
+      }
+      assert.deepEqual(served, owed.map(item => item.id));
+      appendedServed += served.filter(id => id.startsWith("appended-")).length;
+    },
+  ), { seed: 110910, numRuns: 200 });
+  assert.ok(appendedServed > 100 && prepended > 100, "lists really grew mid-walk");
 });
