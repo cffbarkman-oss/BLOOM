@@ -293,42 +293,52 @@ export function aggregateProblems(root, aggregates) {
 }
 
 /** Pull request mode: the index aggregates' generated parts stay as on the base. */
-function pullRequestIndexProblems(root, aggregates) {
+function pullRequestIndexProblems(root, aggregates, env = process.env) {
   const read = path => existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
   const readme = read("README.md");
   const index = read("docs/package-index.md");
   const problems = [];
   if (withReadmeTable(readme, aggregates.readmeTable) === null) problems.push("README.md has no packages block; add the markers");
-  problems.push(...pullRequestPartProblems({ root, path: "docs/package-index.md", text: index, patterns: [/^[\s\S]*$/],
+  problems.push(...pullRequestPartProblems({ root, env, path: "docs/package-index.md", text: index, patterns: [/^[\s\S]*$/],
     current: index === aggregates.packageIndex, label: "is stale" }));
-  problems.push(...pullRequestPartProblems({ root, path: "README.md", text: readme,
+  problems.push(...pullRequestPartProblems({ root, env, path: "README.md", text: readme,
     patterns: [new RegExp(TABLE_START + "[\\s\\S]*?" + TABLE_END)],
     current: readmeBlock(readme) === aggregates.readmeTable, label: "package table is stale" }));
   return problems;
 }
 
-function main() {
-  const root = process.cwd();
+function writeLine(stream, text) {
+  stream.write(text + NL);
+}
+
+/** Same contract as `node scripts/index.mjs ...`, callable in-process for tests. */
+export function runIndexCli({
+  root = process.cwd(),
+  argv = process.argv.slice(2),
+  env = process.env,
+  stdout = process.stdout,
+  stderr = process.stderr,
+} = {}) {
   let parsed;
   try {
-    parsed = modeFlag(process.argv.slice(2));
+    parsed = modeFlag(argv);
   } catch {
     parsed = { rest: ["--invalid"] };
   }
   if (parsed.rest.length > 1 || (parsed.rest.length === 1 && parsed.rest[0] !== "--check")) {
-    console.error("usage: node scripts/index.mjs [--check] [--mode=pr|main]");
-    process.exit(2);
+    writeLine(stderr, "usage: node scripts/index.mjs [--check] [--mode=pr|main]");
+    return 2;
   }
   const checkOnly = parsed.rest.length === 1;
   const explicitMode = parsed.mode;
-  const mode = registersMode({ root, mode: explicitMode });
-  const driftNoticeOnly = checkOnly && registersDriftNoticeOnly({ mode, env: process.env, explicitMode });
+  const mode = registersMode({ root, env, mode: explicitMode });
+  const driftNoticeOnly = checkOnly && registersDriftNoticeOnly({ mode, env, explicitMode });
   const rows = packageRows(root);
   const computed = computeFragments(root, rows);
-  const countProblems = updateCounts({ root, write: !checkOnly, mode: explicitMode });
+  const countProblems = updateCounts({ root, write: !checkOnly, mode: explicitMode, env });
   if (!checkOnly && countProblems.length > 0) {
-    console.error("counts failed:\n  - " + countProblems.join("\n  - "));
-    process.exit(1);
+    writeLine(stderr, "counts failed:\n  - " + countProblems.join("\n  - "));
+    return 1;
   }
   const aggregates = renderAggregates(root, computed);
 
@@ -346,14 +356,14 @@ function main() {
           if (problem.includes("is not valid JSON") || problem.includes("is malformed") || problem.includes("is not a package fragment")) {
             problems.push(problem);
           } else {
-            console.log("registers-drift notice (push to main): " + problem);
+            writeLine(stdout, "registers-drift notice (push to main): " + problem);
           }
         }
         for (const problem of aggProblems) {
           if (problem.includes("has no packages block")) {
             problems.push(problem);
           } else {
-            console.log("registers-drift notice (push to main): " + problem);
+            writeLine(stdout, "registers-drift notice (push to main): " + problem);
           }
         }
       } else {
@@ -361,15 +371,15 @@ function main() {
       }
     } else {
       // Zero-Waste (22 Dec 2026): PR --check computes fragments in memory; no per-PR docs/registers.d/*.json commits required.
-      problems.push(...pullRequestIndexProblems(root, aggregates));
+      problems.push(...pullRequestIndexProblems(root, aggregates, env));
     }
     if (problems.length > 0) {
-      console.error("package index failed (" + mode + " mode):");
-      for (const problem of problems) console.error("  - " + problem);
-      process.exit(1);
+      writeLine(stderr, "package index failed (" + mode + " mode):");
+      for (const problem of problems) writeLine(stderr, "  - " + problem);
+      return 1;
     }
-    console.log("package index ok (" + mode + " mode): " + rows.length + " packages");
-    return;
+    writeLine(stdout, "package index ok (" + mode + " mode): " + rows.length + " packages");
+    return 0;
   }
 
   mkdirSync(join(root, FRAGMENT_DIR), { recursive: true });
@@ -381,22 +391,28 @@ function main() {
     const text = serializeFragment(fragment);
     if (!existsSync(full) || readFileSync(full, "utf8") !== text) {
       writeFileSync(full, text);
-      console.log("wrote " + path);
+      writeLine(stdout, "wrote " + path);
     }
   }
   for (const entry of readdirSync(join(root, FRAGMENT_DIR))) {
     const path = FRAGMENT_DIR + "/" + entry;
     if (entry.endsWith(".json") && !wanted.has(path)) {
       rmSync(join(root, path));
-      console.log("removed " + path + " (no package)");
+      writeLine(stdout, "removed " + path + " (no package)");
     }
   }
   if (mode === "main") {
-    for (const path of writeAggregates(root, aggregates)) console.log("wrote " + path);
-    console.log("package index written: " + rows.length + " packages");
+    for (const path of writeAggregates(root, aggregates)) writeLine(stdout, "wrote " + path);
+    writeLine(stdout, "package index written: " + rows.length + " packages");
   } else {
-    console.log("pull request branch: wrote the fragments only (" + rows.length + " packages); the aggregate registers are refreshed on main after the merge");
+    writeLine(stdout, "pull request branch: wrote the fragments only (" + rows.length + " packages); the aggregate registers are refreshed on main after the merge");
   }
+  return 0;
+}
+
+function main() {
+  const code = runIndexCli();
+  if (code) process.exit(code);
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();

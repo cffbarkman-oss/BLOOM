@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { SolanaRpc } from "@bark/solana";
 import { JupiterSwapV2Venue } from "@bark/venues";
 import { renderOrder } from "./providers.js";
@@ -356,4 +358,11 @@ function readableEndpoint(endpoint: string): string {
     " so it may be mainnet; set BARK_MAINNET_READ=1 to allow public read-only mainnet data", 2);
 }
 
-void main();
+/** Legacy command runner. entry.ts calls this for non-read commands. */
+export async function runMain(): Promise<void> {
+  await main();
+}
+
+const invokedDirectly = process.argv[1] !== undefined &&
+  fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+if (invokedDirectly) void main();
