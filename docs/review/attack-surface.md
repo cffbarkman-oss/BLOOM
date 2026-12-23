@@ -417,6 +417,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/migrations-check.mjs](../../scripts/migrations-check.mjs)
 - [scripts/openapi-compat.mjs](../../scripts/openapi-compat.mjs)
 - [scripts/openapi.mjs](../../scripts/openapi.mjs)
+- [scripts/openapi.synthetic.test.mjs](../../scripts/openapi.synthetic.test.mjs)
 - [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs)
 - [scripts/ops-status-metrics.synthetic.test.mjs](../../scripts/ops-status-metrics.synthetic.test.mjs)
 - [scripts/oracle-diff-f1.mjs](../../scripts/oracle-diff-f1.mjs)
