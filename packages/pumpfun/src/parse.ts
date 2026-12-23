@@ -1,5 +1,5 @@
 import { decodeBase58, programDataLines, PublicKey, type RpcInstruction, type RpcTransaction } from "@bark/solana";
-import { DISCRIMINATORS, PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
+import { DISCRIMINATORS, hexToDiscriminator, PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import {
   decodePumpEvent,
   type CreateEvent,
@@ -106,10 +106,30 @@ export interface ParsedPumpTransaction {
   computeUnits: number | null;
   /** Data lines outside an established accepted program invocation. */
   unattributed: number;
+  /**
+   * Accepted-program frames that could not be decoded: a data line or emit_cpi event that is cut
+   * short, malformed or in a layout the decoder refuses, or inner-instruction data that is not
+   * base58. DecodeResult.unreadable is the same count over the log lines of a landed transaction.
+   *
+   * Equal undecodable bytes in a log line and an emit_cpi instruction are two copies of one event
+   * and count once. This counts frames, not lost events, so a cut log line counts even when its
+   * intact CPI copy decodes. An event type this package does not know is not counted.
+   *
+   * Above zero, the lists below may be missing events. Zero means every frame present was read, not
+   * that the trace is complete. The parser always sets it; on a record built elsewhere, absent means
+   * not reported, never zero.
+   */
+  unreadable?: number;
   trades: PumpTrade[];
   creates: PumpCreate[];
   completions: PumpCompletion[];
 }
+
+/** What the parser itself returns: the undecodable count is always reported. */
+type ParserResult = ParsedPumpTransaction & { unreadable: number };
+
+/** The emit_cpi prefix as bytes, decoded once: it is compared with every accepted inner instruction. */
+const EVENT_CPI_PREFIX = hexToDiscriminator(DISCRIMINATORS.eventCpi);
 
 interface Context {
   signature: string;
@@ -224,6 +244,8 @@ export interface ParseOptions {
  *
  * Returns empty arrays for unrelated transactions rather than throwing -
  * callers routinely stream every transaction of a wallet or block.
+ * An event that cannot be decoded does not throw either: it is counted in
+ * `unreadable`, and the events around it are still returned.
  * When both log and CPI traces are present, matches equal-payload copies by
  * occurrence count. Retains log order followed by unmatched CPI occurrences;
  * a partial trace does not establish the chronological order between sources.
@@ -231,7 +253,7 @@ export interface ParseOptions {
 export function parsePumpTransaction(
   transaction: RpcTransaction,
   options: ParseOptions = {},
-): ParsedPumpTransaction {
+): ParserResult {
   const signature = transaction.transaction.signatures[0] ?? "";
   const slot = transaction.slot;
   const blockTime = transaction.blockTime ?? null;
@@ -243,25 +265,31 @@ export function parsePumpTransaction(
   const creates: PumpCreate[] = [];
   const completions: PumpCompletion[] = [];
   let unattributed = 0;
+  let unreadable = 0;
   const acceptedPrograms = new Set((options.programIds ?? [PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID]).map(id => id.toBase58()));
   // Match copies across the two event sources one occurrence at a time.
   // Equal payloads at distinct CPI positions are still distinct occurrences.
   const logOccurrences = new Map<string, number>();
 
   const ingest = (payload: Uint8Array, source: "log" | "cpi"): void => {
-    let decoded: ReturnType<typeof decodePumpEvent>;
+    let decoded: ReturnType<typeof decodePumpEvent> | null = null;
     try {
-      decoded = decodePumpEvent(payload);
+      // Under 8 bytes the event type itself is cut: the frame is unreadable, not of an unknown type.
+      if (payload.length >= 8) decoded = decodePumpEvent(payload);
     } catch {
-      return;
+      // Counted below, after its log and CPI copies are matched like those of any other event.
     }
-    if (decoded.kind === "unknown") return;
+    if (decoded?.kind === "unknown") return;
     const key = Buffer.from(payload).toString("base64");
     const logged = logOccurrences.get(key) ?? 0;
     if (source === "log") {
       logOccurrences.set(key, logged + 1);
     } else if (logged > 0) {
       logOccurrences.set(key, logged - 1);
+      return;
+    }
+    if (decoded === null) {
+      unreadable += 1;
       return;
     }
 
@@ -295,16 +323,14 @@ export function parsePumpTransaction(
       unattributed += 1;
       continue;
     }
-    try {
-      ingest(decodeBase64(line.encoded), "log");
-    } catch {
-      continue;
-    }
+    ingest(decodeBase64(line.encoded), "log");
   }
 
   // Preserve log order, then append missing occurrences in inner-instruction
   // order. Partial traces need not establish the relative order across sources.
-  collectFromInnerInstructions(transaction, options, (payload) => ingest(payload, "cpi"));
+  collectFromInnerInstructions(transaction, options, (payload) => ingest(payload, "cpi"), () => {
+    unreadable += 1;
+  });
 
   return {
     signature,
@@ -313,6 +339,7 @@ export function parsePumpTransaction(
     failed: meta?.err !== null && meta?.err !== undefined,
     computeUnits: meta?.computeUnitsConsumed ?? null,
     unattributed,
+    unreadable,
     trades,
     creates,
     completions,
@@ -323,6 +350,7 @@ function collectFromInnerInstructions(
   transaction: RpcTransaction,
   options: ParseOptions,
   ingest: (payload: Uint8Array) => void,
+  onUnreadable: () => void,
 ): void {
   const accepted = (options.programIds ?? [PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID]).map((id) =>
     id.toBase58(),
@@ -341,20 +369,13 @@ function collectFromInnerInstructions(
       try {
         payload = decodeBase58(typed.data);
       } catch {
+        // Its bytes are lost, so it may have been an event.
+        onUnreadable();
         continue;
       }
-      if (payload.length <= 8) {
-        continue;
-      }
-      let matches = true;
-      for (let i = 0; i < 8; i += 1) {
-        if (payload[i] !== Number.parseInt(DISCRIMINATORS.eventCpi.slice(i * 2, i * 2 + 2), 16)) {
-          matches = false;
-          break;
-        }
-      }
-      if (matches) {
-        ingest(payload.slice(8));
+      // A prefix with no event after it is a cut frame, which ingest counts.
+      if (EVENT_CPI_PREFIX.every((byte, i) => payload[i] === byte)) {
+        ingest(payload.slice(EVENT_CPI_PREFIX.length));
       }
     }
   }
@@ -364,7 +385,7 @@ function collectFromInnerInstructions(
 export function parsePumpLogs(
   logs: string[],
   context: { signature: string; slot: number; blockTime?: number | null },
-): ParsedPumpTransaction {
+): ParserResult {
   return parsePumpTransaction({
     slot: context.slot,
     blockTime: context.blockTime ?? null,
