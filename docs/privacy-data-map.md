@@ -734,6 +734,7 @@ row covers.
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |
 | `nonstore` | `scripts/test-reporter-pinned.mjs` | `1a7516b5aca9894b-bbbe70b749e41943-f30d472d0e8c5b0a-92dabb90b47635c1` |
 | `nonstore` | `scripts/test-todos.mjs` | `2a502ad877fba2ed-aad78b4914e56e93-15f270749da2cb34-1572ab12f998bff1` |
+| `nonstore` | `scripts/tsgo-canary.mjs` | `3a9f03f40bd13527-2e8d8b5443fd2825-08cdf6e978c8ef5a-7adb0332c3013788` |
 | `nonstore` | `scripts/unverified.mjs` | `0bab277110d0fd38-c3d9698664c7ab87-3add835d20274170-ab2c9b5c681a4465` |
 | `nonstore` | `scripts/urls-check.mjs` | `0a5d33a9ac263255-2f72000caab10a54-dd1276fd6999cbbb-36180117845155d2` |
 | `cli-cache` | `scripts/validator-send.mjs` | `c0e93bf2ab20c309-e29ade59ef2bc1c5-ad4040c39e020a1b-6b3c833521d25c78` |
