@@ -9,8 +9,8 @@
  *
  * Fail closed. A missing field, a wrong type, a non-object report or a throwing runner
  * never counts as a pass. A report must be plain data, and it is copied as soon as its run returns.
- * A runner that throws, or returns something unreadable, marks only its own scenario `errored`. The
- * other scenarios still run, because a suite that stops at one broken seam hides the rest.
+ * A runner that throws, or returns something unreadable or oversized, marks only its own scenario
+ * `errored`. The other scenarios still run, because a suite that stops at one broken seam hides the rest.
  *
  * This module does no I/O itself: no file system, no network, no environment reads. The default
  * runners are the existing scenario exports, which write their fixture stores under `os.tmpdir()`.
@@ -50,7 +50,7 @@ export interface ScenarioOutcome {
   status: ScenarioStatus;
   /** The pipeline stages the scenario covers, in execution order. */
   stages: readonly string[];
-  /** Runs that returned a readable report; `SUITE_RUNS` unless the scenario errored. */
+  /** Runs that returned a readable report; always `SUITE_RUNS` for a passed or failed scenario. */
   runs: number;
   /** `stages.length` times `runs`: the stages that completed. */
   steps: number;
@@ -104,48 +104,78 @@ const GRADUATION_TIME = 1_700_000_060;
 const MAX_DEPTH = 32;
 
 /**
+ * Work allowed for one copy or one rendering: a unit per value and per character. Real reports need a
+ * few hundred. A shared reference counts every time, so a small graph cannot expand without bound.
+ */
+const MAX_WORK = 10_000;
+
+interface Budget {
+  left: number;
+}
+
+function spend(budget: Budget, units: number): void {
+  budget.left -= units;
+  if (budget.left < 0) throw new RangeError(`report is larger than ${MAX_WORK} units`);
+}
+
+/** One unit for the value, plus its length when it prints as text of any size. */
+function sizeOf(value: unknown): number {
+  if (typeof value === "string") return 1 + value.length;
+  if (typeof value === "bigint") return 1 + value.toString(16).length;
+  return 1;
+}
+
+/**
  * Copies a report value into plain data, reading each field once. Only primitives, dense arrays and
  * plain objects holding enumerable data fields are accepted; anything else throws and names where it
  * sits. A date, map, getter or inherited field could otherwise render as equal when different.
  * The copy also stops a runner that reuses one object from rewriting earlier runs.
  */
-function snapshot(value: unknown, at: string, ancestors = new Map<object, unknown>()): unknown {
+function snapshot(
+  value: unknown,
+  at: string,
+  budget: Budget = { left: MAX_WORK },
+  ancestors: ReadonlyArray<readonly [object, object]> = [],
+): unknown {
+  spend(budget, sizeOf(value));
   if (typeof value === "function" || typeof value === "symbol") throw new TypeError(`${at} is a ${typeof value}`);
   if (typeof value !== "object" || value === null) return value;
-  const seen = ancestors.get(value);
-  if (seen !== undefined) return seen;
+  const seen = ancestors.find(([source]) => source === value);
+  if (seen !== undefined) return seen[1];
   // an async runner is refused below; its rejection must not take the whole process down later
   if (value instanceof Promise) value.catch(() => undefined);
   const list = Array.isArray(value);
   const prototype: unknown = Object.getPrototypeOf(value);
   const plain = list ? prototype === Array.prototype : prototype === Object.prototype || prototype === null;
   if (!plain) throw new TypeError(`${at} is not a plain object or array`);
-  if (ancestors.size >= MAX_DEPTH) throw new TypeError(`${at} is nested deeper than ${MAX_DEPTH} levels`);
+  if (ancestors.length >= MAX_DEPTH) throw new TypeError(`${at} is nested deeper than ${MAX_DEPTH} levels`);
   const keys = Reflect.ownKeys(value).filter((key) => !(list && key === "length"));
   if (list && (keys.length !== value.length || !keys.every((key, i) => key === String(i)))) {
     throw new TypeError(`${at} is a sparse array or has extra keys`);
   }
-  const copy: object = list ? [] : {};
-  ancestors.set(value, copy);
+  // no prototype: a field the report lacks must never be read from `Object.prototype`
+  const copy: object = list ? [] : (Object.create(null) as object);
+  const inner = [...ancestors, [value, copy] as const];
   for (const key of keys) {
     if (typeof key !== "string") throw new TypeError(`${at} has a symbol key`);
+    spend(budget, key.length);
     const field = Object.getOwnPropertyDescriptor(value, key);
-    if (field === undefined || !("value" in field) || !field.enumerable) {
+    if (field === undefined || !Object.hasOwn(field, "value") || !field.enumerable) {
       throw new TypeError(`${at}.${key} is an accessor or a hidden field`);
     }
-    const item = snapshot(field.value, `${at}.${key}`, ancestors);
+    const item = snapshot(field.value, `${at}.${key}`, budget, inner);
     Object.defineProperty(copy, key, { value: item, enumerable: true, writable: true, configurable: true });
   }
-  ancestors.delete(value);
   return copy;
 }
 
 /**
  * A readable rendering that never shows two different reports alike. Object keys keep their own
  * order. Strings are quoted and escaped. A bigint keeps its `n` and `-0` keeps its sign. A missing
- * value reads `missing`, never an empty string.
+ * value reads `missing`, never an empty string. Throws once the text would outgrow `MAX_WORK`.
  */
-function render(value: unknown, path: readonly object[] = []): string {
+function render(value: unknown, path: readonly object[] = [], budget: Budget = { left: MAX_WORK }): string {
+  spend(budget, sizeOf(value));
   if (value === undefined) return "missing";
   if (value === null) return "null";
   if (typeof value === "bigint") return `${value}n`;
@@ -156,10 +186,14 @@ function render(value: unknown, path: readonly object[] = []): string {
   const seen = path.indexOf(value);
   if (seen !== -1) return `<cycle ^${path.length - seen}>`;
   const inner = [...path, value];
-  if (Array.isArray(value)) return `[${value.map((item) => render(item, inner)).join(", ")}]`;
+  if (Array.isArray(value)) return `[${value.map((item) => render(item, inner, budget)).join(", ")}]`;
   const fields = value as Record<string, unknown>;
   const name = (key: string) => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key));
-  return `{${Object.keys(fields).map((key) => `${name(key)}: ${render(fields[key], inner)}`).join(", ")}}`;
+  const text = (key: string) => {
+    spend(budget, key.length);
+    return `${name(key)}: ${render(fields[key], inner, budget)}`;
+  };
+  return `{${Object.keys(fields).map(text).join(", ")}}`;
 }
 
 /** `Object.is` for primitives and for each array element, so `-0` is not 0. */
@@ -278,10 +312,11 @@ function rerunInvariant(scenario: ScenarioKind, first: object, second: object): 
   };
   const keys = [...Object.keys(a), ...Object.keys(b)].sort();
   const differing = keys.find((key) => field(a, key) !== field(b, key));
-  const orders = [render(Object.keys(a)), render(Object.keys(b))];
+  const firstOrder = render(Object.keys(a));
+  const secondOrder = render(Object.keys(b));
   let drift: string | undefined;
   if (differing !== undefined) drift = `differs at ${differing}: ${field(a, differing)} then ${field(b, differing)}`;
-  else if (orders[0] !== orders[1]) drift = `differs in key order: ${orders[0]} then ${orders[1]}`;
+  else if (firstOrder !== secondOrder) drift = `differs in key order: ${firstOrder} then ${secondOrder}`;
   return {
     id: `${scenario}.deterministic`,
     stage: "rerun",
@@ -329,10 +364,18 @@ function evaluateOne(scenario: ScenarioKind, run: () => unknown, check: (report:
   }
   const runs = reports.length;
   const base = { scenario, stages, runs, steps: stages.length * runs };
+  let invariants: InvariantOutcome[] = [];
+  if (error === undefined) {
+    try {
+      invariants = [...check(reports[0] as never), rerunInvariant(scenario, reports[0]!, reports[1]!)];
+    } catch (unchecked) {
+      // back references can make one field render far larger than the report that holds it
+      error = `report could not be checked: ${messageOf(unchecked)}`;
+    }
+  }
   if (error !== undefined) {
     return { ...base, status: "errored", invariants: [], invariantsPassed: 0, invariantsFailed: 0, error };
   }
-  const invariants = [...check(reports[0] as never), rerunInvariant(scenario, reports[0]!, reports[1]!)];
   const invariantsPassed = invariants.filter((outcome) => outcome.passed).length;
   const invariantsFailed = invariants.length - invariantsPassed;
   return { ...base, status: invariantsFailed === 0 ? "passed" : "failed", invariants, invariantsPassed, invariantsFailed };

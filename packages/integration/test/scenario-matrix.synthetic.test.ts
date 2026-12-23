@@ -556,3 +556,75 @@ test("a caller cannot change the stage lists behind the step counts", () => {
   assert.throws(() => Object.assign(SCENARIO_STAGES, { normal: [] }), TypeError);
   assert.equal(SCENARIO_STAGES.normal.length, 8);
 });
+
+/** The suite over the given reports, with every runner stubbed. */
+function withStubs(reports: Partial<Record<Kind, unknown>>): ScenarioSuiteSummary {
+  const all: Record<Kind, unknown> = { ...REAL, ...reports };
+  return evaluateScenarioSuite(
+    Object.fromEntries(KINDS.map((kind) => [kind, () => all[kind]])) as unknown as ScenarioSuiteRunners,
+  );
+}
+
+/** Runs `body` while `Object.prototype` carries one extra hidden field, then removes it. */
+function polluted(key: string, value: unknown, body: () => void): void {
+  Object.defineProperty(Object.prototype, key, { value, configurable: true });
+  try {
+    body();
+  } finally {
+    delete (Object.prototype as unknown as Record<string, unknown>)[key];
+  }
+}
+
+test("an inherited field never stands in for a missing one", () => {
+  const { synthetic: _s, ...rest } = REAL.normal;
+  const bare = Object.assign(Object.create(null) as object, rest);
+  const { synthetic: _m, ...marker } = REAL.migration.markers[0]!;
+  const getter = Object.defineProperty({ ...REAL.normal }, "label", { get: () => "x", enumerable: true });
+  polluted("synthetic", true, () => {
+    for (const report of [rest, bare]) {
+      assert.deepEqual(failedIds(withStubs({ normal: report })), ["normal.synthetic"]);
+    }
+    const migration = { ...REAL.migration, markers: [marker] };
+    assert.deepEqual(failedIds(withStubs({ migration })), ["migration.graduation-marker"]);
+  });
+  polluted("value", "forged label", () => {
+    const normal = outcome(withStubs({ normal: getter }), "normal");
+    assert.equal(normal.status, "errored");
+    assert.match(normal.error ?? "", /report\.label is an accessor or a hidden field$/);
+  });
+  assert.equal(Object.hasOwn(Object.prototype, "synthetic") || Object.hasOwn(Object.prototype, "value"), false);
+});
+
+test("shared references cannot expand a report without bound", () => {
+  let doubled: unknown = 0;
+  for (let i = 0; i < 30; i += 1) doubled = { a: doubled, b: doubled };
+  const cases: Array<[string, unknown]> = [
+    ["shared objects", doubled],
+    ["shared text", new Array(100).fill("x".repeat(1_000))],
+    ["shared key", new Array(100).fill({ ["k".repeat(1_000)]: 1 })],
+    ["huge bigint", 1n << 100_000n],
+  ];
+  for (const [name, extra] of cases) {
+    const summary = withStubs({ normal: { ...REAL.normal, extra } });
+    const normal = outcome(summary, "normal");
+    assert.equal(normal.error, "run 1 returned an unreadable report: RangeError: report is larger than 10000 units", name);
+    assert.deepEqual(summary.scenarios.map((item) => item.status), ["errored", "passed", "passed"], name);
+  }
+  const thrown = evaluateScenarioSuite({
+    normal: () => {
+      throw doubled;
+    },
+  });
+  assert.equal(outcome(thrown, "normal").error, "run 1 threw a value that cannot be read");
+});
+
+test("a field that renders far larger than its report errors that scenario alone", () => {
+  const report: Record<string, unknown> = { ...REAL.normal, extra: "x".repeat(6_000) };
+  // rendered from the label, each back reference prints the whole report again
+  report["label"] = { first: report, second: report };
+  const summary = withStubs({ normal: report });
+  const normal = outcome(summary, "normal");
+  assert.equal(normal.error, "report could not be checked: RangeError: report is larger than 10000 units");
+  assert.deepEqual([normal.status, normal.runs, normal.steps, normal.invariants.length], ["errored", 2, 16, 0]);
+  assert.deepEqual([summary.totals.passed, summary.totals.errored, summary.totals.steps], [2, 1, 36]);
+});
