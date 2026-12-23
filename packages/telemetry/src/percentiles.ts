@@ -96,8 +96,31 @@ export interface Breach {
   actualMs: number;
 }
 
-/** Which percentiles exceed their budget. Invalid inputs throw; empty means the budget holds. */
+/** The percentiles a budget can bound, in the order breaches are reported. */
+const BUDGET_METRICS = ["p50", "p90", "p99"] as const;
+
+/**
+ * Refuses a budget that `breaches` would not check in full. A key such as p95Ms bounds nothing here,
+ * and neither does a Map entry or an inherited p95Ms, which no own key gives away. Ignored, each would
+ * come back as an empty list, which reads as "within budget".
+ */
+function checkBudgetShape(budget: Budget): void {
+  const prototype: unknown = typeof budget === "object" && budget !== null ? Object.getPrototypeOf(budget) : undefined;
+  if (prototype !== Object.prototype && prototype !== null) throw new Error("budget must be a plain object");
+  // Reflect.ownKeys, not Object.keys: a symbol or non-enumerable key would go unchecked just the same.
+  for (const key of Reflect.ownKeys(budget)) {
+    if (!BUDGET_METRICS.some((metric) => key === `${metric}Ms`)) {
+      throw new Error(`budget.${String(key)} is never checked here: a budget bounds only p50Ms, p90Ms and p99Ms`);
+    }
+  }
+}
+
+/**
+ * Which percentiles exceed their budget. Invalid inputs throw, a budget key other than p50Ms, p90Ms
+ * and p99Ms included. Empty means every percentile the budget bounds holds; `{}` bounds none.
+ */
 export function breaches(summary: Summary, budget: Budget): Breach[] {
+  checkBudgetShape(budget);
   const stats = [summary.min, summary.p50, summary.p90, summary.p99, summary.max];
   if (
     !Number.isSafeInteger(summary.count) || summary.count <= 0 ||
@@ -106,7 +129,7 @@ export function breaches(summary: Summary, budget: Budget): Breach[] {
     throw new Error("summary must have a positive integer count and finite, ordered values");
   }
   const found: Breach[] = [];
-  for (const metric of ["p50", "p90", "p99"] as const) {
+  for (const metric of BUDGET_METRICS) {
     const budgetMs = budget[`${metric}Ms`];
     if (budgetMs === undefined) continue;
     if (!Number.isFinite(budgetMs) || budgetMs < 0) {
