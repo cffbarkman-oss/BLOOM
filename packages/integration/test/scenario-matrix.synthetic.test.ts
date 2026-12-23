@@ -628,3 +628,97 @@ test("a field that renders far larger than its report errors that scenario alone
   assert.deepEqual([normal.status, normal.runs, normal.steps, normal.invariants.length], ["errored", 2, 16, 0]);
   assert.deepEqual([summary.totals.passed, summary.totals.errored, summary.totals.steps], [2, 1, 36]);
 });
+
+test("an inherited report never stands in for a failed run", () => {
+  const runners: Array<[() => unknown, string]> = [
+    [() => null, "run 1 returned null, not a report object"],
+    [() => 42, "run 1 returned 42, not a report object"],
+    [
+      () => {
+        throw new Error("synthetic");
+      },
+      "run 1 threw Error: synthetic",
+    ],
+  ];
+  polluted("report", structuredClone(REAL.normal), () => {
+    for (const [normal, error] of runners) {
+      const summary = evaluateScenarioSuite({ normal: normal as () => ScenarioReport });
+      assert.equal(outcome(summary, "normal").status, "errored", error);
+      assert.equal(outcome(summary, "normal").error, error);
+      assert.deepEqual([summary.status, summary.totals.errored, summary.totals.steps], ["failed", 1, 20]);
+    }
+  });
+  assert.equal(Object.hasOwn(Object.prototype, "report"), false);
+});
+
+test("an array never passes as a graduation marker through inherited fields", () => {
+  const forged = { kind: "graduation", synthetic: true, time: 1_700_000_060, label: "forged" };
+  const evaluate = Object.entries(forged).reduce<() => ScenarioSuiteSummary>(
+    (body, [key, value]) => () => {
+      let summary: ScenarioSuiteSummary | undefined;
+      polluted(key, value, () => (summary = body()));
+      return summary!;
+    },
+    () => withStubs({ migration: { ...REAL.migration, markers: [[]] } }),
+  );
+  assert.deepEqual(failedIds(evaluate()), ["migration.graduation-marker"]);
+});
+
+test("a proxy cannot hide reordered numeric keys between runs", () => {
+  const reordered = new Proxy({ 0: "a", 1: "b" }, { ownKeys: () => ["1", "0"] });
+  assert.deepEqual(Object.keys(reordered), ["1", "0"]);
+  const first = { ...REAL.normal, extra: { 0: "a", 1: "b" } };
+  const normal = outcome(withReports("normal", first, { ...REAL.normal, extra: reordered }), "normal");
+  assert.equal(normal.status, "errored");
+  assert.equal(normal.error, "run 2 returned an unreadable report: TypeError: report.extra is a proxy");
+  const whole = outcome(withReports("normal", new Proxy({ ...REAL.normal }, {})), "normal");
+  assert.equal(whole.error, "run 1 returned an unreadable report: TypeError: report is a proxy");
+});
+
+test("rejected promises are contained wherever a runner hands them back", async () => {
+  const rejected = () => Promise.reject(new Error("synthetic"));
+  const thrownValues: Array<() => unknown> = [
+    rejected,
+    () => ({ reason: rejected() }),
+    () => [[rejected()]],
+    () => new Error("synthetic", { cause: rejected() }),
+    () => {
+      const looped: Record<string, unknown> = {};
+      Object.assign(looped, { self: looped, many: new Array(20_000).fill(0), late: rejected() });
+      return looped;
+    },
+  ];
+  const returnedValues: Array<() => unknown> = [
+    () => [rejected()],
+    () => ({ ...REAL.normal, events: rejected(), fills: rejected() }),
+    () => ({ ...REAL.normal, events: new Date(0), extra: { deep: rejected() } }),
+    () => Object.assign(rejected(), { catch: undefined }),
+  ];
+  const runners = [
+    ...thrownValues.map((make) => () => {
+      throw make();
+    }),
+    ...returnedValues,
+  ];
+  for (const normal of runners) {
+    const summary = evaluateScenarioSuite({ normal: normal as () => ScenarioReport });
+    assert.deepEqual(
+      summary.scenarios.map((item) => item.status),
+      ["errored", "passed", "passed"],
+    );
+  }
+  // an unhandled rejection would surface by the next turn of the event loop and fail this test
+  await new Promise((resolve) => setImmediate(resolve));
+});
+
+test("holes in a thrown array count against the diagnostic limit", () => {
+  const nested = [new Array(6_000), new Array(6_000)];
+  for (const thrown of [new Array(100_001), nested]) {
+    const summary = evaluateScenarioSuite({
+      normal: () => {
+        throw thrown;
+      },
+    });
+    assert.equal(outcome(summary, "normal").error, "run 1 threw a value that cannot be read");
+  }
+});

@@ -8,7 +8,8 @@
  * result is one table of passed, failed and errored outcomes, each with its fixed step count.
  *
  * Fail closed. A missing field, a wrong type, a non-object report or a throwing runner
- * never counts as a pass. A report must be plain data, and it is copied as soon as its run returns.
+ * never counts as a pass. A report must be plain data, with no proxies, and it is copied as soon as
+ * its run returns.
  * A runner that throws, or returns something unreadable or oversized, marks only its own scenario
  * `errored`. The other scenarios still run, because a suite that stops at one broken seam hides the rest.
  *
@@ -16,6 +17,8 @@
  * runners are the existing scenario exports, which write their fixture stores under `os.tmpdir()`.
  * Every value is synthetic. Nothing here reads a live chain.
  */
+
+import { isPromise, isProxy } from "node:util/types";
 
 import { runFailureScenario, runMigrationScenario, runScenario } from "./scenario.js";
 import type { FailureReport, ScenarioReport } from "./scenario.js";
@@ -128,7 +131,8 @@ function sizeOf(value: unknown): number {
 /**
  * Copies a report value into plain data, reading each field once. Only primitives, dense arrays and
  * plain objects holding enumerable data fields are accepted; anything else throws and names where it
- * sits. A date, map, getter or inherited field could otherwise render as equal when different.
+ * sits. A date, map, getter or inherited field could otherwise render as equal when different. So
+ * could a proxy: the copy would put its numeric keys back in ascending order.
  * The copy also stops a runner that reuses one object from rewriting earlier runs.
  */
 function snapshot(
@@ -140,10 +144,9 @@ function snapshot(
   spend(budget, sizeOf(value));
   if (typeof value === "function" || typeof value === "symbol") throw new TypeError(`${at} is a ${typeof value}`);
   if (typeof value !== "object" || value === null) return value;
+  if (isProxy(value)) throw new TypeError(`${at} is a proxy`);
   const seen = ancestors.find(([source]) => source === value);
   if (seen !== undefined) return seen[1];
-  // an async runner is refused below; its rejection must not take the whole process down later
-  if (value instanceof Promise) value.catch(() => undefined);
   const list = Array.isArray(value);
   const prototype: unknown = Object.getPrototypeOf(value);
   const plain = list ? prototype === Array.prototype : prototype === Object.prototype || prototype === null;
@@ -186,7 +189,11 @@ function render(value: unknown, path: readonly object[] = [], budget: Budget = {
   const seen = path.indexOf(value);
   if (seen !== -1) return `<cycle ^${path.length - seen}>`;
   const inner = [...path, value];
-  if (Array.isArray(value)) return `[${value.map((item) => render(item, inner, budget)).join(", ")}]`;
+  if (Array.isArray(value)) {
+    // `map` skips holes but `join` still prints their separators, so the whole length is paid first
+    spend(budget, value.length);
+    return `[${value.map((item) => render(item, inner, budget)).join(", ")}]`;
+  }
   const fields = value as Record<string, unknown>;
   const name = (key: string) => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key));
   const text = (key: string) => {
@@ -276,6 +283,8 @@ function migrationInvariants(report: MigrationScenarioReport): InvariantOutcome[
   const graduation =
     typeof marker === "object" &&
     marker !== null &&
+    // an array would read the marker's fields from its prototype
+    !Array.isArray(marker) &&
     marker.kind === "graduation" &&
     marker.synthetic === true &&
     marker.time === GRADUATION_TIME &&
@@ -336,20 +345,49 @@ function messageOf(error: unknown): string {
   }
 }
 
+/**
+ * Marks as handled every rejected promise that a runner returned or threw, however deeply it sits, so
+ * that none can end the process later. Reads own data fields only, so no getter or proxy trap runs.
+ */
+function contain(value: unknown): void {
+  // breadth first, so a large or deep branch cannot use up the limit before a promise near the top
+  const reached: unknown[] = [value];
+  for (let i = 0; i < reached.length; i += 1) {
+    const item = reached[i];
+    if (typeof item !== "object" || item === null || isProxy(item) || ArrayBuffer.isView(item)) continue;
+    try {
+      if (isPromise(item)) void Promise.prototype.then.call(item, undefined, () => undefined);
+      for (const key of Reflect.ownKeys(item)) {
+        const child: unknown = Object.getOwnPropertyDescriptor(item, key)?.value;
+        if (typeof child === "object" && reached.length < MAX_WORK && !reached.includes(child)) reached.push(child);
+      }
+    } catch {
+      // a value that cannot be inspected is still refused or reported by the caller
+    }
+  }
+}
+
+/** Tagged, so that a field inherited from `Object.prototype` can never pass for a report. */
+type RunResult = { ok: true; report: object } | { ok: false; problem: string };
+
 /** One run: either the report's plain copy, or why there is none. Never throws. */
-function runOnce(run: () => unknown): { report: object } | { problem: string } {
+function runOnce(run: () => unknown): RunResult {
   let value: unknown;
   try {
     value = run();
   } catch (thrown) {
-    return { problem: `threw ${messageOf(thrown)}` };
+    contain(thrown);
+    return { ok: false, problem: `threw ${messageOf(thrown)}` };
   }
+  contain(value);
   try {
-    if (typeof value !== "object" || value === null) return { problem: `returned ${render(value)}, not a report object` };
-    if (Array.isArray(value)) return { problem: "returned an array, not a report object" };
-    return { report: snapshot(value, "report") as object };
+    if (typeof value !== "object" || value === null) {
+      return { ok: false, problem: `returned ${render(value)}, not a report object` };
+    }
+    if (Array.isArray(value)) return { ok: false, problem: "returned an array, not a report object" };
+    return { ok: true, report: snapshot(value, "report") as object };
   } catch (unreadable) {
-    return { problem: `returned an unreadable report: ${messageOf(unreadable)}` };
+    return { ok: false, problem: `returned an unreadable report: ${messageOf(unreadable)}` };
   }
 }
 
@@ -359,7 +397,7 @@ function evaluateOne(scenario: ScenarioKind, run: () => unknown, check: (report:
   let error: string | undefined;
   for (let i = 0; i < SUITE_RUNS && error === undefined; i += 1) {
     const result = runOnce(run);
-    if ("report" in result) reports.push(result.report);
+    if (result.ok) reports.push(result.report);
     else error = `run ${i + 1} ${result.problem}`;
   }
   const runs = reports.length;
