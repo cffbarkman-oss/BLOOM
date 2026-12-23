@@ -34,8 +34,8 @@ Commit `121bf7c2` plus this canary, Node v22.24.0, 4 CPUs, 71 projects, median o
 
 | | `typescript` 5.9.3 | `typescript` 7.1.2 |
 | --- | --- | --- |
-| Wall-clock | 47.11 s | 36.58 s |
-| CPU | 76.22 CPU-s | 50.05 CPU-s |
+| Wall-clock | 46.81 s | 36.69 s |
+| CPU | 75.20 CPU-s | 49.98 CPU-s |
 | Exit code | 0 | 0 |
 | Diagnostics | 0 | 0 |
 | Seeded control (8 deliberate errors) | 8 reported, exit 1 | the same 8 at the same positions, exit 2 |
@@ -63,7 +63,7 @@ Commit `121bf7c2` plus this canary, Node v22.24.0, 4 CPUs, 71 projects, median o
 1. **The compiler API.** 18 files besides the canary import `typescript`. With the canary they use 84 members of
    its API; 83 are missing from the main entry of 7.1.2. 7.1.2 has a different API under
    `typescript/sync` and `typescript/async`. The root needs the JavaScript `typescript` until they are ported.
-2. **Source maps for very long lines.** 7.1.2 spends about 35 s of its 36.6 s on one project. The native JavaScript
+2. **Source maps for very long lines.** 7.1.2 spends about 35 s of its 36.7 s on one project. The native JavaScript
    source-map writer takes quadratic time in line length, and `packages/api-client/src/generated.ts` has a line
    of 697,497 characters. Emit for that project takes 34.5 s, and 0.12 s with `--sourceMap false`; 5.9.3 needs
    about 1 s. The nightly 7.2.0-dev.20261217.1 behaves the same.
