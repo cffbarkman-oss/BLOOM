@@ -522,6 +522,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs)
 - [scripts/verify-index.mjs](../../scripts/verify-index.mjs)
 - [scripts/verify-meteora-idls.mjs](../../scripts/verify-meteora-idls.mjs)
+- [scripts/verify-meteora-idls.synthetic.test.mjs](../../scripts/verify-meteora-idls.synthetic.test.mjs)
 - [scripts/watchlist.mjs](../../scripts/watchlist.mjs)
 - [scripts/with-tmpdir.mjs](../../scripts/with-tmpdir.mjs)
 - [scripts/with-tmpdir.synthetic.test.mjs](../../scripts/with-tmpdir.synthetic.test.mjs)
@@ -911,7 +912,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/urls-check.mjs](../../scripts/urls-check.mjs) | `docs`, `docs/research/bark-map.md`, `docs/url-allowlist.json` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `docs/evidence/write-path-latest.json` |
 | [scripts/verify-index.mjs](../../scripts/verify-index.mjs) | `docs/verification.json`, `docs/verification.md`, `package.json` |
-| [scripts/verify-meteora-idls.mjs](../../scripts/verify-meteora-idls.mjs) | `../src/idl/cp_amm.json`, `../src/idl/dynamic-bonding-curve/idl.json`, `cp-amm-initialization.json`, `cp-amm-pool.json`, `dbc-migration-damm-v2.json`, `dbc-virtual-pool.json`, `meteora-ag-cp-amm-sdk-1.5.1.tgz`, `meteora-ag-dynamic-bonding-curve-sdk-2.0.1.tgz`, `package/package.json` |
+| [scripts/verify-meteora-idls.mjs](../../scripts/verify-meteora-idls.mjs) | `../src/idl/cp_amm.json`, `../src/idl/dynamic-bonding-curve/idl.json`, `cp-amm-initialization.json`, `cp-amm-pool.json`, `dbc-migration-damm-v2.json`, `dbc-virtual-pool.json`, `docs`, `meteora-ag-cp-amm-sdk-1.5.1.tgz`, `meteora-ag-dynamic-bonding-curve-sdk-2.0.1.tgz`, `package/package.json` |
 
 SQL schema/migration files (logical persistence surfaces, not evidence of deployment):
 
