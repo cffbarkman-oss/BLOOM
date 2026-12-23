@@ -460,6 +460,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs)
 - [scripts/recorded-corpus.synthetic.test.mjs](../../scripts/recorded-corpus.synthetic.test.mjs)
 - [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs)
+- [scripts/recorded-tx-check.synthetic.test.mjs](../../scripts/recorded-tx-check.synthetic.test.mjs)
 - [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs)
 - [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs)
 - [scripts/registers-fragments.synthetic.test.mjs](../../scripts/registers-fragments.synthetic.test.mjs)
