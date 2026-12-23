@@ -111,13 +111,15 @@ test("fixtureEnvelope hashes the exact JSON it carries and writes bigint as a de
   assert.deepEqual(envelope.data, data, "the envelope holds a copy");
   // Pinned digest of the two bytes "{}", so the hash cannot change together with the helper above.
   assert.equal((await fixtureEnvelope(base, "test", {})).contentHash, "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a");
-  // Current behaviour: JSON silently turns a non-finite number into null before hashing.
+  // Current behaviour: JSON turns a non-finite number into null before hashing.
   assert.deepEqual((await fixtureEnvelope(base, "test", {price: Number.NaN})).data, {price: null});
   await assert.rejects(fixtureEnvelope(base, "test", undefined), {name: "SyntaxError"});
 });
 
 test("a wrapped payload unwraps to the same data for every profile and JSON value", async () => {
   await fc.assert(fc.asyncProperty(fc.jsonValue(), fc.constantFrom("test", "localnet", "devnet"), async (value, profile) => {
+    // Taken before wrapping, so a wrapper that changes its input in place cannot pass.
+    const expectedJson = JSON.stringify(value);
     const envelope = await fixtureEnvelope(base, profile, value);
     const observed: FixtureEnvelope[] = [];
     const response = await unwrapFixture(reply(envelope), base, body => { observed.push(body); });
@@ -125,7 +127,7 @@ test("a wrapped payload unwraps to the same data for every profile and JSON valu
     assert.equal(response.headers.get("x-bark-synthetic"), "true");
     // Compared with the inputs, not with the envelope, so a wrapper that rewrites them cannot pass.
     assert.equal(envelope.profile, profile);
-    assert.equal(await response.text(), JSON.stringify(value));
+    assert.equal(await response.text(), expectedJson);
     assert.deepEqual(observed, [JSON.parse(JSON.stringify(envelope))]);
   }), {seed: 20261223, numRuns: 200});
 });
