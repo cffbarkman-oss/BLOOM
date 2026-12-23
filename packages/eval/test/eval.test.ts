@@ -226,7 +226,7 @@ describe("non-finite and out-of-range inputs are refused", () => {
     assert.deepEqual([raw.truePositives, raw.falsePositives, raw.trueNegatives, raw.falseNegatives], [1, 0, 1, 0]);
   });
 
-  test("calibration refuses a bad score at every position instead of dropping it", () => {
+  test("calibration refuses a bad score at every position", () => {
     const outside = [-0.0001, 1.0001, -Number.MIN_VALUE, 1 + Number.EPSILON];
     for (const score of [...NOT_FINITE, ...outside]) {
       for (let at = 0; at <= DATA.length; at += 1) {
@@ -255,7 +255,7 @@ describe("non-finite and out-of-range inputs are refused", () => {
   test("calibration puts scores 0, 0.5 and 1 in their exact buckets", () => {
     const edges = [sample("one", 1, 1), sample("zero", 0, 0), sample("half", 1, 0.5)];
     assert.deepEqual(calibration(edges, 1), [{ low: 0, high: 1, predicted: 0.5, observed: 2 / 3, count: 3 }]);
-    // 0.5 opens the upper half; 1 belongs to the last bucket rather than to one past the end
+    // 0.5 opens the upper half; 1 stays in the last bucket
     assert.deepEqual(calibration(edges, 2), [
       { low: 0, high: 0.5, predicted: 0, observed: 0, count: 1 },
       { low: 0.5, high: 1, predicted: 0.75, observed: 1, count: 2 },

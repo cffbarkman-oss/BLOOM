@@ -121,11 +121,11 @@ function bucketOf(score: number, buckets: number): number {
 }
 
 /**
- * Calibration buckets: predicted probability vs observed rate. Empty buckets are left out.
+ * Calibration buckets: predicted probability vs observed rate, without the empty ones.
  *
- * Every sample is counted in exactly one row. Throws RangeError on a score that is not a finite
- * number within 0..1, and on a bucket count that is not a positive integer: dropping samples would
- * describe fewer of them than the caller passed in. One pass, O(samples + buckets).
+ * Every sample is counted in exactly one row. Throws RangeError on a score that is not finite or
+ * lies outside 0..1, because dropping it would hide part of the sample. Also refuses a bucket count
+ * that is not a positive integer. One pass, O(samples + buckets).
  */
 export function calibration(samples: Labeled[], buckets = 10): Array<{ low: number; high: number; predicted: number; observed: number; count: number }> {
   if (!Number.isSafeInteger(buckets) || buckets < 1) {

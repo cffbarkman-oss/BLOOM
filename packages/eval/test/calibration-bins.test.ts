@@ -187,7 +187,7 @@ describe("calibration bins, ECE and Brier score", () => {
       const add = (score: number): void => {
         if (score >= 0 && score <= 1) samples.push({ id: "synthetic-" + samples.length, label: next() < 0.4 ? 1 : 0, score });
       };
-      // every boundary with its closest neighbours, then uniform scores, in shuffled order
+      // every boundary and its closest neighbours, then uniform scores, shuffled
       for (let k = 0; k <= bins; k += 1) {
         const boundary = k / bins;
         for (const step of [0, Number.EPSILON / 4, Number.EPSILON]) {
@@ -203,7 +203,7 @@ describe("calibration bins, ECE and Brier score", () => {
       const actual = calibration(samples, bins);
       const expected = rowsByFilter(samples, bins);
       assert.equal(actual.length, expected.length, "bins " + bins);
-      // exact doubles, not a tolerance: same members in the same order give the same sums
+      // exact doubles, no tolerance: same members in the same order give equal sums
       for (let i = 0; i < expected.length; i += 1) assert.deepEqual(actual[i], expected[i], "bins " + bins + " row " + i);
       assert.equal(actual.reduce((sum, bucket) => sum + bucket.count, 0), samples.length);
     }
@@ -223,7 +223,7 @@ describe("calibration bins, ECE and Brier score", () => {
       assert.equal(calibration(samples, buckets).reduce((sum, bucket) => sum + bucket.count, 0), 50);
       return reads;
     };
-    // a filter per bucket reads all 50 scores again for each bucket
+    // a filter per bucket reads all 50 scores for each bucket
     assert.deepEqual([1, 10, 1000].map(readsFor), [50, 50, 50]);
   });
 
