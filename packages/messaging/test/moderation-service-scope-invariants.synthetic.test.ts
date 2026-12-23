@@ -4,8 +4,13 @@ import test from "node:test";
 import { encodeCursor, type Page } from "@bark/api";
 import {
   InMemoryCommunityRepository, MODERATION_GROUNDS,
-  type CommunityIdentity, type CommunityRepository, type ReviewerAssignment, type RoleGrant,
+  type CommunityIdentity, type CommunityRepository, type ReviewerAssignment, type RoleGrant, type SubscriptionStatus,
 } from "@bark/community";
+import { holderDistribution } from "@bark/evidence";
+import {
+  evaluateGate, requireRoomCompliance, validateGateConfig,
+  type GateConfig, type GatePorts, type HolderSnapshotBinding, type RoomGate,
+} from "../src/gates.js";
 import {
   MessageModerationService, type MessageModerationRecord,
 } from "../src/moderation.js";
@@ -104,7 +109,10 @@ function desk(reviewers: ReviewerAssignment | undefined = { isAssigned: () => tr
     reopen: () => new MessageModerationService(repo, port, () => at, reviewers),
   };
 }
-type Desk = ReturnType<typeof desk>;
+interface Desk {
+  readonly service: MessageModerationService;
+  readonly repo: CommunityRepository<MessageModerationRecord>;
+}
 
 const hide = (d: Desk, id: string, messageId = "room-note") =>
   d.service.moderate(owner, id, messageId, "spam", "Synthetic action");
@@ -564,22 +572,528 @@ test("a misrouting host port cannot redirect reports or actions", () => {
   assert.equal(lookups, seen);
 });
 
-test("current behaviour: global moderators may act in their own case", () => {
-  // Pinned, not endorsed. No conflict-of-interest guard exists for staff who
-  // wrote the message or filed the report. A follow-up fix should flip these.
+/** A service over one journal with some port answers replaced. */
+const deskWith = (patch: Partial<MessageModerationPort>, records: readonly MessageModerationRecord[] = []): Desk => {
+  const repo = rawJournal(records);
+  const service = new MessageModerationService(repo, { ...port, ...patch }, () => fixture.start, { isAssigned: () => true });
+  return { service, repo };
+};
+
+test("staff who are a party to a case take no staff step in it", () => {
+  // Flips the earlier pin that let staff act in their own case. Same rule as
+  // the shared moderation workspace: neither the author nor the reporter.
+  const authorOnStaff = withRole(author.principalId, "bark-moderator");
+  const reporterOnStaff = withRole(member.principalId, "bark-moderator");
+  for (const party of [authorOnStaff, reporterOnStaff]) {
+    const d = desk(), label = party.principalId;
+    fileReport(d, "report");
+    refusedWithoutWrite(d, () => d.service.reviewReport(party, "report"), label + " reads the report");
+    refusedWithoutWrite(d, () => d.service.moderate(party, "x", "room-note", "spam", "Synthetic action", "report"), label + " decides");
+    // An uninvolved colleague can take both steps on the same case.
+    assert.equal(d.service.reviewReport(mod, "report").report.reporterId, member.principalId);
+    d.service.moderate(mod, "hide", "room-note", "spam", "Synthetic action", "report");
+    refusedWithoutWrite(d, () => d.service.reverse(party, "x", "hide", "Synthetic reversal"), label + " lifts the action");
+    assert.equal(d.service.isHidden("room-note"), true, label);
+    d.service.reverse(withRole("synthetic-colleague", "bark-moderator"), "lift", "hide", "Synthetic reversal");
+    assert.equal(d.service.isHidden("room-note"), false, label);
+  }
+
+  // The author keeps the appeal, and staff duty does not remove owner rights.
   const d = desk();
-  const moderatorAuthor = withRole(author.principalId, "bark-moderator");
-  const moderatorReporter = withRole(member.principalId, "bark-moderator");
+  hide(d, "owner-hide");
+  refusedWithoutWrite(d, () => d.service.reverse(authorOnStaff, "x", "owner-hide", "Synthetic reversal"), "author lifts an owner action");
+  assert.equal(d.service.appeal(authorOnStaff, "appeal", "owner-hide", "Synthetic appeal").appellantId, author.principalId);
+  const ownNote = { ...targets.get("room-note")!, authorId: owner.principalId };
+  const own = deskWith({ lookupModerationTarget: () => ownNote });
+  own.service.moderate(owner, "own-hide", "room-note", "spam", "Synthetic action");
+  own.service.reverse(withRole(owner.principalId, "bark-moderator"), "own-lift", "own-hide", "Synthetic reversal");
+  assert.deepEqual(own.repo.all().map(record => record.kind === "reversal" && record.reversal.role), [false, "creator"]);
+});
 
+test("journals written before the live staff rules still open", () => {
+  const d = desk();
   fileReport(d, "report");
-  assert.equal(d.service.reviewReport(moderatorAuthor, "report").report.reporterId, member.principalId);
   d.service.moderate(mod, "hide", "room-note", "spam", "Synthetic action", "report");
-  d.service.reverse(moderatorAuthor, "self-reversal", "hide", "Synthetic reversal");
-  assert.equal(d.service.isHidden("room-note"), false);
+  fileAppeal(d, "appeal");
+  decide(d, "decision", "overturned");
+  const hidden = d.repo.all()[1] as Extract<MessageModerationRecord, { kind: "moderation" }>;
+  const older: readonly MessageModerationRecord[] = [
+    ...d.repo.all(),
+    // The reporter repeated the overturned decision, then the author lifted it.
+    { ...hidden, id: "again", action: { ...hidden.action, id: "again", actorId: member.principalId } },
+    { id: "self-lift", kind: "reversal", actionId: "again", reversal: {
+      actorId: author.principalId, role: "bark-moderator", reason: "Synthetic reversal", createdAt: fixture.start,
+    } },
+  ];
+  assert.equal(deskWith({}, older.slice(0, 5)).service.isHidden("room-note"), true);
+  assert.deepEqual(deskWith({}, older).service.ownActions(author).map(entry => entry.state), ["reversed", "reversed"]);
+});
 
-  const own = d.service.moderate(moderatorReporter, "own-report-hide", "room-note", "spam", "Synthetic action", "report");
-  assert.equal(own.actorId, member.principalId);
-  assert.equal(d.service.isHidden("room-note"), true);
+/** `base` as a naive merge of hostile JSON would leave it: `field` is inherited. */
+const merged = (base: object, field: string, value: unknown): object => {
+  const { [field]: _own, ...rest } = base as Record<string, unknown>;
+  const made = Object.assign(rest, JSON.parse(JSON.stringify({ ["__proto__"]: { [field]: value } })));
+  assert.ok(!Object.hasOwn(made, field) && field in made);
+  return made;
+};
+const reading = (base: object, field: string, get: () => unknown): object =>
+  Object.defineProperty({ ...base }, field, { enumerable: true, get });
+
+/** Runs one call while `Object.prototype` carries a field, and always restores it. */
+function polluted<T>(field: string, value: unknown, call: () => T): T {
+  Object.defineProperty(Object.prototype, field, { configurable: true, enumerable: true, writable: true, value });
+  try { return call(); } finally { Reflect.deleteProperty(Object.prototype, field); }
+}
+
+test("only an exact own staff grant confers staff authority", () => {
+  for (const role of ["bark-moderator", "independent-reviewer"] as const) {
+    const d = desk(), who = actor("synthetic-claimant"), grant = { role };
+    fileReport(d, "report");
+    d.service.moderate(mod, "hide", "room-note", "spam", "Synthetic action", "report");
+    fileReport(d, "open-report", "room-other");
+    if (role === "independent-reviewer") fileAppeal(d, "appeal");
+    const steps = (identity: CommunityIdentity): readonly (() => unknown)[] => role === "bark-moderator" ? [
+      () => d.service.reviewReport(identity, "report"),
+      () => d.service.moderate(identity, "x", "room-other", "spam", "Synthetic action", "open-report"),
+      () => d.service.reverse(identity, "y", "hide", "Synthetic reversal"),
+    ] : [
+      () => d.service.reviewCase(identity, "appeal"),
+      () => d.service.decide(identity, "x", "appeal", "overturned", "Synthetic decision"),
+    ];
+    let reads = 0;
+    const forged: Record<string, object> = {
+      "inherited role list": merged(who, "roles", [grant]),
+      "inherited role name": { ...who, roles: [merged({}, "role", role)] },
+      "role list accessor": reading(who, "roles", () => { reads++; return [grant]; }),
+      "role name accessor": { ...who, roles: [reading({}, "role", () => { reads++; return role; })] },
+      "grant for one room": { ...who, roles: [{ role, roomId: "synthetic-room" }] },
+      "grant with an undefined project": { ...who, roles: [{ role, projectId: undefined }] },
+      "grant with a prototype key": { ...who, roles: [JSON.parse(`{"role":"${role}","__proto__":{}}`)] },
+      "null grant": { ...who, roles: [null] },
+      "bare role name": { ...who, roles: [role] },
+      "role list as an object": { ...who, roles: { 0: grant, length: 1, some: () => true } },
+    };
+    for (const [label, identity] of Object.entries(forged)) {
+      steps(identity as CommunityIdentity).forEach((step, index) => refusedWithoutWrite(d, step, `${role} ${label} step ${index}`));
+    }
+    assert.equal(reads, 0);
+
+    const { roles: _roles, ...roleless } = who, before = d.repo.all();
+    const outcome = polluted("roles", [grant], () => {
+      try { return steps(roleless as CommunityIdentity)[0]!(); } catch (error) { return error; }
+    });
+    assert.equal((outcome as Error).name, refused.name);
+    assert.deepEqual(d.repo.all(), before);
+    // The same steps work with the exact grant, so the refusals above are about the grant.
+    for (const step of steps({ ...who, roles: [grant] })) assert.doesNotThrow(step);
+  }
+});
+
+test("the journal names exactly the principal that was checked", () => {
+  const d = desk();
+  fileReport(d, "report");
+  let reads = 0;
+  const shifting = reading(mod, "principalId", () => reads++ === 0 ? mod.principalId : "synthetic-scapegoat");
+  const unusable: Record<string, object> = {
+    "shifting principal": shifting,
+    "inherited principal": merged(mod, "principalId", mod.principalId),
+    "inherited credential": merged(mod, "credential", mod.credential),
+    "inherited scopes": { ...mod, credential: merged(mod.credential, "scopes", ["read"]) },
+    "leading space": { ...mod, principalId: " " + mod.principalId },
+    "trailing newline": { ...mod, principalId: mod.principalId + "\n" },
+  };
+  for (const [label, identity] of Object.entries(unusable)) {
+    const who = identity as CommunityIdentity;
+    refusedWithoutWrite(d, () => d.service.reviewReport(who, "report"), label);
+    refusedWithoutWrite(d, () => d.service.moderate(who, "x", "room-note", "spam", "Synthetic action", "report"), label);
+    refusedWithoutWrite(d, () => d.service.ownActions(who), label);
+  }
+  assert.equal(reads, 0);
+
+  // A padded reviewer id would otherwise pass as somebody uninvolved.
+  d.service.moderate(mod, "hide", "room-note", "spam", "Synthetic action", "report");
+  fileAppeal(d, "appeal");
+  for (const party of [mod, owner, member, author]) {
+    const padded = withRole(party.principalId + " ", "independent-reviewer");
+    refusedWithoutWrite(d, () => d.service.reviewCase(padded, "appeal"), padded.principalId);
+  }
+});
+
+test("an overturned decision is not repeated on the same facts", () => {
+  const overturn = (d: Desk, actionId: string) => {
+    fileAppeal(d, actionId + "-appeal", actionId);
+    decide(d, actionId + "-decision", "overturned", actionId + "-appeal");
+    assert.equal(d.service.isHidden("room-note"), false);
+  };
+  const staff = desk();
+  const act = (id: string, report: string) =>
+    staff.service.moderate(mod, id, "room-note", "spam", "Synthetic action", report);
+  fileReport(staff, "report");
+  act("hide", "report");
+  overturn(staff, "hide");
+  refusedWithoutWrite(staff, () => act("again", "report"), "same report");
+  refusedWithoutWrite(staff, () => staff.service.moderate(mod, "again", "room-note", "spam", "Synthetic action", "report", "remove"),
+    "same report, other verb");
+  // A new report is a new decision with its own appeal.
+  fileReport(staff, "second-report");
+  act("second", "second-report");
+  overturn(staff, "second");
+
+  // A room owner cites no report, so the ground and the revision tell decisions apart.
+  let revision = 1;
+  const current = (id: string) => ({ ...targets.get(id)!, revision });
+  const room = deskWith({ lookupModerationTarget: current });
+  hide(room, "hide");
+  overturn(room, "hide");
+  refusedWithoutWrite(room, () => hide(room, "again"), "same ground and revision");
+  hide(room, "elsewhere", "room-other");
+  room.service.moderate(owner, "other-ground", "room-note", "harassment", "Synthetic action");
+  overturn(room, "other-ground");
+  revision = 2;
+  assert.equal(hide(room, "after-edit").revision, 2);
+
+  // Only an independent overturn binds. An upheld or withdrawn action does not.
+  for (const settle of [
+    (d: Desk) => { fileAppeal(d, "appeal"); decide(d, "decision", "upheld"); },
+    (d: Desk) => { d.service.reverse(owner, "withdrawn", "hide", "Synthetic reversal"); },
+  ]) {
+    const d = desk();
+    hide(d, "hide");
+    settle(d);
+    assert.equal(hide(d, "again").id, "again");
+  }
+});
+
+test("a target with unknown people carries no authority or independence", () => {
+  const room = targets.get("room-note")!, dm = targets.get("dm-note")!;
+  const malformed: Record<string, object> = {
+    "owner null": { ...room, roomOwnerId: null }, "owner missing": { ...room, roomOwnerId: undefined },
+    "owner blank": { ...room, roomOwnerId: " " }, "room blank": { ...room, roomId: "" },
+    "room with participants": { ...room, participantIds: [author.principalId, member.principalId] },
+    "both scopes": { ...room, conversationId: "synthetic-dm" }, "no scope": { ...room, roomId: null },
+    "participants null": { ...dm, participantIds: null },
+    "participants as text": { ...dm, participantIds: author.principalId + " " + peer.principalId },
+    "participants as an object": { ...dm, participantIds: { 0: author.principalId, 1: peer.principalId, length: 2, includes: () => true } },
+    "one participant": { ...dm, participantIds: [author.principalId] },
+    "three participants": { ...dm, participantIds: [author.principalId, peer.principalId, member.principalId] },
+    "blank participant": { ...dm, participantIds: [author.principalId, ""] },
+    "author not in the conversation": { ...dm, participantIds: [peer.principalId, member.principalId] },
+    "conversation with an owner": { ...dm, roomOwnerId: owner.principalId },
+  };
+  for (const [label, value] of Object.entries(malformed)) {
+    const bad = value as MessageTarget;
+    const d = deskWith({ reportTarget: () => bad, lookupModerationTarget: () => bad });
+    assert.throws(() => d.service.report(peer, "x", bad.id, "spam", "Synthetic report"), refused, label);
+    // A malformed host answer is a host fault on the direct path, not a decision.
+    assert.throws(() => d.service.moderate(owner, "x", bad.id, "spam", "Synthetic action"),
+      { name: "Error", message: "Invalid message target scope" }, label);
+    assert.deepEqual(d.repo.all(), [], label);
+  }
+
+  // An owner who becomes unknown later cannot review a case about their own room.
+  let known = true;
+  const d = deskWith({ lookupModerationTarget: () => known ? room : { ...room, roomOwnerId: null } });
+  hide(d, "hide");
+  fileAppeal(d, "appeal");
+  const asReviewer = withRole(owner.principalId, "independent-reviewer");
+  refusedWithoutWrite(d, () => d.service.reviewCase(asReviewer, "appeal"), "known owner");
+  known = false;
+  assert.throws(() => d.service.reviewCase(asReviewer, "appeal"), { name: "Error", message: "Invalid message target scope" });
+});
+
+test("room authority and reports never cross into another room", () => {
+  const rooms = new Map<string, MessageTarget>([
+    ["note-a", { ...target("note-a", "room"), roomId: "room-a", roomOwnerId: "owner-a" }],
+    ["note-b", { ...target("note-b", "room"), roomId: "room-b", roomOwnerId: "owner-b" }],
+  ]);
+  const find = (id: string) => rooms.get(id) ?? null;
+  const d = deskWith({ reportTarget: (_identity, id) => find(id), lookupModerationTarget: find });
+  const owners = { "note-a": actor("owner-a"), "note-b": actor("owner-b") } as const;
+  fileReport(d, "report-a", "note-a");
+  for (const [own, other] of [["note-a", "note-b"], ["note-b", "note-a"]] as const) {
+    refusedWithoutWrite(d, () => d.service.moderate(owners[own], "x", other, "spam", "Synthetic action"), own + " owner elsewhere");
+    d.service.moderate(owners[own], "hide-" + own, own, "spam", "Synthetic action");
+    refusedWithoutWrite(d, () => d.service.reverse(owners[other], "x", "hide-" + own, "Synthetic reversal"), other + " owner undoes");
+  }
+  refusedWithoutWrite(d, () => d.service.moderate(mod, "x", "note-b", "spam", "Synthetic action", "report-a"), "report from room a");
+  // A record that names the other room is refused on replay.
+  const [report] = d.repo.all();
+  const action = { id: "hide", messageId: "note-a", revision: 1, scope: { kind: "room", id: "room-b" }, actorId: mod.principalId,
+    affectedId: author.principalId, role: "bark-moderator", action: "hide", reportId: "report-a", ground: "spam",
+    reason: "Synthetic action", createdAt: fixture.start } as const;
+  assert.throws(() => deskWith({ lookupModerationTarget: find }, [report!, { id: "hide", kind: "moderation", action }]),
+    { message: "Invalid message moderation scope" });
+});
+
+test("prototype names are ordinary ids and hostile keys stay out of the journal", () => {
+  const names = ["__proto__", "constructor", "prototype", "toString"];
+  const find = (id: string) => names.includes(id) ? target(id, "room") : null;
+  names.forEach((name, index) => {
+    const d = deskWith({ lookupModerationTarget: find }), other = names[(index + 1) % names.length]!;
+    // The same name serves as message id and record id.
+    hide(d, name, name);
+    const seen = names.map(id => d.service.isHidden(id));
+    assert.deepEqual(seen, names.map(id => id === name), name);
+    d.service.appeal(author, "appeal", name, "Synthetic appeal");
+    decide(d, "decision", "upheld");
+    refusedWithoutWrite(d, () => hide(d, name, other), name + " reused");
+    // The stored record survives a JSON round trip with nothing added.
+    const stored = JSON.parse(JSON.stringify(d.repo.all())) as MessageModerationRecord[];
+    assert.deepEqual(stored, d.repo.all());
+    const reopened = deskWith({ lookupModerationTarget: find }, stored).service;
+    assert.equal(reopened.isHidden(name), true, name);
+    reopened.reverse(owner, "lift", name, "Synthetic reversal");
+    assert.equal(reopened.isHidden(name), false, name);
+  });
+
+  const d = desk();
+  hide(d, "hide");
+  const [record] = d.repo.all() as Extract<MessageModerationRecord, { kind: "moderation" }>[];
+  const own = (value: object) => JSON.parse(JSON.stringify(value).replace(/^\{/u, '{"__proto__":{"role":"creator"},'));
+  const { reason, ...reasonless } = record!.action;
+  for (const [label, forged] of Object.entries({
+    "own key on the record": own(record!),
+    "own key on the action": { ...record!, action: own(record!.action) },
+    "inherited reason": { ...record!, action: merged(reasonless, "reason", reason) },
+  })) {
+    assert.throws(() => deskWith({}, [forged as MessageModerationRecord]), { message: "Invalid message moderation shape" }, label);
+  }
+});
+
+test("a padded copy of a record id is never a second record", () => {
+  const d = desk();
+  fileReport(d, "report");
+  hide(d, "hide");
+  hide(d, "appealed", "room-other");
+  fileAppeal(d, "appeal", "appealed");
+  for (const id of [" hide", "hide ", "\thide", "hide\n", "\u00a0hide"]) {
+    const label = JSON.stringify(id);
+    refusedWithoutWrite(d, () => fileReport(d, id), "report as " + label);
+    refusedWithoutWrite(d, () => hide(d, id), "action as " + label);
+    refusedWithoutWrite(d, () => d.service.reverse(mod, id, "hide", "Synthetic reversal"), "reversal as " + label);
+    refusedWithoutWrite(d, () => fileAppeal(d, id), "appeal as " + label);
+    refusedWithoutWrite(d, () => decide(d, id, "upheld"), "decision as " + label);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Room gates
+
+const gateNow = fixture.start, limits: GateConfig = { holderFreshnessSeconds: 30, subscriptionFreshnessSeconds: 60 };
+const projectGate = { kind: "project", projectId: "synthetic-project" } as const;
+const tierGate = { kind: "tier-gated", projectId: "synthetic-project" } as const;
+const holderGate = { kind: "holder-gated", projectId: "synthetic-project", assetId: "synthetic-asset" } as const;
+const visitor: CommunityIdentity = { ...actor("synthetic-visitor"), chatProjects: ["synthetic-project"] };
+const admitted = { eligible: true, reason: "eligible" } as const;
+const notKnown = { eligible: false, reason: "eligibility-unknown" } as const;
+
+const subscribed = (): SubscriptionStatus => ({
+  kind: "subscription-status", principalId: visitor.principalId,
+  observation: { state: "observed", evidenceReference: "synthetic-evidence", observedAt: gateNow, status: "subscribed" },
+});
+function holding(): HolderSnapshotBinding {
+  const context = { source: "synthetic-source", commitment: "finalized", observedAt: new Date(gateNow * 1_000).toISOString() } as const;
+  return {
+    projectId: "synthetic-project", assetId: "synthetic-asset", principalId: visitor.principalId, ownerIds: ["synthetic-wallet"],
+    snapshot: holderDistribution({ ...context, status: "observed", value: {
+      snapshotReference: "synthetic-snapshot", truncated: false, coveredAccounts: 1, observedSupply: 5n,
+      accounts: [{ address: "synthetic-account", owner: "synthetic-wallet", amount: 5n }],
+      totalSupply: { ...context, status: "observed", value: 5n },
+    } }, { totalAccounts: 1 }),
+  };
+}
+/** A deep copy of `base` where `change` edits the object that holds the last path part. */
+function edited<T extends object>(base: T, path: string, change: (holder: Record<string, unknown>, field: string) => void): T {
+  const copy = structuredClone(base), parts = path.split("."), field = parts.pop()!;
+  let holder = copy as Record<string, unknown>;
+  for (const part of parts) holder = holder[part] as Record<string, unknown>;
+  assert.ok(Object.hasOwn(holder, field), path);
+  change(holder, field);
+  return copy;
+}
+const byTier = (status: SubscriptionStatus, now = gateNow) =>
+  evaluateGate(tierGate, visitor, now, limits, { subscription: () => status });
+const byHolding = (binding: HolderSnapshotBinding, now = gateNow) =>
+  evaluateGate(holderGate, visitor, now, limits, { holders: () => binding });
+
+test("a project grant is an exact entry in an own list of the caller", () => {
+  const decide = (identity: unknown, gate: RoomGate = projectGate) =>
+    evaluateGate(gate, identity as CommunityIdentity, gateNow, limits, {});
+  assert.deepEqual(decide(visitor), admitted);
+  assert.deepEqual(decide({ ...visitor, chatProjects: ["synthetic-project-2", "synthetic"] }),
+    { eligible: false, reason: "project-grant-required" });
+  const badList = { name: "TypeError", message: "Invalid gate identity chatProjects: expected an array" };
+  let reads = 0;
+  for (const [label, identity] of Object.entries({
+    // A text list would admit every project whose id it contains.
+    "text list": { ...visitor, chatProjects: "synthetic-project-2" },
+    "object with includes": { ...visitor, chatProjects: { includes: () => true } },
+    "inherited list": merged(visitor, "chatProjects", ["synthetic-project"]),
+    "list accessor": reading(visitor, "chatProjects", () => { reads++; return ["synthetic-project"]; }),
+    "missing list": { ...visitor, chatProjects: undefined },
+  })) assert.throws(() => decide(identity), badList, label);
+  const attempt = (identity: object) => { try { return decide(identity); } catch (error) { return (error as Error).message; } };
+  const { chatProjects: _list, ...listless } = visitor;
+  assert.equal(polluted("chatProjects", ["synthetic-project"], () => attempt(listless)), badList.message);
+  // A polluted descriptor field does not turn an accessor into a value either.
+  const accessor = reading(visitor, "chatProjects", () => { reads++; return []; });
+  assert.equal(polluted("value", ["synthetic-project"], () => attempt(accessor)), badList.message);
+  assert.equal(reads, 0);
+
+  for (const bad of [null, undefined, "synthetic-visitor", [visitor], 7]) {
+    assert.throws(() => decide(bad, { kind: "group" }), { name: "TypeError", message: "Invalid gate identity: expected an object" });
+  }
+  for (const principalId of [" synthetic-visitor", "synthetic-visitor ", "synthetic-visitor\n"]) {
+    assert.throws(() => decide({ ...visitor, principalId }, { kind: "group" }),
+      { name: "TypeError", message: "Invalid gate identity principalId: expected a non-empty trimmed string" });
+  }
+  for (const field of ["principalId", "credential"] as const) {
+    assert.throws(() => decide(merged(visitor, field, visitor[field]), { kind: "group" }), /^Error: Community read scope required$/);
+  }
+});
+
+test("room and limit fields count only as own plain values", () => {
+  let reads = 0, lookups = 0;
+  const ports: GatePorts = {
+    holders: () => { lookups++; return holding(); }, subscription: () => { lookups++; return subscribed(); },
+  };
+  const enter = (gate: object, config: object = limits) =>
+    evaluateGate(gate as RoomGate, visitor, gateNow, config as GateConfig, ports);
+  for (const gate of [{ kind: "group" }, projectGate, tierGate, holderGate]) {
+    for (const [field, value] of Object.entries(gate)) {
+      const message = field === "kind" ? "Unknown gate room kind" : `Invalid gate ${field}: expected a non-empty trimmed string`;
+      for (const bad of [merged(gate, field, value), reading(gate, field, () => { reads++; return value; })]) {
+        assert.throws(() => enter(bad), { name: "TypeError", message }, gate.kind + " " + field);
+        if (field === "kind") assert.throws(() => requireRoomCompliance(bad as RoomGate), { name: "TypeError", message });
+      }
+    }
+    // An own key with a prototype name is inert data.
+    assert.deepEqual(enter(JSON.parse(JSON.stringify(gate).replace("{", '{"__proto__":{"kind":"group"},'))), enter(gate), gate.kind);
+  }
+  lookups = 0;
+  for (const [field, value] of Object.entries(limits)) {
+    for (const bad of [merged(limits, field, value), reading(limits, field, () => { reads++; return value; }),
+      ...[-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53, "30", null].map(limit => ({ ...limits, [field]: limit }))]) {
+      assert.throws(() => validateGateConfig(bad as GateConfig), /^Error: Invalid gate freshness limit$/, field);
+      assert.throws(() => enter(holderGate, bad), /^Error: Invalid gate freshness limit$/, field);
+    }
+  }
+  assert.deepEqual([reads, lookups], [0, 0]);
+});
+
+test("every deciding evidence field must be an own plain value", () => {
+  assert.deepEqual([byTier(subscribed()), byHolding(holding())], [admitted, admitted]);
+  const tierFields = ["kind", "principalId", "observation", ...["state", "evidenceReference", "observedAt", "status"].map(f => "observation." + f)];
+  const holderFields = ["projectId", "assetId", "principalId", "ownerIds", "snapshot",
+    ...["kind", "method", "state", "source", "observedAt", "coverage", "value"].map(f => "snapshot." + f),
+    ...["examined", "total"].map(f => "snapshot.coverage." + f),
+    ...["snapshotReference", "population", "truncated", "accounts", "observedSupply", "totalSupply"].map(f => "snapshot.value." + f),
+    ...["state", "value"].map(f => "snapshot.value.totalSupply." + f)];
+  const rowFields = ["address", "owner", "amount"].map(f => "snapshot.value.accounts.0." + f);
+  let reads = 0;
+  // Each variant still offers the true value, just not as the object's own data.
+  const hidden: Record<string, (holder: Record<string, unknown>, field: string) => void> = {
+    inherited: (holder, field) => { const value = holder[field]; delete holder[field]; Object.setPrototypeOf(holder, { [field]: value }); },
+    accessor: (holder, field) => { const value = holder[field]; Object.defineProperty(holder, field, { get: () => { reads++; return value; } }); },
+  };
+  for (const [how, hide] of Object.entries(hidden)) {
+    for (const field of tierFields) assert.deepEqual(byTier(edited(subscribed(), field, hide)), notKnown, how + " " + field);
+    for (const field of holderFields) assert.deepEqual(byHolding(edited(holding(), field, hide)), notKnown, how + " " + field);
+  }
+  assert.equal(reads, 0);
+  for (const field of rowFields) assert.deepEqual(byHolding(edited(holding(), field, hidden.inherited!)), notKnown, "inherited " + field);
+  // Row fields are read exactly once, so a second answer can never be used.
+  for (const [field, first, later] of [["address", "synthetic-account", " "], ["owner", "synthetic-other", "synthetic-wallet"], ["amount", 0n, 5n]] as const) {
+    let answers = 0;
+    const shifting = edited(holding(), "snapshot.value.accounts.0." + field,
+      (holder, name) => { Object.defineProperty(holder, name, { get: () => answers++ === 0 ? first : later }); });
+    if (field === "amount") (shifting.snapshot as unknown as { value: { observedSupply: bigint } }).value.observedSupply = 0n;
+    assert.deepEqual(byHolding(shifting), field === "address" ? admitted : { eligible: false, reason: "not-holder" }, field);
+    assert.equal(answers, 1, field);
+  }
+  // Padded ids are a different spelling of a scope, so they match nothing.
+  const pad = (holder: Record<string, unknown>, field: string) => { holder[field] = holder[field] + " "; };
+  for (const field of ["projectId", "assetId", "principalId", "snapshot.value.accounts.0.address", "snapshot.value.accounts.0.owner"]) {
+    assert.deepEqual(byHolding(edited(holding(), field, pad)), notKnown, "padded " + field);
+  }
+  // A padded wallet is unknown. It must not read as a proven absence.
+  const paddedWallet = (holder: Record<string, unknown>, field: string) => { holder[field] = ["synthetic-wallet "]; };
+  assert.deepEqual(byHolding(edited(holding(), "ownerIds", paddedWallet)), notKnown);
+  const paddedPair = edited(edited(holding(), "snapshot.value.accounts.0.owner", pad), "ownerIds", paddedWallet);
+  assert.deepEqual(byHolding(paddedPair), notKnown);
+  assert.deepEqual(byTier(edited(subscribed(), "principalId", pad)), notKnown);
+  for (const row of [undefined, null, "synthetic-account"]) {
+    const broken = edited(holding(), "snapshot.value.accounts", (holder, field) => { holder[field] = [row]; });
+    assert.deepEqual(byHolding(broken), notKnown, "row " + String(row));
+  }
+});
+
+test("observation times outside the closed freshness window admit nobody", () => {
+  const at = (value: unknown) => (holder: Record<string, unknown>, field: string) => { holder[field] = value; };
+  for (const [name, limit, decide] of [
+    ["tier", limits.subscriptionFreshnessSeconds, (value: unknown) => byTier(edited(subscribed(), "observation.observedAt", at(value)))],
+    ["holder", limits.holderFreshnessSeconds, (value: unknown) => byHolding(edited(holding(), "snapshot.observedAt", at(value)))],
+  ] as const) {
+    for (const good of [gateNow, gateNow - 1, gateNow - limit]) assert.deepEqual(decide(good), admitted, name + " " + good);
+    for (const bad of [gateNow - limit - 1, gateNow + 1, 0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY,
+      Number.MAX_SAFE_INTEGER, String(gateNow), BigInt(gateNow), null, undefined, new Date(gateNow * 1_000)]) {
+      assert.deepEqual(decide(bad), notKnown, name + " " + String(bad));
+    }
+  }
+});
+
+test("nothing that runs during a lookup can move the decision", () => {
+  type Live = { room: Record<string, unknown>; who: Record<string, unknown>; config: Record<string, unknown> };
+  const run = (gate: RoomGate, change: (live: Live) => HolderSnapshotBinding | SubscriptionStatus) => {
+    const live: Live = { room: { ...gate }, who: { ...visitor }, config: { ...limits } };
+    const lookup = () => change(live);
+    return evaluateGate(live.room as unknown as RoomGate, live.who as unknown as CommunityIdentity, gateNow,
+      live.config as unknown as GateConfig, { holders: lookup, subscription: lookup } as GatePorts);
+  };
+  assert.deepEqual(run(holderGate, holding), admitted);
+  assert.deepEqual(run(tierGate, subscribed), admitted);
+  // The answer always matches the live object, but not the scope that was asked about.
+  for (const field of ["projectId", "assetId"] as const) {
+    assert.deepEqual(run(holderGate, live => { live.room[field] = "synthetic-other"; return { ...holding(), [field]: "synthetic-other" }; }),
+      notKnown, field);
+  }
+  assert.deepEqual(run(holderGate, live => { live.who.principalId = "synthetic-other"; return { ...holding(), principalId: "synthetic-other" }; }), notKnown);
+  assert.deepEqual(run(tierGate, live => { live.who.principalId = "synthetic-other"; return { ...subscribed(), principalId: "synthetic-other" }; }), notKnown);
+  const old = (holder: Record<string, unknown>, field: string) => { holder[field] = 1; };
+  assert.deepEqual(run(holderGate, live => { live.config.holderFreshnessSeconds = 10_000; return edited(holding(), "snapshot.observedAt", old); }), notKnown);
+  assert.deepEqual(run(tierGate, live => { live.config.subscriptionFreshnessSeconds = 10_000; return edited(subscribed(), "observation.observedAt", old); }), notKnown);
+});
+
+test("passing every room gate grants reading and never moderation", () => {
+  const ports: GatePorts = { holders: () => holding(), subscription: () => subscribed() };
+  for (const gate of [{ kind: "group" }, projectGate, tierGate, holderGate] as const) {
+    const decision = evaluateGate(gate, visitor, gateNow, limits, ports);
+    // Exactly a yes and its reason: no role, permission, amount or token.
+    assert.deepEqual(decision, admitted, gate.kind);
+    assert.deepEqual(Reflect.ownKeys(decision), ["eligible", "reason"]);
+    assert.ok(Object.isFrozen(decision));
+  }
+  const refusal = evaluateGate(projectGate, { ...visitor, chatProjects: [] }, gateNow, limits, ports);
+  assert.throws(() => { (refusal as { eligible: boolean }).eligible = true; }, TypeError);
+
+  // The admitted visitor, with creator and project roles as well, stays an ordinary member here.
+  const d = desk();
+  const regular: CommunityIdentity = { ...visitor, roles: [
+    { role: "creator", projectId: "synthetic-project" }, { role: "project-moderator", projectId: "synthetic-project" },
+  ] };
+  fileReport(d, "report");
+  d.service.moderate(mod, "hide", "room-note", "spam", "Synthetic action", "report");
+  fileAppeal(d, "appeal");
+  for (const [label, call] of Object.entries({
+    "read report": () => d.service.reviewReport(regular, "report"),
+    "hide as owner": () => d.service.moderate(regular, "x", "room-note", "spam", "Synthetic action"),
+    "hide as staff": () => d.service.moderate(regular, "x", "room-note", "spam", "Synthetic action", "report"),
+    "reverse": () => d.service.reverse(regular, "x", "hide", "Synthetic reversal"),
+    "appeal for the author": () => d.service.appeal(regular, "x", "hide", "Synthetic appeal"),
+    "read case": () => d.service.reviewCase(regular, "appeal"),
+    "decide": () => d.service.decide(regular, "x", "appeal", "overturned", "Synthetic decision"),
+  })) refusedWithoutWrite(d, call, label);
+  assert.deepEqual([d.service.ownActions(regular), d.service.ownAppeals(regular)], [[], []]);
 });
 
 // ---------------------------------------------------------------------------
