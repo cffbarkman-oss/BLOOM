@@ -415,6 +415,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs)
 - [scripts/meteora-offsets.mjs](../../scripts/meteora-offsets.mjs)
 - [scripts/migrations-check.mjs](../../scripts/migrations-check.mjs)
+- [scripts/migrations-check.synthetic.test.mjs](../../scripts/migrations-check.synthetic.test.mjs)
 - [scripts/openapi-compat.mjs](../../scripts/openapi-compat.mjs)
 - [scripts/openapi.mjs](../../scripts/openapi.mjs)
 - [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs)

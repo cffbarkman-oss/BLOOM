@@ -9,9 +9,11 @@
  *
  * Only the small PostgreSQL DDL convention used here is understood. This does
  * not execute SQL, establish grants/trigger behavior, or prove SQL/JS parity.
+ * Whatever it cannot read exactly is refused, never skipped. That covers unknown
+ * statements, tokens and routine languages, dynamic SQL, links and unreadable files.
  */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -19,6 +21,9 @@ import ts from "typescript";
 const REFERENCE_NAME = /^(\d{4})_([a-z][a-z0-9]*(?:_[a-z0-9]+)*)\.sql$/;
 const NAME = /^(\d{3})_([a-z][a-z0-9]*(?:_[a-z0-9]+)*)\.sql$/;
 const MUTATION = new Set(["drop", "update", "delete", "truncate"]);
+// Every statement kind the convention uses. Row changes, session settings, DO
+// blocks and grants are not DDL that this checker can judge.
+const STATEMENTS = ["alter", "begin", "comment", "commit", "create", "revoke"];
 const FLOAT = new Set(["float", "float4", "float8", "real", "double"]);
 // The inventory is a minimum: additions are automatically linted, but losing
 // a required reference must not turn a missing schema into a green gate.
@@ -48,51 +53,163 @@ const REQUIRED_REFERENCES = [
 ];
 const BASE_UNITS = /(?:^|_)(?:amounts?|units?|lamports?|atoms?|millionths)(?:$|_)/;
 
-// Tokens are enough for this static reference convention. Ignore comments and
-// SQL data strings, preserve identifiers and inspect dollar-quoted function
-// bodies (the existing deny-mutation triggers are implemented in plpgsql).
-function tokenize(sql) {
-  const tokens = [];
-  const lex = /\s+|--[^\n]*|\/\*|'(?:''|[^'])*'|"(?:""|[^"])*"|\$[a-zA-Z_0-9]*\$|[a-zA-Z_][a-zA-Z_0-9$]*|[^\s]/gy;
-  const commentLex = /\/\*|\*\/|[^*/]+|[*/]/gy;
-  let comments = 0;
-  let line = 1;
-  let pos = 0;
-  while (pos < sql.length) {
-    const lexer = comments === 0 ? lex : commentLex;
-    lexer.lastIndex = pos;
-    const match = lexer.exec(sql);
-    if (match === null) throw new Error("unrecognized SQL token");
-    const raw = match[0];
-    pos = lexer.lastIndex;
-    const tokenLine = line;
-    line += (raw.match(/\n/g) ?? []).length;
-    if (raw === "/*") { comments += 1; continue; }
-    if (raw === "*/" && comments > 0) { comments -= 1; continue; }
-    if (comments > 0 || /^\s|^--/.test(raw)) continue;
-    if (raw === "'" || raw === '"') throw new Error("unterminated SQL literal");
-    if (raw.startsWith("'") || /^\$[a-zA-Z_0-9]*\$$/.test(raw)) continue;
-    const value = raw.startsWith('"') ? raw.slice(1, -1).replaceAll('""', '"') : raw;
-    tokens.push({ value: value.toLowerCase(), line: tokenLine });
+const SPACE = /^[ \t\n\r\f\v]/;
+const TOKEN = /[ \t\n\r\f\v]+|--[^\r\n]*|\/\*|[eE]'|[uU]&['"]|['"]|\$(?:[a-zA-Z_][a-zA-Z_0-9]*)?\$|[a-zA-Z_][a-zA-Z_0-9$]*|\d+|[^]/y;
+
+// Offset after the closing delimiter, or -1. A doubled quote is always data; a
+// backslash protects the next character only where escapes are on.
+function quoteEnd(sql, start, quote, escapes) {
+  for (let i = start; i < sql.length; i += 1) {
+    if (escapes && sql[i] === "\\") i += 1;
+    else if (sql[i] === quote) {
+      if (sql[i + 1] !== quote) return i + 1;
+      i += 1;
+    }
   }
-  if (comments !== 0) throw new Error("unterminated SQL comment");
-  return tokens;
+  return -1;
+}
+function commentEnd(sql, start) {
+  const mark = /\/\*|\*\//g;
+  mark.lastIndex = start;
+  let depth = 1; // PostgreSQL block comments nest.
+  for (let match = mark.exec(sql); match !== null; match = mark.exec(sql)) {
+    depth += match[0] === "/*" ? 1 : -1;
+    if (depth === 0) return mark.lastIndex;
+  }
+  return -1;
 }
 
-function statementProblems(statement, report, reference = false) {
-  const words = statement.map(token => token.value);
+// Token boundaries follow PostgreSQL's scanner, so text that a database would
+// execute cannot pass here as a comment or a string, and the reverse holds too.
+// Comments are returned apart from tokens. Dollar-quoted text is inspected as
+// SQL (the deny-mutation triggers are plpgsql) and its tokens carry body: true.
+// fault(line, reason) decides whether an unreadable part is fatal. If it returns,
+// text after an unclosed delimiter is still inspected.
+function lex(sql, fault, line = 1) {
+  const tokens = [];
+  const comments = [];
+  let escaped = -1; // End of the last E'...' string while a new line can continue it.
+  for (let pos = 0, end = 0; pos < sql.length; pos = end) {
+    TOKEN.lastIndex = pos;
+    const raw = TOKEN.exec(sql)[0];
+    const opened = pos + raw.length;
+    const quote = raw.at(-1);
+    const push = (kind, value) => tokens.push({ kind, value: value.toLowerCase(), line });
+    const closed = (offset, what) => {
+      if (offset < 0) fault(line, "unterminated SQL " + what);
+      return offset < 0 ? opened : offset;
+    };
+    end = opened;
+    if (raw.startsWith("--")) comments.push({ text: raw, leading: pos === 0 || /[\r\n]/.test(sql[pos - 1]) });
+    else if (!SPACE.test(raw)) {
+      const escapes = /^e'/i.test(raw) || (raw === "'" && escaped >= 0 && /[\r\n]/.test(sql.slice(escaped, pos)));
+      escaped = -1;
+      if (raw === "/*") end = closed(commentEnd(sql, opened), "comment");
+      else if (quote === "'") {
+        end = closed(quoteEnd(sql, opened, quote, escapes), "literal");
+        // With standard_conforming_strings off, this string would end elsewhere.
+        if (!escapes && quoteEnd(sql, opened, quote, true) !== end) fault(line, "backslash before a quote needs an E'...' literal");
+        if (escapes) escaped = end;
+        push("literal", sql.slice(pos, end));
+      } else if (quote === '"') {
+        if (raw !== quote) fault(line, "Unicode-escaped identifiers are not supported");
+        end = closed(quoteEnd(sql, opened, quote, false), "quoted name");
+        push("identifier", sql.slice(opened, end - 1).replaceAll('""', '"'));
+      } else if (raw.length > 1 && raw.startsWith("$")) {
+        const stop = sql.indexOf(raw, opened);
+        end = closed(stop < 0 ? stop : stop + raw.length, "dollar quote");
+        const body = stop < 0 ? "" : sql.slice(opened, stop);
+        for (const token of lex(body, fault, line).tokens) tokens.push({ ...token, body: true });
+      } else {
+        // PostgreSQL reads non-ASCII characters as identifier letters, and a
+        // bare backslash starts a psql command such as \i or \!.
+        if (raw === "\\" || !/^[!-~]+$/.test(raw)) {
+          fault(line, "unsupported character U+" + sql.codePointAt(pos).toString(16).toUpperCase().padStart(4, "0"));
+        }
+        push(/^[a-zA-Z_]/.test(raw) ? "word" : "symbol", raw);
+      }
+    }
+    line += (sql.slice(pos, end).match(/\n/g) ?? []).length;
+  }
+  return { tokens, comments };
+}
+
+function refuse(line, reason) {
+  throw Object.assign(new Error(reason), { line });
+}
+
+/**
+ * Read SQL into { kind, value, line, body? } tokens, or throw an Error with the
+ * line of the first part that cannot be read. value is lowercase. kind is one of:
+ * "word", "identifier" (a quoted name without its quotes), "literal" (a string with
+ * its quotes) and "symbol" (a number or one punctuation character).
+ * Comments give no token.
+ */
+export function tokenize(sql) {
+  return lex(sql, refuse).tokens;
+}
+
+// Quoted names and strings are never keywords or punctuation.
+function keywords(tokens) {
+  return tokens.map(({ kind, value }) => kind === "word" || kind === "symbol" ? value : undefined);
+}
+
+// A semicolon inside a routine body does not end the statement around it.
+function statements(tokens) {
+  const output = [[]];
+  for (const token of tokens) {
+    if (token.kind === "symbol" && token.value === ";" && !token.body) output.push([]);
+    else output.at(-1).push(token);
+  }
+  return output.filter(statement => statement.length > 0);
+}
+
+// The last part of a possibly qualified name, after words that may precede it.
+function nameAt(tokens, words, start) {
+  let i = start;
+  while (["table", "if", "not", "exists", "only"].includes(words[i])) i += 1;
+  while (words[i + 1] === ".") i += 2;
+  return tokens[i]?.value;
+}
+
+/** Report every rule that one statement (tokens without its semicolon) breaks. */
+export function statementProblems(statement, report, reference = false) {
+  if (statement.length === 0) return;
+  const words = keywords(statement);
   const on = words.indexOf("on");
   const trigger = words[0] === "create" && words[1] === "trigger";
+  const routine = words[0] === "create" && ["function", "procedure"].includes(words[1]);
   const revoke = words[0] === "revoke";
+  if (!STATEMENTS.includes(words[0]) && !MUTATION.has(words[0])) {
+    report(statement[0], "append-only migration must contain only these statements: " + STATEMENTS.join(", ").toUpperCase());
+  }
+  // ALTER SYSTEM, ROLE or DATABASE could switch every deny trigger off.
+  if (words[0] === "alter" && words[1] !== "table") report(statement[0], "ALTER TABLE is the only ALTER statement that can be checked");
+  if (words[0] === "create" && words[1] === "or") report(statement[1], "append-only migration must not contain CREATE OR REPLACE");
   for (const [index, token] of statement.entries()) {
-    if (MUTATION.has(token.value)) {
+    const word = words[index];
+    if (MUTATION.has(word)) {
       // BEFORE UPDATE OR DELETE ON table and REVOKE UPDATE, DELETE ... ON
       // are protections, not changes to record history.
-      const protection = token.value !== "drop" && index < on &&
+      const protection = word !== "drop" && index < on &&
         (revoke || (trigger && ["before", "after", "or"].includes(words[index - 1])));
-      if (!protection) report(token, "append-only migration must not contain " + token.value.toUpperCase());
+      if (!protection) report(token, "append-only migration must not contain " + word.toUpperCase());
     }
-    if (FLOAT.has(token.value)) report(token, "floating-point SQL types are not permitted");
+    // These undo a deny trigger or detach a record table from its known name.
+    if (words[0] === "alter" && ["disable", "replica", "rename"].includes(word)) {
+      report(token, "append-only migration must not contain ALTER ... " + word.toUpperCase());
+    }
+    // Quoting a type name, or its _name array form, still selects that type.
+    if (token.kind !== "literal" && FLOAT.has(token.value.replace(/^_(?=float[48]$)/, ""))) {
+      report(token, "floating-point SQL types are not permitted");
+    }
+    if (token.kind === "literal" && words[index - 1] === "as") report(token, "routine body must be dollar-quoted so it can be checked");
+    if (routine && !token.body && words[index - 1] === "language" && word !== "plpgsql" && word !== "sql") {
+      report(token, "routine language must be plpgsql or sql so its body can be checked");
+    }
+    if (token.body && word === "execute") report(token, "dynamic SQL in a routine body cannot be checked");
+    if (token.body && ((word === "create" && words.slice(index + 1, index + 4).includes("table")) ||
+      (word === "alter" && words[index + 1] === "table"))) report(token, "table DDL must not be inside a routine body");
   }
 
   const checkColumn = (column, type, typeIndex) => {
@@ -110,7 +227,7 @@ function statementProblems(statement, report, reference = false) {
 
   // Inspect each top-level column definition; commas in a constraint or
   // NUMERIC(precision, scale) are not column separators.
-  if (words[0] === "create" && words.includes("table") && words[1] !== "trigger") {
+  if (words[0] === "create" && words.includes("table") && !trigger) {
     const open = words.indexOf("(", words.indexOf("table") + 1);
     if (open >= 0) {
       let primary = false;
@@ -125,6 +242,7 @@ function statementProblems(statement, report, reference = false) {
           start = index + 1;
         }
       }
+      if (depth > 0) report(statement[open], "unterminated table definition");
       if (!primary) report(statement[0], "every table must declare a PRIMARY KEY");
     } else report(statement[0], "every table must declare a PRIMARY KEY");
   }
@@ -147,55 +265,57 @@ function statementProblems(statement, report, reference = false) {
   }
 }
 
+/** Refuse links, folders and devices in one migration directory listing (pure; takes Dirents). */
+export function directoryProblems(entries) {
+  return entries.filter(entry => !entry.isFile()).map(entry => entry.name + ": migration must be a regular file");
+}
+
 /** Validate one package's ordered migration manifest (pure; no database access). */
 export function migrationProblems(files, { reference = false } = {}) {
   const problems = [];
   const slugs = new Set();
   const sorted = [...files].sort((a, b) => a.name.localeCompare(b.name, "en"));
   if (sorted.length === 0) problems.push("migration directory has no SQL files");
+  let previous;
   for (const [index, { name, sql }] of sorted.entries()) {
     const width = reference ? 4 : 3;
     const match = (reference ? REFERENCE_NAME : NAME).exec(name);
     if (!match) problems.push(name + ": expected " + "N".repeat(width) + "_lowercase_slug.sql");
     else {
       if (Number(match[1]) !== index + 1) problems.push(name + ": expected migration number " + String(index + 1).padStart(width, "0"));
+      if (match[1] === previous) problems.push(name + ": repeated migration number " + match[1]);
+      previous = match[1];
       if (slugs.has(match[2])) problems.push(name + ": repeated migration slug");
       slugs.add(match[2]);
     }
     try {
-      let statement = [];
+      // Decoding replaces invalid bytes, so the text would not be what a database reads.
+      if (sql.includes("\uFFFD")) problems.push(name + ": migration is not valid UTF-8");
       const report = (token, reason) => problems.push(name + ":" + token.line + ": " + reason);
-      for (const token of tokenize(sql)) {
-        if (token.value === ";") {
-          statementProblems(statement, report, reference);
-          statement = [];
-        } else {
-          statement.push(token);
-        }
-      }
-      statementProblems(statement, report, reference);
+      const parsed = statements(tokenize(sql));
+      if (parsed.length === 0) problems.push(name + ": migration has no statement");
+      for (const statement of parsed) statementProblems(statement, report, reference);
     } catch (error) {
-      problems.push(name + ": " + error.message);
+      problems.push(name + (error.line === undefined ? "" : ":" + error.line) + ": " + error.message);
     }
   }
   return problems;
 }
 
-/** Inspect the deliberately small reference DDL convention. Never execute SQL. */
-function statements(sql) {
-  const output = [];
-  let current = [];
-  for (const { value } of tokenize(sql)) {
-    if (value === ";") { output.push(current); current = []; }
-    else current.push(value);
-  }
-  if (current.length) output.push(current);
-  return output;
+function tableName(statement) {
+  const words = keywords(statement);
+  // CREATE TABLE, or up to two words such as GLOBAL TEMPORARY or UNLOGGED between.
+  const at = words.slice(0, 4).indexOf("table");
+  return words[0] === "create" && at > 0 ? nameAt(statement, words, at) : undefined;
 }
 
-function tableName(words) {
-  if (words[0] !== "create" || words[1] !== "table") return undefined;
-  return words[2] === "if" ? words[5] : words[2];
+// The one accepted deny function: an unconditional RAISE EXCEPTION with a fixed
+// message. Anything more, such as an exception handler, could let a change through
+// unseen.
+function denies(statement) {
+  const body = statement.filter(token => token.body)
+    .map(({ kind, value }) => kind === "literal" ? "'message'" : kind === "identifier" ? '"name"' : value);
+  return /^begin raise exception 'message' ; end(?: ;)?$/.test(body.join(" "));
 }
 
 /** Each parity SQL table declares its own mutation policy. The trigger and
@@ -205,13 +325,17 @@ export function referenceSchemaProblems(files) {
   const appendOnly = new Set();
   const names = new Set();
   for (const { name, sql } of files) {
+    let source;
+    try { source = lex(sql, refuse); } catch { continue; } // already diagnosed
     const declarations = new Map();
-    for (const match of sql.matchAll(/^-- (append-only|mutable): ([a-z][a-z0-9_]*)[ \t]*$/gm)) {
+    // Only a real comment on its own line is a policy, never text inside a string.
+    for (const { text, leading } of source.comments) {
+      const match = leading ? /^-- (append-only|mutable): ([a-z][a-z0-9_]*)[ \t]*$/.exec(text) : null;
+      if (match === null) continue;
       if (declarations.has(match[2])) problems.push(name + ": repeated table policy " + match[2]);
       declarations.set(match[2], match[1]);
     }
-    let ddl;
-    try { ddl = statements(sql); } catch { continue; } // already diagnosed
+    const ddl = statements(source.tokens);
     const tables = new Set(ddl.map(tableName).filter(Boolean));
     if (!tables.size) problems.push(name + ": no table definition");
     for (const table of tables) {
@@ -221,30 +345,30 @@ export function referenceSchemaProblems(files) {
       if (!policy) problems.push(name + ": missing table policy for " + table);
       if (policy !== "append-only") continue;
       appendOnly.add(table);
-      const protection = (eventWords, suffix) => ddl.some(words => {
+      const protection = (eventWords, suffix) => ddl.some(statement => {
+        const words = keywords(statement);
         if (words[0] !== "create" || words[1] !== "trigger") return false;
         const before = words.indexOf("before");
         const on = words.indexOf("on");
-        const fn = words[on + 2 + suffix.length];
-        // The reference convention uses a simple unconditional RAISE EXCEPTION
-        // function; a trigger attached to a pass-through function is not enough.
-        const denies = ddl.some(body => body[0] === "create" && body[1] === "function" &&
-          body[2] === fn && body.slice(-2).join(" ") === "raise exception" &&
-          body.slice(-3, -2)[0] === "begin");
+        const fn = statement[on + 2 + suffix.length]?.value;
+        // A trigger attached to a pass-through function is not enough.
         return before >= 0 && words.slice(before + 1, on).join(" ") === eventWords &&
-          words[on + 1] === table && words.slice(on + 2, on + 2 + suffix.length).join(" ") === suffix.join(" ") &&
-          denies;
+          statement[on + 1]?.value === table && words.slice(on + 2, on + 2 + suffix.length).join(" ") === suffix.join(" ") &&
+          ddl.some(body => keywords(body).slice(0, 2).join(" ") === "create function" && body[2]?.value === fn && denies(body));
       });
       if (!protection("update or delete", ["for", "each", "row", "execute", "function"]) ||
           !protection("truncate", ["for", "each", "statement", "execute", "function"])) {
         problems.push(name + ": missing append-only mutation triggers for " + table);
       }
-      const revoked = ddl.some(words => {
-        if (words[0] !== "revoke") return false;
+      const revoked = ddl.some(statement => {
+        const words = keywords(statement);
         const on = words.indexOf("on"), from = words.indexOf("from");
-        return on > 0 && from > on && words[from + 1] === "public" &&
-          ["update", "delete", "truncate"].every(word => words.slice(1, on).includes(word)) &&
-          words.slice(on + 1, from).includes(table);
+        const privileges = words.slice(1, on);
+        // GRANT OPTION FOR and column lists revoke less than the privilege.
+        return words[0] === "revoke" && on > 0 && from > on && words[from + 1] === "public" &&
+          ["update", "delete", "truncate"].every(word => privileges.includes(word)) &&
+          !privileges.includes("option") && !privileges.includes("(") &&
+          statement.slice(on + 1, from).some(token => token.value === table);
       });
       if (!revoked) problems.push(name + ": missing append-only REVOKE for " + table);
     }
@@ -259,29 +383,22 @@ export function referenceSchemaProblems(files) {
 // strings, templates and concatenations of constants are covered. This
 // is not an interpreter for dynamic SQL or an ORM policy checker.
 function mutationTargets(sql) {
-  let words;
-  try { words = tokenize(sql).map(token => token.value); } catch { return []; }
+  // A code string may be only part of a statement. Faults are tolerated, since
+  // skipping such a string would hide the mutation in it.
+  const tokens = lex(sql, () => {}).tokens.filter(token => token.kind !== "literal");
+  const words = keywords(tokens);
   const targets = new Set();
-  const target = start => {
-    let i = start;
-    if (words[i] === "only" || words[i] === "table") i++;
-    let name = words[i++];
-    while (words[i] === ".") { name = words[i + 1]; i += 2; }
-    return name;
-  };
+  const target = start => nameAt(tokens, words, start);
   for (let i = 0; i < words.length; i++) {
     const word = words[i];
     if (word === "update" && words[i - 1] !== "do") targets.add(target(i + 1));
     if (word === "delete" && words[i + 1] === "from") targets.add(target(i + 2));
     if (word === "merge" && words[i + 1] === "into") targets.add(target(i + 2));
-    if (word === "drop" && words[i + 1] === "table") targets.add(target(i + 2));
-    if (word === "truncate") {
+    if (word === "truncate" || (word === "drop" && words[i + 1] === "table")) {
       targets.add(target(i + 1));
-      // TRUNCATE accepts more than one table.
-      let j = i + 1;
-      while (j < words.length && words[j] !== ";") {
+      // Both accept more than one table.
+      for (let j = i + 1; j < words.length && words[j] !== ";"; j++) {
         if (words[j] === ",") targets.add(target(j + 1));
-        j++;
       }
     }
     if (word === "insert" && words[i + 1] === "into") {
@@ -329,11 +446,27 @@ export function repositoryProblems(path, source, appendOnly) {
   return [...new Set(problems)];
 }
 
-function sourceFiles(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+// The entries of a real directory; undefined when it is absent. A link, a file or
+// an unreadable directory in its place is a problem.
+function list(dir, problems) {
+  try {
+    const stats = lstatSync(dir, { throwIfNoEntry: false });
+    if (stats === undefined) return undefined;
+    if (stats.isDirectory()) return readdirSync(dir, { withFileTypes: true });
+    problems.push(dir + ": must be a real directory");
+  } catch (error) {
+    problems.push(dir + ": cannot be read (" + error.code + ")");
+  }
+  return undefined;
+}
+
+function sourceFiles(dir, problems) {
+  return (list(dir, problems) ?? []).flatMap(entry => {
     const path = join(dir, entry.name);
-    return entry.isDirectory() ? sourceFiles(path) : entry.isFile() && /\.(?:[cm]?[jt]s|sql)$/.test(path) ? [path] : [];
+    if (entry.isDirectory()) return sourceFiles(path, problems);
+    if (entry.isFile()) return /\.(?:[cm]?[jt]s|sql)$/.test(path) ? [path] : [];
+    problems.push(path + ": source must be a regular file or directory");
+    return [];
   });
 }
 
@@ -341,19 +474,27 @@ function main() {
   let count = 0;
   const problems = [];
   const appendOnly = new Set();
-  const packages = readdirSync("packages", { withFileTypes: true }).filter(pkg => pkg.isDirectory());
+  const packages = (list("packages", problems) ?? []).filter(pkg => {
+    if (!pkg.isDirectory() && !pkg.isFile()) problems.push(join("packages", pkg.name) + ": must be a real directory");
+    return pkg.isDirectory();
+  });
   for (const path of REQUIRED_REFERENCES) {
     if (!existsSync(path)) problems.push(path + ": required parity reference missing");
   }
   for (const pkg of packages) {
     for (const subdir of ["migrations", "sql"]) {
       const dir = join("packages", pkg.name, subdir);
-      if (!existsSync(dir)) continue;
+      const entries = list(dir, problems);
+      if (entries === undefined) continue;
+      problems.push(...directoryProblems(entries).map(problem => dir + "/" + problem));
       const files = [];
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        if (!entry.name.toLowerCase().endsWith(".sql")) continue;
-        if (!entry.isFile()) problems.push(join(dir, entry.name) + ": migration must be a regular file");
-        else files.push({ name: entry.name, sql: readFileSync(join(dir, entry.name), "utf8") });
+      for (const entry of entries) {
+        if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".sql")) continue;
+        try {
+          files.push({ name: entry.name, sql: readFileSync(join(dir, entry.name), "utf8") });
+        } catch (error) {
+          problems.push(join(dir, entry.name) + ": cannot be read (" + error.code + ")");
+        }
       }
       count += files.length;
       if (subdir === "sql") {
@@ -364,8 +505,8 @@ function main() {
         problems.push(...migrationProblems(files).map(problem => dir + "/" + problem));
         for (const { sql } of files) {
           try {
-            for (const words of statements(sql)) {
-              const table = tableName(words);
+            for (const statement of statements(tokenize(sql))) {
+              const table = tableName(statement);
               if (table) appendOnly.add(table);
             }
           } catch { /* syntax diagnostic already recorded */ }
@@ -374,8 +515,12 @@ function main() {
     }
   }
   for (const pkg of packages) {
-    for (const path of sourceFiles(join("packages", pkg.name, "src"))) {
-      problems.push(...repositoryProblems(path, readFileSync(path, "utf8"), appendOnly));
+    for (const path of sourceFiles(join("packages", pkg.name, "src"), problems)) {
+      try {
+        problems.push(...repositoryProblems(path, readFileSync(path, "utf8"), appendOnly));
+      } catch (error) {
+        problems.push(path + ": cannot be inspected (" + (error.code ?? error.message) + ")");
+      }
     }
   }
   if (count === 0) problems.push("no reference SQL migrations found");
