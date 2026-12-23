@@ -21,9 +21,17 @@ const HELP = Object.freeze({
   bark_frontier_status_prompts: "Latest recorded prompt dispositions; not independent gate approval.",
 });
 export const STATUS_METRIC_NAMES = Object.freeze(Object.keys(HELP));
+// The only labels besides `synthetic`. Every value is static and needs no escaping.
+const LABELS = Object.freeze({
+  bark_program_drift_programs: Object.freeze(["status", DRIFT_STATUSES]),
+  bark_frontier_status_prompts: Object.freeze(["result", FRONTIER_RESULTS]),
+});
 
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
-const nowValid = nowMs => Number.isSafeInteger(nowMs) && nowMs >= 0;
+// ECMAScript time ends here. A later clock value names no instant.
+const maxTimeMs = 8_640_000_000_000_000;
+const markedSynthetic = flag => flag !== undefined && flag !== false;
+const nowValid = nowMs => Number.isSafeInteger(nowMs) && nowMs >= 0 && nowMs <= maxTimeMs;
 const finiteSlot = value => Number.isSafeInteger(value) && value >= 0;
 const hash = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 const address = value => typeof value === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
@@ -36,12 +44,40 @@ const validMaxAge = value => Number.isSafeInteger(value) && value > 0;
 const parseMaxAge = value => typeof value === "string" && /^[1-9][0-9]{0,15}$/.test(value) &&
   validMaxAge(Number(value)) ? Number(value) : null;
 
-function gauge(lines, metric, synthetic, samples) {
-  lines.push("# HELP " + metric + " " + HELP[metric], "# TYPE " + metric + " gauge");
-  // Both label keys and label values come from static vocabularies, not inputs.
-  for (const [value, labels] of samples) {
-    lines.push(`${metric}{synthetic="${synthetic}"${labels ?? ""}} ${value}`);
+/** One plain copy, read once. A value cannot change between check and output.
+ * Anything that throws or cannot be cloned is missing, and its error is dropped. */
+function plainCopy(value) {
+  try { return structuredClone(value); } catch { return undefined; }
+}
+/** Unreadable options carry no provenance. They never reach the real lane. */
+function readOptions(options) {
+  const copy = plainCopy(options);
+  return record(copy) ? copy : { synthetic: true };
+}
+
+/** Renders one gauge family; every emitted line comes from here.
+ * `value` is null for no sample, or one number for an unlabelled metric.
+ * A labelled metric takes a Map: one count per vocabulary entry.
+ * Samples follow the vocabulary order, never the input order.
+ * An undeclared name, label or number throws. The error never repeats it. */
+export function statusGauge(metric, synthetic, value) {
+  const refuse = () => { throw new Error("status gauge refused"); };
+  if (!STATUS_METRIC_NAMES.includes(metric) || typeof synthetic !== "boolean") refuse();
+  const lines = ["# HELP " + metric + " " + HELP[metric], "# TYPE " + metric + " gauge"];
+  if (value === null) return lines;
+  const lane = `${metric}{synthetic="${synthetic}"`;
+  if (!Object.hasOwn(LABELS, metric)) {
+    if (!Number.isFinite(value) || value < 0) refuse();
+    return [...lines, `${lane}} ${value}`];
   }
+  const [label, vocabulary] = LABELS[metric];
+  if (!(value instanceof Map) || value.size !== vocabulary.length) refuse();
+  for (const name of vocabulary) {
+    const count = value.get(name);
+    if (!Number.isSafeInteger(count) || count < 0) refuse();
+    lines.push(`${lane},${label}="${name}"} ${count}`);
+  }
+  return lines;
 }
 
 function observedShape(value) {
@@ -95,9 +131,11 @@ function driftCounts(report, manifest) {
  * invented zero counts. A valid report can itself contain unavailable/drifted
  * comparisons. Caller-supplied limits are for report observations only, not
  * qualification or release approval. */
-export function driftMetrics(report, { manifest, nowMs = Date.now(), maxAgeSeconds = null, synthetic: forceSynthetic = false } = {}) {
-  const synthetic = forceSynthetic === true || report?.synthetic === true || manifest?.synthetic === true;
-  const lines = [];
+export function driftMetrics(candidate, options = {}) {
+  const { manifest, nowMs = Date.now(), maxAgeSeconds = null, synthetic: forceSynthetic = false } = readOptions(options);
+  const report = plainCopy(candidate);
+  // Only an absent or exactly `false` caller or manifest flag keeps the real lane.
+  const synthetic = markedSynthetic(forceSynthetic) || report?.synthetic === true || markedSynthetic(manifest?.synthetic);
   const timestamp = report?.schemaVersion === 1 && typeof report.synthetic === "boolean" &&
     reportInstant(report.generatedAt) ? Date.parse(report.generatedAt) : null;
   const age = nowValid(nowMs) && timestamp !== null && timestamp >= 0 && timestamp <= nowMs
@@ -108,20 +146,20 @@ export function driftMetrics(report, { manifest, nowMs = Date.now(), maxAgeSecon
     try { counts = driftCounts(report, manifest ?? defaultManifest()); }
     catch { /* No inventory/report is not a clean comparison. */ }
   }
-  gauge(lines, "bark_program_drift_reports_available", synthetic, [[counts !== null ? 1 : 0]]);
-  gauge(lines, "bark_program_drift_report_age_seconds", synthetic, age === null ? [] : [[age]]);
-  gauge(lines, "bark_program_drift_report_timestamp_seconds", synthetic, age === null ? [] : [[timestamp / 1_000]]);
-  gauge(lines, "bark_program_drift_programs", synthetic, counts === null ? [] :
-    [...counts].map(([status, count]) => [count, `,status="${status}"`]));
-  return lines.join("\n") + "\n";
+  return [
+    ...statusGauge("bark_program_drift_reports_available", synthetic, counts !== null ? 1 : 0),
+    ...statusGauge("bark_program_drift_report_age_seconds", synthetic, age),
+    ...statusGauge("bark_program_drift_report_timestamp_seconds", synthetic, age === null ? null : timestamp / 1_000),
+    ...statusGauge("bark_program_drift_programs", synthetic, counts),
+  ].join("\n") + "\n";
 }
 
 function frontierCounts(markdown) {
   if (typeof markdown !== "string") return null;
   const [head, body, extra] = markdown.split("\n## Latest prompt evidence\n");
   if (typeof head !== "string" || !body || extra !== undefined) return null;
-  const [section, rest] = body.split("\n## Skip runs\n");
-  if (!rest) return null;
+  const [section, rest, repeated] = body.split("\n## Skip runs\n");
+  if (!rest || repeated !== undefined) return null;
   const nonEmpty = section.split("\n").filter(Boolean);
   const header = "| Prompt | Result | Gate | Commit | Handoff or skip disposition | Blockers | Decision-needed questions | Assumptions | class |";
   if (nonEmpty[0] !== header || nonEmpty[1] !== "| --- | --- | --- | --- | --- | --- | --- | --- | --- |" ||
@@ -130,8 +168,9 @@ function frontierCounts(markdown) {
   const prompts = new Set();
   for (const row of nonEmpty.slice(2)) {
     // The first four columns have bounded generator vocabularies except the
-    // escaped Gate cell, which is parsed but never emitted.
-    const match = /^\| (?:\[(astra-[A-Z]\d+[a-z]?(?:-\d+)?)\]\([^)]+\)|(astra-[A-Z]\d+[a-z]?(?:-\d+)?) \((?:handoff|skip record) unavailable\)) \| ([a-z-]+) \| (?:\\.|[^|])* \| (`[a-f0-9]{40}(?:[a-f0-9]{24})?`|unknown) \| /.exec(row);
+    // escaped Gate cell, which is parsed but never emitted. A backslash there
+    // matches one way only. An ambiguous cell would backtrack exponentially.
+    const match = /^\| (?:\[(astra-[A-Z]\d+[a-z]?(?:-\d+)?)\]\([^)]+\)|(astra-[A-Z]\d+[a-z]?(?:-\d+)?) \((?:handoff|skip record) unavailable\)) \| ([a-z-]+) \| (?:\\.|[^|\\])* \| (`[a-f0-9]{40}(?:[a-f0-9]{24})?`|unknown) \| /.exec(row);
     if (!match || !FRONTIER_RESULTS.includes(match[3]) || (match[4] === "unknown" && !["unknown", "skipped"].includes(match[3]))) return null;
     const prompt = match[1] ?? match[2];
     if (prompts.has(prompt)) return null;
@@ -143,15 +182,16 @@ function frontierCounts(markdown) {
 
 /** A caller must supply the generator's validation result for this exact
  * register. A stale/missing/pending register does not emit prompt counts. */
-export function frontierMetrics({ markdown, problems, synthetic = true, nowMs = Date.now() } = {}) {
+export function frontierMetrics(options = {}) {
+  const { markdown, problems, synthetic: lane = true, nowMs = Date.now() } = readOptions(options);
+  const synthetic = lane !== false;
   const counts = Array.isArray(problems) && problems.length === 0 && nowValid(nowMs)
     ? frontierCounts(markdown) : null;
-  const lines = [];
-  gauge(lines, "bark_frontier_status_register_valid", synthetic !== false, [[counts !== null ? 1 : 0]]);
-  gauge(lines, "bark_frontier_status_observed_timestamp_seconds", synthetic !== false, counts === null ? [] : [[nowMs / 1_000]]);
-  gauge(lines, "bark_frontier_status_prompts", synthetic !== false, counts === null ? [] :
-    [...counts].map(([result, count]) => [count, `,result="${result}"`]));
-  return lines.join("\n") + "\n";
+  return [
+    ...statusGauge("bark_frontier_status_register_valid", synthetic, counts !== null ? 1 : 0),
+    ...statusGauge("bark_frontier_status_observed_timestamp_seconds", synthetic, counts === null ? null : nowMs / 1_000),
+    ...statusGauge("bark_frontier_status_prompts", synthetic, counts),
+  ].join("\n") + "\n";
 }
 
 function readBounded(path) {
@@ -175,7 +215,8 @@ function readBounded(path) {
   } finally { closeSync(fd); }
 }
 
-export function collectFrontier({ root = process.cwd(), nowMs = Date.now(), synthetic = true } = {}) {
+export function collectFrontier(options = {}) {
+  const { root = process.cwd(), nowMs = Date.now(), synthetic = true } = readOptions(options);
   try {
     const path = join(root, "docs/frontier/STATUS.md");
     const markdown = readBounded(path);
