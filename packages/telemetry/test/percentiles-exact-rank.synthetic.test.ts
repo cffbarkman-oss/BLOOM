@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createLatencyHistogram, nearestRank, percentile, summarize } from "../src/index.js";
+import { breaches, createLatencyHistogram, nearestRank, percentile, summarize, type Budget } from "../src/index.js";
 
-// Synthetic, offline and deterministic: all samples and percentiles here are invented.
+// Synthetic, offline and deterministic: all samples, percentiles and budgets here are invented.
 
 const MAX = Number.MAX_SAFE_INTEGER;
 
@@ -190,4 +190,82 @@ test("sample counts and percentiles outside the domain throw", () => {
   for (const p of [0, -0, -1, 100.00000000000001, Number.NaN, Number.POSITIVE_INFINITY, -Infinity, "50"]) {
     assert.throws(() => nearestRank(p as number, 10), /within 0\.\.100/, String(p));
   }
+});
+
+/** Calls breaches() the way an untyped caller or a JSON config does. */
+const judge = (budget: unknown) => breaches(summarize(descending(100)), budget as Budget);
+
+/** The exact refusal for one unknown key. */
+const neverChecked = (key: string) => ({
+  name: "Error", message: `budget.${key} is never checked here: a budget bounds only p50Ms, p90Ms and p99Ms`,
+});
+
+test("a budget key that breaches() never checks throws and is named", () => {
+  const unknown = [
+    // Percentiles and statistics that a budget cannot bound.
+    "p95Ms", "p999Ms", "p100Ms", "minMs", "maxMs", "count",
+    // Typos of the three real keys: case, unit, spacing, a missing suffix.
+    "p99", "p99ms", "P99Ms", "p99MS", "p99Us", "p99Ms ", " p99Ms", "p99_ms", "p50Ms,p90Ms", "", "0",
+    // Names every object inherits, which a lookup with `in` would wave through.
+    "constructor", "toString", "hasOwnProperty", "__proto__",
+  ];
+  const generous = { p50Ms: 1_000, p90Ms: 1_000, p99Ms: 1_000 };
+  assert.deepEqual(judge(generous), [], "the generous budget holds on its own");
+  for (const key of unknown) {
+    // A computed key is always an own property, "__proto__" included.
+    assert.throws(() => judge({ [key]: 10 }), neverChecked(key), `alone: ${key}`);
+    // Neither a budget that holds nor one that breaches hides the unknown key, wherever it stands.
+    assert.throws(() => judge({ ...generous, [key]: 10 }), neverChecked(key), `last: ${key}`);
+    assert.throws(() => judge({ [key]: 10, p50Ms: 0 }), neverChecked(key), `first: ${key}`);
+    // The name is what is wrong, so an unset value does not excuse it.
+    assert.throws(() => judge({ [key]: undefined }), neverChecked(key), `unset: ${key}`);
+  }
+  assert.throws(() => judge(JSON.parse('{ "p95Ms": 10 }')), neverChecked("p95Ms"));
+  // Keys that Object.keys() does not list would go unchecked just the same.
+  assert.throws(() => judge({ [Symbol("p99Ms")]: 10 }), neverChecked("Symbol(p99Ms)"));
+  assert.throws(() => judge(Object.defineProperty({}, "p95Ms", { value: 10 })), neverChecked("p95Ms"));
+  // The budget is checked first, so a broken summary cannot hide a broken budget.
+  assert.throws(() => breaches({ ...summarize([1]), count: 0 }, { p95Ms: 10 } as Budget), neverChecked("p95Ms"));
+});
+
+test("a budget that is not a plain object throws instead of reading as empty", () => {
+  class Limits { p99Ms = 10; }
+  const notPlain: [string, unknown][] = [
+    ["null", null], ["undefined", undefined], ["number", 10], ["bigint", 10n], ["boolean", true], ["string", "p99Ms"],
+    ["symbol", Symbol("p99Ms")], ["function", () => ({ p99Ms: 10 })], ["empty array", []], ["array", [10, 10, 10]],
+    ["Map", new Map([["p99Ms", 10]])], ["Set", new Set(["p99Ms"])], ["Date", new Date(0)],
+    ["class instance", new Limits()], ["inherited threshold", Object.create({ p99Ms: 10 })],
+    ["inherited unknown key", Object.create({ p95Ms: 10 })],
+  ];
+  for (const [label, budget] of notPlain) {
+    assert.throws(() => judge(budget), { name: "Error", message: "budget must be a plain object" }, label);
+  }
+});
+
+test("each mix of known and unknown budget keys is judged in full or refused by name", () => {
+  // Over 1..100 each percentile is its own rank, so `tight` breaches all three and `exact` breaches none.
+  const known = { p50Ms: ["p50", 50], p90Ms: ["p90", 90], p99Ms: ["p99", 99] } as const;
+  const keys = ["p95Ms", "p99Ms", "maxMs", "p90Ms", "p50ms", "p50Ms"] as const;
+  let judged = 0;
+  let refused = 0;
+  for (let mask = 0; mask < 2 ** keys.length; mask += 1) {
+    const chosen = keys.filter((_, bit) => (mask >> bit) % 2 === 1);
+    const [exact, tight] = [0, 1].map(below => Object.freeze(Object.fromEntries(
+      chosen.map(key => [key, (key in known ? known[key as keyof typeof known][1] : 10) - below]))));
+    const firstUnknown = chosen.find(key => !(key in known));
+    if (firstUnknown !== undefined) {
+      for (const budget of [exact, tight]) assert.throws(() => judge(budget), neverChecked(firstUnknown), chosen.join());
+      refused += 1;
+      continue;
+    }
+    const expected = Object.entries(known).filter(([key]) => (chosen as readonly string[]).includes(key))
+      .map(([, [metric, rank]]) => ({ metric, budgetMs: rank - 1, actualMs: rank }));
+    assert.deepEqual(judge(exact), [], `equal holds: ${chosen.join()}`);
+    assert.deepEqual(judge(tight), expected, `one below breaches: ${chosen.join()}`);
+    // A null prototype is still a plain object, and an unset known key still bounds nothing.
+    assert.deepEqual(judge(Object.assign(Object.create(null), tight)), expected, `null prototype: ${chosen.join()}`);
+    assert.deepEqual(judge({ p50Ms: undefined, p90Ms: undefined, p99Ms: undefined, ...tight }), expected, `unset: ${chosen.join()}`);
+    judged += 1;
+  }
+  assert.deepEqual({ judged, refused }, { judged: 8, refused: 56 });
 });
