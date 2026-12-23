@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { encodeBase58 } from "@bark/solana";
 import { WalletTrackingInputError } from "../src/index.js";
+import { readPortfolioCandleClose, type PortfolioCandleRequest,
+  type PortfolioCandleSource } from "../src/portfolio-candles.js";
 import { walletStats, type WalletStats, type WalletStatsFill } from "../src/wallet-stats.js";
 
 const wallet = (value: number) => encodeBase58(new Uint8Array(32).fill(value));
@@ -399,5 +403,337 @@ describe("wallet stats from observed fills", () => {
     refused(() => walletStats(ADDRESS, [], { ...options, quoteMint: "unknown" }));
     refused(() => walletStats(ADDRESS, [], { ...options, extra: 1 } as unknown as typeof options));
     refused(() => walletStats(ADDRESS, {} as unknown as WalletStatsFill[], options));
+  });
+});
+
+/** Every number is finite and no text figure reads as NaN or Infinity. */
+function assertFinite(value: unknown): void {
+  if (typeof value === "number") assert.ok(Number.isFinite(value), "non-finite figure");
+  else if (typeof value === "string") assert.doesNotMatch(value, /^-?(NaN|Infinity)$/);
+  else if (value !== null && typeof value === "object") for (const part of Object.values(value)) assertFinite(part);
+}
+function permutations<T>(values: readonly T[]): T[][] {
+  return values.length < 2 ? [[...values]] : values.flatMap((value, i) =>
+    permutations([...values.slice(0, i), ...values.slice(i + 1)]).map(rest => [value, ...rest]));
+}
+function figuresOf(stats: WalletStats) {
+  return { fills: stats.fills, sells: stats.sells, positions: stats.positions, wins: stats.wins, losses: stats.losses,
+    breakeven: stats.breakeven, unknownOutcomes: stats.unknownOutcomes, winRate: stats.winRate,
+    averageHoldSeconds: stats.averageHoldSeconds, realizedPnlQuoteUnits: stats.realizedPnlQuoteUnits,
+    unknownReasons: stats.unknownReasons };
+}
+const unknownFigures = { positions: 0, wins: 0, losses: 0, breakeven: 0, winRate: "unknown",
+  averageHoldSeconds: "unknown", realizedPnlQuoteUnits: "unknown" } as const;
+
+// A small stack, so spreading a long run into arguments fails.
+const LONG_RUN = `
+const [module, address, mint, quoteMint] = process.argv.slice(1);
+const { walletStats } = await import(module);
+const fills = Array.from({ length: 60000 }, (_, i) => ({ synthetic: true, id: "f" + i, chain: "solana-localnet",
+  address, mint, side: i % 2 === 0 ? "buy" : "sell", baseUnits: 1n, quoteUnits: "unknown", quoteMint,
+  blockTime: i, slot: i, transactionIndex: 0, eventIndex: 0 }));
+const stats = walletStats(address, fills, { chain: "solana-localnet", quoteMint });
+process.stdout.write(JSON.stringify([stats.positions, stats.unknownOutcomes, stats.winRate, stats.unknownReasons]));
+`;
+
+describe("wallet stats aggregation invariants", () => {
+  test("empty and single-fill histories hold no ratio over zero", () => {
+    const cases = [
+      { history: [], unknownOutcomes: 0, unknownReasons: [] },
+      { history: [fill(MINT_A, 1, "buy", 10n, 100n)], unknownOutcomes: 0, unknownReasons: [] },
+      { history: [fill(MINT_A, 1, "buy", 10n, "unknown")], unknownOutcomes: 0, unknownReasons: [] },
+      { history: [fill(MINT_A, 1, "sell", 10n, 100n)], unknownOutcomes: 1, unknownReasons: ["sells-exceed-buys"] },
+      { history: [fill(MINT_A, 1, "unknown", 10n, 100n)], unknownOutcomes: 1, unknownReasons: ["side-unknown"] },
+    ];
+    for (const { history, unknownOutcomes, unknownReasons } of cases) {
+      const stats = walletStats(ADDRESS, history, options);
+      const sells = history.filter(entry => entry.side === "sell").length;
+      assert.deepEqual(figuresOf(stats),
+        { ...unknownFigures, fills: history.length, sells, unknownOutcomes, unknownReasons });
+      assert.deepEqual(stats.span, history.length === 0 ? null : { first: epoch + 1, last: epoch + 1 });
+      assertFinite(stats);
+    }
+  });
+
+  test("duplicate block times give zero holds and exact figures", () => {
+    // Two slots and one shared slot, every fill stamped with the same second.
+    const same = { blockTime: epoch };
+    const stats = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", 10n, 100n, same),
+      fill(MINT_A, 2, "sell", 10n, 150n, same),
+      fill(MINT_B, 3, "buy", 10n, 0n, same),
+      fill(MINT_B, 3, "sell", 10n, 0n, { ...same, transactionIndex: 1 }),
+    ], options);
+    assert.deepEqual(figuresOf(stats), { fills: 4, sells: 2, positions: 2, wins: 1, losses: 0, breakeven: 1,
+      unknownOutcomes: 0, winRate: { numerator: 1, denominator: 2 }, averageHoldSeconds: 0,
+      realizedPnlQuoteUnits: "50", unknownReasons: [] });
+    assert.deepEqual(stats.span, { first: epoch, last: epoch });
+    assertFinite(stats);
+  });
+
+  test("negative, fractional and non-finite numbers are refused", () => {
+    const good = fill(MINT_A, 1, "buy", 10n, 100n);
+    const counts = [-1, 1.5, Number.NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1, "1", 1n, null, undefined];
+    const amounts = [-1n, 1, 1.5, Number.NaN, Infinity, "1", 10n ** 128n, null, undefined];
+    const bad: Record<string, unknown>[] = [
+      ...["slot", "blockTime", "transactionIndex", "eventIndex"].flatMap(key =>
+        counts.map(value => ({ [key]: value }))),
+      ...["baseUnits", "quoteUnits"].flatMap(key => amounts.map(value => ({ [key]: value }))),
+      { baseUnits: 0n }, { blockTime: 253402041600 }, { slot: "unknown" }, { blockTime: "unknown" },
+    ];
+    for (const change of bad) {
+      refused(() => walletStats(ADDRESS, [{ ...good, ...change } as unknown as WalletStatsFill], options),
+        /Invalid wallet stats fill/);
+    }
+  });
+
+  test("the widest admitted amounts net to the last unit", () => {
+    const most = 10n ** 128n - 1n;
+    const stats = walletStats(ADDRESS, [
+      fill(MINT_A, 1, "buy", most, most),
+      // Cost released for all but one unit is most - 1, and the last unit keeps the remainder.
+      fill(MINT_A, 2, "sell", most - 1n, 0n),
+      fill(MINT_A, 3, "sell", 1n, most),
+    ], options);
+    assert.equal(stats.realizedPnlQuoteUnits, "0");
+    const loss = walletStats(ADDRESS, [fill(MINT_A, 1, "buy", 1n, most), fill(MINT_A, 2, "sell", 1n, 0n)], options);
+    assert.equal(loss.realizedPnlQuoteUnits, "-" + "9".repeat(128));
+  });
+
+  test("every input order of a tied history gives one result", () => {
+    // All fills share one block time. Slot 3 also ties on transaction and event position.
+    const at = { blockTime: epoch };
+    const shared = [
+      fill(MINT_A, 1, "buy", 10n, 100n, at), fill(MINT_A, 2, "sell", 10n, 150n, at),
+      fill(MINT_B, 2, "buy", 10n, 100n, at), fill(MINT_B, 3, "sell", 10n, 90n, at),
+    ];
+    const cases = [{
+      pair: [fill(MINT_A, 3, "buy", 10n, 100n, at), fill(MINT_A, 3, "sell", 10n, 130n, at)],
+      expected: { fills: 6, sells: 3, positions: 2, wins: 1, losses: 1, breakeven: 0, unknownOutcomes: 1,
+        winRate: "unknown", averageHoldSeconds: "unknown", realizedPnlQuoteUnits: "unknown",
+        unknownReasons: ["order-unknown"] },
+    }, {
+      pair: [fill(MINT_A, 3, "buy", 10n, 100n, at),
+        fill(MINT_A, 3, "sell", 10n, 130n, { ...at, transactionIndex: 1 })],
+      expected: { fills: 6, sells: 3, positions: 3, wins: 2, losses: 1, breakeven: 0, unknownOutcomes: 0,
+        winRate: { numerator: 2, denominator: 3 }, averageHoldSeconds: 0, realizedPnlQuoteUnits: "70",
+        unknownReasons: [] },
+    }];
+    for (const { pair, expected } of cases) {
+      const history = [...shared, ...pair];
+      const first = walletStats(ADDRESS, history, options);
+      assert.deepEqual(figuresOf(first), expected);
+      assert.deepEqual(first.mints.map(row => row.mint), [MINT_A, MINT_B].sort());
+      const orders = permutations(history);
+      assert.equal(orders.length, 720);
+      // The repeated first fill must count once.
+      for (const order of orders) assert.deepEqual(walletStats(ADDRESS, [...order, { ...order[0]! }], options), first);
+    }
+  });
+
+  test("options are read once and the checked values are reported", () => {
+    let chainReads = 0;
+    let quoteReads = 0;
+    const shifting = {
+      get chain() { return ++chainReads > 1 ? "solana-mainnet" : "solana-localnet"; },
+      get quoteMint() { return ++quoteReads > 1 ? "not-a-mint" : QUOTE; },
+    } as unknown as typeof options;
+    const stats = walletStats(ADDRESS, [fill(MINT_A, 1, "buy", 10n, 100n)], shifting);
+    assert.deepEqual([stats.chain, stats.quoteMint, chainReads, quoteReads], ["solana-localnet", QUOTE, 1, 1]);
+  });
+
+  test("the longest runs aggregate without overflowing the call stack", () => {
+    const child = spawnSync(process.execPath, ["--stack-size=200", "--input-type=module", "-e", LONG_RUN,
+      new URL("../src/wallet-stats.js", import.meta.url).href, ADDRESS, MINT_A, QUOTE],
+    { encoding: "utf8", timeout: 120_000 });
+    assert.equal(child.status, 0, child.stderr);
+    assert.deepEqual(JSON.parse(child.stdout), [30000, 30000, "unknown", ["quote-unknown"]]);
+    // One fill past the bound: refused before any row is read.
+    refused(() => walletStats(ADDRESS, new Array<WalletStatsFill>(100001), options), /Invalid wallet stats fills/);
+  });
+});
+
+// Candle close cases sit here, beside the statistics.
+const minute = 1_800_000_000;
+const request: PortfolioCandleRequest = { synthetic: true, chain: "solana-localnet", mint: MINT_A, decimals: 6,
+  quoteMint: QUOTE, quoteDecimals: 9, interval: "1m", closedAt: minute };
+type SourceResult = NonNullable<ReturnType<PortfolioCandleSource["candles"]>>;
+type SourceCandle = SourceResult["candles"][number];
+type SourceAsset = Parameters<PortfolioCandleSource["candles"]>[0];
+type SourceQuery = Parameters<PortfolioCandleSource["candles"]>[1];
+
+function candle(from: number, change: Record<string, unknown> = {}): SourceCandle {
+  return { time: from, status: "observed", finality: "finalized", orderingUncertain: false, priceStatus: "observed",
+    quoteMint: QUOTE, priceRatios: { close: { numerator: "9007199254740993", denominator: "7" } },
+    ...change } as SourceCandle;
+}
+function attested(asset: SourceAsset, query: SourceQuery, rows = [candle(query.from)]): SourceResult {
+  return { synthetic: true, candles: rows, stats: { asset: { ...asset }, to: query.to } };
+}
+/** Candle port answering with whatever the case builds. It records each read. */
+function port(answer: (asset: SourceAsset, query: SourceQuery) => unknown = attested) {
+  const calls: unknown[] = [];
+  const source: PortfolioCandleSource = {
+    candles(asset, query) {
+      calls.push({ asset, query });
+      return answer(asset, query) as SourceResult | null;
+    },
+  };
+  return { source, calls };
+}
+
+describe("portfolio candle close bounds", () => {
+  test("an attested finalized close is priced in exact integers", () => {
+    const { source, calls } = port();
+    const reading = readPortfolioCandleClose(source, request, minute);
+    const close = { synthetic: true, chain: "solana-localnet", mint: MINT_A, quoteMint: QUOTE, quoteDecimals: 9,
+      closedAt: minute, source: "market-candles-finalized:1m" };
+    assert.deepEqual(reading, { synthetic: true, indicative: true, close, price: { synthetic: true,
+      chain: "solana-localnet", mint: MINT_A, quoteMint: QUOTE, quoteDecimals: 9,
+      source: "market-candles-finalized:1m", observedAt: minute, candleClosed: true, decimals: 6,
+      numerator: 9007199254740993000000n, denominator: 7n } });
+    assert.deepEqual(calls, [{ asset: { chain: "solana-localnet", address: MINT_A },
+      query: { interval: "1m", commitment: "finalized", from: minute - 60, to: minute } }]);
+
+    // The widest precision and ratio stay exact.
+    const long = "9".repeat(128);
+    const wide = readPortfolioCandleClose(port((asset, query) => attested(asset, query,
+      [candle(query.from, { priceRatios: { close: { numerator: long, denominator: long } } })])).source,
+    { ...request, decimals: 255 }, minute);
+    assert.equal(wide?.price.numerator, BigInt(long) * 10n ** 255n);
+    assert.equal(wide?.price.denominator, BigInt(long));
+  });
+
+  test("each interval reads exactly its own bucket", () => {
+    const sizes = { "1s": 1, "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400 } as const;
+    for (const [interval, size] of Object.entries(sizes)) {
+      const closedAt = size * 2;
+      const { source, calls } = port();
+      const reading = readPortfolioCandleClose(source,
+        { ...request, interval: interval as PortfolioCandleRequest["interval"], closedAt }, closedAt);
+      assert.equal(reading?.close.source, "market-candles-finalized:" + interval);
+      assert.deepEqual(calls, [{ asset: { chain: "solana-localnet", address: MINT_A },
+        query: { interval, commitment: "finalized", from: size, to: closedAt } }]);
+    }
+  });
+
+  test("an invalid request is refused before any read", () => {
+    const { source, calls } = port();
+    const changes: Record<string, unknown>[] = [
+      { synthetic: false }, { chain: "solana-mainnet" }, { mint: "not-a-mint" }, { mint: "" }, { mint: 7 },
+      { quoteMint: "unknown" }, { quoteMint: MINT_A },
+      ...[-1, 256, 1.5, Number.NaN, Infinity, "6", undefined].map(decimals => ({ decimals })),
+      ...[-1, 256, 1.5, Number.NaN, Infinity, "unknown"].map(quoteDecimals => ({ quoteDecimals })),
+      // An array or object that reads as a key is not an interval.
+      ...["2m", "", "toString", "__proto__", 60, undefined, ["1m"], { toString: () => "1m" }]
+        .map(interval => ({ interval })),
+      // Empty, negative, unaligned, non-finite, inverted and out-of-range windows.
+      ...[0, -60, 30, minute + 1, minute + 0.5, Number.NaN, Infinity, -Infinity, String(minute), minute + 60]
+        .map(closedAt => ({ closedAt })),
+    ];
+    const invalid = (run: () => unknown) => refused(run, /Invalid portfolio candle close/);
+    for (const change of changes) {
+      invalid(() => readPortfolioCandleClose(source, { ...request, ...change } as PortfolioCandleRequest, minute));
+    }
+    for (const missing of [null, undefined, "1m"]) {
+      invalid(() => readPortfolioCandleClose(source, missing as unknown as PortfolioCandleRequest, minute));
+    }
+    for (const watermark of [Number.NaN, Infinity, -Infinity, -1, 0, minute - 1, minute + 0.5, String(minute)]) {
+      invalid(() => readPortfolioCandleClose(source, request, watermark as number));
+    }
+    for (const absent of [null, undefined, {}, { candles: [] }]) {
+      invalid(() => readPortfolioCandleClose(absent as unknown as PortfolioCandleSource, request, minute));
+    }
+    assert.equal(calls.length, 0);
+  });
+
+  test("a close past the portfolio time ceiling is refused", () => {
+    const { source, calls } = port();
+    // 253402041599 is the ceiling, so these are the minute closes on either side.
+    const last = 253402041540;
+    assert.equal(readPortfolioCandleClose(source, { ...request, closedAt: last }, Number.MAX_SAFE_INTEGER)?.close.closedAt,
+      last);
+    refused(() => readPortfolioCandleClose(source, { ...request, closedAt: last + 60 }, Number.MAX_SAFE_INTEGER),
+      /Invalid portfolio candle close/);
+    assert.equal(calls.length, 1);
+  });
+
+  test("a missing or unbound source result attests nothing", () => {
+    const answers: ((asset: SourceAsset, query: SourceQuery) => unknown)[] = [
+      () => null,
+      () => undefined,
+      () => ({}),
+      (asset, query) => ({ ...attested(asset, query), synthetic: false }),
+      (asset, query) => ({ ...attested(asset, query), stats: undefined }),
+      (asset, query) => ({ ...attested(asset, query), stats: { to: query.to } }),
+      (asset, query) => attested({ ...asset, chain: "solana-devnet" }, query),
+      (asset, query) => attested({ ...asset, address: MINT_B }, query),
+      (asset, query) => attested(asset, { ...query, to: query.to + 60 }),
+      (asset, query) => ({ ...attested(asset, query), candles: undefined }),
+      (asset, query) => ({ ...attested(asset, query), candles: { length: 1, 0: candle(query.from) } }),
+      (asset, query) => attested(asset, query, []),
+      (asset, query) => attested(asset, query, [candle(query.from), candle(query.from)]),
+      (asset, query) => attested(asset, query, [null as unknown as SourceCandle]),
+      (asset, query) => attested(asset, query, [candle(query.from - 60)]),
+      (asset, query) => attested(asset, query, [candle(query.from, { finality: "confirmed" })]),
+      (asset, query) => attested(asset, query, [candle(query.from, { status: "partial" })]),
+    ];
+    for (const [at, answer] of answers.entries()) {
+      const { source, calls } = port(answer);
+      assert.equal(readPortfolioCandleClose(source, request, minute), null, "answer " + at);
+      assert.equal(calls.length, 1);
+    }
+    const failing = port(() => { throw new RangeError("synthetic candle port failure"); });
+    assert.throws(() => readPortfolioCandleClose(failing.source, request, minute), RangeError);
+  });
+
+  test("an unusable ratio or ordering is an explicit unknown price", () => {
+    const ratio = (numerator: unknown, denominator: unknown) => ({ priceRatios: { close: { numerator, denominator } } });
+    const unusable = ["0", "-1", "1.5", "1e3", "NaN", "Infinity", "", " 5", "05", "9".repeat(129), 5, 1.5, 5n, null,
+      undefined];
+    const changes: Record<string, unknown>[] = [
+      { priceRatios: undefined }, { priceRatios: null }, { priceRatios: {} }, { priceRatios: { close: null } },
+      ...unusable.flatMap(value => [ratio(value, "7"), ratio("5", value)]),
+      // Only an explicit false attests that the close is ordered.
+      ...[true, undefined, null, 0, "false"].map(orderingUncertain => ({ orderingUncertain })),
+      { priceStatus: "unknown" }, { quoteMint: OTHER_QUOTE }, { quoteMint: null },
+      { status: "no-observations", finality: "unknown" },
+    ];
+    for (const change of changes) {
+      const reading = readPortfolioCandleClose(port((asset, query) =>
+        attested(asset, query, [candle(query.from, change)])).source, request, minute);
+      assert.equal(reading?.close.closedAt, minute);
+      assert.deepEqual([reading?.price.numerator, reading?.price.denominator, reading?.price.decimals],
+        ["unknown", "unknown", 6]);
+    }
+    const unscaled = readPortfolioCandleClose(port().source, { ...request, decimals: "unknown" }, minute);
+    assert.deepEqual([unscaled?.price.numerator, unscaled?.price.decimals], ["unknown", "unknown"]);
+  });
+
+  test("request fields are read once before the source sees them", () => {
+    let intervalReads = 0;
+    let closeReads = 0;
+    const shifting = { ...request,
+      get interval() { return ++intervalReads > 1 ? "1d" as const : "1m" as const; },
+      get closedAt() { return ++closeReads > 1 ? minute + 60 : minute; },
+    };
+    const { source, calls } = port();
+    const reading = readPortfolioCandleClose(source, shifting, minute);
+    // Read twice, this request would emit a close past the watermark.
+    assert.deepEqual([reading?.close.closedAt, reading?.close.source, intervalReads, closeReads],
+      [minute, "market-candles-finalized:1m", 1, 1]);
+    assert.deepEqual(calls, [{ asset: { chain: "solana-localnet", address: MINT_A },
+      query: { interval: "1m", commitment: "finalized", from: minute - 60, to: minute } }]);
+  });
+
+  test("direct imports of both read models stay offline", () => {
+    const imports = (name: string) => {
+      const built = readFileSync(new URL("../src/" + name + ".js", import.meta.url), "utf8");
+      assert.doesNotMatch(built, /\bimport\(|\bfetch\(|\brequire\(/);
+      // Named, re-exported and side-effect imports, on one line or several.
+      return [...built.matchAll(/^(?:import|export)\b(?:[^;"]*?\bfrom)?\s*"([^"]+)"/gm)].map(match => match[1]).sort();
+    };
+    assert.deepEqual(imports("wallet-stats"), ["./store.js", "node:util"]);
+    assert.deepEqual(imports("portfolio-candles"), ["./store.js", "@bark/compliance"]);
   });
 });
