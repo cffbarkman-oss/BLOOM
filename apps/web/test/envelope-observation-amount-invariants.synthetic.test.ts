@@ -40,7 +40,7 @@ test("amountText keeps zero, sub-unit and huge decimals digit for digit", () => 
   ] as const) assert.equal(shown(decimal, decimals), decimal + " fixture:ORC");
 });
 
-test("amountText never shows a negative, exponent, non-finite or loosely written decimal", () => {
+test("amountText never shows a negative, exponent, non-finite or loose decimal", () => {
   for (const decimal of ["-0", "-1", "-0.5", "+1", "1e9", "1E-9", "NaN", "Infinity", "-Infinity", "0x10", "00", "01.5",
     ".5", "5.", "1.2.3", "1,000", "1_000", " 1", "1 ", "1\n", "", ".", "\u0661", "1n"]) {
     assert.equal(shown(decimal), UNKNOWN_AMOUNT, JSON.stringify(decimal));
@@ -71,7 +71,7 @@ test("amountText needs a named asset and keeps pending and unknown apart from ze
   // Current behaviour: an empty pending item still reads as pending, with nothing named.
   assert.equal(amountText({status: "frontier-pending", item: ""}), "Frontier pending · ");
   assert.equal(amountText({status: "unknown"}), UNKNOWN_AMOUNT);
-  // A value attached to any status other than observed must not leak into the text.
+  // Only an observed status may show its value.
   for (const status of ["unknown", "unavailable", "", undefined]) {
     assert.equal(amountText({status, decimal: "5", decimals: 0, asset: "fixture:ORC"} as unknown as DisplayAmount), UNKNOWN_AMOUNT);
   }
@@ -89,7 +89,7 @@ test("amountText output for arbitrary text is either the exact input or the unkn
   }), {seed: 20261223, numRuns: 2000});
 });
 
-test("fixtureId binds path and query, in order, and ignores origin and hash", () => {
+test("fixtureId binds the ordered path and query, ignoring origin and hash", () => {
   assert.equal(fixtureId(base), "r2.synthetic/market/search?q=fin&limit=2");
   assert.equal(fixtureId(new URL("http://127.0.0.1")), "r2.synthetic/");
   for (const other of ["/market/search?limit=2&q=fin", "/market/search?q=fin", "/market/search/?q=fin&limit=2", "/market/Search?q=fin&limit=2"]) {
@@ -111,7 +111,7 @@ test("fixtureEnvelope hashes the exact JSON it carries and writes bigint as a de
   assert.deepEqual(envelope.data, data, "the envelope holds a copy");
   // Pinned digest of the two bytes "{}", so the hash cannot change together with the helper above.
   assert.equal((await fixtureEnvelope(base, "test", {})).contentHash, "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a");
-  // Current behaviour: JSON turns a non-finite number into null before hashing, without an error.
+  // Current behaviour: JSON silently turns a non-finite number into null before hashing.
   assert.deepEqual((await fixtureEnvelope(base, "test", {price: Number.NaN})).data, {price: null});
   await assert.rejects(fixtureEnvelope(base, "test", undefined), {name: "SyntaxError"});
 });
@@ -123,7 +123,9 @@ test("a wrapped payload unwraps to the same data for every profile and JSON valu
     const response = await unwrapFixture(reply(envelope), base, body => { observed.push(body); });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("x-bark-synthetic"), "true");
-    assert.equal(await response.text(), JSON.stringify(envelope.data));
+    // Compared with the inputs, not with the envelope, so a wrapper that rewrites them cannot pass.
+    assert.equal(envelope.profile, profile);
+    assert.equal(await response.text(), JSON.stringify(value));
     assert.deepEqual(observed, [JSON.parse(JSON.stringify(envelope))]);
   }), {seed: 20261223, numRuns: 200});
 });
@@ -172,7 +174,7 @@ test("the content hash detects changes but does not authenticate the sender", as
   assert.deepEqual(await (await unwrapFixture(reply(rehashed), base)).json(), data);
 });
 
-test("unwrapFixture hands back a failed response untouched and keeps other success codes", async () => {
+test("unwrapFixture returns a failed response untouched and keeps other success codes", async () => {
   for (const status of [400, 404, 500, 503]) {
     const failed = reply({error: "synthetic"}, {}, status);
     const result = await unwrapFixture(failed, base, () => assert.fail("a failed read is not an observation"));
@@ -187,7 +189,7 @@ test("unwrapFixture hands back a failed response untouched and keeps other succe
 
 test("observationAge counts whole seconds back from the frozen review clock", () => {
   for (const age of [0, 1, WINDOW - 1, WINDOW, WINDOW + 1, DAY, REVIEW]) assert.equal(observationAge(seen(age)), age);
-  // Current behaviour: age alone does not validate. Only observationState refuses these readings.
+  // Current behaviour: age alone does not validate; observationState refuses these.
   assert.equal(observationAge(seen(-1)), -1);
   assert.ok(Number.isNaN(observationAge({...seen(0), observedAt: Number.NaN})));
 });
@@ -197,9 +199,9 @@ test("observationState turns stale one second past the window and stays stale", 
     [WINDOW + 1, "stale"], [DAY, "stale"], [REVIEW, "stale"]] as const) {
     assert.equal(observationState(seen(age)), state, String(age));
   }
-  const states = Array.from({length: 2 * WINDOW + 1}, (_, age) => observationState(seen(age)));
-  assert.equal(states.indexOf("stale"), WINDOW + 1);
-  assert.equal(states.lastIndexOf("archive"), WINDOW);
+  for (let age = 0; age <= 2 * WINDOW; age++) {
+    assert.equal(observationState(seen(age)), age <= WINDOW ? "archive" : "stale", String(age));
+  }
 });
 
 test("observationState calls incomplete coverage partial, and stale takes precedence", () => {
@@ -277,7 +279,7 @@ test("titles name every release page once, with trimmed and distinct text", () =
     assert.ok(typeof title === "string" && title.length > 0 && title === title.trim(), page);
   }
   assert.equal(new Set(entries.map(([, title]) => title)).size, entries.length);
-  // The second release's titles come through the spread unchanged; no first-release page overrides one.
+  // No first-release page overrides a second-release title.
   for (const [page, title] of Object.entries(releaseTwoTitles)) assert.equal(titles[page as keyof typeof titles], title);
   assert.equal(entries.length - Object.keys(releaseTwoTitles).length, 11);
   assert.equal(titles.review, "Quote review");
