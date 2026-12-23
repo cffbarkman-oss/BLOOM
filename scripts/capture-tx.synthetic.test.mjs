@@ -2,12 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encodeBase58 } from "../packages/solana/dist/src/base58.js";
-import { captureTransaction, runCapture } from "./capture-tx.mjs";
+import { captureTransaction, captureTransactionEvidence, endpointFor, observationStatus, runCapture } from "./capture-tx.mjs";
 import { fixtureDigest, isAddress, isSignature, sha256, validateRecordedFixture, recordedFixtureFilename } from "./check-recorded-fixtures.mjs";
 
 // All RPC replies, addresses, and signature-prefix bytes here are invented. No transaction
@@ -485,6 +485,9 @@ test("v0 balance indices resolve using the full parsed account key order includi
   for (const view of Object.values(pair)) {
     view.version = 0;
     view.meta.postTokenBalances[0].accountIndex = 5;
+    // Keys loaded from a table have lamport balances too.
+    view.meta.preBalances.push(6);
+    view.meta.postBalances.push(6);
   }
   const fixture = await capture(stub(pair).fetchImpl);
   assert.equal(fixture.postTokenBalances[0].tokenAccount, loadedTokenAccount);
@@ -697,4 +700,388 @@ test("a v1 or unknown-format response is refused by name before a second read, n
     assert.equal(calls.length, 1, "refused on the first view, without the base64 read");
     assert.equal(calls[0].body.params[1].maxSupportedTransactionVersion, 1);
   }
+});
+
+// Kept here: audit documents cite line numbers above.
+import { inspect } from "node:util";
+
+const credential = "invented-credential-marker";
+const recordedName = primary + "-" + signature.slice(0, 12) + ".recorded.json";
+
+/** Expect one fixed message, and no trace of a credential anywhere on the error. */
+function refusal(message) {
+  return error => {
+    assert.ok(error instanceof Error);
+    assert.equal(error.message, message);
+    assert.equal(error.cause, undefined);
+    assert.ok(!inspect(error, { depth: Infinity, showHidden: true }).includes(credential));
+    return true;
+  };
+}
+/** A transport that must never be reached. */
+function sealed() {
+  const seen = { calls: 0 };
+  seen.fetchImpl = async () => { seen.calls++; throw new Error("unexpected transport"); };
+  return seen;
+}
+const evidence = (fetchImpl, overrides = {}) =>
+  captureTransactionEvidence({ cluster, signature, programId: primary }, opts(fetchImpl, overrides));
+/** Apply one change to both views, so only a check inside a view can catch it. */
+function bothViews(change) {
+  const pair = responses();
+  for (const view of Object.values(pair)) change(view);
+  return pair;
+}
+
+test("endpointFor accepts only the two pinned roots and never echoes a refused URL", () => {
+  assert.equal(endpointFor("devnet", env).href, rpcUrl);
+  assert.equal(endpointFor("devnet", { ...env, BARK_RPC_URL: rpcUrl.slice(0, -1) }).href, rpcUrl);
+
+  const query = "?" + ["api", "key"].join("-") + "=" + credential;
+  const refused = [
+    rpcUrl + query,
+    rpcUrl + "#" + credential,
+    rpcUrl + credential,
+    rpcUrl + credential + "/..",
+    "https://" + credential + "@" + sdkHost + "/",
+    "https://user:" + credential + "@" + sdkHost + "/",
+    "https://" + sdkHost + "@" + credential + ".example.invalid/",
+    "https://" + sdkHost + "." + credential + ".example.invalid/",
+    ...["http", "ws", "wss", "ftp", "file", "data", "javascript"].map(scheme => scheme + "://" + sdkHost + "/" + query),
+    "//" + sdkHost + "/" + query,
+    "https://[" + credential,
+    "https://%" + credential,
+    credential,
+    "https://" + sdkHost.toUpperCase() + "/",
+    "https://" + sdkHost + "./",
+    "https://" + sdkHost + ":443/",
+    rpcUrl + "/",
+    " " + rpcUrl,
+    rpcUrl + "\n",
+    rpcUrl.replace("//", "\\\\"),
+    "", undefined, null, 5, [rpcUrl], new URL(rpcUrl), { toString: () => rpcUrl },
+  ];
+  const message = "Set BARK_RPC_URL to the official public HTTPS cluster root without credentials";
+  for (const value of refused) {
+    assert.throws(() => endpointFor("devnet", { ...env, BARK_RPC_URL: value }), refusal(message));
+  }
+});
+
+test("endpointFor refuses unknown clusters and a missing environment with fixed messages", () => {
+  for (const name of ["testnet", "localnet", "mainnet", "Devnet", "devnet ", "", "__proto__", credential, undefined, null, 1, ["devnet"]]) {
+    assert.throws(() => endpointFor(name, { ...env, BARK_MAINNET_READ: "1" }),
+      refusal("Declare devnet or mainnet-beta as the cluster"));
+  }
+  for (const missing of [undefined, null, credential, []]) {
+    assert.throws(() => endpointFor("devnet", missing),
+      refusal("Set BARK_CAPTURE_ENABLED=1 to enable public transaction capture"));
+  }
+  // Each cluster is bound to its own host.
+  const mainnetRoot = "https://api.mainnet-beta.solana.com/";
+  for (const [name, root] of [["devnet", mainnetRoot], ["mainnet-beta", rpcUrl]]) {
+    assert.throws(() => endpointFor(name, { ...env, BARK_RPC_URL: root, BARK_MAINNET_READ: "1" }), /official public HTTPS/);
+  }
+});
+
+test("the command line refuses a credential URL without printing it", t => {
+  const out = fixturePath(tempDir(t));
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL("./capture-tx.mjs", import.meta.url)), ...args(out)], {
+    encoding: "utf8",
+    env: { BARK_CAPTURE_ENABLED: "1", BARK_RPC_URL: "https://" + credential + ".example.invalid/" + credential },
+  });
+  assert.equal(run.status, 1);
+  assert.equal(run.stdout, "");
+  assert.equal(run.stderr, "Set BARK_RPC_URL to the official public HTTPS cluster root without credentials\n");
+  assert.equal(existsSync(out), false);
+});
+
+test("both capture functions refuse a malformed signature before any request", async () => {
+  const seen = sealed();
+  const bad = [
+    encodeBase58(Buffer.alloc(63, 7)),
+    encodeBase58(Buffer.alloc(65, 7)),
+    "1" + signature,
+    signature.slice(0, -1),
+    primary,
+    ...["0", "O", "I", "l", "+", "\u0000", "\u00e9"].map(symbol => symbol + signature.slice(1)),
+    signature + "\n",
+    " " + signature,
+    "", undefined, null, 7, [signature], { toString: () => signature }, new String(signature),
+  ];
+  for (const value of bad) {
+    for (const call of [captureTransaction, captureTransactionEvidence]) {
+      await assert.rejects(() => call({ cluster, signature: value, programId: primary }, opts(seen.fetchImpl)),
+        refusal("Expected a public transaction signature"));
+    }
+  }
+  assert.equal(seen.calls, 0);
+});
+
+test("both capture functions refuse a missing or malformed request cleanly", async () => {
+  const seen = sealed();
+  for (const input of [undefined, null, credential, 5, [cluster, signature]]) {
+    await assert.rejects(() => captureTransaction(input, opts(seen.fetchImpl)),
+      refusal("Expected a cluster and a public transaction signature"));
+    await assert.rejects(() => captureTransactionEvidence(input, opts(seen.fetchImpl)),
+      refusal("Expected a public discovery program address"));
+  }
+  for (const programId of [undefined, null, "", signature, "0" + primary.slice(1), [primary]]) {
+    await assert.rejects(() => captureTransactionEvidence({ cluster, signature, programId }, opts(seen.fetchImpl)),
+      refusal("Expected a public discovery program address"));
+  }
+  assert.equal(seen.calls, 0);
+});
+
+test("a malformed JSON-RPC envelope is refused on either read", async () => {
+  const error = { code: -32000, message: credential, data: { url: rpcUrl + credential } };
+  const envelopes = [
+    () => null, () => [], () => 5, () => credential, () => ({}),
+    reply => [reply],
+    reply => ({ ...reply, jsonrpc: "1.0" }),
+    reply => ({ ...reply, jsonrpc: 2 }),
+    reply => ({ ...reply, id: String(reply.id) }),
+    reply => ({ ...reply, id: reply.id + 1 }),
+    reply => ({ ...reply, id: null }),
+    ({ id, jsonrpc }) => ({ id, jsonrpc }),
+    ({ id, jsonrpc }) => ({ id, jsonrpc, error }),
+    reply => ({ ...reply, error }),
+    reply => ({ ...reply, error: null }),
+    reply => ({ ...reply, result: null }),
+    reply => ({ ...reply, result: [reply.result] }),
+    reply => ({ ...reply, result: credential }),
+  ];
+  for (const position of [1, 2]) {
+    for (const envelope of envelopes) {
+      for (const run of [capture, evidence]) {
+        const { calls, fetchImpl } = stub();
+        await assert.rejects(() => run(async (...request) => {
+          const response = await fetchImpl(...request);
+          return calls.length === position ? Response.json(envelope(await response.json())) : response;
+        }), refusal("Public RPC returned an error, missing transaction or invalid envelope"));
+        assert.equal(calls.length, position, "no request follows a refused reply");
+      }
+    }
+  }
+});
+
+test("transport and HTTP failures keep request URLs and nested causes out of the error", async () => {
+  const cause = new Error(rpcUrl + credential);
+  const transport = "Public RPC transport or JSON failure", http = "Public RPC HTTP failure";
+  for (const [fetchImpl, message] of [
+    [async () => { throw new TypeError(credential, { cause }); }, transport],
+    [async () => { throw credential; }, transport],
+    [async () => undefined, transport],
+    [async () => ({ ok: true, json: async () => { throw cause; } }), transport],
+    [async () => new Response("{" + credential), transport],
+    [async () => new Response(credential, { status: 429, headers: { "x-provider": credential } }), http],
+    [async () => ({ ok: true, redirected: true, url: rpcUrl + credential, json: async () => ({}) }), http],
+    [async () => ({ ok: credential }), http],
+  ]) {
+    await assert.rejects(() => capture(fetchImpl), refusal(message));
+    await assert.rejects(() => evidence(fetchImpl), refusal(message));
+  }
+});
+
+test("a malformed first view is refused before the second read", async () => {
+  const slot = "RPC slot is absent or not a safe nonnegative integer";
+  const time = "RPC block time is not a safe integer";
+  const outcome = "Invalid transaction error observation";
+  const disagree = "Transaction error and status observations disagree";
+  const lamports = "Account balances do not match the account list";
+  const failure = { InstructionError: [0, "InvalidArgument"] };
+  const faults = [
+    ...[undefined, null, "123456", 1.5, -1, [1]].map(value => [view => { view.slot = value; }, slot]),
+    ...["0", 1.5, {}, true].map(value => [view => { view.blockTime = value; }, time]),
+    ...[[], credential, 1].map(value => [view => { view.meta = value; }, "Invalid transaction metadata"]),
+    ...["", false, 0, [], {}, { One: 1, Two: 2 }].map(value => [view => {
+      view.meta.err = value;
+      delete view.meta.status;
+    }, outcome]),
+    // The same view claims two different outcomes.
+    [view => { view.meta.err = failure; }, disagree],
+    [view => { view.meta.status = { Err: failure }; }, disagree],
+    [view => { delete view.meta.err; }, disagree],
+    [view => { view.meta.err = failure; view.meta.status = { Err: "AccountInUse" }; }, disagree],
+    [view => { view.meta.status = { Ok: null, Err: failure }; }, disagree],
+    [view => { view.meta.status = {}; }, disagree],
+    [view => { view.meta.status = "Ok"; }, disagree],
+    ...["preBalances", "postBalances"].flatMap(field => [
+      [view => { view.meta[field].pop(); }, lamports],
+      [view => { view.meta[field].push(0); }, lamports],
+      [view => { view.meta[field][0] = -1; }, lamports],
+      [view => { view.meta[field][0] = 0.5; }, lamports],
+      [view => { view.meta[field][0] = "1"; }, lamports],
+      [view => { view.meta[field] = {}; }, lamports],
+    ]),
+  ];
+  for (const [change, message] of faults) {
+    for (const run of [capture, evidence]) {
+      const { calls, fetchImpl } = stub(bothViews(change));
+      await assert.rejects(() => run(fetchImpl), refusal(message));
+      assert.equal(calls.length, 1);
+    }
+  }
+});
+
+test("both views must agree on fee, lamport balances and outcome", async () => {
+  const observations = "RPC encodings disagree on transaction observations";
+  for (const [change, message] of [
+    [meta => { meta.fee++; }, observations],
+    [meta => { delete meta.fee; }, observations],
+    [meta => { meta.preBalances[4]++; }, observations],
+    [meta => { meta.postBalances.pop(); }, observations],
+    [meta => { delete meta.postBalances; }, observations],
+    // Without the older status field, only the outcome check sees a dropped err.
+    [(meta, parsed) => { delete meta.err; delete meta.status; delete parsed.status; }, "RPC encodings disagree on transaction status"],
+  ]) {
+    for (const run of [capture, evidence]) {
+      const pair = responses();
+      change(pair.raw.meta, pair.parsed.meta);
+      await assert.rejects(() => run(stub(pair).fetchImpl), refusal(message));
+    }
+  }
+});
+
+test("evidence keeps succeeded, failed and unknown outcomes distinct", async () => {
+  const observed = [{ outerIndex: 0, innerIndex: null, discriminator: null }, { outerIndex: 0, innerIndex: 1, discriminator: null }];
+  const success = await evidence(stub().fetchImpl);
+  assert.equal(success.status, "succeeded");
+  assert.deepEqual(success.observations, observed);
+  assert.deepEqual(success.fixture, await capture(stub().fetchImpl));
+
+  for (const err of ["AccountInUse", { InstructionError: [0, { Custom: 6001 }] }]) {
+    const failed = await evidence(stub(bothViews(({ meta }) => { meta.err = err; meta.status = { Err: err }; })).fetchImpl);
+    assert.equal(failed.status, "failed");
+    const withoutOlderField = await evidence(stub(bothViews(({ meta }) => { meta.err = err; delete meta.status; })).fetchImpl);
+    assert.equal(withoutOlderField.status, "failed");
+  }
+
+  const unreported = await evidence(stub(bothViews(({ meta }) => { delete meta.err; delete meta.status; })).fetchImpl);
+  assert.equal(unreported.status, "unknown");
+  const unavailable = await evidence(stub(bothViews(view => { view.meta = null; })).fetchImpl);
+  assert.equal(unavailable.status, "unknown");
+  assert.equal(unavailable.fixture.preTokenBalances, null);
+  assert.deepEqual(unavailable.observations, observed.slice(0, 1));
+});
+
+test("lamport balances above the safe integer range are accepted", async () => {
+  // A devnet faucet account can hold more lamports than a double counts exactly.
+  const pair = bothViews(({ meta }) => { meta.preBalances[4] = meta.postBalances[4] = 500_000_000_000_000_000; });
+  validateRecordedFixture(await capture(stub(pair).fetchImpl));
+  // Absent balances stay unavailable: nothing is invented for them.
+  const absent = bothViews(({ meta }) => { delete meta.preBalances; meta.postBalances = null; });
+  validateRecordedFixture(await capture(stub(absent).fetchImpl));
+});
+
+test("observationStatus reads only an absent record or field as unknown", () => {
+  for (const record of [undefined, null, {}, { status: { Ok: null } }]) assert.equal(observationStatus(record), "unknown");
+  assert.equal(observationStatus({ err: null }), "succeeded");
+  for (const err of ["AccountInUse", { DuplicateInstruction: 5 }]) assert.equal(observationStatus({ err }), "failed");
+  for (const record of ["", credential, 0, true, [], [null]]) {
+    assert.throws(() => observationStatus(record), refusal("Invalid transaction outcome observation"));
+  }
+  for (const err of [undefined, "", 0, false, [], ["AccountInUse"], {}, { One: 1, Two: 2 }]) {
+    assert.throws(() => observationStatus({ err }), refusal("Invalid transaction error observation"));
+  }
+});
+
+test("capture refuses parent segments in the output path before any request", async t => {
+  const root = tempDir(t);
+  const out = fixturePath(root);
+  const outside = join(root, "outside");
+  mkdirSync(outside);
+  const seen = sealed();
+  for (const path of [
+    // Joined by hand: path.join would remove the segments under test.
+    [root, "outside", "..", cluster, recordedName].join("/"),
+    [root, cluster, "..", cluster, recordedName].join("/"),
+    [root, "missing", "..", cluster, recordedName].join("/"),
+    [root, "outside\\..\\" + cluster, cluster, recordedName].join("/"),
+    ["..", cluster, recordedName].join("/"),
+    relative(process.cwd(), out),
+  ]) {
+    assert.ok(path.includes(".."));
+    await assert.rejects(() => runCapture(args(path), opts(seen.fetchImpl)),
+      refusal("Output path must not contain parent directory segments"));
+  }
+  assert.equal(seen.calls, 0);
+  assert.deepEqual(readdirSync(join(root, cluster)), []);
+  assert.deepEqual(readdirSync(outside), []);
+  // Two dots inside a name are not a parent segment.
+  const dotted = fixturePath(join(root, "run..1"));
+  await runCapture(args(dotted), opts(stub().fetchImpl));
+  assert.deepEqual(readdirSync(join(root, "run..1", cluster)), [recordedName]);
+});
+
+test("capture refuses a missing or symlinked output directory before any request", async t => {
+  const root = tempDir(t);
+  const victim = join(root, "victim");
+  mkdirSync(join(victim, cluster), { recursive: true });
+  const direct = join(root, "direct"), file = join(root, "file");
+  mkdirSync(direct);
+  mkdirSync(file);
+  symlinkSync(join(victim, cluster), join(direct, cluster), "dir");
+  symlinkSync(victim, join(root, "ancestor"), "dir");
+  writeFileSync(join(file, cluster), "not a directory");
+  const seen = sealed();
+  for (const parent of [direct, join(root, "ancestor"), file, join(root, "missing")]) {
+    await assert.rejects(() => runCapture(args(join(parent, cluster, recordedName)), opts(seen.fetchImpl)),
+      refusal("Capture output directory must already exist without symbolic links"));
+  }
+  assert.equal(seen.calls, 0);
+  assert.deepEqual(readdirSync(join(victim, cluster)), []);
+});
+
+test("capture refuses any existing output and leaves it unchanged", async t => {
+  const root = tempDir(t);
+  const out = fixturePath(root), target = join(root, "target.synthetic.json");
+  const seen = sealed();
+  const refuse = () => assert.rejects(() => runCapture(args(out), opts(seen.fetchImpl)), refusal("Capture output already exists"));
+  symlinkSync(target, out);
+  await refuse();
+  assert.equal(existsSync(target), false, "a dangling link is not followed");
+  writeFileSync(target, "retained evidence");
+  await refuse();
+  assert.equal(readFileSync(target, "utf8"), "retained evidence");
+  rmSync(out);
+  mkdirSync(out);
+  await refuse();
+  assert.deepEqual(readdirSync(out), []);
+  assert.equal(seen.calls, 0);
+});
+
+test("an output directory swapped during the requests receives no evidence", async t => {
+  const swaps = {
+    symlink: (directory, victim) => symlinkSync(victim, directory, "dir"),
+    directory: directory => mkdirSync(directory),
+  };
+  for (const [kind, swap] of Object.entries(swaps)) {
+    const root = tempDir(t);
+    const out = fixturePath(root), directory = join(root, cluster), moved = join(root, "moved"), victim = join(root, "victim");
+    mkdirSync(victim);
+    const { calls, fetchImpl } = stub();
+    await assert.rejects(() => runCapture(args(out), opts(async (...request) => {
+      const response = await fetchImpl(...request);
+      if (calls.length === 2) {
+        renameSync(directory, moved);
+        swap(directory, victim);
+      }
+      return response;
+    })), refusal(kind === "symlink" ? "Capture output directory must already exist without symbolic links" :
+      "Capture output directory changed during capture"));
+    for (const place of [directory, moved, victim]) assert.deepEqual(readdirSync(place), [], kind + " swap");
+  }
+});
+
+test("a link planted at the output mid-capture is not followed", async t => {
+  const root = tempDir(t);
+  const out = fixturePath(root), target = join(root, "target.synthetic.json");
+  const { calls, fetchImpl } = stub();
+  await assert.rejects(() => runCapture(args(out), opts(async (...request) => {
+    const response = await fetchImpl(...request);
+    if (calls.length === 2) symlinkSync(target, out);
+    return response;
+  })), refusal("Capture output unavailable or already exists"));
+  assert.equal(existsSync(target), false);
+  assert.deepEqual(readdirSync(join(root, cluster)), [recordedName], "staging is removed");
 });

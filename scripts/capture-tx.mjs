@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { decodeBase58 } from "../packages/solana/dist/src/base58.js";
 import { isDeepStrictEqual } from "node:util";
-import { captureProfileFor, captureSourceHost, fixtureDigest, isAddress, isSignature, sha256, validateRecordedFixture, validateRecordedFixturePath } from "./check-recorded-fixtures.mjs";
+import { captureProfileFor, captureSourceHost, fixtureDigest, isAddress, isSignature, requireOrdinaryAncestors, sha256, validateRecordedFixture, validateRecordedFixturePath } from "./check-recorded-fixtures.mjs";
 
 class CaptureError extends Error {}
 function requireCapture(condition, message) {
@@ -17,7 +17,7 @@ const amountPattern = /^(?:0|[1-9][0-9]*)(?![\s\S])/u;
 const opaqueDataPattern = /^[1-9A-HJ-NP-Za-km-z]*(?![\s\S])/u;
 
 export function endpointFor(cluster, env) {
-  requireCapture(env.BARK_CAPTURE_ENABLED === "1", "Set BARK_CAPTURE_ENABLED=1 to enable public transaction capture");
+  requireCapture(isRecord(env) && env.BARK_CAPTURE_ENABLED === "1", "Set BARK_CAPTURE_ENABLED=1 to enable public transaction capture");
   requireCapture(cluster === "devnet" || cluster === "mainnet-beta", "Declare devnet or mainnet-beta as the cluster");
   requireCapture(cluster !== "mainnet-beta" || env.BARK_MAINNET_READ === "1",
     "Mainnet-beta public reads require BARK_MAINNET_READ=1");
@@ -75,16 +75,35 @@ function metadata(result) {
   requireCapture(meta === null || isRecord(meta), "Invalid transaction metadata");
   return meta;
 }
+// A view states its outcome twice, in `err` and in the older `status`.
+// A view that contradicts itself is evidence of neither outcome.
+function outcomeOf(meta) {
+  const outcome = observationStatus(meta), status = meta?.status ?? null;
+  requireCapture(status === null || isDeepStrictEqual(status, meta.err === null ? { Ok: null } : { Err: meta.err }),
+    "Transaction error and status observations disagree");
+  return outcome;
+}
+// The runtime records one lamport balance per account key, including loaded ones, in order.
+// Balances are not retained, and may exceed the safe integer range, so only shape is checked.
+function requireAccountBalances(meta, accounts) {
+  for (const field of ["preBalances", "postBalances"]) {
+    const balances = meta?.[field] ?? null;
+    requireCapture(balances === null || (Array.isArray(balances) && balances.length === accounts.length &&
+      balances.every(amount => Number.isInteger(amount) && amount >= 0)), "Account balances do not match the account list");
+  }
+}
 
 function requireMatchingObservations(parsed, raw) {
   requireCapture(slotOf(parsed) === slotOf(raw) && blockTimeOf(parsed) === blockTimeOf(raw) &&
     versionOf(parsed) === versionOf(raw), "RPC encodings disagree on transaction context");
   const parsedMeta = metadata(parsed), rawMeta = metadata(raw);
   requireCapture((parsedMeta === null) === (rawMeta === null), "RPC encodings disagree on metadata availability");
-  for (const field of ["err", "status", "preTokenBalances", "postTokenBalances", "logMessages"]) {
+  for (const field of ["err", "status", "fee", "preBalances", "postBalances", "preTokenBalances", "postTokenBalances", "logMessages"]) {
     requireCapture(isDeepStrictEqual(parsedMeta?.[field] ?? null, rawMeta?.[field] ?? null),
       "RPC encodings disagree on transaction observations");
   }
+  // The loop above reads an absent field as null; an unknown outcome is not a success.
+  requireCapture(outcomeOf(parsedMeta) === outcomeOf(rawMeta), "RPC encodings disagree on transaction status");
 }
 
 function requireMatchingInner(projected, rawGroups, accounts) {
@@ -234,9 +253,12 @@ async function captureObservation({ cluster, signature, programId }, {
     requireCapture(isRecord(tx) && Array.isArray(tx.signatures) && tx.signatures[0] === signature &&
       tx.signatures.every(isSignature) && isRecord(tx.message), "Invalid parsed transaction or signature mismatch");
 
+    // A malformed first view is refused without a second read.
+    const slot = slotOf(parsed), blockTime = blockTimeOf(parsed);
+    const meta = metadata(parsed), status = outcomeOf(meta);
     const accounts = projectAccounts(tx.message);
+    requireAccountBalances(meta, accounts);
     const outerInstructions = projectOuter(tx.message);
-    const meta = metadata(parsed);
     const innerInstructions = projectInner(meta?.innerInstructions, outerInstructions.length);
     const preTokenBalances = projectBalances(meta?.preTokenBalances, accounts);
     const postTokenBalances = projectBalances(meta?.postTokenBalances, accounts);
@@ -264,8 +286,8 @@ async function captureObservation({ cluster, signature, programId }, {
       cluster,
       captureProfile: captureProfileFor(cluster),
       signature,
-      slot: slotOf(parsed),
-      blockTime: blockTimeOf(parsed),
+      slot,
+      blockTime,
       programId: programIds[0],
       programIds,
       preTokenBalances,
@@ -310,8 +332,6 @@ async function captureObservation({ cluster, signature, programId }, {
     for (const group of meta?.innerInstructions ?? []) {
       group.instructions.forEach((row, index) => observe(row, group.index, index));
     }
-    const status = observationStatus(meta);
-    requireCapture(status === observationStatus(metadata(raw)), "RPC encodings disagree on transaction status");
     return { fixture, observations, status };
   } catch (error) {
     if (error instanceof CaptureError) throw error;
@@ -321,21 +341,25 @@ async function captureObservation({ cluster, signature, programId }, {
 
 // Unknown metadata is distinct from an explicit successful or failed outcome.
 export function observationStatus(record) {
-  if (record == null || !Object.hasOwn(record, "err")) return "unknown";
+  if (record == null) return "unknown";
+  requireCapture(isRecord(record), "Invalid transaction outcome observation");
+  if (!Object.hasOwn(record, "err")) return "unknown";
   if (record.err === null) return "succeeded";
-  requireCapture((typeof record.err === "string" && record.err.length > 0) || isRecord(record.err),
-    "Invalid transaction error observation");
+  // A TransactionError is a variant name, or an object with exactly one variant key.
+  requireCapture((typeof record.err === "string" && record.err.length > 0) ||
+    (isRecord(record.err) && Object.keys(record.err).length === 1), "Invalid transaction error observation");
   return "failed";
 }
 
 // Preserve the version-2 single-signature API; current admission requires explicit capture profile.
 export async function captureTransaction(input, options) {
+  requireCapture(isRecord(input), "Expected a cluster and a public transaction signature");
   const { fixture } = await captureObservation({ cluster: input.cluster, signature: input.signature }, options);
   return fixture;
 }
 
 export async function captureTransactionEvidence(input, options) {
-  requireCapture(isAddress(input.programId), "Expected a public discovery program address");
+  requireCapture(isRecord(input) && isAddress(input.programId), "Expected a public discovery program address");
   return captureObservation(input, options);
 }
 
@@ -351,6 +375,8 @@ function parseArgs(args) {
   const cluster = opts.get("--cluster"), signature = opts.get("--signature"), out = opts.get("--out");
   requireCapture(captureSourceHost(cluster) !== null && isSignature(signature),
     "Expected a public transaction signature and supported cluster");
+  // Read the raw argument: resolving it first would hide the traversal.
+  requireCapture(!out.split(/[\\/]/u).includes(".."), "Output path must not contain parent directory segments");
   const name = basename(out), suffix = "-" + signature.slice(0, 12) + ".recorded.json";
   requireCapture(out.endsWith(suffix) && name.endsWith(suffix) &&
     isAddress(name.slice(0, -suffix.length)) && basename(dirname(resolve(out))) === cluster,
@@ -358,8 +384,21 @@ function parseArgs(args) {
   return { cluster, signature, out };
 }
 
+// The offline gate applies the same rule: no ancestor may be a symlink.
+// The returned identity reveals a directory swapped while RPC requests are in flight.
+async function outputDirectory(out) {
+  try {
+    requireOrdinaryAncestors(out);
+    const { dev, ino } = await lstat(dirname(resolve(out)), { bigint: true });
+    return dev + ":" + ino;
+  } catch {
+    throw new CaptureError("Capture output directory must already exist without symbolic links");
+  }
+}
+
 export async function runCapture(args, opts = {}) {
   const { cluster, signature, out } = parseArgs(args);
+  const directory = await outputDirectory(out);
   // Fail before making requests if the output already exists. Exclusive creation
   // also prevents overwriting a file/symlink added while the RPC requests are in flight.
   try {
@@ -378,10 +417,14 @@ export async function runCapture(args, opts = {}) {
   let staging;
   try {
     staging = await mkdtemp(join(dirname(resolve(out)), ".bark-capture-"));
+    // Checked after staging exists: a later swap leaves the staged path unresolvable,
+    // so nothing is published through a replaced directory.
+    requireCapture(await outputDirectory(out) === directory, "Capture output directory changed during capture");
     const staged = join(staging, basename(out));
     await writeFile(staged, JSON.stringify(fixture, null, 2) + "\n", { flag: "wx", mode: 0o600 });
     await link(staged, out);
-  } catch {
+  } catch (error) {
+    if (error instanceof CaptureError) throw error;
     throw new CaptureError("Capture output unavailable or already exists");
   } finally {
     if (staging !== undefined) {
