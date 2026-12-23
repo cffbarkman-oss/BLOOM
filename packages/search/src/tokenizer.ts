@@ -128,7 +128,7 @@ export function foldText(value: string): string {
       folded += FULL_FOLDS.get(char) ?? char.toLowerCase();
     }
   }
-  return folded.normalize("NFKC");
+  return bounded(folded.normalize("NFKC"));
 }
 
 function words(value: string): string[] {
@@ -164,5 +164,15 @@ export function confusableSkeleton(value: string): string {
     if (/\p{Default_Ignorable_Code_Point}/u.test(char)) continue;
     mapped += SKELETON_FOLDS.get(char) ?? char;
   }
-  return words(mapped.normalize("NFC")).join(" ");
+  return bounded(words(mapped.normalize("NFC")).join(" "));
+}
+
+/** The input bound alone does not bound the output: NFKC can turn one code unit
+ * into 18 (U+FDFA). A skeleton can also turn one unit into two (U+1F50). Refuse the
+ * text rather than truncate it, since truncation could make two distinct names
+ * compare as equal.
+ */
+function bounded(result: string): string {
+  if (result.length > MAX_TEXT_LENGTH) throw new RangeError("invalid search text");
+  return result;
 }

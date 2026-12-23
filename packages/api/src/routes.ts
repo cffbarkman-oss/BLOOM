@@ -652,6 +652,7 @@ export const ROUTES: RouteDef[] = [
   ...WATCHLIST_ROUTES,
   ...HELP_CONTENT_ROUTES,
 ];
+assertDistinctTemplates(ROUTES);
 
 export interface RouteMatch {
   route: RouteDef;
@@ -662,6 +663,22 @@ export interface RouteMatch {
 
 function segments(path: string): string[] {
   return path.split("/").filter((s) => s.length > 0);
+}
+
+/**
+ * Refuses two templates of one method that answer the same requests. `matchRoute` ignores parameter
+ * names and empty segments, so one of such a pair could never be served, although each would have a
+ * rate-limit key of its own. Throws on the first pair; the whole table is checked when it loads.
+ */
+export function assertDistinctTemplates(routes: ReadonlyArray<Pick<RouteDef, "method" | "path">>): void {
+  const shapes = routes.map(({ method, path }) =>
+    method + " /" + segments(path).map((part) => part.startsWith(":") ? ":" : part).join("/"));
+  shapes.forEach((shape, at) => {
+    const first = shapes.indexOf(shape);
+    if (first === at) return;
+    throw new Error("Route templates match the same requests: " +
+      routes[first]!.method + " " + routes[first]!.path + " and " + routes[at]!.method + " " + routes[at]!.path);
+  });
 }
 
 /** Number of literal segments in a pattern; higher wins. */

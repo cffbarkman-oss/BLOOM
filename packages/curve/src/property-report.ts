@@ -1,0 +1,328 @@
+/**
+ * Development-only Configuration A property report. Never import this module in a trading path.
+ *
+ * `summarizeCurveProperties` runs one fixed sequence of checks on each synthetic case and keeps
+ * every outcome, with exact witnesses, instead of stopping at the first failure:
+ *
+ * 1. `configuration`: `parseConfigurationA` accepts the raw planning record.
+ * 2. `allocation`: the unit-resolved params carry that record's whole-token allocation, at exactly
+ *    10^tokenDecimals base units per whole token.
+ * 3. `price-order`, `antisymmetry` and `transitivity`: the comparator (`compareRationals` unless
+ *    another is under test) puts the opening price, the exact mean price and the terminal price in
+ *    strict order, and every answer it gives on them agrees with the exact cross-products.
+ * 4. `harness`: `runCurveProperties` passes for the engine.
+ *
+ * A refused record leaves every later check `not-run`, and only an all-pass case passes, so missing,
+ * refused or pending evidence never reads as a pass. Nothing here solves a curve, rounds, converts a
+ * quote asset or composes a fee. A pass is evidence about one synthetic engine and one case list only;
+ * it is not an economic, provider or real-funds approval.
+ */
+import { isFrontierPending } from "@bark/frontier";
+import { parseConfigurationA } from "./config.js";
+import type { ConfigurationA } from "./config.js";
+import { compareRationals, runCurveProperties } from "./harness.js";
+import type { CurveEngineUnderTest } from "./harness.js";
+import type { CurveParams, ExactRational } from "./types.js";
+
+/** One synthetic case: a raw planning record and the unit-resolved parameters derived from it. */
+export interface CurvePropertyCase {
+  /** Unique, non-empty label. The report keeps input order. */
+  readonly id: string;
+  /** Raw Configuration A record (whole tokens), checked by `parseConfigurationA`. */
+  readonly configuration: unknown;
+  /** Base-unit parameters that the caller resolved from that record. Checked here, never derived. */
+  readonly params: CurveParams;
+}
+
+export type CurveCheckName =
+  | "configuration" | "allocation" | "price-order" | "antisymmetry" | "transitivity" | "harness";
+
+/** `frontier-pending` means the engine is unimplemented: unavailable evidence, never a pass. */
+export type CurveCheckStatus = "pass" | "fail" | "frontier-pending" | "not-run";
+
+/**
+ * Whole tokens from the record against base units from the params. The field binds exactly
+ * when baseUnits = wholeTokens × scale, with scale = 10^tokenDecimals.
+ */
+export interface AllocationWitness {
+  readonly kind: "allocation";
+  readonly field: "maxSupply" | "teamTokens" | "netPoolTokens" | "saleInventory";
+  readonly wholeTokens: number;
+  readonly scale: bigint;
+  /**
+   * For saleInventory this is the params sale plus its pool-token deductions
+   * (grossPoolTokens − netPoolTokens): Configuration A takes deductions from the sale,
+   * never from fixed supply, team tokens or the net pool.
+   */
+  readonly baseUnits: bigint;
+}
+
+/** The ordered price points; `mean` is (opening + terminal) / 2, kept unreduced. */
+export type PricePoint = "opening" | "mean" | "terminal";
+
+export interface RationalWitness {
+  readonly kind: "rational";
+  readonly point: PricePoint;
+  readonly numerator: bigint;
+  readonly denominator: bigint;
+}
+
+/** An exact order on valid rationals; `compareRationals` unless another comparator is under test. */
+export type RationalComparator = (left: ExactRational, right: ExactRational) => -1 | 0 | 1;
+
+/** One comparator answer, compare(left, right), beside its exact cross-products. */
+export interface ComparisonWitness {
+  readonly kind: "comparison";
+  readonly left: PricePoint;
+  readonly right: PricePoint;
+  readonly order: -1 | 0 | 1;
+  /** left.numerator × right.denominator */
+  readonly leftProduct: bigint;
+  /** right.numerator × left.denominator */
+  readonly rightProduct: bigint;
+}
+
+export type CurveWitness = AllocationWitness | RationalWitness | ComparisonWitness;
+
+export interface CurveCheck {
+  readonly name: CurveCheckName;
+  readonly status: CurveCheckStatus;
+  /** Empty on pass; otherwise the refusal, violation or pending site. */
+  readonly detail: string;
+  readonly witnesses: readonly CurveWitness[];
+}
+
+export interface CurveCaseReport {
+  readonly id: string;
+  readonly verdict: "pass" | "fail";
+  /** Always the six checks, in the order of `CurveCheckName`. */
+  readonly checks: readonly CurveCheck[];
+}
+
+export interface CurvePropertyReport {
+  /** `pass` only for a nonempty case list in which every check of every single case passed. */
+  readonly verdict: "pass" | "fail";
+  readonly cases: readonly CurveCaseReport[];
+  /** Number of checks with each status, over all cases. */
+  readonly counts: Readonly<Record<CurveCheckStatus, number>>;
+}
+
+const afterConfiguration = ["allocation", "price-order", "antisymmetry", "transitivity", "harness"] as const;
+/** SPL mints store their decimals in one byte (u8); this also bounds the scale loop below. */
+const maxTokenDecimals = 255;
+
+function result(name: CurveCheckName, status: CurveCheckStatus, detail: string,
+  witnesses: readonly CurveWitness[] = []): CurveCheck {
+  return Object.freeze({ name, status, detail, witnesses: Object.freeze(witnesses.map(w => Object.freeze(w))) });
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.name + ": " + error.message
+    : typeof error === "string" ? error : "a non-Error value was thrown";
+}
+
+/**
+ * Read a rational's fields once, so that the comparator, the harness and the witnesses all see the
+ * same values, even behind getters. A non-object stays as it is, for `compareRationals` to refuse.
+ */
+function rationalSnapshot(value: unknown): unknown {
+  if (value === null || typeof value !== "object") return value;
+  const { numerator, denominator } = value as Record<"numerator" | "denominator", unknown>;
+  return Object.freeze({ numerator, denominator });
+}
+
+/** Spreading reads each own field once; null and primitives give an empty, failing snapshot. */
+function paramsSnapshot(source: unknown): CurveParams {
+  const fields = { ...(source as Record<string, unknown>) };
+  return Object.freeze({
+    ...fields,
+    openingPrice: rationalSnapshot(fields.openingPrice),
+    terminalPrice: rationalSnapshot(fields.terminalPrice),
+  }) as unknown as CurveParams;
+}
+
+function binds(witness: AllocationWitness): boolean {
+  if (witness.baseUnits % witness.scale !== 0n) return false;
+  const whole = witness.baseUnits / witness.scale;
+  // Relational operators compare a bigint with a number by their exact mathematical values, at any size.
+  return Number.isSafeInteger(witness.wholeTokens) && !(whole < witness.wholeTokens) && !(whole > witness.wholeTokens);
+}
+
+function allocation(record: ConfigurationA, params: CurveParams): CurveCheck {
+  const decimals: unknown = params.tokenDecimals;
+  if (typeof decimals !== "number" || !Number.isSafeInteger(decimals) || decimals < 0 || decimals > maxTokenDecimals) {
+    return result("allocation", "fail", "tokenDecimals: expected an integer in 0.." + maxTokenDecimals);
+  }
+  const { maxSupply, teamTokens, netPoolTokens, grossPoolTokens, saleInventory } = params;
+  const amounts: readonly unknown[] = [maxSupply, teamTokens, netPoolTokens, grossPoolTokens, saleInventory];
+  if (!amounts.every(amount => typeof amount === "bigint" && amount >= 0n)) {
+    return result("allocation", "fail", "expected non-negative bigint base-unit allocations");
+  }
+  if (grossPoolTokens < netPoolTokens) {
+    return result("allocation", "fail", "grossPoolTokens below netPoolTokens: a negative pool deduction");
+  }
+  let scale = 1n;
+  for (let digit = 0; digit < decimals; digit++) scale *= 10n;
+  const witness = (field: AllocationWitness["field"], wholeTokens: number, baseUnits: bigint): AllocationWitness =>
+    ({ kind: "allocation", field, wholeTokens, scale, baseUnits });
+  const witnesses = [
+    witness("maxSupply", record.maxSupply, maxSupply),
+    witness("teamTokens", record.teamTokens, teamTokens),
+    witness("netPoolTokens", record.netPoolTokens, netPoolTokens),
+    witness("saleInventory", record.saleInventory, saleInventory + grossPoolTokens - netPoolTokens),
+  ];
+  const unbound = witnesses.filter(entry => !binds(entry)).map(entry => entry.field);
+  return unbound.length === 0 ? result("allocation", "pass", "", witnesses)
+    : result("allocation", "fail", "not exactly 10^" + decimals + " base units per whole token: " + unbound.join(", "), witnesses);
+}
+
+function agrees(witness: ComparisonWitness): boolean {
+  const { leftProduct: a, rightProduct: b } = witness;
+  return witness.order === (a < b ? -1 : a > b ? 1 : 0);
+}
+
+const disagreement = "the comparator disagrees with the exact cross-products";
+
+function ordering(openingValue: unknown, terminalValue: unknown, compare: RationalComparator): readonly CurveCheck[] {
+  try {
+    // The reference comparator refuses malformed operands (zero denominators included) before any
+    // arithmetic below touches them, whatever comparator is under test.
+    compareRationals(openingValue as ExactRational, terminalValue as ExactRational);
+  } catch (error) {
+    return [
+      result("price-order", "fail", describe(error)),
+      result("antisymmetry", "not-run", "price rationals refused"),
+      result("transitivity", "not-run", "price rationals refused"),
+    ];
+  }
+  const opening = openingValue as ExactRational;
+  const terminal = terminalValue as ExactRational;
+  const mean: ExactRational = Object.freeze({
+    numerator: opening.numerator * terminal.denominator + terminal.numerator * opening.denominator,
+    denominator: 2n * opening.denominator * terminal.denominator,
+  });
+  const points = [["opening", opening], ["mean", mean], ["terminal", terminal]] as const;
+  const rationals = points.map(([point, value]): RationalWitness =>
+    ({ kind: "rational", point, numerator: value.numerator, denominator: value.denominator }));
+
+  // matrix[3 * i + j] compares point i with point j, the diagonal included.
+  let matrix: readonly ComparisonWitness[];
+  try {
+    matrix = points.flatMap(([left, l]) => points.map(([right, r]): ComparisonWitness => ({
+      kind: "comparison", left, right, order: compare(l, r),
+      leftProduct: l.numerator * r.denominator, rightProduct: r.numerator * l.denominator,
+    })));
+  } catch (error) {
+    const detail = "the comparator threw: " + describe(error);
+    return [result("price-order", "fail", detail, rationals),
+      result("antisymmetry", "fail", detail), result("transitivity", "fail", detail)];
+  }
+  const at = (i: number, j: number) => matrix[3 * i + j];
+  const firstOrder = at(0, 2);
+  const priceOrder = !agrees(firstOrder) ? result("price-order", "fail", disagreement, [...rationals, firstOrder])
+    : firstOrder.order !== -1 ? result("price-order", "fail", "terminal price does not exceed opening price", [...rationals, firstOrder])
+    : result("price-order", "pass", "", [...rationals, firstOrder]);
+
+  let antisymmetry = result("antisymmetry", "pass", "", matrix);
+  for (let i = 0; i < 3 && antisymmetry.status === "pass"; i++) {
+    for (let j = 0; j < 3; j++) {
+      const forward = at(i, j);
+      if (!agrees(forward)) { antisymmetry = result("antisymmetry", "fail", disagreement, matrix); break; }
+      if (forward.order !== 0 - at(j, i).order) {
+        antisymmetry = result("antisymmetry", "fail",
+          "order(" + forward.left + ", " + forward.right + ") is not the negated reverse order", matrix);
+        break;
+      }
+    }
+  }
+
+  // Whenever i ≤ j and j ≤ k, require i ≤ k, strictly so when either step is strict.
+  const chain = [at(0, 1), at(1, 2), at(0, 2)];
+  let transitivity = result("transitivity", "pass", "", chain);
+  for (let i = 0; i < 3 && transitivity.status === "pass"; i++) {
+    for (let j = 0; j < 3 && transitivity.status === "pass"; j++) {
+      for (let k = 0; k < 3; k++) {
+        const first = at(i, j).order;
+        const second = at(j, k).order;
+        if (first > 0 || second > 0 || at(i, k).order === Math.min(first, second)) continue;
+        transitivity = result("transitivity", "fail", "order(" + at(i, k).left + ", " + at(i, k).right +
+          ") does not follow from order through " + at(i, j).right, chain);
+        break;
+      }
+    }
+  }
+  return [priceOrder, antisymmetry, transitivity];
+}
+
+function harness(engine: CurveEngineUnderTest, params: CurveParams, seed: number): CurveCheck {
+  try {
+    runCurveProperties(engine, params, seed);
+    return result("harness", "pass", "");
+  } catch (error) {
+    // fast-check keeps the failed assertion as `cause`; its own message carries seed and counterexample.
+    const origin: unknown = error instanceof Error && error.cause !== undefined ? error.cause : error;
+    if (isFrontierPending(origin)) {
+      return result("harness", "frontier-pending", (origin.item ?? "owner decision") + " pending at " + origin.site +
+        (origin.question === undefined ? "" : " (" + origin.question + ")"));
+    }
+    return result("harness", "fail", describe(origin) + (origin === error ? "" : "\n" + (error as Error).message));
+  }
+}
+
+function summarizeCase(
+  engine: CurveEngineUnderTest, input: CurvePropertyCase, seed: number, compare: RationalComparator,
+): CurveCaseReport {
+  let record: ConfigurationA | undefined;
+  let refusal = "";
+  try {
+    record = parseConfigurationA(input.configuration);
+  } catch (error) {
+    refusal = describe(error);
+  }
+  let checks: readonly CurveCheck[];
+  if (record === undefined) {
+    checks = [result("configuration", "fail", refusal),
+      ...afterConfiguration.map(name => result(name, "not-run", "configuration refused"))];
+  } else {
+    const params = paramsSnapshot(input.params);
+    checks = [result("configuration", "pass", ""), allocation(record, params),
+      ...ordering(params.openingPrice, params.terminalPrice, compare), harness(engine, params, seed)];
+  }
+  return Object.freeze({
+    id: input.id,
+    verdict: checks.every(check => check.status === "pass") ? "pass" : "fail",
+    checks: Object.freeze(checks),
+  });
+}
+
+/**
+ * Check each case in input order and aggregate a deterministic, frozen pass/fail report.
+ * `compare` is the comparator under test in the three ordering checks; the harness always uses
+ * `compareRationals`. Throws RangeError, before the engine is called, for a non-array list, a
+ * non-object case, or an empty or duplicate id. Every other problem becomes a failed check.
+ */
+export function summarizeCurveProperties(
+  engine: CurveEngineUnderTest, cases: readonly CurvePropertyCase[], seed: number,
+  compare: RationalComparator = compareRationals,
+): CurvePropertyReport {
+  if (!Array.isArray(cases)) throw new RangeError("expected an array of curve property cases");
+  // Array.from visits holes too, and each case field is read once.
+  const inputs = Array.from(cases as readonly unknown[], (entry): CurvePropertyCase => {
+    if (entry === null || typeof entry !== "object") throw new RangeError("expected curve property case objects");
+    const { id, configuration, params } = entry as Record<keyof CurvePropertyCase, unknown>;
+    if (typeof id !== "string" || id.length === 0) throw new RangeError("expected a non-empty case id");
+    return { id, configuration, params: params as CurveParams };
+  });
+  const ids = inputs.map(input => input.id);
+  const repeated = ids.find((id, at) => ids.indexOf(id) !== at);
+  if (repeated !== undefined) throw new RangeError("duplicate case id: " + repeated);
+
+  const reports = inputs.map(input => summarizeCase(engine, input, seed, compare));
+  const counts: Record<CurveCheckStatus, number> = { pass: 0, fail: 0, "frontier-pending": 0, "not-run": 0 };
+  for (const report of reports) for (const check of report.checks) counts[check.status] += 1;
+  return Object.freeze({
+    verdict: reports.length > 0 && reports.every(report => report.verdict === "pass") ? "pass" : "fail",
+    cases: Object.freeze(reports),
+    counts: Object.freeze(counts),
+  });
+}

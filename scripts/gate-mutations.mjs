@@ -9,6 +9,8 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { GATES } from "./check-all.mjs";
+import { registersDriftNoticeOnly, registersMode } from "./counts.mjs";
+import { refreshRegisters } from "./registers-refresh.mjs";
 import { CASES as early } from "./gate-mutations-early.mjs";
 import { CASES as middle } from "./gate-mutations-middle.mjs";
 import { CASES as late } from "./gate-mutations-late.mjs";
@@ -111,6 +113,19 @@ function childEnvironment(home) {
   return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
 }
 
+/**
+ * True when check-all's own index, counts and map gates report package-derived aggregate drift
+ * as a notice: a CI push to main (scripts/counts.mjs registersDriftNoticeOnly). There, main's
+ * aggregates may lag behind its fragments until the next registers refresh lands. The copies run without
+ * GITHUB_EVENT_NAME and GITHUB_REF (childEnvironment), so their gates stay strict. Only in that
+ * case runMutation renders the copy's aggregates from its fragments before the clean control,
+ * so the planted case is the only drift the control and the mutated run meet. Wherever the real
+ * gates are strict (pull requests, nightly, dispatch and local runs), the copy stays exactly as checked out.
+ */
+export function copyNeedsRegistersRefresh({ source = process.cwd(), env = process.env, mode } = {}) {
+  return registersDriftNoticeOnly({ mode: mode ?? registersMode({ root: source, env }), env });
+}
+
 function invoke(command, cwd, settings) {
   const [file, ...args] = command;
   const run = spawnSync(file === "node" ? process.execPath : file, args, {
@@ -146,6 +161,7 @@ export function runMutation(item, { source = process.cwd() } = {}) {
     mkdirSync(home);
     writeFileSync(join(home, ".npmrc"), "update-notifier=false\n"); // npm reads HOME/.npmrc: no registry check for a newer npm
     copyTree(source, root);
+    if (copyNeedsRegistersRefresh({ source })) refreshRegisters({ root });
     const settings = childEnvironment(home);
     const control = invoke(command, root, settings);
     if (control.error || control.status !== 0) {

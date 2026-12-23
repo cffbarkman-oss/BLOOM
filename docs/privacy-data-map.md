@@ -231,6 +231,12 @@ host-supplied preference resolver does not add a preference store; localized
 copy remains in the existing authorized synthetic inbox/outbox rows under
 `notifications`, with the same retention and export boundary.
 
+W5-08 maps the indexer recovery report (`packages/indexer/src/recovery-report.ts`)
+to `indexer`. It inspects a checkpoint the host already loaded, opens no
+store and keeps nothing. Its report repeats the checkpoint slot, the `until`
+signature and the two counts. Those are checkpoint fields the `indexer` group
+row covers.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
@@ -276,6 +282,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `alerts, cli-cache` | `packages/cli/src/alert-replay.ts` | `e3c04322347ca06c-9b2be721751c5e17-4b0810867eacb1d1-76d59fb1733c017f` |
 | `cli-cache` | `packages/cli/src/asset-cache.ts` | `24f0fd249e709a95-47ead27c872fee06-e4dbc5ea01757220-96b2d971f662a3ff` |
 | `cli-cache` | `packages/cli/src/chart-page.ts` | `df579b2a8edac59f-8b3f5264d77668ac-5b977558db03c9d9-3634ec537bf4e7aa` |
+| `nonstore` | `packages/cli/src/entry.ts` | `1ae782e1907eb09d-dcad32a24f3df0b2-1dc8947ee2704683-d93aab4934a53348` |
 | `alerts, cli-cache` | `packages/cli/src/commands/alerts.ts` | `7069c8827eca1abd-16f05323b6bf752a-61a55c0fd24b5154-d28fa3e2360ffae8` |
 | `cli-cache` | `packages/cli/src/commands/basis.ts` | `285c37f8219edfcf-3a1a096b9227149f-92b2333bf0635aab-d63e5d6b200cae02` |
 | `cli-cache` | `packages/cli/src/commands/believe.ts` | `71e8e8db5c04ca30-5902e85858ff8362-6e01f1a1b9628947-e67d9742e4789650` |
@@ -393,6 +400,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
+| `indexer` | `packages/indexer/src/recovery-report.ts` | `b9d1a9f3a063bf11-52537d8489ce7b1a-2e1c399c874c99ca-f52d49cbfd7c7085` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
 | `labels` | `packages/labels/src/from-launches.ts` | `f73901e5ffa06235-ba62c88df160a395-42a2a2d6eeedd62f-db8fb342022e6116` |
@@ -411,7 +419,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `lifecycle` | `packages/lifecycle/sql/0001_lifecycle_log.sql` | `8a27e03ee7a86b37-caf9b7590238eae0-011293340a7aad72-135fa4927a193f83` |
 | `lifecycle` | `packages/lifecycle/src/codec.ts` | `391b3e18e9617057-9c3c695c3a117ce5-b060bf916a7058fc-153dac7657526f70` |
 | `lifecycle` | `packages/lifecycle/src/harness.ts` | `d2bb1c1164d1da89-ef8f96b48df0752a-7f9db209f04c5b2b-e81b84bfeb7fb8cd` |
-| `lifecycle` | `packages/lifecycle/src/log.ts` | `79e708647b84255a-75fc35fc6b65fc62-ea1a2d464f3e9126-82ef42acd5a0bd3a` |
+| `lifecycle` | `packages/lifecycle/src/log.ts` | `793dd0b03c02582b-ec1c6c195950e2c7-50c6933652815e06-d0242638106004b3` |
 | `lifecycle` | `packages/lifecycle/src/policy.ts` | `caaff39e42cda554-8d9e42879898bfa4-6a9f4f9b5ee90f29-ba2f24f7905b8747` |
 | `lifecycle` | `packages/lifecycle/src/provider.ts` | `42882c2c0be9c626-709a7602f9f44727-9f20ca8c3c9bc70c-0a06de0b9b153a76` |
 | `lifecycle` | `packages/lifecycle/src/states.ts` | `e607464d9875e8d5-85a3dcd832e8a770-6abf1bd4f9687a55-4a0c2da1d3a1ae10` |
@@ -641,7 +649,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
-| `nonstore` | `scripts/counts.mjs` | `b23cfecb0a215821-2b55ce111b969d5f-b5f13f31b7d31c54-353e2e2b90f4e079` |
+| `nonstore` | `scripts/counts.mjs` | `f1fc53077483ef77-042c2d218d74fe33-df5f3219eb1aee6c-85d5549fe76a2afd` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2bae411914fd097e-d664b45bdc320bc1-d37c5f395b261179-9803249293970884` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
 | `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
@@ -665,7 +673,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
 | `nonstore` | `scripts/history-pins.mjs` | `f81673b70a292aa6-cfbafa17d6962143-aac07067c92fab3b-c4e00a895fae8afc` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
-| `nonstore` | `scripts/index.mjs` | `20b5ddbcd0f1339a-7356fa40972fc7a9-675640b120b65454-849e47ba5af226d7` |
+| `nonstore` | `scripts/index.mjs` | `683a0f4dab94bfe2-981d2e410c6aa2b9-0851410ba46bbab3-eebbdf96783c37b3` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
 | `nonstore` | `scripts/ledger-refs-check.mjs` | `ce3e9ca833a0f544-0e72f2ab1c3c184f-ad8f11bf4fd07316-3944415c3b9aef62` |
@@ -693,7 +701,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
 | `nonstore` | `scripts/register-self-row.mjs` | `6cbaf4e0ab9adc49-20853e8c511ff19e-13d26b4564b0ed72-ba23cb7c9b573888` |
-| `nonstore` | `scripts/registers-refresh.mjs` | `b8f01245a29ee05c-82723ad6965befe0-1f26953043053251-63f7c514522ae360` |
+| `nonstore` | `scripts/registers-refresh.mjs` | `735d36fb6292d8bb-670653e5a7092c9b-c7e5f10d26c7586b-2482e35fe6f03159` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
 | `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |
@@ -726,6 +734,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |
 | `nonstore` | `scripts/test-reporter-pinned.mjs` | `1a7516b5aca9894b-bbbe70b749e41943-f30d472d0e8c5b0a-92dabb90b47635c1` |
 | `nonstore` | `scripts/test-todos.mjs` | `2a502ad877fba2ed-aad78b4914e56e93-15f270749da2cb34-1572ab12f998bff1` |
+| `nonstore` | `scripts/tsgo-canary.mjs` | `3a9f03f40bd13527-2e8d8b5443fd2825-08cdf6e978c8ef5a-7adb0332c3013788` |
 | `nonstore` | `scripts/unverified.mjs` | `0bab277110d0fd38-c3d9698664c7ab87-3add835d20274170-ab2c9b5c681a4465` |
 | `nonstore` | `scripts/urls-check.mjs` | `0a5d33a9ac263255-2f72000caab10a54-dd1276fd6999cbbb-36180117845155d2` |
 | `cli-cache` | `scripts/validator-send.mjs` | `c0e93bf2ab20c309-e29ade59ef2bc1c5-ad4040c39e020a1b-6b3c833521d25c78` |

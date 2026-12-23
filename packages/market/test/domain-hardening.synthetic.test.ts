@@ -7,10 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   barkOnlyAdmission, referenceCopy, ListingService, ListingConflictError, DELIST_REASONS,
-  MarketSearchIndex, MarketSearchStore, MARKET_SORTS,
+  MarketSearchIndex, MarketSearchStore, MARKET_SORTS, RouteQuoteService,
   type AdmissionSubject, type AdmissionDecision, type ListingRecord, type SearchDocument, type SearchIndexSnapshot,
+  type ReadOnlyQuoteVenue, type RouteQuotePreview, type RouteQuoteRequest, type SearchHit, type VenueQuoteObservation,
 } from "../src/index.js";
-import { synthetic as fixture, fact, missing, progress, subject, searchDocuments } from "./fixtures/domain.synthetic.js";
+import { synthetic as fixture, fact, missing, progress, subject, searchDocuments, tools } from "./fixtures/domain.synthetic.js";
 
 const clock = () => fixture.reviewAt;
 const seeds = (seed: number) => ({ seed, numRuns: 200 });
@@ -329,4 +330,306 @@ test("search evidence validator preserves valid metadata and refuses inconsisten
       assert.throws(() => new MarketSearchIndex([{ ...doc, rankingInputs: { ...doc.rankingInputs, recency: changed } }]), TypeError);
     }
   }), seeds(51114));
+});
+
+// Read-only route preview requests and the reports bound to them.
+const previewRequest = fixture.request;
+const refusedRequest = (error: unknown): boolean => {
+  assert.ok(error instanceof TypeError);
+  // The public market route maps this name to 400.
+  assert.equal(error.name, "MarketInputError");
+  assert.equal(error.message, "Invalid route preview request");
+  return true;
+};
+const previewEntries = (preview: RouteQuotePreview) =>
+  [...Object.values(preview.quote), ...Object.values(preview.fees), ...Object.values(preview.expiry)];
+
+test("route preview refuses every request outside the four-field read-only contract", async () => {
+  let calls = 0;
+  const venue: ReadOnlyQuoteVenue = { quote: async () => { calls++; return { state: "unknown" }; } };
+  const badNetworks = ["mainnet", "mainnet-beta", "testnet", "solana-devnet", "Devnet", "devnet ", "", null, undefined];
+  const badMints = [
+    "", " ", "\t\n", "\u00a0", " SyntheticOutput", "SyntheticOutput ", "Synthetic Output", "SyntheticOutput\u0000",
+    "SyntheticOutput\u200b", "\u202eSyntheticOutput", "Synth\u0435ticOutput", "m".repeat(129), 7, null, undefined,
+    { toString: () => "SyntheticOutput" },
+  ];
+  const badAmounts = [0n, -1n, 1, 1.5, -1, Number.NaN, Number.POSITIVE_INFINITY, "1", null, undefined];
+  const extraFields = [
+    "taker", "wallet", "userPublicKey", "owner", "referralAccount", "referralFee", "platformFeeBps", "feeAccount",
+    "feeBps", "signature", "signer", "transaction", "slippageBps",
+  ];
+  const { network: _network, ...withoutNetwork } = previewRequest;
+  const refused: unknown[] = [
+    ...badNetworks.map(network => ({ ...previewRequest, network })),
+    ...badMints.flatMap(mint => [{ ...previewRequest, inputMint: mint }, { ...previewRequest, outputMint: mint }]),
+    ...badAmounts.map(amount => ({ ...previewRequest, amount })),
+    ...extraFields.map(field => ({ ...previewRequest, [field]: "synthetic-value" })),
+    { ...previewRequest, outputMint: previewRequest.inputMint },
+    { ...previewRequest, taker: undefined },
+    { ...previewRequest, [Symbol("taker")]: "synthetic-value" },
+    Object.defineProperty({ ...previewRequest }, "taker", { value: "synthetic-value", enumerable: false }),
+    Object.assign(Object.create({ taker: "synthetic-value" }), previewRequest),
+    Object.assign(new (class SyntheticRequest {})(), previewRequest),
+    Object.assign([], previewRequest),
+    withoutNetwork, {}, null, undefined, "synthetic-request", 7,
+  ];
+  for (const service of [new RouteQuoteService(venue, tools), new RouteQuoteService(undefined, tools)]) {
+    for (const request of refused) await assert.rejects(service.preview(request as RouteQuoteRequest), refusedRequest);
+  }
+  assert.equal(calls, 0);
+
+  const accepted: RouteQuoteRequest[] = [
+    { ...previewRequest, amount: 1n },
+    { ...previewRequest, amount: 2n ** 64n - 1n, network: "devnet" },
+    { ...previewRequest, inputMint: "m".repeat(128), outputMint: "fixture-credit", network: "localnet" },
+    Object.assign(Object.create(null) as object, previewRequest),
+  ];
+  for (const request of accepted) {
+    const preview = await new RouteQuoteService(venue, tools).preview(request);
+    assert.deepEqual(preview.request, { ...request });
+    assert.equal(preview.state, "unknown");
+    for (const entry of previewEntries(preview)) assert.equal(entry.value, null);
+  }
+  assert.equal(calls, accepted.length);
+});
+
+test("route preview mint acceptance matches an independent printable ASCII model", async () => {
+  const mints = fc.oneof(
+    fc.string({ unit: "grapheme-ascii", maxLength: 4 }),
+    fc.string({ unit: "binary", maxLength: 3 }),
+    fc.constantFrom("Mint", "Mint ", "Mint\u200b", "m".repeat(128), "m".repeat(129)),
+  );
+  const wellFormed = (mint: string): boolean => mint.length >= 1 && mint.length <= 128 &&
+    mint.split("").every(unit => unit.charCodeAt(0) > 0x20 && unit.charCodeAt(0) < 0x7f);
+  const service = new RouteQuoteService(undefined, tools);
+  await fc.assert(fc.asyncProperty(mints, mints, async (inputMint, outputMint) => {
+    const request = { ...previewRequest, inputMint, outputMint };
+    if (wellFormed(inputMint) && wellFormed(outputMint) && inputMint !== outputMint)
+      assert.deepEqual((await service.preview(request)).request, request);
+    else await assert.rejects(service.preview(request), refusedRequest);
+  }), seeds(51115));
+});
+
+test("route preview keeps unbound or malformed venue reports unavailable", async () => {
+  const step = {
+    ammKey: "SyntheticPool", label: "Synthetic Venue", inputMint: previewRequest.inputMint,
+    outputMint: previewRequest.outputMint, inAmount: previewRequest.amount, outAmount: 5n, percent: 100,
+    updateContextSlot: null,
+  };
+  const report = (value: object): VenueQuoteObservation => ({
+    state: "observed", context: fixture.context,
+    value: { request: { ...previewRequest }, quote: { outAmount: 5n }, ...value },
+  }) as VenueQuoteObservation;
+  // Without this check an omitted context would read as observed, with no source.
+  const { context: _context, ...unsourced } = report({}) as Extract<VenueQuoteObservation, { state: "observed" }>;
+  const cases: Readonly<Record<string, VenueQuoteObservation>> = {
+    "echo adds a taker": report({ request: { ...previewRequest, taker: "synthetic-taker" } }),
+    "echo adds a referral": report({ request: { ...previewRequest, referralAccount: "synthetic-referral" } }),
+    "echo changes network": report({ request: { ...previewRequest, network: "devnet" } }),
+    "echo is absent": report({ request: null }),
+    "no provenance context": unsourced as VenueQuoteObservation,
+    "null provenance context": { ...unsourced, context: null } as unknown as VenueQuoteObservation,
+    "padded step mint": report({ quote: { routePlan: [{ ...step, inputMint: step.inputMint + " " }] } }),
+    "hidden step mint": report({ quote: { routePlan: [{ ...step, outputMint: step.outputMint + "\u200b" }] } }),
+    "control pool key": report({ quote: { routePlan: [{ ...step, ammKey: "Synthetic\u0000Pool" }] } }),
+    "sparse route plan": report({ quote: { routePlan: new Array(2) } }),
+    "route plan is text": report({ quote: { routePlan: "" } }),
+    "hidden fee mint": report({ fees: { feeMint: previewRequest.inputMint + "\u200b" } }),
+  };
+  for (const [name, observation] of Object.entries(cases)) {
+    const preview = await new RouteQuoteService({ quote: async () => observation }, tools).preview(previewRequest);
+    assert.equal(preview.state, "unavailable", name);
+    for (const entry of previewEntries(preview)) assert.deepEqual([entry.state, entry.value], ["unavailable", null], name);
+    assert.deepEqual(preview.request, previewRequest, name);
+  }
+  const valid = await new RouteQuoteService({ quote: async () => report({
+    quote: { routePlan: [{ ...step, taker: "synthetic-taker" }] }, fees: { referralAccount: "synthetic-referral" },
+  }) }, tools).preview(previewRequest);
+  assert.deepEqual(valid.quote.routePlan.value, [step]);
+  assert.deepEqual(Object.keys(valid.fees).filter(key => /taker|referral|wallet|sign(er|ing)/i.test(key)), []);
+});
+
+test("route preview keeps an empty route plan unknown and observed zero fees observed", async () => {
+  const preview = (quote: object, fees: object) => new RouteQuoteService({ quote: async request => ({
+    state: "observed", context: fixture.context, value: { request, quote, fees },
+  }) }, tools).preview(previewRequest);
+  const empty = await preview({ routePlan: [] }, {});
+  assert.equal(empty.state, "unknown");
+  assert.deepEqual([empty.quote.routePlan.state, empty.quote.routePlan.value], ["unknown", null]);
+  const zero = await preview({ routePlan: [], outAmount: 0n }, { feeBps: 0, signatureFeeLamports: 0n });
+  assert.equal(zero.state, "observed");
+  assert.equal(zero.quote.routePlan.state, "unknown");
+  assert.deepEqual([zero.quote.outAmount.state, zero.quote.outAmount.value], ["observed", 0n]);
+  assert.deepEqual([zero.fees.feeBps.state, zero.fees.feeBps.value], ["observed", 0]);
+  assert.deepEqual([zero.fees.signatureFeeLamports.state, zero.fees.signatureFeeLamports.value], ["observed", 0n]);
+  assert.deepEqual([zero.fees.rentFeeLamports.state, zero.fees.rentFeeLamports.value], ["unknown", null]);
+});
+
+// Marketplace search over hostile query and document text.
+const named = (id: string, name: string, symbol: string, address: string): SearchDocument => ({
+  ...searchDocuments()[0]!, id, name: fact(name), symbol: fact(symbol),
+  address: fact({ chain: "simulation", address }),
+});
+const hostileDocuments = (): SearchDocument[] => [
+  ...searchDocuments(),
+  named("greek-project", "\u039f\u0394\u039f\u03a3\u039a\u039f\u0399\u039d", "ODO", "MintGreek"),
+  named("cafe-project", "Caf\u00e9 Mead\u200bow", "CFM", "MintCafe"),
+  named("frog-project", "C++ (Frog) [v2] .*", "\u{1f438}\u{1f438}ab", "MintFrog"),
+];
+const matchOf = (index: MarketSearchIndex, query: string, id: string) =>
+  index.search(query).results.find(row => row.id === id)?.match;
+
+test("search treats compatibility, invisible and spacing variants of a query alike", () => {
+  const index = new MarketSearchIndex(hostileDocuments());
+  const cases: readonly (readonly [string, readonly string[]])[] = [
+    ["alpha-project", [
+      "al\u0000pha", "al\u001bpha", "al\u009fpha", "al\u200bpha", "al\u00adpha", "al\ufe0fpha", "al\ud800pha",
+      "\u202ealpha", "\u2066alpha\u2069", "\uff41\uff4c\uff50\uff48\uff41", "alpha  orchard", "alpha\torchard",
+      "alpha\r\norchard", "alpha\u0085orchard", "alpha\u2028orchard", "alpha\u3000orchard", "alpha\u00a0orchard",
+    ]],
+    // Final sigma: each query here starts the same word.
+    ["greek-project", ["\u039f\u0394\u039f\u03a3", "\u03bf\u03b4\u03bf\u03c2", "\u03bf\u03b4\u03bf\u03c3"]],
+    ["cafe-project", ["cafe\u0301 meadow", "cafe\u200b\u0301", "CAF\u00c9 MEADOW"]],
+    ["frog-project", ["c++ (f", "C++ (FROG) [V2] .*"]],
+  ];
+  for (const [id, queries] of cases) {
+    for (const query of queries) {
+      assert.equal(matchOf(index, query, id), "prefix", JSON.stringify(query));
+      assert.equal(index.search(query).query, query.trim(), "the result echoes the trimmed input");
+    }
+  }
+  // Metacharacters are literal text and never act as a pattern.
+  for (const query of [".*", ".+", "^", "$", "\\", "(", "[a-z]+", "a|b", "(?:alpha)*"])
+    assert.equal(index.search(query).total, 0, query);
+});
+
+test("search typo tolerance counts code points rather than UTF-16 units", () => {
+  const index = new MarketSearchIndex(hostileDocuments());
+  // One emoji left out of the symbol is a single typo.
+  assert.equal(matchOf(index, "\u{1f438}ab", "frog-project"), "approximate-prefix");
+  // Two characters are too short for approximation, whatever their UTF-16 length.
+  assert.equal(matchOf(index, "\u{1f438}x", "frog-project"), undefined);
+});
+
+test("search browses on blank queries and keeps exact address matching byte-exact", () => {
+  const documents = hostileDocuments();
+  const index = new MarketSearchIndex(documents);
+  for (const query of ["", "   ", "\t\r\n", "\u3000", "\u0085", "\u200b", "\u0000\u0007", "\u202e\u2066", "\ud800"]) {
+    const result = index.search(query);
+    assert.equal(result.total, documents.length, JSON.stringify(query));
+    assert.ok(result.results.every(row => row.match === "browse"), JSON.stringify(query));
+    assert.deepEqual(result.results, index.search("").results);
+  }
+  assert.equal(matchOf(index, " MintAlpha ", "alpha-project"), "exact-address");
+  for (const query of ["mintalpha", "MintAlpha\u200b", "Mint\u0000Alpha", "\uff2dintAlpha"])
+    assert.notEqual(matchOf(index, query, "alpha-project"), "exact-address", JSON.stringify(query));
+});
+
+test("search rejects oversized and non-string queries with one stable error", () => {
+  const index = new MarketSearchIndex(hostileDocuments());
+  const stable = { name: "TypeError", message: "Invalid search parameters" };
+  assert.equal(index.search("x".repeat(128)).total, 0);
+  assert.equal(index.search("  " + "x".repeat(128) + "  ").total, 0);
+  // Eighteen-fold NFKC expansion of a maximal query is still handled.
+  assert.equal(index.search("\ufdfa".repeat(128)).total, 0);
+  for (const query of ["x".repeat(129), "\u200b".repeat(129), "x".repeat(1_000_000)])
+    assert.throws(() => index.search(query), stable);
+  for (const query of [undefined, null, 7, 7n, {}, ["alpha"], Symbol("alpha"), { trim: () => "alpha" }]) {
+    // An explicit undefined query has no default, unlike sort and limit.
+    assert.throws(() => index.search(query as unknown as string), stable);
+  }
+  for (const sort of ["toString", "__proto__", ""])
+    assert.throws(() => index.search("alpha", sort as typeof MARKET_SORTS[number]), stable);
+});
+
+test("search handles arbitrary query text without internal errors or order dependence", () => {
+  const documents = hostileDocuments();
+  const index = new MarketSearchIndex(documents);
+  const reversed = new MarketSearchIndex([...documents].reverse());
+  fc.assert(fc.property(fc.string({ unit: "binary", maxLength: 128 }), query => {
+    if (query.trim().length > 128) {
+      assert.throws(() => index.search(query), { name: "TypeError", message: "Invalid search parameters" });
+      return;
+    }
+    const result = index.search(query);
+    assert.deepEqual(index.search(query), result);
+    assert.deepEqual(reversed.search(query), result);
+  }), seeds(51116));
+});
+
+test("search ignores invisible insertions, letter case and full-width forms", () => {
+  const index = new MarketSearchIndex(searchDocuments());
+  const typed = [..."alpha orchard"];
+  const invisible = fc.constantFrom(
+    "\u0000", "\u0007", "\u007f", "\u009f", "\u00ad", "\u034f", "\u200b", "\u200c", "\u200d", "\u200e", "\u202e",
+    "\u2060", "\u2066", "\ufe0f", "\ufeff", "\u{e0041}", "\ud800",
+  );
+  const forms = fc.array(fc.constantFrom("lower", "upper", "wide"), { minLength: typed.length, maxLength: typed.length });
+  const insertions = fc.array(fc.tuple(fc.nat({ max: typed.length }), invisible), { maxLength: 12 });
+  fc.assert(fc.property(forms, insertions, (form, inserted) => {
+    const units = typed.map((letter, i) => form[i] === "upper" ? letter.toUpperCase()
+      : form[i] === "lower" ? letter
+      : letter === " " ? "\u3000" : String.fromCharCode(letter.charCodeAt(0) + 0xfee0));
+    for (const [position, character] of inserted) units.splice(position, 0, character);
+    assert.equal(matchOf(index, units.join(""), "alpha-project"), "prefix");
+  }), seeds(51117));
+});
+
+test("search matches plain ASCII text and the full Unicode fold alike", () => {
+  const letters = fc.string({ unit: fc.constantFrom("a", "A", "b", "c", "I", " ", ".", "-"), maxLength: 8 });
+  // Only the name can match. Other text fields hold one unrelated symbol.
+  const matched = (name: string, query: string) =>
+    new MarketSearchIndex([named("\u2603", name, "\u2603", "\u2603")]).search(query).results[0]?.match;
+  fc.assert(fc.property(letters.filter(name => name.trim() !== ""), letters, (name, query) => {
+    const expected = matched(name, query);
+    // A soft hyphen sends the same letters down the non-ASCII path.
+    assert.equal(matched(name + "\u00ad", query), expected);
+    assert.equal(matched(name, query + "\u00ad"), expected);
+  }), { seed: 51119, numRuns: 500 });
+});
+
+test("search ties resolve identically for every input order and repeated call", () => {
+  // Tiny value domains force collisions on every rank key except the project id.
+  // Several ids normalize alike, so their order must come from the raw text.
+  const ids = ["A", "B", "a", "b", "\uff21", "\u00e9", "e\u0301", "orchard-1", "orchard-10", "orchard-2"];
+  const row = fc.record({
+    name: fc.constantFrom("Orchard", "Orchard Grove", "Orchrd", "Meadow"),
+    address: fc.constantFrom("MintShared", "MintSharedLonger", "MintOther"),
+    metric: fc.constantFrom(null, 0, 1),
+    basis: fc.constantFrom("quote-raised", "tokens-sold"),
+  });
+  const rows = fc.shuffledSubarray(ids, { minLength: 2 }).chain(chosen =>
+    fc.tuple(...chosen.map(id => row.map(values => ({ id, ...values })))));
+  const cases = rows.chain(original => fc.tuple(fc.constant(original),
+    fc.shuffledSubarray(original, { minLength: original.length, maxLength: original.length })));
+  const build = (input: readonly { id: string; name: string; address: string; metric: number | null; basis: string }[]) =>
+    new MarketSearchIndex(input.map(({ id, name, address, metric, basis }): SearchDocument => ({
+      ...named(id, name, "TIE", address),
+      rankingInputs: {
+        recency: rankingEvidence(metric), volume: rankingEvidence(metric, true), holders: rankingEvidence(metric),
+        graduationProgress: metric === null ? missing<number>() : progress(metric, basis),
+      },
+    })));
+  const matchRank = { "exact-address": 0, prefix: 1, "approximate-prefix": 2, browse: 3 };
+  fc.assert(fc.property(cases, ([original, shuffled]) => {
+    const first = build(original), second = build(shuffled);
+    for (const sort of MARKET_SORTS) {
+      const value = (hit: SearchHit): number => {
+        const entry = hit.rankingInputs[sort];
+        const ranked = entry.state === "observed" && (sort !== "graduationProgress" || entry.method === "quote-raised");
+        return ranked ? entry.value : -1;
+      };
+      const expected = (a: SearchHit, b: SearchHit): number =>
+        Number(b.match === "exact-address") - Number(a.match === "exact-address") || value(b) - value(a) ||
+        matchRank[a.match] - matchRank[b.match] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      for (const query of ["", "tie", "orchard", "Orchad", "MintShared", "a", "absent-query"]) {
+        const result = first.search(query, sort);
+        assert.deepEqual(first.search(query, sort), result);
+        assert.deepEqual(second.search(query, sort), result);
+        assert.deepEqual(result.results, [...result.results].sort(expected));
+        // A page is always the head of the same total order.
+        assert.deepEqual(second.search(query, sort, 2).results, result.results.slice(0, 2));
+      }
+    }
+  }), seeds(51118));
 });

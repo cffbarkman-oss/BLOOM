@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/rpc",
   "path": "packages/rpc",
-  "tests": 40,
+  "tests": 53,
   "readmeRow": "| [@bark/rpc](packages/rpc) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | @bark/solana |",
-  "indexRow": "| [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 40 | @bark/solana | - |",
+  "indexRow": "| [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 53 | @bark/solana | - |",
   "section": [
     "### @bark/rpc",
     "",

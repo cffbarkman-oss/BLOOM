@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/bags",
   "path": "packages/bags",
-  "tests": 26,
+  "tests": 39,
   "readmeRow": "| [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |",
-  "indexRow": "| [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |",
+  "indexRow": "| [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 39 | @bark/solana | #1 |",
   "section": [
     "### @bark/bags",
     "",

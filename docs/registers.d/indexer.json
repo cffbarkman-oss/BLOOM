@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/indexer",
   "path": "packages/indexer",
-  "tests": 16,
+  "tests": 43,
   "readmeRow": "| [@bark/indexer](packages/indexer) | Reference indexer: RPC transactions in, @bark/stream events out. | @bark/stream |",
-  "indexRow": "| [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 16 | @bark/stream | #24 |",
+  "indexRow": "| [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 43 | @bark/stream | #24 |",
   "section": [
     "### @bark/indexer",
     "",
@@ -18,6 +18,7 @@
     "  - From [src/indexer.ts](../packages/indexer/src/indexer.ts): `DecodeOutcome`, `DecodedTrade`, `IndexResult`, `IndexStats`, `IndexerOptions`, `RpcTransaction`, `TradeDecoder`, `indexTransactions`.",
     "  - From [src/checkpoint.ts](../packages/indexer/src/checkpoint.ts): `CHECKPOINT_VERSION`, `CheckpointError`, `CheckpointErrorCode`, `CheckpointStore`, `CheckpointTransaction`, `CheckpointedBatch`, `IndexerCheckpoint`, `ResumeCursor`, `advanceCheckpoint`, `decodeCheckpoint`, `encodeCheckpoint`, `pendingAfter`, `resumeCursor`, `runCheckpointedBatch`.",
     "  - From [src/checkpoint-file.ts](../packages/indexer/src/checkpoint-file.ts): `BoundedCheckpointedBatch`, `CheckpointBoundOptions`, `CheckpointLimitError`, `CheckpointLimitErrorCode`, `FileCheckpointStore`, `MAX_SLOT_SIGNATURES`, `runBoundedCheckpointedBatch`, `withoutRepeats`.",
+    "  - From [src/recovery-report.ts](../packages/indexer/src/recovery-report.ts): `BatchOutcomeSummary`, `CheckpointRecoveryReport`, `CheckpointRecoveryStatus`, `CheckpointRefusal`, `inspectCheckpointState`, `summarizeBatchOutcome`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

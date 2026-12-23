@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/embedded",
   "path": "packages/embedded",
-  "tests": 20,
+  "tests": 37,
   "readmeRow": "| [@bark/embedded](docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | none |",
-  "indexRow": "| [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 20 | - | #22 |",
+  "indexRow": "| [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 37 | - | #22 |",
   "section": [
     "### @bark/embedded",
     "",

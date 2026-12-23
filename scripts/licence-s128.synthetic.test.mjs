@@ -558,7 +558,7 @@ function ownUnlicensed(f, { privateValue = true, paths = OWN_PATHS, licence = "U
 
 test("own manifests: a private own manifest may say UNLICENSED", t => {
   assert.equal(licences.OWN_LICENCE, "UNLICENSED");
-  assert.deepEqual([...licences.OWN_NESTED_ROOTS], ["docs/oracles/staged", "engineering/ae-pilot", "phase-a"]);
+  assert.deepEqual([...licences.OWN_NESTED_ROOTS], ["docs/oracles/staged", "engineering/ae-pilot", "phase-a", "scripts/tsgo-canary"]);
   const f = fixture(t);
   ownUnlicensed(f);
   assert.deepEqual(licences.collectLicenceFindings(f.root), []);

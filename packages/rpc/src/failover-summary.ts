@@ -7,12 +7,16 @@
  *
  * Redaction: the reader promises that an observation or failure carries only an endpoint position
  * and a host, never the URL or provider text. A record is clean when it has exactly its documented
- * fields, each of the documented type, and a bare host. A bare host is a lower-case name or IPv4
- * address, or a bracketed IPv6 address, and maybe a port. Anything else in a host flags the record,
- * such as a path, a query string, a fragment, a user part, an equals sign, an ampersand or a percent
- * sign. A flagged record is reported by position only. It is left out of every count, so the counts
- * hold only records that kept the contract. A token inside a host label looks like a host name, so
- * endpoints must not carry one.
+ * fields, each of the documented type, and a bare host. A bare host is a lower-case DNS name, an IPv4
+ * address or a bracketed IPv6 address. A port from 1 to 65535 may follow. Anything else in a host flags
+ * the record, such as a path, a query string, a fragment, a user part, an equals sign, an ampersand or
+ * a percent sign. A record that throws while it is read is flagged too, and what it threw is dropped.
+ * A flagged record is reported by position only. It is left out of every count, so the counts hold only
+ * records that kept the contract. A token inside a host label looks like a host name, so endpoints must
+ * not carry one.
+ *
+ * The commitment is the one other string a summary repeats, and the reader takes it from the caller's
+ * params. It must be a plain name, or it is flagged and its slot is not tracked.
  */
 
 import type { FailoverFailureKind, FailoverRead } from "./failover.js";
@@ -33,7 +37,10 @@ export interface FailoverEndpointSummary {
   failures: number;
 }
 
-/** The newest slot that accepted (`observed`) reads reported for a commitment. */
+/**
+ * The newest slot that accepted (`observed`) reads reported for a commitment. The reader copies a
+ * read's slot from its answers, so a read with a flagged observation contributes no slot.
+ */
 export interface FailoverSlotSummary {
   commitment: string;
   slot: number;
@@ -43,8 +50,9 @@ export interface FailoverSlotSummary {
 export interface FailoverFlaggedRecord {
   /** Position of the read in the summarized list. */
   read: number;
-  record: "observation" | "failure";
-  /** Position of the record in that read's `observations` or `failures`. */
+  /** `commitment` is the read's own commitment, when that is not a plain name. */
+  record: "commitment" | "observation" | "failure";
+  /** Position of the record in that read's `observations` or `failures`; 0 for its commitment. */
   at: number;
 }
 
@@ -68,7 +76,7 @@ export interface FailoverSummary {
   failureKinds: Record<FailoverFailureKind, number>;
   /** Newest accepted slot for each commitment, in code-unit order. */
   highestSlots: FailoverSlotSummary[];
-  /** Records that broke the redaction contract, in input order. */
+  /** Records that broke the redaction contract, in input order; a read's commitment comes first. */
   flagged: FailoverFlaggedRecord[];
   /** True when no record was flagged. */
   redactionClean: boolean;
@@ -77,9 +85,20 @@ export interface FailoverSummary {
 const OBSERVATION_FIELDS: readonly string[] = ["endpoint", "host", "slot"];
 const FAILURE_FIELDS: readonly string[] = ["endpoint", "host", "kind", "code", "status", "slot"];
 
-// Shape of the WHATWG URL `host` of an http(s) URL: a lower-case name or IPv4 address, or a
-// bracketed IPv6 address, and maybe a port. Never a path, query or user part.
-const BARE_HOST = /^(?:[a-z0-9._-]{1,253}|\[[0-9a-f:.]{2,45}\])(?::[0-9]{1,5})?$/u;
+// Shape of the WHATWG URL `host` of an http(s) URL. The groups are the text inside IPv6 brackets, a
+// name or IPv4 address, and a port. Each group has its own check below.
+const HOST_PARTS = /^(?:\[([0-9a-f:.]{2,45})\]|([a-z0-9._-]{1,254}))(?::([1-9][0-9]{0,4}))?$/u;
+const MAX_PORT = 65_535;
+const MAX_DNS_NAME = 253;
+const IPV4 = /^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}$/u;
+const IPV6_GROUP = /^[0-9a-f]{1,4}$/u;
+// Private networks use underscores in names. The URL parser keeps them.
+const DNS_LABEL = /^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?$/u;
+// The URL parser reads any name with a numeric last label as IPv4 text.
+const NUMERIC_LABEL = /^(?:[0-9]+|0x[0-9a-f]*)$/u;
+// `processed`, `confirmed`, `finalized` and the older Solana names fit. Digits and punctuation, which
+// a URL or an API key needs, do not.
+const COMMITMENT_NAME = /^[A-Za-z_]{1,16}$/u;
 
 const isSlot = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
@@ -97,8 +116,35 @@ function checkFields(record: Record<string, unknown>, allowed: readonly string[]
   return true;
 }
 
+/** A label has 1 to 63 characters. A name has at most 253. One closing root dot is extra. */
+function isDnsName(text: string): boolean {
+  const name = text.endsWith(".") ? text.slice(0, -1) : text;
+  const labels = name.split(".");
+  return name.length <= MAX_DNS_NAME && labels.every((label) => DNS_LABEL.test(label)) && !NUMERIC_LABEL.test(labels.at(-1)!);
+}
+
+/** Eight groups, or fewer around one `::`. The last two groups may be written as an IPv4 address. */
+function isIpv6(text: string): boolean {
+  const tailAt = text.lastIndexOf(":") + 1;
+  const tail = text.slice(tailAt);
+  if (tail.includes(".") && !IPV4.test(tail)) return false;
+  const halves = (tail.includes(".") ? text.slice(0, tailAt) + "0:0" : text).split("::");
+  const groups = halves.flatMap((half) => (half === "" ? [] : half.split(":")));
+  if (!groups.every((group) => IPV6_GROUP.test(group))) return false;
+  return halves.length === 1 ? groups.length === 8 : halves.length === 2 && groups.length < 8;
+}
+
+function isBareHost(host: string): boolean {
+  const parts = HOST_PARTS.exec(host);
+  if (parts === null) return false;
+  const [, ipv6, name, port] = parts;
+  if (port !== undefined && Number(port) > MAX_PORT) return false;
+  if (ipv6 !== undefined) return isIpv6(ipv6);
+  return name !== undefined && (IPV4.test(name) || isDnsName(name));
+}
+
 function checkHost(host: unknown): host is string | null {
-  return host === null || (typeof host === "string" && BARE_HOST.test(host));
+  return host === null || (typeof host === "string" && isBareHost(host));
 }
 
 type CleanRecord = { endpoint: number; host: string | null };
@@ -121,16 +167,38 @@ function inspectFailure(record: unknown, kinds: Record<FailoverFailureKind, numb
   return { endpoint, host, kind: kind as FailoverFailureKind };
 }
 
-/** Refuses a value that is not a failover read outcome. The message names only its position. */
-function checkRead(read: unknown, at: number): FailoverRead {
-  const fail = () => new TypeError("read " + at + " is not a failover read outcome");
-  if (!isPlainRecord(read)) throw fail();
+/** Runs a check over a value that may throw when read. What it threw may hold a URL, so it is dropped. */
+function quietly<T>(check: () => T | null): T | null {
+  try {
+    return check();
+  } catch {
+    return null;
+  }
+}
+
+/** What the summary needs from one read. It is copied out once, so later steps see checked values. */
+interface CheckedRead {
+  status: FailoverRead["status"];
+  commitment: string;
+  hedged: boolean;
+  /** The accepted slot of an observed read, else null. */
+  slot: number | null;
+  observations: unknown[];
+  failures: unknown[];
+}
+
+/** Every position of a list, holes included: a hole reads as undefined, which no record check accepts. */
+const entries = (list: readonly unknown[]): unknown[] => Array.from({ length: list.length }, (_, at) => list[at]);
+
+function inspectRead(read: unknown): CheckedRead | null {
+  if (!isPlainRecord(read)) return null;
   const { status, commitment, hedged, observations, failures } = read;
-  if (status !== "observed" && status !== "inconsistent" && status !== "unavailable") throw fail();
-  if (typeof commitment !== "string" || typeof hedged !== "boolean") throw fail();
-  if (!Array.isArray(observations) || !Array.isArray(failures)) throw fail();
-  if (status === "observed" && !(read.slot === null || isSlot(read.slot))) throw fail();
-  return read as unknown as FailoverRead;
+  if (status !== "observed" && status !== "inconsistent" && status !== "unavailable") return null;
+  if (typeof commitment !== "string" || typeof hedged !== "boolean") return null;
+  if (!Array.isArray(observations) || !Array.isArray(failures)) return null;
+  const slot = status === "observed" ? read.slot : null;
+  if (!(slot === null || isSlot(slot))) return null;
+  return { status, commitment, hedged, slot, observations: entries(observations), failures: entries(failures) };
 }
 
 /** One endpoint's running counts; `mixed` notes that its records reported more than one host. */
@@ -143,7 +211,9 @@ type EndpointTally = FailoverEndpointSummary & { mixed: boolean };
  * Fails closed: a value that is not a read outcome (a missing or unknown `status`, a non-string
  * `commitment`, a non-boolean `hedged`, non-array `observations` or `failures`, or an `observed`
  * slot that is not a non-negative safe integer) throws a `TypeError` that names only its position.
- * A record that breaks the redaction contract does not throw; it is flagged and not counted.
+ * So does a hole in the list or a value that throws when read. No summary exists then, so a malformed
+ * slot never replaces an accepted one. A record that breaks the redaction contract does not throw; it
+ * is flagged and not counted.
  */
 export function summarizeFailoverObservations(reads: readonly FailoverRead[]): FailoverSummary {
   if (!Array.isArray(reads)) throw new TypeError("reads must be an array");
@@ -170,14 +240,17 @@ export function summarizeFailoverObservations(reads: readonly FailoverRead[]): F
     row[field] += 1;
   };
 
-  reads.forEach((value, readAt) => {
-    const read = checkRead(value, readAt);
+  for (let readAt = 0; readAt < reads.length; readAt += 1) {
+    const read = quietly(() => inspectRead(reads[readAt]));
+    if (read === null) throw new TypeError("read " + readAt + " is not a failover read outcome");
     summary.reads += 1;
     summary[read.status] += 1;
     if (read.hedged) summary.hedged += 1;
+    const named = COMMITMENT_NAME.test(read.commitment);
+    if (!named) flagged.push({ read: readAt, record: "commitment", at: 0 });
 
     const answered = read.observations.map((record, at) => {
-      const clean = inspectObservation(record);
+      const clean = quietly(() => inspectObservation(record));
       if (clean === null) flagged.push({ read: readAt, record: "observation", at });
       else count(clean, "answers");
       return clean;
@@ -186,7 +259,7 @@ export function summarizeFailoverObservations(reads: readonly FailoverRead[]): F
     let below = 0;
     const winner = read.status === "observed" && read.hedged && answered.length === 1 ? answered[0] ?? null : null;
     read.failures.forEach((record, at) => {
-      const clean = inspectFailure(record, failureKinds);
+      const clean = quietly(() => inspectFailure(record, failureKinds));
       if (clean === null) {
         flagged.push({ read: readAt, record: "failure", at });
         below += 1;
@@ -200,11 +273,11 @@ export function summarizeFailoverObservations(reads: readonly FailoverRead[]): F
     // record was still in flight when the winner answered.
     if (winner !== null && below < winner.endpoint) summary.hedgeWins += 1;
 
-    if (read.status === "observed" && read.slot !== null) {
+    if (named && read.slot !== null && !answered.includes(null)) {
       const previous = highest[read.commitment];
       if (previous === undefined || read.slot > previous) highest[read.commitment] = read.slot;
     }
-  });
+  }
 
   const endpoints = Object.values(tally)
     .sort((left, right) => left.endpoint - right.endpoint)

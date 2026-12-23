@@ -27,3 +27,4 @@ export * from "./holdout.js";
 export * from "./ranking.js";
 export * from "./calibration-bins.js";
 export * from "./bootstrap.js";
+export * from "./eval-report.js";

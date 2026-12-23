@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/runner",
   "path": "packages/runner",
-  "tests": 95,
+  "tests": 108,
   "readmeRow": "| [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage |",
-  "indexRow": "| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 95 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |",
+  "indexRow": "| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 108 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |",
   "section": [
     "### @bark/runner",
     "",

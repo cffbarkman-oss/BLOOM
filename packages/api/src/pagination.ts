@@ -30,6 +30,21 @@ export const R1_DISCOVERY_CURSOR_SCOPE = "/v1/views/r1/discovery";
  */
 const LONE_SURROGATE = /[\uD800-\uDFFF]/u;
 
+/**
+ * Unpadded base64url in its one canonical spelling: whole bytes only, and the unused low bits of a
+ * short final group are zero. It also excludes every non-ASCII code unit, surrogates included.
+ */
+const CANONICAL_BASE64URL = /^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-][AQgw]|[A-Za-z0-9_-]{2}[AEIMQUYcgkosw048])?$/;
+
+/**
+ * The base64url characters that the bytes of `head` decide on their own, so every encoding of a
+ * longer text that starts with `head` begins with them.
+ */
+function decidedWirePrefix(head: string): string {
+  const bytes = Buffer.from(head, "utf8");
+  return bytes.toString("base64url").slice(0, Math.floor((bytes.length * 4) / 3));
+}
+
 /** A cursor position or list scope: a non-empty, well-formed UTF-16 string. */
 function isCursorText(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && !LONE_SURROGATE.test(value);
@@ -71,25 +86,40 @@ export function encodeCursor(id: string, scope = DEFAULT_SCOPE): string {
 /**
  * Null means malformed, oversized or from a different list, never a usable position. An invalid
  * expected scope (not a non-empty, well-formed string) matches no list, so it also yields null.
+ *
+ * It accepts exactly what `encodeCursor` mints for this scope, and refuses as early as it can:
+ * a wrong type, length, spelling, version or list is refused before the wire text is decoded, and
+ * bytes that are not UTF-8 before anything is parsed. Only the position, one JSON string, is ever
+ * parsed, so wire text cannot build an object (or a `__proto__`, `constructor` or `prototype` key).
+ * Those three words are still ordinary positions: a position is compared, never used as a key.
  */
 export function decodeCursor(cursor: string, scope = DEFAULT_SCOPE): string | null {
   if (!isCursorText(scope)) return null;
-  // The base64url alphabet is ASCII, so this also refuses any surrogate code unit in the wire text.
   if (typeof cursor !== "string" || cursor.length === 0 || cursor.length > MAX_CURSOR_LENGTH ||
-      !/^[A-Za-z0-9_-]+$/.test(cursor)) return null;
+      !CANONICAL_BASE64URL.test(cursor)) return null;
+  // The payload is [1,"scope","position"]; everything before the position is known from the scope.
+  const head = "[1," + JSON.stringify(scope) + ",";
+  if (!cursor.startsWith(decidedWirePrefix(head + "\""))) return null;
   try {
-    const decoded: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(cursor, "base64url")));
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(cursor, "base64url"));
+    // A position opens with a quote, so only a string literal is ever handed to the parser. The wire
+    // prefix alone cannot prove that quote: a space, for one, shares its leading bits.
+    if (!text.startsWith(head + "\"")) return null;
+    const position: unknown = JSON.parse(text.slice(head.length, -1));
     // JSON can spell a lone surrogate as the escape "\ud800"; refuse that position too.
-    if (!Array.isArray(decoded) || decoded.length !== 3 || decoded[0] !== 1 || decoded[1] !== scope ||
-        !isCursorText(decoded[2])) return null;
-    // Node's base64 decoder alone does not enforce a single canonical representation.
-    return encodeCursor(decoded[2], scope) === cursor ? decoded[2] : null;
+    if (!isCursorText(position)) return null;
+    // Any other JSON spelling of the same position (spaces, escapes) is not the cursor we mint.
+    return encodeCursor(position, scope) === cursor ? position : null;
   } catch {
     return null;
   }
 }
 
-/** Clamps a caller-supplied limit into the supported range. */
+/**
+ * The page size for any input. A finite number is rounded down and clamped into `1..MAX_LIMIT`.
+ * Anything else (`undefined`, `NaN`, either infinity, a non-number) counts as no limit and gets
+ * `DEFAULT_LIMIT`, so an infinity can never ask for the largest page.
+ */
 export function clampLimit(limit: number | undefined): number {
   if (limit === undefined || !Number.isFinite(limit)) return DEFAULT_LIMIT;
   const whole = Math.floor(limit);
@@ -104,6 +134,10 @@ export function clampLimit(limit: number | undefined): number {
  * page. An unknown cursor yields the first page rather than an error, because a stale bookmark
  * should not look like a failure. HTTP callers must validate the wire cursor with the expected
  * scope before calling this helper; the pure list operation retains its restart behavior.
+ *
+ * Because the cursor names an item and not an offset, items added at either end between two
+ * fetches never move the resume point: later additions are reached in list order, earlier ones
+ * are not revisited.
  *
  * A malformed list or scope is a caller bug, not a stale bookmark, so it throws on every call
  * (not only when a next cursor is due): TypeError unless `items` is a dense array of non-nullish

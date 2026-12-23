@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { CASES, COMMAND_TIMEOUT_MS, DEFAULT_GATES, assessMutation, gateNumber, renderGateGuide, runMutation, validateCases } from "./gate-mutations.mjs";
+import { CASES, COMMAND_TIMEOUT_MS, DEFAULT_GATES, assessMutation, copyNeedsRegistersRefresh, gateNumber, renderGateGuide, runMutation, validateCases } from "./gate-mutations.mjs";
 
 test("gate mutation manifest and guide cover the aggregate in order", () => {
   validateCases();
@@ -87,6 +87,18 @@ test("gate mutation verdict requires a passing control, targeted diagnostic and 
   assert.equal(assessMutation(clean, { ...rejected, status: 0 }, item).result, "missed");
   assert.equal(assessMutation(clean, { ...rejected, status: 0 }, { ...item, expectedStatus: 0 }).result, "advisory");
   assert.equal(assessMutation(clean, rejected, { ...item, expectedStatus: 0 }).result, "missed");
+});
+
+test("gate mutation copies render the aggregates first only where check-all reports their drift as a notice", () => {
+  // diag-main-red-09fba774 (21 Dec 2026): on a push to main the real counts gate passed with a
+  // registers-drift notice, while the strict copy's clean control failed on the same lag.
+  const push = { GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" };
+  assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: push }), true);
+  assert.equal(copyNeedsRegistersRefresh({ mode: "pr", env: push }), false);
+  assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: {} }), false);
+  assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: { ...push, GITHUB_EVENT_NAME: "schedule" } }), false);
+  assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: { ...push, GITHUB_EVENT_NAME: "workflow_dispatch" } }), false);
+  assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: { ...push, GITHUB_REF: "refs/heads/other" } }), false);
 });
 
 test("gate mutation full run refuses without exact opt-in", () => {

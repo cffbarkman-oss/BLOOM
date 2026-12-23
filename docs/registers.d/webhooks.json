@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/webhooks",
   "path": "packages/webhooks",
-  "tests": 45,
+  "tests": 87,
   "readmeRow": "| [@bark/webhooks](packages/webhooks) | Scoped synthetic read-only webhook subscriptions and delivery worker. | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection |",
-  "indexRow": "| [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 45 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |",
+  "indexRow": "| [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 87 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |",
   "section": [
     "### @bark/webhooks",
     "",
@@ -20,6 +20,7 @@
     "  - From [src/service.ts](../packages/webhooks/src/service.ts): `WebhookInputError`, `WebhookService`, `WebhookServiceOptions`.",
     "  - From [src/sources.ts](../packages/webhooks/src/sources.ts): `AlertWebhookAudience`, `AlertWebhookSource`, `ListingWebhookAudience`, `alertFiredWebhookEvent`, `listingStatusWebhookEvent`, `projectObservedWebhookEvent`.",
     "  - From [src/transport.ts](../packages/webhooks/src/transport.ts): `WebhookRequest`, `WebhookResolver`, `WebhookTarget`, `WebhookTransport`, `WebhookTransportError`, `WebhookTransportErrorCode`, `WebhookTransportOptions`, `createWebhookTransport`, `isPublicWebhookAddress`, `resolveWebhookTarget`, `validateWebhookUrl`.",
+    "  - From [src/delivery-preflight.ts](../packages/webhooks/src/delivery-preflight.ts): `WEBHOOK_PREFLIGHT_MAX_ADDRESSES`, `WEBHOOK_PREFLIGHT_MAX_BODY_BYTES`, `WebhookPreflightAccepted`, `WebhookPreflightInput`, `WebhookPreflightRefusal`, `WebhookPreflightRefused`, `WebhookPreflightResult`, `checkWebhookDeliveryPreflight`.",
     "",
     "**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).",
     ""

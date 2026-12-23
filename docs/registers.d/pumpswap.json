@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/pumpswap",
   "path": "packages/pumpswap",
-  "tests": 72,
+  "tests": 113,
   "readmeRow": "| [@bark/pumpswap](packages/pumpswap) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | @bark/solana |",
-  "indexRow": "| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 72 | @bark/solana | #1, #15 |",
+  "indexRow": "| [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 113 | @bark/solana | #1, #15 |",
   "section": [
     "### @bark/pumpswap",
     "",

@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-gates",
   "path": "packages/frontier-gates",
-  "tests": 7,
+  "tests": 38,
   "readmeRow": "| [@bark/frontier-gates](docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | @bark/frontier, @bark/solana |",
-  "indexRow": "| [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |",
+  "indexRow": "| [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 38 | @bark/frontier, @bark/solana | - |",
   "section": [
     "### @bark/frontier-gates",
     "",

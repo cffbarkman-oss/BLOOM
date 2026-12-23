@@ -4,7 +4,7 @@
 
 ## What it is
 
-The launch venues keep their fees in on-chain accounts. An admin or an operator can change most of them at any time. So Bark reads every venue fee live, at quote time, and never keeps one as a constant (LAUNCH-VENUE-ZERO-FEE-PROFILE.md section 7.1). A fee that was not read shows as "unknown", never as 0 bps (F5).
+The launch venues keep their fees in on-chain accounts. An admin or an operator can change most of them at any time. So Bark reads every venue fee live, at quote time, and never keeps one as a constant (LAUNCH-VENUE-ZERO-FEE-PROFILE.md section 7.1). A fee that was not read shows as "unknown", never as 0 bps (F5). A fee that the read account does not hold shows as "unavailable", also never as 0 bps.
 
 The module packages/venues/src/venue-fee-configs.ts decodes six account kinds from bytes that a caller already fetched. It holds no venue fee value. It has no endpoint, no environment read and no default network. It never sends a transaction and needs no key.
 
@@ -63,7 +63,7 @@ Offsets are absolute and include the discriminator. Meteora fee numerators are o
 | referralFeePercent | 154 | 50 | u8 | referrer part of the protocol fee | config.rs:45; fee.rs:80 |
 | compoundingFeeBps | 158 | 54 | u16 | non-zero only with collect mode 2 | config.rs:48; fee.rs:84 |
 | collectFeeMode | 201 | 484 | u8 | 0 both tokens, 1 token B only, 2 compounding | config.rs:192; pool.rs:49-57, 154 |
-| configType | 202 | none | u8 | 0 static, 1 dynamic (the creator sets fees) | config.rs:30-36, 194 |
+| configType | 202 | none | u8 | 0 static, 1 dynamic (pools hold the fees; see States) | config.rs:30-36, 194 |
 | feeVersion | none | 486 | u8 | total fee cap: 0 at 50%, 1 at 99% | pool.rs:158; constants.rs:143-149 |
 
 The DAMM v2 base-fee block is 32 bytes. Its cliffFeeNumerator (u64 at +0) and baseFeeMode (u8 at +8) sit in the same place in every mode (DAMM:base_fee/base_fee_serde.rs:37). The rest depends on the mode:
@@ -73,6 +73,8 @@ The DAMM v2 base-fee block is 32 bytes. Its cliffFeeNumerator (u64 at +0) and ba
 | 0, 1 time scheduler | numberOfPeriod u16 | periodFrequency u64 | (inside +16) | reductionFactor u64 | fee_time_scheduler.rs:53-60 |
 | 2 rate limiter, deprecated | feeIncrementBps u16 | maxLimiterDuration u32 | maxFeeBps u32 | referenceAmount u64 | fee_rate_limiter.rs:53-61 |
 | 3, 4 market-cap scheduler | numberOfPeriod u16 | sqrtPriceStepBps u32 | schedulerExpirationDuration u32 | reductionFactor u64 | fee_market_cap_scheduler.rs:56-64 |
+
+Mode 2 is deprecated. No new config or pool can choose it (DAMM:params/fee_parameters.rs:38-41, instructions/initialize_pool/ix_initialize_pool.rs:219). An existing pool in this mode pays its cliff as a flat base fee. The limiter fields do not change it (DAMM:base_fee/fee_rate_limiter.rs:105-113). The cp-amm SDK 1.5.1 quote still applies the limiter (its src/math/poolFees/baseFee/baseFeesHandler.ts:70-99). So inside the limiter window it can quote more than the pool charges.
 
 The dynamic-fee block has the same relative offsets in all three Meteora accounts. They are: initialized u8 at +0 (only 0 or 1), maxVolatilityAccumulator u32 at +8, variableFeeControl u32 at +12, then binStep, filterPeriod, decayPeriod and reductionFactor as u16 at +16, +18, +20 and +22.
 
@@ -109,9 +111,19 @@ Every LaunchLab offset comes from LL-IDL. PlatformConfig bytes 112 to 688 hold t
 
 `observeVenueFees(kind, bytes, slot)` returns one reading per field.
 
-- **observed:** the bytes were fetched and decoded. Each reading carries its value and the slot of the read. A read 0 is an observed 0, not unknown.
+- **observed:** the bytes were fetched and decoded. Each reading carries its value and the slot of the read. A read 0 is an observed 0, not unknown, in every account that holds the fee.
+- **unavailable:** the account was read, but the fee lives in another kind of account. Only a type-1 (dynamic) DAMM v2 Config gives this state. The program writes no fee into such a config (DAMM:state/config.rs:326-336), so its fee bytes are zeros that no pool pays. Each of its fee fields then carries a reason, `readFrom: "damm-v2-pool"` and the slot, and no value. configType stays observed.
 - **unknown:** there are no bytes, after a failed or missing read. Then every field of that account is unknown, never 0 (F5).
 - **refused:** bytes that are not this account throw a `VenueFeeConfigError`. That covers a wrong length or discriminator, and an enum or flag byte the pinned program does not define. A bad slot or kind throws as well. The caller shows the venue as unavailable, which is not the same as unknown.
+
+A type-1 config's fees are in each pool's own DAMM v2 Pool account. Its address is a program address derived from the config and both mints (DAMM:instructions/initialize_pool/ix_initialize_pool_with_dynamic_config.rs:76-84). The reasons say who set each value in that pool:
+
+| Field of a type-1 Config | Reason | Where the pool's value comes from |
+| --- | --- | --- |
+| baseFee, dynamicFee, compoundingFeeBps, collectFeeMode | set by the pool creator | the creator's parameters (DAMM:instructions/initialize_pool/ix_initialize_pool_with_dynamic_config.rs:188-199, 240-256) |
+| protocolFeePercent, referralFeePercent | set by the program for each pool | program constants (DAMM:params/fee_parameters.rs:96-97, 106-107) |
+
+The decoder still returns the stored bytes of a type-1 config, so show fees only through `observeVenueFees`.
 
 A decoder does not judge whether a stored rate is sensible. The quote modules refuse rates that cannot price.
 
@@ -138,7 +150,7 @@ packages/venues/test/fixtures/venue-fee-configs.devnet.json holds seven accounts
 | launchlab-platform-config-raydium-default | 2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a | 533980504 | platform and creator fee 0.25% each; LP 10% creator, 90% burned |
 | cpmm-amm-config-0 | 5MxLgy9oPdTC3YgkiePHqr3EoCRD9uLVYRQS2ANAs7wy | 533980509 | trade 0.25%, protocol 12%, fund 4%, creator 0.25%, pool creation fee 0.15 SOL |
 | damm-v2-config-fixed-bps-25 | 7F6dnUcRuyM2TwR8myT1dYypFXpPSxqwKNSFNkxyNESd | 533980516 | static config, 25 bps cliff, dynamic fee on |
-| damm-v2-config-customizable | A8gMrEPJkacWkcb3DGwtJwTe16HktSEfvwtuDh2MCtck | 533980523 | dynamic config, every fee field 0 |
+| damm-v2-config-customizable | A8gMrEPJkacWkcb3DGwtJwTe16HktSEfvwtuDh2MCtck | 533980523 | dynamic config: fee bytes 0, fee fields read unavailable |
 | damm-v2-pool-wsol-usdc-customizable | 7GaMagsYRFmTur6ZpNYv3P2V1z6aa31jqoTmzuVR2PPp | 533980529 | 10 bps cliff, dynamic fee on, fee version 0 |
 
 The LaunchLab IDL account 3n9vvtNVMutbyHgyWVHhRxN71dNiF6xySpXH6RwWe4hq was read at slot 533978513. Its inflated JSON digest equals LL-IDL. The two PlatformConfig records store zero bytes over the name, web and image text, which is a third party's text. Each keeps the original digest next to the stored one.
@@ -176,5 +188,15 @@ The subtests run inside AUD-144 in packages/venues/test/decoder-validation.synth
 - the synthetic DBC buffers rebuilt from the report values;
 - refusal of a wrong length, discriminator, enum byte or input type;
 - unknown for undefined bytes, and the slot on every observed reading.
+
+packages/venues/test/venue-fee-configs-type1.synthetic.test.ts checks the dynamic-config rule on its own:
+
+- the recorded dynamic config reads unavailable, never an observed 0;
+- under type 1, the static config's 25 bps fee bytes read unavailable too;
+- the recorded static config reads observed as before, and so do zero fee bytes under type 0;
+- undefined type bytes, bad slots and short bytes are refused;
+- missing bytes read unknown, with no reason or pointer;
+- readFrom leads to the recorded DAMM v2 Pool, where every withheld field is observed;
+- among all ten fixtures, only the dynamic config reads unavailable.
 
 Each check names the mutation that would make it fail.
