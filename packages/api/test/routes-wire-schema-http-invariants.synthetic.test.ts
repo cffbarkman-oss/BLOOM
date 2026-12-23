@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import fc from "fast-check";
-import { apiError, consume, isExhausted, mapRequestError, rateLimitHeaders, type RateLimitState } from "../src/http.js";
+import {
+  apiError, consume, isExhausted, mapRequestError, rateLimitHeaders, type RateLimitState, type RequestFailureCode,
+} from "../src/http.js";
 import { TokenBucketService } from "../src/limits.js";
 import { MAX_LIMIT } from "../src/pagination.js";
 import * as routeModule from "../src/routes.js";
@@ -88,7 +90,7 @@ function admits(schema: WireSchema, value: unknown): boolean {
   }
   if (isRecord(value)) {
     const properties = schema.properties ?? {};
-    if ((schema.required ?? []).some(key => value[key] === undefined)) return false;
+    if ((schema.required ?? []).some(key => !Object.hasOwn(value, key) || value[key] === undefined)) return false;
     for (const [key, item] of Object.entries(value)) {
       if (item === undefined) continue;
       if (Object.hasOwn(properties, key)) {
@@ -265,8 +267,13 @@ test("error envelopes from the HTTP helpers satisfy the published wire schemas",
   assert.deepEqual([...published!].sort(), [...ERROR_CODES].sort());
   const api = WIRE_SCHEMAS.ApiError!;
   for (const code of ERROR_CODES) accepts(api, [apiError(code, "synthetic", "req-1")]);
-  for (const code of ["bad_request", "invalid_cursor", "secret-fields-forbidden", "internal"] as const) {
-    accepts(api, [mapRequestError(code, "req-1").body]);
+  const statuses: Record<RequestFailureCode, number> = {
+    bad_request: 400, invalid_cursor: 400, "secret-fields-forbidden": 400, internal: 500,
+  };
+  for (const [code, status] of Object.entries(statuses) as Array<[RequestFailureCode, number]>) {
+    const mapped = mapRequestError(code, "req-1");
+    assert.deepEqual([Object.keys(mapped), mapped.status, mapped.body.error.code], [["status", "body"], status, code]);
+    accepts(api, [mapped.body]);
   }
   const envelope = apiError("internal", "synthetic", "req-1");
   accepts(api, [{ ...envelope, mode: "demo" }]);
@@ -430,9 +437,16 @@ test("each group keeps its path prefix and exactly one grant field", () => {
   }
 });
 
-test("unauthenticated routes carry only public grants", () => {
+test("the unauthenticated route set is pinned and carries only public grants", () => {
   const open = ROUTES.filter(route => route.auth === "none");
-  assert.ok(open.length > 0);
+  // The list is pinned whole. Private core routes carry no grant field to catch a switch to open.
+  assert.deepEqual(open.map(route => route.path).sort(), [
+    "/health", "/launches", "/market/discovery", "/market/projects/:projectId", "/market/projects/:projectId/evidence",
+    "/market/projects/:projectId/holders", "/market/projects/:projectId/quote", "/market/search", "/tokens/:mint",
+    "/tokens/:mint/candles", "/tokens/:mint/chart.svg", "/tokens/:mint/markers", "/tokens/:mint/metrics",
+    "/tokens/:mint/page", "/tokens/search", "/trades", "/v1/listing/projects/:projectId/removal-notice",
+    "/v1/market/:asset/candles",
+  ]);
   for (const route of open) {
     assert.equal(route.method, "GET", route.path);
     assert.ok(route.marketScope === undefined || route.marketScope === "public", route.path);
