@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import { brierScore, calibration, confusionMatrix, evaluate, type Labeled } from "../src/metrics.js";
 import { assertNoLeakage, temporalSplit, thresholdFromTraining } from "../src/split.js";
 import { activityMatchedPlacebo, matchRate } from "../src/placebo.js";
@@ -185,4 +185,92 @@ test("a bucket that runs dry is reported, not silently re-matched", () => {
 test("a boolean label is refused instead of silently scoring as a negative", () => {
   const samples = [{ id: "x", at: 1, score: 0.9, label: true }] as unknown as never;
   assert.throws(() => confusionMatrix(samples, 0.5), /label must be 0 or 1/);
+});
+
+describe("non-finite and out-of-range inputs are refused", () => {
+  const NOT_FINITE = [NaN, Infinity, -Infinity, undefined, null, "0.9"] as unknown as number[];
+
+  test("confusionMatrix refuses a non-finite score at every position, label and threshold", () => {
+    for (const score of NOT_FINITE) {
+      for (const label of [0, 1] as const) {
+        for (let at = 0; at <= DATA.length; at += 1) {
+          const samples = [...DATA.slice(0, at), sample("bad", label, score), ...DATA.slice(at)];
+          // null disables flags, but an unscored sample is still not a true negative
+          for (const threshold of [0.5, 0, null]) {
+            const expected = { name: "RangeError", message: "score must be a finite number, got " + String(score) };
+            assert.throws(() => confusionMatrix(samples, threshold), expected);
+            assert.throws(() => evaluate(samples, threshold), expected);
+          }
+        }
+      }
+    }
+  });
+
+  test("confusionMatrix refuses a non-finite threshold, with or without samples", () => {
+    for (const threshold of NOT_FINITE.filter((value) => value !== null)) {
+      const expected = { name: "RangeError", message: "threshold must be a finite number or null (disabled), got " + String(threshold) };
+      for (const samples of [DATA, []]) {
+        assert.throws(() => confusionMatrix(samples, threshold), expected);
+        assert.throws(() => evaluate(samples, threshold), expected);
+      }
+    }
+  });
+
+  test("a null threshold and finite values outside 0..1 keep their meaning", () => {
+    const disabled = confusionMatrix(DATA, null);
+    assert.deepEqual(
+      [disabled.truePositives, disabled.falsePositives, disabled.trueNegatives, disabled.falseNegatives, disabled.threshold],
+      [0, 0, 3, 3, null],
+    );
+    const raw = confusionMatrix([sample("a", 1, 12.5), sample("b", 0, -3)], 2);
+    assert.deepEqual([raw.truePositives, raw.falsePositives, raw.trueNegatives, raw.falseNegatives], [1, 0, 1, 0]);
+  });
+
+  test("calibration refuses a bad score at every position instead of dropping it", () => {
+    const outside = [-0.0001, 1.0001, -Number.MIN_VALUE, 1 + Number.EPSILON];
+    for (const score of [...NOT_FINITE, ...outside]) {
+      for (let at = 0; at <= DATA.length; at += 1) {
+        const samples = [...DATA.slice(0, at), sample("bad", 1, score), ...DATA.slice(at)];
+        for (const buckets of [1, 10]) {
+          assert.throws(() => calibration(samples, buckets), {
+            name: "RangeError",
+            message: "calibration score must be a finite number within 0..1, got " + String(score),
+          });
+        }
+      }
+    }
+  });
+
+  test("calibration refuses a bucket count that cannot index a bucket", () => {
+    for (const buckets of [0, -1, 2.5, NaN, Infinity, null, "10"] as unknown as number[]) {
+      for (const samples of [DATA, []]) {
+        assert.throws(() => calibration(samples, buckets), {
+          name: "RangeError",
+          message: "calibration buckets must be a positive integer, got " + String(buckets),
+        });
+      }
+    }
+  });
+
+  test("calibration puts scores 0, 0.5 and 1 in their exact buckets", () => {
+    const edges = [sample("one", 1, 1), sample("zero", 0, 0), sample("half", 1, 0.5)];
+    assert.deepEqual(calibration(edges, 1), [{ low: 0, high: 1, predicted: 0.5, observed: 2 / 3, count: 3 }]);
+    // 0.5 opens the upper half; 1 belongs to the last bucket rather than to one past the end
+    assert.deepEqual(calibration(edges, 2), [
+      { low: 0, high: 0.5, predicted: 0, observed: 0, count: 1 },
+      { low: 0.5, high: 1, predicted: 0.75, observed: 1, count: 2 },
+    ]);
+    // an odd count has 0.5 inside its middle bucket
+    assert.deepEqual(calibration(edges, 5), [
+      { low: 0, high: 0.2, predicted: 0, observed: 0, count: 1 },
+      { low: 0.4, high: 0.6, predicted: 0.5, observed: 1, count: 1 },
+      { low: 0.8, high: 1, predicted: 1, observed: 1, count: 1 },
+    ]);
+    assert.deepEqual(calibration(edges), [
+      { low: 0, high: 0.1, predicted: 0, observed: 0, count: 1 },
+      { low: 0.5, high: 0.6, predicted: 0.5, observed: 1, count: 1 },
+      { low: 0.9, high: 1, predicted: 1, observed: 1, count: 1 },
+    ]);
+    assert.deepEqual(calibration([]), []);
+  });
 });
