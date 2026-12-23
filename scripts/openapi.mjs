@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { ROUTES, WIRE_ROUTES, WIRE_SCHEMAS, IDEMPOTENCY_KEY_HEADER, MARKET_CANDLE_PATH, MARKET_CANDLE_IDENTIFIER_PATTERN, WEBHOOK_SUBSCRIPTION_ID_PATTERN, WATCHLIST_ID_PATTERN, HELP_CONTENT_SLUG_PATTERN } from "@bark/api";
 import { breakingChanges, changelogCovers, contractDigest } from "./openapi-compat.mjs";
 import { resolveBaseRef } from "./base-ref.mjs";
@@ -54,15 +55,22 @@ const response = (description, schema, mime) => ({ description, content: schemaC
 const error = description => response(description, ref("ApiError"));
 const responseTypes = { json: "application/json", html: "text/html", svg: "image/svg+xml", text: "text/plain" };
 
+/** Pure function of its arguments. Paths, query parameters, schemas and the inside of each surface entry keep their
+ * declared order, because order is part of the published bytes. The order of the `wire` and `surfaces` lookup maps,
+ * and of the keys in a route record, never shows. Input that the contract cannot express exactly is refused, not
+ * dropped: see the checks below main(). */
 export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
   const paths = {};
   const seen = new Set();
   const schemes = {};
+  const components = checkedComponents(schemas);
   for (const route of routes) {
+    checkRoute(route);
     const shape = wire[route.path];
     const surface = surfaces[route.path];
     if (!shape || !surface || seen.has(route.path)) throw new Error("missing or duplicate wire/surface entry: " + route.path);
     seen.add(route.path);
+    checkWire(route, shape, surface);
     const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope ?? route.r1Scope ?? route.r2Scope ?? route.notifyScope ?? route.webhookScope ?? route.watchlistScope ?? route.searchScope ?? route.walletTrackingScope ?? route.moderationScope ?? route.creatorScope ?? route.supportScope ?? route.listingScope ?? route.paperScope ?? route.rankingScope ?? route.privacyScope ?? route.helpContentScope;
     if (scope !== undefined) {
       const expectedStatus = route.launchpadScope !== undefined
@@ -73,7 +81,8 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
           (expectedStatus === "requires-configuration" &&
             (surface.whenUnconfigured?.status !== 501 || surface.whenUnconfigured?.code !== "not_implemented")))
         throw new Error("surface metadata disagrees with route policy: " + route.path);
-    }
+    } else if (["method", "scope", "idempotencyRequired", "status", "whenUnconfigured"].some(key => surface[key] !== undefined))
+      throw new Error("surface metadata disagrees with route policy: " + route.path);
     const path = route.path.replace(/:([A-Za-z][A-Za-z0-9]*)/g, "{$1}");
     const params = [...route.path.matchAll(/:([A-Za-z][A-Za-z0-9]*)/g)].map(match =>
       ({ name: match[1], in: "path", required: true, schema:
@@ -171,35 +180,26 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
       ...(route.complianceTag ? { tags: [route.complianceTag] } : {}),
       security: scopes.length ? [requirement] : [],
       "x-required-scopes": scopes,
-      "x-rate-limit": route.rateLimit,
+      "x-rate-limit": { windowSeconds: route.rateLimit.windowSeconds, max: route.rateLimit.max },
       "x-surface": surface,
       "x-client": frontier || legacyOrder ? "frontier-pending" : route.method === "GET" || route.path === "/launchpad/projects" ? "read-draft" : "excluded",
       parameters: params,
-      ...(shape.body ? { requestBody: { required: !shape.bodyOptional, content: schemaContent(shape.body) } } : {}),
+      ...(shape.body !== undefined ? { requestBody: { required: !shape.bodyOptional, content: schemaContent(shape.body) } } : {}),
       responses,
     };
-    paths[path] = { [route.method.toLowerCase()]: operation };
+    paths[path] = { [route.method.toLowerCase()]: checkedOperation(operation, components, route.method + " " + route.path) };
   }
   for (const path of [...Object.keys(wire), ...Object.keys(surfaces)]) {
     if (!seen.has(path)) throw new Error("wire/surface entry has no route: " + path);
   }
   const operationIds = Object.values(paths).flatMap(methods => Object.values(methods).map(op => op.operationId));
-  if (new Set(operationIds).size !== operationIds.length) throw new Error("duplicate OpenAPI operation IDs");
-  function checkRefs(value) {
-    if (value === null || typeof value !== "object") return;
-    if (typeof value.$ref === "string") {
-      const prefix = "#/components/schemas/";
-      if (!value.$ref.startsWith(prefix) || !Object.hasOwn(schemas, value.$ref.slice(prefix.length)))
-        throw new Error("unresolved schema reference: " + value.$ref);
-    }
-    for (const child of Object.values(value)) checkRefs(child);
-  }
-  checkRefs(paths);
-  checkRefs(schemas);
+  if (new Set(operationIds).size !== operationIds.length) throw new Error("duplicate OpenAPI operation IDs: " + repeated(operationIds));
+  checkTemplates(Object.keys(paths));
+  if (typeof version !== "string" || !version) throw new Error("API version is not a non-empty string");
   return {
     openapi: "3.1.0", info: { title: "Bark HTTP API", version,
       description: "Recorded read and draft scaffold. No financial authority or production approval." },
-    paths, components: { schemas, securitySchemes: schemes },
+    paths, components: { schemas: components, securitySchemes: schemes },
   };
 }
 
@@ -255,6 +255,159 @@ function main() {
   if (problems.length) throw new Error(problems.join("\n"));
   console.log("OpenAPI and client contract ok: " + ROUTES.length + " routes");
 }
+
+// Input checks. The typed tables in @bark/api already meet every rule here. They matter when a table and this
+// generator drift apart. Without them, most such inputs produced a contract that was wrong but looked complete.
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const repeated = names => names.find((name, index) => names.indexOf(name) !== index);
+function checkKeys(value, known, what, at) {
+  const unknown = Object.keys(value).find(key => !known.includes(key));
+  if (unknown !== undefined) throw new Error("unknown " + what + " " + unknown + ": " + at);
+}
+
+/** Every scope value the generator can translate, by route field. scopesFor() derives extra grants by comparing
+ * strings, so an unlisted value would publish a weaker requirement than the server enforces. It is refused here. */
+const SCOPE_VALUES = {
+  launchpadScope: ["launchpad:read", "launchpad:draft", "launchpad:consent", "launchpad:claim"],
+  requiredScope: ["admin"],
+  marketScope: ["public", "admin"],
+  intelScope: ["read"],
+  socialScope: ["read", "read+social-write"],
+  r1Scope: ["read"],
+  r2Scope: ["read", "admin"],
+  notifyScope: ["read", "read+social-write"],
+  webhookScope: ["read", "read+webhook-write"],
+  watchlistScope: ["read", "read+watchlist-write"],
+  searchScope: ["read"],
+  walletTrackingScope: ["read", "read+social-write"],
+  moderationScope: ["read+moderation-queue", "read+moderation-own", "read+reporter-write", "read+moderation-staff",
+    "read+moderation-decision", "read+appeal-review"],
+  creatorScope: ["read+creator", "read+creator-write"],
+  supportScope: ["read+support-owner", "read+support-owner-write", "read+support-admin", "read+support-admin-write"],
+  listingScope: ["admin+listing-principal", "admin+listing-requester", "admin+listing-reviewer",
+    "admin+listing-independent-reviewer", "public-notice"],
+  paperScope: ["read", "read+paper-write"],
+  rankingScope: ["read"],
+  privacyScope: ["read+privacy-owner", "read+privacy-owner-write", "admin+privacy-review", "admin+privacy-run"],
+  helpContentScope: ["read+help-reader", "read+help-editor", "read+help-author", "read+help-reviewer"],
+};
+/** The only scope values an unauthenticated route may carry, and that a keyed route may not. */
+const PUBLIC_SCOPES = ["public", "public-notice"];
+const ROUTE_FIELDS = ["method", "path", "auth", "rateLimit", "description", "responseType", "complianceTag",
+  "idempotencyRequired", ...Object.keys(SCOPE_VALUES)];
+const ROUTE_PATH = /^(?:\/(?::[A-Za-z][A-Za-z0-9]*|[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*))+$/;
+
+function checkRoute(route) {
+  if (!isRecord(route)) throw new Error("route is not an object");
+  const at = String(route.method) + " " + String(route.path);
+  const refuse = reason => { throw new Error(reason + ": " + at); };
+  if (typeof route.path !== "string" || !ROUTE_PATH.test(route.path)) refuse("malformed route path");
+  if (repeated(route.path.split("/").filter(part => part.startsWith(":"))) !== undefined) refuse("repeated path parameter");
+  checkKeys(route, ROUTE_FIELDS, "route field", at);
+  if (!["GET", "POST"].includes(route.method)) refuse("unknown route method");
+  if (!["none", "key"].includes(route.auth)) refuse("unknown auth mode " + String(route.auth));
+  const fields = Object.keys(SCOPE_VALUES).filter(field => route[field] !== undefined);
+  if (fields.length > 1) refuse("more than one route scope (" + fields.join(", ") + ")");
+  for (const field of fields) {
+    if (!SCOPE_VALUES[field].includes(route[field])) refuse("unknown " + field + " " + String(route[field]));
+    if (PUBLIC_SCOPES.includes(route[field]) !== (route.auth === "none")) refuse("auth mode disagrees with " + field);
+  }
+  if (route.idempotencyRequired !== undefined && route.idempotencyRequired !== true) refuse("idempotencyRequired is not true or absent");
+  if (route.responseType !== undefined && !Object.hasOwn(responseTypes, route.responseType)) refuse("unknown response type");
+  if (route.complianceTag !== undefined && !["effectful", "publication"].includes(route.complianceTag)) refuse("unknown compliance tag");
+  if (typeof route.description !== "string" || !route.description) refuse("missing route description");
+  if (!isRecord(route.rateLimit)) refuse("missing rate limit");
+  checkKeys(route.rateLimit, ["windowSeconds", "max"], "rate limit field", at);
+  if (![route.rateLimit.windowSeconds, route.rateLimit.max].every(value => Number.isSafeInteger(value) && value > 0))
+    refuse("rate limit is not two positive integers");
+}
+
+function checkWire(route, shape, surface) {
+  const at = route.method + " " + route.path;
+  if (!isRecord(shape) || !isRecord(surface)) throw new Error("wire or surface entry is not an object: " + at);
+  checkKeys(shape, ["response", "query", "body", "bodyOptional"], "wire field", at);
+  if (route.method === "GET" && shape.body !== undefined) throw new Error("GET route declares a request body: " + at);
+  if (shape.bodyOptional !== undefined && (shape.bodyOptional !== true || shape.body === undefined))
+    throw new Error("bodyOptional is not true beside a body: " + at);
+  if (shape.query !== undefined && !isRecord(shape.query)) throw new Error("query is not an object: " + at);
+  for (const [name, query] of Object.entries(shape.query ?? {})) {
+    const where = at + " query " + name;
+    if (!isRecord(query) || !isRecord(query.schema)) throw new Error("query parameter has no schema: " + where);
+    checkKeys(query, ["schema", "required"], "query field", where);
+    if (query.required !== undefined && query.required !== true) throw new Error("query required is not true or absent: " + where);
+  }
+}
+
+/** OpenAPI treats templates that differ only in parameter names as the same path. */
+function checkTemplates(paths) {
+  const clash = repeated(paths.map(path => path.replace(/\{[^}]+\}/g, "{}")));
+  if (clash !== undefined) throw new Error("ambiguous path template: " + clash);
+}
+
+/** A detached copy that serializes to exactly what was declared. JSON drops undefined members and functions and turns
+ * NaN into null, so a value that does not survive the round trip would publish a looser schema than the source. */
+function plainJson(value, at) {
+  let copy;
+  try { copy = JSON.parse(JSON.stringify(value)); }
+  catch (error) { throw new Error("not serializable as JSON: " + at, { cause: error }); }
+  if (!isDeepStrictEqual(copy, value)) throw new Error("value would change when written as JSON: " + at);
+  return copy;
+}
+
+/** WireSchema's vocabulary. An unlisted keyword could hide a reference that checkSchema never follows. */
+const SCHEMA_KEYWORDS = ["type", "$ref", "properties", "required", "additionalProperties", "minItems", "maxItems", "uniqueItems",
+  "items", "oneOf", "anyOf", "enum", "const", "pattern", "minLength", "maxLength", "minimum", "maximum", "description"];
+const SCHEMA_TYPES = ["object", "array", "string", "integer", "number", "boolean", "null"];
+const SCHEMA_REF = "#/components/schemas/";
+
+function checkSchema(schema, schemas, at) {
+  const refuse = reason => { throw new Error(reason + " at " + at); };
+  if (!isRecord(schema)) refuse("schema is not an object");
+  checkKeys(schema, SCHEMA_KEYWORDS, "schema keyword", at);
+  if (schema.$ref !== undefined) {
+    if (typeof schema.$ref !== "string" || !schema.$ref.startsWith(SCHEMA_REF) || !Object.hasOwn(schemas, schema.$ref.slice(SCHEMA_REF.length)))
+      refuse("unresolved schema reference: " + JSON.stringify(schema.$ref));
+    // The client generator and openapi-compat.mjs read only the target, so a sibling constraint would be lost.
+    if (Object.keys(schema).length !== 1) refuse("schema reference has sibling keywords");
+  }
+  if (schema.type !== undefined && !SCHEMA_TYPES.includes(schema.type)) refuse("unknown schema type");
+  if (schema.type === "array" && schema.items === undefined) refuse("array schema has no items");
+  const { properties = {}, required = [] } = schema;
+  if (!isRecord(properties)) refuse("schema properties is not an object");
+  if (!Array.isArray(required) || repeated(required) !== undefined || required.some(name => typeof name !== "string" || !Object.hasOwn(properties, name)))
+    refuse("schema requires an undeclared or repeated property");
+  for (const [name, child] of Object.entries(properties)) checkSchema(child, schemas, at + "." + name);
+  if (schema.items !== undefined) checkSchema(schema.items, schemas, at + "[]");
+  if (schema.additionalProperties !== undefined && typeof schema.additionalProperties !== "boolean")
+    checkSchema(schema.additionalProperties, schemas, at + ".*");
+  for (const key of ["enum", "oneOf", "anyOf"]) {
+    if (schema[key] === undefined) continue;
+    if (!Array.isArray(schema[key]) || !schema[key].length) refuse("schema " + key + " is not a non-empty list");
+    if (key !== "enum") schema[key].forEach((branch, index) => checkSchema(branch, schemas, at + " " + key + "[" + index + "]"));
+  }
+}
+
+function checkedComponents(schemas) {
+  const components = Object.fromEntries(Object.entries(schemas).map(([name, schema]) => [name, plainJson(schema, "schema " + name)]));
+  for (const [name, schema] of Object.entries(components)) {
+    // Names become TypeScript type names. An integer-like name would also jump ahead of declaration order.
+    if (!/^[A-Z][A-Za-z0-9]*$/.test(name)) throw new Error("malformed schema name: " + name);
+    checkSchema(schema, components, "schema " + name);
+    // openapi-compat.mjs follows one reference, so a change behind an alias would pass as compatible.
+    if (schema.$ref !== undefined) throw new Error("schema is only an alias: " + name);
+  }
+  return components;
+}
+
+function checkedOperation(value, schemas, at) {
+  const operation = plainJson(value, at);
+  for (const parameter of operation.parameters) checkSchema(parameter.schema, schemas, at + " " + parameter.in + " " + parameter.name);
+  for (const { schema } of Object.values(operation.requestBody?.content ?? {})) checkSchema(schema, schemas, at + " body");
+  for (const [status, { content }] of Object.entries(operation.responses))
+    for (const { schema } of Object.values(content)) checkSchema(schema, schemas, at + " response " + status);
+  return operation;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { main(); } catch (err) { console.error(err.message); process.exitCode = 1; }
 }
