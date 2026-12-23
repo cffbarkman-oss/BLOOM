@@ -1256,7 +1256,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `.decode`, `TextDecoder`, `URL`, `parseLedgerConfig` |
 | [packages/ledger/src/integer-json.ts](../../packages/ledger/src/integer-json.ts) | `JSON.parse`, `parseIntegerJson` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `.decode`, `JSON.stringify`, `TextDecoder` |
-| [packages/lifecycle/src/codec.ts](../../packages/lifecycle/src/codec.ts) | `BigInt`, `JSON.stringify`, `decodeEvent`, `encodeJSON`, `text` |
+| [packages/lifecycle/src/codec.ts](../../packages/lifecycle/src/codec.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `decodeEvent`, `encodeJSON`, `text` |
 | [packages/lifecycle/src/harness.ts](../../packages/lifecycle/src/harness.ts) | `JSON.stringify` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeLine` |
 | [packages/lifecycle/src/policy.ts](../../packages/lifecycle/src/policy.ts) | `.decode`, `JSON.parse`, `TextDecoder`, `URL`, `parseLifecyclePolicy`, `text` |
