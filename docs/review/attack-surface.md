@@ -630,7 +630,7 @@ outputs; the script inventory is not a trace of external process internals.
 
 | Source | Path, directory or descriptor expression |
 | --- | --- |
-| [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `copyFileSync(path, backup)`, `mkdirSync(lock)`, `mkdtempSync(path + ".unreadable-")`, `renameSync(staged, path)`, `rmSync(archive)`, `rmSync(lock)`, `writeFileSync(staged)` |
+| [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `copyFileSync(path, backup)`, `mkdirSync(lock)`, `mkdtempSync(join(lock, "writer-"))`, `mkdtempSync(path + ".unreadable-")`, `renameSync(staged, path)`, `rmSync(archive)`, `rmSync(lock)`, `writeFileSync(staged)` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `fsyncSync(directory)`, `fsyncSync(fd)`, `mkdtempSync(join(parent, ".buckets-"))`, `openSync(candidate, flags: "wx")`, `openSync(lock, flags: "wx")`, `openSync(parent, flags: "r")`, `renameSync(candidate, path)`, `rmSync(temporary)`, `unlinkSync(lock)`, `writeFileSync(fd)` |
 | [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `fsyncSync(directory)`, `fsyncSync(fd)`, `openSync(dirname(this.path), flags: "r")`, `openSync(tmp, flags: "wx")`, `renameSync(tmp, this.path)`, `unlinkSync(tmp)`, `writeFileSync(fd)` |
 | [packages/cli/src/asset-cache.ts](../../packages/cli/src/asset-cache.ts) | `writeFileSync(path)` |
