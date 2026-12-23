@@ -320,6 +320,12 @@ test("ranking never edits the list or usage it receives", () => {
   const ranked = rankByCost(usage, listed);
   assert.deepEqual(ranked.map((estimate) => estimate.vendor), ["paraStarter", "privy", "privy", "turnkeyPayg"]);
   assert.deepEqual(listed, ["paraStarter", "privy", "turnkeyPayg", "privy"]);
+  // A frozen list cannot show edits made only to mutable input.
+  const open = ["turnkeyPayg", "privy", "paraStarter", "privy"];
+  const openUsage: Usage = { maus: 1_000, signaturesPerUserPerDay: 20 };
+  const before = { list: [...open], usage: { ...openUsage } };
+  assert.deepEqual(vendorsOf(openUsage, open), ["paraStarter", "privy", "privy", "turnkeyPayg"]);
+  assert.deepEqual({ list: open, usage: openUsage }, before);
   assert.deepEqual(rankByCost(usage, []), []);
   // An unlisted vendor stops the ranking; it is never dropped quietly.
   assert.throws(() => rankByCost(usage, ["privy", "unlisted"]), /no published terms for unlisted/);
@@ -483,6 +489,8 @@ test("custody outranks policy, which outranks name, in every order", () => {
     const picks: string[] = [];
     while (remaining.length > 0) {
       const pick = chooseProvider(remaining, CHAIN)!;
+      // A copied pick would never leave the list.
+      assert.ok(remaining.includes(pick), "the pick must be a listed record");
       picks.push(pick.name);
       remaining = remaining.filter((entry) => entry !== pick);
     }
