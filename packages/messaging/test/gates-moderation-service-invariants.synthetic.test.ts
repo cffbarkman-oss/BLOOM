@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { Worker } from "node:worker_threads";
 import { encodeCursor } from "@bark/api";
 import {
   InMemoryCommunityRepository, SocialBackend,
@@ -19,8 +20,7 @@ import {
 import type { MessageModerationPort, MessageScope, MessagingOptions, MessagingRecord } from "../src/types.js";
 
 // Synthetic only: injected integer clocks, in-memory journals, no real keys or funds.
-// Refusal by a non-test compliance profile is pinned in domain.synthetic.test.ts. That
-// needs profile changes, so this file covers only the refusal that a source port raises.
+// The gate functions meet a non-test compliance profile inside a worker with no settings.
 const fixture = { synthetic: true, now: 1_700_000_100 } as const;
 const iso = () => "2026-01-01T00:00:00.000Z";
 
@@ -197,6 +197,40 @@ test("a compliance refusal raised by a source port is rethrown unchanged", () =>
   }
 });
 
+/** Runs both gate functions in a fresh thread that has no profile and no test runner marker. */
+function gatesOutsideTestProfile(): Promise<unknown> {
+  const script = `import { parentPort, workerData } from "node:worker_threads";
+    const { evaluateGate, requireRoomCompliance } = await import(workerData.moduleUrl);
+    const { alice, now, limits, gates } = workerData;
+    let lookups = 0;
+    const lookup = () => { lookups++; return null; };
+    const outcome = call => { try { return { value: call() }; } catch (error) { return { refused: [error.name, error.code] }; } };
+    const rows = gates.map(gate => [gate.kind, outcome(() => requireRoomCompliance(gate)),
+      outcome(() => evaluateGate(gate, alice, now, limits, { holders: lookup, subscription: lookup }))]);
+    parentPort.postMessage({ rows, lookups });`;
+  const workerData = { moduleUrl: new URL("../src/gates.js", import.meta.url).href, alice, now: fixture.now, limits,
+    gates: [holderGate, tierGate, { kind: "group" }] };
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("data:text/javascript," + encodeURIComponent(script)),
+      { env: {}, execArgv: [], workerData });
+    worker.once("message", resolve);
+    worker.once("error", reject);
+    worker.once("exit", code => reject(new Error("worker ended without a reply, code " + code)));
+  });
+}
+
+test("holder and tier rooms are refused outside the test profile before any lookup", async () => {
+  const refused = { refused: ["NotImplementedError", "compliance-pending"] };
+  assert.deepEqual(await gatesOutsideTestProfile(), {
+    rows: [
+      ["holder-gated", refused, refused],
+      ["tier-gated", refused, refused],
+      ["group", { value: undefined }, { value: eligible }],
+    ],
+    lookups: 0,
+  });
+});
+
 test("a holder callback that corrupts the room kind admits nobody", () => {
   const gate = { kind: "holder-gated", projectId, assetId };
   const decision = evaluateGate(gate as RoomGate, alice, fixture.now, limits, {
@@ -237,10 +271,9 @@ const settings = (overrides: Partial<MessagingOptions> = {}): MessagingOptions =
 });
 
 /** Alice owns two rooms that Bob has joined. */
-function host(overrides: Partial<MessagingOptions> = {}) {
+function host(overrides: Partial<MessagingOptions> = {}, clock: () => number = () => fixture.now) {
   const repo = new InMemoryCommunityRepository<MessagingRecord>(iso);
   const journal = new InMemoryCommunityRepository<MessageModerationRecord>(iso);
-  const clock = () => fixture.now;
   let port: MessageModerationPort | undefined;
   let moderation: MessageModerationService | undefined;
   const service = new MessagingService(repo, clock, settings({
@@ -354,11 +387,16 @@ test("a page cursor works only for its viewer, room and list", () => {
   s.setMembership(alice, room.id, bob.principalId, true);
   s.setMembership(bob, room.id, bob.principalId, true);
   s.openConversation(alice, bob.principalId, dm.id);
-  for (const [prefix, scope] of [["room", room], ["dm", dm]] as const) {
+  // A second room of the same kind, so only the scope id tells the two rooms apart.
+  const other = { kind: "room", id: "other-id" } as const;
+  s.createRoom(alice, group, other.id);
+  s.setMembership(alice, other.id, bob.principalId, true);
+  s.setMembership(bob, other.id, bob.principalId, true);
+  for (const [prefix, scope] of [["room", room], ["dm", dm], ["other", other]] as const) {
     for (const n of [1, 2]) s.send(alice, scope, "Synthetic note", prefix + "-" + n);
   }
-  const feeds = [alice, bob].flatMap(viewer => [room, dm].flatMap(scope => (["messages", "events"] as const).map(list =>
-    ({ viewer, scope: scope as MessageScope, list, label: [viewer.principalId, scope.kind, list].join(" ") }))));
+  const feeds = [alice, bob].flatMap(viewer => [room, dm, other].flatMap(scope => (["messages", "events"] as const).map(list =>
+    ({ viewer, scope: scope as MessageScope, list, label: [viewer.principalId, scope.kind, scope.id, list].join(" ") }))));
   for (const issuer of feeds) {
     const cursor = s[issuer.list](issuer.viewer, issuer.scope, { limit: 1 }).nextCursor;
     assert.ok(cursor, issuer.label);
@@ -426,6 +464,20 @@ test("overlapping faults are reported in a fixed order of precedence", () => {
 
   refuse(() => s.decideRequest(carol, "missing", "pending" as "accepted"), MessagingInputError, "decision before lookup");
   refuse(() => s.decideRequest(carol, "missing", "accepted"), MessagingDenied, "unknown request");
+});
+
+test("an exhausted send budget is refused as a rate limit with its wait", () => {
+  let now: number = fixture.now;
+  const h = host({ roomMax: 1 }, () => now);
+  h.service.send(alice, roomA, "Synthetic first", "first");
+  now += 40;
+  const before = h.repo.all();
+  assert.throws(() => h.service.send(alice, roomA, "Synthetic second", "second"), (error: unknown) => {
+    assert.ok(error instanceof MessagingRateLimited);
+    assert.deepEqual([error.retryAfterSeconds, error.observedAt], [60, fixture.now + 40]);
+    return true;
+  });
+  assert.deepEqual(h.repo.all(), before);
 });
 
 test("journal faults surface as host errors and not caller errors", () => {
