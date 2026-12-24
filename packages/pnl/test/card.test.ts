@@ -53,5 +53,5 @@ test("the wallet is escaped and absurd dimensions are refused", () => {
   assert.equal(svg.includes("<script>"), false);
   assert.equal(svg.includes("&lt;script&gt;"), true);
   assert.throws(() => renderPnlCard(portfolio(), { width: 10 }), /between 240 and 2000/);
-  assert.throws(() => renderPnlCard(portfolio(), { height: 10 }), /between 140 and 2000/);
+  assert.throws(() => renderPnlCard(portfolio(), { height: 10 }), /between 212 and 2000/);
 });
