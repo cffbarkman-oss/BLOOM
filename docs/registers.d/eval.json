@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/eval",
   "path": "packages/eval",
-  "tests": 189,
+  "tests": 200,
   "readmeRow": "| [@bark/eval](packages/eval) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | @bark/stream |",
-  "indexRow": "| [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 189 | @bark/stream | #25 |",
+  "indexRow": "| [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 200 | @bark/stream | #25 |",
   "section": [
     "### @bark/eval",
     "",
