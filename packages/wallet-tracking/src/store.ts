@@ -171,13 +171,20 @@ export class WalletTrackingStore {
     requireUser(userId);
     if (!validTime(now) || !validText(retryKey, 200)) throw new WalletTrackingInputError("bad_request", "Invalid tracking request");
     const { address, label } = checkedInput(input);
-    const key = identity("wallet-tracking-retry", userId, retryKey);
+    const owner = identity("wallet-tracking-retry-owner", userId) + ":";
+    const key = owner + identity("wallet-tracking-retry", userId, retryKey);
     const fingerprint = identity(address, label, "private");
     const user = this.#users.get(userId);
     const previous = this.#retries.get(key);
     if (previous !== undefined) {
       if (previous.fingerprint !== fingerprint) throw new WalletTrackingInputError("conflict", "Tracking retry conflict");
       return user?.byId.get(previous.id)?.record ?? null;
+    }
+    // Removal keeps retry keys, so one user may hold only a share of the global cap.
+    const share = Math.min(this.#maxEntries, MAX_RETRIES_PER_USER);
+    let held = 0;
+    for (const retained of this.#retries.keys()) {
+      if (retained.startsWith(owner) && ++held >= share) this.#capacity();
     }
     const previousId = user?.byAddress.get(address);
     const membership = previousId === undefined ? undefined : user?.byId.get(previousId);
@@ -394,3 +401,7 @@ export class WalletTrackingStore {
 export function walletTrackingReleaseStatus(): { readonly state: "unavailable"; readonly reason: "frontier-pending" } {
   return { state: "unavailable", reason: "frontier-pending" };
 }
+
+/** Proposed limit on retry keys one user may hold per process, counting label edits
+ * and removed wallets. Declared last so reviewed line numbers hold. */
+const MAX_RETRIES_PER_USER = 1000;
