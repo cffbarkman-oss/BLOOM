@@ -75,8 +75,8 @@ export type ReadModelPageContinuation = ReadModelContinuation
  *
  * A direct caller can pass any runtime value, so this function never throws.
  * Whatever `readModelError` calls "unavailable" is unavailable here too, with
- * one exception: a "frontier-pending" view keeps the cursor of its recorded
- * receipts, because only its financial fields are pending. */
+ * one exception: a "frontier-pending" view still reports the continuation of
+ * the collection it recorded. That grants no authority over pending fields. */
 export function readModelContinuation(view: ReadModelCursorView): ReadModelContinuation {
   try {
     if (view === null || view === undefined) return { kind: "unavailable" };
