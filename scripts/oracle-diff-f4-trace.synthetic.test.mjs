@@ -110,6 +110,7 @@ test("reject malformed inputs before any journal session", async t => {
   sparse.extra = "masked hole";
   for (const command of [null, 1, {}, { kind: "other" }, { ...restart, attempt: "a" },
     { kind: "revoke", resource: "" }, expose(null), observe(" "), observe("x".repeat(513)), observe("bad", null),
+    observe("ok", proof(), null), observe("ok", proof(), ""), observe("ok", proof(), " a"),
     observe("bad", inherited), observe("bad", accessor), progress("pending"), observe("bad", { kind: "final" }),
     observe("bad", { kind: "final", status: "confirmed" }), observe("bad", { ...proof(), kind: "progress" }),
     observe("bad", proof({ basis: "timeout" })), observe("bad", proof({ message: "mock-message-b" })),
@@ -346,6 +347,15 @@ test("a one-unit shortfall and redirected transfers surface exact mismatches", a
     assert.equal(a.facts.at(-1).witness.movements.find(m => m.index === index).to, destination);
     assert.deepEqual(rows[2].quarantinedAttempts, ["a"]);
   }
+});
+
+test("one-leg overdraw posts the full debit as an incident", async () => {
+  const rows = await compare([reserve("a", { hold: 10n }), expose(), observe("over", proof({ actual: 11n, delivered: 10n }))]);
+  const [attempt] = rows[2].attempts;
+  assert.equal(rows[2].decision, "incident");
+  assert.equal(attempt.posted, 11n);
+  assert.deepEqual(attempt.facts.at(-1).witness.movements,
+    [leg("0", "launch-a-vault", 10n), leg("1", "launch-a-nonprincipal", 1n)]);
 });
 
 test("revocations fence the original project and payer even after restart", async () => {
