@@ -302,6 +302,33 @@ describe("failover reader with an endpoint breaker", () => {
     assert.equal((await readOnce(net, reader)).sent, "B");
   });
 
+  test("parameters that cannot be encoded never count against an endpoint", async () => {
+    const cyclic: Record<string, unknown> = { commitment: "confirmed" };
+    cyclic.self = cyclic;
+    const cases: Array<[string, unknown]> = [
+      ["BigInt", { commitment: "confirmed", minContextSlot: 5n }],
+      ["cyclic", cyclic],
+      ["throwing toJSON", { commitment: "confirmed", toJSON() { throw new Error("private"); } }],
+    ];
+    for (const [name, config] of cases) {
+      const { net, reader } = await withOpenA();
+      const refused = async () => {
+        const { value: outcome } = await net.finish(reader.read("getAccountInfo", ["Acct1", config]));
+        assert.equal(net.takeSent(), "", name);
+        assert.equal(outcome.status, "unavailable", name);
+        assert.deepEqual(outcome.failures.map(({ kind }) => kind), Array(3).fill("transport failure"), name);
+      };
+      // A is open and still dead. The mistakes must not open B or C as well.
+      for (let read = 1; read <= 3; read += 1) await refused();
+      assert.equal((await readOnce(net, reader, { crossCheck: true })).sent, "BC", name);
+      // A has recovered and its trial is due. A mistake must not use the trial up.
+      net.replies.A = { slot: 5 };
+      net.idle(COOLDOWN);
+      await refused();
+      assert.equal((await readOnce(net, reader)).sent, "A", name);
+    }
+  });
+
   test("a cross-check always has two endpoints and prefers the healthy ones", async () => {
     const { net, reader } = await withOpenA();
     const healthy = await readOnce(net, reader, { crossCheck: true });

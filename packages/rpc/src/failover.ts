@@ -177,15 +177,27 @@ function failureKind(error: unknown): Exclude<FailoverFailureKind, "timeout" | "
 const RPC_RATE_LIMITED = -32005;
 
 /**
- * Whether a failure is the endpoint's own, and not caused by what the caller asked for. One caller
- * mistake cannot be told apart here: `fetcher.ts` reports a parameter that JSON cannot encode, such
- * as a BigInt, as a transport failure.
+ * Whether `readRpc` gets as far as sending this request. It does not when JSON cannot encode a
+ * parameter, such as a BigInt, and it calls that a transport failure. Nothing is sent here. The
+ * stand-in transport only notes the call, which `readRpc` makes before it returns.
  */
-function isEndpointFailure({ kind, code }: FailoverFailure): boolean {
+function canBeSent(method: FailoverReadMethod, params: unknown[]): boolean {
+  let called = false;
+  const standIn: FetchLike = () => {
+    called = true;
+    return Promise.reject(new Error("not sent"));
+  };
+  readRpc({ url: "", fetchImpl: standIn }, method, params).catch(() => undefined);
+  return called;
+}
+
+/** Whether a failure is the endpoint's own, and not caused by what the caller asked for. */
+function isEndpointFailure({ kind, code }: FailoverFailure, method: FailoverReadMethod, params: unknown[]): boolean {
   switch (kind) {
     case "timeout":
-    case "transport failure":
       return true;
+    case "transport failure":
+      return canBeSent(method, params);
     case "HTTP failure":
       // Bad request, content too large and unprocessable content all refuse this one request.
       return code !== 400 && code !== 413 && code !== 422;
@@ -325,7 +337,7 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
         }
       };
       const fail = (failure: FailoverFailure, claim: EndpointClaim | undefined) => {
-        claim?.report(isEndpointFailure(failure) ? "failed" : "inconclusive");
+        claim?.report(isEndpointFailure(failure, method, params) ? "failed" : "inconclusive");
         failures.push(failure);
         launch();
       };

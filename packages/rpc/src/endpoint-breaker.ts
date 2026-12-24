@@ -26,7 +26,7 @@ export interface EndpointBreakerOptions {
  * What one attempt showed about its endpoint:
  * - `answered`: it gave a usable answer.
  * - `failed`: it is down, broken or rate limiting.
- * - `inconclusive`: it replied, but the reply proves neither of the above.
+ * - `inconclusive`: its reply proves neither of the above, or it was never sent a request.
  * - `abandoned`: the attempt was cut short before any reply.
  */
 export type EndpointVerdict = "answered" | "failed" | "inconclusive" | "abandoned";
