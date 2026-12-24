@@ -86,6 +86,9 @@ export const BOUNDS = {
 
 const BPS = 10_000;
 
+/** SPL token supply and lamports are u64 on chain, so no transaction can carry a larger amount. */
+const U64_MAX = 18_446_744_073_709_551_615n;
+
 /** Every schedule mode and every venue, keyed so the compiler refuses a missing or an extra one. */
 const SCHEDULE_MODES: Record<FeeScheduleMode, true> = { fixed: true, linear: true, exponential: true };
 const MIGRATION_VENUES: Record<MigrationVenue, true> = { cpmm: true, "damm-v2": true, pumpswap: true };
@@ -93,10 +96,11 @@ const MIGRATION_VENUES: Record<MigrationVenue, true> = { cpmm: true, "damm-v2": 
 /**
  * Lists every reason a configuration cannot be launched. An empty list means it is valid.
  *
- * Amounts must be bigints and every rate, share and count a whole number: a NaN, a fraction, a
- * value of the wrong type or an unknown mode or venue is a named reason here, not an error at the
- * point of payment. A fee rate of 0 is a whole number and stays valid. The one rate that must be
- * above 0 is the floor of an exponential schedule, as before: a linear or fixed schedule states 0%.
+ * Amounts must be bigints that fit in a u64 and every rate, share and count a whole number: a NaN, a
+ * fraction, a value of the wrong type or an unknown mode or venue is a named reason here, not an
+ * error at the point of payment. A fee rate of 0 is a whole number and stays valid. The one rate that
+ * must be above 0 is the floor of an exponential schedule, as before: a linear or fixed schedule
+ * states 0%.
  */
 export function validateLaunchConfig(config: LaunchConfig): ConfigError[] {
   const errors: ConfigError[] = [];
@@ -105,6 +109,8 @@ export function validateLaunchConfig(config: LaunchConfig): ConfigError[] {
     errors.push({ code: "supply-invalid", message: "total supply must be a bigint in base units" });
   } else if (config.totalSupply <= 0n) {
     errors.push({ code: "supply-zero", message: "total supply must be positive" });
+  } else if (config.totalSupply > U64_MAX) {
+    errors.push({ code: "supply-invalid", message: "total supply must fit in a u64" });
   }
   if (!Number.isSafeInteger(config.onCurveBps) || config.onCurveBps < BOUNDS.minOnCurveBps || config.onCurveBps > BOUNDS.maxOnCurveBps) {
     errors.push({
@@ -121,6 +127,8 @@ export function validateLaunchConfig(config: LaunchConfig): ConfigError[] {
       code: "target-too-small",
       message: "target must be at least " + BOUNDS.minTargetLamports.toString() + " lamports",
     });
+  } else if (config.targetLamports > U64_MAX) {
+    errors.push({ code: "target-invalid", message: "target must fit in a u64" });
   }
 
   const fees = [config.protocolFeeBps, config.creatorFeeBps, config.referralFeeBps];
