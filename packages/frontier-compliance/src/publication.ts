@@ -3,6 +3,15 @@ import { OwnerDecisionPending } from "@bark/frontier-gates/decisions";
 import type { ListingService, ListingWorkflow } from "@bark/market";
 import { requireHook, type MatrixSource } from "./hooks.js";
 
+/** Nothing a reader could see. trim() alone keeps zero-width and control characters; U+2800 is the blank Braille cell. */
+const UNREADABLE = /^[\s\p{Default_Ignorable_Code_Point}\p{Cc}\u2800]*$/u;
+
+/** A scope name that is not text stops the call: a pattern would read undefined as the word "undefined". */
+function isBlank(name: string): boolean {
+  if (typeof name !== "string") throw new TypeError("publication scope name must be text");
+  return UNREADABLE.test(name);
+}
+
 /** Private frontier composition. All arguments reach the underlying domain checks intact. */
 export function publicationHooks(matrix?: MatrixSource) {
   return {
@@ -32,7 +41,7 @@ export function publicationHooks(matrix?: MatrixSource) {
     },
     visible<T>(items: readonly T[], audience: string, channel: string): T[] {
       return items.filter(item => {
-        if (!audience.trim() || !channel.trim()) return false;
+        if (isBlank(audience) || isBlank(channel)) return false;
         try {
           requireHook("publication", { item, audience, channel }, matrix);
           return true;
