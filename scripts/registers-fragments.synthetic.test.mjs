@@ -234,6 +234,59 @@ test("a pure refresh pull request passes and a mixed one fails", () => {
   restore();
 });
 
+test("a refresh pull request that also updates stale fragments passes; any other path in it still fails", () => {
+  // Zero-Waste: pull requests merge without their fragment, so the next refresh changes docs/registers.d/ too.
+  gitOk("checkout", "-q", "-b", "stale-fragments-main", "main");
+  addTest("api");
+  // The fragment of a removed package: the refresh deletes it, and that deletion is also a changed path of the branch.
+  copyFileSync(join(root, "docs/registers.d/api.json"), join(root, "docs/registers.d/zz-gone.json"));
+  gitOk("add", "-A");
+  gitOk("commit", "-q", "-m", "synthetic merge without its fragment");
+  const stale = script("registers-refresh.mjs", ["--check"]);
+  assert.notEqual(stale.status, 0);
+  assert.match(stale.output, /docs\/registers\.d\/api\.json is stale/);
+
+  gitOk("checkout", "-q", "-b", "refresh-fragments", "stale-fragments-main");
+  const refresh = script("registers-refresh.mjs");
+  assert.equal(refresh.status, 0, refresh.output);
+  const changed = changedPaths();
+  for (const path of ["docs/registers.d/api.json", "docs/registers.d/zz-gone.json", "README.md"]) assert.ok(changed.includes(path), changed.join(", "));
+  gitOk("commit", "-q", "-am", "synthetic refresh with fragments");
+  for (const gate of ["index.mjs", "counts.mjs"]) {
+    const run = script(gate, ["--check"], "stale-fragments-main");
+    assert.equal(run.status, 0, gate + ": " + run.output);
+  }
+
+  // Neither the folder's prose, nor a name index.mjs never writes, nor a package change is part of a refresh.
+  const stray = path => () => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), "{}\n");
+  };
+  for (const [name, mutate] of [
+    ["folder prose", () => appendFileSync(join(root, "docs/registers.d/README.md"), "\nSynthetic prose.\n")],
+    ["nested file", stray("docs/registers.d/nested/api.json")],
+    ["other name", stray("docs/registers.d/api.json.bak")],
+    ["same name elsewhere", stray("other/docs/registers.d/api.json")],
+    ["package change", () => addTest("alerts")],
+  ]) {
+    mutate();
+    for (const gate of ["index.mjs", "counts.mjs"]) {
+      const run = script(gate, ["--check"], "stale-fragments-main");
+      assert.notEqual(run.status, 0, name + ": " + gate);
+      assert.match(run.output, /refreshed nightly on main/, name + ": " + gate);
+    }
+    restore();
+  }
+
+  // Fragments in the refresh do not excuse a stale or hand-edited aggregate.
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  writeFileSync(join(root, "README.md"), readme.replace(/All (\d+) tests run offline/, (_, n) => "All " + (Number(n) + 1) + " tests run offline"));
+  const wrong = script("counts.mjs", ["--check"], "stale-fragments-main");
+  assert.notEqual(wrong.status, 0);
+  assert.match(wrong.output, /README\.md has stale counts: this pull request changes a generated part/);
+  restore();
+});
+
 test("main mode catches a stale fragment, a missing fragment and a hand-edited aggregate", () => {
   gitOk("checkout", "-q", "main");
   const mutations = [
@@ -327,12 +380,10 @@ test("push-to-main emits a non-failing registers-drift notice for package-derive
     assert.equal(cntPush.status, 0, cntPush.output);
     assert.match(cntPush.output, /registers-drift notice \(push to main\)/);
 
-    // Strict gates stay hard-failing: explicit --mode=main, registers-refresh --check, schedule, workflow_dispatch.
+    // Strict gates stay hard-failing: explicit --mode=main, registers-refresh --check, workflow_dispatch.
     assert.notEqual(runWithEnv("index.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
     assert.notEqual(runWithEnv("counts.mjs", ["--check", "--mode=main"], pushEnv).status, 0);
     assert.notEqual(runWithEnv("registers-refresh.mjs", ["--check"], pushEnv).status, 0);
-    assert.notEqual(runWithEnv("index.mjs", ["--check"], { GITHUB_EVENT_NAME: "schedule", GITHUB_REF: "refs/heads/main" }).status, 0);
-    assert.notEqual(runWithEnv("counts.mjs", ["--check"], { GITHUB_EVENT_NAME: "schedule", GITHUB_REF: "refs/heads/main" }).status, 0);
     assert.notEqual(runWithEnv("index.mjs", ["--check"], { GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main" }).status, 0);
 
     // Non-package count drift still hard-fails even on push to main.
@@ -352,5 +403,41 @@ test("push-to-main emits a non-failing registers-drift notice for package-derive
     assert.notEqual(runWithEnv("registers-refresh.mjs", ["--check"], pushEnv).status, 0);
   } finally {
     gitOk("checkout", "-q", "--", testFile, "docs/registers.d/api.json", "docs/research/bark-map.md");
+  }
+});
+
+test("the nightly schedule reports register drift as a notice; dispatch, another ref and real errors stay strict", () => {
+  gitOk("checkout", "-q", "main");
+  const nightly = { GITHUB_EVENT_NAME: "schedule", GITHUB_REF: "refs/heads/main" };
+  addTest("api"); // merged without a refresh: the fragment and the aggregates are both stale
+  try {
+    // The exact pretest command, as a real process: exit 0 lets npm test reach its tests.
+    const pretest = script("index.mjs", ["--check"], "main", nightly, true);
+    assert.equal(pretest.status, 0, pretest.output);
+    assert.match(pretest.output, /registers-drift notice .*docs\/registers\.d\/api\.json is stale/);
+    const counts = script("counts.mjs", ["--check"], "main", nightly);
+    assert.equal(counts.status, 0, counts.output);
+    assert.match(counts.output, /registers-drift notice .*README\.md has stale package-derived counts/);
+
+    for (const gate of ["index.mjs", "counts.mjs"]) {
+      for (const env of [{ ...nightly, GITHUB_EVENT_NAME: "workflow_dispatch" }, { ...nightly, GITHUB_REF: "refs/heads/other" }, {}]) {
+        assert.notEqual(script(gate, ["--check"], "main", env).status, 0, gate + " " + JSON.stringify(env));
+      }
+      assert.notEqual(script(gate, ["--check", "--mode=main"], "main", nightly).status, 0, gate);
+    }
+    assert.notEqual(script("registers-refresh.mjs", ["--check"], "main", nightly, true).status, 0);
+
+    // A malformed fragment and a count that does not come from packages are real errors.
+    writeFileSync(join(root, "docs/registers.d/api.json"), "{}\n");
+    const malformed = script("index.mjs", ["--check"], "main", nightly);
+    assert.notEqual(malformed.status, 0);
+    assert.match(malformed.output, /docs\/registers\.d\/api\.json is malformed/);
+    const map = join(root, "docs/research/bark-map.md");
+    writeFileSync(map, readFileSync(map, "utf8").replace(/All (\d+) findings with the chapter/, (_, n) => "All " + (Number(n) + 1) + " findings with the chapter"));
+    const findings = script("counts.mjs", ["--check"], "main", nightly);
+    assert.notEqual(findings.status, 0);
+    assert.match(findings.output, /docs\/research\/bark-map\.md has stale counts/);
+  } finally {
+    restore();
   }
 });
