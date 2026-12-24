@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { isFragment } from "./register-self-row.mjs";
 
 const collectionNames = new Set(["Map", "Set", "WeakMap", "WeakSet", "Array"]);
 const storageName = /(?:Store|Storage|Repository|Repo|Persister|Journal|Cache|Ledger|(?:Event|Audit)Log|Index|Outbox|Inbox|Registry|Projection|Checkpoint|Database|StateFile|State|Progress)$/u;
@@ -12,6 +13,12 @@ const fileName = /^(?:read|write|append|copy|truncate|rename|rm|unlink|open|crea
 const distinctFileCall = /^(?:readFile|writeFile|appendFile|copyFile|truncateFile|createReadStream|createWriteStream)(?:Sync)?$/u;
 const knownFs = /^node:fs(?:\/promises)?$/u;
 const stateArrayName = /(?:records|entries|events|history|rows|cache|queue|pending|archive|items|users|receipts|messages|snapshots|revisions|journal|logs|buckets|samples|decisions|orders|store|storage|state|database)$/iu;
+// One format for the base map and for every fragment.
+const evidenceRow = /^\| `([a-z0-9, -]+)` \| `([^\x60]+)` \| `([a-f0-9]{16}(?:-[a-f0-9]{16}){3})` \|$/u;
+// Per-item fragments record a changed digest of a source the base map registers. See the README.md there.
+const fragmentDir = "docs/privacy-data-map.d/";
+const fragmentNotes = /^README\.md$/u;
+const fragmentTable = ["| Store group(s) | Reviewed source | Storage-surface fingerprint |", "| --- | --- | --- |"];
 
 function sourceFile(path, source) {
   return ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
@@ -149,7 +156,7 @@ export function parseInventory(markdown) {
       if (groups.has(id) || key !== "retention." + id + ".seconds" || !stores.trim() || !fields.trim()) throw new Error("Invalid or duplicate store group " + id);
       groups.set(id, { key, disposition });
     }
-    const evidence = /^\| `([a-z0-9, -]+)` \| `([^\x60]+)` \| `([a-f0-9]{16}(?:-[a-f0-9]{16}){3})` \|$/u.exec(line);
+    const evidence = evidenceRow.exec(line);
     if (evidence) {
       const [, ids, path, digest] = evidence;
       if (reviewed.has(path)) throw new Error("Duplicate store evidence " + path);
@@ -164,6 +171,46 @@ export function parseInventory(markdown) {
     if (![...reviewed.values()].some(row => row.ids.includes(id))) throw new Error("Unmapped store group " + id);
   }
   return { groups, reviewed };
+}
+
+/** The evidence rows of one fragment. Every line with a pipe must belong to its single table. So a row
+ * that the gate cannot read fails and never passes as prose. Diagnostics give the line number, not the text. */
+export function fragmentEvidence(file, markdown, groups) {
+  const rows = [];
+  let tableLines = 0;
+  for (const [index, line] of markdown.split(/\r?\n/u).entries()) {
+    if (!line.includes("|")) continue;
+    const heading = fragmentTable[tableLines++];
+    if (line === heading) continue;
+    const evidence = heading === undefined ? evidenceRow.exec(line) : null;
+    if (!evidence) throw new Error("Malformed fragment row " + file + ":" + (index + 1));
+    const [, cell, path, digest] = evidence;
+    const ids = cell.split(", ");
+    if (ids.some(id => id !== "nonstore" && !groups.has(id))) throw new Error("Unknown group in fragment row " + file + ":" + (index + 1));
+    if (rows.some(row => row.path === path)) throw new Error("Duplicate fragment evidence " + path + " (" + file + ")");
+    rows.push({ file, path, ids, digest });
+  }
+  if (!rows.length) throw new Error("Missing evidence rows in fragment " + file);
+  return rows;
+}
+
+/** Every fragment row, in sorted file-name order. A missing directory means no fragments; any entry the
+ * gate would not read (a subdirectory, a link, another file type or name) fails. */
+export function readFragments(root, groups) {
+  let entries;
+  try {
+    entries = readdirSync(join(root, fragmentDir), { withFileTypes: true });
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+  const fragment = entry => entry.isFile() && isFragment(fragmentDir, fragmentDir + entry.name);
+  const stray = entries.filter(entry => !fragment(entry) && !(entry.isFile() && fragmentNotes.test(entry.name)));
+  if (stray.length) {
+    throw new Error("Unexpected entry in " + fragmentDir + " (only <item-id>.md fragments and README.md): " + stray.map(entry => entry.name).sort().join(", "));
+  }
+  return entries.filter(fragment).map(entry => fragmentDir + entry.name).sort()
+    .flatMap(file => fragmentEvidence(file, readFileSync(join(root, file), "utf8"), groups));
 }
 
 export function parseRuntimeInventory(source) {
@@ -201,13 +248,25 @@ export function parseRuntimeInventory(source) {
   return entries;
 }
 
-export function checkInventory(candidates, { groups, reviewed }, runtime) {
+/** `fragments` (rows from readFragments) can only accept the current digest of a source that the base map
+ * registers under the same groups. A new source, a new group or a reclassification needs the base map. */
+export function checkInventory(candidates, { groups, reviewed }, runtime, fragments = []) {
   const issues = [];
+  const sameGroups = row => row.ids.join() === reviewed.get(row.path)?.ids.join();
+  const accepts = (path, digest) => fragments.some(row => row.path === path && row.digest === digest && sameGroups(row));
   for (const [path, digest] of candidates) {
     if (!reviewed.has(path)) issues.push("unregistered storage evidence: " + path);
-    else if (reviewed.get(path).digest !== digest) issues.push("changed storage evidence: " + path);
+    else if (reviewed.get(path).digest !== digest && !accepts(path, digest)) issues.push("changed storage evidence: " + path);
   }
   for (const path of reviewed.keys()) if (!candidates.has(path)) issues.push("stale storage evidence: " + path);
+  for (const row of fragments) {
+    const at = row.path + " (" + row.file + ")";
+    if (!candidates.has(row.path)) issues.push("stale fragment evidence: " + at);
+    else if (!reviewed.has(row.path)) issues.push("fragment evidence without a base row: " + at);
+    else if (!sameGroups(row)) issues.push("fragment groups differ from the base row: " + at);
+    // An older row may stay only once another fragment row records the current digest of its source.
+    else if (!accepts(row.path, candidates.get(row.path))) issues.push("unmatched fragment evidence: " + at);
+  }
   for (const [id, entry] of runtime) {
     const doc = groups.get(id);
     if (!doc || entry.key !== doc.key || entry.disposition !== doc.disposition) issues.push("runtime/document store mismatch: " + id);
@@ -248,6 +307,7 @@ async function main() {
   }
   if (process.argv.length !== 2) throw new Error("Usage: node scripts/privacy-data-map.mjs [--candidates]");
   const docs = parseInventory(readFileSync(join(root, "docs/privacy-data-map.md"), "utf8"));
+  const fragments = readFragments(root, docs.groups);
   const runtime = parseRuntimeInventory(readFileSync(join(root, "packages/compliance/src/privacy-inventory.ts"), "utf8"));
   // Use the same strict parser as the offline job; a separate schema here
   // could approve a config the job refuses. The --candidates maintenance mode
@@ -256,12 +316,16 @@ async function main() {
   const { loadRetentionPolicies } = await import("../packages/support/dist/src/retention-policy.js");
   const retention = loadRetentionPolicies(join(root, "packages/support/test/fixtures/retention-policy.synthetic.json"));
   const issues = [
-    ...checkInventory(candidates, docs, runtime),
+    ...checkInventory(candidates, docs, runtime, fragments),
     ...checkRetentionCoverage(docs.groups, retention),
   ];
   for (const issue of issues) console.error(issue);
   if (issues.length) process.exitCode = 1;
-  else console.log("privacy data map: " + docs.groups.size + " groups, " + candidates.size + " reviewed storage evidence files, " + retention.policies.length + " synthetic fixture policies or explicit Q05 deferrals");
+  else {
+    const superseded = fragments.filter(row => row.digest !== candidates.get(row.path)).length;
+    console.log("privacy data map: " + docs.groups.size + " groups, " + candidates.size + " reviewed storage evidence files, " + retention.policies.length + " synthetic fixture policies or explicit Q05 deferrals" +
+      (fragments.length ? ", " + fragments.length + " fragment rows (" + superseded + " superseded)" : ""));
+  }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { await main(); } catch (error) { console.error("privacy data map: " + error.message); process.exitCode = 1; }
