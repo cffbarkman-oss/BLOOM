@@ -104,14 +104,7 @@ function pageRequest(options: TrackingPageOptions): { readonly limit: number; re
 /** Every current generation on the caller's own list, through the store's
  * owner-scoped listing. There is no reverse lookup from an address. */
 function ownWallets(tracking: WalletTrackingStore, userId: string): readonly TrackedWallet[] {
-  const wallets: TrackedWallet[] = [];
-  let listed = tracking.list(userId, { limit: MAX_PAGE });
-  wallets.push(...listed.items);
-  while (listed.nextCursor !== undefined) {
-    listed = tracking.list(userId, { limit: MAX_PAGE, cursor: listed.nextCursor });
-    wallets.push(...listed.items);
-  }
-  return wallets;
+  return tracking.owned(userId);
 }
 
 /** Project one admitted event alone, as the store does for attribution, so
@@ -255,7 +248,8 @@ function nextOccurrence(tracking: WalletTrackingStore, userId: string, heap: Wal
  * merge reads past. A cursor names one occurrence and no per-wallet
  * position, so a later page walks the merged order from the top again: its
  * reads grow with its depth and the memory bound stays the same. Side and
- * mint evidence is derived for listed items only. */
+ * mint evidence is derived for listed items only. Every snapshot event is
+ * checked, but only theirs are replayed. */
 export function walletActivityFeed(tracking: WalletTrackingStore, userId: string, source: EventSource,
   options: TrackingPageOptions = {}): WalletActivityFeedPage {
   if (!(tracking instanceof WalletTrackingStore)) throw new TypeError("Expected a wallet tracking store");
@@ -330,9 +324,14 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
   const evidenceById: Record<string, TradeEvidence | undefined> = Object.create(null);
   if (shown.length > 0) {
     // The same replay preparation as the store: canonical identifiers, one event per identifier.
-    for (const event of prepareReplay(detached).events) {
-      if (event.chain !== tracking.chain || event.commitment !== "finalized" || wanted[event.id] !== true ||
-          (event.payload.type !== "trade" && event.payload.type !== "pump-trade")) continue;
+    // It sees only the events of listed items. The match is on the canonical identifier that the
+    // replay assigns. Events with a legacy identifier are therefore kept. The first observation of
+    // an occurrence still wins. The sort of `scoped` is stable. Duplicates of one occurrence
+    // therefore keep their source order.
+    const listedEvents = scoped.filter(event =>
+      wanted[event.signature + ":" + event.source + ":" + event.kind + ":" + event.index] === true);
+    for (const event of prepareReplay(listedEvents).events) {
+      if (event.payload.type !== "trade" && event.payload.type !== "pump-trade") continue;
       const evidence = tradeEvidence(event);
       if (evidence !== null) evidenceById[event.id] = evidence;
     }
