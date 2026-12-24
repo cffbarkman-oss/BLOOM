@@ -194,11 +194,7 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
   // For a varying scale preserve the exact endpoints even for subnormal ranges.
   const ticks = flat
     ? [{ fraction: 0.5, label: "Flat price: " + high }]
-    : [
-        { fraction: 0, label: formatPrice(high) },
-        { fraction: 0.5, label: formatPrice(high - range / 2) },
-        { fraction: 1, label: formatPrice(low) },
-      ];
+    : tickLabels([high, high - range / 2, low]).map((label, index) => ({ fraction: index / 2, label }));
   for (const { fraction, label } of ticks) {
     const y = padding + plotHeight * fraction;
     parts.push(
@@ -233,11 +229,14 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
     );
 
     if (maxVolume > 0n) {
-      const barHeight = Number((candle.volumeQuote * BigInt(Math.round(volumeHeight))) / maxVolume);
-      const y = height - padding - Math.min(volumeHeight, Math.max(0, barHeight));
+      // The ratio stays exact in bigint, down to a hundredth of a pixel. Traded volume then gets at
+      // least one pixel, as a candle body does: an empty strip has to mean that nothing traded.
+      const scaled = Number((candle.volumeQuote * BigInt(Math.round(volumeHeight * 100))) / maxVolume) / 100;
+      const barHeight = candle.volumeQuote > 0n ? Math.min(volumeHeight, Math.max(1, scaled)) : 0;
+      const y = height - padding - barHeight;
       parts.push(
         '<rect x="' + (x - bodyWidth / 2).toFixed(2) + '" y="' + y.toFixed(2) +
-          '" width="' + bodyWidth.toFixed(2) + '" height="' + Math.min(volumeHeight, Math.max(0, barHeight)).toFixed(2) +
+          '" width="' + bodyWidth.toFixed(2) + '" height="' + barHeight.toFixed(2) +
           '" fill="' + color + '" opacity="0.35"/>',
       );
     }
@@ -278,4 +277,26 @@ export function formatPrice(price: number): string {
   if (abs >= 1) return price.toFixed(2);
   if (abs >= 0.01) return price.toFixed(4);
   return price.toExponential(2);
+}
+
+/**
+ * Labels for the ticks of a varying price scale.
+ *
+ * formatPrice stands whenever it already tells the ticks apart. When two labels match although the
+ * price moved, every tick is rewritten with the fewest significant digits that separate them all.
+ * The digits are shared, so the reader compares like with like. 17 digits identify any double: ticks
+ * that still match there are the same float and keep the same label.
+ */
+function tickLabels(prices: readonly number[]): string[] {
+  let labels = prices.map((price) => formatPrice(price));
+  // More digits cannot improve the "-" of a price that is not a finite number.
+  if (!prices.every((price) => Number.isFinite(price))) return labels;
+  // One notation for the whole scale, or 0.01000 and 1.000e-2 would pass for two different prices.
+  // It is the exponent form when formatPrice uses that for every tick.
+  const exponent = prices.every((price) => price < 0.01);
+  // formatPrice never shows fewer than three significant digits, so four is the first step up.
+  for (let digits = 4; digits <= 17 && labels.some((label, index) => labels.indexOf(label) !== index); digits += 1) {
+    labels = prices.map((price) => (exponent ? price.toExponential(digits - 1) : price.toPrecision(digits)));
+  }
+  return labels;
 }
