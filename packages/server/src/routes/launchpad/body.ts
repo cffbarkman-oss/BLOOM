@@ -22,6 +22,9 @@ const FORBIDDEN_NAME = new RegExp("^seeds?$|^rawtx|" + [
   "signedtransaction", "signedtx", "signedrawtx", "rawtransaction", "serializedtransaction", "serializedtx",
 ].join("|"));
 
+/** Longest accepted property name, in UTF-16 units after JSON unescaping. */
+const MAX_FIELD_NAME = 256;
+
 function forbidden(field: string): boolean {
   // NFKD turns accents into marks that the filter below drops.
   const folded = Array.from(field.normalize("NFKD"),
@@ -40,8 +43,11 @@ function rejectSecretFields(json: string): void {
   for (const token of json.matchAll(strings)) {
     let next = token.index! + token[0].length;
     while (next < json.length && /\s/.test(json[next]!)) next += 1;
-    if (json[next] === ":" && forbidden(JSON.parse(token[0]) as string))
-      throw new LaunchpadInputError("secret-fields-forbidden", "forbidden request field");
+    if (json[next] !== ":") continue;
+    const field = JSON.parse(token[0]) as string;
+    // Normalizing is quadratic in a run of combining marks, so bound the name first.
+    if (field.length > MAX_FIELD_NAME) throw new LaunchpadInputError("bad_request", "invalid JSON record");
+    if (forbidden(field)) throw new LaunchpadInputError("secret-fields-forbidden", "forbidden request field");
   }
 }
 

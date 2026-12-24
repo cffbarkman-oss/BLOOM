@@ -466,6 +466,26 @@ test("secret field scanner ignores values and admits documented request fields",
   }
 });
 
+test("secret field scanner refuses overlong property names before folding them", async () => {
+  const invalid = { name: "LaunchpadInputError", code: "bad_request", message: "invalid JSON record" };
+  const marks = "\u0301".repeat(257);
+  // An overlong forbidden name gets the length refusal, which shows the bound runs first.
+  for (const name of [marks, "a".repeat(257), "privateKey" + marks]) {
+    const token = JSON.stringify(name);
+    for (const json of ["{" + token + ":0}", '{"metadata":[{' + token + " :0}]}", "{" + token + ":0," + token + ":1}"]) {
+      await assert.rejects(scan(json), invalid);
+    }
+  }
+  await assert.rejects(scan('{"' + unicodeEscape(marks) + '":0}'), invalid);
+  // The bound counts decoded characters, not the raw escapes.
+  const longest = "a".repeat(256);
+  await assert.doesNotReject(scan('{"' + longest + '":0}'));
+  await assert.doesNotReject(scan('{"' + unicodeEscape(longest) + '":0}'));
+  await assert.rejects(scan('{"seedPhrase' + "\u0301".repeat(246) + '":0}'), refused);
+  // Values keep their own limits.
+  await assert.doesNotReject(scan(JSON.stringify({ note: marks, tags: [marks] })));
+});
+
 test("conditional watchlist reads fail closed on absent ports and unusable bindings", () => {
   let binds = 0;
   let reads = 0;
