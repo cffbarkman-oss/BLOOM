@@ -200,6 +200,12 @@ It is classified as `nonstore`, not an approved privacy adapter.
 
 The capped-wallet devnet rehearsal script (`scripts/frontier/devnet-e2e-rehearsal.mjs`) does write files, and its `nonstore` row does not say otherwise. In its network modes it writes rehearsal evidence records to an operator-chosen directory that must lie outside every repository (mode `0600`, exclusive create, never overwritten). The records hold the pinned public address of Bark's own capped devnet test wallet, its balances, public program facts, the plan digest, and the output of the read-only scripts and localnet drivers it runs. They hold no user record, no key bytes and no keypair path. The row is `nonstore` because these operator-held files are not a product store with a retention key in the table above. Raw evidence stays outside the repository (8 Dec R6 to R11); its retention is the operator's and is not covered by this map.
 
+W8-17 maps the indexer checkpoint health check
+(`packages/indexer/src/checkpoint-gap-audit.ts`) to `indexer`. It reads
+the stored checkpoint text and one batch from the host. It opens no store
+and keeps nothing. Its sets live for one call. The report repeats the
+checkpoint fields that the `indexer` group row covers.
+
 The A36 process-crash test writes synthetic consent checkpoints, fixture identities, ledger frames and their hashes to an isolated temporary directory. The worker uses the same adapter. Test teardown removes the directory, including staging files left by killed workers.
 
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
@@ -392,6 +398,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
 | `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
+| `indexer` | `packages/indexer/src/checkpoint-gap-audit.ts` | `209b74c45a4e5233-55843b3d361e4dd0-ac583e2bb3ba20c6-2d723ed52e2a1cd7` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
