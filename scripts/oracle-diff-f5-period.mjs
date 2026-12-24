@@ -6,12 +6,22 @@ import { direction, nonTradeEarning, occurrence, openSimulation, policy } from "
 
 const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const purpose = { beneficiary: "creator", holders: "holder-pool", pending: "charity-held" };
+const excludedOwner = "pool";
 
 function ownerBalances(holdings) {
+  if (!Array.isArray(holdings)) throw new TypeError("invalid normalized eligible holdings");
   const balances = new Map();
-  for (const { owner, units } of holdings) {
-    if (typeof units !== "bigint" || units < 0n || !owner) {
-      throw Error("invalid normalized eligible holding");
+  for (const holding of holdings) {
+    const { owner, units } = holding ?? {};
+    if (typeof owner !== "string" || !owner.trim()) {
+      throw new TypeError("invalid normalized eligible holding: nonblank owner required");
+    }
+    // Excluded units would count toward supply but earn no weight.
+    if (owner === excludedOwner) {
+      throw new RangeError("invalid normalized eligible holding: excluded owner");
+    }
+    if (typeof units !== "bigint" || units < 0n) {
+      throw new RangeError("invalid normalized eligible holding: nonnegative bigint units required");
     }
     balances.set(owner, (balances.get(owner) ?? 0n) + units);
   }
@@ -29,6 +39,9 @@ function balanceTotal(balances) {
 // port compares owner-level integrals only, not account-level replay.
 export function periodHistory(input) {
   if (input.opening === null) return { unavailable: "missing opening snapshot has no account manifest" };
+  if (typeof input.start !== "bigint" || typeof input.end !== "bigint" || input.start < 0n || input.end <= input.start) {
+    throw new RangeError("invalid synthetic period bounds");
+  }
   const opening = ownerBalances(input.opening);
   const supply = balanceTotal(opening);
   const owners = new Set(opening.keys());
@@ -37,6 +50,10 @@ export function periodHistory(input) {
   // Both contracts are half-open. The SUT requires its caller to partition
   // the transfer manifest; t=end changes belong to the next period.
   for (const change of [...input.changes].sort((a, b) => order(a.at, b.at))) {
+    // A no-op snapshot emits no transfer for the session to check.
+    if (typeof change.at !== "bigint" || change.at < input.start || change.at > input.end) {
+      throw new RangeError("holding change outside period and its closing boundary");
+    }
     if (change.at === input.end) continue;
     const next = ownerBalances(change.holdings);
     if (balanceTotal(next) !== supply) {
@@ -63,17 +80,19 @@ export function periodHistory(input) {
   }
   return {
     synthetic: true, start: input.start, end: input.end, complete: input.complete,
-    project: "P", mint: "M", earningsComplete: true, supply, excludedOwners: ["pool"], transfers,
+    project: "P", mint: "M", earningsComplete: true, supply, excludedOwners: [excludedOwner], transfers,
     accounts: [...owners].sort(order).map(owner => ({
       id: owner, owner, opening: opening.get(owner) ?? 0n, closing: previous.get(owner) ?? 0n,
     })),
   };
 }
 
-export function comparePeriodImplementation(input) {
+export function comparePeriodImplementation(vector) {
   if (process.env.BARK_FRONTIER_PROFILE !== undefined && process.env.BARK_FRONTIER_PROFILE !== "test") {
     throw Error("F5 differential requires test profile");
   }
+  // Next-period owners must also stay out of this session's instructions.
+  const input = { ...vector, changes: vector.changes.filter(change => change.at !== vector.end) };
   const history = periodHistory(input);
   const owners = new Set([
     ...(input.opening ?? []).map(h => h.owner),
