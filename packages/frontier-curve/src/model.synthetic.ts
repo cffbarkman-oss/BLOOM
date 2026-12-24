@@ -57,7 +57,8 @@ function predict(path: Path, s: State, ix: Instruction): Effect {
     successorBase: 0n, successorQuote: 0n, baseFee: 0n, quoteFee: 0n, post: { ...s } };
   if (s.migrated) return { ...unchanged, status: "closed" };
   if (ix.kind === "migrate") {
-    if (!ix.permission) return { ...unchanged, status: "permission" };
+    // Only the literal true grants permission. Truthy values such as "false" or 1 do not.
+    if (ix.permission !== true) return { ...unchanged, status: "permission" };
     if (s.inventory !== 0n || s.raised !== s.threshold) return { ...unchanged, status: "threshold" };
     // Compounding fixture charges the SDK model's 20 bps on each deposit.
     const baseFee = path === "dbc-damm" ? s.migrationBase / 500n : 0n;
@@ -65,6 +66,9 @@ function predict(path: Path, s: State, ix: Instruction): Effect {
     return { ...unchanged, status: "migration", baseFee, quoteFee, successorBase: s.migrationBase - baseFee,
       successorQuote: s.raised - quoteFee, post: { ...s, migrationBase: 0n, raised: 0n, migrated: true } };
   }
+  // Without this check a missing target fills with no minimum receipt, and an unknown side sells.
+  if (ix.kind !== "trade" || !["buy", "sell"].includes(ix.side) || !modes.includes(ix.mode) ||
+      typeof ix.cap !== "bigint" || typeof ix.target !== "bigint") throw new TypeError("Invalid synthetic instruction");
   if (ix.cap < 0n || ix.target < 0n || ix.cap > U || ix.target > U) return { ...unchanged, status: "width" };
   const buy = ix.side === "buy";
   const available = buy ? s.inventory : s.raised;
