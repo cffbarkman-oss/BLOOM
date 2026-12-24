@@ -31,8 +31,16 @@ export const ATA_PROGRAM = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 
 const MINT_SIZE = 82;
 
-/** Encodes a u64 little-endian. */
+/**
+ * Encodes a u64 little-endian.
+ *
+ * Only a primitive bigint is accepted. An object is converted at each use, so it could pass
+ * the range check as one value and be encoded as another.
+ */
 export function u64(value: bigint): Uint8Array {
+  if (typeof value !== "bigint") {
+    throw new Error("u64 value must be a bigint, received " + typeof value);
+  }
   if (value < 0n || value > 0xffff_ffff_ffff_ffffn) {
     throw new Error("u64 out of range");
   }
@@ -45,10 +53,15 @@ export function u64(value: bigint): Uint8Array {
   return out;
 }
 
-/** Decodes a base58 public key into 32 bytes. */
+/**
+ * Decodes a base58 public key into 32 bytes.
+ *
+ * Only a primitive string is accepted. PublicKey also takes raw bytes, and it would
+ * read the bare object { length: 32 } as the all-zero key, which is the System program.
+ */
 export function pubkeyBytes(value: string): Uint8Array {
   try {
-    if (value.length > 44) throw new Error();
+    if (typeof value !== "string" || value.length > 44) throw new Error();
     return new PublicKey(value).toBytes();
   } catch {
     throw new Error("invalid base58 public key: expected 32 bytes");
