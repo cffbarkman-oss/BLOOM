@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import test from "node:test";
 import { inspect } from "node:util";
 import { f5HistoryVectors } from "../docs/oracles/staged/dist/src/f5-history.synthetic.js";
@@ -46,6 +47,45 @@ for (const { id, input, expected } of f5HistoryVectors) {
     for (const prefix of prefixes) conserved(prefix);
   });
 }
+
+test("F5 flags a cold restore mismatch at every prefix", async () => {
+  const input = [close, claim, claim];
+  let restores = 0;
+  function alteredRestore(...args) {
+    const restored = restoreHistory(...args);
+    // Each restored history becomes the next live history.
+    const spendableCredit = BigInt(++restores);
+    function snapshot() {
+      const state = restored.snapshot();
+      return { ...state, receipts: [...state.receipts, { spendableCredit }] };
+    }
+    return { ...restored, snapshot };
+  }
+
+  const bridge = Symbol.for("bark.synthetic.f5-history");
+  const hooks = registerHooks({
+    resolve(specifier, context, next) {
+      return context.parentURL?.endsWith("/oracle-diff-f5-history.mjs?restore") &&
+        specifier === "../packages/frontier-ledger/dist/src/replay.js"
+        ? { url: "synthetic:f5-history", format: "module", shortCircuit: true } : next(specifier, context);
+    },
+    load(url, context, next) {
+      return url === "synthetic:f5-history" ? { format: "module", shortCircuit: true,
+        source: 'export const { openHistory, restoreHistory } = globalThis[Symbol.for("bark.synthetic.f5-history")];' } : next(url, context);
+    },
+  });
+  globalThis[bridge] = { openHistory, restoreHistory: alteredRestore };
+  try {
+    const adapter = await import("./oracle-diff-f5-history.mjs?restore");
+    const prefixes = adapter.compareHistoryImplementation(input);
+    assert.equal(restores, input.length);
+    assert.equal(prefixes.length, input.length);
+    for (const prefix of prefixes) assert.equal(prefix.replayMismatch, true);
+  } finally {
+    delete globalThis[bridge];
+    hooks.deregister();
+  }
+});
 
 function closeJournal(p) {
   const now = () => day;
