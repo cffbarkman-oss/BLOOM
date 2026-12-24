@@ -50,8 +50,10 @@ export function graduationDelivery(signal: GraduationSignalLike, context: Gradua
 
 export interface GraduationDispatch {
   attempted: boolean;
+  /** One result per adapter that was tried, then one per requested channel that no adapter serves. */
   results: DeliveryResult[];
   sent: number;
+  /** Refused or thrown sends, plus requested channels that no adapter serves. */
   failed: number;
 }
 
@@ -62,8 +64,12 @@ export async function deliverGraduation(
 ): Promise<GraduationDispatch> {
   const delivery = graduationDelivery(signal, context);
   if (delivery === null) return { attempted: false, results: [], sent: 0, failed: 0 };
+  const locale = context.locale ?? "en";
   const wanted = channels.filter((channel) => context.channels.includes(channel.channel));
-  if (wanted.length === 0) throw new Error(translate("alert.delivery.no-matching-channel", {}, context.locale ?? "en"));
+  if (wanted.length === 0) throw new Error(translate("alert.delivery.no-matching-channel", {}, locale));
+  // Worked out before any send, because adapters are handed the requested list and could change it.
+  const missing = context.channels.filter((requested, index, all) =>
+    all.indexOf(requested) === index && !wanted.some((channel) => channel.channel === requested));
   const results: DeliveryResult[] = [];
   for (const channel of wanted) {
     try {
@@ -71,6 +77,9 @@ export async function deliverGraduation(
     } catch (error) {
       results.push({ channel: channel.channel, ok: false, error: error instanceof Error ? error.message : String(error) });
     }
+  }
+  for (const requested of missing) {
+    results.push({ channel: requested, ok: false, error: translate("alert.delivery.channel-missing", {}, locale) });
   }
   const sent = results.filter((result) => result.ok).length;
   return { attempted: true, results, sent, failed: results.length - sent };
