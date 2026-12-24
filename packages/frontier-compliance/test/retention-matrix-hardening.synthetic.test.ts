@@ -97,6 +97,8 @@ test("a broken timestamp is named first, while a gap in the policy keeps the pol
     ["n-trigger-and-odd-rule", { record: triggered(-1n), rule: forced({ ...schedule, matrixVersion: 7 }) }, "trigger-invalid"],
     ["o-window-and-odd-rule", { rule: forced({ ...schedule, matrixVersion: 7, duration: -1n }) }, "duration-invalid"],
     ["p-odd-rule", { rule: forced({ ...schedule, matrixVersion: 7 }) }, "policy-unavailable"],
+    // The current second is not the future, so the window is what needs repair.
+    ["q-window-at-this-second", { record: triggered(129n), rule: lasting(-1n) }, "duration-invalid"],
   ];
   const summary = summarize([profile("only", { retention: cases.map(([id, change]) => kept(id, change)) })]);
   assert.deepEqual(summary.blockers, cases.map(([id, , reason]) => ({ profile: "only", kind: "retention", id, reason })));
