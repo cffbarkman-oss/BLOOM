@@ -259,8 +259,12 @@ function isDatasetRow(value: unknown): value is DatasetRow {
  * The thresholds are deliberately conservative and stated: a 70/30 temporal split over 40 rows
  * leaves 12 in the test half, which is the smallest size at which a pre-registered F1 rule can
  * fail honestly rather than by luck. Smaller files are not errors - they are earlier.
+ *
+ * minimum must be a non-negative safe integer. Every comparison with NaN is false, so a NaN minimum would
+ * drop the row-count blocker and report a short file as ready; any other value throws RangeError.
  */
 export function auditDataset(input: readonly unknown[], minimum = 40): DatasetAudit {
+  if (!isOrdinal(minimum)) throw new RangeError("auditDataset: minimum must be a non-negative safe integer");
   const valid = input.filter(isDatasetRow);
   const malformed = input.length - valid.length;
   const { rows, duplicateRows } = uniqueUnits(valid);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseLabels, labellingProgress, renderProgress } from "../src/labelling.js";
+import { labellingCost, parseLabels, labellingProgress, renderCost, renderProgress, type LabelRecord } from "../src/labelling.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const good = (overrides: Record<string, unknown> = {}) =>
@@ -74,4 +74,34 @@ test("AUD-134: malformed imported evidence is diagnosed rather than silently dro
   const parsed = parseLabels(good({ synthetic: true, evidence: ["fixture", 1] }));
   assert.equal(parsed.records.length, 0);
   assert.match(parsed.problems[0] ?? "", /evidence must be an array of strings/);
+});
+
+/** Synthetic decisions separated by exactly the given gaps, in seconds. */
+function decisionsWithGaps(gaps: readonly number[]): LabelRecord[] {
+  let time = Date.UTC(2026, 10, 19, 15, 0);
+  return [0, ...gaps].map((gap) => {
+    time += gap * 1000;
+    return { mint: MINT, verdict: "rug", verifier: "cb", labelledAt: new Date(time).toISOString(), notes: "checked", evidence: [] };
+  });
+}
+
+test("BUG-11: p90 of ten gaps is the ninth smallest, not the maximum", () => {
+  const cost = labellingCost(decisionsWithGaps([100, 30, 70, 10, 90, 50, 20, 80, 40, 60]));
+  assert.deepEqual(cost, { intervals: 10, medianSeconds: 55, p90Seconds: 90, excludedBreaks: 0 });
+  assert.match(renderCost(cost, 11), /p90 {9}90s per label/);
+});
+
+test("BUG-11: p90 follows the exact nearest-rank definition for every count from 1 to 200", () => {
+  for (let count = 1; count <= 200; count += 1) {
+    // Gaps of 1..count seconds, so the value at each rank is the rank itself.
+    const gaps = Array.from({ length: count }, (_, index) => index + 1);
+    // Integer arithmetic only: the smallest rank covering at least nine tenths of all gaps, with no rounding.
+    const expected = gaps.find((rank) => rank * 10 >= count * 9);
+    assert.equal(labellingCost(decisionsWithGaps(gaps)).p90Seconds, expected, `${count} gaps`);
+  }
+});
+
+test("BUG-11: excluded breaks do not shift the p90 rank", () => {
+  const cost = labellingCost(decisionsWithGaps([10, 20, 30, 40, 7200, 50, 60, 70, 80, 90, 100, 7200]));
+  assert.deepEqual(cost, { intervals: 10, medianSeconds: 55, p90Seconds: 90, excludedBreaks: 2 });
 });

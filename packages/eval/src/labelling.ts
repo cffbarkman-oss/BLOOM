@@ -182,6 +182,7 @@ export interface LabellingCost {
   /** Decisions used, after breaks were excluded. */
   intervals: number;
   medianSeconds: number | null;
+  /** Nearest rank: the smallest measured gap that at least 90% of the gaps do not exceed. */
   p90Seconds: number | null;
   /** Gaps longer than the break threshold: a person leaving, not a label taking that long. */
   excludedBreaks: number;
@@ -224,7 +225,9 @@ export function labellingCost(records: LabelRecord[], breakSeconds = 1800): Labe
   gaps.sort((a, b) => a - b);
   const mid = Math.floor(gaps.length / 2);
   const median = gaps.length % 2 === 0 ? ((gaps[mid - 1] as number) + (gaps[mid] as number)) / 2 : (gaps[mid] as number);
-  const p90 = gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * 0.9))] as number;
+  // Nearest rank is the ceil(0.9 n)-th smallest gap, and the array counts from zero. The index floor(0.9 n)
+  // is one rank too high whenever n is a multiple of 10: with ten gaps it reads the maximum.
+  const p90 = gaps[Math.max(0, Math.ceil(gaps.length * 0.9) - 1)] as number;
   return { intervals: gaps.length, medianSeconds: Math.round(median), p90Seconds: Math.round(p90), excludedBreaks };
 }
 
