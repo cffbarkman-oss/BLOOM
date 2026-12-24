@@ -97,9 +97,11 @@ function candleOptions(source: PortfolioCandleSource, overrides: Partial<WalletT
 function countReads(store: WalletTrackingStore): { readonly count: () => number } {
   let reads = 0;
   const list = store.list.bind(store);
+  const owned = store.owned.bind(store);
   const activity = store.activity.bind(store);
   const alertEligible = store.alertEligible.bind(store);
   store.list = (...args) => { reads += 1; return list(...args); };
+  store.owned = (...args) => { reads += 1; return owned(...args); };
   store.activity = (...args) => { reads += 1; return activity(...args); };
   store.alertEligible = (...args) => { reads += 1; return alertEligible(...args); };
   return { count: () => reads };
