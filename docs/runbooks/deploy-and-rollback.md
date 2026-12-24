@@ -312,7 +312,7 @@ Use the [incident template](incident-template.md) for anything unresolved.
 
 - [ ] A kill with SIGKILL recovers without manual steps.
 - [ ] A second writer on the same journal is refused with exit 75.
-- [ ] A start that exits early is noticed and its unit stopped in under one minute.
+- [ ] An operator notices a start that exits early and stops the unit within 60 s.
 - [ ] Twenty restarts under load are measured, and each failed request has an explanation.
 - [ ] Someone who did not write this runbook completes a rollback.
 - [ ] The proxy hides the private paths in every spelling listed in the [health contract](hosted-health-contract.md).
