@@ -80,15 +80,18 @@ const WORD_BREAKS = /[\t\n\v\f\r\u0085]/gu;
 const INVISIBLE = /[\p{Cc}\p{Cs}\p{Default_Ignorable_Code_Point}]/gu;
 /** Printable ASCII is what most names are, and only case can change in it. */
 const PLAIN_ASCII = /^[\x20-\x7e]*$/u;
+/** A leading, trailing or repeated space, which `normalize` removes. */
+const EXTRA_SPACE = /^ | $| {2}/u;
 /** NFKC runs again at the end, because dropping invisibles and lowercasing can
  * both leave composable sequences. Final sigma is the only context-dependent
  * lowercase mapping. Folding it keeps word prefixes matching. */
 const foldUnicode = (text: string): string => text.normalize("NFKC")
   .replace(WORD_BREAKS, " ").replace(INVISIBLE, "").toLowerCase().replaceAll("\u03c2", "\u03c3")
   .normalize("NFKC");
-/** Text-matching form, applied alike to queries and indexed text. */
-const normalize = (text: string): string => (PLAIN_ASCII.test(text) ? text.toLowerCase() : foldUnicode(text))
-  .replace(/\s+/gu, " ").trim();
+/** Text-matching form, applied alike to queries and indexed text. Plain ASCII
+ * without extra spaces only needs lowercasing. The full fold returns the same. */
+const normalize = (text: string): string => PLAIN_ASCII.test(text) && !EXTRA_SPACE.test(text)
+  ? text.toLowerCase() : foldUnicode(text).replace(/\s+/gu, " ").trim();
 const nonempty = (text: string): boolean => typeof text === "string" && text.trim() !== "";
 const nonnegative = (value: number): boolean => Number.isFinite(value) && value >= 0;
 const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
@@ -196,6 +199,36 @@ function compareMetric(left: number | null, right: number | null): number {
   return left > right ? -1 : left < right ? 1 : 0;
 }
 
+/** A matching document with what orders it. `metric` is read once per search,
+ * not once per comparison. */
+interface Candidate {
+  readonly document: SearchDocument;
+  readonly match: SearchMatch;
+  readonly metric: number | null;
+}
+
+/** The order `SearchResult.ordering` names. It is total, because project ids
+ * are unique, so two candidates never compare equal. */
+const compareCandidates = (a: Candidate, b: Candidate): number =>
+  Number(b.match === "exact-address") - Number(a.match === "exact-address")
+    || compareMetric(a.metric, b.metric)
+    || MATCH_ORDER[a.match] - MATCH_ORDER[b.match] || compareText(a.document.id, b.document.id);
+
+/** Offer one candidate to `best`, which stays sorted and never holds more than
+ * `limit`. Most candidates lose to the last one kept, after one comparison. */
+function keepBest(best: Candidate[], candidate: Candidate, limit: number): void {
+  if (best.length === limit) {
+    if (compareCandidates(candidate, best[limit - 1]) > 0) return;
+    best.pop();
+  }
+  let low = 0, high = best.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (compareCandidates(candidate, best[middle]) < 0) high = middle; else low = middle + 1;
+  }
+  best.splice(low, 0, candidate);
+}
+
 /** Detached snapshot, one record per project. Only the listed documents supplied by
  * the caller are indexed; listing filtering is performed before constructing it.
  */
@@ -245,17 +278,21 @@ export class MarketSearchIndex {
     // read. Unlike cross-entity factual search, this contract is all publication.
     requireReconCompliance("promotion");
     const folded = normalize(q);
-    const matches = this.documents.flatMap(document => {
+    // One pass: count every match, keep only the page. The order is total, so
+    // the page equals the head of all matches sorted.
+    const best: Candidate[] = [];
+    let total = 0;
+    for (const document of this.documents) {
       const matched = match(document, q, folded);
-      return matched === null ? [] : [{ ...document, match: matched }];
-    }).sort((a, b) => Number(b.match === "exact-address") - Number(a.match === "exact-address")
-      || compareMetric(rankedValue(a.rankingInputs[sort], sort), rankedValue(b.rankingInputs[sort], sort))
-      || MATCH_ORDER[a.match] - MATCH_ORDER[b.match] || compareText(a.id, b.id));
+      if (matched === null) continue;
+      total++;
+      keepBest(best, { document, match: matched, metric: rankedValue(document.rankingInputs[sort], sort) }, limit);
+    }
     return marketCopy({
       query: q, sort,
       ordering: ["exact-address", "selected-data-desc", "prefix", "approximate-prefix", "project-id-asc"],
       rankingInputs: MARKET_SORTS,
-      total: matches.length, results: matches.slice(0, limit),
+      total, results: best.map(({ document, match }) => ({ ...document, match })),
     });
   }
 }
