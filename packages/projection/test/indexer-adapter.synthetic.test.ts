@@ -152,7 +152,7 @@ test("indexer adapter: bad identity or position metadata still fails closed", ()
   }
   assert.throws(() => fixtureTradeFromIndexer(envelope(), without(binding(), "projectId") as unknown as FixtureTradeBinding),
     { name: "FixtureProjectIdError", code: "invalid-project-id" });
-  // Processed observations can be rolled back, so the fixture contract excludes them.
+  // Processed observations can be rolled back, so fixtures exclude them.
   assert.throws(() => fixtureTradeFromIndexer(envelope(), binding({ commitment: "processed" })), BAD_METADATA);
   assert.throws(() => fixtureTradeFromIndexer(envelope({ slot: 1.5 }), binding()), BAD_METADATA);
   assert.throws(() => fixtureTradeFromIndexer(envelope({ id: SIGNATURE + ":pumpfun:trade:3" }), binding()), /id-mismatch/);
