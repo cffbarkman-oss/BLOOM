@@ -23,14 +23,25 @@ export interface Schema {
 }
 const keywords = new Set(["type", "$ref", "properties", "required", "additionalProperties", "items", "minItems", "maxItems", "uniqueItems", "oneOf", "anyOf",
   "enum", "const", "pattern", "minLength", "maxLength", "minimum", "maximum", "description"]);
-const plain = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" &&
-  (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null) &&
-  Reflect.ownKeys(value).every(key => typeof key === "string" && Object.getOwnPropertyDescriptor(value, key)?.enumerable === true &&
-    Object.hasOwn(Object.getOwnPropertyDescriptor(value, key)!, "value"));
+/** True for an object literal or null-prototype object whose own properties are all enumerable
+ * string-keyed data. Reads each descriptor once and never runs a getter. */
+const plain = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== "object") return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return false;
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string") return false;
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (descriptor?.enumerable !== true || !Object.hasOwn(descriptor, "value")) return false;
+  }
+  return true;
+};
 
 const refPrefix = "#/components/schemas/";
 const cyclic = ": cyclic schema reference";
 const malformed = ": malformed schema";
+/** Bounds the linear search in `verified`. Schema objects past the bound are checked at every use. */
+const maxVerified = 256;
 
 /** Validation messages identify schema paths, never input values or unknown property names.
  * Malformed input fails closed with a problem entry instead of throwing: a `schema` or
@@ -40,27 +51,42 @@ const malformed = ": malformed schema";
  * It resets to empty whenever validation descends into a property or array item, so a
  * recursive schema such as a tree node still validates nested values (bounded by their depth).
  * A cyclic or malformed schema inside an alternative is reported, never counted as a
- * non-matching branch, so a broken branch cannot make `oneOf` pass with one match. */
+ * non-matching branch, so a broken branch cannot make `oneOf` pass with one match.
+ * `known` and `verified` are internal too, and callers omit them. They save repeated checks
+ * inside one call without changing the result. `known` is `value` itself, once its plain-object
+ * check has passed. Alternatives and `$ref` targets receive it. A property or array item does not.
+ * `verified` lists the schema objects that passed their own checks earlier in this call.
+ * A top-level call starts with an empty `verified` list, so two calls share nothing. */
 export function schemaProblems(schema: Schema, value: unknown, schemas: Readonly<Record<string, Schema>>, path = "$",
-  refs?: readonly string[]): string[] {
+  refs?: readonly string[], known?: Readonly<Record<string, unknown>>, verified: Schema[] = []): string[] {
   const problem = (message: string) => [path + ": " + message];
   if (refs === undefined && !plain(schemas as unknown)) return problem("malformed schema registry");
-  if (!plain(schema as unknown)) return [path + malformed];
-  if (Object.keys(schema).some(key => !keywords.has(key))) return problem("unsupported schema keyword");
+  if (!verified.includes(schema)) {
+    if (!plain(schema as unknown)) return [path + malformed];
+    if (Object.keys(schema).some(key => !keywords.has(key))) return problem("unsupported schema keyword");
+    if (verified.length < maxVerified) verified.push(schema);
+  }
   if (schema.$ref !== undefined) {
     if (typeof schema.$ref !== "string" || !schema.$ref.startsWith(refPrefix)) return problem("unknown schema reference");
     const key = schema.$ref.slice(refPrefix.length);
     if (!Object.hasOwn(schemas, key)) return problem("unknown schema reference");
     if (refs?.includes(key)) return [path + cyclic];
-    return schemaProblems(schemas[key]!, value, schemas, path, [...refs ?? [], key]);
+    return schemaProblems(schemas[key]!, value, schemas, path, [...refs ?? [], key], known, verified);
   }
   if (Object.hasOwn(schema, "const") && value !== schema.const) return problem("unexpected literal");
   if (schema.enum && !schema.enum.some(entry => entry === value)) return problem("not in declared enumeration");
-  // Alternatives validate the same value, so they keep the active `$ref` chain too.
+  // Alternatives validate the same value, so they keep the active `$ref` chain too. Every branch
+  // runs, even after a match or a defect, so a broken branch is always reported. Like `map`,
+  // `reduce` skips holes and throws for a `oneOf` or `anyOf` that is not an array.
   const matches = (branches: readonly Schema[]): number | string[] => {
-    const results = branches.map(branch => schemaProblems(branch, value, schemas, path, refs ?? []));
-    const defects = results.flat().filter(entry => entry.endsWith(cyclic) || entry.endsWith(malformed));
-    return defects.length > 0 ? defects : results.filter(result => result.length === 0).length;
+    known ??= plain(value) ? value : undefined;
+    const defects: string[] = [];
+    const matched = branches.reduce((count, branch) => {
+      const found = schemaProblems(branch, value, schemas, path, refs ?? [], known, verified);
+      for (const entry of found) if (entry.endsWith(cyclic) || entry.endsWith(malformed)) defects.push(entry);
+      return found.length === 0 ? count + 1 : count;
+    }, 0);
+    return defects.length > 0 ? defects : matched;
   };
   if (schema.oneOf) {
     const matched = matches(schema.oneOf);
@@ -74,14 +100,17 @@ export function schemaProblems(schema: Schema, value: unknown, schemas: Readonly
   }
   switch (schema.type) {
     case "object": {
-      if (!plain(value)) return problem("expected plain object");
+      known ??= plain(value) ? value : undefined;
+      if (known === undefined) return problem("expected plain object");
       const props = schema.properties ?? {};
-      for (const name of schema.required ?? []) if (!Object.hasOwn(value, name)) return problem("missing required " + name);
+      for (const name of schema.required ?? []) if (!Object.hasOwn(known, name)) return problem("missing required " + name);
       const errors: string[] = [];
-      for (const [key, item] of Object.entries(value)) {
-        if (Object.hasOwn(props, key)) errors.push(...schemaProblems(props[key]!, item, schemas, path + "." + key, []));
+      for (const [key, item] of Object.entries(known)) {
+        if (Object.hasOwn(props, key)) errors.push(...schemaProblems(props[key]!, item, schemas, path + "." + key, [], undefined, verified));
         else if (schema.additionalProperties === false) errors.push(...problem("unexpected property"));
-        else if (typeof schema.additionalProperties === "object") errors.push(...schemaProblems(schema.additionalProperties, item, schemas, path + ".*", []));
+        else if (typeof schema.additionalProperties === "object") {
+          errors.push(...schemaProblems(schema.additionalProperties, item, schemas, path + ".*", [], undefined, verified));
+        }
       }
       return errors;
     }
@@ -107,7 +136,13 @@ export function schemaProblems(schema: Schema, value: unknown, schemas: Readonly
           return problem("unsupported unique array item");
         if (new Set(value).size !== value.length) return problem("array entries must be unique");
       }
-      return schema.items ? value.flatMap((item, index) => schemaProblems(schema.items!, item, schemas, path + "[" + index + "]", [])) : [];
+      if (!schema.items) return [];
+      const found: string[] = [];
+      for (let index = 0; index < value.length; index++) {
+        const entries = schemaProblems(schema.items, value[index], schemas, path + "[" + index + "]", [], undefined, verified);
+        for (const entry of entries) found.push(entry);
+      }
+      return found;
     case "string":
       if (typeof value !== "string") return problem("expected string");
       if (schema.pattern !== undefined && !new RegExp(schema.pattern, "u").test(value)) return problem("string pattern mismatch");
