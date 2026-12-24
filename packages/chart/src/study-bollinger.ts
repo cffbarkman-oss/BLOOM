@@ -211,6 +211,23 @@ function bitLength(value: bigint): number {
   return value === 0n ? 0 : value.toString(2).length;
 }
 
+/**
+ * The largest shift d, from 0 to 1074, for which 2^d divides `dyadicUnits` of every known sample, so
+ * shifting each of them right by d loses no bit. 0 when no sample is known. An OR has as many trailing
+ * zero bits as its operand with the fewest. The cap keeps the reduced scale 2^(1074 - d) an integer:
+ * inputs that are all multiples of 2 share more than 1074 zero bits.
+ */
+function sharedShift(samples: readonly StudySample[]): bigint {
+  let combined = 0n;
+  for (const sample of samples) {
+    if (sample.value !== null) combined |= dyadicUnits(sample.value);
+  }
+  if (combined === 0n) return 0n;
+  // combined & -combined keeps only the lowest set bit.
+  const trailingZeros = integerUnits(bitLength(combined & -combined) - 1);
+  return trailingZeros < DYADIC_SHIFT ? trailingZeros : DYADIC_SHIFT;
+}
+
 /** floor(sqrt(value)) for value >= 0, by Newton's method from above. */
 function isqrt(value: bigint): bigint {
   if (value < 2n) return value;
@@ -313,8 +330,13 @@ export function bollinger(samples: readonly StudySample[], spec: BollingerSpec):
   const n = integerUnits(period);
   const p = integerUnits(pinned.k.numerator);
   const q = integerUnits(pinned.k.denominator);
-  // Denominators of the middle, (S1) / (n * 2^1074), and of the bands, (q * S1 +- p * sqrt(W)) / (q * n * 2^1074).
-  const middleDenominator = n << DYADIC_SHIFT;
+  // The reduced scale is 2^(1074 - drop), where 2^drop is the power of two every known input shares at
+  // the 2^1074 scale. It is exact: each dropped bit is a trailing zero of every input, and numerators and
+  // denominators shrink by the same 2^drop, so every quotient that gets rounded keeps its exact value.
+  const drop = sharedShift(samples);
+  const scale = DYADIC_SHIFT - drop;
+  // Denominators of the middle, S1 / (n * 2^scale), and of the bands, (q * S1 +- p * sqrt(W)) / (q * n * 2^scale).
+  const middleDenominator = n << scale;
   const bandDenominator = q * middleDenominator;
 
   const middle: StudyPoint[] = [];
@@ -324,9 +346,10 @@ export function bollinger(samples: readonly StudySample[], spec: BollingerSpec):
     for (const series of [middle, upper, lower]) series.push({ time, status: "unavailable", reason });
   };
 
-  // Known inputs of the current run (since the start or the last unknown input), times 2^1074.
+  // Known inputs of the current run (since the start or the last unknown input), times 2^scale: exact
+  // integers, because 2^drop divides every input at the 2^1074 scale.
   let run: bigint[] = [];
-  // Exact sums over the last `period` entries of `run`: sum(x * 2^1074) and sum((x * 2^1074)^2).
+  // Exact sums over the last `period` entries of `run`: sum(x * 2^scale) and sum((x * 2^scale)^2).
   let sum = 0n;
   let sumOfSquares = 0n;
 
@@ -338,7 +361,7 @@ export function bollinger(samples: readonly StudySample[], spec: BollingerSpec):
       unavailable(sample.time, "unknown-input");
       continue;
     }
-    const units = dyadicUnits(sample.value);
+    const units = dyadicUnits(sample.value) >> drop;
     run.push(units);
     sum += units;
     sumOfSquares += units * units;
@@ -353,7 +376,9 @@ export function bollinger(samples: readonly StudySample[], spec: BollingerSpec):
       continue;
     }
 
-    // Population variance = W / (n * 2^1074)^2 with W = n * sum(x^2) - (sum x)^2 >= 0 (Cauchy-Schwarz).
+    // Population variance = W / (n * 2^scale)^2 with W = n * sum(x^2) - (sum x)^2 >= 0 (Cauchy-Schwarz),
+    // where x is an input times 2^scale. Reducing the scale divides W by 2^(2 * drop) and its root by
+    // 2^drop, the same factor as the denominator, so the bands stay exact.
     const spread = n * sumOfSquares - sum * sum;
     if (spread < 0n) throw new Error("bollinger variance invariant broken");
     const radicand = p * p * spread;
