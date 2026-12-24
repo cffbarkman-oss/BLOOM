@@ -26,6 +26,7 @@ so unrelated line shifts leave this register unchanged; search the file for the 
 | `packages/execution/src/sniper.ts` | planMigrationSnipe | runtime | "Q14" | "planMigrationSnipe" | — |
 | `packages/execution/src/sniper.ts` | planMultiBuy | runtime | "Q14" | "planMultiBuy" | — |
 | `packages/execution/src/sniper.ts` | validateSniperConfig | runtime | "Q14" | "validateSniperConfig" | — |
+| `packages/frontier/test/decision-register-gate-audit-invariants.synthetic.test.ts` | checkFences | test | (computed / unknown) | (computed / unknown) | (computed / unknown) |
 | `packages/frontier/test/decision.synthetic.test.ts` | test "every Q and N decision throws the shared pending error with question and site" #1 | test | (computed / unknown) | (computed / unknown) | — |
 | `packages/frontier/test/decision.synthetic.test.ts` | test "every Q and N decision throws the shared pending error with question and site" #2 | test | (computed / unknown) | (computed / unknown) | "synthetic-expected-id" |
 | `packages/frontier/test/decision.synthetic.test.ts` | test "isolated packaged copy denies missing, malformed, unanswered and recorded-answer registers" &gt; check | test | "Q03" | (computed / unknown) | (computed / unknown) |

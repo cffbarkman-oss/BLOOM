@@ -346,7 +346,10 @@ export class PortfolioStore {
 
   /** Record exactly once per accepted candle close, after the host stages
    * relevant closed-candle observations. No future facts, still-open buckets,
-   * unbound source close, or pre-membership history is accepted. */
+   * unbound source close, or pre-membership history is accepted.
+   * Once a history is full, each new close replaces the oldest and takes no
+   * extra global slot. Repeating a retained close returns its snapshot; a
+   * close already dropped is refused as out of order. */
   recordClose(userId: string, trackingId: string, close: PortfolioCandleClose): PortfolioSnapshot | null {
     requireReconCompliance("privacy");
     const tracked = this.#membership(userId, trackingId);
@@ -363,11 +366,12 @@ export class PortfolioStore {
     const existing = old.find(snapshot => snapshot.asOf === close.closedAt);
     if (existing) return existing;
     if (old.length && close.closedAt < old[old.length - 1]!.asOf) fail("Out-of-order portfolio candle close");
-    if (this.#snapshotCount >= this.#maxSnapshots || old.length >= MAX_HISTORY_PER_TRACKING) capacity();
+    const full = old.length >= MAX_HISTORY_PER_TRACKING;
+    if (!full && this.#snapshotCount >= this.#maxSnapshots) capacity();
     const next = this.#snapshot(tracked, close.closedAt);
-    owned.set(trackingId, Object.freeze([...old, next]));
+    owned.set(trackingId, Object.freeze([...(full ? old.slice(1) : old), next]));
     this.#histories.set(userId, owned);
-    this.#snapshotCount++;
+    if (!full) this.#snapshotCount++;
     return next;
   }
 

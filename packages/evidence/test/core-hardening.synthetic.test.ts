@@ -38,8 +38,19 @@ test("coverage validates an explicit population pair and accounts for unknown co
     const out = coverage(examined, total);
     assert.deepEqual(out, { examined, total });
     assert.ok(Object.isFrozen(out));
-    assert.equal(isComplete(out), examined !== null && total !== null && examined === total);
+    assert.equal(isComplete(out), examined !== null && total !== null && total > 0 && examined === total);
   }), run);
+  // Zero of zero stays a valid count pair, but nothing was examined, so it is not a full check.
+  assert.deepEqual(coverage(0, 0), { examined: 0, total: 0 });
+  assert.equal(isComplete(coverage(0, 0)), false);
+  assert.equal(isComplete(coverage(-0, -0)), false);
+  assert.equal(isComplete(coverage(1, 1)), true);
+  assert.equal(isComplete(coverage(0, 1)), false);
+  assert.equal(isComplete(coverage(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)), true);
+  assert.equal(isComplete(coverage(Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER)), false);
+  for (const [examined, total] of [[0, null], [null, 0], [null, null]] as const) {
+    assert.equal(isComplete(coverage(examined, total)), false);
+  }
   fc.assert(fc.property(fc.integer({ min: 0, max: 100_000 }), n => {
     assert.throws(() => coverage(n + 1, n), RangeError);
     for (const invalid of [-(n + 1), n + 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
@@ -178,7 +189,8 @@ test("bundle grade/rendering preserve row metadata and exact bigint strings", ()
         assert.deepEqual(bundle.grade.freshness[i], { index: i, observedAt: meta.observedAt, ageSeconds: age });
         const { examined, total } = meta.coverage;
         assert.deepEqual(bundle.grade.coverage[i], { index: i, counts: meta.coverage,
-          extent: examined === null || total === null ? "unknown" : examined === total ? "complete" : "partial" });
+          extent: examined === null || total === null ? "unknown"
+            : total > 0 && examined === total ? "complete" : "partial" });
         assert.deepEqual(decoded.entries[i]!.coverage, meta.coverage);
         assert.equal(decoded.entries[i]!.source, meta.source);
         assert.equal(decoded.entries[i]!.observedAt, meta.observedAt);
@@ -192,6 +204,17 @@ test("bundle grade/rendering preserve row metadata and exact bigint strings", ()
       assert.equal(serializeBundle(bundle), json);
       assert.equal(renderPlain(bundle), plain);
     }), { ...run, seed: 51009 });
+  const published = ([[0, 0], [1, 1], [0, 1]] as const).map(([examined, total]) => {
+    const bundle = createEvidenceBundle(subject, [evidence("fact", "synthetic-reading", { state: "observed", value: 0n },
+      { ...UNKNOWN_PROVENANCE, coverage: coverage(examined, total) })], 0);
+    const json = JSON.parse(serializeBundle(bundle)) as { grade: { coverage: Array<{ extent: string }> } };
+    return [bundle.grade.coverage[0]!.extent, json.grade.coverage[0]!.extent, renderPlain(bundle).match(/^Coverage: .*$/m)?.[0]];
+  });
+  assert.deepEqual(published, [
+    ["partial", "partial", "Coverage: 0 of 0 (partial)"],
+    ["complete", "complete", "Coverage: 1 of 1 (complete)"],
+    ["partial", "partial", "Coverage: 0 of 1 (partial)"],
+  ]);
   for (const invalid of [-1, Infinity, NaN]) assert.throws(() => researchGrade([], invalid), RangeError);
 });
 

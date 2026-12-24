@@ -28,18 +28,28 @@ function parseTime(value: unknown): number {
   return Date.parse(value);
 }
 
+/** NaN fails every comparison, so unusable timing is refused here instead of acting like a limit. */
+function requirePositiveMs(name: string, value: number): void {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new RangeError(name + " must be a finite number of milliseconds greater than zero");
+  }
+}
+
 /**
  * Parse JSONL into samples.
  *
  * Each line must carry an ISO timestamp with an explicit zone under `at` and every key in
  * `fields` must be a finite number. Optional finite fields are kept when available, never
  * invented. Order is not trusted: the result is sorted by time, because a concatenated file
- * is not necessarily an ordered one.
+ * is not necessarily an ordered one. Samples at the same instant keep their file order.
  */
 export function parseSeries(text: string, fields: string[]): ParsedSeries;
 export function parseSeries(text: string, fields: string[], optionalFields: string[]): ParsedSeries;
 export function parseSeries(text: string, fields: string[], optionalFields: string[] = []): ParsedSeries {
   const samples: Sample[] = [];
+  // Epoch ms of samples[i]: each timestamp is parsed once, never again while sorting.
+  const times: number[] = [];
+  let ordered = true;
   let malformed = 0;
   for (const line of text.split(String.fromCharCode(10))) {
     const trimmed = line.trim();
@@ -47,7 +57,8 @@ export function parseSeries(text: string, fields: string[], optionalFields: stri
     try {
       const record = JSON.parse(trimmed) as Record<string, unknown>;
       const at = record["at"];
-      if (!Number.isFinite(parseTime(at))) {
+      const time = parseTime(at);
+      if (!Number.isFinite(time)) {
         malformed += 1;
         continue;
       }
@@ -69,13 +80,16 @@ export function parseSeries(text: string, fields: string[], optionalFields: stri
         const value = record[field];
         if (typeof value === "number" && Number.isFinite(value)) values[field] = value;
       }
+      if (times.length > 0 && time < times[times.length - 1]!) ordered = false;
       samples.push({ at: at as string, values });
+      times.push(time);
     } catch {
       malformed += 1;
     }
   }
-  samples.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-  return { samples, malformed };
+  if (ordered) return { samples, malformed };
+  const order = times.map((_, index) => index).sort((a, b) => times[a]! - times[b]!);
+  return { samples: order.map((index) => samples[index]!), malformed };
 }
 
 export interface Summary {
@@ -84,6 +98,7 @@ export interface Summary {
   min: number;
   max: number;
   median: number;
+  /** Earliest to latest measured sample. Samples without a finite value do not extend it. */
   spanSeconds: number;
 }
 
@@ -109,10 +124,24 @@ function midpoint(a: number, b: number): number {
   return Number.isFinite(sum) ? sum / 2 : a / 2 + b / 2;
 }
 
-/** Median and range, because a mean cannot show whether anything moved. */
+/**
+ * Median and range, because a mean cannot show whether anything moved.
+ *
+ * Input order does not matter. Null when nothing was measured, or when any timestamp is invalid.
+ */
 export function summarize(samples: Sample[], field: string): Summary | null {
-  if (samples.length === 0) return null;
-  const values = samples.map((sample) => sample.values[field] ?? Number.NaN).filter((value) => Number.isFinite(value));
+  const values: number[] = [];
+  let earliest = Number.POSITIVE_INFINITY;
+  let latest = Number.NEGATIVE_INFINITY;
+  for (const sample of samples) {
+    const time = parseTime(sample.at);
+    if (!Number.isFinite(time)) return null;
+    const value = sample.values[field] ?? Number.NaN;
+    if (!Number.isFinite(value)) continue;
+    values.push(value);
+    earliest = Math.min(earliest, time);
+    latest = Math.max(latest, time);
+  }
   if (values.length === 0) return null;
   values.sort((a, b) => a - b);
   const mean = finiteMean(values);
@@ -120,17 +149,13 @@ export function summarize(samples: Sample[], field: string): Summary | null {
   const median = values.length % 2 === 0
     ? midpoint(values[mid - 1] as number, values[mid] as number)
     : (values[mid] as number);
-  const times = samples.map((sample) => parseTime(sample.at));
-  if (times.some((time) => !Number.isFinite(time))) return null;
-  const first = times[0]!;
-  const last = times[times.length - 1]!;
   return {
     samples: values.length,
     mean: round(mean),
     min: round(values[0] as number),
     max: round(values[values.length - 1] as number),
     median: round(median),
-    spanSeconds: Math.round((last - first) / 1000),
+    spanSeconds: Math.round((latest - earliest) / 1000),
   };
 }
 
@@ -144,9 +169,11 @@ export interface Gap {
  * Samples further apart than twice the expected interval.
  *
  * A gap is not missing data - it is a period when nobody was watching - and a history that hides
- * those periods is worse than one that lists them.
+ * those periods is worse than one that lists them. An unusable interval throws a RangeError,
+ * because an empty list would claim that somebody was watching the whole time.
  */
 export function detectGaps(samples: Sample[], expectedIntervalMs: number): Gap[] {
+  requirePositiveMs("expectedIntervalMs", expectedIntervalMs);
   const gaps: Gap[] = [];
   const times = samples.map((sample) => parseTime(sample.at));
   if (times.some((time) => !Number.isFinite(time))) {
@@ -209,14 +236,16 @@ export interface SampleRun {
   points: SampledPoint[];
   /** Reads or sample sinks that threw. Failed attempts are not acknowledged points or zeros. */
   failures: number;
-  /** Reads that returned null, meaning the metric was not available (no indexer, no batch yet). */
+  /** Reads that gave no finite number: null (no indexer, no batch yet), NaN or an infinity. */
   unmeasured: number;
   /** Completed reads (including failures/unavailable results) that finished after the read-start window. */
   lateReads: number;
 }
 
 export interface SampleOptions {
+  /** Finite and greater than zero, or the run is rejected with a RangeError before any read. */
   intervalMs: number;
+  /** Finite and greater than zero, or the run is rejected with a RangeError before any read. */
   durationMs: number;
   /** Returns the metric, or null when it cannot be measured. Throwing counts as a failure.
    * The reader owns its provider timeout/cancellation. A started read is awaited to completion. */
@@ -235,9 +264,12 @@ export interface SampleOptions {
  *
  * The loop is shared because the interesting behaviour is not the timing - it is what happens when
  * a read fails or a metric is unavailable. Both must be counted separately and neither may become
- * a zero, or a series quietly reports health it never observed.
+ * a zero, or a series quietly reports health it never observed. NaN and the infinities are not
+ * measurements, so they count as unmeasured and never reach the points or the sink.
  */
 export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
+  requirePositiveMs("intervalMs", options.intervalMs);
+  requirePositiveMs("durationMs", options.durationMs);
   const now = options.now ?? (() => Date.now());
   const elapsedNow = options.elapsedNow ?? options.now ?? (() => performance.now());
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
@@ -258,7 +290,7 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
         // Count completion time before running the sink, independently of the read outcome.
         if (elapsedNow() - started > options.durationMs) lateReads += 1;
       }
-      if (value === null) {
+      if (value === null || !Number.isFinite(value)) {
         unmeasured += 1;
       } else {
         const point = { at: at.toISOString(), value };
