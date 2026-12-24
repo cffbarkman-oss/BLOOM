@@ -167,6 +167,48 @@ test("a candidate policy is copied, and only its own entries count", () => {
   assert.ok(matrix.verdicts.every(verdict => Object.isFrozen(verdict.limit)) && Object.isFrozen(matrix.fallback));
 });
 
+test("a frozen budget that can still change is copied, not trusted", () => {
+  const limitOf: ReadonlyArray<(limit: RateLimit) => Readonly<RateLimit>> = [
+    limit => {
+      // Three requests are allowed and three are used, so only the checked number refuses this one.
+      const verdict = evaluateRouteLimitMatrix([scenario("GET", "/own", 3)], candidate({ routes: { "GET /own": limit } })).verdicts[0]!;
+      assert.deepEqual([verdict.status, verdict.headers["RateLimit-Limit"]], [429, "3"]);
+      return verdict.limit;
+    },
+    limit => evaluateRouteLimitMatrix([], candidate({ unmatched: limit })).fallback,
+    limit => {
+      const route: RouteDef = { method: "GET", path: "/own", auth: "none", rateLimit: budget(3), description: "synthetic" };
+      return routeLimitCatalog([route], { "GET /own": limit })[0]!.limit;
+    },
+  ];
+  for (const read of limitOf) {
+    for (const field of ["max", "windowSeconds"] as const) {
+      const checked = budget(3)[field];
+      const hidden = (get: () => number) => Object.defineProperty(budget(3), field, { configurable: true, get });
+      let reads = 0;
+      const getter = Object.freeze(hidden(() => (reads += 1) === 1 ? checked : Number.POSITIVE_INFINITY));
+      assert.deepEqual(read(getter), budget(3));
+      assert.equal(reads, 1);
+
+      const parent = budget(3);
+      const child = Object.create(parent, Object.getOwnPropertyDescriptors(budget(3))) as Partial<RateLimit>;
+      delete child[field];
+      const inherited = read(Object.freeze(child) as RateLimit);
+      Object.assign(parent, { [field]: Number.POSITIVE_INFINITY });
+      assert.deepEqual(inherited, budget(3));
+
+      // The first read turns the getter into a larger plain value and freezes the object around it.
+      const settling = hidden(() => {
+        Object.freeze(Object.defineProperty(settling, field, { value: 1_000_000 }));
+        return checked;
+      });
+      assert.deepEqual(read(settling), budget(3));
+    }
+    const constant = Object.freeze(budget(3));
+    assert.equal(read(constant), constant);
+  }
+});
+
 test("the shipped policy is the default and passes the same checks when copied", () => {
   const batch = [scenario("GET", "/trades", 7), scenario("GET", "/nope"), scenario("get", "/trades")];
   const shipped = evaluateRouteLimitMatrix(batch);

@@ -24,7 +24,8 @@
  * `NaN`, `Infinity` or negative `RateLimit-Remaining`.
  * Messages name the scenario position or budget and the field, never the refused value.
  *
- * Every caller field is read once into a private copy, and caller arrays are never written to.
+ * Every caller field is read once into a private copy, except that a budget which can never change is
+ * kept by reference. Caller arrays are never written to.
  * `verdicts` lines up with the input. `ordered` holds the same verdicts in an order that depends
  * only on what the scenarios say, and `duplicates` names each key that more than one scenario used.
  *
@@ -54,12 +55,23 @@ function budgetNumber(value: unknown, name: string, field: string): number {
   return value;
 }
 
-/** The budget itself when it is already frozen, else a frozen copy that later writes cannot reach. */
+/**
+ * True when every read of `limit` gives the same numbers. Frozen is not enough: a frozen object can
+ * still hold a getter, or inherit a number from a prototype that is not frozen.
+ */
+function isConstant(limit: Readonly<RateLimit>): boolean {
+  return Object.isFrozen(limit) && (["max", "windowSeconds"] as const)
+    .every((field) => Object.hasOwn(Object.getOwnPropertyDescriptor(limit, field) ?? {}, "value"));
+}
+
+/** The budget itself when it can never change, else a frozen copy of the numbers that were checked. */
 function checkedBudget(limit: Readonly<RateLimit>, name: string): Readonly<RateLimit> {
   if (typeof limit !== "object" || limit === null) throw new TypeError("Budget must be an object: " + name);
+  // Decided before the reads, so a getter cannot freeze its object into a different value.
+  const constant = isConstant(limit);
   const max = budgetNumber(limit.max, name, "max");
   const windowSeconds = budgetNumber(limit.windowSeconds, name, "windowSeconds");
-  return Object.isFrozen(limit) ? limit : Object.freeze({ windowSeconds, max });
+  return constant ? limit : Object.freeze({ windowSeconds, max });
 }
 
 /** The rate-limit bucket of one declared route. */
