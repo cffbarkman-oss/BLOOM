@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { runLedgerProperties } from "@bark/ledger/harness";
 import { openSyntheticSession } from "./frontier-ledger-properties.mjs";
 
@@ -17,10 +21,10 @@ function trackedFiles() {
   });
 }
 
-function run(profile, ...args) {
+function run(profile, argv = [script]) {
   const before = trackedFiles();
   // An inherited NODE_TEST_CONTEXT would mask a missing profile.
-  const child = spawnSync(process.execPath, [script, ...args], {
+  const child = spawnSync(process.execPath, argv, {
     cwd, encoding: "utf8", env: profile === undefined ? {} : { BARK_FRONTIER_PROFILE: profile },
   });
   assert.deepEqual(trackedFiles(), before, "tracked worktree or index changed");
@@ -28,6 +32,11 @@ function run(profile, ...args) {
   assert.equal(child.signal, null);
   return child;
 }
+
+const expectedStdout = JSON.stringify({
+  synthetic: true,
+  runs: [13, 29, 20261203, 104729, 2147483647].map(seed => ({ seed, small: 100, large: 100 })),
+}) + "\n";
 
 test("two synthetic runs report identical completed scenarios for every seed", () => {
   const first = run("test");
@@ -37,14 +46,24 @@ test("two synthetic runs report identical completed scenarios for every seed", (
     assert.equal(child.stderr, "");
   }
   assert.equal(second.stdout, first.stdout);
-  assert.deepEqual(JSON.parse(first.stdout), {
-    synthetic: true,
-    runs: [13, 29, 20261203, 104729, 2147483647].map(seed => ({ seed, small: 100, large: 100 })),
-  });
+  assert.equal(first.stdout, expectedStdout);
+});
+
+test("a symlinked worktree runs every ledger property seed", t => {
+  const directory = mkdtempSync(join(tmpdir(), "bark-ledger-properties-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const link = join(directory, "worktree");
+  symlinkSync(fileURLToPath(cwd), link, "dir");
+  for (const flags of [[], ["--preserve-symlinks-main"]]) {
+    const child = run("test", [...flags, join(link, script)]);
+    assert.equal(child.status, 0, child.stderr);
+    assert.equal(child.stderr, "");
+    assert.equal(child.stdout, expectedStdout);
+  }
 });
 
 test("unexpected arguments cannot silently select a different property run", () => {
-  const child = run("test", "--seed", "1.5");
+  const child = run("test", [script, "--seed", "1.5"]);
   assert.equal(child.status, 1);
   assert.equal(child.stdout, "");
   assert.match(child.stderr, /synthetic ledger properties take no arguments/);

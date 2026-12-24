@@ -1,5 +1,6 @@
 // Offline composition root for the public wave-2 @bark/ledger harness.
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { runLedgerProperties } from "@bark/ledger/harness";
 import * as fx from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 
@@ -72,7 +73,7 @@ export function openSyntheticSession(scenario) {
   }};
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   if (process.argv.length !== 2) throw new TypeError("synthetic ledger properties take no arguments");
   const runs = [13, 29, 20261203, 104729, 2147483647].map(seed => {
     const counts = { seed, small: 0, large: 0 };
