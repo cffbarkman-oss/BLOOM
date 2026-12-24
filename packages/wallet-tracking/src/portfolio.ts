@@ -142,6 +142,18 @@ function magnitude(value: unknown, min = 0n, max = MAX_MAGNITUDE): value is bigi
 function plain(value: unknown): boolean {
   return value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 }
+/** The first place in an ordered history whose time is at or after `time`.
+ * Times are whole seconds. Search for `time + 1` to go past `time`. */
+function lowerBound(history: readonly { readonly observedAt: number }[], time: number): number {
+  let low = 0;
+  let high = history.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (history[middle]!.observedAt < time) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
 function allowedKeys(value: object, allowed: readonly string[]): boolean {
   return Reflect.ownKeys(value).every(key => typeof key === "string" && allowed.includes(key));
 }
@@ -206,26 +218,36 @@ export class PortfolioStore {
   }
 
   /** Commit only accepted, non-contradictory facts. Same timestamps cannot
-   * be resolved by arrival order, lexical source order or hidden tie-breaks. */
-  #insert<T extends ObservationMetadata>(old: readonly T[], observation: T): readonly T[] {
-    const existing = old.find(entry => entry.observedAt === observation.observedAt);
-    if (existing) {
+   * be resolved by arrival order, lexical source order or hidden tie-breaks.
+   * Returns false for an exact repeat and throws before any change.
+   * Histories stay in time order and never leave this class.
+   * Adding in place is therefore safe. */
+  #insert<T extends ObservationMetadata>(history: readonly T[], observation: T): boolean {
+    const place = lowerBound(history, observation.observedAt);
+    const existing = history[place];
+    if (existing?.observedAt === observation.observedAt) {
       if (!isDeepStrictEqual(existing, observation)) fail("Conflicting synthetic portfolio observation");
-      return old;
+      return false;
     }
     if (this.#observations >= this.#maxEntries) capacity();
-    return [...old, Object.freeze(observation)].sort((a, b) => a.observedAt - b.observedAt);
+    // The only writer: everywhere else a history is read-only.
+    const writable = history as T[];
+    if (place === history.length) writable.push(Object.freeze(observation));
+    else writable.splice(place, 0, Object.freeze(observation));
+    return true;
   }
 
   #position(observation: PositionObservation): void {
     const positions = this.#positions.get(observation.address) ?? new Map<string, readonly PositionObservation[]>();
-    const old = positions.get(observation.mint) ?? [];
+    const history = positions.get(observation.mint) ?? [];
     if (!positions.has(observation.mint) && positions.size >= MAX_POSITIONS) capacity();
-    if (observation.decimals !== "unknown" && old.some(entry =>
-      entry.decimals !== "unknown" && entry.decimals !== observation.decimals)) fail("Conflicting portfolio mint precision");
-    const next = this.#insert(old, observation);
-    if (next === old) return;
-    positions.set(observation.mint, next);
+    if (observation.decimals !== "unknown") {
+      // Stored known precisions all agree, so the first one speaks for the rest.
+      const known = history.find(entry => entry.decimals !== "unknown");
+      if (known && known.decimals !== observation.decimals) fail("Conflicting portfolio mint precision");
+    }
+    if (!this.#insert(history, observation)) return;
+    positions.set(observation.mint, history);
     this.#positions.set(observation.address, positions);
     this.#observations++;
   }
@@ -271,10 +293,9 @@ export class PortfolioStore {
           !magnitude(observation.denominator, 1n)) fail("Invalid synthetic price ratio");
       normalized = { ...meta, decimals: observation.decimals, numerator: observation.numerator, denominator: observation.denominator };
     }
-    const old = this.#prices.get(observation.mint) ?? [];
-    const next = this.#insert(old, normalized);
-    if (next === old) return;
-    this.#prices.set(observation.mint, next);
+    const marks = this.#prices.get(observation.mint) ?? [];
+    if (!this.#insert(marks, normalized)) return;
+    this.#prices.set(observation.mint, marks);
     this.#observations++;
   }
 
@@ -289,30 +310,30 @@ export class PortfolioStore {
     let total = 0n;
     let included = 0;
     for (const [mint, entries] of this.#positions.get(tracked.address) ?? []) {
-      let amount: bigint | Unknown = "unknown";
-      let latest: PositionObservation | undefined;
-      for (const entry of entries) {
-        if (entry.observedAt > now) break;
-        if (entry.kind === "balance") {
-          amount = entry.amountBaseUnits;
-        } else if (entry.complete && latest && entry.from === latest.observedAt && amount !== "unknown") {
+      const end = lowerBound(entries, now + 1);
+      const latest = entries[end - 1];
+      if (!latest) continue;
+      // A balance replaces everything before it. Start from the newest one.
+      let start = end - 1;
+      while (start > 0 && entries[start]!.kind !== "balance") start--;
+      const anchor = entries[start]!;
+      let amount: bigint | Unknown = anchor.kind === "balance" ? anchor.amountBaseUnits : "unknown";
+      // Only transfers follow. Once one breaks the chain, the amount stays unknown.
+      for (let next = start + 1; next < end && amount !== "unknown"; next++) {
+        const entry = entries[next]!;
+        if (entry.kind === "transfer" && entry.complete && entry.from === entries[next - 1]!.observedAt) {
           const extended: bigint = amount + entry.deltaBaseUnits;
           amount = magnitude(extended) ? extended : "unknown";
         } else {
           amount = "unknown";
         }
-        latest = entry;
       }
-      if (!latest) continue;
       // Missing precision or an unavailable/contradictory mark is unknown;
       // an explicit unknown later mark prevents silent carry-forward.
       let price: PortfolioPrice | Unknown = "unknown";
       let valueBaseUnits: string | Unknown = "unknown";
-      let mark: PortfolioPriceObservation | undefined;
-      for (const candidate of this.#prices.get(mint) ?? []) {
-        if (candidate.observedAt > now) break;
-        mark = candidate;
-      }
+      const marks = this.#prices.get(mint) ?? [];
+      const mark = marks[lowerBound(marks, now + 1) - 1];
       if (mark && latest.decimals !== "unknown" && mark.decimals === latest.decimals &&
           mark.numerator !== "unknown") {
         const stale = now - mark.observedAt > this.#staleSeconds;
@@ -346,7 +367,10 @@ export class PortfolioStore {
 
   /** Record exactly once per accepted candle close, after the host stages
    * relevant closed-candle observations. No future facts, still-open buckets,
-   * unbound source close, or pre-membership history is accepted. */
+   * unbound source close, or pre-membership history is accepted.
+   * Once a history is full, each new close replaces the oldest and takes no
+   * extra global slot. Repeating a retained close returns its snapshot; a
+   * close already dropped is refused as out of order. */
   recordClose(userId: string, trackingId: string, close: PortfolioCandleClose): PortfolioSnapshot | null {
     requireReconCompliance("privacy");
     const tracked = this.#membership(userId, trackingId);
@@ -354,20 +378,23 @@ export class PortfolioStore {
     if (!plain(close) || !allowedKeys(close, closeKeys) || close.synthetic !== true ||
         close.chain !== this.tracking.chain || close.quoteMint !== this.#quoteMint ||
         close.quoteDecimals !== this.#quoteDecimals || !isWalletAddress(close.mint) || !sourceId(close.source) ||
-        !validTime(close.closedAt) || close.closedAt <= tracked.createdAt ||
-        !this.#prices.get(close.mint)?.some(mark => mark.candleClosed === true &&
-          mark.observedAt === close.closedAt && mark.source === close.source))
+        !validTime(close.closedAt) || close.closedAt <= tracked.createdAt)
+      fail("Unbound synthetic portfolio candle close");
+    const marks = this.#prices.get(close.mint) ?? [];
+    const mark = marks[lowerBound(marks, close.closedAt)];
+    if (mark?.observedAt !== close.closedAt || mark.candleClosed !== true || mark.source !== close.source)
       fail("Unbound synthetic portfolio candle close");
     const owned = this.#histories.get(userId) ?? new Map<string, readonly PortfolioSnapshot[]>();
     const old = owned.get(trackingId) ?? [];
     const existing = old.find(snapshot => snapshot.asOf === close.closedAt);
     if (existing) return existing;
     if (old.length && close.closedAt < old[old.length - 1]!.asOf) fail("Out-of-order portfolio candle close");
-    if (this.#snapshotCount >= this.#maxSnapshots || old.length >= MAX_HISTORY_PER_TRACKING) capacity();
+    const full = old.length >= MAX_HISTORY_PER_TRACKING;
+    if (!full && this.#snapshotCount >= this.#maxSnapshots) capacity();
     const next = this.#snapshot(tracked, close.closedAt);
-    owned.set(trackingId, Object.freeze([...old, next]));
+    owned.set(trackingId, Object.freeze([...(full ? old.slice(1) : old), next]));
     this.#histories.set(userId, owned);
-    this.#snapshotCount++;
+    if (!full) this.#snapshotCount++;
     return next;
   }
 

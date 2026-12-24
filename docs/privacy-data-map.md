@@ -250,6 +250,13 @@ store and keeps nothing. Its report repeats the checkpoint slot, the `until`
 signature and the two counts. Those are checkpoint fields the `indexer` group
 row covers.
 
+W16-03 adds one weakly keyed map to the projection pipeline
+(`packages/projection/src/pipeline.ts`). It marks frozen snapshots that
+already passed the full state check. Each entry repeats the source, chain,
+program and slot of the finalized records in that snapshot. An entry goes
+away with its snapshot and reaches no store. The `projection` group row
+covers it.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
@@ -509,7 +516,7 @@ row covers.
 | `projection` | `packages/projection/src/holders.ts` | `0ba7a8a9374c860a-97deb5bffe693975-2efff2c80030ef99-8700656846b8909f` |
 | `projection` | `packages/projection/src/pipeline-observer.ts` | `1b49cf0a0ef49671-2e836d88d901ec1c-261a6a4296113c7a-fb7390ce35779a1d` |
 | `projection` | `packages/projection/src/pipeline-store.ts` | `4d824df23f847e47-460998269d62431e-87b8c1f5b9d2bf82-1dad30051477009c` |
-| `projection` | `packages/projection/src/pipeline.ts` | `f516bce76e4a2f0a-c74bd7a4d3a96b7b-c2812a5b0297d485-689a31e04e7344ca` |
+| `projection` | `packages/projection/src/pipeline.ts` | `de21d55d97a51409-cc748ac4c6acf980-8888706dc036cae7-6f7953ad0ec776de` |
 | `projection` | `packages/projection/src/policy.ts` | `3989318e39da0e34-ab0dd851d4edacb0-dc514ee9ba48423c-b7848f904cd69c6e` |
 | `projection` | `packages/projection/src/privacy-view.ts` | `89423b33a158a83f-caf06f42bddc6bc9-20aad16d1d73ace7-d9105e24de95bfb7` |
 | `projection` | `packages/projection/src/projection.ts` | `fa2c5e4819b0f910-152e4e1ed514a403-65e9384fc4f8b41d-4404759d7b6bbba9` |

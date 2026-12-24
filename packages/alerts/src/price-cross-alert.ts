@@ -40,6 +40,9 @@ import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
 
 const BPS = 10_000n;
 
+/** 9999-12-31T23:59:59Z in Unix seconds. A present-day time in milliseconds is already far past it. */
+const MAX_READING_TIME = 253_402_300_799;
+
 export type PriceCrossDirection = "above" | "below";
 
 /** How the host labels a reading: a usable price, a price too old to use, or no price at all. */
@@ -59,7 +62,7 @@ export interface PriceCrossRule extends AlertRule {
 
 export interface PriceReading {
   mint: string;
-  /** Unix seconds, matching the alerts package convention. Nonnegative safe integer. */
+  /** Unix seconds, matching the alerts package convention. Nonnegative safe integer, refused past the year 9999. */
   at: number;
   state: PriceReadingKind;
   /**
@@ -190,6 +193,7 @@ function checkReading(reading: PriceReading, key: string): void {
   if (typeof key !== "string" || key.length === 0) throw new TypeError("reading key must be nonempty");
   if (!nonempty(reading.mint)) throw new TypeError("reading mint must be nonempty");
   if (!Number.isSafeInteger(reading.at) || reading.at < 0) throw new RangeError("reading time must be a nonnegative integer");
+  if (reading.at > MAX_READING_TIME) throw new RangeError("reading time is past the year 9999; expected Unix seconds");
   if (!readingKinds.includes(reading.state)) throw new TypeError("reading state must be valid, stale or unavailable");
   if (!nonempty(reading.unit)) throw new TypeError("reading unit must be nonempty");
   if (!nonempty(reading.source)) throw new TypeError("reading source must be nonempty");
