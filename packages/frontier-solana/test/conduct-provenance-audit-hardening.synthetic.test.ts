@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { publishedConductCategories, type ConductEvidence } from "../src/conduct.js";
+import { previewConductAction, publishedConductCategories, type ConductEvidence } from "../src/conduct.js";
 import { researchReport } from "../src/measurement.js";
 import {
   proposalOrders, proposalStatuses, summarizeConductProvenanceAudit,
@@ -149,6 +149,38 @@ test("fields that arrive through a prototype never count as given", () => {
   const byReviewer = (verification: unknown) => auditCases({ proposed, evidence: [item], verifications: [verification] }).proposals[0].status;
   assert.equal(byReviewer({ ...unnamed, reviewerRef }), "previewed");
   assert.equal(byReviewer(inject(unnamed, { reviewerRef })), "withheld");
+});
+
+test("contradicting evidence withholds a case however the row carries its fields", () => {
+  const contradiction = { ...good.evidence[0], sourceRef: "origin-C" };
+  const { sourceRef, ...unsourced } = contradiction;
+  class Observation { get sourceRef() { return sourceRef; } }
+  const support = good.evidence;
+  const hole = Object.setPrototypeOf([...support, , ], [, , contradiction]);
+  assert.equal(Object.hasOwn(hole, 2), false);
+  const verifications = [{ ...item, reviewerRef: "reviewer-A" }];
+  const lists: Record<string, ConductEvidence[]> = {
+    "plain object": [...support, contradiction],
+    "inherited fields": [...support, Object.create(contradiction)],
+    "class getter": [...support, Object.assign(new Observation(), unsourced)],
+    "behind a hole": hole,
+    "function object": [...support, Object.assign(() => {}, contradiction)],
+    "replaced iterator": Object.assign([...support], { [Symbol.iterator]: () => [...support, contradiction].values() }),
+    "hidden keys": [...support, new Proxy(contradiction, { has: () => false, getOwnPropertyDescriptor: () => undefined })],
+  };
+  for (const [name, evidence] of Object.entries(lists)) {
+    // The conduct module refuses each of these, so the audit may not preview one.
+    assert.equal(previewConductAction(good.proposed, evidence), null, name);
+    for (const row of [{ ...good, evidence }, { ...good, evidence, verifications }]) {
+      const summary = auditCases(row);
+      assert.deepEqual([summary.proposals[0].status, summary.proposals[0].preview], ["withheld", null], name);
+      assert.deepEqual(summary.counts, { ...noCounts, withheld: 1 }, name);
+    }
+  }
+  // Without the contradiction the same evidence previews, and rows that carry nothing change nothing.
+  for (const evidence of [support, [...support, null, , {}, "text", 0, () => {}]]) {
+    assert.equal(auditCases({ ...good, evidence }).proposals[0].status, "previewed");
+  }
 });
 
 test("each proposal field is read once, so the echoed value is the checked value", () => {

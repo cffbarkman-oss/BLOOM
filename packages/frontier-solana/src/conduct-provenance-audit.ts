@@ -63,6 +63,23 @@ function listOf(value: unknown) {
     Object.hasOwn(value, at) ? value[at] as unknown : undefined) : null;
 }
 
+// Evidence can contradict a case as well as support it, so a lost row could admit one.
+// Copies what previewConductAction would read, reading each value once. The result is empty
+// when the list or a row shows a value it does not own. An empty result withholds the case.
+function readEvidence(list: readonly unknown[]) {
+  let owned = list[Symbol.iterator] === Array.prototype[Symbol.iterator];
+  const read = (holder: unknown, key: PropertyKey) => {
+    const value = (holder as Record<PropertyKey, unknown> | null | undefined)?.[key];
+    if (value !== undefined && !Object.hasOwn(holder as object, key)) owned = false;
+    return value;
+  };
+  const rows = Array.from({ length: list.length }, (_, at) => {
+    const row = read(list, at);
+    return Object.fromEntries(evidenceFields.map(name => [name, read(row, name)]));
+  });
+  return owned ? rows : [];
+}
+
 // checkPlannerOptions refuses through OwnerDecisionPending. Any other error is not a verdict.
 function refuses(options: PlannerOptions) {
   try {
@@ -104,12 +121,12 @@ function readCase(row: unknown) {
   const proposed = ownFields(given?.proposed, [...proposedFields, "status"]);
   if (given === null || proposed === null || given.status !== undefined || proposed.status !== undefined) return null;
   const { decisionRef, category, action } = proposed as unknown as Proposed;
-  const evidence = listOf(given.evidence);
+  const evidence = Array.isArray(given.evidence) ? readEvidence(given.evidence) : null;
   const verifications = given.verifications === undefined ? [] : listOf(given.verifications);
   if (!isRef(decisionRef) || !actions.includes(action) || evidence === null || verifications === null) return null;
   return {
     proposed: { decisionRef, category, action },
-    evidence: evidence.map(entry => ownFields(entry, evidenceFields)) as unknown as ConductEvidence[],
+    evidence: evidence as unknown as ConductEvidence[],
     verifications: verifications.map(entry => ownFields(entry, verificationFields)) as unknown as ConductVerification[],
   };
 }
