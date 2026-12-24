@@ -6,16 +6,35 @@ import { predictFinalFill } from "../docs/oracles/staged/dist/src/f2-final-fill.
 import { f2FinalFillVectors } from "../docs/oracles/staged/dist/src/f2-final-fill.synthetic.js";
 import { rational } from "../docs/oracles/staged/dist/src/rational.js";
 
-const pathName = path => path === "meteora" ? "dbc-damm" : "launchlab-cpmm";
-const basis = input => input.feeBps.every(rate => rate === 0n) ? "F2 zero-fee engine parity" : "F1 synthetic fee engine";
 const reportPath = new URL("../docs/oracles/f2-diffs.synthetic.json", import.meta.url);
 
-function signedFraction(n, d) {
+export function pathName(path) {
+  if (path === "meteora") return "dbc-damm";
+  if (path === "raydium") return "launchlab-cpmm";
+  throw new RangeError("unknown final-fill path");
+}
+
+export function basis({ feeBps }) {
+  if (!Array.isArray(feeBps) || feeBps.length !== 4) throw new TypeError("expected four fee rates");
+  // Visit holes too. Bound the total before converting to the engine's number fields.
+  let total = 0n;
+  for (const rate of feeBps) {
+    if (typeof rate !== "bigint") throw new TypeError("fee rates must be bigint");
+    if (rate < 0n) throw new RangeError("negative fee rate");
+    total += rate;
+  }
+  if (total >= 10_000n) throw new RangeError("invalid aggregate fee");
+  return total === 0n ? "F2 zero-fee engine parity" : "F1 synthetic fee engine";
+}
+
+export function signedFraction(n, d) {
+  // rational defaults an omitted denominator to one. Residuals require both components.
+  if (typeof n !== "bigint" || typeof d !== "bigint") throw new TypeError("residual components must be bigint");
   const f = rational(n < 0n ? -n : n, d);
   return { numerator: n < 0n ? -f.numerator : f.numerator, denominator: f.denominator };
 }
 
-function expectedProjection(input) {
+export function expectedProjection(input) {
   const result = predictFinalFill(input);
   const lane = basis(input);
   if (result.status === "refused") return { basis: lane, status: "refused", reason: result.reason };
@@ -41,17 +60,22 @@ function refusalReason(message) {
   return message;
 }
 
-export async function runF2Diff() {
-  if (process.env.BARK_FRONTIER_PROFILE !== undefined && process.env.BARK_FRONTIER_PROFILE !== "test") {
+export async function runFinalFillDiff(vectors) {
+  // Mirror frontier-gates/profile on every call, even with cached engine imports.
+  const profile = process.env.BARK_FRONTIER_PROFILE;
+  const worker = process.env.NODE_TEST_CONTEXT;
+  const implicitTest = profile === undefined && (worker === "child-v8" || worker === "child");
+  if (profile !== "test" && !implicitTest) {
     throw new Error("F2 oracle comparisons require the synthetic test profile");
   }
   // Load implementation only after admitting test profile, and only here.
   const { compareTrade } = await import("../packages/frontier-curve/dist/src/parity.synthetic.js");
   const { createTestEngine } = await import("../packages/frontier-curve/dist/src/engine.js");
   const { ExactRationalPolicy, ConservativeIntegerPolicy } = await import("../packages/frontier-curve/dist/src/policy.js");
-  const { runDbcDiff } = await import("./oracle-diff-f2-dbc.mjs");
 
   const compare = input => {
+    const path = pathName(input.path);
+    if (input.policy !== "rational" && input.policy !== "integer") throw new RangeError("unknown reserve policy");
     const lane = basis(input);
     const mode = input.mode === "exact-out" ? "exact-out" : "exact-in";
     if (lane === "F2 zero-fee engine parity") {
@@ -60,7 +84,7 @@ export async function runF2Diff() {
       // Native DBC-equation/adapter comparisons are a separate report stratum.
       const ix = { kind: "trade", side: "buy", mode: input.mode,
         cap: input.cap, target: mode === "exact-out" ? input.amount : input.minimum };
-      const entry = { synthetic: true, profile: "test", lane: "synthetic", path: pathName(input.path),
+      const entry = { synthetic: true, profile: "test", lane: "synthetic", path,
         id: "synthetic-planning-projection", source: "scripted-mock",
         ideal: { sale: input.sale, netBase: input.pool, netQuote: input.target },
         pre: { inventory: input.sale - input.sold, raised: input.backing, migrated: false },
@@ -95,7 +119,13 @@ export async function runF2Diff() {
       throw error;
     }
   };
-  return [...await buildReport(f2FinalFillVectors, expectedProjection, compare), ...await runDbcDiff()];
+  return buildReport(vectors, expectedProjection, compare);
+}
+
+export async function runF2Diff() {
+  const rows = await runFinalFillDiff(f2FinalFillVectors);
+  const { runDbcDiff } = await import("./oracle-diff-f2-dbc.mjs");
+  return [...rows, ...await runDbcDiff()];
 }
 async function main() {
   const args = process.argv.slice(2);

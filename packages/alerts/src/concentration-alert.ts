@@ -27,6 +27,9 @@ import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
 
 const BPS = 10_000n;
 
+/** 9999-12-31T23:59:59Z in Unix seconds. A present-day time in milliseconds is already far past it. */
+const MAX_OBSERVATION_TIME = 253_402_300_799;
+
 export type ConcentrationIdentity = "owner" | "token-account" | "mixed" | "unknown";
 
 export interface ConcentrationRule extends AlertRule {
@@ -38,7 +41,7 @@ export interface ConcentrationRule extends AlertRule {
 
 export interface ConcentrationObservation {
   mint: string;
-  /** Unix seconds, matching the alerts package convention. */
+  /** Unix seconds, matching the alerts package convention. Refused past the year 9999. */
   at: number;
   /** How many holders topAmount sums. Must equal a rule's topN to be evaluated by it. */
   topN: number;
@@ -121,6 +124,7 @@ function checkRule(rule: ConcentrationRule): void {
 function checkObservation(observation: ConcentrationObservation): void {
   if (typeof observation.mint !== "string" || observation.mint.trim().length === 0) throw new TypeError("observation mint must be nonempty");
   if (!Number.isFinite(observation.at) || observation.at < 0) throw new RangeError("observation time must be finite and nonnegative");
+  if (observation.at > MAX_OBSERVATION_TIME) throw new RangeError("observation time is past the year 9999; expected Unix seconds");
   if (!Number.isSafeInteger(observation.topN) || observation.topN < 1) throw new RangeError("observation topN must be a positive integer");
   if (typeof observation.source !== "string" || observation.source.trim().length === 0) throw new TypeError("observation source must be nonempty");
   if (observation.identity !== undefined && !identities.includes(observation.identity)) throw new TypeError("invalid holder identity");
