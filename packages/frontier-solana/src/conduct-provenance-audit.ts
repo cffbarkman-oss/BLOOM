@@ -56,9 +56,11 @@ function ownFields<K extends string>(value: unknown, names: readonly K[]) {
     [name, Object.hasOwn(value, name) ? (value as Record<K, unknown>)[name] : undefined])) as Record<K, unknown>;
 }
 
-// Walks by length. A hole stays a row, and a replaced map or iterator cannot drop one.
+// Walks own entries by length. A hole stays a row, and no prototype can fill it.
+// A replaced map or iterator cannot drop a row.
 function listOf(value: unknown) {
-  return Array.isArray(value) ? Array.from({ length: value.length }, (_, at) => value[at] as unknown) : null;
+  return Array.isArray(value) ? Array.from({ length: value.length }, (_, at) =>
+    Object.hasOwn(value, at) ? value[at] as unknown : undefined) : null;
 }
 
 // checkPlannerOptions refuses through OwnerDecisionPending. Any other error is not a verdict.

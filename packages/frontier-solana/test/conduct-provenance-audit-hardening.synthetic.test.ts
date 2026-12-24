@@ -91,6 +91,26 @@ test("a hole in the proposal list is an invalid row, never a skipped one", () =>
   assert.equal(auditCases({ ...good, evidence: [item, , ], verifications: new Array(2) }).proposals[0].status, "withheld");
 });
 
+test("an entry inherited from the prototype of a list never fills a hole", () => {
+  const verification = { ...item, kind: undefined, reviewerRef: "reviewer-A" };
+  const behind = (own: unknown[], inherited: readonly unknown[]) => Object.setPrototypeOf(own, [...inherited]);
+  const cases = audit({ proposals: behind([good, , ], [null, corroborated("case-B")]) });
+  assert.deepEqual(cases.proposals.map(row => row.status), ["previewed", "invalid-proposal"]);
+  assert.deepEqual(cases.proposals[1], { index: 1, ...invalidRow });
+  assert.equal(cases.verdict, "refused");
+  // One owned observation plus one inherited observation or review corroborates nothing.
+  for (const [evidence, verifications] of [
+    [behind([item, , ], good.evidence), []],
+    [[item], behind(new Array(1), [verification])],
+  ]) {
+    const borrowed = auditCases({ proposed, evidence, verifications });
+    assert.deepEqual([borrowed.proposals[0].status, borrowed.proposals[0].preview], ["withheld", null]);
+    // The same entries preview once the case owns them.
+    const owned = auditCases({ proposed, evidence: Array.from(evidence), verifications: Array.from(verifications) });
+    assert.equal(owned.proposals[0].status, "previewed");
+  }
+});
+
 test("a list with replaced methods cannot hide a proposal", () => {
   class Shrinking<T> extends Array<T> {
     static override get [Symbol.species]() { return class { constructor() { return []; } } as unknown as ArrayConstructor; }
