@@ -368,6 +368,30 @@ describe("launch gap fill: evidence and delivery", () => {
     assert.deepEqual(delivered, ["at-start@100", "at-end@110"]);
   });
 
+  it("leaves an event that cannot be decoded to onError, as the live feed does", async () => {
+    const cut = "Program data: " + Buffer.from(LAUNCH_CAPTURE.createEventHex.slice(0, 16), "hex").toString("base64");
+    const node = new FakeNode(LEDGER.map((entry) => entry.signature === "missed" ? { ...entry, logs: syntheticPumpTrace.frame(cut) } : entry));
+    const errors: string[] = [];
+    let broken = false;
+    const watcher = new PumpLaunchWatcher({
+      url: "ws://127.0.0.1:8900",
+      onLaunch: () => {},
+      onError: (error) => {
+        errors.push(error.message);
+        if (broken) throw new Error("synthetic error handler failure");
+      },
+    });
+    assert.deepEqual(await fillLaunchGap({ reads: node, watcher, range: RANGE }), { status: "filled", examined: 4, launches: 2 });
+    assert.deepEqual(errors, ["incomplete pump event"]);
+
+    // No launch was reported for it, so every later fill tries the signature again.
+    broken = true;
+    for (const count of [2, 3]) {
+      assert.deepEqual(await fillLaunchGap({ reads: node, watcher, range: RANGE }), unfilled("delivery-failed", ["missed"]));
+      assert.equal(errors.length, count);
+    }
+  });
+
   it("names both kinds of loss, oldest first, when delivery fails and evidence is missing", async () => {
     const { watcher } = watching((found) => {
       if (found.signature === "at-start") throw new Error("synthetic handler failure");

@@ -21,6 +21,10 @@ import type { PumpLaunchWatcher } from "./watch.js";
  * provider that lists half-indexed slots breaks this, and nothing in its reply
  * would show it.
  *
+ * "filled" says that the watcher received every trace, not that it understood
+ * every event. As on the live feed, an event it cannot decode goes to
+ * `onError`.
+ *
  * What the host must do:
  *
  * 1. Start after the new subscription is acknowledged and its first
@@ -73,9 +77,10 @@ export interface LaunchGapOptions {
  * - `evidence-missing`: a transaction could not be read, did not match its
  *   listing, or had missing or truncated logs. Truncated logs never become
  *   whole, so a host that tries again needs a limit.
- * - `delivery-failed`: `onLaunch` or `onError` threw. The watcher counts that
- *   launch as reported, so a later fill does not deliver it again. The host
- *   must recover the signatures in `unread` itself.
+ * - `delivery-failed`: `onLaunch` or `onError` threw. After a throwing
+ *   `onLaunch` the watcher counts the launch as reported. A later fill then
+ *   skips it and can return "filled", so the host must recover the signatures
+ *   in `unread` itself.
  * - `aborted`: the signal fired first.
  */
 export type UnfilledReason = "node-behind" | "history-ended" | "page-cap" | "transaction-cap"
