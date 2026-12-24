@@ -23,8 +23,8 @@ const fractional = { name: "RangeError", message: "v1 cannot encode fractional s
 const usage = "usage: node scripts/frontier-curve-contract.synthetic.mjs <exact-rational|conservative-integer> <kit|properties>\n";
 
 /** Runs the script as a separate process. A killed child has a null status, which no case expects. */
-const cli = (args, path = script, nodeOptions = []) => new Promise(resolve => {
-  execFile(process.execPath, [...nodeOptions, path, ...args], (error, stdout, stderr) =>
+const cli = (args, { path = script, nodeOptions = [], env } = {}) => new Promise(resolve => {
+  execFile(process.execPath, [...nodeOptions, path, ...args], { env }, (error, stdout, stderr) =>
     resolve({ status: error ? error.code : 0, stdout, stderr }));
 });
 
@@ -102,10 +102,19 @@ test("a conformance failure exits with status 1 and reports no result", async ()
       return url.endsWith("/frontier-curve/dist/src/policy.js")
         ? { ...loaded, source: String(loaded.source).replace("rational(floor(x))", "rational(ceil(x))") } : loaded;
     } });`);
-  const { status, stdout, stderr } = await cli(["conservative-integer", "kit"], script, ["--import", flipped]);
+  const { status, stdout, stderr } = await cli(["conservative-integer", "kit"], { nodeOptions: ["--import", flipped] });
   assert.deepEqual({ status, stdout }, { status: 1, stdout: "" });
   assert.match(stderr, /AssertionError/);
   assert.match(stderr, /calibration_a/);
+});
+
+test("without a frontier profile the command fails closed for good and bad arguments", async () => {
+  // The other cases inherit this node:test worker, which stands in for the test profile. An empty
+  // environment does not, so the frontier modules refuse to load (docs/env.md) and nothing runs.
+  for (const { status, stdout, stderr } of await Promise.all([["exact-rational", "kit"], []].map(args => cli(args, { env: {} })))) {
+    assert.deepEqual({ status, stdout }, { status: 1, stdout: "" });
+    assert.match(stderr, /OwnerDecisionPending: Frontier profile unset/);
+  }
 });
 
 test("a symlinked path still checks its arguments and runs the suite", async t => {
@@ -113,7 +122,7 @@ test("a symlinked path still checks its arguments and runs the suite", async t =
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const link = join(directory, "linked.mjs");
   symlinkSync(script, link);
-  const [refused, passed] = await Promise.all([cli([], link), cli(["exact-rational", "kit"], link)]);
+  const [refused, passed] = await Promise.all([cli([], { path: link }), cli(["exact-rational", "kit"], { path: link })]);
   assert.deepEqual(refused, { status: 2, stdout: "", stderr: "frontier curve contract refused: missing argument\n" + usage });
   assert.deepEqual(passed, { status: 0, stdout: "exact-rational kit: 15 pass, 2 pinned v1 refusals, 15 vector-needed\n", stderr: "" });
 });
@@ -205,6 +214,21 @@ test("the exact policy never encodes fractional Configuration A seeds in a v1 st
   assert.throws(() => exact.graduationThreshold(configurationA, rounded), fractional);
   assert.throws(() => exact.quoteBuy(configurationA, rounded, { side: "buy", amountIn: 1n, rounding: "floor" }), fractional);
   assert.throws(() => exact.quoteSell(configurationA, rounded, { side: "sell", amountIn: 1n, rounding: "floor" }), fractional);
+});
+
+test("one fractional seed alone is refused by the exact policy and rounded by the integer policy", () => {
+  const exact = conformanceEngine(ExactRationalPolicy), integer = conformanceEngine(ConservativeIntegerPolicy);
+  const cases = [
+    // 8^2 / 5 tokens is fractional while 10 * 3 / 5 quote is whole.
+    ["token seed", { ...toy, maxSupply: 11n, saleInventory: 8n, netQuoteTarget: 10n }, 12n, 6n],
+    // 12^2 / 9 tokens is whole while 10 * 3 / 9 quote is fractional.
+    ["quote seed", { ...toy, netQuoteTarget: 10n }, 16n, 4n],
+  ];
+  for (const [label, allocation, virtualTokenReserve, virtualQuoteReserve] of cases) {
+    const params = exact.recalibrateForDeductions(allocation, { poolTokens: 0n });
+    assert.throws(() => exact.solve(params), fractional, label);
+    assert.deepEqual(integer.solve(params), { tokensSold: 0n, actualQuoteReserve: 0n, virtualTokenReserve, virtualQuoteReserve }, label);
+  }
 });
 
 test("both policies open the same v1 state when the seeds are whole numbers", () => {

@@ -1,6 +1,6 @@
 // Offline composition root for the public recon development subpaths.
-// Usage: node scripts/frontier-curve-contract.synthetic.mjs <reserve policy> <suite>
-// Exit status: 0 the suite's pins hold, 1 a conformance failure, 2 the arguments were refused.
+// Usage: BARK_FRONTIER_PROFILE=test node scripts/frontier-curve-contract.synthetic.mjs <reserve policy> <suite>
+// Exit status: 0 the suite's pins hold, 1 a conformance failure or a refused profile, 2 refused arguments.
 import assert from "node:assert/strict";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
