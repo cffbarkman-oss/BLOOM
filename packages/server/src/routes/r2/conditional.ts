@@ -21,14 +21,21 @@ export interface R2EmbedPorts {
 }
 const limit = 50;
 
+/** The host is trusted, but its answer is still checked. A missing, incomplete or
+ * other-mode account grants nothing. */
+function usableAccount(account: AccountReference | undefined, mode: R2Mode): account is AccountReference {
+  return account?.mode === mode && typeof account.id === "string" && account.id.trim() !== "" &&
+    (account.mode !== "event" || typeof account.eventId === "string" && account.eventId.trim() !== "");
+}
+
 export function readWatchlist(ports: R2WatchlistPorts | undefined, mode: R2Mode, principalId: string) {
-  if (!ports) throw new R2ReadError("not_implemented");
+  // A half-built port is as unconfigured as a missing one.
+  if (typeof ports?.bind !== "function" || typeof ports.store?.forAccount !== "function")
+    throw new R2ReadError("not_implemented");
   const binding = ports.bind(principalId);
-  if (binding?.synthetic !== true || binding.account.mode !== mode)
-    throw new R2ReadError("unauthorized");
-  const account = binding.account;
-  if (!account.id.trim() || account.mode === "event" && !account.eventId.trim())
-    throw new R2ReadError("unauthorized");
+  // Read the account once, so the store receives exactly the object that was checked.
+  const account = binding?.synthetic === true ? binding.account : undefined;
+  if (!usableAccount(account, mode)) throw new R2ReadError("unauthorized");
   // The list and account are selected by the host, never a caller query or account ID.
   const source = ports.store.forAccount(account).list();
   let partial = source.length > limit;
@@ -56,7 +63,8 @@ export function readWatchlist(ports: R2WatchlistPorts | undefined, mode: R2Mode,
 
 export function readEmbed(ports: R2EmbedPorts | undefined, mode: R2Mode, principalId: string,
   projectId: string, origin: string | undefined, now: number) {
-  if (!ports) throw new R2ReadError("not_implemented");
+  if (typeof ports?.bind !== "function" || typeof ports.projects?.project !== "function")
+    throw new R2ReadError("not_implemented");
   if (mode !== "demo") throw new R2ReadError("mode-mismatch");
   const grant = ports.bind(principalId);
   // This is only the restricted synthetic view route, not a framing endpoint.
