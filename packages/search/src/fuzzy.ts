@@ -116,20 +116,32 @@ export function fuzzyBound(length: number): number {
   return length < 4 ? 0 : length < 8 ? 1 : MAX_FUZZY_DISTANCE;
 }
 
+/** Code points of well-formed text, counted without splitting it. */
+function codePoints(value: string): number {
+  let count = value.length;
+  // Well-formed text has exactly one high surrogate per two-unit code point.
+  for (let i = 0; i < value.length; i++) if ((value.charCodeAt(i) & 0xfc00) === 0xd800) count--;
+  return count;
+}
+
 /** Optimal-string-alignment distance (insert, delete, substitute, swap two
  * adjacent code points), capped: any distance above `max` returns `max + 1`.
- * Inputs are compared per code point, not per UTF-16 unit.
+ * Inputs are compared per code point, not per UTF-16 unit. Lengths decide
+ * first: a pair too far apart in length is refused before either is split.
  */
 export function boundedEditDistance(a: string, b: string, max: number): number {
   if (typeof a !== "string" || typeof b !== "string" || !wellFormed(a) || !wellFormed(b) ||
       !Number.isSafeInteger(max) || max < 0 || max > MAX_FUZZY_DISTANCE) {
     throw new RangeError("invalid edit distance input");
   }
-  const left = [...a], right = [...b];
-  if (left.length > MAX_FUZZY_KEY_LENGTH || right.length > MAX_FUZZY_KEY_LENGTH) {
-    throw new RangeError("edit distance input too long");
-  }
-  if (Math.abs(left.length - right.length) > max) return max + 1;
+  const from = codePoints(a), to = codePoints(b);
+  if (from > MAX_FUZZY_KEY_LENGTH || to > MAX_FUZZY_KEY_LENGTH) throw new RangeError("edit distance input too long");
+  return Math.abs(from - to) > max ? max + 1 : cappedDistance([...a], [...b], max);
+}
+
+/** The distance table behind `boundedEditDistance`, over code points. The
+ * caller checks both lengths and their difference first. */
+function cappedDistance(left: readonly string[], right: readonly string[], max: number): number {
   let before: number[] = [];
   let previous = right.map((_, j) => j + 1);
   previous.unshift(0);
@@ -154,9 +166,30 @@ export function boundedEditDistance(a: string, b: string, max: number): number {
 }
 
 interface QueryKeys {
+  /** The query as given; only a literal mint matches it. */
+  readonly text: string;
   readonly words: string;
   readonly key: string;
+  /** The code points of `key`. */
+  readonly points: readonly string[];
   readonly bound: number;
+}
+
+/** One name or symbol with its comparison forms. A form is null when folding
+ * makes it longer than `MAX_TEXT_LENGTH`, and `requireForm` refuses it on use. */
+interface FoldedField {
+  readonly text: string;
+  readonly words: string | null;
+  readonly key: string | null;
+  /** Code points in `key`. */
+  readonly length: number;
+}
+
+/** A checked copy of one caller token. It keeps no reference to the input. */
+interface FoldedToken {
+  readonly mint: string;
+  readonly name: FoldedField;
+  readonly symbol: FoldedField | null;
 }
 
 interface FieldMatch {
@@ -165,13 +198,38 @@ interface FieldMatch {
   readonly field: FuzzyField;
 }
 
-function fieldMatch(query: QueryKeys, value: string, field: FuzzyField): FieldMatch | null {
-  if (query.words !== "" && tokenize(value).join(" ") === query.words) return { match: "exact", distance: 0, field };
-  const key = fuzzyKey(value);
+const spacedWords = (value: string): string => tokenize(value).join(" ");
+
+/** Fold text that already passed `label`, so that only its folded length can
+ * still be refused. A refusal is kept as null rather than thrown: a one-shot
+ * search never reads the name of the token whose mint was pasted. */
+function foldedForm(fold: (value: string) => string, value: string): string | null {
+  try {
+    return fold(value);
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+}
+
+function foldField(text: string): FoldedField {
+  const key = foldedForm(fuzzyKey, text);
+  return { text, words: foldedForm(spacedWords, text), key, length: key === null ? 0 : codePoints(key) };
+}
+
+function requireForm(form: string | null): string {
+  if (form === null) throw new RangeError("invalid search text");
+  return form;
+}
+
+function fieldMatch(query: QueryKeys, value: FoldedField, field: FuzzyField): FieldMatch | null {
+  if (query.words !== "" && requireForm(value.words) === query.words) return { match: "exact", distance: 0, field };
+  const key = requireForm(value.key);
   if (key === "") return null;
   if (key === query.key) return { match: "skeleton", distance: 0, field };
-  if (query.bound === 0 || [...key].length > MAX_FUZZY_KEY_LENGTH) return null;
-  const distance = boundedEditDistance(query.key, key, query.bound);
+  if (query.bound === 0 || value.length > MAX_FUZZY_KEY_LENGTH ||
+      Math.abs(query.points.length - value.length) > query.bound) return null;
+  const distance = cappedDistance(query.points, [...key], query.bound);
   return distance <= query.bound ? { match: "typo", distance, field } : null;
 }
 
@@ -189,6 +247,8 @@ interface ReferenceGroup {
 }
 
 interface ReferenceGroups {
+  /** False when the caller supplied no reference at all. */
+  readonly checked: boolean;
   /** Groups by `fuzzyKey`. */
   readonly byKey: Record<string, ReferenceGroup | undefined>;
   /** The same groups by `lookalikeKey`, sorted by key; used only when no
@@ -212,7 +272,7 @@ function referenceGroups(references: readonly ReferenceSymbol[]): ReferenceGroup
     const key = fuzzyKey(reference.symbol);
     if (key === "") throw new RangeError("invalid reference symbol");
     const group: ReferenceGroup = groups[key] ??= { key, symbol: reference.symbol, words: [], mints: [] };
-    const words = tokenize(reference.symbol).join(" ");
+    const words = spacedWords(reference.symbol);
     if (!group.words.includes(words)) group.words.push(words);
     if (!group.mints.includes(reference.mint)) group.mints.push(reference.mint);
   }
@@ -222,19 +282,22 @@ function referenceGroups(references: readonly ReferenceSymbol[]): ReferenceGroup
     group.mints.sort(compare);
     (byLookalike[lookalikeKey(key)] ??= []).push(group);
   }
-  return { byKey: groups, byLookalike };
+  return { checked: references.length > 0, byKey: groups, byLookalike };
 }
 
-function referenceCheck(token: FuzzyToken, groups: ReferenceGroups, checked: boolean): ReferenceCheck {
-  if (!checked) return { state: "unchecked" };
-  const key = token.symbol === null ? "" : fuzzyKey(token.symbol);
+/** Builds a new object, with a new mint list, each time. */
+function referenceCheck(token: FoldedToken, groups: ReferenceGroups): ReferenceCheck {
+  if (!groups.checked) return { state: "unchecked" };
+  const { symbol } = token;
+  if (symbol === null) return { state: "unknown" };
+  const key = requireForm(symbol.key);
   if (key === "") return { state: "unknown" };
   const group = groups.byKey[key];
   if (group !== undefined) {
     if (group.mints.includes(token.mint)) return { state: "reference", symbol: group.symbol };
     return {
       state: "impersonation", symbol: group.symbol, referenceMints: [...group.mints],
-      via: group.words.includes(tokenize(token.symbol!).join(" ")) ? "exact" : "skeleton",
+      via: group.words.includes(requireForm(symbol.words)) ? "exact" : "skeleton",
     };
   }
   const alike = groups.byLookalike[lookalikeKey(key)];
@@ -256,10 +319,74 @@ function compareHits(a: FuzzyHit, b: FuzzyHit): number {
     compare(a.mint, b.mint);
 }
 
+function requireQuery(query: string): void {
+  if (typeof query !== "string" || query.length === 0 || query.length > MAX_QUERY_LENGTH || !wellFormed(query)) {
+    throw new RangeError("invalid search query");
+  }
+}
+
+function pageLimit(limit: number | undefined): number {
+  const size = limit ?? DEFAULT_FUZZY_LIMIT;
+  if (!Number.isSafeInteger(size) || size < 1 || size > MAX_FUZZY_LIMIT) throw new RangeError("invalid fuzzy limit");
+  return size;
+}
+
+function requireTokenList(tokens: readonly FuzzyToken[]): void {
+  if (!Array.isArray(tokens) || tokens.length > MAX_FUZZY_TOKENS) throw new RangeError("invalid token list");
+}
+
+function queryKeys(text: string): QueryKeys {
+  const key = fuzzyKey(text);
+  if (key === "") throw new RangeError("empty search query");
+  const points = [...key];
+  return {
+    text, words: spacedWords(text), key, points,
+    bound: points.length > MAX_FUZZY_KEY_LENGTH ? 0 : fuzzyBound(points.length),
+  };
+}
+
+/** Check, copy and fold `tokens`, handing each one to `visit` before the next
+ * is read, so that the first bad token in list order names the error. */
+function foldTokens(tokens: readonly FuzzyToken[], visit: (token: FoldedToken) => void): void {
+  const seen: Record<string, true | undefined> = Object.create(null);
+  for (const token of tokens) {
+    if (!token) throw new RangeError("invalid fuzzy token");
+    const { mint, name, symbol } = token;
+    if (!mintText(mint) || !label(name, MAX_TITLE_LENGTH) || !(symbol === null || label(symbol, MAX_TICKER_LENGTH))) {
+      throw new RangeError("invalid fuzzy token");
+    }
+    if (seen[mint]) throw new RangeError("duplicate token mint");
+    seen[mint] = true;
+    visit({ mint, name: foldField(name), symbol: symbol === null ? null : foldField(symbol) });
+  }
+}
+
+/** The hit for one token, or null. It shares nothing with the list. */
+function tokenHit(query: QueryKeys, token: FoldedToken, groups: ReferenceGroups): FuzzyHit | null {
+  const found: FieldMatch | null = token.mint === query.text
+    ? { match: "exact-mint", distance: 0, field: "mint" }
+    : stronger(token.symbol === null ? null : fieldMatch(query, token.symbol, "symbol"),
+      fieldMatch(query, token.name, "name"));
+  if (found === null) return null;
+  return {
+    mint: token.mint, name: token.name.text, symbol: token.symbol === null ? null : token.symbol.text, ...found,
+    reference: referenceCheck(token, groups),
+  };
+}
+
+function ranked(hits: FuzzyHit[], limit: number): FuzzyResponse {
+  hits.sort(compareHits);
+  // Mints are unique, so at most one hit has this class. It sorts first.
+  return { exactMint: hits[0]?.match === "exact-mint", hits: hits.slice(0, limit), total: hits.length };
+}
+
 /** Rank `tokens` against `query`. A query that is literally a token's mint
  * always ranks that token first. Every hit carries its reference check, so a
  * copied symbol is flagged wherever it ranks. An empty reference list leaves
  * every hit `unchecked`, never cleared.
+ *
+ * Every call checks and folds both lists again. To run several queries over
+ * the same lists, use `prepareFuzzyTokens`.
  */
 export function fuzzyTokenSearch(
   query: string,
@@ -267,44 +394,58 @@ export function fuzzyTokenSearch(
   references: readonly ReferenceSymbol[] = [],
   options: FuzzyOptions = {},
 ): FuzzyResponse {
-  if (typeof query !== "string" || query.length === 0 || query.length > MAX_QUERY_LENGTH || !wellFormed(query)) {
-    throw new RangeError("invalid search query");
-  }
-  const limit = options.limit ?? DEFAULT_FUZZY_LIMIT;
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_FUZZY_LIMIT) throw new RangeError("invalid fuzzy limit");
-  if (!Array.isArray(tokens) || tokens.length > MAX_FUZZY_TOKENS) throw new RangeError("invalid token list");
+  requireQuery(query);
+  const limit = pageLimit(options.limit);
+  requireTokenList(tokens);
   const groups = referenceGroups(references);
-  const key = fuzzyKey(query);
-  if (key === "") throw new RangeError("empty search query");
-  const length = [...key].length;
-  const keys: QueryKeys = {
-    words: tokenize(query).join(" "), key, bound: length > MAX_FUZZY_KEY_LENGTH ? 0 : fuzzyBound(length),
-  };
-
-  const seen: Record<string, true | undefined> = Object.create(null);
+  const keys = queryKeys(query);
   const hits: FuzzyHit[] = [];
-  let exactMint = false;
-  for (const token of tokens) {
-    if (!token || !mintText(token.mint) || !label(token.name, MAX_TITLE_LENGTH) ||
-        !(token.symbol === null || label(token.symbol, MAX_TICKER_LENGTH))) {
-      throw new RangeError("invalid fuzzy token");
+  foldTokens(tokens, token => {
+    const hit = tokenHit(keys, token, groups);
+    if (hit !== null) hits.push(hit);
+  });
+  return ranked(hits, limit);
+}
+
+/** Check, fold and copy both lists once, then answer any number of queries.
+ * Each query returns what `fuzzyTokenSearch` returns for the same lists and
+ * limit, in new objects the caller may change.
+ *
+ * Errors differ in when they are reported. `fuzzyTokenSearch` reports them all
+ * from its one call. Here a bad token list, reference or token throws while
+ * preparing. Only a bad query or limit throws while querying. Preparing
+ * folds every name, so a name whose folded form is too long is refused here
+ * ("invalid search text"), while `fuzzyTokenSearch` still finds that token by
+ * its mint.
+ *
+ * The prepared list belongs to the caller and is never refreshed. Later
+ * changes to the input do not reach it. Prepare again when a token, a
+ * reference or what the viewer may see changes.
+ */
+export function prepareFuzzyTokens(
+  tokens: readonly FuzzyToken[],
+  references: readonly ReferenceSymbol[] = [],
+): (query: string, limit?: number) => FuzzyResponse {
+  requireTokenList(tokens);
+  const groups = referenceGroups(references);
+  const folded: FoldedToken[] = [];
+  foldTokens(tokens, token => {
+    for (const field of [token.name, token.symbol]) {
+      if (field === null) continue;
+      requireForm(field.words);
+      requireForm(field.key);
     }
-    if (seen[token.mint]) throw new RangeError("duplicate token mint");
-    seen[token.mint] = true;
-    let found: FieldMatch | null;
-    if (token.mint === query) {
-      exactMint = true;
-      found = { match: "exact-mint", distance: 0, field: "mint" };
-    } else {
-      found = stronger(token.symbol === null ? null : fieldMatch(keys, token.symbol, "symbol"),
-        fieldMatch(keys, token.name, "name"));
+    folded.push(token);
+  });
+  return (query, limit) => {
+    requireQuery(query);
+    const size = pageLimit(limit);
+    const keys = queryKeys(query);
+    const hits: FuzzyHit[] = [];
+    for (const token of folded) {
+      const hit = tokenHit(keys, token, groups);
+      if (hit !== null) hits.push(hit);
     }
-    if (found === null) continue;
-    hits.push({
-      mint: token.mint, name: token.name, symbol: token.symbol, ...found,
-      reference: referenceCheck(token, groups, references.length > 0),
-    });
-  }
-  hits.sort(compareHits);
-  return { exactMint, hits: hits.slice(0, limit), total: hits.length };
+    return ranked(hits, size);
+  };
 }
