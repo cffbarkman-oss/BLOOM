@@ -445,6 +445,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs)
 - [scripts/perf-budgets.synthetic.test.mjs](../../scripts/perf-budgets.synthetic.test.mjs)
 - [scripts/plan-check.mjs](../../scripts/plan-check.mjs)
+- [scripts/plan-check.synthetic.test.mjs](../../scripts/plan-check.synthetic.test.mjs)
 - [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs)
 - [scripts/privacy-data-map.synthetic.test.mjs](../../scripts/privacy-data-map.synthetic.test.mjs)
 - [scripts/program-drift.mjs](../../scripts/program-drift.mjs)
