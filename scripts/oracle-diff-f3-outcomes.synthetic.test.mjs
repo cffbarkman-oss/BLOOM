@@ -66,7 +66,7 @@ test("multiple withholding effects make the entire sheet unsupported", () => {
   assert.deepEqual(evaluate(sheet(short, full(multiple))), unsupported);
 });
 
-test("each destination conserves exact units in canonical order", () => {
+test("receipts preserve input order and conserve exact units per destination", () => {
   const branch = full(
     receipt("Z", "X", max, max - 1n, 1n),
     receipt("A", "Y", 7n, 0n, 7n),
@@ -84,11 +84,12 @@ test("each destination conserves exact units in canonical order", () => {
   assert.equal(result.status, "projected");
   assert.equal(result.branches.length, 1);
   const [projected] = result.branches;
+  assert.deepEqual(projected.receipts, evaluateF3OutcomeVector(input).branches[0].receipts);
   assert.deepEqual(projected.receipts, [
-    { recipient: "A", asset: "X", gross: 13n, withheld: 0n, net: 13n },
-    { recipient: "A", asset: "Y", gross: 7n, withheld: 7n, net: 0n },
-    { recipient: "B", asset: "Y", gross: 0n, withheld: 0n, net: 0n },
     { recipient: "Z", asset: "X", gross: max, withheld: 1n, net: max - 1n },
+    { recipient: "A", asset: "Y", gross: 7n, withheld: 7n, net: 0n },
+    { recipient: "A", asset: "X", gross: 13n, withheld: 0n, net: 13n },
+    { recipient: "B", asset: "Y", gross: 0n, withheld: 0n, net: 0n },
   ]);
   for (const row of projected.receipts) {
     assert.equal(row.gross - row.withheld, row.net, row.recipient + "/" + row.asset);
@@ -113,9 +114,7 @@ test("each destination conserves exact units in canonical order", () => {
   assert.deepEqual(result.reserve, projected.reserve);
   assert.deepEqual(input, original);
   assert.deepEqual(evaluate(original), result);
-  assert.deepEqual(evaluate(sheet({ ...branch,
-    receipts: branch.receipts.toReversed(), reserves: branch.reserves.toReversed(),
-  })), result);
+  assert.deepEqual(evaluate(sheet({ ...branch, reserves: branch.reserves.toReversed() })), result);
 });
 
 test("recipient minima and duplicate destinations are checked independently", () => {

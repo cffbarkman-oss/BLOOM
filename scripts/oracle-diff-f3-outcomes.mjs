@@ -52,8 +52,7 @@ function branchProjection(branch) {
     id: branch.id, kind: branch.kind,
     debit: result.gross.map(cell).sort(compareCell),
     principal: unsupported,
-    // Each destination already encodes the unique [recipient, asset] pair.
-    receipts: result.receipts.toSorted((a, b) => compare(a.destination, b.destination)).map(r => {
+    receipts: result.receipts.map(r => {
       const [recipient, asset] = JSON.parse(r.destination);
       return { recipient, asset, gross: r.gross, withheld: r.withholding, net: r.net };
     }),
