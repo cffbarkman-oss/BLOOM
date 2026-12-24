@@ -1,7 +1,7 @@
 import { array, choices, decimal, int, literal, nil, nonnegative, nullable, obj, page, positiveDecimal,
   query, ref, str, union, type WireRoute, type WireSchema } from "./wire-schema.js";
 
-export const mode = choices("paper", "demo", "live", "event");
+export const mode = frozen(choices("paper", "demo", "live", "event"));
 const coverage = choices("unknown", "observed", "partial", "truncated");
 const missingEvidence = [
   obj({ state: literal("unknown"), value: nil, source: nil, observedAt: nil, coverage: literal("unknown") }),
@@ -30,7 +30,7 @@ const discoveryRow = obj({ synthetic: discoveryLabel, id: str, commitment: str, 
   poolProgramId: e(str), migrationTime: e(str), lastObservedActivity: e(str),
 }), interpretation: obj({ group: str }) }, ["synthetic"]);
 const discoveryPage = obj({ synthetic: discoveryLabel, items: array(discoveryRow), nextCursor: str }, ["synthetic", "nextCursor"]);
-export const launchpadSchemas = {
+export const launchpadSchemas = frozen({
   LaunchpadAsset: union(
     obj({ kind: literal("projectToken"), chain: str, decimals: nonnegative, projectId: str }),
     obj({ kind: literal("chainAsset"), chain: str, decimals: nonnegative, assetId: str }),
@@ -55,10 +55,10 @@ export const launchpadSchemas = {
   ),
   LaunchpadClaimStatus: envelope(obj({ facts: array(fact) })),
   LaunchpadReceipts: envelope(page(fact)),
-};
+});
 const modeQuery = { mode: query(mode, true) };
 const listing = { limit: query(nonnegative), cursor: query(str) };
-export const launchpadWire: Record<string, WireRoute> = {
+export const launchpadWire: Readonly<Record<string, WireRoute>> = frozen({
   "/launchpad/projects": { query: modeQuery, body: ref("LaunchpadDraftRequest"), response: ref("LaunchpadDraft") },
   "/launchpad/projects/:projectId": { query: modeQuery, response: ref("LaunchpadDraft") },
   "/launchpad/projects/:projectId/quote": { query: modeQuery, response: ref("LaunchpadQuote") },
@@ -73,4 +73,10 @@ export const launchpadWire: Record<string, WireRoute> = {
   "/launchpad/projects/:projectId/consent": { query: modeQuery, body: obj({ quoteId: str }, ["quoteId"]), bodyOptional: true },
   "/launchpad/projects/:projectId/claims": { query: modeQuery,
     body: obj({ beneficiaryInstructionId: str }, ["beneficiaryInstructionId"]), bodyOptional: true },
-};
+});
+/** The generator, the R1 views and the published tables share these nodes by reference.
+ * Freezing them in depth keeps one consumer from rewriting the contract for the others. */
+function frozen<T extends object>(value: T): T {
+  for (const child of Object.values(value)) if (typeof child === "object" && child !== null) frozen(child);
+  return Object.freeze(value);
+}
