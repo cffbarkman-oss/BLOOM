@@ -227,7 +227,7 @@ test("holder distribution conserves exact reported supply and independent exclus
       assert.equal(entry.observedAt, 10);
       assert.equal(entry.source, source);
       assert.deepEqual(entry.coverage, {examined: rows.length, total: knownCount && !truncated ? rows.length : null});
-      assert.equal(isComplete(entry.coverage), knownCount && !truncated);
+      assert.equal(isComplete(entry.coverage), knownCount && !truncated && rows.length > 0);
       assert.equal(entry.freshness.ageSeconds, 2);
       assert.equal(result.observedSupply, sum);
       assert.equal(result.totalSupply.state, denominatorStatus);

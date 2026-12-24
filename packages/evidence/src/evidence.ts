@@ -122,8 +122,10 @@ export function coverage(examined: number | null, total: number | null): Coverag
   return Object.freeze({ examined, total });
 }
 
+/** True only when a known, non-empty population was examined in full.
+ * Zero of zero is a valid count pair, but an empty check is never a full check. */
 export function isComplete(value: Coverage): boolean {
-  return value.examined !== null && value.total !== null && value.examined === value.total;
+  return value.examined !== null && value.total !== null && value.total > 0 && value.examined === value.total;
 }
 
 export type Context = Omit<Provenance, "method">;
