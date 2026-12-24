@@ -122,16 +122,16 @@ function cleanFields(value: unknown, salt: string | undefined, depth = 0, ancest
   }
 }
 
-function defaultSink(line: string): void {
+function defaultSink(line: string): number {
   // A closed or unavailable fd throws synchronously into the logger guard.
-  writeSync(2, line + "\n");
+  return writeSync(2, line + "\n");
 }
 
 /** Redaction is mandatory before any sink. Dropping an unrepresentable record or
  * a failed sink is preferable to leaking its hostile input or affecting the caller. */
 export function createLogger(component: string, options: LoggerOptions = {}): Logger {
   const name = allowedString(component, COMPONENTS);
-  let sink: (line: string) => unknown = defaultSink;
+  let sink: (line: string) => unknown = writeRecord;
   let salt: string | undefined;
   let now = Date.now;
   try {
@@ -161,4 +161,28 @@ export function createLogger(component: string, options: LoggerOptions = {}): Lo
       } catch { /* Never fall back to raw logging. */ }
     },
   };
+}
+
+/** True while fd 2 ends in part of a record. All loggers share it, as they share the fd. */
+let torn = false;
+/** Writes one record to fd 2, continuing after a short write.
+ * A write that throws or accepts nothing ends the record, without a wait or a retry.
+ * The rest of that record is lost, and the next record first writes the missing newline.
+ * Slicing by the byte count is exact because a record is ASCII, one byte per character.
+ * Every key is a literal in this file. Every value is a number, true, null, an ISO time,
+ * a request id, a hex digest, a registered route, a marker or a closed-vocabulary word. */
+function writeRecord(line: string): void {
+  if (torn) {
+    if (!(defaultSink("") >= 1)) return;
+    torn = false;
+  }
+  let rest = line + "\n";
+  while (rest !== "") {
+    // defaultSink puts back the newline that is cut here.
+    const written = defaultSink(rest.slice(0, -1));
+    // Negated so that a count of NaN or undefined ends the loop too.
+    if (!(written >= 1)) return;
+    rest = rest.slice(written);
+    torn = rest !== "";
+  }
 }
