@@ -167,6 +167,12 @@ including state added to an existing source file. Run
 `node scripts/privacy-data-map.mjs --candidates` to list candidates, review
 the source and affected fields and retention key, update this inventory
 and the runtime group when appropriate; do not blindly rebaseline.
+When only the digest of a registered source changes and its store groups
+stay the same, record the new digest in a fragment of your own,
+`docs/privacy-data-map.d/<item-id>.md`, and leave its row below alone.
+The [fragment format](privacy-data-map.d/README.md) gives the exact rules.
+Edit this document for a new, renamed or removed source, for a changed
+group cell and for every group row.
 Pure calculations, local/transient helpers, generated documentation
 tools and credential-free static config readers marked `nonstore`
 were reviewed as not independent retained stores. Test-only repositories
