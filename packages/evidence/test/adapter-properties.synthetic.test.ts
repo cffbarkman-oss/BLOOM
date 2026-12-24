@@ -97,7 +97,7 @@ test("specialized holder, concentration and origin coverage is complete only for
     for (const entry of entries) {
       assert.equal(entry.state, "observed");
       assertMetadata(entry, {...ctx, coverage: expected});
-      assert.equal(isComplete(entry.coverage), !partial && total !== null && total === examined);
+      assert.equal(isComplete(entry.coverage), !partial && total !== null && total > 0 && total === examined);
     }
     assertPublished(entries, m.asOf);
     for (const missing of ["unknown", "unavailable"] as const) {
@@ -105,7 +105,8 @@ test("specialized holder, concentration and origin coverage is complete only for
       assertMetadata(adaptFullHolders({state: missing}, ctx), ctx);
       assertMetadata(adaptOrigin({state: missing}, ctx), ctx);
     }
-  }), params(511102));
+  // The seed never draws an empty population, so it is pinned as an example.
+  }), {...params(511102), examples: [[0, 0, false]]});
 });
 
 test("legacy holder adapter: exact amounts, detached token-account identity", () => {

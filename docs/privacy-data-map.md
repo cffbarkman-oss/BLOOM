@@ -198,6 +198,12 @@ writes the deterministic documentation register. Iteration groups, IDs and count
 are transient; it neither opens a runtime record store nor retains user records.
 It is classified as `nonstore`, not an approved privacy adapter.
 
+W6-09 maps the market projection audit
+(`packages/market/src/projection-audit.ts`) to `market-data`. It reads one
+snapshot from the host, opens no store and keeps nothing. Its collections
+live for one call. The report repeats project and asset IDs, trade totals
+and the three fields of each evidence reference.
+
 The capped-wallet devnet rehearsal script (`scripts/frontier/devnet-e2e-rehearsal.mjs`) does write files, and its `nonstore` row does not say otherwise. In its network modes it writes rehearsal evidence records to an operator-chosen directory that must lie outside every repository (mode `0600`, exclusive create, never overwritten). The records hold the pinned public address of Bark's own capped devnet test wallet, its balances, public program facts, the plan digest, and the output of the read-only scripts and localnet drivers it runs. They hold no user record, no key bytes and no keypair path. The row is `nonstore` because these operator-held files are not a product store with a retention key in the table above. Raw evidence stays outside the repository (8 Dec R6 to R11); its retention is the operator's and is not covered by this map.
 
 The A36 process-crash test writes synthetic consent checkpoints, fixture identities, ledger frames and their hashes to an isolated temporary directory. The worker uses the same adapter. Test teardown removes the directory, including staging files left by killed workers.
@@ -243,6 +249,13 @@ to `indexer`. It inspects a checkpoint the host already loaded, opens no
 store and keeps nothing. Its report repeats the checkpoint slot, the `until`
 signature and the two counts. Those are checkpoint fields the `indexer` group
 row covers.
+
+W16-03 adds one weakly keyed map to the projection pipeline
+(`packages/projection/src/pipeline.ts`). It marks frozen snapshots that
+already passed the full state check. Each entry repeats the source, chain,
+program and slot of the finalized records in that snapshot. An entry goes
+away with its snapshot and reaches no store. The `projection` group row
+covers it.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
@@ -456,6 +469,7 @@ row covers.
 | `market-listings` | `apps/web/src/listing-history.synthetic.ts` | `6bfef051e8c8a53b-59273dfdb1f409a5-be38302db70e3607-096bb61bce7d3e23` |
 | `market-listings` | `packages/market/src/listing-workflow.ts` | `83b56f37b607b99f-62f91e95e3904f46-e25fc11fab9295a1-4d787bce21d5a14b` |
 | `market-listings` | `packages/market/src/listing.ts` | `35007cd08faaca6a-089a7b81ce8b12a0-109bcd631b07b723-9090c8731dd15608` |
+| `market-data` | `packages/market/src/projection-audit.ts` | `b01a5a673883baac-a9c17ff018b9ffef-3d064f23357803fe-b74c1153a03e214f` |
 | `market-watchlists` | `packages/market/src/routes.ts` | `d9425dcb23d217cb-f1335d2e69680be3-6bc986d1931d2bae-83d9cdb005466144` |
 | `market-search` | `packages/market/src/search.ts` | `0ee2b8daae29f533-ab7b2338df0bc73a-085c4d1545f77068-6aa816b76d2c9b67` |
 | `market-data` | `packages/market/src/service.ts` | `3001f18f117e6dd7-1188985fc7f6d7d3-a10d35cfabe28805-2f371ecf42bff75e` |
@@ -502,7 +516,7 @@ row covers.
 | `projection` | `packages/projection/src/holders.ts` | `0ba7a8a9374c860a-97deb5bffe693975-2efff2c80030ef99-8700656846b8909f` |
 | `projection` | `packages/projection/src/pipeline-observer.ts` | `1b49cf0a0ef49671-2e836d88d901ec1c-261a6a4296113c7a-fb7390ce35779a1d` |
 | `projection` | `packages/projection/src/pipeline-store.ts` | `4d824df23f847e47-460998269d62431e-87b8c1f5b9d2bf82-1dad30051477009c` |
-| `projection` | `packages/projection/src/pipeline.ts` | `f516bce76e4a2f0a-c74bd7a4d3a96b7b-c2812a5b0297d485-689a31e04e7344ca` |
+| `projection` | `packages/projection/src/pipeline.ts` | `de21d55d97a51409-cc748ac4c6acf980-8888706dc036cae7-6f7953ad0ec776de` |
 | `projection` | `packages/projection/src/policy.ts` | `3989318e39da0e34-ab0dd851d4edacb0-dc514ee9ba48423c-b7848f904cd69c6e` |
 | `projection` | `packages/projection/src/privacy-view.ts` | `89423b33a158a83f-caf06f42bddc6bc9-20aad16d1d73ace7-d9105e24de95bfb7` |
 | `projection` | `packages/projection/src/projection.ts` | `fa2c5e4819b0f910-152e4e1ed514a403-65e9384fc4f8b41d-4404759d7b6bbba9` |

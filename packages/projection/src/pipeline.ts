@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { MAX_LIMIT } from "@bark/api";
 import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
 import { PUMPSWAP_PROGRAM_ID } from "@bark/pumpswap";
 import { METEORA_DBC_PROGRAM_ID, METEORA_DAMM_V2_PROGRAM_ID } from "@bark/bags";
@@ -92,7 +93,8 @@ export interface PipelineState {
 export interface PipelineStore {
   /** Return a detached snapshot. Malformed or unreadable durable state must throw. */
   load(): PipelineState;
-  /** On success the entire detached snapshot must be durable; failure must throw. Single writer. */
+  /** On success the entire detached snapshot must be durable; failure must throw. Single writer.
+   * runPipeline passes a deeply frozen snapshot: copy it before making any change. */
   save(state: PipelineState): void;
 }
 export function emptyPipelineState(): PipelineState {
@@ -115,12 +117,82 @@ function assertCompatibleFinalizedObservation(previous: FixtureObservation, curr
 }
 const checkpointKey = (row: Pick<PipelineCheckpoint, "sourceId"|"chain"|"programId">) => JSON.stringify([row.sourceId, row.chain, row.programId]);
 const recordCheckpointKey = (row: PipelineRecord) => checkpointKey({sourceId: row.sourceId, chain: row.event.chain, programId: row.event.programId});
-const windowContains = (w: PipelineWindow, sourceId: string, at: number) => w.sourceId === sourceId && w.from <= at && at <= w.to;
+const backingKey = (checkpoint: string, at: number) => JSON.stringify([checkpoint, at]);
+
+type WindowIndex = ReadonlyMap<string, readonly PipelineWindow[]>;
+/** Each source's windows, ascending by `from`. Equal starts keep their delivery order. */
+function windowsBySource(windows: readonly PipelineWindow[]): WindowIndex {
+  const index = new Map<string, PipelineWindow[]>();
+  for (const window of windows) {
+    const rows = index.get(window.sourceId);
+    if (rows) rows.push(window);
+    else index.set(window.sourceId, [window]);
+  }
+  for (const rows of index.values()) rows.sort((a, b) => a.from - b.from);
+  return index;
+}
+/** First position in `0..length` where `reached` holds. It must never turn false again. */
+function firstPosition(length: number, reached: (position: number) => boolean): number {
+  let low = 0, high = length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (reached(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+/** The window that holds a slot, both ends included. Needs canonical (disjoint) windows: only
+ * the last one starting at or below the slot can then hold it. */
+function windowAt(index: WindowIndex, sourceId: string, at: number): PipelineWindow | undefined {
+  const rows = index.get(sourceId) ?? [];
+  const candidate = rows[firstPosition(rows.length, position => rows[position]!.from > at) - 1];
+  return candidate && at <= candidate.to ? candidate : undefined;
+}
+
+/** Snapshots that passed the full check, each with the finalized slots that can back a checkpoint.
+ * Only `sealSnapshot` and `sealCheckpoints` add entries, always for deeply frozen data. A mutable
+ * state is never remembered, since it can change after its check. */
+const sealed = new WeakMap<object, ReadonlySet<string>>();
+
+/** Freeze a detached snapshot all the way down, or return false and change nothing. A Map,
+ * Date or typed array in a quarantined payload stays mutable when frozen, so it cannot be sealed.
+ * Walks with a set, not recursion: a cloned payload may be cyclic or very deep. */
+function freezeSnapshot(root: object): boolean {
+  const found = new Set<object>([root]);
+  for (const item of found) {
+    if (!Array.isArray(item) && Object.getPrototypeOf(item) !== Object.prototype) return false;
+    for (const child of Object.values(item)) {
+      if (typeof child === "object" && child !== null) found.add(child);
+    }
+  }
+  for (const item of found) Object.freeze(item);
+  return true;
+}
+/** Check a state that this module alone holds. If it can be frozen, later checks of it are free. */
+function sealSnapshot(state: PipelineState): PipelineState {
+  const backed = checkSnapshot(state);
+  if (freezeSnapshot(state)) sealed.set(state, backed);
+  return state;
+}
+/** The same sealed records, windows and programs with new checkpoints: check only those. */
+function sealCheckpoints(state: PipelineState, checkpoints: readonly PipelineCheckpoint[]): PipelineState {
+  const next: PipelineState = {...state, checkpoints};
+  const backed = sealed.get(state);
+  if (!backed) return sealSnapshot(next);
+  checkCheckpoints(checkpoints, backed);
+  if (freezeSnapshot(checkpoints)) sealed.set(Object.freeze(next), backed);
+  return next;
+}
 
 /** Revalidate the durable schema and the event-before-checkpoint invariant on every restart.
  * Stale checkpoints are valid (crash after records were saved); checkpoints without a durable
- * finalized record at their slot are not. Never silently start an empty stream on corruption. */
+ * finalized record at their slot are not. Never silently start an empty stream on corruption.
+ * A deeply frozen snapshot that already passed cannot have changed, so it is not walked again. */
 export function validatePipelineState(value: unknown): asserts value is PipelineState {
+  if (!object(value) || !sealed.has(value)) checkSnapshot(value);
+}
+/** The full check. Returns the finalized slots that can back a checkpoint. */
+function checkSnapshot(value: unknown): ReadonlySet<string> {
   if (!object(value) || value.version !== 1 || !Array.isArray(value.records) ||
       !Array.isArray(value.checkpoints) || !Array.isArray(value.windows) ||
       (value.programs !== null && !Array.isArray(value.programs))) throw new Error("Invalid pipeline state");
@@ -138,21 +210,23 @@ export function validatePipelineState(value: unknown): asserts value is Pipeline
     if (windowKeys.has(key)) throw new Error("Duplicate pipeline window");
     windowKeys.add(key);
   }
-  const orderedWindows = [...state.windows].sort((a,b) => compareText(a.sourceId, b.sourceId) || a.from - b.from);
-  for (let index = 1; index < orderedWindows.length; index++) {
-    const previous = orderedWindows[index - 1]!, current = orderedWindows[index]!;
-    if (previous.sourceId === current.sourceId && current.from - previous.to <= 1) throw new Error("Noncanonical pipeline windows");
+  const examined = windowsBySource(state.windows);
+  for (const rows of examined.values()) {
+    for (let index = 1; index < rows.length; index++) {
+      if (rows[index]!.from - rows[index - 1]!.to <= 1) throw new Error("Noncanonical pipeline windows");
+    }
   }
   const keys = new Set<string>();
   const backed = new Set<string>();
   const projected = new Map<string, FixtureObservation>();
   for (const row of state.records) {
     if (!object(row) || !text(row.sourceId)) throw new Error("Invalid pipeline record");
-    assertFixtureMetadata(row.event);
+    // The event check starts with the metadata check, so a decoded record needs only the former.
+    if (row.status === "decoded") assertFixtureEvent(row.event);
+    else assertFixtureMetadata(row.event);
     const entry = registry.get(row.event.programId);
     switch (row.status) {
       case "decoded":
-        assertFixtureEvent(row.event);
         if (!entry?.enabled) throw new Error("Decoded record without enabled program");
         break;
       case "quarantined":
@@ -171,17 +245,21 @@ export function validatePipelineState(value: unknown): asserts value is Pipeline
     const previous = projected.get(shared);
     if (previous) assertCompatibleFinalizedObservation(previous, row.event);
     else projected.set(shared, row.event);
-    if (keys.has(key) || !state.windows.some(w => windowContains(w, row.sourceId, row.event.slot))) {
+    if (keys.has(key) || !windowAt(examined, row.sourceId, row.event.slot)) {
       throw new Error("Duplicate or unexamined pipeline record");
     }
     keys.add(key);
-    if (row.event.commitment === "finalized") backed.add(JSON.stringify([recordCheckpointKey(row), row.event.slot]));
+    if (row.event.commitment === "finalized") backed.add(backingKey(recordCheckpointKey(row), row.event.slot));
   }
+  checkCheckpoints(state.checkpoints, backed);
+  return backed;
+}
+function checkCheckpoints(checkpoints: readonly PipelineCheckpoint[], backed: ReadonlySet<string>): void {
   const checkpointKeys = new Set<string>();
-  for (const cp of state.checkpoints) {
+  for (const cp of checkpoints) {
     if (!object(cp) || !text(cp.sourceId) || !text(cp.chain) || !text(cp.programId) || !slot(cp.lastFinalizedSlot)) throw new Error("Invalid pipeline checkpoint");
     const key = checkpointKey(cp);
-    if (checkpointKeys.has(key) || !backed.has(JSON.stringify([key, cp.lastFinalizedSlot]))) throw new Error("Checkpoint lacks durable finalized event");
+    if (checkpointKeys.has(key) || !backed.has(backingKey(key, cp.lastFinalizedSlot))) throw new Error("Checkpoint lacks durable finalized event");
     checkpointKeys.add(key);
   }
 }
@@ -317,6 +395,7 @@ export function reportPipelineCoverage(records: readonly PipelineRecord[], windo
     bucket.push(row);
     projects.set(row.event.projectId, bucket);
   }
+  const requestedBySource = windowsBySource(windows);
   const coverage = new Map<ProjectId, Evidence<ProjectCoverage>>();
   for (const [projectId, rows] of projects) {
     const partitions = new Map<string, PipelineRecord[]>();
@@ -341,7 +420,7 @@ export function reportPipelineCoverage(records: readonly PipelineRecord[], windo
       const first = events[0]!;
       const scope = {sourceId: bucket[0]!.sourceId, chain: first.chain, commitment: first.commitment};
       observedSlotRanges.push({...scope, from: first.slot, to: events[events.length - 1]!.slot});
-      const requested = windows.filter(window => window.sourceId === scope.sourceId).sort((a,b) => a.from - b.from);
+      const requested = requestedBySource.get(scope.sourceId) ?? [];
       // When used standalone without a recorded scan window, only the observed envelope
       // extent is available. A scan window is not evidence of finalized chain completeness.
       const ranges = requested.length ? requested : [{from: first.slot, to: events[events.length - 1]!.slot}];
@@ -352,7 +431,9 @@ export function reportPipelineCoverage(records: readonly PipelineRecord[], windo
         }
         previous = {from, to};
         examinedSlotRanges.push({...scope, from, to});
-        const within = events.filter(event => event.slot >= from && event.slot <= to);
+        // Events are in slot order, so a range is one slice. Caller-supplied windows may overlap.
+        const within = events.slice(firstPosition(events.length, position => events[position]!.slot >= from),
+          firstPosition(events.length, position => events[position]!.slot > to));
         const addGap = (gap: SlotRange) => gaps.push({...scope, ...gap, status: "unknown" as const, reason: "no-observation" as const});
         if (within.length === 0) { addGap({from, to}); continue; }
         if (within[0]!.slot > from) addGap({from, to: within[0]!.slot - 1});
@@ -370,43 +451,48 @@ export function reportPipelineCoverage(records: readonly PipelineRecord[], windo
   return coverage;
 }
 
-function allRows(projection: Projection, commitment: Commitment): readonly DiscoveryRow[] {
-  const rows: DiscoveryRow[] = [];
-  let cursor: string | undefined;
-  do {
-    const page = discover(projection, {commitment, sort: "projectId", limit: 200, cursor});
-    rows.push(...page.items);
-    cursor = page.nextCursor;
-  } while (cursor !== undefined);
-  return rows;
+/** `discover` builds and sorts one row per project it is given, on each call. Following its
+ * cursor over the whole projection repeats that work for each page. So order the projects once
+ * and split them into page-sized projections. Joined, the pages give the same rows and order. */
+function discoveryPages(projection: Projection): readonly Projection[] {
+  const ordered = [...projection.projects].sort(([a], [b]) => compareText(a, b));
+  const pages: Projection[] = [];
+  for (let start = 0; start < ordered.length; start += MAX_LIMIT) {
+    pages.push({...projection, projects: new Map(ordered.slice(start, start + MAX_LIMIT))});
+  }
+  return pages.length ? pages : [projection];
+}
+function allRows(pages: readonly Projection[], commitment: Commitment): readonly DiscoveryRow[] {
+  return pages.flatMap(page => discover(page, {commitment, sort: "projectId", limit: MAX_LIMIT}).items);
 }
 
-function assertStateRegistry(state: PipelineState, registry: ProgramRegistry): void {
-  validatePipelineState(state);
+function assertSameRegistry(state: PipelineState, registry: ProgramRegistry): void {
   const entries = registryEntries(registry);
   if (state.programs !== null && JSON.stringify(registryEntries(parseProgramRegistry(state.programs))) !== JSON.stringify(entries)) {
     throw new Error("Program registry differs from durable pipeline registry; use a separate data directory");
   }
 }
 function checkedState(store: PipelineStore, registry: ProgramRegistry): PipelineState {
-  const state = structuredClone(store.load());
-  assertStateRegistry(state, registry);
+  const state = sealSnapshot(structuredClone(store.load()));
+  assertSameRegistry(state, registry);
   return state;
 }
 
 /** The pure, detached read model folds only decoded records. Same decoders used at ingest
  * rebuild immutable observations, never create a trade or graduation from a missing result. */
 export function buildPipelineReadModel(state: PipelineState, registry: ProgramRegistry): PipelineResult {
-  assertStateRegistry(state, registry);
+  validatePipelineState(state);
+  assertSameRegistry(state, registry);
   const records = structuredClone(state.records);
   const venues = createVenueRegistry();
   const enabled = new Map([...venues].filter(([id]) => registry.get(id)?.enabled));
   const events = records.flatMap(row => row.status === "decoded" ? [row.event] : []);
   const projection = projectEvents({synthetic: true, read: () => events}, enabled);
+  const pages = discoveryPages(projection);
   return {synthetic: true, projection, records, checkpoints: structuredClone(state.checkpoints),
     coverage: reportPipelineCoverage(records, state.windows), unknownPrograms: countPrograms(records, "unknown-program"),
     disabledPrograms: countPrograms(records, "disabled-program"),
-    discovery: {confirmed: allRows(projection, "confirmed"), finalized: allRows(projection, "finalized")}, lifecycleFinality: null};
+    discovery: {confirmed: allRows(pages, "confirmed"), finalized: allRows(pages, "finalized")}, lifecycleFinality: null};
 }
 export function readPipeline(store: PipelineStore, registry: ProgramRegistry): PipelineResult {
   return buildPipelineReadModel(checkedState(store, registry), registry);
@@ -442,11 +528,12 @@ function advanceCheckpoints(records: readonly PipelineRecord[], existing: readon
     group.push(row);
     finalized.set(key, group);
   }
+  const examined = windowsBySource(windows);
   for (const [key, group] of finalized) {
     const first = group[0]!;
     const previous = checkpoints.get(key);
     const anchor = previous?.lastFinalizedSlot ?? group.reduce((minimum, row) => Math.min(minimum, row.event.slot), first.event.slot);
-    const window = windows.find(item => windowContains(item, first.sourceId, anchor));
+    const window = windowAt(examined, first.sourceId, anchor);
     if (!window) throw new Error("Finalized event lacks an examined source window");
     // A disjoint requested window may contribute durable records, but cannot advance a
     // prior checkpoint across an unexamined interval. A later scan can bridge the interval.
@@ -520,17 +607,15 @@ function processPipeline(source: EventSource<EventEnvelope, true>, store: Pipeli
       for (const [venue, count] of byVenue) observer.stage(stage, count, venue);
     }
   });
-  const durableState: PipelineState = {version: 1, programs: registryEntries(registry),
+  const durableState = sealSnapshot({version: 1, programs: registryEntries(registry),
     windows: addWindow(state.windows, {sourceId: options.sourceId, from: options.from, to: options.to, scope: "synthetic-fixture-snapshot"}),
-    records: normalizePipelineRecords([...state.records, ...incoming]), checkpoints: state.checkpoints};
-  validatePipelineState(durableState);
+    records: normalizePipelineRecords([...state.records, ...incoming]), checkpoints: state.checkpoints});
   // A projection binding conflict is not a decoder failure; keep its existing fail-closed
   // behavior and avoid committing a state the read model could not rebuild.
   buildPipelineReadModel(durableState, registry);
   store.save(durableState); // AUD-002: records (including quarantine) before any new checkpoint.
   observePipeline(() => observer.stage("persisted", incoming.length));
-  const checkpointed: PipelineState = {...durableState, checkpoints: advanceCheckpoints(durableState.records, durableState.checkpoints, durableState.windows)};
-  validatePipelineState(checkpointed);
+  const checkpointed = sealCheckpoints(durableState, advanceCheckpoints(durableState.records, durableState.checkpoints, durableState.windows));
   store.save(checkpointed);
   observePipeline(() => {
     const previous = new Map(state.checkpoints.map(cp => [checkpointKey(cp), cp.lastFinalizedSlot]));

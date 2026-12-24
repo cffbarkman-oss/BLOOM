@@ -1,6 +1,6 @@
 import type { Locale } from "@bark/i18n";
 import { checkAlert, DEFAULT_FIRST_TOUCH_CAPACITY, firstTouchKey, type AlertVerdict, type AlertEvent, type AlertRule, type AlertState } from "./alerts.js";
-import { deliver, type AlertChannel, type DeliveryResult } from "./delivery.js";
+import { deliver, type AlertChannel, type DeliveryResult, type DispatchOutcome } from "./delivery.js";
 import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
 
 /**
@@ -46,6 +46,21 @@ export interface Engine {
   seen(): SeenStats;
   /** First-touch retention, independent of event dedupe. An evicted mint may fire again. */
   firstTouch(): Readonly<Record<string, SeenStats>>;
+}
+
+/**
+ * The outcome of a rule whose deliver() threw.
+ *
+ * deliver() reports what a channel throws, but not a message it cannot render or a channel result it
+ * cannot read. What had already gone out is then unknown, so each requested channel counts as one
+ * failure and none is claimed as sent.
+ */
+function failedDispatch(rule: AlertRule, error: unknown): DispatchOutcome {
+  const reason = error instanceof Error && error.message !== "" ? error.message : "delivery failed without a reason";
+  const results = rule.channels
+    .filter((channel, index, all) => all.indexOf(channel) === index)
+    .map(channel => ({ channel, ok: false, error: reason }));
+  return { attempted: true, results, sent: 0, failed: results.length };
 }
 
 /**
@@ -103,7 +118,13 @@ export function createEngine(options: EngineOptions, seenEvents: BoundedSeenSet 
       }
 
       for (const { rule, decision } of pending) {
-        const outcome = await deliver(decision, rule, event, options.channels, options.locale);
+        // This rule's state is already committed, so a throw here must not silence the rules after it.
+        let outcome: DispatchOutcome;
+        try {
+          outcome = await deliver(decision, rule, event, options.channels, options.locale);
+        } catch (error) {
+          outcome = failedDispatch(rule, error);
+        }
         fired.push(rule.id);
         sent += outcome.sent;
         failed += outcome.failed;
