@@ -48,10 +48,12 @@ export function candleAlertValue(request: MarketAlertRead, candle: ObservedCandl
 /** Represent exactly the captured JavaScript number's canonical decimal text.
  * No USD rate conversion, interpolation, projection or precision claim.
  * Out-of-domain readings remain unknown; holder counts require exact safe
- * integers. Sample time must be in this half-open bucket, never carried ahead. */
+ * integers. Sample time must be in this half-open bucket, never carried ahead.
+ * It is Unix seconds and may be fractional (evidence adapters divide
+ * milliseconds by 1000), so it is compared as given and never rounded. */
 export function capturedAlertValue(request: MarketAlertRead, entry: Evidence<number>): MarketAlertObservation["value"] {
   if (entry.kind !== "fact" || entry.state !== "observed" || entry.observedAt === null ||
-      !Number.isSafeInteger(entry.observedAt) || entry.observedAt < request.closedAt - request.intervalSeconds ||
+      !Number.isFinite(entry.observedAt) || entry.observedAt < request.closedAt - request.intervalSeconds ||
       entry.observedAt >= request.closedAt || !Number.isFinite(entry.value) || entry.value < 0) return null;
   if (request.metric === "holders" && request.unit === "holders" && Number.isSafeInteger(entry.value))
     return { numerator: String(entry.value), denominator: "1" };
