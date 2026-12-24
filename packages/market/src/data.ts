@@ -2,25 +2,34 @@ import type { Evidence } from "@bark/evidence";
 
 /** Marketplace DTOs must not publish approval badges or unchecked provider fields.
  * This is a field-name backstop, not a semantic or legal judgement (TODO Q05).
+ *
+ * The input is checked before it is cloned. structuredClone flattens class
+ * instances into plain objects and runs accessors; the clone shows neither.
+ * A record without a prototype is plain data.
  */
 export function marketCopy<T>(value: T): T {
-  const copy = structuredClone(value);
   const visit = (item: unknown, ancestors: Set<object>): void => {
     if (item === null || typeof item === "string" || typeof item === "boolean" || typeof item === "bigint") return;
     if (typeof item === "number" && Number.isFinite(item)) return;
-    if (typeof item !== "object" || item === null || ancestors.has(item) ||
-        (!Array.isArray(item) && Object.getPrototypeOf(item) !== Object.prototype))
+    if (typeof item !== "object" || ancestors.has(item) || !plain(item))
       throw new TypeError("Marketplace response requires plain finite data");
     ancestors.add(item);
-    for (const [key, child] of Object.entries(item)) {
+    for (const [key, property] of Object.entries(Object.getOwnPropertyDescriptors(item))) {
+      if (!property.enumerable) continue;
       if (["safe", "verified", "trusted", "paidplacement", "sponsoredrank"].includes(key.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, "")))
         throw new TypeError("Marketplace response contains a disallowed field");
-      visit(child, ancestors);
+      // An accessor has no `value`, so it is refused as undefined and never run.
+      visit(property.value, ancestors);
     }
     ancestors.delete(item);
   };
-  visit(copy, new Set());
-  return copy;
+  visit(value, new Set());
+  return structuredClone(value);
+}
+
+function plain(item: object): boolean {
+  const prototype: unknown = Object.getPrototypeOf(item);
+  return Array.isArray(item) ? prototype === Array.prototype : prototype === Object.prototype || prototype === null;
 }
 
 /** Evidence arrives already constructed by @bark/evidence; validate its state
