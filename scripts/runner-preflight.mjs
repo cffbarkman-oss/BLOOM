@@ -2,10 +2,12 @@
 /** Read-only worktree preflight. Run from the target checkout (even when this
  * script lives in another checkout). Categories are path hints, NOT permission
  * to discard, regenerate, or build on any outstanding change.
+ * Exit 0: clean. Exit 1: dirty. Exit 2: cleanliness is unknown, never clean.
  * Inventory and runner procedure: docs/tree-hygiene.md, docs/runbooks/runner-preflight.md.
  */
 import { spawnSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
+import { existsSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 // Exact paths only. For documents with generated blocks this classifies the
 // *candidate* register, not the contents of any particular diff.
@@ -75,6 +77,15 @@ const patternedOutputs = [
   [/^packages\/frontier-solana\/test\/fixtures\/recorded\/devnet\/(?:meteora-probe\.\d{4}-\d{2}-\d{2}\.json|\.meteora-[A-Za-z0-9]{6}\/report)$/, "scripts/frontier/meteora-probe.mjs"],
 ];
 
+// Every XY pair Git prints for the command in inspectTree(). Merge conflicts
+// are DD, AU, UD, UA, DU, AA and UU. DA, DR, DC and DD also occur without a
+// conflict, for a path removed from the index and re-added with `git add -N`.
+// Git pairs no other letters, and prints "!!" only with --ignored, so any other
+// value means that these bytes are not the listing we asked for.
+const gitStatus = /^(?: [MTADRC]|[MTARC][ MTD]|D[ ADRCU]|A[AU]|U[ADU]|\?\?)$/;
+
+// A hint from the path alone. An unmerged register is still a register here;
+// the entry's status says that it has a conflict.
 function classify(bytes) {
   const path = bytes.toString("utf8");
   // Non-UTF-8 filenames must not alias a known path after lossy decoding.
@@ -92,22 +103,27 @@ function classify(bytes) {
 
 /** Parses porcelain v1 -z without line splitting, unquoting, or arrow parsing.
  * In -z mode rename/copy records put the destination first and original second.
+ * Throws on anything but a complete listing: only an empty Buffer has no entries.
  */
 export function parseStatus(buffer) {
+  // Strings, arrays and plain objects would read as zero records, a false clean.
+  if (!Buffer.isBuffer(buffer)) throw new Error("Git porcelain status must be a Buffer");
   const entries = [];
   let offset = 0;
   function next() {
     const end = buffer.indexOf(0, offset);
-    if (end < 0 || end === offset) throw new Error("invalid or truncated Git porcelain record");
+    if (end < 0 || end === offset) throw new Error("invalid or truncated Git porcelain record at byte " + offset);
     const record = buffer.subarray(offset, end);
     offset = end + 1;
     return record;
   }
   while (offset < buffer.length) {
+    const start = offset;
     const record = next();
-    const status = record.subarray(0, 2).toString("ascii");
-    if (record.length < 4 || record[2] !== 32 || !(status === "??" || /^[ MADRCUT]{2}$/.test(status) && status !== "  ")) {
-      throw new Error("invalid Git porcelain status");
+    // Not "ascii", which drops the top bit and would read byte 0xBF as "?".
+    const status = record.toString("latin1", 0, 2);
+    if (record.length < 4 || record[2] !== 32 || !gitStatus.test(status)) {
+      throw new Error("invalid Git porcelain status at byte " + start);
     }
     const entry = { status, ...classify(record.subarray(3)) };
     if (/[RC]/.test(status)) {
@@ -136,6 +152,12 @@ export function inspectTree(cwd = process.cwd()) {
   });
   if (result.error || result.status !== 0) throw new Error("Git status failed; worktree cleanliness is unknown");
   const entries = parseStatus(result.stdout);
+  // Git warns about a directory it cannot read, skips it and still exits 0. An
+  // empty listing with a warning is therefore not proof of a clean tree. A
+  // listing with entries blocks the runner anyway and is reported as it is.
+  if (entries.length === 0 && result.stderr.length > 0) {
+    throw new Error("Git status printed a warning and no entries; worktree cleanliness is unknown (run git status for details)");
+  }
   return { clean: entries.length === 0, entries };
 }
 
@@ -164,4 +186,12 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+// Compare real paths. Node resolves symlinks in import.meta.url but not in
+// argv, so a plain comparison made a run through a symlink skip main() and
+// exit 0 without inspecting anything. The entry is not a file for `node -`.
+function invokedDirectly() {
+  const entry = process.argv[1];
+  return Boolean(entry) && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+}
+
+if (invokedDirectly()) main();
