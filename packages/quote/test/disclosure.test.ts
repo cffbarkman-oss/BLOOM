@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { createDisclosure, DisclosureValidationError, validateDisclosure } from "../src/index.js";
 import { syntheticQuote } from "./fixtures/quote.synthetic.js";
@@ -433,4 +433,181 @@ test("snapshot construction detaches and freezes every nested data object and re
   (data.totalPotentialDebit as Dict[]).pop();
   assert.equal(reviewed.totalPotentialDebit[0].units, 701n);
   assert.equal(reviewed.totalPotentialDebit.length, 2);
+});
+
+describe("disclosure arrays accept elements only", () => {
+  const arrayPaths = ["totalPotentialDebit", "costs.actualCost", "costs.potentialCost", "costs.recoverableReserve",
+    "gas", "reserve.recoverable", "minimums", "aggregateRetryBound.totalPotentialDebit"];
+  const listAt = (data: Dict, path: string): unknown[] => {
+    const { parent, key } = location(data, path);
+    const list = parent[key];
+    assert.ok(Array.isArray(list), path);
+    return list;
+  };
+  const expando = (list: unknown[], key: PropertyKey, enumerable = true): void => {
+    Object.defineProperty(list, key, { value: "synthetic", enumerable, configurable: true, writable: true });
+  };
+
+  test("the listed paths are every array of the contract", () => {
+    const found = requiredPaths().filter(path => {
+      const { parent, key } = location(candidate(), path);
+      return Array.isArray(parent[key]);
+    });
+    assert.deepEqual([...found].sort(), [...arrayPaths].sort());
+  });
+
+  test("a key that is not the exact decimal text of a position is one issue at its own path", () => {
+    const keys = [
+      "", " ", "0 ", " 0", "0\n", "00", "01", "007", "-0", "-1", "+0", "+1", "0.0", "1.0", "1.5", ".0", "0.",
+      "0e0", "1e0", "1e3", "0x0", "0b0", "0o0", "1_0", "0n", "/", ":", "0:", "0/", "\uff10", "\u0660",
+      "NaN", "Infinity", "-Infinity", "null", "true", "note", "Length", "constructor", "__proto__",
+      // These are all digits, but an array of this length has no such position. The first is 2 ** 32 - 1.
+      "4294967295", "4294967296", "9007199254740993", "1" + "0".repeat(21), "9".repeat(400),
+    ];
+    for (const path of arrayPaths) {
+      for (const key of keys) {
+        const data = candidate();
+        expando(listAt(data, path), key);
+        const label = `${path}[${JSON.stringify(key.slice(0, 24))}]`;
+        assert.deepEqual(validateDisclosure(data), [{ path: `${path}.${key}`, message: "unexpected array field" }], label);
+        assert.throws(() => createDisclosure(data), DisclosureValidationError, label);
+      }
+    }
+  });
+
+  test("hidden and symbol keys are rejected as well", () => {
+    for (const path of arrayPaths) {
+      const hidden = candidate();
+      expando(listAt(hidden, path), "note", false);
+      assert.deepEqual(validateDisclosure(hidden), [{ path: `${path}.note`, message: "unexpected array field" }]);
+      const symbolic = candidate();
+      expando(listAt(symbolic, path), Symbol("0"));
+      assert.deepEqual(validateDisclosure(symbolic), [{ path: `${path}.Symbol(0)`, message: "unexpected array field" }]);
+    }
+  });
+
+  test("a dense array of any digit width is accepted", () => {
+    const [entry] = candidate().minimums as unknown[];
+    for (const length of [0, 1, 2, 9, 10, 11, 99, 100, 101, 1_001]) {
+      const data = candidate();
+      data.minimums = Array.from({ length }, () => entry);
+      assert.deepEqual(validateDisclosure(data), [], String(length));
+    }
+  });
+
+  test("extra keys are reported before holes, each at its own position", () => {
+    const [entry] = candidate().minimums as unknown[];
+    const data = candidate();
+    const list = Array.from({ length: 12 }, () => entry);
+    delete list[0];
+    delete list[10];
+    expando(list, "01");
+    expando(list, "note");
+    data.minimums = list;
+    assert.deepEqual(validateDisclosure(data), [
+      { path: "minimums.01", message: "unexpected array field" },
+      { path: "minimums.note", message: "unexpected array field" },
+      { path: "minimums.0", message: "expected an array data element" },
+      { path: "minimums.10", message: "expected an array data element" },
+    ]);
+  });
+
+  test("an extra key cannot stand in for a hole when the key count matches a dense array", () => {
+    const data = candidate();
+    const list = data.totalPotentialDebit as unknown[];
+    const keyCount = Reflect.ownKeys(list).length;
+    delete list[1];
+    expando(list, "01");
+    assert.equal(Reflect.ownKeys(list).length, keyCount);
+    assert.deepEqual(validateDisclosure(data), [
+      { path: "totalPotentialDebit.01", message: "unexpected array field" },
+      { path: "totalPotentialDebit.1", message: "expected an array data element" },
+    ]);
+  });
+
+  test("an array proxy cannot place an extra key among its positions", () => {
+    const data = candidate();
+    const list = [...data.minimums as unknown[]];
+    expando(list, "note");
+    data.minimums = new Proxy(list, { ownKeys: () => ["note", "length", "0"] });
+    assert.deepEqual(validateDisclosure(data), [{ path: "minimums.note", message: "unexpected array field" }]);
+  });
+});
+
+describe("disclosure checks are built once and shared by every call", () => {
+  test("a call lists no field table and runs no regular expression", t => {
+    // Building a record check calls Object.entries. A validation without such a call built nothing.
+    const buy = candidate();
+    buy.action = "buy";
+    const direct = candidate();
+    (direct.route as Dict).kind = "directPool";
+    const broken = candidate();
+    Object.assign(broken.minimums as unknown[], { "01": null, note: null });
+    const inputs = [candidate(), direct, buy, broken, null];
+
+    const entries = t.mock.method(Object, "entries");
+    const regexTest = t.mock.method(RegExp.prototype, "test");
+    const regexExec = t.mock.method(RegExp.prototype, "exec");
+    const counts = inputs.map(input => validateDisclosure(input).length);
+    const calls = [entries, regexTest, regexExec].map(spy => spy.mock.callCount());
+    // Prove that the three spies were live before trusting their zeros.
+    Object.entries({});
+    /x/.test("x");
+    const live = [entries, regexTest, regexExec].map(spy => spy.mock.callCount() > 0);
+    t.mock.restoreAll();
+
+    assert.deepEqual(counts, [0, 0, 0, 2, 1]);
+    assert.deepEqual(live, [true, true, true]);
+    assert.deepEqual(calls, [0, 0, 0]);
+  });
+
+  test("the action and route rules of one call do not reach the next", () => {
+    const bare = (action: string, kind: string): Dict => {
+      const data = candidate();
+      data.action = action;
+      (data.route as Dict).kind = kind;
+      (data.reserve as Dict).graduationFunding = "unknown";
+      delete data.payer;
+      return data;
+    };
+    const payer = { path: "payer", message: "required field" };
+    const funding = { path: "reserve.graduationFunding", message: "expected one of buyers-over-time" };
+    const cases = [
+      { input: bare("create", "curve"), expected: [payer, funding] },
+      { input: bare("create", "directPool"), expected: [payer] },
+      { input: bare("buy", "curve"), expected: [] },
+    ];
+    for (const first of cases) {
+      for (const second of cases) {
+        assert.deepEqual(validateDisclosure(first.input), first.expected);
+        assert.deepEqual(validateDisclosure(second.input), second.expected);
+      }
+    }
+  });
+
+  test("each call returns its own issue list", () => {
+    const first = validateDisclosure(null);
+    const second = validateDisclosure(null);
+    assert.notEqual(first, second);
+    assert.notEqual(first[0], second[0]);
+    first.length = 0;
+    assert.deepEqual(second, [{ path: "$", message: "expected a plain object" }]);
+    assert.deepEqual(validateDisclosure(candidate()), []);
+  });
+
+  test("a validation that starts inside another one keeps the two issue lists apart", () => {
+    const broken = candidate();
+    delete broken.id;
+    const inner: unknown[] = [];
+    const outer = candidate();
+    outer.recipient = " ";
+    outer.asset = new Proxy(outer.asset as Dict, {
+      ownKeys(target) {
+        inner.push(validateDisclosure(broken));
+        return Reflect.ownKeys(target);
+      },
+    });
+    assert.deepEqual(validateDisclosure(outer), [{ path: "recipient", message: "expected nonempty text" }]);
+    assert.deepEqual(inner, [[{ path: "id", message: "required field" }]]);
+  });
 });
