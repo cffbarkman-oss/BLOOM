@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readStoredMints, joinDataset, renderJoin, auditJoinedDataset } from "../src/dataset.js";
+import { readStoredMints, joinDataset, renderJoin, auditDataset, auditJoinedDataset } from "../src/dataset.js";
 import { parseLabels, type LabelRecord } from "../src/labelling.js";
 
 const event = (mint: string, ts = 1) => JSON.stringify({ mint, kind: "trade", blockTime: ts, payload: {} });
@@ -162,4 +162,28 @@ test("AUD-134: joining just records does not establish upstream import coverage"
   const joined = joinDataset(readStoredMints(event("A")), [label("A", "rug")]);
   assert.match(renderJoin(joined, "synthetic.events", "synthetic.labels"), /upstream import count unavailable/);
   assert.ok(auditJoinedDataset(joined).blockers.includes("label import diagnostics unavailable"));
+});
+
+const twentyRows = () => Array.from({ length: 20 }, (_, i) => ({ mint: "synthetic-" + i, label: i < 10 ? "rug" : "survivor", trades: 1, lastTradeAt: 1 }));
+
+test("BUG-13: a NaN minimum is refused instead of marking twenty rows ready", () => {
+  assert.throws(() => auditDataset(twentyRows(), Number.NaN), { name: "RangeError", message: /minimum must be a non-negative safe integer/ });
+  assert.deepEqual(auditDataset(twentyRows()).blockers, ["only 20 of 40 rows: label 20 more"]);
+});
+
+test("BUG-13: only a non-negative safe integer is accepted as the minimum", () => {
+  const refused: unknown[] = [-1, 0.5, 20.5, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1, "40", "", null, true, 40n, {}, [40]];
+  for (const minimum of refused) {
+    assert.throws(() => auditDataset(twentyRows(), minimum as number), { name: "RangeError", message: /minimum must be/ }, `minimum ${String(minimum)}`);
+  }
+  for (const minimum of [0, 1, 20]) assert.deepEqual(auditDataset(twentyRows(), minimum).blockers, [], `minimum ${minimum}`);
+  assert.deepEqual(auditDataset(twentyRows(), 21).blockers, ["only 20 of 21 rows: label 1 more"]);
+  assert.match(auditDataset(twentyRows(), Number.MAX_SAFE_INTEGER).blockers.join(), /^only 20 of 9007199254740991 rows/);
+});
+
+test("BUG-13: a joined dataset audit refuses the same minimum", () => {
+  const joined = joinDataset(readStoredMints(event("A")), [label("A", "rug")]);
+  assert.throws(() => auditJoinedDataset(joined, Number.NaN), RangeError);
+  assert.throws(() => auditJoinedDataset(joined, -1), RangeError);
+  assert.ok(auditJoinedDataset(joined, 1).blockers.every((blocker) => !blocker.includes("of 1 rows")));
 });

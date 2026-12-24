@@ -67,11 +67,17 @@ export class RateBudget {
    * number of milliseconds no further than Number.MAX_SAFE_INTEGER from zero. A NaN or infinite stamp would
    * never leave the window. Far beyond the safe range the cutoff rounds back to nowMs, and the window forgets
    * every request. A refused nowMs throws RangeError and records nothing.
+   *
+   * nowMs is a wall clock, so it may step backwards. A stamp ahead of nowMs is then moved back to nowMs: it
+   * leaves the window at most 60 seconds after the step is seen, however large the step. Dropping it instead
+   * would forget requests sent moments ago and let a full second batch through.
    */
   take(nowMs: number): boolean {
     if (!Number.isFinite(nowMs) || Math.abs(nowMs) > Number.MAX_SAFE_INTEGER) {
       throw new RangeError("nowMs must be a finite number of milliseconds no further than Number.MAX_SAFE_INTEGER from zero");
     }
+    // Stamps ascend, so those ahead of the clock form a suffix and moving them keeps the order.
+    for (let index = this.stamps.length - 1; index >= 0 && this.stamps[index]! > nowMs; index -= 1) this.stamps[index] = nowMs;
     const cutoff = nowMs - 60_000;
     while (this.stamps.length > 0 && this.stamps[0]! <= cutoff) this.stamps.shift();
     if (this.stamps.length >= this.maxPerMinute) return false;
@@ -82,7 +88,8 @@ export class RateBudget {
 
 /**
  * Waits for the budget to allow one request, then grants it. A clock reading that take refuses rejects with
- * its RangeError at once, rather than corrupting the budget or waiting forever.
+ * its RangeError at once, rather than corrupting the budget or waiting forever. After a backwards
+ * clock step the grant comes about a minute after the first new reading at the latest.
  */
 export async function acquire(budget: RateBudget, now: () => number = Date.now): Promise<void> {
   while (!budget.take(now())) {
