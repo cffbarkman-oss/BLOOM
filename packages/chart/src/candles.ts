@@ -9,14 +9,15 @@
 
 export type Interval = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
 
-export const INTERVAL_SECONDS: Record<Interval, number> = {
+/** Frozen, because every chart surface and `isInterval` read this one table. */
+export const INTERVAL_SECONDS: Readonly<Record<Interval, number>> = Object.freeze({
   "1m": 60,
   "5m": 300,
   "15m": 900,
   "1h": 3_600,
   "4h": 14_400,
   "1d": 86_400,
-};
+});
 
 export function isInterval(value: unknown): value is Interval {
   return typeof value === "string" && Object.hasOwn(INTERVAL_SECONDS, value);
