@@ -267,10 +267,10 @@ describe("chart drawings model", () => {
     assert.deepEqual(again.present, history.present);
     assert.equal(redoDrawing(again).status, "unavailable");
 
-    // A new edit after an undo drops the redo branch, and ids keep counting from the undone state.
+    // A new edit after an undo drops the redo branch, but the undone drawing's id d2 stays used.
     const branched = editHistory(once, { type: "add", kind: "text", anchors: [at(60, 1)], text: "note" });
     assert.equal(redoDrawing(branched).status, "unavailable");
-    assert.deepEqual(branched.present.drawings.map((d) => d.id), ["d1", "d2"]);
+    assert.deepEqual(branched.present.drawings.map((d) => d.id), ["d1", "d3"]);
   });
 
   test("a refused edit throws and leaves the history as it was", () => {
