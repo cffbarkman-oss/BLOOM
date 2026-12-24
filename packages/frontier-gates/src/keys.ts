@@ -86,7 +86,9 @@ function openSigner(path: string, approved: string, directory: string) {
     if (!isAbsolute(path) || path !== process.env.BARK_DEVNET_KEYPAIR || !outside(path)) throw new Error();
     fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.nlink !== 1 || !outside(realpathSync("/proc/self/fd/" + fd))) throw new Error();
+    // The path must be the opened file's own, with no symlinked directory and no dot-dot in it.
+    const opened = realpathSync("/proc/self/fd/" + fd);
+    if (!stat.isFile() || stat.nlink !== 1 || opened !== path || !outside(opened)) throw new Error();
     const descriptor = "/proc/self/fd/3";
     const publicKey = command(keygen, ["pubkey", descriptor], fd);
     // An allow-list of one, and the deny-list as before.
@@ -116,8 +118,12 @@ function openSigner(path: string, approved: string, directory: string) {
     });
     fd = undefined; // The returned handle now owns the descriptor.
     return signer;
-  } catch {
-    throw new Error("Devnet signer refused");
+  } catch (error) {
+    // One of two fixed texts leaves here, never a path or a cause. "Signer unavailable" comes from
+    // `command` alone: a missing or untrusted CLI, or one that gave no answer. Everything else is a
+    // refused key.
+    const unavailable = error instanceof Error && error.message === "Signer unavailable";
+    throw new Error(unavailable ? "Signer unavailable" : "Devnet signer refused");
   } finally {
     if (fd !== undefined) closeSync(fd);
   }
