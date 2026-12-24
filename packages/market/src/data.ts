@@ -14,12 +14,11 @@ export function marketCopy<T>(value: T): T {
     if (typeof item !== "object" || ancestors.has(item) || !plain(item))
       throw new TypeError("Marketplace response requires plain finite data");
     ancestors.add(item);
-    for (const [key, property] of Object.entries(Object.getOwnPropertyDescriptors(item))) {
-      if (!property.enumerable) continue;
+    for (const key of Object.keys(item)) {
       if (["safe", "verified", "trusted", "paidplacement", "sponsoredrank"].includes(key.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, "")))
         throw new TypeError("Marketplace response contains a disallowed field");
       // An accessor has no `value`, so it is refused as undefined and never run.
-      visit(property.value, ancestors);
+      visit(Object.getOwnPropertyDescriptor(item, key)?.value, ancestors);
     }
     ancestors.delete(item);
   };
