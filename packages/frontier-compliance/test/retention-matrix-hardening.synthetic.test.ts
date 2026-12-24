@@ -52,7 +52,7 @@ function turns<T>(list: readonly T[]): T[][] {
 
 const malformedNumbers: readonly unknown[] = [-1n, -(2n ** 64n), undefined, null, 100, -1, 100.5, NaN, "100", "", true, [100n], { valueOf: () => 100n }];
 
-test("a negative, missing or non-bigint trigger or window blocks the row under its own reason", () => {
+test("a negative, missing or non-bigint trigger or window blocks the row with its own named reason", () => {
   const cases: [Partial<RetentionCheck>, RetentionFault][] = [
     ...malformedNumbers.map((value): [Partial<RetentionCheck>, RetentionFault] => [{ record: triggered(value) }, "trigger-invalid"]),
     ...malformedNumbers.map((value): [Partial<RetentionCheck>, RetentionFault] => [{ rule: lasting(value) }, "duration-invalid"]),
@@ -93,6 +93,10 @@ test("a broken timestamp is named first, while a gap in the policy keeps the pol
     ["k-hold-not-boolean", { held: forced("false") }, "policy-unavailable"],
     ["l-obligation-unknown", { unresolved: undefined }, "policy-unavailable"],
     ["m-record-unreadable", { record: failing(triggered(100n), "trigger", "synthetic-host-detail") }, "policy-unavailable"],
+    // The review itself throws on these rules, which must not swallow the reason.
+    ["n-trigger-and-odd-rule", { record: triggered(-1n), rule: forced({ ...schedule, matrixVersion: 7 }) }, "trigger-invalid"],
+    ["o-window-and-odd-rule", { rule: forced({ ...schedule, matrixVersion: 7, duration: -1n }) }, "duration-invalid"],
+    ["p-odd-rule", { rule: forced({ ...schedule, matrixVersion: 7 }) }, "policy-unavailable"],
   ];
   const summary = summarize([profile("only", { retention: cases.map(([id, change]) => kept(id, change)) })]);
   assert.deepEqual(summary.blockers, cases.map(([id, , reason]) => ({ profile: "only", kind: "retention", id, reason })));
@@ -100,7 +104,7 @@ test("a broken timestamp is named first, while a gap in the policy keeps the pol
   assert.equal(text(summary).includes("synthetic-host-detail"), false);
 });
 
-test("a malformed summary clock refuses the call, and a malformed acceptance time refuses the row", () => {
+test("a malformed summary clock refuses the call, while a malformed acceptance time refuses only its row", () => {
   let asked = 0;
   const source: MatrixSource = (hook, scope) => { asked++; return permitAll(hook, scope); };
   for (const now of malformedNumbers)
@@ -177,7 +181,7 @@ test("every field of a check is read once, so a changing value is judged as it w
 
 // --- ids and lists ---
 
-test("a duplicate id anywhere refuses the call in every order, and no source is asked", () => {
+test("a duplicate id anywhere refuses the call in every order, with no source asked", () => {
   let asked = 0;
   const source: MatrixSource = (hook, scope) => { asked++; return permitAll(hook, scope); };
   // The twins disagree, so quietly keeping either one would depend on the order.
@@ -255,7 +259,7 @@ test("shuffled lists give one summary, with blockers in a fixed order", () => {
       now: 129n, probes: inner.map(index => probes[index]!),
       profiles: outer.map(index => profile(["a", "b", "c"][index]!, { acceptance: inner.map(place => checks[place]!), retention: [...turned] })),
     };
-    // The lists stay writable here, so an in-place sort would succeed and show up in this comparison.
+    // The lists stay writable here, so an in-place sort would succeed and show in this comparison.
     const before = text(input), lists = [input.probes, input.profiles, ...input.profiles.flatMap(entry => [entry.acceptance, entry.retention])];
     const members = lists.map(list => [...list]);
     const summary = summarizeComplianceRetentionMatrix(input);
@@ -270,7 +274,7 @@ test("shuffled lists give one summary, with blockers in a fixed order", () => {
 });
 
 test("a source that edits the caller's input while it is asked changes no row", () => {
-  // Whichever profile is asked first tries to repair or spoil the other one and to empty the probes.
+  // Whichever profile is asked first tries to repair or spoil the other one and empty the probes.
   for (const flipped of [false, true]) {
     const broken = { ...kept("record", { rule: undefined }) }, unsigned = { ...term("terms", { record: undefined }) };
     const probe = { ...admit("p1"), args: ["synthetic-listing", subject, at] } as PublicationProbe;
@@ -324,7 +328,7 @@ test("an unknown hook outcome is refused in fixed words, whatever the error's me
   assert.equal(text(summary).includes(detail), false);
 });
 
-test("a route that only looks like a known one refuses the call", () => {
+test("a route that only looks like a known route refuses the whole call", () => {
   let asked = 0;
   const source: MatrixSource = (hook, scope) => { asked++; return permitAll(hook, scope); };
   for (const route of [{ toString: () => "admit" }, ["admit"], Object("admit"), "admit ", "visible"])

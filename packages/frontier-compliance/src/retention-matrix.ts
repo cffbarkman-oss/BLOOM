@@ -138,7 +138,7 @@ function isFence(error: unknown): boolean {
   return error instanceof OwnerDecisionPending || error instanceof CompliancePendingError;
 }
 
-/** A caller entry with its id as read once, so the id that was validated is the id that is reported. */
+/** A caller entry and its id, read once: the id that was validated is the id that is reported. */
 interface Keyed<T> {
   readonly id: string;
   readonly entry: T;
@@ -209,19 +209,21 @@ function retentionFault(rule: RetentionCheck["rule"], { trigger }: RetentionChec
 }
 
 function retentionResult(check: RetentionCheck, now: bigint): { outcome: RetentionOutcome; fault: RetentionFault | null } {
+  let fault: RetentionFault = "policy-unavailable";
   try {
     const { rule: givenRule, record: givenRecord, held, unresolved } = check;
     const rule = givenRule ? copyRule(givenRule) : undefined;
     const record = copyRecord(givenRecord);
+    // Named before the review, which throws on a rule whose names are not text and would lose the reason.
+    fault = retentionFault(rule, record, now);
     const outcome = retentionReview(rule, record, now, held, unresolved);
     // Listed one by one, so an outcome added later blocks until someone decides what it means here.
     if (outcome === "held" || outcome === "not-due" || outcome === "disposal-review") return { outcome, fault: null };
-    return { outcome: "policy-unavailable", fault: retentionFault(rule, record, now) };
   } catch (error) {
     // A malformed record cannot be reviewed, which is the same as no applicable policy.
     if (isFence(error)) throw error;
-    return { outcome: "policy-unavailable", fault: "policy-unavailable" };
   }
+  return { outcome: "policy-unavailable", fault };
 }
 
 // Only a known denial reason is echoed; any other error text stays out of the summary.
@@ -230,7 +232,7 @@ function refusalReason(error: unknown): string {
     const message: unknown = error instanceof Error ? error.message : undefined;
     if (typeof message === "string" && Object.hasOwn(KNOWN_REFUSALS, message)) return message;
   } catch {
-    // A message that cannot even be read is not a known reason.
+    // A message that cannot be read is not a known reason.
   }
   return UNRECOGNIZED;
 }
@@ -289,7 +291,7 @@ function publicationRow(source: MatrixSource | undefined, probes: readonly Publi
  * Refuses outside the test profile, and while F14 is enabled, before reading any input.
  *
  * Order of work: the whole structure is validated, then every acceptance and retention check of every
- * profile is judged, and only then is a host source called. So a source that edits the caller's input
+ * profile is judged, and only then is any source called. So a source that edits the caller's input
  * cannot change a row, and rows do not depend on input order. The caller's lists are never written.
  */
 export function summarizeComplianceRetentionMatrix(input: ComplianceRetentionMatrixInput): ComplianceRetentionMatrix {
