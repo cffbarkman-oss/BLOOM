@@ -91,6 +91,15 @@ function quoteIdentity(fill: Fill): string {
 }
 
 /**
+ * True when two fills have different quote identities. Equal fields mean equal identities, so the usual case
+ * builds no identity strings. Unequal fields can still share one identity (absent and null, or native and 9).
+ */
+function hasOtherQuote(a: Fill, b: Fill): boolean {
+  if (a.quoteMint === b.quoteMint && a.quoteDecimals === b.quoteDecimals) return false;
+  return quoteIdentity(a) !== quoteIdentity(b);
+}
+
+/**
  * Numeric positions order observations before any provisional tie break. Occurrence ordinals
  * are authoritative only within a shared transaction and source (checked separately).
  */
@@ -162,7 +171,7 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
   }
   // One position has one unit. A result netted across quote assets would be a number in no unit,
   // so it is refused like an unknown denomination, not returned with a flag.
-  const mixed = relevant.find((fill) => quoteIdentity(fill) !== quoteIdentity(relevant[0]!));
+  const mixed = relevant.find((fill) => hasOtherQuote(fill, relevant[0]!));
   if (mixed !== undefined) {
     throw new PnlError("fill " + mixed.id + " has a different quote denomination from fill " + relevant[0]!.id
       + "; mixed quote denominations cannot be netted into one position");
@@ -185,6 +194,8 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
   });
 
   const lots: Lot[] = [];
+  // Index of the oldest lot still open. Every lot before it is spent and holds zero base and zero cost.
+  let firstOpen = 0;
   let realized = 0n;
   let oversold = false;
 
@@ -195,8 +206,8 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
     }
 
     let remaining = fill.baseSize;
-    while (remaining > 0n && lots.length > 0) {
-      const lot = lots[0]!;
+    while (remaining > 0n && firstOpen < lots.length) {
+      const lot = lots[firstOpen]!;
       const take = remaining < lot.baseSize ? remaining : lot.baseSize;
       // cost released pro rata; the last slice takes the remainder so no lamport is lost to floor
       const costReleased =
@@ -207,7 +218,7 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
       lot.baseSize -= take;
       lot.quoteCost -= costReleased;
       remaining -= take;
-      if (lot.baseSize === 0n) lots.shift();
+      if (lot.baseSize === 0n) firstOpen += 1;
     }
 
     // Round proceeds once per fill, not once per lot, and credit only the matched base units.
@@ -273,10 +284,22 @@ export function portfolio(
   prices: Record<string, { numerator: bigint; denominator: bigint }> = {},
 ): Portfolio {
   const mints = [...new Set(fills.filter((fill) => fill.wallet === wallet).map((fill) => fill.mint))].sort();
-  const positions = mints.map((mint) => computePosition(fills, wallet, mint));
+  const own = fills.filter((fill) => fill.wallet === wallet);
+  // Sorted by mint, the fills form one run per mint, in the same order as `mints`: < orders strings the way
+  // sort() does. The sort is stable, so a run keeps the input order, which decides the error a bad fill
+  // raises first. Only strings are ordered this way. If an untyped caller passes any other mint, each mint
+  // filters `own` instead, so no fill can be left out of its position.
+  const sortable = own.every((fill) => typeof fill.mint === "string");
+  const byMint = sortable ? own.slice().sort((a, b) => (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0)) : own;
+  let end = 0;
+  const positions = mints.map((mint) => {
+    if (!sortable) return computePosition(own, wallet, mint);
+    const start = end;
+    while (end < byMint.length && byMint[end]!.mint === mint) end += 1;
+    return computePosition(byMint.slice(start, end), wallet, mint);
+  });
   const first = fills.find((fill) => fill.wallet === wallet);
-  if (first !== undefined
-    && fills.some((fill) => fill.wallet === wallet && quoteIdentity(fill) !== quoteIdentity(first))) {
+  if (first !== undefined && own.some((fill) => hasOtherQuote(fill, first))) {
     throw new PnlError("portfolio for " + wallet + " spans more than one quote denomination;"
       + " its totals cannot be summed as one unit");
   }
