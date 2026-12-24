@@ -431,6 +431,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/oracle-diff-f3.mjs](../../scripts/oracle-diff-f3.mjs)
 - [scripts/oracle-diff-f4-lifecycle.mjs](../../scripts/oracle-diff-f4-lifecycle.mjs)
 - [scripts/oracle-diff-f4-scalar.mjs](../../scripts/oracle-diff-f4-scalar.mjs)
+- [scripts/oracle-diff-f4-scalar.synthetic.test.mjs](../../scripts/oracle-diff-f4-scalar.synthetic.test.mjs)
 - [scripts/oracle-diff-f4-trace.mjs](../../scripts/oracle-diff-f4-trace.mjs)
 - [scripts/oracle-diff-f4.mjs](../../scripts/oracle-diff-f4.mjs)
 - [scripts/oracle-diff-f5-history.mjs](../../scripts/oracle-diff-f5-history.mjs)
