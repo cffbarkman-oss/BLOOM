@@ -31,13 +31,13 @@ export function createSseFramer(deliver: (frame: SseFrame) => void, maxFrameLeng
     }
     const colon = text.indexOf(":");
     if (colon === 0) return;                          // comment
-    const name = colon === -1 ? text : text.slice(0, colon);
+    const field = colon === -1 ? text + ":" : text.slice(0, colon + 1);
     const raw = colon === -1 ? "" : text.slice(colon + 1);
     const value = raw.startsWith(" ") ? raw.slice(1) : raw;
-    if (name === "data") data = data === undefined ? value : data + "\n" + value;
-    else if (name === "event") event = value;
-    else if (name === "id" && !value.includes("\0")) { id = value; moved = true; }
-    else if (name === "retry" && /^[0-9]{1,9}$/.test(value)) retry = Number(value);
+    if (field === "data:") data = data === undefined ? value : data + "\n" + value;
+    else if (field === "event:") event = value;
+    else if (field === "id:" && !value.includes("\0")) { id = value; moved = true; }
+    else if (field === "retry:" && /^[0-9]{1,9}$/.test(value)) retry = Number(value);
   };
   return {
     push(text) {

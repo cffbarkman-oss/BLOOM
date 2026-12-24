@@ -1,8 +1,9 @@
 /** Browser client for the trade stream: one SSE connection, plus page reads only when trades were missed.
  *
  * There is no polling fallback: a refused stream ends as `refused`, and the UI offers a manual reload.
- * In memory it keeps one unfinished frame, at most HELD_LIMIT held trades, about as many ids, and the
- * pages of one catch-up. The trades themselves live in the caller's store.
+ * In memory it keeps one unfinished frame, at most HELD_LIMIT held trades, about as many ids, the pages
+ * of one catch-up, and the first page's ids until the stream is known to reach them. The trades
+ * themselves live in the caller's store.
  *
  * Known limits: a trade stored late at an older chain position stays missing until a full reload, and
  * a held older version of a trade can show briefly before its newer frame arrives. */
@@ -67,6 +68,11 @@ export function startTradeStream<T extends { readonly id: string }>(options: Tra
   let held: T[] | null = null;                        // arrived while a page was in flight
   let recent = noIds(), recentCount = 0;              // applied while a catch-up was owed
   let split = false;                                  // the stream dropped after live trades
+  // The first page can be ahead of a slow stream, with trades still to come below it. Its ids stay
+  // here until the stream reaches them, because a gap before that leaves a hole under the page.
+  let loose: Record<string, true> | undefined;
+  let streamed = false;                               // a live trade was applied, maybe below that page
+  let strict = false;                                 // a gap followed such a trade: `loose` joins nothing
 
   const say = (status: TradeFeedStatus): void => { if (!halt.signal.aborted) options.status(status); };
   const put = (trades: readonly T[]): void => {
@@ -81,6 +87,7 @@ export function startTradeStream<T extends { readonly id: string }>(options: Tra
   /** Trades are missing from here on. */
   const miss = (): void => {
     due = true;
+    if (streamed || (held !== null && held.length > 0)) strict = true;
     if (based || !hasLive()) return;
     // Live trades came before the first page did. They are now the range below the gap.
     based = true;
@@ -97,6 +104,8 @@ export function startTradeStream<T extends { readonly id: string }>(options: Tra
     if ((due || reading) && recentCount <= HELD_LIMIT) {
       for (const { id } of trades) { recent[id] = true; recentCount += 1; }
     }
+    if (trades.length > 0) streamed = true;
+    if (!due && trades.some(({ id }) => loose?.[id] === true)) loose = undefined;
     put(trades);
   };
 
@@ -104,6 +113,7 @@ export function startTradeStream<T extends { readonly id: string }>(options: Tra
   const readPages = async (): Promise<number | null> => {
     const found: T[] = [];
     const first = !based;                             // the first load has nothing to join
+    const barred = strict ? loose : undefined;        // a gap during this read is for the next one
     split = false;
     let cursor: string | undefined, joined = false;
     for (let n = 0; n < (first ? 1 : PAGE_LIMIT) && !joined; n += 1) {
@@ -114,12 +124,17 @@ export function startTradeStream<T extends { readonly id: string }>(options: Tra
       cursor = page.nextCursor;
       // A row from after the gap proves nothing about it.
       joined = cursor === undefined || (recentCount <= HELD_LIMIT
-        && page.items.some(({ id }) => recent[id] !== true && options.holds(id)));
+        && page.items.some(({ id }) => recent[id] !== true && barred?.[id] !== true && options.holds(id)));
     }
     // The stream broke during the first load, after live trades. The page may end above them, with
     // the missed trades in between, so it is dropped and read again.
     if (first && (based || split)) return 0;
     if (!first && !joined) incomplete = true;
+    if (first) loose = noIds();
+    // Settled: joined below the first page, the whole history, already incomplete, or the stream is in it.
+    if (barred !== undefined || cursor === undefined || (!first && !joined)
+      || found.some(({ id }) => recent[id] === true)) loose = undefined;
+    else if (loose !== undefined) for (const { id } of found) loose[id] = true;
     put(found);
     based = true;
     return null;

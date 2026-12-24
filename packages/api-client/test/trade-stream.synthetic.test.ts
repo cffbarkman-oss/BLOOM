@@ -516,6 +516,79 @@ test("a first page that finishes while disconnected is read again if live trades
   assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
 });
 
+test("a gap before a slow stream reaches the first page does not hide the hole below it", async (t) => {
+  const { at, page } = history(1_001, 100);
+  const feed = await start(t, { page });
+  await feed.link().send(hello + trade(1_001));
+  at.newest = 1_200;
+  await feed.clock.advance(0);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+  assert.equal(feed.store.has("t1100"), false, "the stream still has to bring it");
+  at.newest = 1_201;
+  await feed.link().send(trade(1_002) + `event: gap\nid: 1200\ndata: {}\n\n` + trade(1_201));
+  await feed.clock.advance(0);
+  assert.deepEqual(feed.reads.slice(1).map(({ cursor }) => cursor), [undefined, "1101"]);
+  assert.deepEqual(names(range(1_201, 1_001)).filter((id) => !feed.store.has(id)), []);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+});
+
+test("a resync before a slow stream reaches the first page does not hide the hole either", async (t) => {
+  const { at, page } = history(1_001, 100);
+  const feed = await start(t, { page });
+  await feed.link().send(hello + trade(1_001));
+  at.newest = 1_500;
+  await feed.clock.advance(0);
+  await feed.link().drop();
+  await feed.clock.advance(0);
+  assert.equal(feed.link().lastEventId, "1001");
+  await feed.link().send(hello + `event: resync\nid: 1500\ndata: {}\n\n`);
+  await feed.clock.advance(0);
+  assert.equal(feed.reads.length, 1 + 3);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: true });
+});
+
+test("two gaps below the first page do not hide the hole between them", async (t) => {
+  const { at, page } = history(1_200, 100);
+  const feed = await start(t, { page });
+  await feed.link().send(hello);
+  await feed.clock.advance(0);
+  // Nothing was streamed yet, so the first gap may join the first page itself.
+  await feed.link().send(`event: gap\nid: 1050\ndata: {}\n\n`);
+  await feed.clock.advance(0);
+  assert.equal(feed.reads.length, 2);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+  at.newest = 1_201;
+  await feed.link().send(trade(1_051) + `event: gap\nid: 1200\ndata: {}\n\n` + trade(1_201));
+  await feed.clock.advance(0);
+  assert.deepEqual(names(range(1_201, 1_051)).filter((id) => !feed.store.has(id)), []);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+});
+
+test("a gap joins the first page when no live trade can be below it", async (t) => {
+  const during = await start(t);
+  await during.link().send(hello);
+  await during.clock.advance(0);
+  await during.link().send(gap);
+  await during.reads[0]!.reply({ items: range(500, 401), nextCursor: "400" });
+  await during.clock.advance(0);
+  await during.reads[1]!.reply({ items: range(510, 411), nextCursor: "410" });
+  assert.equal(during.reads.length, 2);
+  assert.deepEqual(during.last(), { kind: "live", incomplete: false });
+});
+
+test("a gap joins the first page after the stream reached it", async (t) => {
+  const { at, page } = history(100, 50);
+  const feed = await start(t, { page });
+  await feed.link().send(hello + trade(49));
+  await feed.clock.advance(0);
+  await feed.link().send(trade(50) + trade(51));
+  at.newest = 110;
+  await feed.link().send(gap);
+  await feed.clock.advance(0);
+  assert.equal(feed.reads.length, 2);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+});
+
 test("more live trades than the hold limit are dropped once and read again", async (t) => {
   const feed = await live(t, 100);
   await feed.link().send(gap);
@@ -733,16 +806,18 @@ function seeded(seed: number): () => number {
   };
 }
 
-test("live without incomplete never hides a hole, over 60 seeded histories", async (t) => {
+test("live without incomplete never hides a hole, over 120 seeded histories", async (t) => {
   let complete = 0, incomplete = 0;
-  for (let seed = 1; seed <= 60; seed += 1) {
-    await t.test(`seed ${seed}`, async (inner) => {
+  for (let seed = 1; seed <= 120; seed += 1) {
+    const slow = seed % 2 === 0;                      // the server queues frames, so pages run ahead
+    await t.test(`seed ${seed}${slow ? ", slow stream" : ""}`, async (inner) => {
       const random = seeded(seed), pick = (n: number): number => Math.floor(random() * n);
-      const { at, page } = history(40, 10);
+      const { at, page } = history(40, slow ? 25 : 10);
       const feed = await start(inner, { random });
       let answered = 0, connected = 0;
       /** The newest trade the server has told the client about. */
       let told = 0;
+      let queued: { readonly text: string; readonly upTo: number }[] = [];
       const check = (): void => {
         const status = feed.last();
         if (status?.kind !== "live") return;
@@ -753,6 +828,16 @@ test("live without incomplete never hides a hole, over 60 seeded histories", asy
         assert.deepEqual(missing, [], `trades missing below ${told}`);
         complete += 1;
       };
+      const push = (text: string): void => { queued.push({ text, upTo: at.newest }); };
+      const deliver = async (count: number): Promise<void> => {
+        for (const { text, upTo } of queued.splice(0, count)) {
+          // Frames queued for a connection that ended are lost with it.
+          if (feed.link().signal.aborted || feed.links.length !== connected) return;
+          told = upTo;
+          await feed.link().send(text);
+          check();
+        }
+      };
       const greet = async (): Promise<void> => {
         if (feed.links.length === connected) return;
         connected = feed.links.length;
@@ -761,8 +846,9 @@ test("live without incomplete never hides a hole, over 60 seeded histories", asy
         if (from === undefined) text += beat(at.newest);
         else if (at.newest - Number(from) > 8) text += `event: resync\nid: ${at.newest}\ndata: {}\n\n`;
         else for (let n = Number(from) + 1; n <= at.newest; n += 1) text += trade(n);
-        told = at.newest;
-        await feed.link().send(text);
+        queued = [];
+        push(text);
+        await deliver(1);
       };
       const answer = async (good: boolean): Promise<void> => {
         const read = feed.reads[answered];
@@ -774,23 +860,28 @@ test("live without incomplete never hides a hole, over 60 seeded histories", asy
         else if (kind === 5) await read.reply({ items: [], stale: true });
         else await read.reply(page(read.cursor));
       };
-      for (let step = 0; step < 60; step += 1) {
+      // Few steps while slow: an early honest `incomplete` would mask a later hole.
+      for (let step = 0; step < (slow ? 20 : 60); step += 1) {
         await greet();
         const open = feed.link().signal.aborted ? undefined : feed.link();
         const act = open === undefined ? 6 + pick(4) : pick(10);
-        if (open !== undefined && act <= 3) {
-          at.newest += 1; told = at.newest;
-          await open.send(act === 3 ? `event: trade\nid: ${at.newest}\ndata: {\n\n` : trade(at.newest));
-        } else if (open !== undefined && act === 4) {
-          at.newest += 1 + pick(30); told = at.newest;
-          await open.send(`event: gap\nid: ${at.newest}\ndata: {}\n\n`);
+        if (act <= 3) {
+          for (let n = slow ? 1 + pick(16) : 1; n > 0; n -= 1) {
+            at.newest += 1;
+            push(act === 3 ? `event: trade\nid: ${at.newest}\ndata: {\n\n` : trade(at.newest));
+          }
+        } else if (act === 4) {
+          at.newest += 1 + pick(slow ? 15 : 30);
+          push(`event: gap\nid: ${at.newest}\ndata: {}\n\n`);
         } else if (open !== undefined && act === 5) { at.newest += pick(12); await open.drop(); }
         else if (act <= 7) await answer(false);
         else await feed.clock.advance(pick(12_000));
+        await deliver(slow ? pick(3) : queued.length);
         check();
       }
-      for (let n = 0; n < 60 && feed.last()?.kind !== "live"; n += 1) {
+      for (let n = 0; n < 60 && (feed.last()?.kind !== "live" || queued.length > 0); n += 1) {
         await greet();
+        await deliver(queued.length);
         await answer(true);
         await feed.clock.advance(1_000);
       }
@@ -798,5 +889,5 @@ test("live without incomplete never hides a hole, over 60 seeded histories", asy
       check();
     });
   }
-  assert.ok(complete > 40 && incomplete > 40, `both outcomes were reached: ${complete} and ${incomplete}`);
+  assert.ok(complete > 80 && incomplete > 80, `both outcomes were reached: ${complete} and ${incomplete}`);
 });
