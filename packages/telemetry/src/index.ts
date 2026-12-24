@@ -9,6 +9,7 @@
 export * from "./spans.js";
 export * from "./percentiles.js";
 export * from "./histogram.js";
+export * from "./operation-latency.js";
 export * from "./logger.js";
 export * from "./observability.js";
 export * from "./product-events.js";
