@@ -146,8 +146,10 @@ export function spreadDelivery(signal: SpreadSignalLike, context: SpreadAlertCon
 
 export interface SpreadDispatch {
   attempted: boolean;
+  /** One result per adapter that was tried, then one per requested channel that no adapter serves. */
   results: DeliveryResult[];
   sent: number;
+  /** Refused or thrown sends, plus requested channels that no adapter serves. */
   failed: number;
 }
 
@@ -161,6 +163,9 @@ export async function deliverSpread(
   if (delivery === null) return { attempted: false, results: [], sent: 0, failed: 0 };
   const wanted = adapters.filter((channel) => delivery.channels.includes(channel.channel));
   if (wanted.length === 0) throw new Error(translate("alert.delivery.no-matching-channel", {}, locale));
+  // Worked out before any send, because adapters are handed the requested list and could change it.
+  const missing = delivery.channels.filter((requested, index, all) =>
+    all.indexOf(requested) === index && !wanted.some((channel) => channel.channel === requested));
   const results: DeliveryResult[] = [];
   for (const channel of wanted) {
     try {
@@ -168,6 +173,9 @@ export async function deliverSpread(
     } catch (error) {
       results.push({ channel: channel.channel, ok: false, error: error instanceof Error ? error.message : String(error) });
     }
+  }
+  for (const requested of missing) {
+    results.push({ channel: requested, ok: false, error: translate("alert.delivery.channel-missing", {}, locale) });
   }
   const sent = results.filter((result) => result.ok).length;
   return { attempted: true, results, sent, failed: results.length - sent };
