@@ -1,29 +1,54 @@
 // Offline composition root for the public wave-2 @bark/ledger harness.
+import { pathToFileURL } from "node:url";
 import { runLedgerProperties } from "@bark/ledger/harness";
-import { openSimulation } from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 import * as fx from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 
 const classes = ["user-funds","restricted-programme-funds","beneficiary-liabilities","bark-operating-money"];
-function open(scenario) {
-  const cases = scenario.assets.map(fact => {
+const units = value => typeof value === "bigint" && value >= 0n;
+const positiveFraction = value => units(value?.numerator) && value.numerator > 0n &&
+  units(value.denominator) && value.denominator > 0n;
+
+/** @param {import("@bark/ledger/harness").LedgerScenario} scenario */
+export function openSyntheticSession(scenario) {
+  const { synthetic, size, assets, claim } = structuredClone(scenario) ?? {};
+  // Both sizes exercise two distinct assets in either order.
+  if (synthetic !== true || (size !== "small" && size !== "large") ||
+      !Array.isArray(assets) || assets.length !== 2 || assets[0]?.assetId === assets[1]?.assetId ||
+      typeof claim?.key !== "string" || !claim.key.trim() ||
+      !units(claim.amount) || claim.amount === 0n || !assets.some(fact => fact?.assetId === claim.assetId)) {
+    throw new TypeError("invalid synthetic ledger scenario");
+  }
+  // Each asset needs one lot. Reject missing fractions before fixture defaults apply.
+  const cases = Array.from(assets, fact => {
+    if (typeof fact?.assetId !== "string" || !fact.assetId.trim() ||
+        !positiveFraction(fact.accrued) || !positiveFraction(fact.creatorShare) ||
+        !units(fact.serviceFee) || !units(fact.restrictedFee)) {
+      throw new TypeError("invalid synthetic ledger asset");
+    }
     const asset = {...fx.asset,assetId:fact.assetId};
-    const session = openSimulation({...fx.policy(),asset},()=>1n);
+    const session = fx.openSimulation({...fx.policy(),asset},()=>1n);
     return {fact,asset,session};
   });
+  let accrued = false;
   return {apply(event) {
+    const { kind, claim: requested } = event ?? {};
+    if (kind !== "accrue" && (kind !== "claim" || !accrued || requested?.key !== claim.key ||
+        requested.assetId !== claim.assetId || requested.amount !== claim.amount)) {
+      throw new TypeError("unexpected synthetic ledger event");
+    }
     const observation = {groups:[],balances:[],entitlements:[],splits:[],payments:[]};
     for (const {fact,asset,session} of cases) {
       const assetId = asset.assetId;
-      if (event.kind === "accrue") {
+      if (kind === "accrue") {
         // The harness accrues exact (often fractional) creator rights with no trade notional or rate:
         // they are non-trade earnings, so they book through F5's separate exact path (rev12-w-010).
         session.accrueNonTradeEarning({...fx.nonTradeEarning(fact.accrued.numerator,fact.accrued.denominator),asset});
         // The scenario explicitly funds the whole claim. Other fractional rights remain outstanding.
-        const cash = assetId === scenario.claim.assetId ? scenario.claim.amount : 0n;
+        const cash = assetId === claim.assetId ? claim.amount : 0n;
         session.collect({...fx.collection(cash),asset,operating:fact.serviceFee,restricted:fact.restrictedFee,
           grossDebit:cash+fact.serviceFee+fact.restrictedFee});
-      } else if (assetId === event.claim.assetId) {
-        const r = {...fx.claim(event.claim.amount),assetOwed:asset,idempotencyKey:event.claim.key};
+      } else if (assetId === claim.assetId) {
+        const r = {...fx.claim(claim.amount),assetOwed:asset,idempotencyKey:claim.key};
         session.reserve(r,{...fx.price,asset},fx.grant(r));
         session.settle({...fx.delivery(r.amount),asset,claimKey:r.idempotencyKey});
       }
@@ -42,7 +67,23 @@ function open(scenario) {
       observation.payments.push(...state.receipts.map(r=>({claimKey:r.claimKey,assetId:r.asset.assetId,
         amount:r.spendableCredit,effectId:r.effectId})));
     }
+    accrued = true;
     return observation;
   }};
 }
-for (const seed of [13,29,20261203,104729,2147483647]) runLedgerProperties({open},seed);
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.length !== 2) throw new TypeError("synthetic ledger properties take no arguments");
+  const runs = [13, 29, 20261203, 104729, 2147483647].map(seed => {
+    const counts = { seed, small: 0, large: 0 };
+    runLedgerProperties({
+      open(scenario) {
+        const session = openSyntheticSession(scenario);
+        counts[scenario.size]++;
+        return session;
+      },
+    }, seed);
+    return counts;
+  });
+  console.log(JSON.stringify({ synthetic: true, runs }));
+}
