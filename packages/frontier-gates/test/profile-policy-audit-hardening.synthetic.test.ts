@@ -137,10 +137,18 @@ test("a polluted prototype supplies no evidence", () => {
   const cluster = { target: "localnet", genesisHash: PIN };
   const pinned = polluted(Object.prototype, "localGenesis", PIN, () => summarize({ profile: "localnet", cluster }));
   assert.deepEqual(pinned.cluster, { target: "localnet", verdict: "refused", reason: "genesis-mismatch" });
+  // An inherited name is no flag. It enables and disables nothing, and an own value decides alone.
+  for (const value of ["test", "off", "mainnet"]) {
+    const run = (flags: Json) => polluted(Object.prototype, "F06", value, () => summarize({ profile: "test", flags }));
+    assert.deepEqual([run({}).flags, run({}).root.verdict], [[], "loads"]);
+    assert.deepEqual(run({ F06: "off" }).flags, [{ item: "F06", verdict: "disabled", reason: null }]);
+    assert.deepEqual(run({ F06: "devnet" }).flags, [{ item: "F06", verdict: "refused", reason: "invalid-value" }]);
+    assert.deepEqual(run({ F06: "test" }).flags, [{ item: "F06", verdict: "enabled", reason: null }]);
+  }
   // A hole in a register reads its row from Array.prototype.
   const sparse = { ...synthetic(), decisions: new Array(1) };
   assert.deepEqual(polluted(Array.prototype, "0", synthetic().decisions[0], () => store(sparse)), refused("registers-malformed"));
-  assert.ok([...Object.keys(synthetic().decisions[0]), "decision", "nodeTestWorker", "profile", "localGenesis"]
+  assert.ok([...Object.keys(synthetic().decisions[0]), "decision", "nodeTestWorker", "profile", "localGenesis", "F06"]
     .every(key => !(key in {})) && !("0" in []));
 });
 
@@ -206,6 +214,7 @@ test("each malformed field of a register row has its own refusal", () => {
     ["ownerAnswers", "qid", blank, "owner-answer-missing", "Q08"],
     ["ownerAnswers", "status", [...blank, "Answered", "unanswered"], "owner-answer-unrecorded", "Q08"],
     ["ownerAnswers", "source", [...blank, "charlie via t3"], "owner-answer-unrecorded", "Q08"],
+    // A truthy date passes here as in decisions.ts, which an older test pins for both gates.
     ["ownerAnswers", "date", [undefined, null, "", 0, false], "owner-answer-unrecorded", "Q08"],
   ];
   for (const [name, field, values, reason, question] of cases) {
@@ -260,7 +269,9 @@ test("a malformed flag map is refused and blocks the root import", () => {
   for (const flags of [undefined, {}, Object.create(null)]) {
     assert.deepEqual([summarize({ profile: "test", flags }).admitted, summarize({ profile: "test", flags }).flags], [true, []]);
   }
-  // A hidden entry counts, and a value that cannot be read is not "off".
+  // An own undefined is listed as off. A hidden entry counts. A value that cannot be read is not "off".
+  assert.deepEqual(summarize({ profile: "test", flags: { F06: undefined } }).flags,
+    [{ item: "F06", verdict: "disabled", reason: null }]);
   const hidden = Object.defineProperty({}, "F06", { value: "test", enumerable: false });
   assert.deepEqual(summarize({ profile: "test", flags: hidden }).flags, [{ item: "F06", verdict: "enabled", reason: null }]);
   assert.deepEqual(summarize({ profile: "test", flags: throwing("F06") }).flags,

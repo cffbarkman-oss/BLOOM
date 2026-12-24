@@ -6,7 +6,8 @@ import { parseProfile, type Profile } from "./profile.js";
 // index.ts. It reads no environment, file or network. The caller passes the raw profile, the flag
 // map, the observed genesis hash and the parsed registers. It never admits what a gate would refuse.
 // It does not throw and changes no input: caller data is read by own key, and lists and rows are copied first.
-// A malformed, inherited or unreadable value ends in an explicit refusal.
+// A malformed or unreadable value ends in an explicit refusal. So does an inherited section, request field
+// or register field. The flag map differs: only its own entries are flags, and an inherited one is ignored.
 // The parity tests compare it with the real gates under the loaded profile.
 // Loading this module still needs a profile, like every module that imports ./profile.js.
 
@@ -60,13 +61,13 @@ export interface GateRegisters {
   /** The `decisions` array of docs/frontier/owner/decisions.json. */
   readonly ownerAnswers: unknown;
 }
-/** Only own properties count. A section left undefined is not requested; any other malformed section is refused. */
+/** A section left undefined is not requested. An inherited or otherwise malformed section is refused. */
 export interface GateProfilePolicyInput {
   /** The raw profile, as BARK_FRONTIER_PROFILE would carry it; undefined means unset. */
   readonly profile: unknown;
   /** Only `true` lets an unset profile stand in as `test`, exactly as in parseProfile. */
   readonly nodeTestWorker?: boolean;
-  /** Flag values by item name, as each BARK_FRONTIER_Fnn variable would carry its own. */
+  /** Flag values by item name, as each BARK_FRONTIER_Fnn variable would carry its own. Only own entries are flags. */
   readonly flags?: Readonly<Record<string, unknown>>;
   readonly cluster?: GateClusterRequest;
   /** Owner questions the caller's path passes to requireDecision. */
@@ -265,7 +266,7 @@ function decisionRecordReason(record: Row): GateAssumptionReason | null {
   return complete ? null : "decision-record-incomplete";
 }
 
-// decisions.ts `recorded`.
+// decisions.ts `recorded`, which takes any truthy date. An existing test pins that for both gates.
 function ownerAnswerRecorded(answer: Row): boolean {
   if (answer.status === "answered") return answer.source === OWNER_SOURCE && !!answer.date;
   return answer.status === "unanswered" && filled(answer.note);
