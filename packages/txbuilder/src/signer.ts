@@ -13,6 +13,13 @@ import { createPrivateKey, createPublicKey, sign as cryptoSign, verify as crypto
 
 const PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
 
+/**
+ * In bytes: the largest legacy or v0 transaction the network accepts, signatures included. It is the
+ * 1,280-byte IPv6 minimum MTU less 48 bytes of packet headers. The v1 layout has a larger limit of
+ * its own, but this module refuses v1 before it compares any size.
+ */
+const WIRE_LIMIT_BYTES = 1232;
+
 export interface LocalKeypair {
   publicKey: Uint8Array;
   sign(message: Uint8Array): Uint8Array;
@@ -106,6 +113,9 @@ function messageSigners(message: Uint8Array): { required: number; keysAt: number
  * the message. The slots are walked by index, so an empty slot (a hole in a sparse array, or
  * `undefined`) is refused like a wrong signature. A missing, extra, reordered or foreign signature
  * is refused here rather than producing a transaction that fails on chain or signs for someone else.
+ *
+ * A transaction above the 1,232-byte wire limit is refused by its size, once the signature count is
+ * known to be right and before any signature is verified, because the network would drop it.
  */
 export function assembleTransaction(message: Uint8Array, signatures: Uint8Array[], required: number): Uint8Array {
   if (message.length === 0) {
@@ -117,6 +127,10 @@ export function assembleTransaction(message: Uint8Array, signatures: Uint8Array[
   }
   if (signers.required !== required) {
     throw new Error("the message header requires " + signers.required + " signatures, not " + required);
+  }
+  const wireBytes = 1 + required * 64 + message.length;
+  if (wireBytes > WIRE_LIMIT_BYTES) {
+    throw new Error("the transaction is " + wireBytes + " bytes, above the " + WIRE_LIMIT_BYTES + "-byte wire limit");
   }
   const parts: number[] = [required];
   for (let index = 0; index < required; index += 1) {
