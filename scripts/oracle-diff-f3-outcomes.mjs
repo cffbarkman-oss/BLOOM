@@ -4,11 +4,11 @@
 import { outcome } from "../packages/frontier-fees/dist/src/outcome.js";
 
 const unsupported = "unsupported: no implementation projection";
-const compareCell = (a, b) => {
-  const x = JSON.stringify([a.party, a.asset, a.bearer ?? null]);
-  const y = JSON.stringify([b.party, b.asset, b.bearer ?? null]);
-  return x < y ? -1 : x > y ? 1 : 0;
-};
+// Evidence must be explicit data. Never consult prototypes or invoke getters.
+const ownValue = (row, key) => row == null ? undefined : Object.getOwnPropertyDescriptor(row, key)?.value;
+const compare = (x, y) => x < y ? -1 : x > y ? 1 : 0;
+const cellKey = row => JSON.stringify([row.party, row.asset, row.bearer ?? null]);
+const compareCell = (a, b) => compare(cellKey(a), cellKey(b));
 const resource = (party, asset) => JSON.stringify([party, asset]);
 function cell(line) {
   const [party, asset] = JSON.parse(line.resource);
@@ -42,7 +42,8 @@ function branchProjection(branch) {
       minimum: r.minimum,
     })),
   });
-  if (result.synthetic !== true || result.profile !== "test" || result.feeSheetStatus !== "provisional") {
+  if (ownValue(result, "synthetic") !== true || ownValue(result, "profile") !== "test" ||
+      ownValue(result, "feeSheetStatus") !== "provisional") {
     throw new Error("unexpected non-synthetic outcome result");
   }
   return {
@@ -51,7 +52,8 @@ function branchProjection(branch) {
     id: branch.id, kind: branch.kind,
     debit: result.gross.map(cell).sort(compareCell),
     principal: unsupported,
-    receipts: result.receipts.map(r => {
+    // Each destination already encodes the unique [recipient, asset] pair.
+    receipts: result.receipts.toSorted((a, b) => compare(a.destination, b.destination)).map(r => {
       const [recipient, asset] = JSON.parse(r.destination);
       return { recipient, asset, gross: r.gross, withheld: r.withholding, net: r.net };
     }),
@@ -66,8 +68,8 @@ function branchProjection(branch) {
 }
 
 export function evaluateImplementationOutcome(input) {
-  if (input.synthetic !== true ||
-      (process.env.BARK_FRONTIER_PROFILE !== undefined && process.env.BARK_FRONTIER_PROFILE !== "test")) {
+  const profile = process.env.BARK_FRONTIER_PROFILE;
+  if ((profile !== undefined && profile !== "test") || ownValue(input, "synthetic") !== true) {
     throw new Error("F3 outcome differential accepts synthetic test profile only");
   }
   if (input.branches.some(b => b.receipts.some(r => r.withheld.length > 1))) {
