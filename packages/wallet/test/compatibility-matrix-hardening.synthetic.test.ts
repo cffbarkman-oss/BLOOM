@@ -217,9 +217,14 @@ test("a polluted prototype supplies no descriptor, element, column or stored cho
     assert.deepEqual(matrix.preference, { outcome: "malformed", candidates: [] });
     assert.deepEqual(matrix.ranking, [0, 1]);
   });
-  withPolluted(Object.prototype, "address", ADDRESS, () => {
-    assert.equal(summarize([whole, impostor], { preferred: { name: "Zeta" } }).preference.outcome, "malformed");
-  });
+  // Half a stored choice stays malformed, even when the prototype holds the other half.
+  for (const [field, value, half] of [["address", ADDRESS, { name: "Zeta" }], ["name", "Zeta", { address: ADDRESS }]] as const) {
+    withPolluted(Object.prototype, field, value, () => {
+      const matrix = summarize([whole, impostor], { preferred: half });
+      assert.deepEqual(matrix.preference, { outcome: "malformed", candidates: [] });
+      assert.deepEqual(matrix.ranking, [0, 1]);
+    });
+  }
 });
 
 test("an unreadable wallet list is refused rather than read as empty", () => {
@@ -328,6 +333,24 @@ test("a hole or inherited field in the column list keeps its refused column", ()
     assert.deepEqual(refused.featureSets, [{ column: 0, id, status: "refused", faults: [fault], features: [] }]);
     assert.deepEqual(refused.choices, []);
   }
+});
+
+test("a column list over the limit is refused without being walked", () => {
+  assert.equal(MATRIX_LIST_LIMIT, 1_000);
+  for (const length of [MATRIX_LIST_LIMIT + 1, 2 ** 32, Number.MAX_SAFE_INTEGER]) {
+    const columns = lyingList([], length, TRADE);
+    const matrix = summarize([wallet()], { featureSets: columns.list });
+    assert.deepEqual(matrix.refusals, ["feature-sets-malformed"]);
+    assert.deepEqual(matrix.featureSets, []);
+    assert.deepEqual(matrix.choices, []);
+    assert.equal(columns.reads(), 0);
+  }
+  // Exactly at the limit, every column is still evaluated.
+  const full = Array.from({ length: MATRIX_LIST_LIMIT }, (_, id) => ({ id: "set-" + id, features: ["standard:connect"] }));
+  const matrix = summarize([wallet()], { featureSets: full });
+  assert.equal(matrix.rows[0]?.cells.length, MATRIX_LIST_LIMIT);
+  assert.deepEqual(matrix.refusals, []);
+  assert.deepEqual(matrix.choices, [0]);
 });
 
 test("a list inside a descriptor is measured before it is walked", () => {

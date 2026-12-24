@@ -54,7 +54,7 @@ export const DEFAULT_FEATURE_SETS: readonly WalletFeatureSet[] = Object.freeze([
 ]);
 
 /**
- * The most entries read from one list inside a descriptor or feature set. A proxy can report any
+ * The most entries read from any one list except the wallet list itself. A proxy can report any
  * length, even Infinity, so it is checked before the list is walked.
  */
 export const MATRIX_LIST_LIMIT = 1_000;
@@ -132,7 +132,7 @@ export type ChoiceRefusal =
   | "wallet-list-malformed"
   /** The options are not a readable object, so no column and no stored choice is known. */
   | "options-malformed"
-  /** The featureSets option is not a readable list of its own, so no column is known. */
+  /** The featureSets option is not a readable list of its own within the limit, so no column is known. */
   | "feature-sets-malformed"
   | "feature-set-refused"
   | "chain-not-named"
@@ -230,7 +230,9 @@ export function summarizeWalletCompatibilityMatrix(
     ? "not-named"
     : MATRIX_CHAINS.includes(target) ? "in-scope" : "outside-scope";
 
-  const walletCount = outerCount(wallets);
+  // No limit here: with one, a page full of hostile wallets could remove every honest choice.
+  // The caller builds this list, so its length is trusted.
+  const walletCount = outerCount(wallets, Number.MAX_SAFE_INTEGER);
   const given = copyOptions(options);
   const featureSets = given.featureSets ?? [];
   const shared: ChoiceRefusal[] = [];
@@ -360,13 +362,10 @@ function listCount(list: readonly unknown[], limit: number): number | null {
   return Number.isSafeInteger(count) && count >= 0 && count <= limit ? count : null;
 }
 
-/**
- * The length of a list that the caller passes, or null when it cannot be read. There is no limit
- * here: with one, a page full of hostile wallets could remove every honest choice.
- */
-function outerCount(value: unknown): number | null {
+/** The length of a list that the caller passes, or null when it is unreadable or over the limit. */
+function outerCount(value: unknown, limit: number): number | null {
   try {
-    return Array.isArray(value) ? listCount(value, Number.MAX_SAFE_INTEGER) : null;
+    return Array.isArray(value) ? listCount(value, limit) : null;
   } catch {
     return null;
   }
@@ -465,10 +464,10 @@ function copyPreference(option: Option): CopiedPreference {
   }
 }
 
-/** Describes every column, or gives null when the option is not a readable list. */
+/** Describes every column, or gives null when the option is not a readable list within the limit. */
 function describeFeatureSets(option: Option): MatrixFeatureSet[] | null {
   const sets: unknown = option.given ? option.value : DEFAULT_FEATURE_SETS;
-  const count = outerCount(sets);
+  const count = outerCount(sets, MATRIX_LIST_LIMIT);
   if (count === null) return null;
   // Counted for the same reason as the wallets: a skipped hole would silently drop a column.
   const described: MatrixFeatureSet[] = [];
