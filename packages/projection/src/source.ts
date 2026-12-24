@@ -61,16 +61,23 @@ export class FixtureProjectIdError extends Error {
   }
 }
 
+/** Ids the discovery cursor codec always returns unchanged; assertDiscoveryProjectId says why. */
+const PLAIN_PROJECT_ID = /^[A-Za-z0-9._:-]{1,128}$/;
+
 function assertDiscoveryProjectId(value: unknown): asserts value is ProjectId {
   if (typeof value !== "string") throw new FixtureProjectIdError("invalid-project-id");
+  // This is exact, not an approximate limit. Each of these characters is one byte in UTF-8 and is
+  // never escaped in JSON text. Even 128 of them under the longest scope make a cursor of 212
+  // characters, far below MAX_CURSOR_LENGTH, so every check below would pass.
+  if (PLAIN_PROJECT_ID.test(value)) return;
   // A UTF-16 code unit needs at least one byte even before JSON and base64url
   // encoding. Refuse oversized strings before allocating encoding buffers.
   if (value.length > MAX_CURSOR_LENGTH) throw new FixtureProjectIdError("unrepresentable-project-id");
   if (!text(value) || Buffer.from(value, "utf8").toString("utf8") !== value) {
     throw new FixtureProjectIdError("invalid-project-id");
   }
-  // Use the cursor codec itself, including version/scope and escaping overhead,
-  // rather than an approximate character limit that can disagree with the wire.
+  // Any other id goes through the cursor codec itself, including version/scope and escaping
+  // overhead, rather than an approximate character limit that can disagree with the wire.
   for (const scope of [undefined, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, R1_DISCOVERY_CURSOR_SCOPE]) {
     try {
       if (decodeCursor(encodeCursor(value, scope), scope) !== value) {

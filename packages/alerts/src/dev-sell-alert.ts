@@ -31,6 +31,9 @@ import { isSolanaAddress } from "./telegram-commands.js";
 
 const BPS = 10_000n;
 
+/** 9999-12-31T23:59:59Z in Unix seconds. A present-day time in milliseconds is already far past it. */
+const MAX_TRADE_TIME = 253_402_300_799;
+
 /** Retained trades per watched wallet and rule. Older trades leave the window anyway. */
 export const DEFAULT_DEV_SELL_HISTORY = 1_000;
 
@@ -60,7 +63,7 @@ export interface DevSellTrade {
   amount: bigint | null;
   /** The wallet's token balance in base units after this trade; null when not observed. */
   balanceAfter: bigint | null;
-  /** Unix seconds, matching the alerts package convention. */
+  /** Unix seconds, matching the alerts package convention. Refused past the year 9999. */
   at: number;
   /** Where the trade came from, carried into the evidence. Nonempty. */
   source: string;
@@ -182,6 +185,7 @@ function checkTrade(trade: DevSellTrade, key: string): void {
   if (typeof trade.wallet !== "string" || trade.wallet.trim().length === 0) throw new TypeError("trade wallet must be nonempty");
   if (trade.side !== "buy" && trade.side !== "sell") throw new TypeError("trade side must be buy or sell");
   if (!Number.isSafeInteger(trade.at) || trade.at < 0) throw new RangeError("trade time must be a nonnegative integer");
+  if (trade.at > MAX_TRADE_TIME) throw new RangeError("trade time is past the year 9999; expected Unix seconds");
   if (typeof trade.source !== "string" || trade.source.trim().length === 0) throw new TypeError("trade source must be nonempty");
   for (const amount of [trade.amount, trade.balanceAfter]) {
     if (amount !== null && (typeof amount !== "bigint" || amount < 0n)) {
