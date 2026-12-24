@@ -110,6 +110,10 @@ function outcome(storeId: PrivacyStoreId, status: PrivacyStoreStatus,
   reason?: PrivacyStoreReason): PrivacyStoreOutcome {
   return Object.freeze({ storeId, status, ...(reason === undefined ? {} : { reason }) });
 }
+/** Names the receipt reference of one store within one request. */
+function refKey(requestId: string, storeId: PrivacyStoreId): string {
+  return JSON.stringify([requestId, storeId]);
+}
 function lexical(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -357,6 +361,25 @@ export class PrivacyRequests {
     });
   }
 
+  /**
+   * All three exits of #runDelete save here. A store this run did not reach
+   * keeps its earlier outcome, and has none if no run reached it. A receipt
+   * reference is dropped only after its outcome is saved: until then every
+   * retry sends the same one.
+   */
+  #saveDelete(record: PrivacyRequestRecord, now: bigint, complete: boolean,
+    reached: readonly PrivacyStoreOutcome[]): PrivacyRequestRecord {
+    const saved = this.#update(record, now, complete, PRIVACY_STORES.flatMap(def =>
+      reached.find(store => store.storeId === def.id) ??
+      record.stores.find(store => store.storeId === def.id) ?? []));
+    for (const store of saved.stores) {
+      if (store.status === "retained-pseudonymous") {
+        this.#retentionRefs.delete(refKey(record.id, store.storeId));
+      }
+    }
+    return saved;
+  }
+
   #runDelete(record: PrivacyRequestRecord, now: bigint): PrivacyRequestRecord {
     const stores: PrivacyStoreOutcome[] = [];
     for (const def of PRIVACY_STORES) {
@@ -413,13 +436,12 @@ export class PrivacyRequests {
         if (def.disposition === "retain-history") {
           // Stable across retries of this request/store; avoid subject hashes
           // which would be dictionary-reversible or globally linkable.
-          const key = JSON.stringify([record.id, def.id]);
+          const key = refKey(record.id, def.id);
           const ref = this.#retentionRefs.get(key) ?? randomUUID();
           this.#retentionRefs.set(key, ref);
           requireReconCompliance("privacy");
           adapter.pseudonymize(record.subject, ref);
           stores.push(outcome(def.id, "retained-pseudonymous", "history-required"));
-          this.#retentionRefs.delete(key);
         } else {
           requireReconCompliance("privacy");
           adapter.purge(record.subject);
@@ -428,6 +450,10 @@ export class PrivacyRequests {
       } catch (error) {
         if (error instanceof CompliancePendingError) {
           this.#withdrawBundles(record.subject);
+          // The run still fails, but a retry must not repeat a finished effect.
+          // Without a written tombstone this store counts as not reached.
+          if (tombstoned) stores.push(outcome(def.id, "tombstoned"));
+          this.#saveDelete(record, now, false, stores);
           throw error;
         }
         // Tombstone may have committed before an adapter failed: never expose
@@ -436,8 +462,13 @@ export class PrivacyRequests {
         stores.push(outcome(def.id, tombstoned ? "tombstoned" : "unavailable", "adapter-failed"));
       }
     }
-    requireReconCompliance("privacy");
-    return this.#update(record, now, stores.every(
+    try {
+      requireReconCompliance("privacy");
+    } catch (error) {
+      this.#saveDelete(record, now, false, stores);
+      throw error;
+    }
+    return this.#saveDelete(record, now, stores.every(
       s => s.status === "purged" || s.status === "retained-pseudonymous"), stores);
   }
 }
