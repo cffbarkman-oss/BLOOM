@@ -282,8 +282,8 @@ export function formatPrice(price: number): string {
 /**
  * Labels for the ticks of a varying price scale.
  *
- * formatPrice stands whenever it already tells the ticks apart. When two labels match although the
- * price moved, every tick is rewritten with the fewest significant digits that separate them all.
+ * formatPrice stands whenever it already tells the ticks apart. When two labels match, every tick is
+ * rewritten with the fewest significant digits that separate them all.
  * The digits are shared, so the reader compares like with like. 17 digits identify any double: ticks
  * that still match there are the same float and keep the same label.
  */
@@ -292,9 +292,9 @@ function tickLabels(prices: readonly number[]): string[] {
   // More digits cannot improve the "-" of a price that is not a finite number.
   if (!prices.every((price) => Number.isFinite(price))) return labels;
   // One notation for the whole scale, or 0.01000 and 1.000e-2 would pass for two different prices.
-  // It is the exponent form when formatPrice uses that for every tick.
+  // That is the exponent form only when formatPrice uses it for every tick.
   const exponent = prices.every((price) => price < 0.01);
-  // formatPrice never shows fewer than three significant digits, so four is the first step up.
+  // formatPrice shows at least three significant digits, so four is the first step up.
   for (let digits = 4; digits <= 17 && labels.some((label, index) => labels.indexOf(label) !== index); digits += 1) {
     labels = prices.map((price) => (exponent ? price.toExponential(digits - 1) : price.toPrecision(digits)));
   }

@@ -11,7 +11,7 @@ function candle(low: number, high: number, volumeQuote: bigint, index = 0): Cand
   return { time: 1_700_000_040 + index * 60, open: low, high, low, close: high, volumeBase: 1n, volumeQuote, trades: 1 };
 }
 
-/** Renders candles that pass the contract, and holds every document to the static chart grammar. */
+/** Renders candles that pass the contract and holds each document to the chart grammar. */
 function render(candles: Candle[], options: RenderOptions = {}): string {
   assertCandles(candles);
   const svg = renderCandlesSvg(candles, options);
@@ -20,7 +20,7 @@ function render(candles: Candle[], options: RenderOptions = {}): string {
   return svg;
 }
 
-/** The tick labels from top to bottom; the two timestamps are always the last texts. */
+/** The tick labels from top to bottom. The two timestamps always come last. */
 function tickLabels(svg: string): string[] {
   return Array.from(svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g), (match) => match[1]!).slice(0, -2);
 }
@@ -52,7 +52,7 @@ function nextUp(value: number): number {
 
 interface Bar { y: bigint; height: bigint }
 
-/** The volume bars in hundredths of a pixel, read from the text so no float rounding can hide. */
+/** The volume bars in hundredths of a pixel, read from the text to avoid float rounding. */
 function volumeBars(svg: string): Bar[] {
   const hundredths = (text: string): bigint => BigInt(text.replace(".", ""));
   return Array.from(
@@ -89,7 +89,7 @@ test("a narrow range gets the fewest shared digits that tell its ticks apart", (
 });
 
 test("one matching pair is enough to raise all three labels", () => {
-  // formatPrice changes its own precision at 1000, at 1 and at 0.01, so only two labels match here.
+  // formatPrice changes its precision at 1000, at 1 and at 0.01, so two labels match here.
   const cases: [high: number, low: number, plain: string[], labels: string[]][] = [
     [1000.4, 999.8, ["1000", "1000", "999.80"], ["1000.4", "1000.1", "999.80"]],
     [1.004, 0.996, ["1.00", "1.00", "0.9960"], ["1.004", "1.000", "0.9960"]],
@@ -102,13 +102,13 @@ test("one matching pair is enough to raise all three labels", () => {
   }
 });
 
-test("a price below 0.01 keeps the exponent form when its range narrows", () => {
+test("prices below 0.01 keep the exponent form when their range narrows", () => {
   assert.deepEqual(labelsFor(3.6e-5, 3.4e-5), ["3.60e-5", "3.50e-5", "3.40e-5"]);
   assert.deepEqual(labelsFor(3.512e-5, 3.51e-5), ["3.512e-5", "3.511e-5", "3.510e-5"]);
   assert.deepEqual(labelsFor(0.0099, 0.009898), ["9.900e-3", "9.899e-3", "9.898e-3"]);
 });
 
-test("one number is never printed two ways to look like a difference", () => {
+test("one number is never printed in two notations to look like a difference", () => {
   // At four digits the top two ticks both round to 0.01. In mixed notation they would read 0.01000
   // and 1.000e-2, which differ as text only.
   const labels = labelsFor(0.010001, 0.0099982);
@@ -138,7 +138,7 @@ test("adjacent floats show both ends and no invented middle", () => {
     const middle = tickPrices(high, low)[1]!;
     assert.ok(middle === high || middle === low);
     assert.equal(labels[1], middle === high ? labels[0] : labels[2]);
-    // The ends did move: 17 digits read back as the exact floats.
+    // The ends did move, and 17 digits read back as exactly those floats.
     assert.notEqual(labels[0], labels[2]);
     assert.deepEqual(labels.map(Number), [high, middle, low]);
     assert.deepEqual(labels.map(significantDigits), [17, 17, 17]);
@@ -223,7 +223,7 @@ test("a price the candle contract refuses keeps its dash and never becomes a wor
   }
 });
 
-test("one part in a million of the volume still draws one pixel", () => {
+test("a millionth of the largest volume still draws one pixel", () => {
   assert.deepEqual(barsFor([1n, 1_000_000n]), [
     { y: BASELINE - 100n, height: 100n },
     { y: BASELINE - 6_400n, height: 6_400n },
@@ -240,7 +240,7 @@ test("bars above one pixel keep hundredths instead of whole pixels", () => {
   assert.deepEqual(heightsFor([1n, 65n]), [100n, 6_400n]);
 });
 
-test("the volume ratio is exact beyond the integers a double can hold", () => {
+test("the volume ratio stays exact past what a double can hold", () => {
   // As doubles the two volumes are equal, and the first bar would be a full 64.00.
   const max = 2n ** 200n;
   assert.equal(Number(max - 1n), Number(max));
@@ -274,7 +274,7 @@ test("random volumes: every bar is its exact share, with the minimum and the str
       assert.deepEqual(volumeBars(render(volumes.map((v, index) => candle(1, 2, v, index)), { volumeHeight })), []);
       return;
     }
-    // Integers from end to end, in hundredths of a pixel: the expected text has no float in it.
+    // Integers from end to end, in hundredths of a pixel, so no float shapes the expected text.
     const strip = BigInt(volumeHeight) * 100n;
     const expected = volumes.map((traded) => {
       if (traded === 0n) return 0n;
