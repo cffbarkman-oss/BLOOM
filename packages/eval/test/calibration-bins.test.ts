@@ -32,6 +32,23 @@ function seeded(seed: number): () => number {
   };
 }
 
+/** The bucket definition written out: filter every sample for every bucket, O(buckets * samples). */
+function rowsByFilter(samples: Labeled[], buckets: number): ReturnType<typeof calibration> {
+  return Array.from({ length: buckets }, (_, b) => {
+    const low = b / buckets;
+    const high = (b + 1) / buckets;
+    const members = samples.filter((s) => s.score >= low && (b === buckets - 1 ? s.score <= 1 : s.score < high));
+    const count = members.length;
+    return {
+      low,
+      high,
+      predicted: members.reduce((sum, s) => sum + s.score, 0) / count,
+      observed: members.reduce((sum, s) => sum + s.label, 0) / count,
+      count,
+    };
+  }).filter((bucket) => bucket.count > 0);
+}
+
 describe("calibration bins, ECE and Brier score", () => {
   test("hand-computed two-bin vector", () => {
     const samples = [row(0, 0.1), row(0, 0.2), row(1, 0.3), row(1, 0.6), row(0, 0.8), row(1, 0.9)];
@@ -150,6 +167,66 @@ describe("calibration bins, ECE and Brier score", () => {
     }
   });
 
+  test("edge scores 0, 0.5 and 1 land in the same bin as metrics.calibration for every bin count", () => {
+    for (let bins = 1; bins <= 128; bins += 1) {
+      // 0.5 is a boundary for an even count and inside the middle bin for an odd one
+      for (const [score, index] of [[0, 0], [0.5, Math.floor(bins / 2)], [1, bins - 1]]) {
+        const samples: Labeled[] = [{ id: "synthetic-edge", label: 1, score }];
+        const message = "score " + score + " of " + bins + " bins";
+        const expected = { low: index / bins, high: (index + 1) / bins, predicted: score, observed: 1, count: 1 };
+        assert.deepEqual(calibration(samples, bins), [expected], message);
+        assert.deepEqual(reliabilityBins(samples, bins).flatMap((bin, b) => (bin.count > 0 ? [b] : [])), [index], message);
+      }
+    }
+  });
+
+  test("the single pass returns exactly the rows of the per-bucket definition", () => {
+    const next = seeded(20261223);
+    for (const bins of [1, 2, 3, 7, 10, 49, 100, 1000]) {
+      const samples: Labeled[] = [];
+      const add = (score: number): void => {
+        if (score >= 0 && score <= 1) samples.push({ id: "synthetic-" + samples.length, label: next() < 0.4 ? 1 : 0, score });
+      };
+      // every boundary and its closest neighbours, then uniform scores, shuffled
+      for (let k = 0; k <= bins; k += 1) {
+        const boundary = k / bins;
+        for (const step of [0, Number.EPSILON / 4, Number.EPSILON]) {
+          add(boundary - step);
+          add(boundary + step);
+        }
+      }
+      for (let i = 0; i < 500; i += 1) add(next());
+      for (let i = samples.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(next() * (i + 1));
+        [samples[i], samples[j]] = [samples[j], samples[i]];
+      }
+      const actual = calibration(samples, bins);
+      const expected = rowsByFilter(samples, bins);
+      assert.equal(actual.length, expected.length, "bins " + bins);
+      // exact doubles, no tolerance: same members in the same order give equal sums
+      for (let i = 0; i < expected.length; i += 1) assert.deepEqual(actual[i], expected[i], "bins " + bins + " row " + i);
+      assert.equal(actual.reduce((sum, bucket) => sum + bucket.count, 0), samples.length);
+    }
+  });
+
+  test("the work per sample does not grow with the bucket count", () => {
+    const readsFor = (buckets: number): number => {
+      let reads = 0;
+      const samples = Array.from({ length: 50 }, (_, i): Labeled => ({
+        id: "synthetic-" + i,
+        label: i % 2 === 0 ? 1 : 0,
+        get score() {
+          reads += 1;
+          return i / 49;
+        },
+      }));
+      assert.equal(calibration(samples, buckets).reduce((sum, bucket) => sum + bucket.count, 0), 50);
+      return reads;
+    };
+    // a filter per bucket reads all 50 scores for each bucket
+    assert.deepEqual([1, 10, 1000].map(readsFor), [50, 50, 50]);
+  });
+
   test("no samples is unmeasured, not perfect", () => {
     const summary = calibrationSummary([], { bins: 3 });
     assert.equal(summary.total, 0);
@@ -191,8 +268,13 @@ describe("calibration bins, ECE and Brier score", () => {
       assert.throws(() => reliabilityBins(samples), /at row 1/);
       assert.throws(() => expectedCalibrationError(samples), /at row 1/);
     }
-    // metrics.calibration silently drops the same out-of-range row; this module must not
-    assert.equal(calibration([{ id: "synthetic-a", label: 1, score: 1.5 }]).length, 0);
+    // metrics.calibration refuses the same bad scores, wherever they sit
+    for (const score of [Number.NaN, -0.0001, 1.0001, 1.5, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const labeled: Labeled[] = [{ id: "synthetic-a", label: 0, score: 0.2 }, { id: "synthetic-b", label: 1, score }];
+      const expected = { name: "RangeError", message: /calibration score must be a finite number within 0\.\.1/ };
+      assert.throws(() => calibration(labeled), expected, String(score));
+      assert.throws(() => calibration(labeled.reverse()), expected, String(score));
+    }
     assert.throws(() => calibrationSummary("rows" as unknown as CalibrationSample[]), /must be an array/);
     for (const bins of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, MAX_CALIBRATION_BINS + 1]) {
       assert.throws(() => reliabilityBins([], bins), /calibration bins must be an integer within 1\.\.10000/);
