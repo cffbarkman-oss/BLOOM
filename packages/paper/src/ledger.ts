@@ -5,7 +5,7 @@ import { loadPaperConfig, type PaperConfig } from "./config.js";
 import {
   PAPER_QUOTE_ASSET, referenceDisclosure,
   type PaperAccount, type PaperAccountId, type PaperFill, type PaperOrder,
-  type PaperReceiptId, type PaperResult, type SimulatedResultsDisclosure,
+  type PaperOrderId, type PaperReceiptId, type PaperResult, type SimulatedResultsDisclosure,
 } from "./types.js";
 
 interface ReceiptBase extends PaperResult {
@@ -59,6 +59,18 @@ export class PaperLedgerError extends Error implements PaperResult {
   ) {
     super(message);
   }
+}
+
+/** The facts one write check needs. `order` is the live log row, so a view never leaves the ledger. */
+interface AccountView {
+  readonly creatorId: string;
+  readonly status: PaperLedgerSnapshot["status"];
+  readonly lastAtMs: number;
+  readonly quoteUnits: bigint;
+  /** Units held of the asked asset; zero before its first fill, or when none was asked for. */
+  readonly heldUnits: bigint;
+  readonly order: PaperOrder | undefined;
+  readonly orderFilled: boolean;
 }
 
 function nonempty(value: unknown): value is string {
@@ -172,13 +184,56 @@ export class PaperLedger {
     });
   }
 
-  #activeAt(accountId: PaperAccountId, atMs: number): PaperLedgerSnapshot {
-    const snapshot = this.snapshot(accountId);
-    if (snapshot.status !== "active") this.#fail("retired-account", "Paper account was retired by reset");
-    if (!timestamp(atMs) || atMs < snapshot.receipts.at(-1)!.atMs) {
+  /**
+   * Read an account's current facts in one pass over the log, without cloning or collecting its
+   * history. It refuses the same ids as snapshot() and derives status and units by the same rules.
+   */
+  #view(accountId: PaperAccountId, orderId?: PaperOrderId, baseAssetId?: string): AccountView {
+    if (!namespaced(accountId, "paper:account:")) {
+      this.#fail("invalid-input", "Expected a paper account id");
+    }
+    let creatorId: string | undefined;
+    let status: AccountView["status"] = "active";
+    let lastAtMs = 0;
+    let quoteUnits = 0n;
+    let heldUnits = 0n;
+    let order: PaperOrder | undefined;
+    let orderFilled = false;
+    for (const receipt of this.#log) {
+      if (receipt.accountId !== accountId) continue;
+      lastAtMs = receipt.atMs;
+      if (receipt.kind === "founding-allocation") {
+        creatorId = receipt.account.creatorId;
+        quoteUnits += receipt.quoteUnits;
+      } else if (receipt.kind === "reset") {
+        status = "retired";
+      } else if (receipt.kind === "order-recorded") {
+        if (receipt.order.id === orderId) order = receipt.order;
+      } else {
+        const fill = receipt.fill;
+        quoteUnits += fill.side === "buy" ? -fill.quoteUnits : fill.quoteUnits;
+        if (fill.baseAssetId === baseAssetId) heldUnits += fill.side === "buy" ? fill.baseUnits : -fill.baseUnits;
+        if (fill.orderId === orderId) orderFilled = true;
+      }
+    }
+    // Every account opens with its founding allocation, so a missing creator means no receipts.
+    if (creatorId === undefined) this.#fail("unknown-account", "Unknown paper account");
+    return { creatorId, status, lastAtMs, quoteUnits, heldUnits, order, orderFilled };
+  }
+
+  /** Status and latest ledger event time, for a caller that does not need the account's history. */
+  activity(accountId: PaperAccountId): { readonly status: PaperLedgerSnapshot["status"]; readonly lastAtMs: number } {
+    const { status, lastAtMs } = this.#view(accountId);
+    return { status, lastAtMs };
+  }
+
+  #activeAt(accountId: PaperAccountId, atMs: number, orderId?: PaperOrderId, baseAssetId?: string): AccountView {
+    const view = this.#view(accountId, orderId, baseAssetId);
+    if (view.status !== "active") this.#fail("retired-account", "Paper account was retired by reset");
+    if (!timestamp(atMs) || atMs < view.lastAtMs) {
       this.#fail("invalid-input", "Paper event time must not precede existing account history");
     }
-    return snapshot;
+    return view;
   }
 
   refill(accountId: PaperAccountId): PaperRefillDenial {
@@ -188,7 +243,7 @@ export class PaperLedger {
 
   resetAccount(accountId: PaperAccountId, atMs: number): PaperAccount {
     const previous = this.#activeAt(accountId, atMs);
-    const allocation = this.#newAllocation(previous.account.creatorId, atMs, accountId);
+    const allocation = this.#newAllocation(previous.creatorId, atMs, accountId);
     this.#log.push(
       { ...this.#receiptBase(accountId, atMs), kind: "reset", nextAccountId: allocation.accountId },
       allocation,
@@ -240,23 +295,20 @@ export class PaperLedger {
         typeof input.quoteUnits !== "bigint" || input.quoteUnits <= 0n || !timestamp(input.filledAtMs)) {
       this.#fail("invalid-input", "Invalid paper fill");
     }
-    const snapshot = this.#activeAt(input.accountId, input.filledAtMs);
+    const { order, orderFilled, quoteUnits, heldUnits } =
+      this.#activeAt(input.accountId, input.filledAtMs, input.orderId, input.baseAssetId);
     if (this.#log.some((receipt) => receipt.kind === "fill-recorded" && receipt.fill.id === input.id)) {
       this.#fail("duplicate-id", "Duplicate paper fill id");
     }
-    const order = snapshot.orders.find((candidate) => candidate.id === input.orderId);
     if (order === undefined) this.#fail("unknown-order", "No paper order with that id in this account");
-    if (snapshot.fills.some((fill) => fill.orderId === order.id)) {
-      this.#fail("fill-already-recorded", "Paper order already has a fill");
-    }
+    if (orderFilled) this.#fail("fill-already-recorded", "Paper order already has a fill");
     if (input.quoteRequestId !== order.quoteRequestId || input.side !== order.side ||
         input.baseAssetId !== order.baseAssetId || input.baseUnits !== order.baseUnits ||
         input.filledAtMs < order.createdAtMs + this.#disclosure.latencyModel.delayMs) {
       this.#fail("fill-order-mismatch", "Paper fill does not match the registered full order");
     }
-    const held = snapshot.balance.baseBalances.find((entry) => entry.baseAssetId === input.baseAssetId)?.baseUnits ?? 0n;
-    if ((input.side === "buy" && snapshot.balance.quoteUnits < input.quoteUnits) ||
-        (input.side === "sell" && held < input.baseUnits)) {
+    if ((input.side === "buy" && quoteUnits < input.quoteUnits) ||
+        (input.side === "sell" && heldUnits < input.baseUnits)) {
       this.#fail("insufficient-paper-balance", "Insufficient fictional paper balance");
     }
     const fill: PaperFill = {
