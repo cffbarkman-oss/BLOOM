@@ -16,7 +16,7 @@ import {
 // Clock readings are multiples of 1/8 ms, which doubles hold exactly, unless a test says otherwise.
 
 const BOUNDS_US = [250, 500, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000,
-  500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 30_000_000];
+  500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 30_000_000, 60_000_000, 120_000_000];
 const REFUSED_LINE = "bark_operation_duration_refused_total";
 
 /** What a registry without any sample prints, for a given number of refusals. */
@@ -67,7 +67,7 @@ function generator(seed: number): () => number {
 test("the label vocabulary is fixed and frozen", () => {
   assert.deepEqual([...LATENCY_OPERATIONS],
     ["source-fetch", "decode", "store-append", "rpc-read", "quote", "simulate", "submit", "confirm"]);
-  assert.deepEqual([...LATENCY_OUTCOMES], ["ok", "error"]);
+  assert.deepEqual([...LATENCY_OUTCOMES], ["ok", "error", "unknown"]);
   assert.throws(() => (LATENCY_OPERATIONS as unknown as string[]).push("mint"), TypeError);
   assert.throws(() => (LATENCY_OUTCOMES as unknown as string[]).push("timeout"), TypeError);
 });
@@ -117,9 +117,9 @@ test("exposition prints exact cumulative buckets, sum and count", () => {
   time("quote", "error", 1.5);
   const ok = 'operation="quote",outcome="ok"';
   const error = 'operation="quote",outcome="error"';
-  const les = ["0.00025", "0.0005", "0.001", "0.0025", "0.005", "0.01", "0.025", "0.05", "0.1", "0.25", "0.5", "1", "2.5", "5", "10", "30"];
-  const okBins = [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4];
-  const errorBins = [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+  const les = ["0.00025", "0.0005", "0.001", "0.0025", "0.005", "0.01", "0.025", "0.05", "0.1", "0.25", "0.5", "1", "2.5", "5", "10", "30", "60", "120"];
+  const okBins = [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 5];
+  const errorBins = [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
   assert.equal(latency.exposition(), [
     "# HELP bark_operation_duration_seconds Duration of a named operation in seconds.",
     "# TYPE bark_operation_duration_seconds histogram",
@@ -172,8 +172,8 @@ test("an unused operation emits no series and has a null summary", () => {
         }
       }
       const names = sampleLines(latency).map(([name]) => name);
-      // The used series has 16 bounds, +Inf, sum and count. The refused counter comes last.
-      assert.equal(names.length, 20);
+      // The used series has 18 bounds, +Inf, sum and count. The refused counter comes last.
+      assert.equal(names.length, 22);
       assert.equal(names.pop(), REFUSED_LINE);
       for (const name of names) assert.ok(name.includes(`{operation="${operation}",outcome="${outcome}"`), name);
     }
