@@ -67,6 +67,13 @@ test("delivery aliases cannot preload a later witness or implicate another attem
   }
 });
 
+test("delivery aliases stay within the journal identity limit", async () => {
+  const id = "x".repeat(510);
+  const rows = await compare([reserve(), expose(), observe(id, { kind: "progress", status: "confirmed" }), observe(id, proof())]);
+  assert.deepEqual(decisions(rows), ["reserved", "exposed", "observed", "closed"]);
+  assert.ok(rows.at(-1).attempts[0].facts[1].id.length <= 512);
+});
+
 test("rolled-back evidence never adds delivered units twice to gross", async () => {
   const rows = await compare([reserve(), expose(), observe("unexpected", { ...failed, actual: 5n, delivered: 2n })]);
   const last = rows.at(-1);
@@ -104,6 +111,7 @@ test("reject malformed inputs before any journal session", async t => {
   for (const command of [null, 1, {}, { kind: "other" }, { ...restart, attempt: "a" },
     { kind: "revoke", resource: "" }, expose(null), observe(" "), observe("x".repeat(513)), observe("bad", null),
     observe("bad", inherited), observe("bad", accessor), progress("pending"), observe("bad", { kind: "final" }),
+    observe("bad", { kind: "final", status: "confirmed" }), observe("bad", { ...proof(), kind: "progress" }),
     observe("bad", proof({ basis: "timeout" })), observe("bad", proof({ message: "mock-message-b" })),
     reserve(""), reserve("a", { operation: " " }), reserve("a", { consent: 1 }), reserve("a", { message: {} }),
     reserve("a", { milestone: null }), reserve("a", { residualOf: "" }), reserve("a", { resources: "launch-a" }),
@@ -305,6 +313,11 @@ test("contradictions retain the first posting and quarantine only implicated res
   assert.deepEqual(rows[9].storeReconcileCalls, rows[2].storeReconcileCalls);
 });
 
+test("confirmed progress after an incident still reports an incident", async () => {
+  const rows = await compare([reserve(), expose(), observe("wrong", proof({ contradiction: true })), progress("confirmed")]);
+  assert.deepEqual(decisions(rows), ["reserved", "exposed", "incident", "incident"]);
+});
+
 test("a real evidence ID collision quarantines both attempts without reposting", async () => {
   const rows = await compare([reserve(), reserve("b"), expose(), expose("b"),
     observe("same"), observe("same", proof(), "b")]);
@@ -366,9 +379,10 @@ test("unknown outcomes never inherit a resolution from the object prototype", as
 
 test("duplicate catalog probes require the precise rejection from the journal", async t => {
   const commands = [reserve(), reserve("b", { message: "mock-message-a" })];
-  const create = t.mock.method(Journal, "create", () => { throw Error("bad fixture"); });
+  const create = t.mock.method(Journal, "create");
+  create.mock.mockImplementationOnce(() => { throw Error("bad fixture"); });
   await assert.rejects(compare(commands), /bad fixture/);
-  create.mock.mockImplementation(() => { throw "duplicate plan identity"; });
+  create.mock.mockImplementationOnce(() => { throw "duplicate plan identity"; });
   await assert.rejects(compare(commands), error => error === "duplicate plan identity");
   create.mock.mockImplementation(() => ({}));
   await assert.rejects(compare(commands), /duplicate-message catalog accepted/);
