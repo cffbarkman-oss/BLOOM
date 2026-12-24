@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { EventEnvelope } from "@bark/stream";
 import {
-  createProgramRegistry, emptyPipelineState, parseProgramRegistry, readPipeline, runPipeline,
-  validatePipelineState, type EventSource, type FixtureEvent,
-  type PipelineState, type PipelineStore, type PipelineResult,
+  createProgramRegistry, discover, emptyPipelineState, parseProgramRegistry, readPipeline, reportPipelineCoverage, runPipeline,
+  validatePipelineState, type Commitment, type CoverageSlotRange, type DiscoveryRow, type EventSource, type FixtureEvent,
+  type PipelineRecord, type PipelineState, type PipelineStore, type PipelineResult, type PipelineWindow, type Projection,
 } from "../src/index.js";
 import { fixture, PUMP, PUMP_SWAP, DBC_PROGRAM, DAMM_PROGRAM, pumpCurve } from "./fixtures/replay.synthetic.js";
 
@@ -253,3 +253,283 @@ test("RPC source cannot be relabelled as fixture data by pipeline admission", ()
 // CLAUDE-money-ledger-011: renamed so the todo does not read as coverage. Today the pipeline
 // reports lifecycleFinality null, which the curve-to-pool replay test above asserts.
 test.todo("TODO(frontier: F4): no direct test yet: lifecycle finality from reconciled F4 effects in the projection (R3-G4-003)");
+
+// w16-03: the slot index, the page split and the sealed snapshots must change no result. Each test
+// below compares with a plain reference, or counts the work that the old code repeated.
+const examined = (from: number, to: number, sourceId = "fixtures"): PipelineWindow =>
+  ({sourceId, from, to, scope: "synthetic-fixture-snapshot"});
+const decoded = (event: FixtureEvent, sourceId = "fixtures"): PipelineRecord => ({sourceId, event, status: "decoded"});
+const stage = (signature: string, slot: number, overrides: Partial<Omit<FixtureEvent, "payload">> = {}) =>
+  fixture(signature, slot, {type: "stage", stage: "published"}, overrides);
+const stateOf = (records: readonly PipelineRecord[], windows: readonly PipelineWindow[]): PipelineState =>
+  ({version: 1, programs: [...createProgramRegistry().values()], records, windows, checkpoints: []});
+
+function groupRows(rows: readonly PipelineRecord[], keyOf: (row: PipelineRecord) => string): Map<string, PipelineRecord[]> {
+  const groups = new Map<string, PipelineRecord[]>();
+  for (const row of rows) groups.set(keyOf(row), [...groups.get(keyOf(row)) ?? [], row]);
+  return groups;
+}
+
+/** The earlier way to read every row: follow the public cursor over the whole projection. */
+function cursorWalk(projection: Projection, commitment: Commitment): DiscoveryRow[] {
+  const rows: DiscoveryRow[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = discover(projection, {commitment, sort: "projectId", limit: 200, cursor});
+    rows.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor !== undefined);
+  return rows;
+}
+const manyProjects = (count: number) => Array.from({length: count}, (_, i) => {
+  const id = String(count - i).padStart(4, "0"); // Delivered in descending ID order.
+  return stage("page-" + id, 100 + i % 100, {projectId: "project-" + id, mint: "mint-" + id,
+    commitment: i % 2 === 0 ? "confirmed" : "finalized"});
+});
+
+test("discovery rows equal a full cursor walk on both sides of every page boundary", () => {
+  for (const count of [0, 1, 199, 200, 201, 400, 401]) {
+    const result = runPipeline(source(manyProjects(count)), new MemoryStore(), createProgramRegistry(), range);
+    assert.equal(result.projection.projects.size, count);
+    const ids = Array.from({length: count}, (_, i) => "project-" + String(i + 1).padStart(4, "0"));
+    for (const commitment of ["confirmed", "finalized"] as const) {
+      const rows = result.discovery[commitment];
+      assert.deepEqual(rows.map(row => row.id), ids, `${count} ${commitment}`);
+      assert.deepEqual(rows, cursorWalk(result.projection, commitment), `${count} ${commitment}`);
+      // Commitment tracks stay apart: only the delivered half of the projects has a stage here.
+      assert.equal(rows.filter(row => row.facts.stage.status === "observed").length,
+        commitment === "confirmed" ? Math.ceil(count / 2) : Math.floor(count / 2));
+    }
+  }
+});
+
+test("discovery sorts each project row once per commitment, however many pages there are", () => {
+  const store = new MemoryStore();
+  const registry = createProgramRegistry();
+  runPipeline(source(manyProjects(401)), store, registry, range);
+  // node:test cannot mock an array method, so replace the sort by hand and always restore it.
+  const original = Array.prototype.sort;
+  let sortedRows = 0;
+  let result: PipelineResult;
+  Array.prototype.sort = function (this: unknown[], compare?: (a: never, b: never) => number) {
+    if ((this[0] as DiscoveryRow | undefined)?.sortKeys !== undefined) sortedRows += this.length;
+    return original.call(this, compare as never);
+  } as typeof original;
+  try { result = readPipeline(store, registry); } finally { Array.prototype.sort = original; }
+  assert.equal(result.discovery.finalized.length, 401);
+  assert.equal(sortedRows, 2 * 401);
+});
+
+test("a record counts as examined only inside a window of its own source, both ends included", () => {
+  // Unsorted on purpose. Windows of different sources may touch or overlap.
+  const windows = [examined(30, 40), examined(15, 31, "other"), examined(22, 22), examined(10, 20), examined(0, 3, "other")];
+  const accepted = new Map<string, number[]>();
+  for (const sourceId of ["fixtures", "other", "absent"]) {
+    const slots: number[] = [];
+    for (let at = 0; at <= 45; at++) {
+      const state = stateOf([decoded({...stage("probe", 100), slot: at}, sourceId)], windows);
+      const inside = windows.some(w => w.sourceId === sourceId && at >= w.from && at <= w.to);
+      if (inside) { validatePipelineState(state); slots.push(at); }
+      else assert.throws(() => validatePipelineState(state), /unexamined pipeline record/, `${sourceId} ${at}`);
+    }
+    accepted.set(sourceId, slots);
+  }
+  assert.deepEqual([...accepted].map(([id, slots]) => [id, slots.length]), [["fixtures", 23], ["other", 21], ["absent", 0]]);
+  const last = Number.MAX_SAFE_INTEGER;
+  validatePipelineState(stateOf([decoded({...stage("probe", 100), slot: last})], [examined(last, last), examined(0, 5)]));
+  assert.throws(() => validatePipelineState(stateOf([decoded({...stage("probe", 100), slot: last - 1})], [examined(last, last)])), /unexamined/);
+  for (const noncanonical of [[examined(21, 30), examined(10, 20)], [examined(10, 20), examined(15, 40)], [examined(5, 9), examined(5, 8)]]) {
+    assert.throws(() => validatePipelineState(stateOf([], noncanonical)), /Noncanonical/);
+    validatePipelineState(stateOf([], [noncanonical[0]!, {...noncanonical[1]!, sourceId: "other"}]));
+  }
+});
+
+test("coverage equals a slot-by-slot reference for overlapping, repeated and unsorted windows", () => {
+  let seed = 16_03;
+  const random = (limit: number) => (seed = seed * 48_271 % 2_147_483_647) % limit;
+  const seen = {unexamined: 0, unobserved: 0, overlapping: 0, withoutWindow: 0};
+  for (let round = 0; round < 60; round++) {
+    const windows = Array.from({length: random(7)}, () => {
+      const from = 100 + random(40);
+      return examined(from, from + random(12), random(3) === 0 ? "other" : "fixtures");
+    });
+    const records = Array.from({length: 1 + random(24)}, (_, i) => decoded(stage(`r${round}-${i}`, 100 + random(52), {
+      projectId: "project-" + random(3), chain: random(4) === 0 ? "solana-devnet" : "solana-localnet",
+      commitment: random(2) === 0 ? "confirmed" : "finalized"}), random(3) === 0 ? "other" : "fixtures"));
+    const actual = reportPipelineCoverage(records, windows);
+    const projects = groupRows(records, row => row.event.projectId);
+    assert.deepEqual([...actual.keys()], [...projects.keys()]);
+    for (const [projectId, rows] of projects) {
+      const examinedSlotRanges: CoverageSlotRange[] = [], observedSlotRanges: CoverageSlotRange[] = [];
+      const gaps: (CoverageSlotRange & {status: "unknown"; reason: string})[] = [];
+      for (const part of groupRows(rows, row => [row.sourceId, row.event.chain, row.event.commitment].join("|")).values()) {
+        const {sourceId, event: {chain, commitment}} = part[0]!;
+        const scope = {sourceId, chain, commitment};
+        const slots = new Set(part.map(row => row.event.slot));
+        const extent = {from: Math.min(...slots), to: Math.max(...slots)};
+        observedSlotRanges.push({...scope, ...extent});
+        const own = windows.filter(w => w.sourceId === sourceId).sort((a, b) => a.from - b.from);
+        if (own.length === 0) seen.withoutWindow++;
+        let previousTo: number | undefined;
+        for (const {from, to} of own.length ? own : [extent]) {
+          if (previousTo !== undefined && from > previousTo + 1) {
+            gaps.push({...scope, from: previousTo + 1, to: from - 1, status: "unknown", reason: "unexamined-input-range"});
+            seen.unexamined++;
+          }
+          if (previousTo !== undefined && from <= previousTo) seen.overlapping++;
+          previousTo = to;
+          examinedSlotRanges.push({...scope, from, to});
+          for (let at = from, start: number | undefined; at <= to + 1; at++) {
+            if (at <= to && !slots.has(at)) start ??= at;
+            else if (start !== undefined) {
+              gaps.push({...scope, from: start, to: at - 1, status: "unknown", reason: "no-observation"});
+              seen.unobserved++;
+              start = undefined;
+            }
+          }
+        }
+      }
+      const fact = actual.get(projectId);
+      assert.equal(fact?.state, "observed");
+      assert.deepEqual(fact.value.examinedSlotRanges, examinedSlotRanges);
+      assert.deepEqual(fact.value.observedSlotRanges, observedSlotRanges);
+      assert.deepEqual(fact.value.gaps, gaps);
+    }
+  }
+  assert.ok(Object.values(seen).every(count => count >= 20), JSON.stringify(seen));
+});
+
+test("window and event lookups read each slot bound a bounded number of times", () => {
+  const size = 400;
+  const reads = {window: 0, source: 0, event: 0};
+  const windows = Array.from({length: size}, (_, i) => {
+    const window = examined(1_000 + i * 10, 1_005 + i * 10);
+    return Object.defineProperties({...window}, {
+      from: {enumerable: true, get: () => { reads.window++; return window.from; }},
+      sourceId: {enumerable: true, get: () => { reads.source++; return window.sourceId; }},
+    }) as PipelineWindow;
+  });
+  const records = Array.from({length: size}, (_, i) => {
+    const event = stage("read-" + i, 1_000 + i * 10 + i % 6, {projectId: "project-" + i % 20});
+    return decoded(Object.defineProperty({...event}, "slot",
+      {enumerable: true, get: () => { reads.event++; return event.slot; }}) as FixtureEvent);
+  });
+  validatePipelineState(stateOf(records, windows));
+  assert.ok(reads.window >= size && reads.window < 20 * size, `window reads: ${reads.window}`);
+  reads.source = 0;
+  assert.equal(reportPipelineCoverage(records, windows).size, 20);
+  assert.ok(reads.source >= size && reads.source < 4 * size, `source reads: ${reads.source}`);
+  reads.event = 0;
+  reportPipelineCoverage(records.map(row => ({...row, event: Object.defineProperty(row.event, "projectId", {value: "one"})}) as PipelineRecord), windows);
+  assert.ok(reads.event >= size && reads.event < 60 * size, `event reads: ${reads.event}`);
+});
+
+test("a run checks each decoded record once per distinct state", t => {
+  const count = 40;
+  // Observation times apart from every block time, so only the metadata check formats them.
+  const observedAt = (i: number) => new Date(1_900_000_000_000 + i * 1_000).toISOString();
+  const events = Array.from({length: count}, (_, i) => stage("once-" + i, 100 + i, {commitment: "finalized", observedAt: observedAt(i)}));
+  const store = new MemoryStore();
+  const registry = createProgramRegistry();
+  const result = runPipeline(source(events), store, registry, range);
+  const format = Date.prototype.toISOString;
+  let checks = 0;
+  t.mock.method(Date.prototype, "toISOString", function (this: Date) {
+    if (this.getTime() >= 1_900_000_000_000) checks++;
+    return format.call(this);
+  });
+  const state = store.load();
+  validatePipelineState(state);
+  assert.equal(checks, count);
+  checks = 0;
+  assert.deepEqual(runPipeline(source([]), store, registry, range), result);
+  // The loaded copy, the merged state and the copy read back, plus one decode pass per read model
+  // (before the first save and after the second). Neither save in this store checks again.
+  assert.equal(checks, 5 * count);
+});
+
+test("every record needs valid metadata, and a decoded one also needs a valid payload", () => {
+  const good = stage("payload", 100);
+  const noPayload = {...good, payload: null} as unknown as FixtureEvent;
+  const noTime = {...good, observedAt: "2027-01-15"};
+  const quarantined = (event: FixtureEvent): PipelineRecord =>
+    ({sourceId: "fixtures", event, status: "quarantined", reason: "invalid-fixture-payload"});
+  const check = (row: PipelineRecord) => validatePipelineState(stateOf([row], [examined(100, 100)]));
+  check(decoded(good));
+  check(quarantined(noPayload));
+  assert.throws(() => check(decoded(noPayload)), /Missing fixture payload/);
+  for (const row of [decoded(noTime), quarantined(noTime)]) assert.throws(() => check(row), /observation metadata/);
+  // The event is still judged before its program, so the refusal reason is unchanged.
+  assert.throws(() => check(decoded({...noPayload, programId: "other-program"})), /Missing fixture payload/);
+  assert.throws(() => check(decoded({...good, programId: "other-program"})), /without enabled program/);
+});
+
+test("only a deeply frozen snapshot skips a repeat check; later corruption is still refused", () => {
+  const saved: PipelineState[] = [];
+  const store = new MemoryStore();
+  const keep: PipelineStore = {load: () => store.load(), save: state => { saved.push(state); store.save(state); }};
+  runPipeline(source(), keep, createProgramRegistry(), range);
+  assert.equal(saved.length, 2);
+  for (const snapshot of saved) {
+    const pending: unknown[] = [snapshot];
+    let objects = 0;
+    while (pending.length) {
+      const item = pending.pop();
+      if (typeof item !== "object" || item === null) continue;
+      objects++;
+      assert.ok(Object.isFrozen(item));
+      pending.push(...Object.values(item));
+    }
+    assert.ok(objects > 3 * snapshot.records.length);
+    assert.throws(() => Object.assign(snapshot.records[0]!.event, {slot: 1}), TypeError);
+    validatePipelineState(snapshot);
+    // A copy is a new state, whether it shares the frozen records or not.
+    assert.throws(() => validatePipelineState({...snapshot, windows: []}), /unexamined/);
+    assert.throws(() => validatePipelineState({...snapshot, records: [...snapshot.records, snapshot.records[0]!]}), /Duplicate/);
+  }
+  // A caller's own state is checked every time, including one that is frozen but was never sealed.
+  const mutable = store.load();
+  validatePipelineState(mutable);
+  Object.assign(mutable.records[0]!.event, {slot: 99});
+  assert.throws(() => validatePipelineState(mutable), /unexamined/);
+  assert.throws(() => validatePipelineState(Object.freeze(mutable)), /unexamined/);
+  assert.throws(() => validatePipelineState(Object.freeze({...store.load(), checkpoints: [{...store.load().checkpoints[0]!, lastFinalizedSlot: 199}]})), /Checkpoint lacks/);
+});
+
+test("a store cannot change the records between the event save and the checkpoint save", () => {
+  const good = stage("kept", 100, {commitment: "finalized"});
+  const forge = (state: PipelineState) => (state.records as PipelineRecord[]).push(state.records[0]!);
+  // A Map cannot be frozen, so its snapshot stays open and the second full check has to refuse it.
+  const open = {...stage("open-payload", 101, {commitment: "finalized"}), payload: new Map([["k", 1n]])};
+  for (const [events, refusal] of [[[good], TypeError], [[good, open], /Duplicate/]] as const) {
+    let saves = 0;
+    const store: PipelineStore = {load: emptyPipelineState, save: state => { saves++; forge(state); }};
+    assert.throws(() => runPipeline(source(events as readonly EventEnvelope[]), store, createProgramRegistry(), range), refusal);
+    assert.equal(saves, 1);
+  }
+  // Without interference the open payload is quarantined, saved and replayed like any other.
+  const store = new MemoryStore();
+  const cyclic: Record<string, unknown> = {type: "unknown"};
+  cyclic.self = cyclic;
+  const odd = [good, open, {...stage("cyclic-payload", 102, {commitment: "finalized"}), payload: cyclic}];
+  const result = runPipeline(source(odd), store, createProgramRegistry(), range);
+  assert.deepEqual(result.records.map(row => row.status), ["decoded", "quarantined", "quarantined"]);
+  assert.deepEqual(result.records.map(row => row.event.payload), odd.map(row => row.payload));
+  assert.equal(checkpoint(result, PUMP), 102);
+  assert.deepEqual(runPipeline(source(odd), store, createProgramRegistry(), range), result);
+});
+
+test("checkpoints advance only through the examined window of their own source", () => {
+  const registry = createProgramRegistry();
+  const store = new MemoryStore();
+  const at = (slot: number) => stage("slot-" + slot, slot, {commitment: "finalized"});
+  const run = (sourceId: string, from: number, to: number, ...slots: number[]) =>
+    runPipeline(source(slots.map(at)), store, registry, {sourceId, from, to});
+  run("split", 100, 102, 100, 102);
+  // The first source continues past a hole while the second examined the whole interval.
+  const result = (run("split", 108, 110, 108, 110), run("whole", 100, 110, 100, 102, 108, 110));
+  assert.equal(result.records.length, 8);
+  assert.equal(checkpoint(result, PUMP, "split"), 102);
+  assert.equal(checkpoint(result, PUMP, "whole"), 110);
+  assert.equal(checkpoint(run("split", 103, 107), PUMP, "split"), 110);
+});
