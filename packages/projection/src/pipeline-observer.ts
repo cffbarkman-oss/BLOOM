@@ -40,7 +40,11 @@ function observedLag(checkpoints: readonly PipelineCheckpoint[], sourceId: strin
 /** In-process observations for a local synthetic pipeline, not proof of complete
  * chain history. An absent run, source tip or timestamp remains unknown; a replay
  * does not invent a new checkpoint time. Hook this observer into server health via
- * its status() method. No private identifiers or diagnostic text leave the pipeline. */
+ * its status() method. No private identifiers or diagnostic text leave the pipeline.
+ *
+ * "ok" describes only the last completed window of one source: every durable record in
+ * that window was decoded. It does not say that all stored history decoded. Undecoded
+ * records of other windows and sources stay in the read model and its coverage report. */
 export class PipelineObserver {
   private readonly logger: Logger;
   private readonly metrics: ObservabilityMetrics;
@@ -81,9 +85,12 @@ export class PipelineObserver {
   }
 
   completed(result: PipelineResult, options: PipelineOptions): void {
+    // Judge every durable record of this run's window, not only the ones it added:
+    // running a window again adds nothing, yet its quarantined records are still there.
     this.health = {
       ...this.health,
-      state: result.records.some(row => row.status !== "decoded") ? "degraded" : "ok",
+      state: result.records.some(row => row.status !== "decoded" && row.sourceId === options.sourceId &&
+        options.from <= row.event.slot && row.event.slot <= options.to) ? "degraded" : "ok",
       lagSlots: null,
     };
     // The latest explicitly supplied source/chain tip against that source's
