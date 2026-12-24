@@ -102,7 +102,7 @@ test("indexer adapter: another event kind or another mint is unbound", () => {
     assert.throws(() => fixtureTradeFromIndexer(envelope({ mint }), binding()), UNBOUND, "event mint " + show(mint));
     assert.throws(() => fixtureTradeFromIndexer(envelope(), binding({ mint })), UNBOUND, "binding mint " + show(mint));
   }
-  // Two absent or blank mints are equal, but they identify nothing.
+  // Two absent or blank mints are equal but identify nothing.
   for (const mint of [undefined, null, "", " "]) {
     assert.throws(() => fixtureTradeFromIndexer(envelope({ mint }), binding({ mint })), UNBOUND, "both mints " + show(mint));
   }
@@ -117,7 +117,7 @@ test("indexer adapter: a payload that is not a trade object is malformed", () =>
 
 test("indexer adapter: each required amount must be present, exactly typed and in range", () => {
   const invalid: Record<string, readonly unknown[]> = {
-    // The indexer emits a null price when the quote is unknown; it must not become a priced trade.
+    // The indexer emits a null price for an unknown quote. That must not become a priced trade.
     price: [undefined, null, "0.375", 1n, NaN, Infinity, -Infinity, 0, -0, -0.375],
     baseSize: [undefined, null, "17", 17, 17.5, 0n, -1n],
     quoteSize: [undefined, null, "7", 7, 0, -1n],
@@ -152,7 +152,7 @@ test("indexer adapter: bad identity or position metadata still fails closed", ()
   }
   assert.throws(() => fixtureTradeFromIndexer(envelope(), without(binding(), "projectId") as unknown as FixtureTradeBinding),
     { name: "FixtureProjectIdError", code: "invalid-project-id" });
-  // Processed observations can be rolled back, so the fixture contract has no such commitment.
+  // Processed observations can be rolled back, so the fixture contract excludes them.
   assert.throws(() => fixtureTradeFromIndexer(envelope(), binding({ commitment: "processed" })), BAD_METADATA);
   assert.throws(() => fixtureTradeFromIndexer(envelope({ slot: 1.5 }), binding()), BAD_METADATA);
   assert.throws(() => fixtureTradeFromIndexer(envelope({ id: SIGNATURE + ":pumpfun:trade:3" }), binding()), /id-mismatch/);
