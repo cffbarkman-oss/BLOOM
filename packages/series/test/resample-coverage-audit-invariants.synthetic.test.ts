@@ -381,18 +381,18 @@ test("reordered buckets keep every value but are not exact", () => {
   assert.equal(audit.exact, false);
 });
 
-// Current behaviour: every claim after the first one adds a finding with `actual: 2`.
-// A source bar claimed three times is reported twice, not once with `actual: 3`.
-test("a bucket listed three times reports each extra claim of its source bars", () => {
+// A source bar claimed three times is reported once with `actual: 3`, not once per extra claim.
+// Source findings follow source time, so input position 1 (the earlier bar) comes first.
+test("a bucket listed three times reports each source bar once with its claim count", () => {
   const bars = [NINE[1]!, NINE[0]!];
   const result = structuredClone(roll(bars));
   const only = result.buckets[0]!;
   result.buckets.push(structuredClone(only), structuredClone(only));
   const audit = summarizeOhlcvResampleAudit(bars, result);
-  const claim = (position: number) => ({ code: "source-double-counted", subject: "source", position, expected: 1, actual: 2 });
+  const claim = (position: number) => ({ code: "source-double-counted", subject: "source", position, expected: 1, actual: 3 });
   assert.deepEqual(audit.findings, [
     { code: "bucket-count-mismatch", subject: "result", position: null, expected: 1, actual: 3 },
-    claim(1), claim(0), claim(1), claim(0),
+    claim(1), claim(0),
   ]);
   assert.equal(audit.volumeDelta, 2n * audit.sourceVolume);
   assert.equal(audit.volumeConserved, false);
