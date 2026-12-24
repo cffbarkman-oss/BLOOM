@@ -30,6 +30,9 @@ import { detectTransactionVersion, isReadRecord, readJsonRpcResult, ReadTranspor
 // The indexer's store is append-only: never mix provisional and finalized history reads.
 const HISTORY_COMMITMENT = "finalized";
 
+/** The most requests one poll keeps in flight. A provider sees bursts of up to this many. */
+const READ_AHEAD = 5;
+
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal; redirect?: "error" }) => Promise<{
   ok: boolean;
   status: number;
@@ -332,6 +335,42 @@ function withGaps<T extends object>(value: T, gaps: RpcHistoryGap[]): T {
   return value;
 }
 
+type Outcome<T> = { value: T } | { error: unknown };
+
+/**
+ * Send reads ahead, but hand outcomes out strictly in input order.
+ *
+ * Each call returns the next input's value, or throws its error. With `ahead` false it sends
+ * at most that one read. With `ahead` true it first tops up the reads in flight to READ_AHEAD.
+ * An input that `alone` names is never in flight with any other read. `read` learns whether
+ * its request is part of a window, so it can pick the signal.
+ *
+ * Outcomes are settled as reads are sent, so an untaken one is never an unhandled rejection.
+ * The caller takes one at a time and never more than there are inputs.
+ */
+function readInOrder<Input, T>(
+  inputs: readonly Input[],
+  read: (input: Input, ahead: boolean) => Promise<T>,
+  alone: (input: Input) => boolean = () => false,
+): (ahead: boolean) => Promise<T> {
+  const untaken: Array<Promise<Outcome<T>>> = [];
+  let sent = 0;
+  const send = (ahead: boolean) => {
+    untaken.push(read(inputs[sent]!, ahead).then((value) => ({ value }), (error: unknown) => ({ error })));
+    sent += 1;
+  };
+  return async (ahead) => {
+    if (untaken.length === 0 && (!ahead || alone(inputs[sent]!))) {
+      send(false);
+    } else if (ahead) {
+      while (untaken.length < READ_AHEAD && sent < inputs.length && !alone(inputs[sent]!)) send(true);
+    }
+    const outcome = await untaken.shift()!;
+    if ("error" in outcome) throw outcome.error;
+    return outcome.value;
+  };
+}
+
 /** Bound optional work for the entire poll, including a fetch/body reader that ignores abort. */
 function metadataBudget(timeoutMs: number, parent?: AbortSignal) {
   const timeout = new AbortController();
@@ -440,7 +479,12 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     const newlyExpired: RpcHistoryGap[] = [];
     const transactions: RpcFetchBatch = [];
     let batchSampled = sampled;
-    const metadata = metadataBudget(metadataTimeoutMs, signal);
+    // Reads sent ahead stop when the caller cancels or when this poll ends without using them.
+    const unused = new AbortController();
+    const aheadSignal = signal === undefined ? unused.signal : AbortSignal.any([signal, unused.signal]);
+    const metadata = metadataBudget(metadataTimeoutMs, aheadSignal);
+    // After a rejected poll, read one at a time: a provider that refused a burst gets no second one.
+    const mayReadAhead = !rejectedTransactionPoll;
     const failedRead = (entry: PendingRead) => {
       const failed = { ...entry, attempts: entry.attempts + 1 };
       if (failed.attempts >= maxReadAttempts) {
@@ -451,13 +495,27 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       }
       return failed;
     };
+    const nextTransaction = readInOrder(
+      candidates,
+      (entry, ahead) => getTransaction({
+        url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug,
+        signal: ahead ? aheadSignal : signal,
+      }),
+      // A burst can fail as a whole: never let one spend the last attempt of a signature.
+      (entry) => entry.attempts + 1 >= maxReadAttempts,
+    );
     try {
+      // Probe first: a window opens only behind a completed read, and a failed read closes it.
+      let ahead = false;
       for (const entry of candidates) {
         let transaction: RpcTransactionLike | null;
         try {
-          transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug, signal });
+          transaction = await nextTransaction(ahead);
+          // The outcome may have settled some time before the caller cancelled.
+          signal?.throwIfAborted();
         } catch (error) {
           signal?.throwIfAborted();
+          ahead = false;
           const failed = failedRead(entry);
           // Keep the original all-or-nothing behavior for a first ambiguous transport
           // failure, but retain *all* listed candidates even if the window advances.
@@ -496,6 +554,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
           batchSampled += 1;
         }
         transactions.push(transaction);
+        ahead = mayReadAhead;
       }
       // One block lookup per slot per poll, even for a single transaction: others from the
       // same slot may arrive in later polls. Keep block lookups local to each poll.
@@ -505,10 +564,13 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         if (group === undefined) bySlot.set(transaction.slot, [transaction]);
         else group.push(transaction);
       }
-      for (const [slot, group] of bySlot) {
-        const positions = await metadata.read((optionalSignal) => getBlockPositions({
-          url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal,
-        }));
+      const nextPositions = readInOrder([...bySlot.keys()], (slot) => metadata.read((optionalSignal) => getBlockPositions({
+        url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal,
+      })));
+      ahead = false;
+      for (const group of bySlot.values()) {
+        const positions = await nextPositions(ahead);
+        ahead = mayReadAhead && positions !== undefined;
         if (positions === undefined) continue;
         for (const transaction of group) {
           const index = positions.get(transaction.signature);
@@ -524,6 +586,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       }
     } finally {
       metadata.close();
+      unused.abort();
     }
     // Only mark successful deliveries seen; expiry is explicit gap evidence, not a deliverable
     // transaction. On cancellation no staged deliveries or attempt changes are committed.
