@@ -286,6 +286,81 @@ test("reads take only new records from the journal, and a replaced reader is alw
   assert.equal(over.ownRelations(h.viewer).following.length, 1);
 });
 
+test("a host hook that writes to the same service during a read cannot show a viewer what they were never allowed to see", () => {
+  const [author, viewer, other] = people as [typeof people[0], typeof people[0], typeof people[0]];
+  const iso = () => new Date(f.now * 1000).toISOString();
+  const profile = (handle: string, bio: string, visibility: Visibility) => ({ handle, displayName: "Synthetic", bio, privacy: { visibility } });
+  const link = { kind: "asset", id: assets[0]! } as const;
+  const start = new InMemoryCommunityRepository<SocialRecord>(iso);
+  const setup = new SocialService(start, () => f.now);
+  setup.upsertProfile(author, profile("synthetic_author", "SECRET", "followers"));
+  setup.upsertProfile(viewer, profile("synthetic_viewer", "", "public"));
+  setup.upsertProfile(other, profile("synthetic_other", "", "public"));
+  const secret = setup.publish(author, { kind: "ruff", text: "SECRET", link, visibility: "followers" });
+  // Newest, so the home feed reaches a hook before it looks at the secret post.
+  setup.publish(other, { kind: "ruff", text: "synthetic other", link, visibility: "public" });
+  setup.follow(viewer, other.principalId, true);
+  const surfaces: Record<string, (s: SocialService) => unknown> = {
+    post: s => s.post(viewer, secret.id), listedPost: s => s.listedPost(viewer, secret.id),
+    profile: s => s.profile(viewer, author.principalId), listedProfile: s => s.listedProfile(viewer, author.principalId),
+    assetFeed: s => s.feed(viewer, "asset", link.id), profileFeed: s => s.feed(viewer, "profile", author.principalId),
+    homeFeed: s => s.feed(viewer, "home"), otherProfile: s => s.profile(viewer, other.principalId),
+  };
+  /** Reads once, with the write made inside the given host call, then again. */
+  const run = (read: (s: SocialService) => unknown, at: number, incremental: boolean) => {
+    const journal = new InMemoryCommunityRepository<SocialRecord>(iso);
+    for (const record of start.all()) journal.append(record);
+    let calls = 0, wrote = false;
+    const host = () => {
+      if (++calls !== at || wrote) return;
+      wrote = true;
+      service.edit(author, secret.id, { text: "clean", visibility: "public" });
+      service.upsertProfile(author, profile("synthetic_author", "clean", "public"));
+      service.follow(viewer, author.principalId, true);
+      service.setWallet(other, "synthetic-wallet", true);
+      service.ownerOf({ kind: "post", id: secret.id });
+    };
+    const service: SocialService = new SocialService(incremental ? journal : plain(journal), () => f.now, { moderation: {
+      isHidden: () => { host(); return false; }, isRemovedFromListings: () => { host(); return false; }, labels: () => { host(); return []; },
+    } });
+    const during = outcome(() => read(service));
+    return { wrote, during, after: outcome(() => read(service)) };
+  };
+  for (const [name, read] of Object.entries(surfaces)) {
+    let at = 1;
+    for (;; at++) {
+      const kept = run(read, at, true), replayed = run(read, at, false);
+      assert.doesNotMatch(JSON.stringify([kept, replayed]), /SECRET/, `${name}, write in host call ${at}`);
+      // The plain journal is replayed in full on every call: the reference answer.
+      assert.deepEqual(kept, replayed, `${name}, write in host call ${at}`);
+      if (!kept.wrote) break;
+      assert.match(JSON.stringify(kept.after), name === "otherProfile" ? /synthetic-wallet/ : /clean/);
+    }
+    assert.ok(at > 1, `${name} calls the host`);
+  }
+});
+
+test("what a temporarily replaced reader returned is not kept once the journal's own reader is back", () => {
+  const h = pairOfPeople();
+  h.first.service.preference(h.author, h.viewer.principalId, "block", true);
+  const shown = () => h.first.service.post(h.viewer, h.post.id) !== null;
+  assert.equal(shown(), false);
+  h.domain.all = () => InMemoryCommunityRepository.prototype.all.call(h.domain).map(record =>
+    record.kind === "preference" ? { ...record, enabled: false } : record);
+  assert.equal(shown(), true);
+  delete (h.domain as Partial<typeof h.domain>).all;
+  assert.equal(shown(), false);
+
+  const m = pairOfPeople();
+  const target = { kind: "post", id: m.post.id } as const;
+  m.first.moderation.moderate(moderator, { id: "synthetic-hide", target, action: "hide", ground: "spam", reason: "synthetic" });
+  m.moderation.all = () => InMemoryCommunityRepository.prototype.all.call(m.moderation).map(record => record.kind === "moderation" ?
+    { ...record, action: { ...record.action, target: { kind: "profile", id: m.author.principalId } } } : record);
+  assert.equal(m.first.moderation.isHidden(target), false);
+  delete (m.moderation as Partial<typeof m.moderation>).all;
+  assert.equal(m.first.moderation.isHidden(target), true);
+});
+
 test("journal since() names exactly the records after a count, detached and in append order", () => {
   const h = pairOfPeople();
   const all = h.domain.all();

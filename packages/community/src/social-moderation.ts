@@ -212,7 +212,7 @@ export class SocialModerationService implements SocialVisibility {
    * open and after any refusal, everything is replayed. The owner lookup is
    * live, so owners are asked again on every call: a changed or unavailable
    * owner still refuses the read.
-   * The result is live and private: clone whatever leaves this class. */
+   * The result is private: clone whatever leaves this class. */
   private snapshot(): Replayed {
     this.assertReadable();
     const previous = this.validated;
@@ -223,7 +223,8 @@ export class SocialModerationService implements SocialVisibility {
       if (this.ownerOf.permanent) break;
     }
     const state = added ? applyRecords(previous, added) : applyRecords(replayFrom(this.ownerOf), this.repository.all());
-    if (this.repository.since) this.validated = state;
+    // Never keep what a reader returned that the port does not vouch for.
+    if (added ?? this.repository.since?.(state.ids.size)) this.validated = state;
     return state;
   }
 

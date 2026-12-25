@@ -349,6 +349,14 @@ function replay(records: readonly SocialRecord[], state: State = {
   return state;
 }
 
+/** Same entries in new containers. Entries are replaced, never edited, so what
+ * is added to the copy cannot be seen through the original. */
+function copyState(s: State): State {
+  return { ids: new Set(s.ids), profiles: new Map(s.profiles), handles: new Map(s.handles), wallets: new Map(s.wallets),
+    follows: new Map(s.follows), friendships: new Map(s.friendships), preferences: new Map(s.preferences), posts: new Map(s.posts),
+    holds: new Map(s.holds), abuseAppeals: new Map(s.abuseAppeals), guarded: s.guarded, lastAt: s.lastAt };
+}
+
 export interface SocialOptions {
   /** Local synthetic structurally allowed hosts. No link safety or reputation verdict. */
   readonly allowedHosts?: readonly string[];
@@ -395,13 +403,17 @@ export class SocialService {
   /** The replay of the whole journal as it is now. Only records added since the
    * last call are read when the port can name them (whoever added them);
    * otherwise, at open and after any refusal, everything is replayed.
-   * The result is live and private: clone whatever leaves this class. */
+   * A returned state never changes: a host callback may write to this service
+   * in the middle of a read, and that read must not pair a revision it already
+   * holds with a later follow. New records therefore go into a copy.
+   * The result is private: clone whatever leaves this class. */
   private load(): State {
     const previous = this.validated;
     this.validated = undefined; // stays dropped if anything below throws
     const added = previous && this.repository.since?.(previous.ids.size);
-    const s = added ? replay(added, previous) : replay(this.repository.all());
-    if (this.repository.since) this.validated = s;
+    const s = added ? replay(added, added.length ? copyState(previous) : previous) : replay(this.repository.all());
+    // Never keep what a reader returned that the port does not vouch for.
+    if (added ?? this.repository.since?.(s.ids.size)) this.validated = s;
     return s;
   }
   private actor(identity: CommunityIdentity): string {
