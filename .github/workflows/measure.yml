@@ -1,0 +1,58 @@
+name: measure (temporary)
+on:
+  push:
+    branches: [t3/ci-win-measure]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: time npm run build
+      - run: node .measure/unit.mjs ${{ matrix.shard }}/4 > files.jsonl || true
+      - uses: actions/upload-artifact@v4
+        with: {name: "unit-${{ matrix.shard }}", path: files.jsonl}
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [selftest, perf, incremental]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: time npm run build
+      - if: matrix.what == 'selftest'
+        run: |
+          sed -i 's|^  const args = checkerArgs(script);\n  try|&|; s|^function mutation(name, mutate, restore, script, expect) {|&\n  const t0 = performance.now(); process.on("exit", () => {}); globalThis.__m ??= []; const push = results.push.bind(results); queueMicrotask(() => {}); globalThis.__m.push([name, script, t0]);|' scripts/selftest.mjs
+          echo 'console.log("TIMES " + JSON.stringify(globalThis.__m.map(([n, s, t], i, a) => [s, n, Math.round((a[i + 1]?.[2] ?? performance.now()) - t)])));' >> scripts/selftest.mjs
+          time node scripts/selftest.mjs || true
+      - if: matrix.what == 'perf'
+        env: {BARK_PERF_RUN: "1"}
+        run: |
+          time node scripts/perf-budgets.mjs
+          cat dist/perf-budgets-report.synthetic.json | head -c 6000
+      - if: matrix.what == 'incremental'
+        run: |
+          time tar c --zstd -f /tmp/d.tzst $(find packages apps docs/oracles -name dist -type d -prune -not -path '*/node_modules/*') $(find packages apps docs/oracles -name '*.tsbuildinfo' -not -path '*/node_modules/*')
+          ls -la /tmp/d.tzst
+          git ls-files -z -- '*.ts' '*.tsx' | xargs -0 touch
+          git ls-files -z -- '*tsconfig*.json' '*package.json' | xargs -0 touch -d 2020-01-01
+          time npm run build
+          time npm run typecheck
+          echo 'export const measured: number = 1;' >> packages/solana/src/index.ts
+          time npm run build
