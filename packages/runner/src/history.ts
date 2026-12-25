@@ -249,7 +249,11 @@ function retainedBytes(fold: GapFold): number {
 
 interface KnownJournal {
   stamp: BigIntStats;
-  /** The stamp was already old when the bytes were read, so any later write must change it. */
+  /** The stamp was already old when the bytes were read, so a write that starts later must change
+   * it. An append that was under way changes the size. Not seen until the next change: an overwrite
+   * of the same size that stalled for longer than the settle window (the kernel sets the times
+   * before it copies the data), a store through a memory map, and a disk fault. Nothing in Bark
+   * writes a gap journal in those ways; it only appends. */
   settled: boolean;
   /** All rows up to the last newline, and the digest of exactly those bytes. */
   rows: GapFold;

@@ -679,7 +679,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `appendFileSync(this.#path)`, `mkdirSync(dirname(this.#path))` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `fsyncSync(fd)`, `mkdirSync(path)`, `openSync(path, flags: "r")`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, this.path)`, `unlinkSync(temporary)`, `writeFileSync(fd)` |
-| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `appendFileSync(fd)`, `mkdirSync(dirname(path))`, `openSync(path, flags: "a+")`, `renameSync(temp, path)`, `rmSync(path)`, `rmSync(temp)`, `writeFileSync(temp)` |
+| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `appendFileSync(fd)`, `mkdirSync(dirname(path))`, `openSync(path, flags: "a+")`, `openSync(this.path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK)`, `renameSync(temp, path)`, `rmSync(path)`, `rmSync(temp)`, `writeFileSync(temp)` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK)` |
 | [packages/telemetry/src/logger.ts](../../packages/telemetry/src/logger.ts) | `writeSync(2)` |
 | [packages/telemetry/src/product-sinks.ts](../../packages/telemetry/src/product-sinks.ts) | `openSync(this.#path, flags: constants.O_WRONLY &#124; constants.O_APPEND &#124; constants.O_CREAT &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)`, `writeSync(fd)` |
@@ -1347,7 +1347,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/rewards/src/referral.ts](../../packages/rewards/src/referral.ts) | `BigInt`, `validateReferralProgram` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [packages/runner/src/history-read.ts](../../packages/runner/src/history-read.ts) | `JSON.stringify` |
-| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `text` |
+| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `parseGapRows`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode`, `parse` |
 | [packages/search/src/paste-resolve.ts](../../packages/search/src/paste-resolve.ts) | `URL` |
