@@ -49,6 +49,8 @@ export function scanFenceSites(sources) {
     baseUrl: ROOT, paths, allowJs: true, noLib: true, types: [],
     skipLibCheck: true,
   };
+  const importers = new Map();
+  const resolutions = ts.createModuleResolutionCache(ROOT, name => name, options);
   const host = {
     getSourceFile: (file, languageVersion) => files.has(file)
       ? ts.createSourceFile(file, files.get(file), languageVersion, true) : undefined,
@@ -61,11 +63,20 @@ export function scanFenceSites(sources) {
     readFile: file => files.get(file),
     directoryExists: path => directories.has(path),
     writeFile: () => { throw new Error("Read-only fence inventory"); },
+    // Records every edge the compiler resolves, including import(), import types and require.
+    resolveModuleNameLiterals: (literals, file, redirected) => literals.map(literal => {
+      const found = ts.resolveModuleName(literal.text, file, options, host, resolutions, redirected);
+      const target = found.resolvedModule?.resolvedFileName;
+      if (target !== undefined) importers.set(target, (importers.get(target) ?? new Set()).add(file));
+      return found;
+    }),
   };
   const program = ts.createProgram([...files.keys()], options, host);
   const checker = program.getTypeChecker();
   const result = [];
+  const candidates = reachesApi(program.getSourceFiles(), importers);
   for (const sf of program.getSourceFiles()) {
+    if (candidates !== undefined && !candidates.has(sf.fileName)) continue;
     const path = sf.fileName.slice(ROOT.length + 1);
     visit(sf, node => {
       if (!ts.isCallExpression(node)) return;
@@ -83,6 +94,20 @@ export function scanFenceSites(sources) {
     });
   }
   return sorted(result);
+}
+
+/** The files whose import graph reaches the fence declaration. Types travel between modules only along
+ * imports, so no expression in any other module can have the fence's signature, and type-checking it
+ * finds nothing. Returns undefined (check every file) if any file could pass types without an import:
+ * a script (CommonJS included), a global or module augmentation, a UMD global, or a triple-slash reference. */
+function reachesApi(files, importers) {
+  if (files.some(sf => !ts.isExternalModule(sf) || sf.referencedFiles.length > 0 ||
+      sf.typeReferenceDirectives.length > 0 || sf.statements.some(node => ts.isNamespaceExportDeclaration(node) ||
+        ts.isModuleDeclaration(node) &&
+        (ts.isStringLiteral(node.name) || (node.flags & ts.NodeFlags.GlobalAugmentation) !== 0)))) return undefined;
+  const reached = new Set([API]);
+  for (const file of reached) for (const importer of importers.get(file) ?? []) reached.add(importer);
+  return reached;
 }
 
 // Rows are keyed by file and enclosing symbol, never by line: names of the
