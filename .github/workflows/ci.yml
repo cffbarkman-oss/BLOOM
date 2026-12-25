@@ -162,7 +162,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/cache/save@v4
-        if: github.event_name == 'push' && matrix.node == 22
+        if: matrix.node == 22
         with:
           path: "packages/*/dist\napps/web/dist\ndocs/oracles/staged/dist"
           key: tsc-build-v1-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json', 'tsconfig.json', 'tsconfig.base.json', 'packages/*/tsconfig.json', 'packages/*/package.json', 'apps/web/tsconfig.json', 'apps/web/package.json', 'docs/oracles/staged/tsconfig.json', 'docs/oracles/staged/package.json') }}-${{ github.sha }}

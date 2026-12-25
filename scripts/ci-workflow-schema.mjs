@@ -233,7 +233,7 @@ export const mergeCommand = "node scripts/gate-shards.mjs merge dist/gate-shards
  * request, and this one saves none. `build` publishes the digest that the `gates` legs compare with each shard's. */
 const buildCacheKey = "tsc-build-v1-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json', 'tsconfig.json', 'tsconfig.base.json', 'packages/*/tsconfig.json', 'packages/*/package.json', 'apps/web/tsconfig.json', 'apps/web/package.json', 'docs/oracles/staged/tsconfig.json', 'docs/oracles/staged/package.json') }}-";
 const buildCache = { path: "packages/*/dist\napps/web/dist\ndocs/oracles/staged/dist", key: buildCacheKey + "${{ github.sha }}" };
-const savesBuildCache = "github.event_name == 'push' && matrix.node == 22";
+const savesBuildCache = "matrix.node == 22";
 export const prepareCommand = "node scripts/build-cache.mjs prepare";
 export const digestCommand = "node scripts/build-cache.mjs digest";
 const shardUpload = (name, path, when) => ({ ...upload(name, path, "x"), if: when === undefined ? "always()" : "always() && " + when });
