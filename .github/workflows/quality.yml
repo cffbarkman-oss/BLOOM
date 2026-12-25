@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Pushes to main use the same paths filter as pull requests (25 Dec 2026). This nightly run and a
+  # manual dispatch skip the filter and run every step, so a path the filter misses shows within a day.
+  schedule:
+    - cron: "52 1 * * *"
+  workflow_dispatch:
 permissions:
   contents: read
 # T3 t240 (12 Dec 2026): a newer push to the same pull request cancels the older
@@ -25,12 +30,25 @@ jobs:
           fetch-depth: 2
       - id: filter
         name: In-job paths filter (fast-path)
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          case "$EVENT" in
+            pull_request) base=$(git rev-parse HEAD^1) ;;
+            push)
+              # The whole push, however many commits it holds: compare with main's previous tip.
+              base=$BEFORE
+              git fetch --no-tags --depth=1 origin "$base" || base= ;;
+            *) base= ;;
+          esac
+          # Schedule, dispatch, a new branch or an unreadable base: run everything.
+          if [ -z "$base" ] || ! changed=$(git diff --name-only --no-renames "$base" HEAD); then
             echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Running everything: no base to compare with"
             exit 0
           fi
-          if git diff --name-only HEAD^1 HEAD | grep -Eq '^(\.github/workflows/quality\.yml|scripts/check-static\.py|AGENTS\.md|CLAUDE\.md|docs/(FOUNDATION|DECISIONS|MIGRATION_HANDOFF|TOKEN_PAGE_SPEC)\.md|docs/reviews/TAB[56]_.*\.md|docs/visual-review/)'; then
+          if printf '%s\n' "$changed" | grep -Eq '^(\.github/workflows/quality\.yml|scripts/check-static\.py|AGENTS\.md|CLAUDE\.md|docs/(FOUNDATION|DECISIONS|MIGRATION_HANDOFF|TOKEN_PAGE_SPEC)\.md|docs/reviews/TAB[56]_.*\.md|docs/visual-review/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
