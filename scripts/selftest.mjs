@@ -742,32 +742,36 @@ mutation("CI event checkout credentials persisted", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace(/(ref: \$\{\{ github\.sha \}\}\n {10}fetch-depth: 0\n {10}persist-credentials: )false/, "$1true"),
 }, null, "verify-index.mjs --check", "neither checkout may persist credentials");
-// Intentional overlap (ci-05, narrowed by ci-07/T3 t296): the direct unit job and
-// system's test:system step run on the nightly schedule and on a dispatch, next to
-// the aggregate; system's e2e script runs on every full run. On every other run the
-// aggregate in the gates legs is the only run of the workspace, system and offline
-// e2e dry-run suites, so it must keep each of them.
-for (const command of ["npm test", "npm run test:system", "node scripts/e2e.mjs"]) {
-  mutation("CI direct suite missing: " + command, {
+// test-purge: the unit and gates jobs each run one part of the aggregate, and system runs the real e2e
+// script and the perf measurement. No command is repeated, so losing any one of them loses coverage.
+for (const command of ["node scripts/e2e.mjs", "node scripts/perf-budgets.mjs"]) {
+  mutation("CI direct command missing: " + command, {
     file: ".github/workflows/ci.yml",
     to: (original) => withoutCiStep(original, ciRunStep(command)),
-  }, null, "verify-index.mjs --check", "nightly runs keep every direct suite on both Node versions");
+  }, null, "verify-index.mjs --check", "full runs keep every direct command on both Node versions");
 }
-for (const [gate, command] of [["unit tests", '["npm", "test"]'], ["system tests", '["npm", "run", "test:system"]'], ["e2e dry run", '["node", "scripts/e2e.mjs", "--dry-run", "--check"]']]) {
+for (const [gate, command] of [["unit tests", '["npm", "test"]'], ["e2e dry run", '["node", "scripts/e2e.mjs", "--dry-run", "--check"]']]) {
   mutation("CI aggregate loses its " + gate + " gate", {
     file: "scripts/check-all.mjs",
     to: (original) => original.replace('  ["' + gate + '", ' + command + '],\n', ""),
-  }, null, "verify-index.mjs --check", "on other pull requests, gates (22) is the only run of this suite");
+  }, null, "verify-index.mjs --check", "on other pull requests, the aggregate is the only run of this suite");
 }
 const heavyOrFull = "needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)";
-mutation("CI pull requests skip the aggregate", {
+for (const part of ["unit", "gates"]) {
+  const step = condition => "      - run: npm run check\n        if: " + condition + "\n        env:\n          BARK_GATE_PART: " + part + "\n";
+  mutation("CI pull requests skip the " + part + " part of the aggregate", {
+    file: ".github/workflows/ci.yml",
+    to: (original) => original.replace(step(heavyOrFull), step("needs.changes.outputs.tier == 'full'")),
+  }, null, "verify-index.mjs --check", "Node 22 runs every gate on every pull request that is not light");
+}
+mutation("CI runs the same aggregate part twice", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("      - run: npm run check\n        if: " + heavyOrFull + "\n", "      - run: npm run check\n        if: needs.changes.outputs.tier == 'full'\n"),
-}, null, "verify-index.mjs --check", "gates (22) runs every gate on every pull request that is not light");
+  to: (original) => original.replace("BARK_GATE_PART: unit", "BARK_GATE_PART: gates"),
+}, null, "verify-index.mjs --check", "the workspace suite needs the unit part");
 mutation("CI measures perf on every pull request", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}", 'BARK_PERF_RUN: "1"'),
-}, null, "verify-index.mjs --check", "only trunk runs take the perf measurement");
+  to: (original) => original.replace("BARK_GATE_PART: gates\n", 'BARK_GATE_PART: gates\n          BARK_PERF_RUN: "1"\n'),
+}, null, "verify-index.mjs --check", "only full runs take the perf measurement");
 mutation("CI full runs lose the Node 24 system leg", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replaceAll("        if: needs.changes.outputs.tier == 'full'\n", "        if: needs.changes.outputs.tier == 'full' && matrix.node == 22\n"),
@@ -794,10 +798,6 @@ mutation("CI two-tier marker missing", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("# bark-ci-tiers: v1\n", ""),
 }, null, "verify-index.mjs --check", "the runner's two-tier marker stays");
-mutation("CI unit suite back on every full run", {
-  file: ".github/workflows/ci.yml",
-  to: (original) => original.replaceAll("        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')\n", "        if: needs.changes.outputs.tier == 'full'\n"),
-}, null, "verify-index.mjs --check", "the duplicate direct suites run only on the schedule and a dispatch");
 // The light gate subset and the light-eligible rule, pinned directly.
 results.push({ name: "light tier keeps the tree-wide gates", script: "ci-tier.mjs",
   passed: ["secret scan", "protected-regions", "commit scope", "licences and notices", "forbidden sources", "SBOM", "urls", "findings refs",

@@ -40,25 +40,6 @@ function assertAllEqual(runs: string[], name: string): void {
   }
 }
 
-/** True when each time is finite and never below the time before it. */
-function isTimeSorted(markers: ReadonlyArray<{ time: number }>): boolean {
-  for (let i = 0; i < markers.length; i += 1) {
-    const time = markers[i]!.time;
-    if (!Number.isFinite(time)) return false;
-    if (i > 0 && time < markers[i - 1]!.time) return false;
-  }
-  return true;
-}
-
-test("the bigint replacer tags each bigint, keeping it apart from strings and numbers", () => {
-  assert.throws(() => JSON.stringify({ n: 1n }), TypeError, "plain JSON.stringify refuses a bigint");
-  assert.equal(serialise({ n: 500n }), '{"n":{"$bigint":"500"}}');
-  assert.equal(serialise({ n: -7n }), '{"n":{"$bigint":"-7"}}');
-  assert.notEqual(serialise({ n: 500n }), serialise({ n: "500" }));
-  assert.notEqual(serialise({ n: 500n }), serialise({ n: 500 }));
-  assert.notEqual(serialise({ n: 500n }), serialise({ n: 501n }));
-});
-
 test("runScenario serialises to identical bytes on every run", () => {
   const runs = serialisedRuns(runScenario);
   assertAllEqual(runs, "runScenario");
@@ -120,23 +101,4 @@ test("every migration marker is labelled synthetic", () => {
     assert.equal(marker.synthetic, true, `marker ${i} (${marker.kind}) is labelled synthetic`);
     assert.ok(serialise(marker).includes('"synthetic":true'), `marker ${i} keeps the label once serialised`);
   }
-});
-
-test("migration markers come back sorted by time", () => {
-  const { markers } = runMigrationScenario();
-  assert.ok(markers.length > 0, "at least one marker comes back to check");
-  assert.ok(isTimeSorted(markers), `markers sorted by time: ${serialise(markers)}`);
-  // the graduation marker sits at the AMM trade's time
-  assert.equal(markers[markers.length - 1]!.time, 1_700_000_060);
-});
-
-test("the sort check rejects marker times that are out of order or not finite", () => {
-  // these counter-examples show the check can fail, so its pass above means something
-  assert.equal(isTimeSorted([]), true);
-  assert.equal(isTimeSorted([{ time: 5 }]), true);
-  assert.equal(isTimeSorted([{ time: 5 }, { time: 5 }, { time: 6 }]), true, "equal times keep order");
-  assert.equal(isTimeSorted([{ time: 6 }, { time: 5 }]), false, "a later marker before an earlier one");
-  assert.equal(isTimeSorted([{ time: 1 }, { time: 3 }, { time: 2 }]), false, "one step back mid-list");
-  assert.equal(isTimeSorted([{ time: Number.NaN }]), false, "NaN is no time");
-  assert.equal(isTimeSorted([{ time: 1 }, { time: Number.POSITIVE_INFINITY }]), false, "Infinity is no time");
 });

@@ -81,13 +81,11 @@ export const HEAVY_GATE_DOCS = Object.freeze({
   "calibration": [],
   "held-out evaluation": ["docs/eval/"],
   "AstraSol model cards": ["docs/eval/"],
-  "system tests": ["docs/evidence/", "docs/recon/"],
   "e2e dry run": [],
   // Unit tests also copy every listed file into a disposable fixture
   // (scripts/gate-mutations.synthetic.test.mjs) and rerun three light gates
   // there (lockfile integrity, counts, frontier TODO registry); the copy does
-  // not depend on any doc's content beyond what those gates check. The pretest
-  // is the light `index` gate.
+  // not depend on any doc's content beyond what those gates check.
   "unit tests": ["docs/api-launchpad.md", "docs/embed-widget.md", "docs/env.md", "docs/eval/", "docs/evidence/", "docs/fixtures/",
     "docs/frontier-todos.md", "docs/gates.md", "docs/lifecycle.md", "docs/oracles/", "docs/recon/", "docs/runbooks/alerts.md"],
   "serve self test": [],
@@ -172,7 +170,7 @@ export const RESULT_JOBS = Object.freeze(["changes", "light", "build", "unit", "
 /** The jobs each tier needs to have succeeded (T3 t296). */
 export const REQUIRED_BY_TIER = Object.freeze({
   light: Object.freeze(["changes", "light"]),
-  heavy: Object.freeze(["changes", "build", "gates"]),
+  heavy: Object.freeze(["changes", "build", "unit", "gates"]),
   full: Object.freeze(["changes", "build", "system", "gates", "unit"]),
 });
 

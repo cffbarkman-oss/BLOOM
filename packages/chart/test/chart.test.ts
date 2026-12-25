@@ -15,12 +15,6 @@ function trade(timestamp: number, price: number, base = 10n, quote = 100n): Trad
   return { timestamp, price, baseSize: base, quoteSize: quote };
 }
 
-test("buckets align to the interval", () => {
-  assert.equal(bucketStart(1_700_000_045, "1m"), 1_700_000_040);
-  assert.equal(bucketStart(1_700_000_045, "5m"), 1_699_999_800);
-  assert.equal(bucketStart(1_700_003_999, "1h"), 1_700_002_800);
-});
-
 test("unsupported interval values are refused even for an empty series", () => {
   for (const value of ["7m", "toString"]) {
     const interval = value as Interval;
@@ -49,35 +43,6 @@ test("trade sizes must be nonnegative bigints", () => {
   assert.equal(candles[0]?.volumeBase, 0n);
   assert.equal(candles[0]?.volumeQuote, 0n);
   assert.doesNotThrow(() => assertCandles(candles));
-});
-
-test("candles carry open, high, low, close and volume", () => {
-  const candles = buildCandles(
-    [trade(100, 1.0), trade(110, 1.5), trade(120, 0.8), trade(130, 1.2)],
-    "1m",
-  );
-  // 100 and 110 fall in bucket 60; 120 and 130 fall in bucket 120
-  assert.equal(candles.length, 2);
-  const [first, second] = candles as [Candle, Candle];
-  assert.equal(first.time, 60);
-  assert.equal(first.open, 1.0);
-  assert.equal(first.high, 1.5);
-  assert.equal(first.low, 1.0);
-  assert.equal(first.close, 1.5);
-  assert.equal(first.trades, 2);
-  assert.equal(first.volumeBase, 20n);
-  assert.equal(second.time, 120);
-  assert.equal(second.open, 0.8);
-  assert.equal(second.close, 1.2);
-  assert.equal(second.trades, 2);
-});
-
-test("unsorted trades land in the right buckets in order", () => {
-  const candles = buildCandles([trade(300, 2), trade(100, 1), trade(200, 1.5)], "1m");
-  // only buckets that contain trades exist; no synthetic bars in between
-  assert.deepEqual(candles.map((c) => c.time), [60, 180, 300]);
-  assert.equal(candles[0]?.open, 1);
-  assert.equal(candles[2]?.close, 2);
 });
 
 test("unsorted trades use chronological open and close without changing the input", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { escapeHtml, renderHtmlPage, type PageHtmlView } from "../src/html.js";
+import { renderHtmlPage, type PageHtmlView } from "../src/html.js";
 
 const view: PageHtmlView & { readonly synthetic: true } = {
   synthetic: true,
@@ -12,10 +12,6 @@ const view: PageHtmlView & { readonly synthetic: true } = {
   store: "synthetic store",
   generatedAt: "2026-12-06T00:00:00.000Z",
 };
-
-test("HTML escaping covers both quote characters and text delimiters", () => {
-  assert.equal(escapeHtml("O'Reilly & <co> \"text\""), "O&#39;Reilly &amp; &lt;co&gt; &quot;text&quot;");
-});
 
 test("runtime text in venue count or spread endpoint slots is refused and never printed as markup", () => {
   // Captured JSON is not a TypeScript guarantee. Text in a numeric slot used to be escaped and

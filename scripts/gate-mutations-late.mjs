@@ -59,11 +59,6 @@ export const CASES = [
     expect: /AstraSol model-card registry does not satisfy the synthetic v1 contract/,
   },
   {
-    gate: "system tests", description: "Plant a failing assertion in the compiled integration suite.",
-    mutate: root => failSuite(root, "packages/integration/dist/test/evidence.test.js"),
-    expect: /not ok [0-9]+ - synthetic gate mutation control/,
-  },
-  {
     gate: "e2e dry run", description: "Remove one named step from the frozen offline harness manifest.",
     mutate: root => json(root, "docs/e2e-golden.json", value => { value.steps.pop(); }),
     expect: /e2e step list changed/,

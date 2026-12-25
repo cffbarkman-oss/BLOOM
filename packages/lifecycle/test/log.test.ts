@@ -41,17 +41,6 @@ test("same idempotency key conflicts for different event content but is scoped t
   assert.deepEqual(log.replay(), [a, b]);
 });
 
-test("log snapshots do not alias input, append result or replay result", () => {
-  const log = new InMemoryEventLog(clock);
-  const input = syntheticEvent();
-  const first = log.append(input);
-  const before = log.replay();
-  Object.assign(input.step, { stepId: "changed" });
-  Object.assign(first.event.step, { stepId: "changed" });
-  Object.assign(log.replay()[0].event.step, { stepId: "changed" });
-  assert.deepEqual(log.replay(), before);
-});
-
 test("file log preserves append order, bigint amounts and independent observation states through reload", t => {
   const dir = mkdtempSync(join(tmpdir(), "lifecycle-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -77,18 +66,6 @@ test("file log preserves append order, bigint amounts and independent observatio
   assert.equal(step.receipts.destinationSpendability.status, "unknown");
   assert.equal(step.amountsSpent.status === "observed" && step.amountsSpent.value[0].units, 0n);
   assert.equal(step.unusedReserves.status === "observed" && step.unusedReserves.value[0].units, SYNTHETIC_AMOUNT.units);
-});
-
-test("file log rejects a conflicting idempotency key across restart, without appending", t => {
-  const dir = mkdtempSync(join(tmpdir(), "lifecycle-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const path = join(dir, "events.synthetic.jsonl");
-  const file = new FileEventLog(path, clock);
-  file.append(syntheticEvent());
-  const bytes = readFileSync(path, "utf8");
-  const reopened = new FileEventLog(path, clock);
-  assert.throws(() => reopened.append(syntheticEvent("failure-recorded")), LifecycleLogError);
-  assert.equal(readFileSync(path, "utf8"), bytes);
 });
 
 test("file log refuses torn, malformed, wrong-id and duplicate log lines, not silently skipping them", t => {

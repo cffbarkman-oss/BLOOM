@@ -14,7 +14,7 @@ After `npm ci && npm run build`, run the full offline suite:
 BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs
 ```
 
-The full suite is opt-in because it runs every clean and mutated command, including the unit and system suites.
+The full suite is opt-in because it runs every clean and mutated command, including the workspace suite.
 The default `npm test` subset runs `lockfile integrity`, `counts`, `frontier TODO registry` plus manifest, guide and verdict assertions.
 Each case runs the real gate unless a narrower evidence path is explicitly identified.
 Selftest-group mutations verify assertion-failure propagation, not a second independent audit of every assertion.
@@ -26,7 +26,7 @@ See the S127 [handoff](handoff/wave4-127-gate-mutation-tests.md) for the full-su
 ## When to run the full suite
 
 No CI run starts the full suite automatically. CI and `npm run check` run only the default subset
-(3 of the 80 cases), inside `npm test`. Run the full suite at two points:
+(3 of the 79 cases), inside `npm test`. Run the full suite at two points:
 
 - **Before every gate-changing merge**, on the head of the pull request, and again if that head moves.
   A pull request is gate-changing when it changes the gate list in `scripts/check-all.mjs`, a script that a
@@ -85,7 +85,7 @@ A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing
 | observability SLO selftests | synthetic SLO compiler fixtures match emitted metric, route and view registries; deterministic rule and panel rendering, runbook coverage and drift detection are exercised in temporary test directories only; operational artifacts are blocked by scope | propagates a planted assertion failure in scripts/slo.synthetic.test.mjs | Nonzero exit; actual gate command |
 | program drift selftests | synthetic account observations exercise opt-in read-only program monitoring, loader and IDL validation, pinned comparisons and unavailable-state reporting | propagates a planted assertion failure in scripts/program-drift.synthetic.test.mjs | Nonzero exit; actual gate command |
 | perf-budgets selftests | synthetic workload dispatch, calibration, coverage, comparison and report-only versus enforced behavior are checked offline without timing thresholds | propagates a planted assertion failure in scripts/perf-budgets.synthetic.test.mjs | Nonzero exit; actual gate command |
-| perf-budgets | three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; on a full CI run (push to main, manual dispatch, pull request labelled full-ci) the gates legs also measure the inventory and write the advisory report artifact, which records not-run on a light pull-request run | rejects a synthetic budget missing a required measurement-size row | Nonzero exit; actual gate command |
+| perf-budgets | three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; the gate itself measures nothing in CI | rejects a synthetic budget missing a required measurement-size row | Nonzero exit; actual gate command |
 | claims | every ledger status cites a test that exists, with the quoted name | rejects a built claim citing a nonexistent registered test | Nonzero exit; actual gate command |
 | index | the package index includes current purposes, public API, registered frontier markers, manifest dependencies and source test counts; README and prose counts agree | Stale generated package index | Nonzero exit; actual gate command |
 | package READMEs | every package has a substantive README at its root or a companion outside a sealed whole-package path | Remove a workspace's required Public API heading | Nonzero exit; actual gate command |
@@ -115,7 +115,6 @@ A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing
 | calibration | the synthetic calibration reproduces its published figures | Change a frozen calibration golden threshold. | Nonzero exit; actual gate command |
 | held-out evaluation | the retrospective held-out results match the pinned protocol, label and signal snapshots and frozen split IDs, including intervals and report caveats | Drift the frozen split artifact without changing its underlying observations. | Nonzero exit; actual gate command |
 | AstraSol model cards | every synthetic v1 capability has a complete model card and a local evaluation summary link | Remove required disclosure of a synthetic model card. | Nonzero exit; actual gate command |
-| system tests | the failure scenario and cross-package flows behave | Plant a failing assertion in the compiled integration suite. | Nonzero exit; actual gate command |
 | e2e dry run | the pinned offline end-to-end steps run and the step list has not shrunk | Remove one named step from the frozen offline harness manifest. | Nonzero exit; actual gate command |
 | unit tests | all registered workspace tests run offline (including system tests and the default synthetic gate mutation controls); explicit TODOs remain unverified | Plant a failing assertion in a compiled unit suite. | Nonzero exit; actual gate command |
 | serve doc | every serve flag that is parsed is described, and every described flag is still parsed | Remove a documented serve flag from the metadata. | Nonzero exit; actual gate command |
@@ -158,7 +157,7 @@ check. No gate is without a case. What remains open:
    when this was written it was not. The other optional lanes are not affected. Until the `mutations`
    lane can be dispatched, the gate-changing run in the cadence above is a local run and the weekly run
    is the host job named there.
-2. **`validator` (gate 79) has no rejection case.** The gate exits zero when its toolchain is missing,
+2. **`validator` (gate 78) has no rejection case.** The gate exits zero when its toolchain is missing,
    so its case can only show the `SKIPPED` line. Nothing planted makes this gate fail.
 3. **One case per gate.** The manifest check allows exactly one case for each gate, so a gate with several
    rules has only one of them planted here. Among the rules with no case:
@@ -170,17 +169,17 @@ check. No gate is without a case. What remains open:
      unknown pull request.
    - `secret scan` (gate 16): every shape except the one base58 marker, and a finding that is only in
      the branch history.
-   - `verification index` (gate 78): a changed CI workflow. Only a stale generated index is planted.
+   - `verification index` (gate 77): a changed CI workflow. Only a stale generated index is planted.
 
    These rules are tested elsewhere, not by a case in this suite: in the selftest gates that run those
    scripts' own test files and, for the workflow, in `scripts/selftest.mjs`. On 10 Dec 2026 other queue
    items were changing gates 11, 38 and 39, so no case was added for them.
 4. **CI commands outside the aggregate.** The case list must equal the aggregate's gate list, so nothing is
    planted against the commands the CI jobs run directly: `npm run typecheck`, the full
-   `node scripts/e2e.mjs`, the pre-install `node scripts/lockfile-check.mjs` and the history preflight. The
-   dispatch-only lanes are not covered either.
+   `node scripts/e2e.mjs`, the perf measurement, the pre-install `node scripts/lockfile-check.mjs` and the
+   history preflight. The dispatch-only lanes are not covered either.
 5. **CI-only modes.** Each copy gets a minimal environment, so `perf-budgets` (gate 24) runs here
-   without its measurement mode (`BARK_PERF_RUN=1`), which CI sets on trunk runs only.
+   without its measurement mode (`BARK_PERF_RUN=1`), which CI sets in the `system` job of a full run.
 6. **A fixed time limit.** Each clean and mutated command of every case gets 900 seconds
    (`COMMAND_TIMEOUT_MS`); the aggregate sets no limit per gate. The limit was 240 seconds until the weekly
    host run of 11 Dec 2026, where it killed the clean control of `unit tests` on a loaded host (an `ERROR`,

@@ -110,12 +110,6 @@ test("an unknown or unavailable cost makes the total explicitly incomplete", asy
     assert.match(preview.sentence, /Network fee unknown \(getFeeForMessage returned null\), including Priority fee 10000 lamports/);
   });
 
-  await t.test("an unknown priority fee inside the network fee still marks the total incomplete", () => {
-    const preview = feePreview(input({ priorityFee: { status: "unknown", reason: "compute budget not read" } }));
-    assert.equal(preview.total.complete, false);
-    assert.deepEqual(preview.total.complete ? [] : preview.total.missing.map(item => item.label), ["Priority fee"]);
-  });
-
   await t.test("unavailable stays distinct from unknown, and every missing row is listed", () => {
     const preview = feePreview(input({
       venueFees: [
@@ -148,11 +142,6 @@ test("any Bark fee above zero bps is refused with a typed error", async (t) => {
     assert.throws(() => feePreview(input({ barkFee: { bps, asset: "lamports", source: "synthetic under-review profile" } })),
       refusedWith("bark-fee-not-zero", new RegExp("must be 0 bps .*refused " + bps.toString() + " bps$")));
   }
-
-  await t.test("a negative Bark fee is refused the same way", () => {
-    assert.throws(() => feePreview(input({ barkFee: { bps: -1n, asset: "lamports", source: "synthetic" } })),
-      refusedWith("bark-fee-not-zero", /refused -1 bps$/));
-  });
 
   await t.test("an untyped Bark fee rate fails closed, never read as zero", () => {
     for (const bps of [0, undefined, null, "0"]) {

@@ -345,6 +345,47 @@ test("checkAll refuses an invalid pool size like an invalid request: exit 2, old
   assert.equal(explicit.peak, 4);
 });
 
+test("BARK_GATE_PART: the two CI parts cover every gate exactly once, and neither reads as a full pass", t => {
+  const manifest = [["alpha", ["fixture", "first"]], ["unit tests", ["fixture", "suite"]], ["gamma", ["fixture", "third"]]];
+  const root = mkdtempSync(join(tmpdir(), "bark-ci-part-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const run = (env, options = {}) => {
+    const calls = [];
+    let stdout = "", stderr = "";
+    const code = runner.checkAll({ root, gates: manifest, synthetic: true, clock: () => 0, env,
+      stdout: { write(text) { stdout += text; } }, stderr: { write(text) { stderr += text; } },
+      spawn: (_command, [name]) => { calls.push(name); return { status: 0, stdout: "", stderr: "" }; }, ...options });
+    return { code, calls, stdout, stderr, report: JSON.parse(readFileSync(join(root, "dist", "gate-summary.synthetic.json"), "utf8")) };
+  };
+  const unit = run({ BARK_GATE_PART: "unit" }), rest = run({ BARK_GATE_PART: "gates" });
+  assert.deepEqual([unit.code, unit.calls, rest.code, rest.calls], [0, ["suite"], 0, ["first", "third"]]);
+  for (const { report } of [unit, rest]) assert.deepEqual([report.mode, report.status], ["part", "partial"]);
+  assert.equal(rest.report.gates[1].status, "not-run");
+  assert.deepEqual(run({}).calls, ["first", "suite", "third"]);
+  // The real manifest: UNIT_GATES exists in it, and the gates part is everything else, in order.
+  const names = runner.GATES.map(([name]) => name);
+  const started = part => {
+    const calls = [];
+    runner.runChecks({ root, part, synthetic: true, clock: () => 0, stdout: { write() {} }, stderr: { write() {} },
+      spawn: (command, args) => { calls.push([command, ...args].join(" ")); return { status: 0 }; } });
+    return calls;
+  };
+  assert.deepEqual([...started("unit"), ...started("gates")].sort(), runner.GATES.map(([, command]) => command.join(" ")).sort());
+  assert.deepEqual(runner.UNIT_GATES, ["unit tests"]);
+  assert.ok(runner.UNIT_GATES.every(name => names.includes(name)));
+  // Anything else is refused before a gate runs: an unknown part, a part with an argument, a unit gate that is gone.
+  for (const [env, options, message] of [
+    [{ BARK_GATE_PART: "" }, {}, "invalid BARK_GATE_PART: expected unit or gates (unset: every gate)\n"],
+    [{ BARK_GATE_PART: "Unit" }, {}, "invalid BARK_GATE_PART: expected unit or gates (unset: every gate)\n"],
+    [{ BARK_GATE_PART: "gates" }, { args: ["--from", "gamma"] }, "invalid gate part: gates\n"],
+    [{ BARK_GATE_PART: "gates" }, { unit: ["renamed"] }, "invalid gate part: gates\n"],
+    [{ BARK_GATE_PART: "unit" }, { unit: [] }, "invalid gate part: unit\n"],
+  ]) {
+    const refused = run(env, options);
+    assert.deepEqual([refused.code, refused.calls, refused.stderr, refused.report.status], [2, [], message, "invalid"], JSON.stringify(env));
+  }
+});
+
 test("the check-all command exits 2 on an invalid BARK_GATE_JOBS before any gate runs", t => {
   const root = mkdtempSync(join(tmpdir(), "bark-ci-pool-cli-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -414,14 +455,14 @@ test("the worker spawner returns what spawnSync returns, with the same environme
   assert.match(spawnSync(node, ["-e", "process.exit(0)"]).error?.message ?? "none", /^none$/);
 });
 
-test("every pool-safe gate exists, once, and the 15 gates traced as shared, serving or timed stay exclusive", () => {
+test("every pool-safe gate exists, once, and the 14 gates traced as shared, serving or timed stay exclusive", () => {
   const names = runner.GATES.map(([name]) => name);
   assert.ok(Object.isFrozen(runner.POOL_SAFE_GATES));
   assert.equal(new Set(runner.POOL_SAFE_GATES).size, runner.POOL_SAFE_GATES.length);
   for (const name of runner.POOL_SAFE_GATES) assert.ok(names.includes(name), name);
   // Why each runs alone: docs/audit/protected-changes.d/ci-13b-check-all-pool-no-workflow.md.
   const exclusive = ["SBOM", "supply chain selftests", "perf-budgets selftests", "perf-budgets", "test hygiene selftests",
-    "audit-status", "audit-regressions", "audit regression selftests", "selftest", "system tests", "unit tests",
+    "audit-status", "audit-regressions", "audit regression selftests", "selftest", "unit tests",
     "serve self test", "cli", "validator", "unverified"];
   for (const name of exclusive) {
     assert.ok(names.includes(name), name);

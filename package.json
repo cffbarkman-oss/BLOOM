@@ -27,7 +27,6 @@
     "calibrate": "node scripts/calibration.mjs",
     "calibrate:check": "node scripts/calibration.mjs --check",
     "eval:holdout": "node scripts/eval-holdout.mjs",
-    "pretest": "node scripts/index.mjs --check",
     "verify:chain": "node scripts/verify-chain.mjs",
     "check:cli": "node scripts/cli-check.mjs",
     "timings": "node scripts/gate-timings.mjs",

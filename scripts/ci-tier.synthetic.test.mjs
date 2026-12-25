@@ -99,7 +99,7 @@ test("LIGHT_GATES are names from GATES, unique, in GATES order, and include the 
     // gates that walk every Markdown file: without them in the light tier no doc could be light
     "SBOM", "urls", "findings refs"]) assert.ok(LIGHT_GATES.includes(name), name);
   // The suites and build-dependent gates stay heavy.
-  for (const name of ["unit tests", "system tests", "e2e dry run", "selftest", "documentation selftests", "cli", "review attack surface"]) {
+  for (const name of ["unit tests", "e2e dry run", "selftest", "documentation selftests", "cli", "review attack surface"]) {
     assert.equal(LIGHT_GATES.includes(name), false, name);
   }
 });
@@ -203,14 +203,14 @@ test("the CLI fails closed: empty diff, bad refs, bad arguments and git trouble 
 test("CI result: each tier needs its jobs, and no job may fail or be cancelled", () => {
   const all = (tier, results = {}) => ["tier=" + tier, ...["changes", "light", "build", "unit", "system", "gates"]
     .map(job => job + "=" + (results[job] ?? "success"))];
-  assert.deepEqual(REQUIRED_BY_TIER, { light: ["changes", "light"], heavy: ["changes", "build", "gates"], full: ["changes", "build", "system", "gates", "unit"] });
+  assert.deepEqual(REQUIRED_BY_TIER, { light: ["changes", "light"], heavy: ["changes", "build", "unit", "gates"], full: ["changes", "build", "system", "gates", "unit"] });
   for (const tier of ["light", "heavy", "full"]) assert.equal(evaluateResult(all(tier)).ok, true, tier);
   // Jobs a tier does not need may be skipped, but never failed or cancelled.
   assert.equal(evaluateResult(all("light", { build: "skipped", unit: "skipped", system: "skipped", gates: "skipped" })).ok, true);
-  assert.equal(evaluateResult(all("heavy", { light: "skipped", unit: "skipped", system: "skipped" })).ok, true);
+  assert.equal(evaluateResult(all("heavy", { light: "skipped", system: "skipped" })).ok, true);
   assert.equal(evaluateResult(all("light", { gates: "failure" })).ok, false);
   assert.equal(evaluateResult(all("heavy", { light: "cancelled" })).ok, false);
-  for (const [tier, job] of [["light", "light"], ["light", "changes"], ["heavy", "build"], ["heavy", "gates"], ["full", "system"], ["full", "unit"]]) {
+  for (const [tier, job] of [["light", "light"], ["light", "changes"], ["heavy", "build"], ["heavy", "gates"], ["heavy", "unit"], ["full", "gates"], ["full", "system"], ["full", "unit"]]) {
     for (const value of ["failure", "cancelled", "skipped", ""]) assert.equal(evaluateResult(all(tier, { [job]: value })).ok, false, tier + " " + job + "=" + value);
   }
   for (const tier of ["", "medium", "LIGHT"]) assert.equal(evaluateResult(all(tier)).ok, false, "tier " + JSON.stringify(tier));

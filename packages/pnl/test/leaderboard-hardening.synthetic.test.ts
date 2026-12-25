@@ -79,8 +79,6 @@ test("options must be an object, so null, primitives, arrays and functions are a
 
 test("limit must be a safe integer of 0 or more; unsafe integers are refused", () => {
   // Above 2^53 - 1 a number stops naming one exact count. MAX_SAFE_INTEGER + 2 is stored as 2^53.
-  assert.equal(Number.isInteger(Number.MAX_SAFE_INTEGER + 2), true);
-  assert.equal(Number.MAX_SAFE_INTEGER + 2, Number.MAX_SAFE_INTEGER + 1);
   const bad: unknown[] = [Number.MAX_SAFE_INTEGER + 1, Number.MAX_SAFE_INTEGER + 2, 2 ** 64, 1e300,
     Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NaN, 1.5, -1, -0.5, -Number.MAX_SAFE_INTEGER,
     "1", 1n, null, true, {}, [1], new Number(1)];

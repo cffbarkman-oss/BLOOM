@@ -135,11 +135,13 @@ export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)"
  * job-level `if:` cannot read `matrix` and a skipped matrix job does not report
  * the expanded check names:
  * - build and gates work on Node 22 when the tier is heavy or full, on Node 24
- *   only when it is full (gates with the advisory perf measurement on full runs);
- * - system does its setup and the e2e script on full runs, and `npm run
- *   test:system` only on the schedule and on a dispatch;
- * - unit works only on the schedule and on a dispatch (gates' `npm run check`
- *   already runs `npm test` and `npm run test:system` on every heavy and full run);
+ *   only when it is full;
+ * - unit works on the same legs as gates. Both run `npm run check`, unit with
+ *   BARK_GATE_PART=unit (UNIT_GATES, the workspace suite) and gates with
+ *   BARK_GATE_PART=gates (every other gate), so together they run the complete
+ *   aggregate side by side (test-purge, 25 Dec 2026);
+ * - system does its setup, the e2e script and the advisory perf measurement on
+ *   full runs;
  * - light works only on the light tier and runs `check-all.mjs --tier light`.
  * `CI result` needs every job and fails unless the jobs its tier needs succeeded.
  * The job-level `if:` only skips label-only runs. Pin every condition: a leg
@@ -152,7 +154,6 @@ const tier = "needs.changes.outputs.tier";
 const onLight = tier + " == 'light'";
 const onFull = tier + " == 'full'";
 const onHeavyOrFull = tier + " == 'full' || (" + tier + " == 'heavy' && matrix.node == 22)";
-const onNightly = tier + " == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')";
 /** The marker the bark-queue runner reads to know a run uses the two tiers. */
 export const TIERS_MARKER = "# bark-ci-tiers: v1";
 export const NIGHTLY_CRON = "17 1 * * *";
@@ -167,7 +168,7 @@ const resultRuns = "${{ always() }}";
  * main, as a local run does. */
 const commitScopeBase = "${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}";
 const secretScanBefore = "${{ github.event_name == 'push' && github.event.before || '' }}";
-const gateEnv = () => ({ BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}", BARK_COMMIT_SCOPE_BASE: commitScopeBase,
+const gateEnv = part => ({ ...(part ? { BARK_GATE_PART: part } : {}), BARK_COMMIT_SCOPE_BASE: commitScopeBase,
   BARK_SECRET_SCAN_EVENT: "${{ github.event_name }}", BARK_SECRET_SCAN_BEFORE: secretScanBefore });
 
 /** `when` is the step condition of an automatic job; dispatch lanes have none. */
@@ -258,11 +259,14 @@ function expectedAutomatic() {
         ],
       },
       build: automaticJob(onHeavyOrFull, [run("npm run typecheck", undefined, onHeavyOrFull)]),
-      unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)], 30, jobRunsFull),
-      system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)], 30, jobRunsFull),
+      unit: automaticJob(onHeavyOrFull, [run("npm run check", gateEnv("unit"), onHeavyOrFull)]),
+      system: automaticJob(onFull, [
+        run("node scripts/e2e.mjs", undefined, onFull),
+        run("node scripts/perf-budgets.mjs", { BARK_PERF_RUN: "1" }, onFull),
+        upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", onFull),
+      ], 30, jobRunsFull),
       gates: automaticJob(onHeavyOrFull, [
-        run("npm run check", gateEnv(), onHeavyOrFull),
-        upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", onHeavyOrFull),
+        run("npm run check", gateEnv("gates"), onHeavyOrFull),
         upload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", onHeavyOrFull),
         upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", onHeavyOrFull),
         upload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", onHeavyOrFull),

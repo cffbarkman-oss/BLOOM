@@ -3,13 +3,16 @@
  * Every offline gate CI runs after install, build and typecheck, in GATES order. CI invokes this runner
  * rather than copying the list into YAML; the verification index checks the entry point and expands it.
  *
- * Usage: node scripts/check-all.mjs [--from <gate> | --tier light]      Environment: BARK_GATE_JOBS, CI
+ * Usage: node scripts/check-all.mjs [--from <gate> | --tier light]      Environment: BARK_GATE_JOBS, BARK_GATE_PART, CI
  * `--tier light` (ci-07, T3 t296) runs only the gates named in LIGHT_GATES, in GATES order, with the same
  * commands and keep-going summary; the `light` CI job runs it for all-light-eligible Markdown (ci-tier.mjs).
  * BARK_GATE_JOBS (ci-13b): how many gates may run at once. Unset: 2 when CI is exactly "true" (GitHub
  * Actions sets it), else 1. An explicit integer from 1 to 16 wins; any other value exits 2 before any gate
  * runs. A gate outside POOL_SAFE_GATES always runs alone. Results print in GATES order, so the output
  * (plus one stderr line naming the start order, ci-21), summary and exit code match a 1-job run apart from timings.
+ * BARK_GATE_PART (test-purge): CI splits this list over two jobs. `unit` runs UNIT_GATES and `gates` runs every
+ * other gate, so the two parts together are always GATES. Unset, as in every local run: all gates. Any other
+ * value, or a part together with an argument, exits 2 before any gate runs.
  */
 import { spawnSync } from "node:child_process";
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -73,7 +76,6 @@ export const GATES = [
   ["calibration", ["node", "scripts/calibration.mjs", "--check"]],
   ["held-out evaluation", ["node", "scripts/eval-holdout.mjs", "--check"]],
   ["AstraSol model cards", ["node", "scripts/astrasol-modelcards.mjs"]],
-  ["system tests", ["npm", "run", "test:system"]],
   ["e2e dry run", ["node", "scripts/e2e.mjs", "--dry-run", "--check"]],
   ["unit tests", ["npm", "test"]],
   ["serve doc", ["node", "scripts/serve-doc.mjs", "--check"]],
@@ -146,6 +148,18 @@ export const LIGHT_GATES = Object.freeze([
   "verification index",
   "unverified",
 ]);
+
+/** test-purge (25 Dec 2026): the gates the `unit` CI job runs; the `gates` job runs all the others (BARK_GATE_PART).
+ * `unit tests` was about 40% of a serial `npm run check`, and it has to run alone, so it gets a runner of its own.
+ * The `gates` part is the complement and has no list, so a new gate always runs in one of the two jobs. */
+export const UNIT_GATES = Object.freeze(["unit tests"]);
+
+/** The part this run covers, from the environment: { part } (undefined for a full run) or { error }. */
+export function gatePart(env = process.env) {
+  const value = env.BARK_GATE_PART;
+  if (value === undefined || value === "unit" || value === "gates") return { part: value };
+  return { error: "invalid BARK_GATE_PART: expected unit or gates (unset: every gate)" };
+}
 
 // Publish complete snapshots with an atomic rename. Neither the child command
 // nor its output, environment or error text belongs in a downloadable report.
@@ -350,7 +364,7 @@ export function recordedGateTimes(text, synthetic) {
   const fields = item => Object.keys(item).sort().join(",");
   const mismatch = { reason: "does not match the gate summary schema" };
   if (!plain(value) || fields(value) !== "gates,mode,qualification,schemaVersion,status,synthetic" ||
-    value.schemaVersion !== 1 || value.synthetic !== synthetic || !["full", "partial", "light", "invalid"].includes(value.mode) ||
+    value.schemaVersion !== 1 || value.synthetic !== synthetic || !["full", "partial", "light", "part", "invalid"].includes(value.mode) ||
     !["running", "passed", "partial", "failed", "invalid"].includes(value.status) || value.qualification !== "not-evaluated" ||
     !Array.isArray(value.gates)) return mismatch;
   const names = value.gates.map(row => plain(row) ? row.name : undefined);
@@ -424,10 +438,11 @@ export function startOrder(order, gates, poolSafe, previous) {
  * in startOrder's order, after one stderr line that names that order.
  * Each gate's lines are held until every earlier gate has printed, so stdout, stderr after that line, the final
  * "failed:" line, the summary and the exit code are those of the 1-job run apart from timings. `refusal` (a
- * refused BARK_GATE_JOBS, see checkAll) makes the request invalid: exit 2, nothing runs. */
+ * refused BARK_GATE_JOBS or BARK_GATE_PART, see checkAll) makes the request invalid: exit 2, nothing runs.
+ * test-purge: `part` ("unit" or "gates") selects `unit` or its complement; it never passes as a full run. */
 export function runChecks({ root = process.cwd(), args = [], gates = GATES, light = LIGHT_GATES, synthetic = false,
   clock = () => performance.now(), stdout = process.stdout, stderr = process.stderr, spawn, jobs = 1,
-  poolSafe = POOL_SAFE_GATES, refusal } = {}) {
+  poolSafe = POOL_SAFE_GATES, part, unit = UNIT_GATES, refusal } = {}) {
   // ci-21: only a pooled run reads the old summary, and it does so before summaryWriter discards it.
   const pooled = Number.isSafeInteger(jobs) && jobs > 1 && jobs <= MAX_GATE_JOBS;
   const previous = pooled ? previousSummary(root, synthetic) : undefined;
@@ -442,8 +457,13 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, ligh
   const lightValid = tier === "light" && light.length > 0 &&
     light.every((name, at) => light.indexOf(name) === at && gates.some(([gate]) => gate === name));
   const begin = args.length === 0 || lightValid ? 0 : from === undefined ? -1 : gates.findIndex(([name]) => name === from);
-  const mode = begin < 0 || refusal !== undefined ? "invalid" : args.length === 0 ? "full" : lightValid ? "light" : "partial";
-  const selected = index => index >= begin && (mode !== "light" || light.includes(gates[index][0]));
+  // A part is a request of its own. A unit gate that is not in the manifest would make the `unit` job run too little.
+  const partValid = part === undefined || (args.length === 0 && ["unit", "gates"].includes(part) &&
+    unit.length > 0 && unit.every(name => gates.some(([gate]) => gate === name)));
+  const mode = begin < 0 || refusal !== undefined || !partValid ? "invalid" : part !== undefined ? "part"
+    : args.length === 0 ? "full" : lightValid ? "light" : "partial";
+  const selected = index => index >= begin && (mode !== "light" || light.includes(gates[index][0])) &&
+    (mode !== "part" || unit.includes(gates[index][0]) === (part === "unit"));
   const report = {
     schemaVersion: 1, synthetic, mode, status: mode === "invalid" ? "invalid" : "running",
     qualification: "not-evaluated",
@@ -451,7 +471,7 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, ligh
   };
   publish(report);
   if (mode === "invalid") {
-    stderr.write(refusal !== undefined ? refusal + "\n" : tier !== undefined ? "unknown tier: " + tier + "\n" : from === undefined ? "Usage: node scripts/check-all.mjs [--from <gate>]\n" : "unknown gate: " + from + "\n");
+    stderr.write(refusal !== undefined ? refusal + "\n" : !partValid ? "invalid gate part: " + part + "\n" : tier !== undefined ? "unknown tier: " + tier + "\n" : from === undefined ? "Usage: node scripts/check-all.mjs [--from <gate>]\n" : "unknown gate: " + from + "\n");
     return answer(2);
   }
 
@@ -523,11 +543,12 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, ligh
   return schedule(plan.starts, jobs, index => !poolSafe.includes(gates[index][0]), launch).then(conclude);
 }
 
-/** The command line. The pool size comes from the environment (gateJobs). A refused BARK_GATE_JOBS is an
+/** The command line. The pool size (gateJobs) and the part (gatePart) come from the environment. A refused value is an
  * invalid request, like an unknown gate: the old summary is discarded, no gate runs and the exit code is 2. */
 export function checkAll({ env = process.env, ...options } = {}) {
-  const pool = gateJobs(env);
-  return pool.error !== undefined ? runChecks({ ...options, refusal: pool.error }) : runChecks({ ...options, jobs: pool.jobs });
+  const pool = gateJobs(env), { part, error } = gatePart(env);
+  const refusal = pool.error ?? error;
+  return refusal !== undefined ? runChecks({ ...options, refusal }) : runChecks({ ...options, jobs: pool.jobs, part });
 }
 
 // Importing the gate manifest for documentation must not execute any commands.

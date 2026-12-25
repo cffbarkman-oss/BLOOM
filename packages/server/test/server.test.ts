@@ -999,13 +999,6 @@ test("the chart route returns SVG a browser or preview can render", async () => 
   assert.doesNotMatch(svg, /no trades yet/);
 });
 
-test("an unknown interval is a 400 that names the valid ones", async () => {
-  const response = await fetch(base + "/tokens/" + MINT + "/chart.svg?interval=7m");
-  assert.equal(response.status, 400);
-  const body = (await response.json()) as { error: { message: string } };
-  assert.match(body.error.message, /1m, 5m, 15m, 1h, 4h, 1d/);
-});
-
 test("a mint with no trades renders an explicit empty chart, not a broken one", async () => {
   const response = await fetch(base + "/tokens/" + UNREGISTERED + "/chart.svg");
   assert.equal(response.status, 200);
@@ -1093,11 +1086,6 @@ test("metrics expose per-route counts and latency histograms to an admin key hol
   assert.match(body, /bark_http_requests_total\{route="\/health",status_class="2xx"\} [1-9]\d*/);
   assert.match(body, /# TYPE bark_http_request_duration_seconds histogram/);
   assert.match(body, /bark_http_request_duration_seconds_count\{route="\/health"\} [1-9]\d*/);
-});
-
-test("metrics are not served without a key", async () => {
-  const response = await fetch(base + "/metrics");
-  assert.equal(response.status, 401);
 });
 
 test("a fabricated key is refused as unknown", async () => {

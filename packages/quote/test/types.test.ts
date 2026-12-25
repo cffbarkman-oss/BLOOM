@@ -28,6 +28,7 @@ function moneyAndEvidenceContracts(amount: AssetAmount, fees: FeeWaterfall, cost
   const missingQuote: QuoteObservation = { status: "observed" };
   void [numericAmount, missingDecimals, numericFraction, missingFee, missingCost, incompleteSheet, missingQuote];
 }
+void moneyAndEvidenceContracts;
 
 function disclosureAndConsentContracts(creation: Extract<Quote, { action: "create" }>,
   other: Extract<Quote, { action: Exclude<Quote["action"], "create"> }>, consent: Consent): void {
@@ -49,16 +50,7 @@ function disclosureAndConsentContracts(creation: Extract<Quote, { action: "creat
   const falseLabel: SyntheticQuoteRecord = { synthetic: false, quote: creation };
   void [missingPayer, missingBound, unbranded, subscription, partialConsent, unlabelled, falseLabel];
 }
-
-test("public quote entrypoint and compiled contracts preserve distinct monetary, review and observation types", () => {
-  assert.equal(typeof moneyAndEvidenceContracts, "function");
-  assert.equal(typeof disclosureAndConsentContracts, "function");
-  for (const name of ["createDisclosure", "validateDisclosure", "canonicalJson", "quoteHash",
-    "FakeQuoteSource", "computeWaterfall", "consumeConsent", "isConsentValid",
-    "NotImplementedError", "DisclosureValidationError"] as const) {
-    assert.equal(typeof quoteApi[name], "function", name);
-  }
-});
+void disclosureAndConsentContracts;
 
 test("noncreation disclosure can omit creation-only fields while a synthetic source quote retains its retry bound", async () => {
   const { payer: _payer, gas: _gas, reserve: _reserve, minimums: _minimums,

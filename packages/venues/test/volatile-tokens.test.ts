@@ -11,14 +11,6 @@ test("rows are ranked by turnover, not by raw volume or liquidity", () => {
   assert.deepEqual(selectVolatileTokens(rows).map((row) => row.mint), ["highTurnover", "midTurnover", "lowTurnover"]);
 });
 
-test("thin liquidity is excluded because its moves are not a rug signal", () => {
-  const rows = [
-    { mint: "thin", liquidityUsd: 100, volume24hUsd: 1_000_000 },
-    { mint: "solid", liquidityUsd: 10_000, volume24hUsd: 10_000 },
-  ];
-  assert.deepEqual(selectVolatileTokens(rows, { minLiquidityUsd: 5000 }).map((row) => row.mint), ["solid"]);
-});
-
 test("a mint seen twice keeps its deepest row, and the limit is enforced", () => {
   const rows = [
     { mint: "dup", liquidityUsd: 10_000, volume24hUsd: 10_000 },

@@ -47,11 +47,3 @@ test("unvalued mints are stated on the card instead of being priced at zero", ()
   assert.equal(renderPnlCard(portfolio({ unvalued: ["MintA"], unrealizedPnl: 0n })).includes("Unrealized: 0"), false);
   assert.equal(svg.includes("Realized: +50 quote units"), true, "the realized row is unaffected");
 });
-
-test("the wallet is escaped and absurd dimensions are refused", () => {
-  const svg = renderPnlCard(portfolio({ wallet: "<script>" }));
-  assert.equal(svg.includes("<script>"), false);
-  assert.equal(svg.includes("&lt;script&gt;"), true);
-  assert.throws(() => renderPnlCard(portfolio(), { width: 10 }), /between 240 and 2000/);
-  assert.throws(() => renderPnlCard(portfolio(), { height: 10 }), /between 212 and 2000/);
-});

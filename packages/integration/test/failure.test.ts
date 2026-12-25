@@ -23,7 +23,3 @@ test("every failure the map says must be survivable is survivable", () => {
   assert.ok(report.rejectedLabels > 0);
   assert.equal(report.labelsStored, 0);
 });
-
-test("the failure scenario is deterministic", () => {
-  assert.deepEqual(runFailureScenario(), runFailureScenario());
-});

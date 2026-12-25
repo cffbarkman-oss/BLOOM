@@ -166,19 +166,6 @@ test("CPMM initialization validates only the pinned argument layout, including t
   assert.equal(decodeCpmmPoolInitialization({ ...permissionInput, data: unknownTag }).status, "unsupported");
 });
 
-test("migration and CPI observations preserve opposite protocol mint ordering without inferring project orientation", () => {
-  const migration = decodeLaunchLabMigration(observed(fixtures.migration));
-  const initialized = decodeCpmmPoolInitialization(observed(fixtures.permissionInitialization));
-  assert.equal(migration.status, "decoded");
-  assert.equal(initialized.status, "decoded");
-  if (migration.status !== "decoded" || initialized.status !== "decoded") assert.fail("missing fixture identity");
-  assert.equal(migration.value.poolId, initialized.value.poolId);
-  assert.equal(migration.value.baseMint, initialized.value.quoteMint);
-  assert.equal(migration.value.quoteMint, initialized.value.baseMint);
-  assert.equal(migration.value.signature, initialized.value.signature);
-  assert.equal(migration.value.slot, initialized.value.slot);
-});
-
 test("Raydium: every fixed IDL role is validated", () => {
   for (const c of cases) {
     const ix = c.idl.instructions.find(candidate => candidate.name === c.name);

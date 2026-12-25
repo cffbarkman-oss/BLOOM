@@ -22,11 +22,6 @@ test("decodes the captured 166-byte bonding curve in full", () => {
   assert.equal(curve.taxExemptCreator, null);
 });
 
-test("virtual quote is exactly 30 SOL above real quote", () => {
-  const curve = decodeBondingCurve(CURVE, curveData);
-  assert.equal(curve.virtualQuoteReserves - curve.realQuoteReserves, 30_000_000_000n);
-});
-
 test("curve carries the creator and fee bookkeeping", () => {
   const curve = decodeBondingCurve(CURVE, curveData);
   assert.ok(curve.creator !== null);

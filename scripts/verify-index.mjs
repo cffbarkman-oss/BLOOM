@@ -67,17 +67,12 @@ for (const gate of timed) {
   if (!described.has(gate.command)) problems.push("gate-timings times an undescribed command: " + gate.command);
   if (!existsSync(join(ROOT, gate.command.split(" ")[1]))) problems.push("gate-timings times a script that does not exist: " + gate.command);
 }
-// Only the explicit workspace and system suites intentionally overlap the
-// aggregate. The schema pins each job’s sequence. Retain each suite once in
-// the documented direct phase and once in the manifest, rejecting other overlap.
-const intentionalOverlap = ["npm test", "npm run test:system"];
-for (const command of intentionalOverlap) {
-  if (gateCommands.filter(value => value === command).length !== 1) {
-    problems.push("The aggregate must retain exactly one " + command + " gate");
-  }
+// The unit job runs the workspace suite through the aggregate's own `unit tests` gate, so that gate
+// must exist exactly once, and no command may appear twice in the expanded list.
+if (gateCommands.filter(value => value === "npm test").length !== 1) {
+  problems.push("The aggregate must retain exactly one npm test gate");
 }
 for (const command of [...new Set(commands.filter((value, index, all) => all.indexOf(value) !== index))]) {
-  if (intentionalOverlap.includes(command) && prerequisites.filter(value => value === command).length === 1 && gateCommands.filter(value => value === command).length === 1) continue;
   problems.push("The expanded CI list runs a command twice: " + command);
 }
 for (const command of commands) {
@@ -93,13 +88,13 @@ const rows = commands.map((command) => {
 });
 
 const out = ["# What a green build proves", "",
-  "Generated from the validated mandatory workflow, scripts/check-all.mjs and docs/verification.json. Build/typecheck, workspace tests, system/e2e and aggregate gates are four independent jobs, each with a Node 22 and a Node 24 leg; which legs do the work depends on the run (see docs/ci.md). On a full run (a push to main, a manual dispatch such as the nightly run, or a pull request labelled full-ci) all eight legs work, on Node 22 and Node 24, and the gates legs run the advisory synthetic perf measurement. On a light run (any other pull request) only build (22) and gates (22) work, without the perf measurement: gates (22) covers the workspace, system and offline e2e dry-run suites through the aggregate, and the other six legs skip every step and report success. Each leg that works fetches main, checks out the event commit with full history, checks the lockfile before installation, installs from the lockfile using the npm cache and builds locally. Shared prerequisites are listed once below. The aggregate command is expanded, including its deliberate repetitions of workspace and system tests. Advisory synthetic perf, SBOM, status, audit and gate summary reports are retained as artifacts from each gates leg that works, so a light run keeps only the Node 22 set and its perf report records not-run. Dispatch-only jobs are validated but not required checks; see docs/ci.md. Regenerate with node scripts/verify-index.mjs.", "",
-  "A passing build does not mean everything works. On a full run it means these " + rows.length + " documented command checks completed across the required jobs on Node 22 and on Node 24. On a light run it means they completed once, on Node 22, in build (22) and gates (22); it says nothing about Node 24, the direct unit and system jobs or the perf measurement. docs/unverified.json names the five things that remain unverified.", "",
+  "Generated from the validated mandatory workflow, scripts/check-all.mjs and docs/verification.json. Build/typecheck, the workspace tests, system/e2e and the other aggregate gates are four independent jobs, each with a Node 22 and a Node 24 leg; which legs do the work depends on the run (see docs/ci.md). On a full run (a push to main, the nightly schedule, a manual dispatch, or a pull request labelled full-ci) all eight legs work, on Node 22 and Node 24, and the system legs run the advisory synthetic perf measurement. On a heavy run (any other pull request that is not light) only build (22), unit (22) and gates (22) work, without the perf measurement. unit and gates each run one part of the aggregate (BARK_GATE_PART): unit the workspace suite, gates every other gate, so together they cover the complete list below. Each leg that works fetches main, checks out the event commit with full history, checks the lockfile before installation, installs from the lockfile using the npm cache and builds locally. Shared prerequisites are listed once below, and the aggregate command is expanded. SBOM, status, audit and gate summary reports are retained as artifacts from each gates leg that works, and the advisory synthetic perf report from each system leg. Dispatch-only jobs are validated but not required checks; see docs/ci.md. Regenerate with node scripts/verify-index.mjs.", "",
+  "A passing build does not mean everything works. On a full run it means these " + rows.length + " documented command checks completed across the required jobs on Node 22 and on Node 24. On a heavy run it means the build, typecheck and aggregate commands completed once, on Node 22; it says nothing about Node 24, the live e2e script or the perf measurement. docs/unverified.json names the five things that remain unverified.", "",
   "| # | Command | Proves | Fails when |", "| --- | --- | --- | --- |"];
 rows.forEach((row, index) => {
   out.push("| " + (index + 1) + " | " + row.command + " | " + row.proves + " | " + row.fails + " |");
 });
-out.push("", "## Order matters", "", "Install and compile failures stop a job before running its suites. Jobs execute independently and all required checks must pass: the direct suites exercise behaviour and offline composition, and the aggregate retains its full fail-closed gate sequence. On a full run neither Node version nor another job can substitute for a missing required check. On a light run the six legs that do no work report success only to say they were not needed; a failure that only Node 24 or a direct job would show first appears on the next full run.", "", "The " + timed.length + " fast gates are timed by node scripts/gate-timings.mjs, and the other " + (commands.length - timed.length) + " CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
+out.push("", "## Order matters", "", "Install and compile failures stop a job before running its suites. Jobs execute independently and all required checks must pass: together the unit and gates jobs keep the aggregate's full fail-closed gate list. On a full run neither Node version nor another job can substitute for a missing required check. On a heavy run the legs that do no work report success only to say they were not needed; a failure that only Node 24 would show first appears on the next full run.", "", "The " + timed.length + " fast gates are timed by node scripts/gate-timings.mjs, and the other " + (commands.length - timed.length) + " CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
 
 const rendered = out.join(NL) + NL;
 

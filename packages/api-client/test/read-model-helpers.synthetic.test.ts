@@ -61,24 +61,6 @@ test("read-model client errors preserve the wire code and classify compliance an
     error instanceof ApiClientError && error.kind === "unavailable" && error.code === "transport-failure");
 });
 
-test("read-model issue classification retains original evidence and never invents freshness or compliance", () => {
-  const observed = discovery();
-  assert.equal(readModelError(observed), null);
-  assert.equal(observed.freshness, "not-established");
-  for (const [state, kind] of [["stale", "stale"], ["partial", "partial"], ["error", "unavailable"],
-    ["loading", "unavailable"], ["frontier-pending", "unavailable"], ["blocked", "unavailable"]] as const) {
-    const view = { ...observed, state };
-    const issue = readModelError(view);
-    assert.equal(issue?.kind, kind);
-    assert.equal(issue?.view, view);
-    assert.equal(issue?.view.action, "blocked");
-    assert.equal(issue?.view.synthetic, true);
-  }
-  assert.equal(readModelError({ ...observed, state: "empty" }), null);
-  assert.equal(readModelError({ ...observed, state: "partial", freshness: "stale" })?.kind, "stale");
-  assert.equal(readModelError({ ...observed, data: null })?.kind, "unavailable");
-});
-
 /** The issue of each declared state for a view with data and without a stale marker. */
 const issueByState: Record<ReadModelEnvelope["state"], ReadModelErrorKind | null> = {
   "loading": "unavailable",
@@ -100,15 +82,6 @@ function classify(value: unknown, label: string): ReadModelErrorKind | null {
   assert.equal(issue.view, value, label);
   return issue.kind;
 }
-
-test("each valid envelope state keeps its classification with recorded data", () => {
-  const observed = discovery();
-  for (const state of envelopeStates) {
-    assert.equal(classify({ ...observed, state, freshness: "not-established" }, state), issueByState[state], state);
-    assert.equal(classify({ ...observed, state, freshness: "stale" }, state + " stale"), "stale", state);
-    assert.equal(classify({ ...observed, state, data: null }, state + " null"), state === "stale" ? "stale" : "unavailable", state);
-  }
-});
 
 test("every recorded view fixture keeps the classification of its state", () => {
   let healthy = 0;

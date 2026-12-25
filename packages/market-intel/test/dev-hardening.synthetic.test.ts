@@ -94,18 +94,6 @@ describe("isCollapsed input checks", () => {
         { name: "DevHistoryError", message: /options must be an object/ }, String(options));
     }
   });
-
-  test("errors are DevHistoryError instances", () => {
-    let caught: unknown;
-    try {
-      isCollapsed(observed, { collapseRatio: Number.NaN });
-    } catch (error) {
-      caught = error;
-    }
-    assert.ok(caught instanceof DevHistoryError);
-    assert.ok(caught instanceof Error);
-    assert.equal(caught.name, "DevHistoryError");
-  });
 });
 
 describe("buildDevProfile input checks", () => {

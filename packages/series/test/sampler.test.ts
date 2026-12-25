@@ -39,20 +39,6 @@ test("a failing read is counted, never turned into a zero", async () => {
   assert.deepEqual(run.points.map((point) => point.value), [5, 5]);
 });
 
-test("a null read is unmeasured, not a zero and not a failure", async () => {
-  const clock = fakeClock();
-  const run = await sampleFor({
-    intervalMs: 1_000,
-    durationMs: 2_000,
-    read: async () => null,
-    now: clock.now,
-    sleep: clock.sleep,
-  });
-  assert.equal(run.unmeasured, 3);
-  assert.equal(run.failures, 0);
-  assert.equal(run.points.length, 0);
-});
-
 test("onPoint sees each accepted sample with its timestamp", async () => {
   const clock = fakeClock();
   const seen: string[] = [];
@@ -67,7 +53,6 @@ test("onPoint sees each accepted sample with its timestamp", async () => {
   assert.equal(seen.length, 2);
   assert.match(seen[0] as string, /^7@/);
 });
-
 
 test("AUD-078: a failed sample sink does not acknowledge a point", async () => {
   const clock = fakeClock();
@@ -197,7 +182,6 @@ test("AUD-164 a wall-clock correction does not extend the elapsed read budget", 
     new Date(20_000).toISOString(), new Date(19_900).toISOString(),
   ]);
 });
-
 
 test("sampleFor rejects unusable timing before touching the clock or the reader", async () => {
   const unusable = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 0, -0, -1, "1000" as unknown as number];

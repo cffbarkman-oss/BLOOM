@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 import { fileURLToPath } from "node:url";
 import { runLedgerProperties } from "@bark/ledger/harness";
 import { openSyntheticSession } from "./frontier-ledger-properties.mjs";
@@ -21,13 +21,15 @@ function trackedFiles() {
   });
 }
 
+// Once around every run in this file: a child that changes a tracked file still fails it, without two Git diffs per child.
+const before = trackedFiles();
+after(() => assert.deepEqual(trackedFiles(), before, "tracked worktree or index changed"));
+
 function run(profile, argv = [script]) {
-  const before = trackedFiles();
   // An inherited NODE_TEST_CONTEXT would mask a missing profile.
   const child = spawnSync(process.execPath, argv, {
     cwd, encoding: "utf8", env: profile === undefined ? {} : { BARK_FRONTIER_PROFILE: profile },
   });
-  assert.deepEqual(trackedFiles(), before, "tracked worktree or index changed");
   assert.ifError(child.error);
   assert.equal(child.signal, null);
   return child;

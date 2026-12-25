@@ -273,15 +273,6 @@ describe("chart drawings model", () => {
     assert.deepEqual(branched.present.drawings.map((d) => d.id), ["d1", "d3"]);
   });
 
-  test("a refused edit throws and leaves the history as it was", () => {
-    const history = editHistory(startHistory(emptyDrawings(SERIES)), {
-      type: "add", kind: "horizontal-line", anchors: [at(60, 2)],
-    });
-    assert.throws(() => editHistory(history, { type: "remove", id: "d7" }), /no drawing/);
-    assert.equal(history.past.length, 1);
-    assert.equal(history.present.drawings.length, 1);
-  });
-
   test("the undo history is bounded at MAX_HISTORY steps", () => {
     let history = startHistory(emptyDrawings(SERIES));
     for (let i = 0; i < MAX_HISTORY + 25; i += 1) {

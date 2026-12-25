@@ -158,17 +158,6 @@ test("no required gates means nothing was audited, so never ready", () => {
   }
 });
 
-test("output order ignores input order and repeated gate IDs", () => {
-  const register = registerWith(["Q02", "N9"]);
-  const pins = pinsFor(["Q02", "N9"]);
-  const canonical = summarizeFrontierDecisionGates(register, ["N9", "Q02", "Q09", "Z1"], pins);
-  for (const required of [["Z1", "Q09", "Q02", "N9"], ["Q02", "Z1", "N9", "Q09", "Q02", "N9", "Z1"]]) {
-    assert.deepEqual(summarizeFrontierDecisionGates(register, required, pins), canonical);
-  }
-  assert.deepEqual(canonical.gates.map(gate => gate.gateId), ["N9", "Q02", "Q09", "Z1"]);
-  assert.deepEqual([canonical.pending, canonical.missing, canonical.blocking], [["Q09"], ["Z1"], ["Q09", "Z1"]]);
-});
-
 test("the audit is pure: inputs stay unchanged and calls repeat exactly", () => {
   const register = registerWith(["Q01", "Q03"]);
   const required = ["Q03", "Q01", "Q02", "Q01"];

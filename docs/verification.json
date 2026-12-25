@@ -231,11 +231,6 @@
       "fails": "a card missing or invalid, a duplicate capability, a model qualification claim or a missing summary"
     },
     {
-      "command": "npm run test:system",
-      "proves": "the failure scenario and cross-package flows behave",
-      "fails": "a component contract breaking in composition"
-    },
-    {
       "command": "node scripts/e2e.mjs",
       "proves": "the default offline end-to-end fixture steps compose successfully",
       "fails": "an offline composition step fails"
@@ -412,8 +407,13 @@
     },
     {
       "command": "node scripts/perf-budgets.mjs --check",
-      "proves": "three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; on a full CI run (push to main, manual dispatch, pull request labelled full-ci) the gates legs also measure the inventory and write the advisory report artifact, which records not-run on a light pull-request run",
-      "fails": "invalid calibration or benchmark execution, or an over-budget measurement with explicit BARK_PERF_ENFORCE=1 only"
+      "proves": "three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; the gate itself measures nothing in CI",
+      "fails": "invalid calibration, or with explicit BARK_PERF_RUN=1 or BARK_PERF_ENFORCE=1 a failed benchmark or (enforcing only) an over-budget measurement"
+    },
+    {
+      "command": "node scripts/perf-budgets.mjs",
+      "proves": "on a full CI run (push to main, nightly schedule, manual dispatch, pull request labelled full-ci) the system legs run the synthetic read benchmark with BARK_PERF_RUN=1 and write the advisory report artifact",
+      "fails": "invalid calibration or a benchmark that does not complete; a measured breach is advisory"
     },
     {
       "command": "node --test --test-reporter=tap scripts/slo.synthetic.test.mjs",

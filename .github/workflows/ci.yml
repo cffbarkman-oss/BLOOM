@@ -26,13 +26,14 @@ concurrency:
 # Two tiers (ci-07, T3 t296, 13 Dec 2026, on top of owner pick Q3, CPU plan B,
 # T3 t226/t229 and t247; see docs/ci.md). The `changes` job picks the tier:
 # - full: a push to main, the nightly schedule, a manual dispatch, or a pull
-#   request labelled full-ci (BARK_CI_TRUNK). build, system and gates work on
-#   Node 22 and 24, gates with the perf measurement; system runs the e2e
-#   script. unit and system's test:system work only on the schedule and on a
-#   dispatch: gates' npm run check already runs both suites on every full run.
+#   request labelled full-ci (BARK_CI_TRUNK). build, unit, system and gates
+#   work on Node 22 and 24; system runs the e2e script and the advisory perf
+#   measurement.
 # - heavy: any other pull request whose changes are not all light-eligible
-#   Markdown (scripts/ci-tier.mjs; any doubt is heavy): build (22) and
-#   gates (22), which runs every gate and suite.
+#   Markdown (scripts/ci-tier.mjs; any doubt is heavy): build (22), unit (22)
+#   and gates (22).
+# unit and gates split `npm run check` (BARK_GATE_PART, scripts/check-all.mjs):
+# unit runs the workspace suite and gates runs every other gate, side by side.
 # - light: a pull request that changes only light-eligible Markdown: the
 #   `light` job compiles packages/support only and runs
 #   `check-all.mjs --tier light` (LIGHT_GATES), without npm run build.
@@ -110,7 +111,6 @@ jobs:
       - run: node scripts/check-all.mjs --tier light
         if: needs.changes.outputs.tier == 'light'
         env:
-          BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}
           BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
           BARK_SECRET_SCAN_EVENT: ${{ github.event_name }}
           BARK_SECRET_SCAN_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
@@ -155,7 +155,7 @@ jobs:
 
   unit:
     needs: changes
-    if: ${{ needs.changes.outputs.tier == 'full' }}
+    if: ${{ needs.changes.outputs.tier == 'heavy' || needs.changes.outputs.tier == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -164,32 +164,38 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - uses: actions/setup-node@v4
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm ci
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm run build
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-      - run: npm test
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
+      # UNIT_GATES (scripts/check-all.mjs): the workspace suite, which includes the system tests.
+      - run: npm run check
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
+        env:
+          BARK_GATE_PART: unit
+          BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+          BARK_SECRET_SCAN_EVENT: ${{ github.event_name }}
+          BARK_SECRET_SCAN_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
 
   system:
     needs: changes
@@ -226,10 +232,20 @@ jobs:
         if: needs.changes.outputs.tier == 'full'
       - run: npm run build
         if: needs.changes.outputs.tier == 'full'
-      - run: npm run test:system
-        if: needs.changes.outputs.tier == 'full' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
       - run: node scripts/e2e.mjs
         if: needs.changes.outputs.tier == 'full'
+      # The advisory benchmark takes about two minutes and must run alone, so it has this leg, not `gates`.
+      - run: node scripts/perf-budgets.mjs
+        if: needs.changes.outputs.tier == 'full'
+        env:
+          BARK_PERF_RUN: "1"
+      - uses: actions/upload-artifact@v4
+        if: always() && (needs.changes.outputs.tier == 'full')
+        with:
+          name: perf-budgets-node-${{ matrix.node }}
+          path: dist/perf-budgets-report.synthetic.json
+          if-no-files-found: warn
+          retention-days: 7
 
   gates:
     needs: changes
@@ -266,22 +282,15 @@ jobs:
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm run build
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
-      # The complete aggregate, with its own runs of the workspace, system and
-      # e2e suites: on every pull request that is not light, and on every full run.
+      # Every aggregate gate that is not in UNIT_GATES: with the unit job, the
+      # complete aggregate on every pull request that is not light and every full run.
       - run: npm run check
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         env:
-          BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}
+          BARK_GATE_PART: gates
           BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
           BARK_SECRET_SCAN_EVENT: ${{ github.event_name }}
           BARK_SECRET_SCAN_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
-      - uses: actions/upload-artifact@v4
-        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
-        with:
-          name: perf-budgets-node-${{ matrix.node }}
-          path: dist/perf-budgets-report.synthetic.json
-          if-no-files-found: warn
-          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
         with:

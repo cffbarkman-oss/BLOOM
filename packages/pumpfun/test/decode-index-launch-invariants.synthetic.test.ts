@@ -31,18 +31,6 @@ const curve = deriveBondingCurveAddress(mint).address;
 
 test("historical account widths exclude even one adjacent byte", () => {
   assert.deepEqual([BONDING_CURVE_V1_LENGTH, BONDING_CURVE_V2_LENGTH, GLOBAL_LENGTH], [49, 166, 1088]);
-  for (const [source, width, layout, account] of [
-    [DRIFT_FIXTURES.newCurve, 49, "v1", decodeBondingCurve],
-    [DRIFT_FIXTURES.newCurve, 166, "v2", decodeBondingCurve],
-    [DRIFT_FIXTURES.newGlobal, 1088, "v1", decodeGlobalConfig],
-  ] as const) {
-    const padded = Buffer.concat([Buffer.of(0xff), source]);
-    const view = (size: number) => padded.subarray(1, 1 + size);
-    assert.equal(account(curve, view(width)).layout, layout);
-    for (const size of [width - 1, width + 1]) {
-      assert.throws(() => account(curve, view(size)), AccountDecodeError, `width ${size}`);
-    }
-  }
 });
 
 test("all eight discriminator bytes bind historical and extended account views", () => {

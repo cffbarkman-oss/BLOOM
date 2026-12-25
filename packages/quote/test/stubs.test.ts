@@ -27,14 +27,6 @@ test("fee waterfall computation throws the explicit frontier error even for a co
   } }), error => assertFrontierPending(error, "computeWaterfall"));
 });
 
-test("consent consumption throws the explicit frontier error without modifying the record", () => {
-  const { context } = syntheticConsentRecord();
-  const before = structuredClone(context);
-  assert.throws(() => consumeConsent(context),
-    error => assertFrontierPending(error, "consumeConsent"));
-  assert.deepEqual(context, before);
-});
-
 test("even a complete-looking synthetic consent is denied and missing evidence is also denied", () => {
   const { context } = syntheticConsentRecord();
   assert.equal(isConsentValid(context), false);

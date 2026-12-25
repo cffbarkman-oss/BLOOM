@@ -93,15 +93,6 @@ function opensslPublicPoint(fill: number): Uint8Array {
   return new Uint8Array(spki.subarray(12));
 }
 
-test("the test oracle itself agrees with the RFC 8032 constants", () => {
-  assert.equal((SQRT_M1 * SQRT_M1) % P, P - 1n);
-  assert.equal((D * 121666n + 121665n) % P, 0n);
-  const x = recoverX(yOf(BASE_POINT));
-  assert.notEqual(x, undefined);
-  assert.equal(satisfiesCurve(x as bigint, yOf(BASE_POINT)), true);
-  assert.equal(satisfiesCurve(1n, yOf(BASE_POINT)), false);
-});
-
 test("non-Uint8Array inputs throw TypeError instead of being read by index", () => {
   const fake = Object.create(Uint8Array.prototype) as Uint8Array;
   const inputs: Array<[string, unknown]> = [

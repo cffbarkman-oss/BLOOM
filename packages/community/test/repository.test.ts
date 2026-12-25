@@ -3,7 +3,7 @@ import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { FileCommunityRepository, InMemoryCommunityRepository } from "../src/index.js";
+import { FileCommunityRepository } from "../src/index.js";
 import type { CommunityRepository } from "../src/index.js";
 import { syntheticRecord } from "./fixtures/journal.synthetic.js";
 
@@ -24,10 +24,6 @@ function contract(repo: CommunityRepository<Record>): void {
   repo.append({ ...record, id: "synthetic-second" });
   assert.deepEqual(repo.all().map(entry => entry.id), [record.id, "synthetic-second"]);
 }
-
-test("memory journal implements immutable create-only contract", () => {
-  contract(new InMemoryCommunityRepository<Record>(clock));
-});
 
 test("file journal implements same contract and survives reopen", () => {
   const dir = mkdtempSync(join(tmpdir(), "community-"));

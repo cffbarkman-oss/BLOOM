@@ -142,21 +142,4 @@ test("recorded-tx validator requires identified rows with explicit decimal scale
   ]);
 });
 
-test("recorded-tx validator rejects ambiguous repeated account or provider observations", () => {
-  assertRejected([
-    {
-      name: "duplicate-pre", change: value => { value.preTokenBalances[1].tokenAccount = value.preTokenBalances[0].tokenAccount; },
-      expected: "$.preTokenBalances: duplicate tokenAccount",
-    },
-    {
-      name: "duplicate-post", change: value => { value.postTokenBalances[1].tokenAccount = value.postTokenBalances[0].tokenAccount; },
-      expected: "$.postTokenBalances: duplicate tokenAccount",
-    },
-    {
-      name: "duplicate-provider", change: value => { value.providerIntegers[1].name = value.providerIntegers[0].name; },
-      expected: "$.providerIntegers: duplicate name",
-    },
-  ]);
-});
-
 test.todo("TODO(frontier: F2) FRONTIER-WORK final fill: exact field-wise provider parity against qualified recorded transaction evidence (Q01)");

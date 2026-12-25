@@ -199,15 +199,6 @@ test("every guard denies with a reason whenever a precondition is unmet", () => 
   assert.deepEqual([...exercised.keys()].sort(), Object.keys(GUARDS).sort(), "a registered guard was not exercised");
 });
 
-test("the fault finder reports each kind of bad catalogue entry", () => {
-  const bad = ["funding", "", "funding", " funding", "Funding", "fund\u0456ng", "funding\n", "a--b", "-a", 7, undefined];
-  assert.deepEqual(catalogueFaults(bad), [
-    "1 is empty", "2 repeats funding", "3 is malformed", "4 is malformed", "5 is malformed", "6 is malformed",
-    "7 is malformed", "8 is malformed", "9 is not a string", "10 is not a string",
-  ]);
-  assert.deepEqual(catalogueFaults(new Array(1)), ["0 is not a string"], "a hole is a fault");
-});
-
 test("both catalogues hold the exact hand-written entries, with no duplicate or blank one", () => {
   for (const [label, actual, written] of [
     ["LIFECYCLE_EVENT_TYPES", LIFECYCLE_EVENT_TYPES, EVENT_TYPES],

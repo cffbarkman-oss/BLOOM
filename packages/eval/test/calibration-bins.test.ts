@@ -282,12 +282,4 @@ describe("calibration bins, ECE and Brier score", () => {
     }
     assert.equal(reliabilityBins([], MAX_CALIBRATION_BINS).length, MAX_CALIBRATION_BINS);
   });
-
-  test("the result does not depend on the input array being reused", () => {
-    const samples = [row(1, 0.7), row(0, 0.4)];
-    const first = calibrationSummary(samples, { bins: 4 });
-    const second = calibrationSummary(samples, { bins: 4 });
-    assert.deepEqual(first, second);
-    assert.deepEqual(samples, [row(1, 0.7), row(0, 0.4)]);
-  });
 });

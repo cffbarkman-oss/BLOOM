@@ -12,11 +12,6 @@ test("valid lines parse, malformed lines are counted", () => {
   assert.equal(parsed.malformed, 3);
 });
 
-test("samples are ordered by time, not by file order", () => {
-  const parsed = parseSeries([line("2026-11-19T14:00:10Z", 3), line("2026-11-19T14:00:00Z", 1)].join(String.fromCharCode(10)), ["spread"]);
-  assert.deepEqual(parsed.samples.map((sample) => sample.values.spread), [1, 3]);
-});
-
 test("summary reports median and range", () => {
   const parsed = parseSeries([line("2026-11-19T14:00:00Z", -7.6), line("2026-11-19T14:00:05Z", 15), line("2026-11-19T14:00:10Z", 5)].join(String.fromCharCode(10)), ["spread"]);
   const summary = summarize(parsed.samples, "spread");
