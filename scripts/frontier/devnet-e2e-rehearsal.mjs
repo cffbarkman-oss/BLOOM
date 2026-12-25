@@ -472,7 +472,7 @@ const HARD_STOPS = Object.freeze([
   ["S1", "boundary", "wrong cluster or RPC host"], ["S2", "boundary", "unknown program ID in a message or a landed transaction"],
   ["S3", "evidence", "detected program change (slot, hash or IDL)"], ["S4", "boundary", "unexpected signer"],
   ["S5", "evidence", "outcome unknown without both proofs; expiry alone is not proof"],
-  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above 0.01 SOL in one transaction (Money 15 A)"],
+  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above " + sol(PRIORITY_PLUS_TIP.max) + " in one transaction (Money 15 A)"],
   ["S7", "process", "balance below the floor, or above 10 SOL"], ["S8", "boundary", "any airdrop or replenish attempt"],
   ["S9", "boundary", "any mainnet endpoint, genesis or BARK_MAINNET_READ"], ["S10", "process", "evidence cannot be written"],
   ["S11", "evidence", "a non-zero Bark fee leg, or a fee configuration other than 0%"],
@@ -616,7 +616,7 @@ async function record(context, target, file, body) {
     profile: target === "localnet" ? "test" : verified ? "devnet" : "unknown", label: LABELS[target], synthetic: target === "localnet",
     observedAt: new Date().toISOString(), slot, commitment: "finalized", rpc: target === "devnet" ? ENDPOINT : "loopback",
     sourceCommit: context.sourceCommit, scriptSha256: context.scriptSha256, runId: context.runId, mode: context.mode,
-    planSha256: context.plan.sha256, planApproved: context.plan.approved, ...body };
+    planSha256: context.plan.sha256, planApproved: context.plan.approved, planWarnings: context.plan.warnings, ...body };
   return write(context, file + "." + target + ".json", JSON.stringify(full,
     (_key, value) => typeof value === "bigint" ? value.toString() : value, 2) + "\n");
 }
@@ -1024,10 +1024,15 @@ function closeOutCheck({ floorHeld, withinPlan }) {
 /**
  * Owner decision Money 15 A (Charlie, 11 Dec 2026) for one planned transaction, counted in lamports.
  * A priority fee plus tip above PRIORITY_PLUS_TIP.max (0.01 SOL) is a hard stop (S6), while exactly the
- * ceiling is allowed. Above the warn line (0.001 SOL) it returns one warning, which the offline plan and
- * runs print. The plan schema has no tip field (validatePlan refuses `tipLamports` as unknown), so the sum
- * is the planned `priorityFeeLamports`. Both limits cap network and tip costs that the payer bears, and
- * neither is a Bark fee. The values copy packages/execution/src/policy.ts rather than importing it.
+ * ceiling is allowed. Above the warn line (0.001 SOL) it returns one warning. The offline plan and runs
+ * print each warning, and every record of a run carries them as `planWarnings` (D0 and the summary
+ * included; an empty list when there are none), so the evidence reviewer sees them. The plan schema has no
+ * tip field (validatePlan refuses `tipLamports` as unknown), so the sum is the planned
+ * `priorityFeeLamports`. Both limits cap network and tip costs that the payer bears, and neither is a Bark
+ * fee. The values copy MAX_PRIORITY_PLUS_TIP_LAMPORTS and WARN_PRIORITY_PLUS_TIP_LAMPORTS of
+ * packages/execution/src/policy.ts rather than importing or reading them, so the offline plan runs before a
+ * build and the file reads stay those docs/privacy-data-map.md records. The synthetic tests read policy.ts
+ * and fail on any drift between the two.
  * Raising them needs Charlie's sign-off.
  */
 function checkPriorityPlusTip(total, at) {
