@@ -18,6 +18,10 @@ export interface Repository<T extends { readonly id: string }> {
   history(id: string): readonly VersionedRecord<T>[];
   /** Latest versions, in first-insertion order of stable ids. */
   all(): readonly VersionedRecord<T>[];
+  /** Optional: the stored latest revision itself, deeply frozen, not a copy. While
+   * a caller gets the same object, neither the record nor its history changed. A
+   * repository that cannot promise this omits it or returns undefined. */
+  stored?(id: string): VersionedRecord<T> | undefined;
 }
 
 export class VersionConflictError extends Error {
@@ -181,6 +185,12 @@ export function decodeFileRepositoryRecord<T extends { readonly id: string }>(li
   return { id, version, revisionId: revision, recordedAt, value: value as T };
 }
 
+/** `decode` builds plain trees, so freezing every object makes a revision immutable. */
+function deepFreeze<V>(value: V): V {
+  if (typeof value === "object" && value !== null) for (const item of Object.values(Object.freeze(value))) deepFreeze(item);
+  return value;
+}
+
 export class InMemoryRepository<T extends { readonly id: string }> implements Repository<T> {
   private readonly versions = new Map<string, VersionedRecord<T>[]>();
 
@@ -213,7 +223,7 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
   protected replay(record: VersionedRecord<T>): void {
     const history = this.versions.get(record.id) ?? [];
     if (record.version !== history.length + 1) throw new Error(`Noncontiguous version for ${record.id}`);
-    history.push(record);
+    history.push(deepFreeze(record));
     this.versions.set(record.id, history);
   }
 
@@ -224,6 +234,12 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
 
   history(id: string): readonly VersionedRecord<T>[] {
     return structuredClone(this.versions.get(id) ?? []);
+  }
+
+  stored(id: string): VersionedRecord<T> | undefined {
+    // A host that replaces a read decides what is current; `versions` does not.
+    if (this.get !== InMemoryRepository.prototype.get || this.history !== InMemoryRepository.prototype.history) return undefined;
+    return this.versions.get(id)?.at(-1);
   }
 
   all(): readonly VersionedRecord<T>[] {

@@ -233,7 +233,7 @@ function keepBest(best: Candidate[], candidate: Candidate, limit: number): void 
  * the caller are indexed; listing filtering is performed before constructing it.
  */
 export class MarketSearchIndex {
-  private readonly documents: readonly SearchDocument[];
+  private documents: readonly SearchDocument[];
 
   constructor(documents: readonly SearchDocument[]) {
     if (!Array.isArray(documents)) throw new TypeError("Search documents require an array");
@@ -257,6 +257,16 @@ export class MarketSearchIndex {
         },
       });
     }).sort((a, b) => compareText(a.id, b.id));
+  }
+
+  /** An index of exactly `ids` (unique). Documents this index already holds were
+   * validated and detached when it was built and are reused, so `read` is asked
+   * only for the others. The caller must know that held documents are current. */
+  withIds(ids: readonly ProjectId[], read: (id: ProjectId) => SearchDocument): MarketSearchIndex {
+    const held = new Map(this.documents.map(document => [document.id, document]));
+    const next = new MarketSearchIndex(ids.filter(id => !held.has(id)).map(read));
+    next.documents = [...next.documents, ...ids.flatMap(id => held.get(id) ?? [])].sort((a, b) => compareText(a.id, b.id));
+    return next;
   }
 
   snapshot(id: string): SearchIndexSnapshot {

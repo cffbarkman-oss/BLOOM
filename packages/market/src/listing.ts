@@ -1,6 +1,6 @@
 import { requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
-import type { ProjectId, Repository, Timestamp } from "@bark/project";
+import type { ProjectId, Repository, Timestamp, VersionedRecord } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionPolicy, type AdmissionSubject } from "./admission.js";
 
 export type ListingStatus = "listed" | "pending" | "refused" | "delisted";
@@ -91,6 +91,9 @@ function validateRecord(record: ListingRecord, projectId: ProjectId, previous: L
  * The host supplies origin evidence, the review actor and clock; no request can override policy.
  */
 export class ListingService {
+  /** Stored revisions whose whole history passed the checks in `get`. */
+  private readonly checked = new WeakSet<VersionedRecord<ListingRecord>>();
+
   constructor(
     private readonly repository: Repository<ListingRecord>,
     private readonly policy: AdmissionPolicy = barkOnlyAdmission,
@@ -103,6 +106,16 @@ export class ListingService {
     for (let i = 0; i < history.length; i++) validateRecord(history[i], projectId, history[i - 1]);
     if (!isDeepStrictEqual(history.at(-1), current.value)) throw new TypeError("Invalid listing revision history");
     return structuredClone({ record: current.value, history });
+  }
+
+  /** The status `get` reports. The repository is asked every time. Its checks are
+   * skipped only for the same immutable stored revision that passed them before. */
+  status(projectId: ProjectId): ListingStatus | undefined {
+    const stored = this.get === ListingService.prototype.get ? this.repository.stored?.(projectId) : undefined;
+    if (stored !== undefined && this.checked.has(stored)) return stored.value.status;
+    const status = this.get(projectId)?.record.status;
+    if (stored !== undefined && status !== undefined) this.checked.add(stored);
+    return status;
   }
 
   review(subject: AdmissionSubject, actorId: string, at: Timestamp): ListingHistory {
