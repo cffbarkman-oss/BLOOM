@@ -9,12 +9,17 @@
  * Offline: no RPC, no network, no keys. Fixtures are written to a temp directory in the same shapes
  * the real commands read.
  *
+ * ci-31: up to CASE_JOBS cases run at the same time. Each case is its own process, so only files can
+ * link two of them. Cases that share a file one of them may write carry the same `chain` and run one
+ * after the other, in list order. Every case still runs, with the same arguments, checks and timeout,
+ * and results print in list order. Snapshot mode runs one case at a time, as before.
+ *
  * Usage: node scripts/cli-check.mjs
  */
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -155,8 +160,8 @@ const seedCase = "SYNTHETIC-seed-13-case-launch";
 const operatorRepo = join(DIR, "operator.synthetic.repo");
 mkdirSync(operatorRepo);
 const cases = [
-  { name: "doctor missing synthetic tree remains failed", args: ["doctor", "--json", "--synthetic"], cwd: operatorRepo, code: 1, jsonKeys: ["synthetic", "checks"] },
-  { name: "status missing synthetic tree remains unknown", args: ["status", "--json", "--synthetic"], cwd: operatorRepo, code: 1, jsonKeys: ["synthetic", "gates", "frontier", "audit", "r3", "skips", "handoffs", "unavailable"] },
+  { name: "doctor missing synthetic tree remains failed", args: ["doctor", "--json", "--synthetic"], cwd: operatorRepo, chain: "operator", code: 1, jsonKeys: ["synthetic", "checks"] },
+  { name: "status missing synthetic tree remains unknown", args: ["status", "--json", "--synthetic"], cwd: operatorRepo, chain: "operator", code: 1, jsonKeys: ["synthetic", "gates", "frontier", "audit", "r3", "skips", "handoffs", "unavailable"] },
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
   { name: "help includes the read-only project usage", args: ["--help"], code: 0, contains: "project-index --source fixtures|rpc" },
   { name: "help includes journal replay usage", args: ["--help"], code: 0, contains: "replay --from <slot> --to <slot>" },
@@ -168,10 +173,10 @@ const cases = [
   { name: "a lag file is not a basis series", args: ["basis", "--summary", lag], code: 2, contains: "not a basis series" },
   { name: "a basis file summarises", args: ["basis", "--summary", basis], code: 0, contains: "series report" },
   { name: "a basis file is not a lag series", args: ["lag", "--summary", basis], code: 2, contains: "not a lag series" },
-  { name: "label status counts", args: ["label", "status", "--file", labels], code: 0, contains: "labelled" },
-  { name: "a duplicate label is refused", args: ["label", "add", MINT, "--verdict", "survivor", "--notes", "a second opinion", "--file", labels], code: 1 },
-  { name: "label export joins both halves", args: ["label", "export", "--store", store, "--labels", labels, "--out", join(DIR, "dataset.jsonl")], code: 0, contains: "rows" },
-  { name: "a one-row dataset is not ready", args: ["label", "audit", "--dataset", join(DIR, "dataset.jsonl")], code: 1, contains: "not ready" },
+  { name: "label status counts", args: ["label", "status", "--file", labels], chain: "labels", code: 0, contains: "labelled" },
+  { name: "a duplicate label is refused", args: ["label", "add", MINT, "--verdict", "survivor", "--notes", "a second opinion", "--file", labels], chain: "labels", code: 1 },
+  { name: "label export joins both halves", args: ["label", "export", "--store", store, "--labels", labels, "--out", join(DIR, "dataset.jsonl")], chain: "labels", code: 0, contains: "rows" },
+  { name: "a one-row dataset is not ready", args: ["label", "audit", "--dataset", join(DIR, "dataset.jsonl")], chain: "labels", code: 1, contains: "not ready" },
   { name: "a non-discord webhook is refused as a usage error", args: ["alerts", "--rules", rules, "--store", store, "--channel", "discord", "--webhook", "https://example.com/x", "--json"], code: 2, contains: "not a Discord webhook URL" },
   { name: "alerts previews a discord payload with mentions suppressed", args: ["alerts", "--rules", rules, "--store", store, "--channel", "discord", "--webhook", "https://discord.com/api/webhooks/1/abc", "--json"], code: 0, contains: "allowed_mentions" },
   { name: "alerts previews a webhook payload with the rule and time", args: ["alerts", "--rules", rules, "--store", store, "--channel", "webhook", "--webhook", "https://example.com/hook", "--json"], code: 0, contains: "ruleId" },
@@ -183,9 +188,9 @@ const cases = [
   { name: "believe renders a coin page with the product-label caveat", args: ["believe", believeFixture], code: 0, contains: "product labels" },
   { name: "believe --json has the record keys", args: ["believe", believeFixture, "--json"], code: 0, jsonKeys: ["mint", "ticker", "status", "verificationStatus", "coinHealth", "source", "vanityId", "version"] },
   { name: "a missing believe record is a usage error", args: ["believe", join(DIR, "no-record.json")], code: 2 },
-  { name: "liqalert seeds a baseline without alerting", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqHigh], code: 0, contains: "no alert" },
-  { name: "liqalert alerts when the next reading collapses", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow], code: 0, contains: "liquidity fell" },
-  { name: "liqalert --json has liquidity and alert", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow, "--json"], code: 0, jsonKeys: ["mint", "liquidityUsd", "alert"] },
+  { name: "liqalert seeds a baseline without alerting", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqHigh], chain: "liquidity", code: 0, contains: "no alert" },
+  { name: "liqalert alerts when the next reading collapses", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow], chain: "liquidity", code: 0, contains: "liquidity fell" },
+  { name: "liqalert --json has liquidity and alert", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow, "--json"], chain: "liquidity", code: 0, jsonKeys: ["mint", "liquidityUsd", "alert"] },
   { name: "liqalert with no pair exits 1", args: ["liqalert", MINT, "--state", join(DIR, "liq-empty-state.json"), "--fixture", liqEmpty], code: 1 },
   { name: "leaderboard ranks wallets by realized PnL", args: ["leaderboard", fillsFixture, "--top", "2"], code: 0, contains: "alice" },
   { name: "leaderboard --json has count and rows", args: ["leaderboard", fillsFixture, "--json"], code: 0, jsonKeys: ["count", "rows"] },
@@ -212,7 +217,7 @@ const cases = [
   { name: "basis --venues resolves a symbol from an asset fixture", args: ["basis", "BONK", "--venues", "--assets", assets, "--venues-file", dexFixture], code: 0, contains: "resolved BONK ->" },
   { name: "basis --venues reports the spread from a fixture", args: ["basis", "BONK", "--assets", assets, "--venues-file", dexFixture], code: 0, contains: "the spread is reported, not averaged" },
   { name: "resolve --json has the documented keys", args: ["resolve", "USDC", "--assets", assets, "--json"], code: 0, jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"] },
-  { name: "resolve serves a fresh cache and says so", args: ["resolve", "USDC", "--cache", freshCache], code: 0, contains: "assets    cache (" },
+  { name: "resolve serves a fresh cache and says so", args: ["resolve", "USDC", "--cache", freshCache], chain: "asset-cache", code: 0, contains: "assets    cache (" },
   { name: "resolve picks the policy chain", args: ["resolve", "USDC", "--assets", assets], code: 0, contains: "chain     solana" },
   { name: "resolve honours an exact chain", args: ["resolve", "USDC", "--chain", "base", "--assets", assets], code: 0, contains: "chain     base" },
   { name: "resolve exits 1 for an unknown symbol", args: ["resolve", "NOPE", "--assets", assets], code: 1, contains: "missing" },
@@ -222,10 +227,10 @@ const cases = [
   { name: "page --json has the documented keys", args: ["page", MINT, "--store", store, "--json"], code: 0, jsonKeys: ["mint", "trades", "candles", "phase", "risks", "concentration", "missing", "chart"] },
   { name: "basis --summary --json has summary, gaps and malformed", args: ["basis", "--summary", basis, "--json"], code: 0, jsonKeys: ["summary", "gaps", "malformed"] },
   { name: "alerts --json has per-rule results", args: ["alerts", "--rules", rules, "--store", store, "--json"], code: 0, jsonKeys: ["events", "duplicates", "wouldDeliver", "failures", "perRule", "malformedStoreLines"] },
-  { name: "project-index exposes its read-only coverage", args: ["project-index", "--source", "fixtures", "--from", "1", "--to", "1", "--data-dir", projectData, "--fixture", projectFixture, "--json"], code: 0, jsonKeys: ["synthetic", "sourceId", "checkpoints", "coverage", "unknownPrograms", "disabledPrograms", "records", "discovery", "lifecycleFinality"] },
-  { name: "project-status reads persisted project evidence", args: ["project-status", "synthetic-project", "--data-dir", projectData, "--json"], code: 0, jsonKeys: ["synthetic", "projectId", "confirmed", "finalized", "coverage", "lifecycleFinality"] },
-  { name: "project-status missing project is unknown", args: ["project-status", "missing-project", "--data-dir", projectData], code: 1, contains: "status unknown" },
-  { name: "project-index RPC path fails closed", args: ["project-index", "--source", "rpc", "--from", "1", "--to", "1", "--data-dir", projectData], code: 1, contains: "no RPC read or checkpoint attempted" },
+  { name: "project-index exposes its read-only coverage", args: ["project-index", "--source", "fixtures", "--from", "1", "--to", "1", "--data-dir", projectData, "--fixture", projectFixture, "--json"], chain: "project-index", code: 0, jsonKeys: ["synthetic", "sourceId", "checkpoints", "coverage", "unknownPrograms", "disabledPrograms", "records", "discovery", "lifecycleFinality"] },
+  { name: "project-status reads persisted project evidence", args: ["project-status", "synthetic-project", "--data-dir", projectData, "--json"], chain: "project-index", code: 0, jsonKeys: ["synthetic", "projectId", "confirmed", "finalized", "coverage", "lifecycleFinality"] },
+  { name: "project-status missing project is unknown", args: ["project-status", "missing-project", "--data-dir", projectData], chain: "project-index", code: 1, contains: "status unknown" },
+  { name: "project-index RPC path fails closed", args: ["project-index", "--source", "rpc", "--from", "1", "--to", "1", "--data-dir", projectData], chain: "project-index", code: 1, contains: "no RPC read or checkpoint attempted" },
   { name: "help includes read tools", args: ["--help"], code: 0, contains: "seed inspect" },
   { name: "project list JSON", args: ["project", "list", "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "asOf", "coverage", "total", "rows"] },
   { name: "project show JSON", args: ["project", "show", seedProject, "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "asOf", "coverage", "project"] },
@@ -264,10 +269,63 @@ if (snapshot) {
     { name: "lag synthetic summary", args: ["lag", "--summary", lag], code: 0 },
   );
 }
+// Every file or directory that a case may write and another case names, by chain. A case that names one
+// must carry its chain; the check below fails closed, so a new case cannot race an existing one.
+const SHARED_WRITES = {
+  operator: [operatorRepo], labels: [labels, join(DIR, "dataset.jsonl")], liquidity: [liqState],
+  "asset-cache": [freshCache], "project-index": [projectData],
+};
+for (const testCase of cases) {
+  for (const [chain, paths] of Object.entries(SHARED_WRITES)) {
+    const named = [testCase.cwd, ...testCase.args].some(value => paths.includes(value));
+    if (named !== (testCase.chain === chain)) throw new Error("cli case must " + (named ? "" : "not ") + "carry chain " + chain + ": " + testCase.name);
+  }
+}
+
+// A few processes at once: each case mostly waits for one Node start.
+const CASE_JOBS = snapshot ? 1 : Math.max(1, Math.min(4, availableParallelism()));
+const CASE_TIMEOUT_MS = 60_000;
+
+/** One CLI case. Like spawnSync, it never rejects: a failed start or a timeout leaves status null. */
+function runCase(testCase) {
+  return new Promise(resolve => {
+    const child = spawn(process.execPath, [...preload, CLI, ...testCase.args], {
+      cwd: testCase.cwd ?? ROOT, env: snapshotEnv, stdio: ["pipe", "pipe", "pipe"], timeout: CASE_TIMEOUT_MS,
+    });
+    let stdout = "";
+    let stderr = "";
+    let error;
+    child.stdout?.setEncoding("utf8").on("data", chunk => { stdout += chunk; });
+    child.stderr?.setEncoding("utf8").on("data", chunk => { stderr += chunk; });
+    child.stdin?.on("error", () => {});
+    child.stdin?.end();
+    child.on("error", reason => { error = reason; if (child.pid === undefined) resolve({ status: null, stdout, stderr, error }); });
+    child.on("close", status => resolve({ status, stdout, stderr, error }));
+  });
+}
+
+/** Runs every case once. A chain is one unit of work, so its cases never overlap and keep their order. */
+async function runCases(list) {
+  const units = new Map();
+  list.forEach((testCase, index) => {
+    const key = snapshot ? "snapshot" : testCase.chain ?? index;
+    units.set(key, [...(units.get(key) ?? []), index]);
+  });
+  const queue = [...units.values()];
+  const results = new Array(list.length);
+  await Promise.all(Array.from({ length: CASE_JOBS }, async () => {
+    for (let unit = queue.shift(); unit !== undefined; unit = queue.shift()) {
+      for (const index of unit) results[index] = await runCase(list[index]);
+    }
+  }));
+  return results;
+}
+
+const results = await runCases(cases);
 const snapshots = [];
 const failures = [];
-for (const testCase of cases) {
-  const result = spawnSync(process.execPath, [...preload, CLI, ...testCase.args], { cwd: testCase.cwd ?? ROOT, env: snapshotEnv, encoding: "utf8", timeout: 60_000 });
+for (const [index, testCase] of cases.entries()) {
+  const result = results[index];
   const output = (result.stdout ?? "") + (result.stderr ?? "");
   if (snapshot) {
     if (result.error || result.status === null) throw new Error("snapshot child did not exit: " + testCase.name);
