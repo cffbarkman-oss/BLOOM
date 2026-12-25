@@ -63,6 +63,52 @@ test("conflicting labels within a confidence band are surfaced", () => {
   assert.match(describe(resolution), /conflicting/);
 });
 
+/** The conflicts found between two labels of these confidences, the same for both input orders. */
+function conflictsBetween(strong: number, weak: number, rival: Partial<LabelRecord> = {}): string[] {
+  const a = label({ label: "Team", confidence: strong, evidence: "tx:1" });
+  const b = label({ label: "Bot distributor", confidence: weak, source: "clusterer", evidence: "tx:2", ...rival });
+  const forward = resolve([a, b], ADDRESS, NOW);
+  assert.equal(forward.best, a);
+  assert.deepEqual(resolve([b, a], ADDRESS, NOW), forward);
+  return forward.conflicts.map((record) => record.label);
+}
+
+test("labels exactly 0.2 apart conflict at every tenth", () => {
+  const pairs: Array<[number, number]> = [
+    [0.3, 0.1], [0.4, 0.2], [0.5, 0.3], [0.6, 0.4], [0.7, 0.5], [0.8, 0.6], [0.9, 0.7], [1, 0.8],
+  ];
+  // The rounding this guards against: a plain comparison puts these two pairs outside the band.
+  assert.deepEqual(pairs.filter(([strong, weak]) => strong - weak > 0.2), [[0.8, 0.6], [0.9, 0.7]]);
+  for (const [strong, weak] of pairs) {
+    assert.deepEqual(conflictsBetween(strong, weak), ["Bot distributor"], strong + " against " + weak);
+  }
+});
+
+test("labels more than 0.2 apart do not conflict, even by a ten-billionth", () => {
+  const pairs: Array<[number, number]> = [
+    [0.8, 0.59], [0.9, 0.69], [0.3, 0.09], [1, 0.79], [0.8, 0.599999], [0.9, 0.699999], [0.8, 0.5999999999],
+  ];
+  for (const [strong, weak] of pairs) {
+    assert.deepEqual(conflictsBetween(strong, weak), [], strong + " against " + weak);
+  }
+});
+
+test("the conflict band agrees with whole-percent arithmetic for every pair", () => {
+  const wrong: string[] = [];
+  for (let strong = 1; strong <= 100; strong += 1) {
+    for (let weak = 0; weak < strong; weak += 1) {
+      const found = conflictsBetween(strong / 100, weak / 100).length === 1;
+      if (found !== (strong - weak <= 20)) wrong.push(strong + "% against " + weak + "%");
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test("at the edge of the band, other kinds and equal text still do not conflict", () => {
+  assert.deepEqual(conflictsBetween(0.8, 0.6, { kind: "behavior" }), []);
+  assert.deepEqual(conflictsBetween(0.8, 0.6, { label: "Team" }), []);
+});
+
 test("a clear winner produces no conflict", () => {
   const a = label({ label: "Exchange", confidence: 0.95, evidence: "sig" });
   const b = label({ label: "Bot", confidence: 0.2 });
