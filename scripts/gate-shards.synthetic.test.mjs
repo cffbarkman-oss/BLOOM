@@ -244,8 +244,9 @@ test("the parts of a file list are disjoint, complete and the same for any order
     const parts = partition(files, total);
     assert.deepEqual(parts.flat().sort(), [...files].sort());
     assert.equal(parts.length, total);
-    const shuffled = partition([...files].reverse(), total);
-    assert.deepEqual(shuffled.map(part => [...part].sort()), parts.map(part => [...part].sort()));
+    assert.deepEqual(partition([...files].reverse(), total), parts);
+    // Slowest first, so no slow file runs alone at the end of its part.
+    for (const part of parts) for (let at = 1; at < part.length; at++) assert.ok((FILE_SECONDS[part[at - 1]] ?? 0) >= (FILE_SECONDS[part[at]] ?? 0));
   }
   assert.equal(listDigest(files), listDigest([...files].reverse()));
   assert.notEqual(listDigest(files), listDigest(files.slice(1)));

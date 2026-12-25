@@ -41,6 +41,10 @@ concurrency:
 # cancelled.
 env:
   BARK_CI_TRUNK: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')) && '1' || '0' }}
+  # A stalled fetch (under 1000 bytes/s for 20 s) fails, and actions/checkout
+  # tries it again, up to 3 times. Without this one hung checkout holds the run.
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+  GIT_HTTP_LOW_SPEED_TIME: "20"
 
 jobs:
   changes:
