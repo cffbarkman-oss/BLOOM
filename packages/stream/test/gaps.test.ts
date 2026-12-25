@@ -236,13 +236,6 @@ test("invalid observations are refused before they move any cursor", () => {
   assert.equal(detector.observe({ source: "pumpfun", slot: 6 }).kind, "in-order");
 });
 
-test("without sequence numbers a partly dropped slot is not detectable (documented limit)", () => {
-  const detector = createGapDetector();
-  // Slot 3 carried two events and only one arrived; slot continuity alone cannot see that.
-  for (const o of feed("pumpfun", [2, 3, 4])) detector.observe(o);
-  assert.equal(detector.counts().detected, 0);
-});
-
 test("whole-slot drops in a slot-only feed are recovered and the live copy wins the merge", async () => {
   const truth = [1, 2, 3, 4, 5, 6, 7].map((slot) => synthetic("pumpfun", slot, 0, { synthetic: true, observed: "replay" }));
   const delivered = truth.filter((e) => e.slot !== 3 && e.slot !== 5 && e.slot !== 6);

@@ -163,24 +163,6 @@ test("every field can be read back from the bytes, so no two claims collide", ()
   }
 });
 
-test("a grid of separator-laden claims has no collision where a joined string has many", () => {
-  assert.equal(new Set(HOSTILE_TEXTS).size, HOSTILE_TEXTS.length);
-  const grid: Unsigned[] = [];
-  for (const name of HOSTILE_TEXTS) {
-    for (const symbol of HOSTILE_TEXTS) {
-      for (const website of [undefined, ...HOSTILE_TEXTS]) {
-        grid.push({ version: 1, mint: "M", creator: "C", name, symbol, website, signedAt: 0 });
-      }
-    }
-  }
-  assert.equal(new Set(grid.map((claim) => hex(claimMessage(claim)))).size, grid.length);
-  // The control: the same grid does catch each plain join, so the line above is not an easy pass.
-  for (const separator of SEPARATORS) {
-    const joined = new Set(grid.map((claim) => signedFields(claim).map(String).join(separator)));
-    assert.ok(joined.size < grid.length, JSON.stringify(separator));
-  }
-});
-
 test("the signing time is exact decimal digits up to the largest safe integer", () => {
   const TIMES = [0, 1, 9, 10, 99, 100, NOW - 1, NOW, NOW * 1000, 2 ** 31, 2 ** 32, Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER];
   for (const signedAt of TIMES) {

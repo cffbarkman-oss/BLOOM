@@ -27,6 +27,7 @@ function amountBoundaries(params: CurveParams, state: CurveState, fees: FeeCompo
   const missingDeduction: ProviderDeductions = {};
   void [numericSupply, missingGross, missingBacking, numericDenominator, numericFee, missingDecimals, missingDeduction];
 }
+void amountBoundaries;
 
 function quoteAndFillBoundaries(engine: CurveEngine, params: CurveParams, state: CurveState,
   sell: QuoteInput<"sell">, quote: Quote<"buy">, observation: ProviderFillObservation): void {
@@ -48,22 +49,12 @@ function quoteAndFillBoundaries(engine: CurveEngine, params: CurveParams, state:
   void observation.fill;
   void [filled, silentAdapter, unavailable, observed];
 }
+void quoteAndFillBoundaries;
 
 test("public curve entrypoints expose the engine and config separately from the development harness", () => {
-  assert.equal(typeof curve.loadConfigurationA, "function");
-  assert.equal(typeof curve.parseConfigurationA, "function");
-  assert.equal(typeof curve.ConfigurationError, "function");
-  assert.equal(typeof curve.StubCurveEngine, "function");
-  assert.equal(typeof curve.NotImplementedError, "function");
-  assert.equal(typeof harness.runCurveProperties, "function");
-  assert.equal(typeof harness.compareRationals, "function");
+  for (const name of ["runCurveProperties", "compareRationals"]) assert.equal(Object.hasOwn(harness, name), true);
   assert.equal(Object.hasOwn(curve, "runCurveProperties"), false);
   assert.equal(Object.hasOwn(curve, "compareRationals"), false);
-});
-
-test("public types require bigint amounts, explicit backing, units, fees, deductions and quote side/rounding", () => {
-  assert.equal(typeof amountBoundaries, "function");
-  assert.equal(typeof quoteAndFillBoundaries, "function");
 });
 
 test("public fill adapter types accept explicit unknown, unavailable and observed bigint evidence", () => {

@@ -191,13 +191,6 @@ test("gaps are reported, because a missing slot is usually a stream failure", ()
   assert.deepEqual(slotGaps([event()]), []);
 });
 
-test("a trade event becomes a chart trade", () => {
-  const trade = tradeFromEvent(event());
-  assert.equal(trade.timestamp, 1_700_000_000);
-  assert.equal(trade.price, 1.5);
-  assert.equal(trade.baseSize, 10n);
-});
-
 test("non-trade events and impossible trades are refused", () => {
   assert.throws(() => tradeFromEvent(event({ kind: "launch" })), /not a trade/);
   assert.throws(

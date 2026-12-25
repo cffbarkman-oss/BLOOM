@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/project",
   "path": "packages/project",
-  "tests": 125,
+  "tests": 104,
   "readmeRow": "| [@bark/project](packages/project) | Launchpad project domain, structural validation and append-only repositories. | none |",
-  "indexRow": "| [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 125 | - | - |",
+  "indexRow": "| [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 104 | - | - |",
   "section": [
     "### @bark/project",
     "",

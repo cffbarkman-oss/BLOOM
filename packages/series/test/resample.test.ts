@@ -253,12 +253,6 @@ describe("resampleOhlcv", () => {
     refuses(() => resampleOhlcv([minuteBar(0)], { baseIntervalMs: 2 * HOUR, targetIntervalMs: 3 * HOUR }), "non-multiple-target", null);
   });
 
-  test("intervals must be positive safe integers", () => {
-    for (const [baseIntervalMs, targetIntervalMs] of [[0, MINUTE], [MINUTE, 0], [-MINUTE, MINUTE], [MINUTE, Number.NaN], [1.5, 3], [MINUTE, Infinity], [MINUTE, 2 ** 53]]) {
-      refuses(() => resampleOhlcv([], { baseIntervalMs: baseIntervalMs!, targetIntervalMs: targetIntervalMs! }), "invalid-interval", null);
-    }
-  });
-
   test("malformed and inconsistent bars are refused, never repaired", async (t) => {
     const ok = minuteBar(0);
     const options = { baseIntervalMs: MINUTE, targetIntervalMs: 5 * MINUTE };

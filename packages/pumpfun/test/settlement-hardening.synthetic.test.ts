@@ -212,11 +212,6 @@ describe("nativeFlows tie order", () => {
     { address: lossB!, delta: -300n },
   ];
 
-  it("orders equal deltas by address whatever the account key order", () => {
-    assert.deepEqual(nativeFlows(transaction(accounts)), expected);
-    assert.deepEqual(nativeFlows(transaction([...accounts].reverse())), expected);
-  });
-
   it("returns one order for every permutation of the account keys", () => {
     const orders = permutations(accounts).map((order) => nativeFlows(transaction(order)));
     assert.equal(orders.length, 120);

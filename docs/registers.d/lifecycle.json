@@ -30,7 +30,7 @@
     "- `@bark/lifecycle/test-kit` ([test-kit/index.ts](../packages/lifecycle/test-kit/index.ts))",
     "  - Declared: `ContractKitImplementation`, `ContractKitResult`, `LifecycleRepositoryAdapter`, `lifecycleRepositoryContract`, `runContractKit`.",
     "",
-    "**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (21 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).",
+    "**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (19 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).",
     ""
   ]
 }

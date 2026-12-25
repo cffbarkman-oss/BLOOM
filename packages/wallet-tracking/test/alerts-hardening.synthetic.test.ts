@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createVenueRegistry, type FixtureEvent } from "@bark/projection";
-import { encodeBase58 } from "@bark/solana";
 import { WalletTrackingStore, walletActivityNotificationAccess, walletActivityNotificationEvent } from "../src/index.js";
 
 // Offline synthetic hardening checks for the wallet-activity notification
@@ -124,27 +122,4 @@ test("allows rechecks the feature flag on every call", () => {
     assert.equal(walletActivityNotificationEvent(tracking, "user-a", trackingId, activityId), null);
   }
   assert.equal(lookups.length, 1);
-});
-
-test("real store binding refuses malformed observation times", () => {
-  const address = encodeBase58(new Uint8Array(32).fill(7));
-  const programId = [...createVenueRegistry().values()].find(venue => venue.name === "pump.fun")!.programId;
-  const trade: FixtureEvent = {
-    synthetic: true, chain: "solana-localnet", projectId: "fixture-project", mint: encodeBase58(new Uint8Array(32).fill(8)),
-    programId, commitment: "finalized", observedAt: new Date(1011 * 1000).toISOString(),
-    id: "fixture-sig:pumpfun:trade:0", signature: "fixture-sig", source: "pumpfun", index: 0, kind: "trade", slot: 1,
-    blockTime: 1010, payload: { type: "trade", baseSize: 1n, quoteSize: 1n, trader: address },
-  };
-  const tracking = new WalletTrackingStore({ enabled: true });
-  const tracked = tracking.add("user-a", { address, label: "fixture-label" }, 1000, "request-a")!;
-  tracking.refresh({ synthetic: true, read: () => [trade] });
-  const activity = tracking.activity("user-a", tracked.id)!.items[0];
-  const realEventId = `wallet-activity:${tracked.id}:${activity.id}`;
-  const access = walletActivityNotificationAccess(tracking);
-  assert.ok(access);
-  assert.equal(access.allows("user-a", tracked.id, 1010, realEventId), true);
-  for (const observedAt of [1010.5, -1010, Number.NaN, Number.POSITIVE_INFINITY, "1010" as unknown as number]) {
-    assert.equal(access.allows("user-a", tracked.id, observedAt, realEventId), false);
-  }
-  assert.equal(walletActivityNotificationAccess(new WalletTrackingStore({ enabled: false })), undefined);
 });

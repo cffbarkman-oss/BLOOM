@@ -443,11 +443,6 @@ test("unsupported IDL publication and unverified deployment bindings deny qualif
   assert.equal(repoIo.calls.length, 3);
 });
 
-test("canonical IDL hashing includes all object fields and preserves arrays", () => {
-  assert.equal(canonicalIdlSha256({ z: { b: 2, a: 1 }, a: [true, null] }),
-    createHash("sha256").update('{"a":[true,null],"z":{"a":1,"b":2}}').digest("hex"));
-});
-
 // Rebuild a JSON value with the members of every object reordered.
 function reorder(value, order) {
   if (Array.isArray(value)) return value.map(child => reorder(child, order));

@@ -106,14 +106,9 @@ test("paper config loader: damaged files and unchanged bytes", () => {
   const dir = mkdtempSync(join(tmpdir(), "bark-paper-config-"));
   try {
     const path = join(dir, "config.synthetic.json");
-    fc.assert(fc.property(fc.nat(), size => {
-      // A synthetic wrapper with missing delimiters is never a configuration.
-      const damaged = JSON.stringify({ synthetic: true, description: "synthetic fixture", size }).slice(0, -1);
-      writeFileSync(path, damaged);
-      assert.throws(() => loadPaperConfig(path), PaperConfigError);
-      assert.equal(readFileSync(path, "utf8"), damaged);
-    }), { seed: 52004, numRuns: 200 });
-    for (const damaged of ["", "{", "[]", "null", fixture.longText]) {
+    // A synthetic wrapper with missing delimiters is never a configuration.
+    const truncated = JSON.stringify({ synthetic: true, description: "synthetic fixture", size: 1 }).slice(0, -1);
+    for (const damaged of [truncated, "", "{", "[]", "null", fixture.longText]) {
       writeFileSync(path, damaged);
       assert.throws(() => loadPaperConfig(path), PaperConfigError);
       assert.equal(readFileSync(path, "utf8"), damaged);

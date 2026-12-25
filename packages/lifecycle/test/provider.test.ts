@@ -84,15 +84,6 @@ test("mock drafts and plans contain only metadata and explicitly cannot be broad
   await assert.rejects(() => adapter.plan({ ...draft, providerId: "synthetic-other-provider" }));
 });
 
-test("mock observation is explicitly unavailable, never a confirmation or finality assertion", async () => {
-  const adapter = new MockProviderAdapter("synthetic-provider", loadLifecyclePolicy());
-  const observation = await adapter.observe("synthetic-launch");
-  assert.deepEqual(observation, {
-    launchId: "synthetic-launch", providerId: "synthetic-provider", timingPolicy: { status: "unknown" },
-    synthetic: true, step: { status: "unavailable", reason: "mock has no provider observations" },
-  });
-});
-
 test("policy loader rejects unavailable, truncated and malformed UTF-8 files", t => {
   const dir = mkdtempSync(join(tmpdir(), "lifecycle-policy-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

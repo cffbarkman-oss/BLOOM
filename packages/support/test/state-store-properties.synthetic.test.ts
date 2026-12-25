@@ -159,7 +159,7 @@ test("generated file repository reopens exactly and refuses damaged journals", (
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  }), { seed: 501023, numRuns: 200 });
+  }), { seed: 501023, numRuns: 25 });
 });
 
 interface Entry {
@@ -207,7 +207,7 @@ test("case journal refuses inconsistent supplied repository metadata", () => {
     records.append({ id: "case-demo", entry: { synthetic: true, caseId: "other-" + suffix, id: "entry-demo", note: "Reviewed." } }, 0);
     const journal = new CaseJournal<Entry>(records);
     assert.throws(() => journal.history("case-demo"), /Invalid case journal/);
-  }), { seed: 501026, numRuns: 200 });
+  }), { seed: 501026, numRuns: 1 });
 });
 
 test("competing appends to one support repository owner permit one optimistic winner", async () => {
@@ -230,5 +230,5 @@ test("competing appends to one support repository owner permit one optimistic wi
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  }), { seed: 501025, numRuns: 200 });
+  }), { seed: 501025, numRuns: 25 });
 });

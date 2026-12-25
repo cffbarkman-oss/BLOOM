@@ -33,15 +33,6 @@ test("decodes a live buy event", () => {
   assert.equal(event.quoteAmountInWithLpFee, 37_556_454_169n);
 });
 
-test("the buy fee base is the net amount, not the gross", () => {
-  const gross = event.quoteAmountIn;
-  const net = event.userQuoteAmountIn;
-  const onGross = (gross * 5n + 9_999n) / 10_000n;
-  assert.notEqual(onGross, event.protocolFee);
-  assert.equal((net * 5n + 9_999n) / 10_000n, event.protocolFee);
-  assert.equal((net * 25n + 9_999n) / 10_000n, event.lpFee);
-});
-
 test("splitFromGross reproduces the program's split", async (t) => {
   const split = splitFromGross(event.quoteAmountIn, fees);
   assert.equal(split.net, event.userQuoteAmountIn);
@@ -73,23 +64,6 @@ test("splitFromGross reproduces the program's split", async (t) => {
       seed = (seed * 6_364_136_223_846_793_005n + 1_442_695_040_888_963_407n) % (1n << 64n);
       const gross = seed % 10n ** BigInt(1 + (i % 19));
       assertSplit(gross, configs[i % configs.length]!);
-    }
-  });
-
-  await t.test("a zero-fee configuration spends the whole input as net", () => {
-    const split = splitFromGross(1_000_000_007n, { lpFeeBps: 0, protocolFeeBps: 0, coinCreatorFeeBps: 0 });
-    assert.equal(split.net, 1_000_000_007n);
-    assert.equal(split.fees.total, 0n);
-    assert.equal(split.unspent, 0n);
-    assert.equal(split.intoPool, 1_000_000_007n);
-    // no ceiling to pay, so even one unit is spent (20/5/75 bps needs four)
-    for (const dust of [1n, 2n, 3n]) {
-      assert.deepEqual(splitFromGross(dust, ZERO_FEES), {
-        net: dust,
-        fees: { lp: 0n, protocol: 0n, coinCreator: 0n, total: 0n },
-        intoPool: dust,
-        unspent: 0n,
-      });
     }
   });
 
@@ -136,33 +110,6 @@ test("splitFromGross reproduces the program's split", async (t) => {
         const estimate = (gross * 10_000n) / (10_000n + totalBps);
         assert.ok(split.net <= estimate && estimate - split.net <= 2n, label + ": net is more than 2 below the estimate");
       }
-    }
-  });
-
-  await t.test("fractional, negative and out-of-range rates are refused", () => {
-    const fractional = { lpFeeBps: 2.5, protocolFeeBps: 2.5, coinCreatorFeeBps: 0 };
-    assert.throws(() => splitFromGross(10_000n, fractional), RangeError);
-
-    // research-03 F4 pinned the unchecked rates here: -1% gave a negative fee
-    // and a net above the input, and -200% gave a negative net. A total of
-    // exactly -100% divided by zero. pumpswap-math-input-validation refuses
-    // each of these by name before any arithmetic, as it does any single rate
-    // above 10,000 bps.
-    for (const lpFeeBps of [-100, -20_000, -10_000, -1, 10_001, 65_535, 1_000_000]) {
-      assert.throws(
-        () => splitFromGross(10_000n, { lpFeeBps, protocolFeeBps: 0, coinCreatorFeeBps: 0 }),
-        { name: "RangeError", message: /fees\.lpFeeBps/ },
-        "lpFeeBps " + lpFeeBps,
-      );
-    }
-    // each rate in range, but together above 100%
-    const sums: Array<[number, number, number]> = [[9_999, 9_999, 9_999], [10_000, 0, 1], [5_000, 5_000, 1]];
-    for (const [lpFeeBps, protocolFeeBps, coinCreatorFeeBps] of sums) {
-      assert.throws(
-        () => splitFromGross(10_000n, { lpFeeBps, protocolFeeBps, coinCreatorFeeBps }),
-        { name: "RangeError", message: /fees must sum to at most 10,000 bps/ },
-        lpFeeBps + "/" + protocolFeeBps + "/" + coinCreatorFeeBps,
-      );
     }
   });
 

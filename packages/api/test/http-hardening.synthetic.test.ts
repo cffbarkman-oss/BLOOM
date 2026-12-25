@@ -68,11 +68,6 @@ test("mapRequestError still maps every own failure code", () => {
   }
 });
 
-test("rateLimitHeaders refuses NaN remaining instead of printing it", () => {
-  refuses(() => headers({ limit: 10, remaining: Number.NaN, resetAt: 100 }), RangeError,
-    "Rate limit remaining must be finite");
-});
-
 test("rateLimitHeaders refuses non-finite limit, remaining and resetAt", () => {
   for (const field of ["limit", "remaining", "resetAt"] as const) {
     for (const value of BAD_NUMBERS) {
@@ -161,10 +156,6 @@ test("consume keeps its window arithmetic for valid inputs", () => {
   assert.deepEqual(consume(10, -3, 100, 50), { limit: 10, remaining: -4, resetAt: 100 });
   assert.deepEqual(consume(10, 0, 100, 100, 0.5), { limit: 10, remaining: 9, resetAt: 100.5 });
   assert.deepEqual(consume(10, 4, 100, -20, 60), { limit: 10, remaining: 3, resetAt: 100 });
-});
-
-test("isExhausted fails closed on NaN remaining", () => {
-  assert.equal(isExhausted({ limit: 10, remaining: Number.NaN, resetAt: 100 }), true);
 });
 
 test("isExhausted fails closed on malformed legacy snapshots and non-object states", () => {

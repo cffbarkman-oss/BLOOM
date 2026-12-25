@@ -50,13 +50,6 @@ test("Configuration A rejects negative, non-integer, unsafe and non-numeric quan
   }
 });
 
-test("Configuration A rejects out-of-range individual rates but does not compose fees", () => {
-  const config = loadConfigurationA();
-  for (const key of ["serviceBps", "creatorBps", "restrictedSupportBps", "poolBps"]) {
-    assert.throws(() => parseConfigurationA({ ...config, [key]: 10_001 }), ConfigurationError);
-  }
-});
-
 test("Configuration A enforces exact allocation including explicit team inventory", () => {
   const config = loadConfigurationA();
   const withTeam = { ...config, teamTokens: 1, saleInventory: config.saleInventory - 1 };

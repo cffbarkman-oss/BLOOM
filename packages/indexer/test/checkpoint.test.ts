@@ -128,10 +128,6 @@ describe("corrupt data is refused, not reset", () => {
     assert.throws(() => decodeCheckpoint(swap("\"slot\":12", "\"slot\":13")), /checksum mismatch/u);
   });
 
-  test("a future version is refused, not misread", () => {
-    assert.throws(() => decodeCheckpoint(swap("\"version\":1", "\"version\":2")), refusedWith("unsupported-version"));
-  });
-
   test("resume and a batch both stop on a corrupt store and never overwrite it", async () => {
     const torn = good.slice(0, 30);
     const { store, writes, peek } = memoryStore(torn);

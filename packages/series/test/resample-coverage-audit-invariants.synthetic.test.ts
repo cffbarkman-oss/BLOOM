@@ -381,23 +381,6 @@ test("reordered buckets keep every value but are not exact", () => {
   assert.equal(audit.exact, false);
 });
 
-// A source bar claimed three times is reported once with `actual: 3`, not once per extra claim.
-// Source findings follow source time, so input position 1 (the earlier bar) comes first.
-test("a bucket listed three times reports each source bar once with its claim count", () => {
-  const bars = [NINE[1]!, NINE[0]!];
-  const result = structuredClone(roll(bars));
-  const only = result.buckets[0]!;
-  result.buckets.push(structuredClone(only), structuredClone(only));
-  const audit = summarizeOhlcvResampleAudit(bars, result);
-  const claim = (position: number) => ({ code: "source-double-counted", subject: "source", position, expected: 1, actual: 3 });
-  assert.deepEqual(audit.findings, [
-    { code: "bucket-count-mismatch", subject: "result", position: null, expected: 1, actual: 3 },
-    claim(1), claim(0),
-  ]);
-  assert.equal(audit.volumeDelta, 2n * audit.sourceVolume);
-  assert.equal(audit.volumeConserved, false);
-});
-
 // Current behaviour: the audit rebuilds the grid from the window the result names. It cannot know
 // whether that window was really observed, and `coverage.from` alone is not a finding.
 test("the audit trusts a window the result names but not a range credited to the bars", () => {

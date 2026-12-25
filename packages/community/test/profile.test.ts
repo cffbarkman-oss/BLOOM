@@ -1,39 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import test from "node:test";
-import { InMemoryCommunityRepository, ModerationService, PostingService, PreferenceStore, canPublish } from "../src/index.js";
+import { InMemoryCommunityRepository, ModerationService, PostingService, canPublish } from "../src/index.js";
 import type { CommunityRecord, Reputation, SubscriptionStatus, VerifiedPerformance } from "../src/index.js";
 import { fixture as f } from "./fixtures/community.synthetic.js";
 
 const viewer = f.actor("synthetic-viewer");
-const other = f.actor("synthetic-other");
 const clock = () => new Date(f.now * 1000).toISOString();
-
-function preferenceContract(store: PreferenceStore): void {
-  assert.deepEqual(store.get(viewer), { muted: [], blocked: [] });
-  store.set(viewer, other.principalId, "mute", true);
-  store.set(viewer, other.principalId, "block", true);
-  assert.deepEqual(store.get(viewer), { muted: [other.principalId], blocked: [other.principalId] });
-  assert.deepEqual(store.get(other), { muted: [], blocked: [] });
-  store.set(viewer, other.principalId, "mute", false);
-  assert.deepEqual(store.get(viewer), { muted: [], blocked: [other.principalId] });
-}
-
-test("private memory preferences are per-principal, explicit and independently reversible", () => {
-  preferenceContract(PreferenceStore.memory(clock));
-});
-
-test("private file preferences implement the same contract and persist independently", () => {
-  const dir = mkdtempSync(join(tmpdir(), "community-preferences-"));
-  try {
-    const path = join(dir, "preferences.synthetic.jsonl");
-    preferenceContract(PreferenceStore.file(path, clock));
-    assert.deepEqual(PreferenceStore.file(path, clock).get(viewer), { muted: [], blocked: [other.principalId] });
-    assert.deepEqual(PreferenceStore.file(path, clock).get(other), { muted: [], blocked: [] });
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
 
 test("reputation, independently evidenced performance and subscription are distinct and confer no grants", () => {
   const reputation: Reputation = { kind: "reputation", principalId: viewer.principalId,

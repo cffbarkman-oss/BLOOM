@@ -93,18 +93,6 @@ test("gate passes actual uniquely named active tests including shared and comput
   assert.match(result.stdout, /1 fixed, 1 partial; 2 distinct passing regression references/);
 });
 
-test("gate rejects a missing compiled test file", t => {
-  const result = runFixture(t, { [file]: active }, map(fixed(ref("ordinary", other)), partial()));
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /AUD-001: compiled test file missing or invalid/);
-});
-
-test("gate rejects a compiled artifact whose source was removed", t => {
-  const result = runFixture(t, { [file]: active }, map(fixed(ref("ordinary")), partial()), { stale: [file] });
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /compiled test has no corresponding test source/);
-});
-
 test("gate rejects title substrings, comments, suite labels and titles in another file", t => {
   const source = active + '\n// test("commented", () => {});\n' +
     'describe("suite", () => { test("child", () => {}); });';

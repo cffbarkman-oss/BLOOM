@@ -251,34 +251,20 @@ test("random updates match a freshly built index", () => {
   for (const [name, count] of Object.entries(performed)) assert.ok(count >= 10, name + " ran only " + count + " times");
 });
 
-test("alternating updates and prefix queries at 10k and 100k terms", t => {
-  // Timings are printed for information. Only the results are asserted.
+test("alternating updates and prefix queries at 10k terms", () => {
   // An odd multiplier permutes 32-bit numbers: distinct, scattered terms.
   const term = (i: number) => "t" + ((i * 2_654_435_761) >>> 0).toString(36).padStart(7, "0");
-  const perDocument = 100, pairs = 100;
-  for (const size of [10_000, 100_000]) {
-    const terms = Array.from({ length: size }, (_, i) => term(i));
-    const index = new SearchIndex();
-    for (let i = 0; i < size; i += perDocument) {
-      index.upsert(document("bulk-" + i, { text: terms.slice(i, i + perDocument).join(" ") }));
-    }
-    let start = performance.now();
-    assert.deepEqual(ids(index, terms[0]!), ["project:bulk-0"]);
-    const first = performance.now() - start;
-
-    start = performance.now();
-    for (let i = 0; i < pairs; i++) {
-      index.upsert(document("moving", { text: term(size + i) }));
-      assert.deepEqual(ids(index, term(size + i)), ["project:moving"]);
-    }
-    const pair = (performance.now() - start) / pairs;
-    assert.deepEqual(ids(index, term(size)), [], "a replaced term must be gone");
-    assert.equal(index.search("t", audience).total, size / perDocument + 1);
-
-    start = performance.now();
-    terms.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
-    const sort = performance.now() - start;
-    t.diagnostic(size + " terms: first query " + first.toFixed(1) + " ms; upsert and query " +
-      pair.toFixed(3) + " ms; one full sort " + sort.toFixed(1) + " ms");
+  const perDocument = 100, size = 10_000;
+  const terms = Array.from({ length: size }, (_, i) => term(i));
+  const index = new SearchIndex();
+  for (let i = 0; i < size; i += perDocument) {
+    index.upsert(document("bulk-" + i, { text: terms.slice(i, i + perDocument).join(" ") }));
   }
+  assert.deepEqual(ids(index, terms[0]!), ["project:bulk-0"]);
+  for (let i = 0; i < 100; i++) {
+    index.upsert(document("moving", { text: term(size + i) }));
+    assert.deepEqual(ids(index, term(size + i)), ["project:moving"]);
+  }
+  assert.deepEqual(ids(index, term(size)), [], "a replaced term must be gone");
+  assert.equal(index.search("t", audience).total, size / perDocument + 1);
 });

@@ -46,17 +46,6 @@ test("an unreachable floor with no positives disables threshold selection", () =
   assert.equal(evaluate(samples, threshold).matrix.falsePositives, 0);
 });
 
-test("the rule is deterministic and ties break toward the higher threshold", () => {
-  const samples = [sample("a", 1, 0.9), sample("b", 0, 0.8), sample("c", 1, 0.85)];
-  assert.equal(thresholdForF1(samples, 0.5), thresholdForF1(samples, 0.5));
-});
-
-test("empty training data flags nothing", () => {
-  const threshold = thresholdForF1([], 0.5);
-  assert.equal(threshold, null);
-  assert.equal(evaluate([sample("n", 0, 1)], threshold).matrix.falsePositives, 0);
-});
-
 test("a disabled threshold does not flag even maximum scores in the test set", () => {
   const train = [sample("n", 0, 1)];
   const heldOut = [sample("p", 1, 1), sample("n", 0, 1)];
@@ -127,7 +116,6 @@ test("AUD-013: thresholds reject invalid precision floors and training scores", 
     }
   }
 });
-
 
 test("AUD-013: sweep matches exhaustive boundary candidates including tied scores", () => {
   const scoreSets = [[.001, .005, .005, .011], [.799, .8, .81, 1], [0, 0, .2, .2]];

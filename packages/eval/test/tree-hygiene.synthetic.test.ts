@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -28,15 +28,16 @@ const modes = [
 describe("offline tool tree hygiene", { concurrency: false }, () => {
   let scratch: string | undefined;
   let checkout: string;
+  let index: string;
 
   function status(): string {
     // No clone/check-out/index-refresh writes to Git metadata, even on a normal
-    // writable developer machine. Compare a materialized HEAD to the original
-    // read-only index; do not copy any uncommitted tracked or untracked source.
+    // writable developer machine. Compare a materialized HEAD to a scratch copy
+    // of the index; do not copy any uncommitted tracked or untracked source.
     return execFileSync("git", [
       "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
       "status", "--porcelain=v1", "-z", "--untracked-files=all",
-    ], { cwd: checkout, encoding: "utf8" });
+    ], { cwd: checkout, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: index } });
   }
 
   before(async () => {
@@ -60,6 +61,12 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       mkdirSync(modules, { recursive: true });
       symlinkSync(relative(modules, dir), join(modules, packageName.slice("@bark/".length)), "dir");
     }
+    // The real index records the stat data of the developer's checkout, so against the extracted files every
+    // status would hash the whole tree again. Record the extracted files' stat data once, in the scratch copy.
+    index = join(scratch, "index");
+    copyFileSync(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-path", "index"], { cwd: root, encoding: "utf8" }).trim(), index);
+    execFileSync("git", ["--git-dir=" + gitDir, "--work-tree=" + checkout, "update-index", "-q", "--refresh"],
+      { cwd: checkout, env: { ...process.env, GIT_INDEX_FILE: index } });
     assert.equal(status(), "", "isolated checkout must start clean");
   });
 
@@ -70,7 +77,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
   it("preflight reports clean and dirty copies without changing either", () => {
     const preflight = () => spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
       cwd: checkout,
-      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout },
+      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout, GIT_INDEX_FILE: index },
       encoding: "utf8",
     });
     const clean = preflight();

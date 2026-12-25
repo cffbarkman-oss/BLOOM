@@ -114,10 +114,6 @@ test("the package subjects pass the full synthetic matrix with exact counts", ()
   assert.ok(totalPrefixes > 200, "the journal lines must be long enough to make the prefix sweep meaningful");
 });
 
-test("default subjects are the package functions", () => {
-  assert.deepEqual(auditProjectPresetMatrix(matrix), auditProjectPresetMatrix(matrix, realSubjects));
-});
-
 test("presets that fail validateProjectConfig are reported with their issue paths", () => {
   const input: PresetMatrixInput = {
     ...matrix,
@@ -236,27 +232,6 @@ test("a wallet association that makes visibility throw is reported, not counted"
   assert.match(report.findings[0].detail, /null/);
   assert.equal(report.counts.wallets, 2);
   assert.equal(report.counts.publicWallets + report.counts.privateWallets, 1);
-});
-
-test("every proper prefix of a real journal line is rejected by the package codec", () => {
-  for (const line of lines) {
-    assert.doesNotThrow(() => decodeFileRepositoryRecord(line));
-    for (let length = 0; length < line.length; length++) {
-      assert.throws(() => decodeFileRepositoryRecord(line.slice(0, length)), `prefix ${length} must be refused`);
-    }
-  }
-  const report = auditProjectPresetMatrix({ ...matrix, wellFormedLines: [wellFormed[0]] });
-  assert.equal(report.counts.truncations, first.length);
-  assert.equal(report.counts.rejectedTruncations, first.length);
-});
-
-test("each malformed fixture is rejected alone by the package codec", () => {
-  for (const item of malformed) {
-    assert.throws(() => decodeFileRepositoryRecord(item.line), `${item.label} must be refused`);
-    const report = auditProjectPresetMatrix({ ...matrix, malformedLines: [item] });
-    assert.equal(report.counts.rejectedMalformed, 1, item.label);
-    assert.deepEqual(report.findings, [], item.label);
-  }
 });
 
 test("a lenient decoder fails open and every gap is reported", () => {

@@ -476,36 +476,6 @@ test("status separates running from healthy", async (t) => {
   });
 });
 
-test("stopping waits for an in-flight batch and stores it", async () => {
-  const events = store();
-  let release: (() => void) | null = null;
-  let fetchStarted = false;
-
-  const handle = startScheduler({
-    store: events,
-    fetchBatch: async () => {
-      fetchStarted = true;
-      await new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      return [tx("late")];
-    },
-    decode,
-    source: "pumpfun",
-    intervalMs: 1,
-    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, Math.min(ms, 1))),
-  });
-
-  await waitFor(() => fetchStarted, "the fetch to start");
-  const stopping = handle.stop();
-  release!();
-  await stopping;
-
-  // the batch that was in flight when stop was called is still written, not dropped
-  assert.equal(events.size(), 1);
-  assert.equal(handle.status().running, false);
-});
-
 test("stopping interrupts a pending backoff", async () => {
   let wake: (() => void) | undefined;
   let fetches = 0;

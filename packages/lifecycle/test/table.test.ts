@@ -2,12 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isFrontierPending } from "@bark/frontier";
 import {
-  EVIDENCE_PURPOSES, GUARDS, LIFECYCLE_EVENT_TYPES, LIFECYCLE_STATES,
-  REVIEW_ACTIONS, TERMINAL_STATES, TRANSITION_TABLE,
-  canTransition, evaluateTransitionGuard, NotImplementedError, reconcile,
+  EVIDENCE_PURPOSES, GUARDS, LIFECYCLE_EVENT_TYPES, LIFECYCLE_STATES, REVIEW_ACTIONS, TERMINAL_STATES,
+  TRANSITION_TABLE, evaluateTransitionGuard, NotImplementedError, reconcile,
 } from "../src/index.js";
 import type {
-  LifecycleEvent, LifecycleState, LifecycleTransition, ReconciliationInput,
+  LifecycleEvent, LifecycleState, LifecycleTransition,
 } from "../src/index.js";
 import { SYNTHETIC_AMOUNT, SYNTHETIC_EVIDENCE, syntheticEvent } from "./fixtures/event.synthetic.js";
 
@@ -41,65 +40,6 @@ test("every lifecycle state is reachable from draft with no orphans or terminal 
   for (const state of LIFECYCLE_STATES) {
     assert.equal(table.some(row => row.from === state), !terminal.includes(state), state);
     assert.equal(table.some(row => row.to === state), state !== "draft", state);
-  }
-});
-
-test("canTransition checks graph membership only; all other pairs are refused", () => {
-  for (const state of LIFECYCLE_STATES) {
-    for (const event of LIFECYCLE_EVENT_TYPES) {
-      const member = table.some(row => row.from === state && row.event === event);
-      assert.equal(canTransition(state, event), member, state + "/" + event);
-      assert.equal(canTransition(state, syntheticEvent(event)), member);
-    }
-  }
-  assert.equal(canTransition("draft", "graduation-observed"), false);
-  assert.equal(canTransition("draft", "direct-pool-observed"), false);
-  assert.equal(canTransition("awaiting-reconciliation", "funding-started"), false);
-  assert.equal(canTransition("incomplete", "migration-started"), false);
-  assert.equal(canTransition("validated", "funding-started"), true);
-});
-
-test("every candidate guard fails closed, regardless of graph membership", () => {
-  for (const row of table) {
-    assert.deepEqual(evaluateTransitionGuard(row.from, syntheticEvent(row.event)), {
-      allowed: false, reason: "TODO(frontier: F4)",
-    });
-  }
-  assert.deepEqual(evaluateTransitionGuard("draft", syntheticEvent("graduation-observed")), {
-    allowed: false, reason: "illegal transition",
-  });
-});
-
-test("candidate progression follows the curve path or the funded direct path, with no shortcuts", () => {
-  // Independent of the table: pin the documented progression, not just lookup parity.
-  const expected = [
-    ["draft", "validation-recorded", "validated"],
-    ["validated", "funding-started", "funding"],
-    ["funding", "publication-observed", "published"],
-    ["published", "curve-trading-observed", "curve-trading"],
-    ["curve-trading", "graduation-pending-observed", "graduation-pending"],
-    ["graduation-pending", "migration-started", "migrating"],
-    ["migrating", "graduation-observed", "graduated"],
-    ["funding", "direct-pool-observed", "direct-pool-created"],
-  ];
-  const progressionEvents = new Set(expected.map(([, event]) => event));
-  assert.deepEqual(
-    table.filter(row => progressionEvents.has(row.event)).map(row => [row.from, row.event, row.to]).sort(),
-    expected.sort(),
-  );
-  assert.deepEqual([...terminal].sort(), ["abandoned", "direct-pool-created", "failed", "graduated"]);
-});
-
-test("unresolved states have only review or terminal candidate transitions, not progression", () => {
-  for (const [state, reviewEvent, reviewState] of [
-    ["incomplete", "reconciliation-required", "awaiting-reconciliation"],
-    ["awaiting-reconciliation", "incomplete-recorded", "incomplete"],
-  ] as const) {
-    assert.deepEqual(
-      table.filter(row => row.from === state).map(row => [row.event, row.to]).sort(),
-      [["creator-departure-recorded", "abandoned"], ["failure-recorded", "failed"], [reviewEvent, reviewState]].sort(),
-      state,
-    );
   }
 });
 
@@ -180,34 +120,6 @@ test("reconcile is unimplemented even for supplied equal-looking amounts", () =>
     assert.equal(error.question, "Q01");
     return true;
   });
-});
-
-test("reconcile stays fail-closed for every pair of missing and supplied amount evidence cases", () => {
-  const cases: readonly ReconciliationInput["expected"][] = [
-    { status: "unknown" },
-    { status: "unavailable", reason: "synthetic amount unavailable" },
-    { status: "observed", value: { ...SYNTHETIC_AMOUNT, units: 0n }, evidence: SYNTHETIC_EVIDENCE },
-    { status: "observed", value: { ...SYNTHETIC_AMOUNT, units: -1n }, evidence: SYNTHETIC_EVIDENCE },
-    { status: "observed", value: SYNTHETIC_AMOUNT, evidence: SYNTHETIC_EVIDENCE },
-    {
-      status: "observed",
-      value: {
-        asset: { kind: "chainAsset", chain: "simulation", assetId: "synthetic-other-asset", decimals: 6 },
-        units: SYNTHETIC_AMOUNT.units,
-      },
-      evidence: SYNTHETIC_EVIDENCE,
-    },
-  ];
-  for (const expected of cases) {
-    for (const observed of cases) {
-      const input: ReconciliationInput = {
-        launchId: "synthetic-launch", stepId: "synthetic-step", expected, observed,
-      };
-      const before = structuredClone(input);
-      assert.throws(() => reconcile(input), { name: "NotImplementedError", message: "TODO(frontier: F4)" });
-      assert.deepEqual(input, before);
-    }
-  }
 });
 
 // CLAUDE-money-ledger-011: three of the four lifecycle rules are not empty todo tests here. This

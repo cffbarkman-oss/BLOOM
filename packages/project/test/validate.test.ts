@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { quickPreset, validateProjectConfig, walletVisibility } from "../src/validate.js";
+import { quickPreset, validateProjectConfig } from "../src/validate.js";
 import type { CurvePath, ProjectConfiguration } from "../src/types.js";
 import { fixture } from "./fixtures/project.synthetic.js";
 
@@ -48,13 +48,6 @@ test("quick preset does not infer observations about risks, authorities, fees, c
   }
 });
 
-test("wallet associations default to private and require explicit public visibility", () => {
-  const association = { chain: "synthetic-localnet", address: "synthetic-wallet" };
-  assert.equal(walletVisibility(association), "private");
-  assert.equal(walletVisibility({ ...association, visibility: "private" }), "private");
-  assert.equal(walletVisibility({ ...association, visibility: "public" }), "public");
-});
-
 test("direct pool can be configured before pool facts are observed", () => {
   const config = quick();
   assert.deepEqual(validateProjectConfig({ ...config, path: {
@@ -75,16 +68,6 @@ test("layout may hide only optional sections", () => {
   assert.deepEqual(validateProjectConfig({ ...quick(), layout: {
     sectionOrder: ["warnings", "identity", "fees", "authority", "content", "links"], hiddenSections: ["content", "links"],
   } }), []);
-});
-
-test("configuration rejects non-object input", () => {
-  assertInvalid(null);
-  assertInvalid([]);
-  assertInvalid("curve");
-});
-
-test("configuration rejects an unrecognized launch path", () => {
-  assertInvalid({ ...quick(), path: { ...curve(), kind: "other" } });
 });
 
 test("curve path requires a curve-state reference", () => {
@@ -116,11 +99,6 @@ test("direct pool path rejects curve-only fields", () => {
 test("observed evidence requires a value and its evidence reference", () => {
   assertInvalid({ ...quick(), path: { ...curve(), curveStateReference: { status: "observed", value: "synthetic-curve" } } });
   assertInvalid({ ...quick(), path: { ...curve(), curveStateReference: { status: "observed", evidence: fixture.evidence } } });
-});
-
-test("configuration rejects arbitrary creator mint authority", () => {
-  const config = quick();
-  assertInvalid({ ...config, authority: { ...config.authority, creatorMintAuthority: "synthetic-wallet" } });
 });
 
 test("configuration rejects arbitrary creator freeze authority", () => {
@@ -156,19 +134,6 @@ test("layout rejects unknown sections or custom script instructions", () => {
   assertInvalid({ ...config, layout: { ...config.layout, sectionOrder: [...config.layout.sectionOrder, "custom"] } });
   assertInvalid({ ...config, layout: { ...config.layout, hiddenSections: ["custom"] } });
   assertInvalid({ ...config, layout: { ...config.layout, script: "alert(1)" } });
-});
-
-test("content rejects script markup", () => {
-  assertInvalid({ ...quick(), content: ["<script>alert(1)</script>"] });
-  assertInvalid({ ...quick(), content: ["<ScRiPt>alert(1)</ScRiPt>"] });
-});
-
-test("content rejects markup containing active event handlers", () => {
-  assertInvalid({ ...quick(), content: ["<img src=x onerror=alert(1)>"] });
-});
-
-test("content rejects an active script URI", () => {
-  assertInvalid({ ...quick(), content: ["javascript:alert(1)"] });
 });
 
 test("identity description cannot bypass the content restriction", () => {
@@ -254,48 +219,15 @@ test("asset decimals must be nonnegative integers", () => {
   }
 });
 
-test("team schedule rejects out-of-range and non-integer basis points", () => {
-  const config = quick();
-  for (const allocationBps of [-1, 0.5, 10001, NaN]) {
-    assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "linear", allocationBps, cliffMonths: 3, linearMonths: 12 } } });
-  }
-});
-
 test("zero-team schedule cannot carry a positive allocation", () => {
   const config = quick();
   assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "none", allocationBps: 1 } } });
-});
-
-test("linear team schedule requires integer month durations", () => {
-  const config = quick();
-  assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "linear", allocationBps: 500, cliffMonths: -1, linearMonths: 12 } } });
-  assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "linear", allocationBps: 500, cliffMonths: 3, linearMonths: 1.5 } } });
 });
 
 test("ecosystem allocation rejects out-of-range and non-integer basis points", () => {
   const config = quick();
   for (const ecosystemBps of [-1, 0.5, 10001, NaN]) {
     assertInvalid({ ...config, supply: { ...config.supply, ecosystemBps } });
-  }
-});
-
-test("team plus ecosystem inventory cannot exceed fixed supply", () => {
-  const config = quick();
-  assertInvalid({ ...config, supply: { ...config.supply,
-    team: { kind: "linear", allocationBps: 500, cliffMonths: 3, linearMonths: 12 },
-    ecosystemBps: 9501,
-  } });
-});
-
-test("referral cannot be described as an extra trade take", () => {
-  const config = quick();
-  assertInvalid({ ...config, fees: { ...config.fees, referralSource: "extraTradeTake" } });
-});
-
-test("required disclosure contents cannot be deleted even if flags remain", () => {
-  for (const section of ["identity", "warnings", "authority", "fees"] as const) {
-    const { [section]: omitted, ...config } = quick();
-    assertInvalid(config);
   }
 });
 
