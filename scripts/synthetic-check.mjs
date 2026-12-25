@@ -8,7 +8,9 @@ import { pathToFileURL } from "node:url";
 export const SYNTHETIC_MINT = "synthetic-slo-probe";
 export const DEFAULT_BASE_URL = "http://127.0.0.1:8080";
 const MAX_BODY_BYTES = 64 * 1024;
+const EMPTY_CHUNK_COST = 64;
 const DEADLINE_MS = 3_000;
+const EXPIRED = Symbol("expired");
 const MAX_WALL_MS = 8_640_000_000_000_000; // JavaScript Date range.
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const finiteCount = value => Number.isSafeInteger(value) && value >= 0;
@@ -48,22 +50,37 @@ const OUTCOMES = Object.freeze(["ok", "health-not-ok", "http-error", "invalid-bo
 /** Operational checks in this batch are only for synthetic/localnet services, not a remote
  * live API. Permit a configurable literal loopback origin without DNS, path, query, userinfo,
  * fragments, ambiguous numeric address spelling or implicit redirects.
+ * The name localhost is accepted but returned as 127.0.0.1, where Bark servers listen: a
+ * resolver or hosts file must not be able to point the probe at another machine.
  */
 export function validateBaseUrl(value) {
   const invalid = () => new Error("Synthetic check requires a literal HTTP(S) loopback origin");
-  if (typeof value !== "string" || value.trim() !== value || !/^https?:\/\/(?:127\.0\.0\.1|\[::1\])(?::[1-9]\d{0,4})?\/?$/.test(value))
+  if (typeof value !== "string" || value.trim() !== value ||
+      !/^https?:\/\/(?:127\.0\.0\.1|\[::1\]|localhost)(?::[1-9]\d{0,4})?\/?$/.test(value))
     throw invalid();
-  try { return new URL(value).origin; }
+  try { return new URL(value.replace("//localhost", "//127.0.0.1")).origin; }
   catch { throw invalid(); }
 }
 
-function cancel(stream) {
-  // The caller does not need or decode the discarded response. Do not turn a
-  // failed cancellation into output that might contain a raw transport error.
-  if (stream) void stream.cancel().catch(() => {});
+/** One time limit for a whole attempt. A transport or body that ignores the abort signal
+ * must not hang the check. Callers therefore race every wait against `expired`. Unlike
+ * AbortSignal.timeout, this timer keeps the process alive until it fires or is cleared.
+ */
+function startDeadline() {
+  const controller = new AbortController();
+  let expire;
+  const expired = new Promise(resolve => { expire = resolve; });
+  const timer = setTimeout(() => { controller.abort(); expire(EXPIRED); }, DEADLINE_MS);
+  return { signal: controller.signal, expired, clear: () => clearTimeout(timer) };
 }
 
-async function boundedJson(response) {
+function cancel(source) {
+  // The caller does not need or decode the discarded response. Do not turn a
+  // failed cancellation into output that might contain a raw transport error.
+  try { void Promise.resolve(source?.cancel()).catch(() => {}); } catch { /* Nothing to report. */ }
+}
+
+async function boundedJson(response, expired) {
   if (response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json" ||
       response.headers.has("x-bark-history-stale") || !response.body) {
     cancel(response.body);
@@ -80,9 +97,12 @@ async function boundedJson(response) {
   let raw = "";
   try {
     for (;;) {
-      const { done, value } = await reader.read();
+      const next = await Promise.race([expired, reader.read()]);
+      if (next === EXPIRED) return null;
+      const { done, value } = next;
       if (done) break;
-      bytes += value.byteLength;
+      // Empty chunks count towards the cap too: an endless run of them would starve the timer.
+      bytes += value.byteLength || EMPTY_CHUNK_COST;
       if (bytes > MAX_BODY_BYTES) return null;
       raw += decoder.decode(value, { stream: true });
     }
@@ -92,8 +112,8 @@ async function boundedJson(response) {
   } catch {
     return null;
   } finally {
-    // On an oversize or invalid body, stop consuming immediately.
-    void reader.cancel().catch(() => {});
+    // On an oversize, invalid or expired body, stop consuming immediately.
+    cancel(reader);
     reader.releaseLock();
   }
 }
@@ -112,22 +132,31 @@ function wallReading(wallNow) {
 
 async function probe(baseUrl, spec, fetchImpl, now, wallNow) {
   const start = clockReading(now);
-  const signal = AbortSignal.timeout(DEADLINE_MS);
+  const { signal, expired, clear } = startDeadline();
+  const requested = new URL(spec.path, baseUrl).href;
   let outcome;
   try {
-    const response = await fetchImpl(new URL(spec.path, baseUrl), {
+    const pending = Promise.resolve(fetchImpl(new URL(requested), {
       method: "GET", redirect: "error", credentials: "omit", cache: "no-store", signal,
       headers: { accept: "application/json", "x-bark-synthetic": "true" },
-    });
-    if (response.status !== 200 || response.redirected) {
+    }));
+    const response = await Promise.race([expired, pending]);
+    if (response === EXPIRED) {
+      // A transport that ignored the abort may still answer: discard it unread.
+      void pending.then(late => cancel(late?.body)).catch(() => {});
+      outcome = "timeout";
+    } else if (response.status !== 200 || response.redirected || (response.url && response.url !== requested)) {
+      // Any other final URL means a followed redirect, even without the redirected flag.
       cancel(response.body);
       outcome = "http-error";
     } else {
-      const body = await boundedJson(response);
+      const body = await boundedJson(response, expired);
       outcome = body === null ? "invalid-body" : spec.outcome(body);
     }
   } catch {
     outcome = "transport-error";
+  } finally {
+    clear();
   }
   if (signal.aborted) outcome = "timeout";
   const end = clockReading(now);
@@ -150,19 +179,33 @@ export async function runSyntheticCheck({ baseUrl = DEFAULT_BASE_URL, fetchImpl,
   return { synthetic: true, probes };
 }
 
+/** Copy the known fields, reading each one once, or return null. The exposition uses only
+ * this copy, so an accessor cannot pass the checks with one value and then print another,
+ * such as a response body.
+ */
+function checkedProbes(report) {
+  try {
+    const { synthetic, probes: rows } = report;
+    if (synthetic !== true || !Array.isArray(rows) || rows.length !== SYNTHETIC_PROBE_ROUTES.length) return null;
+    const probes = SYNTHETIC_PROBE_ROUTES.map((_, i) => {
+      const { synthetic, route, outcome, elapsedSeconds, observedAtSeconds } = rows[i];
+      return { synthetic, route, outcome, elapsedSeconds, observedAtSeconds };
+    });
+    return probes.every((probe, i) =>
+      probe.synthetic === true && probe.route === SYNTHETIC_PROBE_ROUTES[i] && OUTCOMES.includes(probe.outcome) &&
+      (probe.elapsedSeconds === null || (Number.isFinite(probe.elapsedSeconds) && probe.elapsedSeconds >= 0)) &&
+      (probe.observedAtSeconds === null || (Number.isFinite(probe.observedAtSeconds) &&
+        probe.observedAtSeconds > 0 && probe.observedAtSeconds <= MAX_WALL_MS / 1_000))) ? probes : null;
+  } catch { return null; } // An accessor's error text may be private.
+}
+
 /** One-shot Prometheus text sample; observed failure is 0, absent execution
  * produces no samples at all. Unknown duration never becomes a measured zero.
  * Each family's rows are contiguous, and label values are closed and bounded.
  */
 export function syntheticExposition(report) {
-  if (report?.synthetic !== true || !Array.isArray(report.probes) ||
-      report.probes.length !== SYNTHETIC_PROBE_ROUTES.length ||
-      !report.probes.every((probe, i) => probe?.synthetic === true && probe.route === SYNTHETIC_PROBE_ROUTES[i] &&
-        OUTCOMES.includes(probe.outcome) && (probe.elapsedSeconds === null ||
-          (Number.isFinite(probe.elapsedSeconds) && probe.elapsedSeconds >= 0)) &&
-        (probe.observedAtSeconds === null || (Number.isFinite(probe.observedAtSeconds) &&
-          probe.observedAtSeconds > 0 && probe.observedAtSeconds <= MAX_WALL_MS / 1_000))))
-    throw new Error("Invalid synthetic probe report");
+  const probes = checkedProbes(report);
+  if (probes === null) throw new Error("Invalid synthetic probe report");
   const families = [
     [SYNTHETIC_METRICS[0], "Synthetic public read probe accepted a valid response (1) or failed (0).",
       probe => probe.outcome === "ok" ? 1 : 0],
@@ -174,7 +217,7 @@ export function syntheticExposition(report) {
   const lines = [];
   for (const [name, help, value] of families) {
     lines.push("# HELP " + name + " " + help, "# TYPE " + name + " gauge");
-    for (const probe of report.probes) {
+    for (const probe of probes) {
       const observed = value(probe);
       if (observed !== null) lines.push(name + '{route="' + probe.route + '",synthetic="true"} ' + observed);
     }

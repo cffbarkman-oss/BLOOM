@@ -609,8 +609,8 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_SECRET_SCAN_EVENT` | `.github/workflows/ci.yml (environment declaration)`, `scripts/security-scan-io.mjs:85`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts:9` |
 | `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts:10` |
-| `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs:194` |
-| `BARK_SYNTHETIC_CHECK` | `scripts/synthetic-check.mjs:186` |
+| `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs:237` |
+| `BARK_SYNTHETIC_CHECK` | `scripts/synthetic-check.mjs:229` |
 | `BARK_TEST_CONCURRENCY` | `scripts/test-concurrency.mjs:15` |
 | `BARK_VALIDATOR_BIN` | `packages/cli/src/operator-doctor.ts:391`, `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
