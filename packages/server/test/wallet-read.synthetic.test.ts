@@ -14,10 +14,19 @@ import { createServer } from "../src/server.js";
 
 const NATIVE = "So11111111111111111111111111111111111111112";
 const OTHER = "synthetic-wallet-read-quote";
-const MINTS = Array.from({ length: 9 }, (_, i) => "synthetic-wallet-read-mint-" + "zBa9_Zb0A"[i]);
+// The last mint is a name that a plain object used as a map would lose.
+const MINTS = [...Array.from({ length: 9 }, (_, i) => "synthetic-wallet-read-mint-" + "zBa9_Zb0A"[i]), "__proto__"];
 const WALLETS = ["synthetic-wallet-a", "synthetic-wallet-b", "synthetic-wallet-c"];
 const EMPTY = "synthetic-wallet-never-traded";
 const quiet = { log() {} };
+
+/** Payload fields of the wrong type, and an own `__proto__` key that must not supply a trader or a side. */
+const ODD_FIELDS: readonly Record<string, unknown>[] = [
+  { trader: { name: WALLETS[0] } }, { side: ["buy"] }, { baseSize: 5 }, { quoteSize: "5" }, { price: "1" },
+  { quoteMint: { mint: NATIVE } }, { quoteDecimals: "9" },
+  Object.defineProperty({ trader: undefined, side: undefined }, "__proto__",
+    { value: { trader: WALLETS[0], side: "buy" }, enumerable: true }),
+];
 
 type Quote = { quoteMint?: string; quoteDecimals?: number | null };
 
@@ -79,7 +88,7 @@ function host(t: TestContext) {
       });
       server.emit("request", { method: "GET", url: "/wallets/" + wallet,
         headers: { authorization: "Bearer " + key.key } }, response);
-      return { status, headers, body: JSON.parse(text) as { missing: string[]; fills: number; positions: unknown[] } };
+      return { status, headers, body: JSON.parse(text) as { missing: string[]; fills: number; positions: { mint: string }[] } };
     };
     return { store, rows, get, copies: () => copies };
   };
@@ -98,6 +107,7 @@ function check(h: Host, seen?: Set<string>): void {
     assert.equal(headers["x-bark-history-stale"], stale ? "true" : undefined);
     if (wallet === EMPTY) assert.equal(body.fills, 0);
     for (const entry of body.missing) seen?.add(entry);
+    if (body.positions.some((position) => position.mint === "__proto__")) seen?.add("position in mint __proto__");
     // What the route keeps from the retained rows is new objects of primitives, never a row or payload.
     for (const fill of h.store.readEvents((events) => fillsFromEvents(events, wallet)).fills) {
       assert.ok(Object.values(fill).every((value) => value === null || typeof value !== "object"));
@@ -144,6 +154,7 @@ test("synthetic: wallet reads equal the copying reference across appends, enrich
       if (gap === 5) { const { transactionIndex: _position, ...rest } = complete; withheld.push(complete); return rest; }
       if (gap === 6) return { ...complete, payload: { ...payload, price: null, quoteMint: "unknown" } };
       if (gap === 7) return { ...complete, payload: null };
+      if (gap === 8) return { ...complete, payload: { ...payload, ...pick(ODD_FIELDS) } };
       return complete;
     };
     const batch = () => Array.from({ length: 1 + below(12) }, event);
@@ -169,6 +180,7 @@ test("synthetic: wallet reads equal the copying reference across appends, enrich
     "exact PnL (malformed trades)", "exact PnL (mixed quote denominations)", "exact PnL (sells exceed recorded buys)",
     "exact PnL (unknown fill order)", "exact PnL (unknown trade costs excluded)",
     "history (last verified view; freshness unknown)", "labels (no label store on this server)",
+    "position in mint __proto__",
     "total PnL (positions in more than one quote denomination; not in a single unit)", "unrealised PnL (no price source)",
   ]);
 });

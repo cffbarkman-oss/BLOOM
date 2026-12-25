@@ -729,9 +729,10 @@ export class FileEventStore {
 
   /**
    * One synchronous read over the same rows and order as snapshot(), without copying them. For a
-   * request that scans a large journal and keeps little of it. These are the index's own rows:
-   * `read` must not edit them, and must build its result from their primitive fields, because a
-   * row or payload that outlives the call would no longer be detached from the store.
+   * request that scans a large journal and keeps little of it. These are the index's own array,
+   * rows and payloads: `read` must not edit them, append to the store, or keep or return the array,
+   * a row, a payload or anything inside one. Nothing enforces this. Build the result from primitive
+   * fields: a later append shows in a kept array, and an edit to a kept payload changes the next read.
    */
   readEvents<T>(read: (events: readonly Readonly<EventEnvelope>[]) => T): T {
     this.refresh();
