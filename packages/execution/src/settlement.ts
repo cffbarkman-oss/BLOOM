@@ -26,7 +26,7 @@ export interface SwapIntent {
   inAmount: bigint;
   /** Base units the caller will not accept less than. */
   minOut: bigint;
-  /** The quote used for display, to compute realised slippage against. */
+  /** Quoted output in base units. Only positive bigints support comparison. */
   quotedOut?: bigint;
 }
 
@@ -47,7 +47,9 @@ export interface SettlementReport {
   minimum: bigint;
   /** received - minimum; negative means the guarantee was broken. */
   surplusOverMinimum: bigint;
-  /** Fraction of the quoted output that was actually received, when a quote exists. */
+  /** Exact received and quoted base units, unreduced. Requires a positive bigint quote. */
+  realisedRatioOfQuote: { numerator: bigint; denominator: bigint } | null;
+  /** Display approximation only. Use realisedRatioOfQuote for exact comparisons. */
   realisedFractionOfQuote: number | null;
   /** Input actually consumed, as a positive number. */
   spent: bigint;
@@ -85,6 +87,13 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
   }
   const received = observed.outputDelta > 0n ? observed.outputDelta : 0n;
   const spent = observed.inputDelta < 0n ? -observed.inputDelta : 0n;
+  const { quotedOut } = intent;
+  const realisedRatioOfQuote = typeof quotedOut === "bigint" && quotedOut > 0n
+    ? { numerator: received, denominator: quotedOut }
+    : null;
+  const realisedFractionOfQuote = realisedRatioOfQuote === null
+    ? null
+    : Number(realisedRatioOfQuote.numerator) / Number(realisedRatioOfQuote.denominator);
 
   if (observed.inputDelta > 0n || observed.outputDelta < 0n) {
     const wrong = [
@@ -96,10 +105,8 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
       received,
       minimum: intent.minOut,
       surplusOverMinimum: received - intent.minOut,
-      realisedFractionOfQuote:
-        intent.quotedOut === undefined || intent.quotedOut === 0n
-          ? null
-          : Number(received) / Number(intent.quotedOut),
+      realisedRatioOfQuote,
+      realisedFractionOfQuote,
       spent,
       excessInput: spent > intent.inAmount ? spent - intent.inAmount : 0n,
       underSpent: spent < intent.inAmount,
@@ -113,7 +120,8 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
       received: 0n,
       minimum: intent.minOut,
       surplusOverMinimum: -intent.minOut,
-      realisedFractionOfQuote: intent.quotedOut === undefined ? null : 0,
+      realisedRatioOfQuote,
+      realisedFractionOfQuote,
       spent: 0n,
       excessInput: 0n,
       underSpent: spent < intent.inAmount,
@@ -129,10 +137,8 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
       received,
       minimum: intent.minOut,
       surplusOverMinimum: received - intent.minOut,
-      realisedFractionOfQuote:
-        intent.quotedOut === undefined || intent.quotedOut === 0n
-          ? null
-          : Number(received) / Number(intent.quotedOut),
+      realisedRatioOfQuote,
+      realisedFractionOfQuote,
       spent,
       excessInput,
       underSpent: spent < intent.inAmount,
@@ -143,17 +149,14 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
   }
 
   const underSpent = spent < intent.inAmount;
-  const realised =
-    intent.quotedOut === undefined || intent.quotedOut === 0n
-      ? null
-      : Number(received) / Number(intent.quotedOut);
 
   return {
     status: excessInput > 0n ? "excess-input" : underSpent ? "partial" : "filled",
     received,
     minimum: intent.minOut,
     surplusOverMinimum: received - intent.minOut,
-    realisedFractionOfQuote: realised,
+    realisedRatioOfQuote,
+    realisedFractionOfQuote,
     spent,
     excessInput,
     underSpent,
