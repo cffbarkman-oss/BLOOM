@@ -43,7 +43,7 @@ export interface ExtractionResult {
  * position that looks complete and is not - and PnL is the one place where a plausible wrong number
  * costs money.
  */
-export function fillsFromEvents(events: TradeEventLike[], wallet?: string): ExtractionResult {
+export function fillsFromEvents(events: readonly TradeEventLike[], wallet?: string): ExtractionResult {
   const fills: Fill[] = [];
   let missingTrader = 0;
   let missingSide = 0;

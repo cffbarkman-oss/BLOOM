@@ -959,10 +959,18 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/wallets/:address") {
     const address = params.address ?? "";
     // fills come from the same events the rest of the server reads; a trade without a trader is
-    // counted as unattributed rather than silently dropped
-    const extraction = fillsFromEvents([...store.snapshot()], address);
+    // counted as unattributed rather than silently dropped. The counts cover every event, so every
+    // event is read, but only this wallet's fills are built: new objects of primitive fields.
+    const extraction = store.readEvents((events) => fillsFromEvents(events, address));
     const stale = viewMayBeStale(store);
-    const mints = [...new Set(extraction.fills.map((fill) => fill.mint))].sort();
+    // One pass groups the fills by mint; each group keeps the extraction order.
+    const fillsByMint = new Map<string, typeof extraction.fills>();
+    for (const fill of extraction.fills) {
+      const group = fillsByMint.get(fill.mint);
+      if (group === undefined) fillsByMint.set(fill.mint, [fill]);
+      else group.push(fill);
+    }
+    const mints = [...fillsByMint.keys()].sort();
     // Quote amounts add up only inside one quote identity (quoteMint, quoteDecimals), by the rule
     // computePosition applies: an absent mint is its own identity and the native mint establishes 9.
     const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }): string =>
@@ -973,7 +981,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     let mixedQuoteTotal = false;
     let totalQuote: string | undefined;
     for (const mint of mints) {
-      const mintFills = extraction.fills.filter((fill) => fill.mint === mint);
+      const mintFills = fillsByMint.get(mint)!;
       const quote = quoteOf(mintFills[0]!);
       try {
         positions.push(computePosition(mintFills, address, mint));

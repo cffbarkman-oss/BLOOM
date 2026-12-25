@@ -727,6 +727,17 @@ export class FileEventStore {
     return this.all();
   }
 
+  /**
+   * One synchronous read over the same rows and order as snapshot(), without copying them. For a
+   * request that scans a large journal and keeps little of it. These are the index's own rows:
+   * `read` must not edit them, and must build its result from their primitive fields, because a
+   * row or payload that outlives the call would no longer be detached from the store.
+   */
+  readEvents<T>(read: (events: readonly Readonly<EventEnvelope>[]) => T): T {
+    this.refresh();
+    return read(this.view.events);
+  }
+
   /** Detached trade observations for one mint, in index order, not a chronology claim.
    * Keep incomplete/malformed payloads just as the full snapshot does: consumers own
    * evidence validation and ordering. Avoid copying unrelated mints' events. */
