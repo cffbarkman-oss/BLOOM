@@ -6,7 +6,7 @@ indexer reads, and an **injected fetch** so every test runs offline.
 ~~~ts
 getSignaturesForAddress({ url, address, limit, before, fetchImpl })
 getTransaction({ url, signature, fetchImpl })
-createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs })
+createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs, requestTimeoutMs })
 ~~~
 
 ---
@@ -24,6 +24,7 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
+| a request that never answers, stalls or trickles its body, compared with a dropped connection | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
 That last row is the point of the split. The client is verified; the network is the remaining unknown,
@@ -78,6 +79,12 @@ positions/versions unknown; the ready transactions can still be returned if an a
 ignores cancellation. The deadline does not preempt synchronous JavaScript or bound the required
 signature-list and JSON transaction reads. Outer cancellation still rejects the poll without marking
 transactions as delivered.
+
+`requestTimeoutMs` bounds every single request instead, from sending it to the last byte of its body.
+A request that runs out of time is a transport failure like a dropped connection: the same retry, the
+same scheduler backoff, the same gap evidence, never an empty batch. It is unset by default, which
+leaves only the injected `fetch` to bound a stalled provider (about five minutes in Node).
+`scripts/fetcher-rpc.mjs` sets 15,000ms.
 
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely

@@ -51,16 +51,52 @@ interface RpcReadOptions {
   signal?: AbortSignal;
   /** Retain private provider diagnostics for explicit debugging only. Defaults to false. */
   debug?: boolean;
+  /** Deadline from sending the request to the last byte of its body. Unset: no deadline here. */
+  requestTimeoutMs?: number;
 }
 
 function protocolError(options: RpcReadOptions, status: number, detail: unknown): RpcError {
   return new RpcError("invalid response", options.url, { status, debug: options.debug, detail });
 }
 
+type RpcRequestBody = { jsonrpc: "2.0"; id: number; method: string; params: unknown[] };
+
+/**
+ * One request, within its deadline when it has one. A request that runs out of time fails like
+ * any other broken transport, so callers need no second failure path. The caller's own
+ * cancellation keeps its own reason: it is not a provider failure.
+ */
 async function call(
   options: RpcReadOptions,
-  body: { jsonrpc: "2.0"; id: number; method: string; params: unknown[] },
+  body: RpcRequestBody,
   strictRead = false,
+): Promise<{ result: unknown; status: number }> {
+  const { url, signal, debug, requestTimeoutMs } = options;
+  if (requestTimeoutMs === undefined) return exchange(options, body, strictRead);
+  signal?.throwIfAborted();
+  const request = new AbortController();
+  const cancel = () => request.abort(signal?.reason);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // The abort releases the socket. The race holds even when a transport ignores the abort.
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new RpcError("transport failure", url, { debug, detail: "request deadline reached" }));
+      request.abort();
+    }, requestTimeoutMs);
+  });
+  signal?.addEventListener("abort", cancel, { once: true });
+  try {
+    return await Promise.race([exchange({ ...options, signal: request.signal }, body, strictRead), expired]);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", cancel);
+  }
+}
+
+async function exchange(
+  options: RpcReadOptions,
+  body: RpcRequestBody,
+  strictRead: boolean,
 ): Promise<{ result: unknown; status: number }> {
   const { url, fetchImpl, signal, debug } = options;
   signal?.throwIfAborted();
@@ -285,6 +321,12 @@ export interface RpcFetcherOptions {
   /** Shared deadline for optional version/block metadata within a poll. Default 2000ms. */
   metadataTimeoutMs?: number;
   /**
+   * Deadline for each request, from sending it to the last byte of its body. A timed-out read is
+   * a failed read: it is retried and leaves gap evidence like any other. Default: none, so only
+   * the injected fetch bounds a stalled provider.
+   */
+  requestTimeoutMs?: number;
+  /**
    * Check the wire format of one transaction in N by fetching it a second time as base64.
    * Zero disables sampling. A sample is a measurement of the stream, not a property of each trade.
    */
@@ -417,11 +459,16 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   const maxUnresolved = options.maxUnresolved ?? 1_000;
   const maxReadAttempts = options.maxReadAttempts ?? 3;
   const metadataTimeoutMs = options.metadataTimeoutMs ?? 2_000;
+  const { requestTimeoutMs } = options;
   if (!Number.isSafeInteger(remember) || remember < 0) throw new RangeError("remember must be a nonnegative safe integer");
   if (!Number.isSafeInteger(maxUnresolved) || maxUnresolved < 1) throw new RangeError("maxUnresolved must be a positive safe integer");
   if (!Number.isSafeInteger(maxReadAttempts) || maxReadAttempts < 1) throw new RangeError("maxReadAttempts must be a positive safe integer");
   if (!Number.isSafeInteger(metadataTimeoutMs) || metadataTimeoutMs < 1 || metadataTimeoutMs > 2_147_483_647) {
     throw new RangeError("metadataTimeoutMs must be a positive integer timer delay");
+  }
+  if (requestTimeoutMs !== undefined
+    && (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > 2_147_483_647)) {
+    throw new RangeError("requestTimeoutMs must be a positive integer timer delay");
   }
   const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
   let sampled = 0;
@@ -468,6 +515,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       fetchImpl: options.fetchImpl,
       debug: options.debug,
       signal,
+      requestTimeoutMs,
     });
 
     const stage = new Map(pending);
@@ -499,7 +547,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       candidates,
       (entry, ahead) => getTransaction({
         url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug,
-        signal: ahead ? aheadSignal : signal,
+        signal: ahead ? aheadSignal : signal, requestTimeoutMs,
       }),
       // A burst can fail as a whole: never let one spend the last attempt of a signature.
       (entry) => entry.attempts + 1 >= maxReadAttempts,
@@ -565,7 +613,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         else group.push(transaction);
       }
       const nextPositions = readInOrder([...bySlot.keys()], (slot) => metadata.read((optionalSignal) => getBlockPositions({
-        url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal,
+        url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal, requestTimeoutMs,
       })));
       ahead = false;
       for (const group of bySlot.values()) {
