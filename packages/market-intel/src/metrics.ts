@@ -167,9 +167,13 @@ interface QuoteFold {
  *
  * `result()` equals `deriveTokenMetrics` over every row added so far, in the order they were added:
  * each total is exact (bigint or count), and what depends on chronology is decided by comparing
- * rows, not by arrival. The two float sums in the concentration report (HHI, Gini) depend on every
- * holder's share of a total that each trade changes, so those are still recomputed over all
- * holders for a new result.
+ * rows, not by arrival. One exception: if the first rows of two holders with equal balances tie in
+ * `compareTime` (same id and ordering keys), a second result may list those two in another order than
+ * one derivation over all rows would, because `result()` re-sorts the holders in place. The event
+ * store never holds two rows that tie: it keeps one row per canonical event id.
+ *
+ * The two float sums in the concentration report (HHI, Gini) depend on every holder's share of a
+ * total that each trade changes, so those are still recomputed over all holders for a new result.
  *
  * Rows are kept by reference and must not change afterwards; a caller whose row changed starts a
  * new fold. Rows cannot be removed.
