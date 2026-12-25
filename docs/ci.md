@@ -86,9 +86,11 @@ Node with npm's lockfile-keyed download cache, checks the lockfile before
 installation and runs `npm ci`. The four matrix jobs then build the whole
 workspace; `light` compiles only `packages/support` (and the projects it
 references) with `node_modules/.bin/tsc -b packages/support`, because the
-secret scan and the privacy data map import its compiled detectors. Build
-outputs and installed dependencies are not shared between jobs; caching
-downloads does not replace the locked install.
+secret scan and the privacy data map import its compiled detectors. Installed
+dependencies are not shared between jobs; caching downloads does not replace the
+locked install. Compiler output is not shared either, except that the shards
+start from the output of an earlier `main` build
+(see [Build cache](#build-cache-ci-32)).
 
 | Job | Required check names | Work after the common setup | Does work on |
 | --- | --- | --- | --- |
@@ -340,9 +342,10 @@ Until ci-30 one machine per Node version ran all gates of
 
 | Shard | Gates |
 | --- | --- |
-| `unit-1` ... `unit-4` | `unit tests`, one part of the test files each (`BARK_TEST_SHARD`, `scripts/test-shards.mjs`) |
+| `unit-1` ... `unit-6` | `unit tests`, one part of the test files each (`BARK_TEST_SHARD`, `scripts/test-shards.mjs`) |
 | `selftest` | `selftest`, which edits tracked files while it runs |
 | `audit`, `cli` | the slow gates that must run alone on their machine |
+| `scan` | the slow gates that read the whole tree, at once (`secret scan`, `recon-fence-sites` and others) |
 | `pool` | every other gate, up to four at once where `POOL_SAFE_GATES` allows it; also any gate nobody placed |
 | `perf` | `perf-budgets` alone, on full runs only; on a heavy run it reports `not-run` in `cli` |
 
@@ -351,7 +354,7 @@ failed gate the excerpt that its own job log shows. `gates (22)` and `gates (24)
 start no gate. They read these files and print, in `GATES` order, what one
 `npm run check` prints, with the same `failed:` line, summary and exit code. A
 gate passes there only with exactly one valid result from its shard, Node version
-and run mode. The four unit parts must also name the same file list and add up to
+and run mode. The six unit parts must also name the same file list and add up to
 it. A shard that crashed, was cancelled or is missing therefore fails its gates.
 
 A shard with a failed gate is red too, so "Re-run failed jobs" runs those gates
@@ -361,6 +364,27 @@ every gate on one machine. To repeat one shard after a build:
 
 To add a shard, change the plan in `scripts/gate-shards.mjs` and the two matrix
 lists in `ci.yml`. The workflow schema fails until they are equal.
+
+## Build cache (ci-32)
+
+Every shard needs the compiled workspace. Compiling it from nothing takes 35 to
+60 seconds per machine. So a push to `main` saves the output of its `build (22)`
+job in the GitHub Actions cache, and each shard restores the newest one before
+`npm run build`. That build is an incremental `tsc -b`: it compares the content
+hash of every source and compiles only what differs.
+
+| Question | Answer |
+| --- | --- |
+| Who writes the cache? | Only `build (22)` of a push to `main`. A pull request never saves one. |
+| When is it not used? | The key holds the lockfile and every `package.json` and `tsconfig.json`, so a change to one of these starts from nothing. |
+| Who reads it? | Only `shards`. `build`, `unit` and `system` always compile from nothing. |
+| What if it is stale or wrong? | Every gate of that shard fails. `build` publishes a digest over the path and content of every output file, each shard takes the same digest before its gates start, and the `gates` leg compares them. |
+
+`scripts/build-cache.mjs prepare` readies a restored tree: it drops the output of
+a project that has a file no present source explains, and sets file times so that
+`tsc -b` never trusts an old timestamp. If the digest check ever fails on a
+correct tree, change `tsc-build-v1` in the key (`ci.yml` and
+`scripts/ci-workflow-schema.mjs`) to start again from nothing.
 
 ## Self-hosted runner execution policy (9 Dec 2026)
 
@@ -581,6 +605,7 @@ revision, not a stable release certificate.
 | `perf-budgets-node-` | `dist/perf-budgets-report.synthetic.json` | Advisory synthetic performance comparison, not a production latency SLO. Measured on full runs only; on a heavy run the report records `not-run`. |
 | `sbom-node-` | `dist/sbom.cdx.json` | Lockfile/inventory SBOM, not an independent licence or security audit. |
 | `gate-summary-node-` | `dist/gate-summary.json` | Gate execution summary, from the `gates` leg; an omitted or unrun gate is not successful. `unit tests` shows the sum of its parts' times. |
+| `build-digest-node-` | `dist/build-digest.json` | SHA-256 over the output of the `build` job's compile from nothing, which the `gates` leg compares with each shard. |
 | `gate-shard-node-` (then also `-<shard>`) | `dist/gate-shard.json` | One shard's results, which the `gates` leg reads. |
 
 Report uploads are attempted after failure as well as success where possible;

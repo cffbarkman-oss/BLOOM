@@ -227,6 +227,15 @@ const shardList = perf => "[" + shardNames(perf).map(name => JSON.stringify(name
 const mergeStepName = "Run npm run check";
 export const shardCommand = "node scripts/gate-shards.mjs run ${{ matrix.shard }}";
 export const mergeCommand = "node scripts/gate-shards.mjs merge dist/gate-shards";
+/** ci-32: the compiler output of main, for the shards only. `build`, `unit` and `system` compile from nothing. The key
+ * holds every file that decides how `tsc -b` compiles apart from the sources, whose content hashes are in the cached
+ * state. Only a push to main saves it: a cache that a pull request saves is never visible to main or to another pull
+ * request, and this one saves none. `build` publishes the digest that the `gates` legs compare with each shard's. */
+const buildCacheKey = "tsc-build-v1-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json', 'tsconfig.json', 'tsconfig.base.json', 'packages/*/tsconfig.json', 'packages/*/package.json', 'apps/web/tsconfig.json', 'apps/web/package.json', 'docs/oracles/staged/tsconfig.json', 'docs/oracles/staged/package.json') }}-";
+const buildCache = { path: "packages/*/dist\napps/web/dist\ndocs/oracles/staged/dist", key: buildCacheKey + "${{ github.sha }}" };
+const savesBuildCache = "github.event_name == 'push' && matrix.node == 22";
+export const prepareCommand = "node scripts/build-cache.mjs prepare";
+export const digestCommand = "node scripts/build-cache.mjs digest";
 const shardUpload = (name, path, when) => ({ ...upload(name, path, "x"), if: when === undefined ? "always()" : "always() && " + when });
 
 function shardsJob() {
@@ -237,7 +246,10 @@ function shardsJob() {
     "timeout-minutes": 30,
     strategy: { "fail-fast": false, matrix: { node: byTier("[22, 24]", "[22]"), shard: byTier(shardList(true), shardList(false)) } },
     steps: [
-      ...setup("${{ matrix.node }}"),
+      ...setup("${{ matrix.node }}", undefined, false),
+      { uses: "actions/cache/restore@v4", with: { ...buildCache, "restore-keys": buildCacheKey } },
+      run(prepareCommand),
+      run("npm run build"),
       run(shardCommand, { ...gateEnv(), BARK_GATE_JOBS: 4 }),
       shardUpload("gate-shard-node-${{ matrix.node }}-${{ matrix.shard }}", "dist/gate-shard.json"),
       shardUpload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", "matrix.shard == (" + onFull + " && 'perf' || 'cli')"),
@@ -251,7 +263,7 @@ function shardsJob() {
 function gatesJob() {
   const on = { if: onHeavyOrFull };
   return {
-    needs: ["changes", "shards"],
+    needs: ["changes", "build", "shards"],
     if: "${{ !cancelled() && (" + tier + " == 'heavy' || " + onFull + ") }}",
     "runs-on": runnerLabel,
     "timeout-minutes": 10,
@@ -259,7 +271,7 @@ function gatesJob() {
     steps: [
       { uses: "actions/checkout@v4", ...on, with: { ref: "${{ github.sha }}", "persist-credentials": false } },
       { uses: "actions/setup-node@v4", ...on, with: { "node-version": "${{ matrix.node }}" } },
-      { uses: "actions/download-artifact@v4", ...on, with: { pattern: "gate-shard-node-${{ matrix.node }}-*", path: "dist/gate-shards" } },
+      { uses: "actions/download-artifact@v4", ...on, with: { pattern: "{gate-shard-node-${{ matrix.node }}-*,build-digest-node-${{ matrix.node }}}", path: "dist/gate-shards" } },
       { name: mergeStepName, ...run(mergeCommand, { BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}" }, onHeavyOrFull) },
       upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", onHeavyOrFull),
     ],
@@ -308,7 +320,12 @@ function expectedAutomatic() {
           run("node scripts/check-all.mjs --tier light", gateEnv(), onLight),
         ],
       },
-      build: automaticJob(onHeavyOrFull, [run("npm run typecheck", undefined, onHeavyOrFull)]),
+      build: automaticJob(onHeavyOrFull, [
+        run(digestCommand, undefined, onHeavyOrFull),
+        upload("build-digest-node-${{ matrix.node }}", "dist/build-digest.json", onHeavyOrFull),
+        { uses: "actions/cache/save@v4", if: savesBuildCache, with: buildCache },
+        run("npm run typecheck", undefined, onHeavyOrFull),
+      ]),
       unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)], 30, jobRunsFull),
       system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)], 30, jobRunsFull),
       shards: shardsJob(),

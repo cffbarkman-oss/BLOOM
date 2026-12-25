@@ -150,6 +150,22 @@ jobs:
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - run: npm run build
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
+      # ci-32: this job always compiles from nothing. `gates` compares the shards'
+      # compiled code with this digest, and only a push to main saves the cache.
+      - run: node scripts/build-cache.mjs digest
+        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
+      - uses: actions/upload-artifact@v4
+        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
+        with:
+          name: build-digest-node-${{ matrix.node }}
+          path: dist/build-digest.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && matrix.node == 22
+        with:
+          path: "packages/*/dist\napps/web/dist\ndocs/oracles/staged/dist"
+          key: tsc-build-v1-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json', 'tsconfig.json', 'tsconfig.base.json', 'packages/*/tsconfig.json', 'packages/*/package.json', 'apps/web/tsconfig.json', 'apps/web/package.json', 'docs/oracles/staged/tsconfig.json', 'docs/oracles/staged/package.json') }}-${{ github.sha }}
       - run: npm run typecheck
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
 
@@ -232,7 +248,7 @@ jobs:
         if: needs.changes.outputs.tier == 'full'
 
   # Every gate of the aggregate, spread over parallel machines (ci-30,
-  # scripts/gate-shards.mjs): the unit suite in four parts, the slow gates on
+  # scripts/gate-shards.mjs): the unit suite in six parts, the slow gates on
   # machines of their own, everything else in `pool`, and on a full run the perf
   # measurement alone on its machine. `gates` below judges the results.
   shards:
@@ -244,7 +260,7 @@ jobs:
       fail-fast: false
       matrix:
         node: ${{ fromJSON(needs.changes.outputs.tier == 'full' && '[22, 24]' || '[22]') }}
-        shard: ${{ fromJSON(needs.changes.outputs.tier == 'full' && '["unit-1", "unit-2", "unit-3", "unit-4", "selftest", "audit", "cli", "pool", "perf"]' || '["unit-1", "unit-2", "unit-3", "unit-4", "selftest", "audit", "cli", "pool"]') }}
+        shard: ${{ fromJSON(needs.changes.outputs.tier == 'full' && '["unit-1", "unit-2", "unit-3", "unit-4", "unit-5", "unit-6", "selftest", "audit", "cli", "scan", "pool", "perf"]' || '["unit-1", "unit-2", "unit-3", "unit-4", "unit-5", "unit-6", "selftest", "audit", "cli", "scan", "pool"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -263,6 +279,13 @@ jobs:
           cache: npm
       - run: node scripts/lockfile-check.mjs
       - run: npm ci
+      # ci-32: main's compiler output, so the build compiles only what differs.
+      - uses: actions/cache/restore@v4
+        with:
+          path: "packages/*/dist\napps/web/dist\ndocs/oracles/staged/dist"
+          key: tsc-build-v1-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json', 'tsconfig.json', 'tsconfig.base.json', 'packages/*/tsconfig.json', 'packages/*/package.json', 'apps/web/tsconfig.json', 'apps/web/package.json', 'docs/oracles/staged/tsconfig.json', 'docs/oracles/staged/package.json') }}-${{ github.sha }}
+          restore-keys: tsc-build-v1-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json', 'tsconfig.json', 'tsconfig.base.json', 'packages/*/tsconfig.json', 'packages/*/package.json', 'apps/web/tsconfig.json', 'apps/web/package.json', 'docs/oracles/staged/tsconfig.json', 'docs/oracles/staged/package.json') }}-
+      - run: node scripts/build-cache.mjs prepare
       - run: npm run build
       - run: node scripts/gate-shards.mjs run ${{ matrix.shard }}
         env:
@@ -311,7 +334,7 @@ jobs:
   # processes, so the log, the `failed:` line, the summary and the exit code are
   # those of `npm run check`, and a missing or incomplete result fails its gates.
   gates:
-    needs: [changes, shards]
+    needs: [changes, build, shards]
     if: ${{ !cancelled() && (needs.changes.outputs.tier == 'heavy' || needs.changes.outputs.tier == 'full') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -332,7 +355,7 @@ jobs:
       - uses: actions/download-artifact@v4
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
-          pattern: gate-shard-node-${{ matrix.node }}-*
+          pattern: "{gate-shard-node-${{ matrix.node }}-*,build-digest-node-${{ matrix.node }}}"
           path: dist/gate-shards
       # The queue runner reads this step by name.
       - name: Run npm run check

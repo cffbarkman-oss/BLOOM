@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { NIGHTLY_CRON, TIERS_MARKER, classifyCommand, historyPreflight, mergeCommand, parseWorkflowYaml, resultCommand, resultJobs, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
+import { NIGHTLY_CRON, TIERS_MARKER, classifyCommand, digestCommand, historyPreflight, mergeCommand, parseWorkflowYaml, prepareCommand, resultCommand, resultJobs, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
 import { shardNames } from "./gate-shards.mjs";
 
 const automatic = () => readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
@@ -265,7 +265,7 @@ test("automatic CI: changes, light, five matrix jobs and CI result; every leg ne
   };
   for (const name of ["build", "unit", "system", "gates"]) {
     const job = jobs[name];
-    assert.deepEqual(job.needs, name === "gates" ? ["changes", "shards"] : "changes");
+    assert.deepEqual(job.needs, name === "gates" ? ["changes", "build", "shards"] : "changes");
     assert.equal(job.if, EXPECTED_JOB_IF[name]);
     assert.deepEqual(job.strategy.matrix.node, [22, 24]);
     assert.equal(job.steps.find(step => step.uses === "actions/setup-node@v4").with.cache, name === "gates" ? undefined : "npm");
@@ -364,11 +364,33 @@ test("ci-30: the matrix is the shard plan, and the gates legs judge its results"
   rejectChanged("automatic", source, source.replaceAll('"pool"', '"pool", "pool"'), "a shard twice");
   rejectChanged("automatic", source, source.replace("'[22, 24]' || '[22]'", "'[22]' || '[22]'"), "Node 24 shards dropped");
   rejectChanged("automatic", source, inJob(source, "gates", "!cancelled() && (", "success() && ("), "no verdict after a red shard");
-  rejectChanged("automatic", source, inJob(source, "gates", "needs: [changes, shards]", "needs: changes"), "judged before the shards end");
-  rejectChanged("automatic", source, inJob(source, "gates", "gate-shard-node-${{ matrix.node }}-*", "gate-shard-node-22-*"), "Node 24 judged on Node 22 results");
+  rejectChanged("automatic", source, inJob(source, "gates", "needs: [changes, build, shards]", "needs: changes"), "judged before the shards end");
+  rejectChanged("automatic", source, inJob(source, "gates", "{gate-shard-node-${{ matrix.node }}-*", "{gate-shard-node-22-*"), "Node 24 judged on Node 22 results");
   rejectChanged("automatic", source, inJob(source, "gates", "- name: Run npm run check", "- name: Merge"), "step renamed");
   rejectChanged("automatic", source, inJob(source, "shards", "fail-fast: false", "fail-fast: true"), "the first red shard cancels the others");
   rejectChanged("automatic", source, inJob(source, "shards", "        if: always()\n", ""), "a red shard uploads no result");
+});
+
+test("ci-32: only the shards start from the cache, only a main push saves it, and build compiles from nothing", () => {
+  const { jobs } = validateWorkflowSchema("automatic", automatic());
+  const caching = name => jobs[name].steps.filter(step => step.uses?.startsWith("actions/cache"));
+  for (const name of ["changes", "light", "unit", "system", "gates", "ci-result"]) assert.deepEqual(caching(name), [], name);
+  const [restore, ...restores] = caching("shards"), [save, ...saves] = caching("build");
+  assert.deepEqual([restore.uses, save.uses, restores.length, saves.length], ["actions/cache/restore@v4", "actions/cache/save@v4", 0, 0]);
+  assert.equal(save.if, "github.event_name == 'push' && matrix.node == 22");
+  assert.deepEqual(save.with, { path: restore.with.path, key: restore.with.key });
+  assert.equal(restore.with.key, restore.with["restore-keys"] + "${{ github.sha }}");
+  const order = (name, commands) => assert.deepEqual(jobs[name].steps.map(step => step.run ?? step.uses).filter(value => commands.includes(value)), commands);
+  order("shards", ["npm ci", "actions/cache/restore@v4", prepareCommand, "npm run build", "node scripts/gate-shards.mjs run ${{ matrix.shard }}"]);
+  // The digest and the saved cache are the output of npm run build alone, before anything else can write there.
+  order("build", ["npm run build", digestCommand, "actions/upload-artifact@v4", "actions/cache/save@v4", "npm run typecheck"]);
+  const source = automatic();
+  rejectChanged("automatic", source, inJob(source, "build", "if: github.event_name == 'push' && matrix.node == 22", "if: matrix.node == 22"), "a pull request saves the cache");
+  rejectChanged("automatic", source, source.replace("      - run: node scripts/build-cache.mjs prepare\n", ""), "the restored tree is not prepared");
+  rejectChanged("automatic", source, inJob(source, "shards", "      - run: node scripts/build-cache.mjs prepare\n      - run: npm run build\n", "      - run: node scripts/build-cache.mjs prepare\n"), "the cached output runs unbuilt");
+  rejectChanged("automatic", source, source.replace("-*,build-digest-node-${{ matrix.node }}}", "-*}"), "no digest to compare");
+  rejectChanged("automatic", source, source.replaceAll("'package-lock.json', ", ""), "the key ignores the compiler version");
+  rejectChanged("automatic", source, inJob(source, "gates", "needs: [changes, build, shards]", "needs: [changes, shards]"), "judged before the digest exists");
 });
 
 test("the gates legs only read results, so they have 10 minutes; the shards keep the 30 of the other jobs (ci-30)", () => {
@@ -631,7 +653,7 @@ test("ci-07: the tier decides which checks work; label-only runs skip every job 
     assert.equal(tier, run.kind === "full" ? "full" : classified, label);
     assert.deepEqual(["light", ...EIGHT].filter(name => legs[name]?.work), working(tier, run.github).sort((a, b) => ["light", ...EIGHT].indexOf(a) - ["light", ...EIGHT].indexOf(b)), label);
     assert.deepEqual(Object.keys(legs).filter(name => name.startsWith("shards")), shardLegs(tier), label);
-    for (const leg of shardLegs(tier)) assert.deepEqual(legs[leg].commands, ["node scripts/gate-shards.mjs run ${{ matrix.shard }}"], label);
+    for (const leg of shardLegs(tier)) assert.deepEqual(legs[leg].commands, [prepareCommand, "node scripts/gate-shards.mjs run ${{ matrix.shard }}"], label);
     assert.deepEqual(legs.changes.commands, run.kind === "full" ? [] : [classifyCommand], label);
     assert.deepEqual(legs["CI result"].commands, [resultCommand], label);
     if (tier === "full") {

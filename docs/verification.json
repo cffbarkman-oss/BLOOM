@@ -86,6 +86,16 @@
       "fails": "a type error or a missing project reference"
     },
     {
+      "command": "node scripts/build-cache.mjs digest",
+      "proves": "the output of a build from nothing is recorded, for the gates legs to compare with each shard",
+      "fails": "the build wrote nothing"
+    },
+    {
+      "command": "node scripts/build-cache.mjs prepare",
+      "proves": "compiler output restored from the main build is safe for an incremental build; the digest check still decides",
+      "fails": "a restored file cannot be read or removed"
+    },
+    {
       "command": "npm run typecheck",
       "proves": "the root TypeScript project references typecheck across the workspaces",
       "fails": "a type error or inconsistent project references"

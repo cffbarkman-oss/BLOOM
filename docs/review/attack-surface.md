@@ -296,6 +296,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/bench-api.synthetic.test.mjs](../../scripts/bench-api.synthetic.test.mjs)
 - [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs)
 - [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs)
+- [scripts/build-cache.mjs](../../scripts/build-cache.mjs)
+- [scripts/build-cache.synthetic.test.mjs](../../scripts/build-cache.synthetic.test.mjs)
 - [scripts/calibration.mjs](../../scripts/calibration.mjs)
 - [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs)
 - [scripts/capture-tx.synthetic.test.mjs](../../scripts/capture-tx.synthetic.test.mjs)
@@ -602,7 +604,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/src/main.ts:345`, `packages/eval/test/sampler-provider.test.ts:118`, `packages/eval/test/sampler-provider.test.ts:119`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:392`, `scripts/sample-launchlab.mjs:19`, `scripts/sample-launchpads.mjs:18`, `scripts/sample-pump-launches.mjs:19`, `scripts/score-authorities.mjs:17`, `scripts/score-combined.mjs:17`, `scripts/score-holders.mjs:18`, `scripts/score-owner-count.mjs:17`, `scripts/score-signals.mjs:21` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:171` |
-| `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/gate-shards.mjs:50`, `scripts/perf-budgets.mjs:172` |
+| `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/gate-shards.mjs:53`, `scripts/perf-budgets.mjs:172` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
 | `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts:101` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
@@ -615,7 +617,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs:194` |
 | `BARK_SYNTHETIC_CHECK` | `scripts/synthetic-check.mjs:186` |
 | `BARK_TEST_CONCURRENCY` | `scripts/test-concurrency.mjs:15` |
-| `BARK_TEST_SHARD` | `scripts/gate-shards.synthetic.test.mjs:251`, `scripts/test-shards.mjs:44`, `scripts/with-tmpdir.mjs:64` |
+| `BARK_TEST_SHARD` | `scripts/gate-shards.synthetic.test.mjs:281`, `scripts/test-shards.mjs:44`, `scripts/with-tmpdir.mjs:64` |
 | `BARK_VALIDATOR_BIN` | `packages/cli/src/operator-doctor.ts:391`, `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
 | `CI` | `scripts/check-all.mjs:233` |
@@ -630,7 +632,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:14` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:28` |
-| `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/gate-shards.synthetic.test.mjs:251`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:187` |
+| `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/gate-shards.synthetic.test.mjs:281`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:187` |
 | `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:27`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:75` |
 | `TEMP` | `scripts/with-tmpdir.mjs:64`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
@@ -693,6 +695,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs) | `fsyncSync(fd)`, `mkdtempSync(join(parent, ".bark-backfill-"))`, `openSync(parent, flags: "r")`, `renameSync(temp, statePath)`, `rmSync(tempDir)`, `writeFileSync(temp)` |
 | [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `mkdtempSync(join(tmpRoot, "bark-api-perf-run-"))`, `mkdtempSync(join(tmpdir(), "bark-api-perf-"))`, `openSync(path, flags: "wx")`, `rmSync(dir)`, `rmSync(runDir)`, `writeFileSync(fd)`, `writeFileSync(options.output)`, `writeFileSync(profile)` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `mkdtempSync(joinPath(tmpdir(), "bark-dryrun-"))`, `writeFileSync(labelsPath)`, `writeFileSync(storePath)` |
+| [scripts/build-cache.mjs](../../scripts/build-cache.mjs) | `mkdirSync("dist")`, `rmSync(folder)`, `rmSync(join(folder, "dist"))`, `writeFileSync(DIGEST_FILE)` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `writeFileSync(goldenPath)`, `writeFileSync(join(ROOT, "docs/calibration-synthetic.md"))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `link(staged, out)`, `mkdtemp(join(dirname(resolve(out)), ".bark-capture-"))`, `rm(staging)`, `writeFile(staged)` |
 | [scripts/check-all.mjs](../../scripts/check-all.mjs) | `mkdirSync(directory)`, `mkdtempSync(join(directory, ".gate-summary-"))`, `renameSync(file, destination)`, `rmSync(destination)`, `rmSync(temporary)`, `writeFileSync(file)` |
@@ -823,6 +826,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `events.synthetic.jsonl` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `events.synthetic.jsonl`, `labels.synthetic.jsonl` |
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `docs/blockers.json`, `docs/unverified.json` |
+| [scripts/build-cache.mjs](../../scripts/build-cache.mjs) | `dist/build-digest.json`, `packages/frontier/dist/src/decisions.json` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `docs/calibration-golden.json`, `docs/calibration-synthetic.md` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `.recorded.json`, `data` |
 | [scripts/check-all.mjs](../../scripts/check-all.mjs) | `gate-summary.json`, `gate-summary.synthetic.json`, `report.json` |
@@ -832,7 +836,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `../docs/fixtures/recorded-tx.v2.schema.json`, `.recorded.json`, `manifest.recorded.json`, `recorded-tx.v2.schema.json` |
 | [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `.recorded.json` |
 | [scripts/ci-tier.mjs](../../scripts/ci-tier.mjs) | `docs/api-changelog.md`, `docs/api-launchpad.md`, `docs/bark/recon-import/combined-gate-scope.md`, `docs/embed-widget.md`, `docs/env.md`, `docs/frontier-todos.md`, `docs/gates.md`, `docs/lifecycle.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/routes.md`, `docs/runbooks/alerts.md`, `docs/serve.md`, `docs/state-of-the-project.md` |
-| [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `dist/gate-shard.json`, `dist/gate-summary.json`, `dist/perf-budgets-report.synthetic.json`, `dist/program-drift.json`, `dist/sbom.cdx.json`, `docs/audit/OPEN.md`, `docs/frontier/STATUS.md` |
+| [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `dist/build-digest.json`, `dist/gate-shard.json`, `dist/gate-summary.json`, `dist/perf-budgets-report.synthetic.json`, `dist/program-drift.json`, `dist/sbom.cdx.json`, `docs/audit/OPEN.md`, `docs/frontier/STATUS.md` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `docs/claims.json`, `docs/claims.md` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `absent.jsonl`, `assets.json`, `bad-risks.json`, `basis.jsonl`, `cache.json`, `card.svg`, `config`, `curve-fixture.json`, `dataset.jsonl`, `dataset.synthetic.json`, `demo.html`, `dex-pairs.json`, `docs/commands.json`, `events.synthetic.jsonl`, `fills.synthetic.jsonl`, `holders-fixture.json`, `holders.json`, `labels.jsonl`, `lag.jsonl`, `launch.json`, `liq-empty-state.json`, `liq-empty.synthetic.json`, `liq-high.synthetic.json`, `liq-low.synthetic.json`, `liq-state.json`, `moderation.synthetic.jsonl`, `no-believe.json`, `no-fills.jsonl`, `no-posts.jsonl`, `no-record.json`, `packages/cli/test/fixtures/believe-record.json`, `packages/venues/test/fixtures/moonshot-curve.json`, `packages/venues/test/fixtures/raydium-launchlab-pool.json`, `page.html`, `posts.jsonl`, `project-events.synthetic.json`, `quotes.json`, `replay.synthetic.jsonl`, `risks.json`, `rules.json` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `.schema.json`, `common.schema.json`, `docs/commands.json`, `docs/commands.md` |
@@ -860,7 +864,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `data/eval/split-ids.json`, `docs/api-changelog.md`, `docs/api-reference.md`, `docs/blockers.json`, `docs/calibration-golden.json`, `docs/commands.md`, `docs/e2e-golden.json`, `docs/gate-mutation.synthetic.md`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/serve-flags.json`, `docs/unverified.json`, `docs/verification.md` |
 | [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs) | `README.md`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/R3-OPEN.md`, `docs/audit/regressions.json`, `docs/handoff/s127.synthetic.md`, `docs/package-index.md`, `docs/state-of-the-project.md`, `packages/alerts/sql/0003_delivery_log.sql`, `packages/auth/package.json`, `packages/solana/README.md` |
 | [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `docs/gates.md`, `docs/verification.json` |
-| [scripts/gate-shards.mjs](../../scripts/gate-shards.mjs) | `dist/gate-shard.json`, `gate-shard.json` |
+| [scripts/gate-shards.mjs](../../scripts/gate-shards.mjs) | `build-digest.json`, `dist/gate-shard.json`, `gate-shard.json` |
 | [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `docs/api-changelog.md`, `docs/openapi.json` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `docs/openapi.json` |
 | [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `docs/api-reference.md`, `docs/openapi.json`, `packages/integration/test/fixtures/api-docs-examples.synthetic.json` |
@@ -1460,6 +1464,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `JSON.parse`, `JSON.stringify`, `parseArgs` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `JSON.stringify` |
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `JSON.parse` |
+| [scripts/build-cache.mjs](../../scripts/build-cache.mjs) | `JSON.stringify` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `.json`, `Buffer.from`, `JSON.stringify`, `URL`, `parseArgs` |
 | [scripts/check-all.mjs](../../scripts/check-all.mjs) | `JSON.parse`, `JSON.stringify` |

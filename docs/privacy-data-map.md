@@ -273,7 +273,8 @@ covers it.
 | --- | --- | --- |
 | `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
 | `nonstore` | `packages/tokenpage/src/developer-section.ts` | `791eba165d66cdda-1eb6cc6e1225f3e2-0721eb22a5fce85e-b4ab67c03ee4e1d8` |
-| `nonstore` | `scripts/gate-shards.mjs` | `232de5c4ff629e30-eb400e78d784d65e-246873f3c13fc1b0-c0f142acf60c144f` |
+| `nonstore` | `scripts/build-cache.mjs` | `28acc0c6108e5928-4f2be2d86fb13740-1799bbaa8918e7f1-c88dc6f2985caf12` |
+| `nonstore` | `scripts/gate-shards.mjs` | `4d43993174868565-c60c6c597da78f8a-82ac01370bbff230-8717710e409945c0` |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
 | `alerts` | `packages/alerts/sql/0001_liquidity_state.sql` | `572e5be4c851e8c4-194d2256f64c98b0-1259525b99e3e38e-213102bf8c778ed5` |
 | `alerts` | `packages/alerts/sql/0002_engine_state.sql` | `445e9d673d7c9bcc-612806002119e8ca-04d80c34427827f9-3331b341a76a8e5d` |
@@ -680,7 +681,7 @@ covers it.
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `9745f9c55ca3f8e4-9218de7b261bc207-7438191e538a0dd5-9a88142f194c012e` |
 | `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `4d1f25fe2c57fd3f-f0e892da043c9942-5208f940bb329cc5-01c46205e60ed62b` |
-| `nonstore` | `scripts/ci-workflow-schema.mjs` | `e8d5a8eb1f85584f-d1eb4875c5bacd90-09a77d5f5c8e0cde-f5674e06ae68d75c` |
+| `nonstore` | `scripts/ci-workflow-schema.mjs` | `5b99f6bcecc2733c-00e16ff41a77daa3-91331a46230da275-a8d3b74454dae797` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
 | `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
