@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/ledger",
   "path": "packages/ledger",
-  "tests": 60,
+  "tests": 61,
   "readmeRow": "| [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | @bark/frontier |",
-  "indexRow": "| [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |",
+  "indexRow": "| [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 61 | @bark/frontier | - |",
   "section": [
     "### @bark/ledger",
     "",
@@ -25,7 +25,7 @@
     "- `@bark/ledger/harness` ([src/harness.ts](../packages/ledger/src/harness.ts))",
     "  - Declared: `LedgerAssetInput`, `LedgerBalanceWitness`, `LedgerEntitlementWitness`, `LedgerExactAmount`, `LedgerHarnessEvent`, `LedgerObservation`, `LedgerPaymentWitness`, `LedgerPostingGroup`, `LedgerPropertyImplementation`, `LedgerScenario`, `LedgerSplitWitness`, `runLedgerProperties`.",
     "- `@bark/ledger/test-kit` ([test-kit/index.ts](../packages/ledger/test-kit/index.ts))",
-    "  - Declared: `ContractCaseResult`, `EffectObservationV2`, `HolderHistoryV2`, `HolderWeightsV2`, `LedgerContractImplementation`, `LedgerContractImplementationV2`, `LedgerRepositoryAdapter`, `LedgerSessionV2`, `ScopeV2`, `StepV2`, `StoredFractionV2`, `WitnessV2`, `ledgerRepositoryContract`, `runContractKit`.",
+    "  - Declared: `ClaimLegV2`, `ContractCaseResult`, `EffectObservationV2`, `HolderHistoryV2`, `HolderWeightsV2`, `LedgerContractImplementation`, `LedgerContractImplementationV2`, `LedgerRepositoryAdapter`, `LedgerSessionV2`, `ScopeV2`, `StepV2`, `StoredFractionV2`, `WitnessV2`, `ledgerRepositoryContract`, `runContractKit`.",
     "",
     "**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (10 markers).",
     ""
