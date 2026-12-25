@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { NIGHTLY_CRON, TIERS_MARKER, classifyCommand, historyPreflight, parseWorkflowYaml, resultCommand, resultJobs, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
+import { REQUIRED_BY_TIER, RESULT_JOBS } from "./ci-tier.mjs";
 
 const automatic = () => readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 const optional = () => readFileSync(new URL("../.github/workflows/ci-optional.yml", import.meta.url), "utf8");
@@ -703,4 +704,243 @@ test("every workflow file under .github/workflows runs every job on ubuntu-lates
     assert.ok(lines.length > 0, name + " has no runs-on");
     for (const line of lines) assert.equal(line.trim(), "runs-on: ubuntu-latest", name);
   }
+});
+
+// w14-07: smuggling and drift. Messages are asserted exactly, so a refusal
+// cannot pass for the wrong reason.
+const ANCHOR = "anchors (&) are not supported";
+const ALIAS = "aliases (*) are not supported";
+const MERGE = "merge keys (<<) are not supported";
+const TAG = "tags (! and !!) are not supported";
+const DOCUMENTS = "multiple documents (--- and ... markers) are not supported";
+const DIRECTIVE = "directives (%) are not supported";
+const TAB = "tab characters are not allowed";
+const COMMENT_VALUE = "a value cannot start with # (YAML reads a comment there)";
+const DASH = "only one space may follow a sequence dash";
+const BLOCK = "block scalars (| and >) are not supported";
+const FLOW_MAP = "flow mappings are not supported";
+/** Each case is a source, the refused line and the reason. */
+function refusesAll(cases) {
+  for (const [source, line, reason] of cases) {
+    assert.throws(() => parseWorkflowYaml(source), { message: "YAML line " + line + ": " + reason }, JSON.stringify(source));
+  }
+}
+const throwsExactly = (kind, source, message) => assert.throws(() => validateWorkflowSchema(kind, source), { message }, message);
+
+test("w14-07: YAML anchors, aliases, tags and merge keys are all refused", () => {
+  refusesAll([
+    ["a: &x 1\n", 1, ANCHOR], ["a: &x\n  b: 1\n", 1, ANCHOR], ["a:\n  - &x b\n", 2, ANCHOR], ["a: [b, &x c]\n", 1, ANCHOR],
+    ["&x a: 1\n", 1, ANCHOR], ["a: 1\n&x b: 2\n", 2, ANCHOR],
+    ["a: *x\n", 1, ALIAS], ["a: [*x]\n", 1, ALIAS], ["a:\n  - *x\n", 2, ALIAS], ["a: 1\n*x : 2\n", 2, ALIAS],
+    ["a:\n  <<: *x\n", 2, MERGE], ["a:\n  b: 1\n  <<: *x\n", 3, MERGE], ["a:\n  - <<: *x\n", 2, MERGE], ["a:\n  <<:\n    b: 1\n", 2, MERGE],
+    ["a: !!str 1\n", 1, TAG], ["a: !local 1\n", 1, TAG], ["a: !!str [b]\n", 1, TAG], ["a:\n  - !!map\n", 2, TAG],
+    ["!!str a: 1\n", 1, TAG], ["a: 1\n! b: 2\n", 2, TAG],
+  ]);
+});
+
+test("w14-07: duplicate keys are refused at every depth, and separate maps may repeat them", () => {
+  refusesAll([
+    ["a: 1\na: 2\n", 2, "duplicate mapping key a"],
+    ["a:\n  b: 1\na: 2\n", 3, "duplicate mapping key a"],
+    ["a:\n  b: 1\n  c: 2\n  b: 3\n", 4, "duplicate mapping key b"],
+    ["a:\n  b:\n    c:\n      d: 1\n      d: 1\n", 5, "duplicate mapping key d"],
+    ["s:\n  - run: x\n    run: y\n", 3, "duplicate mapping key run"],
+    ["s:\n  - with:\n      ref: x\n      ref: y\n", 4, "duplicate mapping key ref"],
+    ["__proto__: 1\n", 1, "reserved mapping key __proto__"],
+    ["a:\n  constructor: 1\n", 2, "reserved mapping key constructor"],
+  ]);
+  assert.deepEqual(parseWorkflowYaml("a:\n  x: 1\nb:\n  x: 2\n"), { a: { x: 1 }, b: { x: 2 } });
+  assert.deepEqual(parseWorkflowYaml("s:\n  - run: a\n  - run: b\n"), { s: [{ run: "a" }, { run: "b" }] });
+});
+
+test("w14-07: document markers, directives and tabs are refused", () => {
+  refusesAll([
+    ["---\na: 1\n", 1, DOCUMENTS], ["a: 1\n---\nb: 2\n", 2, DOCUMENTS], ["a: 1\n--- b\n", 2, DOCUMENTS], ["--- \n", 1, DOCUMENTS],
+    ["a: 1\n...\n", 2, DOCUMENTS], ["...\n", 1, DOCUMENTS], ["... \na: 1\n", 1, DOCUMENTS],
+    ["%YAML 1.2\na: 1\n", 1, DIRECTIVE], ["a: 1\n%TAG x\n", 2, DIRECTIVE],
+    ["a:\n\tb: 1\n", 2, TAB], ["a:\n  \tb: 1\n", 2, TAB], ["# note\there\na: 1\n", 1, TAB], ["a: b\tc\n", 1, TAB], ["a: 1\t\n", 1, TAB],
+  ]);
+  assert.deepEqual(parseWorkflowYaml("a:\r\n  b: 1\r\n"), { a: { b: 1 } });
+});
+
+test("w14-07: text that a full YAML reader takes differently is refused", () => {
+  refusesAll([
+    ["a: # c\n", 1, COMMENT_VALUE], ["a: #c\n", 1, COMMENT_VALUE], ["a:\n  - # c\n", 2, COMMENT_VALUE], ["a: [b, #c]\n", 1, COMMENT_VALUE],
+    ["a:\n  -   b\n", 2, DASH], ["a:\n  -  [b]\n", 2, DASH], ["a:\n  -  \"b\"\n", 2, DASH],
+    ["a: |\n  b\n", 1, BLOCK], ["a: >-\n  b\n", 1, BLOCK],
+    ["a: {b: 1}\n", 1, FLOW_MAP], ["a: {<<: *x}\n", 1, FLOW_MAP],
+    ["? a\n", 1, "complex mapping keys (?) are not supported"],
+    ["a:\n- b\n", 2, "a sequence must be indented under its key"],
+    ["a: 1\nb c\n", 2, "invalid mapping item"], ["a: 1\n\"b\": 2\n", 2, "invalid mapping item"],
+    ["\"a\": 1\n", 1, "unsupported quoted scalar"], ["a: b: c\n", 1, "unsupported plain scalar"],
+  ]);
+  // No indicator character opens a plain value.
+  for (const indicator of "!&*%@`{}|>?,[]-#") {
+    assert.throws(() => parseWorkflowYaml("a: " + indicator + "x\n"), /YAML line 1: /, indicator);
+  }
+});
+
+test("w14-07: hidden and reordering characters are refused, comments included", () => {
+  const points = [
+    0x00, 0x0b, 0x1b, 0x0d, 0x7f, 0x85, 0x86, 0xa0, 0xad, 0x34f, 0x200b, 0x200e, 0x202a, 0x202e, 0x2028, 0x2029,
+    0x2060, 0x2066, 0x2069, 0x3000, 0x3164, 0xfe0f, 0xfeff, 0xfffd, 0xffff, 0xd800, 0xe0041,
+  ];
+  for (const point of points) {
+    const hidden = String.fromCodePoint(point);
+    const reason = "unsupported whitespace or invisible character U+" + point.toString(16).toUpperCase().padStart(4, "0");
+    // A trailing letter keeps a carriage return out of CRLF.
+    refusesAll([["a: b" + hidden + "c\n", 1, reason], ["a: 1\n# x" + hidden + "y\n", 2, reason]]);
+  }
+  // Visible non-ASCII text is ordinary data.
+  assert.deepEqual(parseWorkflowYaml("# \u00e9 \u2014 \u2265\na: \u00e9\n"), { a: "\u00e9" });
+});
+
+test("w14-07: look-alike plain data is still accepted", () => {
+  const source = [
+    "# &a *b <<: !!x --- ... ? |", "run: a && b & c", "path: dist/*.json", "not: x!y", "hash: c#d",
+    "merge: <<", "dots: ...", "dash: a - b", "quoted: \"#x\"", "single: '&y *z'", "list: [c#d, a:b]", "",
+  ].join("\n");
+  assert.deepEqual(parseWorkflowYaml(source), {
+    run: "a && b & c", path: "dist/*.json", not: "x!y", hash: "c#d", merge: "<<",
+    dots: "...", dash: "a - b", quoted: "#x", single: "&y *z", list: ["c#d", "a:b"],
+  });
+});
+
+test("w14-07: smuggled constructs in real workflows are refused", () => {
+  for (const [kind, read] of [["automatic", automatic], ["optional", optional]]) {
+    const source = read();
+    for (const [label, from, to] of [
+      ["anchor", "permissions:\n", "permissions: &p\n"],
+      ["alias", "  contents: read\n", "  contents: *p\n"],
+      ["merge", "  contents: read\n", "  contents: read\n  <<: *p\n"],
+      ["tag", "  contents: read\n", "  contents: !!str read\n"],
+      ["duplicate", "  contents: read\n", "  contents: read\n  contents: read\n"],
+      ["second document", "\njobs:\n", "\n---\njobs:\n"],
+      ["document end", "\njobs:\n", "\n...\njobs:\n"],
+      ["tab", "  contents: read\n", "\tcontents: read\n"],
+      ["bidi comment", "name: CI", "# \u202e\nname: CI"],
+    ]) {
+      const changed = source.replace(from, to);
+      assert.notEqual(changed, source, kind + " " + label);
+      assert.throws(() => validateWorkflowSchema(kind, changed), /YAML line \d+: /, kind + " " + label);
+    }
+  }
+});
+
+test("w14-07: no line of either workflow accepts a trailing comment", () => {
+  for (const read of [automatic, optional]) {
+    const lines = read().split("\n");
+    let checked = 0;
+    for (const [at, line] of lines.entries()) {
+      if (line.trim() === "" || line.trim().startsWith("#")) continue;
+      checked++;
+      const changed = lines.toSpliced(at, 1, line + " # x").join("\n");
+      assert.throws(() => parseWorkflowYaml(changed), /YAML line \d+: /, "line " + (at + 1) + ": " + line.trim());
+    }
+    assert.ok(checked > 100, "lines checked: " + checked);
+  }
+});
+
+test("w14-07: unknown kinds and documents that are not mappings are refused", () => {
+  // The source is itself invalid, so this shows the kind is checked first.
+  for (const kind of [undefined, null, "", "Automatic", "optional ", "nightly", "__proto__", "constructor"]) {
+    throwsExactly(kind, "&x\n", "unknown CI workflow kind: expected \"automatic\" or \"optional\"");
+  }
+  for (const kind of ["automatic", "optional"]) {
+    for (const source of ["word\n", "null\n", "[a]\n", "-\n  a: 1\n"]) {
+      throwsExactly(kind, source, kind + " CI schema mismatch: the document is not a mapping");
+    }
+  }
+});
+
+test("w14-07: a second or altered tier marker is refused", () => {
+  const source = automatic();
+  const message = "automatic CI schema mismatch in workflow marker. Keep exactly one line: " + TIERS_MARKER;
+  const beside = line => source.replace(TIERS_MARKER + "\n", TIERS_MARKER + "\n" + line + "\n");
+  for (const changed of [
+    source.replace(TIERS_MARKER + "\n", ""),
+    source.replace(TIERS_MARKER, "# bark-ci-tiers: v2"),
+    source.replace(TIERS_MARKER, TIERS_MARKER + " "),
+    beside(TIERS_MARKER), beside("# bark-ci-tiers: v2"), beside("  " + TIERS_MARKER), beside("#bark-ci-tiers:v0"),
+    source + "# bark-ci-tiers: v2\n",
+  ]) {
+    assert.notEqual(changed, source);
+    throwsExactly("automatic", changed, message);
+  }
+  assert.ok(validateWorkflowSchema("automatic", source.replaceAll("\n", "\r\n")), "CRLF copy passes");
+});
+
+test("w14-07: trigger and job drift names the first differing path", () => {
+  const source = automatic();
+  const drift = (from, to, where, detail) => {
+    const changed = source.replace(from, to);
+    assert.notEqual(changed, source, detail);
+    throwsExactly("automatic", changed, "automatic CI schema mismatch in " + where + " (" + detail + ")");
+  };
+  const cron = "    - cron: \"" + NIGHTLY_CRON + "\"\n";
+  drift(NIGHTLY_CRON, "17 2 * * *", "workflow field on", "on.schedule[0].cron changed");
+  drift("  schedule:\n" + cron, "", "workflow field on", "on.schedule missing");
+  drift(cron, cron + "    - cron: \"17 13 * * *\"\n", "workflow field on", "on.schedule[1] unexpected");
+  drift("permissions:\n", "defaults:\n  shell: bash\npermissions:\n", "workflow field defaults", "defaults unexpected");
+  const needs = "needs: [" + resultJobs.join(", ") + "]";
+  const needsOf = list => "needs: [" + list.join(", ") + "]";
+  drift(needs, needsOf(["changes", "light", "unit", "build", "system", "gates"]), "job ci-result", "jobs.ci-result.needs[2] changed");
+  drift(needs, needsOf(resultJobs.slice(0, -1)), "job ci-result", "jobs.ci-result.needs[5] missing");
+  drift(needs, needsOf([...resultJobs, "deploy"]), "job ci-result", "jobs.ci-result.needs[6] unexpected");
+  const build = "build=${{ needs.build.result }}";
+  const unit = "unit=${{ needs.unit.result }}";
+  drift(build + " " + unit, unit + " " + build, "job ci-result", "jobs.ci-result.steps[2].run changed");
+  drift(resultCommand, resultCommand + " || true", "job ci-result", "jobs.ci-result.steps[2].run changed");
+  throwsExactly("automatic", source.slice(0, source.indexOf("\njobs:\n") + 1), "automatic CI jobs missing");
+  const light = source.slice(source.indexOf("\n  light:\n"), source.indexOf("\n  build:\n"));
+  drift(light, "", "job light", "jobs.light missing");
+  for (const name of ["deploy", "toString"]) {
+    throwsExactly("automatic", source + "  " + name + ":\n    runs-on: ubuntu-latest\n",
+      "automatic CI schema mismatch in job " + name + " (jobs." + name + " unexpected)");
+  }
+});
+
+test("w14-07: tampered classifier or preflight steps name their job", () => {
+  const source = automatic();
+  for (const [from, to] of [
+    [classifyCommand, classifyCommand + " || true"],
+    ["--head ${{ github.event.pull_request.head.sha }}", "--head ${{ github.event.pull_request.base.sha }}"],
+  ]) {
+    const changed = source.replace(from, to);
+    assert.notEqual(changed, source);
+    throwsExactly("automatic", changed, "automatic CI schema mismatch in job changes (jobs.changes.steps[3].run changed)");
+  }
+  for (const [kind, read, jobs] of [
+    ["automatic", automatic, ["light", "build", "unit", "system", "gates"]],
+    ["optional", optional, ["localnet", "capture", "drift", "mutations"]],
+  ]) {
+    const parts = read().split(historyPreflight);
+    assert.equal(parts.length - 1, jobs.length, kind + " preflight count");
+    for (const [n, job] of jobs.entries()) {
+      // Put something else where the nth job's preflight command was.
+      const at = command => parts.slice(0, n + 1).join(historyPreflight) + command + parts.slice(n + 1).join(historyPreflight);
+      for (const command of ["true", historyPreflight.split(" && ")[0], historyPreflight + " || true"]) {
+        throwsExactly(kind, at(command), kind + " CI schema mismatch in job " + job + " (jobs." + job + ".steps[2].run changed)");
+      }
+    }
+  }
+});
+
+test("w14-07: a refusal never echoes the refused value", () => {
+  const quiet = run => assert.throws(run, error => !error.message.includes("hunter2"));
+  quiet(() => parseWorkflowYaml("a: &k hunter2\n"));
+  quiet(() => parseWorkflowYaml("a: hunter2\na: hunter2\n"));
+  const changed = optional().replace("${{ inputs.program }}", "hunter2");
+  quiet(() => validateWorkflowSchema("optional", changed));
+  throwsExactly("optional", changed, "optional CI schema mismatch in job capture (jobs.capture.steps[7].env.BARK_CAPTURE_PROGRAM changed)");
+});
+
+test("w14-07: result jobs and the result checker cannot drift", () => {
+  const { jobs } = validateWorkflowSchema("automatic", automatic());
+  assert.deepEqual(Object.keys(jobs).filter(name => name !== "ci-result"), [...resultJobs]);
+  assert.deepEqual([...resultJobs], [...RESULT_JOBS]);
+  for (const required of Object.values(REQUIRED_BY_TIER)) {
+    for (const job of required) assert.ok(resultJobs.includes(job), job);
+  }
+  assert.ok(Object.isFrozen(resultJobs));
 });

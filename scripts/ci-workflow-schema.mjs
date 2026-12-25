@@ -1,9 +1,9 @@
 /** Offline, deliberately narrow YAML parser and policy schema for the two CI files.
  *
- * Not a general YAML implementation: reject syntax outside the repository's
- * block-map / block-sequence / scalar / flat-flow-sequence subset. In particular,
- * anchors, aliases, tags, merge keys, multiline scalars, duplicate keys and
- * multiple documents cannot silently change how a workflow is interpreted.
+ * Not a general YAML implementation: accept only the repository's block-map /
+ * block-sequence / scalar / flat-flow-sequence subset, so anchors, aliases, tags,
+ * merge keys, multiline scalars, duplicate keys, extra documents, tabs, invisible
+ * characters and comment-like values cannot pass (the refusal rules are at the end).
  * Validate the actual parsed nesting (not strings in comments or other steps).
  */
 import { isDeepStrictEqual } from "node:util";
@@ -15,13 +15,13 @@ export function parseWorkflowYaml(source) {
   const tokens = [];
   for (const [index, raw] of source.replaceAll("\r\n", "\n").split("\n").entries()) {
     const line = index + 1;
-    if (/[\t\r\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]/u.test(raw)) invalid(line, "unsupported whitespace");
+    const problem = lineProblem(raw);
+    if (problem) invalid(line, problem);
     const text = raw.trimEnd().trimStart();
     if (!text || text.startsWith("#")) continue;
     const indent = raw.match(/^ */u)[0].length;
     if (indent % 2 !== 0 || indent > 40 || /^\s/u.test(raw.slice(indent))) invalid(line, "unsupported indentation");
-    // Expand a compact sequence mapping ("- run: ...") into its logical
-    // sequence item, preserving indentation of subsequent mapping fields.
+    // Split a compact "- key" item in two. Later fields keep their indentation.
     if (text.startsWith("- ") || text === "-") {
       tokens.push({ line, indent, text: "-" });
       if (text.length > 1) tokens.push({ line, indent: indent + 2, text: text.slice(2) });
@@ -46,7 +46,8 @@ export function parseWorkflowYaml(source) {
       if (!allowArray || !/^\[[^\[\]{}'"\r\n]+\]$/u.test(text)) invalid(line, "unsupported flow sequence");
       return text.slice(1, -1).split(",").map(item => scalar(item.trim(), line, false));
     }
-    if (!text || /^[!&*%@`{}|>?,\[\]-]/u.test(text) || /:\s|:$|\s#/u.test(text)) invalid(line, "unsupported plain scalar");
+    const problem = plainProblem(text);
+    if (problem) invalid(line, problem);
     if (text === "true") return true;
     if (text === "false") return false;
     if (text === "null") return null;
@@ -55,8 +56,7 @@ export function parseWorkflowYaml(source) {
       if (!Number.isSafeInteger(value)) invalid(line, "integer outside supported range");
       return value;
     }
-    // Unknown strings are rejected by the exact workflow schema. No implicit
-    // numeric/boolean coercion is accepted in place of a pinned string field.
+    // The exact schema rejects unknown strings; no coercion replaces a pinned string field.
     return text;
   }
   function block(indent) {
@@ -78,9 +78,9 @@ export function parseWorkflowYaml(source) {
     while (tokens[pos]?.indent === indent) {
       const token = tokens[pos++];
       const entry = mapEntry.exec(token.text);
-      if (!entry) invalid(token.line, "invalid mapping item");
+      if (!entry) invalid(token.line, mappingProblem(token.text));
       const [, key, value] = entry;
-      if (["__proto__", "constructor", "prototype"].includes(key) || Object.hasOwn(result, key)) invalid(token.line, "invalid or duplicate mapping key");
+      if (["__proto__", "constructor", "prototype"].includes(key) || Object.hasOwn(result, key)) invalid(token.line, (Object.hasOwn(result, key) ? "duplicate" : "reserved") + " mapping key " + key);
       if (value !== undefined && value !== "") result[key] = scalar(value, token.line);
       else result[key] = tokens[pos]?.indent === indent + 2 ? block(indent + 2) : null;
       if (tokens[pos]?.indent > indent) invalid(tokens[pos].line, "unexpected indentation");
@@ -337,22 +337,89 @@ function expectedOptional() {
  * Parsed mapping order is irrelevant; execution/array order is significant.
  */
 export function validateWorkflowSchema(kind, source) {
-  if (kind !== "automatic" && kind !== "optional") throw new Error("unknown CI workflow kind");
+  if (kind !== "automatic" && kind !== "optional") throw new Error("unknown CI workflow kind: expected \"automatic\" or \"optional\"");
   const actual = parseWorkflowYaml(source);
+  if (actual === null || typeof actual !== "object" || Array.isArray(actual)) throw new Error(kind + " CI schema mismatch: the document is not a mapping");
   const expected = kind === "automatic" ? expectedAutomatic() : expectedOptional();
   // The runner keys its two-tier reading on this exact comment line (ci-07).
-  if (kind === "automatic" && source.replaceAll("\r\n", "\n").split("\n").filter(line => line === TIERS_MARKER).length !== 1) {
-    throw new Error("automatic CI schema mismatch in workflow marker");
+  if (kind === "automatic" && !isDeepStrictEqual(tierDeclarations(source), [TIERS_MARKER])) {
+    throw new Error("automatic CI schema mismatch in workflow marker. Keep exactly one line: " + TIERS_MARKER);
   }
   // Identify the affected top-level field or job without dumping input values.
   for (const key of new Set([...Object.keys(expected), ...Object.keys(actual ?? {})])) {
     if (key !== "jobs" && !isDeepStrictEqual(actual?.[key], expected[key])) {
-      throw new Error(kind + " CI schema mismatch in workflow field " + key);
+      throw new Error(kind + " CI schema mismatch in workflow field " + key + " (" + firstDifference(own(expected, key), own(actual, key), key) + ")");
     }
   }
   if (!actual?.jobs || typeof actual.jobs !== "object" || Array.isArray(actual.jobs)) throw new Error(kind + " CI jobs missing");
   for (const key of new Set([...Object.keys(expected.jobs), ...Object.keys(actual.jobs)])) {
-    if (!isDeepStrictEqual(actual.jobs[key], expected.jobs[key])) throw new Error(kind + " CI schema mismatch in job " + key);
+    if (!isDeepStrictEqual(actual.jobs[key], expected.jobs[key])) {
+      throw new Error(kind + " CI schema mismatch in job " + key + " (" + firstDifference(own(expected.jobs, key), own(actual.jobs, key), "jobs." + key) + ")");
+    }
   }
   return actual;
+}
+
+/** Every line that declares a tier version. Only TIERS_MARKER may, and once. */
+function tierDeclarations(source) {
+  return source.replaceAll("\r\n", "\n").split("\n").filter(line => /^ *# *bark-ci-tiers\b/u.test(line));
+}
+
+/** Why a raw line is refused before tokenising, or null. Comment lines are
+ * checked too, because a hidden or reordering character there misleads review. */
+function lineProblem(raw) {
+  if (raw.includes("\t")) return "tab characters are not allowed";
+  const hidden = /(?! )[\p{Cc}\p{Cf}\p{Cs}\p{Zs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\p{Noncharacter_Code_Point}\ufffd]/u.exec(raw);
+  if (hidden) return "unsupported whitespace or invisible character U+" + hidden[0].codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+  if (/^(?:---|\.\.\.)(?: |$)/u.test(raw)) return "multiple documents (--- and ... markers) are not supported";
+  if (/^ *- {2,}[^ ]/u.test(raw)) return "only one space may follow a sequence dash";
+  return null;
+}
+
+/** The refused YAML construct that unquoted text opens with, or null. */
+function constructProblem(text) {
+  if (/^<< *:/u.test(text)) return "merge keys (<<) are not supported";
+  const reasons = {
+    "&": "anchors (&) are not supported",
+    "*": "aliases (*) are not supported",
+    "!": "tags (! and !!) are not supported",
+    "#": "a value cannot start with # (YAML reads a comment there)",
+    "|": "block scalars (| and >) are not supported",
+    ">": "block scalars (| and >) are not supported",
+    "{": "flow mappings are not supported",
+    "%": "directives (%) are not supported",
+    "?": "complex mapping keys (?) are not supported",
+  };
+  return Object.hasOwn(reasons, text.charAt(0)) ? reasons[text.charAt(0)] : null;
+}
+
+/** Why an unquoted scalar is refused, or null. */
+function plainProblem(text) {
+  return constructProblem(text) ??
+    (!text || /^[@`}\[\],-]/u.test(text) || /:\s|:$|\s#/u.test(text) ? "unsupported plain scalar" : null);
+}
+
+/** Why a line at mapping indentation is not a `key:` entry. */
+function mappingProblem(text) {
+  if (text === "-") return "a sequence must be indented under its key";
+  return constructProblem(text) ?? "invalid mapping item";
+}
+
+/** An own property only, so an input key such as `toString` stays "unexpected". */
+function own(node, key) {
+  return Object.hasOwn(node, key) ? node[key] : undefined;
+}
+
+/** Where `actual` first departs from `expected`: a key path and what happened
+ * there. Only key names and array indexes appear, never a parsed value. */
+function firstDifference(expected, actual, path) {
+  if (expected === undefined) return path + " unexpected";
+  if (actual === undefined) return path + " missing";
+  const isNode = value => value !== null && typeof value === "object";
+  if (isNode(expected) && isNode(actual) && Array.isArray(expected) === Array.isArray(actual)) {
+    const keys = [...Object.keys(expected), ...Object.keys(actual).filter(name => !Object.hasOwn(expected, name))];
+    const key = keys.find(name => !isDeepStrictEqual(own(actual, name), own(expected, name)));
+    if (key !== undefined) return firstDifference(own(expected, key), own(actual, key), path + (Array.isArray(expected) ? "[" + key + "]" : "." + key));
+  }
+  return path + " changed";
 }
