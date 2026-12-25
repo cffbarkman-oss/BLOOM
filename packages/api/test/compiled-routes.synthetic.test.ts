@@ -11,18 +11,24 @@ function segments(path: string): string[] {
   return path.split("/").filter((s) => s.length > 0);
 }
 
+/** The declared templates, split once. The oracle still reads, filters and sorts every row for every request. */
+const TEMPLATES = new Map(ROUTES.map(({ path }) => {
+  const parts = segments(path);
+  return [path, { parts, literals: parts.filter((part) => !part.startsWith(":")).length }];
+}));
+
 function staticSegments(path: string): number {
-  return segments(path).filter((part) => !part.startsWith(":")).length;
+  return TEMPLATES.get(path)!.literals;
 }
 
-/** The matcher from before the table was compiled, copied unchanged. It is the oracle here. */
+/** The matcher from before the table was compiled, with each template split once. It is the oracle here. */
 function originalMatchRoute(method: Method, path: string): RouteMatch | null {
   const request = segments(path);
   const candidates = ROUTES.filter((route) => route.method === method).sort(
     (a, b) => staticSegments(b.path) - staticSegments(a.path),
   );
   for (const route of candidates) {
-    const pattern = segments(route.path);
+    const pattern = TEMPLATES.get(route.path)!.parts;
     if (pattern.length !== request.length) continue;
     const params: Record<string, string> = {};
     let matched = true;
