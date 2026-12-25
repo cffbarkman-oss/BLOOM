@@ -264,6 +264,17 @@ if (snapshot) {
     { name: "lag synthetic summary", args: ["lag", "--summary", lag], code: 0 },
   );
 }
+// `--only=<case name with dashes>` runs one case, for scripts/selftest.mjs. An unknown or repeated name
+// exits 0 with a notice: a selftest mutation needs a failure from the case itself, not from a typo here.
+const only = process.argv.slice(2).find(arg => arg.startsWith("--only="))?.slice("--only=".length);
+if (only !== undefined) {
+  const selected = cases.filter(testCase => testCase.name.replace(/[^A-Za-z0-9]+/g, "-") === only);
+  if (selected.length !== 1) {
+    console.log("cli check: --only matches " + selected.length + " cases, expected 1");
+    process.exit(0);
+  }
+  cases.splice(0, cases.length, ...selected);
+}
 const snapshots = [];
 const failures = [];
 for (const testCase of cases) {
