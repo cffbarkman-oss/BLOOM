@@ -719,6 +719,7 @@ test("ci-07: a workflow that drops a gate, a Node version or a tier condition, o
     rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request' || contains", "github.head_ref == '" + OLD_TRUNK + "' || contains"), "old trunk head instead of push and dispatch");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "1"'), "every run a trunk run");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "0"'), "no run a trunk run");
+    rejectChanged("automatic", source, source.replace(/^ {2}GIT_HTTP_LOW_SPEED_TIME: .*$/m, '  GIT_HTTP_LOW_SPEED_TIME: "0"'), "no stall guard on checkouts");
   });
 });
 /** The source without one whole `- run:` step (its line and every more-indented line). */
