@@ -46,6 +46,12 @@ export interface TradeObservationSummary {
   sources: string[];
 }
 
+/** A mint-local reader's running result over trades that are only ever added. It receives the
+ * store's own rows: it may keep references to them, and must not change or hand out any of them. */
+export interface TradeFold {
+  add(trades: readonly EventEnvelope[]): void;
+}
+
 export interface EventStoreTelemetry {
   logger?: Logger;
   metrics?: ObservabilityMetrics;
@@ -112,6 +118,8 @@ function decode(value: unknown): EventEnvelope {
 // whole journal, but need only a fixed read buffer and the longest individual row.
 const MAX_REFRESH_BYTES = 16 * 1024 * 1024;
 const REPLAY_CHUNK_BYTES = 1024 * 1024;
+// Anonymous readers choose the mint, so the number of retained per-mint results is fixed.
+const MAX_TRADE_FOLDS = 256;
 type FileStamp = BigIntStats | null;
 
 function fileStamp(path: string): FileStamp {
@@ -141,6 +149,8 @@ function eventView() {
     tradesByMint: new Map<string, EventEnvelope[]>(),
     // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
     observationSummaries: undefined as TradeObservationSummary[] | undefined,
+    // Running results of this view's mint buckets; `seen` rows of the bucket are in the fold.
+    tradeFolds: new Map<string, { create: (mint: string) => TradeFold; fold: TradeFold; seen: number }>(),
     malformedRows: 0,
     malformedExtent: false,
     problemSlots: new Set<number>(),
@@ -399,6 +409,9 @@ export class FileEventStore {
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
     const nextMint = previous.kind === "trade" ? previous.mint : undefined;
+    // A fold cannot take back the old observation, so the next read of its mint starts a new one.
+    // A mint that only gains the row needs nothing: index() appends it below.
+    if (previousMint !== undefined) view.tradeFolds.delete(previousMint);
     if (previousMint !== nextMint) {
       const bucket = previousMint === undefined ? undefined : view.tradesByMint.get(previousMint);
       if (bucket !== undefined) {
@@ -733,6 +746,28 @@ export class FileEventStore {
   tradeSnapshotFor(mint: string): EventEnvelope[] {
     this.refresh();
     return structuredClone(this.view.tradesByMint.get(mint) ?? []);
+  }
+
+  /** One mint's trades in index order, as tradeSnapshotFor, reduced by a fold that is kept for the
+   * current view: a later read adds only the rows appended since. Replacing a row in place or the
+   * whole view (recovery) starts a new fold; a rejected refresh reads the retained rows. Only the
+   * most recently read mints keep theirs, and a mint without trades never does.
+   * `create` identifies the reader: pass the same function each time. */
+  tradeFoldFor<F extends TradeFold>(mint: string, create: (mint: string) => F): F {
+    this.refresh();
+    const rows = this.view.tradesByMint.get(mint);
+    if (rows === undefined) return create(mint);
+    const folds = this.view.tradeFolds;
+    let entry = folds.get(mint);
+    if (entry === undefined || entry.create !== create) entry = { create, fold: create(mint), seen: 0 };
+    folds.delete(mint); // back in as the most recent, and only once add() has succeeded
+    if (entry.seen < rows.length) {
+      entry.fold.add(entry.seen === 0 ? rows : rows.slice(entry.seen));
+      entry.seen = rows.length;
+    }
+    folds.set(mint, entry);
+    if (folds.size > MAX_TRADE_FOLDS) folds.delete(folds.keys().next().value!);
+    return entry.fold as F;
   }
 
   /** Detached discovery facts from one observed journal view. Build once on first read
