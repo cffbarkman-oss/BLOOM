@@ -8,7 +8,7 @@ import test, { describe } from "node:test";
 import ts from "typescript";
 import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths,
   parseRegister, fragmentPaths, gitHistory, main } from "./check-protected.mjs";
-import { writeSelfRow, itemFromBranch, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
+import { writeSelfRow, itemFromBranch, readGitFile, registerFilesAt, resolveSelfRow, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { indexRows, formatMergedView } from "./protected-changes-index.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
@@ -1655,4 +1655,39 @@ describe("check-protected.mjs on synthetic repositories", { concurrency: true },
     visit(source);
     assert.deepEqual(unawaited, []);
   });
+});
+
+test("self row lookups remember only answers that cannot change: never HEAD, never a failure", t => {
+  const repo = createSyntheticRepo(t);
+  const path = "docs/synthetic-register.md";
+  const write = source => {
+    mkdirSync(dirname(join(repo.root, path)), { recursive: true });
+    writeFileSync(join(repo.root, path), source);
+  };
+  const lookup = () => resolveSelfRow(repo.root, path, markdown => markdown.includes("| synthetic row |"));
+  write("before\n");
+  repo.commit("register without the row");
+  assert.equal(lookup().commit, null);
+  assert.equal(readGitFile(repo.root, "HEAD", path).toString("utf8"), "before\n");
+
+  // HEAD moves: the same calls in the same process must read the new commit.
+  write("| synthetic row |\n");
+  const added = repo.commit("add the row");
+  assert.equal(lookup().commit, added);
+  assert.equal(readGitFile(repo.root, "HEAD", path).toString("utf8"), "| synthetic row |\n");
+  write("after\n");
+  const removed = repo.commit("remove the row");
+  assert.equal(lookup().commit, null);
+
+  // A commit this repository does not have yet fails, and is read normally once it arrives.
+  const other = createSyntheticRepo(t);
+  mkdirSync(dirname(join(other.root, path)), { recursive: true });
+  writeFileSync(join(other.root, path), "from elsewhere\n");
+  const foreign = other.commit("a commit from another repository");
+  assert.throws(() => readGitFile(repo.root, foreign, path), /cannot read local register history/);
+  repo.git("fetch", "--quiet", other.root, foreign);
+  assert.equal(readGitFile(repo.root, foreign, path).toString("utf8"), "from elsewhere\n");
+  // The answers already remembered for full ids are still right.
+  assert.equal(readGitFile(repo.root, added, path).toString("utf8"), "| synthetic row |\n");
+  assert.equal(readGitFile(repo.root, removed, path).toString("utf8"), "after\n");
 });
