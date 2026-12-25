@@ -149,8 +149,9 @@ be acknowledged or healed. Writer recovery still rereads and hashes the
 whole journal, but parses it again only if the size or SHA-256 differs from
 the last completed replay, or if rows were indexed since then. The existing 16 MiB running-reader refresh
 limit is unchanged. A recovery may stage a second retained index before
-publication; sidecar aggregation and retained views remain dependent on
-cardinality.
+publication, and keeps it between attempts while the newline that isolates a
+torn tail cannot be written; sidecar aggregation and retained views remain
+dependent on cardinality.
 
 Initial advisory resource budgets (per worker and measurement):
 

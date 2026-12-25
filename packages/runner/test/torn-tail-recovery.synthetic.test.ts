@@ -184,11 +184,16 @@ test("a full disk that keeps part of a batch replays once, then waits for space 
     assert.ok(pair.bytes().equals(partial));
     // Still full: nothing more fits, not even the newline that isolates the tail.
     fault.next = { bytes: 0, code: "ENOSPC" };
+    // Rows staged by a recovery become visible only once the newline is on disk. The control has the
+    // same code, so check against a fixed count. A partial write that ends in a newline needs none.
+    const visible = written === boundary ? 3 : written === content.length ? 4 : 2;
     pair.append(batch, label + ", retry 1");
     assert.ok(pair.parsed >= 2, "new bytes are always parsed");
+    assert.equal(pair.subject.size(), visible, label + ": visible after retry 1");
     for (const retry of [2, 3]) {
       pair.append(batch, label + ", retry " + retry);
       assert.equal(pair.parsed, 0, "the same bytes are not parsed twice");
+      assert.equal(pair.subject.size(), visible, label + ": visible after retry " + retry);
     }
     assert.ok(pair.bytes().equals(partial));
     delete fault.next;
@@ -367,4 +372,29 @@ test("replay digest: exact bytes only, dropped by an accepted append", t => {
   assert.equal(inner.replayed!.view, inner.view, "no second view is held");
   store.append([row(2)]);
   assert.equal(inner.replayed, undefined);
+});
+
+test("a remembered replay is released when a refresh or a new replay replaces its view", t => {
+  const file = join(directory(t), "subject.jsonl");
+  const last = line(row(2));
+  const open = () => {
+    writeFileSync(file, line(row(1)) + last.slice(0, 60));
+    const store = new FileEventStore(file, { logger: { log() {} } as never });
+    return { store, inner: store as unknown as { replayed: unknown; readReplay(before: unknown): unknown } };
+  };
+  // A process that only reads never appends, so the refresh itself must let the old view go.
+  const reader = open();
+  assert.notEqual(reader.inner.replayed, undefined);
+  appendFileSync(file, last.slice(60));
+  assert.equal(reader.store.size(), 2, "the read rebuilt the view");
+  assert.equal(reader.inner.replayed, undefined, "refresh keeps no old view");
+  // Recovery of changed bytes: the old replay must be gone before the new one is built.
+  const writer = open();
+  appendFileSync(file, "x");
+  const readReplay = writer.inner.readReplay;
+  const held: unknown[] = [];
+  writer.inner.readReplay = before => { held.push(writer.inner.replayed); return readReplay.call(writer.store, before); };
+  writer.store.append([row(3)]);
+  assert.deepEqual(held, [undefined], "one parse, with no old replay beside it");
+  assert.equal(writer.inner.replayed, undefined, "nothing is kept once the append is accepted");
 });
