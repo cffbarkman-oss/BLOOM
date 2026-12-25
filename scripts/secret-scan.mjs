@@ -197,6 +197,56 @@ a018dc43bdd0f6d6a7edaa93d259cde4 f38c7737451b382aa6db8c2545d7fc9a fbd541d5dcda66
 const bloomExact = new Set(BLOOM_EXACT);
 const historyExact = new Set(HISTORY_EXACT);
 
+// Probes (tcw-script-gates). Each probe is a condition that every match, finding and waiver of
+// its loop in scanText already requires, so input that fails it is skipped with no change to the
+// findings, the waivers or their order; only the cost of running the patterns where they cannot
+// match goes away. selftests: scripts/security-scan.synthetic.test.mjs.
+//
+// A file probe reads the file's NFKC lines joined by "\n". None of the per-line patterns it
+// stands for has a ^ or $ anchor or can match "\n", and their look-arounds and \b treat "\n" as
+// they treat a line edge, so a match on a line is also a match in the joined text.
+// A run probe counts consecutive characters of a pattern's class. No character outside ASCII is
+// in these classes, also with the iu flags (checked over every code point).
+const asciiClass = (pattern) => Uint8Array.from({ length: 128 }, (_, code) => (pattern.test(String.fromCharCode(code)) ? 1 : 0));
+const base58Class = asciiClass(/^[1-9A-HJ-NP-Za-km-z]$/u);
+const hexClass = asciiClass(/^[0-9a-f]$/iu);
+function hasRun(text, members, length) {
+  let run = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 128 && members[code] === 1) {
+      if (++run >= length) return true;
+    } else run = 0;
+  }
+  return false;
+}
+// A shape's line probe is a non-global copy of its own pattern (test() matches exactly when
+// matchAll() yields a first match), behind what the pattern needs: 64 base58 characters in a row
+// (base58), the literal "-----" of "-----BEGIN" (pem). The file probe is that run, that literal,
+// or the same non-global copy on the joined lines (api-prefix).
+const shapeProbes = shapes.map(([kind, pattern]) => {
+  const once = new RegExp(pattern.source, pattern.flags.replace("g", ""));
+  if (kind === "base58") return { file: (joined) => hasRun(joined, base58Class, 64), line: (line) => line.length >= 64 && once.test(line) };
+  if (kind === "pem") return { file: (joined) => joined.includes("-----"), line: (line) => line.includes("-----") && once.test(line) };
+  return { file: (joined) => once.test(joined), line: (line) => once.test(line) };
+});
+// The assignment loop reports only when base58Name (key, secret, seed) or credentialName matches
+// the name, which is part of the line. Every credentialName ending holds one of these words
+// (pass-word, seed phrase, private key, client secret, access token, authorization, ...), and the
+// camelCase underscore is only put in front of an upper-case letter that follows a lower-case
+// letter or digit, so it never splits one of them. Same flags as those two patterns.
+const assignmentWords = /key|secret|seed|pass|mnemonic|token|authorization/iu;
+// A credential URL needs "://" (urlShape) and a user-info "@" or a query "=" (credentialQuery).
+const mayHoldCredentialUrl = (line) => line.includes("://") && (line.includes("@") || line.includes("="));
+// A seed-words candidate must match wordRun: 12 to 24 words of letters and marks, so at least 35
+// code units with nothing but letters, marks and whitespace. Each candidate is the trimmed line,
+// the value of a mnemonic or seed phrase assignment, or the text between two quotes.
+const wordRunMinLength = 35;
+const wordyQuote = /["'`][\p{L}\p{M}\s]{35}/u;
+const mnemonicWord = /mnemonic|seed/iu;
+// hexKey needs a key-like word (each of its names holds key, secret or seed) and 64 hex digits.
+const hexKeyWords = /key|secret|seed/iu;
+
 export function scanText(path, text, owned = false, tally = new Map()) {
   const findings = [];
   const waive = (rule) => Boolean(tally.set(rule, (tally.get(rule) ?? 0) + 1));
@@ -214,10 +264,17 @@ export function scanText(path, text, owned = false, tally = new Map()) {
       }
     }
   }
+  const normalizedLines = lines.map((line) => line.normalize("NFKC"));
+  const joined = normalizedLines.join("\n");
+  const fileShapes = shapeProbes.map((probe) => probe.file(joined));
+  const fileAssignment = assignmentWords.test(joined);
+  const fileUrl = mayHoldCredentialUrl(joined);
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
-    const normalized = line.normalize("NFKC");
-    for (const [kind, pattern, useSupport] of shapes) {
+    const normalized = normalizedLines[index];
+    for (let shape = 0; shape < shapes.length; shape++) {
+      if (!fileShapes[shape] || !shapeProbes[shape].line(normalized)) continue;
+      const [kind, pattern, useSupport] = shapes[shape];
       for (const match of normalized.matchAll(pattern)) {
         const candidate = match[0];
         // A validated SHA-256 fingerprint field is metadata, not a base58 key.
@@ -233,7 +290,7 @@ export function scanText(path, text, owned = false, tally = new Map()) {
         if (!useSupport || detectSecret(candidate)) report(kind, index + 1, line);
       }
     }
-    for (const match of normalized.matchAll(assignment)) {
+    if (fileAssignment && assignmentWords.test(normalized)) for (const match of normalized.matchAll(assignment)) {
       const name = match[2];
       // `x = load_key(...)` or `x = secrets[name]`: the unquoted value stops
       // at the opener, and a callee or indexed name is not a literal.
@@ -244,7 +301,7 @@ export function scanText(path, text, owned = false, tally = new Map()) {
         report("credential-assignment", index + 1, line);
       }
     }
-    for (const match of normalized.matchAll(urlShape)) {
+    if (fileUrl && mayHoldCredentialUrl(normalized)) for (const match of normalized.matchAll(urlShape)) {
       const candidate = match[0];
       const user = userinfo.exec(candidate);
       const values = [
@@ -255,6 +312,8 @@ export function scanText(path, text, owned = false, tally = new Map()) {
         report("credential-url", index + 1, line);
       }
     }
+    if (normalized.length < wordRunMinLength || !(wordyQuote.test(normalized) || mnemonicWord.test(normalized) ||
+        wordRun.test(normalized.trim()))) continue;
     const mnemonicAssignment = /(?:^|[^\p{L}\p{N}])(?:mnemonic|seed[\s_-]*phrase)\s*[:=]\s*(.+)$/iu.exec(normalized);
     const candidates = [normalized.trim(), ...(mnemonicAssignment ? [mnemonicAssignment[1].trim()] : []), ...Array.from(normalized.matchAll(/"([^"]+)"|'([^']+)'|`([^`]+)`/gu), (match) => match[1] ?? match[2] ?? match[3])];
     for (const candidate of candidates) {
@@ -264,25 +323,25 @@ export function scanText(path, text, owned = false, tally = new Map()) {
       }
     }
   }
+  const normalizedText = text.normalize("NFKC");
   // Also detect bare word runs in multiline backtick/quoted text.
-  for (const match of text.normalize("NFKC").matchAll(/"([^"]+)"|'([^']+)'|`([^`]+)`/gu)) {
+  if (wordyQuote.test(normalizedText)) for (const match of normalizedText.matchAll(/"([^"]+)"|'([^']+)'|`([^`]+)`/gu)) {
     const candidate = match[1] ?? match[2] ?? match[3];
     if (!candidate.includes("\n") || !wordRun.test(candidate) ||
         !mnemonicCounts.has(candidate.split(/\s+/u).length) || !detectSecret(candidate)) continue;
     const offset = match.index;
-    const line = text.normalize("NFKC").slice(0, offset).split("\n").length;
+    const line = normalizedText.slice(0, offset).split("\n").length;
     if (owned && proseRun(candidate)) waive("CG-S3");
     else report("seed-words", line, match[0]);
   }
   // Key material shapes that span lines or need an assignment context. Only
   // the line number and a digest are kept; the value itself is never shown.
-  const normalizedText = text.normalize("NFKC");
   for (const match of normalizedText.matchAll(byteArray)) {
     const length = (match[0].match(/\d+/g) ?? []).length;
     if (length === 32 && !seedArrayContext(normalizedText, match)) continue;
     report("byte-array", normalizedText.slice(0, match.index).split("\n").length, match[0]);
   }
-  for (const match of normalizedText.matchAll(hexKey)) {
+  if (hexKeyWords.test(normalizedText) && hasRun(normalizedText, hexClass, 64)) for (const match of normalizedText.matchAll(hexKey)) {
     report("hex-key", normalizedText.slice(0, match.index).split("\n").length, match[0]);
   }
   return findings;
