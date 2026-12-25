@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -28,15 +28,18 @@ const modes = [
 describe("offline tool tree hygiene", { concurrency: false }, () => {
   let scratch: string | undefined;
   let checkout: string;
+  let index: string;
 
   function status(): string {
     // No clone/check-out/index-refresh writes to Git metadata, even on a normal
-    // writable developer machine. Compare a materialized HEAD to the original
-    // read-only index; do not copy any uncommitted tracked or untracked source.
+    // writable developer machine. Compare a materialized HEAD to a private copy of
+    // the index, refreshed once in `before`. Git then re-reads only files whose stat
+    // data changed, instead of hashing the whole tree at every call. Do not copy any
+    // uncommitted tracked or untracked source.
     return execFileSync("git", [
       "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
       "status", "--porcelain=v1", "-z", "--untracked-files=all",
-    ], { cwd: checkout, encoding: "utf8" });
+    ], { cwd: checkout, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: index } });
   }
 
   before(async () => {
@@ -45,6 +48,13 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     mkdirSync(checkout);
     // Stream HEAD without a fixed buffer (see extractHead below).
     await extractHead(root, checkout);
+
+    // Record this checkout's stat data in the private index. Only the copy is written.
+    index = join(scratch, "index");
+    copyFileSync(join(gitDir, "index"), index);
+    execFileSync("git", ["--git-dir=" + gitDir, "--work-tree=" + checkout, "update-index", "-q", "--refresh"], {
+      cwd: checkout, env: { ...process.env, GIT_INDEX_FILE: index },
+    });
 
     // Copy ignored compiler outputs, including the current versions of the
     // test harnesses. Workspace links point only into the disposable checkout.
@@ -70,7 +80,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
   it("preflight reports clean and dirty copies without changing either", () => {
     const preflight = () => spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
       cwd: checkout,
-      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout },
+      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout, GIT_INDEX_FILE: index },
       encoding: "utf8",
     });
     const clean = preflight();
