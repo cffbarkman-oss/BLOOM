@@ -544,7 +544,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (80)
+## Environment variable names (81)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -562,14 +562,14 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:614` |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:611`, `scripts/gate-mutations.mjs:106` |
 | `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:771`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:105` |
-| `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
+| `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:56`, `packages/harness/test/seed.test.ts:57`, `scripts/seed.mjs:114` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994` |
 | `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs:993` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:170` |
 | `BARK_DRIFT_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:396` |
 | `BARK_DRIFT_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:392` |
 | `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs:170` |
-| `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:40`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:28`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:98` |
+| `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:40`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:54`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:104` |
 | `BARK_FLAKY` | `scripts/flaky.mjs:334`, `scripts/flaky.synthetic.test.mjs:29`, `scripts/flaky.synthetic.test.mjs:30` |
 | `BARK_FRONTIER_F01` | `packages/frontier-gates/src/flags.ts:7` |
 | `BARK_FRONTIER_F02` | `packages/frontier-gates/src/flags.ts:8` |
@@ -622,12 +622,13 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_REF` | `scripts/counts.mjs:77` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
 | `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585` |
+| `GIT_INDEX_FILE` | `packages/eval/test/tree-hygiene.synthetic.test.ts:36` |
 | `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585` |
 | `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:14` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:187` |
-| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:27`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:121`, `packages/eval/test/tree-hygiene.synthetic.test.ts:86`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:27`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:75` |
 | `TEMP` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMP` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
@@ -1540,6 +1541,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `JSON.stringify`, `URL` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `JSON.parse` |
+| [scripts/package-sections.mjs](../../scripts/package-sections.mjs) | `parseExports` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `BigInt`, `JSON.parse`, `JSON.stringify`, `URL`, `text`, `validateBudgets`, `validateMachine`, `validateReport` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseIdlAccount`, `parseProgram`, `parseProgramData`, `parseUnambiguousJson`, `validatePin` |

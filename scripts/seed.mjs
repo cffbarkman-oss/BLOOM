@@ -6,6 +6,7 @@ import {
   readdirSync, realpathSync, renameSync, unlinkSync, writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { HARNESS_RESULT_LABEL, loadHarnessConfig, parseHarnessConfig, buildDataset, serializeDataset as serialize } from "@bark/harness";
 
 const filename = "dataset.synthetic.json";
@@ -93,26 +94,44 @@ function writeDataset(directory, payload) {
   }
 }
 
-try {
-  // Production refusal precedes even looking at config or target files.
-  if ((process.env.BARK_ENV ?? "").trim().toLowerCase() === "production") {
-    throw new Error("Refusing to seed in production (BARK_ENV)");
+/**
+ * Runs the exporter with explicit arguments, environment and output streams and returns its exit
+ * code. The binary below calls it with the process's own; in-process tests call it directly.
+ */
+export function runSeed({ argv = process.argv.slice(2), env = process.env, stdout = process.stdout, stderr = process.stderr } = {}) {
+  try {
+    // Production refusal precedes even looking at config or target files.
+    if ((env.BARK_ENV ?? "").trim().toLowerCase() === "production") {
+      throw new Error("Refusing to seed in production (BARK_ENV)");
+    }
+    const args = argv;
+    if (args.length && (args.length !== 2 || args[0] !== "--config" || !args[1])) {
+      throw new Error("Usage: node scripts/seed.mjs [--config path]");
+    }
+    const config = loadHarnessConfig(args[1]);
+    const dataset = buildDataset(config);
+    const payload = serialize(dataset);
+    writeDataset(targetDirectory(env.BARK_DATA_DIR), payload);
+    stdout.write(HARNESS_RESULT_LABEL + "\n");
+    stdout.write(filename + ": " + dataset.projects.length + " projects; " + dataset.holders.length +
+      " holders; " + dataset.trades.length + " trades; " + dataset.announcements.length +
+      " announcements; " + dataset.supportCases.length + " support case; " + dataset.evidenceBundles.length + " token evidence bundles; " + dataset.creatorEvidenceBundles.length +
+      " creator evidence bundles; " + dataset.ledgerRecords.length + " supplied ledger records\n");
+    stdout.write("sha256: " + createHash("sha256").update(payload).digest("hex") + "\n");
+    return 0;
+  } catch (error) {
+    stderr.write("Synthetic seed refused: " + (error instanceof Error ? error.message : "unknown failure") + "\n");
+    return 1;
   }
-  const args = process.argv.slice(2);
-  if (args.length && (args.length !== 2 || args[0] !== "--config" || !args[1])) {
-    throw new Error("Usage: node scripts/seed.mjs [--config path]");
-  }
-  const config = loadHarnessConfig(args[1]);
-  const dataset = buildDataset(config);
-  const payload = serialize(dataset);
-  writeDataset(targetDirectory(process.env.BARK_DATA_DIR), payload);
-  console.log(HARNESS_RESULT_LABEL);
-  console.log(filename + ": " + dataset.projects.length + " projects; " + dataset.holders.length +
-    " holders; " + dataset.trades.length + " trades; " + dataset.announcements.length +
-    " announcements; " + dataset.supportCases.length + " support case; " + dataset.evidenceBundles.length + " token evidence bundles; " + dataset.creatorEvidenceBundles.length +
-    " creator evidence bundles; " + dataset.ledgerRecords.length + " supplied ledger records");
-  console.log("sha256: " + createHash("sha256").update(payload).digest("hex"));
-} catch (error) {
-  console.error("Synthetic seed refused: " + (error instanceof Error ? error.message : "unknown failure"));
-  process.exitCode = 1;
 }
+
+// Run as the binary unless imported. Compare real paths, so a linked checkout or temp folder still runs it.
+function invokedDirectly() {
+  if (process.argv[1] === undefined) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+if (invokedDirectly()) process.exitCode = runSeed();

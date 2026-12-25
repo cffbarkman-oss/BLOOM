@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -28,15 +28,23 @@ const modes = [
 describe("offline tool tree hygiene", { concurrency: false }, () => {
   let scratch: string | undefined;
   let checkout: string;
+  let index: string;
+
+  function git(args: readonly string[]): string {
+    return execFileSync("git", [
+      "--no-optional-locks", "-c", "core.splitIndex=false", "--git-dir=" + gitDir, "--work-tree=" + checkout, ...args,
+    ], { cwd: checkout, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: index } });
+  }
 
   function status(): string {
     // No clone/check-out/index-refresh writes to Git metadata, even on a normal
-    // writable developer machine. Compare a materialized HEAD to the original
-    // read-only index; do not copy any uncommitted tracked or untracked source.
-    return execFileSync("git", [
-      "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
-      "status", "--porcelain=v1", "-z", "--untracked-files=all",
-    ], { cwd: checkout, encoding: "utf8" });
+    // writable developer machine. Compare a materialized HEAD to a byte copy of
+    // the original index kept in the scratch folder; do not copy any uncommitted
+    // tracked or untracked source. The copy's entries are the original's; only
+    // its stat cache is refreshed once in before(), so each status reads file
+    // metadata instead of re-hashing the whole tree (Git still re-reads any file
+    // whose size, times or inode changed, and any file racily newer than the copy).
+    return git(["status", "--porcelain=v1", "-z", "--untracked-files=all"]);
   }
 
   before(async () => {
@@ -60,6 +68,10 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       mkdirSync(modules, { recursive: true });
       symlinkSync(relative(modules, dir), join(modules, packageName.slice("@bark/".length)), "dir");
     }
+    index = join(scratch, "index");
+    copyFileSync(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-path", "index"], { cwd: root, encoding: "utf8" }).trim(), index);
+    // Writes only the scratch copy: refreshes stat data of entries whose content matches, changes no entry.
+    git(["update-index", "-q", "--refresh"]);
     assert.equal(status(), "", "isolated checkout must start clean");
   });
 
@@ -70,7 +82,8 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
   it("preflight reports clean and dirty copies without changing either", () => {
     const preflight = () => spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
       cwd: checkout,
-      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout },
+      // The same scratch index copy as status(), so preflight's git status also reads stat data only.
+      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout, GIT_INDEX_FILE: index },
       encoding: "utf8",
     });
     const clean = preflight();
