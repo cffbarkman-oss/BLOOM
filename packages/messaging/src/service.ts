@@ -13,7 +13,7 @@ import { detectSecret } from "@bark/support";
 import { requireRoomCompliance, type Eligibility } from "./gates.js";
 import type {
   Conversation, Membership, Message, MessageEvent, MessageModerationPort, MessageRequest, MessageScope,
-  MessageTarget, MessagingOptions, MessagingPageOptions, MessagingRecord, RequestState, Room, RoomInput,
+  MessageTarget, MessagingOptions, MessagingPageOptions, MessagingRecord, Relationship, RequestState, Room, RoomInput,
 } from "./types.js";
 
 export class MessagingDenied extends Error {
@@ -129,6 +129,7 @@ interface State {
   readonly abuseHolds: Map<string, string>;
   readonly abuseAppeals: Map<string, AppealRecord>;
   readonly throttleUntil: Map<string, number>;
+  readonly recordIds: Set<string>;
   abuseConfigured: boolean;
   lastAt: number;
 }
@@ -211,20 +212,24 @@ function requestDecision(prior: MessageRequest, by: string, decision: Exclude<Re
   return prior.state === "pending" && by === prior.recipientId && (decision === "accepted" || decision === "declined");
 }
 
-/** Validate every historical transition, including superseded content. External
- * grants/evidence are checked at live access; replay is not proof that they
- * were authentic in the past. No raw journal returned to participants. */
-function replay(records: readonly MessagingRecord[]): State {
-  const s: State = {
+function emptyState(): State {
+  return {
     rooms: new Map(), memberships: new Map(), conversations: new Map(), pairConversations: new Map(),
     requests: new Map(), pairRequests: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [],
-    abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), abuseConfigured: false, lastAt: 0,
+    abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), recordIds: new Set(), abuseConfigured: false, lastAt: 0,
   };
-  const ids = new Set<string>();
+}
+
+/** Validate every historical transition, including superseded content. External
+ * grants/evidence are checked at live access; replay is not proof that they
+ * were authentic in the past. No raw journal returned to participants.
+ * `s` is extended in place with the same checks when given; after a throw it
+ * is partly updated and must be discarded. */
+function replay(records: readonly MessagingRecord[], s: State = emptyState()): State {
   for (const r of records) {
     id(r.id); time(r.at);
-    if (r.at < s.lastAt || ids.has(r.id)) invalid();
-    ids.add(r.id); s.lastAt = r.at;
+    if (r.at < s.lastAt || s.recordIds.has(r.id)) invalid();
+    s.recordIds.add(r.id); s.lastAt = r.at;
     const base = ["id", "at", "kind"];
     if (r.kind !== "expired") { id(r.actorId); base.push("actorId"); }
     switch (r.kind) {
@@ -421,10 +426,11 @@ export class MessagingService {
     options: MessagingOptions) {
     for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"] as const) positive(options[k]);
     if (options.requestMax >= options.accountMax || typeof options.relationship !== "function" ||
-        typeof options.eligibility !== "function" || (options.moderationSnapshot !== undefined && options.moderation === undefined)) invalid();
+        typeof options.eligibility !== "function" || (options.moderationSnapshot !== undefined && options.moderation === undefined) ||
+        (options.relationshipSnapshot !== undefined && options.moderation !== undefined && options.moderationSnapshot === undefined)) invalid();
     validateAllowedHosts(options.allowedHosts ?? []);
     this.hosts = Object.freeze([...(options.allowedHosts ?? [])]);
-    for (const hook of [options.accountCreatedAt, options.moderation, options.moderationSnapshot]) if (hook !== undefined && typeof hook !== "function") invalid();
+    for (const hook of [options.accountCreatedAt, options.moderation, options.moderationSnapshot, options.relationshipSnapshot]) if (hook !== undefined && typeof hook !== "function") invalid();
     const { captureModerationPort, ...serviceOptions } = options;
     this.options = Object.freeze({ ...serviceOptions, abuse: options.abuse === undefined ? undefined : parseAbusePolicy(options.abuse) });
     this.state(); // validate complete historical journal on reopen
@@ -457,22 +463,29 @@ export class MessagingService {
     replay([...this.repository.all(), record]);
     if (Object.hasOwn(record, "abuse") || record.kind === "abuse-throttled" || record.kind === "abuse-appeal")
       requireReconCompliance("privacy");
+    this.persist(record);
+  }
+  private persist(record: MessagingRecord): void {
     try { this.repository.append(record); }
     catch { this.uncertain = true; throw new Error("Messaging journal outcome unknown; reopen and validate"); }
   }
   private state(): State & { readonly at: number } {
     const s = this.rawState(), at = this.now(s);
-    return { ...(this.sweep(s, at) === 0 ? s : this.rawState()), at };
+    this.sweep(s, at);
+    return { ...s, at };
   }
+  /** One durable record per expired message. `s` was just validated from this
+   * single-writer journal, so each record is validated against it and then
+   * persisted, and `s` stays equal to a replay of the journal. A failure
+   * throws: records before it stay durable and the caller never sees `s`. */
   private sweep(s: State, at: number): number {
-    let count = 0;
-    for (const m of s.messages.values()) {
-      if (m.state !== "expired" && at >= m.expiresAt) {
-        this.append({ id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id });
-        count++;
-      }
+    const due = [...s.messages.values()].filter(m => m.state !== "expired" && at >= m.expiresAt);
+    for (const m of due) {
+      const record: MessagingRecord = { id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id };
+      replay([record], s);
+      this.persist(record);
     }
-    return count;
+    return due.length;
   }
 
   /** TODO(Q05): actual retention/erasure, legal hold, audit minimization and
@@ -520,11 +533,12 @@ export class MessagingService {
       if (!conversation || !this.conversationAllowed(s, identity, conversation)) denied();
     }
   }
-  private messageVisible(s: State, identity: CommunityIdentity, m: Message, hidden = this.options.moderation): boolean {
+  private messageVisible(s: State, identity: CommunityIdentity, m: Message, hidden = this.options.moderation,
+    relationship = (peerId: string) => this.relationship(identity, peerId)): boolean {
     // A global social block also suppresses affected room messages. Unknown
     // relationship isn't a room membership grant or a fact about the author.
     return !s.abuseHolds.has(m.id) && (m.scope.kind !== "room" || m.authorId === identity.principalId ||
-      this.relationship(identity, m.authorId) !== "blocked") &&
+      relationship(m.authorId) !== "blocked") &&
       (hidden === undefined || hidden(m.id) === false);
   }
   private abuse(s: State, identity: CommunityIdentity, at: number, message: Message & { state: "active" }): NonNullable<GuardedWrite["abuse"]> | undefined {
@@ -544,7 +558,8 @@ export class MessagingService {
       if (typeof observed === "number" && Number.isSafeInteger(observed) && observed >= 0 && observed <= at)
         created = observed;
     } catch { /* No usable host evidence; remain unknown, never established. */ }
-    const window = Math.max(policy.windowSeconds, policy.duplicateWindowSeconds, policy.slowModeSeconds), hidden = this.listModeration();
+    const window = Math.max(policy.windowSeconds, policy.duplicateWindowSeconds, policy.slowModeSeconds), hidden = this.listModeration(),
+      relationship = this.listRelationship(identity);
     const prior: AbusePrior[] = [];
     for (const charge of s.charges) {
       if (charge.roomId !== roomId || at - charge.at >= window) continue;
@@ -552,7 +567,7 @@ export class MessagingService {
       // Count accepted activity independently of visibility, without using
       // the text of held, blocked, deleted, expired or superseded messages.
       const content = current?.id !== message.id && current?.state === "active" &&
-        current.revision === charge.revision && this.messageVisible(s, identity, current, hidden) ? current.content : null;
+        current.revision === charge.revision && this.messageVisible(s, identity, current, hidden, relationship) ? current.content : null;
       prior.push({ authorId: charge.actorId, at: charge.at, accountCreatedAt: charge.accountCreatedAt ?? null, content });
     }
     const assessment = assessAbuse({ now: at, authorId: principal, accountCreatedAt: created,
@@ -774,20 +789,17 @@ export class MessagingService {
   messages(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<Message> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const hidden = this.listModeration(), items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden));
+    const items = this.pageRows(s, identity, scope, options, "messages", [...s.messages.values()].reverse(), m => m);
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
     return page(items, options, principal, scope, "messages");
   }
   events(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<MessageEvent> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const hidden = this.listModeration(), items = s.events.slice().reverse().filter(event => {
-      const m = s.messages.get(event.messageId)!;
-      // Retain only the current content-free tombstone for nonactive messages.
-      // Historical event positions are not available after withdrawal/expiry.
-      return sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden) &&
-        (m.state === "active" || event.revision === m.revision);
-    });
+    // Retain only the current content-free tombstone for nonactive messages.
+    // Historical event positions are not available after withdrawal/expiry.
+    const items = this.pageRows(s, identity, scope, options, "events", s.events.slice().reverse(), event => s.messages.get(event.messageId)!,
+      (event, m) => m.state === "active" || event.revision === m.revision);
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
     return page(items, options, principal, scope, "events");
   }
@@ -884,5 +896,44 @@ export class MessagingService {
     const view = this.options.moderationSnapshot();
     if (typeof view !== "function") throw new Error("Message moderation unavailable");
     return view;
+  }
+  /** One relationship view per list request (when the host wires one), so a
+   * page does not re-read the social journal once per message. */
+  private listRelationship(identity: CommunityIdentity): ((peerId: string) => Relationship) | undefined {
+    if (this.options.relationshipSnapshot === undefined) return undefined;
+    const view = this.options.relationshipSnapshot(identity);
+    if (typeof view !== "function") throw new Error("Message relationships unavailable");
+    return view;
+  }
+  /** Visible rows of one scope, in the given newest-first order, for `page`.
+   * With whole-request views the rows stop one past the requested page: that
+   * is all `paginate` reads, and every row it gets is still fully checked. */
+  private pageRows<T extends { readonly id: string }>(s: State, identity: CommunityIdentity, scope: MessageScope,
+    options: MessagingPageOptions, list: "messages" | "events", rows: readonly T[], messageOf: (row: T) => Message,
+    current: (row: T, m: Message) => boolean = () => true): T[] {
+    const hidden = this.listModeration(), relationship = this.listRelationship(identity);
+    const visible = (row: T): boolean => {
+      const m = messageOf(row);
+      return sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden, relationship) && current(row, m);
+    };
+    if (relationship === undefined) return rows.filter(visible);
+    // The page may hold only the reader's own messages. Still ask once if any
+    // row of this room depends on a relationship: an unavailable social
+    // journal must fail the read, whichever page the row would be on.
+    const dependent = scope.kind === "dm" ? undefined : rows.find(row => {
+      const m = messageOf(row);
+      return sameScope(m.scope, scope) && m.authorId !== identity.principalId && !s.abuseHolds.has(m.id);
+    });
+    if (dependent !== undefined) relationship(messageOf(dependent).authorId);
+    const found: T[] = [];
+    // `page` refuses an invalid cursor or limit after this; any rows do then.
+    const after = options.after === undefined ? null : decodeCursor(options.after, messagingPageScope(identity.principalId, scope, list));
+    let next = after === null ? -1 : rows.findIndex(row => row.id === after);
+    // A cursor row the reader can no longer see restarts at the first page.
+    if (next >= 0 && visible(rows[next])) found.push(rows[next]);
+    else next = -1;
+    const enough = found.length + (options.limit ?? 50) + 1;
+    while (found.length < enough && ++next < rows.length) if (visible(rows[next])) found.push(rows[next]);
+    return found;
   }
 }
