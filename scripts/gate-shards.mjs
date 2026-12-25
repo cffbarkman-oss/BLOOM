@@ -6,7 +6,8 @@
  * when one of its gates fails, so a re-run of the failed jobs runs those gates again.
  * `merge <directory>` reads the results of every shard and hands them to the same runner in place of processes.
  * So the merged log, the `failed: a, b` line, dist/gate-summary.json and the exit code are those of one
- * `npm run check`. It fails closed: a gate without exactly one valid result from this plan fails.
+ * `npm run check`. It fails closed: a gate without exactly one valid result from this plan fails, and so does every
+ * gate of a shard whose compiled code differs from the output of the `build` job (ci-32, scripts/build-cache.mjs).
  *
  * No gate is listed here only: planGates() assigns every entry of GATES, and one that is not named below runs in
  * the `pool` shard. Pool-safe gates overlap there as in check-all; every other gate still runs alone on its machine.
@@ -18,16 +19,18 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { GATES, gateJobs, gateOutput, runChecks, spawnInWorker } from "./check-all.mjs";
+import { buildDigest } from "./build-cache.mjs";
 import { readShardNote } from "./test-shards.mjs";
 
 export const UNIT_GATE = "unit tests";
-export const UNIT_SHARDS = 4;
+export const UNIT_SHARDS = 6;
 const unitShard = index => "unit-" + index;
-/** The gates that leave the pool shard, by shard. Balanced on the gate times of run 51693181593. */
+/** The gates that leave the pool shard, by shard. Balanced on the gate times of run 51826022148. */
 const PLACED = Object.freeze({
   selftest: ["selftest"],
   audit: ["audit-regressions", "audit regression selftests", "audit-status", "system tests"],
   cli: ["cli", "perf-budgets selftests", "supply chain selftests", "SBOM", "test hygiene selftests"],
+  scan: ["secret scan", "recon-fence-sites", "protected-regions", "frontier-boundary", "forbidden sources", "compliance-sites"],
 });
 const PERF_GATE = "perf-budgets";
 
@@ -64,6 +67,8 @@ export async function runShard(shard, { root = process.cwd(), env = process.env,
     stderr.write((pool.error ?? "unknown gate shard: " + shard) + "\n");
     return 2;
   }
+  // Before any gate runs, so a gate that writes below dist cannot change what is compared.
+  const build = buildDigest(root);
   const results = new Map();
   const collect = async (command, args, options) => {
     const gate = gates.find(entry => sameCommand(entry, command, args));
@@ -86,7 +91,7 @@ export async function runShard(shard, { root = process.cwd(), env = process.env,
     ...(pool.jobs === 1 ? { jobs: 2, poolSafe: [] } : { jobs: pool.jobs }) });
   mkdirSync(join(root, "dist"), { recursive: true });
   writeFileSync(destination, JSON.stringify({
-    schemaVersion: 1, shard, node, perf: measured(env), gates: plan[shard].map(name => results.get(name)),
+    schemaVersion: 1, shard, node, perf: measured(env), build, gates: plan[shard].map(name => results.get(name)),
   }, null, 2) + "\n", { mode: 0o600 });
   return code;
 }
@@ -95,21 +100,36 @@ const RESULT_BYTES = 16 * 1024 * 1024;
 const fields = value => value !== null && typeof value === "object" && !Array.isArray(value) ? Object.keys(value).sort().join(",") : "";
 const natural = value => Number.isSafeInteger(value) && value >= 0;
 
-/** One shard's results, or the reason they cannot be used. */
-function readShard(directory, shard, { perf, node, names }) {
-  const file = join(directory, "gate-shard-node-" + node + "-" + shard, "gate-shard.json");
-  if (!existsSync(file)) return { reason: "no result: the job failed before or outside its gates" };
+/** A JSON artifact, or the reason it cannot be read. */
+function readArtifact(file, absent) {
+  if (!existsSync(file)) return { reason: absent };
   const found = lstatSync(file);
   if (!found.isFile() || found.size > RESULT_BYTES) return { reason: "the result is oversized or not a regular file" };
-  let value;
   try {
-    value = JSON.parse(readFileSync(file, "utf8"));
+    return { value: JSON.parse(readFileSync(file, "utf8")) };
   } catch {
     return { reason: "the result is not JSON" };
   }
-  if (fields(value) !== "gates,node,perf,schemaVersion,shard" || value.schemaVersion !== 1 || !Array.isArray(value.gates)) return { reason: "the result does not match the schema" };
+}
+
+/** The digest that the `build` job took after compiling from nothing, or the reason there is none. */
+function readBuild(directory, node) {
+  const { value, reason } = readArtifact(join(directory, "build-digest-node-" + node, "build-digest.json"), "the build job left no digest");
+  if (reason !== undefined) return { reason };
+  const valid = fields(value) === "files,node,schemaVersion,sha256" && value.schemaVersion === 1 && value.node === node &&
+    natural(value.files) && value.files > 0 && typeof value.sha256 === "string";
+  return valid ? { build: { sha256: value.sha256, files: value.files } } : { reason: "the digest of the build job does not match the schema" };
+}
+
+/** One shard's results, or the reason they cannot be used. */
+function readShard(directory, shard, { perf, node, names, cold }) {
+  const { value, reason } = readArtifact(join(directory, "gate-shard-node-" + node + "-" + shard, "gate-shard.json"), "no result: the job failed before or outside its gates");
+  if (reason !== undefined) return { reason };
+  if (fields(value) !== "build,gates,node,perf,schemaVersion,shard" || value.schemaVersion !== 1 || !Array.isArray(value.gates)) return { reason: "the result does not match the schema" };
   if (value.shard !== shard || value.node !== node || value.perf !== perf) return { reason: "the result belongs to another shard, Node version or run mode" };
   if (JSON.stringify(value.gates.map(row => row?.name)) !== JSON.stringify(names)) return { reason: "the result does not list exactly this shard's gates" };
+  if (cold.reason !== undefined) return { reason: cold.reason };
+  if (JSON.stringify(value.build) !== JSON.stringify(cold.build)) return { reason: "its compiled code differs from the output of the build job" };
   const valid = row => fields(row) === (row.name === UNIT_GATE ? "elapsedMs,name,processError,rendered,status,unit" : "elapsedMs,name,processError,rendered,status") &&
     (row.status === "pass" || row.status === "fail") && natural(row.elapsedMs) && typeof row.rendered === "string" &&
     (row.processError === null || (row.status === "fail" && typeof row.processError === "string"));
@@ -143,8 +163,9 @@ export function mergeShards(directory, { perf, node = nodeMajor(), gates = GATES
   const merged = new Map();
   const missing = (shard, reason) => ({ status: "fail", elapsedMs: 0, processError: null, rendered: "gate shard " + shard + " (Node " + node + "): " + reason + "\n" });
   const parts = [];
+  const cold = readBuild(directory, node);
   for (const [shard, names] of Object.entries(plan)) {
-    const { gates: rows, reason } = readShard(directory, shard, { perf, node, names });
+    const { gates: rows, reason } = readShard(directory, shard, { perf, node, names, cold });
     for (const [at, name] of names.entries()) {
       const row = rows === undefined ? missing(shard, reason) : rows[at];
       if (name === UNIT_GATE) parts.push([shard, row]);

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { GATES, runChecks } from "./check-all.mjs";
+import { buildDigest } from "./build-cache.mjs";
 import { UNIT_GATE, UNIT_SHARDS, judge, planGates, runShard, shardNames } from "./gate-shards.mjs";
 import { FILE_SECONDS, applyTestShard, listDigest, partition, readShardNote, testShard } from "./test-shards.mjs";
 
@@ -39,12 +40,19 @@ const gateProcess = (red = {}, seen = []) => (command, args, options) => {
 };
 
 /** Every shard of a run, each in its own folder, as the CI artifacts arrive. */
-async function runAll(root, { perf = false, spawn = gateProcess(), skip = [] } = {}) {
+async function runAll(root, { perf = false, spawn = gateProcess(), skip = [], compiled = () => "export {};\n" } = {}) {
   const codes = {};
+  const compile = (machine, text) => {
+    mkdirSync(join(machine, "packages/a/dist"), { recursive: true });
+    writeFileSync(join(machine, "packages/a/dist/index.js"), text);
+  };
+  compile(join(root, "machine-build"), "export {};\n");
+  mkdirSync(join(root, "build-digest-node-22"));
+  writeFileSync(join(root, "build-digest-node-22/build-digest.json"), JSON.stringify({ schemaVersion: 1, node: 22, ...buildDigest(join(root, "machine-build")) }));
   for (const shard of shardNames(perf)) {
     if (skip.includes(shard)) continue;
     const machine = join(root, "machine-" + shard);
-    mkdirSync(machine);
+    compile(machine, compiled(shard));
     codes[shard] = await runShard(shard, { root: machine, env: PERF[perf], spawn, jobs: 4, node: 22, synthetic: true, stdout: sink(), stderr: sink() });
     cpSync(join(machine, "dist/gate-shard.json"), join(root, "gate-shard-node-22-" + shard, "gate-shard.json"));
   }
@@ -96,7 +104,7 @@ test("a red gate fails its shard and the merged log shows it as an unsharded run
   const red = { index: "package index failed (main mode):\n  - README.md package table is stale\n", "cli": tap, [UNIT_GATE]: "> bark pretest\nthe same text in every part\n" };
   const root = folder(t);
   const codes = await runAll(root, { spawn: gateProcess(red) });
-  assert.deepEqual(Object.entries(codes).filter(([, code]) => code !== 0).map(([shard]) => shard), ["unit-1", "unit-2", "unit-3", "unit-4", "cli", "pool"]);
+  assert.deepEqual(Object.entries(codes).filter(([, code]) => code !== 0).map(([shard]) => shard), ["unit-1", "unit-2", "unit-3", "unit-4", "unit-5", "unit-6", "cli", "pool"]);
   const merged = verdict(root);
   const stdout = sink(), stderr = sink();
   assert.equal(runChecks({ root: folder(t), synthetic: true, stdout, stderr, spawn: gateProcess(red) }), 1);
@@ -108,12 +116,12 @@ test("a red gate fails its shard and the merged log shows it as an unsharded run
 
 test("one red unit part fails the unit gate and is named", async t => {
   const root = folder(t);
-  const spawn = (command, args, options) => gateProcess(options.env.BARK_TEST_SHARD === "3/4" ? { [UNIT_GATE]: "not ok 1 - only here\n" }
-    : options.env.BARK_TEST_SHARD === "4/4" ? { [UNIT_GATE]: "not ok 1 - and there\n" } : {})(command, args, options);
+  const spawn = (command, args, options) => gateProcess(options.env.BARK_TEST_SHARD === "3/6" ? { [UNIT_GATE]: "not ok 1 - only here\n" }
+    : options.env.BARK_TEST_SHARD === "4/6" ? { [UNIT_GATE]: "not ok 1 - and there\n" } : {})(command, args, options);
   await runAll(root, { spawn });
   const merged = verdict(root);
   assert.deepEqual([merged.code, merged.red, merged.stderr], [1, [UNIT_GATE], "failed: unit tests\n"]);
-  assert.match(merged.stdout, /from shard unit-3 of 4:\n[\s\S]*only here[\s\S]*from shard unit-4 of 4:\n[\s\S]*and there/);
+  assert.match(merged.stdout, /from shard unit-3 of 6:\n[\s\S]*only here[\s\S]*from shard unit-4 of 6:\n[\s\S]*and there/);
 });
 
 test("a gate whose process cannot start fails", async t => {
@@ -138,6 +146,8 @@ test("a missing, foreign, edited or incomplete shard result fails its gates", as
     "another Node": (file, value) => ({ ...value, node: 24 }),
     "another run mode": (file, value) => ({ ...value, perf: true }),
     "another schema": (file, value) => ({ ...value, schemaVersion: 2 }),
+    "another compiled code": (file, value) => ({ ...value, build: { ...value.build, sha256: "0".repeat(64) } }),
+    "no statement of its compiled code": (file, value) => ({ ...value, build: null }),
     "an extra field": (file, value) => ({ ...value, extra: 1 }),
     "a gate missing": (file, value) => ({ ...value, gates: value.gates.slice(1) }),
     "a gate twice": (file, value) => ({ ...value, gates: [...value.gates, value.gates[0]] }),
@@ -160,6 +170,26 @@ test("a missing, foreign, edited or incomplete shard result fails its gates", as
   assert.deepEqual([empty.code, empty.red.length], [1, GATES.length]);
   // A full run also needs the perf shard, and heavy results do not count for it.
   assert.equal(verdict(good, { perf: true }).red.length, GATES.length);
+});
+
+test("ci-32: a shard whose compiled code is not the build job's, or a run without its digest, fails", async t => {
+  const stale = folder(t);
+  const codes = await runAll(stale, { compiled: shard => shard === "cli" ? "export {}; // stale\n" : "export {};\n" });
+  assert.equal(codes.cli, 0);
+  const merged = verdict(stale);
+  assert.deepEqual([merged.code, merged.red.sort()], [1, [...planGates(false).cli].sort()]);
+  assert.match(merged.stdout, /gate shard cli \(Node 22\): its compiled code differs from the output of the build job/);
+  const good = folder(t);
+  await runAll(good);
+  const digest = JSON.parse(readFileSync(join(good, "build-digest-node-22/build-digest.json"), "utf8"));
+  for (const change of [null, "{", { ...digest, node: 24 }, { ...digest, files: 0 }, { ...digest, extra: 1 }, { ...digest, schemaVersion: 2 }]) {
+    const root = folder(t);
+    cpSync(good, root, { recursive: true });
+    const file = join(root, "build-digest-node-22/build-digest.json");
+    if (change === null) rmSync(file);
+    else writeFileSync(file, typeof change === "string" ? change : JSON.stringify(change));
+    assert.deepEqual([verdict(root).code, verdict(root).red.length], [1, GATES.length]);
+  }
 });
 
 test("green unit parts that are not one complete list fail", async t => {
@@ -202,7 +232,7 @@ test("one gate job runs the gates of a shard one after another; a bad request ru
   assert.equal(await run("pool", { BARK_GATE_JOBS: "4" }), 0);
   assert.ok(most > 1 && most <= 4);
   most = 0;
-  for (const [shard, env] of [["perf", {}], ["unit-5", {}], ["constructor", {}], ["pool", { BARK_GATE_JOBS: "many" }]]) assert.equal(await run(shard, env), 2, shard);
+  for (const [shard, env] of [["perf", {}], ["unit-7", {}], ["constructor", {}], ["pool", { BARK_GATE_JOBS: "many" }]]) assert.equal(await run(shard, env), 2, shard);
   assert.equal(most, 0);
   // The old result must not stand in for the refused run.
   assert.throws(() => readFileSync(join(root, "dist/gate-shard.json")), { code: "ENOENT" });

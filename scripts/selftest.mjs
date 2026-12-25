@@ -695,6 +695,11 @@ mutation("CI gates ignore the shard results", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("run: node scripts/gate-shards.mjs merge dist/gate-shards", "run: node scripts/gate-shards.mjs merge dist/gate-shards || true"),
 }, null, "verify-index.mjs --check", "a failed gate fails the gates leg");
+// ci-32: the build job must compile from nothing, or its digest proves nothing about the shards' cached output.
+mutation("CI build job starts from the build cache", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("      - run: npm run build\n", "      - uses: actions/cache/restore@v4\n        with:\n          path: packages/*/dist\n          key: any\n      - run: npm run build\n"),
+}, null, "verify-index.mjs --check", "the digest comes from a build that used no cache");
 mutation("a gate in no CI shard", {
   file: "scripts/gate-shards.mjs",
   to: (original) => original.replace('?? "pool"', '?? "none"'),
