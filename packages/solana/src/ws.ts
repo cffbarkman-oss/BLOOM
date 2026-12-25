@@ -24,6 +24,14 @@ import { isReadRecord, safeEndpointHost } from "./read-transport-error.js";
  */
 const SILENT_MS = 15_000, PROBE_AFTER_MS = 10_000;
 
+/**
+ * An endpoint may dislike heartbeats: close on one, or answer a few and then
+ * stop. A connection that ends within PROVEN_MS of its first heartbeat, for
+ * whatever reason, may have ended because of it. After MAX_DOUBTS of those in a
+ * row no more heartbeats are sent, so they cannot cause a reconnect loop.
+ */
+const PROVEN_MS = 600_000, MAX_DOUBTS = 3;
+
 /** Id of every heartbeat request. The other ids count up from 1 and never reach it. */
 const HEARTBEAT_ID = Number.MAX_SAFE_INTEGER;
 
@@ -81,9 +89,10 @@ export interface WebSocketLike {
  * a stalled provider). Silence alone does not show that, because the watched
  * program may simply be quiet. So a silent connection gets a heartbeat: one
  * `getHealth` request on the same socket. Any answer proves life, "method not
- * found" included. No answer means a reconnect, but only once this endpoint
- * has answered a heartbeat before. An endpoint that never did is reported
- * through onError and otherwise left alone: its silence stays undetected.
+ * found" included. No answer means a reconnect, but only on a connection that
+ * has answered a heartbeat before. One that never did is reported through
+ * onError and otherwise left alone: its silence stays undetected. Heartbeats
+ * stop until connect() once MAX_DOUBTS connections in a row ended soon after one.
  */
 export class LogsSubscriber {
   private readonly options: LogsSubscriberOptions;
@@ -95,8 +104,8 @@ export class LogsSubscriber {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   /** A # field: a Timeout is circular, and JSON.stringify(subscriber) must keep working. */
   #livenessTimer: ReturnType<typeof setTimeout> | null = null;
-  /** What this endpoint does with heartbeats. "refused" sends no more until connect(). */
-  private heartbeat: "untested" | "answered" | "refused" = "untested";
+  /** Connections in a row that ended within PROVEN_MS of their first heartbeat. */
+  private doubts = 0;
   private readonly mentions: string[];
 
   constructor(mentions: string[], options: LogsSubscriberOptions) {
@@ -134,7 +143,7 @@ export class LogsSubscriber {
     this.closed = false;
     this.wantsSubscription = true;
     this.subscriptionId = null;
-    this.heartbeat = "untested";
+    this.doubts = 0;
     this.open(0);
   }
 
@@ -170,9 +179,10 @@ export class LogsSubscriber {
 
     // Liveness of this connection. The wait restarts with every frame.
     let heard = false;       // a frame has arrived, so the first heartbeat is due
-    let probed = false;      // the first heartbeat has gone out
+    let probedAt: number | null = null;   // when the first heartbeat went out
     let awaiting = false;    // a heartbeat has had no answer yet
-    let unwatched = false;   // this endpoint ignored a heartbeat and has never answered one
+    let answered = false;    // this connection has answered a heartbeat
+    let unwatched = false;   // it ignored one and has never answered one
     const wait = (ms: number, then: () => void): void => {
       this.cancelLiveness();
       if (!this.wantsSubscription) {
@@ -181,14 +191,26 @@ export class LogsSubscriber {
       this.#livenessTimer = setTimeout(then, ms);
       this.#livenessTimer.unref?.();   // the socket keeps the process alive, not this check
     };
+    /** The connection is over. Reports come last: a host may call connect() or close() from onError. */
+    const ended = (error?: Error): void => {
+      this.subscriptionId = null;
+      if (probedAt !== null && this.wantsSubscription) {
+        this.doubts = Date.now() - probedAt < PROVEN_MS ? this.doubts + 1 : 0;
+      }
+      this.scheduleReconnect(nextAttempt);
+      if (error !== undefined) {
+        this.report(error);
+      }
+      if (probedAt !== null && this.doubts >= MAX_DOUBTS) {
+        this.report(new Error(MAX_DOUBTS + " connections in a row ended soon after a heartbeat, no more are sent; a silent websocket cannot be detected (host=" + this.options.url + ")"));
+      }
+    };
     const silent = (): void => {
       this.retireSocket();
-      this.subscriptionId = null;
-      this.scheduleReconnect(nextAttempt);
-      this.report(new Error("websocket went silent, reconnecting; logs may be missing (host=" + this.options.url + ")"));
+      ended(new Error("websocket went silent, reconnecting; logs may be missing (host=" + this.options.url + ")"));
     };
     const probe = (): void => {
-      probed = true;
+      probedAt ??= Date.now();
       awaiting = true;
       try {
         socket.send(JSON.stringify({ jsonrpc: "2.0", id: HEARTBEAT_ID, method: "getHealth" }));
@@ -196,7 +218,7 @@ export class LogsSubscriber {
         // A heartbeat that could not be sent is one without an answer.
       }
       wait(SILENT_MS - PROBE_AFTER_MS, () => {
-        if (this.heartbeat === "answered") {
+        if (answered) {
           silent();
         } else {
           unwatched = true;
@@ -204,18 +226,18 @@ export class LogsSubscriber {
         }
       });
     };
-    const alive = (answered: boolean): void => {
-      if (answered) {
-        this.heartbeat = "answered";
+    const alive = (heartbeat: boolean): void => {
+      if (heartbeat) {
+        answered = true;
         awaiting = false;
         unwatched = false;
       }
       if (!heard) {
         heard = true;
         this.cancelLiveness();
-        // The first heartbeat goes out at once, to learn whether this endpoint answers them.
-        if (this.heartbeat !== "refused") wait(0, probe);
-      } else if (probed && !unwatched) {
+        // The first heartbeat goes out at once, to learn whether this connection answers them.
+        if (this.doubts < MAX_DOUBTS) wait(0, probe);
+      } else if (probedAt !== null && !unwatched) {
         wait(PROBE_AFTER_MS, probe);
       }
     };
@@ -228,7 +250,7 @@ export class LogsSubscriber {
     };
 
     socket.onmessage = (event) => {
-      const outcome = this.handleMessage(event.data);
+      const outcome = this.handleMessage(event.data, awaiting);
       if (this.socket === socket) {   // unless a callback closed or replaced it
         alive(outcome === "heartbeat");
       }
@@ -249,14 +271,8 @@ export class LogsSubscriber {
       if (this.closed) {
         return;
       }
-      this.subscriptionId = null;
       this.cancelLiveness();
-      if (awaiting && this.heartbeat === "untested") {
-        // The endpoint may close on a request it does not know. Never risk that twice.
-        this.heartbeat = "refused";
-        this.report(new Error("connection closed on a heartbeat, no more are sent; a silent websocket cannot be detected (host=" + this.options.url + ")"));
-      }
-      this.scheduleReconnect(nextAttempt);
+      ended();
     };
   }
 
@@ -341,7 +357,7 @@ export class LogsSubscriber {
    * dropped (and counted by the caller), never dereferenced
    * (CLAUDE-decoders-015 (a)).
    */
-  private handleMessage(raw: unknown): "acknowledged" | "heartbeat" | "handled" | "dropped" {
+  private handleMessage(raw: unknown, awaiting: boolean): "acknowledged" | "heartbeat" | "handled" | "dropped" {
     let message: unknown;
     try {
       message = JSON.parse(typeof raw === "string" ? raw : String(raw));
@@ -358,6 +374,9 @@ export class LogsSubscriber {
         return "heartbeat";   // a result or an error: either way the endpoint is there
       }
       const failure = message.error;
+      if (message.id === null && failure !== undefined && awaiting && this.isSubscribed) {
+        return "heartbeat";   // refused without its id; no other request is open by now
+      }
       if (failure !== undefined) {
         if (!isReadRecord(failure)) {
           return "dropped";

@@ -9,10 +9,16 @@ import { LogsSubscriber, type WebSocketLike } from "../src/ws.js";
 const STEP_MS = 10;
 const LIMIT_MS = 15_000;
 type Request = { id: number; method: string };
-type Health = "answer" | "refuse" | "ignore" | "close";
+/**
+ * What a node does with heartbeats. "refuse-null" is a refusal without the
+ * request id, "answer-close" answers and then closes, and a number answers that
+ * many heartbeats and ignores the rest.
+ */
+type Health = "answer" | "refuse" | "refuse-null" | "ignore" | "close" | "answer-close" | number;
 
 interface Endpoint {
-  health: Health;
+  /** A list is a load balancer: each new connection gets the next node. */
+  health: Health | readonly Health[];
   latencyMs: number;
   /** Whether a new connection opens, and whether it acknowledges the subscription. */
   opens: boolean;
@@ -31,7 +37,7 @@ class SyntheticSocket implements WebSocketLike {
   muted = false;
   closed = false;
 
-  constructor(private readonly endpoint: Endpoint) {
+  constructor(private readonly endpoint: Endpoint, private readonly index: number) {
     if (endpoint.opens) this.later(() => this.onopen?.({}));
   }
 
@@ -56,14 +62,21 @@ class SyntheticSocket implements WebSocketLike {
         this.emit({ id: request.id, result: 7 });
         if (this.endpoint.muteAfterAck) this.muted = true;
       });
-    } else if (request.method === "getHealth" && this.endpoint.health !== "ignore") {
+    } else if (request.method === "getHealth") {
+      const { health: all } = this.endpoint;
+      const health = typeof all === "object" ? all[this.index % all.length]! : all;
+      if (health === "ignore" || (typeof health === "number" && this.heartbeats > health)) return;
       this.later(() => {
-        if (this.endpoint.health === "answer") this.emit({ id: request.id, result: "ok" });
-        else if (this.endpoint.health === "refuse") this.emit({ id: request.id, error: { code: -32601, message: "Method not found" } });
-        else { this.closed = true; this.onclose?.({}); }
+        if (health === "refuse") this.emit({ id: request.id, error: { code: -32601, message: "Method not found" } });
+        else if (health === "refuse-null") this.emit({ id: null, error: { code: -32600, message: "Invalid request" } });
+        else if (health !== "close") this.emit({ id: request.id, result: "ok" });
+        if (health === "close" || health === "answer-close") this.drop();
       });
     }
   }
+
+  /** The endpoint closes the connection. */
+  drop(): void { this.closed = true; this.onclose?.({}); }
 
   close(): void { this.closed = true; }
 
@@ -71,7 +84,7 @@ class SyntheticSocket implements WebSocketLike {
 }
 
 function start(t: TestContext, change: Partial<Endpoint> = {}) {
-  t.mock.timers.enable({ apis: ["setTimeout"] });
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
   const endpoint: Endpoint = { health: "answer", latencyMs: 20, opens: true, acknowledges: true, muteAfterAck: false, ...change };
   const sockets: SyntheticSocket[] = [];
   const errors: string[] = [], attempts: number[] = [], delivered: string[] = [];
@@ -79,13 +92,13 @@ function start(t: TestContext, change: Partial<Endpoint> = {}) {
   let now = 0;
   const subscriber = new LogsSubscriber(["program-a"], {
     url: "wss://user:synthetic-secret@example.invalid/?api-key=synthetic-secret",
-    socketFactory: () => { const socket = new SyntheticSocket(endpoint); sockets.push(socket); return socket; },
+    socketFactory: () => { const socket = new SyntheticSocket(endpoint, sockets.length); sockets.push(socket); return socket; },
     onLogs: ({ signature }) => { delivered.push(signature); hooks.onLogs?.(); },
     onError: ({ message }) => { errors.push(message); hooks.onError?.(); },
     onReconnect: (attempt) => attempts.push(attempt),
   });
-  const run = (ms: number, each?: () => void): void => {
-    for (const end = now + ms; now < end;) { now += STEP_MS; t.mock.timers.tick(STEP_MS); each?.(); }
+  const run = (ms: number, each?: () => void, step = STEP_MS): void => {
+    for (const end = now + ms; now < end;) { now += step; t.mock.timers.tick(step); each?.(); }
   };
   subscriber.connect();
   return { endpoint, hooks, sockets, errors, attempts, delivered, subscriber, run, now: () => now, last: () => sockets.at(-1)! };
@@ -93,7 +106,7 @@ function start(t: TestContext, change: Partial<Endpoint> = {}) {
 
 const SILENT = "websocket went silent, reconnecting; logs may be missing (host=example.invalid)";
 const UNANSWERED = "endpoint does not answer heartbeats; a silent websocket cannot be detected (host=example.invalid)";
-const REFUSED = "connection closed on a heartbeat, no more are sent; a silent websocket cannot be detected (host=example.invalid)";
+const STOPPED = "3 connections in a row ended soon after a heartbeat, no more are sent; a silent websocket cannot be detected (host=example.invalid)";
 
 test("a stalled socket is reported, retired and replaced through the reconnect path", (t) => {
   const s = start(t);
@@ -116,7 +129,7 @@ test("a stalled socket is reported, retired and replaced through the reconnect p
 });
 
 test("a quiet program on a healthy socket is never reconnected", async (t) => {
-  for (const [health, latencyMs] of [["answer", 20], ["answer", 600], ["refuse", 20], ["refuse", 600]] as const) {
+  for (const [health, latencyMs] of [["answer", 20], ["answer", 600], ["refuse", 20], ["refuse", 600], ["refuse-null", 20]] as const) {
     await t.test(health + " at " + latencyMs + " ms", (c) => {
       const s = start(c, { health, latencyMs });
       s.run(10 * LIMIT_MS);
@@ -169,31 +182,127 @@ test("an endpoint that ignores heartbeats is reported and keeps its connection",
   s.subscriber.close();
 });
 
-test("an endpoint that closes on a heartbeat gets only one", (t) => {
-  const s = start(t, { health: "close" });
-  s.run(10 * LIMIT_MS);
-  assert.deepEqual([s.sockets.length, s.attempts, s.errors], [2, [1], [REFUSED]]);
-  assert.deepEqual(s.sockets.map(({ heartbeats }) => heartbeats), [1, 0]);
-  assert.equal(s.subscriber.isSubscribed, true);
+test("an endpoint that dislikes or ignores heartbeats costs at most three extra reconnects", async (t) => {
+  const HOUR = 3_600_000;
+  const nodes: [Health | Health[], number][] = [
+    // One kind of node, and the extra reconnects it costs on a quiet program.
+    ["close", 3], ["answer-close", 3], ["ignore", 0], [1, 3], [5, 3], [30, 3],
+    // A load balancer in front of several kinds.
+    [["answer-close", "answer"], 1], [["answer-close", "ignore"], 1], [[2, "ignore"], 1],
+    [["close", "answer-close", 1, "answer-close", 3], 3], [[1, "close", 4, "refuse"], 3],
+  ];
+  for (const everyMs of [0, 300, 7_000, 12_000]) {
+    for (const [health, quiet] of nodes) {
+      await t.test(JSON.stringify(health) + (everyMs === 0 ? ", quiet" : ", a log every " + everyMs + " ms"), (c) => {
+        const s = start(c, { health });
+        const log = everyMs === 0 ? undefined : () => { if (s.now() % everyMs === 0) s.last().log(String(s.now())); };
+        s.run(HOUR / 3, log, 50);
+        const settled = s.sockets.length;
+        assert.ok(settled - 1 <= 3, "extra reconnects: " + (settled - 1));
+        if (everyMs === 0) assert.equal(settled - 1, quiet);
+        assert.equal(s.errors.filter((error) => error === STOPPED).length, settled === 4 ? 1 : 0);
+        s.run(2 * HOUR, log, 50);
+        // As before the check existed: one connection that stays, and delivers.
+        assert.deepEqual([s.sockets.length, s.subscriber.isSubscribed], [settled, true]);
+        if (settled === 4) assert.equal(s.last().heartbeats, 0);
+        s.last().log("still delivered");
+        assert.equal(s.delivered.at(-1), "still delivered");
+        s.subscriber.close();
+      });
+    }
+  }
+});
+
+test("seeded load balancers with ordinary drops: at most three extra reconnects per drop", async (t) => {
+  let seed = 0xba1a;
+  const below = (limit: number): number => {
+    seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
+    return Math.floor(seed / 2 ** 32 * limit);
+  };
+  const kinds: Health[] = ["answer", "refuse", "refuse-null", "ignore", "close", "answer-close", 1, 2, 7, 40];
+  for (let round = 0; round < 30; round += 1) {
+    const health = Array.from({ length: 1 + below(6) }, () => kinds[below(kinds.length)]!);
+    await t.test("set " + round + " " + JSON.stringify(health), (c) => {
+      const s = start(c, { health });
+      const everyMs = below(2) === 0 ? Infinity : 100 * (1 + below(200));
+      for (let drops = 0; drops <= 4; drops += 1) {
+        const before = s.sockets.length;
+        s.run(60_000 * (1 + below(30)), () => { if (s.now() % everyMs === 0) s.last().log("log"); }, 50);
+        assert.ok(s.sockets.length - before <= 3 + (drops === 0 ? 0 : 1), "after drop " + drops);
+        s.last().drop();
+      }
+      s.subscriber.close();
+    });
+  }
+});
+
+test("three connections that end soon after a heartbeat stop the check until connect()", (t) => {
+  const s = start(t, { health: "answer-close" });
+  s.run(60_000);
+  assert.deepEqual([s.attempts, s.errors], [[1, 1, 1], [STOPPED]]);
+  assert.deepEqual(s.sockets.map(({ heartbeats }) => heartbeats), [1, 1, 1, 0]);
+  s.endpoint.health = "answer";
   s.subscriber.connect();
-  s.run(1_000);
-  assert.equal(s.sockets[2]!.heartbeats, 1, "connect() starts over");
+  s.run(60_000);
+  assert.ok(s.last().heartbeats > 1, "connect() starts over");
   s.subscriber.close();
 });
 
-test("a stall right after the acknowledgement: reported on the first connection, repaired on later ones", (t) => {
+test("ten good minutes after a heartbeat clear the doubt, one minute does not", async (t) => {
+  for (const [minutes, repaired] of [[1, 3], [11, 6]] as const) {
+    await t.test(minutes + " minutes between stalls", (c) => {
+      const s = start(c);
+      for (let stall = 0; stall < 6; stall += 1) {
+        s.run(60_000 * minutes);
+        s.last().muted = true;
+        s.run(LIMIT_MS + 2_000);
+      }
+      assert.equal(s.attempts.length, repaired);
+      assert.equal(s.errors.filter((error) => error === STOPPED).length, repaired === 3 ? 1 : 0);
+      s.subscriber.close();
+    });
+  }
+});
+
+test("known limit: a node that turns after more than ten minutes costs one reconnect each time", (t) => {
+  const s = start(t, { health: 100 });   // 100 answers take about 17 quiet minutes
+  s.run(2 * 3_600_000, undefined, 50);
+  assert.deepEqual([s.attempts.length, new Set(s.errors)], [7, new Set([SILENT])]);
+  s.subscriber.close();
+});
+
+test("an ordinary drop during the first heartbeat keeps the check", (t) => {
+  const s = start(t, { latencyMs: 100 });
+  s.run(320);
+  assert.deepEqual([s.last().heartbeats, s.subscriber.isSubscribed], [1, true]);
+  s.last().drop();
+  s.run(5_000);
+  s.last().muted = true;
+  s.run(LIMIT_MS + 2_000);
+  assert.deepEqual([s.sockets.length, s.errors], [3, [SILENT]]);
+  s.subscriber.close();
+});
+
+test("an error without an id is only an answer while a heartbeat is out", (t) => {
+  const s = start(t);
+  s.run(5_000);
+  s.last().emit({ id: null, error: { code: -32700, message: "Parse error" } });
+  assert.deepEqual(s.errors, ["Parse error"]);
+  s.subscriber.close();
+});
+
+test("a stall right after the acknowledgement is reported, and as before not repaired", (t) => {
   const s = start(t, { muteAfterAck: true });
   s.run(10 * LIMIT_MS);
-  // Nothing tells this apart from an endpoint that ignores heartbeats, so it stays, as before, but is reported.
+  // Nothing tells this apart from a node that ignores heartbeats.
   assert.deepEqual([s.sockets.length, s.attempts, s.errors], [1, [], [UNANSWERED]]);
   s.endpoint.muteAfterAck = false;
   s.subscriber.connect();
   s.run(1_000);
   s.endpoint.muteAfterAck = true;
   s.last().muted = true;
-  s.run(60_000);
-  assert.ok(s.attempts.length >= 3, "repeated stalls each reconnect");
-  assert.ok(s.attempts.every((attempt) => attempt === 1), "an acknowledged connection restarts the backoff");
+  s.run(10 * LIMIT_MS);
+  assert.deepEqual([s.attempts, s.errors], [[1], [UNANSWERED, SILENT, UNANSWERED]]);
   s.subscriber.close();
 });
 
@@ -247,11 +356,17 @@ test("a callback that restarts or closes the subscriber wins over the check", (t
   s.hooks.onError = () => { s.hooks.onError = undefined; s.subscriber.connect(); };
   s.run(2 * LIMIT_MS);
   assert.equal(s.sockets.length, 4);
+  // Restart from the report that heartbeats stop: the new socket stays, and nothing else opens.
+  s.endpoint.health = "close";
+  s.subscriber.connect();
+  s.hooks.onError = () => { s.hooks.onError = undefined; s.endpoint.health = "answer"; s.subscriber.connect(); };
+  s.run(60_000);
+  assert.deepEqual([s.sockets.length, s.last().closed, s.subscriber.isSubscribed], [8, false, true]);
   // Close from the report of a stall: no new connection.
   s.last().muted = true;
   s.hooks.onError = () => s.subscriber.close();
   s.run(4 * LIMIT_MS);
-  assert.equal(s.sockets.length, 4);
+  assert.equal(s.sockets.length, 8);
 });
 
 test("seeded schedules: one reconnect exactly 15 s after the last frame, and none without a stall", async (t) => {
