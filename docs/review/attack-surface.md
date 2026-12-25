@@ -1540,6 +1540,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `JSON.stringify`, `URL` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `JSON.parse` |
+| [scripts/package-sections.mjs](../../scripts/package-sections.mjs) | `parseExports` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `BigInt`, `JSON.parse`, `JSON.stringify`, `URL`, `text`, `validateBudgets`, `validateMachine`, `validateReport` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseIdlAccount`, `parseProgram`, `parseProgramData`, `parseUnambiguousJson`, `validatePin` |
