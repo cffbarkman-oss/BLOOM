@@ -182,6 +182,40 @@ test("a repeated read does no work per listed project or per trade; one delistin
   assert.deepEqual(many.again, few.again);
 });
 
+test("rows published while a search is being built are in the next search", () => {
+  // The first build has nothing held; the second reuses p0 and p1 and only builds p2.
+  for (const listedBefore of [[], ["p0", "p1"]]) {
+    const events = ["p0", "p1", "p2"].map((id, i) => event(id, i + 1, { type: "stage", stage: "published" }));
+    const snapshot = () => {
+      const projection = projectEvents(new FixtureReplaySource(events), registry);
+      const items = (commitment: "confirmed" | "finalized") => discover(projection, { commitment, limit: 200, sort: "projectId" }).items;
+      return { synthetic: true, discovery: { confirmed: items("confirmed"), finalized: items("finalized") } };
+    };
+    let listener: (result: unknown) => void = () => {}, armed = false;
+    const publishing = { ...tools, evidence: ((...args: Parameters<typeof tools.evidence>) => {
+      if (armed) {
+        armed = false;
+        events.push(event("p0", 9, { type: "trade", baseSize: 5n, quoteSize: 3n, side: "buy" }));
+        listener(snapshot());
+      }
+      return tools.evidence(...args);
+    }) as typeof tools.evidence };
+    const pipeline = { subscribe(next: typeof listener) { listener = next; next(snapshot()); return () => {}; } } as unknown as ProjectionPipelineFeed;
+    const service = new MarketService({ pipeline, commitment: "confirmed", tools: publishing, inputs: inputsFor(3),
+      listings: new ListingService(new InMemoryRepository<ListingRecord>(() => at)) });
+    for (const id of listedBefore) service.review(id, actor, at);
+    if (listedBefore.length) service.search("");
+    for (const id of ["p0", "p1", "p2"]) if (!listedBefore.includes(id)) service.review(id, actor, at);
+    armed = true;
+    service.search("");
+    assert.equal(armed, false, "the publication happened during that search");
+    const recency = service.project("p0")!.rankingInputs.recency;
+    assert.equal(recency.state, "observed");
+    for (let i = 0; i < 2; i++) assert.deepEqual(service.search("p0").results.find(row => row.id === "p0")!.rankingInputs.recency, recency);
+    assert.deepEqual(ids(service), ["p0", "p1", "p2"]);
+  }
+});
+
 test("an unusable project input fails every search while it is listed, and only then", () => {
   const inputs = new Map(inputsFor(3));
   inputs.set("p1", { origin, ranking: { volume: tools.evidence("fact", "synthetic.volume", { state: "observed", value: -1 }, context) } });

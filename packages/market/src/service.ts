@@ -358,9 +358,11 @@ export class MarketService {
   private currentIndex(listed: readonly DiscoveryRow[]): MarketSearchIndex {
     const view = this.view;
     if (view && view.listed.length === listed.length && listed.every((row, i) => row === view.listed[i])) return view.index;
-    const index = (view?.index ?? new MarketSearchIndex([]))
-      .withIds(listed.map(row => row.id), id => this.document(this.rows.get(id)!));
-    this.view = { listed, index };
+    const rows = new Map(listed.map(row => [row.id, row]));
+    const index = (view?.index ?? new MarketSearchIndex([])).withIds([...rows.keys()], id => this.document(rows.get(id)!));
+    // The injected tools and repository can publish new rows while this runs. Answer from the
+    // rows this read started with, as a fresh index would, but do not keep that answer.
+    if (listed.every(row => this.rows.get(row.id) === row)) this.view = { listed, index };
     return index;
   }
 
