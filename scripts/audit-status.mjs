@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readGitFile, registerGit, resolveSelfRow } from "./register-self-row.mjs";
+import { memoizedRegisterGit, readGitFile, resolveSelfRow } from "./register-self-row.mjs";
 import { nulFields } from "./security-scan-io.mjs";
 
 const FIX = "docs/audit/FIX-STATUS.md";
@@ -405,25 +405,26 @@ function readWorktreeFile(root, path, prospectivePaths) {
   return readFileSync(current);
 }
 
-function validateSelfAuditRow(root, { row, finding }) {
+// `git` is shared by the rows of one check, so each history read runs once (tcw-script-gates).
+function validateSelfAuditRow(root, { row, finding }, git) {
   // Merge-aware: a row that a merge carried in resolves to the commit inside
   // the merged side that added it. `mergedOnto` holds the first parent of each
   // such merge; the finding file must be new to those as well, so a merge
   // cannot deliver a late row for a change the branch merged into already had.
-  const { commit, parents, mergedOnto } = resolveSelfRow(root, WAVE, markdown => matchesAuditRow(markdown, row));
+  const { commit, parents, mergedOnto } = resolveSelfRow(root, WAVE, markdown => matchesAuditRow(markdown, row), git);
   // Use the catalog recorded at the introducing commit, not a later edit to
   // the finding's file list that could retroactively claim unrelated changes.
   const recorded = commit
-    ? JSON.parse(readGitFile(root, commit, CATALOG)?.toString("utf8") ?? "[]").find(f => f.id === finding.id)
+    ? JSON.parse(readGitFile(root, commit, CATALOG, git)?.toString("utf8") ?? "[]").find(f => f.id === finding.id)
     : finding;
   const paths = findingPaths(recorded);
-  const prospective = commit ? null : new Set(nulFields(registerGit(root, [
+  const prospective = commit ? null : new Set(nulFields(git(root, [
     "ls-files", "--cached", "--others", "--exclude-standard", "-z",
   ])));
   const equal = (left, right) => left === null ? right === null : right !== null && left.equals(right);
   const changed = paths.some(path => {
-    const after = commit ? readGitFile(root, commit, path) : readWorktreeFile(root, path, prospective);
-    return [...parents, ...mergedOnto].every(parent => !equal(after, readGitFile(root, parent, path)));
+    const after = commit ? readGitFile(root, commit, path, git) : readWorktreeFile(root, path, prospective);
+    return [...parents, ...mergedOnto].every(parent => !equal(after, readGitFile(root, parent, path, git)));
   });
   if (!changed) throw new Error(row.source + ": " + finding.id + " self reference has no change to a finding file in " + (commit ?? "the worktree"));
 }
@@ -511,8 +512,9 @@ export function updateAuditStatus({ root = process.cwd(), write = false, validat
   const fixText = read(FIX);
   checkFrozenFix(fixText, frozen);
   const checkPullRequest = pullRequestChecker(root, gh ? { gh, notices } : { notices });
+  const git = memoizedRegisterGit();
   const checkCommit = validateCommit ?? ((commit, context) => commit === "self"
-    ? validateSelfAuditRow(root, context) : pullRequestTarget(commit) ? checkPullRequest(commit) : validateAuditCommit(root, commit));
+    ? validateSelfAuditRow(root, context, git) : pullRequestTarget(commit) ? checkPullRequest(commit) : validateAuditCommit(root, commit));
   const result = deriveAuditStatus(JSON.parse(original), fixText, read(WAVE), checkCommit);
   const outputs = [[CATALOG, JSON.stringify(result.findings, null, 2) + "\n"], [OPEN, renderOpen(result)]];
   const drift = [];

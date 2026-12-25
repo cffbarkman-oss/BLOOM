@@ -14,7 +14,9 @@ import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 import { readGitFile, registerGit, resolveSelfRow, registerFilesAt, isFragment, PROTECTED_CHANGES,
   PROTECTED_FRAGMENTS, PROTECTED_FRAGMENTS_README, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { historyBlobs, nulFields } from "./security-scan-io.mjs";

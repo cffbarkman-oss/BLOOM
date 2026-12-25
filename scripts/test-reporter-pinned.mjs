@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /** Offline lint for literal Node test-runner invocations (not dynamic command analysis). */
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 import { bloomOwnedTree } from "./forbidden-source-check.mjs";
 import { readTreePath, trackedPaths } from "./security-scan-io.mjs";
 
