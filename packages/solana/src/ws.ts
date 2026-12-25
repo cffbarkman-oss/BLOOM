@@ -1,7 +1,7 @@
 /**
  * Minimal Solana websocket client.
  *
- * Only one method is implemented - logsSubscribe - because that is the one the
+ * Only one subscription is implemented - logsSubscribe - because that is the one the
  * product needs: it is how you see a launch the moment it happens instead of
  * polling getSignaturesForAddress and discovering it a block late.
  *
@@ -15,6 +15,17 @@
  */
 
 import { isReadRecord, safeEndpointHost } from "./read-transport-error.js";
+
+/**
+ * Longest silence before a connection counts as dead, as in the trade stream
+ * client of packages/api-client: any frame proves life. A quiet program sends
+ * none, so after PROBE_AFTER_MS of silence the subscriber asks for a sign of
+ * life and the endpoint has the rest of the time to answer.
+ */
+const SILENT_MS = 15_000, PROBE_AFTER_MS = 10_000;
+
+/** Id of every heartbeat request. The other ids count up from 1 and never reach it. */
+const HEARTBEAT_ID = Number.MAX_SAFE_INTEGER;
 
 export interface LogsNotification {
   signature: string;
@@ -37,8 +48,9 @@ export interface LogsSubscriberOptions {
   /** An exception thrown here is reported through onError; later frames are still delivered. */
   onLogs?: (notification: LogsNotification) => void;
   /**
-   * Socket errors (host only), subscription errors, dropped malformed frames
-   * and exceptions from the other callbacks. An exception thrown here is discarded.
+   * Socket errors (host only), subscription errors, dropped malformed frames,
+   * a connection that went silent or whose silence cannot be detected, and
+   * exceptions from the other callbacks. An exception thrown here is discarded.
    */
   onError?: (error: Error) => void;
   /** An exception thrown here is reported through onError; the reconnect still happens. */
@@ -64,6 +76,14 @@ export interface WebSocketLike {
  * decide whether to resubscribe or alert. The attempt number, and with it the
  * backoff, starts again at 1 after a connection whose subscription was
  * acknowledged.
+ *
+ * A connection can also die without closing (a NAT timeout, a sleeping laptop,
+ * a stalled provider). Silence alone does not show that, because the watched
+ * program may simply be quiet. So a silent connection gets a heartbeat: one
+ * `getHealth` request on the same socket. Any answer proves life, "method not
+ * found" included. No answer means a reconnect, but only once this endpoint
+ * has answered a heartbeat before. An endpoint that never did is reported
+ * through onError and otherwise left alone: its silence stays undetected.
  */
 export class LogsSubscriber {
   private readonly options: LogsSubscriberOptions;
@@ -73,6 +93,10 @@ export class LogsSubscriber {
   private wantsSubscription = false;
   private closed = false;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  /** A # field: a Timeout is circular, and JSON.stringify(subscriber) must keep working. */
+  #livenessTimer: ReturnType<typeof setTimeout> | null = null;
+  /** What this endpoint does with heartbeats. "refused" sends no more until connect(). */
+  private heartbeat: "untested" | "answered" | "refused" = "untested";
   private readonly mentions: string[];
 
   constructor(mentions: string[], options: LogsSubscriberOptions) {
@@ -110,6 +134,7 @@ export class LogsSubscriber {
     this.closed = false;
     this.wantsSubscription = true;
     this.subscriptionId = null;
+    this.heartbeat = "untested";
     this.open(0);
   }
 
@@ -143,12 +168,70 @@ export class LogsSubscriber {
     // CLAUDE-decoders-015 (a): frames dropped on this connection for their shape.
     let dropped = 0;
 
+    // Liveness of this connection. The wait restarts with every frame.
+    let heard = false;       // a frame has arrived, so the first heartbeat is due
+    let probed = false;      // the first heartbeat has gone out
+    let awaiting = false;    // a heartbeat has had no answer yet
+    let unwatched = false;   // this endpoint ignored a heartbeat and has never answered one
+    const wait = (ms: number, then: () => void): void => {
+      this.cancelLiveness();
+      if (!this.wantsSubscription) {
+        return;
+      }
+      this.#livenessTimer = setTimeout(then, ms);
+      this.#livenessTimer.unref?.();   // the socket keeps the process alive, not this check
+    };
+    const silent = (): void => {
+      this.retireSocket();
+      this.subscriptionId = null;
+      this.scheduleReconnect(nextAttempt);
+      this.report(new Error("websocket went silent, reconnecting; logs may be missing (host=" + this.options.url + ")"));
+    };
+    const probe = (): void => {
+      probed = true;
+      awaiting = true;
+      try {
+        socket.send(JSON.stringify({ jsonrpc: "2.0", id: HEARTBEAT_ID, method: "getHealth" }));
+      } catch {
+        // A heartbeat that could not be sent is one without an answer.
+      }
+      wait(SILENT_MS - PROBE_AFTER_MS, () => {
+        if (this.heartbeat === "answered") {
+          silent();
+        } else {
+          unwatched = true;
+          this.report(new Error("endpoint does not answer heartbeats; a silent websocket cannot be detected (host=" + this.options.url + ")"));
+        }
+      });
+    };
+    const alive = (answered: boolean): void => {
+      if (answered) {
+        this.heartbeat = "answered";
+        awaiting = false;
+        unwatched = false;
+      }
+      if (!heard) {
+        heard = true;
+        this.cancelLiveness();
+        // The first heartbeat goes out at once, to learn whether this endpoint answers them.
+        if (this.heartbeat !== "refused") wait(0, probe);
+      } else if (probed && !unwatched) {
+        wait(PROBE_AFTER_MS, probe);
+      }
+    };
+    // The handshake, and then the subscription, are owed an answer whatever the program does.
+    wait(SILENT_MS, silent);
+
     socket.onopen = () => {
+      wait(SILENT_MS, silent);
       this.subscribe();
     };
 
     socket.onmessage = (event) => {
       const outcome = this.handleMessage(event.data);
+      if (this.socket === socket) {   // unless a callback closed or replaced it
+        alive(outcome === "heartbeat");
+      }
       if (outcome === "acknowledged") {
         nextAttempt = 1;
       } else if (outcome === "dropped") {
@@ -167,6 +250,12 @@ export class LogsSubscriber {
         return;
       }
       this.subscriptionId = null;
+      this.cancelLiveness();
+      if (awaiting && this.heartbeat === "untested") {
+        // The endpoint may close on a request it does not know. Never risk that twice.
+        this.heartbeat = "refused";
+        this.report(new Error("connection closed on a heartbeat, no more are sent; a silent websocket cannot be detected (host=" + this.options.url + ")"));
+      }
       this.scheduleReconnect(nextAttempt);
     };
   }
@@ -198,8 +287,16 @@ export class LogsSubscriber {
     }
   }
 
+  private cancelLiveness(): void {
+    if (this.#livenessTimer !== null) {
+      clearTimeout(this.#livenessTimer);
+      this.#livenessTimer = null;
+    }
+  }
+
   /** Detaches every listener of the current socket, then closes it. */
   private retireSocket(): void {
+    this.cancelLiveness();
     const socket = this.socket;
     if (socket === null) {
       return;
@@ -244,7 +341,7 @@ export class LogsSubscriber {
    * dropped (and counted by the caller), never dereferenced
    * (CLAUDE-decoders-015 (a)).
    */
-  private handleMessage(raw: unknown): "acknowledged" | "handled" | "dropped" {
+  private handleMessage(raw: unknown): "acknowledged" | "heartbeat" | "handled" | "dropped" {
     let message: unknown;
     try {
       message = JSON.parse(typeof raw === "string" ? raw : String(raw));
@@ -257,6 +354,9 @@ export class LogsSubscriber {
 
     if (message.method === undefined) {
       // A reply to one of this client's requests.
+      if (message.id === HEARTBEAT_ID) {
+        return "heartbeat";   // a result or an error: either way the endpoint is there
+      }
       const failure = message.error;
       if (failure !== undefined) {
         if (!isReadRecord(failure)) {
@@ -316,6 +416,7 @@ export class LogsSubscriber {
     const subscriptionId = this.isSubscribed ? this.subscriptionId : null;
     this.wantsSubscription = false;
     this.cancelReconnect();
+    this.cancelLiveness();
     this.subscriptionId = null;
     if (subscriptionId !== null && this.socket !== null) {
       const id = this.nextId;

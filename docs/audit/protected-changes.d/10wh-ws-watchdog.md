@@ -1,0 +1,6 @@
+# Protected source changes: 10wh-ws-watchdog
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| packages/solana/src/ws.ts#LogsSubscriber.handleMessage | b9376097afa0ee5a99cd65088d6b6586c7736be64983b21c418a9b13508c6187 | self | 10WH ws-watchdog (network finding 3): a reply that carries the fixed heartbeat id (2^53 - 1, which no other request uses) returns the new outcome heartbeat, whether it is a result or an error; every other frame is checked, dispatched, reported and counted as before | frontier review: pending |
+| packages/solana/src/ws.ts#LogsSubscriber.open | ffe5c326d9e06e40b8ea686e1dca79aa0b489c60df26064d5a7d5d6274423a28 | self | 10WH ws-watchdog (network finding 3): each connection has one liveness timer; 15 s without a frame before the first frame, or 10 s without a frame plus an unanswered getHealth on the same socket within 5 s, retires the socket, reports it through onError and goes through the existing scheduleReconnect; silence alone never reconnects, an endpoint that has never answered a heartbeat is reported and left connected, and one that closes on the first heartbeat gets no more until connect(); backoff, resubscription and host-only errors are unchanged | frontier review: pending |
