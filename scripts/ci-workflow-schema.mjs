@@ -7,6 +7,7 @@
  * Validate the actual parsed nesting (not strings in comments or other steps).
  */
 import { isDeepStrictEqual } from "node:util";
+import { shardNames } from "./gate-shards.mjs";
 
 const mapEntry = /^([a-zA-Z0-9_-]+):(?: +(.*))?$/u;
 
@@ -134,12 +135,12 @@ export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)"
  * every doubt). Each step of a leg carries its tier condition, because a
  * job-level `if:` cannot read `matrix` and a skipped matrix job does not report
  * the expanded check names:
- * - build and gates work on Node 22 when the tier is heavy or full, on Node 24
- *   only when it is full (gates with the advisory perf measurement on full runs);
+ * - build, shards and gates work on Node 22 when the tier is heavy or full, on Node 24
+ *   only when it is full (shards with the advisory perf measurement on full runs);
  * - system does its setup and the e2e script on full runs, and `npm run
  *   test:system` only on the schedule and on a dispatch;
- * - unit works only on the schedule and on a dispatch (gates' `npm run check`
- *   already runs `npm test` and `npm run test:system` on every heavy and full run);
+ * - unit works only on the schedule and on a dispatch (the shards already run
+ *   `npm test` and `npm run test:system` on every heavy and full run);
  * - light works only on the light tier and runs `check-all.mjs --tier light`.
  * `CI result` needs every job and fails unless the jobs its tier needs succeeded.
  * The job-level `if:` only skips label-only runs. Pin every condition: a leg
@@ -158,7 +159,7 @@ export const TIERS_MARKER = "# bark-ci-tiers: v1";
 export const NIGHTLY_CRON = "17 1 * * *";
 const tierOutput = "${{ env.BARK_CI_TRUNK == '1' && 'full' || steps.classify.outputs.tier }}";
 export const classifyCommand = "node scripts/ci-tier.mjs --base ${{ github.event.pull_request.base.sha }} --head ${{ github.event.pull_request.head.sha }} >> \"$GITHUB_OUTPUT\"";
-export const resultJobs = Object.freeze(["changes", "light", "build", "unit", "system", "gates"]);
+export const resultJobs = Object.freeze(["changes", "light", "build", "unit", "system", "shards", "gates"]);
 export const resultCommand = "node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} " +
   resultJobs.map(job => job + "=${{ needs." + job + ".result }}").join(" ");
 const resultRuns = "${{ always() }}";
@@ -197,8 +198,6 @@ function upload(name, path, when) {
   };
 }
 
-/** ci-04 (owner decision on #69, 9 Dec 2026): every gate runs after a red one,
- * so the `gates` job gets 60 minutes; the other automatic jobs keep 30. */
 const jobRunsTier = cond => "${{ " + cond + " }}";
 const jobRunsLight = jobRunsTier(onLight);
 const jobRunsHeavyOrFull = jobRunsTier(tier + " == 'heavy' || " + onFull);
@@ -212,6 +211,58 @@ function automaticJob(when, steps, timeout = 30, jobIf = jobRunsHeavyOrFull) {
     "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
     steps: [...setup("${{ matrix.node }}", when), ...steps],
+  };
+}
+
+/** ci-30 (Charlie, 25 Dec 2026): the gates run on parallel `shards` machines and the `gates` legs judge them.
+ * The matrix lists are exactly the plan of scripts/gate-shards.mjs: a shard that joins or leaves the plan without
+ * the workflow fails here, and `merge` fails a run whose shards differ from the plan. The matrix comes from the
+ * tier, so the shards need no step conditions: a heavy run starts no Node 24 shard and no perf shard.
+ * `gates` runs after a red shard (`!cancelled()`), to print every failure and the `failed:` line in one place. It
+ * keeps the check names `gates (22)` and `gates (24)` and the step name `Run npm run check`, which the bark-queue
+ * runner reads. The keep-going 60 minutes of ci-04 (owner, #69) were for one machine that ran every gate: a shard
+ * has the 30 minutes of the other jobs, and `gates` only reads files. */
+const byTier = (full, heavy) => "${{ fromJSON(" + onFull + " && '" + full + "' || '" + heavy + "') }}";
+const shardList = perf => "[" + shardNames(perf).map(name => JSON.stringify(name)).join(", ") + "]";
+const mergeStepName = "Run npm run check";
+export const shardCommand = "node scripts/gate-shards.mjs run ${{ matrix.shard }}";
+export const mergeCommand = "node scripts/gate-shards.mjs merge dist/gate-shards";
+const shardUpload = (name, path, when) => ({ ...upload(name, path, "x"), if: when === undefined ? "always()" : "always() && " + when });
+
+function shardsJob() {
+  return {
+    needs: "changes",
+    if: jobRunsHeavyOrFull,
+    "runs-on": runnerLabel,
+    "timeout-minutes": 30,
+    strategy: { "fail-fast": false, matrix: { node: byTier("[22, 24]", "[22]"), shard: byTier(shardList(true), shardList(false)) } },
+    steps: [
+      ...setup("${{ matrix.node }}"),
+      run(shardCommand, { ...gateEnv(), BARK_GATE_JOBS: 4 }),
+      shardUpload("gate-shard-node-${{ matrix.node }}-${{ matrix.shard }}", "dist/gate-shard.json"),
+      shardUpload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", "matrix.shard == (" + onFull + " && 'perf' || 'cli')"),
+      shardUpload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", "matrix.shard == 'cli'"),
+      shardUpload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", "matrix.shard == 'audit'"),
+      shardUpload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", "matrix.shard == 'audit'"),
+    ],
+  };
+}
+
+function gatesJob() {
+  const on = { if: onHeavyOrFull };
+  return {
+    needs: ["changes", "shards"],
+    if: "${{ !cancelled() && (" + tier + " == 'heavy' || " + onFull + ") }}",
+    "runs-on": runnerLabel,
+    "timeout-minutes": 10,
+    strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
+    steps: [
+      { uses: "actions/checkout@v4", ...on, with: { ref: "${{ github.sha }}", "persist-credentials": false } },
+      { uses: "actions/setup-node@v4", ...on, with: { "node-version": "${{ matrix.node }}" } },
+      { uses: "actions/download-artifact@v4", ...on, with: { pattern: "gate-shard-node-${{ matrix.node }}-*", path: "dist/gate-shards" } },
+      { name: mergeStepName, ...run(mergeCommand, { BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}" }, onHeavyOrFull) },
+      upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", onHeavyOrFull),
+    ],
   };
 }
 
@@ -260,14 +311,8 @@ function expectedAutomatic() {
       build: automaticJob(onHeavyOrFull, [run("npm run typecheck", undefined, onHeavyOrFull)]),
       unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)], 30, jobRunsFull),
       system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)], 30, jobRunsFull),
-      gates: automaticJob(onHeavyOrFull, [
-        run("npm run check", gateEnv(), onHeavyOrFull),
-        upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", onHeavyOrFull),
-        upload("sbom-node-${{ matrix.node }}", "dist/sbom.cdx.json", onHeavyOrFull),
-        upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", onHeavyOrFull),
-        upload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", onHeavyOrFull),
-        upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", onHeavyOrFull),
-      ], 60),
+      shards: shardsJob(),
+      gates: gatesJob(),
       "ci-result": {
         ...namedByMatrix("CI result"),
         needs: [...resultJobs],

@@ -275,9 +275,15 @@ export function spawnInWorker(command, args, options) {
   });
 }
 
-/** One finished gate's console output, exactly as the 1-job run has always written it: [stdout, stderr]. */
-function gateOutput(name, run, ms) {
+/** One finished gate's console output, exactly as the 1-job run has always written it: [stdout, stderr].
+ * ci-30: a result that scripts/gate-shards.mjs merges carries `rendered`, the text this function wrote after the
+ * status line on the machine that ran the gate. A spawned process never has that field. */
+export function gateOutput(name, run, ms) {
   const lf = String.fromCharCode(10);
+  if (typeof run.rendered === "string") {
+    return [(run.status === 0 && !run.error ? "ok   " : "FAIL ") + name + " (" + ms + "ms)" + lf + run.rendered,
+      run.error ? "gate process error: " + run.error.message + lf : ""];
+  }
   if (run.status === 0 && !run.error) {
     // Advisory measurements must remain visible on a successful gate exit.
     return ["ok   " + name + " (" + ms + "ms)" + lf + (name === "perf-budgets" ? run.stdout ?? "" : ""), ""];
