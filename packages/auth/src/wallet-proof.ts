@@ -31,8 +31,10 @@ export type BindingFailure = "bad-wallet" | "bad-nonce" | "expired" | "bad-signa
 // (CLAUDE-wallet-authority-007). The bound stays here, in front of every decode of chat input.
 const MAX_ADDRESS_LENGTH = 44;
 
+// Runtime types are checked here, as in @bark/solana's base58, because a caller may pass JSON-decoded
+// values. Anything but a primitive string is refused, never coerced.
 function decodeAddress(value: string): Uint8Array | null {
-  if (value.length > MAX_ADDRESS_LENGTH) return null;
+  if (typeof value !== "string" || value.length > MAX_ADDRESS_LENGTH) return null;
   try {
     return decodeBase58(value);
   } catch (error) {
@@ -116,6 +118,12 @@ function signingPoint(bytes: Uint8Array): boolean {
   return z !== 0n && (y - z) % prime !== 0n && (y + z) % prime !== 0n;
 }
 
+// RegExp.test converts its argument to text. Without the type check, a 16-digit number or a
+// one-element array would pass as a nonce.
+function isNonce(value: string): boolean {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(value);
+}
+
 /**
  * True for an address that can sign a control proof: at most 44 base58 characters decoding to an
  * ed25519 point of large order. Off-curve addresses (PDAs) and small-order keys are refused.
@@ -137,28 +145,36 @@ export function validBindingWindow(issuedAt: number, expiresAt: number): boolean
 
 export function createBindingChallenge(wallet: string, options: { nonce: string; now: number; ttlSeconds?: number }): BindingChallenge {
   if (!isWalletAddress(wallet)) throw new Error("not a Solana wallet address");
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(options.nonce)) throw new Error("nonce must be 16-64 URL-safe characters");
+  if (!isNonce(options.nonce)) throw new Error("nonce must be 16-64 URL-safe characters");
   const ttl = options.ttlSeconds ?? 300;
   if (!Number.isInteger(ttl) || ttl <= 0 || ttl > 3600) throw new Error("ttl must be an integer between 1 and 3600 seconds");
   if (!validBindingWindow(options.now, options.now + ttl)) throw new Error("invalid issuance clock");
   return { wallet, nonce: options.nonce, issuedAt: options.now, expiresAt: options.now + ttl };
 }
 
+/**
+ * Checks a signed challenge at `now` (Unix seconds). The first failing check names the reason, in this
+ * order: wallet, nonce, window, public key, signature. The signature is the padded standard base64 of
+ * exactly 64 bytes, as verifyClaim in @bark/authenticity requires: one signature has one accepted text.
+ */
 export function verifyBindingProof(
   challenge: BindingChallenge,
   signatureBase64: string,
   now: number,
 ): { ok: true } | { ok: false; reason: BindingFailure } {
   if (!isWalletAddress(challenge.wallet)) return { ok: false, reason: "bad-wallet" };
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(challenge.nonce)) return { ok: false, reason: "bad-nonce" };
+  if (!isNonce(challenge.nonce)) return { ok: false, reason: "bad-nonce" };
   if (!validBindingWindow(challenge.issuedAt, challenge.expiresAt) || !Number.isSafeInteger(now)
     || now < challenge.issuedAt || now >= challenge.expiresAt) return { ok: false, reason: "expired" };
   const publicKeyBytes = decodeAddress(challenge.wallet);
   if (publicKeyBytes === null || publicKeyBytes.length !== 32) return { ok: false, reason: "bad-public-key" };
-  let signature: Buffer;
-  try { signature = Buffer.from(signatureBase64, "base64"); } catch { return { ok: false, reason: "bad-signature" }; }
+  // Buffer.from accepts arrays, and in text it skips every character outside the alphabet. Check both
+  // the type and the round trip.
+  if (typeof signatureBase64 !== "string") return { ok: false, reason: "bad-signature" };
+  const signature = Buffer.from(signatureBase64, "base64");
+  if (signature.length !== 64 || signature.toString("base64") !== signatureBase64) return { ok: false, reason: "bad-signature" };
   // As in frontier-wallet: a small-order or off-curve R is never part of a genuine signature.
-  if (signature.length !== 64 || !signingPoint(signature.subarray(0, 32))) return { ok: false, reason: "bad-signature" };
+  if (!signingPoint(signature.subarray(0, 32))) return { ok: false, reason: "bad-signature" };
   try {
     const key = createPublicKey({ key: Buffer.concat([Buffer.from(ED25519_SPKI_PREFIX, "hex"), publicKeyBytes]), format: "der", type: "spki" });
     return verify(null, Buffer.from(bindingMessage(challenge), "utf8"), key, signature) ? { ok: true } : { ok: false, reason: "bad-signature" };
