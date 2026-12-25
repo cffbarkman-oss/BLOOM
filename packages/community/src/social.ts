@@ -29,7 +29,10 @@ type Preference = Extract<SocialRecord, { kind: "preference" }>;
 type Hold = { readonly postId: string; readonly authorId: string; readonly evidence: AbuseEvidence };
 
 interface State {
+  ids: Set<string>;
   profiles: Map<string, ProfileData>;
+  /** Current handle to its only holder. */
+  handles: Map<string, string>;
   wallets: Map<string, Extract<SocialRecord, { kind: "wallet" }>>;
   follows: Map<string, Follow>;
   friendships: Map<string, Friendship>;
@@ -225,36 +228,42 @@ function transitionFriendship(s: State, actor: string, target: string, action: F
 
 /** Pure replay validates every entry (including superseded revisions), exact DTO
  * shape, cross-record identity/state transitions and sanitizer consistency.
- * A valid local journal is not evidence of external identity or authorization. */
-function replay(records: readonly SocialRecord[]): State {
-  const state: State = {
-    profiles: new Map(), wallets: new Map(), follows: new Map(), friendships: new Map(),
-    preferences: new Map(), posts: new Map(), holds: new Map(), abuseAppeals: new Map(), guarded: false, lastAt: 0,
-  };
-  const ids = new Set<string>();
+ * A valid local journal is not evidence of external identity or authorization.
+ * Continues from `state`, which must be the replay of every earlier record. A
+ * refused record changes nothing; `commit: false` only checks. */
+function replay(records: readonly SocialRecord[], state: State = {
+  ids: new Set(), profiles: new Map(), handles: new Map(), wallets: new Map(), follows: new Map(), friendships: new Map(),
+  preferences: new Map(), posts: new Map(), holds: new Map(), abuseAppeals: new Map(), guarded: false, lastAt: 0,
+}, commit = true): State {
   for (const record of records) {
     identifier(record.id); time(record.at);
-    if (ids.has(record.id) || record.at < state.lastAt) invalid();
-    ids.add(record.id); state.lastAt = record.at;
+    if (state.ids.has(record.id) || record.at < state.lastAt) invalid();
     const base = { id: record.id, at: record.at };
     let canonical: SocialRecord;
+    let apply: () => void;
     switch (record.kind) {
       case "profile": {
         const p = record.profile;
         const data = profileData(p.id, {
           handle: p.handle, displayName: p.displayName, bio: record.originalBio, links: p.links, privacy: p.privacy,
         }, historicalHosts(p.bio, p.links), state.profiles.get(p.id), false);
-        if ([...state.profiles.values()].some(other => other.id !== p.id && other.handle === data.handle)) conflict();
+        if ((state.handles.get(data.handle) ?? data.id) !== data.id) conflict();
         canonical = { ...base, kind: "profile", profile: data, originalBio: record.originalBio };
-        state.profiles.set(p.id, data);
+        apply = () => {
+          const previous = state.profiles.get(data.id);
+          if (previous) state.handles.delete(previous.handle);
+          state.handles.set(data.handle, data.id);
+          state.profiles.set(data.id, data);
+        };
         break;
       }
       case "wallet": {
         const { ownerId, walletId, visible } = record;
         identifier(ownerId); identifier(walletId); bool(visible);
         if (!state.profiles.has(ownerId)) denied();
-        canonical = { ...base, kind: "wallet", ownerId, walletId, visible };
-        state.wallets.set(directed(ownerId, walletId), canonical);
+        const wallet = { ...base, kind: "wallet" as const, ownerId, walletId, visible };
+        canonical = wallet;
+        apply = () => state.wallets.set(directed(ownerId, walletId), wallet);
         break;
       }
       case "follow": {
@@ -264,7 +273,7 @@ function replay(records: readonly SocialRecord[]): State {
         if (updatedAt !== record.at) invalid();
         const follow = { followerId, targetId, enabled, updatedAt };
         canonical = { ...base, kind: "follow", follow };
-        state.follows.set(directed(followerId, targetId), follow);
+        apply = () => state.follows.set(directed(followerId, targetId), follow);
         break;
       }
       case "friendship": {
@@ -273,7 +282,7 @@ function replay(records: readonly SocialRecord[]): State {
         // Idempotent request/accept/revoke never appends a redundant transition.
         if (next === friendship(state, actorId, targetId)) invalid();
         canonical = { ...base, kind: "friendship", actorId, targetId, action, friendship: next };
-        state.friendships.set(pair(actorId, targetId), next);
+        apply = () => state.friendships.set(pair(actorId, targetId), next);
         break;
       }
       case "preference": {
@@ -281,8 +290,9 @@ function replay(records: readonly SocialRecord[]): State {
         relationTarget(state, ownerId, targetId);
         if (preference !== "block" && preference !== "mute") invalid();
         bool(enabled);
-        canonical = { ...base, kind: "preference", ownerId, targetId, preference, enabled };
-        state.preferences.set(preferenceKey(ownerId, targetId, preference), canonical);
+        const instruction = { ...base, kind: "preference" as const, ownerId, targetId, preference, enabled };
+        canonical = instruction;
+        apply = () => state.preferences.set(preferenceKey(ownerId, targetId, preference), instruction);
         break;
       }
       case "post": {
@@ -295,18 +305,23 @@ function replay(records: readonly SocialRecord[]): State {
           : postData(post.authorId, post.id, { kind: post.kind, text: original, link: post.link,
             evidenceReferences: post.evidenceReferences, visibility: post.visibility }, record.at, hosts, false);
         canonical = { ...base, kind: "post", post: next, original };
-        if (Object.hasOwn(record, "abuse")) {
+        let hold: Hold | undefined;
+        const guarded = Object.hasOwn(record, "abuse");
+        if (guarded) {
           const assessment = record.abuse;
           validateAbuseAssessment(assessment);
           // Room-only rate reasons cannot occur on a social thread. Even
           // clean assessments mark adoption of the guard in this journal.
           if (assessment.retryAfterSeconds !== null) invalid();
           canonical = { ...canonical, abuse: assessment };
-          state.guarded = true;
-          if (assessment.reasons.length) state.holds.set(post.id, { postId: post.id, authorId: post.authorId,
-            evidence: { synthetic: true, id: record.id, at: record.at, assessment, appeal: "unfiled" } });
+          if (assessment.reasons.length) hold = { postId: post.id, authorId: post.authorId,
+            evidence: { synthetic: true, id: record.id, at: record.at, assessment, appeal: "unfiled" } };
         } else if (state.guarded) invalid();
-        state.posts.set(post.id, [...history, next]);
+        apply = () => {
+          if (guarded) state.guarded = true;
+          if (hold) state.holds.set(next.id, hold);
+          state.posts.set(next.id, [...history, next]);
+        };
         break;
       }
       case "abuse-appeal": {
@@ -319,14 +334,17 @@ function replay(records: readonly SocialRecord[]): State {
             appeal.createdAt < held.evidence.at || held.authorId !== appeal.appellantId ||
             held.evidence.appeal !== "unfiled") denied();
         const evidence = pendingAbuseAppeal(held.evidence);
-        state.holds.set(held.postId, { ...held, evidence });
-        state.abuseAppeals.set(appeal.id, { state: "pending", appeal });
+        apply = () => {
+          state.holds.set(held.postId, { ...held, evidence });
+          state.abuseAppeals.set(appeal.id, { state: "pending", appeal });
+        };
         canonical = { ...base, kind: "abuse-appeal", synthetic: true, appeal };
         break;
       }
       default: return invalid();
     }
     if (!isDeepStrictEqual(record, canonical)) invalid();
+    if (commit) { state.ids.add(record.id); state.lastAt = record.at; apply(); }
   }
   return state;
 }
@@ -351,6 +369,7 @@ export class SocialService {
   private readonly moderation: SocialVisibility;
   private readonly abuse?: AbusePolicy;
   private writeFailed = false;
+  private validated?: State;
   constructor(private readonly repository: CommunityRepository<SocialRecord>, private readonly clock: () => number, options: SocialOptions = {}) {
     const hosts = options.allowedHosts ?? [];
     validateAllowedHosts(hosts);
@@ -370,8 +389,20 @@ export class SocialService {
 
   private state(): State {
     if (this.writeFailed) throw new Error("Social journal write failed; reopen and validate before reads or writes");
-    try { return replay(this.repository.all()); }
+    try { return this.load(); }
     catch (error) { throw new Error("Invalid social journal", { cause: error }); }
+  }
+  /** The replay of the whole journal as it is now. Only records added since the
+   * last call are read when the port can name them (whoever added them);
+   * otherwise, at open and after any refusal, everything is replayed.
+   * The result is live and private: clone whatever leaves this class. */
+  private load(): State {
+    const previous = this.validated;
+    this.validated = undefined; // stays dropped if anything below throws
+    const added = previous && this.repository.since?.(previous.ids.size);
+    const s = added ? replay(added, previous) : replay(this.repository.all());
+    if (this.repository.since) this.validated = s;
+    return s;
   }
   private actor(identity: CommunityIdentity): string {
     try { requireRead(identity); identifier(identity.principalId); }
@@ -384,7 +415,7 @@ export class SocialService {
     return { id: "social-event-" + randomUUID(), at };
   }
   private append(record: SocialRecord, publication = false): void {
-    replay([...this.repository.all(), record]);
+    replay([record], this.load(), false);
     // A current policy check must precede the effect even after the journal
     // adapter has run. A refusal is not an uncertain append acknowledgment.
     if (publication) requireReconCompliance("publication");
@@ -484,7 +515,7 @@ export class SocialService {
     // Private owner metadata remains accessible; audience-facing copy has
     // no approved Q05 channel. Allow withdrawal to private visibility.
     if (profile.privacy.visibility !== "private") requireReconCompliance("publication");
-    if ([...s.profiles.values()].some(other => other.id !== owner && other.handle === profile.handle)) conflict();
+    if ((s.handles.get(profile.handle) ?? owner) !== owner) conflict();
     if (!isDeepStrictEqual(profile, s.profiles.get(owner))) {
       this.append({ ...this.base(s), kind: "profile", profile, originalBio: input.bio }, profile.privacy.visibility !== "private");
     }

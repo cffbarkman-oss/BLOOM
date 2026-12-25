@@ -7,7 +7,7 @@ import type { PromotionalConsent } from "./social-consent.js";
 import { SocialModerationService } from "./social-moderation.js";
 import type { SocialModerationRecord } from "./social-moderation.js";
 import { SocialService } from "./social.js";
-import type { SocialRecord } from "./social-types.js";
+import type { SocialRecord, SocialTarget } from "./social-types.js";
 import { ModerationWorkspace, type ModerationAuditEntry, type ModerationWorkspaceOptions,
   type ModerationWorkspaceTarget } from "./moderation-workspace.js";
 import type { CommunityIdentity } from "./types.js";
@@ -81,7 +81,10 @@ export class SocialBackend {
         labels: target => currentWorkspace()?.labels(target) ?? [],
       },
     });
-    moderation = new SocialModerationService(repositories.moderation, target => this.service.ownerOf(target), clock, options.reviewers);
+    // The domain journal is append-only and its replay refuses a post whose
+    // author changes, so an owner is permanent; ownerOf throws once it is unreadable.
+    const ownerOf = Object.assign((target: SocialTarget) => this.service.ownerOf(target), { permanent: true as const });
+    moderation = new SocialModerationService(repositories.moderation, ownerOf, clock, options.reviewers);
     this.moderation = moderation;
     // Consent binds metadata only, including an owner's ability to revoke
     // while hidden. It cannot authorize distribution of a held revision.
