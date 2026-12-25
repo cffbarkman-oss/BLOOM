@@ -23,6 +23,7 @@ import type { Interval, Trade } from "@bark/chart";
 import { HistoryReadIndex, type CandleHistoryPage, type HistoryPage } from "./history-read.js";
 export { MAX_HISTORY_ITEMS } from "./history-read.js";
 export type { CandleHistoryPage, HistoryPage } from "./history-read.js";
+import { TradeObservationIndex } from "./trade-observations.js";
 import { PageIdentityMismatch, type PageSubject } from "@bark/tokenpage";
 import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
 import { appendGapJournal, clearPendingMarker, isRecord, isSlot, readGapJournal, readPendingMarker,
@@ -139,8 +140,9 @@ function eventView() {
     readHistory: new HistoryReadIndex(),
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
-    // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
-    observationSummaries: undefined as TradeObservationSummary[] | undefined,
+    // Derived facts of this exact retained view: built on the first discovery read, then kept up
+    // to date by publish(), which drops them when a change cannot be followed exactly.
+    observations: undefined as TradeObservationIndex | undefined,
     malformedRows: 0,
     malformedExtent: false,
     problemSlots: new Set<number>(),
@@ -390,6 +392,7 @@ export class FileEventStore {
       view.events.push(event);
       view.eventsById.set(id, event);
       this.index(event, view);
+      if (view.observations?.add(event, view.events.length - 1) === false) view.observations = undefined;
       return;
     }
     // The objects are private; updating an indexed occurrence in place also updates its
@@ -397,7 +400,12 @@ export class FileEventStore {
     // or kind. A stable suffix can also replace a prior malformed typed observation
     // that parse() did not use as merge evidence; maintain bucket membership in either case.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
+    const observed = view.observations === undefined ? undefined : { ...previous };
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
+    if (observed !== undefined &&
+        view.observations?.replace(observed, previous, () => view.events.lastIndexOf(previous)) === false) {
+      view.observations = undefined;
+    }
     const nextMint = previous.kind === "trade" ? previous.mint : undefined;
     if (previousMint !== nextMint) {
       const bucket = previousMint === undefined ? undefined : view.tradesByMint.get(previousMint);
@@ -463,9 +471,6 @@ export class FileEventStore {
 
   private publishIndexed(events: readonly EventEnvelope[]): void {
     const affectedMints = new Set<string>();
-    // Replacement/recovery create a fresh EventView. An accepted suffix or acknowledged
-    // append invalidates this view's cached summary before mutating any indexed row.
-    if (events.length > 0) this.view.observationSummaries = undefined;
     for (const event of events) {
       const valid = envelope(event);
       if (!valid) this.malformed(event, this.view);
@@ -735,41 +740,30 @@ export class FileEventStore {
     return structuredClone(this.view.tradesByMint.get(mint) ?? []);
   }
 
-  /** Detached discovery facts from one observed journal view. Build once on first read
-   * after an accepted change (including replay enrichment); repeated requests copy only
-   * the per-mint summaries. Replay can enrich an older launch, so the original append
-   * positions, not replay-time order, still determine the last known creator per mint.
-   * As with snapshot(), a rejected refresh returns the retained facts, not a new view. */
-  tradeObservationSummaries(): TradeObservationSummary[] {
+  /** Discovery facts of the current observed view. Replacement and recovery publish a fresh view,
+   * so the first read after them, as after a start, builds the facts from all its events. As with
+   * snapshot(), a rejected refresh keeps the retained facts, not a new view. */
+  private tradeObservations(): TradeObservationIndex {
     this.refresh();
-    if (this.view.observationSummaries === undefined) {
-      type Draft = Omit<TradeObservationSummary, "sources"> & { sources: Set<string> };
-      const byMint = new Map<string, Draft>();
-      const creators = new Map<string, string>();
-      for (const event of this.view.events) {
-        if (event.mint === undefined) continue;
-        if (event.kind === "trade") {
-          let draft = byMint.get(event.mint);
-          if (draft === undefined) {
-            draft = { mint: event.mint, trades: 0, firstTradeAt: event.blockTime,
-              lastTradeAt: event.blockTime, searchLastTradeAt: 0, creator: null, sources: new Set<string>() };
-            byMint.set(event.mint, draft);
-          }
-          draft.trades++;
-          draft.sources.add(event.source);
-          if (event.blockTime < draft.firstTradeAt) draft.firstTradeAt = event.blockTime;
-          if (event.blockTime > draft.lastTradeAt) draft.lastTradeAt = event.blockTime;
-          if (event.blockTime > draft.searchLastTradeAt) draft.searchLastTradeAt = event.blockTime;
-        } else if (event.kind === "launch") {
-          const payload = event.payload as { creator?: string } | undefined;
-          if (payload?.creator !== undefined) creators.set(event.mint, payload.creator);
-        }
-      }
-      this.view.observationSummaries = [...byMint.values()].map(draft => ({
-        ...draft, creator: creators.get(draft.mint) ?? null, sources: [...draft.sources],
-      }));
-    }
-    return structuredClone(this.view.observationSummaries);
+    return this.view.observations ??= new TradeObservationIndex(this.view.events);
+  }
+
+  /** Detached discovery facts of every mint with a trade. Replay can enrich an older launch, so the
+   * original append positions, not replay-time order, determine the last known creator per mint. */
+  tradeObservationSummaries(): TradeObservationSummary[] {
+    return this.tradeObservations().all();
+  }
+
+  /** One detached page of those facts, newest first trade first, after the mint `after` if it is known.
+   * `total` counts all mints with a trade. `limit` is a positive integer. */
+  newestTradeObservations(limit: number, after?: string): { items: TradeObservationSummary[]; total: number } {
+    return this.tradeObservations().newest(limit, after);
+  }
+
+  /** The most traded mints whose address contains `query` (all when it is empty), detached.
+   * `total` counts all mints with a trade, not the matches. `limit` is a positive integer. */
+  searchTradeObservations(query: string, limit: number): { items: TradeObservationSummary[]; total: number } {
+    return this.tradeObservations().search(query, limit);
   }
 
   /** Bounded read-only history windows over indexed positions, not complete snapshots. */
