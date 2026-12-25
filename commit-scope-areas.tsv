@@ -1227,6 +1227,7 @@ tcw-source-check-git-cache	phase-a/launchpad/overnight/workspace-index/source-ch
 tcw-gate-git-reads	docs/privacy-data-map.d/tcw-gate-git-reads.md,docs/review/attack-surface.md,scripts/audit-status.mjs,scripts/check-frontier-boundary.mjs,scripts/check-protected.mjs,scripts/check-protected.synthetic.test.mjs,scripts/compliance-sites.mjs,scripts/frontier-source-policy.mjs,scripts/frontier-todos.mjs,scripts/i18n-check.mjs,scripts/migrations-check.mjs,scripts/package-sections.mjs,scripts/privacy-data-map.mjs,scripts/recon-fence-sites.mjs,scripts/register-self-row.mjs,scripts/review-surface.mjs,scripts/test-concurrency.synthetic.test.mjs,scripts/test-reporter-pinned.mjs,scripts/test-todos.mjs,scripts/tsgo-canary.mjs
 tcw-cli-check-parallel	docs/env.md,docs/privacy-data-map.d/tcw-cli-check-parallel.md,scripts/cli-check.mjs
 tcw-secret-scan-prefilter	scripts/secret-scan.mjs
+tcw-unit-tests	docs/env.md,docs/frontier-boundary.md,docs/privacy-data-map.d/tcw-unit-tests.md,docs/review/attack-surface.md,packages/cli/test/label-export.test.ts,packages/eval/test/tree-hygiene.synthetic.test.ts,packages/harness/test/seed.test.ts,scripts/check-frontier-boundary.mjs,scripts/package-sections.mjs,scripts/seed.mjs
 gates-docs	review-tests/gates-docs/,docs/review/
 programs	review-tests/programs/,docs/review/
 web-embed-cli	review-tests/web-embed-cli/,docs/review/
