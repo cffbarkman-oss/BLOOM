@@ -681,7 +681,7 @@ covers it.
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `4d1f25fe2c57fd3f-f0e892da043c9942-5208f940bb329cc5-01c46205e60ed62b` |
 | `nonstore` | `scripts/ci-workflow-schema.mjs` | `e8d5a8eb1f85584f-d1eb4875c5bacd90-09a77d5f5c8e0cde-f5674e06ae68d75c` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
-| `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
+| `nonstore` | `scripts/cli-check.mjs` | `a3812c263410f2d4-da32f2f3f355b8fd-61ae7babf0848cb7-2a6dd94e79d6169e` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
 | `nonstore` | `scripts/counts.mjs` | `f1fc53077483ef77-042c2d218d74fe33-df5f3219eb1aee6c-85d5549fe76a2afd` |
