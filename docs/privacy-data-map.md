@@ -739,7 +739,7 @@ covers it.
 | `nonstore` | `scripts/registers-refresh.mjs` | `735d36fb6292d8bb-670653e5a7092c9b-c7e5f10d26c7586b-2482e35fe6f03159` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
-| `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |
+| `nonstore` | `scripts/recon-fence-sites.mjs` | `e0feba0e8a41a7eb-ec31d11c1890684d-8e2fbdf7c3a78f23-6f3203c4cfc091c6` |
 | `nonstore` | `scripts/routes-doc.mjs` | `ff221a06e6c12619-5ba12c52c86e5c6c-c6a9b0c1fe28b421-22474bb29259b62f` |
 | `nonstore` | `scripts/runner-preflight.mjs` | `eca8533342ab0c3e-3ce16689a6442bef-02c0a6f4dade74be-fd709bc3d7378efa` |
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
