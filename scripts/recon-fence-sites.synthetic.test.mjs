@@ -111,3 +111,49 @@ test("recon fence register numbers several sites in one symbol and keys test tit
   assert.ok(tests.includes("| test \"pending &#124; &lt;fence&gt;\" | test |"));
   assert.ok(tests.includes("| test (computed title) | test |"));
 });
+
+// scanFenceSites type-checks only files whose imports reach the fence. Each case below is a call in a
+// file that never names the fence's package, so a wrong shortcut would silently drop it.
+const caller = "packages/example/src/caller.ts";
+const unrelated = ["packages/other/src/index.ts", "export const unrelated = (value: string) => value; unrelated(\"none\");"];
+const callers = (source, files) => scan(source, caller, [unrelated, ...files]).map(row => [row.path, row.question]);
+
+test("recon fence inventory follows chains of re-exports, import types and require", () => {
+  const bridge = ["packages/example/src/bridge.ts", 'export * from "./inner.js";'];
+  const inner = ["packages/example/src/inner.ts", 'export { requireOwnerDecision as gate } from "@bark/frontier";'];
+  assert.deepEqual(callers('import { gate } from "./bridge.js"; gate("Q14", "chain");', [bridge, inner]), [[caller, "Q14"]]);
+  assert.deepEqual(callers('export function run(gate: typeof import("./bridge.js").gate) { gate("N1", "import type"); }', [bridge, inner]), [[caller, "N1"]]);
+  assert.deepEqual(scan('export {}; const { gate } = require("./bridge.js"); gate("N2", "required");', "scripts/caller.mjs", [
+    unrelated, ["scripts/bridge.mjs", ""], ["scripts/bridge.js", 'export { requireOwnerDecision as gate } from "@bark/frontier";'],
+  ]).map(row => row.question), ["N2"]);
+});
+
+test("recon fence inventory follows a fence passed on as a value or an inferred type", () => {
+  const holder = ["packages/example/src/holder.ts",
+    'import { requireOwnerDecision } from "@bark/frontier"; export const tools = { run: requireOwnerDecision };'];
+  const maker = ["packages/example/src/maker.ts",
+    'import { tools } from "./holder.js"; export function make() { return { inner: tools }; }'];
+  assert.deepEqual(callers('import { make } from "./maker.js"; const { run } = make().inner; run("Q14", "value");', [holder, maker]), [[caller, "Q14"]]);
+  // A callback parameter gets its type from the module that calls it.
+  const taker = ["packages/example/src/taker.ts",
+    'import { tools } from "./holder.js"; export function use(action: (run: typeof tools.run) => void) { action(tools.run); }'];
+  assert.deepEqual(callers('import { use } from "./taker.js"; use(run => run("Q03", "callback"));', [holder, taker]), [[caller, "Q03"]]);
+});
+
+test("recon fence inventory checks every file when types can travel without an import", () => {
+  const typeOf = 'typeof import("@bark/frontier").requireOwnerDecision';
+  const cases = {
+    "global augmentation": ["packages/example/src/globals.ts", "export {}; declare global { var fence: " + typeOf + "; }"],
+    "script file": ["packages/example/src/script.ts", "declare var fence: " + typeOf + ";"],
+    "UMD global": ["packages/example/src/umd.d.ts", "export const run: " + typeOf + "; export as namespace umd;"],
+  };
+  for (const [name, file] of Object.entries(cases)) {
+    const call = name === "UMD global" ? "umd.run" : "fence";
+    assert.deepEqual(callers("export {}; " + call + '("Q14", "ambient");', [file]), [[caller, "Q14"]], name);
+  }
+  // A module augmentation adds the fence to a type the caller imports from a file that does not reach it.
+  assert.deepEqual(callers('import { box } from "./box.js"; box.fence("Q14", "augmented");', [
+    ["packages/example/src/box.ts", "export interface Box { size: number } export declare const box: Box;"],
+    ["packages/example/src/augment.ts", 'export {}; declare module "./box.js" { interface Box { fence: ' + typeOf + " } }"],
+  ]), [[caller, "Q14"]]);
+});
