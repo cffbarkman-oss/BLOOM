@@ -44,9 +44,9 @@ Recon and frontier targets must have a registered workspace owner; an import or 
 an unclassified repository-local module is refused at the importing file.
 This includes ordinary TypeScript aliases resolving outside the workspace
 layout, and explicit relative/file paths. Existing recon tests for
-`packages/eval`, `packages/projection` and `packages/runner` respectively
-exercise `scripts/eval-holdout.mjs`, `scripts/record-rpc.mjs` and
-`scripts/serve-args.mjs`. These exact tools are classified as recon-owned
+`packages/eval`, `packages/projection`, `packages/runner` and `packages/harness`
+respectively exercise `scripts/eval-holdout.mjs`, `scripts/record-rpc.mjs`,
+`scripts/serve-args.mjs` and `scripts/seed.mjs`. These exact tools are classified as recon-owned
 for import checks, scanned in their own right and directly importable only
 by the named workspace's tests. A directory-wide exemption would not preserve this
 boundary. Literal import.meta.url imports in compiled TypeScript tests are

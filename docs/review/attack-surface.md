@@ -562,14 +562,14 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:614` |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:611`, `scripts/gate-mutations.mjs:106` |
 | `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:771`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:105` |
-| `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
+| `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:56`, `packages/harness/test/seed.test.ts:57`, `scripts/seed.mjs:114` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994` |
 | `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs:993` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:170` |
 | `BARK_DRIFT_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:396` |
 | `BARK_DRIFT_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:392` |
 | `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs:170` |
-| `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:40`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:28`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:98` |
+| `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:40`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:54`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:104` |
 | `BARK_FLAKY` | `scripts/flaky.mjs:334`, `scripts/flaky.synthetic.test.mjs:29`, `scripts/flaky.synthetic.test.mjs:30` |
 | `BARK_FRONTIER_F01` | `packages/frontier-gates/src/flags.ts:7` |
 | `BARK_FRONTIER_F02` | `packages/frontier-gates/src/flags.ts:8` |

@@ -24,13 +24,40 @@ function temporary(t: TestContext): string {
   return parent;
 }
 
-function seed(target: string | undefined, options: { production?: boolean; config?: string } = {}) {
+type RunSeed = (io: {
+  argv: string[];
+  env: NodeJS.ProcessEnv;
+  stdout: { write(chunk: string): unknown };
+  stderr: { write(chunk: string): unknown };
+}) => number;
+const { runSeed } = await import(new URL("../../../../scripts/seed.mjs", import.meta.url).href) as { runSeed: RunSeed };
+
+// The exporter in this process, with exactly the environment a child would get (process.env is
+// swapped for the call, since some modules read it directly) and captured output.
+function seedInProcess(argv: string[], env: NodeJS.ProcessEnv) {
+  const previous = { ...process.env };
+  for (const key of Object.keys(process.env)) delete process.env[key];
+  Object.assign(process.env, env);
+  let stdout = "";
+  let stderr = "";
+  try {
+    const status = runSeed({ argv, env, stdout: { write(chunk) { stdout += chunk; } }, stderr: { write(chunk) { stderr += chunk; } } });
+    return { status, stdout, stderr, signal: null };
+  } finally {
+    for (const key of Object.keys(process.env)) delete process.env[key];
+    Object.assign(process.env, previous);
+  }
+}
+
+// `spawn: true` keeps a real `node scripts/seed.mjs` smoke: entry point, exit code and streams.
+function seed(target: string | undefined, options: { production?: boolean; config?: string; spawn?: boolean } = {}) {
   const env: NodeJS.ProcessEnv = { ...process.env, BARK_ENV: options.production ? "production" : "synthetic" };
   // Ensure tests can never use the calling shell's target store.
   delete env.BARK_DATA_DIR;
   if (target !== undefined) env.BARK_DATA_DIR = target;
-  const args = options.config ? [seedScript, "--config", options.config] : [seedScript];
-  const result = spawnSync(process.execPath, args, {
+  const argv = options.config ? ["--config", options.config] : [];
+  if (!options.spawn) return seedInProcess(argv, env);
+  const result = spawnSync(process.execPath, [seedScript, ...argv], {
     env, encoding: "utf8", timeout: 15_000,
   });
   if (result.error) throw result.error;
@@ -38,8 +65,8 @@ function seed(target: string | undefined, options: { production?: boolean; confi
   return result;
 }
 
-function successful(target: string, config?: string) {
-  const result = seed(target, { config });
+function successful(target: string, config?: string, spawn = false) {
+  const result = seed(target, { config, spawn });
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.stdout.includes(disclaimer));
   assert.deepEqual(readdirSync(target), [filename]);
@@ -49,8 +76,8 @@ function successful(target: string, config?: string) {
   return { raw, calculated };
 }
 
-function denied(target: string | undefined, match: RegExp, production = false) {
-  const result = seed(target, { production });
+function denied(target: string | undefined, match: RegExp, production = false, spawn = false) {
+  const result = seed(target, { production, spawn });
   assert.equal(result.status, 1, result.stdout + "\n" + result.stderr);
   assert.match(result.stderr, match);
   assert.equal(result.stdout, "");
@@ -112,7 +139,7 @@ function assertMarked(record: SeedRecord) {
 test("seed refuses production without even creating the requested directory", t => {
   const parent = temporary(t);
   const absent = join(parent, "absent");
-  denied(absent, /production/i, true);
+  denied(absent, /production/i, true, true);
   assert.equal(existsSync(absent), false);
   const existing = join(parent, "existing");
   mkdirSync(existing);
@@ -217,7 +244,7 @@ test("seed marks every dataset record and covers each lifecycle and evidence sta
 test("seed is deterministic across separate directories and repeated same-directory runs", t => {
   const parent = temporary(t);
   const firstPath = join(parent, "one");
-  const first = successful(firstPath);
+  const first = successful(firstPath, undefined, true);
   const second = successful(join(parent, "two"));
   const replay = successful(firstPath);
   assert.equal(first.calculated, second.calculated);
