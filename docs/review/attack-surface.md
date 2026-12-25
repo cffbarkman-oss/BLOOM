@@ -555,13 +555,13 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:771`, `scripts/counts.mjs:58`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:104`, `scripts/gen-api-changelog.mjs:513`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:773`, `scripts/counts.mjs:58`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:104`, `scripts/gen-api-changelog.mjs:513`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
 | `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
 | `BARK_CAPTURE_SIGNATURE` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:15` |
 | `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:614` |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:611`, `scripts/gate-mutations.mjs:106` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:771`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:105` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:773`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:105` |
 | `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994` |
 | `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs:993` |
@@ -1550,6 +1550,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs) | `BigInt`, `JSON.parse`, `URL`, `validateCorpusRecord`, `validateManifestShape` |
 | [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs) | `JSON.parse`, `URL`, `validate` |
+| [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `JSON.parse`, `json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `JSON.parse` |
