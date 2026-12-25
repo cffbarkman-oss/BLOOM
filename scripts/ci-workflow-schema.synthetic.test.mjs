@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { NIGHTLY_CRON, TIERS_MARKER, classifyCommand, historyPreflight, parseWorkflowYaml, resultCommand, resultJobs, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
+import { NIGHTLY_CRON, TIERS_MARKER, classifyCommand, historyPreflight, mergeCommand, parseWorkflowYaml, resultCommand, resultJobs, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
+import { shardNames } from "./gate-shards.mjs";
 
 const automatic = () => readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 const optional = () => readFileSync(new URL("../.github/workflows/ci-optional.yml", import.meta.url), "utf8");
@@ -17,6 +18,12 @@ const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function stepBlock(source, command) {
   const match = new RegExp("^ {6}- run: " + escapeRegExp(command) + "\\n(?: {8,}\\S.*\\n)*", "m").exec(source);
   assert.ok(match, "step present: " + command);
+  return match[0];
+}
+/** The complete text of a step that starts with a `name:` line. */
+function namedStepBlock(source, name) {
+  const match = new RegExp("^ {6}- name: " + escapeRegExp(name) + "\\n(?: {8,}\\S.*\\n)*", "m").exec(source);
+  assert.ok(match, "step present: " + name);
   return match[0];
 }
 /** Replace every `from` inside one job's section of the automatic workflow. */
@@ -41,19 +48,18 @@ const NIGHTLY = TIER + " == 'full' && (github.event_name == 'schedule' || github
 const LIGHT_ONLY = TIER + " == 'light'";
 const UPLOAD = "always() && (" + HEAVY_WORK + ")";
 const EIGHT = ["build (22)", "build (24)", "unit (22)", "unit (24)", "system (22)", "system (24)", "gates (22)", "gates (24)"];
-const CHECKS = ["changes", "light", ...EIGHT, "CI result"];
 const SETUP_RUNS = [historyPreflight, "node scripts/lockfile-check.mjs", "npm ci", "npm run build"];
 
 /** A model of GitHub's expression rules for the forms ci.yml uses: single-quoted
  * strings, integers, true, false, null, dotted context paths with `.*.`
- * object filters, always(),
- * contains(), format(), parentheses, ==, !=, && and ||. && and || return an
+ * object filters, always(), cancelled() (never here: no run in this model is cancelled),
+ * contains(), format(), fromJSON(), parentheses, !, ==, !=, && and ||. && and || return an
  * operand; string comparison ignores case; other mixed types compare as
  * numbers; a missing property is null; a filter over a missing value is an
  * empty array. Anything else throws. It is this test's model of the documented
  * rules, not GitHub's evaluator. */
 function evaluate(text, contexts) {
-  const token = /\s*('(?:[^']|'')*'|\d+|[A-Za-z_]\w*(?:\.(?:[A-Za-z_]\w*|\*))*|==|!=|&&|\|\||[(),])/y;
+  const token = /\s*('(?:[^']|'')*'|\d+|[A-Za-z_]\w*(?:\.(?:[A-Za-z_]\w*|\*))*|==|!=|!|&&|\|\||[(),])/y;
   const tokens = [];
   for (let at = 0; text.slice(at).trim() !== "";) {
     token.lastIndex = at;
@@ -82,6 +88,8 @@ function evaluate(text, contexts) {
   };
   const call = (name, args) => {
     if (name === "always" && args.length === 0) return true;
+    if (name === "cancelled" && args.length === 0) return false;
+    if (name === "fromJSON" && args.length === 1 && typeof args[0] === "string") return JSON.parse(args[0]);
     if (name === "contains" && args.length === 2) {
       const [within, item] = args;
       if (Array.isArray(within)) return within.some(entry => equal(entry, item));
@@ -99,6 +107,7 @@ function evaluate(text, contexts) {
   function primary() {
     const next = take();
     if (next === "(") { const value = or(); take(")"); return value; }
+    if (next === "!") return !truthy(primary());
     if (next.startsWith("'")) return next.slice(1, -1).replaceAll("''", "'");
     if (/^\d+$/.test(next)) return Number(next);
     if (next === "true" || next === "false") return next === "true";
@@ -196,9 +205,11 @@ function layout(workflow, github, classified) {
     // A job-level `if:` sees `github` but not `matrix`; a false one skips the whole job.
     if (job.if !== undefined && !evaluate(wholeExpression(job.if), { github, needs: { changes: { outputs: { tier } } } }).truthy) { skippedJobs.push(name); continue; }
     const matrix = job.strategy?.matrix;
-    const entries = matrix?.node ? matrix.node.map(node => ({ node })) : matrix?.check ? matrix.check.map(check => ({ check })) : [{}];
+    const values = value => typeof value === "string" ? evaluate(wholeExpression(value), { github, needs: { changes: { outputs: { tier } } } }).value : value;
+    const entries = matrix?.shard ? values(matrix.node).flatMap(node => values(matrix.shard).map(shard => ({ node, shard })))
+      : matrix?.node ? matrix.node.map(node => ({ node })) : matrix?.check ? matrix.check.map(check => ({ check })) : [{}];
     for (const entry of entries) {
-      const check = entry.node !== undefined ? name + " (" + entry.node + ")" : entry.check ?? job.name;
+      const check = entry.shard !== undefined ? name + " (" + entry.node + ", " + entry.shard + ")" : entry.node !== undefined ? name + " (" + entry.node + ")" : entry.check ?? job.name;
       const contexts = { github, env: workflowEnv, matrix: entry, needs: { changes: { outputs: { tier } } } };
       const ran = job.steps.filter(step => step.if === undefined || evaluate(step.if, contexts).truthy);
       // A leg does all of its setup or none: never a partial checkout, install or build,
@@ -210,11 +221,11 @@ function layout(workflow, github, classified) {
         assert.ok(setupRan === setup.length || ran.every(isSetup), check + " runs a command without its setup");
       }
       const commands = ran.filter(step => step.run !== undefined && !isSetup(step));
-      const aggregate = commands.find(step => step.run === "npm run check" || step.run === "node scripts/check-all.mjs --tier light");
+      const aggregate = commands.find(step => step.run === "node scripts/gate-shards.mjs run ${{ matrix.shard }}" || step.run === "node scripts/check-all.mjs --tier light");
       legs[check] = {
         work: commands.length > 0,
         commands: commands.map(step => step.run),
-        ...(aggregate ? { env: Object.fromEntries(Object.entries(aggregate.env).map(([key, value]) => [key, interpolate(value, contexts)])) } : {}),
+        ...(aggregate ? { env: Object.fromEntries(Object.entries(aggregate.env).map(([key, value]) => [key, interpolate(String(value), contexts)])) } : {}),
       };
     }
   }
@@ -235,28 +246,36 @@ function* layouts(workflow) {
   }
 }
 
-test("automatic CI: changes, light, four matrix jobs and CI result; every leg needs the tier", () => {
+/** The shard legs a tier starts: every shard of the plan, per Node version. */
+const shardLegs = tier => (tier === "full" ? [22, 24] : tier === "heavy" ? [22] : [])
+  .flatMap(node => shardNames(tier === "full").map(shard => "shards (" + node + ", " + shard + ")"));
+
+test("automatic CI: changes, light, five matrix jobs and CI result; every leg needs the tier", () => {
   const { jobs } = validateWorkflowSchema("automatic", automatic());
-  assert.deepEqual(Object.keys(jobs), ["changes", "light", "build", "unit", "system", "gates", "ci-result"]);
+  assert.deepEqual(Object.keys(jobs), ["changes", "light", "build", "unit", "system", "shards", "gates", "ci-result"]);
   assert.equal(jobs.changes.needs, undefined);
   assert.equal(jobs.changes.name, "changes");
   const EXPECTED_JOB_IF = {
     light: "${{ " + LIGHT_ONLY + " }}",
     build: "${{ " + TIER + " == 'heavy' || " + FULL_ONLY + " }}",
-    gates: "${{ " + TIER + " == 'heavy' || " + FULL_ONLY + " }}",
+    shards: "${{ " + TIER + " == 'heavy' || " + FULL_ONLY + " }}",
+    gates: "${{ !cancelled() && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}",
     unit: "${{ " + FULL_ONLY + " }}",
     system: "${{ " + FULL_ONLY + " }}",
   };
   for (const name of ["build", "unit", "system", "gates"]) {
     const job = jobs[name];
-    assert.equal(job.needs, "changes");
+    assert.deepEqual(job.needs, name === "gates" ? ["changes", "shards"] : "changes");
     assert.equal(job.if, EXPECTED_JOB_IF[name]);
     assert.deepEqual(job.strategy.matrix.node, [22, 24]);
-    assert.equal(job.steps.find(step => step.uses === "actions/setup-node@v4").with.cache, "npm");
+    assert.equal(job.steps.find(step => step.uses === "actions/setup-node@v4").with.cache, name === "gates" ? undefined : "npm");
   }
+  assert.equal(jobs.shards.needs, "changes");
+  assert.equal(jobs.shards.if, EXPECTED_JOB_IF.shards);
+  assert.equal(jobs.shards.strategy["fail-fast"], false);
   assert.equal(jobs.light.needs, "changes");
   assert.equal(jobs.light.if, EXPECTED_JOB_IF.light);
-  assert.deepEqual(jobs["ci-result"].needs, ["changes", "light", "build", "unit", "system", "gates"]);
+  assert.deepEqual(jobs["ci-result"].needs, ["changes", "light", "build", "unit", "system", "shards", "gates"]);
   assert.deepEqual(resultJobs, jobs["ci-result"].needs);
 });
 
@@ -290,10 +309,11 @@ test("CI result: runs after every job, also after a failure, and evaluates the t
   const job = jobs["ci-result"];
   assert.equal(job.if, "${{ always() }}");
   assert.deepEqual(job.steps.map(step => step.run ?? step.uses), ["actions/checkout@v4", "actions/setup-node@v4", resultCommand]);
-  assert.equal(resultCommand, "node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} changes=${{ needs.changes.result }} light=${{ needs.light.result }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} system=${{ needs.system.result }} gates=${{ needs.gates.result }}");
+  assert.equal(resultCommand, "node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} changes=${{ needs.changes.result }} light=${{ needs.light.result }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} system=${{ needs.system.result }} shards=${{ needs.shards.result }} gates=${{ needs.gates.result }}");
   const source = automatic();
   rejectChanged("automatic", source, inJob(source, "ci-result", "${{ always() }}", "${{ success() }}"), "skipped after a failure");
-  rejectChanged("automatic", source, inJob(source, "ci-result", "needs: [changes, light, build, unit, system, gates]", "needs: [changes, light, build, system, gates]"), "unit not needed");
+  rejectChanged("automatic", source, inJob(source, "ci-result", "needs: [changes, light, build, unit, system, shards, gates]", "needs: [changes, light, build, system, shards, gates]"), "unit not needed");
+  rejectChanged("automatic", source, source.replace(" shards=${{ needs.shards.result }}", ""), "shards result not judged");
   rejectChanged("automatic", source, source.replace(" gates=${{ needs.gates.result }}", " gates=success"), "gates result hard-coded");
   rejectChanged("automatic", source, source.replace(resultCommand, resultCommand + " || true"), "result ignored");
   rejectChanged("automatic", source, inJob(source, "ci-result", "      - run: node scripts/ci-tier.mjs --result", "      - continue-on-error: true\n        run: node scripts/ci-tier.mjs --result"), "result may fail");
@@ -307,37 +327,65 @@ test("the two-tier marker line is required exactly once", () => {
   rejectChanged("automatic", source, source.replace(TIERS_MARKER, TIERS_MARKER + "\n" + TIERS_MARKER), "marker twice");
 });
 
-test("five exact per-Node gate artifacts", () => {
+test("five exact per-Node reports, each from one shard, and one result per shard", () => {
   const { jobs } = validateWorkflowSchema("automatic", automatic());
-  const artifacts = jobs.gates.steps.filter(step => step.uses === "actions/upload-artifact@v4");
-  assert.equal(artifacts.length, 5);
-  assert.deepEqual(artifacts.map(step => step.with.path).sort(), [
-    "dist/gate-summary.json", "dist/perf-budgets-report.synthetic.json", "dist/sbom.cdx.json",
-    "docs/audit/OPEN.md", "docs/frontier/STATUS.md",
-  ]);
-  for (const step of artifacts) {
-    // Upload after a failure too, but only on a leg that did the work (ci-05).
-    assert.equal(step.if, UPLOAD);
-    assert.ok(step.with.name.endsWith("-${{ matrix.node }}"));
+  const uploads = steps => steps.filter(step => step.uses === "actions/upload-artifact@v4");
+  const reports = uploads(jobs.shards.steps);
+  assert.deepEqual(reports.map(step => step.with.path), ["dist/gate-shard.json", "dist/perf-budgets-report.synthetic.json", "dist/sbom.cdx.json",
+    "docs/frontier/STATUS.md", "docs/audit/OPEN.md"]);
+  assert.equal(reports[0].if, "always()");
+  assert.equal(reports[0].with.name, "gate-shard-node-${{ matrix.node }}-${{ matrix.shard }}");
+  // One name per run and Node version, so exactly one shard may upload each report, after a failure too.
+  for (const tier of ["heavy", "full"]) {
+    for (const step of reports.slice(1)) {
+      const shards = shardNames(tier === "full").filter(shard => evaluate(step.if, { needs: { changes: { outputs: { tier } } }, matrix: { shard } }).truthy);
+      assert.equal(shards.length, 1, tier + " " + step.with.name);
+      assert.match(step.if, /^always\(\) && /);
+      assert.ok(step.with.name.endsWith("-${{ matrix.node }}"));
+    }
   }
+  const [summary, ...more] = uploads(jobs.gates.steps);
+  assert.deepEqual([summary.with.name, summary.with.path, summary.if, more.length], ["gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", UPLOAD, 0]);
 });
 
-test("gates job has 60 minutes for a full keep-going run; the other matrix jobs and light keep 30 (owner, #69)", () => {
+test("ci-30: the matrix is the shard plan, and the gates legs judge its results", () => {
   const { jobs } = validateWorkflowSchema("automatic", automatic());
-  assert.equal(jobs.gates["timeout-minutes"], 60);
-  for (const name of ["light", "build", "unit", "system"]) assert.equal(jobs[name]["timeout-minutes"], 30);
-  for (const name of ["changes", "ci-result"]) assert.equal(jobs[name]["timeout-minutes"], 10);
+  for (const [tier, nodes] of [["heavy", [22]], ["full", [22, 24]]]) {
+    const matrix = name => evaluate(wholeExpression(jobs.shards.strategy.matrix[name]), { needs: { changes: { outputs: { tier } } } }).value;
+    assert.deepEqual(matrix("node"), nodes, tier);
+    assert.deepEqual(matrix("shard"), shardNames(tier === "full"), tier);
+  }
+  const judge = jobs.gates.steps.at(-2);
+  // The bark-queue runner finds the check step by this name and its log by the `failed:` line.
+  assert.deepEqual([judge.name, judge.run, judge.env], ["Run npm run check", mergeCommand, { BARK_PERF_RUN: "${{ env.BARK_CI_TRUNK }}" }]);
   const source = automatic();
-  const gatesAt = source.indexOf("  gates:");
-  const withGates = minutes => source.slice(0, gatesAt) + source.slice(gatesAt).replace("timeout-minutes: 60", "timeout-minutes: " + minutes);
-  for (const minutes of [30, 120]) assert.throws(() => validateWorkflowSchema("automatic", withGates(minutes)), /CI schema mismatch/);
+  rejectChanged("automatic", source, source.replaceAll('"unit-4", ', ""), "a unit part dropped");
+  rejectChanged("automatic", source, source.replace(', "perf"]', "]"), "perf shard dropped");
+  rejectChanged("automatic", source, source.replaceAll('"pool"', '"pool", "pool"'), "a shard twice");
+  rejectChanged("automatic", source, source.replace("'[22, 24]' || '[22]'", "'[22]' || '[22]'"), "Node 24 shards dropped");
+  rejectChanged("automatic", source, inJob(source, "gates", "!cancelled() && (", "success() && ("), "no verdict after a red shard");
+  rejectChanged("automatic", source, inJob(source, "gates", "needs: [changes, shards]", "needs: changes"), "judged before the shards end");
+  rejectChanged("automatic", source, inJob(source, "gates", "gate-shard-node-${{ matrix.node }}-*", "gate-shard-node-22-*"), "Node 24 judged on Node 22 results");
+  rejectChanged("automatic", source, inJob(source, "gates", "- name: Run npm run check", "- name: Merge"), "step renamed");
+  rejectChanged("automatic", source, inJob(source, "shards", "fail-fast: false", "fail-fast: true"), "the first red shard cancels the others");
+  rejectChanged("automatic", source, inJob(source, "shards", "        if: always()\n", ""), "a red shard uploads no result");
+});
+
+test("the gates legs only read results, so they have 10 minutes; the shards keep the 30 of the other jobs (ci-30)", () => {
+  const { jobs } = validateWorkflowSchema("automatic", automatic());
+  for (const name of ["light", "build", "unit", "system", "shards"]) assert.equal(jobs[name]["timeout-minutes"], 30);
+  for (const name of ["changes", "gates", "ci-result"]) assert.equal(jobs[name]["timeout-minutes"], 10);
+  const source = automatic();
+  for (const [job, from] of [["shards", 30], ["gates", 10]]) {
+    for (const minutes of [5, 60]) rejectChanged("automatic", source, inJob(source, job, "timeout-minutes: " + from, "timeout-minutes: " + minutes), job + " " + minutes);
+  }
   reject("automatic", source, "timeout-minutes: 30", "timeout-minutes: 60");
 });
 
 test("workflow comments cannot stand in for executable commands", () => {
   const source = automatic();
   const commentOut = block => block.split("\n").map(line => line && "      # " + line.trimStart()).join("\n");
-  for (const command of ["npm test", "npm run check", "node scripts/check-all.mjs --tier light"]) {
+  for (const command of ["npm test", "node scripts/gate-shards.mjs run ${{ matrix.shard }}", "node scripts/check-all.mjs --tier light"]) {
     const block = stepBlock(source, command);
     reject("automatic", source, block, commentOut(block));
   }
@@ -346,7 +394,7 @@ test("workflow comments cannot stand in for executable commands", () => {
 test("workflow rejects dependencies, bypasses and missing runtime coverage", () => {
   const source = automatic();
   rejectChanged("automatic", source, inJob(source, "unit", "    needs: changes\n", "    needs: build\n"), "unit needs build");
-  rejectChanged("automatic", source, inJob(source, "gates", "    needs: changes\n", ""), "gates without the tier");
+  rejectChanged("automatic", source, inJob(source, "shards", "    needs: changes\n", ""), "shards without the tier");
   reject("automatic", source, "node: [22, 24]", "node: [22]");
   reject("automatic", source, "- run: npm run typecheck", "- run: npm run typecheck\n        continue-on-error: true");
   const system = stepBlock(source, "npm run test:system");
@@ -356,7 +404,7 @@ test("workflow rejects dependencies, bypasses and missing runtime coverage", () 
 test("every job is pinned to the standard GitHub-hosted ubuntu-latest runner (Charlie t251u, 15 Dec 2026)", async t => {
   const label = "ubuntu-latest";
   const pinned = "runs-on: ubuntu-latest";
-  for (const [kind, read, count] of [["automatic", automatic, 7], ["optional", optional, 4]]) {
+  for (const [kind, read, count] of [["automatic", automatic, 8], ["optional", optional, 4]]) {
     await t.test(kind + " workflow accepts ubuntu-latest on every job", () => {
       const source = read();
       assert.equal(source.split(pinned).length - 1, count);
@@ -466,6 +514,7 @@ test("automatic CI cancels only an older run of the same PR", async t => {
 test("workflow rejects broad artifacts, changed retention and removed reports", () => {
   const source = automatic();
   reject("automatic", source, "path: dist/gate-summary.json", "path: dist/");
+  reject("automatic", source, "path: dist/gate-shard.json", "path: dist/");
   reject("automatic", source, "retention-days: 7", "retention-days: 90");
   reject("automatic", source, "path: docs/audit/OPEN.md", "path: docs/");
   reject("automatic", source, "name: status-node-${{ matrix.node }}", "name: status");
@@ -558,7 +607,7 @@ test("ci-05 expression model: operand-returning && and ||, case-insensitive stri
   assert.equal(evaluate("github.event.pull_request.draft == true", labelled).value, false);
   assert.equal(evaluate("github.event.x == true", contexts).value, false);
   assert.equal(evaluate("format('ci-{0}-{1}', 7, github.event.x)", contexts).value, "ci-7-");
-  for (const text of ["success()", "!cancelled()", "env.X === '1'", "env.X == '1' ||", "contains(github.ref)", "fromJSON('1')", "format('{1}', 1)", "format('{{0}}', 1)", "github.ref()", "(env.X == '1'"]) {
+  for (const text of ["success()", "env.X === '1'", "env.X == '1' ||", "contains(github.ref)", "fromJSON(1)", "format('{1}', 1)", "format('{{0}}', 1)", "github.ref()", "(env.X == '1'"]) {
     assert.throws(() => evaluate(text, contexts), /unsupported|malformed/, text);
   }
 });
@@ -576,11 +625,13 @@ test("ci-07: the tier decides which checks work; label-only runs skip every job 
       assert.notEqual(group, "ci-" + run.github.event.pull_request.number, label);
       continue;
     }
-    const expectedSkipped = tier === "light" ? ["build", "unit", "system", "gates"] : tier === "heavy" ? ["light", "unit", "system"] : ["light"];
+    const expectedSkipped = tier === "light" ? ["build", "unit", "system", "shards", "gates"] : tier === "heavy" ? ["light", "unit", "system"] : ["light"];
     assert.deepEqual(skippedJobs, expectedSkipped, label);
     assert.equal(flag, run.kind === "full" ? "1" : "0", label);
     assert.equal(tier, run.kind === "full" ? "full" : classified, label);
     assert.deepEqual(["light", ...EIGHT].filter(name => legs[name]?.work), working(tier, run.github).sort((a, b) => ["light", ...EIGHT].indexOf(a) - ["light", ...EIGHT].indexOf(b)), label);
+    assert.deepEqual(Object.keys(legs).filter(name => name.startsWith("shards")), shardLegs(tier), label);
+    for (const leg of shardLegs(tier)) assert.deepEqual(legs[leg].commands, ["node scripts/gate-shards.mjs run ${{ matrix.shard }}"], label);
     assert.deepEqual(legs.changes.commands, run.kind === "full" ? [] : [classifyCommand], label);
     assert.deepEqual(legs["CI result"].commands, [resultCommand], label);
     if (tier === "full") {
@@ -588,10 +639,10 @@ test("ci-07: the tier decides which checks work; label-only runs skip every job 
       for (const node of [22, 24]) {
         assert.deepEqual(legs["system (" + node + ")"].commands, isNightly(run.github) ? ["npm run test:system", "node scripts/e2e.mjs"] : ["node scripts/e2e.mjs"], label);
         assert.deepEqual(legs["unit (" + node + ")"].commands, isNightly(run.github) ? ["npm test"] : [], label);
-        assert.deepEqual(legs["gates (" + node + ")"].commands, ["npm run check"], label);
+        assert.deepEqual(legs["gates (" + node + ")"].commands, [mergeCommand], label);
       }
     }
-    if (tier === "heavy") assert.deepEqual(legs["gates (22)"].commands, ["npm run check"], label);
+    if (tier === "heavy") assert.deepEqual(legs["gates (22)"].commands, [mergeCommand], label);
     if (tier === "light") assert.deepEqual(legs.light.commands, ["node_modules/.bin/tsc -b packages/support", "node scripts/check-all.mjs --tier light"], label);
   }
   assert.equal(count, RUNS.length + RUNS.filter(run => run.kind === "pr").length);
@@ -601,11 +652,12 @@ test("ci-05/ci-07: perf is measured on full runs only; the commit-scope base fol
   const workflow = validateWorkflowSchema("automatic", automatic());
   for (const { run, label, tier, legs } of layouts(workflow)) {
     if (run.kind === "label-only") continue;
-    const aggregates = tier === "light" ? ["light"] : tier === "heavy" ? ["gates (22)"] : ["gates (22)", "gates (24)"];
+    const aggregates = tier === "light" ? ["light"] : shardLegs(tier);
     for (const leg of aggregates) {
       assert.deepEqual(legs[leg].env, {
         BARK_PERF_RUN: tier === "full" ? "1" : "0", BARK_COMMIT_SCOPE_BASE: run.base,
         BARK_SECRET_SCAN_EVENT: run.github.event_name, BARK_SECRET_SCAN_BEFORE: run.github.event_name === "push" ? BEFORE_SHA : "",
+        ...(tier === "light" ? {} : { BARK_GATE_JOBS: "4" }),
       }, label + ", " + leg);
     }
   }
@@ -613,20 +665,24 @@ test("ci-05/ci-07: perf is measured on full runs only; the commit-scope base fol
 
 test("ci-07: a workflow that drops a gate, a Node version or a tier condition, or measures perf on the wrong runs is rejected", async t => {
   const source = automatic();
-  const check = stepBlock(source, "npm run check");
+  const check = namedStepBlock(source, "Run npm run check");
+  const shard = stepBlock(source, "node scripts/gate-shards.mjs run ${{ matrix.shard }}");
   await t.test("a gate dropped from heavy pull requests", () => {
     rejectChanged("automatic", source, source.replace(check, check.replace("if: " + HEAVY_WORK, "if: " + FULL_ONLY)), "aggregate on full runs only");
     rejectChanged("automatic", source, inJob(source, "gates", "if: " + HEAVY_WORK, "if: " + FULL_ONLY), "gates job on full runs only");
     rejectChanged("automatic", source, source.replace(check, ""), "aggregate removed");
-    rejectChanged("automatic", source, source.replace(check, check.replace("- run: npm run check", "- run: npm run check -- --from map")), "aggregate starts late");
-    rejectChanged("automatic", source, source.replace(check, check.replace("- run: npm run check", "- run: node scripts/check-all.mjs --tier light")), "light subset in gates");
+    rejectChanged("automatic", source, source.replace(check, check.replace("run: " + mergeCommand, "run: npm run check -- --from map")), "aggregate starts late");
+    rejectChanged("automatic", source, source.replace(shard, shard.replace("${{ matrix.shard }}", "pool")), "every shard runs the pool");
+    rejectChanged("automatic", source, source.replace(shard, shard.replace("        env:", "        continue-on-error: true\n        env:")), "a shard may fail");
+    rejectChanged("automatic", source, source.replace(check, check.replace("run: " + mergeCommand, "run: node scripts/check-all.mjs --tier light")), "light subset in gates");
     rejectChanged("automatic", source, source.replace(check, check.replace("        if: ", "        continue-on-error: true\n        if: ")), "aggregate may fail");
-    const GATES_JOB_IF = "${{ " + TIER + " == 'heavy' || " + FULL_ONLY + " }}";
+    const GATES_JOB_IF = "${{ !cancelled() && (" + TIER + " == 'heavy' || " + FULL_ONLY + ") }}";
     rejectChanged("automatic", source, inJob(source, "gates", "    if: " + GATES_JOB_IF + "\n", "    if: github.event_name != 'pull_request'\n"), "job-level skip");
     rejectChanged("automatic", source, inJob(source, "gates", "    if: " + GATES_JOB_IF + "\n", ""), "job-level condition removed");
     rejectChanged("automatic", source, inJob(source, "unit", FULL_ONLY, TIER + " != 'light'"), "unit on heavy runs");
     rejectChanged("automatic", source, inJob(source, "system", FULL_ONLY, TIER + " != 'light'"), "system on heavy runs");
     rejectChanged("automatic", source, source.slice(0, source.indexOf("\n  gates:\n") + 1) + source.slice(source.indexOf("\n  ci-result:\n") + 1), "gates job removed");
+    rejectChanged("automatic", source, source.slice(0, source.indexOf("\n  shards:\n") + 1) + source.slice(source.indexOf("\n  gates:\n") + 1), "shards job removed");
     // A light tier that did heavy work, or heavy work keyed on light, is a different workflow.
     rejectChanged("automatic", source, source.replaceAll("== 'heavy' && matrix.node == 22", "!= 'full' && matrix.node == 22"), "light runs gates too");
     rejectChanged("automatic", source, source.replaceAll("        if: " + LIGHT_ONLY + "\n", "        if: " + TIER + " != 'full'\n"), "light job on heavy runs");
@@ -663,6 +719,7 @@ test("ci-07: a workflow that drops a gate, a Node version or a tier condition, o
     rejectChanged("automatic", source, source.replace("github.event_name != 'pull_request' || contains", "github.head_ref == '" + OLD_TRUNK + "' || contains"), "old trunk head instead of push and dispatch");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "1"'), "every run a trunk run");
     rejectChanged("automatic", source, source.replace(/^ {2}BARK_CI_TRUNK: .*$/m, '  BARK_CI_TRUNK: "0"'), "no run a trunk run");
+    rejectChanged("automatic", source, source.replace(/^ {2}GIT_HTTP_LOW_SPEED_TIME: .*$/m, '  GIT_HTTP_LOW_SPEED_TIME: "0"'), "no stall guard on checkouts");
   });
 });
 /** The source without one whole `- run:` step (its line and every more-indented line). */

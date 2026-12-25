@@ -14,7 +14,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GATES } from "./check-all.mjs";
-import { validateWorkflowSchema } from "./ci-workflow-schema.mjs";
+import { mergeCommand, shardCommand, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
+import { UNIT_GATE, UNIT_SHARDS, planGates } from "./gate-shards.mjs";
 
 const ROOT = process.cwd();
 const WORKFLOW = join(ROOT, ".github/workflows/ci.yml");
@@ -31,11 +32,11 @@ let prerequisites = [];
 try {
   const mandatory = validateWorkflowSchema("automatic", readFileSync(WORKFLOW, "utf8"));
   validateWorkflowSchema("optional", readFileSync(OPTIONAL, "utf8"));
-  const jobCommands = ["build", "unit", "system", "gates"].flatMap(name =>
+  const jobCommands = ["build", "unit", "system", "shards", "gates"].flatMap(name =>
     mandatory.jobs[name].steps.flatMap(step => step.run ? [step.run] : []));
   // The aggregate entry point is expanded below. Only schema-approved repeated
   // prerequisites can appear here; unknown/duplicate job commands fail above.
-  prerequisites = [...new Set(jobCommands)].filter(command => command !== "npm run check");
+  prerequisites = [...new Set(jobCommands)].filter(command => command !== shardCommand && command !== mergeCommand);
 } catch (error) {
   problems.push("CI workflow schema: " + error.message);
 }
@@ -49,6 +50,15 @@ if (manifest.scripts.check !== "node scripts/check-all.mjs") {
   problems.push("npm run check does not invoke the documented local gate runner");
 }
 if (new Set(GATES.map(([name]) => name)).size !== GATES.length) problems.push("local gate names are not unique");
+// ci-30: CI runs the manifest in shards. Together they must hold every gate once, and the unit suite once per part.
+for (const perf of [false, true]) {
+  const placed = Object.values(planGates(perf)).flat();
+  for (const [name] of GATES) {
+    if (placed.filter(value => value === name).length !== (name === UNIT_GATE ? UNIT_SHARDS : 1)) {
+      problems.push("the CI shards do not run this gate exactly once: " + name);
+    }
+  }
+}
 // The manual network source probe must never be an aggregate gate.
 const sources = commands.filter((command) => command.includes("sources-check.mjs") || command.includes("check:sources"));
 if (sources.length !== 1 || sources[0] !== "node scripts/sources-check.mjs --offline") {
@@ -93,7 +103,7 @@ const rows = commands.map((command) => {
 });
 
 const out = ["# What a green build proves", "",
-  "Generated from the validated mandatory workflow, scripts/check-all.mjs and docs/verification.json. Build/typecheck, workspace tests, system/e2e and aggregate gates are four independent jobs, each with a Node 22 and a Node 24 leg; which legs do the work depends on the run (see docs/ci.md). On a full run (a push to main, a manual dispatch such as the nightly run, or a pull request labelled full-ci) all eight legs work, on Node 22 and Node 24, and the gates legs run the advisory synthetic perf measurement. On a light run (any other pull request) only build (22) and gates (22) work, without the perf measurement: gates (22) covers the workspace, system and offline e2e dry-run suites through the aggregate, and the other six legs skip every step and report success. Each leg that works fetches main, checks out the event commit with full history, checks the lockfile before installation, installs from the lockfile using the npm cache and builds locally. Shared prerequisites are listed once below. The aggregate command is expanded, including its deliberate repetitions of workspace and system tests. Advisory synthetic perf, SBOM, status, audit and gate summary reports are retained as artifacts from each gates leg that works, so a light run keeps only the Node 22 set and its perf report records not-run. Dispatch-only jobs are validated but not required checks; see docs/ci.md. Regenerate with node scripts/verify-index.mjs.", "",
+  "Generated from the validated mandatory workflow, scripts/check-all.mjs and docs/verification.json. Build/typecheck, workspace tests and system/e2e are three independent jobs, each with a Node 22 and a Node 24 leg; the aggregate runs on parallel shard machines (scripts/gate-shards.mjs) and a gates leg per Node version judges their results; which legs do the work depends on the run (see docs/ci.md). On a full run (a push to main, a manual dispatch such as the nightly run, or a pull request labelled full-ci) all eight legs work, on Node 22 and Node 24, and the shards run the advisory synthetic perf measurement. On a light run (any other pull request) only build (22) and gates (22) work, without the perf measurement: gates (22) covers the workspace, system and offline e2e dry-run suites through the aggregate, and the other six legs skip every step and report success. Each leg that works fetches main, checks out the event commit with full history, checks the lockfile before installation, installs from the lockfile using the npm cache and builds locally. Shared prerequisites are listed once below. The aggregate command is expanded, including its deliberate repetitions of workspace and system tests. Advisory synthetic perf, SBOM, status, audit and gate summary reports are retained as artifacts from the shards and gates legs that work, so a light run keeps only the Node 22 set and its perf report records not-run. Dispatch-only jobs are validated but not required checks; see docs/ci.md. Regenerate with node scripts/verify-index.mjs.", "",
   "A passing build does not mean everything works. On a full run it means these " + rows.length + " documented command checks completed across the required jobs on Node 22 and on Node 24. On a light run it means they completed once, on Node 22, in build (22) and gates (22); it says nothing about Node 24, the direct unit and system jobs or the perf measurement. docs/unverified.json names the five things that remain unverified.", "",
   "| # | Command | Proves | Fails when |", "| --- | --- | --- | --- |"];
 rows.forEach((row, index) => {

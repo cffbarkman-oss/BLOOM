@@ -273,6 +273,7 @@ covers it.
 | --- | --- | --- |
 | `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
 | `nonstore` | `packages/tokenpage/src/developer-section.ts` | `791eba165d66cdda-1eb6cc6e1225f3e2-0721eb22a5fce85e-b4ab67c03ee4e1d8` |
+| `nonstore` | `scripts/gate-shards.mjs` | `232de5c4ff629e30-eb400e78d784d65e-246873f3c13fc1b0-c0f142acf60c144f` |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
 | `alerts` | `packages/alerts/sql/0001_liquidity_state.sql` | `572e5be4c851e8c4-194d2256f64c98b0-1259525b99e3e38e-213102bf8c778ed5` |
 | `alerts` | `packages/alerts/sql/0002_engine_state.sql` | `445e9d673d7c9bcc-612806002119e8ca-04d80c34427827f9-3331b341a76a8e5d` |
@@ -768,6 +769,7 @@ covers it.
 | `nonstore` | `scripts/sources-check.mjs` | `3fd60b5b34f2919f-89657fd5dc803501-464f3bf13f1d05c3-7b8ea027972ebab4` |
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |
 | `nonstore` | `scripts/test-reporter-pinned.mjs` | `1a7516b5aca9894b-bbbe70b749e41943-f30d472d0e8c5b0a-92dabb90b47635c1` |
+| `nonstore` | `scripts/test-shards.mjs` | `b947a474a8786cce-7e1dc614705e1595-5e5966e1d879d9ed-7f29b23caa4f2891` |
 | `nonstore` | `scripts/test-todos.mjs` | `2a502ad877fba2ed-aad78b4914e56e93-15f270749da2cb34-1572ab12f998bff1` |
 | `nonstore` | `scripts/tsgo-canary.mjs` | `3a9f03f40bd13527-2e8d8b5443fd2825-08cdf6e978c8ef5a-7adb0332c3013788` |
 | `nonstore` | `scripts/unverified.mjs` | `0bab277110d0fd38-c3d9698664c7ab87-3add835d20274170-ab2c9b5c681a4465` |
