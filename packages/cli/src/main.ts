@@ -5,28 +5,6 @@ import { SolanaRpc } from "@bark/solana";
 import { JupiterSwapV2Venue } from "@bark/venues";
 import { renderOrder } from "./providers.js";
 import { fail, type Args } from "./commands/shared.js";
-import { commandResolve } from "./commands/resolve.js";
-import { commandPage } from "./commands/page.js";
-import { commandSentiment } from "./commands/sentiment.js";
-import { commandPnlcard } from "./commands/pnlcard.js";
-import { commandLeaderboard } from "./commands/leaderboard.js";
-import { commandLiqalert } from "./commands/liqalert.js";
-import { commandBelieve } from "./commands/believe.js";
-import { commandAlerts } from "./commands/alerts.js";
-import { commandLabel } from "./commands/label.js";
-import { commandLag } from "./commands/lag.js";
-import { commandBasis } from "./commands/basis.js";
-import { commandCapture } from "./commands/capture.js";
-import { commandCurve } from "./commands/curve.js";
-import { commandPrices } from "./commands/prices.js";
-import { commandLaunchlab } from "./commands/launchlab.js";
-import { commandMoonshot } from "./commands/moonshot.js";
-import { commandOrigin } from "./commands/origin.js";
-import { commandDemo } from "./commands/demo.js";
-import { commandHolders } from "./commands/holders.js";
-import { commandRisk } from "./commands/risk.js";
-import { commandPool } from "./commands/pool.js";
-import { commandWatch } from "./commands/watch.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -200,37 +178,37 @@ async function main(): Promise<void> {
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "resolve") {
-    await commandResolve(args);
+    await (await import("./commands/resolve.js")).commandResolve(args);
     return;
   }
 
   if (args.command === "page") {
-    await commandPage(args);
+    await (await import("./commands/page.js")).commandPage(args);
     return;
   }
 
   if (args.command === "sentiment") {
-    await commandSentiment(args);
+    await (await import("./commands/sentiment.js")).commandSentiment(args);
     return;
   }
 
   if (args.command === "pnlcard") {
-    await commandPnlcard(args);
+    await (await import("./commands/pnlcard.js")).commandPnlcard(args);
     return;
   }
 
   if (args.command === "leaderboard") {
-    await commandLeaderboard(args);
+    await (await import("./commands/leaderboard.js")).commandLeaderboard(args);
     return;
   }
 
   if (args.command === "liqalert") {
-    await commandLiqalert(args);
+    await (await import("./commands/liqalert.js")).commandLiqalert(args);
     return;
   }
 
   if (args.command === "believe") {
-    await commandBelieve(args);
+    await (await import("./commands/believe.js")).commandBelieve(args);
     return;
   }
 
@@ -239,22 +217,22 @@ async function main(): Promise<void> {
     if (args.target === "from") {
       process.argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(process.argv[index + 1] ?? ""); });
     }
-    await commandAlerts(args);
+    await (await import("./commands/alerts.js")).commandAlerts(args);
     return;
   }
 
   if (args.command === "label") {
-    await commandLabel(args);
+    await (await import("./commands/label.js")).commandLabel(args);
     return;
   }
 
   if (args.command === "lag") {
-    await commandLag(args);
+    await (await import("./commands/lag.js")).commandLag(args);
     return;
   }
 
   if (args.command === "basis") {
-    await commandBasis(args);
+    await (await import("./commands/basis.js")).commandBasis(args);
     return;
   }
 
@@ -267,35 +245,35 @@ async function main(): Promise<void> {
 
   try {
     if (args.command === "capture") {
-      await commandCapture(args, rpc);
+      await (await import("./commands/capture.js")).commandCapture(args, rpc);
       return;
     }
     if (args.command === "curve") {
-      await commandCurve(args, rpc);
+      await (await import("./commands/curve.js")).commandCurve(args, rpc);
       return;
     }
     if (args.command === "prices") {
-      await commandPrices(args, rpc);
+      await (await import("./commands/prices.js")).commandPrices(args, rpc);
       return;
     }
     if (args.command === "launchlab") {
-      await commandLaunchlab(args, rpc);
+      await (await import("./commands/launchlab.js")).commandLaunchlab(args, rpc);
       return;
     }
     if (args.command === "moonshot") {
-      await commandMoonshot(args, rpc);
+      await (await import("./commands/moonshot.js")).commandMoonshot(args, rpc);
       return;
     }
     if (args.command === "origin") {
-      await commandOrigin(args, rpc);
+      await (await import("./commands/origin.js")).commandOrigin(args, rpc);
       return;
     }
     if (args.command === "demo") {
-      await commandDemo(args);
+      await (await import("./commands/demo.js")).commandDemo(args);
       return;
     }
     if (args.command === "holders") {
-      await commandHolders(args, rpc);
+      await (await import("./commands/holders.js")).commandHolders(args, rpc);
       return;
     }
     if (args.command === "quote") {
@@ -309,15 +287,15 @@ async function main(): Promise<void> {
       return;
     }
     if (args.command === "risk") {
-      await commandRisk(args);
+      await (await import("./commands/risk.js")).commandRisk(args);
       return;
     }
     if (args.command === "pool") {
-      await commandPool(args, rpc);
+      await (await import("./commands/pool.js")).commandPool(args, rpc);
       return;
     }
     if (args.command === "watch") {
-      await commandWatch(args, rpcUrl);
+      await (await import("./commands/watch.js")).commandWatch(args, rpcUrl);
       return;
     }
     fail("unknown command: " + args.command + String.fromCharCode(10) + USAGE, 2);
