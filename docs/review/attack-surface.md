@@ -503,6 +503,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/seed.mjs](../../scripts/seed.mjs)
 - [scripts/selftest.mjs](../../scripts/selftest.mjs)
 - [scripts/serve-args.mjs](../../scripts/serve-args.mjs)
+- [scripts/serve-args.synthetic.test.mjs](../../scripts/serve-args.synthetic.test.mjs)
 - [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs)
 - [scripts/serve.mjs](../../scripts/serve.mjs)
 - [scripts/serve.synthetic.test.mjs](../../scripts/serve.synthetic.test.mjs)
