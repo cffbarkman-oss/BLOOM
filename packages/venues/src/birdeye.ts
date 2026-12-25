@@ -24,6 +24,12 @@ import {
 
 export const BIRDEYE_BASE_URL = "https://public-api.birdeye.so";
 
+/**
+ * `observedAt` of a Birdeye market snapshot: unknown, as negative infinity (the convention of
+ * `JupiterMarketSnapshot`). The shared type has no unknown state.
+ */
+const UNKNOWN_OBSERVED_AT = Number.NEGATIVE_INFINITY;
+
 export class BirdeyeVenue implements VenueAdapter {
   public readonly id = "birdeye";
   public readonly capabilities: VenueCapabilities = {
@@ -64,6 +70,19 @@ export class BirdeyeVenue implements VenueAdapter {
     return response.data?.value ?? null;
   }
 
+  /**
+   * Birdeye's market figures for `mint`. Their time is Birdeye's or unknown, never the reader's
+   * clock.
+   *
+   * No recorded `/defi/token_overview` response exists in this repository: the route answers 401
+   * without a key (see the class note). So no Birdeye field is pinned as the time of these figures,
+   * and `observedAt` is always unknown (negative infinity). Time-shaped keys in the body are not
+   * read. Any age computed from it is infinite, so the snapshot is never fresh. It fails
+   * `Number.isFinite`, so a checked consumer refuses it. JSON writes it as null.
+   *
+   * Open question (proposal): which Birdeye field, if any, times these figures. Pin it from a
+   * recorded response first, then read it as `JupiterVenue.getMarket` reads `updatedAt`.
+   */
   async getMarket(mint: string): Promise<MarketSnapshot | null> {
     requireMintKey(this.id, mint);
     const overview = await this.client.get<{
@@ -89,7 +108,7 @@ export class BirdeyeVenue implements VenueAdapter {
       liquidityUsd: data.liquidity ?? null,
       volume24hUsd: data.v24hUSD ?? null,
       priceChange24h: data.v24hChangePercent ?? null,
-      observedAt: Date.now(),
+      observedAt: UNKNOWN_OBSERVED_AT,
       source: "birdeye",
     };
   }

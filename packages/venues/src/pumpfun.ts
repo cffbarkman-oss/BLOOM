@@ -24,6 +24,12 @@ import {
 
 export const PUMP_FUN_API_HOST = "https://frontend-api.pump.fun";
 
+/**
+ * `observedAt` of a pump.fun market snapshot: unknown, as negative infinity (the convention of
+ * `JupiterMarketSnapshot`). The shared type has no unknown state.
+ */
+const UNKNOWN_OBSERVED_AT = Number.NEGATIVE_INFINITY;
+
 export interface PumpFunVenueOptions {
   /** Partner key or session token issued by pump.fun. */
   apiKey?: string;
@@ -90,6 +96,20 @@ export class PumpFunVenue implements VenueAdapter {
     }
   }
 
+  /**
+   * pump.fun's market figures for `mint`. Their time is pump.fun's or unknown, never the reader's
+   * clock.
+   *
+   * No recorded `/coins/{mint}` response exists in this repository: the host answers with a
+   * Cloudflare challenge (see the class note). So no pump.fun field is pinned as the time of these
+   * figures, and `observedAt` is always unknown (negative infinity). Time-shaped keys in the body
+   * are not read. A creation time, for example, dates the coin, not its price. Any age computed
+   * from it is infinite, so the snapshot is never fresh. It fails `Number.isFinite`, so a checked
+   * consumer refuses it. JSON writes it as null.
+   *
+   * Open question (proposal): which pump.fun field, if any, times these figures. Pin it from a
+   * recorded response first, then read it as `JupiterVenue.getMarket` reads `updatedAt`.
+   */
   async getMarket(mint: string): Promise<MarketSnapshot | null> {
     const coin = await this.getJson<Record<string, unknown>>("/coins/" + encodeURIComponent(requireMintKey(this.id, mint)));
     if (coin === null) {
@@ -103,7 +123,7 @@ export class PumpFunVenue implements VenueAdapter {
       liquidityUsd: null,
       volume24hUsd: null,
       priceChange24h: null,
-      observedAt: Date.now(),
+      observedAt: UNKNOWN_OBSERVED_AT,
       source: "pumpfun-frontend",
     };
   }
