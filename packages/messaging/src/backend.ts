@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
 import {
   FileCommunityRepository, InMemoryCommunityRepository, SocialBackend,
-  type AbusePolicy, type CommunityIdentity, type CommunityRepository, type ReviewerAssignment,
+  type AbusePolicy, type CommunityRepository, type ReviewerAssignment,
 } from "@bark/community";
 import { evaluateGate, validateGateConfig, type GateConfig, type GatePorts } from "./gates.js";
 import { MessageModerationService, type MessageModerationRecord } from "./moderation.js";
 import { MessagingService } from "./service.js";
-import type { MessageModerationPort, MessagingRecord, Relationship } from "./types.js";
+import type { MessageModerationPort, MessagingRecord } from "./types.js";
 
 export interface MessagingBackendOptions extends GateConfig {
   /** TODO(Q05): explicit local retention window, not an approved legal schedule. */
@@ -48,10 +48,6 @@ export class MessagingBackend {
     });
     validateGateConfig(config);
     const ports = Object.freeze({ ...options.ports });
-    const relationship = (identity: CommunityIdentity, peerId: string): Relationship => {
-      const relation = social.service.relationshipForMessaging(identity, peerId);
-      return !relation.known ? "unknown" : relation.blocked ? "blocked" : relation.friends ? "friends" : "others";
-    };
     let moderation: MessageModerationService | undefined;
     let moderationPort: MessageModerationPort | undefined;
     this.service = new MessagingService(repositories.domain, clock, {
@@ -60,17 +56,9 @@ export class MessagingBackend {
       allowedHosts: options.allowedHosts,
       abuse: options.abuse,
       accountCreatedAt: options.accountCreatedAt,
-      relationship,
-      // Nothing writes the social journal during one synchronous list, so one
-      // answer per peer holds for that list. The view is dropped with it. An
-      // unavailable journal throws on every ask and is never remembered.
-      relationshipSnapshot: identity => {
-        const asked = new Map<string, Relationship>();
-        return peerId => {
-          const known = asked.get(peerId) ?? relationship(identity, peerId);
-          asked.set(peerId, known);
-          return known;
-        };
+      relationship: (identity, peerId) => {
+        const relation = social.service.relationshipForMessaging(identity, peerId);
+        return !relation.known ? "unknown" : relation.blocked ? "blocked" : relation.friends ? "friends" : "others";
       },
       eligibility: (room, identity, now) => evaluateGate(room, identity, now, config, ports),
       captureModerationPort: port => { moderationPort = port; },

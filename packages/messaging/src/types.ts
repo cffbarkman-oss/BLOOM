@@ -84,8 +84,6 @@ export interface MessageModerationPort {
   reportedMessage(messageId: string, revision: number): Message | null;
 }
 
-export type Relationship = "friends" | "others" | "blocked" | "unknown";
-
 export interface MessagingOptions {
   readonly allowedHosts?: readonly string[];
   /** TODO(Q05): explicit local retention window, not an approved legal schedule. */
@@ -96,12 +94,7 @@ export interface MessagingOptions {
   /** Strictly smaller than the account budget, for unsolicited requests. */
   readonly requestMax: number;
   /** Host-bound community relationship, not a supplied claim of friendship. */
-  readonly relationship: (identity: CommunityIdentity, peerId: string) => Relationship;
-  /** Optional per-request view of the same decisions as `relationship`, for
-   * one reader and one synchronous list. It must never outlive the request
-   * and must fail for every peer or for none: a list then stops checking
-   * messages past its page. Requires `moderationSnapshot` with `moderation`. */
-  readonly relationshipSnapshot?: (identity: CommunityIdentity) => (peerId: string) => Relationship;
+  readonly relationship: (identity: CommunityIdentity, peerId: string) => "friends" | "others" | "blocked" | "unknown";
   readonly eligibility: (room: Room, identity: CommunityIdentity, now: number) => Eligibility;
   readonly moderation?: (messageId: string) => boolean;
   /** Optional per-request view of the same moderation decisions as
