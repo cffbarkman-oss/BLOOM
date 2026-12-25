@@ -8,7 +8,9 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 
 // Item identities from wave-2 FRONTIER-WORK.md (2026-12-04). Questions are
 // from both BLOCKING-QUESTIONS registers and the merged frontier design index.

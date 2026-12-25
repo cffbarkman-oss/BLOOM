@@ -5,7 +5,9 @@ import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test, { describe } from "node:test";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths,
   parseRegister, fragmentPaths, gitHistory, main } from "./check-protected.mjs";
 import { writeSelfRow, itemFromBranch, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";

@@ -3,7 +3,9 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 import { trackedPaths } from "./security-scan-io.mjs";
 import { DEPENDENCY_FIELDS, dependencyMap, readJson } from "./supply-chain-inventory.mjs";
 

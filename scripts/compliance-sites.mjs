@@ -4,7 +4,9 @@
  * from comments, strings and shadowed functions. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 import { trackedPaths, readTreePath } from "./security-scan-io.mjs";
 
 const TARGET = "docs/compliance-hook-sites.md";
