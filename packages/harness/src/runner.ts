@@ -1,3 +1,4 @@
+import { HARNESS_RESULT_LABEL } from "./label.js";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { readSyntheticJson } from "./synthetic-json.js";
@@ -8,7 +9,7 @@ import { loadHarnessConfig, type HarnessConfig } from "./config.js";
 import { lifecycleActions } from "./lifecycle-actions.js";
 import { serviceActions } from "./service-actions.js";
 
-export const HARNESS_RESULT_LABEL = "synthetic harness result, not provider qualification" as const;
+export { HARNESS_RESULT_LABEL };
 
 const actions: Readonly<Record<string, ScenarioAction>> = Object.freeze({ ...lifecycleActions, ...serviceActions });
 // Explicit frontier registry. An unrecognized action is an error, not a silently skipped test.
