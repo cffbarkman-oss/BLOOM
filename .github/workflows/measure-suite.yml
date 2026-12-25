@@ -1,77 +1,29 @@
-# Throwaway measurement branch (never merged): the full suite and the full gate run, 10 times each, on clean hosted runners.
-name: Measure suite
+# Throwaway (never merged): would a mistake that a removed test caught still be caught?
+name: Mutation check of removed tests
 on:
   push:
-    branches: [ci/test-purge-measure-2026-12-25]
+    branches: [ci/test-purge-mutate-2026-12-25]
 permissions:
   contents: read
 jobs:
-  plan:
+  mutate:
     runs-on: ubuntu-latest
-    outputs:
-      ref: ${{ steps.r.outputs.ref }}
-      label: ${{ steps.r.outputs.label }}
-    steps:
-      - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - id: r
-        run: cat measure/target.txt >> "$GITHUB_OUTPUT"
-  suite:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
-      matrix: { run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
+      max-parallel: 12
+      matrix: { pkg: [alerts, api, api-client, authenticity, bags, chart, cli, community, compliance, costs, curve, embed, eval, evidence, frontier, harness, indexer, integration, labels, ledger, lifecycle, market, market-intel, messaging, orderentry, orders, paper, pnl, project, projection, pumpfun, pumpswap, quote, rpc, runner, search, series, server, solana, stream, support, telemetry, tokenpage, venues, wallet-tracking, webhooks] }
     steps:
       - uses: actions/checkout@v4
         with: { path: tools, persist-credentials: false }
       - uses: actions/checkout@v4
-        with: { path: repo, ref: "${{ needs.plan.outputs.ref }}", fetch-depth: 0, persist-credentials: false }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: repo/package-lock.json }
-      - run: npm ci && npm run build
-        working-directory: repo
-      - name: Every node test file wired into CI
-        working-directory: repo
-        run: |
-          mkdir -p ../out
-          for g in npm gate; do
-            python3 ../tools/measure/files.py $g > ../out/files-$g.txt
-            a=$(date +%s%N); c=0
-            node scripts/with-tmpdir.mjs node --test --test-concurrency=4 --test-reporter="$GITHUB_WORKSPACE/tools/measure/ndjson.mjs" --test-reporter-destination="$GITHUB_WORKSPACE/out/$g.ndjson" $(cat ../out/files-$g.txt) || c=$?
-            echo "$g exit=$c ms=$(( ($(date +%s%N)-a)/1000000 ))" | tee -a ../out/wall.txt
-          done
-      - name: Python and phase-a suites wired into bark-workflow-v2
-        working-directory: repo
-        run: |
-          t() { a=$(date +%s%N); c=0; "${@:2}" > ../out/$1.log 2>&1 || c=$?; echo "$1 exit=$c ms=$(( ($(date +%s%N)-a)/1000000 ))" | tee -a ../out/wall.txt; }
-          for s in handoff task_records review scorecard environments rules_contract source_history deepseek_preparation; do
-            t py-$s python3 -m unittest discover -s tests -p "test_bark_$s.py" -v
-          done
-          npm ci --prefix phase-a --ignore-scripts --no-audit --no-fund
-          t phase-a npm test --prefix phase-a
-          python3 scripts/restore_bark_source_objects.py --destination "$RUNNER_TEMP/h.git"
-          export GIT_ALTERNATE_OBJECT_DIRECTORIES="$RUNNER_TEMP/h.git/objects" GIT_NO_REPLACE_OBJECTS=1
-          t workspace-index node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "suite-${{ needs.plan.outputs.label }}-${{ matrix.run }}", path: out, retention-days: 14 }
-  check:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix: { run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
-    steps:
+        with: { path: before, ref: 2b46d035eec85bfa245ce5a88cda1fa6c4fe015b, persist-credentials: false, fetch-depth: 0 }
       - uses: actions/checkout@v4
-        with: { ref: "${{ needs.plan.outputs.ref }}", fetch-depth: 0, persist-credentials: false }
+        with: { path: after, ref: 298d061ed5b21364fe9842adbca7e433740db7e6, persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: node scripts/lockfile-check.mjs && npm ci && npm run build
-      - run: npm run check
-        env: { BARK_PERF_RUN: "1", BARK_COMMIT_SCOPE_BASE: "${{ needs.plan.outputs.ref }}~1" }
+        with: { node-version: 22, cache: npm, cache-dependency-path: before/package-lock.json }
+      - run: (cd before && npm ci && npm run build) & (cd after && npm ci && npm run build) & wait
+      - run: node tools/measure/mutate.cjs "$PWD/before" "$PWD/after" ${{ matrix.pkg }} 120 | tee result.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "check-${{ needs.plan.outputs.label }}-${{ matrix.run }}", path: dist/gate-summary.json, retention-days: 14 }
+        with: { name: "mutate-${{ matrix.pkg }}", path: result.json, retention-days: 14 }
