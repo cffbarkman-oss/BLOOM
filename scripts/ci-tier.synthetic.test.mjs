@@ -201,16 +201,16 @@ test("the CLI fails closed: empty diff, bad refs, bad arguments and git trouble 
 });
 
 test("CI result: each tier needs its jobs, and no job may fail or be cancelled", () => {
-  const all = (tier, results = {}) => ["tier=" + tier, ...["changes", "light", "build", "unit", "system", "gates"]
+  const all = (tier, results = {}) => ["tier=" + tier, ...["changes", "light", "build", "unit", "system", "shards", "gates"]
     .map(job => job + "=" + (results[job] ?? "success"))];
-  assert.deepEqual(REQUIRED_BY_TIER, { light: ["changes", "light"], heavy: ["changes", "build", "gates"], full: ["changes", "build", "system", "gates", "unit"] });
+  assert.deepEqual(REQUIRED_BY_TIER, { light: ["changes", "light"], heavy: ["changes", "build", "shards", "gates"], full: ["changes", "build", "system", "shards", "gates", "unit"] });
   for (const tier of ["light", "heavy", "full"]) assert.equal(evaluateResult(all(tier)).ok, true, tier);
   // Jobs a tier does not need may be skipped, but never failed or cancelled.
-  assert.equal(evaluateResult(all("light", { build: "skipped", unit: "skipped", system: "skipped", gates: "skipped" })).ok, true);
+  assert.equal(evaluateResult(all("light", { build: "skipped", unit: "skipped", system: "skipped", shards: "skipped", gates: "skipped" })).ok, true);
   assert.equal(evaluateResult(all("heavy", { light: "skipped", unit: "skipped", system: "skipped" })).ok, true);
   assert.equal(evaluateResult(all("light", { gates: "failure" })).ok, false);
   assert.equal(evaluateResult(all("heavy", { light: "cancelled" })).ok, false);
-  for (const [tier, job] of [["light", "light"], ["light", "changes"], ["heavy", "build"], ["heavy", "gates"], ["full", "system"], ["full", "unit"]]) {
+  for (const [tier, job] of [["light", "light"], ["light", "changes"], ["heavy", "build"], ["heavy", "shards"], ["heavy", "gates"], ["full", "system"], ["full", "unit"]]) {
     for (const value of ["failure", "cancelled", "skipped", ""]) assert.equal(evaluateResult(all(tier, { [job]: value })).ok, false, tier + " " + job + "=" + value);
   }
   for (const tier of ["", "medium", "LIGHT"]) assert.equal(evaluateResult(all(tier)).ok, false, "tier " + JSON.stringify(tier));
@@ -219,7 +219,7 @@ test("CI result: each tier needs its jobs, and no job may fail or be cancelled",
   assert.equal(evaluateResult([...all("light"), "extra=success"]).ok, false, "unknown job");
   assert.equal(evaluateResult([...all("light"), "--force"]).ok, false, "stray argument");
   const { lines } = evaluateResult(all("heavy", { light: "skipped" }));
-  assert.deepEqual(lines, ["tier: heavy", "changes: success", "light: skipped", "build: success", "unit: success", "system: success", "gates: success"]);
+  assert.deepEqual(lines, ["tier: heavy", "changes: success", "light: skipped", "build: success", "unit: success", "system: success", "shards: success", "gates: success"]);
   const run = spawnSync(process.execPath, [CLASSIFIER, "--result", ...all("full", { unit: "failure" })], { encoding: "utf8" });
   assert.equal(run.status, 1);
   assert.match(run.stdout, /^tier: full\n[\s\S]*unit: failure\n[\s\S]*CI result: FAIL\n$/);
@@ -230,7 +230,7 @@ test("CI result: each tier needs its jobs, and no job may fail or be cancelled",
 });
 
 // w13-12: ways a malformed input could still have reached `tier=light` or a passing CI result.
-const RESULT_ARGS = Object.freeze(["changes", "light", "build", "unit", "system", "gates"]);
+const RESULT_ARGS = Object.freeze(["changes", "light", "build", "unit", "system", "shards", "gates"]);
 const resultArgs = (tier, results = {}) => ["tier=" + tier, ...RESULT_ARGS.map(job => job + "=" + (results[job] ?? "success"))];
 
 test("classify: a hole, a non-string or an anomalous path anywhere in the list is heavy", () => {

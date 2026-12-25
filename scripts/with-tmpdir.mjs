@@ -7,6 +7,7 @@
  * input, output and error are inherited; SIGINT, SIGTERM and SIGHUP are forwarded to the
  * child. The folder is removed after the child ends (success, failure or signal), and the
  * wrapper then ends the same way: same exit code, or the same signal re-raised.
+ * BARK_TEST_SHARD (ci-30, scripts/test-shards.mjs) limits a `node --test` command to one part of its files.
  *
  * Usage: node scripts/with-tmpdir.mjs <command> [args...]
  */
@@ -16,13 +17,22 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { constants, tmpdir } from "node:os";
 import { join } from "node:path";
 import { applyTestConcurrency } from "./test-concurrency.mjs";
+import { applyTestShard } from "./test-shards.mjs";
 
 const FORWARDED = ["SIGINT", "SIGTERM", "SIGHUP"];
 
 const [command, ...rawArgs] = process.argv.slice(2);
-const args = applyTestConcurrency(rawArgs);
 if (!command) {
   process.stderr.write("usage: node scripts/with-tmpdir.mjs <command> [args...]\n");
+  process.exit(2);
+}
+let args;
+try {
+  const part = applyTestShard(command, applyTestConcurrency(rawArgs));
+  args = part.args;
+  if (part.note !== undefined) process.stdout.write(part.note + "\n");
+} catch (error) {
+  process.stderr.write("with-tmpdir: " + error.message + "\n");
   process.exit(2);
 }
 
@@ -50,7 +60,8 @@ for (const signal of FORWARDED) process.on(signal, forward);
 
 child = spawn(command, args, {
   stdio: "inherit",
-  env: { ...process.env, TMPDIR: folder, TMP: folder, TEMP: folder },
+  // Without BARK_TEST_SHARD: a test that runs this wrapper itself must get its whole list, not a part of it.
+  env: { ...process.env, TMPDIR: folder, TMP: folder, TEMP: folder, BARK_TEST_SHARD: undefined },
 });
 
 child.on("error", error => {
