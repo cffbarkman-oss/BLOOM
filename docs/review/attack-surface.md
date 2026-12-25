@@ -615,7 +615,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs:194` |
 | `BARK_SYNTHETIC_CHECK` | `scripts/synthetic-check.mjs:186` |
 | `BARK_TEST_CONCURRENCY` | `scripts/test-concurrency.mjs:15` |
-| `BARK_TEST_SHARD` | `scripts/gate-shards.synthetic.test.mjs:251`, `scripts/test-shards.mjs:44`, `scripts/with-tmpdir.mjs:64` |
+| `BARK_TEST_SHARD` | `scripts/gate-shards.synthetic.test.mjs:252`, `scripts/test-shards.mjs:44`, `scripts/with-tmpdir.mjs:64` |
 | `BARK_VALIDATOR_BIN` | `packages/cli/src/operator-doctor.ts:391`, `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
 | `CI` | `scripts/check-all.mjs:233` |
@@ -630,7 +630,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:494`, `scripts/gen-api-changelog.synthetic.test.mjs:585`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:14` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:28` |
-| `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/gate-shards.synthetic.test.mjs:251`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:187` |
+| `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/gate-shards.synthetic.test.mjs:252`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:187` |
 | `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:27`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:75` |
 | `TEMP` | `scripts/with-tmpdir.mjs:64`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |

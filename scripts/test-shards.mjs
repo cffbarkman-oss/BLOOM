@@ -53,7 +53,8 @@ export function testShard(env = process.env) {
 }
 
 /** `total` disjoint lists that together hold every file once: the longest file first, each to the part with the
- * least time so far (the lowest part on a tie). Each list keeps the order of `files`. */
+ * least time so far (the lowest part on a tie). Each list is slowest first: `node --test` starts files in this order,
+ * and a slow file that starts last would run alone at the end. */
 export function partition(files, total, seconds = FILE_SECONDS) {
   if (new Set(files).size !== files.length) throw new Error("a test file is listed twice");
   const cost = file => Object.hasOwn(seconds, file) ? seconds[file] : DEFAULT_SECONDS;
@@ -65,7 +66,7 @@ export function partition(files, total, seconds = FILE_SECONDS) {
     load[at] += cost(file);
     part.set(file, at);
   }
-  return load.map((_, at) => files.filter(file => part.get(file) === at));
+  return load.map((_, at) => byCost.filter(file => part.get(file) === at));
 }
 
 /** One number for the whole file list, so machines that saw different lists cannot be merged. */
