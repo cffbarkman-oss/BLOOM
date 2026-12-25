@@ -36,6 +36,8 @@ const READ_AHEAD = 5;
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal; redirect?: "error" }) => Promise<{
   ok: boolean;
   status: number;
+  /** The body as a stream, when the transport has one. A request with a deadline reads this. */
+  body?: ReadableStream<Uint8Array> | null;
   text(): Promise<string>;
 }>;
 
@@ -77,7 +79,7 @@ async function call(
   const request = new AbortController();
   const cancel = () => request.abort(signal?.reason);
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // The abort releases the socket. The race holds even when a transport ignores the abort.
+  // The abort releases the connection. The race holds even when a transport ignores the abort.
   const expired = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       reject(new RpcError("transport failure", url, { debug, detail: "request deadline reached" }));
@@ -93,12 +95,36 @@ async function call(
   }
 }
 
+/**
+ * response.text(), but an abort always closes the connection. Node's fetch forgets its signal once
+ * the headers are in and a major GC has run: a stalled text() then ignores the abort. Cancelling
+ * our own reader does not depend on that.
+ */
+async function readBody(body: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<string> {
+  const reader = body.getReader();
+  const cancel = () => { reader.cancel().catch(() => {}); };
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const decoder = new TextDecoder();
+    let text = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      // A cancelled read ends like a finished one. Half a body must not pass for a whole one.
+      signal.throwIfAborted();
+      if (done) return text + decoder.decode();
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    signal.removeEventListener("abort", cancel);
+  }
+}
+
 async function exchange(
   options: RpcReadOptions,
   body: RpcRequestBody,
   strictRead: boolean,
 ): Promise<{ result: unknown; status: number }> {
-  const { url, fetchImpl, signal, debug } = options;
+  const { url, fetchImpl, signal, debug, requestTimeoutMs } = options;
   signal?.throwIfAborted();
   let response: Awaited<ReturnType<FetchLike>>;
   try {
@@ -117,7 +143,8 @@ async function exchange(
   }
   let text: string;
   try {
-    text = await response.text();
+    text = requestTimeoutMs !== undefined && signal && response.body
+      ? await readBody(response.body, signal) : await response.text();
     signal?.throwIfAborted();
   } catch (detail) {
     signal?.throwIfAborted();

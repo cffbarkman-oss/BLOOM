@@ -6,7 +6,7 @@ import { getEventListeners } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { createRpcFetcher, RpcError, type FetchLike, type RpcFetcher } from "../src/fetcher.js";
+import { createRpcFetcher, getTransaction, RpcError, type FetchLike, type RpcFetcher } from "../src/fetcher.js";
 
 const url = "https://rpc.example.invalid";
 const TIMEOUT = 1_000;
@@ -177,6 +177,91 @@ test("a body that trickles forever over real HTTP fails the poll and closes the 
     server.closeAllConnections();
     server.close();
   }
+});
+
+test("a stalled body is let go even when a major GC ran during the stall", () => {
+  const fetcherModule = new URL("../src/fetcher.js", import.meta.url).href;
+  // Node's fetch loses its abort signal to such a GC. Each case prints how the poll ended, and only
+  // once the server has seen the connection close. A connection that stays open prints "open".
+  const program = `
+    import { createServer } from "node:http";
+    import { setTimeout as sleep } from "node:timers/promises";
+    const { createRpcFetcher } = await import(process.argv[1]);
+    for (const end of ["deadline", "cancel"]) for (const kind of ["half", "trickle"]) {
+      let closed;
+      const released = new Promise((resolve) => { closed = resolve; });
+      const server = createServer((request, response) => {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.write('{"jsonrpc":');
+        const timer = kind === "trickle" ? setInterval(() => response.write(" "), 5) : undefined;
+        response.on("close", () => { clearInterval(timer); closed(); });
+      });
+      await new Promise((resolve) => { server.listen(0, "127.0.0.1", resolve); });
+      let answered;
+      const headers = new Promise((resolve) => { answered = resolve; });
+      const fetcher = createRpcFetcher({
+        url: "http://127.0.0.1:" + server.address().port, address: "ADDR",
+        requestTimeoutMs: end === "deadline" ? 1000 : 60000,
+        fetchImpl: async (url, init) => { const response = await fetch(url, init); answered(); return response; },
+      });
+      const caller = new AbortController();
+      const poll = fetcher.fetchBatch(caller.signal).then(() => "batch", (error) => error.message.split(" (")[0]);
+      await headers;
+      for (let i = 0; i < 4; i += 1) { await sleep(50); globalThis.gc(); }
+      if (end === "cancel") caller.abort(new Error("synthetic shutdown"));
+      const ended = Promise.all([poll, released]).then(([outcome]) => outcome);
+      console.log(end, kind, await Promise.race([ended, sleep(5000, "open")]));
+      server.closeAllConnections();
+      server.close();
+    }
+    process.exit(0);
+  `;
+  const result = spawnSync(process.execPath, ["--expose-gc", "--input-type=module", "--eval", program, fetcherModule],
+    { encoding: "utf8", timeout: 60_000 });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split("\n"), [
+    "deadline half transport failure", "deadline trickle transport failure",
+    "cancel half synthetic shutdown", "cancel trickle synthetic shutdown",
+  ]);
+});
+
+test("a body read under a deadline is the text the transport's own text() gives", async () => {
+  const outcome = (bytes: Uint8Array | null, cuts: readonly number[], broken: boolean, requestTimeoutMs?: number) => {
+    const body = bytes && new ReadableStream<Uint8Array>({
+      start(controller) {
+        let from = 0;
+        for (const to of [...cuts, bytes.length]) { controller.enqueue(bytes.slice(from, to)); from = to; }
+        if (broken) controller.error(new TypeError("synthetic reset"));
+        else controller.close();
+      },
+    });
+    return getTransaction({ url, signature: "a", requestTimeoutMs, fetchImpl: async () => new Response(body) })
+      .then((value) => ({ value }), (error: unknown) => {
+        assert.ok(error instanceof RpcError);
+        return { message: error.message, error: error.toJSON() };
+      });
+  };
+  const envelope = (log: string) => Buffer.from(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {
+    slot: 1, blockTime: null, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null, logMessages: [log] },
+  } }));
+  const text = envelope("å € 🐕 \ufeff");
+  const invalid = envelope("@@@@");
+  invalid.set([0xf0, 0x9f, 0xc3, 0xff], invalid.indexOf("@@@@"));
+  const bodies = [text, invalid, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), text]),
+    Buffer.concat([text, Buffer.from([0xf0, 0x9f])]), text.subarray(0, 60), Buffer.alloc(0), null];
+  const next = random(7);
+  let read = 0;
+  for (const bytes of bodies) {
+    for (let round = 0; round < 60; round += 1) {
+      const size = bytes?.length ?? 0;
+      const cuts = Array.from({ length: Math.floor(next() * 12) }, () => Math.floor(next() * (size + 1))).sort((a, b) => a - b);
+      const broken = next() < 0.1;
+      const actual = await outcome(bytes, cuts, broken, 60_000);
+      assert.deepEqual(actual, await outcome(bytes, cuts, broken));
+      if ("value" in actual) read += 1;
+    }
+  }
+  assert.ok(read > 100, "most whole bodies were read: " + read);
 });
 
 test("the shipped fetcher script gives a provider that never answers 15 seconds", () => {

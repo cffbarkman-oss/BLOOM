@@ -83,8 +83,11 @@ transactions as delivered.
 `requestTimeoutMs` bounds every single request instead, from sending it to the last byte of its body.
 A request that runs out of time is a transport failure like a dropped connection: the same retry, the
 same scheduler backoff, the same gap evidence, never an empty batch. It is unset by default, which
-leaves only the injected `fetch` to bound a stalled provider (about five minutes in Node).
-`scripts/fetcher-rpc.mjs` sets 15,000ms.
+leaves only the injected `fetch` to bound a stalled provider (about five minutes in Node). If reads
+of a listed transaction keep hanging, its attempts run out and it becomes an expired gap. Under a
+deadline the body is read as a stream when the transport offers one, so an abort closes the
+connection even after a garbage collection. `scripts/fetcher-rpc.mjs` sets 15,000ms: there the third
+and last attempt starts about 40 s into such a hang.
 
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely
