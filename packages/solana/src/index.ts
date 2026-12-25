@@ -10,7 +10,7 @@ export * from "./account-data.js";
 export * from "./base58.js";
 export * from "./bytes.js";
 export * from "./compute-budget.js";
-export * from "./ed25519.js";
+export { isOnCurve } from "./ed25519.js";
 export * from "./lookup-table.js";
 export * from "./metadata.js";
 export * from "./pda.js";
