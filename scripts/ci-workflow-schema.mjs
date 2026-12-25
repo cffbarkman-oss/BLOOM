@@ -294,7 +294,7 @@ function expectedAutomatic() {
     },
     permissions: { contents: "read" },
     concurrency: supersededRunConcurrency(),
-    env: { BARK_CI_TRUNK: trunkRunFlag },
+    env: { BARK_CI_TRUNK: trunkRunFlag, GIT_HTTP_LOW_SPEED_LIMIT: "1000", GIT_HTTP_LOW_SPEED_TIME: "20" },
     jobs: {
       changes: {
         name: "changes",

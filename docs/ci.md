@@ -362,6 +362,10 @@ again and judges them again. Locally nothing changes: `npm run check` still runs
 every gate on one machine. To repeat one shard after a build:
 `node scripts/gate-shards.mjs run unit-2`.
 
+A checkout that stalls (under 1000 bytes/s for 20 s) fails and
+`actions/checkout` tries again, up to 3 times (`GIT_HTTP_LOW_SPEED_LIMIT` and
+`GIT_HTTP_LOW_SPEED_TIME` in `ci.yml`), so one hung fetch does not hold the run.
+
 To add a shard, change the plan in `scripts/gate-shards.mjs` and the two matrix
 lists in `ci.yml`. The workflow schema fails until they are equal.
 
