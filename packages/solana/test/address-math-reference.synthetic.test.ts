@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { decodeBase58, encodeBase58, isBase58 } from "../src/base58.js";
-import { isOnCurve, isSquareModP, jacobiModP } from "../src/ed25519.js";
+import { isOnCurve, isSquareModP } from "../src/ed25519.js";
 import * as solana from "../src/index.js";
 import { createProgramAddress, findAssociatedTokenAddress, findProgramAddress, type ProgramAddress } from "../src/pda.js";
 import { PublicKey, SYSTEM_PROGRAM, TOKEN_2022_PROGRAM } from "../src/public-key.js";
+import { jacobiModP } from "../vendor/libsecp256k1/jacobi.js";
 
 // Differential tests: the fast curve test, PDA search and base58 codec against the BigInt code they
 // replaced, copied into `reference` below with only its comments removed. All random inputs are
@@ -356,6 +357,24 @@ test("square test is right on boundary values, on built squares and through its 
     }
   }
   assert.equal("isSquareModP" in solana || "jacobiModP" in solana, false, "both stay inside the package");
+});
+
+test("curve test is right on 32-byte inputs that need the fallback", () => {
+  const d = 37095705934669439343138083508754565189542113879843219016388785533085940283555n;
+  // y chosen so that u * v is a value the symbol loop leaves undecided. One point on each side, so a
+  // fallback that always says yes, or always no, fails here.
+  const rare: Array<[string, bigint, boolean]> = [
+    ["63d130f23ac832b58033f99a0a1327c53da1ba4351dfda0ee420faf7149ff012", P - 29n, false],
+    ["92e575e2eb0bf44282386132b3353e8b41d4541bbe7e5b603d7643f4d9425726", 950n, true],
+  ];
+  for (const [text, uv, expected] of rare) {
+    const bytes = Uint8Array.from(Buffer.from(text, "hex"));
+    const y = BigInt("0x" + hex(bytes.slice().reverse()));
+    assert.equal((((y * y - 1n) * (d * y * y + 1n)) % P + P) % P, uv, text);
+    assert.equal(jacobiModP(uv), 0, "the loop leaves u * v = " + uv + " undecided");
+    assert.equal(reference.isOnCurve(bytes), expected, text);
+    assert.equal(isOnCurve(bytes), expected, text);
+  }
 });
 
 test("recorded addresses are reproduced", () => {
