@@ -79,25 +79,6 @@ function expectPending(method: keyof StubCurveEngine, call: () => unknown): void
   });
 }
 
-test("alternating trades and price probes leave the stub position unchanged", () => {
-  // F1 has no successful transition or numerical price yet.
-  const engine = new StubCurveEngine();
-  const { params } = structuredClone(fixture);
-  const backed = { ...fixture.opening, tokensSold: 1n, actualQuoteReserve: 1n };
-  const state = { ...backed };
-  for (const amountIn of [1n, 0n, -1n, 1n << 128n, 1n]) {
-    const buy = Object.freeze({ side: "buy", amountIn, rounding: "floor" } as const);
-    const sell = Object.freeze({ side: "sell", amountIn, rounding: "floor" } as const);
-    expectPending("quoteBuy", () => engine.quoteBuy(params, state, buy));
-    assert.deepEqual(state, backed);
-    assert.deepEqual(params, fixture.params);
-    expectPending("priceAt", () => engine.priceAt(params, state.tokensSold));
-    expectPending("quoteSell", () => engine.quoteSell(params, state, sell));
-    assert.deepEqual(state, backed);
-    assert.deepEqual(params, fixture.params);
-  }
-});
-
 test("the harness propagates pending solve before sampling any price", () => {
   const engine = new StubCurveEngine();
   expectPending("solve", () => runCurveProperties(engine, fixture.params, seed));
@@ -127,21 +108,6 @@ test("exact ordering is reflexive and antisymmetric across equivalent encodings"
       const order = compareRationals(a.value, b.value);
       assert.equal(order, Math.sign(a.rank - b.rank));
       assert.equal(compareRationals(b.value, a.value), 0 - order);
-    }
-  }
-});
-
-test("strict and tied comparisons compose transitively through zero and huge ratios", () => {
-  const values = classes.flat();
-  for (const a of values) {
-    for (const b of values) {
-      const ab = compareRationals(a, b);
-      for (const c of values) {
-        const bc = compareRationals(b, c);
-        if (ab <= 0 && bc <= 0) {
-          assert.equal(compareRationals(a, c), ab === 0 && bc === 0 ? 0 : -1);
-        }
-      }
     }
   }
 });

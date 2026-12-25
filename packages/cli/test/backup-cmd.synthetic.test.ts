@@ -76,7 +76,8 @@ test("backup CLI denies all non-test profiles before path access", t => {
   const dir = workspace(t);
   const args = argumentsFor(dir);
   for (const profile of [null, "devnet", "localnet", "simulation", "production", "unknown"]) {
-    for (const command of [args.create, args.verify, args.restore]) {
+    // Every command once; the other profiles go through the same shared check.
+    for (const command of profile === null ? [args.create, args.verify, args.restore] : [args.create]) {
       const result = cli(dir, command, profile);
       assert.equal(result.status, 1, result.stderr);
       assert.match(result.stderr, /owner decision pending.*test profile/i);

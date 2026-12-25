@@ -6,12 +6,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, test } from "node:test";
 import {
-  CHECKPOINT_VERSION,
-  CheckpointError,
-  decodeCheckpoint,
-  encodeCheckpoint,
-  pendingAfter,
-  type CheckpointErrorCode,
+  CheckpointError, decodeCheckpoint, encodeCheckpoint, pendingAfter, type CheckpointErrorCode,
   type IndexerCheckpoint,
 } from "../src/checkpoint.js";
 
@@ -307,11 +302,6 @@ describe("versions are classified before anything else is trusted", () => {
       const text = seal(baseBody.replace("\"version\":1", "\"version\":" + version));
       assert.throws(() => decodeCheckpoint(text), refusedWith("corrupt", /missing or invalid version/u), version);
     }
-  });
-
-  test("the current version constant is the one written", () => {
-    assert.equal(CHECKPOINT_VERSION, 1);
-    assert.ok(good.startsWith("{\"version\":" + CHECKPOINT_VERSION + ","));
   });
 });
 

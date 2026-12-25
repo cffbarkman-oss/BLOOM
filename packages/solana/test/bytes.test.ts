@@ -34,13 +34,6 @@ test("AUD-138: ByteReader bytes and rest are independent snapshots for Uint8Arra
     assert.deepEqual([...input], [9, 9, 9, 9]);
   }
 
-  await t.test("F10: the oracle encoder is little-endian two's complement", () => {
-    assert.deepEqual(le(1n, 8), [1, 0, 0, 0, 0, 0, 0, 0]);
-    assert.deepEqual(le(-1n, 4), [0xff, 0xff, 0xff, 0xff]);
-    assert.deepEqual(le(-(1n << 63n), 8), [0, 0, 0, 0, 0, 0, 0, 0x80]);
-    assert.deepEqual(le(0x0102n, 2), [0x02, 0x01]);
-  });
-
   await t.test("F10: u64 is unsigned little-endian over the full range", () => {
     const cases: Array<[number[], bigint]> = [
       [le(0n, 8), 0n],

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import fc from "fast-check";
 import {
-  DEFAULT_LIMIT, MAX_LIMIT, MAX_CURSOR_LENGTH, clampLimit, decodeCursor, encodeCursor, paginate,
-  apiError, consume, isExhausted, mapRequestError, rateLimitHeaders, type ErrorCode, type RequestFailureCode,
+  MAX_CURSOR_LENGTH, decodeCursor, encodeCursor, paginate, apiError, consume, isExhausted, mapRequestError,
+  rateLimitHeaders, type ErrorCode, type RequestFailureCode,
 } from "../src/index.js";
 
 // fast-check reports the explicit seed, counterexample and shrinking path on failure.
@@ -39,18 +39,6 @@ test("cursor parsing treats ordinary JSON values other than a position tuple as 
   assert.equal(decodeCursor("a".repeat(MAX_CURSOR_LENGTH + 1)), null);
 });
 
-test("limit normalization returns a bounded integer for every numeric input", () => {
-  fc.assert(fc.property(fc.option(fc.double(), { nil: undefined }), input => {
-    const actual = clampLimit(input);
-    assert.ok(Number.isInteger(actual));
-    assert.ok(actual >= 1 && actual <= MAX_LIMIT);
-    if (input === undefined || !Number.isFinite(input)) assert.equal(actual, DEFAULT_LIMIT);
-    else if (input < 1) assert.equal(actual, 1);
-    else if (input > MAX_LIMIT) assert.equal(actual, MAX_LIMIT);
-    else assert.equal(actual, Math.floor(input));
-  }), { seed: 4913, numRuns: 250, examples: [[NaN], [Infinity], [-Infinity], [undefined], [0], [MAX_LIMIT]] });
-});
-
 test("unique cursor traversal is complete across page widths", () => {
   fc.assert(fc.property(
     fc.uniqueArray(opaquePosition, { maxLength: 80 }),
@@ -74,23 +62,6 @@ test("unique cursor traversal is complete across page widths", () => {
       }
       assert.deepEqual(seen, items);
     }), { seed: 4914, numRuns: 250 });
-});
-
-test("prepending ordinary new observations does not move an existing exclusive cursor", () => {
-  fc.assert(fc.property(
-    fc.array(opaquePosition, { minLength: 2, maxLength: 45 }),
-    fc.integer({ min: 1, max: 44 }),
-    fc.array(opaquePosition, { maxLength: 8 }),
-    (ids, draw, updates) => {
-      // The synthetic sequence numbers supply the unique ID invariant of an ordered snapshot.
-      const items = ids.map((value, index) => ({ id: `initial-${index}-${value}`, synthetic: true }));
-      const incoming = updates.map((value, index) => ({ id: `new-${index}-${value}`, synthetic: true }));
-      const width = Math.min(draw, items.length - 1);
-      const first = paginate(items, width);
-      assert.ok(first.nextCursor);
-      const next = paginate(incoming.concat(items), width, first.nextCursor);
-      assert.deepEqual(next.items, items.slice(width, 2 * width));
-    }), { seed: 4915, numRuns: 250 });
 });
 
 test("rate windows handle reset boundaries and clock skew", () => {

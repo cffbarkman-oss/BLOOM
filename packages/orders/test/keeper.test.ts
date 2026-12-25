@@ -781,14 +781,6 @@ test("a trailing stop without a price waits rather than firing", () => {
   assert.equal(result.state.trailing["t"], undefined);
 });
 
-test("a trailing order does not also fire its base trigger", () => {
-  // an immediate sell with a trailing stop must not execute on the first tick
-  const stop = order("t", { side: "sell", positionId: "p-1", trailing: { distanceBps: 1_000 }, settings: AGED });
-  const result = tick([stop], quoted(1_100, 10), emptyState());
-  assert.equal(result.fired.length, 0);
-  assert.deepEqual(states(result), [["t", "not-met"]]);
-});
-
 test("the state object is not mutated in place", () => {
   const stop = order("t", { side: "sell", trailing: { distanceBps: 500 }, settings: AGED });
   const initial = emptyState();

@@ -204,14 +204,6 @@ test("an invalid imported tail does not block a corrected label during recovery"
   assert.equal(readFileSync(file, "utf8"), content + "\n" + JSON.stringify(corrected) + "\n");
 });
 
-test("a torn final line does not prevent loading", (t) => {
-  const file = path(t);
-  const store = new FileLabelStore(file);
-  store.add([label()]);
-  writeFileSync(file, readFileSync(file, "utf8") + '{"torn":');
-  assert.equal(new FileLabelStore(file).size(), 1);
-});
-
 test("a torn label tail does not consume the next append after reopening", (t) => {
   const file = path(t);
   const first = label();

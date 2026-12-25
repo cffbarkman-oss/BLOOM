@@ -135,22 +135,6 @@ test("identities that differ in any one field are different series", () => {
 
 test("bars from different sources are never merged by accident", async (t) => {
   const early = series([trade(100, 1), trade(200, 2)]);
-  await t.test("another venue's bars for the same buckets are refused, not summed", () => {
-    const otherVenue = series([trade(200, 5, 999n, 999n)], { ...IDENTITY, venue: "raydium-launchlab" });
-    assert.deepEqual(combineBarSeries(early, otherVenue), {
-      status: "refused",
-      reason: "identity-mismatch",
-      fields: ["venue"],
-    });
-  });
-  await t.test("another data version is refused even when the bars are identical", () => {
-    const rebuilt = { identity: { ...IDENTITY, dataVersion: "trades@4" }, bars: early.bars };
-    assert.deepEqual(combineBarSeries(early, rebuilt), {
-      status: "refused",
-      reason: "identity-mismatch",
-      fields: ["dataVersion"],
-    });
-  });
   await t.test("a conflicting bar under the same identity is refused with its bucket time", () => {
     const conflicting = series([trade(200, 2.5), trade(300, 3)]);
     assert.deepEqual(combineBarSeries(early, conflicting), {

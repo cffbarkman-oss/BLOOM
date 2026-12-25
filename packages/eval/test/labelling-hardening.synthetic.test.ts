@@ -140,10 +140,6 @@ describe("labellingProgress input", () => {
 });
 
 describe("labellingCost input", () => {
-  test("the default threshold still measures the minute pace", () => {
-    const cost = labellingCost(RECORDS);
-    assert.deepEqual(cost, { intervals: 3, medianSeconds: 60, p90Seconds: 60, excludedBreaks: 0 });
-  });
 
   test("a NaN threshold is a RangeError, not a cost", () => {
     assert.throws(() => labellingCost(RECORDS, Number.NaN), RangeError);

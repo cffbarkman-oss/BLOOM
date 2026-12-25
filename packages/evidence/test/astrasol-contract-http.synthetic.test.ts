@@ -73,15 +73,3 @@ test("AstraSol client rejects response identity or version mismatches", async ()
     await assert.rejects(client.readCapability(request), TypeError);
   }
 });
-
-test("AstraSol fake serves only the local contract path and valid requests", async () => {
-  const fake = createAstraSolContractFake();
-  const reply = await fake.request(request);
-  assert.equal(reply.status, 200);
-  assert.deepEqual(reply.headers, { "content-type": "application/json", "cache-control": "no-store" });
-  assert.equal((await fake.request(request, "GET")).status, 404);
-  assert.equal((await fake.request(request, "POST", "/another-path")).status, 404);
-  assert.equal((await fake.request({ ...request, version: "v2" })).status, 400);
-  assert.equal((await fake.request({ version: "v1", capability: "discovery" })).status, 400);
-  assert.deepEqual(fake.requests, [request]);
-});

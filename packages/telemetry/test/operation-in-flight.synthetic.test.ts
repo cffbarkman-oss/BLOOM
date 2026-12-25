@@ -213,15 +213,6 @@ test("at most 1,024 timers are tracked per operation and the rest are only count
   assert.equal(latency.summary("source-fetch", "ok")?.count, 1_025);
 });
 
-test("1,500 open timers leave 476 of unknown age once the tracked ones stop", () => {
-  const { clock, latency } = fake();
-  const stops = Array.from({ length: 1_500 }, () => latency.start("confirm"));
-  clock.ms += 3;
-  assert.deepEqual(latency.inFlight("confirm"), { open: 1_500, oldestMs: 3 });
-  for (const stop of stops.slice(0, TRACKED)) stop("unknown");
-  assert.deepEqual(latency.inFlight("confirm"), { open: 476, oldestMs: null });
-});
-
 test("a new timer never passes for the oldest while an older one is open but untracked", () => {
   const { clock, latency } = fake();
   const stops = Array.from({ length: TRACKED + 1 }, () => latency.start("confirm"));

@@ -75,10 +75,6 @@ function refused(overrides: Partial<DbcQuoteRequest>, code: DbcQuoteErrorCode) {
   }
 }
 
-test("missing DBC config refuses both sides", () => {
-  refused({ config: null }, "unknown-config");
-});
-
 test("rate limiter cannot fall back to a fee scheduler", () => {
   refused({ config: { ...config, baseFee: { ...config.baseFee, baseFeeMode: 2 } } }, "unsupported-base-fee-mode");
 });

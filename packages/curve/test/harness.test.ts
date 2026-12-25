@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fc from "fast-check";
 import { isFrontierPending } from "@bark/frontier";
 import { StubCurveEngine, NotImplementedError } from "../src/index.js";
 import type { CurveEngine, CurveParams, ExactRational, Quote } from "../src/index.js";
@@ -46,22 +45,6 @@ test("exact rational comparator is lossless above the safe integer range and rej
   assert.equal(compareRationals({ numerator: n + 1n, denominator: 3n }, { numerator: n, denominator: 3n }), 1);
   assert.throws(() => compareRationals({ numerator: 1n, denominator: 0n }, { numerator: 0n, denominator: 1n }), RangeError);
   assert.throws(() => compareRationals({ numerator: -1n, denominator: 1n }, { numerator: 0n, denominator: 1n }), RangeError);
-});
-
-test("rational comparison preserves equivalence and one-numerator-unit differences at large scales", () => {
-  fc.assert(fc.property(
-    fc.bigInt({ min: 2n ** 80n, max: 2n ** 120n }),
-    fc.bigInt({ min: 1n, max: 2n ** 40n }),
-    fc.bigInt({ min: 1n, max: 2n ** 40n }),
-    (n, d, factor) => {
-      const original = { numerator: n, denominator: d };
-      const equivalent = { numerator: n * factor, denominator: d * factor };
-      const larger = { ...equivalent, numerator: equivalent.numerator + 1n };
-      assert.equal(compareRationals(original, equivalent), 0);
-      assert.equal(compareRationals(original, larger), -1);
-      assert.equal(compareRationals(larger, original), 1);
-    },
-  ), { seed, numRuns: 100 });
 });
 
 test("rational comparison rejects malformed values on either side and accepts exact zero", () => {

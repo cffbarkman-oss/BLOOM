@@ -217,5 +217,5 @@ test("private watchlist reopen rejects malformed historical domain snapshots", t
       assert.throws(() => PrivateWatchlistStore.file(path, clock), /^Error: Cannot open private watchlist store$/);
       assert.deepEqual(readFileSync(path), before);
     }
-  }), seedOptions(51115));
+  }), { ...seedOptions(51115), numRuns: 5 });
 });

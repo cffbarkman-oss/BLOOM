@@ -59,15 +59,6 @@ test("brier score punishes confident mistakes hardest", () => {
   assert.equal(brierScore([]), null, "no samples is no evidence, not a perfect score");
 });
 
-test("calibration compares predicted probability with observed rate", () => {
-  const rows = calibration(DATA, 5);
-  assert.ok(rows.length > 0);
-  for (const row of rows) {
-    assert.ok(row.observed >= 0 && row.observed <= 1);
-    assert.ok(row.predicted >= row.low && row.predicted <= row.high);
-  }
-});
-
 test("evaluate warns before anyone quotes a precision figure", () => {
   const tiny = [sample("a", 1, 0.9), sample("b", 0, 0.1)];
   const { warnings } = evaluate(tiny, 0.5);

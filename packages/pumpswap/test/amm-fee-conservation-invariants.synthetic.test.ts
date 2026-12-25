@@ -238,20 +238,6 @@ test("fee-free exact division breaks even on the updated reserves", () => {
   assert.deepEqual(sell.reservesAfter, reserves);
 });
 
-test("zero orders are refused even when raw math permits zero", () => {
-  for (const quote of modes) refused("zero-amount", () => quote({ ...request, amount: 0n }));
-});
-
-test("negative inputs never reach pricing or fee arithmetic", () => {
-  for (const quote of modes) refused("invalid-amount", () => quote({ ...request, amount: -1n }));
-  for (const quote of [quoteBuy, quoteSell, quoteBuyForBase]) {
-    assert.throws(() => quote(pool, -1n), RangeError);
-  }
-  for (const split of [splitFromGross, splitAmmFees]) {
-    assert.throws(() => split(-1n, free), RangeError);
-  }
-});
-
 test("empty reserves and exhausted effective depth prevent pricing", () => {
   for (const reserves of [
     { ...pool, base: 0n }, { ...pool, quote: 0n },

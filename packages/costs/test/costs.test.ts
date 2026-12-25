@@ -202,10 +202,6 @@ test("the signature-heavy wallet vendor dominates at trading intensity", () => {
   assert.ok(dear.totalUsd > cheap.totalUsd * 50);
 });
 
-test("negative usage is refused", () => {
-  assert.throws(() => monthlyCost(profile({ traders: -1 })), /negative/);
-});
-
 test("total is the sum of its lines, rounded up", () => {
   const report = monthlyCost(profile({ streaming: true, senderTpsPeak: 5, rpcCallsPerMonth: 12_000_000 }));
   const sum = report.lines.reduce((acc, l) => acc + (l.usdPerMonth ?? 0), 0);

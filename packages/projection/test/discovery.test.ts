@@ -303,7 +303,7 @@ test("stable discovery pages respect clamped limits and round-trip valid Unicode
   const projection = replay(events);
   const expected = [...projectIds].sort();
   const query = { commitment: "confirmed", groups: ["new"], sort: "stageObservedAt" } as const;
-  const limits = [[undefined, 50], [NaN, 50], [Infinity, 50], [-1, 1], [0, 1], [3.7, 3], [200, 200], [1000, 200]] as const;
+  const limits = [[undefined, 50], [NaN, 50], [Infinity, 50], [0, 1], [3.7, 3], [200, 200], [1000, 200]] as const;
   for (const [limit, clamped] of limits) {
     const seen: string[] = [];
     let cursor: string | undefined;

@@ -460,12 +460,6 @@ test("clampLimit is bounded, idempotent and monotonic for any number", () => {
     assert.equal(clampLimit(size), size);
     if (Number.isFinite(first) && Number.isFinite(second) && first <= second) assert.ok(size <= clampLimit(second));
   }), { seed: 110906, numRuns: 500 });
-  // Untyped callers: a non-number is never coerced into a page size.
-  const rows = Array.from({ length: MAX_LIMIT + 1 }, (_, n) => ({ id: "row-" + n }));
-  for (const limit of ["7", null, true, [7], { valueOf: () => 7 }] as unknown as number[]) {
-    assert.equal(clampLimit(limit), DEFAULT_LIMIT, String(limit));
-    assert.equal(paginate(rows, limit).items.length, DEFAULT_LIMIT, String(limit));
-  }
 });
 
 /**

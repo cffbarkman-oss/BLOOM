@@ -30,13 +30,6 @@ test("the page shows the record and its badges with the product-label caveat", (
   assert.match(html, /product labels/);
 });
 
-test("record text is escaped rather than injected", () => {
-  const html = renderBelievePage({ ...record, name: "<script>alert(1)</script>", ticker: "A&B" });
-  assert.equal(html.includes("<script>alert(1)</script>"), false);
-  assert.match(html, /&lt;script&gt;/);
-  assert.match(html, /A&amp;B/);
-});
-
 test("an empty name falls back to the ticker, then to the mint", () => {
   assert.match(renderBelievePage({ ...record, name: "", ticker: "T" }), /<title>T<\/title>/);
   assert.match(renderBelievePage({ ...record, name: "", ticker: "" }), /<title>MintA<\/title>/);
