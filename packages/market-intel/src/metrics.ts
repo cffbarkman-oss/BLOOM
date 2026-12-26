@@ -253,3 +253,184 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     concentration,
   };
 }
+
+/** Event time, then replay order: the order deriveTokenMetrics sorts by. */
+function compareTime(a: MetricEvent, b: MetricEvent): number {
+  return a.blockTime - b.blockTime || compareReplay(a, b);
+}
+
+/** `first` is the trader's earliest attributed row, `arrival` its place among all rows added. */
+interface TraderNet { owner: string; amount: bigint; first: MetricEvent; arrival: number }
+interface QuoteFold {
+  denomination: Denomination; trades: number; volume: bigint | null;
+  high: number; low: number; first: MetricEvent; last: MetricEvent;
+}
+
+/**
+ * The metrics of one mint, kept up to date as rows are added in any order.
+ *
+ * `result()` equals `deriveTokenMetrics` over every row added so far, in the order they were added:
+ * each total is exact (bigint or count), and what depends on chronology is decided by comparing
+ * rows, not by arrival. The two float sums in the concentration report (HHI, Gini) depend on every
+ * holder's share of a total that each trade changes, so those are still recomputed over all
+ * holders for a new result.
+ *
+ * Rows are kept by reference and must not change afterwards; a caller whose row changed starts a
+ * new fold. Rows cannot be removed.
+ */
+export class TokenMetricsFold {
+  private trades = 0;
+  private malformed = 0;
+  private buys = 0;
+  private sells = 0;
+  private unknownQuoteTrades = 0;
+  private unattributed = 0;
+  private amountIncomplete = 0;
+  private incompleteBalance = false;
+  private firstTradeAt: number | null = null;
+  private lastTradeAt: number | null = null;
+  private readonly quotes = new Map<string, QuoteFold>();
+  private readonly traders = new Map<string, TraderNet>();
+  /** The same records as `traders`, left in the order of the last concentration report. */
+  private readonly holders: TraderNet[] = [];
+  private orderUnknown = false;
+  /** Usable rows in time order, needed only to decide `orderUnknown`; dropped once it is true. */
+  private ordered: MetricEvent[] = [];
+  private latest: TokenMetrics | undefined;
+
+  constructor(private readonly mint: string) {}
+
+  add(events: readonly MetricEvent[]): void {
+    const usable: MetricEvent[] = [];
+    for (const event of events) {
+      if (event.kind !== "trade" || event.mint !== this.mint) continue;
+      this.latest = undefined;
+      this.trades += 1;
+      const payload = usablePayload(event);
+      if (payload === null) {
+        this.malformed += 1;
+      } else {
+        this.tally(event, payload);
+        usable.push(event);
+      }
+    }
+    if (usable.length > 0 && !this.orderUnknown) this.place(usable.sort(compareTime));
+  }
+
+  private tally(trade: MetricEvent, payload: UsablePayload): void {
+    const missingAmount = payload.baseSize === undefined || payload.quoteSize === undefined;
+    if (missingAmount) this.amountIncomplete += 1;
+    if (missingAmount || payload.trader === undefined || payload.side === undefined) this.unattributed += 1;
+    const denomination = quoteDenomination(payload.quoteMint, payload.quoteDecimals);
+    const key = denominationKey(denomination);
+    if (key === null || payload.price === null) {
+      this.unknownQuoteTrades += 1;
+    } else {
+      const quote = payload.quoteSize ?? null;
+      const group = this.quotes.get(key);
+      if (group === undefined) {
+        this.quotes.set(key, { denomination, trades: 1, volume: quote,
+          high: payload.price, low: payload.price, first: trade, last: trade });
+      } else {
+        group.trades += 1;
+        group.volume = group.volume === null || quote === null ? null : group.volume + quote;
+        group.high = Math.max(group.high, payload.price);
+        group.low = Math.min(group.low, payload.price);
+        // Rows that compare equal keep the order in which they were added, as a stable sort would.
+        if (compareTime(trade, group.last) >= 0) group.last = trade;
+        else if (compareTime(trade, group.first) < 0) group.first = trade;
+      }
+    }
+    this.firstTradeAt = this.firstTradeAt === null ? trade.blockTime : Math.min(this.firstTradeAt, trade.blockTime);
+    this.lastTradeAt = this.lastTradeAt === null ? trade.blockTime : Math.max(this.lastTradeAt, trade.blockTime);
+
+    if (payload.side === "buy") this.buys += 1;
+    if (payload.side === "sell") this.sells += 1;
+    if (payload.trader !== undefined && payload.side !== undefined) {
+      let trader = this.traders.get(payload.trader);
+      if (trader === undefined) {
+        trader = { owner: payload.trader, amount: 0n, first: trade, arrival: this.trades };
+        this.traders.set(payload.trader, trader);
+        this.holders.push(trader);
+      } else if (compareTime(trade, trader.first) < 0) {
+        trader.first = trade;
+        trader.arrival = this.trades;
+      }
+      // As in deriveTokenMetrics: a price-only leg makes concentration unavailable, never zero.
+      if (payload.baseSize === undefined) this.incompleteBalance = true;
+      else trader.amount += payload.side === "buy" ? payload.baseSize : -payload.baseSize;
+    }
+  }
+
+  /** Decide `orderUnknown` with the same check deriveTokenMetrics uses. Rows that follow all
+   * earlier ones are checked from the last row with a known slot on; a late row re-checks all.
+   * A strict order between two rows also holds across any row placed between them, so a later
+   * row can never settle an order that is already unknown. */
+  private place(rows: readonly MetricEvent[]): void {
+    const last = this.ordered[this.ordered.length - 1];
+    let from = 0;
+    if (last !== undefined && compareTime(last, rows[0]!) > 0) {
+      this.ordered = [...this.ordered, ...rows].sort(compareTime);
+    } else {
+      from = Math.max(0, this.ordered.length - 1);
+      while (from > 0 && !isOrdinal(this.ordered[from]!.slot)) from -= 1;
+      for (const row of rows) this.ordered.push(row);
+    }
+    this.orderUnknown = uncertainOrder(from === 0 ? this.ordered : this.ordered.slice(from));
+    if (this.orderUnknown) this.ordered = [];
+  }
+
+  /** The same object until another row of this mint is added; treat it as read-only. */
+  result(): TokenMetrics {
+    return this.latest ??= this.report();
+  }
+
+  private concentration(): ConcentrationReport | null {
+    if (this.incompleteBalance) return null;
+    // Equal balances are listed by first appearance in time order.
+    this.holders.sort((a, b) => a.amount === b.amount
+      ? compareTime(a.first, b.first) || a.arrival - b.arrival : a.amount > b.amount ? -1 : 1);
+    const holders = this.holders.filter(({ amount }) => amount > 0n);
+    if (holders.length === 0) return null;
+    const observed = holders.reduce((sum, holder) => sum + holder.amount, 0n);
+    return analyseConcentration(holders, observed, { topCuts: [1, 5, 10] });
+  }
+
+  private report(): TokenMetrics {
+    const priceOf = (event: MetricEvent) => (event.payload as { price: number }).price;
+    const byQuote: QuoteMetrics[] = [...this.quotes.entries()]
+      .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+      .map(([, group]) => ({
+        ...group.denomination, trades: group.trades,
+        volume: group.volume === null ? null : { ...group.denomination, amount: group.volume },
+        price: { open: priceOf(group.first), last: priceOf(group.last), high: group.high, low: group.low },
+      }));
+    const single = byQuote.length === 1 && this.unknownQuoteTrades === 0 ? byQuote[0] : undefined;
+    const quoteUnavailable = this.unknownQuoteTrades > 0 ? "unknown-denomination"
+      : byQuote.length > 1 ? "mixed-denomination"
+        : single === undefined ? "no-trades"
+          : single.volume === null ? "missing-amount" : null;
+
+    return {
+      mint: this.mint,
+      trades: this.trades,
+      buys: this.buys,
+      sells: this.sells,
+      volumeQuote: single?.volume?.amount ?? null,
+      quoteDenomination: single === undefined ? null : { mint: single.mint, decimals: single.decimals },
+      quoteUnavailable,
+      unknownQuoteTrades: this.unknownQuoteTrades,
+      byQuote,
+      attributed: this.trades - this.unattributed - this.malformed,
+      unattributed: this.unattributed,
+      amountIncomplete: this.amountIncomplete,
+      malformed: this.malformed,
+      uniqueTraders: this.traders.size,
+      firstTradeAt: this.firstTradeAt,
+      lastTradeAt: this.lastTradeAt,
+      orderUnknown: this.orderUnknown,
+      price: single?.price ?? null,
+      concentration: this.concentration(),
+    };
+  }
+}

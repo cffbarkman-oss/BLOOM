@@ -13,7 +13,7 @@ import { currentLocale, negotiateLocale, translate, withLocale, type Locale } fr
 import { createServer as createHttpServer, IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, LIMIT_POLICY_V1, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope, type VerifyFailure } from "@bark/auth";
-import { deriveTokenMetrics } from "@bark/market-intel";
+import { deriveTokenMetrics, TokenMetricsFold } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
@@ -826,6 +826,9 @@ function viewMayBeStale(store: FileEventStore): boolean {
   return store.markerHistoryPage("", 1).stale === true;
 }
 
+/** One function for every request: the store recognises a kept fold by it. */
+const createTokenMetrics = (mint: string): TokenMetricsFold => new TokenMetricsFold(mint);
+
 /** The same stale marker as the history routes, for routes whose body has no `stale` field. */
 function staleViewHeaders(stale: boolean): Record<string, string> {
   return stale ? { "x-bark-history-stale": "true", "cache-control": "no-store" } : {};
@@ -1098,8 +1101,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
     const mint = params.mint ?? "";
-    const trades = store.tradeSnapshotFor(mint);
-    json(res, 200, deriveTokenMetrics(trades, mint), { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
+    const metrics = store.tradeFoldFor(mint, createTokenMetrics)?.result()
+      ?? deriveTokenMetrics(store.tradeSnapshotFor(mint), mint);
+    json(res, 200, metrics, { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
     return;
   }
 

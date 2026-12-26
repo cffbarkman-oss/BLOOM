@@ -46,6 +46,12 @@ export interface TradeObservationSummary {
   sources: string[];
 }
 
+/** A mint-local reader's running result over trades that are only ever added. It receives the
+ * store's own rows: it may keep references to them, and must not change or hand out any of them. */
+export interface TradeFold {
+  add(trades: readonly EventEnvelope[]): void;
+}
+
 export interface EventStoreTelemetry {
   logger?: Logger;
   metrics?: ObservabilityMetrics;
@@ -112,7 +118,28 @@ function decode(value: unknown): EventEnvelope {
 // whole journal, but need only a fixed read buffer and the longest individual row.
 const MAX_REFRESH_BYTES = 16 * 1024 * 1024;
 const REPLAY_CHUNK_BYTES = 1024 * 1024;
+// Anonymous readers choose the mint, so the number of retained per-mint results is fixed.
+const MAX_TRADE_FOLDS = 64;
+// Below this many trades a full derivation is cheap; nothing is retained.
+const MIN_FOLD_TRADES = 256;
 type FileStamp = BigIntStats | null;
+
+/** A fold and, per row it has read, what that row held then (see FOLD_FACTS). */
+interface KeptFold { create: (mint: string) => TradeFold; fold: TradeFold; facts: unknown[] }
+/** Every way a retained row changes shows in one of these: an accepted change replaces the payload
+ * object or fills in an ordering field. The other ordering fields make up the row's identity, and
+ * nothing in this store edits a payload object in place. */
+const FOLD_FACTS = 5;
+
+function sameFacts(rows: readonly EventEnvelope[], mint: string, facts: readonly unknown[]): boolean {
+  for (let i = 0, at = 0; at < facts.length; i += 1, at += FOLD_FACTS) {
+    const row = rows[i];
+    if (row === undefined || row !== facts[at] || row.payload !== facts[at + 1] || row.blockTime !== facts[at + 2]
+      || row.slot !== facts[at + 3] || row.transactionIndex !== facts[at + 4]
+      || row.mint !== mint || row.kind !== "trade") return false;
+  }
+  return true;
+}
 
 function fileStamp(path: string): FileStamp {
   try { return statSync(path, { bigint: true }); }
@@ -141,6 +168,8 @@ function eventView() {
     tradesByMint: new Map<string, EventEnvelope[]>(),
     // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
     observationSummaries: undefined as TradeObservationSummary[] | undefined,
+    // Running results over this view's mint buckets, each checked against its rows when read.
+    tradeFolds: new Map<string, KeptFold>(),
     malformedRows: 0,
     malformedExtent: false,
     problemSlots: new Set<number>(),
@@ -733,6 +762,34 @@ export class FileEventStore {
   tradeSnapshotFor(mint: string): EventEnvelope[] {
     this.refresh();
     return structuredClone(this.view.tradesByMint.get(mint) ?? []);
+  }
+
+  /** One mint's trades in index order, as tradeSnapshotFor, reduced by a fold that is kept for the
+   * current view, so a later read adds only the rows appended since. Undefined for a mint with few
+   * or no trades: derive from tradeSnapshotFor instead.
+   *
+   * No write path maintains the kept fold. Each read first compares every row the fold has read with
+   * the row as it is now, and any difference starts a new fold over all rows. `create` identifies
+   * the reader: pass the same function each time. */
+  tradeFoldFor<F extends TradeFold>(mint: string, create: (mint: string) => F): F | undefined {
+    this.refresh();
+    const rows = this.view.tradesByMint.get(mint);
+    if (rows === undefined || rows.length < MIN_FOLD_TRADES) return undefined;
+    const folds = this.view.tradeFolds;
+    let kept = folds.get(mint);
+    if (kept === undefined || kept.create !== create || !sameFacts(rows, mint, kept.facts)) {
+      kept = { create, fold: create(mint), facts: [] };
+    }
+    folds.delete(mint); // back in as the most recent, and only once add() has succeeded
+    const seen = kept.facts.length / FOLD_FACTS;
+    if (seen < rows.length) {
+      const fresh = rows.slice(seen);
+      kept.fold.add(fresh);
+      for (const row of fresh) kept.facts.push(row, row.payload, row.blockTime, row.slot, row.transactionIndex);
+    }
+    folds.set(mint, kept);
+    if (folds.size > MAX_TRADE_FOLDS) folds.delete(folds.keys().next().value!);
+    return kept.fold as F;
   }
 
   /** Detached discovery facts from one observed journal view. Build once on first read
