@@ -444,17 +444,18 @@ export class MessagingService {
   }
   /** Conservative wait for a replayed quota refusal lacking its original delay. */
   get rateWindowSeconds(): number { return this.options.windowSeconds; }
-  private now(s: State): number {
+  private reading(): number {
     // A bad clock reading is a host fault, not caller input. It must never
     // surface as MessagingInputError (HTTP 400, stored against the idempotency key).
     const at = this.clock();
     if (!Number.isSafeInteger(at) || at < 0) throw new Error("Messaging clock unavailable");
-    if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
-    this.lastClock = at;
     return at;
   }
-  private rawState(): State {
+  private requireCertain(): void {
     if (this.uncertain) throw new Error("Messaging journal outcome unknown; reopen and validate");
+  }
+  private rawState(): State {
+    this.requireCertain();
     try { return replay(this.repository.all()); }
     catch { throw new Error("Invalid messaging journal"); }
   }
@@ -470,28 +471,33 @@ export class MessagingService {
     catch { this.uncertain = true; throw new Error("Messaging journal outcome unknown; reopen and validate"); }
   }
   private state(): State & { readonly at: number } {
-    const s = this.rawState(), { at } = this.sweep(s);
+    const { s, at } = this.sweep();
     return { ...s, at };
   }
-  /** One durable record per expired message. `s` was just validated from this
-   * single-writer journal, so each record is validated against it and then
+  /** One durable record per expired message. The clock is host code that can
+   * call this service or write this journal, so it is read before the journal.
+   * Each record is then validated against that one validated state and
    * persisted, and `s` stays equal to a replay of the journal. A failure
    * throws: records before it stay durable and the caller never sees `s`.
-   * The clock and the repository are host code that can call this service
-   * again: such a call must not record an expiry that this sweep also records. */
-  private sweep(s: State): { readonly at: number; readonly expired: number } {
-    const nested = this.sweeping;
+   * The repository is host code too: a call it makes while records are being
+   * written must not record an expiry that this sweep also records. */
+  private sweep(): { readonly s: State; readonly at: number; readonly expired: number } {
+    this.requireCertain();
+    const at = this.reading(), s = this.rawState();
+    if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+    this.lastClock = at;
+    const due = [...s.messages.values()].filter(m => m.state !== "expired" && at >= m.expiresAt);
+    if (due.length === 0) return { s, at, expired: 0 };
+    if (this.sweeping) throw new Error("Messaging expiry already in progress");
     this.sweeping = true;
     try {
-      const at = this.now(s), due = [...s.messages.values()].filter(m => m.state !== "expired" && at >= m.expiresAt);
-      if (nested && due.length > 0) throw new Error("Messaging expiry already in progress");
       for (const m of due) {
         const record: MessagingRecord = { id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id };
         replay([record], s);
         this.persist(record);
       }
-      return { at, expired: due.length };
-    } finally { this.sweeping = nested; }
+    } finally { this.sweeping = false; }
+    return { s, at, expired: due.length };
   }
 
   /** TODO(Q05): actual retention/erasure, legal hold, audit minimization and
@@ -499,7 +505,7 @@ export class MessagingService {
    * content in every local read/review, but raw append-only text stays private
    * in the journal until an independently approved erasure design. */
   expire(): number {
-    return this.sweep(this.rawState()).expired;
+    return this.sweep().expired;
   }
   private roomMetadata(s: State, roomId: string, principalId: string): Room {
     id(roomId);

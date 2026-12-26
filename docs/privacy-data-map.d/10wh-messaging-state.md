@@ -8,4 +8,4 @@ records, their fields and the store group are unchanged.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `messaging-domain` | `packages/messaging/src/service.ts` | `2581f470e0f5d677-e2243dbeb80bb051-bed7ffa348b6e0b2-f2724892de68ff4a` |
+| `messaging-domain` | `packages/messaging/src/service.ts` | `8d57be9f2c3b7f8d-7dd46dfb6e6a8112-71e17614d44ac579-9d389f6356bf0ab0` |

@@ -198,8 +198,8 @@ test("a corrupt record refuses reads and the sweep before anything is written", 
 
 
 test("a clock that calls the service again never makes a message expire twice", () => {
-  // Reading 0 is the sweep's own; the journal reads the same clock once per record.
-  for (const reading of [0, 1, 2]) for (const swallow of [true, false]) {
+  // The sweep's own reading (0) comes first and is covered below; the journal reads the same clock once per record.
+  for (const reading of [1, 2, 3]) for (const swallow of [true, false]) {
     const label = `reading ${reading}, swallow ${swallow}`;
     const w = world(2), { service } = w.backend, scope = w.rooms[0];
     for (let i = 0; i < 3; i++) service.send(user(w.names[i % 2]), scope, "Synthetic " + i);
@@ -214,13 +214,33 @@ test("a clock that calls the service again never makes a message expire twice", 
     const expired = () => w.domain.all().flatMap(r => r.kind === "expired" ? [r.messageId] : []);
     if (swallow) assert.equal(service.expire(), 3, label);
     else {
-      assert.throws(() => service.expire(), reading === 0 ? /already in progress/ : /Messaging journal outcome unknown/, label);
-      assert.equal(expired().length, Math.max(0, reading - 1), label);
+      assert.throws(() => service.expire(), /Messaging journal outcome unknown/, label);
+      assert.equal(expired().length, reading - 1, label);
     }
     assert.equal(nested, 1, label);
-    const items = (reading === 0 ? w.backend : w.open()).service.messages(user(w.names[0]), scope).items;
+    const items = w.open().service.messages(user(w.names[0]), scope).items;
     assert.ok(items.length === 3 && items.every(m => m.state === "expired"), label);
     assert.ok(expired().length === 3 && new Set(expired()).size === 3, label);
+  }
+});
+
+test("an expiry written from inside the sweep's own clock reading is seen, not repeated", () => {
+  for (const by of ["same instance", "second instance"]) {
+    const w = world(2), { service } = w.backend, scope = w.rooms[0], other = w.open().service;
+    for (let i = 0; i < 3; i++) service.send(user(w.names[i % 2]), scope, "Synthetic " + i);
+    w.at += config.retentionSeconds;
+    let depth = 0, nested = 0;
+    w.onClock = () => {   // on every reading, not only the first
+      if (depth > 0) return;
+      depth++;
+      try { nested += (by === "same instance" ? service : other).expire(); } finally { depth--; }
+    };
+    assert.equal(service.expire(), 0, by);
+    assert.equal(nested, 3, by);
+    assert.ok(service.messages(user(w.names[0]), scope).items.every(m => m.state === "expired"), by);
+    const expired = w.domain.all().flatMap(r => r.kind === "expired" ? [r.messageId] : []);
+    assert.ok(expired.length === 3 && new Set(expired).size === 3, by);
+    assert.equal(w.open().service.expire(), 0, by + ", reopened");
   }
 });
 
