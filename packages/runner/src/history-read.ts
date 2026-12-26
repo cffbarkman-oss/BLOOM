@@ -83,6 +83,32 @@ function lowerBound<T>(items: readonly T[], target: T, compare: (a: T, b: T) => 
   return lo;
 }
 
+/** The candle `buildCandles` gives for one bucket, from the candles of the next finer interval.
+ * Buckets nest and trades sort by time, so the first of those holds the open and the last the close;
+ * volumes are exact bigint sums. Undefined, meaning rebuild from the trades, unless they add up to
+ * `count` trades in one quote denomination. That compares the number of trades, not which ones: a row
+ * must leave the index through `remove` before it changes, or its minute and these candles stay wrong. */
+function fromFiner(finer: readonly Candle[], interval: Interval, time: number, count: number): Candle | undefined {
+  let candle: Candle | undefined;
+  for (let i = lowerBound(finer, { time } as Candle, (a, b) => a.time - b.time); i < finer.length; i += 1) {
+    const next = finer[i]!;
+    if (bucketStart(next.time, interval) !== time) break;
+    if (candle === undefined) {
+      candle = { ...next, time };
+      continue;
+    }
+    if (next.quoteMint !== candle.quoteMint ||
+        (next.quoteDecimals ?? null) !== (candle.quoteDecimals ?? null)) return undefined;
+    candle.high = Math.max(candle.high, next.high);
+    candle.low = Math.min(candle.low, next.low);
+    candle.close = next.close;
+    candle.volumeBase += next.volumeBase;
+    candle.volumeQuote += next.volumeQuote;
+    candle.trades += next.trades;
+  }
+  return candle?.trades === count ? candle : undefined;
+}
+
 function pageLimit(limit: number): number {
   return Number.isFinite(limit) ? Math.max(1, Math.min(MAX_HISTORY_ITEMS, Math.floor(limit))) : MAX_HISTORY_ITEMS;
 }
@@ -192,12 +218,15 @@ export class HistoryReadIndex {
     }
   }
 
-  /** Preaggregate only changed buckets. Every returned candle is complete within the
+  /** Preaggregate only changed buckets: a minute from its trades, a coarser bucket from finer
+   * candles (`fromFiner`), else from its trades. Every returned candle is complete within the
    * accepted journal view; no HTTP window cuts through a bucket or computes its own OHLC. */
   prepare(mints: Iterable<string>): void {
     for (const mint of mints) {
       const data = this.byMint.get(mint);
       if (data === undefined) continue;
+      // From fine to coarse, so each interval reads finished candles of the one before it.
+      let finer: readonly Candle[] | undefined;
       for (const [interval, series] of data.series) {
         for (const time of [...series.dirty].sort((a, b) => a - b)) {
           const index = lowerBound(series.candles, { time } as Candle, (a, b) => a.time - b.time);
@@ -205,6 +234,11 @@ export class HistoryReadIndex {
           const rows = series.byBucket.get(time);
           series.invalid.delete(time);
           if (rows === undefined) continue;
+          const merged = finer && fromFiner(finer, interval, time, rows.length);
+          if (merged !== undefined) {
+            series.candles.splice(index, 0, merged);
+            continue;
+          }
           try {
             const candles = buildCandles(rows.map(chartTrade), interval);
             if (candles.length !== 1 || candles[0]!.time !== time) throw new Error("invalid chart bucket");
@@ -216,6 +250,7 @@ export class HistoryReadIndex {
           }
         }
         series.dirty.clear();
+        finer = series.candles;
       }
     }
   }
