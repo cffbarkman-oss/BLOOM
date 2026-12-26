@@ -50,7 +50,7 @@ async function run(scenario: Scenario, intervalMs: number): Promise<Run> {
       return new Response("synthetic rate limit", { status: 429 });
     }
     answeredAt = Date.now();
-    const answer = at(scenario.answers ?? ["missing"], requests);
+    const answer = at<Answer>(scenario.answers ?? ["missing"], requests);
     requests += 1;
     log.push("request");
     const reply = { synthetic: true, jsonrpc: "2.0", id: request.id };
