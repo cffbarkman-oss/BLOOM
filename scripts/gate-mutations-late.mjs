@@ -86,7 +86,7 @@ export const CASES = [
   },
   {
     gate: "cli", description: "Make the compiled CLI help omit the expected usage heading.",
-    mutate: root => replace(root, "packages/cli/dist/src/main.js", '"Usage:"', '"Synthetic heading:"'),
+    mutate: root => replace(root, "packages/cli/dist/src/legacy-args.js", '"Usage:"', '"Synthetic heading:"'),
     expect: /FAIL help prints usage - missing text: Usage:/,
   },
   {
