@@ -339,18 +339,20 @@ test("only the test profile with F14 off opens any of the four entry points", ()
       await attempt("retention", () => review.retentionReview(rule, { ...rule, trigger: 1n }, 1n, false, false));
     }
     console.log(JSON.stringify(answers));`;
-  const answers = (env: Record<string, string>) => {
-    const child = spawnSync(process.execPath, ["--input-type=module", "-e", body], { env, encoding: "utf8" });
+  // The child gets these two settings and nothing else from here. Node leaves out an undefined one.
+  const answers = (profile?: string, flag?: string) => {
+    const child = spawnSync(process.execPath, ["--input-type=module", "-e", body],
+      { env: { BARK_FRONTIER_PROFILE: profile, BARK_FRONTIER_F14: flag }, encoding: "utf8" });
     assert.equal(child.status, 0, child.stderr);
     return JSON.parse(child.stdout);
   };
   const all = (answer: string) => ({ load: "open", check: answer, construct: answer, accept: answer, retention: answer });
   const closed = "OwnerDecisionPending";
-  assert.deepEqual(answers({ BARK_FRONTIER_PROFILE: "test" }), all("open"));
-  assert.deepEqual(answers({ BARK_FRONTIER_PROFILE: "test", BARK_FRONTIER_F14: "off" }), all("open"));
-  assert.deepEqual(answers({ BARK_FRONTIER_PROFILE: "test", BARK_FRONTIER_F14: "test" }), all(closed));
-  for (const profile of ["localnet", "devnet"]) assert.deepEqual(answers({ BARK_FRONTIER_PROFILE: profile }), all(closed), profile);
+  assert.deepEqual(answers("test"), all("open"));
+  assert.deepEqual(answers("test", "off"), all("open"));
+  assert.deepEqual(answers("test", "test"), all(closed));
+  for (const profile of ["localnet", "devnet"]) assert.deepEqual(answers(profile), all(closed), profile);
   // An unset or unknown profile stops the module before any entry point exists.
-  assert.deepEqual(answers({}), { load: closed });
-  assert.deepEqual(answers({ BARK_FRONTIER_PROFILE: "mainnet" }), { load: closed });
+  assert.deepEqual(answers(), { load: closed });
+  assert.deepEqual(answers("mainnet"), { load: closed });
 });
