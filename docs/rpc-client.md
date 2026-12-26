@@ -81,14 +81,25 @@ signature-list and JSON transaction reads. Outer cancellation still rejects the 
 transactions as delivered.
 
 `spareAfterMs` shortens the wait for a stalled signature-list or JSON transaction read. When such a
-read is quiet for that long, the fetcher sends a spare copy of it, one at a time, and replaces a
-spare that goes quiet too, each time after a longer wait. The first usable answer wins and the other
-connection is closed. The read itself is never cut short: it can still answer late, and it fails,
-retries and leaves gap evidence exactly as without the option. A failed or empty (`null`) spare
-changes nothing. Quiet means fewer than 1,024 body bytes in the period, so a slow but moving
-download gets no spare. After a slow answer the wait grows to three times its quiet spell. The
-option is unset by default, which leaves only the injected `fetch` to end a stalled read (about five
-minutes in Node). `scripts/fetcher-rpc.mjs` sets 15,000ms.
+read is quiet for that long, the fetcher can send a spare copy of it. The first complete answer wins
+and the other connection is closed. Quiet means fewer than 1,024 body bytes in the period, so a slow
+but moving download gets no spare.
+
+- A spare is sent only after ten fast answers in a row, over all lists and transactions. Fast means
+  never quiet for more than a fifth of `spareAfterMs`. A slower answer, a failure, an incomplete
+  spare or any 429 starts the count again. A provider that is always slow, or limits requests, is
+  therefore read exactly as without the option.
+- All reads share one spare at a time. While it is under way, and for a while after it is closed,
+  the fetcher sends four transactions ahead instead of five.
+- A spare transaction wins only with its block time, inner instructions and full logs. A spare list
+  wins only if it is not shorter or older than the last list used. Otherwise the read itself decides:
+  it still fails, retries and leaves gap evidence as without the option.
+- A silent spare is replaced, each time after a longer wait.
+
+The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
+five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One risk stays: if a fast provider
+suddenly turns very slow, handles few requests at a time and works on after a request is closed, the
+spare costs it time. Trades can then leave the listed window before they are read.
 
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely

@@ -1,19 +1,22 @@
 // Synthetic and offline: scripted transports on a virtual clock, and local HTTP on 127.0.0.1.
-// A spare copy may only make a stalled read end sooner. The read itself must behave as without one.
+// A spare copy may make a stalled read end sooner. It must not replace a better answer, and a provider
+// that is slow or refuses requests must not get any.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { getEventListeners } from "node:events";
 import { test, type TestContext } from "node:test";
 import { createRpcFetcher, RpcError, type FetchLike, type RpcFetcher } from "../src/fetcher.js";
-import { createSpareRead } from "../src/spare-read.js";
+import { createSpareReads } from "../src/spare-read.js";
 
 const url = "https://rpc.example.invalid";
-const SPARE_AFTER = 15_000;
+const SPARE_AFTER = 25_000;
 /** When the scripted transport gives up on a silent request, like Node's fetch. */
 const GIVE_UP = 300_000;
 
 type Row = { signature: string; slot: number };
-type Fate = { after: number; how: "answer" | "null" | "reset" | "hang" };
+/** What a request gets. The poor answers are those of a node that is behind or lacks part of the data. */
+const POOR = ["null", "no-meta", "no-logs", "empty-logs", "cut-logs", "no-inner", "no-time", "short-list", "old-list"] as const;
+type Fate = { after: number; how: "answer" | "429" | "reset" | "hang" | typeof POOR[number] };
 interface Request { method: string; target: string; encoding: string | undefined; spare: boolean; nth: number }
 
 /** Small seeded generator (mulberry32), so a failing case can be replayed from its seed. */
@@ -82,11 +85,21 @@ function node(clock: Clock, window: () => readonly Row[], fate: (request: Reques
   const counts = new Map<string, number>();
   const log: Array<Request & { at: number; closed: boolean }> = [];
   const totals = { most: 0 };
-  const respond = ({ method, target, encoding }: Request): unknown => {
-    if (method === "getSignaturesForAddress") return [...window()].reverse().map((row) => ({ ...row, blockTime: 100, err: null }));
+  const respond = ({ method, target, encoding }: Request, how: Fate["how"]): unknown => {
+    if (method === "getSignaturesForAddress") {
+      const rows = how === "short-list" ? window().slice(-1) : how === "old-list" ? window().map((row) => ({ ...row, slot: 1 })) : window();
+      return [...rows].reverse().map((row) => ({ ...row, blockTime: 100, err: null }));
+    }
     if (method === "getBlock") return { signatures: ["other", ...window().filter((row) => row.slot === Number(target)).map((row) => row.signature)] };
     if (encoding === "base64") return { transaction: [Buffer.from([0x81, 1, 0, 16]).toString("base64"), "base64"] };
-    return { slot: Number(target.split("@")[1]), blockTime: 100, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } };
+    if (how === "null") return null;
+    return {
+      slot: Number(target.split("@")[1]), blockTime: how === "no-time" ? null : 100, transaction: { message: { accountKeys: ["A"] } },
+      meta: how === "no-meta" ? null : {
+        err: null, innerInstructions: how === "no-inner" ? null : [],
+        logMessages: how === "no-logs" ? null : how === "empty-logs" ? [] : how === "cut-logs" ? ["log", "Log truncated"] : ["log"],
+      },
+    };
   };
   const fetchImpl: FetchLike = async (_url, init) => {
     const { method, params } = JSON.parse(init.body) as { method: string; params: [string | number, { encoding?: string }] };
@@ -107,7 +120,7 @@ function node(clock: Clock, window: () => readonly Row[], fate: (request: Reques
       await new Promise<void>((resolve, reject) => {
         abort = () => { request.closed = true; reject(init.signal!.reason); };
         init.signal?.addEventListener("abort", abort, { once: true });
-        timer = setTimeout(() => how === "answer" || how === "null" ? resolve() : reject(new TypeError("synthetic " + how)),
+        timer = setTimeout(() => how === "hang" || how === "reset" ? reject(new TypeError("synthetic " + how)) : resolve(),
           how === "hang" ? GIVE_UP : after);
       });
     } finally {
@@ -115,7 +128,8 @@ function node(clock: Clock, window: () => readonly Row[], fate: (request: Reques
       init.signal?.removeEventListener("abort", abort);
       open.set(key, open.get(key)! - 1);
     }
-    const text = JSON.stringify({ jsonrpc: "2.0", id: 1, result: how === "null" ? null : respond(request) });
+    if (how === "429") return { ok: false, status: 429, text: async () => "slow down" };
+    const text = JSON.stringify({ jsonrpc: "2.0", id: 1, result: respond(request, how) });
     return { ok: true, status: 200, text: async () => text };
   };
   return { fetchImpl, log, totals };
@@ -138,76 +152,92 @@ const rowsFrom = (first: number, count: number): Row[] =>
 const HANG: Fate = { after: 0, how: "hang" };
 const FAST: Fate = { after: 100, how: "answer" };
 
-test("while no spare answers, every poll is exactly the poll without spares, over random histories", async (t) => {
+/** A provider that has answered ten new transactions quickly, and then two more rows to read. */
+async function warmed(clock: Clock, fate: (request: Request) => Fate, count = 2, options: { spareAfterMs?: number } = { spareAfterMs: SPARE_AFTER }) {
+  let window = rowsFrom(0, 10);
+  let warm = false;
+  const provider = node(clock, () => window, (request) => warm ? fate(request) : FAST);
+  const fetcher = createRpcFetcher({ url, address: "ADDR", fetchImpl: provider.fetchImpl, ...options });
+  assert.equal((await observe(clock, fetcher)).outcome.delivered?.length, 10);
+  provider.log.length = 0;
+  warm = true;
+  window = [...window, ...rowsFrom(10, count)].slice(-10);
+  return { ...provider, fetcher };
+}
+const isRead = (request: Request) => request.encoding === "json";
+const isMain = (request: Request) => isRead(request) || request.method === "getSignaturesForAddress";
+
+test("spares that fail, stay silent or bring a poorer answer change no result, over random histories", async (t) => {
   const clock = virtualClock(t);
-  const totals = { delivered: 0, rejected: 0, expired: 0, spares: 0, slow: 0 };
-  for (let seed = 1; seed <= 60; seed += 1) {
+  const totals = { delivered: 0, rejected: 0, expired: 0, spares: 0 };
+  const poor = new Set<string>();
+  for (let seed = 1; seed <= 100; seed += 1) {
     const next = random(seed);
     let window: Row[] = [];
     let made = 0;
+    let trouble = false;
     const plan = new Map<string, Fate>();
     const planned = (request: Request): Fate => {
       const key = [request.method, request.encoding, request.target, request.nth].join(":");
       if (!plan.has(key)) {
-        const roll = next();
-        plan.set(key, roll < 0.1 ? HANG : { after: Math.floor(next() * (next() < 0.3 ? 100_000 : 500)),
-          how: roll < 0.2 ? "reset" : roll < 0.3 && request.encoding === "json" ? "null" : "answer" });
+        const roll = trouble && isMain(request) ? next() : 1;
+        plan.set(key, roll < 0.2 ? HANG : { after: roll < 0.5 ? Math.floor(next() * 100_000) : 100,
+          how: roll < 0.25 ? "reset" : roll < 0.3 ? "429" : roll < 0.35 && isRead(request) ? "null" : "answer" });
       }
       return plan.get(key)!;
     };
-    // Every way a spare can be useless.
     const useless = (request: Request): Fate => {
       totals.spares += 1;
-      const roll = next();
-      return roll < 0.4 ? HANG : { after: Math.floor(next() * 20_000),
-        how: roll < 0.7 || request.method === "getSignaturesForAddress" ? "reset" : "null" };
+      const kinds = isRead(request) ? POOR.slice(0, 7) : POOR.slice(7);
+      const how = (["hang", "reset", "429", ...kinds, ...kinds] as const)[Math.floor(next() * (3 + 2 * kinds.length))]!;
+      poor.add(how);
+      return { after: Math.floor(next() * 20_000), how };
     };
-    const options = { url, address: "ADDR", versionSampleEvery: 3, maxUnresolved: 1 + Math.floor(next() * 12) };
+    // The optional block reads share one clock budget: keep it out of the comparison.
+    const options = { url, address: "ADDR", versionSampleEvery: 3, maxUnresolved: 4 + Math.floor(next() * 9), metadataTimeoutMs: 2_147_483_647 };
     const plain = node(clock, () => window, (request) => request.spare ? assert.fail("no spares here") : planned(request));
     const spared = node(clock, () => window, (request) => request.spare ? useless(request) : planned(request));
     const reference = createRpcFetcher({ ...options, fetchImpl: plain.fetchImpl });
     const subject = createRpcFetcher({ ...options, fetchImpl: spared.fetchImpl, spareAfterMs: SPARE_AFTER });
     const caller = new AbortController();
-    for (let poll = 0; poll < 8; poll += 1) {
-      const added = rowsFrom(made, Math.floor(next() * 5));
+    for (let poll = 0; poll < 14; poll += 1) {
+      const added = rowsFrom(made, 1 + Math.floor(next() * 5));
       made += added.length;
       window = [...window, ...added].slice(-8);
-      const expected = await observe(clock, reference, caller.signal);
-      const actual = await observe(clock, subject, caller.signal);
+      trouble = poll % 5 >= 3;
+      const { ms: _expectedMs, ...expected } = await observe(clock, reference, caller.signal);
+      const { ms: _actualMs, ...actual } = await observe(clock, subject, caller.signal);
       assert.deepEqual(actual, expected, "seed " + seed + ", poll " + poll);
       totals.delivered += expected.outcome.delivered?.length ?? 0;
       totals.rejected += "message" in expected.outcome ? 1 : 0;
-      totals.slow += expected.ms > SPARE_AFTER ? 1 : 0;
       assert.equal(getEventListeners(caller.signal, "abort").length, 0, "nothing stays on the caller's signal");
       assert.equal(clock.timers(), 0, "no timer outlives a poll");
     }
     totals.expired += reference.status().expired;
-    assert.deepEqual(spared.log.filter((request) => !request.spare).map(({ at: _, ...request }) => request),
-      plain.log.map(({ at: _, ...request }) => request), "the same reads are sent");
     assert.ok(spared.totals.most <= 6, "at most one spare beside the five reads: " + spared.totals.most);
   }
   // The generator really reached each outcome.
-  for (const [name, total] of Object.entries(totals)) assert.ok(total > 30, name + ": " + total);
+  for (const [name, total] of Object.entries(totals)) assert.ok(total > 10, name + ": " + total);
+  assert.deepEqual([...poor].sort(), [...POOR, "hang", "reset", "429"].sort());
 });
 
-test("with a provider that comes back, spares deliver all that plain reads deliver, and never later", async (t) => {
+test("after an outage of a provider without request limits, nothing is lost or later than without spares", async (t) => {
   const clock = virtualClock(t);
   const totals = { late: 0, expired: 0, saved: 0 };
   for (let seed = 1; seed <= 120; seed += 1) {
     const next = random(1_000 + seed);
-    const window = rowsFrom(0, next() < 0.3 ? 1 : 1 + Math.floor(next() * 10));
     // Requests sent during an outage never get an answer. All others take that target's own time.
-    const from = next() < 0.5 ? 0 : Math.floor(next() * 5_000);
-    const outage = { from, to: from + Math.floor(next() * (next() < 0.5 ? 60_000 : 1_400_000)), lists: next() < 0.5 };
-    const times = new Map(window.map((row) => [row.signature, Math.floor(next() * (next() < 0.3 ? 60_000 : 500))]));
-    const run = async (spareAfterMs?: number) => {
-      const start = clock.now();
-      const { fetchImpl } = node(clock, () => window, ({ method, target }) => {
-        const at = clock.now() - start;
-        const down = at >= outage.from && at < outage.to && (outage.lists || method !== "getSignaturesForAddress");
+    const length = Math.floor(next() * (next() < 0.5 ? 100_000 : 1_400_000));
+    const lists = next() < 0.5;
+    const count = next() < 0.3 ? 1 : 1 + Math.floor(next() * 10);
+    const times = new Map(rowsFrom(10, count).map((row) => [row.signature, Math.floor(next() * (next() < 0.3 ? 60_000 : 500))]));
+    const run = async (options?: { spareAfterMs?: number }) => {
+      let start = Infinity;
+      const { fetcher } = await warmed(clock, ({ method, target }) => {
+        const down = clock.now() < start + length && (lists || method !== "getSignaturesForAddress");
         return down ? HANG : { after: times.get(target) ?? 100, how: "answer" };
-      });
-      const fetcher = createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs });
+      }, count, options);
+      start = clock.now();
       const deliveredAt = new Map<string, number>();
       for (let poll = 0; poll < 14; poll += 1) {
         const { outcome } = await observe(clock, fetcher);
@@ -216,8 +246,8 @@ test("with a provider that comes back, spares deliver all that plain reads deliv
       }
       return { deliveredAt, expired: fetcher.status().expired };
     };
-    const plain = await run();
-    const spared = await run(SPARE_AFTER);
+    const plain = await run({});
+    const spared = await run();
     for (const [signature, at] of plain.deliveredAt) {
       const sparedAt = spared.deliveredAt.get(signature);
       assert.ok(sparedAt !== undefined, "seed " + seed + " delivers " + signature);
@@ -233,37 +263,96 @@ test("with a provider that comes back, spares deliver all that plain reads deliv
 
 test("a spare ends a stalled read in the same poll, without a failure or a gap", async (t) => {
   const clock = virtualClock(t);
-  for (const method of ["getSignaturesForAddress", "getTransaction"]) {
-    const { fetchImpl, log } = node(clock, () => rowsFrom(0, 2),
-      (request) => request.method === method && request.encoding !== "base64" && !request.spare && request.nth === 1 ? HANG : FAST);
-    const fetcher = createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs: SPARE_AFTER });
+  for (const main of [isRead, (request: Request) => request.method === "getSignaturesForAddress"]) {
+    let stalled = 0;
+    const { fetcher, log } = await warmed(clock, (request) => main(request) && !request.spare && (stalled += 1) === 1 ? HANG : FAST);
     const { outcome, status, ms } = await observe(clock, fetcher);
     assert.equal(outcome.delivered?.length, 2);
     assert.equal(outcome.gaps, undefined);
     assert.equal(status.unresolved + status.expired, 0);
-    assert.ok(ms >= SPARE_AFTER && ms < 2 * SPARE_AFTER + 2_000, String(ms));
-    assert.ok(log.filter((request) => request.spare).length >= 1);
-    assert.ok(log[method === "getTransaction" ? 1 : 0]!.closed, "the stalled connection is closed");
+    assert.ok(ms >= SPARE_AFTER && ms < SPARE_AFTER + 2_000, String(ms));
+    assert.equal(log.filter((request) => request.spare).length, 1);
+    assert.ok(log.find(main)!.closed, "the stalled connection is closed");
   }
 });
 
-test("a slow provider is learned: ten reads of 16 s get one spare, not ten", async (t) => {
+test("a provider that is slow or refuses requests gets no spare until it was fast ten times in a row", async (t) => {
   const clock = virtualClock(t);
-  const slow = (request: Request): Fate => request.encoding === "json" ? { after: 16_000, how: "answer" } : FAST;
-  const { fetchImpl, log } = node(clock, () => rowsFrom(0, 10), slow);
+  const stalls = [10, 11, 12, 13, 14, 15].map((row) => "s" + row + "@" + (10 + row));
+  for (const [name, first] of [
+    ["slow", { after: 6_000, how: "answer" }], ["reset", { after: 100, how: "reset" }],
+    ["429", { after: 100, how: "429" }], ["slow 429", { after: 16_000, how: "429" }],
+  ] as const) {
+    let lists = 0;
+    // The list shows the trouble. The reads after it are slow.
+    const { fetcher, log } = await warmed(clock, (request) => request.method === "getSignaturesForAddress"
+      ? (lists += 1) === 1 ? first : FAST : stalls.includes(request.target) ? { after: 60_000, how: "answer" } : FAST, 6);
+    await observe(clock, fetcher);
+    const { outcome } = await observe(clock, fetcher);
+    assert.ok(first.how === "answer" || outcome.delivered?.length === 6, name);
+    assert.equal(log.filter((request) => request.spare).length, 0, name);
+  }
+  // A cold start knows nothing about the provider.
+  const { fetchImpl, log } = node(clock, () => rowsFrom(0, 10), (request) => isRead(request) ? { after: 60_000, how: "answer" } : FAST);
   const { outcome } = await observe(clock, createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs: SPARE_AFTER }));
   assert.equal(outcome.delivered?.length, 10);
-  assert.equal(log.filter((request) => request.spare).length, 1);
+  assert.equal(log.filter((request) => request.spare).length, 0);
+});
+
+test("a 429 for an optional read stops spares too", async (t) => {
+  const clock = virtualClock(t);
+  for (const [status, spares] of [["answer", 1], ["429", 0]] as const) {
+    let lists = 0;
+    const { fetcher, log } = await warmed(clock, ({ method }) => method === "getBlock" ? { after: 100, how: status }
+      : method === "getSignaturesForAddress" && (lists += 1) === 2 ? { after: 60_000, how: "answer" } : FAST);
+    await observe(clock, fetcher);
+    await observe(clock, fetcher);
+    assert.equal(log.filter((request) => request.spare).length, spares, status);
+  }
+});
+
+test("a spare without a full answer is the last one for a while", async (t) => {
+  const clock = virtualClock(t);
+  for (const how of ["no-meta", "null", "reset", "429"] as const) {
+    const { fetcher, log } = await warmed(clock, (request) => !isRead(request) ? FAST : request.spare ? { after: 100, how } : HANG, 1);
+    await observe(clock, fetcher);
+    assert.equal(log.filter((request) => request.spare).length, 1, how);
+  }
+});
+
+test("all reads of a provider share one spare at a time", async (t) => {
+  const clock = virtualClock(t);
+  const open: number[] = [];
+  const { fetcher, log } = await warmed(clock, (request) => {
+    if (request.spare) open.push(log.filter((other) => other.spare && !other.closed).length);
+    return isRead(request) && !request.target.startsWith("s10@") ? HANG : FAST;
+  }, 10);
+  await observe(clock, fetcher);
+  assert.ok(open.length > 1);
+  assert.ok(open.every((spares) => spares === 1), String(open));
+});
+
+test("a provider that turns slow gets one spare, and the window leaves room for it", async (t) => {
+  const clock = virtualClock(t);
+  const { fetcher, log, totals } = await warmed(clock, (request) => isRead(request) ? { after: 32_000, how: "answer" } : FAST, 10);
+  totals.most = 0;
+  const { outcome } = await observe(clock, fetcher);
+  assert.equal(outcome.delivered?.length, 10);
+  const spares = log.filter((request) => request.spare);
+  assert.equal(spares.length, 1);
+  // The provider may still work on the closed spare for the 32 s it needs.
+  const busy = (at: number) => log.filter((request) => isRead(request) && request.at <= at && at < request.at + 32_000).length;
+  assert.ok(log.every((request) => busy(request.at) <= 5));
 });
 
 test("during a long outage spares become rarer, and the read fails when its transport gives up", async (t) => {
   const clock = virtualClock(t);
-  const { fetchImpl, log } = node(clock, () => rowsFrom(0, 1), (request) => request.encoding === "json" ? HANG : FAST);
-  const { outcome, ms } = await observe(clock, createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs: SPARE_AFTER }));
-  const reads = log.filter((request) => request.encoding === "json");
-  assert.deepEqual(reads.map((read) => read.at - reads[0]!.at), [0, 15_000, 45_000, 90_000, 180_000]);
+  const { fetcher, log } = await warmed(clock, (request) => isRead(request) ? HANG : FAST, 1);
+  const { outcome, ms } = await observe(clock, fetcher);
+  const reads = log.filter(isRead);
+  assert.deepEqual(reads.map((read) => read.at - reads[0]!.at), [0, 25_000, 75_000, 150_000]);
   assert.equal(ms, 100 + GIVE_UP);
-  assert.deepEqual(outcome.gaps, [{ signature: "s0@10", slot: 10, reason: "fetch-unavailable", attempts: 1 }]);
+  assert.deepEqual(outcome.gaps, [{ signature: "s10@20", slot: 20, reason: "fetch-unavailable", attempts: 1 }]);
 });
 
 test("a slow body that keeps moving gets no spare; a trickle does", async (t) => {
@@ -279,13 +368,32 @@ test("a slow body that keeps moving gets no spare; a trickle does", async (t) =>
         controller.enqueue(Buffer.from(padded.slice(sent, sent += chunk)));
         if (sent >= padded.length) controller.close();
       };
-      return new Response(lists === 1 ? new ReadableStream<Uint8Array>({ pull }, { highWaterMark: 0 }) : padded);
+      return new Response(lists === 11 ? new ReadableStream<Uint8Array>({ pull }, { highWaterMark: 0 }) : padded);
     };
-    const { outcome } = await observe(clock, createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs: SPARE_AFTER }));
-    assert.deepEqual(outcome, { delivered: [], gaps: undefined });
-    assert.equal(lists - 1, spares, "chunks of " + chunk);
+    const fetcher = createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs: SPARE_AFTER });
+    for (let poll = 0; poll < 11; poll += 1) assert.deepEqual((await observe(clock, fetcher)).outcome, { delivered: [], gaps: undefined });
+    assert.equal(lists - 11, spares, "chunks of " + chunk);
     await clock.pass(100_000);
   }
+});
+
+test("a spare is dropped when the read itself moves again", async (t) => {
+  const clock = virtualClock(t);
+  const spares = createSpareReads(SPARE_AFTER);
+  for (let i = 0; i < 10; i += 1) await spares.read(undefined, async () => "fast", () => true);
+  const open: AbortSignal[] = [];
+  const work = spares.read(undefined, (signal, onBytes) => {
+    open.push(signal!);
+    return open.length === 1 ? new Promise<string>((resolve) => {
+      setTimeout(() => onBytes!(1_024), 30_000);
+      setTimeout(() => resolve("original"), 45_000);
+    }) : new Promise<string>((resolve) => { setTimeout(() => resolve("spare"), 10_000); });
+  }, () => true);
+  await clock.pass(29_000);
+  assert.equal(spares.extra(), 1);
+  await clock.pass(2_000);
+  assert.deepEqual(open.map((signal) => signal.aborted), [false, true]);
+  assert.deepEqual(await clock.settle(work), { value: "original" });
 });
 
 test("cancelling a stalled read keeps the caller's reason, stops its spare and spends no attempt", async (t) => {
@@ -293,8 +401,8 @@ test("cancelling a stalled read keeps the caller's reason, stops its spare and s
   for (const method of ["getSignaturesForAddress", "getTransaction"]) {
     for (const wait of [5_000, 20_000, 40_000]) {
       let stalled = true;
-      const { fetchImpl, log } = node(clock, () => rowsFrom(0, 2), (request) => stalled && request.method === method ? HANG : FAST);
-      const fetcher = createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs: SPARE_AFTER });
+      const { fetcher, log } = await warmed(clock, (request) => stalled && request.method === method ? HANG : FAST);
+      const before = fetcher.status();
       const caller = new AbortController();
       const poll = fetcher.fetchBatch(caller.signal);
       const reason = new Error("synthetic shutdown");
@@ -303,8 +411,9 @@ test("cancelling a stalled read keeps the caller's reason, stops its spare and s
       caller.abort(reason);
       await rejected;
       assert.equal(clock.timers(), 0);
+      assert.equal(log.filter((request) => request.spare).length, wait > SPARE_AFTER ? 1 : 0);
       assert.ok(log.filter((request) => request.method === method).every((request) => request.closed));
-      assert.deepEqual(fetcher.status(), { unresolved: 0, expired: 0, unknownIntervals: [], unknownExtent: true });
+      assert.deepEqual(fetcher.status(), before);
       stalled = false;
       const { outcome } = await observe(clock, fetcher);
       assert.ok(outcome.delivered?.length === 2 && outcome.gaps === undefined);
@@ -314,16 +423,17 @@ test("cancelling a stalled read keeps the caller's reason, stops its spare and s
 
 test("a cancelled read lets go of the spare even when its transport ignores the abort", async (t) => {
   const clock = virtualClock(t);
-  const read = createSpareRead(SPARE_AFTER);
+  const spares = createSpareReads(SPARE_AFTER);
+  for (let i = 0; i < 10; i += 1) await spares.read(undefined, async () => "fast", () => true);
   const caller = new AbortController();
   let deaf = 0;
-  void read(caller.signal, () => { deaf += 1; return new Promise<never>(() => {}); });
+  void spares.read(caller.signal, () => { deaf += 1; return new Promise<never>(() => {}); }, () => true);
   await clock.pass(SPARE_AFTER);
   assert.equal(deaf, 2);
   caller.abort();
   assert.equal(clock.timers(), 0);
   let sent = 0;
-  const other = read(undefined, () => { sent += 1; return sent === 1 ? new Promise<string>(() => {}) : Promise.resolve("spare"); });
+  const other = spares.read(undefined, () => { sent += 1; return sent === 1 ? new Promise<string>(() => {}) : Promise.resolve("spare"); }, () => true);
   assert.deepEqual(await clock.settle(other), { value: "spare" });
   assert.equal(deaf, 2);
 });
@@ -343,19 +453,20 @@ test("a stalled body is let go even when a major GC ran during the stall", () =>
       const server = createServer((request, response) => {
         response.writeHead(200, { "content-type": "application/json" });
         requests += 1;
-        if (requests > 1) { response.end('{"jsonrpc":"2.0","id":1,"result":[]}'); return; }
+        if (requests !== 11) { response.end('{"jsonrpc":"2.0","id":1,"result":[]}'); return; }
         response.write('{"jsonrpc":');
         const timer = kind === "trickle" ? setInterval(() => response.write(" "), 5) : undefined;
         response.on("close", () => { clearInterval(timer); closed(); });
       });
       await new Promise((resolve) => { server.listen(0, "127.0.0.1", resolve); });
-      let answered;
-      const headers = new Promise((resolve) => { answered = resolve; });
+      let answered = () => {};
       const fetcher = createRpcFetcher({
         url: "http://127.0.0.1:" + server.address().port, address: "ADDR",
         spareAfterMs: end === "spare" ? 1000 : 60000,
         fetchImpl: async (url, init) => { const response = await fetch(url, init); answered(); return response; },
       });
+      for (let i = 0; i < 10; i += 1) await fetcher.fetchBatch();
+      const headers = new Promise((resolve) => { answered = resolve; });
       const caller = new AbortController();
       const poll = fetcher.fetchBatch(caller.signal).then((batch) => "batch of " + batch.length, (error) => error.message);
       await headers;
@@ -415,10 +526,11 @@ test("a body read as a stream is the text the transport's own text() gives", asy
   assert.deepEqual([...kinds].sort(), ["invalid response", "non-JSON response", "transport failure"]);
 });
 
-test("the shipped fetcher script sends a spare after 15 seconds", () => {
+test("the shipped fetcher script sends a spare after 25 seconds", () => {
   const script = new URL("../../../../scripts/fetcher-rpc.mjs", import.meta.url).href;
   const program = `
     const delays = [];
+    performance.now = () => 0;
     globalThis.setTimeout = (callback, ms) => { delays.push(ms); };
     let requests = 0;
     globalThis.fetch = () => { requests += 1; return new Promise(() => {}); };
@@ -432,7 +544,7 @@ test("the shipped fetcher script sends a spare after 15 seconds", () => {
     encoding: "utf8", timeout: 20_000,
   });
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), { delays: [15_000], requests: 1 });
+  assert.deepEqual(JSON.parse(result.stdout), { delays: [25_000], requests: 1 });
 });
 
 test("spareAfterMs refuses delays a timer cannot hold", () => {

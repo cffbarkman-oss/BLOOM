@@ -17,10 +17,11 @@ if (!url || !address) {
   throw new Error("set BARK_RPC_URL and BARK_ADDRESS to use the rpc fetcher");
 }
 
-// A read that is quiet for this long gets a spare copy, and the first answer wins. Without it, one
-// stalled response stops indexing until fetch gives up after five minutes. The read itself is not
-// cut short, so this may be shorter than the slowest answer: that costs an extra request, no trade.
-const SPARE_AFTER_MS = 15_000;
+// A read that is quiet for this long gets a spare copy, if the provider was fast until then. Without
+// it, one stalled response stops indexing until fetch gives up after five minutes. A shorter wait
+// would send spares to a provider that is only slow. A longer one would pass the scheduler's 30 s
+// freshness window before the spare can help.
+const SPARE_AFTER_MS = 25_000;
 
 const fetcher = createRpcFetcher({
   url,

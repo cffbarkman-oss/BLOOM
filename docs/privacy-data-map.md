@@ -270,7 +270,8 @@ away with its snapshot and reaches no store. The `projection` group row
 covers it.
 
 10WH spare reads (`packages/rpc/src/spare-read.ts`) are `nonstore`. The module holds the callbacks of the RPC reads
-now under way and one waiting time. It keeps no response, signature or address after a read ends.
+now under way, a count of fast answers and one time. It keeps no response, signature or address after a read ends.
+The fetcher keeps the length and slot of the last list, no signature.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
@@ -555,7 +556,7 @@ now under way and one waiting time. It keeps no response, signature or address a
 | `nonstore` | `packages/quote/src/hash.ts` | `20bfaed97da3c84d-52e895454b148b04-97f6680cab2b3a01-b4244fdff1a55b2b` |
 | `nonstore` | `packages/quote/src/interfaces.ts` | `1d39f0b466cb3075-6428e9231ca09da8-7f2e42c6260477f3-40a1566345b5e591` |
 | `stream, indexer` | `packages/rpc/src/fetcher.ts` | `68fb30c47e6ec360-98d8c75b57b297bc-5c851aba2fbd7a76-59bfab1f77afcc1e` |
-| `nonstore` | `packages/rpc/src/spare-read.ts` | `ec173cda6e7e6f60-6284e75cfb86de1c-f5d25f8a11ae9347-9fe00b09844eb04d` |
+| `nonstore` | `packages/rpc/src/spare-read.ts` | `3dd892656a89c316-18d10bd0d1b9bacf-0ec11a5045ada33b-f69edad929f982d3` |
 | `runner-events` | `packages/runner/src/history-read.ts` | `827344bea494b4fe-b7d23dba6fd78d51-b1cdc0d6fda4cd57-db0166cb0162fa8c` |
 | `runner-events` | `packages/runner/src/history.ts` | `d210ac4ee1aa6fdf-3c3ee44be9abb2e1-cf04f3a852d6f0db-a37007bdd1bfcbd5` |
 | `runner-events` | `packages/runner/src/market.ts` | `cf7e81f72e74cd7b-b550e478e7ccf849-55e5fc01b8565a70-842a940f64c50954` |
