@@ -294,6 +294,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
         try {
           // Do not request new history until the currently known gap evidence is written.
           persistRejectedFetchGaps();
+          if (pendingBatch === null) persistWaitingGaps();
           // A fetcher may only deliver a transaction once. Retain the batch and its evidence until
           // preparation and persistence succeed. A failed append retries writes, not decoding.
           if (pendingBatch === null) {

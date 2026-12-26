@@ -120,6 +120,7 @@ earlier failed reads come on top, as before.
   failed poll, as `waitingGaps`. The scheduler keeps them in `<events>.pending.json` between polls, so
   `/health` says `degraded` from the end of the poll that leaves rows waiting until they are stored. A stop or
   a crash leaves the file. The next process cannot read those rows any more and records them as gaps for good.
+  What a poll listed when a stop cut it off, before it ended, is on no record.
 - Rows that are given up, or that the listing did not reach, leave the same gaps as above.
 - If the listing fails, the page is read as before and the loss is recorded.
 

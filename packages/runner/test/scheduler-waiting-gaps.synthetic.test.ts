@@ -28,7 +28,7 @@ function setup(t: TestContext) {
     marker: () => readPendingMarker(file + ".pending.json").gaps.map((gap) => gap.slot),
     journal: () => readGapJournal(file + ".history-gaps.jsonl").gaps.map((gap) => gap.slot),
     /** Run one poll per answer and `retries` more turns, then stop. `after` sees what is on record before the next poll. */
-    async run(answers: Array<SchedulerBatch | Error>, after: (poll: number, intervals: Array<[number, number]>) => void = () => {}, faults: Step[] = [], retries = 0) {
+    async run(answers: Array<SchedulerBatch | Error | (() => SchedulerBatch)>, after: (poll: number, intervals: Array<[number, number]>) => void = () => {}, faults: Step[] = [], retries = 0) {
       const store = new FileEventStore(file);
       for (const step of ["recordPendingBatch", "clearPendingBatch", "append", "recordHistoryGaps"] as const) {
         const real = store[step].bind(store) as (...args: unknown[]) => unknown;
@@ -51,7 +51,8 @@ function setup(t: TestContext) {
       const scheduler = startScheduler({
         store, source: "pumpfun", intervalMs: 10, decode: () => [],
         fetchBatch: async () => {
-          const answer = left.shift()!;
+          const next = left.shift()!;
+          const answer = typeof next === "function" ? next() : next;
           if (answer instanceof Error) throw answer;
           return answer;
         },
@@ -122,13 +123,20 @@ for (const [fault, during] of [
   });
 }
 
+test("a batch that cannot be written stays on record with the waiting rows, however often it is tried", async (t) => {
+  const { run, marker } = setup(t);
+  await run([batch([9], [5, 6])], (turn) => {
+    assert.deepEqual([...marker()].sort((a, b) => a! - b!), turn < 3 ? [5, 6, 9] : [5, 6]);
+  }, ["append", "append"], 2);
+});
+
 test("a stop while a batch cannot be written keeps the batch and the waiting rows on record", async (t) => {
   const { run, marker } = setup(t);
   await assert.rejects(run([batch([9], [5, 6])], () => {}, ["append"]), /unpersisted/);
   assert.deepEqual([...marker()].sort((a, b) => a! - b!), [5, 6, 9]);
 });
 
-test("waiting rows that could not be written are written after the next poll, or by the stop", async (t) => {
+test("waiting rows that could not be written are written later, or by the stop", async (t) => {
   for (const answers of [[failure([7]), batch([])], [failure([7]), failure()], [failure([7])], [batch([], [7])]]) {
     const { run, marker } = setup(t);
     await run(answers, (poll, intervals) => {
@@ -137,6 +145,18 @@ test("waiting rows that could not be written are written after the next poll, or
     }, ["recordPendingBatch"]);
     assert.deepEqual(marker(), [7]);
   }
+});
+
+test("no poll starts while waiting rows are still to be written", async (t) => {
+  const { run, marker } = setup(t);
+  const during: unknown[] = [];
+  const next = () => {
+    during.push(marker());
+    return batch([7], []);
+  };
+  await run([failure([7]), next], () => {}, ["recordPendingBatch", "recordPendingBatch"], 1);
+  assert.deepEqual(during, [[7]]);
+  assert.deepEqual(marker(), []);
 });
 
 test("a poll that ends after the deadline of a stop is not written, and the stop says so", async (t) => {
