@@ -118,6 +118,7 @@ test("readModelError ranks stale first, then missing data, then the state", () =
         const expected = freshness === "stale" || state === "stale" ? "stale" : data === null ? "unavailable" : presentKinds[state];
         const issue = readModelError(view);
         const label = [state, freshness, data === null ? "null" : "data"].join(" ");
+        assert.deepEqual(view, before, label);
         if (expected === null) {
           assert.equal(issue, null, label);
           continue;
@@ -127,7 +128,6 @@ test("readModelError ranks stale first, then missing data, then the state", () =
         assert.equal(issue.view, view, label);
         // Classification keeps the supplied evidence: same object, unchanged content, still synthetic and blocked.
         assert.deepEqual(issue.view, before, label);
-        assert.deepEqual(view, before, label);
         assert.equal(issue.view.synthetic, true, label);
         assert.equal(issue.view.action, "blocked", label);
         assert.notEqual(readModelError(view), issue, label);

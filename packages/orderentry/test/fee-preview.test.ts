@@ -137,8 +137,8 @@ test("an unknown or unavailable cost makes the total explicitly incomplete", asy
   });
 });
 
-test("any Bark fee above zero bps is refused with a typed error", async (t) => {
-  for (const bps of [1n, 68n, 10_000n]) {
+test("any nonzero Bark fee bps is refused with a typed error", async (t) => {
+  for (const bps of [-1n, 1n, 68n, 10_000n]) {
     assert.throws(() => feePreview(input({ barkFee: { bps, asset: "lamports", source: "synthetic under-review profile" } })),
       refusedWith("bark-fee-not-zero", new RegExp("must be 0 bps .*refused " + bps.toString() + " bps$")));
   }
