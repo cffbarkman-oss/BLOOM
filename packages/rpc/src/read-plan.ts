@@ -85,21 +85,36 @@ const PACE_MS = 130;
 
 const BURST = 8;
 
+/** Refusals this close together belong to one burst. Polls are further apart. */
+const ONE_BURST_MS = 2_000;
+
+/** One refused burst may be chance. A second one this soon is a provider that counts. */
+const AGAIN_MS = 60_000;
+
 /**
- * Pass requests through untouched until the provider refuses one of a burst with 429. Then start them
- * one per PACE_MS for a while: a provider that counts per second refuses the same burst every time. A
- * refusal when requests came no faster than that is an outage, and waiting between them would not help.
+ * Pass requests through untouched until the provider refuses two bursts with 429 within a minute. Then
+ * start them one per PACE_MS for a while: a provider that counts per second refuses the same burst every
+ * time. One refusal alone changes nothing, because spacing makes a full page take longer. A refusal when
+ * requests came no faster than that is an outage, and waiting between them would not help.
  * So a refusal of a spaced request does not make the spacing last longer either.
  */
 export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
   const pause = createPause(60_000);
-  let nextStart = 0;
+  let nextStart = -Infinity;
   let starts: number[] = [];
+  let refusedAt = -Infinity;
+  const refused = () => {
+    const now = performance.now();
+    if (now - refusedAt < ONE_BURST_MS) return;
+    // Right after a time of spacing, one refused burst is enough.
+    if (now - Math.max(refusedAt, nextStart) < AGAIN_MS) pause.fail();
+    refusedAt = now;
+  };
   const send: FetchLike = (url, init) => {
     starts = [...starts.slice(1 - BURST), performance.now()];
     const inBurst = starts.length === BURST && starts.at(-1)! - starts[0]! < (BURST - 1) * PACE_MS;
     const answer = fetchImpl(url, init);
-    Promise.resolve(answer).then((response) => { if (inBurst && response.status === 429) pause.fail(); }, () => {});
+    Promise.resolve(answer).then((response) => { if (inBurst && response.status === 429) refused(); }, () => {});
     return answer;
   };
   return (url, init) => {
