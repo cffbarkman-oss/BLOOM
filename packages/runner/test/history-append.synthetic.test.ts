@@ -1,7 +1,7 @@
 /**
- * Appending trades must give the candles a full rebuild gives.
+ * Changing trades must give the candles a full rebuild gives.
  *
- * The read index extends a candle from only its new trades when they arrive in order.
+ * The read index rebuilds a changed minute from its trades and each coarser candle from finer ones.
  * Everything here compares it with a reference that keeps no state: sort the live rows,
  * group them by bucket and call buildCandles. All rows are made up (seeded, synthetic data).
  */
@@ -168,21 +168,51 @@ test("store appends with duplicates, enrichment, a second writer and reload char
   }
 });
 
-test("new trades are the only ones read, however many the bucket holds and in whatever order the batch lists them", () => {
+test("each interval is a whole number of the finer one before it, so finer candles fill a coarser bucket", () => {
+  const sizes = Object.values(INTERVAL_SECONDS);
+  for (const [i, size] of sizes.entries()) if (i > 0) assert.ok(size > sizes[i - 1]! && size % sizes[i - 1]! === 0, INTERVALS[i]);
+});
+
+test("minutes in two denominations: no merged candle", () => {
+  const known = { quoteMint: "SyntheticQuote", quoteDecimals: 9 };
+  const others: Partial<Payload>[] = [{ quoteMint: "SyntheticOtherQuote", quoteDecimals: 9 }, { quoteDecimals: 9 },
+    { quoteMint: "SyntheticQuote", quoteDecimals: 6 }, { quoteMint: "SyntheticQuote", quoteDecimals: null }, { quoteMint: "SyntheticQuote" }];
+  const pairs = [...others.flatMap(other => [[known, other], [other, known]]),
+    // Absent and null precision are one unknown denomination; the first trade decides which one shows.
+    [{ quoteDecimals: null }, {}], [{}, { quoteDecimals: null }]];
+  for (const pair of pairs) {
+    const index = new HistoryReadIndex();
+    const live = pair.map((quote, n) => trade(n, MINTS[0]!, n + 1, START + 40 + 60 * n, { price: 1 + n, baseSize: 1n, quoteSize: 1n, ...quote }, 0));
+    for (const event of live) {
+      index.add(event);
+      index.prepare(MINTS);
+    }
+    assertPages((mint, interval) => index.candlePage(mint, interval, MAX_HISTORY_ITEMS), live, text(pair));
+  }
+});
+
+test("a changed trade costs its own minute, however many trades the day holds", () => {
   let reads = 0;
+  const day = START + 40;
   const counted = (n: number, blockTime: number): EventEnvelope => {
-    const event = trade(n, MINTS[0]!, n + 1, blockTime, { price: 1, baseSize: 1n, quoteSize: 1n }, 0);
+    const event = trade(n, MINTS[0]!, blockTime - day, blockTime, { price: 1, baseSize: 1n, quoteSize: 1n }, 0);
     const { payload } = event;
     return Object.defineProperty(event, "payload", { enumerable: true, get: () => { reads += 1; return payload; } });
   };
-  const cost = (stored: number): number => {
-    const index = new HistoryReadIndex(Array.from({ length: stored }, (_, n) => counted(n, START + 40)));
+  const cost = (stored: number, blockTime: number): number => {
+    // One trade a minute for the first `stored` minutes of one UTC day.
+    const index = new HistoryReadIndex(Array.from({ length: stored }, (_, n) => counted(n, day + 60 * n)));
+    const extra = counted(stored, blockTime);
     reads = 0;
-    for (const n of [2, 0, 1]) index.add(counted(stored + n, START + 41 + n));
+    index.add(extra);
     index.prepare(MINTS);
-    const used = reads;
-    assert.equal(index.candlePage(MINTS[0]!, "1d", 1).items[0]!.trades, stored + 3);
-    return used;
+    const added = reads;
+    assert.equal(index.candlePage(MINTS[0]!, "1d", 1).items[0]!.trades, stored + 1);
+    index.remove(extra);
+    index.prepare(MINTS);
+    assert.equal(index.candlePage(MINTS[0]!, "1d", 1).items[0]!.trades, stored);
+    return added + reads;
   };
-  assert.equal(cost(2_000), cost(50));
+  assert.equal(cost(1_400, day + 86_399), cost(20, day + 86_399), "a new minute");
+  assert.equal(cost(1_400, day + 90), cost(20, day + 90), "a late trade in an old minute");
 });

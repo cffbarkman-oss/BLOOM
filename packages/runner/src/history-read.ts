@@ -28,9 +28,6 @@ type IntervalSeries = {
   candles: Candle[];
   dirty: Set<number>;
   invalid: Set<number>;
-  /** Bucket start -> last row in replay order and latest trade time its candle covers. No entry
-   * means "rebuild from all rows"; removing any row of the bucket drops the entry. */
-  tails?: Map<number, { row: EventEnvelope; time: number }>;
 };
 type MintTrades = {
   rows: EventEnvelope[];
@@ -41,9 +38,6 @@ type MintTrades = {
   unpricedTrades: number;
   denominations: Map<string, number>;
 };
-
-/** Smaller buckets are always rebuilt. That is cheap and bounds `tails` by the retained rows. */
-const MIN_TAIL_ROWS = 16;
 
 const intervals = Object.keys(INTERVAL_SECONDS) as Interval[];
 
@@ -79,43 +73,6 @@ function chartTrade(row: EventEnvelope): Trade {
   };
 }
 
-function latestTime(rows: readonly EventEnvelope[]): number {
-  let latest = -Infinity;
-  for (const row of rows) if (row.blockTime > latest) latest = row.blockTime;
-  return latest;
-}
-
-/** Bring the candle at `index` up to date from only the rows added since it was built. Returns
- * false, changing nothing, whenever that is not certain to equal `buildCandles` over the bucket.
- * Added rows no earlier than the covered ones also sort after them there, so they leave the open
- * alone, set the close and only extend the rest: maxima, minima and exact bigint sums. */
-function extendCandle(series: IntervalSeries, index: number, time: number, interval: Interval): boolean {
-  const tail = series.tails?.get(time);
-  const candle = series.candles[index];
-  if (tail === undefined || candle?.time !== time) return false;
-  const rows = series.byBucket.get(time) ?? [];
-  // Rows were only inserted since, so an insert among the covered ones has moved the last of them.
-  if (rows[candle.trades - 1] !== tail.row) return false;
-  const added = rows.slice(candle.trades);
-  if (!added.every(row => row.blockTime >= tail.time)) return false;
-  try {
-    // The same validation as a rebuild; where this throws, the rebuild records the invalid bucket.
-    const candles = buildCandles(added.map(chartTrade), interval);
-    const next = candles[0];
-    if (candles.length !== 1 || next?.time !== time || next.quoteMint !== candle.quoteMint ||
-        (next.quoteDecimals ?? null) !== (candle.quoteDecimals ?? null)) return false;
-    series.candles[index] = {
-      ...candle, high: Math.max(candle.high, next.high), low: Math.min(candle.low, next.low), close: next.close,
-      volumeBase: candle.volumeBase + next.volumeBase, volumeQuote: candle.volumeQuote + next.volumeQuote,
-      trades: candle.trades + next.trades,
-    };
-  } catch {
-    return false;
-  }
-  series.tails!.set(time, { row: rows.at(-1)!, time: latestTime(added) });
-  return true;
-}
-
 function lowerBound<T>(items: readonly T[], target: T, compare: (a: T, b: T) => number): number {
   let lo = 0, hi = items.length;
   while (lo < hi) {
@@ -124,6 +81,31 @@ function lowerBound<T>(items: readonly T[], target: T, compare: (a: T, b: T) => 
     else hi = mid;
   }
   return lo;
+}
+
+/** The candle `buildCandles` gives for one bucket, from the candles of the next finer interval.
+ * Buckets nest and trades sort by time, so the first of those holds the open and the last the close;
+ * volumes are exact bigint sums. Undefined, meaning rebuild from the trades, unless they hold exactly
+ * `count` trades (an invalid or missing one does not) in one quote denomination. */
+function fromFiner(finer: readonly Candle[], interval: Interval, time: number, count: number): Candle | undefined {
+  let candle: Candle | undefined;
+  for (let i = lowerBound(finer, { time } as Candle, (a, b) => a.time - b.time); i < finer.length; i += 1) {
+    const next = finer[i]!;
+    if (bucketStart(next.time, interval) !== time) break;
+    if (candle === undefined) {
+      candle = { ...next, time };
+      continue;
+    }
+    if (next.quoteMint !== candle.quoteMint ||
+        (next.quoteDecimals ?? null) !== (candle.quoteDecimals ?? null)) return undefined;
+    candle.high = Math.max(candle.high, next.high);
+    candle.low = Math.min(candle.low, next.low);
+    candle.close = next.close;
+    candle.volumeBase += next.volumeBase;
+    candle.volumeQuote += next.volumeQuote;
+    candle.trades += next.trades;
+  }
+  return candle?.trades === count ? candle : undefined;
 }
 
 function pageLimit(limit: number): number {
@@ -230,33 +212,36 @@ export class HistoryReadIndex {
       let rows = series.byBucket.get(time);
       if (rows === undefined) series.byBucket.set(time, rows = []);
       modify(rows);
-      if (delta === -1) series.tails?.delete(time);
       if (rows.length === 0) series.byBucket.delete(time);
       series.dirty.add(time);
     }
   }
 
-  /** Preaggregate only changed buckets: from the added rows alone when they all follow the ones
-   * already in the candle, else from the whole bucket. Every returned candle is complete within the
+  /** Preaggregate only changed buckets: a minute from its trades, a coarser bucket from finer
+   * candles (`fromFiner`), else from its trades. Every returned candle is complete within the
    * accepted journal view; no HTTP window cuts through a bucket or computes its own OHLC. */
   prepare(mints: Iterable<string>): void {
     for (const mint of mints) {
       const data = this.byMint.get(mint);
       if (data === undefined) continue;
+      // From fine to coarse, so each interval reads finished candles of the one before it.
+      let finer: readonly Candle[] | undefined;
       for (const [interval, series] of data.series) {
         for (const time of [...series.dirty].sort((a, b) => a - b)) {
           const index = lowerBound(series.candles, { time } as Candle, (a, b) => a.time - b.time);
-          if (extendCandle(series, index, time, interval)) continue;
-          series.tails?.delete(time);
           if (series.candles[index]?.time === time) series.candles.splice(index, 1);
           const rows = series.byBucket.get(time);
           series.invalid.delete(time);
           if (rows === undefined) continue;
+          const merged = finer && fromFiner(finer, interval, time, rows.length);
+          if (merged !== undefined) {
+            series.candles.splice(index, 0, merged);
+            continue;
+          }
           try {
             const candles = buildCandles(rows.map(chartTrade), interval);
             if (candles.length !== 1 || candles[0]!.time !== time) throw new Error("invalid chart bucket");
             series.candles.splice(index, 0, candles[0]!);
-            if (rows.length >= MIN_TAIL_ROWS) (series.tails ??= new Map()).set(time, { row: rows.at(-1)!, time: latestTime(rows) });
           } catch {
             // An invalid bucket must not appear as omitted/no trade. Keep chart availability
             // separate from event retention, as with the previous build-on-read path.
@@ -264,6 +249,7 @@ export class HistoryReadIndex {
           }
         }
         series.dirty.clear();
+        finer = series.candles;
       }
     }
   }
