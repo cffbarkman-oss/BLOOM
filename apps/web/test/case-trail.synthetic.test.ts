@@ -9,7 +9,7 @@ type Subject = NonNullable<Props["initialSubject"]>;
 type Host = ReactElement<Record<string, unknown>>;
 type Step = (tree: ReactNode) => void;
 
-// Written out here so that a changed or swapped source line fails.
+// Written out here so that a changed source line fails.
 const summaries: Readonly<Record<Subject, string>> = {
   Receipt: "Review the recorded receipt and outstanding reconciliation.",
   Recovery: "Check which recovery options are available.",
@@ -203,7 +203,7 @@ test("an unavailable service reveals no record and accepts none", () => {
     assertNoRecord(draft);
     assert.throws(() => after(props, [prepare, submit]), /the submit button is enabled/);
   }
-  // The bundled sample stays readable on request, with the same labels and no write action.
+  // The bundled sample stays readable on request, with the same labels.
   const sample = after({available: false}, [openSample]);
   assert.equal(sample, after({available: true}, [openSample]));
   assert.deepEqual(buttons(sample), [["View receipt inquiry", true], ["Prepare fixture case", true]]);
