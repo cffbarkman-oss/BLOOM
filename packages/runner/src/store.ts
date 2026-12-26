@@ -25,8 +25,9 @@ export { MAX_HISTORY_ITEMS } from "./history-read.js";
 export type { CandleHistoryPage, HistoryPage } from "./history-read.js";
 import { PageIdentityMismatch, type PageSubject } from "@bark/tokenpage";
 import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
-import { appendGapJournal, clearPendingMarker, isRecord, isSlot, readGapJournal, readPendingMarker,
-  replacePendingMarker, unknownIntervals, type HistoryGap, type HistoryStatus } from "./history.js";
+import { appendGapJournal, clearPendingMarker, countDistinct, foldGaps, GapJournalReader, isRecord, isSlot,
+  mergeIntervals, readPendingMarker, replacePendingMarker, unknownIntervals, type HistoryGap,
+  type HistoryStatus } from "./history.js";
 export type { HistoryGap, HistoryGapReason, HistoryStatus, UnknownInterval } from "./history.js";
 
 export interface AppendResult {
@@ -148,6 +149,8 @@ function eventView() {
     conflictingRows: 0,
     lastAppendedAt: null as number | null,
     newestEventTime: null as number | null,
+    /** How many leading `events` were seen to have a transaction position. Only a scan raises it. */
+    positionsSeen: 0,
   };
 }
 
@@ -166,9 +169,13 @@ export class FileEventStore {
   private readonly metrics: ObservabilityMetrics;
   private readonly failedWrites = new Set<StoreOperation>();
   private sidecarMalformedRows = 0;
+  private readonly decodeFailures: GapJournalReader;
+  private readonly historyGaps: GapJournalReader;
 
   constructor(path: string, telemetry: EventStoreTelemetry = {}) {
     this.path = path;
+    this.decodeFailures = new GapJournalReader(path + ".decode-failures.jsonl");
+    this.historyGaps = new GapJournalReader(path + ".history-gaps.jsonl");
     this.logger = telemetry.logger ?? createLogger("event-store");
     this.metrics = telemetry.metrics ?? observabilityMetrics;
     try {
@@ -398,6 +405,7 @@ export class FileEventStore {
     // that parse() did not use as merge evidence; maintain bucket membership in either case.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
+    if (transactionPosition(previous) === "unknown-position") view.positionsSeen = 0;
     const nextMint = previous.kind === "trade" ? previous.mint : undefined;
     if (previousMint !== nextMint) {
       const bucket = previousMint === undefined ? undefined : view.tradesByMint.get(previousMint);
@@ -671,38 +679,37 @@ export class FileEventStore {
   /** Aggregate-only status: never expose raw signatures/diagnostic payloads to the HTTP surface. */
   historyStatus(additionalGaps: readonly HistoryGap[] = []): HistoryStatus {
     this.refresh();
-    const slots = new Set(this.view.problemSlots);
-    const conflicts = new Set(this.view.conflictingOccurrences);
-    const quarantined = new Set<string>();
-    let malformedRows = this.view.malformedRows;
-    let unknownExtent = this.stale || this.view.malformedExtent;
     const evidence = [
-      readGapJournal(this.path + ".decode-failures.jsonl"),
-      readGapJournal(this.path + ".history-gaps.jsonl"),
-      readPendingMarker(this.path + ".pending.json"),
-      { gaps: additionalGaps, malformedRows: 0 },
+      ...this.decodeFailures.read(),
+      ...this.historyGaps.read(),
+      foldGaps([readPendingMarker(this.path + ".pending.json"), { gaps: additionalGaps, malformedRows: 0 }]),
     ];
     const sidecarMalformedRows = evidence.reduce((sum, item) => sum + item.malformedRows, 0);
     if (sidecarMalformedRows > 0 && sidecarMalformedRows !== this.sidecarMalformedRows) {
       this.observe("poisoned", "history_status", { malformedRows: sidecarMalformedRows });
     }
     this.sidecarMalformedRows = sidecarMalformedRows;
-    for (const item of evidence) {
-      malformedRows += item.malformedRows;
-      if (item.malformedRows > 0) unknownExtent = true;
-      for (const gap of item.gaps) {
-        if (gap.slot === null) unknownExtent = true;
-        else slots.add(gap.slot);
-        if (gap.reason === "decode-error") quarantined.add(JSON.stringify([gap.source, gap.signature]));
-        if (gap.reason === "conflicting-occurrence") conflicts.add(gap.occurrenceId ?? JSON.stringify([gap.source, gap.signature]));
-      }
-    }
     return {
       status: "unknown", finality: "unverified",
-      unknownIntervals: unknownIntervals(slots), unknownExtent, malformedRows,
-      conflicts: conflicts.size, quarantined: quarantined.size,
-      orderingUncertain: this.view.events.some(event => transactionPosition(event) === "unknown-position"),
+      unknownIntervals: evidence.reduce((all, item) => item.intervals.length === 0 ? all : mergeIntervals(all, item.intervals),
+        unknownIntervals(this.view.problemSlots)),
+      unknownExtent: this.stale || this.view.malformedExtent || evidence.some(item => item.unknownExtent),
+      malformedRows: this.view.malformedRows + sidecarMalformedRows,
+      conflicts: countDistinct([this.view.conflictingOccurrences, ...evidence.map(item => item.conflicts)]),
+      quarantined: countDistinct(evidence.map(item => item.quarantined)),
+      orderingUncertain: this.hasUnknownPosition(),
     };
+  }
+
+  /** Continue the scan where the last one stopped. "Yes" always names an actual event, and "no"
+   * needs every event in the current list to have been looked at. */
+  private hasUnknownPosition(): boolean {
+    const { events } = this.view;
+    while (this.view.positionsSeen < events.length) {
+      if (transactionPosition(events[this.view.positionsSeen]!) === "unknown-position") return true;
+      this.view.positionsSeen++;
+    }
+    return false;
   }
 
   /** Mint-local indication of uncertain ordering among observed trades (not completeness).
