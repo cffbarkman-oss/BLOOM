@@ -294,21 +294,25 @@ describe("GapJournalReader", () => {
     }
   });
 
-  test("content past the reported size is never left out", t => {
-    const { path, reader, check } = setup(t, row(gap(100, "a")));
-    check("before");
-    const allocate = Buffer.allocUnsafeSlow;
-    // The reader makes room for the new row after it has asked for the size and before it reads.
-    const mock = t.mock.method(Buffer, "allocUnsafeSlow", (size: number) => {
-      appendFileSync(path, row(gap(900, "arrived during the read")));
-      return allocate(size);
-    });
-    appendFileSync(path, row(gap(500, "b")));
-    const during = folded(reader);
-    assert.equal(mock.mock.callCount(), 1);
-    mock.mock.restore();
-    assert.deepEqual(during, foldGaps([readGapJournal(path)]));
-    assert.equal(during.intervals.length, 3);
+  test("rows that arrive during a read are counted, and do not cost a full parse", t => {
+    const { path, reader, check } = setup(t, Array.from({ length: 50 }, (_, i) => row(gap(i * 2, "s" + i))).join(""));
+    /** Append one row between the moment the reader asks for the size and the moment it reads. */
+    const readWhileGrowing = (allocation: "allocUnsafe" | "allocUnsafeSlow", slot: number) => {
+      const allocate = Buffer[allocation];
+      const hook = t.mock.method(Buffer, allocation, (size: number) => {
+        appendFileSync(path, row(gap(slot, "arrived during the read")));
+        return allocate(size);
+      });
+      const parses = t.mock.method(JSON, "parse");
+      const result = folded(reader);
+      const counts = [hook.mock.callCount(), parses.mock.callCount()];
+      hook.mock.restore();
+      parses.mock.restore();
+      assert.deepEqual(result, foldGaps([readGapJournal(path)]));
+      return counts;
+    };
+    assert.deepEqual(readWhileGrowing("allocUnsafeSlow", 900), [1, 51], "first read");
+    for (let i = 1; i <= 5; i++) assert.deepEqual(readWhileGrowing("allocUnsafe", 900 + i * 2), [1, 1], "later read " + i);
     check("after");
   });
 

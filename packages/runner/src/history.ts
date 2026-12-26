@@ -290,17 +290,26 @@ export class GapJournalReader {
     return [foldGaps([readGapJournal(this.path)])];
   }
 
-  private observe(fd: number, size: number, kept: KeptRows | undefined): readonly GapFold[] | undefined {
-    const known = kept !== undefined && kept.length <= size && startsWith(fd, kept.buffer.subarray(0, kept.length)) ? kept : undefined;
+  private observe(fd: number, reported: number, kept: KeptRows | undefined): readonly GapFold[] | undefined {
+    const known = kept !== undefined && kept.length <= reported && startsWith(fd, kept.buffer.subarray(0, kept.length)) ? kept : undefined;
     const start = known?.length ?? 0;
-    let buffer = known?.buffer ?? Buffer.allocUnsafeSlow(size);
-    if (buffer.length < size) {
-      buffer = Buffer.allocUnsafeSlow(size + (size >> 3));
-      known!.buffer.copy(buffer, 0, 0, start);
+    let buffer = known?.buffer ?? Buffer.alloc(0);
+    let size = start;
+    // Read until the file ends, not to its reported size: rows can arrive meanwhile, and a size can be wrong.
+    for (;;) {
+      const expected = Math.max(size, reported);
+      if (buffer.length <= expected) {
+        const larger = Buffer.allocUnsafeSlow(expected + (expected >> 3) + 4_096);
+        buffer.copy(larger, 0, 0, size);
+        buffer = larger;
+      }
+      const bytes = readSync(fd, buffer, size, buffer.length - size, size);
+      if (bytes === 0) break;
+      size += bytes;
+      if (size > bufferConstants.MAX_STRING_LENGTH) return undefined;
     }
+    if (size < reported) return undefined;
     const added = buffer.subarray(start, size);
-    // Content past the reported size: rows arrived meanwhile, or the size is wrong. Never call that the end.
-    if (!readExactly(fd, added, start) || readSync(fd, Buffer.alloc(1), 0, 1, size) !== 0) return undefined;
     // Splitting at a newline byte cannot split a UTF-8 character. A final row without a newline
     // is never kept: another append may still complete or damage it.
     const end = added.lastIndexOf(10) + 1;
