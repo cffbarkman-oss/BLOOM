@@ -47,6 +47,12 @@ export interface TradeObservationSummary {
   sources: string[];
 }
 
+/** A mint-local reader's running result over trades that are only ever added. It receives detached
+ * copies: it owns them, and nothing it does to them reaches the store or another reader. */
+export interface TradeFold {
+  add(trades: readonly EventEnvelope[]): void;
+}
+
 export interface EventStoreTelemetry {
   logger?: Logger;
   metrics?: ObservabilityMetrics;
@@ -113,8 +119,41 @@ function decode(value: unknown): EventEnvelope {
 // whole journal, but need only a fixed read buffer and the longest individual row.
 const MAX_REFRESH_BYTES = 16 * 1024 * 1024;
 const REPLAY_CHUNK_BYTES = 1024 * 1024;
+// Anonymous readers choose the mint, so the number of retained per-mint results is fixed.
+const MAX_TRADE_FOLDS = 64;
+// Below this many trades a full derivation is cheap; nothing is retained.
+const MIN_FOLD_TRADES = 256;
 type FileStamp = BigIntStats | null;
 const CHANGED_DURING_REPLAY = "event store changed during replay; retry recovery";
+
+/** What a structuredClone of a stored value gives, but plain records share their immutable strings
+ * and bigints with the original: a fold may retain its copies for as long as the view lives. */
+function detached<T>(value: T): T {
+  if (typeof value !== "object" || value === null) return value;
+  if (Object.getPrototypeOf(value) !== Object.prototype) return structuredClone(value);
+  const copy = { ...value };
+  for (const key of Object.keys(copy) as (keyof T)[]) {
+    if (typeof copy[key] === "object") copy[key] = detached(copy[key]);
+  }
+  return copy;
+}
+
+/** A fold and, per row it has read, what that row held then (see FOLD_FACTS). */
+interface KeptFold { create: (mint: string) => TradeFold; fold: TradeFold; facts: unknown[] }
+/** Every way a retained row changes shows in one of these: an accepted change replaces the payload
+ * object or fills in an ordering field. The other ordering fields make up the row's identity, and
+ * nothing in this store edits a payload object in place. */
+const FOLD_FACTS = 5;
+
+function sameFacts(rows: readonly EventEnvelope[], mint: string, facts: readonly unknown[]): boolean {
+  for (let i = 0, at = 0; at < facts.length; i += 1, at += FOLD_FACTS) {
+    const row = rows[i];
+    if (row === undefined || row !== facts[at] || row.payload !== facts[at + 1] || row.blockTime !== facts[at + 2]
+      || row.slot !== facts[at + 3] || row.transactionIndex !== facts[at + 4]
+      || row.mint !== mint || row.kind !== "trade") return false;
+  }
+  return true;
+}
 
 function fileStamp(path: string): FileStamp {
   try { return statSync(path, { bigint: true }); }
@@ -141,6 +180,8 @@ function eventView() {
     readHistory: new HistoryReadIndex(),
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
+    // Running results over this view's mint buckets, each checked against its rows when read.
+    tradeFolds: new Map<string, KeptFold>(),
     // Derived facts of this exact retained view: built on the first discovery read, then kept up
     // to date by publish(), which drops them when a change cannot be followed exactly.
     observations: undefined as TradeObservationIndex | undefined,
@@ -796,6 +837,38 @@ export class FileEventStore {
     this.refresh();
     return structuredClone(this.view.tradesByMint.get(mint) ?? []);
   }
+
+  /** One mint's trades in index order, reduced by a fold that is kept for the current view, so a
+   * later read adds only the rows appended since. A mint with few or no trades keeps nothing and
+   * gives its detached `trades` instead, as tradeSnapshotFor would. Either answer comes from the
+   * one refresh made here, so a caller never needs a second journal read for the other.
+   *
+   * No write path maintains the kept fold. Each read first compares every row the fold has read with
+   * the row as it is now, and any difference starts a new fold over all rows. The fold itself only
+   * ever sees copies; the originals stay here for that comparison. `create` identifies the reader:
+   * pass the same function each time. */
+  tradeFoldFor<F extends TradeFold>(mint: string, create: (mint: string) => F):
+    { fold: F; trades?: undefined } | { fold?: undefined; trades: EventEnvelope[] } {
+    this.refresh();
+    const rows = this.view.tradesByMint.get(mint) ?? [];
+    const folds = this.view.tradeFolds;
+    let kept = folds.get(mint);
+    folds.delete(mint); // back in as the most recent, and only once add() has succeeded
+    if (rows.length < MIN_FOLD_TRADES) return { trades: structuredClone(rows) };
+    if (kept === undefined || kept.create !== create || !sameFacts(rows, mint, kept.facts)) {
+      kept = { create, fold: create(mint), facts: [] };
+    }
+    const seen = kept.facts.length / FOLD_FACTS;
+    if (seen < rows.length) {
+      const fresh = rows.slice(seen);
+      for (const row of fresh) kept.facts.push(row, row.payload, row.blockTime, row.slot, row.transactionIndex);
+      kept.fold.add(fresh.map(detached));
+    }
+    folds.set(mint, kept);
+    if (folds.size > MAX_TRADE_FOLDS) folds.delete(folds.keys().next().value!);
+    return { fold: kept.fold as F };
+  }
+
 
   /** Discovery facts of the current observed view. Replacement and recovery publish a fresh view,
    * so the first read after them, as after a start, builds the facts from all its events. As with
