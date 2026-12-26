@@ -89,6 +89,7 @@ const BURST = 8;
  * Pass requests through untouched until the provider refuses one of a burst with 429. Then start them
  * one per PACE_MS for a while: a provider that counts per second refuses the same burst every time. A
  * refusal when requests came no faster than that is an outage, and waiting between them would not help.
+ * So a refusal of a spaced request does not make the spacing last longer either.
  */
 export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
   const pause = createPause(60_000);
@@ -115,6 +116,6 @@ export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
       const timer = setTimeout(go, start - now);
       // An abort sends it at once, and the request then fails by its own signal.
       init.signal?.addEventListener("abort", go);
-    }).then(() => send(url, init));
+    }).then(() => fetchImpl(url, init));
   };
 }

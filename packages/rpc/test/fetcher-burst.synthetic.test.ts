@@ -93,7 +93,7 @@ function createChain() {
 }
 let api: ReturnType<typeof createChain> | undefined;
 
-function setup(t: TestContext, answer?: (call: Call, chain: ReturnType<typeof createChain>) => Answer | Promise<Answer> | undefined, catchUp = true) {
+function setup(t: TestContext, answer?: (call: Call, chain: ReturnType<typeof createChain>) => Answer | Promise<Answer> | undefined, catchUp = true, remember = 5_000) {
   const chain = createChain();
   api = chain;
   let calls: Call[] = [];
@@ -107,7 +107,7 @@ function setup(t: TestContext, answer?: (call: Call, chain: ReturnType<typeof cr
     signals.push(init.signal);
     return await answer?.(call, chain) ?? chain.answer(call);
   };
-  const fetcher = createRpcFetcher({ url, address: ADDRESS, fetchImpl, limit: PAGE, versionSampleEvery: 10, ...catchUp ? { catchUp } : {} });
+  const fetcher = createRpcFetcher({ url, address: ADDRESS, fetchImpl, limit: PAGE, remember, versionSampleEvery: 10, ...catchUp ? { catchUp } : {} });
   return {
     chain, fetcher, fetchImpl, signals,
     pass(ms: number) { clock += ms; },
@@ -134,7 +134,7 @@ test("up to one page of new rows sends the plain window's requests, in order", a
   const { chain, poll } = setup(t);
   chain.grow(30);
   await poll();
-  for (const count of [0, 1, 4, PAGE - 1]) {
+  for (const count of [0, 1, 4, PAGE - 1, PAGE]) {
     chain.grow(count, 2);
     const fresh = chain.rows.slice(chain.rows.length - count);
     const { batch, calls } = await poll();
@@ -144,7 +144,7 @@ test("up to one page of new rows sends the plain window's requests, in order", a
       "getSignaturesForAddress ADDR", ...names(fresh).map((name) => "getTransaction " + name),
       ...[...new Set(fresh.map((row) => row.slot))].map((slot) => "getBlock " + slot),
     ]);
-    assert.deepEqual(calls[0]!.params, [ADDRESS, { limit: PAGE, commitment: "finalized" }]);
+    assert.deepEqual(calls[0]!.params, [ADDRESS, { limit: PAGE + 1, commitment: "finalized" }]);
     assert.equal(fullReads(calls), 0);
     assert.equal(batch.historyGaps, undefined);
   }
@@ -159,7 +159,7 @@ test("switched off, a burst costs the plain page's requests and leaves a gap", a
   const { batch, calls } = await poll();
   const page = chain.rows.slice(-PAGE);
   assert.deepEqual(names(batch), names(page));
-  assert.deepEqual(calls[0]!.params, [ADDRESS, { limit: PAGE, commitment: "finalized" }]);
+  assert.deepEqual(calls[0]!.params, [ADDRESS, { limit: PAGE + 1, commitment: "finalized" }]);
   assert.deepEqual(calls.filter((call) => call.params[1].encoding !== "base64").map((call) => call.method + " " + call.target), [
     "getSignaturesForAddress ADDR", ...names(page).map((name) => "getTransaction " + name),
     ...[...new Set(page.map((row) => row.slot))].map((slot) => "getBlock " + slot),
@@ -181,7 +181,7 @@ test("a burst arrives whole, equal to single reads, for the price of one full pa
   const { batch, calls } = await poll();
   const fresh = chain.rows.slice(30);
   assert.deepEqual(calls[1]!.params[1], {
-    limit: 1_000, commitment: "finalized", before: chain.rows.at(-PAGE)!.signature, until: chain.rows[30 - PAGE]!.signature,
+    limit: 1_000, commitment: "finalized", before: chain.rows.at(-PAGE - 1)!.signature, until: chain.rows[30 - PAGE]!.signature,
   });
   assert.deepEqual(names(batch).sort(), names(fresh).sort());
   assert.deepEqual(batch.map((row) => row.slot), [...batch.map((row) => row.slot)].sort((a, b) => a - b), "oldest slot first");
@@ -325,6 +325,16 @@ test("a provider that ignores `until` causes no gap and no read of old history",
   assert.equal(batch.historyGaps, undefined);
   assert.deepEqual(names(batch).filter((signature) => Number(signature.slice(1)) < Number(start[0]!.slice(1))), []);
   assert.deepEqual(names(chain.rows.slice(300)).filter((signature) => !names(batch).includes(signature)), []);
+});
+
+test("a fetcher that remembers nothing still sees that the second listing reaches back", async (t) => {
+  const { chain, poll } = setup(t, undefined, true, 0);
+  chain.grow(30);
+  await poll();
+  chain.grow(60, 6);
+  const { batch } = await poll();
+  assert.equal(batch.historyGaps, undefined);
+  assert.deepEqual(names(batch).sort(), names(chain.rows.slice(30)).sort());
 });
 
 for (const [name, broken] of [

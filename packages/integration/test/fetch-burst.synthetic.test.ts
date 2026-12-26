@@ -15,12 +15,12 @@ for (const catchUp of [false, true]) test("a stretch that was never listed is re
   const file = join(dir, "events.jsonl");
   let newest = 10;
   const fetchImpl: FetchLike = async (_url, init) => {
-    const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { before?: string }] };
+    const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { before?: string; limit: number }] };
     if (method === "getSignaturesForAddress" && params[1].before !== undefined) {
       return { ok: false, status: 400, text: async () => "synthetic: no older pages" };
     }
     const result = method === "getSignaturesForAddress"
-      ? Array.from({ length: 10 }, (_, at) => ({ signature: "s" + (newest - at), slot: newest - at, blockTime: 1, err: null }))
+      ? Array.from({ length: Math.min(newest, params[1].limit) }, (_, at) => ({ signature: "s" + (newest - at), slot: newest - at, blockTime: 1, err: null }))
       : method === "getTransaction"
         ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } }
         : null;
@@ -28,24 +28,27 @@ for (const catchUp of [false, true]) test("a stretch that was never listed is re
   };
   const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 10, catchUp });
   let polls = 0;
+  let afterFullPage: boolean | undefined;
   let done!: () => void;
-  const twice = new Promise<void>((resolve) => { done = resolve; });
+  const thrice = new Promise<void>((resolve) => { done = resolve; });
   const scheduler = startScheduler({
     store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [],
     sleep: () => {
       polls += 1;
-      newest = 100;
-      if (polls < 2) return Promise.resolve();
+      if (polls === 2) afterFullPage = scheduler.status().history?.unknownExtent;
+      newest = polls === 1 ? 20 : 100;
+      if (polls < 3) return Promise.resolve();
       done();
       return new Promise<void>(() => {});
     },
   });
-  await twice;
+  await thrice;
   const { runs, history } = scheduler.status();
   await scheduler.stop();
-  assert.equal(runs, 2, "the poll itself succeeds");
+  assert.equal(runs, 3, "the poll itself succeeds");
+  assert.equal(afterFullPage, false, "ten new rows fit in a page");
   assert.equal(history?.unknownExtent, true);
-  assert.deepEqual(history?.unknownIntervals, [{ from: 10, to: 10, status: "unknown" }, { from: 91, to: 91, status: "unknown" }]);
+  assert.deepEqual(history?.unknownIntervals, [{ from: 20, to: 20, status: "unknown" }, { from: catchUp ? 90 : 91, to: catchUp ? 90 : 91, status: "unknown" }]);
   assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, history?.unknownIntervals);
 });
 
