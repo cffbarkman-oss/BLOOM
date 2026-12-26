@@ -14,7 +14,7 @@ import { createServer as createHttpServer, IncomingMessage, type Server, type Se
 import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, LIMIT_POLICY_V1, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope, type VerifyFailure } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
-import { computePosition, fillsFromEvents } from "@bark/pnl";
+import { computePosition, fillsFromEvents, type ExtractionResult } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
 import { renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
@@ -959,10 +959,26 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/wallets/:address") {
     const address = params.address ?? "";
     // fills come from the same events the rest of the server reads; a trade without a trader is
-    // counted as unattributed rather than silently dropped
-    const extraction = fillsFromEvents([...store.snapshot()], address);
+    // counted as unattributed rather than silently dropped. The counts cover every event, so every
+    // event is read; each is judged on its own, so the batches add up to one read of the whole store.
+    const extraction: ExtractionResult = { fills: [], missingTrader: 0, missingSide: 0, malformed: 0, unknownCost: 0 };
+    store.snapshotBatches((events) => {
+      const batch = fillsFromEvents(events, address);
+      for (const fill of batch.fills) extraction.fills.push(fill);
+      extraction.missingTrader += batch.missingTrader;
+      extraction.missingSide += batch.missingSide;
+      extraction.malformed += batch.malformed;
+      extraction.unknownCost += batch.unknownCost;
+    });
     const stale = viewMayBeStale(store);
-    const mints = [...new Set(extraction.fills.map((fill) => fill.mint))].sort();
+    // One pass groups the fills by mint; each group keeps the extraction order.
+    const fillsByMint = new Map<string, typeof extraction.fills>();
+    for (const fill of extraction.fills) {
+      const group = fillsByMint.get(fill.mint);
+      if (group === undefined) fillsByMint.set(fill.mint, [fill]);
+      else group.push(fill);
+    }
+    const mints = [...fillsByMint.keys()].sort();
     // Quote amounts add up only inside one quote identity (quoteMint, quoteDecimals), by the rule
     // computePosition applies: an absent mint is its own identity and the native mint establishes 9.
     const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }): string =>
@@ -973,7 +989,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     let mixedQuoteTotal = false;
     let totalQuote: string | undefined;
     for (const mint of mints) {
-      const mintFills = extraction.fills.filter((fill) => fill.mint === mint);
+      const mintFills = fillsByMint.get(mint)!;
       const quote = quoteOf(mintFills[0]!);
       try {
         positions.push(computePosition(mintFills, address, mint));
