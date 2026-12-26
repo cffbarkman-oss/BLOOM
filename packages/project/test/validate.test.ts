@@ -101,9 +101,12 @@ test("observed evidence requires a value and its evidence reference", () => {
   assertInvalid({ ...quick(), path: { ...curve(), curveStateReference: { status: "observed", evidence: fixture.evidence } } });
 });
 
-test("configuration rejects arbitrary creator freeze authority", () => {
+test("configuration rejects arbitrary creator mint or freeze authority", () => {
   const config = quick();
-  assertInvalid({ ...config, authority: { ...config.authority, creatorFreezeAuthority: "synthetic-wallet" } });
+  for (const field of ["creatorMintAuthority", "creatorFreezeAuthority"] as const) {
+    const issues = validateProjectConfig({ ...config, authority: { ...config.authority, [field]: "synthetic-wallet" } });
+    assert.ok(issues.some((issue) => issue.path === `authority.${field}`), field);
+  }
 });
 
 test("each required disclosure is non-removable", () => {

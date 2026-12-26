@@ -446,6 +446,7 @@ test("validation refuses impossible orders", async (t) => {
       [{ quoteMint: undefined }, "price quote asset unknown: the market input does not name the quote asset of its price"],
       [{ venue: "" }, "price venue unknown: the market input does not name the venue of its price"],
       [{ pool: null }, "price pool unknown: the market input does not name the pool of its price"],
+      [{ mint: "" }, "market input names no mint"],
     ];
     for (const [labels, reason] of others) {
       for (const candidate of [stop, trail]) {
