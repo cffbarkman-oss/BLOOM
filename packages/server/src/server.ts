@@ -13,7 +13,7 @@ import { currentLocale, negotiateLocale, translate, withLocale, type Locale } fr
 import { createServer as createHttpServer, IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, LIMIT_POLICY_V1, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope, type VerifyFailure } from "@bark/auth";
-import { deriveTokenMetrics } from "@bark/market-intel";
+import { deriveTokenMetrics, TokenMetricsFold } from "@bark/market-intel";
 import { computePosition, fillsFromEvents, type ExtractionResult } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
@@ -826,6 +826,9 @@ function viewMayBeStale(store: FileEventStore): boolean {
   return store.markerHistoryPage("", 1).stale === true;
 }
 
+/** One function for every request: the store recognises a kept fold by it. */
+const createTokenMetrics = (mint: string): TokenMetricsFold => new TokenMetricsFold(mint);
+
 /** The same stale marker as the history routes, for routes whose body has no `stale` field. */
 function staleViewHeaders(stale: boolean): Record<string, string> {
   return stale ? { "x-bark-history-stale": "true", "cache-control": "no-store" } : {};
@@ -1051,21 +1054,19 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       return;
     }
     const cursor = url.searchParams.get("cursor") ?? undefined;
-    if (url.searchParams.getAll("cursor").length > 1 ||
-        (cursor !== undefined && decodeCursor(cursor, path) === null)) {
+    const after = cursor === undefined ? undefined : decodeCursor(cursor, path);
+    if (url.searchParams.getAll("cursor").length > 1 || after === null) {
       const failure = mapRequestError("invalid_cursor", requestId);
       json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
       return;
     }
 
-    // The store retains discovery summaries for the current accepted event view.
-    // Refresh and replay invalidation are owned by the store, not the HTTP process.
-    const summaries = store.tradeObservationSummaries();
+    // The store keeps the ordered discovery facts of the current accepted event view and copies only
+    // this page, plus the one row that tells paginate that more follow. Refresh and replay are owned
+    // by the store, not the HTTP process.
+    const observed = store.newestTradeObservations(clampLimit(limitParam) + 1, after);
     const stale = viewMayBeStale(store);
-    const ordered = summaries
-      .sort((a, b) => b.firstTradeAt - a.firstTradeAt || (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0))
-      .map(draft => ({ id: draft.mint, draft }));
-    const { items, nextCursor } = paginate(ordered, limitParam, cursor, path);
+    const { items, nextCursor } = paginate(observed.items.map(draft => ({ id: draft.mint, draft })), limitParam, undefined, path);
     const launches = items
       .map(({ draft }) => ({
         mint: draft.mint,
@@ -1081,7 +1082,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       200,
       {
         launches,
-        total: summaries.length,
+        total: observed.total,
         ...(nextCursor === undefined ? {} : { nextCursor }),
         // named rather than omitted: a null creator means no launch event is indexed, not "no creator"
         missing: launches.some((launch) => launch.creator === null) ? ["creator (no launch event indexed)"] : [],
@@ -1100,22 +1101,19 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
     // search over what is indexed: a mint with trades. Identity is not in the event stream, so a
     // result names the mint and its activity rather than inventing a symbol nobody stored.
-    const summaries = store.tradeObservationSummaries();
+    const { items, total } = store.searchTradeObservations(query, limit);
     const stale = viewMayBeStale(store);
-    const results = summaries
-      .filter(({ mint }) => query.length === 0 || mint.includes(query))
-      .map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }))
-      .sort((a, b) => b.trades - a.trades || a.mint.localeCompare(b.mint))
-      .slice(0, limit);
-    json(res, 200, { query, results, total: summaries.length }, { ...headers, ...staleViewHeaders(stale) });
+    const results = items.map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }));
+    json(res, 200, { query, results, total }, { ...headers, ...staleViewHeaders(stale) });
     return;
   }
 
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
     const mint = params.mint ?? "";
-    const trades = store.tradeSnapshotFor(mint);
-    json(res, 200, deriveTokenMetrics(trades, mint), { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
+    const { fold, trades } = store.tradeFoldFor(mint, createTokenMetrics);
+    const metrics = fold === undefined ? deriveTokenMetrics(trades, mint) : fold.result();
+    json(res, 200, metrics, { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
     return;
   }
 
