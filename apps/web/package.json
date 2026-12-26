@@ -13,7 +13,7 @@
   },
   "scripts": {
     "preview": "node dist/src/preview.js",
-    "test:browser": "node --test test/browser.mjs test/release.mjs test/release-two.mjs test/accessibility.synthetic.mjs"
+    "test:browser": "node --test test/browser.mjs test/release.mjs test/release-two.mjs test/accessibility.synthetic.mjs test/starting.synthetic.mjs"
   },
   "dependencies": {
     "@bark/api-client": "0.1.0",

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 
 import { releaseTwoFixture } from "./release-two-fixture.js";
@@ -32,6 +33,18 @@ export async function contractServer() {
   }
 }
 
+const tagged = (bytes: Buffer) => ({bytes, etag:'"'+createHash("sha256").update(bytes).digest("base64url")+'"'});
+
+// Only a plain "gzip" or one with a positive quality counts. Anything unclear gets the uncompressed file.
+function acceptsGzip(header: string | string[] | undefined) {
+  const [, ...parameters] = String(header ?? "").toLowerCase().split(",").map(part=>part.split(";").map(item=>item.trim()))
+    .find(([coding])=>coding==="gzip") ?? ["", "q=0"];
+  return parameters.length===0 || parameters.length===1 && /^q=(?:1(?:\.0{0,3})?|0\.\d{1,3})$/.test(parameters[0]) && Number(parameters[0].slice(2))>0;
+}
+
+const holds = (header: string | undefined, etag: string) =>
+  (header ?? "").split(",").some(item=>item.trim()==="*" || item.trim().replace(/^W\//,"")===etag);
+
 function preview(contract?: string) {
   if (process.env.NODE_ENV === "production") requireDecision(requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK").question);
   requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK");
@@ -41,6 +54,12 @@ function preview(contract?: string) {
     ["/ui.js", ["text/javascript", readFileSync(new URL(contract ? "../ui.js" : "../archive.synthetic.js", import.meta.url))] as const],
     ["/style.css", ["text/css", readFileSync(new URL("../../style.css", import.meta.url))] as const],
   ]);
+  // The script and the stylesheet are the same for every visitor, so a browser may keep them if it asks before
+  // each use. The page itself and every read stay no-store. Compressed once, when the files are read.
+  const assets = new Map(["/ui.js","/style.css"].map(path => {
+    const plain = files.get(path)![1];
+    return [path, {plain:tagged(plain), gzip:tagged(gzipSync(plain))}] as const;
+  }));
   return createServer(async (req, res) => {
     const file = files.get(req.url?.split("?")[0] ?? "");
     if (req.method !== "GET" || !/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host ?? "")) {
@@ -78,8 +97,15 @@ function preview(contract?: string) {
       } catch { res.writeHead(400).end(); }
       return;
     }
-    res.writeHead(200, {"Content-Type":file[0], "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
-      "Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}).end(file[1]);
+    const headers = {"Content-Type":file[0], "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
+      "Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
+    const asset = assets.get(req.url?.split("?")[0] ?? "");
+    if (!asset) { res.writeHead(200, headers).end(file[1]); return; }
+    const zip = acceptsGzip(req.headers["accept-encoding"]);
+    const {bytes, etag} = zip ? asset.gzip : asset.plain;
+    const cached = {...headers, "Cache-Control":"no-cache", "ETag":etag, "Vary":"Accept-Encoding"};
+    if (holds(req.headers["if-none-match"], etag)) { res.writeHead(304, cached).end(); return; }
+    res.writeHead(200, zip ? {...cached, "Content-Encoding":"gzip"} : cached).end(bytes);
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
