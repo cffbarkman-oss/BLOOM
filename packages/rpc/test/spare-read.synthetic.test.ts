@@ -105,7 +105,7 @@ function node(clock: Clock, window: () => readonly Row[], fate: (request: Reques
     const { method, params } = JSON.parse(init.body) as { method: string; params: [string | number, { encoding?: string; limit?: number }] };
     const target = String(params[0]);
     const encoding = params[1].encoding;
-    const key = [method, encoding, target].join(":");
+    const key = [method, encoding, target, params[1].limit].join(":");
     const spare = (open.get(key) ?? 0) > 0;
     const count = key + ":" + spare;
     counts.set(count, (counts.get(count) ?? 0) + 1);
@@ -169,7 +169,7 @@ const isMain = (request: Request) => isRead(request) || request.method === "getS
 
 test("spares that fail, stay silent or bring a poorer answer change no result, over random histories", async (t) => {
   const clock = virtualClock(t);
-  const totals = { delivered: 0, rejected: 0, expired: 0, spares: 0 };
+  const totals = { delivered: 0, rejected: 0, expired: 0, spares: 0, unknown: 0 };
   const poor = new Set<string>();
   for (let seed = 1; seed <= 100; seed += 1) {
     const next = random(seed);
@@ -207,11 +207,16 @@ test("spares that fail, stay silent or bring a poorer answer change no result, o
       trouble = poll % 5 >= 3;
       const { ms: _expectedMs, ...expected } = await observe(clock, reference, caller.signal);
       const { ms: _actualMs, ...actual } = await observe(clock, subject, caller.signal);
+      // This node shows eight rows at most, so a long list after a spare may not reach back.
+      const named = actual.outcome.gaps?.filter((entry) => entry.slot !== null);
+      totals.unknown += (actual.outcome.gaps?.length ?? 0) - (named?.length ?? 0);
+      actual.outcome.gaps = named?.length ? named : undefined;
       assert.deepEqual(actual, expected, "seed " + seed + ", poll " + poll);
       totals.delivered += expected.outcome.delivered?.length ?? 0;
       totals.rejected += "message" in expected.outcome ? 1 : 0;
+      await clock.pass(SPARE_AFTER);
       assert.equal(getEventListeners(caller.signal, "abort").length, 0, "nothing stays on the caller's signal");
-      assert.equal(clock.timers(), 0, "no timer outlives a poll");
+      assert.equal(clock.timers(), 0, "no timer outlives a poll and the long list after it");
     }
     totals.expired += reference.status().expired;
     assert.ok(spared.totals.most <= 6, "at most one spare beside the five reads: " + spared.totals.most);
@@ -346,20 +351,20 @@ test("a provider that turns slow gets one spare, and the window leaves room for 
 });
 
 /** A served indexer: one more trade per second, a poll every 3 s, and a page of ten rows. */
-async function served(clock: Clock, fate: (request: Request) => Fate, options: { spareAfterMs?: number; maxUnresolved?: number } = {}, perSecond = 1) {
-  const provider = node(clock, () => rowsFrom(0, 10 + Math.floor(perSecond * clock.now() / 1_000)), fate);
+async function served(clock: Clock, fate: (request: Request) => Fate, { from = 0, signal, ...options }: { from?: number; signal?: AbortSignal; remember?: number } = {}, perSecond = 1) {
+  const provider = node(clock, () => rowsFrom(0, 10 + Math.floor(perSecond * (clock.now() - from) / 1_000)), fate);
   const fetcher = createRpcFetcher({ url, address: "ADDR", limit: 10, fetchImpl: provider.fetchImpl, spareAfterMs: SPARE_AFTER, ...options });
   const ids: number[] = [];
   const gaps: string[] = [];
   const poll = async () => {
-    const { outcome, status } = await observe(clock, fetcher);
+    const { outcome, status } = await observe(clock, fetcher, signal);
     const batch = (outcome.delivered ?? []).map(({ signature }) => Number(signature.slice(1).split("@")[0]));
     ids.push(...batch);
-    gaps.push(...(outcome.gaps ?? []).map((entry) => entry.signature));
+    gaps.push(...(outcome.gaps ?? []).map((entry) => entry.signature ?? "unknown"));
     await clock.pass(3_000);
     return { batch, status };
   };
-  return { ...provider, poll, ids, gaps, lists: () => provider.log.filter((request) => request.method === "getSignaturesForAddress") };
+  return { ...provider, fetcher, poll, ids, gaps, lists: () => provider.log.filter((request) => request.method === "getSignaturesForAddress") };
 }
 const range = (from: number, to: number) => Array.from({ length: to - from }, (_, index) => from + index);
 const sorted = (ids: readonly number[]) => [...ids].sort((a, b) => a - b);
@@ -383,100 +388,142 @@ test("from a healthy provider the option changes no request", async (t) => {
   assert.deepEqual(await requests({ spareAfterMs: SPARE_AFTER }), plain);
 });
 
-test("after a spare the fetcher catches up on every row in between, then sends the same requests as before", async (t) => {
+const isLookBack = (request: Request) => request.limit === 1_000;
+/** One read stalls after eight polls, and gets a spare. */
+function oneStall(clock: Clock, main: (request: Request) => boolean, lookBack: Fate = FAST) {
+  const state = { stallAt: Infinity };
+  return { state, fate(request: Request) {
+    if (isLookBack(request)) return lookBack;
+    if (clock.now() < state.stallAt || request.spare || !main(request)) return FAST;
+    state.stallAt = Infinity;
+    return HANG;
+  } };
+}
+const isList = (request: Request) => request.method === "getSignaturesForAddress" && !isLookBack(request);
+
+test("after a spare one long list finds every row in between, beside the normal polls", async (t) => {
   const clock = virtualClock(t);
-  for (const main of [isRead, (request: Request) => request.method === "getSignaturesForAddress"]) {
-    let stallAt = Infinity;
-    const { poll, ids, gaps, log, lists } = await served(clock, (request) => {
-      if (clock.now() < stallAt || request.spare || !main(request)) return FAST;
-      stallAt = Infinity;
-      return HANG;
-    });
+  for (const main of [isRead, isList]) {
+    const { state, fate } = oneStall(clock, main);
+    const { poll, ids, gaps, log, lists } = await served(clock, fate);
     for (let i = 0; i < 8; i += 1) await poll();
-    assert.ok(lists().every(({ limit }) => limit === 10));
-    stallAt = clock.now();
-    await poll();
-    assert.equal(log.filter((request) => request.spare).length, 1);
-    const from = lists().length;
-    const batches = [];
-    for (let i = 0; i < 12; i += 1) batches.push(await poll());
-    // It looks back until no late row waits and the provider has been fast ten times.
-    const limits = lists().slice(from).map(({ limit }) => limit);
-    const wide = limits.lastIndexOf(1_000) + 1;
-    assert.ok(wide > 1 && wide < 8, String(limits));
-    assert.ok(limits.every((limit, index) => limit === (index < wide ? 1_000 : 10)), String(limits));
-    // The normal page and at most ten late rows, and no late row is called unavailable meanwhile.
-    assert.ok(batches.every(({ batch }) => batch.length <= 20));
-    assert.ok(batches.some(({ status }) => status.unresolved > 0));
+    for (let stalls = 1; stalls <= 2; stalls += 1) {
+      state.stallAt = clock.now();
+      const polls = [];
+      for (let i = 0; i < 20; i += 1) polls.push(await poll());
+      assert.equal(log.filter((request) => request.spare).length, stalls);
+      assert.equal(log.filter(isLookBack).length, stalls);
+      // A page and at most five older rows. None of those is called unavailable while it waits.
+      assert.ok(polls.every(({ batch }) => batch.length <= 15));
+      assert.ok(polls.some(({ status }) => status.unresolved > 0));
+      assert.equal(polls.at(-1)!.status.unresolved, 0);
+    }
+    assert.equal(lists().filter((request) => isList(request) && !request.spare).length, 48, "one normal list in every poll");
     assert.deepEqual(gaps, []);
-    assert.equal(batches.at(-1)!.status.unresolved, 0);
-    assert.ok(batches.at(-1)!.batch.length <= 4);
     assert.deepEqual(sorted(ids), range(Math.min(...ids), Math.max(...ids) + 1), "every row once");
   }
 });
 
-test("from a provider that stays slow, a poll reads no more than a page", async (t) => {
+test("a long list that fails or falls short changes no poll, is not repeated, and leaves an unknown gap", async (t) => {
   const clock = virtualClock(t);
+  const run = async (lookBack: Fate, signal?: AbortSignal) => {
+    const { state, fate } = oneStall(clock, isRead, lookBack);
+    const from = clock.now();
+    const { poll, ids, gaps, log } = await served(clock, fate, { from, signal });
+    for (let i = 0; i < 8; i += 1) await poll();
+    state.stallAt = clock.now();
+    for (let i = 0; i < 30; i += 1) await poll();
+    const [asked, ...more] = log.filter(isLookBack);
+    assert.deepEqual(more, []);
+    return { ids: sorted(ids), gaps, closed: asked!.closed,
+      requests: log.filter((request) => !isLookBack(request)).map(({ at, ...request }) => ({ ...request, at: at - from })) };
+  };
+  const failed = await run({ after: 100, how: "reset" });
+  assert.deepEqual(failed.gaps, ["unknown"]);
+  const missing = range(failed.ids[0]!, failed.ids.at(-1)!).filter((id) => !failed.ids.includes(id));
+  assert.ok(missing.length > 5 && missing.length < 40, "what the spare made late is missing: " + missing.length);
+  for (const [how, after] of [["429", 100], ["limit", 100], ["reset", 20_000], ["old-list", 100], ["short-list", 100]] as const) {
+    assert.deepEqual(await run({ after, how }), failed, how);
+  }
+  for (const signal of [undefined, new AbortController().signal]) {
+    assert.deepEqual(await run(HANG, signal), { ...failed, closed: true }, "a silent one is closed");
+  }
+  // Slow is not a failure: the rows come when it is there.
+  const slow = await run({ after: 20_000, how: "answer" });
+  assert.deepEqual(slow.gaps, []);
+  assert.deepEqual(slow.ids, range(slow.ids[0]!, slow.ids.at(-1)! + 1));
+});
+
+test("the long list waits until the provider was fast ten times in a row", async (t) => {
+  const clock = virtualClock(t);
+  const { state, fate } = oneStall(clock, isList);
   let slow = false;
-  const { poll, log, lists } = await served(clock, (request) => slow && isMain(request) ? { after: 30_000, how: "answer" } : FAST, {}, 0.1);
-  for (let i = 0; i < 20; i += 1) await poll();
+  const { poll, log } = await served(clock, (request) => slow && isList(request) ? { after: 6_000, how: "answer" } : fate(request), {}, 0.2);
+  for (let i = 0; i < 12; i += 1) await poll();
+  state.stallAt = clock.now();
+  await poll();
   slow = true;
-  const from = lists().length;
-  let most = 0;
-  for (let i = 0; i < 110; i += 1) {
-    const before = log.length;
-    await poll();
-    most = Math.max(most, new Set(log.slice(before).filter(isRead).map(({ target }) => target)).size);
-  }
-  assert.equal(most, 10);
-  const limits = lists().slice(from).filter(({ spare }) => !spare).map(({ limit }) => limit);
-  // It does not look back for ever.
-  assert.deepEqual(limits, [10, ...Array(100).fill(1_000), ...Array(9).fill(10)]);
-});
-
-test("a wide list from a backend that is behind does not end the catching up", async (t) => {
-  const clock = virtualClock(t);
-  let lists = 0;
-  const stall = 9;
-  let old: readonly Row[] = [];
-  const rows = () => rowsFrom(0, 10 + Math.floor(clock.now() / 1_000));
-  const { fetchImpl, log } = node(clock, () => lists === stall + 2 ? old : rows(), (request) => {
-    if (request.method !== "getSignaturesForAddress") return FAST;
-    lists += 1;
-    if (lists === stall) old = rows();
-    return lists === stall ? HANG : FAST;
-  });
-  const fetcher = createRpcFetcher({ url, address: "ADDR", limit: 10, fetchImpl, spareAfterMs: SPARE_AFTER });
-  const ids: number[] = [];
-  for (let i = 0; i < 20; i += 1) {
-    const { outcome } = await observe(clock, fetcher);
-    ids.push(...outcome.delivered!.map(({ signature }) => Number(signature.slice(1).split("@")[0])));
-    await clock.pass(3_000);
-  }
-  assert.deepEqual(log.filter(({ limit }) => limit === 1_000).length, 3);
-  assert.deepEqual(sorted(ids), range(Math.min(...ids), Math.max(...ids) + 1), "every row once");
-});
-
-test("late rows never push a row of the normal page out of the queue", async (t) => {
-  const clock = virtualClock(t);
-  let stalled = false;
-  let down = false;
-  const { poll, gaps, ids, lists } = await served(clock, (request) => {
-    if (request.method === "getSignaturesForAddress" && stalled) { stalled = false; return HANG; }
-    return down && isRead(request) ? { after: 100, how: "reset" } : FAST;
-  }, { maxUnresolved: 12 });
   for (let i = 0; i < 8; i += 1) await poll();
-  stalled = true;
-  await poll();
-  down = true;
-  const newest = 9 + Math.floor(clock.now() / 1_000);
-  await poll();
-  assert.equal(lists().at(-1)!.limit, 1_000);
-  down = false;
-  for (let i = 0; i < 6; i += 1) await poll();
-  assert.ok(range(newest - 9, newest + 1).every((id) => ids.includes(id)), "the page is delivered");
-  const missing = range(Math.min(...ids), Math.max(...ids)).filter((id) => !ids.includes(id));
-  assert.ok(missing.length > 0 && missing.every((id) => gaps.some((signature) => signature.startsWith("s" + id + "@"))), "what did not fit is reported");
+  assert.equal(log.some(isLookBack), false);
+  slow = false;
+  for (let i = 0; i < 12; i += 1) await poll();
+  assert.equal(log.filter(isLookBack).length, 1);
+});
+
+test("rows that wait are not read again after a normal poll has delivered or given them up", async (t) => {
+  const clock = virtualClock(t);
+  const { state, fate } = oneStall(clock, isRead);
+  let broken = -1;
+  const { poll, ids, gaps, fetcher } = await served(clock, (request) => {
+    // The newest row of the long list was in no normal list before.
+    if (isLookBack(request)) broken = 9 + Math.floor((2 * clock.now()) / 1_000);
+    return request.target.startsWith("s" + broken + "@") ? { after: 100, how: "null" } : fate(request);
+  }, { remember: 40 }, 2);
+  for (let i = 0; i < 8; i += 1) await poll();
+  state.stallAt = clock.now();
+  for (let i = 0; i < 40; i += 1) await poll();
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(range(Math.min(...ids), Math.max(...ids) + 1).filter((id) => !ids.includes(id)), [broken]);
+  assert.equal(gaps.length, 3, "two failed reads and the one that gives up");
+  assert.equal(fetcher.status().expired, 1);
+});
+
+test("more rows than the long list can hold are an unknown gap, and only so many wait", async (t) => {
+  const clock = virtualClock(t);
+  const { state, fate } = oneStall(clock, isRead);
+  let slow = false;
+  const { poll, gaps } = await served(clock, (request) => slow ? { after: 6_000, how: "answer" } : fate(request), {}, 50);
+  for (let i = 0; i < 8; i += 1) await poll();
+  state.stallAt = clock.now();
+  for (let i = 0; i < 5; i += 1) await poll();
+  assert.deepEqual(gaps, ["unknown"]);
+  state.stallAt = clock.now();
+  const polls = [await poll()];
+  slow = true;
+  for (let i = 0; i < 2; i += 1) polls.push(await poll());
+  slow = false;
+  for (let i = 0; i < 3; i += 1) polls.push(await poll());
+  assert.deepEqual(gaps, ["unknown", "unknown"]);
+  assert.ok(polls.every(({ status }) => status.unresolved > 900 && status.unresolved <= 1_000));
+  assert.deepEqual(polls.map(({ batch }) => batch.length), [15, 15, 10, 10, 15, 15], "no waiting row while the provider is slow");
+});
+
+test("cancelling the caller closes the long list", async (t) => {
+  const clock = virtualClock(t);
+  const { state, fate } = oneStall(clock, isRead, HANG);
+  const { fetcher, log } = await served(clock, fate);
+  const caller = new AbortController();
+  for (let i = 0; i < 12 && !log.some(isLookBack); i += 1) {
+    if (i === 8) state.stallAt = clock.now();
+    await clock.settle(fetcher.fetchBatch(caller.signal));
+    await clock.turn();
+    if (!log.some(isLookBack)) await clock.pass(3_000);
+  }
+  assert.equal(log.find(isLookBack)!.closed, false);
+  caller.abort();
+  await clock.turn();
+  assert.equal(log.find(isLookBack)!.closed, true);
+  assert.equal(clock.timers(), 0);
 });
 
 test("during a long outage spares become rarer, and the read fails when its transport gives up", async (t) => {

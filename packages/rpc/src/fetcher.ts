@@ -31,10 +31,8 @@ import { detectTransactionVersion, isReadRecord, readJsonRpcResult, ReadTranspor
 // The indexer's store is append-only: never mix provisional and finalized history reads.
 const HISTORY_COMMITMENT = "finalized";
 
-/** The most rows of a list that looks back after a spare. A node gives no more. */
-const WIDE_LIST = 1_000;
-/** The most wide lists in a row without a new spare, however slow the provider stays. */
-const WIDE_LISTS = 100;
+/** The most rows of the list that looks back after a spare. A node gives no more. */
+const LOOK_BACK = 1_000;
 /** The most requests one poll keeps in flight. A provider sees bursts of up to this many. */
 const READ_AHEAD = 5;
 
@@ -340,8 +338,7 @@ export interface RpcFetcherOptions {
   metadataTimeoutMs?: number;
   /**
    * How long a list or transaction read may be quiet before a spare copy of it is sent, while the
-   * provider was fast until then. The first complete answer wins. Later lists then go back as far as
-   * needed, so that a newer spare list skips no row. See spare-read.ts.
+   * provider was fast until then. The first complete answer wins. See spare-read.ts for the cost.
    * Default: none, so a stalled read waits for the injected fetch to give up.
    */
   spareAfterMs?: number;
@@ -360,7 +357,14 @@ export interface RpcHistoryGap {
   attempts: number;
 }
 
-/** Diagnostics are separate from the delivered transactions (including for an empty batch). */
+/** Rows between the slots that these name are lost, or with a null slot: an unknown number is missing. */
+export interface RpcLossGap {
+  slot: number | null;
+  reason: "fetch-expired";
+}
+
+/** Diagnostics are separate from the delivered transactions (including for an empty batch). When more
+ * new rows arrived than the page shows, RpcLossGap rows follow the ones typed here. */
 export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
 
 export interface RpcFetcherStatus {
@@ -383,15 +387,13 @@ interface PendingRead {
   signature: string;
   slot: number;
   attempts: number;
-  /** Only a wide list shows it. Unlike the rows of the normal page, it can wait for a later poll. */
-  late: boolean;
 }
 
 function gap(entry: PendingRead, reason: RpcHistoryGap["reason"]): RpcHistoryGap {
   return { signature: entry.signature, slot: entry.slot, reason, attempts: entry.attempts };
 }
 
-function withGaps<T extends object>(value: T, gaps: RpcHistoryGap[]): T {
+function withGaps<T extends object>(value: T, gaps: Array<RpcHistoryGap | RpcLossGap>): T {
   // Preserve the array/error's wire format. In-process read consumers explicitly inspect this
   // non-enumerable evidence before acknowledging a delivery, even when the array is empty.
   if (gaps.length > 0) Object.defineProperty(value, "historyGaps", { value: gaps });
@@ -497,16 +499,65 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   const read = <T>(signal: AbortSignal | undefined, send: SendRead<T>, complete: (value: T) => boolean) =>
     spares === undefined ? send(signal) : spares.read(signal, send, complete);
   const onRefused = spares?.refused;
-  const pageSize = options.limit ?? 25;
   /** Rows of the last list, and the newest slot of any. A spare list with less must not replace a full one. */
   let lastLength = 0;
   let newestSlot = 0;
-  /** The slot up to which lists without a spare left nothing out. After a spare, lists go back to here. */
-  let listedTo: number | undefined;
-  let sparesSeen = 0;
-  let wideLists = 0;
-  /** The late rows that this poll leaves for a later one. */
-  let waiting: ReadonlySet<PendingRead> = new Set();
+  /** A spare makes its poll late, and a spare list is newer than the one it replaces: rows can be missing
+   * after this slot. It moves with every list until a spare is sent, and again after the look back. */
+  let listedTo = 0;
+  let sparesLookedBackFor = 0;
+  /** Unread rows that a look back found, oldest first. They wait here for their turn. */
+  const older = new Map<string, SignatureInfo>();
+  const lost: RpcLossGap[] = [];
+  const isKnown = (signature: string) => seen.has(signature) || expired.has(signature) || pending.has(signature);
+
+  const readList = async (list: RpcReadOptions & { address: string; limit?: number }): Promise<SignatureInfo[]> => {
+    const rows = await read(list.signal, (signal, onBytes) => getSignaturesForAddress({ ...list, signal, onBytes, onRefused }),
+      (spare) => spare.length >= lastLength && (spare[0]?.slot ?? 0) >= newestSlot);
+    lastLength = rows.length;
+    newestSlot = Math.max(newestSlot, rows[0]?.slot ?? 0);
+    if (listedTo === 0 || sparesLookedBackFor === (spares?.sent() ?? 0)) listedTo = newestSlot;
+    return rows;
+  };
+
+  /**
+   * Once per time of trouble, when the provider is fast again: one long list for the rows that the
+   * normal ones may have missed. No poll waits for it, and it is not tried again. If it fails or does
+   * not reach back far enough, an unknown number of rows is recorded as missing.
+   */
+  const lookBack = async (caller?: AbortSignal): Promise<void> => {
+    if (spares === undefined || spares.sent() === sparesLookedBackFor || spares.recovering()) return;
+    sparesLookedBackFor = spares.sent();
+    const from = listedTo;
+    const newest = newestSlot;
+    const deadline = new AbortController();
+    const timer = setTimeout(() => deadline.abort(), spareAfterMs);
+    try {
+      const rows = await getSignaturesForAddress({
+        url: options.url, address: options.address, limit: LOOK_BACK, fetchImpl: options.fetchImpl,
+        signal: caller === undefined ? deadline.signal : AbortSignal.any([caller, deadline.signal]), onBytes() {},
+      });
+      for (const row of rows.reverse()) {
+        if (row.slot >= from && !isKnown(row.signature) && older.size < LOOK_BACK) older.set(row.signature, row);
+      }
+      if (rows.length > 0 && rows[0]!.slot <= from && rows.at(-1)!.slot >= newest && older.size < LOOK_BACK) return;
+    } catch {
+      // The gap below says all that is known.
+    } finally {
+      clearTimeout(timer);
+    }
+    lost.push({ slot: null, reason: "fetch-expired" });
+  };
+
+  /** While the provider is fast, let the next poll read a few older rows too: one window of reads at most. */
+  const takeOlder = () => {
+    if (spares?.recovering()) return;
+    for (const [signature, row] of older) {
+      if (pending.size >= READ_AHEAD) return;
+      older.delete(signature);
+      if (!isKnown(signature)) pending.set(signature, { ...row, attempts: 0 });
+    }
+  };
   const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
   let sampled = 0;
   let inFlight: Promise<void> = Promise.resolve();
@@ -523,14 +574,13 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       if (last !== undefined && slot - last.to <= 1) last.to = slot;
       else unknownIntervals.push({ from: slot, to: slot, status: "unknown" });
     }
-    return { unresolved: pending.size, expired: expiredCount, unknownIntervals, unknownExtent: true };
+    return { unresolved: pending.size + older.size, expired: expiredCount, unknownIntervals, unknownExtent: true };
   };
 
-  const retainPending = (stage: Map<string, PendingRead>, newlyExpired: RpcHistoryGap[]): RpcHistoryGap[] => {
+  const retainPending = (stage: Map<string, PendingRead>, newlyExpired: RpcHistoryGap[]): Array<RpcHistoryGap | RpcLossGap> => {
     // Keep the oldest outstanding signatures. If the bound is exhausted, record rather than
     // silently forget an evicted signature; a later window or explicit backfill can recover it.
-    // Late rows go first: without spares nobody would have listed them.
-    const sorted = [...stage.values()].sort((a, b) => Number(a.late) - Number(b.late) || a.slot - b.slot);
+    const sorted = [...stage.values()].sort((a, b) => a.slot - b.slot);
     pending = new Map(sorted.slice(0, maxUnresolved).map((entry) => [entry.signature, entry]));
     for (const entry of sorted.slice(maxUnresolved)) newlyExpired.push(gap(entry, "fetch-expired"));
     for (const entry of newlyExpired) {
@@ -542,48 +592,25 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     while (expired.size > Math.max(remember, maxUnresolved)) {
       expired.delete(expired.keys().next().value!);
     }
-    // A waiting row was not tried, so it is not unavailable. status() counts it as unresolved.
-    return [...pending.values()].filter((entry) => !waiting.has(entry))
-      .map((entry) => gap(entry, "fetch-unavailable")).concat(newlyExpired);
+    return [...[...pending.values()].map((entry) => gap(entry, "fetch-unavailable")), ...newlyExpired, ...lost.splice(0)];
   };
 
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
-    const sparesBefore = spares?.sent() ?? 0;
-    if (sparesBefore !== sparesSeen) wideLists = WIDE_LISTS;
-    sparesSeen = sparesBefore;
-    const wide = wideLists > 0;
-    const listed = await read(signal, (listSignal, onBytes) => getSignaturesForAddress({
+    const signatures = await readList({
       url: options.url,
       address: options.address,
-      limit: wide ? WIDE_LIST : pageSize,
+      limit: options.limit ?? 25,
       fetchImpl: options.fetchImpl,
       debug: options.debug,
-      signal: listSignal,
-      onBytes,
-      onRefused,
-    }), (list) => list.length >= Math.min(lastLength, pageSize) && (list[0]?.slot ?? 0) >= newestSlot);
-    lastLength = listed.length;
-    const signatures = wide
-      ? listed.filter((entry, index) => index < pageSize || (listedTo !== undefined && entry.slot >= listedTo)) : listed;
-    // A spare list may leave rows out, and so may the list of a backend that is behind.
-    const upToDate = sparesBefore === (spares?.sent() ?? 0) && listed.length > 0 && listed[0]!.slot >= newestSlot;
-    if (upToDate) listedTo = listed[0]!.slot;
-    newestSlot = Math.max(newestSlot, listed[0]?.slot ?? 0);
-    const page = new Set(signatures.slice(0, pageSize));
+      signal,
+    });
 
     const stage = new Map(pending);
     for (const entry of [...signatures].reverse()) {
       if (seen.has(entry.signature) || expired.has(entry.signature) || stage.has(entry.signature)) continue;
-      stage.set(entry.signature, { signature: entry.signature, slot: entry.slot, attempts: 0, late: wide && !page.has(entry) });
+      stage.set(entry.signature, { signature: entry.signature, slot: entry.slot, attempts: 0 });
     }
-    const unread = [...stage.values()].sort((a, b) => a.slot - b.slot);
-    // One poll delivers nothing until it ends. So it reads few late rows, and fewer from a slow provider.
-    const late = unread.filter((entry) => entry.late);
-    const room = spares?.recovering() ? Math.max(0, pageSize - (unread.length - late.length)) : pageSize;
-    waiting = new Set(late.slice(room));
-    const candidates = unread.filter((entry) => !waiting.has(entry));
-    // Polls that catch up or meet a slow provider take longer. The page alone may then be too short.
-    wideLists = wide && (!upToDate || waiting.size > 0 || spares!.recovering()) ? wideLists - 1 : 0;
+    const candidates = [...stage.values()].sort((a, b) => a.slot - b.slot);
     const newlyExpired: RpcHistoryGap[] = [];
     const transactions: RpcFetchBatch = [];
     let batchSampled = sampled;
@@ -702,6 +729,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     signal?.throwIfAborted();
     for (const transaction of transactions) {
       stage.delete(transaction.signature);
+      older.delete(transaction.signature);
       seen.add(transaction.signature);
       order.push(transaction.signature);
     }
@@ -721,8 +749,11 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
      * duplicate deliveries. A failed or cancelled poll does not poison the queue.
      * A queued abort is checked before any provider work starts. */
     fetchBatch(signal?: AbortSignal): Promise<RpcFetchBatch> {
-      const batch = inFlight.then(() => poll(signal));
-      inFlight = batch.then(() => undefined, () => undefined);
+      const batch = inFlight.then(() => {
+        takeOlder();
+        return poll(signal);
+      });
+      inFlight = batch.then(() => { void lookBack(signal); }, () => undefined);
       return batch;
     },
   };

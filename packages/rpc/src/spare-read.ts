@@ -9,8 +9,8 @@
  * brings an incomplete answer never replaces the answer of the read itself.
  *
  * A provider that turns slow from one read to the next gets a spare or two before that shows. That can
- * cost it time, and a spare list is newer than the one it replaces. So the caller has to look further
- * back after a spare: `sent` and `recovering` tell it when.
+ * cost it time, and a spare list is newer than the one it replaces. So the caller can miss rows and has
+ * to look back once the provider is fast again: `sent` and `recovering` tell it when.
  */
 
 /** Below this many bytes per quiet period a body is not moving. */
@@ -33,7 +33,7 @@ export interface SpareReads {
   extra(): number;
   /** How many spares were sent so far. */
   sent(): number;
-  /** A spare was sent, and the provider has not been fast ten times in a row since. */
+  /** The provider was not fast in its last ten answers, or a spare was sent since. */
   recovering(): boolean;
 }
 
@@ -44,15 +44,15 @@ interface Copy { heardAt: number; longestQuietMs: number; stop(): void }
 export function createSpareReads(quietMs: number): SpareReads {
   let fastAnswers = 0;
   let sent = 0;
-  /** Fast answers still missing since the last spare. */
-  let untilRecovered = 0;
+  /** The same count, but a spare starts it again as well. */
+  let fastSinceSpare = 0;
   let spareInUse = false;
   let closedUntil = 0;
   const waiting = new Set<() => void>();
   /** One slow or failed answer is enough to doubt the provider. */
   const judge = (fast: boolean) => {
     fastAnswers = fast ? fastAnswers + 1 : 0;
-    if (untilRecovered > 0) untilRecovered = fast ? untilRecovered - 1 : FAST_ANSWERS;
+    fastSinceSpare = fast ? fastSinceSpare + 1 : 0;
   };
 
   const read = <T>(signal: AbortSignal | undefined, send: SendRead<T>, complete: (value: T) => boolean) =>
@@ -132,7 +132,7 @@ export function createSpareReads(quietMs: number): SpareReads {
         } else if (!spareInUse && fastAnswers >= FAST_ANSWERS) {
           spareInUse = true;
           sent += 1;
-          untilRecovered = FAST_ANSWERS;
+          fastSinceSpare = 0;
           spareSentAt = now;
           spare = start((value) => {
             if (complete(value)) return settle(() => resolve(value));
@@ -161,6 +161,6 @@ export function createSpareReads(quietMs: number): SpareReads {
     refused: () => judge(false),
     extra: () => spareInUse || performance.now() < closedUntil ? 1 : 0,
     sent: () => sent,
-    recovering: () => untilRecovered > 0,
+    recovering: () => fastSinceSpare < FAST_ANSWERS,
   };
 }

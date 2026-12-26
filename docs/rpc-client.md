@@ -96,17 +96,20 @@ but moving download gets no spare.
   wins only if it is not shorter or older than the last list used. Otherwise the read itself decides:
   it still fails, retries and leaves gap evidence as without the option.
 - A silent spare is replaced, each time after a longer wait.
-- After a spare, lists ask for 1,000 rows and use those back to the last list that had no spare. That
-  stops once such a list is up to date, no row waits and the provider was fast ten times again, or
-  after 100 lists. A poll reads its normal page as before, plus at most `limit` of the other ("late")
-  rows; while the provider is slow only as many as fill the page. Rows that wait are counted in
-  `status().unresolved`. They are not reported as `historyGaps`, because nobody has tried to read
-  them. If the queue is full, late rows leave it first and are reported as `fetch-expired`.
+- A spare makes its poll late, and a spare list is newer than the one it replaces, so rows can be
+  missed. Every poll keeps its normal list. Once the provider was fast ten times in a row again, one
+  extra list asks for 1,000 rows, back to the last list before the spare. No poll waits for it, and it
+  is not repeated. While the provider is fast, each poll then reads at most five of the rows it found,
+  beside its own page. Rows that wait are counted in `status().unresolved`. They are not
+  `historyGaps`, because nobody has tried to read them.
+- If the extra list fails, takes longer than `spareAfterMs` or does not reach back far enough, rows can
+  stay missing, as without the option. The next batch then carries one loss row in `historyGaps`,
+  `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing.
 
 The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
 five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
-provider that suddenly turns very slow, handles few requests at a time and works on after a request is
-closed also has to work off the spare. Trades then arrive later than without the option.
+provider that suddenly turns very slow, handles one request at a time and works on after a request is
+closed also has to work off the spare. Trades then arrive up to one read later than without the option.
 
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely
