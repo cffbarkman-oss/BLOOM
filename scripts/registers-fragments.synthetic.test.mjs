@@ -21,7 +21,7 @@ const SCRIPTS = join(SOURCE, "scripts");
 const INPUTS = ["README.md", "docs/claims.json", "docs/audit/protected-regions.json", "docs/frontier-todos.md",
   "docs/package-index.md", "docs/e2e-golden.json", "docs/research/bark-map.md", "docs/architecture.md",
   "docs/state-of-the-project.md", "docs/surfaces.json", "docs/registers.d/README.md"];
-// The packages the cases edit, plus integration, whose system tests the counts gate counts. Every generator call reads
+// The packages the cases edit, plus integration, whose system tests the counts gate counts. apps/web and its fragment stay in, so application-path validation is exercised. Every generator call reads
 // all the packages it is given, so the other 60-odd made this the slowest test file; the index gate renders them all.
 const PACKAGES = ["alerts", "api", "integration", "solana"];
 let root;
@@ -111,7 +111,8 @@ function restore() {
 before(() => {
   root = mkdtempSync(join(tmpdir(), "registers-fragments-"));
   const listed = spawnSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
-    ...PACKAGES.flatMap(name => ["packages/" + name, "docs/registers.d/" + name + ".json"])],
+    ...PACKAGES.flatMap(name => ["packages/" + name, "docs/registers.d/" + name + ".json"]),
+    "apps/web", "docs/registers.d/web.json"],
     { cwd: SOURCE, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout.split("\0").filter(Boolean);
   for (const path of [...new Set([...listed, ...INPUTS])]) {
     if (!existsSync(join(SOURCE, path))) continue;

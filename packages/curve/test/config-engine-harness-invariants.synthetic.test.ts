@@ -79,6 +79,25 @@ function expectPending(method: keyof StubCurveEngine, call: () => unknown): void
   });
 }
 
+test("alternating trades and price probes leave the stub position unchanged", () => {
+  // F1 has no successful transition or numerical price yet.
+  const engine = new StubCurveEngine();
+  const { params } = structuredClone(fixture);
+  const backed = { ...fixture.opening, tokensSold: 1n, actualQuoteReserve: 1n };
+  const state = { ...backed };
+  for (const amountIn of [1n, 0n, -1n, 1n << 128n, 1n]) {
+    const buy = Object.freeze({ side: "buy", amountIn, rounding: "floor" } as const);
+    const sell = Object.freeze({ side: "sell", amountIn, rounding: "floor" } as const);
+    expectPending("quoteBuy", () => engine.quoteBuy(params, state, buy));
+    assert.deepEqual(state, backed);
+    assert.deepEqual(params, fixture.params);
+    expectPending("priceAt", () => engine.priceAt(params, state.tokensSold));
+    expectPending("quoteSell", () => engine.quoteSell(params, state, sell));
+    assert.deepEqual(state, backed);
+    assert.deepEqual(params, fixture.params);
+  }
+});
+
 test("the harness propagates pending solve before sampling any price", () => {
   const engine = new StubCurveEngine();
   expectPending("solve", () => runCurveProperties(engine, fixture.params, seed));
