@@ -190,3 +190,81 @@ test("SYNTHETIC interleaved positions: each one matches the original algorithm",
     assert.deepEqual({ baseHeld, costBasis, releasedCost, realizedPnl, averageCost }, original(mints[index]!));
   });
 });
+
+/** Every history of up to `length` fills over these amounts, stopping each one at its first oversell. */
+function* everyHistory(length: number, bases: readonly bigint[], quotes: readonly bigint[]): Generator<ReportingFill[]> {
+  const open: { fills: ReportingFill[]; held: bigint }[] = [{ fills: [], held: 0n }];
+  for (let row = open.pop(); row !== undefined; row = open.pop()) {
+    for (const side of ["buy", "sell"] as const) for (const baseSize of bases) for (const quoteSize of quotes) {
+      const sequence = row.fills.length;
+      const fills = [...row.fills, {
+        synthetic: true, wallet: "synthetic-wallet", mint: "synthetic-base", quoteMint: "synthetic-quote", quoteDecimals: 6,
+        id: `synthetic-${sequence}`, sequence, side, baseSize, quoteSize, at: sequence,
+      }];
+      yield fills;
+      const held = side === "buy" ? row.held + baseSize : row.held - baseSize;
+      if (held >= 0n && fills.length < length) open.push({ fills, held });
+    }
+  }
+}
+
+test("SYNTHETIC exhaustive: every short history equals the original algorithm fraction for fraction", () => {
+  const show = (value: Rational | null) => value === null ? "null" : `${value.numerator}/${value.denominator}`;
+  let observed = 0;
+  let refused = 0;
+  for (const [length, bases, quotes] of [[4, [1n, 2n, 3n], [0n, 1n, 2n]], [5, [1n, 2n, 3n], [0n, 1n]], [4, [2n, 4n, 6n], [1n, 6n]]] as const) {
+    for (const fills of everyHistory(length, bases, quotes)) {
+      const expected = original(fills);
+      const result = weightedAverageCost(fills);
+      const label = () => fills.map(fill => `${fill.side} ${fill.baseSize} for ${fill.quoteSize}`).join(", ");
+      if (result.status === "unavailable") {
+        refused += 1;
+        if (expected !== null || result.reason !== "incomplete-fill-history") assert.fail(label());
+        continue;
+      }
+      observed += 1;
+      const actual = result.value[0]!;
+      if (expected === null || actual.baseHeld !== expected.baseHeld ||
+          (["costBasis", "releasedCost", "realizedPnl", "averageCost"] as const)
+            .some(field => show(actual[field]) !== show(expected[field]))) assert.fail(label());
+    }
+  }
+  assert.deepEqual([observed, refused], [118_109, 13_759]);
+});
+
+test("SYNTHETIC long open histories: exact by remainder check (original too slow)", () => {
+  // The original per-fill steps, kept as whole numbers modulo a prime over one common denominator:
+  // released cost is added up sale by sale, so this shares no shortcut with the source.
+  const primes = [2n ** 127n - 1n, 2n ** 521n - 1n];
+  for (const name of ["never flat", "coprime primes", "huge u64"]) {
+    const fills = synthetic(random(99), 1500, { ...shapes.find(row => row.name === name)!, flat: 0 }, "synthetic-base");
+    const result = weightedAverageCost(fills);
+    if (result.status !== "observed") return assert.fail(name);
+    const { baseHeld, costBasis, releasedCost, realizedPnl, averageCost } = result.value[0]!;
+    assert.ok(costBasis.denominator > 2n ** 1000n, name);
+    for (const prime of primes) {
+      let held = 0n, cost = 0n, released = 0n, pnl = 0n, whole = 1n;
+      for (const { side, baseSize, quoteSize } of fills) {
+        if (side === "buy") {
+          held += baseSize;
+          cost = (cost + quoteSize * whole) % prime;
+          continue;
+        }
+        released = (released * held + cost * baseSize) % prime;
+        pnl = (pnl * held + quoteSize * whole * held - cost * baseSize) % prime;
+        cost = cost * (held - baseSize) % prime;
+        whole = whole * held % prime;
+        held -= baseSize;
+      }
+      assert.notEqual(whole, 0n);
+      assert.equal(baseHeld, held);
+      for (const [value, expected, scale] of [[costBasis, cost, 1n], [releasedCost, released, 1n], [realizedPnl, pnl, 1n], [averageCost!, cost, held]] as const) {
+        assert.equal((value.numerator * whole * scale - expected * value.denominator) % prime, 0n, name);
+      }
+    }
+    for (const value of [costBasis, releasedCost, realizedPnl, averageCost!]) {
+      assert.ok(value.denominator > 0n);
+      assert.equal(gcd(value.numerator, value.denominator), 1n, `${name}: not in lowest terms`);
+    }
+  }
+});
