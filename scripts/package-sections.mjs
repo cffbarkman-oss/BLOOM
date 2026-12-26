@@ -77,8 +77,20 @@ function localModule(file, specifier) {
 
 // Extract syntax rather than loading runtime code or relying on stale compiled declarations.
 // Named re-exports preserve the exported alias; wildcard re-exports link to their source.
+// The file is read every time; a parse is reused only for the same package file with the same bytes.
+const parsed = new Map();
 function readExports(root, dir, file) {
-  const source = ts.createSourceFile(file, readFileSync(join(root, dir, file), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const text = readFileSync(join(root, dir, file), "utf8");
+  const key = `${dir}/${file}`;
+  const cached = parsed.get(key);
+  if (cached?.text === text) return cached.result;
+  const result = parseExports(text, dir, file);
+  parsed.set(key, { text, result });
+  return result;
+}
+
+function parseExports(text, dir, file) {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   if (source.parseDiagnostics.length) throw new Error(`cannot parse ${dir}/${file}`);
   const names = new Set();
   const reexports = [];
