@@ -11,7 +11,22 @@ const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: r
 // Every call below that reads or writes the scratch index still uses the source
 // Git directory, so its configuration must not reach back into it: no hook
 // (post-index-change, fsmonitor) runs, and no shared index file is written there.
-const isolated = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.splitIndex=false"];
+const isolation = [["core.hooksPath", "/dev/null"], ["core.fsmonitor", "false"], ["core.splitIndex", "false"]] as const;
+const isolated = isolation.flatMap(([key, value]) => ["-c", key + "=" + value]);
+
+// The preflight starts Git itself, so it gets the same overrides through its
+// environment, where they outrank the repository's own configuration like -c.
+function preflight(cwd: string, gitDirectory: string, index: string, config: readonly (readonly [string, string])[] = isolation) {
+  return spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
+    cwd,
+    env: {
+      PATH: process.env.PATH, GIT_DIR: gitDirectory, GIT_WORK_TREE: cwd, GIT_INDEX_FILE: index,
+      GIT_CONFIG_COUNT: String(config.length),
+      ...Object.fromEntries(config.flatMap(([key, value], n) => [["GIT_CONFIG_KEY_" + n, key], ["GIT_CONFIG_VALUE_" + n, value]])),
+    },
+    encoding: "utf8",
+  });
+}
 
 // Exercise the actual existing offline harnesses for lane-A persistence and
 // capture. The scripts they import use synthetic transports or offline inputs.
@@ -83,12 +98,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
   });
 
   it("preflight reports clean and dirty copies without changing either", () => {
-    const preflight = () => spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
-      cwd: checkout,
-      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout, GIT_INDEX_FILE: index },
-      encoding: "utf8",
-    });
-    const clean = preflight();
+    const clean = preflight(checkout, gitDir, index);
     assert.ifError(clean.error);
     assert.equal(clean.status, 0, clean.stderr);
     assert.deepEqual(JSON.parse(clean.stdout), { clean: true, entries: [] });
@@ -96,7 +106,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     try {
       const content = '{"synthetic":true}\n';
       writeFileSync(probe, content);
-      const dirty = preflight();
+      const dirty = preflight(checkout, gitDir, index);
       assert.ifError(dirty.error);
       assert.equal(dirty.status, 1, dirty.stderr);
       assert.deepEqual(JSON.parse(dirty.stdout), {
@@ -109,6 +119,33 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       rmSync(probe, { force: true });
     }
     assert.equal(status(), "");
+  });
+
+  it("preflight never runs a filesystem monitor configured in the repository", () => {
+    // A throwaway repository, so the source repository's configuration is not touched.
+    const repository = join(scratch!, "monitored");
+    const metadata = join(repository, ".git");
+    const recorded = join(scratch!, "monitor-calls");
+    const monitor = join(scratch!, "monitor.sh");
+    writeFileSync(monitor, "#!/bin/sh\necho call >> '" + recorded + "'\nexit 1\n", { mode: 0o755 });
+    const git = (...args: string[]) => execFileSync("git", [...isolated, ...args], {
+      cwd: repository, env: { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
+    });
+    mkdirSync(repository);
+    git("init", "-q");
+    writeFileSync(join(repository, "tracked.synthetic.txt"), "synthetic\n");
+    git("add", ".");
+    git("-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "-q", "-m", "synthetic");
+    git("config", "core.fsmonitor", monitor);
+    const run = (config?: typeof isolation | readonly []) => preflight(repository, metadata, join(metadata, "index"), config);
+
+    assert.equal(run().status, 0);
+    writeFileSync(join(repository, "hygiene-probe.synthetic.json"), "{}\n");
+    assert.equal(run().status, 1);
+    assert.equal(existsSync(recorded), false, "preflight ran the configured filesystem monitor");
+    // Control: without the overrides the same call does reach the monitor.
+    run([]);
+    assert.equal(existsSync(recorded), true, "the recording monitor is not reachable, so this test proves nothing");
   });
 
   for (const [mode, packageName, files] of modes) {

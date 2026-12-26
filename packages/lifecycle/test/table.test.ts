@@ -6,7 +6,7 @@ import {
   TRANSITION_TABLE, evaluateTransitionGuard, NotImplementedError, reconcile,
 } from "../src/index.js";
 import type {
-  LifecycleEvent, LifecycleState, LifecycleTransition,
+  LifecycleEvent, LifecycleState, LifecycleTransition, ReconciliationInput,
 } from "../src/index.js";
 import { SYNTHETIC_AMOUNT, SYNTHETIC_EVIDENCE, syntheticEvent } from "./fixtures/event.synthetic.js";
 
@@ -120,6 +120,34 @@ test("reconcile is unimplemented even for supplied equal-looking amounts", () =>
     assert.equal(error.question, "Q01");
     return true;
   });
+});
+
+test("reconcile stays fail-closed for every pair of missing and supplied amount evidence cases", () => {
+  const cases: readonly ReconciliationInput["expected"][] = [
+    { status: "unknown" },
+    { status: "unavailable", reason: "synthetic amount unavailable" },
+    { status: "observed", value: { ...SYNTHETIC_AMOUNT, units: 0n }, evidence: SYNTHETIC_EVIDENCE },
+    { status: "observed", value: { ...SYNTHETIC_AMOUNT, units: -1n }, evidence: SYNTHETIC_EVIDENCE },
+    { status: "observed", value: SYNTHETIC_AMOUNT, evidence: SYNTHETIC_EVIDENCE },
+    {
+      status: "observed",
+      value: {
+        asset: { kind: "chainAsset", chain: "simulation", assetId: "synthetic-other-asset", decimals: 6 },
+        units: SYNTHETIC_AMOUNT.units,
+      },
+      evidence: SYNTHETIC_EVIDENCE,
+    },
+  ];
+  for (const expected of cases) {
+    for (const observed of cases) {
+      const input: ReconciliationInput = {
+        launchId: "synthetic-launch", stepId: "synthetic-step", expected, observed,
+      };
+      const before = structuredClone(input);
+      assert.throws(() => reconcile(input), { name: "NotImplementedError", message: "TODO(frontier: F4)" });
+      assert.deepEqual(input, before);
+    }
+  }
 });
 
 // CLAUDE-money-ledger-011: three of the four lifecycle rules are not empty todo tests here. This
