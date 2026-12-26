@@ -208,6 +208,9 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
     return structuredClone(record);
   }
 
+  /** Number of ids, straight from the stored records. */
+  get size(): number { return this.versions.size; }
+
   protected persist(_record: VersionedRecord<T>): void {}
 
   protected replay(record: VersionedRecord<T>): void {
