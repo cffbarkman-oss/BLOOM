@@ -1,7 +1,7 @@
 // Synthetic, offline matrix for negotiateLocale choices and the withLocale context.
 // Malformed entries, control characters, size caps and the full lists of refused
 // arguments are covered in locale-hardening and accept-language-work. This file covers
-// how valid parts combine, and what nested failures restore.
+// how valid parts combine, and what nested failures restore on the way out.
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { test } from "node:test";
