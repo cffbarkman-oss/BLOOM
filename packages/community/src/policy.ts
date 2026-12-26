@@ -90,12 +90,27 @@ export interface ContentPolicy {
   decide(post: CommunityPost): ContentDecision;
 }
 
+// A combining mark (an accent), or a half-width kana mark that unfolds to one. Marks that
+// visibleText removes do not count: the text around them joins up again.
+const MARK = /(?:(?!\p{Default_Ignorable_Code_Point})[\p{M}\uff9e\uff9f])/u.source;
+const MARKS_ONLY = new RegExp(`^.?${MARK}{31,}.?$`, "su");
+const LONG_MARKS = new RegExp(`(?<!${MARK})(${MARK}{32})${MARK}+`, "gu");
+/** Keeps the first 32 marks of a long run, for the link check only: normalize() sorts a run in
+ * quadratic time. The decision stays the same, whichever runs are cut: a letter takes in at most
+ * three marks, and any mark left over only ends a word for the expressions below. Looking at half
+ * of the text finds each run of 191 or more; shorter runs are cheap to sort. */
+function cutLongMarks(text: string): string {
+  for (let end = 64; end <= text.length; end += 128) {
+    if (MARKS_ONLY.test(text.slice(end - 64, end))) return text.replace(LONG_MARKS, "$1");
+  }
+  return text;
+}
 /** What a reader sees: every node's text joined in order, as a renderer shows it,
  * with characters that draw nothing removed and compatibility forms folded. A
  * link split across emphasis markers, or broken by a zero-width character or a
  * soft hyphen, is whole again here. */
 function visibleText(content: readonly MarkupNode[]): string {
-  return content.map(node => node.text).join("").normalize("NFKC")
+  return cutLongMarks(content.map(node => node.text).join("")).normalize("NFKC")
     .replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}]/gu, "")
     // Browsers accept these as the dot in a host name.
     .replace(/[\u3002\uff0e\uff61]/g, ".");

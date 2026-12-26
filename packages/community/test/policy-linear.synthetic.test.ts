@@ -94,6 +94,70 @@ test("synthetic: length boundaries and long near misses are decided as before", 
   for (const unit of ["a", "a.", "é", "1.", "a-"]) for (const after of ["", ".co", "://", "1.a"]) same(unit.repeat(3000) + after);
 });
 
+// What reaches normalize() decides what sorting the marks can cost.
+test("synthetic: normalization never sees a long run of marks, and other text reaches it unchanged", () => {
+  const native = String.prototype.normalize, mark = /(?:(?!\p{Default_Ignorable_Code_Point})[\p{M}\uff9e\uff9f]){33}/u;
+  const seen = (text: string): string => {
+    let input: string | undefined;
+    String.prototype.normalize = function (this: string, form?: string) { input = String(this); return native.call(this, form); };
+    try { assert.equal(conservativeContentDecision(nodes(text)).decision, "allow"); } finally { String.prototype.normalize = native; }
+    return input!;
+  };
+  for (const run of ["\u0344".repeat(7999) + "\u0327".repeat(8000), "\u0301\u0334".repeat(8000), "\uff9e\u0334".repeat(8000), "\u{1d165}\u0334".repeat(5000)]) {
+    assert.ok(mark.test("a" + run));
+    const input = seen("a" + run + "b");
+    assert.ok(!mark.test(input) && input.startsWith("a" + run.slice(0, 32)) && input.endsWith("b"));
+    // The shortest promised run is found wherever it starts.
+    for (let at = 0; at < 129; at++) assert.ok(!mark.test(seen(" ".repeat(at) + [...run].slice(0, 191).join("") + "b")), "start " + at);
+  }
+  const kept = "e" + "\u0301\u0327".repeat(16) + " x" + "\ufe0f".repeat(100) + "\u0301" + "\u200d".repeat(100);
+  assert.equal(seen(kept), kept);
+});
+
+test("synthetic: long runs of marks around link parts are decided as before", () => {
+  const next = random(20261227), pick = <T>(from: readonly T[]) => from[Math.floor(next() * from.length)]!;
+  const parts = ["a", "w", "ww", "www", ".", "a.co", "http", "://", ":", "/", "1", "1.2.3.4", "-", "é", "ǟ", "ß", "か", "ｶ", "\u1100", "\u1161", "\u11a8", "가",
+    "\u09c7", "\u{16d63}", "\u{16d67}", "=", "¨", " ", "\u2167", "\u034f", "\ufe0f", "\u200d", "\u00ad", "\ud800"];
+  const marks = ["\u0301", "\u0300", "\u0327", "\u0334", "\u0344", "\u0345", "\u0338", "\u0308", "\u3099", "\uff9e", "\uff9f", "\u09be", "\u09c7", "\u0dcf", "\u20dd", "\u{1d165}", "\u05b0", "\u0f71"];
+  let held = 0;
+  const run = () => {
+    if (next() < 0.2) return pick(["\ufe0f", "\u034f"]).repeat(pick([31, 32, 40, 90, 191])) + pick(["", "\u0301"]); // removed signs, then maybe a mark
+    const some = [pick(marks), pick(marks), pick(marks)];
+    return Array.from({ length: pick([1, 3, 31, 32, 33, 34, 40, 63, 64, 90, 191, 250]) }, () => pick(some)).join("");
+  };
+  for (let i = 0; i < 20_000; i++) {
+    const text = Array.from({ length: 2 + Math.floor(next() * 7) }, () => next() < 0.3 ? run() : pick(parts)).join("");
+    if (sameNodes(nodes(text), false) === "hold") held++;
+  }
+  assert.ok(held > 500, "both answers are covered: " + held);
+});
+
+test("the Unicode facts the mark cap rests on hold for every code point of this engine", () => {
+  const mark = /^(?!\p{Default_Ignorable_Code_Point})[\p{M}\uff9e\uff9f]$/u, removed = /^[\p{Default_Ignorable_Code_Point}\p{Cf}]$/u;
+  const marks = (text: string) => [...text].every(char => mark.test(char) && !removed.test(char));
+  const kind = (char: string) => /\p{L}/u.test(char) ? "letter" : /\p{N}/u.test(char) ? "number" : "other";
+  // A character is sorted by normalize() when it changes places with a neighbour of another class.
+  const sorted = (char: string) => ("\u0345" + char).normalize("NFD") !== "\u0345" + char.normalize("NFD") ||
+    (char + "\u0334").normalize("NFD") !== char.normalize("NFD") + "\u0334";
+  let composed = 0, sortable = 0;
+  for (let code = 0; code <= 0x10ffff; code++) {
+    if (code >= 0xd800 && code < 0xe000) continue;
+    const char = String.fromCodePoint(code), name = code.toString(16), first = String.fromCodePoint(char.normalize("NFKD").codePointAt(0)!);
+    if (mark.test(char)) assert.ok(marks(char.normalize("NFKD")) && marks(char.normalize("NFKC")), name + ": a mark stays a mark");
+    else assert.ok(!sorted(first), name + ": sorting never crosses the end of a run");
+    if (sorted(char)) sortable++;
+    const pieces = [...char.normalize("NFD")];
+    if (pieces.length < 2 || char.normalize("NFC") !== char) continue;
+    composed++;
+    assert.ok(pieces.length <= 4, name + ": a character takes in at most three marks");
+    assert.equal(kind(char), kind(pieces[0]!), name + ": taking in a mark keeps the kind");
+    assert.ok(!/[-0-9+.:/]/.test(pieces[0]!) && !removed.test(pieces[0]!) && !removed.test(char), name + ": link signs take in no mark");
+    assert.equal(marks(char), marks(pieces[0]!), name);
+    if (marks(pieces[0]!)) assert.ok(marks(pieces.join("")), name + ": a mark takes in only marks");
+  }
+  assert.ok(composed > 10_000 && sortable > 900);
+});
+
 /** Steps a plain backtracking matcher takes to search `text`, so that cost is counted, not timed.
  * It reads only the syntax these expressions use and refuses anything else. */
 function steps(pattern: RegExp, text: string): number {
