@@ -10,11 +10,15 @@ const PAGE = 10;
 
 const reply = (text: string, status = 200) => ({ ok: status === 200, status, text: async () => text });
 
+interface Row { signature: string; slot: number; blockTime: number; err: unknown }
+
 /** A made-up address, one row per slot, whose provider shows no more than its newest page. */
-function setup(t: TestContext) {
+function setup(t: TestContext, options: { limit?: number; remember?: number } = {}) {
   let clock = 0;
   t.mock.method(performance, "now", () => clock);
-  const rows: Array<{ signature: string; slot: number; blockTime: number; err: unknown }> = [];
+  const rows: Row[] = [];
+  let list = (newest: Row[]) => newest;
+  let asked = 0;
   let calls: string[] = [];
   let refused = 0;
   const fetchImpl: FetchLike = async (_url, init) => {
@@ -25,16 +29,22 @@ function setup(t: TestContext) {
       refused -= 1;
       return reply("no", 503);
     }
-    const row = rows.find((entry) => entry.signature === params[0]);
+    const row = rows[Number(String(params[0]).slice(1))];
+    if (method === "getSignaturesForAddress") asked = params[1].limit as number;
     return reply(JSON.stringify({ jsonrpc: "2.0", id: 1, result: method === "getSignaturesForAddress"
-      ? rows.slice(-(params[1].limit as number)).reverse()
+      ? list(rows.slice(-asked).reverse())
       : method === "getTransaction"
         ? { ...row, transaction: { message: { accountKeys: ["A"] } }, meta: { err: row!.err, logMessages: ["log"] } }
         : { signatures: ["vote", "s" + (Number(params[0]) - 1_000)] } }));
   };
-  const fetcher = createRpcFetcher({ url, address: "ADDR", fetchImpl, limit: PAGE, versionSampleEvery: 10 });
+  const start = () => createRpcFetcher({ url, address: "ADDR", fetchImpl, limit: PAGE, versionSampleEvery: 10, ...options });
+  let fetcher = start();
   return {
-    rows, fetcher,
+    rows,
+    asked: () => asked,
+    restart() { fetcher = start(); },
+    /** Change what the provider answers, from now on. */
+    answer(next: (newest: Row[]) => Row[]) { list = next; },
     refuseReads(count: number) { refused = count; },
     grow(count: number, err: (at: number) => unknown = () => null) {
       for (let at = 0; at < count; at += 1) {
@@ -75,6 +85,114 @@ test("a page that does not reach back to the last one leaves a gap", async (t) =
   assert.deepEqual(next.loss, []);
   const delivered = [...batch, ...next.batch].map((row) => row.signature);
   assert.deepEqual(rows.slice(-PAGE).filter((row) => !delivered.includes(row.signature)), [], "the page itself arrives");
+});
+
+for (const reverted of [false, true]) {
+  for (const count of [1, 9, 10, 11, 12, 25]) {
+    test(count + " new rows" + (reverted ? ", some reverted" : "") + ": a gap only if one was not read", async (t) => {
+      const { rows, grow, poll, asked } = setup(t);
+      grow(30);
+      await poll();
+      assert.equal(asked(), PAGE, "the first page has nothing to be compared with");
+      const read = new Set<string>();
+      for (let round = 0; round < 4; round += 1) {
+        grow(count, (at) => (reverted && at % 3 === 0 ? "reverted" : null));
+        const { batch, loss, calls } = await poll();
+        for (const row of batch) read.add(row.signature);
+        const missed = rows.slice(-count).filter((row) => !read.has(row.signature));
+        assert.equal(missed.length, Math.max(0, count - PAGE));
+        assert.equal(loss.length > 0, missed.length > 0, "round " + round);
+        assert.equal(asked(), PAGE + 1);
+        assert.equal(calls.filter((call) => call.startsWith("getSignatures")).length, 1);
+        assert.deepEqual((await poll()).batch.length, 0, "the extra row is not read later either");
+      }
+    });
+  }
+}
+
+test("what is not a loss leaves no gap", async (t) => {
+  const { rows, grow, poll, answer, restart } = setup(t);
+  grow(30);
+  await poll();
+  const loss = async () => {
+    const result = await poll();
+    answer((newest) => newest);
+    return result.loss;
+  };
+  grow(3);
+  answer((newest) => [newest[1]!, newest[0]!, ...newest.slice(2), newest[4]!]);
+  assert.deepEqual(await loss(), [], "swapped and repeated rows");
+  grow(PAGE);
+  answer((newest) => [...newest.slice(0, 8), newest[10]!, newest[8]!, newest[9]!]);
+  assert.deepEqual(await loss(), [], "the known row is not the last");
+  answer(() => []);
+  assert.deepEqual(await loss(), [], "an empty answer");
+  answer(() => rows.slice(0, PAGE + 1).reverse());
+  assert.deepEqual(await loss(), [], "a node that is far behind");
+  grow(PAGE);
+  assert.deepEqual(await loss(), [], "and then one that is not");
+  restart();
+  grow(60);
+  assert.deepEqual(await loss(), [], "a new process does not know what came before it");
+  grow(PAGE);
+  assert.deepEqual(await loss(), []);
+});
+
+test("a new address is shown whole until the listing is full", async (t) => {
+  for (const [count, lost] of [[PAGE, false], [PAGE + 1, true]] as const) {
+    const { grow, poll } = setup(t);
+    await poll();
+    grow(count);
+    assert.equal((await poll()).loss.length > 0, lost, count + " rows");
+  }
+});
+
+test("a short page without a known row leaves a gap", async (t) => {
+  const { grow, poll, answer } = setup(t);
+  grow(30);
+  await poll();
+  grow(30);
+  answer((newest) => newest.slice(0, PAGE - 1));
+  assert.ok((await poll()).loss.length > 0);
+});
+
+test("a fetcher that remembers nothing still knows its last page", async (t) => {
+  const { grow, poll } = setup(t, { remember: 0 });
+  grow(30);
+  for (let round = 0; round < 4; round += 1) assert.deepEqual((await poll()).loss, []);
+  grow(PAGE + 1);
+  assert.ok((await poll()).loss.length > 0);
+});
+
+test("the largest page has no room for one row more, so a full one without a known row leaves a gap", async (t) => {
+  const { grow, poll, asked } = setup(t, { limit: 1_000 });
+  grow(1_000, () => "reverted");
+  await poll();
+  grow(999, () => "reverted");
+  assert.deepEqual((await poll()).loss, []);
+  assert.equal(asked(), 1_000);
+  grow(1_000, () => "reverted");
+  assert.ok((await poll()).loss.length > 0);
+});
+
+test("over 10,000 polls at 0.5 trades per second every gap is a real loss, and no loss is without one", async (t) => {
+  let state = 7;
+  const random = () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+  const { grow, poll } = setup(t);
+  grow(30);
+  await poll();
+  const seen = { full: 0, lost: 0 };
+  for (let round = 0; round < 10_000; round += 1) {
+    // Random arrivals: 2 per poll of 4 seconds, and now and then a burst.
+    let count = random() < 0.01 ? Math.floor(random() * 25) : 0;
+    for (let left = Math.exp(-2), at = random(); at > left; at *= random()) count += 1;
+    grow(count, () => (random() < 0.9 ? "reverted" : null));
+    const { loss } = await poll();
+    assert.equal(loss.length > 0, count > PAGE, count + " new rows in round " + round);
+    if (count === PAGE) seen.full += 1;
+    if (count > PAGE) seen.lost += 1;
+  }
+  assert.ok(seen.full >= 5 && seen.lost >= 40, JSON.stringify(seen));
 });
 
 test("the gap is not lost when the poll fails, and the null slot comes once", async (t) => {
@@ -162,6 +280,18 @@ test("requests start at once until a burst meets a 429, then one per 130 ms, the
   sent = 0;
   burst();
   assert.equal(sent, 20);
+  status = 429;
+  await paced(url, init);
+  for (let count = 0; count < 1_300; count += 1) {
+    if (count % 3 !== 0) void paced(url, init);
+    // A real timer is not exact either: some groups of 8 start within 900 ms.
+    await pass(90);
+  }
+  status = 200;
+  await pass(5_000);
+  sent = 0;
+  burst();
+  assert.equal(sent, 20, "a refusal of spaced requests does not make the spacing last longer");
 });
 
 test("a pause doubles while the trouble returns, up to an hour, and starts small again after a quiet spell", (t) => {

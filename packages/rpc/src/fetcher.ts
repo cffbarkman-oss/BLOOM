@@ -451,8 +451,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   let expiredCount = 0;
   let rejectedTransactionPoll = false;
   const pageSize = Math.min(1_000, Math.max(1, options.limit ?? 25));
-  /** The page of the last poll. The next one must reach back to it, or rows in between were not seen. */
-  let lastPage: SignatureInfo[] | undefined;
+  /** What the last poll was shown. The next listing must reach back to it, or rows in between were not. */
+  let lastListing: SignatureInfo[] | undefined;
   let lossRows = 0;
 
   const status = (): RpcFetcherStatus => {
@@ -490,7 +490,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
    */
   const lossEvidence = (page: SignatureInfo[]): RpcLossGap[] => {
     if (lossRows >= MAX_LOSS_ROWS) return [];
-    const slots = new Set([...lastPage!.slice(0, 1), page.at(-1)!].map((entry) => entry.slot));
+    const slots = new Set([...lastListing!.slice(0, 1), page.at(-1)!].map((entry) => entry.slot));
     const rows: RpcLossGap[] = [...slots].map((slot) => ({ slot, reason: "fetch-expired" }));
     if (lossRows === 0) rows.unshift({ slot: null, reason: "fetch-expired" });
     lossRows += rows.length;
@@ -498,14 +498,18 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   };
 
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
-    const signatures = await getSignaturesForAddress({
+    // After the first poll, ask for one row more. It is not read: it shows whether a page of only new
+    // rows starts right after the last one.
+    const asked = lastListing === undefined ? options.limit ?? 25 : Math.min(1_000, pageSize + 1);
+    const listing = await getSignaturesForAddress({
       url: options.url,
       address: options.address,
-      limit: options.limit ?? 25,
+      limit: asked,
       fetchImpl: options.fetchImpl,
       debug: options.debug,
       signal,
     });
+    const signatures = listing.length === pageSize + 1 && asked === listing.length ? listing.slice(0, pageSize) : listing;
 
     const stage = new Map(pending);
     for (const entry of [...signatures].reverse()) {
@@ -517,13 +521,18 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     for (const entry of stage.values()) if (isReverted(entry)) inHand.set(entry.signature, revertedTransaction(entry));
     const rows = [...stage.values()].sort((a, b) => a.slot - b.slot);
     const candidates = rows.filter((entry) => !inHand.has(entry.signature));
-    const overrun = lastPage !== undefined && signatures.length >= pageSize && !signatures.some((entry) =>
-      seen.has(entry.signature) || expired.has(entry.signature) || pending.has(entry.signature));
+    const shown = new Set(lastListing?.map((entry) => entry.signature));
+    const reachesBack = listing.some(({ signature }) =>
+      shown.has(signature) || seen.has(signature) || expired.has(signature) || pending.has(signature));
+    // A node that is behind shows rows from before the last listing, and an empty answer shows nothing.
+    const newer = listing.length > 0 && listing[0]!.slot >= (lastListing?.[0]?.slot ?? 0);
+    // An address that had no rows is shown whole as long as the listing is not full.
+    const overrun = lastListing !== undefined && newer && !reachesBack && (lastListing.length > 0 || listing.length >= asked);
     /** Every row of this page is now delivered or pending, so the next poll starts from here. */
     const keepPage = (): RpcLossGap[] => {
       const lost = overrun ? lossEvidence(signatures) : [];
-      if (signatures.length > 0) lastPage = signatures;
-      lastPage ??= signatures;
+      if (newer) lastListing = listing;
+      lastListing ??= listing;
       return lost;
     };
     const newlyExpired: RpcHistoryGap[] = [];
