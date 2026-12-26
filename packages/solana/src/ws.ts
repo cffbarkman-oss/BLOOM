@@ -28,7 +28,7 @@ const SILENT_MS = 15_000, PROBE_AFTER_MS = 10_000;
  * An endpoint may dislike heartbeats: close on one, or answer a few and then
  * stop. A connection that ends within PROVEN_MS of its first heartbeat, for
  * whatever reason, may have ended because of it. After MAX_DOUBTS of those in a
- * row no more heartbeats are sent, so they cannot cause a reconnect loop.
+ * row no more heartbeats are sent, so they cannot cause a fast reconnect loop.
  */
 const PROVEN_MS = 600_000, MAX_DOUBTS = 3;
 
@@ -241,11 +241,13 @@ export class LogsSubscriber {
         wait(PROBE_AFTER_MS, probe);
       }
     };
-    // The handshake, and then the subscription, are owed an answer whatever the program does.
-    wait(SILENT_MS, silent);
+    // The handshake, and then the subscription, are owed an answer whatever the program does. Each
+    // failed attempt gives a slow endpoint more time, so that one needing over SILENT_MS still connects.
+    const answerMs = SILENT_MS * Math.min(Math.max(attempt, 1), 4);
+    wait(answerMs, silent);
 
     socket.onopen = () => {
-      wait(SILENT_MS, silent);
+      wait(answerMs, silent);
       this.subscribe();
     };
 

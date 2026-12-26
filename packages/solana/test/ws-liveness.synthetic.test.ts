@@ -160,13 +160,27 @@ test("silence before the acknowledgement reconnects, and the backoff grows", asy
   for (const change of [{ acknowledges: false }, { opens: false }]) {
     await t.test(JSON.stringify(change), (c) => {
       const s = start(c, change);
-      s.run(3 * LIMIT_MS + 4_000);
+      s.run(4 * LIMIT_MS + 4_000);   // 15 s, 15 s, then 30 s
       assert.deepEqual(s.attempts, [1, 2, 3]);
       assert.deepEqual(s.errors, [SILENT, SILENT, SILENT]);
       assert.equal(s.last().heartbeats, 0);
       Object.assign(s.endpoint, { opens: true, acknowledges: true });
-      s.run(LIMIT_MS + 5_000);
+      s.run(4 * LIMIT_MS);
       assert.equal(s.subscriber.isSubscribed, true, "recovers once the endpoint does");
+      s.subscriber.close();
+    });
+  }
+});
+
+test("an endpoint that needs longer than the limit to answer connects on a later try", async (t) => {
+  // Time to the handshake, then the same again to the acknowledgement; and the reconnects that costs.
+  for (const [latencyMs, reconnects] of [[14_000, 0], [20_000, 2], [40_000, 3], [55_000, 4]] as const) {
+    await t.test(latencyMs + " ms", (c) => {
+      const s = start(c, { latencyMs });
+      s.run(20 * LIMIT_MS, () => { if (s.subscriber.isSubscribed) s.endpoint.latencyMs = 20; });
+      assert.deepEqual([s.attempts.length, s.subscriber.isSubscribed], [reconnects, true]);
+      // The first heartbeat was still answered at the old speed, so it may be reported as well.
+      assert.equal(s.errors.filter((error) => error === SILENT).length, reconnects);
       s.subscriber.close();
     });
   }
