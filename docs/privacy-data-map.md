@@ -335,7 +335,7 @@ covers it.
 | `cli-cache` | `packages/cli/src/commands/resolve.ts` | `77ede2fab4898758-79fd8b41dea62769-4070287dc42f9986-e82ea42cfcfe178d` |
 | `cli-cache` | `packages/cli/src/commands/sentiment.ts` | `a81903a09a0b19bd-f0e24f0019fcef27-f052495bf846ff8e-b41233b1b5de00b3` |
 | `cli-cache` | `packages/cli/src/holders-data.ts` | `f9645bccb258f061-46b88495b7cfd95c-9221b27538198ef3-25a4b288defd7fa7` |
-| `cli-cache` | `packages/cli/src/main.ts` | `d37cedd432f11b8a-b468e1c57b3b0c28-d4f95c7b772d1871-11e522333904a5a5` |
+| `cli-cache` | `packages/cli/src/legacy-args.ts` | `f7919fa73bd29baa-00c04d7c9de22861-b6b370558a0fd31a-e96a174aceb3d45c` |
 | `nonstore` | `packages/cli/src/operator-cmd.ts` | `175045f799cb43a8-ce99fa0cd03a7a84-47d4b44877080bf7-347b0e3315288c34` |
 | `nonstore` | `packages/cli/src/operator-doctor.ts` | `4302dc16e80dde69-9081ab1070032b45-94f6ba34851d4ec7-726ba04e826c0c92` |
 | `nonstore` | `packages/cli/src/operator-status.ts` | `e2cb7540537931d4-9614bad347dc3936-1bf3ab72ea4128d4-f0c5654c6798c22c` |

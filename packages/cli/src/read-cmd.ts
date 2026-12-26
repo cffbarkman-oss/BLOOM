@@ -2,26 +2,12 @@
 import { serializeJson } from "./commands/shared.js"; import { terminalText, withoutAssurance } from "./format.js";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { lstatSync } from "node:fs";
-import { loadHarnessConfig, loadScenarios, openSeedReadModel, ReadDataError, runHarness, type SeedDataset } from "@bark/harness";
-import { readFrontierRegistry } from "@bark/frontier";
+import type { SeedDataset } from "@bark/harness";
 import type { AssetIdentity, Amount } from "@bark/project";
+import { READ_USAGE } from "./read-usage.js";
 
-export const READ_USAGE = [
-  "Local read tools (synthetic data, no provider calls):",
-  "  bark-recon project list [--limit <n>] [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon project show <projectId> [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon discovery list --group new|near-graduation|graduated [--limit <n>] [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon evidence token <mint> [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon evidence creator <address> [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon ledger status <projectId> <beneficiary> [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon support case <id> [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon harness run [--scenario <id>] [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon seed inspect [--data-dir <dir>] [--allow-real-data] [--json]",
-  "  bark-recon frontier todos [--json]",
-  "  bark-recon moderation verify <journal-file> [--expected-count <n> --expected-head <sha256>] [--json]",
-  "  Data directory defaults to BARK_DATA_DIR. Harness without a data directory uses bundled synthetic config.",
-  "  Exit codes: 0 ok, 2 usage, 3 data unavailable, 4 integrity failure",
-].join("\n");
+// Loaded on use: help and usage errors need none of its modules.
+const harness = () => import("@bark/harness");
 
 class UsageError extends Error {}
 const UNKNOWN = { status: "unknown" } as const;
@@ -156,7 +142,7 @@ async function verifyModerationJournal(path: string, values: Record<string, stri
       before.mtimeNs !== after.mtimeNs || before.ctimeNs !== after.ctimeNs) throw new Error("Journal changed during inspection");
   // No entries means no synthetic marker to inspect. Missing/empty is not a
   // verified history with zero events.
-  if (entries.length === 0) throw new ReadDataError(3, "Moderation journal unavailable or empty");
+  if (entries.length === 0) throw new (await harness()).ReadDataError(3, "Moderation journal unavailable or empty");
   const { count, head } = verifyModerationAudit(entries, expected);
   const checkpoint = expected === undefined ? "not-supplied" : "matched";
   return emit(json, { synthetic: true, count, head, checkpoint },
@@ -171,10 +157,11 @@ export async function runReadCommand(command: string, argv: readonly string[]): 
     const json = values.json === true;
     if (key === "moderation verify") return await verifyModerationJournal(ids[0]!, values, json);
     if (key === "frontier todos") {
-      const rows = readFrontierRegistry();
+      const rows = (await import("@bark/frontier")).readFrontierRegistry();
       return emit(json, { count: rows.length, rows }, [["Site", "Item", "Title", "Questions"],
         ...rows.map(row => [row.site, row.item, row.title, row.questions])]);
     }
+    const { loadHarnessConfig, loadScenarios, openSeedReadModel, ReadDataError, runHarness } = await harness();
     const dir = typeof values["data-dir"] === "string" ? values["data-dir"] : process.env.BARK_DATA_DIR;
     const model = dir?.trim() ? openSeedReadModel(dir, values["allow-real-data"] === true) : undefined;
     if (key === "harness run") {
@@ -265,7 +252,7 @@ export async function runReadCommand(command: string, argv: readonly string[]): 
     }
   } catch (error) {
     if (error instanceof UsageError) { process.stderr.write(error.message + "\n" + READ_USAGE + "\n"); return 2; }
-    if (error instanceof ReadDataError) { process.stderr.write(error.message + "\n"); return error.exitCode; }
+    if (error instanceof (await harness()).ReadDataError) { process.stderr.write(error.message + "\n"); return error.exitCode; }
     if (["ENOENT", "EACCES", "ENOTDIR"].includes((error as NodeJS.ErrnoException)?.code ?? "")) {
       process.stderr.write("Read data unavailable\n"); return 3;
     }

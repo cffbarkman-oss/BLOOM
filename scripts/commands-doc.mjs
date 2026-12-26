@@ -3,7 +3,7 @@
  * The command reference, generated from the CLI's own usage text.
  *
  * The README described an earlier shape of the project, and no check could notice. This reads the
- * commands out of the legacy main.ts and the isolated command usage blocks, describes each
+ * commands out of legacy-args.ts and the isolated command usage blocks, describes each
  * from docs/commands.json, and fails when
  * either list has something the other does not.
  *
@@ -15,7 +15,7 @@ import { join } from "node:path";
 
 const ROOT = process.cwd();
 const NL = String.fromCharCode(10);
-const mainPath = join(ROOT, "packages/cli/src/main.ts");
+const mainPath = join(ROOT, "packages/cli/src/legacy-args.ts");
 const projectPath = join(ROOT, "packages/cli/src/project-cmd.ts");
 const readPath = join(ROOT, "packages/cli/src/read-cmd.ts");
 const replayPath = join(ROOT, "packages/cli/src/replay-cmd.ts");
@@ -39,7 +39,7 @@ function usageCommands(source, usageName) {
 const mainSource = readFileSync(mainPath, "utf8");
 const projectSource = readFileSync(projectPath, "utf8");
 const projectUsage = usageCommands(projectSource, "PROJECT_USAGE");
-const readSource = readFileSync(readPath, "utf8");
+const readSource = readFileSync(join(ROOT, "packages/cli/src/read-usage.ts"), "utf8") + readFileSync(readPath, "utf8");
 const readUsage = usageCommands(readSource, "READ_USAGE");
 const replaySource = readFileSync(replayPath, "utf8");
 const replayUsage = usageCommands(replaySource, "REPLAY_USAGE");
@@ -119,7 +119,7 @@ const operatorModules = new Set(["operator-cmd.ts", "operator-doctor.ts", "opera
 const legacySources = readdirSync(join(ROOT, "packages/cli/src"), { recursive: true })
   .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts" && !replayModules.has(name) && !backupModules.has(name) && !operatorModules.has(name))
   .map(name => readFileSync(join(ROOT, "packages/cli/src", name), "utf8"));
-checkGuard("main.ts", mainSource, legacySources);
+checkGuard("legacy-args.ts", mainSource, legacySources);
 checkGuard("project-cmd.ts", projectSource, [projectSource, entrySource]);
 checkGuard("replay-cmd.ts", replaySource, [replaySource]);
 checkGuard("backup-cmd.ts", backupSource, [backupSource]);
