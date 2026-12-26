@@ -87,12 +87,18 @@ function validateRecord(record: ListingRecord, projectId: ProjectId, previous: L
   if (!isDeepStrictEqual(record, normalized)) throw new TypeError("Invalid listing fields");
 }
 
+/** True when no part of the value can ever change. */
+function immutable(value: unknown): boolean {
+  return typeof value !== "object" || value === null || Object.isFrozen(value) && Object.values(value).every(immutable);
+}
+
 /** Use a dedicated @bark/project repository instance for listing snapshots.
  * The host supplies origin evidence, the review actor and clock; no request can override policy.
  */
 export class ListingService {
-  /** Stored revisions whose whole history passed the checks in `get`. */
-  private readonly checked = new WeakSet<VersionedRecord<ListingRecord>>();
+  /** Stored revisions that agreed with a full `get` of this project. Weak: an entry
+   * goes away with its revision. */
+  private readonly checked = new WeakMap<VersionedRecord<ListingRecord>, ProjectId>();
 
   constructor(
     private readonly repository: Repository<ListingRecord>,
@@ -108,14 +114,16 @@ export class ListingService {
     return structuredClone({ record: current.value, history });
   }
 
-  /** The status `get` reports. The repository is asked every time. Its checks are
-   * skipped only for the same immutable stored revision that passed them before. */
+  /** The status `get` reports. The repository is asked every time. The checks of
+   * `get` are skipped only for the same immutable revision that passed them for
+   * this project before. Anything else is a full `get`. */
   status(projectId: ProjectId): ListingStatus | undefined {
     const stored = this.get === ListingService.prototype.get ? this.repository.stored?.(projectId) : undefined;
-    if (stored !== undefined && this.checked.has(stored)) return stored.value.status;
-    const status = this.get(projectId)?.record.status;
-    if (stored !== undefined && status !== undefined) this.checked.add(stored);
-    return status;
+    if (stored !== undefined && this.checked.get(stored) === projectId) return stored.value.status;
+    const detail = this.get(projectId);
+    if (stored !== undefined && detail !== null && isDeepStrictEqual(stored.value, detail.record) && immutable(stored))
+      this.checked.set(stored, projectId);
+    return detail?.record.status;
   }
 
   review(subject: AdmissionSubject, actorId: string, at: Timestamp): ListingHistory {

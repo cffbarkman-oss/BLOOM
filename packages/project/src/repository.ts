@@ -185,10 +185,12 @@ export function decodeFileRepositoryRecord<T extends { readonly id: string }>(li
   return { id, version, revisionId: revision, recordedAt, value: value as T };
 }
 
-/** `decode` builds plain trees, so freezing every object makes a revision immutable. */
+/** `decode` builds plain trees, so freezing every object makes a revision immutable.
+ * An object is frozen after its children: a frozen one needs no second visit. */
 function deepFreeze<V>(value: V): V {
-  if (typeof value === "object" && value !== null) for (const item of Object.values(Object.freeze(value))) deepFreeze(item);
-  return value;
+  if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
+  for (const item of Object.values(value)) deepFreeze(item);
+  return Object.freeze(value);
 }
 
 export class InMemoryRepository<T extends { readonly id: string }> implements Repository<T> {
@@ -223,7 +225,7 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
   protected replay(record: VersionedRecord<T>): void {
     const history = this.versions.get(record.id) ?? [];
     if (record.version !== history.length + 1) throw new Error(`Noncontiguous version for ${record.id}`);
-    history.push(deepFreeze(record));
+    history.push(record);
     this.versions.set(record.id, history);
   }
 
@@ -236,10 +238,11 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
     return structuredClone(this.versions.get(id) ?? []);
   }
 
+  /** Freezes on the first call, so stores that never ask do no extra work. */
   stored(id: string): VersionedRecord<T> | undefined {
     // A host that replaces a read decides what is current; `versions` does not.
     if (this.get !== InMemoryRepository.prototype.get || this.history !== InMemoryRepository.prototype.history) return undefined;
-    return this.versions.get(id)?.at(-1);
+    return deepFreeze(this.versions.get(id)?.at(-1));
   }
 
   all(): readonly VersionedRecord<T>[] {

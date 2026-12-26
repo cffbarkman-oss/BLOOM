@@ -259,13 +259,14 @@ export class MarketSearchIndex {
     }).sort((a, b) => compareText(a.id, b.id));
   }
 
-  /** An index of exactly `ids` (unique). Documents this index already holds were
-   * validated and detached when it was built and are reused, so `read` is asked
-   * only for the others. The caller must know that held documents are current. */
-  withIds(ids: readonly ProjectId[], read: (id: ProjectId) => SearchDocument): MarketSearchIndex {
-    const held = new Map(this.documents.map(document => [document.id, document]));
-    const next = new MarketSearchIndex(ids.filter(id => !held.has(id)).map(read));
-    next.documents = [...next.documents, ...ids.flatMap(id => held.get(id) ?? [])].sort((a, b) => compareText(a.id, b.id));
+  /** A new index of the documents held here under `keep`, which were validated and
+   * detached when this index was built, and of `added`, which are validated now. */
+  revise(keep: ReadonlySet<ProjectId>, added: readonly SearchDocument[]): MarketSearchIndex {
+    const next = new MarketSearchIndex(added);
+    const kept = this.documents.filter(document => keep.has(document.id));
+    if (kept.length !== keep.size || next.documents.some(document => keep.has(document.id)))
+      throw new TypeError("Invalid or duplicate project id");
+    next.documents = [...kept, ...next.documents].sort((a, b) => compareText(a.id, b.id));
     return next;
   }
 

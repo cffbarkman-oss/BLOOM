@@ -8,12 +8,6 @@ import type { Evidence } from "@bark/evidence";
  * A record without a prototype is plain data.
  */
 export function marketCopy<T>(value: T): T {
-  checkMarketData(value);
-  return structuredClone(value);
-}
-
-/** The check `marketCopy` makes, for data that is checked once and copied often. */
-export function checkMarketData(value: unknown): void {
   const visit = (item: unknown, ancestors: Set<object>): void => {
     if (item === null || typeof item === "string" || typeof item === "boolean" || typeof item === "bigint") return;
     if (typeof item === "number" && Number.isFinite(item)) return;
@@ -29,20 +23,7 @@ export function checkMarketData(value: unknown): void {
     ancestors.delete(item);
   };
   visit(value, new Set());
-}
-
-/** Detached copy of a plain tree that passed `checkMarketData`. Equals
- * structuredClone there, several times faster. */
-export function plainCopy<T>(value: T): T {
-  if (typeof value !== "object" || value === null) return value;
-  const copy = (Array.isArray(value) ? new Array(value.length) : {}) as Record<string, unknown>;
-  for (const key of Object.keys(value)) {
-    const item = plainCopy((value as Record<string, unknown>)[key]);
-    // Assigning "__proto__" would set the prototype instead of a field.
-    if (key === "__proto__") Object.defineProperty(copy, key, { value: item, enumerable: true, configurable: true, writable: true });
-    else copy[key] = item;
-  }
-  return copy as T;
+  return structuredClone(value);
 }
 
 function plain(item: object): boolean {

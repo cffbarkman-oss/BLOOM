@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { FileRepository, InMemoryRepository } from "../src/repository.js";
+import { FileRepository, InMemoryRepository, type VersionedRecord } from "../src/repository.js";
 
 interface Row { readonly id: string; readonly synthetic: true; readonly data: { list: { units: bigint }[] } }
 const at = "2026-01-01T00:00:00.000Z";
@@ -51,4 +51,15 @@ test("stored is withheld when a read was replaced", () => {
   repository.append(row(1n), 0);
   repository.history = () => [];
   assert.equal(repository.stored("a"), undefined);
+});
+
+test("writing a revision does not freeze it; asking for it does", () => {
+  const written: unknown[] = [];
+  class Watching extends InMemoryRepository<Row> { protected override persist(record: VersionedRecord<Row>) { written.push(record); } }
+  const repository = new Watching(() => at);
+  repository.append(row(1n), 0);
+  repository.get("a"); repository.history("a"); repository.all();
+  assert.equal(Object.isFrozen(written[0]), false);
+  assert.equal(repository.stored("a"), written[0]);
+  assert.ok(frozenThroughout(written[0]));
 });

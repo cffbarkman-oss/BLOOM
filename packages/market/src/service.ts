@@ -9,7 +9,7 @@ import type { TokenPage } from "@bark/tokenpage";
 import type { MarketSnapshot } from "@bark/venues";
 import type { AdmissionSubject } from "./admission.js";
 import { discoveryRows, evidenceAge, marketAge, pipelineRows, projectionAge, type MarketAge } from "./discovery.js";
-import { assertEvidence, checkMarketData, marketCopy, plainCopy } from "./data.js";
+import { assertEvidence, marketCopy } from "./data.js";
 import { ListingConflictError, type DelistReason, type ListingHistory, type ListingService, type ListingStatus } from "./listing.js";
 import type { ListingWorkflow } from "./listing-workflow.js";
 import { MarketSearchIndex, type MarketSearchStore, type MarketSort, type RankingInputs, type SearchDocument } from "./search.js";
@@ -154,13 +154,11 @@ export class MarketService {
   private index: MarketSearchIndex | undefined;
   private indexedIds: ReadonlySet<ProjectId> = new Set();
   private indexUnavailable = false;
-  /** Search view of the current rows, kept while exactly the same rows are listed.
-   * Listing state itself is never kept here: every read asks for it again. */
+  /** Search index of exactly these row objects. Rows are private copies that are
+   * replaced, never changed. Listing state is not kept: every search asks for it. */
   private view: { readonly listed: readonly DiscoveryRow[]; readonly index: MarketSearchIndex } | undefined;
-  /** Derived from a row alone. Rows are private copies that are replaced, never
-   * changed, and the derived values are released with their row. */
-  private readonly tradeHistories = new WeakMap<DiscoveryRow, MarketProjectPage["history"]>();
-  private readonly latestObservations = new WeakMap<DiscoveryRow, number | null>();
+  /** Latest observation time (one number) of a row object that was a search hit. */
+  private readonly latest = new WeakMap<DiscoveryRow, number | null>();
   private candleSnapshotUnavailable = true;
   private candleTracks: Record<Commitment, ReadonlyMap<string, DiscoveryRow>> = { confirmed: new Map(), finalized: new Map() };
   private candleSeries = new Map<DiscoveryRow, MarketDataSeries>();
@@ -212,20 +210,22 @@ export class MarketService {
     return workflow?.managed ? workflow.listing : this.options.listings.get(row.id);
   }
 
-  private isListed(row: DiscoveryRow): boolean {
+  /** `quick` may skip checks an unchanged listing already passed. Its answer has to
+   * be confirmed by a full read before a project is shown. */
+  private isListed(row: DiscoveryRow, quick = false): boolean {
     const workflow = this.workflowLookup(row);
     // A known canonical identity is necessary to rule out a removed asset
     // appearing under a second project. Missing identity is not a grant.
     if (workflow && this.observedAsset(row) === undefined) return false;
     if (workflow?.managed) return workflow.visible === true && workflow.listing?.record.status === "listed";
-    return this.options.listings.status(row.id) === "listed";
+    return (quick ? this.options.listings.status(row.id) : this.options.listings.get(row.id)?.record.status) === "listed";
   }
 
-  private listed(rows: ReadonlyMap<ProjectId, DiscoveryRow>): DiscoveryRow[] {
+  private listed(rows: ReadonlyMap<ProjectId, DiscoveryRow>, quick = false): DiscoveryRow[] {
     // A listed discovery result is a publication, not an independent raw
     // research observation. No listing record or cached copy establishes Q05.
     if (reconCompliance("promotion").state !== "allow") return [];
-    return [...rows.values()].filter(row => this.isListed(row));
+    return [...rows.values()].filter(row => this.isListed(row, quick));
   }
 
   private assertLegacyMutationAllowed(row: DiscoveryRow): void {
@@ -258,7 +258,7 @@ export class MarketService {
     const nextCandleTracks = { confirmed: candleRows(confirmed, "confirmed"), finalized: candleRows(finalized, "finalized") };
     this.updateIndex(next);
     this.rows = next;
-    this.view = undefined;
+    this.view = undefined; // Frees memory. Reuse compares row objects, so it does not rely on this.
     this.candleTracks = nextCandleTracks;
     this.candleSeries = new Map();
     this.candleSnapshotUnavailable = false;
@@ -303,7 +303,10 @@ export class MarketService {
 
   private listing(projectId: ProjectId): Evidence<PublicListing> {
     const row = this.rows.get(projectId);
-    const detail = row ? this.listingHistory(row) : null;
+    return this.listingEvidence(row ? this.listingHistory(row) : null);
+  }
+
+  private listingEvidence(detail: ListingHistory | null): Evidence<PublicListing> {
     if (!detail) return this.missing("market.listing");
     const { record, history } = detail;
     const value: PublicListing = {
@@ -328,41 +331,16 @@ export class MarketService {
       });
   }
 
-  private projectionAge(row: DiscoveryRow, asOf: number | null): MarketAge {
-    let latest = this.latestObservations.get(row);
-    if (latest === undefined) {
-      latest = projectionAge(row, null, null).observedAt;
-      this.latestObservations.set(row, latest);
-    }
-    return marketAge(latest, asOf, this.freshnessLimit);
-  }
-
-  /** Shared between reads, so a caller must receive a copy. */
-  private tradeHistory(row: DiscoveryRow): MarketProjectPage["history"] {
-    const kept = this.tradeHistories.get(row);
-    if (kept) return kept;
-    const history = fromProjection(this.tools, "projection.trade-history", row.facts.tradeHistory,
-      trades => trades.map(trade => fromProjection<TradeFact, MarketTrade>(this.tools, "projection.trade", trade, fact => ({
-        id: fact.id, blockTime: fact.blockTime, baseSize: fact.baseSize, quoteSize: fact.quoteSize,
-        price: fromProjection(this.tools, "projection.trade.price", fact.price, value => value),
-        side: fromProjection(this.tools, "projection.trade.side", fact.side, value => value),
-        pool: fromProjection(this.tools, "projection.trade.pool", fact.pool, value => value),
-      }))), { examined: row.facts.tradeHistory.status === "observed" ? row.facts.tradeHistory.value.length : null, total: null });
-    checkMarketData(history);
-    this.tradeHistories.set(row, history);
-    return history;
-  }
-
-  /** `listed` is what the repository says is listed right now. When it changed,
-   * documents of rows that stay listed are reused and the others are dropped. */
+  /** `listed` is what the repository says is listed right now. Documents are reused
+   * only for the very row objects they were built from. */
   private currentIndex(listed: readonly DiscoveryRow[]): MarketSearchIndex {
     const view = this.view;
     if (view && view.listed.length === listed.length && listed.every((row, i) => row === view.listed[i])) return view.index;
-    const rows = new Map(listed.map(row => [row.id, row]));
-    const index = (view?.index ?? new MarketSearchIndex([])).withIds([...rows.keys()], id => this.document(rows.get(id)!));
-    // The injected tools and repository can publish new rows while this runs. Answer from the
-    // rows this read started with, as a fresh index would, but do not keep that answer.
-    if (listed.every(row => this.rows.get(row.id) === row)) this.view = { listed, index };
+    const held = new Set(view?.listed);
+    const index = (view?.index ?? new MarketSearchIndex([])).revise(
+      new Set(listed.filter(row => held.has(row)).map(row => row.id)),
+      listed.filter(row => !held.has(row)).map(row => this.document(row)));
+    this.view = { listed, index };
     return index;
   }
 
@@ -376,7 +354,14 @@ export class MarketService {
   search(query: string, sort?: MarketSort, limit?: number) {
     requireReconCompliance("promotion");
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
-    const listed = this.listed(this.rows);
+    const quick = this.answer(this.listed(this.rows, true), query, sort, limit);
+    if (quick.confirmed) return quick.result;
+    // The quick listing check disagreed with a full read. Start again without it.
+    this.view = undefined;
+    return this.answer(this.listed(this.rows), query, sort, limit).result;
+  }
+
+  private answer(listed: readonly DiscoveryRow[], query: string, sort?: MarketSort, limit?: number) {
     // Keep listing state authoritative even if the host updates the injected
     // listing repository directly. A GET is read-only; a mismatched derived
     // snapshot is ignored in favor of a transient current view, not persisted.
@@ -385,18 +370,24 @@ export class MarketService {
     const index = matches ? this.index! : this.currentIndex(listed);
     const hits = index.search(query, sort, limit);
     const asOf = this.asOf();
-    return marketCopy({
+    let confirmed = true;
+    const result = marketCopy({
       ...hits,
       state: this.rows.size ? "observed" as const : "unknown" as const,
       coverage: { examined: this.rows.size || null, total: null },
       results: hits.results.map(hit => {
         const row = this.rows.get(hit.id)!;
         const stage = this.stage(row);
-        return { ...hit, listing: this.listing(hit.id), commitment: row.commitment, stage,
+        let latest = this.latest.get(row);
+        if (latest === undefined) this.latest.set(row, latest = projectionAge(row, null, null).observedAt);
+        const detail = this.listingHistory(row);
+        if (detail?.record.status !== "listed") confirmed = false;
+        return { ...hit, listing: this.listingEvidence(detail), commitment: row.commitment, stage,
           group: row.interpretation.group, streamCoverage: this.stream(row),
-          projectionAge: this.projectionAge(row, asOf), fieldAges: this.fieldAges(hit, stage, asOf) };
+          projectionAge: marketAge(latest, asOf, this.freshnessLimit), fieldAges: this.fieldAges(hit, stage, asOf) };
       }),
     });
+    return { result, confirmed };
   }
 
   discovery(sort?: MarketSort, limit?: number) { return this.search("", sort, limit); }
@@ -477,19 +468,23 @@ export class MarketService {
       } } : { state: chart.state }, chart);
     const priceUsd = this.suppliedMetric(input.priceUsd, "market.price-usd");
     const liquidityUsd = this.suppliedMetric(input.liquidityUsd, "market.liquidity-usd");
-    const history = this.tradeHistory(row);
+    const history = fromProjection(this.tools, "projection.trade-history", row.facts.tradeHistory,
+      trades => trades.map(trade => fromProjection<TradeFact, MarketTrade>(this.tools, "projection.trade", trade, fact => ({
+        id: fact.id, blockTime: fact.blockTime, baseSize: fact.baseSize, quoteSize: fact.quoteSize,
+        price: fromProjection(this.tools, "projection.trade.price", fact.price, value => value),
+        side: fromProjection(this.tools, "projection.trade.side", fact.side, value => value),
+        pool: fromProjection(this.tools, "projection.trade.pool", fact.pool, value => value),
+      }))), { examined: row.facts.tradeHistory.status === "observed" ? row.facts.tradeHistory.value.length : null, total: null });
     const document = this.document(row);
     const stage = this.stage(row);
     const asOf = this.asOf();
     const age = (entry: Evidence<unknown>) => evidenceAge(entry, asOf, this.freshnessLimit);
-    // The history was checked when it was derived, so here it is only copied.
-    const page = marketCopy({ ...document, listing: this.listing(projectId), commitment: row.commitment,
+    return marketCopy({ ...document, listing: this.listing(projectId), commitment: row.commitment,
       stage, group: row.interpretation.group, streamCoverage: this.stream(row),
-      priceUsd, liquidityUsd, chart: chartView, history: null,
-      projectionAge: this.projectionAge(row, asOf),
+      priceUsd, liquidityUsd, chart: chartView, history,
+      projectionAge: projectionAge(row, asOf, this.freshnessLimit),
       fieldAges: { ...this.fieldAges(document, stage, asOf), priceUsd: age(priceUsd), liquidityUsd: age(liquidityUsd),
         chart: age(chartView), history: age(history) } });
-    return { ...page, history: plainCopy(history) };
   }
 
   holders(projectId: ProjectId) {
@@ -499,7 +494,7 @@ export class MarketService {
     const asOf = this.asOf();
     const age = (entry: Evidence<unknown>) => evidenceAge(entry, asOf, this.freshnessLimit);
     return marketCopy({ ...holders, listing: this.listing(projectId),
-      projectionAge: this.projectionAge(row, asOf),
+      projectionAge: projectionAge(row, asOf, this.freshnessLimit),
       fieldAges: { snapshot: age(holders.snapshot), totalSupply: age(holders.totalSupply),
         supplyCoverage: age(holders.supplyCoverage), holderCount: age(holders.holderCount) } });
   }
@@ -509,7 +504,7 @@ export class MarketService {
     if (!row) return null;
     return marketCopy({ ...evidenceView(this.tools, projectId, this.document(row).address,
       this.inputs.get(projectId)?.evidence, asOf), listing: this.listing(projectId),
-      projectionAge: this.projectionAge(row, asOf) });
+      projectionAge: projectionAge(row, asOf, this.freshnessLimit) });
   }
 
   async quote(projectId: ProjectId, request: RouteQuoteRequest): Promise<MarketQuoteView | null> {

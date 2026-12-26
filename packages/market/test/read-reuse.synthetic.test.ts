@@ -1,11 +1,11 @@
-/** Reused work in MarketService reads must never show: every answer has to equal
+/** Reused work in MarketService searches must never show: every answer has to equal
  * that of a service that has served nothing before. All data here is synthetic. */
 import assert from "node:assert/strict";
 import test from "node:test";
 import { InMemoryRepository, type Repository, type VersionedRecord } from "@bark/project";
 import { discover, emptyPipelineState, FixtureReplaySource, projectEvents, ProjectionPipelineFeed, createProgramRegistry,
   type FixtureEvent, type PipelineState } from "@bark/projection";
-import { ListingService, MarketService, MARKET_SORTS, type ListingRecord, type ListingStatus, type MarketProjectInputs } from "../src/index.js";
+import { ListingService, MarketSearchIndex, MarketService, MARKET_SORTS, type ListingRecord, type ListingStatus, type MarketProjectInputs } from "../src/index.js";
 import { at, context, event, originReference, registry, seconds, tools } from "./fixtures/service.synthetic.js";
 
 const origin = { status: "observed", value: "bark-launched", evidence: originReference } as const;
@@ -164,22 +164,69 @@ test("a host that replaces a repository read or the listing read is obeyed", () 
   assert.deepEqual(ids(service), ["p0", "p1"]);
 });
 
-test("a repeated read does no work per listed project or per trade; one delisting builds no document", () => {
+test("a repeated search does no work per listed project; one delisting builds no document", () => {
   let calls = 0;
   const counted = { ...tools, evidence: ((...args: Parameters<typeof tools.evidence>) => { calls++; return tools.evidence(...args); }) as typeof tools.evidence };
-  const cost = (run: () => unknown) => { calls = 0; run(); return calls; };
-  const measure = (projects: number, trades: number) => {
+  const measure = (projects: number) => {
     const repository = new InMemoryRepository<ListingRecord>(() => at);
-    const { service } = small(repository, trades, projects, counted);
+    const { service } = small(repository, 0, projects, counted);
     for (let i = 0; i < projects; i++) service.review("p" + i, actor, at);
-    const search = () => service.search("bark", "volume", 1), project = () => service.project("p0");
-    const first = [cost(search), cost(project)], again = [cost(search), cost(project)];
+    const cost = () => { calls = 0; service.search("bark", "volume", 1); return calls; };
+    const first = cost(), again = cost();
     new ListingService(repository).delist("p" + (projects - 1), "administrative", actor, at);
-    return { first, again: [...again, cost(search)] };
+    return { first, again: [again, cost()] };
   };
-  const few = measure(5, 5), many = measure(60, 80);
-  assert.ok(many.first[0] > few.first[0] && many.first[1] > few.first[1], "the first read does the work");
+  const few = measure(5), many = measure(60);
+  assert.ok(many.first > few.first, "the first search does the work");
   assert.deepEqual(many.again, few.again);
+});
+
+test("a repository that breaks the promise of stored cannot get a project shown", () => {
+  const repository = new InMemoryRepository<ListingRecord>(() => at);
+  const stored = repository.stored.bind(repository), outside = new ListingService(repository);
+  const { service } = small(repository);
+  for (const id of ["p0", "p1", "p2"]) service.review(id, actor, at);
+  assert.deepEqual(ids(service), ["p0", "p1", "p2"]);
+
+  // Keeps handing out the revision from before the delisting.
+  const before = stored("p1");
+  repository.stored = id => id === "p1" ? before : stored(id);
+  outside.delist("p1", "listing-policy", actor, at);
+  for (const query of ["", "p1", "S1", "mint-p1"]) {
+    const found = service.search(query);
+    assert.deepEqual(found, small(copiesOnly(repository)).service.search(query), "same as without stored, totals included");
+    assert.equal(found.results.some(row => row.id === "p1"), false);
+  }
+
+  const late = new ListingService(repository);
+  for (let i = 0; i < 2; i++) assert.equal(late.status("p1"), "delisted", "a revision that disagrees with get is not kept");
+
+  // Answers for one project with the revision of another.
+  repository.stored = () => stored("p0");
+  assert.deepEqual(ids(service), ["p0", "p2"]);
+  assert.equal(outside.status("p0"), "listed");
+  assert.equal(outside.status("p1"), "delisted");
+
+  // Hands out an object that can still change: it is read in full every time.
+  const row = repository.get("p2")!;
+  repository.stored = id => id === "p2" ? row : stored(id);
+  const listings = new ListingService(repository);
+  assert.equal(listings.status("p2"), "listed");
+  (row.value as { status: ListingStatus }).status = "delisted";
+  assert.equal(listings.status("p2"), "listed", "the changed object is not believed");
+});
+
+test("revise refuses a duplicate id and an id it does not hold", () => {
+  const { service } = small(new InMemoryRepository<ListingRecord>(() => at));
+  for (const id of ["p0", "p1"]) service.review(id, actor, at);
+  const [a, b] = service.search("").results.map(({ id, name, symbol, address, rankingInputs }) => ({ id, name, symbol, address, rankingInputs }));
+  const index = new MarketSearchIndex([a, b]), all = (from: MarketSearchIndex) => from.search("").results.map(row => row.id).sort();
+  assert.deepEqual(all(index.revise(new Set([a.id]), [b])), ["p0", "p1"]);
+  assert.deepEqual(all(index.revise(new Set([a.id]), [])), [a.id]);
+  assert.deepEqual(all(index), ["p0", "p1"], "the old index is unchanged");
+  assert.throws(() => index.revise(new Set([a.id]), [a]), /Invalid or duplicate project id/);
+  assert.throws(() => index.revise(new Set(), [a, a]), /Invalid or duplicate project id/);
+  assert.throws(() => index.revise(new Set(["unknown"]), []), /Invalid or duplicate project id/);
 });
 
 test("rows published while a search is being built are in the next search", () => {
