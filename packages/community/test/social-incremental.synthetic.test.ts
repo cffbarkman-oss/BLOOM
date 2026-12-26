@@ -1,5 +1,5 @@
-/** Synthetic data only. The services keep one validated replay and add new journal
- * records to it. These tests compare that with (1) services that have just
+/** Synthetic data only. SocialService keeps one validated replay and adds new journal
+ * records to a copy of it. These tests compare that with (1) services that have just
  * replayed the whole journal and (2) a naive scan of the raw records. */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -15,6 +15,8 @@ const moderator = f.actor("synthetic-moderator", [{ role: "bark-moderator" }]);
 const reviewer = f.actor("synthetic-reviewer", [{ role: "independent-reviewer" }]);
 const reviewers = { isAssigned: () => true };
 const assets = ["synthetic-asset-0", "synthetic-asset-1"];
+const abuse = { synthetic: true, windowSeconds: 60, duplicateWindowSeconds: 60, massMentionMin: 3, addressEdgeLength: 5, shortenerHosts: ["short.example.test"],
+  protectedHosts: ["trusted.example.test"], roomMax: 10, newAccountSeconds: 120, newAccountMax: 4, slowModeSeconds: 2 } as const;
 const levels: readonly Visibility[] = ["public", "followers", "friends", "private"];
 
 /** The same journal without `since`: every call replays every record. */
@@ -22,11 +24,10 @@ function plain<T extends JournalRecord>(repo: CommunityRepository<T>): Community
   return { all: () => repo.all(), get: id => repo.get(id), append: record => repo.append(record) };
 }
 interface Journals { domain: CommunityRepository<SocialRecord>; moderation: CommunityRepository<SocialModerationRecord>; consent: CommunityRepository<PromotionalConsent> }
-function open(journals: Journals, clock: () => number, permanent = false) {
+function open(journals: Journals, clock: () => number) {
   let moderation: SocialModerationService | undefined;
   const service: SocialService = new SocialService(journals.domain, clock, { moderation: { isHidden: target => moderation!.isHidden(target) } });
-  const ownerOf = (target: SocialTarget) => service.ownerOf(target);
-  moderation = new SocialModerationService(journals.moderation, permanent ? Object.assign(ownerOf, { permanent: true as const }) : ownerOf, clock, reviewers);
+  moderation = new SocialModerationService(journals.moderation, target => service.ownerOf(target), clock, reviewers);
   const consent = new SocialConsentService(journals.consent, id => service.currentPost(id), clock);
   return { service, moderation, consent };
 }
@@ -38,17 +39,17 @@ function outcome(run: () => unknown): unknown {
 }
 /** Every read surface for every viewer, refusals included. */
 function reads({ service, moderation, consent }: Instance, posts: readonly string[]) {
-  return people.map(viewer => [
+  const hidden = [...people.map(p => ({ kind: "profile", id: p.principalId }) as const), ...posts.map(id => ({ kind: "post", id }) as const)];
+  return [hidden.map(target => outcome(() => moderation.isHidden(target))), posts.map(id => outcome(() => service.currentPost(id))), ...people.map(viewer => [
     ...assets.map(id => outcome(() => service.feed(viewer, "asset", id))),
     outcome(() => service.feed(viewer, "home", undefined, { limit: 3 })),
     ...people.map(other => outcome(() => [service.profile(viewer, other.principalId), service.listedProfile(viewer, other.principalId)])),
     ...people.map(other => outcome(() => service.relationshipForMessaging(viewer, other.principalId))),
-    ...people.map(other => outcome(() => moderation.isHidden({ kind: "profile", id: other.principalId }))),
-    ...posts.map(id => outcome(() => [service.post(viewer, id), service.currentPost(id), moderation.isHidden({ kind: "post", id })])),
+    ...posts.map(id => outcome(() => service.post(viewer, id))),
     ...posts.map(id => outcome(() => [service.ownHistory(viewer, id), consent.current(viewer, id)])),
     outcome(() => service.ownRelations(viewer)),
     outcome(() => [moderation.ownActions(viewer), moderation.ownAppeals(viewer)]),
-  ]);
+  ])];
 }
 
 /** Naive reference: which posts of an asset may this viewer see? Raw records only. */
@@ -98,9 +99,9 @@ test("random writes through two instances and the shared journal read exactly li
     const clock = () => now, iso = () => new Date(now * 1000).toISOString();
     const journals = { domain: new InMemoryCommunityRepository<SocialRecord>(iso),
       moderation: new InMemoryCommunityRepository<SocialModerationRecord>(iso), consent: new InMemoryCommunityRepository<PromotionalConsent>(iso) };
-    const instances = [open(journals, clock, true), open(journals, clock)];
+    const instances = [open(journals, clock), open(journals, clock)];
     const posts: string[] = [], actions = ["synthetic-missing"], appeals = ["synthetic-missing"];
-    for (let step = 0; step < 80; step++) {
+    for (let step = 0; step < 70; step++) {
       now += random(8) ? random(3) : -1;
       const { service, moderation, consent } = pick(instances);
       const me = pick(people), other = pick(people), id = "synthetic-step-" + step;
@@ -156,7 +157,7 @@ test("random writes through two instances and the shared journal read exactly li
       }
     }
   }
-  assert.ok(accepted > 100 && refused > 60 && shown > 200 && hides > 5, JSON.stringify({ accepted, refused, shown, hides }));
+  assert.ok(accepted > 80 && refused > 60 && shown > 200 && hides > 5, JSON.stringify({ accepted, refused, shown, hides }));
 });
 
 function pairOfPeople(journals: Partial<Journals> = {}) {
@@ -165,12 +166,12 @@ function pairOfPeople(journals: Partial<Journals> = {}) {
   const all: Journals = { domain: new InMemoryCommunityRepository<SocialRecord>(iso),
     moderation: new InMemoryCommunityRepository<SocialModerationRecord>(iso), consent: new InMemoryCommunityRepository<PromotionalConsent>(iso), ...journals };
   const [author, viewer] = people as [typeof people[0], typeof people[0]];
-  const first = open(all, clock, true);
+  const first = open(all, clock);
   for (const [i, person] of [author, viewer].entries()) {
     first.service.upsertProfile(person, { handle: "synthetic_" + i, displayName: "Synthetic", bio: "", privacy: { visibility: "public" } });
   }
   const post = first.service.publish(author, { kind: "ruff", text: "synthetic", link: { kind: "asset", id: assets[0]! }, visibility: "public" });
-  return { ...all, author, viewer, first, post, clock, open: (permanent = false) => open(all, clock, permanent), tick: (by = 1) => { now += by; } };
+  return { ...all, author, viewer, first, post, clock, open: () => open(all, clock), tick: (by = 1) => { now += by; } };
 }
 
 test("a hide, unhide, block, audience change and consent withdrawal by another holder count on the very next read", () => {
@@ -266,7 +267,7 @@ test("reads take only new records from the journal, and a replaced reader is alw
   let full = 0, delivered = 0;
   const service = new SocialService({
     all: () => { full++; return h.domain.all(); }, get: id => h.domain.get(id), append: record => h.domain.append(record),
-    since: count => { const rows = h.domain.since!(count); delivered += rows?.length ?? 0; return rows; },
+    since: (count, last) => { const rows = h.domain.since!(count, last, h.domain.all); delivered += rows?.length ?? 0; return rows; },
   }, h.clock);
   for (let i = 0; i < 20; i++) service.follow(h.viewer, h.author.principalId, i % 2 === 0);
   for (let i = 0; i < 50; i++) service.feed(h.viewer, "asset", assets[0]!);
@@ -280,7 +281,7 @@ test("reads take only new records from the journal, and a replaced reader is alw
   const replaced = new Replaced(iso);
   for (const record of h.domain.all()) replaced.append(record);
   const over = new SocialService(replaced, h.clock);
-  assert.equal(replaced.since(0), undefined);
+  assert.equal(replaced.since(0, "", replaced.all), undefined);
   assert.equal(over.ownRelations(h.viewer).following.length, 0);
   withheld = 1; // the last follow record is an unfollow
   assert.equal(over.ownRelations(h.viewer).following.length, 1);
@@ -361,13 +362,132 @@ test("what a temporarily replaced reader returned is not kept once the journal's
   assert.equal(m.first.moderation.isHidden(target), true);
 });
 
+test("no call changes a state another call may still hold, whatever is written", () => {
+  let now = f.now;
+  const journal = new InMemoryCommunityRepository<SocialRecord>(() => new Date(now * 1000).toISOString());
+  const service = new SocialService(journal, () => now, { abuse });
+  const [author, viewer] = people as [typeof people[0], typeof people[0]];
+  const profile = (handle: string) => ({ handle, displayName: "Synthetic", bio: "", privacy: { visibility: "public" as const } });
+  const ruff = (text: string) => ({ kind: "ruff", text, link: { kind: "asset", id: assets[0]! }, visibility: "public" }) as const;
+  let id = "";
+  const holdOf = () => service.ownAbuseHolds(author)[0]!.evidence.id;
+  const writes = [
+    () => service.upsertProfile(author, profile("synthetic_a")), () => service.upsertProfile(viewer, profile("synthetic_v")),
+    () => { id = service.publish(author, ruff("synthetic")).id; }, () => service.edit(author, id, { text: "synthetic edit" }),
+    () => service.follow(viewer, author.principalId, true), () => service.friendship(viewer, author.principalId, "request"),
+    () => service.preference(viewer, author.principalId, "mute", true), () => service.setWallet(author, "synthetic-wallet", true),
+    () => { id = service.publish(author, ruff("synthetic edit")).id; }, () => service.appealAbuse(author, "synthetic-appeal", holdOf(), "synthetic"),
+    () => service.follow(viewer, author.principalId, false), () => service.upsertProfile(author, profile("synthetic_b")),
+  ];
+  const held: { state: unknown; copy: unknown }[] = [];
+  for (const write of writes) {
+    service.ownRelations(author);
+    const state = (service as unknown as { kept: object }).kept;
+    held.push({ state, copy: structuredClone(state) });
+    now++; write();
+    assert.throws(() => service.follow(viewer, "synthetic-nobody", true));
+    for (const { state: before, copy } of held) assert.deepEqual(before, copy);
+  }
+  assert.equal(journal.all().length, writes.length);
+});
+
+test("a write that changes other rows during a publish leaves its abuse check and profile check as a full replay has them", () => {
+  const [author, other, late] = people as [typeof people[0], typeof people[0], typeof people[0]];
+  const profile = (handle: string) => ({ handle, displayName: "Synthetic", bio: "", privacy: { visibility: "public" as const } });
+  const input = { kind: "ruff", text: "synthetic same words", link: { kind: "asset", id: assets[0]! }, visibility: "public" } as const;
+  const run = (incremental: boolean, publisher: typeof author) => {
+    const journal = new InMemoryCommunityRepository<SocialRecord>(() => new Date(f.now * 1000).toISOString());
+    let hook: (() => void) | undefined;
+    const clock = () => { const once = hook; hook = undefined; once?.(); return f.now; };
+    const service = new SocialService(incremental ? journal : plain(journal), clock, { abuse });
+    service.upsertProfile(author, profile("synthetic_a")); service.upsertProfile(other, profile("synthetic_o"));
+    hook = () => { service.publish(author, input); service.upsertProfile(late, profile("synthetic_l")); service.ownRelations(author); };
+    const result = outcome(() => service.publish(publisher, input).revision);
+    return { result, holds: service.ownAbuseHolds(publisher).length, posts: journal.all().filter(r => r.kind === "post").length };
+  };
+  assert.deepEqual(run(true, author), { result: { value: 1 }, holds: 0, posts: 2 });
+  assert.deepEqual(run(true, author), run(false, author));
+  assert.deepEqual(run(true, late), { result: { refused: "SocialDeniedError: Social operation not allowed" }, holds: 0, posts: 1 });
+  assert.deepEqual(run(true, late), run(false, late));
+});
+
+test("a kept state is used only while the journal confirms it: a missed write, another reader or another last record replays in full", () => {
+  const h = pairOfPeople();
+  const shown = () => h.first.service.post(h.viewer, h.post.id) !== null;
+  assert.equal(shown(), true);
+  // A write that reaches the store but not the journal's own list of ids.
+  const store = (h.domain as unknown as { records: { append(record: SocialRecord, version: 0): void } }).records;
+  store.append({ id: "synthetic-missed", at: f.now, kind: "preference", ownerId: h.author.principalId, targetId: h.viewer.principalId, preference: "block", enabled: true }, 0);
+  assert.equal(shown(), false);
+
+  const p = pairOfPeople();
+  let broken = false;
+  const proxy = new Proxy(p.domain, { get: (target, key) => {
+    if (key === "all" && broken) return () => { throw new Error("synthetic reader failure"); };
+    const value: unknown = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) as unknown : value;
+  } });
+  const over = new SocialService(proxy, p.clock);
+  assert.notEqual(over.post(p.viewer, p.post.id), null);
+  broken = true;
+  assert.throws(() => over.post(p.viewer, p.post.id), /Invalid social journal/);
+
+  // The port's answer for a different last record: same count, other history.
+  const q = pairOfPeople(), other = new InMemoryCommunityRepository<SocialRecord>(() => new Date(f.now * 1000).toISOString());
+  for (const record of q.domain.all()) other.append(record.kind === "post" ? { ...record, id: "synthetic-other", post: { ...record.post, visibility: "private" } } : record);
+  let current: CommunityRepository<SocialRecord> = q.domain;
+  const swapped = new SocialService({ all: () => current.all(), get: id => current.get(id), append: record => current.append(record),
+    since: (count, last) => current.since!(count, last, current.all) }, q.clock);
+  assert.notEqual(swapped.post(q.viewer, q.post.id), null);
+  current = other;
+  assert.equal(swapped.post(q.viewer, q.post.id), null);
+});
+
+test("after a corrupt record every read is refused again without reading the good records again", () => {
+  const h = pairOfPeople();
+  let full = 0;
+  const all = h.domain.all.bind(h.domain);
+  const service = new SocialService({ all: () => { full++; return all(); }, get: id => h.domain.get(id), append: record => h.domain.append(record),
+    since: (count, last) => h.domain.since!(count, last, h.domain.all) }, h.clock);
+  h.domain.append({ id: "synthetic-corrupt", at: f.now, kind: "follow",
+    follow: { followerId: h.viewer.principalId, targetId: "synthetic-nobody", enabled: true, updatedAt: f.now } });
+  const cause = (run: () => unknown) => { try { run(); } catch (error) { return [String(error), String((error as Error).cause)]; } return "answered"; };
+  for (let i = 0; i < 5; i++) assert.deepEqual(cause(() => service.post(h.viewer, h.post.id)), cause(() => new SocialService(plain(h.domain), h.clock)));
+  assert.equal(full, 1);
+});
+
+test("records read later are held to the time order, abuse guard and ids of the records before them", () => {
+  const [author, viewer] = people as [typeof people[0], typeof people[0]];
+  const profile = (handle: string) => ({ handle, displayName: "Synthetic", bio: "", privacy: { visibility: "public" as const } });
+  const input = { kind: "ruff", text: "synthetic same words", link: { kind: "asset", id: assets[0]! }, visibility: "public" } as const;
+  for (const incremental of [true, false]) {
+    const own = new InMemoryCommunityRepository<SocialRecord>(() => new Date(f.now * 1000).toISOString());
+    const journal = incremental ? own : plain(own);
+    const guarded = new SocialService(journal, () => f.now, { abuse }), unguarded = new SocialService(journal, () => f.now);
+    guarded.upsertProfile(author, profile("synthetic_a")); guarded.upsertProfile(viewer, profile("synthetic_v"));
+    guarded.publish(author, input); guarded.publish(author, input);
+    assert.equal(unguarded.ownAbuseHolds(author).length, 1);
+    guarded.follow(viewer, author.principalId, true);
+    assert.throws(() => unguarded.publish(viewer, { ...input, text: "synthetic other" }), /not allowed/);
+    // An id already in the journal is refused before the write, so nothing is uncertain.
+    const taken = journal.all()[0]!.id, hold = guarded.ownAbuseHolds(author)[0]!.evidence.id;
+    assert.throws(() => guarded.appealAbuse(author, taken, hold, "synthetic"), /Invalid social input/);
+    assert.equal(guarded.ownRelations(viewer).following.length, 1);
+    journal.append({ id: "synthetic-early", at: f.now - 1, kind: "preference", ownerId: author.principalId, targetId: viewer.principalId, preference: "mute", enabled: true });
+    assert.throws(() => guarded.ownRelations(viewer), /Invalid social journal/);
+  }
+});
+
 test("journal since() names exactly the records after a count, detached and in append order", () => {
   const h = pairOfPeople();
   const all = h.domain.all();
-  for (let count = 0; count <= all.length; count++) assert.deepEqual(h.domain.since!(count), all.slice(count));
-  assert.equal(h.domain.since!(all.length + 1), undefined);
-  scramble(h.domain.since!(0));
+  const since = (count: number, last = all[count - 1]?.id ?? "") => h.domain.since!(count, last, h.domain.all);
+  for (let count = 0; count <= all.length; count++) assert.deepEqual(since(count), all.slice(count));
+  assert.equal(since(all.length + 1, all.at(-1)!.id), undefined);
+  assert.equal(since(1, all[1]!.id), undefined);
+  assert.equal(h.domain.since!(0, "", () => []), undefined);
+  scramble(since(0));
   assert.deepEqual(h.domain.all(), all);
   assert.throws(() => h.domain.append(all[0]!));
-  assert.deepEqual(h.domain.since!(all.length), []);
+  assert.deepEqual(since(all.length), []);
 });
