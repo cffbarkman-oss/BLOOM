@@ -1,7 +1,8 @@
 // Synthetic data. snapshotBatches() must hand over exactly what snapshot() copies: equal rows in the
 // same order that share no object with the store.
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, truncateSync } from "node:fs";
+import fs, { appendFileSync, mkdtempSync, rmSync, statSync, truncateSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -120,5 +121,41 @@ test("synthetic: a visit that changes the view fails instead of mixing two point
     assert.throws(() => store.snapshotBatches(() => { visits++; change(store, path); }),
       /event store changed during a batched read/, name);
     assert.equal(visits, 1, name);
+  }
+});
+
+test("synthetic: a view change is caught even when failed file checks leave the stamp and stale state as they were", (t) => {
+  // The read starts stale because the file check fails. The check then works until the visit has
+  // written, and fails again: same stamp, stale as before, but another view or another row count.
+  const cases: Record<string, { tail: string; write: EventEnvelope[]; rows: number }> = {
+    "row count": { tail: "", write: [trade(900)], rows: 301 },
+    "view replaced by recovery of a torn row": { tail: '{"synthetic":true', write: [], rows: 300 },
+  };
+  const patched = fs as { statSync: typeof fs.statSync };
+  const original = fs.statSync;
+  t.after(() => { patched.statSync = original; syncBuiltinESMExports(); });
+  for (const [name, { tail, write, rows }] of Object.entries(cases)) {
+    const path = journal(t);
+    open(path).append(Array.from({ length: 300 }, (_, n) => trade(n)));
+    appendFileSync(path, tail);
+    const store = open(path);
+    const size = statSync(path).size;
+    let fails = (_size: number): boolean => true;
+    patched.statSync = ((...args: Parameters<typeof fs.statSync>) => {
+      const result = original(...args);
+      if (args[0] === path && fails(Number(result!.size))) throw new Error("synthetic file check failure");
+      return result;
+    }) as typeof fs.statSync;
+    syncBuiltinESMExports();
+    let visits = 0;
+    assert.throws(() => store.snapshotBatches(() => {
+      visits++;
+      fails = (now) => now > size;
+      store.append(write);
+    }), /event store changed during a batched read/, name);
+    assert.equal(visits, 1, name);
+    patched.statSync = original;
+    syncBuiltinESMExports();
+    assert.equal(store.all().length, rows, name);
   }
 });
