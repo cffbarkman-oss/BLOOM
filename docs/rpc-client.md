@@ -23,6 +23,7 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | the fetcher returns each signature once, oldest slots first | fixture |
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
+| more new rows than one page, reverted rows, waiting after status 429 | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
@@ -85,6 +86,20 @@ redacted: arbitrary provider prose is not assumed free of private data. An unava
 is not an empty observed response. Explicit debug access to private read diagnostics is a
 separate opt-in; it is not a public reporting contract. Protected legacy transport and
 WebSocket receive/open paths still require F16 review.
+
+### More new rows than one page
+
+When a full page (`limit` rows) holds nothing the fetcher knows, rows between it and the last page were
+not shown, and they are lost. The batch then carries gaps without a signature: once per process one with
+a `null` slot, which `/health` shows as `unknownExtent: true`, and for each such poll the slots on both
+sides of the stretch. After 1,000 of those a process adds no more, because every health check reads the
+gap journal.
+
+Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and
+no logs or accounts, and the indexer counts them as `failed`.
+
+When a request of a burst (8 within 910 ms) is answered with status 429, the fetcher starts at most one
+request per 130 ms for a minute, doubling up to an hour while that returns. Otherwise requests never wait.
 
 A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
 work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation

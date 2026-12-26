@@ -1,0 +1,65 @@
+/**
+ * When a poll holds back from the provider.
+ */
+import type { FetchLike } from "./fetcher.js";
+
+const MAX_PAUSE_MS = 3_600_000;
+
+export interface Pause {
+  active(): boolean;
+  /** It went wrong: pause, twice as long as last time if that pause ended only recently. */
+  fail(): void;
+}
+
+/** Remembers that a provider cannot do something, so that it is not tried on every poll. */
+export function createPause(firstMs: number): Pause {
+  let length = 0;
+  let until = -Infinity;
+  return {
+    active: () => performance.now() < until,
+    fail() {
+      const now = performance.now();
+      if (now >= until) length = now < until + length ? Math.min(MAX_PAUSE_MS, 2 * length) : firstMs;
+      until = now + length;
+    },
+  };
+}
+
+/** Under 8 requests per second. The smallest plans allow 10. */
+const PACE_MS = 130;
+
+const BURST = 8;
+
+/**
+ * Pass requests through untouched until the provider refuses one of a burst with 429. Then start them
+ * one per PACE_MS for a while: a provider that counts per second refuses the same burst every time. A
+ * refusal when requests came no faster than that is an outage, and waiting between them would not help.
+ */
+export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
+  const pause = createPause(60_000);
+  let nextStart = 0;
+  let starts: number[] = [];
+  const send: FetchLike = (url, init) => {
+    starts = [...starts.slice(1 - BURST), performance.now()];
+    const inBurst = starts.length === BURST && starts.at(-1)! - starts[0]! < (BURST - 1) * PACE_MS;
+    const answer = fetchImpl(url, init);
+    Promise.resolve(answer).then((response) => { if (inBurst && response.status === 429) pause.fail(); }, () => {});
+    return answer;
+  };
+  return (url, init) => {
+    if (!pause.active()) return send(url, init);
+    const now = performance.now();
+    const start = Math.max(now, nextStart);
+    nextStart = start + PACE_MS;
+    return new Promise<void>((resolve) => {
+      const go = () => {
+        clearTimeout(timer);
+        init.signal?.removeEventListener("abort", go);
+        resolve();
+      };
+      const timer = setTimeout(go, start - now);
+      // An abort sends it at once, and the request then fails by its own signal.
+      init.signal?.addEventListener("abort", go);
+    }).then(() => send(url, init));
+  };
+}

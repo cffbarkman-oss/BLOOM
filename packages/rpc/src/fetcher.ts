@@ -26,12 +26,15 @@ export interface RpcTransactionLike {
 }
 
 import { detectTransactionVersion, isReadRecord, readJsonRpcResult, ReadTransportError, type ReadFailureKind } from "@bark/solana";
+import { paceAfterRefusal } from "./read-plan.js";
 
 // The indexer's store is append-only: never mix provisional and finalized history reads.
 const HISTORY_COMMITMENT = "finalized";
 
 /** The most requests one poll keeps in flight. A provider sees bursts of up to this many. */
 const READ_AHEAD = 5;
+/** The gap journal is read on every health check, so one process adds at most this many rows of loss. */
+const MAX_LOSS_ROWS = 1_000;
 
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal; redirect?: "error" }) => Promise<{
   ok: boolean;
@@ -299,7 +302,14 @@ export interface RpcHistoryGap {
   attempts: number;
 }
 
-/** Diagnostics are separate from the delivered transactions (including for an empty batch). */
+/** Rows between the slots that these name are lost, or with a null slot: an unknown number is missing. */
+export interface RpcLossGap {
+  slot: number | null;
+  reason: "fetch-expired";
+}
+
+/** Diagnostics are separate from the delivered transactions (including for an empty batch). When more
+ * new rows arrived than the page shows, RpcLossGap rows follow the ones typed here. */
 export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
 
 export interface RpcFetcherStatus {
@@ -318,17 +328,26 @@ export interface RpcFetcher {
   status(): RpcFetcherStatus;
 }
 
-interface PendingRead {
-  signature: string;
-  slot: number;
+interface PendingRead extends SignatureInfo {
   attempts: number;
+}
+
+/** An error as Solana writes it: a name or an object. Anything else but null is looked up as before. */
+const isReverted = ({ err }: SignatureInfo) => typeof err === "string" || isReadRecord(err);
+
+/** The listing already says that it reverted, and the indexer only counts those. Not worth a request. */
+function revertedTransaction(entry: PendingRead): RpcTransactionLike {
+  return {
+    signature: entry.signature, slot: entry.slot, blockTime: entry.blockTime,
+    transaction: { message: { accountKeys: [] } }, meta: { err: entry.err, logMessages: null },
+  };
 }
 
 function gap(entry: PendingRead, reason: RpcHistoryGap["reason"]): RpcHistoryGap {
   return { signature: entry.signature, slot: entry.slot, reason, attempts: entry.attempts };
 }
 
-function withGaps<T extends object>(value: T, gaps: RpcHistoryGap[]): T {
+function withGaps<T extends object>(value: T, gaps: Array<RpcHistoryGap | RpcLossGap>): T {
   // Preserve the array/error's wire format. In-process read consumers explicitly inspect this
   // non-enumerable evidence before acknowledging a delivery, even when the array is empty.
   if (gaps.length > 0) Object.defineProperty(value, "historyGaps", { value: gaps });
@@ -410,7 +429,8 @@ function metadataBudget(timeoutMs: number, parent?: AbortSignal) {
  * backfill needs `before` pagination and a cursor that survives restarts, which is deployment work
  * and not something to imply by silence.
  */
-export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
+export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
+  const options = { ...givenOptions, fetchImpl: paceAfterRefusal(givenOptions.fetchImpl) };
   const seen = new Set<string>();
   const order: string[] = [];
   const remember = options.remember ?? 5_000;
@@ -430,6 +450,10 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   const expired = new Map<string, RpcHistoryGap>();
   let expiredCount = 0;
   let rejectedTransactionPoll = false;
+  const pageSize = Math.min(1_000, Math.max(1, options.limit ?? 25));
+  /** The page of the last poll. The next one must reach back to it, or rows in between were not seen. */
+  let lastPage: SignatureInfo[] | undefined;
+  let lossRows = 0;
 
   const status = (): RpcFetcherStatus => {
     const slots = [...new Set([...pending.values(), ...expired.values()].map((entry) => entry.slot))].sort((a, b) => a - b);
@@ -460,6 +484,19 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     return [...pending.values()].map((entry) => gap(entry, "fetch-unavailable")).concat(newlyExpired);
   };
 
+  /**
+   * More new rows than the page shows: name the slots on both sides of what was never listed. One gap
+   * per lost row is not possible, and that the history is incomplete at all is recorded once per process.
+   */
+  const lossEvidence = (page: SignatureInfo[]): RpcLossGap[] => {
+    if (lossRows >= MAX_LOSS_ROWS) return [];
+    const slots = new Set([...lastPage!.slice(0, 1), page.at(-1)!].map((entry) => entry.slot));
+    const rows: RpcLossGap[] = [...slots].map((slot) => ({ slot, reason: "fetch-expired" }));
+    if (lossRows === 0) rows.unshift({ slot: null, reason: "fetch-expired" });
+    lossRows += rows.length;
+    return rows;
+  };
+
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
     const signatures = await getSignaturesForAddress({
       url: options.url,
@@ -473,9 +510,22 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     const stage = new Map(pending);
     for (const entry of [...signatures].reverse()) {
       if (seen.has(entry.signature) || expired.has(entry.signature) || stage.has(entry.signature)) continue;
-      stage.set(entry.signature, { signature: entry.signature, slot: entry.slot, attempts: 0 });
+      stage.set(entry.signature, { ...entry, attempts: 0 });
     }
-    const candidates = [...stage.values()].sort((a, b) => a.slot - b.slot);
+    /** Transactions that need no request of their own. */
+    const inHand = new Map<string, RpcTransactionLike>();
+    for (const entry of stage.values()) if (isReverted(entry)) inHand.set(entry.signature, revertedTransaction(entry));
+    const rows = [...stage.values()].sort((a, b) => a.slot - b.slot);
+    const candidates = rows.filter((entry) => !inHand.has(entry.signature));
+    const overrun = lastPage !== undefined && signatures.length >= pageSize && !signatures.some((entry) =>
+      seen.has(entry.signature) || expired.has(entry.signature) || pending.has(entry.signature));
+    /** Every row of this page is now delivered or pending, so the next poll starts from here. */
+    const keepPage = (): RpcLossGap[] => {
+      const lost = overrun ? lossEvidence(signatures) : [];
+      if (signatures.length > 0) lastPage = signatures;
+      lastPage ??= signatures;
+      return lost;
+    };
     const newlyExpired: RpcHistoryGap[] = [];
     const transactions: RpcFetchBatch = [];
     let batchSampled = sampled;
@@ -507,10 +557,11 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     try {
       // Probe first: a window opens only behind a completed read, and a failed read closes it.
       let ahead = false;
-      for (const entry of candidates) {
+      for (const entry of rows) {
+        const ready = inHand.get(entry.signature);
         let transaction: RpcTransactionLike | null;
         try {
-          transaction = await nextTransaction(ahead);
+          transaction = ready ?? await nextTransaction(ahead);
           // The outcome may have settled some time before the caller cancelled.
           signal?.throwIfAborted();
         } catch (error) {
@@ -522,7 +573,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
           // On retry, isolate still-unavailable items so unrelated transactions proceed.
           if (!rejectedTransactionPoll && failed.attempts === 1 && failed.attempts < maxReadAttempts) {
             rejectedTransactionPoll = true;
-            const gaps = retainPending(stage, newlyExpired);
+            const gaps = [...retainPending(stage, newlyExpired), ...keepPage()];
             throw error instanceof Error ? withGaps(error, gaps) : error;
           }
           continue;
@@ -532,7 +583,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
           continue;
         }
         // one extra request in N, and the value is labelled as a sample rather than a census
-        if (sampleEvery > 0 && batchSampled % sampleEvery === 0) {
+        if (sampleEvery > 0 && batchSampled % sampleEvery === 0 && ready === undefined) {
           batchSampled += 1;
           try {
             const sample = await metadata.read((optionalSignal) => call({ ...options, signal: optionalSignal }, {
@@ -554,12 +605,13 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
           batchSampled += 1;
         }
         transactions.push(transaction);
-        ahead = mayReadAhead;
+        if (ready === undefined) ahead = mayReadAhead;
       }
       // One block lookup per slot per poll, even for a single transaction: others from the
       // same slot may arrive in later polls. Keep block lookups local to each poll.
       const bySlot = new Map<number, RpcTransactionLike[]>();
       for (const transaction of transactions) {
+        if (inHand.has(transaction.signature)) continue;
         const group = bySlot.get(transaction.slot);
         if (group === undefined) bySlot.set(transaction.slot, [transaction]);
         else group.push(transaction);
@@ -602,7 +654,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       if (evicted !== undefined) seen.delete(evicted);
     }
     rejectedTransactionPoll = false;
-    return withGaps(transactions, retainPending(stage, newlyExpired));
+    return withGaps(transactions, [...retainPending(stage, newlyExpired), ...keepPage()]);
   };
 
   return {
