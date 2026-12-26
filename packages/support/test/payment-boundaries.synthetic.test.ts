@@ -16,17 +16,21 @@ function expectPending(site: string, call: () => unknown): void {
 }
 
 test("support approval stays pending for an independent reviewer", () => {
-  const proposed = structuredClone(paymentFixture.proposed);
-  const approval = { ...paymentFixture.approved.approval, actorId: "reviewer-0" };
-  const before = structuredClone({ proposed, approval });
-  expectPending("approvePayment", () => approvePayment(proposed, approval));
-  assert.deepEqual({ proposed, approval }, before);
+  for (const suffix of [0, 1, 42, 2_147_483_647]) {
+    const proposed = structuredClone(paymentFixture.proposed);
+    const approval = { ...paymentFixture.approved.approval, actorId: "reviewer-" + suffix };
+    const before = structuredClone({ proposed, approval });
+    expectPending("approvePayment", () => approvePayment(proposed, approval));
+    assert.deepEqual({ proposed, approval }, before);
+  }
 });
 
 test("support execution stays pending for an independent executor", () => {
-  const approved = structuredClone(paymentFixture.approved);
-  const execution = { ...paymentFixture.executed.execution, actorId: "executor-0" };
-  const before = structuredClone({ approved, execution });
-  expectPending("executePayment", () => executePayment(approved, execution));
-  assert.deepEqual({ approved, execution }, before);
+  for (const suffix of [0, 1, 42, 2_147_483_647]) {
+    const approved = structuredClone(paymentFixture.approved);
+    const execution = { ...paymentFixture.executed.execution, actorId: "executor-" + suffix };
+    const before = structuredClone({ approved, execution });
+    expectPending("executePayment", () => executePayment(approved, execution));
+    assert.deepEqual({ approved, execution }, before);
+  }
 });

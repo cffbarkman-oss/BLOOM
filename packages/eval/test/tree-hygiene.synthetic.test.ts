@@ -137,7 +137,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     git("add", ".");
     git("-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "-q", "-m", "synthetic");
     writeFileSync(join(metadata, "monitor.sh"), "#!/bin/sh\necho call >> .git/monitor-calls\nexit 1\n", { mode: 0o755 });
-    git("config", "core.fsmonitor", ".git/monitor.sh");
+    git("config", "core.fsmonitor", "sh .git/monitor.sh");
     const run = (config?: typeof isolation | readonly []) => preflight(repository, metadata, join(metadata, "index"), config);
 
     assert.equal(run().status, 0);

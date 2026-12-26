@@ -260,11 +260,12 @@ test("alternating updates and prefix queries at 10k terms", () => {
   for (let i = 0; i < size; i += perDocument) {
     index.upsert(document("bulk-" + i, { text: terms.slice(i, i + perDocument).join(" ") }));
   }
+  index.upsert(document("bulk-tail", { text: "tzzzzzzz" }));
   assert.deepEqual(ids(index, terms[0]!), ["project:bulk-0"]);
   for (let i = 0; i < 100; i++) {
     index.upsert(document("moving", { text: term(size + i) }));
     assert.deepEqual(ids(index, term(size + i)), ["project:moving"]);
   }
   assert.deepEqual(ids(index, term(size)), [], "a replaced term must be gone");
-  assert.equal(index.search("t", audience).total, size / perDocument + 1);
+  assert.equal(index.search("t", audience).total, size / perDocument + 2);
 });

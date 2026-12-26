@@ -754,7 +754,7 @@ test("any page size follows the one contract: clamp a finite number, default the
     [201, 200], [2 ** 32, 200], [Number.MAX_SAFE_INTEGER + 1, 200], [Number.MAX_VALUE, 200],
     // Anything else counts as no limit, so an infinity never asks for the largest page.
     [undefined, 50], [Number.NaN, 50], [Number.POSITIVE_INFINITY, 50], [Number.NEGATIVE_INFINITY, 50], [null, 50],
-    ["200", 50], ["1e3", 50], [200n, 50], [new Number(7), 50], [false, 50], [{}, 50],
+    ["200", 50], ["1e3", 50], [200n, 50], [new Number(7), 50], [false, 50], [true, 50], [{}, 50], [[7], 50], [{ valueOf: () => 7 }, 50],
   ];
   for (const [input, size] of table) {
     assert.equal(clampLimit(input as number), size, String(input));
