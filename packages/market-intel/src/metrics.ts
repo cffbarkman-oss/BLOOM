@@ -68,22 +68,6 @@ function uncertainOrder(ordered: readonly MetricEvent[]): boolean {
   });
 }
 
-/** Whether placing the row at `at` broke an order that was certain without it. */
-function uncertainAt(ordered: readonly MetricEvent[], at: number): boolean {
-  const row = ordered[at]!;
-  const previous = ordered[at - 1];
-  const next = ordered[at + 1];
-  if (previous !== undefined && previous.blockTime === row.blockTime && !knownBefore(previous, row)) return true;
-  if (next !== undefined && next.blockTime === row.blockTime && !knownBefore(row, next)) return true;
-  if (!isOrdinal(row.slot)) return false;
-  let before = at - 1;
-  while (before >= 0 && !isOrdinal(ordered[before]!.slot)) before -= 1;
-  if (before >= 0 && !knownBefore(ordered[before]!, row)) return true;
-  let after = at + 1;
-  while (after < ordered.length && !isOrdinal(ordered[after]!.slot)) after += 1;
-  return after < ordered.length && !knownBefore(row, ordered[after]!);
-}
-
 interface UsablePayload {
   // Explicitly unpriced, unknown-quote observations still establish activity.
   price: number | null;
@@ -148,15 +132,135 @@ export interface TokenMetrics {
   concentration: ConcentrationReport | null;
 }
 
-/** Event time, then replay order: the read-side order of every range, endpoint and tie below. */
+/**
+ * Derives metrics from events for one mint.
+ *
+ * Concentration is computed over **net base held per trader**, which is the only balance a trade
+ * stream can honestly produce: transfers are not indexed, so this understates a holder who received
+ * tokens and overstates one who moved them out. The field is named for what it measures.
+ */
+export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMetrics {
+  const trades = events.filter((event) => event.kind === "trade" && event.mint === mint);
+  const usable = trades.flatMap(trade => {
+    const payload = usablePayload(trade);
+    return payload === null ? [] : [{ trade, payload }];
+  });
+  // The read-side range describes event time, as do the observed time extrema.
+  // Chain metadata breaks same-time ties; inconsistent chain/time evidence or
+  // unestablished same-time order makes the displayed endpoints provisional.
+  usable.sort((a, b) => a.trade.blockTime - b.trade.blockTime || compareReplay(a.trade, b.trade));
+  const orderUnknown = uncertainOrder(usable.map(({ trade }) => trade));
+  const netByTrader = new Map<string, bigint>();
+  const traders = new Set<string>();
+  let buys = 0;
+  let sells = 0;
+  const quotes = new Map<string, {
+    denomination: Denomination; trades: number; volume: bigint | null;
+    price: PriceRange;
+  }>();
+  let unknownQuoteTrades = 0;
+  let unattributed = 0;
+  let amountIncomplete = 0;
+  const malformed = trades.length - usable.length;
+  let incompleteBalance = false;
+  let firstTradeAt: number | null = null;
+  let lastTradeAt: number | null = null;
+
+  for (const { trade, payload } of usable) {
+    const missingAmount = payload.baseSize === undefined || payload.quoteSize === undefined;
+    if (missingAmount) amountIncomplete += 1;
+    if (missingAmount || payload.trader === undefined || payload.side === undefined) unattributed += 1;
+    const denomination = quoteDenomination(payload.quoteMint, payload.quoteDecimals);
+    const key = denominationKey(denomination);
+    if (key === null || payload.price === null) {
+      // TODO(frontier: F16): Protected CLI/legacy adapters cannot establish the
+      // missing unit. Keep the activity count but do not invent monetary evidence.
+      unknownQuoteTrades += 1;
+    } else {
+      const quote = payload.quoteSize ?? null;
+      const group = quotes.get(key);
+      if (group === undefined) {
+        quotes.set(key, { denomination, trades: 1, volume: quote,
+          price: { open: payload.price, last: payload.price, high: payload.price, low: payload.price } });
+      } else {
+        group.trades += 1;
+        group.volume = group.volume === null || quote === null ? null : group.volume + quote;
+        group.price.last = payload.price;
+        group.price.high = Math.max(group.price.high, payload.price);
+        group.price.low = Math.min(group.price.low, payload.price);
+      }
+    }
+    firstTradeAt = firstTradeAt === null ? trade.blockTime : Math.min(firstTradeAt, trade.blockTime);
+    lastTradeAt = lastTradeAt === null ? trade.blockTime : Math.max(lastTradeAt, trade.blockTime);
+
+    if (payload.side === "buy") buys += 1;
+    if (payload.side === "sell") sells += 1;
+    if (payload.trader !== undefined && payload.side !== undefined) {
+      traders.add(payload.trader);
+      if (payload.baseSize === undefined) {
+        // Net base holdings of an attributed trader cannot be reconstructed from a
+        // price-only leg. Mark the concentration unavailable rather than imputing zero.
+        incompleteBalance = true;
+      } else {
+        const size = payload.side === "buy" ? payload.baseSize : -payload.baseSize;
+        netByTrader.set(payload.trader, (netByTrader.get(payload.trader) ?? 0n) + size);
+      }
+    }
+  }
+
+  const attributed = trades.length - unattributed - malformed;
+  const holders = [...netByTrader.entries()]
+    .filter(([, amount]) => amount > 0n)
+    .map(([owner, amount]) => ({ owner, amount }));
+
+  const observed = holders.reduce((sum, holder) => sum + holder.amount, 0n);
+  const concentration = holders.length === 0 || incompleteBalance
+    ? null
+    : analyseConcentration(holders, observed, { topCuts: [1, 5, 10] });
+
+  const byQuote: QuoteMetrics[] = [...quotes.entries()]
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([, group]) => ({
+      ...group.denomination, trades: group.trades,
+      volume: group.volume === null ? null : { ...group.denomination, amount: group.volume },
+      price: group.price,
+    }));
+  const single = byQuote.length === 1 && unknownQuoteTrades === 0 ? byQuote[0] : undefined;
+  const quoteUnavailable = unknownQuoteTrades > 0 ? "unknown-denomination"
+    : byQuote.length > 1 ? "mixed-denomination"
+      : single === undefined ? "no-trades"
+        : single.volume === null ? "missing-amount" : null;
+
+  return {
+    mint,
+    trades: trades.length,
+    buys,
+    sells,
+    volumeQuote: single?.volume?.amount ?? null,
+    quoteDenomination: single === undefined ? null : { mint: single.mint, decimals: single.decimals },
+    quoteUnavailable,
+    unknownQuoteTrades,
+    byQuote,
+    attributed,
+    unattributed,
+    amountIncomplete,
+    malformed,
+    uniqueTraders: traders.size,
+    firstTradeAt,
+    lastTradeAt,
+    orderUnknown,
+    price: single?.price ?? null,
+    concentration,
+  };
+}
+
+/** Event time, then replay order: the order deriveTokenMetrics sorts by. */
 function compareTime(a: MetricEvent, b: MetricEvent): number {
   return a.blockTime - b.blockTime || compareReplay(a, b);
 }
 
-/** Beyond this many late rows at once, one sort is cheaper than an insertion for each. */
-const MAX_INSERTIONS = 256;
-
-interface TraderNet { owner: string; amount: bigint; first: MetricEvent }
+/** `first` is the trader's earliest attributed row, `arrival` its place among all rows added. */
+interface TraderNet { owner: string; amount: bigint; first: MetricEvent; arrival: number }
 interface QuoteFold {
   denomination: Denomination; trades: number; volume: bigint | null;
   high: number; low: number; first: MetricEvent; last: MetricEvent;
@@ -167,13 +271,9 @@ interface QuoteFold {
  *
  * `result()` equals `deriveTokenMetrics` over every row added so far, in the order they were added:
  * each total is exact (bigint or count), and what depends on chronology is decided by comparing
- * rows, not by arrival. One exception: if the first rows of two holders with equal balances tie in
- * `compareTime` (same id and ordering keys), a second result may list those two in another order than
- * one derivation over all rows would, because `result()` re-sorts the holders in place. The event
- * store never holds two rows that tie: it keeps one row per canonical event id.
- *
- * The two float sums in the concentration report (HHI, Gini) depend on every holder's share of a
- * total that each trade changes, so those are still recomputed over all holders for a new result.
+ * rows, not by arrival. The two float sums in the concentration report (HHI, Gini) depend on every
+ * holder's share of a total that each trade changes, so those are still recomputed over all
+ * holders for a new result.
  *
  * Rows are kept by reference and must not change afterwards; a caller whose row changed starts a
  * new fold. Rows cannot be removed.
@@ -214,7 +314,7 @@ export class TokenMetricsFold {
         usable.push(event);
       }
     }
-    if (!this.orderUnknown) this.place(usable.sort(compareTime));
+    if (usable.length > 0 && !this.orderUnknown) this.place(usable.sort(compareTime));
   }
 
   private tally(trade: MetricEvent, payload: UsablePayload): void {
@@ -224,7 +324,6 @@ export class TokenMetricsFold {
     const denomination = quoteDenomination(payload.quoteMint, payload.quoteDecimals);
     const key = denominationKey(denomination);
     if (key === null || payload.price === null) {
-      // Keep the activity count but do not invent monetary evidence.
       this.unknownQuoteTrades += 1;
     } else {
       const quote = payload.quoteSize ?? null;
@@ -250,47 +349,34 @@ export class TokenMetricsFold {
     if (payload.trader !== undefined && payload.side !== undefined) {
       let trader = this.traders.get(payload.trader);
       if (trader === undefined) {
-        trader = { owner: payload.trader, amount: 0n, first: trade };
+        trader = { owner: payload.trader, amount: 0n, first: trade, arrival: this.trades };
         this.traders.set(payload.trader, trader);
         this.holders.push(trader);
-      } else if (compareTime(trade, trader.first) < 0) trader.first = trade;
-      if (payload.baseSize === undefined) {
-        // Net base holdings of an attributed trader cannot be reconstructed from a
-        // price-only leg. Mark the concentration unavailable rather than imputing zero.
-        this.incompleteBalance = true;
-      } else {
-        trader.amount += payload.side === "buy" ? payload.baseSize : -payload.baseSize;
+      } else if (compareTime(trade, trader.first) < 0) {
+        trader.first = trade;
+        trader.arrival = this.trades;
       }
+      // As in deriveTokenMetrics: a price-only leg makes concentration unavailable, never zero.
+      if (payload.baseSize === undefined) this.incompleteBalance = true;
+      else trader.amount += payload.side === "buy" ? payload.baseSize : -payload.baseSize;
     }
   }
 
-  /** Inconsistent chain/time evidence or unestablished same-time order makes the displayed
-   * endpoints provisional. A strict order between two rows also holds across any row placed
-   * between them, so a later row can never settle an order that is already unknown. */
+  /** Decide `orderUnknown` with the same check deriveTokenMetrics uses. Rows that follow all
+   * earlier ones are checked from the last row with a known slot on; a late row re-checks all.
+   * A strict order between two rows also holds across any row placed between them, so a later
+   * row can never settle an order that is already unknown. */
   private place(rows: readonly MetricEvent[]): void {
-    const ordered = this.ordered;
-    const late = ordered.length > 0 && rows.length > 0 && compareTime(ordered[ordered.length - 1]!, rows[0]!) > 0;
-    if (late && rows.length > MAX_INSERTIONS) {
-      this.ordered = [...ordered, ...rows].sort(compareTime);
-      this.orderUnknown = uncertainOrder(this.ordered);
+    const last = this.ordered[this.ordered.length - 1];
+    let from = 0;
+    if (last !== undefined && compareTime(last, rows[0]!) > 0) {
+      this.ordered = [...this.ordered, ...rows].sort(compareTime);
     } else {
-      for (const row of rows) {
-        let at = ordered.length;
-        if (at > 0 && compareTime(ordered[at - 1]!, row) > 0) {
-          let low = 0;
-          while (low < at) {
-            const middle = (low + at) >>> 1;
-            if (compareTime(ordered[middle]!, row) <= 0) low = middle + 1;
-            else at = middle;
-          }
-          ordered.splice(at, 0, row);
-        } else ordered.push(row);
-        if (uncertainAt(ordered, at)) {
-          this.orderUnknown = true;
-          break;
-        }
-      }
+      from = Math.max(0, this.ordered.length - 1);
+      while (from > 0 && !isOrdinal(this.ordered[from]!.slot)) from -= 1;
+      for (const row of rows) this.ordered.push(row);
     }
+    this.orderUnknown = uncertainOrder(from === 0 ? this.ordered : this.ordered.slice(from));
     if (this.orderUnknown) this.ordered = [];
   }
 
@@ -301,8 +387,9 @@ export class TokenMetricsFold {
 
   private concentration(): ConcentrationReport | null {
     if (this.incompleteBalance) return null;
-    // Equal balances are listed by first appearance.
-    this.holders.sort((a, b) => a.amount === b.amount ? compareTime(a.first, b.first) : a.amount > b.amount ? -1 : 1);
+    // Equal balances are listed by first appearance in time order.
+    this.holders.sort((a, b) => a.amount === b.amount
+      ? compareTime(a.first, b.first) || a.arrival - b.arrival : a.amount > b.amount ? -1 : 1);
     const holders = this.holders.filter(({ amount }) => amount > 0n);
     if (holders.length === 0) return null;
     const observed = holders.reduce((sum, holder) => sum + holder.amount, 0n);
@@ -346,19 +433,4 @@ export class TokenMetricsFold {
       concentration: this.concentration(),
     };
   }
-}
-
-/**
- * Derives metrics from events for one mint.
- *
- * Concentration is computed over **net base held per trader**, which is the only balance a trade
- * stream can honestly produce: transfers are not indexed, so this understates a holder who received
- * tokens and overstates one who moved them out. The field is named for what it measures.
- */
-export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMetrics {
-  // TODO(frontier: F16): Protected CLI/legacy adapters cannot establish a missing quote
-  // unit. The fold keeps the activity count of such rows and nothing monetary.
-  const fold = new TokenMetricsFold(mint);
-  fold.add(events);
-  return fold.result();
 }

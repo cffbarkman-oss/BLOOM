@@ -1,7 +1,7 @@
 /** GET /tokens/:mint/metrics keeps a running result between requests. Every body must be the bytes
- * that one derivation over a full snapshot gives, whatever happened to the journal in between.
- * The derivation itself is checked against an independent copy in market-intel's
- * metrics-fold.synthetic.test.ts. All events are synthetic. */
+ * that deriveTokenMetrics over a full snapshot gives, whatever happened to the journal in between.
+ * Nothing is kept below 256 trades, so each journal starts with one mint above and one below.
+ * All events are synthetic. */
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import fs, { appendFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -88,6 +88,7 @@ test("synthetic metrics bodies equal a full derivation after any mix of appends,
       if (event.mint === undefined || event.transactionIndex === undefined) incomplete.push(event);
       return event;
     };
+    while (writer.tradeCountFor(MINTS[0]!) < 256) writer.append([{ ...fresh(), mint: MINTS[0]! }]);
     for (let step = 0; step < 50; step += 1) {
       const kind = pick(8);
       if (kind === 0 && incomplete.length > 0) {
@@ -114,7 +115,8 @@ test("synthetic metrics bodies equal a full derivation while stale, after a fail
   const row = (i: number) => trade(i, 10 + i, MINTS[0], 0, payload);
   const writer = new FileEventStore(path, { logger });
   const readWriter = reader(writer);
-  writer.append([row(1), row(2)]);
+  const first = Array.from({ length: 300 }, (_, i) => row(i + 10));
+  writer.append(first);
   check(writer, readWriter, false, "before");
 
   const append = fs.appendFileSync;
@@ -126,14 +128,14 @@ test("synthetic metrics bodies equal a full derivation while stale, after a fail
   syncBuiltinESMExports();
   try {
     assert.throws(() => writer.append([row(3), row(4)]), /synthetic partial append/);
-    assert.equal(JSON.parse(readWriter(MINTS[0]!).body).trades, 2, "an unacknowledged row is not counted");
+    assert.equal(JSON.parse(readWriter(MINTS[0]!).body).trades, 300, "an unacknowledged row is not counted");
   } finally {
     mocked.mock.restore();
     syncBuiltinESMExports();
   }
   writer.append([row(3), row(4)]);
   check(writer, readWriter, false, "recovered");
-  assert.equal(JSON.parse(readWriter(MINTS[0]!).body).trades, 4);
+  assert.equal(JSON.parse(readWriter(MINTS[0]!).body).trades, 302);
 
   const other = new FileEventStore(path, { logger });
   const readOther = reader(other);
@@ -144,4 +146,18 @@ test("synthetic metrics bodies equal a full derivation while stale, after a fail
   assert.equal(readOther(MINTS[0]!).body, before, "the retained facts are unchanged");
   appendFileSync(path, "}\n");
   check(other, readOther, false, "healed tail");
+});
+
+test("synthetic metrics bodies follow a stored row that changed without any write", t => {
+  const store = new FileEventStore(journal(t), { logger });
+  const read = reader(store);
+  store.append(Array.from({ length: 300 }, (_, i) => trade(i, 10 + i, MINTS[0], 0, {
+    price: 1 + i, baseSize: 5n, quoteSize: 7n, quoteMint: "synthetic-quote", quoteDecimals: 6, trader: "synthetic-" + i, side: "buy" })));
+  check(store, read, false, "before");
+  const before = read(MINTS[0]!).body;
+  // Reach behind the store on purpose: a kept result must never outlive the rows it was made from.
+  const rows = (store as unknown as { view: { tradesByMint: Map<string, EventEnvelope[]> } }).view.tradesByMint.get(MINTS[0]!)!;
+  rows[5]!.payload = { ...(rows[5]!.payload as object), price: 9_999, baseSize: 900n };
+  check(store, read, false, "after");
+  assert.notEqual(read(MINTS[0]!).body, before);
 });

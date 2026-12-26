@@ -1,202 +1,13 @@
-/** The running fold must give exactly what one derivation over the same rows gives.
+/** The running fold must give exactly what deriveTokenMetrics gives over the same rows.
  *
- * `referenceMetrics` below is the derivation that shipped before the fold existed (trunk 2b46d035),
- * copied unchanged but for a frontier marker comment, as an independent oracle: filter, sort once,
- * reduce once. All rows are synthetic. */
+ * deriveTokenMetrics sorts all rows once and reduces them once; it does not use the fold, so it is
+ * the oracle here. All rows are synthetic. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compareEvents, type EventOrderKey } from "@bark/stream";
-import { denominationKey, NATIVE_SOL_MINT, quoteDenomination, UNKNOWN_QUOTE_MINT, type Denomination } from "@bark/solana";
-import { analyseConcentration } from "../src/holders.js";
-import { deriveTokenMetrics, TokenMetricsFold, type MetricEvent, type QuoteMetrics, type TokenMetrics } from "../src/metrics.js";
+import { NATIVE_SOL_MINT, UNKNOWN_QUOTE_MINT } from "@bark/solana";
+import { deriveTokenMetrics, TokenMetricsFold, type MetricEvent, type TokenMetrics } from "../src/metrics.js";
 
 const MINT = "synthetic-fold-mint";
-
-function isOrdinal(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-/** Unknown or invalid optional ordinals are deterministic fallback keys only. */
-function replayKey(event: MetricEvent): EventOrderKey {
-  return {
-    ...event, kind: "trade", slot: isOrdinal(event.slot) ? event.slot : Infinity,
-    transactionIndex: isOrdinal(event.transactionIndex) ? event.transactionIndex : undefined,
-    index: isOrdinal(event.index) ? event.index : undefined,
-    signature: typeof event.signature === "string" && event.signature.length > 0 ? event.signature : undefined,
-  };
-}
-
-function compareReplay(a: MetricEvent, b: MetricEvent): number {
-  return compareEvents(replayKey(a), replayKey(b))
-    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-}
-
-/** True only when the supplied chain metadata establishes a strictly earlier occurrence. */
-function knownBefore(a: MetricEvent, b: MetricEvent): boolean {
-  if (!isOrdinal(a.slot) || !isOrdinal(b.slot)) return false;
-  if (a.slot !== b.slot) return a.slot < b.slot;
-  if (isOrdinal(a.transactionIndex) && isOrdinal(b.transactionIndex)) {
-    if (a.transactionIndex !== b.transactionIndex) return a.transactionIndex < b.transactionIndex;
-  } else if (isOrdinal(a.transactionIndex) || isOrdinal(b.transactionIndex)) return false;
-  return typeof a.signature === "string" && a.signature.length > 0 && a.signature === b.signature
-    && typeof a.source === "string" && a.source.length > 0 && a.source === b.source
-    && isOrdinal(a.index) && isOrdinal(b.index) && a.index < b.index;
-}
-
-/** Validate the known subsequence as well as equal-time ties: a legacy row may sit between
- * contradictory chain observations in timestamp order. */
-function uncertainOrder(ordered: readonly MetricEvent[]): boolean {
-  let lastKnown: MetricEvent | undefined;
-  return ordered.some((event, index) => {
-    if (isOrdinal(event.slot)) {
-      if (lastKnown !== undefined && !knownBefore(lastKnown, event)) return true;
-      lastKnown = event;
-    }
-    const previous = ordered[index - 1];
-    return previous !== undefined && previous.blockTime === event.blockTime
-      && !knownBefore(previous, event);
-  });
-}
-
-interface UsablePayload {
-  // Explicitly unpriced, unknown-quote observations still establish activity.
-  price: number | null;
-  baseSize?: bigint;
-  quoteSize?: bigint;
-  quoteMint?: unknown;
-  quoteDecimals?: unknown;
-  trader?: string;
-  side?: "buy" | "sell";
-}
-
-function usablePayload(trade: MetricEvent): UsablePayload | null {
-  const payload = trade.payload as Partial<UsablePayload> | undefined | null;
-  if (!Number.isFinite(trade.blockTime) || trade.blockTime <= 0
-    || typeof payload !== "object" || payload === null
-    || (!(payload.price === null && payload.quoteMint === UNKNOWN_QUOTE_MINT)
-      && (typeof payload.price !== "number" || !Number.isFinite(payload.price) || payload.price < 0))
-    || (payload.baseSize !== undefined && (typeof payload.baseSize !== "bigint" || payload.baseSize < 0n))
-    || (payload.quoteSize !== undefined && (typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n))
-    || (payload.trader !== undefined && (typeof payload.trader !== "string" || payload.trader.length === 0))
-    || (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell")) return null;
-  return payload as UsablePayload;
-}
-
-type PriceRange = { open: number; last: number; high: number; low: number };
-
-function referenceMetrics(events: readonly MetricEvent[], mint: string): TokenMetrics {
-  const trades = events.filter((event) => event.kind === "trade" && event.mint === mint);
-  const usable = trades.flatMap(trade => {
-    const payload = usablePayload(trade);
-    return payload === null ? [] : [{ trade, payload }];
-  });
-  // The read-side range describes event time, as do the observed time extrema.
-  // Chain metadata breaks same-time ties; inconsistent chain/time evidence or
-  // unestablished same-time order makes the displayed endpoints provisional.
-  usable.sort((a, b) => a.trade.blockTime - b.trade.blockTime || compareReplay(a.trade, b.trade));
-  const orderUnknown = uncertainOrder(usable.map(({ trade }) => trade));
-  const netByTrader = new Map<string, bigint>();
-  const traders = new Set<string>();
-  let buys = 0;
-  let sells = 0;
-  const quotes = new Map<string, {
-    denomination: Denomination; trades: number; volume: bigint | null;
-    price: PriceRange;
-  }>();
-  let unknownQuoteTrades = 0;
-  let unattributed = 0;
-  let amountIncomplete = 0;
-  const malformed = trades.length - usable.length;
-  let incompleteBalance = false;
-  let firstTradeAt: number | null = null;
-  let lastTradeAt: number | null = null;
-
-  for (const { trade, payload } of usable) {
-    const missingAmount = payload.baseSize === undefined || payload.quoteSize === undefined;
-    if (missingAmount) amountIncomplete += 1;
-    if (missingAmount || payload.trader === undefined || payload.side === undefined) unattributed += 1;
-    const denomination = quoteDenomination(payload.quoteMint, payload.quoteDecimals);
-    const key = denominationKey(denomination);
-    if (key === null || payload.price === null) {
-      // Keep the activity count but do not invent monetary evidence.
-      unknownQuoteTrades += 1;
-    } else {
-      const quote = payload.quoteSize ?? null;
-      const group = quotes.get(key);
-      if (group === undefined) {
-        quotes.set(key, { denomination, trades: 1, volume: quote,
-          price: { open: payload.price, last: payload.price, high: payload.price, low: payload.price } });
-      } else {
-        group.trades += 1;
-        group.volume = group.volume === null || quote === null ? null : group.volume + quote;
-        group.price.last = payload.price;
-        group.price.high = Math.max(group.price.high, payload.price);
-        group.price.low = Math.min(group.price.low, payload.price);
-      }
-    }
-    firstTradeAt = firstTradeAt === null ? trade.blockTime : Math.min(firstTradeAt, trade.blockTime);
-    lastTradeAt = lastTradeAt === null ? trade.blockTime : Math.max(lastTradeAt, trade.blockTime);
-
-    if (payload.side === "buy") buys += 1;
-    if (payload.side === "sell") sells += 1;
-    if (payload.trader !== undefined && payload.side !== undefined) {
-      traders.add(payload.trader);
-      if (payload.baseSize === undefined) {
-        // Net base holdings of an attributed trader cannot be reconstructed from a
-        // price-only leg. Mark the concentration unavailable rather than imputing zero.
-        incompleteBalance = true;
-      } else {
-        const size = payload.side === "buy" ? payload.baseSize : -payload.baseSize;
-        netByTrader.set(payload.trader, (netByTrader.get(payload.trader) ?? 0n) + size);
-      }
-    }
-  }
-
-  const attributed = trades.length - unattributed - malformed;
-  const holders = [...netByTrader.entries()]
-    .filter(([, amount]) => amount > 0n)
-    .map(([owner, amount]) => ({ owner, amount }));
-
-  const observed = holders.reduce((sum, holder) => sum + holder.amount, 0n);
-  const concentration = holders.length === 0 || incompleteBalance
-    ? null
-    : analyseConcentration(holders, observed, { topCuts: [1, 5, 10] });
-
-  const byQuote: QuoteMetrics[] = [...quotes.entries()]
-    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
-    .map(([, group]) => ({
-      ...group.denomination, trades: group.trades,
-      volume: group.volume === null ? null : { ...group.denomination, amount: group.volume },
-      price: group.price,
-    }));
-  const single = byQuote.length === 1 && unknownQuoteTrades === 0 ? byQuote[0] : undefined;
-  const quoteUnavailable = unknownQuoteTrades > 0 ? "unknown-denomination"
-    : byQuote.length > 1 ? "mixed-denomination"
-      : single === undefined ? "no-trades"
-        : single.volume === null ? "missing-amount" : null;
-
-  return {
-    mint,
-    trades: trades.length,
-    buys,
-    sells,
-    volumeQuote: single?.volume?.amount ?? null,
-    quoteDenomination: single === undefined ? null : { mint: single.mint, decimals: single.decimals },
-    quoteUnavailable,
-    unknownQuoteTrades,
-    byQuote,
-    attributed,
-    unattributed,
-    amountIncomplete,
-    malformed,
-    uniqueTraders: traders.size,
-    firstTradeAt,
-    lastTradeAt,
-    orderUnknown,
-    price: single?.price ?? null,
-    concentration,
-  };
-}
 
 /** Bytes as served: key order included, bigints as decimal strings; a refusal is its message. */
 function outcome(run: () => TokenMetrics): string {
@@ -258,18 +69,17 @@ for (const [name, shape] of Object.entries(shapes)) {
       const pick = random(seed);
       const fold = new TokenMetricsFold(MINT);
       const rows: MetricEvent[] = [];
-      assert.equal(outcome(() => fold.result()), outcome(() => referenceMetrics([], MINT)));
+      assert.equal(outcome(() => fold.result()), outcome(() => deriveTokenMetrics([], MINT)));
       while (rows.length < 120) {
         const batch = Array.from({ length: pick(7) }, (_, i) => syntheticTrade(pick, rows.length + i, shape));
         rows.push(...batch);
         fold.add(batch);
-        const expected = outcome(() => referenceMetrics(rows, MINT));
+        const expected = outcome(() => deriveTokenMetrics(rows, MINT));
         assert.equal(outcome(() => fold.result()), expected, "seed " + seed + ", rows " + rows.length);
         assert.equal(outcome(() => fold.result()), expected, "a repeated read is the same");
         if (expected.includes('"orderUnknown":true')) uncertain += 1;
         else certain += 1;
       }
-      assert.equal(outcome(() => deriveTokenMetrics(rows, MINT)), outcome(() => referenceMetrics(rows, MINT)));
     }
     assert.ok(certain > 0, "the shape must exercise a certain order");
     assert.ok(name === "clean, in order" || uncertain > 0 || shape.odd === 0, "and an uncertain one");
@@ -291,7 +101,7 @@ test("synthetic fold: chronology of small row sets, added one at a time in any o
         payload: { price: 1 + i, baseSize: 5n, quoteSize: 5n, quoteMint: NATIVE_SOL_MINT, trader: "synthetic-" + i, side: "buy" },
       });
       fold.add(rows.slice(-1));
-      assert.equal(outcome(() => fold.result()), outcome(() => referenceMetrics(rows, MINT)), "round " + round);
+      assert.equal(outcome(() => fold.result()), outcome(() => deriveTokenMetrics(rows, MINT)), "round " + round);
     }
     seen[String(fold.result().orderUnknown) as "true" | "false"] += 1;
   }
@@ -299,7 +109,7 @@ test("synthetic fold: chronology of small row sets, added one at a time in any o
 });
 
 test("synthetic fold: a large late backfill equals the reference, before and after later rows", () => {
-  // More late rows than are inserted one at a time; one ambiguous pair decides orderUnknown.
+  // One ambiguous pair decides orderUnknown.
   for (const ambiguous of [false, true]) {
     const pick = random(7);
     const all = Array.from({ length: 1_200 }, (_, i) => syntheticTrade(pick, i, shapes["clean, in order"]!));
@@ -310,7 +120,7 @@ test("synthetic fold: a large late backfill equals the reference, before and aft
     for (const part of parts) {
       rows.push(...part);
       fold.add(part);
-      assert.equal(outcome(() => fold.result()), outcome(() => referenceMetrics(rows, MINT)));
+      assert.equal(outcome(() => fold.result()), outcome(() => deriveTokenMetrics(rows, MINT)));
     }
     assert.equal(fold.result().orderUnknown, ambiguous);
   }
@@ -327,5 +137,24 @@ test("synthetic fold: equal balances are listed by first trade time, not by arri
   for (const one of rows) { fold.add([one]); fold.result(); }
   assert.deepEqual(fold.result().concentration?.top.map(holder => holder.owner),
     ["synthetic-early", "synthetic-middle", "synthetic-late"]);
-  assert.equal(outcome(() => fold.result()), outcome(() => referenceMetrics(rows, MINT)));
+  assert.equal(outcome(() => fold.result()), outcome(() => deriveTokenMetrics(rows, MINT)));
+});
+
+test("synthetic fold: rows that tie on every ordering key keep their arrival order in a later result", () => {
+  const row = (trader: string, baseSize: bigint, blockTime = 10): MetricEvent => ({
+    id: "synthetic-tie:pumpfun:trade:0", signature: "synthetic-tie", source: "pumpfun", index: 0, kind: "trade", mint: MINT,
+    slot: 1, transactionIndex: 0, blockTime,
+    payload: { price: 1, baseSize, quoteSize: 5n, quoteMint: NATIVE_SOL_MINT, trader, side: "buy" },
+  });
+  const ties = [
+    [row("synthetic-a", 1n), row("synthetic-b", 2n), row("synthetic-a", 1n)],
+    [row("synthetic-a", 1n, 20), row("synthetic-b", 2n), row("synthetic-a", 1n)],
+  ];
+  for (const rows of ties) {
+    const fold = new TokenMetricsFold(MINT);
+    rows.forEach((one, i) => {
+      fold.add([one]);
+      assert.equal(outcome(() => fold.result()), outcome(() => deriveTokenMetrics(rows.slice(0, i + 1), MINT)));
+    });
+  }
 });
