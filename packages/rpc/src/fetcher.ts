@@ -25,17 +25,22 @@ export interface RpcTransactionLike {
   meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
 }
 
+import { createSpareReads, type SendRead } from "./spare-read.js";
 import { detectTransactionVersion, isReadRecord, readJsonRpcResult, ReadTransportError, type ReadFailureKind } from "@bark/solana";
 
 // The indexer's store is append-only: never mix provisional and finalized history reads.
 const HISTORY_COMMITMENT = "finalized";
 
+/** The most rows of the list that looks back after a spare. A node gives no more. */
+const LOOK_BACK = 1_000;
 /** The most requests one poll keeps in flight. A provider sees bursts of up to this many. */
 const READ_AHEAD = 5;
 
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal; redirect?: "error" }) => Promise<{
   ok: boolean;
   status: number;
+  /** The body as a stream, when the transport has one. Only a read with a spare looks at it. */
+  body?: ReadableStream<Uint8Array> | null;
   text(): Promise<string>;
 }>;
 
@@ -51,10 +56,43 @@ interface RpcReadOptions {
   signal?: AbortSignal;
   /** Retain private provider diagnostics for explicit debugging only. Defaults to false. */
   debug?: boolean;
+  /** Learns of body bytes as they arrive. Set: an abort also closes a connection that stalled. */
+  onBytes?: (count: number) => void;
+  /** The provider refused the request because of its limits or its health. */
+  onRefused?: () => void;
 }
+
+/** HTTP 429, the error codes that carry a limit in an HTTP 200, and "node is unhealthy". */
+const REFUSALS: ReadonlySet<number> = new Set([429, -32_429, -32_005]);
 
 function protocolError(options: RpcReadOptions, status: number, detail: unknown): RpcError {
   return new RpcError("invalid response", options.url, { status, debug: options.debug, detail });
+}
+
+/**
+ * response.text(), but an abort always closes the connection. Node's fetch forgets its signal once
+ * the headers are in and a major GC has run: a stalled text() then ignores the abort. Cancelling
+ * our own reader does not depend on that.
+ */
+async function readBody(
+  body: ReadableStream<Uint8Array>, signal: AbortSignal, onBytes: (count: number) => void,
+): Promise<string> {
+  const reader = body.getReader();
+  const cancel = () => { reader.cancel().catch(() => {}); };
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const chunks: Uint8Array[] = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      // A cancelled read ends like a finished one. Half a body must not pass for a whole one.
+      signal.throwIfAborted();
+      if (done) return new TextDecoder().decode(Buffer.concat(chunks));
+      chunks.push(value);
+      onBytes(value.length);
+    }
+  } finally {
+    signal.removeEventListener("abort", cancel);
+  }
 }
 
 async function call(
@@ -62,7 +100,7 @@ async function call(
   body: { jsonrpc: "2.0"; id: number; method: string; params: unknown[] },
   strictRead = false,
 ): Promise<{ result: unknown; status: number }> {
-  const { url, fetchImpl, signal, debug } = options;
+  const { url, fetchImpl, signal, debug, onBytes } = options;
   signal?.throwIfAborted();
   let response: Awaited<ReturnType<FetchLike>>;
   try {
@@ -81,13 +119,15 @@ async function call(
   }
   let text: string;
   try {
-    text = await response.text();
+    text = onBytes && signal && response.body
+      ? await readBody(response.body, signal, onBytes) : await response.text();
     signal?.throwIfAborted();
   } catch (detail) {
     signal?.throwIfAborted();
     throw new RpcError("transport failure", url, { status: response.status, debug, detail });
   }
   const status = response.status;
+  if (REFUSALS.has(status)) options.onRefused?.();
   if (!response.ok) {
     throw new RpcError("HTTP failure", url, { code: status, status, debug, detail: text });
   }
@@ -103,6 +143,7 @@ async function call(
     throw protocolError(options, status, payload);
   }
   const result = readJsonRpcResult(payload, body.id, (kind: ReadFailureKind, code) => {
+    if (code !== undefined && REFUSALS.has(code)) options.onRefused?.();
     throw new RpcError(kind, url, { code, status, debug, detail: payload });
   });
   return { result, status };
@@ -240,6 +281,17 @@ export async function getTransaction(
 }
 
 /**
+ * Whether a transaction has all that indexing reads: a node can have it without its logs or time.
+ * A delivered transaction is never read again, so a spare with less must not win: neither over a full
+ * answer that is still coming, nor when that fails, because the next poll can still get it in full.
+ */
+function isComplete(transaction: RpcTransactionLike | null): boolean {
+  const logs = transaction?.meta?.logMessages;
+  return transaction?.blockTime != null && Array.isArray(transaction.meta?.innerInstructions)
+    && logs != null && logs.length > 0 && !logs.includes("Log truncated");
+}
+
+/**
  * Read the block's ordered list of transaction signatures, not just the ones matching our
  * address. Some RPCs cannot serve the block; in that case keep the position unknown.
  */
@@ -285,6 +337,12 @@ export interface RpcFetcherOptions {
   /** Shared deadline for optional version/block metadata within a poll. Default 2000ms. */
   metadataTimeoutMs?: number;
   /**
+   * How long a list or transaction read may be quiet before a spare copy of it is sent, while the
+   * provider was fast until then. The first complete answer wins. See spare-read.ts for the cost.
+   * Default: none, so a stalled read waits for the injected fetch to give up.
+   */
+  spareAfterMs?: number;
+  /**
    * Check the wire format of one transaction in N by fetching it a second time as base64.
    * Zero disables sampling. A sample is a measurement of the stream, not a property of each trade.
    */
@@ -299,7 +357,14 @@ export interface RpcHistoryGap {
   attempts: number;
 }
 
-/** Diagnostics are separate from the delivered transactions (including for an empty batch). */
+/** An unknown number of rows is missing after a spare: the long list that looks for them failed or fell short. */
+export interface RpcLossGap {
+  slot: null;
+  reason: "fetch-expired";
+}
+
+/** Diagnostics are separate from the delivered transactions (including for an empty batch). With
+ * `spareAfterMs`, RpcLossGap rows can follow the ones typed here. */
 export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
 
 export interface RpcFetcherStatus {
@@ -328,7 +393,7 @@ function gap(entry: PendingRead, reason: RpcHistoryGap["reason"]): RpcHistoryGap
   return { signature: entry.signature, slot: entry.slot, reason, attempts: entry.attempts };
 }
 
-function withGaps<T extends object>(value: T, gaps: RpcHistoryGap[]): T {
+function withGaps<T extends object>(value: T, gaps: Array<RpcHistoryGap | RpcLossGap>): T {
   // Preserve the array/error's wire format. In-process read consumers explicitly inspect this
   // non-enumerable evidence before acknowledging a delivery, even when the array is empty.
   if (gaps.length > 0) Object.defineProperty(value, "historyGaps", { value: gaps });
@@ -341,7 +406,8 @@ type Outcome<T> = { value: T } | { error: unknown };
  * Send reads ahead, but hand outcomes out strictly in input order.
  *
  * Each call returns the next input's value, or throws its error. With `ahead` false it sends
- * at most that one read. With `ahead` true it first tops up the reads in flight to READ_AHEAD.
+ * at most that one read. With `ahead` true it first tops up the reads in flight to READ_AHEAD, less
+ * the `extra` requests the provider may be busy with.
  * An input that `alone` names is never in flight with any other read. `read` learns whether
  * its request is part of a window, so it can pick the signal.
  *
@@ -352,6 +418,7 @@ function readInOrder<Input, T>(
   inputs: readonly Input[],
   read: (input: Input, ahead: boolean) => Promise<T>,
   alone: (input: Input) => boolean = () => false,
+  extra: () => number = () => 0,
 ): (ahead: boolean) => Promise<T> {
   const untaken: Array<Promise<Outcome<T>>> = [];
   let sent = 0;
@@ -363,7 +430,7 @@ function readInOrder<Input, T>(
     if (untaken.length === 0 && (!ahead || alone(inputs[sent]!))) {
       send(false);
     } else if (ahead) {
-      while (untaken.length < READ_AHEAD && sent < inputs.length && !alone(inputs[sent]!)) send(true);
+      while (untaken.length < READ_AHEAD - extra() && sent < inputs.length && !alone(inputs[sent]!)) send(true);
     }
     const outcome = await untaken.shift()!;
     if ("error" in outcome) throw outcome.error;
@@ -423,6 +490,80 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   if (!Number.isSafeInteger(metadataTimeoutMs) || metadataTimeoutMs < 1 || metadataTimeoutMs > 2_147_483_647) {
     throw new RangeError("metadataTimeoutMs must be a positive integer timer delay");
   }
+  const { spareAfterMs } = options;
+  if (spareAfterMs !== undefined
+    && (!Number.isSafeInteger(spareAfterMs) || spareAfterMs < 1 || spareAfterMs > 2_147_483_647)) {
+    throw new RangeError("spareAfterMs must be a positive integer timer delay");
+  }
+  const spares = spareAfterMs === undefined ? undefined : createSpareReads(spareAfterMs);
+  const read = <T>(signal: AbortSignal | undefined, send: SendRead<T>, complete: (value: T) => boolean) =>
+    spares === undefined ? send(signal) : spares.read(signal, send, complete);
+  const onRefused = spares?.refused;
+  /** Rows of the last list, and the newest slot of any. A spare list with less must not replace a full one. */
+  let lastLength = 0;
+  let newestSlot = 0;
+  /** A spare makes its poll late, and a spare list is newer than the one it replaces: rows can be missing
+   * after this slot. It moves with every list until a spare is sent, and again after the look back. */
+  let listedTo = 0;
+  let sparesLookedBackFor = 0;
+  let longListFailed = false;
+  /** Unread rows that a look back found, oldest first. They wait here for their turn. */
+  const older = new Map<string, SignatureInfo>();
+  const lost: RpcLossGap[] = [];
+  const isKnown = (signature: string) => seen.has(signature) || expired.has(signature) || pending.has(signature);
+
+  const readList = async (list: RpcReadOptions & { address: string; limit?: number }): Promise<SignatureInfo[]> => {
+    const rows = await read(list.signal, (signal, onBytes) => getSignaturesForAddress({ ...list, signal, onBytes, onRefused }),
+      (spare) => spare.length >= lastLength && (spare[0]?.slot ?? 0) >= newestSlot);
+    lastLength = rows.length;
+    newestSlot = Math.max(newestSlot, rows[0]?.slot ?? 0);
+    if (listedTo === 0 || sparesLookedBackFor === (spares?.sent() ?? 0)) listedTo = newestSlot;
+    return rows;
+  };
+
+  /**
+   * Once per time of trouble, when the provider is fast again: one long list for the rows that the
+   * normal ones may have missed. The fetcher does not wait for it. If it fails or does not reach back
+   * far enough, an unknown number of rows is recorded as missing. After a failure there are no more
+   * long lists: one that blocks a provider for long makes the next read quiet, which asks for another.
+   */
+  const lookBack = async (caller?: AbortSignal): Promise<void> => {
+    if (spares === undefined || spares.sent() === sparesLookedBackFor || spares.recovering()) return;
+    sparesLookedBackFor = spares.sent();
+    if (longListFailed) {
+      lost.push({ slot: null, reason: "fetch-expired" });
+      return;
+    }
+    const from = listedTo;
+    const newest = newestSlot;
+    const deadline = new AbortController();
+    const timer = setTimeout(() => deadline.abort(), spareAfterMs);
+    try {
+      const rows = await getSignaturesForAddress({
+        url: options.url, address: options.address, limit: LOOK_BACK, fetchImpl: options.fetchImpl,
+        signal: caller === undefined ? deadline.signal : AbortSignal.any([caller, deadline.signal]), onBytes() {},
+      });
+      for (const row of rows.reverse()) {
+        if (row.slot >= from && !isKnown(row.signature) && older.size < LOOK_BACK) older.set(row.signature, row);
+      }
+      if (rows.length > 0 && rows[0]!.slot <= from && rows.at(-1)!.slot >= newest && older.size < LOOK_BACK) return;
+    } catch {
+      longListFailed = true;
+    } finally {
+      clearTimeout(timer);
+    }
+    lost.push({ slot: null, reason: "fetch-expired" });
+  };
+
+  /** While the provider is fast, let the next poll read a few older rows too: one window of reads at most. */
+  const takeOlder = () => {
+    if (spares?.recovering()) return;
+    for (const [signature, row] of older) {
+      if (pending.size >= READ_AHEAD) return;
+      older.delete(signature);
+      if (!isKnown(signature)) pending.set(signature, { ...row, attempts: 0 });
+    }
+  };
   const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
   let sampled = 0;
   let inFlight: Promise<void> = Promise.resolve();
@@ -439,10 +580,10 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       if (last !== undefined && slot - last.to <= 1) last.to = slot;
       else unknownIntervals.push({ from: slot, to: slot, status: "unknown" });
     }
-    return { unresolved: pending.size, expired: expiredCount, unknownIntervals, unknownExtent: true };
+    return { unresolved: pending.size + older.size, expired: expiredCount, unknownIntervals, unknownExtent: true };
   };
 
-  const retainPending = (stage: Map<string, PendingRead>, newlyExpired: RpcHistoryGap[]): RpcHistoryGap[] => {
+  const retainPending = (stage: Map<string, PendingRead>, newlyExpired: RpcHistoryGap[]): Array<RpcHistoryGap | RpcLossGap> => {
     // Keep the oldest outstanding signatures. If the bound is exhausted, record rather than
     // silently forget an evicted signature; a later window or explicit backfill can recover it.
     const sorted = [...stage.values()].sort((a, b) => a.slot - b.slot);
@@ -457,11 +598,11 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     while (expired.size > Math.max(remember, maxUnresolved)) {
       expired.delete(expired.keys().next().value!);
     }
-    return [...pending.values()].map((entry) => gap(entry, "fetch-unavailable")).concat(newlyExpired);
+    return [...[...pending.values()].map((entry) => gap(entry, "fetch-unavailable")), ...newlyExpired, ...lost.splice(0)];
   };
 
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
-    const signatures = await getSignaturesForAddress({
+    const signatures = await readList({
       url: options.url,
       address: options.address,
       limit: options.limit ?? 25,
@@ -497,12 +638,13 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     };
     const nextTransaction = readInOrder(
       candidates,
-      (entry, ahead) => getTransaction({
+      (entry, ahead) => read(ahead ? aheadSignal : signal, (readSignal, onBytes) => getTransaction({
         url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug,
-        signal: ahead ? aheadSignal : signal,
-      }),
+        signal: readSignal, onBytes, onRefused,
+      }), isComplete),
       // A burst can fail as a whole: never let one spend the last attempt of a signature.
       (entry) => entry.attempts + 1 >= maxReadAttempts,
+      spares?.extra,
     );
     try {
       // Probe first: a window opens only behind a completed read, and a failed read closes it.
@@ -535,7 +677,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         if (sampleEvery > 0 && batchSampled % sampleEvery === 0) {
           batchSampled += 1;
           try {
-            const sample = await metadata.read((optionalSignal) => call({ ...options, signal: optionalSignal }, {
+            const sample = await metadata.read((optionalSignal) => call({ ...options, onRefused, signal: optionalSignal }, {
               jsonrpc: "2.0",
               id: 1,
               method: "getTransaction",
@@ -565,7 +707,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         else group.push(transaction);
       }
       const nextPositions = readInOrder([...bySlot.keys()], (slot) => metadata.read((optionalSignal) => getBlockPositions({
-        url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal,
+        url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal, onRefused,
       })));
       ahead = false;
       for (const group of bySlot.values()) {
@@ -593,6 +735,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     signal?.throwIfAborted();
     for (const transaction of transactions) {
       stage.delete(transaction.signature);
+      older.delete(transaction.signature);
       seen.add(transaction.signature);
       order.push(transaction.signature);
     }
@@ -612,8 +755,11 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
      * duplicate deliveries. A failed or cancelled poll does not poison the queue.
      * A queued abort is checked before any provider work starts. */
     fetchBatch(signal?: AbortSignal): Promise<RpcFetchBatch> {
-      const batch = inFlight.then(() => poll(signal));
-      inFlight = batch.then(() => undefined, () => undefined);
+      const batch = inFlight.then(() => {
+        takeOlder();
+        return poll(signal);
+      });
+      inFlight = batch.then(() => { void lookBack(signal); }, () => undefined);
       return batch;
     },
   };

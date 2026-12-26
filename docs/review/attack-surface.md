@@ -1345,7 +1345,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/rewards/src/cashback.ts](../../packages/rewards/src/cashback.ts) | `BigInt`, `validateCashbackProgram` |
 | [packages/rewards/src/milestones.ts](../../packages/rewards/src/milestones.ts) | `validateCreatorFeeSchedule` |
 | [packages/rewards/src/referral.ts](../../packages/rewards/src/referral.ts) | `BigInt`, `validateReferralProgram` |
-| [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
+| [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.decode`, `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
 | [packages/runner/src/history-read.ts](../../packages/runner/src/history-read.ts) | `JSON.stringify` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |

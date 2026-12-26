@@ -6,7 +6,7 @@ indexer reads, and an **injected fetch** so every test runs offline.
 ~~~ts
 getSignaturesForAddress({ url, address, limit, before, fetchImpl })
 getTransaction({ url, signature, fetchImpl })
-createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs })
+createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs, spareAfterMs })
 ~~~
 
 ---
@@ -24,6 +24,7 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
+| a stalled, trickling or slow read, with and without a spare copy | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
 That last row is the point of the split. The client is verified; the network is the remaining unknown,
@@ -78,6 +79,39 @@ positions/versions unknown; the ready transactions can still be returned if an a
 ignores cancellation. The deadline does not preempt synchronous JavaScript or bound the required
 signature-list and JSON transaction reads. Outer cancellation still rejects the poll without marking
 transactions as delivered.
+
+`spareAfterMs` shortens the wait for a stalled signature-list or JSON transaction read. When such a
+read is quiet for that long, the fetcher can send a spare copy of it. The first complete answer wins
+and the other connection is closed. Quiet means fewer than 1,024 body bytes in the period, so a slow
+but moving download gets no spare.
+
+- A spare is sent only after ten fast answers in a row, over all lists and transactions. Fast means
+  never quiet for more than a fifth of `spareAfterMs`. A slower answer, a failure, an incomplete
+  spare or a refusal (HTTP 429, or RPC error 429, -32429 or -32005) starts the count
+  again. A provider that is always slow, or limits requests, is therefore read exactly as without the
+  option.
+- All reads share one spare at a time. While it is under way, and for a while after it is closed,
+  the fetcher sends four transactions ahead instead of five.
+- A spare transaction wins only with its block time, inner instructions and full logs. A spare list
+  wins only if it is not shorter or older than the last list used. Otherwise the read itself decides:
+  it still fails, retries and leaves gap evidence as without the option.
+- A silent spare is replaced, each time after a longer wait.
+- A spare makes its poll late, and a spare list is newer than the one it replaces, so rows can be
+  missed. Every poll keeps its normal list. Once the provider was fast ten times in a row again, one
+  extra list asks for 1,000 rows, back to the last list before the spare. The fetcher does not wait for
+  it, but a provider that serves one request at a time makes the next poll wait. There is one such list
+  per spare episode, and none after one has failed, until the fetcher is created again. While the
+  provider is fast, each poll then reads at most five of the rows it found, beside its own page. Rows that wait are counted in `status().unresolved`. They are not
+  `historyGaps`, because nobody has tried to read them.
+- If the extra list fails, takes longer than `spareAfterMs` or does not reach back far enough, rows can
+  stay missing, as without the option. The next batch then carries one loss row in `historyGaps`,
+  `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing. So does the batch after each
+  later spare. A process that stops while the list is under way records nothing.
+
+The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
+five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
+provider that suddenly turns very slow, handles one request at a time and works on after a request is
+closed also has to work off the spare. Trades then arrive up to one read later than without the option.
 
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely
