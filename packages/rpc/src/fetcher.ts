@@ -357,14 +357,14 @@ export interface RpcHistoryGap {
   attempts: number;
 }
 
-/** Rows between the slots that these name are lost, or with a null slot: an unknown number is missing. */
+/** An unknown number of rows is missing after a spare: the long list that looks for them failed or fell short. */
 export interface RpcLossGap {
-  slot: number | null;
+  slot: null;
   reason: "fetch-expired";
 }
 
-/** Diagnostics are separate from the delivered transactions (including for an empty batch). When more
- * new rows arrived than the page shows, RpcLossGap rows follow the ones typed here. */
+/** Diagnostics are separate from the delivered transactions (including for an empty batch). With
+ * `spareAfterMs`, RpcLossGap rows can follow the ones typed here. */
 export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
 
 export interface RpcFetcherStatus {
@@ -506,6 +506,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
    * after this slot. It moves with every list until a spare is sent, and again after the look back. */
   let listedTo = 0;
   let sparesLookedBackFor = 0;
+  let longListFailed = false;
   /** Unread rows that a look back found, oldest first. They wait here for their turn. */
   const older = new Map<string, SignatureInfo>();
   const lost: RpcLossGap[] = [];
@@ -522,12 +523,17 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
 
   /**
    * Once per time of trouble, when the provider is fast again: one long list for the rows that the
-   * normal ones may have missed. No poll waits for it, and it is not tried again. If it fails or does
-   * not reach back far enough, an unknown number of rows is recorded as missing.
+   * normal ones may have missed. The fetcher does not wait for it. If it fails or does not reach back
+   * far enough, an unknown number of rows is recorded as missing. After a failure there are no more
+   * long lists: one that blocks a provider for long makes the next read quiet, which asks for another.
    */
   const lookBack = async (caller?: AbortSignal): Promise<void> => {
     if (spares === undefined || spares.sent() === sparesLookedBackFor || spares.recovering()) return;
     sparesLookedBackFor = spares.sent();
+    if (longListFailed) {
+      lost.push({ slot: null, reason: "fetch-expired" });
+      return;
+    }
     const from = listedTo;
     const newest = newestSlot;
     const deadline = new AbortController();
@@ -542,7 +548,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       }
       if (rows.length > 0 && rows[0]!.slot <= from && rows.at(-1)!.slot >= newest && older.size < LOOK_BACK) return;
     } catch {
-      // The gap below says all that is known.
+      longListFailed = true;
     } finally {
       clearTimeout(timer);
     }

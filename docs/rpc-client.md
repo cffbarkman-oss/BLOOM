@@ -98,13 +98,15 @@ but moving download gets no spare.
 - A silent spare is replaced, each time after a longer wait.
 - A spare makes its poll late, and a spare list is newer than the one it replaces, so rows can be
   missed. Every poll keeps its normal list. Once the provider was fast ten times in a row again, one
-  extra list asks for 1,000 rows, back to the last list before the spare. No poll waits for it, and it
-  is not repeated. While the provider is fast, each poll then reads at most five of the rows it found,
-  beside its own page. Rows that wait are counted in `status().unresolved`. They are not
+  extra list asks for 1,000 rows, back to the last list before the spare. The fetcher does not wait for
+  it, but a provider that serves one request at a time makes the next poll wait. There is one such list
+  per spare episode, and none after one has failed, until the fetcher is created again. While the
+  provider is fast, each poll then reads at most five of the rows it found, beside its own page. Rows that wait are counted in `status().unresolved`. They are not
   `historyGaps`, because nobody has tried to read them.
 - If the extra list fails, takes longer than `spareAfterMs` or does not reach back far enough, rows can
   stay missing, as without the option. The next batch then carries one loss row in `historyGaps`,
-  `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing.
+  `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing. So does the batch after each
+  later spare. A process that stops while the list is under way records nothing.
 
 The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
 five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast

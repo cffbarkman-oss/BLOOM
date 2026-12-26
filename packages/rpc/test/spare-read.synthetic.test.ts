@@ -454,6 +454,29 @@ test("a long list that fails or falls short changes no poll, is not repeated, an
   assert.deepEqual(slow.ids, range(slow.ids[0]!, slow.ids.at(-1)! + 1));
 });
 
+test("a long list that blocks a provider with one slot is the last one, and each later spare leaves a gap", async (t) => {
+  const clock = virtualClock(t);
+  let stallAt = Infinity;
+  let freeAt = 0;
+  const { poll, log, gaps, ids } = await served(clock, (request) => {
+    // One request at a time, and a closed one is still worked off.
+    const stalls = isRead(request) && clock.now() >= stallAt;
+    if (stalls) stallAt = Infinity;
+    freeAt = Math.max(freeAt, clock.now()) + (stalls || isLookBack(request) ? 40_000 : 100);
+    return { after: freeAt - clock.now(), how: "answer" };
+  });
+  for (let i = 0; i < 8; i += 1) await poll();
+  for (let stalls = 1; stalls <= 2; stalls += 1) {
+    stallAt = clock.now();
+    for (let i = 0; i < 40; i += 1) await poll();
+    assert.equal(log.filter(isLookBack).length, 1);
+    // The first stall and the long list each make a read quiet, and then only the second stall does.
+    assert.equal(log.filter((request) => request.spare).length, stalls + 1);
+    assert.deepEqual(gaps, Array(stalls + 1).fill("unknown"));
+    assert.deepEqual(ids.slice(-30), range(ids.at(-1)! - 29, ids.at(-1)! + 1), "normal polls miss nothing again");
+  }
+});
+
 test("the long list waits until the provider was fast ten times in a row", async (t) => {
   const clock = virtualClock(t);
   const { state, fate } = oneStall(clock, isList);
