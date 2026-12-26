@@ -228,6 +228,13 @@ are temporary schema inventories and not retained person-linked data.
 The root migration baseline and runner are deferred; no database or
 durable migration journal is added.
 
+10wh-index-memory maps the per-mint history indexes of the event view
+(`packages/runner/src/mint-history.ts`) to `runner-events`. They hold
+references to trades and launch markers the same view already retains, and
+candles made from those trades. Before this change one index over all mints
+held the same. They live in process memory, go with that view and are never
+written to disk or logged. The `runner-events` group row covers them.
+
 W6-06 maps the indexer recovery summary
 (`packages/indexer/src/checkpoint-recovery-summary.ts`) to `indexer`. It
 reads a log of batch attempts from the host. It opens no store and keeps
@@ -555,6 +562,7 @@ covers it.
 | `runner-events` | `packages/runner/src/history-read.ts` | `827344bea494b4fe-b7d23dba6fd78d51-b1cdc0d6fda4cd57-db0166cb0162fa8c` |
 | `runner-events` | `packages/runner/src/history.ts` | `d210ac4ee1aa6fdf-3c3ee44be9abb2e1-cf04f3a852d6f0db-a37007bdd1bfcbd5` |
 | `runner-events` | `packages/runner/src/market.ts` | `cf7e81f72e74cd7b-b550e478e7ccf849-55e5fc01b8565a70-842a940f64c50954` |
+| `runner-events` | `packages/runner/src/mint-history.ts` | `2a72fd7180589816-f210275f0bb07355-af8f51b00957caf2-92460a379b4e84e0` |
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
 | `runner-events` | `packages/runner/src/store.ts` | `f8bd6bb51d6343f1-b46d40401f603003-ca453302df8669cf-d91070666e585c40` |

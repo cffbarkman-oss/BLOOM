@@ -20,7 +20,8 @@ import { createHash, type Hash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { canonicalEventId, compareEvents, mergeReplayOccurrence, transactionPosition, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
 import type { Interval, Trade } from "@bark/chart";
-import { HistoryReadIndex, type CandleHistoryPage, type HistoryPage } from "./history-read.js";
+import type { CandleHistoryPage, HistoryPage } from "./history-read.js";
+import { MintHistoryIndex } from "./mint-history.js";
 export { MAX_HISTORY_ITEMS } from "./history-read.js";
 export type { CandleHistoryPage, HistoryPage } from "./history-read.js";
 import { PageIdentityMismatch, type PageSubject } from "@bark/tokenpage";
@@ -94,6 +95,29 @@ function exactAmount(value: unknown): bigint {
   throw new Error("invalid stored amount");
 }
 
+const MAX_SHARED_TEXTS = 65_536;
+
+/** Every parsed or cloned row brings its own copy of the same few addresses. Point it at one copy;
+ * no value changes. Only for a row this store owns. */
+function shareAddresses(event: EventEnvelope, texts: Map<string, string>): EventEnvelope {
+  const shared = (text: unknown): unknown => {
+    if (typeof text !== "string" || text.length > 64) return text;
+    const known = texts.get(text);
+    if (known !== undefined) return known;
+    if (texts.size >= MAX_SHARED_TEXTS) texts.clear();
+    texts.set(text, text);
+    return text;
+  };
+  if (event.mint !== undefined) event.mint = shared(event.mint) as string;
+  if (event.pool !== undefined) event.pool = shared(event.pool) as string;
+  const payload: unknown = event.payload;
+  if (isRecord(payload)) {
+    if (payload.quoteMint !== undefined) payload.quoteMint = shared(payload.quoteMint);
+    if (payload.trader !== undefined) payload.trader = shared(payload.trader);
+  }
+  return event;
+}
+
 function decode(value: unknown): EventEnvelope {
   if (!envelope(value)) throw new Error("invalid persisted envelope");
   const payload = value.payload;
@@ -136,7 +160,10 @@ function eventView() {
   return {
     events: [] as EventEnvelope[],
     eventsById: new Map<string, EventEnvelope>(),
-    readHistory: new HistoryReadIndex(),
+    // A typed append can retain an invalid envelope; replay-order searches need valid keys.
+    readHistory: new MintHistoryIndex(envelope),
+    // Counted by publish() alone, for the check of a kept index when it is read.
+    tradeRewrites: new Map<string, number>(),
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
     // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
@@ -165,6 +192,7 @@ export class FileEventStore {
   private readonly logger: Logger;
   private readonly metrics: ObservabilityMetrics;
   private readonly failedWrites = new Set<StoreOperation>();
+  private readonly texts = new Map<string, string>();
   private sidecarMalformedRows = 0;
 
   constructor(path: string, telemetry: EventStoreTelemetry = {}) {
@@ -408,6 +436,7 @@ export class FileEventStore {
       }
       this.index(previous, view);
     }
+    if (previousMint !== undefined) view.tradeRewrites.set(previousMint, (view.tradeRewrites.get(previousMint) ?? 0) + 1);
   }
 
   private malformed(value: unknown, view: EventView): void {
@@ -424,7 +453,9 @@ export class FileEventStore {
       let event: EventEnvelope;
       try {
         raw = JSON.parse(line);
-        event = decode(raw);
+        event = shareAddresses(decode(raw), this.texts);
+        // A valid id starts with the signature; do not keep those characters twice.
+        event.signature = event.id.slice(0, event.signature.length);
       } catch {
         this.malformed(raw, view);
         continue;
@@ -445,7 +476,7 @@ export class FileEventStore {
       }
       this.publish(event, view);
     }
-    if (prior === undefined) view.readHistory = new HistoryReadIndex(view.events);
+    if (prior === undefined) view.readHistory = new MintHistoryIndex(envelope, view);
     return view;
   }
 
@@ -484,7 +515,7 @@ export class FileEventStore {
         if (event.kind === "trade" && event.mint !== undefined) affectedMints.add(event.mint);
       }
     }
-    this.view.readHistory.prepare(affectedMints);
+    this.view.readHistory.prepare(this.view, affectedMints);
   }
 
   /** Scan exactly one observed journal generation. Byte-level newline splitting preserves
@@ -602,7 +633,7 @@ export class FileEventStore {
         // Never append a new ambiguous legacy ID from a complete legacy envelope producer.
         next = structuredClone(id === event.id ? event : { ...event, id });
       }
-      staged.set(id, next);
+      staged.set(id, shareAddresses(next, this.texts));
       writes.push(next);
     }
     // A failed diagnostic append must fail the operation rather than conceal the conflict.
@@ -775,7 +806,7 @@ export class FileEventStore {
   /** Bounded read-only history windows over indexed positions, not complete snapshots. */
   tradeHistoryPage(mint: string | undefined, limit: number, position?: string): HistoryPage<EventEnvelope> {
     this.refresh();
-    const page = this.view.readHistory.tradePage(mint, limit, position === undefined ? undefined : this.view.eventsById.get(position));
+    const page = this.view.readHistory.tradePage(this.view, mint, limit, position === undefined ? undefined : this.view.eventsById.get(position));
     return { ...page, ...(this.stale ? { stale: true } : {}) };
   }
 
@@ -787,7 +818,7 @@ export class FileEventStore {
 
   candleHistoryPage(mint: string, interval: Interval, limit: number, position?: string, pageSubject = false): CandleHistoryPage {
     this.refresh();
-    const page = this.view.readHistory.candlePage(mint, interval, limit, position, pageSubject);
+    const page = this.view.readHistory.candlePage(this.view, mint, interval, limit, position, pageSubject);
     return { ...page, ...(this.stale ? { stale: true } : {}) };
   }
 
