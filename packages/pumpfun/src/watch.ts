@@ -50,7 +50,8 @@ const SILENT_MS = 15_000, LONGEST_SILENT_MS = 240_000;
 /**
  * Says once per silence that a program's logs stopped. A websocket can go silent
  * without closing, and from this side that looks the same as a quiet program,
- * so the notice claims neither. It only watches: it never touches the connection.
+ * so the notice names both. "Down" also covers a refused connection or a
+ * rejected subscription, whose own error came first. It only watches: it never touches the connection.
  */
 class SilenceNotice {
   private limitMs = SILENT_MS;
@@ -83,7 +84,7 @@ class SilenceNotice {
       this.noticed = true;
       try {
         this.onError?.(new Error("no logs of program " + this.program + " for " + this.limitMs / 1000 +
-          " s: a quiet program or a silent websocket; logs may be missing"));
+          " s: the program may be quiet or the feed may be down; logs may be missing"));
       } catch {
         // The error callback itself failed; there is nowhere left to report it.
       }
