@@ -151,7 +151,7 @@ function eventView() {
     // A typed append can retain an invalid envelope; replay-order searches need valid keys.
     readHistory: new MintHistoryIndex(),
     // Both are kept by publish() alone, for the check of a kept index when it is read. `invalid` has the
-    // listed rows whose last observation was not valid: a later valid one can leave a bad field behind.
+    // listed rows whose last accepted observation was not valid.
     tradeRewrites: new Map<string, number>(),
     invalid: new Set<EventEnvelope>(),
     // Retain append-order buckets; query sorting also supports historical backfill.
@@ -493,13 +493,20 @@ export class FileEventStore {
       if (!valid) this.malformed(event, this.view);
       const id = canonicalEventId(event);
       const previous = this.view.eventsById.get(id);
+      let bad: ("transactionIndex" | "mint" | "pool")[] = [];
       // Remove before publication mutates replay order in place.
       if (previous !== undefined) {
         const wasValid = !this.view.invalid.has(previous);
         if (wasValid && previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
         this.view.readHistory.remove(previous, wasValid);
+        // A bad optional field of an invalid row must not stay on a valid one: the next enrichment
+        // would copy it, and the trade would be left out until the store is reopened.
+        if (valid && !wasValid) bad = (["transactionIndex", "mint", "pool"] as const)
+          .filter(key => event[key] === undefined && !envelope({ ...event, [key]: previous[key] }));
+        for (const key of bad) Object.assign(event, { [key]: undefined });
       }
       this.publish(event, this.view, valid, id);
+      for (const key of bad) delete previous![key];
       // Invalid typed appends remain in the existing diagnostics/read view, but cannot
       // enter a replay-order index whose binary searches require valid total-order keys.
       this.view.readHistory.add(this.view.eventsById.get(id)!, valid);

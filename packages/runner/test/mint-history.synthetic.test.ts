@@ -256,23 +256,32 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
   };
 
   test("a " + size + " mint shows a trade once when a second writer's valid row follows an invalid one", t => {
-    for (const bad of [{ transactionIndex: -1 }, { pool: 5 }]) {
-      const { store, mint, second } = open(t), good = row(9_000, mint, 9_000);
-      delete good.transactionIndex;
+    for (const bad of [{ transactionIndex: -1 }, { transactionIndex: "1" }, { pool: 5 }, { mint: 5 }]) {
+      const { store, mint, second } = open(t), good: EventEnvelope = row(9_000, mint, 9_000, { transactionIndex: 3, pool: "SyntheticPool" });
+      for (const key of Object.keys(bad)) delete good[key as "mint"]; // the valid row does not have the bad field
+      const noted = (note: number) => ({ ...good, payload: { ...(good.payload as object), ["note" + note]: 1 } }) as unknown as EventEnvelope;
       store.append([{ ...good, ...bad } as unknown as EventEnvelope]);
-      assert.equal(store.tradeHistoryPage(mint, 500).total, trades);
-      // The bad field stays on the row in memory, because the valid row does not have it.
-      second().append([good]);
-      assert.equal(store.tradeHistoryPage(mint, 500).total, trades + 1, "valid row");
-      second().append([{ ...good, payload: { ...(good.payload as object), note: 1 } } as unknown as EventEnvelope]);
-      const reopened = second();
-      for (const of of [store, reopened]) {
-        assert.equal(of.tradeHistoryPage(mint, 500).total, trades + 1, "enriched");
-        assert.equal(of.tradeHistoryPage(undefined, 500).total, trades + 1, "enriched, all mints");
+      assert.equal(store.tradeHistoryPage(undefined, 500).total, trades);
+      const steps: [string, () => unknown][] = [["second writer", () => second().append([good])], ["own enrichment", () => store.append([noted(1)])],
+        ["second writer's enrichment", () => second().append([noted(2)])], ["own again", () => store.append([noted(3)])]];
+      for (const [name, step] of steps) {
+        step();
+        const label = JSON.stringify(bad) + " " + name, reopened = second();
+        assert.equal(store.tradeHistoryPage(undefined, 500).total, trades + 1, label);
+        assert.equal(store.tradeCountFor(5 as unknown as string), 0, label);
+        for (const of of [undefined, mint]) {
+          assert.equal(answer(() => store.tradeHistoryPage(of, 500)), answer(() => reopened.tradeHistoryPage(of, 500)), label);
+        }
+        for (const interval of INTERVALS) {
+          assert.equal(answer(() => store.candleHistoryPage(mint, interval, 500)), answer(() => reopened.candleHistoryPage(mint, interval, 500)), label);
+        }
       }
-      for (const interval of INTERVALS) {
-        assert.equal(answer(() => store.candleHistoryPage(mint, interval, 500).items), answer(() => reopened.candleHistoryPage(mint, interval, 500).items));
-      }
+      // A good optional field of the invalid row stays, as before.
+      const late = row(9_500, mint, 9_500, { pool: "SyntheticPool", transactionIndex: 3 });
+      store.append([{ ...late, blockTime: undefined } as unknown as EventEnvelope]);
+      delete late.pool;
+      second().append([late]);
+      assert.equal(store.tradeHistoryPage(mint, 1).items[0]?.pool, "SyntheticPool");
     }
   });
 
