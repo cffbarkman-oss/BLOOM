@@ -2,7 +2,6 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "../series-cli.js";
 import { fetchHealth, lagLine, lagMetricMismatch, parseLagSeries, renderLagReport, type HealthReading } from "../lag.js";
-import { fetchUnlessQuiet } from "../quiet-fetch.js";
 import { type Args, fail } from "./shared.js";
 
 async function runLag(server: string, watchSeconds: number, outPath: string, summaryPath: string): Promise<void> {
@@ -29,7 +28,7 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
     durationMs: watchSeconds * 1000,
     read: async () => {
       current = null;
-      current = await fetchHealth({ server, fetchImpl: (url) => fetchUnlessQuiet(url) });
+      current = await fetchHealth({ server, fetchImpl: (url) => fetch(url) });
       return current.lagSeconds;
     },
     onPoint: (point) => {

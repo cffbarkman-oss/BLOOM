@@ -24,7 +24,7 @@ async function serve(t: TestContext, answer: (request: IncomingMessage, response
   return "http://127.0.0.1:" + (server.address() as AddressInfo).port;
 }
 
-test("only fetch's two silence limits change, and every other option is passed on", async (t) => {
+test("only fetch's two limits change, and every other option is passed on", async (t) => {
   const url = await serve(t, (request, response) => { response.end(JSON.stringify({ agent: request.headers["user-agent"] })); });
   await (await fetch(url)).text();
   const seen: Array<Record<string, unknown>> = [];
@@ -107,16 +107,14 @@ test("each command ends on a silent server exactly as it ends on a failed reques
   for (const [name, { answer, message }] of Object.entries(servers)) {
     await t.test(name, async (t) => {
       const origin = await serve(t, answer);
-      const [basis, lag, watchlist] = await Promise.all([
+      const [basis, watchlist] = await Promise.all([
         run(origin, [at("../src/entry.js"), "basis", MINT, "--venues"]),
-        run(origin, [at("../src/entry.js"), "lag", "--watch", "1", "--out", join(directory, "lag.jsonl")]),
         run(origin, [at("../../../../scripts/watchlist.mjs"), "--out", join(directory, "list.txt")]),
       ]);
       assert.deepEqual(basis, { status: 1, stdout: "", stderr: "venues: could not load pairs: " + message + "\n" });
-      assert.deepEqual([lag.status, lag.stderr], [0, ""]);
-      assert.match(lag.stdout, /no usable samples[^]*\n  fetch failures 1 \(not written as samples\)\n/);
       assert.deepEqual([watchlist.status, watchlist.stdout], [1, ""]);
-      assert.match(watchlist.stderr, new RegExp("^TypeError: " + message + "$", "m"));
+      // Node 24 puts an uncaught error with a cause in brackets.
+      assert.match(watchlist.stderr, new RegExp("^\\[?TypeError: " + message + "\\b", "m"));
     });
   }
 });

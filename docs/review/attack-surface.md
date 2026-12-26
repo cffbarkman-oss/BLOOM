@@ -1058,6 +1058,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | --- | --- |
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `fetch(request.url)` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `#fetch(url)` |
+| [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `fetch(url)` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
 | [packages/cli/src/quiet-fetch.ts](../../packages/cli/src/quiet-fetch.ts) | `fetch(url)` |
