@@ -1,7 +1,55 @@
 /**
- * When a poll holds back from the provider.
+ * What a poll may ask of the provider: which rows it reads how, and when it holds back.
  */
 import type { FetchLike } from "./fetcher.js";
+
+/** Rows of one slot. */
+export interface SlotRows<Row> { slot: number; rows: Row[] }
+
+/** Newest slot first. The rows of a slot keep their order. */
+export function groupBySlot<Row extends { slot: number }>(rows: Iterable<Row>): Array<SlotRows<Row>> {
+  const groups = new Map<number, SlotRows<Row>>();
+  for (const row of rows) {
+    const group = groups.get(row.slot);
+    if (group === undefined) groups.set(row.slot, { slot: row.slot, rows: [row] });
+    else group.rows.push(row);
+  }
+  return [...groups.values()].sort((a, b) => b.slot - a.slot);
+}
+
+/** Requests to read these rows singly: one each, and one per slot for the positions. */
+export const singlesCost = (rows: ReadonlyArray<{ slot: number }>): number =>
+  rows.length + new Set(rows.map((row) => row.slot)).size;
+
+/**
+ * The slots to read as whole blocks, newest first, so that everything fits in `budget` requests.
+ *
+ * Read singly, a slot costs one request per row and one for the positions. Whole, it costs one, but
+ * megabytes. So a block is only planned when single reads do not fit, and then for the fullest slots.
+ */
+export function planBlocks<Row>(groups: ReadonlyArray<SlotRows<Row>>, budget: number): Array<SlotRows<Row>> {
+  let cost = groups.reduce((sum, group) => sum + group.rows.length + 1, 0);
+  const whole = new Set<SlotRows<Row>>();
+  for (const group of [...groups].sort((a, b) => b.rows.length - a.rows.length)) {
+    if (cost <= budget) break;
+    whole.add(group);
+    cost -= group.rows.length;
+  }
+  return groups.filter((group) => whole.has(group)).slice(0, budget);
+}
+
+/** The newest rows whose single reads and positions fit in `budget` requests. */
+export function planSingles<Row>(groups: ReadonlyArray<SlotRows<Row>>, budget: number): Row[] {
+  const rows: Row[] = [];
+  let left = budget;
+  for (const group of groups) {
+    const fits = Math.min(group.rows.length, left - 1);
+    if (fits < 1) break;
+    rows.push(...group.rows.slice(-fits));
+    left -= fits + 1;
+  }
+  return rows;
+}
 
 const MAX_PAUSE_MS = 3_600_000;
 
@@ -9,18 +57,25 @@ export interface Pause {
   active(): boolean;
   /** It went wrong: pause, twice as long as last time if that pause ended only recently. */
   fail(): void;
+  /** It worked: a failure from now on is probably brief. */
+  worked(): void;
 }
 
 /** Remembers that a provider cannot do something, so that it is not tried on every poll. */
-export function createPause(firstMs: number): Pause {
+export function createPause(firstMs: number, afterWorkingMs = firstMs): Pause {
+  let shortest = firstMs;
   let length = 0;
   let until = -Infinity;
   return {
     active: () => performance.now() < until,
     fail() {
       const now = performance.now();
-      if (now >= until) length = now < until + length ? Math.min(MAX_PAUSE_MS, 2 * length) : firstMs;
+      if (now >= until) length = now < until + length ? Math.min(MAX_PAUSE_MS, 2 * length) : shortest;
       until = now + length;
+    },
+    worked() {
+      shortest = afterWorkingMs;
+      length = 0;
     },
   };
 }

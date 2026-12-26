@@ -8,11 +8,20 @@
  * Usage: BARK_RPC_URL=https://... BARK_ADDRESS=... node scripts/serve.mjs --fetcher ./scripts/fetcher-rpc.mjs
  */
 
+import { setImmediate as letOthersRun } from "node:timers/promises";
 import { createRpcFetcher } from "../packages/rpc/dist/src/fetcher.js";
 import { decodePumpfunTransaction, decodePumpfunTransactionDetailed } from "../packages/pumpfun/dist/src/decode-transaction.js";
 
 const url = process.env.BARK_RPC_URL;
 const address = process.env.BARK_ADDRESS;
+// Off by default: on, a busy address costs hundreds of megabytes per minute, and the event store, which
+// keeps everything in memory, grows many times faster. See docs/rpc-client.md.
+const catchUpSetting = process.env.BARK_RPC_CATCH_UP ?? "";
+if (!["", "0", "1"].includes(catchUpSetting)) {
+  throw new Error("BARK_RPC_CATCH_UP must be 1 (on), or 0, empty or unset (off)");
+}
+const catchUp = catchUpSetting === "1";
+
 if (!url || !address) {
   throw new Error("set BARK_RPC_URL and BARK_ADDRESS to use the rpc fetcher");
 }
@@ -22,15 +31,42 @@ const fetcher = createRpcFetcher({
   address,
   fetchImpl: (target, init) => fetch(target, init),
   limit: 10,
+  catchUp,
   // one extra request in ten buys a measured version mix; the counts are a sample, not a census
   versionSampleEvery: 10,
 });
 
+/** Outcomes of decodes done ahead, by transaction. */
+const decoded = new WeakMap();
+
+/**
+ * The scheduler decodes a whole batch in one go, about a millisecond per trade. A busy address
+ * delivers hundreds at a time, so decode them here first and let web requests in between.
+ */
 export async function fetchBatch(signal) {
-  return fetcher.fetchBatch(signal);
+  const batch = await fetcher.fetchBatch(signal);
+  if (!catchUp) return batch;
+  let since = performance.now();
+  for (const transaction of batch) {
+    if (transaction.meta?.err !== null) continue;
+    try {
+      decoded.set(transaction, decodeNow(transaction));
+    } catch {
+      // decode() below meets the same error, where the indexer records it.
+    }
+    if (performance.now() - since > 4) {
+      await letOthersRun();
+      since = performance.now();
+    }
+  }
+  return batch;
 }
 
 export function decode(transaction) {
+  return decoded.get(transaction) ?? decodeNow(transaction);
+}
+
+function decodeNow(transaction) {
   const trades = decodePumpfunTransaction(transaction);
   // report the sampled format when checked, and why when there is no trade to report
   const outcome = { trades };

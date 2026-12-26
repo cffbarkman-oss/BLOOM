@@ -1,13 +1,15 @@
 // Synthetic and offline: more new rows than the fetcher can list or read must reach the health history.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { createRpcFetcher, type FetchLike } from "@bark/rpc";
 import { FileEventStore, startScheduler } from "@bark/runner";
 
-test("a stretch that was never listed is recorded as unknown history, and survives a restart", async (t) => {
+for (const catchUp of [false, true]) test("a stretch that was never listed is recorded as unknown history, and survives a restart, catchUp " + catchUp, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, "events.jsonl");
@@ -24,7 +26,7 @@ test("a stretch that was never listed is recorded as unknown history, and surviv
         : null;
     return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
   };
-  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 10 });
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 10, catchUp });
   let polls = 0;
   let done!: () => void;
   const twice = new Promise<void>((resolve) => { done = resolve; });
@@ -45,4 +47,67 @@ test("a stretch that was never listed is recorded as unknown history, and surviv
   assert.equal(history?.unknownExtent, true);
   assert.deepEqual(history?.unknownIntervals, [{ from: 10, to: 10, status: "unknown" }, { from: 91, to: 91, status: "unknown" }]);
   assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, history?.unknownIntervals);
+});
+
+/** Runs in its own process, as serve.mjs does: the script reads the environment when it loads. */
+const served = `
+  const rows = Array.from({ length: 200 }, (_, at) => ({ signature: "s" + at, slot: 200 - at, blockTime: 1, err: at === 7 ? { e: 1 } : null }));
+  globalThis.fetch = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body);
+    const result = method === "getSignaturesForAddress" ? rows : method === "getBlock" ? null : {
+      slot: 200 - Number(params[0].slice(1)), blockTime: 1, meta: { err: null, logMessages: [] },
+      transaction: { message: { accountKeys: ["A"] } },
+    };
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  };
+  // Time that jumps, so that every decode counts as a long one.
+  let clock = 0;
+  performance.now = () => (clock += 5);
+  const { fetchBatch, decode } = await import(process.argv[1]);
+  let turns = 0;
+  let running = true;
+  const count = () => { turns += 1; if (running) setImmediate(count); };
+  setImmediate(count);
+  const batch = await fetchBatch();
+  running = false;
+  const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+  console.log(JSON.stringify({
+    turns, length: batch.length, reason: decode(batch[0]).reason,
+    equal: batch.filter((row) => same(decode(row), decode({ ...row }))).length,
+    ahead: batch.filter((row) => decode(row) === decode(row)).length,
+  }));
+`;
+
+const script = new URL("../../../../scripts/fetcher-rpc.mjs", import.meta.url);
+const environment = (setting: string | undefined): NodeJS.ProcessEnv => ({
+  BARK_RPC_URL: "https://rpc.invalid", BARK_ADDRESS: "fixture-address", ...setting === undefined ? {} : { BARK_RPC_CATCH_UP: setting },
+});
+
+for (const [setting, ahead] of [["1", 199], ["0", 0], ["", 0], [undefined, 0]] as const) {
+  test("BARK_RPC_CATCH_UP " + JSON.stringify(setting) + ": same outcomes, " + ahead + " of 200 decoded ahead with room for web requests", () => {
+    const result = spawnSync(process.execPath, ["--input-type=module", "--eval", served, script.href], {
+      env: environment(setting), encoding: "utf8", timeout: 20_000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const { turns, reason, ...counts } = JSON.parse(result.stdout) as Record<string, number | string>;
+    // One of them reverted, and is never decoded.
+    assert.deepEqual(counts, { length: 200, equal: 200, ahead });
+    assert.ok(Number(turns) >= ahead, turns + " turns");
+    assert.equal(typeof reason, "string");
+  });
+}
+
+test("serve.mjs does not start with any other value", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const setting of ["true", "2", " 1"]) {
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL("serve.mjs", script)),
+      "--port", "0", "--data", join(dir, "data"), "--fetcher", fileURLToPath(script)], {
+      env: environment(setting), encoding: "utf8", timeout: 20_000,
+    });
+    assert.equal(result.signal, null);
+    assert.equal(result.status, 1, setting);
+    assert.match(result.stderr, /BARK_RPC_CATCH_UP must be 1 \(on\), or 0, empty or unset \(off\)/);
+    assert.doesNotMatch(result.stdout, /127\.0\.0\.1:/);
+  }
 });

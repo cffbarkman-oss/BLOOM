@@ -544,7 +544,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (80)
+## Environment variable names (81)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -554,7 +554,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 
 | Name | Source sites |
 | --- | --- |
-| `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
+| `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:16`, `scripts/record-rpc.mjs:190` |
 | `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:771`, `scripts/counts.mjs:58`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:104`, `scripts/gen-api-changelog.mjs:513`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
 | `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
@@ -604,7 +604,8 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts:101` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
-| `BARK_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/ci-optional.mjs:16`, `scripts/fetcher-rpc.mjs:14`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:170`, `scripts/record-rpc.mjs:189` |
+| `BARK_RPC_CATCH_UP` | `scripts/fetcher-rpc.mjs:19` |
+| `BARK_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/ci-optional.mjs:16`, `scripts/fetcher-rpc.mjs:15`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:170`, `scripts/record-rpc.mjs:189` |
 | `BARK_SECRET_SCAN_BEFORE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/security-scan-io.mjs:101` |
 | `BARK_SECRET_SCAN_EVENT` | `.github/workflows/ci.yml (environment declaration)`, `scripts/security-scan-io.mjs:85`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts:9` |
@@ -1065,6 +1066,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
+| [packages/rpc/src/block-read.ts](../../packages/rpc/src/block-read.ts) | `fetchImpl(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
 | [packages/rpc/src/read-plan.ts](../../packages/rpc/src/read-plan.ts) | `fetchImpl(url)` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `createHttpServer((handler/options))` |
@@ -1346,7 +1348,8 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/rewards/src/cashback.ts](../../packages/rewards/src/cashback.ts) | `BigInt`, `validateCashbackProgram` |
 | [packages/rewards/src/milestones.ts](../../packages/rewards/src/milestones.ts) | `validateCreatorFeeSchedule` |
 | [packages/rewards/src/referral.ts](../../packages/rewards/src/referral.ts) | `BigInt`, `validateReferralProgram` |
-| [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
+| [packages/rpc/src/block-read.ts](../../packages/rpc/src/block-read.ts) | `Buffer.from`, `JSON.parse`, `JSON.stringify` |
+| [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `parseTransaction` |
 | [packages/runner/src/history-read.ts](../../packages/runner/src/history-read.ts) | `JSON.stringify` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
@@ -1479,7 +1482,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `.json`, `JSON.parse`, `JSON.stringify`, `decode` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs) | `decode` |
-| [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `decode` |
+| [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `decode`, `decodeNow` |
 | [scripts/flaky.mjs](../../scripts/flaky.mjs) | `JSON.parse`, `JSON.stringify`, `parseArgs` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `scanSource`, `validateSourceApprovals` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `JSON.stringify`, `json` |
