@@ -5,8 +5,8 @@
  * All events, signatures and gap rows are synthetic.
  */
 import assert from "node:assert/strict";
-import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, truncateSync,
-  writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync,
+  truncateSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test, type TestContext } from "node:test";
@@ -72,28 +72,9 @@ const gap = (slot: number | null, signature: string, extra: Partial<HistoryGap> 
   ({ source: "pumpfun", signature, slot, reason: "fetch-unavailable", attempts: 1, ...extra });
 const row = (value: HistoryGap): string => JSON.stringify(value) + "\n";
 
-/** Let the filesystem clock tick, so that the next write must get a new timestamp. */
-const tick = (): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20); };
-
-/** Make every file look old, so that an unchanged stamp is trusted without a read. */
-function settledClock(t: TestContext): void {
-  t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 60_000 });
-}
-
-/** Mutate a file between the reader's first look at it and its read of the rows. */
-function duringNextRead(t: TestContext, change: () => void): void {
-  const original = Buffer.allocUnsafe;
-  let pending = true;
-  t.mock.method(Buffer, "allocUnsafe", (size: number) => {
-    if (pending) { pending = false; change(); }
-    return original(size);
-  });
-}
-
 describe("historyStatus equals a full reread", () => {
-  for (const settled of [false, true]) for (const seed of [11, 4_242, 90_001]) {
-    test(`random history, seed ${seed}, ${settled ? "settled" : "just written"} files`, t => {
-      if (settled) settledClock(t);
+  for (const seed of [11, 4_242, 90_001, 77, 5_150, 31_337]) {
+    test(`random history, seed ${seed}`, t => {
       const next = random(seed);
       const path = join(directory(t), "events.jsonl");
       const poisoned: unknown[] = [];
@@ -148,7 +129,6 @@ describe("historyStatus equals a full reread", () => {
             store.append([next(5) === 0 ? { ...event, slot: event.slot + 1 } : event]);
           }
         }
-        if (settled) tick();
         const extra = next(3) === 0 ? gaps : [];
         const want = reference(store, path, extra);
         const evidence = want.malformedRows - (store as unknown as { view: ViewFacts }).view.malformedRows;
@@ -191,6 +171,41 @@ describe("historyStatus equals a full reread", () => {
   });
 });
 
+describe("orderingUncertain work", () => {
+  const event = (n: number, position: number | undefined) => ({ id: `s${n}:pumpfun:trade:0`, signature: "s" + n, source: "pumpfun",
+    kind: "trade", slot: n, index: 0, blockTime: 1, mint: "m", transactionIndex: position, payload: {} }) as unknown as EventEnvelope;
+
+  test("looks once at each event that has a position", t => {
+    const store = new FileEventStore(join(directory(t), "events.jsonl"));
+    store.append(Array.from({ length: 50 }, (_, i) => event(i, 0)));
+    const { events } = (store as unknown as { view: ViewFacts }).view;
+    let reads = 0;
+    const count = (from: number) => events.slice(from).forEach(item =>
+      Object.defineProperty(item, "transactionIndex", { get() { reads++; return 0; }, configurable: true, enumerable: true }));
+    count(0);
+    assert.equal(store.historyStatus().orderingUncertain, false);
+    const first = reads;
+    assert.ok(first >= 50, "the first answer looks at every event");
+    assert.equal(store.historyStatus().orderingUncertain, false);
+    assert.equal(reads, first, "nothing new to look at");
+    store.append([event(50, 0)]);
+    count(50);
+    reads = 0;
+    store.historyStatus();
+    assert.equal(reads, first / 50, "one new event");
+  });
+
+  test("an event that loses its position in place is found again", t => {
+    const store = new FileEventStore(join(directory(t), "events.jsonl"));
+    store.append([event(1, 0), event(2, 0)]);
+    assert.equal(store.historyStatus().orderingUncertain, false);
+    // No merge does this today. The scan must not depend on that.
+    const inner = store as unknown as { publish(event: EventEnvelope, view: unknown): void; view: unknown };
+    inner.publish(event(1, undefined), inner.view);
+    assert.equal(store.historyStatus().orderingUncertain, true);
+  });
+});
+
 describe("GapJournalReader", () => {
   const folded = (reader: GapJournalReader) => {
     const folds = reader.read();
@@ -206,7 +221,7 @@ describe("GapJournalReader", () => {
     const path = join(directory(t), "gaps.jsonl");
     writeFileSync(path, content);
     const reader = new GapJournalReader(path);
-    return { path, reader, check: (label: string) => assert.deepEqual(folded(reader), foldGaps(readGapJournal(path)), label) };
+    return { path, reader, check: (label: string) => assert.deepEqual(folded(reader), foldGaps([readGapJournal(path)]), label) };
   };
 
   test("parses only appended rows, and nothing when unchanged", t => {
@@ -225,30 +240,18 @@ describe("GapJournalReader", () => {
     check("after appends");
   });
 
-  test("status reads no event row to answer orderingUncertain", t => {
-    const store = new FileEventStore(join(directory(t), "events.jsonl"));
-    store.append([{ id: "s:pumpfun:trade:0", signature: "s", source: "pumpfun", kind: "trade", slot: 1, index: 0, blockTime: 1, mint: "m",
-      transactionIndex: 0, payload: {} } as unknown as EventEnvelope]);
-    let reads = 0;
-    Object.defineProperty((store as unknown as { view: ViewFacts }).view.events[0]!, "transactionIndex",
-      { get() { reads++; return 0; } });
-    assert.equal(store.historyStatus().orderingUncertain, false);
-    assert.equal(reads, 0);
-  });
-
-  test("a same-size rewrite is seen even when the file times do not move", t => {
+  test("a same-size rewrite is seen even when the file times are put back", t => {
     const { path, check } = setup(t, row(gap(100, "a")));
-    for (let i = 0; i < 200; i++) {
-      check("before rewrite " + i);
-      writeFileSync(path, row(gap(100 + i, "a"))); // often in the same clock tick as the previous write
-      check("after rewrite " + i);
+    const { atime, mtime } = statSync(path);
+    for (let i = 1; i < 200; i++) {
+      writeFileSync(path, row(gap(100 + i, "a")));
+      utimesSync(path, atime, mtime);
+      check("rewrite " + i);
     }
   });
 
-  test("a settled file is trusted only until its stamp moves", t => {
-    settledClock(t);
+  test("every kind of file change is seen, and answers repeat", t => {
     const { path, check } = setup(t, row(gap(100, "a")) + row(gap(200, "b")));
-    tick();
     check("first");
     for (const [label, change] of [
       ["same-size rewrite", () => writeFileSync(path, row(gap(101, "a")) + row(gap(201, "b")))],
@@ -263,39 +266,19 @@ describe("GapJournalReader", () => {
       ["a file again", () => { rmSync(path, { recursive: true }); writeFileSync(path, row(gap(105, "a"))); }],
     ] as const) {
       change();
-      tick();
       check(label);
       check(label + ", repeated");
     }
   });
 
   test("losing read permission is malformed evidence, not the kept rows", { skip: process.getuid?.() === 0 }, t => {
-    settledClock(t);
     const { path, reader, check } = setup(t, row(gap(100, "a")));
-    tick();
     check("readable");
     chmodSync(path, 0o000);
     check("unreadable");
     assert.equal(folded(reader).malformedRows, 1);
     chmodSync(path, 0o600);
     check("readable again");
-  });
-
-  test("a write during the read is not kept as the file's state", t => {
-    settledClock(t);
-    for (const [label, change] of [
-      ["append", (path: string) => appendFileSync(path, row(gap(500, "new")))],
-      ["same-size rewrite", (path: string) => writeFileSync(path, row(gap(777, "a")))],
-      ["truncation", (path: string) => truncateSync(path, 0)],
-      ["replacement", (path: string) => { writeFileSync(path + "2", row(gap(888, "a"))); renameSync(path + "2", path); }],
-      ["removal", (path: string) => rmSync(path)],
-    ] as const) {
-      const { path, check, reader } = setup(t, row(gap(100, "a")));
-      tick();
-      duringNextRead(t, () => change(path));
-      assert.deepEqual(folded(reader), foldGaps(readGapJournal(path)), label + ", same read");
-      check(label);
-    }
   });
 
   test("evidence larger than the 1,000-byte test bound: nothing kept, same answer", t => {
@@ -306,9 +289,24 @@ describe("GapJournalReader", () => {
       const result = folded(reader);
       assert.equal(parses.mock.callCount(), 50 + i, "nothing was kept");
       parses.mock.restore();
-      assert.deepEqual(result, foldGaps(readGapJournal(path)));
+      assert.deepEqual(result, foldGaps([readGapJournal(path)]));
       appendFileSync(path, row(gap(1_000 + i, "more")));
     }
+  });
+
+  test("rows are cut into blocks only at a newline", t => {
+    const long = row(gap(5, "é".repeat(1_500_000))); // one 3 MB row, longer than a block
+    const rows = Array.from({ length: 30_000 }, (_, i) => row(gap(i * 3, "sig-é-" + i))).join("");
+    const { path, reader, check } = setup(t, rows + long + rows + long);
+    check("first read");
+    appendFileSync(path, rows + long + row(gap(9_000_001, "last")) + "{torn");
+    check("several new blocks");
+    // The changed byte lies beyond the first compared block.
+    const content = readFileSync(path);
+    content[content.length - 200] = 0;
+    writeFileSync(path, content);
+    check("one changed byte near the end");
+    assert.equal(folded(reader).malformedRows, 2);
   });
 
   test("mergeIntervals equals one pass over the union of slots", () => {

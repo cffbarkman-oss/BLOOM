@@ -149,12 +149,10 @@ function eventView() {
     conflictingRows: 0,
     lastAppendedAt: null as number | null,
     newestEventTime: null as number | null,
-    /** Events in `events` with no known transaction position. */
-    unknownPositions: 0,
+    /** How many leading `events` were seen to have a transaction position. Only a scan raises it. */
+    positionsSeen: 0,
   };
 }
-
-const lacksPosition = (event: EventEnvelope): number => transactionPosition(event) === "unknown-position" ? 1 : 0;
 
 type EventView = ReturnType<typeof eventView>;
 type EventStoreHealth = "ok" | "degraded" | "unknown" | "stale-unknown";
@@ -398,7 +396,6 @@ export class FileEventStore {
     if (previous === undefined) {
       view.events.push(event);
       view.eventsById.set(id, event);
-      view.unknownPositions += lacksPosition(event);
       this.index(event, view);
       return;
     }
@@ -407,9 +404,8 @@ export class FileEventStore {
     // or kind. A stable suffix can also replace a prior malformed typed observation
     // that parse() did not use as merge evidence; maintain bucket membership in either case.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
-    view.unknownPositions -= lacksPosition(previous);
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
-    view.unknownPositions += lacksPosition(previous);
+    if (transactionPosition(previous) === "unknown-position") view.positionsSeen = 0;
     const nextMint = previous.kind === "trade" ? previous.mint : undefined;
     if (previousMint !== nextMint) {
       const bucket = previousMint === undefined ? undefined : view.tradesByMint.get(previousMint);
@@ -686,8 +682,7 @@ export class FileEventStore {
     const evidence = [
       ...this.decodeFailures.read(),
       ...this.historyGaps.read(),
-      foldGaps(readPendingMarker(this.path + ".pending.json")),
-      foldGaps({ gaps: additionalGaps, malformedRows: 0 }),
+      foldGaps([readPendingMarker(this.path + ".pending.json"), { gaps: additionalGaps, malformedRows: 0 }]),
     ];
     const sidecarMalformedRows = evidence.reduce((sum, item) => sum + item.malformedRows, 0);
     if (sidecarMalformedRows > 0 && sidecarMalformedRows !== this.sidecarMalformedRows) {
@@ -702,8 +697,19 @@ export class FileEventStore {
       malformedRows: this.view.malformedRows + sidecarMalformedRows,
       conflicts: countDistinct([this.view.conflictingOccurrences, ...evidence.map(item => item.conflicts)]),
       quarantined: countDistinct(evidence.map(item => item.quarantined)),
-      orderingUncertain: this.view.unknownPositions > 0,
+      orderingUncertain: this.hasUnknownPosition(),
     };
+  }
+
+  /** Continue the scan where the last one stopped. "Yes" always names an actual event, and "no"
+   * needs every event in the current list to have been looked at. */
+  private hasUnknownPosition(): boolean {
+    const { events } = this.view;
+    while (this.view.positionsSeen < events.length) {
+      if (transactionPosition(events[this.view.positionsSeen]!) === "unknown-position") return true;
+      this.view.positionsSeen++;
+    }
+    return false;
   }
 
   /** Mint-local indication of uncertain ordering among observed trades (not completeness).

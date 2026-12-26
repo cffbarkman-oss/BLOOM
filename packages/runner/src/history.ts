@@ -1,8 +1,8 @@
 /** Read-only coverage evidence. None of these records assert settlement or complete history. */
 import { constants as bufferConstants } from "node:buffer";
-import { createHash, randomUUID, type Hash } from "node:crypto";
-import { appendFileSync, closeSync, constants, fstatSync, mkdirSync, openSync, readFileSync,
-  readSync, renameSync, rmSync, writeFileSync, type BigIntStats } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync,
+  readSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { EventSource } from "@bark/stream";
 
@@ -180,16 +180,21 @@ export interface GapFold {
   conflicts: Set<string>;
 }
 
-export function foldGaps({ gaps, malformedRows }: { gaps: readonly HistoryGap[]; malformedRows: number }): GapFold {
+export function foldGaps(evidence: Iterable<{ gaps: readonly HistoryGap[]; malformedRows: number }>): GapFold {
   const slots = new Set<number>();
   const quarantined = new Set<string>();
   const conflicts = new Set<string>();
-  let unknownExtent = malformedRows > 0;
-  for (const gap of gaps) {
-    if (gap.slot === null) unknownExtent = true;
-    else slots.add(gap.slot);
-    if (gap.reason === "decode-error") quarantined.add(JSON.stringify([gap.source, gap.signature]));
-    if (gap.reason === "conflicting-occurrence") conflicts.add(gap.occurrenceId ?? JSON.stringify([gap.source, gap.signature]));
+  let malformedRows = 0;
+  let unknownExtent = false;
+  for (const item of evidence) {
+    malformedRows += item.malformedRows;
+    if (item.malformedRows > 0) unknownExtent = true;
+    for (const gap of item.gaps) {
+      if (gap.slot === null) unknownExtent = true;
+      else slots.add(gap.slot);
+      if (gap.reason === "decode-error") quarantined.add(JSON.stringify([gap.source, gap.signature]));
+      if (gap.reason === "conflicting-occurrence") conflicts.add(gap.occurrenceId ?? JSON.stringify([gap.source, gap.signature]));
+    }
   }
   return { intervals: unknownIntervals(slots), unknownExtent, malformedRows, quarantined, conflicts };
 }
@@ -205,20 +210,9 @@ export function countDistinct(sets: readonly ReadonlySet<string>[]): number {
   return count;
 }
 
-const HASH_CHUNK_BYTES = 1024 * 1024;
-// Bound on what one reader keeps between reads. Beyond it, every read parses the whole file.
-const MAX_RETAINED_FOLD_BYTES = 64 * 1024 * 1024;
-
-const sameStamp = (a: BigIntStats, b: BigIntStats): boolean => a.dev === b.dev && a.ino === b.ino &&
-  a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
-
-/** File times come from a coarse clock, so a write soon after the recorded one can leave every
- * stat field unchanged. The clock moves at least every 10 ms on Linux, but only every 1 or 2 s on
- * filesystems that store whole seconds. A file time ahead of our clock never counts as settled. */
-function hasSettled(stamp: BigIntStats, observedAtMs: number): boolean {
-  const windowMs = stamp.ctimeNs % 1_000_000n === 0n ? 2_000 : 100;
-  return observedAtMs - Number(stamp.ctimeNs / 1_000_000n) > windowMs;
-}
+// Bound on the journal bytes one reader keeps. A longer journal is parsed in full on every read.
+const MAX_KEPT_BYTES = 64 * 1024 * 1024;
+const BLOCK_BYTES = 2 * 1024 * 1024;
 
 /** Fill `target` from `position`, or report that the file ended first. */
 function readExactly(fd: number, target: Buffer, position: number): boolean {
@@ -230,98 +224,90 @@ function readExactly(fd: number, target: Buffer, position: number): boolean {
   return true;
 }
 
-function hashPrefix(fd: number, length: number, hash: Hash): boolean {
-  const buffer = Buffer.allocUnsafe(Math.min(length, HASH_CHUNK_BYTES));
-  for (let done = 0; done < length;) {
-    const chunk = buffer.subarray(0, Math.min(buffer.length, length - done));
-    if (!readExactly(fd, chunk, done)) return false;
-    hash.update(chunk);
-    done += chunk.length;
+/** Compare the file's first bytes with `expected`, every one of them, a block at a time. */
+function startsWith(fd: number, expected: Buffer): boolean {
+  const buffer = Buffer.allocUnsafe(Math.min(expected.length, BLOCK_BYTES));
+  for (let done = 0; done < expected.length;) {
+    const block = buffer.subarray(0, Math.min(buffer.length, expected.length - done));
+    if (!readExactly(fd, block, done) || !block.equals(expected.subarray(done, done + block.length))) return false;
+    done += block.length;
   }
   return true;
 }
 
-function retainedBytes(fold: GapFold): number {
-  let bytes = fold.intervals.length * 64;
-  for (const set of [fold.quarantined, fold.conflicts]) for (const value of set) bytes += 64 + value.length;
-  return bytes;
+/** Parse whole rows about a block at a time, so that a long journal never becomes one long string. */
+function* parseBlocks(rows: Buffer): Generator<GapEvidence> {
+  for (let from = 0; from < rows.length;) {
+    const cut = rows.length - from <= BLOCK_BYTES ? rows.length : rows.lastIndexOf(10, from + BLOCK_BYTES) + 1;
+    const to = cut > from ? cut : rows.indexOf(10, from) + 1; // one row longer than a block
+    yield parseGapRows(rows.toString("utf8", from, to));
+    from = to;
+  }
 }
 
-interface KnownJournal {
-  stamp: BigIntStats;
-  /** The stamp was already old when the bytes were read, so a write that starts later must change
-   * it. An append that was under way changes the size. Not seen until the next change: an overwrite
-   * of the same size that stalled for longer than the settle window (the kernel sets the times
-   * before it copies the data), a store through a memory map, and a disk fault. Nothing in Bark
-   * writes a gap journal in those ways; it only appends. */
-  settled: boolean;
-  /** All rows up to the last newline, and the digest of exactly those bytes. */
-  rows: GapFold;
-  rowBytes: number;
-  digest: string;
-  /** A final row without a newline. Another append may still complete or damage it. */
-  tail: GapFold;
+interface KeptRows {
+  /** The first `length` bytes are whole rows, each with its newline. The rest is spare room. */
+  buffer: Buffer;
+  length: number;
+  /** The facts parsed from exactly those bytes. */
+  facts: GapFold;
 }
 
 /** Repeated reads of one gap journal, always equal to a fresh `readGapJournal`.
  *
- * Kept rows are evidence only while the file proves them. A settled, unchanged stamp needs no
- * read. In every other case all bytes are read again: rows whose SHA-256 still matches are not
- * parsed twice, and anything else (replaced, truncated, rewritten) is parsed from the start.
- * If the file changes during the read, or cannot be observed, `readGapJournal` decides. */
+ * Every read loads the whole file. Kept facts are used only while the file still starts with
+ * exactly the bytes they were parsed from; then only later rows are parsed. Any other content
+ * (replaced, truncated, rewritten) is parsed from the start. File times are never trusted, and
+ * whatever cannot be read this way is left to `readGapJournal`. */
 export class GapJournalReader {
   private readonly path: string;
-  private readonly maxRetainedBytes: number;
-  private known: KnownJournal | undefined;
+  private readonly maxKeptBytes: number;
+  private kept: KeptRows | undefined;
 
-  constructor(path: string, maxRetainedBytes = MAX_RETAINED_FOLD_BYTES) {
+  constructor(path: string, maxKeptBytes = MAX_KEPT_BYTES) {
     this.path = path;
-    this.maxRetainedBytes = maxRetainedBytes;
+    this.maxKeptBytes = maxKeptBytes;
   }
 
   /** The folds together cover the file. They are the reader's own state: do not edit them. */
   read(): readonly GapFold[] {
+    const kept = this.kept;
+    // Set again only by a complete read, so a failure on the way leaves nothing half updated.
+    this.kept = undefined;
     let fd: number | undefined;
     try {
-      fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
-      const observed = this.observe(fd);
-      if (observed !== undefined) return observed;
+      fd = openSync(this.path, "r");
+      const file = fstatSync(fd);
+      // A file too long for one string is unreadable evidence; readGapJournal reports it so.
+      const readable = file.isFile() && file.size <= bufferConstants.MAX_STRING_LENGTH;
+      const folds = readable ? this.observe(fd, file.size, kept) : undefined;
+      if (folds !== undefined) return folds;
     } catch (error) {
-      this.known = undefined;
       if (fd === undefined && (error as NodeJS.ErrnoException).code === "ENOENT") return [];
     } finally {
       if (fd !== undefined) closeSync(fd);
     }
-    return [foldGaps(readGapJournal(this.path))];
+    return [foldGaps([readGapJournal(this.path)])];
   }
 
-  private observe(fd: number): readonly GapFold[] | undefined {
-    const startedAt = Date.now();
-    const stamp = fstatSync(fd, { bigint: true });
-    const known = this.known;
-    if (known !== undefined && known.settled && sameStamp(known.stamp, stamp)) return [known.rows, known.tail];
-    // A file too long for one string is unreadable evidence; readGapJournal reports it so.
-    if (!stamp.isFile() || stamp.size > BigInt(bufferConstants.MAX_STRING_LENGTH)) return undefined;
-
-    const size = Number(stamp.size);
-    let hash = createHash("sha256");
-    const verified = known !== undefined && known.rowBytes <= size &&
-      hashPrefix(fd, known.rowBytes, hash) && hash.copy().digest("hex") === known.digest ? known : undefined;
-    if (verified === undefined) hash = createHash("sha256");
-    const start = verified?.rowBytes ?? 0;
-    const bytes = Buffer.allocUnsafe(size - start);
-    if (!readExactly(fd, bytes, start) || !sameStamp(stamp, fstatSync(fd, { bigint: true }))) return undefined;
-
-    // Splitting at a newline byte cannot split a UTF-8 character.
-    const end = bytes.lastIndexOf(10) + 1;
-    let rows = foldGaps(parseGapRows(bytes.toString("utf8", 0, end)));
-    const tail = foldGaps(parseGapRows(bytes.toString("utf8", end)));
-    if (verified !== undefined) rows = end === 0 ? verified.rows : extendFold(verified.rows, rows);
-    this.known = retainedBytes(rows) > this.maxRetainedBytes ? undefined : {
-      stamp, settled: hasSettled(stamp, startedAt), rows, rowBytes: start + end,
-      digest: hash.update(bytes.subarray(0, end)).digest("hex"), tail,
-    };
-    return [rows, tail];
+  private observe(fd: number, size: number, kept: KeptRows | undefined): readonly GapFold[] | undefined {
+    const known = kept !== undefined && kept.length <= size && startsWith(fd, kept.buffer.subarray(0, kept.length)) ? kept : undefined;
+    const start = known?.length ?? 0;
+    let buffer = known?.buffer ?? Buffer.allocUnsafeSlow(size);
+    if (buffer.length < size) {
+      buffer = Buffer.allocUnsafeSlow(size + (size >> 3));
+      known!.buffer.copy(buffer, 0, 0, start);
+    }
+    const added = buffer.subarray(start, size);
+    if (!readExactly(fd, added, start)) return undefined;
+    // Splitting at a newline byte cannot split a UTF-8 character. A final row without a newline
+    // is never kept: another append may still complete or damage it.
+    const end = added.lastIndexOf(10) + 1;
+    const later = foldGaps(parseBlocks(added.subarray(0, end)));
+    const facts = known === undefined ? later : end === 0 ? known.facts : extendFold(known.facts, later);
+    const tail = foldGaps([parseGapRows(added.toString("utf8", end))]);
+    if (size <= this.maxKeptBytes) this.kept = { buffer, length: start + end, facts };
+    return [facts, tail];
   }
 }
 
