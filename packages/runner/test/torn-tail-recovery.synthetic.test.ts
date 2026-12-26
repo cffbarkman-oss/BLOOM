@@ -167,7 +167,7 @@ test("a tail torn at every byte of the last row is isolated once, without parsin
   }
 });
 
-test("a full disk that keeps part of a batch replays once, then waits for space without reparsing", t => {
+test("a full disk that keeps part of a batch is parsed at each retry and holds no second view", t => {
   const dir = directory(t);
   const fault = faults(t);
   const batch = [row(3), row(4)];
@@ -184,16 +184,17 @@ test("a full disk that keeps part of a batch replays once, then waits for space 
     assert.ok(pair.bytes().equals(partial));
     // Still full: nothing more fits, not even the newline that isolates the tail.
     fault.next = { bytes: 0, code: "ENOSPC" };
-    // Rows staged by a recovery become visible only once the newline is on disk. The control has the
+    // Replayed rows become visible only once the newline is on disk. The control has the
     // same code, so check against a fixed count. A partial write that ends in a newline needs none.
     const visible = written === boundary ? 3 : written === content.length ? 4 : 2;
-    pair.append(batch, label + ", retry 1");
-    assert.ok(pair.parsed >= 2, "new bytes are always parsed");
-    assert.equal(pair.subject.size(), visible, label + ": visible after retry 1");
-    for (const retry of [2, 3]) {
+    for (const retry of [1, 2, 3]) {
       pair.append(batch, label + ", retry " + retry);
-      assert.equal(pair.parsed, 0, "the same bytes are not parsed twice");
+      if (visible === 2 || retry === 1) assert.ok(pair.parsed >= 2, "no replay is kept beside the visible view");
+      else assert.equal(pair.parsed, 0, "the visible view is the replay of these bytes");
       assert.equal(pair.subject.size(), visible, label + ": visible after retry " + retry);
+      const { view, replayed } = pair.subject as unknown as { view: object; replayed: object | undefined };
+      assert.deepEqual(Object.values(pair.subject).filter(value => value instanceof Object && "events" in value), [view]);
+      assert.ok(Object.values(replayed ?? {}).every(value => typeof value !== "object"), "the remembered replay holds no rows");
     }
     assert.ok(pair.bytes().equals(partial));
     delete fault.next;
@@ -203,6 +204,22 @@ test("a full disk that keeps part of a batch replays once, then waits for space 
     pair.append([row(5)], label + ", after");
     pair.matchesReopened(label + ", after");
   }
+});
+
+test("a torn tail that a full disk refuses to isolate is retried without parsing", t => {
+  const fault = faults(t);
+  const image = Buffer.from(line(row(1)) + line(row(2)) + line(row(3)).slice(0, 60));
+  const pair = new Pair(directory(t), image);
+  fault.next = { bytes: 0, code: "ENOSPC" };
+  for (const retry of [1, 2, 3]) {
+    assert.deepEqual(pair.append([row(4)], "refused " + retry), failed("ENOSPC"));
+    assert.equal(pair.parsed, 0);
+    assert.ok(pair.bytes().equals(image));
+  }
+  delete fault.next;
+  assert.deepEqual(pair.append([row(4)], "healed"), added(1));
+  assert.equal(pair.parsed, 0);
+  pair.matchesReopened("healed");
 });
 
 test("a failed write that left no bytes reparses rows appended by this process, once", t => {
@@ -361,40 +378,131 @@ test("seeded crash, fault and foreign-writer histories match a store that always
   assert.ok(reused > 20, "the seeds must exercise reuse, saw " + reused);
 });
 
-test("replay digest: exact bytes only, dropped by an accepted append", t => {
+type Hint = { size: bigint; digest: string; unterminated: boolean };
+const hints = (store: FileEventStore) => store as unknown as { replayed: Hint | undefined };
+
+test("a price stored as an object is read back from disk, whatever a caller did to it", t => {
+  const dir = directory(t);
+  const torn = line(row(3)).slice(0, 60);
+  for (const field of ["price", "quoteMint", "quoteDecimals"]) {
+    const odd = row(1, { payload: { price: 1, baseSize: 1n, quoteSize: 1n, [field]: { synthetic: 1 } } });
+    const pair = new Pair(dir, line(odd) + line(row(2)) + torn);
+    const trade = pair.subject.tradesFor(MINTS[1]!)[0] as unknown as Record<string, { synthetic: number }>;
+    trade[field]!.synthetic = 666;
+    pair.append([row(4)], field);
+    assert.ok(pair.parsed > 0, field + ": a mutable value is parsed again");
+    assert.deepEqual(pair.subject.all()[0], odd);
+    pair.matchesReopened(field);
+  }
+  const pair = new Pair(dir, line(row(1, { payload: { price: null, baseSize: 1n, quoteSize: 1n, quoteDecimals: null } })) + torn);
+  pair.append([row(4)], "null");
+  assert.equal(pair.parsed, 0, "null cannot be changed in place");
+});
+
+test("replay hint: exact bytes only, dropped by an accepted append and useless if it were not", t => {
+  const fault = faults(t);
+  const content = line(row(1)) + "{torn";
+  const pair = new Pair(directory(t), content);
+  const store = hints(pair.subject);
+  const opened = store.replayed!;
+  assert.deepEqual(opened, { size: BigInt(Buffer.byteLength(content)), unterminated: true,
+    digest: createHash("sha256").update(content).digest("hex") });
+  pair.append([row(2)], "accepted");
+  assert.equal(store.replayed, undefined);
+  // Suppose the drop were missed and another writer restored the replayed bytes. The digest that
+  // follows accepted appends still differs from the hint, so the extra row is not kept.
+  fault.next = { bytes: 0, code: "EIO" };
+  pair.append([row(3)], "failure");
+  delete fault.next;
+  pair.external(file => truncateSync(file, Buffer.byteLength(content)));
+  store.replayed = opened;
+  pair.append([row(3)], "recovered");
+  assert.ok(pair.parsed > 0);
+  assert.deepEqual(pair.subject.all().map(event => event.id), [1, 3].map(n => row(n).id));
+  pair.matchesReopened("recovered");
+});
+
+/** Run one append while the next file opened for reading is another one. */
+function openingInstead(t: TestContext, other: string, action: () => unknown): unknown {
+  const original = fs.openSync;
+  let armed = true;
+  const mocked = t.mock.method(fs, "openSync", ((path: string, ...rest: [number]) => {
+    const target = armed ? other : path;
+    armed = false;
+    return original(target, ...rest);
+  }) as typeof fs.openSync);
+  syncBuiltinESMExports();
+  try { return action(); } finally { mocked.mock.restore(); syncBuiltinESMExports(); }
+}
+
+test("the hashed file must be the file at the journal path", t => {
+  const dir = directory(t);
+  const content = line(row(1)) + line(row(2)) + "{torn";
+  const pair = new Pair(dir, content);
+  // The path now holds other bytes of the same size. The opened file still has the old ones, as
+  // when the journal is swapped between the stat and the open.
+  const copy = join(dir, "copy.synthetic");
+  writeFileSync(copy, content);
+  writeFileSync(pair.files[0], content.replace("synthetic-1:", "synthetic-9:"));
+  assert.deepEqual(openingInstead(t, copy, () => pair.subject.append([row(4)])), { added: 1, duplicates: 0 });
+  assert.deepEqual(pair.subject.all().map(event => event.id), [2, 4].map(n => row(n).id), "the rewritten row is refused");
+  pair.matchesReopened("swapped");
+});
+
+test("an I/O error at any file check fails the append exactly as a full replay does", t => {
+  const file = join(directory(t), "subject.jsonl");
+  const content = line(row(1)) + "{torn";
+  const calls = { statSync: 3, openSync: 1, fstatSync: 2, readSync: 1 };
+  for (const [name, count] of Object.entries(calls) as [keyof typeof calls, number][]) for (let nth = 1; nth <= count; nth++) {
+    const results = [false, true].map(forget => {
+      writeFileSync(file, content);
+      const store = new FileEventStore(file, { logger: { log() {} } as never });
+      if (forget) hints(store).replayed = undefined;
+      const original = fs[name] as (...args: unknown[]) => unknown;
+      let seen = 0;
+      const mocked = t.mock.method(fs, name, ((...args: unknown[]) => {
+        if (++seen === nth) throw Object.assign(new Error("synthetic EIO"), { code: "EIO" });
+        return original(...args);
+      }) as never);
+      syncBuiltinESMExports();
+      let result: unknown;
+      try { result = outcome(() => store.append([row(3)])); } finally { mocked.mock.restore(); syncBuiltinESMExports(); }
+      return { result, state: observed(store), bytes: readFileSync(file, "utf8") };
+    });
+    assert.deepEqual(results[0], results[1], name + " " + nth);
+    assert.deepEqual(results[0]!.result, failed("EIO"), name + " " + nth);
+    assert.equal(results[0]!.bytes, content, "nothing is written after a failed check");
+  }
+});
+
+test("a journal of another size is read once, not hashed first", t => {
+  const file = join(directory(t), "subject.jsonl");
+  writeFileSync(file, line(row(1)) + "{torn");
+  const store = new FileEventStore(file, { logger: { log() {} } as never });
+  appendFileSync(file, "x");
+  const original = fs.openSync;
+  let opened = 0;
+  const mocked = t.mock.method(fs, "openSync", ((...args: Parameters<typeof fs.openSync>) => {
+    if (args[1] !== "a") opened++; // appendFileSync opens for writing by itself
+    return original(...args);
+  }) as typeof fs.openSync);
+  syncBuiltinESMExports();
+  try { store.append([row(3)]); } finally { mocked.mock.restore(); syncBuiltinESMExports(); }
+  assert.equal(opened, 1);
+});
+
+test("a journal cut short while it is hashed is neither reused nor healed", t => {
   const file = join(directory(t), "subject.jsonl");
   const content = line(row(1)) + "{torn";
   writeFileSync(file, content);
   const store = new FileEventStore(file, { logger: { log() {} } as never });
-  const inner = store as unknown as { replayed: { digest: string; size: bigint; view: unknown } | undefined; view: unknown };
-  assert.equal(inner.replayed!.digest, createHash("sha256").update(content).digest("hex"));
-  assert.equal(inner.replayed!.size, BigInt(Buffer.byteLength(content)));
-  assert.equal(inner.replayed!.view, inner.view, "no second view is held");
-  store.append([row(2)]);
-  assert.equal(inner.replayed, undefined);
-});
-
-test("a remembered replay is released when a refresh or a new replay replaces its view", t => {
-  const file = join(directory(t), "subject.jsonl");
-  const last = line(row(2));
-  const open = () => {
-    writeFileSync(file, line(row(1)) + last.slice(0, 60));
-    const store = new FileEventStore(file, { logger: { log() {} } as never });
-    return { store, inner: store as unknown as { replayed: unknown; readReplay(before: unknown): unknown } };
-  };
-  // A process that only reads never appends, so the refresh itself must let the old view go.
-  const reader = open();
-  assert.notEqual(reader.inner.replayed, undefined);
-  appendFileSync(file, last.slice(60));
-  assert.equal(reader.store.size(), 2, "the read rebuilt the view");
-  assert.equal(reader.inner.replayed, undefined, "refresh keeps no old view");
-  // Recovery of changed bytes: the old replay must be gone before the new one is built.
-  const writer = open();
-  appendFileSync(file, "x");
-  const readReplay = writer.inner.readReplay;
-  const held: unknown[] = [];
-  writer.inner.readReplay = before => { held.push(writer.inner.replayed); return readReplay.call(writer.store, before); };
-  writer.store.append([row(3)]);
-  assert.deepEqual(held, [undefined], "one parse, with no old replay beside it");
-  assert.equal(writer.inner.replayed, undefined, "nothing is kept once the append is accepted");
+  const original = fs.readSync;
+  const mocked = t.mock.method(fs, "readSync", ((...args: Parameters<typeof fs.readSync>) => {
+    truncateSync(file, 10);
+    return original(...args);
+  }) as typeof fs.readSync);
+  syncBuiltinESMExports();
+  try { assert.throws(() => store.append([row(3)]), /changed during replay; retry recovery/); }
+  finally { mocked.mock.restore(); syncBuiltinESMExports(); }
+  assert.equal(readFileSync(file, "utf8"), content.slice(0, 10));
 });

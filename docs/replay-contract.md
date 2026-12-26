@@ -146,12 +146,11 @@ exact bytes, so scanner storage is bounded by the fixed chunk and longest
 individual record rather than journal length. A stable descriptor and
 path stamp must agree before and after scanning; a changed image cannot
 be acknowledged or healed. Writer recovery still rereads and hashes the
-whole journal, but parses it again only if the size or SHA-256 differs from
-the last completed replay, or if rows were indexed since then. The existing 16 MiB running-reader refresh
+whole journal, but keeps the current view without parsing again if that
+view came from one replay and the size and SHA-256 are still the same. The existing 16 MiB running-reader refresh
 limit is unchanged. A recovery may stage a second retained index before
-publication, and keeps it between attempts while the newline that isolates a
-torn tail cannot be written; sidecar aggregation and retained views remain
-dependent on cardinality.
+publication; sidecar aggregation and retained views remain dependent on
+cardinality.
 
 Initial advisory resource budgets (per worker and measurement):
 

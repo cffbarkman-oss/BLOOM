@@ -161,10 +161,9 @@ export class FileEventStore {
   private stamp: FileStamp | undefined;
   // Incremental digest of the verified journal image. Never expose this local integrity state.
   private verifiedHash: Hash | undefined;
-  // The last completed replay with the size and SHA-256 of the exact bytes it parsed. Dropped
-  // before its view changes, so recovery can only reuse a view that a new replay of the same
-  // bytes would rebuild. It proves nothing about the current file: see sameReplay().
-  private replayed: { view: EventView; size: bigint; digest: string; unterminated: boolean } | undefined;
+  // Set while the current view is exactly what one replay of these bytes built. Only a hint:
+  // sameReplay() checks it against verifiedHash and the file itself. Holds no view or rows.
+  private replayed: { size: bigint; digest: string; unterminated: boolean } | undefined;
   private stale = false;
   private writeUncertain = false;
   private readonly logger: Logger;
@@ -187,7 +186,7 @@ export class FileEventStore {
           this.view = replay.view;
           this.stamp = before;
           this.verifiedHash = replay.hash;
-          this.retainReplay(replay, before);
+          this.rememberReplay(replay.unterminated);
           // Defer tail recovery until the next append so read-only opens remain read-only.
           this.writeUncertain = replay.unterminated;
           const conflicts = this.view.conflictingRows;
@@ -272,7 +271,6 @@ export class FileEventStore {
           return;
         }
         this.view = candidate;
-        this.replayed = undefined;
       }
       this.verifiedHash = previousHash === undefined
         ? createHash("sha256").update(content)
@@ -469,8 +467,8 @@ export class FileEventStore {
   }
 
   private publishIndexed(events: readonly EventEnvelope[]): void {
-    // The view is about to hold rows beyond the replayed bytes. An appended row can also read
-    // back differently (an invalid typed append is rejected on replay), so recovery must reparse.
+    // An indexed row can read back differently from disk (an invalid typed append is rejected
+    // on replay), so from here recovery must parse the journal again.
     this.replayed = undefined;
     const affectedMints = new Set<string>();
     // Replacement/recovery create a fresh EventView. An accepted suffix or acknowledged
@@ -545,17 +543,28 @@ export class FileEventStore {
     } finally { closeSync(fd); }
   }
 
-  private retainReplay(replay: Replay, before: BigIntStats): void {
-    this.replayed = { view: replay.view, size: before.size,
-      digest: replay.hash.copy().digest("hex"), unterminated: replay.unterminated };
+  private rememberReplay(unterminated: boolean): void {
+    this.replayed = this.stamp == null || this.verifiedHash === undefined ? undefined :
+      { size: this.stamp.size, digest: this.verifiedHash.copy().digest("hex"), unterminated };
   }
 
-  /** Reuse the last replay only if the journal still holds the very bytes it parsed: reread and
-   * hash all of them, under the same stamp checks as readReplay(). File times are not trusted,
-   * since a same-size rewrite can keep or restore them. Undefined means replay in full. */
+  /** Keep the current view instead of rebuilding it, only if it came from one replay and the
+   * journal still holds the very bytes of that replay: read and hash all of them again, with the
+   * same file checks as readReplay(). File times are never enough. Any doubt returns undefined,
+   * which means replay in full. */
   private sameReplay(before: BigIntStats): Replay | undefined {
     const known = this.replayed;
     if (known === undefined || !before.isFile() || before.size !== known.size) return undefined;
+    // verifiedHash follows every accepted append and refresh by itself. If rows were added
+    // without dropping the hint above, the two digests differ.
+    if (this.verifiedHash?.copy().digest("hex") !== known.digest) return undefined;
+    // chartTrades() hands out these three fields uncopied. A caller cannot change a primitive,
+    // but an object (malformed evidence) may no longer be what the journal says.
+    const mutable = (value: unknown) => typeof value === "object" && value !== null;
+    for (const event of this.view.events) {
+      const payload = event.payload as Record<string, unknown> | null;
+      if (mutable(payload?.price) || mutable(payload?.quoteMint) || mutable(payload?.quoteDecimals)) return undefined;
+    }
     const fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
     try {
       if (!sameStamp(before, fstatSync(fd, { bigint: true }))) return undefined;
@@ -570,24 +579,19 @@ export class FileEventStore {
       }
       if (!sameStamp(before, fstatSync(fd, { bigint: true })) || !sameStamp(before, fileStamp(this.path)) ||
           hash.copy().digest("hex") !== known.digest) return undefined;
-      return { view: known.view, hash, unterminated: known.unterminated };
+      return { view: this.view, hash, unterminated: known.unterminated };
     } finally { closeSync(fd); }
   }
 
   /** Recover both reopened unterminated tails and uncertain writes in this process. */
   private recoverWrite(): void {
     const before = fileStamp(this.path);
-    const known = before === null ? undefined : this.sameReplay(before);
-    // Free a replay of other bytes before parsing, so recovery never holds a third view.
-    if (known === undefined) this.replayed = undefined;
     const replay = before === null
       ? { view: eventView(), hash: createHash("sha256"), unterminated: false }
-      : known ?? this.readReplay(before);
+      : this.sameReplay(before) ?? this.readReplay(before);
     if (replay === undefined || !sameStamp(before, fileStamp(this.path))) {
       throw new Error("event store changed during replay; retry recovery");
     }
-    // If isolating the tail fails (a full disk), the next attempt can reuse this staged replay.
-    if (before !== null) this.retainReplay(replay, before);
     // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
     // if this itself fails. Like normal appends, recovery assumes a single writer.
     if (replay.unterminated) appendFileSync(this.path, "\n", "utf8");
@@ -600,6 +604,7 @@ export class FileEventStore {
     } else {
       this.rememberStamp(before, replay.unterminated ? "\n" : "");
     }
+    this.rememberReplay(false);
   }
 
   /** Appends new occurrences and compatible enrichments. Duplicates count attempts, not rows.
