@@ -352,6 +352,13 @@ test("what a temporarily replaced reader returned is not kept once the journal's
   delete (h.domain as Partial<typeof h.domain>).all;
   assert.equal(shown(), false);
 
+  // The same, by a reader that puts the journal's own back while it runs.
+  h.domain.all = () => {
+    delete (h.domain as Partial<typeof h.domain>).all;
+    return h.domain.all().map(record => record.kind === "preference" ? { ...record, enabled: false } : record);
+  };
+  assert.deepEqual([shown(), shown(), shown()], [true, false, false]);
+
   const m = pairOfPeople();
   const target = { kind: "post", id: m.post.id } as const;
   m.first.moderation.moderate(moderator, { id: "synthetic-hide", target, action: "hide", ground: "spam", reason: "synthetic" });

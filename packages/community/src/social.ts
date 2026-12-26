@@ -385,10 +385,10 @@ export class SocialService {
    * ended, and names what came after. Without that, everything is replayed.
    * A refused record leaves the kept replay as it was, so it is refused again. */
   private load(): State {
-    const kept = this.kept;
-    const since = (s: State) => this.repository.since?.(s.ids.size, s.lastId, this.repository.all);
+    const kept = this.kept, reader = this.repository.all; // the one used is the one vouched for
+    const since = (s: State) => this.repository.since?.(s.ids.size, s.lastId, reader);
     const added = kept && since(kept);
-    const s = !added ? replay(this.repository.all()) : added.length ? replay(added, kept) : kept;
+    const s = !added ? replay(reader.call(this.repository)) : added.length ? replay(added, kept) : kept;
     if (added ?? since(s)) this.kept = s;
     return s;
   }
