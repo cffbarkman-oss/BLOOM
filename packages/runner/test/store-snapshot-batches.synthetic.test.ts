@@ -1,7 +1,7 @@
 // Synthetic data. snapshotBatches() must hand over exactly what snapshot() copies: equal rows in the
 // same order that share no object with the store.
 import assert from "node:assert/strict";
-import fs, { appendFileSync, mkdtempSync, rmSync, statSync, truncateSync } from "node:fs";
+import fs, { appendFileSync, mkdtempSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -129,6 +129,7 @@ test("synthetic: a view change is caught even when failed file checks leave the 
   // written, and fails again: same stamp, stale as before, but another view or another row count.
   const cases: Record<string, { tail: string; write: EventEnvelope[]; rows: number }> = {
     "row count": { tail: "", write: [trade(900)], rows: 301 },
+    // Another writer also changed a stored row, so recovery has to build a new view of the same length.
     "view replaced by recovery of a torn row": { tail: '{"synthetic":true', write: [], rows: 300 },
   };
   const patched = fs as { statSync: typeof fs.statSync };
@@ -151,6 +152,7 @@ test("synthetic: a view change is caught even when failed file checks leave the 
     assert.throws(() => store.snapshotBatches(() => {
       visits++;
       fails = (now) => now > size;
+      if (tail !== "") writeFileSync(path, readFileSync(path, "utf8").replace('"synthetic-mint-1"', '"synthetic-mint-7"'));
       store.append(write);
     }), /event store changed during a batched read/, name);
     assert.equal(visits, 1, name);
