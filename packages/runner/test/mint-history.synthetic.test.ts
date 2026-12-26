@@ -276,12 +276,13 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
           assert.equal(answer(() => store.candleHistoryPage(mint, interval, 500)), answer(() => reopened.candleHistoryPage(mint, interval, 500)), label);
         }
       }
-      // A good optional field of the invalid row stays, as before.
+      // Optional metadata inherited solely from a rejected row is cleared on replacement to match reopen.
       const late = row(9_500, mint, 9_500, { pool: "SyntheticPool", transactionIndex: 3 });
       store.append([{ ...late, blockTime: undefined } as unknown as EventEnvelope]);
       delete late.pool;
       second().append([late]);
-      assert.equal(store.tradeHistoryPage(mint, 1).items[0]?.pool, "SyntheticPool");
+      assert.equal(store.tradeHistoryPage(mint, 1).items[0]?.pool, undefined);
+      assert.equal(store.tradeHistoryPage(mint, 1).items[0]?.pool, second().tradeHistoryPage(mint, 1).items[0]?.pool);
     }
   });
 
@@ -298,6 +299,32 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.equal(chart().orderingUncertain, false);
     store.append([row(9_002, mint, 9_200, { payload: { ...(late.payload as object), quoteDecimals: 999 } })]);
     assert.throws(chart, { code: "chart-history-unavailable", reason: "invalid-history" });
+  });
+
+  test("a " + size + " mint drops mint and ordering evidence from a rejected row when a valid suffix replaces it", t => {
+    const { store, mint: mintA, second } = open(t);
+    const mintB = "ReplacementMint" + size;
+    const beforeA = store.candleHistoryPage(mintA, "1m", 500).total;
+    const base = row(9_500, mintA, 9_500);
+    store.append([{ ...base, transactionIndex: -1 }]);
+    const withoutMintAndTx: EventEnvelope = { ...base };
+    delete withoutMintAndTx.mint;
+    delete withoutMintAndTx.transactionIndex;
+    second().append([withoutMintAndTx]);
+    const checkParity = (label: string) => {
+      const reopened = second();
+      assert.equal(store.candleHistoryPage(mintA, "1m", 500).total, reopened.candleHistoryPage(mintA, "1m", 500).total, label + " mintA");
+      assert.equal(store.candleHistoryPage(mintB, "1m", 500).total, reopened.candleHistoryPage(mintB, "1m", 500).total, label + " mintB");
+      assert.equal(store.healthObservation().history?.conflicts ?? 0, reopened.healthObservation().history?.conflicts ?? 0, label + " conflicts");
+    };
+    checkParity("after valid replacement without mint");
+    assert.equal(store.candleHistoryPage(mintA, "1m", 500).total, beforeA);
+    assert.equal(store.candleHistoryPage(mintB, "1m", 500).total, 0);
+    second().append([{ ...withoutMintAndTx, mint: mintB }]);
+    checkParity("after mintB enrichment");
+    assert.equal(store.candleHistoryPage(mintA, "1m", 500).total, beforeA);
+    assert.equal(store.candleHistoryPage(mintB, "1m", 500).total, 1);
+    assert.equal(store.healthObservation().history?.conflicts ?? 0, 0);
   });
 }
 

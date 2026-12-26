@@ -403,6 +403,7 @@ export class FileEventStore {
       view.newestEventTime = Math.max(view.newestEventTime ?? event.blockTime, event.blockTime);
     }
     const previous = view.eventsById.get(id);
+    const wasInvalid = previous !== undefined && view.invalid.has(previous);
     if (valid) view.invalid.delete(previous ?? event);
     else view.invalid.add(previous ?? event);
     if (previous === undefined) {
@@ -414,8 +415,12 @@ export class FileEventStore {
     // The objects are private; updating an indexed occurrence in place also updates its
     // position metadata in the mint bucket. Replay may supply a previously absent mint
     // or kind. A stable suffix can also replace a prior malformed typed observation
-    // that parse() did not use as merge evidence; maintain bucket membership in either case.
+    // that parse() did not use as merge evidence; clear all fields inherited solely from
+    // the rejected observation before copying the valid replacement.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
+    if (valid && wasInvalid) {
+      for (const key of Reflect.ownKeys(previous)) delete (previous as unknown as Record<PropertyKey, unknown>)[key];
+    }
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
     const nextMint = previous.kind === "trade" ? previous.mint : undefined;
     if (previousMint !== nextMint) {
@@ -493,20 +498,13 @@ export class FileEventStore {
       if (!valid) this.malformed(event, this.view);
       const id = canonicalEventId(event);
       const previous = this.view.eventsById.get(id);
-      let bad: ("transactionIndex" | "mint" | "pool")[] = [];
       // Remove before publication mutates replay order in place.
       if (previous !== undefined) {
         const wasValid = !this.view.invalid.has(previous);
         if (wasValid && previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
         this.view.readHistory.remove(previous, wasValid);
-        // A bad optional field of an invalid row must not stay on a valid one: the next enrichment
-        // would copy it, and the trade would be left out until the store is reopened.
-        if (valid && !wasValid) bad = (["transactionIndex", "mint", "pool"] as const)
-          .filter(key => event[key] === undefined && !envelope({ ...event, [key]: previous[key] }));
-        for (const key of bad) Object.assign(event, { [key]: undefined });
       }
       this.publish(event, this.view, valid, id);
-      for (const key of bad) delete previous![key];
       // Invalid typed appends remain in the existing diagnostics/read view, but cannot
       // enter a replay-order index whose binary searches require valid total-order keys.
       this.view.readHistory.add(this.view.eventsById.get(id)!, valid);
