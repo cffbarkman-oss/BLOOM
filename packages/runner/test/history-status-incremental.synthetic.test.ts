@@ -5,8 +5,9 @@
  * All events, signatures and gap rows are synthetic.
  */
 import assert from "node:assert/strict";
-import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync,
+import fs, { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync,
   symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test, type TestContext } from "node:test";
@@ -313,6 +314,26 @@ describe("GapJournalReader", () => {
     };
     assert.deepEqual(readWhileGrowing("allocUnsafeSlow", 900), [1, 51], "first read");
     for (let i = 1; i <= 5; i++) assert.deepEqual(readWhileGrowing("allocUnsafe", 900 + i * 2), [1, 1], "later read " + i);
+    check("after");
+  });
+
+  test("a row that lands after the reported size was already read is still counted", t => {
+    const { path, reader, check } = setup(t, row(gap(1, "a")) + row(gap(3, "b")));
+    const patched = fs as { readSync: typeof fs.readSync };
+    const original = fs.readSync;
+    const restore = () => { patched.readSync = original; syncBuiltinESMExports(); };
+    t.after(restore);
+    let appended = false;
+    patched.readSync = ((...args: Parameters<typeof fs.readSync>) => {
+      const bytes = original(...args);
+      if (!appended) { appended = true; appendFileSync(path, row(gap(900, "late"))); }
+      return bytes;
+    }) as typeof fs.readSync;
+    syncBuiltinESMExports();
+    const during = folded(reader);
+    restore();
+    assert.ok(appended);
+    assert.equal(during.intervals.length, 3);
     check("after");
   });
 
