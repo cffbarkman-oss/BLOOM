@@ -8,6 +8,8 @@ import assert from "node:assert/strict";
 import { appendFileSync, copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { test, type TestContext } from "node:test";
 import { INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { canonicalEventId, type EventEnvelope } from "@bark/stream";
@@ -140,14 +142,14 @@ test("random journals page exactly like one index over all trades", t => {
 function handView(events: EventEnvelope[]) {
   const tradesByMint = new Map<string, EventEnvelope[]>();
   for (const event of events) tradesByMint.set(event.mint!, [...tradesByMint.get(event.mint!) ?? [], event]);
-  return { events, tradesByMint, tradeRewrites: new Map<string, number>(), invalidRows: 0 };
+  return { events, tradesByMint, tradeRewrites: new Map<string, number>(), invalid: new Set<EventEnvelope>() };
 }
 
 for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 3]] as const) {
   test("a kept index of a " + size + " mint that missed a change is not used", () => {
     const mint = mintName(0);
     const view = handView(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
-    const index = new MintHistoryIndex(valid, view);
+    const index = new MintHistoryIndex(view);
     const rows = view.tradesByMint.get(mint)!;
     const check = (label: string) => {
       const reference = new HistoryReadIndex(rows);
@@ -212,7 +214,7 @@ test("a quiet mint's chart is refused for the same reason as from one index", ()
     { payload: { ...payload, price: null } }, { payload: { ...payload, quoteMint: "SyntheticOtherQuote" } }, { chain: "base" }, { blockTime: -5 }];
   for (const extra of bad) for (const count of [1, 2]) {
     const rows = [good, row(2, mintName(0), 101, extra)].slice(-count), view = handView(rows);
-    const index = new MintHistoryIndex(valid, view), reference = new HistoryReadIndex(rows);
+    const index = new MintHistoryIndex(view), reference = new HistoryReadIndex(rows);
     assert.equal(answer(() => index.tradePage(view, mintName(0), 5)), answer(() => reference.tradePage(mintName(0), 5)));
     for (const interval of [...INTERVALS, "2m" as Interval]) for (const page of [false, true]) {
       assert.equal(answer(() => index.candlePage(view, mintName(0), interval, 5, undefined, page)),
@@ -244,4 +246,79 @@ test("an invalid row does not make a busy mint's index build again", t => {
   }
   assert.equal(store.tradeHistoryPage(mint, 500).total, trades + 2);
   assert.equal(adopted, 0);
+});
+
+for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as const) {
+  const open = (t: TestContext) => {
+    const path = join(directory(t), "events.jsonl"), store = new FileEventStore(path, quiet), mint = mintName(0);
+    store.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    return { store, mint, second: () => new FileEventStore(path, quiet) };
+  };
+
+  test("a " + size + " mint shows a trade once when a second writer's valid row follows an invalid one", t => {
+    for (const bad of [{ transactionIndex: -1 }, { pool: 5 }]) {
+      const { store, mint, second } = open(t), good = row(9_000, mint, 9_000);
+      delete good.transactionIndex;
+      store.append([{ ...good, ...bad } as unknown as EventEnvelope]);
+      assert.equal(store.tradeHistoryPage(mint, 500).total, trades);
+      // The bad field stays on the row in memory, because the valid row does not have it.
+      second().append([good]);
+      assert.equal(store.tradeHistoryPage(mint, 500).total, trades + 1, "valid row");
+      second().append([{ ...good, payload: { ...(good.payload as object), note: 1 } } as unknown as EventEnvelope]);
+      const reopened = second();
+      for (const of of [store, reopened]) {
+        assert.equal(of.tradeHistoryPage(mint, 500).total, trades + 1, "enriched");
+        assert.equal(of.tradeHistoryPage(undefined, 500).total, trades + 1, "enriched, all mints");
+      }
+      for (const interval of INTERVALS) {
+        assert.equal(answer(() => store.candleHistoryPage(mint, interval, 500).items), answer(() => reopened.candleHistoryPage(mint, interval, 500).items));
+      }
+    }
+  });
+
+  test("a " + size + " mint's evidence follows rows that become valid, invalid or unchartable", t => {
+    const { store, mint } = open(t), chart = () => store.candleHistoryPage(mint, "1m", 500);
+    const before = chart(), late = row(9_000, mint, 9_000), unplaced = row(9_001, mint, 9_100);
+    delete unplaced.transactionIndex;
+    store.append([{ ...late, blockTime: undefined } as unknown as EventEnvelope]);
+    assert.deepEqual(chart(), before);
+    store.append([late, unplaced]);
+    assert.equal(chart().total, before.total + 2);
+    store.append([{ ...unplaced, transactionIndex: -1 }]); // no longer valid: its candle goes
+    assert.equal(chart().total, before.total + 1);
+    assert.equal(chart().orderingUncertain, false);
+    store.append([row(9_002, mint, 9_200, { payload: { ...(late.payload as object), quoteDecimals: 999 } })]);
+    assert.throws(chart, { code: "chart-history-unavailable", reason: "invalid-history" });
+  });
+}
+
+test("a malformed journal line does not make reads validate a quiet mint's rows", t => {
+  const path = join(directory(t), "events.jsonl");
+  new FileEventStore(path, quiet).append([row(1, mintName(0), 100)]);
+  appendFileSync(path, '{"slot":5}\n');
+  const store = new FileEventStore(path, quiet);
+  assert.equal(store.healthObservation().state, "degraded");
+  const stored = (store as unknown as { view: { events: EventEnvelope[] } }).view.events[0]!, source = stored.source;
+  let checks = 0;
+  Object.defineProperty(stored, "source", { enumerable: true, get() { checks += 1; return source; } });
+  assert.equal(store.candleHistoryPage(mintName(0), "1m", 10).total, 1);
+  assert.equal(checks, 0);
+});
+
+test("trades of a mint keep one copy of its addresses, also of a pool that comes later", t => {
+  setFlagsFromString("--expose-gc");
+  const gc = runInNewContext("gc") as () => void, path = join(directory(t), "events.jsonl"), length = 20_000, count = 200;
+  // Addresses far longer than real ones, so that a second copy per row shows in the heap.
+  const mint = "M".repeat(length), pool = "P".repeat(length), quoteMint = "Q".repeat(length);
+  for (let n = 0; n < count; n += 1) {
+    const event = row(n, mint, 100 + n, n === 0 ? {} : { pool });
+    const line = { ...event, payload: { ...(event.payload as object), quoteMint } };
+    appendFileSync(path, JSON.stringify(line, (_, item: unknown) => typeof item === "bigint" ? String(item) : item) + "\n");
+  }
+  gc();
+  const before = process.memoryUsage().heapUsed, store = new FileEventStore(path, quiet);
+  gc();
+  const used = process.memoryUsage().heapUsed - before;
+  assert.equal(store.size(), count);
+  assert.ok(used < length * count / 2, "a copy per row of any one address is " + length * count + " bytes; used " + used);
 });

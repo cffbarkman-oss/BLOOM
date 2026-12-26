@@ -149,10 +149,11 @@ function eventView() {
     events: [] as EventEnvelope[],
     eventsById: new Map<string, EventEnvelope>(),
     // A typed append can retain an invalid envelope; replay-order searches need valid keys.
-    readHistory: new MintHistoryIndex(envelope),
-    // Both are counted by publish() alone, for the check of a kept index when it is read.
+    readHistory: new MintHistoryIndex(),
+    // Both are kept by publish() alone, for the check of a kept index when it is read. `invalid` has the
+    // listed rows whose last observation was not valid: a later valid one can leave a bad field behind.
     tradeRewrites: new Map<string, number>(),
-    invalidRows: 0,
+    invalid: new Set<EventEnvelope>(),
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
     // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
@@ -400,8 +401,10 @@ export class FileEventStore {
     if (valid) {
       view.lastAppendedAt = event.blockTime;
       view.newestEventTime = Math.max(view.newestEventTime ?? event.blockTime, event.blockTime);
-    } else view.invalidRows++;
+    }
     const previous = view.eventsById.get(id);
+    if (valid) view.invalid.delete(previous ?? event);
+    else view.invalid.add(previous ?? event);
     if (previous === undefined) {
       view.events.push(event);
       view.eventsById.set(id, event);
@@ -464,7 +467,7 @@ export class FileEventStore {
       }
       this.publish(event, view, true, id);
     }
-    if (prior === undefined) view.readHistory = new MintHistoryIndex(envelope, view);
+    if (prior === undefined) view.readHistory = new MintHistoryIndex(view);
     return view;
   }
 
@@ -492,7 +495,7 @@ export class FileEventStore {
       const previous = this.view.eventsById.get(id);
       // Remove before publication mutates replay order in place.
       if (previous !== undefined) {
-        const wasValid = envelope(previous);
+        const wasValid = !this.view.invalid.has(previous);
         if (wasValid && previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
         this.view.readHistory.remove(previous, wasValid);
       }
