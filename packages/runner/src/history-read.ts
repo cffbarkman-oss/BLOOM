@@ -89,9 +89,11 @@ function lowerBound<T>(items: readonly T[], target: T, compare: (a: T, b: T) => 
  * `count` trades in one quote denomination. That compares the number of trades, not which ones: a row
  * must leave the index through `remove` before it changes, or its minute and these candles stay wrong. */
 function fromFiner(finer: readonly Candle[], interval: Interval, time: number, count: number): Candle | undefined {
+  if (!Number.isSafeInteger(time)) return undefined;
   let candle: Candle | undefined;
   for (let i = lowerBound(finer, { time } as Candle, (a, b) => a.time - b.time); i < finer.length; i += 1) {
     const next = finer[i]!;
+    if (!Number.isSafeInteger(next.time)) return undefined;
     if (bucketStart(next.time, interval) !== time) break;
     if (candle === undefined) {
       candle = { ...next, time };

@@ -216,3 +216,24 @@ test("a changed trade costs its own minute, however many trades the day holds", 
   assert.equal(cost(1_400, day + 86_399), cost(20, day + 86_399), "a new minute");
   assert.equal(cost(1_400, day + 90), cost(20, day + 90), "a late trade in an old minute");
 });
+
+test("oversized timestamps beyond safe integers fall back to trade-based rebuild across batch and reload", () => {
+  const events = [
+    trade(1, MINTS[0]!, 1, 1700000000000001000, { price: 0, baseSize: 1n, quoteSize: 1n }, 0),
+    trade(2, MINTS[0]!, 2, 1700000000000002000, { price: 2, baseSize: 1n, quoteSize: 1n }, 0),
+  ];
+  const index = new HistoryReadIndex(events);
+  index.prepare(MINTS);
+  assertPages((mint, interval) => index.candlePage(mint, interval, MAX_HISTORY_ITEMS), events, "oversized batch index");
+  const dir = mkdtempSync(join(tmpdir(), "bark-candle-oversized-"));
+  try {
+    const path = join(dir, "events.ndjson");
+    const store = new FileEventStore(path);
+    store.append(structuredClone(events));
+    assertPages((mint, interval) => store.candleHistoryPage(mint, interval, MAX_HISTORY_ITEMS), events, "oversized batch store");
+    const reloaded = new FileEventStore(path);
+    assertPages((mint, interval) => reloaded.candleHistoryPage(mint, interval, MAX_HISTORY_ITEMS), events, "oversized reloaded store");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
