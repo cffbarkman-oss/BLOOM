@@ -12,7 +12,7 @@ import { test, type TestContext } from "node:test";
 import { INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { canonicalEventId, type EventEnvelope } from "@bark/stream";
 import { HistoryReadIndex } from "../src/history-read.js";
-import { BUSY_MINT_TRADES, MAX_QUIET_INDEXES, MintHistoryIndex } from "../src/mint-history.js";
+import { BUSY_MINT_TRADES, MintHistoryIndex } from "../src/mint-history.js";
 import { FileEventStore } from "../src/store.js";
 
 const INTERVALS = Object.keys(INTERVAL_SECONDS) as Interval[];
@@ -140,7 +140,7 @@ test("random journals page exactly like one index over all trades", t => {
 function handView(events: EventEnvelope[]) {
   const tradesByMint = new Map<string, EventEnvelope[]>();
   for (const event of events) tradesByMint.set(event.mint!, [...tradesByMint.get(event.mint!) ?? [], event]);
-  return { events, tradesByMint, tradeRewrites: new Map<string, number>() };
+  return { events, tradesByMint, tradeRewrites: new Map<string, number>(), malformedRows: 0 };
 }
 
 for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 3]] as const) {
@@ -167,47 +167,56 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 3]] as 
     rows.pop();
     rows.push(row(9_002, mint, 5_000)); // same count, one rewrite the store did not count
     index.add(rows.at(-1)!);
-    index.prepare(view, [mint]);
+    index.prepare(view, new Set([mint]));
     check("rewrite without a count");
   });
 }
 
-test("a kept index is followed, not rebuilt, and the number of quiet ones is fixed", t => {
+test("a busy mint's index is followed, not rebuilt, and reads of other mints keep nothing", t => {
   const path = join(directory(t), "events.jsonl"), store = new FileEventStore(path, quiet);
   let n = 0;
   store.append(Array.from({ length: 400 }, () => row(n, mintName(n++ % 200), 100 + n)));
-  type Kept = Map<string, { index: HistoryReadIndex }>;
-  const keptBy = (of: FileEventStore) => (of as unknown as { view: { readHistory: { quiet: Kept; busy: Kept } } }).view.readHistory;
-  const kept = keptBy(store);
-  assert.equal(kept.quiet.size + kept.busy.size, 0);
+  type Followed = Map<string, object>;
+  const busy = (of: FileEventStore) => (of as unknown as { view: { readHistory: { busy: Followed } } }).view.readHistory.busy;
   for (let mint = 0; mint < 200; mint += 1) store.candleHistoryPage(mintName(mint), "1m", 10);
   store.candleHistoryPage("SyntheticAbsentMint", "1m", 10);
-  assert.deepEqual([...kept.quiet.keys()], Array.from({ length: MAX_QUIET_INDEXES }, (_, i) => mintName(200 - MAX_QUIET_INDEXES + i)));
-
-  const { index } = kept.quiet.get(mintName(199))!;
-  const old = store.all().find(event => event.mint === mintName(199))!;
-  store.append([row(n++, mintName(199), 900), { ...old, payload: { ...(old.payload as object), note: 1 } } as unknown as EventEnvelope]);
-  assert.equal(store.candleHistoryPage(mintName(199), "1m", 10).total > 0, true);
-  assert.equal(kept.quiet.get(mintName(199))!.index, index);
+  assert.equal(busy(store).size, 0);
 
   store.append(Array.from({ length: BUSY_MINT_TRADES }, () => row(n++, mintName(199), 900 + n)));
-  assert.equal(kept.busy.get(mintName(199))!.index, index);
-  assert.equal(kept.quiet.has(mintName(199)), false);
+  // Indexing a mint again replaces this record, so the same object means the index was only updated.
+  const record = busy(store).get(mintName(199))!;
+  assert.ok(record);
+  const old = store.all().find(event => event.mint === mintName(199))!;
+  store.append([row(n++, mintName(199), 5_000), { ...old, payload: { ...(old.payload as object), note: 1 } } as unknown as EventEnvelope]);
+  assert.equal(store.candleHistoryPage(mintName(199), "1m", 10).total > 0, true);
+  assert.equal(busy(store).get(mintName(199)), record);
 
   // The journal now holds a rewrite of the busy mint; its index from the start still serves the first read.
-  const reopened = new FileEventStore(path, quiet), atLoad = keptBy(reopened).busy.get(mintName(199))!.index;
+  const reopened = new FileEventStore(path, quiet), atLoad = busy(reopened).get(mintName(199))!;
   reopened.candleHistoryPage(mintName(199), "1m", 10);
-  assert.equal(keptBy(reopened).busy.get(mintName(199))!.index, atLoad);
+  assert.equal(busy(reopened).get(mintName(199)), atLoad);
 });
 
-test("the table of shared addresses is bounded and changes no value", t => {
+test("sharing one copy of an address changes no value and adds no field", t => {
   const path = join(directory(t), "events.jsonl"), store = new FileEventStore(path, quiet);
-  const { texts } = store as unknown as { texts: Map<string, string> };
-  for (let i = 0; texts.size < 65_536; i += 1) texts.set("filler" + i, "filler" + i);
-  const long = "x".repeat(65), rows = [row(1, mintName(1), 1, { pool: "SyntheticPool" }), row(2, long, 2), row(3, mintName(1), 3, { payload: null })];
+  const rows = [row(1, mintName(1), 1), row(2, mintName(1), 2, { pool: "SyntheticPool" }), row(3, mintName(1), 3, { payload: null }),
+    row(4, mintName(2), 4, { payload: null }), row(5, mintName(2), 5), row(6, mintName(2), 6, { pool: "SyntheticPool" })];
   store.append(rows);
-  assert.ok(texts.size < 10);
-  assert.equal(texts.has(long), false);
-  assert.equal(text(store.all()), text(rows));
-  assert.equal(text(new FileEventStore(path, quiet).all()), text(rows));
+  assert.deepStrictEqual(store.all(), rows);
+  assert.deepStrictEqual(new FileEventStore(path, quiet).all(), rows);
+});
+
+test("a quiet mint's chart is refused for the same reason as from one index", () => {
+  const good = row(1, mintName(0), 100), payload = good.payload as object;
+  const bad: Record<string, unknown>[] = [{ payload: { ...payload, quoteDecimals: 300 } }, { payload: null }, { payload: { ...payload, price: -1 } },
+    { payload: { ...payload, price: null } }, { payload: { ...payload, quoteMint: "SyntheticOtherQuote" } }, { chain: "base" }, { blockTime: -5 }];
+  for (const extra of bad) for (const count of [1, 2]) {
+    const rows = [good, row(2, mintName(0), 101, extra)].slice(-count), view = handView(rows);
+    const index = new MintHistoryIndex(valid, view), reference = new HistoryReadIndex(rows);
+    assert.equal(answer(() => index.tradePage(view, mintName(0), 5)), answer(() => reference.tradePage(mintName(0), 5)));
+    for (const interval of [...INTERVALS, "2m" as Interval]) for (const page of [false, true]) {
+      assert.equal(answer(() => index.candlePage(view, mintName(0), interval, 5, undefined, page)),
+        answer(() => reference.candlePage(mintName(0), interval, 5, undefined, page)), text(extra) + interval);
+    }
+  }
 });

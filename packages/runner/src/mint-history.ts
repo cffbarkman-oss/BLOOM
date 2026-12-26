@@ -1,16 +1,15 @@
-/** The HTTP history indexes of one accepted view, built per mint when they are worth keeping. A busy
- * mint is indexed at load and on append; any other mint on its first read, and only the most
- * recently read of those are kept. HistoryReadIndex alone still decides what a mint's page holds. */
-import type { Interval } from "@bark/chart";
-import { canonicalEventId, compareEvents, type EventEnvelope } from "@bark/stream";
-import { HistoryReadIndex, MAX_HISTORY_ITEMS, type CandleHistoryPage, type HistoryPage } from "./history-read.js";
+/** The HTTP history of one accepted view. One HistoryReadIndex holds the list of all trades, the
+ * markers and the busy mints, maintained at load and on append as every mint used to be. For any
+ * other mint each read indexes its few trades, for the one interval it asks for, and keeps nothing. */
+import { isInterval, type Interval } from "@bark/chart";
+import type { EventEnvelope } from "@bark/stream";
+import { HistoryReadIndex, type CandleHistoryPage, type HistoryPage } from "./history-read.js";
 
-/** From this many trades on, no request waits for a mint's index to be built. */
-export const BUSY_MINT_TRADES = 256;
-/** Anonymous readers choose the mint, so the number of indexes kept for other mints is fixed. */
-export const MAX_QUIET_INDEXES = 64;
+/** From this many trades on a mint stays indexed. Measured: at 64 a read below it costs about 0.1 ms
+ * more than a kept index does; a higher limit saves little more memory and shows in the p99. */
+export const BUSY_MINT_TRADES = 64;
 
-/** What the store itself keeps per mint. It is maintained without this module, so a kept index that
+/** What the store itself keeps per mint. It is maintained without this module, so an index that
  * missed a change disagrees with it and is built again. */
 export interface MintRows {
   readonly events: readonly EventEnvelope[];
@@ -18,125 +17,73 @@ export interface MintRows {
   readonly tradesByMint: ReadonlyMap<string, readonly EventEnvelope[]>;
   /** How often a trade already listed for the mint was changed in place. */
   readonly tradeRewrites: ReadonlyMap<string, number>;
+  /** Zero only while every listed row is valid. */
+  readonly malformedRows: number;
 }
 
-/** An index with the row count and the rewrites it has followed. */
-interface KeptIndex { index: HistoryReadIndex; trades: number; rewrites: number }
-
 export class MintHistoryIndex {
-  private readonly trades: EventEnvelope[] = [];
-  /** Trades added since the last settle(). */
-  private readonly added: EventEnvelope[] = [];
-  /** Holds no trades, so it also gives the answer for a mint without any. */
-  private readonly markers = new HistoryReadIndex();
-  private readonly busy = new Map<string, KeptIndex>();
-  private readonly quiet = new Map<string, KeptIndex>();
+  private readonly index: HistoryReadIndex;
+  /** Per busy mint, how many of its listed trades and rewrites the index has followed. */
+  private readonly busy = new Map<string, { trades: number; rewrites: number }>();
 
   /** `view` is one read from the journal: all its rows are valid. */
   constructor(private readonly valid: (event: EventEnvelope) => boolean, view?: MintRows) {
-    if (view === undefined) return;
-    for (const event of view.events) {
-      if (event.kind === "trade") this.trades.push(event);
-      else this.markers.add(event);
+    for (const [mint, rows] of view?.tradesByMint ?? []) {
+      if (rows.length >= BUSY_MINT_TRADES) this.busy.set(mint, { trades: rows.length, rewrites: view!.tradeRewrites.get(mint) ?? 0 });
     }
-    this.trades.sort(compareEvents);
-    // The mints that are busy at load share one index: an append then touches less memory.
-    const busy = [...view.tradesByMint].filter(([, rows]) => rows.length >= BUSY_MINT_TRADES);
-    const index = new HistoryReadIndex(busy.flatMap(([, rows]) => rows));
-    for (const [mint, rows] of busy) this.busy.set(mint, { index, trades: rows.length, rewrites: view.tradeRewrites.get(mint) ?? 0 });
+    this.index = new HistoryReadIndex(view?.events, undefined, new Set(this.busy.keys()));
   }
 
-  /** First place in the list over all mints that does not sort before the event. */
-  private place(event: EventEnvelope): number {
-    let lo = 0, hi = this.trades.length;
-    if (hi > 0 && compareEvents(this.trades[hi - 1]!, event) < 0) return hi;
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1;
-      if (compareEvents(this.trades[mid]!, event) < 0) lo = mid + 1;
-      else hi = mid;
-    }
-    return lo;
+  /** The counts of the event's mint, if it is a trade of a busy one. */
+  private followed(event: EventEnvelope): { trades: number; rewrites: number } | undefined {
+    return event.kind === "trade" && event.mint !== undefined ? this.busy.get(event.mint) : undefined;
   }
 
-  private kept(mint: string | undefined): KeptIndex | undefined {
-    return mint === undefined ? undefined : this.busy.get(mint) ?? this.quiet.get(mint);
-  }
-
-  /** After the store has listed a valid event. It is in the pages once prepare() has run. */
+  /** After the store has listed a valid event. */
   add(event: EventEnvelope): void {
-    if (event.kind === "trade") this.added.push(event);
-    else this.markers.add(event);
-  }
-
-  /** Put the added trades in place, oldest first: then most of them go at the end of every list. */
-  private settle(): void {
-    for (const event of this.added.sort(compareEvents)) {
-      const at = this.place(event);
-      if (at === this.trades.length) this.trades.push(event);
-      else this.trades.splice(at, 0, event);
-      const kept = this.kept(event.mint);
-      if (kept === undefined) continue;
-      kept.index.add(event);
-      kept.trades++;
-    }
-    this.added.length = 0;
+    this.index.add(event);
+    const followed = this.followed(event);
+    if (followed !== undefined) followed.trades++;
   }
 
   /** Before the store changes a valid event in place; add() follows if it is still valid. */
   remove(event: EventEnvelope): void {
-    if (event.kind !== "trade") return this.markers.remove(event);
-    this.settle();
-    const at = this.place(event);
-    if (this.trades[at] === event) this.trades.splice(at, 1);
-    const kept = this.kept(event.mint);
-    if (kept === undefined) return;
-    kept.index.remove(event);
-    kept.trades--;
-    kept.rewrites++;
+    this.index.remove(event);
+    const followed = this.followed(event);
+    if (followed === undefined) return;
+    followed.trades--;
+    followed.rewrites++;
   }
 
-  /** After a batch: refresh the kept indexes it touched and index the mints that became busy. */
-  prepare(view: MintRows, mints: Iterable<string>): void {
-    this.settle();
+  /** After a batch: refresh the busy mints it touched and index those that became busy. */
+  prepare(view: MintRows, mints: ReadonlySet<string>): void {
+    this.index.prepare(mints);
     for (const mint of mints) {
-      this.kept(mint)?.index.prepare([mint]);
-      if (!this.busy.has(mint) && (view.tradesByMint.get(mint)?.length ?? 0) >= BUSY_MINT_TRADES) this.of(view, mint);
+      if (!this.busy.has(mint) && (view.tradesByMint.get(mint)?.length ?? 0) >= BUSY_MINT_TRADES) this.of(view, mint, []);
     }
   }
 
-  /** The mint's index: the kept one if it has followed every change to the store's rows, else a new one. */
-  private of(view: MintRows, mint: string): HistoryReadIndex {
-    const rows = view.tradesByMint.get(mint);
-    if (rows === undefined) return this.markers;
-    const rewrites = view.tradeRewrites.get(mint) ?? 0;
-    let kept = this.kept(mint);
-    if (kept === undefined || kept.trades !== rows.length || kept.rewrites !== rewrites) {
-      kept = { index: new HistoryReadIndex(rows.filter(this.valid)), trades: rows.length, rewrites };
-    }
-    this.busy.delete(mint);
-    this.quiet.delete(mint); // back in as the most recent
-    (rows.length >= BUSY_MINT_TRADES ? this.busy : this.quiet).set(mint, kept);
-    if (this.quiet.size > MAX_QUIET_INDEXES) this.quiet.delete(this.quiet.keys().next().value!);
-    return kept.index;
+  /** An index with the mint's trades: the kept one only if it has followed every change to them. */
+  private of(view: MintRows, mint: string, only: readonly Interval[]): HistoryReadIndex {
+    const rows = view.tradesByMint.get(mint) ?? [], rewrites = view.tradeRewrites.get(mint) ?? 0;
+    const followed = this.busy.get(mint);
+    if (followed?.trades === rows.length && followed.rewrites === rewrites) return this.index;
+    const valid = view.malformedRows === 0 ? rows : rows.filter(this.valid);
+    if (rows.length < BUSY_MINT_TRADES) return new HistoryReadIndex(valid, only);
+    this.index.adopt(mint, valid);
+    this.busy.set(mint, { trades: rows.length, rewrites });
+    return this.index;
   }
 
-  /** Newest first. Over all mints a position that is not listed starts at the top, as for one mint. */
   tradePage(view: MintRows, mint: string | undefined, limit: number, position?: EventEnvelope): HistoryPage<EventEnvelope> {
-    if (mint !== undefined) return this.of(view, mint).tradePage(mint, limit, position);
-    const at = position === undefined ? -1 : this.place(position);
-    const end = at >= 0 && this.trades[at] === position ? at : this.trades.length;
-    const size = Number.isFinite(limit) ? Math.max(1, Math.min(MAX_HISTORY_ITEMS, Math.floor(limit))) : MAX_HISTORY_ITEMS;
-    const start = Math.max(0, end - size);
-    const items = structuredClone(this.trades.slice(start, end)).reverse();
-    const last = items.at(-1);
-    return { items, total: this.trades.length, ...(start > 0 && last !== undefined ? { nextPosition: canonicalEventId(last) } : {}) };
+    return (mint === undefined ? this.index : this.of(view, mint, [])).tradePage(mint, limit, position);
   }
 
   markerPage(mint: string, limit: number, position?: EventEnvelope): HistoryPage<EventEnvelope> {
-    return this.markers.markerPage(mint, limit, position);
+    return this.index.markerPage(mint, limit, position);
   }
 
   candlePage(view: MintRows, mint: string, interval: Interval, limit: number, position?: string, pageSubject = false): CandleHistoryPage {
-    return this.of(view, mint).candlePage(mint, interval, limit, position, pageSubject);
+    return this.of(view, mint, isInterval(interval) ? [interval] : []).candlePage(mint, interval, limit, position, pageSubject);
   }
 }

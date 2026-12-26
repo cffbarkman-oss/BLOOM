@@ -95,27 +95,15 @@ function exactAmount(value: unknown): bigint {
   throw new Error("invalid stored amount");
 }
 
-const MAX_SHARED_TEXTS = 65_536;
-
-/** Every parsed or cloned row brings its own copy of the same few addresses. Point it at one copy;
- * no value changes. Only for a row this store owns. */
-function shareAddresses(event: EventEnvelope, texts: Map<string, string>): EventEnvelope {
-  const shared = (text: unknown): unknown => {
-    if (typeof text !== "string" || text.length > 64) return text;
-    const known = texts.get(text);
-    if (known !== undefined) return known;
-    if (texts.size >= MAX_SHARED_TEXTS) texts.clear();
-    texts.set(text, text);
-    return text;
-  };
-  if (event.mint !== undefined) event.mint = shared(event.mint) as string;
-  if (event.pool !== undefined) event.pool = shared(event.pool) as string;
-  const payload: unknown = event.payload;
-  if (isRecord(payload)) {
-    if (payload.quoteMint !== undefined) payload.quoteMint = shared(payload.quoteMint);
-    if (payload.trader !== undefined) payload.trader = shared(payload.trader);
+/** Every parsed or cloned row brings its own copy of the same few addresses. Point a trade at the
+ * copies its mint's first listed trade has, where they are equal; no value changes. */
+function shareAddresses(event: EventEnvelope, first: EventEnvelope): void {
+  if (event.mint === first.mint) event.mint = first.mint;
+  if (event.pool !== undefined && event.pool === first.pool) event.pool = first.pool;
+  const payload: unknown = event.payload, known: unknown = first.payload;
+  if (isRecord(payload) && isRecord(known) && typeof known.quoteMint === "string" && payload.quoteMint === known.quoteMint) {
+    payload.quoteMint = known.quoteMint;
   }
-  return event;
 }
 
 function decode(value: unknown): EventEnvelope {
@@ -192,7 +180,6 @@ export class FileEventStore {
   private readonly logger: Logger;
   private readonly metrics: ObservabilityMetrics;
   private readonly failedWrites = new Set<StoreOperation>();
-  private readonly texts = new Map<string, string>();
   private sidecarMalformedRows = 0;
 
   constructor(path: string, telemetry: EventStoreTelemetry = {}) {
@@ -402,17 +389,17 @@ export class FileEventStore {
     if (bucket === undefined) {
       view.tradesByMint.set(event.mint, [event]);
     } else {
+      shareAddresses(event, bucket[0]!);
       bucket.push(event);
     }
   }
 
   /** Publish a persisted observation, retaining its first display ID and append position. */
-  private publish(event: EventEnvelope, view: EventView, valid = true): void {
+  private publish(event: EventEnvelope, view: EventView, valid = true, id = canonicalEventId(event)): void {
     if (valid) {
       view.lastAppendedAt = event.blockTime;
       view.newestEventTime = Math.max(view.newestEventTime ?? event.blockTime, event.blockTime);
     }
-    const id = canonicalEventId(event);
     const previous = view.eventsById.get(id);
     if (previous === undefined) {
       view.events.push(event);
@@ -453,7 +440,7 @@ export class FileEventStore {
       let event: EventEnvelope;
       try {
         raw = JSON.parse(line);
-        event = shareAddresses(decode(raw), this.texts);
+        event = decode(raw);
         // A valid id starts with the signature; do not keep those characters twice.
         event.signature = event.id.slice(0, event.signature.length);
       } catch {
@@ -474,7 +461,7 @@ export class FileEventStore {
         }
         event = merged.event;
       }
-      this.publish(event, view);
+      this.publish(event, view, true, id);
     }
     if (prior === undefined) view.readHistory = new MintHistoryIndex(envelope, view);
     return view;
@@ -507,7 +494,7 @@ export class FileEventStore {
         if (previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
         this.view.readHistory.remove(previous);
       }
-      this.publish(event, this.view, valid);
+      this.publish(event, this.view, valid, id);
       // Invalid typed appends remain in the existing diagnostics/read view, but cannot
       // enter a replay-order index whose binary searches require valid total-order keys.
       if (valid) {
@@ -633,7 +620,7 @@ export class FileEventStore {
         // Never append a new ambiguous legacy ID from a complete legacy envelope producer.
         next = structuredClone(id === event.id ? event : { ...event, id });
       }
-      staged.set(id, shareAddresses(next, this.texts));
+      staged.set(id, next);
       writes.push(next);
     }
     // A failed diagnostic append must fail the operation rather than conceal the conflict.
