@@ -59,11 +59,11 @@ function launchesBody(rows: TradeObservationSummary[], limit: number, cursor?: s
 
 /** Reference: the /tokens/search body, by filtering and sorting the whole list. */
 function searchBody(rows: TradeObservationSummary[], query: string, limit: number): unknown {
-  return { query, total: rows.length, results: rows
+  return { query, results: rows
     .filter(({ mint }) => query.length === 0 || mint.includes(query))
     .map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }))
     .sort((a, b) => b.trades - a.trades || a.mint.localeCompare(b.mint))
-    .slice(0, limit) };
+    .slice(0, limit), total: rows.length };
 }
 
 function reader(store: FileEventStore) {
@@ -119,9 +119,8 @@ function check(store: FileEventStore, get: ReturnType<typeof reader>, pick: (bel
   const stale = store.markerHistoryPage("", 1).stale === true;
   const same = (url: string, expected: unknown): void => {
     const actual = get(url);
-    // Text, not only deep equality: field order is part of the body.
-    assert.equal(actual.text, JSON.stringify(actual.body));
-    assert.deepEqual(actual.body, JSON.parse(JSON.stringify(expected)), label + " " + url);
+    // The response text itself, not the parsed body: field order is part of it.
+    assert.equal(actual.text, JSON.stringify(expected), label + " " + url);
     assert.equal(actual.stale, stale, label + " stale " + url);
   };
   const limit = 1 + pick(6);
@@ -255,18 +254,66 @@ test("many late enrichments and a recovered failed append equal a full rescan", 
   assert.ok(store.tradeObservationSummaries().some(row => row.mint === "synthetic-new"));
 });
 
+test("a malformed trade time cannot interrupt the publication of a persisted batch", t => {
+  // JSON-compatible, but any comparison with it throws a TypeError.
+  const blockTime = { toString: 0 } as unknown as number;
+  const known = event(1, { mint: "a" });
+  const { mint: _mint, ...unnamed } = event(2, { mint: "b", blockTime });
+  const cases = [
+    ["new trade of a known mint", [], event(3, { mint: "a", blockTime })],
+    ["new trade of a new mint", [], event(3, { mint: "c", blockTime })],
+    ["late mint of an accepted trade", [unnamed], { ...unnamed, mint: "b" }],
+  ] as const;
+  for (const [label, before, malformed] of cases) {
+    const path = directory(t);
+    const store = new FileEventStore(path, quiet);
+    const get = reader(store);
+    const journal = (): string[] => fs.readFileSync(path, "utf8").trimEnd().split("\n");
+    store.append([known, ...before]);
+    get("/launches");
+    assert.notEqual(store["view"].observations, undefined, label + ": warm");
+    const malformedRows = store.historyStatus().malformedRows, written = journal().length;
+
+    const valid = event(4, { mint: "synthetic-valid", blockTime: 200 });
+    const batch = [malformed, valid];
+    assert.deepEqual(store.append(batch), { added: 2 - before.length, duplicates: before.length }, label);
+    assert.equal(journal().length, written + 2, label);
+    assert.deepEqual(store.snapshot(), [known, malformed, valid], label);
+    assert.deepEqual(store.tradeSnapshotFor("synthetic-valid"), [valid], label);
+    assert.equal(store.historyStatus().malformedRows, malformedRows + 1, label + ": still diagnosed");
+    assert.equal(store["view"].observations, undefined, label + ": rebuilt on the next read");
+
+    assert.deepEqual(store.append(batch), { added: 0, duplicates: 2 }, label + ": retry");
+    assert.equal(journal().length, written + 2, label + ": retry writes nothing");
+    assert.equal(store.snapshot().length, 3, label + ": retry");
+
+    // A reopened store refuses the malformed row and serves the valid ones.
+    const reopened = new FileEventStore(path, quiet);
+    check(reopened, reader(reopened), random(1), label + " reopened");
+    assert.deepEqual(reopened.tradeObservationSummaries().map(row => row.mint), ["a", "synthetic-valid"], label);
+  }
+});
+
 test("a page copies only its own rows, and an ordinary append causes no rescan", t => {
   const store = new FileEventStore(directory(t), quiet);
   const get = reader(store);
   const mint = (n: number): string => "synthetic-mint-" + String(n).padStart(4, "0");
   store.append(Array.from({ length: 500 }, (_, i) => event(i, { mint: mint(i), blockTime: 100 + i })));
   get("/launches");
-  let scans = 0;
-  const events = store["view"].events;
-  for (const name of ["forEach", "lastIndexOf"] as const) {
-    const original = events[name] as (...args: unknown[]) => unknown;
-    Object.defineProperty(events, name, { value: (...args: unknown[]) => { scans++; return original.apply(events, args); } });
-  }
+  const view = store["view"];
+  const observations = view.observations;
+  assert.notEqual(observations, undefined);
+  // Every way to read the events back (a loop, an iterator or an array method) reads elements by index.
+  let reads = 0;
+  view.events = new Proxy(view.events, {
+    get(target, key, receiver) {
+      if (typeof key === "string" && /^\d+$/.test(key)) reads++;
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  for (const _event of view.events) { /* the counter must see an ordinary loop */ }
+  assert.equal(reads, 500);
+  reads = 0;
   const clones = t.mock.method(globalThis, "structuredClone");
   // A trade of a known mint, a trade of a new mint, and an enrichment that adds only a position.
   store.append([event(600, { mint: mint(3), blockTime: 700 }), event(601, { mint: mint(600), blockTime: 701, transactionIndex: undefined })]);
@@ -278,7 +325,8 @@ test("a page copies only its own rows, and an ordinary append causes no rescan",
   assert.equal((get("/tokens/search?limit=5&q=synthetic").body as { results: { mint: string }[] }).results[0]?.mint, mint(3));
   const copied = clones.mock.calls.map(call => (call.arguments[0] as unknown[]).length);
   assert.deepEqual(copied.filter(length => length > 0), [6, 5], "one page, plus one row to know that more follow");
-  assert.equal(scans, 0);
+  assert.equal(reads, 0, "no accepted event is read again");
+  assert.equal(store["view"].observations, observations, "the warm index is followed, not rebuilt");
 
   const { items } = store.newestTradeObservations(1);
   items[0]!.trades = 99;

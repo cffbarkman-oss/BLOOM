@@ -385,6 +385,10 @@ export class FileEventStore {
     if (valid) {
       view.lastAppendedAt = event.blockTime;
       view.newestEventTime = Math.max(view.newestEventTime ?? event.blockTime, event.blockTime);
+    } else {
+      // The row is already persisted, so nothing here may throw. An unvalidated value need not even be
+      // comparable; leave it to the rebuild on the next discovery read.
+      view.observations = undefined;
     }
     const id = canonicalEventId(event);
     const previous = view.eventsById.get(id);
