@@ -1101,8 +1101,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
     const mint = params.mint ?? "";
-    const metrics = store.tradeFoldFor(mint, createTokenMetrics)?.result()
-      ?? deriveTokenMetrics(store.tradeSnapshotFor(mint), mint);
+    const { fold, trades } = store.tradeFoldFor(mint, createTokenMetrics);
+    const metrics = fold === undefined ? deriveTokenMetrics(trades, mint) : fold.result();
     json(res, 200, metrics, { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
     return;
   }

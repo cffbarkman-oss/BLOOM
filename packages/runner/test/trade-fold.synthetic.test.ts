@@ -40,7 +40,7 @@ const MIN = 256;
 /** MIN synthetic trades of one mint, slots from `from`. */
 const many = (mint: string, from: number) => Array.from({ length: MIN }, (_, i) => trade(from + i, mint));
 const read = (store: FileEventStore, mint: string): Batches => {
-  const fold = store.tradeFoldFor(mint, create);
+  const { fold } = store.tradeFoldFor(mint, create);
   assert.ok(fold);
   return fold;
 };
@@ -118,14 +118,69 @@ test("synthetic trade fold: a corrected row leaves the fold of its old mint", t 
   assert.equal(read(store, A).slots.at(-1), MIN);
 });
 
+test("synthetic trade fold: a mint that drops below the threshold loses its kept fold", t => {
+  const { path, store } = open(t);
+  store.append([...many(A, 1).slice(1), { ...trade(1_000, A), blockTime: -1 }]);
+  const before = read(store, A);
+  const kept = () => (store as unknown as { view: { tradeFolds: Map<string, unknown> } }).view.tradeFolds.size;
+  assert.equal(kept(), 1);
+  new FileEventStore(path, { logger: { log() {} } }).append([trade(1_000, B)]);
+  assert.equal(store.tradeFoldFor(A, create).trades?.length, MIN - 1);
+  assert.equal(kept(), 0, "the obsolete fold and its rows are gone");
+  store.append([trade(1_001, A)]);
+  assert.notEqual(read(store, A), before);
+});
+
+test("synthetic trade fold: nothing a fold does to its rows reaches the store or another reader", t => {
+  const { store } = open(t);
+  const nested = (slot: number) => ({ ...trade(slot, A),
+    payload: { price: 1, baseSize: 1n, quoteSize: 1n, synthetic: { list: [{ value: 1 }] } } }) as EventEnvelope;
+  store.append([...many(A, 1), nested(1_000)]);
+  const stored = store.snapshot();
+  const received: EventEnvelope[] = [];
+  const hostile = () => ({
+    add(rows: readonly EventEnvelope[]) {
+      received.push(...rows);
+      for (const row of rows) {
+        const payload = row.payload as { price: number; synthetic?: { list: { value: number }[] } };
+        payload.price = 321;
+        if (payload.synthetic !== undefined) {
+          payload.synthetic.list[0]!.value = 321;
+          payload.synthetic.list.push({ value: 321 });
+        }
+        row.blockTime = 321;
+        row.mint = B;
+      }
+      (rows as EventEnvelope[]).length = 0;
+    },
+  });
+  const { fold } = store.tradeFoldFor(A, hostile);
+  assert.equal(received.length, MIN + 1);
+  assert.deepEqual(store.snapshot(), stored);
+  assert.equal(store.tradeFoldFor(A, hostile).fold, fold, "its own edits do not look like a changed row");
+  (received[7]!.payload as { price: number }).price = 654; // a retained row, edited between two reads
+  store.append([trade(1_001, A)]);
+  assert.equal(store.tradeFoldFor(A, hostile).fold, fold);
+  assert.equal(received.length, MIN + 2, "only the appended row is handed over");
+  assert.deepEqual(store.snapshot(), [...stored, trade(1_001, A)]);
+
+  const seen: EventEnvelope[] = [];
+  store.tradeFoldFor(A, () => ({ add(rows: readonly EventEnvelope[]) { seen.push(...rows); } }));
+  assert.deepEqual(seen, store.tradeSnapshotFor(A), "another reader gets the stored values");
+});
+
 test("synthetic trade fold: small and unknown mints keep nothing, and retained folds are bounded", t => {
   const { store } = open(t);
   const mint = (i: number) => "synthetic-fold-mint-" + i;
   const kept = () => (store as unknown as { view: { tradeFolds: Map<string, unknown> } }).view.tradeFolds.size;
   store.append(Array.from({ length: 65 }, (_, i) => many(mint(i), 1 + i * MIN)).flat());
   store.append(many(A, 100_000).slice(1));
-  assert.equal(store.tradeFoldFor(A, create), undefined);
-  assert.equal(store.tradeFoldFor("synthetic-absent", create), undefined);
+  const small = store.tradeFoldFor(A, create);
+  assert.equal(small.fold, undefined);
+  assert.deepEqual(small.trades, store.tradeSnapshotFor(A), "a small mint gives its trades instead");
+  (small.trades![0]!.payload as { price: number }).price = 321;
+  assert.equal((store.tradeSnapshotFor(A)[0]!.payload as { price: number }).price, 1, "and they are copies");
+  assert.deepEqual(store.tradeFoldFor("synthetic-absent", create), { trades: [] });
   assert.equal(kept(), 0);
   store.append([trade(200_000, A)]);
   assert.deepEqual(read(store, A).batches, [MIN], "the last missing trade makes it worth keeping");
@@ -148,6 +203,6 @@ test("synthetic trade fold: a failed fold is not kept, and another reader gets i
   };
   assert.throws(() => store.tradeFoldFor(A, flaky), /synthetic fold failure/);
   failing = false;
-  assert.deepEqual(store.tradeFoldFor(A, flaky)?.fold.batches, [MIN]);
+  assert.deepEqual(store.tradeFoldFor(A, flaky).fold?.fold.batches, [MIN]);
   assert.deepEqual(read(store, A).batches, [MIN]);
 });

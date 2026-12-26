@@ -9,7 +9,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { deriveTokenMetrics } from "@bark/market-intel";
+import { deriveTokenMetrics, TokenMetricsFold } from "@bark/market-intel";
 import { FileEventStore } from "@bark/runner";
 import type { EventEnvelope } from "@bark/stream";
 import { createServer } from "../src/server.js";
@@ -160,4 +160,53 @@ test("synthetic metrics bodies follow a stored row that changed without any writ
   rows[5]!.payload = { ...(rows[5]!.payload as object), price: 9_999, baseSize: 900n };
   check(store, read, false, "after");
   assert.notEqual(read(MINTS[0]!).body, before);
+});
+
+const plain = (i: number, mint = MINTS[0]) => trade(i, 10 + i, mint, 0, {
+  price: 1 + i, baseSize: 5n, quoteSize: 7n, quoteMint: "synthetic-quote", quoteDecimals: 6, trader: "synthetic-" + i, side: "buy" });
+
+test("synthetic metrics requests reuse one fold: an appended trade is the only one added again", t => {
+  const store = new FileEventStore(journal(t), { logger });
+  const read = reader(store);
+  store.append([...Array.from({ length: 300 }, (_, i) => plain(i)), plain(1_000, MINTS[1])]);
+  const add = t.mock.method(TokenMetricsFold.prototype, "add");
+  const copies = t.mock.method(store, "tradeSnapshotFor");
+  const added = () => add.mock.calls.map(call => call.arguments[0].length);
+
+  const first = read(MINTS[0]!).body;
+  assert.deepEqual(added(), [300]);
+  assert.equal(read(MINTS[0]!).body, first);
+  store.append([plain(1_001, MINTS[1])]);
+  assert.equal(read(MINTS[0]!).body, first);
+  assert.deepEqual(added(), [300], "nothing new in this mint, nothing added");
+  store.append([plain(300)]);
+  assert.equal(JSON.parse(read(MINTS[0]!).body).trades, 301);
+  assert.deepEqual(added(), [300, 1], "one appended trade is one more contribution");
+  assert.equal(new Set(add.mock.calls.map(call => call.this)).size, 1, "all in the same fold");
+  read(MINTS[1]!);
+  assert.deepEqual(added(), [300, 1], "a small mint uses no fold");
+  assert.equal(copies.mock.callCount(), 0, "and no request copies a mint's trades through a second store read");
+  add.mock.restore();
+  check(store, read, false, "after");
+});
+
+test("synthetic metrics requests read an unfinished journal twice, whatever the size of the mint", t => {
+  const path = journal(t);
+  new FileEventStore(path, { logger }).append([...Array.from({ length: 300 }, (_, i) => plain(i)), plain(1_000, MINTS[1])]);
+  const store = new FileEventStore(path, { logger });
+  const read = reader(store);
+  appendFileSync(path, '{"synthetic": true'); // never accepted, so every refresh reads the whole file
+  const opened = t.mock.method(fs, "openSync");
+  syncBuiltinESMExports();
+  try {
+    for (const mint of MINTS) {
+      opened.mock.resetCalls();
+      assert.equal(read(mint).stale, true);
+      // Once for the trades, once for the stale marker: as many as before folds existed.
+      assert.equal(opened.mock.calls.filter(call => call.arguments[0] === path).length, 2, mint);
+    }
+  } finally {
+    opened.mock.restore();
+    syncBuiltinESMExports();
+  }
 });
