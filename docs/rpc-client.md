@@ -87,19 +87,26 @@ but moving download gets no spare.
 
 - A spare is sent only after ten fast answers in a row, over all lists and transactions. Fast means
   never quiet for more than a fifth of `spareAfterMs`. A slower answer, a failure, an incomplete
-  spare or any 429 starts the count again. A provider that is always slow, or limits requests, is
-  therefore read exactly as without the option.
+  spare or a refusal (HTTP 429, or RPC error 429, -32429 or -32005) starts the count
+  again. A provider that is always slow, or limits requests, is therefore read exactly as without the
+  option.
 - All reads share one spare at a time. While it is under way, and for a while after it is closed,
   the fetcher sends four transactions ahead instead of five.
 - A spare transaction wins only with its block time, inner instructions and full logs. A spare list
   wins only if it is not shorter or older than the last list used. Otherwise the read itself decides:
   it still fails, retries and leaves gap evidence as without the option.
 - A silent spare is replaced, each time after a longer wait.
+- After a spare, lists ask for 1,000 rows and use those back to the last list that had no spare. That
+  stops once such a list is up to date, no row waits and the provider was fast ten times again, or
+  after 100 lists. A poll reads its normal page as before, plus at most `limit` of the other ("late")
+  rows; while the provider is slow only as many as fill the page. Rows that wait are counted in
+  `status().unresolved`. They are not reported as `historyGaps`, because nobody has tried to read
+  them. If the queue is full, late rows leave it first and are reported as `fetch-expired`.
 
 The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
-five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One risk stays: if a fast provider
-suddenly turns very slow, handles few requests at a time and works on after a request is closed, the
-spare costs it time. Trades can then leave the listed window before they are read.
+five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
+provider that suddenly turns very slow, handles few requests at a time and works on after a request is
+closed also has to work off the spare. Trades then arrive later than without the option.
 
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely

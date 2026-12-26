@@ -8,9 +8,9 @@
  * The first complete answer wins and the other copy is closed. A spare that fails, stays silent or
  * brings an incomplete answer never replaces the answer of the read itself.
  *
- * This is not free of risk. A provider that turns slow from one read to the next gets one spare or two
- * before that shows. If it also has few slots and works on after a request is closed, that costs it
- * time, and trades can leave the listed window meanwhile.
+ * A provider that turns slow from one read to the next gets a spare or two before that shows. That can
+ * cost it time, and a spare list is newer than the one it replaces. So the caller has to look further
+ * back after a spare: `sent` and `recovering` tell it when.
  */
 
 /** Below this many bytes per quiet period a body is not moving. */
@@ -31,6 +31,10 @@ export interface SpareReads {
   refused(): void;
   /** 1 while the provider may be working on a request beside those the reads themselves have sent. */
   extra(): number;
+  /** How many spares were sent so far. */
+  sent(): number;
+  /** A spare was sent, and the provider has not been fast ten times in a row since. */
+  recovering(): boolean;
 }
 
 /** One copy under way, and when it last made progress. */
@@ -39,9 +43,17 @@ interface Copy { heardAt: number; longestQuietMs: number; stop(): void }
 /** All reads of one provider: they share one spare at a time and one opinion of how fast it is. */
 export function createSpareReads(quietMs: number): SpareReads {
   let fastAnswers = 0;
+  let sent = 0;
+  /** Fast answers still missing since the last spare. */
+  let untilRecovered = 0;
   let spareInUse = false;
   let closedUntil = 0;
   const waiting = new Set<() => void>();
+  /** One slow or failed answer is enough to doubt the provider. */
+  const judge = (fast: boolean) => {
+    fastAnswers = fast ? fastAnswers + 1 : 0;
+    if (untilRecovered > 0) untilRecovered = fast ? untilRecovered - 1 : FAST_ANSWERS;
+  };
 
   const read = <T>(signal: AbortSignal | undefined, send: SendRead<T>, complete: (value: T) => boolean) =>
     new Promise<T>((resolve, reject) => {
@@ -81,12 +93,11 @@ export function createSpareReads(quietMs: number): SpareReads {
         }).then((value) => {
           if (stopped) return;
           heard();
-          // One slow answer is enough to doubt the provider.
-          fastAnswers = copy.longestQuietMs <= quietMs * FAST_PART ? fastAnswers + 1 : 0;
+          judge(copy.longestQuietMs <= quietMs * FAST_PART);
           onValue(value);
         }, (error: unknown) => {
           if (stopped) return;
-          if (!signal?.aborted) fastAnswers = 0;
+          if (!signal?.aborted) judge(false);
           onError(error);
         });
         return copy;
@@ -120,11 +131,13 @@ export function createSpareReads(quietMs: number): SpareReads {
           dropSpare();
         } else if (!spareInUse && fastAnswers >= FAST_ANSWERS) {
           spareInUse = true;
+          sent += 1;
+          untilRecovered = FAST_ANSWERS;
           spareSentAt = now;
           spare = start((value) => {
             if (complete(value)) return settle(() => resolve(value));
             // A provider that is behind now may be behind for the next spare too.
-            fastAnswers = 0;
+            judge(false);
             dropSpare(false);
           }, () => dropSpare(false));
           timer = setTimeout(check, Math.min(MAX_TIMER_MS, Math.ceil(spareWaitMs())));
@@ -145,7 +158,9 @@ export function createSpareReads(quietMs: number): SpareReads {
 
   return {
     read,
-    refused() { fastAnswers = 0; },
+    refused: () => judge(false),
     extra: () => spareInUse || performance.now() < closedUntil ? 1 : 0,
+    sent: () => sent,
+    recovering: () => untilRecovered > 0,
   };
 }

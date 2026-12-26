@@ -270,8 +270,7 @@ away with its snapshot and reaches no store. The `projection` group row
 covers it.
 
 10WH spare reads (`packages/rpc/src/spare-read.ts`) are `nonstore`. The module holds the callbacks of the RPC reads
-now under way, a count of fast answers and one time. It keeps no response, signature or address after a read ends.
-The fetcher keeps the length and slot of the last list, no signature.
+now under way, counts of answers and spares, and one time. It keeps no response, signature or address after a read ends.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
