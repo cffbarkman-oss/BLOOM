@@ -40,7 +40,8 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
     if (!(watchSeconds > 0) || watchSeconds > 3600) fail("launchlab: --watch needs 1..3600 seconds", 2);
     const polls = iterations > 0 ? iterations : 60;
     for (let poll = 0; poll < polls; poll += 1) {
-      await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
+      // Wait between readings, not before the first one.
+      if (poll > 0) await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
       if (fixturePath.length === 0) {
         const fresh = await rpc.getAccountInfo(address);
         if (fresh === null) fail("no account at " + address, 1);
