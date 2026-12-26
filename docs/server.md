@@ -157,9 +157,11 @@ history.
 The append-only sidecars `<events>.decode-failures.jsonl` and
 `<events>.history-gaps.jsonl` retain gap diagnostics across restart;
 `<events>.pending.json` records outstanding batch evidence until both
-event writes and relevant gap writes succeed. A pending marker from a
-prior process becomes conservative unknown evidence, not presumed
-complete; no automatic clearance of permanent gap evidence is implied.
+event writes and relevant gap writes succeed, and the slots of
+transactions that the RPC fetcher listed and still has to read
+(`BARK_RPC_CATCH_UP=1`). A pending marker from a prior process
+becomes conservative unknown evidence, not presumed complete; no
+automatic clearance of permanent gap evidence is implied.
 Preserve old/imported data and rebuild from verified finalized history
 when resolving conflicts or missing coverage. This is an ordinary-I/O,
 single-writer reference implementation, not a qualified database or

@@ -1,0 +1,174 @@
+// Synthetic and offline: more new rows than the fetcher can list or read must reach the health history.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createRpcFetcher, type FetchLike } from "@bark/rpc";
+import { FileEventStore, startScheduler } from "@bark/runner";
+
+for (const catchUp of [false, true]) test("a stretch that was never listed is recorded as unknown history, and survives a restart, catchUp " + catchUp, async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  let newest = 10;
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { before?: string; limit: number }] };
+    if (method === "getSignaturesForAddress" && params[1].before !== undefined) {
+      return { ok: false, status: 400, text: async () => "synthetic: no older pages" };
+    }
+    const result = method === "getSignaturesForAddress"
+      ? Array.from({ length: Math.min(newest, params[1].limit) }, (_, at) => ({ signature: "s" + (newest - at), slot: newest - at, blockTime: 1, err: null }))
+      : method === "getTransaction"
+        ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } }
+        : null;
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 10, catchUp });
+  let polls = 0;
+  let afterFullPage: boolean | undefined;
+  let done!: () => void;
+  const thrice = new Promise<void>((resolve) => { done = resolve; });
+  const scheduler = startScheduler({
+    store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [],
+    sleep: () => {
+      polls += 1;
+      if (polls === 2) afterFullPage = scheduler.status().history?.unknownExtent;
+      newest = polls === 1 ? 20 : 100;
+      if (polls < 3) return Promise.resolve();
+      done();
+      return new Promise<void>(() => {});
+    },
+  });
+  await thrice;
+  const { runs, history } = scheduler.status();
+  await scheduler.stop();
+  assert.equal(runs, 3, "the poll itself succeeds");
+  assert.equal(afterFullPage, false, "ten new rows fit in a page");
+  assert.equal(history?.unknownExtent, true);
+  // Switched on, 90 is listed too, and the request for older rows leaves none to read 91 in this poll.
+  assert.deepEqual(history?.unknownIntervals, [{ from: 20, to: 20, status: "unknown" }, { from: catchUp ? 90 : 91, to: 91, status: "unknown" }]);
+  assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, history?.unknownIntervals);
+});
+
+test("rows that wait are on record after the poll that leaves them, also after a stop, and off it once stored", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  let newest = 10;
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body) as {
+      method: string; params: [string, { before?: string; until?: string; limit: number; transactionDetails?: string }];
+    };
+    if (params[1].transactionDetails === "full") return { ok: false, status: 400, text: async () => "synthetic: no blocks" };
+    const top = params[1].before === undefined ? newest : Number(params[1].before.slice(1)) - 1;
+    const bottom = Math.max(params[1].until === undefined ? 0 : Number(params[1].until.slice(1)), top - params[1].limit);
+    const result = method === "getSignaturesForAddress"
+      ? Array.from({ length: top - bottom }, (_, at) => ({ signature: "s" + (top - at), slot: top - at, blockTime: 1, err: null }))
+      : method === "getTransaction"
+        ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } }
+        : null;
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
+  };
+  /** Polls until `enough`, then stops. What the status said and what a new process would read, after each poll. */
+  const run = async (enough: (polls: number) => boolean) => {
+    const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 10, catchUp: true });
+    const seen: Array<{ waiting: number; status: unknown[]; disk: unknown[] }> = [];
+    let done!: () => void;
+    const finished = new Promise<void>((resolve) => { done = resolve; });
+    const scheduler = startScheduler({
+      store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [],
+      sleep: () => {
+        seen.push({
+          waiting: fetcher.status().unresolved, status: scheduler.status().history!.unknownIntervals,
+          disk: new FileEventStore(file).historyStatus().unknownIntervals,
+        });
+        if (seen.length === 1) newest += 40;
+        if (!enough(seen.length)) return Promise.resolve();
+        done();
+        return new Promise<void>(() => {});
+      },
+    });
+    await finished;
+    await scheduler.stop();
+    return seen;
+  };
+  const whole = await run((polls) => polls === 8);
+  assert.ok(whole[1]!.waiting > 0);
+  assert.equal(whole.at(-1)!.waiting, 0);
+  for (const { waiting, status, disk } of whole) {
+    assert.equal(status.length > 0, waiting > 0);
+    assert.deepEqual(disk, status);
+  }
+  const [, cut] = await run((polls) => polls === 2);
+  assert.ok(cut!.waiting > 0);
+  const left = new FileEventStore(file).historyStatus().unknownIntervals;
+  assert.deepEqual(left, cut!.status);
+  const restarted = await run((polls) => polls === 8);
+  assert.deepEqual(restarted.at(-1)!.disk, left, "a new process cannot read them any more, so they stay on record");
+});
+
+/** Runs in its own process, as serve.mjs does: the script reads the environment when it loads. */
+const served = `
+  const rows = Array.from({ length: 200 }, (_, at) => ({ signature: "s" + at, slot: 200 - at, blockTime: 1, err: at === 7 ? { e: 1 } : null }));
+  globalThis.fetch = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body);
+    const result = method === "getSignaturesForAddress" ? rows : method === "getBlock" ? null : {
+      slot: 200 - Number(params[0].slice(1)), blockTime: 1, meta: { err: null, logMessages: [] },
+      transaction: { message: { accountKeys: ["A"] } },
+    };
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  };
+  // Time that jumps, so that every decode counts as a long one.
+  let clock = 0;
+  performance.now = () => (clock += 5);
+  const { fetchBatch, decode } = await import(process.argv[1]);
+  let turns = 0;
+  let running = true;
+  const count = () => { turns += 1; if (running) setImmediate(count); };
+  setImmediate(count);
+  const batch = await fetchBatch();
+  running = false;
+  const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+  console.log(JSON.stringify({
+    turns, length: batch.length, reason: decode(batch[0]).reason,
+    equal: batch.filter((row) => same(decode(row), decode({ ...row }))).length,
+    ahead: batch.filter((row) => decode(row) === decode(row)).length,
+  }));
+`;
+
+const script = new URL("../../../../scripts/fetcher-rpc.mjs", import.meta.url);
+const environment = (setting: string | undefined): NodeJS.ProcessEnv => ({
+  BARK_RPC_URL: "https://rpc.invalid", BARK_ADDRESS: "fixture-address", ...setting === undefined ? {} : { BARK_RPC_CATCH_UP: setting },
+});
+
+for (const [setting, ahead] of [["1", 199], ["0", 0], ["", 0], [undefined, 0]] as const) {
+  test("BARK_RPC_CATCH_UP " + JSON.stringify(setting) + ": same outcomes, " + ahead + " of 200 decoded ahead with room for web requests", () => {
+    const result = spawnSync(process.execPath, ["--input-type=module", "--eval", served, script.href], {
+      env: environment(setting), encoding: "utf8", timeout: 20_000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const { turns, reason, ...counts } = JSON.parse(result.stdout) as Record<string, number | string>;
+    // One of them reverted, and is never decoded.
+    assert.deepEqual(counts, { length: 200, equal: 200, ahead });
+    assert.ok(Number(turns) >= ahead, turns + " turns");
+    assert.equal(typeof reason, "string");
+  });
+}
+
+test("serve.mjs does not start with any other value", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const setting of ["true", "2", " 1"]) {
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL("serve.mjs", script)),
+      "--port", "0", "--data", join(dir, "data"), "--fetcher", fileURLToPath(script)], {
+      env: environment(setting), encoding: "utf8", timeout: 20_000,
+    });
+    assert.equal(result.signal, null);
+    assert.equal(result.status, 1, setting);
+    assert.match(result.stderr, /BARK_RPC_CATCH_UP must be 1 \(on\), or 0, empty or unset \(off\)/);
+    assert.doesNotMatch(result.stdout, /127\.0\.0\.1:/);
+  }
+});

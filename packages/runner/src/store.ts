@@ -651,11 +651,12 @@ export class FileEventStore {
   }
 
   /** Mark fetched work before attempting decode/write. On restart, any prior marker is unknown
-   * history, so preserve its diagnostic before atomically replacing it with the new batch. */
-  recordPendingBatch(gaps: readonly HistoryGap[]): void {
+   * history, so preserve its diagnostic before atomically replacing it with the new batch. A
+   * caller that wrote the prior marker itself and still answers for its rows passes `own`. */
+  recordPendingBatch(gaps: readonly HistoryGap[], own = false): void {
     if (gaps.length === 0) return;
     const path = this.path + ".pending.json";
-    const prior = readPendingMarker(path);
+    const prior = own ? { gaps: [], malformedRows: 0 } : readPendingMarker(path);
     const preserved = [...prior.gaps];
     if (prior.malformedRows > 0) preserved.push({
       source: gaps[0]!.source, slot: null, reason: "unpersisted-batch",
