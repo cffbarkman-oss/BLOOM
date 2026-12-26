@@ -199,13 +199,15 @@ test("a duplicate is refused at its later input position for every pair of posit
 test("invalid intervals are refused on either side before bars are read at all", () => {
   const unusable: unknown[] = [0, -0, -MINUTE, 0.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1, "60000", 60_000n, null, undefined];
   const malformed = [null] as unknown as OhlcvBar[];
-  for (const value of unusable) {
-    refuses(() => resampleOhlcv(malformed, { ...OPTIONS, baseIntervalMs: value as number }), "invalid-interval", null);
-    refuses(() => resampleOhlcv(malformed, { ...OPTIONS, targetIntervalMs: value as number }), "invalid-interval", null);
-  }
-  // Usable numbers in an impossible ratio carry their own code: finer than base, or not a multiple.
-  for (const targetIntervalMs of [1, MINUTE - 1, MINUTE + 1, 2.5 * MINUTE]) {
-    refuses(() => resampleOhlcv(malformed, { ...OPTIONS, targetIntervalMs }), "non-multiple-target", null);
+  for (const bars of [malformed, [] as OhlcvBar[]]) {
+    for (const value of unusable) {
+      refuses(() => resampleOhlcv(bars, { ...OPTIONS, baseIntervalMs: value as number }), "invalid-interval", null);
+      refuses(() => resampleOhlcv(bars, { ...OPTIONS, targetIntervalMs: value as number }), "invalid-interval", null);
+    }
+    // Usable numbers in an impossible ratio carry their own code: finer than base, or not a multiple.
+    for (const targetIntervalMs of [1, MINUTE - 1, MINUTE + 1, 2.5 * MINUTE]) {
+      refuses(() => resampleOhlcv(bars, { ...OPTIONS, targetIntervalMs }), "non-multiple-target", null);
+    }
   }
   // With valid intervals the same malformed bar is reached, which proves the order of the checks.
   refuses(() => resampleOhlcv(malformed, OPTIONS), "invalid-bar", 0);

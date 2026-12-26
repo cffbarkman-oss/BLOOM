@@ -182,6 +182,13 @@ test("every fee rate must be a whole number of bps from 0 to 10,000", () => {
   }
   // the very example the item names
   refused(() => splitAmmFees(10_000n, { ...DEFAULT_AMM_FEES, lpFeeBps: -5 }), "RangeError", /^fees\.lpFeeBps must be/);
+  // negative LP rate with both other components zero (including -10_000 bps zero-denominator)
+  for (const lpFeeBps of [-1, -100, -10_000, -20_000]) {
+    const fees = { lpFeeBps, protocolFeeBps: 0, coinCreatorFeeBps: 0 };
+    const label = "zero-base lpFeeBps " + String(lpFeeBps);
+    refused(() => splitAmmFees(10_000n, fees), "RangeError", /^fees\.lpFeeBps must be/, label);
+    refused(() => splitFromGross(10_000n, fees), "RangeError", /^fees\.lpFeeBps must be/, label);
+  }
 });
 
 test("the rates may sum to exactly 10,000 bps but never more", () => {
