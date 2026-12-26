@@ -128,6 +128,11 @@ const names = (batch: readonly { signature: string }[]) => batch.map((row) => ro
 const lossOf = (batch: RpcFetchBatch) =>
   ((batch.historyGaps ?? []) as ReadonlyArray<{ signature?: string; slot: number | null }>)
     .filter((entry) => entry.signature === undefined).map((entry) => entry.slot);
+/** The slots of rows that wait, oldest first. */
+const waitingOf = (batch: object) => (batch as RpcFetchBatch).waitingGaps?.map(({ slot, ...rest }) => {
+  assert.deepEqual(rest, { reason: "fetch-unavailable" });
+  return slot!;
+}).sort((a, b) => a - b);
 const fullReads = (calls: readonly Call[]) => calls.filter((call) => call.full).length;
 
 test("up to one page of new rows sends the plain window's requests, in order", async (t) => {
@@ -167,6 +172,7 @@ test("switched off, a burst costs the plain page's requests and leaves a gap", a
   assert.equal(fullReads(calls), 0);
   assert.deepEqual(lossOf(batch), [null, last, page[0]!.slot]);
   assert.equal(fetcher.status().unresolved, 0, "nothing waits");
+  assert.equal(batch.waitingGaps, undefined);
   for (const catchUp of ["1", 1, null] as unknown[]) {
     assert.throws(() => createRpcFetcher({ url, address: ADDRESS, fetchImpl: async () => reply(""), catchUp: catchUp as boolean }),
       { name: "TypeError", message: "catchUp must be true or false" });
@@ -371,6 +377,7 @@ test("rows that do not fit wait behind newer ones, and are given up with a gap",
   assert.equal(first.batch.historyGaps, undefined, "waiting is not lost");
   const waiting = 60 - first.batch.length;
   assert.equal(fetcher.status().unresolved, waiting);
+  assert.deepEqual(waitingOf(first.batch), chain.rows.slice(30, 30 + waiting).map((row) => row.slot), "but it is named");
 
   chain.grow(2);
   const second = await poll();
@@ -380,16 +387,39 @@ test("rows that do not fit wait behind newer ones, and are given up with a gap",
   chain.skip(160);
   chain.grow(1);
   const late = await poll();
-  assert.deepEqual(lossOf(late.batch), [null], "late rows mark the history incomplete");
+  assert.deepEqual(lossOf(late.batch), []);
   const still = fetcher.status().unresolved;
+  assert.equal(waitingOf(late.batch)!.length, still);
   chain.skip(1_000);
   chain.grow(1);
   const third = await poll();
   const delivered = new Set([first, second, late, third].flatMap(({ batch }) => names(batch)));
   const lost = chain.rows.slice(30).filter((row) => !delivered.has(row.signature));
   assert.ok(lost.length > 0 && lost.length < still);
-  assert.deepEqual(lossOf(third.batch), [lost[0]!.slot, lost.at(-1)!.slot], "but only once");
+  assert.deepEqual(lossOf(third.batch), [null, lost[0]!.slot, lost.at(-1)!.slot]);
+  assert.deepEqual(waitingOf(third.batch), []);
   assert.equal(fetcher.status().expired, lost.length);
+  assert.equal(fetcher.status().unresolved, 0);
+});
+
+test("a poll that fails names the rows that wait, unless it did not get as far as the listing", async (t) => {
+  let refused = "";
+  const { chain, poll, fetcher } = setup(t, (call) => call.full ? reply("no", 400) : call.method === refused ? reply("no", 503) : undefined);
+  chain.grow(30);
+  await poll();
+  chain.grow(60, 5);
+  refused = "getTransaction";
+  const { error } = await poll();
+  assert.equal(new Set(waitingOf(error as object)).size, waitingOf(error as object)!.length, "each slot once");
+  assert.ok(waitingOf(error as object)!.length > 0);
+  refused = "getSignaturesForAddress";
+  assert.equal(waitingOf((await poll()).error as object), undefined);
+  refused = "";
+  for (let left = Infinity; left > 0;) {
+    const { batch } = await poll();
+    assert.ok(waitingOf(batch)!.length <= left);
+    left = waitingOf(batch)!.length;
+  }
   assert.equal(fetcher.status().unresolved, 0);
 });
 
@@ -452,6 +482,8 @@ test("randomised histories: nothing twice, nothing silently lost, never over the
       const gaps = batch.historyGaps ?? [];
       if (error === undefined || gaps.length > 0) retries = gaps.filter((entry) => entry.reason === "fetch-unavailable").length;
       for (const entry of gaps) if (entry.reason === "fetch-expired" && entry.signature !== undefined) expired.add(entry.signature);
+      const pendingRows = gaps.filter((entry) => entry.reason === "fetch-unavailable").length;
+      if (error === undefined) assert.equal(waitingOf(batch)!.length > 0, fetcher.status().unresolved > pendingRows, "seed " + seed);
       const loss = lossOf(batch).filter((slot) => slot !== null);
       if (loss.length > 0) stretches.push([Math.min(...loss), Math.max(...loss)]);
       for (const transaction of batch) {

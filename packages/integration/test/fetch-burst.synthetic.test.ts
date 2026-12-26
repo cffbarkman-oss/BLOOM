@@ -48,8 +48,66 @@ for (const catchUp of [false, true]) test("a stretch that was never listed is re
   assert.equal(runs, 3, "the poll itself succeeds");
   assert.equal(afterFullPage, false, "ten new rows fit in a page");
   assert.equal(history?.unknownExtent, true);
-  assert.deepEqual(history?.unknownIntervals, [{ from: 20, to: 20, status: "unknown" }, { from: catchUp ? 90 : 91, to: catchUp ? 90 : 91, status: "unknown" }]);
+  // Switched on, 90 is listed too, and the request for older rows leaves none to read 91 in this poll.
+  assert.deepEqual(history?.unknownIntervals, [{ from: 20, to: 20, status: "unknown" }, { from: catchUp ? 90 : 91, to: 91, status: "unknown" }]);
   assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, history?.unknownIntervals);
+});
+
+test("rows that wait are on record after the poll that leaves them, also after a stop, and off it once stored", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  let newest = 10;
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body) as {
+      method: string; params: [string, { before?: string; until?: string; limit: number; transactionDetails?: string }];
+    };
+    if (params[1].transactionDetails === "full") return { ok: false, status: 400, text: async () => "synthetic: no blocks" };
+    const top = params[1].before === undefined ? newest : Number(params[1].before.slice(1)) - 1;
+    const bottom = Math.max(params[1].until === undefined ? 0 : Number(params[1].until.slice(1)), top - params[1].limit);
+    const result = method === "getSignaturesForAddress"
+      ? Array.from({ length: top - bottom }, (_, at) => ({ signature: "s" + (top - at), slot: top - at, blockTime: 1, err: null }))
+      : method === "getTransaction"
+        ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } }
+        : null;
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
+  };
+  /** Polls until `enough`, then stops. What the status said and what a new process would read, after each poll. */
+  const run = async (enough: (polls: number) => boolean) => {
+    const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 10, catchUp: true });
+    const seen: Array<{ waiting: number; status: unknown[]; disk: unknown[] }> = [];
+    let done!: () => void;
+    const finished = new Promise<void>((resolve) => { done = resolve; });
+    const scheduler = startScheduler({
+      store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [],
+      sleep: () => {
+        seen.push({
+          waiting: fetcher.status().unresolved, status: scheduler.status().history!.unknownIntervals,
+          disk: new FileEventStore(file).historyStatus().unknownIntervals,
+        });
+        if (seen.length === 1) newest += 40;
+        if (!enough(seen.length)) return Promise.resolve();
+        done();
+        return new Promise<void>(() => {});
+      },
+    });
+    await finished;
+    await scheduler.stop();
+    return seen;
+  };
+  const whole = await run((polls) => polls === 8);
+  assert.ok(whole[1]!.waiting > 0);
+  assert.equal(whole.at(-1)!.waiting, 0);
+  for (const { waiting, status, disk } of whole) {
+    assert.equal(status.length > 0, waiting > 0);
+    assert.deepEqual(disk, status);
+  }
+  const [, cut] = await run((polls) => polls === 2);
+  assert.ok(cut!.waiting > 0);
+  const left = new FileEventStore(file).historyStatus().unknownIntervals;
+  assert.deepEqual(left, cut!.status);
+  const restarted = await run((polls) => polls === 8);
+  assert.deepEqual(restarted.at(-1)!.disk, left, "a new process cannot read them any more, so they stay on record");
 });
 
 /** Runs in its own process, as serve.mjs does: the script reads the environment when it loads. */

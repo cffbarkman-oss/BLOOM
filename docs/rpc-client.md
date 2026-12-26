@@ -100,7 +100,7 @@ behind the last listing leave no such gap.
 
 **`catchUp: true`** reads them instead (`BARK_RPC_CATCH_UP=1` for `scripts/fetcher-rpc.mjs`; any value but
 `1`, `0` or empty stops the start). It is off by default for two reasons. On a busy address it costs up to
-about 510 MB per minute before compression. And the event store keeps every event in memory, so it fills up
+about 530 MB per minute before compression. And the event store keeps every event in memory, so it fills up
 to 25 times sooner.
 
 With it, the poll lists the missing rows (up to 1,000, one request) and reads them within the number of
@@ -116,8 +116,11 @@ earlier failed reads come on top, as before.
   older rows only if it can read some.
 - **Newest first.** What does not fit waits for later polls, at most `maxUnresolved` rows and 750 slots
   (5 minutes). `status().unresolved` counts it.
-- Rows that are given up, or that the listing did not reach, leave the same gaps as above. A row that has
-  waited for 150 slots (1 minute) leaves the one with the `null` slot.
+- **Waiting is on record.** Each poll puts the slots of all waiting rows on the batch, or on the error of a
+  failed poll, as `waitingGaps`. The scheduler keeps them in `<events>.pending.json` between polls, so
+  `/health` says `degraded` from the end of the poll that leaves rows waiting until they are stored. A stop or
+  a crash leaves the file. The next process cannot read those rows any more and records them as gaps for good.
+- Rows that are given up, or that the listing did not reach, leave the same gaps as above.
 - If the listing fails, the page is read as before and the loss is recorded.
 
 Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and

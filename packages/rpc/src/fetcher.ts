@@ -40,8 +40,6 @@ const BLOCKS_AHEAD = 3;
 const MAX_LISTING = 1_000;
 /** Rows that wait for a later poll are given up, with a gap, once they are this far behind: 5 minutes. */
 const MAX_WAIT_SLOTS = 750;
-/** From here on, 1 minute, a waiting row counts as missing: the history is marked incomplete. */
-const LATE_SLOTS = 150;
 /** The first block of a poll shows whether the provider serves blocks at all. */
 const FIRST_BLOCK_MS = 2_000;
 const OLDER_PAGE_MS = 2_000;
@@ -336,7 +334,11 @@ export interface RpcLossGap {
 
 /** Diagnostics are separate from the delivered transactions (including for an empty batch). When more
  * new rows arrived than could be read, RpcLossGap rows follow the ones typed here. */
-export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
+export type RpcFetchBatch = RpcTransactionLike[] & {
+  readonly historyGaps?: readonly RpcHistoryGap[];
+  /** With `catchUp`: the slots of all rows that wait for a later poll. Each poll replaces the last list. */
+  readonly waitingGaps?: readonly RpcLossGap[];
+};
 
 export interface RpcFetcherStatus {
   unresolved: number;
@@ -509,7 +511,6 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   /** Listed, not asked for yet. At most maxUnresolved. */
   let waiting = new Map<string, PendingRead>();
   let lossRows = 0;
-  let incompleteRecorded = false;
   const olderPages = createPause(300_000, 10_000);
   const wholeBlocks = createPause(300_000, 10_000);
 
@@ -553,17 +554,19 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
    * One gap per lost row would grow the journal without end on a busy address, so name the first and
    * last slot of a stretch. That the history is incomplete at all is recorded once per process.
    */
-  const lossEvidence = (slots: number[], late: boolean): RpcLossGap[] => {
-    const rows: RpcLossGap[] = [];
-    if ((late || slots.length > 0) && !incompleteRecorded) {
-      incompleteRecorded = true;
-      rows.push({ slot: null, reason: slots.length > 0 ? "fetch-expired" : "fetch-unavailable" });
-    }
-    if (slots.length > 0 && lossRows < MAX_LOSS_ROWS) {
-      for (const slot of new Set([Math.min(...slots), Math.max(...slots)])) rows.push({ slot, reason: "fetch-expired" });
-    }
+  const lossEvidence = (slots: number[]): RpcLossGap[] => {
+    if (slots.length === 0 || lossRows >= MAX_LOSS_ROWS) return [];
+    const rows: RpcLossGap[] = [...new Set([Math.min(...slots), Math.max(...slots)])].map((slot) => ({ slot, reason: "fetch-expired" }));
+    if (lossRows === 0) rows.unshift({ slot: null, reason: "fetch-expired" });
     lossRows += rows.length;
     return rows;
+  };
+
+  /** Rows that wait are not lost yet, so they stay apart from the gaps, which are for good. */
+  const withWaiting = <T extends object>(value: T): T => {
+    if (!catchUp) return value;
+    const slots = new Set([...waiting.values()].map((entry) => entry.slot));
+    return Object.defineProperty(value, "waitingGaps", { value: [...slots].map((slot) => ({ slot, reason: "fetch-unavailable" })) });
   };
 
   /** A row that its block does not have, or not in good order, is undefined, and read singly. */
@@ -715,12 +718,10 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
         lastListing = listing;
         shown = new Set(listing.map((entry) => entry.signature));
       }
-      if (burst === undefined) return lossEvidence(unlisted, false);
+      if (burst === undefined) return lossEvidence(unlisted);
       waiting = new Map(burst.left.concat(rejected ? burst.taken : []).map((entry) => [entry.signature, entry]));
       retainExpired(burst.dropped.map((entry) => gap(entry, "fetch-expired")));
-      const oldest = burst.left.at(-1);
-      return lossEvidence(unlisted.concat(burst.dropped.map((entry) => entry.slot)),
-        oldest !== undefined && oldest.slot < (signatures[0]?.slot ?? 0) - LATE_SLOTS);
+      return lossEvidence(unlisted.concat(burst.dropped.map((entry) => entry.slot)));
     };
     const rows = [...stage.values(), ...burst?.taken ?? []].sort((a, b) => a.slot - b.slot);
     const candidates = rows.filter((entry) => !inHand.has(entry.signature));
@@ -773,7 +774,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
           if (!rejectedTransactionPoll && failed.attempts === 1 && failed.attempts < maxReadAttempts) {
             rejectedTransactionPoll = true;
             const gaps = [...retainPending(stage, newlyExpired), ...keepBurst(true)];
-            throw error instanceof Error ? withGaps(error, gaps) : error;
+            throw error instanceof Error ? withWaiting(withGaps(error, gaps)) : error;
           }
           continue;
         }
@@ -855,7 +856,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       if (evicted !== undefined) seen.delete(evicted);
     }
     rejectedTransactionPoll = false;
-    return withGaps(transactions, [...retainPending(stage, newlyExpired), ...keepBurst(false)]);
+    return withWaiting(withGaps(transactions, [...retainPending(stage, newlyExpired), ...keepBurst(false)]));
   };
 
   return {
