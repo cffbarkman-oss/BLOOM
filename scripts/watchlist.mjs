@@ -10,6 +10,7 @@
 
 import { writeFileSync } from "node:fs";
 import { selectVolatileTokens } from "../packages/venues/dist/src/index.js";
+import { fetchUnlessQuiet } from "../packages/cli/dist/src/quiet-fetch.js";
 import { fetchLaunchObservation } from "./label-observation.mjs";
 
 const args = process.argv.slice(2);
@@ -20,7 +21,7 @@ const minLiquidityUsd = Number(valueOf("--min-liquidity", "5000"));
 const outPath = valueOf("--out", "/tmp/bark-watchlist.txt");
 
 async function getJson(url) {
-  const response = await fetch(url, { headers: { "user-agent": "bark-recon/0.1" } });
+  const response = await fetchUnlessQuiet(url, { "user-agent": "bark-recon/0.1" });
   if (!response.ok) throw new Error("http " + response.status + " for " + url);
   return response.json();
 }
