@@ -90,18 +90,17 @@ function withQuotesFile(use: (path: string) => void): void {
 test("launchlab --watch reads at once, then waits between readings, with every reading and signal kept", () => {
   const next = random(20_261_226);
   const cases = Array.from({ length: 60 }, () => ({
-    // The command opens with one plain read of the pool; each poll after it reads the pool again.
-    opening: pool(BigInt(Math.floor(next() * 1_100_000))),
+    // The command opens with one read of the pool, which is poll 1; each later poll reads the pool again.
     pools: Array.from({ length: 1 + Math.floor(next() * 5) }, () => pool(BigInt(970_000 + Math.floor(next() * 45_000)))),
   }));
-  const runs = runAll(cases.map(({ opening, pools }) => ({
-    argv: launchlab("--iterations", String(pools.length)), answers: [opening, ...pools].map(account),
+  const runs = runAll(cases.map(({ pools }) => ({
+    argv: launchlab("--iterations", String(pools.length)), answers: pools.map(account),
   })));
   runs.forEach((result, index) => {
     const { pools } = cases[index]!;
     assert.equal(result.code, 0, result.stderr);
     assert.deepEqual(result.lines, launchlabLines(pools));
-    assert.deepEqual(result.log, ["request", ...spaced(pools.length, ["request", "line"])]);
+    assert.deepEqual(result.log, spaced(pools.length, ["request", "line"]));
   });
   const lines = runs.flatMap((result) => result.lines);
   assert.ok(lines.some((line) => line.includes("SIGNAL")) && lines.some((line) => line.includes("no new signal")));
@@ -139,14 +138,14 @@ test("without --iterations the number of readings stays 60 for launchlab and 12 
       { argv: prices(path), quotes: { path, readings: [quotes] } },
     ]);
     assert.equal(watched!.code, 0, watched!.stderr);
-    assert.deepEqual(watched!.log, ["request", ...spaced(60, ["request", "line"])]);
+    assert.deepEqual(watched!.log, spaced(60, ["request", "line"]));
     assert.equal(priced!.code, 0, priced!.stderr);
     assert.deepEqual(priced!.log, spaced(12, ["line"]));
   });
 });
 
 test("a failed reading still ends the watch with exit 1, at the reading that failed", () => {
-  // Request 0 is the opening read; request n is poll n.
+  // Request 0 is the opening read and poll 1; request n is poll n + 1.
   const cases = (["down", "missing"] as const).flatMap((failure) => [0, 1, 3].map((failed) => ({ failure, failed })));
   const good = account(pool(1n));
   const runs = runAll(cases.map(({ failure, failed }) => ({
@@ -156,8 +155,18 @@ test("a failed reading still ends the watch with exit 1, at the reading that fai
     const { failure, failed } = cases[index]!;
     assert.equal(result.code, 1);
     assert.match(result.stderr, failure === "down" ? /RPC error/ : /no account at/);
-    const before = failed === 0 ? [] : ["request", ...spaced(failed - 1, ["request", "line"]), ...(failed > 1 ? ["wait"] : [])];
-    assert.deepEqual(result.log, [...before, "request"]);
+    assert.deepEqual(result.log, [...spaced(failed, ["request", "line"]), ...(failed > 0 ? ["wait"] : []), "request"]);
+  });
+});
+
+test("launchlab --watch never exceeds a provider that allows one request per interval", () => {
+  const good = account(pool(1n));
+  const runs = runAll([1, 2, 4].map((readings) => ({
+    argv: launchlab("--iterations", String(readings)), answers: [good], minGapMs: SECONDS * 1_000,
+  })));
+  runs.forEach((result, index) => {
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(result.log, spaced([1, 2, 4][index]!, ["request", "line"]));
   });
 });
 

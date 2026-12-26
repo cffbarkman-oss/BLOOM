@@ -11,6 +11,8 @@ export interface Scenario {
   argv: string[];
   /** Answer to each provider request, in order; the last one repeats. */
   answers?: Answer[];
+  /** The provider answers 429 to a request that comes sooner than this after the last one it answered. */
+  minGapMs?: number;
   /** Quote fixture before the first poll and after each wait; the last one repeats. */
   quotes?: { path: string; readings: unknown[] };
 }
@@ -25,6 +27,7 @@ async function run(scenario: Scenario, intervalMs: number): Promise<Run> {
   let clock = 0;
   let waits = 0;
   let requests = 0;
+  let answeredAt = -Infinity;
   const at = <T>(values: T[], index: number): T => values[Math.min(index, values.length - 1)]!;
   const publish = () => {
     if (scenario.quotes) writeFileSync(scenario.quotes.path, JSON.stringify({ synthetic: true, quotes: at(scenario.quotes.readings, waits) }));
@@ -42,6 +45,11 @@ async function run(scenario: Scenario, intervalMs: number): Promise<Run> {
   globalThis.fetch = async (_input, init) => {
     const request = JSON.parse(String(init?.body)) as { id: number; method: string; params: unknown[] };
     if (request.method !== "getAccountInfo" || request.params[0] !== scenario.argv[1]) throw new Error("unexpected synthetic fetch");
+    if (Date.now() - answeredAt < (scenario.minGapMs ?? 0)) {
+      log.push("429");
+      return new Response("synthetic rate limit", { status: 429 });
+    }
+    answeredAt = Date.now();
     const answer = at(scenario.answers ?? ["missing"], requests);
     requests += 1;
     log.push("request");
