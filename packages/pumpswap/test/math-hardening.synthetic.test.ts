@@ -209,6 +209,8 @@ test("the rates may sum to exactly 10,000 bps but never more", () => {
     [3_334, 3_333, 3_334],
     [9_999, 9_999, 9_999],
     [10_000, 10_000, 10_000],
+    [10_000, 0, 1],
+    [5_000, 5_000, 1],
   ];
   for (const [lpFeeBps, protocolFeeBps, coinCreatorFeeBps] of over) {
     const fees = { lpFeeBps, protocolFeeBps, coinCreatorFeeBps };
