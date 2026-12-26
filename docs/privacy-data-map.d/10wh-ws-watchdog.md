@@ -1,12 +1,11 @@
-# 10wh-ws-watchdog: a second connection for a silent launch feed
+# 10wh-ws-watchdog: notice of a silent launch feed
 
-A private class in the launch watcher holds, per program: the first and at most
-one second `LogsSubscriber`, a function that opens the second one, one timer,
-three flags and two small counters. All of it lives in memory only, and
-`connect()` starts it again. It holds no address, signature or log line. The
-endpoint, which may carry a credential, stays inside a closure as before. The
-groups stay the same.
+The launch watcher holds one small object per watched program: the public
+program address, the host's error callback, the current limit in milliseconds,
+whether notice was given, and one timer. All of it lives in memory only. It
+holds no wallet address, signature, log line or endpoint, so the groups stay the
+same.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `indexer, stream` | `packages/pumpfun/src/watch.ts` | `11655197dd40cdef-2e6b9816f60dc617-a96b8ded618baffd-13f8788f5c226824` |
+| `indexer, stream` | `packages/pumpfun/src/watch.ts` | `1989abffc1983e8e-360663383c8194f9-b3a2ba61b79afa97-4a00d606504fa52e` |
