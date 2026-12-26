@@ -1,0 +1,254 @@
+// Synthetic data only: random rooms, blocks, hides and expiries, no real users.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { paginate } from "@bark/api";
+import { InMemoryCommunityRepository, SocialBackend, type CommunityIdentity, type CommunityRepository } from "@bark/community";
+import { MessagingBackend, type MessagingBackendOptions } from "../src/backend.js";
+import type { MessageModerationRecord } from "../src/moderation.js";
+import { messagingPageScope } from "../src/service.js";
+import type { Message, MessageEvent, MessageScope, MessagingPageOptions, MessagingRecord } from "../src/types.js";
+
+const START = 1_700_000_000;
+const user = (principalId: string): CommunityIdentity => ({
+  principalId, credential: { id: "synthetic-credential-" + principalId, scopes: ["read"] }, roles: [], chatProjects: [],
+});
+const config: MessagingBackendOptions = {
+  retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+  holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10,
+};
+
+/** Counts reads and can refuse appends, before or after they were stored. */
+class ProbeRepository<T extends { readonly id: string }> implements CommunityRepository<T> {
+  reads = 0;
+  failAt = Infinity;
+  storeOnFailure = false;
+  private readonly inner: InMemoryCommunityRepository<T>;
+  constructor(clock: () => number) { this.inner = new InMemoryCommunityRepository<T>(() => new Date(clock() * 1000).toISOString()); }
+  append(record: T): void {
+    if (--this.failAt === 0) {
+      if (this.storeOnFailure) this.inner.append(record);
+      throw new Error("synthetic append failure");
+    }
+    this.inner.append(record);
+  }
+  get(id: string): T | undefined { return this.inner.get(id); }
+  all(): readonly T[] { this.reads++; return this.inner.all(); }
+}
+
+type PrivateBackend = new (repositories: object, clock: () => number, options: object) => SocialBackend;
+type PrivateMessaging = new (social: SocialBackend, repositories: object, clock: () => number, options: MessagingBackendOptions) => MessagingBackend;
+
+function world(authors: number, options: Partial<MessagingBackendOptions> = {}) {
+  const w = { at: START, onClock: () => {} };
+  // As in `MessagingBackend.file`, one clock serves the service and its journal.
+  const clock = () => { w.onClock(); return w.at; }, repo = () => new InMemoryCommunityRepository<never>(() => new Date(START * 1000).toISOString());
+  const social = new (SocialBackend as unknown as PrivateBackend)({ domain: repo(), moderation: repo(), consent: repo() }, clock, {});
+  const domain = new ProbeRepository<MessagingRecord>(clock), moderation = new ProbeRepository<MessageModerationRecord>(clock);
+  const open = () => new (MessagingBackend as unknown as PrivateMessaging)(social, { domain, moderation }, clock, { ...config, ...options });
+  const names = Array.from({ length: authors }, (_, i) => "synthetic-user-" + i);
+  names.forEach((name, i) => social.service.upsertProfile(user(name), { handle: "synthetic" + i, displayName: "Synthetic", bio: "" }));
+  const backend = open(), rooms: MessageScope[] = [];
+  for (const id of ["synthetic-room-a", "synthetic-room-b"]) {
+    backend.service.createRoom(user(names[0]), { kind: "group", title: "Synthetic" }, id);
+    rooms.push({ kind: "room", id });
+    for (const name of names.slice(1)) {
+      backend.service.setMembership(user(names[0]), id, name, true);
+      backend.service.setMembership(user(name), id, name, true);
+    }
+  }
+  const blocks = new Set<string>(), hides = new Map<string, string>(); // what the test itself asked for
+  return Object.assign(w, { blocks, hides, social, domain, open, backend, names, rooms });
+}
+type World = ReturnType<typeof world>;
+const isBlocked = (w: World, a: string, b: string) => w.blocks.has(a + " " + b) || w.blocks.has(b + " " + a);
+
+/** Simple reference: project the journal, then ask every question for every
+ * message in the scope, and only then cut out the page. */
+function reference(w: World, viewer: string, scope: MessageScope, list: "messages" | "events", options: MessagingPageOptions) {
+  const messages = new Map<string, Message>(), history = new Map<string, Message["content"][]>(), events: MessageEvent[] = [];
+  const put = (r: MessagingRecord, m: Message, kind: MessageEvent["kind"]) => {
+    messages.set(m.id, m);
+    events.push({ id: r.id, messageId: m.id, revision: m.revision, state: m.state, kind, at: r.at });
+    if (m.state === "active") history.set(m.id, [...history.get(m.id) ?? [], m.content]);
+  };
+  for (const r of w.domain.all()) {
+    if (r.kind === "sent" || r.kind === "edited") put(r, r.message, r.kind);
+    else if (r.kind === "deleted" || r.kind === "expired") {
+      const { content: _unused, ...rest } = messages.get(r.messageId)!;
+      put(r, { ...rest, revision: rest.revision + 1, state: r.kind, updatedAt: r.at }, r.kind);
+    } else if (r.kind === "restored") {
+      const prior = messages.get(r.messageId)!;
+      put(r, { ...prior, revision: prior.revision + 1, state: "active", updatedAt: r.at, content: history.get(prior.id)!.at(-1)! }, "restored");
+    }
+  }
+  const visible = (m: Message) => m.scope.kind === scope.kind && m.scope.id === scope.id &&
+    (scope.kind === "dm" || m.authorId === viewer || !isBlocked(w, viewer, m.authorId)) &&
+    ![...w.hides.values()].includes(m.id);
+  const cursorScope = messagingPageScope(viewer, scope, list), limit = options.limit ?? 50;
+  if (list === "messages") return paginate([...messages.values()].reverse().filter(visible), limit, options.after, cursorScope);
+  return paginate(events.reverse().filter(e => {
+    const m = messages.get(e.messageId)!;
+    return visible(m) && (m.state === "active" || e.revision === m.revision);
+  }), limit, options.after, cursorScope);
+}
+
+test("random rooms, DMs, blocks, hides and expiries read exactly like the journal, each message expiring once", () => {
+  let seed = 20261225, pages = 0, blockedPages = 0, expired = 0;
+  const random = (n: number) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 12) % n; };
+  for (let round = 0; round < 3; round++) {
+    const w = world(5), { service, moderation } = w.backend, sent: Message[] = [];
+    const pick = () => w.names[random(w.names.length)], scopes = [...w.rooms];
+    w.social.service.friendship(user(w.names[1]), w.names[2], "request");
+    w.social.service.friendship(user(w.names[2]), w.names[1], "accept");
+    const dm: MessageScope = { kind: "dm", id: service.openConversation(user(w.names[1]), w.names[2]).id };
+    for (let step = 0; step < 80; step++) {
+      w.at += random(4) === 0 ? random(30) : 0;
+      const action = random(12), target = sent[random(Math.max(1, sent.length))];
+      try {
+        if (action < 5) sent.push(service.send(user(pick()), scopes[random(2)], "Synthetic message " + step));
+        else if (action === 5) sent.push(service.send(user(w.names[1 + random(2)]), dm, "Synthetic direct " + step));
+        else if (action === 6 && target) service.edit(user(target.authorId), target.scope, target.id, "Synthetic edit " + step);
+        else if (action === 7 && target) service.setDeleted(user(target.authorId), target.scope, target.id, random(3) > 0);
+        else if (action === 8) {
+          const by = pick(), peer = pick(), on = random(3) > 0;
+          w.social.service.preference(user(by), peer, "block", on);
+          if (on) w.blocks.add(by + " " + peer); else w.blocks.delete(by + " " + peer);
+        } else if (action === 9 && target?.scope.kind === "room") {
+          moderation.moderate(user(w.names[0]), "synthetic-hide-" + step, target.id, "spam", "synthetic");
+          w.hides.set("synthetic-hide-" + step, target.id);
+        } else if (action === 10 && w.hides.size > 0) {
+          const hide = [...w.hides.keys()][random(w.hides.size)];
+          moderation.reverse(user(w.names[0]), "synthetic-unhide-" + step, hide, "synthetic");
+          w.hides.delete(hide);
+        }
+      } catch (error) { assert.notEqual((error as Error).name, "AssertionError"); /* refused steps change nothing */ }
+      const viewer = pick(), scope = random(5) ? scopes[random(2)] : dm, list = random(2) ? "messages" as const : "events" as const;
+      if (scope === dm && (![w.names[1], w.names[2]].includes(viewer) ||
+          isBlocked(w, w.names[1], w.names[2]))) continue;
+      let options: MessagingPageOptions = { limit: 1 + random(7) };
+      for (let depth = 0; depth < 3; depth++) {
+        const actual = service[list](user(viewer), scope, options); // the read itself records what expired
+        assert.deepEqual(actual, reference(w, viewer, scope, list, options), `round ${round} step ${step} depth ${depth}`);
+        pages++;
+        if (w.names.some(name => isBlocked(w, viewer, name))) blockedPages++;
+        if (actual.nextCursor === undefined) break;
+        options = { ...options, after: actual.nextCursor };
+      }
+    }
+    assert.deepEqual(service.messages(user(w.names[0]), w.rooms[0], { limit: 200 }),
+      w.open().service.messages(user(w.names[0]), w.rooms[0], { limit: 200 }), "a reopened journal reads the same");
+    const recorded = w.domain.all().flatMap(r => r.kind === "expired" ? [r.messageId] : []);
+    assert.deepEqual([...recorded].sort(), sent.filter(m => w.at >= m.expiresAt).map(m => m.id).sort());
+    expired += recorded.length;
+  }
+  assert.ok(pages > 200 && blockedPages > 80 && expired > 20, JSON.stringify({ pages, blockedPages, expired }));
+});
+
+test("expiry validates once, writes one record per message and matches a replay of its journal", () => {
+  const reads = (messages: number) => {
+    const w = world(3), { service } = w.backend, scope = w.rooms[0];
+    const ids = Array.from({ length: messages }, (_, i) => service.send(user(w.names[i % 3]), scope, "Synthetic " + i).id);
+    service.setDeleted(user(w.names[1]), scope, ids[1], true);
+    w.at += config.retentionSeconds;
+    const late = w.domain.all().length, before = w.domain.reads;
+    const events = service.events(user(w.names[0]), scope, { limit: 200 }), used = w.domain.reads - before;
+    const added = w.domain.all().slice(late);
+    assert.deepEqual(added.map(r => ({ ...r, id: null })), ids.map(messageId => ({ id: null, at: w.at, kind: "expired", messageId })));
+    assert.equal(events.items.length, messages);
+    assert.ok(events.items.every(e => e.state === "expired" && e.kind === "expired"));
+    assert.equal(service.expire(), 0);
+    assert.deepEqual(w.open().service.events(user(w.names[0]), scope, { limit: 200 }), events);
+    assert.ok(service.messages(user(w.names[0]), scope).items.every(m => m.state === "expired" && !Object.hasOwn(m, "content")));
+    return used;
+  };
+  assert.equal(reads(4), reads(40), "journal reads do not grow with the number of expired messages");
+});
+
+test("a failed expiry write keeps the records before it, serves nothing, and finishes after reopening", () => {
+  for (const storeOnFailure of [false, true]) {
+    const w = world(2), { service } = w.backend, scope = w.rooms[0];
+    for (let i = 0; i < 6; i++) service.send(user(w.names[i % 2]), scope, "Synthetic " + i);
+    const before = w.domain.all().length;
+    w.at += config.retentionSeconds;
+    w.domain.failAt = 4; w.domain.storeOnFailure = storeOnFailure;
+    assert.throws(() => service.messages(user(w.names[0]), scope), /Messaging journal outcome unknown/);
+    for (const read of [() => service.messages(user(w.names[0]), scope), () => service.expire(), () => service.rooms(user(w.names[0]))])
+      assert.throws(read, /Messaging journal outcome unknown/);
+    const kept = w.domain.all().slice(before);
+    assert.equal(kept.length, storeOnFailure ? 4 : 3);
+    const reopened = w.open().service.messages(user(w.names[0]), scope).items;
+    assert.ok(reopened.length === 6 && reopened.every(m => m.state === "expired"));
+    const expired = w.domain.all().slice(before);
+    assert.deepEqual(expired.slice(0, kept.length), kept);
+    assert.equal(new Set(expired.map(r => r.kind === "expired" && r.messageId)).size, 6);
+    assert.equal(expired.length, 6);
+  }
+});
+
+test("a corrupt record refuses reads and the sweep before anything is written", () => {
+  const w = world(2), { service } = w.backend, scope = w.rooms[0];
+  const m = service.send(user(w.names[1]), scope, "Synthetic");
+  w.domain.append({ id: "synthetic-corrupt", at: w.at, kind: "expired", messageId: m.id }); // long before its deadline
+  const before = w.domain.all();
+  w.at += config.retentionSeconds;
+  for (const read of [() => service.messages(user(w.names[0]), scope), () => service.expire(), () => w.open()])
+    assert.throws(read, /Invalid messaging journal/);
+  assert.deepEqual(w.domain.all(), before);
+});
+
+
+test("a clock that calls the service again never makes a message expire twice", () => {
+  // The sweep's own reading (0) comes first and is covered below; the journal reads the same clock once per record.
+  for (const reading of [1, 2, 3]) for (const swallow of [true, false]) {
+    const label = `reading ${reading}, swallow ${swallow}`;
+    const w = world(2), { service } = w.backend, scope = w.rooms[0];
+    for (let i = 0; i < 3; i++) service.send(user(w.names[i % 2]), scope, "Synthetic " + i);
+    w.at += config.retentionSeconds;
+    let left = reading, nested = 0;
+    w.onClock = () => {
+      if (left-- !== 0) return;
+      nested++;
+      if (!swallow) service.expire();
+      else assert.throws(() => service.expire(), /Messaging expiry already in progress/, label);
+    };
+    const expired = () => w.domain.all().flatMap(r => r.kind === "expired" ? [r.messageId] : []);
+    if (swallow) assert.equal(service.expire(), 3, label);
+    else {
+      assert.throws(() => service.expire(), /Messaging journal outcome unknown/, label);
+      assert.equal(expired().length, reading - 1, label);
+    }
+    assert.equal(nested, 1, label);
+    const items = w.open().service.messages(user(w.names[0]), scope).items;
+    assert.ok(items.length === 3 && items.every(m => m.state === "expired"), label);
+    assert.ok(expired().length === 3 && new Set(expired()).size === 3, label);
+  }
+});
+
+test("an expiry written from inside the sweep's own clock reading is seen, not repeated", () => {
+  for (const by of ["same instance", "second instance"]) {
+    const w = world(2), { service } = w.backend, scope = w.rooms[0], other = w.open().service;
+    for (let i = 0; i < 3; i++) service.send(user(w.names[i % 2]), scope, "Synthetic " + i);
+    w.at += config.retentionSeconds;
+    let depth = 0, nested = 0;
+    w.onClock = () => {   // on every reading, not only the first
+      if (depth > 0) return;
+      depth++;
+      try { nested += (by === "same instance" ? service : other).expire(); } finally { depth--; }
+    };
+    assert.equal(service.expire(), 0, by);
+    assert.equal(nested, 3, by);
+    assert.ok(service.messages(user(w.names[0]), scope).items.every(m => m.state === "expired"), by);
+    const expired = w.domain.all().flatMap(r => r.kind === "expired" ? [r.messageId] : []);
+    assert.ok(expired.length === 3 && new Set(expired).size === 3, by);
+    assert.equal(w.open().service.expire(), 0, by + ", reopened");
+  }
+});
+
+test("a clock that calls the service again is served when nothing expires", () => {
+  const w = world(2), { service } = w.backend, scope = w.rooms[0];
+  service.send(user(w.names[1]), scope, "Synthetic");
+  let nested = 0;
+  w.onClock = () => { if (nested++ === 0) assert.equal(service.messages(user(w.names[0]), scope).items.length, 1); };
+  assert.equal(service.messages(user(w.names[0]), scope).items.length, 1);
+  assert.equal(service.expire(), 0);
+});

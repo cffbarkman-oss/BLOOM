@@ -129,6 +129,7 @@ interface State {
   readonly abuseHolds: Map<string, string>;
   readonly abuseAppeals: Map<string, AppealRecord>;
   readonly throttleUntil: Map<string, number>;
+  readonly recordIds: Set<string>;
   abuseConfigured: boolean;
   lastAt: number;
 }
@@ -211,20 +212,24 @@ function requestDecision(prior: MessageRequest, by: string, decision: Exclude<Re
   return prior.state === "pending" && by === prior.recipientId && (decision === "accepted" || decision === "declined");
 }
 
-/** Validate every historical transition, including superseded content. External
- * grants/evidence are checked at live access; replay is not proof that they
- * were authentic in the past. No raw journal returned to participants. */
-function replay(records: readonly MessagingRecord[]): State {
-  const s: State = {
+function emptyState(): State {
+  return {
     rooms: new Map(), memberships: new Map(), conversations: new Map(), pairConversations: new Map(),
     requests: new Map(), pairRequests: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [],
-    abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), abuseConfigured: false, lastAt: 0,
+    abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), recordIds: new Set(), abuseConfigured: false, lastAt: 0,
   };
-  const ids = new Set<string>();
+}
+
+/** Validate every historical transition, including superseded content. External
+ * grants/evidence are checked at live access; replay is not proof that they
+ * were authentic in the past. No raw journal returned to participants.
+ * `s` is extended in place with the same checks when given; after a throw it
+ * is partly updated and must be discarded. */
+function replay(records: readonly MessagingRecord[], s: State = emptyState()): State {
   for (const r of records) {
     id(r.id); time(r.at);
-    if (r.at < s.lastAt || ids.has(r.id)) invalid();
-    ids.add(r.id); s.lastAt = r.at;
+    if (r.at < s.lastAt || s.recordIds.has(r.id)) invalid();
+    s.recordIds.add(r.id); s.lastAt = r.at;
     const base = ["id", "at", "kind"];
     if (r.kind !== "expired") { id(r.actorId); base.push("actorId"); }
     switch (r.kind) {
@@ -413,6 +418,7 @@ function page<T extends { readonly id: string }>(items: T[], options: MessagingP
  * No network transport, credentials, payments or moderation grants inferred. */
 export class MessagingService {
   private uncertain = false;
+  private sweeping = false;
   private lastClock = 0;
   private readonly options: MessagingOptions;
   private readonly hosts: readonly string[];
@@ -438,17 +444,18 @@ export class MessagingService {
   }
   /** Conservative wait for a replayed quota refusal lacking its original delay. */
   get rateWindowSeconds(): number { return this.options.windowSeconds; }
-  private now(s: State): number {
+  private reading(): number {
     // A bad clock reading is a host fault, not caller input. It must never
     // surface as MessagingInputError (HTTP 400, stored against the idempotency key).
     const at = this.clock();
     if (!Number.isSafeInteger(at) || at < 0) throw new Error("Messaging clock unavailable");
-    if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
-    this.lastClock = at;
     return at;
   }
-  private rawState(): State {
+  private requireCertain(): void {
     if (this.uncertain) throw new Error("Messaging journal outcome unknown; reopen and validate");
+  }
+  private rawState(): State {
+    this.requireCertain();
     try { return replay(this.repository.all()); }
     catch { throw new Error("Invalid messaging journal"); }
   }
@@ -457,22 +464,40 @@ export class MessagingService {
     replay([...this.repository.all(), record]);
     if (Object.hasOwn(record, "abuse") || record.kind === "abuse-throttled" || record.kind === "abuse-appeal")
       requireReconCompliance("privacy");
+    this.persist(record);
+  }
+  private persist(record: MessagingRecord): void {
     try { this.repository.append(record); }
     catch { this.uncertain = true; throw new Error("Messaging journal outcome unknown; reopen and validate"); }
   }
   private state(): State & { readonly at: number } {
-    const s = this.rawState(), at = this.now(s);
-    return { ...(this.sweep(s, at) === 0 ? s : this.rawState()), at };
+    const { s, at } = this.sweep();
+    return { ...s, at };
   }
-  private sweep(s: State, at: number): number {
-    let count = 0;
-    for (const m of s.messages.values()) {
-      if (m.state !== "expired" && at >= m.expiresAt) {
-        this.append({ id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id });
-        count++;
+  /** One durable record per expired message. The clock is host code that can
+   * call this service or write this journal, so it is read before the journal.
+   * Each record is then validated against that one validated state and
+   * persisted, and `s` stays equal to a replay of the journal. A failure
+   * throws: records before it stay durable and the caller never sees `s`.
+   * The repository is host code too: a call it makes while records are being
+   * written must not record an expiry that this sweep also records. */
+  private sweep(): { readonly s: State; readonly at: number; readonly expired: number } {
+    this.requireCertain();
+    const at = this.reading(), s = this.rawState();
+    if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+    this.lastClock = at;
+    const due = [...s.messages.values()].filter(m => m.state !== "expired" && at >= m.expiresAt);
+    if (due.length === 0) return { s, at, expired: 0 };
+    if (this.sweeping) throw new Error("Messaging expiry already in progress");
+    this.sweeping = true;
+    try {
+      for (const m of due) {
+        const record: MessagingRecord = { id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id };
+        replay([record], s);
+        this.persist(record);
       }
-    }
-    return count;
+    } finally { this.sweeping = false; }
+    return { s, at, expired: due.length };
   }
 
   /** TODO(Q05): actual retention/erasure, legal hold, audit minimization and
@@ -480,8 +505,7 @@ export class MessagingService {
    * content in every local read/review, but raw append-only text stays private
    * in the journal until an independently approved erasure design. */
   expire(): number {
-    const s = this.rawState();
-    return this.sweep(s, this.now(s));
+    return this.sweep().expired;
   }
   private roomMetadata(s: State, roomId: string, principalId: string): Room {
     id(roomId);
