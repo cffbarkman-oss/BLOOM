@@ -1058,10 +1058,10 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | --- | --- |
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `fetch(request.url)` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `#fetch(url)` |
-| [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `fetch(url)` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
+| [packages/cli/src/quiet-fetch.ts](../../packages/cli/src/quiet-fetch.ts) | `fetch(url)` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
@@ -1105,7 +1105,6 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/source-probe.mjs](../../scripts/source-probe.mjs) | `fetcher(url.href)` |
 | [scripts/synthetic-check.mjs](../../scripts/synthetic-check.mjs) | `fetchImpl((constructed or configured))` |
 | [scripts/validator-send.mjs](../../scripts/validator-send.mjs) | `fetch(URL)` |
-| [scripts/watchlist.mjs](../../scripts/watchlist.mjs) | `fetch(url)` |
 
 ## Parser and serialization review index
 
