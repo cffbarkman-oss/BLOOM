@@ -100,12 +100,14 @@ function visibleText(content: readonly MarkupNode[]): string {
     // Browsers accept these as the dot in a host name.
     .replace(/[\u3002\uff0e\uff61]/g, ".");
 }
-// Any scheme or a www. prefix.
-const SCHEME = /[a-z][a-z0-9+.-]*:\/\/|www\./i;
+// Any scheme or a www. prefix. A scheme holds a letter, so it is enough to look from its
+// last letter to "://". Looking from every letter costs quadratic time on a long word.
+const SCHEME = /[a-z][0-9+.-]*:\/\/|www\./i;
 // A bare domain, with or without a path: dot-joined labels ending in a label of two
 // or more letters. This is a lexical hold, so ordinary text such as "end.Start" is
-// held too; "e.g.", "3.5" and "wait...what" are not.
-const DOMAIN = /(?<![\p{L}\p{N}-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,63}(?![\p{L}\p{N}-])/u;
+// held too; "e.g.", "3.5" and "wait...what" are not. Only the last two labels are read:
+// they are a bare domain themselves, and repeating the first is quadratic on "a.a.a.".
+const DOMAIN = /(?<![\p{L}\p{N}-])[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.\p{L}{2,63}(?![\p{L}\p{N}-])/u;
 // An IPv4 host followed by a port or a path.
 const IPV4_HOST = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?=[:/])/;
 
