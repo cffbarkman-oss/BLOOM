@@ -162,6 +162,9 @@ test("a host that replaces a repository read or the listing read is obeyed", () 
   const read = listings.get.bind(listings);
   listings.get = id => id === "p2" ? null : read(id);
   assert.deepEqual(ids(service), ["p0", "p1"]);
+  // p2 would not be on this page, so only the total can show that the replaced read was asked.
+  const first = service.search("", "recency", 1);
+  assert.deepEqual([first.results.length, first.results[0]!.id === "p2", first.total], [1, false, 2]);
 });
 
 test("a repeated search does no work per listed project; one delisting builds no document", () => {

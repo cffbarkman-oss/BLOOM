@@ -10,7 +10,9 @@ groups and retention keys still fit. `data.ts` is unchanged, and no trade histor
   address and ranking inputs). Before, those were built and dropped on every search.
 - `service.ts` keeps one such index, `view`, for the rows that were listed at the last search. New
   projection rows drop it. A delisted project is never served from it, because listing status is read
-  on every search and again in full for each project shown; the next search drops that document. The
+  on every search and again in full for each project shown; the next search drops that
+  document, unless a search store serves the searches, in which case it stays in memory, unseen, until new
+  projection rows arrive. The
   weak map `latest` keeps one number per row that was a search hit: its latest observation time.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
