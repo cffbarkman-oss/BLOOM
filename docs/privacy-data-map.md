@@ -262,6 +262,14 @@ store and keeps nothing. Its report repeats the checkpoint slot, the `until`
 signature and the two counts. Those are checkpoint fields the `indexer` group
 row covers.
 
+10wh-listings maps the discovery facts of the event view
+(`packages/runner/src/trade-observations.ts`) to `runner-events`. For each
+mint they hold the creator address, the trade count, three trade times,
+the event sources and positions in the view. All of it is derived from
+events the same view already retains. It lives in process memory, goes
+with that view and is never written to disk or logged. The
+`runner-events` group row covers these fields.
+
 W16-03 adds one weakly keyed map to the projection pipeline
 (`packages/projection/src/pipeline.ts`). It marks frozen snapshots that
 already passed the full state check. Each entry repeats the source, chain,
@@ -558,6 +566,7 @@ covers it.
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
 | `runner-events` | `packages/runner/src/store.ts` | `f8bd6bb51d6343f1-b46d40401f603003-ca453302df8669cf-d91070666e585c40` |
+| `runner-events` | `packages/runner/src/trade-observations.ts` | `27efec0d14560f54-7ce9b8c420673518-9f70f55d3b9d1061-ca61b5dcb5d199b3` |
 | `help-content` | `packages/search/src/help-content.ts` | `6650c85a1a60c864-9805c8c87e1e30a7-10fb678b8b680e03-730abaca67fbb658` |
 | `search` | `packages/search/src/search.ts` | `a27c8f25e44780d3-c8dbc9f550cedc79-a171ced8a3e6eaca-c85afbbb1f095a68` |
 | `search` | `packages/search/src/sources.ts` | `d525178ff00b6bce-decd4f6b584939b2-e4db03407d606c48-b1f8f7a65e8b2107` |
