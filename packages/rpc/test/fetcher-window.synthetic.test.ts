@@ -235,7 +235,7 @@ test("a transaction that the listing marks as reverted is delivered without a re
   assert.deepEqual((await poll()).batch.length, 0, "once");
 });
 
-test("requests start at once until a burst meets a 429, then one per 130 ms, then at once again", async (t) => {
+test("requests start at once until two bursts within a minute meet a 429, then one per 130 ms, then at once again", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   let clock = 0;
   t.mock.method(performance, "now", () => clock);
@@ -246,6 +246,14 @@ test("requests start at once until a burst meets a 429, then one per 130 ms, the
   const turn = () => new Promise<void>((resolve) => { setImmediate(resolve); });
   const pass = async (ms: number) => { clock += ms; t.mock.timers.tick(ms); await turn(); };
   const burst = () => { for (let count = 0; count < 20; count += 1) void paced(url, init); };
+  /** How many of a burst start at once, all to be refused. */
+  const refusedBurst = async () => {
+    sent = 0;
+    status = 429;
+    burst();
+    await turn();
+    return sent;
+  };
   status = 429;
   for (let count = 0; count < 20; count += 1) {
     await paced(url, init);
@@ -256,13 +264,18 @@ test("requests start at once until a burst meets a 429, then one per 130 ms, the
   sent = 0;
   burst();
   assert.equal(sent, 20, "nor does a burst that is not refused");
-  status = 429;
-  await paced(url, init);
+  assert.equal(await refusedBurst(), 20);
+  await pass(1_999);
+  assert.equal(await refusedBurst(), 20, "one overload, however many requests it refuses");
+  await pass(60_000);
+  assert.equal(await refusedBurst(), 20, "a minute later it is a first one again");
+  await pass(59_999);
+  assert.equal(await refusedBurst(), 20);
   status = 200;
   sent = 0;
   burst();
   await pass(0);
-  assert.equal(sent, 1);
+  assert.equal(sent, 1, "and this was the second");
   await pass(129);
   assert.equal(sent, 1);
   await pass(1);
@@ -277,11 +290,9 @@ test("requests start at once until a burst meets a 429, then one per 130 ms, the
   assert.equal(getEventListeners(patient.signal, "abort").length, 1);
   await pass(60_000);
   assert.equal(getEventListeners(patient.signal, "abort").length, 0, "nothing stays on the caller's signal");
-  sent = 0;
-  burst();
-  assert.equal(sent, 20);
-  status = 429;
-  await paced(url, init);
+  assert.equal(await refusedBurst(), 20);
+  await pass(0);
+  // Right after the spacing one is enough.
   for (let count = 0; count < 1_300; count += 1) {
     if (count % 3 !== 0) void paced(url, init);
     // A real timer is not exact either: some groups of 8 start within 900 ms.
