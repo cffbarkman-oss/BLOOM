@@ -33,9 +33,10 @@ export async function contractServer() {
   }
 }
 
-const tagged = (bytes: Buffer) => ({bytes, etag:'"'+createHash("sha256").update(bytes).digest("base64url")+'"'});
+const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("base64url");
+const tagged = (bytes: Buffer) => ({bytes, etag:'"'+digest(bytes)+'"'});
 
-// Only a plain "gzip" or one with a positive quality counts. Anything unclear gets the uncompressed file.
+// Only a plain "gzip" or one with a positive quality counts. A malformed gzip entry gets the uncompressed file.
 function acceptsGzip(header: string | string[] | undefined) {
   const [, ...parameters] = String(header ?? "").toLowerCase().split(",").map(part=>part.split(";").map(item=>item.trim()))
     .find(([coding])=>coding==="gzip") ?? ["", "q=0"];
@@ -54,12 +55,16 @@ function preview(contract?: string) {
     ["/ui.js", ["text/javascript", readFileSync(new URL(contract ? "../ui.js" : "../archive.synthetic.js", import.meta.url))] as const],
     ["/style.css", ["text/css", readFileSync(new URL("../../style.css", import.meta.url))] as const],
   ]);
-  // The script and the stylesheet are the same for every visitor, so a browser may keep them if it asks before
-  // each use. The page itself and every read stay no-store. Compressed once, when the files are read.
-  const assets = new Map(["/ui.js","/style.css"].map(path => {
+  // The script and the stylesheet are the same for every visitor. The page names each one by its content, and only
+  // that name may be kept. A browser does not ask again on Back, so a kept file must never go by a name that a later
+  // build uses for other bytes. Any other name, the page itself and every read stay no-store. Compressed once.
+  const assets = new Map((contract ? ["/ui.js","/style.css"] : []).map(path => {
     const plain = files.get(path)![1];
-    return [path, {plain:tagged(plain), gzip:tagged(gzipSync(plain))}] as const;
+    return [path+"?v="+digest(plain), {plain:tagged(plain), gzip:tagged(gzipSync(plain))}] as const;
   }));
+  let page = files.get("/")![1].toString();
+  for (const name of assets.keys()) page = page.replace('"'+name.split("?")[0]+'"','"'+name+'"');
+  files.set("/",[files.get("/")![0],Buffer.from(page)]);
   return createServer(async (req, res) => {
     const file = files.get(req.url?.split("?")[0] ?? "");
     if (req.method !== "GET" || !/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host ?? "")) {
@@ -99,7 +104,7 @@ function preview(contract?: string) {
     }
     const headers = {"Content-Type":file[0], "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
       "Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
-    const asset = assets.get(req.url?.split("?")[0] ?? "");
+    const asset = assets.get(req.url ?? "");
     if (!asset) { res.writeHead(200, headers).end(file[1]); return; }
     const zip = acceptsGzip(req.headers["accept-encoding"]);
     const {bytes, etag} = zip ? asset.gzip : asset.plain;

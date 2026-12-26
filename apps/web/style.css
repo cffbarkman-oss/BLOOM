@@ -27,7 +27,7 @@ nav [aria-current] {background:var(--raised);border-color:var(--accent);font-wei
 main {padding:clamp(1rem,4vw,4rem);min-width:0}
 @media(scripting:none){.starting {display:none}}
 @keyframes later {from {visibility:hidden}}
-.starting .foot {animation:later 5s step-end}
+.starting .foot {animation:later 15s step-end}
 .title,.card-head {justify-content:space-between}
 .kicker,small,.foot,.card-head p {color:var(--muted);font-size:.875rem}
 h1 {font:clamp(2.4rem,5vw,4.5rem)/1.1 var(--display);margin:.2em 0 .45em}

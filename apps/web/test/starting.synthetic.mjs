@@ -1,12 +1,12 @@
 // What a visitor sees before, during and without the script. Synthetic contract host, local Chromium.
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
-import {createRequire} from "node:module";
+import fs,{readFileSync} from "node:fs";
+import {createRequire,syncBuiltinESMExports} from "node:module";
 import test from "node:test";
 import {chromium} from "playwright-core";
 import {contractServer} from "../dist/src/preview.js";
 
-const LATE="If this text stays, the page could not finish loading.";
+const LATE="This is taking longer than usual. If this text stays, reload the page.";
 async function open(t){
   const server=await contractServer();
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -25,7 +25,7 @@ test("the starting text is accessible and gives way without an empty frame or a 
     const page=await browser.newPage({viewport:{width,height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     let release;const held=new Promise(resolve=>{release=resolve;});
-    await page.route("**/ui.js",async route=>{await held;await route.continue();});
+    await page.route(/\/ui\.js/,async route=>{await held;await route.continue();});
     await page.addInitScript({content:engine+"\nwindow.ace=ace;"});
     await page.goto(origin,{waitUntil:"commit"});
     await page.getByText("Loading the workspace.",{exact:true}).waitFor();
@@ -54,9 +54,14 @@ test("the starting text is accessible and gives way without an empty frame or a 
 test("a script that never arrives leaves words that say so, and no script leaves no promise",async t=>{
   const {browser,origin}=await open(t);
   const page=await browser.newPage();
-  await page.route("**/ui.js",route=>route.abort());
+  await page.route(/\/ui\.js/,route=>route.abort());
   await page.goto(origin);
-  await page.getByText(LATE).waitFor({timeout:10000});
+  // The live region is there, empty, before the hint is, so a screen reader hears the hint arrive.
+  const region=await page.locator("body").ariaSnapshot();
+  assert.match(region,/- status\s*$/m);
+  assert.ok(!region.includes(LATE));
+  await page.getByText(LATE).waitFor({timeout:25000});
+  assert.match(await page.locator("body").ariaSnapshot(),new RegExp("- status:[^-]*(?:- paragraph: )?"+LATE.replaceAll(".","\\.")));
   assert.equal(await page.locator("[data-contract-result]").count(),0);
   const bare=await (await browser.newContext({javaScriptEnabled:false})).newPage();
   await bare.goto(origin);
@@ -86,4 +91,34 @@ test("repeat visits ask before reusing the script and never reuse a page or a re
   const reads=[...names.values()].filter(([path])=>path.startsWith("/v1/views/"));
   assert.ok(reads.length>=5);
   assert.ok(reads.every(([,cached])=>!cached));
+});
+
+test("Back after a new build runs the new script, never the kept one",async t=>{
+  const real=fs.readFileSync;let build=1;
+  fs.readFileSync=(path,...rest)=>{const bytes=real(path,...rest);
+    return String(path).endsWith("/dist/ui.js") ? Buffer.concat([bytes,Buffer.from("\nwindow.__build="+build+";")]) : bytes;};
+  syncBuiltinESMExports();
+  t.after(()=>{fs.readFileSync=real;syncBuiltinESMExports();});
+  let server,port=0;
+  const stop=()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
+  const start=async()=>{server=await contractServer();await new Promise(resolve=>server.listen(port,"127.0.0.1",resolve));port=server.address().port;};
+  await start();
+  t.after(()=>stop());
+  const browser=await chromium.launch();
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  const running=async()=>{await page.locator("[data-contract-result]").waitFor();return page.evaluate(()=>window.__build);};
+  await page.goto("http://127.0.0.1:"+port);
+  assert.equal(await running(),1);
+  await page.goto("http://127.0.0.1:"+port);
+  assert.equal(await running(),1);
+  await page.goto("about:blank");
+  await stop();build=2;await start();
+  await page.goBack();
+  assert.equal(await running(),2);
+  // Going back to the first build must work too: its name still means its own bytes.
+  await page.goto("about:blank");
+  await stop();build=1;await start();
+  await page.goBack();
+  assert.equal(await running(),1);
 });
