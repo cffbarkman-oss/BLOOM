@@ -196,6 +196,14 @@ test("ratio matches the bigint reference for every small split", () => {
   }
 });
 
+test("one gap reaches one basis point at exactly ten thousand buckets", () => {
+  for (const [total, expected] of [[9_999, 1], [10_000, 1], [10_001, 0]] as const) {
+    const buckets = Array<ResampledBucket>(total).fill(filledBar(0, 1n));
+    buckets[0] = gap(0);
+    assert.equal(summarizeResampleCoverage(handBuilt(buckets)).gapRatioBps, expected, "1 of " + total);
+  }
+});
+
 test("ratio stays exact at a million buckets", () => {
   const total = 1_000_000;
   const shared = gap(0);

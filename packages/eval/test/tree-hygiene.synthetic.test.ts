@@ -125,9 +125,9 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     // A throwaway repository, so the source repository's configuration is not touched.
     const repository = join(scratch!, "monitored");
     const metadata = join(repository, ".git");
-    const recorded = join(scratch!, "monitor-calls");
-    const monitor = join(scratch!, "monitor.sh");
-    writeFileSync(monitor, "#!/bin/sh\necho call >> '" + recorded + "'\nexit 1\n", { mode: 0o755 });
+    // Git runs the monitor through a shell at the top of the work tree. Relative paths keep the temporary
+    // directory's name, which may hold shell metacharacters, out of that shell and of the script.
+    const recorded = join(metadata, "monitor-calls");
     const git = (...args: string[]) => execFileSync("git", [...isolated, ...args], {
       cwd: repository, env: { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
     });
@@ -136,7 +136,8 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     writeFileSync(join(repository, "tracked.synthetic.txt"), "synthetic\n");
     git("add", ".");
     git("-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "-q", "-m", "synthetic");
-    git("config", "core.fsmonitor", monitor);
+    writeFileSync(join(metadata, "monitor.sh"), "#!/bin/sh\necho call >> .git/monitor-calls\nexit 1\n", { mode: 0o755 });
+    git("config", "core.fsmonitor", ".git/monitor.sh");
     const run = (config?: typeof isolation | readonly []) => preflight(repository, metadata, join(metadata, "index"), config);
 
     assert.equal(run().status, 0);
