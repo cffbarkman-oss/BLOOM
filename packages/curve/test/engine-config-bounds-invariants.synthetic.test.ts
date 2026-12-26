@@ -154,14 +154,27 @@ function checkRequest(engine: StubCurveEngine, method: Method, position: CurveSt
   }
 }
 
-test("a buy stays pending", () => {
+test("increasing buys stay pending from dust through graduation", () => {
   const engine = new StubCurveEngine();
-  checkRequest(engine, "quoteBuy", toy.opening, { side: "buy", amountIn: 1n, rounding: "floor" });
+  // The toy opening budget is 10 gross units (final_budget_boundary).
+  for (const rounding of ["floor", "ceil"] as const) {
+    for (let amountIn = 1n; amountIn <= 10n; amountIn++) {
+      const input: QuoteInput<"buy"> = { side: "buy", amountIn, rounding };
+      checkRequest(engine, "quoteBuy", toy.opening, input);
+    }
+  }
 });
 
-test("a sell stays pending", () => {
+test("increasing sells stay pending through full redemption of backed positions", () => {
   const engine = new StubCurveEngine();
-  checkRequest(engine, "quoteSell", toy.afterBuy5, { side: "sell", amountIn: 1n, rounding: "floor" });
+  for (const state of [toy.afterBuy2, toy.afterBuy5, toy.terminalOneShot]) {
+    for (const rounding of ["floor", "ceil"] as const) {
+      for (let amountIn = 1n; amountIn <= state.tokensSold; amountIn++) {
+        const input: QuoteInput<"sell"> = { side: "sell", amountIn, rounding };
+        checkRequest(engine, "quoteSell", state, input);
+      }
+    }
+  }
 });
 
 test("one excess unit and negative backing leave the position untouched", () => {
@@ -184,7 +197,7 @@ test("zero, negative and oversized trades never yield fallback quotes", () => {
 
 test("non-bigint amounts cannot bypass either quote boundary", () => {
   const engine = new StubCurveEngine();
-  for (const amountIn of ["1"]) {
+  for (const amountIn of [NaN, Infinity, 1, limit + 1, "1", false, null, undefined, [1n]]) {
     checkRequest(engine, "quoteBuy", toy.afterBuy2, { side: "buy", amountIn, rounding: "floor" });
     checkRequest(engine, "quoteSell", toy.afterBuy2, { side: "sell", amountIn, rounding: "ceil" });
   }

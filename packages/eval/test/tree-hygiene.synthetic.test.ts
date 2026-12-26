@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8" }).trim();
+
+// Every call below that reads or writes the scratch index still uses the source
+// Git directory, so its configuration must not reach back into it: no hook
+// (post-index-change, fsmonitor) runs, and no shared index file is written there.
+const isolated = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.splitIndex=false"];
 
 // Exercise the actual existing offline harnesses for lane-A persistence and
 // capture. The scripts they import use synthetic transports or offline inputs.
@@ -32,10 +37,10 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
 
   function status(): string {
     // No clone/check-out/index-refresh writes to Git metadata, even on a normal
-    // writable developer machine. Compare a materialized HEAD to a scratch copy
-    // of the index; do not copy any uncommitted tracked or untracked source.
+    // writable developer machine. Compare a materialized HEAD to a scratch index
+    // of HEAD; do not copy any uncommitted tracked or untracked source.
     return execFileSync("git", [
-      "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
+      ...isolated, "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
       "status", "--porcelain=v1", "-z", "--untracked-files=all",
     ], { cwd: checkout, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: index } });
   }
@@ -62,11 +67,14 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       symlinkSync(relative(modules, dir), join(modules, packageName.slice("@bark/".length)), "dir");
     }
     // The real index records the stat data of the developer's checkout, so against the extracted files every
-    // status would hash the whole tree again. Record the extracted files' stat data once, in the scratch copy.
+    // status would hash the whole tree again. Record the extracted files' stat data once, in a scratch index.
+    // It is read from HEAD, not copied: a copied split index still points at the shared index file in the source
+    // Git directory, and Git updates that file's timestamp on every read.
     index = join(scratch, "index");
-    copyFileSync(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-path", "index"], { cwd: root, encoding: "utf8" }).trim(), index);
-    execFileSync("git", ["--git-dir=" + gitDir, "--work-tree=" + checkout, "update-index", "-q", "--refresh"],
-      { cwd: checkout, env: { ...process.env, GIT_INDEX_FILE: index } });
+    for (const args of [["read-tree", "HEAD"], ["update-index", "-q", "--refresh"]]) {
+      execFileSync("git", [...isolated, "--git-dir=" + gitDir, "--work-tree=" + checkout, ...args],
+        { cwd: checkout, env: { ...process.env, GIT_INDEX_FILE: index } });
+    }
     assert.equal(status(), "", "isolated checkout must start clean");
   });
 

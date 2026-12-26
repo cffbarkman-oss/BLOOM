@@ -137,6 +137,8 @@ test("splitAmmFees refuses a negative or non-bigint amount", () => {
   // unchecked, -1 at 20/5/75 bps used to charge three one-unit fees
   for (const amount of [-1n, -10_000n, -(10n ** 30n)]) {
     refused(() => splitAmmFees(amount, DEFAULT_AMM_FEES), "RangeError", /^amount must be non-negative$/, amount.toString());
+    // charging nothing is no reason to skip the check
+    refused(() => splitAmmFees(amount, ZERO_FEES), "RangeError", /^amount must be non-negative$/, amount + " at 0%");
   }
   for (const amount of [1, 1.5, "1", undefined, null]) {
     refused(() => splitAmmFees(bad(amount), DEFAULT_AMM_FEES), "TypeError", /^amount must be a bigint$/, String(amount));
@@ -145,6 +147,7 @@ test("splitAmmFees refuses a negative or non-bigint amount", () => {
 
 test("splitFromGross refuses a negative or non-bigint gross", () => {
   refused(() => splitFromGross(-1n, DEFAULT_AMM_FEES), "RangeError", /^gross must be non-negative$/);
+  refused(() => splitFromGross(-1n, ZERO_FEES), "RangeError", /^gross must be non-negative$/, "at 0%");
   for (const gross of [10_000, "10000", undefined, null]) {
     refused(() => splitFromGross(bad(gross), DEFAULT_AMM_FEES), "TypeError", /^gross must be a bigint$/, String(gross));
   }

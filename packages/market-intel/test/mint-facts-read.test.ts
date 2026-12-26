@@ -10,7 +10,8 @@ import {
   type FactSource,
   type SourcedAuthorityFacts,
 } from "../src/authority-flags.js";
-import { readMintFacts, type MintFactsReadOptions } from "../src/mint-facts-read.js";
+// Through the package root, so that dropping the re-export fails here.
+import { readMintFacts, type MintFactsReadOptions } from "../src/index.js";
 
 /*
  * Every reply below was recorded from api.devnet.solana.com on 17 Dec 2026,

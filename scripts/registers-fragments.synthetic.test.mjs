@@ -20,7 +20,7 @@ const SOURCE = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCRIPTS = join(SOURCE, "scripts");
 const INPUTS = ["README.md", "docs/claims.json", "docs/audit/protected-regions.json", "docs/frontier-todos.md",
   "docs/package-index.md", "docs/e2e-golden.json", "docs/research/bark-map.md", "docs/architecture.md",
-  "docs/state-of-the-project.md", "docs/surfaces.json"];
+  "docs/state-of-the-project.md", "docs/surfaces.json", "docs/registers.d/README.md"];
 // The packages the cases edit, plus integration, whose system tests the counts gate counts. Every generator call reads
 // all the packages it is given, so the other 60-odd made this the slowest test file; the index gate renders them all.
 const PACKAGES = ["alerts", "api", "integration", "solana"];
