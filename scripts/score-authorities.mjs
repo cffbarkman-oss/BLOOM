@@ -2,9 +2,10 @@
 /**
  * Score an authority-based detector: flag rug when the mint or freeze authority is still set.
  *
- * One getAccountInfo per mint; the mint account is 82 bytes of base layout whatever the token program, so the
- * two authority options sit at fixed offsets. Threshold-free, which makes it a different kind of hypothesis
- * from the holder detector.
+ * Mints are read up to 100 at a time with getMultipleAccounts. A mint the batch does not clearly answer is
+ * read again on its own with getAccountInfo, and only that read can skip it. The mint account is 82 bytes of
+ * base layout whatever the token program, so the two authority options sit at fixed offsets. Threshold-free,
+ * which makes it a different kind of hypothesis from the holder detector.
  *
  * Usage: node scripts/score-authorities.mjs [--file labels.jsonl] [--delay 700] [--limit 0] [--since 0]
  */
@@ -32,13 +33,51 @@ const delay = Number(valueOf("--delay", "700"));
 const limit = Number(valueOf("--limit", "0"));
 const since = Number(valueOf("--since", "0"));
 
-async function rpc(method, params) {
-  const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+function noteSlot(slot) {
+  if (Number.isSafeInteger(slot)) { firstSlot = Math.min(firstSlot ?? slot, slot); lastSlot = Math.max(lastSlot ?? slot, slot); }
+}
+
+async function post(method, params, signal) {
+  const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal });
   const body = await response.json();
   if (body.error !== undefined) throw new Error(body.error.message);
-  const slot = body.result?.context?.slot;
-  if (Number.isSafeInteger(slot)) { firstSlot = Math.min(firstSlot ?? slot, slot); lastSlot = Math.max(lastSlot ?? slot, slot); }
   return body.result;
+}
+
+async function rpc(method, params) {
+  const result = await post(method, params);
+  noteSlot(result?.context?.slot);
+  return result;
+}
+
+const pause = () => new Promise((resolve) => setTimeout(resolve, delay));
+
+// The most accounts one getMultipleAccounts call may name.
+const BATCH = 100;
+// Giving up on a batch loses nothing, because its mints are then read one by one.
+const BATCH_TIMEOUT_MS = 15_000;
+let batching = true;
+
+/** One read of many mints at one slot, or null when the answer cannot be matched to the mints one to one. */
+async function readBatch(mints) {
+  try {
+    const result = await post("getMultipleAccounts", [mints, { encoding: "base64", commitment: COMMITMENT }], AbortSignal.timeout(BATCH_TIMEOUT_MS));
+    const slot = result?.context?.slot;
+    if (!Number.isSafeInteger(slot) || result.value?.length !== mints.length) return null;
+    return { slot, accounts: result.value };
+  } catch (error) {
+    // A server that hangs on batches is not asked for another one.
+    if (error?.name === "TimeoutError") batching = false;
+    return null;
+  }
+}
+
+/** The mint bytes of one batch entry, or null when the mint needs its own read (absent, malformed or short). */
+function batchedMint(account) {
+  const data = account?.data;
+  if (!Array.isArray(data) || typeof data[0] !== "string" || data[1] !== "base64") return null;
+  const bytes = Buffer.from(data[0], "base64");
+  return bytes.length >= 82 ? bytes : null;
 }
 
 const rows = readFileSync(file, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => JSON.parse(line));
@@ -47,18 +86,29 @@ const sourceOf = (row) => /(uniform|random)-sample/.test(String(row.verifier)) ?
 
 const scored = [];
 const skipped = [];
-for (const row of (limit > 0 ? decidable.slice(0, limit) : decidable)) {
+const score = (row, data) => {
+  const mintAuthority = data.readUInt32LE(0) !== 0;
+  const freezeAuthority = data.readUInt32LE(46) !== 0;
+  scored.push({ source: sourceOf(row), label: row.verdict, predicted: mintAuthority || freezeAuthority ? "rug" : "survivor" });
+};
+const picked = limit > 0 ? decidable.slice(0, limit) : decidable;
+let batch = null;
+for (const [index, row] of picked.entries()) {
+  if (index % BATCH === 0) {
+    const mints = picked.slice(index, index + BATCH).map((entry) => entry.mint);
+    batch = null;
+    if (batching && mints.length > 1) { batch = await readBatch(mints); await pause(); }
+  }
+  const batched = batch === null ? null : batchedMint(batch.accounts[index % BATCH]);
+  if (batched !== null) { noteSlot(batch.slot); score(row, batched); continue; }
   try {
     const account = await rpc("getAccountInfo", [row.mint, { encoding: "base64", commitment: COMMITMENT }]);
     if (account === null) { skipped.push([row.mint, "no mint account"]); continue; }
-    const data = Buffer.from(account.value.data[0], "base64");
-    const mintAuthority = data.readUInt32LE(0) !== 0;
-    const freezeAuthority = data.readUInt32LE(46) !== 0;
-    scored.push({ source: sourceOf(row), label: row.verdict, predicted: mintAuthority || freezeAuthority ? "rug" : "survivor" });
+    score(row, Buffer.from(account.value.data[0], "base64"));
   } catch (error) {
     skipped.push([row.mint, error instanceof Error ? error.message.slice(0, 60) : String(error)]);
   }
-  await new Promise((resolve) => setTimeout(resolve, delay));
+  await pause();
 }
 
 process.stdout.write("scored " + scored.length + " of " + decidable.length + "; skipped " + skipped.length + String.fromCharCode(10));
