@@ -9,4 +9,4 @@ that holds the index has its own row in the base map.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `runner-events` | `packages/runner/src/store.ts` | `f6531ecb292b6aa5-9b5b646f7c17eed1-aaf7c3a23f7db4ec-096816c293761374` |
+| `runner-events` | `packages/runner/src/store.ts` | `b76f9e1dd6ea7b54-c12002973ea3442e-6bc2ae93b447d331-b4366afc57782ab1` |
