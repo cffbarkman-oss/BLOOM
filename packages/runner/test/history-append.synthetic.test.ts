@@ -237,3 +237,38 @@ test("oversized timestamps beyond safe integers fall back to trade-based rebuild
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("recovered malformed row does not contaminate another mint's coarse candles after enrichment", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-candle-recover-"));
+  try {
+    const path = join(dir, "events.ndjson");
+    const reader = new FileEventStore(path);
+    const mintA = MINTS[0]!, mintB = MINTS[1]!;
+    const xBad = trade(1, mintA, 1, START + 60, { price: 1000, baseSize: 1n, quoteSize: 1000n }, -1);
+    reader.append([xBad]);
+    const xClean: EventEnvelope = trade(1, mintA, 1, START + 60, { price: 1000, baseSize: 1n, quoteSize: 1000n });
+    delete xClean.mint;
+    delete xClean.transactionIndex;
+    const y = trade(2, mintA, 2, START + 120, { price: 1, baseSize: 1n, quoteSize: 1n }, 0);
+    new FileEventStore(path).append([xClean, y]);
+    const compareAll = (label: string) => {
+      const fresh = new FileEventStore(path);
+      for (const mint of [mintA, mintB]) {
+        for (const interval of INTERVALS) {
+          assert.deepEqual(
+            reader.candleHistoryPage(mint, interval, MAX_HISTORY_ITEMS),
+            fresh.candleHistoryPage(mint, interval, MAX_HISTORY_ITEMS),
+            `${label} ${mint} ${interval}`
+          );
+        }
+      }
+    };
+    compareAll("after valid replacement without mint");
+    const xEnriched = trade(1, mintB, 1, START + 60, { price: 1000, baseSize: 1n, quoteSize: 1000n, quoteMint: "SyntheticQuoteQ" }, 0);
+    const z = trade(3, mintA, 3, START + 180, { price: 1, baseSize: 1n, quoteSize: 1n }, 0);
+    new FileEventStore(path).append([xEnriched, z]);
+    compareAll("after mintB enrichment");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

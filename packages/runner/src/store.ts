@@ -397,6 +397,9 @@ export class FileEventStore {
     // or kind. A stable suffix can also replace a prior malformed typed observation
     // that parse() did not use as merge evidence; maintain bucket membership in either case.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
+    if (valid && !envelope(previous)) {
+      for (const key of Reflect.ownKeys(previous)) delete (previous as unknown as Record<PropertyKey, unknown>)[key];
+    }
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
     const nextMint = previous.kind === "trade" ? previous.mint : undefined;
     if (previousMint !== nextMint) {
@@ -479,9 +482,10 @@ export class FileEventStore {
       this.publish(event, this.view, valid);
       // Invalid typed appends remain in the existing diagnostics/read view, but cannot
       // enter a replay-order index whose binary searches require valid total-order keys.
-      if (valid) {
-        this.view.readHistory.add(this.view.eventsById.get(id)!);
-        if (event.kind === "trade" && event.mint !== undefined) affectedMints.add(event.mint);
+      const published = this.view.eventsById.get(id)!;
+      if (valid && envelope(published)) {
+        this.view.readHistory.add(published);
+        if (published.kind === "trade" && published.mint !== undefined) affectedMints.add(published.mint);
       }
     }
     this.view.readHistory.prepare(affectedMints);
