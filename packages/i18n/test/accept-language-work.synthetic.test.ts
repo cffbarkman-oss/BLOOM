@@ -187,3 +187,97 @@ test("matching work is linear in the header length", () => {
   // The counter does see the old problem: about n * n / 2 steps.
   assert.ok(matchWork(OLD_RANGE, hostile[0]!).steps > 8_000_000);
 });
+
+/** The longest header made of distinct tags that the parser accepts. */
+function fill(tag: (index: number) => string): string {
+  let header = "";
+  for (let index = 0; ; index++) {
+    const longer = header + tag(index) + ",";
+    if (longer.length > 4096) return header;
+    header = longer;
+  }
+}
+const name = (index: number): string => (index + 36).toString(36);
+/** Sixteen better tags use up the direct lookups, so the next tag meets the cheap check. */
+const afterDirect = (tag: string): string => "1,".repeat(16) + tag + ";q=0.5,en;q=0.1";
+
+/** Subtags with a meaning somewhere in the tag grammar, and some with none. */
+const subtags = ["u", "t", "x", "a", "z", "1", "aa", "bb", "ca", "gb", "0a", "a0", "m0", "00", "abc", "123", "12a", "latn", "1996", "a1aa",
+  "posix", "abcde", "abcdefgh", "abcdefghi", "en", "lvariant", ""];
+
+test("single odd tags: same language as the previous parser", () => {
+  const random = seeded(1003);
+  const seen = { en: 0, sv: 0 };
+  const compare = (tag: string): void => {
+    const expected = oldParser(afterDirect(tag));
+    assert.equal(negotiateLocale(null, afterDirect(tag)), expected, tag);
+    seen[expected] += 1;
+  };
+  for (const tag of ["sv", "SV", "swe", "Swe-SE", "sve", "s", "svx", "swe1", "sv-", "sv--se", "sv-latn", "sv-se", "sv-752", "sv-latn-se-1996",
+    "sv-se-latn", "sv-1996-1996", "sv-1996-abcde-1996", "sv-a", "sv-a-b", "sv-a-bb", "sv-a-bb-a-cc", "sv-a-bb-b-cc", "sv-x", "sv-x-a",
+    "sv-x-a-a", "sv-x-abcdefghi", "sv-x-lvariant", "sv-x-lvariant-1996", "sv-x-lvariant-1996-a", "sv-t", "sv-t-aa", "sv-t-abcd", "sv-t-m0",
+    "sv-t-m0-abc", "sv-t-m0-ab", "sv-t-aa-m0-abc", "sv-t-aa-posix", "sv-t-aa-posix-1996", "sv-t-aa-1996-1996", "sv-u", "sv-u-abc", "sv-u-a0",
+    "sv-u-abc-a0", "sv-u-ca-a0", "sv-u-ca-ca", "sv-u-ca-ca-a0", "sv-u-ca-ca-bb-a0", "sv-u-ca-ca-bb-bb-a0", "sv-u-ca-abc-a0", "sv-u-ca-t-aa",
+    "sv-a-" + "bb-".repeat(30) + "bb", "sv-a-" + "bb-".repeat(31) + "bb", "sv-a-" + "bb-".repeat(31) + "bbb"]) compare(tag);
+  for (let round = 0; round < 3_000; round++) {
+    let tag = random() < 0.7 ? "sv" : "swe";
+    for (let left = 1 + Math.floor(random() * 5); left > 0; left--) tag += "-" + subtags[Math.floor(random() * subtags.length)];
+    compare(tag);
+  }
+  assert.ok(seen.sv > 500 && seen.en > 500, JSON.stringify(seen));
+});
+
+test("headers with thousands of tags: same language as the previous parser", () => {
+  const random = seeded(1004);
+  const pick = <T>(values: readonly T[]): T => values[Math.floor(random() * values.length)]!;
+  const seen = { en: 0, sv: 0 };
+  let most = 0;
+  for (let round = 0; round < 200; round++) {
+    // Few supported tags, so the choice often depends on one tag deep in the header.
+    const supported = pick([0, 0.002, 0.02, 0.5]);
+    const weighted = pick([0, 0.1, 0.9]);
+    const limit = pick([200, 1_000, 4_096]);
+    let header = "";
+    for (;;) {
+      const odd = pick(["en", "sv", "eng", "swe"]) + "-" + pick(subtags) + "-" + pick(subtags);
+      const next = (random() < supported ? pick(["en", "sv", "sv-SE", "en-GB", "swe", "ENG", odd])
+        : pick(["a", "b", "1", "fr", "de", "en-1", "sv-a", "sv-u-a0", "x", random() < 0.05 ? "*" : "nb"])) +
+        (random() < weighted ? ";q=" + pick(["0", "0.1", "0.5", "0.55", "0.999", "1", "2"]) : "") + ",";
+      if (header.length + next.length > limit) break;
+      header += next;
+    }
+    const expected = oldParser(header);
+    assert.equal(negotiateLocale(null, header), expected, JSON.stringify(header));
+    seen[expected] += 1;
+    most = Math.max(most, header.split(",").length);
+  }
+  assert.ok(most > 1_000 && seen.sv > 25 && seen.en > 25, JSON.stringify({ most, ...seen }));
+});
+
+test("the number of locale lookups does not grow with the header", () => {
+  const headers = [fill(() => "a"), fill(name), fill(index => "en-" + index.toString(36)), fill(index => "sv-a-" + name(index)),
+    fill(index => "en-u-a" + index % 10 + "-" + name(index)), fill(index => "en-t-aa-posix-a-" + name(index)),
+    fill(index => "en-1996-1996-a-" + name(index)), fill(index => "en-a-bb-a-" + name(index)), fill(index => "en-t-" + name(index) + "-m0"),
+    Array.from({ length: 372 }, (_, index) => "en;q=0." + String(index + 1).padStart(3, "0")).join(","),
+    fill(index => (index % 2 ? "sv-" : "en-") + name(index) + "-"), 
+    fill(index => "en-a-" + name(index) + "-x"), fill(index => "en-x-" + name(index) + "-"), fill(index => "en-u-aa-aa-bb-a0-" + name(index)),
+    fill(index => "en-x-" + "a-".repeat(60) + index), "en-x-" + "a-".repeat(2_000) + "a"];
+  const original = Intl.Locale;
+  const holder: { Locale: typeof Intl.Locale } = Intl;
+  for (const header of headers) {
+    const expected = oldParser(header);
+    let lookups = 0;
+    holder.Locale = new Proxy(original, { construct(target, args: [string]) { lookups += 1; return new target(...args); } });
+    let used: { pattern: RegExp; text: string }[];
+    try {
+      assert.equal(negotiateLocale(null, header), expected);
+      const counted = lookups;
+      used = patternsUsed(header);
+      lookups = counted;
+    } finally { holder.Locale = original; }
+    // Sixteen direct lookups, then at most one that succeeds for each language.
+    assert.ok(lookups <= 18, lookups + " lookups for " + header.slice(0, 30));
+    // The cheap check looks at each subtag a fixed number of times.
+    assert.ok(used.length <= 3 * header.length, used.length + " pattern uses for " + header.slice(0, 30));
+  }
+});

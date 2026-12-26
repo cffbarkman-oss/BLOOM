@@ -15,6 +15,70 @@ function supportedLanguage(tag: string): Locale | undefined {
   }
 }
 
+/** The best tags of one header always go to Intl.Locale: more than a browser normally sends. */
+const DIRECT_LOOKUPS = 16;
+
+/** The only language Intl.Locale can find in this tag, or undefined when it finds
+ * neither English nor Swedish or refuses the tag. A lookup costs 10 to 20
+ * microseconds, also when it is refused, and a header has room for 2,048 tags.
+ * Follows Intl.Locale, including where that differs from the published grammar.
+ * The caller still looks up a tag that passes here: a few rare ones, such as
+ * "en-x-lvariant", are refused only then. */
+function likelyLanguage(tag: string): Locale | undefined {
+  if (!/^(?:en|eng|sv|swe)(?:-|$)/i.test(tag)) return;
+  const parts = tag.toLowerCase().split("-");
+  const language = parts[0]!.startsWith("e") ? "en" : "sv";
+  let at = 1;
+  const next = (pattern: RegExp): boolean => pattern.test(parts[at] ?? "") && (at += 1) > 0;
+  /** Script, region and variants; undefined when a variant is repeated. */
+  const variants = (): Set<string> | undefined => {
+    next(/^[a-z]{4}$/);
+    next(/^(?:[a-z]{2}|\d{3})$/);
+    const seen = new Set<string>();
+    while (next(/^(?:[a-z0-9]{5,8}|\d[a-z0-9]{3})$/)) {
+      if (seen.size === seen.add(parts[at - 1]!).size) return;
+    }
+    return seen;
+  };
+  if (variants() === undefined) return;
+  const extensions = new Set<string>();
+  while (at < parts.length) {
+    const kind = parts[at]!;
+    if (!next(/^[a-z0-9]$/) || extensions.has(kind)) return;
+    extensions.add(kind);
+    const start = at;
+    if (kind === "x") {
+      while (next(/^[a-z0-9]{1,8}$/));
+      return at > start && at === parts.length ? language : undefined;
+    }
+    if (kind === "t") {
+      if (next(/^(?:[a-z]{2,3}|[a-z]{5,8})$/)) {
+        const found = variants();
+        // Intl.Locale refuses "posix" as the only variant here, and only here.
+        if (found === undefined || (found.size === 1 && found.has("posix"))) return;
+      }
+      while (next(/^[a-z]\d$/)) {
+        if (!next(/^[a-z0-9]{3,8}$/)) return;
+        while (next(/^[a-z0-9]{3,8}$/));
+      }
+    } else if (kind === "u") {
+      // A key ends in a letter. Only after a repeated key does Intl.Locale also take a digit.
+      const keys = new Set<string>();
+      let repeated = false;
+      while (next(/^[a-z0-9]{2,8}$/)) {
+        const part = parts[at - 1]!;
+        if (part.length > 2) continue;
+        if (/[a-z]$/.test(part)) {
+          repeated = keys.has(part);
+          keys.add(part);
+        } else if (!repeated) return;
+      }
+    } else while (next(/^[a-z0-9]{2,8}$/));
+    if (at === start) return;
+  }
+  return language;
+}
+
 /** A supported preference wins. Otherwise use weighted language ranges, then
  * English. Unknown or malformed ranges are ignored; q=0 ranges are excluded.
  * A preference with any control character is ignored. A header range allows
@@ -28,6 +92,7 @@ export function negotiateLocale(preference?: string | null, acceptLanguage?: str
 
   type Candidate = { quality: number; index: number };
   const explicit = new Map<Locale, Candidate>();
+  const ranges: { tag: string; candidate: Candidate }[] = [];
   let wildcard: Candidate | undefined;
   const better = (next: Candidate, previous?: Candidate): boolean =>
     previous === undefined || next.quality > previous.quality;
@@ -42,9 +107,20 @@ export function negotiateLocale(preference?: string | null, acceptLanguage?: str
     if (match[1] === "*") {
       if (better(candidate, wildcard)) wildcard = candidate;
     } else {
-      const language = supportedLanguage(match[1]);
-      if (language !== undefined && better(candidate, explicit.get(language))) explicit.set(language, candidate);
+      ranges.push({ tag: match[1], candidate });
     }
+  }
+  // Best first (the sort keeps header order for equal weights), so the first tag
+  // found for a language is its best one.
+  let lookups = 0;
+  for (const { tag, candidate } of ranges.sort((a, b) => b.candidate.quality - a.candidate.quality)) {
+    if (lookups >= DIRECT_LOOKUPS) {
+      const likely = likelyLanguage(tag);
+      if (likely === undefined || explicit.has(likely)) continue;
+    }
+    lookups += 1;
+    const language = supportedLanguage(tag);
+    if (language !== undefined && !explicit.has(language)) explicit.set(language, candidate);
   }
   const ranked = supported.flatMap(locale => {
     const candidate = explicit.get(locale) ?? wildcard;
