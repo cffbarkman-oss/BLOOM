@@ -18,6 +18,10 @@ export interface Repository<T extends { readonly id: string }> {
   history(id: string): readonly VersionedRecord<T>[];
   /** Latest versions, in first-insertion order of stable ids. */
   all(): readonly VersionedRecord<T>[];
+  /** Optional: the stored latest revision itself, deeply frozen, not a copy. While
+   * a caller gets the same object, neither the record nor its history changed. A
+   * repository that cannot promise this omits it or returns undefined. */
+  stored?(id: string): VersionedRecord<T> | undefined;
 }
 
 export class VersionConflictError extends Error {
@@ -181,6 +185,14 @@ export function decodeFileRepositoryRecord<T extends { readonly id: string }>(li
   return { id, version, revisionId: revision, recordedAt, value: value as T };
 }
 
+/** `decode` builds plain trees, so freezing every object makes a revision immutable.
+ * An object is frozen after its children: a frozen one needs no second visit. */
+function deepFreeze<V>(value: V): V {
+  if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
+  for (const item of Object.values(value)) deepFreeze(item);
+  return Object.freeze(value);
+}
+
 export class InMemoryRepository<T extends { readonly id: string }> implements Repository<T> {
   private readonly versions = new Map<string, VersionedRecord<T>[]>();
 
@@ -224,6 +236,13 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
 
   history(id: string): readonly VersionedRecord<T>[] {
     return structuredClone(this.versions.get(id) ?? []);
+  }
+
+  /** Freezes on the first call, so stores that never ask do no extra work. */
+  stored(id: string): VersionedRecord<T> | undefined {
+    // A host that replaces a read decides what is current; `versions` does not.
+    if (this.get !== InMemoryRepository.prototype.get || this.history !== InMemoryRepository.prototype.history) return undefined;
+    return deepFreeze(this.versions.get(id)?.at(-1));
   }
 
   all(): readonly VersionedRecord<T>[] {

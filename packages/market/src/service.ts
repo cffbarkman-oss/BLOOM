@@ -154,6 +154,11 @@ export class MarketService {
   private index: MarketSearchIndex | undefined;
   private indexedIds: ReadonlySet<ProjectId> = new Set();
   private indexUnavailable = false;
+  /** Search index of exactly these row objects. Rows are private copies that are
+   * replaced, never changed. Listing state is not kept: every search asks for it. */
+  private view: { readonly listed: readonly DiscoveryRow[]; readonly index: MarketSearchIndex } | undefined;
+  /** Latest observation time (one number) of a row object that was a search hit. */
+  private readonly latest = new WeakMap<DiscoveryRow, number | null>();
   private candleSnapshotUnavailable = true;
   private candleTracks: Record<Commitment, ReadonlyMap<string, DiscoveryRow>> = { confirmed: new Map(), finalized: new Map() };
   private candleSeries = new Map<DiscoveryRow, MarketDataSeries>();
@@ -205,20 +210,22 @@ export class MarketService {
     return workflow?.managed ? workflow.listing : this.options.listings.get(row.id);
   }
 
-  private isListed(row: DiscoveryRow): boolean {
+  /** `quick` may skip checks an unchanged listing already passed. Its answer has to
+   * be confirmed by a full read before a project is shown. */
+  private isListed(row: DiscoveryRow, quick = false): boolean {
     const workflow = this.workflowLookup(row);
     // A known canonical identity is necessary to rule out a removed asset
     // appearing under a second project. Missing identity is not a grant.
     if (workflow && this.observedAsset(row) === undefined) return false;
     if (workflow?.managed) return workflow.visible === true && workflow.listing?.record.status === "listed";
-    return this.options.listings.get(row.id)?.record.status === "listed";
+    return (quick ? this.options.listings.status(row.id) : this.options.listings.get(row.id)?.record.status) === "listed";
   }
 
-  private listed(rows: ReadonlyMap<ProjectId, DiscoveryRow>): DiscoveryRow[] {
+  private listed(rows: ReadonlyMap<ProjectId, DiscoveryRow>, quick = false): DiscoveryRow[] {
     // A listed discovery result is a publication, not an independent raw
     // research observation. No listing record or cached copy establishes Q05.
     if (reconCompliance("promotion").state !== "allow") return [];
-    return [...rows.values()].filter(row => this.isListed(row));
+    return [...rows.values()].filter(row => this.isListed(row, quick));
   }
 
   private assertLegacyMutationAllowed(row: DiscoveryRow): void {
@@ -251,6 +258,7 @@ export class MarketService {
     const nextCandleTracks = { confirmed: candleRows(confirmed, "confirmed"), finalized: candleRows(finalized, "finalized") };
     this.updateIndex(next);
     this.rows = next;
+    this.view = undefined; // Frees memory. Reuse compares row objects, so it does not rely on this.
     this.candleTracks = nextCandleTracks;
     this.candleSeries = new Map();
     this.candleSnapshotUnavailable = false;
@@ -295,7 +303,10 @@ export class MarketService {
 
   private listing(projectId: ProjectId): Evidence<PublicListing> {
     const row = this.rows.get(projectId);
-    const detail = row ? this.listingHistory(row) : null;
+    return this.listingEvidence(row ? this.listingHistory(row) : null);
+  }
+
+  private listingEvidence(detail: ListingHistory | null): Evidence<PublicListing> {
     if (!detail) return this.missing("market.listing");
     const { record, history } = detail;
     const value: PublicListing = {
@@ -320,6 +331,19 @@ export class MarketService {
       });
   }
 
+  /** `listed` is what the repository says is listed right now. Documents are reused
+   * only for the very row objects they were built from. */
+  private currentIndex(listed: readonly DiscoveryRow[]): MarketSearchIndex {
+    const view = this.view;
+    if (view && view.listed.length === listed.length && listed.every((row, i) => row === view.listed[i])) return view.index;
+    const held = new Set(view?.listed);
+    const index = (view?.index ?? new MarketSearchIndex([])).revise(
+      new Set(listed.filter(row => held.has(row)).map(row => row.id)),
+      listed.filter(row => !held.has(row)).map(row => this.document(row)));
+    this.view = { listed, index };
+    return index;
+  }
+
   private fieldAges(document: SearchDocument, stage: Evidence<LaunchStage>, asOf: number | null): SearchFieldAges {
     const age = (entry: Evidence<unknown>) => evidenceAge(entry, asOf, this.freshnessLimit);
     const { recency, volume, holders, graduationProgress } = document.rankingInputs;
@@ -330,27 +354,40 @@ export class MarketService {
   search(query: string, sort?: MarketSort, limit?: number) {
     requireReconCompliance("promotion");
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
-    const listed = this.listed(this.rows);
+    const quick = this.answer(this.listed(this.rows, true), query, sort, limit);
+    if (quick.confirmed) return quick.result;
+    // The quick listing check disagreed with a full read. Start again without it.
+    this.view = undefined;
+    return this.answer(this.listed(this.rows), query, sort, limit).result;
+  }
+
+  private answer(listed: readonly DiscoveryRow[], query: string, sort?: MarketSort, limit?: number) {
     // Keep listing state authoritative even if the host updates the injected
     // listing repository directly. A GET is read-only; a mismatched derived
     // snapshot is ignored in favor of a transient current view, not persisted.
     const matches = this.index !== undefined && this.indexedIds.size === listed.length &&
       listed.every(row => this.indexedIds.has(row.id));
-    const index = matches ? this.index! : new MarketSearchIndex(listed.map(row => this.document(row)));
+    const index = matches ? this.index! : this.currentIndex(listed);
     const hits = index.search(query, sort, limit);
     const asOf = this.asOf();
-    return marketCopy({
+    let confirmed = true;
+    const result = marketCopy({
       ...hits,
       state: this.rows.size ? "observed" as const : "unknown" as const,
       coverage: { examined: this.rows.size || null, total: null },
       results: hits.results.map(hit => {
         const row = this.rows.get(hit.id)!;
         const stage = this.stage(row);
-        return { ...hit, listing: this.listing(hit.id), commitment: row.commitment, stage,
+        let latest = this.latest.get(row);
+        if (latest === undefined) this.latest.set(row, latest = projectionAge(row, null, null).observedAt);
+        const detail = this.listingHistory(row);
+        if (detail?.record.status !== "listed") confirmed = false;
+        return { ...hit, listing: this.listingEvidence(detail), commitment: row.commitment, stage,
           group: row.interpretation.group, streamCoverage: this.stream(row),
-          projectionAge: projectionAge(row, asOf, this.freshnessLimit), fieldAges: this.fieldAges(hit, stage, asOf) };
+          projectionAge: marketAge(latest, asOf, this.freshnessLimit), fieldAges: this.fieldAges(hit, stage, asOf) };
       }),
     });
+    return { result, confirmed };
   }
 
   discovery(sort?: MarketSort, limit?: number) { return this.search("", sort, limit); }
