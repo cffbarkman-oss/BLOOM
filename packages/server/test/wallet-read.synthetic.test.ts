@@ -1,5 +1,5 @@
-// Synthetic data. GET /wallets/:address reads the retained rows without copying the store and groups
-// fills in one pass. Its body must equal the plain reference below in every store state.
+// Synthetic data. GET /wallets/:address reads the store in detached batches and groups the fills in
+// one pass. Its body must equal the plain reference below in every store state.
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { appendFileSync, mkdtempSync, rmSync, truncateSync } from "node:fs";
@@ -32,7 +32,7 @@ type Quote = { quoteMint?: string; quoteDecimals?: number | null };
 
 /** The rule written the slow way: copy every event, then filter all fills once per mint. */
 function reference(events: readonly EventEnvelope[], wallet: string, stale: boolean): unknown {
-  const extraction = fillsFromEvents(events, wallet);
+  const extraction = fillsFromEvents([...events], wallet);
   const identity = (fill: Quote) => JSON.stringify([fill.quoteMint ?? null,
     fill.quoteDecimals ?? (fill.quoteMint === NATIVE ? 9 : null)]);
   const positions: Position[] = [];
@@ -96,7 +96,7 @@ function host(t: TestContext) {
 }
 
 type Host = ReturnType<ReturnType<typeof host>["serve"]>;
-/** Every wallet's answer equals the reference, copies nothing, and leaves the store as it was. */
+/** Every wallet's answer equals the reference, takes no whole-store copy, and leaves the store as it was. */
 function check(h: Host, seen?: Set<string>): void {
   const before = h.rows();
   for (const wallet of [...WALLETS, EMPTY]) {
@@ -108,12 +108,8 @@ function check(h: Host, seen?: Set<string>): void {
     if (wallet === EMPTY) assert.equal(body.fills, 0);
     for (const entry of body.missing) seen?.add(entry);
     if (body.positions.some((position) => position.mint === "__proto__")) seen?.add("position in mint __proto__");
-    // What the route keeps from the retained rows is new objects of primitives, never a row or payload.
-    for (const fill of h.store.readEvents((events) => fillsFromEvents(events, wallet)).fills) {
-      assert.ok(Object.values(fill).every((value) => value === null || typeof value !== "object"));
-    }
   }
-  assert.equal(h.copies(), 0, "the route copied the whole store");
+  assert.equal(h.copies(), 0, "the route held a copy of the whole store");
   assert.deepEqual(h.rows(), before, "a read changed the store");
 }
 
@@ -159,7 +155,8 @@ test("synthetic: wallet reads equal the copying reference across appends, enrich
     };
     const batch = () => Array.from({ length: 1 + below(12) }, event);
 
-    open().append([event()]);
+    // The later rounds start with more rows than one batch holds.
+    open().append(Array.from({ length: 1 + round * 130 }, event));
     let h = serve(open());
     for (let step = 0; step < 30; step++) {
       const action = below(10);
@@ -198,4 +195,13 @@ test("synthetic: a truncated journal keeps the last verified wallet answer and s
   check(h);
   assert.ok(h.get(WALLETS[0]!).body.missing.includes("history (last verified view; freshness unknown)"));
   assert.equal(h.get(WALLETS[0]!).body.fills, 3);
+});
+
+test("synthetic: a row too deeply nested to copy still fails the request, as snapshot() does", (t) => {
+  const { path, open, serve } = host(t);
+  appendFileSync(path, '{"id":"deep:pumpfun:trade:0","signature":"deep","kind":"trade","source":"pumpfun","slot":1,"index":0,'
+    + '"blockTime":1700000000,"payload":{"evidence":' + "[".repeat(5_000) + "]".repeat(5_000) + "}}\n");
+  const store = open();
+  assert.throws(() => FileEventStore.prototype.snapshot.call(store), RangeError);
+  assert.equal(serve(store).get(EMPTY).status, 500);
 });

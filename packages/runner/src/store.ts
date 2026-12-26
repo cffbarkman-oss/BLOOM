@@ -132,6 +132,29 @@ function sameStamp(a: FileStamp | undefined, b: FileStamp): boolean {
     sameIdentity(a, b) && a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
 }
 
+const SNAPSHOT_BATCH_ROWS = 256;
+
+const isPrimitive = (value: unknown): boolean => value === null || typeof value !== "object";
+
+/** True when copying the row and its payload one level each leaves nothing shared with the original. */
+function isFlatRow(row: EventEnvelope): boolean {
+  const payload = row.payload;
+  if (!isRecord(payload) || Object.getPrototypeOf(payload) !== Object.prototype) return false;
+  for (const key in payload) if (!isPrimitive(payload[key])) return false;
+  for (const key in row) if (key !== "payload" && !isPrimitive(row[key as keyof EventEnvelope])) return false;
+  return true;
+}
+
+/** The same result as structuredClone(rows). Rows like those the indexer writes hold only primitives and
+ * are copied by hand, which is much cheaper. All other rows go through one structuredClone. */
+function detachedRows(rows: EventEnvelope[]): EventEnvelope[] {
+  const others = rows.filter((row) => !isFlatRow(row));
+  const clones = others.length === 0 ? others : structuredClone(others);
+  let next = 0;
+  return rows.map((row) => row === others[next] ? clones[next++]!
+    : { ...row, payload: { ...(row.payload as object) } });
+}
+
 function eventView() {
   return {
     events: [] as EventEnvelope[],
@@ -728,15 +751,20 @@ export class FileEventStore {
   }
 
   /**
-   * One synchronous read over the same rows and order as snapshot(), without copying them. For a
-   * request that scans a large journal and keeps little of it. These are the index's own array,
-   * rows and payloads: `read` must not edit them, append to the store, or keep or return the array,
-   * a row, a payload or anything inside one. Nothing enforces this. Build the result from primitive
-   * fields: a later append shows in a kept array, and an edit to a kept payload changes the next read.
+   * The rows of snapshot(), in the same order and just as detached, handed over in small batches so
+   * that a request that keeps little of a large journal never holds a copy of all of it.
+   * The batches are one point in time: a `visit` that lets the view change gets an error, not a mix.
    */
-  readEvents<T>(read: (events: readonly Readonly<EventEnvelope>[]) => T): T {
+  snapshotBatches(visit: (events: EventEnvelope[]) => void): void {
     this.refresh();
-    return read(this.view.events);
+    const { view, stamp, stale } = this;
+    const total = view.events.length;
+    for (let start = 0; start < total; start += SNAPSHOT_BATCH_ROWS) {
+      visit(detachedRows(view.events.slice(start, start + SNAPSHOT_BATCH_ROWS)));
+      if (this.view !== view || view.events.length !== total || this.stamp !== stamp || this.stale !== stale) {
+        throw new Error("event store changed during a batched read");
+      }
+    }
   }
 
   /** Detached trade observations for one mint, in index order, not a chronology claim.
