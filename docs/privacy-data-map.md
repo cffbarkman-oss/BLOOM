@@ -735,7 +735,7 @@ covers it.
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
-| `nonstore` | `scripts/register-self-row.mjs` | `6cbaf4e0ab9adc49-20853e8c511ff19e-13d26b4564b0ed72-ba23cb7c9b573888` |
+| `nonstore` | `scripts/register-self-row.mjs` | `38a68a006fa06f9f-e22a8af6e03e34b5-dbc5cd7352e0c6fb-1497f9e6f78d0095` |
 | `nonstore` | `scripts/registers-refresh.mjs` | `735d36fb6292d8bb-670653e5a7092c9b-c7e5f10d26c7586b-2482e35fe6f03159` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |

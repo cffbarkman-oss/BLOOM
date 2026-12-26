@@ -1551,6 +1551,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs) | `BigInt`, `JSON.parse`, `URL`, `validateCorpusRecord`, `validateManifestShape` |
 | [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs) | `JSON.parse`, `URL`, `validate` |
+| [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs) | `JSON.stringify` |
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `JSON.parse`, `json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `JSON.parse` |
