@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { PublicKey, SYSTEM_PROGRAM, isOnCurve } from "../src/index.js";
 
 // Synthetic, offline checks of isOnCurve. The oracle below follows RFC 8032
-// section 5.1.3 (square root by exponentiation), not the Euler criterion
+// section 5.1.3 (square root by exponentiation), not the Jacobi symbol
 // used in src/ed25519.ts, so the two can disagree if either is wrong.
 
 const P = 2n ** 255n - 19n;
