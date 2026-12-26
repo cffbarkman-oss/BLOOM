@@ -34,7 +34,9 @@ export function negotiateLocale(preference?: string | null, acceptLanguage?: str
   for (const [index, entry] of acceptLanguage.split(",").entries()) {
     // HTTP qvalue permits at most three decimal digits. Ignore malformed
     // parameters instead of accidentally giving them the default weight.
-    const match = /^[ \t]*([A-Za-z0-9-]+|\*)[ \t]*(?:;[ \t]*q[ \t]*=[ \t]*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?[ \t]*$/i.exec(entry);
+    // Keep the last white space part inside the group: two in a row make the
+    // match quadratic, and this runs before the rate limiter.
+    const match = /^[ \t]*([A-Za-z0-9-]+|\*)[ \t]*(?:;[ \t]*q[ \t]*=[ \t]*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)[ \t]*)?$/i.exec(entry);
     if (!match) continue;
     const candidate = { quality: match[2] === undefined ? 1 : Number(match[2]), index };
     if (match[1] === "*") {
