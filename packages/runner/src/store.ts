@@ -173,6 +173,29 @@ function sameStamp(a: FileStamp | undefined, b: FileStamp): boolean {
     sameIdentity(a, b) && a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
 }
 
+const SNAPSHOT_BATCH_ROWS = 256;
+
+const isPrimitive = (value: unknown): boolean => value === null || typeof value !== "object";
+
+/** True when copying the row and its payload one level each leaves nothing shared with the original. */
+function isFlatRow(row: EventEnvelope): boolean {
+  const payload = row.payload;
+  if (!isRecord(payload) || Object.getPrototypeOf(payload) !== Object.prototype) return false;
+  for (const key in payload) if (!isPrimitive(payload[key])) return false;
+  for (const key in row) if (key !== "payload" && !isPrimitive(row[key as keyof EventEnvelope])) return false;
+  return true;
+}
+
+/** The same result as structuredClone(rows). Rows like those the indexer writes hold only primitives and
+ * are copied by hand, which is much cheaper. All other rows go through one structuredClone. */
+function detachedRows(rows: EventEnvelope[]): EventEnvelope[] {
+  const others = rows.filter((row) => !isFlatRow(row));
+  const clones = others.length === 0 ? others : structuredClone(others);
+  let next = 0;
+  return rows.map((row) => row === others[next] ? clones[next++]!
+    : { ...row, payload: { ...(row.payload as object) } });
+}
+
 function eventView() {
   return {
     events: [] as EventEnvelope[],
@@ -209,6 +232,8 @@ export class FileEventStore {
   // sameReplay() checks it against verifiedHash and the file itself. Holds no view or rows.
   private replayed: { size: bigint; digest: string; unterminated: boolean } | undefined;
   private stale = false;
+  /** Counts in-place enrichments of stored rows, which keep the view, row count, stamp and stale flag. */
+  private inPlaceUpdates = 0;
   private writeUncertain = false;
   private readonly logger: Logger;
   private readonly metrics: ObservabilityMetrics;
@@ -453,6 +478,7 @@ export class FileEventStore {
     // that parse() did not use as merge evidence; maintain bucket membership in either case.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
     const observed = view.observations === undefined ? undefined : { ...previous };
+    this.inPlaceUpdates++;
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
     if (observed !== undefined &&
         view.observations?.replace(observed, previous, () => view.events.lastIndexOf(previous)) === false) {
@@ -828,6 +854,24 @@ export class FileEventStore {
    */
   snapshot(): readonly EventEnvelope[] {
     return this.all();
+  }
+
+  /**
+   * The rows of snapshot(), in the same order and just as detached, handed over in small batches so
+   * that a request that keeps little of a large journal never holds a copy of all of it.
+   * The batches are one point in time: a `visit` that lets the view change gets an error, not a mix.
+   */
+  snapshotBatches(visit: (events: EventEnvelope[]) => void): void {
+    this.refresh();
+    const { view, stamp, stale, inPlaceUpdates } = this;
+    const total = view.events.length;
+    for (let start = 0; start < total; start += SNAPSHOT_BATCH_ROWS) {
+      visit(detachedRows(view.events.slice(start, start + SNAPSHOT_BATCH_ROWS)));
+      if (this.view !== view || view.events.length !== total || this.stamp !== stamp || this.stale !== stale
+        || this.inPlaceUpdates !== inPlaceUpdates) {
+        throw new Error("event store changed during a batched read");
+      }
+    }
   }
 
   /** Detached trade observations for one mint, in index order, not a chronology claim.
