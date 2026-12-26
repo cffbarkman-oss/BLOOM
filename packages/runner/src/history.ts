@@ -299,7 +299,8 @@ export class GapJournalReader {
       known!.buffer.copy(buffer, 0, 0, start);
     }
     const added = buffer.subarray(start, size);
-    if (!readExactly(fd, added, start)) return undefined;
+    // Content past the reported size: rows arrived meanwhile, or the size is wrong. Never call that the end.
+    if (!readExactly(fd, added, start) || readSync(fd, Buffer.alloc(1), 0, 1, size) !== 0) return undefined;
     // Splitting at a newline byte cannot split a UTF-8 character. A final row without a newline
     // is never kept: another append may still complete or damage it.
     const end = added.lastIndexOf(10) + 1;

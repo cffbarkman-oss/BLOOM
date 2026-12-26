@@ -5,8 +5,8 @@
  * All events, signatures and gap rows are synthetic.
  */
 import assert from "node:assert/strict";
-import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync,
-  truncateSync, utimesSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync,
+  symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test, type TestContext } from "node:test";
@@ -292,6 +292,33 @@ describe("GapJournalReader", () => {
       assert.deepEqual(result, foldGaps([readGapJournal(path)]));
       appendFileSync(path, row(gap(1_000 + i, "more")));
     }
+  });
+
+  test("content past the reported size is never left out", t => {
+    const { path, reader, check } = setup(t, row(gap(100, "a")));
+    check("before");
+    const allocate = Buffer.allocUnsafeSlow;
+    // The reader makes room for the new row after it has asked for the size and before it reads.
+    const mock = t.mock.method(Buffer, "allocUnsafeSlow", (size: number) => {
+      appendFileSync(path, row(gap(900, "arrived during the read")));
+      return allocate(size);
+    });
+    appendFileSync(path, row(gap(500, "b")));
+    const during = folded(reader);
+    assert.equal(mock.mock.callCount(), 1);
+    mock.mock.restore();
+    assert.deepEqual(during, foldGaps([readGapJournal(path)]));
+    assert.equal(during.intervals.length, 3);
+    check("after");
+  });
+
+  test("a file that reports size 0 but has content is damaged evidence", { skip: !existsSync("/proc/self/status") }, t => {
+    const path = join(directory(t), "gaps.jsonl");
+    symlinkSync("/proc/self/status", path);
+    assert.equal(statSync(path).size, 0);
+    const result = folded(new GapJournalReader(path));
+    assert.ok(result.malformedRows > 0 && result.unknownExtent);
+    assert.equal(result.malformedRows, readGapJournal(path).malformedRows);
   });
 
   test("rows are cut into blocks only at a newline", t => {

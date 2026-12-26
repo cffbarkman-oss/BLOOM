@@ -13,5 +13,5 @@ change.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `runner-events` | `packages/runner/src/history.ts` | `8cc3a6b66ac88dcb-b5de092b21f56340-afc0fe5694155a1a-61c204a9d1c17f47` |
+| `runner-events` | `packages/runner/src/history.ts` | `b0bd3d0638a2819e-0faca564d0129bae-fb54f9af0e79bc57-69270f61445636b7` |
 | `runner-events` | `packages/runner/src/store.ts` | `e711e685ba69b24f-cec55ebe9715320d-5287acb485cd25cd-92c118639d9cc4c1` |
