@@ -113,6 +113,7 @@ function decode(value: unknown): EventEnvelope {
 const MAX_REFRESH_BYTES = 16 * 1024 * 1024;
 const REPLAY_CHUNK_BYTES = 1024 * 1024;
 type FileStamp = BigIntStats | null;
+const CHANGED_DURING_REPLAY = "event store changed during replay; retry recovery";
 
 function fileStamp(path: string): FileStamp {
   try { return statSync(path, { bigint: true }); }
@@ -271,6 +272,7 @@ export class FileEventStore {
           return;
         }
         this.view = candidate;
+        this.replayed = undefined;
       }
       this.verifiedHash = previousHash === undefined
         ? createHash("sha256").update(content)
@@ -551,7 +553,7 @@ export class FileEventStore {
   /** Keep the current view instead of rebuilding it, only if it came from one replay and the
    * journal still holds the very bytes of that replay: read and hash all of them again, with the
    * same file checks as readReplay(). File times are never enough. Any doubt returns undefined,
-   * which means replay in full. */
+   * which means replay in full. A file that changes meanwhile is refused, as in a full replay. */
   private sameReplay(before: BigIntStats): Replay | undefined {
     const known = this.replayed;
     if (known === undefined || !before.isFile() || before.size !== known.size) return undefined;
@@ -567,18 +569,20 @@ export class FileEventStore {
     }
     const fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
     try {
-      if (!sameStamp(before, fstatSync(fd, { bigint: true }))) return undefined;
+      if (!sameStamp(before, fstatSync(fd, { bigint: true }))) throw new Error(CHANGED_DURING_REPLAY);
       const hash = createHash("sha256");
       const buffer = Buffer.allocUnsafe(REPLAY_CHUNK_BYTES);
       let remaining = before.size;
       while (remaining > 0n) {
         const bytes = readSync(fd, buffer, 0, Number(remaining < BigInt(buffer.length) ? remaining : BigInt(buffer.length)), null);
-        if (bytes === 0) return undefined;
+        if (bytes === 0) throw new Error(CHANGED_DURING_REPLAY);
         remaining -= BigInt(bytes);
         hash.update(buffer.subarray(0, bytes));
       }
-      if (!sameStamp(before, fstatSync(fd, { bigint: true })) || !sameStamp(before, fileStamp(this.path)) ||
-          hash.copy().digest("hex") !== known.digest) return undefined;
+      if (!sameStamp(before, fstatSync(fd, { bigint: true })) || !sameStamp(before, fileStamp(this.path))) {
+        throw new Error(CHANGED_DURING_REPLAY);
+      }
+      if (hash.copy().digest("hex") !== known.digest) return undefined;
       return { view: this.view, hash, unterminated: known.unterminated };
     } finally { closeSync(fd); }
   }
@@ -590,7 +594,7 @@ export class FileEventStore {
       ? { view: eventView(), hash: createHash("sha256"), unterminated: false }
       : this.sameReplay(before) ?? this.readReplay(before);
     if (replay === undefined || !sameStamp(before, fileStamp(this.path))) {
-      throw new Error("event store changed during replay; retry recovery");
+      throw new Error(CHANGED_DURING_REPLAY);
     }
     // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
     // if this itself fails. Like normal appends, recovery assumes a single writer.

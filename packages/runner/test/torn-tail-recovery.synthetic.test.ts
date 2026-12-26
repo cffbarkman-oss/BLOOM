@@ -444,16 +444,19 @@ test("the hashed file must be the file at the journal path", t => {
   const copy = join(dir, "copy.synthetic");
   writeFileSync(copy, content);
   writeFileSync(pair.files[0], content.replace("synthetic-1:", "synthetic-9:"));
-  assert.deepEqual(openingInstead(t, copy, () => pair.subject.append([row(4)])), { added: 1, duplicates: 0 });
+  assert.throws(() => openingInstead(t, copy, () => pair.subject.append([row(4)])), /changed during replay; retry recovery/);
+  assert.deepEqual(pair.subject.append([row(4)]), { added: 1, duplicates: 0 });
   assert.deepEqual(pair.subject.all().map(event => event.id), [2, 4].map(n => row(n).id), "the rewritten row is refused");
   pair.matchesReopened("swapped");
 });
 
-test("an I/O error at any file check fails the append exactly as a full replay does", t => {
+test("a fault at any file check fails the append exactly as a full replay does", t => {
   const file = join(directory(t), "subject.jsonl");
   const content = line(row(1)) + "{torn";
   const calls = { statSync: 3, openSync: 1, fstatSync: 2, readSync: 1 };
-  for (const [name, count] of Object.entries(calls) as [keyof typeof calls, number][]) for (let nth = 1; nth <= count; nth++) {
+  const changed = { name: "Error", code: undefined, message: "event store changed during replay; retry recovery" };
+  type Name = keyof typeof calls;
+  const compare = (name: Name, nth: number, label: string, expected: object, fault: (call: () => unknown) => unknown): void => {
     const results = [false, true].map(forget => {
       writeFileSync(file, content);
       const store = new FileEventStore(file, { logger: { log() {} } as never });
@@ -461,18 +464,48 @@ test("an I/O error at any file check fails the append exactly as a full replay d
       const original = fs[name] as (...args: unknown[]) => unknown;
       let seen = 0;
       const mocked = t.mock.method(fs, name, ((...args: unknown[]) => {
-        if (++seen === nth) throw Object.assign(new Error("synthetic EIO"), { code: "EIO" });
-        return original(...args);
+        const call = () => original(...args);
+        return ++seen === nth ? fault(call) : call();
       }) as never);
       syncBuiltinESMExports();
       let result: unknown;
       try { result = outcome(() => store.append([row(3)])); } finally { mocked.mock.restore(); syncBuiltinESMExports(); }
-      return { result, state: observed(store), bytes: readFileSync(file, "utf8") };
+      const bytes = statSync(file, { throwIfNoEntry: false }) === undefined ? null : readFileSync(file, "utf8");
+      return { result, state: observed(store), bytes, next: outcome(() => store.append([row(3)])), after: readFileSync(file, "utf8") };
     });
-    assert.deepEqual(results[0], results[1], name + " " + nth);
-    assert.deepEqual(results[0]!.result, failed("EIO"), name + " " + nth);
-    assert.equal(results[0]!.bytes, content, "nothing is written after a failed check");
+    assert.deepEqual(results[0], results[1], label);
+    assert.deepEqual(results[0]!.result, expected, label);
+    assert.ok(results[0]!.bytes === content || results[0]!.bytes === null, label + ": nothing is written after a failed check");
+    assert.deepEqual(results[0]!.next, added(1), label + ": the next append recovers");
+  };
+  for (const [name, count] of Object.entries(calls) as [Name, number][]) for (let nth = 1; nth <= count; nth++) {
+    compare(name, nth, name + " " + nth + " fails", failed("EIO"),
+      () => { throw Object.assign(new Error("synthetic EIO"), { code: "EIO" }); });
   }
+  compare("readSync", 1, "one read returns nothing", changed, () => 0);
+  for (const nth of [1, 2]) {
+    compare("fstatSync", nth, "deleted before fstat " + nth, changed, call => { rmSync(file); return call(); });
+  }
+});
+
+test("a refresh that rebuilds the view drops the replay hint", t => {
+  const fault = faults(t);
+  const last = line(row(2));
+  const torn = line(row(1)) + last.slice(0, 60);
+  const pair = new Pair(directory(t), torn);
+  assert.notEqual(hints(pair.subject).replayed, undefined);
+  pair.external(file => fs.writeFileSync(file, last.slice(60), { flag: "a" })); // another writer completes the row
+  pair.check("read");
+  assert.equal(pair.subject.size(), 2);
+  assert.equal(hints(pair.subject).replayed, undefined, "the hint described the old view");
+  // Cut back to the bytes of the old hint: the completed row is gone from disk and must not survive.
+  fault.next = { bytes: 0, code: "EIO" };
+  pair.append([row(3)], "failure");
+  delete fault.next;
+  pair.external(file => truncateSync(file, Buffer.byteLength(torn)));
+  pair.append([row(3)], "recovered");
+  assert.deepEqual(pair.subject.all().map(event => event.id), [1, 3].map(n => row(n).id));
+  pair.matchesReopened("recovered");
 });
 
 test("a journal of another size is read once, not hashed first", t => {
