@@ -394,8 +394,7 @@ const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/u;
 const HANDLE = /(?:^|[^\p{L}\p{N}_])@[\p{L}\p{N}_]{2,}/u;
 const PHONE = /\+\d(?:[\s().-]?\d){6,}|\d(?:[\s().-]?\d){8,}/u;
 // A bare domain with a path, query or fragment (x.com/name, site.com?ref=a) counts as a link too.
-// A scheme is read from its last letter only; from every letter it is quadratic on a long word.
-const LINK = /(?:[a-z][0-9+.-]*:\/\/|www\.|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}[\/?#])\S/iu;
+const LINK = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}[\/?#])\S/iu;
 const IP = /(?:^|[^\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d])/u;
 
 /** Kinds of identifier found in `text`. Empty means none was found, never that
