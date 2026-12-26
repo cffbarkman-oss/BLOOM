@@ -96,11 +96,11 @@ function exactAmount(value: unknown): bigint {
 }
 
 /** Every parsed or cloned row brings its own copy of the same few addresses. Point a trade at the
- * copies its mint's first listed trade has, where they are equal; no value changes. */
-function shareAddresses(event: EventEnvelope, first: EventEnvelope): void {
-  if (event.mint === first.mint) event.mint = first.mint;
-  if (event.pool !== undefined && event.pool === first.pool) event.pool = first.pool;
-  const payload: unknown = event.payload, known: unknown = first.payload;
+ * copies its mint's previous listed trade has, where they are equal; no value changes. */
+function shareAddresses(event: EventEnvelope, before: EventEnvelope): void {
+  if (event.mint === before.mint) event.mint = before.mint;
+  if (event.pool !== undefined && event.pool === before.pool) event.pool = before.pool;
+  const payload: unknown = event.payload, known: unknown = before.payload;
   if (isRecord(payload) && isRecord(known) && typeof known.quoteMint === "string" && payload.quoteMint === known.quoteMint) {
     payload.quoteMint = known.quoteMint;
   }
@@ -150,8 +150,9 @@ function eventView() {
     eventsById: new Map<string, EventEnvelope>(),
     // A typed append can retain an invalid envelope; replay-order searches need valid keys.
     readHistory: new MintHistoryIndex(envelope),
-    // Counted by publish() alone, for the check of a kept index when it is read.
+    // Both are counted by publish() alone, for the check of a kept index when it is read.
     tradeRewrites: new Map<string, number>(),
+    invalidRows: 0,
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
     // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
@@ -389,7 +390,7 @@ export class FileEventStore {
     if (bucket === undefined) {
       view.tradesByMint.set(event.mint, [event]);
     } else {
-      shareAddresses(event, bucket[0]!);
+      shareAddresses(event, bucket[bucket.length - 1]!);
       bucket.push(event);
     }
   }
@@ -399,7 +400,7 @@ export class FileEventStore {
     if (valid) {
       view.lastAppendedAt = event.blockTime;
       view.newestEventTime = Math.max(view.newestEventTime ?? event.blockTime, event.blockTime);
-    }
+    } else view.invalidRows++;
     const previous = view.eventsById.get(id);
     if (previous === undefined) {
       view.events.push(event);
@@ -490,17 +491,16 @@ export class FileEventStore {
       const id = canonicalEventId(event);
       const previous = this.view.eventsById.get(id);
       // Remove before publication mutates replay order in place.
-      if (previous !== undefined && envelope(previous)) {
-        if (previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
-        this.view.readHistory.remove(previous);
+      if (previous !== undefined) {
+        const wasValid = envelope(previous);
+        if (wasValid && previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
+        this.view.readHistory.remove(previous, wasValid);
       }
       this.publish(event, this.view, valid, id);
       // Invalid typed appends remain in the existing diagnostics/read view, but cannot
       // enter a replay-order index whose binary searches require valid total-order keys.
-      if (valid) {
-        this.view.readHistory.add(this.view.eventsById.get(id)!);
-        if (event.kind === "trade" && event.mint !== undefined) affectedMints.add(event.mint);
-      }
+      this.view.readHistory.add(this.view.eventsById.get(id)!, valid);
+      if (valid && event.kind === "trade" && event.mint !== undefined) affectedMints.add(event.mint);
     }
     this.view.readHistory.prepare(this.view, affectedMints);
   }

@@ -18,12 +18,13 @@ export interface MintRows {
   /** How often a trade already listed for the mint was changed in place. */
   readonly tradeRewrites: ReadonlyMap<string, number>;
   /** Zero only while every listed row is valid. */
-  readonly malformedRows: number;
+  readonly invalidRows: number;
 }
 
 export class MintHistoryIndex {
   private readonly index: HistoryReadIndex;
-  /** Per busy mint, how many of its listed trades and rewrites the index has followed. */
+  /** Per busy mint, how many of its listed trades and rewrites the index has followed. An invalid
+   * trade counts too: it is listed, and leaving it out of the index is right. */
   private readonly busy = new Map<string, { trades: number; rewrites: number }>();
 
   /** `view` is one read from the journal: all its rows are valid. */
@@ -39,16 +40,16 @@ export class MintHistoryIndex {
     return event.kind === "trade" && event.mint !== undefined ? this.busy.get(event.mint) : undefined;
   }
 
-  /** After the store has listed a valid event. */
-  add(event: EventEnvelope): void {
-    this.index.add(event);
+  /** After the store has listed an event. Only a valid one may enter the index. */
+  add(event: EventEnvelope, valid = true): void {
+    if (valid) this.index.add(event);
     const followed = this.followed(event);
     if (followed !== undefined) followed.trades++;
   }
 
-  /** Before the store changes a valid event in place; add() follows if it is still valid. */
-  remove(event: EventEnvelope): void {
-    this.index.remove(event);
+  /** Before the store changes a listed event in place; add() follows. */
+  remove(event: EventEnvelope, valid = true): void {
+    if (valid) this.index.remove(event);
     const followed = this.followed(event);
     if (followed === undefined) return;
     followed.trades--;
@@ -68,7 +69,7 @@ export class MintHistoryIndex {
     const rows = view.tradesByMint.get(mint) ?? [], rewrites = view.tradeRewrites.get(mint) ?? 0;
     const followed = this.busy.get(mint);
     if (followed?.trades === rows.length && followed.rewrites === rewrites) return this.index;
-    const valid = view.malformedRows === 0 ? rows : rows.filter(this.valid);
+    const valid = view.invalidRows === 0 ? rows : rows.filter(this.valid);
     if (rows.length < BUSY_MINT_TRADES) return new HistoryReadIndex(valid, only);
     this.index.adopt(mint, valid);
     this.busy.set(mint, { trades: rows.length, rewrites });

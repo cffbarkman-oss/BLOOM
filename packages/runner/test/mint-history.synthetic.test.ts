@@ -140,7 +140,7 @@ test("random journals page exactly like one index over all trades", t => {
 function handView(events: EventEnvelope[]) {
   const tradesByMint = new Map<string, EventEnvelope[]>();
   for (const event of events) tradesByMint.set(event.mint!, [...tradesByMint.get(event.mint!) ?? [], event]);
-  return { events, tradesByMint, tradeRewrites: new Map<string, number>(), malformedRows: 0 };
+  return { events, tradesByMint, tradeRewrites: new Map<string, number>(), invalidRows: 0 };
 }
 
 for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 3]] as const) {
@@ -219,4 +219,29 @@ test("a quiet mint's chart is refused for the same reason as from one index", ()
         answer(() => reference.candlePage(mintName(0), interval, 5, undefined, page)), text(extra) + interval);
     }
   }
+});
+
+test("an invalid row does not make a busy mint's index build again", t => {
+  const path = join(directory(t), "events.jsonl"), store = new FileEventStore(path, quiet), mint = mintName(0);
+  const trades = BUSY_MINT_TRADES * 4;
+  store.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+  // Building a mint's index is the one thing that adopts all its trades: count them.
+  let adopted = 0;
+  const { index } = (store as unknown as { view: { readHistory: { index: HistoryReadIndex } } }).view.readHistory;
+  const adopt = index.adopt.bind(index);
+  index.adopt = (of, rows) => { adopted += rows.length; adopt(of, rows); };
+  const bad = row(9_000, mint, 9_000, { blockTime: undefined });
+  const steps: EventEnvelope[] = [bad, row(9_001, mint, 9_001, { blockTime: 0 }), row(9_002, mint, -1),
+    { ...bad, payload: { ...(bad.payload as object), note: 1 } } as unknown as EventEnvelope, // enriched, still invalid
+    row(9_000, mint, 9_000, { payload: { ...(bad.payload as object), note: 1 } }), // its block time arrives: now valid
+    row(9_003, mint, 9_003)];
+  for (const [step, event] of steps.entries()) {
+    store.append([event]);
+    const isValid = (item: EventEnvelope) => Number.isSafeInteger(item.slot) && item.slot >= 0 && Number(item.blockTime) > 0;
+    const reference = new HistoryReadIndex(store.all().filter(isValid));
+    assert.equal(answer(() => store.candleHistoryPage(mint, "1m", 500)), answer(() => reference.candlePage(mint, "1m", 500)), "step " + step);
+    assert.equal(answer(() => store.tradeHistoryPage(mint, 500)), answer(() => reference.tradePage(mint, 500)), "step " + step);
+  }
+  assert.equal(store.tradeHistoryPage(mint, 500).total, trades + 2);
+  assert.equal(adopted, 0);
 });

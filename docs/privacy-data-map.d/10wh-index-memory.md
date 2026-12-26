@@ -3,9 +3,10 @@
 The event view's `readHistory` now holds the per-mint indexes of
 `packages/runner/src/mint-history.ts`, which the base map registers, and `history-read.ts` can index
 a chosen set of mints or one interval. The view gains `tradeRewrites`: per mint, how often a retained
-trade was changed by a compatible replay. Rows with the same mint, pool or quote mint address refer
-to one copy of it. All of it is memory only and derived from rows the store already retains, so it
-adds no new subject, field or file. It goes with the view and is never written to disk or logged.
+trade was changed by a compatible replay, and `invalidRows`: how many listed rows were not valid. Rows
+of one mint share one copy of an equal mint, pool or quote mint address. All of it is memory only and
+derived from rows the store already retains, so it adds no new subject, field or file. It goes with
+the view and is never written to disk or logged.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
