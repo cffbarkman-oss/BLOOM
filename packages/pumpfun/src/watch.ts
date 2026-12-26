@@ -1,4 +1,4 @@
-import { LogsSubscriber, programDataLines, type WebSocketLike } from "@bark/solana";
+import { LogsSubscriber, programDataLines, type LogsNotification, type LogsSubscriberOptions, type WebSocketLike } from "@bark/solana";
 import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import { decodePumpEvent } from "./events.js";
 import { toCreate, type PumpCreate } from "./parse.js";
@@ -37,14 +37,149 @@ export interface LaunchWatcherOptions {
   url: string;
   socketFactory?: (url: string) => WebSocketLike;
   onLaunch: (launch: PumpCreate) => void;
+  /** Stream errors, and once per silence: no log for 15 s or more, so logs may be missing. */
   onError?: (error: Error) => void;
+  /** The first connection of a program closed. After a silence a second one may deliver, so launches can arrive out of slot order. */
   onReconnect?: (attempt: number) => void;
   /** Also watch the router program. Default false. */
   includeRouter?: boolean;
 }
 
+/** Silence before a second connection is tried. Each vain try doubles it, at most MAX_DOUBLINGS times. */
+const SILENT_MS = 15_000, MAX_DOUBLINGS = 4;
+/** While the first connection reconnects by itself: its longest pause between tries (30 s) comes on top. */
+const RECONNECTING_MS = 45_000;
+
+/**
+ * A LogsSubscriber with a spare. A websocket can go silent without closing, and
+ * from this side that looks the same as a quiet program. So nothing is sent to
+ * the first connection, and it is never closed for being silent. After a
+ * silence a second connection is opened next to it, and logs of both are
+ * delivered. The spare goes away when the first connection delivers again, or
+ * closes: its own reconnect must never compete with a spare.
+ *
+ * A log can therefore arrive on both: the consumer must ignore a signature it
+ * has seen, as PumpLaunchWatcher does.
+ */
+class SparedSubscriber {
+  private readonly first: LogsSubscriber;
+  /** A closure, not the options: the endpoint may carry a credential (CLAUDE-decoders-016). */
+  private readonly newSpare: () => LogsSubscriber;
+  private readonly report: (error: Error) => void;
+  private spare: LogsSubscriber | null = null;
+  private spareDelivered = false;
+  private running = false;
+  /** The endpoint dropped the first connection when a spare opened: no more spares until connect(). */
+  private oneOnly = false;
+  /** The first connection closed and has not delivered a log since. */
+  private reconnecting = false;
+  /** Silent waits since the last log, and spares that were not needed. Both lengthen the wait. */
+  private waits = 0;
+  private needless = 0;
+  /** A # field: a Timeout is circular, and JSON.stringify(watcher) must keep working. */
+  #timer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(mentions: string[], options: LogsSubscriberOptions) {
+    this.report = (error) => { try { options.onError?.(error); } catch { /* as in LogsSubscriber */ } };
+    const deliver = (own: boolean) => (notification: LogsNotification): void => {
+      this.heard(own);
+      options.onLogs?.(notification);
+    };
+    this.first = new LogsSubscriber(mentions, {
+      ...options,
+      onLogs: deliver(true),
+      onReconnect: (attempt) => {
+        if (this.spare !== null && !this.spareDelivered) this.oneOnly = true;
+        this.closeSpare();
+        this.reconnecting = true;
+        this.wait();
+        options.onReconnect?.(attempt);
+      },
+    });
+    this.newSpare = () => new LogsSubscriber(mentions, {
+      ...options,
+      onLogs: deliver(false),
+      onError: (error) => this.report(new Error("second connection: " + error.message, { cause: error })),
+      onReconnect: () => this.closeSpare(),   // one try each; the next silence opens another
+    });
+  }
+
+  get isSubscribed(): boolean { return this.first.isSubscribed; }
+
+  connect(): void {
+    this.stop();
+    this.oneOnly = false;
+    this.reconnecting = false;
+    this.waits = 0;
+    this.needless = 0;
+    this.first.connect();
+    this.running = true;
+    this.wait();
+  }
+
+  close(): void {
+    this.stop();
+    this.first.close();
+  }
+
+  private stop(): void {
+    this.running = false;
+    if (this.#timer !== null) clearTimeout(this.#timer);
+    this.closeSpare();
+  }
+
+  private closeSpare(): void {
+    const spare = this.spare;
+    this.spare = null;
+    spare?.close();
+  }
+
+  private heard(first: boolean): void {
+    if (first) {
+      if (this.waits > 0 || this.spare !== null) this.needless += 1;
+      this.closeSpare();
+      this.reconnecting = false;
+    } else {
+      this.spareDelivered = true;
+    }
+    this.waits = 0;
+    this.wait();
+  }
+
+  private wait(): void {
+    if (this.#timer !== null) clearTimeout(this.#timer);
+    if (!this.running) return;
+    const ms = Math.max(this.reconnecting ? RECONNECTING_MS : 0,
+      SILENT_MS * 2 ** Math.min(this.waits + this.needless, MAX_DOUBLINGS));
+    this.#timer = setTimeout(() => this.silent(ms), ms);
+    this.#timer.unref?.();
+  }
+
+  private silent(ms: number): void {
+    this.waits += 1;
+    this.wait();
+    const news = this.waits === 1;
+    if (!this.oneOnly) {
+      this.closeSpare();
+      this.spareDelivered = false;
+      const spare = this.newSpare();
+      this.spare = spare;
+      try {
+        spare.connect();
+      } catch (error) {
+        this.closeSpare();
+        this.report(new Error("second connection could not be opened", { cause: error }));
+      }
+    }
+    if (news) {   // last: the host may call connect() or close() from it
+      this.report(new Error("no logs for " + ms / 1000 + " s: a quiet program or a silent websocket" +
+        (this.oneOnly ? "" : ", trying a second connection") + "; logs may be missing"));
+    }
+  }
+}
+
 export class PumpLaunchWatcher {
-  private readonly subscribers: LogsSubscriber[] = [];
+  private readonly subscribers: SparedSubscriber[] = [];
   private readonly onLaunch: (launch: PumpCreate) => void;
   private readonly onError?: (error: Error) => void;
   private readonly seen = new Set<string>();
@@ -64,7 +199,7 @@ export class PumpLaunchWatcher {
 
     for (const program of programs) {
       this.subscribers.push(
-        new LogsSubscriber([program], {
+        new SparedSubscriber([program], {
           url: options.url,
           ...(options.socketFactory === undefined ? {} : { socketFactory: options.socketFactory }),
           ...(options.onError === undefined ? {} : { onError: options.onError }),
