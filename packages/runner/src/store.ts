@@ -232,6 +232,8 @@ export class FileEventStore {
   // sameReplay() checks it against verifiedHash and the file itself. Holds no view or rows.
   private replayed: { size: bigint; digest: string; unterminated: boolean } | undefined;
   private stale = false;
+  /** Counts in-place enrichments of stored rows, which keep the view, row count, stamp and stale flag. */
+  private inPlaceUpdates = 0;
   private writeUncertain = false;
   private readonly logger: Logger;
   private readonly metrics: ObservabilityMetrics;
@@ -476,6 +478,7 @@ export class FileEventStore {
     // that parse() did not use as merge evidence; maintain bucket membership in either case.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
     const observed = view.observations === undefined ? undefined : { ...previous };
+    this.inPlaceUpdates++;
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
     if (observed !== undefined &&
         view.observations?.replace(observed, previous, () => view.events.lastIndexOf(previous)) === false) {
@@ -860,11 +863,12 @@ export class FileEventStore {
    */
   snapshotBatches(visit: (events: EventEnvelope[]) => void): void {
     this.refresh();
-    const { view, stamp, stale } = this;
+    const { view, stamp, stale, inPlaceUpdates } = this;
     const total = view.events.length;
     for (let start = 0; start < total; start += SNAPSHOT_BATCH_ROWS) {
       visit(detachedRows(view.events.slice(start, start + SNAPSHOT_BATCH_ROWS)));
-      if (this.view !== view || view.events.length !== total || this.stamp !== stamp || this.stale !== stale) {
+      if (this.view !== view || view.events.length !== total || this.stamp !== stamp || this.stale !== stale
+        || this.inPlaceUpdates !== inPlaceUpdates) {
         throw new Error("event store changed during a batched read");
       }
     }

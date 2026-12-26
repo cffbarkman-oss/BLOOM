@@ -56,6 +56,7 @@ const ODD_PAYLOADS: Record<string, unknown> = {
 };
 
 test("synthetic: batches equal the snapshot and share no object with the store", (t) => {
+  const expectedVisits: Record<number, number[]> = { 0: [], 1: [1], 255: [255], 256: [256], 257: [256, 1], 700: [256, 256, 188] };
   for (const size of [0, 1, 255, 256, 257, 700]) {
     const store = open(journal(t));
     store.append(Array.from({ length: size }, (_, n) => trade(n)));
@@ -63,6 +64,9 @@ test("synthetic: batches equal the snapshot and share no object with the store",
     const { rows, clones } = batched(store);
     assert.deepStrictEqual(rows, before);
     assert.equal(clones, 0, "flat rows need no structured clone");
+    const visits: number[] = [];
+    store.snapshotBatches((events) => { visits.push(events.length); });
+    assert.deepStrictEqual(visits, expectedVisits[size], size + " rows: each batch stays bounded");
     scribble(rows);
     assert.deepStrictEqual(store.all(), before, "a row was shared with the store");
   }
@@ -160,4 +164,36 @@ test("synthetic: a view change is caught even when failed file checks leave the 
     syncBuiltinESMExports();
     assert.equal(store.all().length, rows, name);
   }
+});
+
+test("synthetic: an in-place enrichment is caught even when failed file checks leave the stamp and stale state as they were", (t) => {
+  // Rows 0 and 290 lack their side. The read starts stale because the file check fails. The check then
+  // works until the visit has written both enrichments, and fails again afterwards: same view, same row
+  // count, same stamp and stale as before, but two stored rows changed in place.
+  const { side: _side, ...partial } = trade(0).payload as Record<string, unknown>;
+  const path = journal(t);
+  open(path).append(Array.from({ length: 300 }, (_, n) => trade(n, n === 0 || n === 290 ? partial : undefined)));
+  const store = open(path);
+  const size = statSync(path).size;
+  const patched = fs as { statSync: typeof fs.statSync };
+  const original = fs.statSync;
+  t.after(() => { patched.statSync = original; syncBuiltinESMExports(); });
+  let fails = (_size: number): boolean => true;
+  patched.statSync = ((...args: Parameters<typeof fs.statSync>) => {
+    const result = original(...args);
+    if (args[0] === path && fails(Number(result!.size))) throw new Error("synthetic file check failure");
+    return result;
+  }) as typeof fs.statSync;
+  syncBuiltinESMExports();
+  let visits = 0;
+  assert.throws(() => store.snapshotBatches(() => {
+    visits++;
+    fails = (now) => now > size;
+    store.append([trade(0), trade(290)]);
+  }), /event store changed during a batched read/);
+  assert.equal(visits, 1);
+  patched.statSync = original;
+  syncBuiltinESMExports();
+  assert.equal(store.all().length, 300);
+  assert.deepStrictEqual(store.all()[290], trade(290), "the enrichment itself was stored");
 });
