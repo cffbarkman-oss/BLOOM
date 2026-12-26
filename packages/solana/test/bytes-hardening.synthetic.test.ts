@@ -63,6 +63,7 @@ test("non-Uint8Array inputs are refused with a TypeError naming the kind", () =>
     assert.throws(() => toHex(bad(value)), refused("toHex: bytes", kind), kind);
     assert.throws(() => new ByteReader(bad(value)), refused("ByteReader: data", kind), kind);
   }
+  assert.throws(() => bytesEqual(bad({}), bad({})), TypeError);
 });
 
 test("a Proxy claiming the Uint8Array prototype is refused", () => {
