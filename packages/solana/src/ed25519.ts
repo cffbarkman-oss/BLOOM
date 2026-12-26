@@ -37,18 +37,31 @@ function modInverse(value: bigint, modulus: bigint): bigint {
   return mod(oldS, modulus);
 }
 
-function modPow(base: bigint, exponent: bigint, modulus: bigint): bigint {
-  let result = 1n;
-  let b = mod(base, modulus);
-  let e = exponent;
-  while (e > 0n) {
-    if ((e & 1n) === 1n) {
-      result = (result * b) % modulus;
+/**
+ * True when value is a square mod P, for 0 < value < P: the Jacobi symbol (value / P), which for a
+ * prime P is 1 exactly when value is a square (Euler's criterion answers the same question, slower).
+ *
+ * The textbook algorithm, with (a / n) = the answer, negated when `square` is false, at every step:
+ * - halving a negates the symbol when n is 3 or 5 mod 8;
+ * - swapping odd a and n negates it when both are 3 mod 4 (quadratic reciprocity);
+ * - a % n leaves it unchanged.
+ * The steps are Euclid's, so they end with n = gcd(value, P) = 1, where the symbol is 1.
+ */
+function isSquare(value: bigint): boolean {
+  let a = value;
+  let n = P;
+  let square = true;
+  while (a !== 0n) {
+    while ((a & 1n) === 0n) {
+      a >>= 1n;
+      const low = n & 7n;
+      if (low === 3n || low === 5n) square = !square;
     }
-    b = (b * b) % modulus;
-    e >>= 1n;
+    [a, n] = [n, a];
+    if ((a & 3n) === 3n && (n & 3n) === 3n) square = !square;
+    a %= n;
   }
-  return result;
+  return square;
 }
 
 /** Edwards curve constant d = -121665/121666 mod p. */
@@ -69,8 +82,9 @@ function decompressY(bytes: Uint8Array): bigint {
 /**
  * Returns true when the 32 bytes decode to a point on ed25519.
  *
- * Solves x^2 = (y^2 - 1) / (d * y^2 + 1) and applies Euler's criterion to
- * decide whether x^2 is a quadratic residue.
+ * A point needs x^2 = u / v with u = y^2 - 1 and v = d * y^2 + 1. v is never 0: that needs
+ * y^2 = -1 / d, but -1 is a square mod p and d is not. So u / v = (u * v) / v^2 is a square
+ * exactly when u * v is, and no field inverse is needed.
  *
  * Input contract:
  * - Anything that is not a Uint8Array (a number array, a string, null, an
@@ -102,11 +116,6 @@ export function isOnCurve(bytes: Uint8Array): boolean {
   const ySquared = (y * y) % P;
   const u = mod(ySquared - 1n, P);
   const v = mod(D * ySquared + 1n, P);
-  const xSquared = (u * modInverse(v, P)) % P;
-
-  if (xSquared === 0n) {
-    return true;
-  }
-
-  return modPow(xSquared, (P - 1n) / 2n, P) === 1n;
+  const uv = (u * v) % P;
+  return uv === 0n || isSquare(uv);
 }
