@@ -17,11 +17,10 @@ if (!url || !address) {
   throw new Error("set BARK_RPC_URL and BARK_ADDRESS to use the rpc fetcher");
 }
 
-// Without a limit, one stalled response stops indexing for fetch's own five minutes. The limit
-// covers the whole body, so it must outlast a slow link: at 600 ms and 50 kB/s, five 100 kB
-// transactions read at once take 10.6 s. Much longer, and the retry would miss the scheduler's
-// 30 s freshness window. The venue and API clients also use 15 s.
-const REQUEST_TIMEOUT_MS = 15_000;
+// A read that is quiet for this long gets a spare copy, and the first answer wins. Without it, one
+// stalled response stops indexing until fetch gives up after five minutes. The read itself is not
+// cut short, so this may be shorter than the slowest answer: that costs an extra request, no trade.
+const SPARE_AFTER_MS = 15_000;
 
 const fetcher = createRpcFetcher({
   url,
@@ -30,7 +29,7 @@ const fetcher = createRpcFetcher({
   limit: 10,
   // one extra request in ten buys a measured version mix; the counts are a sample, not a census
   versionSampleEvery: 10,
-  requestTimeoutMs: REQUEST_TIMEOUT_MS,
+  spareAfterMs: SPARE_AFTER_MS,
 });
 
 export async function fetchBatch(signal) {

@@ -6,7 +6,7 @@ indexer reads, and an **injected fetch** so every test runs offline.
 ~~~ts
 getSignaturesForAddress({ url, address, limit, before, fetchImpl })
 getTransaction({ url, signature, fetchImpl })
-createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs, requestTimeoutMs })
+createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs, spareAfterMs })
 ~~~
 
 ---
@@ -24,7 +24,7 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
-| a request that never answers, stalls or trickles its body, compared with a dropped connection | synthetic fixture |
+| a stalled, trickling or slow read, with and without a spare copy | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
 That last row is the point of the split. The client is verified; the network is the remaining unknown,
@@ -80,14 +80,15 @@ ignores cancellation. The deadline does not preempt synchronous JavaScript or bo
 signature-list and JSON transaction reads. Outer cancellation still rejects the poll without marking
 transactions as delivered.
 
-`requestTimeoutMs` bounds every single request instead, from sending it to the last byte of its body.
-A request that runs out of time is a transport failure like a dropped connection: the same retry, the
-same scheduler backoff, the same gap evidence, never an empty batch. It is unset by default, which
-leaves only the injected `fetch` to bound a stalled provider (about five minutes in Node). If reads
-of a listed transaction keep hanging, its attempts run out and it becomes an expired gap. Under a
-deadline the body is read as a stream when the transport offers one, so an abort closes the
-connection even after a garbage collection. `scripts/fetcher-rpc.mjs` sets 15,000ms: there the third
-and last attempt starts about 40 s into such a hang.
+`spareAfterMs` shortens the wait for a stalled signature-list or JSON transaction read. When such a
+read is quiet for that long, the fetcher sends a spare copy of it, one at a time, and replaces a
+spare that goes quiet too, each time after a longer wait. The first usable answer wins and the other
+connection is closed. The read itself is never cut short: it can still answer late, and it fails,
+retries and leaves gap evidence exactly as without the option. A failed or empty (`null`) spare
+changes nothing. Quiet means fewer than 1,024 body bytes in the period, so a slow but moving
+download gets no spare. After a slow answer the wait grows to three times its quiet spell. The
+option is unset by default, which leaves only the injected `fetch` to end a stalled read (about five
+minutes in Node). `scripts/fetcher-rpc.mjs` sets 15,000ms.
 
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely

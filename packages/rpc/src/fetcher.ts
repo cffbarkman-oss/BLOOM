@@ -25,6 +25,7 @@ export interface RpcTransactionLike {
   meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
 }
 
+import { createSpareRead, type SpareRead } from "./spare-read.js";
 import { detectTransactionVersion, isReadRecord, readJsonRpcResult, ReadTransportError, type ReadFailureKind } from "@bark/solana";
 
 // The indexer's store is append-only: never mix provisional and finalized history reads.
@@ -36,7 +37,7 @@ const READ_AHEAD = 5;
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal; redirect?: "error" }) => Promise<{
   ok: boolean;
   status: number;
-  /** The body as a stream, when the transport has one. A request with a deadline reads this. */
+  /** The body as a stream, when the transport has one. Only a read with a spare looks at it. */
   body?: ReadableStream<Uint8Array> | null;
   text(): Promise<string>;
 }>;
@@ -53,46 +54,12 @@ interface RpcReadOptions {
   signal?: AbortSignal;
   /** Retain private provider diagnostics for explicit debugging only. Defaults to false. */
   debug?: boolean;
-  /** Deadline from sending the request to the last byte of its body. Unset: no deadline here. */
-  requestTimeoutMs?: number;
+  /** Learns of body bytes as they arrive. Set: an abort also closes a connection that stalled. */
+  onBytes?: (count: number) => void;
 }
 
 function protocolError(options: RpcReadOptions, status: number, detail: unknown): RpcError {
   return new RpcError("invalid response", options.url, { status, debug: options.debug, detail });
-}
-
-type RpcRequestBody = { jsonrpc: "2.0"; id: number; method: string; params: unknown[] };
-
-/**
- * One request, within its deadline when it has one. A request that runs out of time fails like
- * any other broken transport, so callers need no second failure path. The caller's own
- * cancellation keeps its own reason: it is not a provider failure.
- */
-async function call(
-  options: RpcReadOptions,
-  body: RpcRequestBody,
-  strictRead = false,
-): Promise<{ result: unknown; status: number }> {
-  const { url, signal, debug, requestTimeoutMs } = options;
-  if (requestTimeoutMs === undefined) return exchange(options, body, strictRead);
-  signal?.throwIfAborted();
-  const request = new AbortController();
-  const cancel = () => request.abort(signal?.reason);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  // The abort releases the connection. The race holds even when a transport ignores the abort.
-  const expired = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      reject(new RpcError("transport failure", url, { debug, detail: "request deadline reached" }));
-      request.abort();
-    }, requestTimeoutMs);
-  });
-  signal?.addEventListener("abort", cancel, { once: true });
-  try {
-    return await Promise.race([exchange({ ...options, signal: request.signal }, body, strictRead), expired]);
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener("abort", cancel);
-  }
 }
 
 /**
@@ -100,31 +67,33 @@ async function call(
  * the headers are in and a major GC has run: a stalled text() then ignores the abort. Cancelling
  * our own reader does not depend on that.
  */
-async function readBody(body: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<string> {
+async function readBody(
+  body: ReadableStream<Uint8Array>, signal: AbortSignal, onBytes: (count: number) => void,
+): Promise<string> {
   const reader = body.getReader();
   const cancel = () => { reader.cancel().catch(() => {}); };
   signal.addEventListener("abort", cancel, { once: true });
   try {
-    const decoder = new TextDecoder();
-    let text = "";
+    const chunks: Uint8Array[] = [];
     for (;;) {
       const { done, value } = await reader.read();
       // A cancelled read ends like a finished one. Half a body must not pass for a whole one.
       signal.throwIfAborted();
-      if (done) return text + decoder.decode();
-      text += decoder.decode(value, { stream: true });
+      if (done) return new TextDecoder().decode(Buffer.concat(chunks));
+      chunks.push(value);
+      onBytes(value.length);
     }
   } finally {
     signal.removeEventListener("abort", cancel);
   }
 }
 
-async function exchange(
+async function call(
   options: RpcReadOptions,
-  body: RpcRequestBody,
-  strictRead: boolean,
+  body: { jsonrpc: "2.0"; id: number; method: string; params: unknown[] },
+  strictRead = false,
 ): Promise<{ result: unknown; status: number }> {
-  const { url, fetchImpl, signal, debug, requestTimeoutMs } = options;
+  const { url, fetchImpl, signal, debug, onBytes } = options;
   signal?.throwIfAborted();
   let response: Awaited<ReturnType<FetchLike>>;
   try {
@@ -143,8 +112,8 @@ async function exchange(
   }
   let text: string;
   try {
-    text = requestTimeoutMs !== undefined && signal && response.body
-      ? await readBody(response.body, signal) : await response.text();
+    text = onBytes && signal && response.body
+      ? await readBody(response.body, signal, onBytes) : await response.text();
     signal?.throwIfAborted();
   } catch (detail) {
     signal?.throwIfAborted();
@@ -348,11 +317,11 @@ export interface RpcFetcherOptions {
   /** Shared deadline for optional version/block metadata within a poll. Default 2000ms. */
   metadataTimeoutMs?: number;
   /**
-   * Deadline for each request, from sending it to the last byte of its body. A timed-out read is
-   * a failed read: it is retried and leaves gap evidence like any other. Default: none, so only
-   * the injected fetch bounds a stalled provider.
+   * How long a list or transaction read may be quiet before a spare copy of it is sent. The first
+   * usable answer wins. The read itself is never cut short, so a slow provider loses nothing.
+   * Default: none, so a stalled read waits for the injected fetch to give up.
    */
-  requestTimeoutMs?: number;
+  spareAfterMs?: number;
   /**
    * Check the wire format of one transaction in N by fetching it a second time as base64.
    * Zero disables sampling. A sample is a measurement of the stream, not a property of each trade.
@@ -486,17 +455,22 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   const maxUnresolved = options.maxUnresolved ?? 1_000;
   const maxReadAttempts = options.maxReadAttempts ?? 3;
   const metadataTimeoutMs = options.metadataTimeoutMs ?? 2_000;
-  const { requestTimeoutMs } = options;
   if (!Number.isSafeInteger(remember) || remember < 0) throw new RangeError("remember must be a nonnegative safe integer");
   if (!Number.isSafeInteger(maxUnresolved) || maxUnresolved < 1) throw new RangeError("maxUnresolved must be a positive safe integer");
   if (!Number.isSafeInteger(maxReadAttempts) || maxReadAttempts < 1) throw new RangeError("maxReadAttempts must be a positive safe integer");
   if (!Number.isSafeInteger(metadataTimeoutMs) || metadataTimeoutMs < 1 || metadataTimeoutMs > 2_147_483_647) {
     throw new RangeError("metadataTimeoutMs must be a positive integer timer delay");
   }
-  if (requestTimeoutMs !== undefined
-    && (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > 2_147_483_647)) {
-    throw new RangeError("requestTimeoutMs must be a positive integer timer delay");
+  const { spareAfterMs } = options;
+  if (spareAfterMs !== undefined
+    && (!Number.isSafeInteger(spareAfterMs) || spareAfterMs < 1 || spareAfterMs > 2_147_483_647)) {
+    throw new RangeError("spareAfterMs must be a positive integer timer delay");
   }
+  // Lists and transactions answer at different speeds, so each learns its own patience.
+  const readAlone: SpareRead = (signal, send) => send(signal);
+  const newSpareRead = () => spareAfterMs === undefined ? readAlone : createSpareRead(spareAfterMs);
+  const readList = newSpareRead();
+  const readTransaction = newSpareRead();
   const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
   let sampled = 0;
   let inFlight: Promise<void> = Promise.resolve();
@@ -535,15 +509,15 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   };
 
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
-    const signatures = await getSignaturesForAddress({
+    const signatures = await readList(signal, (listSignal, onBytes) => getSignaturesForAddress({
       url: options.url,
       address: options.address,
       limit: options.limit ?? 25,
       fetchImpl: options.fetchImpl,
       debug: options.debug,
-      signal,
-      requestTimeoutMs,
-    });
+      signal: listSignal,
+      onBytes,
+    }));
 
     const stage = new Map(pending);
     for (const entry of [...signatures].reverse()) {
@@ -572,10 +546,11 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     };
     const nextTransaction = readInOrder(
       candidates,
-      (entry, ahead) => getTransaction({
+      // A spare that finds no such transaction is no answer: the read itself decides that.
+      (entry, ahead) => readTransaction(ahead ? aheadSignal : signal, (readSignal, onBytes) => getTransaction({
         url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug,
-        signal: ahead ? aheadSignal : signal, requestTimeoutMs,
-      }),
+        signal: readSignal, onBytes,
+      }), (transaction) => transaction !== null),
       // A burst can fail as a whole: never let one spend the last attempt of a signature.
       (entry) => entry.attempts + 1 >= maxReadAttempts,
     );
@@ -640,7 +615,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         else group.push(transaction);
       }
       const nextPositions = readInOrder([...bySlot.keys()], (slot) => metadata.read((optionalSignal) => getBlockPositions({
-        url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal, requestTimeoutMs,
+        url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal,
       })));
       ahead = false;
       for (const group of bySlot.values()) {
