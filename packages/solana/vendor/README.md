@@ -13,9 +13,9 @@ Recorded under [ADR 0015](../../../docs/adr/0015-open-source-code-adoption.md).
 | Notices | Copyright (c) 2013 Pieter Wuille (`COPYING`); Copyright (c) 2020 Peter Dettman (file header) |
 | Retrieved | 2026-12-26 |
 
-**Why it is here.** The file was first written as Bark's own version of a
-published method (Bernstein-Yang safegcd with Jacobi tracking). Review then
-compared it with upstream. The batch loop matches
+**Why it is here.** The method is Bernstein-Yang safegcd with Jacobi tracking.
+The first commit named only the method. Review then compared the file with
+upstream. The batch loop matches
 `secp256k1_modinv64_posdivsteps_62_var` almost statement for statement, and
 the code around it follows `secp256k1_modinv64_update_fg_62_var` and
 `secp256k1_jacobi64_maybe_var`. It is therefore recorded as an adaptation.
