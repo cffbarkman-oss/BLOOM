@@ -5,9 +5,8 @@
  *   decodeBase58(encodeBase58(x)) deep-equals x for every byte string.
  *   Leading zero bytes round-trip as leading "1" characters.
  *
- * Correct for any input length and quadratic in it, tuned for the 32-byte keys that dominate
- * Solana traffic. Encoding works on 16-bit words and five digits at a time: every intermediate
- * value stays below 2^46, so plain number arithmetic is exact. Decoding uses BigInt.
+ * Implemented with BigInt: correct for any input length, tuned for the 32-byte
+ * keys that dominate Solana traffic (no table-based fast path needed).
  *
  * Runtime types are checked, not trusted from the TypeScript signature, because
  * callers pass JSON-decoded and `as any` values:
@@ -19,10 +18,7 @@
  */
 
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-const BASE = 58;
-const CHUNK_DIGITS = 5;
-const CHUNK = BASE ** CHUNK_DIGITS;
-const WORD = 2 ** 16;
+const BASE = 58n;
 
 const INDEX: Record<string, number> = Object.create(null);
 for (let i = 0; i < ALPHABET.length; i += 1) {
@@ -56,37 +52,16 @@ export function encodeBase58(bytes: Uint8Array): string {
     leadingZeros += 1;
   }
 
-  // Big-endian 16-bit words; an odd length puts a single byte in the first word.
-  const words: number[] = [];
-  let at = leadingZeros;
-  if ((bytes.length - leadingZeros) % 2 === 1) {
-    words.push(bytes[at] as number);
-    at += 1;
-  }
-  for (; at < bytes.length; at += 2) {
-    words.push(((bytes[at] as number) << 8) | (bytes[at + 1] as number));
+  let value = 0n;
+  for (let i = leadingZeros; i < bytes.length; i += 1) {
+    value = (value << 8n) | BigInt(bytes[i] as number);
   }
 
   let encoded = "";
-  let first = 0;
-  while (first < words.length) {
-    // Divide by 58^5; the remainder holds the next five digits, lowest first.
-    let remainder = 0;
-    for (let i = first; i < words.length; i += 1) {
-      const current = remainder * WORD + (words[i] as number);
-      const quotient = Math.floor(current / CHUNK);
-      words[i] = quotient;
-      remainder = current - quotient * CHUNK;
-    }
-    while (first < words.length && words[first] === 0) {
-      first += 1;
-    }
-    // Every chunk but the last (most significant) keeps its zero digits.
-    for (let i = 0; i < CHUNK_DIGITS && (remainder > 0 || first < words.length); i += 1) {
-      const quotient = Math.floor(remainder / BASE);
-      encoded = (ALPHABET[remainder - quotient * BASE] as string) + encoded;
-      remainder = quotient;
-    }
+  while (value > 0n) {
+    const remainder = Number(value % BASE);
+    encoded = (ALPHABET[remainder] as string) + encoded;
+    value /= BASE;
   }
 
   return "1".repeat(leadingZeros) + encoded;
@@ -112,7 +87,7 @@ export function decodeBase58(value: string): Uint8Array {
     if (digit === undefined) {
       throw new Base58Error("Invalid base58 character: " + char, value);
     }
-    decoded = decoded * 58n + BigInt(digit);
+    decoded = decoded * BASE + BigInt(digit);
   }
 
   let hex = decoded === 0n ? "" : decoded.toString(16);

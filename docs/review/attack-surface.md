@@ -1379,6 +1379,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/solana/src/base58.ts](../../packages/solana/src/base58.ts) | `BigInt`, `Number.parseInt`, `decodeBase58`, `encodeBase58` |
 | [packages/solana/src/bytes.ts](../../packages/solana/src/bytes.ts) | `BigInt`, `Buffer.from`, `Number.parseInt`, `TextEncoder` |
 | [packages/solana/src/denomination.ts](../../packages/solana/src/denomination.ts) | `JSON.stringify` |
+| [packages/solana/src/ed25519.ts](../../packages/solana/src/ed25519.ts) | `BigInt` |
 | [packages/solana/src/pda.ts](../../packages/solana/src/pda.ts) | `TextEncoder` |
 | [packages/solana/src/read-transport-error.ts](../../packages/solana/src/read-transport-error.ts) | `URL`, `readJsonRpcResult` |
 | [packages/solana/src/receipt-replay.ts](../../packages/solana/src/receipt-replay.ts) | `BigInt` |
@@ -1386,7 +1387,6 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/solana/src/token-account.ts](../../packages/solana/src/token-account.ts) | `BigInt`, `decodeTokenAccount` |
 | [packages/solana/src/units.ts](../../packages/solana/src/units.ts) | `BigInt`, `JSON.stringify`, `parseAmount` |
 | [packages/solana/src/ws.ts](../../packages/solana/src/ws.ts) | `JSON.parse`, `JSON.stringify` |
-| [packages/solana/vendor/libsecp256k1/jacobi.ts](../../packages/solana/vendor/libsecp256k1/jacobi.ts) | `BigInt` |
 | [packages/stream/src/events.ts](../../packages/stream/src/events.ts) | `validateEvent` |
 | [packages/stream/src/slot-ranges.ts](../../packages/stream/src/slot-ranges.ts) | `normalizeSlotRanges`, `validateSlotRange` |
 | [packages/support/src/attachments.ts](../../packages/support/src/attachments.ts) | `Buffer.from`, `JSON.parse` |

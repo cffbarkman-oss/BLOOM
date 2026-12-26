@@ -4,14 +4,9 @@
  * A program-derived address is only valid when the hashed candidate is NOT a
  * point on the ed25519 curve. That single check is why PDA derivation cannot
  * be done with a hash alone, and why every PDA implementation carries a curve
- * test. This module implements exactly that test - nothing else - over the
- * field p = 2^255 - 19.
- *
- * The Jacobi symbol loop behind isSquareModP is adapted from libsecp256k1;
- * its source, licence and changes are in ../vendor/README.md.
+ * test. This module implements exactly that test - nothing else - using
+ * BigInt math over the field p = 2^255 - 19.
  */
-
-import { jacobiModP } from "../vendor/libsecp256k1/jacobi.js";
 
 const P = 2n ** 255n - 19n;
 
@@ -42,47 +37,54 @@ function modInverse(value: bigint, modulus: bigint): bigint {
   return mod(oldS, modulus);
 }
 
-function modPow(base: bigint, exponent: bigint, modulus: bigint): bigint {
-  let result = 1n;
-  let b = mod(base, modulus);
-  let e = exponent;
-  while (e > 0n) {
-    if ((e & 1n) === 1n) {
-      result = (result * b) % modulus;
+/**
+ * True when value is a square mod P, for 0 < value < P: the Jacobi symbol (value / P), which for a
+ * prime P is 1 exactly when value is a square (Euler's criterion answers the same question, slower).
+ *
+ * The textbook algorithm, with (a / n) = the answer, negated when `square` is false, at every step:
+ * - halving a negates the symbol when n is 3 or 5 mod 8;
+ * - swapping odd a and n negates it when both are 3 mod 4 (quadratic reciprocity);
+ * - a % n leaves it unchanged.
+ * The steps are Euclid's, so they end with n = gcd(value, P) = 1, where the symbol is 1.
+ */
+function isSquare(value: bigint): boolean {
+  let a = value;
+  let n = P;
+  let square = true;
+  while (a !== 0n) {
+    while ((a & 1n) === 0n) {
+      a >>= 1n;
+      const low = n & 7n;
+      if (low === 3n || low === 5n) square = !square;
     }
-    b = (b * b) % modulus;
-    e >>= 1n;
+    [a, n] = [n, a];
+    if ((a & 3n) === 3n && (n & 3n) === 3n) square = !square;
+    a %= n;
   }
-  return result;
+  return square;
 }
 
 /** Edwards curve constant d = -121665/121666 mod p. */
 const D = mod(-121665n * modInverse(121666n, P), P);
 
-/** The 32 bytes as a little-endian integer with the top (sign) bit dropped: the compressed point's y. */
-function decompressY(bytes: Uint8Array): bigint {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, 32);
-  return BigInt.asUintN(255,
-    (view.getBigUint64(24, true) << 192n) | (view.getBigUint64(16, true) << 128n) |
-    (view.getBigUint64(8, true) << 64n) | view.getBigUint64(0, true));
-}
-
 /**
- * True when 0 < a < p is a square mod p. The fallback is Euler's criterion, a^((p-1)/2) = 1; the tests
- * reach it with a small `maxBatches`.
+ * Read the compressed point's y-coordinate (little endian, top bit dropped).
  */
-export function isSquareModP(a: bigint, maxBatches?: number): boolean {
-  const symbol = jacobiModP(a, maxBatches);
-  return symbol === 0 ? modPow(a, (P - 1n) / 2n, P) === 1n : symbol === 1;
+function decompressY(bytes: Uint8Array): bigint {
+  let y = 0n;
+  for (let i = 31; i >= 0; i -= 1) {
+    const byte = i === 31 ? (bytes[31] as number) & 0x7f : (bytes[i] as number);
+    y = (y << 8n) | BigInt(byte);
+  }
+  return y;
 }
 
 /**
  * Returns true when the 32 bytes decode to a point on ed25519.
  *
- * A point needs x^2 = u / v mod p with u = y^2 - 1 and v = d * y^2 + 1. v is never 0: that needs
- * y^2 = -1 / d, but -1 is a square mod p and d is not. So u / v = (u * v) / v^2 is 0 or a non-zero square
- * exactly when u * v is, and no field inverse is needed. The Jacobi symbol of u * v then says which;
- * Euler's criterion, the slower test of the same thing, is its fallback.
+ * A point needs x^2 = u / v with u = y^2 - 1 and v = d * y^2 + 1. v is never 0: that needs
+ * y^2 = -1 / d, but -1 is a square mod p and d is not. So u / v = (u * v) / v^2 is a square
+ * exactly when u * v is, and no field inverse is needed.
  *
  * Input contract:
  * - Anything that is not a Uint8Array (a number array, a string, null, an
@@ -112,6 +114,8 @@ export function isOnCurve(bytes: Uint8Array): boolean {
   }
 
   const ySquared = (y * y) % P;
-  const uv = mod((ySquared - 1n) * (((D * ySquared) % P) + 1n), P);
-  return uv === 0n || isSquareModP(uv);
+  const u = mod(ySquared - 1n, P);
+  const v = mod(D * ySquared + 1n, P);
+  const uv = (u * v) % P;
+  return uv === 0n || isSquare(uv);
 }

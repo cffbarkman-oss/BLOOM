@@ -115,7 +115,6 @@ provenance; no SDK or programme implementation is thereby licensed for import.
 | `packages/bags/idl/cp-amm-pool.json` | https://registry.npmjs.org/@meteora-ag/cp-amm-sdk/-/cp-amm-sdk-1.5.1.tgz | SDK 1.5.1 / IDL 0.2.5 | MIT |
 | `packages/bags/idl/dbc-migration-damm-v2.json` | https://registry.npmjs.org/@meteora-ag/dynamic-bonding-curve-sdk/-/dynamic-bonding-curve-sdk-2.0.1.tgz | SDK 2.0.1 / IDL 0.2.2 | MIT |
 | `packages/bags/idl/dbc-virtual-pool.json` | https://registry.npmjs.org/@meteora-ag/dynamic-bonding-curve-sdk/-/dynamic-bonding-curve-sdk-2.0.1.tgz | SDK 2.0.1 / IDL 0.2.2 | MIT |
-| `packages/solana/vendor/libsecp256k1/jacobi.ts` | https://github.com/bitcoin-core/secp256k1/blob/6e2c8bc4ecdc6e71dbe7a368f360d8d453ce435d/src/modinv64_impl.h | v0.8.0 (commit 6e2c8bc4ecdc6e71dbe7a368f360d8d453ce435d), adapted | MIT |
 | `packages/venues/idl/raydium-cpmm-initialize.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json | 2026-10-30 | MIT |
 | `packages/venues/idl/raydium-launchlab-initialize.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json | 2026-09-09 | MIT |
 | `packages/venues/idl/raydium-launchlab-migration.json` | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json | 2026-09-09 | MIT |
@@ -206,8 +205,6 @@ archive passes on its register entry alone.
 | `LICENSE` | first-party root licence |
 | `packages/bags/idl/LICENSE` | vendored NOTICE inventory |
 | `packages/bags/idl/NOTICE` | vendored NOTICE inventory |
-| `packages/solana/vendor/LICENSE` | vendored NOTICE inventory |
-| `packages/solana/vendor/NOTICE` | vendored NOTICE inventory |
 | `packages/venues/idl/LICENSE.raydium-docs-v1` | vendored NOTICE inventory |
 | `packages/venues/idl/NOTICE` | vendored NOTICE inventory |
 
