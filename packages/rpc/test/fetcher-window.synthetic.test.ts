@@ -305,6 +305,44 @@ test("requests start at once until two bursts within a minute meet a 429, then o
   assert.equal(sent, 20, "a refusal of spaced requests does not make the spacing last longer");
 });
 
+/** Bursts of 20 requests, 4 s apart, on a mocked clock. Returns how many of each burst started at once. */
+async function burstsAgainst(t: TestContext, bursts: number, refuses: (nth: number, inLastSecond: number) => boolean) {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let clock = 0;
+  t.mock.method(performance, "now", () => clock);
+  let nth = 0;
+  let accepted: number[] = [];
+  const paced = paceAfterRefusal(async () => {
+    nth += 1;
+    accepted = accepted.filter((at) => clock - at < 1_000);
+    if (refuses(nth, accepted.length)) return reply("", 429);
+    accepted.push(clock);
+    return reply("");
+  });
+  const atOnce: number[] = [];
+  for (let burst = 0; burst < bursts; burst += 1) {
+    nth = 0;
+    for (let count = 0; count < 20; count += 1) void paced(url, { method: "POST", headers: {}, body: "" });
+    atOnce.push(nth);
+    for (let step = 0; step < 40; step += 1) {
+      await new Promise<void>((resolve) => { setImmediate(resolve); });
+      clock += 100;
+      t.mock.timers.tick(100);
+    }
+  }
+  return atOnce;
+}
+
+test("one 429 in every burst never makes requests wait", async (t) => {
+  const atOnce = await burstsAgainst(t, 200, (nth) => nth === 15);
+  assert.deepEqual(new Set(atOnce), new Set([20]));
+});
+
+test("a limit of 10 requests per second makes them wait from the third burst on", async (t) => {
+  const atOnce = await burstsAgainst(t, 10, (_nth, inLastSecond) => inLastSecond >= 10);
+  assert.deepEqual(atOnce, [20, 20, 0, 0, 0, 0, 0, 0, 0, 0]);
+});
+
 test("a pause doubles while the trouble returns, up to an hour, and starts small again after a quiet spell", (t) => {
   let clock = 0;
   t.mock.method(performance, "now", () => clock);
