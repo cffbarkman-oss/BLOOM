@@ -23,6 +23,7 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | the fetcher returns each signature once, oldest slots first | fixture |
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
+| exactly one page of new rows and more, reverted rows, waiting after status 429 | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
@@ -85,6 +86,26 @@ redacted: arbitrary provider prose is not assumed free of private data. An unava
 is not an empty observed response. Explicit debug access to private read diagnostics is a
 separate opt-in; it is not a public reporting contract. Protected legacy transport and
 WebSocket receive/open paths still require F16 review.
+
+### More new rows than one page
+
+From the second poll on, the fetcher asks for `limit + 1` rows and reads the newest `limit`. The extra row only
+shows whether the page starts right after the last one, so exactly `limit` new rows are not a loss. When none
+of the rows shown is known, rows in between were not read, or that cannot be ruled out (a short page, or
+`limit` 1000, which has no room for the extra row). They stay unread. The batch then carries gaps without a
+signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
+each such poll the slots on both sides of the stretch. After 1,000 of those a process adds no more, because
+every health check reads the gap journal. A first poll, a failed listing, an empty answer and a node that is
+behind the last listing leave no such gap.
+
+Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and
+no logs or accounts, and the indexer counts them as `failed`.
+
+When two bursts within a minute (each 8 requests or more within 910 ms, at least 2 seconds apart) each meet
+two or more answers with status 429, the fetcher starts at most one request per 130 ms for a minute. If a burst
+is refused like that again within a minute after that, the time doubles, up to an hour. A single refused burst,
+or one 429 per burst however often, changes nothing, because spacing makes a full page of new rows take almost
+3 seconds. Otherwise requests never wait.
 
 A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
 work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation

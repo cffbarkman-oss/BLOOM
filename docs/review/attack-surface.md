@@ -1066,6 +1066,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
+| [packages/rpc/src/read-plan.ts](../../packages/rpc/src/read-plan.ts) | `fetchImpl(url)` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `createHttpServer((handler/options))` |
 | [packages/solana/src/rpc.ts](../../packages/solana/src/rpc.ts) | `fetch(input)`, `fetchImpl(this.#endpoint)` |
 | [packages/solana/src/ws.ts](../../packages/solana/src/ws.ts) | `WebSocket(url)` |
