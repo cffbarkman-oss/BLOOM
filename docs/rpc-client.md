@@ -101,10 +101,11 @@ behind the last listing leave no such gap.
 Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and
 no logs or accounts, and the indexer counts them as `failed`.
 
-When two bursts within a minute (each 8 requests or more within 910 ms, at least 2 seconds apart) meet a
-status 429, the fetcher starts at most one request per 130 ms for a minute. If a burst is refused again within
-a minute after that, the time doubles, up to an hour. A single refused burst changes nothing, because spacing
-makes a full page of new rows take almost 3 seconds. Otherwise requests never wait.
+When two bursts within a minute (each 8 requests or more within 910 ms, at least 2 seconds apart) each meet
+two or more answers with status 429, the fetcher starts at most one request per 130 ms for a minute. If a burst
+is refused like that again within a minute after that, the time doubles, up to an hour. A single refused burst,
+or one 429 per burst however often, changes nothing, because spacing makes a full page of new rows take almost
+3 seconds. Otherwise requests never wait.
 
 A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
 work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation

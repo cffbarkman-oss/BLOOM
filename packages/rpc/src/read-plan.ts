@@ -33,14 +33,15 @@ const BURST = 8;
 /** Refusals this close together belong to one burst. Polls are further apart. */
 const ONE_BURST_MS = 2_000;
 
-/** One refused burst may be chance. A second one this soon is a provider that counts. */
+/** A second refused burst this soon is a provider that counts. */
 const AGAIN_MS = 60_000;
 
 /**
  * Pass requests through untouched until the provider refuses two bursts with 429 within a minute. Then
  * start them one per PACE_MS for a while: a provider that counts per second refuses the same burst every
- * time. One refusal alone changes nothing, because spacing makes a full page take longer. A refusal when
- * requests came no faster than that is an outage, and waiting between them would not help.
+ * time, and several requests of it. One 429 in a burst is chance, however often it happens, and changes
+ * nothing, because spacing makes a full page take longer. A refusal when requests came no faster than
+ * that is an outage, and waiting between them would not help.
  * So a refusal of a spaced request does not make the spacing last longer either.
  */
 export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
@@ -48,9 +49,17 @@ export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
   let nextStart = -Infinity;
   let starts: number[] = [];
   let refusedAt = -Infinity;
+  let firstAt = -Infinity;
+  let inThisBurst = 0;
   const refused = () => {
     const now = performance.now();
-    if (now - refusedAt < ONE_BURST_MS) return;
+    if (now - firstAt >= ONE_BURST_MS) {
+      firstAt = now;
+      inThisBurst = 0;
+    }
+    inThisBurst += 1;
+    // The second 429 makes it a refused burst. The first may be chance, and later ones add nothing.
+    if (inThisBurst !== 2) return;
     // Right after a time of spacing, one refused burst is enough.
     if (now - Math.max(refusedAt, nextStart) < AGAIN_MS) pause.fail();
     refusedAt = now;
