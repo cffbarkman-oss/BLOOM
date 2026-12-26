@@ -85,8 +85,9 @@ function lowerBound<T>(items: readonly T[], target: T, compare: (a: T, b: T) => 
 
 /** The candle `buildCandles` gives for one bucket, from the candles of the next finer interval.
  * Buckets nest and trades sort by time, so the first of those holds the open and the last the close;
- * volumes are exact bigint sums. Undefined, meaning rebuild from the trades, unless they hold exactly
- * `count` trades (an invalid or missing one does not) in one quote denomination. */
+ * volumes are exact bigint sums. Undefined, meaning rebuild from the trades, unless they add up to
+ * `count` trades in one quote denomination. That compares the number of trades, not which ones: a row
+ * must leave the index through `remove` before it changes, or its minute and these candles stay wrong. */
 function fromFiner(finer: readonly Candle[], interval: Interval, time: number, count: number): Candle | undefined {
   let candle: Candle | undefined;
   for (let i = lowerBound(finer, { time } as Candle, (a, b) => a.time - b.time); i < finer.length; i += 1) {
