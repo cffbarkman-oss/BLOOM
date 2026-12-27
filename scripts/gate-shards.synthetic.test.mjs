@@ -250,7 +250,10 @@ test("the wrapper runs only its part, and a nested wrapper gets its whole list",
   for (const file of files) writeFileSync(file, 'import test from "node:test";\ntest("nested " + (process.env.BARK_TEST_SHARD ?? "unset"), () => {});\n');
   // A fresh environment: this suite may itself run under the Node test runner.
   const { NODE_TEST_CONTEXT: _context, BARK_TEST_SHARD: _shard, ...clean } = process.env;
-  const run = value => spawnSync(process.execPath, [WRAPPER, "node", "--test", "--test-reporter=tap", ...files], { encoding: "utf8", env: { ...clean, ...value } });
+  const run = (value, allow = true) => spawnSync(process.execPath, [WRAPPER, ...(allow ? ["--allow-test-shard"] : []), "node", "--test", "--test-reporter=tap", ...files], { encoding: "utf8", env: { ...clean, ...value } });
+  const ambientRefused = run({ BARK_TEST_SHARD: "1/2" }, false);
+  assert.deepEqual([ambientRefused.status, ambientRefused.stdout], [2, ""]);
+  assert.match(ambientRefused.stderr, /--allow-test-shard/);
   const outputs = [1, 2].map(index => run({ BARK_TEST_SHARD: index + "/2" }));
   for (const result of outputs) {
     assert.equal(result.status, 0, result.stdout + result.stderr);

@@ -21,9 +21,15 @@ import { applyTestShard } from "./test-shards.mjs";
 
 const FORWARDED = ["SIGINT", "SIGTERM", "SIGHUP"];
 
-const [command, ...rawArgs] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const allowShard = argv[0] === "--allow-test-shard";
+const [command, ...rawArgs] = allowShard ? argv.slice(1) : argv;
 if (!command) {
-  process.stderr.write("usage: node scripts/with-tmpdir.mjs <command> [args...]\n");
+  process.stderr.write("usage: node scripts/with-tmpdir.mjs [--allow-test-shard] <command> [args...]\n");
+  process.exit(2);
+}
+if (!allowShard && process.env.BARK_TEST_SHARD !== undefined) {
+  process.stderr.write("with-tmpdir: BARK_TEST_SHARD is only allowed with --allow-test-shard (use scripts/gate-shards.mjs)\n");
   process.exit(2);
 }
 let args;

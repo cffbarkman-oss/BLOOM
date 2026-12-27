@@ -620,7 +620,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs:194` |
 | `BARK_SYNTHETIC_CHECK` | `scripts/synthetic-check.mjs:186` |
 | `BARK_TEST_CONCURRENCY` | `scripts/test-concurrency.mjs:15` |
-| `BARK_TEST_SHARD` | `scripts/check-all.mjs:244`, `scripts/check-all.mjs:539`, `scripts/gate-shards.mjs:186`, `scripts/gate-shards.mjs:84`, `scripts/gate-shards.synthetic.test.mjs:252`, `scripts/gate-shards.synthetic.test.mjs:275`, `scripts/gate-shards.synthetic.test.mjs:276`, `scripts/gate-shards.synthetic.test.mjs:285`, `scripts/gate-shards.synthetic.test.mjs:286`, `scripts/test-shards.mjs:44`, `scripts/with-tmpdir.mjs:64` |
+| `BARK_TEST_SHARD` | `scripts/check-all.mjs:244`, `scripts/check-all.mjs:539`, `scripts/gate-shards.mjs:197`, `scripts/gate-shards.mjs:84`, `scripts/gate-shards.synthetic.test.mjs:252`, `scripts/gate-shards.synthetic.test.mjs:278`, `scripts/gate-shards.synthetic.test.mjs:279`, `scripts/gate-shards.synthetic.test.mjs:288`, `scripts/gate-shards.synthetic.test.mjs:289`, `scripts/test-shards.mjs:44`, `scripts/with-tmpdir.mjs:31`, `scripts/with-tmpdir.mjs:70` |
 | `BARK_VALIDATOR_BIN` | `packages/cli/src/operator-doctor.ts:391`, `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
 | `CI` | `scripts/check-all.mjs:233` |
@@ -641,9 +641,9 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/gate-shards.synthetic.test.mjs:252`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:187` |
 | `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:124`, `packages/eval/test/tree-hygiene.synthetic.test.ts:256`, `packages/eval/test/tree-hygiene.synthetic.test.ts:82`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:30`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/legacy-args.ts:51` |
-| `TEMP` | `scripts/with-tmpdir.mjs:64`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
-| `TMP` | `scripts/with-tmpdir.mjs:64`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
-| `TMPDIR` | `scripts/with-tmpdir.mjs:64`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
+| `TEMP` | `scripts/with-tmpdir.mjs:70`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
+| `TMP` | `scripts/with-tmpdir.mjs:70`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
+| `TMPDIR` | `scripts/with-tmpdir.mjs:70`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
 | `USER` | `packages/cli/src/commands/label.ts:20` |
 
@@ -868,7 +868,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `data/eval/split-ids.json`, `docs/api-changelog.md`, `docs/api-reference.md`, `docs/blockers.json`, `docs/calibration-golden.json`, `docs/commands.md`, `docs/e2e-golden.json`, `docs/gate-mutation.synthetic.md`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/serve-flags.json`, `docs/unverified.json`, `docs/verification.md` |
 | [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs) | `README.md`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/R3-OPEN.md`, `docs/audit/regressions.json`, `docs/handoff/s127.synthetic.md`, `docs/package-index.md`, `docs/state-of-the-project.md`, `packages/alerts/sql/0003_delivery_log.sql`, `packages/auth/package.json`, `packages/solana/README.md` |
 | [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `docs/gates.md`, `docs/verification.json` |
-| [scripts/gate-shards.mjs](../../scripts/gate-shards.mjs) | `dist/gate-shard.json`, `gate-shard.json` |
+| [scripts/gate-shards.mjs](../../scripts/gate-shards.mjs) | `dist/gate-shard.json`, `gate-shard.json`, `package.json` |
 | [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `docs/api-changelog.md`, `docs/openapi.json` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `docs/openapi.json` |
 | [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `docs/api-reference.md`, `docs/openapi.json`, `packages/integration/test/fixtures/api-docs-examples.synthetic.json` |

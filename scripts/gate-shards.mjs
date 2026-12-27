@@ -87,7 +87,18 @@ export async function runShard(shard, { root = process.cwd(), env = process.env,
     const gate = gates.find(entry => sameCommand(entry, command, args));
     const started = performance.now();
     const childEnv = gate[0] === UNIT_GATE ? { ...baseEnv, BARK_TEST_SHARD: shard.slice("unit-".length) + "/" + UNIT_SHARDS } : baseEnv;
-    const run = await Promise.resolve().then(() => spawn(command, args, { ...options, env: { ...childEnv } }))
+    let runCmd = command, runArgs = args;
+    if (gate[0] === UNIT_GATE && spawn === spawnInWorker && command === "npm" && args.length === 1 && args[0] === "test") {
+      const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+      const testScript = String(pkg.scripts?.test ?? "");
+      if (!testScript.startsWith("node scripts/with-tmpdir.mjs ")) {
+        throw new Error("package.json scripts.test must start with node scripts/with-tmpdir.mjs");
+      }
+      const sharded = "npm run pretest && " + testScript.replace("node scripts/with-tmpdir.mjs ", "node scripts/with-tmpdir.mjs --allow-test-shard ");
+      runCmd = "sh";
+      runArgs = ["-c", sharded];
+    }
+    const run = await Promise.resolve().then(() => spawn(runCmd, runArgs, { ...options, env: { ...childEnv } }))
       .catch(error => ({ status: null, error: error instanceof Error ? error : new Error(String(error)) }));
     const elapsedMs = Math.max(0, Math.round(performance.now() - started));
     // Only what the job log shows for this gate goes into the result: nothing for a quiet pass, else check-all's excerpt.
