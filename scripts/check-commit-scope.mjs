@@ -59,6 +59,64 @@ export const ACCEPTED_ROUND4_EXCEPTIONS = Object.freeze([
   { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/test/sniper.test.ts", auditId: "AUD-042",
     subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
 ].map(Object.freeze));
+// Dated exception (19 Dec 2026, T3 under Charlie's standing delegation;
+// queue item sec-aud126-serve-dev-key-fix1, BLOOM #395). AUD-126 stopped
+// `scripts/serve.mjs` printing its dev API key, so the old display anchor
+// (the line that printed the key) no longer exists. Both AUD-126 ranges were
+// re-anchored wider, never narrower. Each row pins one round-2 entry by its
+// exact id and bytes, and its only accepted replacement by its exact bytes
+// (anchors and stored digest included). Any other change to these two
+// entries, and any change to every other round-2 entry, still fails.
+const AUD126_REASON = "19 Dec 2026, sec-aud126-serve-dev-key-fix1: AUD-126 removed the key-printing anchor; both ranges re-anchored wider";
+const aud126Entry = (name, start, end, sha256) => ({
+  id: "scripts/serve.mjs#" + name, file: "scripts/serve.mjs",
+  selector: { kind: "range", name, start, end }, auditIds: ["AUD-126"], sha256,
+});
+const deepFreeze = value => {
+  if (value && typeof value === "object") for (const child of Object.values(value)) deepFreeze(child);
+  return Object.freeze(value);
+};
+export const ACCEPTED_BASELINE_REANCHORS = deepFreeze([
+  { date: "2026-12-19", auditId: "AUD-126", reason: AUD126_REASON,
+    from: aud126Entry("development credential display",
+      "console.log(\"  dev key   : \" + devKey.key);",
+      "console.log(\"  not persisted; a restart issues a new key. Do not use this key outside localhost.\");",
+      "e63f466797ba744fcd6a7f67e1310741bc6439fe8ead9d15869e87aa2a6cc61e"),
+    to: aud126Entry("development credential display",
+      "console.log(\"  url       : http://127.0.0.1:\" + bound);",
+      "console.log(\"  GET /health  /metrics  /trades  /tokens/search  /launches\");",
+      "b15849c3efefe939111def6df582056c127b2abaf104527938121817c2a6d0c5") },
+  { date: "2026-12-19", auditId: "AUD-126", reason: AUD126_REASON,
+    from: aud126Entry("development credential issuance",
+      "// One dev key, printed once. It is not persisted, so a restart issues a new one - which is correct",
+      "const keys = new KeyStore([devKey.record]);",
+      "3f77ef654ed5f9ac0264531acb0677942efa9a9c57f22051e6d34b3f4193aea1"),
+    to: aud126Entry("development credential issuance",
+      "mkdirSync(dataDir, { recursive: true });",
+      "const keys = new KeyStore([devKey.record]);",
+      "9abf703983439e59504c6e33b13df9c458c10004fe9ad3a3e36e7d196c7be703") },
+]);
+
+/**
+ * Every round-2 protected region must stay in the current registry byte for
+ * byte (key order included). The only alternative is an accepted re-anchor
+ * row: its `from` equals the round-2 entry exactly, and the registry then
+ * holds exactly one entry with that id, equal to its `to` exactly. Returns
+ * the error lines; an empty list means the baseline holds.
+ */
+export function checkRound2Baseline({ original, registry, reanchors = ACCEPTED_BASELINE_REANCHORS }) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const errors = [];
+  for (const entry of original.regions) {
+    if (registry.regions.some(current => same(current, entry))) continue;
+    const reanchor = reanchors.find(row => same(row.from, entry));
+    const withId = registry.regions.filter(current => current?.id === entry.id);
+    if (reanchor && withId.length === 1 && same(withId[0], reanchor.to)) continue;
+    errors.push("missing or altered baseline protected region: " + entry.id);
+  }
+  return errors;
+}
+
 const SOL = /^wave4-\d{2,3}$/;
 const ASTRA = /^astra-[A-Z]\d{2}[a-z]?(?:-\d+)?$/;
 
@@ -587,12 +645,10 @@ function main() {
     }
     // The split does not retire any named selector. Check the exact
     // round-2 entries so silently deleting one cannot expand either role.
-    const original = jsonAt(ROUND2, REGISTRY);
-    for (const entry of original.regions) {
-      if (!registry.regions.some(current => JSON.stringify(current) === JSON.stringify(entry))) {
-        throw new Error("missing or altered baseline protected region: " + entry.id);
-      }
-    }
+    // Only the dated, exact-byte re-anchors in ACCEPTED_BASELINE_REANCHORS
+    // may stand in for a round-2 entry.
+    const baselineErrors = checkRound2Baseline({ original: jsonAt(ROUND2, REGISTRY), registry });
+    if (baselineErrors.length) throw new Error(baselineErrors.join("\n"));
     const protectedApproval = (commit, entry) => commitBoundApproval({
       commit, entry, approvalsAt, registryAt: revision => jsonAt(revision, REGISTRY),
       introducesDigest: args => approvalIntroducesDigest({ root, ...args }),

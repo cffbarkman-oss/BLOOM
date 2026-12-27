@@ -42,11 +42,27 @@ export interface Bundle {
 export interface BundleReport {
   bundles: Bundle[];
   bundledWallets: number;
-  /** Share of observed tokens attributed to reported bundle runs, in [0, 1]. */
+  /**
+   * Share of the observed tokens attributed to reported bundle runs, in [0, 1].
+   * It is 0 when no buy was examined: read buysExamined before treating 0 as
+   * "nothing bundled".
+   */
   bundledTokenShare: number;
   largestBundle: number;
-  /** 0..100 summary used by the risk model. */
+  /** A 0..100 summary of the share and the largest bundle. It is 0 when no buy was examined. */
   score: number;
+  /**
+   * Buys the detector examined. That is every input buy, with or without a funder.
+   * detectBundles always sets it. A report without it (built by hand, or
+   * before the field existed) cannot show that any buy was examined, so
+   * assessRisk scores it only when it reports bundled wallets or tokens.
+   */
+  buysExamined?: number;
+  /**
+   * Examined buys with no resolved funder. The same-slot pass still examines
+   * them, and only the shared-funder pass cannot see them.
+   */
+  withoutFunder?: number;
 }
 
 function sortByEntry(a: WalletBuy, b: WalletBuy): number {
@@ -134,8 +150,11 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
   };
 
   const byFunder = new Map<string, WalletBuy[]>();
+  let withoutFunder = 0;
   for (const buy of grouped) {
     if (buy.funder === undefined) {
+      // Counted, not dropped: the same-slot pass below still examines it.
+      withoutFunder += 1;
       continue;
     }
     const members = byFunder.get(buy.funder) ?? [];
@@ -204,6 +223,8 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
     }
   }
 
+  // With no examined buy the share is a placeholder 0. The buysExamined count
+  // below tells that case apart from examined buys.
   const share = allTokens === 0n ? 0 : Number(bundledTokens) / Number(allTokens);
   const sizeFactor = Math.min(1, largest / 10);
   const score = Math.round(100 * (0.7 * share + 0.3 * sizeFactor));
@@ -214,5 +235,7 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
     bundledTokenShare: share,
     largestBundle: largest,
     score,
+    buysExamined: grouped.length,
+    withoutFunder,
   };
 }

@@ -26,3 +26,15 @@ export * from "./units.js";
 export * from "./ws.js";
 
 export * from "./denomination.js";
+
+// Devnet rehearsal readers for steps D9 and D11, exported by name.
+// New helpers in either module stay internal until listed here.
+export { RECEIPT_READ_CONFIG, replayReceipts } from "./receipt-replay.js";
+export type {
+  BalanceObservation, BarkFeeLegEntry, LamportDelta, ReceiptDisposition, ReceiptReadConfig, ReceiptReason, ReceiptReplay,
+  ReceiptReplayInput, ReceiptRow, ReceiptTransactionReader, TokenDelta,
+} from "./receipt-replay.js";
+export { MAX_WATCHED_ACCOUNTS, OutcomeReadError, observeOutcome, readBalanceSnapshot } from "./outcome-observer.js";
+export type {
+  BalanceSnapshot, ObservedSignatureStatus, OutcomeAttempt, OutcomeObservation, OutcomeRead, OutcomeReadMethod, WatchedBalance,
+} from "./outcome-observer.js";

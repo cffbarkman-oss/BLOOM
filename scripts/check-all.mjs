@@ -82,6 +82,9 @@ export const GATES = [
   ["commands doc", ["node", "scripts/commands-doc.mjs", "--check"]],
   ["review attack surface", ["node", "scripts/review-surface.mjs", "--check"]],
   ["routes doc", ["node", "scripts/routes-doc.mjs", "--check"]],
+  // docs-05e (research-05 F7): docs/lifecycle.md is rendered from the compiled @bark/lifecycle table, so it needs the build.
+  // packages/lifecycle/test/doc.test.ts also runs this check inside `unit tests`; the named gate adds its own summary line and mutation case.
+  ["lifecycle doc", ["node", "scripts/lifecycle-doc.mjs", "--check"]],
   ["OpenAPI contract", ["node", "scripts/openapi.mjs", "--check"]],
   ["api-client-drift", ["node", "scripts/gen-api-client.mjs", "--check"]],
   ["api-client-drift selftests", ["node", "--test", "--test-reporter=tap", "scripts/gen-api-client.synthetic.test.mjs"]],
@@ -204,7 +207,8 @@ export const MAX_GATE_JOBS = 16;
  * reads no output of another gate, edits no tracked file and has no timeout or timing assertion that
  * contention could trip. A new or renamed gate is exclusive until someone reviews it, so an unreviewed
  * gate is as safe as in a 1-job run. Why each of the other 15 gates runs alone is recorded in
- * docs/audit/protected-changes.d/ci-13b-check-all-pool-no-workflow.md. */
+ * docs/audit/protected-changes.d/ci-13b-check-all-pool-no-workflow.md. `lifecycle doc` joined later under the
+ * same rule, with its read and trace recorded in docs/audit/protected-changes.d/docs-05e-lifecycle-doc-gate.md. */
 export const POOL_SAFE_GATES = Object.freeze([
   "test-reporter-pinned", "test-reporter-pinned selftests", "lockfile integrity", "frontier-boundary",
   "frontier gates", "recon-decisions", "recon-fence-sites", "recon-fence-sites selftests", "compliance-sites",
@@ -215,9 +219,9 @@ export const POOL_SAFE_GATES = Object.freeze([
   "history pins self test", "skip record selftests", "workspace graph", "protected-regions", "R3 audit status",
   "project docs", "documentation selftests", "SQL migrations", "sql-lint selftests", "privacy data map",
   "privacy map selftests", "map", "calibration", "held-out evaluation", "AstraSol model cards", "e2e dry run",
-  "serve doc", "commands doc", "review attack surface", "routes doc", "OpenAPI contract", "api-client-drift",
-  "api-client-drift selftests", "api-docs", "api-changelog", "api-docs selftests", "plan", "blockers", "sources",
-  "urls", "findings refs", "ranks", "ledger refs", "matrix", "verification index",
+  "serve doc", "commands doc", "review attack surface", "routes doc", "lifecycle doc", "OpenAPI contract",
+  "api-client-drift", "api-client-drift selftests", "api-docs", "api-changelog", "api-docs selftests", "plan", "blockers",
+  "sources", "urls", "findings refs", "ranks", "ledger refs", "matrix", "verification index",
 ]);
 
 /** ci-13b: the pool size from the environment. An explicit BARK_GATE_JOBS (decimal digits only, value 1 to
@@ -328,7 +332,7 @@ function summaryFile(synthetic) {
   return "dist/" + (synthetic ? "gate-summary.synthetic.json" : "gate-summary.json");
 }
 
-/** ci-21: the largest previous summary a pooled run reads. The real one is about 6 KiB for 79 gates. */
+/** ci-21: the largest previous summary a pooled run reads. The real one is about 6 KiB for 80 gates. */
 const PREVIOUS_SUMMARY_BYTES = 1024 * 1024;
 
 /** ci-21: the gate times in a previous summary's text, as [name, elapsedMs] pairs in row order, or the reason

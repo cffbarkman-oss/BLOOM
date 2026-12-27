@@ -3,6 +3,18 @@ export const NOTIFICATION_CATEGORIES = Object.freeze([
   "launch", "lifecycle", "claims", "social", "support", "moderation", "wallet-activity", "market-alert",
 ] as const);
 export type NotificationCategory = typeof NOTIFICATION_CATEGORIES[number];
+/** First-party order alerts (owner decision 6 Dec #14, Q14 A): only about the
+ * recipient's own order, never about another wallet. Deliberately NOT in
+ * NOTIFICATION_CATEGORIES yet: the engine has no rule, catalogue copy or
+ * kind-aware dedupe for it (alerts SPEC sections 4 D5 and 6), so
+ * NotificationEngine.ingest still refuses an order alert and nothing is
+ * delivered. A later wiring item admits it there. */
+export const ORDER_NOTIFICATION_CATEGORY = "orders";
+export type OrderNotificationCategory = typeof ORDER_NOTIFICATION_CATEGORY;
+/** The orders category's alert kinds, in lifecycle order (alerts SPEC 1.1).
+ * O3 outcome unknown comes first, then O4 attempt closable. */
+export const ORDER_ALERT_KINDS = Object.freeze(["order-outcome-unknown", "order-attempt-closable"] as const);
+export type OrderAlertKind = typeof ORDER_ALERT_KINDS[number];
 export const NOTIFICATION_CHANNELS = Object.freeze(["in-app", "email", "push", "webhook"] as const);
 export type NotificationChannel = typeof NOTIFICATION_CHANNELS[number];
 export type ExternalChannel = Exclude<NotificationChannel, "in-app">;
@@ -17,6 +29,29 @@ export interface NotificationEvent {
   readonly recipientIds: readonly string[];
   /** Integer Unix seconds, from the original source observation. */
   readonly observedAt: number;
+}
+
+/** A first-party order alert. Here `kind` is the alert kind. NotificationEvent
+ * uses its own `kind` field for the category, so this type calls the category
+ * `category`, like InboxItem and Preference. The engine's existing categories
+ * carry no alert kind: each has one fixed copy. For orders the kind is
+ * required: without one an orders alert has no copy. */
+export interface OrderNotificationEvent {
+  readonly synthetic: true;
+  /** "orders:" plus a sha256 of (request ID, alert kind, signature, step) (SPEC D6). */
+  readonly eventId: string;
+  readonly category: OrderNotificationCategory;
+  readonly kind: OrderAlertKind;
+  /** The order's request ID, never a token, project or wallet ID (SPEC D5). */
+  readonly subjectId: string;
+  /** Exactly the one owner the host bound to the order at order entry. */
+  readonly recipientIds: readonly [string];
+  /** Integer Unix seconds, from the order record's own transition time. */
+  readonly observedAt: number;
+  /** Index of the order-record history step this alert reports. Within one
+   * order a later state has a higher step, so "latest state wins" needs no
+   * clock comparison (SPEC H10). */
+  readonly step: number;
 }
 
 export interface NotificationRule {

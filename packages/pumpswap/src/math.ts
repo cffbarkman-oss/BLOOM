@@ -34,18 +34,30 @@ import { BPS_DENOMINATOR, mulDivCeil, mulDivFloor } from "@bark/solana";
  *   buy:  fee = ceil(net_input x bps);    curve input = net_input
  * Feeding a buy's net+LP amount into the curve overstates its output by exactly
  * the LP fee rate - 0.25% on the captured trade.
+ *
+ * Inputs are checked before anything is priced. A value of the wrong type is a
+ * TypeError and a value out of range is a RangeError, each naming the field,
+ * so a malformed input never reaches BigInt(NaN) or a negative fee.
  */
 
 export interface PoolReserves {
+  /** Base token reserve: a non-negative bigint. */
   base: bigint;
+  /** Real quote token reserve: a non-negative bigint. */
   quote: bigint;
   /**
    * Virtual quote depth. Read it from the pool account or the swap event; a
-   * value of zero is only correct for a pool that genuinely has none.
+   * value of zero is only correct for a pool that genuinely has none. It is
+   * signed (see above), so only its type is checked.
    */
   virtualQuote: bigint;
 }
 
+/**
+ * Venue fee rates. Each is a whole number of bps from 0 to 10,000;
+ * together the three may not exceed 10,000 (100%). splitAmmFees and
+ * splitFromGross refuse anything else.
+ */
 export interface AmmFeeConfig {
   lpFeeBps: number;
   protocolFeeBps: number;
@@ -58,9 +70,66 @@ export const DEFAULT_AMM_FEES: AmmFeeConfig = {
   coinCreatorFeeBps: 75,
 };
 
-/** Quote depth the curve actually prices against. */
+/** The highest single rate, and the highest sum of rates: 100%. */
+const MAX_FEE_BPS = 10_000;
+
+function checkAmount(name: string, value: unknown): asserts value is bigint {
+  if (typeof value !== "bigint") {
+    throw new TypeError(name + " must be a bigint");
+  }
+  if (value < 0n) {
+    throw new RangeError(name + " must be non-negative");
+  }
+}
+
+function checkRate(name: keyof AmmFeeConfig, value: unknown): number {
+  if (typeof value !== "number") {
+    throw new TypeError("fees." + name + " must be a number of bps");
+  }
+  if (!Number.isSafeInteger(value) || value < 0 || value > MAX_FEE_BPS) {
+    throw new RangeError("fees." + name + " must be a whole number of bps from 0 to 10,000");
+  }
+  return value;
+}
+
+/**
+ * Checks a fee configuration and returns a copy of the rates it checked. Each
+ * rate is read exactly once, so the rates charged are the rates checked even
+ * when the caller's object changes, or computes its fields, while in use.
+ */
+function readFeeConfig(fees: unknown): AmmFeeConfig {
+  if (fees === null || typeof fees !== "object") {
+    throw new TypeError("fees must be an AmmFeeConfig object");
+  }
+  const { lpFeeBps, protocolFeeBps, coinCreatorFeeBps } = fees as Record<keyof AmmFeeConfig, unknown>;
+  const rates: AmmFeeConfig = {
+    lpFeeBps: checkRate("lpFeeBps", lpFeeBps),
+    protocolFeeBps: checkRate("protocolFeeBps", protocolFeeBps),
+    coinCreatorFeeBps: checkRate("coinCreatorFeeBps", coinCreatorFeeBps),
+  };
+  if (rates.lpFeeBps + rates.protocolFeeBps + rates.coinCreatorFeeBps > MAX_FEE_BPS) {
+    throw new RangeError("fees must sum to at most 10,000 bps");
+  }
+  return rates;
+}
+
+/**
+ * Quote depth the curve actually prices against: quote + virtualQuote.
+ *
+ * Refuses a reserves value that is not an object, a base or quote that is not
+ * a non-negative bigint, and a virtualQuote that is not a bigint.
+ */
 export function effectiveQuote(reserves: PoolReserves): bigint {
-  return reserves.quote + reserves.virtualQuote;
+  if (reserves === null || typeof reserves !== "object") {
+    throw new TypeError("reserves must be a PoolReserves object");
+  }
+  const { base, quote, virtualQuote } = reserves as Record<keyof PoolReserves, unknown>;
+  checkAmount("reserves.base", base);
+  checkAmount("reserves.quote", quote);
+  if (typeof virtualQuote !== "bigint") {
+    throw new TypeError("reserves.virtualQuote must be a bigint");
+  }
+  return quote + virtualQuote;
 }
 
 export interface AmmFees {
@@ -70,11 +139,21 @@ export interface AmmFees {
   total: bigint;
 }
 
-/** Fees charged on a gross amount - the SELL side. */
+/**
+ * Fees charged on a gross amount - the SELL side.
+ *
+ * Refuses an `amount` that is not a non-negative bigint and an invalid `fees`.
+ */
 export function splitAmmFees(amount: bigint, fees: AmmFeeConfig): AmmFees {
-  const lp = mulDivCeil(amount, BigInt(fees.lpFeeBps), BPS_DENOMINATOR);
-  const protocol = mulDivCeil(amount, BigInt(fees.protocolFeeBps), BPS_DENOMINATOR);
-  const coinCreator = mulDivCeil(amount, BigInt(fees.coinCreatorFeeBps), BPS_DENOMINATOR);
+  checkAmount("amount", amount);
+  return chargeFees(amount, readFeeConfig(fees));
+}
+
+/** Every fee rounds up. Takes rates already checked by readFeeConfig. */
+function chargeFees(amount: bigint, rates: AmmFeeConfig): AmmFees {
+  const lp = mulDivCeil(amount, BigInt(rates.lpFeeBps), BPS_DENOMINATOR);
+  const protocol = mulDivCeil(amount, BigInt(rates.protocolFeeBps), BPS_DENOMINATOR);
+  const coinCreator = mulDivCeil(amount, BigInt(rates.coinCreatorFeeBps), BPS_DENOMINATOR);
   return { lp, protocol, coinCreator, total: lp + protocol + coinCreator };
 }
 
@@ -100,19 +179,22 @@ export interface GrossSplit {
  * Returns the largest net whose fees still fit: net + fees(net) <= gross. No
  * part is ever negative, and the parts plus `unspent` sum to the input. An
  * input too small to carry any net amount is returned whole as `unspent`.
+ *
+ * `gross` must be a non-negative bigint and `fees` a valid AmmFeeConfig; the
+ * checked rates guarantee the non-negative parts promised above.
  */
 export function splitFromGross(gross: bigint, fees: AmmFeeConfig): GrossSplit {
-  if (gross < 0n) {
-    throw new RangeError("gross must be non-negative");
-  }
-  const totalBps = BigInt(fees.lpFeeBps + fees.protocolFeeBps + fees.coinCreatorFeeBps);
-  // Ceilings only add to the fees, so the answer is never above this estimate
-  // and is reached within a few single steps down.
+  checkAmount("gross", gross);
+  const rates = readFeeConfig(fees);
+  const totalBps = BigInt(rates.lpFeeBps + rates.protocolFeeBps + rates.coinCreatorFeeBps);
+  // Ceilings only add to the fees, so the answer is never above this estimate.
+  // The estimate's net plus fees exceeds the input by at most 2 (three
+  // ceilings, each under one unit), so at most two steps down reach it.
   let net = mulDivFloor(gross, BPS_DENOMINATOR, BPS_DENOMINATOR + totalBps);
-  let split = splitAmmFees(net, fees);
+  let split = chargeFees(net, rates);
   while (net > 0n && net + split.total > gross) {
     net -= 1n;
-    split = splitAmmFees(net, fees);
+    split = chargeFees(net, rates);
   }
   return { net, fees: split, intoPool: net + split.lp, unspent: gross - net - split.total };
 }
@@ -148,10 +230,11 @@ export interface AmmBuyQuote {
 
 /** Spot price in quote units per base unit, on effective depth. */
 export function spotPrice(reserves: PoolReserves): number {
+  const effQuote = effectiveQuote(reserves);
   if (reserves.base === 0n) {
     return 0;
   }
-  return Number(effectiveQuote(reserves)) / Number(reserves.base);
+  return Number(effQuote) / Number(reserves.base);
 }
 
 /** Pricing needs base on one side and positive effective quote depth on the other. */

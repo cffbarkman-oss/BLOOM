@@ -1,0 +1,109 @@
+{
+  "schema": "bark.devnet-e2e-plan.v1",
+  "feeConfig": {
+    "barkFeeBps": 0
+  },
+  "floorLamports": 2000000000,
+  "runTotalLamports": 165000000,
+  "venue": {
+    "name": "raydium-launchlab",
+    "legalConfirmation": null
+  },
+  "graduation": null,
+  "programs": [
+    {
+      "id": "11111111111111111111111111111111",
+      "owner": "NativeLoader1111111111111111111111111111111",
+      "programDataSlot": null,
+      "executableSha256": "d8e11c483f20607a1e5f015d768e4dd294213e33b948a69640f7bacaaf25e280"
+    },
+    {
+      "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "programDataSlot": 451008000,
+      "executableSha256": "8190d3f7ceb6cb7a7a8d8924bff89f9f611e15ce1f806f2b6237f3311a98f697"
+    },
+    {
+      "id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "programDataSlot": 503153936,
+      "executableSha256": "b781b71d230a9910de4d3c103e72608f597fc73c83ee207242ac82b708382a6a"
+    },
+    {
+      "id": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "owner": "BPFLoader2111111111111111111111111111111111",
+      "programDataSlot": null,
+      "executableSha256": "6804554e69fd3a58caa191dc4a58f4c67223d30ca28ab8987f39fc18d2f7374d"
+    },
+    {
+      "id": "ComputeBudget111111111111111111111111111111",
+      "owner": "NativeLoader1111111111111111111111111111111",
+      "programDataSlot": null,
+      "executableSha256": "005950c007e8e550a16beddf836f0082d26d197f5f645ff7c04a5c8d171cf8a1"
+    },
+    {
+      "id": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "programDataSlot": 529464268,
+      "executableSha256": "7c2d65a95f4ba5a0f92a137a3bd6adbe4d6a658916351d2563f7320178ee1b05"
+    },
+    {
+      "id": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb",
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "programDataSlot": 515685818,
+      "executableSha256": "30a9273dda17d7b3513889af1dab1185d9facc4756a6edf36c42f30ba228d8d1"
+    }
+  ],
+  "steps": {
+    "launch": {
+      "budgetLamports": 20000000,
+      "transactions": [
+        {
+          "amountLamports": 10000000,
+          "networkFeeLamports": 10000,
+          "priorityFeeLamports": 100000,
+          "rentLamports": 5376600
+        }
+      ]
+    },
+    "buy": {
+      "budgetLamports": 110000000,
+      "transactions": [
+        {
+          "amountLamports": 100000000,
+          "networkFeeLamports": 5000,
+          "priorityFeeLamports": 100000,
+          "rentLamports": 3017900
+        }
+      ]
+    },
+    "sell": {
+      "budgetLamports": 5000000,
+      "transactions": [
+        {
+          "amountLamports": 0,
+          "networkFeeLamports": 5000,
+          "priorityFeeLamports": 100000,
+          "rentLamports": 2263425
+        }
+      ]
+    },
+    "recovery-drill": {
+      "budgetLamports": 30000000,
+      "transactions": [
+        {
+          "amountLamports": 10000000,
+          "networkFeeLamports": 5000,
+          "priorityFeeLamports": 100000,
+          "rentLamports": 3017900
+        },
+        {
+          "amountLamports": 10000000,
+          "networkFeeLamports": 5000,
+          "priorityFeeLamports": 100000,
+          "rentLamports": 3017900
+        }
+      ]
+    }
+  }
+}
