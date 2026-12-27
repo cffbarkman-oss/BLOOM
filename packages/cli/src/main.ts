@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { AsyncLocalStorage } from "node:async_hooks";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { legacyArgs, USAGE } from "./legacy-args.js";
@@ -46,21 +47,23 @@ async function runQuote(
   process.stdout.write(renderOrder(order, null) + String.fromCharCode(10));
 }
 
-let argvChain: Promise<unknown> = Promise.resolve();
+// Each invocation reads its own argument snapshot through an async-local scope, so overlapping in-process
+// calls never share or restore a mutable process.argv. Outside a scope, process.argv behaves as before.
+const argvScope = new AsyncLocalStorage<string[]>();
+let backingArgv = process.argv;
+Object.defineProperty(process, "argv", {
+  configurable: true,
+  enumerable: true,
+  get(): string[] {
+    return argvScope.getStore() ?? backingArgv;
+  },
+  set(value: string[]) {
+    backingArgv = value;
+  },
+});
 
 function runWithArgv<T>(argv: readonly string[], fn: () => Promise<T>): Promise<T> {
-  const run = async (): Promise<T> => {
-    const previous = process.argv;
-    process.argv = [...argv];
-    try {
-      return await fn();
-    } finally {
-      process.argv = previous;
-    }
-  };
-  const next = argvChain.then(run, run);
-  argvChain = next.then(() => undefined, () => undefined);
-  return next;
+  return argvScope.run([...argv], fn);
 }
 
 async function main(): Promise<void> {

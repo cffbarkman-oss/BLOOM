@@ -92,3 +92,48 @@ test("runMain snapshots argv before lazy demo import so overlapping invocations 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("staggered overlapping runMain calls keep each invocation's arguments and leave the caller's process.argv untouched", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-cli-staggered-"));
+  const firstOut = join(dir, "first.html");
+  const secondOut = join(dir, "second.html");
+  const prevArgv = process.argv;
+  const prevWrite = process.stdout.write;
+  const prevFetch = globalThis.fetch;
+  const prevExit = process.exit;
+  const prevExitCode = process.exitCode;
+  process.stdout.write = (() => true) as typeof process.stdout.write;
+  process.exit = ((code?: number) => { throw new Error("exit:" + String(code ?? 0)); }) as typeof process.exit;
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  let entered = 0;
+  globalThis.fetch = (async () => { entered++; await gate; throw new Error("stop-after-gate"); }) as typeof fetch;
+  const mint = "11111111111111111111111111111111";
+  try {
+    // First invocation enters its handler and waits on the (mocked) RPC.
+    process.argv = ["node", "cli", "alerts", "from", mint, "--rpc", "http://127.0.0.1:18899", "--holders", "1"];
+    const first = runMain().catch((e: unknown) => e);
+    for (let i = 0; i < 200 && entered === 0; i++) await new Promise((r) => setTimeout(r, 5));
+    assert.ok(entered > 0, "first invocation should be waiting on RPC");
+    // Second invocation starts while the first is awaiting, with different demo arguments.
+    process.argv = ["node", "cli", "demo", mint, "--out", secondOut];
+    const second = runMain().catch((e: unknown) => e);
+    const callerAfter = ["node", "cli", "caller-sentinel"];
+    process.argv = callerAfter;
+    await second;
+    assert.strictEqual(process.argv, callerAfter, "caller process.argv must survive the second invocation");
+    release();
+    await first;
+    assert.strictEqual(process.argv, callerAfter, "caller process.argv must survive the first invocation finishing later");
+    assert.equal(existsSync(secondOut), true, "second demo output should be written to its own path");
+    assert.equal(existsSync(firstOut), false);
+  } finally {
+    release();
+    process.argv = prevArgv;
+    globalThis.fetch = prevFetch;
+    process.exit = prevExit;
+    process.exitCode = prevExitCode;
+    process.stdout.write = prevWrite;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
