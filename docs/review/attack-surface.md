@@ -1349,7 +1349,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/rewards/src/cashback.ts](../../packages/rewards/src/cashback.ts) | `BigInt`, `validateCashbackProgram` |
 | [packages/rewards/src/milestones.ts](../../packages/rewards/src/milestones.ts) | `validateCreatorFeeSchedule` |
 | [packages/rewards/src/referral.ts](../../packages/rewards/src/referral.ts) | `BigInt`, `validateReferralProgram` |
-| [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
+| [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.decode`, `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
 | [packages/runner/src/history-read.ts](../../packages/runner/src/history-read.ts) | `JSON.stringify` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `parseBlocks`, `parseGapRows`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
@@ -1426,6 +1426,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/jupiter-swap.ts](../../packages/venues/src/jupiter-swap.ts) | `BigInt`, `parseQuote` |
 | [packages/venues/src/jupiter.ts](../../packages/venues/src/jupiter.ts) | `parseJupiterToken` |
 | [packages/venues/src/launchlab-launch-ix.ts](../../packages/venues/src/launchlab-launch-ix.ts) | `TextEncoder` |
+| [packages/venues/src/launchlab-platform-profile.ts](../../packages/venues/src/launchlab-platform-profile.ts) | `decodeLaunchLabPlatformConfig` |
 | [packages/venues/src/launchlab-trade-event.ts](../../packages/venues/src/launchlab-trade-event.ts) | `decodeLaunchLabTradeEvent` |
 | [packages/venues/src/meteora-dlmm-quote.ts](../../packages/venues/src/meteora-dlmm-quote.ts) | `BigInt`, `decodeDlmmFeeParameters`, `validateFees` |
 | [packages/venues/src/meteora-dlmm.ts](../../packages/venues/src/meteora-dlmm.ts) | `BigInt`, `decodeMeteoraLbPair` |
