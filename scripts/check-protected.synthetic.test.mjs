@@ -5,10 +5,12 @@ import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test, { describe } from "node:test";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths,
   parseRegister, fragmentPaths, gitHistory, main } from "./check-protected.mjs";
-import { writeSelfRow, itemFromBranch, registerFilesAt, PROTECTED_REGISTER } from "./register-self-row.mjs";
+import { writeSelfRow, itemFromBranch, memoizedRegisterGit, readGitFile, registerFilesAt, resolveSelfRow, PROTECTED_REGISTER } from "./register-self-row.mjs";
 import { indexRows, formatMergedView } from "./protected-changes-index.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
@@ -1655,4 +1657,73 @@ describe("check-protected.mjs on synthetic repositories", { concurrency: true },
     visit(source);
     assert.deepEqual(unawaited, []);
   });
+});
+
+test("self row lookups remember only answers that cannot change: never HEAD, never a failure", t => {
+  const repo = createSyntheticRepo(t);
+  const path = "docs/synthetic-register.md";
+  const write = source => {
+    mkdirSync(dirname(join(repo.root, path)), { recursive: true });
+    writeFileSync(join(repo.root, path), source);
+  };
+  const lookup = () => resolveSelfRow(repo.root, path, markdown => markdown.includes("| synthetic row |"));
+  write("before\n");
+  repo.commit("register without the row");
+  assert.equal(lookup().commit, null);
+  assert.equal(readGitFile(repo.root, "HEAD", path).toString("utf8"), "before\n");
+
+  // HEAD moves: the same calls in the same process must read the new commit.
+  write("| synthetic row |\n");
+  const added = repo.commit("add the row");
+  assert.equal(lookup().commit, added);
+  assert.equal(readGitFile(repo.root, "HEAD", path).toString("utf8"), "| synthetic row |\n");
+  write("after\n");
+  const removed = repo.commit("remove the row");
+  assert.equal(lookup().commit, null);
+
+  // A commit this repository does not have yet fails, and is read normally once it arrives.
+  const other = createSyntheticRepo(t);
+  mkdirSync(dirname(join(other.root, path)), { recursive: true });
+  writeFileSync(join(other.root, path), "from elsewhere\n");
+  const foreign = other.commit("a commit from another repository");
+  assert.throws(() => readGitFile(repo.root, foreign, path), /cannot read local register history/);
+  repo.git("fetch", "--quiet", other.root, foreign);
+  assert.equal(readGitFile(repo.root, foreign, path).toString("utf8"), "from elsewhere\n");
+  // The answers already remembered for full ids are still right.
+  assert.equal(readGitFile(repo.root, added, path).toString("utf8"), "| synthetic row |\n");
+  assert.equal(readGitFile(repo.root, removed, path).toString("utf8"), "after\n");
+});
+
+test("resolveSelfRow pins prospective parents to the resolved HEAD commit when HEAD moves between validations", t => {
+  const repo = createSyntheticRepo(t);
+  const regPath = "docs/synthetic-register.md";
+  const findingPath = "packages/demo/finding.txt";
+  const write = (rel, source) => {
+    mkdirSync(dirname(join(repo.root, rel)), { recursive: true });
+    writeFileSync(join(repo.root, rel), source);
+  };
+  write(regPath, "header\n");
+  write(findingPath, "v0\n");
+  repo.commit("base commit before row-1");
+  write(regPath, "header\n| row-1 |\n");
+  write(findingPath, "v1\n");
+  const commitA = repo.commit("commit A with row-1 and finding v1");
+
+  const git = memoizedRegisterGit();
+  const first = resolveSelfRow(repo.root, regPath, md => md.includes("| row-1 |"), git);
+  assert.equal(first.commit, commitA);
+
+  // Move HEAD from A to B while the same pass's memoizedRegisterGit is still active:
+  // B adds row-2 without changing findingPath. Worktree still has findingPath = v1.
+  write(regPath, "| row-1 |\n| row-2 |\n");
+  const commitB = repo.commit("commit B adds row-2 without changing finding");
+  assert.notEqual(commitA, commitB);
+
+  // Prospective lookup for row-2 sees cached HEAD = commitA, so parents MUST be [commitA]
+  // (never literal "HEAD"), preventing a comparison against moved HEAD (commitB).
+  const second = resolveSelfRow(repo.root, regPath, md => md.includes("| row-2 |"), git);
+  assert.equal(second.commit, null);
+  assert.deepEqual(second.parents, [commitA]);
+  // Comparing worktree findingPath ("v1\n") against second.parents[0] (commitA) sees no change.
+  assert.equal(readGitFile(repo.root, second.parents[0], findingPath, git).toString("utf8"), "v1\n");
 });
