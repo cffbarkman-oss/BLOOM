@@ -129,13 +129,25 @@ function assertAnchor(anchor: DrawingAnchor): void {
   }
 }
 
+/** Every Unicode control character: C0 (U+0000 to U+001F), DEL (U+007F) and C1 (U+0080 to U+009F). */
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/;
+
+/**
+ * Every Unicode bidirectional control: marks (U+061C, U+200E, U+200F), embeddings and overrides
+ * (U+202A to U+202E), isolates (U+2066 to U+2069). They are invisible and reorder the text around
+ * them: U+202E makes a stored "LOS" read as "SOL". Hebrew and Arabic letters carry their own
+ * direction and need none of these.
+ */
+const BIDI_CONTROL = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+
 function assertText(text: unknown): asserts text is string {
   if (typeof text !== "string" || text.trim().length === 0) {
     throw new Error("drawing text must be a nonempty string");
   }
   if (text.length > MAX_TEXT_LENGTH) throw new Error("drawing text is longer than " + MAX_TEXT_LENGTH);
-  // Control characters have no place in a chart label and would let a note disguise its content.
-  if (/[\u0000-\u001f\u007f]/.test(text)) throw new Error("drawing text must not contain control characters");
+  // Neither kind has a place in a chart label: each would let a note disguise its content.
+  if (CONTROL_CHARACTER.test(text)) throw new Error("drawing text must not contain control characters");
+  if (BIDI_CONTROL.test(text)) throw new Error("drawing text must not contain bidirectional control characters");
 }
 
 /** Validates the anchors (and text) of one drawing; returns a frozen copy of the anchors. */
@@ -236,9 +248,21 @@ export function startHistory(set: DrawingSet): DrawingHistory {
 /**
  * Applies an edit as a new undo step. Any redo steps are dropped, as in every editor. The oldest
  * undo step is dropped past `MAX_HISTORY`, so a long session stays bounded.
+ *
+ * Undo restores an earlier set with its earlier `nextId`, while the undone sets in `future` still
+ * hold the ids handed out since. Counting on from the restored value would give a new drawing the
+ * id of an undone one, and a selection or note keyed by that id would then point at the wrong
+ * drawing. So each edit counts on from the highest `nextId` in the present or the redo steps. Every
+ * edit type carries it over, because any edit drops the redo steps and with them the only record
+ * of the higher counter. The undo step keeps the present set itself, so undo returns that object.
  */
 export function editHistory(history: DrawingHistory, edit: DrawingEdit): DrawingHistory {
-  const present = applyDrawingEdit(history.present, edit);
+  let nextId = history.present.nextId;
+  for (const undone of history.future) {
+    if (undone.nextId > nextId) nextId = undone.nextId;
+  }
+  const base = nextId === history.present.nextId ? history.present : freezeSet({ ...history.present, nextId });
+  const present = applyDrawingEdit(base, edit);
   const past = [...history.past, history.present].slice(-MAX_HISTORY);
   return Object.freeze({ past: Object.freeze(past), present, future: Object.freeze([]) });
 }

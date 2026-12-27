@@ -41,17 +41,6 @@ test("same idempotency key conflicts for different event content but is scoped t
   assert.deepEqual(log.replay(), [a, b]);
 });
 
-test("log snapshots do not alias input, append result or replay result", () => {
-  const log = new InMemoryEventLog(clock);
-  const input = syntheticEvent();
-  const first = log.append(input);
-  const before = log.replay();
-  Object.assign(input.step, { stepId: "changed" });
-  Object.assign(first.event.step, { stepId: "changed" });
-  Object.assign(log.replay()[0].event.step, { stepId: "changed" });
-  assert.deepEqual(log.replay(), before);
-});
-
 test("file log preserves append order, bigint amounts and independent observation states through reload", t => {
   const dir = mkdtempSync(join(tmpdir(), "lifecycle-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

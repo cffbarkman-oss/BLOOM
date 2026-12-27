@@ -18,11 +18,11 @@ export interface SentimentSummaryLike {
 }
 
 export interface SentimentAlertOptions {
-  /** Minimum negativity, as a positive number. Default 0.5. */
+  /** Minimum negativity, 0..1. Default 0.5. */
   minScoreDrop?: number;
   /** Minimum author-diversity confidence, 0..1. Default 0.5. */
   minConfidence?: number;
-  /** Minimum posts before an alert is allowed. Default 5. */
+  /** Minimum posts before an alert, a nonnegative integer. Default 5. */
   minPosts?: number;
   /** Trusted display preference; does not affect sentiment evaluation. */
   locale?: Locale;
@@ -38,6 +38,15 @@ export interface SentimentAlert {
   message: string;
 }
 
+// NaN compares false with everything, so an unchecked NaN would pass every gate in sentimentAlert below.
+function requireFraction(name: string, value: number): void {
+  if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError(name + " must be a finite number within 0..1");
+}
+
+function requireCount(name: string, value: number): void {
+  if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(name + " must be a nonnegative integer");
+}
+
 export function sentimentAlert(
   mint: string,
   summary: SentimentSummaryLike,
@@ -46,8 +55,12 @@ export function sentimentAlert(
   const minScoreDrop = options.minScoreDrop ?? 0.5;
   const minConfidence = options.minConfidence ?? 0.5;
   const minPosts = options.minPosts ?? 5;
+  requireFraction("minScoreDrop", minScoreDrop);
+  requireFraction("minConfidence", minConfidence);
+  requireCount("minPosts", minPosts);
   if (!Number.isFinite(summary.score) || summary.score < -1 || summary.score > 1) throw new Error("sentiment score must be within -1..1");
   if (!Number.isFinite(summary.confidence) || summary.confidence < 0 || summary.confidence > 1) throw new Error("confidence must be within 0..1");
+  requireCount("posts", summary.posts);
   if (summary.score > -minScoreDrop) return null;
   if (summary.confidence < minConfidence) return null;
   if (summary.posts < minPosts) return null;
