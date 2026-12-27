@@ -26,7 +26,7 @@
 import type { Severity } from "./page.js";
 
 /** The RS section 2 flag ids, in spec table order. */
-export const RISK_SLOT_IDS = [
+export const RISK_SLOT_IDS: readonly RiskSlotId[] = Object.freeze([
   "mint-authority",
   "freeze-authority",
   "close-authority",
@@ -44,9 +44,19 @@ export const RISK_SLOT_IDS = [
   "developer-history",
   "address-listing",
   "source-match",
-] as const;
+] as const);
 
-export type RiskSlotId = (typeof RISK_SLOT_IDS)[number];
+/** Reviewed locker programs and the only display names Bark uses for them (as in packages/venues/src/lp-protection.ts). */
+export const RISK_SLOT_LP_LOCKERS: readonly { readonly programId: string; readonly name: string }[] = Object.freeze([
+  Object.freeze({ programId: "LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE", name: "Raydium LP-Lock" }),
+  Object.freeze({ programId: "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m", name: "Streamflow" }),
+]);
+
+export type RiskSlotId =
+  | "mint-authority" | "freeze-authority" | "close-authority" | "balance-authority" | "metadata-authority"
+  | "transfer-fee" | "transfer-fee-authority" | "transfer-hook" | "transfer-hook-authority" | "pause-authority"
+  | "transfer-blocked" | "lp-lock" | "honeypot" | "holder-concentration" | "developer-history" | "address-listing"
+  | "source-match";
 
 /** Short labels taken from the RS section 2 "Flag" column. */
 const SLOT_LABEL: Readonly<Record<RiskSlotId, string>> = {
@@ -99,7 +109,7 @@ export type RiskSlotReason = RiskSlotUnknownReason | RiskSlotUnavailableReason;
  * The exact display text for each fixed reason (RS 1.2).
  * Three reasons carry a detail and are rendered by `reasonText`.
  */
-export const RISK_SLOT_REASON_TEXT: Readonly<Record<Exclude<RiskSlotReason, "simulation-test-failure" | "lock-expired">, string>> = {
+export const RISK_SLOT_REASON_TEXT: Readonly<Record<Exclude<RiskSlotReason, "simulation-test-failure" | "lock-expired">, string>> = Object.freeze({
   "field-missing": "Not known: the source did not report this.",
   "no-provider-record": "Not known: the source has no analysis for this token.",
   "ambiguous": "Not known: the source's answer does not say either way.",
@@ -112,7 +122,7 @@ export const RISK_SLOT_REASON_TEXT: Readonly<Record<Exclude<RiskSlotReason, "sim
   "venue-program-changed": "unavailable: venue program changed",
   // Wording from RS L-6: only a curve lacks an LP token.
   "no-lp-token": "No LP token exists before graduation.",
-};
+});
 
 /** A check that ran and answered: present or absent. */
 export interface RiskSlotObservedInput {
@@ -121,8 +131,12 @@ export interface RiskSlotObservedInput {
   readonly present: boolean;
   /** Required when present, refused when absent. */
   readonly severity?: Severity;
-  /** One factual sentence with its scope, never a safety verdict. */
-  readonly sentence: string;
+  /** Optional caller note. It is checked for contradictions but never displayed: the row text is generated. */
+  readonly sentence?: string;
+  /** Slot of an on-chain read (RS S-10). */
+  readonly slot?: number;
+  /** Commitment of an on-chain read (RS S-10). */
+  readonly commitment?: "confirmed" | "finalized";
   readonly source: string;
   /** Unix seconds of the observation. */
   readonly observedAt: number;
@@ -179,8 +193,10 @@ export interface LpLockerPart {
   readonly locker: string;
   /** The locker's program id. */
   readonly lockerProgram: string;
-  /** Unix seconds; null when the unlock time is not known. */
+  /** Unix seconds; null when the unlock time is not known or the lock is permanent. */
   readonly unlocksAt: number | null;
+  /** True when the lock never unlocks. A null unlock time without it is not known. */
+  readonly permanent?: boolean;
   /** Whether the lock can be cancelled (M1); null when not known. */
   readonly cancellable: boolean | null;
   readonly feeRights: string | null;
@@ -206,7 +222,8 @@ export interface RiskSlotLpInput {
   readonly otherPoolsNotChecked: number;
 }
 
-export type RiskSlotInput = RiskSlotObservedInput | RiskSlotUnknownInput | RiskSlotUnavailableInput | RiskSlotLpInput;
+export type RiskSlotInput =
+  | RiskSlotObservedInput | RiskSlotUnknownInput | RiskSlotUnavailableInput | RiskSlotLpInput | RiskSlotSellInput;
 
 export interface RiskSlotsInput {
   /** Unix seconds of "now", used only to expire locks (RS L-8). */
@@ -228,6 +245,23 @@ export interface LpLockPartRow {
   readonly feeRights: string | null;
   /** A locker part whose unlock time has passed (RS L-8). */
   readonly expired: boolean;
+  /** True when the lock never unlocks. */
+  readonly permanent: boolean;
+  /** Whether this locker part counts as observed protection (reviewed locker, known unlock, known cancellability, live). */
+  readonly qualified: boolean;
+}
+
+/** A sell simulation result for the honeypot slot. Provider verdicts are not accepted here. */
+export interface RiskSlotSellInput {
+  readonly state: "sell-simulation";
+  readonly outcome: "reverted" | "ran" | "failed";
+  /** Whether the revert was attributed to a transfer restriction. */
+  readonly attributed?: boolean;
+  readonly source: string;
+  readonly observedAt: number;
+  readonly slot?: number;
+  readonly commitment?: "confirmed" | "finalized";
+  readonly detail?: string;
 }
 
 export interface LpLockDetail {
@@ -381,7 +415,8 @@ function unavailableRow(id: RiskSlotId, reason: Exclude<RiskSlotUnavailableReaso
 
 function observedRow(id: RiskSlotId, record: Record<string, unknown>, now: number): RiskSlotRow {
   if (id === "lp-lock") fail(id, "an LP lock comes only from an LP read (RS L-3)");
-  const sentence = requireWording(record, "sentence", id);
+  if (id === "honeypot") fail(id, "the honeypot slot comes only from a sell simulation");
+  const sentence = record.sentence === undefined ? null : requireWording(record, "sentence", id);
   const source = requireText(record, "source", id);
   const observedAt = requireObservedAt(record, id, now);
   const evidence = record.evidence === undefined ? null : requireText(record, "evidence", id);
@@ -400,10 +435,75 @@ function observedRow(id: RiskSlotId, record: Record<string, unknown>, now: numbe
   } else {
     return fail(id, "present must be true or false");
   }
+  // RS S-2, S-3: the displayed wording is generated from the validated finding, never taken from the caller.
+  if (sentence !== null) {
+    const claimsAbsent = /revoked|absent|not present|renounced|disabled|none/iu.test(sentence);
+    const claimsPresent = /\bpresent\b|\bset\b|\benabled\b|\bheld by\b/iu.test(sentence);
+    if (finding === "present" && claimsAbsent) fail(id, "sentence contradicts a present finding");
+    if (finding === "absent" && claimsPresent) fail(id, "sentence contradicts an absent finding");
+  }
+  const scope = readScope(record, id, source);
+  const label = SLOT_LABEL[id];
+  const generated = finding === "present" ? label + " present" : ABSENT_TEXT[id] ?? label + " not found";
   return {
-    id, label: SLOT_LABEL[id], state: "observed", finding, severity, reason: null,
-    text: sentence, source, observedAt, evidence, values: [], lp: null, changeableBy: null,
+    id, label, state: "observed", finding, severity, reason: null,
+    text: generated + ". " + scope, source, observedAt, evidence, values: [], lp: null, changeableBy: null,
   };
+}
+
+const ABSENT_TEXT: Readonly<Partial<Record<RiskSlotId, string>>> = Object.freeze({
+  "mint-authority": "Mint authority revoked",
+  "freeze-authority": "Freeze authority revoked",
+  "close-authority": "Mint close authority revoked",
+  "balance-authority": "No permanent delegate",
+  "metadata-authority": "Metadata authority revoked",
+  "transfer-fee": "0 bps now",
+  "transfer-fee-authority": "Transfer fee authority revoked",
+  "transfer-hook": "no hook program now",
+  "transfer-hook-authority": "Transfer hook authority revoked",
+  "pause-authority": "Pause authority revoked",
+  "transfer-blocked": "not paused now",
+});
+
+const ON_CHAIN_SOURCE = /mint|account|chain|rpc|read|slot|bark/iu;
+
+/** RS S-10: an on-chain observation names its slot and commitment. */
+function readScope(record: Record<string, unknown>, id: string, source: string): string {
+  const onChain = ON_CHAIN_SOURCE.test(source) || record.slot !== undefined || record.commitment !== undefined;
+  if (!onChain) return "Scope: " + source + ", observed " + isoTime(record.observedAt as number) + ".";
+  const slot = record.slot;
+  if (typeof slot !== "number" || !Number.isSafeInteger(slot) || slot < 0) fail(id, "an on-chain observation needs its slot");
+  const commitment = record.commitment;
+  if (commitment !== "confirmed" && commitment !== "finalized") fail(id, "an on-chain observation needs commitment confirmed or finalized");
+  return "Scope: " + source + " at slot " + String(slot) + " (" + commitment + ", " + isoTime(record.observedAt as number) + ").";
+}
+
+function sellRow(id: RiskSlotId, record: Record<string, unknown>, now: number): RiskSlotRow {
+  if (id !== "honeypot") fail(id, "a sell simulation belongs to the honeypot slot");
+  const source = requireText(record, "source", id);
+  if (/goplus|provider/iu.test(source)) fail(id, "a provider verdict is not a sell simulation");
+  const observedAt = requireObservedAt(record, id, now);
+  const scope = readScope(record, id, source);
+  const base = { id, label: SLOT_LABEL[id], reason: null, source, observedAt, evidence: null, values: [], lp: null, changeableBy: null } as const;
+  if (record.outcome === "reverted") {
+    if (record.attributed !== undefined && typeof record.attributed !== "boolean") fail(id, "attributed must be a boolean");
+    const text = record.attributed === true
+      ? "A sell of this size reverted in simulation"
+      : "The sell simulation reverted for an unattributed reason";
+    return { ...base, state: "observed", finding: "present", severity: "high", text: text + ". " + scope };
+  }
+  refuseField(record, "attributed", id, "is only for a reverted sell");
+  if (record.outcome === "ran") {
+    // Unrated: a sell that ran is not an observed absence of transfer restrictions.
+    return { ...base, state: "unknown", reason: "ambiguous", finding: null, severity: null,
+      text: "Not known: the sell ran in simulation; proceeds were not checked. " + scope };
+  }
+  if (record.outcome === "failed") {
+    const detail = record.detail === undefined ? "no reason given" : requireWording(record, "detail", id);
+    return { ...base, state: "unknown", reason: "simulation-test-failure", finding: null, severity: null,
+      text: "Not known: the sell could not be simulated (" + detail + ")." };
+  }
+  return fail(id, "outcome must be reverted, ran or failed");
 }
 
 function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
@@ -489,16 +589,24 @@ function lpPart(raw: unknown, id: string, now: number): LpLockPartRow {
     for (const field of ["locker", "lockerProgram", "unlocksAt", "cancellable"]) {
       refuseField(raw, field, id, "is refused on a burned part");
     }
-    return { kind: "burned", amount, share: "", locker: null, lockerProgram: null, unlocksAt: null, cancellable: null, feeRights, expired: false };
+    return { kind: "burned", amount, share: "", locker: null, lockerProgram: null, unlocksAt: null, cancellable: null, feeRights, expired: false, permanent: false, qualified: true };
   }
   if (raw.kind === "locker") {
-    const locker = requireText(raw, "locker", id);
+    const claimed = requireText(raw, "locker", id);
     const lockerProgram = requireText(raw, "lockerProgram", id);
+    const reviewed = RISK_SLOT_LP_LOCKERS.find((entry) => entry.programId === lockerProgram);
+    // The display name comes from the reviewed mapping; a claimed name that differs is refused.
+    if (reviewed !== undefined && claimed !== reviewed.name) fail(id, "locker name does not match the reviewed locker program");
+    const locker = reviewed === undefined ? "an unreviewed locker program" : reviewed.name;
+    if (raw.permanent !== undefined && typeof raw.permanent !== "boolean") fail(id, "permanent must be a boolean");
+    const permanent = raw.permanent === true;
+    if (permanent && raw.unlocksAt !== null) fail(id, "a permanent lock has no unlock time");
     const unlocksAt = raw.unlocksAt === null ? null : requireSeconds(raw.unlocksAt, "unlocksAt", id);
     if (raw.cancellable !== null && typeof raw.cancellable !== "boolean") fail(id, "cancellable must be a boolean or null");
     const cancellable = raw.cancellable as boolean | null;
-    const expired = unlocksAt !== null && unlocksAt <= now;
-    return { kind: "locker", amount, share: "", locker, lockerProgram, unlocksAt, cancellable, feeRights, expired };
+    const expired = !permanent && unlocksAt !== null && unlocksAt <= now;
+    const qualified = reviewed !== undefined && (permanent || unlocksAt !== null) && cancellable !== null && !expired;
+    return { kind: "locker", amount, share: "", locker, lockerProgram, unlocksAt, cancellable, feeRights, expired, permanent, qualified };
   }
   return fail(id, "an LP part kind must be burned or locker");
 }
@@ -541,8 +649,9 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   const sum = read.reduce((acc, part) => acc + part.amount, 0n);
   if (sum > total) fail(id, "parts add up to more than total");
   const parts = read.map((part) => ({ ...part, share: shareDown(part.amount, total) }));
-  const live = parts.filter((part) => !part.expired);
+  const live = parts.filter((part) => part.qualified);
   const lapsed = parts.filter((part) => part.expired);
+  const unqualified = parts.filter((part) => !part.qualified && !part.expired);
   const notKnownAmount = total - live.reduce((acc, part) => acc + part.amount, 0n);
   const lp: LpLockDetail = { pool, poolType, source, observedAt, total, parts, notKnownAmount, otherPoolsNotChecked: others };
   const lapsedNote = lapsed.map((part) => "lock expired at " + isoTime(part.unlocksAt as number)).join("; ");
@@ -553,6 +662,11 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
     return { ...base, state: "unknown", reason, text: RISK_SLOT_REASON_TEXT[reason] + othersNote, source, observedAt, lp };
   }
   refuseField(record, "unknownReason", id, "is refused when parts were observed");
+
+  if (live.length === 0 && lapsed.length === 0 && unqualified.length > 0) {
+    // Locks without qualified evidence (unreviewed locker, unknown unlock time or cancellability) protect nothing observed.
+    return { ...base, state: "unknown", reason: "field-missing", text: RISK_SLOT_REASON_TEXT["field-missing"] + othersNote, source, observedAt, lp };
+  }
 
   if (live.length === 0) {
     // RS L-8: every observed lock expired, so the state is unknown.
@@ -565,7 +679,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   const stated = live.map((part) => part.kind === "burned"
     ? part.share + " " + unit + " burned"
     : part.share + " " + unit + " held by " + (part.locker as string) + ", "
-      + (part.unlocksAt === null ? "unlock time not known" : "unlocks " + isoTime(part.unlocksAt)));
+      + (part.permanent ? "permanent lock" : "unlocks " + isoTime(part.unlocksAt as number)));
   if (notKnownAmount > 0n) stated.push(shareUp(notKnownAmount, total) + " not known");
   if (lapsed.length > 0) stated.push(lapsedNote);
   return { ...base, state: "observed", reason: null, text: stated.join("; ") + "." + othersNote, source, observedAt, lp };
@@ -583,8 +697,15 @@ function slotRow(id: RiskSlotId, raw: unknown, now: number): RiskSlotRow {
     case "unknown": return unknownRow(id, raw, now);
     case "unavailable": return unavailableInputRow(id, raw);
     case "lp": return lpRow(id, raw, now);
-    default: return fail(id, "state must be observed, unknown, unavailable or lp");
+    case "sell-simulation": return sellRow(id, raw, now);
+    default: return fail(id, "state must be observed, unknown, unavailable, lp or sell-simulation");
   }
+}
+
+/** Inserts the S-17 pairing before the scope sentence, so the scope stays last. */
+function pairText(text: string, pairing: string): string {
+  const at = text.indexOf(". Scope: ");
+  return at === -1 ? text + pairing : text.slice(0, at) + pairing + text.slice(at);
 }
 
 /** RS S-17: an absent setting names its live authority. */
@@ -594,9 +715,9 @@ function withAuthority(row: RiskSlotRow, built: readonly RiskSlotRow[]): RiskSlo
   const authority = built.find((other) => other.id === pair.id) as RiskSlotRow;
   if (authority.finding === "absent") return row;
   if (authority.finding === "present") {
-    return { ...row, text: row.text + "; the " + pair.name + " can change it", changeableBy: { id: pair.id, authority: "present" } };
+    return { ...row, text: pairText(row.text, "; the " + pair.name + " can change it"), changeableBy: { id: pair.id, authority: "present" } };
   }
-  return { ...row, text: row.text + "; " + pair.name + " not known", changeableBy: { id: pair.id, authority: "not-known" } };
+  return { ...row, text: pairText(row.text, "; " + pair.name + " not known"), changeableBy: { id: pair.id, authority: "not-known" } };
 }
 
 /**

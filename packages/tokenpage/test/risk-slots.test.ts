@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import {
   RISK_SLOT_IDS, RISK_SLOT_REASON_TEXT, buildRiskSlots,
   type LpLockPart, type RiskSlotId, type RiskSlotInput, type RiskSlotLpInput, type RiskSlotRow, type RiskSlots,
@@ -8,6 +8,7 @@ import {
 
 const NOW = 1_800_000_000;
 const AT = 1_799_999_000;
+const SCOPE9 = ". Scope: mint-account at slot 9 (finalized, " + new Date(AT * 1000).toISOString().replace(".000Z", "Z") + ").";
 const DAY = 86_400;
 
 function build(slots: Partial<Record<RiskSlotId, RiskSlotInput>>, now = NOW): RiskSlots {
@@ -34,13 +35,15 @@ function refused(slots: unknown, pattern: RegExp): void {
 }
 
 function absent(sentence: string): RiskSlotInput {
-  return { state: "observed", present: false, sentence, source: "mint-account", observedAt: AT };
+  return { state: "observed", present: false, sentence, source: "mint-account", observedAt: AT, slot: 9, commitment: "finalized" };
 }
 
 function lp(fields: Partial<RiskSlotLpInput>): RiskSlotLpInput {
   return { state: "lp", poolType: "lp-token", pool: "pool-A", source: "pool-read", observedAt: AT, total: 1_000n, parts: [], otherPoolsNotChecked: 0, ...fields };
 }
 
+const STREAMFLOW = "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m";
+const RAYDIUM = "LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE";
 const BURN_400: LpLockPart = { kind: "burned", amount: 400n, feeRights: null };
 
 /** Section 2 flag ids, read from the spec itself. */
@@ -100,7 +103,9 @@ test("every slot observed still leaves coverage partial", () => {
   const all: Partial<Record<RiskSlotId, RiskSlotInput>> = {};
   for (const id of RISK_SLOT_IDS) {
     if (id === "source-match" || id === "lp-lock") continue;
-    all[id] = absent("not observed for " + id);
+    all[id] = id === "honeypot"
+      ? { state: "sell-simulation", outcome: "reverted", source: "sell-sim", observedAt: AT, slot: 9, commitment: "finalized" }
+      : absent("not observed for " + id);
   }
   all["lp-lock"] = lp({ parts: [{ kind: "burned", amount: 1_000n, feeRights: null }] });
   const slots = build(all);
@@ -125,12 +130,12 @@ test("one unknown slot keeps coverage from complete", () => {
 
 test("observed rows carry the supplied fact", () => {
   const slots = build({
-    "freeze-authority": { state: "observed", present: true, severity: "medium", sentence: "freeze authority present at slot 9", source: "mint-account", observedAt: AT, evidence: "E2" },
+    "freeze-authority": { state: "observed", present: true, severity: "medium", sentence: "freeze authority present at slot 9", source: "mint-account", observedAt: AT, evidence: "E2", slot: 9, commitment: "finalized" },
     "mint-authority": absent("mint authority revoked at slot 9"),
   });
   assert.deepEqual(row(slots, "freeze-authority"), {
     id: "freeze-authority", label: "Freeze authority", state: "observed", finding: "present", severity: "medium", reason: null,
-    text: "freeze authority present at slot 9", source: "mint-account", observedAt: AT, evidence: "E2",
+    text: "Freeze authority present. Scope: mint-account at slot 9 (finalized, " + new Date(AT * 1000).toISOString().replace(".000Z", "Z") + ").", source: "mint-account", observedAt: AT, evidence: "E2",
     values: [], lp: null, changeableBy: null,
   });
   const revoked = row(slots, "mint-authority");
@@ -142,7 +147,7 @@ test("observed rows carry the supplied fact", () => {
 
 test("highest is the most severe finding, ties by spec order", () => {
   const present = (severity: "low" | "medium" | "high"): RiskSlotInput =>
-    ({ state: "observed", present: true, severity, sentence: severity + " finding", source: "read", observedAt: AT });
+    ({ state: "observed", present: true, severity, sentence: severity + " finding", source: "read", observedAt: AT, slot: 9, commitment: "finalized" });
   const slots = build({
     "address-listing": present("high"),
     "transfer-hook": present("high"),
@@ -296,19 +301,18 @@ test("an LP burn names its share; the rest is not known", () => {
 
 test("a named locker shows unlock time; the rest stays not known", () => {
   const hold: LpLockPart = {
-    kind: "locker", amount: 333n, locker: "Streamflow", lockerProgram: "locker-program-id",
+    kind: "locker", amount: 333n, locker: "Streamflow", lockerProgram: STREAMFLOW,
     unlocksAt: NOW + 30 * DAY, cancellable: false, feeRights: "creator",
   };
-  const open: LpLockPart = { ...hold, amount: 1n, locker: "Raydium", unlocksAt: null, cancellable: null, feeRights: null };
+  const open: LpLockPart = { ...hold, amount: 1n, locker: "Raydium LP-Lock", lockerProgram: RAYDIUM, unlocksAt: null, cancellable: null, feeRights: null };
   const item = row(build({ "lp-lock": lp({ parts: [BURN_400, hold, open], otherPoolsNotChecked: 2 }) }), "lp-lock");
   assert.equal(item.text, "40% of LP tokens burned; 33.3% of LP tokens held by Streamflow, unlocks 2027-02-14T08:00:00Z;"
-    + " 0.1% of LP tokens held by Raydium,"
-    + " unlock time not known; 26.6% not known. 2 other pools not checked.");
+    + " 26.7% not known. 2 other pools not checked.");
   assert.deepEqual(item.lp?.parts[1], {
-    kind: "locker", amount: 333n, share: "33.3%", locker: "Streamflow", lockerProgram: "locker-program-id",
-    unlocksAt: NOW + 30 * DAY, cancellable: false, feeRights: "creator", expired: false,
+    kind: "locker", amount: 333n, share: "33.3%", locker: "Streamflow", lockerProgram: STREAMFLOW,
+    unlocksAt: NOW + 30 * DAY, cancellable: false, feeRights: "creator", expired: false, permanent: false, qualified: true,
   });
-  assert.equal(item.lp?.notKnownAmount, 266n);
+  assert.equal(item.lp?.notKnownAmount, 267n);
 });
 
 test("concentrated pools use position liquidity wording", () => {
@@ -330,7 +334,7 @@ test("nothing observed on a pool is unknown with its reason", () => {
 
 test("an expired lock returns the share to not known", () => {
   const lapsed: LpLockPart = {
-    kind: "locker", amount: 500n, locker: "Streamflow", lockerProgram: "locker-program-id",
+    kind: "locker", amount: 500n, locker: "Streamflow", lockerProgram: STREAMFLOW,
     unlocksAt: NOW - DAY, cancellable: true, feeRights: null,
   };
   const partial = row(build({ "lp-lock": lp({ parts: [BURN_400, lapsed] }) }), "lp-lock");
@@ -389,7 +393,8 @@ test("LP text never reads unlocked over a sweep of reads", () => {
           if (held > 0n) parts.push({ kind: "locker", amount: held, locker: "L", lockerProgram: "P", unlocksAt, cancellable: null, feeRights: null });
           const input = lp({ total, parts, ...(parts.length === 0 ? { unknownReason: "field-missing" as const } : {}) });
           const item = row(build({ "lp-lock": input }), "lp-lock");
-          const live = burned + (unlocksAt > NOW ? held : 0n);
+          // Sweep locks have unknown cancellability, so they never count as observed protection.
+          const live = burned;
           for (const word of banned) assert.ok(!item.text.toLowerCase().includes(word), item.text);
           assert.equal(item.lp?.notKnownAmount, total - live);
           assert.equal(item.state, live > 0n ? "observed" : "unknown");
@@ -404,27 +409,84 @@ test("LP text never reads unlocked over a sweep of reads", () => {
 
 test("an absent setting names an authority that can change it", () => {
   const fee = absent("0 bps now");
-  const present = (sentence: string): RiskSlotInput => ({ state: "observed", present: true, severity: "medium", sentence, source: "mint-account", observedAt: AT });
+  const present = (sentence: string): RiskSlotInput => ({ state: "observed", present: true, severity: "medium", sentence, source: "mint-account", observedAt: AT, slot: 9, commitment: "finalized" });
 
   const live = build({ "transfer-fee": fee, "transfer-fee-authority": present("fee authority present") });
-  assert.equal(row(live, "transfer-fee").text, "0 bps now; the fee authority can change it");
+  assert.equal(row(live, "transfer-fee").text, "0 bps now; the fee authority can change it" + SCOPE9);
   assert.deepEqual(row(live, "transfer-fee").changeableBy, { id: "transfer-fee-authority", authority: "present" });
 
   const missing = build({ "transfer-hook": absent("no hook program now") });
-  assert.equal(row(missing, "transfer-hook").text, "no hook program now; hook authority not known");
+  assert.equal(row(missing, "transfer-hook").text, "no hook program now; hook authority not known" + SCOPE9);
   assert.deepEqual(row(missing, "transfer-hook").changeableBy, { id: "transfer-hook-authority", authority: "not-known" });
 
   const unknownPause = build({
     "transfer-blocked": absent("not paused now"),
     "pause-authority": { state: "unknown", reason: "field-missing", source: "mint-account", observedAt: AT },
   });
-  assert.equal(row(unknownPause, "transfer-blocked").text, "not paused now; pause authority not known");
+  assert.equal(row(unknownPause, "transfer-blocked").text, "not paused now; pause authority not known" + SCOPE9);
 
   const revoked = build({ "transfer-fee": fee, "transfer-fee-authority": absent("fee authority revoked") });
-  assert.equal(row(revoked, "transfer-fee").text, "0 bps now");
+  assert.equal(row(revoked, "transfer-fee").text, "0 bps now" + SCOPE9);
   assert.equal(row(revoked, "transfer-fee").changeableBy, null);
 
   const charged = build({ "transfer-fee": present("transfer fee 300 bps") });
   assert.equal(row(charged, "transfer-fee").changeableBy, null);
   assert.equal(row(charged, "mint-authority").changeableBy, null);
+});
+
+const SCOPED = { slot: 9, commitment: "finalized" as const };
+
+test("review #427 B1: locker display names come from the reviewed program mapping", () => {
+  const bad: LpLockPart = { kind: "locker", amount: 500n, locker: "Streamflow. Rest unlocked and safe", lockerProgram: STREAMFLOW, unlocksAt: NOW + DAY, cancellable: false, feeRights: null };
+  refused({ "lp-lock": lp({ parts: [bad] }) }, /locker name does not match/u);
+  const ok: LpLockPart = { ...bad, locker: "Streamflow" };
+  const item = row(build({ "lp-lock": lp({ parts: [ok] }) }), "lp-lock");
+  assert.match(item.text, /held by Streamflow/u);
+  assert.doesNotMatch(item.text, /unlocked|safe/iu);
+});
+
+test("review #427 B2: unqualified locks stay in the not-known remainder", () => {
+  const base = { kind: "locker" as const, amount: 1_000n, locker: "Streamflow", lockerProgram: STREAMFLOW, unlocksAt: NOW + DAY, cancellable: false, feeRights: null };
+  const cases: LpLockPart[] = [
+    { ...base, locker: "Unknown locker", lockerProgram: "UnreviewedProgram111" },
+    { ...base, unlocksAt: null },
+    { ...base, cancellable: null },
+  ];
+  for (const part of cases) {
+    const item = row(build({ "lp-lock": lp({ parts: [part] }) }), "lp-lock");
+    assert.equal(item.state, "unknown");
+    assert.equal(item.lp?.notKnownAmount, 1_000n);
+    const concentrated = row(build({ "lp-lock": lp({ poolType: "concentrated", parts: [part] }) }), "lp-lock");
+    assert.equal(concentrated.state, "unknown");
+  }
+  const permanent = row(build({ "lp-lock": lp({ parts: [{ ...base, unlocksAt: null, permanent: true }] }) }), "lp-lock");
+  assert.equal(permanent.state, "observed");
+  assert.match(permanent.text, /permanent lock/u);
+  assert.equal(permanent.lp?.notKnownAmount, 0n);
+});
+
+test("review #427 B3: sell simulations keep high severity and never read as absence", () => {
+  const reverted = row(build({ honeypot: { state: "sell-simulation", outcome: "reverted", source: "sell-sim", observedAt: AT, ...SCOPED } }), "honeypot");
+  assert.equal(reverted.finding, "present");
+  assert.equal(reverted.severity, "high");
+  assert.match(reverted.text, /unattributed/u);
+  refused({ honeypot: { state: "observed", present: true, severity: "low", sentence: "sell reverted", source: "sell-sim", observedAt: AT, ...SCOPED } }, /only from a sell simulation/u);
+  refused({ honeypot: { state: "observed", present: false, sentence: "no restrictions", source: "GoPlus", observedAt: AT } }, /only from a sell simulation/u);
+  refused({ honeypot: { state: "sell-simulation", outcome: "ran", source: "GoPlus provider", observedAt: AT } }, /provider verdict/u);
+  const ran = row(build({ honeypot: { state: "sell-simulation", outcome: "ran", source: "sell-sim", observedAt: AT, ...SCOPED } }), "honeypot");
+  assert.equal(ran.state, "unknown");
+  assert.equal(ran.finding, null);
+});
+
+test("review #427 B4: observed wording is generated, contradictions and unscoped on-chain reads are refused", () => {
+  const absentNoRisk = row(build({ "mint-authority": { state: "observed", present: false, sentence: "no risk", source: "mint-account", observedAt: AT, ...SCOPED } }), "mint-authority");
+  assert.equal(absentNoRisk.text, "Mint authority revoked" + SCOPE9);
+  refused({ "mint-authority": { state: "observed", present: true, severity: "high", sentence: "Mint authority revoked", source: "mint-account", observedAt: AT, ...SCOPED } }, /contradicts a present finding/u);
+  refused({ "mint-authority": { state: "observed", present: false, sentence: "revoked", source: "mint-account", observedAt: AT } }, /needs its slot/u);
+  refused({ "mint-authority": { state: "observed", present: false, sentence: "revoked", source: "mint-account", observedAt: AT, slot: 9 } }, /needs commitment/u);
+});
+
+test("review #427: exported slot ids and reason text are frozen", () => {
+  assert.ok(Object.isFrozen(RISK_SLOT_IDS));
+  assert.ok(Object.isFrozen(RISK_SLOT_REASON_TEXT));
 });
