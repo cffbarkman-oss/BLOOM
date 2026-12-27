@@ -37,10 +37,13 @@ function noteSlot(slot) {
   if (Number.isSafeInteger(slot)) { firstSlot = Math.min(firstSlot ?? slot, slot); lastSlot = Math.max(lastSlot ?? slot, slot); }
 }
 
-async function post(method, params, signal) {
+async function post(method, params, signal, { strict = false } = {}) {
   const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal });
+  if (strict && !response.ok) throw new Error("HTTP " + response.status);
   const body = await response.json();
+  if (body === null || typeof body !== "object") throw new Error("invalid JSON-RPC response");
   if (body.error !== undefined) throw new Error(body.error.message);
+  if (strict && (body.jsonrpc !== "2.0" || body.id !== 1)) throw new Error("invalid JSON-RPC envelope");
   return body.result;
 }
 
@@ -61,9 +64,9 @@ let batching = true;
 /** One read of many mints at one slot, or null when the answer cannot be matched to the mints one to one. */
 async function readBatch(mints) {
   try {
-    const result = await post("getMultipleAccounts", [mints, { encoding: "base64", commitment: COMMITMENT }], AbortSignal.timeout(BATCH_TIMEOUT_MS));
+    const result = await post("getMultipleAccounts", [mints, { encoding: "base64", commitment: COMMITMENT }], AbortSignal.timeout(BATCH_TIMEOUT_MS), { strict: true });
     const slot = result?.context?.slot;
-    if (!Number.isSafeInteger(slot) || result.value?.length !== mints.length) return null;
+    if (!Number.isSafeInteger(slot) || slot < 0 || !Array.isArray(result?.value) || result.value.length !== mints.length) return null;
     return { slot, accounts: result.value };
   } catch (error) {
     // A server that hangs on batches is not asked for another one.
@@ -72,11 +75,17 @@ async function readBatch(mints) {
   }
 }
 
+const CANONICAL_BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
 /** The mint bytes of one batch entry, or null when the mint needs its own read (absent, malformed or short). */
 function batchedMint(account) {
   const data = account?.data;
   if (!Array.isArray(data) || typeof data[0] !== "string" || data[1] !== "base64") return null;
-  const bytes = Buffer.from(data[0], "base64");
+  const payload = data[0];
+  if (payload.length === 0 || !CANONICAL_BASE64.test(payload)) return null;
+  const bytes = Buffer.from(payload, "base64");
+  if (bytes.toString("base64") !== payload) return null;
+  if (account.space !== undefined && (!Number.isSafeInteger(account.space) || account.space !== bytes.length)) return null;
   return bytes.length >= 82 ? bytes : null;
 }
 

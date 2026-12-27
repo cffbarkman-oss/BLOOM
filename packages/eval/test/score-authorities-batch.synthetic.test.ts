@@ -56,6 +56,12 @@ globalThis.fetch = async (url, options) => {
     case "long": return answer({ result: { context: { slot }, value: [...value, null] } });
     case "noSlot": return answer({ result: { value } });
     case "notAList": return answer({ result: { context: { slot }, value: {} } });
+    case "arrayLike": return answer({ result: { context: { slot }, value: Object.assign({ length: value.length }, value) } });
+    case "negativeSlot": return answer({ result: { context: { slot: -1 }, value } });
+    case "wrongRpcId": return Response.json({ jsonrpc: "2.0", id: id + 1, result: { context: { slot }, value } });
+    case "httpErrorWithResult": return Response.json({ jsonrpc: "2.0", id, result: { context: { slot }, value } }, { status: 500 });
+    case "corruptedBase64": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, data: [v.data[0].slice(0, 1) + "!" + v.data[0].slice(2), "base64"] } : v) } });
+    case "spaceMismatch": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, space: 999 } : v) } });
     case "firstFails": if (batches === 1) return answer({ error: { code: -32602, message: "Invalid param" } });
     case "ok": return answer({ result: { context: { slot }, value } });
     case "allNull": return answer({ result: { context: { slot }, value: value.map(() => null) } });
@@ -194,7 +200,7 @@ test("batched reads print what one read per mint prints, and re-read every uncle
 });
 
 test("a failed or odd batch answer leaves every mint to its own read", () => {
-  const modes = ["rateLimited", "htmlError", "dropped", "halfBody", "nullResult", "short", "long", "noSlot", "notAList", "allNull", "wrongEncoding", "otherEncoding"];
+  const modes = ["rateLimited", "htmlError", "dropped", "halfBody", "nullResult", "short", "long", "noSlot", "notAList", "arrayLike", "negativeSlot", "wrongRpcId", "httpErrorWithResult", "corruptedBase64", "spaceMismatch", "allNull", "wrongEncoding", "otherEncoding"];
   for (const [index, mode] of modes.entries()) {
     const world = makeWorld(100 + index, 120, mode);
     const { picked, batches, singles, slots } = check(world);

@@ -19,12 +19,25 @@ export function registerGit(root, args, input, statuses = [0]) {
   return command.stdout;
 }
 
+// Answers about full object ids never change within a repository: the same commit always has the
+// same tree, parents and ancestors. Each is asked once per process. A name that can move ("HEAD")
+// is never cached, and neither is a failure.
+const FULL_OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+const fixedAnswers = new Map();
+function fixedGit(root, revisions, args) {
+  if (!revisions.every(revision => FULL_OID.test(revision))) return registerGit(root, args);
+  const key = JSON.stringify([root, args]);
+  let answer = fixedAnswers.get(key);
+  if (answer === undefined) fixedAnswers.set(key, answer = registerGit(root, args));
+  return answer;
+}
+
 export function readGitFile(root, revision, path) {
-  const entries = nulFields(registerGit(root, ["--literal-pathspecs", "ls-tree", "-z", revision, "--", path]));
+  const entries = nulFields(fixedGit(root, [revision], ["--literal-pathspecs", "ls-tree", "-z", revision, "--", path]));
   if (!entries.length) return null;
   const entry = /^(?:100644|100755) blob ([0-9a-f]{40,64})\t([\s\S]+)$/.exec(entries[0]);
   if (entries.length !== 1 || !entry || entry[2] !== path) throw new Error("invalid historical register entry: " + path);
-  return registerGit(root, ["cat-file", "blob", entry[1]]);
+  return fixedGit(root, [entry[1]], ["cat-file", "blob", entry[1]]);
 }
 
 // The protected changes register: the frozen shared file plus one fragment
@@ -58,7 +71,7 @@ const blobCache = new Map();
 export function registerFilesAt(root, revision, paths) {
   const plain = [];
   const fragments = [];
-  for (const record of nulFields(registerGit(root, ["--literal-pathspecs", "ls-tree", "-z", revision, "--", ...paths]))) {
+  for (const record of nulFields(fixedGit(root, [revision], ["--literal-pathspecs", "ls-tree", "-z", revision, "--", ...paths]))) {
     const tab = record.indexOf("\t");
     const path = record.slice(tab + 1);
     const entry = /^(?:100644|100755) blob ([0-9a-f]{40,64})$/.exec(record.slice(0, tab));
@@ -86,19 +99,21 @@ export function resolveSelfRow(root, path, matches) {
   const hasRow = revision => registerFilesAt(root, revision, paths).some(({ source }) => matches(source.toString("utf8")));
   // A new worktree row can only have prospective provenance relative to HEAD;
   // callers must independently check the associated changed content.
-  if (!hasRow("HEAD")) return { commit: null, parents: ["HEAD"], mergedOnto: [] };
+  // Every step below reads this one commit, so a moving HEAD cannot mix two histories.
+  const head = registerGit(root, ["rev-parse", "--verify", "HEAD^{commit}"]).toString("ascii").trim();
+  if (!hasRow(head)) return { commit: null, parents: ["HEAD"], mergedOnto: [] };
 
   const ambiguous = () => new Error("self row has no unambiguous introducing change");
   // True when `commit` is `descendant` or one of its ancestors. Any Git
   // failure throws, so an unreadable history never reads as "not an ancestor".
   const reachableFrom = (commit, descendant) =>
-    registerGit(root, ["rev-list", "--max-count=1", commit, "--not", descendant]).length === 0;
+    fixedGit(root, [commit, descendant], ["rev-list", "--max-count=1", commit, "--not", descendant]).length === 0;
   const mergedOnto = [];
   // Follow the row's uninterrupted presence along the first-parent history of
   // `start`. Unrelated prose/row additions do not move its provenance forward;
   // a deleted and re-added exact row instead has a new introduction.
   const introduction = start => {
-    const history = registerGit(root, ["--literal-pathspecs", "log", "--first-parent", "--full-history", "--format=%H", start, "--", ...paths])
+    const history = fixedGit(root, [start], ["--literal-pathspecs", "log", "--first-parent", "--full-history", "--format=%H", start, "--", ...paths])
       .toString("ascii").trim().split("\n").filter(Boolean);
     let commit;
     for (const revision of history) {
@@ -106,7 +121,7 @@ export function resolveSelfRow(root, path, matches) {
       commit = revision;
     }
     if (!commit) throw new Error("cannot resolve self row introduction");
-    const parents = registerGit(root, ["show", "-s", "--format=%P", commit]).toString("ascii").trim().split(" ").filter(Boolean);
+    const parents = fixedGit(root, [commit], ["show", "-s", "--format=%P", commit]).toString("ascii").trim().split(" ").filter(Boolean);
     if (!parents.length || hasRow(parents[0])) throw ambiguous();
     const carriers = parents.slice(1).filter(hasRow);
     // No parent has the row: this commit wrote it (an ordinary commit, or a
@@ -128,7 +143,7 @@ export function resolveSelfRow(root, path, matches) {
   // towards HEAD. Callers must also show that the recorded change was new to
   // each of them, so a merge cannot deliver a late row for an edit that the
   // branch merged into already had.
-  return { ...introduction("HEAD"), mergedOnto };
+  return { ...introduction(head), mergedOnto };
 }
 
 // The fragment file of a queue item.
