@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -49,12 +49,9 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     // Stream HEAD without a fixed buffer (see extractHead below).
     await extractHead(root, checkout);
 
-    // Record this checkout's stat data in the private index. Only the copy is written.
-    index = join(scratch, "index");
-    copyFileSync(join(gitDir, "index"), index);
-    execFileSync("git", ["--git-dir=" + gitDir, "--work-tree=" + checkout, "update-index", "-q", "--refresh"], {
-      cwd: checkout, env: { ...process.env, GIT_INDEX_FILE: index },
-    });
+    // Record this checkout's stat data in a standalone private index without touching
+    // source Git metadata (including split-index sharedindex.* files) or executing hooks.
+    index = preparePrivateIndex(gitDir, checkout, scratch);
 
     // Copy ignored compiler outputs, including the current versions of the
     // test harnesses. Workspace links point only into the disposable checkout.
@@ -155,3 +152,112 @@ async function extractHead(cwd: string, target: string): Promise<void> {
     .filter(failure => failure !== undefined);
   assert.deepEqual(failures, [], "streaming git archive HEAD into tar failed");
 }
+
+function preparePrivateIndex(sourceGitDir: string, checkoutDir: string, scratchDir: string): string {
+  const emptyHooks = join(scratchDir, "empty-hooks");
+  mkdirSync(emptyHooks, { recursive: true });
+  const privateIndex = join(scratchDir, "index");
+  const sharedIndexes = readdirSync(sourceGitDir).filter(name => name.startsWith("sharedindex."));
+  if (sharedIndexes.length > 0) {
+    // Isolate split-index reads in a scratch git-dir so Git never freshens, creates, or
+    // expires sharedindex.* files in sourceGitDir while still preserving staged entries.
+    const scratchGitDir = join(scratchDir, "split-git-dir");
+    mkdirSync(scratchGitDir, { recursive: true });
+    try {
+      copyFileSync(join(sourceGitDir, "index"), join(scratchGitDir, "index"));
+      copyFileSync(join(sourceGitDir, "HEAD"), join(scratchGitDir, "HEAD"));
+      for (const shared of sharedIndexes) {
+        copyFileSync(join(sourceGitDir, shared), join(scratchGitDir, shared));
+      }
+      for (const entry of ["objects", "refs", "packed-refs", "commondir"]) {
+        const src = join(sourceGitDir, entry);
+        if (existsSync(src)) symlinkSync(src, join(scratchGitDir, entry));
+      }
+      const staged = execFileSync("git", [
+        "--no-optional-locks", "--git-dir=" + scratchGitDir,
+        "-c", "core.splitIndex=false",
+        "-c", "core.hooksPath=" + emptyHooks,
+        "ls-files", "--stage", "-z",
+      ], { cwd: checkoutDir, maxBuffer: 64 * 1024 * 1024 });
+      execFileSync("git", [
+        "--git-dir=" + sourceGitDir, "--work-tree=" + checkoutDir,
+        "-c", "core.splitIndex=false",
+        "-c", "core.hooksPath=" + emptyHooks,
+        "update-index", "-z", "--index-info",
+      ], { cwd: checkoutDir, input: staged, env: { ...process.env, GIT_INDEX_FILE: privateIndex } });
+    } finally {
+      rmSync(scratchGitDir, { recursive: true, force: true });
+    }
+  } else {
+    copyFileSync(join(sourceGitDir, "index"), privateIndex);
+  }
+  execFileSync("git", [
+    "--git-dir=" + sourceGitDir, "--work-tree=" + checkoutDir,
+    "-c", "core.splitIndex=false",
+    "-c", "core.hooksPath=" + emptyHooks,
+    "update-index", "-q", "--refresh",
+  ], { cwd: checkoutDir, env: { ...process.env, GIT_INDEX_FILE: privateIndex } });
+  return privateIndex;
+}
+
+describe("private index isolation", () => {
+  it("preserves source split-index metadata and never executes post-index-change hooks", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "bark-private-index-iso-"));
+    try {
+      const repoDir = join(tmp, "repo");
+      const workDir = join(tmp, "checkout");
+      const scratchDir = join(tmp, "scratch");
+      mkdirSync(repoDir);
+      mkdirSync(workDir);
+      mkdirSync(scratchDir);
+      const git = (...args: string[]) => execFileSync("git", args, { cwd: repoDir, encoding: "utf8" });
+      git("init", "-q");
+      git("config", "user.email", "synthetic@example.invalid");
+      git("config", "user.name", "Synthetic");
+      git("config", "core.splitIndex", "true");
+      git("config", "splitIndex.maxPercentChange", "0");
+      git("config", "splitIndex.sharedIndexExpire", "now");
+      writeFileSync(join(repoDir, "a.txt"), "one\n");
+      git("add", "a.txt");
+      git("commit", "-q", "-m", "first");
+      writeFileSync(join(repoDir, "b.txt"), "two\n");
+      git("add", "b.txt");
+      git("commit", "-q", "-m", "second");
+
+      const repoGitDir = join(repoDir, ".git");
+      const marker = join(tmp, "hook-ran");
+      const hookPath = join(repoGitDir, "hooks", "post-index-change");
+      mkdirSync(join(repoGitDir, "hooks"), { recursive: true });
+      writeFileSync(hookPath, "#!/bin/sh\ntouch \"" + marker + "\"\n");
+      chmodSync(hookPath, 0o755);
+
+      writeFileSync(join(workDir, "a.txt"), "one\n");
+      writeFileSync(join(workDir, "b.txt"), "two\n");
+
+      const beforeShared = readdirSync(repoGitDir)
+        .filter(name => name.startsWith("sharedindex."))
+        .sort()
+        .map(name => [name, statSync(join(repoGitDir, name)).mtimeMs]);
+      assert.ok(beforeShared.length > 0, "expected a split-index sharedindex.* file");
+
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30);
+      const privateIndex = preparePrivateIndex(repoGitDir, workDir, scratchDir);
+
+      const afterShared = readdirSync(repoGitDir)
+        .filter(name => name.startsWith("sharedindex."))
+        .sort()
+        .map(name => [name, statSync(join(repoGitDir, name)).mtimeMs]);
+      assert.deepEqual(afterShared, beforeShared, "source sharedindex.* files must not be modified, added, or removed");
+      assert.equal(existsSync(marker), false, "source post-index-change hook must not run");
+      assert.equal(git("status", "--porcelain"), "", "source repository index must remain readable and clean");
+
+      const privateStatus = execFileSync("git", [
+        "--no-optional-locks", "--git-dir=" + repoGitDir, "--work-tree=" + workDir,
+        "status", "--porcelain=v1", "-z", "--untracked-files=all",
+      ], { cwd: workDir, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: privateIndex } });
+      assert.equal(privateStatus, "", "private index should report clean checkout");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
