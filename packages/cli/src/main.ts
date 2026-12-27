@@ -87,11 +87,12 @@ async function main(): Promise<void> {
   }
 
   if (args.command === "alerts") {
+    const argv = [...process.argv];
     // `alerts from` reads holders from any --rpc endpoint it is given: the same opt-in applies to each one.
     if (args.target === "from") {
-      process.argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(process.argv[index + 1] ?? ""); });
+      argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(argv[index + 1] ?? ""); });
     }
-    await (await import("./commands/alerts.js")).commandAlerts(args);
+    await (await import("./commands/alerts.js")).commandAlerts(args, argv);
     return;
   }
 

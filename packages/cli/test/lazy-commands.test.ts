@@ -20,5 +20,44 @@ test("main.ts covers every command module and loads none of them at start", () =
   const modules = readdirSync(new URL("../src/commands/", import.meta.url))
     .filter((file) => file.endsWith(".js") && !helpers.includes(file)).map((file) => "./commands/" + file);
   assert.deepEqual(lazy.map(({ file }) => file).sort(), modules.sort());
-  assert.deepEqual([...main.matchAll(/^import .* from "(\.\/commands\/[^"]+)";$/gm)].map((match) => match[1]), ["./commands/shared.js"]);
+  assert.deepEqual(
+    [...main.matchAll(/^import\s+(?:.*\s+from\s+)?"(\.\/commands\/[^"]+)";$/gm)].map((match) => match[1]),
+    ["./commands/shared.js"],
+  );
+});
+
+test("alerts from snapshots argv before lazy import so mutating process.argv cannot swap --rpc", async () => {
+  const { commandAlerts } = await import("../src/commands/alerts.js");
+  const prevArgv = process.argv;
+  const prevFetch = globalThis.fetch;
+  const prevExit = process.exit;
+  const seenUrls: string[] = [];
+  const mint = "11111111111111111111111111111111";
+  const approvedRpc = "http://127.0.0.1:18899";
+  const foreignRpc = "https://unapproved-mainnet.example.com";
+  const snapshot = ["node", "cli", "alerts", "from", mint, "--rpc", approvedRpc, "--holders", "1"];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    seenUrls.push(String(input));
+    throw new Error("stop-after-url-capture");
+  }) as typeof fetch;
+  process.exit = ((code?: number) => {
+    throw new Error("exit:" + String(code ?? 0));
+  }) as typeof process.exit;
+  try {
+    // Mutate process.argv to a foreign RPC before commandAlerts runs with the validated snapshot.
+    process.argv = ["node", "cli", "alerts", "from", mint, "--rpc", foreignRpc, "--holders", "1"];
+    await assert.rejects(
+      () => commandAlerts(
+        { command: "alerts", target: "from", extra: [], json: true, rpcUrl: "", taker: "", seconds: 10, watchSeconds: 0, outPath: "" },
+        snapshot,
+      ),
+      /exit:1/,
+    );
+    assert.ok(seenUrls.length > 0, "fetch should have been called on the approved RPC");
+    assert.ok(seenUrls.every((u) => u === approvedRpc), "unexpected RPC URL: " + seenUrls.join(", "));
+  } finally {
+    process.argv = prevArgv;
+    globalThis.fetch = prevFetch;
+    process.exit = prevExit;
+  }
 });
