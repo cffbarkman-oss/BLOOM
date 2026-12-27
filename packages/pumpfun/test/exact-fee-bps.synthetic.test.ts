@@ -7,7 +7,7 @@ import {
   decodeCompleteEvent, decodeCreateEvent, decodePostCompleteBuyEvent, decodePumpEvent, decodeTradeEvent,
   EventDecodeError, TRADE_EVENT_V1_BODY_LENGTH,
 } from "../src/events.js";
-import type { VenuePause } from "../src/layout.js";
+import { describeUnknownTail, type VenuePause } from "../src/layout.js";
 import { parsePumpLogs } from "../src/parse.js";
 import { DISCRIMINATORS } from "../src/programs.js";
 import { TRADE_CAPTURE } from "./fixtures.js";
@@ -171,6 +171,147 @@ describe("synthetic exact fee rates and timestamps", () => {
       const parsed = parsePumpLogs(logs, { signature: "synthetic", slot: 1 });
       assert.deepEqual([parsed.trades.length, parsed.unreadable], [2, 1]);
     }
+  });
+});
+
+// Owner pick A8 again, for events: the indexer pauses the venue on `extendedUnknown.events`. An event that
+// is both drifted and unsafe is refused, so its error carries the drift into that count.
+describe("synthetic unsafe event words under layout drift", () => {
+  const unsafe = 2n ** 53n + 1n;
+  const tail = Uint8Array.of(0xab, 0x12, 0xef);
+  const insertedKey = new Uint8Array(32).fill(0xc7);
+  const line = (bytes: Uint8Array) => "Program data: " + Buffer.from(bytes).toString("base64");
+  const decodeLines = (...records: Uint8Array[]) =>
+    decodePumpfunTransactionDetailed({ meta: { err: null, logMessages: syntheticPumpTrace.frame(...records.map(line)) } });
+  const counts = (result: ReturnType<typeof decodeLines>) =>
+    ({ trades: result.trades.length, unreadable: result.unreadable, drift: result.extendedUnknown.events });
+  const insert = (bytes: Uint8Array, offset: number, added: Uint8Array) =>
+    concatBytes(bytes.subarray(0, offset), added, bytes.subarray(offset));
+  const caught = (decode: () => unknown): EventDecodeError => {
+    try {
+      decode();
+    } catch (error) {
+      assert.ok(error instanceof EventDecodeError);
+      return error;
+    }
+    return assert.fail("expected a refusal");
+  };
+
+  // The recorded sell ends at quote_transfer_fee. Eight more bytes fill the known block0_fee slot.
+  const wholeSell = concatBytes(sell, new Uint8Array(8));
+  const EVENTS = [
+    { record: "TradeEvent", whole: wholeSell, prefixLayout: "v2" },
+    { record: "CreateEvent", whole: create, prefixLayout: "known" },
+    { record: "CompleteEvent", whole: complete, prefixLayout: "known" },
+    { record: "PostCompleteBuyEvent", whole: postComplete, prefixLayout: "known" },
+  ] as const;
+
+  for (const { record, whole, prefixLayout } of EVENTS) {
+    const { decode, fields } = RECORDS[record]!;
+
+    it(`${record}: an unsafe word is still refused, and the drift is counted exactly once`, () => {
+      const drifted = concatBytes(whole, tail);
+      for (const { label, offset, kind } of fields) {
+        for (const value of UNSAFE[kind]) {
+          const patched = withWord(drifted, offset, value);
+          const context = `${label} ${value}`;
+          for (const read of [decode, decodePumpEvent]) {
+            const error = caught(() => read(patched));
+            assert.ok(refusal(EventDecodeError, label, value)(error), context);
+            assert.equal(error.extendedUnknown, true, context);
+            assert.deepEqual(error.cause, { layout: "extended-unknown", prefixLayout, unknownTail: describeUnknownTail(tail) }, context);
+          }
+          const result = decodeLines(patched);
+          assert.deepEqual(counts(result), { trades: 0, unreadable: 1, drift: 1 }, context);
+          assert.equal(result.reason, "unreadable", context);
+        }
+      }
+    });
+
+    it(`${record}: the same word in a known layout is refused and is not drift`, () => {
+      for (const { label, offset, kind } of fields) {
+        for (const value of UNSAFE[kind]) {
+          const patched = withWord(whole, offset, value);
+          const error = caught(() => decode(patched));
+          assert.ok(refusal(EventDecodeError, label, value)(error), `${label} ${value}`);
+          assert.deepEqual([error.extendedUnknown, "cause" in error], [false, false], `${label} ${value}`);
+          assert.deepEqual(counts(decodeLines(patched)), { trades: 0, unreadable: 1, drift: 0 }, `${label} ${value}`);
+        }
+      }
+    });
+
+    it(`${record}: a safe word under drift decodes and is counted once`, () => {
+      const drifted = Buffer.concat([whole, tail]);
+      const before = decode(drifted);
+      for (const { name, offset, kind } of fields) {
+        for (const [value, expected] of SAFE[kind]) {
+          const patched = withWord(drifted, offset, value);
+          assert.deepEqual(decode(patched), { ...before, [name]: expected }, `${name} ${value}`);
+          const result = decodeLines(patched);
+          assert.deepEqual([result.unreadable, result.extendedUnknown], [0, { events: 1 }], `${name} ${value}`);
+        }
+      }
+    });
+  }
+
+  it("a key inserted before a number shifts it and still counts as drift", () => {
+    // In the recorded sell, mayhem_mode is body byte 258. CompleteEvent's timestamp starts at body byte 96.
+    const trade = insert(wholeSell, BODY + 259, insertedKey);
+    const completed = insert(complete, BODY + 96, insertedKey);
+    const cases = [
+      [trade, "TradeEvent cashback_fee_basis_points", 0xc7c7_c7c7_c7c7_c7c7n],
+      [completed, "CompleteEvent timestamp", BigInt.asIntN(64, 0xc7c7_c7c7_c7c7_c7c7n)],
+    ] as const;
+    for (const [bytes, label, value] of cases) {
+      const error = caught(() => decodePumpEvent(bytes));
+      assert.ok(refusal(EventDecodeError, label, value)(error), label);
+      assert.equal(error.extendedUnknown, true, label);
+      assert.deepEqual(counts(decodeLines(bytes)), { trades: 0, unreadable: 1, drift: 1 }, label);
+    }
+  });
+
+  it("a cut record is not drift, even with an unsafe word in it", () => {
+    const patched = withWord(wholeSell, BODY + 153, unsafe);
+    const cuts: ReadonlyArray<readonly [Uint8Array, RegExp]> = [
+      [patched.subarray(0, -1), /^TradeEvent has a partial block0_fee field$/],
+      [patched.subarray(0, BODY + 380), /^TradeEvent has a partial quote_transfer_fee field$/],
+      [patched.subarray(0, BODY + 372), /^Buffer underflow/],
+      [withWord(wholeSell, BODY + 81, unsafe).subarray(0, BODY + 370), /matches no known layout$/],
+      [withWord(complete, BODY + 96, unsafe).subarray(0, -1), /^Buffer underflow/],
+    ];
+    for (const [bytes, message] of cuts) {
+      const error = caught(() => decodePumpEvent(bytes));
+      assert.match(error.message, message);
+      assert.equal(error.extendedUnknown, false, String(message));
+      assert.deepEqual(counts(decodeLines(bytes)), { trades: 0, unreadable: 1, drift: 0 }, String(message));
+    }
+  });
+
+  it("each drifted event of a batch counts once and the priced neighbours survive", () => {
+    const drifted = concatBytes(wholeSell, tail);
+    const result = decodeLines(
+      sell,
+      withWord(drifted, BODY + 153, unsafe),
+      withWord(sell, BODY + 153, unsafe),
+      drifted,
+      withWord(concatBytes(complete, tail), BODY + 96, unsafe),
+    );
+    assert.deepEqual(counts(result), { trades: 2, unreadable: 3, drift: 3 });
+    assert.deepEqual(result.trades.map(trade => trade.layout), [undefined, "extended-unknown"]);
+    assert.equal(result.reason, "none");
+  });
+
+  it("a foreign program or a reverted transaction cannot report drift", () => {
+    const patched = line(withWord(concatBytes(complete, tail), BODY + 96, unsafe));
+    const foreign = new PublicKey(DRIFT_FIXTURES.address).toBase58();
+    const spoofed = decodePumpfunTransactionDetailed({
+      meta: { err: null, logMessages: [`Program ${foreign} invoke [1]`, patched, `Program ${foreign} success`] },
+    });
+    assert.deepEqual([spoofed.unattributed, spoofed.unreadable, spoofed.extendedUnknown], [1, 0, { events: 0 }]);
+    const reverted = decodePumpfunTransactionDetailed({
+      meta: { err: { InstructionError: [0, "Custom"] }, logMessages: syntheticPumpTrace.frame(patched) },
+    });
+    assert.deepEqual([reverted.reason, reverted.unreadable, reverted.extendedUnknown], ["reverted", 0, { events: 0 }]);
   });
 });
 
