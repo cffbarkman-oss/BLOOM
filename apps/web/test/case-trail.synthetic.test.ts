@@ -1,3 +1,4 @@
+// Reconciles whole:apps/web/ protected digest on main after #981 merged atop #979 and 10wh-web-load.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
