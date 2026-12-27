@@ -45,7 +45,7 @@ export type FetchLike = (url: string, init: { method: string; headers: Record<st
 /** Backwards-compatible typed RPC classification over the common read transport error. */
 export class RpcError extends ReadTransportError {
   public override readonly name = "RpcError";
-  declare readonly historyGaps?: readonly RpcHistoryGap[];
+  declare readonly historyGaps?: readonly (RpcHistoryGap | RpcLossGap)[];
 }
 
 interface RpcReadOptions {
@@ -308,9 +308,8 @@ export interface RpcLossGap {
   reason: "fetch-expired";
 }
 
-/** Diagnostics are separate from the delivered transactions (including for an empty batch). When more
- * new rows arrived than the page shows, RpcLossGap rows follow the ones typed here. */
-export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
+/** Diagnostics are separate from the delivered transactions (including for an empty batch). */
+export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly (RpcHistoryGap | RpcLossGap)[] };
 
 export interface RpcFetcherStatus {
   unresolved: number;
@@ -332,8 +331,29 @@ interface PendingRead extends SignatureInfo {
   attempts: number;
 }
 
-/** An error as Solana writes it: a name or an object. Anything else but null is looked up as before. */
-const isReverted = ({ err }: SignatureInfo) => typeof err === "string" || isReadRecord(err);
+/** Validated Solana TransactionError representation. Malformed values fall back to getTransaction. */
+const TX_ERROR_NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
+function isReverted({ err }: SignatureInfo): boolean {
+  if (typeof err === "string") return TX_ERROR_NAME.test(err);
+  if (!isReadRecord(err)) return false;
+  const keys = Object.keys(err);
+  if (keys.length !== 1) return false;
+  const key = keys[0]!;
+  if (!TX_ERROR_NAME.test(key)) return false;
+  const val = err[key];
+  if (key === "InstructionError") {
+    if (!Array.isArray(val) || val.length !== 2) return false;
+    const [ix, inner] = val;
+    if (typeof ix !== "number" || !Number.isInteger(ix) || ix < 0) return false;
+    if (typeof inner === "string") return TX_ERROR_NAME.test(inner);
+    if (isReadRecord(inner)) {
+      const innerKeys = Object.keys(inner);
+      return innerKeys.length === 1 && TX_ERROR_NAME.test(innerKeys[0]!) && inner[innerKeys[0]!] !== undefined && inner[innerKeys[0]!] !== null;
+    }
+    return false;
+  }
+  return val !== undefined && val !== null && (!isReadRecord(val) || Object.keys(val).length > 0);
+}
 
 /** The listing already says that it reverted, and the indexer only counts those. Not worth a request. */
 function revertedTransaction(entry: PendingRead): RpcTransactionLike {
@@ -453,6 +473,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   const pageSize = Math.min(1_000, Math.max(1, options.limit ?? 25));
   /** What the last poll was shown. The next listing must reach back to it, or rows in between were not. */
   let lastListing: SignatureInfo[] | undefined;
+  let lastDropped = new Set<string>();
   let lossRows = 0;
 
   const status = (): RpcFetcherStatus => {
@@ -485,23 +506,27 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   };
 
   /**
-   * More new rows than the page shows: name the slots on both sides of what was never listed. One gap
-   * per lost row is not possible, and that the history is incomplete at all is recorded once per process.
+   * More new rows than the page shows: record the known skipped slot(s) and, once per process,
+   * a null slot for unknownExtent. Strictly capped at MAX_LOSS_ROWS total rows per process.
    */
-  const lossEvidence = (page: SignatureInfo[]): RpcLossGap[] => {
-    if (lossRows >= MAX_LOSS_ROWS) return [];
-    const slots = new Set([...lastListing!.slice(0, 1), page.at(-1)!].map((entry) => entry.slot));
-    const rows: RpcLossGap[] = [...slots].map((slot) => ({ slot, reason: "fetch-expired" }));
-    if (lossRows === 0) rows.unshift({ slot: null, reason: "fetch-expired" });
-    lossRows += rows.length;
-    return rows;
+  const lossEvidence = (dropped: SignatureInfo[]): RpcLossGap[] => {
+    const remaining = MAX_LOSS_ROWS - lossRows;
+    if (remaining <= 0) return [];
+    const rows: RpcLossGap[] = [];
+    if (lossRows === 0) rows.push({ slot: null, reason: "fetch-expired" });
+    const skippedSlots = [...new Set(dropped.map((entry) => entry.slot))];
+    for (const slot of skippedSlots) rows.push({ slot, reason: "fetch-expired" });
+    if (rows.length === 0) rows.push({ slot: null, reason: "fetch-expired" });
+    const capped = rows.slice(0, remaining);
+    lossRows += capped.length;
+    return capped;
   };
 
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
-    // After the first poll, ask for one row more. It is not read: it shows whether a page of only new
-    // rows starts right after the last one.
-    const asked = lastListing === undefined ? options.limit ?? 25 : Math.min(1_000, pageSize + 1);
-    const listing = await getSignaturesForAddress({
+    // After the first poll, ask for one row more. It shows whether a page of only new rows starts
+    // right after the last one, while keeping processing and retention strictly bounded.
+    const asked = lastListing === undefined ? pageSize : Math.min(1_000, pageSize + 1);
+    const rawListing = await getSignaturesForAddress({
       url: options.url,
       address: options.address,
       limit: asked,
@@ -509,7 +534,27 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       debug: options.debug,
       signal,
     });
-    const signatures = listing.length === pageSize + 1 && asked === listing.length ? listing.slice(0, pageSize) : listing;
+    const bounded = rawListing.length > asked ? rawListing.slice(0, asked) : rawListing;
+    const shown = new Set(lastListing?.map((entry) => entry.signature));
+    const isKnown = (signature: string) =>
+      shown.has(signature) || seen.has(signature) || expired.has(signature) || pending.has(signature);
+    const skipForStage = (signature: string) =>
+      seen.has(signature) || expired.has(signature) || pending.has(signature) || lastDropped.has(signature);
+    const unseenInBounded: SignatureInfo[] = [];
+    const seenInBounded = new Set<string>();
+    for (const entry of bounded) {
+      if (skipForStage(entry.signature) || seenInBounded.has(entry.signature)) continue;
+      seenInBounded.add(entry.signature);
+      unseenInBounded.push(entry);
+    }
+    const genuinelyNew = unseenInBounded.filter((entry) => !shown.has(entry.signature));
+    const reShown = unseenInBounded.filter((entry) => shown.has(entry.signature));
+    const signatures = [...genuinelyNew, ...reShown].slice(0, pageSize);
+    const droppedUnseen = genuinelyNew.slice(pageSize);
+    const oversizedUnseen = rawListing.length > asked
+      ? rawListing.slice(asked).filter((entry) => !isKnown(entry.signature) && !seenInBounded.has(entry.signature))
+      : [];
+    if (droppedUnseen.length === 0 && oversizedUnseen.length > 0) droppedUnseen.push(oversizedUnseen[0]!);
 
     const stage = new Map(pending);
     for (const entry of [...signatures].reverse()) {
@@ -521,18 +566,23 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     for (const entry of stage.values()) if (isReverted(entry)) inHand.set(entry.signature, revertedTransaction(entry));
     const rows = [...stage.values()].sort((a, b) => a.slot - b.slot);
     const candidates = rows.filter((entry) => !inHand.has(entry.signature));
-    const shown = new Set(lastListing?.map((entry) => entry.signature));
-    const reachesBack = listing.some(({ signature }) =>
-      shown.has(signature) || seen.has(signature) || expired.has(signature) || pending.has(signature));
+    const reachesBack = bounded.some(({ signature }) => isKnown(signature));
     // A node that is behind shows rows from before the last listing, and an empty answer shows nothing.
-    const newer = listing.length > 0 && listing[0]!.slot >= (lastListing?.[0]?.slot ?? 0);
+    const newer = bounded.length > 0 && bounded[0]!.slot >= (lastListing?.[0]?.slot ?? 0);
     // An address that had no rows is shown whole as long as the listing is not full.
-    const overrun = lastListing !== undefined && newer && !reachesBack && (lastListing.length > 0 || listing.length >= asked);
+    const overrun = lastListing !== undefined && newer && (
+      droppedUnseen.length > 0 ||
+      oversizedUnseen.length > 0 ||
+      (!reachesBack && (lastListing.length > 0 || bounded.length >= asked))
+    );
     /** Every row of this page is now delivered or pending, so the next poll starts from here. */
     const keepPage = (): RpcLossGap[] => {
-      const lost = overrun ? lossEvidence(signatures) : [];
-      if (newer) lastListing = listing;
-      lastListing ??= listing;
+      const lost = overrun ? lossEvidence(droppedUnseen) : [];
+      if (newer) {
+        lastListing = bounded;
+        lastDropped = overrun ? new Set(droppedUnseen.map((entry) => entry.signature)) : new Set();
+      }
+      lastListing ??= bounded;
       return lost;
     };
     const newlyExpired: RpcHistoryGap[] = [];

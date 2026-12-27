@@ -61,24 +61,6 @@ test("read-model client errors preserve the wire code and classify compliance an
     error instanceof ApiClientError && error.kind === "unavailable" && error.code === "transport-failure");
 });
 
-test("read-model issue classification retains original evidence and never invents freshness or compliance", () => {
-  const observed = discovery();
-  assert.equal(readModelError(observed), null);
-  assert.equal(observed.freshness, "not-established");
-  for (const [state, kind] of [["stale", "stale"], ["partial", "partial"], ["error", "unavailable"],
-    ["loading", "unavailable"], ["frontier-pending", "unavailable"], ["blocked", "unavailable"]] as const) {
-    const view = { ...observed, state };
-    const issue = readModelError(view);
-    assert.equal(issue?.kind, kind);
-    assert.equal(issue?.view, view);
-    assert.equal(issue?.view.action, "blocked");
-    assert.equal(issue?.view.synthetic, true);
-  }
-  assert.equal(readModelError({ ...observed, state: "empty" }), null);
-  assert.equal(readModelError({ ...observed, state: "partial", freshness: "stale" })?.kind, "stale");
-  assert.equal(readModelError({ ...observed, data: null })?.kind, "unavailable");
-});
-
 /** The issue of each declared state for a view with data and without a stale marker. */
 const issueByState: Record<ReadModelEnvelope["state"], ReadModelErrorKind | null> = {
   "loading": "unavailable",

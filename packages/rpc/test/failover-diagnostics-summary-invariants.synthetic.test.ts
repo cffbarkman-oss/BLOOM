@@ -910,9 +910,9 @@ test("one extra character is clean only where a host name can hold it", () => {
 });
 
 test("exactly the ports from 1 to 65535 pass", () => {
-  const passed: number[] = [];
-  for (let port = 0; port <= 70_000; port += 1) if (isClean("rpc.test:" + port)) passed.push(port);
-  assert.deepEqual([passed.length, passed[0], passed.at(-1)], [65_535, 1, 65_535]);
+  for (let port = 0; port <= 70_000; port += 1) {
+    assert.equal(isClean("rpc.test:" + port), port >= 1 && port <= 65_535, String(port));
+  }
 });
 
 test("generated addresses and names agree with the URL parser that made the hosts", () => {

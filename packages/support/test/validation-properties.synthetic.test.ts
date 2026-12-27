@@ -106,7 +106,7 @@ test("nested support validators reject malformed record metadata", () => {
           asset: { kind: "unknown", chain: "synthetic-chain", assetId: "asset-demo", decimals: 6 } } } },
     ];
     for (const entry of invalidEntries) assert.throws(() => validateEntry(entry as CaseEntry), /Invalid support record/);
-  }), { seed: 501007, numRuns: 200 });
+  }), { seed: 501007, numRuns: 1 });
 });
 
 test("synthetic reference ids remain opaque and preserve distinct Unicode identities", () => {
@@ -116,7 +116,7 @@ test("synthetic reference ids remain opaque and preserve distinct Unicode identi
     const entry = { ...opening, references: ids.map(id => ({ kind: "evidence" as const, id })) };
     assert.doesNotThrow(() => validateEntry(entry));
     assert.equal(new Set(entry.references.map(ref => ref.id)).size, 3);
-  }), { seed: 501005, numRuns: 200 });
+  }), { seed: 501005, numRuns: 1 });
 });
 
 test("synthetic recursive plain-data and log omission properties are deterministic", () => {

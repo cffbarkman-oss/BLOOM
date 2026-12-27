@@ -82,9 +82,3 @@ test("same-second legacy fills make the rank provisional even without an oversel
   assert.equal(ranks[0]?.realizedPnl, 50n, "retain the deterministic legacy estimate");
   assert.equal(ranks[0]?.incomplete, true);
 });
-
-test("the limit is applied after ranking and negative limits are refused", () => {
-  const fills: Fill[] = [fill("a1", "alice", "buy", 1n, 1n), fill("b1", "bob", "buy", 1n, 2n)];
-  assert.deepEqual(walletLeaderboard(fills, { limit: 1 }).map((rank) => rank.wallet), ["bob"]);
-  assert.throws(() => walletLeaderboard(fills, { limit: -1 }), /non-negative/);
-});

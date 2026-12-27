@@ -94,7 +94,7 @@ shows whether the page starts right after the last one, so exactly `limit` new r
 of the rows shown is known, rows in between were not read, or that cannot be ruled out (a short page, or
 `limit` 1000, which has no room for the extra row). They stay unread. The batch then carries gaps without a
 signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
-each such poll the slots on both sides of the stretch. After 1,000 of those a process adds no more, because
+each such poll the known skipped slot(s) of the stretch. A process records strictly at most 1,000 loss rows, because
 every health check reads the gap journal. A first poll, a failed listing, an empty answer and a node that is
 behind the last listing leave no such gap.
 

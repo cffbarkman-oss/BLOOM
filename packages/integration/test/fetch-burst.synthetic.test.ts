@@ -46,6 +46,6 @@ test("a stretch that was never listed is recorded as unknown history, and surviv
   assert.equal(runs, 3, "the poll itself succeeds");
   assert.equal(afterFullPage, false, "ten new rows fit in a page");
   assert.equal(history?.unknownExtent, true);
-  assert.deepEqual(history?.unknownIntervals, [{ from: 20, to: 20, status: "unknown" }, { from: 91, to: 91, status: "unknown" }]);
+  assert.deepEqual(history?.unknownIntervals, [{ from: 90, to: 90, status: "unknown" }]);
   assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, history?.unknownIntervals);
 });

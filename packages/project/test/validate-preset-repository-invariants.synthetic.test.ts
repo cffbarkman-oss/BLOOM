@@ -5,9 +5,11 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decodeFileRepositoryRecord, InMemoryRepository, VersionConflictError } from "../src/repository.js";
+// Through the package root, so that dropping a re-export fails here.
+import {
+  decodeFileRepositoryRecord, InMemoryRepository, quickPreset, validateProjectConfig, VersionConflictError, walletVisibility,
+} from "../src/index.js";
 import type { Amount, ProjectConfiguration, TeamVestingPolicy, WalletAssociation } from "../src/types.js";
-import { quickPreset, validateProjectConfig, walletVisibility } from "../src/validate.js";
 import { fixture } from "./fixtures/project.synthetic.js";
 
 const time = "2026-01-01T00:00:00.000Z";
