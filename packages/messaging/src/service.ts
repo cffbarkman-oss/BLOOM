@@ -503,17 +503,31 @@ export class MessagingService {
     if (this.sweeping) throw new Error("Messaging expiry already in progress");
     this.sweeping = true;
     try {
+      const verified: MessagingRecord[] = [...initial];
+      const assertPrefix = (latest: readonly MessagingRecord[]): void => {
+        if (latest.length < verified.length) throw new Error("Invalid messaging journal");
+        for (let i = 0; i < verified.length; i += 1) {
+          if (JSON.stringify(latest[i]) !== JSON.stringify(verified[i])) {
+            throw new Error("Invalid messaging journal");
+          }
+        }
+      };
       let expectedCount: number;
       let activeReader = this.repository.all;
       try {
         const sameReader = readAll === activeReader;
         const delta = sameReader ? this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", readAll) : undefined;
         if (delta !== undefined) {
-          if (delta.length > 0) replay(delta, s);
+          if (delta.length > 0) {
+            replay(delta, s);
+            verified.push(...delta);
+          }
           expectedCount = initial.length + delta.length;
         } else {
           const latest = activeReader.call(this.repository);
+          assertPrefix(latest);
           s = replay(latest);
+          verified.push(...latest.slice(verified.length));
           expectedCount = latest.length;
         }
       } catch (error) {
@@ -538,14 +552,18 @@ export class MessagingService {
             : undefined;
           if (after !== undefined) {
             replay([record], s);
+            verified.push(record);
             if (after.length > 0) {
               replay(after, s);
+              verified.push(...after);
               expectedCount += after.length;
             }
           } else {
             activeReader = currentReader;
             const latest = activeReader.call(this.repository);
+            assertPrefix(latest);
             s = replay(latest);
+            verified.push(...latest.slice(verified.length));
             expectedCount = latest.length;
           }
         } catch (error) {

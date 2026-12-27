@@ -450,17 +450,16 @@ test("non-since repository mutations during expiry append are reconciled before 
 test("sweep re-evaluates newly visible due messages discovered during append reconciliation", () => {
   const inner = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
   let at = START;
-  let hideSecond = false;
-  let hiddenId = "";
+  let hideTail = false;
   const repo: CommunityRepository<MessagingRecord> = {
     append: r => {
       inner.append(r);
-      if (r.kind === "expired") hideSecond = false;
+      if (r.kind === "expired") hideTail = false;
     },
     get: id => inner.get(id),
     all: () => {
       const rows = inner.all();
-      return hideSecond ? rows.filter(r => r.kind !== "sent" || r.message.id !== hiddenId) : rows;
+      return hideTail ? rows.slice(0, -1) : rows;
     },
   };
   const service = new MessagingService(repo, () => at, {
@@ -472,9 +471,8 @@ test("sweep re-evaluates newly visible due messages discovered during append rec
   const roomId = service.createRoom(alice, { kind: "group", title: "Synthetic reeval" }, "synthetic-reeval").id;
   const scope: MessageScope = { kind: "room", id: roomId };
   service.send(alice, scope, "Synthetic first secret");
-  const m2 = service.send(alice, scope, "Synthetic hidden secret");
-  hiddenId = m2.id;
-  hideSecond = true;
+  const m2 = service.send(alice, scope, "Synthetic tail secret");
+  hideTail = true;
   at = m2.expiresAt;
   const items = service.messages(alice, scope).items;
   assert.equal(items.length, 2);
@@ -482,6 +480,37 @@ test("sweep re-evaluates newly visible due messages discovered during append rec
     assert.equal(item.state, "expired");
     assert.equal(item.content, undefined);
   }
+});
+
+test("stale fallback snapshots that drop validated history are refused", () => {
+  const inner = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+  let at = START;
+  let staleAfterFirst = false;
+  let calls = 0;
+  const repo: CommunityRepository<MessagingRecord> = {
+    append: r => inner.append(r),
+    get: id => inner.get(id),
+    all: () => {
+      calls += 1;
+      const rows = inner.all();
+      return staleAfterFirst && calls >= 2 ? rows.slice(0, -1) : rows;
+    },
+  };
+  const service = new MessagingService(repo, () => at, {
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    relationship: () => "friends",
+    eligibility: () => ({ eligible: true, reason: "eligible" }),
+  });
+  const alice = user("synthetic-alice-stale"), bob = user("synthetic-bob-stale");
+  const roomId = service.createRoom(alice, { kind: "group", title: "Synthetic stale" }, "synthetic-stale").id;
+  service.setMembership(alice, roomId, bob.principalId, true);
+  service.setMembership(bob, roomId, bob.principalId, true);
+  const scope: MessageScope = { kind: "room", id: roomId };
+  service.send(alice, scope, "Synthetic stale secret");
+  service.setMembership(alice, roomId, bob.principalId, false);
+  calls = 0;
+  staleAfterFirst = true;
+  assert.throws(() => service.messages(bob, scope), /Invalid messaging journal/);
 });
 
 test("sweep refuses to persist a backdated expiry when an intervening record at T+1 is reconciled", () => {
