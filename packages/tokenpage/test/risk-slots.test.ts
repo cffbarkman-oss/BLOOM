@@ -575,3 +575,20 @@ test("review 721db4080 H2: a cancellable holding is not described as permanent",
   const irrevocable = row(build({ "lp-lock": lp({ parts: [{ ...base, cancellable: false }] }) }), "lp-lock");
   assert.match(irrevocable.text, /permanent lock/u);
 });
+
+test("contract: mixed evidence identities cannot count one LP holding twice", () => {
+  const burned = { kind: "burned", amount: 500n, feeRights: null } as const;
+  refused({ "lp-lock": { state: "lp", poolType: "lp-token", pool: "pool", source: "lp-read", observedAt: AT, total: 1000n,
+    parts: [{ ...burned, evidenceId: "burn-1" }, burned], otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }, /distinct evidence identities/);
+});
+
+test("contract: a failed sell simulation without a slot is unknown, not a throw", () => {
+  const failed = row(build({ honeypot: { state: "sell-simulation", outcome: "failed", source: "sell-sim", observedAt: AT, detail: "timeout" } }), "honeypot");
+  assert.equal(failed.state, "unknown");
+  assert.equal(failed.reason, "simulation-test-failure");
+});
+
+test("contract: LP disagreement values never read unlocked or safe", () => {
+  refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+    values: [{ source: "a", value: "unlocked and safe" }, { source: "b", value: "not locked" }] } }, /unlocked|S-6/);
+});

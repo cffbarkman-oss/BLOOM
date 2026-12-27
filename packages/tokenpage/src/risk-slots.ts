@@ -635,7 +635,8 @@ function sellRow(id: RiskSlotId, record: Record<string, unknown>, now: number): 
   if (source !== "sell-sim" && source !== "bark-sell-simulation") fail(id, "a sell simulation must come from Bark's own simulation");
   if (record.readKind !== undefined && record.readKind !== "bark-read") fail(id, "a sell simulation is a Bark read");
   const observedAt = requireObservedAt(record, id, now);
-  const scope = readScope({ ...record, readKind: "bark-read" }, id, source);
+  // A simulation that did not run observed nothing on chain, so it needs no slot or commitment.
+  const scope = record.outcome === "failed" ? "" : readScope({ ...record, readKind: "bark-read" }, id, source);
   const base = { id, label: SLOT_LABEL[id], reason: null, source, observedAt, evidence: null, values: [], lp: null, changeableBy: null } as const;
   if (record.outcome === "reverted") {
     if (record.attributed !== undefined && typeof record.attributed !== "boolean") fail(id, "attributed must be a boolean");
@@ -672,11 +673,17 @@ function simulationDetail(record: Record<string, unknown>, id: string): string {
   return Object.hasOwn(SIMULATION_DETAIL, detail) ? SIMULATION_DETAIL[detail] as string : "no reason given";
 }
 
+const LP_UNLOCKED_WORDING = /unlocked|not locked|0\s*%\s*locked/iu;
+
 function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
   if (!Array.isArray(raw) || raw.length < 2) fail(id, "sources-disagree needs values from two or more sources");
   const listed = raw.map((item: unknown) => {
     if (!isRecord(item)) return fail(id, "each value must be an object");
-    return { source: requireText(item, "source", id), value: requireText(item, "value", id) };
+    const value = requireText(item, "value", id);
+    // Disagreement values are shown in the expanded view, so they pass the same wording rules as the row text.
+    if (FORBIDDEN_WORDING.test(value.normalize("NFKC"))) fail(id, "a disagreement value uses wording RS S-6 forbids");
+    if (id === "lp-lock" && LP_UNLOCKED_WORDING.test(value.normalize("NFKC"))) fail(id, "an LP disagreement value reads unlocked (RS L-3)");
+    return { source: requireText(item, "source", id), value };
   });
   listed.forEach((item, at) => {
     if (listed.slice(0, at).some((earlier) => earlier.source === item.source)) fail(id, "values repeat a source");
@@ -820,7 +827,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   read.forEach((part, at) => {
     for (const earlier of read.slice(0, at)) {
       if (part.evidenceId !== null && earlier.evidenceId === part.evidenceId) fail(id, "parts repeat an evidence identity");
-      if (part.evidenceId === null && earlier.evidenceId === null && earlier.kind === part.kind && earlier.amount === part.amount
+      if ((part.evidenceId === null || earlier.evidenceId === null) && earlier.kind === part.kind && earlier.amount === part.amount
         && earlier.lockerProgram === part.lockerProgram && earlier.unlocksAt === part.unlocksAt) {
         fail(id, "parts repeat a holding without distinct evidence identities");
       }
