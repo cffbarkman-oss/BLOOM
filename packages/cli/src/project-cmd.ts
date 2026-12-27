@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FilePipelineStore, parseProgramRegistry, readPipeline, runPipeline } from "@bark/projection";
 import type { EventSource } from "@bark/projection";
 import type { EventEnvelope } from "@bark/stream";
 
@@ -12,6 +11,9 @@ export const PROJECT_USAGE = [
   "  bark-recon project-index --source fixtures|rpc --from <slot> --to <slot> --data-dir <dir> [--fixture <file.synthetic.json>] [--programs <file>] [--json]",
   "  bark-recon project-status <projectId> [--data-dir <dir>] [--programs <file>] [--json]",
 ].join("\n");
+
+// Loaded on use: help and usage errors need none of its modules.
+const projection = () => import("@bark/projection");
 
 class UsageError extends Error {}
 
@@ -52,8 +54,9 @@ function json(path: string, kind: string): unknown {
   catch { throw new UsageError("Cannot read " + kind + " as JSON"); }
 }
 
-function programs(path: string) {
+async function programs(path: string) {
   const raw = json(path, "program registry");
+  const { parseProgramRegistry } = await projection();
   try { return parseProgramRegistry(raw); }
   catch { throw new UsageError("Invalid program registry"); }
 }
@@ -102,7 +105,7 @@ function rpcProjectionUnavailable(): never {
 }
 
 /** Entry point for the separately guarded read-only commands; the legacy CLI is untouched. */
-export function runProjectCommand(command: "project-index" | "project-status", argv: readonly string[]): number {
+export async function runProjectCommand(command: "project-index" | "project-status", argv: readonly string[]): Promise<number> {
   try {
     if (argv.length === 1 && (argv[0] === "--help" || argv[0] === "-h")) {
       process.stdout.write(PROJECT_USAGE + "\n");
@@ -121,8 +124,9 @@ export function runProjectCommand(command: "project-index" | "project-status", a
         if (options.has("--fixture")) throw new UsageError("--fixture is only supported for --source fixtures");
         rpcProjectionUnavailable();
       }
-      const registry = programs(options.get("--programs") ?? DEFAULT_PROGRAMS);
+      const registry = await programs(options.get("--programs") ?? DEFAULT_PROGRAMS);
       const { source, sourceId } = fixtureSource(options.get("--fixture") ?? join(dataDir, "events.synthetic.json"));
+      const { FilePipelineStore, runPipeline } = await projection();
       const result = runPipeline(source, new FilePipelineStore(dataDir), registry, { sourceId, from, to });
       output({ synthetic: true, sourceId, checkpoints: result.checkpoints, records: result.records,
         coverage: [...result.coverage].map(([projectId, evidence]) => ({ projectId, evidence })),
@@ -132,7 +136,8 @@ export function runProjectCommand(command: "project-index" | "project-status", a
       const [projectId, ...rest] = argv;
       if (projectId === undefined || !projectId.trim() || projectId.startsWith("--")) throw new UsageError("A project id is required");
       const options = flags(rest, new Set(["--data-dir", "--programs", "--json"]));
-      const registry = programs(options.get("--programs") ?? DEFAULT_PROGRAMS);
+      const registry = await programs(options.get("--programs") ?? DEFAULT_PROGRAMS);
+      const { FilePipelineStore, readPipeline } = await projection();
       const result = readPipeline(new FilePipelineStore(options.get("--data-dir") ?? DEFAULT_DATA_DIR), registry);
       const coverage = result.coverage.get(projectId) ?? null;
       const confirmed = result.discovery.confirmed.find(row => row.id === projectId) ?? null;
