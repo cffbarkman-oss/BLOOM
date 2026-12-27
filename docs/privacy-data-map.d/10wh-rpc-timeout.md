@@ -7,4 +7,4 @@ extra list falls short, the existing gap journal gets one row without a signatur
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `2e69852f524a6b6b-71123bbb6c2e83e9-6d343ff70b89dfd7-27999c345e7840e1` |
+| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `3a5f31309ff1c580-42d9264fe6eec894-a176ce1f7778149b-d4fa2cba14a4d38f` |

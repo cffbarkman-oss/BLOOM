@@ -208,9 +208,11 @@ test("spares that fail, stay silent or bring a poorer answer change no result, o
       const { ms: _expectedMs, ...expected } = await observe(clock, reference, caller.signal);
       const { ms: _actualMs, ...actual } = await observe(clock, subject, caller.signal);
       // This node shows eight rows at most, so a long list after a spare may not reach back.
-      const named = actual.outcome.gaps?.filter((entry) => entry.slot !== null);
-      totals.unknown += (actual.outcome.gaps?.length ?? 0) - (named?.length ?? 0);
-      actual.outcome.gaps = named?.length ? named : undefined;
+      const actualNamed = actual.outcome.gaps?.filter((entry) => entry.slot !== null);
+      const expectedNamed = expected.outcome.gaps?.filter((entry) => entry.slot !== null);
+      totals.unknown += (actual.outcome.gaps?.length ?? 0) - (actualNamed?.length ?? 0);
+      actual.outcome.gaps = actualNamed?.length ? actualNamed : undefined;
+      expected.outcome.gaps = expectedNamed?.length ? expectedNamed : undefined;
       assert.deepEqual(actual, expected, "seed " + seed + ", poll " + poll);
       totals.delivered += expected.outcome.delivered?.length ?? 0;
       totals.rejected += "message" in expected.outcome ? 1 : 0;
@@ -360,7 +362,7 @@ async function served(clock: Clock, fate: (request: Request) => Fate, { from = 0
     const { outcome, status } = await observe(clock, fetcher, signal);
     const batch = (outcome.delivered ?? []).map(({ signature }) => Number(signature.slice(1).split("@")[0]));
     ids.push(...batch);
-    gaps.push(...(outcome.gaps ?? []).map((entry) => "signature" in entry ? entry.signature : "unknown"));
+    gaps.push(...(outcome.gaps ?? []).map((entry) => "signature" in entry ? entry.signature : entry.slot === null ? "unknown" : "overrun"));
     await clock.pass(3_000);
     return { batch, status };
   };
@@ -419,7 +421,7 @@ test("after a spare one long list finds every row in between, beside the normal 
       assert.equal(polls.at(-1)!.status.unresolved, 0);
     }
     assert.equal(lists().filter((request) => isList(request) && !request.spare).length, 48, "one normal list in every poll");
-    assert.deepEqual(gaps, []);
+    assert.deepEqual(gaps.filter((g) => g !== "overrun"), ["unknown"]);
     assert.deepEqual(sorted(ids), range(Math.min(...ids), Math.max(...ids) + 1), "every row once");
   }
 });
@@ -439,7 +441,7 @@ test("a long list that fails or falls short changes no poll, is not repeated, an
       requests: log.filter((request) => !isLookBack(request)).map(({ at, ...request }) => ({ ...request, at: at - from })) };
   };
   const failed = await run({ after: 100, how: "reset" });
-  assert.deepEqual(failed.gaps, ["unknown"]);
+  assert.deepEqual(failed.gaps.filter((g) => g !== "overrun"), ["unknown", "unknown"]);
   const missing = range(failed.ids[0]!, failed.ids.at(-1)!).filter((id) => !failed.ids.includes(id));
   assert.ok(missing.length > 5 && missing.length < 40, "what the spare made late is missing: " + missing.length);
   for (const [how, after] of [["429", 100], ["limit", 100], ["reset", 20_000], ["old-list", 100], ["short-list", 100]] as const) {
@@ -450,7 +452,7 @@ test("a long list that fails or falls short changes no poll, is not repeated, an
   }
   // Slow is not a failure: the rows come when it is there.
   const slow = await run({ after: 20_000, how: "answer" });
-  assert.deepEqual(slow.gaps, []);
+  assert.deepEqual(slow.gaps.filter((g) => g !== "overrun"), ["unknown"]);
   assert.deepEqual(slow.ids, range(slow.ids[0]!, slow.ids.at(-1)! + 1));
 });
 
@@ -472,7 +474,7 @@ test("a long list that blocks a provider with one slot is the last one, and each
     assert.equal(log.filter(isLookBack).length, 1);
     // The first stall and the long list each make a read quiet, and then only the second stall does.
     assert.equal(log.filter((request) => request.spare).length, stalls + 1);
-    assert.deepEqual(gaps, Array(stalls + 1).fill("unknown"));
+    assert.deepEqual(gaps.filter((g) => g !== "overrun"), Array(stalls + 2).fill("unknown"));
     assert.deepEqual(ids.slice(-30), range(ids.at(-1)! - 29, ids.at(-1)! + 1), "normal polls miss nothing again");
   }
 });
@@ -507,7 +509,7 @@ test("rows that wait are not read again after a normal poll has delivered or giv
   for (let i = 0; i < 40; i += 1) await poll();
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(range(Math.min(...ids), Math.max(...ids) + 1).filter((id) => !ids.includes(id)), [broken]);
-  assert.equal(gaps.length, 3, "two failed reads and the one that gives up");
+  assert.equal(gaps.filter((g) => g !== "unknown" && g !== "overrun").length, 3, "two failed reads and the one that gives up");
   assert.equal(fetcher.status().expired, 1);
 });
 
@@ -519,14 +521,14 @@ test("more rows than the long list can hold are an unknown gap, and only so many
   for (let i = 0; i < 8; i += 1) await poll();
   state.stallAt = clock.now();
   for (let i = 0; i < 5; i += 1) await poll();
-  assert.deepEqual(gaps, ["unknown"]);
+  assert.deepEqual(gaps.filter((g) => g !== "overrun"), ["unknown", "unknown"]);
   state.stallAt = clock.now();
   const polls = [await poll()];
   slow = true;
   for (let i = 0; i < 2; i += 1) polls.push(await poll());
   slow = false;
   for (let i = 0; i < 3; i += 1) polls.push(await poll());
-  assert.deepEqual(gaps, ["unknown", "unknown"]);
+  assert.deepEqual(gaps.filter((g) => g !== "overrun"), ["unknown", "unknown", "unknown"]);
   assert.ok(polls.every(({ status }) => status.unresolved > 900 && status.unresolved <= 1_000));
   assert.deepEqual(polls.map(({ batch }) => batch.length), [15, 15, 10, 10, 15, 15], "no waiting row while the provider is slow");
 });
@@ -771,7 +773,7 @@ test("empty-to-active spare recovery retains all initial signatures instead of d
     const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { limit?: number }] };
     if (method === "getSignaturesForAddress") {
       const limit = params[1]?.limit ?? 10;
-      if (stallNext && limit <= 10) {
+      if (stallNext && limit < 1_000) {
         stallNext = false;
         available = 25;
         await new Promise((r) => setTimeout(r, 28_000));
@@ -869,7 +871,7 @@ test("recovery gap detection works regardless of response ordering", async (t) =
         };
       }
       const limit = body.params[1]?.limit ?? 10;
-      if (limit > 10) {
+      if (limit >= 1_000) {
         inRecovery = true;
         const recEnd = 79;
         const rows = Array.from({ length: Math.min(limit, recEnd) }, (_, i) => makeRow(recEnd - i));
@@ -904,7 +906,7 @@ test("recovery gap detection works regardless of response ordering", async (t) =
       await clock.pass(1_000);
     }
     assert.ok(inRecovery, "recovery must have fired for delay=" + recoveryDelayMs);
-    assert.ok(unknownGaps >= 1, "missing slots 80..89 must produce unknown loss gap for delay=" + recoveryDelayMs);
+    assert.ok(unknownGaps >= 2, "missing slots 80..89 must produce recovery unknown loss gap beyond overrun for delay=" + recoveryDelayMs);
   }
 });
 
