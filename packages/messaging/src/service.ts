@@ -485,11 +485,13 @@ export class MessagingService {
     this.requireCertain();
     if (this.sweeping) throw new Error("Messaging expiry already in progress");
     let initial: readonly MessagingRecord[];
+    let readAll: () => readonly MessagingRecord[];
     let s: State;
     this.sweeping = true;
     try {
       try {
-        initial = this.repository.all();
+        readAll = this.repository.all;
+        initial = readAll.call(this.repository);
         s = replay(initial);
       } catch (error) {
         if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
@@ -502,7 +504,7 @@ export class MessagingService {
     this.sweeping = true;
     try {
       try {
-        const delta = this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", this.repository.all);
+        const delta = readAll === this.repository.all ? this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", readAll) : undefined;
         if (delta !== undefined) {
           if (delta.length > 0) replay(delta, s);
         } else {
