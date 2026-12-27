@@ -576,6 +576,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   /** A spare makes its poll late, and a spare list is newer than the one it replaces: rows can be missing
    * after this slot. It moves with every list until a spare is sent, and again after the look back. */
   let listedTo: number | undefined;
+  let pendingListedTo: number | undefined;
   let sparesLookedBackFor = 0;
   let longListFailed = false;
   let recoveryUpperSlot: number | undefined;
@@ -587,7 +588,13 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   /** Signatures delivered since the active spare episode began, bounded so small caches do not duplicate on recovery. */
   const episodeDelivered = new Set<string>();
   const trackEpisodeDelivered = (signature: string): void => {
-    if (episodeDelivered.size < LOOK_BACK * 2) episodeDelivered.add(signature);
+    if (episodeDelivered.has(signature)) episodeDelivered.delete(signature);
+    episodeDelivered.add(signature);
+    while (episodeDelivered.size > LOOK_BACK * 2) {
+      const oldest = episodeDelivered.values().next().value;
+      if (oldest === undefined) break;
+      episodeDelivered.delete(oldest);
+    }
   };
   const seedEpisodeDelivered = (): void => {
     if (spares === undefined || spares.sent() === sparesLookedBackFor) return;
@@ -617,7 +624,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const boundedRows = rows.length > limit ? rows.slice(0, limit) : rows;
     lastLength = boundedRows.length;
     newestSlot = Math.max(newestSlot, boundedRows[0]?.slot ?? 0);
-    if (boundedRows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) listedTo = newestSlot;
+    if (boundedRows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) pendingListedTo = newestSlot;
     const pageSigs = new Set(boundedRows.map((r) => r.signature));
     if (inFlightRecoveryPages !== undefined && boundedRows.length > 0) {
       if (inFlightRecoveryPages.length < 64) {
@@ -807,6 +814,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
     signal?.throwIfAborted();
     const mayTakeOlder = !spares?.recovering();
+    pendingListedTo = undefined;
     // After the first poll, ask for one row more. It shows whether a page of only new rows starts
     // right after the last one, while keeping processing and retention strictly bounded.
     const asked = lastListing === undefined ? pageSize : Math.min(1_000, pageSize + 1);
@@ -835,7 +843,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const reShown = unseenInBounded.filter((entry) => shown.has(entry.signature));
     const signatures = [...genuinelyNew, ...reShown].slice(0, pageSize);
     const reachesBack = bounded.some(({ signature }) => isKnown(signature));
-    const droppedUnseen = genuinelyNew.slice(pageSize);
+    const droppedUnseen = genuinelyNew.slice(pageSize).filter((entry) => !older.has(entry.signature));
     const oversizedUnseen = rawListing.length > asked
       ? rawListing.slice(asked).filter((entry) => !isKnown(entry.signature) && !seenInBounded.has(entry.signature))
       : [];
@@ -997,6 +1005,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     // Only mark successful deliveries seen; expiry is explicit gap evidence, not a deliverable
     // transaction. On cancellation no staged deliveries or attempt changes are committed.
     signal?.throwIfAborted();
+    if (pendingListedTo !== undefined) listedTo = Math.max(listedTo ?? 0, pendingListedTo);
     for (const transaction of transactions) {
       stage.delete(transaction.signature);
       older.delete(transaction.signature);
