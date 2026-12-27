@@ -71,18 +71,42 @@ export type ReadModelPageContinuation = ReadModelContinuation
 /** The cursor belongs to the recorded collection, not the entire view.
  * "end" means the observed collection reported no continuation, not that
  * unrelated panels are complete or fresh. Missing evidence is not an empty
- * collection. Partial coverage may have an observed continuation. */
+ * collection. Partial coverage may have an observed continuation.
+ *
+ * A direct caller can pass any runtime value, so this function never throws.
+ * Whatever `readModelError` calls "unavailable" is unavailable here too, with
+ * one exception: a "frontier-pending" view still reports the continuation of
+ * the collection it recorded. That grants no authority over pending fields. */
 export function readModelContinuation(view: ReadModelCursorView): ReadModelContinuation {
-  if (view.freshness === "stale" || view.state === "stale") return { kind: "stale" };
-  if (view.data === null || view.state === "error" || view.state === "loading" || view.state === "blocked")
+  try {
+    if (view === null || view === undefined) return { kind: "unavailable" };
+    if (view.freshness === "stale" || view.state === "stale") return { kind: "stale" };
+    if (view.data === null || view.data === undefined || view.freshness !== "not-established") return { kind: "unavailable" };
+    switch (view.state) {
+      case "observed":
+      case "empty":
+      case "partial":
+      case "frontier-pending": break;
+      default: return { kind: "unavailable" }; // Includes any state added later.
+    }
+    let evidence;
+    switch (view.screen) {
+      case "R1-01": evidence = view.data.projects?.evidence; break;
+      case "R1-05":
+      case "R1-07": evidence = view.data.receipts?.evidence; break;
+      default: return { kind: "unavailable" };
+    }
+    if (evidence?.state !== "observed") return { kind: "unavailable" };
+    const collection = evidence.value;
+    // Without its recorded items there is no observed collection to end.
+    if (!Array.isArray(collection?.items)) return { kind: "unavailable" };
+    const cursor = collection.nextCursor;
+    if (cursor === undefined) return evidence.coverage === "observed" ? { kind: "end" } : { kind: "partial" };
+    return typeof cursor === "string" && cursor.trim() !== "" ? { kind: "next", cursor } : { kind: "unavailable" };
+  } catch {
+    // A throwing accessor or a revoked proxy gives no evidence either.
     return { kind: "unavailable" };
-  const evidence = view.screen === "R1-01"
-    ? view.data.projects.evidence
-    : view.data.receipts.evidence;
-  if (evidence.state !== "observed") return { kind: "unavailable" };
-  const cursor = evidence.value.nextCursor;
-  if (cursor !== undefined) return cursor.trim() === "" ? { kind: "unavailable" } : { kind: "next", cursor };
-  return evidence.coverage === "observed" ? { kind: "end" } : { kind: "partial" };
+  }
 }
 
 export interface ReadModelPage<T extends ReadModelCursorView> {

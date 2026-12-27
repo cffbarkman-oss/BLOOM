@@ -48,18 +48,23 @@ async function route(argv: string[]): Promise<void> {
     process.exitCode = await runReplayCommand(argv.slice(1));
   } else if (command === "project-index" || command === "project-status") {
     const { runProjectCommand } = await import("./project-cmd.js");
-    process.exitCode = runProjectCommand(command, argv.slice(1));
+    process.exitCode = await runProjectCommand(command, argv.slice(1));
   } else if (command === "project" || command === "discovery" || command === "evidence" ||
       command === "ledger" || command === "support" || command === "harness" ||
       command === "seed" || command === "frontier" || command === "moderation") {
     const { runReadCommand } = await import("./read-cmd.js");
     process.exitCode = await runReadCommand(command, argv.slice(1));
   } else {
-    const { runMain } = await import("./main.js");
-    await runMain();
+    // Help and usage errors end here, before main.js loads the modules of every command.
+    const { legacyArgs } = await import("./legacy-args.js");
+    if (legacyArgs(argv) !== null) {
+      const { runMain } = await import("./main.js");
+      await runMain();
+      return;
+    }
     if (argv.length === 0 || (argv.length === 1 && (command === "--help" || command === "-h" || command === "help"))) {
       const { PROJECT_USAGE } = await import("./project-cmd.js");
-      const { READ_USAGE } = await import("./read-cmd.js");
+      const { READ_USAGE } = await import("./read-usage.js");
       const { REPLAY_USAGE } = await import("./replay-cmd.js");
       const { BACKUP_USAGE } = await import("./backup-cmd.js");
       const { OPERATOR_USAGE } = await import("./operator-cmd.js");

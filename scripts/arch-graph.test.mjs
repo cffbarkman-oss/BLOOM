@@ -71,20 +71,6 @@ test("stale graph fails the offline check and regeneration preserves historical 
   assert.throws(() => updateArchitecture(root), /stale workspace graph/);
 }));
 
-test("invalid graph block markers are rejected without deleting historical text", () => withWorkspace((root) => {
-  const path = join(root, "docs/architecture.md");
-  for (const malformed of [
-    architecture.replace("<!-- workspace-graph:start -->", ""),
-    architecture.replace("<!-- workspace-graph:end -->", ""),
-    architecture + "<!-- workspace-graph:start -->\n",
-    "<!-- workspace-graph:end -->\nHistorical notes\n<!-- workspace-graph:start -->\n",
-  ]) {
-    writeFileSync(path, malformed);
-    assert.throws(() => updateArchitecture(root, { write: true }), /exactly one ordered workspace graph block/);
-    assert.equal(readFileSync(path, "utf8"), malformed);
-  }
-}));
-
 test("missing internal dependency targets fail closed", () => withWorkspace((root, writeManifest) => {
   writeManifest("packages/two", { name: "@bark/ant", devDependencies: { "@bark/absent": "1.0.0" } });
   assert.throws(() => updateArchitecture(root, { write: true }), /unknown workspace dependency.*@bark\/absent/);

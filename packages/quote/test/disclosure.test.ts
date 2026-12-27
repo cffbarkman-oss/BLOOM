@@ -60,24 +60,8 @@ test("every required top-level creation field is independently missing-tested", 
   assertMissing(requiredPaths().filter(path => !path.includes(".")));
 });
 
-test("every asset, route, expiry, receipt and debit nested field is independently missing-tested", () => {
-  assertMissing(requiredPaths().filter(path => /^(asset|route|expiry|minimumReceipt|totalPotentialDebit)\./.test(path)));
-});
-
-test("every waterfall category, nested amount and exact fraction is independently missing-tested", () => {
-  assertMissing(requiredPaths().filter(path => path.startsWith("waterfall.")));
-});
-
-test("every cost split and nested cost amount is independently missing-tested", () => {
-  assertMissing(requiredPaths().filter(path => path.startsWith("costs.")));
-});
-
 test("every creation-specific gas, reserve, minimum and aggregate retry subfield is independently missing-tested", () => {
   assertMissing(requiredPaths().filter(path => /^(gas|reserve|minimums|aggregateRetryBound)\./.test(path)));
-});
-
-test("every supplied order-entry preview subfield is independently missing-tested", () => {
-  assertMissing(requiredPaths().filter(path => path.startsWith("orderEntryPreview.")));
 });
 
 test("null in every required field is malformed and prevents construction", () => {

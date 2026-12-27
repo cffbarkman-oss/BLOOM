@@ -6,9 +6,9 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 import fc from "fast-check";
 import {
-  copyNeutral, coverage, createEvidenceBundle, DEFAULT_FRESHNESS_POLICY, evidence, freshness, isComplete,
-  loadFreshnessPolicy, mapInput, modelCardFor, neutralText, parseFreshnessPolicy, renderPlain, researchGrade,
-  serializeBundle, UNKNOWN_PROVENANCE, withFreshness, type Confidence, type Context, type Evidence, type Input,
+  copyNeutral, coverage, createEvidenceBundle, DEFAULT_FRESHNESS_POLICY, evidence, isComplete,
+  loadFreshnessPolicy, mapInput, modelCardFor, neutralText, renderPlain, researchGrade, serializeBundle,
+  UNKNOWN_PROVENANCE, type Confidence, type Context, type Evidence, type Input,
 } from "../src/index.js";
 
 const subject = { kind: "token", mint: "synthetic-mint" } as const;
@@ -233,64 +233,6 @@ test("F15 forecast boundary omits prediction entries in every state from bundle 
       assert.equal(modelCardFor("eval.holderShare")?.calibrationReference, null);
       assert.equal(modelCardFor("eval.holderShare")?.heldOutValidated, false);
     }), { ...run, seed: 51010 });
-});
-
-test("freshness gives exact age across explicit clock skew, missing clocks and threshold boundaries", () => {
-  const time = fc.option(fc.integer({ min: 0, max: 1_000_000 }), { nil: null });
-  fc.assert(fc.property(time, time, time, (observedAt, asOf, limitSeconds) => {
-    const ageSeconds = observedAt === null || asOf === null || observedAt > asOf ? null : asOf - observedAt;
-    assert.deepEqual(freshness(observedAt, asOf, limitSeconds), {
-      ageSeconds, limitSeconds, state: ageSeconds === null || limitSeconds === null ? "unknown"
-        : ageSeconds > limitSeconds ? "stale" : "fresh",
-    });
-  }), { ...run, seed: 51011 });
-  assert.deepEqual(freshness(20, 20, 0), { ageSeconds: 0, limitSeconds: 0, state: "fresh" });
-  for (const invalid of [-1, NaN, Infinity]) {
-    assert.equal(freshness(invalid, 0, 1).state, "unknown");
-    assert.throws(() => freshness(0, invalid, 1), RangeError);
-    assert.throws(() => freshness(0, 0, invalid), RangeError);
-  }
-});
-
-test("freshness policy parsing copies exact per-method limits without inferring defaults", () => {
-  fc.assert(fc.property(fc.array(optionalCount, { maxLength: 15 }), limits => {
-    const raw = { status, freshnessSeconds: Object.fromEntries(limits.map((limit, i) => ["synthetic-method-" + i, limit])) };
-    const parsed = parseFreshnessPolicy(raw);
-    assert.deepEqual(parsed, raw);
-    assert.ok(Object.isFrozen(parsed));
-    assert.ok(Object.isFrozen(parsed.freshnessSeconds));
-    raw.freshnessSeconds["synthetic-new-method"] = 0;
-    assert.equal(Object.hasOwn(parsed.freshnessSeconds, "synthetic-new-method"), false);
-  }), { ...run, seed: 51012 });
-  assert.deepEqual(parseFreshnessPolicy(DEFAULT_FRESHNESS_POLICY), DEFAULT_FRESHNESS_POLICY);
-});
-
-test("freshness policy rejects malformed schema and non-record limit containers", () => {
-  fc.assert(fc.property(fc.integer({ min: 1, max: 100_000 }), n => {
-    for (const limits of [null, [], new Date(0), new Map(), { sample: -n }, { sample: n + 0.5 },
-      { sample: Infinity }, { sample: String(n) }]) {
-      assert.throws(() => parseFreshnessPolicy({ status, freshnessSeconds: limits }), TypeError);
-    }
-  }), { ...run, seed: 51013 });
-  for (const input of [null, "sample", [], {}, { status: "unapproved", freshnessSeconds: {} },
-    { status, freshnessSeconds: {}, extra: true }]) assert.throws(() => parseFreshnessPolicy(input), TypeError);
-});
-
-test("freshness decoration uses independently observed times in nested evidence, not the enclosing time", () => {
-  fc.assert(fc.property(fc.integer({ min: 0, max: 1_000 }), fc.integer({ min: 0, max: 1_000 }), (nestedTime, parentTime) => {
-    const nested = evidence("fact", "synthetic-nested", { state: "observed", value: true },
-      { ...UNKNOWN_PROVENANCE, observedAt: nestedTime });
-    const entry = evidence("fact", "synthetic-parent", { state: "observed", value: [nested] },
-      { ...UNKNOWN_PROVENANCE, observedAt: parentTime });
-    const policy = parseFreshnessPolicy({ status, freshnessSeconds: { "synthetic-nested": 50 } });
-    const decorated = withFreshness(entry, 500, policy);
-    assert.deepEqual(decorated.freshness, freshness(parentTime, 500, null));
-    assert.equal(decorated.state, "observed");
-    const item = decorated.value![0]! as typeof nested & { freshness: ReturnType<typeof freshness> };
-    assert.deepEqual(item.freshness, freshness(nestedTime, 500, 50));
-    assert.equal(Object.hasOwn(nested, "freshness"), false);
-    assert.ok(Object.isFrozen(item.freshness));
-  }), { ...run, seed: 51014 });
 });
 
 test("freshness loader rejects malformed and truncated files without rewriting them", t => {

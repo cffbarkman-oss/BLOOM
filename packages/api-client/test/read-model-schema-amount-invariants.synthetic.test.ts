@@ -114,9 +114,11 @@ test("readModelError ranks stale first, then missing data, then the state", () =
     for (const freshness of freshnessValues) {
       for (const data of [{}, null]) {
         const view = viewOf(state, freshness, data);
+        const before = structuredClone(view);
         const expected = freshness === "stale" || state === "stale" ? "stale" : data === null ? "unavailable" : presentKinds[state];
         const issue = readModelError(view);
         const label = [state, freshness, data === null ? "null" : "data"].join(" ");
+        assert.deepEqual(view, before, label);
         if (expected === null) {
           assert.equal(issue, null, label);
           continue;
@@ -124,6 +126,10 @@ test("readModelError ranks stale first, then missing data, then the state", () =
         assert.ok(issue instanceof ReadModelError && issue instanceof Error, label);
         assert.deepEqual([issue.name, issue.kind, issue.message], ["ReadModelError", expected, "Bark read model: " + expected], label);
         assert.equal(issue.view, view, label);
+        // Classification keeps the supplied evidence: same object, unchanged content, still synthetic and blocked.
+        assert.deepEqual(issue.view, before, label);
+        assert.equal(issue.view.synthetic, true, label);
+        assert.equal(issue.view.action, "blocked", label);
         assert.notEqual(readModelError(view), issue, label);
       }
     }
@@ -316,7 +322,7 @@ const rejectedEverywhere = [
 test("parseBaseUnits gives each domain exactly its canonical strings", () => {
   const rows: readonly (readonly [string, bigint | "rejected", bigint | "rejected", bigint | "rejected"])[] = [
     ["0", 0n, 0n, "rejected"],
-    ["-0", 0n, "rejected", "rejected"],
+    ["-0", "rejected", "rejected", "rejected"],
     ["1", 1n, 1n, 1n],
     ["-1", -1n, "rejected", "rejected"],
     ["10", 10n, 10n, 10n],
@@ -370,7 +376,10 @@ test("parseBaseUnits agrees with the integer patterns of the wire schema", () =>
     assert.ok(generated.includes(JSON.stringify(wirePatterns[domain])), domain + " pattern is still declared");
     for (const units of corpus) {
       const onWire = schemaProblems({ type: "string", pattern: wirePatterns[domain] }, units, {}).length === 0;
-      assert.equal(outcome(units, domain) !== "rejected", onWire, JSON.stringify(units) + " " + domain);
+      // One difference: the signed wire pattern admits "-0" and the parser refuses it.
+      const wireOnly = domain === "signed" && units === "-0";
+      if (wireOnly) assert.equal(onWire, true, "the signed wire pattern admits negative zero");
+      assert.equal(outcome(units, domain) !== "rejected", onWire && !wireOnly, JSON.stringify(units) + " " + domain);
     }
   }
 });

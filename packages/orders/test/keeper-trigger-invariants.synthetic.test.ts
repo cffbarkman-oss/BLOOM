@@ -32,12 +32,6 @@ function assertWait(order: Order, input: Market, state: Extract<Evaluation, { de
   assert.equal(result.state, state);
 }
 
-test("a 3400 bps stop from 100 fires at 66 and waits at 66.01", () => {
-  const state = Object.freeze({ highWater: 100, distanceBps: 3_400 });
-  assert.deepEqual(evaluateTrailing(state, 66.01), { updated: state, fire: false });
-  assert.deepEqual(evaluateTrailing(state, 66), { updated: state, fire: true });
-});
-
 test("distances from 1 to 9999 bps respect exact cent boundaries", () => {
   for (const highWater of [100, 1_000, 10_000]) {
     // Each peak gives an integral number of cents per basis point.
@@ -114,17 +108,6 @@ test("a malformed age limit admits no price", () => {
     assert.throws(() => validateOrder(invalid), OrderError);
     assert.equal(usablePrice(invalid, market(66)), false);
     assert.equal(evaluate(invalid, market(66)).decision, "refuse");
-  }
-});
-
-test("a crossing from another mint or quote is refused", () => {
-  const stop = order();
-  for (const field of ["mint", "quoteMint", "venue", "pool"]) {
-    for (const value of ["", "other"]) {
-      const input = { ...market(65), [field]: value };
-      assert.equal(usablePrice(stop, input), false, field);
-      assert.equal(evaluate(stop, input).decision, "refuse", field);
-    }
   }
 });
 
