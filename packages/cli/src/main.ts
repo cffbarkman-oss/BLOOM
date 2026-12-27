@@ -47,15 +47,34 @@ async function runQuote(
   process.stdout.write(renderOrder(order, null) + String.fromCharCode(10));
 }
 
-// Each invocation reads its own argument snapshot through an async-local scope, so overlapping in-process
-// calls never share or restore a mutable process.argv. Outside a scope, process.argv behaves as before.
+// Each invocation runs its handler inside an async-local scope holding its own argument snapshot, and process.argv
+// reads that snapshot only while the handler's own code runs. process.argv is never assigned by dispatch.
+// A callback that a handler schedules (setImmediate, timers) inherits the scope, but once control has returned to the
+// caller such a callback runs on top of the entry module, the test runner or user code, never on top of a command
+// module. In that case process.argv is the caller's real array, so a later invocation started there reads its own
+// arguments. packages/cli/src/entry.ts saves and restores process.argv around route(); those reads and writes always
+// use the real array.
 const argvScope = new AsyncLocalStorage<string[]>();
 let backingArgv = process.argv;
+const COMMAND_FRAME = /\/packages\/cli\/(?:dist\/)?src\/(?:main|commands\/[^/]+)\.js/;
+const ENTRY_FRAME = /\/packages\/cli\/(?:dist\/)?src\/entry\.js/;
+
+function readFromEntry(): boolean {
+  const lines = (new Error().stack ?? "").split("\n").slice(2);
+  for (const line of lines) {
+    if (ENTRY_FRAME.test(line)) return true;
+    if (COMMAND_FRAME.test(line)) return false;
+  }
+  return true;
+}
+
 Object.defineProperty(process, "argv", {
   configurable: true,
   enumerable: true,
   get(): string[] {
-    return argvScope.getStore() ?? backingArgv;
+    const scoped = argvScope.getStore();
+    if (scoped === undefined || readFromEntry()) return backingArgv;
+    return scoped;
   },
   set(value: string[]) {
     backingArgv = value;
@@ -67,7 +86,7 @@ function runWithArgv<T>(argv: readonly string[], fn: () => Promise<T>): Promise<
 }
 
 async function main(): Promise<void> {
-  const argv = [...process.argv];
+  const argv = [...backingArgv];
   const args: Args | null = legacyArgs(argv.slice(2));
   if (args === null) return;
 

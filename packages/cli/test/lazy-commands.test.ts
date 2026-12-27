@@ -137,3 +137,42 @@ test("staggered overlapping runMain calls keep each invocation's arguments and l
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a command scheduled from a finished handler's callback sees the caller's process.argv, not the finished invocation's snapshot", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-cli-callback-"));
+  const firstOut = join(dir, "first.html");
+  const secondOut = join(dir, "second.html");
+  const prevArgv = process.argv;
+  const prevWrite = process.stdout.write;
+  process.stdout.write = (() => true) as typeof process.stdout.write;
+  const mint = "11111111111111111111111111111111";
+  let second: Promise<void> | undefined;
+  let scheduled: Promise<void> | undefined;
+  const callerAfter = ["node", "cli", "demo", mint, "--out", secondOut];
+  // stdout.write runs inside the first handler's async-local scope; a callback created there inherits that scope.
+  process.stdout.write = (() => {
+    if (scheduled === undefined) {
+      scheduled = new Promise<void>((resolve) => {
+        setImmediate(() => {
+          process.argv = callerAfter;
+          second = runMain();
+          resolve();
+        });
+      });
+    }
+    return true;
+  }) as typeof process.stdout.write;
+  try {
+    process.argv = ["node", "cli", "demo", mint, "--out", firstOut];
+    await runMain();
+    await scheduled;
+    assert.ok(second !== undefined, "the callback should have started the second invocation");
+    await second;
+    assert.equal(existsSync(secondOut), true, "callback-scheduled demo should write its own --out path");
+    assert.strictEqual(process.argv, callerAfter, "caller process.argv must be unchanged");
+  } finally {
+    process.argv = prevArgv;
+    process.stdout.write = prevWrite;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
