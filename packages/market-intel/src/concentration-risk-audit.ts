@@ -16,16 +16,20 @@
  * It never replaces the individually stated flags on a token page.
  *
  * Missing evidence never lowers a tier and never reads as absence. Everything not
- * established is listed in `gaps`. With any gap, the tier is a floor while the
- * authority evidence and the holder keying stay the same. Closing a gap can raise it,
- * and lowers it in two cases only, where the new evidence removes a signal:
+ * established is listed in `gaps`. With any gap, the tier is a floor only while the
+ * authority evidence, holder keying, and exclusion decisions stay the same. Closing a
+ * gap can raise it, and lowers it in three cases where new evidence removes a signal:
  *
  * - The signal rests on a provider's view. Bark's own read overrules that view.
  *   Another provider that disagrees leaves the flag unknown.
  * - The balances are keyed by token account. Once they are keyed by owner, an
  *   exclusion claim that names the owner applies and takes its balances out.
+ * - Exclusion evidence is unresolved. Once a verifiable exclusion (for example, from a
+ *   venue registry) is established for a large balance, removing that balance can drop
+ *   a concentration signal.
  *
- * While either case is still possible, a surface must not show the tier as "at least".
+ * While any of these three cases (including unresolved exclusion evidence) remains
+ * possible, a surface must not present the tier as "at least" or as a minimum tier.
  * "none-observed" needs no signal and no gap at all. With a gap and no signal the
  * tier is "undetermined".
  *
@@ -216,8 +220,9 @@ export type HolderConcentrationRiskSummary =
       /** Concentration signals first, then authority signals, each in fixed id order. */
       readonly signals: readonly HolderRiskSignal[];
       /**
-       * What was not established. If this is not empty, `tier` is a floor while the authority
-       * evidence and the holder keying stay the same. The file header names both exceptions.
+       * What was not established. If this is not empty, `tier` is a floor only while authority
+       * evidence, holder keying, and exclusion decisions stay the same. The file header names
+       * all three exceptions and prohibits minimum-tier wording while exclusion evidence is unresolved.
        */
       readonly gaps: readonly HolderRiskGap[];
       /** Null when supply is unknown or zero. */
@@ -300,20 +305,52 @@ function concentrationSignals(concentration: ConcentrationEvidence): Concentrati
   });
 }
 
-function authoritySignal(flag: AuthorityFlag): AuthoritySignal[] {
+const COMPANION_AUTHORITY: Readonly<Partial<Record<AuthorityFlagId, AuthorityFlagId>>> = {
+  "transfer-fee": "transfer-fee-authority",
+  "transfer-hook": "transfer-hook-authority",
+};
+
+function sourceKey(source: FactSource): string {
+  return source.kind === "bark-read" ? "bark-read:" + source.slot : "provider:" + source.source;
+}
+
+function sourceLabel(source: FactSource): string {
+  return source.kind === "bark-read" ? "bark-read slot " + source.slot : "provider " + source.source;
+}
+
+function authoritySignal(flag: AuthorityFlag, allFlags: readonly AuthorityFlag[]): AuthoritySignal[] {
   if (flag.status !== "observed-true") return [];
+  let basis: readonly FactSource[] = flag.basis;
+  let text = flag.text;
+  const companionId = COMPANION_AUTHORITY[flag.id];
+  if (companionId !== undefined) {
+    const companion = allFlags.find((other) => other.id === companionId);
+    if (companion !== undefined && companion.basis.length > 0) {
+      const seen = flag.basis.map(sourceKey);
+      const extra = companion.basis.filter((src) => !seen.includes(sourceKey(src)));
+      if (extra.length > 0) {
+        basis = [...flag.basis, ...extra];
+        text = flag.text + "; controlling authority provenance (" + companionId + "): " + companion.basis.map(sourceLabel).join(", ");
+      }
+    }
+  }
   return [{
     from: "authority",
     id: flag.id,
     tier: AUTHORITY_FLAG_TIERS[flag.id],
-    text: flag.text,
-    basis: flag.basis,
+    text,
+    basis,
     addresses: flag.addresses,
   }];
 }
 
 function authorityGaps(flag: AuthorityFlag): HolderRiskGap[] {
-  if (flag.status === "observed-true") return [];
+  if (flag.status === "observed-true") {
+    if (flag.fee !== null && flag.fee.scheduled.status !== "observed") {
+      return [{ code: "fee-schedule-not-observed", flag: flag.id, reason: flag.fee.scheduled.reason }];
+    }
+    return [];
+  }
   if (flag.status !== "observed-false") return [{ code: "flag-not-observed", flag: flag.id, reason: flag.reason }];
   // A provider's "absent" is only a view, not ground truth (risk-state spec S-11). The check stays open.
   if (flag.basis[0]?.kind !== "bark-read") return [{ code: "flag-provider-only", flag: flag.id, reason: null }];
@@ -379,7 +416,7 @@ export function summarizeHolderConcentrationRisk(input: HolderConcentrationRiskI
   const concentration = totalSupply === null || totalSupply === 0n ? null : measureConcentration(views, totalSupply);
   const signals: HolderRiskSignal[] = [
     ...(concentration === null ? [] : concentrationSignals(concentration)),
-    ...authority.flags.flatMap(authoritySignal),
+    ...authority.flags.flatMap((flag) => authoritySignal(flag, authority.flags)),
   ];
   const gaps: HolderRiskGap[] = [
     ...(concentration === null

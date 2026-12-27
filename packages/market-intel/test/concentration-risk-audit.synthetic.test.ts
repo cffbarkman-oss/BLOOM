@@ -658,3 +658,74 @@ test("the tier tables are pinned and frozen", () => {
   ];
   for (const table of tables) assert.ok(Object.isFrozen(table));
 });
+
+test("B1: mixed-source transfer-fee and transfer-hook signals preserve independent controlling-authority provenance", () => {
+  const feeBark: TransferFeeFacts = {
+    extension: true,
+    current: { basisPoints: 100, maximumFee: 10_000n },
+    scheduled: seen(null),
+    authority: { status: "unknown", reason: "field-missing" },
+  };
+  const feeProvider: TransferFeeFacts = {
+    extension: true,
+    current: null,
+    scheduled: { status: "unknown", reason: "field-missing" },
+    authority: seen(revoked),
+  };
+  const feeSummary = assessed({
+    authoritySources: [from(BARK, { transferFee: seen(feeBark) }), from(GOPLUS, { transferFee: seen(feeProvider) })],
+  });
+  const feeSig = feeSummary.signals.find((s) => s.from === "authority" && s.id === "transfer-fee");
+  assert.ok(feeSig !== undefined && feeSig.from === "authority");
+  assert.ok(feeSig.basis.some((b) => b.kind === "bark-read"), "keeps Bark basis for fee");
+  assert.ok(feeSig.basis.some((b) => b.kind === "provider" && b.source === "GoPlus"), "preserves provider basis for fee authority");
+  assert.match(feeSig.text, /GoPlus/);
+
+  const hookBark: TransferHookFacts = {
+    extension: true,
+    program: { present: true, address: HOOK_PROGRAM },
+    authority: { status: "unknown", reason: "field-missing" },
+  };
+  const hookProvider: TransferHookFacts = {
+    extension: true,
+    program: { present: false },
+    authority: seen(revoked),
+  };
+  const hookSummary = assessed({
+    authoritySources: [from(BARK, { transferHook: seen(hookBark) }), from(GOPLUS, { transferHook: seen(hookProvider) })],
+  });
+  const hookSig = hookSummary.signals.find((s) => s.from === "authority" && s.id === "transfer-hook");
+  assert.ok(hookSig !== undefined && hookSig.from === "authority");
+  assert.ok(hookSig.basis.some((b) => b.kind === "bark-read"), "keeps Bark basis for hook");
+  assert.ok(hookSig.basis.some((b) => b.kind === "provider" && b.source === "GoPlus"), "preserves provider basis for hook authority");
+  assert.match(hookSig.text, /GoPlus/);
+});
+
+test("B2: establishing exclusion evidence can lower tier from critical to none-observed with same authority & owner keying", () => {
+  const before = assessed({
+    holders: [{ owner: POOL, amount: 200n }, ...equalHolders(199, 1n)],
+    totalSupply: 400n,
+  });
+  assert.equal(before.tier, "critical");
+  assert.ok(before.gaps.some((g) => g.code === "supply-partly-observed"));
+
+  const after = assessed({
+    holders: [{ owner: POOL, amount: 200n }, ...equalHolders(200, 1n)],
+    totalSupply: 400n,
+    exclusions: [{ owner: POOL, identity: "owner", classification: "pool", source: "venue registry" }],
+  });
+  assert.equal(after.tier, "none-observed");
+  assert.deepEqual(after.gaps, []);
+});
+
+test("R1: live transfer fee with unknown schedule preserves fee-schedule-not-observed gap", () => {
+  const liveFeeUnknownSched: TransferFeeFacts = {
+    extension: true,
+    current: { basisPoints: 100, maximumFee: 10_000n },
+    scheduled: { status: "unknown", reason: "field-missing" },
+    authority: seen(revoked),
+  };
+  const summary = assessed({ authoritySources: [from(BARK, { transferFee: seen(liveFeeUnknownSched) })] });
+  assert.equal(summary.tier, "high");
+  assert.ok(summary.gaps.some((g) => g.code === "fee-schedule-not-observed" && g.flag === "transfer-fee"));
+});
