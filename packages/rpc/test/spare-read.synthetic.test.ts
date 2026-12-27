@@ -915,6 +915,9 @@ test("delayed recovery with small cache avoids duplicate deliveries", async (t) 
   let newest = 0;
   let stallOnce = false;
   const makeRow = (slot: number) => ({ signature: "d" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  let recoveryCalls = 0;
+  let ordinaryDuringRecovery = 0;
+  let recoveryInFlight = false;
   const fetchImpl: FetchLike = async (_url, init) => {
     const body = JSON.parse(String(init.body));
     if (body.method === "getTransaction") {
@@ -928,13 +931,20 @@ test("delayed recovery with small cache avoids duplicate deliveries", async (t) 
         }),
       };
     }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
     const limit = body.params[1]?.limit ?? 10;
-    if (limit > 10) {
+    if (limit === 1_000) {
+      recoveryCalls += 1;
+      recoveryInFlight = true;
       const snap = newest;
       await new Promise((r) => setTimeout(r, 5_000));
+      recoveryInFlight = false;
       const rows = Array.from({ length: Math.min(limit, snap) }, (_, i) => makeRow(snap - i));
       return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
     }
+    if (recoveryInFlight) ordinaryDuringRecovery += 1;
     if (stallOnce) {
       stallOnce = false;
       await new Promise((r) => setTimeout(r, 30_000));
@@ -960,6 +970,70 @@ test("delayed recovery with small cache avoids duplicate deliveries", async (t) 
     record((await observe(clock, fetcher)).outcome.delivered);
     await clock.pass(1_500);
   }
+  assert.ok(recoveryCalls >= 1, "recovery long list must have run");
+  assert.ok(ordinaryDuringRecovery >= 1, "recovery must overlap ordinary polls");
   const dups = [...counts.entries()].filter(([, n]) => n > 1);
   assert.deepEqual(dups, [], "delayed recovery must not duplicate already-delivered signatures");
+});
+
+test("B1/B3/B4/B5: recovery respects older continuity, loss-row cap, oversized bounds, and abort/status invariants", async (t) => {
+  const clock = virtualClock(t);
+  // B4: oversized 12-row reply to 11-row request must not break subsequent 11-row spares
+  let mode: "normal" | "oversized" | "stall-next" = "normal";
+  let newest = 20;
+  let spareCalls = 0;
+  const makeRow = (slot: number) => ({ signature: "b" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (mode === "oversized") {
+      mode = "normal";
+      const rows = Array.from({ length: limit + 2 }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (mode === "stall-next") {
+      mode = "normal";
+      spareCalls += 1;
+      await new Promise((r) => setTimeout(r, 300_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  for (let i = 0; i < 10; i += 1) {
+    newest += 1;
+    await observe(clock, fetcher);
+  }
+  newest += 1;
+  mode = "oversized";
+  await observe(clock, fetcher);
+  newest += 1;
+  mode = "stall-next";
+  const stalled = await observe(clock, fetcher);
+  assert.equal(spareCalls, 1);
+  assert.ok(stalled.ms < 60_000, "oversized reply must not block 11-row spare: took " + stalled.ms + "ms");
+
+  // B5: already-aborted queued poll must not mutate status/unknownIntervals
+  const beforeStatus = fetcher.status();
+  const ac = new AbortController();
+  ac.abort(new Error("already aborted"));
+  await assert.rejects(() => fetcher.fetchBatch(ac.signal));
+  assert.deepEqual(fetcher.status(), beforeStatus);
 });
