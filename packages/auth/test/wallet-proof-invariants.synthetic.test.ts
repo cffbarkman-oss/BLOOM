@@ -142,8 +142,8 @@ test("small-order keys are never wallets", () => {
 test("a keyless forgery that Node verifies is still a bad wallet", () => {
   // Take a key A of order dividing 8. When 8 divides the hash h, hA is the identity, so R = rB with
   // S = r verifies for any r. Nobody holds a key for A, and this R is an ordinary point.
-  // OpenSSL 3.0 (Node 22) accepts these cofactorless forgeries in crypto.verify; OpenSSL 3.5 (Node 24)
-  // rejects small-order keys in crypto.verify itself. Either way, verifyBindingProof must refuse them
+  // Some Node builds (Node 22) accept these cofactorless forgeries in crypto.verify; others (Node 24)
+  // reject small-order keys in crypto.verify itself. Either way, verifyBindingProof must refuse them
   // upfront as bad-wallet (never bad-signature or ok).
   const scalars = Array.from({ length: 64 }, (_, index) => {
     const signer = syntheticSigner(index + 1);
