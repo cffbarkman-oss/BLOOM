@@ -486,6 +486,9 @@ export class FileEventStore {
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
     const observed = view.observations === undefined ? undefined : { ...previous };
     this.inPlaceUpdates++;
+    if (valid && !envelope(previous)) {
+      for (const key of Reflect.ownKeys(previous)) delete (previous as unknown as Record<PropertyKey, unknown>)[key];
+    }
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
     if (transactionPosition(previous) === "unknown-position") view.positionsSeen = 0;
     if (observed !== undefined &&
@@ -565,6 +568,7 @@ export class FileEventStore {
       if (!valid) this.malformed(event, this.view);
       const id = canonicalEventId(event);
       const previous = this.view.eventsById.get(id);
+      if (!valid && previous !== undefined && envelope(previous)) continue;
       // Remove before publication mutates replay order in place.
       if (previous !== undefined && envelope(previous)) {
         if (previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
@@ -573,9 +577,10 @@ export class FileEventStore {
       this.publish(event, this.view, valid);
       // Invalid typed appends remain in the existing diagnostics/read view, but cannot
       // enter a replay-order index whose binary searches require valid total-order keys.
-      if (valid) {
-        this.view.readHistory.add(this.view.eventsById.get(id)!);
-        if (event.kind === "trade" && event.mint !== undefined) affectedMints.add(event.mint);
+      const published = this.view.eventsById.get(id)!;
+      if (valid && envelope(published)) {
+        this.view.readHistory.add(published);
+        if (published.kind === "trade" && published.mint !== undefined) affectedMints.add(published.mint);
       }
     }
     this.view.readHistory.prepare(affectedMints);
@@ -739,7 +744,7 @@ export class FileEventStore {
         // Never append a new ambiguous legacy ID from a complete legacy envelope producer.
         next = structuredClone(id === event.id ? event : { ...event, id });
       }
-      staged.set(id, next);
+      if (previous === undefined || !envelope(previous) || envelope(next)) staged.set(id, next);
       writes.push(next);
     }
     // A failed diagnostic append must fail the operation rather than conceal the conflict.
