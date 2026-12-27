@@ -177,7 +177,7 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
       source: fc.constantFrom("bark-journal", "bark-observed-data", "onchain-public-read", "reviewer-capture", "reporter-supplied" as const),
       state: fc.constantFrom("reviewer-verified", "reviewer-verified", "reviewer-verified", "reported", "rejected", "unavailable" as const),
       reviewer: fc.constantFrom("reviewer-a", "reviewer-b", "reviewer-a", "reviewer-b", "conflicted-reviewer"),
-      reporter: fc.constantFrom("reporter-x", "reporter-y", "reporter-z"),
+      reporter: fc.constantFrom("reporter-x", "reporter-y", "reporter-z", "reviewer-a", "reviewer-b"),
       proof: fc.option(fc.nat(4), { nil: undefined, freq: 2 }),
       ground: fc.constantFrom("threatening-content", "threatening-content", "threatening-content", "threatening-content", "phishing-link", "scam-report" as const),
       digestSlot: fc.nat(400),
@@ -215,7 +215,7 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
       assert.deepEqual(actions(withoutFacts), actions(withFacts));
       seen[withFacts]++;
       if (specs.some(s => s.trading)) removedSome++;
-    }), { numRuns: 600, seed: 20261219 });
+    }), { numRuns: 1200, seed: 20261219 });
     // Non-vacuous: every level and real removals were exercised.
     for (const level of CORROBORATION_LEVELS) assert.ok(seen[level] > 10, level + " seen " + seen[level] + " " + JSON.stringify(seen));
     assert.ok(removedSome > 300);
@@ -415,4 +415,35 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
     // The full limit of 256 items is accepted.
     assert.equal(corroborationLevel(Array.from({ length: 256 }, (_, i) => unchecked("bulk-" + i)), none), "reported");
   });
+
+  test("a trading fact supplied by a reviewer does not change the level (CE-I3, T-I2)", () => {
+    const proof = phishingProof("p1");
+    const base = assessConductCorroboration(proof, none);
+    assert.equal(base.level, "reviewer-verified");
+    const fact = unchecked("trade", {
+      kind: "trade-size", source: "reporter-supplied", suppliedBy: "reviewer-a",
+      subjectRef: "tx:trade",
+    });
+    const withFact = assessConductCorroboration([...proof, fact], none);
+    assert.equal(withFact.level, base.level);
+    assert.deepEqual(actions(withFact.level), actions(base.level));
+  });
+
+  test("the same post captured twice counts once toward a multi-post proof (CE-S6 rule 5)", () => {
+    const harassment = { ground: "harassment", predicate: "harassment-test", version: 1 };
+    const post = (id: string, subject: string) => verified(id, {
+      proof: "posts", groundTest: harassment, verifiedBy: "reviewer-b", subjectRef: subject,
+    });
+    assert.equal(assessConductCorroboration([post("a", "post:1")], none).level, "reported");
+    assert.equal(assessConductCorroboration([post("a", "post:1"), post("b", "post:1")], none).level, "reported");
+    assert.equal(assessConductCorroboration([post("a", "post:1"), post("b", "post:2")], none).level, "reviewer-verified");
+    assert.equal(assessConductCorroboration([
+      post("a", "post:1"), post("a2", "post:1"), post("b", "post:2"), post("b2", "post:2"),
+    ], none).level, "reviewer-verified");
+    assert.equal(assessConductCorroboration([
+      post("a", "post:1"),
+      verified("b", { proof: "posts", groundTest: harassment, verifiedBy: "reviewer-b", subjectRef: "post:2", digest: digest("a") }),
+    ], none).level, "reviewer-verified");
+  });
+
 });

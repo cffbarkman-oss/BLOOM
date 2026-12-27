@@ -322,7 +322,8 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
   });
 
   // CE-S4: conflicted principals and every case reporter, joined by link group.
-  const conflictRoots = [...conflicted, ...items.flatMap(item => item.suppliedBy === undefined ? [] : [item.suppliedBy])].map(root);
+  // Trading facts weigh zero (CE-I3), so a supplier named only on a trading fact is not a case reporter.
+  const conflictRoots = [...conflicted, ...items.flatMap(item => item.suppliedBy === undefined || trading(item) ? [] : [item.suppliedBy])].map(root);
   const excluded: { id: string; why: ConductExclusion }[] = [];
   const candidates: number[] = [];
   items.forEach((item, i) => {
@@ -354,7 +355,10 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
     const ground = items[parts[0]!]!.ground as ConductGround;
     if (parts.some(i => items[i]!.ground !== ground)) fail("proof " + key + " mixes grounds");
     const needs = CONDUCT_PROOF_PARTS[ground];
-    if (parts.length < needs.minParts || !needs.kinds.every(kind => parts.some(i => items[i]!.kind === kind))) {
+    // The same post captured twice is still one part: count distinct subjectRef values, not records.
+    // Digests are not required to differ, because repeated posts can have identical bytes.
+    const distinctParts = new Set(parts.map(i => items[i]!.subjectRef)).size;
+    if (distinctParts < needs.minParts || !needs.kinds.every(kind => parts.some(i => items[i]!.kind === kind))) {
       for (const i of parts) excluded.push({ id: items[i]!.id, why: "incomplete-proof" });
       continue;
     }
