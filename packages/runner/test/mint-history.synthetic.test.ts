@@ -294,9 +294,9 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.deepEqual(chart(), before);
     store.append([late, unplaced]);
     assert.equal(chart().total, before.total + 2);
-    store.append([{ ...unplaced, transactionIndex: -1 }]); // no longer valid: its candle goes
-    assert.equal(chart().total, before.total + 1);
-    assert.equal(chart().orderingUncertain, false);
+    store.append([{ ...unplaced, transactionIndex: -1 }]); // malformed overwrite of valid occurrence is skipped
+    assert.equal(chart().total, before.total + 2);
+    assert.equal(chart().orderingUncertain, true);
     store.append([row(9_002, mint, 9_200, { payload: { ...(late.payload as object), quoteDecimals: 999 } })]);
     assert.throws(chart, { code: "chart-history-unavailable", reason: "invalid-history" });
   });
@@ -361,7 +361,7 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     const strBase = row(9_700, mint, 9_700);
     delete strBase.transactionIndex;
     delete strBase.pool;
-    (strBase.payload as Record<string, unknown>).baseSize = "10";
+    (strBase.payload as Record<string, unknown>).baseSize = 10n;
     storeA.append([strBase]);
     storeA.append([{ ...strBase, transactionIndex: -1, pool: "InvalidPool" }]);
     const corr = row(9_700, mint, 9_700, { transactionIndex: 3, pool: "CorrectPool" });
@@ -423,6 +423,49 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.equal(store.tradeHistoryPage(mintC, 1).items[0]?.pool, "PoolC");
     assert.throws(() => store.candleHistoryPage(mintC, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
     assert.equal(store.all().filter(e => e.mint === mintA).length, beforeCount, "mixed suffix still keeps untouched mintA invalid row");
+  });
+
+  test("a " + size + " mint bounds staged reconciliation payloads, preserves conflict-only recency, and orders first-accepted rejected rows", t => {
+    // 1) Repeated sparse enrichments of one reconciled occurrence stage a single merged event.
+    const path1 = join(directory(t), "events-sparse.jsonl"), store1 = new FileEventStore(path1, quiet), mint = mintName(0);
+    store1.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    const bad = row(9_950, mint, 9_950, { transactionIndex: -1 });
+    store1.append([bad]);
+    const ser = (e: unknown) => JSON.stringify(e, (_k, v) => typeof v === "bigint" ? v.toString() : v);
+    const lines: string[] = [ser(row(9_950, mint, 9_950, { transactionIndex: 1, payload: { ...(bad.payload as object), k0: 0 } }))];
+    for (let i = 1; i <= 100; i++) {
+      lines.push(ser(row(9_950, mint, 9_950, { transactionIndex: 1, payload: { ...(bad.payload as object), ["k" + i]: i } })));
+    }
+    appendFileSync(path1, lines.join("\n") + "\n");
+    const fresh1 = new FileEventStore(path1, quiet);
+    assert.deepEqual(store1.all(), fresh1.all());
+    assert.equal(store1.tradeHistoryPage(mint, 500).total, fresh1.tradeHistoryPage(mint, 500).total);
+
+    // 2) Conflict-only suffix after a newer unrelated event preserves pre-refresh lastAppendedAt.
+    const path2 = join(directory(t), "events-conflict-recency.jsonl"), store2 = new FileEventStore(path2, quiet);
+    store2.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    const evA = row(9_960, mint, 10_100);
+    const evB = row(9_961, mint, 10_200);
+    store2.append([evA]);
+    store2.append([{ ...evA, transactionIndex: -1 }]);
+    store2.append([evB]);
+    const conflictA = { ...evA, payload: { ...(evA.payload as object), price: 999 } };
+    appendFileSync(path2, ser(conflictA) + "\n");
+    const fresh2 = new FileEventStore(path2, quiet);
+    assert.equal(store2.healthObservation().lastAppendedAt, fresh2.healthObservation().lastAppendedAt);
+    assert.equal(store2.healthObservation().lastAppendedAt, evB.blockTime);
+
+    // 3) First acceptance of a previously rejected occurrence lands at its suffix position (all/lastEvent parity).
+    const path3 = join(directory(t), "events-first-accept.jsonl"), store3 = new FileEventStore(path3, quiet);
+    store3.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    const rejA = row(9_970, mint, 10_300, { transactionIndex: -1, payload: { ...(bad.payload as object), creator: "CreatorA" } });
+    const valB = row(9_971, mint, 10_301, { payload: { ...(bad.payload as object), creator: "CreatorB" } });
+    const accA = row(9_970, mint, 10_300, { transactionIndex: 0, payload: { ...(bad.payload as object), creator: "CreatorA" } });
+    store3.append([rejA]);
+    appendFileSync(path3, [ser(valB), ser(accA)].join("\n") + "\n");
+    const fresh3 = new FileEventStore(path3, quiet);
+    assert.deepEqual(store3.all(), fresh3.all());
+    assert.deepEqual(store3.lastEvent(), fresh3.lastEvent());
   });
 
   test("a " + size + " mint preserves suffix append order and health recency during invalid-row reconciliation", t => {

@@ -559,6 +559,7 @@ export class FileEventStore {
    * constructing temporary history indexes, preserving suffix append order and untouched rows. */
   private applyReconciledSuffix(prefixLines: readonly string[], suffixLines: readonly string[], touchedInvalid: ReadonlySet<string>): void {
     const reconciledById = new Map<string, EventEnvelope>();
+    const hadValidPrefix = new Set<string>();
     for (const line of prefixLines) {
       if (line.trim().length === 0) continue;
       let event: EventEnvelope;
@@ -575,10 +576,17 @@ export class FileEventStore {
         event = merged.event;
       }
       reconciledById.set(id, event);
+      hadValidPrefix.add(id);
     }
     const delta = eventView();
-    const orderedEvents: EventEnvelope[] = [];
+    const stagedById = new Map<string, EventEnvelope>();
+    const orderIds: string[] = [];
+    const stage = (id: string, event: EventEnvelope): void => {
+      if (!stagedById.has(id)) orderIds.push(id);
+      stagedById.set(id, event);
+    };
     const restoreOnly = new Set<string>();
+    const firstAcceptedRejected = new Set<string>();
     let lastAppendedAt: number | null = null;
     for (const line of suffixLines) {
       if (line.trim().length === 0) continue;
@@ -609,11 +617,12 @@ export class FileEventStore {
         }
         reconciledById.set(id, event);
         restoreOnly.delete(id);
-        orderedEvents.push(event);
+        if (!hadValidPrefix.has(id)) firstAcceptedRejected.add(id);
+        stage(id, event);
         lastAppendedAt = event.blockTime;
       } else {
         const priorEvent = this.view.eventsById.get(id);
-        const previous = delta.eventsById.get(id) ?? (priorEvent !== undefined && envelope(priorEvent) ? priorEvent : undefined);
+        const previous = stagedById.get(id) ?? (priorEvent !== undefined && envelope(priorEvent) ? priorEvent : undefined);
         if (previous !== undefined) {
           const merged = mergeReplayOccurrence(previous, event);
           if (merged.conflictFields.length > 0) {
@@ -625,17 +634,37 @@ export class FileEventStore {
           }
           event = merged.event;
         }
-        this.publish(event, delta, true, id);
-        orderedEvents.push(event);
+        stage(id, event);
         lastAppendedAt = event.blockTime;
       }
     }
     for (const id of restoreOnly) {
       const prev = reconciledById.get(id);
-      if (prev !== undefined) orderedEvents.push(prev);
+      if (prev !== undefined && !stagedById.has(id)) stage(id, prev);
     }
-    this.publishIndexed(orderedEvents);
-    if (lastAppendedAt !== null) this.view.lastAppendedAt = lastAppendedAt;
+    for (const id of firstAcceptedRejected) {
+      const prior = this.view.eventsById.get(id);
+      if (prior === undefined) continue;
+      this.view.readHistory.remove(prior, false);
+      this.view.invalid.delete(prior);
+      this.view.eventsById.delete(id);
+      const eventIndex = this.view.events.indexOf(prior);
+      if (eventIndex >= 0) this.view.events.splice(eventIndex, 1);
+      if (prior.kind === "trade" && prior.mint !== undefined) {
+        const bucket = this.view.tradesByMint.get(prior.mint);
+        if (bucket !== undefined) {
+          const idx = bucket.indexOf(prior);
+          if (idx >= 0) bucket.splice(idx, 1);
+          if (bucket.length === 0) this.view.tradesByMint.delete(prior.mint);
+        }
+        this.view.tradeRewrites.set(prior.mint, (this.view.tradeRewrites.get(prior.mint) ?? 0) + 1);
+      }
+      this.view.observations = undefined;
+    }
+    const prevLastAppendedAt = this.view.lastAppendedAt;
+    const finalEvents = orderIds.map(id => stagedById.get(id)!);
+    this.publishIndexed(finalEvents);
+    this.view.lastAppendedAt = lastAppendedAt !== null ? lastAppendedAt : prevLastAppendedAt;
     this.view.malformedRows += delta.malformedRows;
     this.view.malformedExtent ||= delta.malformedExtent;
     this.view.conflictingRows += delta.conflictingRows;
@@ -700,6 +729,7 @@ export class FileEventStore {
       if (!valid) this.malformed(event, this.view);
       const id = canonicalEventId(event);
       const previous = this.view.eventsById.get(id);
+      if (!valid && previous !== undefined && envelope(previous)) continue;
       // Remove before publication mutates replay order in place.
       if (previous !== undefined) {
         const wasValid = !this.view.invalid.has(previous);
@@ -709,8 +739,10 @@ export class FileEventStore {
       this.publish(event, this.view, valid, id);
       // Invalid typed appends remain in the existing diagnostics/read view, but cannot
       // enter a replay-order index whose binary searches require valid total-order keys.
-      this.view.readHistory.add(this.view.eventsById.get(id)!, valid);
-      if (valid && event.kind === "trade" && event.mint !== undefined) affectedMints.add(event.mint);
+      const published = this.view.eventsById.get(id)!;
+      const isPublishedValid = valid && envelope(published);
+      this.view.readHistory.add(published, isPublishedValid);
+      if (isPublishedValid && published.kind === "trade" && published.mint !== undefined) affectedMints.add(published.mint);
     }
     this.view.readHistory.prepare(this.view, affectedMints);
   }
@@ -873,7 +905,7 @@ export class FileEventStore {
         // Never append a new ambiguous legacy ID from a complete legacy envelope producer.
         next = structuredClone(id === event.id ? event : { ...event, id });
       }
-      staged.set(id, next);
+      if (previous === undefined || !envelope(previous) || envelope(next)) staged.set(id, next);
       writes.push(next);
     }
     // A failed diagnostic append must fail the operation rather than conceal the conflict.
