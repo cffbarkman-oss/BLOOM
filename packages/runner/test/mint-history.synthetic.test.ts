@@ -327,8 +327,9 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.equal(store.healthObservation().history?.conflicts ?? 0, 0);
   });
 
-  test("a " + size + " mint preserves earlier valid chain, pool and ordering evidence across valid -> invalid -> valid replacement", t => {
-    const { store, mint, second } = open(t);
+  test("a " + size + " mint preserves earlier valid chain, pool and ordering evidence across direct JSONL suffix after invalid enrichment", t => {
+    const path = join(directory(t), "events.jsonl"), store = new FileEventStore(path, quiet), mint = mintName(0);
+    store.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
     const validFirst = { ...row(9_600, mint, 9_600, { pool: "OrigPool" }), chain: "base" } as EventEnvelope & { chain?: string };
     delete validFirst.transactionIndex;
     store.append([validFirst]);
@@ -336,11 +337,11 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     const suffix = { ...validFirst, transactionIndex: 2 } as EventEnvelope & { chain?: string };
     delete suffix.chain;
     delete suffix.pool;
-    second().append([suffix]);
-
-    const reopened = second();
+    // Write raw JSONL directly so the suffix genuinely omits chain and pool.
+    appendFileSync(path, JSON.stringify(suffix, (_k, v) => typeof v === "bigint" ? v.toString() : v) + "\n");
+    const reopened = new FileEventStore(path, quiet);
     const liveItem = store.tradeHistoryPage(mint, 1).items[0] as (EventEnvelope & { chain?: string }) | undefined;
-    const reopenedItem = reopened.tradeHistoryPage(mint, 1).items[0];
+    const reopenedItem = reopened.tradeHistoryPage(mint, 1).items[0] as (EventEnvelope & { chain?: string }) | undefined;
     assert.equal(liveItem?.pool, "OrigPool");
     assert.equal(liveItem?.chain, "base");
     assert.equal(liveItem?.transactionIndex, 2);
@@ -351,6 +352,44 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     for (const interval of INTERVALS) {
       assert.equal(answer(() => store.candleHistoryPage(mint, interval, 500)), answer(() => reopened.candleHistoryPage(mint, interval, 500)));
     }
+  });
+
+  test("a " + size + " mint matches fresh replay when unnormalized or conflicting suffix follows invalid enrichment", t => {
+    // Case A: unnormalized string amount -> invalid enrichment with rejected pool -> valid bigint correction.
+    const pathA = join(directory(t), "events-a.jsonl"), storeA = new FileEventStore(pathA, quiet), mint = mintName(0);
+    storeA.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    const strBase = row(9_700, mint, 9_700);
+    delete strBase.transactionIndex;
+    delete strBase.pool;
+    (strBase.payload as Record<string, unknown>).baseSize = "10";
+    storeA.append([strBase]);
+    storeA.append([{ ...strBase, transactionIndex: -1, pool: "InvalidPool" }]);
+    const corr = row(9_700, mint, 9_700, { transactionIndex: 3, pool: "CorrectPool" });
+    (corr.payload as Record<string, unknown>).baseSize = 10n;
+    new FileEventStore(pathA, quiet).append([corr]);
+    const freshA = new FileEventStore(pathA, quiet);
+    assert.equal(storeA.tradeHistoryPage(mint, 500).total, freshA.tradeHistoryPage(mint, 500).total);
+    assert.equal(storeA.healthObservation().history?.conflicts ?? 0, freshA.healthObservation().history?.conflicts ?? 0);
+    assert.equal(storeA.tradeHistoryPage(mint, 1).items[0]?.pool, "CorrectPool");
+    assert.deepEqual(storeA.all(), freshA.all());
+
+    // Case B: valid base-chain trade -> invalid enrichment with rejected pool -> conflicting external JSONL suffix.
+    const pathB = join(directory(t), "events-b.jsonl"), storeB = new FileEventStore(pathB, quiet);
+    storeB.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    const validB = { ...row(9_800, mint, 9_800), chain: "base" } as EventEnvelope & { chain?: string };
+    delete validB.transactionIndex;
+    delete validB.pool;
+    storeB.append([validB]);
+    storeB.append([{ ...validB, transactionIndex: -1, pool: "RejectedPool" }]);
+    const conflicting = { ...row(9_800, mint, 9_800, { transactionIndex: 2 }), payload: { ...(validB.payload as object), price: 999 } };
+    appendFileSync(pathB, JSON.stringify(conflicting, (_k, v) => typeof v === "bigint" ? v.toString() : v) + "\n");
+    const freshB = new FileEventStore(pathB, quiet);
+    assert.equal(storeB.tradeHistoryPage(mint, 500).total, freshB.tradeHistoryPage(mint, 500).total);
+    assert.equal(storeB.healthObservation().history?.conflicts ?? 0, freshB.healthObservation().history?.conflicts ?? 0);
+    assert.equal(storeB.tradeHistoryPage(mint, 1).items[0]?.pool, undefined);
+    assert.throws(() => storeB.candleHistoryPage(mint, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
+    assert.throws(() => freshB.candleHistoryPage(mint, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
+    assert.deepEqual(storeB.all(), freshB.all());
   });
 }
 

@@ -219,7 +219,6 @@ function eventView() {
     // listed rows whose last accepted observation was not valid.
     tradeRewrites: new Map<string, number>(),
     invalid: new Set<EventEnvelope>(),
-    lastValidById: new Map<string, EventEnvelope>(),
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
     // Running results over this view's mint buckets, each checked against its rows when read.
@@ -352,7 +351,7 @@ export class FileEventStore {
           return;
         }
       }
-      if (previousHash !== undefined && !this.writeUncertain) {
+      if (previousHash !== undefined && !this.writeUncertain && this.view.invalid.size === 0) {
         const delta = this.parse(content.subarray(prefixLength).toString("utf8").split("\n"), this.view);
         this.applyDelta(delta);
       } else {
@@ -491,15 +490,8 @@ export class FileEventStore {
     }
     const previous = view.eventsById.get(id);
     const wasInvalid = previous !== undefined && view.invalid.has(previous);
-    if (valid) {
-      view.invalid.delete(previous ?? event);
-      view.lastValidById.delete(id);
-    } else {
-      if (previous !== undefined && !wasInvalid && !view.lastValidById.has(id)) {
-        view.lastValidById.set(id, { ...previous });
-      }
-      view.invalid.add(previous ?? event);
-    }
+    if (valid) view.invalid.delete(previous ?? event);
+    else view.invalid.add(previous ?? event);
     if (previous === undefined) {
       view.events.push(event);
       view.eventsById.set(id, event);
@@ -560,7 +552,7 @@ export class FileEventStore {
       }
       const id = canonicalEventId(event);
       const priorEvent = prior?.eventsById.get(id);
-      const previous = view.eventsById.get(id) ?? (priorEvent !== undefined ? (envelope(priorEvent) ? priorEvent : prior?.lastValidById.get(id)) : undefined);
+      const previous = view.eventsById.get(id) ?? (priorEvent !== undefined && envelope(priorEvent) ? priorEvent : undefined);
       if (previous !== undefined) {
         const merged = mergeReplayOccurrence(previous, event);
         if (merged.conflictFields.length > 0) {
