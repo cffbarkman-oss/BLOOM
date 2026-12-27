@@ -62,6 +62,7 @@ const RECORDED_CONFIG = {
   sigVerify: false,
   replaceRecentBlockhash: false,
   commitment: "confirmed",
+  innerInstructions: true,
   accounts: { encoding: "base64", addresses: [PAYER, ATA_ACCOUNT, RECIPIENT] },
 };
 
@@ -72,6 +73,8 @@ const LOGS_TRUNCATED = "program logs truncated: invoked programs unknown";
 const LOGS_NO_PROGRAM = "program logs name no program: invoked programs unknown";
 const LOGS_INCOMPLETE = "program logs incomplete: invoked programs unknown";
 const LOGS_OTHER_MESSAGE = "program logs do not match the message or its outcome: invoked programs unknown";
+const INNER_UNAVAILABLE = "inner instructions unavailable: CPI completeness unknown";
+const INNER_MISMATCH = "inner instructions do not match program logs: CPI completeness unknown";
 const NO_SLOT = "the reply has no context slot";
 const NO_VALUE = "the reply has no simulation value";
 const NO_ERR = "the reply has no err field: success is never assumed";
@@ -85,6 +88,7 @@ const ACCOUNTS_UNREADABLE = "post-simulation accounts not reported or unreadable
 const BALANCES_UNREADABLE = "lamport balances not reported or unreadable";
 const FEE_UNREADABLE = "the reported fee is unreadable";
 const NO_FEE = "a simulation that executed reports no fee";
+const DROPPED_WITH_FEE = "a dropped simulation reports a fee";
 const NOT_CONSERVED = "lamports not conserved: the deltas do not match the fee";
 const FAILED_BEYOND_FEE = "a failed simulation shows balance changes beyond its fee";
 const PAYER_MISMATCH = "the payer's account and post balance disagree";
@@ -105,7 +109,7 @@ interface ReplyJson {
     accounts: Array<AccountJson | null> | null;
     err: unknown;
     fee: number | null;
-    innerInstructions: null;
+    innerInstructions: Array<{ index: number; instructions: Array<Record<string, unknown>> }> | null;
     loadedAccountsDataSize: number;
     loadedAddresses: { readonly: string[]; writable: string[] };
     logs: string[];
@@ -160,6 +164,18 @@ const BETWEEN_INSTRUCTIONS = [2, 4, 21];
 /** Lamports of the five accounts no instruction writes: the wSOL mint, then four programs. */
 const UNWRITTEN = [1_512_439_952_450, 1, 20_518_277_857, 5_938_070_540, 1];
 
+function executedInnerInstructions(): Array<{ index: number; instructions: Array<Record<string, unknown>> }> {
+  return [{
+    index: 2,
+    instructions: [
+      { programIdIndex: 5, accounts: [0], data: "1", stackHeight: 2 },
+      { programIdIndex: 4, accounts: [0, 1], data: "2", stackHeight: 2 },
+      { programIdIndex: 5, accounts: [1], data: "3", stackHeight: 2 },
+      { programIdIndex: 5, accounts: [1, 3, 2], data: "4", stackHeight: 2 },
+    ],
+  }];
+}
+
 function account(lamports: number, owner: string, space: number): AccountJson {
   return { data: ["", "base64"], executable: false, lamports, owner, rentEpoch: 2 ** 64, space };
 }
@@ -171,7 +187,7 @@ function succeededReply(): ReplyJson {
       accounts: [account(4_998_240_425, SYSTEM, 0), account(754_475, TOKEN, 165), account(1_000_000, SYSTEM, 0)],
       err: null,
       fee: 5100,
-      innerInstructions: null,
+      innerInstructions: executedInnerInstructions(),
       loadedAccountsDataSize: 214_279,
       loadedAddresses: { readonly: [], writable: [] },
       logs: [...SUCCEEDED_LOGS],
@@ -196,7 +212,7 @@ function failedReply(): ReplyJson {
       accounts: [null, null, null],
       err: { InstructionError: [3, { Custom: 1 }] },
       fee: 5100,
-      innerInstructions: null,
+      innerInstructions: executedInnerInstructions(),
       loadedAccountsDataSize: 214_279,
       loadedAddresses: { readonly: [], writable: [] },
       logs: [...FAILED_LOGS],
@@ -241,7 +257,7 @@ function transferReply(): ReplyJson {
       accounts: [account(4_998_995_000, SYSTEM, 0), account(1_000_000, SYSTEM, 0)],
       err: null,
       fee: 5_000,
-      innerInstructions: null,
+      innerInstructions: [],
       loadedAccountsDataSize: 0,
       loadedAddresses: { readonly: [], writable: [] },
       logs: ["Program 11111111111111111111111111111111 invoke [1]", "Program 11111111111111111111111111111111 success"],
@@ -488,7 +504,19 @@ test("deeper unknown CPI programs are named once, in first-invoked order", () =>
   logs.splice(19, 0, invoked(MEMO, 2), closed(MEMO));
   logs.splice(16, 0, invoked(METADATA, 2), closed(METADATA));
   logs.splice(7, 0, invoked(MEMO, 3), "Program log: Memo (len 2)", closed(MEMO));
-  const record = read(changed(succeededReply(), { logs }));
+  const innerInstructions = [{
+    index: 2,
+    instructions: [
+      { programIdIndex: 5, accounts: [0], data: "1", stackHeight: 2 },
+      { programIdIndex: 6, accounts: [], data: "m1", stackHeight: 3 },
+      { programIdIndex: 4, accounts: [0, 1], data: "2", stackHeight: 2 },
+      { programIdIndex: 5, accounts: [1], data: "3", stackHeight: 2 },
+      { programIdIndex: 7, accounts: [], data: "md", stackHeight: 2 },
+      { programIdIndex: 5, accounts: [1, 3, 2], data: "4", stackHeight: 2 },
+      { programIdIndex: 6, accounts: [], data: "m2", stackHeight: 2 },
+    ],
+  }];
+  const record = read(changed(succeededReply(), { logs, innerInstructions }));
   assert.deepEqual(record, {
     ...SUCCEEDED_RECORD,
     disposition: "stop",
@@ -497,7 +525,7 @@ test("deeper unknown CPI programs are named once, in first-invoked order", () =>
     reasons: [boundary(MEMO), boundary(METADATA)],
   });
   // Admitted, the same trace is clean.
-  const admitted = read(changed(succeededReply(), { logs }), { programs: [...PLAN, MEMO, METADATA] });
+  const admitted = read(changed(succeededReply(), { logs, innerInstructions }), { programs: [...PLAN, MEMO, METADATA] });
   assert.equal(admitted.disposition, "succeeded");
   assert.deepEqual(admitted.unadmittedPrograms, []);
 });
@@ -558,19 +586,28 @@ test("a refused or unread compute budget leaves the limit unknown", () => {
   const limit = SUCCEEDED_MESSAGE[0]!;
   // Each message below logs one more Compute Budget instruction.
   const logs = [invoked(COMPUTE_BUDGET, 1), closed(COMPUTE_BUDGET), ...SUCCEEDED_LOGS];
-  const messages: Array<[string, TopLevelInstruction[]]> = [
-    ["a second limit instruction", [limit, ...SUCCEEDED_MESSAGE]],
-    ["an unknown budget instruction", [{ programId: COMPUTE_BUDGET, data: fromHex("09") }, ...SUCCEEDED_MESSAGE]],
-  ];
-  for (const [label, instructions] of messages) {
-    const record = read(changed(succeededReply(), { logs }), { instructions });
-    assert.deepEqual(record, {
-      ...SUCCEEDED_RECORD,
-      disposition: "unknown",
-      computeUnits: { consumed: 15_462, limit: null, aboveLimit: null },
-      reasons: [flag(LIMIT_UNKNOWN)],
-    }, label);
-  }
+  const shiftedInner = [{ ...executedInnerInstructions()[0]!, index: 3 }];
+  const unread = read(changed(succeededReply(), { logs, innerInstructions: shiftedInner }), {
+    instructions: [{ programId: COMPUTE_BUDGET, data: fromHex("09") }, ...SUCCEEDED_MESSAGE],
+  });
+  assert.deepEqual(unread, {
+    ...SUCCEEDED_RECORD,
+    disposition: "unknown",
+    computeUnits: { consumed: 15_462, limit: null, aboveLimit: null },
+    reasons: [flag(LIMIT_UNKNOWN)],
+  });
+  const refused = read(changed(succeededReply(), { logs, innerInstructions: shiftedInner }), {
+    instructions: [limit, ...SUCCEEDED_MESSAGE],
+  });
+  assert.deepEqual(refused, {
+    ...SUCCEEDED_RECORD,
+    disposition: "stop",
+    programs: null,
+    unadmittedPrograms: null,
+    computeUnits: { consumed: 15_462, limit: null, aboveLimit: null },
+    reasons: [evidence(LOGS_OTHER_MESSAGE), flag(LIMIT_UNKNOWN)],
+  });
+  const messages: Array<[string, TopLevelInstruction[]]> = [["a second limit instruction", [limit, ...SUCCEEDED_MESSAGE]]];
   // The default limit for stake depends on whether stake has migrated. The caller did not say.
   const stake = read(changed(transferReply(), { logs: [invoked(STAKE, 1), closed(STAKE)] }), {
     instructions: [{ programId: STAKE, data: fromHex("02000000") }], programs: [...PLAN, STAKE], accounts: [PAYER, RECIPIENT],
@@ -1078,4 +1115,136 @@ test("B4: failed simulations enforce fee-only rollback, dropped enforce unchange
   assert.equal(rentNoFeeRec.disposition, "unknown");
   assert.equal(rentNoFeeRec.payer.deltaLamports, null);
   assert.deepEqual(rentNoFeeRec.reasons, [flag(NO_FEE)]);
+});
+
+test("B2.1: pre-execution compute-budget refusal with failure logs triggers S2 evidence stop", () => {
+  const truncatedLimit: TopLevelInstruction = { programId: COMPUTE_BUDGET, data: fromHex("02") };
+  const reply = changed(failedReply(), {
+    err: { InstructionError: [0, "InvalidInstructionData"] },
+    fee: null,
+    innerInstructions: [],
+    logs: [invoked(COMPUTE_BUDGET, 1), "Program " + COMPUTE_BUDGET + " failed: invalid instruction data"],
+    postBalances: [...failedReply().value.preBalances],
+  });
+  const rec = read(reply, { instructions: [truncatedLimit, TRANSFER] });
+  assert.equal(rec.disposition, "stop");
+  assert.equal(rec.programs, null);
+  assert.equal(rec.unadmittedPrograms, null);
+  assert.deepEqual(rec.reasons, [evidence(LOGS_OTHER_MESSAGE), flag(LIMIT_UNKNOWN)]);
+});
+
+test("B2 mutation: nested CPI failure cannot close enclosing parent with success", () => {
+  const badLogs = [
+    invoked(COMPUTE_BUDGET, 1), closed(COMPUTE_BUDGET),
+    invoked(COMPUTE_BUDGET, 1), closed(COMPUTE_BUDGET),
+    invoked(ATA, 1),
+    invoked(TOKEN, 2),
+    "Program " + TOKEN + " failed: custom program error: 0x1",
+    closed(ATA),
+  ];
+  const rec = read(changed(succeededReply(), { logs: badLogs }));
+  assert.equal(rec.disposition, "stop");
+  assert.equal(rec.programs, null);
+  assert.deepEqual(rec.reasons, [evidence(LOGS_INCOMPLETE)]);
+});
+
+test("B3.1: leading orphaned Program log and Program data lines before first invoke trigger S2 stop", () => {
+  for (const leading of ["Program log: spoofed before invoke", "Program data: AAAA"]) {
+    const rec = read(changed(succeededReply(), { logs: [leading, ...SUCCEEDED_LOGS] }));
+    assert.equal(rec.disposition, "stop", leading);
+    assert.equal(rec.programs, null, leading);
+    assert.deepEqual(rec.reasons, [evidence(LOGS_INCOMPLETE)], leading);
+  }
+});
+
+test("B3 mutation: consumed-only and return-only lines discover unadmitted programs without any invoke line", () => {
+  const consumedOnly = read(changed(transferReply(), {
+    logs: [
+      invoked(SYSTEM, 1),
+      "Program " + MEMO + " consumed 10 of 200000 compute units",
+      closed(SYSTEM),
+    ],
+  }), { instructions: [TRANSFER], accounts: [PAYER, RECIPIENT] });
+  assert.equal(consumedOnly.disposition, "stop");
+  assert.deepEqual(consumedOnly.reasons, [evidence(LOGS_INCOMPLETE), boundary(MEMO)]);
+
+  const returnOnly = read(changed(transferReply(), {
+    logs: [
+      invoked(SYSTEM, 1),
+      "Program return: " + METADATA + " AAAA",
+      closed(SYSTEM),
+    ],
+  }), { instructions: [TRANSFER], accounts: [PAYER, RECIPIENT] });
+  assert.equal(returnOnly.disposition, "stop");
+  assert.deepEqual(returnOnly.reasons, [evidence(LOGS_INCOMPLETE), boundary(METADATA)]);
+});
+
+test("B3.2: innerInstructions cross-check blocks paired CPI deletion concealment and missing/mismatched inner data", () => {
+  const ataOnlyInstructions = SUCCEEDED_MESSAGE.slice(0, 3);
+  const logsWithoutSystemCpi = EXECUTED_LOGS.filter((line) => !line.includes(SYSTEM));
+  const attackReply = changed(succeededReply(), { logs: logsWithoutSystemCpi });
+  const attackRec = read(attackReply, {
+    instructions: ataOnlyInstructions,
+    programs: PLAN.filter((program) => program !== SYSTEM),
+  });
+  assert.equal(attackRec.disposition, "stop");
+  assert.equal(attackRec.programs, null);
+  assert.equal(attackRec.unadmittedPrograms, null);
+  assert.deepEqual(attackRec.reasons, [evidence(INNER_MISMATCH)]);
+
+  const nullInner = read(changed(succeededReply(), { innerInstructions: null }));
+  assert.equal(nullInner.disposition, "stop");
+  assert.equal(nullInner.programs, null);
+  assert.deepEqual(nullInner.reasons, [evidence(INNER_UNAVAILABLE)]);
+
+  const badDepth = executedInnerInstructions();
+  badDepth[0]!.instructions[1]!.stackHeight = 3;
+  const depthRec = read(changed(succeededReply(), { innerInstructions: badDepth }));
+  assert.equal(depthRec.disposition, "stop");
+  assert.equal(depthRec.programs, null);
+  assert.deepEqual(depthRec.reasons, [evidence(INNER_MISMATCH)]);
+
+  const badBijection = executedInnerInstructions();
+  badBijection[0]!.instructions[1]!.programIdIndex = 5;
+  const bijRec = read(changed(succeededReply(), { innerInstructions: badBijection }));
+  assert.equal(bijRec.disposition, "stop");
+  assert.equal(bijRec.programs, null);
+  assert.deepEqual(bijRec.reasons, [evidence(INNER_MISMATCH)]);
+
+  const innerUnadmitted = read(changed(succeededReply(), {
+    logs: [invoked(COMPUTE_BUDGET, 1)],
+    innerInstructions: [{ index: 2, instructions: [{ programId: MEMO, stackHeight: 2 }] }],
+  }));
+  assert.equal(innerUnadmitted.disposition, "stop");
+  assert.deepEqual(innerUnadmitted.reasons, [evidence(LOGS_INCOMPLETE), boundary(MEMO)]);
+});
+
+test("B4.1: dropped tx rejects fee debit, fee-only loading failure allows fee, non-payer transfer rejected on failure", () => {
+  const droppedWithFee = droppedReply();
+  droppedWithFee.value.fee = 5_000;
+  droppedWithFee.value.postBalances[0]! -= 5_000;
+  const droppedRec = read(droppedWithFee);
+  assert.equal(droppedRec.disposition, "stop");
+  assert.equal(droppedRec.payer.deltaLamports, null);
+  assert.deepEqual(droppedRec.reasons, [evidence(LOGS_EMPTY), flag(DROPPED_WITH_FEE)]);
+
+  const feeOnly = droppedReply();
+  feeOnly.value.err = "ProgramAccountNotFound";
+  feeOnly.value.fee = 5_000;
+  feeOnly.value.postBalances[0]! -= 5_000;
+  const feeOnlyRec = read(feeOnly);
+  assert.equal(feeOnlyRec.disposition, "stop");
+  assert.equal(feeOnlyRec.payer.deltaLamports, -5_000n);
+  assert.equal(feeOnlyRec.payer.feeLamports, 5_000n);
+  assert.deepEqual(feeOnlyRec.reasons, [evidence(LOGS_EMPTY)]);
+
+  const nonPayerTransfer = failedReply();
+  nonPayerTransfer.value.preBalances[1] = 2_000;
+  nonPayerTransfer.value.postBalances[1] = 1_000;
+  nonPayerTransfer.value.preBalances[2] = 0;
+  nonPayerTransfer.value.postBalances[2] = 1_000;
+  const nonPayerRec = read(nonPayerTransfer, { instructions: FAILED_MESSAGE });
+  assert.equal(nonPayerRec.disposition, "unknown");
+  assert.equal(nonPayerRec.payer.deltaLamports, null);
+  assert.deepEqual(nonPayerRec.reasons, [flag(FAILED_BEYOND_FEE)]);
 });

@@ -68,6 +68,8 @@ export interface SimulationReadConfig {
   /** The message is simulated as built, with its own blockhash. */
   readonly replaceRecentBlockhash: false;
   readonly commitment: "confirmed";
+  /** Independent CPI record from the SVM, cross-checked against program logs. */
+  readonly innerInstructions: true;
   readonly accounts: { readonly encoding: "base64"; readonly addresses: readonly string[] };
 }
 
@@ -169,7 +171,18 @@ const CONSUMED = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) consumed \d+ of \d+ com
 const RETURN_LINE = /^Program return: ([1-9A-HJ-NP-Za-km-z]{32,44})(?: |$)/;
 const RUNTIME_LOG = /^Program (?:log|data): /;
 /** Transaction errors that occur after all top-level instructions have executed. */
-const POST_EXECUTION_ERRORS: ReadonlySet<string> = new Set(["InsufficientFundsForRent", "UnbalancedTransaction"]);
+const POST_EXECUTION_ERRORS: readonly string[] = ["InsufficientFundsForRent", "UnbalancedTransaction"];
+/** Account-loading errors that occur after fee collection (Agave fee-only transactions). */
+const FEE_ONLY_LOADING_ERRORS: readonly string[] = [
+  "AccountNotFound",
+  "ProgramAccountNotFound",
+  "InvalidProgramForExecution",
+  "InvalidWritableAccount",
+  "InvalidRentPayingAccount",
+  "MaxLoadedAccountsDataSizeExceeded",
+  "InvalidLoadedAccountsDataSizeLimit",
+  "ProgramExecutionTemporarilyRestricted",
+];
 const NAME = /^[A-Z][A-Za-z0-9]{0,63}$/;
 const U32_MAX = 0xffff_ffff;
 
@@ -180,6 +193,8 @@ const LOGS_TRUNCATED = "program logs truncated: invoked programs unknown";
 const LOGS_NO_PROGRAM = "program logs name no program: invoked programs unknown";
 const LOGS_INCOMPLETE = "program logs incomplete: invoked programs unknown";
 const LOGS_OTHER_MESSAGE = "program logs do not match the message or its outcome: invoked programs unknown";
+const INNER_UNAVAILABLE = "inner instructions unavailable: CPI completeness unknown";
+const INNER_MISMATCH = "inner instructions do not match program logs: CPI completeness unknown";
 const UNKNOWN_PROGRAM = "unknown program invoked: ";
 const NO_SLOT = "the reply has no context slot";
 const NO_VALUE = "the reply has no simulation value";
@@ -194,6 +209,7 @@ const ACCOUNTS_UNREADABLE = "post-simulation accounts not reported or unreadable
 const BALANCES_UNREADABLE = "lamport balances not reported or unreadable";
 const FEE_UNREADABLE = "the reported fee is unreadable";
 const NO_FEE = "a simulation that executed reports no fee";
+const DROPPED_WITH_FEE = "a dropped simulation reports a fee";
 const NOT_CONSERVED = "lamports not conserved: the deltas do not match the fee";
 const FAILED_BEYOND_FEE = "a failed simulation shows balance changes beyond its fee";
 const PAYER_MISMATCH = "the payer's account and post balance disagree";
@@ -284,6 +300,7 @@ export function simulationReadConfig(accounts: readonly string[]): SimulationRea
     sigVerify: false,
     replaceRecentBlockhash: false,
     commitment: "confirmed",
+    innerInstructions: true,
     accounts: Object.freeze({ encoding: "base64", addresses }),
   } as const);
 }
@@ -331,6 +348,11 @@ function errorOf(err: unknown, instructions: readonly TopLevelInstruction[]): Si
   return { name, instruction, program: instructions[instruction]!.programId, detail, customCode };
 }
 
+interface TraceCpi {
+  program: string;
+  depth: number;
+}
+
 interface Trace {
   /** Distinct programs in first-invoked order, CPI included. */
   invoked: string[];
@@ -338,6 +360,8 @@ interface Trace {
   top: string[];
   /** For each depth-1 program, whether it closed with `failed`. */
   topFailed: boolean[];
+  /** For each depth-1 program, its nested CPIs (depth >= 2) in invocation order. */
+  topCpis: TraceCpi[][];
 }
 
 /** The invoked programs of a complete trace, or a stop reason. */
@@ -351,6 +375,8 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   const invoked: string[] = [];
   const top: string[] = [];
   const topFailed: boolean[] = [];
+  const topCpis: TraceCpi[][] = [];
+  let orphanRuntime = false;
   for (const line of logs as string[]) {
     const opened = INVOKE.exec(line);
     if (opened !== null) {
@@ -362,7 +388,12 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       }
       stack.push(program);
       childFailed.push(false);
-      if (stack.length === 1) top.push(program);
+      if (stack.length === 1) {
+        top.push(program);
+        topCpis.push([]);
+      } else {
+        topCpis[topCpis.length - 1]!.push({ program, depth: stack.length });
+      }
       if (!invoked.includes(program)) invoked.push(program);
       continue;
     }
@@ -391,13 +422,13 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       if (stack.length === 0 || stack[stack.length - 1] !== program) return evidenceStop(LOGS_INCOMPLETE);
       continue;
     }
-    if (RUNTIME_LOG.test(line) && stack.length === 0 && top.length > 0) {
-      return evidenceStop(LOGS_INCOMPLETE);
+    if (RUNTIME_LOG.test(line) && stack.length === 0) {
+      orphanRuntime = true;
     }
   }
   if (top.length === 0) return evidenceStop(LOGS_NO_PROGRAM);
-  if (stack.length !== 0) return evidenceStop(LOGS_INCOMPLETE);
-  return { invoked, top, topFailed };
+  if (orphanRuntime || stack.length !== 0) return evidenceStop(LOGS_INCOMPLETE);
+  return { invoked, top, topFailed, topCpis };
 }
 
 /** Distinct programs named by readable invoke/consumed/return lines, whether or not the trace is complete. */
@@ -410,6 +441,73 @@ function namedPrograms(logs: unknown): string[] {
     if (program !== undefined && isAddressText(program) && !named.includes(program)) named.push(program);
   }
   return named;
+}
+
+/** Distinct program addresses named directly in innerInstructions, regardless of trace completeness. */
+function innerNamedPrograms(raw: unknown): string[] {
+  const named: string[] = [];
+  if (!Array.isArray(raw)) return named;
+  for (const group of raw) {
+    if (!isRecord(group) || !Array.isArray(group.instructions)) continue;
+    for (const ix of group.instructions) {
+      if (!isRecord(ix)) continue;
+      if (typeof ix.programId === "string" && isAddressText(ix.programId) && !named.includes(ix.programId)) {
+        named.push(ix.programId);
+      }
+    }
+  }
+  return named;
+}
+
+/** Cross-checks value.innerInstructions against the parsed log trace to prevent paired CPI deletion. */
+function innerInstructionsMatch(raw: unknown, trace: Trace, instructions: readonly TopLevelInstruction[]): DryRunReason | null {
+  if (!Array.isArray(raw)) return evidenceStop(INNER_UNAVAILABLE);
+  const loggedIndices: number[] = [];
+  for (let i = 0; i < instructions.length; i += 1) {
+    if (!PRECOMPILE_PROGRAM_IDS.includes(instructions[i]!.programId)) loggedIndices.push(i);
+  }
+  const expectedGroups: Array<{ index: number; cpis: TraceCpi[] }> = [];
+  for (let k = 0; k < trace.topCpis.length; k += 1) {
+    const cpis = trace.topCpis[k]!;
+    if (cpis.length > 0) expectedGroups.push({ index: loggedIndices[k]!, cpis });
+  }
+  const indexToProgram: Record<string, string> = Object.create(null);
+  const programToIndex: Record<string, number> = Object.create(null);
+  let prevIndex = -1;
+  for (let gi = 0; gi < raw.length; gi += 1) {
+    const group: unknown = raw[gi];
+    if (!isRecord(group) || !isSafeCount(group.index) || !Array.isArray(group.instructions)) {
+      return evidenceStop(INNER_UNAVAILABLE);
+    }
+    if (group.index <= prevIndex || group.index >= instructions.length || group.instructions.length === 0) {
+      return evidenceStop(INNER_MISMATCH);
+    }
+    prevIndex = group.index;
+    const expected = expectedGroups[gi];
+    if (expected === undefined || group.index !== expected.index || group.instructions.length !== expected.cpis.length) {
+      return evidenceStop(INNER_MISMATCH);
+    }
+    for (let j = 0; j < group.instructions.length; j += 1) {
+      const ix: unknown = group.instructions[j];
+      const cpi = expected.cpis[j]!;
+      if (!isRecord(ix)) return evidenceStop(INNER_UNAVAILABLE);
+      if (!isSafeCount(ix.stackHeight) || ix.stackHeight !== cpi.depth) return evidenceStop(INNER_MISMATCH);
+      if (typeof ix.programId === "string") {
+        if (!isAddressText(ix.programId)) return evidenceStop(INNER_UNAVAILABLE);
+        if (ix.programId !== cpi.program) return evidenceStop(INNER_MISMATCH);
+      } else if (isSafeCount(ix.programIdIndex)) {
+        const key = String(ix.programIdIndex);
+        if (indexToProgram[key] !== undefined && indexToProgram[key] !== cpi.program) return evidenceStop(INNER_MISMATCH);
+        if (programToIndex[cpi.program] !== undefined && programToIndex[cpi.program] !== ix.programIdIndex) return evidenceStop(INNER_MISMATCH);
+        indexToProgram[key] = cpi.program;
+        programToIndex[cpi.program] = ix.programIdIndex;
+      } else {
+        return evidenceStop(INNER_UNAVAILABLE);
+      }
+    }
+  }
+  if (raw.length !== expectedGroups.length) return evidenceStop(INNER_MISMATCH);
+  return null;
 }
 
 function sameList(a: readonly string[], b: readonly string[]): boolean {
@@ -439,7 +537,7 @@ function topMatches(trace: Trace, instructions: readonly TopLevelInstruction[],
     return failedAt === trace.top.length - 1 && sameList(trace.top, all.slice(0, trace.top.length));
   }
   // The failing instruction is the last that ran. Only post-execution transaction errors may carry execution logs.
-  if (error !== null && error.instruction === null && !POST_EXECUTION_ERRORS.has(error.name)) return false;
+  if (error !== null && error.instruction === null && !POST_EXECUTION_ERRORS.includes(error.name)) return false;
   const failing = error === null ? null : error.instruction;
   if (!sameList(trace.top, logged(failing === null ? instructions.length : failing + 1))) return false;
   const lastFails = failing !== null && !PRECOMPILE_PROGRAM_IDS.includes(instructions[failing]!.programId);
@@ -549,14 +647,21 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   let programs: string[] | null = null;
   const trace = traceOf(value.logs);
   if (!("invoked" in trace)) reasons.push(trace);
-  else if (!topMatches(trace, instructions, outcome, error)) reasons.push(evidenceStop(LOGS_OTHER_MESSAGE));
-  else programs = trace.invoked;
-  // Check every supplied top-level program ID and every program named in the logs, regardless of trace completeness.
+  else if (budget.status === "refused" || !topMatches(trace, instructions, outcome, error)) reasons.push(evidenceStop(LOGS_OTHER_MESSAGE));
+  else {
+    const innerReason = innerInstructionsMatch(value.innerInstructions, trace, instructions);
+    if (innerReason !== null) reasons.push(innerReason);
+    else programs = trace.invoked;
+  }
+  // Check every supplied top-level program ID and every program named in logs or innerInstructions, regardless of trace completeness.
   const seenPrograms: string[] = [];
   for (const instruction of instructions) {
     if (!seenPrograms.includes(instruction.programId)) seenPrograms.push(instruction.programId);
   }
   for (const program of namedPrograms(value.logs)) {
+    if (!seenPrograms.includes(program)) seenPrograms.push(program);
+  }
+  for (const program of innerNamedPrograms(value.innerInstructions)) {
     if (!seenPrograms.includes(program)) seenPrograms.push(program);
   }
   const outside = seenPrograms.filter((program) => admitted[program] !== true);
@@ -585,13 +690,19 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   const rawFee = value.fee;
   const feeReported = rawFee !== null && rawFee !== undefined;
   const feeLamports = isSafeCount(rawFee) ? BigInt(rawFee) : null;
-  // An executed run (including post-execution transaction errors) pays a fee. A dropped one pays none.
+  // An executed run (including post-execution transaction errors) pays a fee.
+  // Fee-only account-loading failures may pay a fee without executing instructions.
+  // Dropped transactions (e.g. BlockhashNotFound, pre-execution compute-budget refusal) pay none.
   const executed = outcome === "succeeded"
-    || (error !== null && (error.instruction !== null || POST_EXECUTION_ERRORS.has(error.name)));
+    || (error !== null && ((error.instruction !== null && budget.status !== "refused") || POST_EXECUTION_ERRORS.includes(error.name)));
+  const feeOnlyLoading = outcome === "failed" && !executed && error !== null
+    && error.instruction === null && FEE_ONLY_LOADING_ERRORS.includes(error.name);
+  const dropped = outcome === "failed" && !executed && !feeOnlyLoading;
   let deltaLamports: bigint | null = null;
   if (pre === null || post === null || pre.length !== post.length) reasons.push(unknown(BALANCES_UNREADABLE));
   else if (feeReported && feeLamports === null) reasons.push(unknown(FEE_UNREADABLE));
   else if (executed && feeLamports === null) reasons.push(unknown(NO_FEE));
+  else if (dropped && feeReported) reasons.push(unknown(DROPPED_WITH_FEE));
   else {
     let sum = 0n;
     for (let at = 0; at < pre.length; at += 1) sum += post[at]! - pre[at]!;
