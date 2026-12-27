@@ -17,16 +17,23 @@ export interface Freshness {
 }
 export type FreshEvidence<T> = Evidence<T> & {readonly freshness: Freshness};
 
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+/** Copy first, then validate the copy. Each field is read once, so the limits
+ * checked are the limits returned. Rejected input is never echoed. */
 export function parseFreshnessPolicy(value: unknown): FreshnessPolicy {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
+  let policy: unknown;
+  try {
+    policy = copyNeutral(value);
+  } catch {
     throw new TypeError("Invalid freshness policy");
-  const raw = value as Record<string, unknown>;
-  const limits = raw.freshnessSeconds;
-  if (raw.status !== DEFAULT_FRESHNESS_POLICY.status || Object.keys(raw).length !== 2 ||
-      limits === null || typeof limits !== "object" || Array.isArray(limits) ||
-      Object.values(limits).some(v => v !== null && (!Number.isSafeInteger(v) || v < 0)))
+  }
+  if (!isRecord(policy) || Object.keys(policy).length !== 2 || policy.status !== DEFAULT_FRESHNESS_POLICY.status ||
+      !isRecord(policy.freshnessSeconds) ||
+      Object.values(policy.freshnessSeconds).some(v => v !== null && (!Number.isSafeInteger(v) || (v as number) < 0)))
     throw new TypeError("Invalid freshness policy");
-  return copyNeutral({status: raw.status, freshnessSeconds: limits} as FreshnessPolicy);
+  return policy as unknown as FreshnessPolicy;
 }
 export function loadFreshnessPolicy(path: string | URL = new URL("../../../../config/evidence.json", import.meta.url)): FreshnessPolicy {
   return parseFreshnessPolicy(JSON.parse(readFileSync(path, "utf8")));
@@ -44,11 +51,15 @@ export function freshness(observedAt: number | null, asOf: number | null, limitS
 }
 
 /** Nested independent observations retain their own age rather than inherit the
- * enclosing bundle's time. This traverses only the plain evidence output. */
+ * enclosing bundle's time. This traverses only the plain evidence output.
+ * A Map, Date or class instance is left for copyNeutral to refuse, never
+ * flattened into an observed empty record. */
 export function withFreshness<T>(entry: Evidence<T>, asOf: number | null, policy: FreshnessPolicy = DEFAULT_FRESHNESS_POLICY): FreshEvidence<T> {
   const decorate = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(decorate);
     if (value === null || typeof value !== "object") return value;
+    const prototype: unknown = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return value;
     const result = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, decorate(item)]));
     if (typeof result.method === "string" && typeof result.kind === "string" &&
         (result.state === "observed" || result.state === "unknown" || result.state === "unavailable") &&

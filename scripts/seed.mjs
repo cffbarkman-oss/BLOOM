@@ -6,7 +6,10 @@ import {
   readdirSync, realpathSync, renameSync, unlinkSync, writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
-import { HARNESS_RESULT_LABEL, loadHarnessConfig, parseHarnessConfig, buildDataset, serializeDataset as serialize } from "@bark/harness";
+// Import the two modules this script uses. The package index also loads the server and every service.
+import { loadHarnessConfig, parseHarnessConfig } from "../packages/harness/dist/src/config.js";
+import { HARNESS_RESULT_LABEL } from "../packages/harness/dist/src/label.js";
+import { buildDataset, serializeDataset as serialize } from "../packages/harness/dist/src/seed.js";
 
 const filename = "dataset.synthetic.json";
 function targetDirectory(raw) {

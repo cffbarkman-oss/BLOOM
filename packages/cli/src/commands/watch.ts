@@ -17,7 +17,11 @@ function socketEndpoint(rpcUrl: string): string {
   return url.href;
 }
 
+/** A reader that closes stderr loses the messages, not the launches: without this the next message ends the command. */
+const ignoreClosedStderr = (): void => {};
+
 async function runWatch(seconds: number, json: boolean, rpcUrl: string): Promise<void> {
+  process.stderr.off("error", ignoreClosedStderr).on("error", ignoreClosedStderr);
   const launches: string[] = [];
   const watcher = new PumpLaunchWatcher({
     url: socketEndpoint(rpcUrl),

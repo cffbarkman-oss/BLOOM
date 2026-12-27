@@ -53,12 +53,16 @@ export function unitFiles(root = process.cwd()) {
   return files.sort();
 }
 
-function uint(value, minimum, max, label) {
-  if (!/^(0|[1-9]\d*)$/.test(value ?? "") || !Number.isSafeInteger(Number(value)) ||
-      Number(value) < minimum || Number(value) > max) {
+function bounded(value, minimum, max, label) {
+  if (!Number.isSafeInteger(value) || value < minimum || value > max) {
     throw new Error(label + " must be an integer between " + minimum + " and " + max);
   }
-  return Number(value);
+  return value;
+}
+
+// Canonical decimal text only: no sign, leading zero, exponent, hex or spaces.
+function uint(text, minimum, max, label) {
+  return bounded(/^(0|[1-9]\d*)$/.test(text) ? Number(text) : NaN, minimum, max, label);
 }
 
 export function parseArgs(args) {
@@ -66,18 +70,35 @@ export function parseArgs(args) {
   const seen = new Set();
   for (let i = 0; i < args.length; i += 2) {
     const option = args[i];
+    if (option !== "--runs" && option !== "--seed") {
+      throw new Error("Unknown option " + JSON.stringify(option) + "; expected --runs N or --seed UINT32");
+    }
     if (seen.has(option)) throw new Error("Duplicate option " + option);
     seen.add(option);
-    if (option === "--runs") runs = uint(args[i + 1], 2, MAX_RUNS, "--runs");
-    else if (option === "--seed") seed = uint(args[i + 1], 0, UINT32_MAX, "--seed");
-    else throw new Error("Unknown option " + option);
+    const value = args[i + 1];
+    if (typeof value !== "string" || !value || value.startsWith("--")) {
+      throw new Error("Missing value for " + option);
+    }
+    // One repetition has nothing to be compared with, so two is the minimum.
+    if (option === "--runs") runs = uint(value, 2, MAX_RUNS, "--runs");
+    else seed = uint(value, 0, UINT32_MAX, "--seed");
   }
   return { runs, seed };
 }
 
 // Mulberry32 (non-cryptographic): a repeatable Fisher-Yates shuffle.
-// Distinct runs use one continuously advanced random stream.
+// Distinct runs use one continuously advanced random stream. Refuse a seed the
+// generator would coerce (undefined, 17.5 and -1 all alias another seed), since
+// the reported seed must be the one that replays the order.
 export function shuffledOrders(files, runs, seed) {
+  bounded(runs, 1, MAX_RUNS, "runs");
+  bounded(seed, 0, UINT32_MAX, "seed");
+  if (!Array.isArray(files) || [...files].some(file => typeof file !== "string" || !file)) {
+    throw new Error("Files must be an array of non-empty paths");
+  }
+  if ([...files].sort().some((file, i, sorted) => i > 0 && file === sorted[i - 1])) {
+    throw new Error("Duplicate file in shuffle input");
+  }
   let state = seed;
   function random() {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -101,9 +122,16 @@ export function shuffledOrders(files, runs, seed) {
   return orders;
 }
 
+const OUTCOMES = ["pass", "fail", "cancelled", "skip", "skip-fail", "todo-pass", "todo-fail"];
+
+// A directive carries its reason, and t.skip("") or t.todo("") gives an empty
+// one: test for presence, not truth. Node reports a test that skips itself and
+// then throws as a failed skip and still exits 0; keep that apart from a clean
+// skip so a change between the two is visible.
 function outcome(type, data) {
-  if (data.skip) return "skip";
-  if (data.todo) return type === "test:pass" ? "todo-pass" : "todo-fail";
+  const marked = reason => reason !== undefined && reason !== false;
+  if (marked(data.skip)) return type === "test:pass" ? "skip" : "skip-fail";
+  if (marked(data.todo)) return type === "test:pass" ? "todo-pass" : "todo-fail";
   if (type === "test:pass") return "pass";
   if (["cancelledByParent", "testTimeoutFailure", "aborted"].includes(data.details?.error?.failureType)) {
     return "cancelled";
@@ -187,7 +215,10 @@ export async function collectOutcomes(events, files, root = process.cwd()) {
     }
   }
 
-  if (pending.length || stack.length) problems.push("Incomplete test event stream");
+  if (pending.length || stack.length) {
+    problems.push("Incomplete test event stream: " + pending.length + " outcomes without a file completion, " +
+      stack.length + " unfinished tests");
+  }
   if (!summary || typeof summary.success !== "boolean" ||
       !Number.isInteger(summary.counts?.tests) || !Number.isInteger(summary.counts?.suites)) {
     problems.push("Missing or malformed global summary");
@@ -205,19 +236,25 @@ function identity(record) {
   return JSON.stringify([record.file, record.path]);
 }
 
+// Every identity seen in any run is compared across all runs. An absent record
+// is "missing"; a record without a known outcome is refused, not read as absent.
 export function compareRuns(runs) {
+  if (!Array.isArray(runs) || runs.length < 2) throw new Error("Comparison needs at least two runs");
   const identities = new Map();
   const indexed = runs.map(run => {
     const results = new Map();
     for (const record of run.records) {
       const id = identity(record);
       if (results.has(id)) throw new Error("Duplicate test identity: " + id);
+      if (!OUTCOMES.includes(record.outcome)) throw new Error("Unknown test outcome for " + id);
       results.set(id, record.outcome);
       identities.set(id, record);
     }
     return results;
   });
-  return [...identities.entries()].sort(([a], [b]) => a.localeCompare(b)).flatMap(([id, record]) => {
+  // Code-unit order: localeCompare varies with the host locale and can call two
+  // different names equal. Map keys are unique, so no tie is possible.
+  return [...identities.entries()].sort(([a], [b]) => a < b ? -1 : 1).flatMap(([id, record]) => {
     const outcomes = indexed.map(results => results.get(id) ?? "missing");
     return new Set(outcomes).size > 1 ? [{ file: record.file, path: record.path, outcomes }] : [];
   });

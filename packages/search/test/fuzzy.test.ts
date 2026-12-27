@@ -6,6 +6,9 @@ import {
   boundedEditDistance, fuzzyBound, fuzzyKey, fuzzyTokenSearch,
   type FuzzyToken, type ReferenceSymbol,
 } from "../src/fuzzy.js";
+import { SearchIndex } from "../src/search.js";
+import { MAX_TEXT_LENGTH, confusableSkeleton, foldText, tokenize } from "../src/tokenizer.js";
+import type { SearchDocument } from "../src/types.js";
 
 // Synthetic mints and names only; no network, no recorded chain data.
 const token = (mint: string, name: string, symbol: string | null): FuzzyToken => ({ mint, name, symbol });
@@ -136,6 +139,83 @@ describe("fuzzy token search", () => {
     assert.deepEqual(by["mint-cat-none"], { state: "unknown" });
     for (const hit of fuzzyTokenSearch("cat", tokens).hits) {
       assert.deepEqual(hit.reference, { state: "unchecked" }, "no list means unchecked, never cleared");
+    }
+  });
+
+  // Escapes, not glyphs: these letters look the same as C and c on screen.
+  const LUNATE = "\u{3F9}", LUNATE_SMALL = "\u{3F2}", CYRILLIC = "\u{421}";
+
+  test("a lunate sigma has the skeleton of the letter c", () => {
+    for (const spelling of ["USD" + LUNATE, "usd" + LUNATE_SMALL, "USD" + CYRILLIC, "$USD" + LUNATE,
+      "\u{FF35}SD" + LUNATE, "US\u{200D}D" + LUNATE_SMALL, "U\u{405}D" + LUNATE]) {
+      assert.equal(confusableSkeleton(spelling), "usdc", spelling);
+      assert.equal(fuzzyKey(spelling), "usdc", spelling);
+    }
+    // Marks stay distinct, and every occurrence is mapped.
+    assert.equal(confusableSkeleton(LUNATE + "\u{301}"), "\u{107}");
+    assert.equal(confusableSkeleton(LUNATE + LUNATE_SMALL + " " + LUNATE), "cc c");
+    assert.equal(confusableSkeleton(LUNATE.repeat(MAX_TEXT_LENGTH)), "c".repeat(MAX_TEXT_LENGTH));
+  });
+
+  test("ordinary sigma and plain folding keep their Greek meaning", () => {
+    // Search text still treats every sigma as one letter.
+    for (const sigma of [LUNATE, LUNATE_SMALL, "\u{3A3}", "\u{3C3}", "\u{3C2}"]) {
+      assert.equal(foldText("USD" + sigma), "usd\u{3C3}");
+      assert.deepEqual(tokenize("USD" + sigma), ["usd\u{3C3}"]);
+    }
+    for (const sigma of ["\u{3A3}", "\u{3C3}", "\u{3C2}"]) {
+      assert.equal(confusableSkeleton("USD" + sigma), "usd\u{3C3}", "a sigma does not look like a c");
+      const [hit] = fuzzyTokenSearch("dollar", [token("mint-sigma", "Dollar", "USD" + sigma)],
+        [{ symbol: "USDC", mint: "mint-usdc-real" }]).hits;
+      assert.deepEqual(hit!.reference, { state: "not-listed" });
+    }
+    const greek = fuzzyTokenSearch("\u{3C3}\u{3BF}\u{3C6}\u{3CC}\u{3C2}",
+      [token("mint-greek", "\u{3F9}\u{39F}\u{3A6}\u{38C}\u{3F9}", null)]);
+    assert.deepEqual(greek.hits.map(hit => hit.match), ["exact"], "a Greek word is found in either spelling");
+  });
+
+  test("a skeleton refuses the text that folding refuses", () => {
+    const refused = { name: "RangeError", message: "invalid search text" };
+    for (const bad of [undefined, null, 7, {}, [LUNATE], LUNATE + "\ud800", "\udc00" + LUNATE_SMALL,
+      LUNATE.repeat(MAX_TEXT_LENGTH + 1)]) {
+      assert.throws(() => foldText(bad as string), refused);
+      assert.throws(() => confusableSkeleton(bad as string), refused);
+    }
+  });
+
+  test("a lunate sigma copy of a symbol is flagged like a Cyrillic copy", () => {
+    const list = [{ symbol: "USDC", mint: "mint-usdc-real" }];
+    const flagged = { state: "impersonation", symbol: "USDC", referenceMints: ["mint-usdc-real"], via: "skeleton" };
+    const verdict = (symbol: string, mint = "mint-usdc-copy") => {
+      const result = fuzzyTokenSearch("usdc", [token(mint, "Dollar", symbol)], list);
+      assert.equal(result.total, 1, "found by the plain Latin query");
+      const { match, field, distance, reference } = result.hits[0]!;
+      return { match, field, distance, reference };
+    };
+    const cyrillic = verdict("USD" + CYRILLIC);
+    assert.deepEqual(cyrillic, { match: "skeleton", field: "symbol", distance: 0, reference: flagged });
+    assert.deepEqual(verdict("USD" + LUNATE), cyrillic);
+    assert.deepEqual(verdict("usd" + LUNATE_SMALL), cyrillic);
+    // The listed mint itself is never called a copy.
+    assert.deepEqual(verdict("USD" + LUNATE, "mint-usdc-real").reference, { state: "reference", symbol: "USDC" });
+    // The digit fold runs after the skeleton, so mixed tricks are caught too.
+    const mixed = fuzzyTokenSearch("coin", [token("mint-mixed", "Coin", LUNATE + "0IN")],
+      [{ symbol: "COIN", mint: "mint-coin-real" }]);
+    assert.deepEqual(mixed.hits[0]!.reference,
+      { state: "impersonation", symbol: "COIN", referenceMints: ["mint-coin-real"], via: "skeleton" });
+  });
+
+  test("the index labels a lunate sigma copy of a verified project", () => {
+    const doc = (id: string, ticker: string, verifiedProject: boolean | null): SearchDocument => ({
+      synthetic: true, kind: "project", id, title: "Dollar " + id, ticker, text: "", address: null, ownerId: null,
+      visibility: "public", state: "visible", observedAt: null, barkLaunched: false, verifiedProject,
+    });
+    const index = new SearchIndex();
+    index.upsert(doc("real", "USDC", true));
+    index.upsert(doc("copy", "USD" + LUNATE, null));
+    for (const query of ["USDC", "USD" + LUNATE]) {
+      const { items } = index.search(query, { viewerId: null, canView: () => true });
+      assert.deepEqual(items.map(item => [item.subjectId, item.label]), [["real", null], ["copy", "similar name"]], query);
     }
   });
 

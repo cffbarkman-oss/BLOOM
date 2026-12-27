@@ -275,7 +275,7 @@ mutation(
     to: (original) => original.replace('contains: "no delivery was attempted"', 'contains: "a string that never appears"'),
   },
   null,
-  "cli-check.mjs",
+  "cli-check.mjs --only=the-dry-run-delivers-nothing",
   "cli check reports a failure",
 );
 
@@ -287,7 +287,7 @@ mutation(
     to: (original) => original.replace('jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"]', 'jsonKeys: ["symbol", "mode", "resolutionx", "capturedAt", "source"]'),
   },
   null,
-  "cli-check.mjs",
+  "cli-check.mjs --only=resolve-json-has-the-documented-keys",
   "json key assertion fails",
 );
 
@@ -788,7 +788,7 @@ mutation("CI pull requests always light", {
 }, null, "verify-index.mjs --check", "a pull request takes the light tier only from the classifier");
 mutation("CI result skipped after a failure", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("if: ${{ always() && (github.event.action", "if: ${{ (github.event.action"),
+  to: (original) => original.replace("if: ${{ always() }}", "if: ${{ success() }}"),
 }, null, "verify-index.mjs --check", "CI result runs after a failed or cancelled job and fails");
 mutation("CI two-tier marker missing", {
   file: ".github/workflows/ci.yml",

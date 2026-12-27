@@ -171,3 +171,97 @@ test("every venue declares its capability surface", () => {
     assert.equal(typeof venue.capabilities.markets, "boolean");
   }
 });
+
+// Synthetic pairs shaped like DexScreener's read of one pump.fun coin on 17 Dec 2026
+// (res-pump-provider-basis-sample P1): the curve pair has no liquidity key at all.
+const CURVE_MINT = "SyntheticCurveMint";
+const curveToken = { address: CURVE_MINT, name: "Synthetic Curve", symbol: "SCURVE" };
+const wrappedSol = { address: "So11111111111111111111111111111111111111112", name: "SOL", symbol: "SOL" };
+const curvePair = {
+  synthetic: true, chainId: "solana", dexId: "pumpfun", pairAddress: "synthetic-curve",
+  baseToken: curveToken, quoteToken: wrappedSol, priceUsd: "0.000006684", volume: { h24: 134_616 },
+};
+const dustPair = {
+  synthetic: true, chainId: "solana", dexId: "meteora", pairAddress: "synthetic-dust",
+  baseToken: curveToken, quoteToken: wrappedSol, priceUsd: "0.000007561", liquidity: { usd: 0.94 }, volume: { h24: 1.39 },
+};
+const deepPair = { ...dustPair, dexId: "raydium", pairAddress: "synthetic-deep", priceUsd: "0.0000067", liquidity: { usd: 25_000 } };
+
+function curveMarket(pairs: unknown[]) {
+  return new DexScreenerVenue({ fetch: async () => jsonResponse({ pairs }) }).getMarket(CURVE_MINT);
+}
+
+test("dexscreener lets the busy curve pair stand for its mint, not a dust pool", async () => {
+  for (const pairs of [[dustPair, curvePair], [curvePair, dustPair]]) {
+    const venue = new DexScreenerVenue({ fetch: async () => jsonResponse({ pairs }) });
+    const market = await venue.getMarket(CURVE_MINT);
+    assert.equal(market?.priceUsd, 0.000006684);
+    assert.equal(market?.volume24hUsd, 134_616);
+    assert.equal(market?.liquidityUsd, null);
+    assert.deepEqual(await venue.getToken(CURVE_MINT), { mint: CURVE_MINT, name: "Synthetic Curve", symbol: "SCURVE", decimals: 0 });
+  }
+});
+
+test("a dust pool beats the curve only by publishing more than its 24h volume", async () => {
+  const cases: Array<[unknown[], number]> = [
+    [[curvePair, { ...dustPair, volume: { h24: 200_000 } }], 0.000007561],
+    // Equal volume is not affirmative evidence: the curve stands.
+    [[curvePair, { ...dustPair, volume: { h24: 134_616 } }], 0.000006684],
+    [[curvePair, { ...dustPair, volume: undefined }], 0.000006684],
+    [[curvePair, dustPair, { ...deepPair, volume: { h24: 40_000 } }], 0.000006684],
+    [[curvePair, dustPair, { ...deepPair, volume: { h24: 200_000 } }], 0.0000067],
+    [[{ ...curvePair, pairAddress: "synthetic-quiet", priceUsd: "0.000005", volume: { h24: 5 } }, dustPair, curvePair], 0.000006684],
+  ];
+  for (const [pairs, priceUsd] of cases) {
+    assert.equal((await curveMarket(pairs))?.priceUsd, priceUsd);
+    assert.equal((await curveMarket([...pairs].reverse()))?.priceUsd, priceUsd);
+  }
+});
+
+test("without published liquidity, the busiest pair stands, else the first listed", async () => {
+  const quiet = { ...curvePair, pairAddress: "synthetic-quiet", priceUsd: "0.000005", volume: { h24: 5 } };
+  const silent = { ...curvePair, pairAddress: "synthetic-silent", priceUsd: "0.000004", volume: undefined };
+  const cases: Array<[unknown[], number]> = [
+    [[quiet, curvePair], 0.000006684],
+    [[curvePair, quiet], 0.000006684],
+    [[silent, quiet], 0.000005],
+    [[silent, { ...silent, pairAddress: "synthetic-silent-2", priceUsd: "0.000003" }], 0.000004],
+    [[{ ...quiet, pairAddress: "synthetic-quiet-2", priceUsd: "0.000002" }, quiet], 0.000002],
+    // A curve with no published number at all gives way to a pair that has some.
+    [[{ ...curvePair, volume: undefined }, dustPair], 0.000007561],
+  ];
+  for (const [pairs, priceUsd] of cases) {
+    assert.equal((await curveMarket(pairs))?.priceUsd, priceUsd);
+  }
+  const market = await curveMarket([quiet, curvePair]);
+  assert.equal(market?.liquidityUsd, null);
+  assert.equal(market?.volume24hUsd, 134_616);
+});
+
+test("quote-side pairs follow the same rule when none prices the mint", async () => {
+  const flip = (pair: typeof dustPair | typeof curvePair) => ({ ...pair, baseToken: pair.quoteToken, quoteToken: pair.baseToken });
+  for (const pairs of [[flip(dustPair), flip(curvePair)], [flip(curvePair), flip(dustPair)]]) {
+    const market = await curveMarket(pairs);
+    assert.equal(market?.priceUsd, null);
+    assert.equal(market?.volume24hUsd, 134_616);
+    assert.equal(market?.liquidityUsd, null);
+  }
+});
+
+test("unpublished or tied volume never lets a dust pool beat the curve, and malformed liquidity never competes", async () => {
+  const curvePrice = 0.000006684;
+  const ties: Array<[unknown[], number]> = [
+    [[{ ...curvePair, volume: { h24: 0 } }, { ...dustPair, volume: { h24: 0 } }], curvePrice],
+    [[{ ...curvePair, volume: { h24: 500 } }, { ...dustPair, volume: { h24: 500 } }], curvePrice],
+    [[{ ...curvePair, volume: undefined }, { ...dustPair, volume: undefined }], curvePrice],
+  ];
+  for (const [pairs, priceUsd] of ties) {
+    assert.equal((await curveMarket(pairs))?.priceUsd, priceUsd);
+    assert.equal((await curveMarket([...pairs].reverse()))?.priceUsd, priceUsd);
+  }
+  const malformed = { ...dustPair, pairAddress: "synthetic-malformed", priceUsd: "0.000009999", liquidity: { usd: -1 }, volume: { h24: 200_000 } };
+  const valid = { ...deepPair, volume: { h24: 40_000 } };
+  for (const pairs of [[malformed, valid], [valid, malformed], [malformed, { ...curvePair, volume: { h24: 5 } }, valid]]) {
+    assert.equal((await curveMarket(pairs))?.priceUsd, 0.0000067, JSON.stringify(pairs.map((pair) => pair.pairAddress)));
+  }
+});
