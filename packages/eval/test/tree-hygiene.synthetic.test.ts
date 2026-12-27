@@ -38,8 +38,9 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     // uncommitted tracked or untracked source.
     return execFileSync("git", [
       "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
+      "-c", "core.fsmonitor=false",
       "status", "--porcelain=v1", "-z", "--untracked-files=all",
-    ], { cwd: checkout, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: index } });
+    ], { cwd: checkout, encoding: "utf8", env: gitEnvWithIndex(process.env, index) });
   }
 
   before(async () => {
@@ -77,7 +78,15 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
   it("preflight reports clean and dirty copies without changing either", () => {
     const preflight = () => spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
       cwd: checkout,
-      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout, GIT_INDEX_FILE: index },
+      env: {
+        PATH: process.env.PATH,
+        GIT_DIR: gitDir,
+        GIT_WORK_TREE: checkout,
+        GIT_INDEX_FILE: index,
+        GIT_CONFIG_COUNT: "1",
+        GIT_CONFIG_KEY_0: "core.fsmonitor",
+        GIT_CONFIG_VALUE_0: "false",
+      },
       encoding: "utf8",
     });
     const clean = preflight();
@@ -153,7 +162,30 @@ async function extractHead(cwd: string, target: string): Promise<void> {
   assert.deepEqual(failures, [], "streaming git archive HEAD into tar failed");
 }
 
-function preparePrivateIndex(sourceGitDir: string, checkoutDir: string, scratchDir: string): string {
+const INHERITED_GIT_CONTEXT_KEYS = [
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_COMMON_DIR",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_NAMESPACE",
+  "GIT_SUPER_PREFIX",
+] as const;
+
+function gitEnvWithIndex(baseEnv: NodeJS.ProcessEnv, indexFile: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...baseEnv };
+  for (const key of INHERITED_GIT_CONTEXT_KEYS) delete env[key];
+  env.GIT_INDEX_FILE = indexFile;
+  return env;
+}
+
+function preparePrivateIndex(
+  sourceGitDir: string,
+  checkoutDir: string,
+  scratchDir: string,
+  baseEnv: NodeJS.ProcessEnv = process.env,
+): string {
   const emptyHooks = join(scratchDir, "empty-hooks");
   mkdirSync(emptyHooks, { recursive: true });
   const privateIndex = join(scratchDir, "index");
@@ -181,15 +213,17 @@ function preparePrivateIndex(sourceGitDir: string, checkoutDir: string, scratchD
       const staged = execFileSync("git", [
         "--no-optional-locks", "--git-dir=" + scratchGitDir,
         "-c", "core.splitIndex=false",
+        "-c", "core.fsmonitor=false",
         "-c", "core.hooksPath=" + emptyHooks,
         "ls-files", "--stage", "-z",
-      ], { cwd: checkoutDir, maxBuffer: 64 * 1024 * 1024 });
+      ], { cwd: checkoutDir, maxBuffer: 64 * 1024 * 1024, env: gitEnvWithIndex(baseEnv, join(scratchGitDir, "index")) });
       execFileSync("git", [
         "--git-dir=" + sourceGitDir, "--work-tree=" + checkoutDir,
         "-c", "core.splitIndex=false",
+        "-c", "core.fsmonitor=false",
         "-c", "core.hooksPath=" + emptyHooks,
         "update-index", "-z", "--index-info",
-      ], { cwd: checkoutDir, input: staged, env: { ...process.env, GIT_INDEX_FILE: privateIndex } });
+      ], { cwd: checkoutDir, input: staged, env: gitEnvWithIndex(baseEnv, privateIndex) });
     } finally {
       rmSync(scratchGitDir, { recursive: true, force: true });
     }
@@ -199,9 +233,10 @@ function preparePrivateIndex(sourceGitDir: string, checkoutDir: string, scratchD
   execFileSync("git", [
     "--git-dir=" + sourceGitDir, "--work-tree=" + checkoutDir,
     "-c", "core.splitIndex=false",
+    "-c", "core.fsmonitor=false",
     "-c", "core.hooksPath=" + emptyHooks,
     "update-index", "-q", "--refresh",
-  ], { cwd: checkoutDir, env: { ...process.env, GIT_INDEX_FILE: privateIndex } });
+  ], { cwd: checkoutDir, env: gitEnvWithIndex(baseEnv, privateIndex) });
   return privateIndex;
 }
 
@@ -258,11 +293,20 @@ describe("private index isolation", () => {
       const beforeShared = sharedNames.map(name => [name, statSync(join(repoGitDir, name)).mtimeMs]);
       const beforeIndexBytes = readFileSync(join(repoGitDir, "index"));
 
-      const privateIndex = preparePrivateIndex(repoGitDir, workDir, scratchDir);
+      const fsmonitorMarker = join(tmp, "fsmonitor-ran");
+      const fsmonitorScript = join(tmp, "fsmonitor.sh");
+      writeFileSync(fsmonitorScript, ["#!/bin/sh", `touch "${fsmonitorMarker}"`, "printf \"\\0\""].join("\n") + "\n");
+      chmodSync(fsmonitorScript, 0o755);
+      git("config", "core.fsmonitor", fsmonitorScript);
+
+      // Simulate a hostile inherited GIT_INDEX_FILE pointing at a non-existent relative path.
+      const pollutedEnv: NodeJS.ProcessEnv = { ...cleanEnv, GIT_INDEX_FILE: ".git/index" };
+      const privateIndex = preparePrivateIndex(repoGitDir, workDir, scratchDir, pollutedEnv);
       const privateStatus = () => execFileSync("git", [
         "--no-optional-locks", "--git-dir=" + repoGitDir, "--work-tree=" + workDir,
+        "-c", "core.fsmonitor=false",
         "status", "--porcelain=v1", "-z", "--untracked-files=all",
-      ], { cwd: workDir, encoding: "utf8", env: { ...cleanEnv, GIT_INDEX_FILE: privateIndex } });
+      ], { cwd: workDir, encoding: "utf8", env: gitEnvWithIndex(pollutedEnv, privateIndex) });
 
       assert.equal(privateStatus(), "", "private index should report clean checkout");
 
@@ -279,7 +323,8 @@ describe("private index isolation", () => {
       assert.deepEqual(afterShared, beforeShared, "source sharedindex.* files must not be modified, added, or removed");
       assert.deepEqual(readFileSync(join(repoGitDir, "index")), beforeIndexBytes, "source index bytes must remain untouched");
       assert.equal(existsSync(marker), false, "source post-index-change hook must not run");
-      assert.equal(git("status", "--porcelain"), "", "source repository index must remain readable and clean");
+      assert.equal(existsSync(fsmonitorMarker), false, "source core.fsmonitor callback must not run");
+      assert.equal(git("-c", "core.fsmonitor=false", "status", "--porcelain"), "", "source repository index must remain readable and clean");
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
