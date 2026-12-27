@@ -86,7 +86,7 @@ interface KindCase {
   readonly conforms: Run;
 }
 
-// The Record type makes the compiler demand a row for every kind.
+// Record makes the compiler demand a row for every kind.
 const kindCases: Record<PresetMatrixFindingKind, KindCase> = {
   "preset-threw": {
     violates: { subjects: { quickPreset: () => { throw new Error("synthetic preset fault"); } } },
