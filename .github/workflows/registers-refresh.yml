@@ -62,7 +62,11 @@ jobs:
                 for f in $conflicts; do
                   case "$f" in
                     docs/registers.d/*|README.md|docs/package-index.md|docs/architecture.md|docs/state-of-the-project.md|docs/research/bark-map.md)
-                      git checkout -q origin/main -- "$f" ;;
+                      if git cat-file -e "origin/main:$f" 2>/dev/null; then
+                        git checkout -q origin/main -- "$f"
+                      else
+                        git rm -q -- "$f"
+                      fi ;;
                     *)
                       echo "::error::merge of main into $BRANCH conflicts in $f; not a generated register file"
                       git merge --abort
@@ -95,6 +99,12 @@ jobs:
             git commit -q -m "ci(docs-registers-refresh): nightly register refresh" \
               -m "node scripts/registers-refresh.mjs on the nightly refresh branch, merged up to main $(git rev-parse --short=8 origin/main)."
           fi
+          mb=$(git merge-base origin/main HEAD)
+          outside_branch=$(git diff --name-only --no-renames "$mb" HEAD | grep -vxE 'docs/registers\.d/.*|README\.md|docs/package-index\.md|docs/architecture\.md|docs/state-of-the-project\.md|docs/research/bark-map\.md' || true)
+          if [ -n "$outside_branch" ]; then
+            echo "::error::refresh branch changes files outside the registers relative to its merge base with main: $outside_branch"
+            exit 1
+          fi
           if git diff --quiet origin/main HEAD; then
             echo "Registers on main are current; no refresh pull request needed."
             echo "needed=false" >> "$GITHUB_OUTPUT"
@@ -119,9 +129,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head "$BRANCH" --json number --jq '.[0].number // empty')
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefName,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository == false) | select(.headRefName | startswith("t3/registers-refresh-"))][0].number // empty')
           if [ -n "$open" ]; then
-            echo "Refresh pull request #$open is open; branch $BRANCH updated in place."
+            echo "Refresh pull request #$open is open; not opening another."
             exit 0
           fi
           today=$(date -u +%F)
