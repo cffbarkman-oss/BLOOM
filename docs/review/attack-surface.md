@@ -317,6 +317,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/ci-workflow-schema.synthetic.test.mjs](../../scripts/ci-workflow-schema.synthetic.test.mjs)
 - [scripts/claims.mjs](../../scripts/claims.mjs)
 - [scripts/cli-check.mjs](../../scripts/cli-check.mjs)
+- [scripts/cli-snapshot-globals.synthetic.mjs](../../scripts/cli-snapshot-globals.synthetic.mjs)
 - [scripts/cli-snapshot.synthetic.mjs](../../scripts/cli-snapshot.synthetic.mjs)
 - [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs)
 - [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs)
@@ -1468,7 +1469,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `JSON.parse`, `parseWorkflowYaml`, `validateWorkflowSchema` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `JSON.parse` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `Buffer.from`, `JSON.parse`, `JSON.stringify`, `normalize` |
-| [scripts/cli-snapshot.synthetic.mjs](../../scripts/cli-snapshot.synthetic.mjs) | `.json`, `JSON.parse`, `URL` |
+| [scripts/cli-snapshot-globals.synthetic.mjs](../../scripts/cli-snapshot-globals.synthetic.mjs) | `.json`, `JSON.parse`, `URL` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `JSON.parse`, `scanComplianceSites`, `validateComplianceSites` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `JSON.parse`, `json` |
