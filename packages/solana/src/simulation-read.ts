@@ -171,7 +171,20 @@ const CONSUMED = /^Program[ \t]+([1-9A-HJ-NP-Za-km-z]{32,44})[ \t]+consumed[ \t]
 /** A runtime line that claims to report consumption, even when its spacing or numbers are malformed. Program messages are excluded. */
 const CONSUMED_LIKE = /^Program[ \t]+(?!(?:log|data|return):)\S+[ \t]+consumed\b/;
 const RETURN_LINE = /^Program return: ([1-9A-HJ-NP-Za-km-z]{32,44})(?: |$)/;
+const CUSTOM_FAILED = /^failed: custom program error: 0x([0-9a-fA-F]+)$/;
 const RUNTIME_LOG = /^Program (?:log|data): /;
+/**
+ * Runtime records recognised independently of strict parsing (any Unicode spacing). A damaged candidate
+ * (leading or trailing whitespace, doubled or non-breaking spaces, a truncation marker with stray spacing)
+ * is an S2 evidence stop, never an ordinary program message.
+ */
+const RUNTIME_CANDIDATE = /^\s*Program\s+(?:[1-9A-HJ-NP-Za-km-z]{32,44}\s+(?:invoke\b|consumed\b|success\b|failed\b)|(?:log|data|return):)/u;
+const TRUNCATED_CANDIDATE = /^\s*Log\s+truncated\s*$/u;
+const PROGRAM_MESSAGE = /^Program (?:log|data|return): /;
+function damagedRuntimeLine(line: string): boolean {
+  if (line === TRUNCATED || INVOKE.test(line) || CLOSE.test(line) || CONSUMED.test(line) || PROGRAM_MESSAGE.test(line)) return false;
+  return TRUNCATED_CANDIDATE.test(line) || RUNTIME_CANDIDATE.test(line);
+}
 /** Transaction errors that occur after all top-level instructions have executed. */
 const POST_EXECUTION_ERRORS: readonly string[] = ["InsufficientFundsForRent", "UnbalancedTransaction"];
 /** Account-loading errors that occur after fee collection (Agave fee-only transactions). */
@@ -215,6 +228,11 @@ const FAILED_BEYOND_FEE = "a failed simulation shows balance changes beyond its 
 const PAYER_MISMATCH = "the payer's account and post balance disagree";
 const RENT_EVIDENCE_INCONSISTENT = "rent-error execution evidence is inconsistent";
 const CONSUMPTION_INCONSISTENT = "reported compute consumption contradicts the program logs";
+const METER_INCONSISTENT = "compute-meter readings in the program logs are impossible";
+const CUSTOM_CODE_MISMATCH = "the logged custom program error contradicts the reported error";
+const FEE_ONLY_EXECUTED = "a fee-only loading error carries execution evidence";
+const BALANCES_CARDINALITY = "lamport balances do not match the message's accounts";
+const ZERO_CONSUMPTION_SUCCESS = "a successful simulation reports no compute consumption";
 
 type Dictionary = Record<string, true>;
 
@@ -325,7 +343,7 @@ function rentErrorAccountAt(err: unknown): number | null {
   const entry = soleEntry(err);
   if (entry === null || entry[0] !== "InsufficientFundsForRent" || !isRecord(entry[1])) return null;
   const { account_index } = entry[1];
-  return isSafeCount(account_index) ? account_index : null;
+  return isSafeCount(account_index) && account_index <= 255 ? account_index : null;
 }
 
 /** The node's error as names and numbers, or the reason it cannot be read. */
@@ -379,6 +397,11 @@ interface Trace {
   nestedExceedsEnclosing: boolean;
   /** Lower bound on consumption: per top-level instruction, its logged units or, when absent, its direct CPIs' units. */
   lowerBoundConsumed: number;
+  /** Compute-meter readings that cannot occur: a child or sibling starting above what its caller or predecessor had. */
+  meterInconsistent: boolean;
+  meters: { available: number; consumed: number | null }[];
+  /** Custom error code logged by each depth-1 instruction that failed with one, else null. */
+  topCustom: (number | null)[];
 }
 
 /** The invoked programs of a complete trace, or a stop reason. */
@@ -387,6 +410,8 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   if (logs.length === 0) return evidenceStop(LOGS_EMPTY);
   if (logs.some((line) => typeof line !== "string")) return evidenceStop(LOGS_UNREADABLE);
   if (logs.includes(TRUNCATED)) return evidenceStop(LOGS_TRUNCATED);
+  if ((logs as string[]).some((line) => TRUNCATED_CANDIDATE.test(line))) return evidenceStop(LOGS_TRUNCATED);
+  if ((logs as string[]).some(damagedRuntimeLine)) return evidenceStop(LOGS_UNREADABLE);
   const stack: string[] = [];
   const childFailed: boolean[] = [];
   const invoked: string[] = [];
@@ -398,12 +423,27 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   let maxNestedConsumed = 0;
   let nestedExceedsEnclosing = false;
   let lowerBoundConsumed = 0;
+  let meterInconsistent = false;
+
+  /** Every frame's (available, consumed), for the transaction-level meter bound. */
+  const meters: { available: number; consumed: number | null }[] = [];
+  let prevTopAvailable: number | null = null;
+  let prevTopConsumed: number | null = null;
+  const topCustom: (number | null)[] = [];
   interface Frame {
     program: string;
     /** Units on this frame's own consumed line, or null when it logged none. */
     consumed: number | null;
+    /** Units available when this frame started, from its own consumed line. */
+    available: number | null;
     /** Sum of the lower bounds of this frame's direct child frames. */
     childSum: number;
+    /** The previous direct child's meter, to bound the next sibling. */
+    prevChildAvailable: number | null;
+    prevChildConsumed: number | null;
+    /** Available units each direct child started with. */
+    childAvailables: number[];
+    meterBad: boolean;
   }
   const frames: Frame[] = [];
   for (const line of logs as string[]) {
@@ -416,7 +456,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
         return evidenceStop(LOGS_INCOMPLETE);
       }
       stack.push(program);
-      frames.push({ program, consumed: null, childSum: 0 });
+      frames.push({ program, consumed: null, available: null, childSum: 0, prevChildAvailable: null, prevChildConsumed: null, childAvailables: [], meterBad: false });
       childFailed.push(false);
       if (stack.length === 1) {
         top.push(program);
@@ -435,10 +475,34 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       const lower = frame.consumed ?? frame.childSum;
       if (frame.consumed !== null && frame.childSum > frame.consumed) nestedExceedsEnclosing = true;
       const parent = frames[frames.length - 1];
+      if (frame.available !== null) meters.push({ available: frame.available, consumed: frame.consumed });
+      if (frame.meterBad) meterInconsistent = true;
       if (parent !== undefined) {
+        // CPIs share the budget: a child cannot start with more units than its caller had,
+        // and a later sibling cannot start with more than the previous sibling had left.
+        if (frame.available !== null) {
+          if (parent.available !== null && frame.available > parent.available) meterInconsistent = true;
+          if (parent.prevChildAvailable !== null) {
+            if (frame.available > parent.prevChildAvailable) meterInconsistent = true;
+            if (parent.prevChildConsumed !== null && frame.available > parent.prevChildAvailable - parent.prevChildConsumed) {
+              meterInconsistent = true;
+            }
+          }
+          parent.prevChildAvailable = frame.available;
+          parent.prevChildConsumed = frame.consumed;
+          parent.childAvailables.push(frame.available);
+        }
         parent.childSum += lower;
         if (!Number.isSafeInteger(parent.childSum)) return evidenceStop(LOGS_UNREADABLE);
       } else {
+        if (frame.available !== null) {
+          if (prevTopAvailable !== null) {
+            if (frame.available > prevTopAvailable) meterInconsistent = true;
+            if (prevTopConsumed !== null && frame.available > prevTopAvailable - prevTopConsumed) meterInconsistent = true;
+          }
+          prevTopAvailable = frame.available;
+          prevTopConsumed = frame.consumed;
+        }
         lowerBoundConsumed += lower;
         if (!Number.isSafeInteger(lowerBoundConsumed)) return evidenceStop(LOGS_UNREADABLE);
       }
@@ -447,7 +511,12 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       // A child CPI failure aborts the transaction; enclosing frames cannot close with success.
       if (hadFailedChild && !isFail) return evidenceStop(LOGS_INCOMPLETE);
       if (isFail && childFailed.length > 0) childFailed[childFailed.length - 1] = true;
-      if (stack.length === 0) topFailed.push(isFail);
+      if (stack.length === 0) {
+        topFailed.push(isFail);
+        const custom = isFail ? CUSTOM_FAILED.exec(closed[2]!) : null;
+        const code = custom === null ? null : Number.parseInt(custom[1]!, 16);
+        topCustom.push(code !== null && Number.isSafeInteger(code) && code <= 0xffff_ffff ? code : null);
+      }
       continue;
     }
     const consumedLine = CONSUMED.exec(line);
@@ -462,7 +531,13 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       if (!Number.isSafeInteger(units) || !Number.isSafeInteger(available) || units > available) {
         return evidenceStop(LOGS_UNREADABLE);
       }
-      frames[frames.length - 1]!.consumed = units;
+      const owner = frames[frames.length - 1]!;
+      // A second consumption record for the same invocation is contradictory evidence.
+      if (owner.consumed !== null) return evidenceStop(LOGS_UNREADABLE);
+      owner.consumed = units;
+      owner.available = available;
+      // The caller's own meter is logged after its children: no child can have started with more than the caller had.
+      if (owner.childAvailables.some((child) => child > available)) meterInconsistent = true;
       if (stack.length === 1) {
         topConsumed += units;
         if (!Number.isSafeInteger(topConsumed)) return evidenceStop(LOGS_UNREADABLE);
@@ -482,7 +557,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   }
   if (top.length === 0) return evidenceStop(LOGS_NO_PROGRAM);
   if (orphanRuntime || stack.length !== 0) return evidenceStop(LOGS_INCOMPLETE);
-  return { invoked, top, topFailed, topCpis, topConsumed, maxNestedConsumed, nestedExceedsEnclosing, lowerBoundConsumed };
+  return { invoked, top, topFailed, topCpis, topConsumed, maxNestedConsumed, nestedExceedsEnclosing, lowerBoundConsumed, meterInconsistent, meters, topCustom };
 }
 
 /** Distinct programs named by readable invoke/consumed/return lines, whether or not the trace is complete. */
@@ -491,7 +566,8 @@ function namedPrograms(logs: unknown): string[] {
   if (!Array.isArray(logs)) return named;
   for (const line of logs) {
     if (typeof line !== "string") continue;
-    const program = INVOKE.exec(line)?.[1] ?? CONSUMED.exec(line)?.[1] ?? RETURN_LINE.exec(line)?.[1];
+    const program = INVOKE.exec(line)?.[1] ?? CONSUMED.exec(line)?.[1] ?? RETURN_LINE.exec(line)?.[1]
+      ?? (PROGRAM_MESSAGE.test(line) ? undefined : /^\s*Program\s+([1-9A-HJ-NP-Za-km-z]{32,44})\s+(?:invoke\b|consumed\b|success\b|failed\b)/u.exec(line)?.[1]);
     if (program !== undefined && isAddressText(program) && !named.includes(program)) named.push(program);
   }
   return named;
@@ -617,6 +693,27 @@ function accountsOf(raw: unknown, requested: readonly string[]): SimulatedAccoun
   return mapped;
 }
 
+/** A failing top-level instruction that logged a custom error code must report that same Custom code. */
+function customCodeContradicts(trace: Trace, error: SimulationError | null): boolean {
+  if (error === null || error.instruction === null) return false;
+  const at = trace.topFailed.length - 1;
+  if (at < 0 || trace.topFailed[at] !== true) return false;
+  const logged = trace.topCustom[at];
+  if (logged === null || logged === undefined) return false;
+  return error.detail !== "Custom" || error.customCode !== logged;
+}
+
+/** The payer's post-simulation lamports from its own requested entry, independent of other entries; null when not readable. */
+function payerLamportsOf(raw: unknown, requested: readonly string[], payer: string): bigint | null {
+  if (!Array.isArray(raw) || raw.length !== requested.length) return null;
+  const at = requested.indexOf(payer);
+  if (at === -1) return null;
+  const entry: unknown = raw[at];
+  if (entry === null) return 0n;
+  if (!isRecord(entry) || !isSafeCount(entry.lamports)) return null;
+  return BigInt(entry.lamports);
+}
+
 function dispositionOf(outcome: DryRunOutcome, reasons: readonly DryRunReason[]): DryRunDisposition {
   if (reasons.some((reason) => reason.stop !== null)) return "stop";
   return reasons.length > 0 ? "unknown" : outcome;
@@ -692,6 +789,7 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   const trace = traceOf(value.logs);
   if (!("invoked" in trace)) reasons.push(trace);
   else if (budget.status === "refused" || !topMatches(trace, instructions, outcome, error)) reasons.push(evidenceStop(LOGS_OTHER_MESSAGE));
+  else if (customCodeContradicts(trace, error)) reasons.push(evidenceStop(CUSTOM_CODE_MISMATCH));
   else {
     const innerReason = innerInstructionsMatch(value.innerInstructions, trace, instructions);
     if (innerReason !== null) reasons.push(innerReason);
@@ -752,14 +850,30 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   if (rentEvidenceInconsistent && programs !== null) reasons.push(unknown(RENT_EVIDENCE_INCONSISTENT));
   // A known compute-budget refusal happens before execution and fee collection, whatever the reply claims.
   const budgetRefused = budget.status === "refused";
-  const executed = !budgetRefused && (outcome === "succeeded"
+  const established = !budgetRefused && (outcome === "succeeded"
     || (error !== null && (error.instruction !== null || postExecutionError)));
+  // An unknown outcome (missing, malformed or out-of-range err) never bypasses the execution-evidence checks.
+  const executed = established || (outcome === "unknown" && !budgetRefused);
   const feeOnlyLoading = outcome === "failed" && !executed && error !== null
     && error.instruction === null && FEE_ONLY_LOADING_ERRORS.includes(error.name)
     && budget.status !== "refused";
+  const feeOnlyContradicted = feeOnlyLoading && (
+    (Array.isArray(value.logs) && value.logs.length > 0)
+    || (Array.isArray(value.innerInstructions) && value.innerInstructions.length > 0)
+    || (consumed !== null && consumed !== 0));
+  if (feeOnlyContradicted) reasons.push(unknown(FEE_ONLY_EXECUTED));
   const dropped = outcome === "failed" && !executed && !feeOnlyLoading;
   // Executed outcomes: reported consumption cannot be below the summed top-level logged consumption,
   // and no nested CPI can report more units than the whole transaction consumed.
+  // Meter bound: a frame that started with A of the limit L available had L - A units used before it,
+  // so the transaction consumed at least L - A + (its own units).
+  const meterBelow = "invoked" in trace && limit !== null && consumed !== null
+    && trace.meters.some((m) => m.available <= limit && consumed < limit - m.available + (m.consumed ?? 0));
+  const meterAbove = "invoked" in trace && limit !== null && trace.meters.some((m) => m.available > limit);
+  const meterInconsistent = executed && "invoked" in trace && (trace.meterInconsistent || meterBelow || meterAbove);
+  const zeroConsumptionSuccess = outcome === "succeeded" && consumed === 0;
+  if (zeroConsumptionSuccess) reasons.push(unknown(ZERO_CONSUMPTION_SUCCESS));
+  if (meterInconsistent) reasons.push(unknown(METER_INCONSISTENT));
   const consumptionInconsistent = executed && "invoked" in trace
     && ((consumed !== null && consumed < Math.max(trace.topConsumed, trace.lowerBoundConsumed))
       || trace.nestedExceedsEnclosing
@@ -770,7 +884,11 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   // Any executed trace that failed validation, including a message or inner-instruction mismatch, cannot support a debit.
   const traceUnusable = executed && programs === null;
   let deltaLamports: bigint | null = null;
-  const balancesOk = pre !== null && post !== null && pre.length === post.length;
+  const knownKeys = [payer, ...instructions.map((instruction) => instruction.programId)].filter((key, at, all) => all.indexOf(key) === at);
+  const cardinalityBad = pre !== null && post !== null && pre.length === post.length
+    && (pre.length > 256 || pre.length < knownKeys.length);
+  if (cardinalityBad) reasons.push(unknown(BALANCES_CARDINALITY));
+  const balancesOk = pre !== null && post !== null && pre.length === post.length && !cardinalityBad;
   if (!balancesOk) reasons.push(unknown(BALANCES_UNREADABLE));
   if (feeReported && feeLamports === null) reasons.push(unknown(FEE_UNREADABLE));
   else if (executed && feeLamports === null) reasons.push(unknown(NO_FEE));
@@ -782,12 +900,14 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
     if (sum !== -expectedFee) reasons.push(unknown(NOT_CONSERVED));
     else if (outcome === "failed" && pre.some((before, at) => post[at] !== (at === 0 ? before - expectedFee : before))) {
       reasons.push(unknown(FAILED_BEYOND_FEE));
-    } else if (!ambiguousRent && !consumptionInconsistent && !traceUnusable && !budgetRefused) deltaLamports = post[0]! - pre[0]!;
+    } else if (!ambiguousRent && !consumptionInconsistent && !traceUnusable && !budgetRefused
+      && !meterInconsistent && !zeroConsumptionSuccess && !feeOnlyContradicted && outcome !== "unknown" && aboveLimit !== true) {
+      deltaLamports = post[0]! - pre[0]!;
+    }
   }
-  const payerAccount = accounts?.find((account) => account.address === payer);
-  if (payerAccount !== undefined && post !== null) {
-    const seen = payerAccount.exists ? payerAccount.lamports : 0n;
-    if (seen !== post[0]) {
+  if (outcome === "succeeded" && post !== null) {
+    const seen = payerLamportsOf(value.accounts, requested, payer);
+    if (seen !== null && seen !== post[0]) {
       reasons.push(unknown(PAYER_MISMATCH));
       deltaLamports = null;
     }

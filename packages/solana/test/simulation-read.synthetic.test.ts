@@ -382,7 +382,9 @@ const DROPPED_RECORD: SimulationDryRun = {
 
 /** A damaged trace: no program list, and a stop. */
 function cutRecord(record: SimulationDryRun, reasons: DryRunReason[]): SimulationDryRun {
-  return { ...record, disposition: "stop", programs: null, unadmittedPrograms: null, reasons };
+  // An unknown outcome (missing, malformed or out-of-range err) never publishes a payer delta.
+  const payer = record.outcome === "unknown" ? { ...record.payer, deltaLamports: null } : record.payer;
+  return { ...record, disposition: "stop", programs: null, unadmittedPrograms: null, reasons, payer };
 }
 
 /** An executed run whose program logs are unusable reports no payer delta. */
@@ -481,7 +483,7 @@ test("every silent cut of the recorded logs stops, never succeeds", () => {
   const hidden = succeededReply();
   hidden.value.logs = SUCCEEDED_LOGS.slice(0, 4);
   assert.deepEqual(read(without(hidden, "err"), { programs: PLAN.filter((program) => program !== TOKEN) }), {
-    ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE), boundary(TOKEN)]), outcome: "unknown", accounts: null,
+    ...cutRecordNoDelta(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE), boundary(TOKEN)]), outcome: "unknown", accounts: null,
   });
 });
 
@@ -569,6 +571,7 @@ test("units above the message's compute-unit limit are flagged", () => {
     ...SUCCEEDED_RECORD,
     disposition: "unknown",
     computeUnits: { consumed: 100_001, limit: 100_000, aboveLimit: true },
+    payer: { ...SUCCEEDED_RECORD.payer, deltaLamports: null },
     reasons: [flag(UNITS_ABOVE_LIMIT)],
   });
   const atLimit = read(changed(succeededReply(), { unitsConsumed: 100_000 }));
@@ -727,14 +730,19 @@ test("errors map to a name, the instruction, its program and code", () => {
   const failing = (cause: unknown): unknown => ({ InstructionError: [3, cause] });
   const named = (detail: string, customCode: number | null): SimulationError =>
     ({ name: "InstructionError", instruction: 3, program: SYSTEM, detail, customCode });
-  const cases: Array<[unknown, SimulationError]> = [
-    [failing({ Custom: 0 }), named("Custom", 0)],
-    [failing({ Custom: 0xffff_ffff }), named("Custom", 0xffff_ffff)],
-    [failing("InsufficientFunds"), named("InsufficientFunds", null)],
-    [failing({ BorshIoError: "Unknown" }), named("BorshIoError", null)],
+  // The failing instruction's logged close changes together with the tested error value.
+  const cases: Array<[unknown, SimulationError, string]> = [
+    [failing({ Custom: 0 }), named("Custom", 0), "custom program error: 0x0"],
+    [failing({ Custom: 0xffff_ffff }), named("Custom", 0xffff_ffff), "custom program error: 0xffffffff"],
+    [failing("InsufficientFunds"), named("InsufficientFunds", null), "insufficient lamports 1, need 2"],
+    [failing({ BorshIoError: "Unknown" }), named("BorshIoError", null), "Failed to serialize or deserialize account data: Unknown"],
   ];
-  for (const [err, error] of cases) {
-    assert.deepEqual(read(changed(failedReply(), { err }), { instructions: FAILED_MESSAGE }), { ...FAILED_RECORD, error },
+  for (const [err, error, close] of cases) {
+    const reply = changed(failedReply(), { err }) as ReplyJson;
+    reply.value.logs = reply.value.logs.map((line) => line === "Program " + SYSTEM + " failed: custom program error: 0x1"
+      ? "Program " + SYSTEM + " failed: " + close : line);
+    assert.ok(reply.value.logs.some((line) => line.endsWith(close)), "fixture close " + close);
+    assert.deepEqual(read(reply, { instructions: FAILED_MESSAGE }), { ...FAILED_RECORD, error },
       JSON.stringify(err));
   }
   // A transaction error after every instruction ran: success logs, and only the fee moved.
@@ -758,7 +766,8 @@ test("an unreadable error leaves the outcome unknown, never succeeded", () => {
     { InstructionError: [3, {}] }, { InstructionError: [3, "lower"] }, { InstructionError: [3, { Custom: 1 }], Extra: 1 },
   ];
   const unknownRecord = (text: string): SimulationDryRun =>
-    ({ ...FAILED_RECORD, disposition: "unknown", outcome: "unknown", error: null, reasons: [flag(text)] });
+    ({ ...FAILED_RECORD, disposition: "unknown", outcome: "unknown", error: null, reasons: [flag(text)],
+      payer: { ...FAILED_RECORD.payer, deltaLamports: null } });
   for (const err of unreadable) {
     assert.deepEqual(read(changed(failedReply(), { err }), { instructions: FAILED_MESSAGE }), unknownRecord(ERR_UNREADABLE),
       JSON.stringify(err));
@@ -774,6 +783,7 @@ test("an unreadable error leaves the outcome unknown, never succeeded", () => {
   // Every instruction ran and none failed: complete for success.
   assert.deepEqual(read(without(succeededReply(), "err")), {
     ...SUCCEEDED_RECORD, disposition: "unknown", outcome: "unknown", accounts: null, reasons: [flag(NO_ERR)],
+    payer: { ...SUCCEEDED_RECORD.payer, deltaLamports: null },
   });
   // No runtime runs an instruction after a failure.
   const afterFailure = failedReply();
@@ -783,7 +793,7 @@ test("an unreadable error leaves the outcome unknown, never succeeded", () => {
   const traces: Array<[ReplyJson, TopLevelInstruction[]]> = [[afterFailure, longer], [twoFailures, FAILED_MESSAGE]];
   for (const [reply, instructions] of traces) {
     assert.deepEqual(read(without(reply, "err"), { instructions }), {
-      ...cutRecord(FAILED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", error: null,
+      ...cutRecordNoDelta(FAILED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", error: null,
     });
   }
 });
@@ -818,13 +828,13 @@ test("logs from another message stop, even when well nested", () => {
   // With no err field, both still stop.
   for (const instructions of [reordered, shorter]) {
     assert.deepEqual(read(without(succeededReply(), "err"), { instructions }), {
-      ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", accounts: null,
+      ...cutRecordNoDelta(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", accounts: null,
     });
   }
   // So does a reordered failure trace.
   const failedOrder = [FAILED_MESSAGE[2]!, FAILED_MESSAGE[0]!, FAILED_MESSAGE[1]!, FAILED_MESSAGE[3]!];
   assert.deepEqual(read(without(failedReply(), "err"), { instructions: failedOrder }), {
-    ...cutRecord(FAILED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", error: null,
+    ...cutRecordNoDelta(FAILED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", error: null,
   });
 });
 
@@ -1510,13 +1520,15 @@ test("B4.1c.3 boundaries: exact logged minimum accepted, summed top-level consum
     if (logs !== undefined) reply.value.logs = logs;
     return reply;
   };
-  const atMin = read(rent(15_012));
+  // Meter-consistent: ATA started with 99700 of 100000 available, so at least 300 + 15012 units were consumed.
+  const meterLogs = SUCCEEDED_LOGS.map((line) => line.replace("consumed 15012 of 99700", "consumed 15012 of 100000"));
+  const atMin = read(rent(15_012, meterLogs));
   assert.equal(atMin.disposition, "failed");
   assert.equal(atMin.payer.deltaLamports, -5_100n);
   assert.deepEqual(atMin.reasons, []);
   // Second top-level instruction logs 700 units: the minimum is the sum, 15,712, not the last line.
-  const twoTops = SUCCEEDED_LOGS.map((line, i) => i === SUCCEEDED_LOGS.length - 1
-    ? "Program 11111111111111111111111111111111 consumed 700 of 84000 compute units"
+  const twoTops = meterLogs.map((line, i) => i === SUCCEEDED_LOGS.length - 1
+    ? "Program 11111111111111111111111111111111 consumed 700 of 84988 compute units"
     : line).concat(["Program 11111111111111111111111111111111 success"]);
   const below = read(rent(15_711, twoTops));
   assert.equal(below.payer.deltaLamports, null);
@@ -1707,4 +1719,214 @@ test("review #997: executed traces rejected by message or inner-instruction chec
   const noInner = succeededReply();
   (noInner.value as { innerInstructions: unknown }).innerInstructions = [];
   assert.equal(read(noInner).payer.deltaLamports, null);
+});
+
+// ---------------------------------------------------------------- review of 6f0bab69e: eight blocking findings
+
+const METER_INCONSISTENT = "compute-meter readings in the program logs are impossible";
+const CUSTOM_CODE_MISMATCH = "the logged custom program error contradicts the reported error";
+const FEE_ONLY_EXECUTED = "a fee-only loading error carries execution evidence";
+const BALANCES_CARDINALITY = "lamport balances do not match the message's accounts";
+
+function rentReply(units = 15_462): ReplyJson {
+  const reply = succeededReply();
+  reply.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  reply.value.unitsConsumed = units;
+  reply.value.accounts = [null, null, null];
+  reply.value.postBalances = [...reply.value.preBalances];
+  reply.value.postBalances[0]! -= 5_100;
+  return reply;
+}
+
+test("review B1: damaged runtime records with stray whitespace stop and publish no delta", () => {
+  const ataLine = "Program " + ATA + " consumed 15012 of 99700 compute units";
+  const variants: Array<[string, string]> = [
+    ["leading space", " " + ataLine],
+    ["leading tab", "\t" + ataLine],
+    ["nonbreaking space before consumed", "Program " + ATA + "\u00a0consumed 15012 of 99700 compute units"],
+    ["trailing space", ataLine + " "],
+    ["fractional value with leading space", " Program " + ATA + " consumed 15012.5 of 99700 compute units"],
+  ];
+  for (const [label, line] of variants) {
+    const logs = SUCCEEDED_LOGS.map((old) => (old === ataLine ? line : old));
+    assert.ok(logs.includes(line), label);
+    for (const [name, reply, instructions] of [
+      ["success", succeededReply(), SUCCEEDED_MESSAGE],
+      ["rent", rentReply(14_999), SUCCEEDED_MESSAGE],
+      ["instruction failure", failedReply(), FAILED_MESSAGE],
+    ] as const) {
+      reply.value.logs = name === "instruction failure"
+        ? [...logs, ...FAILED_LOGS.slice(EXECUTED_LOGS.length)]
+        : logs;
+      if (name === "instruction failure") reply.value.unitsConsumed = 14_999;
+      const record = read(reply, { instructions: [...instructions] });
+      assert.equal(record.disposition, "stop", label + " " + name);
+      assert.equal(record.payer.deltaLamports, null, label + " " + name);
+    }
+  }
+  const trailingTruncation = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS, "Log truncated "] }));
+  assert.equal(trailingTruncation.disposition, "stop");
+  assert.equal(trailingTruncation.payer.deltaLamports, null);
+  const doubledInvoke = read(changed(succeededReply(), {
+    logs: [...SUCCEEDED_LOGS, "Program  " + MEMO + " invoke [1]", "Program " + MEMO + " success"],
+  }));
+  assert.equal(doubledInvoke.disposition, "stop");
+  assert.ok(doubledInvoke.reasons.some((reason) => reason.text === "unknown program invoked: " + MEMO));
+  // Genuine program messages keep their exclusion, including ones quoting runtime text.
+  const quoted = [...SUCCEEDED_LOGS];
+  quoted.splice(5, 0, "Program log: Program " + ATA + " consumed 1 of 2 compute units", "Program log:  Log truncated");
+  assert.deepEqual(read(changed(succeededReply(), { logs: quoted })), SUCCEEDED_RECORD);
+});
+
+test("review B2: impossible compute-meter readings null the payer delta", () => {
+  const mutate = (from: string, to: string, base: ReplyJson = succeededReply()): ReplyJson => {
+    base.value.logs = base.value.logs.map((line) => line.replace(from, to));
+    assert.ok(base.value.logs.some((line) => line.includes(to)), to);
+    return base;
+  };
+  const cases: Array<[string, ReplyJson]> = [
+    ["available above the limit", mutate("consumed 15012 of 99700", "consumed 15012 of 100001")],
+    ["available far above the limit", mutate("consumed 15012 of 99700", "consumed 15012 of 9007199254740991")],
+    ["child starts above its parent", mutate("consumed 179 of 92772", "consumed 179 of 99701")],
+    ["later sibling starts where the earlier one did", mutate("consumed 37 of 87683", "consumed 37 of 92772")],
+    ["rent: available above the limit", mutate("consumed 15012 of 99700", "consumed 15012 of 100001", rentReply())],
+  ];
+  for (const [label, reply] of cases) {
+    const record = read(reply);
+    assert.equal(record.payer.deltaLamports, null, label);
+    assert.ok(record.reasons.some((reason) => reason.text === METER_INCONSISTENT), label);
+  }
+  const zero = transferReply();
+  zero.value.unitsConsumed = 0;
+  const zeroRec = read(zero, { instructions: [TRANSFER] });
+  assert.equal(zeroRec.payer.deltaLamports, null);
+  const above = read(changed(succeededReply(), { unitsConsumed: 100_001 }));
+  assert.equal(above.payer.deltaLamports, null);
+  // The recorded meter readings stay accepted.
+  assert.deepEqual(read(succeededReply()), SUCCEEDED_RECORD);
+});
+
+test("review B3: a second consumption record for one invocation stops in either order", () => {
+  const first = "Program " + TOKEN + " consumed 179 of 92772 compute units";
+  for (const order of [[15_013, 179], [179, 15_013]]) {
+    for (const nested of [true, false]) {
+      const reply = succeededReply();
+      const logs = [...reply.value.logs];
+      if (nested) {
+        const at = logs.indexOf(first);
+        logs.splice(at, 1, ...order.map((units) => "Program " + TOKEN + " consumed " + units + " of 92772 compute units"));
+      } else {
+        const at = logs.indexOf("Program " + ATA + " consumed 15012 of 99700 compute units");
+        logs.splice(at + 1, 0, "Program " + ATA + " consumed " + order[0] + " of 99700 compute units");
+      }
+      reply.value.logs = logs;
+      const record = read(reply);
+      const label = order.join(",") + (nested ? " nested" : " top");
+      assert.equal(record.disposition, "stop", label);
+      assert.equal(record.payer.deltaLamports, null, label);
+    }
+  }
+});
+
+test("review B4: an unknown outcome never publishes a payer delta", () => {
+  const cut = succeededReply();
+  cut.value.logs = cut.value.logs.slice(0, 21);
+  const cutRec = read(without(cut, "err"));
+  assert.equal(cutRec.payer.deltaLamports, null);
+
+  const failedEmpty = failedReply();
+  failedEmpty.value.logs = [];
+  assert.equal(read(without(failedEmpty, "err"), { instructions: FAILED_MESSAGE }).payer.deltaLamports, null);
+
+  const success = read(without(succeededReply(), "err"));
+  assert.equal(success.outcome, "unknown");
+  assert.equal(success.payer.deltaLamports, null);
+
+  const unreadable = read(changed(failedReply(), { err: 5 }), { instructions: FAILED_MESSAGE });
+  assert.equal(unreadable.payer.deltaLamports, null);
+
+  const offset = failedReply();
+  offset.value.postBalances = [...offset.value.postBalances];
+  offset.value.postBalances[0]! -= 1_000_000;
+  offset.value.postBalances[2]! += 1_000_000;
+  const offsetRec = read(without(offset, "err"), { instructions: FAILED_MESSAGE });
+  assert.equal(offsetRec.payer.deltaLamports, null);
+});
+
+test("review B5: fee-only loading errors with execution evidence publish no debit", () => {
+  for (const name of ["ProgramAccountNotFound", "InvalidProgramForExecution", "InvalidWritableAccount",
+    "InvalidRentPayingAccount", "MaxLoadedAccountsDataSizeExceeded", "ProgramExecutionTemporarilyRestricted"]) {
+    const executedLogs = succeededReply();
+    executedLogs.value.err = name;
+    executedLogs.value.accounts = null;
+    executedLogs.value.postBalances = [...executedLogs.value.preBalances];
+    executedLogs.value.postBalances[0]! -= 5_100;
+    const a = read(executedLogs);
+    assert.equal(a.payer.deltaLamports, null, name + " with execution logs");
+    assert.ok(a.reasons.some((reason) => reason.text === FEE_ONLY_EXECUTED), name);
+
+    const positive = droppedReply();
+    positive.value.err = name;
+    positive.value.fee = 5_000;
+    positive.value.logs = [];
+    positive.value.unitsConsumed = 7;
+    positive.value.postBalances = [...positive.value.preBalances];
+    positive.value.postBalances[0]! -= 5_000;
+    assert.equal(read(positive).payer.deltaLamports, null, name + " with positive consumption");
+
+    const legit = droppedReply();
+    legit.value.err = name;
+    legit.value.fee = 5_000;
+    legit.value.postBalances = [...legit.value.preBalances];
+    legit.value.postBalances[0]! -= 5_000;
+    assert.equal(read(legit).payer.deltaLamports, -5_000n, name + " legitimate");
+  }
+});
+
+test("review B6: impossible balance lengths and rent indices publish no delta", () => {
+  const short = failedReply();
+  short.value.preBalances = short.value.preBalances.slice(0, 1);
+  short.value.postBalances = short.value.postBalances.slice(0, 1);
+  const shortRec = read(short, { instructions: FAILED_MESSAGE });
+  assert.equal(shortRec.payer.deltaLamports, null);
+  assert.ok(shortRec.reasons.some((reason) => reason.text === BALANCES_CARDINALITY));
+
+  const long = rentReply();
+  long.value.err = { InsufficientFundsForRent: { account_index: 256 } };
+  while (long.value.preBalances.length < 257) {
+    long.value.preBalances.push(1);
+    long.value.postBalances.push(1);
+  }
+  assert.equal(read(long).payer.deltaLamports, null);
+
+  const index256 = rentReply();
+  index256.value.err = { InsufficientFundsForRent: { account_index: 256 } };
+  assert.equal(read(index256).payer.deltaLamports, null);
+});
+
+test("review B7: a malformed unrelated account cannot hide a payer mismatch", () => {
+  const lower = succeededReply();
+  lower.value.accounts![0]!.lamports -= 1;
+  const plain = read(lower);
+  assert.equal(plain.payer.deltaLamports, null);
+  assert.ok(plain.reasons.some((reason) => reason.text === PAYER_MISMATCH));
+  const masked = succeededReply();
+  masked.value.accounts![0]!.lamports -= 1;
+  (masked.value.accounts![1] as { owner: unknown }).owner = 7;
+  const maskedRec = read(masked);
+  assert.equal(maskedRec.payer.deltaLamports, null);
+  assert.ok(maskedRec.reasons.some((reason) => reason.text === PAYER_MISMATCH));
+  assert.ok(maskedRec.reasons.some((reason) => reason.text === ACCOUNTS_UNREADABLE));
+});
+
+test("review B8: a logged custom error code that contradicts the reported code stops", () => {
+  for (const code of [0, 2, 0xffff_ffff]) {
+    const reply = changed(failedReply(), { err: { InstructionError: [3, { Custom: code }] } });
+    const record = read(reply, { instructions: FAILED_MESSAGE });
+    assert.equal(record.disposition, "stop", String(code));
+    assert.equal(record.payer.deltaLamports, null, String(code));
+    assert.ok(record.reasons.some((reason) => reason.text === CUSTOM_CODE_MISMATCH), String(code));
+  }
+  const matching = changed(failedReply(), { err: { InstructionError: [3, { Custom: 1 }] } });
+  assert.equal(read(matching, { instructions: FAILED_MESSAGE }).disposition, "failed");
 });
