@@ -47,6 +47,7 @@ lawfully indefinite archive.
 | `api-quota` | `retention.api-quota.seconds` | purge | TokenBucketService, InMemoryBucketStore and FileBucketStore, server abuse limiter/rate-limit history | Stable bound principal or credential/transport quota subject, route, bucket timestamps, token units, denial/retry evidence; redact other caller buckets and identifying transport data | TODO(Q05) |
 | `auth-keys` | `retention.auth-keys.seconds` | review-required | KeyStore (host-held in-memory record set), issuance output and identity binding ports, protected @bark/auth | ApiKey.id, label, scopes, prefix, hash, creation/expiry and binding to identity; never export plaintext, credential hash, or bearer material. No protected adapter changes | TODO(Q05) |
 | `auth-bindings` | `retention.auth-bindings.seconds` | review-required | TelegramBindingStore and FileTelegramBindingStore, wallet proof challenges, host identity providers (protected) | Telegram chat ID, challenge nonce, expiry, bound wallet/address, proof and linkage; do not export nonce/signature/other party credentials. Pending authorization for deletion and binding revocation | TODO(Q05) |
+| `alpha-access` | `retention.alpha-access.seconds` | review-required | AlphaAccessStore (in-memory, protected @bark/auth): hash-chained private-alpha access events, waves, invitations, pending redemption confirmations and the refusal log. The contact record and the delivery port stay with the host | Person ID and role, invitation ID, code hash and display prefix, issuer account ID, wave, issue and expiry times, out-of-order reason, confirmation ID, hash, expiry and failure count, redemption request ID, notice version, access state with actor, reason, evidence references and pause scope; refusal log time, answer and exact reason. No contact detail, wallet, plaintext code or confirmation; never export hashes. Synthetic only until W38 and Q05 (spec docs/bark/engineering/alpha/invite-waitlist.md) | TODO(Q05) |
 | `cli-cache` | `retention.cli-cache.seconds` | purge | Host-provided CLI input/output paths, asset resolution cache, charts/pages/cards/demo output, price/holder/lag/basis/research snapshots, local captures not managed by server | Wallet/account/creator IDs, optional addresses, labels/text, trade/holding and historical observation IDs/times, provider responses, generated exports; public chain records themselves out of deletion control, operator-owned files need separate ownership/restore review | TODO(Q05) |
 | `community-content` | `retention.community-content.seconds` | purge | CommunityRepository (memory or append-only FileCommunityRepository) for announcements, chat, legacy moderation and appeal records; scheduled announcement projection; SQL community_journal | Post IDs, author/project IDs, content/markup, X post/claimed handle, attribution/time and original versions; moderator/actor/reviewer/appellant, case/reasons. Synthetic heuristic evidence, accepted account-age snapshot, pending appeal and coalesced denial actor/project/time are private journal metadata. Shared content and audit portions require separate hold/retention decision, not wholesale raw journal export | TODO(Q05) |
 | `community-preferences` | `retention.community-preferences.seconds` | purge | PreferenceStore and its versioned preference repository, SQL community_preference_revisions | Owner ID, target ID, mute/block kind/state, revision/timestamp; export own setting without exposing target's private data or reciprocal settings | TODO(Q05) |
@@ -166,6 +167,12 @@ including state added to an existing source file. Run
 `node scripts/privacy-data-map.mjs --candidates` to list candidates, review
 the source and affected fields and retention key, update this inventory
 and the runtime group when appropriate; do not blindly rebaseline.
+When only the digest of a registered source changes and its store groups
+stay the same, record the new digest in a fragment of your own,
+`docs/privacy-data-map.d/<item-id>.md`, and leave its row below alone.
+The [fragment format](privacy-data-map.d/README.md) gives the exact rules.
+Edit this document for a new, renamed or removed source, for a changed
+group cell and for every group row.
 Pure calculations, local/transient helpers, generated documentation
 tools and credential-free static config readers marked `nonstore`
 were reviewed as not independent retained stores. Test-only repositories
@@ -197,7 +204,19 @@ writes the deterministic documentation register. Iteration groups, IDs and count
 are transient; it neither opens a runtime record store nor retains user records.
 It is classified as `nonstore`, not an approved privacy adapter.
 
+W6-09 maps the market projection audit
+(`packages/market/src/projection-audit.ts`) to `market-data`. It reads one
+snapshot from the host, opens no store and keeps nothing. Its collections
+live for one call. The report repeats project and asset IDs, trade totals
+and the three fields of each evidence reference.
+
 The capped-wallet devnet rehearsal script (`scripts/frontier/devnet-e2e-rehearsal.mjs`) does write files, and its `nonstore` row does not say otherwise. In its network modes it writes rehearsal evidence records to an operator-chosen directory that must lie outside every repository (mode `0600`, exclusive create, never overwritten). The records hold the pinned public address of Bark's own capped devnet test wallet, its balances, public program facts, the plan digest, and the output of the read-only scripts and localnet drivers it runs. They hold no user record, no key bytes and no keypair path. The row is `nonstore` because these operator-held files are not a product store with a retention key in the table above. Raw evidence stays outside the repository (8 Dec R6 to R11); its retention is the operator's and is not covered by this map.
+
+W8-17 maps the indexer checkpoint health check
+(`packages/indexer/src/checkpoint-gap-audit.ts`) to `indexer`. It reads
+the stored checkpoint text and one batch from the host. It opens no store
+and keeps nothing. Its sets live for one call. The report repeats the
+checkpoint fields that the `indexer` group row covers.
 
 The A36 process-crash test writes synthetic consent checkpoints, fixture identities, ledger frames and their hashes to an isolated temporary directory. The worker uses the same adapter. Test teardown removes the directory, including staging files left by killed workers.
 
@@ -208,6 +227,20 @@ S112 adds a standalone static SQL lint as `nonstore`: its collections
 are temporary schema inventories and not retained person-linked data.
 The root migration baseline and runner are deferred; no database or
 durable migration journal is added.
+
+10wh-index-memory maps the per-mint history indexes of the event view
+(`packages/runner/src/mint-history.ts`) to `runner-events`. They hold
+references to trades and launch markers the same view already retains, and
+candles made from those trades, now for busy mints only. They live in
+process memory, go with that view and are never written to disk or logged.
+The `runner-events` group row covers them.
+
+W6-06 maps the indexer recovery summary
+(`packages/indexer/src/checkpoint-recovery-summary.ts`) to `indexer`. It
+reads a log of batch attempts from the host. It opens no store and keeps
+nothing. Its collections live for one call. The summary repeats
+checkpoint fields, and the slot and signature of open transactions. The
+`indexer` group row covers both.
 
 S116 adds HTTP transport control state: per-socket active-response counts
 and closing flags, plus per-request numeric body ceilings/exceeded/expiry
@@ -230,8 +263,31 @@ host-supplied preference resolver does not add a preference store; localized
 copy remains in the existing authorized synthetic inbox/outbox rows under
 `notifications`, with the same retention and export boundary.
 
+W5-08 maps the indexer recovery report (`packages/indexer/src/recovery-report.ts`)
+to `indexer`. It inspects a checkpoint the host already loaded, opens no
+store and keeps nothing. Its report repeats the checkpoint slot, the `until`
+signature and the two counts. Those are checkpoint fields the `indexer` group
+row covers.
+
+10wh-listings maps the discovery facts of the event view
+(`packages/runner/src/trade-observations.ts`) to `runner-events`. For each
+mint they hold the creator address, the trade count, three trade times,
+the event sources and positions in the view. All of it is derived from
+events the same view already retains. It lives in process memory, goes
+with that view and is never written to disk or logged. The
+`runner-events` group row covers these fields.
+
+W16-03 adds one weakly keyed map to the projection pipeline
+(`packages/projection/src/pipeline.ts`). It marks frozen snapshots that
+already passed the full state check. Each entry repeats the source, chain,
+program and slot of the finalized records in that snapshot. An entry goes
+away with its snapshot and reaches no store. The `projection` group row
+covers it.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
+| `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
+| `nonstore` | `packages/tokenpage/src/developer-section.ts` | `791eba165d66cdda-1eb6cc6e1225f3e2-0721eb22a5fce85e-b4ab67c03ee4e1d8` |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
 | `alerts` | `packages/alerts/sql/0001_liquidity_state.sql` | `572e5be4c851e8c4-194d2256f64c98b0-1259525b99e3e38e-213102bf8c778ed5` |
 | `alerts` | `packages/alerts/sql/0002_engine_state.sql` | `445e9d673d7c9bcc-612806002119e8ca-04d80c34427827f9-3331b341a76a8e5d` |
@@ -266,12 +322,14 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `de895cdd85ce2b21-832a4261980a58a9-709b0b7794801461-02e258598a2bd33a` |
 | `auth-keys` | `packages/auth/src/keys.ts` | `8659f230426f58f8-699061cf9be5061c-d7c0f00d600d4f54-ce2af73c921b6a16` |
 | `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `6de598c66325924d-50ce61e1698abc95-5d95bc434acb01e8-ff15a8e5fd4138d9` |
+| `alpha-access` | `packages/auth/src/alpha-access.ts` | `f12ae449b1fbe8f9-b3b4d275f89e3695-26bb838facf24628-c589b2a7e9548e02` |
 | `nonstore` | `packages/bags/src/index.ts` | `10fddfafc63f1b3b-46925517941a6ec4-ebb159b90def439c-d17f404a462a17f7` |
 | `nonstore` | `packages/chart/src/candles.ts` | `cdf2e2bfca0595a2-1a97d660e0428241-376cc927316d3db4-3d7688e4568226da` |
 | `nonstore` | `packages/chart/src/svg.ts` | `93d18b07d3995c4e-a2aeebe6fecb805a-78abd145e6f48be8-920b0775c7857858` |
 | `alerts, cli-cache` | `packages/cli/src/alert-replay.ts` | `e3c04322347ca06c-9b2be721751c5e17-4b0810867eacb1d1-76d59fb1733c017f` |
 | `cli-cache` | `packages/cli/src/asset-cache.ts` | `24f0fd249e709a95-47ead27c872fee06-e4dbc5ea01757220-96b2d971f662a3ff` |
 | `cli-cache` | `packages/cli/src/chart-page.ts` | `df579b2a8edac59f-8b3f5264d77668ac-5b977558db03c9d9-3634ec537bf4e7aa` |
+| `nonstore` | `packages/cli/src/entry.ts` | `1ae782e1907eb09d-dcad32a24f3df0b2-1dc8947ee2704683-d93aab4934a53348` |
 | `alerts, cli-cache` | `packages/cli/src/commands/alerts.ts` | `7069c8827eca1abd-16f05323b6bf752a-61a55c0fd24b5154-d28fa3e2360ffae8` |
 | `cli-cache` | `packages/cli/src/commands/basis.ts` | `285c37f8219edfcf-3a1a096b9227149f-92b2333bf0635aab-d63e5d6b200cae02` |
 | `cli-cache` | `packages/cli/src/commands/believe.ts` | `71e8e8db5c04ca30-5902e85858ff8362-6e01f1a1b9628947-e67d9742e4789650` |
@@ -292,7 +350,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `packages/cli/src/commands/resolve.ts` | `77ede2fab4898758-79fd8b41dea62769-4070287dc42f9986-e82ea42cfcfe178d` |
 | `cli-cache` | `packages/cli/src/commands/sentiment.ts` | `a81903a09a0b19bd-f0e24f0019fcef27-f052495bf846ff8e-b41233b1b5de00b3` |
 | `cli-cache` | `packages/cli/src/holders-data.ts` | `f9645bccb258f061-46b88495b7cfd95c-9221b27538198ef3-25a4b288defd7fa7` |
-| `cli-cache` | `packages/cli/src/main.ts` | `d37cedd432f11b8a-b468e1c57b3b0c28-d4f95c7b772d1871-11e522333904a5a5` |
+| `cli-cache` | `packages/cli/src/legacy-args.ts` | `f7919fa73bd29baa-00c04d7c9de22861-b6b370558a0fd31a-e96a174aceb3d45c` |
 | `nonstore` | `packages/cli/src/operator-cmd.ts` | `175045f799cb43a8-ce99fa0cd03a7a84-47d4b44877080bf7-347b0e3315288c34` |
 | `nonstore` | `packages/cli/src/operator-doctor.ts` | `4302dc16e80dde69-9081ab1070032b45-94f6ba34851d4ec7-726ba04e826c0c92` |
 | `nonstore` | `packages/cli/src/operator-status.ts` | `e2cb7540537931d4-9614bad347dc3936-1bf3ab72ea4128d4-f0c5654c6798c22c` |
@@ -387,8 +445,11 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/i18n/src/locale.ts` | `2d044f3003d7bbb1-07634517b57fdbff-c32bddee21c3ce6a-16447647cab03e05` |
 | `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
 | `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
+| `indexer` | `packages/indexer/src/checkpoint-recovery-summary.ts` | `38426e430d0eb755-fd41b4ca6dddbbeb-4a00d246682f994a-254cb78ba8212e1b` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
+| `indexer` | `packages/indexer/src/checkpoint-gap-audit.ts` | `209b74c45a4e5233-55843b3d361e4dd0-ac583e2bb3ba20c6-2d723ed52e2a1cd7` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
+| `indexer` | `packages/indexer/src/recovery-report.ts` | `b9d1a9f3a063bf11-52537d8489ce7b1a-2e1c399c874c99ca-f52d49cbfd7c7085` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
 | `labels` | `packages/labels/src/from-launches.ts` | `f73901e5ffa06235-ba62c88df160a395-42a2a2d6eeedd62f-db8fb342022e6116` |
@@ -407,7 +468,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `lifecycle` | `packages/lifecycle/sql/0001_lifecycle_log.sql` | `8a27e03ee7a86b37-caf9b7590238eae0-011293340a7aad72-135fa4927a193f83` |
 | `lifecycle` | `packages/lifecycle/src/codec.ts` | `391b3e18e9617057-9c3c695c3a117ce5-b060bf916a7058fc-153dac7657526f70` |
 | `lifecycle` | `packages/lifecycle/src/harness.ts` | `d2bb1c1164d1da89-ef8f96b48df0752a-7f9db209f04c5b2b-e81b84bfeb7fb8cd` |
-| `lifecycle` | `packages/lifecycle/src/log.ts` | `79e708647b84255a-75fc35fc6b65fc62-ea1a2d464f3e9126-82ef42acd5a0bd3a` |
+| `lifecycle` | `packages/lifecycle/src/log.ts` | `793dd0b03c02582b-ec1c6c195950e2c7-50c6933652815e06-d0242638106004b3` |
 | `lifecycle` | `packages/lifecycle/src/policy.ts` | `caaff39e42cda554-8d9e42879898bfa4-6a9f4f9b5ee90f29-ba2f24f7905b8747` |
 | `lifecycle` | `packages/lifecycle/src/provider.ts` | `42882c2c0be9c626-709a7602f9f44727-9f20ca8c3c9bc70c-0a06de0b9b153a76` |
 | `lifecycle` | `packages/lifecycle/src/states.ts` | `e607464d9875e8d5-85a3dcd832e8a770-6abf1bd4f9687a55-4a0c2da1d3a1ae10` |
@@ -436,6 +497,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `market-listings` | `apps/web/src/listing-history.synthetic.ts` | `6bfef051e8c8a53b-59273dfdb1f409a5-be38302db70e3607-096bb61bce7d3e23` |
 | `market-listings` | `packages/market/src/listing-workflow.ts` | `83b56f37b607b99f-62f91e95e3904f46-e25fc11fab9295a1-4d787bce21d5a14b` |
 | `market-listings` | `packages/market/src/listing.ts` | `35007cd08faaca6a-089a7b81ce8b12a0-109bcd631b07b723-9090c8731dd15608` |
+| `market-data` | `packages/market/src/projection-audit.ts` | `b01a5a673883baac-a9c17ff018b9ffef-3d064f23357803fe-b74c1153a03e214f` |
 | `market-watchlists` | `packages/market/src/routes.ts` | `d9425dcb23d217cb-f1335d2e69680be3-6bc986d1931d2bae-83d9cdb005466144` |
 | `market-search` | `packages/market/src/search.ts` | `0ee2b8daae29f533-ab7b2338df0bc73a-085c4d1545f77068-6aa816b76d2c9b67` |
 | `market-data` | `packages/market/src/service.ts` | `3001f18f117e6dd7-1188985fc7f6d7d3-a10d35cfabe28805-2f371ecf42bff75e` |
@@ -482,7 +544,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `projection` | `packages/projection/src/holders.ts` | `0ba7a8a9374c860a-97deb5bffe693975-2efff2c80030ef99-8700656846b8909f` |
 | `projection` | `packages/projection/src/pipeline-observer.ts` | `1b49cf0a0ef49671-2e836d88d901ec1c-261a6a4296113c7a-fb7390ce35779a1d` |
 | `projection` | `packages/projection/src/pipeline-store.ts` | `4d824df23f847e47-460998269d62431e-87b8c1f5b9d2bf82-1dad30051477009c` |
-| `projection` | `packages/projection/src/pipeline.ts` | `f516bce76e4a2f0a-c74bd7a4d3a96b7b-c2812a5b0297d485-689a31e04e7344ca` |
+| `projection` | `packages/projection/src/pipeline.ts` | `de21d55d97a51409-cc748ac4c6acf980-8888706dc036cae7-6f7953ad0ec776de` |
 | `projection` | `packages/projection/src/policy.ts` | `3989318e39da0e34-ab0dd851d4edacb0-dc514ee9ba48423c-b7848f904cd69c6e` |
 | `projection` | `packages/projection/src/privacy-view.ts` | `89423b33a158a83f-caf06f42bddc6bc9-20aad16d1d73ace7-d9105e24de95bfb7` |
 | `projection` | `packages/projection/src/projection.ts` | `fa2c5e4819b0f910-152e4e1ed514a403-65e9384fc4f8b41d-4404759d7b6bbba9` |
@@ -508,9 +570,11 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `runner-events` | `packages/runner/src/history-read.ts` | `827344bea494b4fe-b7d23dba6fd78d51-b1cdc0d6fda4cd57-db0166cb0162fa8c` |
 | `runner-events` | `packages/runner/src/history.ts` | `d210ac4ee1aa6fdf-3c3ee44be9abb2e1-cf04f3a852d6f0db-a37007bdd1bfcbd5` |
 | `runner-events` | `packages/runner/src/market.ts` | `cf7e81f72e74cd7b-b550e478e7ccf849-55e5fc01b8565a70-842a940f64c50954` |
+| `runner-events` | `packages/runner/src/mint-history.ts` | `9955f97f24acaf1d-a172a2b953bb7332-ad8b69cd34827619-9599f0884d679c2a` |
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
 | `runner-events` | `packages/runner/src/store.ts` | `f8bd6bb51d6343f1-b46d40401f603003-ca453302df8669cf-d91070666e585c40` |
+| `runner-events` | `packages/runner/src/trade-observations.ts` | `27efec0d14560f54-7ce9b8c420673518-9f70f55d3b9d1061-ca61b5dcb5d199b3` |
 | `help-content` | `packages/search/src/help-content.ts` | `6650c85a1a60c864-9805c8c87e1e30a7-10fb678b8b680e03-730abaca67fbb658` |
 | `search` | `packages/search/src/search.ts` | `a27c8f25e44780d3-c8dbc9f550cedc79-a171ced8a3e6eaca-c85afbbb1f095a68` |
 | `search` | `packages/search/src/sources.ts` | `d525178ff00b6bce-decd4f6b584939b2-e4db03407d606c48-b1f8f7a65e8b2107` |
@@ -525,6 +589,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `api-quota` | `packages/server/src/rate-limit.ts` | `2e35965a45ce307b-9c0b5102e1a058da-3a90e92838040183-cabefe018d3e4192` |
 | `nonstore` | `packages/server/src/routes/creator/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `evidence` | `packages/server/src/routes/intel/read.ts` | `a6a229a07dd59e47-8822d23d7edf660f-bb3d1846d0b2b076-39538775fbf366b5` |
+| `nonstore` | `packages/tokenpage/src/identity-section.ts` | `3adb674312328418-aa48a57c5ea5e6df-3d377de629f3aaad-9dd48d9c7d99eecd` |
 | `project, server-idempotency` | `packages/server/src/routes/launchpad/body.ts` | `f5df4f4efc7f1977-49d59611a93743a4-b31c51b169914d17-5ccb2699726b7b41` |
 | `project, server-idempotency` | `packages/server/src/routes/launchpad/http.ts` | `d4e2009d7ef4cf76-4c6eb42ccdec3814-e97241e1d82f80c0-d76a7ef5e418482c` |
 | `server-idempotency` | `packages/server/src/routes/launchpad/idempotency.ts` | `4f3663cd06b85009-e9049e09442fe5bd-28a70c362aa865ba-46a690127d7257fd` |
@@ -599,6 +664,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
 | `nonstore` | `packages/venues/src/jupiter.ts` | `3943ba132ef0ab08-aeb766c07ec04456-24737475d0f2ef48-fdc18bf0dda3bc46` |
 | `nonstore` | `packages/venues/src/launch-graduation.ts` | `a07d8951fb3018c1-cf978f3aad7452a1-ccb27e3937eacbdc-63627c8615f00fe0` |
+| `nonstore` | `packages/venues/src/launchlab-graduation-observe.ts` | `f3aa90c4b862b22a-3da136e9d097730e-33bd5121a8a3bf82-78f1e337d9a51ad8` |
 | `nonstore` | `packages/venues/src/meteora-dlmm.ts` | `4af87b7d1fb2ccb0-d8b2053c9d6b3aa3-b419fe88664b65c9-5c9fe56c1ae73909` |
 | `nonstore` | `packages/venues/src/moonshot.ts` | `8b3716ef4c59debc-89c8b01dc1594763-eea5057c755ae9a2-accbd9b6b19b2b02` |
 | `nonstore` | `packages/venues/src/orca-whirlpool.ts` | `3630cc23d021e36a-9604e2dd03669a7d-d9aad98e28bd3e36-cf430da31df9420b` |
@@ -635,7 +701,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
-| `nonstore` | `scripts/counts.mjs` | `b23cfecb0a215821-2b55ce111b969d5f-b5f13f31b7d31c54-353e2e2b90f4e079` |
+| `nonstore` | `scripts/counts.mjs` | `f1fc53077483ef77-042c2d218d74fe33-df5f3219eb1aee6c-85d5549fe76a2afd` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2bae411914fd097e-d664b45bdc320bc1-d37c5f395b261179-9803249293970884` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
 | `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
@@ -659,7 +725,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
 | `nonstore` | `scripts/history-pins.mjs` | `f81673b70a292aa6-cfbafa17d6962143-aac07067c92fab3b-c4e00a895fae8afc` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
-| `nonstore` | `scripts/index.mjs` | `20b5ddbcd0f1339a-7356fa40972fc7a9-675640b120b65454-849e47ba5af226d7` |
+| `nonstore` | `scripts/index.mjs` | `683a0f4dab94bfe2-981d2e410c6aa2b9-0851410ba46bbab3-eebbdf96783c37b3` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
 | `nonstore` | `scripts/ledger-refs-check.mjs` | `ce3e9ca833a0f544-0e72f2ab1c3c184f-ad8f11bf4fd07316-3944415c3b9aef62` |
@@ -674,7 +740,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/openapi-compat.mjs` | `e2460d7b59a9f726-59f105640190642e-c5c4a4f2263ad5ec-9a5d4f018a4d34bb` |
 | `nonstore` | `scripts/openapi.mjs` | `20bf1a55acf6724a-4f748a798a34c495-44a0771f40c88539-ff072a41ef639816` |
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
-| `nonstore` | `scripts/package-sections.mjs` | `5c77cdad7421ebc0-265623ee15ac9b25-e99a602c9ab5ef9f-cfd0b432e0928c5c` |
+| `nonstore` | `scripts/package-sections.mjs` | `95f2164545db1168-41ce6a9a851d89aa-f83ebb3326a0bd67-31344e16da3f4269` |
 | `nonstore` | `scripts/ops-status-metrics.mjs` | `d428ed8bb21b9d0c-2741f12bb9a9c822-b0e6a6c89688a00b-06268e42dfe57b35` |
 | `nonstore` | `scripts/perf-budgets.mjs` | `9281683634cae212-fbe0c4b03ed398da-2658dd8058b1b4b6-6da03b0ea484acd4` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
@@ -686,8 +752,8 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
-| `nonstore` | `scripts/register-self-row.mjs` | `6cbaf4e0ab9adc49-20853e8c511ff19e-13d26b4564b0ed72-ba23cb7c9b573888` |
-| `nonstore` | `scripts/registers-refresh.mjs` | `b8f01245a29ee05c-82723ad6965befe0-1f26953043053251-63f7c514522ae360` |
+| `nonstore` | `scripts/register-self-row.mjs` | `38a68a006fa06f9f-e22a8af6e03e34b5-dbc5cd7352e0c6fb-1497f9e6f78d0095` |
+| `nonstore` | `scripts/registers-refresh.mjs` | `735d36fb6292d8bb-670653e5a7092c9b-c7e5f10d26c7586b-2482e35fe6f03159` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
 | `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |
@@ -696,7 +762,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-pools.mjs` | `08bfc6c4ed7d74a0-4aaf67f984625f71-c96672de6b0d9c17-96767a6737be6805` |
-| `cli-cache` | `scripts/sample-pump-launches.mjs` | `3b919bcbd8a8e031-ac6e60c22e6e3a41-0c8e06dfc34786be-bed0fed214b7adbe` |
+| `cli-cache` | `scripts/sample-pump-launches.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `nonstore` | `scripts/sbom.mjs` | `2283dd258cc77318-bf7ed06813d8c8b0-19045b82df0bd88d-1b090065e0690d88` |
 | `eval-cache` | `scripts/score-authorities.mjs` | `a8803d18c08afee8-8e54fd1aa8393f73-32ecb54a38e4ffac-cf73ad2aace1d5dc` |
 | `eval-cache` | `scripts/score-combined.mjs` | `8fd3521d392dff2a-1c2c0cb6d7996415-66e96db0c963b108-f1ae4e23935345d2` |
@@ -711,7 +777,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/selftest.mjs` | `09d998125b500091-ff2d940a69809660-1c3998364792731a-9e5f26bda0d09ab7` |
 | `nonstore` | `scripts/serve-args.mjs` | `2476151283b672dd-4509ec54462829c9-cb75ac1c8f34ff6a-4c36dd1fd83eb765` |
 | `nonstore` | `scripts/serve-doc.mjs` | `4bd7ad57b8b69c49-6639de60aea08046-6c54a5a3b65dea38-b0e41aafafd991dc` |
-| `runner-events, auth-keys` | `scripts/serve.mjs` | `1ff9ac99ea314579-938649b9ecb1f6b1-b770619c1af6d634-54ff1315ad27e2e6` |
+| `runner-events, auth-keys` | `scripts/serve.mjs` | `710d9c4a71816be2-3c1d53f2dd302f37-3d6d8a3ebd2831b8-5e4ef53d6db38916` |
 | `cli-cache` | `scripts/source-probe.mjs` | `78f638c7ad894deb-38ff5eaa31e8aaac-e3903b4749256e8b-9e88e3b77e851a90` |
 | `nonstore` | `scripts/skip-record.mjs` | `8bebbcbe7daefbac-bed761f24666aaf4-0c27e4dc31c78920-70bc69588394ba16` |
 | `nonstore` | `scripts/slo.mjs` | `4126345d1c07be6b-b86b29dce0e58acb-1deaff8cc2bf7ff1-e2c97ce4d98e76ee` |
@@ -720,6 +786,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |
 | `nonstore` | `scripts/test-reporter-pinned.mjs` | `1a7516b5aca9894b-bbbe70b749e41943-f30d472d0e8c5b0a-92dabb90b47635c1` |
 | `nonstore` | `scripts/test-todos.mjs` | `2a502ad877fba2ed-aad78b4914e56e93-15f270749da2cb34-1572ab12f998bff1` |
+| `nonstore` | `scripts/tsgo-canary.mjs` | `3a9f03f40bd13527-2e8d8b5443fd2825-08cdf6e978c8ef5a-7adb0332c3013788` |
 | `nonstore` | `scripts/unverified.mjs` | `0bab277110d0fd38-c3d9698664c7ab87-3add835d20274170-ab2c9b5c681a4465` |
 | `nonstore` | `scripts/urls-check.mjs` | `0a5d33a9ac263255-2f72000caab10a54-dd1276fd6999cbbb-36180117845155d2` |
 | `cli-cache` | `scripts/validator-send.mjs` | `c0e93bf2ab20c309-e29ade59ef2bc1c5-ad4040c39e020a1b-6b3c833521d25c78` |
@@ -818,8 +885,11 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/oracle-diff-f5-period.mjs` | `b1c8890db545242b-d2e55a14ca396d29-1921bdc3515184ec-3eb70a7d01ce4375` |
 | `nonstore` | `scripts/oracle-diff-round4.mjs` | `5f4fcc37f00ba71a-abcaf0b2b4c66d3c-a54b5ea87e8efe70-87b1932c5c238319` |
 | `nonstore` | `scripts/oracle-diff.mjs` | `d304a901e68bb147-9211e39da1cbc46f-ac7ecff3e108cfd1-6f88c6e65b035960` |
+| `nonstore` | `packages/stream/src/bar-coverage.ts` | `6b7b754f903ec232-0d1db50503df691a-32f7cd0516f690a5-0a330a0dc928f559` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.
+
+alpha-01 adds the private-alpha access core as its own group. It keeps an in-memory, hash-chained event log of waves, invitations, redemption confirmations and access states, plus a refusal log with exact reasons. It holds person IDs and never a contact detail. To deliver a confirmation, the host looks up the restricted contact record for that person ID. Codes and confirmations exist only as SHA-256 hashes. No real personal data may enter it before W38 is met and Q05 answers, so its retention stays decision-needed.
 
 A12b localnet program state falls under project history. It stores synthetic position, mint, fee intake and authority references and an amount floor and fee allowance. The test removes the temporary validator ledger. Project retention and privacy review remain open. The client computes a witness in one call.
 
