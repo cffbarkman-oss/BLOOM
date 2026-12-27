@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { posix, sep } from "node:path";
 import { test } from "node:test";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 import { GATES } from "./check-all.mjs";
 import { applyTestConcurrency, resolveTestConcurrency } from "./test-concurrency.mjs";
 import { unitMembership } from "./test-todos.mjs";

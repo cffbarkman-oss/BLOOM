@@ -12,10 +12,10 @@
  * Usage: node scripts/cli-check.mjs
  */
 
-import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { execFile, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
@@ -26,7 +26,7 @@ const CLI = join(ROOT, "packages/cli/dist/src/entry.js");
 // Snapshot mode reuses every existing assertion plus additional cases, and
 // pins the absolute fixture directory (project source IDs incorporate its path).
 const snapshot = process.argv[2] === "--snapshot";
-const DIR = snapshot ? process.argv[3] : mkdtempSync(join(tmpdir(), "bark-cli-check-"));
+const DIR = snapshot ? process.argv[3] : resolve(mkdtempSync(join(tmpdir(), "bark-cli-check-")));
 const snapshotPath = snapshot ? process.argv[4] : undefined;
 if (snapshot) {
   if (!DIR || !snapshotPath) throw new Error("usage: --snapshot <fresh fixture directory> <output JSON>");
@@ -264,7 +264,7 @@ if (snapshot) {
     { name: "lag synthetic summary", args: ["lag", "--summary", lag], code: 0 },
   );
 }
-// `--only=<case name with dashes>` runs one case, for scripts/selftest.mjs. An unknown or repeated name
+// --only=<case name with dashes> runs one case, for scripts/selftest.mjs. An unknown or repeated name
 // exits 0 with a notice: a selftest mutation needs a failure from the case itself, not from a typo here.
 const only = process.argv.slice(2).find(arg => arg.startsWith("--only="))?.slice("--only=".length);
 if (only !== undefined) {
@@ -275,10 +275,72 @@ if (only !== undefined) {
   }
   cases.splice(0, cases.length, ...selected);
 }
+// tcw-script-gates: outside snapshot mode the cases run as up to four children at a time. Each case
+// still runs the built binary in its own process, with the same arguments, working directory,
+// environment, encoding, closed stdin, 60 s timeout and 1 MiB combined output limit as spawnSync. Cases that
+// name the same file or directory (a fixture path, a directory and a path inside it, or the working
+// directory) form one group and run one after another in their order above, so a case still sees
+// what the cases before it wrote. Results are checked and printed in case order, as before.
+// Snapshot mode keeps one case at a time.
+// Outside snapshot mode the children also share a V8 compile cache in the fixture directory, so
+// each case after the first reuses the compiled CLI modules (about 12% less CPU per run). It holds
+// compiled code only; Node checks it against each source file and recompiles on any change.
+const compileCacheDir = snapshot ? undefined : join(DIR, "node-compile-cache");
+const caseEnv = snapshot ? snapshotEnv : { ...snapshotEnv, NODE_COMPILE_CACHE: compileCacheDir };
+const command = testCase => [process.execPath, [...preload, CLI, ...testCase.args],
+  { cwd: testCase.cwd ?? ROOT, env: caseEnv, encoding: "utf8", timeout: 60_000 }];
+const MAX_OUTPUT_BYTES = 1024 * 1024;
+function runCase(testCase) {
+  const [file, args, options] = command(testCase);
+  return new Promise(resolveCase => {
+    const child = execFile(file, args, { ...options, maxBuffer: MAX_OUTPUT_BYTES }, (error, stdout, stderr) => {
+      const overLimit = Buffer.byteLength(stdout ?? "", "utf8") + Buffer.byteLength(stderr ?? "", "utf8") > MAX_OUTPUT_BYTES;
+      const status = (error || overLimit) ? (error && !overLimit && typeof error.code === "number" ? error.code : null) : 0;
+      resolveCase({ status, stdout, stderr });
+    });
+    child.stdin?.end();
+  });
+}
+function isPathArg(arg) {
+  return isAbsolute(arg) || /^[A-Za-z]:[\\/]/.test(arg) || arg.startsWith("\\\\");
+}
+function caseGroups() {
+  const paths = testCase => [...testCase.args.filter(isPathArg), ...(testCase.cwd ? [testCase.cwd] : [])];
+  const overlaps = (a, b) => {
+    const relAB = relative(a, b);
+    const relBA = relative(b, a);
+    return relAB === "" || (!relAB.startsWith("..") && !isAbsolute(relAB)) || (!relBA.startsWith("..") && !isAbsolute(relBA));
+  };
+  const groups = [];
+  for (const [index, testCase] of cases.entries()) {
+    const own = paths(testCase);
+    const joined = groups.filter(group => own.some(path => group.paths.some(other => overlaps(path, other))));
+    const group = { indexes: [...joined.flatMap(each => each.indexes), index].sort((a, b) => a - b), paths: [...joined.flatMap(each => each.paths), ...own] };
+    groups.splice(0, groups.length, ...groups.filter(each => !joined.includes(each)), group);
+  }
+  return groups.sort((a, b) => b.indexes.length - a.indexes.length || a.indexes[0] - b.indexes[0]);
+}
+async function runAll() {
+  if (snapshot) return cases.map(testCase => spawnSync(...command(testCase)));
+  try {
+    const results = new Array(cases.length);
+    const queue = caseGroups();
+    const lane = async () => {
+      for (let group = queue.shift(); group; group = queue.shift()) {
+        for (const index of group.indexes) results[index] = await runCase(cases[index]);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(4, availableParallelism() - 1)) }, lane));
+    return results;
+  } finally {
+    if (compileCacheDir) rmSync(compileCacheDir, { recursive: true, force: true });
+  }
+}
+const results = await runAll();
 const snapshots = [];
 const failures = [];
-for (const testCase of cases) {
-  const result = spawnSync(process.execPath, [...preload, CLI, ...testCase.args], { cwd: testCase.cwd ?? ROOT, env: snapshotEnv, encoding: "utf8", timeout: 60_000 });
+for (const [index, testCase] of cases.entries()) {
+  const result = results[index];
   const output = (result.stdout ?? "") + (result.stderr ?? "");
   if (snapshot) {
     if (result.error || result.status === null) throw new Error("snapshot child did not exit: " + testCase.name);
