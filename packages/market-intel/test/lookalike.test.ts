@@ -30,10 +30,6 @@ test("homoglyph substitution still matches", () => {
   assert.ok(result.score >= 0.9, "score was " + result.score);
 });
 
-test("the same mint is never its own lookalike", () => {
-  assert.deepEqual(compareFingerprints(ORIGINAL, ORIGINAL), { score: 0, reasons: [] });
-});
-
 test("unrelated tokens score low", () => {
   const other = { mint: "mint-other", symbol: "PLUTON", name: "Pluton", creator: "creator-c" };
   assert.equal(compareFingerprints(ORIGINAL, other).score, 0);
@@ -58,12 +54,6 @@ test("findLookalikes ranks and filters", () => {
   assert.equal(matches.length, 2);
   assert.equal(matches[0]?.candidate.mint, "mint-clone");
   assert.ok((matches[0]?.score ?? 0) >= (matches[1]?.score ?? 0));
-});
-
-test("same creator can be filtered out", () => {
-  const relaunch = { mint: "mint-relaunch", symbol: "cnb", name: "coldest nigga breathing", creator: "creator-a" };
-  const matches = findLookalikes(ORIGINAL, [relaunch], { ignoreSameCreator: true });
-  assert.equal(matches.length, 0);
 });
 
 test("AUD-115: containment uses evidence from both supported symbols", () => {

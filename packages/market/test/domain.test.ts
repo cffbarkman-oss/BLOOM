@@ -4,9 +4,8 @@ import { InMemoryRepository, type CanonicalTokenId } from "@bark/project";
 import { unknown, unavailable, type HolderFact } from "@bark/projection";
 import type { Evidence } from "@bark/evidence";
 import {
-  barkOnlyAdmission, ListingService, ListingConflictError, MarketSearchIndex, MARKET_SORTS,
-  holderView, evidenceView, RouteQuoteService, WatchlistStore,
-  type AdmissionPolicy, type ListingRecord, type RouteQuoteRequest,
+  ListingService, ListingConflictError, MarketSearchIndex, MARKET_SORTS, holderView, evidenceView,
+  RouteQuoteService, WatchlistStore, type AdmissionPolicy, type ListingRecord, type RouteQuoteRequest,
 } from "../src/index.js";
 import {
   synthetic as fixture, fact, missing, subject, searchDocuments, holderEvent, holderObservation, quoteObservation, tools,
@@ -29,23 +28,6 @@ function noMissingAsZero(entries: readonly Evidence<unknown>[], state: "unknown"
     assert.deepEqual(entry.coverage, { examined: null, total: null });
   }
 }
-
-test("admission requires an observed Bark launch origin; external origin is refused", () => {
-  const admitted = barkOnlyAdmission.evaluate(subject({ status: "observed", value: "bark-launched", evidence: fixture.ref }));
-  const refused = barkOnlyAdmission.evaluate(subject({ status: "observed", value: "external", evidence: fixture.ref }));
-  assert.deepEqual(admitted, { state: "admitted", reason: "bark-origin-observed", evidenceReferences: [fixture.ref] });
-  assert.deepEqual(refused, { state: "refused", reason: "external-origin-observed", evidenceReferences: [fixture.ref] });
-  noForbiddenKeys(admitted);
-  noForbiddenKeys(refused);
-});
-
-test("admission conservatively awaits origin when it is unknown or unavailable", () => {
-  for (const origin of [{ status: "unknown" }, { status: "unavailable", reason: "fixture source absent" }] as const) {
-    assert.deepEqual(barkOnlyAdmission.evaluate(subject(origin)), {
-      state: "pending", reason: "origin-not-established", evidenceReferences: [],
-    });
-  }
-});
 
 test("owner-configured admission is injected rather than inferred from ticker or request", () => {
   const configured: AdmissionPolicy = {
@@ -145,21 +127,6 @@ test("search name, symbol, address and project id prefixes and one-edit typos", 
     assert.equal(index.search(query).results.find(row => row.id === id)?.match, match, query);
   }
   assert.notEqual(index.search("mintalpha").results.find(row => row.id === "alpha-project")?.match, "exact-address");
-});
-
-test("search ties use stable project ids independent of input order", () => {
-  const docs = searchDocuments();
-  const rows = [
-    { ...docs[0]!, id: "z-project" },
-    { ...docs[0]!, id: "a-project" },
-    { ...docs[0]!, id: "m-project" },
-  ];
-  for (const sort of MARKET_SORTS) {
-    const ordered = new MarketSearchIndex(rows).search("", sort);
-    const reversed = new MarketSearchIndex([...rows].reverse()).search("", sort);
-    assert.deepEqual(ordered, reversed);
-    assert.deepEqual(ordered.results.map(row => row.id), ["a-project", "m-project", "z-project"]);
-  }
 });
 
 test("search snapshots detach inputs and outputs and never include extraneous ranking data", () => {

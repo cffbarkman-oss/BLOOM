@@ -10,6 +10,7 @@ import type { SlotRange } from "./backfill.js";
 import { normalizeSlotRanges, slotCount, validateSlotRange } from "./slot-ranges.js";
 
 export class BackfillProgress {
+  /** Always the output of `normalizeSlotRanges`: sorted, disjoint and never adjacent. `isCovered` relies on it. */
   private ranges: SlotRange[] = [];
 
   markDone(range: SlotRange): void {
@@ -17,8 +18,16 @@ export class BackfillProgress {
   }
 
   isCovered(range: SlotRange): boolean {
-    validateSlotRange(range);
-    return this.ranges.some((done) => done.from <= range.from && range.to <= done.to);
+    const { from, to } = validateSlotRange(range);
+    // Only the last done range starting at or before `from` can hold it, so find that one by halving.
+    let low = 0;
+    let high = this.ranges.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (this.ranges[middle].from <= from) low = middle + 1;
+      else high = middle;
+    }
+    return low > 0 && to <= this.ranges[low - 1].to;
   }
 
   remaining(batches: SlotRange[]): SlotRange[] {
@@ -46,12 +55,12 @@ export class BackfillProgress {
   static fromJSON(value: unknown): BackfillProgress {
     const progress = new BackfillProgress();
     if (!Array.isArray(value)) return progress;
+    const valid: SlotRange[] = [];
     for (const entry of value) {
-      if (typeof entry !== "object" || entry === null) continue;
-      const row = entry as { from?: unknown; to?: unknown };
-      if (typeof row.from !== "number" || typeof row.to !== "number") continue;
-      try { progress.markDone({ from: row.from, to: row.to }); } catch { /* skip corrupt range */ }
+      try { valid.push(validateSlotRange(entry)); } catch { /* skip corrupt range */ }
     }
+    // Merge once for the whole checkpoint. Merging after every entry re-sorts all earlier ranges each time.
+    progress.ranges = normalizeSlotRanges(valid);
     return progress;
   }
 }
