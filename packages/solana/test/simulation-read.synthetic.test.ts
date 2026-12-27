@@ -385,6 +385,11 @@ function cutRecord(record: SimulationDryRun, reasons: DryRunReason[]): Simulatio
   return { ...record, disposition: "stop", programs: null, unadmittedPrograms: null, reasons };
 }
 
+/** An executed run whose program logs are unusable reports no payer delta. */
+function cutRecordNoDelta(record: SimulationDryRun, reasons: DryRunReason[]): SimulationDryRun {
+  return { ...cutRecord(record, reasons), payer: { ...record.payer, deltaLamports: null } };
+}
+
 test("recorded success: programs, units and payer delta, all simulated", () => {
   const record = read(succeededReply());
   assert.deepEqual(record, SUCCEEDED_RECORD);
@@ -412,14 +417,15 @@ test("recorded dropped run: empty logs leave programs unknown, a stop", () => {
 test("truncated logs stop (S2 evidence), wherever the marker sits", () => {
   for (let cut = 0; cut <= SUCCEEDED_LOGS.length; cut += 1) {
     const logs = [...SUCCEEDED_LOGS.slice(0, cut), "Log truncated"];
-    assert.deepEqual(read(changed(succeededReply(), { logs })), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED)]),
+    assert.deepEqual(read(changed(succeededReply(), { logs })), cutRecordNoDelta(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED)]),
       "cut at " + cut);
   }
   const inside = [...SUCCEEDED_LOGS.slice(0, 10), "Log truncated", ...SUCCEEDED_LOGS.slice(10)];
   assert.deepEqual(read(changed(succeededReply(), { logs: inside })).reasons, [evidence(LOGS_TRUNCATED)]);
+  assert.equal(read(changed(succeededReply(), { logs: inside })).payer.deltaLamports, null);
   const failed = read(changed(failedReply(), { logs: [...FAILED_LOGS.slice(0, 22), "Log truncated"] }),
     { instructions: FAILED_MESSAGE });
-  assert.deepEqual(failed, cutRecord(FAILED_RECORD, [evidence(LOGS_TRUNCATED)]));
+  assert.deepEqual(failed, cutRecordNoDelta(FAILED_RECORD, [evidence(LOGS_TRUNCATED)]));
 });
 
 test("a truncated trace cannot hide an outside program it names", () => {
@@ -427,7 +433,7 @@ test("a truncated trace cannot hide an outside program it names", () => {
   // This cut falls inside the first Token CPI.
   const inside = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 8), "Log truncated"] }),
     { programs: plan });
-  assert.deepEqual(inside, cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED), boundary(TOKEN)]));
+  assert.deepEqual(inside, cutRecordNoDelta(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED), boundary(TOKEN)]));
   // A cut before that CPI still catches Token via innerInstructions; with innerInstructions absent, only truncation stops.
   const beforeWithInner = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"] }),
     { programs: plan });
@@ -486,7 +492,7 @@ test("dropping an invoke or close line stops; other lines change nothing", () =>
     const record = read(changed(succeededReply(), { logs: SUCCEEDED_LOGS.filter((_, index) => index !== at) }));
     if (structural.test(SUCCEEDED_LOGS[at]!)) {
       stops += 1;
-      assert.deepEqual(record, cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_INCOMPLETE)]), "line " + at);
+      assert.deepEqual(record, cutRecordNoDelta(SUCCEEDED_RECORD, [evidence(LOGS_INCOMPLETE)]), "line " + at);
     } else {
       assert.deepEqual(record, SUCCEEDED_RECORD, "line " + at);
     }
@@ -611,6 +617,7 @@ test("a refused or unread compute budget leaves the limit unknown", () => {
   });
   assert.deepEqual(refused, {
     ...SUCCEEDED_RECORD,
+    payer: { ...SUCCEEDED_RECORD.payer, deltaLamports: null },
     disposition: "stop",
     programs: null,
     unadmittedPrograms: null,
@@ -833,9 +840,9 @@ test("unavailable, unreadable or badly nested logs stop (S2 evidence)", () => {
     ["no invoke line at all", ["Program log: CreateIdempotent"], LOGS_NO_PROGRAM],
   ];
   for (const [label, logs, text] of cases) {
-    assert.deepEqual(read(changed(succeededReply(), { logs })), cutRecord(SUCCEEDED_RECORD, [evidence(text)]), label);
+    assert.deepEqual(read(changed(succeededReply(), { logs })), cutRecordNoDelta(SUCCEEDED_RECORD, [evidence(text)]), label);
   }
-  assert.deepEqual(read(without(succeededReply(), "logs")), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_UNAVAILABLE)]));
+  assert.deepEqual(read(without(succeededReply(), "logs")), cutRecordNoDelta(SUCCEEDED_RECORD, [evidence(LOGS_UNAVAILABLE)]));
 });
 
 test("a top-level precompile is checked against the allowlist independently of logs", () => {
@@ -1555,4 +1562,81 @@ test("B4.1b: a refused compute budget takes precedence over fee-only loading cla
   feeOnly.value.fee = 5_000;
   feeOnly.value.postBalances[0]! -= 5_000;
   assert.equal(read(feeOnly).payer.deltaLamports, -5_000n);
+});
+
+test("B4.1c.4b: malformed consumption lines are rejected instead of ignored", () => {
+  const ataConsumed = "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed ";
+  for (const bad of ["15012.5", "-1", "1e4", "", "NaN"]) {
+    const reply = succeededReply();
+    reply.value.logs = SUCCEEDED_LOGS.map((line) => line.startsWith(ataConsumed) ? ataConsumed + bad + " of 99700 compute units" : line);
+    const rec = read(reply);
+    assert.equal(rec.disposition, "stop", "bad=" + bad);
+    assert.equal(rec.payer.deltaLamports, null, "bad=" + bad);
+  }
+  const nestedBad = succeededReply();
+  nestedBad.value.logs = SUCCEEDED_LOGS.map((line) => line.includes("consumed 179 of") ? line.replace("consumed 179 of", "consumed 179.5 of") : line);
+  const nestedRec = read(nestedBad);
+  assert.equal(nestedRec.disposition, "stop");
+  assert.equal(nestedRec.payer.deltaLamports, null);
+});
+
+test("B4.1c.5: nested consumption above its enclosing instruction or the transaction total is rejected", () => {
+  const rent = (logs: string[]) => {
+    const reply = succeededReply();
+    reply.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+    reply.value.accounts = [null, null, null];
+    reply.value.postBalances = [...reply.value.preBalances];
+    reply.value.postBalances[0]! -= 5_100;
+    reply.value.logs = logs;
+    return reply;
+  };
+  const nested = rent(SUCCEEDED_LOGS.map((line) => line.includes("consumed 179 of") ? line.replace("consumed 179 of", "consumed 15463 of") : line));
+  const rec = read(nested);
+  assert.equal(rec.payer.deltaLamports, null);
+  assert.ok(rec.reasons.some((r) => r.text.includes("rent-error execution evidence is inconsistent") || r.text.includes("contradicts the program logs")));
+  // Nested 15013 exceeds the enclosing ATA instruction's 15012 but not the 15462 total.
+  const overParent = succeededReply();
+  overParent.value.logs = SUCCEEDED_LOGS.map((line) => line.includes("consumed 179 of") ? line.replace("consumed 179 of", "consumed 15013 of") : line);
+  const overRec = read(overParent);
+  assert.equal(overRec.payer.deltaLamports, null);
+  assert.ok(overRec.reasons.some((r) => r.text.includes("contradicts the program logs")));
+  // Recorded nested consumption stays accepted.
+  assert.equal(read(succeededReply()).payer.deltaLamports, -1_759_575n);
+});
+
+test("B4.1c.6: consumption contradictions on success and program errors null the payer delta", () => {
+  const low = succeededReply();
+  low.value.unitsConsumed = 1;
+  const lowRec = read(low);
+  assert.equal(lowRec.payer.deltaLamports, null);
+  assert.ok(lowRec.reasons.some((r) => r.text.includes("contradicts the program logs")));
+
+  const ataConsumed = "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed ";
+  const unsafeTop = succeededReply();
+  unsafeTop.value.logs = SUCCEEDED_LOGS.map((line) => line.startsWith(ataConsumed) ? ataConsumed + "9007199254740992 of 99700 compute units" : line);
+  const unsafeTopRec = read(unsafeTop);
+  assert.equal(unsafeTopRec.disposition, "stop");
+  assert.equal(unsafeTopRec.payer.deltaLamports, null);
+
+  const unsafeNested = failedReply();
+  unsafeNested.value.logs = FAILED_LOGS.map((line) => line.includes("consumed 179 of") ? line.replace("consumed 179 of", "consumed 9007199254740992 of") : line);
+  const unsafeNestedRec = read(unsafeNested, { instructions: FAILED_MESSAGE });
+  assert.equal(unsafeNestedRec.disposition, "stop");
+  assert.equal(unsafeNestedRec.payer.deltaLamports, null);
+});
+
+test("B4.1b: a refused compute budget nulls the payer delta for UnbalancedTransaction and success replies", () => {
+  const zeroLoadedLimit: TopLevelInstruction = { programId: COMPUTE_BUDGET, data: fromHex("0400000000") };
+  const unbalanced = droppedReply();
+  unbalanced.value.err = "UnbalancedTransaction";
+  unbalanced.value.fee = 5_000;
+  unbalanced.value.postBalances[0]! -= 5_000;
+  const unbalancedRec = read(unbalanced, { instructions: [zeroLoadedLimit, TRANSFER] });
+  assert.equal(unbalancedRec.disposition, "stop");
+  assert.equal(unbalancedRec.payer.deltaLamports, null);
+
+  const success = succeededReply();
+  const successRec = read(success, { instructions: [zeroLoadedLimit, ...SUCCEEDED_MESSAGE] });
+  assert.equal(successRec.disposition, "stop");
+  assert.equal(successRec.payer.deltaLamports, null);
 });

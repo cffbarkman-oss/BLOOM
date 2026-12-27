@@ -168,6 +168,8 @@ const TRUNCATED = "Log truncated";
 const INVOKE = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) invoke \[(\d+)\]$/;
 const CLOSE = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) (success|failed: [\s\S]*)$/;
 const CONSUMED = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) consumed (\d+) of \d+ compute units$/;
+/** A line that claims to report consumption, even when its numbers are malformed. */
+const CONSUMED_LIKE = /^Program \S+ consumed\b/;
 const RETURN_LINE = /^Program return: ([1-9A-HJ-NP-Za-km-z]{32,44})(?: |$)/;
 const RUNTIME_LOG = /^Program (?:log|data): /;
 /** Transaction errors that occur after all top-level instructions have executed. */
@@ -212,6 +214,7 @@ const NOT_CONSERVED = "lamports not conserved: the deltas do not match the fee";
 const FAILED_BEYOND_FEE = "a failed simulation shows balance changes beyond its fee";
 const PAYER_MISMATCH = "the payer's account and post balance disagree";
 const RENT_EVIDENCE_INCONSISTENT = "rent-error execution evidence is inconsistent";
+const CONSUMPTION_INCONSISTENT = "reported compute consumption contradicts the program logs";
 
 type Dictionary = Record<string, true>;
 
@@ -370,6 +373,10 @@ interface Trace {
   topCpis: TraceCpi[][];
   /** Sum of compute units reported by depth-1 (top-level) consumed lines, avoiding CPI double-counting. */
   topConsumed: number;
+  /** Largest compute units reported by any nested (depth >= 2) consumed line. */
+  maxNestedConsumed: number;
+  /** A nested consumed line reported more units than its enclosing top-level instruction. */
+  nestedExceedsEnclosing: boolean;
 }
 
 /** The invoked programs of a complete trace, or a stop reason. */
@@ -386,6 +393,9 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   const topCpis: TraceCpi[][] = [];
   let orphanRuntime = false;
   let topConsumed = 0;
+  let maxNestedConsumed = 0;
+  let nestedExceedsEnclosing = false;
+  let frameNested: number[] = [];
   for (const line of logs as string[]) {
     const opened = INVOKE.exec(line);
     if (opened !== null) {
@@ -400,6 +410,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       if (stack.length === 1) {
         top.push(program);
         topCpis.push([]);
+        frameNested = [];
       } else {
         topCpis[topCpis.length - 1]!.push({ program, depth: stack.length });
       }
@@ -418,6 +429,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       continue;
     }
     const consumedLine = CONSUMED.exec(line);
+    if (consumedLine === null && CONSUMED_LIKE.test(line)) return evidenceStop(LOGS_UNREADABLE);
     if (consumedLine !== null) {
       const program = consumedLine[1]!;
       if (!isAddressText(program)) return evidenceStop(LOGS_UNREADABLE);
@@ -428,6 +440,11 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       if (stack.length === 1) {
         topConsumed += units;
         if (!Number.isSafeInteger(topConsumed)) return evidenceStop(LOGS_UNREADABLE);
+        // Nested CPIs run inside their top-level instruction, so none may report more than it.
+        if (frameNested.some((nested) => nested > units)) nestedExceedsEnclosing = true;
+      } else {
+        frameNested.push(units);
+        if (units > maxNestedConsumed) maxNestedConsumed = units;
       }
       continue;
     }
@@ -444,7 +461,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   }
   if (top.length === 0) return evidenceStop(LOGS_NO_PROGRAM);
   if (orphanRuntime || stack.length !== 0) return evidenceStop(LOGS_INCOMPLETE);
-  return { invoked, top, topFailed, topCpis, topConsumed };
+  return { invoked, top, topFailed, topCpis, topConsumed, maxNestedConsumed, nestedExceedsEnclosing };
 }
 
 /** Distinct programs named by readable invoke/consumed/return lines, whether or not the trace is complete. */
@@ -712,12 +729,24 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   const ambiguousRent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent
     && (programs === null || rentEvidenceInconsistent);
   if (rentEvidenceInconsistent && programs !== null) reasons.push(unknown(RENT_EVIDENCE_INCONSISTENT));
-  const executed = outcome === "succeeded"
-    || (error !== null && ((error.instruction !== null && budget.status !== "refused") || postExecutionError));
+  // A known compute-budget refusal happens before execution and fee collection, whatever the reply claims.
+  const budgetRefused = budget.status === "refused";
+  const executed = !budgetRefused && (outcome === "succeeded"
+    || (error !== null && (error.instruction !== null || postExecutionError)));
   const feeOnlyLoading = outcome === "failed" && !executed && error !== null
     && error.instruction === null && FEE_ONLY_LOADING_ERRORS.includes(error.name)
     && budget.status !== "refused";
   const dropped = outcome === "failed" && !executed && !feeOnlyLoading;
+  // Executed outcomes: reported consumption cannot be below the summed top-level logged consumption,
+  // and no nested CPI can report more units than the whole transaction consumed.
+  const consumptionInconsistent = executed && "invoked" in trace
+    && ((consumed !== null && consumed < trace.topConsumed)
+      || trace.nestedExceedsEnclosing
+      || (consumed !== null && trace.maxNestedConsumed > consumed));
+  if (consumptionInconsistent) {
+    reasons.push(unknown(CONSUMPTION_INCONSISTENT));
+  }
+  const traceUnusable = executed && !("invoked" in trace);
   let deltaLamports: bigint | null = null;
   const balancesOk = pre !== null && post !== null && pre.length === post.length;
   if (!balancesOk) reasons.push(unknown(BALANCES_UNREADABLE));
@@ -731,7 +760,7 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
     if (sum !== -expectedFee) reasons.push(unknown(NOT_CONSERVED));
     else if (outcome === "failed" && pre.some((before, at) => post[at] !== (at === 0 ? before - expectedFee : before))) {
       reasons.push(unknown(FAILED_BEYOND_FEE));
-    } else if (!ambiguousRent) deltaLamports = post[0]! - pre[0]!;
+    } else if (!ambiguousRent && !consumptionInconsistent && !traceUnusable && !budgetRefused) deltaLamports = post[0]! - pre[0]!;
   }
   const payerAccount = accounts?.find((account) => account.address === payer);
   if (payerAccount !== undefined && post !== null) {
