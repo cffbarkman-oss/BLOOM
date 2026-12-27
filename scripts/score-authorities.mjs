@@ -12,6 +12,7 @@
 
 import { readFileSync } from "node:fs";
 import { confusionCounts, countsBySource } from "../packages/eval/dist/src/scoring.js";
+import { readToken2022Mint } from "../packages/solana/dist/src/token2022-extensions.js";
 
 // Mainnet-beta public read-only data only, behind the runner opt-in (owner Q8, 7 Dec 2026; Q21, 10 Dec 2026;
 // 6 Dec #4). Anything but exact 1 stops here, before any file or network read (CLAUDE-gates-docs-004).
@@ -37,18 +38,46 @@ function noteSlot(slot) {
   if (Number.isSafeInteger(slot)) { firstSlot = Math.min(firstSlot ?? slot, slot); lastSlot = Math.max(lastSlot ?? slot, slot); }
 }
 
+const MAX_BATCH_RESPONSE_BYTES = 2 * 1024 * 1024;
+async function readBoundedJson(response, maxBytes) {
+  if (!response.body) return response.json();
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("batch response exceeded " + maxBytes + " bytes");
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    try { await reader.cancel(); } catch { /* ignore cancel error */ }
+    throw error;
+  }
+  return JSON.parse(Buffer.concat(chunks, total).toString("utf8"));
+}
+
 let nextRequestId = 1;
 async function post(method, params, signal, { strict = false } = {}) {
   const requestId = nextRequestId++;
   const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: requestId, method, params }), signal });
-  if (strict && !response.ok) throw new Error("HTTP " + response.status);
-  const body = await response.json();
   if (strict) {
+    if (!response.ok) {
+      try { await response.body?.cancel(); } catch { /* ignore */ }
+      throw new Error("HTTP " + response.status);
+    }
+    const body = await readBoundedJson(response, MAX_BATCH_RESPONSE_BYTES);
     if (body === null || typeof body !== "object") throw new Error("invalid JSON-RPC response");
     if (body.error !== undefined) throw new Error(body.error.message);
     if (body.jsonrpc !== "2.0" || body.id !== requestId) throw new Error("invalid JSON-RPC envelope");
     return body.result;
   }
+  const body = await response.json();
   if (body.error !== undefined) throw new Error(body.error.message);
   return body.result;
 }
@@ -100,9 +129,7 @@ function batchedMint(account) {
     if (bytes.toString("base64") !== payload) return null;
     if (account.space !== undefined && (!Number.isSafeInteger(account.space) || account.space !== bytes.length)) return null;
     if (account.owner === SPL_TOKEN_PROGRAM ? bytes.length !== 82 : bytes.length < 82) return null;
-    const mintOpt = bytes.readUInt32LE(0);
-    const freezeOpt = bytes.readUInt32LE(46);
-    if ((mintOpt !== 0 && mintOpt !== 1) || (freezeOpt !== 0 && freezeOpt !== 1)) return null;
+    readToken2022Mint(bytes);
     return bytes;
   } catch {
     return null;

@@ -65,7 +65,9 @@ globalThis.fetch = async (url, options) => {
     case "executableAccount": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, executable: true } : v) } });
     case "wrongOwner": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, owner: "11111111111111111111111111111111" } : v) } });
     case "threeElementTuple": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, data: [v.data[0], "base64", "extra"] } : v) } });
-    case "hugeBase64": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, data: ["A".repeat(4 * 1024 * 1024), "base64"] } : v) } });
+    case "uninitializedMint": return answer({ result: { context: { slot }, value: value.map((v) => { if (!v?.data) return v; const b = Buffer.from(v.data[0], "base64"); if (b.length >= 46) b[45] = 0; return { ...v, data: [b.toString("base64"), "base64"] }; }) } });
+    case "tokenAccountType": return answer({ result: { context: { slot }, value: value.map((v) => { if (!v?.data) return v; const b = Buffer.alloc(200); b[45] = 1; b[165] = 2; return { ...v, owner: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", space: 200, data: [b.toString("base64"), "base64"] }; }) } });
+    case "oversizedResponse": return new Response(JSON.stringify({ jsonrpc: "2.0", id, result: { context: { slot }, value }, pad: "x".repeat(2 * 1024 * 1024 + 1024) }), { headers: { "content-type": "application/json" } });
     case "replayedFirstBatch": if (batches > 1) return Response.json({ jsonrpc: "2.0", id: 1, result: { context: { slot }, value } }); return answer({ result: { context: { slot }, value } });
     case "firstFails": if (batches === 1) return answer({ error: { code: -32602, message: "Invalid param" } });
     case "ok": return answer({ result: { context: { slot }, value } });
@@ -96,7 +98,9 @@ const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 function account(mintAuthority: boolean, freezeAuthority: boolean, size: number): unknown {
   const data = Buffer.alloc(size);
   if (mintAuthority && size >= 4) data.writeUInt32LE(1, 0);
+  if (size >= 46) data[45] = 1; // initialized mint
   if (freezeAuthority && size >= 50) data.writeUInt32LE(1, 46);
+  if (size >= 166) data[165] = 1; // Token-2022 AccountType.Mint
   return {
     data: [data.toString("base64"), "base64"],
     executable: false,
@@ -213,7 +217,7 @@ test("batched reads print what one read per mint prints, and re-read every uncle
 });
 
 test("a failed or odd batch answer leaves every mint to its own read", () => {
-  const modes = ["rateLimited", "htmlError", "dropped", "halfBody", "nullResult", "short", "long", "noSlot", "notAList", "arrayLike", "negativeSlot", "wrongRpcId", "httpErrorWithResult", "corruptedBase64", "spaceMismatch", "executableAccount", "wrongOwner", "threeElementTuple", "hugeBase64", "allNull", "wrongEncoding", "otherEncoding"];
+  const modes = ["rateLimited", "htmlError", "dropped", "halfBody", "nullResult", "short", "long", "noSlot", "notAList", "arrayLike", "negativeSlot", "wrongRpcId", "httpErrorWithResult", "corruptedBase64", "spaceMismatch", "executableAccount", "wrongOwner", "threeElementTuple", "uninitializedMint", "tokenAccountType", "oversizedResponse", "allNull", "wrongEncoding", "otherEncoding"];
   for (const [index, mode] of modes.entries()) {
     const world = makeWorld(100 + index, 120, mode);
     const { picked, batches, singles, slots } = check(world);
@@ -271,4 +275,13 @@ test("a malformed verifier in the batch fast path skips only that row instead of
   (world.rows[0] as unknown as { verifier: unknown }).verifier = { toString: "non-callable" };
   const result = run(world);
   assert.match(result.text, /scored 4 of 5; skipped 1/);
+});
+
+test("batch payload limit accepts 12288-byte Token-2022 mint and falls back at 12289 bytes with matching space", () => {
+  const world = makeWorld(603, 2, "ok", 0);
+  world.replies[world.rows[0]!.mint] = { slot: 500, value: account(true, false, 12_288) };
+  world.replies[world.rows[1]!.mint] = { slot: 501, value: account(true, false, 12_289) };
+  const { batches, singles } = check(world);
+  assert.equal(batches.length, 1);
+  assert.deepEqual(singles, [world.rows[1]!.mint]);
 });
