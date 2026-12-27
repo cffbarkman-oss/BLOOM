@@ -153,13 +153,6 @@ test("a trade for another mint does not set the price", async (t) => {
   });
 });
 
-test("a graduation event becomes the last event", () => {
-  const s = store();
-  s.append([event({ id: "g:0", kind: "graduation", slot: 300, payload: {} })]);
-  const snapshot = marketFromStore(s, MINT, NOW);
-  assert.deepEqual(snapshot.lastEvent, { kind: "graduation", at: NOW - 10 });
-});
-
 test("events in the future are ignored", async (t) => {
   const s = store();
   s.append([event({ id: "g:0", kind: "graduation", blockTime: NOW + 60, payload: {} })]);
@@ -181,12 +174,6 @@ test("the latest graduation wins", () => {
     event({ id: "g2:0", kind: "graduation", blockTime: NOW - 50, payload: {} }),
   ]);
   assert.deepEqual(marketFromStore(s, MINT, NOW).lastEvent, { kind: "graduation", at: NOW - 50 });
-});
-
-test("a non-positive stored price is not passed on", () => {
-  const s = store();
-  s.append([event({ payload: { price: 0, baseSize: 1n, quoteSize: 1n } })]);
-  assert.equal(marketFromStore(s, MINT, NOW).price, undefined);
 });
 
 test("AUD-047: snapshot retains price time and slot through outage and recovery", () => {

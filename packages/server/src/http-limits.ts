@@ -33,7 +33,14 @@ const exceeded = new WeakSet<IncomingMessage>();
 const expired = new WeakSet<IncomingMessage>();
 export function markRequestExpired(req: IncomingMessage): void { expired.add(req); }
 export function requestExpired(req: IncomingMessage): boolean { return expired.has(req); }
+/**
+ * A per-request limit may only tighten the transport bound. Refuse anything
+ * else, so `declaredBodyTooLarge` never sees NaN, a fraction or a looser cap.
+ */
 export function setBodyLimit(req: IncomingMessage, bytes: number): void {
+  if (req === null || typeof req !== "object") throw new TypeError("Invalid request for body limit");
+  if (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > HTTP_LIMITS.bodyBytes)
+    throw new RangeError("Invalid request body limit");
   bodyLimits.set(req, bytes);
 }
 export function bodyLimit(req: IncomingMessage): number {
@@ -46,13 +53,34 @@ export function bodyLimitExceeded(req: IncomingMessage): boolean {
   return exceeded.has(req);
 }
 
-/** Node validates HTTP framing before emitting request; check the length without coercion. */
-export function declaredBodyTooLarge(req: IncomingMessage): boolean {
-  const value = req.headers["content-length"];
-  return typeof value === "string" && /^\d+$/.test(value) && BigInt(value) > BigInt(bodyLimit(req));
+/** Header map of a request, or undefined when the request or its headers are malformed. */
+function requestHeaders(req: IncomingMessage): IncomingMessage["headers"] | undefined {
+  if (req === null || typeof req !== "object") return undefined;
+  const headers: unknown = req.headers;
+  return headers !== null && typeof headers === "object" ? headers as IncomingMessage["headers"] : undefined;
 }
+/** Content-Length as an exact bigint when it is all digits; otherwise undefined (never coerced). */
+function declaredLength(headers: IncomingMessage["headers"]): bigint | undefined {
+  const value = headers["content-length"];
+  return typeof value === "string" && /^\d+$/.test(value) ? BigInt(value) : undefined;
+}
+
+/**
+ * Node validates HTTP framing before emitting request; check the length without coercion.
+ * Without a header map no length is declared, so the answer is false.
+ * The streaming body reader still enforces `bodyLimit` while it reads.
+ */
+export function declaredBodyTooLarge(req: IncomingMessage): boolean {
+  const headers = requestHeaders(req);
+  if (headers === undefined) return false;
+  const length = declaredLength(headers);
+  return length !== undefined && length > BigInt(bodyLimit(req));
+}
+/** A request without a header map declares no framing, so this answers false. */
 export function hasFramedBody(req: IncomingMessage): boolean {
-  return req.headers["transfer-encoding"] !== undefined ||
-    (typeof req.headers["content-length"] === "string" && /^\d+$/.test(req.headers["content-length"]) &&
-      BigInt(req.headers["content-length"]) > 0n);
+  const headers = requestHeaders(req);
+  if (headers === undefined) return false;
+  if (headers["transfer-encoding"] !== undefined) return true;
+  const length = declaredLength(headers);
+  return length !== undefined && length > 0n;
 }

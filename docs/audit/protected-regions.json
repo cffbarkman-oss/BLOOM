@@ -1221,13 +1221,13 @@
       "selector": {
         "kind": "range",
         "name": "development credential display",
-        "start": "console.log(\"  dev key   : \" + devKey.key);",
-        "end": "console.log(\"  not persisted; a restart issues a new key. Do not use this key outside localhost.\");"
+        "start": "console.log(\"  url       : http://127.0.0.1:\" + bound);",
+        "end": "console.log(\"  GET /health  /metrics  /trades  /tokens/search  /launches\");"
       },
       "auditIds": [
         "AUD-126"
       ],
-      "sha256": "e63f466797ba744fcd6a7f67e1310741bc6439fe8ead9d15869e87aa2a6cc61e"
+      "sha256": "b15849c3efefe939111def6df582056c127b2abaf104527938121817c2a6d0c5"
     },
     {
       "id": "scripts/serve.mjs#development credential issuance",
@@ -1235,13 +1235,13 @@
       "selector": {
         "kind": "range",
         "name": "development credential issuance",
-        "start": "// One dev key, printed once. It is not persisted, so a restart issues a new one - which is correct",
+        "start": "mkdirSync(dataDir, { recursive: true });",
         "end": "const keys = new KeyStore([devKey.record]);"
       },
       "auditIds": [
         "AUD-126"
       ],
-      "sha256": "3f77ef654ed5f9ac0264531acb0677942efa9a9c57f22051e6d34b3f4193aea1"
+      "sha256": "9abf703983439e59504c6e33b13df9c458c10004fe9ad3a3e36e7d196c7be703"
     },
     {
       "id": "scripts/verify-chain.mjs#write-path evidence flow",

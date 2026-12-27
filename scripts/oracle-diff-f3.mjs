@@ -3,30 +3,45 @@
 // This file has no transaction, network, or runtime activation path.
 import { pathToFileURL } from "node:url";
 import { buildReport, updateReport } from "./oracle-diff.mjs";
-import { evaluateImplementationOutcome } from "./oracle-diff-f3-outcomes.mjs";
-import { evaluateImplementationRetry } from "./oracle-diff-f3-retry.mjs";
 
 const reportPath = new URL("../docs/oracles/f3-diffs.synthetic.json", import.meta.url);
 const unavailable = reason => ({ unavailable: reason });
 const maximum = (1n << 64n) - 1n;
 
-// Normalize unreduced DUT fractions to canonical exact comparison values.
+// Normalize unreduced DUT fractions to canonical exact comparison values:
+// reduced, denominator positive, sign on the numerator, zero as 0/1.
 // Deliberately do NOT load the independent reference in the adapter.
-function fraction(n, d) {
+//
+// Malformed parts never throw RangeError, here or in sheetForImplementation.
+// implementationWaterfall reads RangeError as a refusal by the DUT. An adapter
+// defect of that type could then pass as agreement with the oracle.
+export function fraction(n, d) {
+  // Two missing or number parts would otherwise loop forever: neither ever equals 0n.
+  if (typeof n !== "bigint" || typeof d !== "bigint") throw new TypeError("fraction parts must be bigint");
+  if (d === 0n) throw new Error("fraction denominator must not be zero");
   let a = n, b = d;
   while (b !== 0n) [a,b] = [b,a%b];
+  // Euclid leaves either sign on the divisor. Giving it the sign of d makes d/a positive.
+  if ((a < 0n) !== (d < 0n)) a = -a;
   return { numerator: n/a, denominator: d/a };
 }
-function sheetForImplementation(sheet) {
-  if (sheet.stages.some(stage => stage.policy !== "printed-largest-remainder")) return null;
+// Null means the DUT sheet cannot express the policy, Bark-only terms on a printed stage included.
+// Rate numerators and totals are forwarded unjudged: refusing those is the DUT's own job.
+export function sheetForImplementation(sheet) {
+  if (sheet.stages.some(stage => stage.policy !== "printed-largest-remainder" ||
+    stage.barkId !== undefined || stage.barkMaximum !== undefined)) return null;
   const stages = sheet.stages.map(stage => stage.legs.map(leg => {
-    const numerator = leg.rate.numerator * 10000n;
-    if (numerator % leg.rate.denominator !== 0n) throw new Error("unsupported non-bps rate");
-    return { category: leg.id, bps: numerator / leg.rate.denominator };
+    const { numerator, denominator } = leg.rate;
+    if (typeof denominator !== "bigint" || denominator <= 0n) {
+      throw new Error("rate denominator must be a positive bigint: " + leg.id);
+    }
+    const scaled = numerator * 10000n;
+    if (scaled % denominator !== 0n) throw new Error("unsupported non-bps rate: " + leg.id);
+    return { category: leg.id, bps: scaled / denominator };
   }));
   return { synthetic: true, provisional: true, profile: "test", version: "f3.synthetic", stages };
 }
-async function implementationWaterfall(input) {
+export async function implementationWaterfall(input) {
   const dut = await import("../packages/frontier-fees/dist/src/waterfall.js");
   try {
     switch (input.op) {
@@ -88,6 +103,11 @@ export async function runF3Diff() {
   if (process.env.BARK_FRONTIER_PROFILE !== undefined && process.env.BARK_FRONTIER_PROFILE !== "test") {
     throw new Error("F3 oracle comparisons require the synthetic test profile");
   }
+  // Loaded here, not at the top, so CLI usage errors do not depend on the profile or a build.
+  // Keep this before buildReport, which turns a throwing evaluator into just another row.
+  // An unset profile or a missing build must stop the run.
+  const { evaluateImplementationOutcome } = await import("./oracle-diff-f3-outcomes.mjs");
+  const { evaluateImplementationRetry } = await import("./oracle-diff-f3-retry.mjs");
   const { waterfallVectors, evaluateWaterfall } = await import("../docs/oracles/staged/dist/src/f3-waterfall.synthetic.js");
   const { f3OutcomeVectors, evaluateF3OutcomeVector } = await import("../docs/oracles/staged/dist/src/f3-outcomes.synthetic.js");
   const { f3RetryVectors, evaluateF3RetryVector } = await import("../docs/oracles/staged/dist/src/f3-retry.synthetic.js");
