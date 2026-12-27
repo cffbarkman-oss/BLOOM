@@ -53,7 +53,10 @@ function parse(template: string): Node[] {
           const branches = new Map<string, Node[]>();
           whitespace();
           while (template[pos] !== "}") {
-            const selector = token(/^(?:=-?(?:0|[1-9]\d*)|one\b|other\b)/);
+            const written = token(/^(?:=-?(?:0|[1-9]\d*)|one\b|other\b)/);
+            // "=-0" and "=0" name the same integer. Kept apart, "=-0" could
+            // never match (String(-0) is "0") and would hide a duplicate.
+            const selector = written === "=-0" ? "=0" : written;
             if (branches.has(selector)) throw new Error("duplicate plural branch");
             expect("{");
             const body = sequence(depth + 1, true);

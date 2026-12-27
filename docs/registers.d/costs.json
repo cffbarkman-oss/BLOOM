@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/costs",
   "path": "packages/costs",
-  "tests": 54,
+  "tests": 68,
   "readmeRow": "| [@bark/costs](packages/costs) | Monthly operating cost from published provider terms, parameterised by usage. | @bark/embedded |",
-  "indexRow": "| [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 54 | @bark/embedded | - |",
+  "indexRow": "| [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 68 | @bark/embedded | - |",
   "section": [
     "### @bark/costs",
     "",

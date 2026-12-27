@@ -19,15 +19,17 @@ class DiscoveryError extends Error {}
 function requireDiscovery(condition, message) {
   if (!condition) throw new DiscoveryError(message);
 }
+const usage = "expected --cluster devnet --program <candidate> --limit N [--before <signature>]";
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
 function parseArgs(args) {
   const values = new Map();
   for (let index = 0; index < args.length; index += 2) {
     const [flag, value] = args.slice(index, index + 2);
-    requireDiscovery(["--cluster", "--program", "--limit", "--before"].includes(flag) &&
-      !values.has(flag) && typeof value === "string" && value !== "" && !value.startsWith("-"),
-    "Expected --cluster devnet --program <candidate> --limit N [--before <signature>]");
+    // Name the kind of mistake only. A pasted flag or value may be a credential.
+    requireDiscovery(["--cluster", "--program", "--limit", "--before"].includes(flag), "Unknown flag; " + usage);
+    requireDiscovery(!values.has(flag), "Repeated flag; " + usage);
+    requireDiscovery(typeof value === "string" && value !== "" && !value.startsWith("-"), "Missing flag argument; " + usage);
     values.set(flag, value);
   }
   const cluster = values.get("--cluster"), programId = values.get("--program");
@@ -43,6 +45,7 @@ function parseArgs(args) {
 
 // Throttle every request, not just discovery pages: each captured signature
 // also makes two requests. Sequential use, no automatic retries on 429/errors.
+// The first failed request ends the run. Resume with --before.
 function rateLimitedFetch(fetchImpl, wait) {
   let first = true;
   return async (...args) => {
@@ -91,6 +94,15 @@ function validatePage(page, seen, previousSlot) {
   });
 }
 
+// Decide the output location before touching the disk. Resolving first would
+// silently erase a ".." segment, so inspect the caller's original spelling.
+function outputDirectory(corpusRoot, programId) {
+  requireDiscovery(typeof corpusRoot === "string" && corpusRoot !== "" && !corpusRoot.includes("\0") &&
+    !corpusRoot.split(/[\\/]/u).includes("..") && basename(resolve(corpusRoot)) === "devnet",
+  "Corpus output root must be a devnet directory without parent-directory segments");
+  return join(resolve(corpusRoot), programId);
+}
+
 async function ensureDirectory(directory) {
   const absolute = resolve(directory);
   const base = parse(absolute).root;
@@ -104,6 +116,24 @@ async function ensureDirectory(directory) {
   }
 }
 
+async function directoryIdentity(path) {
+  const info = await lstat(path, { bigint: true });
+  requireDiscovery(info.isDirectory(), "Nonregular corpus directory");
+  return info.dev + ":" + info.ino;
+}
+
+// Null means absent. Publishing by link or rename keeps these fields.
+async function fileIdentity(path) {
+  try {
+    const info = await lstat(path, { bigint: true });
+    requireDiscovery(info.isFile(), "Nonregular corpus file");
+    return [info.dev, info.ino, info.size, info.mtimeNs].join(":");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
 // Exclusive publication for each observation; complete atomic replacement for
 // the derived manifest. A crash between publications can leave a stale manifest,
 // recovered by recomputation from validated immutable records on the next run.
@@ -113,24 +143,28 @@ function serialized(value) {
   return json;
 }
 
-async function publish(path, json, { replace = false } = {}) {
+// A run lasts minutes, so its first path checks go stale. Every write first
+// proves that the program directory is still the validated one. Staging lives
+// inside it, so a swap after staging also makes the link or rename fail.
+// `replaces` identifies the only file it may overwrite. Null means no file may
+// exist there. Returns the identity of the published file.
+async function publish(path, json, { directoryId, replaces = null }) {
   let staging;
   try {
+    requireDiscovery(await directoryIdentity(dirname(path)) === directoryId, "Corpus directory changed");
     staging = await mkdtemp(join(dirname(path), ".bark-discover-"));
     const staged = join(staging, basename(path));
     await writeFile(staged, json, { mode: 0o600, flag: "wx" });
-    if (replace) {
-      try {
-        requireDiscovery((await lstat(path)).isFile(), "Nonregular manifest");
-      } catch (error) {
-        if (error?.code !== "ENOENT") throw error;
-      }
-      await rename(staged, path);
-    } else {
+    const published = await fileIdentity(staged);
+    if (replaces === null) {
       await link(staged, path);
+    } else {
+      requireDiscovery(await fileIdentity(path) === replaces, "Manifest changed by another writer");
+      await rename(staged, path);
     }
+    return published;
   } catch {
-    throw new DiscoveryError("Corpus output unavailable or already exists");
+    throw new DiscoveryError("Corpus output unavailable, changed or already exists");
   } finally {
     if (staging !== undefined) await rm(staging, { recursive: true, force: true });
   }
@@ -148,16 +182,19 @@ export async function runDiscovery(args, {
 } = {}) {
   try {
     const { cluster, programId, limit, before } = parseArgs(args);
+    const directory = outputDirectory(corpusRoot, programId);
     const endpoint = endpointFor(cluster, env);
     // The shared endpoint policy admits only the pinned public devnet root.
     const pacedFetch = rateLimitedFetch(fetchImpl, wait);
-    const directory = join(corpusRoot, programId);
     await ensureDirectory(directory);
+    const directoryId = await directoryIdentity(directory);
+    const manifestPath = join(directory, recordedManifestFilename);
+    // Taken before validation, so later changes are detected.
+    let manifestId = await fileIdentity(manifestPath);
     const { records, manifest: retainedManifest } = readProgramCorpus(directory, programId, { checkManifest: false });
     const bySignature = new Map(records.map(record => [record.fixture.signature, record]));
-    const manifestPath = join(directory, recordedManifestFilename);
     let manifest = retainedManifest;
-    await publish(manifestPath, serialized(manifest), { replace: true });
+    manifestId = await publish(manifestPath, serialized(manifest), { directoryId, replaces: manifestId });
 
     let remaining = limit, cursor = before, previousSlot;
     const seen = new Set(before === undefined ? [] : [before]);
@@ -184,10 +221,10 @@ export async function runDiscovery(args, {
           const nextManifest = manifestFromValidatedRecords(programId, [...records, record]);
           // Refuse an out-of-bounds derived manifest before publishing its record.
           const manifestJson = serialized(nextManifest);
-          await publish(join(directory, corpusRecordFilename(listing.signature)), serialized(record));
+          await publish(join(directory, corpusRecordFilename(listing.signature)), serialized(record), { directoryId });
           records.push(record);
           bySignature.set(listing.signature, record);
-          await publish(manifestPath, manifestJson, { replace: true });
+          manifestId = await publish(manifestPath, manifestJson, { directoryId, replaces: manifestId });
           manifest = nextManifest;
         }
         previousSlot = listing.slot;

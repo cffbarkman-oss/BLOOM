@@ -278,7 +278,8 @@ function supportCase(record: SupportCaseRecord, entries: readonly SupportCaseHis
     paymentInstructions: record.paymentInstructions.map(payment),
     flags: record.flags.map(flag => choose(flag, ["compliance-review-required"])),
     intendedNotifications: record.intendedNotifications.map(() => ({ state: "intended", delivery: "unknown" })),
-    version: integer(record.version), history: entries.slice(0, SNAPSHOT_LIMIT).map(historyView),
+    // The window keeps the newest entries, oldest first, because the view has no continuation.
+    version: integer(record.version), history: entries.slice(-SNAPSHOT_LIMIT).map(historyView),
     historyCoverage: entries.length > SNAPSHOT_LIMIT ? "truncated" : "observed",
     ...(record.status === "resolved" ? { resolution: { summary: string(record.resolution!.summary) } } : {}),
   };

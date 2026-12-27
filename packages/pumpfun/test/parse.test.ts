@@ -447,3 +447,194 @@ test("AUD-067: log and CPI copies are matched by occurrence, not just payload eq
   const parsed = parseTradeEvents(syntheticPumpTrace.frame(dataLine(first)), [first, first]);
   assert.equal(parsed.trades.length, 2);
 });
+
+// Undecodable events: captured mainnet payloads cut or altered here, plus all-zero synthetic bodies.
+const PUMP = PUMP_PROGRAM_ID.toBase58();
+const CONTEXT = { signature: "synthetic-undecodable", slot: 7 };
+const CPI_PREFIX = Buffer.from(DISCRIMINATORS.eventCpi, "hex");
+const SELL_EVENT = Buffer.from(TRADE_CAPTURE.tradeEventHex, "hex");
+const CREATE_EVENT = Buffer.from(LAUNCH_CAPTURE.createEventHex, "hex");
+const CUT_SELL = SELL_EVENT.subarray(0, 72); // as in the cut log line decode-transaction.test.ts holds
+
+function logLine(payload: Uint8Array): string {
+  return "Program data: " + Buffer.from(payload).toString("base64");
+}
+
+function eventCpi(payload: Uint8Array): string {
+  return encodeBase58(Buffer.concat([CPI_PREFIX, payload]));
+}
+
+/** A synthetic transaction with the given lines in one pump frame and the given inner instructions. */
+function undecodableTrace(
+  lines: string[],
+  innerData: Array<string | { programId?: string; data?: string }> = [],
+): RpcTransaction {
+  return {
+    slot: CONTEXT.slot,
+    meta: {
+      err: null, fee: 0, preBalances: [], postBalances: [],
+      logMessages: lines.length === 0 ? [] : syntheticPumpTrace.frame(...lines),
+      innerInstructions: [{
+        index: 0,
+        instructions: innerData.map((entry) => ({
+          programId: PUMP, accounts: [], ...(typeof entry === "string" ? { data: entry } : entry),
+        })),
+      }],
+    },
+    transaction: { message: { accountKeys: [], instructions: [] }, signatures: [CONTEXT.signature] },
+  };
+}
+
+test("every cut of a captured event either decodes or is counted", () => {
+  // A cut that ends exactly on a known layout still decodes, because length alone cannot tell it
+  // from a historical event (events.ts). Every other cut must be counted, from whichever source.
+  const captured = [
+    { name: "sell", payload: SELL_EVENT, decodable: [225, 383, 391] },
+    { name: "buy", payload: Buffer.from(LAUNCH_CAPTURE.buyEventHex, "hex"), decodable: [225, 382, 390] },
+    { name: "create", payload: CREATE_EVENT, decodable: [343] },
+  ];
+  const wrong: string[] = [];
+  for (const { name, payload, decodable } of captured) {
+    assert.equal(decodable.at(-1), payload.length, name + " decodes at its full length");
+    for (let length = 0; length <= payload.length; length += 1) {
+      const cut = payload.subarray(0, length);
+      const expected = decodable.includes(length) ? "1/0" : "0/1";
+      const logs = undecodableTrace([logLine(cut)]);
+      const sources = {
+        log: parsePumpTransaction(logs),
+        cpi: parsePumpTransaction(undecodableTrace([], [eventCpi(cut)])),
+        both: parsePumpTransaction(undecodableTrace([logLine(cut)], [eventCpi(cut)])),
+      };
+      for (const [source, parsed] of Object.entries(sources)) {
+        const events = parsed.trades.length + parsed.creates.length + parsed.completions.length;
+        const got = events + "/" + parsed.unreadable;
+        if (got !== expected) wrong.push(`${name} cut to ${length} via ${source}: ${got}, not ${expected}`);
+      }
+      // The indexable decoder must count the same log lines as unreadable.
+      const indexed = decodePumpfunTransactionDetailed(logs).unreadable;
+      if (indexed !== sources.log.unreadable) wrong.push(`${name} cut to ${length}: the indexer counts ${indexed}`);
+    }
+  }
+  assert.deepEqual(wrong.slice(0, 5), []);
+});
+
+test("full-length events with corrupt length fields are counted, not dropped", () => {
+  const corrupt = (source: Buffer, offset: number): Buffer => {
+    const out = Buffer.from(source);
+    out.writeUInt32LE(0xffff_ffff, offset);
+    return out;
+  };
+  // ix_name length: 8 (discriminator) + 217 (v1 prefix) + 1 + 4 * 8.
+  const ixName = 8 + 217 + 33;
+  assert.equal(SELL_EVENT.readUInt32LE(ixName), "sell".length);
+  // shareholders count: ix_name (4 + 4), mayhem_mode (1), then four u64 fields.
+  const shareholders = ixName + 8 + 1 + 32;
+  assert.equal(SELL_EVENT.readUInt32LE(shareholders), 0);
+  for (const [name, payload] of [
+    ["ix_name", corrupt(SELL_EVENT, ixName)],
+    ["shareholders", corrupt(SELL_EVENT, shareholders)],
+    ["create name", corrupt(CREATE_EVENT, 8)],
+    ["complete", Buffer.from(DISCRIMINATORS.completeEvent + "00".repeat(135), "hex")],
+    ["postComplete", Buffer.from(DISCRIMINATORS.postCompleteBuyEvent + "00".repeat(223), "hex")],
+  ] as const) {
+    for (const trace of [undecodableTrace([logLine(payload)]), undecodableTrace([], [eventCpi(payload)])]) {
+      const parsed = parsePumpTransaction(trace);
+      assert.equal(parsed.unreadable, 1, name);
+      assert.deepEqual([parsed.trades, parsed.creates, parsed.completions], [[], [], []], name);
+    }
+  }
+});
+
+test("valid events beside undecodable ones decode identically, in order", () => {
+  const valid = [logLine(SELL_EVENT), logLine(CREATE_EVENT), logLine(SECOND_TRADE)] as const;
+  const clean = parsePumpTransaction(undecodableTrace([...valid]));
+  assert.equal(clean.unreadable, 0, "a readable trace reports zero, not an absent count");
+  assert.deepEqual(clean.trades.map((trade) => trade.tokenAmount), [FIRST_TOKEN_AMOUNT, FIRST_TOKEN_AMOUNT + 1n]);
+  assert.equal(clean.creates.length, 1);
+
+  const cut = logLine(CUT_SELL);
+  const mixed = parsePumpTransaction(undecodableTrace([cut, valid[0], cut, valid[1], valid[2], cut]));
+  assert.deepEqual(mixed, { ...clean, unreadable: 3 });
+
+  const viaCpi = parsePumpTransaction(undecodableTrace([], [
+    eventCpi(SELL_EVENT), eventCpi(CUT_SELL), eventCpi(CREATE_EVENT), eventCpi(SECOND_TRADE),
+  ]));
+  assert.deepEqual(viaCpi, { ...clean, unreadable: 1 });
+});
+
+test("undecodable log and CPI copies are matched by occurrence", () => {
+  const line = logLine(CUT_SELL);
+  const copy = eventCpi(CUT_SELL);
+  const count = (lines: string[], inner: string[]) => parsePumpTransaction(undecodableTrace(lines, inner)).unreadable;
+  assert.equal(count([line], [copy]), 1);
+  assert.equal(count([line, line], [copy, copy]), 2);
+  assert.equal(count([line], [copy, copy]), 2);
+  assert.equal(count([line, line], [copy]), 2);
+  assert.equal(count([], [copy, copy]), 2);
+  assert.equal(count([line], [eventCpi(SELL_EVENT.subarray(0, 73))]), 2, "different bytes are different frames");
+});
+
+test("a cut log line stays counted when its intact CPI copy supplies the trade", () => {
+  const parsed = parsePumpTransaction(undecodableTrace([logLine(CUT_SELL)], [eventCpi(SELL_EVENT)]));
+  assert.deepEqual(parsed.trades, parsePumpTransaction(undecodableTrace([logLine(SELL_EVENT)])).trades);
+  assert.equal(parsed.trades.length, 1);
+  assert.equal(parsed.unreadable, 1);
+});
+
+test("counts only undecodable frames of an accepted program that may hold an event", async (t) => {
+  const foreign = PUMP_FEE_PROGRAM_ID.toBase58();
+  const inner = (entry: { programId?: string; data?: string }) =>
+    parsePumpTransaction(undecodableTrace([], [entry])).unreadable;
+
+  await t.test("instruction data that is not base58 cannot be ruled out as an event", () => {
+    const damaged = "0" + eventCpi(SELL_EVENT).slice(1); // zero is outside the base58 alphabet
+    assert.equal(inner({ data: damaged }), 1);
+    assert.equal(inner({ programId: foreign, data: damaged }), 0);
+  });
+
+  await t.test("ordinary instructions of the program are not events", () => {
+    assert.equal(inner({ data: encodeBase58(Buffer.from(DISCRIMINATORS.sell + "00".repeat(16), "hex")) }), 0);
+    assert.equal(inner({ data: encodeBase58(Buffer.from(DISCRIMINATORS.collectCreatorFee, "hex")) }), 0);
+    assert.equal(inner({ data: encodeBase58(CPI_PREFIX.subarray(0, 7)) }), 0);
+    assert.equal(inner({ data: "" }), 0);
+    assert.equal(inner({}), 0, "no data field");
+    // The last prefix byte decides: seven matching bytes are not an emit_cpi frame.
+    const nearMiss = Buffer.concat([CPI_PREFIX, CUT_SELL]);
+    nearMiss.writeUInt8(CPI_PREFIX.readUInt8(7) ^ 1, 7);
+    assert.equal(inner({ data: encodeBase58(nearMiss) }), 0);
+  });
+
+  await t.test("an unknown event type is skipped, not unreadable", () => {
+    const other = Buffer.from(DISCRIMINATORS.collectCreatorFeeEvent + "00".repeat(40), "hex");
+    const count = (payload: Uint8Array) =>
+      parsePumpTransaction(undecodableTrace([logLine(payload)], [eventCpi(payload)])).unreadable;
+    assert.equal(count(other), 0);
+    // Eight bytes name the event type in full; with seven the type itself is unreadable.
+    assert.equal(count(other.subarray(0, 8)), 0);
+    assert.equal(count(other.subarray(0, 7)), 1);
+  });
+
+  await t.test("undecodable bytes from a foreign or unknown frame stay out of the count", () => {
+    const cut = logLine(CUT_SELL);
+    const parsed = parsePumpLogs([cut, `Program ${foreign} invoke [1]`, cut, `Program ${foreign} success`], CONTEXT);
+    assert.deepEqual([parsed.unattributed, parsed.unreadable], [2, 0]);
+    assert.equal(inner({ programId: foreign, data: eventCpi(CUT_SELL) }), 0);
+  });
+
+  await t.test("the count follows the programIds override", () => {
+    const trace = undecodableTrace([logLine(CUT_SELL)], [eventCpi(SELL_EVENT.subarray(0, 90))]);
+    assert.equal(parsePumpTransaction(trace).unreadable, 2);
+    const routerOnly = parsePumpTransaction(trace, { programIds: [PUMP_ROUTER_PROGRAM_ID] });
+    assert.deepEqual([routerOnly.unattributed, routerOnly.unreadable], [1, 0]);
+  });
+});
+
+test("the unreadable count is reported for failed and empty transactions too", () => {
+  const trace = undecodableTrace([logLine(CUT_SELL)]);
+  const failed = parsePumpTransaction({ ...trace, meta: { ...trace.meta!, err: { InstructionError: [0, "Custom"] } } });
+  assert.deepEqual([failed.failed, failed.unreadable], [true, 1]);
+  assert.equal(parsePumpTransaction({ ...trace, meta: null }).unreadable, 0);
+  // The parser's own result types the count as a number, so callers need no fallback for absence.
+  const typed: number = parsePumpLogs([], CONTEXT).unreadable;
+  assert.equal(typed, 0);
+});
