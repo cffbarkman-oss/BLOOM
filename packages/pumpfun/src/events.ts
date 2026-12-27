@@ -176,6 +176,20 @@ function withEventDecodeError<T>(decode: () => T): T {
   }
 }
 
+/**
+ * Narrows a decoded u64 or i64 to its public `number` field, or refuses the whole record.
+ *
+ * Beyond the safe integer range one double stands for several integers, so a plain Number() would
+ * report a rate or time that the bytes do not hold. Such a value is never rounded or clamped.
+ */
+function exactNumber(value: bigint, field: string): number {
+  const narrowed = Number(value);
+  if (!Number.isSafeInteger(narrowed)) {
+    throw new EventDecodeError(field + " is not a safe integer: " + value);
+  }
+  return narrowed;
+}
+
 function readCommon(reader: ByteReader): TradeEventBase {
   return {
     mint: new PublicKey(reader.bytes(32)),
@@ -183,7 +197,7 @@ function readCommon(reader: ByteReader): TradeEventBase {
     tokenAmount: reader.u64(),
     isBuy: reader.bool(),
     user: new PublicKey(reader.bytes(32)),
-    timestamp: Number(reader.i64()),
+    timestamp: exactNumber(reader.i64(), "TradeEvent timestamp"),
     virtualSolReserves: reader.u64(),
     virtualTokenReserves: reader.u64(),
     realSolReserves: reader.u64(),
@@ -259,21 +273,21 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
     );
   }
 
-  const feeBasisPoints = Number(reader.u64());
+  const feeBasisPoints = exactNumber(reader.u64(), "TradeEvent fee_basis_points");
   const fee = reader.u64();
   const creator = new PublicKey(reader.bytes(32));
-  const creatorFeeBasisPoints = Number(reader.u64());
+  const creatorFeeBasisPoints = exactNumber(reader.u64(), "TradeEvent creator_fee_basis_points");
   const creatorFee = reader.u64();
   const trackVolume = reader.bool();
   const totalUnclaimedTokens = reader.u64();
   const totalClaimedTokens = reader.u64();
   const currentSolVolume = reader.u64();
-  const lastUpdateTimestamp = Number(reader.i64());
+  const lastUpdateTimestamp = exactNumber(reader.i64(), "TradeEvent last_update_timestamp");
   const ixName = readString(reader);
   const mayhemMode = reader.bool();
-  const cashbackFeeBasisPoints = Number(reader.u64());
+  const cashbackFeeBasisPoints = exactNumber(reader.u64(), "TradeEvent cashback_fee_basis_points");
   const cashback = reader.u64();
-  const buybackFeeBasisPoints = Number(reader.u64());
+  const buybackFeeBasisPoints = exactNumber(reader.u64(), "TradeEvent buyback_fee_basis_points");
   const buybackFee = reader.u64();
 
   const shareholderCount = reader.u32();
@@ -309,7 +323,7 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
     quoteAmount: reader.u64(),
     virtualQuoteReserves: reader.u64(),
     realQuoteReserves: reader.u64(),
-    holderRewardsBps: Number(reader.u64()),
+    holderRewardsBps: exactNumber(reader.u64(), "TradeEvent holder_rewards_bps"),
     holderRewards: reader.u64(),
     creatorFeeUnclaimed: reader.u64(),
     quoteTransferFee: readOptionalU64(reader, "quote_transfer_fee"),
@@ -376,7 +390,7 @@ function readCreateEvent(data: Uint8Array): CreateEvent {
   const bondingCurve = new PublicKey(reader.bytes(32));
   const user = new PublicKey(reader.bytes(32));
   const creator = new PublicKey(reader.bytes(32));
-  const timestamp = Number(reader.i64());
+  const timestamp = exactNumber(reader.i64(), "CreateEvent timestamp");
   const virtualTokenReserves = reader.u64();
   const virtualSolReserves = reader.u64();
   const realTokenReserves = reader.u64();
@@ -430,7 +444,7 @@ function readCompleteEvent(data: Uint8Array): CompleteEvent {
   const user = new PublicKey(reader.bytes(32));
   const mint = new PublicKey(reader.bytes(32));
   const bondingCurve = new PublicKey(reader.bytes(32));
-  const timestamp = Number(reader.i64());
+  const timestamp = exactNumber(reader.i64(), "CompleteEvent timestamp");
   const quoteMintBytes = reader.bytes(32);
   const trailing = reader.rest();
   return {
@@ -529,7 +543,7 @@ function readPostCompleteBuyEvent(data: Uint8Array): PostCompleteBuyEvent {
   const mint = new PublicKey(reader.bytes(32));
   const bondingCurve = new PublicKey(reader.bytes(32));
   const quoteMintBytes = reader.bytes(32);
-  const timestamp = Number(reader.i64());
+  const timestamp = exactNumber(reader.i64(), "PostCompleteBuyEvent timestamp");
   const baseOut = reader.u64();
   const quoteIn = reader.u64();
   const feeBasisPoints = reader.u64();
