@@ -212,16 +212,59 @@ function checkTransaction(tx: CheckpointTransaction): void {
   }
 }
 
-function isAfter(checkpoint: IndexerCheckpoint, tx: CheckpointTransaction): boolean {
-  if (tx.slot !== checkpoint.slot) return tx.slot > checkpoint.slot;
-  return !checkpoint.slotSignatures.includes(tx.signature);
+/** True when every element is text and strictly greater than the one before it. A hole reads as undefined and fails. */
+function isAscendingText(list: readonly unknown[]): boolean {
+  let before: string | undefined;
+  for (let i = 0; i < list.length; i += 1) {
+    const value = list[i];
+    if (typeof value !== "string" || (before !== undefined && compareText(before, value) >= 0)) return false;
+    before = value;
+  }
+  return true;
+}
+
+/**
+ * Answers `covered.includes(signature)`, by binary search where that is safe.
+ * A decoded checkpoint always holds a sorted, unique list, but a caller may pass a checkpoint built
+ * by hand. Binary search on a list that is out of order, or that has a hole, can give a wrong answer,
+ * and a wrong "covered" drops a transaction for good. So the order is checked here, not assumed, and
+ * any other list keeps the linear scan. The check reads the whole list: build one lookup per call.
+ */
+function coveredLookup(covered: readonly string[]): (signature: string) => boolean {
+  if (!Array.isArray(covered) || !isAscendingText(covered)) return (signature) => covered.includes(signature);
+  return (signature) => {
+    let low = 0;
+    let high = covered.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      const order = compareText(covered[middle]!, signature);
+      if (order === 0) return true;
+      if (order < 0) low = middle + 1;
+      else high = middle;
+    }
+    return false;
+  };
+}
+
+/**
+ * The "strictly after this checkpoint" test, shared by all transactions of one call. The signature
+ * list is not read until a transaction in the checkpoint's own slot needs it, so a batch of newer
+ * slots pays nothing for it.
+ */
+function strictlyAfter(checkpoint: IndexerCheckpoint): (tx: CheckpointTransaction) => boolean {
+  let isCovered: ((signature: string) => boolean) | undefined;
+  return (tx) => {
+    if (tx.slot !== checkpoint.slot) return tx.slot > checkpoint.slot;
+    isCovered ??= coveredLookup(checkpoint.slotSignatures);
+    return !isCovered(tx.signature);
+  };
 }
 
 /** The transactions strictly after the cursor, in input order. Throws on a transaction it cannot order. */
 export function pendingAfter<T extends CheckpointTransaction>(cursor: ResumeCursor, transactions: readonly T[]): T[] {
   for (const tx of transactions) checkTransaction(tx);
   if (cursor.kind === "start") return [...transactions];
-  return transactions.filter((tx) => isAfter(cursor.checkpoint, tx));
+  return transactions.filter(strictlyAfter(cursor.checkpoint));
 }
 
 /**
@@ -250,9 +293,10 @@ export function advanceCheckpoint(
 ): IndexerCheckpoint | null {
   let latest: CheckpointTransaction | undefined;
   const slotOf = new Map<string, number>();
+  const isAfter = previous === null ? null : strictlyAfter(previous);
   for (const tx of processed) {
     checkTransaction(tx);
-    if (previous !== null && !isAfter(previous, tx)) {
+    if (isAfter !== null && !isAfter(tx)) {
       throw new CheckpointError("not-after-checkpoint", "slot " + tx.slot + " transaction is already covered by the checkpoint");
     }
     const seenSlot = slotOf.get(tx.signature);
