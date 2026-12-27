@@ -167,9 +167,9 @@ const PRECOMPILE_PROGRAM_IDS: readonly string[] = [
 const TRUNCATED = "Log truncated";
 const INVOKE = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) invoke \[(\d+)\]$/;
 const CLOSE = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) (success|failed: [\s\S]*)$/;
-const CONSUMED = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) consumed (\d+) of \d+ compute units$/;
-/** A line that claims to report consumption, even when its numbers are malformed. */
-const CONSUMED_LIKE = /^Program \S+ consumed\b/;
+const CONSUMED = /^Program[ \t]+([1-9A-HJ-NP-Za-km-z]{32,44})[ \t]+consumed[ \t]+(\d+)[ \t]+of[ \t]+(\d+)[ \t]+compute units$/;
+/** A runtime line that claims to report consumption, even when its spacing or numbers are malformed. Program messages are excluded. */
+const CONSUMED_LIKE = /^Program[ \t]+(?!(?:log|data|return):)\S+[ \t]+consumed\b/;
 const RETURN_LINE = /^Program return: ([1-9A-HJ-NP-Za-km-z]{32,44})(?: |$)/;
 const RUNTIME_LOG = /^Program (?:log|data): /;
 /** Transaction errors that occur after all top-level instructions have executed. */
@@ -377,6 +377,8 @@ interface Trace {
   maxNestedConsumed: number;
   /** A nested consumed line reported more units than its enclosing top-level instruction. */
   nestedExceedsEnclosing: boolean;
+  /** Lower bound on consumption: per top-level instruction, its logged units or, when absent, its direct CPIs' units. */
+  lowerBoundConsumed: number;
 }
 
 /** The invoked programs of a complete trace, or a stop reason. */
@@ -395,7 +397,15 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   let topConsumed = 0;
   let maxNestedConsumed = 0;
   let nestedExceedsEnclosing = false;
-  let frameNested: number[] = [];
+  let lowerBoundConsumed = 0;
+  interface Frame {
+    program: string;
+    /** Units on this frame's own consumed line, or null when it logged none. */
+    consumed: number | null;
+    /** Sum of the lower bounds of this frame's direct child frames. */
+    childSum: number;
+  }
+  const frames: Frame[] = [];
   for (const line of logs as string[]) {
     const opened = INVOKE.exec(line);
     if (opened !== null) {
@@ -406,11 +416,11 @@ function traceOf(logs: unknown): Trace | DryRunReason {
         return evidenceStop(LOGS_INCOMPLETE);
       }
       stack.push(program);
+      frames.push({ program, consumed: null, childSum: 0 });
       childFailed.push(false);
       if (stack.length === 1) {
         top.push(program);
         topCpis.push([]);
-        frameNested = [];
       } else {
         topCpis[topCpis.length - 1]!.push({ program, depth: stack.length });
       }
@@ -420,6 +430,18 @@ function traceOf(logs: unknown): Trace | DryRunReason {
     const closed = CLOSE.exec(line);
     if (closed !== null) {
       if (stack.pop() !== closed[1]) return evidenceStop(LOGS_INCOMPLETE);
+      const frame = frames.pop()!;
+      // CPIs share the caller's compute budget: direct children together cannot exceed their caller.
+      const lower = frame.consumed ?? frame.childSum;
+      if (frame.consumed !== null && frame.childSum > frame.consumed) nestedExceedsEnclosing = true;
+      const parent = frames[frames.length - 1];
+      if (parent !== undefined) {
+        parent.childSum += lower;
+        if (!Number.isSafeInteger(parent.childSum)) return evidenceStop(LOGS_UNREADABLE);
+      } else {
+        lowerBoundConsumed += lower;
+        if (!Number.isSafeInteger(lowerBoundConsumed)) return evidenceStop(LOGS_UNREADABLE);
+      }
       const hadFailedChild = childFailed.pop()!;
       const isFail = closed[2] !== "success";
       // A child CPI failure aborts the transaction; enclosing frames cannot close with success.
@@ -435,17 +457,16 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       if (!isAddressText(program)) return evidenceStop(LOGS_UNREADABLE);
       if (stack.length === 0 || stack[stack.length - 1] !== program) return evidenceStop(LOGS_INCOMPLETE);
       const units = Number(consumedLine[2]);
+      const available = Number(consumedLine[3]);
       // Unreadable or overflowing consumption evidence is never silently discarded.
-      if (!Number.isSafeInteger(units)) return evidenceStop(LOGS_UNREADABLE);
+      if (!Number.isSafeInteger(units) || !Number.isSafeInteger(available) || units > available) {
+        return evidenceStop(LOGS_UNREADABLE);
+      }
+      frames[frames.length - 1]!.consumed = units;
       if (stack.length === 1) {
         topConsumed += units;
         if (!Number.isSafeInteger(topConsumed)) return evidenceStop(LOGS_UNREADABLE);
-        // Nested CPIs run inside their top-level instruction, so none may report more than it.
-        if (frameNested.some((nested) => nested > units)) nestedExceedsEnclosing = true;
-      } else {
-        frameNested.push(units);
-        if (units > maxNestedConsumed) maxNestedConsumed = units;
-      }
+      } else if (units > maxNestedConsumed) maxNestedConsumed = units;
       continue;
     }
     const returnLine = RETURN_LINE.exec(line);
@@ -461,7 +482,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   }
   if (top.length === 0) return evidenceStop(LOGS_NO_PROGRAM);
   if (orphanRuntime || stack.length !== 0) return evidenceStop(LOGS_INCOMPLETE);
-  return { invoked, top, topFailed, topCpis, topConsumed, maxNestedConsumed, nestedExceedsEnclosing };
+  return { invoked, top, topFailed, topCpis, topConsumed, maxNestedConsumed, nestedExceedsEnclosing, lowerBoundConsumed };
 }
 
 /** Distinct programs named by readable invoke/consumed/return lines, whether or not the trace is complete. */
@@ -723,7 +744,7 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
     && consumed === 0
     && value.innerInstructions === null;
   const postExecutionError = error !== null && POST_EXECUTION_ERRORS.includes(error.name) && !preExecRent;
-  const loggedMinUnits = "invoked" in trace ? trace.topConsumed : 0;
+  const loggedMinUnits = "invoked" in trace ? Math.max(trace.topConsumed, trace.lowerBoundConsumed) : 0;
   const rentEvidenceInconsistent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent
     && (consumed === null || consumed === 0 || consumed < loggedMinUnits || rentAt === null || (pre !== null && rentAt >= pre.length));
   const ambiguousRent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent
@@ -740,13 +761,14 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   // Executed outcomes: reported consumption cannot be below the summed top-level logged consumption,
   // and no nested CPI can report more units than the whole transaction consumed.
   const consumptionInconsistent = executed && "invoked" in trace
-    && ((consumed !== null && consumed < trace.topConsumed)
+    && ((consumed !== null && consumed < Math.max(trace.topConsumed, trace.lowerBoundConsumed))
       || trace.nestedExceedsEnclosing
       || (consumed !== null && trace.maxNestedConsumed > consumed));
   if (consumptionInconsistent) {
     reasons.push(unknown(CONSUMPTION_INCONSISTENT));
   }
-  const traceUnusable = executed && !("invoked" in trace);
+  // Any executed trace that failed validation, including a message or inner-instruction mismatch, cannot support a debit.
+  const traceUnusable = executed && programs === null;
   let deltaLamports: bigint | null = null;
   const balancesOk = pre !== null && post !== null && pre.length === post.length;
   if (!balancesOk) reasons.push(unknown(BALANCES_UNREADABLE));

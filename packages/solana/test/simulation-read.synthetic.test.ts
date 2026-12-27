@@ -813,7 +813,7 @@ test("logs from another message stop, even when well nested", () => {
   const reordered = [SUCCEEDED_MESSAGE[2]!, SUCCEEDED_MESSAGE[0]!, SUCCEEDED_MESSAGE[1]!, SUCCEEDED_MESSAGE[3]!];
   const shorter = SUCCEEDED_MESSAGE.slice(0, 3);
   for (const instructions of [reordered, shorter]) {
-    assert.deepEqual(read(succeededReply(), { instructions }), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_OTHER_MESSAGE)]));
+    assert.deepEqual(read(succeededReply(), { instructions }), cutRecordNoDelta(SUCCEEDED_RECORD, [evidence(LOGS_OTHER_MESSAGE)]));
   }
   // With no err field, both still stop.
   for (const instructions of [reordered, shorter]) {
@@ -1478,11 +1478,12 @@ test("B4.1c.4: unsafe or overflowing logged consumption is rejected, never silen
     return reply;
   };
   const ataConsumed = "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed ";
-  // Safe maximum logged consumption exceeds unitsConsumed 1: inconsistent rent evidence.
+  // Safe maximum logged consumption exceeds the 99700 units the line says were available: impossible, so unreadable.
   const safeMax = rentFixture(SUCCEEDED_LOGS.map((line) => line.startsWith(ataConsumed) ? ataConsumed + "9007199254740991 of 99700 compute units" : line));
   const safeMaxRec = read(safeMax);
+  assert.equal(safeMaxRec.disposition, "stop");
   assert.equal(safeMaxRec.payer.deltaLamports, null);
-  assert.ok(safeMaxRec.reasons.some((r) => r.text.includes("rent-error execution evidence is inconsistent")));
+  assert.ok(safeMaxRec.reasons.some((r) => r.text.includes(LOGS_UNREADABLE)));
   // One past the safe maximum, and a far larger value, stop as unreadable logs.
   for (const logged of ["9007199254740992", "18446744073709551615", "9".repeat(40)]) {
     const unsafe = rentFixture(SUCCEEDED_LOGS.map((line) => line.startsWith(ataConsumed) ? ataConsumed + logged + " of 99700 compute units" : line));
@@ -1639,4 +1640,71 @@ test("B4.1b: a refused compute budget nulls the payer delta for UnbalancedTransa
   const successRec = read(success, { instructions: [zeroLoadedLimit, ...SUCCEEDED_MESSAGE] });
   assert.equal(successRec.disposition, "stop");
   assert.equal(successRec.payer.deltaLamports, null);
+});
+
+test("review #997: extra spacing in runtime consumption lines cannot hide malformed or unsafe values", () => {
+  const ata = "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed ";
+  for (const bad of ["15012.5", "9007199254740992"]) {
+    const reply = succeededReply();
+    reply.value.unitsConsumed = 14_999;
+    reply.value.logs = SUCCEEDED_LOGS.map((line) => line.startsWith(ata) ? ata.replace(" consumed ", "  consumed ") + bad + " of 99700 compute units" : line);
+    const rec = read(reply);
+    assert.equal(rec.disposition, "stop", "bad=" + bad);
+    assert.equal(rec.payer.deltaLamports, null, "bad=" + bad);
+  }
+  // A program's own message is not a runtime consumption record.
+  const logged = succeededReply();
+  logged.value.logs = SUCCEEDED_LOGS.flatMap((line, i) => i === 5 ? [line, "Program log: consumed 99 tokens"] : [line]);
+  const loggedRec = read(logged);
+  assert.equal(loggedRec.disposition, "succeeded");
+  assert.equal(loggedRec.payer.deltaLamports, -1_759_575n);
+});
+
+test("review #997: the available compute-unit field is validated", () => {
+  const ata = "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 15012 of ";
+  for (const available of ["1", "9007199254740992", "abc"]) {
+    const reply = succeededReply();
+    reply.value.logs = SUCCEEDED_LOGS.map((line) => line.startsWith(ata) ? ata + available + " compute units" : line);
+    const rec = read(reply);
+    assert.equal(rec.disposition, "stop", "available=" + available);
+    assert.equal(rec.payer.deltaLamports, null, "available=" + available);
+  }
+});
+
+test("review #997: nested consumption bounds hold regardless of order and across siblings", () => {
+  const parent = "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 15012 of 99700 compute units";
+  // Parent consumption logged before its CPIs, first child above the parent.
+  const early = succeededReply();
+  const logs = [...SUCCEEDED_LOGS];
+  const parentAt = logs.indexOf(parent);
+  logs.splice(parentAt, 1);
+  logs.splice(5, 0, parent);
+  early.value.logs = logs.map((line) => line.includes("consumed 179 of") ? line.replace("consumed 179 of", "consumed 15013 of") : line);
+  const earlyRec = read(early);
+  assert.equal(earlyRec.payer.deltaLamports, null);
+
+  // Direct siblings together exceed the parent.
+  const siblings = succeededReply();
+  siblings.value.logs = SUCCEEDED_LOGS.map((line) => line.includes("consumed 179 of") ? line.replace("consumed 179 of", "consumed 14747 of") : line);
+  assert.equal(read(siblings).payer.deltaLamports, null);
+
+  // Parent consumption line removed: recorded siblings consume 445 against a transaction total of 444.
+  const noParent = succeededReply();
+  noParent.value.unitsConsumed = 444;
+  noParent.value.logs = SUCCEEDED_LOGS.filter((line) => line !== parent);
+  assert.equal(read(noParent).payer.deltaLamports, null);
+});
+
+test("review #997: executed traces rejected by message or inner-instruction checks report no payer delta", () => {
+  const cut = succeededReply();
+  cut.value.logs = SUCCEEDED_LOGS.slice(0, 21);
+  assert.equal(read(cut).payer.deltaLamports, null);
+  const cutFailed = failedReply();
+  cutFailed.value.logs = FAILED_LOGS.slice(0, 21);
+  assert.equal(read(cutFailed, { instructions: FAILED_MESSAGE }).payer.deltaLamports, null);
+  const reordered = [SUCCEEDED_MESSAGE[2]!, SUCCEEDED_MESSAGE[0]!, SUCCEEDED_MESSAGE[1]!, SUCCEEDED_MESSAGE[3]!];
+  assert.equal(read(succeededReply(), { instructions: reordered }).payer.deltaLamports, null);
+  const noInner = succeededReply();
+  (noInner.value as { innerInstructions: unknown }).innerInstructions = [];
+  assert.equal(read(noInner).payer.deltaLamports, null);
 });
