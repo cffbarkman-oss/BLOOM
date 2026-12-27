@@ -308,6 +308,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/check-protected.mjs](../../scripts/check-protected.mjs)
 - [scripts/check-protected.synthetic.test.mjs](../../scripts/check-protected.synthetic.test.mjs)
 - [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs)
+- [scripts/check-recorded-fixtures.synthetic.test.mjs](../../scripts/check-recorded-fixtures.synthetic.test.mjs)
 - [scripts/ci-gate-summary.synthetic.test.mjs](../../scripts/ci-gate-summary.synthetic.test.mjs)
 - [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs)
 - [scripts/ci-optional.synthetic.test.mjs](../../scripts/ci-optional.synthetic.test.mjs)
