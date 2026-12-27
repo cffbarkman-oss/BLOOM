@@ -1225,3 +1225,4 @@ test("combined tree: pinned marker lines are counted per kind and line digest", 
   assert.deepEqual(unpinnedFindings(found, new Map()), found);
   assert.equal(pinned.get("raydium-sdk\0" + "a".repeat(64)), 1, "the pinned counts are not consumed");
 });
+import "./forbidden-source-check.synthetic.test.mjs";
