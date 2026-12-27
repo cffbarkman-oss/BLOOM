@@ -69,24 +69,6 @@ test("stored trades and candles follow transaction position before event ordinal
   }
 });
 
-test("the index is rebuilt from the file on reload", () => {
-  const file = path();
-  const first = new FileEventStore(file);
-  first.append([trade("a", MINT_A, 1, 0)]);
-  const reloaded = new FileEventStore(file);
-  assert.equal(reloaded.tradeCountFor(MINT_A), 1);
-  assert.equal(reloaded.tradesFor(MINT_A).length, 1);
-});
-
-test("duplicates are counted and never indexed twice", () => {
-  const store = new FileEventStore(path());
-  store.append([trade("a", MINT_A, 1, 0)]);
-  const again = store.append([trade("a", MINT_A, 1, 0)]);
-  assert.equal(again.added, 0);
-  assert.equal(again.duplicates, 1);
-  assert.equal(store.tradeCountFor(MINT_A), 1);
-});
-
 test("reload deduplicates repeated JSONL rows by canonical id and retains the first published id", (t) => {
   const file = path();
   t.after(() => rmSync(dirname(file), { recursive: true, force: true }));

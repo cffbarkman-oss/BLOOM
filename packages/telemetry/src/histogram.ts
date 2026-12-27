@@ -14,21 +14,30 @@
  * its lowest value. That is 256 + 45 * 128 = 6,016 buckets, allocated once per histogram as one
  * Float64Array (47 KiB), whatever is recorded.
  *
- * Error bound. A percentile uses the same nearest rank as `percentile()`, then reports the highest
- * value of the bucket holding that rank, capped at the exact observed maximum. If t is what
- * `percentile()` returns for the same samples and r is what the histogram reports, then t <= r and
- * r - t < t / 128 (under 0.79%). Below 256 microseconds r equals t. The error only ever rounds up,
- * so a slow tail is never understated. The minimum and maximum are kept exactly.
+ * Error bound. A percentile takes its rank from `nearestRank()` in percentiles.ts, the exact rank
+ * `percentile()` uses, then reports the highest value of the bucket holding that rank, capped at
+ * the exact observed maximum. If t is what `percentile()` returns for the same samples and r is
+ * what the histogram reports, then t <= r and r - t < t / 128 (under 0.79%). Below 256
+ * microseconds r equals t. The error only ever rounds up, so a slow tail is never understated. The
+ * minimum and maximum are kept exactly.
  *
  * Merge. Merging adds the counts bucket by bucket and keeps the overall minimum and maximum. Counts
  * are integers and stay exact while the total stays below 2^53 samples, so merging is associative
  * and commutative: any grouping or order of the same histograms gives the same buckets, and the
  * same buckets as recording every sample into one histogram.
+ *
+ * Capacity. A histogram holds at most Number.MAX_SAFE_INTEGER samples. A `record()` or a merge that
+ * would go past that throws a RangeError before anything changes, because a float total past 2^53
+ * stops counting and would report a plausible but wrong count and rank. Every bucket count is at
+ * most the total, so the cap keeps each bucket exact too.
  */
+
+import { nearestRank } from "./percentiles.js";
 
 const SUB_BUCKET_BITS = 7;
 const SUB_BUCKETS = 2 ** SUB_BUCKET_BITS;
 const TWO_POW_32 = 2 ** 32;
+const FULL = "latency histogram cannot hold more than Number.MAX_SAFE_INTEGER samples";
 
 /** Buckets per histogram: 256 exact values, then 128 for each power of two from 2^8 to 2^52. */
 export const LATENCY_HISTOGRAM_BUCKETS = 6_016;
@@ -102,15 +111,6 @@ function boundsOf(bucket: number): { lowUs: number; highUs: number } {
   return { lowUs: mantissa * 2 ** shift, highUs: (mantissa + 1) * 2 ** shift - 1 };
 }
 
-/** Same rank rule as `percentile()` in percentiles.ts. */
-function rankOf(p: number, total: number): number {
-  if (total === 0) throw new Error("cannot take a percentile of no values");
-  if (!Number.isFinite(p) || p <= 0 || p > 100) {
-    throw new Error("percentile must be finite and within 0..100");
-  }
-  return Math.min(total, Math.max(1, Math.ceil((p / 100) * total)));
-}
-
 function valueAtRank(tally: Tally, rank: number): number {
   let seen = 0;
   for (let bucket = 0; bucket < LATENCY_HISTOGRAM_BUCKETS; bucket += 1) {
@@ -142,6 +142,7 @@ function recorder(): Recorder {
       if (!Number.isSafeInteger(us) || us < 0) {
         throw new Error("latency must be a nonnegative safe integer of microseconds");
       }
+      if (tally.total >= Number.MAX_SAFE_INTEGER) throw new RangeError(FULL);
       // -0 passes the check above; count it as 0 so the minimum is never -0.
       const value = us === 0 ? 0 : us;
       const bucket = bucketOf(value);
@@ -151,16 +152,16 @@ function recorder(): Recorder {
       if (value > tally.max) tally.max = value;
     },
     percentile(p) {
-      return valueAtRank(tally, rankOf(p, tally.total));
+      return valueAtRank(tally, nearestRank(p, tally.total));
     },
     summary() {
       if (tally.total === 0) throw new Error("cannot summarize no values");
       return {
         count: tally.total,
         minUs: tally.min,
-        p50Us: valueAtRank(tally, rankOf(50, tally.total)),
-        p95Us: valueAtRank(tally, rankOf(95, tally.total)),
-        p99Us: valueAtRank(tally, rankOf(99, tally.total)),
+        p50Us: valueAtRank(tally, nearestRank(50, tally.total)),
+        p95Us: valueAtRank(tally, nearestRank(95, tally.total)),
+        p99Us: valueAtRank(tally, nearestRank(99, tally.total)),
         maxUs: tally.max,
       };
     },
@@ -189,12 +190,21 @@ function tallyOf(part: LatencyHistogram): Tally {
 /**
  * A new histogram holding every sample of every part. The parts are not changed. Associative and
  * commutative; merging no parts gives an empty histogram.
+ *
+ * `parts` must be a real, dense array: anything else is a TypeError, and a hole is a RangeError
+ * naming its index, rather than being skipped or read as a bad part. A merged total past
+ * Number.MAX_SAFE_INTEGER is a RangeError, checked before that part's counts are added.
  */
 export function mergeLatencyHistograms(parts: readonly LatencyHistogram[]): LatencyHistogram {
+  if (!Array.isArray(parts)) throw new TypeError("can only merge an array of histograms");
   const merged = recorder();
   const into = merged[contents];
-  for (const part of parts) {
-    const from = tallyOf(part);
+  const length = parts.length;
+  for (let i = 0; i < length; i += 1) {
+    if (!(i in parts)) throw new RangeError(`cannot merge a sparse array: parts[${i}] is a hole`);
+    const from = tallyOf(parts[i]!);
+    // Both totals are safe integers with into.total <= MAX, so this subtraction is exact.
+    if (from.total > Number.MAX_SAFE_INTEGER - into.total) throw new RangeError(FULL);
     for (let bucket = 0; bucket < LATENCY_HISTOGRAM_BUCKETS; bucket += 1) {
       into.counts[bucket] = into.counts[bucket]! + from.counts[bucket]!;
     }

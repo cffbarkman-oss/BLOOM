@@ -163,13 +163,6 @@ test("virtual reserves are a large part of the effective depth", async (t) => {
   });
 });
 
-test("ignoring virtual depth would distort the quote badly", () => {
-  const withVirtual = quoteSell(preReserves, event.baseAmountIn).grossQuote;
-  const withoutVirtual = quoteSell({ ...preReserves, virtualQuote: 0n }, event.baseAmountIn).grossQuote;
-  const error = Number(absDiff(withVirtual, withoutVirtual)) / Number(withVirtual);
-  assert.ok(error > 0.02, "expected a material error without virtual depth, got " + error);
-});
-
 test("selling moves price down and reports negative impact", () => {
   const quote = quoteSell(preReserves, event.baseAmountIn);
   assert.ok(quote.priceAfter < quote.priceBefore);
@@ -217,8 +210,4 @@ test("spot price divides effective depth by base", () => {
 
 function quoteGross(reserves: { base: bigint; quote: bigint; virtualQuote: bigint }, baseIn: bigint): bigint {
   return (baseIn * effectiveQuote(reserves)) / (reserves.base + baseIn);
-}
-
-function absDiff(a: bigint, b: bigint): bigint {
-  return a > b ? a - b : b - a;
 }

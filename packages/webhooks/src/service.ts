@@ -211,8 +211,19 @@ export class WebhookService {
       observedAt: current.observedAt, recipientIds: [current.ownerId], marketAlert: true }, now);
   }
   /** Trusted host only. Copy a minimal closed payload; never carry an arbitrary
-   * source object or a recipient list in the wire body. Fan-out is admitted
-   * atomically with respect to capacity and conflicting occurrence identities. */
+   * source object or a recipient list in the wire body.
+   *
+   * Fan-out is atomic per owner, not across owners. Every owner with a subscription has an equal share of
+   * `maxDeliveries` (rounded down, at least one). An owner's new rows are queued only if they all fit its share
+   * together with its pending ones, so one failing endpoint cannot use up the queue of the other owners.
+   * - An owner without room gets this occurrence as finished rows: `logs()` shows a dead-letter with attempt 0.
+   *   While retained, such a row deduplicates a repeated `enqueue` like any finished one, so it is not queued again.
+   * - The whole call throws and queues or records nothing if no owner has room, if the admitted rows exceed
+   *   `maxDeliveries`, or if an occurrence identity conflicts with a retained one.
+   * - Rows queued before other owners subscribed stay queued until they finish, even above the new share.
+   * - An owner with more matching subscriptions than its share never has room, even with nothing pending.
+   *
+   * Returns the number of rows queued for sending. Dead-lettered rows are not in it. */
   enqueue(event: WebhookEvent, now: number): number {
     requireReconCompliance("publication");
     need(!this.#checkingPermission);
@@ -244,9 +255,25 @@ export class WebhookService {
       if (!allowed) continue;
       pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now });
     }
-    need(pending.length + this.#pendingCount() <= this.#maxDeliveries);
-    for (const delivery of pending) this.#deliveries.set(delivery.id, delivery);
-    return pending.length;
+    // Per owner: rows already pending plus the new ones. No prototype, because "constructor" is a valid owner ID.
+    const load: Record<string, number> = Object.create(null);
+    const ownerOf = (delivery: DeliveryRow): string => delivery.event.recipientIds[0]!;
+    let owners = 0;
+    for (const { ownerId } of this.#subscriptions.values()) if (load[ownerId] === undefined) { load[ownerId] = 0; owners++; }
+    for (const delivery of this.#deliveries.values()) if (delivery.due !== null) load[ownerOf(delivery)]++;
+    for (const delivery of pending) load[ownerOf(delivery)]++;
+    const share = Math.max(1, Math.floor(this.#maxDeliveries / owners));
+    const hasRoom = (delivery: DeliveryRow): boolean => load[ownerOf(delivery)] <= share;
+    const admitted = pending.filter(hasRoom).length;
+    // Both refusals come before the first change below.
+    need(pending.length === 0 || admitted > 0);
+    need(admitted + this.#pendingCount() <= this.#maxDeliveries);
+    for (const delivery of pending) {
+      this.#deliveries.set(delivery.id, delivery);
+      // Through #finish, so that these rows keep the FINISHED_PER_SUBSCRIPTION limit too.
+      if (!hasRoom(delivery)) this.#finish(delivery, now, "dead-letter");
+    }
+    return admitted;
   }
   #delay(attempt: number): number {
     const cap = Math.min(this.#maxDelay, this.#baseDelay * 2 ** (attempt - 1));

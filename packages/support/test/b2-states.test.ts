@@ -15,7 +15,7 @@ process.env.BARK_FRONTIER_PROFILE = "test";
 interface Terms { payer: string; destination: string; startSlot: number; remainingQuantity: bigint }
 interface Reconciler {
   register(input: { requestId: string; lastValidBlockHeight: bigint; recoveryTerms?: Terms; now?: number }): B2OrderSource;
-  markHandedToWallet(requestId: string, now?: number): B2OrderSource;
+  markHandedToWallet(requestId: string, now?: number, message?: Uint8Array): B2OrderSource;
   markSigned(requestId: string, signature: string, now?: number): B2OrderSource;
   markSubmitted(requestId: string, now?: number): B2OrderSource;
   applyChainStatus(requestId: string, status: { slot: number; err: unknown; confirmationStatus: string } | null,
@@ -460,4 +460,59 @@ test("malformed orders, receipts and readings are refused, never read as outside
       proofs: { history: { ...history, signature: null, status: {} } } })],
   ];
   for (const [label, call] of bad) assert.throws(call, /B2 view refused: /, label);
+});
+
+test("an unanswered wallet hand-off with a message digest reaches step 4 and 5 via exec-06", () => {
+  const reconciler = new execution.OrderReconciler();
+  const message = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  reconciler.register({ requestId: "req-u1", lastValidBlockHeight: EXPIRY, recoveryTerms: TERMS, now: 1 });
+  reconciler.markHandedToWallet("req-u1", 2, message);
+  assert.deepEqual(b2View({ order: reconciler.get("req-u1")! }), { flow: "outside", reason: "wallet attempt still in progress" });
+  reconciler.expireStale(EXPIRY + 1n, 3);
+  const silent = reconciler.get("req-u1")!;
+  assert.equal(silent.signature, null);
+  assert.ok(silent.handoff?.messageSha256);
+
+  const height = { state: "observed" as const, commitment: "finalized" as const, slot: 10, blockHeight: EXPIRY + 1n };
+  const msgHistory = {
+    state: "observed" as const,
+    commitment: "finalized" as const,
+    slot: 10,
+    messageSha256: silent.handoff.messageSha256,
+    historyFromSlot: TERMS.startSlot,
+    payer: TERMS.payer,
+    matchingMessage: false,
+  };
+  const step4 = inFlow(b2View({ order: silent, proofs: { height, history: msgHistory } }));
+  assert.equal(step4.step, 4);
+  assert.equal(step4.notice, null);
+  assert.equal(step4.newOrder, "fresh-consent-required");
+
+  assert.equal(b2View({ order: silent, proofs: { height, history: { ...msgHistory, matchingMessage: true } } }).flow, "left");
+  assert.throws(() => b2View({ order: silent, proofs: { height, history: { ...msgHistory, messageSha256: "0".repeat(64) } } }),
+    /B2 view refused: history reading names another message/);
+
+  const released = reconciler.reconcileAbsence("req-u1", {
+    synthetic: true,
+    profile: "test",
+    messageSha256: silent.handoff.messageSha256,
+    commitment: "finalized",
+    blockHeight: EXPIRY + 1n,
+    slot: 10,
+    historyFromSlot: TERMS.startSlot,
+    payer: TERMS.payer,
+    matchingMessage: false,
+  }, 4);
+  assert.equal(released.signature, null);
+  assert.equal(released.state, "reconciled-absent");
+  const releasedView = inFlow(b2View({ order: released }));
+  assert.equal(releasedView.step, 4);
+  assert.equal(releasedView.proofA.state, "observed");
+  assert.equal(releasedView.proofB.state, "observed");
+
+  const review = reconciler.requestFreshConsent("req-u1", 9n, 60_000, 10);
+  const consented = reconciler.confirmFreshConsent("req-u1", review.consentId, 11);
+  const step5 = inFlow(b2View({ order: consented }));
+  assert.equal(step5.step, 5);
+  assert.deepEqual(step5.freshConsent, { consentId: review.consentId, expiresAt: 60_000 });
 });

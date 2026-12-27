@@ -64,6 +64,8 @@ export interface B2OrderSource extends OrderSource {
   readonly consentReceipt?: { readonly consentId: string; readonly currentCost: string; readonly expiresAt: number };
   /** Present once a chain status contradicted the absence release (an incident). */
   readonly contradiction?: unknown;
+  /** SHA-256 of the message bytes handed to a wallet that never answered (exec-06). */
+  readonly handoff?: { readonly messageSha256: string };
 }
 
 /** Proof A as read: the block height of one bank, at the commitment it was read at. */
@@ -86,6 +88,15 @@ export type HistoryReading =
       readonly destination: string;
       readonly matchingDebit: boolean;
       readonly matchingCredit: boolean;
+    }
+  | {
+      readonly state: "observed";
+      readonly commitment: Commitment;
+      readonly slot: number;
+      readonly messageSha256: string;
+      readonly historyFromSlot: number;
+      readonly payer: string;
+      readonly matchingMessage: boolean;
     };
 
 /** One proof as support sees it. Only `observed` proves; `reason` says what is missing. */
@@ -122,6 +133,7 @@ const ORDER_STATES: readonly string[] = ["quoted", "signed", "submitted", HELD, 
 const CHAIN_STATUS_STATES: readonly string[] = ["pending", "landed", "failed"];
 const COMMITMENTS: readonly string[] = ["processed", "confirmed", "finalized"];
 const EVIDENCE: readonly string[] = ["unknown", "unavailable", "observed"];
+const SHA256_HEX = /^[0-9a-f]{64}$/u;
 
 function refuse(reason: string): never {
   throw new Error("B2 view refused: " + reason);
@@ -156,11 +168,35 @@ function readHeight(reading: HeightReading | undefined): HeightReading | undefin
   return { state: "observed", commitment, slot, blockHeight };
 }
 
+function readHandoff(order: B2OrderSource, hasHandoffStep: boolean): string | undefined {
+  const handoff = order.handoff;
+  if (handoff === undefined) return undefined;
+  if (!handoff || typeof handoff !== "object" || typeof handoff.messageSha256 !== "string" ||
+      !SHA256_HEX.test(handoff.messageSha256) || !hasHandoffStep) refuse("handoff record");
+  return handoff.messageSha256;
+}
+
 function readHistory(reading: HistoryReading | undefined, order: B2OrderSource,
-  terms: ReturnType<typeof readTerms>): HistoryReading | undefined {
+  terms: ReturnType<typeof readTerms>, handoffDigest: string | undefined): HistoryReading | undefined {
   if (reading === undefined) return undefined;
   if (!reading || typeof reading !== "object" || !EVIDENCE.includes(reading.state)) refuse("history reading");
   if (reading.state !== "observed") return { state: reading.state };
+  if ("messageSha256" in reading) {
+    const raw = reading as Record<string, unknown>;
+    const { commitment, slot, messageSha256, historyFromSlot, payer, matchingMessage } = reading;
+    if (!COMMITMENTS.includes(commitment) || !validSlot(slot) || !validSlot(historyFromSlot) ||
+        typeof messageSha256 !== "string" || !SHA256_HEX.test(messageSha256) ||
+        typeof matchingMessage !== "boolean") refuse("history reading");
+    if (raw.signature !== undefined || raw.status !== undefined ||
+        raw.matchingDebit !== undefined || raw.matchingCredit !== undefined) {
+      refuse("unsigned history reading must not mix signature or transfer fields");
+    }
+    if (order.signature !== null || handoffDigest === undefined) refuse("message history reading on an order without an unsigned hand-off");
+    if (messageSha256 !== handoffDigest) refuse("history reading names another message");
+    if (terms === undefined) refuse("a history reading needs the order's recovery terms");
+    if (payer !== terms.payer) refuse("history reading names another payer");
+    return { state: "observed", commitment, slot, messageSha256, historyFromSlot, payer, matchingMessage };
+  }
   const { commitment, slot, signature, status, historyFromSlot, payer, destination, matchingDebit, matchingCredit } = reading;
   if (!COMMITMENTS.includes(commitment) || !validSlot(slot) || !validSlot(historyFromSlot) || status === undefined ||
       typeof matchingDebit !== "boolean" || typeof matchingCredit !== "boolean") refuse("history reading");
@@ -173,11 +209,12 @@ function readHistory(reading: HistoryReading | undefined, order: B2OrderSource,
     matchingDebit, matchingCredit };
 }
 
-/** The receipt `reconcileAbsence` wrote, checked against the order the way the order store's loader checks it. */
-function readRelease(order: B2OrderSource, terms: ReturnType<typeof readTerms>, held: boolean): void {
+function readRelease(order: B2OrderSource, terms: ReturnType<typeof readTerms>, held: boolean, handoffDigest: string | undefined): void {
   const receipt = order.absence;
   if (!receipt || typeof receipt !== "object") refuse("a released order needs its absence receipt");
-  if (terms === undefined || order.signature === null || !held) refuse("absence receipt on an order that was never held");
+  if (terms === undefined || (order.signature === null && handoffDigest === undefined) || !held) {
+    refuse("absence receipt on an order that was never held");
+  }
   const { slot, blockHeight, historyFromSlot } = receipt;
   if (!validSlot(slot) || slot < Math.max(terms.startSlot, order.slot ?? 0) || !validSlot(historyFromSlot) ||
       historyFromSlot > terms.startSlot || typeof blockHeight !== "string" || !/^\d+$/.test(blockHeight) ||
@@ -209,16 +246,19 @@ function proofA(order: B2OrderSource, terms: ReturnType<typeof readTerms>, readi
   return { state: "observed", reason: "finalized height past lastValidBlockHeight" };
 }
 
-function proofB(order: B2OrderSource, terms: ReturnType<typeof readTerms>, a: ProofView, aSlot: number,
-  reading: HistoryReading | undefined): ProofView {
+function proofB(order: B2OrderSource, terms: ReturnType<typeof readTerms>, handoffDigest: string | undefined,
+  a: ProofView, aSlot: number, reading: HistoryReading | undefined): ProofView {
   if (reading === undefined) return { state: "unknown", reason: "not read yet" };
   if (reading.state !== "observed") return { state: reading.state, reason: "history reading " + reading.state };
   if (a.state !== "observed") return { state: "unknown", reason: "waits for proof A: the window's end is not proven" };
   if (reading.commitment !== "finalized") {
     return { state: "unknown", reason: "history read at " + reading.commitment + "; only finalized history counts" };
   }
-  // The order side releases only a held order that has a signature (reconcileAbsence).
-  if (order.signature === null) return { state: "unknown", reason: "the order has no signature to look up" };
+  // The order side releases a held order either by signature or, for an unanswered wallet hand-off (exec-06),
+  // by the recorded hand-off message digest (matchingMessage: false).
+  if (order.signature === null && (handoffDigest === undefined || !("messageSha256" in reading))) {
+    return { state: "unknown", reason: "the order has no signature to look up" };
+  }
   if (order.state !== HELD) return { state: "unknown", reason: "the order is not held for reconciliation" };
   if (terms === undefined || reading.historyFromSlot > terms.startSlot) {
     return { state: "unknown", reason: "history starts after the order's start slot" };
@@ -260,9 +300,10 @@ export function b2View(input: {
   });
   if (history[history.length - 1].state !== state) refuse("order history does not end in the order state");
   const terms = readTerms(order);
+  const handoffDigest = readHandoff(order, handoff >= 0);
   const consent = readConsent(order);
   const height = readHeight(proofs.height);
-  const search = readHistory(proofs.history, order, terms);
+  const search = readHistory(proofs.history, order, terms, handoffDigest);
   if (consent !== undefined && order.absence === undefined) refuse("consent receipt on an order that was never released");
   // A hand-off with no send recorded after it: the wallet may have signed and sent it itself.
   const unsent = handoff > submitted;
@@ -286,7 +327,10 @@ export function b2View(input: {
   if (state === "submitted" || ((state === "expired" || state === "rejected") && !unsent)) {
     return { flow: "outside", reason: "order " + state + " is not in the B2 flow" };
   }
-  if (search?.state === "observed" && (search.status !== null || search.matchingDebit || search.matchingCredit)) {
+  const matched = search?.state === "observed" && ("messageSha256" in search
+    ? search.matchingMessage
+    : (search.status !== null || search.matchingDebit || search.matchingCredit));
+  if (matched) {
     return { flow: "left", reason: "proof B found a matching transaction: reconcile it as landed or as failed" };
   }
 
@@ -294,12 +338,12 @@ export function b2View(input: {
   let a: ProofView;
   let b: ProofView;
   if (released) {
-    readRelease(order, terms, held);
+    readRelease(order, terms, held, handoffDigest);
     a = { state: "observed", reason: "in the order's absence receipt" };
     b = { state: "observed", reason: "in the order's absence receipt" };
   } else {
     a = proofA(order, terms, height);
-    b = proofB(order, terms, a, height?.state === "observed" ? height.slot : 0, search);
+    b = proofB(order, terms, handoffDigest, a, height?.state === "observed" ? height.slot : 0, search);
   }
   let step: B2Step;
   if (released && consent !== undefined) step = 5;

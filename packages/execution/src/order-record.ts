@@ -24,13 +24,24 @@
  * One exception, and only for the held state: an order handed to a wallet that never answered
  * (owner pick B2, 8 Dec 2026). The wallet may have signed, so such an order is held, not closed,
  * and Bark has no signature for it yet. Its history shows the hand-off (a quoted step with the
- * hand-off note) directly before the hold, and nothing follows the hold.
+ * hand-off note) directly before the hold. Only the hold follows the hold, or, as the last step,
+ * the absence release of owner pick B2: a rejected step on a record with an absence receipt.
+ * An order handed to a wallet is never expired, because the wallet may have signed it. A stored
+ * history with an expired step after the hand-off is a defect, never a terminal order.
+ *
+ * **handoff** keeps the SHA-256 of the message bytes that were handed to the wallet, in lowercase hex,
+ * if the hand-off recorded them. With no signature, the absence proofs look for that exact message.
+ * A record with it must show the hand-off in its history.
  */
 
 import type { OrderRecord } from "./order-state.js";
 
-/** The note of the quoted step that records a hand-off to a wallet (OrderReconciler.markHandedToWallet). */
+/** The note of the quoted step that records a hand-off to a wallet (OrderReconciler.markHandedToWallet).
+ * Stored vocabulary: saved rows carry this exact text and isHandoff matches it, so it must never change. */
 export const WALLET_HANDOFF_NOTE = "handed to a wallet; awaiting its answer";
+
+/** A SHA-256 digest as lowercase hex, the form markHandedToWallet records. */
+const SHA256_HEX = /^[0-9a-f]{64}$/u;
 
 function isHandoff(step: OrderRecord["history"][number] | undefined): boolean {
   return step?.state === "quoted" && step.note === WALLET_HANDOFF_NOTE;
@@ -43,16 +54,21 @@ export function handedToWallet(record: OrderRecord): boolean {
 
 /**
  * True when a record with no signature may hold the states in its history: quoted, expired and
- * rejected; and the hold, only directly after a hand-off to a wallet and with nothing after it.
+ * rejected; and the hold, only directly after a hand-off to a wallet. After the hold comes only the
+ * hold, or as the last step the absence release, which needs an absence receipt. An expired step
+ * never follows a hand-off, since the wallet may have signed it (#161 review).
  */
 function unsignedHistory(record: OrderRecord): boolean {
   return record.history.every((h, index) => {
-    const previous = record.history[index - 1];
-    if (h.state !== "unknown-pending-reconciliation") {
-      return (h.state === "quoted" || h.state === "expired" || h.state === "rejected") &&
-        previous?.state !== "unknown-pending-reconciliation";
+    const before = record.history.slice(0, index);
+    if (h.state === "unknown-pending-reconciliation") {
+      return before.at(-1)?.state === "unknown-pending-reconciliation" || isHandoff(before.at(-1));
     }
-    return previous?.state === "unknown-pending-reconciliation" || isHandoff(previous);
+    if (before.some(step => step.state === "unknown-pending-reconciliation")) {
+      return h.state === "rejected" && index === record.history.length - 1 && record.absence !== undefined;
+    }
+    if (h.state === "expired") return !before.some(isHandoff);
+    return h.state === "quoted" || h.state === "rejected";
   });
 }
 
@@ -73,6 +89,9 @@ export function orderRecordDefect(record: OrderRecord): string | null {
       !record.history.every(h => h && Number.isSafeInteger(h.at) &&
         (h.note === undefined || typeof h.note === "string")) ||
       record.history.at(-1)?.state !== record.state) return "history";
+  const handoff = record.handoff;
+  if (handoff !== undefined && (!handoff || typeof handoff.messageSha256 !== "string" ||
+      !SHA256_HEX.test(handoff.messageSha256) || !handedToWallet(record))) return "handoff";
   // Named by the states that need no signature, so a state this rule does not know needs one.
   if (record.signature === null && !unsignedHistory(record)) return "signature";
   return null;
