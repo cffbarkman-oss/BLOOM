@@ -71,8 +71,11 @@ function main() {
     const distinct = new Set();
     let disagree = 0;
     for (const row of records) {
-      if (typeof row.id !== "string" || distinct.has(row.id) || row.synthetic !== true ||
-          !["agree", "disagree"].includes(row.verdict)) throw new Error(area + " invalid or duplicate report row");
+      // Match the vector ID contract in oracle-diff.mjs even for agreeing rows.
+      if (typeof row?.id !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(row.id) ||
+          distinct.has(row.id) || row.synthetic !== true || !["agree", "disagree"].includes(row.verdict)) {
+        throw new Error(area + " invalid or duplicate report row");
+      }
       distinct.add(row.id);
       if (row.verdict !== "disagree") continue;
       disagree++;

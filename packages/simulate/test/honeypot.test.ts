@@ -5,6 +5,7 @@ import {
   classifySimulation,
   honeypotFactor,
   simulationCapacity,
+  type SellSimulationContext,
   type SimulationResponse,
   type VerdictDetail,
 } from "../src/honeypot.js";
@@ -227,4 +228,88 @@ test("AUD-044 attributes a direct token failure only at the verified instruction
   const recorded = classifySimulation(rpcReply({ InstructionError: [0, { Custom: 6001 }] }, [...logs], 1_203).result, context);
   assert.equal(recorded.honeypot, true);
   assert.equal(recorded.verdict, "reverts");
+});
+
+test("a probe wallet short of tokens is unknown, not a honeypot", async (t) => {
+  // SPL Token and Token-2022 both number InsufficientFunds as custom error 1.
+  // Only the error and the runtime's own log lines decide. Program log text never does.
+  const SHORT = "probe wallet short of tokens";
+  const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+  const BUDGET = "ComputeBudget111111111111111111111111111111";
+  const VENUE = "SynthVenueProgram111111111111111111111111111";
+  const HOOK = "SynthHookProgram1111111111111111111111111111";
+  const invoke = (program: string, depth = 1) => "Program " + program + " invoke [" + depth + "]";
+  const failed = (program: string, code: number) => "Program " + program + " failed: custom program error: 0x" + code.toString(16);
+  const sell = (tokenProgram: string, ...instructionPrograms: string[]): SellSimulationContext => ({ tokenProgram, instructionPrograms });
+  const atIndexTwo = (code: number) => ({ InstructionError: [2, { Custom: code }] });
+  // Two compute-budget instructions run first. Then the sell's own transfer fails with `code`.
+  const direct = (program: string, code: number, note: string | null = "Program log: Error: insufficient funds") => rpcReply(atIndexTwo(code),
+    [...ran(BUDGET), ...ran(BUDGET), invoke(program), "Program log: Instruction: Transfer", ...(note === null ? [] : [note]),
+      "Program " + program + " consumed 2100 of 199700 compute units", failed(program, code)], 2_400).result;
+  const short = (reply: SimulationResponse, context: SellSimulationContext) => {
+    const detail = classifySimulation(reply, context);
+    assert.deepEqual(detail, { verdict: "unknown", sellable: false, honeypot: null, reasons: [SHORT] });
+    assert.deepEqual(honeypotFactor(detail), { id: "honeypot", severity: null, sentence: "the sell path could not be simulated: " + SHORT });
+  };
+  const unattributed = (detail: VerdictDetail, label: string) => {
+    assert.deepEqual([detail.verdict, detail.honeypot, detail.sellable], ["reverts", "unattributed", false], label);
+    assert.deepEqual(honeypotFactor(detail), UNATTRIBUTED, label);
+  };
+
+  await t.test("the probe's own direct transfer ran short: unknown with no rating", () => {
+    for (const program of [TOKEN, TOKEN_2022]) {
+      short(direct(program, 1), sell(program, BUDGET, BUDGET, program));
+      // The answer holds without the program's own "insufficient funds" line.
+      short(direct(program, 1, null), sell(program, BUDGET, BUDGET, program));
+      short({ value: { err: { InstructionError: [0, { Custom: 1 }] }, logs: [invoke(program), failed(program, 1)] } }, sell(program, program));
+    }
+  });
+
+  await t.test("every other code at that verified site stays an attributed revert", () => {
+    const codes = [...Array.from({ length: 65 }, (_, code) => code), 6000, 6001, 0xffff_ffff];
+    for (const program of [TOKEN, TOKEN_2022]) {
+      for (const code of codes.filter(code => code !== 1)) {
+        // The "insufficient funds" program line cannot turn another code into unknown.
+        const detail = classifySimulation(direct(program, code), sell(program, BUDGET, BUDGET, program));
+        const reason = "token program rejected the transfer with custom code " + code;
+        assert.deepEqual(detail, { verdict: "reverts", sellable: false, honeypot: true, reasons: [reason] }, program + " " + code);
+        assert.deepEqual(honeypotFactor(detail), { id: "honeypot", severity: "high", sentence: "a sell of this size reverted in simulation" });
+      }
+    }
+  });
+
+  await t.test("code 1 raised elsewhere stays an unattributed high revert (N9)", () => {
+    const shortLogs = direct(TOKEN, 1).value.logs;
+    // Without a context nothing shows that the token program failed.
+    const unscoped = classifySimulation(direct(TOKEN, 1));
+    unattributed(unscoped, "no context");
+    assert.deepEqual(unscoped.reasons, ["sell simulation reverted for an unattributed reason with custom code 1"]);
+    // In a venue sell, the short account may be the pool's.
+    unattributed(classifySimulation(rpcReply(atIndexTwo(1), [...ran(BUDGET), ...ran(BUDGET), invoke(VENUE), invoke(TOKEN, 2),
+      failed(TOKEN, 1), failed(VENUE, 1)]).result, sell(TOKEN, BUDGET, BUDGET, VENUE)), "nested in a venue sell");
+    // A transfer hook that fails with code 1 cannot pass for a short probe.
+    unattributed(classifySimulation(rpcReply(atIndexTwo(1), [...ran(BUDGET), ...ran(BUDGET), invoke(TOKEN_2022), invoke(HOOK, 2),
+      failed(HOOK, 1), failed(TOKEN_2022, 1)]).result, sell(TOKEN_2022, BUDGET, BUDGET, TOKEN_2022)), "raised by a transfer hook");
+    // A venue may choose code 1 for its own refusal.
+    unattributed(classifySimulation(rpcReply(atIndexTwo(1), [...ran(BUDGET), ...ran(BUDGET), invoke(VENUE), failed(VENUE, 1)]).result,
+      sell(TOKEN, BUDGET, BUDGET, VENUE)), "a venue's own code 1");
+    unattributed(classifySimulation({ value: { err: { InstructionError: [0, { Custom: 1 }] }, logs: [invoke(HOOK), failed(HOOK, 1)] } }, sell(HOOK, HOOK)),
+      "a hook named as the mint owner");
+    // The error code must match the runtime's failure line.
+    unattributed(classifySimulation({ value: { err: atIndexTwo(1), logs: direct(TOKEN, 17).value.logs } }, sell(TOKEN, BUDGET, BUDGET, TOKEN)),
+      "the failure line shows 0x11");
+    const mislabelled = classifySimulation({ value: { err: atIndexTwo(17), logs: shortLogs } }, sell(TOKEN, BUDGET, BUDGET, TOKEN));
+    unattributed(mislabelled, "the failure line shows 0x1");
+    assert.deepEqual(mislabelled.reasons, ["sell simulation reverted for an unattributed reason with custom code 17"]);
+    // The failing transfer must be the last top-level program to run, at its index.
+    unattributed(classifySimulation({ value: { err: atIndexTwo(1), logs: [...shortLogs, invoke(TOKEN), failed(TOKEN, 1)] } },
+      sell(TOKEN, BUDGET, BUDGET, TOKEN, TOKEN)), "a later top-level program");
+    unattributed(classifySimulation({ value: { err: { InstructionError: [1, { Custom: 1 }] }, logs: shortLogs } }, sell(TOKEN, BUDGET, BUDGET, TOKEN)),
+      "another index");
+    unattributed(classifySimulation({ value: { err: atIndexTwo(1), logs: [...ran(SYSTEM), ...ran(BUDGET), ...shortLogs.slice(4)] } },
+      sell(TOKEN, BUDGET, BUDGET, TOKEN)), "other programs ran first");
+    for (const logs of [undefined, null, [], shortLogs.join("\n")]) {
+      unattributed(classifySimulation({ value: { err: atIndexTwo(1), logs: logs as string[] } }, sell(TOKEN, BUDGET, BUDGET, TOKEN)), "logs " + JSON.stringify(logs));
+    }
+  });
 });

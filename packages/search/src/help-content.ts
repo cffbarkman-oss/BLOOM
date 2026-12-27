@@ -20,9 +20,29 @@ export interface HelpContentSearchResult {
  * before supplying any rows. Drafts, withdrawn revisions, deleted content and
  * other locales do not contribute to a term, count, ranking or suggestion.
  * The request-scoped index has no persistent state, so no stale visibility
- * cache or asynchronous publication/update race is possible. */
+ * cache or asynchronous publication/update race is possible.
+ *
+ * Arguments are checked before the store is read, so a caller bug cannot
+ * reach publication state or the index. A non-object store, or one without a
+ * callable `list`, is a TypeError, as is a non-string locale or query. An
+ * empty or whitespace-padded locale is a RangeError. The store still owns the
+ * canonical BCP 47 check (`HelpContentError` "bad_request"). Query length,
+ * well-formedness and terms stay the index contract. An empty,
+ * whitespace-only or term-less punctuation query is refused with a
+ * RangeError, never answered as an empty match, and the route answers 400.
+ * The result is a frozen five-field envelope, and its two arrays are frozen too. */
 export function searchHelpContent(store: HelpContentStore, locale: string, q: string): HelpContentSearchResult {
-  const rows = store.list({ id: "help-search", role: "reader" }, locale);
+  // Read `list` once: a getter cannot hand the check and the call different values.
+  const list: unknown = store !== null && typeof store === "object" ? (store as { readonly list?: unknown }).list : undefined;
+  if (typeof list !== "function") throw new TypeError("help content search: store must be an object with a list method");
+  if (typeof locale !== "string") throw new TypeError("help content search: locale must be a string");
+  if (locale.length === 0 || locale.trim() !== locale) {
+    throw new RangeError("help content search: locale must be non-empty and trimmed");
+  }
+  if (typeof q !== "string") throw new TypeError("help content search: query must be a string");
+  const listed: unknown = Reflect.apply(list, store, [{ id: "help-search", role: "reader" }, locale]);
+  if (!Array.isArray(listed)) throw new TypeError("help content search: store list must return an array");
+  const rows = listed as readonly HelpContentRevision[];
   const bySlug = new Map(rows.map(row => [row.slug, row]));
   const index = new SearchIndex();
   for (const row of rows) {
@@ -36,9 +56,10 @@ export function searchHelpContent(store: HelpContentStore, locale: string, q: st
     viewerId: null,
     canView: doc => doc.kind === "post" && bySlug.has(doc.id),
   });
-  return {
+  const page: HelpContentSearchResult = {
     synthetic: true, rankingVersion: result.rankingVersion,
-    items: result.items.map(hit => bySlug.get(hit.subjectId)!),
-    total: result.total, suggestions: result.suggestions,
+    items: Object.freeze(result.items.map(hit => bySlug.get(hit.subjectId)!)),
+    total: result.total, suggestions: Object.freeze([...result.suggestions]),
   };
+  return Object.freeze(page);
 }

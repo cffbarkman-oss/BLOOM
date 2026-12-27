@@ -29,8 +29,14 @@ const BPS = 10_000;
 /** Every schedule mode, keyed so the compiler refuses a missing or an extra one. */
 const MODES: Record<FeeScheduleMode, true> = { fixed: true, linear: true, exponential: true };
 
-function assertSchedule(schedule: FeeSchedule): void {
-  const { mode, periods, cliffBps, floorBps } = schedule;
+/**
+ * Refuses an invalid schedule and returns a plain copy of the fields it checked.
+ *
+ * Each field is read once and callers compute from the copy. The values previewed are therefore
+ * the values that passed. A missing schedule has no mode, so it is refused as an unknown mode.
+ */
+function assertSchedule(schedule: FeeSchedule): FeeSchedule {
+  const { mode, periods, cliffBps, floorBps } = (schedule ?? {}) as FeeSchedule;
   if (typeof mode !== "string" || !Object.hasOwn(MODES, mode)) {
     throw new RangeError("unknown schedule mode: it must be fixed, linear or exponential");
   }
@@ -39,6 +45,7 @@ function assertSchedule(schedule: FeeSchedule): void {
   }
   if (!Number.isInteger(cliffBps) || cliffBps > BPS || !Number.isInteger(floorBps) || floorBps < 0
     || floorBps > cliffBps || (mode === "exponential" && floorBps === 0)) throw new RangeError("invalid schedule rates");
+  return { mode, cliffBps, floorBps, periods };
 }
 
 /** Clamps a period into the schedule's valid range. */
@@ -55,9 +62,7 @@ function clampPeriod(period: number, periods: number): number {
  * A fixed schedule ignores the period entirely.
  */
 export function feeAtPeriod(schedule: FeeSchedule, period: number): number {
-  const { mode, cliffBps, floorBps, periods } = schedule;
-
-  assertSchedule(schedule);
+  const { mode, cliffBps, floorBps, periods } = assertSchedule(schedule);
   if (mode === "fixed" || periods === 0) {
     return cliffBps;
   }
@@ -76,25 +81,29 @@ export function feeAtPeriod(schedule: FeeSchedule, period: number): number {
   return Math.max(floorBps, Math.min(cliffBps, value));
 }
 
-/** True when the schedule never increases and ends at the floor. */
+/**
+ * True when the fee never increases and ends at the floor.
+ *
+ * A fixed schedule holds its cliff fee whatever its floor says, so it is always monotonic.
+ */
 export function isMonotonic(schedule: FeeSchedule): boolean {
-  assertSchedule(schedule);
-  if (schedule.mode === "fixed") return true;
-  let previous = feeAtPeriod(schedule, 0);
-  for (let p = 1; p <= schedule.periods; p += 1) {
-    const current = feeAtPeriod(schedule, p);
+  const checked = assertSchedule(schedule);
+  if (checked.mode === "fixed") return true;
+  let previous = feeAtPeriod(checked, 0);
+  for (let p = 1; p <= checked.periods; p += 1) {
+    const current = feeAtPeriod(checked, p);
     if (current > previous) return false;
     previous = current;
   }
-  return true;
+  return previous === checked.floorBps;
 }
 
 /** The full schedule as a table, for rendering before a creator signs. */
 export function scheduleTable(schedule: FeeSchedule): Array<{ period: number; feeBps: number }> {
-  assertSchedule(schedule);
+  const checked = assertSchedule(schedule);
   const rows: Array<{ period: number; feeBps: number }> = [];
-  for (let p = 0; p <= schedule.periods; p += 1) {
-    rows.push({ period: p, feeBps: feeAtPeriod(schedule, p) });
+  for (let p = 0; p <= checked.periods; p += 1) {
+    rows.push({ period: p, feeBps: feeAtPeriod(checked, p) });
   }
   return rows;
 }

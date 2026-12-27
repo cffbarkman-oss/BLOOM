@@ -1,0 +1,8 @@
+# Protected source changes: w25-09-launch-fee-schedule-invariants
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| packages/launch/src/fee-schedule.ts#feeAtPeriod | 36f7d5c34e429647a2f9194ef82985bd76f266de0f2b9cc9ab030660462426fa | self | w25-09: the preview computes from the values that assertSchedule read and checked, once per field; before, a changing schedule could preview NaN, a negative rate or over 10000 bps; a missing schedule is refused by name; the arithmetic and every rate of a valid schedule are unchanged | frontier review: pending |
+| packages/launch/src/fee-schedule.ts#isMonotonic | fa54a984cd4fa1f764ccb1ceefe56f1f8627d3ab4f6f8d27b85302f08e204583 | self | w25-09: the last fee must now equal the floor, as the description already said; before, a preview that missed the floor passed; every valid schedule is still monotonic; a fixed schedule is not judged by its floor | frontier review: pending |
+| packages/launch/src/fee-schedule.ts#scheduleTable | 791f42ac2cc64d1ba5785ded29d1077fe7827e5a2aa876700a82627278f6285a | self | w25-09: the table is built from the checked copy, so rows and rates come from one reading; every row of a valid schedule is unchanged | frontier review: pending |
+| whole:packages/launch/ | 10845aa2195de397335f3bd481f29a4eef862c2f4c4ca57ff4efe222374bf5c3 | self | w25-09: synthetic tests hold the fee schedule preview to exact BigInt rounding, plus refusals, clamping and endpoints in all three modes; the preview uses the values it checked; isMonotonic checks the floor; no fee amount, rate or split changes and the Bark fee stays 0 bps | frontier review: pending |

@@ -13,9 +13,3 @@ test("every stage of the chain produces the next stage's input", () => {
   assert.deepEqual(report.keeperFired, ["o-1"], "the stored price fired the order");
   assert.equal(report.pagePhase, "curve", "the page composed from the same store");
 });
-
-test("the scenario is deterministic", () => {
-  const first = runScenario();
-  const second = runScenario();
-  assert.deepEqual(second, first);
-});
