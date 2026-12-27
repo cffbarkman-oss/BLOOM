@@ -7,12 +7,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FIRST_AT, runSeriesWatch } from "./fixtures/series-watch.synthetic.js";
 
-test("a server without an indexer keeps null, not zero", () => {
-  const reading = parseHealth({ status: "ok", events: 0, indexer: null });
-  assert.equal(reading.indexerRunning, null);
-  assert.equal(reading.lagSeconds, null);
-});
-
 test("zero lag and no indexer are different states", () => {
   const reading = parseHealth({ status: "ok", events: 7, indexer: { running: true, lagSeconds: 0, runs: 3 } });
   assert.equal(reading.lagSeconds, 0);

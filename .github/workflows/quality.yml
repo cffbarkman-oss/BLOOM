@@ -1,9 +1,15 @@
 name: Bloom static quality
 # push runs only on main: PR branches are checked by their pull_request run (halves the runner minutes)
+# Zero-Waste (22 Dec 2026): in-job paths-filter fast-path (NEVER workflow-level paths:, which hangs required checks).
 on:
   push:
     branches: [main]
   pull_request:
+  # Pushes to main use the same paths filter as pull requests (25 Dec 2026). This nightly run and a
+  # manual dispatch skip the filter and run every step, so a path the filter misses shows within a day.
+  schedule:
+    - cron: "52 1 * * *"
+  workflow_dispatch:
 permissions:
   contents: read
 # T3 t240 (12 Dec 2026): a newer push to the same pull request cancels the older
@@ -21,5 +27,35 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - id: filter
+        name: In-job paths filter (fast-path)
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base=$(git rev-parse --verify HEAD^1 2>/dev/null) || base= ;;
+            push)
+              # The whole push, however many commits it holds: compare with main's previous tip.
+              base=$BEFORE
+              git fetch --no-tags --depth=1 origin "$base" || base= ;;
+            *) base= ;;
+          esac
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          # Schedule, dispatch, a new branch or an unreadable base: run everything.
+          if [ -z "$base" ] || ! git -c core.quotepath=false diff --name-only --no-renames -z "$base" HEAD > "$tmp"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Running everything: no base to compare with"
+            exit 0
+          fi
+          if grep -zEq '^(\.gitattributes$|.*/\.gitattributes$|\.github/workflows/quality\.yml|scripts/check-static\.py|AGENTS\.md|CLAUDE\.md|docs/(FOUNDATION|DECISIONS|MIGRATION_HANDOFF|TOKEN_PAGE_SPEC)\.md|docs/reviews/TAB[56]_.*\.md|docs/visual-review/)' "$tmp"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Fast-path skip: no static-quality paths changed"
+          fi
       - name: Check preserved documentation and mock artifacts
+        if: steps.filter.outputs.run == 'true'
         run: python3 scripts/check-static.py

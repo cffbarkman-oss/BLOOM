@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/harness",
   "path": "packages/harness",
-  "tests": 92,
+  "tests": 111,
   "readmeRow": "| [@bark/harness](packages/harness) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | none |",
-  "indexRow": "| [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |",
+  "indexRow": "| [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 111 | - | - |",
   "section": [
     "### @bark/harness",
     "",
