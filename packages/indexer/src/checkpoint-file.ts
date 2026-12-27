@@ -6,13 +6,14 @@
  * renamed over the file, then the directory is synced. A crash at any point leaves either the
  * previous complete checkpoint or the new one, never a torn file. Stored text that is not a valid
  * canonical checkpoint is refused with a CheckpointError. It is never read as "no checkpoint": the
- * next run would start over.
+ * next run would start over. Only a missing file in an existing directory means "no checkpoint". A
+ * symbolic link, a pipe or any other special file at the path is refused, by reads and by writes.
  *
  * `runBoundedCheckpointedBatch` runs the steps of `runCheckpointedBatch` with two more rules. A
  * signature repeated inside one batch reaches the callback once. A repeat that disagrees on slot or
- * position is refused first. The processed-signature list of the checkpoint slot is bounded. Going
- * over the bound is a named refusal, CheckpointLimitError. It is checked before the callback and on
- * every file read and write.
+ * position is refused first, and so is a signature the checkpoint lists at another slot. The
+ * processed-signature list of the checkpoint slot is bounded. Going over the bound is a named
+ * refusal, CheckpointLimitError. It is checked before the callback and on every file read and write.
  *
  * Not here: wiring into the runner poll loop, locking between writers (one writer per file, as the
  * checkpoint contract says) and sweeping temp files a crash left behind (they are 0600, uniquely
@@ -20,7 +21,19 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { closeSync, fstatSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  fstatSync,
+  fsyncSync,
+  lstatSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+  type Stats,
+} from "node:fs";
 import { dirname } from "node:path";
 import { transactionPosition } from "@bark/stream";
 import {
@@ -80,10 +93,12 @@ function boundOf(options: CheckpointBoundOptions): number {
 }
 
 /**
- * The longest canonical checkpoint text with `limit` slot signatures. It counts the keys, the
+ * The most text a checkpoint file with `limit` slot signatures may hold. It counts the keys, the
  * checksum, a 16-digit slot and a 128-character signature. Each listed signature adds its quotes
- * and a comma.
- * Every character of a canonical checkpoint is ASCII, so this is also its size in bytes.
+ * and a comma. Every character of a canonical checkpoint is ASCII, so this is also its size in bytes.
+ * JSON writes a quote or a backslash as two characters. Base58 has neither, but the codec allows
+ * both, so a list within the bound can still be longer than this. `checkFits` refuses it before it
+ * is written, because `read` would refuse the file.
  */
 function maxTextLength(limit: number): number {
   return 512 + limit * (128 + 3);
@@ -99,6 +114,43 @@ function checkBound(checkpoint: IndexerCheckpoint | null, limit: number): void {
   );
 }
 
+/** The two size refusals `FileCheckpointStore` makes for `text`, the canonical form of `checkpoint`. */
+function checkFits(checkpoint: IndexerCheckpoint, text: string, limit: number): void {
+  checkBound(checkpoint, limit);
+  const most = maxTextLength(limit);
+  if (text.length > most) {
+    throw new CheckpointLimitError("file-over-limit", most, text.length, "checkpoint text has " + text.length + " characters; the bound allows " + most);
+  }
+}
+
+/**
+ * The entry at `path` without following a link, or null when nothing was ever written there. Only a
+ * regular file can hold a checkpoint:
+ * - A symbolic link is refused. A link to nothing would otherwise read as "no checkpoint", and a
+ *   write would replace the link and leave its target behind with the old position.
+ * - A pipe is refused here, before an open could wait for a writer forever.
+ * - A missing directory is an error, not an empty store. An unmounted volume looks like this, and a
+ *   run that started over could not commit its checkpoint there anyway.
+ */
+function entryAt(path: string): Stats | null {
+  let entry: Stats;
+  try {
+    entry = lstatSync(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    statSync(dirname(path));
+    return null;
+  }
+  if (entry.isSymbolicLink()) throw new CheckpointError("corrupt", "checkpoint refused: the checkpoint path is a symbolic link");
+  if (!entry.isFile()) throw new CheckpointError("corrupt", "checkpoint refused: the checkpoint path is not a regular file");
+  return entry;
+}
+
+/** A load that raced a replacement. The state is unknown, so this is neither "corrupt" nor "none". */
+function changedWhileOpening(): Error {
+  return new Error("the checkpoint file was replaced or removed while it was being opened; load it again");
+}
+
 /** One checkpoint in one file, with one writer per file. */
 export class FileCheckpointStore implements CheckpointStore {
   readonly path: string;
@@ -111,22 +163,27 @@ export class FileCheckpointStore implements CheckpointStore {
   }
 
   /**
-   * Returns the stored checkpoint text, or null when no file exists. Text that is not a valid
-   * checkpoint within the bound is always refused. Other I/O errors are thrown unchanged.
+   * Returns the stored checkpoint text, or null when the directory exists and holds no such file.
+   * Text that is not a valid checkpoint within the bound is always refused. So is a path that is not
+   * a regular file. Other I/O errors are thrown unchanged. A file replaced or removed while it is
+   * being opened is an error too.
    */
   read(): string | null {
+    const entry = entryAt(this.path);
+    if (entry === null) return null;
     let fd: number;
     try {
       fd = openSync(this.path, "r");
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") throw changedWhileOpening();
       throw error;
     }
     const most = maxTextLength(this.maxSlotSignatures);
     let text: string;
     try {
       const info = fstatSync(fd);
-      if (!info.isFile()) throw new CheckpointError("corrupt", "checkpoint refused: the checkpoint path is not a regular file");
+      // The open follows links, so what it opened must be the file that was just checked.
+      if (info.dev !== entry.dev || info.ino !== entry.ino) throw changedWhileOpening();
       if (info.size > most) {
         throw new CheckpointLimitError("file-over-limit", most, info.size, "checkpoint file has " + info.size + " bytes; the bound allows " + most);
       }
@@ -144,12 +201,15 @@ export class FileCheckpointStore implements CheckpointStore {
 
   /**
    * Replaces the file with `text`, which must be a valid canonical checkpoint within the bound, so
-   * this store never writes something it would refuse to read. On failure before the rename the
-   * previous file is untouched and the temp file is removed. If only the directory sync fails, the
-   * new file is already in place and the error is still thrown.
+   * this store never writes something it would refuse to read. A path that is not a regular file is
+   * refused before anything is created. On failure before the rename the previous file is untouched
+   * and the temp file is removed. If only the directory sync fails, the new file is already in place
+   * and the error is still thrown.
    */
   write(text: string): void {
-    checkBound(decodeCheckpoint(text), this.maxSlotSignatures);
+    checkFits(decodeCheckpoint(text), text, this.maxSlotSignatures);
+    // A link placed here after this check is replaced by the rename, never followed.
+    entryAt(this.path);
     // A fresh random name each time. An exclusive create of a fixed name would fail forever after
     // one crash. A predictable name could also be pre-placed as a symlink. "wx" never follows or
     // removes whatever already sits at the name.
@@ -205,11 +265,41 @@ export function withoutRepeats<T extends CheckpointTransaction>(transactions: re
   return kept;
 }
 
+/** Whether `signature` is in `sorted`, a checkpoint's list in code-unit order. Binary search. */
+function lists(sorted: readonly string[], signature: string): boolean {
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (sorted[middle]! < signature) low = middle + 1;
+    else high = middle;
+  }
+  return sorted[low] === signature;
+}
+
+/**
+ * Refuses a signature the checkpoint lists for its slot when the batch puts it at another slot. It
+ * is the same contradiction `withoutRepeats` refuses inside one batch. The slot alone would sort a
+ * later copy after the checkpoint, and the callback would get a processed transaction again.
+ */
+function checkAgainstCovered(previous: IndexerCheckpoint, transactions: readonly CheckpointTransaction[]): void {
+  for (const tx of transactions) {
+    if (tx.slot !== previous.slot && lists(previous.slotSignatures, tx.signature)) {
+      throw new CheckpointError(
+        "invalid-transaction",
+        "signature " + tx.signature + " is processed at slot " + previous.slot + " in the checkpoint but at slot " + tx.slot + " in the batch",
+      );
+    }
+  }
+}
+
 /**
  * `runCheckpointedBatch` with in-batch repeats dropped and the slot-signature bound enforced. Every
  * refusal (corrupt or oversize checkpoint, invalid or conflicting transaction, bound exceeded)
- * happens before the callback runs and leaves the store untouched. The checkpoint is written only
- * after the callback has completed.
+ * happens before the callback runs and leaves the store untouched. That includes the bound a
+ * FileCheckpointStore was made with. If only its write refused, after the callback, every run would
+ * deliver the same batch again. The checkpoint is written only after the callback has completed. The
+ * counts describe the batch as it was handed in, even if the caller's array changes meanwhile.
  */
 export async function runBoundedCheckpointedBatch<T extends CheckpointTransaction, R>(
   store: CheckpointStore,
@@ -222,19 +312,20 @@ export async function runBoundedCheckpointedBatch<T extends CheckpointTransactio
   const previous = cursor.kind === "after" ? cursor.checkpoint : null;
   checkBound(previous, limit);
   const once = withoutRepeats(transactions);
+  if (previous !== null) checkAgainstCovered(previous, once);
   const pending = pendingAfter(cursor, once);
   const next = advanceCheckpoint(previous, pending);
   checkBound(next, limit);
+  // Encoded and counted before the callback: a checkpoint that cannot be stored is refused before
+  // any side effect, and a callback that fills or drains the caller's array changes no count.
+  let text: string | null = null;
+  if (pending.length > 0 && next !== null) {
+    text = encodeCheckpoint(next);
+    if (store instanceof FileCheckpointStore) checkFits(next, text, store.maxSlotSignatures);
+  }
+  const skipped = once.length - pending.length;
+  const repeated = transactions.length - once.length;
   const result = await handle([...pending]);
-  const written = pending.length > 0 && next !== null;
-  if (written) await store.write(encodeCheckpoint(next));
-  return {
-    cursor,
-    pending,
-    skipped: once.length - pending.length,
-    repeated: transactions.length - once.length,
-    result,
-    checkpoint: next,
-    written,
-  };
+  if (text !== null) await store.write(text);
+  return { cursor, pending, skipped, repeated, result, checkpoint: next, written: text !== null };
 }

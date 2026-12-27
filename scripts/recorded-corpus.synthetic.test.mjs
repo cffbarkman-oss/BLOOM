@@ -11,6 +11,7 @@ import { candidatePrograms, classifyTransaction } from "./devnet-programs.mjs";
 import {
   corpusRecordDigest, corpusRecordFilename, makeManifest, readProgramCorpus, validateCorpusRecord,
 } from "./recorded-corpus.mjs";
+import "./check-recorded-fixtures.synthetic.test.mjs";
 
 const launch = Object.values(candidatePrograms).find(program => program.name === "Raydium LaunchLab");
 const unrelated = encodeBase58(Buffer.alloc(32, 23));

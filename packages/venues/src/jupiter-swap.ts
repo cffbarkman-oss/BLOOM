@@ -22,14 +22,14 @@ export interface JupiterRouteStep {
   outputMint: string;
   inAmount: bigint;
   outAmount: bigint;
-  /** Percentage of the order this hop carries. */
+  /** Percentage of the order this hop carries, 0..100. Required: a quote that omits it is refused. */
   percent: number;
   updateContextSlot: number | null;
 }
 
 /**
  * A field the response does not report is null (unavailable). It is never filled with a zero, an
- * empty string, a default mode or the requested value. The two amounts are required.
+ * empty string, a default mode or the requested value. The two amounts and each hop's percent are required.
  */
 export interface JupiterQuote {
   inputMint: string | null;
@@ -177,6 +177,20 @@ function reportedNumber(value: unknown, field: string): number | null {
   return reported;
 }
 
+/** A hop's percent has no unknown state, so an unreported one is refused. */
+function requiredPercent(value: unknown, field: string): number {
+  const percent = reportedNumber(value, field);
+  if (percent === null || percent < 0 || percent > 100) refuse("missing or invalid " + field);
+  return percent;
+}
+
+/** Slots arrive as a number or as numeric text. Past 2^53 - 1 a number no longer names one slot. */
+function reportedSlot(value: unknown, field: string): number | null {
+  const slot = reportedNumber(value, field);
+  if (slot !== null && (!Number.isSafeInteger(slot) || slot < 0)) refuse("invalid " + field);
+  return slot;
+}
+
 /**
  * Names the first field in which the response contradicts the request, or null. A field the
  * response omits is unavailable, not a contradiction. The requested amount is the input for
@@ -201,15 +215,14 @@ export function parseQuote(raw: RawQuote): JupiterQuote {
     outputMint: requiredText(step.swapInfo?.outputMint, "route step outputMint"),
     inAmount: requiredUnits(step.swapInfo?.inAmount, "route step inAmount"),
     outAmount: requiredUnits(step.swapInfo?.outAmount, "route step outAmount"),
-    percent: step.percent ?? 0,
-    updateContextSlot:
-      step.swapInfo?.updateContextSlot === undefined
-        ? null
-        : Number(step.swapInfo.updateContextSlot),
+    percent: requiredPercent(step.percent, "route step percent"),
+    updateContextSlot: reportedSlot(step.swapInfo?.updateContextSlot, "route step updateContextSlot"),
   }));
 
   const slippageBps = reportedNumber(raw.slippageBps, "slippageBps");
   if (slippageBps !== null && (!Number.isSafeInteger(slippageBps) || slippageBps < 0)) refuse("invalid slippageBps");
+  const timeTaken = reportedNumber(raw.timeTaken, "timeTaken");
+  if (timeTaken !== null && timeTaken < 0) refuse("invalid timeTaken");
   return {
     inputMint: absent(raw.inputMint) ? null : requiredText(raw.inputMint, "inputMint"),
     outputMint: absent(raw.outputMint) ? null : requiredText(raw.outputMint, "outputMint"),
@@ -221,8 +234,8 @@ export function parseQuote(raw: RawQuote): JupiterQuote {
     priceImpactPct: reportedNumber(raw.priceImpactPct, "priceImpactPct"),
     swapUsdValue: reportedNumber(raw.swapUsdValue, "swapUsdValue"),
     routePlan,
-    contextSlot: raw.contextSlot ?? null,
-    timeTaken: raw.timeTaken ?? null,
+    contextSlot: reportedSlot(raw.contextSlot, "contextSlot"),
+    timeTaken,
   };
 }
 

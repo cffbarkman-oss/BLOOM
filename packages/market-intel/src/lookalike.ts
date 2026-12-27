@@ -75,6 +75,15 @@ const HOMOGLYPHS: Record<string, string> = {
   "ω": "w",
 };
 
+/**
+ * Raised trademark signs (SM, TM, MC, MD, MR). NFKD spells them as capital
+ * letters, so they go first: "BONK™" is a decorated "BONK", not "bonktm".
+ */
+const TRADEMARK_SIGNS = /[\u2120\u2122\u{1f16a}-\u{1f16c}]/gu;
+
+/** Characters that render as nothing, NUL padding and the blank braille cell included. */
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\p{Cc}\u2800]/gu;
+
 /** Names the runtime type of a rejected value without echoing the value itself. */
 function kindOf(value: unknown): string {
   if (value === null) {
@@ -114,10 +123,16 @@ function requireFingerprint(value: unknown, label: string): asserts value is Tok
   }
 }
 
-/** Lowercases, strips decoration, folds homoglyphs and collapses separators. */
+/**
+ * Strips decoration, lowercases, folds homoglyphs and collapses separators.
+ * The result holds only a-z, so text in an unsupported script gives "".
+ *
+ * NFKD runs before the lowercasing. Styled capitals such as "𝐁" have no
+ * lowercase form of their own, and only NFKD turns them into plain letters.
+ */
 export function normalizeTokenText(value: string): string {
   requireString(value, "normalizeTokenText: value");
-  const lowered = value.toLowerCase().normalize("NFKD");
+  const lowered = value.replace(TRADEMARK_SIGNS, "").normalize("NFKD").toLowerCase();
   let stripped = "";
   for (const char of lowered) {
     if (char.charCodeAt(0) >= 0x300 && char.charCodeAt(0) <= 0x36f) {
@@ -134,6 +149,55 @@ export function normalizeTokenText(value: string): string {
     }
   }
   return stripped;
+}
+
+/**
+ * One symbol or name, ready to compare. `folded` stays "" unless `latin` is
+ * empty. A text that has a Latin form is only ever compared by that form.
+ */
+interface ComparableText {
+  latin: string;
+  folded: string;
+}
+
+/** A checked fingerprint with its text prepared once. */
+interface ComparableFingerprint {
+  mint: string;
+  symbol: ComparableText;
+  name: ComparableText;
+}
+
+/**
+ * The original text as NFKC, case-folded and trimmed, with every invisible
+ * character removed. Blank text gives "".
+ *
+ * Lower, upper, lower is a full case fold: one toLowerCase() would keep "ς" and
+ * "σ" apart. It runs on NFKD text: uppercasing a composed "ᾳ" would move
+ * its iota in front of the next accent.
+ */
+function foldOriginalText(value: string): string {
+  const visible = value.replace(INVISIBLE, "").normalize("NFKD");
+  return visible.toLowerCase().toUpperCase().toLowerCase().normalize("NFKC").trim();
+}
+
+function comparableText(value: string): ComparableText {
+  const latin = normalizeTokenText(value);
+  return { latin, folded: latin.length === 0 ? foldOriginalText(value) : "" };
+}
+
+function comparableFingerprint(value: TokenFingerprint): ComparableFingerprint {
+  return { mint: value.mint, symbol: comparableText(value.symbol), name: comparableText(value.name) };
+}
+
+/**
+ * Equal Latin forms, or equal folded originals when neither text has a Latin
+ * form. Two blank texts are missing metadata, not identical text.
+ */
+function identicalText(a: ComparableText, b: ComparableText): boolean {
+  if (a.latin.length > 0 || b.latin.length > 0) {
+    return a.latin === b.latin;
+  }
+  return a.folded.length > 0 && a.folded === b.folded;
 }
 
 /** Levenshtein distance over UTF-16 code units, iterative with two rows. */
@@ -185,12 +249,15 @@ export function compareFingerprints(
 ): { score: number; reasons: string[] } {
   requireFingerprint(target, "compareFingerprints: target");
   requireFingerprint(candidate, "compareFingerprints: candidate");
-  return scorePair(target, candidate);
+  return scorePair(comparableFingerprint(target), candidate);
 }
 
-/** The scoring rules, for fingerprints that were already checked. */
+/**
+ * The scoring rules, for fingerprints that were already checked. The target is
+ * prepared by the caller, so a scan over many candidates prepares it once.
+ */
 function scorePair(
-  target: TokenFingerprint,
+  target: ComparableFingerprint,
   candidate: TokenFingerprint,
 ): { score: number; reasons: string[] } {
   if (target.mint === candidate.mint) {
@@ -200,12 +267,13 @@ function scorePair(
   const reasons: string[] = [];
   let score = 0;
 
-  const targetSymbol = normalizeTokenText(target.symbol);
-  const candidateSymbol = normalizeTokenText(candidate.symbol);
-  const targetName = normalizeTokenText(target.name);
-  const candidateName = normalizeTokenText(candidate.name);
+  const { symbol, name } = comparableFingerprint(candidate);
+  const targetSymbol = target.symbol.latin;
+  const candidateSymbol = symbol.latin;
+  const targetName = target.name.latin;
+  const candidateName = name.latin;
 
-  if (targetSymbol.length > 0 && targetSymbol === candidateSymbol) {
+  if (identicalText(target.symbol, symbol)) {
     score = Math.max(score, 0.95);
     reasons.push("identical symbol");
   } else if (targetSymbol.length > 2 && candidateSymbol.length > 2) {
@@ -216,7 +284,7 @@ function scorePair(
     }
   }
 
-  if (targetName.length > 0 && targetName === candidateName) {
+  if (identicalText(target.name, name)) {
     score = Math.max(score, 0.9);
     reasons.push("identical name");
   } else if (targetName.length > 4 && candidateName.length > 4) {
@@ -290,12 +358,13 @@ export function findLookalikes(
     throw new RangeError("findLookalikes: options.limit must be a non-negative safe integer");
   }
 
+  const comparableTarget = comparableFingerprint(target);
   const matches: LookalikeMatch[] = [];
   for (const candidate of candidates) {
     if (ignoreSameCreator === true && target.creator !== undefined && candidate.creator === target.creator) {
       continue;
     }
-    const result = scorePair(target, candidate);
+    const result = scorePair(comparableTarget, candidate);
     // No match without a rule that fired. At threshold 0, a zero score (the
     // token itself or an unrelated one) is not a lookalike.
     if (result.reasons.length > 0 && result.score >= threshold) {

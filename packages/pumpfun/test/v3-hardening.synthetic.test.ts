@@ -84,15 +84,6 @@ const NOT_BYTES: readonly (readonly [label: string, value: unknown])[] = [
 ];
 
 describe("pump v3 decoders refuse inputs that are not byte arrays", () => {
-  it("a hex string or number array throws TypeError instead of decoding", () => {
-    // On main the string read as another tag (null) and the array as buy_v3.
-    assert.throws(() => identifyV3Instruction(V3_INSTRUCTIONS.buy_v3 as unknown as Uint8Array), {
-      name: "TypeError", message: "pump v3: instruction data must be a Uint8Array",
-    });
-    assert.throws(() => identifyV3Instruction(BUY_TAG as unknown as Uint8Array), {
-      name: "TypeError", message: "pump v3: instruction data must be a Uint8Array",
-    });
-  });
 
   it("every non-Uint8Array shape is refused by all three decoders", () => {
     for (const [label, value] of NOT_BYTES) {
