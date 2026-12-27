@@ -343,7 +343,7 @@ const UNIT_TX_ERRORS = new Set([
   "InvalidAddressLookupTableIndex", "InvalidRentPayingAccount", "WouldExceedMaxVoteCostLimit",
   "WouldExceedAccountDataTotalLimit", "MaxLoadedAccountsDataSizeExceeded",
   "InvalidLoadedAccountsDataSizeLimit", "ResanitizationNeeded", "UnbalancedTransaction",
-  "ProgramCacheHitMaxLimit", "ProgramExecutionTemporarilyRestricted",
+  "ProgramCacheHitMaxLimit",
 ]);
 const UNIT_IX_ERRORS = new Set([
   "GenericError", "InvalidArgument", "InvalidInstructionData", "InvalidAccountData",
@@ -354,13 +354,12 @@ const UNIT_IX_ERRORS = new Set([
   "NotEnoughAccountKeys", "AccountDataSizeChanged", "AccountNotExecutable", "AccountBorrowFailed",
   "AccountBorrowOutstanding", "DuplicateAccountOutOfSync", "InvalidError", "ExecutableDataModified",
   "ExecutableLamportChange", "ExecutableAccountNotRentExempt", "UnsupportedProgramId", "CallDepth",
-  "MissingAccount", "ReentrancyNotAllowed", "PrivilegeEscalation", "InsufficientFundsForRent",
+  "MissingAccount", "ReentrancyNotAllowed", "PrivilegeEscalation",
   "MaxAccountsDataAllocationsExceeded", "MaxAccountsExceeded", "MaxInstructionTraceLengthExceeded",
   "BuiltinProgramsMustConsumeComputeUnits", "ComputationalBudgetExceeded",
   "ProgramEnvironmentSetupFailure", "ProgramFailedToComplete", "ProgramFailedToCompile",
   "Immutable", "IncorrectAuthority", "BorshIoError", "AccountNotRentExempt", "InvalidAccountOwner",
   "ArithmeticOverflow", "UnsupportedSysvar", "IllegalOwner", "InvalidRealloc",
-  "MaxInstructionStackDepthExceeded",
 ]);
 const isU8 = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 255;
 const isU32 = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 0xffff_ffff;

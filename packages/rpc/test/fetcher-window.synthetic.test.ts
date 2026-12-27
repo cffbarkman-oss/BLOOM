@@ -455,6 +455,9 @@ test("unrecognized listing errors fall back to getTransaction and corrected list
     "UnknownError",
     { ok: false },
     { InstructionError: [0, { Custom: "bogus" }] },
+    "ProgramExecutionTemporarilyRestricted",
+    { InstructionError: [0, "InsufficientFundsForRent"] },
+    { InstructionError: [0, "MaxInstructionStackDepthExceeded"] },
     "AccountNotFound",
     { InstructionError: [0, { Custom: 7 }] },
   ];
@@ -464,9 +467,9 @@ test("unrecognized listing errors fall back to getTransaction and corrected list
     .filter((c) => c.startsWith("getTransaction") && !c.includes("sample"))
     .map((c) => c.split(" ")[1])
     .sort();
-  assert.deepEqual(fetched, ["s0", "s1", "s2", "s3"], "unrecognized errors must fall back to getTransaction");
-  assert.equal(first.batch.length, 6, "all 6 rows delivered (4 via getTransaction, 2 valid reverted)");
-  for (const sig of ["s4", "s5"]) {
+  assert.deepEqual(fetched, ["s0", "s1", "s2", "s3", "s4", "s5", "s6"], "unrecognized errors must fall back to getTransaction");
+  assert.equal(first.batch.length, 9, "all 9 rows delivered (7 via getTransaction, 2 valid reverted)");
+  for (const sig of ["s7", "s8"]) {
     assert.notEqual(first.batch.find((r) => r.signature === sig)?.meta?.err, null, sig + " stays reverted");
   }
   for (const row of rows) row.err = null;
