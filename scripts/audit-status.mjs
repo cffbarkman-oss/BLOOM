@@ -418,7 +418,7 @@ function validateSelfAuditRow(root, { row, finding }, git) {
     ? JSON.parse(readGitFile(root, commit, CATALOG, git)?.toString("utf8") ?? "[]").find(f => f.id === finding.id)
     : finding;
   const paths = findingPaths(recorded);
-  const prospective = commit ? null : new Set(nulFields(git(root, [
+  const prospective = commit ? null : new Set(nulFields(registerGit(root, [
     "ls-files", "--cached", "--others", "--exclude-standard", "-z",
   ])));
   const equal = (left, right) => left === null ? right === null : right !== null && left.equals(right);
