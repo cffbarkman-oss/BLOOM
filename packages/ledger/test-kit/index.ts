@@ -956,6 +956,12 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   accept(undispatched, reserveV2(first), "the reservation");
   accept(undispatched, observeV2(closed), "a qualified closure before any handoff");
   refuse(undispatched, handoffV2(first), "a handoff of a leg released before its handoff");
+  // Nor is a leg that was paid first. The payout may discharge the leg. A ledger that pays only handed-off
+  // legs faults instead. Either way no handoff may follow.
+  const unsent = funded(v.units);
+  accept(unsent, reserveV2(first), "the reservation");
+  unsent.apply(observeV2(paid));
+  refuse(unsent, handoffV2(first), "a handoff of a leg paid before its handoff");
 
   // Each row holds one missing or wrong field and runs in a fresh funded scope, leg reserved. A payout's
   // leg is also handed off, so only that field can refuse it. Such evidence never discharges or releases.

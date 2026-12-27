@@ -953,6 +953,11 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
     assert.ok(row?.reason, label + ": a failure needs its assertion message");
     if (expected !== undefined) assert.ok(row.reason.startsWith(expected), label + " failed on another check: " + row.reason);
   }
+  // Leg 3 of the batch was already handed off. There the one-handoff rule alone can refuse it. A leg paid with
+  // no handoff isolates the paid-leg fence. The stricter model faults that payout and never gets this far.
+  const unsent = runContractKit({ ...fixtureControl, v2: sessionsOnly(model("handoff-paid")) }).find(row => row.id === once);
+  assert.deepEqual([unsent?.status, unsent?.reason?.startsWith("a handoff of a leg paid before its handoff")], ["fail", true],
+    "handoff-paid before a handoff: " + JSON.stringify(unsent));
 });
 
 test("F5 contract kit v2: a partial port stays vector-needed", () => {
