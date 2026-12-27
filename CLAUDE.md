@@ -3,7 +3,14 @@
 This is the single source of truth for every seat, batch runner and reviewer. On conflict, the latest dated owner decision wins (Charlie, 7 Dec 2026).
 
 @docs/bark/context/README.md
-@docs/bark/context/DECISIONS.md
+Active decisions index (full dated log: [docs/bark/context/DECISIONS.md](docs/bark/context/DECISIONS.md) — read on demand; not eagerly imported):
+- **Devnet/localnet only & zero real funds**: no mainnet, real funds, custody, or live trading until outside security audit + Charlie approval; devnet signing uses only capped wallet `FFJ3...pv` (`BARK_DEVNET_KEYPAIR`, cap 10 devnet SOL, genesis-checked); public read-only mainnet data only via `BARK_MAINNET_READ=1`.
+- **Zero Bark fees on v1**: 0 bps Bark fee (no platform fee, no fee-split override) until Charlie decides otherwise; fee previews refuse non-zero Bark fees.
+- **Secrets & supply chain**: never print, echo, log, or commit secrets; new dependencies require a scoped PR passing licence/lockfile/SBOM checks (recon keeps zero runtime deps); OSS source copy allowed without asking only for MIT/ISC/BSD-2/BSD-3/Apache-2.0/0BSD at a pinned commit with notice + vendor NOTICE entry (never GPL/AGPL/non-commercial/source-available).
+- **Protected regions, privacy & commit scope**: protected-region edits require `docs/audit/protected-changes.d/<item>.md` `self` digest rows (`check-protected.mjs`); every commit obeys single-owner commit scope (`check-commit-scope.mjs`) and privacy map rules; PRs never commit `docs/registers.d/*.json` aggregate refreshes.
+- **Models & review (latest owner rules)**: zero Sonnet and zero Fable anywhere; Opus 5.6 (`high` C1/C2, `xhigh` C3/C4/review) and Astra 6.3 (`xhigh` C5/C6/review); double review = Opus 5.6 `xhigh` then Astra 6.3 `xhigh`; fresh-session independent review per PR; never let agents write queue prompts.
+- **Frontier & money boundaries**: money, curve, fees, ledger, settlement, wallet/signing, authority, on-chain programs, and auth/security are CRITICAL (dual review, test-only independent money checks, fail-closed on missing/unknown evidence); no silent fallbacks or fabricated defaults.
+- **Repo & branch discipline**: draft PRs until CI + required reviews pass on exact head; never force-push or rebase shared branches; backend before UI; launchpad -> marketplace -> Home of DeFi; Bark owns its intelligence (no AstraSol on v1 critical path).
 @docs/bark/context/VISION.md
 
 Owner history with quotes: [docs/bark/context/CHATGPT-HISTORY-DECISIONS.md](docs/bark/context/CHATGPT-HISTORY-DECISIONS.md). On netcup the live copy `/home/bark/bark-context/` has the freshest `STATE.md` and `QUEUE.md`.
@@ -35,10 +42,10 @@ History: `docs/history/` holds the old overlays, Workflow V2 and the cutover. Hi
 - Pacing: stop starting batch lanes at 75% of weekly Claude usage and keep the rest for hard work and fixes. The old per-session limits no longer apply. There is no arbitrary execution-time ceiling.
 
 ## Models and review (same-model review, recorded as such)
-- Seats (updated 22 Dec 2026 Master Scaling Plan, superseding the 7 Dec Opus 5.5 baseline): C1-C3 use Sonnet 5.6 (medium/high/xhigh by class; OpenCode when enabled), C4 uses Opus 5.6 at full `high`/`xhigh`, C5 uses Astra 6.3 (`xhigh`) with Fable 5.2 (`high`) review, and C6 uses Astra 6.3 or Opus 5.6 (`xhigh`) with dual Fable 5.2 (`high`) + Opus 5.6 (`xhigh`) review. Fable 5.2 stays capped at `high`. Haiku and `max` are not used. A change to the table is an owner decision.
+- Seats (updated 27 Dec 2026: zero Sonnet 5.6 and zero Fable anywhere): Claude lanes use Opus 5.6 exclusively (C1 & C2 `high`, C3 & C4 `xhigh`, selective `max` only for tagged security/protected-region/deep-architecture C4); C5 uses Astra 6.3 (`xhigh`) with Opus 5.6 (`xhigh`) review; C6 and CRITICAL use Astra 6.3 (`xhigh`) or Opus 5.6 (`xhigh`) with double review: Opus 5.6 (`xhigh`), then Astra 6.3 (`xhigh`). OpenCode runs only when enabled. Haiku, Sonnet 5.6, and Fable are not used. A change to the table is an owner decision.
 - ROUTINE: self-review, CI and CONTROL.
-- STANDARD: one fresh reviewer session that is not the author (Astra 6.3 `high` for C1-C2, Opus 5.6 `high`/`xhigh` for C3-C4).
-- CRITICAL (money, curve, fees, ledger, settlement, wallet or signing, authority, on-chain programs, auth or security): two fresh sessions independent of the author (Fable 5.2 xhigh for money, wallet and on-chain, or Opus 5.5 xhigh as fallback, plus a second session), money checks written separately from the implementer session (test-only), CONTROL, and Charlie's named sign-off.
+- STANDARD: one fresh reviewer session that is not the author (Opus 5.6 `xhigh` or Astra 6.3 `xhigh` for cross-model review).
+- CRITICAL (money, curve, fees, ledger, settlement, wallet or signing, authority, on-chain programs, auth or security): double review by two fresh sessions independent of the author — Opus 5.6 (`xhigh`), then Astra 6.3 (`xhigh`) — plus money checks written separately from the implementer session (test-only), CONTROL, and Charlie's named sign-off (or T3 standing merge authority once all gates and reviews pass).
 - Claude review of Claude work is recorded as same-model review. No AI review replaces the outside audit at the real-funds gate.
 - A reviewer never reviews its own authorship. Fresh session per PR; no chat memory.
 - Do independent thinking. Don't just blindly trust/obey other bots.
