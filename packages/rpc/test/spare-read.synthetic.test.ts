@@ -360,7 +360,7 @@ async function served(clock: Clock, fate: (request: Request) => Fate, { from = 0
     const { outcome, status } = await observe(clock, fetcher, signal);
     const batch = (outcome.delivered ?? []).map(({ signature }) => Number(signature.slice(1).split("@")[0]));
     ids.push(...batch);
-    gaps.push(...(outcome.gaps ?? []).map((entry) => entry.signature ?? "unknown"));
+    gaps.push(...(outcome.gaps ?? []).map((entry) => "signature" in entry ? entry.signature : "unknown"));
     await clock.pass(3_000);
     return { batch, status };
   };
@@ -760,4 +760,89 @@ test("spareAfterMs refuses delays a timer cannot hold", () => {
   for (const spareAfterMs of [undefined, 1, 2_147_483_647]) {
     createRpcFetcher({ url, address: "ADDR", fetchImpl, spareAfterMs });
   }
+});
+
+
+test("empty-to-active spare recovery retains all initial signatures instead of discarding earlier ones", async (t) => {
+  const clock = virtualClock(t);
+  let available = 0;
+  let stallNext = false;
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { limit?: number }] };
+    if (method === "getSignaturesForAddress") {
+      const limit = params[1]?.limit ?? 10;
+      if (stallNext && limit <= 10) {
+        stallNext = false;
+        available = 25;
+        await new Promise((r) => setTimeout(r, 28_000));
+      }
+      const count = Math.min(available, limit);
+      const result = Array.from({ length: count }, (_, i) => ({ signature: "s" + (available - i), slot: available - i, blockTime: 1, err: null }));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
+    }
+    const id = Number(String(params[0]).slice(1));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result: { slot: id, blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } } }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  for (let i = 0; i < 10; i += 1) await observe(clock, fetcher);
+  available = 10;
+  stallNext = true;
+  const delivered = new Set<string>();
+  for (let i = 0; i < 20; i += 1) {
+    const { outcome } = await observe(clock, fetcher);
+    for (const row of outcome.delivered ?? []) delivered.add(row.signature);
+    await clock.pass(1_000);
+  }
+  assert.equal(delivered.size, 25, "all 25 signatures from empty-to-active transition must be recovered");
+});
+
+test("cancelling a shared signal across multiple stalled reads never starts additional spares", async (t) => {
+  const clock = virtualClock(t);
+  const spares = createSpareReads(25_000);
+  // Prime fast answers
+  for (let i = 0; i < 10; i += 1) {
+    await spares.read(undefined, async () => "ok", () => true);
+  }
+  let started = 0;
+  const ac = new AbortController();
+  const reads = Array.from({ length: 5 }, () =>
+    spares.read(ac.signal, (sig) => {
+      started += 1;
+      return new Promise<string>((_res, rej) => {
+        sig?.addEventListener("abort", () => rej(new Error("aborted")), { once: true });
+      });
+    }, () => true)
+  );
+  await clock.pass(25_000);
+  assert.equal(started, 6, "5 originals + 1 spare");
+  ac.abort();
+  await Promise.allSettled(reads);
+  assert.equal(started, 6, "aborting shared signal must not start any additional spares");
+});
+
+test("HTTP 429 headers suppress spares immediately even while the response body stalls", async (t) => {
+  const clock = virtualClock(t);
+  let listCalls = 0;
+  let slowRefusal = false;
+  const fetchImpl: FetchLike = async () => {
+    listCalls += 1;
+    if (slowRefusal) {
+      slowRefusal = false;
+      return {
+        ok: false, status: 429,
+        text: async () => {
+          await new Promise((r) => setTimeout(r, 30_000));
+          return "rate limited";
+        },
+      };
+    }
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result: [] }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  for (let i = 0; i < 10; i += 1) await observe(clock, fetcher);
+  const before = listCalls;
+  slowRefusal = true;
+  const { outcome } = await observe(clock, fetcher);
+  assert.ok(outcome.error !== undefined, "refused request must fail without a spare winning");
+  assert.equal(listCalls - before, 1, "no spare sent after 429 headers");
 });

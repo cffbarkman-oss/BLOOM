@@ -47,7 +47,7 @@ export type FetchLike = (url: string, init: { method: string; headers: Record<st
 /** Backwards-compatible typed RPC classification over the common read transport error. */
 export class RpcError extends ReadTransportError {
   public override readonly name = "RpcError";
-  declare readonly historyGaps?: readonly RpcHistoryGap[];
+  declare readonly historyGaps?: readonly (RpcHistoryGap | RpcLossGap)[];
 }
 
 interface RpcReadOptions {
@@ -117,6 +117,8 @@ async function call(
     signal?.throwIfAborted();
     throw new RpcError("transport failure", url, { debug, detail });
   }
+  const status = response.status;
+  if (REFUSALS.has(status)) options.onRefused?.();
   let text: string;
   try {
     text = onBytes && signal && response.body
@@ -126,8 +128,6 @@ async function call(
     signal?.throwIfAborted();
     throw new RpcError("transport failure", url, { status: response.status, debug, detail });
   }
-  const status = response.status;
-  if (REFUSALS.has(status)) options.onRefused?.();
   if (!response.ok) {
     throw new RpcError("HTTP failure", url, { code: status, status, debug, detail: text });
   }
@@ -365,7 +365,7 @@ export interface RpcLossGap {
 
 /** Diagnostics are separate from the delivered transactions (including for an empty batch). With
  * `spareAfterMs`, RpcLossGap rows can follow the ones typed here. */
-export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
+export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly (RpcHistoryGap | RpcLossGap)[] };
 
 export interface RpcFetcherStatus {
   unresolved: number;
@@ -504,20 +504,33 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   let newestSlot = 0;
   /** A spare makes its poll late, and a spare list is newer than the one it replaces: rows can be missing
    * after this slot. It moves with every list until a spare is sent, and again after the look back. */
-  let listedTo = 0;
+  let listedTo: number | undefined;
   let sparesLookedBackFor = 0;
   let longListFailed = false;
+  let recoveryUpperSlot: number | undefined;
+  let recoveryUpperSigs: Set<string> | undefined;
+  let currentPageSigs = new Set<string>();
   /** Unread rows that a look back found, oldest first. They wait here for their turn. */
   const older = new Map<string, SignatureInfo>();
   const lost: RpcLossGap[] = [];
   const isKnown = (signature: string) => seen.has(signature) || expired.has(signature) || pending.has(signature);
 
   const readList = async (list: RpcReadOptions & { address: string; limit?: number }): Promise<SignatureInfo[]> => {
+    const sparesBefore = spares?.sent() ?? 0;
     const rows = await read(list.signal, (signal, onBytes) => getSignaturesForAddress({ ...list, signal, onBytes, onRefused }),
       (spare) => spare.length >= lastLength && (spare[0]?.slot ?? 0) >= newestSlot);
+    const spareSentDuring = (spares?.sent() ?? 0) > sparesBefore;
     lastLength = rows.length;
     newestSlot = Math.max(newestSlot, rows[0]?.slot ?? 0);
-    if (listedTo === 0 || sparesLookedBackFor === (spares?.sent() ?? 0)) listedTo = newestSlot;
+    if (rows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) listedTo = newestSlot;
+    if (recoveryUpperSlot !== undefined && rows.length > 0 && rows[0]!.slot >= recoveryUpperSlot) {
+      const continuous = rows.at(-1)!.slot <= recoveryUpperSlot
+        || rows.some((r) => recoveryUpperSigs!.has(r.signature) || isKnown(r.signature));
+      if (!continuous) lost.push({ slot: null, reason: "fetch-expired" });
+      recoveryUpperSlot = undefined;
+      recoveryUpperSigs = undefined;
+    }
+    currentPageSigs = new Set(rows.map((r) => r.signature));
     return rows;
   };
 
@@ -528,27 +541,52 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
    * long lists: one that blocks a provider for long makes the next read quiet, which asks for another.
    */
   const lookBack = async (caller?: AbortSignal): Promise<void> => {
-    if (spares === undefined || spares.sent() === sparesLookedBackFor || spares.recovering()) return;
-    sparesLookedBackFor = spares.sent();
+    if (spares === undefined || spares.sent() === sparesLookedBackFor) return;
     if (longListFailed) {
-      lost.push({ slot: null, reason: "fetch-expired" });
+      const missed = spares.sent() - sparesLookedBackFor;
+      sparesLookedBackFor = spares.sent();
+      for (let i = 0; i < missed; i += 1) lost.push({ slot: null, reason: "fetch-expired" });
       return;
     }
+    if (spares.recovering()) return;
+    sparesLookedBackFor = spares.sent();
     const from = listedTo;
     const newest = newestSlot;
     const deadline = new AbortController();
-    const timer = setTimeout(() => deadline.abort(), spareAfterMs);
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        deadline.abort();
+        reject(new Error("lookBack deadline"));
+      }, spareAfterMs);
+    });
+    const requestPromise = getSignaturesForAddress({
+      url: options.url, address: options.address, limit: LOOK_BACK, fetchImpl: options.fetchImpl,
+      signal: caller === undefined ? deadline.signal : AbortSignal.any([caller, deadline.signal]),
+      onBytes() {}, onRefused,
+    });
+    requestPromise.catch(() => {});
     try {
-      const rows = await getSignaturesForAddress({
-        url: options.url, address: options.address, limit: LOOK_BACK, fetchImpl: options.fetchImpl,
-        signal: caller === undefined ? deadline.signal : AbortSignal.any([caller, deadline.signal]), onBytes() {},
-      });
-      for (const row of rows.reverse()) {
-        if (row.slot >= from && !isKnown(row.signature) && older.size < LOOK_BACK) older.set(row.signature, row);
+      const rows = await Promise.race([requestPromise, timeoutPromise]);
+      settled = true;
+      const recNewest = rows[0]?.slot;
+      const recSigs = new Set(rows.map((r) => r.signature));
+      const oldestFirst = [...rows].reverse();
+      for (const row of oldestFirst) {
+        if ((from === undefined || row.slot >= from) && !isKnown(row.signature) && older.size < LOOK_BACK) older.set(row.signature, row);
       }
-      if (rows.length > 0 && rows[0]!.slot <= from && rows.at(-1)!.slot >= newest && older.size < LOOK_BACK) return;
+      if (listedTo === undefined && newestSlot > 0) listedTo = newestSlot;
+      const reachedStart = from === undefined ? rows.length < LOOK_BACK : (oldestFirst.length > 0 && oldestFirst[0]!.slot <= from);
+      if (oldestFirst.length > 0 && reachedStart && oldestFirst.at(-1)!.slot >= newest && older.size < LOOK_BACK) {
+        if (recNewest !== undefined) {
+          recoveryUpperSlot = recNewest;
+          recoveryUpperSigs = recSigs;
+        }
+        return;
+      }
     } catch {
-      longListFailed = true;
+      if (!settled) longListFailed = true;
     } finally {
       clearTimeout(timer);
     }
@@ -740,9 +778,16 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       order.push(transaction.signature);
     }
     sampled = batchSampled;
+    let skipped = 0;
     while (order.length > remember) {
       const evicted = order.shift();
-      if (evicted !== undefined) seen.delete(evicted);
+      if (evicted === undefined) break;
+      if (remember >= currentPageSigs.size && currentPageSigs.has(evicted) && skipped < order.length) {
+        order.push(evicted);
+        skipped += 1;
+        continue;
+      }
+      seen.delete(evicted);
     }
     rejectedTransactionPoll = false;
     return withGaps(transactions, retainPending(stage, newlyExpired));

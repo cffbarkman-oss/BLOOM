@@ -114,7 +114,10 @@ export function createSpareReads(quietMs: number): SpareReads {
         for (const next of [...waiting]) next();
       };
       /** No more spares for this read. The request itself is left alone. */
+      let released = false;
       const release = () => {
+        if (released) return;
+        released = true;
         signal?.removeEventListener("abort", release);
         clearTimeout(timer);
         waiting.delete(check);
@@ -122,6 +125,7 @@ export function createSpareReads(quietMs: number): SpareReads {
       };
       const check = () => {
         clearTimeout(timer);
+        if (released || signal?.aborted) return;
         const now = performance.now();
         const dueAt = spare !== undefined ? spare.heardAt + spareWaitMs()
           : Math.max(original.heardAt, spareSentAt) + quietMs;

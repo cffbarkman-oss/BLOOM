@@ -137,6 +137,8 @@ test("splitAmmFees refuses a negative or non-bigint amount", () => {
   // unchecked, -1 at 20/5/75 bps used to charge three one-unit fees
   for (const amount of [-1n, -10_000n, -(10n ** 30n)]) {
     refused(() => splitAmmFees(amount, DEFAULT_AMM_FEES), "RangeError", /^amount must be non-negative$/, amount.toString());
+    // charging nothing is no reason to skip the check
+    refused(() => splitAmmFees(amount, ZERO_FEES), "RangeError", /^amount must be non-negative$/, amount + " at 0%");
   }
   for (const amount of [1, 1.5, "1", undefined, null]) {
     refused(() => splitAmmFees(bad(amount), DEFAULT_AMM_FEES), "TypeError", /^amount must be a bigint$/, String(amount));
@@ -145,6 +147,7 @@ test("splitAmmFees refuses a negative or non-bigint amount", () => {
 
 test("splitFromGross refuses a negative or non-bigint gross", () => {
   refused(() => splitFromGross(-1n, DEFAULT_AMM_FEES), "RangeError", /^gross must be non-negative$/);
+  refused(() => splitFromGross(-1n, ZERO_FEES), "RangeError", /^gross must be non-negative$/, "at 0%");
   for (const gross of [10_000, "10000", undefined, null]) {
     refused(() => splitFromGross(bad(gross), DEFAULT_AMM_FEES), "TypeError", /^gross must be a bigint$/, String(gross));
   }
@@ -179,6 +182,13 @@ test("every fee rate must be a whole number of bps from 0 to 10,000", () => {
   }
   // the very example the item names
   refused(() => splitAmmFees(10_000n, { ...DEFAULT_AMM_FEES, lpFeeBps: -5 }), "RangeError", /^fees\.lpFeeBps must be/);
+  // negative LP rate with both other components zero (including -10_000 bps zero-denominator)
+  for (const lpFeeBps of [-1, -100, -10_000, -20_000]) {
+    const fees = { lpFeeBps, protocolFeeBps: 0, coinCreatorFeeBps: 0 };
+    const label = "zero-base lpFeeBps " + String(lpFeeBps);
+    refused(() => splitAmmFees(10_000n, fees), "RangeError", /^fees\.lpFeeBps must be/, label);
+    refused(() => splitFromGross(10_000n, fees), "RangeError", /^fees\.lpFeeBps must be/, label);
+  }
 });
 
 test("the rates may sum to exactly 10,000 bps but never more", () => {
@@ -199,6 +209,8 @@ test("the rates may sum to exactly 10,000 bps but never more", () => {
     [3_334, 3_333, 3_334],
     [9_999, 9_999, 9_999],
     [10_000, 10_000, 10_000],
+    [10_000, 0, 1],
+    [5_000, 5_000, 1],
   ];
   for (const [lpFeeBps, protocolFeeBps, coinCreatorFeeBps] of over) {
     const fees = { lpFeeBps, protocolFeeBps, coinCreatorFeeBps };

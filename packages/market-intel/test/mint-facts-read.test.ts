@@ -10,8 +10,8 @@ import {
   type FactSource,
   type SourcedAuthorityFacts,
 } from "../src/authority-flags.js";
-import * as marketIntel from "../src/index.js";
-import { readMintFacts, type MintFactsReadOptions } from "../src/mint-facts-read.js";
+// Through the package root, so that dropping the re-export fails here.
+import { readMintFacts, type MintFactsReadOptions } from "../src/index.js";
 
 /*
  * Every reply below was recorded from api.devnet.solana.com on 17 Dec 2026,
@@ -884,12 +884,6 @@ test("the read records its commitment and the observation second", async () => {
   const facts = await readMintFacts(USDC.address, options(rpc, { commitment: "confirmed", now: () => AT * 1000 + 999 }));
   assert.deepEqual(facts.source, barkRead(USDC.slot, "Solana devnet RPC", "confirmed"));
   assert.deepEqual(sent[0]?.params[1], { encoding: "base64", commitment: "confirmed" });
-});
-
-test("the package index exports the reader and its options", async () => {
-  const viaIndex: marketIntel.MintFactsReadOptions = options(replay(result(NATIVE)).rpc);
-  assert.equal(marketIntel.readMintFacts, readMintFacts);
-  assert.deepEqual((await marketIntel.readMintFacts(NATIVE.address, viaIndex)).source, barkRead(NATIVE.slot));
 });
 
 /** Writes a mark into every object of `value`, nested ones included. */
