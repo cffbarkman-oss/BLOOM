@@ -233,6 +233,6 @@ test("a parsed record with blank flags renders no dangling badge labels", () => 
   });
   assert.equal(record.coinHealth, "   ");
   const html = renderBelievePage(record);
-  assert.match(html, /<ul class=badges><li class=badge data-tone=warn>Creator fees blocked<\/li><\/ul>/u);
+  assert.match(html, /<ul class=badges><li class=badge data-tone="warn">Creator fees blocked<\/li><\/ul>/u);
   assert.doesNotMatch(html, /Health:|Launched on|Vanity/u);
 });
