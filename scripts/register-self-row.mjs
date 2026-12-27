@@ -19,25 +19,43 @@ export function registerGit(root, args, input, statuses = [0]) {
   return command.stdout;
 }
 
+// A registerGit for one read-only pass over a repository that does not change
+// meanwhile (tcw-script-gates): each distinct call runs Git once and later
+// calls get the same bytes. A failing call is not stored and fails each time.
+// Callers make a new one per pass, so a later pass reads the repository again.
+const realMemoizedGit = new WeakSet();
+export function memoizedRegisterGit() {
+  const answers = new Map();
+  const fn = (root, args, input, statuses = [0]) => {
+    const key = JSON.stringify([root, args, input === undefined ? null : Buffer.from(input).toString("base64"), statuses]);
+    if (!answers.has(key)) answers.set(key, registerGit(root, args, input, statuses));
+    return answers.get(key);
+  };
+  realMemoizedGit.add(fn);
+  return fn;
+}
+
 // Answers about full object ids never change within a repository: the same commit always has the
 // same tree, parents and ancestors. Each is asked once per process. A name that can move ("HEAD")
-// is never cached, and neither is a failure.
+// is never cached across passes, and neither is a failure.
 const FULL_OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const fixedAnswers = new Map();
-function fixedGit(root, revisions, args) {
-  if (!revisions.every(revision => FULL_OID.test(revision))) return registerGit(root, args);
+function fixedGit(root, revisions, args, git = registerGit) {
+  const isRealGit = git === registerGit || realMemoizedGit.has(git);
+  if (!isRealGit) return git(root, args);
+  if (!revisions.every(revision => FULL_OID.test(revision))) return git(root, args);
   const key = JSON.stringify([root, args]);
   let answer = fixedAnswers.get(key);
   if (answer === undefined) fixedAnswers.set(key, answer = registerGit(root, args));
   return answer;
 }
 
-export function readGitFile(root, revision, path) {
-  const entries = nulFields(fixedGit(root, [revision], ["--literal-pathspecs", "ls-tree", "-z", revision, "--", path]));
+export function readGitFile(root, revision, path, git = registerGit) {
+  const entries = nulFields(fixedGit(root, [revision], ["--literal-pathspecs", "ls-tree", "-z", revision, "--", path], git));
   if (!entries.length) return null;
   const entry = /^(?:100644|100755) blob ([0-9a-f]{40,64})\t([\s\S]+)$/.exec(entries[0]);
   if (entries.length !== 1 || !entry || entry[2] !== path) throw new Error("invalid historical register entry: " + path);
-  return fixedGit(root, [entry[1]], ["cat-file", "blob", entry[1]]);
+  return fixedGit(root, [entry[1]], ["cat-file", "blob", entry[1]], git);
 }
 
 // The protected changes register: the frozen shared file plus one fragment
@@ -68,10 +86,10 @@ const blobCache = new Map();
 // closed. Other directory entries hold no rows here; the worktree check
 // refuses them. One `ls-tree` per revision, and one batched read of the
 // blobs not seen before.
-export function registerFilesAt(root, revision, paths) {
+export function registerFilesAt(root, revision, paths, git = registerGit) {
   const plain = [];
   const fragments = [];
-  for (const record of nulFields(fixedGit(root, [revision], ["--literal-pathspecs", "ls-tree", "-z", revision, "--", ...paths]))) {
+  for (const record of nulFields(fixedGit(root, [revision], ["--literal-pathspecs", "ls-tree", "-z", revision, "--", ...paths], git))) {
     const tab = record.indexOf("\t");
     const path = record.slice(tab + 1);
     const entry = /^(?:100644|100755) blob ([0-9a-f]{40,64})$/.exec(record.slice(0, tab));
@@ -86,7 +104,7 @@ export function registerFilesAt(root, revision, paths) {
   fragments.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   const files = [...plain, ...fragments];
   const unseen = files.filter(({ oid }) => !blobCache.has(oid));
-  for (const [oid, blob] of historyBlobs(unseen, (args, input) => registerGit(root, args, input))) blobCache.set(oid, blob);
+  for (const [oid, blob] of historyBlobs(unseen, (args, input) => git(root, args, input))) blobCache.set(oid, blob);
   return files.map(({ path, oid }) => ({ path, source: blobCache.get(oid) }));
 }
 
@@ -94,26 +112,27 @@ export function registerFilesAt(root, revision, paths) {
 // registerFilesAt) whose files together form one register: a row counts as
 // present at a revision when any of its files holds it, so it is valid or
 // invalid whichever file holds it.
-export function resolveSelfRow(root, path, matches) {
+// `git` is registerGit or a memoizedRegisterGit shared by the calls of one pass.
+export function resolveSelfRow(root, path, matches, git = registerGit) {
   const paths = Array.isArray(path) ? path : [path];
-  const hasRow = revision => registerFilesAt(root, revision, paths).some(({ source }) => matches(source.toString("utf8")));
+  const hasRow = revision => registerFilesAt(root, revision, paths, git).some(({ source }) => matches(source.toString("utf8")));
   // A new worktree row can only have prospective provenance relative to HEAD;
   // callers must independently check the associated changed content.
   // Every step below reads this one commit, so a moving HEAD cannot mix two histories.
-  const head = registerGit(root, ["rev-parse", "--verify", "HEAD^{commit}"]).toString("ascii").trim();
-  if (!hasRow(head)) return { commit: null, parents: ["HEAD"], mergedOnto: [] };
+  const head = git(root, ["rev-parse", "--verify", "HEAD^{commit}"]).toString("ascii").trim();
+  if (!hasRow(head)) return { commit: null, parents: [head], mergedOnto: [] };
 
   const ambiguous = () => new Error("self row has no unambiguous introducing change");
   // True when `commit` is `descendant` or one of its ancestors. Any Git
   // failure throws, so an unreadable history never reads as "not an ancestor".
   const reachableFrom = (commit, descendant) =>
-    fixedGit(root, [commit, descendant], ["rev-list", "--max-count=1", commit, "--not", descendant]).length === 0;
+    fixedGit(root, [commit, descendant], ["rev-list", "--max-count=1", commit, "--not", descendant], git).length === 0;
   const mergedOnto = [];
   // Follow the row's uninterrupted presence along the first-parent history of
   // `start`. Unrelated prose/row additions do not move its provenance forward;
   // a deleted and re-added exact row instead has a new introduction.
   const introduction = start => {
-    const history = fixedGit(root, [start], ["--literal-pathspecs", "log", "--first-parent", "--full-history", "--format=%H", start, "--", ...paths])
+    const history = fixedGit(root, [start], ["--literal-pathspecs", "log", "--first-parent", "--full-history", "--format=%H", start, "--", ...paths], git)
       .toString("ascii").trim().split("\n").filter(Boolean);
     let commit;
     for (const revision of history) {
@@ -121,7 +140,7 @@ export function resolveSelfRow(root, path, matches) {
       commit = revision;
     }
     if (!commit) throw new Error("cannot resolve self row introduction");
-    const parents = fixedGit(root, [commit], ["show", "-s", "--format=%P", commit]).toString("ascii").trim().split(" ").filter(Boolean);
+    const parents = fixedGit(root, [commit], ["show", "-s", "--format=%P", commit], git).toString("ascii").trim().split(" ").filter(Boolean);
     if (!parents.length || hasRow(parents[0])) throw ambiguous();
     const carriers = parents.slice(1).filter(hasRow);
     // No parent has the row: this commit wrote it (an ordinary commit, or a

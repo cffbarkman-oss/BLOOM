@@ -1,7 +1,9 @@
 /** Source-only package README rendering for scripts/index.mjs. Never import package code. */
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 
 // The registry is itself generated and checked against the source tree by frontier-todos.mjs.
 // Preserve its grouping, titles and design links rather than maintaining a second list of F-items.
