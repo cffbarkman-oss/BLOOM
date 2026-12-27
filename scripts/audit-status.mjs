@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { memoizedRegisterGit, readGitFile, resolveSelfRow } from "./register-self-row.mjs";
+import { memoizedRegisterGit, readGitFile, registerGit, resolveSelfRow } from "./register-self-row.mjs";
 import { nulFields } from "./security-scan-io.mjs";
 
 const FIX = "docs/audit/FIX-STATUS.md";
@@ -513,9 +513,20 @@ export function updateAuditStatus({ root = process.cwd(), write = false, validat
   checkFrozenFix(fixText, frozen);
   const checkPullRequest = pullRequestChecker(root, gh ? { gh, notices } : { notices });
   const git = memoizedRegisterGit();
-  const checkCommit = validateCommit ?? ((commit, context) => commit === "self"
-    ? validateSelfAuditRow(root, context, git) : pullRequestTarget(commit) ? checkPullRequest(commit) : validateAuditCommit(root, commit));
+  let usedSelfAudit = false;
+  const checkCommit = validateCommit ?? ((commit, context) => {
+    if (commit === "self") {
+      usedSelfAudit = true;
+      return validateSelfAuditRow(root, context, git);
+    }
+    return pullRequestTarget(commit) ? checkPullRequest(commit) : validateAuditCommit(root, commit);
+  });
   const result = deriveAuditStatus(JSON.parse(original), fixText, read(WAVE), checkCommit);
+  if (usedSelfAudit) {
+    const startHead = git(root, ["rev-parse", "--verify", "HEAD^{commit}"]).toString("ascii").trim();
+    const endHead = registerGit(root, ["rev-parse", "--verify", "HEAD^{commit}"]).toString("ascii").trim();
+    if (startHead !== endHead) throw new Error("HEAD moved during audit status check (" + startHead + " -> " + endHead + ")");
+  }
   const outputs = [[CATALOG, JSON.stringify(result.findings, null, 2) + "\n"], [OPEN, renderOpen(result)]];
   const drift = [];
   for (const [path, content] of outputs) {

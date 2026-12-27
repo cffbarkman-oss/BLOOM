@@ -23,23 +23,27 @@ export function registerGit(root, args, input, statuses = [0]) {
 // meanwhile (tcw-script-gates): each distinct call runs Git once and later
 // calls get the same bytes. A failing call is not stored and fails each time.
 // Callers make a new one per pass, so a later pass reads the repository again.
+const realMemoizedGit = new WeakSet();
 export function memoizedRegisterGit() {
   const answers = new Map();
-  return (root, args, input, statuses = [0]) => {
+  const fn = (root, args, input, statuses = [0]) => {
     const key = JSON.stringify([root, args, input === undefined ? null : Buffer.from(input).toString("base64"), statuses]);
     if (!answers.has(key)) answers.set(key, registerGit(root, args, input, statuses));
     return answers.get(key);
   };
+  realMemoizedGit.add(fn);
+  return fn;
 }
 
 // Answers about full object ids never change within a repository: the same commit always has the
 // same tree, parents and ancestors. Each is asked once per process. A name that can move ("HEAD")
-// is never cached, and neither is a failure.
+// is never cached across passes, and neither is a failure.
 const FULL_OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const fixedAnswers = new Map();
 function fixedGit(root, revisions, args, git = registerGit) {
-  if (git !== registerGit) return git(root, args);
-  if (!revisions.every(revision => FULL_OID.test(revision))) return registerGit(root, args);
+  const isRealGit = git === registerGit || realMemoizedGit.has(git);
+  if (!isRealGit) return git(root, args);
+  if (!revisions.every(revision => FULL_OID.test(revision))) return git(root, args);
   const key = JSON.stringify([root, args]);
   let answer = fixedAnswers.get(key);
   if (answer === undefined) fixedAnswers.set(key, answer = registerGit(root, args));
@@ -116,7 +120,7 @@ export function resolveSelfRow(root, path, matches, git = registerGit) {
   // callers must independently check the associated changed content.
   // Every step below reads this one commit, so a moving HEAD cannot mix two histories.
   const head = git(root, ["rev-parse", "--verify", "HEAD^{commit}"]).toString("ascii").trim();
-  if (!hasRow(head)) return { commit: null, parents: ["HEAD"], mergedOnto: [] };
+  if (!hasRow(head)) return { commit: null, parents: [head], mergedOnto: [] };
 
   const ambiguous = () => new Error("self row has no unambiguous introducing change");
   // True when `commit` is `descendant` or one of its ancestors. Any Git
