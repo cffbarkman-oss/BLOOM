@@ -36,16 +36,24 @@
  *   contradicts its reported size, or a Clock that contradicts the reply:
  *   unavailable (`source-error`).
  *
- * Mainnet stays behind the runner opt-in (7 Dec Q8, M2). Only the official
- * devnet hosts and loopback addresses count as devnet or localnet; any other
- * endpoint is read only when the caller's `env.BARK_MAINNET_READ` is exactly
- * "1". Without it nothing is sent and every fact the read covers is
- * unavailable (`mainnet-read-off`). A refused or failed read has no slot. Its
- * source then carries slot 0, and none of its facts is observed.
+ * Mainnet stays behind the runner opt-in (7 Dec Q8, M2). Only devnet and
+ * localnet are read without it. The official devnet hosts count as devnet. A
+ * loopback host is localnet only after a genesis check: before anything else,
+ * the reader asks the injected client for the genesis hash of the cluster
+ * behind it. A local validator makes its own genesis, so a public cluster's
+ * hash wins over the host: mainnet stays mainnet and devnet reads as devnet,
+ * while testnet is gated like an unknown host. A genesis hash that cannot be
+ * read, or is not the base58 form of 32 bytes, refuses the read as a source
+ * error, opt-in or not. Every other endpoint is read only when the caller's
+ * `env.BARK_MAINNET_READ` is exactly "1". Without it, no account request is
+ * sent and every covered fact is unavailable (`mainnet-read-off`). A refused or
+ * failed read observes nothing: its source carries no slot (null), and none of
+ * its facts is observed.
  *
- * Read-only: the injected client sends one read request and nothing else. The
- * module reads no process environment or clock of its own except `Date.now`
- * when the caller passes no `now`.
+ * Read-only: the injected client sends one read request and nothing else, or
+ * two for a loopback endpoint (its genesis hash, then the accounts). The module
+ * reads no process environment or clock of its own except `Date.now` when the
+ * caller passes no `now`.
  */
 
 import {
@@ -77,8 +85,12 @@ import type {
 } from "./authority-flags.js";
 
 export interface MintFactsReadOptions {
-  /** A `SolanaRpc`, or anything with its `host` and `getMultipleAccountsAt`. */
-  rpc: Pick<SolanaRpc, "host" | "getMultipleAccountsAt">;
+  /**
+   * A `SolanaRpc`, or anything with its `host` and `getMultipleAccountsAt`. A
+   * loopback endpoint also needs `getGenesisHash` (as on `SolanaRpc`), which
+   * answers the base58 genesis hash of the cluster behind it; its reply is re-checked here.
+   */
+  rpc: Pick<SolanaRpc, "host" | "getMultipleAccountsAt"> & Partial<Pick<SolanaRpc, "getGenesisHash">>;
   /** Commitment of the read, recorded with the facts. */
   commitment: "confirmed" | "finalized";
   /** The caller's environment: a mainnet endpoint is read only when `BARK_MAINNET_READ` is exactly "1". */
@@ -90,6 +102,12 @@ export interface MintFactsReadOptions {
 type MissingFact =
   | { status: "unknown"; reason: FactUnknownReason }
   | { status: "unavailable"; reason: FactUnavailableReason };
+
+/** The cluster label of an endpoint, and whether reading from it needs the opt-in. */
+interface Cluster {
+  label: string;
+  mainnet: boolean;
+}
 
 const CLOCK_SYSVAR = "SysvarC1ock11111111111111111111111111111111";
 const SYSVAR_OWNER = "Sysvar1111111111111111111111111111111111111";
@@ -103,6 +121,16 @@ const MAX_MILLISECONDS = 8_640_000_000_000_000;
 const LOOPBACK_HOSTS: readonly string[] = ["127.0.0.1", "localhost", "[::1]"];
 const DEVNET_HOSTS: readonly string[] = ["api.devnet.solana.com", "devnet.helius-rpc.com"];
 const MAINNET_HOSTS: readonly string[] = ["api.mainnet-beta.solana.com", "mainnet.helius-rpc.com"];
+/** Genesis hashes of the public clusters; a local validator's genesis is none of them. */
+const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const TESTNET_GENESIS = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
+
+const LOCALNET: Cluster = { label: "Solana localnet RPC", mainnet: false };
+const DEVNET: Cluster = { label: "Solana devnet RPC", mainnet: false };
+const MAINNET: Cluster = { label: "Solana mainnet RPC", mainnet: true };
+/** Any other endpoint, and a loopback endpoint with an unreadable or testnet genesis hash. */
+const OTHER: Cluster = { label: "Solana RPC", mainnet: true };
 
 const FIELD_MISSING: MissingFact = { status: "unknown", reason: "field-missing" };
 const SOURCE_ERROR: MissingFact = { status: "unavailable", reason: "source-error" };
@@ -142,14 +170,21 @@ function everyFact(missing: MissingFact): AuthorityFacts {
   };
 }
 
-/** The endpoint's cluster label, and whether a read from it needs the mainnet opt-in. */
-function endpointCluster(host: string | null): { label: string; mainnet: boolean } {
+/** The cluster an endpoint's host names, or null for a loopback host: its genesis hash decides. */
+function hostCluster(host: string | null): Cluster | null {
   if (typeof host === "string") {
-    if (LOOPBACK_HOSTS.includes(host.replace(/:\d+$/, ""))) return { label: "Solana localnet RPC", mainnet: false };
-    if (DEVNET_HOSTS.includes(host)) return { label: "Solana devnet RPC", mainnet: false };
-    if (MAINNET_HOSTS.includes(host)) return { label: "Solana mainnet RPC", mainnet: true };
+    if (LOOPBACK_HOSTS.includes(host.replace(/:\d+$/, ""))) return null;
+    if (DEVNET_HOSTS.includes(host)) return DEVNET;
+    if (MAINNET_HOSTS.includes(host)) return MAINNET;
   }
-  return { label: "Solana RPC", mainnet: true };
+  return OTHER;
+}
+
+/** The cluster behind a loopback endpoint: localnet, unless the genesis hash belongs to a public cluster. */
+function genesisCluster(genesis: string): Cluster {
+  if (genesis === MAINNET_GENESIS) return MAINNET;
+  if (genesis === DEVNET_GENESIS) return DEVNET;
+  return genesis === TESTNET_GENESIS ? OTHER : LOCALNET;
 }
 
 function observedSeconds(now: () => number): number {
@@ -233,8 +268,9 @@ function mintAccountFacts(account: RpcAccountInfo, bytes: Uint8Array, epoch: big
 
 /**
  * Reads one mint at one slot. Throws only on caller errors (a malformed mint,
- * commitment, environment or clock) and on errors that are not read failures;
- * a read that fails or is refused returns unavailable facts.
+ * commitment, environment or clock, or a client that cannot read a loopback
+ * endpoint's genesis hash) and on errors that are not read failures. A read
+ * that fails or is refused returns unavailable facts, with no slot.
  */
 export async function readMintFacts(mint: string, options: MintFactsReadOptions): Promise<SourcedAuthorityFacts> {
   if (!isAddress(mint)) throw new TypeError("mint must be a base58 address of 32 bytes");
@@ -244,25 +280,38 @@ export async function readMintFacts(mint: string, options: MintFactsReadOptions)
   }
   if (typeof env !== "object" || env === null) throw new TypeError("env must be the caller's environment");
   const now = options.now ?? Date.now;
-  const cluster = endpointCluster(rpc.host);
-  const sourced = (slot: number, facts: AuthorityFacts): SourcedAuthorityFacts => ({
+  const sourced = (cluster: Cluster, slot: number | null, facts: AuthorityFacts): SourcedAuthorityFacts => ({
     mint,
     source: { kind: "bark-read", source: cluster.label, observedAt: observedSeconds(now), slot, commitment },
     facts,
   });
 
-  if (cluster.mainnet && env.BARK_MAINNET_READ !== "1") return sourced(0, everyFact(READS_OFF));
+  let cluster = hostCluster(rpc.host);
+  if (cluster === null) {
+    if (typeof rpc.getGenesisHash !== "function") throw new TypeError("a loopback endpoint needs rpc.getGenesisHash");
+    let genesis: unknown;
+    try {
+      genesis = await rpc.getGenesisHash();
+    } catch (error) {
+      if (error instanceof ReadTransportError) return sourced(OTHER, null, everyFact(SOURCE_ERROR));
+      throw error;
+    }
+    // A genesis hash has an address's shape (base58 of 32 bytes); any other reply is malformed.
+    if (!isAddress(genesis)) return sourced(OTHER, null, everyFact(SOURCE_ERROR));
+    cluster = genesisCluster(genesis);
+  }
+  if (cluster.mainnet && env.BARK_MAINNET_READ !== "1") return sourced(cluster, null, everyFact(READS_OFF));
   let read: { slot: number; value: Array<RpcAccountInfo | null> };
   try {
     read = await rpc.getMultipleAccountsAt([mint, CLOCK_SYSVAR], commitment);
   } catch (error) {
-    if (error instanceof ReadTransportError) return sourced(0, everyFact(SOURCE_ERROR));
+    if (error instanceof ReadTransportError) return sourced(cluster, null, everyFact(SOURCE_ERROR));
     throw error;
   }
   const [account = null, clock = null] = read.value;
   const epoch = clockEpoch(clock, read.slot);
   const bytes = account === null ? null : accountBytes(account);
-  if (epoch === null || (account !== null && bytes === null)) return sourced(0, everyFact(SOURCE_ERROR));
-  if (account === null || bytes === null) return sourced(read.slot, everyFact(FIELD_MISSING));
-  return sourced(read.slot, mintAccountFacts(account, bytes, epoch));
+  if (epoch === null || (account !== null && bytes === null)) return sourced(cluster, null, everyFact(SOURCE_ERROR));
+  if (account === null || bytes === null) return sourced(cluster, read.slot, everyFact(FIELD_MISSING));
+  return sourced(cluster, read.slot, mintAccountFacts(account, bytes, epoch));
 }

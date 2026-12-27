@@ -14,7 +14,8 @@
  * shown together with the authority that can change it, and with any scheduled
  * fee change (S-17), so it reads as fixed only when that authority is observed
  * revoked. Observed values always name their source, time and, for Bark's own
- * reads, slot and commitment (S-3, S-10).
+ * reads, slot and commitment (S-3, S-10). A Bark read that observed nothing
+ * carries no slot, and its readings name none.
  *
  * The input is a plain fact interface, not a decoder: an RPC reader, a recorded
  * fixture or a provider adapter fills it. Bark's own read is primary (S-7).
@@ -110,9 +111,13 @@ export interface AuthorityFacts {
   transferHook: Fact<TransferHookFacts>;
 }
 
-/** Bark's own on-chain read, or a named provider. Times are Unix seconds. */
+/**
+ * Bark's own on-chain read, or a named provider. Times are Unix seconds. A Bark
+ * read's `slot` is null when the read observed nothing (refused, failed, or
+ * contradicted by its own reply). None of its facts may then be observed.
+ */
 export type FactSource =
-  | { kind: "bark-read"; source: string; observedAt: number; slot: number; commitment: "confirmed" | "finalized" }
+  | { kind: "bark-read"; source: string; observedAt: number; slot: number | null; commitment: "confirmed" | "finalized" }
   | { kind: "provider"; source: string; observedAt: number };
 
 export interface SourcedAuthorityFacts {
@@ -347,7 +352,8 @@ function checkSource(name: string, value: unknown): FactSource {
   if (commitment !== "confirmed" && commitment !== "finalized") {
     throw new TypeError(name + ".commitment must be confirmed or finalized");
   }
-  return { kind, source, observedAt, slot: requireCount(name + ".slot", record.slot, Number.MAX_SAFE_INTEGER), commitment };
+  const slot = record.slot === null ? null : requireCount(name + ".slot", record.slot, Number.MAX_SAFE_INTEGER);
+  return { kind, source, observedAt, slot, commitment };
 }
 
 function checkFacts(name: string, value: unknown): AuthorityFacts {
@@ -453,9 +459,10 @@ function isoTime(seconds: number): string {
 }
 
 function sourceScope(source: FactSource): string {
-  return source.kind === "bark-read"
-    ? "Bark read via " + source.source + " at slot " + source.slot + " (" + source.commitment + ", " + isoTime(source.observedAt) + ")"
-    : source.source + " (provider view, fetched " + isoTime(source.observedAt) + ")";
+  if (source.kind === "provider") return source.source + " (provider view, fetched " + isoTime(source.observedAt) + ")";
+  // A read that observed nothing has no slot to name.
+  const slot = source.slot === null ? "" : " at slot " + source.slot;
+  return "Bark read via " + source.source + slot + " (" + source.commitment + ", " + isoTime(source.observedAt) + ")";
 }
 
 function holders(addresses: readonly string[]): string {
@@ -608,7 +615,8 @@ function authorityOutcome(list: readonly Reading[], setting: Outcome): Outcome {
  * At most one source may be Bark's own read; source names must be unique, and
  * every source must describe `mint`. Malformed facts, a non-observed fact
  * without a reason, or a reason that does not belong to its state are contract
- * errors and throw. No sources at all gives every flag "not integrated".
+ * errors and throw, as is an observed fact from a Bark read without a slot. No
+ * sources at all gives every flag "not integrated".
  */
 export function assessAuthorityFlags(mint: string, sources: readonly SourcedAuthorityFacts[]): AuthorityFlagReport {
   requireAddress("mint", mint);
@@ -623,6 +631,10 @@ export function assessAuthorityFlags(mint: string, sources: readonly SourcedAuth
     if (names.includes(source.source)) throw new RangeError(name + " repeats the source " + source.source);
     names.push(source.source);
     const facts = checkFacts(name + ".facts", record.facts);
+    // S-10: a Bark observation always names its slot.
+    if (source.kind === "bark-read" && source.slot === null && Object.values(facts).some((fact) => fact.status === "observed")) {
+      throw new RangeError(name + " is a Bark read with observed facts but no slot");
+    }
     if (source.kind === "bark-read" && checked.some((item) => item.source.kind === "bark-read")) {
       throw new RangeError("at most one source may be a Bark read");
     }

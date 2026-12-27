@@ -128,7 +128,7 @@ export class FileEventLog extends InMemoryEventLog {
     if (this.#writeFailed) throw new LifecycleLogError("lifecycle log writes stopped after a failed append");
     try {
       mkdirSync(dirname(this.#path), { recursive: true });
-      appendFileSync(this.#path, encodeJSON(entry) + "\n", "utf8");
+      appendFileSync(this.#path, encodeJSON(entry) + "\n", { encoding: "utf8", mode: 0o600 });
     } catch (error) {
       this.#writeFailed = true;
       throw new LifecycleLogError("lifecycle log append failed", { cause: error });

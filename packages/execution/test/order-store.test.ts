@@ -487,8 +487,33 @@ test("AUD-158: invalid storage refuses reconciliation and preserves evidence", a
       ["closed-after-hold", [first, handoff, hold(3), { state: "rejected", at: 4 }]],
       ["expired-after-hold", [first, handoff, hold(3), { state: "expired", at: 4 }]],
       ["landed-after-hold", [first, handoff, hold(3), { state: "landed", at: 4 }]],
+      // exec-06: a hand-off is never expired, since the wallet may have signed it. Before: a terminal expiry.
+      ["expired-after-handoff", [first, handoff, { state: "expired", at: 3 }]],
+      ["expired-later-after-handoff", [first, handoff, { ...first, at: 3 }, { state: "expired", at: 4 }]],
     ];
     for (const [name, history] of refused) assert.equal(orderRecordDefect(unsigned(name, history)), "signature", name);
+
+    // exec-06: the absence release of an unanswered hand-off is the one last step after its hold. It needs an
+    // absence receipt. A recorded message digest is lowercase SHA-256 hex, on a record whose history shows the hand-off.
+    const release = { state: "rejected" as const, at: 4, note: "Finalized reconciliation found no execution." };
+    const messageSha256 = "0123456789abcdef".repeat(4);
+    const released = { ...unsigned("released", [first, handoff, hold(3), release]),
+      absence: { slot: 9, blockHeight: "21", historyFromSlot: 2 }, handoff: { messageSha256 } };
+    // Before: "signature", since nothing could follow the hold of a record with no signature.
+    assert.equal(orderRecordDefect(released), null);
+    for (const [name, record, defect] of [
+      ["release-without-receipt", { ...released, absence: undefined }, "signature"],
+      ["step-after-release", { ...released, history: [...released.history, { ...release, at: 5 }] }, "signature"],
+      ["digest-not-hex", { ...released, handoff: { messageSha256: "z".repeat(64) } }, "handoff"],
+      ["digest-upper-case", { ...released, handoff: { messageSha256: messageSha256.toUpperCase() } }, "handoff"],
+      ["digest-short", { ...released, handoff: { messageSha256: messageSha256.slice(2) } }, "handoff"],
+      ["digest-null", { ...released, handoff: null }, "handoff"],
+      ["digest-in-an-array", { ...released, handoff: { messageSha256: [messageSha256] } }, "handoff"],
+      ["digest-without-handoff", { ...unsigned("quoted-only", [first]), handoff: { messageSha256 } }, "handoff"],
+      ["digest-on-hold", { ...unsigned("held", [first, handoff, hold(3)]), handoff: { messageSha256 } }, null],
+    ] as const) {
+      assert.equal(orderRecordDefect(record as unknown as OrderRecord), defect, name);
+    }
 
     // The same rows are storable once they carry a signature, and a quote closed before signing needs none.
     const signedStore = new FileOrderStore(path());
@@ -527,6 +552,35 @@ test("AUD-158: invalid storage refuses reconciliation and preserves evidence", a
         (error: unknown) => error instanceof OrderStateError && error.message === "incomplete order snapshot");
     }
     assert.equal(new OrderReconciler({ persister: { complete: true, all: () => [quotedOnly], save: () => undefined } }).all().length, 1);
+  });
+
+  // exec-06 (#161 review): no version wrote such a row, since the hand-off and its hold came in one change, but
+  // a row edited by hand or damaged could say so. Before: it loaded complete, as a terminal expiry.
+  await t.test("exec-06: a hand-off stored as expired never loads as terminal: the store refuses it and leaves the file untouched", () => {
+    const quote = new OrderReconciler().register({ requestId: "w", lastValidBlockHeight: 20n, now: 1 });
+    const stored = (requestId: string, history: OrderRecord["history"]) => ({ ...quote, requestId, lastValidBlockHeight: "20",
+      state: history.at(-1)!.state, updatedAt: history.at(-1)!.at, history });
+    const first = { state: "quoted" as const, at: 1 };
+    const handoff = { state: "quoted" as const, at: 2, note: "handed to a wallet; awaiting its answer" };
+    const expiry = { state: "expired" as const, at: 3, note: "quote expired at block 20" };
+    for (const history of [[first, handoff, expiry], [first, handoff, { ...first, at: 3 }, { ...expiry, at: 4 }]]) {
+      const file = path();
+      const bytes = JSON.stringify([stored("ok", [first]), stored("w", history)]);
+      writeFileSync(file, bytes);
+      const loaded = new FileOrderStore(file);
+      assert.equal(loaded.complete, false);
+      assert.throws(() => loaded.get("w"), /incomplete/);
+      assert.throws(() => loaded.get("ok"), /incomplete/);
+      assert.throws(() => new OrderReconciler({ persister: loaded }), /incomplete/);
+      assert.equal(readFileSync(file, "utf8"), bytes);
+    }
+    // A quote that expired without a hand-off is a terminal expiry, and a held hand-off loads held, as before.
+    const file = path();
+    writeFileSync(file, JSON.stringify([stored("expired", [first, expiry]),
+      { ...stored("held", [first, handoff, { state: "unknown-pending-reconciliation", at: 3 }]), replaceable: false }]));
+    const book = new OrderReconciler({ persister: new FileOrderStore(file) });
+    assert.deepEqual(book.all().map((order) => [order.requestId, order.state]).sort(),
+      [["expired", "expired"], ["held", "unknown-pending-reconciliation"]]);
   });
 });
 

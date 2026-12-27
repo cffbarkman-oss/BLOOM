@@ -24,12 +24,16 @@ export const tools = { evidence, createEvidenceBundle };
 export const fact = <T>(value: T) => evidence("fact", "synthetic.fact", { state: "observed", value }, synthetic.context);
 export const missing = <T>(state: "unknown" | "unavailable" = "unknown") =>
   evidence<T>("fact", "synthetic.fact", { state });
+/** Graduation progress whose evidence method names its basis. Only the
+ * default basis, `quote-raised`, ranks when sorting by graduation progress. */
+export const progress = (value: number, method = "quote-raised") =>
+  evidence("fact", method, { state: "observed", value }, synthetic.context);
 export const subject = (origin: AdmissionSubject["origin"]): AdmissionSubject => ({
   projectId: synthetic.projectId, origin,
 });
 
 const rank = (recency: number, volume: number, holders: number, graduationProgress: number): RankingInputs => ({
-  recency: fact(recency), volume: fact(volume), holders: fact(holders), graduationProgress: fact(graduationProgress),
+  recency: fact(recency), volume: fact(volume), holders: fact(holders), graduationProgress: progress(graduationProgress),
 });
 const doc = (id: string, name: string, symbol: string, address: string, rankingInputs: RankingInputs): SearchDocument => ({
   id, name: fact(name), symbol: fact(symbol), address: fact<CanonicalTokenId>({ chain: "simulation", address }),

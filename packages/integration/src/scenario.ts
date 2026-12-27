@@ -38,6 +38,8 @@ export interface ScenarioReport {
   claimValid: boolean;
   keeperFired: string[];
   pagePhase: string;
+  /** Every value above comes from fixed fixtures and never from a live chain. */
+  synthetic: true;
 }
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -169,6 +171,7 @@ export function runScenario(): ScenarioReport {
     claimValid: verified.valid,
     keeperFired: ticked.fired.map((f) => f.order.id),
     pagePhase: page.phase,
+    synthetic: true,
   };
 }
 
@@ -186,6 +189,8 @@ export interface FailureReport {
   /** Labels without a source must be rejected before storage. */
   rejectedLabels: number;
   labelsStored: number;
+  /** Every value above comes from fixed fixtures and never from a live chain. */
+  synthetic: true;
 }
 
 /**
@@ -275,6 +280,7 @@ export function runFailureScenario(): FailureReport {
     tamperedClaimReason: tampered.valid ? "none" : tampered.reason,
     rejectedLabels: added.rejected.length,
     labelsStored: labelStore.size(),
+    synthetic: true,
   };
 }
 
@@ -287,6 +293,8 @@ export interface MigrationReport {
   lastPrice: number;
   /** True when the two venues' trades sit in one continuous series. */
   continuous: boolean;
+  /** Every value above comes from fixed fixtures and never from a live chain. */
+  synthetic: true;
 }
 
 /**
@@ -296,7 +304,7 @@ export interface MigrationReport {
  * lose it there. This indexes a curve trade and an AMM trade for the same mint into the same store
  * and reads the series back: if the candles are continuous, the seam is real rather than claimed.
  */
-export function runMigrationScenario(): MigrationReport & { markers: Array<{ time: number; kind: string; label: string }> } {
+export function runMigrationScenario(): MigrationReport & { markers: Array<{ time: number; kind: string; label: string; synthetic: true }> } {
   const wallet = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
   const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-migration-")), "events.jsonl"));
 
@@ -341,7 +349,7 @@ export function runMigrationScenario(): MigrationReport & { markers: Array<{ tim
   // appears because prices moved would be a guess dressed as data. Decoding the real capture lives
   // in pumpswap's tests (markers.test.ts); this scenario proves the marker travels with the series.
   const markers = [
-    { time: 1_700_000_060, kind: "graduation", label: "graduated to PumpSwap" },
+    { time: 1_700_000_060, kind: "graduation", label: "graduated to PumpSwap", synthetic: true as const },
   ];
 
   return {
@@ -352,6 +360,7 @@ export function runMigrationScenario(): MigrationReport & { markers: Array<{ tim
     lastPrice: candles[candles.length - 1]?.close ?? 0,
     continuous: candles.length === 2 && (candles[0]?.time ?? 0) < (candles[1]?.time ?? 0),
     markers,
+    synthetic: true,
   };
 }
 
