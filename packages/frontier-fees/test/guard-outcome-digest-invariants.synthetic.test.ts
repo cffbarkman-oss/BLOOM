@@ -136,6 +136,14 @@ test("full withholding can reach zero but cannot create debt", () => {
   assert.throws(() => outcome({ ...empty, receipts: [full, receipt] }), /duplicate destination/);
 });
 
+test("one base unit of withholding is recorded as proceeds expense", () => {
+  const one = { destination: "recipient/one", gross: 1n, withholding: 1n, minimum: 0n };
+  const zero = { destination: "recipient/zero", gross: 1n, withholding: 0n, minimum: 1n };
+  const result = outcome({ ...empty, receipts: [one, zero] });
+  assert.deepEqual(result.receipts, [{ ...one, net: 0n }, { ...zero, net: 1n }]);
+  assert.deepEqual(result.expense, [{ ...debit("recipient/one", 1n), basis: "proceeds" }]);
+});
+
 test("unknown branches and missing vectors cannot imply zero exposure", () => {
   for (const value of [null, "unknown", {}, { kind: "unknown" }]) {
     assert.throws(() => outcome(value as Branch), TypeError);
