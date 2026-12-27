@@ -273,10 +273,10 @@ test("liquidity drop: each threshold is inclusive and nothing below it alerts", 
   assert.equal(liquidityDropAlert(MINT, { previousUsd, currentUsd: 7_001 }), null);
 });
 
-test("liquidity drop, current behaviour: rounding lets 29.996 percent fire a 30 percent rule", () => {
-  // The comparison uses the rounded figure, while the sibling share rules use floor.
+test("liquidity drop: 29.996 percent shows as 30 percent but does not fire a 30 percent rule", () => {
+  // The comparison uses the unrounded drop. Only the reported figure is rounded.
   const near = liquidityDrop({ previousUsd: 10_000, currentUsd: 7_000.4 });
-  assert.deepEqual([near.dropBps, near.triggered], [3000, true]);
+  assert.deepEqual([near.dropBps, near.triggered], [3000, false]);
   const under = liquidityDrop({ previousUsd: 10_000, currentUsd: 7_000.6 });
   assert.deepEqual([under.dropBps, under.triggered], [2999, false]);
 });
@@ -298,16 +298,15 @@ test("liquidity drop: bad baselines and readings throw, never calm nulls", () =>
   assert.equal(liquidityDrop({ previousUsd: Number.MIN_VALUE, currentUsd: 0 }).dropBps, 10_000);
 });
 
-test("liquidity drop, current behaviour: the threshold option itself is not validated", () => {
+test("liquidity drop: a NaN or negative threshold is refused, and zero still alerts on a rise", () => {
   const drained = { previousUsd: 10_000, currentUsd: 0 };
   const rose = { previousUsd: 10_000, currentUsd: 12_000 };
-  // A NaN threshold silences even a full drain.
-  assert.equal(liquidityDropAlert(MINT, drained, { minDropBps: Number.NaN }), null);
-  // A zero or negative threshold alerts on a rise.
-  for (const minDropBps of [0, -1]) {
-    const raised = liquidityDropAlert(MINT, rose, { minDropBps });
-    assert.equal(raised?.message, MINT + " liquidity fell 0.0% (from 10000 to 12000 USD)");
-  }
+  // A NaN threshold would silence even a full drain, and a negative one would alert on a rise.
+  assert.throws(() => liquidityDropAlert(MINT, drained, { minDropBps: Number.NaN }), RangeError);
+  assert.throws(() => liquidityDropAlert(MINT, rose, { minDropBps: -1 }), RangeError);
+  // Current behaviour: a zero threshold alerts on a rise.
+  const raised = liquidityDropAlert(MINT, rose, { minDropBps: 0 });
+  assert.equal(raised?.message, MINT + " liquidity fell 0.0% (from 10000 to 12000 USD)");
 });
 
 test("liquidity drop: the deepest pair is the same in any order, and unknown is not zero", () => {
@@ -327,8 +326,8 @@ test("liquidity drop: the deepest pair is the same in any order, and unknown is 
 
   assert.equal(deepestLiquidityUsd([...junk, { liquidity: { usd: 0 } }]), 0);
   assert.equal(deepestLiquidityUsd([...junk, { liquidity: {} }]), null);
-  // Current behaviour: a negative figure passes through and is not unknown.
-  assert.equal(deepestLiquidityUsd([{ liquidity: { usd: -5 } }, { liquidity: { usd: -9 } }]), -5);
+  // A negative figure is malformed, so it is unknown and never a depth.
+  assert.equal(deepestLiquidityUsd([{ liquidity: { usd: -5 } }, { liquidity: { usd: -9 } }]), null);
 });
 
 test("liquidity drop: frozen observations give equal alerts, and only the text is rounded", () => {

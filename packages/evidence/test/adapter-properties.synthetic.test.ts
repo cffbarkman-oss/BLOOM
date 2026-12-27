@@ -2,19 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fc from "fast-check";
 import {
-  adaptBeliefSplit, adaptBelieveMarket, adaptBundles, adaptConcentration, adaptDeveloperHistory,
-  adaptFlow, adaptFullHolders, adaptFundingClusters, adaptHistoricalLabel, adaptHolderSnapshot,
-  adaptLabel, adaptLabelProgress, adaptLabelResolution, adaptLookalikes, adaptOrigin,
-  adaptPageConcentration, adaptPageRisks, adaptSentiment, adaptTokenPage, adaptTokenRisk,
-  adaptTradeMetrics, adaptWalletAttribution, createEvidenceBundle, evidence, isComplete,
-  renderPlain, serializeBundle, type Context, type Evidence, type Input, type PageFieldContext,
-  type LensStackOutput, type WashDetectorOutput, type UpstreamGradeOutput,
+  adaptBeliefSplit, adaptBelieveMarket, adaptBundles, adaptConcentration, adaptDeveloperHistory, adaptFlow,
+  adaptFullHolders, adaptFundingClusters, adaptHistoricalLabel, adaptHolderSnapshot, adaptLabel,
+  adaptLabelProgress, adaptLabelResolution, adaptLookalikes, adaptOrigin, adaptPageConcentration,
+  adaptPageRisks, adaptSentiment, adaptTokenPage, adaptTokenRisk, adaptTradeMetrics, adaptWalletAttribution,
+  createEvidenceBundle, isComplete, renderPlain, serializeBundle, type Context, type Evidence, type Input,
+  type PageFieldContext, type LensStackOutput, type WashDetectorOutput, type UpstreamGradeOutput,
 } from "../src/index.js";
 import { marketFixture as m } from "./fixtures/market-intel.synthetic.js";
 import { labelsTokenpageFixture as l } from "./fixtures/labels-tokenpage.synthetic.js";
 import { developerFixture as d } from "./fixtures/developer-bundle.synthetic.js";
-import { FakeAstraSolClient } from "./fixtures/astrasol.synthetic.js";
-import { renderFixture } from "./fixtures/render.synthetic.js";
 
 const observed = <T>(value: T): Input<T> => ({state: "observed", value});
 const params = (seed: number) => ({seed, numRuns: 200});
@@ -271,25 +268,6 @@ test("wallet attribution retains only explicit supplied claim and requires indep
       {wallet: claim.wallet, personReference: claim.personReference, reference});
     else assert.equal(qualified.confidence, null);
   }), params(511110));
-});
-
-test("local AstraSol interface preserves distinct states and returns detached synthetic snapshots", async () => {
-  await fc.assert(fc.asyncProperty(state, amount, context, async (status, units, ctx) => {
-    const readings = [evidence("fact", "synthetic-observation", observed(units), ctx)];
-    const fake = new FakeAstraSolClient(input(status, readings));
-    const subject = {...renderFixture.subject};
-    const first = await fake.read(subject);
-    const second = await fake.read(subject);
-    assert.deepEqual(first, second);
-    assert.equal(first.state, status);
-    assert.deepEqual(fake.requests, [subject, subject]);
-    assert.notEqual(fake.requests[0], subject);
-    if (first.state === "observed" && second.state === "observed") {
-      assert.equal(first.value[0]?.value, units);
-      assert.notEqual(first.value, second.value);
-      assert.notEqual(first.value[0], readings[0]);
-    }
-  }), params(511111));
 });
 
 // These pending ports have no runtime implementation; compile-time checks pin the

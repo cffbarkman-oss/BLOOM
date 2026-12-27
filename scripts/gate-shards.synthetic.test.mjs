@@ -6,9 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { GATES, runChecks } from "./check-all.mjs";
+import { GATES, checkAll, runChecks } from "./check-all.mjs";
 import { UNIT_GATE, UNIT_SHARDS, judge, planGates, runShard, shardNames } from "./gate-shards.mjs";
-import { FILE_SECONDS, applyTestShard, listDigest, partition, readShardNote, testShard } from "./test-shards.mjs";
+import { FILE_SECONDS, applyTestShard, listDigest, partition, partitionDigest, readShardNote, testShard } from "./test-shards.mjs";
 
 const WRAPPER = fileURLToPath(new URL("./with-tmpdir.mjs", import.meta.url));
 const PERF = { false: { BARK_PERF_RUN: "0" }, true: { BARK_PERF_RUN: "1" } };
@@ -233,7 +233,7 @@ test("BARK_TEST_SHARD is exact, and only a node test command takes it", () => {
   assert.deepEqual(parts.flatMap(part => part.args.slice(3)).sort(), FILES);
   for (const [at, part] of parts.entries()) {
     assert.deepEqual(part.args.slice(0, 3), args.slice(0, 3));
-    assert.deepEqual(readShardNote("x\n" + part.note + "\ny"), { index: at + 1, total: 3, files: part.args.length - 3, listed: FILES.length, list: listDigest(FILES) });
+    assert.deepEqual(readShardNote("x\n" + part.note + "\ny"), { index: at + 1, total: 3, files: part.args.length - 3, listed: FILES.length, list: partitionDigest(partition(FILES, 3)) });
   }
   assert.equal(readShardNote("TAP version 13"), null);
   const env = { BARK_TEST_SHARD: "1/2" };
@@ -260,4 +260,75 @@ test("the wrapper runs only its part, and a nested wrapper gets its whole list",
   assert.match(run({}).stdout, /^# tests 4$/m);
   const refused = run({ BARK_TEST_SHARD: "3/2" });
   assert.deepEqual([refused.status, refused.stdout], [2, ""]);
+});
+
+
+test("ambient BARK_TEST_SHARD is rejected by checkAll and stripped from audit shard and direct runChecks", async t => {
+  const root = folder(t);
+  const out = sink(), err = sink();
+  const code = checkAll({ root, env: { BARK_TEST_SHARD: "1/4" }, synthetic: true, stdout: out, stderr: err, spawn: () => { throw new Error("should not spawn"); } });
+  assert.equal(code, 2);
+  assert.match(err.out.text, /BARK_TEST_SHARD/);
+  const summary = JSON.parse(readFileSync(join(root, "dist/gate-summary.synthetic.json"), "utf8"));
+  assert.equal(summary.mode, "invalid");
+  assert.equal(summary.status, "invalid");
+  const prev = process.env.BARK_TEST_SHARD;
+  process.env.BARK_TEST_SHARD = "1/4";
+  const seenDirect = [];
+  try {
+    const directCode = runChecks({
+      root, synthetic: true, stdout: sink(), stderr: sink(),
+      spawn: (_cmd, _args, options) => { seenDirect.push(options?.env?.BARK_TEST_SHARD); return { status: 0, stdout: "", stderr: "" }; },
+    });
+    assert.equal(directCode, 0);
+  } finally {
+    if (prev === undefined) delete process.env.BARK_TEST_SHARD;
+    else process.env.BARK_TEST_SHARD = prev;
+  }
+  assert.ok(seenDirect.length > 0 && seenDirect.every(v => v === undefined), "ambient BARK_TEST_SHARD leaked to runChecks");
+  const seenAudit = [];
+  const auditCode = await runShard("audit", {
+    root, env: { BARK_TEST_SHARD: "1/4" }, jobs: 1, node: 22, synthetic: true, stdout: sink(), stderr: sink(),
+    spawn: (cmd, args, options) => { seenAudit.push([nameOf(cmd, args), options.env?.BARK_TEST_SHARD]); return { status: 0, stdout: "", stderr: "" }; },
+  });
+  assert.equal(auditCode, 0);
+  assert.ok(seenAudit.some(([n]) => n === "system tests") && seenAudit.every(([, v]) => v === undefined), "ambient BARK_TEST_SHARD leaked to audit shard");
+});
+
+test("merger rejects synthetic evidence in real runs, foreign revisions/runIds, null digests, and mixed partition plans", async t => {
+  const shaA = "a".repeat(40);
+  const shaB = "b".repeat(40);
+  const envA = { BARK_PERF_RUN: "0", GITHUB_ACTIONS: "true", GITHUB_SHA: shaA, GITHUB_RUN_ID: "1001" };
+  const root = folder(t);
+  for (const shard of shardNames(false)) {
+    const machine = join(root, "machine-" + shard);
+    mkdirSync(machine);
+    const rc = await runShard(shard, { root: machine, env: envA, spawn: gateProcess(), jobs: 4, node: 22, synthetic: true, stdout: sink(), stderr: sink() });
+    assert.equal(rc, 0, shard);
+    cpSync(join(machine, "dist/gate-shard.json"), join(root, "gate-shard-node-22-" + shard, "gate-shard.json"));
+  }
+  assert.equal(judge(root, { root, env: envA, node: 22, synthetic: true, stdout: sink(), stderr: sink() }), 0);
+  assert.equal(judge(root, { root: folder(t), env: envA, node: 22, synthetic: false, stdout: sink(), stderr: sink() }), 1);
+  assert.equal(judge(root, { root, env: { ...envA, GITHUB_SHA: shaB }, node: 22, synthetic: true, stdout: sink(), stderr: sink() }), 1);
+  assert.equal(judge(root, { root, env: { ...envA, GITHUB_RUN_ID: "2002" }, node: 22, synthetic: true, stdout: sink(), stderr: sink() }), 1);
+  const nullRoot = folder(t);
+  cpSync(root, nullRoot, { recursive: true });
+  for (let i = 1; i <= UNIT_SHARDS; i++) {
+    const f = join(nullRoot, "gate-shard-node-22-unit-" + i, "gate-shard.json");
+    const doc = JSON.parse(readFileSync(f, "utf8"));
+    doc.gates[0].unit.list = null;
+    writeFileSync(f, JSON.stringify(doc, null, 2) + "\n");
+  }
+  assert.equal(judge(nullRoot, { root: nullRoot, env: envA, node: 22, synthetic: true, stdout: sink(), stderr: sink() }), 1);
+  const plan1 = partition(FILES, UNIT_SHARDS, {});
+  const plan2 = [plan1[0].slice(0, -1).concat(plan1[1][0]), plan1[1].slice(1).concat(plan1[0].at(-1)), plan1[2], plan1[3]];
+  assert.deepEqual(plan1.map(x => x.length), plan2.map(x => x.length));
+  assert.notEqual(partitionDigest(plan1), partitionDigest(plan2));
+  const mixRoot = folder(t);
+  cpSync(root, mixRoot, { recursive: true });
+  const f1 = join(mixRoot, "gate-shard-node-22-unit-1", "gate-shard.json");
+  const doc1 = JSON.parse(readFileSync(f1, "utf8"));
+  doc1.gates[0].unit.list = partitionDigest(plan2);
+  writeFileSync(f1, JSON.stringify(doc1, null, 2) + "\n");
+  assert.equal(judge(mixRoot, { root: mixRoot, env: envA, node: 22, synthetic: true, stdout: sink(), stderr: sink() }), 1);
 });

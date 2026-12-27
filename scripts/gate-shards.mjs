@@ -51,6 +51,21 @@ const measured = env => env.BARK_PERF_RUN === "1";
 const nodeMajor = () => Number(process.versions.node.split(".")[0]);
 const RESULT_FILE = "dist/gate-shard.json";
 const sameCommand = (gate, command, args) => JSON.stringify(gate[1]) === JSON.stringify([command, ...args]);
+const HEX40 = /^[0-9a-f]{40}$/u;
+const HEX64 = /^[0-9a-f]{64}$/u;
+const RUN_ID = /^[1-9]\d*$/u;
+
+/** Commit SHA and workflow run ID binding a shard artifact to its CI run. Required in GitHub Actions; validated when set. */
+export function runProvenance(env = process.env) {
+  const inActions = env.GITHUB_ACTIONS === "true";
+  const rawSha = env.GITHUB_SHA;
+  const rawRunId = env.GITHUB_RUN_ID;
+  const sha = rawSha === undefined || rawSha === "" ? null : HEX40.test(rawSha) ? rawSha : undefined;
+  const runId = rawRunId === undefined || rawRunId === "" ? null : RUN_ID.test(rawRunId) ? rawRunId : undefined;
+  if (sha === undefined || (inActions && sha === null)) return { error: "invalid or missing GITHUB_SHA" };
+  if (runId === undefined || (inActions && runId === null)) return { error: "invalid or missing GITHUB_RUN_ID" };
+  return { sha, runId };
+}
 
 /** Runs one shard. check-all's runner takes the gate names as its subset, so scheduling, output, limits and the
  * keep-going rule are the ones of `npm run check`. */
@@ -60,15 +75,18 @@ export async function runShard(shard, { root = process.cwd(), env = process.env,
   rmSync(destination, { force: true });
   const plan = planGates(measured(env), gates);
   const pool = jobs === undefined ? gateJobs(env) : { jobs };
-  if (pool.error !== undefined || !Object.hasOwn(plan, shard) || plan[shard].length === 0) {
-    stderr.write((pool.error ?? "unknown gate shard: " + shard) + "\n");
+  const provenance = runProvenance(env);
+  if (pool.error !== undefined || provenance.error !== undefined || !Object.hasOwn(plan, shard) || plan[shard].length === 0) {
+    stderr.write((pool.error ?? provenance.error ?? "unknown gate shard: " + shard) + "\n");
     return 2;
   }
+  // Never inherit an ambient BARK_TEST_SHARD (for example into the audit shard's system tests).
+  const { BARK_TEST_SHARD: _ignored, ...baseEnv } = env;
   const results = new Map();
   const collect = async (command, args, options) => {
     const gate = gates.find(entry => sameCommand(entry, command, args));
     const started = performance.now();
-    const childEnv = gate[0] === UNIT_GATE ? { ...env, BARK_TEST_SHARD: shard.slice("unit-".length) + "/" + UNIT_SHARDS } : env;
+    const childEnv = gate[0] === UNIT_GATE ? { ...baseEnv, BARK_TEST_SHARD: shard.slice("unit-".length) + "/" + UNIT_SHARDS } : baseEnv;
     const run = await Promise.resolve().then(() => spawn(command, args, { ...options, env: { ...childEnv } }))
       .catch(error => ({ status: null, error: error instanceof Error ? error : new Error(String(error)) }));
     const elapsedMs = Math.max(0, Math.round(performance.now() - started));
@@ -86,7 +104,7 @@ export async function runShard(shard, { root = process.cwd(), env = process.env,
     ...(pool.jobs === 1 ? { jobs: 2, poolSafe: [] } : { jobs: pool.jobs }) });
   mkdirSync(join(root, "dist"), { recursive: true });
   writeFileSync(destination, JSON.stringify({
-    schemaVersion: 1, shard, node, perf: measured(env), gates: plan[shard].map(name => results.get(name)),
+    schemaVersion: 1, shard, node, perf: measured(env), synthetic: Boolean(synthetic), sha: provenance.sha, runId: provenance.runId, gates: plan[shard].map(name => results.get(name)),
   }, null, 2) + "\n", { mode: 0o600 });
   return code;
 }
@@ -96,7 +114,7 @@ const fields = value => value !== null && typeof value === "object" && !Array.is
 const natural = value => Number.isSafeInteger(value) && value >= 0;
 
 /** One shard's results, or the reason they cannot be used. */
-function readShard(directory, shard, { perf, node, names }) {
+function readShard(directory, shard, { perf, node, names, synthetic = false, sha = null, runId = null }) {
   const file = join(directory, "gate-shard-node-" + node + "-" + shard, "gate-shard.json");
   if (!existsSync(file)) return { reason: "no result: the job failed before or outside its gates" };
   const found = lstatSync(file);
@@ -107,7 +125,15 @@ function readShard(directory, shard, { perf, node, names }) {
   } catch {
     return { reason: "the result is not JSON" };
   }
-  if (fields(value) !== "gates,node,perf,schemaVersion,shard" || value.schemaVersion !== 1 || !Array.isArray(value.gates)) return { reason: "the result does not match the schema" };
+  if (fields(value) !== "gates,node,perf,runId,schemaVersion,sha,shard,synthetic" || value.schemaVersion !== 1 ||
+      typeof value.synthetic !== "boolean" || !Array.isArray(value.gates)) {
+    return { reason: "the result does not match the schema" };
+  }
+  const shaOk = value.sha === null || (typeof value.sha === "string" && HEX40.test(value.sha));
+  const runOk = value.runId === null || (typeof value.runId === "string" && RUN_ID.test(value.runId));
+  if (!shaOk || !runOk) return { reason: "the result has an invalid revision or run id" };
+  if (value.synthetic !== Boolean(synthetic)) return { reason: "the result synthetic flag does not match this run" };
+  if (value.sha !== sha || value.runId !== runId) return { reason: "the result belongs to another commit or workflow run" };
   if (value.shard !== shard || value.node !== node || value.perf !== perf) return { reason: "the result belongs to another shard, Node version or run mode" };
   if (JSON.stringify(value.gates.map(row => row?.name)) !== JSON.stringify(names)) return { reason: "the result does not list exactly this shard's gates" };
   const valid = row => fields(row) === (row.name === UNIT_GATE ? "elapsedMs,name,processError,rendered,status,unit" : "elapsedMs,name,processError,rendered,status") &&
@@ -131,20 +157,20 @@ function joinUnitParts(parts) {
   }
   const notes = rows.map(row => row.unit);
   const whole = notes.every((note, at) => note !== null && fields(note) === "files,index,list,listed,total" && note.index === at + 1 && note.total === parts.length &&
-    natural(note.files) && note.files > 0 && note.listed === notes[0]?.listed && note.list === notes[0]?.list) &&
+    natural(note.files) && note.files > 0 && typeof note.list === "string" && HEX64.test(note.list) && note.listed === notes[0]?.listed && note.list === notes[0]?.list) &&
     notes.reduce((sum, note) => sum + note.files, 0) === notes[0].listed;
   return whole ? { status: "pass", elapsedMs, rendered: "", processError: null }
     : { status: "fail", elapsedMs, rendered: "the unit test parts do not add up to one complete file list\n", processError: null };
 }
 
 /** Every gate's result by name, from the files the shards wrote. */
-export function mergeShards(directory, { perf, node = nodeMajor(), gates = GATES } = {}) {
+export function mergeShards(directory, { perf, node = nodeMajor(), gates = GATES, synthetic = false, sha = null, runId = null } = {}) {
   const plan = planGates(perf, gates);
   const merged = new Map();
   const missing = (shard, reason) => ({ status: "fail", elapsedMs: 0, processError: null, rendered: "gate shard " + shard + " (Node " + node + "): " + reason + "\n" });
   const parts = [];
   for (const [shard, names] of Object.entries(plan)) {
-    const { gates: rows, reason } = readShard(directory, shard, { perf, node, names });
+    const { gates: rows, reason } = readShard(directory, shard, { perf, node, names, synthetic, sha, runId });
     for (const [at, name] of names.entries()) {
       const row = rows === undefined ? missing(shard, reason) : rows[at];
       if (name === UNIT_GATE) parts.push([shard, row]);
@@ -157,7 +183,16 @@ export function mergeShards(directory, { perf, node = nodeMajor(), gates = GATES
 
 /** Judges a run: check-all's runner over the merged results, in GATES order. No process starts here. */
 export function judge(directory, { root = process.cwd(), env = process.env, gates = GATES, stdout = process.stdout, stderr = process.stderr, synthetic = false, node } = {}) {
-  const merged = mergeShards(directory, { perf: measured(env), node, gates });
+  if (env.BARK_TEST_SHARD !== undefined) {
+    stderr.write("BARK_TEST_SHARD cannot be set on gate-shards merge\n");
+    return 2;
+  }
+  const provenance = runProvenance(env);
+  if (provenance.error !== undefined) {
+    stderr.write(provenance.error + "\n");
+    return 2;
+  }
+  const merged = mergeShards(directory, { perf: measured(env), node, gates, synthetic, sha: provenance.sha, runId: provenance.runId });
   let now = 0;
   const replay = (command, args) => {
     const [name] = gates.find(entry => sameCommand(entry, command, args));

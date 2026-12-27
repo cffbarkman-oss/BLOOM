@@ -69,8 +69,12 @@ export function partition(files, total, seconds = FILE_SECONDS) {
   return load.map((_, at) => byCost.filter(file => part.get(file) === at));
 }
 
-/** One number for the whole file list, so machines that saw different lists cannot be merged. */
+/** One number for the whole file list. */
 export const listDigest = files => createHash("sha256").update([...files].sort().join("\n")).digest("hex");
+
+/** One number for the complete partition assignment, so two different partition plans cannot be mixed even when
+ * they have the same input list and matching per-shard file counts. */
+export const partitionDigest = parts => createHash("sha256").update(parts.map(part => [...part].sort().join("\n")).join("\0")).digest("hex");
 
 const NOTE = /^# bark-test-shard (\d+)\/(\d+) files=(\d+) listed=(\d+) list=([0-9a-f]{64})$/mu;
 
@@ -83,12 +87,13 @@ export function applyTestShard(command, args, env = process.env) {
     throw new Error("BARK_TEST_SHARD needs a `node --test [options] <files>` command");
   }
   const files = args.slice(at);
-  const mine = partition(files, shard.total)[shard.index - 1];
+  const parts = partition(files, shard.total);
+  const mine = parts[shard.index - 1];
   // `node --test` without files would search the tree by itself.
   if (mine.length === 0) throw new Error("BARK_TEST_SHARD " + shard.index + "/" + shard.total + " has no test file");
   return {
     args: [...args.slice(0, at), ...mine],
-    note: "# bark-test-shard " + shard.index + "/" + shard.total + " files=" + mine.length + " listed=" + files.length + " list=" + listDigest(files),
+    note: "# bark-test-shard " + shard.index + "/" + shard.total + " files=" + mine.length + " listed=" + files.length + " list=" + partitionDigest(parts),
   };
 }
 
