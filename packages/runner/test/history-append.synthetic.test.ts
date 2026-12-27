@@ -307,3 +307,32 @@ test("trade identity survives bad enrichment + JSONL suffix", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("same-batch bad enrichment keeps valid staged identity + order", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-candle-batch-"));
+  try {
+    const pathA = join(dir, "combined.ndjson"), pathB = join(dir, "separate.ndjson");
+    const combined = new FileEventStore(pathA), separate = new FileEventStore(pathB);
+    const mint = MINTS[0]!;
+    const base = trade(20, mint, 20, START + 60, { price: 50, baseSize: 1n, quoteSize: 50n });
+    delete base.transactionIndex;
+    const badEnrich = { ...base, transactionIndex: -1 };
+    const chainEnrich = { ...base, chain: "base" } as EventEnvelope & { chain?: string };
+    const txEnrich = { ...base, transactionIndex: 0 };
+    combined.append([base]);
+    combined.append([badEnrich, chainEnrich, txEnrich]);
+    separate.append([base]);
+    separate.append([badEnrich]);
+    separate.append([chainEnrich]);
+    separate.append([txEnrich]);
+    for (const store of [combined, separate, new FileEventStore(pathA), new FileEventStore(pathB)]) {
+      assert.throws(() => store.candleHistoryPage(mint, "1d", 10, undefined, true), { name: "PageIdentityMismatch" });
+      const item = store.tradeHistoryPage(mint, 10).items[0] as (EventEnvelope & { chain?: string }) | undefined;
+      assert.equal(item?.chain, "base");
+      assert.equal(item?.transactionIndex, 0);
+    }
+    assert.deepEqual(combined.tradeHistoryPage(mint, 10), separate.tradeHistoryPage(mint, 10));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -744,7 +744,7 @@ export class FileEventStore {
         // Never append a new ambiguous legacy ID from a complete legacy envelope producer.
         next = structuredClone(id === event.id ? event : { ...event, id });
       }
-      staged.set(id, next);
+      if (previous === undefined || !envelope(previous) || envelope(next)) staged.set(id, next);
       writes.push(next);
     }
     // A failed diagnostic append must fail the operation rather than conceal the conflict.
