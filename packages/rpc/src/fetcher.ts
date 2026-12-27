@@ -577,6 +577,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
    * after this slot. It moves with every list until a spare is sent, and again after the look back. */
   let listedTo: number | undefined;
   let pendingListedTo: number | undefined;
+  let pendingLastLength: number | undefined;
+  let pendingNewestSlot: number | undefined;
   let pendingPageBoundary: PageBoundary | undefined;
   let pendingPageSigs: Set<string> | undefined;
   let sparesLookedBackFor = 0;
@@ -624,8 +626,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     if (spareSentDuring) seedEpisodeDelivered();
     const limit = list.limit ?? pageSize;
     const boundedRows = rows.length > limit ? rows.slice(0, limit) : rows;
-    lastLength = boundedRows.length;
-    newestSlot = Math.max(newestSlot, boundedRows[0]?.slot ?? 0);
+    pendingLastLength = boundedRows.length;
+    pendingNewestSlot = boundedRows[0]?.slot;
     if (boundedRows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) pendingListedTo = boundedRows[0]!.slot;
     const pageSigs = new Set(boundedRows.map((r) => r.signature));
     pendingPageSigs = pageSigs;
@@ -641,6 +643,32 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
    * far enough, an unknown number of rows is recorded as missing. After a failure there are no more
    * long lists: one that blocks a provider for long makes the next read quiet, which asks for another.
    */
+  const commitPageContinuity = (): void => {
+    const committedLastLength = pendingLastLength as number | undefined;
+    if (committedLastLength !== undefined) lastLength = committedLastLength;
+    const committedNewestSlot = pendingNewestSlot as number | undefined;
+    if (committedNewestSlot !== undefined) newestSlot = Math.max(newestSlot, committedNewestSlot);
+    const committedPageSigs = pendingPageSigs as Set<string> | undefined;
+    if (committedPageSigs !== undefined) currentPageSigs = committedPageSigs;
+    const committedBoundary = pendingPageBoundary as PageBoundary | undefined;
+    if (committedBoundary !== undefined) {
+      if (inFlightRecoveryPages !== undefined) {
+        if (inFlightRecoveryPages.length < 64) {
+          inFlightRecoveryPages.push(committedBoundary);
+        } else {
+          inFlightPagesOverflow = true;
+        }
+      }
+      if (recoveryUpperSlot !== undefined && committedBoundary.newestSlot >= recoveryUpperSlot) {
+        const continuous = committedBoundary.oldestSlot <= recoveryUpperSlot
+          || [...committedBoundary.sigs].some((sig) => recoveryUpperSigs!.has(sig));
+        if (!continuous) recordRecoveryLoss();
+        recoveryUpperSlot = undefined;
+        recoveryUpperSigs = undefined;
+      }
+    }
+  };
+
   const lookBack = async (caller?: AbortSignal): Promise<void> => {
     if (spares === undefined || spares.sent() === sparesLookedBackFor) return;
     if (longListFailed) {
@@ -696,6 +724,9 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
         ) {
           older.set(row.signature, row);
         }
+      }
+      if (!oversizedRecovery && oldestFirst.length === 0 && from === undefined && newest === 0 && !inFlightPagesOverflow) {
+        return;
       }
       const reachedStart = from === undefined ? rows.length < LOOK_BACK : (oldestFirst.length > 0 && oldestFirst[0]!.slot <= from);
       if (!oversizedRecovery && oldestFirst.length > 0 && reachedStart && oldestFirst.at(-1)!.slot >= newest && older.size < LOOK_BACK) {
@@ -805,6 +836,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     signal?.throwIfAborted();
     const mayTakeOlder = !spares?.recovering();
     pendingListedTo = undefined;
+    pendingLastLength = undefined;
+    pendingNewestSlot = undefined;
     pendingPageBoundary = undefined;
     pendingPageSigs = undefined;
     // After the first poll, ask for one row more. It shows whether a page of only new rows starts
@@ -927,6 +960,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
           // On retry, isolate still-unavailable items so unrelated transactions proceed.
           if (!rejectedTransactionPoll && failed.attempts === 1 && failed.attempts < maxReadAttempts) {
             rejectedTransactionPoll = true;
+            commitPageContinuity();
             const gaps = [...retainPending(stage, newlyExpired), ...keepPage()];
             throw error instanceof Error ? withGaps(error, gaps) : error;
           }
@@ -998,25 +1032,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     // transaction. On cancellation no staged deliveries or attempt changes are committed.
     signal?.throwIfAborted();
     if (pendingListedTo !== undefined) listedTo = Math.max(listedTo ?? 0, pendingListedTo);
-    const committedPageSigs = pendingPageSigs as Set<string> | undefined;
-    if (committedPageSigs !== undefined) currentPageSigs = committedPageSigs;
-    const committedBoundary = pendingPageBoundary as PageBoundary | undefined;
-    if (committedBoundary !== undefined) {
-      if (inFlightRecoveryPages !== undefined) {
-        if (inFlightRecoveryPages.length < 64) {
-          inFlightRecoveryPages.push(committedBoundary);
-        } else {
-          inFlightPagesOverflow = true;
-        }
-      }
-      if (recoveryUpperSlot !== undefined && committedBoundary.newestSlot >= recoveryUpperSlot) {
-        const continuous = committedBoundary.oldestSlot <= recoveryUpperSlot
-          || [...committedBoundary.sigs].some((sig) => recoveryUpperSigs!.has(sig));
-        if (!continuous) recordRecoveryLoss();
-        recoveryUpperSlot = undefined;
-        recoveryUpperSigs = undefined;
-      }
-    }
+    commitPageContinuity();
     for (const transaction of transactions) {
       stage.delete(transaction.signature);
       older.delete(transaction.signature);

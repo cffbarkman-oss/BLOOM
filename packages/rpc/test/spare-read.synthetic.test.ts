@@ -1406,9 +1406,9 @@ for (const delayedRecovery of [false, true]) {
     const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
     const delivered = new Set<string>();
     const allLost: unknown[] = [];
-    const record = (outcome: { delivered?: readonly { signature: string }[]; lost?: readonly unknown[] }) => {
+    const record = (outcome: { delivered?: readonly { signature: string }[]; gaps?: readonly unknown[] }) => {
       for (const tx of outcome.delivered ?? []) delivered.add(tx.signature);
-      for (const gap of outcome.lost ?? []) allLost.push(gap);
+      for (const gap of outcome.gaps ?? []) allLost.push(gap);
     };
     // 1. Warm with 10 empty polls, then trigger spare recovery through slot 10
     for (let i = 0; i < 10; i += 1) record((await observe(clock, fetcher)).outcome);
@@ -1435,3 +1435,91 @@ for (const delayedRecovery of [false, true]) {
     assert.deepEqual(allLost, [], "cancelled poll must not emit false fetch-expired loss gap");
   });
 }
+
+test("B3: retained rejected transaction poll still commits recovery page continuity without false gap", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  let failTxOnce = false;
+  const makeRow = (slot: number) => ({ signature: "r" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      if (failTxOnce) {
+        failTxOnce = false;
+        throw new Error("transient tx failure");
+      }
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  const delivered = new Set<string>();
+  const allGaps: unknown[] = [];
+  const record = (outcome: { delivered?: readonly { signature: string }[]; gaps?: readonly unknown[] }) => {
+    for (const tx of outcome.delivered ?? []) delivered.add(tx.signature);
+    for (const gap of outcome.gaps ?? []) allGaps.push(gap);
+  };
+  for (let i = 0; i < 10; i += 1) record((await observe(clock, fetcher)).outcome);
+  stallOnce = true;
+  newest = 10;
+  record((await observe(clock, fetcher)).outcome);
+  // Rejected intermediate page through 20 (retained via retainPending + keepPage)
+  newest = 20;
+  failTxOnce = true;
+  await assert.rejects(() => fetcher.fetchBatch());
+  // Subsequent page advances to 30; continuity must hold with zero false loss gaps
+  newest = 30;
+  for (let i = 0; i < 10; i += 1) record((await observe(clock, fetcher)).outcome);
+  for (let slot = 1; slot <= 30; slot += 1) {
+    assert.ok(delivered.has("r" + slot), "slot " + slot + " must be delivered");
+  }
+  assert.deepEqual(allGaps, [], "retained rejected page must not emit false loss gap");
+});
+
+test("B4: empty address throughout warm-up, spare, and recovery emits no false loss gap", async (t) => {
+  const clock = virtualClock(t);
+  let stallOnce = false;
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit !== 1_000 && stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: [] }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  const allGaps: unknown[] = [];
+  for (let i = 0; i < 10; i += 1) {
+    allGaps.push(...((await observe(clock, fetcher)).outcome.gaps ?? []));
+  }
+  stallOnce = true;
+  for (let i = 0; i < 15; i += 1) {
+    allGaps.push(...((await observe(clock, fetcher)).outcome.gaps ?? []));
+  }
+  assert.deepEqual(allGaps, [], "empty address recovery must not emit false loss gap");
+});
