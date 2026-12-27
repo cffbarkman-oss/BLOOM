@@ -17,7 +17,6 @@ const RECON_TEST_TOOLS = new Map([
   ["scripts/eval-holdout.mjs", "packages/eval"],
   ["scripts/record-rpc.mjs", "packages/projection"],
   ["scripts/serve-args.mjs", "packages/runner"],
-  ["scripts/seed.mjs", "packages/harness"],
 ]);
 
 function owner(path) {
