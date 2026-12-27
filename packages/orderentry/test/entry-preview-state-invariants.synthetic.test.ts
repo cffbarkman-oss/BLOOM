@@ -17,12 +17,6 @@ function state(entry: OrderEntry) {
   return { status: entry.getStatus(), quote: entry.getQuote() };
 }
 
-function show(entry: OrderEntry) {
-  const held = entry.getQuote();
-  assert.ok(held);
-  return preview(held, held.expectedOut);
-}
-
 function refused(entry: OrderEntry, attempt: () => void, label: string) {
   const before = state(entry);
   assert.throws(attempt, OrderEntryError, label);
@@ -30,7 +24,7 @@ function refused(entry: OrderEntry, attempt: () => void, label: string) {
 }
 
 function submit(entry: OrderEntry, expected: Quote) {
-  entry.beginSigning(height);
+  entry.beginSigning(height, entry.previewQuote());
   entry.markSigned();
   entry.markSubmitted();
   assert.deepEqual(state(entry), { status: "submitted", quote: expected });
@@ -42,7 +36,7 @@ type Action = Exclude<keyof OrderEntry, "getStatus" | "getQuote">;
 const allowed: Record<EntryStatus, Partial<Record<Action, EntryStatus>>> = {
   idle: { requestQuote: "quoting", cancel: "cancelled" },
   quoting: { receiveQuote: "quoted", cancel: "cancelled" },
-  quoted: { beginSigning: "signing", cancel: "cancelled" },
+  quoted: { previewQuote: "quoted", beginSigning: "signing", cancel: "cancelled" },
   signing: { markSigned: "signed", markSigningDeclined: "cancelled" },
   signed: { markSubmitted: "submitted" },
   submitted: {},
@@ -52,10 +46,12 @@ const allowed: Record<EntryStatus, Partial<Record<Action, EntryStatus>>> = {
 function fixture(start: EntryStatus) {
   const entry = new OrderEntry();
   let generation = Symbol("unrequested");
+  let shown = preview(original, original.expectedOut);
   const actions: Record<Action, () => void> = {
     requestQuote: () => { generation = entry.requestQuote(); },
     receiveQuote: () => entry.receiveQuote({ ...original }, generation),
-    beginSigning: () => entry.beginSigning(height),
+    previewQuote: () => { shown = entry.previewQuote(); },
+    beginSigning: () => entry.beginSigning(height, shown),
     markSigned: () => entry.markSigned(),
     markSubmitted: () => entry.markSubmitted(),
     markSigningDeclined: () => entry.markSigningDeclined(),
@@ -65,7 +61,7 @@ function fixture(start: EntryStatus) {
   if (start === "cancelled") actions.cancel();
   if (["quoted", "signing", "signed", "submitted"].includes(start)) {
     actions.receiveQuote();
-    show(entry);
+    actions.previewQuote();
   }
   if (["signing", "signed", "submitted"].includes(start)) actions.beginSigning();
   if (start === "signed" || start === "submitted") actions.markSigned();
@@ -112,14 +108,14 @@ function replaceQuote(replacement: Quote) {
   const entry = new OrderEntry();
   const first = entry.requestQuote();
   entry.receiveQuote({ ...original }, first);
-  const shown = show(entry);
+  const shown = entry.previewQuote();
   entry.cancel();
   assert.deepEqual(state(entry), { status: "cancelled", quote: null });
-  refused(entry, () => entry.beginSigning(height), "cancelled preview");
+  refused(entry, () => entry.beginSigning(height, shown), "cancelled preview");
   const current = entry.requestQuote();
   assert.notEqual(current, first);
   refused(entry, () => entry.receiveQuote({ ...original }, first), "old generation");
-  refused(entry, () => entry.beginSigning(height), "replacement pending");
+  refused(entry, () => entry.beginSigning(height, shown), "replacement pending");
   refused(entry, () => entry.markSubmitted(), "replacement pending");
   entry.receiveQuote({ ...replacement }, current);
   assert.deepEqual(state(entry), { status: "quoted", quote: replacement });
@@ -132,7 +128,7 @@ test("a one-unit edit changes the output and slippage together", () => {
   const { entry, shown } = replaceQuote(replacements.amount);
   assert.equal(shown.expectedOut, 10_000n);
   assert.equal(shown.slippageBps, 1);
-  assert.deepEqual(show(entry), {
+  assert.deepEqual(entry.previewQuote(), {
     expectedOut: 10_001n, minOut: 9_999n, totalLamports: 5_000n, slippageBps: 2,
     sentence: "receive about 10001, at least 9999 (up to 2 bps of slippage); wallet needs 5000 lamports",
   });
@@ -142,14 +138,14 @@ test("a one-unit edit changes the output and slippage together", () => {
 test("side and token edits can produce identical preview text", () => {
   for (const replacement of [replacements.side, replacements.token]) {
     const { entry, shown } = replaceQuote(replacement);
-    assert.equal(show(entry).sentence, shown.sentence);
+    assert.equal(entry.previewQuote().sentence, shown.sentence);
     submit(entry, replacement);
   }
 });
 
 test("a reused request ID cannot hide one extra lamport", () => {
   const { entry, shown } = replaceQuote(replacements.quote);
-  const updated = show(entry);
+  const updated = entry.previewQuote();
   assert.equal(shown.totalLamports, 5_000n);
   assert.equal(updated.totalLamports, 5_001n);
   assert.match(updated.sentence, /wallet needs 5001 lamports$/);
@@ -167,8 +163,9 @@ test("mutating external copies cannot rewrite the held quote", () => {
   Object.assign(copy, replacements.token, { minOut: 1n });
   shown.totalLamports = 0n;
   assert.deepEqual(state(entry), { status: "quoted", quote: original });
-  assert.deepEqual(show(entry), preview(original, original.expectedOut));
-  assert.throws(() => entry.beginSigning(height + 1n), OrderEntryError);
+  const current = entry.previewQuote();
+  assert.deepEqual(current, preview(original, original.expectedOut));
+  assert.throws(() => entry.beginSigning(height + 1n, current), OrderEntryError);
   assert.deepEqual(state(entry), { status: "cancelled", quote: null });
 });
 
@@ -181,32 +178,34 @@ test("foreign generations cannot cross entries with the same request ID", () => 
   refused(a, () => a.receiveQuote(replacements.quote, second), "other entry");
   a.receiveQuote(original, first);
   b.receiveQuote(replacements.quote, second);
-  assert.equal(show(a).totalLamports, 5_000n);
-  assert.equal(show(b).totalLamports, 5_001n);
+  assert.equal(a.previewQuote().totalLamports, 5_000n);
+  assert.equal(b.previewQuote().totalLamports, 5_001n);
 });
 
 test("unknown heights preserve the preview until a verified height arrives", () => {
   const { entry } = fixture("quoted");
-  const shown = show(entry);
+  const shown = entry.previewQuote();
   for (const unknown of [NaN, Infinity, null, "0", 0, Object(height)]) {
-    refused(entry, () => entry.beginSigning(unknown as bigint), "unknown height");
-    assert.deepEqual(show(entry), shown);
+    refused(entry, () => entry.beginSigning(unknown as bigint, shown), "unknown height");
+    assert.strictEqual(entry.previewQuote(), shown);
   }
-  entry.beginSigning(height);
+  entry.beginSigning(height, shown);
   assert.deepEqual(state(entry), { status: "signing", quote: original });
 });
 
 test("expiry survives a one-block rollback", () => {
   const { entry } = fixture("quoted");
-  assert.throws(() => entry.beginSigning(height + 1n), OrderEntryError);
+  const shown = entry.previewQuote();
+  assert.throws(() => entry.beginSigning(height + 1n, shown), OrderEntryError);
   assert.deepEqual(state(entry), { status: "cancelled", quote: null });
-  refused(entry, () => entry.beginSigning(height), "height rollback");
+  refused(entry, () => entry.beginSigning(height, shown), "height rollback");
   refused(entry, () => entry.markSigned(), "expired");
   refused(entry, () => entry.markSubmitted(), "expired");
   const fresh = { ...original, lastValidBlockHeight: height + 1n };
   entry.receiveQuote(fresh, entry.requestQuote());
-  assert.equal(show(entry).minOut, 9_999n);
-  entry.beginSigning(height + 1n);
+  const current = entry.previewQuote();
+  assert.equal(current.minOut, 9_999n);
+  entry.beginSigning(height + 1n, current);
   assert.deepEqual(state(entry), { status: "signing", quote: fresh });
 });
 
@@ -216,8 +215,8 @@ test("after decline a late completion cannot bypass the next signing step", () =
   entry.receiveQuote(replacements.token, entry.requestQuote());
   refused(entry, () => entry.markSigned(), "late completion");
   refused(entry, () => entry.markSubmitted(), "late submission");
-  assert.equal(show(entry).expectedOut, 10_000n);
-  entry.beginSigning(height);
+  assert.equal(entry.previewQuote().expectedOut, 10_000n);
+  entry.beginSigning(height, entry.previewQuote());
   entry.markSigned();
   assert.deepEqual(state(entry), { status: "signed", quote: replacements.token });
 });
@@ -232,8 +231,9 @@ test("replaying a decline and retry yields identical snapshots and previews", ()
       trace.push(state(entry));
       entry.receiveQuote({ ...quote }, generation);
       trace.push(state(entry));
-      previews.push(show(entry));
-      entry.beginSigning(height);
+      const shown = entry.previewQuote();
+      previews.push(shown);
+      entry.beginSigning(height, shown);
       trace.push(state(entry));
       if (quote === original) entry.markSigningDeclined();
       else entry.markSigned();
@@ -254,7 +254,7 @@ test("replaying a decline and retry yields identical snapshots and previews", ()
 test("one base unit survives a zero-cost quote", () => {
   const entry = new OrderEntry();
   entry.receiveQuote({ ...original, expectedOut: 1n, minOut: 1n, totalLamports: 0n }, entry.requestQuote());
-  assert.deepEqual(show(entry), {
+  assert.deepEqual(entry.previewQuote(), {
     expectedOut: 1n, minOut: 1n, totalLamports: 0n, slippageBps: 0,
     sentence: "receive about 1, at least 1 (up to 0 bps of slippage); wallet needs 0 lamports",
   });
@@ -264,12 +264,12 @@ test("u64 maximum and its neighbour remain distinct throughout signing", () => {
   const entry = new OrderEntry();
   const quote = { ...original, expectedOut: U64_MAX, minOut: U64_MAX - 1n, totalLamports: U64_MAX };
   entry.receiveQuote(quote, entry.requestQuote());
-  assert.deepEqual(show(entry), {
+  assert.deepEqual(entry.previewQuote(), {
     expectedOut: U64_MAX, minOut: U64_MAX - 1n, totalLamports: U64_MAX, slippageBps: 1,
     sentence: "receive about 18446744073709551615, at least 18446744073709551614 " +
       "(up to 1 bps of slippage); wallet needs 18446744073709551615 lamports",
   });
-  entry.beginSigning(height);
+  entry.beginSigning(height, entry.previewQuote());
   entry.markSigned();
   assert.deepEqual(state(entry), { status: "signed", quote });
 });
@@ -309,7 +309,7 @@ test("invalid slippage inputs leave the held quote available for correction", ()
   }
   refused(entry, () => preview({ ...held, minOut: -1n }, held.expectedOut), "negative minimum");
   assert.deepEqual(held, original);
-  assert.equal(show(entry).slippageBps, 1);
+  assert.equal(entry.previewQuote().slippageBps, 1);
 });
 
 // Exercise every counterexample even when the first one fails.
@@ -326,9 +326,7 @@ function expectOrderErrors(attempts: Record<string, () => void>) {
   assert.deepEqual(failures, []);
 }
 
-test("signing requires a successful preview of the current quote", {
-  todo: "F3 beginSigning ignores missing previews, packages/orderentry/src/entry.ts:113",
-}, () => {
+test("signing requires a successful preview of the current quote", () => {
   function unpreviewed() {
     const entry = new OrderEntry();
     entry.receiveQuote({ ...original }, entry.requestQuote());
@@ -341,28 +339,27 @@ test("signing requires a successful preview of the current quote", {
   const mismatch = unpreviewed();
   assert.throws(() => preview(failed.held, 0n), OrderEntryError);
   const altered = { ...mismatch.held, totalLamports: mismatch.held.totalLamports + 1n };
-  assert.equal(preview(altered, mismatch.held.expectedOut).totalLamports, 5_001n);
+  const different = preview(altered, mismatch.held.expectedOut);
+  assert.equal(different.totalLamports, 5_001n);
   expectOrderErrors({
+    // @ts-expect-error A caller omitted the required preview.
     missing: () => missing.entry.beginSigning(height),
+    // @ts-expect-error A failed preview returned nothing.
     failed: () => failed.entry.beginSigning(height),
-    mismatch: () => mismatch.entry.beginSigning(height),
+    mismatch: () => mismatch.entry.beginSigning(height, different),
   });
 });
 
-test("a previous preview cannot authorize any replacement", {
-  todo: "F3 signing ignores preview generation after edits, packages/orderentry/src/entry.ts:128",
-}, () => {
+test("a previous preview cannot authorize any replacement", () => {
   const attempts: Record<string, () => void> = {};
   for (const [edit, replacement] of Object.entries({ ...replacements, identical: original })) {
-    const { entry } = replaceQuote(replacement);
-    attempts[edit] = () => entry.beginSigning(height);
+    const { entry, shown } = replaceQuote(replacement);
+    attempts[edit] = () => entry.beginSigning(height, shown);
   }
   expectOrderErrors(attempts);
 });
 
-test("preview rejects invalid displayed units with OrderEntryError", {
-  todo: "F3 preview accepts invalid amounts or leaks TypeError, packages/orderentry/src/entry.ts:48",
-}, () => {
+test("preview rejects invalid displayed units with OrderEntryError", () => {
   const attempts: Record<string, () => void> = {};
   for (const value of [0n, -1n, NaN, 1.5, U64_MAX + 1n]) {
     for (const field of ["expectedOut", "minOut", "totalLamports"] as const) {
@@ -374,9 +371,7 @@ test("preview rejects invalid displayed units with OrderEntryError", {
   expectOrderErrors(attempts);
 });
 
-test("one unit above u64 cannot enter a signable quote", {
-  todo: "F3 receiveQuote lacks upper bounds for amounts, packages/orderentry/src/entry.ts:98",
-}, () => {
+test("one unit above u64 cannot enter a signable quote", () => {
   const overflow = U64_MAX + 1n;
   const attempts: Record<string, () => void> = {};
   for (const field of ["expectedOut", "totalLamports"] as const) {

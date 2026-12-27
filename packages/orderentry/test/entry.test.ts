@@ -24,7 +24,7 @@ function quoted(): OrderEntry {
 test("the happy path moves idle to submitted", async (t) => {
   const entry = quoted();
   assert.equal(entry.getStatus(), "quoted");
-  entry.beginSigning(400n);
+  entry.beginSigning(400n, entry.previewQuote());
   assert.equal(entry.getStatus(), "signing");
   entry.markSigned();
   assert.equal(entry.getStatus(), "signed");
@@ -46,7 +46,7 @@ test("the happy path moves idle to submitted", async (t) => {
     assert.throws(() => busy.requestQuote(), /cannot request a quote while quoted/);
     assert.equal(busy.getStatus(), "quoted");
     assert.deepEqual(busy.getQuote(), held, "the held quote is kept");
-    busy.beginSigning(400n);
+    busy.beginSigning(400n, busy.previewQuote());
     assert.throws(() => busy.requestQuote(), /cannot request a quote while signing/);
     assert.equal(busy.getStatus(), "signing");
     busy.markSigned();
@@ -60,14 +60,15 @@ test("the happy path moves idle to submitted", async (t) => {
 
 test("an expired quote cannot be signed, and cancels instead", () => {
   const entry = quoted();
-  assert.throws(() => entry.beginSigning(501n), /quote expired/);
+  const shown = entry.previewQuote();
+  assert.throws(() => entry.beginSigning(501n, shown), /quote expired/);
   assert.equal(entry.getStatus(), "cancelled");
   assert.equal(entry.getQuote(), null);
 });
 
 test("signing at exactly the expiry block is allowed", () => {
   const entry = quoted();
-  assert.doesNotThrow(() => entry.beginSigning(500n));
+  assert.doesNotThrow(() => entry.beginSigning(500n, entry.previewQuote()));
 });
 
 test("a quote cannot arrive unrequested", () => {
@@ -81,7 +82,7 @@ test("a quote cannot arrive unrequested", () => {
   assert.throws(() => answered.receiveQuote(quote({ requestId: "second", minOut: 1n }), generation), /without requesting/);
   assert.equal(answered.getStatus(), "quoted");
   assert.deepEqual(answered.getQuote(), quote({ requestId: "first" }));
-  answered.beginSigning(400n);
+  answered.beginSigning(400n, answered.previewQuote());
   assert.throws(() => answered.receiveQuote(quote({ requestId: "late" }), generation), /without requesting/);
   assert.equal(answered.getStatus(), "signing");
   assert.equal(answered.getQuote()?.requestId, "first");
@@ -92,7 +93,8 @@ test("submission requires signing", () => {
   assert.throws(() => entry.markSubmitted(), /before signing/);
   assert.throws(() => entry.markSigned(), OrderEntryError);
   // CLAUDE-execution-006: markSigned is a real step; submission needs it, not only beginSigning.
-  entry.beginSigning(400n);
+  const shown = entry.previewQuote();
+  entry.beginSigning(400n, shown);
   assert.throws(() => entry.markSubmitted(), /before signing/);
   entry.markSigned();
   assert.throws(() => entry.cancel(), /cannot cancel while signed/);
@@ -102,7 +104,7 @@ test("submission requires signing", () => {
   // research-02 F6: no double submit. A submitted entry cannot be submitted, signed, re-signed or declined again.
   assert.throws(() => entry.markSubmitted(), /before signing/);
   assert.throws(() => entry.markSigned(), /nothing is being signed/);
-  assert.throws(() => entry.beginSigning(400n), /nothing to sign/);
+  assert.throws(() => entry.beginSigning(400n, shown), /nothing to sign/);
   assert.throws(() => entry.markSigningDeclined(), /nothing is being signed/);
   assert.equal(entry.getStatus(), "submitted");
   // nor is an entry submitted from any step before signed
@@ -118,8 +120,9 @@ test("submission requires signing", () => {
   // a repeated signing step is refused without resetting the one in flight, even with a height past the expiry:
   // a reset to "cancelled" would free the entry for a second quote while the first signature may exist
   const repeated = quoted();
-  repeated.beginSigning(400n);
-  assert.throws(() => repeated.beginSigning(501n), /nothing to sign/);
+  const repeatedPreview = repeated.previewQuote();
+  repeated.beginSigning(400n, repeatedPreview);
+  assert.throws(() => repeated.beginSigning(501n, repeatedPreview), /nothing to sign/);
   assert.equal(repeated.getStatus(), "signing");
   assert.equal(repeated.getQuote()?.requestId, "req-1");
   repeated.markSigned();
@@ -149,8 +152,9 @@ test("a quote with an impossible expiry is refused", () => {
   }
   assert.equal(entry.getStatus(), "quoting");
   entry.receiveQuote(quote(), generation);
+  const shown = entry.previewQuote();
   for (const height of [undefined, 10 ** 12, -1n]) {
-    assert.throws(() => entry.beginSigning(height as unknown as bigint), /height unavailable/);
+    assert.throws(() => entry.beginSigning(height as unknown as bigint, shown), /height unavailable/);
     assert.equal(entry.getStatus(), "quoted");
   }
   // research-02 F6: the stored quote is a copy, so the checked values cannot be changed afterwards through the
@@ -174,7 +178,7 @@ test("cancelling returns the entry to a reusable state", () => {
   assert.equal(entry.getStatus(), "quoting");
   // CLAUDE-execution-006: once signing starts, only a definitive wallet decline ends the entry.
   const signing = quoted();
-  signing.beginSigning(400n);
+  signing.beginSigning(400n, signing.previewQuote());
   assert.throws(() => signing.cancel(), /cannot cancel while signing/);
   assert.equal(signing.getStatus(), "signing");
   signing.markSigningDeclined();
