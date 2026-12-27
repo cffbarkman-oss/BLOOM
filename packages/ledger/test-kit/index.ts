@@ -867,6 +867,7 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   const outcomes: readonly (readonly [string, EffectObservationV2])[] = [
     ["simulated", { ...paid, status: "simulated" }],
     ["confirmed", { ...paid, status: "confirmed" }],
+    ["raw", { ...paid, status: "raw" }],
     ["unknown", { ...paid, reconciliation: "unknown" }],
     ["timeout", closureV2("worker-1-timeout", first, false)],
     ["lease expiry", closureV2("worker-1-lease-expiry", first, false)],
@@ -874,6 +875,7 @@ function onceOnly(port: LedgerContractImplementationV2): void {
     // Closures that are not final and matched release nothing either.
     ["simulated closure", { ...closureV2("worker-1-closed-simulated", first), status: "simulated" }],
     ["confirmed closure", { ...closureV2("worker-1-closed-confirmed", first), status: "confirmed" }],
+    ["raw closure", { ...closureV2("worker-1-closed-raw", first), status: "raw" }],
     ["unreconciled closure", { ...closureV2("worker-1-closed-unreconciled", first), reconciliation: "unknown" }],
   ];
   for (const [label, effect] of outcomes) unchanged(s, observeV2(effect), label + " outcome");
@@ -1260,6 +1262,8 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
   const variants: readonly (readonly [string, EffectObservationV2])[] = [
     ["unknown n", { ...native, reconciliation: "unknown" }],
     ["a confirmed native payout", { ...native, status: "confirmed" }],
+    ["a raw native payout", { ...native, status: "raw" }],
+    ["a simulated native payout", { ...native, status: "simulated" }],
     ["missing native units", without(native, "units")],
     ["missing native owner", without(native, "owner")],
     ["a native payout to another owner", nativeV2("native-payout", bob, t.native)],

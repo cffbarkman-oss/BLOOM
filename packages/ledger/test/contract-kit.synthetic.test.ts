@@ -122,6 +122,7 @@ type Defect = "millionths" | "combine-authorities" | "lossy-reopen" | "lenient-s
   "credited-release" | "balanced-payout" |
   // One effect kind reads a mismatched verdict as matched.
   `mismatched-${"delivery" | "closure" | "native"}` |
+  "raw-delivery" | "raw-closure" | "raw-native" | "simulated-native" |
   // One effect kind fills one missing identity field with the value an in-scope effect carries.
   `missing-${"delivery" | "closure" | "native" | "cost"}-${IdentityField}`;
 interface ModelLot { id: string; owner: string; authority: string; occurred: bigint; earned: Exact; remaining: Exact; locked: Exact }
@@ -323,7 +324,7 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     if (typeof e.signature !== "string" || e.signature === "" || typeof invocation !== "string" || invocation === "") return "refused";
     const early = e.kind === "delivery" ? defects.has("unfinal-settles") : e.kind === "closure" ? defects.has("unfinal-release")
       : (e.kind === "earning" || e.kind === "collection") && defects.has("unfinal-earns");
-    const final = e.status === "finalized" || (early && e.status === "confirmed");
+    const final = e.status === "finalized" || (early && e.status === "confirmed") || (e.status === "raw" && defects.has(("raw-" + e.kind) as Defect)) || (e.kind === "native" && e.status === "simulated" && defects.has("simulated-native"));
     // Seeded: one effect kind skips the success, genesis or project check.
     const lax = (kind: EffectObservationV2["kind"], defect: Defect) => e.kind === kind && defects.has(defect);
     const succeeded = e.succeeded === true || lax("delivery", "failed-settles") || lax("closure", "failed-release") ||
@@ -842,6 +843,10 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
     ["mismatched-delivery", once, "a payout with a mismatched verdict: changed with no fault"],
     ["mismatched-closure", once, "a closure with a mismatched verdict: changed with no fault"],
     ["mismatched-native", mismatch, "a mismatched native payout: changed an economic witness"],
+    ["raw-delivery", once, "raw outcome: changed the ledger"],
+    ["raw-closure", once, "raw closure outcome: changed the ledger"],
+    ["raw-native", mismatch, "a raw native payout: changed an economic witness"],
+    ["simulated-native", mismatch, "a simulated native payout: changed an economic witness"],
     // A balanced payout above or below its leg discharges nothing.
     ["balanced-payout", once, "a balanced payout above the leg: changed with no fault"],
     ["balanced-payout", mismatch, "a balanced delivery below the leg: changed with no fault"],
