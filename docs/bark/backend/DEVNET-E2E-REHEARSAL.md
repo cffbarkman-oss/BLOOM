@@ -308,9 +308,16 @@ All Phase D commands use `BARK_FRONTIER_PROFILE=devnet`. **D0–D4 are read-only
 
 - **Command:** `… --step closeout` (read-only)
 - **Preconditions:** D11 finished or the run stopped earlier. Close-out runs after a stop too.
-- **Expected result:** the final balance, the cumulative spend against the plan and the floor check are recorded, and every step has a status (`passed`, `stopped`, `unsupported`, `not-run`). The script prints the summary path.
+- **Expected result:** the final balance, the cumulative spend against the plan and the floor check are recorded, and every step has a status (`passed`, `skipped`, `unsupported`, `blocked`, `stopped` or `not-run`; `unknown` when an earlier record cannot be read or belongs to another run). The script prints the summary path.
+  - The summary is `passed`, exit `0`, only when every step is `passed`, `skipped` or `unsupported` and the balance check below holds.
+  - A run that ended in a stop, a block or an error keeps that outcome and its exit code.
+  - Otherwise a run where no step ran is `not-run`, and a run with any step short of a passing record is `incomplete`. Both exit `2`.
 - **Evidence:** `$EVID/summary.devnet.json`. This is the file handed to the evidence reviewer (OD9).
-- **Stop condition:** none (close-out always runs). If it cannot read the balance, record `unknown`; never record 0.
+- **Stop condition:** close-out always runs. Since #173 it can also stop the run. A summary that would pass goes through the balance check (`closeOutCheck` in the script):
+  - A closing balance below the plan floor stops with S7. Otherwise a cumulative spend above the plan total stops with S6. Both exit `3`, and the summary is `stopped` with the stop and its reason. When both checks break, it names S7 and gives both reasons.
+  - Otherwise, if either check is `unknown` because a balance was not observed, the summary is `incomplete`, exit `2`. Missing evidence is never a pass.
+  - If it cannot read the closing balance, it records `unknown`, never 0.
+  - An unwritable summary is never a pass (S10). If the run reached the close-out with no earlier stop, block or error, it then exits `3`. Any other run keeps its exit code.
 
 ## 4. Wallet rules
 
@@ -329,6 +336,7 @@ All Phase D commands use `BARK_FRONTIER_PROFILE=devnet`. **D0–D4 are read-only
 
 - Before each send, the script computes the worst-case debit: amount + network fee + priority fee + rent of the accounts created. It then re-reads the balance. If balance − worst-case debit < floor, it stops (S7) without sending.
 - It tracks the cumulative debit per step and for the run. A step that would exceed its budget, or the run total, stops (S6).
+- Owner decision Money 15 A (11 Dec 2026) caps the priority fee plus tip per transaction. The plan check refuses a transaction above 0.01 SOL (10,000,000 lamports) with S6. Exactly 0.01 SOL is allowed. Above 0.001 SOL (1,000,000 lamports), the offline plan and each run print one warning per transaction. The plan has no tip field, so its `priorityFeeLamports` is the whole sum. These limits cap network and tip costs that the payer bears, and they are not Bark fees. The script holds its own copy of both values from `packages/execution/src/policy.ts`.
 - It never signs a message whose signer set differs from the expected one (S4).
 
 ### 4.3 Keypair
@@ -360,7 +368,7 @@ On any hard stop the script: sends nothing further; does not retry; writes `$EVI
 | S3 | Detected program change (6 Dec #4): programdata slot, executable hash or IDL hash differs from D0 at any later point, or D3/D4 report a mismatch. The integration is paused until reviewed. | D3, D4, re-read before each send | evidence |
 | S4 | Unexpected signer: the message's required signers differ from {approved address} plus the keypairs the step itself generated | Message check before signing | boundary |
 | S5 | Outcome unknown without proof that it cannot still land **and** did not already execute (6 Dec #7). Expiry alone is not proof. | D11 procedure, applied to any ambiguous send in any step | evidence |
-| S6 | Spend above the plan: a step's actual or worst-case debit exceeds its budget, or the run total exceeds the plan total | Section 4.2 | process |
+| S6 | Spend above the plan: a step's actual or worst-case debit exceeds its budget, the run total exceeds the plan total, or a planned transaction's priority fee plus tip is above 0.01 SOL (owner decision Money 15 A) | Section 4.2; the plan check | process |
 | S7 | Balance would fall below the floor, or is above 10 SOL | W3, W4, section 4.2 | process |
 | S8 | Any airdrop or replenish attempt | W5 | boundary |
 | S9 | Any mainnet endpoint, mainnet genesis or `BARK_MAINNET_READ=1` | W1, W6 | boundary |
@@ -414,7 +422,8 @@ Path: `scripts/frontier/devnet-e2e-rehearsal.mjs` (under the post-import prefix 
   - any `requestAirdrop`;
   - an evidence directory inside a Git worktree;
   - a keypair path inside a Git worktree;
-  - a plan without a floor.
+  - a plan without a floor;
+  - a planned transaction with a priority fee plus tip above 0.01 SOL (owner decision Money 15 A of 11 Dec 2026).
 - **Exit codes:** `0` all requested steps passed or were recorded `unsupported` by plan; `2` blocked (toolchain or decision) before any send; `3` hard stop; `1` unexpected error. Close-out runs on `2`, `3` and `1`.
 - **Sends are never retried.**
 - **Tests:** offline synthetic tests for every refusal and every stop condition S1–S12. The tests use a fake RPC and never touch devnet. Independently written money checks (test-only) for the debit, budget and floor arithmetic, as CRITICAL review requires.

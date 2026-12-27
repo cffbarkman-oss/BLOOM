@@ -652,6 +652,7 @@ export const ROUTES: RouteDef[] = [
   ...WATCHLIST_ROUTES,
   ...HELP_CONTENT_ROUTES,
 ];
+assertDistinctTemplates(ROUTES);
 
 export interface RouteMatch {
   route: RouteDef;
@@ -664,21 +665,61 @@ function segments(path: string): string[] {
   return path.split("/").filter((s) => s.length > 0);
 }
 
+/**
+ * Refuses two templates of one method that answer the same requests. `matchRoute` ignores parameter
+ * names and empty segments, so one of such a pair could never be served, although each would have a
+ * rate-limit key of its own. Throws on the first pair; the whole table is checked when it loads.
+ */
+export function assertDistinctTemplates(routes: ReadonlyArray<Pick<RouteDef, "method" | "path">>): void {
+  const shapes = routes.map(({ method, path }) =>
+    method + " /" + segments(path).map((part) => part.startsWith(":") ? ":" : part).join("/"));
+  shapes.forEach((shape, at) => {
+    const first = shapes.indexOf(shape);
+    if (first === at) return;
+    throw new Error("Route templates match the same requests: " +
+      routes[first]!.method + " " + routes[first]!.path + " and " + routes[at]!.method + " " + routes[at]!.path);
+  });
+}
+
 /** Number of literal segments in a pattern; higher wins. */
 function staticSegments(path: string): number {
   return segments(path).filter((part) => !part.startsWith(":")).length;
 }
 
+/** A declared route with its path pattern already split. */
+interface CompiledRoute {
+  readonly route: RouteDef;
+  readonly pattern: readonly string[];
+}
+
+/**
+ * The routes of one method, indexed by segment count. Within a count they stand in matching order:
+ * static segments beat params (/tokens/search must not be captured by /tokens/:mint), and the
+ * stable sort leaves ties in table order. A count that no template has stays a hole.
+ */
+function compileMethod(method: Method): ReadonlyArray<readonly CompiledRoute[] | undefined> {
+  const bySegmentCount: CompiledRoute[][] = [];
+  const ordered = ROUTES.filter((route) => route.method === method).sort(
+    (a, b) => staticSegments(b.path) - staticSegments(a.path),
+  );
+  for (const route of ordered) {
+    const pattern = segments(route.path);
+    (bySegmentCount[pattern.length] ??= []).push({ route, pattern });
+  }
+  return bySegmentCount;
+}
+
+/** Compiled once, when the module loads: `ROUTES` is complete by here and is never changed later. */
+const COMPILED_ROUTES: Readonly<Record<Method, ReturnType<typeof compileMethod>>> = {
+  GET: compileMethod("GET"),
+  POST: compileMethod("POST"),
+};
+
 /** Matches a method and path against the table, extracting params. */
 export function matchRoute(method: Method, path: string): RouteMatch | null {
   const request = segments(path);
-  // static segments beat params: /tokens/search must not be captured by /tokens/:mint
-  const candidates = ROUTES.filter((route) => route.method === method).sort(
-    (a, b) => staticSegments(b.path) - staticSegments(a.path),
-  );
-  for (const route of candidates) {
-    const pattern = segments(route.path);
-    if (pattern.length !== request.length) continue;
+  // Untyped callers can pass a method outside the table; like an unknown path, it matches nothing.
+  for (const { route, pattern } of COMPILED_ROUTES[method]?.[request.length] ?? []) {
     const params: Record<string, string> = {};
     let matched = true;
     let invalidParams = false;

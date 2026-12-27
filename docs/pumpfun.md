@@ -381,18 +381,44 @@ Short names used below, all of them read from the decoded BondingCurve account
 
 ### The curve invariant
 
-Every buy adds one quote amount to both vQ and rQ. A sell takes the same amount from both. The
-difference therefore never moves:
+On a curve that is not in mayhem mode (`is_mayhem_mode` false), each buy adds one quote amount
+to vQ and to rQ alike. A sell takes the same amount from both. The difference therefore never
+moves:
 
 ~~~text
-vQ - rQ = initial_virtual_quote_reserves      (30,000,000,000 lamports on every observed SOL curve so far)
+vQ - rQ = initial_virtual_quote_reserves      (non-mayhem curves only; 30,000,000,000 lamports on every observed SOL curve)
 ~~~
 
 The captured account in the BondingCurve table shows it (39,147,553,199 - 9,147,553,199), and so
 does the captured sell event (39,847,511,445 - 9,847,511,445). On a curve quoted in another mint
 the constant is that curve's own `initial_virtual_quote_reserves` field, never a hardcoded 30
-SOL; no such curve has been observed by Bark yet. The token side has no constant: vT - rT drifts
-with integer flooring (see the BondingCurve section), so take it from each observation.
+SOL. The token side has no constant: vT - rT drifts with integer flooring (see the BondingCurve
+section), so take it from each observation.
+
+The 2026-12-17 sample (research report `res-pump-provider-basis-sample`, §D; mainnet reads
+between 18:51 and 18:59 UTC) found the invariant on 71 of 71 non-mayhem SOL curves and on 21 of 21
+curves quoted in another mint. It held on only 1 of 41 mayhem curves.
+
+### Mayhem curves break the reserve rules
+
+A curve with `is_mayhem_mode` set follows other reserve rules, and pump-public-docs `e244b35b`
+publishes none of them. Figures from the 2026-12-17 report, §D: 40 curves were drawn at random
+(fixed seed) from the 483,914 mayhem-flag accounts at slot 482711746, and one came from the main
+sample.
+
+| Check | Observed on mayhem curves |
+| --- | --- |
+| `vQ - rQ = initial_virtual_quote_reserves` | 1 of 41. The difference ranged from 0.028 SOL to 675.4 SOL. |
+| `token_total_supply` | 1,000,000,000,000,000 on 41 of 41 |
+| mint supply = `token_total_supply` | 1 of 41. Mint supply ranged from 0.8751e15 to 2.0000e15 units (median 1.0009e15); 2 coins held exactly 2.0e15. |
+| rT = curve token balance - 206,900,000,000,000 | 40 of 40 |
+| rT above the 793,100,000,000,000 sale allocation | 20 of 40, so their tokens sold is negative |
+| vT - rT | about 279,900,000,000,000 on all 93 bonding curves of the discovery read, mayhem included |
+
+So on a mayhem curve Bark never derives vQ from rQ (or the reverse) through the 30 SOL constant,
+and it reads every reserve from the decoded account. Why mayhem reserves behave like this is
+unverified: perhaps the mayhem agent's trades, perhaps minting and burning extra supply. Whether a
+mayhem curve completes at rT = 0 is also still unverified.
 
 ### Never add real to virtual on the pump curve
 
@@ -420,7 +446,7 @@ that balance when it prices. Its `virtualBase` and `virtualQuote` are that added
 | base | rT | the tokens the curve can still sell |
 | quote | rQ | the quote the curve can still pay to sellers |
 | virtualBase | vT - rT | so that base + virtualBase = vT |
-| virtualQuote | vQ - rQ | so that quote + virtualQuote = vQ; equals initial_virtual_quote_reserves |
+| virtualQuote | vQ - rQ | so that quote + virtualQuote = vQ; equals initial_virtual_quote_reserves only on a non-mayhem curve |
 
 Passing vT and vQ straight into the virtual fields would price on vT + rT and vQ + rQ and
 overstate depth on both sides. No pump curve adapter feeds the depth model yet, so this table
@@ -463,12 +489,12 @@ and floored only when shown.
 | Display | Definition | Label and states |
 | --- | --- | --- |
 | Price | vQ / vT (`spotPriceExact`), from the account or the latest TradeEvent. Never (vQ + rQ) / vT. | "curve spot price, before venue fees". A curve whose `complete` flag is set reads "unavailable: curve complete, pool not observed". Once Bark decodes PostCompleteBuyEvent: "pool opening price" = `pool_quote_reserves_after / pool_base_reserves_after`. |
-| Market cap | floor(vQ x token_total_supply / vT) (`marketCapQuote`) | "fully diluted, at curve price". A mayhem curve reads "unknown" until its `token_total_supply` is shown to equal the mint supply: the pump SDK uses the mint supply for those coins. |
+| Market cap | floor(vQ x token_total_supply / vT) (`marketCapQuote`) | "fully diluted, at curve price". A mayhem curve reads "unknown". Its `token_total_supply` was measured unequal to the mint supply on 40 of 41 mayhem curves (2026-12-17 report, §D), and the pump SDK and fee program use the mint supply for those coins. Providers split on the same choice (see the provider table below). |
 | Progress | `curveGraduation`: rQ / (rQ + quoteToGraduate), floored by `formatGraduation` | Show both numbers, "X of Y SOL raised" (Y = rQ + quoteToGraduate), and the floored percentage. A complete curve reads "graduated". Missing or contradictory fields read "unknown", never 0%. |
-| Tokens sold (optional) | (initial_real_token_reserves - rT) / initial_real_token_reserves, with the launch value taken from the Global account (793,100,000,000,000 observed) | Always labelled "tokens sold", never "progress". |
+| Tokens sold (optional) | (initial_real_token_reserves - rT) / initial_real_token_reserves, with the launch value taken from the Global account (793,100,000,000,000 observed) | Always labelled "tokens sold", never "progress". On a mayhem curve rT can exceed the launch value (20 of 40 sampled, 2026-12-17 report, §D), so the value can be negative. Show it as measured; never clamp it to 0%. |
 | Curve liquidity | Payable: rQ. Pricing depth: vQ, shown separately. | Waiting fees (`protocol_fees` + `creator_fee`) read "venue fees waiting to be swept", never liquidity. |
 | PumpSwap liquidity | Payable quote: vault - `protocol_fees` - `creator_fees`. Pricing quote: vault + `virtual_quote_reserves`, added as a signed sum (`effectiveQuote` in `packages/pumpswap/src/math.ts`). | The raw vault balance is never shown as liquidity: it includes fees waiting to be swept. |
-| Provider value | As the provider reports it | "provider name, observed time, basis not published". Never ranked against an on-chain value, nor against a value of another basis. Internal research only (owner decision M9) until legal answers (B9). |
+| Provider value | As the provider reports it | "provider name, observed time", then the measured basis from the provider table below, or "basis not published" for a field without one. Never ranked against an on-chain value, nor against a value of another basis. Internal research only (owner decision M9) until legal answers (B9). |
 
 ### Third-party numbers: which basis they use
 
@@ -494,20 +520,59 @@ buys exactly that share of 793,100,000,000,000 token units with `quoteBuyForToke
 1. **Synthetic migration.** The pool part of a completing v3 buy comes out of the tokens kept back
    for the pool, so the balance falls below 206,900,000 tokens and the formula passes 100%.
 2. **Transfers in.** Tokens anyone sends to the curve's token account lower the result.
-3. **Other supplies.** The constants assume a supply of 1,000,000,000 tokens; mayhem coins are
-   unverified.
+3. **Mayhem curves.** The constants assume the 793,100,000-token sale allocation. On 20 of 40
+   sampled mayhem curves rT is above it, so the formula then goes negative (2026-12-17 report, §D).
 
 Bark therefore shows a Bitquery value, if ever, only as "tokens sold" with the provider label,
 never as progress.
 
-The other sources publish no basis. CoinGecko and GeckoTerminal give a `graduation_percentage`
-with example values only and no formula. DexScreener lists `liquidity` and `marketCap` fields
-with no definition, and whether a curve pair reports real reserves, virtual reserves or the
-balance is unmeasured. pump.fun's own frontend API is gated and undocumented. PumpPortal's data
-feed is paid and keyed, and it defines no reserve fields. Moralis and Shyft could not be read.
-Values from any of them carry "basis not published" and stay out of every ranking that holds on-chain values. The
-market search sort on `graduationProgress` (`packages/market/src/search.ts`) does not yet carry a
-basis; the report proposes a separate code item for that.
+No other source publishes a basis. CoinGecko and GeckoTerminal give a `graduation_percentage`
+with example values only and no formula, and DexScreener defines none of its fields. Bark
+therefore measured the GeckoTerminal and DexScreener bases against its own on-chain reads, with
+the result in the table below. pump.fun's own frontend API is gated and undocumented. PumpPortal's
+data feed is paid and keyed, and it defines no reserve fields. Moralis and Shyft could not be
+read. Values from CoinGecko and these last four carry "basis not published". A provider value
+never enters a ranking that holds on-chain values, whatever its basis. The market search sort on
+`graduationProgress` (`packages/market/src/search.ts`) does not yet carry a basis; the
+2026-12-15 report proposes a separate code item for that.
+
+### Measured provider bases
+
+Source: research report `res-pump-provider-basis-sample` of 2026-12-17, sections B, C and D. All
+provider reads were taken on 2026-12-17 between 18:51 and 18:59 UTC, each between two on-chain
+reads of the same curve or pool. The sample was 10 bonding curves (one mayhem), 5 coins that had
+migrated in about the previous four hours, and 41 mayhem curves. It is small and leans towards
+active coins. A provider can change its basis without notice, so each shown value keeps its observed time.
+
+| Provider field | Measured basis | Fit | Report section |
+| --- | --- | --- | --- |
+| GeckoTerminal `graduation_percentage` (curve) | Tokens sold: (793,100,000,000,000 - rT) / 793,100,000,000,000. Equal to the Bitquery formula, as balance - 206.9M tokens = rT on every sampled curve. | Within 0.0047 percentage points on 29 of 29 observations (2-decimal rounding). It read 0.99 to 48.33 points above Bark progress. On two mayhem curves it read -0.10, a match, and -7.73, which was not reconciled and may be stale. | §B, §D |
+| GeckoTerminal curve-pool `reserve_in_usd` | (rQ + rT x GeckoTerminal price) x SOL/USD. Real reserves on both sides; the 206.9M tokens kept for the pool are left out. | 0.9954 to 1.0181 over 29 observations; non-mayhem median 0.9994. It drops to 0.0 at migration on 5 of 5 coins. | §B, §C |
+| GeckoTerminal `fdv_usd` | vQ x mint supply / vT | 1.0000 to 1.0385 (price lag). Its `total_supply` equalled the mint supply on 15 of 15 coins. | §B |
+| DexScreener curve-pair `liquidity` | Not published. The key was absent on 30 of 30 curve-pair observations and also on 10 of 10 later token reads. | None possible | §B |
+| DexScreener `marketCap` (equal to `fdv`) | vQ x `token_total_supply` / vT, the basis of Bark's `marketCapQuote` | 0.9999 to 1.0005, the mayhem coin included | §B |
+| DexScreener PumpSwap `liquidity.quote` | The raw quote vault, waiting fees included. The pool's `virtual_quote_reserves` is not counted. | 1.00000 on quiet pools; vault minus fees fit 1.0030 to 1.0047, vault plus virtual 0.33 to 0.67. The busy pool lagged (0.87 to 1.11). | §C |
+| DexScreener PumpSwap `liquidity.base` | The raw base vault | 1.00000 on quiet pools | §C |
+
+What follows for Bark:
+
+- A GeckoTerminal `graduation_percentage` is shown, if ever, only as "tokens sold" with the
+  provider label, never as progress, just like the Bitquery value.
+- A DexScreener curve pair with no `liquidity` key shows its liquidity as "unknown", never 0
+  and never a parse error. It must not lose a ranking to a dust pair on the same mint. In the
+  sample, one of the ten curve coins had a $0.94 side pair priced 13% over the curve price (§B,
+  finding P1). Bark's DexScreener readers do not follow this rule yet; the 2026-12-17 report
+  proposes a code item for it (`venues-dex-curve-pair-unpublished`, findings P1 and P2).
+- GeckoTerminal curve `reserve_in_usd` falls to 0.0 at every graduation, so a liquidity-drop
+  alert on it would fire on each one of them. Bark does not read that field.
+- DexScreener PumpSwap liquidity counts fees waiting to be swept and leaves out the signed virtual
+  quote. Fresh pools carried a positive `virtual_quote_reserves` of about 17.5 SOL, so their
+  pricing depth was 2 to 3 times the vault (§C). That number is neither Bark's payable nor its
+  pricing quote from the display table.
+- On mayhem curves the market caps of the two providers differ by the gap in supply:
+  DexScreener follows `token_total_supply` and GeckoTerminal the mint supply. On a coin with a 2.0e15 mint supply they
+  read $549.17 and $1,100.21 (§D). Bark's mayhem market cap stays "unknown", as the display table
+  says.
 
 ---
 

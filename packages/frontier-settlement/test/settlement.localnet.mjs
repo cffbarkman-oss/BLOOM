@@ -7,6 +7,7 @@ import { PublicKey, decodeBase58, encodeBase58, findProgramAddress } from "@bark
 import { TOKEN_PROGRAM, compileMessage, u64 } from "@bark/txbuilder";
 import { localFeeDestination } from "@bark/frontier-settlement/localnet";
 import * as fx from "../../frontier-ledger/dist/test/fixtures.synthetic.js";
+import { waterfall } from "../../frontier-fees/dist/src/waterfall.js";
 
 const hash = (...parts) => {
   const digest = createHash("sha256");
@@ -34,6 +35,24 @@ zero.state = encodeBase58(hash(key(zero.project.publicKey),"settlement",key(sett
 zero.custody = derive(controller,key(zero.project.publicKey));
 zero.intakeOwner = derive(controller,"intake",key(zero.project.publicKey));
 zero.vaultOwner = derive(settlement,key(zero.state));
+// settlement-localnet-zero-sheet, from the #324 review. The zero-fee project books a 0 notional on the 100 bps
+// fixture sheet. So its creator row is never 0%, and that case stays as it is. A third project also books a
+// positive notional on a real 0% creator sheet. See zeroSheetBooks and zeroSheetProject below. It has its own
+// mints too.
+const zeroSheet = {project:signer()};
+[zeroSheet.lp,zeroSheet.asset,zeroSheet.position,zeroSheet.principal,zeroSheet.fees,zeroSheet.intake,zeroSheet.vault,
+  zeroSheet.destination,zeroSheet.creator] = Array.from({length:9},() => signer().publicKey);
+zeroSheet.state = encodeBase58(hash(key(zeroSheet.project.publicKey),"settlement",key(settlement)));
+zeroSheet.custody = derive(controller,key(zeroSheet.project.publicKey));
+zeroSheet.intakeOwner = derive(controller,"intake",key(zeroSheet.project.publicKey));
+zeroSheet.vaultOwner = derive(settlement,key(zeroSheet.state));
+// The fixture's reviewed sheet with its creator row at 0 bps. Bark's own rows are 0 there already and the venue row
+// stays disclosed (owner picks F1 and F2 of 8 Dec 2026), so only the creator rate differs.
+const zeroCreatorSheet = {...fx.feeSheet,version:"synthetic-ledger-zero-creator-v1",
+  stages:fx.feeSheet.stages.map(stage=>stage.map(row=>row.category === "creator" ? {...row,bps:0n} : row))};
+// F5 is in-process, so this case's ledger checks run before the validator starts. Without a validator the file still
+// runs them and then stops at ToolchainUnavailable.
+const zeroSheetF5 = zeroSheetBooks();
 const session = await start({settlement:true,controller:{program:controller,authority:payer.publicKey},accounts:[
   {address:project.publicKey,owner:controller,data:Buffer.alloc(288)},
   {address:state,owner:settlement,data:Buffer.alloc(200)},mint(lp,100n),mint(asset,10n),
@@ -44,7 +63,15 @@ const session = await start({settlement:true,controller:{program:controller,auth
   {address:zero.state,owner:settlement,data:Buffer.alloc(200)},mint(zero.lp,100n),mint(zero.asset,0n),
   token(zero.principal,zero.lp,zero.project.publicKey,100n),token(zero.position,zero.lp,zero.custody.address.toString(),0n),
   token(zero.fees,zero.asset,zero.custody.address.toString(),0n),token(zero.intake,zero.asset,zero.intakeOwner.address.toString(),0n),
-  token(zero.vault,zero.asset,zero.vaultOwner.address.toString(),0n),token(zero.destination,zero.asset,zero.creator,0n)
+  token(zero.vault,zero.asset,zero.vaultOwner.address.toString(),0n),token(zero.destination,zero.asset,zero.creator,0n),
+  {address:zeroSheet.project.publicKey,owner:controller,data:Buffer.alloc(288)},
+  {address:zeroSheet.state,owner:settlement,data:Buffer.alloc(200)},mint(zeroSheet.lp,100n),mint(zeroSheet.asset,0n),
+  token(zeroSheet.principal,zeroSheet.lp,zeroSheet.project.publicKey,100n),
+  token(zeroSheet.position,zeroSheet.lp,zeroSheet.custody.address.toString(),0n),
+  token(zeroSheet.fees,zeroSheet.asset,zeroSheet.custody.address.toString(),0n),
+  token(zeroSheet.intake,zeroSheet.asset,zeroSheet.intakeOwner.address.toString(),0n),
+  token(zeroSheet.vault,zeroSheet.asset,zeroSheet.vaultOwner.address.toString(),0n),
+  token(zeroSheet.destination,zeroSheet.asset,zeroSheet.creator,0n)
 ]});
 const {rpc,evidence} = session;
 const meta = (address,isWritable=false,isSigner=false) => ({pubkey:address.toString(),isWritable,isSigner});
@@ -69,7 +96,7 @@ async function submit(stage,ix,expected=null) {
   previousHash = hash;
   const msg = compileMessage([ix],payer.publicKey,key(hash));
   const signatures = msg.keys.slice(0,msg.numRequiredSignatures).map(k=>
-    [payer,project,zero.project].find(h=>h.publicKey===k).sign(msg.bytes));
+    [payer,project,zero.project,zeroSheet.project].find(h=>h.publicKey===k).sign(msg.bytes));
   const wire = Buffer.concat([Uint8Array.of(signatures.length),...signatures,msg.bytes]).toString("base64");
   const signature = await rpc("sendTransaction",[wire,{encoding:"base64",skipPreflight:true}]);
   assert.ok(!stages.some(s=>s.signature===signature));
@@ -115,8 +142,8 @@ async function zeroFeeProject() {
   // Z51: seal a fee lot of 0, then admit the principal.
   await submit("seal zero-fee project",zeroControl(launch,[0,zero.custody.bump,zero.intakeOwner.bump,...u64(0n)]));
   await submit("admit zero-fee synthetic-principal",zeroControl(launch,[4]));
-  // F5 under 0%: an earning and a collection of 0 add no lot and no journal row (Z44), and no claim can be planned
-  // (Z45): a claim of 0 is invalid and a claim of 1 has no backing.
+  // F5 at a 0 notional on the 100 bps sheet: an earning and a collection of 0 add no lot and no journal row
+  // (Z44), and no claim can be planned (Z45): a claim of 0 is invalid and a claim of 1 has no backing.
   const owed = {...fx.asset,assetId:zero.asset,decimals:0};
   const ledger = fx.openSimulation({...fx.policy(),project:zero.project.publicKey,asset:owed,vault:zero.vault,
     holderMint:zero.lp,instructions:[{id:"Alice",beneficiary:zero.creator,destination:zero.destination}]},()=>1n);
@@ -183,6 +210,116 @@ async function zeroFeeProject() {
   console.log(JSON.stringify({...evidence,zeroFee:{project:zero.project.publicKey,state:zero.state,feeMint:zero.asset,
     stages:stages.slice(first),journal:journal.toString("hex"),liabilities:"0",vault:"0",paid:"0",
     claim:"nothing to claim",destination:"denied",qualification:false}}));
+}
+// settlement-localnet-zero-sheet, F5 side. It prices the funded project's trade on the 0% creator sheet. That trade is
+// fx.earning(10n): a notional of 1,000 that earns its creator 10 units at 100 bps. This runs before the validator
+// starts (zeroSheetF5 above).
+function zeroSheetBooks() {
+  const z = zeroSheet, funded = fx.earning(10n), {notional} = funded.trade;
+  // The trunk rule (frontier-fees waterfall, which priceTerms prices with) for this trade, in units per sheet row.
+  // On the 100 bps sheet it pays the creator 10 units, as in the funded project.
+  const priced = sheet => Object.fromEntries(waterfall(notional,sheet).rows.map(row=>[row.category,row.units]));
+  assert.equal(priced(fx.feeSheet).creator,funded.creator.numerator);
+  const legs = priced(zeroCreatorSheet);
+  // On the 0% sheet the creator leg is 0. Bark's share is 0 too, which is its service row plus its restricted-support
+  // row. The venue row stays positive, so the notional is really priced.
+  assert.deepEqual(Object.keys(legs),["service","creator","restrictedSupport","venueOrLp"]);
+  assert.deepEqual([legs.creator,legs.service,legs.restrictedSupport],[0n,0n,0n]);
+  assert.ok(legs.venueOrLp > 0n);
+  const owed = {...fx.asset,assetId:z.asset,decimals:0};
+  const ledger = fx.openSimulation({...fx.policy(),feeSheets:[{effective:0n,sheet:zeroCreatorSheet}],
+    project:z.project.publicKey,asset:owed,vault:z.vault,holderMint:z.lp,
+    instructions:[{id:"Alice",beneficiary:z.creator,destination:z.destination}]},()=>1n);
+  const role = name => ledger.forActor(() => ({role:name,subject:"fixture-"+name,project:z.project.publicKey,
+    version:"v1",issued:0n,expires:2n}));
+  const scope = {asset:owed,project:z.project.publicKey};
+  const trade = (units,creatorBps) => ({...fx.nonTradeEarning(units),...scope,trade:{notional,creatorBps}});
+  // The leg priced on the 100 bps sheet is refused before anything is recorded. The witness of the funded project,
+  // 10 units at 100 bps, fails on its creator rate. Ten units at 0 bps fail on the amount.
+  const empty = ledger.snapshot();
+  assert.throws(() => role("observer").accrue(trade(funded.creator.numerator,100n)),
+    /creator rate is not the reviewed sheet rate/);
+  assert.throws(() => role("observer").accrue(trade(funded.creator.numerator,0n)),
+    /creator leg is not the trunk rule amount/);
+  assert.deepEqual(ledger.snapshot(),empty);
+  // On the 0% sheet the trade books but adds no lot. Its collection holds the trunk rule's creator and Bark rows.
+  // Service is operating money and restricted support is restricted funds. That is the mapping in
+  // scripts/frontier-ledger-properties.mjs. All are 0, so it adds no journal row (Z44).
+  role("observer").accrue(trade(legs.creator,0n));
+  role("observer").collect({...fx.collection(legs.creator),...scope,vault:z.vault,operating:legs.service,
+    restricted:legs.restrictedSupport,grossDebit:legs.creator+legs.service+legs.restrictedSupport});
+  // No claim can be planned (Z45). A claim of 0 is invalid. A claim of 1 has no backing.
+  for (const [amount,reason] of [[0n,/invalid claim/],[1n,/insufficient backing/]]) {
+    const request = {...fx.claim(amount),projectId:z.project.publicKey,beneficiaryId:z.creator,assetOwed:owed};
+    const grant = {...fx.grant(request),destination:z.destination}, price = {...fx.price,asset:owed};
+    assert.equal(ledger.canClaim(request,price,grant),false);
+    assert.throws(() => role("reservation").reserve(request,price,grant),reason);
+  }
+  const snapshot = ledger.snapshot();
+  assert.deepEqual([snapshot.lots.length,snapshot.journal.length,snapshot.receipts.length,snapshot.held],[0,0,0,false]);
+  // Nothing is owed to the creator, and Bark holds no operating money and no restricted funds.
+  for (const fundClass of ["beneficiary-liabilities","bark-operating-money","restricted-programme-funds"]) {
+    for (const bucket of ["available","reserved"]) assert.equal(ledger.balance(fundClass,bucket),0n,fundClass+" "+bucket);
+  }
+  assert.deepEqual(role("creator").page(0,1).claims,[]);
+  return {notional,legs,snapshot};
+}
+// settlement-localnet-zero-sheet, chain side. The controller seals the creator leg as the fee lot. The settlement
+// commits the F5 snapshot. A leg priced on the 100 bps sheet would seal a fee lot of 10 instead. A deposit of 1 would
+// then fail at the fee reserve, which is empty. It would not refuse with 11.
+async function zeroSheetProject({notional,legs,snapshot}) {
+  const first = stages.length, z = zeroSheet;
+  const zControl = (accounts,data) => ({programId:controller,keys:[sig(z.project.publicKey),meta(controller),
+    meta(programData),meta(z.custody.address),meta(TOKEN_PROGRAM),...accounts],data:Uint8Array.from(data)});
+  const zSettle = (accounts,data,seal=false) => ({programId:settlement,keys:[rw(z.state),
+    meta(z.project.publicKey,false,seal),meta(z.vaultOwner.address),meta(TOKEN_PROGRAM),rw(z.vault),...accounts],
+    data:Uint8Array.from(data)});
+  const launch = [rw(z.position),meta(z.fees),meta(z.intake),rw(z.principal),meta(z.lp),meta(z.asset),
+    meta(z.intakeOwner.address)];
+  await submit("seal zero-sheet project",zControl(launch,[0,z.custody.bump,z.intakeOwner.bump,...u64(legs.creator)]));
+  await submit("admit zero-sheet synthetic-principal",zControl(launch,[4]));
+  // F5 holds no lot. The committed claim is for 0 units.
+  const journal = Buffer.from(snapshot.sourceJournalHead,"hex");
+  const proof = Buffer.concat([u64(0n),u64(0n),Buffer.alloc(32)]);
+  const root = hash("bark-f10-localnet-v1",key(z.state),journal,key(z.destination),key(z.creator),proof);
+  await submit("seal zero-sheet F5 commitment",zSettle([meta(z.destination),meta(z.creator)],
+    [0,z.vaultOwner.bump,...journal,...root],true));
+  async function read() {
+    const addresses = [z.state,z.fees,z.intake,z.vault,z.destination,z.position,z.principal,z.project.publicKey];
+    const accounts = await rpc("getMultipleAccounts",[addresses,{encoding:"base64",commitment:"confirmed",
+      minContextSlot:stages.at(-1).slot}]);
+    return accounts.value.map((row,i)=>{
+      assert.equal(row.owner,i===0 ? settlement : i===7 ? controller : TOKEN_PROGRAM);
+      return Buffer.from(row.data[0],"base64");
+    });
+  }
+  async function refused(stage,ix,error) {
+    const before = await read();
+    await submit(stage,ix,error);
+    assert.deepEqual(await read(),before,stage);
+  }
+  // Collect-and-forward of 1 unit refuses with 11 before any transfer. The allowance is the creator leg, 0.
+  await refused("zero-sheet deposit of 1",zControl([rw(z.fees),rw(z.intake),meta(z.intakeOwner.address),meta(settlement),
+    rw(z.state),rw(z.vault),meta(z.vaultOwner.address)],[3,z.intakeOwner.bump,...u64(1n)]),11);
+  // A claim of 1 has no backing on chain either. It is not the committed claim, so it refuses with 11.
+  await refused("zero-sheet claim of 1",zSettle([rw(z.destination),meta(z.creator)],
+    [2,...u64(0n),...u64(1n),...Buffer.alloc(32)]),11);
+  const final = await read();
+  const hex = bytes => Buffer.from(bytes).toString("hex");
+  // Settlement sealed, cursor, available, paid. Then the project, vault and fee mint it sealed, its F5 journal head
+  // and its claim root.
+  assert.deepEqual([0,8,16,24].map(at=>final[0].readBigUInt64LE(at)),[1n,0n,0n,0n]);
+  assert.deepEqual([32,64,96,128,160].map(at=>hex(final[0].subarray(at,at+32))),
+    [key(z.project.publicKey),key(z.vault),key(z.asset),journal,root].map(hex));
+  // Fee reserve, intake, vault, destination, position, principal.
+  assert.deepEqual(final.slice(1,7).map(data=>data.readBigUInt64LE(64)),[0n,0n,0n,0n,100n,0n]);
+  // Controller fee allowance left and fee cap: the sealed creator leg.
+  assert.deepEqual([8,280].map(at=>final[7].readBigUInt64LE(at)),[0n,0n]);
+  console.log(JSON.stringify({...evidence,zeroSheet:{project:z.project.publicKey,state:z.state,feeMint:z.asset,
+    sheet:zeroCreatorSheet.version,notional:String(notional),
+    legs:Object.fromEntries(Object.entries(legs).map(([category,units])=>[category,String(units)])),
+    stages:stages.slice(first),journal:journal.toString("hex"),liabilities:"0",vault:"0",paid:"0",
+    claim:"nothing to claim",qualification:false}}));
 }
 try {
   await session.airdrop(payer.publicKey,1000000000n);
@@ -302,6 +439,7 @@ try {
     vaultAccount:vault,creatorAccount:destination,stages,journal:journalHex,liabilities:String(lot.earned.numerator),
     vault:String(vaultUnits),paid:String(paid),qualification:false}));
   await zeroFeeProject();
+  await zeroSheetProject(zeroSheetF5);
 } finally {
   await session.stop();
 }

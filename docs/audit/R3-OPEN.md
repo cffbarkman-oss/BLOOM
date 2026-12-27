@@ -18,11 +18,11 @@ unless the register explicitly records independent model confirmation.
 | G8 | 5 | 1 | 0 | 4 |
 | G9 | 7 | 6 | 1 | 0 |
 | G10 | 6 | 0 | 0 | 6 |
-| G11 | 9 | 0 | 0 | 9 |
-| RECON | 6 | 0 | 0 | 6 |
+| G11 | 9 | 4 | 0 | 5 |
+| RECON | 6 | 5 | 0 | 1 |
 | F13-RECON | 2 | 2 | 0 | 0 |
 | F13-ASTRA | 11 | 11 | 0 | 0 |
-| Total | 73 | 23 | 1 | 49 |
+| Total | 73 | 32 | 1 | 40 |
 
 ## G2 (1)
 
@@ -99,32 +99,23 @@ unless the register explicitly records independent model confirmation.
 | --- | --- | --- | --- | --- |
 | R3-G10-001 | medium | open | Standalone synthetic eligibility evaluator lacks ambient-profile admission | [record](R3-REVIEW-G10.md#findings-and-required-follow-up) |
 | R3-G10-002 | high | open | Direct recon publication and read paths lack integrated current-policy hooks | [record](R3-REVIEW-G10.md#findings-and-required-follow-up) |
-| R3-G10-003 | high | open | Privacy composition lacks complete scoped approval and schedule-generation binding | [record](R3-REVIEW-G10.md#findings-and-required-follow-up) |
-| R3-G10-004 | high | open | Complete scoped evidence and shared revocation fence unqualified | [record](R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30) |
-| R3-G10-005 | medium | open | Frontier identity and migration output lack separately qualified F14 scope | [record](R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30) |
+| R3-G10-003 | high | decision-needed | Privacy composition lacks complete scoped approval and schedule-generation binding | [record](R3-REVIEW-G10.md#findings-and-required-follow-up) |
+| R3-G10-004 | high | decision-needed | Complete scoped evidence and shared revocation fence unqualified | [record](R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30) |
+| R3-G10-005 | medium | decision-needed | Frontier identity and migration output lack separately qualified F14 scope | [record](R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30) |
 | R3-G10-006 | medium | open | Adjacent notification/reporting and legacy host compositions have no blanket F14 admission | [record](R3-REVIEW-G10.md#findings-and-required-follow-up) |
 
-## G11 (9)
+## G11 (5)
 
 | ID | Severity | Status | Finding | Status source |
 | --- | --- | --- | --- | --- |
 | R3-G11-001 | medium | open | Recovery completeness is not mandatory for supplied order persisters | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
 | R3-G11-002 | medium | open | Keeper replay lacks mandatory freshness, chronology and denomination evidence | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
-| R3-G11-003 | medium | open | Offline E2E does not pin the N9 unattributed verdict contract | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
 | R3-G11-004 | medium | open | Quote normalization and display do not preserve all missing monetary evidence | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
-| R3-G11-005 | medium | open | Migration inventory completeness is not established by optional pool amount | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
-| R3-G11-006 | low | open | Expired binding retention is only pruned in the in-memory or next-write contract | [record](R3-REVIEW-G11-frontier.md#2026-12-06--s100-closure-verdict-a30) |
-| R3-G11-007 | low | open | Fee schedule preview lacks affirmative runtime mode admission | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
-| R3-G11-008 | low | open | Adjacent rewards documentation retains inconsistent rate terminology | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
+| R3-G11-006 | low | decision-needed | Expired binding retention is only pruned in the in-memory or next-write contract | [record](R3-REVIEW-G11-frontier.md#2026-12-06--s100-closure-verdict-a30) |
 | R3-G11-009 | medium | open | F15 calibration report lacks native cohort binding and qualification provenance | [record](R3-REVIEW-G11-frontier.md#findings-and-required-follow-up) |
 
-## RECON (6)
+## RECON (1)
 
 | ID | Severity | Status | Finding | Status source |
 | --- | --- | --- | --- | --- |
 | R3-RECON-001 | high | fixed (pending independent review) | Scope exceptions rely on the candidate commit for their authority | [record](../../docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening) |
-| R3-RECON-002 | medium | fixed (pending independent review) | The boundary scan does not follow every local re-export reachable from recon | [record](../../docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening) |
-| R3-RECON-003 | medium | fixed (pending independent review) | Capture does not establish runner authorization for the requested cluster | [record](../../docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection) |
-| R3-RECON-004 | medium | fixed (pending independent review) | Direct capture accepts credential-bearing URL paths | [record](../../docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection) |
-| R3-RECON-005 | medium | fixed (pending independent review) | Drift uses a tool-specific mainnet flag without the runner permission | [record](../../docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection) |
-| R3-RECON-006 | low | fixed (pending independent review) | Recorded fixture provenance is missing from detached filenames | [record](../../docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection) |

@@ -10,12 +10,31 @@ async function modules() {
   return { ...store, ...quote, fixtures };
 }
 
-const isVector = value => value !== null && typeof value === "object" &&
-  Object.values(value).every(n => typeof n === "bigint" && n >= 0n);
+// The fixture accepts unsigned base units. Keep intermediate sums wider than u64.
+const u64Max = (1n << 64n) - 1n;
+const isUnit = n => typeof n === "bigint" && n >= 0n && n <= u64Max;
+const isLabel = value => typeof value === "string" && value.trim().length > 0;
+const isDataField = (value, key) => {
+  const field = Object.getOwnPropertyDescriptor(value, key);
+  return field?.enumerable && Object.hasOwn(field, "value");
+};
+// Only plain data may reach Object.entries, fixture defaults and array reductions.
+const isRecord = value => value !== null && typeof value === "object" &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(value)) &&
+  Reflect.ownKeys(value).every(key => typeof key === "string" && isDataField(value, key));
+function isList(value) {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return false;
+  const keys = Reflect.ownKeys(value);
+  return keys.length === value.length + 1 && keys.at(-1) === "length" &&
+    keys.slice(0, -1).every((key, index) => key === String(index) && isDataField(value, key));
+}
+const isVector = value => isRecord(value) && Object.keys(value).length > 0 &&
+  Object.entries(value).every(([key, n]) => isLabel(key) && isUnit(n));
 const sameCells = (a, b) => Object.keys(a).length === Object.keys(b).length &&
   Object.keys(a).every(key => Object.hasOwn(b, key));
 
 function implementationBound(input, fitsBudget) {
+  if (!isRecord(input)) return unavailable("complete retry vectors required by scalar adapter");
   const { maximum, cumulative, held, candidate, attemptsUsed, maxAttempts, unresolved } = input;
   // fitsBudget is strictly single-cell arithmetic, not a completeness,
   // attempt-count, or unresolved-operation qualification function.
@@ -23,32 +42,41 @@ function implementationBound(input, fitsBudget) {
   if (![cumulative, held, candidate].every(vector => sameCells(maximum, vector))) {
     return unavailable("unlisted cells have no scalar retry-bound representation");
   }
+  if (typeof attemptsUsed !== "bigint" || attemptsUsed < 0n || typeof maxAttempts !== "bigint" || maxAttempts <= 0n ||
+      (unresolved !== null && typeof unresolved !== "boolean")) return unavailable("invalid retry counters or fence");
+  const scalarFits = Object.keys(maximum).every(key => fitsBudget(maximum[key], cumulative[key], held[key], candidate[key]));
   if (unresolved !== false || Object.values(held).some(n => n > 0n) || attemptsUsed >= maxAttempts) {
-    return unavailable("fitsBudget has no operation-fence or ordinal inputs", {
-      scalarFits: Object.keys(maximum).every(key => fitsBudget(maximum[key], cumulative[key], held[key], candidate[key])),
-    });
+    return unavailable("fitsBudget has no operation-fence or ordinal inputs", { scalarFits });
   }
-  return Object.keys(maximum).every(key => fitsBudget(maximum[key], cumulative[key], held[key], candidate[key]))
-    ? "fits" : "over-bound";
+  return scalarFits ? "fits" : "over-bound";
 }
 
 function sharedArithmetic(input, fitsBudget) {
-  if (typeof input.maximum !== "bigint" || !Array.isArray(input.existing) ||
-      !input.existing.every(n => typeof n === "bigint" && n >= 0n) ||
-      typeof input.candidate !== "bigint") return unavailable("unknown shared resource input");
+  if (!isUnit(input.maximum) || !isUnit(input.candidate) ||
+      !isList(input.existing) || !input.existing.every(isUnit)) return unavailable("unknown shared resource input");
   // Compare the documented resource-cell arithmetic for both labelled
   // resources, not sponsor authorization or multi-payer qualification.
   return fitsBudget(input.maximum, 0n, input.existing.reduce((sum, amount) => sum + amount, 0n), input.candidate);
 }
 
+const lastSecond = BigInt(Number.MAX_SAFE_INTEGER);
+const isSecond = value => typeof value === "bigint" && value >= 0n && value <= lastSecond;
 function legacySecond(value) {
   if (value === null) return null;
-  const converted = Number(value);
-  if (!Number.isSafeInteger(converted) || BigInt(converted) !== value) throw new Error("clock probe not exactly representable");
-  return converted;
+  if (!isSecond(value)) throw new RangeError("clock probe not exactly representable");
+  return Number(value);
 }
 
 async function implementationClock(input, { fixtures }) {
+  if (!isRecord(input) || !isUnit(input.lastValidHeight) || (input.height !== null && !isUnit(input.height)) ||
+      ![input.hashValid, input.clockTrusted, input.generationCurrent].every(v => v === null || typeof v === "boolean")) {
+    return unavailable("invalid clock probe");
+  }
+  if (![input.issue, input.grant, input.quoteExpiry, input.operationExpiry, input.evidenceExpiry,
+    input.sheetExpiry, input.consentExpiry, input.authorityExpiry].every(isSecond) ||
+      (input.now !== null && !isSecond(input.now))) {
+    return unavailable("invalid clock probe");
+  }
   // The existing synthetic scope does not encode an independent authority
   // expiry. The other expiry, height and hash fields have explicit bindings.
   if (input.authorityExpiry < input.consentExpiry || (input.now !== null && input.now >= input.authorityExpiry)) {
@@ -122,20 +150,43 @@ function journalState(db, decision, resources, unavailableFacets) {
   };
 }
 
+function fitsFixture(event, maximum) {
+  if (!isRecord(event)) return false;
+  switch (event.kind) {
+    case "reserve":
+      // The fixture needs positive net X after rounding and a 10 G message fee.
+      return isLabel(event.request) && isLabel(event.consent) &&
+        (event.partialMinimum === null || isUnit(event.partialMinimum)) &&
+        isVector(event.candidate) && sameCells(event.candidate, maximum) &&
+        event.candidate.X >= 2n && event.candidate.X <= maximum.X &&
+        event.candidate.G >= 10n && event.candidate.G <= maximum.G;
+    case "observe":
+      if (event.observation === "reserve-return") return isVector(event.recovered) && sameCells(event.recovered, maximum);
+      return ["possible-handoff", "lost-response", "timeout", "status-null", "confirmed",
+        "cancelled", "expired", "finalized-incomplete"].includes(event.observation);
+    case "terminal":
+      return isLabel(event.receipt) && isUnit(event.ordinal) && event.ordinal > 0n &&
+        ["failed", "success", "partial", "no-effect"].includes(event.outcome) &&
+        typeof event.evidenceComplete === "boolean" && typeof event.noDispatchFence === "boolean" &&
+        (event.partialReceipt === null || isUnit(event.partialReceipt)) &&
+        (event.actual === null || isVector(event.actual));
+    default: return false;
+  }
+}
+
 async function implementationTrace(input, { fixtures, resource }) {
   // These fixed Table D traces have explicitly known X/G cells, one
   // payer and two attempts. The supplied fixture creates synthetic reviews
   // with precisely those terms. Refuse other shapes rather than defaulting.
-  if (input.maxAttempts !== 2n || !sameCells(input.maximum, { X: 0n, G: 0n }) || input.maximum.G !== 50n) {
+  if (!isRecord(input) || input.maxAttempts !== 2n || !isVector(input.maximum) ||
+      !sameCells(input.maximum, { X: 0n, G: 0n }) || input.maximum.G !== 50n ||
+      !isList(input.events) || !input.events.every(event => fitsFixture(event, input.maximum))) {
     return unavailable("trace is outside synthetic fixture shape");
   }
   const { grant, request, clock, fixture, InMemorySerializableStore } = fixtures;
   const reserves = input.events.filter(event => event.kind === "reserve");
   const byConsent = new Map();
-  const createGrant = event => {
-    if (!sameCells(event.candidate, input.maximum)) throw new Error("unexpected candidate cells");
-    return grant(event.consent, "op", event.candidate.X, event.candidate.G, input.maximum.X);
-  };
+  const createGrant = event => grant(event.consent, "op", event.candidate.X, event.candidate.G, input.maximum.X);
   for (const event of reserves) if (!byConsent.has(event.consent)) byConsent.set(event.consent, createGrant(event));
   if (byConsent.size === 0) return unavailable("no synthetic review available");
   const grants = [...byConsent.values()];
@@ -157,12 +208,12 @@ async function implementationTrace(input, { fixtures, resource }) {
       const prior = requestByKey.get(key);
       const r = { ...request(g, projection.version), idempotencyKey: key };
       if (prior) {
-        // Identical request replay retains the original version; a changed
-        // reviewed proposal carries its different computed digest.
-        r.operationVersion = prior.operationVersion;
-        r.resources = prior.resources;
-      }
-      requestByKey.set(key, prior ?? r);
+        if (prior.partialMinimum !== event.partialMinimum) return unavailable("unrepresentable partial minimum change");
+        // Even a refused request must retain its original reviewed version.
+        // A changed proposal still carries its own digest.
+        r.operationVersion = prior.request.operationVersion;
+        r.resources = prior.request.resources;
+      } else requestByKey.set(key, { request: r, partialMinimum: event.partialMinimum });
       if (event.partialMinimum !== null) missing.push("reviewed-partial-minimum");
       try {
         const result = await db.commitReservation(r);
@@ -187,18 +238,26 @@ async function implementationTrace(input, { fixtures, resource }) {
       decision = null;
     } else if (event.kind === "terminal") {
       const reservation = db.history().find(row => row.type === "reserve" && row.ordinal === event.ordinal);
-      if (!reservation || !event.evidenceComplete || (event.outcome === "no-effect" && !event.noDispatchFence)) {
+      const binding = reservation && requestByKey.get(reservation.idempotencyKey);
+      // The store keys terminals by request. One synthetic receipt label
+      // cannot settle two attempts.
+      const reused = [...requestByKey.values()].some(other => other !== binding && other.terminal?.receipt === event.receipt);
+      if (!binding || reused || event.actual === null || !event.evidenceComplete ||
+          (event.outcome === "no-effect" && !event.noDispatchFence)) {
         // Do not invent qualified terminal evidence for the F4 port.
         missing.push("terminal-evidence-qualification");
         decision = null;
       } else {
         if (event.outcome === "partial") missing.push("recipient-minimum-attribution");
         if (event.outcome === "no-effect") missing.push("authoritative-no-dispatch-proof");
-        const actuals = event.actual === null ? [] : Object.entries(event.actual).map(([asset, units]) => ({
-          resource: resources[asset] ?? resource("payer", { chain: "synthetic-chain", assetId: asset, decimals: 0 }),
-          units,
+        // Debit records are unordered. The store compares ordered arrays on replay.
+        const cells = Object.keys(event.actual).sort();
+        const actuals = cells.map(asset => ({
+          resource: Object.hasOwn(resources, asset) ? resources[asset] :
+            resource("payer", { chain: "synthetic-chain", assetId: asset, decimals: 0 }),
+          units: event.actual[asset],
         }));
-        if (event.actual && Object.keys(event.actual).some(asset => !Object.hasOwn(resources, asset))) {
+        if (cells.some(asset => !Object.hasOwn(resources, asset))) {
           missing.push("unlisted-cell-identity-projection");
         }
         // Forward the observed outcome, not an oracle-derived incident
@@ -209,6 +268,14 @@ async function implementationTrace(input, { fixtures, resource }) {
         const prior = db.history().find(row => row.type === "terminal" && row.key === terminal.key);
         try {
           db.reconcile(terminal);
+          // The store compares only outcome and amounts on replay.
+          // Changed evidence makes an exact duplicate unprovable.
+          if (prior && (binding.terminal.receipt !== event.receipt ||
+              binding.terminal.partialReceipt !== event.partialReceipt ||
+              binding.terminal.noDispatchFence !== event.noDispatchFence)) {
+            return unavailable("unrepresentable terminal evidence change");
+          }
+          if (!prior) binding.terminal = event;
           decision = prior ? "duplicate-receipt" : "terminal-accounted";
         } catch (error) {
           if (error instanceof Error && error.message === "conflicting terminal") decision = "receipt-conflict";
@@ -224,6 +291,7 @@ async function implementationTrace(input, { fixtures, resource }) {
 
 export async function evaluateImplementationRetry(input) {
   const deps = await modules();
+  if (!isRecord(input)) throw new Error("unknown Table D input");
   switch (input.kind) {
     case "bound": return implementationBound(input.bound, deps.fitsBudget);
     case "shared": return sharedArithmetic(input, deps.fitsBudget);

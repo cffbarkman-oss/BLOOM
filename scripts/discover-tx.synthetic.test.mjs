@@ -1,9 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { encodeBase58, decodeBase58 } from "../packages/solana/dist/src/base58.js";
 import { runDiscovery } from "./discover-tx.mjs";
 import { candidatePrograms, classifyTransaction } from "./devnet-programs.mjs";
@@ -276,6 +280,234 @@ test("secret-shaped provider observations and inconsistent listing status fail b
       return true;
     });
     assert.equal(existsSync(join(root, programId, corpusRecordFilename(row.signature))), false);
+  }
+});
+
+// Refusals are fixed text without markers, paths or original errors.
+async function refusal(run, pattern, ...hidden) {
+  let caught;
+  await assert.rejects(run, error => { caught = error; return true; });
+  assert.match(caught.message, pattern);
+  assert.equal(caught.cause, undefined);
+  for (const text of hidden) assert.equal((caught.message + caught.stack).includes(text), false, "refusal leaked input");
+}
+const offline = root => ({
+  corpusRoot: root, env,
+  fetchImpl: async () => assert.fail("unexpected fetch"),
+  wait: async () => assert.fail("unexpected rate delay"),
+});
+
+test("each flag mistake is named without echoing the rejected text", async t => {
+  const root = tempDir(t);
+  const marker = "invented-marker";
+  const canonical = args(2);
+  for (const [input, pattern] of [
+    [[...canonical, "--" + marker, "1"], /^Unknown flag; expected --cluster/u],
+    [[...canonical, "--limit=" + marker, "1"], /^Unknown flag/u],
+    [[marker, ...canonical], /^Unknown flag/u],
+    [[...canonical, "--cluster", marker], /^Repeated flag/u],
+    [canonical.slice(0, -1), /^Missing flag argument/u],
+    [[...canonical, "--before", ""], /^Missing flag argument/u],
+    [["--cluster", "--program", programId, "--limit", "2"], /^Missing flag argument/u],
+    [["--cluster", marker, ...canonical.slice(2)], /^Discovery is devnet-only$/u],
+    [["--cluster", "devnet ", ...canonical.slice(2)], /^Discovery is devnet-only$/u],
+    [["--cluster", "Devnet", ...canonical.slice(2)], /^Discovery is devnet-only$/u],
+    [args("01"), /between 1 and 1000$/u], [args("1\n"), /between 1 and 1000$/u],
+    [args("+1"), /between 1 and 1000$/u], [args("0x1"), /between 1 and 1000$/u],
+    [args("10000"), /between 1 and 1000$/u], [args("Infinity"), /between 1 and 1000$/u],
+    [[], /^Discovery is devnet-only$/u],
+  ]) await refusal(() => runDiscovery(input, offline(root)), pattern, marker);
+  assert.deepEqual(readdirSync(root), []);
+});
+
+test("the command line refuses bad input with fixed text", () => {
+  const script = fileURLToPath(new URL("./discover-tx.mjs", import.meta.url));
+  const marker = "invented-marker";
+  // Both runs stop in validation. The second has no capture opt-in.
+  for (const [input, message] of [
+    [[...args(1), "--" + marker, "1"], /^Unknown flag; expected [^\n]+\n$/u],
+    [args(1), /^Discovery rejected: [^\n]+\n$/u],
+  ]) {
+    const result = spawnSync(process.execPath, [script, ...input], { encoding: "utf8", env: { BARK_RPC_URL: rpcUrl } });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, message);
+    assert.equal(result.stderr.includes(marker), false);
+  }
+});
+
+test("output roots with traversal or a non-devnet name are refused before any directory exists", async t => {
+  const root = tempDir(t), parent = dirname(root);
+  const pattern = /^Corpus output root must be a devnet directory/u;
+  for (const corpusRoot of [
+    root + "/../devnet", root + "/../escaped/devnet", root + "/..", "../devnet", root + "\\..\\devnet",
+    join(parent, "mainnet-beta"), join(root, "nested"), parent, "/", "", root + "\0", null, 7, [root],
+  ]) await refusal(() => runDiscovery(args(1), offline(corpusRoot)), pattern, parent);
+  assert.deepEqual(readdirSync(parent), ["devnet"]);
+  assert.deepEqual(readdirSync(root), []);
+
+  // Two dots inside a longer name are not a traversal segment.
+  const dotted = join(parent, "a..b", "devnet");
+  const manifest = await runDiscovery(args(1), { ...stub([[]], new Map()).options, corpusRoot: dotted });
+  assert.deepEqual(readProgramCorpus(join(dotted, programId), programId).manifest, manifest);
+});
+
+test("symlinks at any output level are refused, targets untouched", async t => {
+  for (const level of ["ancestor", "root", "program", "dangling", "manifest", "record"]) {
+    await t.test(level, async t => {
+      const root = tempDir(t), parent = dirname(root), outside = join(parent, "outside");
+      const directory = join(root, programId);
+      mkdirSync(outside);
+      let corpusRoot = root;
+      if (level === "ancestor") {
+        symlinkSync(outside, join(parent, "alias"));
+        corpusRoot = join(parent, "alias", "devnet");
+      } else if (level === "root") {
+        rmSync(root, { recursive: true });
+        symlinkSync(outside, root);
+      } else if (level === "program") {
+        symlinkSync(outside, directory);
+      } else if (level === "dangling") {
+        symlinkSync(join(outside, "absent"), directory);
+      } else {
+        mkdirSync(directory);
+        writeFileSync(join(outside, "target"), "untouched");
+        symlinkSync(join(outside, "target"),
+          join(directory, level === "manifest" ? "manifest.recorded.json" : corpusRecordFilename(sig(1))));
+      }
+      const before = readdirSync(outside);
+      await refusal(() => runDiscovery(args(1), offline(corpusRoot)), /^(?:Nonregular corpus|Discovery rejected)/u, parent);
+      assert.deepEqual(readdirSync(outside), before);
+      if (before.length > 0) assert.equal(readFileSync(join(outside, "target"), "utf8"), "untouched");
+    });
+  }
+});
+
+// Run `act` while the numbered request is in flight, after the startup checks.
+function during(io, request, act) {
+  const { fetchImpl } = io.options;
+  let count = 0;
+  return { ...io.options, fetchImpl: async (...call) => {
+    if (++count === request) act();
+    return fetchImpl(...call);
+  } };
+}
+
+test("a program directory swapped for a symlink during the run receives no output", async t => {
+  const root = tempDir(t), parent = dirname(root), outside = join(parent, "outside");
+  const directory = join(root, programId), row = listed(sig(1), 10);
+  mkdirSync(outside);
+  const io = stub([[row]], new Map([[row.signature, pair(row)]]));
+  await refusal(() => runDiscovery(args(1), { ...during(io, 3, () => {
+    renameSync(directory, join(parent, "moved"));
+    symlinkSync(outside, directory);
+  }), corpusRoot: root }), /^Corpus output unavailable/u, parent);
+  assert.equal(io.history.length, 3);
+  assert.deepEqual(readdirSync(outside), []);
+  assert.deepEqual(readdirSync(join(parent, "moved")), ["manifest.recorded.json"]);
+  assert.deepEqual(io.progress, [], "no cursor for an unpublished row");
+});
+
+test("a replaced program directory is refused even when it is an ordinary directory", async t => {
+  const root = tempDir(t), directory = join(root, programId), row = listed(sig(1), 10);
+  const io = stub([[row]], new Map([[row.signature, pair(row)]]));
+  await refusal(() => runDiscovery(args(1), { ...during(io, 2, () => {
+    renameSync(directory, join(dirname(root), "moved"));
+    mkdirSync(directory);
+  }), corpusRoot: root }), /^Corpus output unavailable/u);
+  assert.deepEqual(readdirSync(directory), []);
+});
+
+test("files that appear or change during the run are never clobbered", async t => {
+  const row = listed(sig(1), 10), record = corpusRecordFilename(row.signature), manifest = "manifest.recorded.json";
+  for (const [name, act, kept] of [
+    ["planted record", directory => writeFileSync(join(directory, record), "foreign"), record],
+    ["rewritten manifest", directory => writeFileSync(join(directory, manifest), "foreign"), manifest],
+    ["replaced manifest", directory => {
+      writeFileSync(join(directory, "other"), "foreign");
+      renameSync(join(directory, "other"), join(directory, manifest));
+    }, manifest],
+  ]) {
+    await t.test(name, async t => {
+      const root = tempDir(t), directory = join(root, programId);
+      const io = stub([[row]], new Map([[row.signature, pair(row)]]));
+      await refusal(() => runDiscovery(args(1), { ...during(io, 2, () => act(directory)), corpusRoot: root }),
+        /^Corpus output unavailable, changed or already exists$/u, root);
+      assert.equal(readFileSync(join(directory, kept), "utf8"), "foreign");
+      assert.deepEqual(readdirSync(directory).filter(entry => entry.startsWith(".")), [], "staging removed");
+      assert.deepEqual(io.progress, []);
+    });
+  }
+});
+
+test("a foreign file already in the program directory stops the run before RPC", async t => {
+  for (const name of ["manifest.recorded.json", corpusRecordFilename(sig(1)), "notes.txt"]) {
+    const root = tempDir(t), directory = join(root, programId);
+    mkdirSync(directory);
+    writeFileSync(join(directory, name), "foreign");
+    await refusal(() => runDiscovery(args(1), offline(root)), /^Discovery rejected/u, root);
+    assert.deepEqual(readdirSync(directory), [name]);
+    assert.equal(readFileSync(join(directory, name), "utf8"), "foreign");
+  }
+});
+
+test("every failed or malformed reply ends the run after one request without leaking it", async t => {
+  const marker = "invented-marker";
+  const row = listed(sig(1), 10);
+  const reply = body => async (_url, options) => Response.json({ jsonrpc: "2.0", id: JSON.parse(options.body).id, ...body });
+  const failures = {
+    transport: async () => { throw new TypeError("fetch failed " + marker, { cause: new Error(marker) }); },
+    timeout: async () => { throw new DOMException(marker, "TimeoutError"); },
+    throttled: async () => new Response(marker, { status: 429, headers: { "retry-after": "1" } }),
+    unavailable: async () => new Response(marker, { status: 503 }),
+    redirected: async () => ({ ok: true, redirected: true, json: async () => ({ jsonrpc: "2.0", id: 1, result: [] }) }),
+    html: async () => new Response("<html>" + marker),
+    empty: async () => new Response(""),
+    array: async () => Response.json([{ jsonrpc: "2.0", id: 1, result: [] }]),
+    wrongId: async () => Response.json({ jsonrpc: "2.0", id: 9, result: [] }),
+    rpcError: reply({ error: { code: -32005, message: marker } }),
+    errorWithResult: reply({ error: null, result: [] }),
+    missingResult: reply({}),
+    nullPage: reply({ result: null }),
+    objectPage: reply({ result: { 0: row, length: 1 } }),
+    oversizedPage: reply({ result: [row, listed(sig(2), 9), listed(sig(3), 8)] }),
+    nullRow: reply({ result: [null] }),
+    textSlot: reply({ result: [{ ...row, slot: "10" }] }),
+    ascending: reply({ result: [row, listed(sig(2), 11)] }),
+    startingCursor: reply({ result: [listed(sig(8), 10)] }),
+    badOutcome: reply({ result: [{ ...row, err: "" }] }),
+  };
+  for (const [name, fail] of Object.entries(failures)) {
+    await t.test(name, async t => {
+      const root = tempDir(t);
+      let calls = 0;
+      const progress = [];
+      await refusal(() => runDiscovery(args(2, sig(8)), {
+        // The delay must pass: a throwing one hides a second request.
+        ...offline(root), wait: async () => {}, onProgress: cursor => progress.push(cursor),
+        fetchImpl: async (...call) => { calls++; return fail(...call); },
+      }), /^(?:Public (?:RPC HTTP|discovery RPC)|Invalid, unordered|Discovery rejected)/u, marker, rpcUrl);
+      assert.equal(calls, 1);
+      assert.deepEqual(progress, []);
+      assert.deepEqual(readdirSync(join(root, programId)), ["manifest.recorded.json"]);
+    });
+  }
+});
+
+test("a transport failure during capture keeps earlier records", async t => {
+  const marker = "invented-marker";
+  const a = listed(sig(1), 10), b = listed(sig(2), 9);
+  // Requests: one page, two reads for a, two reads for b.
+  for (const request of [4, 5]) {
+    const root = tempDir(t);
+    const io = stub([[a, b]], new Map([[a.signature, pair(a)], [b.signature, pair(b)]]));
+    await refusal(() => runDiscovery(args(2), {
+      ...during(io, request, () => { throw new Error(marker); }), corpusRoot: root,
+    }), /^Discovery rejected/u, marker, rpcUrl);
+    assert.equal(io.history.length, request - 1, "no request follows the failure");
+    assert.deepEqual(io.progress, [a.signature]);
+    const { records } = readProgramCorpus(join(root, programId), programId);
+    assert.deepEqual(records.map(record => record.fixture.signature), [a.signature]);
   }
 });
 

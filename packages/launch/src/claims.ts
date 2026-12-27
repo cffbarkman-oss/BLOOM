@@ -80,6 +80,10 @@ export class ClaimLedger {
    * here, because the package's own claims test still accrues into an undeclared bucket.
    */
   accrue(bucket: FeeBucket, amount: bigint): void {
+    // Text would be joined onto the balance instead of added: 7n and "5" would become "75".
+    if (typeof amount !== "bigint") {
+      throw new TypeError("cannot accrue an amount that is not a bigint");
+    }
     if (amount < 0n) {
       throw new Error("cannot accrue a negative amount");
     }
@@ -104,6 +108,9 @@ export class ClaimLedger {
    * The requester is whoever pays for the transaction. The destination is the account they ask
    * to be paid into. Both are checked against the policy, so a bot can collect on behalf of a
    * creator and still not redirect a lamport.
+   *
+   * An omitted or undefined amount claims the whole balance. Any other amount that is not a
+   * bigint, null included, throws a TypeError and moves nothing.
    */
   claim(bucket: FeeBucket, requester: string, destination: string, amount?: bigint): ClaimResult {
     const policy = this.policies.get(bucket);
@@ -116,6 +123,11 @@ export class ClaimLedger {
     }
     if (destination !== policy.canonicalDestination) {
       return { ok: false, reason: "destination-not-canonical" };
+    }
+    // Only an omitted amount means the whole balance. This runs before the default below, which
+    // would read null as omitted, and after the refusals above, which never look at the amount.
+    if (amount !== undefined && typeof amount !== "bigint") {
+      throw new TypeError("cannot claim an amount that is not a bigint; omit it to claim the whole balance");
     }
     const available = this.balance(bucket);
     const requested = amount ?? available;

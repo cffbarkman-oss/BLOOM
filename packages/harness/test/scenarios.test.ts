@@ -182,10 +182,11 @@ test("a frontier declaration never masks a failed implemented assertion", async 
   }
 
   // Task 004 release half (owner decisions 6 Dec 2026 #7 and 8 Dec 2026 evening B2), buy and sell.
-  // Only the test profile opens the release path. Every other profile stops at the owner-decision fence.
+  // Only the test profile opens the release path. Every other profile stops at the owner-decision fence:
+  // unset, empty, a capitalised "Test", and each network name including mainnet.
   for (const order of releaseOrders) {
     assert.deepEqual(releaseHalfIn("test", order), releaseExpected(order));
-    for (const profile of [undefined, "localnet", "devnet"]) {
+    for (const profile of [undefined, "", "Test", "localnet", "devnet", "testnet", "mainnet"]) {
       assert.deepEqual(releaseHalfIn(profile, order), { side: order.side, releasePath: "fenced", entryPoints: {
         "register-with-recovery-terms": "fence", "reconcile-absence": "fence",
         "request-fresh-consent": "fence", "confirm-fresh-consent": "fence",
@@ -445,6 +446,20 @@ async function releaseHalf(order: ReleaseOrder) {
     consentToEarlierReview: attempt(() => book.confirmFreshConsent(requestId, first.consentId)),
     retryConsentAfter: view(book, requestId).retryConsent,
   };
+  // A refused price refresh ends the earlier review as well: the caller asked for a new price, so the
+  // old one may no longer be confirmed. A separate released order in its own book, so no other case moves.
+  // The earlier review is unexpired and for this order, so only the refresh attempt can make the
+  // confirmation fail.
+  const lone = new OrderReconciler();
+  const stale = held(lone, "refused-refresh-order");
+  const staleRelease = attempt(() => lone.reconcileAbsence(stale.requestId, stale.complete, clock));
+  const staleOffer = lone.requestFreshConsent(stale.requestId, firstCost, clock + REVIEW_MS);
+  const refusedRefresh = {
+    release: staleRelease, earlierReview: shown(staleOffer, stale.requestId),
+    refreshWithNegativeCost: review(lone, stale.requestId, -1n),
+    consentToEarlierReview: attempt(() => lone.confirmFreshConsent(stale.requestId, staleOffer.consentId)),
+    ...view(lone, stale.requestId),
+  };
   // The other order's review runs out before it is confirmed.
   clock += 1_000;
   const expired = {
@@ -508,7 +523,7 @@ async function releaseHalf(order: ReleaseOrder) {
 
   return {
     side: order.side, releasePath: "open", entryPoints, beforeProof, incomplete, released, firstReview,
-    refused, refresh, expired, consented, retry, outcomes,
+    refused, refresh, refusedRefresh, expired, consented, retry, outcomes,
   };
 }
 
@@ -556,6 +571,10 @@ function releaseExpected(order: ReleaseOrder) {
     refresh: {
       ...review, currentCost: order.currentCost, newConsentId: true,
       consentToEarlierReview: "order-rule", retryConsentAfter: "none",
+    },
+    refusedRefresh: {
+      release: "accepted", earlierReview: { ...review, currentCost: order.firstCost },
+      refreshWithNegativeCost: "order-rule", consentToEarlierReview: "order-rule", ...released,
     },
     expired: { consentAfterExpiry: "order-rule", retryConsentAfter: "none" },
     consented: {
