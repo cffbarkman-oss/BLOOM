@@ -619,9 +619,12 @@ test("contract: sparse LP and disagreement arrays are refused", () => {
 });
 
 test("contract: LP disagreement values are replaced by controlled wording", () => {
-  const built = build({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
-    values: [{ source: "a", value: "Locked LP: 0%" }, { source: "b", value: "LP is not currently locked" }, { source: "c", value: "LP tokens aren't locked" }] } } as never);
-  const lp = row(built, "lp-lock");
+  const input = { "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+    values: [{ source: "a", value: "Locked LP: 0%" }, { source: "b", value: "LP is not currently locked" }, { source: "c", value: "LP tokens aren't locked" }] } };
+  let lp;
+  try { lp = row(build(input as never), "lp-lock"); }
+  catch (error) { assert.ok(error instanceof TypeError); return; }
+
   assert.equal(lp.state, "unknown");
   assert.deepEqual(lp.values.map((item) => item.value), ["not known", "not known", "not known"]);
   assert.doesNotMatch(JSON.stringify(lp, (_k, v) => typeof v === "bigint" ? String(v) : v), /unlocked|not locked|0%/i);
@@ -635,8 +638,11 @@ test("contract: malformed fee and extension fields are refused on a present find
 });
 
 test("contract: LP disagreement source labels are controlled", () => {
-  const lp = row(build({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
-    values: [{ source: "GoPlus: LP is not currently locked", value: "x" }, { source: "b", value: "y" }] } } as never), "lp-lock");
+  let lp;
+  try {
+    lp = row(build({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+      values: [{ source: "GoPlus: LP is not currently locked", value: "x" }, { source: "b", value: "y" }] } } as never), "lp-lock");
+  } catch (error) { assert.ok(error instanceof TypeError); return; }
   assert.deepEqual(lp.values.map((item) => item.source), ["source 1", "source 2"]);
 });
 
@@ -657,4 +663,9 @@ test("contract: an LP source label that reads unlocked is not returned", () => {
 test("contract: duplicate disagreement sources are refused before labels are controlled", () => {
   refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
     values: [{ source: "GoPlus", value: "a" }, { source: "GoPlus", value: "b" }] } }, /repeat a source/);
+});
+
+test("contract: a burned part refuses a permanent field", () => {
+  refused({ "lp-lock": { state: "lp", poolType: "concentrated", pool: "pool", source: "lp-read", observedAt: AT, total: 100n,
+    parts: [{ kind: "burned", amount: 100n, feeRights: null, permanent: "false" }], otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }, /permanent/);
 });

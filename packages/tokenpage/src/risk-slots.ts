@@ -683,7 +683,7 @@ function simulationDetail(record: Record<string, unknown>, id: string): string {
   return Object.hasOwn(SIMULATION_DETAIL, detail) ? SIMULATION_DETAIL[detail] as string : "no reason given";
 }
 
-const LP_UNLOCKED_WORDING = /unlocked|not\s+locked|(?<![0-9.])0+(?:\.0+)?\s*%[^.;]{0,40}?locked|locked\s*[:=]?\s*0+(?:\.0+)?\s*%(?![0-9])/iu;
+const LP_UNLOCKED_WORDING = /unlocked|not\s+(?:currently\s+)?locked|(?<![0-9.])0+(?:\.0+)?\s*%[^.;]{0,40}?locked|locked\s*[:=]?\s*0+(?:\.0+)?\s*%(?![0-9])/iu;
 
 function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
   if (!Array.isArray(raw) || raw.length < 2) fail(id, "sources-disagree needs values from two or more sources");
@@ -778,7 +778,7 @@ function lpPart(raw: unknown, id: string, now: number): LpLockPartRow {
   const feeRights = raw.feeRights === null ? null : requireText(raw, "feeRights", id);
   const evidenceId = raw.evidenceId === undefined ? null : requireText(raw, "evidenceId", id);
   if (raw.kind === "burned") {
-    for (const field of ["locker", "lockerProgram", "unlocksAt", "cancellable"]) {
+    for (const field of ["locker", "lockerProgram", "unlocksAt", "cancellable", "permanent"]) {
       refuseField(raw, field, id, "is refused on a burned part");
     }
     return { kind: "burned", amount, share: "", locker: null, lockerProgram: null, unlocksAt: null, cancellable: null, feeRights, expired: false, permanent: false, qualified: true, evidenceId };
