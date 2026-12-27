@@ -92,12 +92,16 @@ export function walletLeaderboard(fills: readonly Fill[], options: LeaderboardOp
   const ranks: WalletRank[] = [];
   for (const [wallet, walletFills] of byWallet) {
     const mints = [...new Set(walletFills.map((fill) => fill.mint))].sort();
+    // One pass groups the wallet's fills by mint, each group in input order. The lookup has no prototype, so
+    // "__proto__" and "constructor" are mints like any other.
+    const byMint: Record<string, Fill[] | undefined> = Object.create(null);
+    for (const fill of walletFills) (byMint[fill.mint] ??= []).push(fill);
     let realizedPnl = 0n;
     let volume = 0n;
     let incomplete = false;
     let countedQuote: string | undefined;
     for (const mint of mints) {
-      const mintFills = walletFills.filter((fill) => fill.mint === mint);
+      const mintFills = byMint[mint]!;
       const quote = quoteIdentity(mintFills[0]!);
       let position: Position;
       try {

@@ -1,4 +1,7 @@
-import { readProgramAccountData, type SolanaRpc } from "@bark/solana";
+import {
+  decodeTokenAccount, readProgramAccountData, SPL_TOKEN_PROGRAM, TOKEN_ACCOUNT_MIN_LENGTH,
+  type RpcAccountInfo, type SolanaRpc,
+} from "@bark/solana";
 import { decodeRaydiumAmmV4, RAYDIUM_AMM_V4_PROGRAM_ID, AMM_V4_ACCOUNT_SIZE } from "./raydium-amm.js";
 import { decodeOrcaWhirlpool, ORCA_WHIRLPOOL_PROGRAM_ID, WHIRLPOOL_ACCOUNT_SIZE, WHIRLPOOL_DISCRIMINATOR } from "./orca-whirlpool.js";
 
@@ -45,7 +48,25 @@ export function priceFromReserves(baseReserve: bigint, quoteReserve: bigint, bas
   return price;
 }
 
-/** Reads one Raydium AMM v4 pool and prices it from its two vault balances. */
+/** The amount in one pool vault. It must be a plain SPL Token account holding the pool's own mint. */
+function ammVaultAmount(account: RpcAccountInfo | null | undefined, side: "coin" | "pc", vault: string, mint: string): bigint {
+  const name = "Raydium AMM v4 " + side + " vault " + vault;
+  if (account === null || account === undefined) throw new Error(name + ": no account");
+  const token = decodeTokenAccount(vault, readProgramAccountData(account, {
+    program: SPL_TOKEN_PROGRAM.toBase58(), name, size: TOKEN_ACCOUNT_MIN_LENGTH,
+  }));
+  const held = token.mint.toBase58();
+  if (held !== mint) throw new Error(name + ": holds mint " + held + ", but the pool names " + mint);
+  return token.amount;
+}
+
+/**
+ * Reads one Raydium AMM v4 pool and prices it from its two vault balances.
+ *
+ * Both vaults come from one getMultipleAccounts request, so the two reserves share one bank: a swap lands
+ * in both or in neither. The pool account names the vaults, so it is still read first, in its own request;
+ * its decimals and fees may therefore come from an earlier slot than the reserves.
+ */
 export async function raydiumAmmSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<RaydiumSpotPrice> {
   const account = await rpc.getAccountInfo(poolAddress);
   if (account === null) throw new Error("no account at " + poolAddress);
@@ -54,17 +75,17 @@ export async function raydiumAmmSpotPrice(rpc: SolanaRpc, poolAddress: string): 
     program: RAYDIUM_AMM_V4_PROGRAM_ID, name: "Raydium AMM v4 pool", size: AMM_V4_ACCOUNT_SIZE,
   });
   const pool = decodeRaydiumAmmV4(bytes);
-  const [baseBalance, quoteBalance] = await Promise.all([
-    rpc.getTokenAccountBalance(pool.coinVault),
-    rpc.getTokenAccountBalance(pool.pcVault),
-  ]);
+  const vaults = await rpc.getMultipleAccountsAt([pool.coinVault, pool.pcVault], "confirmed");
+  const baseAmount = ammVaultAmount(vaults.value[0], "coin", pool.coinVault, pool.coinMint);
+  const quoteAmount = ammVaultAmount(vaults.value[1], "pc", pool.pcVault, pool.pcMint);
+  // The BigInt calls keep the primitive that docs/review/attack-surface.md lists for this file.
   return {
     venue: "raydium-amm-v4",
     baseMint: pool.coinMint,
     quoteMint: pool.pcMint,
-    price: priceFromReserves(BigInt(baseBalance.amount), BigInt(quoteBalance.amount), pool.coinDecimals, pool.pcDecimals),
-    baseReserve: BigInt(baseBalance.amount),
-    quoteReserve: BigInt(quoteBalance.amount),
+    price: priceFromReserves(BigInt(baseAmount), BigInt(quoteAmount), pool.coinDecimals, pool.pcDecimals),
+    baseReserve: BigInt(baseAmount),
+    quoteReserve: BigInt(quoteAmount),
     feeNumerator: pool.tradeFeeNumerator,
     feeDenominator: pool.tradeFeeDenominator,
   };

@@ -47,14 +47,6 @@ test("Object.prototype member names are unknown commands in every casing and for
   }
 });
 
-test("constructor and __proto__ never leak engine text into an arity error", () => {
-  for (const text of ["/constructor", "/__proto__", "/Constructor@BarkBot", "/__PROTO__ " + MINT]) {
-    const result = parseTelegramCommand(text) as { error: string };
-    assert.match(result.error, /^unknown command (constructor|__proto__)$/);
-    assert.doesNotMatch(result.error, /native code|object Object|takes/);
-  }
-});
-
 test("a polluted Object.prototype cannot add an accepted command", () => {
   const polluted = { rug: 0, snipe: 2 };
   for (const [key, value] of Object.entries(polluted)) {

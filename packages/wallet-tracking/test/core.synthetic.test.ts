@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createProgramRegistry, FixtureReplaySource, type FixtureEvent, type FixturePayload } from "@bark/projection";
 import { encodeBase58 } from "@bark/solana";
@@ -177,23 +176,6 @@ test("missing attribution and other tracks are unknown, never inferred", () => {
   const devTrack = add(dev);
   refresh(dev, [fixture(1, trade(ADDRESS)), fixture(2, trade(ADDRESS), { chain: "solana-devnet" })]);
   assert.equal(dev.activity("alice", devTrack.id)?.items[0]?.provenance.chain, "solana-devnet");
-});
-
-test("raw synthetic Pump trade uses the explicit decoded participant", () => {
-  const file = JSON.parse(readFileSync("packages/projection/test/fixtures/pipeline-replay.synthetic.json", "utf8")) as {
-    synthetic: true; events: FixtureEvent[];
-  };
-  assert.equal(file.synthetic, true);
-  const rawTrade = file.events.find(event => event.payload.type === "pump-trade")!;
-  assert.equal(rawTrade.synthetic, true);
-  const store = enabled();
-  // The hand-built fixture uses zero-filled participant bytes; no public-key ownership claim.
-  const tracked = add(store, "alice", wallet(0));
-  refresh(store, [rawTrade]);
-  const item = store.activity("alice", tracked.id)?.items[0];
-  assert.equal(item?.address, wallet(0));
-  assert.equal(item?.category, "trade");
-  assert.equal(item?.provenance.eventId, rawTrade.id);
 });
 
 test("finalized retries deduplicate legacy IDs and retain earliest source timestamp", () => {

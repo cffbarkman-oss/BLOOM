@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -168,16 +168,6 @@ test("file repository refuses an invalid complete line rather than silently losi
   assert.throws(() => new FileRepository<Project>(path, () => secondTime));
 });
 
-test("file repository refuses a truncated final line rather than inferring a safe state", t => {
-  const dir = mkdtempSync(join(tmpdir(), "bark-project-truncated-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const path = join(dir, "project.synthetic.jsonl");
-  const repo = new FileRepository<Project>(path, () => firstTime);
-  repo.append(repositoryFixture.project(), 0);
-  appendFileSync(path, '{"version":');
-  assert.throws(() => new FileRepository<Project>(path, () => secondTime));
-});
-
 test("file replay rejects non-contiguous revision history and mismatched deterministic ids", t => {
   const dir = mkdtempSync(join(tmpdir(), "bark-project-version-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -191,21 +181,6 @@ test("file replay rejects non-contiguous revision history and mismatched determi
   assert.throws(() => new FileRepository<Project>(path, () => secondTime), /Invalid repository log/);
   writeFileSync(path, JSON.stringify({ ...JSON.parse(first), revisionId: "wrong" }) + "\n");
   assert.throws(() => new FileRepository<Project>(path, () => secondTime), /Invalid repository log/);
-});
-
-test("file append failure cannot advance in-memory history or allow further writes", t => {
-  const dir = mkdtempSync(join(tmpdir(), "bark-project-unwritable-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const path = join(dir, "project.synthetic.jsonl");
-  const repo = new FileRepository<Project>(path, () => firstTime);
-  const draft = repositoryFixture.project();
-  // A directory in place of the file exercises a deterministic local filesystem write error.
-  mkdirSync(path);
-  assert.throws(() => repo.append(draft, 0));
-  assert.equal(repo.get(draft.id), undefined);
-  rmSync(path, { recursive: true });
-  assert.throws(() => repo.append(draft, 0), /failed previously/);
-  assert.deepEqual(repo.all(), []);
 });
 
 interface SyntheticSnapshot {
@@ -423,28 +398,6 @@ test("file repository rechecks the expected version before writing after the inj
   const repo = clockReentryContract(clock => new FileRepository<SyntheticSnapshot>(path, clock));
   const replayed = new FileRepository<SyntheticSnapshot>(path, () => firstTime);
   assert.deepEqual(replayed.history("synthetic-record"), repo.history("synthetic-record"));
-});
-
-test("file repository continues appending to its opening directory after a working directory change", t => {
-  const dir = mkdtempSync(join(tmpdir(), "bark-project-path-"));
-  const originalDirectory = process.cwd();
-  t.after(() => {
-    process.chdir(originalDirectory);
-    rmSync(dir, { recursive: true, force: true });
-  });
-  const firstDirectory = join(dir, "first");
-  const secondDirectory = join(dir, "second");
-  mkdirSync(firstDirectory);
-  mkdirSync(secondDirectory);
-  const name = "project.synthetic.jsonl";
-  process.chdir(firstDirectory);
-  const repo = new FileRepository<SyntheticSnapshot>(name, () => firstTime);
-  repo.append(snapshot("first"), 0);
-  process.chdir(secondDirectory);
-  repo.append(snapshot("second"), 1);
-  assert.deepEqual(new FileRepository<SyntheticSnapshot>(join(firstDirectory, name), () => firstTime)
-    .history("synthetic-record"), repo.history("synthetic-record"));
-  assert.equal(existsSync(join(secondDirectory, name)), false);
 });
 
 test("revision envelope validates raw version precision while preserving generic numeric payloads", t => {

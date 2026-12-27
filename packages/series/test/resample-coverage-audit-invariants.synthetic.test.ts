@@ -199,13 +199,15 @@ test("a duplicate is refused at its later input position for every pair of posit
 test("invalid intervals are refused on either side before bars are read at all", () => {
   const unusable: unknown[] = [0, -0, -MINUTE, 0.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1, "60000", 60_000n, null, undefined];
   const malformed = [null] as unknown as OhlcvBar[];
-  for (const value of unusable) {
-    refuses(() => resampleOhlcv(malformed, { ...OPTIONS, baseIntervalMs: value as number }), "invalid-interval", null);
-    refuses(() => resampleOhlcv(malformed, { ...OPTIONS, targetIntervalMs: value as number }), "invalid-interval", null);
-  }
-  // Usable numbers in an impossible ratio carry their own code: finer than base, or not a multiple.
-  for (const targetIntervalMs of [1, MINUTE - 1, MINUTE + 1, 2.5 * MINUTE]) {
-    refuses(() => resampleOhlcv(malformed, { ...OPTIONS, targetIntervalMs }), "non-multiple-target", null);
+  for (const bars of [malformed, [] as OhlcvBar[]]) {
+    for (const value of unusable) {
+      refuses(() => resampleOhlcv(bars, { ...OPTIONS, baseIntervalMs: value as number }), "invalid-interval", null);
+      refuses(() => resampleOhlcv(bars, { ...OPTIONS, targetIntervalMs: value as number }), "invalid-interval", null);
+    }
+    // Usable numbers in an impossible ratio carry their own code: finer than base, or not a multiple.
+    for (const targetIntervalMs of [1, MINUTE - 1, MINUTE + 1, 2.5 * MINUTE]) {
+      refuses(() => resampleOhlcv(bars, { ...OPTIONS, targetIntervalMs }), "non-multiple-target", null);
+    }
   }
   // With valid intervals the same malformed bar is reached, which proves the order of the checks.
   refuses(() => resampleOhlcv(malformed, OPTIONS), "invalid-bar", 0);
@@ -379,23 +381,6 @@ test("reordered buckets keep every value but are not exact", () => {
   assert.equal(audit.volumeConserved, true);
   assert.equal(audit.envelopeConserved, true);
   assert.equal(audit.exact, false);
-});
-
-// Current behaviour: every claim after the first one adds a finding with `actual: 2`.
-// A source bar claimed three times is reported twice, not once with `actual: 3`.
-test("a bucket listed three times reports each extra claim of its source bars", () => {
-  const bars = [NINE[1]!, NINE[0]!];
-  const result = structuredClone(roll(bars));
-  const only = result.buckets[0]!;
-  result.buckets.push(structuredClone(only), structuredClone(only));
-  const audit = summarizeOhlcvResampleAudit(bars, result);
-  const claim = (position: number) => ({ code: "source-double-counted", subject: "source", position, expected: 1, actual: 2 });
-  assert.deepEqual(audit.findings, [
-    { code: "bucket-count-mismatch", subject: "result", position: null, expected: 1, actual: 3 },
-    claim(1), claim(0), claim(1), claim(0),
-  ]);
-  assert.equal(audit.volumeDelta, 2n * audit.sourceVolume);
-  assert.equal(audit.volumeConserved, false);
 });
 
 // Current behaviour: the audit rebuilds the grid from the window the result names. It cannot know

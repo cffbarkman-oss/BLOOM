@@ -61,6 +61,16 @@ function civilMinute(value: unknown): number {
   }
   return Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 }
+/** More than the canonical zones Intl lists (418 on Node 22), so real use seldom
+ * evicts. Intl ignores case in zone names, so one zone has many accepted
+ * spellings and only a cap bounds what callers can make the process keep. */
+const MAX_CIVIL_FORMATTERS = 512;
+/** Building a formatter costs far more than using one, and one schedule check
+ * needs it two or more times. Keyed by the caller's exact spelling, least
+ * recently used first. Holds zone names that Intl accepted, never a refused
+ * name and never who asked. A formatter is immutable and stays in this module. */
+const civilFormatters = new Map<string, Intl.DateTimeFormat>();
+
 /** An IANA zone name only: no offset strings ("+01:00"), no padding and no
  * relative path segments. ICU's unknown-zone sentinel and the tzdata
  * "Factory" zone are refused even where Intl accepts them, because they
@@ -70,12 +80,22 @@ function civilFormatter(zone: unknown): Intl.DateTimeFormat {
     /^(?:etc\/unknown|factory)$/i.test(zone)) {
     throw new Error("Invalid notification time zone");
   }
-  try {
-    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, calendar: "gregory", numberingSystem: "latn",
-      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  } catch {
-    throw new Error("Invalid notification time zone");
+  let formatter = civilFormatters.get(zone);
+  if (formatter !== undefined) {
+    civilFormatters.delete(zone);
+  } else {
+    try {
+      formatter = new Intl.DateTimeFormat("en-GB", { timeZone: zone, calendar: "gregory", numberingSystem: "latn",
+        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    } catch {
+      throw new Error("Invalid notification time zone");
+    }
+    if (civilFormatters.size >= MAX_CIVIL_FORMATTERS) {
+      civilFormatters.delete(civilFormatters.keys().next().value as string);
+    }
   }
+  civilFormatters.set(zone, formatter);
+  return formatter;
 }
 
 /** Validate and detach caller-owned configuration before storing it.

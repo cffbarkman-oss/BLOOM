@@ -150,13 +150,14 @@ test("status rules hold across every metadata and coverage combination", () => {
   assert.equal(accepted, 2 + 8 + 3 * 20);
 });
 
-test("zero of zero coverage currently counts as complete", () => {
-  // Current behaviour, flagged for a follow-up: an empty population satisfies ok.
+test("zero of zero coverage is never graded complete", () => {
+  // The grade refuses an empty check. The v1 contract has its own equality rule, so its ok
+  // status still admits an empty population. That is flagged for a follow-up.
   const empty = edited("ok", draft => { draft.coverage = { examined: 0, total: 0 }; });
   assert.equal(accepts(empty), true);
   assert.deepEqual(codesAt(empty), []);
   const entry = mapAstraSolEvidence(empty, request);
-  assert.equal(createEvidenceBundle(subject, [entry], astraSolFixture.observedAt).grade.coverage[0]!.extent, "complete");
+  assert.equal(createEvidenceBundle(subject, [entry], astraSolFixture.observedAt).grade.coverage[0]!.extent, "partial");
   assert.equal(accepts(edited("partial", draft => { draft.coverage = { examined: 0, total: 0 }; })), false);
 });
 
@@ -277,9 +278,9 @@ test("degrading evidence moves counts only away from observed", () => {
     const entries = rows.map((item, position) => position < lost ? row(methods[position]!, "unknown") : item);
     assert.equal(researchGrade(entries, 200).dataQuality.observed, rows.length - lost);
   }
-  const extents = ([[4, 4], [3, 4], [0, 4], [4, null], [null, 4], [null, null]] as const)
+  const extents = ([[4, 4], [3, 4], [0, 4], [0, 0], [4, null], [null, 4], [null, null]] as const)
     .map(([examined, total]) => researchGrade([row("synthetic-a", "observed", 1, examined, total)], 2).coverage[0]!.extent);
-  assert.deepEqual(extents, ["complete", "partial", "partial", "unknown", "unknown", "unknown"]);
+  assert.deepEqual(extents, ["complete", "partial", "partial", "partial", "unknown", "unknown", "unknown"]);
   assert.deepEqual(createEvidenceBundle(subject, [], 200).grade,
     { dataQuality: { observed: 0, unknown: 0, unavailable: 0 }, method: [], coverage: [], freshness: [] });
 });

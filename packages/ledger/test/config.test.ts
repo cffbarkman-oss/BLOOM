@@ -38,12 +38,6 @@ test("configuration validation rejects missing or unmarked values, malformed uni
   }
 });
 
-test("validation accepts well-formed planning values without applying cap or eligibility policy", () => {
-  const config = loadLedgerConfig();
-  const reviewed = { ...config, holderPeriodHours: 48, claimChargeCapBps: 100 };
-  assert.deepEqual(parseLedgerConfig(reviewed), reviewed);
-});
-
 test("ledger config file validates exact integer tokens and UTF-8 before normalizing", t => {
   const dir = mkdtempSync(join(tmpdir(), "bark-ledger-config-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

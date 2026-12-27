@@ -280,14 +280,17 @@ test("breaches() is strict to the last bit in every one of 64 budget mixes", () 
   assert.equal(found, 3 * 16, "each metric breaches in a quarter of the mixes");
 });
 
-test("breaches() ignores a budget key it does not know, while the audit refuses one", () => {
-  // Current behaviour, pinned on purpose: `Budget` has no p95Ms, and an untyped caller gets no error.
-  // An empty result then means "nothing checked". Refusing unknown keys would be a separate source change.
+test("breaches() and the audit both refuse a budget key they never check", () => {
+  // `Budget` has no p95Ms. Ignoring one would return an empty list, "within budget", with nothing checked.
   const summary = summarize(ascending(100));
-  assert.deepEqual(breaches(summary, { p95Ms: 1 } as Budget), []);
-  assert.deepEqual(breaches(summary, {}), []);
-  assert.deepEqual(breaches(summary, { p95Ms: 1, p99Ms: 98 } as Budget), [{ metric: "p99", budgetMs: 98, actualMs: 99 }]);
+  const refusal = { name: "Error", message: /^budget\.p95Ms is never checked here/ };
+  assert.throws(() => breaches(summary, { p95Ms: 1 } as Budget), refusal);
+  // A real breach next to the unknown key is not reported on its own: the whole budget is refused.
+  assert.throws(() => breaches(summary, { p95Ms: 1, p99Ms: 98 } as Budget), refusal);
+  assert.deepEqual(breaches(summary, { p99Ms: 98 }), [{ metric: "p99", budgetMs: 98, actualMs: 99 }]);
   assert.throws(() => searchRoute(ascending(100), { p95Ms: 1 } as LatencySloBudget), /budget\.p95Ms is never checked here/);
+  // An empty budget still differs: breaches() bounds nothing, while the audit wants an objective.
+  assert.deepEqual(breaches(summary, {}), []);
   assert.throws(() => searchRoute(ascending(100), {}), /at least one budgeted percentile/);
 });
 
