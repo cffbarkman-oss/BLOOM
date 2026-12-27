@@ -358,43 +358,7 @@ export class FileEventStore {
           const delta = this.parse(suffixLines, this.view);
           this.applyDelta(delta);
         } else {
-          const replayed = this.parse(content.toString("utf8").split("\n"));
-          const nonInvalidLines: string[] = [];
-          const conflictSlots = new Map<string, number[]>();
-          for (const line of suffixLines) {
-            if (line.trim().length === 0) continue;
-            let skip = false;
-            try {
-              const decoded = decode(JSON.parse(line));
-              const id = canonicalEventId(decoded);
-              if (touchedInvalid.has(id)) {
-                skip = true;
-                const list = conflictSlots.get(id) ?? [];
-                list.push(decoded.slot);
-                conflictSlots.set(id, list);
-              }
-            } catch { /* malformed lines are counted by parse() */ }
-            if (!skip) nonInvalidLines.push(line);
-          }
-          const delta = this.parse(nonInvalidLines, this.view);
-          const reconciled: EventEnvelope[] = [];
-          for (const id of touchedInvalid) {
-            const event = replayed.eventsById.get(id);
-            if (event !== undefined) reconciled.push(event);
-            if (replayed.conflictingOccurrences.has(id)) {
-              if (!this.view.conflictingOccurrences.has(id)) {
-                delta.conflictingRows++;
-                delta.conflictingOccurrences.add(id);
-              }
-              if (event !== undefined) delta.problemSlots.add(event.slot);
-              for (const slot of conflictSlots.get(id) ?? []) delta.problemSlots.add(slot);
-            }
-          }
-          if (reconciled.length > 0) this.publishIndexed(reconciled);
-          this.applyDelta(delta);
-          if (replayed.lastAppendedAt !== null && (this.view.lastAppendedAt === null || replayed.lastAppendedAt > this.view.lastAppendedAt)) {
-            this.view.lastAppendedAt = replayed.lastAppendedAt;
-          }
+          this.applyReconciledSuffix(content.subarray(0, prefixLength).toString("utf8").split("\n"), suffixLines, touchedInvalid);
         }
       } else {
         // First observation, lost stamp, or healed unterminated tail: rebuild the bounded
@@ -589,6 +553,94 @@ export class FileEventStore {
       } catch { /* malformed lines are counted by parse() */ }
     }
     return touched;
+  }
+
+  /** Reconcile only suffix-touched invalid occurrences from the verified prefix without
+   * constructing temporary history indexes, preserving suffix append order and untouched rows. */
+  private applyReconciledSuffix(prefixLines: readonly string[], suffixLines: readonly string[], touchedInvalid: ReadonlySet<string>): void {
+    const reconciledById = new Map<string, EventEnvelope>();
+    for (const line of prefixLines) {
+      if (line.trim().length === 0) continue;
+      let event: EventEnvelope;
+      try {
+        event = decode(JSON.parse(line));
+        event.signature = event.id.slice(0, event.signature.length);
+      } catch { continue; }
+      const id = canonicalEventId(event);
+      if (!touchedInvalid.has(id)) continue;
+      const prev = reconciledById.get(id);
+      if (prev !== undefined) {
+        const merged = mergeReplayOccurrence(prev, event);
+        if (merged.conflictFields.length > 0) continue;
+        event = merged.event;
+      }
+      reconciledById.set(id, event);
+    }
+    const delta = eventView();
+    const orderedEvents: EventEnvelope[] = [];
+    const restoreOnly = new Set<string>();
+    let lastAppendedAt: number | null = null;
+    for (const line of suffixLines) {
+      if (line.trim().length === 0) continue;
+      let raw: unknown;
+      let event: EventEnvelope;
+      try {
+        raw = JSON.parse(line);
+        event = decode(raw);
+        event.signature = event.id.slice(0, event.signature.length);
+      } catch {
+        this.malformed(raw, delta);
+        continue;
+      }
+      const id = canonicalEventId(event);
+      if (touchedInvalid.has(id)) {
+        const prev = reconciledById.get(id);
+        if (prev !== undefined) {
+          const merged = mergeReplayOccurrence(prev, event);
+          if (merged.conflictFields.length > 0) {
+            delta.conflictingRows++;
+            delta.conflictingOccurrences.add(id);
+            delta.problemSlots.add(prev.slot);
+            delta.problemSlots.add(event.slot);
+            restoreOnly.add(id);
+            continue;
+          }
+          event = merged.event;
+        }
+        reconciledById.set(id, event);
+        restoreOnly.delete(id);
+        orderedEvents.push(event);
+        lastAppendedAt = event.blockTime;
+      } else {
+        const priorEvent = this.view.eventsById.get(id);
+        const previous = delta.eventsById.get(id) ?? (priorEvent !== undefined && envelope(priorEvent) ? priorEvent : undefined);
+        if (previous !== undefined) {
+          const merged = mergeReplayOccurrence(previous, event);
+          if (merged.conflictFields.length > 0) {
+            delta.conflictingRows++;
+            delta.conflictingOccurrences.add(id);
+            delta.problemSlots.add(previous.slot);
+            delta.problemSlots.add(event.slot);
+            continue;
+          }
+          event = merged.event;
+        }
+        this.publish(event, delta, true, id);
+        orderedEvents.push(event);
+        lastAppendedAt = event.blockTime;
+      }
+    }
+    for (const id of restoreOnly) {
+      const prev = reconciledById.get(id);
+      if (prev !== undefined) orderedEvents.push(prev);
+    }
+    this.publishIndexed(orderedEvents);
+    if (lastAppendedAt !== null) this.view.lastAppendedAt = lastAppendedAt;
+    this.view.malformedRows += delta.malformedRows;
+    this.view.malformedExtent ||= delta.malformedExtent;
+    this.view.conflictingRows += delta.conflictingRows;
+    for (const slot of delta.problemSlots) this.view.problemSlots.add(slot);
+    for (const id of delta.conflictingOccurrences) this.view.conflictingOccurrences.add(id);
   }
 
   private parse(lines: Iterable<string>, prior?: EventView): EventView {

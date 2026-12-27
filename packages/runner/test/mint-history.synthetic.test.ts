@@ -397,10 +397,13 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     const mintA = mintName(0), mintB = "OtherMintB" + size, mintC = "MixedMintC" + size;
     store.append(Array.from({ length: trades }, (_, n) => row(n, mintA, 100 + n)));
     // Newer invalid observation on mintA (blockTime 0, price 1) must stay retained after unrelated mintB append.
-    const badNewer = row(9_900, mintA, 0, { slot: 9_900 });
+    const badNewer = row(9_900, mintA, 9_900, { blockTime: 0 });
     (badNewer.payload as Record<string, unknown>).price = 1;
     store.append([badNewer]);
+    assert.equal(store.healthObservation().history?.malformedRows ?? 0, 1);
+    assert.equal(store.tradeHistoryPage(mintA, 500).total, trades);
     const beforeCount = store.all().filter(e => e.mint === mintA).length;
+    assert.equal(beforeCount, trades + 1);
     // Unrelated append on mintB by another writer.
     new FileEventStore(path, quiet).append([row(9_901, mintB, 500)]);
     assert.equal(store.all().filter(e => e.mint === mintA).length, beforeCount, "unrelated suffix keeps mintA invalid row");
@@ -420,6 +423,23 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.equal(store.tradeHistoryPage(mintC, 1).items[0]?.pool, "PoolC");
     assert.throws(() => store.candleHistoryPage(mintC, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
     assert.equal(store.all().filter(e => e.mint === mintA).length, beforeCount, "mixed suffix still keeps untouched mintA invalid row");
+  });
+
+  test("a " + size + " mint preserves suffix append order and health recency during invalid-row reconciliation", t => {
+    const path = join(directory(t), "events-recency.jsonl"), store = new FileEventStore(path, quiet), mint = mintName(0);
+    store.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    const badA = row(9_950, mint, 9_950, { blockTime: 0 });
+    delete badA.mint;
+    store.append([badA]);
+    const validB = row(9_951, mint, 9_951, { blockTime: 1_800_000_200 });
+    const fixedA = row(9_950, mint, 9_950, { blockTime: 1_800_000_100 });
+    new FileEventStore(path, quiet).append([validB, fixedA]);
+    const fresh = new FileEventStore(path, quiet);
+    assert.equal(store.healthObservation().lastAppendedAt, fresh.healthObservation().lastAppendedAt);
+    assert.equal(store.healthObservation().newestEventTime, fresh.healthObservation().newestEventTime);
+    assert.equal(store.healthObservation().lastAppendedAt, 1_800_000_100);
+    assert.equal(store.healthObservation().newestEventTime, 1_800_000_200);
+    assert.deepEqual(store.tradeSnapshotFor(mint).map(e => e.slot), fresh.tradeSnapshotFor(mint).map(e => e.slot));
   });
 }
 
