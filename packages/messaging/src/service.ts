@@ -504,12 +504,15 @@ export class MessagingService {
     this.sweeping = true;
     try {
       try {
-        const delta = readAll === this.repository.all ? this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", readAll) : undefined;
+        const sameReader = readAll === this.repository.all;
+        const delta = sameReader ? this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", readAll) : undefined;
         if (delta !== undefined) {
           if (delta.length > 0) replay(delta, s);
         } else {
           const latest = this.repository.all();
-          if (latest.length !== initial.length || latest.some((r, i) => r.id !== initial[i]!.id)) {
+          if (!sameReader) {
+            s = replay(latest);
+          } else if (latest.length !== initial.length || latest.some((r, i) => r.id !== initial[i]!.id)) {
             if (latest.length > initial.length && initial.every((r, i) => latest[i]!.id === r.id)) {
               replay(latest.slice(initial.length), s);
             } else {
