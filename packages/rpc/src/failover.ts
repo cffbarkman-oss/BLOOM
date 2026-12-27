@@ -11,11 +11,15 @@
  * the same commitment is refused, never used. With `crossCheck`, two endpoints must return the
  * same value; a disagreement is reported as `inconsistent`, and no value is picked.
  *
+ * With `breaker`, an endpoint that keeps failing moves to the back of the order for a while, so a
+ * dead one does not cost every read its timeout. It changes the order only: all are still tried.
+ *
  * Endpoints are configured URLs without credentials. Outcomes, failures and errors carry only
  * the endpoint's position in the configuration and its host, never the full URL.
  */
 
 import { safeEndpointHost } from "@bark/solana";
+import { createEndpointBreaker, type EndpointBreakerOptions, type EndpointClaim } from "./endpoint-breaker.js";
 import { readRpc, RpcError, type FetchLike } from "./fetcher.js";
 
 /** Side-effect-free reads that may be retried on another endpoint or hedged. */
@@ -80,6 +84,14 @@ export interface FailoverReaderOptions {
   /** Send one hedge request to the next endpoint after this delay. Unset: no hedge. */
   hedgeDelayMs?: number;
   timers?: FailoverTimers;
+  /**
+   * Move an endpoint that keeps failing to the back of the order, then try it again after a
+   * cooldown. Unset: always the configured order. Counted failures are timeouts, transport and
+   * HTTP failures, and the JSON-RPC rate limit. An error the caller caused never counts. Nor does
+   * an attempt cut short because another endpoint answered or `signal` aborted: it never got to
+   * fail. A hanging endpoint therefore opens only if `timeoutMs` runs out before either of those.
+   */
+  breaker?: EndpointBreakerOptions;
 }
 
 export interface FailoverReadOptions {
@@ -162,6 +174,40 @@ function failureKind(error: unknown): Exclude<FailoverFailureKind, "timeout" | "
   return "transport failure";
 }
 
+const RPC_RATE_LIMITED = -32005;
+
+/**
+ * Whether `readRpc` gets as far as sending this request. It does not when JSON cannot encode a
+ * parameter, such as a BigInt, and it calls that a transport failure. Nothing is sent here. The
+ * stand-in transport only notes the call, which `readRpc` makes before it returns.
+ */
+function canBeSent(method: FailoverReadMethod, params: unknown[]): boolean {
+  let called = false;
+  const standIn: FetchLike = () => {
+    called = true;
+    return Promise.reject(new Error("not sent"));
+  };
+  readRpc({ url: "", fetchImpl: standIn }, method, params).catch(() => undefined);
+  return called;
+}
+
+/** Whether a failure is the endpoint's own, and not caused by what the caller asked for. */
+function isEndpointFailure({ kind, code }: FailoverFailure, method: FailoverReadMethod, params: unknown[]): boolean {
+  switch (kind) {
+    case "timeout":
+      return true;
+    case "transport failure":
+      return canBeSent(method, params);
+    case "HTTP failure":
+      // Bad request, content too large and unprocessable content all refuse this one request.
+      return code !== 400 && code !== 413 && code !== 422;
+    case "RPC error":
+      return code === RPC_RATE_LIMITED;
+    default:
+      return false;
+  }
+}
+
 function checkDelay(name: string, value: number): void {
   if (!Number.isSafeInteger(value) || value < 1 || value > MAX_TIMER_DELAY) {
     throw new RangeError(name + " must be a positive integer timer delay");
@@ -198,10 +244,11 @@ type Attempt = { value: unknown } | { error: unknown } | { timeout: true };
  * Build a read-only multi-endpoint reader. Configuration errors never echo an endpoint URL.
  *
  * A misconfiguration throws here, before any request or timer, and never surfaces later as an
- * endpoint outage. `TypeError`: `options` is not an object, `fetchImpl` is not a function, or a
- * supplied `timers` port does not have callable `set` and `clear`. `RangeError`: a bad endpoint
- * list, a delay that is not a positive integer timer delay, or a `hedgeDelayMs` not shorter than
- * `timeoutMs` (that hedge could only fire after the first attempt had already timed out).
+ * endpoint outage. `TypeError`: `options` is not an object, `fetchImpl` is not a function, a
+ * supplied `timers` port does not have callable `set` and `clear`, or a supplied `breaker` has no
+ * working `now`. `RangeError`: a bad endpoint list, a delay that is not a positive integer timer
+ * delay, a `hedgeDelayMs` not shorter than `timeoutMs` (that hedge could only fire after the first
+ * attempt had already timed out), or a `breaker` threshold or cooldown that is not a positive integer.
  */
 export function createFailoverReader(options: FailoverReaderOptions): FailoverReader {
   if (!isRecord(options)) throw new TypeError("options must be an object");
@@ -225,6 +272,7 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
     checkDelay("hedgeDelayMs", hedgeDelayMs);
     if (hedgeDelayMs >= timeoutMs) throw new RangeError("hedgeDelayMs must be less than timeoutMs");
   }
+  const breaker = options.breaker === undefined ? undefined : createEndpointBreaker(endpoints.length, options.breaker);
   // Newest accepted context slot per commitment; never lowered.
   const newest: Record<string, number> = Object.create(null) as Record<string, number>;
 
@@ -242,7 +290,9 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
       const failures: FailoverFailure[] = [];
       const answers: Array<FailoverObservation & { result: unknown }> = [];
       const controllers: AbortController[] = [];
-      let next = 0;
+      // Positions this read has not tried yet, in configured order.
+      const untried = endpoints.map((_endpoint, at) => at);
+      const claims: EndpointClaim[] = [];
       let running = 0;
       let hedged = false;
       let done = false;
@@ -250,6 +300,8 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
 
       const stop = () => {
         done = true;
+        // Report now: a fetch that ignores abort never settles, and its trial would never end.
+        for (const claim of claims) claim.report("abandoned");
         if (hedgeTimer !== undefined) timers.clear(hedgeTimer);
         signal?.removeEventListener("abort", cancel);
         for (const controller of controllers) controller.abort();
@@ -279,12 +331,13 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
           const chosen = second !== undefined && (second.slot ?? -1) > (first!.slot ?? -1) ? second : first!;
           if (chosen.slot !== null) newest[commitment] = Math.max(newest[commitment] ?? 0, chosen.slot);
           resolve({ ...base(), status: "observed", value: chosen.result, slot: chosen.slot });
-        } else if (running === 0 && next >= endpoints.length) {
+        } else if (running === 0 && untried.length === 0) {
           stop();
           resolve({ ...base(), status: "unavailable" });
         }
       };
-      const fail = (failure: FailoverFailure) => {
+      const fail = (failure: FailoverFailure, claim: EndpointClaim | undefined) => {
+        claim?.report(isEndpointFailure(failure, method, params) ? "failed" : "inconclusive");
         failures.push(failure);
         launch();
       };
@@ -302,9 +355,11 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
         );
       });
       function launch(): boolean {
-        if (done || next >= endpoints.length) return false;
-        const at = next;
-        next += 1;
+        if (done || untried.length === 0) return false;
+        const claim = breaker?.claim(untried);
+        if (claim !== undefined) claims.push(claim);
+        const at = claim?.endpoint ?? untried[0]!;
+        untried.splice(untried.indexOf(at), 1);
         running += 1;
         const host = hosts[at] ?? null;
         const controller = new AbortController();
@@ -312,7 +367,7 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
         void attempt(endpoints[at]!, controller).then((outcome) => {
           running -= 1;
           try {
-            handle(at, host, outcome);
+            handle(at, host, outcome, claim);
           } catch {
             // Any unexpected throw still ends the read: abort the rest and reject with a plain
             // error (never the thrown value), so the read cannot stay pending or go unhandled.
@@ -323,23 +378,24 @@ export function createFailoverReader(options: FailoverReaderOptions): FailoverRe
         });
         return true;
       }
-      function handle(at: number, host: string | null, outcome: Attempt): void {
+      function handle(at: number, host: string | null, outcome: Attempt, claim: EndpointClaim | undefined): void {
         if (done) return;
         if ("timeout" in outcome) {
-          fail({ endpoint: at, host, kind: "timeout", code: 0, status: null });
+          fail({ endpoint: at, host, kind: "timeout", code: 0, status: null }, claim);
         } else if ("error" in outcome) {
           const { error } = outcome;
           const code = error instanceof RpcError ? error.code : 0;
           const status = error instanceof RpcError ? error.status : null;
-          fail({ endpoint: at, host, kind: failureKind(error), code, status });
+          fail({ endpoint: at, host, kind: failureKind(error), code, status }, claim);
         } else {
           const slot = answerSlot(method, outcome.value);
           const floor = newest[commitment];
           if (slot === undefined) {
-            fail({ endpoint: at, host, kind: "invalid response", code: 0, status: null });
+            fail({ endpoint: at, host, kind: "invalid response", code: 0, status: null }, claim);
           } else if (slot !== null && floor !== undefined && slot < floor) {
-            fail({ endpoint: at, host, kind: "stale slot", code: 0, status: null, slot });
+            fail({ endpoint: at, host, kind: "stale slot", code: 0, status: null, slot }, claim);
           } else {
+            claim?.report("answered");
             answers.push({ endpoint: at, host, slot, result: outcome.value });
           }
         }

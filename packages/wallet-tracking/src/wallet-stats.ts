@@ -354,9 +354,10 @@ function figures(fills: number, sells: number, outcomes: readonly Outcome[], unm
 export function walletStats(address: string, fills: readonly WalletStatsFill[],
   options: WalletStatsOptions): WalletStats {
   if (!isWalletAddress(address)) fail("Invalid wallet stats address");
-  if (!plain(options) || !exactKeys(options, optionKeys) || !chainName(options.chain) ||
-      !isWalletAddress(options.quoteMint)) fail("Invalid wallet stats options");
+  if (!plain(options) || !exactKeys(options, optionKeys)) fail("Invalid wallet stats options");
+  // Read once, so checked values are the ones reported.
   const settings: WalletStatsOptions = { chain: options.chain, quoteMint: options.quoteMint };
+  if (!chainName(settings.chain) || !isWalletAddress(settings.quoteMint)) fail("Invalid wallet stats options");
   if (!Array.isArray(fills) || fills.length > MAX_FILLS) fail("Invalid wallet stats fills");
   const checked: WalletStatsFill[] = [];
   // Indexed reads, so a hole in a sparse array is refused, not skipped.
@@ -390,8 +391,9 @@ export function walletStats(address: string, fills: readonly WalletStatsFill[],
     const matched = closeMint(run);
     mints.push(Object.freeze({ mint: run[0]!.mint,
       ...figures(run.length, matched.sells, matched.outcomes, matched.unmatched, matched.reasons) }));
-    outcomes.push(...matched.outcomes);
-    reasons.push(...matched.reasons);
+    // One at a time: a long run spread into call arguments overflows the stack.
+    for (const outcome of matched.outcomes) outcomes.push(outcome);
+    for (const reason of matched.reasons) reasons.push(reason);
     sells += matched.sells;
     unmatched += matched.unmatched;
     start = end;

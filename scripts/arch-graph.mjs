@@ -8,22 +8,39 @@ import { DEPENDENCY_FIELDS, dependencyMap, loadWorkspace } from "./supply-chain-
 const START = "<!-- workspace-graph:start -->";
 const END = "<!-- workspace-graph:end -->";
 const DOCUMENT = "docs/architecture.md";
+// Every comment that names the block, including misspelled ones.
+const MARKER_LIKE = /<!--\s*workspace-graph\b/iu;
+
+const manifestPath = (path) => path === "" ? "package.json" : path + "/package.json";
+
+/** Fail on every dangling @bark reference at once, in an order independent of the input's. */
+function assertKnownTargets(manifests, workspaces) {
+  const unknown = [];
+  // The root container is not a graph node, but its references must resolve too.
+  for (const path of [...manifests.keys()].sort()) {
+    for (const field of DEPENDENCY_FIELDS) {
+      const names = Object.keys(dependencyMap(manifests.get(path), field, manifestPath(path))).sort();
+      for (const target of names) {
+        if (target.startsWith("@bark/") && !workspaces.has(target)) {
+          unknown.push(manifestPath(path) + ": unknown workspace dependency in " + field + ": " + target);
+        }
+      }
+    }
+  }
+  if (unknown.length > 0) throw new Error(unknown.join("\n"));
+}
 
 export function workspaceGraph(root) {
   const { manifests, workspaces } = loadWorkspace(root);
+  assertKnownTargets(manifests, workspaces);
   // Sort by package identity, not directory enumeration or JSON property order.
   return [...workspaces.keys()].sort().map((name) => {
     const path = workspaces.get(name);
-    const manifest = manifests.get(path);
-    const edges = Object.fromEntries(DEPENDENCY_FIELDS.map((field) => {
-      const names = Object.keys(dependencyMap(manifest, field, path));
-      for (const target of names) {
-        if (target.startsWith("@bark/") && !workspaces.has(target)) {
-          throw new Error(path + ": unknown workspace dependency in " + field + ": " + target);
-        }
-      }
-      return [field, names.filter((target) => workspaces.has(target)).sort()];
-    }));
+    const edges = Object.fromEntries(DEPENDENCY_FIELDS.map((field) => [
+      field,
+      Object.keys(dependencyMap(manifests.get(path), field, manifestPath(path)))
+        .filter((target) => workspaces.has(target)).sort(),
+    ]));
     return { name, path, edges };
   });
 }
@@ -52,15 +69,31 @@ export function renderGraph(graph) {
   ].join("\n");
 }
 
+/** Line indexes of the only valid marker pair; anything ambiguous is an error, never a guess. */
+function blockBounds(lines) {
+  const fail = (reason) => {
+    throw new Error(DOCUMENT + ": expected exactly one ordered workspace graph block: " + reason);
+  };
+  const starts = [];
+  const ends = [];
+  lines.forEach((line, index) => {
+    if (line === START) starts.push(index);
+    else if (line === END) ends.push(index);
+    // An inline, indented or misspelled marker means the block's real extent is unclear.
+    else if (MARKER_LIKE.test(line)) fail("malformed marker on line " + (index + 1) + "; each marker must be alone on its line");
+  });
+  for (const [marker, found] of [[START, starts], [END, ends]]) {
+    if (found.length === 0) fail("missing " + marker);
+    if (found.length > 1) fail("duplicate " + marker + " on lines " + found.map((index) => index + 1).join(", "));
+  }
+  if (ends[0] < starts[0]) fail("end marker on line " + (ends[0] + 1) + " precedes start marker on line " + (starts[0] + 1));
+  return [starts[0], ends[0]];
+}
+
 export function renderArchitecture(original, graph) {
   const lines = original.split("\n");
-  const positions = (marker) => lines.flatMap((line, index) => line === marker ? [index] : []);
-  const starts = positions(START);
-  const ends = positions(END);
-  if (starts.length !== 1 || ends.length !== 1 || ends[0] <= starts[0]) {
-    throw new Error(DOCUMENT + ": expected exactly one ordered workspace graph block");
-  }
-  return [...lines.slice(0, starts[0]), renderGraph(graph), ...lines.slice(ends[0] + 1)].join("\n");
+  const [start, end] = blockBounds(lines);
+  return [...lines.slice(0, start), renderGraph(graph), ...lines.slice(end + 1)].join("\n");
 }
 
 export function updateArchitecture(root, { write = false } = {}) {
