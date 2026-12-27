@@ -8,7 +8,7 @@ import {
 
 const NOW = 1_800_000_000;
 const AT = 1_799_999_000;
-const SCOPE9 = ". Scope: mint-account at slot 9 (finalized, " + new Date(AT * 1000).toISOString().replace(".000Z", "Z") + ").";
+const SCOPE9 = ". Scope: mint account at slot 9 (finalized, " + new Date(AT * 1000).toISOString().replace(".000Z", "Z") + ").";
 const DAY = 86_400;
 
 function build(slots: Partial<Record<RiskSlotId, RiskSlotInput>>, now = NOW): RiskSlots {
@@ -39,7 +39,7 @@ function absent(sentence: string): RiskSlotInput {
 }
 
 function lp(fields: Partial<RiskSlotLpInput>): RiskSlotLpInput {
-  return { state: "lp", poolType: "lp-token", pool: "pool-A", source: "pool-read", observedAt: AT, total: 1_000n, parts: [], otherPoolsNotChecked: 0, ...fields };
+  return { state: "lp", poolType: "lp-token", pool: "pool-A", source: "pool-read", observedAt: AT, slot: 9, commitment: "finalized", total: 1_000n, parts: [], otherPoolsNotChecked: 0, ...fields };
 }
 
 const STREAMFLOW = "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m";
@@ -109,10 +109,11 @@ test("every slot observed still leaves coverage partial", () => {
   }
   all["lp-lock"] = lp({ parts: [{ kind: "burned", amount: 1_000n, feeRights: null }] });
   const slots = build(all);
-  assert.equal(slots.coverage.observed, 16);
+  // holder-concentration, developer-history and address-listing need flag-specific structural evidence.
+  assert.equal(slots.coverage.observed, 13);
   assert.equal(slots.coverage.unavailable, 1);
   assert.equal(slots.coverage.summary, "partial");
-  assert.equal(slots.coverage.notKnownText, "1 check not known");
+  assert.equal(slots.coverage.notKnownText, "4 checks not known");
   assert.equal(row(slots, "lp-lock").text, "100% of LP tokens burned.");
 });
 
@@ -135,7 +136,7 @@ test("observed rows carry the supplied fact", () => {
   });
   assert.deepEqual(row(slots, "freeze-authority"), {
     id: "freeze-authority", label: "Freeze authority", state: "observed", finding: "present", severity: "medium", reason: null,
-    text: "Freeze authority present. Scope: mint-account at slot 9 (finalized, " + new Date(AT * 1000).toISOString().replace(".000Z", "Z") + ").", source: "mint-account", observedAt: AT, evidence: "E2",
+    text: "Freeze authority present. Scope: mint account at slot 9 (finalized, " + new Date(AT * 1000).toISOString().replace(".000Z", "Z") + ").", source: "mint-account", observedAt: AT, evidence: "E2",
     values: [], lp: null, changeableBy: null,
   });
   const revoked = row(slots, "mint-authority");
@@ -149,11 +150,11 @@ test("highest is the most severe finding, ties by spec order", () => {
   const present = (severity: "low" | "medium" | "high"): RiskSlotInput =>
     ({ state: "observed", present: true, severity, sentence: severity + " finding", source: "read", observedAt: AT, slot: 9, commitment: "finalized" });
   const slots = build({
-    "address-listing": present("high"),
+    "freeze-authority": present("high"),
     "transfer-hook": present("high"),
     "mint-authority": present("low"),
   });
-  assert.equal(slots.highest?.id, "transfer-hook");
+  assert.equal(slots.highest?.id, "freeze-authority");
   assert.equal(slots.coverage.present, 3);
   assert.equal(build({ "mint-authority": absent("mint authority revoked at slot 9") }).highest, null);
 });
@@ -186,7 +187,7 @@ test("sources-disagree lists each source and value", () => {
 });
 
 test("a sell simulation test failure is unknown with its cause", () => {
-  const item = row(build({ honeypot: { state: "unknown", reason: "simulation-test-failure", source: "sell-sim", observedAt: AT, detail: "blockhash expired" } }), "honeypot");
+  const item = row(build({ honeypot: { state: "unknown", reason: "simulation-test-failure", source: "sell-sim", observedAt: AT, detail: "blockhash-expired" } }), "honeypot");
   assert.equal(item.text, "Not known: the sell could not be simulated (blockhash expired).");
   refused({ honeypot: { state: "unknown", reason: "simulation-test-failure", source: "sell-sim", observedAt: AT } }, /detail must be/u);
   refused({ "transfer-hook": { state: "unknown", reason: "simulation-test-failure", source: "sim", observedAt: AT, detail: "x" } }, /belongs to the honeypot slot/u);
@@ -310,7 +311,7 @@ test("a named locker shows unlock time; the rest stays not known", () => {
     + " 26.7% not known. 2 other pools not checked.");
   assert.deepEqual(item.lp?.parts[1], {
     kind: "locker", amount: 333n, share: "33.3%", locker: "Streamflow", lockerProgram: STREAMFLOW,
-    unlocksAt: NOW + 30 * DAY, cancellable: false, feeRights: "creator", expired: false, permanent: false, qualified: true,
+    unlocksAt: NOW + 30 * DAY, cancellable: false, feeRights: "creator", expired: false, permanent: false, qualified: true, evidenceId: null,
   });
   assert.equal(item.lp?.notKnownAmount, 267n);
 });
@@ -363,7 +364,7 @@ test("tiny shares round toward not known", () => {
 
 test("malformed LP reads are refused", () => {
   refused({ "lp-lock": lp({ parts: [{ kind: "burned", amount: 1_001n, feeRights: null }] }) }, /more than total/u);
-  refused({ "lp-lock": lp({ parts: [BURN_400, BURN_400, { kind: "burned", amount: 201n, feeRights: null }] }) }, /more than total/u);
+  refused({ "lp-lock": lp({ parts: [{ ...BURN_400, evidenceId: "burn-1" }, { ...BURN_400, evidenceId: "burn-2" }, { kind: "burned", amount: 201n, feeRights: null, evidenceId: "burn-3" }] }) }, /more than total/u);
   refused({ "lp-lock": lp({ total: 0n }) }, /total must be a positive bigint/u);
   refused({ "lp-lock": lp({ total: 10 as never }) }, /total must be a positive bigint/u);
   refused({ "lp-lock": lp({ parts: [{ kind: "burned", amount: 0n, feeRights: null }] }) }, /amount must be/u);
@@ -412,7 +413,7 @@ test("an absent setting names an authority that can change it", () => {
   const present = (sentence: string): RiskSlotInput => ({ state: "observed", present: true, severity: "medium", sentence, source: "mint-account", observedAt: AT, slot: 9, commitment: "finalized" });
 
   const live = build({ "transfer-fee": fee, "transfer-fee-authority": present("fee authority present") });
-  assert.equal(row(live, "transfer-fee").text, "0 bps now; the fee authority can change it" + SCOPE9);
+  assert.equal(row(live, "transfer-fee").text, "Transfer fee not charged now; the fee authority can change it" + SCOPE9);
   assert.deepEqual(row(live, "transfer-fee").changeableBy, { id: "transfer-fee-authority", authority: "present" });
 
   const missing = build({ "transfer-hook": absent("no hook program now") });
@@ -426,7 +427,7 @@ test("an absent setting names an authority that can change it", () => {
   assert.equal(row(unknownPause, "transfer-blocked").text, "not paused now; pause authority not known" + SCOPE9);
 
   const revoked = build({ "transfer-fee": fee, "transfer-fee-authority": absent("fee authority revoked") });
-  assert.equal(row(revoked, "transfer-fee").text, "0 bps now" + SCOPE9);
+  assert.equal(row(revoked, "transfer-fee").text, "Transfer fee not charged now" + SCOPE9);
   assert.equal(row(revoked, "transfer-fee").changeableBy, null);
 
   const charged = build({ "transfer-fee": present("transfer fee 300 bps") });
@@ -472,7 +473,7 @@ test("review #427 B3: sell simulations keep high severity and never read as abse
   assert.match(reverted.text, /unattributed/u);
   refused({ honeypot: { state: "observed", present: true, severity: "low", sentence: "sell reverted", source: "sell-sim", observedAt: AT, ...SCOPED } }, /only from a sell simulation/u);
   refused({ honeypot: { state: "observed", present: false, sentence: "no restrictions", source: "GoPlus", observedAt: AT } }, /only from a sell simulation/u);
-  refused({ honeypot: { state: "sell-simulation", outcome: "ran", source: "GoPlus provider", observedAt: AT } }, /provider verdict/u);
+  refused({ honeypot: { state: "sell-simulation", outcome: "ran", source: "GoPlus provider", observedAt: AT } }, /Bark.s own simulation/u);
   const ran = row(build({ honeypot: { state: "sell-simulation", outcome: "ran", source: "sell-sim", observedAt: AT, ...SCOPED } }), "honeypot");
   assert.equal(ran.state, "unknown");
   assert.equal(ran.finding, null);
@@ -489,4 +490,88 @@ test("review #427 B4: observed wording is generated, contradictions and unscoped
 test("review #427: exported slot ids and reason text are frozen", () => {
   assert.ok(Object.isFrozen(RISK_SLOT_IDS));
   assert.ok(Object.isFrozen(RISK_SLOT_REASON_TEXT));
+});
+
+// ---------------------------------------------------------------- review of 721db4080: five blocking and two residual high findings
+
+const observedInput = (fields: Record<string, unknown> = {}): RiskSlotInput =>
+  ({ state: "observed", present: true, severity: "high", source: "mint-account", observedAt: AT, slot: 9, commitment: "finalized", ...fields } as RiskSlotInput);
+
+test("review 721db4080 B1: only Bark's own sell simulation is accepted", () => {
+  for (const source of ["RugCheck", "rugcheck", "Go Plus pre_execution", "GoPlus", "helius", "sell-sim-provider"]) {
+    refused({ honeypot: { state: "sell-simulation", outcome: "reverted", source, observedAt: AT, ...SCOPED } }, /Bark's own simulation/u);
+  }
+  const ok = row(build({ honeypot: { state: "sell-simulation", outcome: "reverted", attributed: true, source: "bark-sell-simulation", observedAt: AT, ...SCOPED } }), "honeypot");
+  assert.equal(ok.severity, "high");
+});
+
+test("review 721db4080 B2: caller prose never reaches the displayed text", () => {
+  const present = row(build({ "mint-authority": observedInput({ source: "mint-account. Mint authority revoked" }) }), "mint-authority");
+  assert.doesNotMatch(present.text, /revoked/u);
+  const safe = row(build({ "mint-authority": observedInput({ source: "Safe to trade" }) }), "mint-authority");
+  assert.doesNotMatch(safe.text, /safe to trade/iu);
+  const failed = row(build({ honeypot: { state: "sell-simulation", outcome: "failed", source: "sell-sim", observedAt: AT, detail: "no risk", ...SCOPED } }), "honeypot");
+  assert.doesNotMatch(failed.text, /no risk/u);
+  assert.match(failed.text, /no reason given/u);
+});
+
+test("review 721db4080 B3: on-chain provenance is structural and LP reads carry slot and commitment", () => {
+  for (const source of ["Helius", "Solana", "sell-sim"]) {
+    refused({ "mint-authority": { state: "observed", present: false, source, observedAt: AT } }, /needs its slot/u);
+  }
+  const provider = row(build({ "mint-authority": { state: "observed", present: false, source: "goplus", observedAt: AT, readKind: "provider" } }), "mint-authority");
+  assert.equal(provider.state, "observed");
+  assert.match(provider.text, /provider view/u);
+  refused({ "mint-authority": { state: "observed", present: false, source: "goplus", observedAt: AT, readKind: "provider", slot: 9 } }, /refused on a provider/u);
+  const locker: LpLockPart = { kind: "locker", amount: 1_000n, locker: "Streamflow", lockerProgram: STREAMFLOW, unlocksAt: NOW + DAY, cancellable: false, feeRights: null };
+  refused({ "lp-lock": lp({ parts: [locker], slot: undefined }) }, /needs its slot/u);
+  refused({ "lp-lock": lp({ parts: [locker], commitment: "processed" as never }) }, /commitment/u);
+});
+
+test("review 721db4080 B4: zero charges, zero rates, missing extensions and revoked authorities stay distinct", () => {
+  const capped = row(build({ "transfer-fee": { ...absent("x"), feeBps: 250, feeCap: 0n } as RiskSlotInput }), "transfer-fee");
+  assert.doesNotMatch(capped.text, /^0 bps/u);
+  assert.match(capped.text, /fee cap is 0/u);
+  const zero = row(build({ "transfer-fee": { ...absent("x"), feeBps: 0 } as RiskSlotInput }), "transfer-fee");
+  assert.match(zero.text, /^0 bps now/u);
+  const provider = row(build({ "transfer-fee": { state: "observed", present: false, source: "goplus", observedAt: AT, readKind: "provider" } }), "transfer-fee");
+  assert.doesNotMatch(provider.text, /0 bps/u);
+  const noHook = row(build({ "transfer-hook-authority": { ...absent("x"), extensionPresent: false } as RiskSlotInput }), "transfer-hook-authority");
+  assert.doesNotMatch(noHook.text, /revoked/u);
+  assert.match(noHook.text, /No transfer hook extension/u);
+});
+
+test("review 721db4080 B5: unsupported observations do not count as answered checks", () => {
+  for (const id of ["holder-concentration", "developer-history", "address-listing"] as const) {
+    const item = row(build({ [id]: observedInput() }), id);
+    assert.equal(item.state, "unknown", id);
+    assert.equal(build({ [id]: observedInput() }).coverage.observed, 0, id);
+  }
+  const concentration = observedInput({ concentration: { population: "token-accounts", n: 20, denominator: "mint-supply", exclusions: ["pool"], snapshotSlot: 9, truncated: false } });
+  assert.equal(row(build({ "holder-concentration": concentration }), "holder-concentration").state, "observed");
+  const noBasis = observedInput({ concentration: { population: "token-accounts", n: 20, denominator: "circulating", exclusions: [], snapshotSlot: 9, truncated: false } });
+  assert.equal(row(build({ "holder-concentration": noBasis }), "holder-concentration").reason, "method-unpublished");
+  const dev = observedInput({ developer: { deployer: "dep", attribution: "bark-rpc-history", priorTokens: 2 } });
+  assert.equal(row(build({ "developer-history": dev }), "developer-history").state, "observed");
+  const listing = observedInput({ listing: { address: "addr", list: "GoPlus malicious_address" } });
+  assert.equal(row(build({ "address-listing": listing }), "address-listing").state, "observed");
+});
+
+test("review 721db4080 H1: duplicate LP evidence is refused before summing", () => {
+  for (const poolType of ["lp-token", "concentrated"] as const) {
+    const lock: LpLockPart = { kind: "locker", amount: 500n, locker: "Streamflow", lockerProgram: STREAMFLOW, unlocksAt: NOW + DAY, cancellable: false, feeRights: null };
+    refused({ "lp-lock": lp({ poolType, parts: [lock, { ...lock }] }) }, /repeat a holding/u);
+    refused({ "lp-lock": lp({ poolType, parts: [{ ...lock, evidenceId: "lock-1" }, { ...lock, amount: 100n, evidenceId: "lock-1" }] }) }, /repeat an evidence identity/u);
+    const distinct = row(build({ "lp-lock": lp({ poolType, parts: [{ ...lock, evidenceId: "lock-1" }, { ...lock, evidenceId: "lock-2" }] }) }), "lp-lock");
+    assert.equal(distinct.lp?.notKnownAmount, 0n);
+  }
+});
+
+test("review 721db4080 H2: a cancellable holding is not described as permanent", () => {
+  const base = { kind: "locker" as const, amount: 1_000n, locker: "Streamflow", lockerProgram: STREAMFLOW, unlocksAt: null, permanent: true, feeRights: null };
+  const cancellable = row(build({ "lp-lock": lp({ parts: [{ ...base, cancellable: true }] }) }), "lp-lock");
+  assert.doesNotMatch(cancellable.text, /permanent/u);
+  assert.match(cancellable.text, /no scheduled unlock, cancellable/u);
+  const irrevocable = row(build({ "lp-lock": lp({ parts: [{ ...base, cancellable: false }] }) }), "lp-lock");
+  assert.match(irrevocable.text, /permanent lock/u);
 });

@@ -141,6 +141,46 @@ export interface RiskSlotObservedInput {
   /** Unix seconds of the observation. */
   readonly observedAt: number;
   readonly evidence?: string;
+  /**
+   * Structural origin (RS S-10, S-11). "bark-read": Bark's own on-chain read, which needs slot and commitment.
+   * "provider": a provider observation. Absent means bark-read, so slot and commitment are required.
+   */
+  readonly readKind?: "bark-read" | "provider";
+  /** transfer-fee only: the fee rate in basis points read by Bark. */
+  readonly feeBps?: number;
+  /** transfer-fee only: the maximum fee in raw units; 0 means nothing is charged. */
+  readonly feeCap?: bigint;
+  /** Whether the Token-2022 extension exists; false means there is no such setting or authority. */
+  readonly extensionPresent?: boolean;
+  /** holder-concentration only (RS R-8). */
+  readonly concentration?: RiskSlotConcentrationEvidence;
+  /** developer-history only (RS section 2, TPS 4.6). */
+  readonly developer?: RiskSlotDeveloperEvidence;
+  /** address-listing only (RS section 2). */
+  readonly listing?: RiskSlotListingEvidence;
+}
+
+/** RS R-8: concentration names population, N, denominator, exclusions, snapshot slot and truncated flag. */
+export interface RiskSlotConcentrationEvidence {
+  readonly population: "token-accounts" | "owners";
+  readonly n: number;
+  readonly denominator: "mint-supply";
+  readonly exclusions: readonly string[];
+  readonly snapshotSlot: number;
+  readonly truncated: boolean;
+}
+
+/** Developer history names the deployer, its attribution method and prior-token count. */
+export interface RiskSlotDeveloperEvidence {
+  readonly deployer: string;
+  readonly attribution: string;
+  readonly priorTokens: number;
+}
+
+/** An address listing names the listed address and the provider list. */
+export interface RiskSlotListingEvidence {
+  readonly address: string;
+  readonly list: string;
 }
 
 /** One source's value, listed when sources disagree (RS S-8). */
@@ -179,6 +219,8 @@ export type LpPoolType = "lp-token" | "concentrated" | "bonding-curve";
 /** LP tokens or position liquidity observed burned. */
 export interface LpBurnedPart {
   readonly kind: "burned";
+  /** Stable identity of the evidence (burn or lock account), used to reject duplicates. */
+  readonly evidenceId?: string;
   /** Raw LP units, or position liquidity units. */
   readonly amount: bigint;
   /** Who holds the fee rights (M1); null when not known. */
@@ -188,6 +230,8 @@ export interface LpBurnedPart {
 /** LP tokens or positions held by a named locker program (RS L-1, L-2). */
 export interface LpLockerPart {
   readonly kind: "locker";
+  /** Stable identity of the lock account, used to reject duplicates. */
+  readonly evidenceId?: string;
   readonly amount: bigint;
   /** The locker's display name. */
   readonly locker: string;
@@ -216,6 +260,10 @@ export interface RiskSlotLpInput {
   readonly total?: bigint;
   /** Burns and named-locker holds that were observed. */
   readonly parts: readonly LpLockPart[];
+  /** Slot of the on-chain LP read (RS S-10, L-2). */
+  readonly slot?: number;
+  /** Commitment of the on-chain LP read (RS S-10, L-2). */
+  readonly commitment?: "confirmed" | "finalized";
   /** Why nothing was observed. Required exactly when parts is empty. */
   readonly unknownReason?: Exclude<RiskSlotUnknownReason, "lock-expired" | "sources-disagree" | "simulation-test-failure">;
   /** Other pools of the token that this read did not cover (RS L-7). */
@@ -249,6 +297,8 @@ export interface LpLockPartRow {
   readonly permanent: boolean;
   /** Whether this locker part counts as observed protection (reviewed locker, known unlock, known cancellability, live). */
   readonly qualified: boolean;
+  /** Stable identity of the evidence, or null when none was supplied. */
+  readonly evidenceId: string | null;
 }
 
 /** A sell simulation result for the honeypot slot. Provider verdicts are not accepted here. */
@@ -435,6 +485,8 @@ function observedRow(id: RiskSlotId, record: Record<string, unknown>, now: numbe
   } else {
     return fail(id, "present must be true or false");
   }
+  const insufficient = insufficientEvidence(id, record);
+  if (insufficient !== null) return unknownEvidenceRow(id, insufficient, source, observedAt);
   // RS S-2, S-3: the displayed wording is generated from the validated finding, never taken from the caller.
   if (sentence !== null) {
     const claimsAbsent = /revoked|absent|not present|renounced|disabled|none/iu.test(sentence);
@@ -444,7 +496,7 @@ function observedRow(id: RiskSlotId, record: Record<string, unknown>, now: numbe
   }
   const scope = readScope(record, id, source);
   const label = SLOT_LABEL[id];
-  const generated = finding === "present" ? label + " present" : ABSENT_TEXT[id] ?? label + " not found";
+  const generated = finding === "present" ? label + " present" : absentText(id, record);
   return {
     id, label, state: "observed", finding, severity, reason: null,
     text: generated + ". " + scope, source, observedAt, evidence, values: [], lp: null, changeableBy: null,
@@ -465,25 +517,125 @@ const ABSENT_TEXT: Readonly<Partial<Record<RiskSlotId, string>>> = Object.freeze
   "transfer-blocked": "not paused now",
 });
 
-const ON_CHAIN_SOURCE = /mint|account|chain|rpc|read|slot|bark/iu;
+/** Display labels generated from validated source identifiers; caller prose is never displayed. */
+const SOURCE_LABEL: Readonly<Record<string, string>> = Object.freeze({
+  "mint-account": "mint account",
+  "pool-read": "pool read",
+  "sell-sim": "Bark sell simulation",
+  "bark-sell-simulation": "Bark sell simulation",
+  "goplus": "GoPlus (provider view)",
+  "GoPlus": "GoPlus (provider view)",
+  "rugcheck": "RugCheck (provider view)",
+  "RugCheck": "RugCheck (provider view)",
+  "read": "Bark read",
+});
 
-/** RS S-10: an on-chain observation names its slot and commitment. */
-function readScope(record: Record<string, unknown>, id: string, source: string): string {
-  const onChain = ON_CHAIN_SOURCE.test(source) || record.slot !== undefined || record.commitment !== undefined;
-  if (!onChain) return "Scope: " + source + ", observed " + isoTime(record.observedAt as number) + ".";
+function sourceLabel(source: string, provider: boolean): string {
+  const known = Object.hasOwn(SOURCE_LABEL, source) ? SOURCE_LABEL[source] : undefined;
+  if (known !== undefined) return known as string;
+  return provider ? "a provider" : "Bark read";
+}
+
+function readKindOf(record: Record<string, unknown>, id: string): "bark-read" | "provider" {
+  const kind = record.readKind;
+  if (kind === undefined) return "bark-read";
+  if (kind !== "bark-read" && kind !== "provider") fail(id, "readKind must be bark-read or provider");
+  return kind;
+}
+
+function requireSlotCommitment(record: Record<string, unknown>, id: string): { slot: number; commitment: string } {
   const slot = record.slot;
   if (typeof slot !== "number" || !Number.isSafeInteger(slot) || slot < 0) fail(id, "an on-chain observation needs its slot");
   const commitment = record.commitment;
   if (commitment !== "confirmed" && commitment !== "finalized") fail(id, "an on-chain observation needs commitment confirmed or finalized");
-  return "Scope: " + source + " at slot " + String(slot) + " (" + commitment + ", " + isoTime(record.observedAt as number) + ").";
+  return { slot, commitment };
+}
+
+/** RS S-10: an on-chain observation names its slot and commitment. The origin is structural, never guessed from the name. */
+function readScope(record: Record<string, unknown>, id: string, source: string): string {
+  const kind = readKindOf(record, id);
+  if (kind === "provider") {
+    refuseField(record, "slot", id, "is refused on a provider observation");
+    refuseField(record, "commitment", id, "is refused on a provider observation");
+    return "Scope: " + sourceLabel(source, true) + ", fetched " + isoTime(record.observedAt as number) + " (provider cache age not published).";
+  }
+  const { slot, commitment } = requireSlotCommitment(record, id);
+  return "Scope: " + sourceLabel(source, false) + " at slot " + String(slot) + " (" + commitment + ", " + isoTime(record.observedAt as number) + ").";
+}
+
+const CONCENTRATION_EXCLUSIONS: readonly string[] = ["curve", "pool", "burn", "team-vesting", "known-program-account"];
+
+/** Flag-specific structural evidence (RS section 2, R-8). Returns a reason when the evidence is insufficient. */
+function insufficientEvidence(id: RiskSlotId, record: Record<string, unknown>): RiskSlotUnknownReason | null {
+  if (id === "holder-concentration") {
+    const c = record.concentration;
+    if (!isRecord(c)) return "field-missing";
+    if (c.population !== "token-accounts" && c.population !== "owners") return "method-unpublished";
+    if (typeof c.n !== "number" || !Number.isSafeInteger(c.n) || c.n <= 0) return "field-missing";
+    if (c.denominator !== "mint-supply") return "method-unpublished";
+    if (!Array.isArray(c.exclusions) || !c.exclusions.every((e) => typeof e === "string" && CONCENTRATION_EXCLUSIONS.includes(e))) return "field-missing";
+    if (typeof c.snapshotSlot !== "number" || !Number.isSafeInteger(c.snapshotSlot) || c.snapshotSlot < 0) return "field-missing";
+    if (typeof c.truncated !== "boolean") return "field-missing";
+    return null;
+  }
+  if (id === "developer-history") {
+    const d = record.developer;
+    if (!isRecord(d)) return "method-unpublished";
+    if (typeof d.deployer !== "string" || d.deployer.length === 0) return "field-missing";
+    if (typeof d.attribution !== "string" || d.attribution.length === 0 || d.attribution === "unpublished") return "method-unpublished";
+    if (typeof d.priorTokens !== "number" || !Number.isSafeInteger(d.priorTokens) || d.priorTokens < 0) return "field-missing";
+    return null;
+  }
+  if (id === "address-listing") {
+    const l = record.listing;
+    if (!isRecord(l)) return "field-missing";
+    if (typeof l.address !== "string" || l.address.length === 0 || typeof l.list !== "string" || l.list.length === 0) return "field-missing";
+    return null;
+  }
+  return null;
+}
+
+function unknownEvidenceRow(id: RiskSlotId, reason: RiskSlotUnknownReason, source: string, observedAt: number): RiskSlotRow {
+  return {
+    id, label: SLOT_LABEL[id], state: "unknown", finding: null, severity: null, reason,
+    text: RISK_SLOT_REASON_TEXT[reason as Exclude<RiskSlotReason, "simulation-test-failure" | "lock-expired">],
+    source, observedAt, evidence: null, values: [], lp: null, changeableBy: null,
+  };
+}
+
+/** Absent-finding wording that distinguishes zero charges, zero rates, missing extensions and revoked authorities. */
+function absentText(id: RiskSlotId, record: Record<string, unknown>): string {
+  const extension = record.extensionPresent;
+  if (extension !== undefined && typeof extension !== "boolean") fail(id, "extensionPresent must be a boolean");
+  if (id === "transfer-fee") {
+    if (extension === false) return "No transfer fee extension";
+    const bps = record.feeBps;
+    const cap = record.feeCap;
+    if (bps !== undefined && (typeof bps !== "number" || !Number.isSafeInteger(bps) || bps < 0 || bps > 10_000)) fail(id, "feeBps must be an integer from 0 to 10000");
+    if (cap !== undefined && (typeof cap !== "bigint" || cap < 0n)) fail(id, "feeCap must be a nonnegative bigint");
+    if (record.readKind === "provider") return "Transfer fee reported not charged (provider view)";
+    if (bps === 0) return "0 bps now";
+    if (cap === 0n) return "No transfer fee charged now; the fee rate is " + (bps === undefined ? "not known" : String(bps) + " bps") + " and the fee cap is 0";
+    return "Transfer fee not charged now";
+  }
+  if (extension === false) {
+    if (id === "transfer-hook" ) return "no hook program now";
+    if (id === "transfer-hook-authority") return "No transfer hook extension";
+    if (id === "transfer-fee-authority") return "No transfer fee extension";
+    if (id === "pause-authority") return "No pause extension";
+    if (id === "close-authority") return "No mint close authority extension";
+    if (id === "balance-authority") return "No permanent delegate";
+  }
+  return ABSENT_TEXT[id] ?? SLOT_LABEL[id] + " not found";
 }
 
 function sellRow(id: RiskSlotId, record: Record<string, unknown>, now: number): RiskSlotRow {
   if (id !== "honeypot") fail(id, "a sell simulation belongs to the honeypot slot");
   const source = requireText(record, "source", id);
-  if (/goplus|provider/iu.test(source)) fail(id, "a provider verdict is not a sell simulation");
+  if (source !== "sell-sim" && source !== "bark-sell-simulation") fail(id, "a sell simulation must come from Bark's own simulation");
+  if (record.readKind !== undefined && record.readKind !== "bark-read") fail(id, "a sell simulation is a Bark read");
   const observedAt = requireObservedAt(record, id, now);
-  const scope = readScope(record, id, source);
+  const scope = readScope({ ...record, readKind: "bark-read" }, id, source);
   const base = { id, label: SLOT_LABEL[id], reason: null, source, observedAt, evidence: null, values: [], lp: null, changeableBy: null } as const;
   if (record.outcome === "reverted") {
     if (record.attributed !== undefined && typeof record.attributed !== "boolean") fail(id, "attributed must be a boolean");
@@ -499,11 +651,25 @@ function sellRow(id: RiskSlotId, record: Record<string, unknown>, now: number): 
       text: "Not known: the sell ran in simulation; proceeds were not checked. " + scope };
   }
   if (record.outcome === "failed") {
-    const detail = record.detail === undefined ? "no reason given" : requireWording(record, "detail", id);
+    const detail = record.detail === undefined ? "no reason given" : simulationDetail(record, id);
     return { ...base, state: "unknown", reason: "simulation-test-failure", finding: null, severity: null,
       text: "Not known: the sell could not be simulated (" + detail + ")." };
   }
   return fail(id, "outcome must be reverted, ran or failed");
+}
+
+/** Simulation failure explanations come from controlled reason codes, never caller prose. */
+const SIMULATION_DETAIL: Readonly<Record<string, string>> = Object.freeze({
+  "blockhash-expired": "blockhash expired",
+  "test-wallet-unfunded": "the test wallet cannot pay fees or rent",
+  "missing-account": "a required account is missing",
+  "timeout": "the simulation timed out",
+  "rpc-error": "the simulation node returned an error",
+});
+
+function simulationDetail(record: Record<string, unknown>, id: string): string {
+  const detail = requireWording(record, "detail", id);
+  return Object.hasOwn(SIMULATION_DETAIL, detail) ? SIMULATION_DETAIL[detail] as string : "no reason given";
 }
 
 function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
@@ -526,7 +692,7 @@ function unknownRow(id: RiskSlotId, record: Record<string, unknown>, now: number
   let values: RiskSlotSourceValue[] = [];
   if (reason === "simulation-test-failure") {
     if (id !== "honeypot") fail(id, "simulation-test-failure belongs to the honeypot slot");
-    text = "Not known: the sell could not be simulated (" + requireWording(record, "detail", id) + ").";
+    text = "Not known: the sell could not be simulated (" + simulationDetail(record, id) + ").";
   } else if (reason === "field-missing" || reason === "no-provider-record" || reason === "ambiguous"
     || reason === "method-unpublished" || reason === "sources-disagree") {
     refuseField(record, "detail", id, "is only for simulation-test-failure");
@@ -585,11 +751,12 @@ function lpPart(raw: unknown, id: string, now: number): LpLockPartRow {
   if (!isRecord(raw)) return fail(id, "each LP part must be an object");
   const amount = requireAmount(raw.amount, "part amount", id);
   const feeRights = raw.feeRights === null ? null : requireText(raw, "feeRights", id);
+  const evidenceId = raw.evidenceId === undefined ? null : requireText(raw, "evidenceId", id);
   if (raw.kind === "burned") {
     for (const field of ["locker", "lockerProgram", "unlocksAt", "cancellable"]) {
       refuseField(raw, field, id, "is refused on a burned part");
     }
-    return { kind: "burned", amount, share: "", locker: null, lockerProgram: null, unlocksAt: null, cancellable: null, feeRights, expired: false, permanent: false, qualified: true };
+    return { kind: "burned", amount, share: "", locker: null, lockerProgram: null, unlocksAt: null, cancellable: null, feeRights, expired: false, permanent: false, qualified: true, evidenceId };
   }
   if (raw.kind === "locker") {
     const claimed = requireText(raw, "locker", id);
@@ -606,7 +773,7 @@ function lpPart(raw: unknown, id: string, now: number): LpLockPartRow {
     const cancellable = raw.cancellable as boolean | null;
     const expired = !permanent && unlocksAt !== null && unlocksAt <= now;
     const qualified = reviewed !== undefined && (permanent || unlocksAt !== null) && cancellable !== null && !expired;
-    return { kind: "locker", amount, share: "", locker, lockerProgram, unlocksAt, cancellable, feeRights, expired, permanent, qualified };
+    return { kind: "locker", amount, share: "", locker, lockerProgram, unlocksAt, cancellable, feeRights, expired, permanent, qualified, evidenceId };
   }
   return fail(id, "an LP part kind must be burned or locker");
 }
@@ -645,7 +812,20 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   }
 
   const total = requireAmount(record.total, "total", id);
+  const { slot: lpSlot, commitment: lpCommitment } = requireSlotCommitment(record, id);
+  void lpSlot;
+  void lpCommitment;
   const read = partsIn.map((raw: unknown) => lpPart(raw, id, now));
+  // Duplicate or overlapping holdings are never summed twice.
+  read.forEach((part, at) => {
+    for (const earlier of read.slice(0, at)) {
+      if (part.evidenceId !== null && earlier.evidenceId === part.evidenceId) fail(id, "parts repeat an evidence identity");
+      if (part.evidenceId === null && earlier.evidenceId === null && earlier.kind === part.kind && earlier.amount === part.amount
+        && earlier.lockerProgram === part.lockerProgram && earlier.unlocksAt === part.unlocksAt) {
+        fail(id, "parts repeat a holding without distinct evidence identities");
+      }
+    }
+  });
   const sum = read.reduce((acc, part) => acc + part.amount, 0n);
   if (sum > total) fail(id, "parts add up to more than total");
   const parts = read.map((part) => ({ ...part, share: shareDown(part.amount, total) }));
@@ -679,7 +859,9 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   const stated = live.map((part) => part.kind === "burned"
     ? part.share + " " + unit + " burned"
     : part.share + " " + unit + " held by " + (part.locker as string) + ", "
-      + (part.permanent ? "permanent lock" : "unlocks " + isoTime(part.unlocksAt as number)));
+      + (part.permanent
+        ? (part.cancellable === false ? "permanent lock" : part.cancellable === true ? "no scheduled unlock, cancellable" : "no scheduled unlock, cancellability not known")
+        : "unlocks " + isoTime(part.unlocksAt as number)));
   if (notKnownAmount > 0n) stated.push(shareUp(notKnownAmount, total) + " not known");
   if (lapsed.length > 0) stated.push(lapsedNote);
   return { ...base, state: "observed", reason: null, text: stated.join("; ") + "." + othersNote, source, observedAt, lp };
