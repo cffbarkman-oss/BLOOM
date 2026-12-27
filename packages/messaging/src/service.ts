@@ -522,43 +522,39 @@ export class MessagingService {
       }
       if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
       this.lastClock = at;
-      const due = [...s.messages.values()].filter(m => m.state !== "expired" && at >= m.expiresAt);
       let expired = 0;
-      for (const m of due) {
-        const current = s.messages.get(m.id);
-        if (!current || current.state === "expired" || at < current.expiresAt) continue;
-        const record: MessagingRecord = { id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id };
+      for (;;) {
+        const next = [...s.messages.values()].find(m => m.state !== "expired" && at >= m.expiresAt);
+        if (!next) break;
+        if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+        const record: MessagingRecord = { id: "message-event-" + randomUUID(), at, kind: "expired", messageId: next.id };
         this.persist(record);
         expectedCount += 1;
         expired += 1;
         try {
           const currentReader = this.repository.all;
-          if (currentReader !== activeReader) {
+          const after = currentReader === activeReader
+            ? this.repository.since?.(expectedCount, record.id, activeReader)
+            : undefined;
+          if (after !== undefined) {
+            replay([record], s);
+            if (after.length > 0) {
+              replay(after, s);
+              expectedCount += after.length;
+            }
+          } else {
             activeReader = currentReader;
             const latest = activeReader.call(this.repository);
             s = replay(latest);
             expectedCount = latest.length;
-          } else if (this.repository.since !== undefined) {
-            const after = this.repository.since(expectedCount, record.id, activeReader);
-            if (after !== undefined) {
-              replay([record], s);
-              if (after.length > 0) {
-                replay(after, s);
-                expectedCount += after.length;
-              }
-            } else {
-              const latest = activeReader.call(this.repository);
-              s = replay(latest);
-              expectedCount = latest.length;
-            }
-          } else {
-            replay([record], s);
           }
         } catch (error) {
           if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
           throw new Error("Invalid messaging journal");
         }
+        if (s.messages.get(next.id)?.state !== "expired") throw new Error("Invalid messaging journal");
       }
+      if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
       return { s, at, expired };
     } finally { this.sweeping = false; }
   }

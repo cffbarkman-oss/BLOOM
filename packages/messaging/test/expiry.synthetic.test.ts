@@ -33,6 +33,9 @@ class ProbeRepository<T extends { readonly id: string }> implements CommunityRep
   }
   get(id: string): T | undefined { return this.inner.get(id); }
   all(): readonly T[] { this.reads++; return this.inner.all(); }
+  since(count: number, last: string, all: () => readonly T[]): readonly T[] | undefined {
+    return all === ProbeRepository.prototype.all ? this.inner.since(count, last, this.inner.all) : undefined;
+  }
 }
 
 type PrivateBackend = new (repositories: object, clock: () => number, options: object) => SocialBackend;
@@ -391,4 +394,143 @@ test("sweep uses CommunityRepository.since() after clock sampling without a seco
   const expired = listed.find(item => item.id === m.id);
   assert.equal(expired?.state, "expired");
   assert.equal(expired?.content, undefined);
+});
+
+
+test("non-since repository mutations during expiry append are reconciled before returning state", () => {
+  const inner = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+  let at = START;
+  let injected = false;
+  let roomId = "";
+  let aliceId = "";
+  let bobId = "";
+  const repo: CommunityRepository<MessagingRecord> = {
+    append: r => {
+      inner.append(r);
+      if (!injected && r.kind === "expired") {
+        injected = true;
+        inner.append({
+          id: "message-event-injected-revoke",
+          at,
+          actorId: aliceId,
+          kind: "membership",
+          membership: { roomId, principalId: bobId, state: "left", updatedAt: at },
+        });
+      }
+    },
+    get: id => inner.get(id),
+    all: () => inner.all(),
+  };
+  const service = new MessagingService(repo, () => at, {
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    relationship: () => "friends",
+    eligibility: () => ({ eligible: true, reason: "eligible" }),
+  });
+  const alice = user("synthetic-alice-reconcile"), bob = user("synthetic-bob-reconcile");
+  aliceId = alice.principalId;
+  bobId = bob.principalId;
+  roomId = service.createRoom(alice, { kind: "group", title: "Synthetic reconcile" }, "synthetic-reconcile").id;
+  service.setMembership(alice, roomId, bob.principalId, true);
+  service.setMembership(bob, roomId, bob.principalId, true);
+  const scope: MessageScope = { kind: "room", id: roomId };
+  const m1 = service.send(alice, scope, "Synthetic secret one");
+  service.send(alice, scope, "Synthetic secret two");
+  at = m1.expiresAt;
+  assert.throws(() => service.messages(bob, scope), MessagingDenied);
+  assert.ok(injected);
+  const reopened = new MessagingService(inner, () => at, {
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    relationship: () => "friends",
+    eligibility: () => ({ eligible: true, reason: "eligible" }),
+  });
+  assert.throws(() => reopened.messages(bob, scope), MessagingDenied);
+  assert.equal(reopened.messages(alice, scope).items.every(x => x.state === "expired" && x.content === undefined), true);
+});
+
+test("sweep re-evaluates newly visible due messages discovered during append reconciliation", () => {
+  const inner = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+  let at = START;
+  let hideSecond = false;
+  let hiddenId = "";
+  const repo: CommunityRepository<MessagingRecord> = {
+    append: r => {
+      inner.append(r);
+      if (r.kind === "expired") hideSecond = false;
+    },
+    get: id => inner.get(id),
+    all: () => {
+      const rows = inner.all();
+      return hideSecond ? rows.filter(r => r.kind !== "sent" || r.message.id !== hiddenId) : rows;
+    },
+  };
+  const service = new MessagingService(repo, () => at, {
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    relationship: () => "friends",
+    eligibility: () => ({ eligible: true, reason: "eligible" }),
+  });
+  const alice = user("synthetic-alice-reeval");
+  const roomId = service.createRoom(alice, { kind: "group", title: "Synthetic reeval" }, "synthetic-reeval").id;
+  const scope: MessageScope = { kind: "room", id: roomId };
+  service.send(alice, scope, "Synthetic first secret");
+  const m2 = service.send(alice, scope, "Synthetic hidden secret");
+  hiddenId = m2.id;
+  hideSecond = true;
+  at = m2.expiresAt;
+  const items = service.messages(alice, scope).items;
+  assert.equal(items.length, 2);
+  for (const item of items) {
+    assert.equal(item.state, "expired");
+    assert.equal(item.content, undefined);
+  }
+});
+
+test("sweep refuses to persist a backdated expiry when an intervening record at T+1 is reconciled", () => {
+  for (const withSince of [false, true]) {
+    const inner = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+    let at = START;
+    let bumped = false;
+    let roomId = "";
+    let aliceId = "";
+    const repo: CommunityRepository<MessagingRecord> = {
+      append: r => {
+        inner.append(r);
+        if (!bumped && r.kind === "expired") {
+          bumped = true;
+          inner.append({
+            id: "message-event-future-" + String(withSince),
+            at: at + 1,
+            actorId: aliceId,
+            kind: "membership",
+            membership: { roomId, principalId: "synthetic-observer", state: "invited", updatedAt: at + 1 },
+          });
+        }
+      },
+      get: id => inner.get(id),
+      all: () => inner.all(),
+      ...(withSince ? { since: (count, last) => inner.since(count, last, inner.all) } : {}),
+    };
+    const service = new MessagingService(repo, () => at, {
+      retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+      relationship: () => "friends",
+      eligibility: () => ({ eligible: true, reason: "eligible" }),
+    });
+    const alice = user("synthetic-alice-backdate-" + String(withSince));
+    aliceId = alice.principalId;
+    roomId = service.createRoom(alice, { kind: "group", title: "Synthetic backdate" }, "synthetic-backdate-" + String(withSince)).id;
+    const scope: MessageScope = { kind: "room", id: roomId };
+    const m1 = service.send(alice, scope, "Synthetic backdate one");
+    service.send(alice, scope, "Synthetic backdate two");
+    at = m1.expiresAt;
+    assert.throws(() => service.expire(), /Messaging clock moved backwards/);
+    assert.ok(bumped);
+    at = m1.expiresAt + 1;
+    const reopened = new MessagingService(inner, () => at, {
+      retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+      relationship: () => "friends",
+      eligibility: () => ({ eligible: true, reason: "eligible" }),
+    });
+    const items = reopened.messages(alice, scope).items;
+    assert.equal(items.length, 2);
+    assert.equal(items.every(x => x.state === "expired" && x.content === undefined), true);
+  }
 });
