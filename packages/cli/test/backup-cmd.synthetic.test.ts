@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
 import { eventId } from "@bark/stream";
+import { runBackupCommand } from "../src/backup-cmd.js";
 
 const CLI = fileURLToPath(new URL("../src/entry.js", import.meta.url));
 const CHECKPOINT = "synthetic-checkpoint-1";
@@ -72,17 +73,43 @@ test("backup CLI refuses missing, duplicate, unknown and cross-command options b
   }
 });
 
-test("backup CLI denies all non-test profiles before path access", t => {
+test("backup CLI denies all non-test profiles before path access", async t => {
   const dir = workspace(t);
   const args = argumentsFor(dir);
-  for (const profile of [null, "devnet", "localnet", "simulation", "production", "unknown"]) {
-    // Every command once; the other profiles go through the same shared check.
+  const profiles = [null, "devnet", "localnet", "simulation", "production", "unknown"] as const;
+  for (const profile of profiles) {
+    // Subprocess smoke tests for CLI dispatch; full 18-case matrix runs in-process below.
     for (const command of profile === null ? [args.create, args.verify, args.restore] : [args.create]) {
       const result = cli(dir, command, profile);
       assert.equal(result.status, 1, result.stderr);
       assert.match(result.stderr, /owner decision pending.*test profile/i);
       assert.equal(result.stdout, "");
     }
+  }
+  const prevProfile = process.env.BARK_FRONTIER_PROFILE;
+  const origOut = process.stdout.write.bind(process.stdout);
+  const origErr = process.stderr.write.bind(process.stderr);
+  try {
+    for (const profile of profiles) {
+      if (profile === null) delete process.env.BARK_FRONTIER_PROFILE;
+      else process.env.BARK_FRONTIER_PROFILE = profile;
+      for (const command of [args.create, args.verify, args.restore]) {
+        let out = "", err = "";
+        process.stdout.write = ((chunk: string | Uint8Array) => { out += String(chunk); return true; }) as typeof process.stdout.write;
+        process.stderr.write = ((chunk: string | Uint8Array) => { err += String(chunk); return true; }) as typeof process.stderr.write;
+        const status = await runBackupCommand(command[0] === "backup" ? command.slice(1) : command);
+        process.stdout.write = origOut;
+        process.stderr.write = origErr;
+        assert.equal(status, 1, err);
+        assert.match(err, /owner decision pending.*test profile/i);
+        assert.equal(out, "");
+      }
+    }
+  } finally {
+    process.stdout.write = origOut;
+    process.stderr.write = origErr;
+    if (prevProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prevProfile;
   }
   for (const name of ["source", "backup", "target"]) assert.equal(existsSync(join(dir, name)), false);
 });

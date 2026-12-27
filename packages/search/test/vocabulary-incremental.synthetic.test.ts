@@ -251,10 +251,10 @@ test("random updates match a freshly built index", () => {
   for (const [name, count] of Object.entries(performed)) assert.ok(count >= 10, name + " ran only " + count + " times");
 });
 
-test("alternating updates and prefix queries at 10k terms", () => {
+test("alternating updates and prefix queries at 100k terms", () => {
   // An odd multiplier permutes 32-bit numbers: distinct, scattered terms.
   const term = (i: number) => "t" + ((i * 2_654_435_761) >>> 0).toString(36).padStart(7, "0");
-  const perDocument = 100, size = 10_000;
+  const perDocument = 100, size = 100_000;
   const terms = Array.from({ length: size }, (_, i) => term(i));
   const index = new SearchIndex();
   for (let i = 0; i < size; i += perDocument) {
