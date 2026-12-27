@@ -83,10 +83,13 @@ function classify(value: unknown, label: string): ReadModelErrorKind | null {
   return issue.kind;
 }
 
-test("populated discovery view preserves partial-evidence warning", () => {
+test("each valid envelope state keeps its classification with recorded data", () => {
   const observed = discovery();
-  assert.equal(readModelError(observed), null);
-  assert.equal(readModelError({ ...observed, state: "partial" })?.kind, "partial");
+  for (const state of envelopeStates) {
+    assert.equal(classify({ ...observed, state, freshness: "not-established" }, state), issueByState[state], state);
+    assert.equal(classify({ ...observed, state, freshness: "stale" }, state + " stale"), "stale", state);
+    assert.equal(classify({ ...observed, state, data: null }, state + " null"), state === "stale" ? "stale" : "unavailable", state);
+  }
 });
 
 test("every recorded view fixture keeps the classification of its state", () => {
