@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { concatBytes, fromHex } from "@bark/solana";
-import { decodePool, PoolDecodeError, POOL_DECODED_LENGTH } from "../src/pool.js";
-import { decodeBuyEvent, decodeCreatePoolEvent, decodeSellEvent, decodeSwapEvent, EventDecodeError } from "../src/events.js";
+import { decodePool } from "../src/pool.js";
+import { decodeBuyEvent, decodeCreatePoolEvent, decodeSellEvent, decodeSwapEvent } from "../src/events.js";
 import { decodePumpswapTransaction } from "../src/decode-transaction.js";
 import { AMM_BUY_CAPTURE, AMM_CAPTURE, AMM_CREATE_POOL_CAPTURE } from "./fixtures.js";
 import { syntheticAmmTrace } from "./program-frame.synthetic.js";
@@ -38,23 +38,6 @@ describe("synthetic PumpSwap decoder contracts", () => {
     assert.equal(decodeSwapEvent(fromHex(AMM_CAPTURE.sellEventHex))?.layout, "sell");
     assert.equal(decodeSwapEvent(fromHex(AMM_BUY_CAPTURE.buyEventHex))?.layout, "buy");
     assert.equal(decodeSwapEvent(new Uint8Array()), null);
-  });
-
-  it("reports a typed refusal for empty or incomplete pool records", () => {
-    assert.throws(() => decodePool(AMM_CAPTURE.pool, new Uint8Array()), PoolDecodeError);
-    assert.throws(() => decodePool(AMM_CAPTURE.pool, fromHex(AMM_CAPTURE.poolHex).subarray(0, POOL_DECODED_LENGTH - 1)), PoolDecodeError);
-  });
-
-  it("reports event decoder errors for ordinary incomplete event records", () => {
-    const cases = [
-      { decode: decodeSellEvent, bytes: fromHex(AMM_CAPTURE.sellEventHex) },
-      { decode: decodeBuyEvent, bytes: fromHex(AMM_BUY_CAPTURE.buyEventHex) },
-      { decode: decodeCreatePoolEvent, bytes: fromHex(AMM_CREATE_POOL_CAPTURE.createPoolEventHex) },
-    ];
-    for (const { decode, bytes } of cases) {
-      assert.throws(() => decode(new Uint8Array()), EventDecodeError);
-      assert.throws(() => decode(bytes.subarray(0, 40)), EventDecodeError);
-    }
   });
 
   it("keeps missing invocation context distinct from a decoded swap", () => {

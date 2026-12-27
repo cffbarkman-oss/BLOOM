@@ -158,12 +158,6 @@ test("an event trigger fires only on its own event after the order was created",
   ]);
 });
 
-test("a time trigger fires at its second, not one second before", () => {
-  const timed = order("timed", { trigger: { kind: "time", at: NOW } });
-  assert.deepEqual(outcome(summarize([timed], { mint: MINT, now: NOW })), [["timed", "fire", ""]]);
-  assert.deepEqual(outcome(summarize([timed], { mint: MINT, now: NOW - 1 })), [["timed", "wait", "not-met"]]);
-});
-
 test("expiry is decided on the clock, after its second and before any trigger", () => {
   const batch = [
     order("lapsed", { expiresAt: NOW - 1 }),

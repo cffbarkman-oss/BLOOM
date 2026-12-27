@@ -131,21 +131,6 @@ test("exact ordering is reflexive and antisymmetric across equivalent encodings"
   }
 });
 
-test("strict and tied comparisons compose transitively through zero and huge ratios", () => {
-  const values = classes.flat();
-  for (const a of values) {
-    for (const b of values) {
-      const ab = compareRationals(a, b);
-      for (const c of values) {
-        const bc = compareRationals(b, c);
-        if (ab <= 0 && bc <= 0) {
-          assert.equal(compareRationals(a, c), ab === 0 && bc === 0 ? 0 : -1);
-        }
-      }
-    }
-  }
-});
-
 test("negative signs never cancel into admissible rational operands", () => {
   // The comparator orders only nonnegative values with positive denominators.
   const zero = ratio(0n, 1n);

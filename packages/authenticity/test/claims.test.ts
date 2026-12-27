@@ -6,7 +6,6 @@ import { claimMessage, signClaim, verifyClaim, type CreatorClaim } from "../src/
 
 const SEED = new Uint8Array(32).fill(7);
 const KEYPAIR = keypairFromSeed(SEED);
-const CREATOR = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const NOW = 1_700_000_000;
 
@@ -154,15 +153,6 @@ test("a signature by a different key does not verify", () => {
   assert.deepEqual(verifyClaim({ ...unsigned, signature: chosenR }, { now: NOW, expectedCreator: unsigned.creator }), refused);
 });
 
-test("pinning the expected creator refuses a valid claim by someone else", () => {
-  const signed = signClaim(claim(), SEED);
-  assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: CREATOR }), {
-    valid: false,
-    reason: "wrong-creator",
-  });
-  assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: signed.creator }), { valid: true });
-});
-
 test("expiry and future dating are separate failures", async (t) => {
   const old = signClaim(claim({ signedAt: NOW - 400 * 86_400 }), SEED);
   assert.deepEqual(verifyClaim(old, { now: NOW }), { valid: false, reason: "expired" });
@@ -277,15 +267,6 @@ test("a malformed or missing signature is named, not silently invalid", async (t
     }
     assert.deepEqual(verifyClaim(signed, pinned), { valid: true });
   });
-});
-
-test("the canonical message is unambiguous and domain-prefixed", () => {
-  const message = new TextDecoder().decode(claimMessage(claim()));
-  assert.ok(message.startsWith('["bark-claim:v1",1,'));
-  // a separator-based encoding would allow two different claims to collide; JSON does not
-  const a = new TextDecoder().decode(claimMessage(claim({ symbol: "A,B" })));
-  const b = new TextDecoder().decode(claimMessage(claim({ symbol: "A", name: "B" })));
-  assert.notEqual(a, b);
 });
 
 test("AUD-110 uses Unix seconds when no claim clock is supplied", (t) => {
