@@ -615,3 +615,81 @@ describe("review fix-forward for #424", () => {
     }
   });
 });
+
+describe("review fix-forward for #424, remaining provenance defect", () => {
+  const bases = (report: TransferRestrictionReport): FactSource[][] =>
+    report.flags.flatMap((item) => [item.basis, item.changeAuthorityBasis, ...item.parts.flatMap((part) => [part.basis, part.changeAuthorityBasis])]);
+
+  test("a present freeze authority keeps scoped provenance when every setting is unknown", () => {
+    const report = assessMint(token2022([entry(300, Uint8Array.of(7))], KEY_FREEZE));
+    const blocked = flag(report, "transfer-blocked");
+    assert.equal(blocked.status, "unknown");
+    assert.equal(blocked.changeAuthority, "observed-true");
+    assert.deepEqual(blocked.basis, []);
+    assert.deepEqual(blocked.changeAuthorityBasis, [barkRead()]);
+    const part = blocked.parts.find((item) => item.id === "default-frozen");
+    assert.equal(part?.status, "unknown");
+    assert.equal(part?.changeAuthority, "observed-true");
+    assert.deepEqual(part?.basis, []);
+    assert.deepEqual(part?.changeAuthorityBasis, [barkRead()]);
+    assert.ok(bases(report).some((basis) => basis.length > 0));
+    assert.deepEqual(report.checks, { total: 3, observedByBarkRead: 0, observedByProviderOnly: 0, unknown: 3, unavailable: 0 });
+  });
+
+  test("a revoked freeze authority keeps scoped provenance when every setting is unknown", () => {
+    const report = assessMint(token2022([entry(300, Uint8Array.of(7))], null));
+    const blocked = flag(report, "transfer-blocked");
+    assert.equal(blocked.status, "unknown");
+    const part = blocked.parts.find((item) => item.id === "default-frozen");
+    assert.equal(part?.status, "unknown");
+    assert.equal(part?.changeAuthority, "observed-false");
+    assert.deepEqual(part?.basis, []);
+    assert.deepEqual(part?.changeAuthorityBasis, [barkRead()]);
+    // The aggregate authority follows the same rule: observed means scoped.
+    if (blocked.changeAuthority === "observed-false" || blocked.changeAuthority === "observed-true") {
+      assert.deepEqual(blocked.changeAuthorityBasis, [barkRead()]);
+    }
+    assert.deepEqual(report.checks, { total: 3, observedByBarkRead: 0, observedByProviderOnly: 0, unknown: 3, unavailable: 0 });
+  });
+
+  test("a present pause authority keeps scoped provenance when the pause state is unknown", () => {
+    const facts = absentFacts();
+    facts.pause = seen({
+      extension: true,
+      paused: { status: "unknown", reason: "ambiguous" },
+      authority: seen({ present: true, address: PAUSE_ADDRESS }),
+    });
+    const blocked = flag(assessTransferRestrictionFlags(MINT, sourced(facts)), "transfer-blocked");
+    const part = blocked.parts.find((item) => item.id === "paused");
+    assert.equal(part?.status, "unknown");
+    assert.deepEqual(part?.basis, []);
+    assert.deepEqual(part?.changeAuthorityBasis, [barkRead()]);
+    assert.deepEqual(blocked.changeAuthorityBasis, [barkRead()]);
+  });
+
+  test("a change authority that is not observed carries no change-authority provenance", () => {
+    const facts = absentFacts();
+    facts.defaultAccountState = { status: "unknown", reason: "field-missing" };
+    facts.freezeAuthority = { status: "unknown", reason: "field-missing" };
+    const blocked = flag(assessTransferRestrictionFlags(MINT, sourced(facts)), "transfer-blocked");
+    const part = blocked.parts.find((item) => item.id === "default-frozen");
+    assert.equal(part?.changeAuthority, "unknown");
+    assert.deepEqual(part?.changeAuthorityBasis, []);
+
+    const none = assessTransferRestrictionFlags(MINT, null);
+    for (const item of none.flags) {
+      assert.deepEqual(item.changeAuthorityBasis, []);
+      for (const p of item.parts) assert.deepEqual(p.changeAuthorityBasis, []);
+    }
+  });
+
+  test("provider sources scope the change authority as provider views", () => {
+    const provider: FactSource = { kind: "provider", source: "Example", observedAt: AT } as FactSource;
+    const facts = absentFacts();
+    facts.defaultAccountState = { status: "unknown", reason: "field-missing" };
+    facts.freezeAuthority = seen({ present: true, address: encodeBase58(KEY_FREEZE) });
+    const blocked = flag(assessTransferRestrictionFlags(MINT, sourced(facts, provider)), "transfer-blocked");
+    const part = blocked.parts.find((item) => item.id === "default-frozen");
+    assert.deepEqual(part?.changeAuthorityBasis, [provider]);
+  });
+});

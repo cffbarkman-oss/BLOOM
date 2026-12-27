@@ -123,6 +123,12 @@ export interface TransferBlockPart {
   changeAuthority: FlagStatus | null;
   /** The source this part's observation rests on, with its scope; empty when the part is not observed. */
   basis: FactSource[];
+  /**
+   * The source an independently observed change authority rests on, with its scope. Filled whenever
+   * changeAuthority is observed-true or observed-false, even when the setting itself is not observed
+   * (S-3, S-10); empty otherwise.
+   */
+  changeAuthorityBasis: FactSource[];
 }
 
 export interface TransferRestrictionFlag {
@@ -139,6 +145,12 @@ export interface TransferRestrictionFlag {
   addresses: string[];
   /** The state of the authority that can change the setting (S-17); null when nobody can or the flag is an authority itself. */
   changeAuthority: FlagStatus | null;
+  /**
+   * The source an independently observed change authority rests on, with its scope. Filled whenever
+   * changeAuthority is observed-true or observed-false, even when the flag itself is not observed
+   * (S-3, S-10); empty otherwise.
+   */
+  changeAuthorityBasis: FactSource[];
   /** `transfer-blocked` only: its three settings in a fixed order. Empty for the other flags. */
   parts: TransferBlockPart[];
 }
@@ -522,6 +534,11 @@ function outcomeText(outcome: Outcome): string {
   return outcome.statement ?? FLAG_REASON_TEXT[outcome.reason as FlagReason];
 }
 
+/** A change authority is observed when it is present (observed-true) or revoked (observed-false). */
+function authorityObserved(status: FlagStatus | null): boolean {
+  return status === "observed-true" || status === "observed-false";
+}
+
 function buildFlag(
   id: TransferRestrictionFlagId,
   outcome: Outcome,
@@ -540,15 +557,20 @@ function buildFlag(
     basis: scoped ? [{ ...source }] : [],
     addresses: [...outcome.addresses],
     changeAuthority: outcome.changeAuthority,
-    parts: parts.map((part) =>
-      source === null || (part.status !== "observed-true" && part.status !== "observed-false")
-        ? part
-        : {
-            ...part,
-            text: part.text + " Scope: this mint account, " + sourceScope(source) + ".",
-            basis: [{ ...source }],
-          },
-    ),
+    changeAuthorityBasis: source !== null && authorityObserved(outcome.changeAuthority) ? [{ ...source }] : [],
+    parts: parts.map((part) => {
+      const scopedPart =
+        source === null || (part.status !== "observed-true" && part.status !== "observed-false")
+          ? part
+          : {
+              ...part,
+              text: part.text + " Scope: this mint account, " + sourceScope(source) + ".",
+              basis: [{ ...source }],
+            };
+      return source !== null && authorityObserved(part.changeAuthority)
+        ? { ...scopedPart, changeAuthorityBasis: [{ ...source }] }
+        : scopedPart;
+    }),
   };
 }
 
@@ -590,6 +612,7 @@ export function assessTransferRestrictionFlags(
     text: outcomeText(outcome),
     changeAuthority: outcome.changeAuthority,
     basis: [],
+    changeAuthorityBasis: [],
   }));
 
   const flags = [
