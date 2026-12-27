@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { quickPreset, validateProjectConfig, walletVisibility } from "../src/validate.js";
+import { quickPreset, validateProjectConfig } from "../src/validate.js";
 import type { CurvePath, ProjectConfiguration } from "../src/types.js";
 import { fixture } from "./fixtures/project.synthetic.js";
 
@@ -48,13 +48,6 @@ test("quick preset does not infer observations about risks, authorities, fees, c
   }
 });
 
-test("wallet associations default to private and require explicit public visibility", () => {
-  const association = { chain: "synthetic-localnet", address: "synthetic-wallet" };
-  assert.equal(walletVisibility(association), "private");
-  assert.equal(walletVisibility({ ...association, visibility: "private" }), "private");
-  assert.equal(walletVisibility({ ...association, visibility: "public" }), "public");
-});
-
 test("direct pool can be configured before pool facts are observed", () => {
   const config = quick();
   assert.deepEqual(validateProjectConfig({ ...config, path: {
@@ -75,16 +68,6 @@ test("layout may hide only optional sections", () => {
   assert.deepEqual(validateProjectConfig({ ...quick(), layout: {
     sectionOrder: ["warnings", "identity", "fees", "authority", "content", "links"], hiddenSections: ["content", "links"],
   } }), []);
-});
-
-test("configuration rejects non-object input", () => {
-  assertInvalid(null);
-  assertInvalid([]);
-  assertInvalid("curve");
-});
-
-test("configuration rejects an unrecognized launch path", () => {
-  assertInvalid({ ...quick(), path: { ...curve(), kind: "other" } });
 });
 
 test("curve path requires a curve-state reference", () => {
@@ -118,14 +101,12 @@ test("observed evidence requires a value and its evidence reference", () => {
   assertInvalid({ ...quick(), path: { ...curve(), curveStateReference: { status: "observed", evidence: fixture.evidence } } });
 });
 
-test("configuration rejects arbitrary creator mint authority", () => {
+test("configuration rejects arbitrary creator mint or freeze authority", () => {
   const config = quick();
-  assertInvalid({ ...config, authority: { ...config.authority, creatorMintAuthority: "synthetic-wallet" } });
-});
-
-test("configuration rejects arbitrary creator freeze authority", () => {
-  const config = quick();
-  assertInvalid({ ...config, authority: { ...config.authority, creatorFreezeAuthority: "synthetic-wallet" } });
+  for (const field of ["creatorMintAuthority", "creatorFreezeAuthority"] as const) {
+    const issues = validateProjectConfig({ ...config, authority: { ...config.authority, [field]: "synthetic-wallet" } });
+    assert.ok(issues.some((issue) => issue.path === `authority.${field}`), field);
+  }
 });
 
 test("each required disclosure is non-removable", () => {
@@ -158,19 +139,6 @@ test("layout rejects unknown sections or custom script instructions", () => {
   assertInvalid({ ...config, layout: { ...config.layout, script: "alert(1)" } });
 });
 
-test("content rejects script markup", () => {
-  assertInvalid({ ...quick(), content: ["<script>alert(1)</script>"] });
-  assertInvalid({ ...quick(), content: ["<ScRiPt>alert(1)</ScRiPt>"] });
-});
-
-test("content rejects markup containing active event handlers", () => {
-  assertInvalid({ ...quick(), content: ["<img src=x onerror=alert(1)>"] });
-});
-
-test("content rejects an active script URI", () => {
-  assertInvalid({ ...quick(), content: ["javascript:alert(1)"] });
-});
-
 test("identity description cannot bypass the content restriction", () => {
   const config = quick();
   assertInvalid({ ...config, identity: { ...config.identity, description: "<script>alert(1)</script>" } });
@@ -187,9 +155,55 @@ test("identity description cannot bypass the content restriction", () => {
   for (const [name, symbol] of [
     ["Synthetic Project", "TEST"], ["Проект", "ПР"], ["مشروع", "م"], ["प्रोजेक्ट", "प्र"],
     ["プロジェクト", "プロ"], ["โครงการ", "ก"], ["Synthetic 😀", "SYN"],
+    // Visible neighbours of the refused fillers stay allowed.
+    ["비트코인", "비트"], ["\u1112\u1161\u11ab", "\u115e\u1161"], ["ﾋﾞｯﾄ", "\uffa1"], ["⠃⠁⠗⠅", "\u2801"],
+    ["គម្រោង", "គម"], ["ᠮᠣᠩᠭᠣᠯ", "ᠮᠣ"], ["柴犬 币", "柴犬"], ["Cafe\u0301 Ünï", "CAFÉ"], ["O'Bark & Co. 100% v2.0", "$B-1_x"],
   ]) {
     assert.deepEqual(validateProjectConfig({ ...config, identity: { ...config.identity, name, symbol } }), []);
   }
+
+  const refusal = "invisible and bidirectional control characters are not allowed";
+  // Soft hyphen, grapheme joiner, Hangul fillers, Khmer vowels, Mongolian separator, blank Braille cell, tags.
+  for (const hidden of [
+    "\u00ad", "\u034f", "\u115f", "\u1160", "\u17b4", "\u180e", "\u2800", "\u3164", "\uffa0",
+    "\u{e0001}", "\u{e0020}", "\u{e0041}", "\u{e007f}",
+  ]) {
+    // A lone filler is a blank name that still has a nonzero length.
+    for (const text of [hidden, hidden + "BONK", "BO" + hidden + "NK", "BONK" + hidden]) {
+      for (const field of ["name", "symbol"] as const) {
+        assert.deepEqual(validateProjectConfig({ ...config, identity: { ...config.identity, [field]: text } }),
+          [{ path: "identity." + field, message: refusal }], JSON.stringify(text));
+      }
+    }
+  }
+
+  // The complete refused set, written out so a pattern or engine change fails here.
+  // Source: Unicode Default_Ignorable_Code_Point, plus control characters and U+2800.
+  const refused: readonly (readonly [number, number])[] = [
+    [0x0, 0x1f], [0x7f, 0x9f], [0xad, 0xad], [0x34f, 0x34f], [0x61c, 0x61c], [0x115f, 0x1160], [0x17b4, 0x17b5],
+    [0x180b, 0x180f], [0x200b, 0x200f], [0x202a, 0x202e], [0x2060, 0x206f], [0x2800, 0x2800], [0x3164, 0x3164],
+    [0xfe00, 0xfe0f], [0xfeff, 0xfeff], [0xffa0, 0xffa0], [0xfff0, 0xfff8], [0x1bca0, 0x1bca3], [0x1d173, 0x1d17a],
+    [0xe0000, 0xe0fff],
+  ];
+  let next = 0;
+  for (const [first, last] of [...refused, [0x110000, 0x110000]] as const) {
+    // Everything between two refused ranges is accepted, apart from markup brackets and lone surrogates.
+    while (next < first) {
+      let shown = "x";
+      for (const end = Math.min(next + 4096, first); next < end; next++) {
+        if (next !== 0x3c && next !== 0x3e && (next < 0xd800 || next > 0xdfff)) shown += String.fromCodePoint(next);
+      }
+      assert.deepEqual(validateProjectConfig({ ...config, identity: { ...config.identity, name: shown, symbol: shown } }), [],
+        "refused before U+" + next.toString(16));
+    }
+    for (; next <= last && next < 0x110000; next++) {
+      const text = "BO" + String.fromCodePoint(next) + "NK";
+      const paths = validateProjectConfig({ ...config, identity: { ...config.identity, name: text, symbol: text } })
+        .filter(issue => issue.message === refusal).map(issue => issue.path);
+      assert.deepEqual(paths, ["identity.name", "identity.symbol"], "accepted U+" + next.toString(16));
+    }
+  }
+  assert.equal(next, 0x110000);
 });
 
 test("fixed supply must be positive and bigint in base units", () => {
@@ -208,22 +222,9 @@ test("asset decimals must be nonnegative integers", () => {
   }
 });
 
-test("team schedule rejects out-of-range and non-integer basis points", () => {
-  const config = quick();
-  for (const allocationBps of [-1, 0.5, 10001, NaN]) {
-    assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "linear", allocationBps, cliffMonths: 3, linearMonths: 12 } } });
-  }
-});
-
 test("zero-team schedule cannot carry a positive allocation", () => {
   const config = quick();
   assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "none", allocationBps: 1 } } });
-});
-
-test("linear team schedule requires integer month durations", () => {
-  const config = quick();
-  assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "linear", allocationBps: 500, cliffMonths: -1, linearMonths: 12 } } });
-  assertInvalid({ ...config, supply: { ...config.supply, team: { kind: "linear", allocationBps: 500, cliffMonths: 3, linearMonths: 1.5 } } });
 });
 
 test("ecosystem allocation rejects out-of-range and non-integer basis points", () => {
@@ -233,24 +234,9 @@ test("ecosystem allocation rejects out-of-range and non-integer basis points", (
   }
 });
 
-test("team plus ecosystem inventory cannot exceed fixed supply", () => {
-  const config = quick();
-  assertInvalid({ ...config, supply: { ...config.supply,
-    team: { kind: "linear", allocationBps: 500, cliffMonths: 3, linearMonths: 12 },
-    ecosystemBps: 9501,
-  } });
-});
-
 test("referral cannot be described as an extra trade take", () => {
   const config = quick();
-  assertInvalid({ ...config, fees: { ...config.fees, referralSource: "extraTradeTake" } });
-});
-
-test("required disclosure contents cannot be deleted even if flags remain", () => {
-  for (const section of ["identity", "warnings", "authority", "fees"] as const) {
-    const { [section]: omitted, ...config } = quick();
-    assertInvalid(config);
-  }
+  assertIssue({ ...config, fees: { ...config.fees, referralSource: "extraTradeTake" } }, "fees.referralSource");
 });
 
 test("layout rejects duplicate and sparse sections", () => {

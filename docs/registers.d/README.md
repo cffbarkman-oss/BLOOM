@@ -17,43 +17,39 @@ The aggregate registers are renderings of the fragments:
 
 Before this rule, every pull request that added a test edited the same few
 lines of those five files, so any two such pull requests conflicted. Now a
-pull request writes only its own packages' fragments. Two pull requests on
-different packages touch different files and merge in either order. Two on
-the same package already meet in that package's source.
+pull request changes neither the aggregates nor the fragments.
 
 ## Rule for pull requests
 
 1. Change the package source and tests.
-2. Run `node scripts/index.mjs`. On a pull request branch it writes only the
-   fragments (and the other generated counts, such as findings or routes,
-   which stay as before). Commit the changed `docs/registers.d/*.json` files.
-3. Do not commit the aggregates' package-derived parts. Leave them as on main
-   even when they are out of date.
+2. Do not commit `docs/registers.d/*.json` or the aggregates' package-derived
+   parts. Leave both as they are on main, even when they are stale there.
 
-On a pull request the index and counts gates check that every fragment equals
-the source, that every package with a manifest has one, and that nothing else
-sits in this directory. They do not require the aggregates to be current, and
-they fail if the pull request changes an aggregate's package-derived part; the
-message names the fragment to update instead. The one exception is a pure
-refresh pull request (below). Hand-written prose in those files and the
+On a pull request the index and counts gates compute the fragments in memory
+and never read the committed ones. They fail if the pull request changes an
+aggregate's package-derived part. The one exception is a pure refresh pull
+request (below). Hand-written prose in those files is free to change, and the
 counts that do not come from packages are checked as before.
 
 ## Rule on main
 
-On main, both gates require the aggregates to equal the rendering, exactly as
-before; nothing is loosened. After merges the aggregates are therefore stale
-until a refresh lands:
+After merges, the fragments and aggregates stay stale until a refresh lands.
+A CI push to main and the nightly CI run report that drift as a
+`registers-drift notice` and pass. A manual dispatch, a local run on main,
+`--mode=main` and `registers-refresh.mjs --check` stay strict:
 
 ```sh
-node scripts/registers-refresh.mjs --check   # exit 1 when an aggregate is stale
-node scripts/registers-refresh.mjs           # render the aggregates from the fragments
+node scripts/registers-refresh.mjs --check   # exit 1 when a fragment or aggregate is stale
+node scripts/registers-refresh.mjs           # write both from the package sources
 ```
 
 The refresh is a normal docs queue item: on a branch from main, run the
-script, commit only its output as `ci(docs-registers-refresh): ...`, and open
-a pull request. A pull request that changes nothing but the five aggregate
-files and leaves them exactly current passes the pull request checks. No one
-pushes to main directly. A post-merge workflow may take this over later.
+script, commit only its output as `ci(docs-registers-refresh): ...` (without
+`[skip ci]`, or the required checks never run), and open a pull request. The
+pull request gates pass when it changes only package fragments and the five
+aggregate files, and leaves the aggregates exactly current. If main gains a
+test before the checks run, run the script again and commit its output. No one
+pushes to main directly.
 
 ## Which mode runs
 

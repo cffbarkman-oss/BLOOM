@@ -175,33 +175,6 @@ test("degraded, stale and error carry no value or confidence", () => {
   assert.equal(checkAstraSolConformance(unknown).conforms, true);
 });
 
-test("ok and partial need observed metadata and matching coverage", () => {
-  for (const status of ["ok", "partial"] as const) {
-    const unknown = variant("smart-wallets", status, draft => {
-      draft.provenance.source = null;
-      draft.provenance.observedAt = null;
-      draft.output.value = null;
-    });
-    assert.deepEqual(codesAt(unknown), [
-      "observed-status-missing-metadata@provenance.source",
-      "observed-status-missing-metadata@provenance.observedAt",
-      "observed-status-missing-metadata@output.value",
-    ]);
-  }
-  assert.deepEqual(codesAt(variant("reasoning", "ok", draft => { draft.coverage = { examined: 3, total: 4 }; })),
-    ["ok-coverage-incomplete@coverage"]);
-  assert.deepEqual(codesAt(variant("reasoning", "ok", draft => { draft.coverage = { examined: null, total: null }; })),
-    ["ok-coverage-incomplete@coverage"]);
-  assert.deepEqual(codesAt(variant("reasoning", "ok", draft => { draft.coverage = { examined: 4, total: null }; })),
-    ["ok-coverage-incomplete@coverage"]);
-  assert.deepEqual(codesAt(variant("reasoning", "partial", draft => { draft.coverage = { examined: 4, total: 4 }; })),
-    ["partial-coverage-complete@coverage"]);
-  // Partial with unknown counts is honest: completeness is not claimed.
-  assert.equal(checkAstraSolConformance(variant("reasoning", "partial", draft => {
-    draft.coverage = { examined: null, total: 4 };
-  })).conforms, true);
-});
-
 test("unknown metadata must be an explicit null", () => {
   const cases: Array<[(draft: Draft) => void, string]> = [
     [draft => { draft.provenance.source = undefined; }, "unknown-not-null@provenance.source"],

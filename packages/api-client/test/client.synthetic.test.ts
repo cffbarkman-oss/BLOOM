@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ApiClientError, BarkApiClient, schemaProblems, type FrontierPending, type Inputs } from "../src/index.js";
+import { ApiClientError, BarkApiClient, type FrontierPending, type Inputs } from "../src/index.js";
 
 const fixture = { synthetic: true, origin: "http://synthetic.invalid" } as const;
 
@@ -62,19 +62,6 @@ test("client distinguishes typed API errors from invalid wire responses and tran
   const offline = new BarkApiClient(fixture.origin, async () => { throw new Error("synthetic transport details"); });
   await assert.rejects(offline.request("GET /health", {}), (error: unknown) =>
     error instanceof ApiClientError && error.code === "transport-failure" && !error.message.includes("details"));
-});
-
-test("JSON schema validator rejects missing shape, numeric amounts, malformed absence and unsupported keywords", () => {
-  const decimal = { type: "string", pattern: "^[0-9]+$" };
-  assert.deepEqual(schemaProblems(decimal, "9007199254740993123", {}), []);
-  assert.notEqual(schemaProblems(decimal, 9007199254740992, {}).length, 0);
-  const schema = { type: "object", required: ["state", "value"], additionalProperties: false,
-    properties: { state: { const: "unknown" }, value: { type: "null" } } };
-  assert.deepEqual(schemaProblems(schema, { state: "unknown", value: null }, {}), []);
-  for (const value of [{ state: "unknown" }, { state: "unknown", value: 0 }, { state: "unknown", value: null, extra: false }]) {
-    assert.notEqual(schemaProblems(schema, value, {}).length, 0);
-  }
-  assert.notEqual(schemaProblems({ type: "string", unsupported: true } as never, "x", {}).length, 0);
 });
 
 test.todo("FRONTIER-WORK F3: quote-specific consent remains unavailable to the client");

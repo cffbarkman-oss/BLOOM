@@ -84,13 +84,41 @@ function lowerBound<T>(items: readonly T[], target: T, compare: (a: T, b: T) => 
   return lo;
 }
 
+/** The candle `buildCandles` gives for one bucket, from the candles of the next finer interval.
+ * Buckets nest and trades sort by time, so the first of those holds the open and the last the close;
+ * volumes are exact bigint sums. Undefined, meaning rebuild from the trades, unless they add up to
+ * `count` trades in one quote denomination. That compares the number of trades, not which ones: a row
+ * must leave the index through `remove` before it changes, or its minute and these candles stay wrong. */
+function fromFiner(finer: readonly Candle[], interval: Interval, time: number, count: number): Candle | undefined {
+  if (!Number.isSafeInteger(time)) return undefined;
+  let candle: Candle | undefined;
+  for (let i = lowerBound(finer, { time } as Candle, (a, b) => a.time - b.time); i < finer.length; i += 1) {
+    const next = finer[i]!;
+    if (!Number.isSafeInteger(next.time)) return undefined;
+    if (bucketStart(next.time, interval) !== time) break;
+    if (candle === undefined) {
+      candle = { ...next, time };
+      continue;
+    }
+    if (next.quoteMint !== candle.quoteMint ||
+        (next.quoteDecimals ?? null) !== (candle.quoteDecimals ?? null)) return undefined;
+    candle.high = Math.max(candle.high, next.high);
+    candle.low = Math.min(candle.low, next.low);
+    candle.close = next.close;
+    candle.volumeBase += next.volumeBase;
+    candle.volumeQuote += next.volumeQuote;
+    candle.trades += next.trades;
+  }
+  return candle?.trades === count ? candle : undefined;
+}
+
 function pageLimit(limit: number): number {
   return Number.isFinite(limit) ? Math.max(1, Math.min(MAX_HISTORY_ITEMS, Math.floor(limit))) : MAX_HISTORY_ITEMS;
 }
 
-function mintTrades(): MintTrades {
+function mintTrades(only: readonly Interval[]): MintTrades {
   return {
-    rows: [], series: new Map(intervals.map(interval => [interval, {
+    rows: [], series: new Map(only.map(interval => [interval, {
       byBucket: new Map(), candles: [], dirty: new Set(), invalid: new Set(),
     }])), orderingUncertain: 0, subjectMismatch: 0, invalidTrades: 0, unpricedTrades: 0, denominations: new Map(),
   };
@@ -103,7 +131,10 @@ export class HistoryReadIndex {
   private readonly byMint = new Map<string, MintTrades>();
   private readonly markers = new Map<string, EventEnvelope[]>();
 
-  constructor(events: readonly EventEnvelope[] = []) {
+  /** `only` is for an index that serves one read: a candle page needs just its own interval.
+   * With `mints`, only those are indexed by mint, and any other once adopt() is called for it. */
+  constructor(events: readonly EventEnvelope[] = [], private readonly only: readonly Interval[] = intervals,
+    private readonly mints?: ReadonlySet<string>) {
     for (const event of events) this.add(event, false);
     this.trades.sort(compareEvents);
     for (const data of this.byMint.values()) {
@@ -113,7 +144,24 @@ export class HistoryReadIndex {
       }
     }
     for (const rows of this.markers.values()) rows.sort(compareEvents);
+    if (only !== intervals) for (const data of this.byMint.values()) this.chartAll(data);
     this.prepare(this.byMint.keys());
+  }
+
+  /** For an index that serves one read: all candles from one pass over the trades. buildCandles keeps
+   * the replay order inside each bucket, so this gives what prepare() gives one bucket at a time. If
+   * it refuses any trade, the buckets stay dirty and prepare() judges each of them. */
+  private chartAll(data: MintTrades): void {
+    if (data.invalidTrades > 0 || data.denominations.size !== 1) return;
+    const trades = data.rows.filter(row => !unpriced(row)).map(chartTrade);
+    try {
+      for (const [interval, series] of data.series) {
+        const candles = buildCandles(trades, interval);
+        if (candles.length !== series.dirty.size) return;
+        series.candles = candles;
+        series.dirty.clear();
+      }
+    } catch { /* prepare() finds the buckets that are at fault */ }
   }
 
   /** Batch loading pushes unsorted references; a writer inserts into an existing index. */
@@ -126,18 +174,31 @@ export class HistoryReadIndex {
       insert(this.trades);
       if (event.mint !== undefined) {
         let bucket = this.byMint.get(event.mint);
-        if (bucket === undefined) {
-          bucket = mintTrades();
+        if (bucket === undefined && (this.mints === undefined || this.mints.has(event.mint))) {
+          bucket = mintTrades(this.only);
           this.byMint.set(event.mint, bucket);
         }
-        insert(bucket.rows);
-        this.adjustTrade(bucket, event, 1, insert);
+        if (bucket !== undefined) {
+          insert(bucket.rows);
+          this.adjustTrade(bucket, event, 1, insert);
+        }
       }
     } else if (event.mint !== undefined) {
       let rows = this.markers.get(event.mint);
       if (rows === undefined) this.markers.set(event.mint, rows = []);
       insert(rows);
     }
+  }
+
+  /** Index one mint from all its trades, in place of anything held for it. */
+  adopt(mint: string, trades: readonly EventEnvelope[]): void {
+    const data = mintTrades(this.only);
+    this.byMint.set(mint, data);
+    for (const event of [...trades].sort(compareEvents)) {
+      data.rows.push(event);
+      this.adjustTrade(data, event, 1, rows => { rows.push(event); });
+    }
+    this.prepare([mint]);
   }
 
   remove(event: EventEnvelope): void {
@@ -185,20 +246,23 @@ export class HistoryReadIndex {
 
     for (const [interval, series] of data.series) {
       const time = bucketStart(trade.timestamp, interval);
-      let rows = series.byBucket.get(time);
-      if (rows === undefined) series.byBucket.set(time, rows = []);
-      modify(rows);
-      if (rows.length === 0) series.byBucket.delete(time);
+      const rows = series.byBucket.get(time);
+      if (rows !== undefined) modify(rows);
+      else if (delta > 0) series.byBucket.set(time, [event]); // most buckets hold one: no spare room
+      if (rows?.length === 0) series.byBucket.delete(time);
       series.dirty.add(time);
     }
   }
 
-  /** Preaggregate only changed buckets. Every returned candle is complete within the
+  /** Preaggregate only changed buckets: a minute from its trades, a coarser bucket from finer
+   * candles (`fromFiner`), else from its trades. Every returned candle is complete within the
    * accepted journal view; no HTTP window cuts through a bucket or computes its own OHLC. */
   prepare(mints: Iterable<string>): void {
     for (const mint of mints) {
       const data = this.byMint.get(mint);
       if (data === undefined) continue;
+      // From fine to coarse, so each interval reads finished candles of the one before it.
+      let finer: readonly Candle[] | undefined;
       for (const [interval, series] of data.series) {
         for (const time of [...series.dirty].sort((a, b) => a - b)) {
           const index = lowerBound(series.candles, { time } as Candle, (a, b) => a.time - b.time);
@@ -206,6 +270,11 @@ export class HistoryReadIndex {
           const rows = series.byBucket.get(time);
           series.invalid.delete(time);
           if (rows === undefined) continue;
+          const merged = finer && fromFiner(finer, interval, time, rows.length);
+          if (merged !== undefined) {
+            series.candles.splice(index, 0, merged);
+            continue;
+          }
           try {
             const candles = buildCandles(rows.map(chartTrade), interval);
             if (candles.length !== 1 || candles[0]!.time !== time) throw new Error("invalid chart bucket");
@@ -217,6 +286,7 @@ export class HistoryReadIndex {
           }
         }
         series.dirty.clear();
+        finer = series.candles;
       }
     }
   }
