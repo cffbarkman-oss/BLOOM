@@ -16,7 +16,19 @@ import { confusionCounts, countsBySource } from "../packages/eval/dist/src/scori
 import { selectTargets } from "../packages/eval/dist/src/targets.js";
 import { readSignalCache, signalObservation } from "../packages/eval/dist/src/signal-cache.js";
 
+// Mainnet-beta public read-only data only, behind the runner opt-in (owner Q8, 7 Dec 2026; Q21, 10 Dec 2026;
+// 6 Dec #4). Anything but exact 1 stops here, before any file or network read (CLAUDE-gates-docs-004).
+if (process.env.BARK_MAINNET_READ !== "1") {
+  process.stderr.write("refused: this script reads mainnet-beta; set BARK_MAINNET_READ=1 for public read-only data" + String.fromCharCode(10));
+  process.exit(2);
+}
 const RPC = "https://api.mainnet-beta.solana.com";
+// Every read is pinned to finalized, and what it saw keeps its slot and read time (owner 6 Dec #4).
+const COMMITMENT = "finalized";
+// The slot range the reads were answered at, and when they ran (owner 6 Dec #4).
+let firstSlot = null;
+let lastSlot = null;
+const startedAt = new Date().toISOString();
 const TOKEN_PROGRAMS = ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"];
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
@@ -34,6 +46,8 @@ async function rpc(method, params) {
   const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(15000) });
   const body = await response.json();
   if (body.error !== undefined) throw new Error(body.error.message);
+  const slot = body.result?.context?.slot;
+  if (Number.isSafeInteger(slot)) { firstSlot = Math.min(firstSlot ?? slot, slot); lastSlot = Math.max(lastSlot ?? slot, slot); }
   return body.result;
 }
 
@@ -63,13 +77,14 @@ for (const row of decidable) {
   if (cache.has(row.mint)) continue;
   if (fetched >= newLimit) break;
   try {
-    const mintAccount = await rpc("getAccountInfo", [row.mint, { encoding: "base64" }]);
+    const mintAccount = await rpc("getAccountInfo", [row.mint, { encoding: "base64", commitment: COMMITMENT }]);
     if (mintAccount === null) { appendFileSync(cachePath, JSON.stringify({ mint: row.mint, missing: true }) + String.fromCharCode(10)); fetched += 1; continue; }
     const mintData = Buffer.from(mintAccount.value.data[0], "base64");
     const supply = mintData.readBigUInt64LE(36);
     const program = mintAccount.value.owner;
     if (!TOKEN_PROGRAMS.includes(program)) { appendFileSync(cachePath, JSON.stringify({ mint: row.mint, missing: true }) + String.fromCharCode(10)); fetched += 1; continue; }
-    const accounts = await rpc("getProgramAccounts", [program, { encoding: "base64", dataSlice: { offset: 0, length: 72 }, filters: [{ memcmp: { offset: 0, bytes: row.mint } }] }]);
+    const listing = await rpc("getProgramAccounts", [program, { encoding: "base64", commitment: COMMITMENT, withContext: true, dataSlice: { offset: 0, length: 72 }, filters: [{ memcmp: { offset: 0, bytes: row.mint } }] }]);
+    const accounts = listing.value;
     const byOwner = new Map();
     for (const entry of accounts) {
       const data = Buffer.from(entry.account.data[0], "base64");
@@ -78,7 +93,9 @@ for (const row of decidable) {
     }
     const top = [...byOwner.values()].sort((a, b) => (a > b ? -1 : a < b ? 1 : 0)).slice(0, 10).reduce((sum, value) => sum + value, 0n);
     const share = supply === 0n ? 0 : Number((top * 10_000n) / supply) / 10_000;
-    const record = { mint: row.mint, supply: supply.toString(), share, owners: byOwner.size };
+    // Each cached observation keeps the slots of its two reads, the commitment and the read time.
+    const record = { mint: row.mint, supply: supply.toString(), share, owners: byOwner.size,
+      slots: { mint: mintAccount.context.slot, holders: listing.context.slot }, commitment: COMMITMENT, observedAt: new Date().toISOString() };
     appendFileSync(cachePath, JSON.stringify(record) + String.fromCharCode(10));
     const observation = signalObservation(record);
     if (observation !== null) cache.set(row.mint, observation);
@@ -98,6 +115,7 @@ for (const row of decidable) {
 
 const usable = decidable.filter((row) => cache.has(row.mint));
 process.stdout.write("decidable " + decidable.length + ", cached " + usable.length + ", fetched this run " + fetched + String.fromCharCode(10));
+process.stdout.write("read mainnet-beta at " + COMMITMENT + " commitment, slots " + (firstSlot ?? "none") + " to " + (lastSlot ?? "none") + ", " + startedAt + " to " + new Date().toISOString() + String.fromCharCode(10));
 const scored = usable.map((row) => ({ source: sourceOf(row), label: row.verdict, share: cache.get(row.mint).share, owners: cache.get(row.mint).owners }));
 const decide = (record, rule) => rule === "share" ? (record.share >= 0.3 ? "rug" : "survivor") : rule === "owners" ? (record.owners < 50 ? "rug" : "survivor") : (record.share >= 0.3 || record.owners < 50 ? "rug" : "survivor");
 for (const rule of ["share", "owners", "union"]) {

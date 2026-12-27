@@ -44,12 +44,22 @@ function launch(funds = principal) {
       token(vault,lp,authority,0n), token(fees,asset,authority,0n),
       token(intake,asset,intakeOwner,0n), token(source,lp,state.address,funds)]};
 }
-const launches = {blocked:launch(), vaulted:launch(), next:launch(0n), funded:launch(), plain:launch(), blank:launch()};
-const {blocked, vaulted, next, funded, plain, blank} = launches;
+const launches = {abandoned:launch(), vaulted:launch(), next:launch(0n), funded:launch(), plain:launch(), blank:launch(),
+  dusted:launch()};
+const {abandoned, vaulted, next, funded, plain, blank, dusted} = launches;
 const tokens = [...Object.values(launches).flatMap(l => l.accounts.slice(1)),
   token(strayLp,lp,stranger.address,5n), token(strayAsset,asset,stranger.address,5n), token(refund,lp,payer.address,0n)];
 const supply = of => tokens.filter(t => encodeBase58(t.data.subarray(0,32)) === of)
   .reduce((sum,t) => sum + t.data.readBigUInt64LE(64),0n);
+// R3-G7b-001 (F4): the attribution below, checked before the validator starts. The cancel's code 14 and SPL Token's
+// Overflow share a number. A token error that the controller only passes on from a CPI shows SPL Token failing first,
+// so naming the controller as the origin fails, and so does a log that names no failing program.
+const passedOn = ["Program "+program+" invoke [1]", "Program "+TOKEN_PROGRAM+" invoke [2]",
+  "Program "+TOKEN_PROGRAM+" failed: custom program error: 0xe", "Program "+program+" failed: custom program error: 0xe"];
+assert.equal(failingProgram(passedOn,14,program,TOKEN_PROGRAM),TOKEN_PROGRAM);
+assert.equal(failingProgram([passedOn[0],passedOn[3]],14,program,program),program);
+assert.throws(() => failingProgram(passedOn,14,program,program),/another program/);
+assert.throws(() => failingProgram(passedOn.slice(0,2),14,program,program),/no failing program/);
 const session = await start({...(paired ? {settlement:true} : {}), controller:{program, authority:payer.address}, accounts:[
   mint(lp,supply(lp)), mint(asset,supply(asset)),
   {address:payer.address,owner:SYSTEM_PROGRAM,data:Buffer.alloc(0)},
@@ -72,12 +82,12 @@ const spl = (from, to, owner, amount) => ({programId:TOKEN_PROGRAM,
   keys:[rw(from),rw(to),{...ro(owner),isSigner:true}],data:Uint8Array.of(3,...u64(amount))});
 const replaced = (ix, index, meta) => ({...ix,keys:ix.keys.map((k,i) => i === index ? meta : k)});
 
-const commitment = {commitment:"confirmed"};
+const commitment = {commitment:"confirmed"}, finalized = {commitment:"finalized"};
 const signers = [payer, stranger, ...Object.values(launches).map(l => l.state)];
-let previousHash, tip = 0;
-// Every transaction is simulated, sent and confirmed, the refused ones too. A fresh
-// blockhash makes a repeated instruction a distinct transaction, so a replay reaches the program.
-async function submit(ixs, expected=null, errorIndex=0) {
+// The latest slot in which this run landed a transaction, and the refusal rows printed so far.
+let previousHash, tip = 0, refusals = 0;
+// A fresh blockhash makes a repeated instruction a distinct transaction, so a replay reaches the program.
+async function sign(ixs) {
   let hash;
   for (let attempt=0; attempt<100; attempt++) {
     hash = (await rpc("getLatestBlockhash",[commitment])).value.blockhash;
@@ -92,17 +102,29 @@ async function submit(ixs, expected=null, errorIndex=0) {
     assert.ok(holder);
     return holder.sign(m.bytes);
   });
-  const wire = Buffer.concat([Uint8Array.of(signatures.length),...signatures,m.bytes]).toString("base64");
-  const want = expected === null ? null : {InstructionError:[errorIndex,{Custom:expected}]};
+  return {signature:encodeBase58(signatures[0]), message:Buffer.from(m.bytes).toString("base64"),
+    wire:Buffer.concat([Uint8Array.of(signatures.length),...signatures,m.bytes]).toString("base64")};
+}
+// Every transaction is simulated, sent without preflight and waited for, the refused ones too (refused below). A
+// success counts once confirmed, a refusal only once finalized.
+async function submit(ixs, want=null) {
+  const {signature, message, wire} = await sign(ixs);
   const sim = await rpc("simulateTransaction",[wire,{...commitment,encoding:"base64",sigVerify:true}]);
   assert.deepEqual(sim.value.err,want,JSON.stringify(sim.value.logs));
-  const sig = await rpc("sendTransaction",[wire,{encoding:"base64",skipPreflight:true}]);
-  for (let attempt=0; attempt<100; attempt++) {
-    const status = (await rpc("getSignatureStatuses",[[sig]])).value[0];
-    if (["confirmed","finalized"].includes(status?.confirmationStatus)) {
+  let fee = null;
+  if (want !== null) {
+    // The fee this message costs, quoted before it is sent.
+    const quoted = (await rpc("getFeeForMessage",[message,commitment])).value;
+    assert.ok(Number.isSafeInteger(quoted) && quoted >= 0,"no fee quote");
+    fee = BigInt(quoted);
+  }
+  assert.equal(await rpc("sendTransaction",[wire,{encoding:"base64",skipPreflight:true}]),signature);
+  for (let attempt=0; attempt<600; attempt++) {
+    const status = (await rpc("getSignatureStatuses",[[signature]])).value[0];
+    if (status?.confirmationStatus === "finalized" || (want === null && status?.confirmationStatus === "confirmed")) {
       assert.deepEqual(status.err,want);
       tip = Math.max(tip,status.slot);
-      return;
+      return {signature, slot:status.slot, fee};
     }
     await delay(100);
   }
@@ -113,11 +135,69 @@ const watched = [...Object.values(launches).flatMap(l => [l.state.address,l.vaul
 const snapshot = async () => (await rpc("getMultipleAccounts",
   [watched,{...commitment,encoding:"base64",minContextSlot:tip}])).value;
 const except = (rows, address) => rows.filter((_,i) => watched[i] !== address);
-// A refused transaction is confirmed as failed and leaves every watched account as it was.
-async function refused(ixs, error, index=0) {
-  const before = await snapshot();
-  await submit(ixs,error,index);
-  assert.deepEqual(await snapshot(),before);
+// R3-G7b-001: a refused transaction lands as a failed transaction and is waited for until it is finalized. The watched
+// accounts and the fee payer are read in the finalized bank before it (from the latest landed slot on) and after it
+// (from its own slot on). Every watched account is unchanged; the payer differs only in lamports, by exactly the
+// quoted fee, which the transaction's own balances show too. `origin` is the program that the logs must show failing
+// first (failingProgram below). Each refusal prints one JSON evidence row.
+async function refused(ixs, error, index=0, origin=ixs[index].programId) {
+  const line = site(), want = {InstructionError:[index,{Custom:error}]}, top = ixs[index].programId;
+  const addresses = [...watched, payer.address], at = watched.length;
+  const before = await finalBank(addresses,tip);
+  const {signature, slot, fee} = await submit(ixs,want);
+  const landed = await rpc("getTransaction",[signature,{...finalized,encoding:"json",maxSupportedTransactionVersion:0}]);
+  assert.ok(landed,"no finalized transaction");
+  assert.deepEqual([landed.slot,landed.transaction.signatures[0],landed.transaction.message.accountKeys[0]],
+    [slot,signature,payer.address]);
+  assert.deepEqual(landed.meta.err,want);
+  const program = failingProgram(landed.meta.logMessages,error,top,origin);
+  const after = await finalBank(addresses,slot);
+  assert.ok(before.slot < slot && after.slot >= slot);
+  for (let i=0; i<at; i++) assert.deepEqual(after.value[i],before.value[i],"refusal changed "+addresses[i]);
+  const [was, is] = [before.value[at], after.value[at]];
+  assert.deepEqual([is.owner,is.executable,is.data],[was.owner,was.executable,was.data]);
+  const {fee:charged, preBalances, postBalances} = landed.meta;
+  assert.deepEqual(postBalances.slice(1),preBalances.slice(1));
+  assert.deepEqual([BigInt(charged),BigInt(was.lamports)-BigInt(is.lamports),BigInt(preBalances[0]),BigInt(postBalances[0])],
+    [fee,fee,BigInt(was.lamports),BigInt(is.lamports)]);
+  console.log(JSON.stringify({...label,build:paired ? "paired" : "standalone",refusal:++refusals,site:line,
+    signature:signature.slice(0,8)+"..."+signature.slice(-8),slot,commitment:"finalized",beforeSlot:before.slot,
+    afterSlot:after.slot,err:want,program,instructionProgram:top,feeLamports:String(fee),payer:payer.address,
+    accounts:addresses.map((address,i) => ({address,before:digest(address,before.value[i]),after:digest(address,after.value[i])}))}));
+}
+// One read of `addresses` in the finalized bank, made once the finalized slot has reached `slot`.
+async function finalBank(addresses, slot) {
+  for (let poll=0; await rpc("getSlot",[finalized]) < slot; poll++) {
+    if (poll === 300) throw Error("Local finalization timeout");
+    await delay(200);
+  }
+  const {context,value} = await rpc("getMultipleAccounts",[addresses,{...finalized,encoding:"base64",minContextSlot:slot}]);
+  assert.ok(context.slot >= slot);
+  return {slot:context.slot, value};
+}
+// The programs that the logs show failing, innermost first: the first is where the error started, and the last is the
+// instruction's own program, which passes it on. Each must report this custom error. Returns the first, the origin.
+function failingProgram(logs, error, top, origin) {
+  const failed = (logs ?? []).map(entry => /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) failed: (.+)$/.exec(entry)).filter(Boolean);
+  assert.ok(failed.length > 0,"no failing program in the logs");
+  for (const [,,reason] of failed) assert.equal(reason,"custom program error: 0x"+error.toString(16));
+  assert.equal(failed.at(-1)[1],top,"the instruction's own program did not fail");
+  assert.equal(failed[0][1],origin,"the refusal came from another program");
+  return failed[0][1];
+}
+// The SHA-256 of one account as read: its address, owner, lamports (u64 little-endian), executable flag and data. An
+// absent account is recorded as absent, never as a digest.
+function digest(address, account) {
+  if (account === null) return "absent";
+  return createHash("sha256").update(decodeBase58(address)).update(decodeBase58(account.owner))
+    .update(u64(BigInt(account.lamports))).update(Uint8Array.of(account.executable ? 1 : 0))
+    .update(Buffer.from(account.data[0],"base64")).digest("hex");
+}
+// The line of this file that asked for a refusal, read from the call stack, so that its row names the case.
+function site() {
+  const frame = new Error().stack.split("\n").find(entry => entry.includes(import.meta.url+":") &&
+    !/ at (?:async )?(?:site|refused) /.test(entry));
+  return frame?.match(/([^/]+\.mjs:\d+):\d+\)?$/)?.[1] ?? "unknown";
 }
 async function read(address) {
   const value = (await rpc("getAccountInfo",[address,{...commitment,encoding:"base64",minContextSlot:tip}])).value;
@@ -147,56 +227,67 @@ async function exercise() {
   await refused([cancel(blank)],5); // never sealed
   assert.equal(await phase(blank),UNSEALED);
 
-  // 1. A separate seal, then one stray fee unit in the fee reserve: the deposit refuses for good.
-  await submit([seal(blocked)]);
+  // 0. The review's case (rev12-w-004): a separate seal, then one stray fee unit in the sealed fee reserve. The
+  // deposit still funds the launch and moves exactly the principal; the stray unit stays in the fee reserve, and the
+  // funded launch can no longer be cancelled.
+  await submit([seal(dusted)]);
+  await submit([spl(strayAsset,dusted.fees,stranger.address,1n)]);
+  await submit([deposit(dusted)]);
+  assert.equal(await phase(dusted),FUNDED);
+  assert.equal(await balance(dusted.vault),principal);
+  assert.equal(await balance(dusted.source),0n);
+  assert.equal(await balance(dusted.fees),1n);
+  await refused([cancel(dusted)],5);
+
+  // 1. A separate seal, then one stray fee unit lands in the fee reserve. The deposit would still fund this launch, but its
+  // creator leaves it instead: the cancel is the exit from a sealed, unfunded launch, whatever its vaults hold.
+  await submit([seal(abandoned)]);
   await submit([seal(vaulted)]);
-  assert.equal(await phase(blocked),SEALED);
-  await submit([spl(strayAsset,blocked.fees,stranger.address,1n)]);
-  await refused([deposit(blocked)],7);
+  assert.equal(await phase(abandoned),SEALED);
+  await submit([spl(strayAsset,abandoned.fees,stranger.address,1n)]);
 
   // Nobody but the state signer cancels: not the fee payer alone, not the stranger, and not the
   // creator of another sealed launch (who can only name the vaults of his own).
-  await refused([cancel(blocked,false)],5);
-  await refused([spl(strayAsset,strayAsset,stranger.address,0n),cancel(blocked,false)],5,1);
-  await refused([controller(vaulted,6,[ro(blocked.vault),ro(blocked.fees)])],14);
+  await refused([cancel(abandoned,false)],5);
+  await refused([spl(strayAsset,strayAsset,stranger.address,0n),cancel(abandoned,false)],5,1);
+  await refused([controller(vaulted,6,[ro(abandoned.vault),ro(abandoned.fees)])],14);
   // The creator's own cancel still needs exactly its accounts and its one data byte.
-  const good = cancel(blocked);
-  await refused([controller(blocked,6,[ro(blocked.fees),ro(blocked.vault)])],14);
-  await refused([controller(blocked,6,[ro(vaulted.vault),ro(blocked.fees)])],14);
-  await refused([controller(blocked,6,[ro(blocked.vault),ro(vaulted.fees)])],14);
-  await refused([{...good,keys:[...good.keys,ro(blocked.intake)]}],5);
+  const good = cancel(abandoned);
+  await refused([controller(abandoned,6,[ro(abandoned.fees),ro(abandoned.vault)])],14);
+  await refused([controller(abandoned,6,[ro(vaulted.vault),ro(abandoned.fees)])],14);
+  await refused([controller(abandoned,6,[ro(abandoned.vault),ro(vaulted.fees)])],14);
+  await refused([{...good,keys:[...good.keys,ro(abandoned.intake)]}],5);
   await refused([{...good,data:Uint8Array.of(6,0)}],5);
   await refused([replaced(good,3,ro(vaulted.authority))],6);
-  await refused([replaced(good,2,ro(blocked.intake))],4);
-  await refused([replaced(good,0,{...ro(blocked.state.address),isSigner:true})],4);
+  await refused([replaced(good,2,ro(abandoned.intake))],4);
+  await refused([replaced(good,0,{...ro(abandoned.state.address),isSigner:true})],4);
   await refused([replaced(good,4,ro(SYSTEM_PROGRAM))],4);
-  await refused([replaced(good,6,ro(blocked.vault))],2); // the same account twice
-  assert.equal(await phase(blocked),SEALED);
+  await refused([replaced(good,6,ro(abandoned.vault))],2); // the same account twice
+  assert.equal(await phase(abandoned),SEALED);
 
   // The creator's cancel: the phase word changes, and nothing else in any watched account.
-  const sealedState = await read(blocked.state.address);
+  const sealedState = await read(abandoned.state.address);
   const before = await snapshot();
   await submit([good]);
-  const cancelledState = await read(blocked.state.address);
+  const cancelledState = await read(abandoned.state.address);
   assert.equal(cancelledState.readBigUInt64LE(),CANCELLED);
   assert.deepEqual(cancelledState.subarray(8),sealedState.subarray(8));
-  assert.deepEqual(except(await snapshot(),blocked.state.address),except(before,blocked.state.address));
-  assert.equal(await balance(blocked.source),principal);
-  assert.equal(await balance(blocked.vault),0n);
-  assert.equal(await balance(blocked.fees),1n);
-  await terminal(blocked);
+  assert.deepEqual(except(await snapshot(),abandoned.state.address),except(before,abandoned.state.address));
+  assert.equal(await balance(abandoned.source),principal);
+  assert.equal(await balance(abandoned.vault),0n);
+  assert.equal(await balance(abandoned.fees),1n);
+  await terminal(abandoned);
   // The principal never left the source, which the state signer owns: an ordinary SPL
   // transfer signed by that key recovers it. The stray fee unit stays in the fee reserve.
-  await refused([spl(blocked.source,refund,payer.address,principal)],4); // SPL: owner does not match
-  await submit([spl(blocked.source,refund,blocked.state.address,principal)]);
+  await refused([spl(abandoned.source,refund,payer.address,principal)],4); // SPL: owner does not match
+  await submit([spl(abandoned.source,refund,abandoned.state.address,principal)]);
   assert.equal(await balance(refund),principal);
-  assert.equal(await balance(blocked.source),0n);
-  assert.equal(await balance(blocked.fees),1n);
+  assert.equal(await balance(abandoned.source),0n);
+  assert.equal(await balance(abandoned.fees),1n);
 
-  // 2. One stray principal unit in the position vault blocks the deposit the same way. One
-  // transaction then leaves that launch and funds a fresh one with the same principal.
+  // 2. One stray principal unit lands in the position vault, and the creator leaves this launch too. One
+  // transaction leaves it and funds a fresh one with the same principal.
   await submit([spl(strayLp,vaulted.vault,stranger.address,1n)]);
-  await refused([deposit(vaulted)],7);
   await submit([cancel(vaulted),spl(vaulted.source,next.source,vaulted.state.address,principal),seal(next),deposit(next)]);
   assert.equal(await phase(vaulted),CANCELLED);
   assert.equal(await phase(next),FUNDED);
@@ -230,8 +321,8 @@ async function exercise() {
   prefix.accounts[0].data.writeBigUInt64LE(CANCELLED);
   assert.throws(() => verifyPrefixes(binding,step,[prefix]),/Incomplete synthetic principal evidence/);
 
-  // 4. The creator may also cancel a sealed launch that nothing blocks. A stray unit that
-  // lands in the source afterwards leaves with the principal, under the same signer.
+  // 4. The creator may also cancel a sealed launch that holds no stray unit anywhere. A stray unit
+  // that lands in the source afterwards leaves with the principal, under the same signer.
   await submit([seal(plain)]);
   await submit([cancel(plain)]);
   assert.equal(await phase(plain),CANCELLED);
@@ -245,9 +336,10 @@ async function exercise() {
   assert.equal(await phase(blank),UNSEALED);
 
   console.log(JSON.stringify({...label,build:paired ? "paired" : "standalone",programSha256:binaryHash,
-    blockedDeposit:"refused-7",cancelByOthers:"refused",cancelAfterFunding:"refused-5",replayedCancel:"refused-5",
+    depositAfterStrayFeeUnit:"funded",cancelByOthers:"refused",cancelAfterFunding:"refused-5",replayedCancel:"refused-5",
     cancelled:["fee-reserve-stray","position-vault-stray","no-stray"],unitsMovedByCancel:"0",
-    recoveredBySigner:String(2n*principal+1n),relaunchedPrincipal:String(principal),strayUnitsLeftInVaults:"2"}));
+    recoveredBySigner:String(2n*principal+1n),relaunchedPrincipal:String(principal),strayUnitsLeftInVaults:"2",
+    refusalRows:refusals}));
 }
 try {
   await exercise();
