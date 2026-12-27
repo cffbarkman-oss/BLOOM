@@ -32,16 +32,27 @@ const VOWEL_SIGN_DOMAINS = [
 const REMOVED = ["\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\u00ad", "\ufe0f", "\u034f"];
 const fullWidth = (text: string) => text.replace(/[!-~]/g, char => String.fromCharCode(char.charCodeAt(0) + 0xfee0));
 
+/** Where a name usually stands. */
+const PLACES: readonly ((name: string) => string)[] = [
+  name => name, name => name + "/claim", name => name + "/claim?a=1#b", name => name + ":8080", name => name + ":8080/claim", name => "(" + name + ")",
+  name => "[" + name + "]", name => "<" + name + ">", name => '"' + name + '"', name => name + ".", name => name + "./claim", name => name + "!",
+  name => "go to " + name + " now", name => "one\n" + name + "\ntwo", name => "me@" + name,
+];
+/** With a subdomain that is no name itself. The text "drop.claim" is held whatever follows it. */
+const SUBDOMAIN = "drop.7.";
+
 test("synthetic: the ASCII form of an internationalized ending is held in every usual spelling", () => {
   assert.equal(TLDS.length, 10);
+  // Only the ending may cause the hold: with an incomplete one, the same text is allowed.
+  for (const place of PLACES) for (const before of ["evil.", "EVIL.", "Evil.", SUBDOMAIN]) allowed(place(before + "xn--"));
   for (const [unicode, ascii] of TLDS) {
     assert.equal(domainToASCII("evil." + unicode), "evil." + ascii, "the two forms are one name");
     held("evil." + unicode);
-    for (const name of ["evil." + ascii, "evil." + ascii.toUpperCase(), "EVIL." + ascii.replace("x", "X"), "Evil." + ascii.replace("n", "N")]) {
-      for (const text of [name, "drop.claim." + name, name + "/claim", name + "/claim?a=1#b", name + ":8080", name + ":8080/claim", "(" + name + ")",
-        "[" + name + "]", "<" + name + ">", '"' + name + '"', name + ".", name + "./claim", name + "!", "go to " + name + " now", "one\n" + name + "\ntwo", "me@" + name]) held(text);
+    for (const name of ["evil." + ascii, "evil." + ascii.toUpperCase(), "EVIL." + ascii.replace("x", "X"), "Evil." + ascii.replace("n", "N"),
+      SUBDOMAIN + ascii, SUBDOMAIN + ascii.toUpperCase(), SUBDOMAIN + ascii.replace("x", "X"), SUBDOMAIN + ascii.replace("n", "N")]) {
+      for (const place of PLACES) held(place(name));
       // The dot is what makes it a name.
-      allowed(name.replace(".", " "));
+      allowed(name.replaceAll(".", " "));
     }
     held("xn--e1afmkfd." + ascii);
     held("пример." + ascii);
