@@ -358,7 +358,8 @@ export function assessConductCorroboration(evidence: readonly ConductEvidenceIte
     // The same post captured twice is still one part: count distinct subjectRef values, not records.
     // Digests are not required to differ, because repeated posts can have identical bytes.
     // Only multi-post grounds (no required kinds) count distinct posts. A two-kind proof may name the same link twice.
-    const countedParts = needs.kinds.length === 0 ? new Set(parts.map(i => items[i]!.subjectRef)).size : parts.length;
+    const subjects = parts.map(i => items[i]!.subjectRef);
+    const countedParts = needs.kinds.length === 0 ? subjects.filter((subject, at) => subjects.indexOf(subject) === at).length : parts.length;
     if (countedParts < needs.minParts || !needs.kinds.every(kind => parts.some(i => items[i]!.kind === kind))) {
       for (const i of parts) excluded.push({ id: items[i]!.id, why: "incomplete-proof" });
       continue;
