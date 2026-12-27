@@ -422,9 +422,12 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       const program = consumedLine[1]!;
       if (!isAddressText(program)) return evidenceStop(LOGS_UNREADABLE);
       if (stack.length === 0 || stack[stack.length - 1] !== program) return evidenceStop(LOGS_INCOMPLETE);
+      const units = Number(consumedLine[2]);
+      // Unreadable or overflowing consumption evidence is never silently discarded.
+      if (!Number.isSafeInteger(units)) return evidenceStop(LOGS_UNREADABLE);
       if (stack.length === 1) {
-        const units = Number(consumedLine[2]);
-        if (Number.isSafeInteger(units) && units >= 0) topConsumed += units;
+        topConsumed += units;
+        if (!Number.isSafeInteger(topConsumed)) return evidenceStop(LOGS_UNREADABLE);
       }
       continue;
     }
@@ -712,7 +715,8 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   const executed = outcome === "succeeded"
     || (error !== null && ((error.instruction !== null && budget.status !== "refused") || postExecutionError));
   const feeOnlyLoading = outcome === "failed" && !executed && error !== null
-    && error.instruction === null && FEE_ONLY_LOADING_ERRORS.includes(error.name);
+    && error.instruction === null && FEE_ONLY_LOADING_ERRORS.includes(error.name)
+    && budget.status !== "refused";
   const dropped = outcome === "failed" && !executed && !feeOnlyLoading;
   let deltaLamports: bigint | null = null;
   const balancesOk = pre !== null && post !== null && pre.length === post.length;

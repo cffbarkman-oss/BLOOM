@@ -1458,3 +1458,101 @@ test("B4.1c.3: post-execution rent failure rejects positive unitsConsumed below 
   assert.equal(exactRec.payer.deltaLamports, -5_100n);
   assert.deepEqual(exactRec.reasons, []);
 });
+
+test("B4.1c.4: unsafe or overflowing logged consumption is rejected, never silently discarded", () => {
+  const rentFixture = (logs: string[]) => {
+    const reply = succeededReply();
+    reply.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+    reply.value.unitsConsumed = 1;
+    reply.value.accounts = [null, null, null];
+    reply.value.postBalances = [...reply.value.preBalances];
+    reply.value.postBalances[0]! -= 5_100;
+    reply.value.logs = logs;
+    return reply;
+  };
+  const ataConsumed = "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed ";
+  // Safe maximum logged consumption exceeds unitsConsumed 1: inconsistent rent evidence.
+  const safeMax = rentFixture(SUCCEEDED_LOGS.map((line) => line.startsWith(ataConsumed) ? ataConsumed + "9007199254740991 of 99700 compute units" : line));
+  const safeMaxRec = read(safeMax);
+  assert.equal(safeMaxRec.payer.deltaLamports, null);
+  assert.ok(safeMaxRec.reasons.some((r) => r.text.includes("rent-error execution evidence is inconsistent")));
+  // One past the safe maximum, and a far larger value, stop as unreadable logs.
+  for (const logged of ["9007199254740992", "18446744073709551615", "9".repeat(40)]) {
+    const unsafe = rentFixture(SUCCEEDED_LOGS.map((line) => line.startsWith(ataConsumed) ? ataConsumed + logged + " of 99700 compute units" : line));
+    const rec = read(unsafe);
+    assert.equal(rec.disposition, "stop", "logged=" + logged);
+    assert.equal(rec.payer.deltaLamports, null, "logged=" + logged);
+    assert.ok(rec.reasons.some((r) => r.text.includes(LOGS_UNREADABLE)), "logged=" + logged);
+  }
+  // An unsafe nested CPI consumption line is rejected too.
+  const nested = rentFixture(SUCCEEDED_LOGS.map((line) => line.includes("consumed 179 of") ? line.replace("consumed 179 of", "consumed 9007199254740992 of") : line));
+  const nestedRec = read(nested);
+  assert.equal(nestedRec.disposition, "stop");
+  assert.equal(nestedRec.payer.deltaLamports, null);
+});
+
+test("B4.1c.3 boundaries: exact logged minimum accepted, summed top-level consumption enforced", () => {
+  const rent = (units: number, logs?: string[]) => {
+    const reply = succeededReply();
+    reply.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+    reply.value.unitsConsumed = units;
+    reply.value.accounts = [null, null, null];
+    reply.value.postBalances = [...reply.value.preBalances];
+    reply.value.postBalances[0]! -= 5_100;
+    if (logs !== undefined) reply.value.logs = logs;
+    return reply;
+  };
+  const atMin = read(rent(15_012));
+  assert.equal(atMin.disposition, "failed");
+  assert.equal(atMin.payer.deltaLamports, -5_100n);
+  assert.deepEqual(atMin.reasons, []);
+  // Second top-level instruction logs 700 units: the minimum is the sum, 15,712, not the last line.
+  const twoTops = SUCCEEDED_LOGS.map((line, i) => i === SUCCEEDED_LOGS.length - 1
+    ? "Program 11111111111111111111111111111111 consumed 700 of 84000 compute units"
+    : line).concat(["Program 11111111111111111111111111111111 success"]);
+  const below = read(rent(15_711, twoTops));
+  assert.equal(below.payer.deltaLamports, null);
+  assert.ok(below.reasons.some((r) => r.text.includes("rent-error execution evidence is inconsistent")));
+  const atSum = read(rent(15_712, twoTops));
+  assert.equal(atSum.disposition, "failed");
+  assert.equal(atSum.payer.deltaLamports, -5_100n);
+  assert.deepEqual(atSum.reasons, []);
+});
+
+test("B4.1b: a refused compute budget takes precedence over fee-only loading classification", () => {
+  const refusedBudgets: TopLevelInstruction[][] = [
+    [{ programId: COMPUTE_BUDGET, data: fromHex("0400000000") }], // zero loaded-accounts data size limit
+    [{ programId: COMPUTE_BUDGET, data: fromHex("02") }], // truncated SetComputeUnitLimit
+    [
+      { programId: COMPUTE_BUDGET, data: fromHex("02a0860100") },
+      { programId: COMPUTE_BUDGET, data: fromHex("02a0860100") },
+    ], // duplicate SetComputeUnitLimit
+  ];
+  const loadingErrors = [
+    "ProgramAccountNotFound",
+    "InvalidProgramForExecution",
+    "InvalidWritableAccount",
+    "InvalidRentPayingAccount",
+    "MaxLoadedAccountsDataSizeExceeded",
+    "ProgramExecutionTemporarilyRestricted",
+  ];
+  for (const budget of refusedBudgets) {
+    for (const err of loadingErrors) {
+      const reply = droppedReply();
+      reply.value.err = err;
+      reply.value.fee = 5_000;
+      reply.value.postBalances[0]! -= 5_000;
+      const rec = read(reply, { instructions: [...budget, TRANSFER] });
+      const label = err + " budget=" + budget.map((b) => b.data.length).join(",");
+      assert.equal(rec.disposition, "stop", label);
+      assert.equal(rec.payer.deltaLamports, null, label);
+      assert.ok(rec.reasons.some((r) => r.text.includes(DROPPED_WITH_FEE)), label);
+    }
+  }
+  // Without a refused budget, a fee-only loading failure still allows the fee debit.
+  const feeOnly = droppedReply();
+  feeOnly.value.err = "ProgramAccountNotFound";
+  feeOnly.value.fee = 5_000;
+  feeOnly.value.postBalances[0]! -= 5_000;
+  assert.equal(read(feeOnly).payer.deltaLamports, -5_000n);
+});
