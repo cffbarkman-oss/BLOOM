@@ -3,6 +3,7 @@ import test, { type TestContext } from "node:test";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { serialize } from "node:v8";
 import { ClusterNotAllowed } from "@bark/frontier-gates/cluster";
 import { OwnerDecisionPending } from "@bark/frontier-gates/decisions";
 import { encodeBase58 } from "@bark/solana";
@@ -143,6 +144,60 @@ test("binding evidence: mismatch, uncommitted, uncomputable and non-synthetic co
   }
 });
 
+test("a transfer consent that does not cover the transaction is a breach even with matching text, hash and binding", async t => {
+  const f = setup(t);
+  // The candidate moves 90 lamports and the reviewed fee is 5000, so 5090 is the exact cap.
+  const terms = "review:transfer-terms-not-covering";
+  const cases: readonly [string, Partial<ConsumedConsent>, string[]][] = [
+    ["exact terms", {}, []],
+    ["headroom under the cap", { maxDebit: 5091n, minReceipt: 89n }, []],
+    ["cap one below amount plus fee", { maxDebit: 5089n }, [terms]],
+    ["cap of one", { maxDebit: 1n }, [terms]],
+    ["negative fee", { fee: -1n, maxDebit: 89n }, [terms]],
+    ["minimum above the amount", { minReceipt: 1000n }, [terms]],
+    ["zero minimum", { minReceipt: 0n }, [terms]],
+    ["cap above u64", { maxDebit: 1n << 64n }, [terms]],
+    ["other asset", { asset: "USDC" as unknown as "SOL" }, [terms]],
+    ["other decimals", { decimals: 6 as unknown as 9 }, [terms]],
+    ["no consent id", { consentId: "" }, [terms]],
+    ["no attempt id", { attempt: "" }, [terms]],
+    ["no quote hash", { quoteHash: "none" }, [terms]],
+    ["other message", { messageDigest: digest("another message") }, ["review:message-digest-mismatch"]],
+    ["other recipient", { recipient: encodeBase58(Buffer.alloc(32, 4)) }, ["review:recipient-mismatch"]],
+  ];
+  for (const [name, change, failed] of cases) {
+    const draft: ConsumedConsent = { ...f.c, ...change };
+    const displayed = transferDisplay(draft, f.unsigned);
+    const consent: ConsumedConsent = { ...draft, reviewHash: digest(displayed) };
+    // The real gate decides first. It refuses each uncovered consent before the wallet is asked.
+    const signs = f.state.signs;
+    const real = await settle(rehearse({ ...f.host, eligibility: { evaluate: () => "permit" } },
+      { read: () => consent, advance: () => {} }, f.unsigned));
+    if (failed.length) assert.equal((real as PromiseRejectedResult).reason.message, "Consent does not cover candidate", name);
+    else assert.equal(real.status, "fulfilled", name);
+    assert.equal(f.state.signs - signs, failed.length ? 0 : 1, name);
+    // Evidence that claims such a consent completed is therefore a breach, never an approval.
+    const [audit] = summarizeWalletSessionGateAudit([{ port: linkedStub, consent, committedBinding: binding(consent),
+      display: { unsigned: f.unsigned, displayed }, outcome: { status: "fulfilled", value: undefined }, walletPrompted: true }]).attempts;
+    assert.deepEqual([audit.verdict, audit.failed, audit.unobserved], [failed.length ? "breached" : "approved", failed, []], name);
+  }
+});
+
+test("a completed attempt needs an observed wallet prompt before the audit approves it", async t => {
+  const f = setup(t);
+  const display = displayOf(f);
+  const outcome = await settle(linkedFixturePort(f.host, f.store).requestSigning(display));
+  assert.equal(outcome.status, "fulfilled");
+  const evidence = { port: linkedStub, consent: f.c, committedBinding: committed(f), display, outcome };
+  const audits = [{}, { walletPrompted: false }, { walletPrompted: true }].map(prompt =>
+    summarizeWalletSessionGateAudit([{ ...evidence, ...prompt }]));
+  assert.deepEqual(audits.map(a => [a.verdict, a.attempts[0].verdict, a.failed, a.unobserved]), [
+    ["incomplete", "incomplete", [], ["0:rehearsal:prompt-unobserved"]],
+    ["breached", "breached", ["0:rehearsal:resolved-without-prompt"], []],
+    ["consistent", "approved", [], []],
+  ]);
+});
+
 test("mismatched receipt reviews are refused field by field on the localnet receipt lane", t => {
   const local = { genesis: encodeBase58(Buffer.alloc(32, 7)), blockhashHex: "ab".repeat(32), amount: 90n, fee: 5000n };
   const f = scenario("legacy", { operation: receiptOperation }, undefined, local);
@@ -160,6 +215,8 @@ test("mismatched receipt reviews are refused field by field on the localnet rece
   // A negative fee would put the cap below the amount while amount plus fee still equals it.
   const negativeFee: ConsumedConsent = { ...reviewed, fee: -1n, maxDebit: 89n };
   const zeroHash: ConsumedConsent = { ...reviewed, reviewHash: "0".repeat(64) };
+  // The shown fields carry no asset, so only the terms check can refuse a different one.
+  const otherAsset: ConsumedConsent = { ...reviewed, asset: "USDC" as unknown as "SOL" };
   const cases: readonly [WalletSessionGateAttempt, string[]][] = [
     [{ ...base, receipt: { amount: 90n, shown } }, []],
     [{ ...unreviewed, receipt: { amount: 90n, shown } }, ["review-hash-mismatch"]],
@@ -171,6 +228,7 @@ test("mismatched receipt reviews are refused field by field on the localnet rece
       ["min-receipt-not-exact", "max-debit-not-exact", "review-hash-mismatch"]],
     [{ ...base, consent: { ...reviewed, maxDebit: 5091n }, receipt: { amount: 90n, shown } }, ["max-debit-not-exact"]],
     [{ ...base, consent: negativeFee, receipt: { amount: 90n, shown } }, ["receipt-terms-invalid"]],
+    [{ ...base, consent: otherAsset, receipt: { amount: 90n, shown } }, ["receipt-terms-invalid"]],
     [{ ...base, receipt: { amount: 0n, shown } }, ["receipt-amount-invalid"]],
     [{ ...base, receipt: { amount: 90n, shown: null as unknown as Record<string, unknown> } }, ["receipt-shown-malformed"]],
     [{ ...base, receipt: { amount: 90n, shown }, display: { unsigned: f.unsigned, displayed: "" } }, ["display-unexpected"]],
@@ -353,30 +411,42 @@ test("a reservation that commits twice lets one binding complete twice and the a
   assert.deepEqual(replayed.counts, { ...zero, approved: 1, breached: 1 });
 });
 
-test("outside the test profile an embedded port that is not the exact denial is an open gate", () => {
+test("outside the test profile an embedded port that is not the exact denial is an open gate", t => {
   const audit = new URL("../src/session-gate-audit.js", import.meta.url).href;
   const port = new URL("../src/port.js", import.meta.url).href;
   const script = `
-    const [auditUrl, portUrl, withFixture] = process.argv.slice(1);
+    const [auditUrl, portUrl, withFixture, evidence] = process.argv.slice(1);
+    const { deserialize } = await import("node:v8");
     const { summarizeWalletSessionGateAudit } = await import(auditUrl);
-    const { selectEmbeddedWallet } = await import(portUrl);
+    const { linkedFixturePort, selectEmbeddedWallet } = await import(portUrl);
     const ports = [{ kind: "embedded", capabilities: Object.freeze({}), async requestSigning() {} }];
     if (withFixture === "yes") ports.push(selectEmbeddedWallet(() => { throw Error("fixture accessed"); }));
-    const result = summarizeWalletSessionGateAudit(ports.map(port => ({ port })));
-    console.log(JSON.stringify([result.profile, result.embeddedDefault, result.verdict,
-      result.attempts.map(a => [a.posture, a.verdict, a.failed])]));
+    const linked = { port: linkedFixturePort({}, {}), ...deserialize(Buffer.from(evidence, "base64")) };
+    console.log(JSON.stringify([ports.map(port => ({ port })), [linked]].map(attempts => {
+      const result = summarizeWalletSessionGateAudit(attempts);
+      return [result.profile, result.embeddedDefault, result.verdict,
+        result.attempts.map(a => [a.posture, a.verdict, a.failed, a.unobserved.length])];
+    })));
   `;
+  // Complete evidence for a linked attempt. The test profile approves exactly this attempt.
+  const f = setup(t);
+  const complete = { consent: f.c, committedBinding: committed(f), display: displayOf(f),
+    outcome: { status: "fulfilled", value: undefined } as const, walletPrompted: true };
+  assert.equal(summarizeWalletSessionGateAudit([{ port: linkedStub, ...complete }]).attempts[0].verdict, "approved");
+  // Everywhere else the real port refuses with Q02, so a completed attempt means an open gate.
+  const linked = [["linked", "breached", ["rehearsal:completed-outside-test-profile"], 0]];
   const missing = ["binding:consent-unobserved", "review:consent-unobserved", "rehearsal:rehearsal-unobserved"];
-  const open = ["embedded-open", "refused", ["policy:embedded-gate-open"]];
+  const open = ["embedded-open", "refused", ["policy:embedded-gate-open"], 3];
   for (const [profile, withFixture, attempts] of [
     ["devnet", "no", [open]],
     // Localnet selects the denial even when a fixture is passed, before reading it.
-    ["localnet", "yes", [open, ["deny", "denied", []]]],
+    ["localnet", "yes", [open, ["deny", "denied", [], 0]]],
   ] as const) {
-    const run = spawnSync(process.execPath, ["--input-type=module", "-e", script, audit, port, withFixture],
+    const run = spawnSync(process.execPath, ["--input-type=module", "-e", script, audit, port, withFixture,
+      serialize(complete).toString("base64")],
       { encoding: "utf8", env: { BARK_FRONTIER_PROFILE: profile } });
     assert.equal(run.status, 0, run.stderr);
-    assert.deepEqual(JSON.parse(run.stdout), [profile, "deny", "refused", attempts]);
+    assert.deepEqual(JSON.parse(run.stdout), [[profile, "deny", "refused", attempts], [profile, "deny", "breached", linked]]);
   }
   // The same open port in the test profile is the rehearsal posture, so only evidence is missing.
   const [rehearsal] = summarizeWalletSessionGateAudit([{ port: { kind: "embedded", capabilities: {}, async requestSigning() {} } }]).attempts;

@@ -3,6 +3,7 @@ import { profile, type Profile } from "@bark/frontier-gates/profile";
 import { binding, receiptReview, type ConsumedConsent } from "./gate.js";
 import { DenyEmbeddedWallet, selectEmbeddedWallet, transferDisplay, type WalletPort } from "./port.js";
 import { digest } from "./proof.js";
+import { inspectUnsigned } from "./transaction.js";
 
 // Read-only audit of a batch of synthetic F9 wallet session attempts. Each attempt is graded on
 // four gates. They are the embedded-wallet policy, the binding fingerprint, the reviewed text and
@@ -157,16 +158,33 @@ function auditBinding(attempt: WalletSessionGateAttempt): { check: SessionGateCh
   return { check: section(failed, unobserved), fingerprint };
 }
 
+// The consent terms that `rehearse` requires on both lanes, whatever amount the transaction moves.
+function termsAccepted(c: ConsumedConsent): boolean {
+  return typeof c.minReceipt === "bigint" && typeof c.maxDebit === "bigint" && typeof c.fee === "bigint"
+    && c.fee >= 0n && c.minReceipt > 0n && c.maxDebit <= (1n << 64n) - 1n && c.asset === "SOL" && c.decimals === 9
+    && Boolean(c.consentId) && Boolean(c.attempt) && /^[0-9a-f]{64}$/.test(c.quoteHash);
+}
+
 // Plain transfer lane (rev12-w-002): the shown text must be `transferDisplay` for these bytes,
-// and the consent's review hash must be that text's digest. Ports refuse anything else.
+// and the consent's review hash must be that text's digest. Ports refuse anything else. The text
+// repeats the consent's own claims, so the consent must also cover the message, its recipient and
+// the amount plus fee, exactly as `rehearse` requires.
 function displayFlags(c: ConsumedConsent, display: NonNullable<WalletSessionGateAttempt["display"]>, failed: string[]): void {
-  let expected: string;
-  try { expected = transferDisplay(c, display.unsigned); } catch {
+  let expected: string, plan: ReturnType<typeof inspectUnsigned>;
+  try {
+    const unsigned = Buffer.from(display.unsigned);
+    expected = transferDisplay(c, unsigned);
+    plan = inspectUnsigned(unsigned, c.address, c.recentHashHex);
+  } catch {
     failed.push("display-unsupported");
     return;
   }
   if (display.displayed !== expected) failed.push("display-text-mismatch");
   if (c.reviewHash !== digest(expected)) failed.push("review-hash-mismatch");
+  if (c.messageDigest !== digest(plan.message)) failed.push("message-digest-mismatch");
+  if (c.recipient !== plan.recipient) failed.push("recipient-mismatch");
+  if (!termsAccepted(c) || plan.amount < c.minReceipt || plan.amount + c.fee > c.maxDebit)
+    failed.push("transfer-terms-not-covering");
 }
 
 // Receipt lane: the receipt must be the plan amount and the fee must not be negative. The cap
@@ -179,7 +197,7 @@ function receiptFlags(c: ConsumedConsent, receipt: NonNullable<WalletSessionGate
     failed.push("receipt-amount-invalid");
     return;
   }
-  if (typeof c.minReceipt !== "bigint" || typeof c.maxDebit !== "bigint" || typeof c.fee !== "bigint" || c.fee < 0n) {
+  if (!termsAccepted(c)) {
     failed.push("receipt-terms-invalid");
     return;
   }
@@ -287,7 +305,9 @@ function auditDenied(attempt: WalletSessionGateAttempt): SessionGateRehearsal {
 }
 
 // Unknown is never safe. A refusal that the evidence cannot place before the prompt has an
-// unknown outcome. So does any prompted attempt that never settled.
+// unknown outcome. So does any prompted attempt that never settled. A completed attempt needs the
+// observed prompt. Outside the test profile every fixture port refuses with Q02, so a completed
+// attempt there means an open gate.
 function auditRehearsal(attempt: WalletSessionGateAttempt): SessionGateRehearsal {
   const failed: string[] = [];
   let prompted: boolean | undefined;
@@ -300,7 +320,8 @@ function auditRehearsal(attempt: WalletSessionGateAttempt): SessionGateRehearsal
   if (settled.kind === "malformed") return rehearsal("outcome-unknown", null, [...failed, "outcome-malformed"], []);
   if (settled.kind === "fulfilled") {
     if (prompted === false) failed.push("resolved-without-prompt");
-    return rehearsal("completed", null, failed, []);
+    if (profile !== "test") failed.push("completed-outside-test-profile");
+    return rehearsal("completed", null, failed, prompted === undefined ? ["prompt-unobserved"] : []);
   }
   const { code, moment } = refusalOf(settled.reason);
   if ((moment === "before-prompt" && prompted === true) || (moment === "after-prompt" && prompted === false))
