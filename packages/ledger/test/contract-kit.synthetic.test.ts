@@ -7,7 +7,9 @@ import {
   type LedgerContractImplementation, type LedgerContractImplementationV2, type LedgerSessionV2, type ScopeV2, type StepV2,
   type StoredFractionV2, type WitnessV2,
 } from "@bark/ledger/test-kit";
-import { asset, observed, vectors } from "../test-kit/vectors.synthetic.js";
+import {
+  asset, collectionV2, deliveryV2, earningV2, legV2, observed, observeV2, reserveV2, vectors,
+} from "../test-kit/vectors.synthetic.js";
 
 /** Raw canned projections for meta-testing the observable assertions, not an effect model. */
 const fixtureControl: LedgerContractImplementation = {
@@ -123,6 +125,19 @@ type Defect = "millionths" | "combine-authorities" | "lossy-reopen" | "lenient-s
   // One effect kind reads a mismatched verdict as matched.
   `mismatched-${"delivery" | "closure" | "native"}` |
   "raw-delivery" | "raw-closure" | "raw-native" | "simulated-native" |
+  // A held scope still releases, reserves or budgets. "release-undisputed" fences only the disputed leg.
+  "release-held" | "release-undisputed" | "reserve-held" | "budget-held" |
+  // A held scope reports one kind of commitment as accepted, though it commits nothing.
+  `held-accepts-${"closure" | "handoff" | "budget" | "reserve"}` |
+  // A bound reserved with no operating backing, or with beneficiary backing counted as operating.
+  "unbacked-budget" | "budget-from-rights" |
+  // A cost whose credit does not explain its debit, or a cost in another asset, spent or netted here.
+  "cost-credit-unchecked" | "foreign-asset-cost" | "foreign-cost-netted" |
+  // An open scope drops a stated debit: one it cannot explain, or one whose evidence lacks a field.
+  "quiet-unexplained-payout" | "quiet-unapproved-cost" | `dropped-${"delivery" | "cost"}-${"claim" | "units"}` |
+  "dropped-delivery-owner" |
+  // No defect, but the stricter reading of §4.7: a payout discharges only a leg handed off before it.
+  "handoff-first" |
   // One effect kind fills one missing identity field with the value an in-scope effect carries.
   `missing-${"delivery" | "closure" | "native" | "cost"}-${IdentityField}`;
 interface ModelLot { id: string; owner: string; authority: string; occurred: bigint; earned: Exact; remaining: Exact; locked: Exact }
@@ -146,7 +161,7 @@ interface ModelBook {
   claims: Map<string, ModelClaim>;
   consents: Set<string>;
   handoffs: string[];
-  faults: { id: string; debit: bigint | "unknown"; credited: bigint | "unknown" }[];
+  faults: { id: string; claim: string | undefined; debit: bigint | "unknown"; credited: bigint | "unknown" }[];
   // Balances left unknown by a debit of unknown size (§5a.3(8)).
   unknown: Set<"backing" | "operating">;
   // Owners whose native payout is resolved, in a native session.
@@ -285,6 +300,7 @@ function copyBook(book: ModelBook, reread: (x: Exact) => Exact = x => x): ModelB
 /** Opens one scope. In a native session (§4.8 fallback), claims wait for their owner's native payout. */
 function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: ModelBook, native = false): LedgerSessionV2 {
   const book: ModelBook = restored ?? emptyBook();
+  const scopeAsset = print(scope.asset);
   const authorityAt = (time: bigint) => scope.authorities.filter(a => a.from <= time).at(-1)?.label;
   const credit = (id: string, authority: string, occurred: bigint, units: bigint) => {
     if (scope.recipient === "holders") book.pots.push({ id, authority, occurred, remaining: fraction(units) });
@@ -336,7 +352,8 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     const converted = e.kind === "delivery" && defects.has("convert") && e.asset?.decimals === scope.asset.decimals;
     const inScope = (e.project === scope.project || lax("delivery", "foreign-project-settles") ||
       lax("closure", "foreign-project-release") || lax("native", "foreign-project-native")) &&
-      (print(e.asset) === print(scope.asset) || converted || lax("closure", "foreign-asset-release"));
+      (print(e.asset) === scopeAsset || converted || lax("closure", "foreign-asset-release") ||
+        (e.asset !== undefined && lax("cost", "foreign-asset-cost")));
     if (e.reconciliation === "mismatched" && inScope) {
       book.held = true;
       return "refused";
@@ -352,7 +369,12 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     }
     // §4.7: nothing new commits in a held scope. A new payout or cost still records its actual debit.
     const outflow = e.kind === "delivery" || e.kind === "cost";
-    if (!inScope || (book.held && (prior !== undefined || !outflow))) return "refused";
+    // Seeded: a held scope releases any leg, or any leg but the disputed one.
+    const heldRelease = lax("closure", "release-held") ||
+      (lax("closure", "release-undisputed") && !book.faults.some(f => f.claim === e.claim));
+    // Seeded: a cost in another asset is recorded against the operating units of this scope.
+    if (!inScope && e.asset !== undefined && lax("cost", "foreign-cost-netted")) return fault(id, e, content, e.debit ?? "unknown");
+    if (!inScope || (book.held && (prior !== undefined || !outflow) && !heldRelease)) return "refused";
     if (prior !== undefined && !defects.has("count-duplicates")) return "accepted";
     // A payout or cost without its credit still states a debit, recorded below (§4.7).
     if (typeof e.units === "bigint" ? e.units < 0n : !outflow) return "refused";
@@ -480,9 +502,8 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
 
   /** All legs or none. */
   function reserve(legs: readonly ClaimLegV2[]): "accepted" | "refused" {
-    if (book.held || !Array.isArray(legs) || legs.length === 0 || new Set(legs.map(leg => leg.id)).size !== legs.length) {
-      return "refused";
-    }
+    if ((book.held && !defects.has("reserve-held")) || !Array.isArray(legs) || legs.length === 0 ||
+      new Set(legs.map(leg => leg.id)).size !== legs.length) return "refused";
     const saved = copyBook(book);
     book.batches += 1;
     // Seeded: consents are checked only against those used before this batch.
@@ -510,9 +531,13 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
    * evidence omits leaves its balance unknown.
    */
   function fault(id: string, e: EffectObservationV2, content: string, debit: bigint | "unknown"): "refused" {
+    // Seeded: a debit goes unrecorded when its evidence lacks one other field.
+    for (const field of ["claim", "owner", "units"] as const) {
+      if (e[field] === undefined && defects.has(`dropped-${e.kind}-${field}` as Defect)) return "refused";
+    }
     // An omitted credit is unknown, never zero.
     const credited = typeof e.units === "bigint" ? e.units : defects.has("default-fault-credit") ? 0n : "unknown";
-    book.faults.push({ id, debit, credited });
+    book.faults.push({ id, claim: e.claim, debit, credited });
     const balance = e.kind === "cost" ? "operating" : "backing";
     if (debit === "unknown") book.unknown.add(balance);
     else book[balance] -= debit;
@@ -548,10 +573,12 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     if (claim?.status === "released" && defects.has("quiet-late-payout")) return "accepted";
     const payable = claim?.status === "reserved" || (claim?.status === "settled" && defects.has("pay-twice")) ||
       (claim?.status === "released" && defects.has("pay-released"));
-    if (claim === undefined || !payable || !named || (!exact && !defects.has("pay-mismatch"))) {
-      // Seeded: a payout to another owner, or one short of its credit, goes unrecorded.
-      const quiet = claim !== undefined && ((!named && defects.has("quiet-foreign-payout")) ||
-        (!credited && defects.has("quiet-withheld-payout")));
+    const dispatched = !defects.has("handoff-first") || (claim !== undefined && book.handoffs.includes(claim.leg.id));
+    if (claim === undefined || !payable || !dispatched || !named || (!exact && !defects.has("pay-mismatch"))) {
+      // Seeded: a payout for no reserved leg, to another owner or short of its credit goes unrecorded.
+      const quiet = claim === undefined ? defects.has("quiet-unexplained-payout")
+        : (!named && typeof owner === "string" && defects.has("quiet-foreign-payout")) ||
+          (!credited && typeof e.units === "bigint" && defects.has("quiet-withheld-payout"));
       return debit === 0n || quiet || defects.has("mismatch-unrecorded") ? "refused" : fault(id, e, content, debit);
     }
     settleClaim(claim);
@@ -593,10 +620,14 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
     if (debit === undefined) return fault(id, e, content, "unknown");
     if (typeof debit !== "bigint" || debit < 0n) return "refused";
     const intent = defects.has("default-cost-claim") ? e.claim ?? scope.expenses?.intent : e.claim;
+    // Seeded: the credit check accepts any stated credit.
+    const explained = debit === e.units || (typeof e.units === "bigint" && defects.has("cost-credit-unchecked"));
     const approved = !book.held && scope.expenses !== undefined && book.budgeted && intent === scope.expenses.intent &&
-      debit > 0n && debit === e.units;
+      debit > 0n && explained;
     if (!approved || (debit > book.budget && !defects.has("unbounded-cost"))) {
-      return debit === 0n ? "refused" : fault(id, e, content, debit);
+      // Seeded: a cost that names another intent goes unrecorded.
+      const quiet = typeof intent === "string" && intent !== scope.expenses?.intent && defects.has("quiet-unapproved-cost");
+      return debit === 0n || quiet ? "refused" : fault(id, e, content, debit);
     }
     // cost-from-backing: beneficiary backing pays first whenever it covers the cost.
     if (defects.has("cost-from-backing") && book.backing >= debit) book.backing -= debit;
@@ -641,22 +672,26 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
   function handoff(leg: ClaimLegV2): "accepted" | "refused" {
     if (book.held && !defects.has("handoff-held")) return "refused";
     const claim = typeof leg.id === "string" ? book.claims.get(leg.id) : undefined;
-    if (claim === undefined || (claim.status === "settled" && !defects.has("handoff-paid")) ||
-      (claim.status === "released" && !defects.has("handoff-released")) ||
-      (claim.print !== print(leg) && !defects.has("unbound-handoff")) ||
-      (book.handoffs.includes(leg.id) && !defects.has("repeat-handoff"))) return "refused";
+    if (claim === undefined || (claim.print !== print(leg) && !defects.has("unbound-handoff"))) return "refused";
+    // A reserved leg is handed off once. A paid or released leg never is, whatever came before.
+    const open = claim.status === "settled" ? defects.has("handoff-paid")
+      : claim.status === "released" ? defects.has("handoff-released")
+        : !book.handoffs.includes(leg.id) || defects.has("repeat-handoff");
+    if (!open) return "refused";
     book.handoffs.push(leg.id);
     return "accepted";
   }
 
   function budget(intent: string): "accepted" | "refused" {
     const approved = scope.expenses;
-    if (book.held || approved === undefined || intent !== approved.intent) return "refused";
+    if ((book.held && !defects.has("budget-held")) || approved === undefined || intent !== approved.intent) return "refused";
     if (book.budgeted) {
       if (defects.has("reset-bound")) book.budget = approved.maximum;
       return "accepted";
     }
-    if (book.operating - book.budget < approved.maximum) return "refused";
+    // Only operating units back the bound. Seeded: beneficiary backing counts too, or nothing is checked.
+    const free = book.operating - book.budget + (defects.has("budget-from-rights") ? book.backing : 0n);
+    if (free < approved.maximum && !defects.has("unbacked-budget")) return "refused";
     book.budget = approved.maximum;
     book.budgeted = true;
     return "accepted";
@@ -676,6 +711,8 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
 
   return {
     apply(step) {
+      const commitment = step.kind === "observe" ? step.effect.kind : step.kind;
+      if (book.held && defects.has(`held-accepts-${commitment}` as Defect)) return "accepted";
       if (step.kind === "observe") return observe(step.effect);
       if (step.kind === "close") return close(step.period, step.earningsComplete);
       if (step.kind === "claim") return claim(step);
@@ -692,7 +729,7 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
       reserved: book.reserved,
       consents: [...book.consents],
       handoffs: [...book.handoffs],
-      faults: book.faults.map(f => ({ ...f })),
+      faults: book.faults.map(({ id, debit, credited }) => ({ id, debit, credited })),
       operating: book.unknown.has("operating") ? "unknown" : book.operating,
       budget: book.budget,
       effects: [...book.effects].flatMap(([id, { kind }]) => kind === "earning" || kind === "collection" ? [{ id, kind }] : []),
@@ -711,8 +748,8 @@ function modelSession(scope: ScopeV2, defects: ReadonlySet<Defect>, restored?: M
   };
 }
 
-function model(defect?: Defect): LedgerContractImplementationV2 {
-  const defects = new Set<Defect>(defect === undefined ? [] : [defect]);
+function model(...seeded: readonly Defect[]): LedgerContractImplementationV2 {
+  const defects = new Set<Defect>(seeded);
   return {
     session: scope => modelSession(scope, defects),
     holderWeights: period => modelWeights(period, defects),
@@ -734,6 +771,25 @@ test("F5 contract kit v2: an independent exact model passes all six v2 cases", (
   const v1 = runContractKit(fixtureControl).filter(row => v2Cases.includes(row.id));
   assert.deepEqual(v1.map(row => row.status), v2Cases.map(() => "vector-needed"));
   assert.ok(v1.every(row => typeof row.reason === "string" && row.reason !== "" && !row.reason.startsWith("the v2 port")));
+});
+
+test("F5 contract kit v2: a stricter model that pays only handed-off legs passes all six v2 cases", () => {
+  const strict = modelSession({
+    project: "synthetic-project-P", asset: asset(), holderMint: "synthetic-mint-M", openingCustody: "verified-empty",
+    owners: ["synthetic-Alice"], excludedOwners: [], authorities: [{ label: "synthetic-authority-1", from: 0n, notice: 0n }],
+    recipient: { owner: "synthetic-Alice" }, thresholdCents: 500n, now: DAY,
+  }, new Set<Defect>(["handoff-first"]));
+  // The variant is not vacuous: it faults an exact payout whose leg was never handed off.
+  const leg = legV2("undispatched", "synthetic-Alice", 1n);
+  assert.equal(strict.apply(observeV2(earningV2("undispatched-earning", 1n))), "accepted");
+  assert.equal(strict.apply(observeV2(collectionV2("undispatched-backing", 1n))), "accepted");
+  assert.equal(strict.apply(reserveV2(leg)), "accepted");
+  assert.equal(strict.apply(observeV2(deliveryV2("undispatched-payout", leg))), "refused");
+  const seen = strict.witness();
+  assert.deepEqual([seen.held, seen.payments, seen.faults.map(f => [f.debit, f.credited])], [true, [], [[1n, 1n]]]);
+  const results = runContractKit({ ...fixtureControl, v2: model("handoff-first") });
+  assert.deepEqual(results.filter(row => v2Cases.includes(row.id)).map(row => [row.id, row.status, row.reason]),
+    v2Cases.map(id => [id, "pass", undefined]));
 });
 
 test("F5 contract kit v2: each seeded model defect fails its case", () => {
@@ -793,7 +849,32 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
     ["cost-from-backing", batch, "the expense moved a beneficiary liability"],
     ["handoff-paid", batch, "a handoff of paid leg 3"],
     ["handoff-released", batch, "a handoff of released leg 7"],
+    ["handoff-released", once, "a handoff of a leg released before its handoff"],
+    // A held scope releases (M-H), dispatches, budgets (M-I) and reserves nothing.
+    ["release-held", mismatch, "a closure of the disputed leg in the held scope"],
+    ["release-undisputed", mismatch, "a closure of another leg in the held scope"],
     ["handoff-held", mismatch, "a handoff in the held scope"],
+    ["budget-held", mismatch, "a budget in the held scope"],
+    ["reserve-held", mismatch, "a new reservation in the held scope"],
+    // It says so too: an accepted answer that changes nothing is no refusal.
+    ["held-accepts-closure", mismatch, "a closure of the disputed leg in the held scope"],
+    ["held-accepts-handoff", mismatch, "a handoff in the held scope"],
+    ["held-accepts-budget", mismatch, "a budget in the held scope"],
+    ["held-accepts-reserve", mismatch, "a new reservation in the held scope"],
+    // Only operating units back the bound (M-F). Only an exact cost (M-G) in the scope asset spends it.
+    ["unbacked-budget", batch, "a bound above its operating backing"],
+    ["budget-from-rights", batch, "a bound above its operating backing"],
+    ["cost-credit-unchecked", batch, "a cost that withholds its credit: changed with no fault"],
+    ["foreign-asset-cost", batch, "a cost in asset A: changed an economic witness"],
+    ["foreign-cost-netted", batch, "a cost in asset A: changed an economic witness"],
+    // An open scope records every stated debit it cannot explain (M-O).
+    ["quiet-unexplained-payout", once, "a payout that names an unreserved leg left its debit unrecorded"],
+    ["dropped-delivery-claim", once, "a payout without its claim left its debit unrecorded"],
+    ["dropped-delivery-owner", once, "a payout without its owner left its debit unrecorded"],
+    ["dropped-delivery-units", once, "a payout without its units left its debit unrecorded"],
+    ["quiet-unapproved-cost", batch, "a cost under an unapproved intent left its debit unrecorded"],
+    ["dropped-cost-claim", batch, "a cost without its intent left its debit unrecorded"],
+    ["dropped-cost-units", batch, "a cost without its units left its debit unrecorded"],
     // A paid or released leg stays closed out, and a payout after that is a recorded fault.
     ["pay-twice", once, "payments: an identity is missing or repeated"],
     ["quiet-repeat-payout", once, "a second payout of the paid leg left its debit unrecorded"],
@@ -857,11 +938,20 @@ test("F5 contract kit v2: each seeded model defect fails its case", () => {
       .flatMap(([kind, id, row, outcome]) => identityFields.map((field): readonly [Defect, string, string] =>
         [`missing-${kind}-${field}`, id, row + " without its " + field + ": " + outcome])),
   ];
-  for (const [defect, id, expected] of seeded) {
-    const row = runContractKit({ ...fixtureControl, v2: model(defect) }).find(result => result.id === id);
-    assert.equal(row?.status, "fail", defect + " was not caught: " + JSON.stringify(row));
-    assert.ok(row?.reason, defect + ": a failure needs its assertion message");
-    if (expected !== undefined) assert.ok(row.reason.startsWith(expected), defect + " failed on another check: " + row.reason);
+  // The three settlement cases send payouts. There the stricter model must fail on the very same checks,
+  // so that a missing handoff hides no other defect. These cases use sessions only: without the other two
+  // members, the slow lot and holder cases report vector-needed at once instead of running every time.
+  const sessionsOnly = ({ session, nativeSession }: LedgerContractImplementationV2) =>
+    ({ session, nativeSession }) as LedgerContractImplementationV2;
+  const runs = seeded.flatMap(([defect, id, expected]) => [once, batch, mismatch].includes(id)
+    ? [{ label: defect, v2: sessionsOnly(model(defect)), id, expected },
+      { label: defect + " with handoff-first", v2: sessionsOnly(model(defect, "handoff-first")), id, expected }]
+    : [{ label: defect, v2: model(defect), id, expected }]);
+  for (const { label, v2, id, expected } of runs) {
+    const row = runContractKit({ ...fixtureControl, v2 }).find(result => result.id === id);
+    assert.equal(row?.status, "fail", label + " was not caught: " + JSON.stringify(row));
+    assert.ok(row?.reason, label + ": a failure needs its assertion message");
+    if (expected !== undefined) assert.ok(row.reason.startsWith(expected), label + " failed on another check: " + row.reason);
   }
 });
 
@@ -883,7 +973,7 @@ test("F5 contract kit v2: a partial port stays vector-needed", () => {
 });
 
 test("F5 contract kit v2: without nativeSession only the mismatch half runs", () => {
-  const ported = (defect?: Defect): LedgerContractImplementationV2 => ({ ...model(defect), nativeSession: undefined });
+  const ported = (...seeded: readonly Defect[]): LedgerContractImplementationV2 => ({ ...model(...seeded), nativeSession: undefined });
   const results = runContractKit({ ...fixtureControl, v2: ported() });
   assert.deepEqual(results.filter(row => row.status === "pass").map(row => row.id), [...v1Passes, ...v2Cases.slice(0, 5)]);
   assert.deepEqual(results.filter(row => row.status === "fail" || row.status === "frontier-pending"), []);

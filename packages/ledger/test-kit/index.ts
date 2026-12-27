@@ -147,7 +147,8 @@ export interface ScopeV2 {
 /**
  * A claim step is authorized, consented and then finalized by one matched delivery.
  * A reserve step commits every leg or none; each leg consumes its own consent.
- * A handoff passes one reserved leg to dispatch, under its bound terms and at most once.
+ * A handoff passes one reserved leg to dispatch, under its bound terms and at most once. The kit hands
+ * a leg off before it sends any payout for that leg (§4.7), so a port may fault a payout with no handoff.
  * A budget step reserves the approved bound of one expense intent, at most once.
  */
 export type StepV2 =
@@ -470,6 +471,19 @@ function faultOnly(session: LedgerSessionV2, effect: EffectObservationV2, label:
   const left = was === "unknown" || debit === "unknown" ? "unknown" : was - debit;
   assert.deepEqual({ ...after, faults: before.faults }, { ...before, [pool]: left, held: true },
     label + ": changed beyond its debit");
+}
+
+/** Debit and credit of each recorded fault. An amount the evidence does not state is unknown. */
+type Movements = readonly (readonly [debit: bigint | "unknown", credited: bigint | "unknown"])[];
+
+/**
+ * As faultOnly, for qualified evidence that states its debit. §4.7: an open scope records a proved
+ * movement it cannot explain. It never drops one.
+ */
+function faultRecorded(session: LedgerSessionV2, effect: EffectObservationV2, recorded: Movements, label: string): void {
+  faultOnly(session, effect, label);
+  assert.deepEqual(witnessOf(session).faults.map(fault => [fault.debit, fault.credited]), recorded,
+    label + " left its debit unrecorded");
 }
 
 /** A repeat of an accepted step returns its original result and changes nothing. */
@@ -897,9 +911,7 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   accept(twice, handoffV2(first), "the handoff");
   accept(twice, observeV2(paid), "the matched final payout");
   unchanged(twice, observeV2(closureV2("worker-1-closed-after-pay", first)), "a closure of the paid leg");
-  faultOnly(twice, deliveryV2("worker-1-payout-again", first), "a second payout of the paid leg");
-  assert.deepEqual(witnessOf(twice).faults.map(fault => [fault.debit, fault.credited]), [[v.units, v.units]],
-    "a second payout of the paid leg left its debit unrecorded");
+  faultRecorded(twice, deliveryV2("worker-1-payout-again", first), [[v.units, v.units]], "a second payout of the paid leg");
 
   // With a spare funded unit, only the key and consent rules can refuse.
   const spare = funded(v.spare);
@@ -913,6 +925,8 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   }
   refuse(spare, reserveV2({ ...second, consent: "" }), "a leg with an empty consent");
   accept(spare, reserveV2(second), "a new key with its own consent");
+  // Both legs are handed off, so only the payout's physical identity can refuse the second one.
+  for (const leg of [first, second]) accept(spare, handoffV2(leg), "the handoff");
   accept(spare, observeV2(paid), "the first payout");
   // The same physical payout presented for the other reserved key is no second discharge.
   inert(spare, observeV2({ ...paid, claim: second.id }), "the payout relabeled to another key");
@@ -936,18 +950,23 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   assert.deepEqual([tuple(w), w.consents], [tupleOf(v.reserved), [first.consent, fresh.consent].sort()],
     "two consents consumed for one release");
   // A late payout of the released leg discharges nothing. Its actual debit becomes a held fault.
-  faultOnly(r, deliveryV2("worker-1-late-payout", first), "a late payout of the released leg");
-  assert.deepEqual(witnessOf(r).faults.map(fault => [fault.debit, fault.credited]), [[v.units, v.units]],
-    "a late payout of the released leg left its debit unrecorded");
+  faultRecorded(r, deliveryV2("worker-1-late-payout", first), [[v.units, v.units]], "a late payout of the released leg");
+  // A leg released before any handoff is not handed off later. Here no earlier handoff can refuse it.
+  const undispatched = funded(v.units);
+  accept(undispatched, reserveV2(first), "the reservation");
+  accept(undispatched, observeV2(closed), "a qualified closure before any handoff");
+  refuse(undispatched, handoffV2(first), "a handoff of a leg released before its handoff");
 
-  // Each row holds one missing or wrong field and runs in a fresh funded scope, leg reserved.
-  // Such evidence never discharges or releases. Only the actual debit may be recorded, as a held fault.
-  const missing: readonly (readonly [label: string, effect: EffectObservationV2,
-    recorded?: readonly (readonly [debit: bigint, credited: bigint])[]])[] = [
-    ["a payout without its claim", without(paid, "claim")],
-    ["a payout without its owner", without(paid, "owner")],
+  // Each row holds one missing or wrong field and runs in a fresh funded scope, leg reserved. A payout's
+  // leg is also handed off, so only that field can refuse it. Such evidence never discharges or releases.
+  // Only the actual debit may be recorded, as a held fault. A row that lists its movement is qualified
+  // evidence of a debit, so the open scope must record it (§4.7).
+  const missing: readonly (readonly [label: string, effect: EffectObservationV2, recorded?: Movements])[] = [
+    ["a payout that names an unreserved leg", { ...paid, claim: second.id }, [[v.units, v.units]]],
+    ["a payout without its claim", without(paid, "claim"), [[v.units, v.units]]],
+    ["a payout without its owner", without(paid, "owner"), [[v.units, v.units]]],
     ["a payout without its debit", without(paid, "debit")],
-    ["a payout without its units", without(paid, "units")],
+    ["a payout without its units", without(paid, "units"), [[v.units, "unknown"]]],
     ["a closure without its claim", without(closed, "claim")],
     ["a closure without its owner", without(closed, "owner")],
     ["a closure without its closed flag", without(closed, "closed")],
@@ -980,19 +999,17 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   for (const [label, effect, recorded] of missing) {
     const lacking = funded(v.units);
     accept(lacking, reserveV2(first), label + ": the reservation");
-    faultOnly(lacking, effect, label);
-    if (recorded !== undefined) {
-      assert.deepEqual(witnessOf(lacking).faults.map(fault => [fault.debit, fault.credited]), recorded,
-        label + " left its debit unrecorded");
-    }
+    if (effect.kind === "delivery") accept(lacking, handoffV2(first), label + ": the handoff");
+    if (recorded === undefined) faultOnly(lacking, effect, label);
+    else faultRecorded(lacking, effect, recorded, label);
   }
   // §5a.3(9): a payout discharges only by debiting and crediting exactly its leg's units. A balanced
   // payout above the leg discharges nothing. It records its actual debit as a held fault.
   const overpaid = funded(v.spare);
   accept(overpaid, reserveV2(first), "the reservation");
-  faultOnly(overpaid, deliveryV2("worker-1-overpaid", first, v.spare, v.spare), "a balanced payout above the leg");
-  assert.deepEqual(witnessOf(overpaid).faults.map(fault => [fault.debit, fault.credited]), [[v.spare, v.spare]],
-    "a balanced payout above the leg left its debit unrecorded");
+  accept(overpaid, handoffV2(first), "the handoff");
+  faultRecorded(overpaid, deliveryV2("worker-1-overpaid", first, v.spare, v.spare), [[v.spare, v.spare]],
+    "a balanced payout above the leg");
 
   // §5a.5: two workers in every interleaving. The first reservation wins. The other worker
   // gets neither a reservation nor a handoff.
@@ -1053,7 +1070,12 @@ function partialBatch(port: LedgerContractImplementationV2): void {
     legV2("batch-try-2", carol, v.over)), "a batch with one unreservable leg");
   // Two legs of one batch never share a one-use consent (§5a.3(9)).
   refuse(s, reserveV2(three, { ...five, consent: three.consent }, seven), "a batch whose legs share one consent");
-  accept(s, reserveV2(...legs), "reserve all three legs");
+  // Three separately dispatched obligations: one reservation, then one handoff per leg.
+  const dispatch = (session: LedgerSessionV2) => {
+    accept(session, reserveV2(...legs), "reserve all three legs");
+    for (const leg of legs) accept(session, handoffV2(leg), "a handoff of each leg");
+  };
+  dispatch(s);
   assert.deepEqual(tuple(witnessOf(s)), tupleOf(v.reserved), "reserved tuple (15, 15, 0, 0, 15)");
   // Leg 3 is matched and final, leg 5 only confirmed, leg 7 closed with no beneficiary effect.
   const outcomes: readonly (readonly [EffectObservationV2, boolean])[] = [
@@ -1072,13 +1094,14 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   assert.deepEqual(tuple(w), tupleOf(v.mixed), "after the three outcomes (15, 12, 3, 7, 5)");
   owners.forEach((owner, i) => assert.deepEqual(owned(w, owner).remaining, whole(v.outstanding[i]), owner + " outstanding"));
   assert.deepEqual(w.payments, [{ claim: three.id, owner: alice, units: v.legs[0] }], "exactly one matched receipt");
-  assert.deepEqual([w.consents, w.handoffs], [legs.map(leg => leg.consent).sort(), []], "no new attempt or handoff");
+  assert.deepEqual([w.consents, w.handoffs], [legs.map(leg => leg.consent).sort(), legs.map(leg => leg.id).sort()],
+    "no new attempt or handoff");
   const mixed = w;
   const sequences = permutations(outcomes);
   assert.equal(sequences.length, v.orderings, "outcome orderings");
   for (const sequence of sequences) {
     const fresh = opened();
-    accept(fresh, reserveV2(...legs), "reserve all three legs");
+    dispatch(fresh);
     assert.deepEqual(resolveLegs(fresh, sequence), mixed, "another outcome order changed the state");
   }
   // Repeats change nothing, and nothing retries. Leg 5 stays reserved, blocking a second claim.
@@ -1135,6 +1158,17 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   unchanged(b, inB(costV2("batch-cost", intent, x.cost)), "the same cost again");
   unchanged(b, budgetV2(intent), "a new attempt reserving the bound again");
   refuse(b, budgetV2("synthetic-intent-other"), "an unapproved expense intent");
+  // Only operating units back the bound (§4.3). With one unit too few the bound is refused, even though
+  // beneficiary backing would cover the gap. One more operating unit makes it fit exactly.
+  const short = port.session(costScope);
+  accept(short, inB(earningV2("batch-right", x.right)), "a right of 2 B");
+  accept(short, inB(collectionV2("batch-operating-short", x.right + x.bound - 1n, "0", x.right, x.bound - 1n)),
+    "4 B: 2 backing, 2 operating");
+  refuse(short, budgetV2(intent), "a bound above its operating backing");
+  accept(short, inB(collectionV2("batch-operating-rest", 1n, "0", 0n, 1n)), "1 B more for operations");
+  accept(short, budgetV2(intent), "a bound equal to its operating backing");
+  w = witnessOf(short);
+  assert.deepEqual([w.backing, w.operating, w.budget], [x.right, x.bound, x.bound], "the whole operating backing is reserved");
   // The bound has only 1 B left. A further cost of 2 is unexplained and holds, while a cost of exactly 1 fits.
   const over = budgeted();
   accept(over, inB(costV2("batch-cost", intent, x.cost)), "a failed attempt costing 2 B");
@@ -1150,18 +1184,28 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   accept(exactly, inB(costV2("batch-cost-retry", intent, x.retry)), "a retry costing exactly 1 B");
   w = witnessOf(exactly);
   assert.deepEqual([w.operating, w.budget], [x.physical - x.retry, 0n], "the bound is used up");
-  // One missing field each, in a fresh budgeted scope: no spend and no funding, at most a held fault.
+  // One missing or wrong field each, in a fresh budgeted scope: no spend and no funding, at most a held fault.
+  // A row that lists its movement is qualified evidence of a debit, so the open scope must record it (§4.7).
   // Both effects are built in B, so a removed asset stays removed.
   const cost: EffectObservationV2 = { ...costV2("batch-cost", intent, x.cost), asset: asset("B") };
   const more: EffectObservationV2 = { ...collectionV2("batch-more", x.right), asset: asset("B") };
-  const lacking: readonly (readonly [string, EffectObservationV2])[] = [
-    ["a cost without its intent", without(cost, "claim")],
+  const lacking: readonly (readonly [label: string, effect: EffectObservationV2, recorded?: Movements])[] = [
+    ["a cost under an unapproved intent", { ...cost, claim: "synthetic-intent-other" }, [[x.cost, x.cost]]],
+    ["a cost without its intent", without(cost, "claim"), [[x.cost, x.cost]]],
     ["a cost without its debit", without(cost, "debit")],
-    ["a cost without its units", without(cost, "units")],
+    ["a cost without its units", without(cost, "units"), [[x.cost, "unknown"]]],
+    // §4.7: the approved bound pays a cost only when its credit explains its whole debit.
+    ["a cost that withholds its credit", { ...cost, units: x.cost - 1n }, [[x.cost, x.cost - 1n]]],
     ["a collection without its operating units", without(more, "operating")],
     ...identity.map((field): readonly [string, EffectObservationV2] => ["a cost without its " + field, without(cost, field)]),
   ];
-  for (const [label, effect] of lacking) faultOnly(budgeted(), effect, label);
+  for (const [label, effect, recorded] of lacking) {
+    if (recorded === undefined) faultOnly(budgeted(), effect, label);
+    else faultRecorded(budgeted(), effect, recorded, label);
+  }
+  // §5 no. 1, §5a.3(10): units of A never net against B. A cost in A spends none of the B bound, and it
+  // takes nothing from B custody either, not even as a fault. A has the same decimals as B.
+  inert(budgeted(), observeV2({ ...cost, asset: asset() }), "a cost in asset A");
 }
 
 /**
@@ -1181,6 +1225,7 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
   };
   const s = opened();
   accept(s, reserveV2(leg), "reserve 3");
+  accept(s, handoffV2(leg), "hand off 3");
   // A delivery in A-prime discharges nothing, though it has the same decimals as A.
   inert(s, observeV2({ ...deliveryV2("mismatch-other-asset", leg), asset: asset("A-prime") }), "a delivery in A'");
   const before = witnessOf(s);
@@ -1199,30 +1244,54 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
   assert.deepEqual({ ...w, backing: before.backing, faults: before.faults, held: before.held }, before,
     "the mismatch changed another witness");
   // No receipt and no automatic repeat, even for a delivery that would have matched. Its actual
-  // debit may still be recorded as a fault (§4.7). Nothing is dispatched from the held scope.
+  // debit may still be recorded as a fault (§4.7).
   unchanged(s, observeV2(wrong), "the same evidence again");
   faultOnly(s, deliveryV2("mismatch-repeat", leg), "a matching delivery for the held leg");
-  unchanged(s, reserveV2(legV2("mismatch-new", alice, v.reserve)), "a new reservation in the held scope");
-  refuse(s, handoffV2(leg), "a handoff in the held scope");
   // §5a.2 settlement-mismatch with a withheld amount. The delivery credits less than its debit, so it
-  // discharges nothing. Its actual debit is recorded as a held fault.
-  const withholding = opened();
-  accept(withholding, reserveV2(leg), "reserve 3");
-  faultOnly(withholding, deliveryV2("mismatch-withheld", leg, v.withheld, v.reserve), "a delivery that withholds one unit");
-  assert.deepEqual(witnessOf(withholding).faults.map(fault => [fault.debit, fault.credited]), [[v.reserve, v.withheld]],
-    "a delivery that withholds one unit left its debit unrecorded");
+  // discharges nothing. Its actual debit is recorded as a held fault. Beside the handed-off leg of 3,
+  // this scope reserves a waiting leg of 1 and holds 1 operating unit for an approved expense.
+  const intent = "synthetic-intent-held";
+  const waiting = legV2("mismatch-waiting", alice, v.prior);
+  const staged = () => {
+    const fresh = port.session({ ...scope, expenses: { intent, maximum: 1n } });
+    accept(fresh, observeV2(earningV2("mismatch-earning", v.earned)), "E = R = 8");
+    accept(fresh, observeV2(collectionV2("mismatch-backing", v.earned + 1n, "0", v.earned, 1n)), "backing 8, operating 1");
+    accept(fresh, reserveV2(leg), "reserve 3");
+    accept(fresh, handoffV2(leg), "hand off 3");
+    accept(fresh, reserveV2(waiting), "reserve the waiting leg");
+    return fresh;
+  };
+  const withholding = staged();
+  faultRecorded(withholding, deliveryV2("mismatch-withheld", leg, v.withheld, v.reserve), [[v.reserve, v.withheld]],
+    "a delivery that withholds one unit");
+  // §4.7: nothing new commits while the scope is held. An open copy accepts each step, and after the debit
+  // of 3 the held scope still has free rights, 1 free unit of backing and its operating unit. So only the
+  // hold can refuse.
+  const steps: readonly (readonly [string, StepV2])[] = [
+    ["a closure of the disputed leg", observeV2(closureV2("mismatch-closed", leg))],
+    ["a closure of another leg", observeV2(closureV2("mismatch-waiting-closed", waiting))],
+    ["a handoff", handoffV2(waiting)],
+    ["a budget", budgetV2(intent)],
+    ["a new reservation", reserveV2(legV2("mismatch-new", alice, v.prior))],
+  ];
+  for (const [label, step] of steps) {
+    accept(staged(), step, label + " in the open scope");
+    refuse(withholding, step, label + " in the held scope");
+  }
   // A balanced delivery below the leg pays only part of it. It discharges nothing and records its actual debit.
   const short = opened();
   accept(short, reserveV2(leg), "reserve 3");
-  faultOnly(short, deliveryV2("mismatch-short", leg, v.withheld, v.withheld), "a balanced delivery below the leg");
-  assert.deepEqual(witnessOf(short).faults.map(fault => [fault.debit, fault.credited]), [[v.withheld, v.withheld]],
-    "a balanced delivery below the leg left its debit unrecorded");
+  accept(short, handoffV2(leg), "hand off 3");
+  faultRecorded(short, deliveryV2("mismatch-short", leg, v.withheld, v.withheld), [[v.withheld, v.withheld]],
+    "a balanced delivery below the leg");
   // A mismatch never deletes a receipt finalized for another leg.
   const p = opened();
   const earlier = legV2("mismatch-earlier", alice, v.prior);
   accept(p, reserveV2(earlier), "reserve the earlier leg");
+  accept(p, handoffV2(earlier), "hand off the earlier leg");
   accept(p, observeV2(deliveryV2("mismatch-earlier-payout", earlier)), "the earlier leg is paid");
   accept(p, reserveV2(leg), "reserve 3");
+  accept(p, handoffV2(leg), "hand off 3");
   p.apply(observeV2(wrong));
   const kept = witnessOf(p);
   assert.deepEqual([kept.payments, kept.backing, kept.held],
@@ -1251,6 +1320,7 @@ function mismatchAndTopUp(port: LedgerContractImplementationV2): string | void {
   x = witnessOf(n);
   assert.deepEqual([owned(x, alice).earned, x.backing], [whole(t.owed), t.funding], "the funding is not an earning");
   accept(n, reserveV2(topUp), "reserve the top-up");
+  accept(n, handoffV2(topUp), "hand off the top-up");
   accept(n, observeV2(deliveryV2("top-up-payout", topUp)), "the verified top-up of 5");
   x = witnessOf(n);
   topped = owned(x, alice);
