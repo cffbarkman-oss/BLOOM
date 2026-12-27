@@ -1277,3 +1277,82 @@ test("B5: cancelled poll newestSlot does not contaminate subsequent lagging poll
     assert.ok(delivered.has("l" + slot), "slot " + slot + " must be recovered after lagging poll");
   }
 });
+
+test("B5: delayed initial recovery does not commit cancelled poll newestSlot into listedTo", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  let delayFirstRecovery = true;
+  let cancelOnTx11: AbortController | undefined;
+  const makeRow = (slot: number) => ({ signature: "d" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      if (slot === 11 && cancelOnTx11 !== undefined) {
+        const ac = cancelOnTx11;
+        cancelOnTx11 = undefined;
+        ac.abort(new Error("mid-poll cancel"));
+      }
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const snapshotNewest = newest;
+      if (delayFirstRecovery) {
+        delayFirstRecovery = false;
+        await new Promise((r) => setTimeout(r, 5_000));
+      }
+      const rows = Array.from({ length: Math.min(limit, snapshotNewest) }, (_, i) => makeRow(snapshotNewest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  const delivered = new Set<string>();
+  const add = (batch: readonly { signature: string }[] | undefined) => {
+    for (const tx of batch ?? []) delivered.add(tx.signature);
+  };
+  // 1. Warm with 10 empty polls so listedTo stays undefined
+  for (let i = 0; i < 10; i += 1) {
+    add((await observe(clock, fetcher)).outcome.delivered);
+  }
+  // 2. Trigger spare through slot 10 (recovery delayed 5s)
+  stallOnce = true;
+  newest = 10;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  // 3. Cancel next poll through slot 20 during tx 11 while delayed recovery is in flight
+  newest = 20;
+  cancelOnTx11 = new AbortController();
+  await assert.rejects(() => fetcher.fetchBatch(cancelOnTx11!.signal));
+  // 4. Advance virtual clock so delayed recovery settles after newestSlot=20
+  await clock.pass(6_000);
+  await clock.turn();
+  // 5. Successful lagging poll through slot 12
+  newest = 12;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  // 6. Next spare through slot 30 must still recover slots 13..19
+  stallOnce = true;
+  newest = 30;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  for (let i = 0; i < 20; i += 1) {
+    add((await observe(clock, fetcher)).outcome.delivered);
+  }
+  for (let slot = 1; slot <= 30; slot += 1) {
+    assert.ok(delivered.has("d" + slot), "slot " + slot + " must be recovered after delayed initial recovery");
+  }
+});

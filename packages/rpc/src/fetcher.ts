@@ -706,7 +706,6 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
           older.set(row.signature, row);
         }
       }
-      if (listedTo === undefined && newestSlot > 0) listedTo = newestSlot;
       const reachedStart = from === undefined ? rows.length < LOOK_BACK : (oldestFirst.length > 0 && oldestFirst[0]!.slot <= from);
       if (!oversizedRecovery && oldestFirst.length > 0 && reachedStart && oldestFirst.at(-1)!.slot >= newest && older.size < LOOK_BACK) {
         if (recNewest !== undefined) {
