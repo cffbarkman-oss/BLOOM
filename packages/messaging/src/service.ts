@@ -488,24 +488,31 @@ export class MessagingService {
     let s: State;
     this.sweeping = true;
     try {
-      initial = this.repository.all();
-      try { s = replay(initial); }
-      catch { throw new Error("Invalid messaging journal"); }
+      try {
+        initial = this.repository.all();
+        s = replay(initial);
+      } catch (error) {
+        if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
+        throw new Error("Invalid messaging journal");
+      }
     } finally { this.sweeping = false; }
     const at = this.reading();
     this.requireCertain();
     if (this.sweeping) throw new Error("Messaging expiry already in progress");
     this.sweeping = true;
     try {
-      const latest = this.repository.all();
-      if (latest.length !== initial.length || latest.some((r, i) => r !== initial[i])) {
-        try {
-          if (latest.length > initial.length && initial.every((r, i) => latest[i] === r)) {
+      try {
+        const latest = this.repository.all();
+        if (latest.length !== initial.length || latest.some((r, i) => r.id !== initial[i]!.id)) {
+          if (latest.length > initial.length && initial.every((r, i) => latest[i]!.id === r.id)) {
             replay(latest.slice(initial.length), s);
           } else {
             s = replay(latest);
           }
-        } catch { throw new Error("Invalid messaging journal"); }
+        }
+      } catch (error) {
+        if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
+        throw new Error("Invalid messaging journal");
       }
       if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
       this.lastClock = at;

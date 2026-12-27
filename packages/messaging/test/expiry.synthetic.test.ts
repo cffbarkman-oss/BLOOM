@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { paginate } from "@bark/api";
-import { InMemoryCommunityRepository, SocialBackend, type CommunityIdentity, type CommunityRepository } from "@bark/community";
+import { InMemoryCommunityRepository, SocialBackend, SocialInputError, type CommunityIdentity, type CommunityRepository } from "@bark/community";
 import { MessagingBackend, type MessagingBackendOptions } from "../src/backend.js";
-import type { MessageModerationRecord } from "../src/moderation.js";
-import { messagingPageScope } from "../src/service.js";
+import { MessageModerationDenied, type MessageModerationRecord } from "../src/moderation.js";
+import { MessagingConflict, MessagingDenied, MessagingInputError, MessagingRateLimited, MessagingService, messagingPageScope } from "../src/service.js";
 import type { Message, MessageEvent, MessageScope, MessagingPageOptions, MessagingRecord } from "../src/types.js";
 
 const START = 1_700_000_000;
@@ -121,7 +121,12 @@ test("random rooms, DMs, blocks, hides and expiries read exactly like the journa
           moderation.reverse(user(w.names[0]), "synthetic-unhide-" + step, hide, "synthetic");
           w.hides.delete(hide);
         }
-      } catch (error) { assert.notEqual((error as Error).name, "AssertionError"); /* refused steps change nothing */ }
+      } catch (error) {
+        if (!(error instanceof MessagingDenied || error instanceof MessagingInputError ||
+              error instanceof MessagingConflict || error instanceof MessagingRateLimited ||
+              error instanceof MessageModerationDenied || error instanceof SocialInputError)) throw error;
+        /* refused steps change nothing */
+      }
       const viewer = pick(), scope = random(5) ? scopes[random(2)] : dm, list = random(2) ? "messages" as const : "events" as const;
       if (scope === dm && (![w.names[1], w.names[2]].includes(viewer) ||
           isBlocked(w, w.names[1], w.names[2]))) continue;
@@ -306,4 +311,50 @@ test("same-instance reentry during repository.all() and repository.append() is r
     assert.equal(items.find(x => x.id === m1.id)?.state, "expired");
     assert.equal(items.find(x => x.id === m2.id)?.state, "active");
   }
+});
+
+test("detached repository snapshots do not force a second replay after clock sampling and enforce expiry and eligibility deadlines", () => {
+  const repo = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+  let at = START;
+  const eligibilityAt: number[] = [];
+  const service = new MessagingService(repo, () => at, {
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    relationship: () => "friends",
+    eligibility: (_room, identity, now) => {
+      eligibilityAt.push(now);
+      if (identity.principalId === "synthetic-alice") return { eligible: true, reason: "eligible" };
+      return now < START + 100
+        ? { eligible: true, reason: "eligible" }
+        : { eligible: false, reason: "not-subscribed" };
+    },
+  });
+  const alice = user("synthetic-alice"), bob = user("synthetic-bob");
+  const roomId = service.createRoom(alice, { kind: "group", title: "Synthetic gated" }, "synthetic-gated").id;
+  service.setMembership(alice, roomId, bob.principalId, true);
+  service.setMembership(bob, roomId, bob.principalId, true);
+  const scope: MessageScope = { kind: "room", id: roomId };
+  const m = service.send(bob, scope, "Synthetic gated secret");
+  for (let i = 0; i < 40; i++) service.send(bob, scope, "Synthetic filler " + i);
+  at = m.expiresAt - 1;
+  const baseAll = repo.all.bind(repo);
+  let calls = 0;
+  repo.all = () => {
+    calls++;
+    const snap = baseAll();
+    if (calls === 1) at = m.expiresAt;
+    return snap;
+  };
+  assert.throws(() => service.messages(bob, scope), MessagingDenied);
+  assert.equal(eligibilityAt.at(-1), m.expiresAt);
+  at = m.expiresAt;
+  const ownerListed = service.messages(alice, scope).items;
+  const expired = ownerListed.find(item => item.id === m.id);
+  assert.equal(expired?.state, "expired");
+  assert.equal(expired?.content, undefined);
+});
+
+test("repository read errors during sweep are normalized to Invalid messaging journal", () => {
+  const w = world(2), { service } = w.backend;
+  w.domain.all = () => { throw new MessagingInputError(); };
+  assert.throws(() => service.expire(), /Invalid messaging journal/);
 });
