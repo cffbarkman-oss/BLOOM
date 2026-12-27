@@ -37,13 +37,19 @@ function noteSlot(slot) {
   if (Number.isSafeInteger(slot)) { firstSlot = Math.min(firstSlot ?? slot, slot); lastSlot = Math.max(lastSlot ?? slot, slot); }
 }
 
+let nextRequestId = 1;
 async function post(method, params, signal, { strict = false } = {}) {
-  const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal });
+  const requestId = nextRequestId++;
+  const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: requestId, method, params }), signal });
   if (strict && !response.ok) throw new Error("HTTP " + response.status);
   const body = await response.json();
-  if (body === null || typeof body !== "object") throw new Error("invalid JSON-RPC response");
+  if (strict) {
+    if (body === null || typeof body !== "object") throw new Error("invalid JSON-RPC response");
+    if (body.error !== undefined) throw new Error(body.error.message);
+    if (body.jsonrpc !== "2.0" || body.id !== requestId) throw new Error("invalid JSON-RPC envelope");
+    return body.result;
+  }
   if (body.error !== undefined) throw new Error(body.error.message);
-  if (strict && (body.jsonrpc !== "2.0" || body.id !== 1)) throw new Error("invalid JSON-RPC envelope");
   return body.result;
 }
 
@@ -75,18 +81,32 @@ async function readBatch(mints) {
   }
 }
 
-const CANONICAL_BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+const SPL_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+// Cap base64 payload size accepted on the batch fast path (16 KiB covers any mint + extensions without risking OOM/stack overflow).
+const MAX_BATCH_BASE64_LEN = 16_384;
 
-/** The mint bytes of one batch entry, or null when the mint needs its own read (absent, malformed or short). */
+/** The mint bytes of one batch entry, or null when the mint needs its own read (absent, malformed or contradictory). */
 function batchedMint(account) {
-  const data = account?.data;
-  if (!Array.isArray(data) || typeof data[0] !== "string" || data[1] !== "base64") return null;
-  const payload = data[0];
-  if (payload.length === 0 || !CANONICAL_BASE64.test(payload)) return null;
-  const bytes = Buffer.from(payload, "base64");
-  if (bytes.toString("base64") !== payload) return null;
-  if (account.space !== undefined && (!Number.isSafeInteger(account.space) || account.space !== bytes.length)) return null;
-  return bytes.length >= 82 ? bytes : null;
+  try {
+    if (account === null || typeof account !== "object") return null;
+    if (account.executable !== false) return null;
+    if (account.owner !== SPL_TOKEN_PROGRAM && account.owner !== TOKEN_2022_PROGRAM) return null;
+    const data = account.data;
+    if (!Array.isArray(data) || data.length !== 2 || typeof data[0] !== "string" || data[1] !== "base64") return null;
+    const payload = data[0];
+    if (payload.length === 0 || payload.length > MAX_BATCH_BASE64_LEN || payload.length % 4 !== 0) return null;
+    const bytes = Buffer.from(payload, "base64");
+    if (bytes.toString("base64") !== payload) return null;
+    if (account.space !== undefined && (!Number.isSafeInteger(account.space) || account.space !== bytes.length)) return null;
+    if (account.owner === SPL_TOKEN_PROGRAM ? bytes.length !== 82 : bytes.length < 82) return null;
+    const mintOpt = bytes.readUInt32LE(0);
+    const freezeOpt = bytes.readUInt32LE(46);
+    if ((mintOpt !== 0 && mintOpt !== 1) || (freezeOpt !== 0 && freezeOpt !== 1)) return null;
+    return bytes;
+  } catch {
+    return null;
+  }
 }
 
 const rows = readFileSync(file, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => JSON.parse(line));
@@ -109,7 +129,15 @@ for (const [index, row] of picked.entries()) {
     if (batching && mints.length > 1) { batch = await readBatch(mints); await pause(); }
   }
   const batched = batch === null ? null : batchedMint(batch.accounts[index % BATCH]);
-  if (batched !== null) { noteSlot(batch.slot); score(row, batched); continue; }
+  if (batched !== null) {
+    try {
+      noteSlot(batch.slot);
+      score(row, batched);
+    } catch (error) {
+      skipped.push([row.mint, error instanceof Error ? error.message.slice(0, 60) : String(error)]);
+    }
+    continue;
+  }
   try {
     const account = await rpc("getAccountInfo", [row.mint, { encoding: "base64", commitment: COMMITMENT }]);
     if (account === null) { skipped.push([row.mint, "no mint account"]); continue; }

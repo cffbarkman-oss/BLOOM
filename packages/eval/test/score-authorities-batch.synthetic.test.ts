@@ -62,6 +62,11 @@ globalThis.fetch = async (url, options) => {
     case "httpErrorWithResult": return Response.json({ jsonrpc: "2.0", id, result: { context: { slot }, value } }, { status: 500 });
     case "corruptedBase64": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, data: [v.data[0].slice(0, 1) + "!" + v.data[0].slice(2), "base64"] } : v) } });
     case "spaceMismatch": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, space: 999 } : v) } });
+    case "executableAccount": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, executable: true } : v) } });
+    case "wrongOwner": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, owner: "11111111111111111111111111111111" } : v) } });
+    case "threeElementTuple": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, data: [v.data[0], "base64", "extra"] } : v) } });
+    case "hugeBase64": return answer({ result: { context: { slot }, value: value.map((v) => v?.data ? { ...v, data: ["A".repeat(4 * 1024 * 1024), "base64"] } : v) } });
+    case "replayedFirstBatch": if (batches > 1) return Response.json({ jsonrpc: "2.0", id: 1, result: { context: { slot }, value } }); return answer({ result: { context: { slot }, value } });
     case "firstFails": if (batches === 1) return answer({ error: { code: -32602, message: "Invalid param" } });
     case "ok": return answer({ result: { context: { slot }, value } });
     case "allNull": return answer({ result: { context: { slot }, value: value.map(() => null) } });
@@ -85,11 +90,19 @@ function seeded(seed: number): () => number {
   };
 }
 
+const SPL_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+
 function account(mintAuthority: boolean, freezeAuthority: boolean, size: number): unknown {
   const data = Buffer.alloc(size);
   if (mintAuthority && size >= 4) data.writeUInt32LE(1, 0);
   if (freezeAuthority && size >= 50) data.writeUInt32LE(1, 46);
-  return { data: [data.toString("base64"), "base64"], owner: "synthetic" };
+  return {
+    data: [data.toString("base64"), "base64"],
+    executable: false,
+    owner: size === 82 ? SPL_TOKEN_PROGRAM : TOKEN_2022_PROGRAM,
+    space: size,
+  };
 }
 
 function makeWorld(seed: number, count: number, batch: string, oddShare = 0.15): World {
@@ -200,7 +213,7 @@ test("batched reads print what one read per mint prints, and re-read every uncle
 });
 
 test("a failed or odd batch answer leaves every mint to its own read", () => {
-  const modes = ["rateLimited", "htmlError", "dropped", "halfBody", "nullResult", "short", "long", "noSlot", "notAList", "arrayLike", "negativeSlot", "wrongRpcId", "httpErrorWithResult", "corruptedBase64", "spaceMismatch", "allNull", "wrongEncoding", "otherEncoding"];
+  const modes = ["rateLimited", "htmlError", "dropped", "halfBody", "nullResult", "short", "long", "noSlot", "notAList", "arrayLike", "negativeSlot", "wrongRpcId", "httpErrorWithResult", "corruptedBase64", "spaceMismatch", "executableAccount", "wrongOwner", "threeElementTuple", "hugeBase64", "allNull", "wrongEncoding", "otherEncoding"];
   for (const [index, mode] of modes.entries()) {
     const world = makeWorld(100 + index, 120, mode);
     const { picked, batches, singles, slots } = check(world);
@@ -244,4 +257,18 @@ test("--limit still reads only the first labels, and one mint needs one request"
   const one = check(makeWorld(501, 5, "ok"), 1);
   assert.equal(one.batches.length, 0);
   assert.equal(one.singles.length, 1);
+});
+
+test("a replayed previous batch response (stale JSON-RPC id) falls back to individual reads", () => {
+  const world = makeWorld(601, 150, "replayedFirstBatch", 0);
+  const { picked, batches, singles } = check(world);
+  assert.equal(batches.length, 2);
+  assert.deepEqual(singles, picked.slice(100).map((row) => row.mint));
+});
+
+test("a malformed verifier in the batch fast path skips only that row instead of terminating", () => {
+  const world = makeWorld(602, 5, "ok", 0);
+  (world.rows[0] as unknown as { verifier: unknown }).verifier = { toString: "non-callable" };
+  const result = run(world);
+  assert.match(result.text, /scored 4 of 5; skipped 1/);
 });
