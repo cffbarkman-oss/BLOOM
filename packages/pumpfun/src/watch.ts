@@ -30,22 +30,81 @@ import { toCreate, type PumpCreate } from "./parse.js";
 const EVENT_PROGRAM = PUMP_PROGRAM_ID.toBase58();
 
 export interface LaunchWatcherOptions {
-  url?: string;
+  /**
+   * Websocket endpoint, required: there is no default cluster (CLAUDE-decoders-013). The host picks
+   * devnet or localnet, or mainnet only behind its own BARK_MAINNET_READ=1 opt-in (public read-only data).
+   */
+  url: string;
   socketFactory?: (url: string) => WebSocketLike;
   onLaunch: (launch: PumpCreate) => void;
+  /** Stream errors, and once per silence: no log for 15 s or more, so logs may be missing. */
   onError?: (error: Error) => void;
   onReconnect?: (attempt: number) => void;
   /** Also watch the router program. Default false. */
   includeRouter?: boolean;
 }
 
+/** Silence before a notice. It doubles whenever a log follows a notice, up to the longest. */
+const SILENT_MS = 15_000, LONGEST_SILENT_MS = 240_000;
+
+/**
+ * Says once per silence that a program's logs stopped. A websocket can go silent
+ * without closing, and from this side that looks the same as a quiet program,
+ * so the notice names both. "Down" also covers a refused connection or a
+ * rejected subscription, whose own error came first. It only watches: it never touches the connection.
+ */
+class SilenceNotice {
+  private limitMs = SILENT_MS;
+  private noticed = false;
+  /** A # field: a Timeout is circular, and JSON.stringify(watcher) must keep working. */
+  #timer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(private readonly program: string, private readonly onError?: (error: Error) => void) {}
+
+  start(): void {
+    this.limitMs = SILENT_MS;
+    this.wait();
+  }
+
+  stop(): void {
+    if (this.#timer !== null) clearTimeout(this.#timer);
+    this.#timer = null;
+  }
+
+  /** A log arrived. */
+  heard(): void {
+    if (this.noticed) this.limitMs = Math.min(this.limitMs * 2, LONGEST_SILENT_MS);
+    this.wait();
+  }
+
+  private wait(): void {
+    this.stop();
+    this.noticed = false;
+    this.#timer = setTimeout(() => {
+      this.noticed = true;
+      try {
+        this.onError?.(new Error("no logs of program " + this.program + " for " + this.limitMs / 1000 +
+          " s: the program may be quiet or the feed may be down; logs may be missing"));
+      } catch {
+        // The error callback itself failed; there is nowhere left to report it.
+      }
+    }, this.limitMs);
+    this.#timer.unref?.();   // the socket keeps the process alive, not this notice
+  }
+}
+
 export class PumpLaunchWatcher {
   private readonly subscribers: LogsSubscriber[] = [];
+  private readonly notices: SilenceNotice[] = [];
   private readonly onLaunch: (launch: PumpCreate) => void;
   private readonly onError?: (error: Error) => void;
   private readonly seen = new Set<string>();
 
   constructor(options: LaunchWatcherOptions) {
+    // No silent mainnet default: a watcher without an endpoint is refused before any socket exists.
+    if (typeof options.url !== "string" || options.url.length === 0) {
+      throw new Error("PumpLaunchWatcher needs an explicit websocket endpoint (url); there is no default");
+    }
     this.onError = options.onError;
     this.onLaunch = options.onLaunch;
 
@@ -55,19 +114,23 @@ export class PumpLaunchWatcher {
     }
 
     for (const program of programs) {
+      const notice = new SilenceNotice(program, options.onError);
+      this.notices.push(notice);
       this.subscribers.push(
         new LogsSubscriber([program], {
-          url: options.url ?? "wss://api.mainnet-beta.solana.com",
+          url: options.url,
           ...(options.socketFactory === undefined ? {} : { socketFactory: options.socketFactory }),
           ...(options.onError === undefined ? {} : { onError: options.onError }),
           ...(options.onReconnect === undefined ? {} : { onReconnect: options.onReconnect }),
-          onLogs: (notification) =>
+          onLogs: (notification) => {
+            notice.heard();
             this.handle(
               notification.signature,
               notification.logs,
               notification.err,
               notification.slot,
-            ),
+            );
+          },
         }),
       );
     }
@@ -77,11 +140,17 @@ export class PumpLaunchWatcher {
     for (const subscriber of this.subscribers) {
       subscriber.connect();
     }
+    for (const notice of this.notices) {
+      notice.start();
+    }
   }
 
   close(): void {
     for (const subscriber of this.subscribers) {
       subscriber.close();
+    }
+    for (const notice of this.notices) {
+      notice.stop();
     }
   }
 

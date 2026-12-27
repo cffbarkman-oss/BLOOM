@@ -203,21 +203,100 @@ function methodTerms(terms: RpcProviderTerms, method: string): RpcMethodTerms | 
   return Object.hasOwn(terms.methods, method) ? terms.methods[method] : undefined;
 }
 
-function checkWorkload(workload: RpcWorkload): void {
-  if (workload.lines.length === 0) throw new Error("workload has no lines");
-  workload.lines.forEach((line, at) => {
-    if (typeof line.method !== "string" || line.method.length === 0) throw new Error("workload method name is empty");
-    if (workload.lines.slice(at + 1).some((other) => other.method === line.method)) {
-      throw new Error("workload lists method " + line.method + " twice");
-    }
-    if (!Number.isSafeInteger(line.callsPerMonth) || line.callsPerMonth < 0) {
-      throw new Error("calls per month for " + line.method + " must be a non-negative safe integer");
+/** An object literal, parsed JSON or an Object.create(null) record; never an array, class instance or boxed primitive. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false;
+  const proto: unknown = Object.getPrototypeOf(value);
+  return proto === null || proto === Object.prototype;
+}
+
+function describeType(value: unknown): string {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "an array";
+  return typeof value === "object" ? "a non-plain object" : typeof value;
+}
+
+/** Any Unicode control character: ASCII C0 (U+0000 to U+001F), DEL (U+007F) and C1 (U+0080 to U+009F). */
+const CONTROL_CHARACTER = /\p{Cc}/u;
+
+/**
+ * A name that the report echoes and that the terms are looked up by. It is refused, never trimmed or cleaned:
+ * " getSlot" would otherwise price as an unknown method, and a control character could forge a log line.
+ */
+function requireName(value: unknown, what: string): string {
+  if (typeof value !== "string") throw new TypeError(what + " must be a string, got " + describeType(value));
+  if (value.trim().length === 0) throw new RangeError(what + " is empty or only whitespace");
+  if (value.trim() !== value) throw new RangeError(what + " has leading or trailing whitespace");
+  if (CONTROL_CHARACTER.test(value)) throw new RangeError(what + " contains a control character");
+  return value;
+}
+
+function requireLimit(value: unknown, what: string): number {
+  if (typeof value !== "number") throw new TypeError(what + " must be a number, got " + describeType(value));
+  if (!Number.isFinite(value) || value < 0) throw new RangeError(what + " must be finite and non-negative, got " + value);
+  return value;
+}
+
+/** The selected plan's limits, read once and checked: headroom and share never see NaN or Infinity. */
+interface CheckedPlan {
+  monthlyCredits: number;
+  requestsPerSecond: readonly (readonly [id: string, limit: number])[];
+}
+
+function checkTerms(terms: unknown): asserts terms is RpcProviderTerms {
+  if (!isPlainObject(terms)) throw new TypeError("RPC provider terms must be a plain object, got " + describeType(terms));
+  const provider = requireName(terms.provider, "RPC provider name");
+  if (!isPlainObject(terms.plans)) throw new TypeError(provider + " plans must be a plain object, got " + describeType(terms.plans));
+  if (!isPlainObject(terms.methods)) throw new TypeError(provider + " methods must be a plain object, got " + describeType(terms.methods));
+}
+
+function checkPlan(terms: RpcProviderTerms, plan: unknown): CheckedPlan {
+  // A number or an object with toString would otherwise be coerced to a key by Object.hasOwn.
+  const name = requireName(plan, terms.provider + " plan name");
+  const planTerms: unknown = Object.hasOwn(terms.plans, name) ? terms.plans[name] : undefined;
+  if (planTerms === undefined) throw new Error("unknown " + terms.provider + " plan: " + name);
+  const what = terms.provider + " plan " + name;
+  if (!isPlainObject(planTerms)) throw new TypeError(what + " terms must be a plain object, got " + describeType(planTerms));
+  const monthlyCredits = requireLimit(planTerms.monthlyCredits, what + " monthly credits");
+  const perSecond = planTerms.requestsPerSecond;
+  if (!isPlainObject(perSecond)) throw new TypeError(what + " requests per second must be a plain object, got " + describeType(perSecond));
+  const requestsPerSecond = Object.entries(perSecond)
+    .map(([id, limit]) => [id, requireLimit(limit, what + " requests per second limit " + id)] as const);
+  return { monthlyCredits, requestsPerSecond };
+}
+
+/**
+ * Checks the workload and returns its name and a copy of its lines. The estimate reads only the copy,
+ * so a getter or a later edit cannot swap a checked number for NaN between the check and the sum.
+ */
+function checkWorkload(workload: unknown): { name: string; lines: RpcWorkloadLine[] } {
+  if (!isPlainObject(workload)) throw new TypeError("workload must be a plain object, got " + describeType(workload));
+  const name = requireName(workload.name, "workload name");
+  const given: unknown = workload.lines;
+  if (!Array.isArray(given)) throw new TypeError("workload lines must be an array, got " + describeType(given));
+  if (given.length === 0) throw new Error("workload has no lines");
+  const lines: RpcWorkloadLine[] = [];
+  for (let at = 0; at < given.length; at += 1) {
+    // forEach and map skip holes, so a sparse array would otherwise reach the sums as undefined.
+    if (!Object.hasOwn(given, at)) throw new TypeError("workload lines[" + at + "] is a hole in a sparse array");
+    const line: unknown = given[at];
+    if (!isPlainObject(line)) throw new TypeError("workload lines[" + at + "] must be a plain object, got " + describeType(line));
+    const method = requireName(line.method, "workload lines[" + at + "]: method name");
+    if (lines.some((earlier) => earlier.method === method)) throw new Error("workload lists method " + method + " twice");
+    const callsPerMonth = line.callsPerMonth;
+    if (typeof callsPerMonth !== "number" || !Number.isSafeInteger(callsPerMonth) || callsPerMonth < 0) {
+      throw new Error("calls per month for " + method + " must be a non-negative safe integer");
     }
     const peak = line.peakCallsPerSecond;
-    if (peak !== undefined && (!Number.isFinite(peak) || peak < 0)) {
-      throw new Error("peak calls per second for " + line.method + " must be finite and non-negative");
+    if (peak === undefined) {
+      lines.push({ method, callsPerMonth });
+    } else if (typeof peak !== "number" || !Number.isFinite(peak) || peak < 0) {
+      throw new Error("peak calls per second for " + method + " must be finite and non-negative");
+    } else {
+      lines.push({ method, callsPerMonth, peakCallsPerSecond: peak });
     }
-  });
+  }
+  return { name, lines };
 }
 
 function priceLine(terms: RpcMethodTerms | undefined, plan: string, line: RpcWorkloadLine): RpcBudgetLine {
@@ -250,13 +329,18 @@ function limitUsage(id: string, unit: RpcLimitUsage["unit"], limit: number, usag
   };
 }
 
-/** Estimate one workload against one plan of a provider's published terms. */
+/**
+ * Estimate one workload against one plan of a provider's published terms.
+ *
+ * Malformed input is refused with an error naming the bad field.
+ * No report is ever built from NaN or infinite limits, a coerced plan key or a sparse lines array.
+ */
 export function estimateRpcBudget(terms: RpcProviderTerms, plan: string, workload: RpcWorkload): RpcBudgetReport {
-  const planTerms = Object.hasOwn(terms.plans, plan) ? terms.plans[plan] : undefined;
-  if (planTerms === undefined) throw new Error("unknown " + terms.provider + " plan: " + plan);
-  checkWorkload(workload);
+  checkTerms(terms);
+  const planTerms = checkPlan(terms, plan);
+  const checked = checkWorkload(workload);
 
-  const lines = workload.lines.map((line) =>
+  const lines = checked.lines.map((line) =>
     priceLine(methodTerms(terms, line.method), plan, line));
 
   let credits = 0;
@@ -273,10 +357,10 @@ export function estimateRpcBudget(terms: RpcProviderTerms, plan: string, workloa
 
   const limits: RpcLimitUsage[] = [limitUsage("monthly-credits", "credits/month", planTerms.monthlyCredits, credits, creditsIsLowerBound)];
   const rateLimitUnpublished: string[] = [];
-  for (const [id, perSecond] of Object.entries(planTerms.requestsPerSecond)) {
+  for (const [id, perSecond] of planTerms.requestsPerSecond) {
     let usage = 0;
     let lowerBound = false;
-    workload.lines.forEach((line, at) => {
+    checked.lines.forEach((line, at) => {
       if (lines[at].basis === "unavailable") return;
       if (methodTerms(terms, line.method)?.rateLimits?.includes(id) !== true) return;
       if (line.peakCallsPerSecond === undefined) {
@@ -287,7 +371,7 @@ export function estimateRpcBudget(terms: RpcProviderTerms, plan: string, workloa
     });
     limits.push(limitUsage(id, "requests/second", perSecond, usage, lowerBound));
   }
-  for (const [at, line] of workload.lines.entries()) {
+  for (const [at, line] of checked.lines.entries()) {
     const hasPeak = line.peakCallsPerSecond !== undefined && line.peakCallsPerSecond > 0;
     if (hasPeak && lines[at].basis !== "unavailable" && (methodTerms(terms, line.method)?.rateLimits ?? null) === null) {
       rateLimitUnpublished.push(line.method);
@@ -305,7 +389,7 @@ export function estimateRpcBudget(terms: RpcProviderTerms, plan: string, workloa
     plan,
     termsCheckedOn: terms.checkedOn,
     sources: terms.sources,
-    workload: workload.name,
+    workload: checked.name,
     lines,
     limits,
     firstLimitHit: first,

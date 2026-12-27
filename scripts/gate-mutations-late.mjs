@@ -86,7 +86,7 @@ export const CASES = [
   },
   {
     gate: "cli", description: "Make the compiled CLI help omit the expected usage heading.",
-    mutate: root => replace(root, "packages/cli/dist/src/main.js", '"Usage:"', '"Synthetic heading:"'),
+    mutate: root => replace(root, "packages/cli/dist/src/legacy-args.js", '"Usage:"', '"Synthetic heading:"'),
     expect: /FAIL help prints usage - missing text: Usage:/,
   },
   {
@@ -103,6 +103,12 @@ export const CASES = [
     gate: "routes doc", description: "Drift the generated route reference.",
     mutate: root => stale(root, "docs/routes.md"),
     expect: /docs\/routes\.md is stale/,
+  },
+  {
+    // The drift the gate catches: the compiled table changed, the doc was not regenerated.
+    gate: "lifecycle doc", description: "Rename one compiled transition guard without regenerating the lifecycle reference.",
+    mutate: root => replace(root, "packages/lifecycle/dist/src/table.js", 'guard: "validateDraft",', 'guard: "syntheticUnregeneratedGuard",'),
+    expect: /docs\/lifecycle\.md is stale; run node scripts\/lifecycle-doc\.mjs after build/,
   },
   {
     gate: "OpenAPI contract", description: "Add an unreviewed required query parameter to the read-only health contract and regenerate both artifacts.",

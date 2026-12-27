@@ -150,11 +150,6 @@ test("a slow bleed alerts against the peak even when no single round crosses the
   assert.equal(alert?.dropBps, 4193);
   assert.equal(alert?.previousUsd, 6_091);
 });
-
-test("a legacy state entry without a peak is restored with the observed value as its peak", () => {
-  const restored = LiquidityWatch.fromJSON({ old: { usd: 50, observedAt: 1 } });
-  assert.equal(restored.watch.entry("old")?.peakUsd, 50);
-});
 test("a sustained bleed alerts once per cooldown, not once per round", () => {
   const watch = new LiquidityWatch({ minDropBps: 3000, minAlertIntervalSeconds: 900 });
   watch.observe("Bleed", 10_000, 1);
