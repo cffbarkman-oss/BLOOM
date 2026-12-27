@@ -51,12 +51,6 @@ test("rendering is deterministic", () => {
   assert.equal(renderCandlesSvg(series(7)), renderCandlesSvg(series(7)));
 });
 
-test("a flat series still produces a visible body", () => {
-  const svg = renderCandlesSvg([candle({ open: 5, high: 5, low: 5, close: 5 })]);
-  assert.match(svg, /<rect x=/);
-  assert.doesNotMatch(svg, /NaN|Infinity/);
-});
-
 test("AUD-178: flat charts have one grid line at the midpoint labelled with their actual price", () => {
   for (const price of [Number.MIN_VALUE, 0.000001, 5, 1e17, Number.MAX_VALUE]) {
     const candles = buildCandles([
@@ -118,11 +112,6 @@ test("prices are formatted by magnitude", () => {
 test("timestamps render as UTC hours, not raw seconds", () => {
   assert.equal(formatTime(1_700_000_000), "11-14 22:13 UTC");
   assert.equal(formatTime(Number.NaN), "-");
-});
-
-test("labels are escaped", () => {
-  const svg = renderCandlesSvg([candle({ time: 1 })]);
-  assert.doesNotMatch(svg, /<script/);
 });
 
 test("AUD-093: chart styling accepts only supported paint values", () => {

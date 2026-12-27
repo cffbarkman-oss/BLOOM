@@ -19,4 +19,11 @@ test("a live Meteora DLMM LbPair decodes to its pinned values", () => {
   assert.equal(pair.status, 0);
   assert.equal(pair.version, 1);
   assert.equal(pair.lastUpdatedAt, 1778750243n);
+  const patched = new Uint8Array(bytes);
+  const view = new DataView(patched.buffer, patched.byteOffset, patched.byteLength);
+  view.setInt32(76, -2, true);
+  view.setUint16(80, 10, true);
+  const patchedPair = decodeMeteoraLbPair(patched);
+  assert.equal(patchedPair.activeId, -2);
+  assert.equal(patchedPair.binStep, 10);
 });

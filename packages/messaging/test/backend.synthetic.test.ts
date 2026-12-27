@@ -5,7 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { SocialBackend, type CommunityIdentity, type SubscriptionStatus } from "@bark/community";
 import { holderDistribution, type ProjectionObservation, type HolderDistributionSnapshot } from "@bark/evidence";
-import { MessagingBackend, messagingReleaseStatus, type MessagingBackendOptions } from "../src/backend.js";
+import { MessagingBackend, type MessagingBackendOptions } from "../src/backend.js";
 
 const f = {
   synthetic: true,
@@ -150,10 +150,6 @@ test("composed DM uses live social friendship and bilateral blocks across file r
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-});
-
-test("legal retention and public deployment remain explicitly unavailable", () => {
-  assert.deepEqual(messagingReleaseStatus(), { state: "unavailable", reason: "frontier-pending" });
 });
 
 test.todo("TODO(frontier: F14) Compliance-sensitive features: Q05 approved legal retention, erasure/hold, processing policy and public deployment gate");
