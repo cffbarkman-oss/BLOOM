@@ -636,6 +636,12 @@ function sellRow(id: RiskSlotId, record: Record<string, unknown>, now: number): 
   if (record.readKind !== undefined && record.readKind !== "bark-read") fail(id, "a sell simulation is a Bark read");
   const observedAt = requireObservedAt(record, id, now);
   // A simulation that did not run observed nothing on chain, so it needs no slot or commitment.
+  // Optional fields that are supplied are still validated.
+  if (record.outcome === "failed") {
+    if (record.slot !== undefined && (typeof record.slot !== "number" || !Number.isSafeInteger(record.slot) || record.slot < 0)) fail(id, "slot must be a nonnegative integer");
+    if (record.commitment !== undefined && record.commitment !== "confirmed" && record.commitment !== "finalized") fail(id, "commitment must be confirmed or finalized");
+  }
+  if (record.outcome !== "failed" && record.detail !== undefined) fail(id, "detail is only for a failed sell simulation");
   const scope = record.outcome === "failed" ? "" : readScope({ ...record, readKind: "bark-read" }, id, source);
   const base = { id, label: SLOT_LABEL[id], reason: null, source, observedAt, evidence: null, values: [], lp: null, changeableBy: null } as const;
   if (record.outcome === "reverted") {
@@ -673,17 +679,21 @@ function simulationDetail(record: Record<string, unknown>, id: string): string {
   return Object.hasOwn(SIMULATION_DETAIL, detail) ? SIMULATION_DETAIL[detail] as string : "no reason given";
 }
 
-const LP_UNLOCKED_WORDING = /unlocked|not locked|0\s*%\s*locked/iu;
+const LP_UNLOCKED_WORDING = /unlocked|not\s+locked|(?<![0-9.])0+(?:\.0+)?\s*%[^.;]{0,40}?locked|locked\s*[:=]?\s*0+(?:\.0+)?\s*%(?![0-9])/iu;
 
 function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
   if (!Array.isArray(raw) || raw.length < 2) fail(id, "sources-disagree needs values from two or more sources");
+  for (let at = 0; at < raw.length; at++) if (!Object.hasOwn(raw, at)) fail(id, "values must not be sparse");
   const listed = raw.map((item: unknown) => {
     if (!isRecord(item)) return fail(id, "each value must be an object");
     const value = requireText(item, "value", id);
+    const source = requireText(item, "source", id);
     // Disagreement values are shown in the expanded view, so they pass the same wording rules as the row text.
-    if (FORBIDDEN_WORDING.test(value.normalize("NFKC"))) fail(id, "a disagreement value uses wording RS S-6 forbids");
-    if (id === "lp-lock" && LP_UNLOCKED_WORDING.test(value.normalize("NFKC"))) fail(id, "an LP disagreement value reads unlocked (RS L-3)");
-    return { source: requireText(item, "source", id), value };
+    for (const shown of [value, source]) {
+      if (FORBIDDEN_WORDING.test(shown.normalize("NFKC"))) fail(id, "a disagreement value uses wording RS S-6 forbids");
+      if (id === "lp-lock" && LP_UNLOCKED_WORDING.test(shown.normalize("NFKC"))) fail(id, "an LP disagreement value reads unlocked (RS L-3)");
+    }
+    return { source, value };
   });
   listed.forEach((item, at) => {
     if (listed.slice(0, at).some((earlier) => earlier.source === item.source)) fail(id, "values repeat a source");
@@ -802,6 +812,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   }
   const partsIn: unknown = record.parts;
   if (!Array.isArray(partsIn)) return fail(id, "parts must be an array");
+  for (let at = 0; at < partsIn.length; at++) if (!Object.hasOwn(partsIn, at)) fail(id, "parts must not be sparse");
   const poolType = record.poolType;
   if (poolType !== "lp-token" && poolType !== "concentrated" && poolType !== "bonding-curve") {
     return fail(id, "poolType must be lp-token, concentrated or bonding-curve");

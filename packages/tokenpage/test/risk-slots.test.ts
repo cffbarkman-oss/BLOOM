@@ -592,3 +592,28 @@ test("contract: LP disagreement values never read unlocked or safe", () => {
   refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
     values: [{ source: "a", value: "unlocked and safe" }, { source: "b", value: "not locked" }] } }, /unlocked|S-6/);
 });
+
+test("contract: LP disagreement wording variants that read unlocked are refused", () => {
+  for (const value of ["not  locked", "Locked: 0%", "0.00% of LP tokens locked"]) {
+    refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+      values: [{ source: "a", value }, { source: "b", value: "40% burned" }] } }, /unlocked/);
+  }
+  refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+    values: [{ source: "GoPlus: unlocked", value: "40% burned" }, { source: "b", value: "20% burned" }] } }, /unlocked/);
+  const ok = row(build({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+    values: [{ source: "a", value: "40% locked" }, { source: "b", value: "100% locked" }] } } as never), "lp-lock");
+  assert.equal(ok.state, "unknown");
+});
+
+test("contract: malformed optional sell fields are refused", () => {
+  refused({ honeypot: { state: "sell-simulation", outcome: "failed", source: "sell-sim", observedAt: AT, detail: "timeout", slot: -1 } }, /slot/);
+  refused({ honeypot: { state: "sell-simulation", outcome: "failed", source: "sell-sim", observedAt: AT, detail: "timeout", slot: "9" } }, /slot/);
+  refused({ honeypot: { state: "sell-simulation", outcome: "failed", source: "sell-sim", observedAt: AT, detail: "timeout", commitment: "processed" } }, /commitment/);
+  refused({ honeypot: { state: "sell-simulation", outcome: "reverted", source: "sell-sim", observedAt: AT, slot: 9, commitment: "finalized", detail: {} } }, /detail/);
+});
+
+test("contract: sparse LP and disagreement arrays are refused", () => {
+  refused({ "lp-lock": { state: "lp", poolType: "lp-token", pool: "pool", source: "lp-read", observedAt: AT, total: 1000n,
+    parts: new Array(1), otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }, /sparse/);
+  refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT, values: new Array(2) } }, /sparse/);
+});
