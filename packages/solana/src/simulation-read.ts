@@ -681,8 +681,11 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   // An executed run (including post-execution transaction errors) pays a fee.
   // Fee-only account-loading failures may pay a fee without executing instructions.
   // Dropped transactions (e.g. BlockhashNotFound, pre-execution compute-budget refusal) pay none.
+  const hasExecutionLogs = Array.isArray(value.logs) && value.logs.length > 0;
+  const postExecutionError = error !== null && POST_EXECUTION_ERRORS.includes(error.name)
+    && (error.name !== "InsufficientFundsForRent" || hasExecutionLogs);
   const executed = outcome === "succeeded"
-    || (error !== null && ((error.instruction !== null && budget.status !== "refused") || POST_EXECUTION_ERRORS.includes(error.name)));
+    || (error !== null && ((error.instruction !== null && budget.status !== "refused") || postExecutionError));
   const feeOnlyLoading = outcome === "failed" && !executed && error !== null
     && error.instruction === null && FEE_ONLY_LOADING_ERRORS.includes(error.name);
   const dropped = outcome === "failed" && !executed && !feeOnlyLoading;

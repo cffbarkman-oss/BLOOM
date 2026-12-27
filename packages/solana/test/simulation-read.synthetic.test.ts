@@ -1309,3 +1309,36 @@ test("B4.1a: AccountNotFound and InvalidLoadedAccountsDataSizeLimit reject fabri
   assert.equal(badLimitRec.payer.deltaLamports, null);
   assert.deepEqual(badLimitRec.reasons, [evidence(LOGS_EMPTY), flag(LIMIT_UNKNOWN), flag(DROPPED_WITH_FEE)]);
 });
+
+test("B4.1b: pre-execution fee-payer InsufficientFundsForRent is dropped (0n delta with null fee, rejects fabricated fee debit)", () => {
+  // 1. Pre-execution fee-payer rent validation failure with unchanged balances and null fee -> 0n delta, no missing-fee warning.
+  const rentDropped = droppedReply();
+  rentDropped.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  const rentDroppedRec = read(rentDropped);
+  assert.equal(rentDroppedRec.disposition, "stop");
+  assert.equal(rentDroppedRec.payer.deltaLamports, 0n);
+  assert.equal(rentDroppedRec.payer.feeLamports, null);
+  assert.deepEqual(rentDroppedRec.reasons, [evidence(LOGS_EMPTY)]);
+
+  // 2. Pre-execution fee-payer rent validation failure with fabricated 5,000 fee and matching debit -> rejected.
+  const rentFakeFee = droppedReply();
+  rentFakeFee.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  rentFakeFee.value.fee = 5_000;
+  rentFakeFee.value.postBalances[0]! -= 5_000;
+  const rentFakeFeeRec = read(rentFakeFee);
+  assert.equal(rentFakeFeeRec.disposition, "stop");
+  assert.equal(rentFakeFeeRec.payer.deltaLamports, null);
+  assert.deepEqual(rentFakeFeeRec.reasons, [evidence(LOGS_EMPTY), flag(DROPPED_WITH_FEE)]);
+
+  // 3. Legitimate post-execution InsufficientFundsForRent (with execution logs) still permits fee-only rollback.
+  const rentPostExec = succeededReply();
+  rentPostExec.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  rentPostExec.value.accounts = [null, null, null];
+  rentPostExec.value.postBalances = [...rentPostExec.value.preBalances];
+  rentPostExec.value.postBalances[0]! -= 5_100;
+  const rentPostExecRec = read(rentPostExec);
+  assert.equal(rentPostExecRec.disposition, "failed");
+  assert.equal(rentPostExecRec.payer.deltaLamports, -5_100n);
+  assert.equal(rentPostExecRec.payer.feeLamports, 5_100n);
+  assert.deepEqual(rentPostExecRec.reasons, []);
+});
