@@ -96,6 +96,12 @@ test("compiler API consumers and their gates are discovered from the source", ()
   assert.throws(() => compilerApiMembers("a.ts", "import { version } from \"typescript\";"), /unsupported typescript import form/);
   const gates = [["one", ["node", "scripts/a.mjs"]], ["two", ["node", "--test", "--test-reporter=tap", "scripts/a.synthetic.test.mjs"]], ["three", ["node", "scripts/b.mjs"]]];
   assert.deepEqual(consumerGates(["scripts/a.mjs"], gates).map(([name]) => name), ["one", "two"]);
+  const cjs = "import { createRequire } from \"node:module\";\nconst ts = createRequire(import.meta.url)(\"typescript\");\nconst s = ts.createSourceFile(ts.ScriptTarget.Latest);\n";
+  assert.deepEqual(compilerApiMembers("b.mjs", cjs), ["ScriptTarget", "createSourceFile"]);
+  assert.throws(() => compilerApiMembers("b.mjs", "const { version } = createRequire(import.meta.url)(\"typescript\");"), /unsupported typescript import form/);
+  const realConsumers = ["scripts/check-protected.mjs", "scripts/privacy-data-map.mjs", "scripts/review-surface.mjs"].filter(p => compilerApiMembers(p, readFileSync(join(ROOT, p), "utf8")) !== undefined);
+  assert.equal(realConsumers.length, 3);
+  assert.ok(consumerGates(realConsumers).length >= 3);
 });
 
 test("a cold build removes earlier output, leaves sources alone and collects what was emitted", t => {
@@ -123,6 +129,7 @@ test("every kind of drift is a problem, and an empty comparison never passes", (
     api: { missing: [], gates: [{ name: "g", ok: true }] },
   });
   assert.deepEqual(problems(report()), []);
+  assert.ok(problems({ ...report(), api: { missing: [], gates: [] } }).some(msg => /no compiler API consumer gates/.test(msg)));
   const changes = [
     r => { r.exit = { baseline: 1, candidate: 1 }; }, r => { r.exit.candidate = 2; }, r => { r.diagnostics.onlyCandidate = ["x"]; },
     r => { r.control.exit = [1, 0]; }, r => { r.control.diagnostics.baseline = 0; }, r => { r.control.diagnostics.onlyBaseline = ["x"]; },
