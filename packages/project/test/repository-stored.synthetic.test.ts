@@ -63,3 +63,16 @@ test("writing a revision does not freeze it; asking for it does", () => {
   assert.equal(repository.stored("a"), written[0]);
   assert.ok(frozenThroughout(written[0]));
 });
+
+test("stored deeply freezes a revision even if persist shallow-froze the outer record", () => {
+  class ShallowFreezing extends InMemoryRepository<Row> {
+    protected override persist(record: VersionedRecord<Row>) { Object.freeze(record); }
+  }
+  const repository = new ShallowFreezing(() => at);
+  repository.append(row(1n), 0);
+  const stored = repository.stored("a");
+  assert.ok(stored !== undefined);
+  assert.ok(frozenThroughout(stored));
+  assert.throws(() => { stored.value.data.list[0]!.units = 99n; }, TypeError);
+  assert.equal(repository.get("a")?.value.data.list[0]?.units, 1n);
+});

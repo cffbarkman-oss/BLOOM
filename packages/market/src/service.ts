@@ -333,14 +333,14 @@ export class MarketService {
 
   /** `listed` is what the repository says is listed right now. Documents are reused
    * only for the very row objects they were built from. */
-  private currentIndex(listed: readonly DiscoveryRow[]): MarketSearchIndex {
+  private currentIndex(rowsSnapshot: ReadonlyMap<ProjectId, DiscoveryRow>, listed: readonly DiscoveryRow[]): MarketSearchIndex {
     const view = this.view;
     if (view && view.listed.length === listed.length && listed.every((row, i) => row === view.listed[i])) return view.index;
     const held = new Set(view?.listed);
     const index = (view?.index ?? new MarketSearchIndex([])).revise(
       new Set(listed.filter(row => held.has(row)).map(row => row.id)),
       listed.filter(row => !held.has(row)).map(row => this.document(row)));
-    this.view = { listed, index };
+    if (this.rows === rowsSnapshot) this.view = { listed, index };
     return index;
   }
 
@@ -354,29 +354,34 @@ export class MarketService {
   search(query: string, sort?: MarketSort, limit?: number) {
     requireReconCompliance("promotion");
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
-    const quick = this.answer(this.listed(this.rows, true), query, sort, limit);
+    const firstRows = this.rows;
+    const quick = this.answer(firstRows, this.listed(firstRows, true), query, sort, limit);
     if (quick.confirmed) return quick.result;
     // The quick listing check disagreed with a full read. Start again without it.
     this.view = undefined;
-    return this.answer(this.listed(this.rows), query, sort, limit).result;
+    const retryRows = this.rows;
+    const retry = this.answer(retryRows, this.listed(retryRows), query, sort, limit);
+    if (!retry.confirmed) throw new Error("Market listing state changed during search");
+    return retry.result;
   }
 
-  private answer(listed: readonly DiscoveryRow[], query: string, sort?: MarketSort, limit?: number) {
+  private answer(rowsSnapshot: ReadonlyMap<ProjectId, DiscoveryRow>, listed: readonly DiscoveryRow[], query: string, sort?: MarketSort, limit?: number) {
     // Keep listing state authoritative even if the host updates the injected
     // listing repository directly. A GET is read-only; a mismatched derived
     // snapshot is ignored in favor of a transient current view, not persisted.
     const matches = this.index !== undefined && this.indexedIds.size === listed.length &&
       listed.every(row => this.indexedIds.has(row.id));
-    const index = matches ? this.index! : this.currentIndex(listed);
+    const index = matches ? this.index! : this.currentIndex(rowsSnapshot, listed);
     const hits = index.search(query, sort, limit);
     const asOf = this.asOf();
+    if (this.rows !== rowsSnapshot) return { result: undefined as never, confirmed: false };
     let confirmed = true;
     const result = marketCopy({
       ...hits,
-      state: this.rows.size ? "observed" as const : "unknown" as const,
-      coverage: { examined: this.rows.size || null, total: null },
+      state: rowsSnapshot.size ? "observed" as const : "unknown" as const,
+      coverage: { examined: rowsSnapshot.size || null, total: null },
       results: hits.results.map(hit => {
-        const row = this.rows.get(hit.id)!;
+        const row = rowsSnapshot.get(hit.id)!;
         const stage = this.stage(row);
         let latest = this.latest.get(row);
         if (latest === undefined) this.latest.set(row, latest = projectionAge(row, null, null).observedAt);
@@ -387,6 +392,7 @@ export class MarketService {
           projectionAge: marketAge(latest, asOf, this.freshnessLimit), fieldAges: this.fieldAges(hit, stage, asOf) };
       }),
     });
+    if (this.rows !== rowsSnapshot) confirmed = false;
     return { result, confirmed };
   }
 

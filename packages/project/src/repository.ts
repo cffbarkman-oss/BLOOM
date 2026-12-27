@@ -187,10 +187,14 @@ export function decodeFileRepositoryRecord<T extends { readonly id: string }>(li
 
 /** `decode` builds plain trees, so freezing every object makes a revision immutable.
  * An object is frozen after its children: a frozen one needs no second visit. */
+const deeplyFrozen = new WeakSet<object>();
+
 function deepFreeze<V>(value: V): V {
-  if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
+  if (typeof value !== "object" || value === null || deeplyFrozen.has(value)) return value;
   for (const item of Object.values(value)) deepFreeze(item);
-  return Object.freeze(value);
+  Object.freeze(value);
+  deeplyFrozen.add(value);
+  return value;
 }
 
 export class InMemoryRepository<T extends { readonly id: string }> implements Repository<T> {

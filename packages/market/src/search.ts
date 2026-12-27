@@ -262,6 +262,7 @@ export class MarketSearchIndex {
   /** A new index of the documents held here under `keep`, which were validated and
    * detached when this index was built, and of `added`, which are validated now. */
   revise(keep: ReadonlySet<ProjectId>, added: readonly SearchDocument[]): MarketSearchIndex {
+    if (keep.size > 0 || added.length > 0 || this.documents.length > 0) requireReconCompliance("promotion");
     const next = new MarketSearchIndex(added);
     const kept = this.documents.filter(document => keep.has(document.id));
     if (kept.length !== keep.size || next.documents.some(document => keep.has(document.id)))

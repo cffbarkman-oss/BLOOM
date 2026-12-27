@@ -292,3 +292,26 @@ test("between two queries: one listing swapped for another, and a new revision t
   for (let i = 0; i < 2; i++) assert.throws(() => service.search(""), /Invalid listing admission history/);
   assert.throws(() => outside.status("p1"), /Invalid listing admission history/);
 });
+
+test("consecutive delistings during initial search and fallback retry fail closed", () => {
+  const repository = new InMemoryRepository<ListingRecord>(() => at);
+  const listings = new ListingService(repository);
+  const inputs = inputsFor(2);
+  let state: PipelineState = emptyPipelineState();
+  const pipeline = new ProjectionPipelineFeed({ load: () => structuredClone(state), save: next => { state = structuredClone(next); } }, pumpRegistry);
+  const pub = (id: string, slot: number): FixtureEvent => ({ ...event(id, slot, { type: "stage", stage: "published" }, "confirmed"), programId: pumpProgram, source: "pumpfun" });
+  pipeline.run(new FixtureReplaySource([pub("p0", 1), pub("p1", 2)]), { sourceId: "synthetic-delist-feed", from: 1, to: 10 });
+  let ticks = 0;
+  const service = new MarketService({
+    pipeline, commitment: "confirmed", tools, inputs, listings,
+    clock: () => {
+      ticks++;
+      if (ticks === 1) listings.delist("p0", "administrative", actor, at);
+      else if (ticks === 2) listings.delist("p1", "administrative", actor, at);
+      return seconds + 5;
+    },
+  });
+  listings.review({ projectId: "p0", origin }, actor, at);
+  listings.review({ projectId: "p1", origin }, actor, at);
+  assert.throws(() => service.search("", "recency", 1), /Market listing state changed during search/);
+});

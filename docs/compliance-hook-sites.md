@@ -169,6 +169,7 @@ register unchanged; search the file for the scope.
 | `packages/market/src/listing.ts` | `ListingService.delist` | `requireReconCompliance` | listing |
 | `packages/market/src/listing.ts` | `ListingService.review` | `requireReconCompliance` | listing |
 | `packages/market/src/search.ts` | `MarketSearchIndex` | `requireReconCompliance` | promotion |
+| `packages/market/src/search.ts` | `MarketSearchIndex.revise` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts` | `MarketSearchIndex.search` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts` | `MarketSearchIndex.snapshot` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts` | `MarketSearchStore.get` | `requireReconCompliance` | promotion |

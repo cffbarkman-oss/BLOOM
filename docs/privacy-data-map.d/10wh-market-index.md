@@ -19,4 +19,5 @@ groups and retention keys still fit. `data.ts` is unchanged, and no trade histor
 | --- | --- | --- |
 | `market-listings` | `packages/market/src/listing.ts` | `196150b66b6c0d06-8e3ad760e86e6d83-2f5782706139a26d-ea99fd996742fed3` |
 | `market-search` | `packages/market/src/search.ts` | `9bbbf50e94c97678-e7b9cfe5df57d892-ad918ac6c93ee95c-8c3e7d5595502e68` |
-| `market-data` | `packages/market/src/service.ts` | `ec86d59df139fa9e-f67b09679879c821-60b67d9e982aac70-ae64385fd4af0848` |
+| `market-data` | `packages/market/src/service.ts` | `e2443b33acae6eaf-b607062a56944463-e324c1d7ebf8db51-0e40e7974237918c` |
+| `project, market-watchlists, market-listings, market-search, support` | `packages/project/src/repository.ts` | `bd83b75941c46553-675f406baa99b03c-29514c426dc841ba-329044a64355fe77` |
