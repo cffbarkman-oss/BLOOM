@@ -45,7 +45,10 @@ export interface AlertEvent {
   quoteSize: bigint;
   quoteMint?: string;
   quoteDecimals?: number;
-  /** Event time in seconds. A non-finite time never fires, so it never reaches a throttle or the state. */
+  /**
+   * Event time in Unix seconds, from 0 through the end of year 9999. Any other time never fires, so
+   * one in milliseconds or microseconds never reaches a throttle, the state or a message.
+   */
   at: number;
 }
 
@@ -66,6 +69,9 @@ export interface AlertDecision extends AlertVerdict {
 }
 
 export const DEFAULT_FIRST_TOUCH_CAPACITY = 100_000;
+
+/** 9999-12-31T23:59:59Z in Unix seconds. A present-day time in milliseconds is already far past it. */
+const MAX_EVENT_TIME = 253_402_300_799;
 
 export function emptyAlertState(): AlertState {
   return { seen: {}, lastFiredAt: {} };
@@ -92,6 +98,9 @@ function hasKnownQuote(value: { quoteMint?: string; quoteDecimals?: number }): b
  * or not finite, an event time that is not finite, and (for a throttled rule) a
  * last fire time that is not finite. NaN would otherwise make `event.at - last <
  * throttleSeconds` false and let every event through the throttle.
+ *
+ * A finite event time outside 0..MAX_EVENT_TIME refuses at the same point. Milliseconds
+ * read as seconds and recorded as a fire time would throttle the rule for millennia.
  */
 export function checkAlert(
   rule: AlertRule,
@@ -110,6 +119,9 @@ export function checkAlert(
 
   if (!Number.isFinite(event.at)) {
     return { fire: false, reason: "event time unavailable" };
+  }
+  if (event.at < 0 || event.at > MAX_EVENT_TIME) {
+    return { fire: false, reason: "event time out of range" };
   }
 
   if (rule.source.kind === "wallet") {

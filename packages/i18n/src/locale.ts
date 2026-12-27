@@ -15,8 +15,15 @@ function supportedLanguage(tag: string): Locale | undefined {
   }
 }
 
+/** Every first subtag that Intl.Locale can read as a supported language. */
+const firstSubtags: ReadonlyMap<string, Locale> = new Map([["en", "en"], ["eng", "en"], ["sv", "sv"], ["swe", "sv"]]);
+/** Reading stops after this many refused English or Swedish tags in one header.
+ * A refused tag costs up to 80 microseconds, and this runs before the rate limiter. */
+const MAX_REFUSED_TAGS = 16;
+
 /** A supported preference wins. Otherwise use weighted language ranges, then
  * English. Unknown or malformed ranges are ignored; q=0 ranges are excluded.
+ * After 16 malformed English or Swedish tags, lower ranked tags are not read.
  * A preference with any control character is ignored. A header range allows
  * only space and tab (HTTP white space) around its parts.
  * Never retain the header or treat its contents as an identity or preference. */
@@ -28,21 +35,32 @@ export function negotiateLocale(preference?: string | null, acceptLanguage?: str
 
   type Candidate = { quality: number; index: number };
   const explicit = new Map<Locale, Candidate>();
+  const ranges: { tag: string; expected: Locale; candidate: Candidate }[] = [];
   let wildcard: Candidate | undefined;
   const better = (next: Candidate, previous?: Candidate): boolean =>
     previous === undefined || next.quality > previous.quality;
   for (const [index, entry] of acceptLanguage.split(",").entries()) {
     // HTTP qvalue permits at most three decimal digits. Ignore malformed
     // parameters instead of accidentally giving them the default weight.
-    const match = /^[ \t]*([A-Za-z0-9-]+|\*)[ \t]*(?:;[ \t]*q[ \t]*=[ \t]*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?[ \t]*$/i.exec(entry);
+    // Keep the last white space part inside the group: two in a row make the
+    // match quadratic, and this runs before the rate limiter.
+    const match = /^[ \t]*([A-Za-z0-9-]+|\*)[ \t]*(?:;[ \t]*q[ \t]*=[ \t]*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)[ \t]*)?$/i.exec(entry);
     if (!match) continue;
     const candidate = { quality: match[2] === undefined ? 1 : Number(match[2]), index };
     if (match[1] === "*") {
       if (better(candidate, wildcard)) wildcard = candidate;
     } else {
-      const language = supportedLanguage(match[1]);
-      if (language !== undefined && better(candidate, explicit.get(language))) explicit.set(language, candidate);
+      const expected = firstSubtags.get(match[1].split("-", 1)[0]!.toLowerCase());
+      if (expected !== undefined) ranges.push({ tag: match[1], expected, candidate });
     }
+  }
+  // Best first (the sort keeps header order for equal weights), so the first tag
+  // found for a language is its best one.
+  let refused = 0;
+  for (const { tag, expected, candidate } of ranges.sort((a, b) => b.candidate.quality - a.candidate.quality)) {
+    if (explicit.has(expected)) continue;
+    if (supportedLanguage(tag) === expected) explicit.set(expected, candidate);
+    else if ((refused += 1) === MAX_REFUSED_TAGS) break;
   }
   const ranked = supported.flatMap(locale => {
     const candidate = explicit.get(locale) ?? wildcard;

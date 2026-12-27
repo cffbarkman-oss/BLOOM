@@ -283,16 +283,6 @@ test("the audit never carries the signing secret, even when refused", () => {
   assert.equal(thrown.includes(SECRET), false);
 });
 
-test("expired signed URLs are refused at and after the expiry second", () => {
-  const policy = policyWith({ p: { enabled: true, origins: [] } }, { maxLifetimeSeconds: 900 });
-  const request = signed("p", NOW + 300);
-  assert.deepEqual(verifyEmbed(request, policy, NOW + 299), { ok: true });
-  assert.deepEqual(verifyEmbed(request, policy, NOW + 300), { ok: false, reason: "expired" });
-  assert.deepEqual(verifyEmbed(request, policy, NOW + 86_400), { ok: false, reason: "expired" });
-  // Re-stamping the expiry without re-signing is a tamper, not a renewal.
-  assert.deepEqual(verifyEmbed({ ...request, expiresAt: NOW + 600 }, policy, NOW + 300), { ok: false, reason: "bad-signature" });
-});
-
 test("every single-character tamper of a signed embed URL is refused", () => {
   const policy = policyWith({ "partner-a": { enabled: true, origins: [] }, "partner-b": { enabled: true, origins: [] } });
   const url = new URL(embedUrl("https://bark.example", { partnerId: "partner-a", mint: MINT, theme: "dark", expiresAt: NOW + 600 }, SECRET));

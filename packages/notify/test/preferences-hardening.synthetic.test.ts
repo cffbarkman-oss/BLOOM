@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { NotificationEngine, nextNotificationTime, parseNotificationConfig, parsePreference,
   type NotificationConfig, type Preference } from "../src/index.js";
@@ -230,4 +230,125 @@ test("windows ending or starting exactly at midnight stay bounded", () => {
   // A digest slot inside the overnight window waits for its end.
   const late = parsePreference({ ...daily("23:30", "UTC"), quietHours: { timeZone: "UTC", start: "22:00", end: "07:00" } });
   assert.equal(nextNotificationTime(late, time("2026-07-01T12:00:00Z")), time("2026-07-02T07:00:00Z"));
+});
+
+// The formatter cache is private, so it is observed from outside: every Intl
+// construction is recorded with the zone it asked for, failed ones included.
+// The cache lives as long as the module: tests that count use their own spellings.
+const FORMATTER_CAP = 512;
+function builtZones(t: TestContext): () => unknown[] {
+  const spy = t.mock.method(Intl, "DateTimeFormat");
+  return () => spy.mock.calls.map(call => (call.arguments[1] as Intl.DateTimeFormatOptions | undefined)?.timeZone);
+}
+// Intl ignores case in zone names: bit n of the index upper-cases letter n.
+function spelling(zone: string, index: number): string {
+  let letter = 0;
+  return zone.toLowerCase().replace(/[a-z]/g, char => (index >> letter++) & 1 ? char.toUpperCase() : char);
+}
+function assertBuilds(built: () => unknown[], zone: string, expected: number, label: string): void {
+  assert.equal(built().filter(name => name === zone).length, expected, label);
+}
+
+test("one formatter is built per valid time zone spelling", t => {
+  const built = builtZones(t);
+  const night = quiet("22:00", "07:00", "Pacific/Chatham");
+  const both = parsePreference({ ...daily("08:00", "Asia/Kathmandu"),
+    quietHours: { timeZone: "Pacific/Chatham", start: "22:00", end: "07:00" } });
+  for (let hour = 0; hour < 48; hour++) {
+    nextNotificationTime(night, time("2026-07-01T00:00:00Z") + hour * 3600);
+    nextNotificationTime(both, time("2026-07-01T00:00:00Z") + hour * 3600);
+  }
+  assert.deepEqual(built(), ["Pacific/Chatham", "Asia/Kathmandu"]);
+  // The key is the exact spelling, and the caller's spelling is what is stored.
+  assert.equal(quiet("22:00", "07:00", "pacific/chatham").quietHours?.timeZone, "pacific/chatham");
+  assert.deepEqual(built(), ["Pacific/Chatham", "Asia/Kathmandu", "pacific/chatham"]);
+});
+
+test("a refused time zone is never cached and keeps failing closed", t => {
+  const built = builtZones(t);
+  const valid = quiet("22:00", "07:00", "Atlantic/Azores");
+  const at = time("2026-07-01T23:00:00Z");
+  for (let round = 1; round <= 3; round++) {
+    // The right shape reaches Intl, which refuses it again on every call.
+    assert.throws(() => quiet("22:00", "07:00", "Venus/Test"), ZONE_ERROR);
+    assert.throws(() => parsePreference(daily("08:00", "Venus/Test")), ZONE_ERROR);
+    assert.throws(() => nextNotificationTime({ ...valid, quietHours: { timeZone: "Venus/Test", start: "22:00", end: "07:00" } }, at),
+      ZONE_ERROR);
+    assertBuilds(built, "Venus/Test", round * 3, `round ${round}`);
+    // Names refused by shape never reach Intl, even beside a warm zone.
+    for (const zone of ["Factory", "Etc/Unknown", "+01:00", " Atlantic/Azores", "Atlantic/Azores\n", "A".repeat(129),
+      ["Atlantic/Azores"], new String("Atlantic/Azores")]) {
+      assert.throws(() => quiet("22:00", "07:00", zone as string), ZONE_ERROR);
+      assertBuilds(built, zone as string, 0, JSON.stringify(zone));
+    }
+    // UTC+00:00 in summer: 23:00 local waits for 07:00 local.
+    assert.equal(nextNotificationTime(valid, at), time("2026-07-02T07:00:00Z"));
+  }
+  assertBuilds(built, "Atlantic/Azores", 1, "valid zone");
+});
+
+test("a full formatter cache evicts only the least recently used zone", t => {
+  const built = builtZones(t);
+  const zone = (index: number): string => spelling("America/Argentina/Buenos_Aires", index);
+  const use = (index: number): Preference => quiet("22:00", "07:00", zone(index));
+  // Fill the cache (512 entries), dropping what earlier tests left.
+  for (let index = 0; index < FORMATTER_CAP; index++) use(index);
+  assert.equal(new Set(built()).size, FORMATTER_CAP);
+  for (let index = 0; index < FORMATTER_CAP; index++) use(index);
+  assert.equal(built().length, FORMATTER_CAP, "a full cache still answers for every zone it holds");
+  // A refused name takes no place: nothing is evicted.
+  assert.throws(() => quiet("22:00", "07:00", "Venus/Full"), ZONE_ERROR);
+  use(0);
+  assertBuilds(built, zone(0), 1, "kept after a refused name");
+  // One zone too many evicts exactly the oldest use: 1, because 0 was just used.
+  use(FORMATTER_CAP);
+  use(0);
+  use(2);
+  assertBuilds(built, zone(0), 1, "recently used");
+  assertBuilds(built, zone(2), 1, "second oldest");
+  const evicted = use(1);
+  assertBuilds(built, zone(1), 2, "evicted and rebuilt");
+  // A rebuilt formatter schedules as before: UTC-03:00, 22:00 local is 01:00Z.
+  assert.equal(nextNotificationTime(evicted, time("2026-07-02T00:59:59Z")), time("2026-07-02T00:59:59Z"));
+  assert.equal(nextNotificationTime(evicted, time("2026-07-02T01:00:00Z")), time("2026-07-02T10:00:00Z"));
+});
+
+test("repeated schedules across DST changes keep their exact instants", () => {
+  const night = (end: string, timeZone: string): Preference => quiet("22:00", end, timeZone);
+  const slot = (at: string, timeZone: string): Preference => parsePreference(daily(at, timeZone));
+  const cases: [string, Preference, string, string][] = [
+    ["spring night is an hour shorter", night("07:00", "Europe/Stockholm"), "2026-03-28T22:00:00Z", "2026-03-29T05:00:00Z"],
+    ["autumn night is an hour longer", night("07:00", "Europe/Stockholm"), "2026-10-24T21:00:00Z", "2026-10-25T06:00:00Z"],
+    ["skipped end moves to the first valid minute", night("02:30", "Europe/Stockholm"), "2026-03-28T22:00:00Z", "2026-03-29T01:00:00Z"],
+    ["repeated end waits for its second pass", night("02:30", "Europe/Stockholm"), "2026-10-25T00:30:00Z", "2026-10-25T01:30:00Z"],
+    ["half-hour fold", night("01:45", "Australia/Lord_Howe"), "2026-04-04T14:50:00Z", "2026-04-04T15:15:00Z"],
+    ["skipped digest slot", slot("02:30", "America/New_York"), "2026-03-08T06:00:00Z", "2026-03-08T07:00:00Z"],
+    ["repeated digest slot uses its first pass", slot("01:30", "America/New_York"), "2026-11-01T04:00:00Z", "2026-11-01T05:30:00Z"],
+    ["skipped civil day", slot("08:00", "Pacific/Apia"), "2011-12-30T06:00:00Z", "2011-12-30T18:00:00Z"],
+    ["outside quiet hours", night("07:00", "Europe/Stockholm"), "2026-07-01T12:00:00Z", "2026-07-01T12:00:00Z"],
+  ];
+  // Zones interleave both ways: no answer may depend on the previous call.
+  for (let round = 0; round < 4; round++) {
+    for (const [label, wanted, at, expected] of round % 2 === 0 ? cases : [...cases].reverse()) {
+      assert.equal(nextNotificationTime(wanted, time(at)), time(expected), `${label}, round ${round}`);
+    }
+  }
+});
+
+test("a warm formatter schedules exactly like a freshly built one", t => {
+  const zones = ["Europe/Stockholm", "America/New_York", "Australia/Lord_Howe", "Asia/Kolkata"];
+  const wanted = zones.map(zone => parsePreference({ ...daily("02:30", zone),
+    quietHours: { timeZone: zone, start: "22:15", end: "01:45" } }));
+  // Every 5 h 17 min over three days around spring and autumn changes in 2026.
+  const clocks = ["2026-03-07", "2026-03-28", "2026-04-04", "2026-10-03", "2026-10-24", "2026-10-31"].flatMap(day =>
+    Array.from({ length: 14 }, (_, step) => time(`${day}T00:00:00Z`) + step * 19020));
+  const schedule = (): number[] => clocks.flatMap(clock => wanted.map(item => nextNotificationTime(item, clock)));
+  const built = builtZones(t);
+  const warm = schedule();
+  assert.deepEqual(schedule(), warm);
+  const before = built().length;
+  for (let index = 0; index < FORMATTER_CAP; index++) quiet("22:00", "07:00", spelling("America/Indiana/Indianapolis", index));
+  assert.equal(built().length, before + FORMATTER_CAP);
+  assert.deepEqual(schedule(), warm);
+  assert.deepEqual(built().slice(before + FORMATTER_CAP), zones, "every zone was rebuilt once after the flush");
 });

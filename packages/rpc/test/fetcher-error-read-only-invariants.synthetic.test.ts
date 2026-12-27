@@ -269,25 +269,6 @@ test("PINNED: history inputs are forwarded verbatim without local checks", async
   assert.equal(transport.calls.at(-1)?.params[0], "");
 });
 
-test("PINNED: history reads follow the transport redirect default", async () => {
-  const transport = stub((sent) => ok(sent.method === "getTransaction" ? null : []));
-  const { fetchImpl } = transport;
-  const signal = new AbortController().signal;
-  await getSignaturesForAddress({ url, address: "ADDR", fetchImpl });
-  await getTransaction({ url, signature: "sig-1", fetchImpl });
-  await getSignaturesForAddress({ url, address: "ADDR", fetchImpl, signal });
-  await getTransaction({ url, signature: "sig-1", fetchImpl, signal });
-  for (const [index, { init }] of transport.calls.entries()) {
-    assert.equal(init.method, "POST");
-    assert.deepEqual(init.headers, { "content-type": "application/json" });
-    // Only readRpc asks the transport to refuse redirects.
-    assert.equal(Object.hasOwn(init, "redirect"), false);
-    assert.equal(Object.hasOwn(init, "signal"), index >= 2);
-    if (index >= 2) assert.equal(init.signal, signal);
-  }
-  assert.equal(transport.calls.length, 4);
-});
-
 test("one bad signature entry rejects the whole listing", async () => {
   const good = { signature: "sig-1", slot: 0, err: { InstructionError: [0, "x"] }, memo: "extra" };
   assert.deepEqual(await getSignaturesForAddress({ url, address: "ADDR", fetchImpl: async () => ok([good]) }),

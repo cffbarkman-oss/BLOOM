@@ -6,8 +6,8 @@
  * Conflict-free registers (docs-registers-conflict-free, 15 Dec 2026): the counts that come from
  * the packages (package total, test totals, system suite) are aggregates of the per-package
  * fragments in docs/registers.d/. On a pull request branch they stay as on main and are not
- * checked for currency; a change to them fails (update the package's fragment instead). On main
- * they must equal the rendering, exactly as before. Every other count is checked in both modes.
+ * checked for currency; a change to them fails, except in a pure refresh. On main they must equal
+ * the rendering (a notice on CI push and nightly runs). Every other count is checked in both modes.
  * See docs/registers.d/README.md.
  *
  * Usage: node scripts/counts.mjs --write | --check [--mode=pr|main]
@@ -65,15 +65,15 @@ export function registersMode({ root = process.cwd(), env = process.env, mode } 
 }
 
 /**
- * On a CI push-to-main run (GITHUB_EVENT_NAME=push and GITHUB_REF=refs/heads/main),
- * package-derived aggregate drift is emitted as a non-failing notice instead of turning
- * main CI red. Nightly schedule, workflow_dispatch, explicit --mode=main, and
- * registers-refresh --check remain strictly hard-failing.
+ * On a CI push or nightly schedule run of main (GITHUB_EVENT_NAME=push or schedule, and
+ * GITHUB_REF=refs/heads/main), package-derived register drift is a non-failing notice, so a
+ * stale register cannot stop npm test in pretest. workflow_dispatch, explicit --mode=main,
+ * and registers-refresh --check remain strictly hard-failing.
  */
 export function registersDriftNoticeOnly({ mode, env = process.env, explicitMode } = {}) {
   return mode === "main"
     && explicitMode === undefined
-    && env.GITHUB_EVENT_NAME === "push"
+    && ["push", "schedule"].includes(env.GITHUB_EVENT_NAME)
     && env.GITHUB_REF === "refs/heads/main";
 }
 
@@ -115,19 +115,21 @@ export function pullRequestBase({ root = process.cwd(), env = process.env } = {}
 
 const partsOf = (text, patterns) => patterns.map(pattern => (text.match(pattern) ?? [""])[0]);
 const sameParts = (a, b) => a.length === b.length && a.every((part, index) => part === b[index]);
+// One generated package fragment, by the file names index.mjs accepts. The folder's README.md is prose.
+const FRAGMENT_PATH = /^docs\/registers\.d\/[a-z0-9][a-z0-9-]*\.json$/;
 
 /**
  * Pull-request-mode rule for one aggregate file: its package-derived parts must be as on the
  * merge base (or as on the base tip, when main moved on). The one exception is a pure refresh
- * pull request: it changes nothing but aggregate registers and leaves this file fully current
- * (`current`). The message names the fragment to update instead.
+ * pull request: it changes nothing but aggregate registers and package fragments, and leaves
+ * this file fully current (`current`). The message says what to restore otherwise.
  */
 export function pullRequestPartProblems({ root = process.cwd(), env = process.env, path, text, patterns, current, label }) {
   const base = pullRequestBase({ root, env });
   const now = partsOf(text, patterns);
   if (sameParts(now, partsOf(base.read(base.mergeBase, path), patterns)) ||
       sameParts(now, partsOf(base.read(base.tip, path), patterns))) return [];
-  const refreshOnly = [...base.changed].every(changed => AGGREGATE_REGISTERS.includes(changed));
+  const refreshOnly = [...base.changed].every(changed => AGGREGATE_REGISTERS.includes(changed) || FRAGMENT_PATH.test(changed));
   if (refreshOnly && current) return [];
   return [path + " " + label + ": this pull request changes a generated part, but on pull requests the aggregate registers stay as on " +
     base.name + " and are refreshed nightly on main (node scripts/registers-refresh.mjs). Restore " + path +

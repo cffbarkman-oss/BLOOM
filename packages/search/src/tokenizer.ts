@@ -115,8 +115,12 @@ export function wellFormed(value: string): boolean {
   return !/[\uD800-\uDFFF]/u.test(value);
 }
 
-export function foldText(value: string): string {
+function requireText(value: string): void {
   if (typeof value !== "string" || !wellFormed(value) || value.length > MAX_TEXT_LENGTH) throw new RangeError("invalid search text");
+}
+
+export function foldText(value: string): string {
+  requireText(value);
   if (/^[\x00-\x7F]*$/.test(value)) return value.toLowerCase();
   let folded = "";
   for (const char of value.normalize("NFKC")) {
@@ -149,15 +153,22 @@ const SKELETON_FOLDS = new Map<string, string>();
 for (const [latin, equivalents] of Object.entries(GROUPS)) {
   for (const char of equivalents) SKELETON_FOLDS.set(char, latin);
 }
+// Listed letters, in both cases, that foldText would turn into another letter
+// before the table is read. Derived from the table, so no entry can be dead.
+// Today only the Greek lunate sigma: drawn as a C, normalized to a sigma.
+const LOST_BY_FOLDING = new RegExp("[" + [...SKELETON_FOLDS].flatMap(([char, latin]) =>
+  [char, char.toUpperCase()].filter(form => SKELETON_FOLDS.get(foldText(form)) !== latin)).join("") + "]", "gu");
 
 /** Bounded, conservative visual-equivalence subset for names/tickers only.
- * Map common Greek/Cyrillic letters after compatibility/case folding;
+ * Map common Greek/Cyrillic letters after compatibility/case folding, except
+ * those whose shape that folding would lose, which are mapped before it;
  * normalize marks canonically and discard default-ignorable code points.
  * Not an exhaustive UTS #39 table, identity proof or an abuse classifier.
  * TODO(frontier: F14): Q04/Q05 approval of real identity/presentation policy.
  */
 export function confusableSkeleton(value: string): string {
-  const folded = foldText(value);
+  requireText(value);
+  const folded = foldText(value.replace(LOST_BY_FOLDING, char => SKELETON_FOLDS.get(char.toLowerCase())!));
   if (/^[\x00-\x7F]*$/.test(folded)) return words(folded).join(" ");
   let mapped = "";
   for (const char of folded.normalize("NFD")) {

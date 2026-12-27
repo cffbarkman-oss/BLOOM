@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dedupe, eventId, orderEvents } from "@bark/stream";
 import { prepareReplay } from "../src/coverage.js";
 import { summarizeProjectionCoverage } from "../src/coverage-diagnostics.js";
 import type { FixtureEvent, FixturePayload } from "../src/source.js";
@@ -223,4 +224,115 @@ test("summary leaves its input untouched and is repeatable", () => {
   if (holder!.snapshot.status !== "observed") return;
   assert.deepEqual(holder!.snapshot.value.coverageFraction.status === "observed" &&
     holder!.snapshot.value.coverageFraction.value, {numerator: 3n, denominator: 3n});
+});
+
+/** Reference: the earlier prepareReplay, which sorted by id before each orderEvents call. */
+function idPresortedReplay(input: readonly FixtureEvent[]): FixtureEvent[] {
+  const byId = (a: FixtureEvent, b: FixtureEvent) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  const keyOf = (event: FixtureEvent) => JSON.stringify([event.chain, event.commitment]);
+  const partitions = [...new Set(input.map(keyOf))].sort();
+  return orderEvents(partitions.flatMap(key =>
+    orderEvents((dedupe(input.filter(event => keyOf(event) === key)) as FixtureEvent[]).sort(byId))).sort(byId));
+}
+const label = (event: FixtureEvent) => [event.chain.replace("solana-", ""), event.commitment, event.id].join(" ");
+
+test("replay order keeps every tie-break without an id pre-sort", () => {
+  const scopes = (["solana-localnet", "solana-devnet"] as const).flatMap(chain =>
+    (["finalized", "confirmed"] as const).map(commitment => ({chain, commitment})));
+  // Within slot 7: known positions, then signature, then numeric ordinal (2 before 10, unlike id text).
+  const events = scopes.flatMap(scope => [
+    stage("tie", 7, {...scope, index: 10}), stage("tie", 7, {...scope, index: 2}),
+    stage("tie", 7, {...scope, index: 2, source: "bark"}),
+    stage("a-unplaced", 7, scope), stage("z-placed", 7, {...scope, transactionIndex: 0}),
+    stage("b-placed", 7, {...scope, transactionIndex: 3}), stage("late", 9, scope),
+  ]);
+  const ids = ["z-placed:pumpfun:launch:0", "b-placed:pumpfun:launch:0", "a-unplaced:pumpfun:launch:0",
+    "tie:bark:launch:2", "tie:pumpfun:launch:2", "tie:pumpfun:launch:10", "late:pumpfun:launch:0"];
+  // One id seen in several partitions stays in partition key order, whatever the delivery order was.
+  const expected = ids.flatMap(id => ["devnet confirmed", "devnet finalized", "localnet confirmed", "localnet finalized"]
+    .map(scope => scope + " " + id));
+  // Every stride is coprime with 28, so each delivery is a full permutation.
+  for (const stride of [1, 3, 5, 9, 11, 13, 27]) {
+    const delivered = events.map((_, n) => events[(n * stride + stride) % events.length]!);
+    assert.equal(new Set(delivered).size, events.length);
+    const replay = prepareReplay(delivered);
+    assert.deepEqual(replay.events.map(label), expected);
+    assert.deepEqual(replay.events, idPresortedReplay(delivered));
+    assert.deepEqual(replay.streamCoverage.map(s => [s.chain, s.commitment, s.window, s.missingSlots]), [
+      ["solana-devnet", "confirmed", {from: 7, to: 9}, 1], ["solana-devnet", "finalized", {from: 7, to: 9}, 1],
+      ["solana-localnet", "confirmed", {from: 7, to: 9}, 1], ["solana-localnet", "finalized", {from: 7, to: 9}, 1],
+    ]);
+  }
+});
+
+test("replay order matches the pre-sorted reference on mixed retries", () => {
+  // Small deterministic generator: few signatures, slots and positions, so ties and retries are common.
+  let state = 0x1618;
+  const next = (bound: number) => {
+    state = (Math.imul(state, 1_103_515_245) + 12_345) >>> 0;
+    return (state >>> 16) % bound;
+  };
+  let retries = 0;
+  for (let round = 0; round < 60; round++) {
+    const input = Array.from({length: 40}, () => {
+      const position = next(4);
+      const event = stage("s" + next(6), 1 + next(4), {
+        index: next(12), source: next(2) === 0 ? "pumpfun" : "bark",
+        chain: next(2) === 0 ? "solana-localnet" : "solana-devnet",
+        commitment: next(2) === 0 ? "confirmed" : "finalized",
+        ...(position === 0 ? {} : {transactionIndex: position - 1}),
+      });
+      // dedupe upgrades a legacy id, which must then sort as its qualified occurrence.
+      return next(3) === 0 ? {...event, id: eventId(event.signature, event.index)} : event;
+    });
+    const delivered = [...input];
+    const replay = prepareReplay(input);
+    assert.deepEqual(replay.events, idPresortedReplay(input));
+    assert.ok(input.every((event, n) => event === delivered[n]), "the caller's array keeps its delivery order");
+    retries += input.length - replay.events.length;
+  }
+  assert.ok(retries > 0, "the generator must produce retries");
+});
+
+test("each partition is sorted once and merged once", () => {
+  const events = [stage("w1", 3), stage("w2", 2), stage("w3", 1),
+    stage("w1", 3, {commitment: "finalized"}), stage("w2", 2, {commitment: "finalized"})];
+  // node:test cannot mock an array method, so count the event sorts by hand and restore.
+  const nativeSort = Array.prototype.sort;
+  let eventSorts = 0;
+  let replay: ReturnType<typeof prepareReplay>;
+  Array.prototype.sort = function (this: unknown[], order?: (a: unknown, b: unknown) => number) {
+    if (this.some(item => typeof item === "object" && item !== null && "signature" in item)) eventSorts++;
+    return nativeSort.call(this, order);
+  };
+  try {
+    replay = prepareReplay(events);
+  } finally {
+    Array.prototype.sort = nativeSort;
+  }
+  assert.equal(replay.events.length, 5);
+  assert.equal(replay.streamCoverage.length, 2);
+  assert.ok(eventSorts > 0, "the counter must see the event sorts");
+  assert.ok(eventSorts <= 3, "expected at most one sort per partition and one merge, saw " + eventSorts);
+});
+
+test("a partition larger than the argument limit replays in order", () => {
+  // Spreading this many events into one push call overflows the default V8 stack.
+  const size = 150_000;
+  const slotOf = (rank: number) => 10 + Math.floor(rank / 4);
+  const name = (rank: number) => "bulk-" + String(rank).padStart(6, "0");
+  // 7919 is prime and does not divide the size, so the stride delivers each rank once, far from slot order.
+  const input = Array.from({length: size}, (_, n) => (n * 7_919) % size).map(rank => stage(name(rank), slotOf(rank)));
+  input.push(stage("tail", slotOf(size), {commitment: "finalized"}), stage("head", 1, {commitment: "finalized"}));
+  const {events, streamCoverage} = prepareReplay(input);
+  assert.equal(events.length, size + 2);
+  assert.deepEqual([events[0]!.signature, events[size + 1]!.signature], ["head", "tail"]);
+  // Count mismatches instead of diffing two very large arrays.
+  let misplaced = 0;
+  for (let rank = 0; rank < size; rank++) if (events[rank + 1]!.signature !== name(rank)) misplaced++;
+  assert.equal(misplaced, 0);
+  assert.deepEqual(streamCoverage.map(s => [s.commitment, s.window, s.gaps.length, s.missingSlots]), [
+    ["confirmed", {from: 10, to: slotOf(size - 1)}, 0, 0],
+    ["finalized", {from: 1, to: slotOf(size)}, 1, slotOf(size) - 2],
+  ]);
 });
