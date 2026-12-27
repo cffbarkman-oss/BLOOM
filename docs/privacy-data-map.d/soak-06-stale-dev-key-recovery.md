@@ -15,4 +15,4 @@ leftover key file for its fingerprint, and the replacement's rename.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `runner-events, auth-keys` | `scripts/serve.mjs` | `57ba9974c016baf0-8cdeaba5258cb239-ecdfa02322a4129f-c800176282e6576f` |
+| `runner-events, auth-keys` | `scripts/serve.mjs` | `2dd94f3e3c98f230-1d78d50fbc842f64-9f82cd80fbb8d70c-de38a14abacf4535` |

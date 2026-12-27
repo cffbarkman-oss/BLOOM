@@ -68,7 +68,6 @@ const store = new FileEventStore(join(dataDir, "events.jsonl"));
 // Both make their record before they look, so one always sees the other.
 const OWNER_PREFIX = "dev-key.owner-";
 const OWNER_NAME = /^dev-key\.owner-([1-9]\d{0,9})-([0-9a-f]{16})-([0-9a-f]{16})$/;
-const NEW_FILE = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW;
 const shortSha256 = (bytes) => createHash("sha256").update(bytes).digest("hex").slice(0, 16);
 
 // The server's key clock counts whole Unix seconds (createServer's default now()).
@@ -185,7 +184,7 @@ function removeOwner(tag) {
 
 // Creates the file, never opens an existing one. Returns its identity.
 function writeKeyFile(path) {
-  const fd = openSync(path, NEW_FILE, 0o600);
+  const fd = openSync(path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
   try {
     fchmodSync(fd, 0o600);
     writeFileSync(fd, devKey.key, "utf8");
@@ -235,7 +234,7 @@ if (!selfTest) {
 
   if (ownTag !== null) {
     try {
-      closeSync(openSync(ownerFile(ownTag), NEW_FILE, 0o600));
+      closeSync(openSync(ownerFile(ownTag), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600));
     } catch (error) {
       refuse("cannot create the owner record " + ownerFile(ownTag) + ": " + reasonOf(error));
     }

@@ -49,3 +49,4 @@ The new key goes to a new 0600 file, which is then renamed over the old one.
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
 | scripts/serve.mjs#development credential issuance | 4b64c7e0759183748df283af6eaf34791e8ca201abdad7050c3663c6e2d833b8 | self | soak-06: replace a dev key file whose serve is proven gone; refuse everything else | frontier review: pending |
+| scripts/serve.mjs#development credential issuance | 887345a599057cc8556816d0afff918d2cbd43f9891fdfc8c48c4f10543a2355 | self | soak-06: spell out the exclusive open flags at both calls, no behaviour change | frontier review: pending |
