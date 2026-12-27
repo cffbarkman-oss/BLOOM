@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, RAYDIUM_LAUNCHLAB_PROGRAM_ID,
   LAUNCHLAB_POOL_SIZE, LAUNCHLAB_POOL_DISCRIMINATOR } from "@bark/venues";
 import { formatAmount } from "../format.js";
-import { type Args, fail, serializeJson } from "./shared.js";
+import { type Args, fail, numericFlag, serializeJson } from "./shared.js";
 
 const launchLabPoolContract = {
   program: RAYDIUM_LAUNCHLAB_PROGRAM_ID,
@@ -37,7 +37,6 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
   let previous: typeof state | null = null;
   let signal = graduationSignal(previous, state, progress);
   if (watchSeconds > 0) {
-    if (!(watchSeconds > 0) || watchSeconds > 3600) fail("launchlab: --watch needs 1..3600 seconds", 2);
     const polls = iterations > 0 ? iterations : 60;
     for (let poll = 0; poll < polls; poll += 1) {
       // Wait between readings, not before the first one. Poll 1 uses the opening read above: a second
@@ -87,10 +86,9 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
 
 async function commandLaunchlab(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
       const fixtureAt = argv.indexOf("--fixture");
-      const watchAt = argv.indexOf("--watch");
-      const iterationsAt = argv.indexOf("--iterations");
-      const watchSeconds = watchAt >= 0 ? Number(argv[watchAt + 1] ?? "0") : 0;
-      const iterations = iterationsAt >= 0 ? Number(argv[iterationsAt + 1] ?? "0") : 0;
+      // An absent flag is 0 here: one reading, and the default number of polls.
+      const watchSeconds = numericFlag(argv, "launchlab", "--watch", "1..3600 seconds", (seconds) => seconds >= 1 && seconds <= 3600) ?? 0;
+      const iterations = numericFlag(argv, "launchlab", "--iterations", "a whole number of at least 1", (polls) => Number.isSafeInteger(polls) && polls >= 1) ?? 0;
       await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (argv[fixtureAt + 1] ?? "") : "", watchSeconds, iterations);
       return;
     }
