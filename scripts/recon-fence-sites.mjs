@@ -106,7 +106,7 @@ function reachesApi(files, importers) {
   for (const file of reached) for (const importer of importers.get(file) ?? []) reached.add(importer);
   if (files.some(sf => !ts.isExternalModule(sf) || sf.referencedFiles.length > 0 ||
       sf.typeReferenceDirectives.length > 0 ||
-      (reached.has(sf.fileName) && /\.[cm]?jsx?$/i.test(sf.fileName)) ||
+      (reached.has(sf.fileName) && (sf.jsGlobalAugmentations?.size ?? 0) > 0) ||
       sf.statements.some(node => ts.isNamespaceExportDeclaration(node) ||
         ts.isModuleDeclaration(node) &&
         (ts.isStringLiteral(node.name) || (node.flags & ts.NodeFlags.GlobalAugmentation) !== 0)))) return undefined;
