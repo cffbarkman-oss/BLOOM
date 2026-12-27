@@ -484,6 +484,20 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.equal(store.healthObservation().newestEventTime, 1_800_000_200);
     assert.deepEqual(store.tradeSnapshotFor(mint).map(e => e.slot), fresh.tradeSnapshotFor(mint).map(e => e.slot));
   });
+
+  test("a " + size + " mint preserves ordering uncertainty when a primed rejected row is replaced without a transaction position", t => {
+    const path = join(directory(t), "events-ordering-uncertain.jsonl"), store = new FileEventStore(path, quiet), mint = mintName(0);
+    store.append(Array.from({ length: trades }, (_, n) => row(n, mint, 100 + n)));
+    const bad = row(9_960, mint, 9_960, { blockTime: 0, transactionIndex: 0 });
+    store.append([bad]);
+    assert.equal(store.historyStatus().orderingUncertain, false);
+    const fixed = row(9_960, mint, 9_960, { blockTime: 1_800_000_100 });
+    delete fixed.transactionIndex;
+    new FileEventStore(path, quiet).append([fixed]);
+    const fresh = new FileEventStore(path, quiet);
+    assert.equal(store.historyStatus().orderingUncertain, true);
+    assert.equal(store.historyStatus().orderingUncertain, fresh.historyStatus().orderingUncertain);
+  });
 }
 
 test("a malformed journal line does not make reads validate a quiet mint's rows", t => {

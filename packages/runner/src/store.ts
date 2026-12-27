@@ -649,7 +649,10 @@ export class FileEventStore {
       this.view.invalid.delete(prior);
       this.view.eventsById.delete(id);
       const eventIndex = this.view.events.indexOf(prior);
-      if (eventIndex >= 0) this.view.events.splice(eventIndex, 1);
+      if (eventIndex >= 0) {
+        this.view.events.splice(eventIndex, 1);
+        if (this.view.positionsSeen > eventIndex) this.view.positionsSeen = eventIndex;
+      }
       if (prior.kind === "trade" && prior.mint !== undefined) {
         const bucket = this.view.tradesByMint.get(prior.mint);
         if (bucket !== undefined) {
