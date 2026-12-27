@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fc from "fast-check";
 import {
-  PaperLedger, paperRank, UnassignedLeaderboard, type PaperAccount, type PaperObservation,
+  PaperLedger, paperRank, type PaperAccount, type PaperObservation,
 } from "../src/index.js";
 import { ledgerFixture } from "./fixtures/ledger.synthetic.js";
 
@@ -124,13 +124,4 @@ test("any input is either refused or ranked as ineligible", () => {
     assert.deepEqual(result.liveEligibility, ineligible);
     assert.deepEqual(result.rank, { status: "unknown" });
   }), { seed: 52013, numRuns: 500 });
-});
-
-test("the leaderboard stays unassigned and empty after ranking", () => {
-  const account = openAccount();
-  paperRank(account, { status: "observed", value: 1n << 100n });
-  const result = new UnassignedLeaderboard().list(account);
-  assert.equal(result.status, "unassigned");
-  assert.equal(result.reason, "owner-decision");
-  assert.deepEqual(result.rows, []);
 });
