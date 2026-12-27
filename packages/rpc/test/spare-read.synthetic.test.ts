@@ -1214,3 +1214,66 @@ test("B5: cancelling a poll mid-flight does not advance recovery boundary listed
     assert.ok(delivered.has("c" + slot), "slot " + slot + " must be recovered after mid-poll cancel");
   }
 });
+
+test("B5: cancelled poll newestSlot does not contaminate subsequent lagging poll recovery boundary", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  let cancelOnTx11: AbortController | undefined;
+  const makeRow = (slot: number) => ({ signature: "l" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      if (slot === 11 && cancelOnTx11 !== undefined) {
+        const ac = cancelOnTx11;
+        cancelOnTx11 = undefined;
+        ac.abort(new Error("mid-poll cancel"));
+      }
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  const delivered = new Set<string>();
+  const add = (batch: readonly { signature: string }[] | undefined) => {
+    for (const tx of batch ?? []) delivered.add(tx.signature);
+  };
+  for (let i = 1; i <= 10; i += 1) { newest = i; add((await observe(clock, fetcher)).outcome.delivered); }
+  // Cancel listing through slot 20 during tx 11
+  newest = 20;
+  cancelOnTx11 = new AbortController();
+  await assert.rejects(() => fetcher.fetchBatch(cancelOnTx11!.signal));
+  // Lagging provider lists only through slot 12
+  newest = 12;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  // Trigger spare listing through slot 30; recovery must still cover 13..19
+  stallOnce = true;
+  newest = 30;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  for (let i = 0; i < 20; i += 1) {
+    add((await observe(clock, fetcher)).outcome.delivered);
+  }
+  for (let slot = 1; slot <= 30; slot += 1) {
+    assert.ok(delivered.has("l" + slot), "slot " + slot + " must be recovered after lagging poll");
+  }
+});

@@ -624,7 +624,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const boundedRows = rows.length > limit ? rows.slice(0, limit) : rows;
     lastLength = boundedRows.length;
     newestSlot = Math.max(newestSlot, boundedRows[0]?.slot ?? 0);
-    if (boundedRows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) pendingListedTo = newestSlot;
+    if (boundedRows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) pendingListedTo = boundedRows[0]!.slot;
     const pageSigs = new Set(boundedRows.map((r) => r.signature));
     if (inFlightRecoveryPages !== undefined && boundedRows.length > 0) {
       if (inFlightRecoveryPages.length < 64) {
