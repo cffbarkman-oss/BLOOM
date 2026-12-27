@@ -957,7 +957,7 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   accept(undispatched, observeV2(closed), "a qualified closure before any handoff");
   w = witnessOf(undispatched);
   assert.deepEqual(tuple(w), tupleOf(v.initial), "undispatched closure released to (1, 1, 0, 1, 0)");
-  assert.deepEqual([w.consents, w.payments], [[first.consent], []], "undispatched closure consumes consent, no receipt");
+  assert.deepEqual([w.consents, w.handoffs, w.payments, w.held], [[first.consent], [], [], false], "undispatched closure consumes consent, no handoff, no receipt, unheld");
   refuse(undispatched, handoffV2(first), "a handoff of a leg released before its handoff");
   // Nor is a leg that was paid first. The payout may discharge the leg. A ledger that pays only handed-off
   // legs faults instead, recording the proved debit and holding the scope. Either way no handoff may follow.
@@ -972,7 +972,7 @@ function onceOnly(port: LedgerContractImplementationV2): void {
     assert.equal(unsentOutcome, "accepted", "payout before handoff without fault must be accepted");
     assert.equal(w.held, beforeUnsent.held, "payout before handoff without fault must not hold the scope");
     assert.deepEqual(tuple(w), tupleOf(v.paid), "payout before handoff discharged to (1, 0, 1, 0, 0)");
-    assert.deepEqual(w.payments, [{ claim: first.id, owner: alice, units: v.units }], "payout before handoff recorded one receipt");
+    assert.deepEqual([w.consents, w.handoffs, w.payments], [[first.consent], [], [{ claim: first.id, owner: alice, units: v.units }]], "payout before handoff preserves consent, creates no handoff, records one receipt");
   } else {
     assert.deepEqual(w.faults.filter(fault => !unsentFaults.includes(fault)), beforeUnsent.faults, "payout before handoff: changed a recorded fault");
     assert.deepEqual(unsentFaults.map(fault => [fault.debit, fault.credited]), [[v.units, v.units]], "payout before handoff left its debit unrecorded");
