@@ -18,11 +18,15 @@ A quote can expire before anything is signed. After signing, the poller tracks t
 | pending | Transaction observed at processed or confirmed commitment | Await finality, including after the height deadline |
 | failed | Finalized execution error | Inspect the error |
 | landed | Finalized success | Reconcile settlement |
-| reconciled-absent | Both absence proofs of owner pick B2, read at finality (synthetic test profile only) | A fresh priced consent before any new order |
+| reconciled-absent | Both absence proofs of owner pick B2, read at finality and bound to the order's signature or, for a wallet that never answered, to the message handed over (synthetic test profile only) | A fresh priced consent before any new order |
 
 The last valid block height bounds new inclusion. A lookup after that height can still reveal a transaction included earlier. Only finalized evidence closes an order that may be on chain: a confirmed block is one level below finality, so a confirmed landing or revert stays `pending` until a finalized status arrives.
 
-The absence proofs are owner pick B2 (8 Dec 2026, building on DEC 6 Dec #7): the block height read at `finalized` commitment is past the order's height, so it can no longer land, and nothing matching it executed in the window. `reconcileAbsence` checks both against the order's signature, whether or not its submission was recorded. Outside the synthetic test profile it is refused by the N1 owner-decision fence. A held order with no signature has no release path here.
+The absence proofs are owner pick B2 (8 Dec 2026, building on DEC 6 Dec #7): the block height read at `finalized` commitment is past the order's height, so it can no longer land, and nothing matching it executed in the window. `reconcileAbsence` checks both against the order's signature, whether or not its submission was recorded. Outside the synthetic test profile it is refused by the N1 owner-decision fence.
+
+A held order with no signature, a wallet hand-off that got no answer, is released by the same two proofs, bound to the message handed over (exec-06). `markHandedToWallet` takes the serialized message bytes, which the wallet signs, and keeps their SHA-256 as `handoff.messageSha256`. The evidence names that digest. Proof A is unchanged. Proof B reads the payer's address history over the whole validity window, from the quote's start slot to the finalized bank, and finds no transaction whose message is the one handed over (`matchingMessage: false`). Any signature, status or transfer match it names is a guess, and is refused. Expiry alone is refused too, and so are a read short of finalized and a window that starts after the quote's start slot. An order handed over without its bytes stays held until a signature turns up. The release writes the same receipt and history step as the signed path, so the fresh-consent and hold rules apply as they are. A late signature is still recorded on it (order-contract SPEC §1.4). The release stays its last step, so the order still reads as released. A chain status for that signature then contradicts the release (rev12-w-007). The incident is recorded and its holds apply, as on the signed path.
+
+Open before the N1 fence may open (order-contract SPEC §7): Q1 asks when Bark knows the validity window if a wallet may change the transaction, and Q2 asks what counts as a matching transaction. This build follows the exact-message reading of its queue item. A wallet that changes the message before it signs (a new blockhash, an added fee) makes another transaction, which these proofs do not look for. Until Charlie answers, the SPEC applies the strict readings, and the unsigned release stays behind the fence.
 
 ---
 
@@ -34,7 +38,7 @@ quoted -> handed to a wallet (still quoted) -> signed, rejected (definite declin
 signed -> submitted -> pending or unknown-pending-reconciliation
 signed -> unknown-pending-reconciliation (a sender refused it, or its height passed)
 submitted, pending or unknown-pending-reconciliation -> landed or failed (finalized status only)
-unknown-pending-reconciliation -> reconciled-absent (both B2 proofs, test profile only)
+unknown-pending-reconciliation -> reconciled-absent (both B2 proofs, test profile only; for the signature, or the message handed over)
 ~~~
 
 Every transition is timestamped and kept in the record's history, because the useful production
@@ -66,6 +70,12 @@ not a decline. With no answer by its height, `expireStale` holds it as
 by `inFlight()`, because a status lookup needs a signature. A signature that turns up later (a late
 wallet answer, or found another way) is recorded on the held order with `markSigned`; the order
 stays held until a finalized status or the absence proofs resolve it.
+
+Pass the message bytes to `markHandedToWallet`. Without them, the absence proofs never release a
+hand-off. The same hand-off again adds nothing. A repeat with other bytes, or with bytes where the
+first had none, is refused, and one message belongs to just one order. A hand-off is never
+`expired`. A stored history with an expired step after the hand-off is refused on load, like any
+row the store cannot vouch for: the store reports itself incomplete.
 
 ---
 

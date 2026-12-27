@@ -153,8 +153,6 @@ function watching(): { watcher: PumpLaunchWatcher; launches: string[]; errors: E
   return { watcher, launches, errors };
 }
 
-test.todo("TODO(frontier: F16) AUD-068: verified event provenance in the protected launch watcher");
-
 test("AUD-149 reports an incomplete event and continues within the same notification", () => {
   const errors: Error[] = [];
   const watcher = new PumpLaunchWatcher({ url: ENDPOINT, onLaunch: () => {}, onError: error => errors.push(error) });

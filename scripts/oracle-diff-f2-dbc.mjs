@@ -26,10 +26,13 @@ function compareAdapter(input, adapter) {
   // Do not strip fees, invent a deployed configuration, or run a different
   // request to obtain an apparent agreement. Unsupported rows remain in
   // the report as unavailable/disagreeing.
+  if (input.synthetic !== true || !["exact-in", "partial", "exact-out"].includes(input.mode))
+    throw new TypeError("invalid synthetic DBC request");
   if (!input.fee || input.fee.numerator !== 0n || input.fee.rate !== "static" ||
-      input.fee.referralEligible || input.transferExtensions !== "absent")
+      input.fee.referralEligible !== false || !["input-quote", "output-base"].includes(input.fee.side) ||
+      input.transferExtensions !== "absent")
     return { status: "unavailable", reason: "zero-trade-fee-only" };
-  if (input.segments.length !== 1)
+  if (!Array.isArray(input.segments) || input.segments.length !== 1)
     return { status: "unavailable", reason: "one-segment-only" };
   const l = input.segments[0].liquidity, p = input.sqrtPrice;
   // Restrict the shared fixture geometry to integer virtual reserves:
@@ -49,9 +52,9 @@ function compareAdapter(input, adapter) {
     sqrt: result.post.sqrt, inventory: result.post.inventory, raised: result.post.raised };
 }
 
-export async function runDbcDiff() {
+export async function runDbcDiff(vectors = dbcBoundaryVectors) {
   if (process.env.BARK_FRONTIER_PROFILE !== undefined && process.env.BARK_FRONTIER_PROFILE !== "test")
     throw new Error("F2 oracle comparisons require the synthetic test profile");
   const { adapters } = await import("../packages/frontier-curve/dist/src/model.synthetic.js");
-  return buildReport(dbcBoundaryVectors, oracleProjection, input => compareAdapter(input, adapters["dbc-damm"]));
+  return buildReport(vectors, oracleProjection, input => compareAdapter(input, adapters["dbc-damm"]));
 }

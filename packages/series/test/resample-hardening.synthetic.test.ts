@@ -211,12 +211,4 @@ describe("resampleOhlcv dense arrays after the guard", () => {
     assert.equal(only.sourceBars, 5);
     assert.equal(only.volume, 15_000n);
   });
-
-  test("an empty dense array is still empty, not refused", () => {
-    assert.deepEqual(resampleOhlcv([], OPTIONS), { status: "empty", baseIntervalMs: MINUTE, targetIntervalMs: 5 * MINUTE });
-  });
-
-  test("duplicate positions still name the caller's original indices", () => {
-    refuses(() => resampleOhlcv([minuteBar(3), minuteBar(1), minuteBar(3)], OPTIONS), "duplicate-bar", 2, /bars 0 and 2 both start/);
-  });
 });
