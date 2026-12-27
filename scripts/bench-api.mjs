@@ -36,8 +36,12 @@ const logger = Object.freeze({ log() {} });
 /** Fictional launch+trade distribution, 100 mints, 91 traders. Prices/amounts are
  * recorded constants (no quote, fee, fill or settlement computation). Slot order
  * and time are independent of the wall clock and size; all prefixes are identical.
+ * A row index is a nonnegative safe integer whose slot (i + 1) is one too. Any other
+ * value would still format, for example -1 as slot 0 and "5" as slot "51".
  */
 export function seedEvent(i) {
+  if (!Number.isSafeInteger(i) || i < 0 || i >= Number.MAX_SAFE_INTEGER)
+    throw new Error("Invalid seed index: expected a nonnegative safe integer");
   const mint = "synthetic-mint-" + i % MINTS;
   const kind = i < MINTS ? "launch" : "trade";
   const signature = "synthetic-event-" + i;
@@ -58,8 +62,11 @@ export function seedEvent(i) {
  * of setup (outside every timed window) off the 1M size (ci-23). Every variable part
  * is a safe integer (formatted by `+` exactly as JSON formats it) or a fixed ASCII
  * literal with nothing to escape. The synthetic tests pin the equality on every
- * branch, and the 1,000-row journal file against the generic serialiser. */
+ * branch, and the 1,000-row journal file against the generic serialiser. It refuses
+ * the same indexes as seedEvent. */
 export function seedLine(i) {
+  if (!Number.isSafeInteger(i) || i < 0 || i >= Number.MAX_SAFE_INTEGER)
+    throw new Error("Invalid seed index: expected a nonnegative safe integer");
   const kind = i < MINTS ? "launch" : "trade";
   const signature = "synthetic-event-" + i;
   return '{"synthetic":true,"id":"' + signature + ":bark:" + kind + ':0","kind":"' + kind +
@@ -71,7 +78,12 @@ export function seedLine(i) {
       '"trader":"synthetic-wallet-' + i % 91 + '","side":"' + (i % 2 === 0 ? "buy" : "sell") + '"}}');
 }
 
+/** Write rows 0..count-1 to a new file; 0 rows is an empty journal. A bad count is
+ * refused before the file exists: -1 and NaN used to leave an empty journal, 1.5
+ * wrote two rows, and Infinity never stopped writing. */
 export function writeSeed(path, count) {
+  if (!Number.isSafeInteger(count) || count < 0)
+    throw new Error("Invalid seed count: expected a nonnegative safe integer");
   // Write bounded chunks, not one million retained strings, then reopen via the
   // ordinary file-backed store to exercise its actual in-memory read indexes.
   const fd = openSync(path, "wx", 0o600);
@@ -85,10 +97,27 @@ export function writeSeed(path, count) {
   } finally { closeSync(fd); }
 }
 
+/** Nearest-rank percentile of nonnegative finite samples, in any order: the smallest
+ * sample whose share of the set (rank / n) is at least `fraction`, a number in [0, 1].
+ * 0 is the minimum and 1 the maximum. The caller's array is only read. */
 export function percentile(values, fraction) {
-  if (values.length === 0 || !values.every(value => Number.isFinite(value) && value >= 0) ||
-      !(fraction > 0 && fraction <= 1)) throw new Error("Invalid percentile input");
-  return [...values].sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1];
+  if (!Array.isArray(values) || values.length === 0)
+    throw new Error("Invalid percentile input: expected a non-empty array of samples");
+  if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1)
+    throw new Error("Invalid percentile input: expected a fraction within 0 to 1");
+  // Check the copy, where a hole has become undefined. every() on the caller's sparse
+  // array would skip it.
+  const sorted = [...values];
+  if (!sorted.every(value => Number.isFinite(value) && value >= 0))
+    throw new Error("Invalid percentile input: expected finite nonnegative samples");
+  sorted.sort((a, b) => a - b);
+  // n * fraction can round across an integer (100 * 0.07 is 7.000000000000001), which
+  // moves the rank by one. Comparing rank / n with the fraction settles it.
+  const n = sorted.length;
+  let rank = Math.max(1, Math.ceil(n * fraction));
+  if (rank > 1 && (rank - 1) / n >= fraction) rank--;
+  else if (rank / n < fraction) rank++;
+  return sorted[rank - 1];
 }
 
 // These are event-backed legacy read routes. Other routes use separately injected

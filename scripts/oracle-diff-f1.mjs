@@ -5,8 +5,9 @@ import { buildReport, updateReport } from "./oracle-diff.mjs";
 import { evaluateF1Vector, f1Vectors } from "../docs/oracles/staged/dist/src/f1-vectors.synthetic.js";
 
 const reportPath = new URL("../docs/oracles/f1-diffs.synthetic.json", import.meta.url);
+const exactOutWitness = "not-compared: continuous debit not exposed by engine";
 
-function expectedProjection(input) {
+export function expectedProjection(input) {
   const result = evaluateF1Vector(input);
   if (input.operation !== "quote") return result;
   if (result.status === "refused") return {
@@ -20,9 +21,7 @@ function expectedProjection(input) {
   // Exact-out oracle's continuous debit and implementation's unrounded
   // receipt witness have different units. The shared comparison includes
   // discrete debit/receipt and reserve-stage witness, not that extra field.
-  return input.request.mode === "exact-in" ? { ...common, exact } : {
-    ...common, exact: "not-compared: continuous debit not exposed by engine",
-  };
+  return { ...common, exact: input.request.mode === "exact-in" ? exact : exactOutWitness };
 }
 
 function normalizedState(state) {
@@ -38,9 +37,17 @@ const refusals = new Map([
   ["insufficient backing", "insolvent"],
 ]);
 
+export function quoteRefusal(error) {
+  if (!(error instanceof RangeError)) throw error;
+  const reason = refusals.get(error.message);
+  if (reason === undefined) throw error; // Unknown errors stay explicit disagreement rows.
+  return { status: "refused", reason };
+}
+
 export async function runF1Diff() {
-  if (process.env.BARK_FRONTIER_PROFILE !== undefined && process.env.BARK_FRONTIER_PROFILE !== "test") {
-    throw new Error("F1 oracle comparisons require the synthetic test profile");
+  const profile = process.env.BARK_FRONTIER_PROFILE;
+  if (profile !== undefined && profile !== "test") {
+    throw new Error("F1 oracle comparisons require the synthetic test profile (BARK_FRONTIER_PROFILE=test)");
   }
   const { createTestEngine } = await import("../packages/frontier-curve/dist/src/engine.js");
   const { ExactRationalPolicy, ConservativeIntegerPolicy } = await import("../packages/frontier-curve/dist/src/policy.js");
@@ -95,23 +102,22 @@ export async function runF1Diff() {
     const state = engine.snapshot(input.sold, input.backing);
     if (input.operation === "graduation") return engine.budget(state);
     const { side, mode, amount } = input.request;
+    let q;
     try {
-      const q = engine.quote(state, side, mode, amount);
-      const { service, creator, restrictedSupport, pool, total } = q.fees;
-      return {
-        status: "quoted", debit: q.amountIn, receipt: q.amountOut,
-        principal: side === "buy" ? q.stateAfter.actualQuoteReserve - state.actualQuoteReserve
-          : state.actualQuoteReserve - q.stateAfter.actualQuoteReserve,
-        fees: [service, creator, restrictedSupport, pool], feeTotal: total,
-        exact: mode === "exact-in" ? q.exactAmountOut : "not-compared: continuous debit not exposed by engine",
-        stage: q.reserveStage, state: normalizedState(q.stateAfter), executable: !q.dust,
-      };
+      q = engine.quote(state, side, mode, amount);
     } catch (error) {
-      if (error instanceof RangeError && refusals.has(error.message)) {
-        return { status: "refused", reason: refusals.get(error.message) };
-      }
-      throw error; // Unknown errors stay explicit disagreement rows.
+      return quoteRefusal(error);
     }
+    // Projection failures must never be reported as engine refusals.
+    const { service, creator, restrictedSupport, pool, total } = q.fees;
+    return {
+      status: "quoted", debit: q.amountIn, receipt: q.amountOut,
+      principal: side === "buy" ? q.stateAfter.actualQuoteReserve - state.actualQuoteReserve
+        : state.actualQuoteReserve - q.stateAfter.actualQuoteReserve,
+      fees: [service, creator, restrictedSupport, pool], feeTotal: total,
+      exact: mode === "exact-in" ? q.exactAmountOut : exactOutWitness,
+      stage: q.reserveStage, state: normalizedState(q.stateAfter), executable: !q.dust,
+    };
   }
   return buildReport(f1Vectors, expectedProjection, compare);
 }

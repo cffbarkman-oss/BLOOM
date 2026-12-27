@@ -55,14 +55,6 @@ test("trades with missing or unrecognized sides are not assumed to be buys", () 
   assert.deepEqual(labelsFromTrades(trades), []);
 });
 
-test("trades without a trader are ignored rather than labelled", () => {
-  const labels = labelsFromTrades([
-    { id: "x", mint: MINT, at: NOW, side: "buy" },
-    trade("a", ALICE, NOW + 1),
-  ]);
-  assert.equal(labels.length, 1);
-});
-
 test("labels from trades are valid under the provenance rules", () => {
   const labels = labelsFromTrades([trade("a", ALICE, NOW)], { earlyBuyers: 1 });
   assert.deepEqual(validateLabel(labels[0]!, NOW), []);

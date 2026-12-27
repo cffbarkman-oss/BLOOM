@@ -136,8 +136,39 @@ export interface TokenPageInput {
   launch: LaunchState;
   authenticity: { verified: boolean; warnings: string[] };
   now: number;
-  /** Optional display window for markers; defaults to the first and last candle. */
+  /**
+   * Optional display window for markers, both ends included. The default runs from the first candle's
+   * start to the last second of the newest candle, whose length is taken as the smallest gap between
+   * consecutive starts. One candle shows no gap, so only markers at its start are kept. With no
+   * candles every marker is kept.
+   */
   window?: { from: number; to: number };
+}
+
+/** The marker window a page uses when its caller names none. Expects candles `assertCandles` accepted. */
+function defaultMarkerWindow(candles: readonly Candle[]): { from: number; to: number } {
+  const first = candles[0];
+  const last = candles[candles.length - 1];
+  if (first === undefined || last === undefined) {
+    // No candle bounds the display, so no marker is outside it. markersInWindow refuses infinite
+    // bounds; the widest finite ones keep its validation and its sorting.
+    return { from: -Number.MAX_VALUE, to: Number.MAX_VALUE };
+  }
+  // One candle alone does not show its interval, and guessing one could place a later event inside
+  // it. So the window stays at that candle's start.
+  if (candles.length === 1) return { from: first.time, to: last.time };
+  // Buckets without trades have no candle, so a gap can span several intervals. The smallest gap is
+  // the closest estimate of the interval that the starts alone can show.
+  let gap = Number.POSITIVE_INFINITY;
+  let previous = first.time;
+  for (let position = 1; position < candles.length; position += 1) {
+    const time = candles[position]!.time;
+    gap = Math.min(gap, time - previous);
+    previous = time;
+  }
+  // Starts are whole Unix seconds. The floor of 0 keeps the window from ending before the last start
+  // if a caller passes fractional ones, which assertCandles allows.
+  return { from: first.time, to: last.time + Math.max(gap - 1, 0) };
 }
 
 const ORDER: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
@@ -172,8 +203,11 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
     throw new Error("platform fee must be an integer within 0..10000 bps");
   }
 
-  const from = input.window?.from ?? input.candles[0]?.time ?? 0;
-  const to = input.window?.to ?? input.candles[input.candles.length - 1]?.time ?? 0;
+  // A caller's window is used as given; a bound it leaves out falls back to a candle's start.
+  const { from, to } = input.window == null ? defaultMarkerWindow(input.candles) : {
+    from: input.window.from ?? input.candles[0]?.time ?? 0,
+    to: input.window.to ?? input.candles[input.candles.length - 1]?.time ?? 0,
+  };
 
   const sortedRisks = [...input.risks].sort((a, b) => ORDER[b.severity] - ORDER[a.severity]);
   const phase = launchPhase(input.launch);

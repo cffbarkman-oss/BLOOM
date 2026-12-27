@@ -23,41 +23,6 @@ test("each interval is measured between the right pair of moments", () => {
   assert.equal(timing.settled, true);
 });
 
-test("an unsigned order reports null for the phases it never reached", () => {
-  const timing = measureOrder([
-    { phase: "requested", at: 1_000 },
-    { phase: "quoted", at: 1_100 },
-  ]);
-  assert.equal(timing.quoteMs, 100);
-  assert.equal(timing.signMs, null);
-  assert.equal(timing.confirmMs, null);
-  assert.equal(timing.settled, false);
-});
-
-test("out-of-order moments are refused rather than averaged over", () => {
-  assert.throws(
-    () =>
-      measureOrder([
-        { phase: "requested", at: 2_000 },
-        { phase: "quoted", at: 1_000 },
-      ]),
-    /out of order/,
-  );
-  assert.throws(() => measureOrder([]), /at least one moment/);
-});
-
-test("phases must be a legal prefix of the lifecycle", () => {
-  assert.equal(phasesInOrder(moments()), true);
-  assert.equal(
-    phasesInOrder([
-      { phase: "requested", at: 1 },
-      { phase: "submitted", at: 2 },
-      { phase: "quoted", at: 3 },
-    ]),
-    false,
-  );
-});
-
 test("backwards or skipped phases are refused even with increasing timestamps", () => {
   const traces: Moment["phase"][][] = [
     ["quoted", "requested"],

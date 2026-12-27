@@ -60,6 +60,8 @@ test("does not treat repeated buys from one wallet as a bundle", () => {
       bundledTokenShare: 0,
       largestBundle: 0,
       score: 0,
+      buysExamined: 2,
+      withoutFunder: funder === undefined ? 2 : 0,
     });
   }
 });
