@@ -6,8 +6,8 @@
  * Conflict-free registers (docs-registers-conflict-free, 15 Dec 2026): the counts that come from
  * the packages (package total, test totals, system suite) are aggregates of the per-package
  * fragments in docs/registers.d/. On a pull request branch they stay as on main and are not
- * checked for currency; a change to them fails (update the package's fragment instead). On main
- * they must equal the rendering, exactly as before. Every other count is checked in both modes.
+ * checked for currency; a change to them fails, except in a pure refresh. On main they must equal
+ * the rendering (a notice on CI push and nightly runs). Every other count is checked in both modes.
  * See docs/registers.d/README.md.
  *
  * Usage: node scripts/counts.mjs --write | --check [--mode=pr|main]
@@ -64,7 +64,24 @@ export function registersMode({ root = process.cwd(), env = process.env, mode } 
   }
 }
 
+/**
+ * On a CI push or nightly schedule run of main (GITHUB_EVENT_NAME=push or schedule, and
+ * GITHUB_REF=refs/heads/main), package-derived register drift is a non-failing notice, so a
+ * stale register cannot stop npm test in pretest. workflow_dispatch, explicit --mode=main,
+ * and registers-refresh --check remain strictly hard-failing.
+ */
+export function registersDriftNoticeOnly({ mode, env = process.env, explicitMode } = {}) {
+  return mode === "main"
+    && explicitMode === undefined
+    && ["push", "schedule"].includes(env.GITHUB_EVENT_NAME)
+    && env.GITHUB_REF === "refs/heads/main";
+}
+
 const baseCache = new Map();
+/** Drop the pull-request base cache so an in-process registers check sees later Git mutations. */
+export function resetRegistersCache() {
+  baseCache.clear();
+}
 /**
  * What a pull request branch changes, against its base (BARK_COMMIT_SCOPE_BASE, BARK_BASE_REF,
  * then origin/main, as the commit scope gate): the merge base, the base tip, and every path the
@@ -98,26 +115,25 @@ export function pullRequestBase({ root = process.cwd(), env = process.env } = {}
 
 const partsOf = (text, patterns) => patterns.map(pattern => (text.match(pattern) ?? [""])[0]);
 const sameParts = (a, b) => a.length === b.length && a.every((part, index) => part === b[index]);
+// One generated package fragment, by the file names index.mjs accepts. The folder's README.md is prose.
+const FRAGMENT_PATH = /^docs\/registers\.d\/[a-z0-9][a-z0-9-]*\.json$/;
 
 /**
  * Pull-request-mode rule for one aggregate file: its package-derived parts must be as on the
  * merge base (or as on the base tip, when main moved on). The one exception is a pure refresh
- * pull request: it changes nothing but aggregate registers and leaves this file fully current
- * (`current`). The message names the fragment to update instead.
+ * pull request: it changes nothing but aggregate registers and package fragments, and leaves
+ * this file fully current (`current`). The message says what to restore otherwise.
  */
 export function pullRequestPartProblems({ root = process.cwd(), env = process.env, path, text, patterns, current, label }) {
   const base = pullRequestBase({ root, env });
   const now = partsOf(text, patterns);
   if (sameParts(now, partsOf(base.read(base.mergeBase, path), patterns)) ||
       sameParts(now, partsOf(base.read(base.tip, path), patterns))) return [];
-  const refreshOnly = [...base.changed].every(changed => AGGREGATE_REGISTERS.includes(changed));
+  const refreshOnly = [...base.changed].every(changed => AGGREGATE_REGISTERS.includes(changed) || FRAGMENT_PATH.test(changed));
   if (refreshOnly && current) return [];
-  const fragments = [...base.changed].filter(changed => changed.startsWith(FRAGMENT_DIR + "/") && changed.endsWith(".json")).sort();
   return [path + " " + label + ": this pull request changes a generated part, but on pull requests the aggregate registers stay as on " +
-    base.name + " and are refreshed on main after the merge (node scripts/registers-refresh.mjs). Restore " + path +
-    "'s generated parts from " + base.name + " and update " +
-    (fragments.length > 0 ? fragments.join(", ") : FRAGMENT_DIR + "/<package directory>.json") +
-    " instead (node scripts/index.mjs writes it)"];
+    base.name + " and are refreshed nightly on main (node scripts/registers-refresh.mjs). Restore " + path +
+    "'s generated parts from " + base.name + " (no per-PR docs/registers.d/*.json commit is needed)"];
 }
 
 // Shared with the package index so the per-package rows and the prose use the same convention.
@@ -207,7 +223,9 @@ export function matrixSummaryProblems(mapText) {
  */
 export function updateCounts({ root = process.cwd(), write = false, paths, mode, fragments, env = process.env } = {}) {
   try {
+    const explicitMode = mode;
     mode ??= registersMode({ root, env });
+    const driftNoticeOnly = !write && registersDriftNoticeOnly({ mode, env, explicitMode });
     const read = (path) => readFileSync(join(root, path), "utf8");
     const json = (path) => JSON.parse(read(path));
     let packages, tests, systemTests;
@@ -283,7 +301,7 @@ export function updateCounts({ root = process.cwd(), write = false, paths, mode,
     };
     const selected = (files) => [...files].filter(([path]) => paths === undefined || paths.includes(path));
     const full = renderAll(false);
-    const files = mode === "pr" ? renderAll(true) : full;
+    const files = (mode === "pr" || driftNoticeOnly) ? renderAll(true) : full;
     const changed = selected(files).filter(([, { original, rendered }]) => original !== rendered);
     if (write) {
       // Render and validate all documents before writing any; a malformed template is a failure.
@@ -291,6 +309,14 @@ export function updateCounts({ root = process.cwd(), write = false, paths, mode,
       return [];
     }
     const problems = changed.map(([path]) => path + " has stale counts; run node scripts/counts.mjs --write");
+    if (driftNoticeOnly) {
+      const hardChanged = new Set(changed.map(([path]) => path));
+      for (const [path, { original, rendered }] of selected(full)) {
+        if (original !== rendered && !hardChanged.has(path)) {
+          console.log("registers-drift notice (push to main): " + path + " has stale package-derived counts; run node scripts/registers-refresh.mjs");
+        }
+      }
+    }
     if (mode === "pr") {
       for (const [path, { original, rendered }] of selected(full)) {
         problems.push(...pullRequestPartProblems({ root, env, path, text: original, patterns: PACKAGE_COUNT_PARTS[path],
@@ -312,24 +338,35 @@ export function modeFlag(args) {
   return { mode: match[1], rest: args.filter(arg => arg !== flags[0]) };
 }
 
-if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+/** Same contract as `node scripts/counts.mjs ...`, callable in-process for tests. */
+export function runCountsCli({
+  root = process.cwd(),
+  argv = process.argv.slice(2),
+  env = process.env,
+  stdout = process.stdout,
+  stderr = process.stderr,
+} = {}) {
   let parsed;
   try {
-    parsed = modeFlag(process.argv.slice(2));
+    parsed = modeFlag(argv);
   } catch {
     parsed = { rest: [] };
   }
   const args = parsed.rest;
   if (args.length !== 1 || !["--write", "--check"].includes(args[0])) {
-    console.error("usage: node scripts/counts.mjs --write | --check [--mode=pr|main]");
-    process.exitCode = 2;
-  } else {
-    const problems = updateCounts({ write: args[0] === "--write", mode: parsed.mode });
-    if (problems.length > 0) {
-      console.error("counts failed:\n  - " + problems.join("\n  - "));
-      process.exitCode = 1;
-    } else {
-      console.log(args[0] === "--write" ? "counts regenerated" : "counts ok: generated counts match the source data");
-    }
+    stderr.write("usage: node scripts/counts.mjs --write | --check [--mode=pr|main]\n");
+    return 2;
   }
+  const problems = updateCounts({ root, write: args[0] === "--write", mode: parsed.mode, env });
+  if (problems.length > 0) {
+    stderr.write("counts failed:\n  - " + problems.join("\n  - ") + "\n");
+    return 1;
+  }
+  stdout.write((args[0] === "--write" ? "counts regenerated" : "counts ok: generated counts match the source data") + "\n");
+  return 0;
+}
+
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const code = runCountsCli();
+  if (code) process.exitCode = code;
 }
