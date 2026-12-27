@@ -282,7 +282,7 @@ test("recovered malformed row does not contaminate another mint's coarse candles
   }
 });
 
-test("previously valid trade identity survives malformed enrichment followed by partial JSONL suffix", () => {
+test("trade identity survives bad enrichment + JSONL suffix", () => {
   const dir = mkdtempSync(join(tmpdir(), "bark-candle-identity-"));
   try {
     const path = join(dir, "events.ndjson");
