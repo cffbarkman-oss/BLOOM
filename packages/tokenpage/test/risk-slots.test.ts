@@ -669,3 +669,17 @@ test("contract: a burned part refuses a permanent field", () => {
   refused({ "lp-lock": { state: "lp", poolType: "concentrated", pool: "pool", source: "lp-read", observedAt: AT, total: 100n,
     parts: [{ kind: "burned", amount: 100n, feeRights: null, permanent: "false" }], otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }, /permanent/);
 });
+
+test("contract: LP source labels are controlled identifiers or the neutral lp-read", () => {
+  for (const source of ["GoPlus: Locked LP: 0%", "LP tokens aren't locked", "GoPlus: LP is not currently locked"]) {
+    const lp = row(build({ "lp-lock": { state: "lp", poolType: "lp-token", pool: "pool", source, observedAt: AT, total: 1000n,
+      parts: [], unknownReason: "field-missing", otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }), "lp-lock");
+    assert.equal(lp.source, "lp-read", source);
+    assert.equal(lp.lp?.source, "lp-read", source);
+    const unknown = row(build({ "lp-lock": { state: "unknown", reason: "field-missing", source, observedAt: AT } }), "lp-lock");
+    assert.equal(unknown.source, "lp-read", source);
+  }
+  const kept = row(build({ "lp-lock": { state: "lp", poolType: "lp-token", pool: "pool", source: "pool-read", observedAt: AT, total: 1000n,
+    parts: [], unknownReason: "field-missing", otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }), "lp-lock");
+  assert.equal(kept.source, "pool-read");
+});

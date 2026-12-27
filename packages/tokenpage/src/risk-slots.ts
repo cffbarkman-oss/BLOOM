@@ -534,6 +534,11 @@ const SOURCE_LABEL: Readonly<Record<string, string>> = Object.freeze({
   "read": "Bark read",
 });
 
+/** RS L-3: an LP row returns a known source identifier, or the neutral "lp-read"; caller prose never comes back as the source. */
+function controlledLpSource(source: string): string {
+  return Object.hasOwn(SOURCE_LABEL, source) || source === "lp-read" ? source : "lp-read";
+}
+
 function sourceLabel(source: string, provider: boolean): string {
   const known = Object.hasOwn(SOURCE_LABEL, source) ? SOURCE_LABEL[source] : undefined;
   if (known !== undefined) return known as string;
@@ -729,7 +734,7 @@ function unknownRow(id: RiskSlotId, record: Record<string, unknown>, now: number
   else refuseField(record, "values", id, "is only for sources-disagree");
   return {
     id, label: SLOT_LABEL[id], state: "unknown", finding: null, severity: null, reason,
-    text, source: id === "lp-lock" && (LP_UNLOCKED_WORDING.test(source.normalize("NFKC")) || FORBIDDEN_WORDING.test(source.normalize("NFKC"))) ? "lp-read" : source, observedAt, evidence: null, values, lp: null, changeableBy: null,
+    text, source: id === "lp-lock" ? controlledLpSource(source) : source, observedAt, evidence: null, values, lp: null, changeableBy: null,
   };
 }
 
@@ -813,7 +818,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   if (id !== "lp-lock") fail(id, "an LP read belongs to the lp-lock slot");
   const pool = requireText(record, "pool", id);
   const source = requireText(record, "source", id);
-  const lpSource = LP_UNLOCKED_WORDING.test(source.normalize("NFKC")) || FORBIDDEN_WORDING.test(source.normalize("NFKC")) ? "lp-read" : source;
+  const lpSource = controlledLpSource(source);
   const observedAt = requireObservedAt(record, id, now);
   const others = record.otherPoolsNotChecked;
   if (typeof others !== "number" || !Number.isSafeInteger(others) || others < 0) {
