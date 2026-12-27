@@ -1099,8 +1099,20 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   // Three separately dispatched obligations: one reservation, then one handoff per leg.
   const dispatch = (session: LedgerSessionV2) => {
     accept(session, reserveV2(...legs), "reserve all three legs");
-    assert.deepEqual(tuple(witnessOf(session)), tupleOf(v.reserved), "reserved tuple before handoff (15, 15, 0, 0, 15)");
-    for (const leg of legs) accept(session, handoffV2(leg), "a handoff of each leg");
+    const afterReserve = witnessOf(session);
+    assert.deepEqual(tuple(afterReserve), tupleOf(v.reserved), "reserved tuple before handoff (15, 15, 0, 0, 15)");
+    assert.deepEqual([afterReserve.consents, afterReserve.handoffs], [legs.map(leg => leg.consent).sort(), []],
+      "reservation consumes all three consents and creates no handoff");
+    const dispatched: string[] = [];
+    for (const leg of legs) {
+      const beforeHandoff = witnessOf(session);
+      accept(session, handoffV2(leg), "a handoff of each leg");
+      dispatched.push(leg.id);
+      const afterHandoff = witnessOf(session);
+      assert.deepEqual(afterHandoff.handoffs, [...dispatched].sort(), "handoff records only dispatched legs");
+      assert.deepEqual({ ...afterHandoff, handoffs: beforeHandoff.handoffs }, beforeHandoff,
+        "handoff changes only handoffs");
+    }
   };
   dispatch(s);
   assert.deepEqual(tuple(witnessOf(s)), tupleOf(v.reserved), "reserved tuple (15, 15, 0, 0, 15)");
