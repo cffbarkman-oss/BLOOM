@@ -2,7 +2,7 @@ import { BackpackVenue, parseBackpackAssets, resolveToken, resolveWithOverrides 
 import { renderResolution, exitCodeFor } from "../resolve-cmd.js";
 import { describeSource, readAssetCache, writeAssetCache } from "../asset-cache.js";
 import { readFileSync } from "node:fs";
-import { type Args, fail, serializeJson } from "./shared.js";
+import { type Args, fail, numericFlag, serializeJson } from "./shared.js";
 
 async function runResolve(symbol: string, chain: string, assetsPath: string, json: boolean, cachePath: string, maxAgeSeconds: number): Promise<void> {
   let assets;
@@ -45,8 +45,9 @@ async function commandResolve(args: Args, argv: readonly string[] = process.argv
       const index = argv.indexOf(flag);
       return index >= 0 ? (argv[index + 1] ?? "") : "";
     };
-    const maxAgeRaw = Number(valueOf("--max-age"));
-    await runResolve(args.target, valueOf("--chain"), valueOf("--assets"), args.json, valueOf("--cache"), Number.isFinite(maxAgeRaw) && maxAgeRaw > 0 ? maxAgeRaw : 3600);
+    // 0 is a real limit: only a cache written this very millisecond is fresh.
+    const maxAge = numericFlag(argv, "resolve", "--max-age", "a number of seconds of at least 0", (seconds) => seconds >= 0) ?? 3600;
+    await runResolve(args.target, valueOf("--chain"), valueOf("--assets"), args.json, valueOf("--cache"), maxAge);
     return;
   }
 

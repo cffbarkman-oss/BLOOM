@@ -1,7 +1,7 @@
 import { LiquidityWatch, withLockedLiquidityState } from "@bark/alerts";
 import { measureDexScreenerPairs } from "@bark/venues";
 import { readFileSync } from "node:fs";
-import { type Args, fail, serializeJson } from "./shared.js";
+import { type Args, fail, numericFlag, serializeJson } from "./shared.js";
 
 async function commandLiqalert(args: Args, argv: readonly string[] = process.argv): Promise<void> {
     const valueOf = (flag: string): string => { const index = argv.indexOf(flag); return index >= 0 ? (argv[index + 1] ?? "") : ""; };
@@ -20,8 +20,9 @@ async function commandLiqalert(args: Args, argv: readonly string[] = process.arg
       }
     }
     const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
-    const minDrop = Number(valueOf("--min-drop-bps"));
-    const options = Number.isFinite(minDrop) && minDrop > 0 ? { minDropBps: minDrop } : {};
+    // Checked before the state file is locked or read. The watch itself holds the default threshold.
+    const minDropBps = numericFlag(argv, "liqalert", "--min-drop-bps", "a number of bps within 0..10000", (bps) => bps >= 0 && bps <= 10_000);
+    const options = minDropBps === undefined ? {} : { minDropBps };
     let usd: number | null;
     let alert: ReturnType<LiquidityWatch["observe"]>;
     try {
