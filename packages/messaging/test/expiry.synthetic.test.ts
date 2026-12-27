@@ -563,3 +563,58 @@ test("sweep refuses to persist a backdated expiry when an intervening record at 
     assert.equal(items.every(x => x.state === "expired" && x.content === undefined), true);
   }
 });
+
+test("sweep accepts fallback repository records with reordered keys while rejecting mutations", () => {
+  const inner = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+  let at = START;
+  let mode: "normal" | "reorder-second" | "mutate-second" = "normal";
+  let reads = 0;
+  const reorderKeys = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(reorderKeys);
+    if (value && typeof value === "object") {
+      const entries = Object.entries(value as Record<string, unknown>).reverse();
+      return Object.fromEntries(entries.map(([k, v]) => [k, reorderKeys(v)]));
+    }
+    return value;
+  };
+  const repo: CommunityRepository<MessagingRecord> = {
+    append: r => inner.append(r),
+    get: id => inner.get(id),
+    all: () => {
+      reads += 1;
+      const rows = inner.all();
+      if (mode === "reorder-second" && reads >= 2) {
+        return rows.map(r => reorderKeys(r)) as MessagingRecord[];
+      }
+      if (mode === "mutate-second" && reads >= 2 && rows.length > 0) {
+        const copy = rows.map(r => structuredClone(r));
+        copy[0] = { ...copy[0], at: copy[0].at + 1 };
+        return copy;
+      }
+      return rows;
+    },
+  };
+  const service = new MessagingService(repo, () => at, {
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    relationship: () => "friends",
+    eligibility: () => ({ eligible: true, reason: "eligible" }),
+  });
+  const alice = user("synthetic-alice-reordered-keys");
+  const room = service.createRoom(alice, { kind: "group", title: "Synthetic reordered keys" }, "synthetic-reordered-keys");
+  const scope: MessageScope = { kind: "room", id: room.id };
+  const sent = service.send(alice, scope, "Synthetic reordered payload");
+  at = sent.expiresAt;
+  reads = 0;
+  mode = "reorder-second";
+  assert.equal(service.expire(), 1);
+  assert.ok(reads >= 2);
+  reads = 0;
+  const items = service.messages(alice, scope).items;
+  assert.equal(items.length, 1);
+  assert.equal(items[0].state, "expired");
+  assert.equal(items[0].content, undefined);
+
+  reads = 0;
+  mode = "mutate-second";
+  assert.throws(() => service.messages(alice, scope), /Invalid messaging journal/);
+});

@@ -507,7 +507,7 @@ export class MessagingService {
       const assertPrefix = (latest: readonly MessagingRecord[]): void => {
         if (latest.length < verified.length) throw new Error("Invalid messaging journal");
         for (let i = 0; i < verified.length; i += 1) {
-          if (JSON.stringify(latest[i]) !== JSON.stringify(verified[i])) {
+          if (!isDeepStrictEqual(latest[i], verified[i])) {
             throw new Error("Invalid messaging journal");
           }
         }
