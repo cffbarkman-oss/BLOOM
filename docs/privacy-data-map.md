@@ -262,6 +262,14 @@ store and keeps nothing. Its report repeats the checkpoint slot, the `until`
 signature and the two counts. Those are checkpoint fields the `indexer` group
 row covers.
 
+10wh-listings maps the discovery facts of the event view
+(`packages/runner/src/trade-observations.ts`) to `runner-events`. For each
+mint they hold the creator address, the trade count, three trade times,
+the event sources and positions in the view. All of it is derived from
+events the same view already retains. It lives in process memory, goes
+with that view and is never written to disk or logged. The
+`runner-events` group row covers these fields.
+
 W16-03 adds one weakly keyed map to the projection pipeline
 (`packages/projection/src/pipeline.ts`). It marks frozen snapshots that
 already passed the full state check. Each entry repeats the source, chain,
@@ -335,7 +343,7 @@ covers it.
 | `cli-cache` | `packages/cli/src/commands/resolve.ts` | `77ede2fab4898758-79fd8b41dea62769-4070287dc42f9986-e82ea42cfcfe178d` |
 | `cli-cache` | `packages/cli/src/commands/sentiment.ts` | `a81903a09a0b19bd-f0e24f0019fcef27-f052495bf846ff8e-b41233b1b5de00b3` |
 | `cli-cache` | `packages/cli/src/holders-data.ts` | `f9645bccb258f061-46b88495b7cfd95c-9221b27538198ef3-25a4b288defd7fa7` |
-| `cli-cache` | `packages/cli/src/main.ts` | `d37cedd432f11b8a-b468e1c57b3b0c28-d4f95c7b772d1871-11e522333904a5a5` |
+| `cli-cache` | `packages/cli/src/legacy-args.ts` | `f7919fa73bd29baa-00c04d7c9de22861-b6b370558a0fd31a-e96a174aceb3d45c` |
 | `nonstore` | `packages/cli/src/operator-cmd.ts` | `175045f799cb43a8-ce99fa0cd03a7a84-47d4b44877080bf7-347b0e3315288c34` |
 | `nonstore` | `packages/cli/src/operator-doctor.ts` | `4302dc16e80dde69-9081ab1070032b45-94f6ba34851d4ec7-726ba04e826c0c92` |
 | `nonstore` | `packages/cli/src/operator-status.ts` | `e2cb7540537931d4-9614bad347dc3936-1bf3ab72ea4128d4-f0c5654c6798c22c` |
@@ -558,6 +566,7 @@ covers it.
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
 | `runner-events` | `packages/runner/src/store.ts` | `f8bd6bb51d6343f1-b46d40401f603003-ca453302df8669cf-d91070666e585c40` |
+| `runner-events` | `packages/runner/src/trade-observations.ts` | `27efec0d14560f54-7ce9b8c420673518-9f70f55d3b9d1061-ca61b5dcb5d199b3` |
 | `help-content` | `packages/search/src/help-content.ts` | `6650c85a1a60c864-9805c8c87e1e30a7-10fb678b8b680e03-730abaca67fbb658` |
 | `search` | `packages/search/src/search.ts` | `a27c8f25e44780d3-c8dbc9f550cedc79-a171ced8a3e6eaca-c85afbbb1f095a68` |
 | `search` | `packages/search/src/sources.ts` | `d525178ff00b6bce-decd4f6b584939b2-e4db03407d606c48-b1f8f7a65e8b2107` |
@@ -723,7 +732,7 @@ covers it.
 | `nonstore` | `scripts/openapi-compat.mjs` | `e2460d7b59a9f726-59f105640190642e-c5c4a4f2263ad5ec-9a5d4f018a4d34bb` |
 | `nonstore` | `scripts/openapi.mjs` | `20bf1a55acf6724a-4f748a798a34c495-44a0771f40c88539-ff072a41ef639816` |
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
-| `nonstore` | `scripts/package-sections.mjs` | `5c77cdad7421ebc0-265623ee15ac9b25-e99a602c9ab5ef9f-cfd0b432e0928c5c` |
+| `nonstore` | `scripts/package-sections.mjs` | `95f2164545db1168-41ce6a9a851d89aa-f83ebb3326a0bd67-31344e16da3f4269` |
 | `nonstore` | `scripts/ops-status-metrics.mjs` | `d428ed8bb21b9d0c-2741f12bb9a9c822-b0e6a6c89688a00b-06268e42dfe57b35` |
 | `nonstore` | `scripts/perf-budgets.mjs` | `9281683634cae212-fbe0c4b03ed398da-2658dd8058b1b4b6-6da03b0ea484acd4` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
@@ -735,7 +744,7 @@ covers it.
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
-| `nonstore` | `scripts/register-self-row.mjs` | `6cbaf4e0ab9adc49-20853e8c511ff19e-13d26b4564b0ed72-ba23cb7c9b573888` |
+| `nonstore` | `scripts/register-self-row.mjs` | `38a68a006fa06f9f-e22a8af6e03e34b5-dbc5cd7352e0c6fb-1497f9e6f78d0095` |
 | `nonstore` | `scripts/registers-refresh.mjs` | `735d36fb6292d8bb-670653e5a7092c9b-c7e5f10d26c7586b-2482e35fe6f03159` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |

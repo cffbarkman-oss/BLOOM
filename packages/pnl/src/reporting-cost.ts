@@ -87,6 +87,24 @@ function proportion(value: Rational, size: bigint, total: bigint): Rational {
   return rational(value.numerator * size, value.denominator * total);
 }
 
+/**
+ * `value * part / whole` in lowest terms, exactly as `proportion` returns it, for a value already
+ * in lowest terms and positive part and whole. With p/q the reduced part/whole, only q can still
+ * share a factor with the numerator and only p with the denominator, so both common divisors are
+ * found against the small base amounts and never between two long numbers.
+ */
+function scaled(value: Rational, part: bigint, whole: bigint): Rational {
+  const common = gcd(part, whole);
+  const p = part / common;
+  const q = whole / common;
+  const left = gcd(q, value.numerator % q);
+  const right = gcd(p, value.denominator % p);
+  return {
+    numerator: (value.numerator / left) * (p / right),
+    denominator: (value.denominator / right) * (q / left),
+  };
+}
+
 export type ReportingRounding = "floor" | "ceil" | "toward-zero" | "half-even";
 
 /** Display-only rounding to an integer; never used to calculate the reporting basis or matches. */
@@ -202,25 +220,35 @@ export function weightedAverageCost(fills: readonly ReportingFill[]): ReportingR
   const positions: WeightedAveragePosition[] = [];
   for (const { denomination, fills: history } of grouped.value) {
     let baseHeld = 0n;
-    let costBasis = rational(0n);
-    let releasedCost = rational(0n);
-    let realizedPnl = rational(0n);
+    let bought = 0n;
+    let sold = 0n;
+    // Always in lowest terms: adding a whole amount keeps the denominator, and `scaled` reduces.
+    let costBasis: Rational = { numerator: 0n, denominator: 1n };
     for (const fill of history) {
       if (fill.side === "buy") {
         baseHeld += fill.baseSize;
-        costBasis = add(costBasis, rational(fill.quoteSize));
+        bought += fill.quoteSize;
+        costBasis = {
+          numerator: costBasis.numerator + fill.quoteSize * costBasis.denominator,
+          denominator: costBasis.denominator,
+        };
       } else {
         if (fill.baseSize > baseHeld) return unavailable("incomplete-fill-history");
-        const released = proportion(costBasis, fill.baseSize, baseHeld);
-        baseHeld -= fill.baseSize;
-        costBasis = subtract(costBasis, released);
-        releasedCost = add(releasedCost, released);
-        realizedPnl = add(realizedPnl, subtract(rational(fill.quoteSize), released));
+        const remaining = baseHeld - fill.baseSize;
+        sold += fill.quoteSize;
+        costBasis = remaining === 0n ? { numerator: 0n, denominator: 1n } : scaled(costBasis, remaining, baseHeld);
+        baseHeld = remaining;
       }
     }
+    // Every quote unit bought is either still held or released, and realized PnL is what was sold
+    // minus what was released. Both differ from the cost basis (up to sign) by a whole number, so
+    // its denominator is already their lowest one.
+    const { numerator, denominator } = costBasis;
+    const releasedCost = { numerator: bought * denominator - numerator, denominator };
+    const realizedPnl = { numerator: sold * denominator - releasedCost.numerator, denominator };
     positions.push({
       ...denomination, baseHeld, costBasis, releasedCost, realizedPnl,
-      averageCost: baseHeld === 0n ? null : proportion(costBasis, 1n, baseHeld),
+      averageCost: baseHeld === 0n ? null : scaled(costBasis, 1n, baseHeld),
     });
   }
   return observed(positions);
