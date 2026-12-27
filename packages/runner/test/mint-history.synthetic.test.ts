@@ -326,6 +326,32 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.equal(store.candleHistoryPage(mintB, "1m", 500).total, 1);
     assert.equal(store.healthObservation().history?.conflicts ?? 0, 0);
   });
+
+  test("a " + size + " mint preserves earlier valid chain, pool and ordering evidence across valid -> invalid -> valid replacement", t => {
+    const { store, mint, second } = open(t);
+    const validFirst = { ...row(9_600, mint, 9_600, { pool: "OrigPool" }), chain: "base" } as EventEnvelope & { chain?: string };
+    delete validFirst.transactionIndex;
+    store.append([validFirst]);
+    store.append([{ ...validFirst, transactionIndex: -1 }]);
+    const suffix = { ...validFirst, transactionIndex: 2 } as EventEnvelope & { chain?: string };
+    delete suffix.chain;
+    delete suffix.pool;
+    second().append([suffix]);
+
+    const reopened = second();
+    const liveItem = store.tradeHistoryPage(mint, 1).items[0] as (EventEnvelope & { chain?: string }) | undefined;
+    const reopenedItem = reopened.tradeHistoryPage(mint, 1).items[0];
+    assert.equal(liveItem?.pool, "OrigPool");
+    assert.equal(liveItem?.chain, "base");
+    assert.equal(liveItem?.transactionIndex, 2);
+    assert.deepEqual(liveItem, reopenedItem);
+    assert.throws(() => store.candleHistoryPage(mint, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
+    assert.throws(() => reopened.candleHistoryPage(mint, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
+    assert.equal(answer(() => store.tradeHistoryPage(mint, 500)), answer(() => reopened.tradeHistoryPage(mint, 500)));
+    for (const interval of INTERVALS) {
+      assert.equal(answer(() => store.candleHistoryPage(mint, interval, 500)), answer(() => reopened.candleHistoryPage(mint, interval, 500)));
+    }
+  });
 }
 
 test("a malformed journal line does not make reads validate a quiet mint's rows", t => {
