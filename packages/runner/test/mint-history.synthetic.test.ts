@@ -391,6 +391,36 @@ for (const [size, trades] of [["quiet", 20], ["busy", BUSY_MINT_TRADES + 20]] as
     assert.throws(() => freshB.candleHistoryPage(mint, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
     assert.deepEqual(storeB.all(), freshB.all());
   });
+
+  test("a " + size + " mint preserves untouched invalid evidence across unrelated and mixed-mint suffixes", t => {
+    const path = join(directory(t), "events-unrelated.jsonl"), store = new FileEventStore(path, quiet);
+    const mintA = mintName(0), mintB = "OtherMintB" + size, mintC = "MixedMintC" + size;
+    store.append(Array.from({ length: trades }, (_, n) => row(n, mintA, 100 + n)));
+    // Newer invalid observation on mintA (blockTime 0, price 1) must stay retained after unrelated mintB append.
+    const badNewer = row(9_900, mintA, 0, { slot: 9_900 });
+    (badNewer.payload as Record<string, unknown>).price = 1;
+    store.append([badNewer]);
+    const beforeCount = store.all().filter(e => e.mint === mintA).length;
+    // Unrelated append on mintB by another writer.
+    new FileEventStore(path, quiet).append([row(9_901, mintB, 500)]);
+    assert.equal(store.all().filter(e => e.mint === mintA).length, beforeCount, "unrelated suffix keeps mintA invalid row");
+    assert.equal((store.all().find(e => e.slot === 9_900)?.payload as { price?: number } | undefined)?.price, 1);
+    // Mixed-mint suffix: reconcile invalid row on mintC while still keeping untouched invalid row on mintA.
+    const validC = { ...row(9_902, mintC, 600, { pool: "PoolC" }), chain: "base" } as EventEnvelope & { chain?: string };
+    delete validC.transactionIndex;
+    store.append([validC]);
+    store.append([{ ...validC, transactionIndex: -1 }]);
+    const suffixC = { ...validC, transactionIndex: 2 } as EventEnvelope & { chain?: string };
+    delete suffixC.chain;
+    delete suffixC.pool;
+    const mintB2 = row(9_903, mintB, 601);
+    const ser = (e: unknown) => JSON.stringify(e, (_k, v) => typeof v === "bigint" ? v.toString() : v);
+    appendFileSync(path, ser(suffixC) + "\n" + ser(mintB2) + "\n");
+    assert.equal(store.tradeHistoryPage(mintB, 500).total, 2);
+    assert.equal(store.tradeHistoryPage(mintC, 1).items[0]?.pool, "PoolC");
+    assert.throws(() => store.candleHistoryPage(mintC, "1m", 500, undefined, true), { name: "PageIdentityMismatch" });
+    assert.equal(store.all().filter(e => e.mint === mintA).length, beforeCount, "mixed suffix still keeps untouched mintA invalid row");
+  });
 }
 
 test("a malformed journal line does not make reads validate a quiet mint's rows", t => {

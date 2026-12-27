@@ -351,9 +351,51 @@ export class FileEventStore {
           return;
         }
       }
-      if (previousHash !== undefined && !this.writeUncertain && this.view.invalid.size === 0) {
-        const delta = this.parse(content.subarray(prefixLength).toString("utf8").split("\n"), this.view);
-        this.applyDelta(delta);
+      if (previousHash !== undefined && !this.writeUncertain) {
+        const suffixLines = content.subarray(prefixLength).toString("utf8").split("\n");
+        const touchedInvalid = this.touchedInvalidIds(suffixLines);
+        if (touchedInvalid.size === 0) {
+          const delta = this.parse(suffixLines, this.view);
+          this.applyDelta(delta);
+        } else {
+          const replayed = this.parse(content.toString("utf8").split("\n"));
+          const nonInvalidLines: string[] = [];
+          const conflictSlots = new Map<string, number[]>();
+          for (const line of suffixLines) {
+            if (line.trim().length === 0) continue;
+            let skip = false;
+            try {
+              const decoded = decode(JSON.parse(line));
+              const id = canonicalEventId(decoded);
+              if (touchedInvalid.has(id)) {
+                skip = true;
+                const list = conflictSlots.get(id) ?? [];
+                list.push(decoded.slot);
+                conflictSlots.set(id, list);
+              }
+            } catch { /* malformed lines are counted by parse() */ }
+            if (!skip) nonInvalidLines.push(line);
+          }
+          const delta = this.parse(nonInvalidLines, this.view);
+          const reconciled: EventEnvelope[] = [];
+          for (const id of touchedInvalid) {
+            const event = replayed.eventsById.get(id);
+            if (event !== undefined) reconciled.push(event);
+            if (replayed.conflictingOccurrences.has(id)) {
+              if (!this.view.conflictingOccurrences.has(id)) {
+                delta.conflictingRows++;
+                delta.conflictingOccurrences.add(id);
+              }
+              if (event !== undefined) delta.problemSlots.add(event.slot);
+              for (const slot of conflictSlots.get(id) ?? []) delta.problemSlots.add(slot);
+            }
+          }
+          if (reconciled.length > 0) this.publishIndexed(reconciled);
+          this.applyDelta(delta);
+          if (replayed.lastAppendedAt !== null && (this.view.lastAppendedAt === null || replayed.lastAppendedAt > this.view.lastAppendedAt)) {
+            this.view.lastAppendedAt = replayed.lastAppendedAt;
+          }
+        }
       } else {
         // First observation, lost stamp, or healed unterminated tail: rebuild the bounded
         // candidate. No partial parse is published until the captured image is stable.
@@ -533,6 +575,20 @@ export class FileEventStore {
     view.malformedRows++;
     if (isRecord(value) && isSlot(value.slot)) view.problemSlots.add(value.slot);
     else view.malformedExtent = true;
+  }
+
+  private touchedInvalidIds(lines: readonly string[]): Set<string> {
+    const touched = new Set<string>();
+    if (this.view.invalid.size === 0) return touched;
+    for (const line of lines) {
+      if (line.trim().length === 0) continue;
+      try {
+        const id = canonicalEventId(decode(JSON.parse(line)));
+        const prior = this.view.eventsById.get(id);
+        if (prior !== undefined && this.view.invalid.has(prior)) touched.add(id);
+      } catch { /* malformed lines are counted by parse() */ }
+    }
+    return touched;
   }
 
   private parse(lines: Iterable<string>, prior?: EventView): EventView {
