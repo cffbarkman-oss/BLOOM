@@ -174,13 +174,11 @@ const RUNTIME_LOG = /^Program (?:log|data): /;
 const POST_EXECUTION_ERRORS: readonly string[] = ["InsufficientFundsForRent", "UnbalancedTransaction"];
 /** Account-loading errors that occur after fee collection (Agave fee-only transactions). */
 const FEE_ONLY_LOADING_ERRORS: readonly string[] = [
-  "AccountNotFound",
   "ProgramAccountNotFound",
   "InvalidProgramForExecution",
   "InvalidWritableAccount",
   "InvalidRentPayingAccount",
   "MaxLoadedAccountsDataSizeExceeded",
-  "InvalidLoadedAccountsDataSizeLimit",
   "ProgramExecutionTemporarilyRestricted",
 ];
 const NAME = /^[A-Z][A-Za-z0-9]{0,63}$/;
@@ -471,8 +469,6 @@ function innerInstructionsMatch(raw: unknown, trace: Trace, instructions: readon
     const cpis = trace.topCpis[k]!;
     if (cpis.length > 0) expectedGroups.push({ index: loggedIndices[k]!, cpis });
   }
-  const indexToProgram: Record<string, string> = Object.create(null);
-  const programToIndex: Record<string, number> = Object.create(null);
   let prevIndex = -1;
   for (let gi = 0; gi < raw.length; gi += 1) {
     const group: unknown = raw[gi];
@@ -492,18 +488,10 @@ function innerInstructionsMatch(raw: unknown, trace: Trace, instructions: readon
       const cpi = expected.cpis[j]!;
       if (!isRecord(ix)) return evidenceStop(INNER_UNAVAILABLE);
       if (!isSafeCount(ix.stackHeight) || ix.stackHeight !== cpi.depth) return evidenceStop(INNER_MISMATCH);
-      if (typeof ix.programId === "string") {
-        if (!isAddressText(ix.programId)) return evidenceStop(INNER_UNAVAILABLE);
-        if (ix.programId !== cpi.program) return evidenceStop(INNER_MISMATCH);
-      } else if (isSafeCount(ix.programIdIndex)) {
-        const key = String(ix.programIdIndex);
-        if (indexToProgram[key] !== undefined && indexToProgram[key] !== cpi.program) return evidenceStop(INNER_MISMATCH);
-        if (programToIndex[cpi.program] !== undefined && programToIndex[cpi.program] !== ix.programIdIndex) return evidenceStop(INNER_MISMATCH);
-        indexToProgram[key] = cpi.program;
-        programToIndex[cpi.program] = ix.programIdIndex;
-      } else {
-        return evidenceStop(INNER_UNAVAILABLE);
-      }
+      // Require an independently resolved canonical programId (default jsonParsed format);
+      // unresolved compiled programIdIndex-only entries cannot establish CPI identity independently.
+      if (typeof ix.programId !== "string" || !isAddressText(ix.programId)) return evidenceStop(INNER_UNAVAILABLE);
+      if (ix.programId !== cpi.program) return evidenceStop(INNER_MISMATCH);
     }
   }
   if (raw.length !== expectedGroups.length) return evidenceStop(INNER_MISMATCH);

@@ -5,7 +5,8 @@
  * They were read on 18 Dec 2026 at 22:32 UTC, with no key.
  * A genesis hash check came first.
  * The node ran solana-core 4.5.0, feature set 1114245175.
- * Each request sent RECORDED_CONFIG, which simulationReadConfig builds (see the config test).
+ * Each original request sent RECORDED_CONFIG without `innerInstructions: true`; `innerInstructions: true`
+ * was added later to simulationReadConfig and is tested alongside synthetic parsed CPI fixtures below.
  * Each message was legacy and unsigned: one zero signature, as sigVerify false allows.
  * Its blockhash came from slot 534571907.
  * The fee payer is the capped rehearsal wallet. Its address is public and pinned in the rehearsal script.
@@ -22,8 +23,10 @@
  * - failed: d93d3e10...dc3ada6c.
  * - dropped: 1dfe4087...464c29c1.
  *
- * Every field of each reply is kept verbatim, with one change.
- * The token account's data (165 bytes as base64) is replaced by an empty string.
+ * Every field of each reply is kept verbatim, with two synthetic edits:
+ * 1. The token account's data (165 bytes as base64) is replaced by an empty string.
+ * 2. On succeeded/failed replies, `innerInstructions` (originally `null` because the 18 Dec capture omitted
+ *    `innerInstructions: true`) is populated with synthetic parsed CPI records matching the recorded logs.
  * The reader never reads account data, and `space` stays.
  * rentEpoch is u64::MAX, which JSON.parse reads as 2 ** 64.
  */
@@ -56,7 +59,7 @@ const METADATA = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
 const PLAN = [SYSTEM, TOKEN, TOKEN_2022, ATA, COMPUTE_BUDGET];
 /** The addresses each recorded request listed under `accounts`. */
 const REQUESTED = [PAYER, ATA_ACCOUNT, RECIPIENT];
-/** The simulateTransaction config each recorded request sent. */
+/** Expected simulateTransaction config (recorded fields plus synthetic innerInstructions: true addition). */
 const RECORDED_CONFIG = {
   encoding: "base64",
   sigVerify: false,
@@ -164,14 +167,18 @@ const BETWEEN_INSTRUCTIONS = [2, 4, 21];
 /** Lamports of the five accounts no instruction writes: the wSOL mint, then four programs. */
 const UNWRITTEN = [1_512_439_952_450, 1, 20_518_277_857, 5_938_070_540, 1];
 
+/**
+ * Synthetic parsed innerInstructions layered onto the recorded replies (which had innerInstructions: null
+ * because the original devnet capture omitted innerInstructions: true). Mirrors Agave default jsonParsed CPI shape.
+ */
 function executedInnerInstructions(): Array<{ index: number; instructions: Array<Record<string, unknown>> }> {
   return [{
     index: 2,
     instructions: [
-      { programIdIndex: 5, accounts: [0], data: "1", stackHeight: 2 },
-      { programIdIndex: 4, accounts: [0, 1], data: "2", stackHeight: 2 },
-      { programIdIndex: 5, accounts: [1], data: "3", stackHeight: 2 },
-      { programIdIndex: 5, accounts: [1, 3, 2], data: "4", stackHeight: 2 },
+      { program: "spl-token", programId: TOKEN, parsed: { type: "getAccountDataSize", info: { mint: WSOL } }, stackHeight: 2 },
+      { program: "system", programId: SYSTEM, parsed: { type: "createAccount", info: { source: PAYER, newAccount: ATA_ACCOUNT } }, stackHeight: 2 },
+      { program: "spl-token", programId: TOKEN, parsed: { type: "initializeImmutableOwner", info: { account: ATA_ACCOUNT } }, stackHeight: 2 },
+      { program: "spl-token", programId: TOKEN, parsed: { type: "initializeAccount3", info: { account: ATA_ACCOUNT, mint: WSOL, owner: RECIPIENT } }, stackHeight: 2 },
     ],
   }];
 }
@@ -507,13 +514,13 @@ test("deeper unknown CPI programs are named once, in first-invoked order", () =>
   const innerInstructions = [{
     index: 2,
     instructions: [
-      { programIdIndex: 5, accounts: [0], data: "1", stackHeight: 2 },
-      { programIdIndex: 6, accounts: [], data: "m1", stackHeight: 3 },
-      { programIdIndex: 4, accounts: [0, 1], data: "2", stackHeight: 2 },
-      { programIdIndex: 5, accounts: [1], data: "3", stackHeight: 2 },
-      { programIdIndex: 7, accounts: [], data: "md", stackHeight: 2 },
-      { programIdIndex: 5, accounts: [1, 3, 2], data: "4", stackHeight: 2 },
-      { programIdIndex: 6, accounts: [], data: "m2", stackHeight: 2 },
+      { programId: TOKEN, parsed: { type: "getAccountDataSize" }, stackHeight: 2 },
+      { programId: MEMO, parsed: "m1", stackHeight: 3 },
+      { programId: SYSTEM, parsed: { type: "createAccount" }, stackHeight: 2 },
+      { programId: TOKEN, parsed: { type: "initializeImmutableOwner" }, stackHeight: 2 },
+      { programId: METADATA, accounts: [], data: "md", stackHeight: 2 },
+      { programId: TOKEN, parsed: { type: "initializeAccount3" }, stackHeight: 2 },
+      { programId: MEMO, parsed: "m2", stackHeight: 2 },
     ],
   }];
   const record = read(changed(succeededReply(), { logs, innerInstructions }));
@@ -1190,7 +1197,7 @@ test("B3.2: innerInstructions cross-check blocks paired CPI deletion concealment
   assert.equal(attackRec.disposition, "stop");
   assert.equal(attackRec.programs, null);
   assert.equal(attackRec.unadmittedPrograms, null);
-  assert.deepEqual(attackRec.reasons, [evidence(INNER_MISMATCH)]);
+  assert.deepEqual(attackRec.reasons, [evidence(INNER_MISMATCH), boundary(SYSTEM)]);
 
   const nullInner = read(changed(succeededReply(), { innerInstructions: null }));
   assert.equal(nullInner.disposition, "stop");
@@ -1204,12 +1211,12 @@ test("B3.2: innerInstructions cross-check blocks paired CPI deletion concealment
   assert.equal(depthRec.programs, null);
   assert.deepEqual(depthRec.reasons, [evidence(INNER_MISMATCH)]);
 
-  const badBijection = executedInnerInstructions();
-  badBijection[0]!.instructions[1]!.programIdIndex = 5;
-  const bijRec = read(changed(succeededReply(), { innerInstructions: badBijection }));
-  assert.equal(bijRec.disposition, "stop");
-  assert.equal(bijRec.programs, null);
-  assert.deepEqual(bijRec.reasons, [evidence(INNER_MISMATCH)]);
+  const badProgramId = executedInnerInstructions();
+  badProgramId[0]!.instructions[1]!.programId = TOKEN;
+  const progRec = read(changed(succeededReply(), { innerInstructions: badProgramId }));
+  assert.equal(progRec.disposition, "stop");
+  assert.equal(progRec.programs, null);
+  assert.deepEqual(progRec.reasons, [evidence(INNER_MISMATCH)]);
 
   const innerUnadmitted = read(changed(succeededReply(), {
     logs: [invoked(COMPUTE_BUDGET, 1)],
@@ -1247,4 +1254,55 @@ test("B4.1: dropped tx rejects fee debit, fee-only loading failure allows fee, n
   assert.equal(nonPayerRec.disposition, "unknown");
   assert.equal(nonPayerRec.payer.deltaLamports, null);
   assert.deepEqual(nonPayerRec.reasons, [flag(FAILED_BEYOND_FEE)]);
+});
+
+test("B3.2a: compiled programIdIndex-only CPIs and log-substituted CPI program IDs stop with S2 evidence", () => {
+  // 1. Replacing System CPI log lines with admitted Token-2022 while parsed innerInstructions still reports SYSTEM stops.
+  const substitutedLogs = EXECUTED_LOGS.map((line) => line.replaceAll(SYSTEM, TOKEN_2022));
+  const subRec = read(changed(succeededReply(), { logs: substitutedLogs }), {
+    instructions: SUCCEEDED_MESSAGE.slice(0, 3),
+    programs: PLAN.filter((program) => program !== SYSTEM),
+  });
+  assert.equal(subRec.disposition, "stop");
+  assert.equal(subRec.programs, null);
+  assert.equal(subRec.unadmittedPrograms, null);
+  assert.deepEqual(subRec.reasons, [evidence(INNER_MISMATCH), boundary(SYSTEM)]);
+
+  // 2. Unresolved compiled innerInstructions (programIdIndex without programId, including out-of-range 256) stop.
+  for (const idx of [4, 256]) {
+    const compiledInner = [{
+      index: 2,
+      instructions: [
+        { programIdIndex: 5, accounts: [0], data: "1", stackHeight: 2 },
+        { programIdIndex: idx, accounts: [0, 1], data: "2", stackHeight: 2 },
+        { programIdIndex: 5, accounts: [1], data: "3", stackHeight: 2 },
+        { programIdIndex: 5, accounts: [1, 3, 2], data: "4", stackHeight: 2 },
+      ],
+    }];
+    const compiledRec = read(changed(succeededReply(), { innerInstructions: compiledInner }));
+    assert.equal(compiledRec.disposition, "stop", "programIdIndex=" + idx);
+    assert.equal(compiledRec.programs, null, "programIdIndex=" + idx);
+    assert.deepEqual(compiledRec.reasons, [evidence(INNER_UNAVAILABLE)], "programIdIndex=" + idx);
+  }
+});
+
+test("B4.1a: AccountNotFound and InvalidLoadedAccountsDataSizeLimit reject fabricated fee debits", () => {
+  const acctNotFound = droppedReply();
+  acctNotFound.value.err = "AccountNotFound";
+  acctNotFound.value.fee = 5_000;
+  acctNotFound.value.postBalances[0]! -= 5_000;
+  const acctRec = read(acctNotFound);
+  assert.equal(acctRec.disposition, "stop");
+  assert.equal(acctRec.payer.deltaLamports, null);
+  assert.deepEqual(acctRec.reasons, [evidence(LOGS_EMPTY), flag(DROPPED_WITH_FEE)]);
+
+  const zeroLoadedLimit: TopLevelInstruction = { programId: COMPUTE_BUDGET, data: fromHex("0400000000") };
+  const badLimit = droppedReply();
+  badLimit.value.err = "InvalidLoadedAccountsDataSizeLimit";
+  badLimit.value.fee = 5_000;
+  badLimit.value.postBalances[0]! -= 5_000;
+  const badLimitRec = read(badLimit, { instructions: [zeroLoadedLimit, TRANSFER] });
+  assert.equal(badLimitRec.disposition, "stop");
+  assert.equal(badLimitRec.payer.deltaLamports, null);
+  assert.deepEqual(badLimitRec.reasons, [evidence(LOGS_EMPTY), flag(LIMIT_UNKNOWN), flag(DROPPED_WITH_FEE)]);
 });
