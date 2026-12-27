@@ -485,6 +485,10 @@ function observedRow(id: RiskSlotId, record: Record<string, unknown>, now: numbe
   } else {
     return fail(id, "present must be true or false");
   }
+  // Supplied optional fee and extension fields are validated whichever way `present` points.
+  if (record.extensionPresent !== undefined && typeof record.extensionPresent !== "boolean") fail(id, "extensionPresent must be a boolean");
+  if (record.feeBps !== undefined && (typeof record.feeBps !== "number" || !Number.isSafeInteger(record.feeBps) || record.feeBps < 0 || record.feeBps > 10_000)) fail(id, "feeBps must be an integer from 0 to 10000");
+  if (record.feeCap !== undefined && (typeof record.feeCap !== "bigint" || record.feeCap < 0n)) fail(id, "feeCap must be a nonnegative bigint");
   const insufficient = insufficientEvidence(id, record);
   if (insufficient !== null) return unknownEvidenceRow(id, insufficient, source, observedAt);
   // RS S-2, S-3: the displayed wording is generated from the validated finding, never taken from the caller.
@@ -693,6 +697,8 @@ function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
       if (FORBIDDEN_WORDING.test(shown.normalize("NFKC"))) fail(id, "a disagreement value uses wording RS S-6 forbids");
       if (id === "lp-lock" && LP_UNLOCKED_WORDING.test(shown.normalize("NFKC"))) fail(id, "an LP disagreement value reads unlocked (RS L-3)");
     }
+    // RS L-3: LP disagreement data never carries caller wording, so it cannot read unlocked.
+    if (id === "lp-lock") return { source, value: "not known" };
     return { source, value };
   });
   listed.forEach((item, at) => {

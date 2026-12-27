@@ -617,3 +617,19 @@ test("contract: sparse LP and disagreement arrays are refused", () => {
     parts: new Array(1), otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }, /sparse/);
   refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT, values: new Array(2) } }, /sparse/);
 });
+
+test("contract: LP disagreement values are replaced by controlled wording", () => {
+  const built = build({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+    values: [{ source: "a", value: "Locked LP: 0%" }, { source: "b", value: "LP is not currently locked" }, { source: "c", value: "LP tokens aren't locked" }] } } as never);
+  const lp = row(built, "lp-lock");
+  assert.equal(lp.state, "unknown");
+  assert.deepEqual(lp.values.map((item) => item.value), ["not known", "not known", "not known"]);
+  assert.doesNotMatch(JSON.stringify(lp, (_k, v) => typeof v === "bigint" ? String(v) : v), /unlocked|not locked|0%/i);
+});
+
+test("contract: malformed fee and extension fields are refused on a present finding", () => {
+  const base = { state: "observed", present: true, severity: "high", source: "mint-account", observedAt: AT, slot: 9, commitment: "finalized" };
+  refused({ "transfer-fee": { ...base, feeBps: "invalid" } }, /feeBps/);
+  refused({ "transfer-fee": { ...base, feeCap: -1n } }, /feeCap/);
+  refused({ "transfer-fee": { ...base, extensionPresent: "false" } }, /extensionPresent/);
+});
