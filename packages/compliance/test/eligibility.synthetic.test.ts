@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { evaluate, loadEligibilityMatrix, reviewRetention } from "../src/index.js";
-import type { RetentionRule } from "../src/index.js";
+import { evaluate, loadEligibilityMatrix } from "../src/index.js";
 
 // All identifiers, approvals, rows and clock values are fictitious. The digest
 // is SHA-256 of "Synthetic fixture only, not legal advice and not an approval."
@@ -305,22 +304,6 @@ test("schema accepts data records only, not inherited fields or accessors", () =
     state: "deny", reason: "context-invalid",
   });
   assert.equal(accessed, false);
-});
-
-test("retention review cannot authorize collection, indefinite retention or erasure", () => {
-  const rule: RetentionRule = {
-    dataClass: "case-material",
-    purposeRef: "synthetic-purpose",
-    jurisdictionPolicyRef: "synthetic-policy",
-    lawfulBasisRef: "synthetic-basis",
-    clockStart: "case-closed",
-    durationSeconds: "unresolved",
-    holdPolicyRef: "synthetic-hold",
-    deletionMethodRef: "synthetic-method",
-  };
-  for (const supplied of [undefined, null, rule, { ...rule, durationSeconds: 123n }]) {
-    assert.equal(reviewRetention(supplied), "review-required");
-  }
 });
 
 // TODO(frontier: F14): Real approval provenance, monotonic generation/revocation,

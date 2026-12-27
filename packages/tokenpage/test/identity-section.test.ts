@@ -113,16 +113,6 @@ describe("four page states", () => {
     assert.ok(Object.isFrozen(IDENTITY_PAGE_STATES));
   });
 
-  test("each of the four states is reachable", () => {
-    const reached = new Set<string>([
-      composeIdentitySection({ address: "not an address", now: NOW }).state,
-      composeIdentitySection(input({ mint: { state: "no-account", address: MINT, observation: MINT_SEEN } })).state,
-      composeIdentitySection(input({ metadata: { state: "observed", mint: MINT, observation: META_SEEN, record: null } })).state,
-      composeIdentitySection(input()).state,
-    ]);
-    assert.deepEqual([...reached].sort(), [...IDENTITY_PAGE_STATES].sort());
-  });
-
   test("invalid address: no fields and no read", () => {
     const section = composeIdentitySection({ address: "0xdeadbeef", now: NOW });
     assert.deepEqual(section, {

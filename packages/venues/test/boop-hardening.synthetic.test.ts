@@ -50,6 +50,12 @@ describe("decodeBoopBondingCurve input type (synthetic)", () => {
     assert.equal(curve.tokenForStakersBasisPoints, 500);
     assert.equal(curve.status, 1);
     assert.notEqual(curve.creator, curve.mint);
+    const lowFee = syntheticCurve();
+    lowFee[121] = 25;
+    lowFee[124] = 0;
+    const decodedLowFee = decodeBoopBondingCurve(lowFee);
+    assert.equal(decodedLowFee.swapFeeBasisPoints, 25);
+    assert.equal(decodedLowFee.status, 0);
   });
 
   test("a Buffer and an offset subarray view decode identically", () => {

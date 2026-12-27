@@ -45,7 +45,8 @@ export async function runBackfill<T>(
     try {
       const replayed = await provider(batch);
       await sink.commitEvents(replayed);
-      events.push(...replayed);
+      // One push per event: spreading a large batch into call arguments overflows the stack after the commit.
+      for (const event of replayed) events.push(event);
       const next = BackfillProgress.fromJSON(progress.toJSON());
       next.markDone(batch);
       await sink.saveProgress(next.toJSON());

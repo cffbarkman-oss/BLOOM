@@ -1,0 +1,6 @@
+# Protected source changes: w17-09-frontier-gates-policy-audit-hardening
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/frontier-gates/ | f5d4b044931054c2bbe521bfc729dc695fb1d12bac87bdfd25ac273c2920020f | self | w17-09-frontier-gates-policy-audit-hardening: summarizeGateProfilePolicy (src/profile-policy-audit.ts) reads caller data by own key only and copies lists and rows; inherited, sparse, unreadable or wrongly shaped sections, registers, rows and flag maps now refuse with a stated reason instead of passing, throwing or being skipped; a register row must name Q01 to Q17, its owner decision, a restriction and supported profiles; read-only dry run, no real gate, signer, key or fee changes | frontier review: pending |
+| whole:packages/frontier-gates/ | fd4bd935240f6c22e03db5ea741cb8168aaa43390b5d616e4b503e5b69343ed9 | self | w17-09-frontier-gates-policy-audit-hardening: comments in src/profile-policy-audit.ts now say that an inherited flag is ignored and that any truthy owner date passes, as existing tests pin; the hardening suite covers both flag cases; no logic changes since the row above, and no real gate, signer, key or fee changes | frontier review: pending |
