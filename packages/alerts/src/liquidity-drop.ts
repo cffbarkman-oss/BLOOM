@@ -17,13 +17,14 @@ export interface LiquidityObservation {
 }
 
 export interface LiquidityDropOptions {
-  /** Minimum drop in basis points before the alert fires. Default 3000 (30%). */
+  /** Minimum drop in basis points before the alert fires, 0..10000. Default 3000 (30%). */
   minDropBps?: number;
   /** Trusted display preference; does not affect drop evaluation. */
   locale?: Locale;
 }
 
 export interface LiquidityDrop {
+  /** The drop rounded to a whole basis point, for display. `triggered` is decided before this rounding. */
   dropBps: number;
   triggered: boolean;
   previousUsd: number;
@@ -32,11 +33,23 @@ export interface LiquidityDrop {
 
 const BPS = 10_000;
 
+/**
+ * Allowance for binary rounding, a billionth of a basis point.
+ *
+ * Doubles cannot hold most cent amounts, so a drop of exactly the threshold can compute as just under it:
+ * 1000.10 to 700.07 USD is exactly 30%. On a baseline of a billion USD this is a hundredth of a cent.
+ */
+const ROUNDING_BPS = 1e-9;
+
 export function liquidityDrop(
   observation: LiquidityObservation,
   options: LiquidityDropOptions = {},
 ): LiquidityDrop {
   const minDropBps = options.minDropBps ?? 3000;
+  // NaN compares false with everything, so an unchecked NaN threshold would silence even a full drain.
+  if (!Number.isFinite(minDropBps) || minDropBps < 0 || minDropBps > BPS) {
+    throw new RangeError("minDropBps must be a finite number within 0..10000");
+  }
   const { previousUsd, currentUsd } = observation;
   if (!Number.isFinite(previousUsd) || previousUsd <= 0) {
     throw new Error("previous liquidity must be a positive number");
@@ -45,7 +58,10 @@ export function liquidityDrop(
     throw new Error("current liquidity must be zero or more");
   }
   const dropBps = Math.max(0, Math.round(((previousUsd - currentUsd) / previousUsd) * BPS));
-  return { dropBps, triggered: dropBps >= minDropBps, previousUsd, currentUsd };
+  // Cross-multiplied, so the loss itself is compared and never a rounded or divided figure. A rise is a loss of zero.
+  const lostUsd = Math.max(0, previousUsd - currentUsd);
+  const triggered = lostUsd >= previousUsd * ((minDropBps - ROUNDING_BPS) / BPS);
+  return { dropBps, triggered, previousUsd, currentUsd };
 }
 
 export interface LiquidityDropAlert {
@@ -79,12 +95,12 @@ export function liquidityDropAlert(
   };
 }
 
-/** The deepest pair's liquidity for a mint, from a DexScreener token response. */
+/** The deepest pair's liquidity for a mint, from a DexScreener token response. A negative figure is malformed and ignored. */
 export function deepestLiquidityUsd(pairs: Array<{ liquidity?: { usd?: number } }>): number | null {
   let best: number | null = null;
   for (const pair of pairs) {
     const value = pair.liquidity?.usd;
-    if (typeof value !== "number" || !Number.isFinite(value)) continue;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) continue;
     if (best === null || value > best) best = value;
   }
   return best;
