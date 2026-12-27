@@ -683,3 +683,44 @@ test("contract: LP source labels are controlled identifiers or the neutral lp-re
     parts: [], unknownReason: "field-missing", otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }), "lp-lock");
   assert.equal(kept.source, "pool-read");
 });
+
+test("timed LP lock with cancellable: true names cancellability in row text (#427 Fable fix-forward)", () => {
+  const model = buildRiskSlots({
+    now: NOW,
+    slots: {
+      "lp-lock": lp({
+        parts: [{
+          kind: "locker",
+          locker: "Streamflow",
+          lockerProgram: STREAMFLOW,
+          amount: 600n,
+          unlocksAt: NOW + 86_400_000,
+          cancellable: true,
+          feeRights: null,
+        }],
+      }),
+    },
+  });
+  const row = model.rows.find((r) => r.id === "lp-lock")!;
+  assert.equal(row.state, "observed");
+  assert.match(row.text, /cancellable/);
+});
+
+test("absent transfer-fee with positive feeBps and nonzero or missing feeCap is refused (#427 Fable fix-forward)", () => {
+  assert.throws(() => buildRiskSlots({
+    now: NOW,
+    slots: {
+      "transfer-fee": {
+        state: "observed",
+        present: false,
+        readKind: "bark-read",
+        source: "bark-onchain",
+        observedAt: AT,
+        slot: 9,
+        commitment: "finalized",
+        feeBps: 250,
+        feeCap: 5n,
+      },
+    },
+  }), /feeBps > 0/);
+});
