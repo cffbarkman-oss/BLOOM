@@ -646,3 +646,15 @@ test("contract: malformed optional curve slot and commitment are refused", () =>
   refused({ "lp-lock": { ...curve, slot: "9" } }, /slot/);
   refused({ "lp-lock": { ...curve, commitment: "processed" } }, /commitment/);
 });
+
+test("contract: an LP source label that reads unlocked is not returned", () => {
+  const lp = row(build({ "lp-lock": { state: "lp", poolType: "lp-token", pool: "pool", source: "GoPlus: LP unlocked", observedAt: AT, total: 1000n,
+    parts: [], unknownReason: "field-missing", otherPoolsNotChecked: 0, slot: 9, commitment: "finalized" } }), "lp-lock");
+  assert.equal(lp.source, "lp-read");
+  assert.equal(lp.lp?.source, "lp-read");
+});
+
+test("contract: duplicate disagreement sources are refused before labels are controlled", () => {
+  refused({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+    values: [{ source: "GoPlus", value: "a" }, { source: "GoPlus", value: "b" }] } }, /repeat a source/);
+});

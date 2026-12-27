@@ -688,10 +688,12 @@ const LP_UNLOCKED_WORDING = /unlocked|not\s+locked|(?<![0-9.])0+(?:\.0+)?\s*%[^.
 function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
   if (!Array.isArray(raw) || raw.length < 2) fail(id, "sources-disagree needs values from two or more sources");
   for (let at = 0; at < raw.length; at++) if (!Object.hasOwn(raw, at)) fail(id, "values must not be sparse");
+  const originals: string[] = [];
   const listed = raw.map((item: unknown, listedIndex: number) => {
     if (!isRecord(item)) return fail(id, "each value must be an object");
     const value = requireText(item, "value", id);
     const source = requireText(item, "source", id);
+    originals.push(source);
     // Disagreement values are shown in the expanded view, so they pass the same wording rules as the row text.
     for (const shown of [value, source]) {
       if (FORBIDDEN_WORDING.test(shown.normalize("NFKC"))) fail(id, "a disagreement value uses wording RS S-6 forbids");
@@ -702,7 +704,7 @@ function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
     return { source, value };
   });
   listed.forEach((item, at) => {
-    if (listed.slice(0, at).some((earlier) => earlier.source === item.source)) fail(id, "values repeat a source");
+    if (originals.slice(0, at).some((earlier) => earlier === originals[at])) fail(id, "values repeat a source");
   });
   return listed;
 }
@@ -727,7 +729,7 @@ function unknownRow(id: RiskSlotId, record: Record<string, unknown>, now: number
   else refuseField(record, "values", id, "is only for sources-disagree");
   return {
     id, label: SLOT_LABEL[id], state: "unknown", finding: null, severity: null, reason,
-    text, source, observedAt, evidence: null, values, lp: null, changeableBy: null,
+    text, source: id === "lp-lock" && (LP_UNLOCKED_WORDING.test(source.normalize("NFKC")) || FORBIDDEN_WORDING.test(source.normalize("NFKC"))) ? "lp-read" : source, observedAt, evidence: null, values, lp: null, changeableBy: null,
   };
 }
 
@@ -811,6 +813,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   if (id !== "lp-lock") fail(id, "an LP read belongs to the lp-lock slot");
   const pool = requireText(record, "pool", id);
   const source = requireText(record, "source", id);
+  const lpSource = LP_UNLOCKED_WORDING.test(source.normalize("NFKC")) || FORBIDDEN_WORDING.test(source.normalize("NFKC")) ? "lp-read" : source;
   const observedAt = requireObservedAt(record, id, now);
   const others = record.otherPoolsNotChecked;
   if (typeof others !== "number" || !Number.isSafeInteger(others) || others < 0) {
@@ -833,7 +836,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
     if (partsIn.length !== 0) fail(id, "a bonding curve has no LP token to burn or lock");
     if (record.slot !== undefined && (typeof record.slot !== "number" || !Number.isSafeInteger(record.slot) || record.slot < 0)) fail(id, "slot must be a nonnegative integer");
     if (record.commitment !== undefined && record.commitment !== "confirmed" && record.commitment !== "finalized") fail(id, "commitment must be confirmed or finalized");
-    const lp: LpLockDetail = { pool, poolType, source, observedAt, total: null, parts: [], notKnownAmount: null, otherPoolsNotChecked: others };
+    const lp: LpLockDetail = { pool, poolType, source: lpSource, observedAt, total: null, parts: [], notKnownAmount: null, otherPoolsNotChecked: others };
     return { ...base, state: "unavailable", reason: "no-lp-token", text: RISK_SLOT_REASON_TEXT["no-lp-token"] + othersNote, source: null, observedAt: null, lp };
   }
 
@@ -859,24 +862,24 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
   const lapsed = parts.filter((part) => part.expired);
   const unqualified = parts.filter((part) => !part.qualified && !part.expired);
   const notKnownAmount = total - live.reduce((acc, part) => acc + part.amount, 0n);
-  const lp: LpLockDetail = { pool, poolType, source, observedAt, total, parts, notKnownAmount, otherPoolsNotChecked: others };
+  const lp: LpLockDetail = { pool, poolType, source: lpSource, observedAt, total, parts, notKnownAmount, otherPoolsNotChecked: others };
   const lapsedNote = lapsed.map((part) => "lock expired at " + isoTime(part.unlocksAt as number)).join("; ");
 
   if (parts.length === 0) {
     // RS L-1, L-4, L-5: nothing observed burned or locked is unknown.
     const reason = lpUnknownReason(record.unknownReason, id);
-    return { ...base, state: "unknown", reason, text: RISK_SLOT_REASON_TEXT[reason] + othersNote, source, observedAt, lp };
+    return { ...base, state: "unknown", reason, text: RISK_SLOT_REASON_TEXT[reason] + othersNote, source: lpSource, observedAt, lp };
   }
   refuseField(record, "unknownReason", id, "is refused when parts were observed");
 
   if (live.length === 0 && lapsed.length === 0 && unqualified.length > 0) {
     // Locks without qualified evidence (unreviewed locker, unknown unlock time or cancellability) protect nothing observed.
-    return { ...base, state: "unknown", reason: "field-missing", text: RISK_SLOT_REASON_TEXT["field-missing"] + othersNote, source, observedAt, lp };
+    return { ...base, state: "unknown", reason: "field-missing", text: RISK_SLOT_REASON_TEXT["field-missing"] + othersNote, source: lpSource, observedAt, lp };
   }
 
   if (live.length === 0) {
     // RS L-8: every observed lock expired, so the state is unknown.
-    return { ...base, state: "unknown", reason: "lock-expired", text: "Not known: " + lapsedNote + "." + othersNote, source, observedAt, lp };
+    return { ...base, state: "unknown", reason: "lock-expired", text: "Not known: " + lapsedNote + "." + othersNote, source: lpSource, observedAt, lp };
   }
 
   // RS L-2 and L-3: name what was observed. The rest is "not known".
@@ -890,7 +893,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
         : "unlocks " + isoTime(part.unlocksAt as number)));
   if (notKnownAmount > 0n) stated.push(shareUp(notKnownAmount, total) + " not known");
   if (lapsed.length > 0) stated.push(lapsedNote);
-  return { ...base, state: "observed", reason: null, text: stated.join("; ") + "." + othersNote, source, observedAt, lp };
+  return { ...base, state: "observed", reason: null, text: stated.join("; ") + "." + othersNote, source: lpSource, observedAt, lp };
 }
 
 function slotRow(id: RiskSlotId, raw: unknown, now: number): RiskSlotRow {
