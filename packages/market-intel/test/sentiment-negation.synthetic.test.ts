@@ -69,6 +69,39 @@ describe("contracted negations", () => {
   });
 });
 
+describe("being unable to sell", () => {
+  const TRAPPED = { score: -0.2, hits: ["sell"], negated: false };
+
+  test("a blocked sale stays a warning", () => {
+    expectBoth("you can't sell", TRAPPED);
+    expectBoth("you can't even sell", TRAPPED);
+    expectBoth("can't exit", { score: -0.25, hits: ["exit"], negated: false });
+    assert.deepEqual(scorePost("cant sell"), TRAPPED);
+  });
+
+  test("a blocked sale does not deny the word after it", () => {
+    expectBoth("can't sell honeypot", { score: -0.7, hits: ["sell", "honeypot"], negated: false });
+    expectBoth("can't exit scam", { score: -0.7, hits: ["exit", "scam"], negated: false });
+  });
+
+  test("the same contraction still flips every other word", () => {
+    expectBoth("can't rug", NOT_RUG);
+    expectBoth("can't ever rug", NOT_RUG);
+    expectBoth("can't dump", { score: 0.35, hits: ["not-dump"], negated: true });
+    // The word it does deny keeps its flip when a sale follows.
+    expectBoth("can't rug sell", { score: 0.25, hits: ["not-rug", "sell"], negated: true });
+  });
+
+  test("choosing not to sell still flips", () => {
+    for (const contraction of CONTRACTIONS.filter((entry) => entry !== "can't")) {
+      expectBoth(contraction + " sell", { score: 0.2, hits: ["not-sell"], negated: true });
+      expectBoth(contraction + " exit", { score: 0.25, hits: ["not-exit"], negated: true });
+    }
+    // Another negation in the window counts even when "cant" does not.
+    expectBoth("can't not sell", { score: 0.2, hits: ["not-sell"], negated: true });
+  });
+});
+
 describe("other apostrophes", () => {
   test("a possessive still matches its lexicon word", () => {
     expectBoth("rug's", RUG);

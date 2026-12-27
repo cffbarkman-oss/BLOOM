@@ -33,6 +33,9 @@ const NEGATIONS: readonly string[] = [
   "shouldnt", "wouldnt",
 ];
 
+/** Being unable to do one of these is the honeypot warning itself, so "cant" before one flips nothing. */
+const WAYS_OUT: readonly string[] = ["sell", "exit"];
+
 /**
  * The ending of a contracted negation, with a straight or a curly apostrophe.
  * Only this ending is joined before the split: "isn't" must read as one word,
@@ -53,8 +56,11 @@ export function scorePost(text: string): PostScore {
   let negated = false;
   for (let index = 0; index < words.length; index += 1) {
     const word = words[index] as string;
-    const previous = [words[index - 1] ?? "", words[index - 2] ?? ""];
-    const flipped = previous.some((word) => NEGATIONS.includes(word));
+    const flipped = [1, 2].some((back) => {
+      const negation = words[index - back] ?? "";
+      if (!NEGATIONS.includes(negation)) return false;
+      return negation !== "cant" || !words.slice(index - back + 1, index + 1).some((next) => WAYS_OUT.includes(next));
+    });
     // Own properties only: an inherited name such as "constructor" is not a lexicon word.
     if (Object.hasOwn(POSITIVE, word)) {
       const value = POSITIVE[word] as number;
