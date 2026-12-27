@@ -441,3 +441,75 @@ test("the page mint and time reach the holders and venues builders", () => {
   // A holder observation later than the page time is refused by the holders builder.
   assert.throws(() => buildTokenInspect({ mint: MINT, now: AT - 1, holders: holdersFacts() }), /later than now/);
 });
+
+test("B1: future risk (observed/attempt) and venue (liquidity/fee) timestamps are rejected; equality at now is allowed", () => {
+  const base = full();
+  const boundary = base.now;
+  // Equality at boundary now passes across all paths.
+  const atBoundary = buildTokenInspect({
+    ...base,
+    risk: [
+      { id: "mint-authority", label: "Mint authority", state: "observed", present: false, sentence: "mint authority revoked", source: "rpc", observedAt: boundary },
+      { id: "freeze-authority", label: "Freeze authority", state: "unknown", reason: "timeout", source: "rpc", observedAt: boundary },
+    ],
+    venues: [{
+      venue: "raydium-cpmm", pool: "Pool111111111111111111111111111111111111111", quoteMint: "So11111111111111111111111111111111111111112",
+      liquidity: { status: "observed", value: { quoteAtomic: 1_000n }, source: "rpc", observedAt: boundary },
+      venueFeeBps: { status: "observed", value: 25, source: "rpc", observedAt: boundary },
+    }],
+  });
+  assert.equal(atBoundary.sections.risk.state, "present");
+  assert.equal(atBoundary.sections.venues.state, "present");
+
+  // Future risk observation throws RangeError.
+  assert.throws(() => buildTokenInspect({
+    ...base,
+    risk: [{ id: "mint-authority", label: "Mint authority", state: "observed", present: false, sentence: "mint authority revoked", source: "rpc", observedAt: boundary + 1 }],
+  }), RangeError);
+
+  // Future risk unknown attempt throws RangeError.
+  assert.throws(() => buildTokenInspect({
+    ...base,
+    risk: [{ id: "freeze-authority", label: "Freeze authority", state: "unknown", reason: "timeout", source: "rpc", observedAt: boundary + 1 }],
+  }), RangeError);
+
+  // Future venue liquidity throws RangeError.
+  assert.throws(() => buildTokenInspect({
+    ...base,
+    venues: [{
+      venue: "raydium-cpmm", pool: "Pool111111111111111111111111111111111111111", quoteMint: "So11111111111111111111111111111111111111112",
+      liquidity: { status: "observed", value: { quoteAtomic: 1_000n }, source: "rpc", observedAt: boundary + 1 },
+      venueFeeBps: { status: "observed", value: 25, source: "rpc", observedAt: boundary },
+    }],
+  }), RangeError);
+
+  // Future venue fee throws RangeError.
+  assert.throws(() => buildTokenInspect({
+    ...base,
+    venues: [{
+      venue: "raydium-cpmm", pool: "Pool111111111111111111111111111111111111111", quoteMint: "So11111111111111111111111111111111111111112",
+      liquidity: { status: "observed", value: { quoteAtomic: 1_000n }, source: "rpc", observedAt: boundary },
+      venueFeeBps: { status: "observed", value: 25, source: "rpc", observedAt: boundary + 1 },
+    }],
+  }), RangeError);
+});
+
+test("B2: holders clusters validates array shape (omitted, empty, populated allowed; malformed string/non-array rejected)", () => {
+  const base = full();
+  const baseHolders = holdersFacts();
+  // Omitted clusters -> unknown.
+  const { clusters: _omitted, ...withoutClusters } = baseHolders;
+  const omitted = buildTokenInspect({ ...base, holders: withoutClusters });
+  assert.equal(omitted.sections.holders.state, "present");
+  if (omitted.sections.holders.state === "present") assert.equal(omitted.sections.holders.content.clusters.state, "unknown");
+
+  // Empty array -> observed empty.
+  const empty = buildTokenInspect({ ...base, holders: { ...withoutClusters, clusters: [] } });
+  assert.equal(empty.sections.holders.state, "present");
+  if (empty.sections.holders.state === "present") assert.equal(empty.sections.holders.content.clusters.state, "observed");
+
+  // Malformed string "" or non-array -> throws TypeError.
+  for (const bad of ["", "abc", 42, {}, null]) {
+    assert.throws(() => buildTokenInspect({ ...base, holders: { ...withoutClusters, clusters: bad as unknown as [] } }), TypeError);
+  }
+});

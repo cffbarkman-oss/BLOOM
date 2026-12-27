@@ -267,6 +267,11 @@ export function buildTokenInspect(input: TokenInspectInput): TokenInspect {
     risk = unavailable("risk", riskSource.reason, notKnown);
   } else {
     const section = buildRiskSection(riskSource.facts);
+    for (const row of section.rows) {
+      if (row.observedAt !== null && row.observedAt > now) {
+        throw new RangeError("risk observedAt cannot exceed now");
+      }
+    }
     risk = present("risk", section, riskFields(section), section.rows.length === 0 ? RISK_EMPTY : null, notKnown);
   }
 
@@ -274,6 +279,9 @@ export function buildTokenInspect(input: TokenInspectInput): TokenInspect {
   if (holdersSource.kind === "unavailable") {
     holders = unavailable("holders", holdersSource.reason, notKnown);
   } else {
+    if (holdersSource.facts.clusters !== undefined && !Array.isArray(holdersSource.facts.clusters)) {
+      throw new TypeError("holders clusters must be an array when supplied");
+    }
     const section = composeHoldersSection({ ...holdersSource.facts, mint, now });
     holders = present("holders", section, holdersFields(holdersSource.facts, section), null, notKnown);
   }
@@ -283,6 +291,14 @@ export function buildTokenInspect(input: TokenInspectInput): TokenInspect {
     venues = unavailable("venues", venuesSource.reason, notKnown);
   } else {
     const section = buildVenuesSection({ mint, routes: venuesSource.facts });
+    for (const line of section.pools) {
+      if (line.liquidity.status === "observed" && line.liquidity.observedAt > now) {
+        throw new RangeError("venue liquidity observedAt cannot exceed now");
+      }
+      if (line.venueFeeBps.status === "observed" && line.venueFeeBps.observedAt > now) {
+        throw new RangeError("venue fee observedAt cannot exceed now");
+      }
+    }
     venues = present("venues", section, venuesFields(section), section.status === "none-observed" ? VENUES_EMPTY : null, notKnown);
   }
 
