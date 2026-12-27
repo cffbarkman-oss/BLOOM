@@ -342,6 +342,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/flaky.mjs](../../scripts/flaky.mjs)
 - [scripts/flaky.synthetic.test.mjs](../../scripts/flaky.synthetic.test.mjs)
 - [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs)
+- [scripts/forbidden-source-check.synthetic.test.mjs](../../scripts/forbidden-source-check.synthetic.test.mjs)
 - [scripts/frontier-curve-contract.synthetic.mjs](../../scripts/frontier-curve-contract.synthetic.mjs)
 - [scripts/frontier-curve-contract.synthetic.test.mjs](../../scripts/frontier-curve-contract.synthetic.test.mjs)
 - [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs)
