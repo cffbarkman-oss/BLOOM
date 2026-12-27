@@ -252,3 +252,58 @@ test("a clock that calls the service again is served when nothing expires", () =
   assert.equal(service.messages(user(w.names[0]), scope).items.length, 1);
   assert.equal(service.expire(), 0);
 });
+
+test("clock is sampled after replay so deadline crossings during replay expire messages and enforce eligibility freshness", () => {
+  const w = world(2), { service } = w.backend, scope = w.rooms[0];
+  const m = service.send(user(w.names[1]), scope, "Synthetic secret");
+  w.at = m.expiresAt - 1;
+  const baseAll = w.domain.all.bind(w.domain);
+  let ticked = false;
+  w.domain.all = () => {
+    const rows = baseAll();
+    if (!ticked) { ticked = true; w.at = m.expiresAt; }
+    return rows;
+  };
+  const listed = service.messages(user(w.names[0]), scope).items;
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0]?.state, "expired");
+  assert.equal(listed[0]?.content, undefined);
+});
+
+test("same-instance reentry during repository.all() and repository.append() is refused without stale state", () => {
+  {
+    const w = world(2), { service } = w.backend, scope = w.rooms[0];
+    service.send(user(w.names[1]), scope, "Synthetic");
+    w.at += config.retentionSeconds;
+    const baseAll = w.domain.all.bind(w.domain);
+    let fired = false;
+    w.domain.all = () => {
+      const snap = baseAll();
+      if (!fired) { fired = true; assert.throws(() => service.expire(), /Messaging expiry already in progress/); }
+      return snap;
+    };
+    assert.equal(service.expire(), 1);
+    assert.ok(fired);
+    assert.equal(w.open().service.messages(user(w.names[0]), scope).items[0]?.state, "expired");
+  }
+  {
+    const w = world(2), { service } = w.backend, scope = w.rooms[0];
+    const m1 = service.send(user(w.names[1]), scope, "Expiring");
+    w.at += 1;
+    const m2 = service.send(user(w.names[1]), scope, "Stays alive");
+    w.at = m1.expiresAt;
+    const baseAppend = w.domain.append.bind(w.domain);
+    let fired = false;
+    w.domain.append = record => {
+      baseAppend(record);
+      if (!fired && record.kind === "expired") {
+        fired = true;
+        assert.throws(() => service.setDeleted(user(w.names[0]), scope, m2.id, true), /Messaging expiry already in progress/);
+      }
+    };
+    const items = service.messages(user(w.names[0]), scope).items;
+    assert.ok(fired);
+    assert.equal(items.find(x => x.id === m1.id)?.state, "expired");
+    assert.equal(items.find(x => x.id === m2.id)?.state, "active");
+  }
+});

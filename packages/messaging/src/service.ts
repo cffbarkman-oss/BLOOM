@@ -483,21 +483,40 @@ export class MessagingService {
    * written must not record an expiry that this sweep also records. */
   private sweep(): { readonly s: State; readonly at: number; readonly expired: number } {
     this.requireCertain();
-    const at = this.reading(), s = this.rawState();
-    if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
-    this.lastClock = at;
-    const due = [...s.messages.values()].filter(m => m.state !== "expired" && at >= m.expiresAt);
-    if (due.length === 0) return { s, at, expired: 0 };
+    if (this.sweeping) throw new Error("Messaging expiry already in progress");
+    let initial: readonly MessagingRecord[];
+    let s: State;
+    this.sweeping = true;
+    try {
+      initial = this.repository.all();
+      try { s = replay(initial); }
+      catch { throw new Error("Invalid messaging journal"); }
+    } finally { this.sweeping = false; }
+    const at = this.reading();
+    this.requireCertain();
     if (this.sweeping) throw new Error("Messaging expiry already in progress");
     this.sweeping = true;
     try {
+      const latest = this.repository.all();
+      if (latest.length !== initial.length || latest.some((r, i) => r !== initial[i])) {
+        try {
+          if (latest.length > initial.length && initial.every((r, i) => latest[i] === r)) {
+            replay(latest.slice(initial.length), s);
+          } else {
+            s = replay(latest);
+          }
+        } catch { throw new Error("Invalid messaging journal"); }
+      }
+      if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+      this.lastClock = at;
+      const due = [...s.messages.values()].filter(m => m.state !== "expired" && at >= m.expiresAt);
       for (const m of due) {
         const record: MessagingRecord = { id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id };
         replay([record], s);
         this.persist(record);
       }
+      return { s, at, expired: due.length };
     } finally { this.sweeping = false; }
-    return { s, at, expired: due.length };
   }
 
   /** TODO(Q05): actual retention/erasure, legal hold, audit minimization and
