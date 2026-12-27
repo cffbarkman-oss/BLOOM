@@ -1,4 +1,5 @@
 import type { Input } from "@bark/evidence";
+import { isUtcTime, neutral } from "./text-screen.js";
 
 // One plain token risk fact. Present or not present is the observation; the panel never rates it.
 export type RiskFinding = {readonly present: boolean; readonly detail: string};
@@ -15,29 +16,9 @@ export const riskStateWords: Readonly<Record<RiskEvidence, string>> = {
   observed: "Observed", unknown: "Unknown — no observation", unavailable: "Unavailable — source could not supply this read",
 };
 const INVALID = "Unknown — reading invalid and not used";
-const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;
-// Controls (C0 and C1), format characters (bidirectional controls, zero-width characters) and line or paragraph
-// separators. They reorder, split or break the text around them, so text that holds one is withheld whole.
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
-// Every other character that draws nothing: variation selectors, blank fillers, reserved ignorable code points
-// and the blank braille pattern. An emoji may carry one, but none may split a listed word or pass as wording.
-const BLANK = /[\p{Default_Ignorable_Code_Point}\u2800]/gu;
 
-// The wording screen of neutralText (@bark/evidence), made stricter on hidden characters. neutralText cannot be
-// imported at run time: that package reads files through node:fs, which the browser bundle cannot load.
-function neutral(text: string): boolean {
-  const seen = text.normalize("NFKC").replace(BLANK, "");
-  return seen.trim().length > 0 && !/safe|clean|trusted|scam/i.test(seen) && !HIDDEN.test(text);
-}
 function wording(text: unknown, fallback: string): string {
-  return typeof text === "string" && neutral(text) ? text : fallback;
-}
-// A real calendar time. Date.parse moves 30 February and hour 24 to a later day, so the result must read back as
-// the same text.
-function isUtcTime(text: unknown): text is string {
-  if (typeof text !== "string" || !UTC.test(text)) return false;
-  const ms = Date.parse(text);
-  return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(text.slice(0, -1));
+  return neutral(text) ? text : fallback;
 }
 // An own field of an untrusted record. An inherited field is not part of the reading.
 function own(record: unknown, key: string): unknown {
