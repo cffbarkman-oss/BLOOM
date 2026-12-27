@@ -63,7 +63,7 @@ export function numberOrNull(value: unknown, positive = false): number | null {
  * An absent or null `liquidity` or `usd` is not published.
  * Any other value that is not a USD number is malformed.
  */
-function liquidityUsdOf(liquidity: unknown): number | "not-published" | "malformed" {
+export function liquidityUsdOf(liquidity: unknown): number | "not-published" | "malformed" {
   if (liquidity === undefined || liquidity === null) return "not-published";
   const record = asRecord(liquidity);
   if (record === undefined) return "malformed";

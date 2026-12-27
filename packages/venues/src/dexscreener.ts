@@ -1,6 +1,6 @@
 import { ReadTransportError, type FetchLike } from "@bark/solana";
 import { ReadJsonHttpClient } from "./http.js";
-import { numberOrNull, readDexScreenerPairList } from "./dexscreener-pairs.js";
+import { liquidityUsdOf, numberOrNull, readDexScreenerPairList } from "./dexscreener-pairs.js";
 import { validateDexPairIdentity } from "./pair-identity.js";
 import { VenueUnavailableError } from "./types.js";
 import type {
@@ -43,17 +43,30 @@ function bestPair(pairs: DexScreenerPair[], mint: string): DexScreenerPair | nul
   let deepest: { pair: DexScreenerPair; depth: number; volume: number | null } | null = null;
   let busiest: { pair: DexScreenerPair; volume: number } | null = null;
   for (const pair of candidates) {
-    const depth = numberOrNull(pair.liquidity?.usd);
+    const liquidity = liquidityUsdOf(pair.liquidity);
     const volume = numberOrNull(pair.volume?.h24);
-    if (depth !== null) {
-      if (deepest === null || depth > deepest.depth) deepest = { pair, depth, volume };
-    } else if (volume !== null && (busiest === null || volume > busiest.volume)) {
+    if (typeof liquidity === "number") {
+      if (deepest === null || liquidity > deepest.depth) deepest = { pair, depth: liquidity, volume };
+    } else if (liquidity === "not-published" && volume !== null && (busiest === null || volume > busiest.volume)) {
+      // Malformed liquidity is bad data, never an unpublished curve: it does not compete on volume.
       busiest = { pair, volume };
     }
   }
   // No published liquidity: the busiest pair stands, else the provider's first.
-  if (deepest === null) return busiest?.pair ?? candidates[0] ?? null;
-  return busiest !== null && (deepest.volume === null || busiest.volume > deepest.volume) ? busiest.pair : deepest.pair;
+  if (deepest === null) {
+    if (busiest !== null) return busiest.pair;
+    // Prefer an unpublished pair over a malformed one when nothing else ranks.
+    return candidates.find(pair => liquidityUsdOf(pair.liquidity) === "not-published") ?? candidates[0] ?? null;
+  }
+  // The unpublished pair wins only on affirmative volume evidence: both volumes published and strictly greater.
+  if (busiest === null) {
+    // The unpublished pair published no volume. It still stands unless the valued pair publishes volume.
+    const unpublished = candidates.find(pair => liquidityUsdOf(pair.liquidity) === "not-published");
+    return unpublished !== undefined && deepest.volume === null ? unpublished : deepest.pair;
+  }
+  // The valued pair wins only by publishing strictly more 24h volume than the unpublished pair.
+  const valuedStrictlyBusier = deepest.volume !== null && busiest.volume !== null && deepest.volume > busiest.volume;
+  return valuedStrictlyBusier ? deepest.pair : busiest.pair;
 }
 
 function toSnapshot(mint: string, pair: DexScreenerPair): MarketSnapshot {

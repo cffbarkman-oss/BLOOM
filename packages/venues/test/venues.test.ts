@@ -202,10 +202,11 @@ test("dexscreener lets the busy curve pair stand for its mint, not a dust pool",
   }
 });
 
-test("a dust pool beats the curve only by publishing at least its 24h volume", async () => {
+test("a dust pool beats the curve only by publishing more than its 24h volume", async () => {
   const cases: Array<[unknown[], number]> = [
     [[curvePair, { ...dustPair, volume: { h24: 200_000 } }], 0.000007561],
-    [[curvePair, { ...dustPair, volume: { h24: 134_616 } }], 0.000007561],
+    // Equal volume is not affirmative evidence: the curve stands.
+    [[curvePair, { ...dustPair, volume: { h24: 134_616 } }], 0.000006684],
     [[curvePair, { ...dustPair, volume: undefined }], 0.000006684],
     [[curvePair, dustPair, { ...deepPair, volume: { h24: 40_000 } }], 0.000006684],
     [[curvePair, dustPair, { ...deepPair, volume: { h24: 200_000 } }], 0.0000067],
@@ -244,5 +245,23 @@ test("quote-side pairs follow the same rule when none prices the mint", async ()
     assert.equal(market?.priceUsd, null);
     assert.equal(market?.volume24hUsd, 134_616);
     assert.equal(market?.liquidityUsd, null);
+  }
+});
+
+test("unpublished or tied volume never lets a dust pool beat the curve, and malformed liquidity never competes", async () => {
+  const curvePrice = 0.000006684;
+  const ties: Array<[unknown[], number]> = [
+    [[{ ...curvePair, volume: { h24: 0 } }, { ...dustPair, volume: { h24: 0 } }], curvePrice],
+    [[{ ...curvePair, volume: { h24: 500 } }, { ...dustPair, volume: { h24: 500 } }], curvePrice],
+    [[{ ...curvePair, volume: undefined }, { ...dustPair, volume: undefined }], curvePrice],
+  ];
+  for (const [pairs, priceUsd] of ties) {
+    assert.equal((await curveMarket(pairs))?.priceUsd, priceUsd);
+    assert.equal((await curveMarket([...pairs].reverse()))?.priceUsd, priceUsd);
+  }
+  const malformed = { ...dustPair, pairAddress: "synthetic-malformed", priceUsd: "0.000009999", liquidity: { usd: -1 }, volume: { h24: 200_000 } };
+  const valid = { ...deepPair, volume: { h24: 40_000 } };
+  for (const pairs of [[malformed, valid], [valid, malformed], [malformed, { ...curvePair, volume: { h24: 5 } }, valid]]) {
+    assert.equal((await curveMarket(pairs))?.priceUsd, 0.0000067, JSON.stringify(pairs.map((pair) => pair.pairAddress)));
   }
 });
