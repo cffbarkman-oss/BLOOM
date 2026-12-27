@@ -164,7 +164,9 @@ test("a distinct detection on an active pause gets one merged page", () => {
   assert.deepEqual(s1b.pages.map(page => [page.kind, page.incidentId]), [["owner-page-merged", "inc-2"]]);
   assert.equal(s1b.pauses[0], s1Pause);
   assert.deepEqual(triggers.trigger({ ...s1, signalId: "sig-s1c", incidentId: "inc-2" }).pages, []);
-  assert.equal(pauses.history().length, 2);
+  // alpha-05b: the second S1 names another incident (inc-2), so it is recorded as one linked repeat.
+  assert.equal(pauses.history().length, 3);
+  assert.deepEqual(pauses.repeats(s1Pause.hash).map(r => [r.kind, r.repeatOf === s1Pause.hash, r.actor, r.incidentId]), [["repeat", true, "system", "inc-2"]]);
   assert.deepEqual(triggers.pages().map(page => page.kind),
     ["owner-page", "owner-page-merged", "owner-page", "owner-page-merged"]);
 });
@@ -214,7 +216,9 @@ test("replaying the same signal pauses once and pages once", () => {
   assert.equal(triggers.pages().length, 3);
   // The same signal from the other trigger actor is still the same pause.
   assert.deepEqual(triggers.trigger({ kind: "cluster-check-failed", signalId: "sig-g5", actor: "agent" }).pages, []);
-  assert.equal(pauses.head(), headAfterFirst);
+  // alpha-05b: the same signal from the other trigger actor is one linked repeat, so the head moves.
+  assert.notEqual(pauses.head(), headAfterFirst);
+  assert.deepEqual(pauses.repeats(first.pauses[0].hash).map(r => [r.kind, r.actor]), [["repeat", "agent"]]);
   assert.equal(triggers.pages().length, 3);
 });
 
@@ -224,12 +228,15 @@ test("a new signal on an active pause adds no pause and no page", () => {
   const second = triggers.trigger({ ...GATE_CASES[1].signal, signalId: "sig-g6-b", actor: "system" } as GateSignal);
   assert.deepEqual(second.pages, []);
   assert.equal(second.pauses[0], first.pauses[0]);
-  assert.equal(pauses.history().length, 1);
+  // alpha-05b: the new signal comes from another actor, so it is recorded as one linked repeat.
+  assert.equal(pauses.history().length, 2);
+  assert.deepEqual(pauses.repeats(first.pauses[0].hash).map(r => [r.kind, r.actor]), [["repeat", "system"]]);
   // A different gate on the same venue is its own pause and its own page.
   const s1 = triggers.trigger({ kind: "open-s1", signalId: "sig-s1", actor: "agent", incidentId: "inc-1",
     affected: [{ scope: "venue", id: "venue-demo" }] });
   assert.equal(s1.pages.length, 1);
-  assert.equal(pauses.history().length, 2);
+  // alpha-05b: history holds the G6 pause, its linked repeat, and this new G11 pause.
+  assert.equal(pauses.history().length, 3);
   assert.equal(triggers.pages().length, 2);
 });
 
