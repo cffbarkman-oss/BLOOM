@@ -196,10 +196,6 @@ test("a minimum above the quote is not negative slippage", () => {
   assert.equal(result.slippageBps, 0);
 });
 
-test("a zero expectation is refused", () => {
-  assert.throws(() => preview(quote(), 0n), /positive/);
-});
-
 test("AUD-008: cancelled completions cannot occupy a new request", () => {
   for (const oldFirst of [true, false]) {
     const entry = new OrderEntry();

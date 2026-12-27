@@ -36,9 +36,15 @@ function no(reason: Extract<Eligibility, { eligible: false }>["reason"]): Eligib
   return { eligible: false, reason };
 }
 const validReference = (s: unknown): s is string => typeof s === "string" && !!s.trim();
+// Scope identifiers are matched exactly, so padding would be a silent mismatch.
+const validScopeId = (s: unknown): boolean => validReference(s) && s === s.trim();
+function requireObject(value: unknown, name: "config" | "room" | "ports"): void {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new TypeError(`Invalid gate ${name}: expected an object`);
+}
 
 /** Validate explicit local config. No hidden default or public launch policy. */
 export function validateGateConfig(config: GateConfig): void {
+  requireObject(config, "config");
   for (const limit of [config.holderFreshnessSeconds, config.subscriptionFreshnessSeconds]) {
     if (!Number.isSafeInteger(limit) || limit < 0) throw new Error("Invalid gate freshness limit");
   }
@@ -47,8 +53,11 @@ export function validateGateConfig(config: GateConfig): void {
 /** Classify using the room kind already bound to the trusted local service.
  * Ordinary group/project grants are not an approved holder or tier rule. */
 export function requireRoomCompliance(gate: RoomGate): void {
-  if (gate.kind === "holder-gated" || gate.kind === "tier-gated")
+  requireObject(gate, "room");
+  const kind: unknown = gate.kind;
+  if (kind === "holder-gated" || kind === "tier-gated")
     requireReconCompliance("eligibility-restricted");
+  else if (kind !== "group" && kind !== "project") throw new TypeError("Unknown gate room kind");
 }
 
 /** Eligibility is a read-time, content-only decision. No subscription, holder
@@ -56,10 +65,14 @@ export function requireRoomCompliance(gate: RoomGate): void {
 export function evaluateGate(gate: RoomGate, identity: CommunityIdentity, now: number,
   config: GateConfig, ports: GatePorts): Eligibility {
   validateGateConfig(config);
+  requireObject(ports, "ports");
   requireRead(identity);
   requireRoomCompliance(gate);
   if (!Number.isSafeInteger(now) || now < 0) throw new Error("Invalid gate clock");
   if (gate.kind === "group") return yes;
+  // Checked outside the try below, so a malformed room is an error, not "unavailable".
+  if (!validScopeId(gate.projectId)) throw new TypeError("Invalid gate projectId: expected a non-empty trimmed string");
+  if (gate.kind === "holder-gated" && !validScopeId(gate.assetId)) throw new TypeError("Invalid gate assetId: expected a non-empty trimmed string");
   if (gate.kind === "project") {
     return identity.chatProjects.includes(gate.projectId) ? yes : no("project-grant-required");
   }

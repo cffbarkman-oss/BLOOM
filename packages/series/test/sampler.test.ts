@@ -39,20 +39,6 @@ test("a failing read is counted, never turned into a zero", async () => {
   assert.deepEqual(run.points.map((point) => point.value), [5, 5]);
 });
 
-test("a null read is unmeasured, not a zero and not a failure", async () => {
-  const clock = fakeClock();
-  const run = await sampleFor({
-    intervalMs: 1_000,
-    durationMs: 2_000,
-    read: async () => null,
-    now: clock.now,
-    sleep: clock.sleep,
-  });
-  assert.equal(run.unmeasured, 3);
-  assert.equal(run.failures, 0);
-  assert.equal(run.points.length, 0);
-});
-
 test("onPoint sees each accepted sample with its timestamp", async () => {
   const clock = fakeClock();
   const seen: string[] = [];
@@ -67,7 +53,6 @@ test("onPoint sees each accepted sample with its timestamp", async () => {
   assert.equal(seen.length, 2);
   assert.match(seen[0] as string, /^7@/);
 });
-
 
 test("AUD-078: a failed sample sink does not acknowledge a point", async () => {
   const clock = fakeClock();
@@ -196,4 +181,68 @@ test("AUD-164 a wall-clock correction does not extend the elapsed read budget", 
   assert.deepEqual(run.points.map((point) => point.at), [
     new Date(20_000).toISOString(), new Date(19_900).toISOString(),
   ]);
+});
+
+test("sampleFor rejects unusable timing before touching the clock or the reader", async () => {
+  const unusable = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 0, -0, -1, "1000" as unknown as number];
+  for (const option of ["intervalMs", "durationMs"] as const) {
+    for (const value of unusable) {
+      let touched = 0;
+      const timing = { intervalMs: 1_000, durationMs: 1_000, [option]: value };
+      await assert.rejects(sampleFor({
+        ...timing,
+        now: () => { touched += 1; return 0; },
+        read: async () => { touched += 1; return 1; },
+        // Refusing to sleep keeps a run without the guard finite, so it fails instead of hanging.
+        sleep: async () => { throw new Error("slept with unusable timing"); },
+      }), (error: unknown) => error instanceof RangeError && error.message.startsWith(option + " must be a finite number"),
+      option + " " + String(value));
+      assert.equal(touched, 0, option + " " + String(value));
+    }
+  }
+});
+
+test("sampleFor accepts fractional timing that is finite and positive", async () => {
+  const clock = fakeClock();
+  const run = await sampleFor({ intervalMs: 0.5, durationMs: 1, now: clock.now, sleep: clock.sleep, read: async () => 6 });
+  assert.deepEqual(run.points.map((point) => point.value), [6, 6, 6]);
+});
+
+test("a non-finite read is unmeasured and never reaches the sink", async () => {
+  const clock = fakeClock();
+  const readings = [1, Number.NaN, 0, Number.POSITIVE_INFINITY, null, Number.NEGATIVE_INFINITY, -Number.MAX_VALUE];
+  const pending = [...readings];
+  const sunk: number[] = [];
+  const run = await sampleFor({
+    intervalMs: 1_000,
+    durationMs: (readings.length - 1) * 1_000,
+    now: clock.now,
+    sleep: clock.sleep,
+    read: async () => pending.shift() as number | null,
+    onPoint: (point) => { sunk.push(point.value); },
+  });
+  assert.equal(pending.length, 0, "every reading was consumed");
+  assert.deepEqual(run, {
+    points: [
+      { at: new Date(1_000).toISOString(), value: 1 },
+      { at: new Date(3_000).toISOString(), value: 0 },
+      { at: new Date(7_000).toISOString(), value: -Number.MAX_VALUE },
+    ],
+    failures: 0,
+    unmeasured: 4,
+    lateReads: 0,
+  });
+  assert.deepEqual(sunk, [1, 0, -Number.MAX_VALUE]);
+});
+
+test("a late non-finite read counts as both late and unmeasured", async () => {
+  const clock = fakeClock();
+  const run = await sampleFor({
+    intervalMs: 1_000,
+    durationMs: 1_000,
+    now: clock.now,
+    sleep: clock.sleep,
+    read: async () => { await clock.sleep(1_001); return Number.NaN; },
+  });
+  assert.deepEqual(run, { points: [], failures: 0, unmeasured: 1, lateReads: 1 });
 });

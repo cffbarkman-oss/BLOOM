@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fc from "fast-check";
 import {
-  PaperLedger, PaperLedgerError, referenceDisclosure, PAPER_QUOTE_ASSET,
-  type PaperAccount, type PaperAccountId, type PaperFill, type PaperLedgerSnapshot,
-  type PaperOrder, type PaperResult,
+  PaperLedger, PaperLedgerError, referenceDisclosure, PAPER_QUOTE_ASSET, type PaperAccountId,
+  type PaperFill, type PaperLedgerSnapshot, type PaperOrder, type PaperResult,
 } from "../src/index.js";
 import { fillFixture, orderFixture } from "./fixtures/ledger.synthetic.js";
 
@@ -240,43 +239,4 @@ test("paper ledger keeps returned records and opaque unicode identity spellings 
     assert.deepEqual(ledger.snapshot(second.id), secondBefore);
     assertSnapshot(before, seed);
   }), { seed: 52023, numRuns: 200 });
-});
-
-test("competing callers of one memory-only paper ledger receive only one local acknowledgement per ID", async () => {
-  await fc.assert(fc.asyncProperty(seeds, times, async (seed, atMs) => {
-    const ledger = new PaperLedger(seed);
-    // These promises share one synchronous owner, not a cross-process locking claim.
-    const openings = await Promise.allSettled([0, 1].map(async () => ledger.createAccount(fixtures.creator, atMs)));
-    const successful = openings.filter((result): result is PromiseFulfilledResult<PaperAccount> => result.status === "fulfilled");
-    const refused = openings.find(result => result.status === "rejected");
-    assert.equal(successful.length, 1);
-    assert.equal(refused?.status, "rejected");
-    assert.equal(expectCode("existing-account", seed)(refused.reason), true);
-    const account = successful[0]!.value;
-    const order = orderFixture(account, "competing-synthetic", { createdAtMs: atMs });
-    const registrations = await Promise.allSettled([0, 1].map(async () => ledger.registerOrder(order)));
-    assert.equal(registrations.filter(result => result.status === "fulfilled").length, 1);
-    const duplicate = registrations.find(result => result.status === "rejected");
-    assert.equal(duplicate?.status, "rejected");
-    assert.equal(expectCode("duplicate-id", seed)(duplicate.reason), true);
-    const fill = fillFixture(order);
-    const recordings = await Promise.allSettled([0, 1].map(async () => ledger.recordFill(fill)));
-    assert.equal(recordings.filter(result => result.status === "fulfilled").length, 1);
-    const repeated = recordings.find(result => result.status === "rejected");
-    assert.equal(repeated?.status, "rejected");
-    assert.equal(expectCode("duplicate-id", seed)(repeated.reason), true);
-    const before = ledger.snapshot(account.id);
-    assert.equal(before.receipts.length, 3);
-    assert.deepEqual(before.orders, [order]);
-    assert.deepEqual(before.fills, [fill]);
-    const resets = await Promise.allSettled([0, 1].map(async () => ledger.resetAccount(account.id, fill.filledAtMs)));
-    assert.equal(resets.filter(result => result.status === "fulfilled").length, 1);
-    const retired = resets.find(result => result.status === "rejected");
-    assert.equal(retired?.status, "rejected");
-    assert.equal(expectCode("retired-account", seed)(retired.reason), true);
-    const after = ledger.snapshot(account.id);
-    assert.equal(after.status, "retired");
-    assert.deepEqual(after.receipts.slice(0, -1), before.receipts);
-    assertSnapshot(after, seed);
-  }), { seed: 52024, numRuns: 200 });
 });

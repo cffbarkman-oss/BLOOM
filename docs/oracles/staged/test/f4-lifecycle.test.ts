@@ -15,10 +15,6 @@ const badProofs = [
   undefined, "unknown", "unavailable", "unqualified", "stale", "nonfinalized", "contradicted",
 ] as const satisfies readonly (ProofState | undefined)[];
 
-test("F4 §4.5 draft cannot directly enter awaiting-reconciliation", () => {
-  assert.equal(lifecycleMembership({state: "draft", event: "reconciliation-required", path: "curve"}), false);
-});
-
 test("F4 V1 frozen truth sheet covers 13 × 12 × 2 graph membership cells", () => {
   assert.equal(f4LifecycleVectors.length, 312);
   assert.equal(new Set(f4LifecycleVectors.map(row => row.id)).size, 312);

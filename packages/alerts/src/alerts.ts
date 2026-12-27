@@ -34,7 +34,7 @@ export interface AlertRule {
   quoteDecimals?: number;
   /** Fire once per token within the retained first-touch history, rather than on every matching trade. */
   firstTouchOnly?: boolean;
-  /** Minimum seconds between fires for this rule. */
+  /** Minimum seconds between fires for this rule. A negative or non-finite value refuses every event. */
   throttleSeconds?: number;
   channels: Channel[];
 }
@@ -45,13 +45,17 @@ export interface AlertEvent {
   quoteSize: bigint;
   quoteMint?: string;
   quoteDecimals?: number;
+  /**
+   * Event time in Unix seconds, from 0 through the end of year 9999. Any other time never fires, so
+   * one in milliseconds or microseconds never reaches a throttle, the state or a message.
+   */
   at: number;
 }
 
 export interface AlertState {
-  /** Retained tokens already alerted on, for firstTouchOnly rules. */
+  /** Retained tokens already alerted on, for firstTouchOnly rules. Only own keys count. */
   seen: Record<string, true>;
-  /** Last fire time per rule id. */
+  /** Last fire time per rule id. Only own keys count, so a rule id such as "toString" starts unthrottled. */
   lastFiredAt: Record<string, number>;
 }
 
@@ -65,6 +69,9 @@ export interface AlertDecision extends AlertVerdict {
 }
 
 export const DEFAULT_FIRST_TOUCH_CAPACITY = 100_000;
+
+/** 9999-12-31T23:59:59Z in Unix seconds. A present-day time in milliseconds is already far past it. */
+const MAX_EVENT_TIME = 253_402_300_799;
 
 export function emptyAlertState(): AlertState {
   return { seen: {}, lastFiredAt: {} };
@@ -85,6 +92,15 @@ function hasKnownQuote(value: { quoteMint?: string; quoteDecimals?: number }): b
  * Pure predicate, shared by the snapshot API and the indexed, bounded engine.
  * Source, value, throttle, then first-touch: a throttled event does not consume
  * the first-touch marker for a token nobody was told about.
+ *
+ * Times that cannot be compared refuse instead of throwing, so the engine never
+ * stops between rules with one rule's state advanced: a throttle that is negative
+ * or not finite, an event time that is not finite, and (for a throttled rule) a
+ * last fire time that is not finite. NaN would otherwise make `event.at - last <
+ * throttleSeconds` false and let every event through the throttle.
+ *
+ * A finite event time outside 0..MAX_EVENT_TIME refuses at the same point. Milliseconds
+ * read as seconds and recorded as a fire time would throttle the rule for millennia.
  */
 export function checkAlert(
   rule: AlertRule,
@@ -94,6 +110,18 @@ export function checkAlert(
 ): AlertVerdict {
   if (rule.channels.length === 0) {
     return { fire: false, reason: "no delivery channel configured" };
+  }
+
+  const throttle = rule.throttleSeconds;
+  if (throttle !== undefined && !(Number.isFinite(throttle) && throttle >= 0)) {
+    return { fire: false, reason: "throttleSeconds must be finite and nonnegative" };
+  }
+
+  if (!Number.isFinite(event.at)) {
+    return { fire: false, reason: "event time unavailable" };
+  }
+  if (event.at < 0 || event.at > MAX_EVENT_TIME) {
+    return { fire: false, reason: "event time out of range" };
   }
 
   if (rule.source.kind === "wallet") {
@@ -119,8 +147,9 @@ export function checkAlert(
     if (event.quoteSize < rule.minQuote) return { fire: false, reason: "below the value threshold" };
   }
 
-  if (rule.throttleSeconds !== undefined && last !== undefined && event.at - last < rule.throttleSeconds) {
-    return { fire: false, reason: "throttled" };
+  if (throttle !== undefined && last !== undefined) {
+    if (!Number.isFinite(last)) return { fire: false, reason: "last fire time unavailable" };
+    if (event.at - last < throttle) return { fire: false, reason: "throttled" };
   }
 
   if (rule.firstTouchOnly === true && hasTouch(firstTouchKey(rule, event))) {
@@ -133,10 +162,15 @@ export function checkAlert(
 /**
  * Standalone value-state API. The oldest first-touch markers are forgotten at the
  * configured bound; use createEngine for indexed membership and eviction statistics.
+ *
+ * Lookups read own keys only, matching the writes (spread copies own keys) and the
+ * eviction (Object.keys), so an inherited name such as "constructor" is never a fire
+ * time or a first-touch marker.
  */
 export function evaluateAlert(rule: AlertRule, event: AlertEvent, state: AlertState, firstTouchCapacity = DEFAULT_FIRST_TOUCH_CAPACITY): AlertDecision {
   if (!Number.isSafeInteger(firstTouchCapacity) || firstTouchCapacity < 1) throw new Error("first-touch capacity must be a positive integer");
-  const verdict = checkAlert(rule, event, state.lastFiredAt[rule.id], key => state.seen[key] === true);
+  const last = Object.hasOwn(state.lastFiredAt, rule.id) ? state.lastFiredAt[rule.id] : undefined;
+  const verdict = checkAlert(rule, event, last, key => Object.hasOwn(state.seen, key) && state.seen[key] === true);
   if (!verdict.fire) return { ...verdict, state };
   let seen = state.seen;
   if (rule.firstTouchOnly === true) {

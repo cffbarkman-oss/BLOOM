@@ -439,7 +439,10 @@ export class MessagingService {
   /** Conservative wait for a replayed quota refusal lacking its original delay. */
   get rateWindowSeconds(): number { return this.options.windowSeconds; }
   private now(s: State): number {
-    const at = this.clock(); time(at);
+    // A bad clock reading is a host fault, not caller input. It must never
+    // surface as MessagingInputError (HTTP 400, stored against the idempotency key).
+    const at = this.clock();
+    if (!Number.isSafeInteger(at) || at < 0) throw new Error("Messaging clock unavailable");
     if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
     this.lastClock = at;
     return at;
