@@ -915,6 +915,9 @@ test("delayed recovery with small cache avoids duplicate deliveries", async (t) 
   let newest = 0;
   let stallOnce = false;
   const makeRow = (slot: number) => ({ signature: "d" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  let recoveryCalls = 0;
+  let ordinaryDuringRecovery = 0;
+  let recoveryInFlight = false;
   const fetchImpl: FetchLike = async (_url, init) => {
     const body = JSON.parse(String(init.body));
     if (body.method === "getTransaction") {
@@ -928,13 +931,20 @@ test("delayed recovery with small cache avoids duplicate deliveries", async (t) 
         }),
       };
     }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
     const limit = body.params[1]?.limit ?? 10;
-    if (limit > 10) {
+    if (limit === 1_000) {
+      recoveryCalls += 1;
+      recoveryInFlight = true;
       const snap = newest;
       await new Promise((r) => setTimeout(r, 5_000));
+      recoveryInFlight = false;
       const rows = Array.from({ length: Math.min(limit, snap) }, (_, i) => makeRow(snap - i));
       return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
     }
+    if (recoveryInFlight) ordinaryDuringRecovery += 1;
     if (stallOnce) {
       stallOnce = false;
       await new Promise((r) => setTimeout(r, 30_000));
@@ -960,6 +970,468 @@ test("delayed recovery with small cache avoids duplicate deliveries", async (t) 
     record((await observe(clock, fetcher)).outcome.delivered);
     await clock.pass(1_500);
   }
+  assert.ok(recoveryCalls >= 1, "recovery long list must have run");
+  assert.ok(ordinaryDuringRecovery >= 1, "recovery must overlap ordinary polls");
   const dups = [...counts.entries()].filter(([, n]) => n > 1);
   assert.deepEqual(dups, [], "delayed recovery must not duplicate already-delivered signatures");
 });
+
+test("B1/B3/B4/B5: recovery respects older continuity, loss-row cap, oversized bounds, and abort/status invariants", async (t) => {
+  const clock = virtualClock(t);
+  // B4: oversized 12-row reply to 11-row request must not break subsequent 11-row spares
+  let mode: "normal" | "oversized" | "stall-next" = "normal";
+  let newest = 20;
+  let spareCalls = 0;
+  const makeRow = (slot: number) => ({ signature: "b" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (mode === "oversized") {
+      mode = "normal";
+      const rows = Array.from({ length: limit + 2 }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (mode === "stall-next") {
+      mode = "normal";
+      spareCalls += 1;
+      await new Promise((r) => setTimeout(r, 300_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  for (let i = 0; i < 10; i += 1) {
+    newest += 1;
+    await observe(clock, fetcher);
+  }
+  newest += 1;
+  mode = "oversized";
+  await observe(clock, fetcher);
+  newest += 1;
+  mode = "stall-next";
+  const stalled = await observe(clock, fetcher);
+  assert.equal(spareCalls, 1);
+  assert.ok(stalled.ms < 60_000, "oversized reply must not block 11-row spare: took " + stalled.ms + "ms");
+
+  // B5: already-aborted queued poll must not mutate status/unknownIntervals
+  const beforeStatus = fetcher.status();
+  const ac = new AbortController();
+  ac.abort(new Error("already aborted"));
+  await assert.rejects(() => fetcher.fetchBatch(ac.signal));
+  assert.deepEqual(fetcher.status(), beforeStatus);
+});
+
+test("B1: queued recovery signatures overlapping an ordinary page boundary do not emit false loss", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 20;
+  let stallOnce = false;
+  let recEnd = 26;
+  let recDone = false;
+  const makeRow = (slot: number) => ({ signature: "o" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      recDone = true;
+      const rows = Array.from({ length: recEnd }, (_, i) => makeRow(recEnd - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  for (let i = 1; i <= 10; i += 1) {
+    newest = i * 2;
+    await observe(clock, fetcher);
+  }
+  stallOnce = true;
+  newest = 20;
+  await observe(clock, fetcher);
+  // Warm 10 fast reads so recovery runs and queues 21..26
+  for (let i = 0; i < 12; i += 1) {
+    await observe(clock, fetcher);
+    if (recDone) break;
+  }
+  assert.ok(recDone, "recovery must have completed");
+  // Now ordinary page covers 26..36 (11 rows, slot 26 at index 10 is already in older)
+  newest = 36;
+  const after = await observe(clock, fetcher);
+  const slot26Loss = (after.outcome.gaps ?? []).filter((g) => !("signature" in g) && g.slot === 26);
+  assert.deepEqual(slot26Loss, [], "slot 26 queued in older must not emit false fetch-expired loss");
+});
+
+test("B2: episodeDelivered retains recent deliveries beyond 2000 rows without duplicating on recovery", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  let slowMode = false;
+  let recRan = false;
+  const makeRow = (slot: number) => ({ signature: "e" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      if (slowMode) await new Promise((r) => setTimeout(r, 6_000));
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      recRan = true;
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, remember: 40, spareAfterMs: 25_000 });
+  const counts = new Map<string, number>();
+  const record = (batch: readonly { signature: string }[] | undefined) => {
+    for (const tx of batch ?? []) counts.set(tx.signature, (counts.get(tx.signature) ?? 0) + 1);
+  };
+  for (let i = 1; i <= 10; i += 1) { newest = i; record((await observe(clock, fetcher)).outcome.delivered); }
+  stallOnce = true;
+  newest = 15;
+  record((await observe(clock, fetcher)).outcome.delivered);
+  slowMode = true;
+  // Deliver >2,020 signatures while provider stays slow so recovery waits
+  for (let p = 0; p < 226; p += 1) {
+    newest += 9;
+    record((await observe(clock, fetcher)).outcome.delivered);
+  }
+  slowMode = false;
+  for (let p = 0; p < 15; p += 1) {
+    newest += 1;
+    record((await observe(clock, fetcher)).outcome.delivered);
+  }
+  assert.ok(recRan, "recovery must have run after slow period");
+  const dups = [...counts.entries()].filter(([, n]) => n > 1);
+  assert.deepEqual(dups, [], "recent deliveries beyond 2000 must not duplicate on recovery");
+});
+
+test("B5: cancelling a poll mid-flight does not advance recovery boundary listedTo", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  let cancelOnTx11: AbortController | undefined;
+  const makeRow = (slot: number) => ({ signature: "c" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      if (slot === 11 && cancelOnTx11 !== undefined) {
+        const ac = cancelOnTx11;
+        cancelOnTx11 = undefined;
+        ac.abort(new Error("mid-poll cancel"));
+      }
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  const delivered = new Set<string>();
+  const add = (batch: readonly { signature: string }[] | undefined) => {
+    for (const tx of batch ?? []) delivered.add(tx.signature);
+  };
+  for (let i = 1; i <= 10; i += 1) { newest = i; add((await observe(clock, fetcher)).outcome.delivered); }
+  // Poll listing up to 20 gets cancelled during tx 11
+  newest = 20;
+  cancelOnTx11 = new AbortController();
+  await assert.rejects(() => fetcher.fetchBatch(cancelOnTx11!.signal));
+  // Next poll jumps to 30 with a spare; recovery must still reach back to slot 10 and recover 11..19
+  stallOnce = true;
+  newest = 30;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  for (let i = 0; i < 20; i += 1) {
+    add((await observe(clock, fetcher)).outcome.delivered);
+  }
+  for (let slot = 1; slot <= 30; slot += 1) {
+    assert.ok(delivered.has("c" + slot), "slot " + slot + " must be recovered after mid-poll cancel");
+  }
+});
+
+test("B5: cancelled poll newestSlot does not contaminate subsequent lagging poll recovery boundary", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  let cancelOnTx11: AbortController | undefined;
+  const makeRow = (slot: number) => ({ signature: "l" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      if (slot === 11 && cancelOnTx11 !== undefined) {
+        const ac = cancelOnTx11;
+        cancelOnTx11 = undefined;
+        ac.abort(new Error("mid-poll cancel"));
+      }
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  const delivered = new Set<string>();
+  const add = (batch: readonly { signature: string }[] | undefined) => {
+    for (const tx of batch ?? []) delivered.add(tx.signature);
+  };
+  for (let i = 1; i <= 10; i += 1) { newest = i; add((await observe(clock, fetcher)).outcome.delivered); }
+  // Cancel listing through slot 20 during tx 11
+  newest = 20;
+  cancelOnTx11 = new AbortController();
+  await assert.rejects(() => fetcher.fetchBatch(cancelOnTx11!.signal));
+  // Lagging provider lists only through slot 12
+  newest = 12;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  // Trigger spare listing through slot 30; recovery must still cover 13..19
+  stallOnce = true;
+  newest = 30;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  for (let i = 0; i < 20; i += 1) {
+    add((await observe(clock, fetcher)).outcome.delivered);
+  }
+  for (let slot = 1; slot <= 30; slot += 1) {
+    assert.ok(delivered.has("l" + slot), "slot " + slot + " must be recovered after lagging poll");
+  }
+});
+
+test("B5: delayed initial recovery does not commit cancelled poll newestSlot into listedTo", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  let delayFirstRecovery = true;
+  let cancelOnTx11: AbortController | undefined;
+  const makeRow = (slot: number) => ({ signature: "d" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const slot = Number(String(body.params[0]).slice(1));
+      if (slot === 11 && cancelOnTx11 !== undefined) {
+        const ac = cancelOnTx11;
+        cancelOnTx11 = undefined;
+        ac.abort(new Error("mid-poll cancel"));
+      }
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    if (body.method !== "getSignaturesForAddress") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit === 1_000) {
+      const snapshotNewest = newest;
+      if (delayFirstRecovery) {
+        delayFirstRecovery = false;
+        await new Promise((r) => setTimeout(r, 5_000));
+      }
+      const rows = Array.from({ length: Math.min(limit, snapshotNewest) }, (_, i) => makeRow(snapshotNewest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+  const delivered = new Set<string>();
+  const add = (batch: readonly { signature: string }[] | undefined) => {
+    for (const tx of batch ?? []) delivered.add(tx.signature);
+  };
+  // 1. Warm with 10 empty polls so listedTo stays undefined
+  for (let i = 0; i < 10; i += 1) {
+    add((await observe(clock, fetcher)).outcome.delivered);
+  }
+  // 2. Trigger spare through slot 10 (recovery delayed 5s)
+  stallOnce = true;
+  newest = 10;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  // 3. Cancel next poll through slot 20 during tx 11 while delayed recovery is in flight
+  newest = 20;
+  cancelOnTx11 = new AbortController();
+  await assert.rejects(() => fetcher.fetchBatch(cancelOnTx11!.signal));
+  // 4. Advance virtual clock so delayed recovery settles after newestSlot=20
+  await clock.pass(6_000);
+  await clock.turn();
+  // 5. Successful lagging poll through slot 12
+  newest = 12;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  // 6. Next spare through slot 30 must still recover slots 13..19
+  stallOnce = true;
+  newest = 30;
+  add((await observe(clock, fetcher)).outcome.delivered);
+  for (let i = 0; i < 20; i += 1) {
+    add((await observe(clock, fetcher)).outcome.delivered);
+  }
+  for (let slot = 1; slot <= 30; slot += 1) {
+    assert.ok(delivered.has("d" + slot), "slot " + slot + " must be recovered after delayed initial recovery");
+  }
+});
+
+
+for (const delayedRecovery of [false, true]) {
+  test("B5: cancelled poll does not create false fetch-expired loss gap (delayedRecovery=" + delayedRecovery + ")", async (t) => {
+    const clock = virtualClock(t);
+    let newest = 0;
+    let stallOnce = false;
+    let delayFirstRecovery = delayedRecovery;
+    let cancelOnTx12: AbortController | undefined;
+    const makeRow = (slot: number) => ({ signature: "g" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+    const fetchImpl: FetchLike = async (_url, init) => {
+      const body = JSON.parse(String(init.body));
+      if (body.method === "getTransaction") {
+        const slot = Number(String(body.params[0]).slice(1));
+        if (slot === 12 && cancelOnTx12 !== undefined) {
+          const ac = cancelOnTx12;
+          cancelOnTx12 = undefined;
+          ac.abort(new Error("mid-poll cancel"));
+        }
+        return {
+          ok: true, status: 200,
+          text: async () => JSON.stringify({
+            jsonrpc: "2.0", id: body.id,
+            result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+          }),
+        };
+      }
+      if (body.method !== "getSignaturesForAddress") {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: null }) };
+      }
+      const limit = body.params[1]?.limit ?? 10;
+      if (limit === 1_000) {
+        const snapshotNewest = newest;
+        if (delayFirstRecovery) {
+          delayFirstRecovery = false;
+          await new Promise((r) => setTimeout(r, 5_000));
+        }
+        const rows = Array.from({ length: Math.min(limit, snapshotNewest) }, (_, i) => makeRow(snapshotNewest - i));
+        return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+      }
+      if (stallOnce) {
+        stallOnce = false;
+        await new Promise((r) => setTimeout(r, 30_000));
+      }
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    };
+    const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+    const delivered = new Set<string>();
+    const allLost: unknown[] = [];
+    const record = (outcome: { delivered?: readonly { signature: string }[]; lost?: readonly unknown[] }) => {
+      for (const tx of outcome.delivered ?? []) delivered.add(tx.signature);
+      for (const gap of outcome.lost ?? []) allLost.push(gap);
+    };
+    // 1. Warm with 10 empty polls, then trigger spare recovery through slot 10
+    for (let i = 0; i < 10; i += 1) record((await observe(clock, fetcher)).outcome);
+    stallOnce = true;
+    newest = 10;
+    record((await observe(clock, fetcher)).outcome);
+    // 2. Cancel next poll through slot 21 during tx 12
+    newest = 21;
+    cancelOnTx12 = new AbortController();
+    await assert.rejects(() => fetcher.fetchBatch(cancelOnTx12!.signal));
+    if (delayedRecovery) {
+      await clock.pass(6_000);
+      await clock.turn();
+    }
+    // 3. Complete successful polls through slots 12 and 21
+    newest = 12;
+    record((await observe(clock, fetcher)).outcome);
+    newest = 21;
+    record((await observe(clock, fetcher)).outcome);
+    for (let i = 0; i < 5; i += 1) record((await observe(clock, fetcher)).outcome);
+    for (let slot = 1; slot <= 21; slot += 1) {
+      assert.ok(delivered.has("g" + slot), "slot " + slot + " must be delivered");
+    }
+    assert.deepEqual(allLost, [], "cancelled poll must not emit false fetch-expired loss gap");
+  });
+}

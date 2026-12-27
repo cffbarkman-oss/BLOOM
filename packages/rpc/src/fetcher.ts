@@ -576,6 +576,9 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   /** A spare makes its poll late, and a spare list is newer than the one it replaces: rows can be missing
    * after this slot. It moves with every list until a spare is sent, and again after the look back. */
   let listedTo: number | undefined;
+  let pendingListedTo: number | undefined;
+  let pendingPageBoundary: PageBoundary | undefined;
+  let pendingPageSigs: Set<string> | undefined;
   let sparesLookedBackFor = 0;
   let longListFailed = false;
   let recoveryUpperSlot: number | undefined;
@@ -584,10 +587,33 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   let inFlightRecoveryPages: PageBoundary[] | undefined;
   let inFlightPagesOverflow = false;
   let inFlightDelivered: Set<string> | undefined;
+  /** Signatures delivered since the active spare episode began, bounded so small caches do not duplicate on recovery. */
+  const episodeDelivered = new Set<string>();
+  const trackEpisodeDelivered = (signature: string): void => {
+    if (episodeDelivered.has(signature)) episodeDelivered.delete(signature);
+    episodeDelivered.add(signature);
+    while (episodeDelivered.size > LOOK_BACK * 2) {
+      const oldest = episodeDelivered.values().next().value;
+      if (oldest === undefined) break;
+      episodeDelivered.delete(oldest);
+    }
+  };
+  const seedEpisodeDelivered = (): void => {
+    if (spares === undefined || spares.sent() === sparesLookedBackFor) return;
+    if (episodeDelivered.size === 0) {
+      for (const sig of seen) trackEpisodeDelivered(sig);
+    }
+  };
   let currentPageSigs = new Set<string>();
   /** Unread rows that a look back found, oldest first. They wait here for their turn. */
   const older = new Map<string, SignatureInfo>();
   const lost: RpcLossGap[] = [];
+  let lossRows = 0;
+  const recordRecoveryLoss = (): void => {
+    if (lossRows >= MAX_LOSS_ROWS) return;
+    lossRows += 1;
+    lost.push({ slot: null, reason: "fetch-expired" });
+  };
   const isKnown = (signature: string) => seen.has(signature) || expired.has(signature) || pending.has(signature);
 
   const readList = async (list: RpcReadOptions & { address: string; limit?: number }): Promise<SignatureInfo[]> => {
@@ -595,25 +621,17 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const rows = await read(list.signal, (signal, onBytes) => getSignaturesForAddress({ ...list, signal, onBytes, onRefused }),
       (spare) => spare.length >= lastLength && (spare[0]?.slot ?? 0) >= newestSlot);
     const spareSentDuring = (spares?.sent() ?? 0) > sparesBefore;
-    lastLength = rows.length;
-    newestSlot = Math.max(newestSlot, rows[0]?.slot ?? 0);
-    if (rows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) listedTo = newestSlot;
-    const pageSigs = new Set(rows.map((r) => r.signature));
-    if (inFlightRecoveryPages !== undefined && rows.length > 0) {
-      if (inFlightRecoveryPages.length < 64) {
-        inFlightRecoveryPages.push({ oldestSlot: rows.at(-1)!.slot, newestSlot: rows[0]!.slot, sigs: pageSigs });
-      } else {
-        inFlightPagesOverflow = true;
-      }
-    }
-    if (recoveryUpperSlot !== undefined && rows.length > 0 && rows[0]!.slot >= recoveryUpperSlot) {
-      const continuous = rows.at(-1)!.slot <= recoveryUpperSlot
-        || rows.some((r) => recoveryUpperSigs!.has(r.signature));
-      if (!continuous) lost.push({ slot: null, reason: "fetch-expired" });
-      recoveryUpperSlot = undefined;
-      recoveryUpperSigs = undefined;
-    }
-    currentPageSigs = pageSigs;
+    if (spareSentDuring) seedEpisodeDelivered();
+    const limit = list.limit ?? pageSize;
+    const boundedRows = rows.length > limit ? rows.slice(0, limit) : rows;
+    lastLength = boundedRows.length;
+    newestSlot = Math.max(newestSlot, boundedRows[0]?.slot ?? 0);
+    if (boundedRows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) pendingListedTo = boundedRows[0]!.slot;
+    const pageSigs = new Set(boundedRows.map((r) => r.signature));
+    pendingPageSigs = pageSigs;
+    pendingPageBoundary = boundedRows.length > 0
+      ? { oldestSlot: boundedRows.at(-1)!.slot, newestSlot: boundedRows[0]!.slot, sigs: pageSigs }
+      : undefined;
     return rows;
   };
 
@@ -628,7 +646,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     if (longListFailed) {
       const missed = spares.sent() - sparesLookedBackFor;
       sparesLookedBackFor = spares.sent();
-      for (let i = 0; i < missed; i += 1) lost.push({ slot: null, reason: "fetch-expired" });
+      for (let i = 0; i < missed; i += 1) recordRecoveryLoss();
+      episodeDelivered.clear();
       return;
     }
     if (spares.recovering()) return;
@@ -660,19 +679,26 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     });
     requestPromise.catch(() => {});
     try {
-      const rows = await Promise.race([requestPromise, timeoutPromise]);
+      const rawRows = await Promise.race([requestPromise, timeoutPromise]);
       settled = true;
+      const oversizedRecovery = rawRows.length > LOOK_BACK;
+      const rows = oversizedRecovery ? rawRows.slice(0, LOOK_BACK) : rawRows;
       const recNewest = rows[0]?.slot;
       const recSigs = new Set(rows.map((r) => r.signature));
       const oldestFirst = [...rows].reverse();
       for (const row of oldestFirst) {
-        if ((from === undefined || row.slot >= from) && !isKnown(row.signature) && !deliveredDuring.has(row.signature) && older.size < LOOK_BACK) {
+        if (
+          (from === undefined || row.slot >= from)
+          && !isKnown(row.signature)
+          && !deliveredDuring.has(row.signature)
+          && !episodeDelivered.has(row.signature)
+          && older.size < LOOK_BACK
+        ) {
           older.set(row.signature, row);
         }
       }
-      if (listedTo === undefined && newestSlot > 0) listedTo = newestSlot;
       const reachedStart = from === undefined ? rows.length < LOOK_BACK : (oldestFirst.length > 0 && oldestFirst[0]!.slot <= from);
-      if (oldestFirst.length > 0 && reachedStart && oldestFirst.at(-1)!.slot >= newest && older.size < LOOK_BACK) {
+      if (!oversizedRecovery && oldestFirst.length > 0 && reachedStart && oldestFirst.at(-1)!.slot >= newest && older.size < LOOK_BACK) {
         if (recNewest !== undefined) {
           let chainOk = !inFlightPagesOverflow;
           let prevSlot = recNewest;
@@ -706,19 +732,12 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
         inFlightPagesOverflow = false;
       }
       if (inFlightDelivered === deliveredDuring) inFlightDelivered = undefined;
+      if (spares.sent() === sparesLookedBackFor) episodeDelivered.clear();
     }
-    lost.push({ slot: null, reason: "fetch-expired" });
+    recordRecoveryLoss();
   };
 
-  /** While the provider is fast, let the next poll read a few older rows too: one window of reads at most. */
-  const takeOlder = () => {
-    if (spares?.recovering()) return;
-    for (const [signature, row] of older) {
-      if (pending.size >= READ_AHEAD) return;
-      older.delete(signature);
-      if (!isKnown(signature)) pending.set(signature, { ...row, attempts: 0 });
-    }
-  };
+
   const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
   let sampled = 0;
   let inFlight: Promise<void> = Promise.resolve();
@@ -730,7 +749,6 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   /** What the last poll was shown. The next listing must reach back to it, or rows in between were not. */
   let lastListing: SignatureInfo[] | undefined;
   let lastDropped = new Set<string>();
-  let lossRows = 0;
 
   const status = (): RpcFetcherStatus => {
     const slots = [...new Set([...pending.values(), ...expired.values()].map((entry) => entry.slot))].sort((a, b) => a - b);
@@ -749,7 +767,9 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const sorted = [...stage.values()].sort((a, b) => a.slot - b.slot);
     pending = new Map(sorted.slice(0, maxUnresolved).map((entry) => [entry.signature, entry]));
     for (const entry of sorted.slice(maxUnresolved)) newlyExpired.push(gap(entry, "fetch-expired"));
+    for (const signature of pending.keys()) older.delete(signature);
     for (const entry of newlyExpired) {
+      older.delete(entry.signature);
       expired.set(entry.signature, entry);
       expiredCount = Math.min(Number.MAX_SAFE_INTEGER, expiredCount + 1);
     }
@@ -782,6 +802,11 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   };
 
   const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
+    signal?.throwIfAborted();
+    const mayTakeOlder = !spares?.recovering();
+    pendingListedTo = undefined;
+    pendingPageBoundary = undefined;
+    pendingPageSigs = undefined;
     // After the first poll, ask for one row more. It shows whether a page of only new rows starts
     // right after the last one, while keeping processing and retention strictly bounded.
     const asked = lastListing === undefined ? pageSize : Math.min(1_000, pageSize + 1);
@@ -796,7 +821,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const bounded = rawListing.length > asked ? rawListing.slice(0, asked) : rawListing;
     const shown = new Set(lastListing?.map((entry) => entry.signature));
     const isKnown = (signature: string) =>
-      shown.has(signature) || seen.has(signature) || expired.has(signature) || pending.has(signature);
+      shown.has(signature) || seen.has(signature) || expired.has(signature) || pending.has(signature) || older.has(signature);
     const skipForStage = (signature: string) =>
       seen.has(signature) || expired.has(signature) || pending.has(signature) || lastDropped.has(signature);
     const unseenInBounded: SignatureInfo[] = [];
@@ -810,13 +835,23 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const reShown = unseenInBounded.filter((entry) => shown.has(entry.signature));
     const signatures = [...genuinelyNew, ...reShown].slice(0, pageSize);
     const reachesBack = bounded.some(({ signature }) => isKnown(signature));
-    const droppedUnseen = genuinelyNew.slice(pageSize);
+    const droppedUnseen = genuinelyNew.slice(pageSize).filter((entry) => !older.has(entry.signature));
     const oversizedUnseen = rawListing.length > asked
       ? rawListing.slice(asked).filter((entry) => !isKnown(entry.signature) && !seenInBounded.has(entry.signature))
       : [];
     if (droppedUnseen.length === 0 && oversizedUnseen.length > 0) droppedUnseen.push(oversizedUnseen[0]!);
 
     const stage = new Map(pending);
+    if (mayTakeOlder) {
+      let room = Math.max(0, READ_AHEAD - stage.size);
+      for (const [signature, row] of older) {
+        if (room <= 0) break;
+        if (!seen.has(signature) && !expired.has(signature) && !stage.has(signature)) {
+          stage.set(signature, { ...row, attempts: 0 });
+          room -= 1;
+        }
+      }
+    }
     for (const entry of [...signatures].reverse()) {
       if (seen.has(entry.signature) || expired.has(entry.signature) || stage.has(entry.signature)) continue;
       stage.set(entry.signature, { ...entry, attempts: 0 });
@@ -962,6 +997,26 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     // Only mark successful deliveries seen; expiry is explicit gap evidence, not a deliverable
     // transaction. On cancellation no staged deliveries or attempt changes are committed.
     signal?.throwIfAborted();
+    if (pendingListedTo !== undefined) listedTo = Math.max(listedTo ?? 0, pendingListedTo);
+    const committedPageSigs = pendingPageSigs as Set<string> | undefined;
+    if (committedPageSigs !== undefined) currentPageSigs = committedPageSigs;
+    const committedBoundary = pendingPageBoundary as PageBoundary | undefined;
+    if (committedBoundary !== undefined) {
+      if (inFlightRecoveryPages !== undefined) {
+        if (inFlightRecoveryPages.length < 64) {
+          inFlightRecoveryPages.push(committedBoundary);
+        } else {
+          inFlightPagesOverflow = true;
+        }
+      }
+      if (recoveryUpperSlot !== undefined && committedBoundary.newestSlot >= recoveryUpperSlot) {
+        const continuous = committedBoundary.oldestSlot <= recoveryUpperSlot
+          || [...committedBoundary.sigs].some((sig) => recoveryUpperSigs!.has(sig));
+        if (!continuous) recordRecoveryLoss();
+        recoveryUpperSlot = undefined;
+        recoveryUpperSigs = undefined;
+      }
+    }
     for (const transaction of transactions) {
       stage.delete(transaction.signature);
       older.delete(transaction.signature);
@@ -969,6 +1024,10 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       order.push(transaction.signature);
       if (inFlightDelivered !== undefined && inFlightDelivered.size < LOOK_BACK) {
         inFlightDelivered.add(transaction.signature);
+      }
+      if (spares !== undefined && spares.sent() > sparesLookedBackFor) {
+        seedEpisodeDelivered();
+        trackEpisodeDelivered(transaction.signature);
       }
     }
     sampled = batchSampled;
@@ -995,7 +1054,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
      * A queued abort is checked before any provider work starts. */
     fetchBatch(signal?: AbortSignal): Promise<RpcFetchBatch> {
       const batch = inFlight.then(() => {
-        takeOlder();
+        signal?.throwIfAborted();
         return poll(signal);
       });
       inFlight = batch.then(() => { void lookBack(signal); }, () => undefined);
