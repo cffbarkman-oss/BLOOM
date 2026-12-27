@@ -102,14 +102,14 @@ test("model card reader does not fabricate a report for malformed or truncated l
 test("model card lookup is exact, and catalogued claims keep the unvalidated forecast boundary", () => {
   fc.assert(fc.property(fc.integer(), n => {
     assert.equal(modelCardFor("synthetic-method-" + n), null);
-    for (const [method, card] of Object.entries(MODEL_CARDS)) {
-      assert.equal(modelCardFor(method), card);
-      assert.equal(card.detector, method);
-      assert.equal(card.calibrationReference, null);
-      assert.equal(card.heldOutValidated, false);
-      assert.ok(Object.isFrozen(card));
-    }
   }), { ...cases, seed: 51022 });
+  for (const [method, card] of Object.entries(MODEL_CARDS)) {
+    assert.equal(modelCardFor(method), card);
+    assert.equal(card.detector, method);
+    assert.equal(card.calibrationReference, null);
+    assert.equal(card.heldOutValidated, false);
+    assert.ok(Object.isFrozen(card));
+  }
 });
 
 type Project = IntelProjection["projects"] extends ReadonlyMap<string, infer P> ? P : never;

@@ -15,24 +15,40 @@ const MONEY = /(?:^|_)(?:amounts?|units?|lamports?|atoms?|millionths|fees?|costs
 const FLOAT = new Set(["float", "float4", "float8", "real", "double"]);
 const DESTRUCTIVE = new Set(["drop", "truncate", "delete", "update", "merge", "rename"]);
 
+const fail = (line, message) => { throw Object.assign(new Error(message), { line }); };
+const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
+// Return the offset after the closing quote. A doubled quote is always data;
+// a backslash only protects the next character in an E'...' string.
+function quoteEnd(sql, start, quote, escapes) {
+  for (let i = start; i < sql.length; i++) {
+    if (escapes && sql[i] === "\\") i++;
+    else if (sql[i] === quote) {
+      if (sql[i + 1] !== quote) return i + 1;
+      i++;
+    }
+  }
+  return -1;
+}
+
 // Keep token kinds so a literal, quoted name or comment cannot masquerade as
-// a SQL keyword. Nested comments and dollar-quoted PL/pgSQL are distinguished
-// from ordinary code; the existing unconditional denial functions are read,
-// not executed.
-function lex(sql) {
-  const pattern = /\s+|--[^\r\n]*|\/\*|'(?:''|[^'])*'|"(?:""|[^"])*"|\$(?:[a-zA-Z_][a-zA-Z_0-9]*)?\$|[a-zA-Z_][a-zA-Z_0-9$]*|\d+|<>|[^\s]/gy;
+// a SQL keyword, or hide one. Token boundaries follow PostgreSQL's scanner:
+// nested comments, dollar quotes, E'...' escapes (which a string continued on
+// a new line inherits) and its six ASCII whitespace characters. Input whose
+// boundaries this scanner cannot reproduce is refused, never skipped.
+function lex(sql, firstLine = 1) {
+  const pattern = /[ \t\n\r\f\v]+|--[^\r\n]*|\/\*|[eE]'|[uU]&['"]|['"]|\$(?:[a-zA-Z_][a-zA-Z_0-9]*)?\$|[a-zA-Z_][a-zA-Z_0-9$]*|\d+|<>|[^]/gy;
   const tokens = [];
   const markers = [];
-  let pos = 0, line = 1;
+  let pos = 0, line = firstLine;
+  let escapedEnd = -1; // End of the last E'...' string while it can continue.
   while (pos < sql.length) {
     pattern.lastIndex = pos;
-    const match = pattern.exec(sql);
-    if (!match) throw new Error("unrecognized SQL token");
     const start = pos, tokenLine = line;
-    const raw = match[0];
+    const raw = pattern.exec(sql)[0];
     pos = pattern.lastIndex;
     line += (raw.match(/\n/g) ?? []).length;
-    if (/^\s/.test(raw)) continue;
+    if (/^[ \t\n\r\f\v]/.test(raw)) continue;
     if (raw.startsWith("--")) {
       const reason = /^-- destructive:[ \t]+(\S.*)$/.exec(raw)?.[1];
       if (reason && sql.slice(sql.lastIndexOf("\n", start - 1) + 1, start).trim() === "") {
@@ -47,21 +63,42 @@ function lex(sql) {
         else if (sql.startsWith("*/", pos)) { depth--; pos += 2; }
         else { if (sql[pos] === "\n") line++; pos++; }
       }
-      if (depth !== 0) throw new Error("unterminated SQL comment");
+      if (depth !== 0) fail(tokenLine, "unterminated SQL comment");
+      escapedEnd = -1;
       continue;
     }
-    if (raw === "'" || raw === '"') throw new Error("unterminated SQL quote");
     let kind = "symbol", value = raw;
-    if (raw.startsWith("'")) kind = "literal";
-    else if (raw.startsWith('"')) { kind = "identifier"; value = raw.slice(1, -1).replaceAll('""', '"'); }
-    else if (/^\$(?:[a-zA-Z_][a-zA-Z_0-9]*)?\$$/.test(raw)) {
+    const quote = raw.at(-1);
+    if (quote === "'" || quote === '"') {
+      if (quote === '"' && raw.length > 1) fail(tokenLine, "Unicode-escaped identifiers are not supported");
+      const escapes = /^e/i.test(raw) ||
+        (raw === "'" && escapedEnd >= 0 && /[\r\n]/.test(sql.slice(escapedEnd, start)));
+      const end = quoteEnd(sql, pos, quote, escapes);
+      if (end < 0) fail(tokenLine, "unterminated SQL quote");
+      const content = sql.slice(pos, end - 1);
+      pos = end;
+      line += (content.match(/\n/g) ?? []).length;
+      kind = quote === "'" ? "literal" : "identifier";
+      value = quote === "'" ? sql.slice(start, end) : content.replaceAll('""', '"');
+      escapedEnd = escapes ? end : -1;
+      tokens.push({ kind, value, start, line: tokenLine });
+      continue;
+    }
+    escapedEnd = -1;
+    if (/^\$(?:[a-zA-Z_][a-zA-Z_0-9]*)?\$$/.test(raw)) {
       kind = "body";
       const end = sql.indexOf(raw, pos);
-      if (end < 0) throw new Error("unterminated SQL dollar quote");
+      if (end < 0) fail(tokenLine, "unterminated SQL dollar quote");
       value = sql.slice(pos, end);
       pos = end + raw.length;
       line += (value.match(/\n/g) ?? []).length;
     } else if (/^[a-zA-Z_]/.test(raw)) { kind = "word"; value = raw.toLowerCase(); }
+    else if (raw === "\\" || !/^[!-~]+$/.test(raw)) {
+      // PostgreSQL reads non-ASCII characters as identifier letters, and a
+      // bare backslash starts a psql client command such as \i or \!.
+      const code = sql.codePointAt(start).toString(16).toUpperCase().padStart(4, "0");
+      fail(tokenLine, "unsupported character U+" + code + " outside a literal, quoted name or comment");
+    }
     tokens.push({ kind, value, start, line: tokenLine });
   }
   return { tokens, markers };
@@ -119,6 +156,11 @@ function hasPair(tokens, first, second) {
 function tableStart(tokens) {
   if (!wordsAt(tokens, 0, "create", "table")) return undefined;
   return wordsAt(tokens, 2, "if", "not", "exists") ? 5 : 2;
+}
+// CREATE [modifiers] TABLE or ALTER TABLE beginning at one token.
+function tableCommand(tokens, i) {
+  if (keyword(tokens[i], "alter")) return keyword(tokens[i + 1], "table");
+  return keyword(tokens[i], "create") && [1, 2, 3].some(offset => keyword(tokens[i + offset], "table"));
 }
 function isTableConstraint(tokens) {
   return ["constraint", "check", "primary", "unique", "foreign", "exclude"].some(word => keyword(tokens[0], word));
@@ -196,32 +238,84 @@ function destructiveTokens(tokens) {
       if (trigger && ["before", "after", "or"].some(word => keyword(tokens[i - 1], word))) return false;
     }
     return true;
+  }).concat(tokens.filter((token, i) => wordsAt(tokens, 0, "alter", "table") && keyword(token, "disable") &&
+    ["trigger", "rule", "row"].some(word => keyword(tokens[i + 1], word))));
+}
+
+// The text of a function or procedure follows AS; DO takes it directly or
+// after its LANGUAGE clause. No other string in a statement is SQL source.
+function proceduralBodies(tokens) {
+  return tokens.flatMap((token, i) => {
+    let at = i + 1;
+    if (keyword(token, "do")) { if (keyword(tokens[at], "language")) at += 2; }
+    else if (!keyword(token, "as")) return [];
+    return ["body", "literal"].includes(tokens[at]?.kind) ? [tokens[at]] : [];
+  });
+}
+function proceduralCommands(tokens, report) {
+  return proceduralBodies(tokens).flatMap(body => {
+    if (body.kind === "literal") {
+      report(body, "procedural body must be dollar-quoted so its commands can be checked");
+      return [];
+    }
+    const inner = lex(body.value, body.line).tokens;
+    inner.forEach((token, i) => {
+      if (tableCommand(inner, i)) report(token, "table DDL is not permitted inside a procedural body");
+    });
+    // Dynamic SQL cannot be read offline, so it needs the same reviewed
+    // marker. Trigger actions and EXECUTE privileges are not dynamic SQL.
+    const dynamic = inner.filter((token, i) => keyword(token, "execute") &&
+      !["function", "procedure", "on"].some(word => keyword(inner[i + 1], word)));
+    return [...statements(inner).flatMap(destructiveTokens), ...dynamic, ...proceduralCommands(inner, report)];
   });
 }
 
-function inspectStatement(statement, { sql, markers, tables, identifiers, report }) {
+// A table that a later statement drops or renames no longer satisfies the
+// required inventory, even when a marker permits the statement.
+function forgetTables(statement, tables) {
+  if (wordsAt(statement, 0, "drop", "table")) {
+    statement.forEach((token, i) => {
+      const next = statement[i + 1];
+      if (i > 1 && (!next || symbol(next, ",") || keyword(next, "cascade") || keyword(next, "restrict"))) {
+        tables.delete(nameOf(token));
+      }
+    });
+  } else if (wordsAt(statement, 0, "alter", "table")) {
+    statement.forEach((_, i) => {
+      if (!wordsAt(statement, i, "rename", "to")) return;
+      // An optional inheritance marker (*) may follow the old name.
+      tables.delete(nameOf(statement[symbol(statement[i - 1], "*") ? i - 2 : i - 1]));
+      if (nameOf(statement[i + 2])) tables.add(nameOf(statement[i + 2]));
+    });
+  }
+}
+
+function inspectStatement(statement, { sql, markers, tables, identifiers, report: reportAt }) {
+  // An incomplete statement has no offending token; use its first line.
+  const report = (token, reason) => reportAt(token ?? statement[0], reason);
   const marked = markers.some(marker => marker.end <= statement[0].start &&
     sql.slice(marker.end, statement[0].start).trim() === "");
-  let destructive = destructiveTokens(statement);
+  const destructive = destructiveTokens(statement);
   if (wordsAt(statement, 0, "create", "or", "replace")) destructive.push(statement[2]);
   // The only procedural blocks in these references are simple deny
-  // triggers. Inspect literal command tokens in procedures as well, while
-  // acknowledging dynamic SQL and engine semantics are outside this lint.
-  if (wordsAt(statement, 0, "create", "function") || wordsAt(statement, 0, "create", "or", "replace", "function") ||
-      keyword(statement[0], "do")) {
-    for (const token of statement) {
-      if (token.kind === "body") {
-        destructive = destructive.concat(statements(lex(token.value).tokens).flatMap(destructiveTokens));
-      }
-    }
-  }
+  // triggers. Inspect command tokens in every procedural body as well;
+  // engine semantics are outside this lint.
+  destructive.push(...proceduralCommands(statement, report));
   if (!marked && destructive.length > 0) {
     // Report the outer statement location for procedural bodies.
     report(statement[0], "destructive statement requires preceding -- destructive: <reason> marker");
   }
   for (const token of statement) {
-    if (token.kind === "word" && FLOAT.has(token.value)) report(token, "floating-point SQL types are not permitted");
+    // Quoting a catalog type name, or its _name array form, still selects it.
+    if ((token.kind === "word" && FLOAT.has(token.value)) || /^_?float[48]$/.test(nameOf(token) ?? "")) {
+      report(token, "floating-point SQL types are not permitted");
+    }
+    // Turning this setting off changes where every later string ends.
+    if (/^'?standard_conforming_strings'?$/i.test(token.value)) {
+      report(token, "standard_conforming_strings must not be changed");
+    }
   }
+  forgetTables(statement, tables);
   const register = (token, kind) => {
     const name = nameOf(token);
     if (!name || !IDENTIFIER.test(name)) report(token, kind + " name must be lower snake case");
@@ -230,6 +324,9 @@ function inspectStatement(statement, { sql, markers, tables, identifiers, report
     return name;
   };
   const start = tableStart(statement);
+  if (statement.some((token, i) => keyword(token, "create") && tableCommand(statement, i) && (i > 0 || start === undefined))) {
+    report(statement[0], "unsupported table declaration; use CREATE TABLE");
+  }
   if (start !== undefined) {
     const table = register(statement[start], "table");
     if (table) tables.add(table);
@@ -238,10 +335,6 @@ function inspectStatement(statement, { sql, markers, tables, identifiers, report
       report(statement[0], "every table must declare a PRIMARY KEY");
     }
     for (const def of defs) if (!isTableConstraint(def)) checkColumn(table, def, defs, report);
-  } else if (keyword(statement[0], "create") &&
-      ["temp", "temporary", "unlogged", "foreign"].some(word => keyword(statement[1], word)) &&
-      keyword(statement[2], "table")) {
-    report(statement[0], "unsupported table declaration; use CREATE TABLE");
   } else if (wordsAt(statement, 0, "create", "index") || wordsAt(statement, 0, "create", "unique", "index")) {
     let i = keyword(statement[1], "unique") ? 3 : 2;
     if (keyword(statement[i], "concurrently")) i++;
@@ -290,21 +383,44 @@ function alterClause(tokens, start) {
   return tokens.slice(start);
 }
 
-/** Pure check over file content and a required repository table inventory. */
-export function sqlLintProblems(files, { requiredTables = [] } = {}) {
-  const problems = [];
+/** Pure check over file content and a required repository table inventory.
+ * The result depends only on the set of inputs, not on their order: problems
+ * are sorted by filename, line number and reason, then inventory problems. */
+export function sqlLintProblems(files, { requiredTables: required = [] } = {}) {
+  const problems = [], inventory = [];
   const slugs = new Set(), identifiers = new Set(), tables = new Set();
-  if (files.length === 0) problems.push("no migration files");
-  const sorted = [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  const add = (name, line, reason) => problems.push({
+    // Escape names that could forge or split a diagnostic line.
+    name: /^[!-~]+$/.test(name) ? name : JSON.stringify(name), line, reason,
+  });
+  if (!Array.isArray(files)) inventory.push("migration files must be an array");
+  else if (files.length === 0) inventory.push("no migration files");
+  const named = (Array.isArray(files) ? [...files] : []).filter(file => {
+    if (typeof file?.name === "string" && file.name !== "") return true;
+    add("<unnamed>", 1, "malformed migration file descriptor; name must be a nonempty string");
+    return false;
+  });
+  // Contents break ties so that duplicate names also have one fixed order.
+  const contentOf = file => typeof file.sql === "string" ? file.sql : "";
+  const sorted = named.sort((a, b) => compare(a.name, b.name) || compare(contentOf(a), contentOf(b)));
   for (const [i, { name, sql }] of sorted.entries()) {
-    const report = (token, reason) => problems.push(name + ":" + (token?.line ?? 1) + ": " + reason);
+    const report = (token, reason) => add(name, token?.line ?? 1, reason);
     const match = NAME.exec(name);
+    const repeated = i > 0 && sorted[i - 1].name === name;
+    if (repeated) report(null, "duplicate migration filename");
     if (!match) report(null, "migration filename must be NNNN_lowercase_slug.sql");
     else {
       const expected = String(i + 1).padStart(4, "0");
       if (match[1] !== expected) report(null, "expected migration number " + expected);
-      if (slugs.has(match[2])) report(null, "duplicate migration slug");
+      if (!repeated && i > 0 && NAME.exec(sorted[i - 1].name)?.[1] === match[1]) {
+        report(null, "duplicate migration number " + match[1]);
+      }
+      if (!repeated && slugs.has(match[2])) report(null, "duplicate migration slug");
       slugs.add(match[2]);
+    }
+    if (typeof sql !== "string") {
+      report(null, "unreadable migration SQL; content must be a string");
+      continue;
     }
     const lines = sql.split(/\r?\n/);
     if (!/^-- Purpose: \S.*$/.test(lines[0] ?? "") ||
@@ -314,23 +430,37 @@ export function sqlLintProblems(files, { requiredTables = [] } = {}) {
         !(lines[3] ?? "").startsWith("-- Source: ")) {
       report(null, "missing or invalid Purpose, Reversible, Down, Source header");
     }
-    try {
+    // One malformed statement must not hide the problems after it.
+    const attempt = (action, line) => {
+      try { action(); } catch (error) { report({ line: error.line ?? line }, error.message); }
+    };
+    attempt(() => {
       const { tokens, markers } = lex(sql);
-      if (!tokens.length) report(null, "empty migration SQL");
-      for (const statement of statements(tokens)) {
-        inspectStatement(statement, { sql, markers, tables, identifiers, report });
+      const parsed = statements(tokens);
+      if (!parsed.length) report(null, "empty migration SQL");
+      for (const statement of parsed) {
+        attempt(() => inspectStatement(statement, { sql, markers, tables, identifiers, report }), statement[0].line);
       }
-    } catch (error) { report(null, error.message); }
+    }, 1);
   }
-  for (const table of new Set(requiredTables)) {
-    if (!tables.has(table)) problems.push("missing repository contract table " + table);
+  const validTable = table => typeof table === "string" && IDENTIFIER.test(table);
+  if (!Array.isArray(required) || ![...required].every(validTable)) {
+    inventory.push("required tables must be an array of lower snake case names");
   }
-  return problems;
+  const requiredTables = Array.isArray(required) ? required.filter(validTable) : [];
+  for (const table of [...new Set(requiredTables)].sort()) {
+    if (!tables.has(table)) inventory.push("missing repository contract table " + table);
+  }
+  return problems
+    .sort((a, b) => compare(a.name, b.name) || a.line - b.line || compare(a.reason, b.reason))
+    .map(({ name, line, reason }) => name + ":" + line + ": " + reason)
+    .concat(inventory);
 }
 
 function sqlFiles(dir) {
   return readdirSync(dir, { withFileTypes: true })
     .filter(entry => /\.sql$/i.test(entry.name))
+    .sort((a, b) => compare(a.name, b.name))
     .map(entry => {
       if (!entry.isFile()) throw new Error(join(dir, entry.name) + ": migration must be a regular file");
       return { name: entry.name, sql: readFileSync(join(dir, entry.name), "utf8") };

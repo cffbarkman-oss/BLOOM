@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/i18n",
   "path": "packages/i18n",
-  "tests": 47,
+  "tests": 60,
   "readmeRow": "| [@bark/i18n](packages/i18n) | Server message catalogues, locale negotiation and exact bigint display formatting. | none |",
-  "indexRow": "| [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 47 | - | - |",
+  "indexRow": "| [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 60 | - | - |",
   "section": [
     "### @bark/i18n",
     "",

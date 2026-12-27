@@ -167,6 +167,12 @@ including state added to an existing source file. Run
 `node scripts/privacy-data-map.mjs --candidates` to list candidates, review
 the source and affected fields and retention key, update this inventory
 and the runtime group when appropriate; do not blindly rebaseline.
+When only the digest of a registered source changes and its store groups
+stay the same, record the new digest in a fragment of your own,
+`docs/privacy-data-map.d/<item-id>.md`, and leave its row below alone.
+The [fragment format](privacy-data-map.d/README.md) gives the exact rules.
+Edit this document for a new, renamed or removed source, for a changed
+group cell and for every group row.
 Pure calculations, local/transient helpers, generated documentation
 tools and credential-free static config readers marked `nonstore`
 were reviewed as not independent retained stores. Test-only repositories
@@ -198,7 +204,19 @@ writes the deterministic documentation register. Iteration groups, IDs and count
 are transient; it neither opens a runtime record store nor retains user records.
 It is classified as `nonstore`, not an approved privacy adapter.
 
+W6-09 maps the market projection audit
+(`packages/market/src/projection-audit.ts`) to `market-data`. It reads one
+snapshot from the host, opens no store and keeps nothing. Its collections
+live for one call. The report repeats project and asset IDs, trade totals
+and the three fields of each evidence reference.
+
 The capped-wallet devnet rehearsal script (`scripts/frontier/devnet-e2e-rehearsal.mjs`) does write files, and its `nonstore` row does not say otherwise. In its network modes it writes rehearsal evidence records to an operator-chosen directory that must lie outside every repository (mode `0600`, exclusive create, never overwritten). The records hold the pinned public address of Bark's own capped devnet test wallet, its balances, public program facts, the plan digest, and the output of the read-only scripts and localnet drivers it runs. They hold no user record, no key bytes and no keypair path. The row is `nonstore` because these operator-held files are not a product store with a retention key in the table above. Raw evidence stays outside the repository (8 Dec R6 to R11); its retention is the operator's and is not covered by this map.
+
+W8-17 maps the indexer checkpoint health check
+(`packages/indexer/src/checkpoint-gap-audit.ts`) to `indexer`. It reads
+the stored checkpoint text and one batch from the host. It opens no store
+and keeps nothing. Its sets live for one call. The report repeats the
+checkpoint fields that the `indexer` group row covers.
 
 The A36 process-crash test writes synthetic consent checkpoints, fixture identities, ledger frames and their hashes to an isolated temporary directory. The worker uses the same adapter. Test teardown removes the directory, including staging files left by killed workers.
 
@@ -209,6 +227,20 @@ S112 adds a standalone static SQL lint as `nonstore`: its collections
 are temporary schema inventories and not retained person-linked data.
 The root migration baseline and runner are deferred; no database or
 durable migration journal is added.
+
+10wh-index-memory maps the per-mint history indexes of the event view
+(`packages/runner/src/mint-history.ts`) to `runner-events`. They hold
+references to trades and launch markers the same view already retains, and
+candles made from those trades, now for busy mints only. They live in
+process memory, go with that view and are never written to disk or logged.
+The `runner-events` group row covers them.
+
+W6-06 maps the indexer recovery summary
+(`packages/indexer/src/checkpoint-recovery-summary.ts`) to `indexer`. It
+reads a log of batch attempts from the host. It opens no store and keeps
+nothing. Its collections live for one call. The summary repeats
+checkpoint fields, and the slot and signature of open transactions. The
+`indexer` group row covers both.
 
 S116 adds HTTP transport control state: per-socket active-response counts
 and closing flags, plus per-request numeric body ceilings/exceeded/expiry
@@ -236,6 +268,21 @@ to `indexer`. It inspects a checkpoint the host already loaded, opens no
 store and keeps nothing. Its report repeats the checkpoint slot, the `until`
 signature and the two counts. Those are checkpoint fields the `indexer` group
 row covers.
+
+10wh-listings maps the discovery facts of the event view
+(`packages/runner/src/trade-observations.ts`) to `runner-events`. For each
+mint they hold the creator address, the trade count, three trade times,
+the event sources and positions in the view. All of it is derived from
+events the same view already retains. It lives in process memory, goes
+with that view and is never written to disk or logged. The
+`runner-events` group row covers these fields.
+
+W16-03 adds one weakly keyed map to the projection pipeline
+(`packages/projection/src/pipeline.ts`). It marks frozen snapshots that
+already passed the full state check. Each entry repeats the source, chain,
+program and slot of the finalized records in that snapshot. An entry goes
+away with its snapshot and reaches no store. The `projection` group row
+covers it.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
@@ -303,7 +350,7 @@ row covers.
 | `cli-cache` | `packages/cli/src/commands/resolve.ts` | `77ede2fab4898758-79fd8b41dea62769-4070287dc42f9986-e82ea42cfcfe178d` |
 | `cli-cache` | `packages/cli/src/commands/sentiment.ts` | `a81903a09a0b19bd-f0e24f0019fcef27-f052495bf846ff8e-b41233b1b5de00b3` |
 | `cli-cache` | `packages/cli/src/holders-data.ts` | `f9645bccb258f061-46b88495b7cfd95c-9221b27538198ef3-25a4b288defd7fa7` |
-| `cli-cache` | `packages/cli/src/main.ts` | `d37cedd432f11b8a-b468e1c57b3b0c28-d4f95c7b772d1871-11e522333904a5a5` |
+| `cli-cache` | `packages/cli/src/legacy-args.ts` | `f7919fa73bd29baa-00c04d7c9de22861-b6b370558a0fd31a-e96a174aceb3d45c` |
 | `nonstore` | `packages/cli/src/operator-cmd.ts` | `175045f799cb43a8-ce99fa0cd03a7a84-47d4b44877080bf7-347b0e3315288c34` |
 | `nonstore` | `packages/cli/src/operator-doctor.ts` | `4302dc16e80dde69-9081ab1070032b45-94f6ba34851d4ec7-726ba04e826c0c92` |
 | `nonstore` | `packages/cli/src/operator-status.ts` | `e2cb7540537931d4-9614bad347dc3936-1bf3ab72ea4128d4-f0c5654c6798c22c` |
@@ -398,7 +445,9 @@ row covers.
 | `nonstore` | `packages/i18n/src/locale.ts` | `2d044f3003d7bbb1-07634517b57fdbff-c32bddee21c3ce6a-16447647cab03e05` |
 | `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
 | `indexer` | `packages/indexer/src/checkpoint-file.ts` | `71bb997e510effb3-237a3bf5dbd0acb1-6e3895298e5c71a6-ffe1eaf0770dd7f3` |
+| `indexer` | `packages/indexer/src/checkpoint-recovery-summary.ts` | `38426e430d0eb755-fd41b4ca6dddbbeb-4a00d246682f994a-254cb78ba8212e1b` |
 | `indexer` | `packages/indexer/src/checkpoint.ts` | `ca175eb8ab2acf04-eef43ca08e79cce8-21d7374a6b9c61ab-ed2dcb6a272a49f8` |
+| `indexer` | `packages/indexer/src/checkpoint-gap-audit.ts` | `209b74c45a4e5233-55843b3d361e4dd0-ac583e2bb3ba20c6-2d723ed52e2a1cd7` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
 | `indexer` | `packages/indexer/src/recovery-report.ts` | `b9d1a9f3a063bf11-52537d8489ce7b1a-2e1c399c874c99ca-f52d49cbfd7c7085` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
@@ -448,6 +497,7 @@ row covers.
 | `market-listings` | `apps/web/src/listing-history.synthetic.ts` | `6bfef051e8c8a53b-59273dfdb1f409a5-be38302db70e3607-096bb61bce7d3e23` |
 | `market-listings` | `packages/market/src/listing-workflow.ts` | `83b56f37b607b99f-62f91e95e3904f46-e25fc11fab9295a1-4d787bce21d5a14b` |
 | `market-listings` | `packages/market/src/listing.ts` | `35007cd08faaca6a-089a7b81ce8b12a0-109bcd631b07b723-9090c8731dd15608` |
+| `market-data` | `packages/market/src/projection-audit.ts` | `b01a5a673883baac-a9c17ff018b9ffef-3d064f23357803fe-b74c1153a03e214f` |
 | `market-watchlists` | `packages/market/src/routes.ts` | `d9425dcb23d217cb-f1335d2e69680be3-6bc986d1931d2bae-83d9cdb005466144` |
 | `market-search` | `packages/market/src/search.ts` | `0ee2b8daae29f533-ab7b2338df0bc73a-085c4d1545f77068-6aa816b76d2c9b67` |
 | `market-data` | `packages/market/src/service.ts` | `3001f18f117e6dd7-1188985fc7f6d7d3-a10d35cfabe28805-2f371ecf42bff75e` |
@@ -494,7 +544,7 @@ row covers.
 | `projection` | `packages/projection/src/holders.ts` | `0ba7a8a9374c860a-97deb5bffe693975-2efff2c80030ef99-8700656846b8909f` |
 | `projection` | `packages/projection/src/pipeline-observer.ts` | `1b49cf0a0ef49671-2e836d88d901ec1c-261a6a4296113c7a-fb7390ce35779a1d` |
 | `projection` | `packages/projection/src/pipeline-store.ts` | `4d824df23f847e47-460998269d62431e-87b8c1f5b9d2bf82-1dad30051477009c` |
-| `projection` | `packages/projection/src/pipeline.ts` | `f516bce76e4a2f0a-c74bd7a4d3a96b7b-c2812a5b0297d485-689a31e04e7344ca` |
+| `projection` | `packages/projection/src/pipeline.ts` | `de21d55d97a51409-cc748ac4c6acf980-8888706dc036cae7-6f7953ad0ec776de` |
 | `projection` | `packages/projection/src/policy.ts` | `3989318e39da0e34-ab0dd851d4edacb0-dc514ee9ba48423c-b7848f904cd69c6e` |
 | `projection` | `packages/projection/src/privacy-view.ts` | `89423b33a158a83f-caf06f42bddc6bc9-20aad16d1d73ace7-d9105e24de95bfb7` |
 | `projection` | `packages/projection/src/projection.ts` | `fa2c5e4819b0f910-152e4e1ed514a403-65e9384fc4f8b41d-4404759d7b6bbba9` |
@@ -520,9 +570,11 @@ row covers.
 | `runner-events` | `packages/runner/src/history-read.ts` | `827344bea494b4fe-b7d23dba6fd78d51-b1cdc0d6fda4cd57-db0166cb0162fa8c` |
 | `runner-events` | `packages/runner/src/history.ts` | `d210ac4ee1aa6fdf-3c3ee44be9abb2e1-cf04f3a852d6f0db-a37007bdd1bfcbd5` |
 | `runner-events` | `packages/runner/src/market.ts` | `cf7e81f72e74cd7b-b550e478e7ccf849-55e5fc01b8565a70-842a940f64c50954` |
+| `runner-events` | `packages/runner/src/mint-history.ts` | `9955f97f24acaf1d-a172a2b953bb7332-ad8b69cd34827619-9599f0884d679c2a` |
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
 | `runner-events` | `packages/runner/src/store.ts` | `f8bd6bb51d6343f1-b46d40401f603003-ca453302df8669cf-d91070666e585c40` |
+| `runner-events` | `packages/runner/src/trade-observations.ts` | `27efec0d14560f54-7ce9b8c420673518-9f70f55d3b9d1061-ca61b5dcb5d199b3` |
 | `help-content` | `packages/search/src/help-content.ts` | `6650c85a1a60c864-9805c8c87e1e30a7-10fb678b8b680e03-730abaca67fbb658` |
 | `search` | `packages/search/src/search.ts` | `a27c8f25e44780d3-c8dbc9f550cedc79-a171ced8a3e6eaca-c85afbbb1f095a68` |
 | `search` | `packages/search/src/sources.ts` | `d525178ff00b6bce-decd4f6b584939b2-e4db03407d606c48-b1f8f7a65e8b2107` |
@@ -688,7 +740,7 @@ row covers.
 | `nonstore` | `scripts/openapi-compat.mjs` | `e2460d7b59a9f726-59f105640190642e-c5c4a4f2263ad5ec-9a5d4f018a4d34bb` |
 | `nonstore` | `scripts/openapi.mjs` | `20bf1a55acf6724a-4f748a798a34c495-44a0771f40c88539-ff072a41ef639816` |
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
-| `nonstore` | `scripts/package-sections.mjs` | `5c77cdad7421ebc0-265623ee15ac9b25-e99a602c9ab5ef9f-cfd0b432e0928c5c` |
+| `nonstore` | `scripts/package-sections.mjs` | `95f2164545db1168-41ce6a9a851d89aa-f83ebb3326a0bd67-31344e16da3f4269` |
 | `nonstore` | `scripts/ops-status-metrics.mjs` | `d428ed8bb21b9d0c-2741f12bb9a9c822-b0e6a6c89688a00b-06268e42dfe57b35` |
 | `nonstore` | `scripts/perf-budgets.mjs` | `9281683634cae212-fbe0c4b03ed398da-2658dd8058b1b4b6-6da03b0ea484acd4` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
@@ -700,7 +752,7 @@ row covers.
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
-| `nonstore` | `scripts/register-self-row.mjs` | `6cbaf4e0ab9adc49-20853e8c511ff19e-13d26b4564b0ed72-ba23cb7c9b573888` |
+| `nonstore` | `scripts/register-self-row.mjs` | `38a68a006fa06f9f-e22a8af6e03e34b5-dbc5cd7352e0c6fb-1497f9e6f78d0095` |
 | `nonstore` | `scripts/registers-refresh.mjs` | `735d36fb6292d8bb-670653e5a7092c9b-c7e5f10d26c7586b-2482e35fe6f03159` |
 | `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
