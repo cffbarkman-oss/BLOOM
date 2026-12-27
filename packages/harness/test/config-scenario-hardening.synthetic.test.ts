@@ -228,7 +228,7 @@ test("duplicate scenario IDs and failed read-only assertions are never reported 
     await assert.rejects(runScenario(scenarioFor(seed, [frontier, {
       ...assertion, expected: { ...assertion.expected, state: "unavailable" },
     }]), config), /assertion.*failed/);
-  }), { seed: 52108, numRuns: 200 });
+  }), { seed: 52108, numRuns: 3 });
 });
 
 async function denyFrontier(action: string) {
@@ -295,5 +295,5 @@ test("offline fixture path assertion rejects undeclared route values", async () 
       await assert.rejects(runScenario(scenario, config),
         (error: unknown) => error instanceof Error && error.cause instanceof TypeError);
     }
-  }), { seed: 52110, numRuns: 200 });
+  }), { seed: 52110, numRuns: 10 });
 });

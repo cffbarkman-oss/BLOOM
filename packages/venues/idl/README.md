@@ -1,9 +1,14 @@
 # Raydium read-only identity layout provenance
 
-The two JSON excerpts retain only the address/version, instruction names,
-discriminators, ordered account names/fixed addresses and argument type
+The migration and CPMM excerpts retain only the address/version, instruction
+names, discriminators, ordered account names/fixed addresses and argument type
 declarations needed to recognize observed migration and pool-initialization
-instructions. They contain no SDK, instruction builder or program implementation.
+instructions. The initialize excerpt keeps the LaunchLab `initialize_v2` (launch)
+layout: discriminator, the 18 ordered accounts with their signer/writable flags,
+fixed addresses and PDA seeds, the four arguments, and the type declarations
+they and the `GlobalConfig` and `PlatformConfig` accounts use (field names and
+types, with the account discriminators). `docs` prose is removed from every entry;
+nothing else is changed. No excerpt contains SDK, instruction-builder or program code.
 
 The source is Raydium's **official**
 [IDL archive](https://github.com/raydium-io/raydium-docs-v1/tree/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl),
@@ -22,9 +27,15 @@ account.
 | --- | --- |
 | `raydium-launchlab-migration.json` | [LaunchLab 2026-09-09](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json); `94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb` |
 | `raydium-cpmm-initialize.json` | [CPMM 2026-10-30](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json); `e970d765469559c62089c0cf0bdceb6524c36eb9fd1ae7244d1ef85dd3afcaac` |
+| `raydium-launchlab-initialize.json` | [LaunchLab 2026-09-09](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json); `94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb` |
 
-Both checksums were computed from downloaded official JSON and matched the
-archive's release records. The archive's
+The checksums were computed from downloaded official JSON and matched the
+archive's release records. The initialize excerpt was cut on 2026-12-19 from a
+fresh download of the same LaunchLab file, whose SHA-256 matched the row above;
+the LICENSE file and `resources/license.mdx` at the same commit matched the
+recorded hashes again. The archive's 2026-12-07 LaunchLab release holds the same
+`initialize_v2` entry and the same excerpted types and account discriminators;
+it is not the source of any excerpt. The archive's
 [LaunchLab release record](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/reference/idl/launchlab.mdx)
 identifies its source commit as `d80268d`; no LaunchLab program code used.
 The [CPMM release record](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/reference/idl/cpmm.mdx)
@@ -48,3 +59,9 @@ unknown instruction argument extensions, discriminators and malformed/truncated
 known prefixes are typed unsupported results. The decoder does not parse
 amounts or fee values. No network access in tests or runtime dependency on
 these JSON excerpts; tests pin runtime assumptions to their layouts.
+
+The initialize excerpt pins `packages/venues/src/launchlab-launch-ix.ts`, an
+unsigned devnet-only builder of `initialize_v2` for the rehearsal step D5. Its test
+decodes the built argument bytes, account flags, fixed addresses and PDAs with
+this excerpt, and computes config-account field offsets from it. The builder
+is original Bark code, not derived from Raydium SDK or program source.

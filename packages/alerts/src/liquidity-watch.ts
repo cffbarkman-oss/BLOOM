@@ -76,6 +76,7 @@ export class LiquidityWatch {
    * Restores baselines from untrusted stored data.
    *
    * Invalid rows are skipped and counted, and a malformed root is distinguished from an empty map.
+   * Only a plain object is a root: a Map or a Date has no enumerable rows and would read as empty.
    * Callers persisting state must explicitly handle partial or unreadable results before saving.
    */
   static fromJSON(saved: unknown, options: LiquidityWatchOptions = {}): {
@@ -83,27 +84,28 @@ export class LiquidityWatch {
   } {
     const watch = new LiquidityWatch(options);
     let skipped = 0;
-    if (typeof saved !== "object" || saved === null || Array.isArray(saved)) return { watch, skipped, status: "unreadable" };
+    if (typeof saved !== "object" || saved === null) return { watch, skipped, status: "unreadable" };
+    const prototype: unknown = Object.getPrototypeOf(saved);
+    if (prototype !== Object.prototype && prototype !== null) return { watch, skipped, status: "unreadable" };
     for (const [mint, value] of Object.entries(saved as Record<string, unknown>)) {
       if (mint.trim().length === 0 || typeof value !== "object" || value === null || Array.isArray(value)) { skipped += 1; continue; }
-      const entry = value as { usd?: unknown; observedAt?: unknown; peakUsd?: unknown; lastAlertAt?: unknown };
-      if (typeof entry.usd !== "number" || !Number.isFinite(entry.usd) || entry.usd < 0) { skipped += 1; continue; }
-      if (typeof entry.observedAt !== "number" || !Number.isFinite(entry.observedAt) || entry.observedAt < 0) { skipped += 1; continue; }
-      if (entry.lastAlertAt !== undefined && (typeof entry.lastAlertAt !== "number" ||
-        !Number.isFinite(entry.lastAlertAt) || entry.lastAlertAt < 0 || entry.lastAlertAt > entry.observedAt)) {
+      // Each field is read once, so the value that was checked is the value that is stored.
+      const { usd, observedAt, peakUsd, lastAlertAt } = value as { usd?: unknown; observedAt?: unknown; peakUsd?: unknown; lastAlertAt?: unknown };
+      if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0) { skipped += 1; continue; }
+      if (typeof observedAt !== "number" || !Number.isFinite(observedAt) || observedAt < 0) { skipped += 1; continue; }
+      if (lastAlertAt !== undefined && (typeof lastAlertAt !== "number" ||
+        !Number.isFinite(lastAlertAt) || lastAlertAt < 0 || lastAlertAt > observedAt)) {
         skipped += 1;
         continue;
       }
       // Older entries predate peak tracking. An explicitly supplied but invalid
       // peak is different from that legacy shape: do not silently repair it.
-      if (entry.peakUsd !== undefined &&
-        (typeof entry.peakUsd !== "number" || !Number.isFinite(entry.peakUsd) || entry.peakUsd < entry.usd)) {
+      if (peakUsd !== undefined && (typeof peakUsd !== "number" || !Number.isFinite(peakUsd) || peakUsd < usd)) {
         skipped += 1;
         continue;
       }
-      const peakUsd = entry.peakUsd ?? entry.usd;
-      watch.entries.set(mint, { usd: entry.usd, observedAt: entry.observedAt, peakUsd });
-      if (entry.lastAlertAt !== undefined) watch.lastAlertAt.set(mint, entry.lastAlertAt);
+      watch.entries.set(mint, { usd, observedAt, peakUsd: peakUsd ?? usd });
+      if (lastAlertAt !== undefined) watch.lastAlertAt.set(mint, lastAlertAt);
     }
     return { watch, skipped, status: skipped === 0 ? "valid" : "partial" };
   }
@@ -118,6 +120,8 @@ export class LiquidityWatch {
    */
   observe(mint: string, usd: number | null, now: number): LiquidityDropAlert | null {
     if (usd === null) return null;
+    // fromJSON refuses a blank mint, so storing one would make the saved file partial.
+    if (mint.trim().length === 0) throw new Error("mint must not be blank");
     if (!Number.isFinite(usd) || usd < 0) throw new Error("current liquidity must be zero or more");
     if (!Number.isFinite(now) || now < 0) throw new Error("observation time must be finite and nonnegative");
     const previous = this.entries.get(mint);

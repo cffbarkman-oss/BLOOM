@@ -191,23 +191,23 @@ export class PaperRecords {
     return [...this.#records.values()].filter(row => row.accountId === accountId).reverse();
   }
 
-  #latestAt(snapshot: PaperLedgerSnapshot): number {
-    let latest = snapshot.receipts.at(-1)!.atMs;
-    for (const row of this.#accountRecords(snapshot.account.id)) {
+  /** Latest ledger or lifecycle event time; a cancel or rejection has no ledger receipt. */
+  #latestAt(accountId: PaperAccountId, activity = this.#ledger.activity(accountId)): number {
+    let latest = activity.lastAtMs;
+    for (const row of this.#accountRecords(accountId)) {
       latest = Math.max(latest, row.updatedAtMs);
     }
     return latest;
   }
 
-  #activeAt(accountId: PaperAccountId, atMs?: number): PaperLedgerSnapshot {
-    const snapshot = this.snapshot(accountId);
-    if (snapshot.status !== "active") {
+  #activeAt(accountId: PaperAccountId, atMs?: number): void {
+    const activity = this.#ledger.activity(accountId);
+    if (activity.status !== "active") {
       throw new PaperLedgerError("retired-account", this.#disclosure, "Paper account was retired by reset");
     }
-    if (atMs !== undefined && (!validTime(atMs) || atMs < this.#latestAt(snapshot))) {
+    if (atMs !== undefined && (!validTime(atMs) || atMs < this.#latestAt(accountId, activity))) {
       this.#fail("invalid-input", "Paper event time must not precede local history");
     }
-    return snapshot;
   }
 
   #lookup(accountId: PaperAccountId, orderId: PaperOrderId): PaperOrderRecord {
@@ -250,7 +250,7 @@ export class PaperRecords {
   }
 
   getOrder(accountId: PaperAccountId, orderId: PaperOrderId): PaperOrderRecord {
-    this.snapshot(accountId);
+    this.#ledger.activity(accountId); // refuses an invalid or unknown account first
     return structuredClone(this.#lookup(accountId, orderId));
   }
 
@@ -272,7 +272,7 @@ export class PaperRecords {
    * or (if absent) the latest journal timestamp. A successful fill always
    * uses exactly the simulator's timestamp and amounts, never that event time. */
   simulate(accountId: PaperAccountId, orderId: PaperOrderId, quote: PaperQuoteInput, atMs?: number): PaperOrderRecord {
-    const snapshot = this.#activeAt(accountId, atMs);
+    this.#activeAt(accountId, atMs);
     const row = this.#requireOpen(accountId, orderId);
     if (row.kind === "limit") {
       // TODO(frontier: F15) Limit intent is only a record. No trigger, expiry or fill model.
@@ -280,7 +280,7 @@ export class PaperRecords {
     }
     const result = this.#simulator.simulate(row, quote);
     if (result.status === "rejected") {
-      return this.#finish(row, "rejected", atMs ?? this.#latestAt(snapshot), result.reason);
+      return this.#finish(row, "rejected", atMs ?? this.#latestAt(accountId), result.reason);
     }
     this.#activeAt(accountId, result.fill.filledAtMs);
     try {
@@ -306,12 +306,13 @@ export class PaperRecords {
   /** Latest creation first, stable append-order ties, independent of status
    * changes. Inserting a new order cannot make an existing cursor repeat. */
   allRecords(accountId: PaperAccountId): readonly PaperOrderRecord[] {
-    this.snapshot(accountId);
+    this.#ledger.activity(accountId); // refuses an invalid or unknown account first
     return structuredClone(this.#accountRecords(accountId));
   }
 
   history(accountId: PaperAccountId, options: { readonly cursor?: string; readonly limit?: number } = {}): PaperOrderHistoryPage {
-    const records = this.allRecords(accountId);
+    this.#ledger.activity(accountId); // refuses an invalid or unknown account first
+    const records = this.#accountRecords(accountId); // live rows: only the chosen page is cloned
     const limit = options.limit ?? 50;
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200) {
       this.#fail("invalid-input", "Invalid paper history limit");

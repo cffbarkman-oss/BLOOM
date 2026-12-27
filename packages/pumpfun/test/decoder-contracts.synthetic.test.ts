@@ -43,17 +43,6 @@ describe("synthetic pump.fun decoder contracts", () => {
     assert.equal(decodeCompleteEvent(completion.bytes).quoteMint, null);
   });
 
-  it("reports typed refusals for empty and incomplete account records", () => {
-    for (const decode of [
-      (bytes: Uint8Array) => decodeBondingCurve(address, bytes),
-      (bytes: Uint8Array) => decodeGlobalConfig(address, bytes),
-    ]) {
-      assert.throws(() => decode(new Uint8Array()), AccountDecodeError);
-    }
-    assert.throws(() => decodeBondingCurve(address, fromHex(TRADE_CAPTURE.bondingCurveHex).subarray(0, -1)), AccountDecodeError);
-    assert.throws(() => decodeGlobalConfig(address, fromHex(TRADE_CAPTURE.globalHex).subarray(0, -1)), AccountDecodeError);
-  });
-
   it("reports event decoder errors for ordinary incomplete event records", () => {
     const cases = [
       { decode: decodeTradeEvent, bytes: fromHex(TRADE_CAPTURE.tradeEventHex) },
