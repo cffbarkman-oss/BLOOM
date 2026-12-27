@@ -298,7 +298,7 @@ function runCase(testCase) {
       const status = (error || overLimit) ? (error && !overLimit && typeof error.code === "number" ? error.code : null) : 0;
       resolveCase({ status, stdout, stderr });
     });
-    child.stdin.end();
+    child.stdin?.end();
   });
 }
 function isPathArg(arg) {
