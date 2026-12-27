@@ -171,16 +171,16 @@ test("a future-dated claim cannot refresh a stale wallet", () => {
   assert.equal(unclocked.freshness, "unknown");
 });
 
-test("the conflict band is measured by floating-point subtraction", () => {
-  // Current behaviour: docs/labels.md says "within 0.2", yet 0.8 - 0.6 is 0.20000000000000007.
-  // So two pairs that are both 0.2 apart on paper disagree. Follow-up: compare integer basis points.
+test("the conflict band includes every gap of 0.2 on paper", () => {
+  // docs/labels.md says "within 0.2", yet in binary64 0.8 - 0.6 is 0.20000000000000007.
   const cases: Array<[number, number, number]> = [
     [0.5, 0.3, 1],
     [0.7, 0.5, 1],
     [1, 0.8, 1],
     [0.79, 0.6, 1],
-    [0.8, 0.6, 0],
-    [0.9, 0.7, 0],
+    [0.8, 0.6, 1],
+    [0.9, 0.7, 1],
+    [0.8, 0.599999, 0],
     [0.81, 0.6, 0],
   ];
   for (const [strong, weak, conflicts] of cases) {

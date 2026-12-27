@@ -27,6 +27,8 @@
  *   metadata has none, and only when every registry that lists it agrees.
  * - A registry value that differs from the shown one is listed beside it (`disagreeing`), never
  *   instead of it. Registry never overrides on-chain.
+ * - Names and symbols are printed without hidden characters, but compared with them: a registry whose
+ *   text differs only by a hidden character is still listed, even when both values then print the same.
  * - Authorities use exactly two values, "present" and "revoked" (spec 4.1 vocabulary correction).
  *   An absent authority reads "revoked", also when it was never set. An unread one is "unknown".
  *
@@ -171,7 +173,11 @@ export type IdentityField<T> =
     value: T;
     source: string;
     observedAt: number;
-    /** Registry values that differ from `value`, sorted by source. Shown beside it, never instead. */
+    /**
+     * Registry values that differ from `value`, sorted by source. Shown beside it, never instead.
+     * Names and symbols are compared before hidden characters are removed, so a listed one can print
+     * the same as `value`: the sources still gave different text.
+     */
     disagreeing: RegistryClaim<T>[];
   } & ({ provenance: "on-chain"; slot: number } | { provenance: "registry"; slot: null }))
   | {
@@ -305,14 +311,63 @@ function checkedDecimals(value: unknown, name: string): number {
   return value;
 }
 
+/** A name or symbol from one source. */
+interface DisplayText {
+  /** As the source gave it, without padding. Decides whether two sources agree. Never printed. */
+  read: string;
+  /** What the page prints: `read` without hidden characters. Never empty. */
+  shown: string;
+}
+
 /**
- * Display text as a source gave it, without fixed-width NUL padding and surrounding spaces.
- * Null when nothing is left: an empty name is no name.
+ * Characters a name never needs: controls (C0, DEL, C1), lone surrogates (`\p{Cs}` never matches half
+ * of a valid pair), bidirectional controls (the set @bark/chart refuses in drawing text), and the
+ * zero-width space, word joiner and byte order mark.
  */
-function displayText(value: unknown, name: string): string | null {
+const HIDDEN_CHARACTERS = /[\p{Cc}\p{Cs}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u200b\u2060\ufeff]/gu;
+
+/** An emoji. `\p{Emoji}` alone would also admit digits, "#" and "*". */
+const EMOJI = String.raw`(?=\p{Extended_Pictographic})\p{Emoji}`;
+const ARABIC_LETTER = String.raw`(?=\p{Script=Arabic})\p{L}`;
+
+/**
+ * Every zero-width joiner and non-joiner. Group 1 matches only where one has a real use:
+ * - U+200D between two emoji, the first with an optional variation selector or skin tone.
+ * - U+200C between two Arabic-script letters, as Persian spelling needs. Vowel and hamza marks belong
+ *   to the letter they follow.
+ * Each branch matches the joiner before it looks back, so only a joiner pays for the look back over a
+ * run of marks, and a long run costs linear time.
+ */
+const JOINERS = new RegExp(
+  String.raw`(\u200d(?<=${EMOJI}[\ufe0e\ufe0f\u{1f3fb}-\u{1f3ff}]?\u200d)(?=${EMOJI})`
+    + String.raw`|\u200c(?<=${ARABIC_LETTER}\p{M}*\u200c)(?=${ARABIC_LETTER}))|[\u200c\u200d]`,
+  "gu",
+);
+
+/**
+ * A name or symbol, both as read and as printed. Null when nothing is left to print: an empty name is
+ * no name.
+ *
+ * Reading drops the fixed-width NUL padding and the surrounding spaces. Printing also removes, anywhere
+ * in the text, the `HIDDEN_CHARACTERS` and every joiner that `JOINERS` does not keep. Unseen, they make
+ * a name read as another one (U+202E turns a stored "LOS" into "SOL"), and an inner NUL or a lone
+ * surrogate would make `escapeHtml` refuse the whole page. Nothing marks where one was removed.
+ *
+ * Agreement between sources is therefore decided on `read`. A name with a hidden character is not the
+ * name it looks like; comparing the printed texts would report that the sources agree, which hides
+ * exactly the case a reader needs to see.
+ */
+function displayText(value: unknown, name: string): DisplayText | null {
   if (typeof value !== "string") throw new TypeError(name + " must be a string");
-  const text = value.replace(/\u0000+$/u, "").trim();
-  return text.length === 0 ? null : text;
+  // The lookbehind starts one match per run of NULs, so a long inner run costs linear time.
+  const read = value.replace(/(?<!\u0000)\u0000+$/u, "").trim();
+  // Joiners second: what counts is the characters printed next to them.
+  const shown = read.replace(HIDDEN_CHARACTERS, "").replace(JOINERS, "$1").trim();
+  return shown.length === 0 ? null : { read, shown };
+}
+
+function shownClaims(claims: RegistryClaim<DisplayText>[]): RegistryClaim<string>[] {
+  return claims.map((claim) => ({ ...claim, value: claim.value.shown }));
 }
 
 function checkedAuthority(value: unknown, name: string): AuthorityValue | null {
@@ -371,8 +426,8 @@ function checkedMint(value: unknown, address: string, now: number): CheckedMint 
 
 interface CheckedMetadata {
   read: Unread | { state: "observed"; observation: OnChainObservation; exists: boolean };
-  name: string | null;
-  symbol: string | null;
+  name: DisplayText | null;
+  symbol: DisplayText | null;
 }
 
 function checkedMetadata(value: unknown, address: string, now: number): CheckedMetadata {
@@ -395,8 +450,8 @@ interface CheckedRegistry {
   read: Unread | { state: "observed" };
   /** Entry sources, sorted. */
   listing: string[];
-  name: RegistryClaim<string>[];
-  symbol: RegistryClaim<string>[];
+  name: RegistryClaim<DisplayText>[];
+  symbol: RegistryClaim<DisplayText>[];
   decimals: RegistryClaim<number>[];
 }
 
@@ -441,7 +496,7 @@ function unavailableField<T>(detail: string): IdentityField<T> {
   return { state: "unavailable", reason: "source-error", text: IDENTITY_FIELD_TEXT["source-error"], detail };
 }
 
-function onChainValue<T>(value: T, observation: OnChainObservation, claims: RegistryClaim<T>[]): IdentityField<T> {
+function onChainValue<T>(value: T, observation: OnChainObservation, disagreeing: RegistryClaim<T>[]): IdentityField<T> {
   return {
     state: "observed",
     value,
@@ -449,7 +504,7 @@ function onChainValue<T>(value: T, observation: OnChainObservation, claims: Regi
     source: observation.source,
     slot: observation.slot,
     observedAt: observation.observedAt,
-    disagreeing: claims.filter((claim) => claim.value !== value),
+    disagreeing,
   };
 }
 
@@ -463,27 +518,32 @@ function mintField<T>(
   if (mint.state === "unavailable") return unavailableField("mint account: " + mint.reason);
   const value = pick(mint);
   if (value === null) return unknownField("not-reported", claims);
-  return onChainValue(value, mint.observation, claims);
+  return onChainValue(value, mint.observation, claims.filter((claim) => claim.value !== value));
 }
 
-/** Name or symbol: on-chain metadata first, then registries only when they all agree. */
+/** Name or symbol: on-chain metadata first, then registries only when they all agree on the text as read. */
 function displayField(
-  onChain: string | null,
+  onChain: DisplayText | null,
   metadata: CheckedMetadata["read"],
   registry: CheckedRegistry["read"],
-  claims: RegistryClaim<string>[],
+  claims: RegistryClaim<DisplayText>[],
 ): IdentityField<string> {
   // Metadata values exist only when the read observed a record.
-  if (onChain !== null && metadata.state === "observed") return onChainValue(onChain, metadata.observation, claims);
+  if (onChain !== null && metadata.state === "observed") {
+    const disagreeing = claims.filter((claim) => claim.value.read !== onChain.read);
+    return onChainValue(onChain.shown, metadata.observation, shownClaims(disagreeing));
+  }
   if (claims.length > 0) {
     const first = claims[0]!;
-    if (claims.some((claim) => claim.value !== first.value)) return unknownField("registries-disagree", claims);
+    if (claims.some((claim) => claim.value.read !== first.value.read)) {
+      return unknownField("registries-disagree", shownClaims(claims));
+    }
     // All agree: name the newest entry, the first by source on a tie (claims are sorted by source).
     let pick = first;
     for (const claim of claims) if (claim.observedAt > pick.observedAt) pick = claim;
     return {
       state: "observed",
-      value: pick.value,
+      value: pick.value.shown,
       provenance: "registry",
       source: pick.source,
       slot: null,

@@ -1,26 +1,72 @@
 // Test-profile, offline adapter for the actual F4 Journal and its existing
 // synthetic F3 port fixture. It measures that port, not a qualified store.
-const mapOutcome = outcome => ({
+import { isDeepStrictEqual } from "node:util";
+
+const resolutions = {
   unresolved: "unresolved", confirmed: "unresolved", "finalized-unreconciled": "unresolved",
   matched: "matched-success", partial: "matched-partial", mismatch: "mismatched", incident: "mismatched",
   "proven-no-dispatch": "proven-no-dispatch", "finalized-no-success": "finalized-no-success",
-})[outcome] ?? "unavailable";
-const key = value => JSON.stringify(value, (_field, v) => typeof v === "bigint" ? { bigint: v.toString() } : v);
-const same = (a, b) => key(a) === key(b);
-const errorReason = error => error instanceof Error ? error.message : String(error);
+};
+const mapOutcome = outcome => Object.hasOwn(resolutions, outcome) ? resolutions[outcome] : "unavailable";
 // Do not normalize unknown programming/adapter failures into a refusal that
 // could masquerade as classification agreement. These are explicit SUT
 // check() reasons on the exercised synthetic journal surface.
 const refusal = error => {
-  const reason = errorReason(error);
   if (!(error instanceof Error) || !["shared effect fence", "authority unavailable", "funding prerequisite",
     "authority changed", "exposure cannot be excluded", "exposure fenced", "stage fenced",
-    "exposure requires original live session", "missing reservation"].includes(reason)) throw error;
-  return reason;
+    "exposure requires original live session", "missing reservation"].includes(error.message)) throw error;
+  return error.message;
 };
 const unavailable = reason => ({ unavailable: reason });
-const units = value => typeof value === "bigint" && value >= 0n;
+const units = value => typeof value === "bigint" && value >= 0n && value < 2n ** 64n;
 const sortSet = values => [...new Set(values)].sort();
+
+// Only data packets from the synthetic Command union are representable.
+// Explicit null amounts mean unknown. Missing fields are malformed input.
+const identity = value => typeof value === "string" && value.length > 0 && value.length <= 512 && value.trim() === value;
+const dataField = (value, name) => {
+  const field = Object.getOwnPropertyDescriptor(value, name);
+  return field?.enumerable && Object.hasOwn(field, "value");
+};
+const fields = (value, names) => value !== null && typeof value === "object" &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(value)) &&
+  Reflect.ownKeys(value).length === names.length && names.every(name => dataField(value, name));
+function list(value) {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
+      Reflect.ownKeys(value).length !== value.length + 1) return false;
+  for (let index = 0; index < value.length; index++) if (!dataField(value, index)) return false;
+  return true;
+}
+
+function validFact(fact) {
+  if (fields(fact, ["kind", "status"]))
+    return fact.kind === "progress" && ["confirmed", "timeout", "missing", "expiry"].includes(fact.status);
+  const flags = ["qualified", "scopeMatches", "complete", "finalized", "noFurtherEffect", "contradiction"];
+  return fields(fact, ["kind", "basis", "actual", "delivered", ...flags]) && fact.kind === "proof" &&
+    ["chain-success", "chain-failure", "no-dispatch", "negative-history"].includes(fact.basis) &&
+    flags.every(name => typeof fact[name] === "boolean") &&
+    [fact.actual, fact.delivered].every(amount => amount === null || units(amount));
+}
+
+function validCommand(c) {
+  if (!c || !dataField(c, "kind")) return false;
+  switch (c.kind) {
+    case "reserve":
+      return fields(c, ["kind", "attempt", "operation", "milestone", "message", "consent", "resources",
+        "hold", "expected", "cap", "maxAttempts", "partial", "residualOf"]) &&
+        [c.attempt, c.operation, c.milestone, c.message, c.consent].every(identity) &&
+        list(c.resources) && c.resources.every(identity) &&
+        [c.hold, c.expected, c.cap, c.maxAttempts].every(units) && c.expected > 0n && c.maxAttempts > 0n &&
+        (c.partial === null || (units(c.partial) && c.partial > 0n && c.partial < c.expected)) &&
+        (c.residualOf === null || identity(c.residualOf));
+    case "observe":
+      return fields(c, ["kind", "attempt", "id", "fact"]) && identity(c.attempt) && identity(c.id) && validFact(c.fact);
+    case "expose": return fields(c, ["kind", "attempt"]) && identity(c.attempt);
+    case "revoke": return fields(c, ["kind", "resource"]) && identity(c.resource);
+    case "restart": case "invalidate-journal": return fields(c, ["kind"]);
+    default: return false;
+  }
+}
 
 function projectOf(command) { return command.resources.find(r => r.startsWith("launch-")); }
 function sourceOf(command) { return command.resources.find(r => !r.startsWith("launch-")); }
@@ -31,12 +77,15 @@ function planFor(command, prior, label, asset) {
   // witness with a separate non-principal leg. Differences on unequal actual
   // gross are not exact-policy parity. No approved fee or provider formula.
   const project = projectOf(command), payer = sourceOf(command);
-  if (!project || !payer || !units(command.hold) || !units(command.expected) || command.hold < command.expected)
-    throw Error("abstract intent has no paired-transfer fixture representation");
+  if (command.resources.length !== 2 || !project || project === "launch-" || !payer || command.hold < command.expected)
+    return null;
+  // An operation has one synthetic payer and project across all milestones.
+  const operation = prior.filter(p => p.command.operation === command.operation);
+  if (operation.some(p => p.plan.project !== project || p.plan.request.account !== payer)) return null;
+  const retry = operation.findLast(p => p.command.milestone === command.milestone);
   const leg = (index, to, amount) => ({ index, from: payer, to, amount, asset });
   const full = [leg("0", project + "-vault", command.expected)];
   if (command.hold !== command.expected) full.push(leg("1", project + "-nonprincipal", command.hold - command.expected));
-  const retry = prior.findLast(p => p.command.operation === command.operation && p.command.milestone === command.milestone);
   const plan = { ...label, id: command.attempt, project, step: "initial-funding", path: "dbc-damm-v2",
     binding: "synthetic-f4-oracle-policy", message: command.message,
     request: { grant: command.consent, operation: command.operation, account: payer, role: "owner", digest: "synthetic-f4-review-" + command.attempt,
@@ -61,19 +110,19 @@ function witnessFor(command, record, label, asset, ref) {
   const failed = proof && fact.basis === "chain-failure";
   const payer = plan.request.account;
   const observed = [];
-  let complete = proof && fact.complete && units(fact.actual) && units(fact.delivered);
+  const covered = proof && units(fact.actual) && units(fact.delivered) && fact.actual >= fact.delivered;
+  const complete = covered && fact.complete;
   const transfer = (index, to, amount) => ({ index, from: payer, to, asset, amount });
-  if (proof && failed && units(fact.actual)) {
-    observed.push(transfer("2", plan.project + (fact.contradiction ? "-wrong-sink" : "-cost-sink"), fact.actual));
+  if (failed) {
+    // Actual is gross, including any contradictory delivery on rollback.
+    if (covered) observed.push(transfer("2", plan.project + (fact.contradiction ? "-wrong-sink" : "-cost-sink"), fact.actual - fact.delivered));
     if (units(fact.delivered) && fact.delivered > 0n) {
       observed.push(transfer("0", plan.project + "-vault", fact.delivered));
     }
   } else if (proof && units(fact.delivered)) {
     observed.push(transfer("0", plan.project + (fact.contradiction ? "-wrong-recipient" : "-vault"), fact.delivered));
-    if (units(fact.actual) && fact.actual >= fact.delivered) {
-      if (fact.actual > fact.delivered || plan.full.length > 1)
-        observed.push(transfer("1", plan.project + "-nonprincipal", fact.actual - fact.delivered));
-    } else complete = false;
+    if (covered && (fact.actual > fact.delivered || plan.full.length > 1))
+      observed.push(transfer("1", plan.project + "-nonprincipal", fact.actual - fact.delivered));
   }
   // Derive the witness's independent synthetic account balances from its
   // explicit paired transfer facts, not the oracle's verdict/state. This does
@@ -97,11 +146,28 @@ function witnessFor(command, record, label, asset, ref) {
   };
 }
 
+// Real evidence IDs are global, including later arrivals on other plans.
+function deliveryRef(id, index, commands, observations) {
+  let ref = id + "-delivery-" + index;
+  let suffix = 0;
+  while (ref.length > 512 || commands.some(c => c.kind === "observe" && c.id === ref) || observations.some(w => w.ref === ref))
+    ref = "synthetic-delivery-" + index + "-" + suffix++;
+  return ref;
+}
+
 /** Compare each prefix of the hand-entered reference trace with a real SUT
  * journal session. Catalog and review-port limits are reported explicitly. */
-export async function compareTraceImplementation(commands) {
+export async function compareTraceImplementation(input) {
+  // Pin one trace across catalog compilation and asynchronous journal calls.
+  if (!list(input) || !input.length) throw TypeError("invalid F4 trace");
+  for (const [index, command] of input.entries()) {
+    if (!validCommand(command)) throw TypeError("invalid F4 trace command at index " + index);
+  }
+  const commands = structuredClone(input);
+  for (const command of commands) if (command.kind === "reserve") command.resources.sort();
   const { profile } = await import("../packages/frontier-gates/dist/src/profile.js");
-  if (profile !== "test") throw Error("F4 trace differential requires test profile");
+  if (profile !== "test" || (process.env.BARK_FRONTIER_PROFILE ?? profile) !== "test")
+    throw Error("F4 trace differential requires test profile");
   const { Journal } = await import("../packages/frontier-reconcile/dist/src/journal.synthetic.js");
   const { label } = await import("../packages/frontier-reconcile/dist/src/model.synthetic.js");
   const { asset, Store, proof } = await import("../packages/frontier-reconcile/dist/test/fixture.synthetic.js");
@@ -111,23 +177,27 @@ export async function compareTraceImplementation(commands) {
   }
   const records = [];
   const catalogRefusals = new Map();
+  const revoked = new Set(), proofs = new Map();
+  const authority = id => {
+    const record = records.find(r => r.plan.id === id);
+    return !!record && !record.command.resources.some(resource => revoked.has(resource));
+  };
   // Static compiled fixture catalog: pin the first proposal per attempt.
   // Changed proposals under the same ID cannot share this reviewed fixture.
   for (const command of commands) {
     if (command.kind !== "reserve" || records.some(r => r.command.attempt === command.attempt) || catalogRefusals.has(command.attempt)) continue;
-    let record;
-    try { record = planFor(command, records, label, asset); }
-    catch (error) {
-      if (errorReason(error) !== "abstract intent has no paired-transfer fixture representation") throw error;
-      catalogRefusals.set(command.attempt, errorReason(error)); continue;
+    const record = planFor(command, records, label, asset);
+    if (!record) {
+      catalogRefusals.set(command.attempt, { decision: "unavailable", reason: "abstract intent has no paired-transfer fixture representation" });
+      continue;
     }
     if (records.some(r => r.plan.message === record.plan.message)) {
       // Verify the SUT really rejects the duplicate catalog identity rather
       // than filtering silently or inventing a fresh exact message identity.
-      try { Journal.create({ plans: [...records.map(r => r.plan), record.plan], observations: [] }, new MeasuredStore(), () => true); }
+      try { Journal.create({ plans: [...records.map(r => r.plan), record.plan], observations: [] }, new MeasuredStore(), authority); }
       catch (error) {
-        if (errorReason(error) !== "duplicate plan identity") throw error;
-        catalogRefusals.set(command.attempt, "SUT catalog: " + errorReason(error)); continue;
+        if (!(error instanceof Error) || error.message !== "duplicate plan identity") throw error;
+        catalogRefusals.set(command.attempt, { decision: "denied", reason: "SUT catalog: " + error.message }); continue;
       }
       throw Error("SUT duplicate-message catalog accepted; adapter requires a unique fixture identity");
     }
@@ -138,30 +208,25 @@ export async function compareTraceImplementation(commands) {
     if (command.kind !== "observe") continue;
     const record = records.find(r => r.plan.id === command.attempt);
     if (!record) continue;
-    const identity = key([command.attempt, command.id]);
-    const content = key(command.fact);
-    const earlier = observedContent.get(identity) ?? [];
-    let ref = earlier.find(row => row.content === content)?.ref;
+    const evidenceKey = JSON.stringify([command.attempt, command.id]);
+    const content = command.fact;
+    const earlier = observedContent.get(evidenceKey) ?? [];
+    let ref = earlier.find(row => isDeepStrictEqual(row.content, content))?.ref;
     let aliased = false;
     if (!ref) {
       // Same ref with different payload in one static catalog would deliver
       // both packets at the first lookup, violating the trace arrival order.
       // Preserve arrival with a separate fixture ref and report this facet.
       aliased = earlier.length > 0;
-      ref = aliased ? command.id + "-delivery-" + index : command.id;
+      ref = aliased ? deliveryRef(command.id, index, commands, observations) : command.id;
       const witness = witnessFor(command, record, label, asset, ref);
       if (!witness) continue;
       observations.push(witness);
-      earlier.push({ content, ref }); observedContent.set(identity, earlier);
+      earlier.push({ content, ref }); observedContent.set(evidenceKey, earlier);
     } else aliased = ref !== command.id;
     observationRefs.set(index, { ref, aliased });
   }
   const store = new MeasuredStore();
-  const revoked = new Set(), proofs = new Map();
-  const authority = id => {
-    const record = records.find(r => r.plan.id === id);
-    return !!record && !record.command.resources.some(resource => revoked.has(resource));
-  };
   let journal = Journal.create({ plans: records.map(r => r.plan), observations }, store, authority, ref => proofs.get(ref));
   const transition = (record, guard) => {
     const p = record.plan;
@@ -192,11 +257,11 @@ export async function compareTraceImplementation(commands) {
       if (!intact) limitations.push("live authorizing journal unavailable after failed reconstruction");
       else if (command.kind === "reserve") {
         if (!record) {
-          reason = catalogRefusals.get(command.attempt) ?? "no exact fixture proposal";
-          if (reason.startsWith("SUT catalog:")) decision = "denied";
-          else limitations.push(reason);
+          // Each pinned proposal has exactly one record or catalog refusal.
+          ({ decision, reason } = catalogRefusals.get(command.attempt));
+          if (decision === "unavailable") limitations.push(reason);
         }
-        else if (!same(command, record.command)) {
+        else if (!isDeepStrictEqual(command, record.command)) {
           limitations.push("changed proposal under a pinned catalog ID unavailable");
         } else {
           const granted = await journal.reserve(record.plan.id);
@@ -241,8 +306,8 @@ export async function compareTraceImplementation(commands) {
         // rejected reconstruction supplies no writer for subsequent commands.
         try { journal = journal.restart(before.slice(0, -1)); }
         catch (error) {
-          if (errorReason(error) !== "journal continuity failure") throw error;
-          intact = false; reason = errorReason(error); decision = "invalidated";
+          if (!(error instanceof Error) || error.message !== "journal continuity failure") throw error;
+          intact = false; reason = error.message; decision = "invalidated";
         }
         if (intact) { decision = "restarted"; limitations.push("SUT reconstruction unexpectedly accepted missing tail"); }
       } else if (command.kind === "revoke") {
