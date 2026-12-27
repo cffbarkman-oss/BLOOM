@@ -52,9 +52,9 @@ async function runMoonshot(rpc: SolanaRpc, address: string, json: boolean, fixtu
   process.stdout.write("threshold  " + curve.marketcapThreshold + " (coefB " + curve.coefB + ", migration target " + curve.migrationTarget + ")" + String.fromCharCode(10));
 }
 
-async function commandMoonshot(args: Args, rpc: SolanaRpc): Promise<void> {
-      const fixtureAt = process.argv.indexOf("--fixture");
-      await runMoonshot(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
+async function commandMoonshot(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
+      const fixtureAt = argv.indexOf("--fixture");
+      await runMoonshot(rpc, args.target, args.json, fixtureAt >= 0 ? (argv[fixtureAt + 1] ?? "") : "");
       return;
     }
 

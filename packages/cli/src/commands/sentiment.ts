@@ -2,8 +2,8 @@ import { aggregateSentiment, parseSentimentPosts } from "@bark/market-intel";
 import { existsSync, readFileSync } from "node:fs";
 import { type Args, fail, serializeJson } from "./shared.js";
 
-async function commandSentiment(args: Args): Promise<void> {
-    const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
+async function commandSentiment(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const valueOf = (flag: string): string => { const index = argv.indexOf(flag); return index >= 0 ? (argv[index + 1] ?? "") : ""; };
     if (!existsSync(args.target)) fail("sentiment: no such posts file: " + args.target, 2);
     const minFollowersRaw = Number(valueOf("--min-followers"));
     const sinceRaw = Number(valueOf("--since"));

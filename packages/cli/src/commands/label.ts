@@ -126,8 +126,8 @@ async function runLabel(args: string[]): Promise<void> {
   fail("label: use add or status", 2);
 }
 
-async function commandLabel(args: Args): Promise<void> {
-    await runLabel(process.argv.slice(2));
+async function commandLabel(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    await runLabel(argv.slice(2));
     return;
   }
 

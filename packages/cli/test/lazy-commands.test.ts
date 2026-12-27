@@ -3,13 +3,19 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { main as entryMain } from "../src/entry.js";
 import { runMain } from "../src/main.js";
+
+// Silence CLI text output but keep the test runner's own binary frames, which also go through stdout.write.
+const quiet = ((chunk: unknown, ...rest: unknown[]) =>
+  typeof chunk === "string" ? true : (quiet.real as (...a: unknown[]) => boolean).call(process.stdout, chunk, ...rest)) as unknown as typeof process.stdout.write & { real: typeof process.stdout.write };
+quiet.real = process.stdout.write;
 
 // main.ts loads a command's module only when that command runs, so a broken module no longer stops every
 // start. This test loads each one, so it cannot ship broken either.
 const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
-const lazy = [...main.matchAll(/import\("(\.\/commands\/[a-z-]+\.js)"\);\s*await runWithArgv\(argv, \(\) => mod\.(command[A-Za-z]+)\(/g)]
-  .map((match) => ({ file: match[1]!, name: match[2]! }));
+const lazy = [...main.matchAll(/import\("(\.\/commands\/[a-z-]+\.js)"\);\s*await mod\.(command[A-Za-z]+)\(([^)]*)\);/g)]
+  .map((match) => ({ file: match[1]!, name: match[2]!, passed: match[3]!.split(",").map((arg) => arg.trim()) }));
 
 test("every lazily loaded command module loads and exports its command", async () => {
   for (const { file, name } of lazy) {
@@ -73,7 +79,7 @@ test("runMain snapshots argv before lazy demo import so overlapping invocations 
   const secondOut = join(dir, "second.json");
   const prevArgv = process.argv;
   const prevWrite = process.stdout.write;
-  process.stdout.write = (() => true) as typeof process.stdout.write;
+  process.stdout.write = quiet;
   try {
     const callerAfter = ["node", "cli", "caller-sentinel"];
     process.argv = ["node", "cli", "demo", "11111111111111111111111111111111", "--out", firstOut];
@@ -102,7 +108,7 @@ test("staggered overlapping runMain calls keep each invocation's arguments and l
   const prevFetch = globalThis.fetch;
   const prevExit = process.exit;
   const prevExitCode = process.exitCode;
-  process.stdout.write = (() => true) as typeof process.stdout.write;
+  process.stdout.write = quiet;
   process.exit = ((code?: number) => { throw new Error("exit:" + String(code ?? 0)); }) as typeof process.exit;
   let release: () => void = () => {};
   const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -138,38 +144,50 @@ test("staggered overlapping runMain calls keep each invocation's arguments and l
   }
 });
 
-test("a command scheduled from a finished handler's callback sees the caller's process.argv, not the finished invocation's snapshot", async () => {
+test("every command module that reads arguments is handed the invocation's snapshot", () => {
+  assert.doesNotMatch(main, /defineProperty\(process|process\.argv\s*=[^=]/);
+  for (const { file, passed } of lazy) {
+    const source = readFileSync(new URL("../src/" + file.slice(2), import.meta.url), "utf8");
+    const reads = source.match(/process\.argv/g)?.length ?? 0;
+    if (reads === 0) {
+      assert.equal(passed.includes("argv"), false, file + " takes no argv");
+      continue;
+    }
+    assert.equal(reads, 1, file + " reads process.argv only as the default of its argv parameter");
+    assert.match(source, /argv = process\.argv\)/, file);
+    assert.equal(passed.at(-1), "argv", file + " is handed the snapshot");
+  }
+});
+
+test("a command scheduled from a handler's callback through the public entry sees the caller's process.argv", async () => {
   const dir = mkdtempSync(join(tmpdir(), "bark-cli-callback-"));
   const firstOut = join(dir, "first.html");
   const secondOut = join(dir, "second.html");
   const prevArgv = process.argv;
   const prevWrite = process.stdout.write;
-  process.stdout.write = (() => true) as typeof process.stdout.write;
   const mint = "11111111111111111111111111111111";
-  let second: Promise<void> | undefined;
-  let scheduled: Promise<void> | undefined;
   const callerAfter = ["node", "cli", "demo", mint, "--out", secondOut];
-  // stdout.write runs inside the first handler's async-local scope; a callback created there inherits that scope.
-  process.stdout.write = (() => {
-    if (scheduled === undefined) {
-      scheduled = new Promise<void>((resolve) => {
-        setImmediate(() => {
-          process.argv = callerAfter;
-          second = runMain();
-          resolve();
-        });
-      });
-    }
-    return true;
-  }) as typeof process.stdout.write;
+  let scheduled: Promise<number> | undefined;
   try {
-    process.argv = ["node", "cli", "demo", mint, "--out", firstOut];
-    await runMain();
-    await scheduled;
-    assert.ok(second !== undefined, "the callback should have started the second invocation");
-    await second;
+    const code = await entryMain(["demo", mint, "--out", firstOut], {
+      stdout: {
+        write() {
+          scheduled ??= new Promise<number>((resolve, reject) => {
+            setImmediate(() => {
+              process.argv = callerAfter;
+              process.stdout.write = quiet;
+              entryMain().then(resolve, reject);
+            });
+          });
+        },
+      },
+    });
+    assert.equal(code, 0);
+    assert.ok(scheduled !== undefined, "the callback should have started the second invocation");
+    assert.equal(await scheduled, 0);
+    assert.equal(existsSync(firstOut), true);
     assert.equal(existsSync(secondOut), true, "callback-scheduled demo should write its own --out path");
-    assert.strictEqual(process.argv, callerAfter, "caller process.argv must be unchanged");
+    assert.strictEqual(process.argv, callerAfter, "caller process.argv must be restored");
   } finally {
     process.argv = prevArgv;
     process.stdout.write = prevWrite;

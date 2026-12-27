@@ -40,10 +40,10 @@ async function runResolve(symbol: string, chain: string, assetsPath: string, jso
   process.exitCode = exitCodeFor(resolution);
 }
 
-async function commandResolve(args: Args): Promise<void> {
+async function commandResolve(args: Args, argv: readonly string[] = process.argv): Promise<void> {
     const valueOf = (flag: string): string => {
-      const index = process.argv.indexOf(flag);
-      return index >= 0 ? (process.argv[index + 1] ?? "") : "";
+      const index = argv.indexOf(flag);
+      return index >= 0 ? (argv[index + 1] ?? "") : "";
     };
     const maxAgeRaw = Number(valueOf("--max-age"));
     await runResolve(args.target, valueOf("--chain"), valueOf("--assets"), args.json, valueOf("--cache"), Number.isFinite(maxAgeRaw) && maxAgeRaw > 0 ? maxAgeRaw : 3600);

@@ -8,17 +8,17 @@ import { type Args, fail, serializeJson } from "./shared.js";
 import { assertPlainIntegerTokens, parseExactAmount } from "../exact-amount.js";
 
 // Read explicitly supplied file arguments before any document is written.
-function pageFile(flag: string): string {
-  const index = process.argv.indexOf(flag);
+function pageFile(argv: readonly string[], flag: string): string {
+  const index = argv.indexOf(flag);
   if (index < 0) return "";
-  const value = process.argv[index + 1];
+  const value = argv[index + 1];
   if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
     fail("page: " + flag + " requires a file", 2);
   }
   return value;
 }
 
-async function runPage(mint: string, storePath: string, outPath: string, json: boolean): Promise<void> {
+async function runPage(mint: string, storePath: string, outPath: string, json: boolean, argv: readonly string[]): Promise<void> {
   if (!existsSync(storePath)) fail("page: no such store: " + storePath, 2);
   const store = new FileEventStore(storePath);
   const trades = store.tradesFor(mint);
@@ -30,7 +30,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
     fail("page: " + (error instanceof Error ? error.message : "invalid chart history"), 2);
   }
   let launch: LaunchFacts | null = null;
-  const launchPath = pageFile("--launch");
+  const launchPath = pageFile(argv, "--launch");
   if (launchPath.length > 0) {
     if (!existsSync(launchPath)) fail("page: no such launch config: " + launchPath, 2);
     try {
@@ -58,7 +58,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
     }
   }
   let risks = null;
-  const risksPath = pageFile("--risks");
+  const risksPath = pageFile(argv, "--risks");
   if (risksPath.length > 0) {
     if (!existsSync(risksPath)) fail("page: no such risks file: " + risksPath, 2);
     try {
@@ -73,7 +73,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
     }
   }
   let holders = null;
-  const holdersPath = pageFile("--holders");
+  const holdersPath = pageFile(argv, "--holders");
   if (holdersPath.length > 0) {
     if (!existsSync(holdersPath)) fail("page: no such holders file: " + holdersPath, 2);
     try {
@@ -90,7 +90,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   const facts = summarisePage(trades, candles, launch, risks, holders);
   const summary = summariseCandles(candles);
   // the venue snapshot is optional: without it the page is the same document it was before
-  const venuePath = pageFile("--venues-file");
+  const venuePath = pageFile(argv, "--venues-file");
   let venueView: { venues: import("@bark/venues").DexVenueSummary[]; spread: import("@bark/venues").DexSpread | null } | null = null;
   let rejectedVenuePairs: number | undefined;
   if (venuePath.length > 0) {
@@ -103,7 +103,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
       fail("page: could not read venues: " + (error instanceof Error ? error.message : String(error)), 2);
     }
   }
-  const htmlPath = pageFile("--html");
+  const htmlPath = pageFile(argv, "--html");
   const progress: string[] = [];
   if (htmlPath.length > 0) {
     const html = renderPageHtml({
@@ -136,8 +136,8 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   for (const message of progress) (json ? process.stderr : process.stdout).write(message);
 }
 
-async function commandPage(args: Args): Promise<void> {
-    await runPage(args.target, pageFile("--store") || ".bark-data/events.jsonl", pageFile("--out"), args.json);
+async function commandPage(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    await runPage(args.target, pageFile(argv, "--store") || ".bark-data/events.jsonl", pageFile(argv, "--out"), args.json, argv);
     return;
   }
 

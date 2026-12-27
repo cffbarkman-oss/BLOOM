@@ -3,16 +3,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { spreadAlert, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { type Args, fail, serializeJson } from "./shared.js";
 
-async function commandPrices(args: Args, rpc: SolanaRpc): Promise<void> {
+async function commandPrices(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
       if (args.target !== "SOL/USDC" && args.target !== "sol/usdc") fail("prices supports SOL/USDC only for now", 2);
-      const fixtureAt = process.argv.indexOf("--fixture");
-      const alertAt = process.argv.indexOf("--alert-bps");
-      const watchAt = process.argv.indexOf("--watch");
-      const iterationsAt = process.argv.indexOf("--iterations");
-      const alertBps = alertAt >= 0 ? Number(process.argv[alertAt + 1] ?? "0") : 0;
-      const watchSeconds = watchAt >= 0 ? Number(process.argv[watchAt + 1] ?? "0") : 0;
-      const iterations = iterationsAt >= 0 ? Number(process.argv[iterationsAt + 1] ?? "0") : 0;
-      const fixturePath = fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "";
+      const fixtureAt = argv.indexOf("--fixture");
+      const alertAt = argv.indexOf("--alert-bps");
+      const watchAt = argv.indexOf("--watch");
+      const iterationsAt = argv.indexOf("--iterations");
+      const alertBps = alertAt >= 0 ? Number(argv[alertAt + 1] ?? "0") : 0;
+      const watchSeconds = watchAt >= 0 ? Number(argv[watchAt + 1] ?? "0") : 0;
+      const iterations = iterationsAt >= 0 ? Number(argv[iterationsAt + 1] ?? "0") : 0;
+      const fixturePath = fixtureAt >= 0 ? (argv[fixtureAt + 1] ?? "") : "";
       const readQuotes = async () => {
         if (fixturePath.length === 0) return readSolUsdcChainQuotes(rpc);
         if (!existsSync(fixturePath)) fail("prices: no such fixture: " + fixturePath, 2);

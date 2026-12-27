@@ -115,19 +115,19 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
   }
 }
 
-async function commandBasis(args: Args): Promise<void> {
-    const venuesAt = process.argv.indexOf("--venues");
-    const venuesFileAt = process.argv.indexOf("--venues-file");
+async function commandBasis(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const venuesAt = argv.indexOf("--venues");
+    const venuesFileAt = argv.indexOf("--venues-file");
     if (venuesAt >= 0 || venuesFileAt >= 0) {
-      const venuesValue = venuesAt >= 0 ? (process.argv[venuesAt + 1] ?? "") : "";
+      const venuesValue = venuesAt >= 0 ? (argv[venuesAt + 1] ?? "") : "";
       // a bare --venues means "the pair I already gave"
       let mint = venuesValue.length > 0 && !venuesValue.startsWith("--") ? venuesValue : args.target;
-      const filePath = venuesFileAt >= 0 ? (process.argv[venuesFileAt + 1] ?? "") : "";
+      const filePath = venuesFileAt >= 0 ? (argv[venuesFileAt + 1] ?? "") : "";
       // a pair is what a user types; the venue source wants a mint
       let resolvedFrom: string | null = null;
       if (!looksLikeMint(mint)) {
         const symbol = baseSymbolOf(mint);
-        const assetsPath = process.argv.indexOf("--assets") >= 0 ? (process.argv[process.argv.indexOf("--assets") + 1] ?? "") : "";
+        const assetsPath = argv.indexOf("--assets") >= 0 ? (argv[argv.indexOf("--assets") + 1] ?? "") : "";
         try {
           const assets = assetsPath.length > 0
             ? parseBackpackAssets(JSON.parse(readFileSync(assetsPath, "utf8"))).assets
@@ -176,8 +176,8 @@ async function commandBasis(args: Args): Promise<void> {
       return;
     }
 
-    const flags = readSeriesFlags(process.argv.slice(2), { watchSeconds: 0, server: "" });
-    await runBasis(args.target, args.json, process.argv.includes("--chain"), flags.watchSeconds, flags.outPath, flags.summaryPath);
+    const flags = readSeriesFlags(argv.slice(2), { watchSeconds: 0, server: "" });
+    await runBasis(args.target, args.json, argv.includes("--chain"), flags.watchSeconds, flags.outPath, flags.summaryPath);
     return;
   }
 
