@@ -794,3 +794,33 @@ test("B3: Buffer inputs (including nonzero byteOffset) cannot alias decoded text
   // Rechecking original reading must STILL be unavailable (no old-fee + new-text splice).
   assert.equal(checkPlatformProfile(reading2, BARK).venue, "unavailable");
 });
+
+test("B3b: bidirectional nonzero-offset Buffer isolation holds for all three text fields (name, web, img)", () => {
+  for (const field of ["name", "web", "img"] as const) {
+    const backing = Buffer.alloc(1024, 0xcc);
+    const slice = backing.subarray(24, 24 + IDL_END);
+    slice.set(zeroProfileBytes());
+    const reading = decodeLaunchLabPlatformConfig(account(slice));
+    assert.equal(reading.state, "observed");
+    if (reading.state !== "observed") continue;
+    assert.equal(checkPlatformProfile(reading, BARK).venue, "available");
+
+    // Direction A: mutate decoded text field -> original Buffer stays unchanged.
+    const origByte = slice[IDL_OFFSET[field]]!;
+    const mutatedByte = origByte ^ 0x1f;
+    reading.config[field][0] = mutatedByte;
+    assert.equal(slice[IDL_OFFSET[field]], origByte, field + ": mutating decoded field must not mutate Buffer");
+    // Fresh decode from the untouched Buffer still passes.
+    const fresh = decodeLaunchLabPlatformConfig(account(slice));
+    assert.equal(checkPlatformProfile(fresh, BARK).venue, "available");
+
+    // Direction B: mutate Buffer -> fresh reading stays available and its decoded byte stays origByte.
+    slice[IDL_OFFSET[field]] = mutatedByte;
+    assert.equal(fresh.state, "observed");
+    if (fresh.state === "observed") {
+      assert.equal(fresh.config[field][0], origByte, field + ": mutating Buffer must not mutate decoded field");
+    }
+    assert.equal(checkPlatformProfile(fresh, BARK).venue, "available");
+    assert.equal(checkPlatformProfile(decodeLaunchLabPlatformConfig(account(slice)), BARK).venue, "unavailable");
+  }
+});
