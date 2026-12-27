@@ -113,6 +113,14 @@ test("splitFromGross reproduces the program's split", async (t) => {
     }
   });
 
+  await t.test("paired fractional rates whose sum is an integer are refused", () => {
+    const fractional = { lpFeeBps: 2.5, protocolFeeBps: 2.5, coinCreatorFeeBps: 0 };
+    assert.throws(
+      () => splitFromGross(10_000n, fractional),
+      { name: "RangeError", message: /fees\.lpFeeBps/ },
+    );
+  });
+
   await t.test("dust inputs produce no negative amounts", () => {
     // 20/5/75 bps: one unit of net carries three one-unit ceilings, so 1..3 buy nothing
     for (const dust of [0n, 1n, 2n, 3n]) {

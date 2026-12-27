@@ -83,6 +83,12 @@ function classify(value: unknown, label: string): ReadModelErrorKind | null {
   return issue.kind;
 }
 
+test("populated discovery view preserves partial-evidence warning", () => {
+  const observed = discovery();
+  assert.equal(readModelError(observed), null);
+  assert.equal(readModelError({ ...observed, state: "partial" })?.kind, "partial");
+});
+
 test("every recorded view fixture keeps the classification of its state", () => {
   let healthy = 0;
   for (const release of ["r1", "r2"]) {
