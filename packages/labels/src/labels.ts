@@ -44,7 +44,9 @@ export type LabelErrorCode =
   | "empty-source"
   | "confidence-out-of-range"
   | "high-confidence-without-evidence"
-  | "future-observation";
+  | "future-observation"
+  /** The caller's `now` was given but is not a finite number, so recency cannot be judged. */
+  | "invalid-clock";
 
 export interface LabelError {
   code: LabelErrorCode;
@@ -56,21 +58,57 @@ const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 /** Confidence at or above this requires an evidence link. */
 export const EVIDENCE_THRESHOLD = 0.9;
 
+/** An object whose fields can be read without throwing (arrays excluded). */
+function isObjectLike(value: unknown): boolean {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Every LabelKind; a kind added to the union fails to compile until it is listed here. */
+const KNOWN_KINDS: Readonly<Record<LabelKind, true>> = {
+  exchange: true, creator: true, fund: true, bot: true, team: true, personal: true, contract: true, behavior: true,
+};
+
+/**
+ * Lists every reason the record is not a usable label. An empty list means it is valid.
+ *
+ * Malformed data never makes it throw. Untyped callers (JSON rows, scripts) can pass anything.
+ * These come back as `invalid-schema`, the row shape the store accepts:
+ * a non-object record, a non-string text field, a kind outside `LabelKind`,
+ * or evidence that is neither a string nor absent.
+ * A `now` that is given but not finite gives `invalid-clock`.
+ * Without a usable clock the future check cannot run. Skipping it silently would accept the record.
+ */
 export function validateLabel(record: LabelRecord, now?: number): LabelError[] {
+  if (!isObjectLike(record)) {
+    return [{ code: "invalid-schema", message: "a label record must be an object" }];
+  }
   const errors: LabelError[] = [];
-  if (!BASE58.test(record.address)) {
+  if (typeof record.address !== "string") {
+    // checked first: the regex would coerce [address] to the address and accept it
+    errors.push({ code: "invalid-schema", message: "address must be a string" });
+  } else if (!BASE58.test(record.address)) {
     errors.push({ code: "invalid-address", message: "address is not a valid base58 public key" });
   }
-  if (record.label.trim().length === 0) {
+  if (typeof record.label !== "string") {
+    errors.push({ code: "invalid-schema", message: "label must be a string" });
+  } else if (record.label.trim().length === 0) {
     errors.push({ code: "empty-label", message: "a label needs text" });
   }
-  if (record.source.trim().length === 0) {
+  if (typeof record.kind !== "string" || !Object.hasOwn(KNOWN_KINDS, record.kind)) {
+    errors.push({ code: "invalid-schema", message: "kind must be a known label kind" });
+  }
+  if (typeof record.source !== "string") {
+    errors.push({ code: "invalid-schema", message: "source must be a string" });
+  } else if (record.source.trim().length === 0) {
     errors.push({ code: "empty-source", message: "a label without a source is not a label" });
   }
   if (!Number.isFinite(record.confidence) || record.confidence < 0 || record.confidence > 1) {
     errors.push({ code: "confidence-out-of-range", message: "confidence must be within 0..1" });
   }
-  if (record.confidence >= EVIDENCE_THRESHOLD && (record.evidence ?? "").trim().length === 0) {
+  if (record.evidence !== undefined && typeof record.evidence !== "string") {
+    errors.push({ code: "invalid-schema", message: "evidence must be a string when present" });
+  } else if (typeof record.confidence === "number" && record.confidence >= EVIDENCE_THRESHOLD &&
+    (record.evidence ?? "").trim().length === 0) {
     errors.push({
       code: "high-confidence-without-evidence",
       message: "confidence at or above " + EVIDENCE_THRESHOLD + " requires an evidence link",
@@ -79,8 +117,12 @@ export function validateLabel(record: LabelRecord, now?: number): LabelError[] {
   if (!Number.isFinite(record.observedAt) || record.observedAt < 0 || record.observedAt > 8.64e12) {
     errors.push({ code: "invalid-observation-time", message: "observedAt must be a representable nonnegative unix timestamp" });
   }
-  if (now !== undefined && record.observedAt > now + 60) {
-    errors.push({ code: "future-observation", message: "observedAt is in the future" });
+  if (now !== undefined) {
+    if (!Number.isFinite(now)) {
+      errors.push({ code: "invalid-clock", message: "now must be a finite unix timestamp" });
+    } else if (typeof record.observedAt === "number" && record.observedAt > now + 60) {
+      errors.push({ code: "future-observation", message: "observedAt is in the future" });
+    }
   }
   return errors;
 }
@@ -102,17 +144,74 @@ export interface Resolution {
   conflicts: LabelRecord[];
   /** True when the strongest label is older than the TTL. */
   stale: boolean;
-  /** Every label considered, newest first. */
+  /** Every label considered, in resolve order: strongest first. */
   considered: LabelRecord[];
 }
 
 const CONFLICT_BAND = 0.2;
 
 /**
+ * True when resolve can rank the value: an object with string text fields,
+ * a finite confidence and a finite observedAt.
+ * With a NaN comparator result, Array.prototype.sort treats the pair as equal.
+ * The order, and so the badge, would then follow input order.
+ */
+function isRankable(value: unknown): value is LabelRecord {
+  if (!isObjectLike(value)) return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.address === "string" &&
+    typeof row.label === "string" &&
+    typeof row.kind === "string" &&
+    typeof row.source === "string" &&
+    typeof row.confidence === "number" && Number.isFinite(row.confidence) &&
+    typeof row.observedAt === "number" && Number.isFinite(row.observedAt) &&
+    (row.evidence === undefined || typeof row.evidence === "string");
+}
+
+/** UTF-16 code-unit order, the same on every host; `localeCompare` follows the runtime's ICU data and locale. */
+function codeUnitOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Larger first; returns only -1, 0 or 1 (no subtraction). */
+function largerFirst(a: number, b: number): number {
+  return a > b ? -1 : a < b ? 1 : 0;
+}
+
+/** Absent evidence sorts before any string, then strings in code-unit order. */
+function evidenceOrder(a: string | undefined, b: string | undefined): number {
+  if (a === b) return 0;
+  if (a === undefined) return -1;
+  if (b === undefined) return 1;
+  return codeUnitOrder(a, b);
+}
+
+/**
+ * Every LabelRecord field takes part; the filter already made address equal.
+ * So the order depends on the records' values, never on their input order.
+ */
+function strongestFirst(a: LabelRecord, b: LabelRecord): number {
+  return largerFirst(a.confidence, b.confidence) ||
+    largerFirst(a.observedAt, b.observedAt) ||
+    codeUnitOrder(a.source, b.source) ||
+    codeUnitOrder(a.label, b.label) ||
+    codeUnitOrder(a.kind, b.kind) ||
+    evidenceOrder(a.evidence, b.evidence);
+}
+
+/**
  * Resolves the labels for one address.
  *
- * Ordering is confidence first, then recency, then source name - so the same inputs always produce
- * the same badge. A resolver that reorders between renders is a bug users notice.
+ * Ordering is confidence first, then recency, then source name, then label text, kind, evidence.
+ * So the same inputs always give the same badge, whatever the input order or host locale.
+ * A resolver that reorders between renders is a bug users notice.
+ *
+ * Arguments are checked before any record is read. `records` must be an array,
+ * `address` a string, `now` finite, and `ttlSeconds` finite and not negative.
+ * A wrong type throws TypeError; an unusable number throws RangeError.
+ * A NaN clock or TTL would make every label look fresh.
+ * Records resolve cannot rank (see `isRankable`) are skipped, not considered. That includes a
+ * null entry or a NaN confidence. Validate at the boundary (the store does) to report them.
  */
 export function resolve(
   records: LabelRecord[],
@@ -120,13 +219,18 @@ export function resolve(
   now: number,
   ttlSeconds = 30 * 86_400,
 ): Resolution {
+  if (!Array.isArray(records)) throw new TypeError("resolve: records must be an array");
+  if (typeof address !== "string") throw new TypeError("resolve: address must be a string");
+  if (typeof now !== "number") throw new TypeError("resolve: now must be a number");
+  if (!Number.isFinite(now)) throw new RangeError("resolve: now must be finite");
+  if (typeof ttlSeconds !== "number") throw new TypeError("resolve: ttlSeconds must be a number");
+  if (!Number.isFinite(ttlSeconds) || ttlSeconds < 0) {
+    throw new RangeError("resolve: ttlSeconds must be finite and at least 0");
+  }
+
   const considered = records
-    .filter((record) => record.address === address)
-    .sort((a, b) => {
-      if (b.confidence !== a.confidence) return b.confidence - a.confidence;
-      if (b.observedAt !== a.observedAt) return b.observedAt - a.observedAt;
-      return a.source.localeCompare(b.source);
-    });
+    .filter((record) => isRankable(record) && record.address === address)
+    .sort(strongestFirst);
 
   if (considered.length === 0) {
     return { best: null, conflicts: [], stale: false, considered };
@@ -151,11 +255,25 @@ export function resolve(
   };
 }
 
-/** A label rendered for a UI: text plus the provenance that justifies it. */
+/**
+ * A label rendered for a UI: text plus the provenance that justifies it.
+ *
+ * A malformed resolution throws a TypeError instead of rendering.
+ * Otherwise a missing `stale` flag or conflict list would read as "fresh" and "uncontested".
+ * A best label with a non-finite confidence renders as "confidence unknown", never "NaN%".
+ * `resolve` never picks such a label, but a hand-built resolution might hold one.
+ */
 export function describe(resolution: Resolution): string {
-  if (resolution.best === null) return "unlabelled";
-  const base = resolution.best.label + " (" + resolution.best.source + ", " + Math.round(resolution.best.confidence * 100) + "%)";
-  const parts = [base];
+  if (!isObjectLike(resolution) || typeof resolution.stale !== "boolean" || !Array.isArray(resolution.conflicts)) {
+    throw new TypeError("describe: resolution needs a boolean stale flag and a conflicts array");
+  }
+  const best = resolution.best;
+  if (best === null) return "unlabelled";
+  if (!isObjectLike(best) || typeof best.label !== "string" || typeof best.source !== "string") {
+    throw new TypeError("describe: best must be null or a label with text and a source");
+  }
+  const confidence = Number.isFinite(best.confidence) ? Math.round(best.confidence * 100) + "%" : "confidence unknown";
+  const parts = [best.label + " (" + best.source + ", " + confidence + ")"];
   if (resolution.stale) parts.push("stale");
   if (resolution.conflicts.length > 0) parts.push(resolution.conflicts.length + " conflicting");
   return parts.join(" - ");

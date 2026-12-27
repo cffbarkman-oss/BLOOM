@@ -47,3 +47,26 @@ For AUD-050, the first operation of splitFee fences every profile other than exp
 ## 2026-12-06 — S100 scope note
 
 The six R3-RECON rows are marked fixed pending independent review by Sol's S99 `e3099c9`. S100 is independent review of Astra A28–A30, not independent review of Sol-authored S99. No closure verdict was issued on those six rows; a different reviewer must review the S99 changes. The generated [R3-OPEN.md](R3-OPEN.md) preserves all six as unresolved.
+
+## 2026-12-20 — Independent review verdicts for R3-RECON-001 to 006
+
+Source: the bark-queue report `rev-r3-recon-fixes-independent` of 2026-12-15. A fresh Opus 5.5 session that wrote none of Sol's S99 fix `e3099c9d` reviewed that fix on `main` at `4bf83d3e`. This is same-model review, not an outside audit, human review or release approval. N1 to N3 below are the report's own item labels, not owner questions.
+
+| Finding | Verdict | Tests that fail with the fix reverted |
+| --- | --- | --- |
+| [R3-RECON-001](r3-repros/R3-RECON-001.synthetic.repro.md) | closed as written; the report's residual N1 keeps it pending | five tests in `scripts/check-commit-scope.synthetic.test.mjs` at `4bf83d3e` |
+| [R3-RECON-002](r3-repros/R3-RECON-002.synthetic.repro.md) | closed; file-only residual N2 | `scripts/check-frontier-boundary.synthetic.test.mjs:160` and `:185` |
+| [R3-RECON-003](r3-repros/R3-RECON-003.synthetic.repro.md) | closed | `scripts/capture-tx.synthetic.test.mjs:233` |
+| [R3-RECON-004](r3-repros/R3-RECON-004.synthetic.repro.md) | closed | `scripts/capture-tx.synthetic.test.mjs:249` |
+| [R3-RECON-005](r3-repros/R3-RECON-005.synthetic.repro.md) | closed; file-only note N3 | `scripts/program-drift.synthetic.test.mjs:327` |
+| [R3-RECON-006](r3-repros/R3-RECON-006.synthetic.repro.md) | closed | 10 of 12 in `scripts/recorded-corpus.synthetic.test.mjs`, among them `:139`, `:151` and `:161` |
+
+[R3-FINDINGS.json](R3-FINDINGS.json) now records R3-RECON-002 to 006 as `closed (model review)` at commit `e3099c9d196f42746db8fd0ea431d1b3e4f61211`. Their titles, severities and file lists are not changed.
+
+**Re-checked on `main` at `150f06a6` before recording.** `git diff 4bf83d3e 150f06a6` is empty for each reviewed fix and test file (002 to 006). Those are `scripts/check-frontier-boundary.mjs`, `capture-tx.mjs`, `check-recorded-fixtures.mjs`, `discover-tx.mjs`, `program-drift.mjs`, `recorded-corpus.mjs` and the four synthetic suites above. After `npm run build`, the four suites report 76 passing tests, 0 failing and 3 todo. Reverting each fix again fails the same tests: two for 002, one each for 003, 004 and 005, and 10 of 12 for 006. Each file was restored from `HEAD` after its run. The recording session wrote none of S99, yet its re-run adds no independence beyond the report.
+
+**R3-RECON-001 stays `fixed (pending independent review)`.** The report closes the finding as written but names residual N1. CI runs gate 11 from the pull request's own checkout, so a pull request could rewrite the verifier and its pinned exceptions. `scripts/check-commit-scope.mjs` has also changed since `4bf83d3e`. The row closes when `gate-11d-trusted-verifier` merges, in a new dated note that cites both this report and that merge.
+
+**G8 does not freeze these rows.** Owner decision G8 (8 Dec 2026) freezes the first FIX-STATUS table, pinned as `frozenFix` in `scripts/audit-status.mjs`. This register follows the closure rule in `scripts/r3-audit-status.mjs` instead: an exact 40-hex commit plus a `reviewStatus`. The merged reg-r3-s148-close and r3-close-g11-005-007 closures used that same rule.
+
+**File-only residuals (score below 5).** N2 (2 x 2): the boundary scan does not follow an import URL held in a variable. N3 (1 x 4): drift silently drops mainnet pins it may not read, instead of listing them as not permitted. Neither reopens a finding. Nothing here clears any code for real funds; Bark stays on devnet and localnet.
