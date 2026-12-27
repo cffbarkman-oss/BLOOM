@@ -625,6 +625,7 @@ function absentText(id: RiskSlotId, record: Record<string, unknown>): string {
     if (record.readKind === "provider") return "Transfer fee reported not charged (provider view)";
     if (bps === 0) return "0 bps now";
     if (cap === 0n) return "No transfer fee charged now; the fee rate is " + (bps === undefined ? "not known" : String(bps) + " bps") + " and the fee cap is 0";
+    if (bps !== undefined && bps > 0) fail(id, "absent transfer-fee cannot have feeBps > 0 unless feeCap is 0");
     return "Transfer fee not charged now";
   }
   if (extension === false) {
@@ -895,7 +896,7 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
     : part.share + " " + unit + " held by " + (part.locker as string) + ", "
       + (part.permanent
         ? (part.cancellable === false ? "permanent lock" : part.cancellable === true ? "no scheduled unlock, cancellable" : "no scheduled unlock, cancellability not known")
-        : "unlocks " + isoTime(part.unlocksAt as number)));
+        : "unlocks " + isoTime(part.unlocksAt as number) + (part.cancellable === true ? ", cancellable" : "")));
   if (notKnownAmount > 0n) stated.push(shareUp(notKnownAmount, total) + " not known");
   if (lapsed.length > 0) stated.push(lapsedNote);
   return { ...base, state: "observed", reason: null, text: stated.join("; ") + "." + othersNote, source: lpSource, observedAt, lp };
