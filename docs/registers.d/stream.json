@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/stream",
   "path": "packages/stream",
-  "tests": 142,
+  "tests": 138,
   "readmeRow": "| [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |",
-  "indexRow": "| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 142 | @bark/chart | #24 |",
+  "indexRow": "| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 138 | @bark/chart | #24 |",
   "section": [
     "### @bark/stream",
     "",

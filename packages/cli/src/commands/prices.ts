@@ -30,7 +30,8 @@ async function commandPrices(args: Args, rpc: SolanaRpc): Promise<void> {
         let previousAbove = false;
         const polls = iterations > 0 ? iterations : 12;
         for (let poll = 0; poll < polls; poll += 1) {
-          await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
+          // Wait between readings, not before the first one.
+          if (poll > 0) await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
           const quotes = await readQuotes();
           const summary = summarizeQuotes(quotes);
           const alert: ReturnType<typeof spreadAlert> | null = alertBps > 0 ? spreadAlert(quotes, alertBps, previousAbove) : null;

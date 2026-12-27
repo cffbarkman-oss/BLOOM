@@ -68,9 +68,14 @@ function wholeBps(value: unknown): boolean {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= BPS;
 }
 
+/** True for an amount of lamports or base units: a bigint of zero or more. */
+function isAmount(value: unknown): value is bigint {
+  return typeof value === "bigint" && value >= 0n;
+}
+
 /** Refuses an amount that is not a bigint or is below zero. */
 function nonNegative(value: unknown, label: string): void {
-  if (typeof value !== "bigint" || value < 0n) {
+  if (!isAmount(value)) {
     throw new Error(label + " must be a non-negative bigint");
   }
 }
@@ -84,6 +89,8 @@ function nonNegative(value: unknown, label: string): void {
  */
 export function validateMigrationConfig(config: MigrationConfig): MigrationError[] {
   const errors: MigrationError[] = [];
+  // A missing config has no fields, so it fails the checks below and nothing throws.
+  config ??= {} as MigrationConfig;
 
   const split = typeof config.surplusCreatorBps === "number" && typeof config.surplusProtocolBps === "number"
     ? config.surplusCreatorBps + config.surplusProtocolBps
@@ -160,6 +167,9 @@ export interface SurplusSplit {
  * Surplus is quote reserve minus threshold. It cannot be negative: a curve that completed
  * cannot have less than the threshold, and if it appears to, the caller is reading the wrong
  * account.
+ *
+ * The two shares must be whole basis points that sum to exactly 10000. The protocol amount takes
+ * whatever the creator is not paid, so a shorter split would hand it the unowned part as dust.
  */
 export function splitSurplus(
   // The surplus is read from the quote side alone; the base inventory is not needed here.
@@ -172,6 +182,10 @@ export function splitSurplus(
   nonNegative(input.thresholdLamports, "threshold");
   if (!wholeBps(config.surplusCreatorBps) || !wholeBps(config.surplusProtocolBps)) {
     throw new Error("surplus shares must be whole numbers of basis points within 0..10000");
+  }
+  const split = config.surplusCreatorBps + config.surplusProtocolBps;
+  if (split !== BPS) {
+    throw new Error("surplus split is " + split + " bps; it must be exactly 10000 so no surplus is unowned");
   }
   if (input.quoteReserveLamports < input.thresholdLamports) {
     throw new Error(
@@ -228,14 +242,21 @@ export function planMigration(input: MigrationInput, config: MigrationConfig): M
 }
 
 /**
- * True when the plan accounts for every lamport and every base unit it was given. An input with
- * no stated pool inventory balances against no plan.
+ * True when the plan accounts for every lamport and every base unit it was given: the pool gets
+ * exactly the threshold and the stated inventory, the surplus is the rest of the reserve, and the
+ * two surplus shares sum to it. An input with no stated pool inventory balances against no plan.
+ *
+ * Every planned amount must be a bigint of zero or more. The sums alone are not enough: a pool
+ * funded above the reserve closes them with a negative surplus. The surplus `dust` is not an amount
+ * that is paid, and it can be negative, so it is not checked.
  */
 export function planBalances(plan: MigrationPlan, input: MigrationInput): boolean {
-  const quoteAccounted = plan.poolQuoteLamports + plan.surplus.surplus;
+  const { surplus, creator, protocol, creatorCarry } = plan.surplus;
   return (
-    quoteAccounted === input.quoteReserveLamports &&
+    [plan.poolQuoteLamports, plan.poolBaseAmount, plan.leftover.amount, surplus, creator, protocol, creatorCarry].every(isAmount) &&
+    plan.poolQuoteLamports === input.thresholdLamports &&
+    plan.poolQuoteLamports + surplus === input.quoteReserveLamports &&
     plan.poolBaseAmount === input.poolBase && plan.leftover.amount === input.leftoverBase &&
-    plan.surplus.creator + plan.surplus.protocol === plan.surplus.surplus
+    creator + protocol === surplus
   );
 }

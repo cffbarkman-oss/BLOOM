@@ -28,17 +28,20 @@ const defaults: SocialVisibility = { isHidden: () => false };
 type Preference = Extract<SocialRecord, { kind: "preference" }>;
 type Hold = { readonly postId: string; readonly authorId: string; readonly evidence: AbuseEvidence };
 
+/** Read-only: a caller may still hold one state while the service moves on to the next. */
 interface State {
-  profiles: Map<string, ProfileData>;
-  wallets: Map<string, Extract<SocialRecord, { kind: "wallet" }>>;
-  follows: Map<string, Follow>;
-  friendships: Map<string, Friendship>;
-  preferences: Map<string, Preference>;
-  posts: Map<string, Post[]>;
-  holds: Map<string, Hold>;
-  abuseAppeals: Map<string, AppealRecord>;
-  guarded: boolean;
-  lastAt: number;
+  readonly ids: ReadonlySet<string>;
+  readonly lastId: string;
+  readonly profiles: ReadonlyMap<string, ProfileData>;
+  readonly wallets: ReadonlyMap<string, Extract<SocialRecord, { kind: "wallet" }>>;
+  readonly follows: ReadonlyMap<string, Follow>;
+  readonly friendships: ReadonlyMap<string, Friendship>;
+  readonly preferences: ReadonlyMap<string, Preference>;
+  readonly posts: ReadonlyMap<string, readonly Post[]>;
+  readonly holds: ReadonlyMap<string, Hold>;
+  readonly abuseAppeals: ReadonlyMap<string, AppealRecord>;
+  readonly guarded: boolean;
+  readonly lastAt: number;
 }
 
 function invalid(): never { throw new SocialInputError("Invalid social input"); }
@@ -225,17 +228,20 @@ function transitionFriendship(s: State, actor: string, target: string, action: F
 
 /** Pure replay validates every entry (including superseded revisions), exact DTO
  * shape, cross-record identity/state transitions and sanitizer consistency.
- * A valid local journal is not evidence of external identity or authorization. */
-function replay(records: readonly SocialRecord[]): State {
-  const state: State = {
-    profiles: new Map(), wallets: new Map(), follows: new Map(), friendships: new Map(),
-    preferences: new Map(), posts: new Map(), holds: new Map(), abuseAppeals: new Map(), guarded: false, lastAt: 0,
+ * A valid local journal is not evidence of external identity or authorization.
+ * `from`, the replay of every earlier record, is copied and never changed:
+ * entries are replaced, not edited, so copying the containers is enough. */
+function replay(records: readonly SocialRecord[], from?: State): State {
+  const state = {
+    ids: new Set(from?.ids), lastId: from?.lastId ?? "",
+    profiles: new Map(from?.profiles), wallets: new Map(from?.wallets), follows: new Map(from?.follows),
+    friendships: new Map(from?.friendships), preferences: new Map(from?.preferences), posts: new Map(from?.posts),
+    holds: new Map(from?.holds), abuseAppeals: new Map(from?.abuseAppeals), guarded: from?.guarded ?? false, lastAt: from?.lastAt ?? 0,
   };
-  const ids = new Set<string>();
   for (const record of records) {
     identifier(record.id); time(record.at);
-    if (ids.has(record.id) || record.at < state.lastAt) invalid();
-    ids.add(record.id); state.lastAt = record.at;
+    if (state.ids.has(record.id) || record.at < state.lastAt) invalid();
+    state.ids.add(record.id); state.lastId = record.id; state.lastAt = record.at;
     const base = { id: record.id, at: record.at };
     let canonical: SocialRecord;
     switch (record.kind) {
@@ -351,6 +357,7 @@ export class SocialService {
   private readonly moderation: SocialVisibility;
   private readonly abuse?: AbusePolicy;
   private writeFailed = false;
+  private kept?: State;
   constructor(private readonly repository: CommunityRepository<SocialRecord>, private readonly clock: () => number, options: SocialOptions = {}) {
     const hosts = options.allowedHosts ?? [];
     validateAllowedHosts(hosts);
@@ -370,8 +377,20 @@ export class SocialService {
 
   private state(): State {
     if (this.writeFailed) throw new Error("Social journal write failed; reopen and validate before reads or writes");
-    try { return replay(this.repository.all()); }
+    try { return this.load(); }
     catch (error) { throw new Error("Invalid social journal", { cause: error }); }
+  }
+  /** The replay of the whole journal as it is now. The kept replay is only a
+   * start: on every call the journal must confirm it ends where that replay
+   * ended, and names what came after. Without that, everything is replayed.
+   * A refused record leaves the kept replay as it was, so it is refused again. */
+  private load(): State {
+    const kept = this.kept, reader = this.repository.all; // the one used is the one vouched for
+    const since = (s: State) => this.repository.since?.(s.ids.size, s.lastId, reader);
+    const added = kept && since(kept);
+    const s = !added ? replay(reader.call(this.repository)) : added.length ? replay(added, kept) : kept;
+    if (added ?? since(s)) this.kept = s;
+    return s;
   }
   private actor(identity: CommunityIdentity): string {
     try { requireRead(identity); identifier(identity.principalId); }
@@ -384,7 +403,7 @@ export class SocialService {
     return { id: "social-event-" + randomUUID(), at };
   }
   private append(record: SocialRecord, publication = false): void {
-    replay([...this.repository.all(), record]);
+    replay([record], this.load());
     // A current policy check must precede the effect even after the journal
     // adapter has run. A refusal is not an uncertain append acknowledgment.
     if (publication) requireReconCompliance("publication");
