@@ -1342,3 +1342,46 @@ test("B4.1b: pre-execution fee-payer InsufficientFundsForRent is dropped (0n del
   assert.equal(rentPostExecRec.payer.feeLamports, 5_100n);
   assert.deepEqual(rentPostExecRec.reasons, []);
 });
+
+test("B4.1c: ambiguous or contradictory InsufficientFundsForRent evidence never fabricates a payer delta or suppresses missing-fee warning", () => {
+  // 1. Pre-execution fabricated debit with invalid non-empty log [""] and zero consumed units -> null delta.
+  const bogusLog = droppedReply();
+  bogusLog.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  bogusLog.value.logs = [""];
+  bogusLog.value.fee = 5_000;
+  bogusLog.value.postBalances[0]! -= 5_000;
+  const bogusLogRec = read(bogusLog);
+  assert.equal(bogusLogRec.disposition, "stop");
+  assert.equal(bogusLogRec.payer.deltaLamports, null);
+  assert.deepEqual(bogusLogRec.reasons, [evidence(LOGS_NO_PROGRAM)]);
+
+  // 2. Post-execution rent failure (account_index: 2, consumed units, CPIs) with empty logs and null fee -> null delta + NO_FEE.
+  const postEmptyLogs = succeededReply();
+  postEmptyLogs.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  postEmptyLogs.value.logs = [];
+  postEmptyLogs.value.fee = null;
+  postEmptyLogs.value.accounts = [null, null, null];
+  postEmptyLogs.value.postBalances = [...postEmptyLogs.value.preBalances];
+  const postEmptyLogsRec = read(postEmptyLogs);
+  assert.equal(postEmptyLogsRec.disposition, "stop");
+  assert.equal(postEmptyLogsRec.payer.deltaLamports, null);
+  assert.deepEqual(postEmptyLogsRec.reasons, [evidence(LOGS_EMPTY), flag(NO_FEE)]);
+
+  // 3. Contradictory fee-payer rent error with empty logs but nonzero unitsConsumed -> null delta + NO_FEE.
+  const nonzeroUnits = droppedReply();
+  nonzeroUnits.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  nonzeroUnits.value.unitsConsumed = 100;
+  const nonzeroUnitsRec = read(nonzeroUnits);
+  assert.equal(nonzeroUnitsRec.disposition, "stop");
+  assert.equal(nonzeroUnitsRec.payer.deltaLamports, null);
+  assert.deepEqual(nonzeroUnitsRec.reasons, [evidence(LOGS_EMPTY), flag(NO_FEE)]);
+
+  // 4. Contradictory fee-payer rent error with empty logs and non-null innerInstructions -> null delta + NO_FEE.
+  const nonNullInner = droppedReply();
+  nonNullInner.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  nonNullInner.value.innerInstructions = [];
+  const nonNullInnerRec = read(nonNullInner);
+  assert.equal(nonNullInnerRec.disposition, "stop");
+  assert.equal(nonNullInnerRec.payer.deltaLamports, null);
+  assert.deepEqual(nonNullInnerRec.reasons, [evidence(LOGS_EMPTY), flag(NO_FEE)]);
+});

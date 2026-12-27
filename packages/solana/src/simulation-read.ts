@@ -317,6 +317,13 @@ function soleEntry(value: unknown): [string, unknown] | null {
   return keys.length === 1 ? [keys[0]!, value[keys[0]!]] : null;
 }
 
+function rentErrorAccountAt(err: unknown): number | null {
+  const entry = soleEntry(err);
+  if (entry === null || entry[0] !== "InsufficientFundsForRent" || !isRecord(entry[1])) return null;
+  const { account_index } = entry[1];
+  return isSafeCount(account_index) ? account_index : null;
+}
+
 /** The node's error as names and numbers, or the reason it cannot be read. */
 function errorOf(err: unknown, instructions: readonly TopLevelInstruction[]): SimulationError | string {
   const plain = (name: string): SimulationError => ({ name, instruction: null, program: null, detail: null, customCode: null });
@@ -681,9 +688,13 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   // An executed run (including post-execution transaction errors) pays a fee.
   // Fee-only account-loading failures may pay a fee without executing instructions.
   // Dropped transactions (e.g. BlockhashNotFound, pre-execution compute-budget refusal) pay none.
-  const hasExecutionLogs = Array.isArray(value.logs) && value.logs.length > 0;
-  const postExecutionError = error !== null && POST_EXECUTION_ERRORS.includes(error.name)
-    && (error.name !== "InsufficientFundsForRent" || hasExecutionLogs);
+  const preExecRent = error !== null && error.name === "InsufficientFundsForRent"
+    && rentErrorAccountAt(value.err) === 0
+    && Array.isArray(value.logs) && value.logs.length === 0
+    && consumed === 0
+    && value.innerInstructions === null;
+  const postExecutionError = error !== null && POST_EXECUTION_ERRORS.includes(error.name) && !preExecRent;
+  const ambiguousRent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent && programs === null;
   const executed = outcome === "succeeded"
     || (error !== null && ((error.instruction !== null && budget.status !== "refused") || postExecutionError));
   const feeOnlyLoading = outcome === "failed" && !executed && error !== null
@@ -701,7 +712,7 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
     if (sum !== -expectedFee) reasons.push(unknown(NOT_CONSERVED));
     else if (outcome === "failed" && pre.some((before, at) => post[at] !== (at === 0 ? before - expectedFee : before))) {
       reasons.push(unknown(FAILED_BEYOND_FEE));
-    } else deltaLamports = post[0]! - pre[0]!;
+    } else if (!ambiguousRent) deltaLamports = post[0]! - pre[0]!;
   }
   const payerAccount = accounts?.find((account) => account.address === payer);
   if (payerAccount !== undefined && post !== null) {
