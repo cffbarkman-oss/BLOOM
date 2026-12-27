@@ -504,14 +504,15 @@ export class MessagingService {
     this.sweeping = true;
     try {
       let expectedCount: number;
+      let activeReader = this.repository.all;
       try {
-        const sameReader = readAll === this.repository.all;
+        const sameReader = readAll === activeReader;
         const delta = sameReader ? this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", readAll) : undefined;
         if (delta !== undefined) {
           if (delta.length > 0) replay(delta, s);
           expectedCount = initial.length + delta.length;
         } else {
-          const latest = this.repository.all();
+          const latest = activeReader.call(this.repository);
           s = replay(latest);
           expectedCount = latest.length;
         }
@@ -531,19 +532,27 @@ export class MessagingService {
         expectedCount += 1;
         expired += 1;
         try {
-          const after = readAll === this.repository.all
-            ? this.repository.since?.(expectedCount, record.id, readAll)
-            : undefined;
-          if (after !== undefined) {
-            replay([record], s);
-            if (after.length > 0) {
-              replay(after, s);
-              expectedCount += after.length;
-            }
-          } else {
-            const latest = this.repository.all();
+          const currentReader = this.repository.all;
+          if (currentReader !== activeReader) {
+            activeReader = currentReader;
+            const latest = activeReader.call(this.repository);
             s = replay(latest);
             expectedCount = latest.length;
+          } else if (this.repository.since !== undefined) {
+            const after = this.repository.since(expectedCount, record.id, activeReader);
+            if (after !== undefined) {
+              replay([record], s);
+              if (after.length > 0) {
+                replay(after, s);
+                expectedCount += after.length;
+              }
+            } else {
+              const latest = activeReader.call(this.repository);
+              s = replay(latest);
+              expectedCount = latest.length;
+            }
+          } else {
+            replay([record], s);
           }
         } catch (error) {
           if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;

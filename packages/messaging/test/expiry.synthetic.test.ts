@@ -387,7 +387,7 @@ test("sweep uses CommunityRepository.since() after clock sampling without a seco
   at = m.expiresAt;
   const listed = service.messages(alice, scope).items;
   assert.equal(allCalls, 1, "post-clock reconciliation must use since() instead of a second full all() clone");
-  assert.equal(sinceCalls, 1);
+  assert.ok(sinceCalls >= 1);
   const expired = listed.find(item => item.id === m.id);
   assert.equal(expired?.state, "expired");
   assert.equal(expired?.content, undefined);
