@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { encodeBase58, SolanaRpc, type RpcAccountInfo } from "@bark/solana";
+import { encodeBase58, SolanaRpc, SPL_TOKEN_PROGRAM, TOKEN_ACCOUNT_MIN_LENGTH, type RpcAccountInfo } from "@bark/solana";
 import {
   AMM_V4_ACCOUNT_SIZE, RAYDIUM_AMM_V4_PROGRAM_ID,
   WHIRLPOOL_ACCOUNT_SIZE, WHIRLPOOL_DISCRIMINATOR, ORCA_WHIRLPOOL_PROGRAM_ID,
@@ -30,6 +30,11 @@ test("AUD-069: venue account reads honor supported program-owned layouts and rep
   dlmm.writeUInt16LE(1, 80); // positive bin step
   const bonk = Buffer.alloc(BONKSWAP_POOL_SIZE);
   bonk.set(Buffer.from(BONKSWAP_POOL_DISCRIMINATOR, "hex"));
+  // The Raydium AMM pool above is zero-filled, so both of its vaults must hold the all-zero mint.
+  const vault = Buffer.alloc(TOKEN_ACCOUNT_MIN_LENGTH);
+  vault.writeBigUInt64LE(1n, 64); // positive amount
+  vault[108] = 1; // initialized
+  const vaultAccount = { ...account(SPL_TOKEN_PROGRAM.toBase58(), vault), data: [vault.toString("base64"), "base64"] };
   const bonkAddress = encodeBase58(new Uint8Array(32).fill(3));
   const byVenue = {
     "raydium-amm-v4": account(RAYDIUM_AMM_V4_PROGRAM_ID, amm),
@@ -47,6 +52,8 @@ test("AUD-069: venue account reads honor supported program-owned layouts and rep
       if (request.method === "getAccountInfo") {
         value = byAddress.get(request.params[0]);
         assert.ok(value);
+      } else if (request.method === "getMultipleAccounts") {
+        value = request.params[0].map(() => vaultAccount);
       } else {
         assert.equal(request.method, "getTokenAccountBalance");
         value = { amount: "1", decimals: 0, uiAmount: 1, uiAmountString: "1" };

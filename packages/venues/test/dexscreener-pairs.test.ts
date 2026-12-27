@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseDexScreenerPairs, summariseDexVenues } from "../src/dexscreener-pairs.js";
+import { measureDexScreenerPairs, parseDexScreenerPairs, summariseDexVenues } from "../src/dexscreener-pairs.js";
 
 const identity = { chainId: "solana", baseToken: { address: "A" }, quoteToken: { address: "B" } };
 const rowIdentity = { chainId: "solana", baseMint: "A", quoteMint: "B" };
@@ -75,14 +75,14 @@ test("liquidity and volume must be finite and nonnegative, including valid zero 
     assert.equal(parsed.pairs[1].liquidityUsd, 0);
     assert.equal(parsed.pairs[1].volume24hUsd, 0);
     assert.deepEqual(summariseDexVenues(parsed.pairs).venues, [
-      { venue: "orca", pairs: 3, liquidityUsd: 100, volume24hUsd: 200 },
+      { venue: "orca", pairs: 3, liquidityUsd: 100, volume24hUsd: 200, liquidityUnknownPairs: 1 },
     ]);
   }
   const parsed = parseDexScreenerPairs([pairs[0]]);
   for (const value of [-1, NaN, Infinity, -Infinity]) {
     const invalid = { ...parsed.pairs[0], liquidityUsd: value, volume24hUsd: value };
     assert.deepEqual(summariseDexVenues([...parsed.pairs, invalid]).venues, [
-      { venue: "orca", pairs: 2, liquidityUsd: 200_000, volume24hUsd: 300_000 },
+      { venue: "orca", pairs: 2, liquidityUsd: 200_000, volume24hUsd: 300_000, liquidityUnknownPairs: 1 },
     ]);
   }
 });
@@ -165,4 +165,95 @@ test("rows without complete pair identities are skipped rather than attributed t
   }
   const direct = { ...parseDexScreenerPairs([pairs[1]]).pairs[0], baseMint: "" };
   assert.equal(summariseDexVenues([parseDexScreenerPairs([pairs[0]]).pairs[0], direct]).spread, null);
+});
+
+// Synthetic pairs shaped like DexScreener's read of one pump.fun coin on 17 Dec 2026
+// (res-pump-provider-basis-sample P1): the curve pair has no liquidity key at all.
+const curveIdentity = { synthetic: true, ...identity, dexId: "pumpfun", pairAddress: "curve", priceUsd: "0.000006684" };
+const curvePair = { ...curveIdentity, volume: { h24: 134_616 } };
+const dustPair = {
+  synthetic: true, ...identity, dexId: "meteora", pairAddress: "dust", priceUsd: "0.000007561",
+  liquidity: { usd: 0.94 }, volume: { h24: 1.39 },
+};
+const unpublished = { status: "unavailable", reason: "liquidity-not-published" };
+const malformed = { status: "unavailable", reason: "malformed-response" };
+
+test("a pair without published liquidity is unavailable as liquidity-not-published, never malformed", () => {
+  assert.deepEqual(measureDexScreenerPairs({ pairs: [curvePair] }, "A"), unpublished);
+  for (const liquidity of [undefined, null, {}, { usd: null }, { usd: undefined }, { base: 1_000, quote: 2 }]) {
+    const payload = { pairs: [{ ...curvePair, liquidity }] };
+    for (const includeVolume of [true, false]) {
+      assert.deepEqual(measureDexScreenerPairs(payload, "A", includeVolume), unpublished);
+      assert.deepEqual(measureDexScreenerPairs(JSON.parse(JSON.stringify(payload)), "A", includeVolume), unpublished);
+    }
+  }
+});
+
+test("a present liquidity that is not a USD number stays malformed-response", () => {
+  const values = [{ usd: -1 }, { usd: "100" }, { usd: NaN }, { usd: Infinity }, { usd: true }, { usd: {} }, 100, "100", [], [{ usd: 1 }], true];
+  for (const liquidity of values) {
+    for (const includeVolume of [true, false]) {
+      assert.deepEqual(measureDexScreenerPairs({ pairs: [{ ...curvePair, liquidity }] }, "A", includeVolume), malformed);
+    }
+  }
+});
+
+test("mixed pairs: one unpublished liquidity leaves the measured maximum unknown", () => {
+  const deepPair = { ...dustPair, dexId: "raydium", pairAddress: "deep", liquidity: { usd: 25_000 }, volume: { h24: 40_000 } };
+  for (const pairs of [[dustPair, curvePair], [curvePair, dustPair], [deepPair, curvePair, dustPair]]) {
+    for (const includeVolume of [true, false]) {
+      assert.deepEqual(measureDexScreenerPairs({ pairs }, "A", includeVolume), unpublished);
+    }
+  }
+  assert.deepEqual(measureDexScreenerPairs({ pairs: [dustPair, deepPair] }, "A"), {
+    status: "observed", value: { hasPair: true, liquidityUsd: 25_000, volume24hUsd: 40_000 },
+  });
+});
+
+test("a malformed or mismatched pair still decides the reason over an unpublished liquidity", () => {
+  const others = [
+    [{ ...dustPair, liquidity: { usd: -1 } }, "malformed-response"],
+    [{ ...dustPair, volume: { h24: -1 } }, "malformed-response"],
+    [{ ...dustPair, chainId: "ethereum" }, "mismatch"],
+    [{ ...dustPair, pairAddress: "" }, "malformed-response"],
+  ] as const;
+  for (const [other, reason] of others) {
+    for (const pairs of [[curvePair, other], [other, curvePair]]) {
+      assert.deepEqual(measureDexScreenerPairs({ pairs }, "A"), { status: "unavailable", reason });
+    }
+  }
+  // Volume keeps today's rule: a missing one is malformed when measured.
+  assert.deepEqual(measureDexScreenerPairs({ pairs: [curveIdentity] }, "A"), malformed);
+  assert.deepEqual(measureDexScreenerPairs({ pairs: [curveIdentity] }, "A", false), unpublished);
+});
+
+test("an unvalued venue sorts after valued ones and is marked unknown", () => {
+  const deadPool = {
+    synthetic: true, ...identity, dexId: "orca", pairAddress: "dead", priceUsd: "0.0000066",
+    liquidity: { usd: 0 }, volume: { h24: 0 },
+  };
+  const expected = [
+    { venue: "meteora", pairs: 1, liquidityUsd: 0.94, volume24hUsd: 1.39 },
+    { venue: "orca", pairs: 1, liquidityUsd: 0, volume24hUsd: 0 },
+    { venue: "pumpfun", pairs: 1, liquidityUsd: 0, volume24hUsd: 134_616, liquidityUnknownPairs: 1 },
+  ];
+  for (const order of [[curvePair, dustPair, deadPool], [deadPool, curvePair, dustPair], [dustPair, deadPool, curvePair]]) {
+    assert.deepEqual(summariseDexVenues(parseDexScreenerPairs(order, "A").pairs).venues, expected);
+  }
+});
+
+test("a partly valued venue keeps its floor, and unvalued venues rank by volume", () => {
+  const parsed = parseDexScreenerPairs([
+    { ...curveIdentity, dexId: "moonshot", pairAddress: "m1", volume: { h24: 10 } },
+    curvePair,
+    { ...dustPair, dexId: "raydium", pairAddress: "r1", liquidity: { usd: 10 }, volume: { h24: 20 } },
+    { ...curveIdentity, dexId: "raydium", pairAddress: "r2", volume: { h24: 30 } },
+    { ...dustPair, dexId: "orca", pairAddress: "o1", liquidity: { usd: 5 }, volume: { h24: 1 } },
+  ], "A");
+  assert.deepEqual(summariseDexVenues(parsed.pairs).venues, [
+    { venue: "raydium", pairs: 2, liquidityUsd: 10, volume24hUsd: 50, liquidityUnknownPairs: 1 },
+    { venue: "orca", pairs: 1, liquidityUsd: 5, volume24hUsd: 1 },
+    { venue: "pumpfun", pairs: 1, liquidityUsd: 0, volume24hUsd: 134_616, liquidityUnknownPairs: 1 },
+    { venue: "moonshot", pairs: 1, liquidityUsd: 0, volume24hUsd: 10, liquidityUnknownPairs: 1 },
+  ]);
 });

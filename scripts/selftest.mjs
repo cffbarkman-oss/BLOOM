@@ -41,11 +41,21 @@ function checkerArgs(script) {
   return [path, ...(args.length === 0 ? ["--check"] : args)];
 }
 
+/**
+ * The environment of the mutation runs. On a CI push to main, scripts/counts.mjs
+ * (registersDriftNoticeOnly) turns package-derived aggregate drift into a notice, so a planted
+ * README count or package row would pass and the case would prove nothing. The mutations run
+ * without GITHUB_EVENT_NAME and GITHUB_REF, so they always meet the strict gates. The real-tree
+ * runs below keep the CI environment, as check-all's own index and counts gates do.
+ */
+const MUTATION_ENV = Object.fromEntries(Object.entries(process.env)
+  .filter(([name]) => name !== "GITHUB_EVENT_NAME" && name !== "GITHUB_REF"));
+
 /** Runs a checker and returns its exit code. */
-function run(script) {
+function run(script, env = process.env) {
   const args = checkerArgs(script);
   try {
-    execFileSync(process.execPath, args, { cwd: ROOT, stdio: "pipe" });
+    execFileSync(process.execPath, args, { cwd: ROOT, stdio: "pipe", env });
     return 0;
   } catch (error) {
     if (typeof error.status !== "number") throw error;
@@ -79,7 +89,7 @@ function mutation(name, mutate, restore, script, expect) {
   let unchanged;
   try {
     write(mutate.file, changed);
-    exitCode = run(script);
+    exitCode = run(script, MUTATION_ENV);
     unchanged = read(mutate.file) === changed;
   } finally {
     write(mutate.file, original);
@@ -265,7 +275,7 @@ mutation(
     to: (original) => original.replace('contains: "no delivery was attempted"', 'contains: "a string that never appears"'),
   },
   null,
-  "cli-check.mjs",
+  "cli-check.mjs --only=the-dry-run-delivers-nothing",
   "cli check reports a failure",
 );
 
@@ -277,7 +287,7 @@ mutation(
     to: (original) => original.replace('jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"]', 'jsonKeys: ["symbol", "mode", "resolutionx", "capturedAt", "source"]'),
   },
   null,
-  "cli-check.mjs",
+  "cli-check.mjs --only=resolve-json-has-the-documented-keys",
   "json key assertion fails",
 );
 
@@ -778,7 +788,7 @@ mutation("CI pull requests always light", {
 }, null, "verify-index.mjs --check", "a pull request takes the light tier only from the classifier");
 mutation("CI result skipped after a failure", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("if: ${{ always() && (github.event.action", "if: ${{ (github.event.action"),
+  to: (original) => original.replace("if: ${{ always() }}", "if: ${{ success() }}"),
 }, null, "verify-index.mjs --check", "CI result runs after a failed or cancelled job and fails");
 mutation("CI two-tier marker missing", {
   file: ".github/workflows/ci.yml",

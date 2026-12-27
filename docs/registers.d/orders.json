@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/orders",
   "path": "packages/orders",
-  "tests": 24,
+  "tests": 66,
   "readmeRow": "| [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |",
-  "indexRow": "| [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 24 | - | #10 |",
+  "indexRow": "| [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 66 | - | #10 |",
   "section": [
     "### @bark/orders",
     "",
@@ -17,6 +17,7 @@
     "- `@bark/orders` ([src/index.ts](../packages/orders/src/index.ts))",
     "  - From [src/orders.ts](../packages/orders/src/orders.ts): `Decision`, `Evaluation`, `Market`, `Order`, `OrderError`, `OrderSettings`, `OrderStatus`, `Side`, `TrailingState`, `Trigger`, `evaluate`, `evaluateTrailing`, `usablePrice`, `validateOrder`.",
     "  - From [src/keeper.ts](../packages/orders/src/keeper.ts): `KeeperState`, `TickResult`, `emptyState`, `tick`.",
+    "  - From [src/order-summary.ts](../packages/orders/src/order-summary.ts): `OrderBatchResult`, `OrderBatchSettings`, `OrderBatchSummary`, `OrderWaitCause`, `summarizeOrderBatch`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

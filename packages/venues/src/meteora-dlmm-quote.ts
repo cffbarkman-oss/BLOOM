@@ -183,24 +183,42 @@ function requireInteger(value: number, min: number, max: number, what: string): 
   return value;
 }
 
+/**
+ * The squaring ladder of one bin step: entry `bit` is (1 / base)^(2^bit) in Q64.64, base = 1 + binStep/10,000.
+ * It depends only on the bin step, so one ladder serves a whole quote. 19 entries cover every |bin id| below
+ * DLMM_MAX_EXPONENTIAL (2^19). base > 1 always here, so 1/base is squared: the products stay below 2^128.
+ */
+function squaresFor(binStep: number): bigint[] {
+  const base = ONE + (BigInt(binStep) << SCALE_OFFSET) / DLMM_BASIS_POINT_MAX;
+  let squared = U128_MAX / base;
+  const squares = [squared];
+  while (squares.length < 19) {
+    squared = (squared * squared) >> SCALE_OFFSET;
+    squares.push(squared);
+  }
+  return squares;
+}
+
+/**
+ * Price of a range-checked, non-zero bin id from `squaresFor(binStep)`. An id outside the range would lose
+ * its high bits and get a wrong price, so callers check it first.
+ */
+function priceAt(binId: number, binStep: number, squares: readonly bigint[]): bigint {
+  const exp = Math.abs(binId);
+  let result = ONE;
+  for (let bit = 0; bit < squares.length; bit += 1) {
+    if ((exp & (1 << bit)) !== 0) result = (result * (squares[bit] as bigint)) >> SCALE_OFFSET;
+  }
+  if (result === 0n) throw new DlmmQuoteError("bin " + binId + " has no representable price at bin step " + binStep);
+  // `result` is (1 / base)^|id|: already the price below bin 0, its inverse above.
+  return binId < 0 ? result : U128_MAX / result;
+}
+
 /** Bin price, Q64.64 raw Y per raw X, as the program's `get_price_from_id` computes it. */
 export function dlmmBinPrice(binId: number, binStep: number): bigint {
   requireInteger(binId, -(DLMM_MAX_EXPONENTIAL - 1), DLMM_MAX_EXPONENTIAL - 1, "binId");
   requireInteger(binStep, 1, 0xffff, "binStep");
-  if (binId === 0) return ONE;
-  const base = ONE + (BigInt(binStep) << SCALE_OFFSET) / DLMM_BASIS_POINT_MAX;
-  let invert = binId < 0;
-  const exp = Math.abs(binId);
-  // base > 1 always here, so square 1/base instead: the products stay below 2^128.
-  let squared = U128_MAX / base;
-  invert = !invert;
-  let result = ONE;
-  for (let bit = 0; bit < 19; bit += 1) {
-    if ((exp & (1 << bit)) !== 0) result = (result * squared) >> SCALE_OFFSET;
-    if (bit < 18) squared = (squared * squared) >> SCALE_OFFSET;
-  }
-  if (result === 0n) throw new DlmmQuoteError("bin " + binId + " has no representable price at bin step " + binStep);
-  return invert ? U128_MAX / result : result;
+  return binId === 0 ? ONE : priceAt(binId, binStep, squaresFor(binStep));
 }
 
 /** Base, variable and capped total fee rate (parts per 1e9) at a volatility accumulator. */
@@ -284,6 +302,7 @@ export function quoteDlmmExactIn(request: DlmmQuoteRequest): DlmmQuote {
   let amountOut = 0n;
   let feeTotal = 0n;
   const fills: DlmmBinFill[] = [];
+  let squares: readonly bigint[] | undefined;
 
   while (remaining > 0n) {
     const bin = bins[activeId];
@@ -294,7 +313,10 @@ export function quoteDlmmExactIn(request: DlmmQuoteRequest): DlmmQuote {
     const volatilityAccumulator = Number(accumulator < maxVolatility ? accumulator : maxVolatility);
     const maxOut = xToY ? bin.amountY : bin.amountX;
     if (maxOut > 0n) {
-      const price = dlmmBinPrice(activeId, pair.binStep);
+      // dlmmBinPrice, with the ladder kept for the rest of this quote. The id range is checked for every bin.
+      requireInteger(activeId, -(DLMM_MAX_EXPONENTIAL - 1), DLMM_MAX_EXPONENTIAL - 1, "binId");
+      squares ??= squaresFor(pair.binStep);
+      const price = activeId === 0 ? ONE : priceAt(activeId, pair.binStep, squares);
       const feeRates = dlmmFeeRates(fees, pair.binStep, volatilityAccumulator);
       const maxInBeforeFee = checkU64(xToY ? ceilDiv(maxOut << SCALE_OFFSET, price) : ceilDiv(maxOut * price, ONE), "bin " + activeId + " max input");
       const maxFee = feeOnTop(maxInBeforeFee, feeRates.total);
