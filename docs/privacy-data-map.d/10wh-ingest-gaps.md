@@ -8,4 +8,4 @@ and a reason, never a signature or an address. `read-plan.ts` holds times and pe
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `3a5f31309ff1c580-42d9264fe6eec894-a176ce1f7778149b-d4fa2cba14a4d38f` |
+| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `794a88e60a284356-9be2948decb64efd-1182bb16c830ba74-5b952e4ebc9ec3b6` |
