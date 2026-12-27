@@ -279,8 +279,10 @@ test("valid boundary inputs still deliver the exact message to each matching ada
     message: "SOL/USDC 0.0 bps across venues: " + TEXT,
     at: 0,
   });
-  assert.equal(spreadDelivery(fired({ spreadBps: 108.75 }), context({ locale: "sv" }))?.message,
+  const swedish = fired({ spreadBps: 108.75 });
+  assert.equal(spreadDelivery(swedish, context({ locale: "sv" }))?.message,
     "SOL/USDC 108,8 bps mellan handelsplatser: " + TEXT);
+  assert.equal(swedish.spreadBps, 108.75);
   assert.equal(spreadDelivery(fired(), context({ locale: undefined }))?.message, "SOL/USDC 108.7 bps across venues: " + TEXT);
   const everyChannel: Channel[] = ["app", "telegram", "discord", "webhook"];
   assert.deepEqual(spreadDelivery(fired(), context({ channels: everyChannel }))?.channels, everyChannel);

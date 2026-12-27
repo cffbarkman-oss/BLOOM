@@ -108,8 +108,7 @@ const runnerLabel = "ubuntu-latest";
  * job skips at the job level. */
 const trunkBranch = "main";
 const readyLabel = "full-ci";
-const labelOnlyRun = "github.event.action == 'labeled' && github.event.label.name != '" + readyLabel + "'";
-const jobRuns = "${{ github.event.action != 'labeled' || github.event.label.name == '" + readyLabel + "' }}";
+// Zero-Waste (22 Dec 2026): labeled removed from pull_request.types.
 
 /** ci-03 (9 Dec 2026): a newer commit on a PR cancels that PR's older automatic
  * run; a push to main (or, since ci-05, a manual dispatch) is never cancelled
@@ -119,7 +118,7 @@ const jobRuns = "${{ github.event.action != 'labeled' || github.event.label.name
  * `cancel-in-progress: true`, or a missing block fails the gate.
  */
 const supersededRunConcurrency = () => ({
-  group: "${{ (" + labelOnlyRun + ") && format('ci-label-{0}', github.run_id) || format('ci-{0}', github.event.pull_request.number || github.ref) }}",
+  group: "${{ format('ci-{0}', github.event.pull_request.number || github.ref) }}",
   "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
 });
 
@@ -162,7 +161,7 @@ export const classifyCommand = "node scripts/ci-tier.mjs --base ${{ github.event
 export const resultJobs = Object.freeze(["changes", "light", "build", "unit", "system", "gates"]);
 export const resultCommand = "node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} " +
   resultJobs.map(job => job + "=${{ needs." + job + ".result }}").join(" ");
-const resultRuns = "${{ always() && (github.event.action != 'labeled' || github.event.label.name == '" + readyLabel + "') }}";
+const resultRuns = "${{ always() }}";
 /** A manual dispatch or the schedule has neither a PR base nor a push `before`.
  * An empty value would fail the commit-scope gate, so those runs compare with
  * main, as a local run does. */
@@ -200,10 +199,15 @@ function upload(name, path, when) {
 
 /** ci-04 (owner decision on #69, 9 Dec 2026): every gate runs after a red one,
  * so the `gates` job gets 60 minutes; the other automatic jobs keep 30. */
-function automaticJob(when, steps, timeout = 30) {
+const jobRunsTier = cond => "${{ " + cond + " }}";
+const jobRunsLight = jobRunsTier(onLight);
+const jobRunsHeavyOrFull = jobRunsTier(tier + " == 'heavy' || " + onFull);
+const jobRunsFull = jobRunsTier(onFull);
+
+function automaticJob(when, steps, timeout = 30, jobIf = jobRunsHeavyOrFull) {
   return {
     needs: "changes",
-    if: jobRuns,
+    if: jobIf,
     "runs-on": runnerLabel,
     "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
@@ -221,7 +225,7 @@ function expectedAutomatic() {
     name: "CI",
     on: {
       push: { branches: [trunkBranch] },
-      pull_request: { types: ["opened", "synchronize", "reopened", "labeled"] },
+      pull_request: { types: ["opened", "synchronize", "reopened"] },
       workflow_dispatch: null,
       schedule: [{ cron: NIGHTLY_CRON }],
     },
@@ -231,7 +235,6 @@ function expectedAutomatic() {
     jobs: {
       changes: {
         name: "changes",
-        if: jobRuns,
         "runs-on": runnerLabel,
         "timeout-minutes": 10,
         outputs: { tier: tierOutput },
@@ -245,7 +248,7 @@ function expectedAutomatic() {
       light: {
         ...namedByMatrix("light"),
         needs: "changes",
-        if: jobRuns,
+        if: jobRunsLight,
         "runs-on": runnerLabel,
         "timeout-minutes": 30,
         steps: [
@@ -255,8 +258,8 @@ function expectedAutomatic() {
         ],
       },
       build: automaticJob(onHeavyOrFull, [run("npm run typecheck", undefined, onHeavyOrFull)]),
-      unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)]),
-      system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)]),
+      unit: automaticJob(onNightly, [run("npm test", undefined, onNightly)], 30, jobRunsFull),
+      system: automaticJob(onFull, [run("npm run test:system", undefined, onNightly), run("node scripts/e2e.mjs", undefined, onFull)], 30, jobRunsFull),
       gates: automaticJob(onHeavyOrFull, [
         run("npm run check", gateEnv(), onHeavyOrFull),
         upload("perf-budgets-node-${{ matrix.node }}", "dist/perf-budgets-report.synthetic.json", onHeavyOrFull),
