@@ -6,28 +6,6 @@ import { SolanaRpc } from "@bark/solana";
 import { JupiterSwapV2Venue } from "@bark/venues";
 import { renderOrder } from "./providers.js";
 import { fail, type Args } from "./commands/shared.js";
-import { commandResolve } from "./commands/resolve.js";
-import { commandPage } from "./commands/page.js";
-import { commandSentiment } from "./commands/sentiment.js";
-import { commandPnlcard } from "./commands/pnlcard.js";
-import { commandLeaderboard } from "./commands/leaderboard.js";
-import { commandLiqalert } from "./commands/liqalert.js";
-import { commandBelieve } from "./commands/believe.js";
-import { commandAlerts } from "./commands/alerts.js";
-import { commandLabel } from "./commands/label.js";
-import { commandLag } from "./commands/lag.js";
-import { commandBasis } from "./commands/basis.js";
-import { commandCapture } from "./commands/capture.js";
-import { commandCurve } from "./commands/curve.js";
-import { commandPrices } from "./commands/prices.js";
-import { commandLaunchlab } from "./commands/launchlab.js";
-import { commandMoonshot } from "./commands/moonshot.js";
-import { commandOrigin } from "./commands/origin.js";
-import { commandDemo } from "./commands/demo.js";
-import { commandHolders } from "./commands/holders.js";
-import { commandRisk } from "./commands/risk.js";
-import { commandPool } from "./commands/pool.js";
-import { commandWatch } from "./commands/watch.js";
 
 // TODO(frontier: F16) AUD-033: the protected quote adapter below still uses
 // its legacy exact-string formatting. The read-only command modules use
@@ -69,66 +47,68 @@ async function runQuote(
 }
 
 async function main(): Promise<void> {
-  const args: Args | null = legacyArgs(process.argv.slice(2));
+  // One snapshot per invocation: handlers read it, so overlapping invocations cannot see each other's arguments.
+  const argv: readonly string[] = Object.freeze([...process.argv]);
+  const args: Args | null = legacyArgs(argv.slice(2));
   if (args === null) return;
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "resolve") {
-    await commandResolve(args);
+    const mod = await import("./commands/resolve.js"); await mod.commandResolve(args, argv);
     return;
   }
 
   if (args.command === "page") {
-    await commandPage(args);
+    const mod = await import("./commands/page.js"); await mod.commandPage(args, argv);
     return;
   }
 
   if (args.command === "sentiment") {
-    await commandSentiment(args);
+    const mod = await import("./commands/sentiment.js"); await mod.commandSentiment(args, argv);
     return;
   }
 
   if (args.command === "pnlcard") {
-    await commandPnlcard(args);
+    const mod = await import("./commands/pnlcard.js"); await mod.commandPnlcard(args, argv);
     return;
   }
 
   if (args.command === "leaderboard") {
-    await commandLeaderboard(args);
+    const mod = await import("./commands/leaderboard.js"); await mod.commandLeaderboard(args, argv);
     return;
   }
 
   if (args.command === "liqalert") {
-    await commandLiqalert(args);
+    const mod = await import("./commands/liqalert.js"); await mod.commandLiqalert(args, argv);
     return;
   }
 
   if (args.command === "believe") {
-    await commandBelieve(args);
+    const mod = await import("./commands/believe.js"); await mod.commandBelieve(args, argv);
     return;
   }
 
   if (args.command === "alerts") {
     // `alerts from` reads holders from any --rpc endpoint it is given: the same opt-in applies to each one.
     if (args.target === "from") {
-      process.argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(process.argv[index + 1] ?? ""); });
+      argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(argv[index + 1] ?? ""); });
     }
-    await commandAlerts(args);
+    const mod = await import("./commands/alerts.js"); await mod.commandAlerts(args, argv);
     return;
   }
 
   if (args.command === "label") {
-    await commandLabel(args);
+    const mod = await import("./commands/label.js"); await mod.commandLabel(args, argv);
     return;
   }
 
   if (args.command === "lag") {
-    await commandLag(args);
+    const mod = await import("./commands/lag.js"); await mod.commandLag(args, argv);
     return;
   }
 
   if (args.command === "basis") {
-    await commandBasis(args);
+    const mod = await import("./commands/basis.js"); await mod.commandBasis(args, argv);
     return;
   }
 
@@ -141,35 +121,35 @@ async function main(): Promise<void> {
 
   try {
     if (args.command === "capture") {
-      await commandCapture(args, rpc);
+      const mod = await import("./commands/capture.js"); await mod.commandCapture(args, rpc);
       return;
     }
     if (args.command === "curve") {
-      await commandCurve(args, rpc);
+      const mod = await import("./commands/curve.js"); await mod.commandCurve(args, rpc, argv);
       return;
     }
     if (args.command === "prices") {
-      await commandPrices(args, rpc);
+      const mod = await import("./commands/prices.js"); await mod.commandPrices(args, rpc, argv);
       return;
     }
     if (args.command === "launchlab") {
-      await commandLaunchlab(args, rpc);
+      const mod = await import("./commands/launchlab.js"); await mod.commandLaunchlab(args, rpc, argv);
       return;
     }
     if (args.command === "moonshot") {
-      await commandMoonshot(args, rpc);
+      const mod = await import("./commands/moonshot.js"); await mod.commandMoonshot(args, rpc, argv);
       return;
     }
     if (args.command === "origin") {
-      await commandOrigin(args, rpc);
+      const mod = await import("./commands/origin.js"); await mod.commandOrigin(args, rpc, argv);
       return;
     }
     if (args.command === "demo") {
-      await commandDemo(args);
+      const mod = await import("./commands/demo.js"); await mod.commandDemo(args, argv);
       return;
     }
     if (args.command === "holders") {
-      await commandHolders(args, rpc);
+      const mod = await import("./commands/holders.js"); await mod.commandHolders(args, rpc, argv);
       return;
     }
     if (args.command === "quote") {
@@ -183,15 +163,15 @@ async function main(): Promise<void> {
       return;
     }
     if (args.command === "risk") {
-      await commandRisk(args);
+      const mod = await import("./commands/risk.js"); await mod.commandRisk(args);
       return;
     }
     if (args.command === "pool") {
-      await commandPool(args, rpc);
+      const mod = await import("./commands/pool.js"); await mod.commandPool(args, rpc);
       return;
     }
     if (args.command === "watch") {
-      await commandWatch(args, rpcUrl);
+      const mod = await import("./commands/watch.js"); await mod.commandWatch(args, rpcUrl);
       return;
     }
     fail("unknown command: " + args.command + String.fromCharCode(10) + USAGE, 2);

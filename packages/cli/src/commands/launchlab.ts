@@ -85,13 +85,13 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
   process.stdout.write("signal     " + (signal.fire ? signal.text : "none: " + signal.reason) + String.fromCharCode(10));
 }
 
-async function commandLaunchlab(args: Args, rpc: SolanaRpc): Promise<void> {
-      const fixtureAt = process.argv.indexOf("--fixture");
-      const watchAt = process.argv.indexOf("--watch");
-      const iterationsAt = process.argv.indexOf("--iterations");
-      const watchSeconds = watchAt >= 0 ? Number(process.argv[watchAt + 1] ?? "0") : 0;
-      const iterations = iterationsAt >= 0 ? Number(process.argv[iterationsAt + 1] ?? "0") : 0;
-      await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "", watchSeconds, iterations);
+async function commandLaunchlab(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
+      const fixtureAt = argv.indexOf("--fixture");
+      const watchAt = argv.indexOf("--watch");
+      const iterationsAt = argv.indexOf("--iterations");
+      const watchSeconds = watchAt >= 0 ? Number(argv[watchAt + 1] ?? "0") : 0;
+      const iterations = iterationsAt >= 0 ? Number(argv[iterationsAt + 1] ?? "0") : 0;
+      await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (argv[fixtureAt + 1] ?? "") : "", watchSeconds, iterations);
       return;
     }
 

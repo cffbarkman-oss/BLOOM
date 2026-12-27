@@ -3,17 +3,17 @@ import { measureDexScreenerPairs } from "@bark/venues";
 import { readFileSync } from "node:fs";
 import { type Args, fail, serializeJson } from "./shared.js";
 
-async function commandLiqalert(args: Args): Promise<void> {
-    const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
+async function commandLiqalert(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const valueOf = (flag: string): string => { const index = argv.indexOf(flag); return index >= 0 ? (argv[index + 1] ?? "") : ""; };
     const mint = args.target;
     if (mint.length < 32) fail("liqalert: needs a mint", 2);
-    const recoverBaseline = process.argv.includes("--recover-baseline");
+    const recoverBaseline = argv.includes("--recover-baseline");
     if (recoverBaseline) {
       // Recovery must be intentional; the legacy flag scanner cannot distinguish
       // a flag-shaped argument from a missing value on a preceding option.
-      for (const [index, flag] of process.argv.entries()) {
+      for (const [index, flag] of argv.entries()) {
         if (!["--state", "--fixture", "--min-drop-bps"].includes(flag)) continue;
-        const value = process.argv[index + 1];
+        const value = argv[index + 1];
         if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
           fail("liqalert: " + flag + " needs a value before recovering a baseline", 2);
         }
