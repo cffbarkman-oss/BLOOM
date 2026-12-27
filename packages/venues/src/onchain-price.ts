@@ -1,8 +1,6 @@
-import {
-  decodeTokenAccount, readProgramAccountData, SPL_TOKEN_PROGRAM, TOKEN_ACCOUNT_MIN_LENGTH,
-  type RpcAccountInfo, type SolanaRpc,
-} from "@bark/solana";
+import { readProgramAccountData, type SolanaRpc } from "@bark/solana";
 import { decodeRaydiumAmmV4, RAYDIUM_AMM_V4_PROGRAM_ID, AMM_V4_ACCOUNT_SIZE } from "./raydium-amm.js";
+import { ammVaultAmount } from "./raydium-amm-vault.js";
 import { decodeOrcaWhirlpool, ORCA_WHIRLPOOL_PROGRAM_ID, WHIRLPOOL_ACCOUNT_SIZE, WHIRLPOOL_DISCRIMINATOR } from "./orca-whirlpool.js";
 
 /**
@@ -46,18 +44,6 @@ export function priceFromReserves(baseReserve: bigint, quoteReserve: bigint, bas
   const price = quoteUi / baseUi;
   if (!Number.isFinite(price) || price <= 0) throw new Error("reserve ratio produced no price");
   return price;
-}
-
-/** The amount in one pool vault. It must be a plain SPL Token account holding the pool's own mint. */
-function ammVaultAmount(account: RpcAccountInfo | null | undefined, side: "coin" | "pc", vault: string, mint: string): bigint {
-  const name = "Raydium AMM v4 " + side + " vault " + vault;
-  if (account === null || account === undefined) throw new Error(name + ": no account");
-  const token = decodeTokenAccount(vault, readProgramAccountData(account, {
-    program: SPL_TOKEN_PROGRAM.toBase58(), name, size: TOKEN_ACCOUNT_MIN_LENGTH,
-  }));
-  const held = token.mint.toBase58();
-  if (held !== mint) throw new Error(name + ": holds mint " + held + ", but the pool names " + mint);
-  return token.amount;
 }
 
 /**
