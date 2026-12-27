@@ -75,13 +75,17 @@ test("runMain snapshots argv before lazy demo import so overlapping invocations 
   const prevWrite = process.stdout.write;
   process.stdout.write = (() => true) as typeof process.stdout.write;
   try {
+    const callerAfter = ["node", "cli", "caller-sentinel"];
     process.argv = ["node", "cli", "demo", "11111111111111111111111111111111", "--out", firstOut];
     const first = runMain();
-    // Immediately overwrite process.argv while first is awaiting the lazy import.
+    // Immediately overwrite process.argv and start a second overlapping invocation.
     process.argv = ["node", "cli", "demo", "11111111111111111111111111111111", "--out", secondOut];
-    await first;
+    const second = runMain();
+    process.argv = callerAfter;
+    await Promise.all([first, second]);
     assert.equal(existsSync(firstOut), true, "first demo output should be written");
-    assert.equal(existsSync(secondOut), false, "second path must not be overwritten by first invocation");
+    assert.equal(existsSync(secondOut), true, "second demo output should be written");
+    assert.strictEqual(process.argv, callerAfter, "caller process.argv must be restored after overlapping invocations");
   } finally {
     process.argv = prevArgv;
     process.stdout.write = prevWrite;

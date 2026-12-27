@@ -46,14 +46,21 @@ async function runQuote(
   process.stdout.write(renderOrder(order, null) + String.fromCharCode(10));
 }
 
-async function runWithArgv<T>(argv: readonly string[], fn: () => Promise<T>): Promise<T> {
-  const previous = process.argv;
-  process.argv = [...argv];
-  try {
-    return await fn();
-  } finally {
-    process.argv = previous;
-  }
+let argvChain: Promise<unknown> = Promise.resolve();
+
+function runWithArgv<T>(argv: readonly string[], fn: () => Promise<T>): Promise<T> {
+  const run = async (): Promise<T> => {
+    const previous = process.argv;
+    process.argv = [...argv];
+    try {
+      return await fn();
+    } finally {
+      process.argv = previous;
+    }
+  };
+  const next = argvChain.then(run, run);
+  argvChain = next.then(() => undefined, () => undefined);
+  return next;
 }
 
 async function main(): Promise<void> {
