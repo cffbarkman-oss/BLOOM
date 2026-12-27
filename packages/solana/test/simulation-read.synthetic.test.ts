@@ -428,10 +428,13 @@ test("a truncated trace cannot hide an outside program it names", () => {
   const inside = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 8), "Log truncated"] }),
     { programs: plan });
   assert.deepEqual(inside, cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED), boundary(TOKEN)]));
-  // A cut before that CPI names no outside program.
-  const before = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"] }),
+  // A cut before that CPI still catches Token via innerInstructions; with innerInstructions absent, only truncation stops.
+  const beforeWithInner = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"] }),
     { programs: plan });
-  assert.deepEqual(before.reasons, [evidence(LOGS_TRUNCATED)]);
+  assert.deepEqual(beforeWithInner.reasons, [evidence(LOGS_TRUNCATED), boundary(TOKEN)]);
+  const beforeNoInner = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"], innerInstructions: null }),
+    { programs: plan });
+  assert.deepEqual(beforeNoInner.reasons, [evidence(LOGS_TRUNCATED)]);
   // A badly nested trace is checked the same way.
   const nested = read(changed(succeededReply(), { logs: SUCCEEDED_LOGS.filter((_, at) => at !== 0) }),
     { programs: plan });
@@ -472,7 +475,7 @@ test("every silent cut of the recorded logs stops, never succeeds", () => {
   const hidden = succeededReply();
   hidden.value.logs = SUCCEEDED_LOGS.slice(0, 4);
   assert.deepEqual(read(without(hidden, "err"), { programs: PLAN.filter((program) => program !== TOKEN) }), {
-    ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", accounts: null,
+    ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE), boundary(TOKEN)]), outcome: "unknown", accounts: null,
   });
 });
 
