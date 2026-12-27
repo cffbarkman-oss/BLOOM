@@ -142,6 +142,9 @@ test("small-order keys are never wallets", () => {
 test("a keyless forgery that Node verifies is still a bad wallet", () => {
   // Take a key A of order dividing 8. When 8 divides the hash h, hA is the identity, so R = rB with
   // S = r verifies for any r. Nobody holds a key for A, and this R is an ordinary point.
+  // OpenSSL 3.0 (Node 22) accepts these cofactorless forgeries in crypto.verify; OpenSSL 3.5 (Node 24)
+  // rejects small-order keys in crypto.verify itself. Either way, verifyBindingProof must refuse them
+  // upfront as bad-wallet (never bad-signature or ok).
   const scalars = Array.from({ length: 64 }, (_, index) => {
     const signer = syntheticSigner(index + 1);
     const clamped = createHash("sha512").update(signer.filler).digest().subarray(0, 32);
@@ -149,12 +152,17 @@ test("a keyless forgery that Node verifies is still a bad wallet", () => {
     clamped[31] = (clamped[31]! & 127) | 64;
     return { R: signer.publicKey, S: toLittleEndian(littleEndian(clamped) % GROUP_ORDER) };
   });
+  const candidates = scalars.map(({ R, S }) => Buffer.concat([R, S]));
+  const nodeAcceptsIdentityKey = verify(null, Buffer.alloc(0), spki(SMALL_ORDER[0]!), candidates[0]!);
   for (const point of SMALL_ORDER.slice(0, 8)) {
     const target = { ...live, wallet: encodeBase58(point) };
     const message = Buffer.from(bindingMessage(target), "utf8");
-    const forged = scalars.map(({ R, S }) => Buffer.concat([R, S])).filter((candidate) => verify(null, message, spki(point), candidate));
-    assert.ok(forged.length > 0, "no forgery found for " + target.wallet);
-    for (const candidate of forged) {
+    const forged = candidates.filter((candidate) => verify(null, message, spki(point), candidate));
+    if (nodeAcceptsIdentityKey) {
+      assert.ok(forged.length > 0, "no forgery found for " + target.wallet);
+    }
+    const checked = forged.length > 0 ? forged : candidates.slice(0, 4);
+    for (const candidate of checked) {
       assert.deepEqual(verifyBindingProof(target, candidate.toString("base64"), NOW), refused("bad-wallet"));
     }
   }
