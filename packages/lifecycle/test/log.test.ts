@@ -68,6 +68,18 @@ test("file log preserves append order, bigint amounts and independent observatio
   assert.equal(step.unusedReserves.status === "observed" && step.unusedReserves.value[0].units, SYNTHETIC_AMOUNT.units);
 });
 
+test("file log rejects a conflicting idempotency key across restart, without appending", t => {
+  const dir = mkdtempSync(join(tmpdir(), "lifecycle-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "events.synthetic.jsonl");
+  const file = new FileEventLog(path, clock);
+  file.append(syntheticEvent());
+  const bytes = readFileSync(path, "utf8");
+  const reopened = new FileEventLog(path, clock);
+  assert.throws(() => reopened.append(syntheticEvent("failure-recorded")), LifecycleLogError);
+  assert.equal(readFileSync(path, "utf8"), bytes);
+});
+
 test("file log refuses torn, malformed, wrong-id and duplicate log lines, not silently skipping them", t => {
   const dir = mkdtempSync(join(tmpdir(), "lifecycle-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
