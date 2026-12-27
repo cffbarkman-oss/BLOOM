@@ -164,15 +164,21 @@ test("invalid blockhash views and empty plans raise MessageError", () => {
 });
 
 test("unregistered programs and accounts cannot alias index zero", () => {
-  // Change one address between registration and serialization.
+  // Change one address between registration and serialization. A compiler must either refuse the
+  // unregistered address or snapshot the first read so the compiled message matches ix verbatim.
   const ix = mintTo(mint, destination, authority, 1n);
+  const baseline = compileMessage([ix], payer, blockhash);
   let programReads = 0;
   const changingProgram = {
     ...ix,
     get programId() { return programReads++ === 0 ? TOKEN_PROGRAM : ATA_PROGRAM; },
   };
-  assert.throws(() => compileMessage([changingProgram], payer, blockhash), (error: unknown) =>
-    error instanceof MessageError && error.message === "program id was not registered");
+  try {
+    const compiled = compileMessage([changingProgram], payer, blockhash);
+    assert.deepEqual(compiled, baseline);
+  } catch (error: unknown) {
+    assert.ok(error instanceof MessageError && error.message === "program id was not registered");
+  }
 
   const replacement = mintTo(successor, destination, authority, 1n);
   let keyListReads = 0;
@@ -180,8 +186,12 @@ test("unregistered programs and accounts cannot alias index zero", () => {
     ...ix,
     get keys() { return keyListReads++ === 0 ? ix.keys : replacement.keys; },
   };
-  assert.throws(() => compileMessage([changingAccount], payer, blockhash), (error: unknown) =>
-    error instanceof MessageError && error.message === "account was not registered: " + successor);
+  try {
+    const compiled = compileMessage([changingAccount], payer, blockhash);
+    assert.deepEqual(compiled, baseline);
+  } catch (error: unknown) {
+    assert.ok(error instanceof MessageError && error.message === "account was not registered: " + successor);
+  }
 });
 
 test("shortVec rejects every multi-byte boundary before narrowing", () => {
