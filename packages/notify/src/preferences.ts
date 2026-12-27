@@ -6,30 +6,53 @@ export const MAX_NOTIFICATION_TIME = 253402041599;
 const MINUTE = 60;
 const DAY = 86400;
 
+/** Integer Unix seconds in [0, MAX_NOTIFICATION_TIME]. Negative zero is
+ * refused: it is not Object.is-equal to 0. */
 export function isNotificationTime(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_NOTIFICATION_TIME;
+  return boundedInteger(value, 0, MAX_NOTIFICATION_TIME);
 }
 
-function record(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value) &&
-    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
-}
-function onlyKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  return Object.keys(value).every(key => keys.includes(key));
+/** Take one snapshot of a caller-owned plain object. Only enumerable,
+ * string-keyed data properties from the allowed list qualify. Symbol keys,
+ * hidden (non-enumerable) keys, getters and setters are refused, as is any
+ * object whose inspection throws (for example a revoked Proxy). Every later
+ * check and the stored copy read the snapshot, never the caller's object, so
+ * a getter or Proxy cannot pass validation with one value and be stored with
+ * another. */
+function record(value: unknown, allowed: readonly string[]): Readonly<Record<string, unknown>> | undefined {
+  try {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
+    const prototype = Object.getPrototypeOf(value);
+    if ((prototype !== Object.prototype && prototype !== null) || Object.getOwnPropertySymbols(value).length > 0 ||
+      Object.getOwnPropertyNames(value).length !== Object.keys(value).length) return undefined;
+    // A Proxy may answer each trap differently, so re-check every key from
+    // one descriptor read and keep only the values that read returned.
+    const descriptors: Record<PropertyKey, PropertyDescriptor> = Object.getOwnPropertyDescriptors(value);
+    const fields: Record<string, unknown> = Object.create(null);
+    for (const key of Reflect.ownKeys(descriptors)) {
+      const descriptor = descriptors[key];
+      if (typeof key !== "string" || !allowed.includes(key) || descriptor.enumerable !== true ||
+        !("value" in descriptor)) return undefined;
+      fields[key] = descriptor.value;
+    }
+    return fields;
+  } catch {
+    return undefined;
+  }
 }
 function boundedInteger(value: unknown, min: number, max: number): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
+  return typeof value === "number" && Number.isSafeInteger(value) && !Object.is(value, -0) && value >= min && value <= max;
 }
 
 /** No implicit duration or live-data enablement. */
 export function parseNotificationConfig(value: unknown): NotificationConfig {
-  if (!record(value) || !onlyKeys(value, ["synthetic", "retentionSeconds", "dedupeWindowSeconds", "maxEntries"]) ||
-    value.synthetic !== true || !boundedInteger(value.retentionSeconds, 1, MAX_NOTIFICATION_TIME) ||
-    !boundedInteger(value.dedupeWindowSeconds, 0, value.retentionSeconds) || !boundedInteger(value.maxEntries, 1, 100000)) {
+  const fields = record(value, ["synthetic", "retentionSeconds", "dedupeWindowSeconds", "maxEntries"]);
+  if (!fields || fields.synthetic !== true || !boundedInteger(fields.retentionSeconds, 1, MAX_NOTIFICATION_TIME) ||
+    !boundedInteger(fields.dedupeWindowSeconds, 0, fields.retentionSeconds) || !boundedInteger(fields.maxEntries, 1, 100000)) {
     throw new Error("Invalid synthetic notification configuration");
   }
-  return Object.freeze({ synthetic: true, retentionSeconds: value.retentionSeconds,
-    dedupeWindowSeconds: value.dedupeWindowSeconds, maxEntries: value.maxEntries });
+  return Object.freeze({ synthetic: true, retentionSeconds: fields.retentionSeconds,
+    dedupeWindowSeconds: fields.dedupeWindowSeconds, maxEntries: fields.maxEntries });
 }
 
 function civilMinute(value: unknown): number {
@@ -38,43 +61,70 @@ function civilMinute(value: unknown): number {
   }
   return Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 }
+/** More than the canonical zones Intl lists (418 on Node 22), so real use seldom
+ * evicts. Intl ignores case in zone names, so one zone has many accepted
+ * spellings and only a cap bounds what callers can make the process keep. */
+const MAX_CIVIL_FORMATTERS = 512;
+/** Building a formatter costs far more than using one, and one schedule check
+ * needs it two or more times. Keyed by the caller's exact spelling, least
+ * recently used first. Holds zone names that Intl accepted, never a refused
+ * name and never who asked. A formatter is immutable and stays in this module. */
+const civilFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/** An IANA zone name only: no offset strings ("+01:00"), no padding and no
+ * relative path segments. ICU's unknown-zone sentinel and the tzdata
+ * "Factory" zone are refused even where Intl accepts them, because they
+ * would turn an unknown zone into UTC-like civil time. */
 function civilFormatter(zone: unknown): Intl.DateTimeFormat {
-  if (typeof zone !== "string" || zone.length > 128 || !/^[A-Za-z][A-Za-z0-9_+\/-]*$/.test(zone)) {
+  if (typeof zone !== "string" || zone.length > 128 || !/^[A-Za-z][A-Za-z0-9_+\/-]*$/.test(zone) ||
+    /^(?:etc\/unknown|factory)$/i.test(zone)) {
     throw new Error("Invalid notification time zone");
   }
-  try {
-    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, calendar: "gregory", numberingSystem: "latn",
-      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  } catch {
-    throw new Error("Invalid notification time zone");
+  let formatter = civilFormatters.get(zone);
+  if (formatter !== undefined) {
+    civilFormatters.delete(zone);
+  } else {
+    try {
+      formatter = new Intl.DateTimeFormat("en-GB", { timeZone: zone, calendar: "gregory", numberingSystem: "latn",
+        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    } catch {
+      throw new Error("Invalid notification time zone");
+    }
+    if (civilFormatters.size >= MAX_CIVIL_FORMATTERS) {
+      civilFormatters.delete(civilFormatters.keys().next().value as string);
+    }
   }
+  civilFormatters.set(zone, formatter);
+  return formatter;
 }
 
-/** Validate and detach caller-owned configuration before storing it. */
+/** Validate and detach caller-owned configuration before storing it.
+ * Category, channel and digest must equal a closed value exactly (no padding,
+ * case change or boxed string). Every field is read once, from the snapshot. */
 export function parsePreference(value: unknown): Preference {
-  if (!record(value) || !onlyKeys(value, ["category", "channel", "enabled", "quietHours", "digest", "digestAt", "digestTimeZone"]) ||
-    !NOTIFICATION_CATEGORIES.some(category => category === value.category) ||
-    !NOTIFICATION_CHANNELS.some(channel => channel === value.channel) || typeof value.enabled !== "boolean" ||
-    (value.digest !== undefined && value.digest !== "immediate" && value.digest !== "daily")) {
+  const fields = record(value, ["category", "channel", "enabled", "quietHours", "digest", "digestAt", "digestTimeZone"]);
+  const category = NOTIFICATION_CATEGORIES.find(name => name === fields?.category);
+  const channel = NOTIFICATION_CHANNELS.find(name => name === fields?.channel);
+  if (!fields || category === undefined || channel === undefined || typeof fields.enabled !== "boolean" ||
+    (fields.digest !== undefined && fields.digest !== "immediate" && fields.digest !== "daily")) {
     throw new Error("Invalid notification preference");
   }
   let quietHours: Preference["quietHours"];
-  if (value.quietHours !== undefined) {
-    const hours = value.quietHours;
-    if (!record(hours) || !onlyKeys(hours, ["timeZone", "start", "end"]) ||
-      civilMinute(hours.start) === civilMinute(hours.end)) throw new Error("Invalid notification quiet hours");
+  if (fields.quietHours !== undefined) {
+    const hours = record(fields.quietHours, ["timeZone", "start", "end"]);
+    if (!hours || civilMinute(hours.start) === civilMinute(hours.end)) throw new Error("Invalid notification quiet hours");
     civilFormatter(hours.timeZone);
     quietHours = Object.freeze({ timeZone: hours.timeZone as string, start: hours.start as string, end: hours.end as string });
   }
-  if (value.digest === "daily") {
-    civilFormatter(value.digestTimeZone);
-    civilMinute(value.digestAt);
-  } else if (value.digestAt !== undefined || value.digestTimeZone !== undefined) {
+  if (fields.digest === "daily") {
+    civilFormatter(fields.digestTimeZone);
+    civilMinute(fields.digestAt);
+  } else if (fields.digestAt !== undefined || fields.digestTimeZone !== undefined) {
     throw new Error("Unexpected notification digest time");
   }
-  return Object.freeze({ category: value.category as Preference["category"], channel: value.channel as Preference["channel"],
-    enabled: value.enabled, digest: value.digest ?? "immediate", ...(quietHours ? { quietHours } : {}),
-    ...(value.digest === "daily" ? { digestAt: value.digestAt as string, digestTimeZone: value.digestTimeZone as string } : {}) });
+  return Object.freeze({ category, channel, enabled: fields.enabled, digest: fields.digest ?? "immediate",
+    ...(quietHours ? { quietHours } : {}),
+    ...(fields.digest === "daily" ? { digestAt: fields.digestAt as string, digestTimeZone: fields.digestTimeZone as string } : {}) });
 }
 
 interface CivilTime { readonly day: number; readonly minute: number }

@@ -44,7 +44,7 @@ const ORDER: Phase[] = ["requested", "quoted", "signed", "submitted", "confirmed
  * Moments must be in order and must not go backwards; an out-of-order trace is a bug in the
  * instrumentation, and averaging over it would hide that bug behind a plausible number.
  */
-export function measureOrder(moments: Moment[]): OrderTiming {
+export function measureOrder(moments: readonly Moment[]): OrderTiming {
   if (moments.length === 0) {
     throw new Error("a timing needs at least one moment");
   }
@@ -96,7 +96,7 @@ export function measureOrder(moments: Moment[]): OrderTiming {
  * Failure can end any nonempty unfinished prefix; neither failure nor confirmation can be followed
  * by another moment. A new attempt after a terminal phase needs its own trace.
  */
-export function phasesInOrder(moments: Moment[]): boolean {
+export function phasesInOrder(moments: readonly Moment[]): boolean {
   let lastIndex = -1;
   for (let i = 0; i < moments.length; i += 1) {
     const moment = moments[i]!;
