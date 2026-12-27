@@ -37,11 +37,11 @@ const layouts: ReadonlyMap<string, Layout> = new Map<string, Layout>([
   ] }],
 ]);
 
-const unsupported = { status: "unsupported" } as const;
+const unsupported = Object.freeze({ status: "unsupported" } as const);
 
 export function inspectLaunchAccount(owner: string, data: Uint8Array) {
   requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
-  const bytes = Buffer.from(data);
+  const bytes = Buffer.from(data instanceof Uint8Array ? data : []); // Buffer.from alone also reads arrays and wider views.
   const layout = layouts.get(bytes.subarray(0, 8).toString("hex"));
   if (owner !== launchLab || !layout || bytes.length !== layout.size) return unsupported;
   const fields: Record<string, number | bigint | Uint8Array> = {};

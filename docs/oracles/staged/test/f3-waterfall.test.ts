@@ -24,7 +24,6 @@ test("F3 Table A derived exact numerators and Table B derived stage bases",()=>{
   const m = U64_MAX;
   assert.equal(m*80n,1475739525896764129200n);
   assert.deepEqual([60n,3n,5n,12n].map(b=>m*b%10000n),[6900n,4845n,8075n,9380n]);
-  assert.deepEqual([60n,3n,5n,12n].map(b=>126n*b),[7560n,378n,630n,1512n]);
   assert.equal(waterfall(common,m-1n).net,18299170121119875201n);
   const before = waterfall(sequential,99999n);
   assert.equal(before.stages[0].net,99319n);

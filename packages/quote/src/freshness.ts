@@ -9,7 +9,8 @@ import type { Unknown } from "./types.js";
  * disagree, so its age is unknown rather than zero.
  *
  * Every input is supplied by the caller; this module never reads a clock or an RPC. Missing or
- * malformed evidence is "unknown", never fresh, and only a "fresh" verdict may proceed.
+ * malformed evidence is "unknown", never fresh, and only a "fresh" verdict may proceed. An input
+ * that is not an object at all is a caller error and throws instead.
  *
  * Age only: this does not check `QuoteExpiry.expiresAt`, the blockhash expiry
  * (`lastValidBlockHeight`), prices, fees or consent, and it has no default limits.
@@ -91,6 +92,12 @@ function isUnixSeconds(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+function requireObject(value: unknown, name: "stamp" | "current" | "limits"): void {
+  if (typeof value !== "object" || value === null) {
+    throw new TypeError(`quote freshness ${name} must be a non-null object`);
+  }
+}
+
 function slotAge(quotedSlot: unknown, currentSlot: unknown, maxAgeSlots: bigint): SlotAgeCheck {
   if (!isSlot(quotedSlot)) return { state: "unknown", reason: "quote-slot-unknown", maxAgeSlots };
   if (!isSlot(currentSlot)) return { state: "unknown", reason: "current-slot-unknown", maxAgeSlots };
@@ -112,14 +119,18 @@ function timeAge(quotedAt: unknown, now: unknown, maxAgeSeconds: number): TimeAg
 }
 
 /**
- * Check a quote's age against both limits. Evidence problems return a typed refusal; invalid
- * limits are a caller error and throw a RangeError, since no limit can be assumed.
+ * Check a quote's age against both limits. Evidence problems return a typed refusal. Caller errors
+ * throw instead. A non-object argument is a TypeError. An invalid limit is a RangeError, because
+ * no limit can safely be assumed.
  */
 export function checkQuoteFreshness(
   stamp: QuoteAgeStamp,
   current: QuoteAgeNow,
   limits: QuoteFreshnessLimits,
 ): QuoteFreshnessVerdict {
+  requireObject(stamp, "stamp");
+  requireObject(current, "current");
+  requireObject(limits, "limits");
   // Each value is read once, so a getter cannot answer differently between check and use.
   const { maxAgeSlots, maxAgeSeconds } = limits;
   if (!isSlot(maxAgeSlots) || !isUnixSeconds(maxAgeSeconds)) {
