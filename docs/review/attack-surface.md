@@ -562,14 +562,14 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:614` |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:611`, `scripts/gate-mutations.mjs:106` |
 | `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:597`, `scripts/check-protected.mjs:773`, `scripts/counts.mjs:91`, `scripts/gate-mutations.mjs:105` |
-| `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
+| `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:165`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:111` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:86`, `packages/frontier-gates/test/guards.test.ts:313`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994` |
 | `BARK_DEVNET_RPC` | `scripts/frontier/devnet-e2e-rehearsal.mjs:993` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:170` |
 | `BARK_DRIFT_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:396` |
 | `BARK_DRIFT_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:392` |
 | `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs:170` |
-| `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:40`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:28`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:98` |
+| `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:40`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:67`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:28`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:101` |
 | `BARK_FLAKY` | `scripts/flaky.mjs:334`, `scripts/flaky.synthetic.test.mjs:29`, `scripts/flaky.synthetic.test.mjs:30` |
 | `BARK_FRONTIER_F01` | `packages/frontier-gates/src/flags.ts:7` |
 | `BARK_FRONTIER_F02` | `packages/frontier-gates/src/flags.ts:8` |
@@ -596,7 +596,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:184`, `packages/telemetry/test/observability.synthetic.test.ts:186`, `packages/telemetry/test/observability.synthetic.test.ts:192`, `packages/telemetry/test/observability.synthetic.test.ts:193` |
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:15`, `scripts/frontier-curve-contract.synthetic.mjs:39` |
-| `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/src/main.ts:345`, `packages/eval/test/sampler-provider.test.ts:118`, `packages/eval/test/sampler-provider.test.ts:119`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:392`, `scripts/sample-launchlab.mjs:19`, `scripts/sample-launchpads.mjs:18`, `scripts/sample-pump-launches.mjs:19`, `scripts/score-authorities.mjs:17`, `scripts/score-combined.mjs:17`, `scripts/score-holders.mjs:18`, `scripts/score-owner-count.mjs:17`, `scripts/score-signals.mjs:21` |
+| `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/src/main.ts:219`, `packages/eval/test/sampler-provider.test.ts:118`, `packages/eval/test/sampler-provider.test.ts:119`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:392`, `scripts/sample-launchlab.mjs:19`, `scripts/sample-launchpads.mjs:18`, `scripts/sample-pump-launches.mjs:19`, `scripts/score-authorities.mjs:17`, `scripts/score-combined.mjs:17`, `scripts/score-holders.mjs:18`, `scripts/score-owner-count.mjs:17`, `scripts/score-signals.mjs:21` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:171` |
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:172` |
@@ -628,7 +628,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `NODE_OPTIONS` | `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:187` |
 | `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:27`, `scripts/verify-chain.mjs:26` |
-| `SOLANA_RPC_URL` | `packages/cli/src/main.ts:75` |
+| `SOLANA_RPC_URL` | `packages/cli/src/legacy-args.ts:51` |
 | `TEMP` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMP` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMPDIR` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
@@ -679,7 +679,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `appendFileSync(this.#path)`, `mkdirSync(dirname(this.#path))` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `fsyncSync(fd)`, `mkdirSync(path)`, `openSync(path, flags: "r")`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, this.path)`, `unlinkSync(temporary)`, `writeFileSync(fd)` |
-| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `appendFileSync(fd)`, `mkdirSync(dirname(path))`, `openSync(path, flags: "a+")`, `renameSync(temp, path)`, `rmSync(path)`, `rmSync(temp)`, `writeFileSync(temp)` |
+| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `appendFileSync(fd)`, `mkdirSync(dirname(path))`, `openSync(path, flags: "a+")`, `openSync(this.path, flags: "r")`, `renameSync(temp, path)`, `rmSync(path)`, `rmSync(temp)`, `writeFileSync(temp)` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK)` |
 | [packages/telemetry/src/logger.ts](../../packages/telemetry/src/logger.ts) | `writeSync(2)` |
 | [packages/telemetry/src/product-sinks.ts](../../packages/telemetry/src/product-sinks.ts) | `openSync(this.#path, flags: constants.O_WRONLY &#124; constants.O_APPEND &#124; constants.O_CREAT &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)`, `writeSync(fd)` |
@@ -986,7 +986,8 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/demo.ts](../../packages/cli/src/commands/demo.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `https · api.dexscreener.com` |
-| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.devnet.solana.com` |
+| [packages/cli/src/legacy-args.ts](../../packages/cli/src/legacy-args.ts) | `http · 127.0.0.1:8080` |
+| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `https · api.devnet.solana.com` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
 | [packages/costs/src/rpc-budget.ts](../../packages/costs/src/rpc-budget.ts) | `https · www.helius.dev` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
@@ -1058,10 +1059,10 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | --- | --- |
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `fetch(request.url)` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `#fetch(url)` |
-| [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `fetch(url)` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
+| [packages/cli/src/quiet-fetch.ts](../../packages/cli/src/quiet-fetch.ts) | `fetch(url)` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
@@ -1105,7 +1106,6 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/source-probe.mjs](../../scripts/source-probe.mjs) | `fetcher(url.href)` |
 | [scripts/synthetic-check.mjs](../../scripts/synthetic-check.mjs) | `fetchImpl((constructed or configured))` |
 | [scripts/validator-send.mjs](../../scripts/validator-send.mjs) | `fetch(URL)` |
-| [scripts/watchlist.mjs](../../scripts/watchlist.mjs) | `fetch(url)` |
 
 ## Parser and serialization review index
 
@@ -1169,7 +1169,8 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/format.ts](../../packages/cli/src/format.ts) | `BigInt` |
 | [packages/cli/src/holders-data.ts](../../packages/cli/src/holders-data.ts) | `parseHolderSupply`, `parseLargestHolderRows` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `.json`, `JSON.stringify`, `parseHealth`, `parseLagSeries` |
-| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `BigInt`, `JSON.stringify`, `URL`, `parseArgs` |
+| [packages/cli/src/legacy-args.ts](../../packages/cli/src/legacy-args.ts) | `parseArgs` |
+| [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `BigInt`, `JSON.stringify`, `URL` |
 | [packages/cli/src/operator-cmd.ts](../../packages/cli/src/operator-cmd.ts) | `JSON.stringify` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `.decode`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `TextDecoder` |
 | [packages/cli/src/operator-status.ts](../../packages/cli/src/operator-status.ts) | `.decode`, `Buffer.alloc`, `JSON.parse`, `TextDecoder` |
@@ -1347,7 +1348,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/rewards/src/referral.ts](../../packages/rewards/src/referral.ts) | `BigInt`, `validateReferralProgram` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [packages/runner/src/history-read.ts](../../packages/runner/src/history-read.ts) | `JSON.stringify` |
-| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `text` |
+| [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `parseBlocks`, `parseGapRows`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode`, `parse` |
 | [packages/search/src/paste-resolve.ts](../../packages/search/src/paste-resolve.ts) | `URL` |
@@ -1540,6 +1541,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `JSON.stringify`, `URL` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `JSON.parse` |
+| [scripts/package-sections.mjs](../../scripts/package-sections.mjs) | `parseExports` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `BigInt`, `JSON.parse`, `JSON.stringify`, `URL`, `text`, `validateBudgets`, `validateMachine`, `validateReport` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseIdlAccount`, `parseProgram`, `parseProgramData`, `parseUnambiguousJson`, `validatePin` |

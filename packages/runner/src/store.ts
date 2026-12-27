@@ -23,10 +23,12 @@ import type { Interval, Trade } from "@bark/chart";
 import { HistoryReadIndex, type CandleHistoryPage, type HistoryPage } from "./history-read.js";
 export { MAX_HISTORY_ITEMS } from "./history-read.js";
 export type { CandleHistoryPage, HistoryPage } from "./history-read.js";
+import { TradeObservationIndex } from "./trade-observations.js";
 import { PageIdentityMismatch, type PageSubject } from "@bark/tokenpage";
 import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
-import { appendGapJournal, clearPendingMarker, isRecord, isSlot, readGapJournal, readPendingMarker,
-  replacePendingMarker, unknownIntervals, type HistoryGap, type HistoryStatus } from "./history.js";
+import { appendGapJournal, clearPendingMarker, countDistinct, foldGaps, GapJournalReader, isRecord, isSlot,
+  mergeIntervals, readPendingMarker, replacePendingMarker, unknownIntervals, type HistoryGap,
+  type HistoryStatus } from "./history.js";
 export type { HistoryGap, HistoryGapReason, HistoryStatus, UnknownInterval } from "./history.js";
 
 export interface AppendResult {
@@ -44,6 +46,12 @@ export interface TradeObservationSummary {
   searchLastTradeAt: number;
   creator: string | null;
   sources: string[];
+}
+
+/** A mint-local reader's running result over trades that are only ever added. It receives detached
+ * copies: it owns them, and nothing it does to them reaches the store or another reader. */
+export interface TradeFold {
+  add(trades: readonly EventEnvelope[]): void;
 }
 
 export interface EventStoreTelemetry {
@@ -112,7 +120,41 @@ function decode(value: unknown): EventEnvelope {
 // whole journal, but need only a fixed read buffer and the longest individual row.
 const MAX_REFRESH_BYTES = 16 * 1024 * 1024;
 const REPLAY_CHUNK_BYTES = 1024 * 1024;
+// Anonymous readers choose the mint, so the number of retained per-mint results is fixed.
+const MAX_TRADE_FOLDS = 64;
+// Below this many trades a full derivation is cheap; nothing is retained.
+const MIN_FOLD_TRADES = 256;
 type FileStamp = BigIntStats | null;
+const CHANGED_DURING_REPLAY = "event store changed during replay; retry recovery";
+
+/** What a structuredClone of a stored value gives, but plain records share their immutable strings
+ * and bigints with the original: a fold may retain its copies for as long as the view lives. */
+function detached<T>(value: T): T {
+  if (typeof value !== "object" || value === null) return value;
+  if (Object.getPrototypeOf(value) !== Object.prototype) return structuredClone(value);
+  const copy = { ...value };
+  for (const key of Object.keys(copy) as (keyof T)[]) {
+    if (typeof copy[key] === "object") copy[key] = detached(copy[key]);
+  }
+  return copy;
+}
+
+/** A fold and, per row it has read, what that row held then (see FOLD_FACTS). */
+interface KeptFold { create: (mint: string) => TradeFold; fold: TradeFold; facts: unknown[] }
+/** Every way a retained row changes shows in one of these: an accepted change replaces the payload
+ * object or fills in an ordering field. The other ordering fields make up the row's identity, and
+ * nothing in this store edits a payload object in place. */
+const FOLD_FACTS = 5;
+
+function sameFacts(rows: readonly EventEnvelope[], mint: string, facts: readonly unknown[]): boolean {
+  for (let i = 0, at = 0; at < facts.length; i += 1, at += FOLD_FACTS) {
+    const row = rows[i];
+    if (row === undefined || row !== facts[at] || row.payload !== facts[at + 1] || row.blockTime !== facts[at + 2]
+      || row.slot !== facts[at + 3] || row.transactionIndex !== facts[at + 4]
+      || row.mint !== mint || row.kind !== "trade") return false;
+  }
+  return true;
+}
 
 function fileStamp(path: string): FileStamp {
   try { return statSync(path, { bigint: true }); }
@@ -132,6 +174,29 @@ function sameStamp(a: FileStamp | undefined, b: FileStamp): boolean {
     sameIdentity(a, b) && a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
 }
 
+const SNAPSHOT_BATCH_ROWS = 256;
+
+const isPrimitive = (value: unknown): boolean => value === null || typeof value !== "object";
+
+/** True when copying the row and its payload one level each leaves nothing shared with the original. */
+function isFlatRow(row: EventEnvelope): boolean {
+  const payload = row.payload;
+  if (!isRecord(payload) || Object.getPrototypeOf(payload) !== Object.prototype) return false;
+  for (const key in payload) if (!isPrimitive(payload[key])) return false;
+  for (const key in row) if (key !== "payload" && !isPrimitive(row[key as keyof EventEnvelope])) return false;
+  return true;
+}
+
+/** The same result as structuredClone(rows). Rows like those the indexer writes hold only primitives and
+ * are copied by hand, which is much cheaper. All other rows go through one structuredClone. */
+function detachedRows(rows: EventEnvelope[]): EventEnvelope[] {
+  const others = rows.filter((row) => !isFlatRow(row));
+  const clones = others.length === 0 ? others : structuredClone(others);
+  let next = 0;
+  return rows.map((row) => row === others[next] ? clones[next++]!
+    : { ...row, payload: { ...(row.payload as object) } });
+}
+
 function eventView() {
   return {
     events: [] as EventEnvelope[],
@@ -139,8 +204,11 @@ function eventView() {
     readHistory: new HistoryReadIndex(),
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
-    // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
-    observationSummaries: undefined as TradeObservationSummary[] | undefined,
+    // Running results over this view's mint buckets, each checked against its rows when read.
+    tradeFolds: new Map<string, KeptFold>(),
+    // Derived facts of this exact retained view: built on the first discovery read, then kept up
+    // to date by publish(), which drops them when a change cannot be followed exactly.
+    observations: undefined as TradeObservationIndex | undefined,
     malformedRows: 0,
     malformedExtent: false,
     problemSlots: new Set<number>(),
@@ -148,10 +216,13 @@ function eventView() {
     conflictingRows: 0,
     lastAppendedAt: null as number | null,
     newestEventTime: null as number | null,
+    /** How many leading `events` were seen to have a transaction position. Only a scan raises it. */
+    positionsSeen: 0,
   };
 }
 
 type EventView = ReturnType<typeof eventView>;
+type Replay = { view: EventView; hash: Hash; unterminated: boolean };
 type EventStoreHealth = "ok" | "degraded" | "unknown" | "stale-unknown";
 
 export class FileEventStore {
@@ -160,15 +231,24 @@ export class FileEventStore {
   private stamp: FileStamp | undefined;
   // Incremental digest of the verified journal image. Never expose this local integrity state.
   private verifiedHash: Hash | undefined;
+  // Set while the current view is exactly what one replay of these bytes built. Only a hint:
+  // sameReplay() checks it against verifiedHash and the file itself. Holds no view or rows.
+  private replayed: { size: bigint; digest: string; unterminated: boolean } | undefined;
   private stale = false;
+  /** Counts in-place enrichments of stored rows, which keep the view, row count, stamp and stale flag. */
+  private inPlaceUpdates = 0;
   private writeUncertain = false;
   private readonly logger: Logger;
   private readonly metrics: ObservabilityMetrics;
   private readonly failedWrites = new Set<StoreOperation>();
   private sidecarMalformedRows = 0;
+  private readonly decodeFailures: GapJournalReader;
+  private readonly historyGaps: GapJournalReader;
 
   constructor(path: string, telemetry: EventStoreTelemetry = {}) {
     this.path = path;
+    this.decodeFailures = new GapJournalReader(path + ".decode-failures.jsonl");
+    this.historyGaps = new GapJournalReader(path + ".history-gaps.jsonl");
     this.logger = telemetry.logger ?? createLogger("event-store");
     this.metrics = telemetry.metrics ?? observabilityMetrics;
     try {
@@ -182,6 +262,7 @@ export class FileEventStore {
           this.view = replay.view;
           this.stamp = before;
           this.verifiedHash = replay.hash;
+          this.rememberReplay(replay.unterminated);
           // Defer tail recovery until the next append so read-only opens remain read-only.
           this.writeUncertain = replay.unterminated;
           const conflicts = this.view.conflictingRows;
@@ -266,6 +347,7 @@ export class FileEventStore {
           return;
         }
         this.view = candidate;
+        this.replayed = undefined;
       }
       this.verifiedHash = previousHash === undefined
         ? createHash("sha256").update(content)
@@ -383,6 +465,10 @@ export class FileEventStore {
     if (valid) {
       view.lastAppendedAt = event.blockTime;
       view.newestEventTime = Math.max(view.newestEventTime ?? event.blockTime, event.blockTime);
+    } else {
+      // The row is already persisted, so nothing here may throw. An unvalidated value need not even be
+      // comparable; leave it to the rebuild on the next discovery read.
+      view.observations = undefined;
     }
     const id = canonicalEventId(event);
     const previous = view.eventsById.get(id);
@@ -390,6 +476,7 @@ export class FileEventStore {
       view.events.push(event);
       view.eventsById.set(id, event);
       this.index(event, view);
+      if (view.observations?.add(event, view.events.length - 1) === false) view.observations = undefined;
       return;
     }
     // The objects are private; updating an indexed occurrence in place also updates its
@@ -397,7 +484,14 @@ export class FileEventStore {
     // or kind. A stable suffix can also replace a prior malformed typed observation
     // that parse() did not use as merge evidence; maintain bucket membership in either case.
     const previousMint = previous.kind === "trade" ? previous.mint : undefined;
+    const observed = view.observations === undefined ? undefined : { ...previous };
+    this.inPlaceUpdates++;
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
+    if (transactionPosition(previous) === "unknown-position") view.positionsSeen = 0;
+    if (observed !== undefined &&
+        view.observations?.replace(observed, previous, () => view.events.lastIndexOf(previous)) === false) {
+      view.observations = undefined;
+    }
     const nextMint = previous.kind === "trade" ? previous.mint : undefined;
     if (previousMint !== nextMint) {
       const bucket = previousMint === undefined ? undefined : view.tradesByMint.get(previousMint);
@@ -462,10 +556,10 @@ export class FileEventStore {
   }
 
   private publishIndexed(events: readonly EventEnvelope[]): void {
+    // An indexed row can read back differently from disk (an invalid typed append is rejected
+    // on replay), so from here recovery must parse the journal again.
+    this.replayed = undefined;
     const affectedMints = new Set<string>();
-    // Replacement/recovery create a fresh EventView. An accepted suffix or acknowledged
-    // append invalidates this view's cached summary before mutating any indexed row.
-    if (events.length > 0) this.view.observationSummaries = undefined;
     for (const event of events) {
       const valid = envelope(event);
       if (!valid) this.malformed(event, this.view);
@@ -492,7 +586,7 @@ export class FileEventStore {
    * and hash the actual bytes (including malformed records and an unterminated tail).
    * The retained event view itself still scales with accepted events and index entries.
    */
-  private readReplay(before: BigIntStats): { view: EventView; hash: Hash; unterminated: boolean } | undefined {
+  private readReplay(before: BigIntStats): Replay | undefined {
     if (!before.isFile()) throw Object.assign(new Error("event store is not a regular file"),
       { code: before.isDirectory() ? "EISDIR" : "EINVAL" });
     const fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
@@ -535,14 +629,56 @@ export class FileEventStore {
     } finally { closeSync(fd); }
   }
 
+  private rememberReplay(unterminated: boolean): void {
+    this.replayed = this.stamp == null || this.verifiedHash === undefined ? undefined :
+      { size: this.stamp.size, digest: this.verifiedHash.copy().digest("hex"), unterminated };
+  }
+
+  /** Keep the current view instead of rebuilding it, only if it came from one replay and the
+   * journal still holds the very bytes of that replay: read and hash all of them again, with the
+   * same file checks as readReplay(). File times are never enough. Any doubt returns undefined,
+   * which means replay in full. A file that changes meanwhile is refused, as in a full replay. */
+  private sameReplay(before: BigIntStats): Replay | undefined {
+    const known = this.replayed;
+    if (known === undefined || !before.isFile() || before.size !== known.size) return undefined;
+    // verifiedHash follows every accepted append and refresh by itself. If rows were added
+    // without dropping the hint above, the two digests differ.
+    if (this.verifiedHash?.copy().digest("hex") !== known.digest) return undefined;
+    // chartTrades() hands out these three fields uncopied. A caller cannot change a primitive,
+    // but an object (malformed evidence) may no longer be what the journal says.
+    const mutable = (value: unknown) => typeof value === "object" && value !== null;
+    for (const event of this.view.events) {
+      const payload = event.payload as Record<string, unknown> | null;
+      if (mutable(payload?.price) || mutable(payload?.quoteMint) || mutable(payload?.quoteDecimals)) return undefined;
+    }
+    const fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
+    try {
+      if (!sameStamp(before, fstatSync(fd, { bigint: true }))) throw new Error(CHANGED_DURING_REPLAY);
+      const hash = createHash("sha256");
+      const buffer = Buffer.allocUnsafe(REPLAY_CHUNK_BYTES);
+      let remaining = before.size;
+      while (remaining > 0n) {
+        const bytes = readSync(fd, buffer, 0, Number(remaining < BigInt(buffer.length) ? remaining : BigInt(buffer.length)), null);
+        if (bytes === 0) throw new Error(CHANGED_DURING_REPLAY);
+        remaining -= BigInt(bytes);
+        hash.update(buffer.subarray(0, bytes));
+      }
+      if (!sameStamp(before, fstatSync(fd, { bigint: true })) || !sameStamp(before, fileStamp(this.path))) {
+        throw new Error(CHANGED_DURING_REPLAY);
+      }
+      if (hash.copy().digest("hex") !== known.digest) return undefined;
+      return { view: this.view, hash, unterminated: known.unterminated };
+    } finally { closeSync(fd); }
+  }
+
   /** Recover both reopened unterminated tails and uncertain writes in this process. */
   private recoverWrite(): void {
     const before = fileStamp(this.path);
     const replay = before === null
       ? { view: eventView(), hash: createHash("sha256"), unterminated: false }
-      : this.readReplay(before);
+      : this.sameReplay(before) ?? this.readReplay(before);
     if (replay === undefined || !sameStamp(before, fileStamp(this.path))) {
-      throw new Error("event store changed during replay; retry recovery");
+      throw new Error(CHANGED_DURING_REPLAY);
     }
     // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
     // if this itself fails. Like normal appends, recovery assumes a single writer.
@@ -556,6 +692,7 @@ export class FileEventStore {
     } else {
       this.rememberStamp(before, replay.unterminated ? "\n" : "");
     }
+    this.rememberReplay(false);
   }
 
   /** Appends new occurrences and compatible enrichments. Duplicates count attempts, not rows.
@@ -671,38 +808,37 @@ export class FileEventStore {
   /** Aggregate-only status: never expose raw signatures/diagnostic payloads to the HTTP surface. */
   historyStatus(additionalGaps: readonly HistoryGap[] = []): HistoryStatus {
     this.refresh();
-    const slots = new Set(this.view.problemSlots);
-    const conflicts = new Set(this.view.conflictingOccurrences);
-    const quarantined = new Set<string>();
-    let malformedRows = this.view.malformedRows;
-    let unknownExtent = this.stale || this.view.malformedExtent;
     const evidence = [
-      readGapJournal(this.path + ".decode-failures.jsonl"),
-      readGapJournal(this.path + ".history-gaps.jsonl"),
-      readPendingMarker(this.path + ".pending.json"),
-      { gaps: additionalGaps, malformedRows: 0 },
+      ...this.decodeFailures.read(),
+      ...this.historyGaps.read(),
+      foldGaps([readPendingMarker(this.path + ".pending.json"), { gaps: additionalGaps, malformedRows: 0 }]),
     ];
     const sidecarMalformedRows = evidence.reduce((sum, item) => sum + item.malformedRows, 0);
     if (sidecarMalformedRows > 0 && sidecarMalformedRows !== this.sidecarMalformedRows) {
       this.observe("poisoned", "history_status", { malformedRows: sidecarMalformedRows });
     }
     this.sidecarMalformedRows = sidecarMalformedRows;
-    for (const item of evidence) {
-      malformedRows += item.malformedRows;
-      if (item.malformedRows > 0) unknownExtent = true;
-      for (const gap of item.gaps) {
-        if (gap.slot === null) unknownExtent = true;
-        else slots.add(gap.slot);
-        if (gap.reason === "decode-error") quarantined.add(JSON.stringify([gap.source, gap.signature]));
-        if (gap.reason === "conflicting-occurrence") conflicts.add(gap.occurrenceId ?? JSON.stringify([gap.source, gap.signature]));
-      }
-    }
     return {
       status: "unknown", finality: "unverified",
-      unknownIntervals: unknownIntervals(slots), unknownExtent, malformedRows,
-      conflicts: conflicts.size, quarantined: quarantined.size,
-      orderingUncertain: this.view.events.some(event => transactionPosition(event) === "unknown-position"),
+      unknownIntervals: evidence.reduce((all, item) => item.intervals.length === 0 ? all : mergeIntervals(all, item.intervals),
+        unknownIntervals(this.view.problemSlots)),
+      unknownExtent: this.stale || this.view.malformedExtent || evidence.some(item => item.unknownExtent),
+      malformedRows: this.view.malformedRows + sidecarMalformedRows,
+      conflicts: countDistinct([this.view.conflictingOccurrences, ...evidence.map(item => item.conflicts)]),
+      quarantined: countDistinct(evidence.map(item => item.quarantined)),
+      orderingUncertain: this.hasUnknownPosition(),
     };
+  }
+
+  /** Continue the scan where the last one stopped. "Yes" always names an actual event, and "no"
+   * needs every event in the current list to have been looked at. */
+  private hasUnknownPosition(): boolean {
+    const { events } = this.view;
+    while (this.view.positionsSeen < events.length) {
+      if (transactionPosition(events[this.view.positionsSeen]!) === "unknown-position") return true;
+      this.view.positionsSeen++;
+    }
+    return false;
   }
 
   /** Mint-local indication of uncertain ordering among observed trades (not completeness).
@@ -727,6 +863,24 @@ export class FileEventStore {
     return this.all();
   }
 
+  /**
+   * The rows of snapshot(), in the same order and just as detached, handed over in small batches so
+   * that a request that keeps little of a large journal never holds a copy of all of it.
+   * The batches are one point in time: a `visit` that lets the view change gets an error, not a mix.
+   */
+  snapshotBatches(visit: (events: EventEnvelope[]) => void): void {
+    this.refresh();
+    const { view, stamp, stale, inPlaceUpdates } = this;
+    const total = view.events.length;
+    for (let start = 0; start < total; start += SNAPSHOT_BATCH_ROWS) {
+      visit(detachedRows(view.events.slice(start, start + SNAPSHOT_BATCH_ROWS)));
+      if (this.view !== view || view.events.length !== total || this.stamp !== stamp || this.stale !== stale
+        || this.inPlaceUpdates !== inPlaceUpdates) {
+        throw new Error("event store changed during a batched read");
+      }
+    }
+  }
+
   /** Detached trade observations for one mint, in index order, not a chronology claim.
    * Keep incomplete/malformed payloads just as the full snapshot does: consumers own
    * evidence validation and ordering. Avoid copying unrelated mints' events. */
@@ -735,41 +889,62 @@ export class FileEventStore {
     return structuredClone(this.view.tradesByMint.get(mint) ?? []);
   }
 
-  /** Detached discovery facts from one observed journal view. Build once on first read
-   * after an accepted change (including replay enrichment); repeated requests copy only
-   * the per-mint summaries. Replay can enrich an older launch, so the original append
-   * positions, not replay-time order, still determine the last known creator per mint.
-   * As with snapshot(), a rejected refresh returns the retained facts, not a new view. */
-  tradeObservationSummaries(): TradeObservationSummary[] {
+  /** One mint's trades in index order, reduced by a fold that is kept for the current view, so a
+   * later read adds only the rows appended since. A mint with few or no trades keeps nothing and
+   * gives its detached `trades` instead, as tradeSnapshotFor would. Either answer comes from the
+   * one refresh made here, so a caller never needs a second journal read for the other.
+   *
+   * No write path maintains the kept fold. Each read first compares every row the fold has read with
+   * the row as it is now, and any difference starts a new fold over all rows. The fold itself only
+   * ever sees copies; the originals stay here for that comparison. `create` identifies the reader:
+   * pass the same function each time. */
+  tradeFoldFor<F extends TradeFold>(mint: string, create: (mint: string) => F):
+    { fold: F; trades?: undefined } | { fold?: undefined; trades: EventEnvelope[] } {
     this.refresh();
-    if (this.view.observationSummaries === undefined) {
-      type Draft = Omit<TradeObservationSummary, "sources"> & { sources: Set<string> };
-      const byMint = new Map<string, Draft>();
-      const creators = new Map<string, string>();
-      for (const event of this.view.events) {
-        if (event.mint === undefined) continue;
-        if (event.kind === "trade") {
-          let draft = byMint.get(event.mint);
-          if (draft === undefined) {
-            draft = { mint: event.mint, trades: 0, firstTradeAt: event.blockTime,
-              lastTradeAt: event.blockTime, searchLastTradeAt: 0, creator: null, sources: new Set<string>() };
-            byMint.set(event.mint, draft);
-          }
-          draft.trades++;
-          draft.sources.add(event.source);
-          if (event.blockTime < draft.firstTradeAt) draft.firstTradeAt = event.blockTime;
-          if (event.blockTime > draft.lastTradeAt) draft.lastTradeAt = event.blockTime;
-          if (event.blockTime > draft.searchLastTradeAt) draft.searchLastTradeAt = event.blockTime;
-        } else if (event.kind === "launch") {
-          const payload = event.payload as { creator?: string } | undefined;
-          if (payload?.creator !== undefined) creators.set(event.mint, payload.creator);
-        }
-      }
-      this.view.observationSummaries = [...byMint.values()].map(draft => ({
-        ...draft, creator: creators.get(draft.mint) ?? null, sources: [...draft.sources],
-      }));
+    const rows = this.view.tradesByMint.get(mint) ?? [];
+    const folds = this.view.tradeFolds;
+    let kept = folds.get(mint);
+    folds.delete(mint); // back in as the most recent, and only once add() has succeeded
+    if (rows.length < MIN_FOLD_TRADES) return { trades: structuredClone(rows) };
+    if (kept === undefined || kept.create !== create || !sameFacts(rows, mint, kept.facts)) {
+      kept = { create, fold: create(mint), facts: [] };
     }
-    return structuredClone(this.view.observationSummaries);
+    const seen = kept.facts.length / FOLD_FACTS;
+    if (seen < rows.length) {
+      const fresh = rows.slice(seen);
+      for (const row of fresh) kept.facts.push(row, row.payload, row.blockTime, row.slot, row.transactionIndex);
+      kept.fold.add(fresh.map(detached));
+    }
+    folds.set(mint, kept);
+    if (folds.size > MAX_TRADE_FOLDS) folds.delete(folds.keys().next().value!);
+    return { fold: kept.fold as F };
+  }
+
+
+  /** Discovery facts of the current observed view. Replacement and recovery publish a fresh view,
+   * so the first read after them, as after a start, builds the facts from all its events. As with
+   * snapshot(), a rejected refresh keeps the retained facts, not a new view. */
+  private tradeObservations(): TradeObservationIndex {
+    this.refresh();
+    return this.view.observations ??= new TradeObservationIndex(this.view.events);
+  }
+
+  /** Detached discovery facts of every mint with a trade. Replay can enrich an older launch, so the
+   * original append positions, not replay-time order, determine the last known creator per mint. */
+  tradeObservationSummaries(): TradeObservationSummary[] {
+    return this.tradeObservations().all();
+  }
+
+  /** One detached page of those facts, newest first trade first, after the mint `after` if it is known.
+   * `total` counts all mints with a trade. `limit` is a positive integer. */
+  newestTradeObservations(limit: number, after?: string): { items: TradeObservationSummary[]; total: number } {
+    return this.tradeObservations().newest(limit, after);
+  }
+
+  /** The most traded mints whose address contains `query` (all when it is empty), detached.
+   * `total` counts all mints with a trade, not the matches. `limit` is a positive integer. */
+  searchTradeObservations(query: string, limit: number): { items: TradeObservationSummary[]; total: number } {
+    return this.tradeObservations().search(query, limit);
   }
 
   /** Bounded read-only history windows over indexed positions, not complete snapshots. */

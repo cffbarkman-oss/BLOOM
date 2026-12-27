@@ -198,10 +198,31 @@ export function compareEmit(baseline, candidate) {
 export function compilerApiMembers(file, text) {
   if (!text.includes("typescript")) return undefined;
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  let local;
   const imported = sf.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === "typescript");
-  if (imported === undefined) return undefined;
-  const local = imported.importClause?.name?.text;
-  if (local === undefined || imported.importClause.namedBindings) throw new Error(file + ": unsupported typescript import form");
+  if (imported !== undefined) {
+    local = imported.importClause?.name?.text;
+    if (local === undefined || imported.importClause.namedBindings) throw new Error(file + ": unsupported typescript import form");
+  } else {
+    const isCreateRequire = expr => ts.isCallExpression(expr) && ((ts.isIdentifier(expr.expression) && expr.expression.text === "createRequire") || (ts.isPropertyAccessExpression(expr.expression) && expr.expression.name.text === "createRequire"));
+    const reqAliases = new Set();
+    for (const stmt of sf.statements) {
+      if (!ts.isVariableStatement(stmt)) continue;
+      for (const decl of stmt.declarationList.declarations) {
+        if (ts.isIdentifier(decl.name) && decl.initializer && isCreateRequire(decl.initializer)) reqAliases.add(decl.name.text);
+        if (!decl.initializer || !ts.isCallExpression(decl.initializer)) continue;
+        const call = decl.initializer;
+        if (call.arguments.length !== 1 || !ts.isStringLiteral(call.arguments[0]) || call.arguments[0].text !== "typescript") continue;
+        const validCallee = isCreateRequire(call.expression) || (ts.isIdentifier(call.expression) && reqAliases.has(call.expression.text));
+        if (!validCallee) continue;
+        if (!ts.isIdentifier(decl.name)) throw new Error(file + ": unsupported typescript import form");
+        local = decl.name.text;
+        break;
+      }
+      if (local !== undefined) break;
+    }
+    if (local === undefined) return undefined;
+  }
   const members = new Set();
   const visit = node => {
     if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === local) members.add(node.name.text);
@@ -353,6 +374,7 @@ export function problems({ exit, diagnostics, control, emit, api }) {
   if (emit.onlyBaseline.length + emit.onlyCandidate.length > 0) list.push((emit.onlyBaseline.length + emit.onlyCandidate.length) + " files emitted by one compiler only");
   if (emit.different.length > 0) list.push(emit.different.length + " emitted files differ in more than order");
   if (api.missing.length > 0) list.push("compiler API members missing: " + api.missing.join(", "));
+  if (api.gates.length === 0) list.push("no compiler API consumer gates discovered");
   for (const gate of api.gates) if (!gate.ok) list.push("compiler API gate failed: " + gate.name);
   return list;
 }

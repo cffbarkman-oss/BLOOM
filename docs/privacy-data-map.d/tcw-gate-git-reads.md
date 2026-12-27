@@ -9,4 +9,5 @@ self-row helper takes that cached git reader as an optional argument. The
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `scripts/audit-status.mjs` | `2399754f9de8ebbc-fda9585aa050a613-519f2c7e7600b185-014dd1952270e464` |
-| `nonstore` | `scripts/register-self-row.mjs` | `7a745b43401b0ba6-b52470328a2582df-15a9e17bbf02e924-113e9c6f58eedfc1` |
+| `nonstore` | `scripts/register-self-row.mjs` | `18f816ce6d1a8d0d-2ac432f0afb97bcf-ad6ca672315b0fcb-6c8b9b4499069019` |
+| `nonstore` | `scripts/tsgo-canary.mjs` | `4caa139f983210ce-8f1f055cf4f2450f-cf41c41c04483878-dc16972eab0f956b` |
