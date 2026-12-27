@@ -86,6 +86,7 @@ const BALANCES_UNREADABLE = "lamport balances not reported or unreadable";
 const FEE_UNREADABLE = "the reported fee is unreadable";
 const NO_FEE = "a simulation that executed reports no fee";
 const NOT_CONSERVED = "lamports not conserved: the deltas do not match the fee";
+const FAILED_BEYOND_FEE = "a failed simulation shows balance changes beyond its fee";
 const PAYER_MISMATCH = "the payer's account and post balance disagree";
 
 interface AccountJson {
@@ -742,9 +743,9 @@ test("logs that contradict the reported error stop (S2 evidence)", () => {
   // Failure logs under err null. The failed run's null accounts contradict the payer's balance too.
   assert.deepEqual(stopped(read(changed(failedReply(), { err: null }), { instructions: FAILED_MESSAGE })),
     [evidence(LOGS_OTHER_MESSAGE), flag(PAYER_MISMATCH)]);
-  // Success logs under an instruction error.
+  // Success logs under an instruction error (and non-rolled-back transfer balances).
   assert.deepEqual(stopped(read(changed(succeededReply(), { err: { InstructionError: [3, { Custom: 1 }] } }))),
-    [evidence(LOGS_OTHER_MESSAGE)]);
+    [evidence(LOGS_OTHER_MESSAGE), flag(FAILED_BEYOND_FEE)]);
   // The error names an earlier instruction than the logs show failing.
   assert.deepEqual(stopped(read(changed(failedReply(), { err: { InstructionError: [2, { Custom: 1 }] } }),
     { instructions: FAILED_MESSAGE })), [evidence(LOGS_OTHER_MESSAGE)]);
@@ -790,11 +791,22 @@ test("unavailable, unreadable or badly nested logs stop (S2 evidence)", () => {
   assert.deepEqual(read(without(succeededReply(), "logs")), cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_UNAVAILABLE)]));
 });
 
-test("a top-level precompile logs nothing and is not named", () => {
+test("a top-level precompile is checked against the allowlist independently of logs", () => {
   const precompile: TopLevelInstruction = { programId: ED25519, data: fromHex("0000") }; // synthetic
   const accounts = [PAYER, RECIPIENT];
-  const record = read(transferReply(), { instructions: [precompile, TRANSFER], accounts });
-  // The plan does not admit Ed25519. Top-level programs are checkMessage's check, before signing.
+  // Unadmitted Ed25519 stops with S2 boundary even though precompiles emit no log lines.
+  const unadmitted = read(transferReply(), { instructions: [precompile, TRANSFER], accounts });
+  assert.equal(unadmitted.disposition, "stop");
+  assert.deepEqual(unadmitted.programs, [SYSTEM]);
+  assert.deepEqual(unadmitted.unadmittedPrograms, [ED25519]);
+  assert.deepEqual(unadmitted.reasons, [boundary(ED25519)]);
+  // Even when logs or simulation value are unavailable, unadmitted top-level programs still trigger S2 boundary.
+  const noLogs = read(without(transferReply(), "logs"), { instructions: [precompile, TRANSFER], accounts });
+  assert.equal(noLogs.disposition, "stop");
+  assert.deepEqual(noLogs.reasons, [evidence(LOGS_UNAVAILABLE), boundary(ED25519)]);
+  // When admitted, the precompile succeeds cleanly.
+  const withEd25519 = [...PLAN, ED25519];
+  const record = read(transferReply(), { instructions: [precompile, TRANSFER], accounts, programs: withEd25519 });
   assert.equal(record.disposition, "succeeded");
   assert.deepEqual(record.programs, [SYSTEM]);
   assert.deepEqual(record.reasons, []);
@@ -805,17 +817,17 @@ test("a top-level precompile logs nothing and is not named", () => {
   failed.value.err = { InstructionError: [1, { Custom: 2 }] };
   failed.value.accounts = [null, null];
   failed.value.postBalances = [4_999_995_000, 0, 1];
-  const failedRecord = read(failed, { instructions: [TRANSFER, precompile], accounts });
+  const failedRecord = read(failed, { instructions: [TRANSFER, precompile], accounts, programs: withEd25519 });
   assert.equal(failedRecord.disposition, "failed");
   assert.deepEqual(failedRecord.error, { name: "InstructionError", instruction: 1, program: ED25519, detail: "Custom", customCode: 2 });
   assert.deepEqual(failedRecord.programs, [SYSTEM]);
   assert.deepEqual(failedRecord.payer, payerDelta(-5_000n, 5_000n));
   // Without the error, a precompile failing midway looks like a cut.
-  const midway = { instructions: [TRANSFER, precompile, TRANSFER], accounts };
+  const midway = { instructions: [TRANSFER, precompile, TRANSFER], accounts, programs: withEd25519 };
   assert.equal(read(failed, midway).disposition, "failed");
   assert.deepEqual(read(without(failed, "err"), midway).reasons, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]);
   // At the end, it hides nothing, so the trace is read.
-  const atEnd = read(without(failed, "err"), { instructions: [TRANSFER, precompile], accounts });
+  const atEnd = read(without(failed, "err"), { instructions: [TRANSFER, precompile], accounts, programs: withEd25519 });
   assert.deepEqual(atEnd.programs, [SYSTEM]);
   assert.deepEqual(atEnd.reasons, [flag(NO_ERR)]);
   // A trace showing the precompile running is not from this runtime.
@@ -990,4 +1002,80 @@ test("the module imports no transport and calls no RPC method", async () => {
     globalThis.WebSocket = saved.WebSocket;
   }
   assert.equal(calls, 0);
+});
+
+
+test("B2: nested CPI failure without parent propagation and pre-execution errors with logs stop (S2 evidence)", () => {
+  // Nested Token CPI closes failed while parent AToken closes success -> S2 evidence stop.
+  const nestedFailLogs = SUCCEEDED_LOGS.map((line, index) =>
+    index === 9 ? "Program " + TOKEN + " failed: custom program error: 0x1" : line,
+  );
+  const nestedFail = read(changed(succeededReply(), { logs: nestedFailLogs }));
+  assert.equal(nestedFail.disposition, "stop");
+  assert.equal(nestedFail.programs, null);
+  assert.deepEqual(nestedFail.reasons, [evidence(LOGS_INCOMPLETE)]);
+
+  // Pre-execution BlockhashNotFound carrying complete execution logs -> S2 evidence stop.
+  const preExec = succeededReply();
+  preExec.value.err = "BlockhashNotFound";
+  preExec.value.fee = null;
+  preExec.value.accounts = [null, null, null];
+  preExec.value.postBalances = [...preExec.value.preBalances];
+  const preExecRecord = read(preExec);
+  assert.equal(preExecRecord.disposition, "stop");
+  assert.equal(preExecRecord.programs, null);
+  assert.deepEqual(preExecRecord.reasons, [evidence(LOGS_OTHER_MESSAGE)]);
+});
+
+test("B3: paired invoke/close deletion leaving runtime consumed or return lines stops and flags unadmitted CPI", () => {
+  // Indices 6 and 9 in SUCCEEDED_LOGS are Token invoke [2] and Token success; 7 is consumed, 8 is Program return.
+  const pairedDeleted = SUCCEEDED_LOGS.filter((_, index) => index !== 6 && index !== 9);
+  const planWithoutToken = PLAN.filter((program) => program !== TOKEN);
+  const concealed = read(changed(succeededReply(), { logs: pairedDeleted }), { programs: planWithoutToken });
+  assert.equal(concealed.disposition, "stop");
+  assert.equal(concealed.programs, null);
+  assert.deepEqual(concealed.reasons, [evidence(LOGS_INCOMPLETE), boundary(TOKEN)]);
+
+  // Leaving only consumed (deleting invoke, return, close) still stops and flags Token.
+  const onlyConsumed = SUCCEEDED_LOGS.filter((_, index) => index !== 6 && index !== 8 && index !== 9);
+  const onlyConsumedRec = read(changed(succeededReply(), { logs: onlyConsumed }), { programs: planWithoutToken });
+  assert.equal(onlyConsumedRec.disposition, "stop");
+  assert.deepEqual(onlyConsumedRec.reasons, [evidence(LOGS_INCOMPLETE), boundary(TOKEN)]);
+
+  // Leaving only Program return (deleting invoke, consumed, close) still stops and flags Token.
+  const onlyReturn = SUCCEEDED_LOGS.filter((_, index) => index !== 6 && index !== 7 && index !== 9);
+  const onlyReturnRec = read(changed(succeededReply(), { logs: onlyReturn }), { programs: planWithoutToken });
+  assert.equal(onlyReturnRec.disposition, "stop");
+  assert.deepEqual(onlyReturnRec.reasons, [evidence(LOGS_INCOMPLETE), boundary(TOKEN)]);
+});
+
+test("B4: failed simulations enforce fee-only rollback, dropped enforce unchanged balances, rent failure requires fee", () => {
+  // 1. Failed instruction with offsetting 1,000,000-lamport transfer in addition to 5,100 fee.
+  const badFailed = failedReply();
+  badFailed.value.postBalances[0]! -= 1_000_000;
+  badFailed.value.postBalances[2]! += 1_000_000;
+  const badFailedRec = read(badFailed, { instructions: FAILED_MESSAGE });
+  assert.equal(badFailedRec.disposition, "unknown");
+  assert.equal(badFailedRec.payer.deltaLamports, null);
+  assert.deepEqual(badFailedRec.reasons, [flag(FAILED_BEYOND_FEE)]);
+
+  // 2. Dropped execution with offsetting 1,000,000-lamport transfer and no fee.
+  const badDropped = droppedReply();
+  badDropped.value.postBalances[0]! -= 1_000_000;
+  badDropped.value.postBalances[2]! += 1_000_000;
+  const badDroppedRec = read(badDropped);
+  assert.equal(badDroppedRec.disposition, "stop");
+  assert.equal(badDroppedRec.payer.deltaLamports, null);
+  assert.deepEqual(badDroppedRec.reasons, [evidence(LOGS_EMPTY), flag(FAILED_BEYOND_FEE)]);
+
+  // 3. Post-execution rent failure with missing fee and unchanged balances.
+  const rentNoFee = succeededReply();
+  rentNoFee.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  rentNoFee.value.fee = null;
+  rentNoFee.value.accounts = [null, null, null];
+  rentNoFee.value.postBalances = [...rentNoFee.value.preBalances];
+  const rentNoFeeRec = read(rentNoFee);
+  assert.equal(rentNoFeeRec.disposition, "unknown");
+  assert.equal(rentNoFeeRec.payer.deltaLamports, null);
+  assert.deepEqual(rentNoFeeRec.reasons, [flag(NO_FEE)]);
 });
