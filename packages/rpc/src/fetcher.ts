@@ -331,28 +331,67 @@ interface PendingRead extends SignatureInfo {
   attempts: number;
 }
 
-/** Validated Solana TransactionError representation. Malformed values fall back to getTransaction. */
-const TX_ERROR_NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
+/** Recognized Solana TransactionError unit variants. Unrecognized values fall back to getTransaction. */
+const UNIT_TX_ERRORS = new Set([
+  "AccountInUse", "AccountLoadedTwice", "AccountNotFound", "ProgramAccountNotFound",
+  "InsufficientFundsForFee", "InvalidAccountForFee", "AlreadyProcessed", "BlockhashNotFound",
+  "CallChainTooDeep", "MissingSignatureForFee", "InvalidAccountIndex", "SignatureFailure",
+  "InvalidProgramForExecution", "SanitizeFailure", "ClusterMaintenance", "AccountBorrowOutstanding",
+  "WouldExceedMaxBlockCostLimit", "UnsupportedVersion", "InvalidWritableAccount",
+  "WouldExceedMaxAccountCostLimit", "WouldExceedAccountDataBlockLimit", "TooManyAccountLocks",
+  "AddressLookupTableNotFound", "InvalidAddressLookupTableOwner", "InvalidAddressLookupTableData",
+  "InvalidAddressLookupTableIndex", "InvalidRentPayingAccount", "WouldExceedMaxVoteCostLimit",
+  "WouldExceedAccountDataTotalLimit", "MaxLoadedAccountsDataSizeExceeded",
+  "InvalidLoadedAccountsDataSizeLimit", "ResanitizationNeeded", "UnbalancedTransaction",
+  "ProgramCacheHitMaxLimit", "ProgramExecutionTemporarilyRestricted",
+]);
+const UNIT_IX_ERRORS = new Set([
+  "GenericError", "InvalidArgument", "InvalidInstructionData", "InvalidAccountData",
+  "AccountDataTooSmall", "InsufficientFunds", "IncorrectProgramId", "MissingRequiredSignature",
+  "AccountAlreadyInitialized", "UninitializedAccount", "UnbalancedInstruction", "ModifiedProgramId",
+  "ExternalAccountLamportSpend", "ExternalAccountDataModified", "ReadonlyLamportChange",
+  "ReadonlyDataModified", "DuplicateAccountIndex", "ExecutableModified", "RentEpochModified",
+  "NotEnoughAccountKeys", "AccountDataSizeChanged", "AccountNotExecutable", "AccountBorrowFailed",
+  "AccountBorrowOutstanding", "DuplicateAccountOutOfSync", "InvalidError", "ExecutableDataModified",
+  "ExecutableLamportChange", "ExecutableAccountNotRentExempt", "UnsupportedProgramId", "CallDepth",
+  "MissingAccount", "ReentrancyNotAllowed", "PrivilegeEscalation", "InsufficientFundsForRent",
+  "MaxAccountsDataAllocationsExceeded", "MaxAccountsExceeded", "MaxInstructionTraceLengthExceeded",
+  "BuiltinProgramsMustConsumeComputeUnits", "ComputationalBudgetExceeded",
+  "ProgramEnvironmentSetupFailure", "ProgramFailedToComplete", "ProgramFailedToCompile",
+  "Immutable", "IncorrectAuthority", "BorshIoError", "AccountNotRentExempt", "InvalidAccountOwner",
+  "ArithmeticOverflow", "UnsupportedSysvar", "IllegalOwner", "InvalidRealloc",
+  "MaxInstructionStackDepthExceeded",
+]);
+const isU8 = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 255;
+const isU32 = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 0xffff_ffff;
+
+/** Strictly validated Solana TransactionError representation. Malformed/unknown values fall back to getTransaction. */
 function isReverted({ err }: SignatureInfo): boolean {
-  if (typeof err === "string") return TX_ERROR_NAME.test(err);
+  if (typeof err === "string") return UNIT_TX_ERRORS.has(err);
   if (!isReadRecord(err)) return false;
   const keys = Object.keys(err);
   if (keys.length !== 1) return false;
   const key = keys[0]!;
-  if (!TX_ERROR_NAME.test(key)) return false;
   const val = err[key];
   if (key === "InstructionError") {
     if (!Array.isArray(val) || val.length !== 2) return false;
     const [ix, inner] = val;
-    if (typeof ix !== "number" || !Number.isInteger(ix) || ix < 0) return false;
-    if (typeof inner === "string") return TX_ERROR_NAME.test(inner);
+    if (!isU8(ix)) return false;
+    if (typeof inner === "string") return UNIT_IX_ERRORS.has(inner);
     if (isReadRecord(inner)) {
       const innerKeys = Object.keys(inner);
-      return innerKeys.length === 1 && TX_ERROR_NAME.test(innerKeys[0]!) && inner[innerKeys[0]!] !== undefined && inner[innerKeys[0]!] !== null;
+      if (innerKeys.length !== 1) return false;
+      const ik = innerKeys[0]!;
+      if (ik === "Custom") return isU32(inner[ik]);
+      if (ik === "BorshIoError") return typeof inner[ik] === "string";
     }
     return false;
   }
-  return val !== undefined && val !== null && (!isReadRecord(val) || Object.keys(val).length > 0);
+  if (key === "DuplicateInstruction") return isU8(val);
+  if (key === "InsufficientFundsForRent" || key === "ProgramExecutionTemporarilyRestricted") {
+    return isReadRecord(val) && Object.keys(val).length === 1 && isU8(val.account_index);
+  }
+  return false;
 }
 
 /** The listing already says that it reverted, and the indexer only counts those. Not worth a request. */
@@ -509,14 +548,17 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
    * More new rows than the page shows: record the known skipped slot(s) and, once per process,
    * a null slot for unknownExtent. Strictly capped at MAX_LOSS_ROWS total rows per process.
    */
+  let nullLossEmitted = false;
   const lossEvidence = (dropped: SignatureInfo[]): RpcLossGap[] => {
     const remaining = MAX_LOSS_ROWS - lossRows;
     if (remaining <= 0) return [];
     const rows: RpcLossGap[] = [];
-    if (lossRows === 0) rows.push({ slot: null, reason: "fetch-expired" });
+    if (!nullLossEmitted) {
+      nullLossEmitted = true;
+      rows.push({ slot: null, reason: "fetch-expired" });
+    }
     const skippedSlots = [...new Set(dropped.map((entry) => entry.slot))];
     for (const slot of skippedSlots) rows.push({ slot, reason: "fetch-expired" });
-    if (rows.length === 0) rows.push({ slot: null, reason: "fetch-expired" });
     const capped = rows.slice(0, remaining);
     lossRows += capped.length;
     return capped;
@@ -550,6 +592,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     const genuinelyNew = unseenInBounded.filter((entry) => !shown.has(entry.signature));
     const reShown = unseenInBounded.filter((entry) => shown.has(entry.signature));
     const signatures = [...genuinelyNew, ...reShown].slice(0, pageSize);
+    const reachesBack = bounded.some(({ signature }) => isKnown(signature));
     const droppedUnseen = genuinelyNew.slice(pageSize);
     const oversizedUnseen = rawListing.length > asked
       ? rawListing.slice(asked).filter((entry) => !isKnown(entry.signature) && !seenInBounded.has(entry.signature))
@@ -566,7 +609,6 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     for (const entry of stage.values()) if (isReverted(entry)) inHand.set(entry.signature, revertedTransaction(entry));
     const rows = [...stage.values()].sort((a, b) => a.slot - b.slot);
     const candidates = rows.filter((entry) => !inHand.has(entry.signature));
-    const reachesBack = bounded.some(({ signature }) => isKnown(signature));
     // A node that is behind shows rows from before the last listing, and an empty answer shows nothing.
     const newer = bounded.length > 0 && bounded[0]!.slot >= (lastListing?.[0]?.slot ?? 0);
     // An address that had no rows is shown whole as long as the listing is not full.

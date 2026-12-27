@@ -129,7 +129,11 @@ export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
             reject(abortError(init.signal));
             return;
           }
-          Promise.resolve(fetchImpl(url, init)).then(resolve, reject);
+          try {
+            Promise.resolve(fetchImpl(url, init)).then(resolve, reject);
+          } catch (error) {
+            reject(error);
+          }
         },
       };
       if (init.signal) {

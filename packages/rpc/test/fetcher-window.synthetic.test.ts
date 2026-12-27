@@ -228,7 +228,7 @@ test("one process records at most a thousand rows of loss", async (t) => {
 test("a transaction that the listing marks as reverted is delivered without a request", async (t) => {
   const { rows, grow, poll } = setup(t);
   // The last is no error that Solana writes, so the transaction itself decides.
-  grow(4, (at) => [{ InstructionError: [0, "x"] }, null, "AccountInUse", false][at]);
+  grow(4, (at) => [{ InstructionError: [0, "GenericError"] }, null, "AccountInUse", false][at]);
   const { batch, calls } = await poll();
   assert.deepEqual(batch.map((row) => [row.signature, row.slot, row.meta?.err]), rows.map((row) => [row.signature, row.slot, row.err]));
   assert.deepEqual(calls.filter((call) => !call.includes("sample")),
@@ -445,4 +445,32 @@ test("delayed timers during active pacing never recreate a burst", async (t) => 
   for (let i = 1; i < dispatchedAt.length; i += 1) {
     assert.ok(dispatchedAt[i]! - dispatchedAt[i - 1]! >= 130, "actual dispatch spacing >= 130ms");
   }
+});
+
+
+test("unrecognized listing errors fall back to getTransaction and corrected listings recover", async (t) => {
+  const { rows, grow, poll } = setup(t);
+  const errs: unknown[] = [
+    "null",
+    "UnknownError",
+    { ok: false },
+    { InstructionError: [0, { Custom: "bogus" }] },
+    "AccountNotFound",
+    { InstructionError: [0, { Custom: 7 }] },
+  ];
+  grow(errs.length, (at) => errs[at]);
+  const first = await poll();
+  const fetched = first.calls
+    .filter((c) => c.startsWith("getTransaction") && !c.includes("sample"))
+    .map((c) => c.split(" ")[1])
+    .sort();
+  assert.deepEqual(fetched, ["s0", "s1", "s2", "s3"], "unrecognized errors must fall back to getTransaction");
+  assert.equal(first.batch.length, 6, "all 6 rows delivered (4 via getTransaction, 2 valid reverted)");
+  for (const sig of ["s4", "s5"]) {
+    assert.notEqual(first.batch.find((r) => r.signature === sig)?.meta?.err, null, sig + " stays reverted");
+  }
+  for (const row of rows) row.err = null;
+  const second = await poll();
+  assert.equal(second.batch.length, 0);
+  assert.deepEqual(second.loss, []);
 });
