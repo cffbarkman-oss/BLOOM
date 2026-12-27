@@ -27,17 +27,21 @@ import type { HistoryGap } from "./store.js";
  * - `rejected`: the row was malformed (or the list was not a list) and is kept only as `unknownFetchGap(source)`;
  * - `unidentified`: a well-formed `fetch-unavailable` row naming no signature, slot or attempt count,
  *   so it is as unknown as a rejected row;
+ * - `missing`: a hole in a sparse list. The fetcher claimed a row that is not there; the runner passes
+ *   the hole through and its gap journal writes nothing for it, so only this summary reports it;
  * - `unavailable` / `expired`: any other well-formed row; `identified` counts the ones naming a signature or a slot.
  */
-export type FetchGapClass = "rejected" | "unidentified" | "unavailable" | "expired";
+export type FetchGapClass = "rejected" | "unidentified" | "missing" | "unavailable" | "expired";
 
 /** Stable gap codes, always listed in this order. */
 export const RUNNER_EVIDENCE_GAP_CODES = [
   "attempt-limit-refused",
   "batch-not-a-list",
+  "batch-transaction-missing",
   "fetch-evidence-unreadable",
   "fetch-gap-rejected",
   "fetch-gap-unidentified",
+  "fetch-gap-missing",
   "fetch-gap-unavailable",
   "fetch-gap-expired",
   "market-not-supplied",
@@ -64,14 +68,14 @@ export type AttemptLimitDiagnostic =
 export interface FetchGapDiagnostic {
   /** Shape of the batch's `historyGaps` evidence; `unreadable` means that reading it threw. */
   container: "absent" | "list" | "not-a-list" | "unreadable";
-  /** Gap rows `prepareRun` would record. */
+  /** Gap rows `prepareRun` would pass to `recordHistoryGaps`, holes included. */
   total: number;
   /** Rows recorded as exactly `unknownFetchGap(source)`: rejected plus unidentified. */
   unknown: number;
   /** Rows naming a signature or a slot, which a later fetch can target. */
   identified: number;
   counts: Record<FetchGapClass, number>;
-  /** One class per recorded row, in batch order. */
+  /** One class per row, in batch order. Never sparse: a hole is `missing`. */
   classes: FetchGapClass[];
   /** The rows exactly as `prepareRun` would pass them to `recordHistoryGaps`. */
   gaps: HistoryGap[];
@@ -102,7 +106,8 @@ export type MarketReadiness =
     /**
      * `observed`: a stored trade's price naming its quote mint, venue and pool;
      * `unattributed`: a price missing one of those, which the keeper never matches to an order;
-     * `absent`: no stored trade, so no price (never borrowed from elsewhere).
+     * `absent`: the snapshot names no price (never borrowed from elsewhere). Either no trade is
+     * stored or the latest one has no usable price; the snapshot does not say which.
      */
     price: "observed" | "unattributed" | "absent";
     /** Labels the price lacks, in quoteMint, venue, pool order. Empty when there is no price. */
@@ -124,13 +129,16 @@ export interface RunnerEvidenceGapInput {
 export interface RunnerEvidenceGapSummary {
   source: EventSource;
   /**
-   * `refused` when `prepareRun` on these arguments would throw before indexing anything, or when
+   * `refused` when `prepareRun` on these arguments would throw, so that nothing is written, or when
    * the batch is not a list. That second case fails closed on purpose: `prepareRun` would iterate
-   * a string batch one character at a time instead of throwing.
+   * a string batch one character at a time instead of throwing. A decoder is never run here, so
+   * `ready` says nothing about what it would return.
    */
   preparation: "ready" | "refused";
   /** Transactions in the batch, or null when the batch is not a list. */
   transactions: number | null;
+  /** Batch entries that are null, undefined or a hole; `prepareRun` throws on the first one. */
+  missingTransactions: number;
   attemptLimit: AttemptLimitDiagnostic;
   fetchGaps: FetchGapDiagnostic;
   market: MarketReadiness;
@@ -145,6 +153,7 @@ export function summarizeRunnerEvidenceGaps(input: RunnerEvidenceGapInput): Runn
   const { batch, source } = input;
   const attemptLimit = attemptLimitOf(input.options);
   const transactions = Array.isArray(batch) ? batch.length : null;
+  const missingTransactions = Array.isArray(batch) ? countMissing(batch) : 0;
   const fetchGaps = fetchGapsOf(batch, source);
   const market = marketReadinessOf(input.market);
 
@@ -152,9 +161,11 @@ export function summarizeRunnerEvidenceGaps(input: RunnerEvidenceGapInput): Runn
   const applies: Record<RunnerEvidenceGapCode, boolean> = {
     "attempt-limit-refused": attemptLimit.status === "refused",
     "batch-not-a-list": transactions === null,
+    "batch-transaction-missing": missingTransactions > 0,
     "fetch-evidence-unreadable": fetchGaps.container === "unreadable",
     "fetch-gap-rejected": fetchGaps.counts.rejected > 0,
     "fetch-gap-unidentified": fetchGaps.counts.unidentified > 0,
+    "fetch-gap-missing": fetchGaps.counts.missing > 0,
     "fetch-gap-unavailable": fetchGaps.counts.unavailable > 0,
     "fetch-gap-expired": fetchGaps.counts.expired > 0,
     "market-not-supplied": market.status === "not-supplied",
@@ -165,11 +176,13 @@ export function summarizeRunnerEvidenceGaps(input: RunnerEvidenceGapInput): Runn
   };
   const gaps = RUNNER_EVIDENCE_GAP_CODES.filter((code) => applies[code]);
 
-  const refused = attemptLimit.status === "refused" || transactions === null || fetchGaps.container === "unreadable";
+  const refused = attemptLimit.status === "refused" || transactions === null || missingTransactions > 0 ||
+    fetchGaps.container === "unreadable";
   return {
     source,
     preparation: refused ? "refused" : "ready",
     transactions,
+    missingTransactions,
     attemptLimit,
     fetchGaps,
     market,
@@ -201,6 +214,13 @@ function refusesLimit(limit: number): boolean {
   }
 }
 
+/** Entries with nothing in them. `for..of` visits the holes of a sparse list as undefined, like the indexer. */
+function countMissing(entries: readonly unknown[]): number {
+  let missing = 0;
+  for (const entry of entries) if (entry === null || entry === undefined) missing += 1;
+  return missing;
+}
+
 function fetchGapsOf(batch: unknown, source: EventSource): FetchGapDiagnostic {
   try {
     // Read the evidence once, so a getter cannot show this helper one list and the runner another.
@@ -210,11 +230,13 @@ function fetchGapsOf(batch: unknown, source: EventSource): FetchGapDiagnostic {
     const container = evidence === undefined ? "absent" : Array.isArray(evidence) ? "list" : "not-a-list";
     const gaps = fetchEvidence(evidence === undefined ? null : { historyGaps: evidence }, source);
     const blank = unknownFetchGap(source);
-    const classes = gaps.map((gap, position): FetchGapClass => {
+    // `fetchEvidence` keeps the holes of a sparse list, and `map` would skip them uncounted.
+    const classes = Array.from(gaps, (gap: HistoryGap | undefined, position): FetchGapClass => {
+      if (gap === undefined) return "missing";
       if (!sameGap(gap, blank)) return gap.reason === "fetch-expired" ? "expired" : "unavailable";
       return container === "list" && blankRow((evidence as unknown[])[position]) ? "unidentified" : "rejected";
     });
-    const counts: Record<FetchGapClass, number> = { rejected: 0, unidentified: 0, unavailable: 0, expired: 0 };
+    const counts: Record<FetchGapClass, number> = { rejected: 0, unidentified: 0, missing: 0, unavailable: 0, expired: 0 };
     for (const kind of classes) counts[kind] += 1;
     return {
       container,
@@ -229,7 +251,7 @@ function fetchGapsOf(batch: unknown, source: EventSource): FetchGapDiagnostic {
     // `prepareRun` throws on the same read, so it records nothing from this batch.
     return {
       container: "unreadable", total: 0, unknown: 0, identified: 0,
-      counts: { rejected: 0, unidentified: 0, unavailable: 0, expired: 0 }, classes: [], gaps: [],
+      counts: { rejected: 0, unidentified: 0, missing: 0, unavailable: 0, expired: 0 }, classes: [], gaps: [],
     };
   }
 }

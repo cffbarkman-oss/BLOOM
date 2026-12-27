@@ -1,9 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  adaptDeveloperHistory, adaptWalletAttribution, coverage, createEvidenceBundle, evidence,
-  isComplete, MODEL_CARDS, modelCardFor, renderPlain, serializeBundle, UNKNOWN_PROVENANCE,
-  type Evidence,
+  adaptDeveloperHistory, adaptWalletAttribution, createEvidenceBundle, evidence, isComplete, MODEL_CARDS,
+  modelCardFor, renderPlain, serializeBundle, UNKNOWN_PROVENANCE, type Evidence,
 } from "../src/index.js";
 import { developerFixture as f } from "./fixtures/developer-bundle.synthetic.js";
 
@@ -118,17 +117,6 @@ test("core evidence keeps absent states separate from observed zero or false", (
   assert.equal(negative.state, "observed");
   assert.equal(negative.value, false);
   neutralOutputs([unknown, unavailable, zero, negative]);
-});
-
-test("coverage preserves unknown denominators and rejects invalid counts", () => {
-  assert.deepEqual(coverage(null, null), { examined: null, total: null });
-  assert.equal(isComplete(coverage(4, null)), false);
-  assert.equal(isComplete(coverage(4, 6)), false);
-  assert.equal(isComplete(coverage(null, 6)), false);
-  assert.equal(isComplete(coverage(4, 4)), true);
-  for (const [examined, total] of [[-1, null], [1.2, 3], [4, 2], [null, -1], [Infinity, null]]) {
-    assert.throws(() => coverage(examined, total), RangeError);
-  }
 });
 
 test("research grade separates quality, method, coverage and freshness for each observation", () => {

@@ -1,7 +1,9 @@
 /** Source-only package README rendering for scripts/index.mjs. Never import package code. */
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 
 // The registry is itself generated and checked against the source tree by frontier-todos.mjs.
 // Preserve its grouping, titles and design links rather than maintaining a second list of F-items.
@@ -75,29 +77,21 @@ function localModule(file, specifier) {
   return target;
 }
 
-// Parsed export lists keyed by package dir, file and its exact text. The result depends only on
-// those three, so a file whose bytes are unchanged is parsed once per process instead of once per
-// entrypoint and wildcard hop (tcw-unit-tests: one index run re-parsed the same sources many times).
-// The file is still read on every call, failures are never memoised, and callers get fresh copies.
-const exportsMemo = new Map();
-
-function copyExports({ names, reexports }) {
-  return { names: [...names], reexports: reexports.map(entry => ({ ...entry, selected: entry.selected && [...entry.selected] })) };
-}
-
 // Extract syntax rather than loading runtime code or relying on stale compiled declarations.
 // Named re-exports preserve the exported alias; wildcard re-exports link to their source.
+// The file is read every time; a parse is reused only for the same package file with the same bytes.
+const parsed = new Map();
 function readExports(root, dir, file) {
   const text = readFileSync(join(root, dir, file), "utf8");
-  const key = dir + "\0" + file + "\0" + text;
-  const known = exportsMemo.get(key);
-  if (known !== undefined) return copyExports(known);
-  const result = parseExports(dir, file, text);
-  exportsMemo.set(key, copyExports(result));
+  const key = `${dir}/${file}`;
+  const cached = parsed.get(key);
+  if (cached?.text === text) return cached.result;
+  const result = parseExports(text, dir, file);
+  parsed.set(key, { text, result });
   return result;
 }
 
-function parseExports(dir, file, text) {
+function parseExports(text, dir, file) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   if (source.parseDiagnostics.length) throw new Error(`cannot parse ${dir}/${file}`);
   const names = new Set();

@@ -6,6 +6,7 @@ import {
   SPL_TOKEN_PROGRAM,
   SYSTEM_PROGRAM as SOLANA_SYSTEM_PROGRAM,
   TOKEN_2022_PROGRAM,
+  decodeBase58,
   encodeBase58,
 } from "@bark/solana";
 import {
@@ -157,10 +158,11 @@ test("pubkeyBytes refuses every other decoded width", () => {
 });
 
 test("pubkeyBytes refuses more than 44 characters before decoding any of them", t => {
-  // The decoder converts each digit with BigInt, so its calls show whether decoding began.
+  // The BigInt decoder converts each digit with BigInt, so its calls show whether decoding began.
+  // Text over 44 characters always takes that path, so the control decodes 45 characters directly.
   const digits = t.mock.method(globalThis, "BigInt");
-  pubkeyBytes("z".repeat(43));
-  assert.equal(digits.mock.callCount(), 43, "control: the decoder is observed");
+  decodeBase58("z".repeat(45));
+  assert.equal(digits.mock.callCount(), 45, "control: the decoder is observed");
   digits.mock.resetCalls();
   for (const text of ["z".repeat(45), "1".repeat(45), "1" + ATA_PROGRAM, ATA_PROGRAM + "1", "z".repeat(4_096)]) {
     assert.throws(() => pubkeyBytes(text), BAD_ADDRESS, text.length + " characters");

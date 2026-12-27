@@ -86,10 +86,15 @@ function admitted(text: string): boolean {
 test("the copied wording screen agrees with neutralText from @bark/evidence", () => {
   const samples = [
     "", " ", "\t", "\n", "a delegate exists", "no transfer fee extension", "Safe", "unsafe", "SCAM", "CleanUp",
-    "trusted source", "ｓａｆｅ", "ＳＣＡＭ", "ſafe", "ﬆrusted", "safe", "sa fe", "s​afe",
-    "line\nbreak", "tab\there", "bell\u0007", "del\u007F", "\u0000", "nbsp ", "\u0085next line", "é", "Ⅻ",
+    "trusted source", "ｓａｆｅ", "ＳＣＡＭ", "ſafe", "ﬆrusted", "safe", "sa fe",
+    "line\nbreak", "tab\there", "bell\u0007", "del\u007F", "\u0000", "nbsp ", "é", "Ⅻ",
   ];
   for (const text of samples) assert.equal(admitted(text), neutralText(text), JSON.stringify(text));
+  // The panel is stricter here: neutralText lets these hidden characters through, but the panel withholds them.
+  for (const text of ["s\u200bafe", "\u0085next line"]) {
+    assert.equal(neutralText(text), true, JSON.stringify(text));
+    assert.equal(admitted(text), false, JSON.stringify(text));
+  }
   for (const seed of [20261215, 42, 314159]) {
     fc.assert(fc.property(fc.oneof(fc.string({unit: "binary", maxLength: 24}),
       fc.constantFrom("safe", "clean", "trusted", "scam", "ｓａｆｅ", "ſafe").chain(word =>
