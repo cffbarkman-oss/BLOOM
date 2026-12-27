@@ -428,10 +428,13 @@ test("a truncated trace cannot hide an outside program it names", () => {
   const inside = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 8), "Log truncated"] }),
     { programs: plan });
   assert.deepEqual(inside, cutRecord(SUCCEEDED_RECORD, [evidence(LOGS_TRUNCATED), boundary(TOKEN)]));
-  // A cut before that CPI names no outside program.
-  const before = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"] }),
+  // A cut before that CPI still catches Token via innerInstructions; with innerInstructions absent, only truncation stops.
+  const beforeWithInner = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"] }),
     { programs: plan });
-  assert.deepEqual(before.reasons, [evidence(LOGS_TRUNCATED)]);
+  assert.deepEqual(beforeWithInner.reasons, [evidence(LOGS_TRUNCATED), boundary(TOKEN)]);
+  const beforeNoInner = read(changed(succeededReply(), { logs: [...SUCCEEDED_LOGS.slice(0, 6), "Log truncated"], innerInstructions: null }),
+    { programs: plan });
+  assert.deepEqual(beforeNoInner.reasons, [evidence(LOGS_TRUNCATED)]);
   // A badly nested trace is checked the same way.
   const nested = read(changed(succeededReply(), { logs: SUCCEEDED_LOGS.filter((_, at) => at !== 0) }),
     { programs: plan });
@@ -472,7 +475,7 @@ test("every silent cut of the recorded logs stops, never succeeds", () => {
   const hidden = succeededReply();
   hidden.value.logs = SUCCEEDED_LOGS.slice(0, 4);
   assert.deepEqual(read(without(hidden, "err"), { programs: PLAN.filter((program) => program !== TOKEN) }), {
-    ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE)]), outcome: "unknown", accounts: null,
+    ...cutRecord(SUCCEEDED_RECORD, [flag(NO_ERR), evidence(LOGS_OTHER_MESSAGE), boundary(TOKEN)]), outcome: "unknown", accounts: null,
   });
 });
 
@@ -1305,4 +1308,128 @@ test("B4.1a: AccountNotFound and InvalidLoadedAccountsDataSizeLimit reject fabri
   assert.equal(badLimitRec.disposition, "stop");
   assert.equal(badLimitRec.payer.deltaLamports, null);
   assert.deepEqual(badLimitRec.reasons, [evidence(LOGS_EMPTY), flag(LIMIT_UNKNOWN), flag(DROPPED_WITH_FEE)]);
+});
+
+test("B4.1b: pre-execution fee-payer InsufficientFundsForRent is dropped (0n delta with null fee, rejects fabricated fee debit)", () => {
+  // 1. Pre-execution fee-payer rent validation failure with unchanged balances and null fee -> 0n delta, no missing-fee warning.
+  const rentDropped = droppedReply();
+  rentDropped.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  const rentDroppedRec = read(rentDropped);
+  assert.equal(rentDroppedRec.disposition, "stop");
+  assert.equal(rentDroppedRec.payer.deltaLamports, 0n);
+  assert.equal(rentDroppedRec.payer.feeLamports, null);
+  assert.deepEqual(rentDroppedRec.reasons, [evidence(LOGS_EMPTY)]);
+
+  // 2. Pre-execution fee-payer rent validation failure with fabricated 5,000 fee and matching debit -> rejected.
+  const rentFakeFee = droppedReply();
+  rentFakeFee.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  rentFakeFee.value.fee = 5_000;
+  rentFakeFee.value.postBalances[0]! -= 5_000;
+  const rentFakeFeeRec = read(rentFakeFee);
+  assert.equal(rentFakeFeeRec.disposition, "stop");
+  assert.equal(rentFakeFeeRec.payer.deltaLamports, null);
+  assert.deepEqual(rentFakeFeeRec.reasons, [evidence(LOGS_EMPTY), flag(DROPPED_WITH_FEE)]);
+
+  // 3. Legitimate post-execution InsufficientFundsForRent (with execution logs) still permits fee-only rollback.
+  const rentPostExec = succeededReply();
+  rentPostExec.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  rentPostExec.value.accounts = [null, null, null];
+  rentPostExec.value.postBalances = [...rentPostExec.value.preBalances];
+  rentPostExec.value.postBalances[0]! -= 5_100;
+  const rentPostExecRec = read(rentPostExec);
+  assert.equal(rentPostExecRec.disposition, "failed");
+  assert.equal(rentPostExecRec.payer.deltaLamports, -5_100n);
+  assert.equal(rentPostExecRec.payer.feeLamports, 5_100n);
+  assert.deepEqual(rentPostExecRec.reasons, []);
+});
+
+test("B4.1c: ambiguous or contradictory InsufficientFundsForRent evidence never fabricates a payer delta or suppresses missing-fee warning", () => {
+  // 1. Pre-execution fabricated debit with invalid non-empty log [""] and zero consumed units -> null delta.
+  const bogusLog = droppedReply();
+  bogusLog.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  bogusLog.value.logs = [""];
+  bogusLog.value.fee = 5_000;
+  bogusLog.value.postBalances[0]! -= 5_000;
+  const bogusLogRec = read(bogusLog);
+  assert.equal(bogusLogRec.disposition, "stop");
+  assert.equal(bogusLogRec.payer.deltaLamports, null);
+  assert.deepEqual(bogusLogRec.reasons, [evidence(LOGS_NO_PROGRAM)]);
+
+  // 2. Post-execution rent failure (account_index: 2, consumed units, CPIs) with empty logs and null fee -> null delta + NO_FEE.
+  const postEmptyLogs = succeededReply();
+  postEmptyLogs.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  postEmptyLogs.value.logs = [];
+  postEmptyLogs.value.fee = null;
+  postEmptyLogs.value.accounts = [null, null, null];
+  postEmptyLogs.value.postBalances = [...postEmptyLogs.value.preBalances];
+  const postEmptyLogsRec = read(postEmptyLogs);
+  assert.equal(postEmptyLogsRec.disposition, "stop");
+  assert.equal(postEmptyLogsRec.payer.deltaLamports, null);
+  assert.deepEqual(postEmptyLogsRec.reasons, [evidence(LOGS_EMPTY), flag(NO_FEE)]);
+
+  // 3. Contradictory fee-payer rent error with empty logs but nonzero unitsConsumed -> null delta + NO_FEE.
+  const nonzeroUnits = droppedReply();
+  nonzeroUnits.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  nonzeroUnits.value.unitsConsumed = 100;
+  const nonzeroUnitsRec = read(nonzeroUnits);
+  assert.equal(nonzeroUnitsRec.disposition, "stop");
+  assert.equal(nonzeroUnitsRec.payer.deltaLamports, null);
+  assert.deepEqual(nonzeroUnitsRec.reasons, [evidence(LOGS_EMPTY), flag(NO_FEE)]);
+
+  // 4. Contradictory fee-payer rent error with empty logs and non-null innerInstructions -> null delta + NO_FEE.
+  const nonNullInner = droppedReply();
+  nonNullInner.value.err = { InsufficientFundsForRent: { account_index: 0 } };
+  nonNullInner.value.innerInstructions = [];
+  const nonNullInnerRec = read(nonNullInner);
+  assert.equal(nonNullInnerRec.disposition, "stop");
+  assert.equal(nonNullInnerRec.payer.deltaLamports, null);
+  assert.deepEqual(nonNullInnerRec.reasons, [evidence(LOGS_EMPTY), flag(NO_FEE)]);
+});
+
+test("B4.1c.1 & B4.1c.2: contradictory post-execution rent evidence rejects debit and unreadable balances preserve NO_FEE", () => {
+  // B4.1c.1a: post-execution rent failure with complete trace but unitsConsumed: 0 -> null delta + unknown reason.
+  const zeroUnits = succeededReply();
+  zeroUnits.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  zeroUnits.value.unitsConsumed = 0;
+  zeroUnits.value.accounts = [null, null, null];
+  zeroUnits.value.postBalances = [...zeroUnits.value.preBalances];
+  zeroUnits.value.postBalances[0]! -= 5_100;
+  const zeroUnitsRec = read(zeroUnits);
+  assert.equal(zeroUnitsRec.disposition, "unknown");
+  assert.equal(zeroUnitsRec.payer.deltaLamports, null);
+  assert.ok(zeroUnitsRec.reasons.some((r) => r.text.includes("rent-error execution evidence is inconsistent")));
+
+  // B4.1c.1b: post-execution rent failure with out-of-range account_index: 99 -> null delta + unknown reason.
+  const oobIndex = succeededReply();
+  oobIndex.value.err = { InsufficientFundsForRent: { account_index: 99 } };
+  oobIndex.value.accounts = [null, null, null];
+  oobIndex.value.postBalances = [...oobIndex.value.preBalances];
+  oobIndex.value.postBalances[0]! -= 5_100;
+  const oobIndexRec = read(oobIndex);
+  assert.equal(oobIndexRec.disposition, "unknown");
+  assert.equal(oobIndexRec.payer.deltaLamports, null);
+  assert.ok(oobIndexRec.reasons.some((r) => r.text.includes("rent-error execution evidence is inconsistent")));
+
+  // B4.1c.2: unreadable balances (postBalances: null or empty preBalances) preserve NO_FEE alongside BALANCES_UNREADABLE.
+  const nullPost = succeededReply();
+  nullPost.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  nullPost.value.logs = [];
+  nullPost.value.fee = null;
+  nullPost.value.accounts = [null, null, null];
+  (nullPost.value as Record<string, unknown>).postBalances = null;
+  const nullPostRec = read(nullPost);
+  assert.equal(nullPostRec.disposition, "stop");
+  assert.equal(nullPostRec.payer.deltaLamports, null);
+  assert.deepEqual(nullPostRec.reasons, [evidence(LOGS_EMPTY), flag(BALANCES_UNREADABLE), flag(NO_FEE)]);
+
+  const emptyPre = succeededReply();
+  emptyPre.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  emptyPre.value.logs = [];
+  emptyPre.value.fee = null;
+  emptyPre.value.accounts = [null, null, null];
+  emptyPre.value.preBalances = [];
+  const emptyPreRec = read(emptyPre);
+  assert.equal(emptyPreRec.disposition, "stop");
+  assert.equal(emptyPreRec.payer.deltaLamports, null);
+  assert.deepEqual(emptyPreRec.reasons, [evidence(LOGS_EMPTY), flag(BALANCES_UNREADABLE), flag(NO_FEE)]);
 });

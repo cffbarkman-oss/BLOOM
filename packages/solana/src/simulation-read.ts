@@ -211,6 +211,7 @@ const DROPPED_WITH_FEE = "a dropped simulation reports a fee";
 const NOT_CONSERVED = "lamports not conserved: the deltas do not match the fee";
 const FAILED_BEYOND_FEE = "a failed simulation shows balance changes beyond its fee";
 const PAYER_MISMATCH = "the payer's account and post balance disagree";
+const RENT_EVIDENCE_INCONSISTENT = "rent-error execution evidence is inconsistent";
 
 type Dictionary = Record<string, true>;
 
@@ -315,6 +316,13 @@ function soleEntry(value: unknown): [string, unknown] | null {
   if (!isRecord(value)) return null;
   const keys = Object.keys(value);
   return keys.length === 1 ? [keys[0]!, value[keys[0]!]] : null;
+}
+
+function rentErrorAccountAt(err: unknown): number | null {
+  const entry = soleEntry(err);
+  if (entry === null || entry[0] !== "InsufficientFundsForRent" || !isRecord(entry[1])) return null;
+  const { account_index } = entry[1];
+  return isSafeCount(account_index) ? account_index : null;
 }
 
 /** The node's error as names and numbers, or the reason it cannot be read. */
@@ -681,24 +689,37 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
   // An executed run (including post-execution transaction errors) pays a fee.
   // Fee-only account-loading failures may pay a fee without executing instructions.
   // Dropped transactions (e.g. BlockhashNotFound, pre-execution compute-budget refusal) pay none.
+  const rentAt = error !== null && error.name === "InsufficientFundsForRent" ? rentErrorAccountAt(value.err) : null;
+  const preExecRent = error !== null && error.name === "InsufficientFundsForRent"
+    && rentAt === 0
+    && Array.isArray(value.logs) && value.logs.length === 0
+    && consumed === 0
+    && value.innerInstructions === null;
+  const postExecutionError = error !== null && POST_EXECUTION_ERRORS.includes(error.name) && !preExecRent;
+  const rentEvidenceInconsistent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent
+    && (consumed === null || consumed === 0 || rentAt === null || (pre !== null && rentAt >= pre.length));
+  const ambiguousRent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent
+    && (programs === null || rentEvidenceInconsistent);
+  if (rentEvidenceInconsistent && programs !== null) reasons.push(unknown(RENT_EVIDENCE_INCONSISTENT));
   const executed = outcome === "succeeded"
-    || (error !== null && ((error.instruction !== null && budget.status !== "refused") || POST_EXECUTION_ERRORS.includes(error.name)));
+    || (error !== null && ((error.instruction !== null && budget.status !== "refused") || postExecutionError));
   const feeOnlyLoading = outcome === "failed" && !executed && error !== null
     && error.instruction === null && FEE_ONLY_LOADING_ERRORS.includes(error.name);
   const dropped = outcome === "failed" && !executed && !feeOnlyLoading;
   let deltaLamports: bigint | null = null;
-  if (pre === null || post === null || pre.length !== post.length) reasons.push(unknown(BALANCES_UNREADABLE));
-  else if (feeReported && feeLamports === null) reasons.push(unknown(FEE_UNREADABLE));
+  const balancesOk = pre !== null && post !== null && pre.length === post.length;
+  if (!balancesOk) reasons.push(unknown(BALANCES_UNREADABLE));
+  if (feeReported && feeLamports === null) reasons.push(unknown(FEE_UNREADABLE));
   else if (executed && feeLamports === null) reasons.push(unknown(NO_FEE));
   else if (dropped && feeReported) reasons.push(unknown(DROPPED_WITH_FEE));
-  else {
+  else if (balancesOk) {
     let sum = 0n;
     for (let at = 0; at < pre.length; at += 1) sum += post[at]! - pre[at]!;
     const expectedFee = feeLamports ?? 0n;
     if (sum !== -expectedFee) reasons.push(unknown(NOT_CONSERVED));
     else if (outcome === "failed" && pre.some((before, at) => post[at] !== (at === 0 ? before - expectedFee : before))) {
       reasons.push(unknown(FAILED_BEYOND_FEE));
-    } else deltaLamports = post[0]! - pre[0]!;
+    } else if (!ambiguousRent) deltaLamports = post[0]! - pre[0]!;
   }
   const payerAccount = accounts?.find((account) => account.address === payer);
   if (payerAccount !== undefined && post !== null) {
