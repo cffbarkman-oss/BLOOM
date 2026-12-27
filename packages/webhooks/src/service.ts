@@ -299,14 +299,16 @@ export class WebhookService {
     this.#pruneMarketDeliveries(); this.#evictFinished(now);
     if (!this.#transport) return 0;
     this.#running = true;
-    let attempted = 0, processed = 0; const owners: string[] = [];
+    let attempted = 0, processed = 0;
+    // Attempts per owner in this tick. No prototype, because "constructor" is a valid owner ID.
+    const attempts: Record<string, number> = Object.create(null);
     try {
       for (const delivery of [...this.#deliveries.values()]) { // Snapshot: queue writes during a tick wait for the next.
         if (processed >= this.#maxBatch) break;
         if (!this.#deliveries.has(delivery.id) || delivery.due === null || delivery.due > now) continue;
         requireReconCompliance("publication");
         const row = this.#subscriptions.get(delivery.subscriptionId);
-        if (row !== undefined && owners.filter(owner => owner === row.ownerId).length >= perOwner) continue;
+        if (row !== undefined && (attempts[row.ownerId] ?? 0) >= perOwner) continue;
         processed++;
         const at = this.#attemptTime(now, tick.clock), allowed = row !== undefined && row.version === delivery.version &&
           row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event, at);
@@ -326,7 +328,7 @@ export class WebhookService {
         this.#activeSubscription = delivery.subscriptionId;
         delivery.attempts++;
         attempted++;
-        owners.push(row.ownerId);
+        attempts[row.ownerId] = (attempts[row.ownerId] ?? 0) + 1;
         let status: number | undefined;
         try {
           // Signed with this attempt's own time, so a slow batch cannot age it past the receiver's replay window.
@@ -374,14 +376,22 @@ export class WebhookService {
     return at;
   }
   /** Settle a delivery as delivered, dead-lettered or cancelled, then keep only the newest
-   * FINISHED_PER_SUBSCRIPTION finished deliveries of its subscription (oldest finish time evicted first). */
+   * FINISHED_PER_SUBSCRIPTION finished deliveries of its subscription (oldest finish time evicted first, and at equal
+   * times the one queued first).
+   * One eviction is enough: rows are queued unfinished and only this method finishes them, also those that `enqueue`
+   * dead-letters. Each call leaves at most FINISHED_PER_SUBSCRIPTION per subscription. The next one therefore finds at
+   * most that many others. They are counted anew each time, because `enqueue` can finish rows while a send is awaited. */
   #finish(delivery: DeliveryRow, at: number, outcome: Exclude<DeliveryLog["outcome"], "retry">, status?: number): void {
     delivery.due = null;
     this.#log(delivery, at, outcome, status);
-    const older = [...this.#deliveries.values()].filter(other => other !== delivery &&
-      other.subscriptionId === delivery.subscriptionId && other.due === null).sort((a, b) => finishedAt(a) - finishedAt(b));
-    const excess = older.length - (FINISHED_PER_SUBSCRIPTION - 1);
-    for (const other of older.slice(0, Math.max(0, excess))) this.#deliveries.delete(other.id);
+    let others = 0, oldest: DeliveryRow | undefined;
+    for (const other of this.#deliveries.values()) {
+      if (other.due !== null || other === delivery || other.subscriptionId !== delivery.subscriptionId) continue;
+      others++;
+      // Strictly less: the walk is in queue order, so the row queued first wins a tie.
+      if (oldest === undefined || finishedAt(other) < finishedAt(oldest)) oldest = other;
+    }
+    if (oldest !== undefined && others > FINISHED_PER_SUBSCRIPTION - 1) this.#deliveries.delete(oldest.id);
   }
   /** Drop finished deliveries whose last attempt is FINISHED_RETENTION_SECONDS or more before `now`. */
   #evictFinished(now: number): void {
