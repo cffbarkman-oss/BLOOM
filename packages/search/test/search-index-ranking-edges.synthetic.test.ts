@@ -153,7 +153,7 @@ test("a look-alike or split spelling is only a class 1 match", () => {
 
 test("recency compares whole seconds exactly over the full range", () => {
   // The epoch is an observed time and outranks an unknown time. Pairs more
-  // than 2^31 seconds apart, or exactly 2^32, break 32-bit subtraction.
+  // than 2^31 seconds apart, or exactly 2^32, break a plain 32-bit subtraction.
   const newestFirst = [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER - 1, 2 ** 32 + 1, 2 ** 32, 2 ** 31, 1, 0, null];
   // Ids run against the expected order, which exposes a skipped comparison.
   const rows = newestFirst.map((observedAt, i) => row("r" + (9 - i), { observedAt }));
