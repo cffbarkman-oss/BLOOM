@@ -221,7 +221,7 @@ test("a result shares nothing with its frozen source bars", () => {
   assert.equal(barAt(roll(source), 0).volume, THIN);
 });
 
-test("empty, all-gap, single-bar and partial results give whole numbers without touching input", () => {
+test("empty, all-gap, single-bar and partial results give whole numbers", () => {
   const nothing = { barCount: 0, gapCount: 0, partialCount: 0, totalBuckets: 0, totalVolume: 0n, gapRatioBps: null };
   const window = (from: number, to: number): ResampleOptions => ({ ...OPTIONS, window: { startMs: T0 + from * MINUTE, endMs: T0 + to * MINUTE } });
   const cases: [label: string, bars: readonly OhlcvBar[], options: ResampleOptions, expected: ResampleCoverageSummary][] = [
@@ -312,7 +312,7 @@ const DAMAGE: Record<ResampleAuditFindingCode, Damage> = {
     delta: 0n, volumeConserved: true, envelopeConserved: false,
   },
   "volume-mismatch": {
-    // One unit off above 2^53, which a double comparison would miss.
+    // One unit off past 2^53: a double comparison misses it.
     damage: (result) => { barAt(result, 0).volume -= 1n; },
     findings: [["volume-mismatch", "bucket", 0, THIN, THIN - 1n]],
     delta: -1n, volumeConserved: false, envelopeConserved: true,
@@ -427,7 +427,7 @@ test("a relabelled interval breaks the grid but not the value checks", () => {
     ["expected-count-mismatch", 0, 10, 5],
     ["expected-count-mismatch", 1, 10, 5],
   ]);
-  // A base coarser than the bars is refused by the resampler's own grid check.
+  // A coarser base than the bars is refused as misaligned.
   refuses(() => audited({ baseIntervalMs: FIVE }), "misaligned-bar", 1, "bar 1 starts at " + (T0 + MINUTE) + ", not on a 300000 ms boundary");
 });
 
