@@ -242,38 +242,46 @@ test("validation rejects unordered, incomplete or oversized reserves", async (t)
   assert.deepEqual(validateReserved(reserved()), []);
   assert.deepEqual(validateReserved({ reservedBps: 1, rounds: [{ opensAt: -5, shareBps: 1 }, { opensAt: 0, shareBps: 9_999 }] }), []);
 
-  // characterization, not qualification: research-01 launch F6/S8. The release functions do not validate
-  // their schedule; validateReserved (and validateLaunchConfig, as reserved-invalid) is the only guard.
-  // A non-integral share or reserve that skipped it fails with a RangeError where a bigint is made, and is
-  // never rounded. A round that opens at NaN or Infinity never opens: its share is never released, while
-  // the table still shows a cumulative 10,000 bps. Each schedule below is refused by validateReserved.
-  await t.test("characterization: unvalidated non-integral schedules at release time", () => {
-    const supply = 1_000_000n; // a reserve of 650,000 at 6,500 bps
+  // research-01 launch F6/S8, then w4-12b: the release functions check their schedule with assertReserved
+  // and fail closed. Before, a non-integral share or reserve that skipped validateReserved failed with an
+  // unrelated RangeError where a bigint was made. Others returned a partial release. A round that opened at NaN
+  // or Infinity never opened, so half of the reserve stayed unreleased beside a table that showed a
+  // cumulative 10,000 bps. Now each schedule below is refused with the validator's own named reasons, at
+  // every moment, before any amount is computed.
+  await t.test("fail-closed: the release functions refuse an unvalidated non-integral schedule", () => {
+    const supply = 1_000_000n; // a valid reserve of 650,000 at 6,500 bps
+    // The refusal is a plain Error that names exactly these codes, in this order.
+    const refused = (...expected: string[]) => ({
+      name: "Error",
+      message: new RegExp("^invalid reserved supply - " + expected.map((code) => code + ": [^;]+").join("; ") + "$"),
+    });
+    const everyFunctionRefuses = (schedule: ReservedSupply, pattern: ReturnType<typeof refused>, label: string) => {
+      assert.throws(() => reservedAmount(supply, schedule), pattern, label);
+      assert.throws(() => reserveTable(supply, schedule), pattern, label);
+      // Before the first round, inside the schedule and after the last round alike.
+      for (const now of [Number.MIN_SAFE_INTEGER, 999, 1_000, 1_999, 2_000, Number.MAX_SAFE_INTEGER]) {
+        assert.throws(() => releasedBpsAt(schedule, now), pattern, label + " at " + String(now));
+        assert.throws(() => releasedAmountAt(supply, schedule, now), pattern, label + " at " + String(now));
+        assert.throws(() => nextRound(schedule, now), pattern, label + " at " + String(now));
+      }
+    };
+
     const fractionalReserve = reserved({ reservedBps: 6_500.5 });
     assert.deepEqual(codes(fractionalReserve), ["reserved-bps-out-of-range"]);
-    assert.throws(() => reservedAmount(supply, fractionalReserve), RangeError);
-    // Before the first round too: the reserve itself cannot be computed.
-    assert.throws(() => releasedAmountAt(supply, fractionalReserve, 999), RangeError);
-    assert.throws(() => reserveTable(supply, fractionalReserve), RangeError);
+    everyFunctionRefuses(fractionalReserve, refused("reserved-bps-out-of-range"), "6500.5 bps reserve");
 
-    // Fractional round shares that add up to exactly 10,000: the partial release cannot be computed, the
-    // final release is the whole reserve.
+    // Fractional round shares that add up to exactly 10,000: no partial and no final release either.
     const halves = { reservedBps: 6_500, rounds: rounds(2_500.5, 7_499.5) } as unknown as ReservedSupply;
     assert.deepEqual(codes(halves), ["round-share-invalid", "round-share-invalid"]);
-    assert.equal(releasedBpsAt(halves, 1_000), 2_500.5);
-    assert.equal(releasedAmountAt(supply, halves, 999), 0n);
-    assert.throws(() => releasedAmountAt(supply, halves, 1_000), RangeError);
-    assert.throws(() => releasedAmountAt(supply, halves, 1_999), RangeError);
-    assert.equal(releasedAmountAt(supply, halves, 2_000), 650_000n);
-    assert.throws(() => reserveTable(supply, halves), RangeError);
+    everyFunctionRefuses(halves, refused("round-share-invalid", "round-share-invalid"), "halves");
 
-    // An infinite share: nothing can be released once its round opens.
+    // An infinite share.
     const infinite = { reservedBps: 6_500, rounds: rounds(Infinity) } as unknown as ReservedSupply;
     assert.deepEqual(codes(infinite), ["round-share-invalid", "rounds-do-not-sum"]);
-    assert.equal(releasedAmountAt(supply, infinite, 999), 0n);
-    assert.throws(() => releasedAmountAt(supply, infinite, 1_000), RangeError);
+    everyFunctionRefuses(infinite, refused("round-share-invalid", "rounds-do-not-sum"), "infinite share");
 
-    // A round at NaN or Infinity: half of the reserve stays unreleased for good.
+    // A round at NaN or Infinity: no partial release, no table with half the reserve beside a cumulative
+    // 10,000 bps, and no nextRound that reads as everything released or points at a round no time reaches.
     const never = [
       { reservedBps: 6_500, rounds: [{ opensAt: NaN, shareBps: 5_000 }, { opensAt: 2_000, shareBps: 5_000 }] },
       { reservedBps: 6_500, rounds: [{ opensAt: 1_000, shareBps: 5_000 }, { opensAt: Infinity, shareBps: 5_000 }] },
@@ -281,19 +289,15 @@ test("validation rejects unordered, incomplete or oversized reserves", async (t)
     for (const schedule of never) {
       const label = String(schedule.rounds[0]!.opensAt) + ", " + String(schedule.rounds[1]!.opensAt);
       assert.deepEqual(codes(schedule), ["rounds-not-ordered"], label);
-      assert.equal(reservedAmount(supply, schedule), 650_000n, label);
-      assert.equal(releasedBpsAt(schedule, Number.MAX_SAFE_INTEGER), 5_000, label);
-      assert.equal(releasedAmountAt(supply, schedule, Number.MAX_SAFE_INTEGER), 325_000n, label);
-      assert.deepEqual(reserveTable(supply, schedule).map((row) => row.cumulativeBps), [5_000, 10_000], label);
+      everyFunctionRefuses(schedule, refused("rounds-not-ordered"), label);
     }
-    // NaN: nextRound reports that every round has opened, and the table's last row shows half the reserve
-    // beside a cumulative 10,000 bps.
-    assert.equal(nextRound(never[0]!, Number.MAX_SAFE_INTEGER), null);
-    assert.deepEqual(reserveTable(supply, never[0]!).map((row) => row.releasedAmount), [0n, 325_000n]);
-    // Infinity: nextRound points at a round that never opens, and the table prices that row "at Infinity"
-    // as the whole reserve, a release no real time reaches.
-    assert.deepEqual(nextRound(never[1]!, Number.MAX_SAFE_INTEGER), { opensAt: Infinity, shareBps: 5_000 });
-    assert.deepEqual(reserveTable(supply, never[1]!).map((row) => row.releasedAmount), [325_000n, 650_000n]);
+
+    // The same reserve with whole shares and whole opening times is accepted and released in full.
+    const whole = reserved({ rounds: [{ opensAt: 1_000, shareBps: 2_500 }, { opensAt: 2_000, shareBps: 7_500 }] });
+    assert.deepEqual(codes(whole), []);
+    assert.equal(reservedAmount(supply, whole), 650_000n);
+    assert.equal(releasedAmountAt(supply, whole, 1_999), 162_500n);
+    assert.equal(releasedAmountAt(supply, whole, 2_000), 650_000n);
   });
 });
 

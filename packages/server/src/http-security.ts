@@ -29,7 +29,7 @@ const BASE_HEADERS = Object.freeze({
 // No arbitrary requested headers are reflected in preflight replies. These
 // are precisely the custom request headers supported by the HTTP adapters.
 const REQUEST_HEADERS = new Set(["authorization", "content-type", "idempotency-key"]);
-const EXPOSE_HEADERS = "X-Request-Id, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After, WWW-Authenticate, X-Bark-History-Partial, X-Bark-History-Cursor, X-Bark-History-Stale";
+const EXPOSE_HEADERS = "X-Request-Id, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After, WWW-Authenticate, X-Bark-History-Partial, X-Bark-History-Cursor, X-Bark-History-Stale, X-Bark-Chart-Unavailable, X-Bark-History-Unpriced-Trades";
 
 function isCanonicalOrigin(value: unknown): value is string {
   if (typeof value !== "string" || value.includes("*")) return false;

@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-e2e",
   "path": "packages/frontier-e2e",
-  "tests": 9,
+  "tests": 28,
   "readmeRow": "| [@bark/frontier-e2e](docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | @bark/frontier-gates |",
-  "indexRow": "| [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 9 | @bark/frontier-gates | - |",
+  "indexRow": "| [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 28 | @bark/frontier-gates | - |",
   "section": [
     "### @bark/frontier-e2e",
     "",

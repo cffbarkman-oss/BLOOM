@@ -11,8 +11,8 @@ const REQUIRED = ["identity", "warnings", "authority", "fees"] as const;
 const OPTIONAL = ["content", "links"] as const;
 const SECTIONS = [...REQUIRED, ...OPTIONAL] as const;
 const unknown = Object.freeze({ status: "unknown" } as const);
-/** Shown identity must be the stored string: no invisible, reordering or variant-selecting characters. */
-const invisibleText = /[\u061C\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFE00-\uFE0F\uFEFF\u{E0100}-\u{E01EF}]/u;
+/** Shown identity must be the stored string. The blank Braille cell (U+2800) is not default-ignorable. */
+const invisibleText = /[\p{Default_Ignorable_Code_Point}\p{Cc}\u2800]/u;
 
 export function quickPreset(input: {
   identity: IdentityDisclosure;

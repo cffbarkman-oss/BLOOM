@@ -2,9 +2,55 @@
  * Small, allocation-explicit byte helpers. Everything here returns new
  * arrays rather than aliasing caller memory, which keeps decoder output
  * immutable from the caller's point of view.
+ *
+ * Inputs are checked at run time, not only by the TypeScript signature:
+ * JavaScript callers and values from untyped sources can reach these
+ * helpers, and a plain array, a string or an ArrayBuffer would otherwise be
+ * read as garbage (or as zero bytes) instead of failing. Each helper throws
+ * a `TypeError` naming the argument and the kind of value it received. A
+ * byte or string argument is never echoed in the message, because a
+ * mistaken argument may be key material.
  */
 
+/**
+ * A real `Uint8Array` (a `Buffer` included): the typed-array internal slot
+ * AND the `Uint8Array` prototype chain. `ArrayBuffer.isView` goes first and
+ * reads nothing from the value, so a `Proxy` whose prototype claims
+ * `Uint8Array` (and whose `get` trap could invent a length or byte values
+ * above 255) is refused before `instanceof` asks it anything. Uint8Arrays
+ * from another realm (`node:vm`) fail too: copy them with
+ * `new Uint8Array(value)` first.
+ */
+function requireBytes(value: unknown, what: string): asserts value is Uint8Array {
+  if (!ArrayBuffer.isView(value) || !(value instanceof Uint8Array)) {
+    throw new TypeError(what + " must be a Uint8Array, got " + kindOf(value));
+  }
+}
+
+/** A coarse kind for error text. It never includes the value itself. */
+function kindOf(value: unknown): string {
+  if (value === null) return "null";
+  if (typeof value !== "object") return typeof value;
+  if (ArrayBuffer.isView(value)) {
+    // Reached with a Uint8Array only from the string checks (fromHex, utf8).
+    return value instanceof Uint8Array ? "Uint8Array" : "typed array or DataView of another type or realm";
+  }
+  if (Array.isArray(value)) return "array";
+  return value instanceof ArrayBuffer ? "ArrayBuffer" : "object";
+}
+
+/**
+ * A lone UTF-16 surrogate only: with the u flag a valid pair reads as one code
+ * point above U+FFFF, outside this range. Same answer as ES2024
+ * `String.prototype.isWellFormed` (the repo's TypeScript lib is ES2022).
+ */
+const LONE_SURROGATE = /[\uD800-\uDFFF]/u;
+
 export function concatBytes(...parts: Uint8Array[]): Uint8Array {
+  // Check every part before allocating, so a bad part never yields a partial result.
+  for (let i = 0; i < parts.length; i += 1) {
+    requireBytes(parts[i], "concatBytes: part " + i);
+  }
   let total = 0;
   for (const part of parts) {
     total += part.length;
@@ -19,6 +65,10 @@ export function concatBytes(...parts: Uint8Array[]): Uint8Array {
 }
 
 export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  // Both sides are checked: a non-byte value must never compare equal (two
+  // empty plain objects share `length === undefined` and no indexed values).
+  requireBytes(a, "bytesEqual: a");
+  requireBytes(b, "bytesEqual: b");
   if (a.length !== b.length) {
     return false;
   }
@@ -31,6 +81,7 @@ export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 export function toHex(bytes: Uint8Array): string {
+  requireBytes(bytes, "toHex: bytes");
   let out = "";
   for (const byte of bytes) {
     out += byte.toString(16).padStart(2, "0");
@@ -39,6 +90,9 @@ export function toHex(bytes: Uint8Array): string {
 }
 
 export function fromHex(hex: string): Uint8Array {
+  if (typeof hex !== "string") {
+    throw new TypeError("fromHex: hex must be a string, got " + kindOf(hex));
+  }
   const clean = hex.startsWith("0x") ? hex.slice(2) : hex;
   if (clean.length % 2 !== 0) {
     throw new Error("Hex string must have an even length");
@@ -53,8 +107,20 @@ export function fromHex(hex: string): Uint8Array {
   return out;
 }
 
-/** UTF-8 encode without pulling in TextEncoder-dependent code paths. */
+/**
+ * Strict UTF-8 encoding of a well-formed string. `TextEncoder` alone would
+ * coerce a number or object to its string form and turn a lone surrogate
+ * into the bytes of U+FFFD, so two different inputs (for example two PDA
+ * seeds) could encode to the same bytes. Both are refused with a `TypeError`.
+ */
 export function utf8(value: string): Uint8Array {
+  if (typeof value !== "string") {
+    throw new TypeError("utf8: value must be a string, got " + kindOf(value));
+  }
+  const at = value.search(LONE_SURROGATE);
+  if (at !== -1) {
+    throw new TypeError("utf8: lone UTF-16 surrogate at index " + at + " has no UTF-8 encoding");
+  }
   return new TextEncoder().encode(value);
 }
 
@@ -70,6 +136,7 @@ export class ByteReader {
   private offset: number;
 
   constructor(data: Uint8Array) {
+    requireBytes(data, "ByteReader: data");
     this.data = data;
     this.offset = 0;
   }
@@ -82,7 +149,18 @@ export class ByteReader {
     return this.data.length - this.offset;
   }
 
+  /**
+   * Also guards `bytes(length)` and `skip(length)`: a negative length would
+   * move the cursor back over bytes already read, and a fractional, NaN or
+   * string length would leave a cursor that reads `undefined` as a byte.
+   */
   private require(length: number): void {
+    if (typeof length !== "number") {
+      throw new TypeError("ByteReader: length must be a number, got " + kindOf(length));
+    }
+    if (!Number.isSafeInteger(length) || length < 0) {
+      throw new RangeError("ByteReader: length must be a non-negative safe integer, got " + length);
+    }
     if (this.offset + length > this.data.length) {
       throw new RangeError(
         "Buffer underflow: need " + length + " byte(s) at offset " + this.offset +
