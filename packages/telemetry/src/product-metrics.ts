@@ -19,13 +19,16 @@ function metricName(source: MetricSource): string {
   }
 }
 
+/** O6 (9 Dec 2026): targets wait for the first alpha cohort's real numbers. */
+export const NO_TARGET_SET = "no target set";
+
 export interface ProductAnalyticsMetricDefinition {
   readonly name: string;
   readonly denominator: "accepted_product_events";
   readonly window: "explicit_utc_hour_half_open";
   /** Closed selector over accepted product analytics records; no derived joins. */
   readonly source: Readonly<MetricSource>;
-  readonly target: "TODO(Q11)";
+  readonly target: typeof NO_TARGET_SET;
 }
 
 const sources: readonly MetricSource[] = [
@@ -49,14 +52,14 @@ const sources: readonly MetricSource[] = [
   { kind: "support", step: "request_started" },
 ];
 
-/** Q11 is unanswered: no goal, benchmark, success threshold or conversion ratio. */
+/** Q11 is answered, but O6 sets no goal, benchmark, threshold or conversion ratio. */
 export const PRODUCT_ANALYTICS_METRICS: readonly ProductAnalyticsMetricDefinition[] = Object.freeze(sources.map(source =>
   Object.freeze({
     name: metricName(source),
     denominator: "accepted_product_events",
     window: "explicit_utc_hour_half_open",
     source: Object.freeze(source),
-    target: "TODO(Q11)",
+    target: NO_TARGET_SET,
   } as const)));
 
 export interface ProductAnalyticsWindow {

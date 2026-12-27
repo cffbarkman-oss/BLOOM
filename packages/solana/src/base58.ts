@@ -7,6 +7,14 @@
  *
  * Implemented with BigInt: correct for any input length, tuned for the 32-byte
  * keys that dominate Solana traffic (no table-based fast path needed).
+ *
+ * Runtime types are checked, not trusted from the TypeScript signature, because
+ * callers pass JSON-decoded and `as any` values:
+ *   encodeBase58 throws TypeError unless given a Uint8Array (a Buffer is one).
+ *   decodeBase58 throws TypeError unless given a primitive string.
+ *   isBase58 returns false for anything but a primitive string.
+ * Without these checks an array of digit strings passed isBase58, and an array,
+ * number or object decoded to empty bytes instead of failing.
  */
 
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -27,7 +35,18 @@ export class Base58Error extends Error {
   }
 }
 
+/** Names a rejected argument's type without echoing its value, which may be key material. */
+function receivedType(value: unknown): string {
+  if (value === null) {
+    return "null";
+  }
+  return Array.isArray(value) ? "array" : typeof value;
+}
+
 export function encodeBase58(bytes: Uint8Array): string {
+  if (!(bytes instanceof Uint8Array)) {
+    throw new TypeError("encodeBase58 expects a Uint8Array, received " + receivedType(bytes));
+  }
   let leadingZeros = 0;
   while (leadingZeros < bytes.length && bytes[leadingZeros] === 0) {
     leadingZeros += 1;
@@ -49,6 +68,9 @@ export function encodeBase58(bytes: Uint8Array): string {
 }
 
 export function decodeBase58(value: string): Uint8Array {
+  if (typeof value !== "string") {
+    throw new TypeError("decodeBase58 expects a string, received " + receivedType(value));
+  }
   if (value.length === 0) {
     return new Uint8Array(0);
   }
@@ -84,7 +106,7 @@ export function decodeBase58(value: string): Uint8Array {
 }
 
 export function isBase58(value: string): boolean {
-  if (value.length === 0) {
+  if (typeof value !== "string" || value.length === 0) {
     return false;
   }
   for (const char of value) {
