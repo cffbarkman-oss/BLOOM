@@ -111,8 +111,8 @@ function restore() {
 before(() => {
   root = mkdtempSync(join(tmpdir(), "registers-fragments-"));
   const listed = spawnSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
-    ...PACKAGES.flatMap(name => ["packages/" + name, "docs/registers.d/" + name + ".json"]),
-    "apps/web", "docs/registers.d/web.json"],
+    ...PACKAGES.map(name => "packages/" + name),
+    "apps/web", "docs/registers.d"],
     { cwd: SOURCE, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout.split("\0").filter(Boolean);
   for (const path of [...new Set([...listed, ...INPUTS])]) {
     if (!existsSync(join(SOURCE, path))) continue;

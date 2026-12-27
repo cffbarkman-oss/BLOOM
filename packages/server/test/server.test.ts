@@ -1076,6 +1076,7 @@ test("one key exhausting its window does not silence another", async () => {
 });
 
 test("metrics expose per-route counts and latency histograms to an admin key holder", async () => {
+  assert.equal((await fetch(base + "/metrics")).status, 401);
   const response = await fetch(base + "/metrics", {
     headers: { authorization: "Bearer " + adminKey.key },
   });
