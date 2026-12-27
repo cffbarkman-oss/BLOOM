@@ -446,4 +446,13 @@ describe("conduct corroboration level (CE-S5..S9, CE-I1..I3; proposal pending Q-
     ], none).level, "reviewer-verified");
   });
 
+
+  test("a phishing link and its capture may share one subjectRef (T-B1)", () => {
+    const shared = phishingProof("one").map(item => ({ ...item, subjectRef: "link:one" }));
+    assert.equal(assessConductCorroboration(shared, none).level, "reviewer-verified");
+    const second = phishingProof("two", "reviewer-c", "reviewer-d").map(item => ({ ...item, subjectRef: "link:two" }));
+    const level = assessConductCorroboration([...shared, ...second], none).level;
+    assert.notEqual(level, "reported");
+  });
+
 });
