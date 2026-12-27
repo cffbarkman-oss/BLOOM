@@ -955,12 +955,32 @@ function onceOnly(port: LedgerContractImplementationV2): void {
   const undispatched = funded(v.units);
   accept(undispatched, reserveV2(first), "the reservation");
   accept(undispatched, observeV2(closed), "a qualified closure before any handoff");
+  w = witnessOf(undispatched);
+  assert.deepEqual(tuple(w), tupleOf(v.initial), "undispatched closure released to (1, 1, 0, 1, 0)");
+  assert.deepEqual([w.consents, w.payments], [[first.consent], []], "undispatched closure consumes consent, no receipt");
   refuse(undispatched, handoffV2(first), "a handoff of a leg released before its handoff");
   // Nor is a leg that was paid first. The payout may discharge the leg. A ledger that pays only handed-off
-  // legs faults instead. Either way no handoff may follow.
+  // legs faults instead, recording the proved debit and holding the scope. Either way no handoff may follow.
   const unsent = funded(v.units);
   accept(unsent, reserveV2(first), "the reservation");
-  unsent.apply(observeV2(paid));
+  const beforeUnsent = witnessOf(unsent);
+  const unsentOutcome = unsent.apply(observeV2(paid));
+  assert.ok(unsentOutcome === "accepted" || unsentOutcome === "refused", "payout before handoff: outcome missing");
+  w = witnessOf(unsent);
+  const unsentFaults = w.faults.filter(fault => !beforeUnsent.faults.some(prior => prior.id === fault.id));
+  if (unsentFaults.length === 0) {
+    assert.equal(unsentOutcome, "accepted", "payout before handoff without fault must be accepted");
+    assert.equal(w.held, beforeUnsent.held, "payout before handoff without fault must not hold the scope");
+    assert.deepEqual(tuple(w), tupleOf(v.paid), "payout before handoff discharged to (1, 0, 1, 0, 0)");
+    assert.deepEqual(w.payments, [{ claim: first.id, owner: alice, units: v.units }], "payout before handoff recorded one receipt");
+  } else {
+    assert.deepEqual(w.faults.filter(fault => !unsentFaults.includes(fault)), beforeUnsent.faults, "payout before handoff: changed a recorded fault");
+    assert.deepEqual(unsentFaults.map(fault => [fault.debit, fault.credited]), [[v.units, v.units]], "payout before handoff left its debit unrecorded");
+    assert.equal(w.held, true, "payout before handoff: fault without a hold");
+    const was = beforeUnsent.backing;
+    const left = was === "unknown" ? "unknown" : was - v.units;
+    assert.deepEqual({ ...w, faults: beforeUnsent.faults }, { ...beforeUnsent, backing: left, held: true }, "payout before handoff: changed beyond its debit");
+  }
   refuse(unsent, handoffV2(first), "a handoff of a leg paid before its handoff");
 
   // Each row holds one missing or wrong field and runs in a fresh funded scope, leg reserved. A payout's
@@ -1079,6 +1099,7 @@ function partialBatch(port: LedgerContractImplementationV2): void {
   // Three separately dispatched obligations: one reservation, then one handoff per leg.
   const dispatch = (session: LedgerSessionV2) => {
     accept(session, reserveV2(...legs), "reserve all three legs");
+    assert.deepEqual(tuple(witnessOf(session)), tupleOf(v.reserved), "reserved tuple before handoff (15, 15, 0, 0, 15)");
     for (const leg of legs) accept(session, handoffV2(leg), "a handoff of each leg");
   };
   dispatch(s);
