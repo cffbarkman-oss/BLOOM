@@ -1,7 +1,7 @@
 export type BaseUnitDomain = "signed" | "unsigned" | "positive";
 
 const patterns: Readonly<Record<BaseUnitDomain, RegExp>> = {
-  signed: /^-?(?:0|[1-9][0-9]*)$(?![\s\S])/u,
+  signed: /^(?:0|-?[1-9][0-9]*)$(?![\s\S])/u,
   unsigned: /^(?:0|[1-9][0-9]*)$(?![\s\S])/u,
   positive: /^[1-9][0-9]*$(?![\s\S])/u,
 };

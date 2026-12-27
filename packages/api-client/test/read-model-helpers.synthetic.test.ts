@@ -30,7 +30,7 @@ test("base-unit parser accepts exact signed integers without Number coercion", (
   assert.equal(parseBaseUnits("90071992547409931234567890"), 90071992547409931234567890n);
   assert.equal(parseBaseUnits("-90071992547409931234567890"), -90071992547409931234567890n);
   assert.equal(parseBaseUnits("0", "unsigned"), 0n);
-  assert.equal(parseBaseUnits("-0"), 0n);
+  assert.throws(() => parseBaseUnits("-0"), TypeError);
   assert.equal(parseBaseUnits("1", "positive"), 1n);
   for (const value of ["-1", "-0"]) assert.throws(() => parseBaseUnits(value, "unsigned"), TypeError);
   assert.throws(() => parseBaseUnits("0", "positive"), TypeError);
