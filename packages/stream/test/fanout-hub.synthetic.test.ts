@@ -364,6 +364,8 @@ describe("fan-out hub: waking subscribers", () => {
 
   test("the documented consumer loop delivers all events and ends on overflow", async () => {
     const hub = createFanoutHub<number>({ maxSubscribers: 2, maxQueueDepth: 4 });
+    let markSent!: () => void;
+    const allSent = new Promise<void>((done) => { markSent = done; });
     const consume = async (subscription: FanoutSubscription<number>, stallAt: number): Promise<[number[], string]> => {
       const got: number[] = [];
       for (;;) {
@@ -371,8 +373,8 @@ describe("fan-out hub: waking subscribers", () => {
         const read = subscription.take(1);
         if (read.status === "ended") return [got, read.reason];
         got.push(...payloads(read));
-        // Stands for a socket that never drains.
-        while (got.length === stallAt && hub.counts().evicted === 0) await nextTurn();
+        // Stands for a socket that does not drain until all events are sent.
+        if (got.length === stallAt) await allSent;
       }
     };
     const healthy = consume(join(hub, "mint-a"), -1);
@@ -382,8 +384,9 @@ describe("fan-out hub: waking subscribers", () => {
       send(hub, "mint-a", n);
       await nextTurn();
     }
-    assert.deepEqual(await stalled, [[0, 1, 2], "overflow"]);
+    markSent();
     hub.close();
+    assert.deepEqual(await stalled, [[0, 1, 2], "overflow"]);
     assert.deepEqual(await healthy, [all, "closed"]);
   });
 });
