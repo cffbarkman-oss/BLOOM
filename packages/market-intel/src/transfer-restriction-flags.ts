@@ -121,6 +121,8 @@ export interface TransferBlockPart {
   text: string;
   /** The state of the authority that can change this setting (S-17); null when no key can. */
   changeAuthority: FlagStatus | null;
+  /** The source this part's observation rests on, with its scope; empty when the part is not observed. */
+  basis: FactSource[];
 }
 
 export interface TransferRestrictionFlag {
@@ -166,6 +168,8 @@ interface Outcome {
   statement: string | null;
   addresses: string[];
   changeAuthority: FlagStatus | null;
+  /** Set when an unresolved aggregate still carries observed statements from its parts. */
+  partial?: boolean;
 }
 
 const UNKNOWN_REASONS: readonly string[] = ["field-missing", "no-provider-record", "ambiguous", "method-unpublished"];
@@ -337,7 +341,13 @@ export function transferRestrictionFactsOfMint(mint: Token2022Mint, program: "sp
   const close = mint.mintCloseAuthority;
   const state = mint.defaultAccountState;
   return {
-    closeAuthority: close === null ? absence<CloseAuthorityFacts>({ extension: false }) : seen({ extension: true, authority: holder(close.closeAuthority) }),
+    // A close extension whose key was cleared reads as revoked, an absence, so it turns unknown too.
+    closeAuthority:
+      close === null
+        ? absence<CloseAuthorityFacts>({ extension: false })
+        : close.closeAuthority === null
+          ? absence<CloseAuthorityFacts>({ extension: true, authority: { present: false } })
+          : seen({ extension: true, authority: holder(close.closeAuthority) }),
     // The Pausable value is not decoded (its live shape is unverified, spec), so this read knows only that it exists.
     pause: mint.extensions.some((entry) => entry.type === PAUSABLE) ? { ...NOT_INTEGRATED } : absence<PauseFacts>({ extension: false }),
     nonTransferable: mint.nonTransferable ? seen(true) : absence(false),
@@ -362,8 +372,14 @@ export function missingTransferRestrictionFacts(missing: MissingFact): TransferR
 
 // ---------------------------------------------------------------- flags
 
-function notObserved(fact: MissingFact): Outcome {
-  return { status: fact.status, reason: fact.reason, statement: null, addresses: [], changeAuthority: null };
+/** changeAuthority stays null only for established inapplicability; a setting that was not observed leaves it not known. */
+function notObserved(fact: MissingFact, changeAuthority: FlagStatus | null = null): Outcome {
+  return { status: fact.status, reason: fact.reason, statement: null, addresses: [], changeAuthority };
+}
+
+/** The status of an authority fact, whether or not the setting it governs was observed. */
+function authorityStatus(fact: Fact<AddressSlot>): FlagStatus {
+  return fact.status === "observed" ? slotStatus(fact) : fact.status;
 }
 
 function observedOutcome(blocks: boolean, statement: string, addresses: string[] = [], changeAuthority: FlagStatus | null = null): Outcome {
@@ -411,7 +427,7 @@ function nonTransferablePart(fact: Fact<boolean>): Outcome {
 }
 
 function defaultFrozenPart(fact: Fact<DefaultAccountStateFacts>, freeze: Fact<AddressSlot>): Outcome {
-  if (fact.status !== "observed") return notObserved(fact);
+  if (fact.status !== "observed") return notObserved(fact, authorityStatus(freeze));
   const state = fact.value;
   if (!state.extension) return observedOutcome(false, "No default-account-state extension");
   const authority = slotStatus(freeze);
@@ -434,10 +450,11 @@ function defaultFrozenPart(fact: Fact<DefaultAccountStateFacts>, freeze: Fact<Ad
 }
 
 function pausedPart(fact: Fact<PauseFacts>): Outcome {
-  if (fact.status !== "observed") return notObserved(fact);
+  // An undecoded or unread Pausable leaves the pause authority not known, never inapplicable.
+  if (fact.status !== "observed") return notObserved(fact, fact.status);
   const pause = fact.value;
   if (!pause.extension) return observedOutcome(false, "No pause extension");
-  if (pause.paused.status !== "observed") return notObserved(pause.paused);
+  if (pause.paused.status !== "observed") return notObserved(pause.paused, authorityStatus(pause.authority));
   const authority = slotStatus(pause.authority);
   if (pause.paused.value) {
     const resume =
@@ -467,13 +484,27 @@ function combinedAuthority(statuses: readonly (FlagStatus | null)[]): FlagStatus
 /** Any part in force blocks; all parts absent is not blocked; otherwise a check ran without an answer (unknown) before one that could not run. */
 function blockedOutcome(parts: readonly Outcome[]): Outcome {
   const changeAuthority = combinedAuthority(parts.map((part) => part.changeAuthority));
-  const blocking = parts.filter((part) => part.status === "observed-true");
-  if (blocking.length > 0) return observedOutcome(true, blocking.map((part) => part.statement).join(". "), [], changeAuthority);
+  // Every observed part keeps its statement, with its S-17 authority pairing, in the summary whatever the
+  // aggregate is; an unresolved aggregate keeps its exact reason text after them.
+  const statements = (keepAbsent: boolean): string[] =>
+    parts
+      .filter((part) => part.statement !== null && (keepAbsent || part.status === "observed-true" || part.statement.includes(";")))
+      .map((part) => part.statement as string);
+  if (parts.some((part) => part.status === "observed-true")) return observedOutcome(true, statements(false).join(". "), [], changeAuthority);
   if (parts.every((part) => part.status === "observed-false")) {
-    return observedOutcome(false, parts.map((part) => part.statement).join(". "), [], changeAuthority);
+    return observedOutcome(false, statements(true).join(". "), [], changeAuthority);
   }
-  const missing = parts.find((part) => part.status === "unknown") ?? parts.find((part) => part.status === "unavailable");
-  return { ...(missing as Outcome), statement: null, addresses: [], changeAuthority };
+  const missing = (parts.find((part) => part.status === "unknown") ?? parts.find((part) => part.status === "unavailable")) as Outcome;
+  const paired = statements(false);
+  if (paired.length === 0) return { ...missing, statement: null, addresses: [], changeAuthority };
+  return {
+    status: missing.status,
+    reason: missing.reason,
+    statement: paired.join(". ") + ". " + FLAG_REASON_TEXT[missing.reason as FlagReason],
+    addresses: [],
+    changeAuthority,
+    partial: true,
+  };
 }
 
 function isoTime(seconds: number): string {
@@ -498,16 +529,26 @@ function buildFlag(
   parts: TransferBlockPart[] = [],
 ): TransferRestrictionFlag {
   const observed = outcome.statement !== null && source !== null;
+  // A partial summary names the scope of its observed statements but is not itself an observation.
+  const scoped = observed && outcome.partial !== true;
   return {
     id,
     label: FLAG_LABELS[id],
     status: outcome.status,
     reason: outcome.reason,
     text: observed ? outcome.statement + ". Scope: this mint account, " + sourceScope(source) + "." : outcomeText(outcome),
-    basis: observed ? [{ ...source }] : [],
+    basis: scoped ? [{ ...source }] : [],
     addresses: [...outcome.addresses],
     changeAuthority: outcome.changeAuthority,
-    parts,
+    parts: parts.map((part) =>
+      source === null || (part.status !== "observed-true" && part.status !== "observed-false")
+        ? part
+        : {
+            ...part,
+            text: part.text + " Scope: this mint account, " + sourceScope(source) + ".",
+            basis: [{ ...source }],
+          },
+    ),
   };
 }
 
@@ -548,6 +589,7 @@ export function assessTransferRestrictionFlags(
     reason: outcome.reason,
     text: outcomeText(outcome),
     changeAuthority: outcome.changeAuthority,
+    basis: [],
   }));
 
   const flags = [

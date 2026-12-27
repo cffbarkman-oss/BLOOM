@@ -542,3 +542,76 @@ describe("contract", () => {
     }
   });
 });
+
+describe("review fix-forward for #424", () => {
+  test("defect 1: a cleared close key beside an unnamed extension is unknown, a held one stays observed", () => {
+    const cleared = assessMint(token2022([entry(300, Uint8Array.of(7)), CLOSE(new Uint8Array(32))]));
+    const close = flag(cleared, "close-authority");
+    assert.equal(close.status, "unknown");
+    assert.equal(close.reason, "field-missing");
+    assert.doesNotMatch(close.text, /revoked/);
+    const held = assessMint(token2022([entry(300, Uint8Array.of(7)), CLOSE(KEY_CLOSE)]));
+    assert.equal(flag(held, "close-authority").status, "observed-true");
+    const plain = assessMint(token2022([CLOSE(new Uint8Array(32))]));
+    assert.equal(flag(plain, "close-authority").status, "observed-false");
+  });
+
+  test("defect 2: missing pause evidence keeps the pause authority not known in the aggregate", () => {
+    const undecoded = flag(assessMint(token2022([PAUSABLE(KEY_PAUSE, 0)], null)), "transfer-blocked");
+    assert.notEqual(undecoded.changeAuthority, "observed-false");
+    assert.equal(undecoded.parts.find((part) => part.id === "paused")?.changeAuthority, "unavailable");
+
+    const facts = absentFacts();
+    facts.pause = seen({
+      extension: true,
+      paused: { status: "unknown", reason: "ambiguous" },
+      authority: seen({ present: true, address: PAUSE_ADDRESS }),
+    });
+    const present = flag(assessTransferRestrictionFlags(MINT, sourced(facts)), "transfer-blocked");
+    assert.equal(present.parts.find((part) => part.id === "paused")?.changeAuthority, "observed-true");
+    assert.equal(present.changeAuthority, "observed-true");
+
+    facts.pause = seen({
+      extension: true,
+      paused: { status: "unknown", reason: "ambiguous" },
+      authority: { status: "unknown", reason: "field-missing" },
+    });
+    const unknown = flag(assessTransferRestrictionFlags(MINT, sourced(facts)), "transfer-blocked");
+    assert.equal(unknown.parts.find((part) => part.id === "paused")?.changeAuthority, "unknown");
+    assert.notEqual(unknown.changeAuthority, "observed-false");
+  });
+
+  test("defect 3: mixed states keep the S-17 pause pairing in the summary", () => {
+    const facts = absentFacts();
+    facts.defaultAccountState = seen({ extension: true, state: "frozen" });
+    facts.freezeAuthority = seen({ present: true, address: encodeBase58(KEY_FREEZE) });
+    facts.pause = seen({ extension: true, paused: seen(false), authority: { status: "unknown", reason: "field-missing" } });
+    const blocked = flag(assessTransferRestrictionFlags(MINT, sourced(facts)), "transfer-blocked");
+    assert.equal(blocked.status, "observed-true");
+    assert.match(blocked.text, /New token accounts start frozen/);
+    assert.match(blocked.text, /Not paused now; pause authority not known\./);
+
+    facts.nonTransferable = { status: "unknown", reason: "field-missing" };
+    facts.defaultAccountState = seen({ extension: false });
+    const unresolved = flag(assessTransferRestrictionFlags(MINT, sourced(facts)), "transfer-blocked");
+    assert.equal(unresolved.status, "unknown");
+    assert.match(unresolved.text, /Not paused now; pause authority not known\./);
+    assert.ok(unresolved.text.includes(FLAG_REASON_TEXT["field-missing"]));
+    assert.deepEqual(unresolved.basis, []);
+  });
+
+  test("defect 4: observed parts keep scoped provenance when the aggregate is unresolved", () => {
+    const facts = absentFacts();
+    facts.defaultAccountState = { status: "unknown", reason: "field-missing" };
+    facts.pause = { status: "unavailable", reason: "not-integrated" };
+    const blocked = flag(assessTransferRestrictionFlags(MINT, sourced(facts)), "transfer-blocked");
+    assert.equal(blocked.status, "unknown");
+    const part = blocked.parts.find((item) => item.id === "non-transferable");
+    assert.equal(part?.status, "observed-false");
+    assert.deepEqual(part?.basis, [barkRead()]);
+    assert.ok(part?.text.endsWith(SCOPE));
+    for (const item of blocked.parts.filter((p) => p.status === "unknown" || p.status === "unavailable")) {
+      assert.deepEqual(item.basis, []);
+    }
+  });
+});
