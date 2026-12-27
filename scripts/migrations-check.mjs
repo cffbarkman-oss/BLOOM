@@ -16,7 +16,9 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
+import { createRequire } from "node:module";
+// Loaded with require: an ESM import first scans all of typescript.js for its exports (tcw-script-gates).
+const ts = createRequire(import.meta.url)("typescript");
 
 const REFERENCE_NAME = /^(\d{4})_([a-z][a-z0-9]*(?:_[a-z0-9]+)*)\.sql$/;
 const NAME = /^(\d{3})_([a-z][a-z0-9]*(?:_[a-z0-9]+)*)\.sql$/;

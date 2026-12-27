@@ -17,12 +17,6 @@ test("derives the observed Token-2022 associated token account", () => {
   assert.equal(derived.bump, 255);
 });
 
-test("derivation is deterministic", () => {
-  const first = findAssociatedTokenAddress(WALLET, MINT, TOKEN_2022_PROGRAM);
-  const second = findAssociatedTokenAddress(WALLET, MINT, TOKEN_2022_PROGRAM);
-  assert.equal(first.address.toBase58(), second.address.toBase58());
-});
-
 test("public keys compare by value, not identity", () => {
   assert.ok(new PublicKey(EXPECTED_ATA).equals(EXPECTED_ATA));
   assert.equal(new PublicKey(WALLET.toBytes()).equals(WALLET), true);

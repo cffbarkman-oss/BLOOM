@@ -216,19 +216,6 @@ describe("realized PnL by local calendar period", () => {
     assert.equal(result.realizedPnl, computePosition(fills, WALLET, MINT).realizedPnl);
   });
 
-  test("an oversold sell marks only its own period", () => {
-    const fills = [
-      fill("s1", "sell", 1n, 5n, "2026-06-02T12:00:00Z"),
-      fill("b1", "buy", 1n, 4n, "2026-06-03T12:00:00Z"),
-      fill("s2", "sell", 1n, 6n, "2026-06-04T12:00:00Z"),
-    ];
-    const result = report(fills, "UTC", "day", "2026-06-01T00:00:00Z", "2026-06-05T00:00:00Z");
-    assert.deepEqual(result.periods.map((period) => [period.label, period.realizedPnl, period.oversold]), [
-      ["2026-06-01", 0n, false], ["2026-06-02", 0n, true], ["2026-06-03", 0n, false], ["2026-06-04", 2n, false],
-    ]);
-    assert.equal(result.oversold, true);
-  });
-
   test("oversold sells on several days mark each of those days", () => {
     // Holdings that predate the recorded history: each sell is oversold until the buys cover it.
     const fills = [

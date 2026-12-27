@@ -249,6 +249,15 @@ export class WalletTrackingStore {
     }) };
   }
 
+  /** Every wallet on one user's own list, sorted exactly like list(). It takes
+   * only a principal, never an address. Each call returns a new array. */
+  owned(userId: string): readonly TrackedWallet[] {
+    this.#assertEnabled();
+    requireUser(userId);
+    return [...(this.#users.get(userId)?.byId.values() ?? [])].map(member => member.record)
+      .sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
+
   activity(userId: string, id: string, options: TrackingPageOptions = {}): WalletActivityPage | null {
     this.#assertEnabled();
     const tracked = this.get(userId, id);

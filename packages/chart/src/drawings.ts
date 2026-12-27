@@ -248,9 +248,21 @@ export function startHistory(set: DrawingSet): DrawingHistory {
 /**
  * Applies an edit as a new undo step. Any redo steps are dropped, as in every editor. The oldest
  * undo step is dropped past `MAX_HISTORY`, so a long session stays bounded.
+ *
+ * Undo restores an earlier set with its earlier `nextId`, while the undone sets in `future` still
+ * hold the ids handed out since. Counting on from the restored value would give a new drawing the
+ * id of an undone one, and a selection or note keyed by that id would then point at the wrong
+ * drawing. So each edit counts on from the highest `nextId` in the present or the redo steps. Every
+ * edit type carries it over, because any edit drops the redo steps and with them the only record
+ * of the higher counter. The undo step keeps the present set itself, so undo returns that object.
  */
 export function editHistory(history: DrawingHistory, edit: DrawingEdit): DrawingHistory {
-  const present = applyDrawingEdit(history.present, edit);
+  let nextId = history.present.nextId;
+  for (const undone of history.future) {
+    if (undone.nextId > nextId) nextId = undone.nextId;
+  }
+  const base = nextId === history.present.nextId ? history.present : freezeSet({ ...history.present, nextId });
+  const present = applyDrawingEdit(base, edit);
   const past = [...history.past, history.present].slice(-MAX_HISTORY);
   return Object.freeze({ past: Object.freeze(past), present, future: Object.freeze([]) });
 }
