@@ -7,6 +7,38 @@ import { exact, plus } from "../packages/frontier-ledger/dist/src/exact.js";
 import { policy, direction, matrix, earning, collection, occurrence, claim, price, grant, delivery } from
   "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 
+const identifier = value => typeof value === "string" && value.trim().length > 0;
+const unsigned = value => typeof value === "bigint" && value >= 0n;
+const fraction = value => unsigned(value?.numerator) && typeof value.denominator === "bigint" && value.denominator > 0n;
+
+// Array predicates skip holes. Missing evidence must invalidate the whole comparison.
+function everyEntry(items, valid) {
+  if (!Array.isArray(items)) return false;
+  for (let i = 0; i < items.length; i++) {
+    if (!Object.hasOwn(items, i) || !valid(items[i])) return false;
+  }
+  return true;
+}
+
+function comparableEvent(event) {
+  if (event?.kind === "claim") {
+    return identifier(event.id) && identifier(event.owner) && unsigned(event.units);
+  }
+  if (event?.kind !== "close") return false;
+  const p = event.period;
+  if (!unsigned(p?.start) || p.end !== p.start + 86_400n || p.complete !== true ||
+      !Array.isArray(p.changes) || p.changes.length !== 0 ||
+      !isDeepStrictEqual(p.splits, [{
+        effectiveAt: 0n, directions: [{ kind: "holders", target: "holder-pool", millionths: 1_000_000n }],
+      }])) return false;
+  if (!everyEntry(p.opening, h => identifier(h?.owner) && unsigned(h.units)) ||
+      !everyEntry(p.earnings, e => identifier(e?.id) && unsigned(e.at) && e.at >= p.start && e.at <= p.end &&
+        unsigned(e.creator?.numerator) && e.creator.denominator === 1n)) return false;
+  // Only reject duplicate IDs within a manifest. Preserve ledger replay order.
+  const ids = p.earnings.map(e => e.id).sort();
+  return ids.every((id, i) => i === 0 || id !== ids[i - 1]);
+}
+
 const sum = amounts => amounts.reduce(plus, exact(0n));
 function grouped(lots, field) {
   const amounts = new Map();
@@ -18,12 +50,24 @@ function grouped(lots, field) {
     .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
     .map(([key, amount]) => ({ [field]: key, amount }));
 }
-function view(snapshot, decision) {
-  // A derived holder lot is an allocation of an existing earning; count the
-  // original pool once, even after its remaining amount has been consumed.
+
+export function view(snapshot, decision) {
+  if (!everyEntry(snapshot?.lots, l => identifier(l?.source) && identifier(l.instruction) &&
+      ["creator", "holder", "holder-pool", "charity-held", "pending"].includes(l.purpose) &&
+      fraction(l.earned) && fraction(l.remaining)) ||
+      !everyEntry(snapshot.receipts, r => unsigned(r?.spendableCredit))) {
+    throw new TypeError("invalid history snapshot");
+  }
+  // A holder without an instruction gets a pending allocation (Q10).
+  // An unresolved split is also pending, but has no source pool.
+  function original(lot) {
+    if (lot.purpose === "holder") return false;
+    return lot.purpose !== "pending" ||
+      !snapshot.lots.some(other => other.source === lot.source && other.purpose === "holder-pool");
+  }
   return {
     decision,
-    accrued: sum(snapshot.lots.filter(l => l.purpose !== "holder").map(l => l.earned)),
+    accrued: sum(snapshot.lots.filter(original).map(l => l.earned)),
     claimed: snapshot.receipts.reduce((n, r) => n + r.spendableCredit, 0n),
     outstanding: grouped(snapshot.lots.filter(l => l.purpose === "creator" || l.purpose === "holder"), "owner"),
     pending: grouped(snapshot.lots.filter(l => l.purpose !== "creator" && l.purpose !== "holder"), "target"),
@@ -33,13 +77,12 @@ function view(snapshot, decision) {
 export function compareHistoryImplementation(events) {
   // The fixed history cohort is deliberately constant-policy/integer-funded.
   // Other histories are not claimed comparable by this adapter.
-  const closes = events.filter(e => e.kind === "close");
-  if (closes.some(({ period: p }) => p.changes.length || !p.opening || !p.complete ||
-      p.end - p.start !== 86_400n || p.earnings.some(e => e.creator.denominator !== 1n) ||
-      p.splits.length !== 1 || p.splits[0].effectiveAt !== 0n ||
-      !isDeepStrictEqual(p.splits[0].directions, [{ kind: "holders", target: "holder-pool", millionths: 1_000_000n }]))) {
+  // Read each supplied value once before validation and replay.
+  events = structuredClone(events);
+  if (!everyEntry(events, comparableEvent) || events.length === 0) {
     return { unavailable: "history outside constant-policy synthetic fixture cohort" };
   }
+  const closes = events.filter(e => e.kind === "close");
   const owners = [...new Set([
     ...closes.flatMap(({ period }) => period.opening.map(h => h.owner)),
     ...events.filter(e => e.kind === "claim").map(e => e.owner),
