@@ -304,6 +304,10 @@ const SEED_PREFIX = "platform_config";
 /** The default key: 32 zero bytes. */
 const DEFAULT_KEY = encodeBase58(new Uint8Array(32));
 const PROGRAM = new PublicKey(LAUNCHLAB_DEVNET_PROGRAM_ID);
+/** Raydium CPMM devnet program ID (spec §4.1, recorded fixture cpmm-amm-config-0). */
+const CPMM_DEVNET_PROGRAM = new PublicKey("DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb");
+/** Spec §4.1 requires CPMM AmmConfig index 0, derived independently of caller input. */
+const CPMM_DEVNET_AMM_CONFIG_0 = findProgramAddress(["amm_config", new Uint8Array([0, 0])], CPMM_DEVNET_PROGRAM).address.toBase58();
 const ACCOUNT = VENUE_FEE_ACCOUNTS["launchlab-platform-config"];
 /** IDL padding: the last 78 bytes, after curve_rule_manager. */
 const PADDING_OFFSET = 866;
@@ -416,7 +420,7 @@ function fieldValue(view: DataView, data: Uint8Array, kind: LaunchLabPlatformFie
   if (kind === "u64") return view.getBigUint64(offset, true);
   if (kind === "u8") return view.getUint8(offset);
   // Text is copied, so a caller cannot change the account.
-  return data.slice(offset, offset + size);
+  return Uint8Array.from(data.subarray(offset, offset + size));
 }
 
 interface CheckedProfile {
@@ -448,14 +452,32 @@ function checkedProfile(expected: unknown): CheckedProfile {
     // A profile cannot carry a fee value or another fixed field.
     if (!PROFILE_KEYS.includes(key)) throw refusal("invalid-profile", "the profile has a key the check does not take");
   }
+  const raw: Record<string, unknown> = Object.create(null);
   for (const key of PROFILE_KEYS) {
-    if (!Object.hasOwn(expected, key)) throw refusal("invalid-profile", "the profile lacks " + key);
+    const desc = Object.getOwnPropertyDescriptor(expected, key);
+    if (desc === undefined) throw refusal("invalid-profile", "the profile lacks " + key);
+    if (!("value" in desc) || desc.get !== undefined || desc.set !== undefined) {
+      throw refusal("invalid-profile", key + " must be an own data property");
+    }
+    raw[key] = desc.value;
   }
-  const values = expected as BarkPlatformProfile;
   for (const key of ["platformAdmin", "platformFeeWallet", "platformNftWallet", "platformVestingWallet", "cpswapConfig"] as const) {
-    if (!isAddressText(values[key])) throw refusal("invalid-profile", key + " must be a base58 address");
-    if (values[key] === DEFAULT_KEY) throw refusal("invalid-profile", key + " must be a Bark key, not the default key");
+    if (!isAddressText(raw[key])) throw refusal("invalid-profile", key + " must be a base58 address");
+    if (raw[key] === DEFAULT_KEY) throw refusal("invalid-profile", key + " must be a Bark key, not the default key");
   }
+  if (raw.cpswapConfig !== CPMM_DEVNET_AMM_CONFIG_0) {
+    throw refusal("invalid-profile", "cpswapConfig must be devnet CPMM AmmConfig index 0");
+  }
+  const values: BarkPlatformProfile = Object.freeze({
+    platformAdmin: raw.platformAdmin as string,
+    platformFeeWallet: raw.platformFeeWallet as string,
+    platformNftWallet: raw.platformNftWallet as string,
+    platformVestingWallet: raw.platformVestingWallet as string,
+    cpswapConfig: CPMM_DEVNET_AMM_CONFIG_0,
+    name: raw.name as string,
+    web: raw.web as string,
+    img: raw.img as string,
+  });
   const stored = Object.freeze({
     name: textBytes(values.name, 64, "name"),
     web: textBytes(values.web, 256, "web"),
@@ -503,6 +525,7 @@ type FieldValue = bigint | number | string | Uint8Array;
 
 function requiredValue(row: LaunchLabPlatformFieldSpec, profile: CheckedProfile): FieldValue {
   if (row.kind === "admin") return profile.platformConfig;
+  if (row.field === "cpswap_config") return CPMM_DEVNET_AMM_CONFIG_0;
   if (row.kind === "text") return profile.stored[row.field as "name" | "web" | "img"];
   if (row.profileKey !== null) return profile.values[row.profileKey];
   return row.fixed as bigint | number | string;

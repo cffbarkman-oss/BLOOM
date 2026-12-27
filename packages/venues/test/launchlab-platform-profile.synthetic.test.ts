@@ -143,7 +143,7 @@ const BARK: BarkPlatformProfile = Object.freeze({
   platformFeeWallet: key(2),
   platformNftWallet: key(3),
   platformVestingWallet: key(4),
-  cpswapConfig: key(5),
+  cpswapConfig: RECORDED_CPMM_CONFIG_0.address,
   name: "Bark",
   web: "bark web text",
   img: "bark image text",
@@ -669,4 +669,128 @@ test("the module is read-only in its exports, inputs and outputs", () => {
   reading.config.name[0] = 0x58;
   assert.equal(data[IDL_OFFSET.name], "B".charCodeAt(0));
   assert.equal(check(data).venue, "available");
+});
+
+test("B1: CPMM AmmConfig index 0 is enforced independently of caller profile input", () => {
+  const cpmmProgram = new PublicKey("DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb");
+  const idx0 = findProgramAddress(["amm_config", new Uint8Array([0, 0])], cpmmProgram).address.toBase58();
+  const idx1 = findProgramAddress(["amm_config", new Uint8Array([0, 1])], cpmmProgram).address.toBase58();
+  assert.equal(idx0, RECORDED_CPMM_CONFIG_0.address);
+  assert.notEqual(idx1, idx0);
+
+  // Account index 0 + Profile index 0 -> available.
+  const okData = zeroProfileBytes();
+  assert.equal(checkPlatformProfile(decodeLaunchLabPlatformConfig(account(okData)), BARK).venue, "available");
+
+  // Account index 1 + Profile index 0 -> unavailable (field-mismatch on cpswap_config).
+  const idx1Data = zeroProfileBytes();
+  writeAddress(idx1Data, "cpswap_config", idx1);
+  const mismatch = checkPlatformProfile(decodeLaunchLabPlatformConfig(account(idx1Data)), BARK);
+  assert.equal(mismatch.venue, "unavailable");
+  assert.ok(mismatch.refusals.includes("field-mismatch"));
+  const cpswapRow = mismatch.fields.find(f => f.field === "cpswap_config");
+  assert.equal(cpswapRow?.verdict, "mismatch");
+
+  // Account index 1 + Profile index 1 -> refused even when both inputs agree.
+  assert.throws(
+    () => checkPlatformProfile(decodeLaunchLabPlatformConfig(account(idx1Data)), { ...BARK, cpswapConfig: idx1 }),
+    (err: unknown) => err instanceof LaunchLabPlatformProfileError && err.code === "invalid-profile",
+  );
+});
+
+test("B2: accessor-backed profile is refused and D9 detects a 1-lamport credit to a validated Bark wallet", async () => {
+  // Getter-backed platformVestingWallet is rejected before comparison or wallet-list construction.
+  let reads = 0;
+  const getterProfile = { ...BARK };
+  Object.defineProperty(getterProfile, "platformVestingWallet", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      reads += 1;
+      return reads === 1 ? BARK.platformVestingWallet : key(99);
+    },
+  });
+  const reading = decodeLaunchLabPlatformConfig(account(zeroProfileBytes()));
+  assert.throws(
+    () => checkPlatformProfile(reading, getterProfile),
+    (err: unknown) => err instanceof LaunchLabPlatformProfileError && err.code === "invalid-profile",
+  );
+  assert.equal(reads, 0);
+
+  // End-to-end D9 nonzero-credit regression: 1-lamport credit to platformVestingWallet triggers unmatched (S11).
+  const outcome = checkPlatformProfile(reading, BARK);
+  assert.equal(outcome.venue, "available");
+  const payer = key(10);
+  const sig = encodeBase58(new Uint8Array(64).fill(7));
+  const txReply = {
+    slot: 150,
+    blockTime: 1_766_000_000,
+    version: "legacy",
+    transaction: {
+      signatures: [sig],
+      message: {
+        accountKeys: [payer, BARK.platformVestingWallet, LAUNCHLAB_DEVNET_PROGRAM_ID],
+        header: { numRequiredSignatures: 1, numReadonlySignedAccounts: 0, numReadonlyUnsignedAccounts: 1 },
+        recentBlockhash: key(11),
+        instructions: [{ programIdIndex: 2, accounts: [0, 1], data: "" }],
+      },
+    },
+    meta: {
+      err: null,
+      fee: 5_000,
+      preBalances: [5_000_000_000, 0, 1],
+      postBalances: [4_999_994_999, 1, 1],
+      preTokenBalances: [],
+      postTokenBalances: [],
+      innerInstructions: [],
+      logMessages: [
+        `Program ${LAUNCHLAB_DEVNET_PROGRAM_ID} invoke [1]`,
+        `Program ${LAUNCHLAB_DEVNET_PROGRAM_ID} success`,
+      ],
+    },
+  };
+  const { replayReceipts } = await import(new URL("../../../solana/dist/src/receipt-replay.js", import.meta.url).href) as {
+    replayReceipts: (input: Record<string, unknown>) => Promise<{ disposition: string; rows: Array<{ disposition: string; barkFeeLeg: unknown[] }> }>;
+  };
+  const replay = await replayReceipts({
+    account: payer,
+    opening: { lamports: 5_000_000_000n, slot: 100 },
+    closing: { lamports: 4_999_994_999n, slot: 200 },
+    signatures: [sig],
+    programs: [LAUNCHLAB_DEVNET_PROGRAM_ID],
+    barkFeeAccounts: outcome.barkFeeAccounts,
+    getTransaction: async () => txReply,
+  });
+  assert.equal(replay.disposition, "unmatched");
+  assert.equal(replay.rows.length, 1);
+  assert.equal(replay.rows[0]!.disposition, "unmatched");
+  assert.ok(replay.rows[0]!.barkFeeLeg.length > 0);
+});
+
+test("B3: Buffer inputs (including nonzero byteOffset) cannot alias decoded text fields in either direction", () => {
+  // Direction 1: valid Buffer with nonzero byteOffset -> decode -> mutate text to invalid -> original reading stays available.
+  const backing1 = Buffer.alloc(1024, 0xaa);
+  const slice1 = backing1.subarray(16, 16 + IDL_END);
+  slice1.set(zeroProfileBytes());
+  const reading1 = decodeLaunchLabPlatformConfig(account(slice1));
+  assert.equal(checkPlatformProfile(reading1, BARK).venue, "available");
+  slice1[IDL_OFFSET.name] = 0x58; // mutate original buffer
+  assert.equal(checkPlatformProfile(reading1, BARK).venue, "available");
+  assert.equal(checkPlatformProfile(decodeLaunchLabPlatformConfig(account(slice1)), BARK).venue, "unavailable");
+
+  // Direction 2: invalid text + zero fee -> decode (unavailable) -> overwrite buffer with valid text + nonzero fee -> both unavailable.
+  const backing2 = Buffer.alloc(1024, 0xbb);
+  const slice2 = backing2.subarray(32, 32 + IDL_END);
+  const badText = zeroProfileBytes();
+  badText[IDL_OFFSET.name] = 0x58;
+  slice2.set(badText);
+  const reading2 = decodeLaunchLabPlatformConfig(account(slice2));
+  assert.equal(checkPlatformProfile(reading2, BARK).venue, "unavailable");
+  // Reuse same Buffer with valid text and nonzero fee_rate.
+  const validTextBadFee = zeroProfileBytes();
+  new DataView(validTextBadFee.buffer).setBigUint64(IDL_OFFSET.fee_rate, 1n, true);
+  slice2.set(validTextBadFee);
+  assert.equal(checkPlatformProfile(decodeLaunchLabPlatformConfig(account(slice2)), BARK).venue, "unavailable");
+  // Rechecking original reading must STILL be unavailable (no old-fee + new-text splice).
+  assert.equal(checkPlatformProfile(reading2, BARK).venue, "unavailable");
 });
