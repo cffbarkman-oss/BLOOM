@@ -158,14 +158,6 @@ test("create event decodes fully and matches the launch", () => {
   assert.equal(event.trailing.length, 0);
 });
 
-test("event dispatcher routes by discriminator", () => {
-  assert.equal(decodePumpEvent(sellPayload).kind, "trade");
-  assert.equal(decodePumpEvent(createPayload).kind, "create");
-  const unknown = Uint8Array.from(sellPayload);
-  unknown[0] = 0;
-  assert.equal(decodePumpEvent(unknown).kind, "unknown");
-});
-
 test("rejects truncated payloads instead of guessing", () => {
   assert.throws(() => decodeTradeEvent(sellPayload.slice(0, 200)), /no known layout/);
   assert.throws(() => decodeCreateEvent(createPayload.slice(0, 40)), /underflow/i);

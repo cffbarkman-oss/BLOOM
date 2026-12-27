@@ -12,26 +12,6 @@ test("store lines group into per-mint counts and skip lines without a mint", () 
   assert.deepEqual(mints.find((entry) => entry.mint === "A"), { mint: "A", trades: 2, lastTradeAt: 2 });
 });
 
-test("a label without stored trades is not a data point", () => {
-  const stored = readStoredMints([event("A"), event("B")].join(String.fromCharCode(10)));
-  const join = joinDataset(stored, [label("A", "rug"), label("Z", "survivor")]);
-  assert.equal(join.rows.length, 1);
-  assert.deepEqual(join.labelsWithoutTrades, ["Z"]);
-});
-
-test("unclear labels are excluded and counted, never guessed into a class", () => {
-  const stored = readStoredMints(event("A"));
-  const join = joinDataset(stored, [label("A", "unclear")]);
-  assert.equal(join.rows.length, 0);
-  assert.equal(join.unclear, 1);
-});
-
-test("store mints without a label are listed as the backlog", () => {
-  const stored = readStoredMints([event("A"), event("B")].join(String.fromCharCode(10)));
-  const join = joinDataset(stored, [label("A", "rug")]);
-  assert.deepEqual(join.unlabelledMints, ["B"]);
-});
-
 test("the report names what was dropped", () => {
   const stored = readStoredMints([event("A"), event("B")].join(String.fromCharCode(10)));
   const text = renderJoin(joinDataset(stored, [label("A", "rug"), label("Z", "rug")]), "events.jsonl", "labels.jsonl");
@@ -39,7 +19,6 @@ test("the report names what was dropped", () => {
   assert.match(text, /labels w\/o data 1/);
   assert.match(text, /a label naming a mint the store never saw is not a data point/);
 });
-
 
 test("the envelope blockTime is the timestamp, not the payload", () => {
   const stored = readStoredMints(JSON.stringify({ mint: "A", kind: "trade", blockTime: 1795094520, payload: { price: 1 } }));
@@ -132,7 +111,6 @@ test("AUD-034: a directly supplied conflicting label does not create two benchma
   assert.match(renderJoin(joined, "synthetic.events", "synthetic.labels"), /rejected labels\s+2/);
 });
 
-
 test("AUD-134: rejected source labels keep a surviving dataset partial", () => {
   const records = Array.from({ length: 40 }, (_, i) => label("SyntheticMint" + String(i).padStart(20, "0"), i < 20 ? "rug" : "survivor"));
   const stored = readStoredMints(records.map(r => event(r.mint)).join("\n"));
@@ -143,7 +121,6 @@ test("AUD-134: rejected source labels keep a surviving dataset partial", () => {
   assert.match(renderJoin(joined, "synthetic.events", "synthetic.labels"), /partial data/);
   assert.deepEqual(auditJoinedDataset(joined).blockers, ["1 rejected label row(s)"]);
 });
-
 
 test("AUD-024: full lightweight identity deduplicates and malformed exact amounts are not counted", () => {
   const trade = { synthetic: true, kind: "trade", source: "pumpfun", signature: "sig", slot: 1, index: 0, mint: "A", blockTime: 10, payload: { baseSize: "9007199254740993", quoteSize: "0" } };

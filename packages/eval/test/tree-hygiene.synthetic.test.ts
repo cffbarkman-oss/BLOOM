@@ -8,6 +8,26 @@ import { after, before, describe, it } from "node:test";
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8" }).trim();
 
+// Every call below that reads or writes the scratch index still uses the source
+// Git directory, so its configuration must not reach back into it: no hook
+// (post-index-change, fsmonitor) runs, and no shared index file is written there.
+const isolation = [["core.hooksPath", "/dev/null"], ["core.fsmonitor", "false"], ["core.splitIndex", "false"]] as const;
+const isolated = isolation.flatMap(([key, value]) => ["-c", key + "=" + value]);
+
+// The preflight starts Git itself, so it gets the same overrides through its
+// environment, where they outrank the repository's own configuration like -c.
+function preflight(cwd: string, gitDirectory: string, index: string, config: readonly (readonly [string, string])[] = isolation) {
+  return spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
+    cwd,
+    env: {
+      PATH: process.env.PATH, GIT_DIR: gitDirectory, GIT_WORK_TREE: cwd, GIT_INDEX_FILE: index,
+      GIT_CONFIG_COUNT: String(config.length),
+      ...Object.fromEntries(config.flatMap(([key, value], n) => [["GIT_CONFIG_KEY_" + n, key], ["GIT_CONFIG_VALUE_" + n, value]])),
+    },
+    encoding: "utf8",
+  });
+}
+
 // Exercise the actual existing offline harnesses for lane-A persistence and
 // capture. The scripts they import use synthetic transports or offline inputs.
 const modes = [
@@ -28,15 +48,16 @@ const modes = [
 describe("offline tool tree hygiene", { concurrency: false }, () => {
   let scratch: string | undefined;
   let checkout: string;
+  let index: string;
 
   function status(): string {
     // No clone/check-out/index-refresh writes to Git metadata, even on a normal
-    // writable developer machine. Compare a materialized HEAD to the original
-    // read-only index; do not copy any uncommitted tracked or untracked source.
+    // writable developer machine. Compare a materialized HEAD to a scratch index
+    // of HEAD; do not copy any uncommitted tracked or untracked source.
     return execFileSync("git", [
-      "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
+      ...isolated, "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
       "status", "--porcelain=v1", "-z", "--untracked-files=all",
-    ], { cwd: checkout, encoding: "utf8" });
+    ], { cwd: checkout, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: index } });
   }
 
   before(async () => {
@@ -60,6 +81,15 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       mkdirSync(modules, { recursive: true });
       symlinkSync(relative(modules, dir), join(modules, packageName.slice("@bark/".length)), "dir");
     }
+    // The real index records the stat data of the developer's checkout, so against the extracted files every
+    // status would hash the whole tree again. Record the extracted files' stat data once, in a scratch index.
+    // It is read from HEAD, not copied: a copied split index still points at the shared index file in the source
+    // Git directory, and Git updates that file's timestamp on every read.
+    index = join(scratch, "index");
+    for (const args of [["read-tree", "HEAD"], ["update-index", "-q", "--refresh"]]) {
+      execFileSync("git", [...isolated, "--git-dir=" + gitDir, "--work-tree=" + checkout, ...args],
+        { cwd: checkout, env: { ...process.env, GIT_INDEX_FILE: index } });
+    }
     assert.equal(status(), "", "isolated checkout must start clean");
   });
 
@@ -68,12 +98,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
   });
 
   it("preflight reports clean and dirty copies without changing either", () => {
-    const preflight = () => spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
-      cwd: checkout,
-      env: { PATH: process.env.PATH, GIT_DIR: gitDir, GIT_WORK_TREE: checkout },
-      encoding: "utf8",
-    });
-    const clean = preflight();
+    const clean = preflight(checkout, gitDir, index);
     assert.ifError(clean.error);
     assert.equal(clean.status, 0, clean.stderr);
     assert.deepEqual(JSON.parse(clean.stdout), { clean: true, entries: [] });
@@ -81,7 +106,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     try {
       const content = '{"synthetic":true}\n';
       writeFileSync(probe, content);
-      const dirty = preflight();
+      const dirty = preflight(checkout, gitDir, index);
       assert.ifError(dirty.error);
       assert.equal(dirty.status, 1, dirty.stderr);
       assert.deepEqual(JSON.parse(dirty.stdout), {
@@ -94,6 +119,34 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       rmSync(probe, { force: true });
     }
     assert.equal(status(), "");
+  });
+
+  it("preflight never runs a filesystem monitor configured in the repository", () => {
+    // A throwaway repository, so the source repository's configuration is not touched.
+    const repository = join(scratch!, "monitored");
+    const metadata = join(repository, ".git");
+    // Git runs the monitor through a shell at the top of the work tree. Relative paths keep the temporary
+    // directory's name, which may hold shell metacharacters, out of that shell and of the script.
+    const recorded = join(metadata, "monitor-calls");
+    const git = (...args: string[]) => execFileSync("git", [...isolated, ...args], {
+      cwd: repository, env: { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
+    });
+    mkdirSync(repository);
+    git("init", "-q");
+    writeFileSync(join(repository, "tracked.synthetic.txt"), "synthetic\n");
+    git("add", ".");
+    git("-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "-q", "-m", "synthetic");
+    writeFileSync(join(metadata, "monitor.sh"), "#!/bin/sh\necho call >> .git/monitor-calls\nexit 1\n", { mode: 0o755 });
+    git("config", "core.fsmonitor", "sh .git/monitor.sh");
+    const run = (config?: typeof isolation | readonly []) => preflight(repository, metadata, join(metadata, "index"), config);
+
+    assert.equal(run().status, 0);
+    writeFileSync(join(repository, "hygiene-probe.synthetic.json"), "{}\n");
+    assert.equal(run().status, 1);
+    assert.equal(existsSync(recorded), false, "preflight ran the configured filesystem monitor");
+    // Control: without the overrides the same call does reach the monitor.
+    run([]);
+    assert.equal(existsSync(recorded), true, "the recording monitor is not reachable, so this test proves nothing");
   });
 
   for (const [mode, packageName, files] of modes) {
