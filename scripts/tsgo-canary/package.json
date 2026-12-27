@@ -1,0 +1,8 @@
+{
+  "name": "bark-tsgo-canary",
+  "private": true,
+  "version": "0.0.1",
+  "license": "UNLICENSED",
+  "description": "Isolated pin of the TypeScript 7 native compiler for the opt-in shadow canary (scripts/tsgo-canary.mjs); never used by the default build",
+  "devDependencies": { "typescript": "7.1.2" }
+}

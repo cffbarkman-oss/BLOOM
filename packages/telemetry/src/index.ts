@@ -9,6 +9,7 @@
 export * from "./spans.js";
 export * from "./percentiles.js";
 export * from "./histogram.js";
+export * from "./operation-latency.js";
 export * from "./logger.js";
 export * from "./observability.js";
 export * from "./product-events.js";
@@ -16,3 +17,5 @@ export * from "./product-analytics.js";
 export * from "./product-metrics.js";
 export * from "./alpha-metrics.js";
 export * from "./product-sinks.js";
+export * from "./sliding-rate.js";
+export * from "./slo-snapshot.js";

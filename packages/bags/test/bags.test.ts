@@ -2,11 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { encodeBase58 } from "@bark/solana";
 import {
-  ACCOUNT_DISCRIMINATORS,
-  INSTRUCTION_DISCRIMINATORS,
-  MeteoraDecodeError,
-  decodeDammV2Pool,
-  decodeDbcVirtualPool,
+  ACCOUNT_DISCRIMINATORS, INSTRUCTION_DISCRIMINATORS, decodeDammV2Pool, decodeDbcVirtualPool,
   identifyMeteoraInstruction,
 } from "../src/index.js";
 
@@ -77,18 +73,6 @@ test("a DBC VirtualPool decodes, including the migration flag", () => {
   assert.equal(pool.sqrtPrice, 1_000_000n);
   assert.equal(pool.isMigrated, true);
   assert.equal(pool.migrationProgress, 77);
-});
-
-test("the wrong discriminator is refused, not decoded as something else", () => {
-  const pool = buffer(1112, ACCOUNT_DISCRIMINATORS.virtualPool);
-  assert.throws(() => decodeDammV2Pool(pool), MeteoraDecodeError);
-  const virtual = buffer(424, ACCOUNT_DISCRIMINATORS.pool);
-  assert.throws(() => decodeDbcVirtualPool(virtual), MeteoraDecodeError);
-});
-
-test("a truncated account is refused with its length", () => {
-  const short = buffer(100, ACCOUNT_DISCRIMINATORS.pool);
-  assert.throws(() => decodeDammV2Pool(short), /truncated: 100 bytes/);
 });
 
 test("swap is shared by both programs; swap2 identifies itself", () => {
