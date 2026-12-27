@@ -234,6 +234,11 @@ test("ecosystem allocation rejects out-of-range and non-integer basis points", (
   }
 });
 
+test("referral cannot be described as an extra trade take", () => {
+  const config = quick();
+  assertIssue({ ...config, fees: { ...config.fees, referralSource: "extraTradeTake" } }, "fees.referralSource");
+});
+
 test("layout rejects duplicate and sparse sections", () => {
   const config = quick();
   assertInvalid({ ...config, layout: { ...config.layout, sectionOrder: [...config.layout.sectionOrder, "identity"] } });
