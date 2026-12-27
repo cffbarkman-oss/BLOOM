@@ -9,7 +9,7 @@ test("a CreateEvent logged by a foreign program is not reported as a pump.fun la
   // pump program id (e.g. as an unused account) to reach the subscription.
   const foreign = "BPFLoaderUpgradeab1e11111111111111111111111";
   const launches = [];
-  const watcher = new PumpLaunchWatcher({ onLaunch: (launch) => launches.push(launch) });
+  const watcher = new PumpLaunchWatcher({ url: "ws://127.0.0.1:8900", onLaunch: (launch) => launches.push(launch) });
   watcher.handle("synthetic-forged", [
     "Program " + foreign + " invoke [1]",
     "Program data: " + Buffer.from(LAUNCH_CAPTURE.createEventHex, "hex").toString("base64"),

@@ -11,13 +11,45 @@ export interface EvidenceTools {
   readonly createEvidenceBundle: typeof createEvidenceBundle;
 }
 
+/** The host injection is untyped at runtime, so reject it before any dereference. */
+function checkTools(tools: EvidenceTools): void {
+  if (tools === null || typeof tools !== "object" || typeof tools.evidence !== "function")
+    throw new TypeError("Invalid evidence tools");
+}
+
+/** Only the three evidence states cross this boundary. Any other status, such
+ * as "safe", would otherwise be published as an evidence state.
+ */
+function checkObservation(observation: Observation<unknown>): void {
+  if (observation === null || typeof observation !== "object") throw new TypeError("Invalid projection observation");
+  const status: unknown = observation.status;
+  if (status !== "observed" && status !== "unknown" && status !== "unavailable")
+    throw new TypeError("Invalid projection observation status");
+}
+
+/** Projection timestamps are ISO-8601 strings; evidence takes Unix seconds. An
+ * unparseable or pre-epoch time is refused, never published as NaN or negative.
+ */
+function observationSeconds(observedAt: string | null): number | null {
+  if (observedAt === null) return null;
+  if (typeof observedAt !== "string") throw new TypeError("Invalid projection observation time");
+  const millis = Date.parse(observedAt);
+  if (observedAt.length === 0 || !Number.isFinite(millis) || millis < 0)
+    throw new RangeError("Invalid projection observation time");
+  return millis / 1000;
+}
+
 export function fromProjection<T, U>(
   tools: EvidenceTools, method: string, observation: Observation<T>, select: (value: T) => U,
   coverage: Coverage = { examined: null, total: null },
 ): Evidence<U> {
+  checkTools(tools);
+  checkObservation(observation);
+  if (typeof select !== "function") throw new TypeError("Invalid projection selector");
+  // Time is validated before the selector runs, so a rejected observation is never mapped.
   const context: Context = {
     source: observation.source,
-    observedAt: observation.observedAt === null ? null : Date.parse(observation.observedAt) / 1000,
+    observedAt: observationSeconds(observation.observedAt),
     coverage,
     confidence: null,
   };
@@ -45,8 +77,12 @@ export interface HolderView {
 
 export function holderView(
   tools: EvidenceTools, projectId: ProjectId, observation: Observation<HolderFact>,
-  holderCount: Evidence<number> = tools.evidence("fact", "market.holder-count", { state: "unknown" }),
+  holderCount?: Evidence<number>,
 ): HolderView {
+  // Checked before the default owner count below dereferences the tools.
+  checkTools(tools);
+  checkObservation(observation);
+  if (holderCount === undefined) holderCount = tools.evidence<number>("fact", "market.holder-count", { state: "unknown" });
   assertEvidence(holderCount, value => Number.isSafeInteger(value) && value >= 0);
   const value = observation.status === "observed" ? observation.value : null;
   const snapshot = fromProjection<HolderFact, HolderAccountSnapshot>(tools, "projection.holders", observation, fact => ({

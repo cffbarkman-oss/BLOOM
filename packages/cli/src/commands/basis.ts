@@ -6,6 +6,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "../basis.js";
 import { sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "../series-cli.js";
+import { fetchUnlessQuiet } from "../quiet-fetch.js";
 import { type Args, fail, serializeJson } from "./shared.js";
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -147,7 +148,7 @@ async function commandBasis(args: Args): Promise<void> {
         if (filePath.length > 0) {
           payload = JSON.parse(readFileSync(filePath, "utf8"));
         } else {
-          const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" } });
+          const response = await fetchUnlessQuiet("https://api.dexscreener.com/latest/dex/tokens/" + mint, { "user-agent": "bark-recon/0.1" });
           if (!response.ok) fail("venues: dexscreener answered " + response.status, 1);
           payload = await response.json();
         }

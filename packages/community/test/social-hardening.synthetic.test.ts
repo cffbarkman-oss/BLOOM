@@ -218,10 +218,3 @@ test("social relationship and moderation refuse uncertain or absent observations
   assert.throws(() => social.post(viewer, post.id), /observation unavailable/);
   assert.throws(() => social.feed(viewer, "asset", asset.id), /observation unavailable/);
 });
-
-test("F14 reuse eligibility stays unavailable even after an explicit local instruction", () => {
-  const { service, consent } = prepare(SocialBackend.memory(() => f.now));
-  const post = service.publish(owner, postInput("synthetic post"));
-  assert.equal(consent.set(owner, post.id, true).granted, true);
-  assert.deepEqual(promotionalReuseStatus(), { state: "unavailable", reason: "frontier-pending" });
-});

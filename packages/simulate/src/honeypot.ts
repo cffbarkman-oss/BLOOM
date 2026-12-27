@@ -62,8 +62,8 @@ export interface SimulationResponse {
  * - "ran-proceeds-unchecked" (observed): the runtime executed the sell without error. Proceeds, fees
  *   and balance changes are not checked, so this is no sellability or honeypot verdict (Q28 A).
  * - "reverts" (observed): an instruction of the sell failed while the runtime executed it (N9).
- * - "unknown": the check gave no usable answer: no reply, a partial reply, or a failure before
- *   execution.
+ * - "unknown": the check gave no usable answer: no reply, a partial reply, a failure before
+ *   execution, or a probe whose own transfer ran short of tokens.
  */
 export type Verdict = "ran-proceeds-unchecked" | "reverts" | "unknown";
 
@@ -113,6 +113,13 @@ function directTokenFailure(logs: readonly string[], index: number, code: number
   return !trace.some(line => /^Program \S+ invoke /.test(line))
     && trace.at(-1) === "Program " + context.tokenProgram + " failed: custom program error: 0x" + code.toString(16);
 }
+
+/**
+ * Custom error 1 of SPL Token and Token-2022 is InsufficientFunds. The transfer asked for more
+ * than its source account holds, or more than a delegate may move. On the probe's own direct
+ * transfer, the probe wallet is short. It says nothing about the token.
+ */
+const INSUFFICIENT_FUNDS = 1;
 
 /** Program IDs of the top-level instructions, in order. Only the runtime writes invoke lines. */
 function rootPrograms(logs: readonly string[]): string[] {
@@ -192,7 +199,8 @@ export function classifySimulation(response: SimulationResponse, context?: SellS
 
   // An instruction error means the runtime executed the sell and an instruction failed: an observed
   // revert, whatever error the failing program chose. Only a verified direct token-program failure
-  // is attributed; every other revert stays "unattributed", high, never safe (N9).
+  // is attributed; every other revert stays "unattributed", high, never safe (N9). The probe's own
+  // transfer failing with code 1 is unknown instead.
   if (keys.includes("InstructionError")) {
     const instruction = err.InstructionError;
     const code = customCode(value.err);
@@ -201,6 +209,9 @@ export function classifySimulation(response: SimulationResponse, context?: SellS
       && Number.isSafeInteger(code) && code >= 0 && Array.isArray(value.logs)
       && directTokenFailure(value.logs, index, code, context);
     if (attributed) {
+      // Code 1 here means the probe's own transfer ran short. The test failed, not the token.
+      // Anywhere else, code 1 stays an unattributed revert (N9).
+      if (code === INSUFFICIENT_FUNDS) return unknownVerdict("probe wallet short of tokens");
       return { verdict: "reverts", sellable: false, honeypot: true, reasons: ["token program rejected the transfer with custom code " + code] };
     }
     const detail = code !== null ? "custom code " + code : "instruction error " + shapeOf(instruction ?? err);
