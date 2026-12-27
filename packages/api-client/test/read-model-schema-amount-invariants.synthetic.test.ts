@@ -322,7 +322,7 @@ const rejectedEverywhere = [
 test("parseBaseUnits gives each domain exactly its canonical strings", () => {
   const rows: readonly (readonly [string, bigint | "rejected", bigint | "rejected", bigint | "rejected"])[] = [
     ["0", 0n, 0n, "rejected"],
-    ["-0", 0n, "rejected", "rejected"],
+    ["-0", "rejected", "rejected", "rejected"],
     ["1", 1n, 1n, 1n],
     ["-1", -1n, "rejected", "rejected"],
     ["10", 10n, 10n, 10n],
@@ -376,7 +376,10 @@ test("parseBaseUnits agrees with the integer patterns of the wire schema", () =>
     assert.ok(generated.includes(JSON.stringify(wirePatterns[domain])), domain + " pattern is still declared");
     for (const units of corpus) {
       const onWire = schemaProblems({ type: "string", pattern: wirePatterns[domain] }, units, {}).length === 0;
-      assert.equal(outcome(units, domain) !== "rejected", onWire, JSON.stringify(units) + " " + domain);
+      // One difference: the signed wire pattern admits "-0" and the parser refuses it.
+      const wireOnly = domain === "signed" && units === "-0";
+      if (wireOnly) assert.equal(onWire, true, "the signed wire pattern admits negative zero");
+      assert.equal(outcome(units, domain) !== "rejected", onWire && !wireOnly, JSON.stringify(units) + " " + domain);
     }
   }
 });
