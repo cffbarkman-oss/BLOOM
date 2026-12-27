@@ -35,20 +35,22 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           case "$EVENT" in
-            pull_request) base=$(git rev-parse HEAD^1) ;;
+            pull_request) base=$(git rev-parse --verify HEAD^1 2>/dev/null) || base= ;;
             push)
               # The whole push, however many commits it holds: compare with main's previous tip.
               base=$BEFORE
               git fetch --no-tags --depth=1 origin "$base" || base= ;;
             *) base= ;;
           esac
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
           # Schedule, dispatch, a new branch or an unreadable base: run everything.
-          if [ -z "$base" ] || ! changed=$(git diff --name-only --no-renames "$base" HEAD); then
+          if [ -z "$base" ] || ! git -c core.quotepath=false diff --name-only --no-renames -z "$base" HEAD > "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "Running everything: no base to compare with"
             exit 0
           fi
-          if printf '%s\n' "$changed" | grep -Eq '^(\.github/workflows/quality\.yml|scripts/check-static\.py|AGENTS\.md|CLAUDE\.md|docs/(FOUNDATION|DECISIONS|MIGRATION_HANDOFF|TOKEN_PAGE_SPEC)\.md|docs/reviews/TAB[56]_.*\.md|docs/visual-review/)'; then
+          if grep -zEq '^(\.gitattributes$|.*/\.gitattributes$|\.github/workflows/quality\.yml|scripts/check-static\.py|AGENTS\.md|CLAUDE\.md|docs/(FOUNDATION|DECISIONS|MIGRATION_HANDOFF|TOKEN_PAGE_SPEC)\.md|docs/reviews/TAB[56]_.*\.md|docs/visual-review/)' "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"

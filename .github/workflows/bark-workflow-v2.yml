@@ -36,20 +36,22 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           case "$EVENT" in
-            pull_request) base=$(git rev-parse HEAD^1) ;;
+            pull_request) base=$(git rev-parse --verify HEAD^1 2>/dev/null) || base= ;;
             push)
               # The whole push, however many commits it holds: compare with main's previous tip.
               base=$BEFORE
               git fetch --no-tags --depth=1 origin "$base" || base= ;;
             *) base= ;;
           esac
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
           # Schedule, dispatch, a new branch or an unreadable base: run everything.
-          if [ -z "$base" ] || ! changed=$(git diff --name-only --no-renames "$base" HEAD); then
+          if [ -z "$base" ] || ! git -c core.quotepath=false diff --name-only --no-renames -z "$base" HEAD > "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "Running everything: no base to compare with"
             exit 0
           fi
-          if printf '%s\n' "$changed" | grep -Eq '^(\.github/workflows/bark-workflow-v2\.yml|scripts/(check_bark_workflow|bark_.*)\.py|tests/test_bark_.*\.py|AGENTS\.md|CLAUDE\.md|docs/bark/|docs/history/|phase-a/)'; then
+          if grep -zEq '^(\.gitattributes$|.*/\.gitattributes$|\.github/workflows/bark-workflow-v2\.yml|scripts/(check_bark_workflow|bark_.*|restore_bark_source_objects)\.py|tests/test_bark_.*\.py|AGENTS\.md|CLAUDE\.md|docs/bark/|docs/history/|phase-a/)' "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -94,20 +96,22 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           case "$EVENT" in
-            pull_request) base=$(git rev-parse HEAD^1) ;;
+            pull_request) base=$(git rev-parse --verify HEAD^1 2>/dev/null) || base= ;;
             push)
               # The whole push, however many commits it holds: compare with main's previous tip.
               base=$BEFORE
               git fetch --no-tags --depth=1 origin "$base" || base= ;;
             *) base= ;;
           esac
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
           # Schedule, dispatch, a new branch or an unreadable base: run everything.
-          if [ -z "$base" ] || ! changed=$(git diff --name-only --no-renames "$base" HEAD); then
+          if [ -z "$base" ] || ! git -c core.quotepath=false diff --name-only --no-renames -z "$base" HEAD > "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "Running everything: no base to compare with"
             exit 0
           fi
-          if printf '%s\n' "$changed" | grep -Eq '^(\.github/workflows/bark-workflow-v2\.yml|phase-a/|scripts/restore_bark_source_objects\.py|docs/bark/)'; then
+          if grep -zEq '^(\.gitattributes$|.*/\.gitattributes$|\.github/workflows/bark-workflow-v2\.yml|phase-a/|scripts/restore_bark_source_objects\.py|docs/bark/)' "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -155,20 +159,22 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           case "$EVENT" in
-            pull_request) base=$(git rev-parse HEAD^1) ;;
+            pull_request) base=$(git rev-parse --verify HEAD^1 2>/dev/null) || base= ;;
             push)
               # The whole push, however many commits it holds: compare with main's previous tip.
               base=$BEFORE
               git fetch --no-tags --depth=1 origin "$base" || base= ;;
             *) base= ;;
           esac
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
           # Schedule, dispatch, a new branch or an unreadable base: run everything.
-          if [ -z "$base" ] || ! changed=$(git diff --name-only --no-renames "$base" HEAD); then
+          if [ -z "$base" ] || ! git -c core.quotepath=false diff --name-only --no-renames -z "$base" HEAD > "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "Running everything: no base to compare with"
             exit 0
           fi
-          if printf '%s\n' "$changed" | grep -Eq '^(\.github/workflows/bark-workflow-v2\.yml|tests/test_bark_(deepseek_preparation|control_.*)\.py|requirements-bark-control-app\.txt|scripts/bark_.*)'; then
+          if grep -zEq '^(\.gitattributes$|.*/\.gitattributes$|\.github/workflows/bark-workflow-v2\.yml|tests/test_bark_(deepseek_preparation|control_.*|retained_key_delivery)\.py|tests/fixtures/control-app-github-signed-commit\.json|docs/bark/workflow-v2/benchmarks/deepseek-harness-benchmark\.py|docs/bark/workflow-v2/permission-tests/|requirements-bark-control-app\.txt|scripts/bark_.*)' "$tmp"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
