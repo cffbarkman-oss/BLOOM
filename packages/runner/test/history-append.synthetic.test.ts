@@ -6,7 +6,7 @@
  * group them by bucket and call buildCandles. All rows are made up (seeded, synthetic data).
  */
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -268,6 +268,41 @@ test("recovered malformed row does not contaminate another mint's coarse candles
     const z = trade(3, mintA, 3, START + 180, { price: 1, baseSize: 1n, quoteSize: 1n }, 0);
     new FileEventStore(path).append([xEnriched, z]);
     compareAll("after mintB enrichment");
+    assert.deepEqual(reader.tradeHistoryPage(undefined, MAX_HISTORY_ITEMS), new FileEventStore(path).tradeHistoryPage(undefined, MAX_HISTORY_ITEMS), "global trade history parity");
+    // Variant with valid transactionIndex and absent mint exposes stale-field cleanup directly.
+    const staleBad = trade(4, mintA, 4, START + 240, { price: 1000, baseSize: 1n, quoteSize: 1000n }, -1);
+    reader.append([staleBad]);
+    const staleClean: EventEnvelope = trade(4, mintA, 4, START + 240, { price: 1000, baseSize: 1n, quoteSize: 1000n }, 0);
+    delete staleClean.mint;
+    new FileEventStore(path).append([staleClean]);
+    compareAll("after valid replacement with txIndex and no mint");
+    assert.deepEqual(reader.tradeHistoryPage(undefined, MAX_HISTORY_ITEMS), new FileEventStore(path).tradeHistoryPage(undefined, MAX_HISTORY_ITEMS), "global trade history after stale mint clear");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("previously valid trade identity survives malformed enrichment followed by partial JSONL suffix", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-candle-identity-"));
+  try {
+    const path = join(dir, "events.ndjson");
+    const reader = new FileEventStore(path);
+    const mint = MINTS[0]!;
+    const validFirst = { ...trade(10, mint, 10, START + 60, { price: 50, baseSize: 1n, quoteSize: 50n }), pool: "OrigPool", chain: "base" } as EventEnvelope & { chain?: string };
+    delete validFirst.transactionIndex;
+    reader.append([validFirst]);
+    reader.append([{ ...validFirst, transactionIndex: -1 }]);
+    const suffix = { ...validFirst, transactionIndex: 0 } as EventEnvelope & { chain?: string };
+    delete suffix.chain;
+    delete suffix.pool;
+    appendFileSync(path, JSON.stringify(suffix, (_k, v) => typeof v === "bigint" ? v.toString() : v) + "\n");
+    const fresh = new FileEventStore(path);
+    assert.throws(() => reader.candleHistoryPage(mint, "1d", 10, undefined, true), { name: "PageIdentityMismatch" });
+    assert.throws(() => fresh.candleHistoryPage(mint, "1d", 10, undefined, true), { name: "PageIdentityMismatch" });
+    assert.deepEqual(reader.tradeHistoryPage(mint, 10), fresh.tradeHistoryPage(mint, 10));
+    const item = reader.tradeHistoryPage(mint, 10).items[0] as (EventEnvelope & { chain?: string }) | undefined;
+    assert.equal(item?.pool, "OrigPool");
+    assert.equal(item?.chain, "base");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

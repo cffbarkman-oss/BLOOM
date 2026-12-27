@@ -568,6 +568,7 @@ export class FileEventStore {
       if (!valid) this.malformed(event, this.view);
       const id = canonicalEventId(event);
       const previous = this.view.eventsById.get(id);
+      if (!valid && previous !== undefined && envelope(previous)) continue;
       // Remove before publication mutates replay order in place.
       if (previous !== undefined && envelope(previous)) {
         if (previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
