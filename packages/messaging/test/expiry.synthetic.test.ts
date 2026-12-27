@@ -358,3 +358,37 @@ test("repository read errors during sweep are normalized to Invalid messaging jo
   w.domain.all = () => { throw new MessagingInputError(); };
   assert.throws(() => service.expire(), /Invalid messaging journal/);
 });
+
+test("sweep uses CommunityRepository.since() after clock sampling without a second full all() clone", () => {
+  const inner = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+  let at = START;
+  let allCalls = 0;
+  let sinceCalls = 0;
+  const repo: CommunityRepository<MessagingRecord> = {
+    append: r => inner.append(r),
+    get: id => inner.get(id),
+    all: () => { allCalls++; return inner.all(); },
+    since: (count, last) => { sinceCalls++; return inner.since(count, last, inner.all); },
+  };
+  const service = new MessagingService(repo, () => at, {
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    relationship: () => "friends",
+    eligibility: () => ({ eligible: true, reason: "eligible" }),
+  });
+  const alice = user("synthetic-alice-since"), bob = user("synthetic-bob-since");
+  const roomId = service.createRoom(alice, { kind: "group", title: "Synthetic since" }, "synthetic-since").id;
+  service.setMembership(alice, roomId, bob.principalId, true);
+  service.setMembership(bob, roomId, bob.principalId, true);
+  const scope: MessageScope = { kind: "room", id: roomId };
+  const m = service.send(bob, scope, "Synthetic since secret");
+  for (let i = 0; i < 40; i++) service.send(bob, scope, "Synthetic since filler " + i);
+  allCalls = 0;
+  sinceCalls = 0;
+  at = m.expiresAt;
+  const listed = service.messages(alice, scope).items;
+  assert.equal(allCalls, 1, "post-clock reconciliation must use since() instead of a second full all() clone");
+  assert.equal(sinceCalls, 1);
+  const expired = listed.find(item => item.id === m.id);
+  assert.equal(expired?.state, "expired");
+  assert.equal(expired?.content, undefined);
+});

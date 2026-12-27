@@ -502,12 +502,17 @@ export class MessagingService {
     this.sweeping = true;
     try {
       try {
-        const latest = this.repository.all();
-        if (latest.length !== initial.length || latest.some((r, i) => r.id !== initial[i]!.id)) {
-          if (latest.length > initial.length && initial.every((r, i) => latest[i]!.id === r.id)) {
-            replay(latest.slice(initial.length), s);
-          } else {
-            s = replay(latest);
+        const delta = this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", this.repository.all);
+        if (delta !== undefined) {
+          if (delta.length > 0) replay(delta, s);
+        } else {
+          const latest = this.repository.all();
+          if (latest.length !== initial.length || latest.some((r, i) => r.id !== initial[i]!.id)) {
+            if (latest.length > initial.length && initial.every((r, i) => latest[i]!.id === r.id)) {
+              replay(latest.slice(initial.length), s);
+            } else {
+              s = replay(latest);
+            }
           }
         }
       } catch (error) {
