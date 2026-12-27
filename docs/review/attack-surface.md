@@ -693,7 +693,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `link(staged, out)`, `mkdtemp(join(dirname(resolve(out)), ".bark-capture-"))`, `rm(staging)`, `writeFile(staged)` |
 | [scripts/check-all.mjs](../../scripts/check-all.mjs) | `mkdirSync(directory)`, `mkdtempSync(join(directory, ".gate-summary-"))`, `renameSync(file, destination)`, `rmSync(destination)`, `rmSync(temporary)`, `writeFileSync(file)` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `writeFileSync(join(ROOT, "docs/claims.md"))` |
-| [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `mkdirSync(DIR)`, `mkdirSync(markerless)`, `mkdirSync(operatorRepo)`, `mkdirSync(replayScratch)`, `mkdtempSync(join(tmpdir(), "bark-cli-check-"))`, `writeFileSync(join(markerless, "dataset.synthetic.json"))`, `writeFileSync(path)`, `writeFileSync(snapshotPath + ".raw")`, `writeFileSync(snapshotPath)` |
+| [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `mkdirSync(DIR)`, `mkdirSync(markerless)`, `mkdirSync(operatorRepo)`, `mkdirSync(replayScratch)`, `mkdtempSync(join(tmpdir(), "bark-cli-check-"))`, `rmSync(compileCacheDir)`, `writeFileSync(join(markerless, "dataset.synthetic.json"))`, `writeFileSync(path)`, `writeFileSync(snapshotPath + ".raw")`, `writeFileSync(snapshotPath)` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `writeFileSync(targetPath)` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `writeFileSync(TARGET)` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `writeFileSync(join(root, path))` |
