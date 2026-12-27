@@ -63,17 +63,7 @@ test("non-Uint8Array inputs are refused with a TypeError naming the kind", () =>
     assert.throws(() => toHex(bad(value)), refused("toHex: bytes", kind), kind);
     assert.throws(() => new ByteReader(bad(value)), refused("ByteReader: data", kind), kind);
   }
-});
-
-test("values once read silently as bytes now throw", () => {
-  // Each line returned a value before this change.
-  assert.throws(() => bytesEqual(bad([1, 2]), Uint8Array.of(1, 2)), TypeError); // was true
-  assert.throws(() => bytesEqual(bad({}), bad({})), TypeError); // was true: both lengths undefined
-  assert.throws(() => bytesEqual(bad(Uint16Array.of(1)), Uint8Array.of(1)), TypeError); // was true
-  assert.throws(() => toHex(bad("ab")), TypeError); // was "0a0b"
-  assert.throws(() => toHex(bad([256])), TypeError); // was "100", an odd-length hex string
-  assert.throws(() => concatBytes(bad("ab")), TypeError); // was two zero bytes
-  assert.throws(() => new ByteReader(bad("\u0001")), TypeError); // u8() returned a string
+  assert.throws(() => bytesEqual(bad({}), bad({})), TypeError);
 });
 
 test("a Proxy claiming the Uint8Array prototype is refused", () => {
