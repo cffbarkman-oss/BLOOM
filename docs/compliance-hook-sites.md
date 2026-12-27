@@ -176,9 +176,9 @@ register unchanged; search the file for the scope.
 | `packages/market/src/search.ts` | `MarketSearchStore.rebuild` | `requireReconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.alertObservation` | `requireReconCompliance` | publication |
 | `packages/market/src/service.ts` | `MarketService.delist` | `requireReconCompliance` | listing |
+| `packages/market/src/service.ts` | `MarketService.ensureSearchAvailable` | `requireReconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.listed` | `reconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.review` | `requireReconCompliance` | listing |
-| `packages/market/src/service.ts` | `MarketService.search` | `requireReconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.updateIndex` | `reconCompliance` | promotion |
 | `packages/messaging/src/gates.ts` | `requireRoomCompliance` | `requireReconCompliance` | eligibility-restricted |
 | `packages/messaging/src/service.ts` | `MessagingService.#moderationPort` #1 | `requireReconCompliance` | privacy |

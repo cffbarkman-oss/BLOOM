@@ -315,3 +315,28 @@ test("consecutive delistings during initial search and fallback retry fail close
   listings.review({ projectId: "p1", origin }, actor, at);
   assert.throws(() => service.search("", "recency", 1), /Market listing state changed during search/);
 });
+
+test("retry confirmation fails closed when managed workflow visibility turns false", () => {
+  const repository = new InMemoryRepository<ListingRecord>(() => at);
+  const listings = new ListingService(repository);
+  listings.review({ projectId: "p0", origin }, actor, at);
+  listings.review({ projectId: "p1", origin }, actor, at);
+  const visible = new Set(["p0", "p1"]);
+  let ticks = 0;
+  const inputs = inputsFor(2);
+  let state: PipelineState = emptyPipelineState();
+  const pipeline = new ProjectionPipelineFeed({ load: () => structuredClone(state), save: next => { state = structuredClone(next); } }, pumpRegistry);
+  const pub = (id: string, slot: number): FixtureEvent => ({ ...event(id, slot, { type: "stage", stage: "published" }, "confirmed"), programId: pumpProgram, source: "pumpfun" });
+  pipeline.run(new FixtureReplaySource([pub("p0", 1), pub("p1", 2)]), { sourceId: "synthetic-wf-vis-feed", from: 1, to: 10 });
+  const service = new MarketService({
+    pipeline, commitment: "confirmed", tools, inputs, listings,
+    workflow: { lookup: id => ({ managed: true, visible: visible.has(id), listing: listings.get(id) }) },
+    clock: () => {
+      ticks++;
+      if (ticks === 1) visible.delete("p0");
+      else if (ticks === 2) visible.delete("p1");
+      return seconds + 5;
+    },
+  });
+  assert.throws(() => service.search("", "recency", 1), /Market listing state changed during search/);
+});

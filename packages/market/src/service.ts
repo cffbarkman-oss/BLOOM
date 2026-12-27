@@ -210,6 +210,16 @@ export class MarketService {
     return workflow?.managed ? workflow.listing : this.options.listings.get(row.id);
   }
 
+  private confirmedListing(row: DiscoveryRow): { readonly detail: ListingHistory | null; readonly visible: boolean } {
+    const workflow = this.workflowLookup(row);
+    if (workflow && this.observedAsset(row) === undefined) return { detail: null, visible: false };
+    if (workflow?.managed) {
+      return { detail: workflow.listing, visible: workflow.visible === true && workflow.listing?.record.status === "listed" };
+    }
+    const detail = this.options.listings.get(row.id);
+    return { detail, visible: detail?.record.status === "listed" };
+  }
+
   /** `quick` may skip checks an unchanged listing already passed. Its answer has to
    * be confirmed by a full read before a project is shown. */
   private isListed(row: DiscoveryRow, quick = false): boolean {
@@ -351,16 +361,22 @@ export class MarketService {
       rankingInputs: { recency: age(recency), volume: age(volume), holders: age(holders), graduationProgress: age(graduationProgress) } };
   }
 
-  search(query: string, sort?: MarketSort, limit?: number) {
+  private ensureSearchAvailable(): void {
     requireReconCompliance("promotion");
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
+  }
+
+  search(query: string, sort?: MarketSort, limit?: number) {
+    this.ensureSearchAvailable();
     const firstRows = this.rows;
     const quick = this.answer(firstRows, this.listed(firstRows, true), query, sort, limit);
+    this.ensureSearchAvailable();
     if (quick.confirmed) return quick.result;
     // The quick listing check disagreed with a full read. Start again without it.
     this.view = undefined;
     const retryRows = this.rows;
     const retry = this.answer(retryRows, this.listed(retryRows), query, sort, limit);
+    this.ensureSearchAvailable();
     if (!retry.confirmed) throw new Error("Market listing state changed during search");
     return retry.result;
   }
@@ -385,8 +401,8 @@ export class MarketService {
         const stage = this.stage(row);
         let latest = this.latest.get(row);
         if (latest === undefined) this.latest.set(row, latest = projectionAge(row, null, null).observedAt);
-        const detail = this.listingHistory(row);
-        if (detail?.record.status !== "listed") confirmed = false;
+        const { detail, visible } = this.confirmedListing(row);
+        if (!visible) confirmed = false;
         return { ...hit, listing: this.listingEvidence(detail), commitment: row.commitment, stage,
           group: row.interpretation.group, streamCoverage: this.stream(row),
           projectionAge: marketAge(latest, asOf, this.freshnessLimit), fieldAges: this.fieldAges(hit, stage, asOf) };
