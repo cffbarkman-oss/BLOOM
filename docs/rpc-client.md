@@ -6,7 +6,7 @@ indexer reads, and an **injected fetch** so every test runs offline.
 ~~~ts
 getSignaturesForAddress({ url, address, limit, before, fetchImpl })
 getTransaction({ url, signature, fetchImpl })
-createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs })
+createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs, spareAfterMs })
 ~~~
 
 ---
@@ -23,7 +23,9 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | the fetcher returns each signature once, oldest slots first | fixture |
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
+| exactly one page of new rows and more, reverted rows, waiting after status 429 | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
+| a stalled, trickling or slow read, with and without a spare copy | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
 That last row is the point of the split. The client is verified; the network is the remaining unknown,
@@ -79,12 +81,65 @@ ignores cancellation. The deadline does not preempt synchronous JavaScript or bo
 signature-list and JSON transaction reads. Outer cancellation still rejects the poll without marking
 transactions as delivered.
 
+`spareAfterMs` shortens the wait for a stalled signature-list or JSON transaction read. When such a
+read is quiet for that long, the fetcher can send a spare copy of it. The first complete answer wins
+and the other connection is closed. Quiet means fewer than 1,024 body bytes in the period, so a slow
+but moving download gets no spare.
+
+- A spare is sent only after ten fast answers in a row, over all lists and transactions. Fast means
+  never quiet for more than a fifth of `spareAfterMs`. A slower answer, a failure, an incomplete
+  spare or a refusal (HTTP 429, or RPC error 429, -32429 or -32005) starts the count
+  again. A provider that is always slow, or limits requests, is therefore read exactly as without the
+  option.
+- All reads share one spare at a time. While it is under way, and for a while after it is closed,
+  the fetcher sends four transactions ahead instead of five.
+- A spare transaction wins only with its block time, inner instructions and full logs. A spare list
+  wins only if it is not shorter or older than the last list used. Otherwise the read itself decides:
+  it still fails, retries and leaves gap evidence as without the option.
+- A silent spare is replaced, each time after a longer wait.
+- A spare makes its poll late, and a spare list is newer than the one it replaces, so rows can be
+  missed. Every poll keeps its normal list. Once the provider was fast ten times in a row again, one
+  extra list asks for 1,000 rows, back to the last list before the spare. The fetcher does not wait for
+  it, but a provider that serves one request at a time makes the next poll wait. There is one such list
+  per spare episode, and none after one has failed, until the fetcher is created again. While the
+  provider is fast, each poll then reads at most five of the rows it found, beside its own page. Rows that wait are counted in `status().unresolved`. They are not
+  `historyGaps`, because nobody has tried to read them.
+- If the extra list fails, takes longer than `spareAfterMs` or does not reach back far enough, rows can
+  stay missing, as without the option. The next batch then carries one loss row in `historyGaps`,
+  `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing. So does the batch after each
+  later spare. A process that stops while the list is under way records nothing.
+
+The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
+five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
+provider that suddenly turns very slow, handles one request at a time and works on after a request is
+closed also has to work off the spare. Trades then arrive up to one read later than without the option.
+
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely
 redacted: arbitrary provider prose is not assumed free of private data. An unavailable body
 is not an empty observed response. Explicit debug access to private read diagnostics is a
 separate opt-in; it is not a public reporting contract. Protected legacy transport and
 WebSocket receive/open paths still require F16 review.
+
+### More new rows than one page
+
+From the second poll on, the fetcher asks for `limit + 1` rows and reads the newest `limit`. The extra row only
+shows whether the page starts right after the last one, so exactly `limit` new rows are not a loss. When none
+of the rows shown is known, rows in between were not read, or that cannot be ruled out (a short page, or
+`limit` 1000, which has no room for the extra row). They stay unread. The batch then carries gaps without a
+signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
+each such poll the known skipped slot(s) of the stretch. A process records strictly at most 1,000 loss rows, because
+every health check reads the gap journal. A first poll, a failed listing, an empty answer and a node that is
+behind the last listing leave no such gap.
+
+Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and
+no logs or accounts, and the indexer counts them as `failed`.
+
+When two bursts within a minute (each 8 requests or more within 910 ms, at least 2 seconds apart) each meet
+two or more answers with status 429, the fetcher starts at most one request per 130 ms for a minute. If a burst
+is refused like that again within a minute after that, the time doubles, up to an hour. A single refused burst,
+or one 429 per burst however often, changes nothing, because spacing makes a full page of new rows take almost
+3 seconds. Otherwise requests never wait.
 
 A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
 work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation

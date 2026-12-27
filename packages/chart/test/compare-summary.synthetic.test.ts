@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildCandles, type Candle, type Trade } from "../src/candles.js";
 import { compareSeries, type CompareSeriesInput, type Comparison } from "../src/compare.js";
-import * as chart from "../src/index.js";
 import { summarizeComparison } from "../src/index.js";
 
 // Synthetic inputs only: every trade below is made up, and nothing is read from a chain.
@@ -29,11 +28,6 @@ function series(prices: [number, number][], quoteMint?: string, quoteDecimals?: 
 function summarize(inputs: CompareSeriesInput[], basisTime?: number) {
   return summarizeComparison(compareSeries(inputs, basisTime === undefined ? {} : { basisTime }));
 }
-
-test("index re-exports the comparison summary", () => {
-  assert.equal(chart.summarizeComparison, summarizeComparison);
-  assert.equal(typeof chart.summarizeComparison, "function");
-});
 
 test("identical quote mint and decimals share one raw axis", () => {
   const summary = summarize([
