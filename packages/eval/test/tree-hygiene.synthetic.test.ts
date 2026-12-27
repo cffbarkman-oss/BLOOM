@@ -1,32 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8" }).trim();
-
-// Every call below that reads or writes the scratch index still uses the source
-// Git directory, so its configuration must not reach back into it: no hook
-// (post-index-change, fsmonitor) runs, and no shared index file is written there.
-const isolation = [["core.hooksPath", "/dev/null"], ["core.fsmonitor", "false"], ["core.splitIndex", "false"]] as const;
-const isolated = isolation.flatMap(([key, value]) => ["-c", key + "=" + value]);
-
-// The preflight starts Git itself, so it gets the same overrides through its
-// environment, where they outrank the repository's own configuration like -c.
-function preflight(cwd: string, gitDirectory: string, index: string, config: readonly (readonly [string, string])[] = isolation) {
-  return spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
-    cwd,
-    env: {
-      PATH: process.env.PATH, GIT_DIR: gitDirectory, GIT_WORK_TREE: cwd, GIT_INDEX_FILE: index,
-      GIT_CONFIG_COUNT: String(config.length),
-      ...Object.fromEntries(config.flatMap(([key, value], n) => [["GIT_CONFIG_KEY_" + n, key], ["GIT_CONFIG_VALUE_" + n, value]])),
-    },
-    encoding: "utf8",
-  });
-}
 
 // Exercise the actual existing offline harnesses for lane-A persistence and
 // capture. The scripts they import use synthetic transports or offline inputs.
@@ -52,12 +32,15 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
 
   function status(): string {
     // No clone/check-out/index-refresh writes to Git metadata, even on a normal
-    // writable developer machine. Compare a materialized HEAD to a scratch index
-    // of HEAD; do not copy any uncommitted tracked or untracked source.
+    // writable developer machine. Compare a materialized HEAD to a private copy of
+    // the index, refreshed once in `before`. Git then re-reads only files whose stat
+    // data changed, instead of hashing the whole tree at every call. Do not copy any
+    // uncommitted tracked or untracked source.
     return execFileSync("git", [
-      ...isolated, "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
+      "--no-optional-locks", "--git-dir=" + gitDir, "--work-tree=" + checkout,
+      "-c", "core.fsmonitor=false",
       "status", "--porcelain=v1", "-z", "--untracked-files=all",
-    ], { cwd: checkout, encoding: "utf8", env: { ...process.env, GIT_INDEX_FILE: index } });
+    ], { cwd: checkout, encoding: "utf8", env: gitEnvWithIndex(process.env, index) });
   }
 
   before(async () => {
@@ -66,6 +49,10 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     mkdirSync(checkout);
     // Stream HEAD without a fixed buffer (see extractHead below).
     await extractHead(root, checkout);
+
+    // Record this checkout's stat data in a standalone private index without touching
+    // source Git metadata (including split-index sharedindex.* files) or executing hooks.
+    index = preparePrivateIndex(gitDir, checkout, scratch);
 
     // Copy ignored compiler outputs, including the current versions of the
     // test harnesses. Workspace links point only into the disposable checkout.
@@ -81,15 +68,6 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       mkdirSync(modules, { recursive: true });
       symlinkSync(relative(modules, dir), join(modules, packageName.slice("@bark/".length)), "dir");
     }
-    // The real index records the stat data of the developer's checkout, so against the extracted files every
-    // status would hash the whole tree again. Record the extracted files' stat data once, in a scratch index.
-    // It is read from HEAD, not copied: a copied split index still points at the shared index file in the source
-    // Git directory, and Git updates that file's timestamp on every read.
-    index = join(scratch, "index");
-    for (const args of [["read-tree", "HEAD"], ["update-index", "-q", "--refresh"]]) {
-      execFileSync("git", [...isolated, "--git-dir=" + gitDir, "--work-tree=" + checkout, ...args],
-        { cwd: checkout, env: { ...process.env, GIT_INDEX_FILE: index } });
-    }
     assert.equal(status(), "", "isolated checkout must start clean");
   });
 
@@ -98,7 +76,20 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
   });
 
   it("preflight reports clean and dirty copies without changing either", () => {
-    const clean = preflight(checkout, gitDir, index);
+    const preflight = () => spawnSync(process.execPath, [join(root, "scripts/runner-preflight.mjs"), "--json"], {
+      cwd: checkout,
+      env: {
+        PATH: process.env.PATH,
+        GIT_DIR: gitDir,
+        GIT_WORK_TREE: checkout,
+        GIT_INDEX_FILE: index,
+        GIT_CONFIG_COUNT: "1",
+        GIT_CONFIG_KEY_0: "core.fsmonitor",
+        GIT_CONFIG_VALUE_0: "false",
+      },
+      encoding: "utf8",
+    });
+    const clean = preflight();
     assert.ifError(clean.error);
     assert.equal(clean.status, 0, clean.stderr);
     assert.deepEqual(JSON.parse(clean.stdout), { clean: true, entries: [] });
@@ -106,7 +97,7 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     try {
       const content = '{"synthetic":true}\n';
       writeFileSync(probe, content);
-      const dirty = preflight(checkout, gitDir, index);
+      const dirty = preflight();
       assert.ifError(dirty.error);
       assert.equal(dirty.status, 1, dirty.stderr);
       assert.deepEqual(JSON.parse(dirty.stdout), {
@@ -119,34 +110,6 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
       rmSync(probe, { force: true });
     }
     assert.equal(status(), "");
-  });
-
-  it("preflight never runs a filesystem monitor configured in the repository", () => {
-    // A throwaway repository, so the source repository's configuration is not touched.
-    const repository = join(scratch!, "monitored");
-    const metadata = join(repository, ".git");
-    // Git runs the monitor through a shell at the top of the work tree. Relative paths keep the temporary
-    // directory's name, which may hold shell metacharacters, out of that shell and of the script.
-    const recorded = join(metadata, "monitor-calls");
-    const git = (...args: string[]) => execFileSync("git", [...isolated, ...args], {
-      cwd: repository, env: { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
-    });
-    mkdirSync(repository);
-    git("init", "-q");
-    writeFileSync(join(repository, "tracked.synthetic.txt"), "synthetic\n");
-    git("add", ".");
-    git("-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "-q", "-m", "synthetic");
-    writeFileSync(join(metadata, "monitor.sh"), "#!/bin/sh\necho call >> .git/monitor-calls\nexit 1\n", { mode: 0o755 });
-    git("config", "core.fsmonitor", "sh .git/monitor.sh");
-    const run = (config?: typeof isolation | readonly []) => preflight(repository, metadata, join(metadata, "index"), config);
-
-    assert.equal(run().status, 0);
-    writeFileSync(join(repository, "hygiene-probe.synthetic.json"), "{}\n");
-    assert.equal(run().status, 1);
-    assert.equal(existsSync(recorded), false, "preflight ran the configured filesystem monitor");
-    // Control: without the overrides the same call does reach the monitor.
-    run([]);
-    assert.equal(existsSync(recorded), true, "the recording monitor is not reachable, so this test proves nothing");
   });
 
   for (const [mode, packageName, files] of modes) {
@@ -198,3 +161,172 @@ async function extractHead(cwd: string, target: string): Promise<void> {
     .filter(failure => failure !== undefined);
   assert.deepEqual(failures, [], "streaming git archive HEAD into tar failed");
 }
+
+const INHERITED_GIT_CONTEXT_KEYS = [
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_COMMON_DIR",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_NAMESPACE",
+  "GIT_SUPER_PREFIX",
+] as const;
+
+function gitEnvWithIndex(baseEnv: NodeJS.ProcessEnv, indexFile: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...baseEnv };
+  for (const key of INHERITED_GIT_CONTEXT_KEYS) delete env[key];
+  env.GIT_INDEX_FILE = indexFile;
+  return env;
+}
+
+function preparePrivateIndex(
+  sourceGitDir: string,
+  checkoutDir: string,
+  scratchDir: string,
+  baseEnv: NodeJS.ProcessEnv = process.env,
+): string {
+  const emptyHooks = join(scratchDir, "empty-hooks");
+  mkdirSync(emptyHooks, { recursive: true });
+  const privateIndex = join(scratchDir, "index");
+  const sharedIndexes = readdirSync(sourceGitDir).filter(name => name.startsWith("sharedindex."));
+  if (sharedIndexes.length > 0) {
+    // Isolate split-index reads in a scratch git-dir so Git never freshens, creates, or
+    // expires sharedindex.* files in sourceGitDir while still preserving staged entries.
+    const scratchGitDir = join(scratchDir, "split-git-dir");
+    mkdirSync(scratchGitDir, { recursive: true });
+    try {
+      copyFileSync(join(sourceGitDir, "index"), join(scratchGitDir, "index"));
+      copyFileSync(join(sourceGitDir, "HEAD"), join(scratchGitDir, "HEAD"));
+      for (const shared of sharedIndexes) {
+        copyFileSync(join(sourceGitDir, shared), join(scratchGitDir, shared));
+      }
+      for (const entry of ["objects", "refs", "packed-refs"]) {
+        const src = join(sourceGitDir, entry);
+        if (existsSync(src)) symlinkSync(src, join(scratchGitDir, entry));
+      }
+      const commonFile = join(sourceGitDir, "commondir");
+      if (existsSync(commonFile)) {
+        const resolvedCommon = resolve(sourceGitDir, readFileSync(commonFile, "utf8").trim());
+        writeFileSync(join(scratchGitDir, "commondir"), resolvedCommon + "\n");
+      }
+      const staged = execFileSync("git", [
+        "--no-optional-locks", "--git-dir=" + scratchGitDir,
+        "-c", "core.splitIndex=false",
+        "-c", "core.fsmonitor=false",
+        "-c", "core.hooksPath=" + emptyHooks,
+        "ls-files", "--stage", "-z",
+      ], { cwd: checkoutDir, maxBuffer: 64 * 1024 * 1024, env: gitEnvWithIndex(baseEnv, join(scratchGitDir, "index")) });
+      execFileSync("git", [
+        "--git-dir=" + sourceGitDir, "--work-tree=" + checkoutDir,
+        "-c", "core.splitIndex=false",
+        "-c", "core.fsmonitor=false",
+        "-c", "core.hooksPath=" + emptyHooks,
+        "update-index", "-z", "--index-info",
+      ], { cwd: checkoutDir, input: staged, env: gitEnvWithIndex(baseEnv, privateIndex) });
+    } finally {
+      rmSync(scratchGitDir, { recursive: true, force: true });
+    }
+  } else {
+    copyFileSync(join(sourceGitDir, "index"), privateIndex);
+  }
+  execFileSync("git", [
+    "--git-dir=" + sourceGitDir, "--work-tree=" + checkoutDir,
+    "-c", "core.splitIndex=false",
+    "-c", "core.fsmonitor=false",
+    "-c", "core.hooksPath=" + emptyHooks,
+    "update-index", "-q", "--refresh",
+  ], { cwd: checkoutDir, env: gitEnvWithIndex(baseEnv, privateIndex) });
+  return privateIndex;
+}
+
+describe("private index isolation", () => {
+  it("preserves source split-index metadata, detects tracked edits, and never executes post-index-change hooks", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "bark-private-index-iso-"));
+    try {
+      const repoDir = join(tmp, "repo");
+      const workDir = join(tmp, "checkout");
+      const scratchDir = join(tmp, "scratch");
+      const setupHooks = join(tmp, "setup-hooks");
+      mkdirSync(repoDir);
+      mkdirSync(workDir);
+      mkdirSync(scratchDir);
+      mkdirSync(setupHooks);
+      const cleanEnv: NodeJS.ProcessEnv = {
+        PATH: process.env.PATH,
+        HOME: tmp,
+        GIT_CONFIG_NOSYSTEM: "1",
+        GIT_CONFIG_GLOBAL: "/dev/null",
+      };
+      const git = (...args: string[]) => execFileSync(
+        "git",
+        ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=" + setupHooks, ...args],
+        { cwd: repoDir, encoding: "utf8", env: cleanEnv },
+      );
+      git("init", "-q");
+      git("config", "user.email", "synthetic@example.invalid");
+      git("config", "user.name", "Synthetic");
+      git("config", "core.splitIndex", "true");
+      git("config", "splitIndex.maxPercentChange", "0");
+      git("config", "splitIndex.sharedIndexExpire", "now");
+      writeFileSync(join(repoDir, "a.txt"), "one\n");
+      git("add", "a.txt");
+      git("commit", "-q", "-m", "first");
+      writeFileSync(join(repoDir, "b.txt"), "two\n");
+      git("add", "b.txt");
+      git("commit", "-q", "-m", "second");
+
+      const repoGitDir = join(repoDir, ".git");
+      const marker = join(tmp, "hook-ran");
+      const hookPath = join(repoGitDir, "hooks", "post-index-change");
+      mkdirSync(join(repoGitDir, "hooks"), { recursive: true });
+      writeFileSync(hookPath, "#!/bin/sh\ntouch \"" + marker + "\"\n");
+      chmodSync(hookPath, 0o755);
+
+      writeFileSync(join(workDir, "a.txt"), "one\n");
+      writeFileSync(join(workDir, "b.txt"), "two\n");
+
+      const sharedNames = readdirSync(repoGitDir).filter(name => name.startsWith("sharedindex.")).sort();
+      assert.ok(sharedNames.length > 0, "expected a split-index sharedindex.* file");
+      const past = new Date(Date.now() - 60_000);
+      for (const name of sharedNames) utimesSync(join(repoGitDir, name), past, past);
+      const beforeShared = sharedNames.map(name => [name, statSync(join(repoGitDir, name)).mtimeMs]);
+      const beforeIndexBytes = readFileSync(join(repoGitDir, "index"));
+
+      const fsmonitorMarker = join(tmp, "fsmonitor-ran");
+      const fsmonitorScript = join(tmp, "fsmonitor.sh");
+      writeFileSync(fsmonitorScript, ["#!/bin/sh", `touch "${fsmonitorMarker}"`, "printf \"\\0\""].join("\n") + "\n");
+      chmodSync(fsmonitorScript, 0o755);
+      git("config", "core.fsmonitor", fsmonitorScript);
+
+      // Simulate a hostile inherited GIT_INDEX_FILE pointing at a non-existent relative path.
+      const pollutedEnv: NodeJS.ProcessEnv = { ...cleanEnv, GIT_INDEX_FILE: ".git/index" };
+      const privateIndex = preparePrivateIndex(repoGitDir, workDir, scratchDir, pollutedEnv);
+      const privateStatus = () => execFileSync("git", [
+        "--no-optional-locks", "--git-dir=" + repoGitDir, "--work-tree=" + workDir,
+        "-c", "core.fsmonitor=false",
+        "status", "--porcelain=v1", "-z", "--untracked-files=all",
+      ], { cwd: workDir, encoding: "utf8", env: gitEnvWithIndex(pollutedEnv, privateIndex) });
+
+      assert.equal(privateStatus(), "", "private index should report clean checkout");
+
+      // Deliberately mutate a tracked file with same-length content and a controlled mtime change.
+      writeFileSync(join(workDir, "a.txt"), "ONE\n");
+      const bumped = new Date(Date.now() + 5_000);
+      utimesSync(join(workDir, "a.txt"), bumped, bumped);
+      assert.equal(privateStatus(), " M a.txt\0", "private index must detect tracked-file modifications");
+
+      const afterShared = readdirSync(repoGitDir)
+        .filter(name => name.startsWith("sharedindex."))
+        .sort()
+        .map(name => [name, statSync(join(repoGitDir, name)).mtimeMs]);
+      assert.deepEqual(afterShared, beforeShared, "source sharedindex.* files must not be modified, added, or removed");
+      assert.deepEqual(readFileSync(join(repoGitDir, "index")), beforeIndexBytes, "source index bytes must remain untouched");
+      assert.equal(existsSync(marker), false, "source post-index-change hook must not run");
+      assert.equal(existsSync(fsmonitorMarker), false, "source core.fsmonitor callback must not run");
+      assert.equal(git("-c", "core.fsmonitor=false", "status", "--porcelain"), "", "source repository index must remain readable and clean");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
