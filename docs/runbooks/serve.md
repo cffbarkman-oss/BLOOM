@@ -28,10 +28,11 @@ serve_data="$(mktemp -d)"
 node scripts/serve.mjs --data "$serve_data" --port 0
 ```
 
-Use the loopback port printed on the terminal. The launcher prints an
-ephemeral dev credential; keep the terminal private and do not capture or
-forward startup output. No key persists across a restart. In a separate
-terminal, substitute the actual port in this **public health** request:
+Use the loopback port printed on the terminal. The launcher writes an
+ephemeral dev credential to `dev-key` in the data directory (mode 0600) and
+prints only the path and a fingerprint. Do not copy or forward that file.
+No key persists across a restart. In a separate terminal, substitute the
+actual port in this **public health** request:
 
 ```sh
 curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8080/health
@@ -56,6 +57,8 @@ default; see [metrics](metrics.md).
 | Symptom | Check and action |
 | --- | --- |
 | Startup exits 2 | Verify exact documented flags and values; port 0 is valid. Unknown, duplicate and malformed flags are refused. Do not substitute a different data path to hide an error. |
+| Startup exits 2 with `dev-key already exists` | Read the reason in the message and follow [Leftover dev key](#leftover-dev-key). |
+| Startup prints `replaced the dev key file that process N left behind` | No action for the key. Process N was killed instead of stopped, so check why, and check the journal as after any failed shutdown. |
 | Startup fails to open the data path or bind the loopback port | Check the local path, permissions, disk health and whether another listener/writer is active. Use a fresh synthetic directory for a clean reproduction. |
 | Health answers but reports degraded | Read individual store/indexer/pipeline states and aggregate history. A stopped/stale indexer or a known history gap can degrade an otherwise responsive service. |
 | Store is `stale-unknown` | A bounded refresh may have failed (changed, missing, oversized or incomplete journal). Data routes may retain the last verified view; do not treat it as current. Stop the affected writer and preserve original evidence for review. |
@@ -63,6 +66,25 @@ default; see [metrics](metrics.md).
 
 Do not repair journal rows by hand, launch a second writer on the same
 path or advance an uncertain checkpoint. See [replay](replay.md).
+
+## Leftover dev key
+
+A serve that is killed leaves `dev-key` and an empty `dev-key.owner-*` record
+in its data directory. The next start replaces the key by itself when it can
+prove that the recorded process is gone. Otherwise it exits 2 and changes
+nothing. See [the dev key file](../serve.md#the-dev-key-file) for the rules.
+
+| Reason in the message | Action |
+| --- | --- |
+| `Process N may still be a running serve` | Look at process N (`ps -p N`). If it is a serve, stop it with SIGTERM and start again. If it is another program that got the same number, delete `dev-key`. |
+| `Its serve ran before a reboot, or in another container or host` | Check every container and host that mounts this directory. If none runs a serve on it, delete `dev-key`. |
+| `No owner record matches it` | An older serve wrote the file, or it was changed. If no serve uses the directory, delete `dev-key`. |
+| `Owner record "..." is not readable` | Another version may have written it. If no serve uses the directory, delete `dev-key`. |
+| `This system cannot tell which serve wrote it` | Linux `/proc` is not available. If no serve uses the directory, delete `dev-key`. |
+
+Deleting `dev-key` unblocks the next start in each case. Never delete it
+under a running serve. Do not print the file or attach it to a report; the
+fingerprint is enough to name a key.
 
 ## Shutdown and restart
 

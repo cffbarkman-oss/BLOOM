@@ -54,6 +54,49 @@ deadline. The demo run reports `drained: true in 6ms`. An indexer with unpersist
 
 ---
 
+## The dev key file
+
+Each start issues one local API key with the scopes read, trade and admin. It is not a wallet key.
+The key lives in memory. Its only copy on disk is `<data>/dev-key`: mode 0600 whatever the umask, no
+trailing newline. The output shows the path and the first 16 hex digits of the file's SHA-256, never
+the key. Every exit that Node handles removes the file.
+
+A killed serve (`kill -9`, out of memory) cannot remove it. So each serve also keeps an empty
+owner record beside it for as long as it runs:
+
+~~~text
+dev-key                                      the key, mode 0600
+dev-key.owner-<pid>-<scope>-<fingerprint>    who wrote it; holds no key
+dev-key.new-<pid>-<scope>-<fingerprint>      a replacement in progress, mode 0600
+~~~
+
+`scope` is a hash of the boot id and the PID namespace. A PID proves nothing about another boot,
+container or host. `fingerprint` is the same 16 digits that the output shows, so the record belongs
+to exactly one key.
+
+When something is already at `dev-key`, the next start replaces it only if all of this holds:
+
+1. it is a regular file, and a record has the fingerprint of its bytes;
+2. that record is from this boot and this PID namespace;
+3. the system reports that no process has the recorded PID;
+4. every other record from this boot and namespace names a gone process too.
+
+The new key is then written in full to a new 0600 file that takes the place of the old one in a
+single rename. A line on stderr names the PID that left the old file. The old key was only ever valid
+inside the gone process, so it opens nothing. Leftover records of gone serves are removed as well.
+
+In every other case the start is refused with exit 2, the reason is printed, and the file is not
+touched. That covers a running or suspended serve, a process that may not be signalled, a reused PID,
+a record this version cannot read, a symlink, and a file without a record (an older serve wrote none).
+Rule 4 keeps two starters from replacing the same file: each makes its record before it looks. Two
+that start at the same moment over a stale file may both be refused; start one again.
+
+Some leftovers still need a person. After a power cut, a reboot or a recreated container, nothing
+proves that the old serve is gone. The same goes for a system without Linux `/proc`. Check that no
+serve uses the directory, then delete `dev-key`. That alone unblocks the next start.
+
+---
+
 ## What it does not do
 
 - **No persistence of the dev key.** A restart issues a new one; the output says so and warns against
