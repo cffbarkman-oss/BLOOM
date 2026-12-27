@@ -156,4 +156,10 @@ test("recon fence inventory checks every file when types can travel without an i
     ["packages/example/src/box.ts", "export interface Box { size: number } export declare const box: Box;"],
     ["packages/example/src/augment.ts", 'export {}; declare module "./box.js" { interface Box { fence: ' + typeOf + " } }"],
   ]), [[caller, "Q14"]]);
+  // JavaScript external modules that assign to globalThis augment the global symbol table.
+  assert.deepEqual(scan('export function run() { globalThis.guard("Q14", "js-global"); }', "scripts/fence-use.mjs", [
+    unrelated,
+    ["scripts/fence-setup.mjs", 'import { requireOwnerDecision } from "@bark/frontier"; globalThis.guard = requireOwnerDecision;'],
+    ["scripts/fence-main.mjs", 'import "./fence-setup.mjs"; import { run } from "./fence-use.mjs"; run();'],
+  ]).map(row => [row.path, row.question]), [["scripts/fence-use.mjs", "Q14"]]);
 });

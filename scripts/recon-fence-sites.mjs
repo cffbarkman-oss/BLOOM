@@ -99,14 +99,17 @@ export function scanFenceSites(sources) {
 /** The files whose import graph reaches the fence declaration. Types travel between modules only along
  * imports, so no expression in any other module can have the fence's signature, and type-checking it
  * finds nothing. Returns undefined (check every file) if any file could pass types without an import:
- * a script (CommonJS included), a global or module augmentation, a UMD global, or a triple-slash reference. */
+ * a script (CommonJS included), a global or module augmentation, a UMD global, a triple-slash reference,
+ * or a JavaScript module in the reachable set (whose globalThis/window assignments augment global types). */
 function reachesApi(files, importers) {
-  if (files.some(sf => !ts.isExternalModule(sf) || sf.referencedFiles.length > 0 ||
-      sf.typeReferenceDirectives.length > 0 || sf.statements.some(node => ts.isNamespaceExportDeclaration(node) ||
-        ts.isModuleDeclaration(node) &&
-        (ts.isStringLiteral(node.name) || (node.flags & ts.NodeFlags.GlobalAugmentation) !== 0)))) return undefined;
   const reached = new Set([API]);
   for (const file of reached) for (const importer of importers.get(file) ?? []) reached.add(importer);
+  if (files.some(sf => !ts.isExternalModule(sf) || sf.referencedFiles.length > 0 ||
+      sf.typeReferenceDirectives.length > 0 ||
+      (reached.has(sf.fileName) && /\.[cm]?jsx?$/i.test(sf.fileName)) ||
+      sf.statements.some(node => ts.isNamespaceExportDeclaration(node) ||
+        ts.isModuleDeclaration(node) &&
+        (ts.isStringLiteral(node.name) || (node.flags & ts.NodeFlags.GlobalAugmentation) !== 0)))) return undefined;
   return reached;
 }
 
