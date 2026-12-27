@@ -1433,3 +1433,28 @@ test("B4.1c.1 & B4.1c.2: contradictory post-execution rent evidence rejects debi
   assert.equal(emptyPreRec.payer.deltaLamports, null);
   assert.deepEqual(emptyPreRec.reasons, [evidence(LOGS_EMPTY), flag(BALANCES_UNREADABLE), flag(NO_FEE)]);
 });
+
+test("B4.1c.3: post-execution rent failure rejects positive unitsConsumed below top-level logged consumption", () => {
+  for (const units of [1, 15_011]) {
+    const under = succeededReply();
+    under.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+    under.value.unitsConsumed = units;
+    under.value.accounts = [null, null, null];
+    under.value.postBalances = [...under.value.preBalances];
+    under.value.postBalances[0]! -= 5_100;
+    const rec = read(under);
+    assert.equal(rec.disposition, "unknown", "units=" + units);
+    assert.equal(rec.payer.deltaLamports, null, "units=" + units);
+    assert.ok(rec.reasons.some((r) => r.text.includes("rent-error execution evidence is inconsistent")), "units=" + units);
+  }
+  const exact = succeededReply();
+  exact.value.err = { InsufficientFundsForRent: { account_index: 2 } };
+  exact.value.unitsConsumed = 15_462;
+  exact.value.accounts = [null, null, null];
+  exact.value.postBalances = [...exact.value.preBalances];
+  exact.value.postBalances[0]! -= 5_100;
+  const exactRec = read(exact);
+  assert.equal(exactRec.disposition, "failed");
+  assert.equal(exactRec.payer.deltaLamports, -5_100n);
+  assert.deepEqual(exactRec.reasons, []);
+});

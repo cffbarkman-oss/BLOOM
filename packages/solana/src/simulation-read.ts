@@ -167,7 +167,7 @@ const PRECOMPILE_PROGRAM_IDS: readonly string[] = [
 const TRUNCATED = "Log truncated";
 const INVOKE = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) invoke \[(\d+)\]$/;
 const CLOSE = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) (success|failed: [\s\S]*)$/;
-const CONSUMED = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) consumed \d+ of \d+ compute units$/;
+const CONSUMED = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) consumed (\d+) of \d+ compute units$/;
 const RETURN_LINE = /^Program return: ([1-9A-HJ-NP-Za-km-z]{32,44})(?: |$)/;
 const RUNTIME_LOG = /^Program (?:log|data): /;
 /** Transaction errors that occur after all top-level instructions have executed. */
@@ -368,6 +368,8 @@ interface Trace {
   topFailed: boolean[];
   /** For each depth-1 program, its nested CPIs (depth >= 2) in invocation order. */
   topCpis: TraceCpi[][];
+  /** Sum of compute units reported by depth-1 (top-level) consumed lines, avoiding CPI double-counting. */
+  topConsumed: number;
 }
 
 /** The invoked programs of a complete trace, or a stop reason. */
@@ -383,6 +385,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   const topFailed: boolean[] = [];
   const topCpis: TraceCpi[][] = [];
   let orphanRuntime = false;
+  let topConsumed = 0;
   for (const line of logs as string[]) {
     const opened = INVOKE.exec(line);
     if (opened !== null) {
@@ -419,6 +422,10 @@ function traceOf(logs: unknown): Trace | DryRunReason {
       const program = consumedLine[1]!;
       if (!isAddressText(program)) return evidenceStop(LOGS_UNREADABLE);
       if (stack.length === 0 || stack[stack.length - 1] !== program) return evidenceStop(LOGS_INCOMPLETE);
+      if (stack.length === 1) {
+        const units = Number(consumedLine[2]);
+        if (Number.isSafeInteger(units) && units >= 0) topConsumed += units;
+      }
       continue;
     }
     const returnLine = RETURN_LINE.exec(line);
@@ -434,7 +441,7 @@ function traceOf(logs: unknown): Trace | DryRunReason {
   }
   if (top.length === 0) return evidenceStop(LOGS_NO_PROGRAM);
   if (orphanRuntime || stack.length !== 0) return evidenceStop(LOGS_INCOMPLETE);
-  return { invoked, top, topFailed, topCpis };
+  return { invoked, top, topFailed, topCpis, topConsumed };
 }
 
 /** Distinct programs named by readable invoke/consumed/return lines, whether or not the trace is complete. */
@@ -696,8 +703,9 @@ export function readSimulationDryRun(input: SimulationReadInput): SimulationDryR
     && consumed === 0
     && value.innerInstructions === null;
   const postExecutionError = error !== null && POST_EXECUTION_ERRORS.includes(error.name) && !preExecRent;
+  const loggedMinUnits = "invoked" in trace ? trace.topConsumed : 0;
   const rentEvidenceInconsistent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent
-    && (consumed === null || consumed === 0 || rentAt === null || (pre !== null && rentAt >= pre.length));
+    && (consumed === null || consumed === 0 || consumed < loggedMinUnits || rentAt === null || (pre !== null && rentAt >= pre.length));
   const ambiguousRent = error !== null && error.name === "InsufficientFundsForRent" && !preExecRent
     && (programs === null || rentEvidenceInconsistent);
   if (rentEvidenceInconsistent && programs !== null) reasons.push(unknown(RENT_EVIDENCE_INCONSISTENT));
