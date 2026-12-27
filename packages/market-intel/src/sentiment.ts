@@ -27,6 +27,22 @@ const NEGATIVE: Record<string, number> = {
   rug: 0.9, scam: 0.9, dump: 0.7, jeet: 0.6, exit: 0.5, sell: 0.4, bearish: 0.7, honeypot: 1.0,
 };
 
+/** Closed list, spelled without apostrophes. A term is flipped by one of these in the two words before it. */
+const NEGATIONS: readonly string[] = [
+  "not", "no", "never", "isnt", "aint", "dont", "doesnt", "didnt", "wont", "cant", "arent", "wasnt", "werent",
+  "shouldnt", "wouldnt",
+];
+
+/** Being unable to do one of these is the honeypot warning itself, so "cant" before one flips nothing. */
+const WAYS_OUT: readonly string[] = ["sell", "exit"];
+
+/**
+ * The ending of a contracted negation, with a straight or a curly apostrophe.
+ * Only this ending is joined before the split: "isn't" must read as one word,
+ * while "rug's" must still split and match "rug".
+ */
+const CONTRACTED_NOT = /n['\u2019]t(?![a-z])/g;
+
 export interface PostScore {
   score: number;
   hits: string[];
@@ -34,14 +50,17 @@ export interface PostScore {
 }
 
 export function scorePost(text: string): PostScore {
-  const words = text.toLowerCase().split(/[^a-z]+/).filter((word) => word.length > 0);
+  const words = text.toLowerCase().replace(CONTRACTED_NOT, "nt").split(/[^a-z]+/).filter((word) => word.length > 0);
   let score = 0;
   const hits: string[] = [];
   let negated = false;
   for (let index = 0; index < words.length; index += 1) {
     const word = words[index] as string;
-    const previous = [words[index - 1] ?? "", words[index - 2] ?? ""];
-    const flipped = previous.some((word) => ["not", "no", "never", "isnt", "aint"].includes(word));
+    const flipped = [1, 2].some((back) => {
+      const negation = words[index - back] ?? "";
+      if (!NEGATIONS.includes(negation)) return false;
+      return negation !== "cant" || !words.slice(index - back + 1, index + 1).some((next) => WAYS_OUT.includes(next));
+    });
     // Own properties only: an inherited name such as "constructor" is not a lexicon word.
     if (Object.hasOwn(POSITIVE, word)) {
       const value = POSITIVE[word] as number;
