@@ -148,7 +148,15 @@ export interface Resolution {
   considered: LabelRecord[];
 }
 
+/** Inclusive: labels exactly this far apart in confidence still conflict. */
 const CONFLICT_BAND = 0.2;
+
+/**
+ * Absorbs binary64 rounding at the edge of the band, where 0.8 - 0.6 gives 0.20000000000000007.
+ * Within 0..1 the rounding error stays below 1e-15, so every gap of 0.2 on paper is inside.
+ * A gap wider by more than 1e-12, such as 0.8 against 0.599999, stays outside.
+ */
+const CONFLICT_BAND_TOLERANCE = 1e-12;
 
 /**
  * True when resolve can rank the value: an object with string text fields,
@@ -244,7 +252,7 @@ export function resolve(
       record !== best &&
       record.kind === best.kind &&
       record.label !== best.label &&
-      best.confidence - record.confidence <= CONFLICT_BAND,
+      best.confidence - record.confidence <= CONFLICT_BAND + CONFLICT_BAND_TOLERANCE,
   );
 
   return {
