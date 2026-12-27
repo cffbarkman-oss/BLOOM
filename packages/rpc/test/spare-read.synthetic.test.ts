@@ -846,3 +846,118 @@ test("HTTP 429 headers suppress spares immediately even while the response body 
   assert.ok(outcome.error !== undefined, "refused request must fail without a spare winning");
   assert.equal(listCalls - before, 1, "no spare sent after 429 headers");
 });
+
+
+test("recovery gap detection works regardless of response ordering", async (t) => {
+  for (const recoveryDelayMs of [0, 300]) {
+    const clock = virtualClock(t);
+    let newest = 0;
+    let stallOnce = false;
+    let inRecovery = false;
+    const makeRow = (slot: number) => ({ signature: "s" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+    const fetchImpl: FetchLike = async (_url, init) => {
+      const body = JSON.parse(String(init.body));
+      if (body.method === "getTransaction") {
+        const sig = String(body.params[0]);
+        const slot = Number(sig.slice(1));
+        return {
+          ok: true, status: 200,
+          text: async () => JSON.stringify({
+            jsonrpc: "2.0", id: body.id,
+            result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+          }),
+        };
+      }
+      const limit = body.params[1]?.limit ?? 10;
+      if (limit > 10) {
+        inRecovery = true;
+        const recEnd = 79;
+        const rows = Array.from({ length: Math.min(limit, recEnd) }, (_, i) => makeRow(recEnd - i));
+        if (recoveryDelayMs > 0) await new Promise((r) => setTimeout(r, recoveryDelayMs));
+        return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+      }
+      if (stallOnce) {
+        stallOnce = false;
+        await new Promise((r) => setTimeout(r, 30_000));
+      }
+      const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    };
+    const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, spareAfterMs: 25_000 });
+    // Prime fast answers with slots 1..50
+    for (let i = 1; i <= 10; i += 1) {
+      newest = i * 5;
+      await observe(clock, fetcher);
+    }
+    // Trigger a spare on list read
+    stallOnce = true;
+    newest = 60;
+    await observe(clock, fetcher);
+    // Advance to slot 99 so slots 80..89 are skipped between recovery (<=79) and ordinary page (90..99)
+    newest = 99;
+    let unknownGaps = 0;
+    for (let i = 0; i < 4; i += 1) {
+      const { outcome } = await observe(clock, fetcher);
+      if (outcome.gaps) {
+        unknownGaps += outcome.gaps.filter((g) => !("signature" in g) && g.slot === null).length;
+      }
+      await clock.pass(1_000);
+    }
+    assert.ok(inRecovery, "recovery must have fired for delay=" + recoveryDelayMs);
+    assert.ok(unknownGaps >= 1, "missing slots 80..89 must produce unknown loss gap for delay=" + recoveryDelayMs);
+  }
+});
+
+test("delayed recovery with small cache avoids duplicate deliveries", async (t) => {
+  const clock = virtualClock(t);
+  let newest = 0;
+  let stallOnce = false;
+  const makeRow = (slot: number) => ({ signature: "d" + slot, slot, err: null, blockTime: 1_700_000_000 + slot });
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const body = JSON.parse(String(init.body));
+    if (body.method === "getTransaction") {
+      const sig = String(body.params[0]);
+      const slot = Number(sig.slice(1));
+      return {
+        ok: true, status: 200,
+        text: async () => JSON.stringify({
+          jsonrpc: "2.0", id: body.id,
+          result: { slot, blockTime: 1_700_000_000 + slot, transaction: { message: { accountKeys: [] } }, meta: { err: null, logMessages: null } },
+        }),
+      };
+    }
+    const limit = body.params[1]?.limit ?? 10;
+    if (limit > 10) {
+      const snap = newest;
+      await new Promise((r) => setTimeout(r, 5_000));
+      const rows = Array.from({ length: Math.min(limit, snap) }, (_, i) => makeRow(snap - i));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+    }
+    if (stallOnce) {
+      stallOnce = false;
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
+    const rows = Array.from({ length: Math.min(limit, newest) }, (_, i) => makeRow(newest - i));
+    return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: body.id, result: rows }) };
+  };
+  const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "ADDR", fetchImpl, limit: 10, remember: 40, spareAfterMs: 25_000 });
+  const counts = new Map<string, number>();
+  const record = (batch: readonly { signature: string }[] | undefined) => {
+    for (const tx of batch ?? []) counts.set(tx.signature, (counts.get(tx.signature) ?? 0) + 1);
+  };
+  for (let i = 1; i <= 10; i += 1) {
+    newest = i * 4;
+    record((await observe(clock, fetcher)).outcome.delivered);
+  }
+  stallOnce = true;
+  newest = 45;
+  record((await observe(clock, fetcher)).outcome.delivered);
+  // 4 intervening 10-row pages while recovery is delayed 5s
+  for (let p = 1; p <= 6; p += 1) {
+    newest = 45 + p * 10;
+    record((await observe(clock, fetcher)).outcome.delivered);
+    await clock.pass(1_500);
+  }
+  const dups = [...counts.entries()].filter(([, n]) => n > 1);
+  assert.deepEqual(dups, [], "delayed recovery must not duplicate already-delivered signatures");
+});

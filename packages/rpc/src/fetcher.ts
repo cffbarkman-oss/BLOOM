@@ -509,6 +509,10 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   let longListFailed = false;
   let recoveryUpperSlot: number | undefined;
   let recoveryUpperSigs: Set<string> | undefined;
+  type PageBoundary = { readonly oldestSlot: number; readonly newestSlot: number; readonly sigs: ReadonlySet<string> };
+  let inFlightRecoveryPages: PageBoundary[] | undefined;
+  let inFlightPagesOverflow = false;
+  let inFlightDelivered: Set<string> | undefined;
   let currentPageSigs = new Set<string>();
   /** Unread rows that a look back found, oldest first. They wait here for their turn. */
   const older = new Map<string, SignatureInfo>();
@@ -523,14 +527,22 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
     lastLength = rows.length;
     newestSlot = Math.max(newestSlot, rows[0]?.slot ?? 0);
     if (rows.length > 0 && !spareSentDuring && sparesLookedBackFor === (spares?.sent() ?? 0)) listedTo = newestSlot;
+    const pageSigs = new Set(rows.map((r) => r.signature));
+    if (inFlightRecoveryPages !== undefined && rows.length > 0) {
+      if (inFlightRecoveryPages.length < 64) {
+        inFlightRecoveryPages.push({ oldestSlot: rows.at(-1)!.slot, newestSlot: rows[0]!.slot, sigs: pageSigs });
+      } else {
+        inFlightPagesOverflow = true;
+      }
+    }
     if (recoveryUpperSlot !== undefined && rows.length > 0 && rows[0]!.slot >= recoveryUpperSlot) {
       const continuous = rows.at(-1)!.slot <= recoveryUpperSlot
-        || rows.some((r) => recoveryUpperSigs!.has(r.signature) || isKnown(r.signature));
+        || rows.some((r) => recoveryUpperSigs!.has(r.signature));
       if (!continuous) lost.push({ slot: null, reason: "fetch-expired" });
       recoveryUpperSlot = undefined;
       recoveryUpperSigs = undefined;
     }
-    currentPageSigs = new Set(rows.map((r) => r.signature));
+    currentPageSigs = pageSigs;
     return rows;
   };
 
@@ -561,6 +573,15 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         reject(new Error("lookBack deadline"));
       }, spareAfterMs);
     });
+    const pagesDuring: PageBoundary[] = [];
+    inFlightRecoveryPages = pagesDuring;
+    inFlightPagesOverflow = false;
+    const deliveredDuring = new Set<string>();
+    for (const sig of seen) {
+      if (deliveredDuring.size >= LOOK_BACK) break;
+      deliveredDuring.add(sig);
+    }
+    inFlightDelivered = deliveredDuring;
     const requestPromise = getSignaturesForAddress({
       url: options.url, address: options.address, limit: LOOK_BACK, fetchImpl: options.fetchImpl,
       signal: caller === undefined ? deadline.signal : AbortSignal.any([caller, deadline.signal]),
@@ -574,21 +595,46 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       const recSigs = new Set(rows.map((r) => r.signature));
       const oldestFirst = [...rows].reverse();
       for (const row of oldestFirst) {
-        if ((from === undefined || row.slot >= from) && !isKnown(row.signature) && older.size < LOOK_BACK) older.set(row.signature, row);
+        if ((from === undefined || row.slot >= from) && !isKnown(row.signature) && !deliveredDuring.has(row.signature) && older.size < LOOK_BACK) {
+          older.set(row.signature, row);
+        }
       }
       if (listedTo === undefined && newestSlot > 0) listedTo = newestSlot;
       const reachedStart = from === undefined ? rows.length < LOOK_BACK : (oldestFirst.length > 0 && oldestFirst[0]!.slot <= from);
       if (oldestFirst.length > 0 && reachedStart && oldestFirst.at(-1)!.slot >= newest && older.size < LOOK_BACK) {
         if (recNewest !== undefined) {
-          recoveryUpperSlot = recNewest;
-          recoveryUpperSigs = recSigs;
+          let chainOk = !inFlightPagesOverflow;
+          let prevSlot = recNewest;
+          let prevSigs: ReadonlySet<string> = recSigs;
+          for (const page of pagesDuring) {
+            if (!chainOk) break;
+            if (page.newestSlot < prevSlot) continue;
+            const linked = page.oldestSlot <= prevSlot || [...page.sigs].some((sig) => prevSigs.has(sig));
+            if (!linked) {
+              chainOk = false;
+              break;
+            }
+            prevSlot = page.newestSlot;
+            prevSigs = page.sigs;
+          }
+          if (chainOk) {
+            recoveryUpperSlot = prevSlot;
+            recoveryUpperSigs = new Set(prevSigs);
+            return;
+          }
+        } else {
+          return;
         }
-        return;
       }
     } catch {
       if (!settled) longListFailed = true;
     } finally {
       clearTimeout(timer);
+      if (inFlightRecoveryPages === pagesDuring) {
+        inFlightRecoveryPages = undefined;
+        inFlightPagesOverflow = false;
+      }
+      if (inFlightDelivered === deliveredDuring) inFlightDelivered = undefined;
     }
     lost.push({ slot: null, reason: "fetch-expired" });
   };
@@ -776,6 +822,9 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       older.delete(transaction.signature);
       seen.add(transaction.signature);
       order.push(transaction.signature);
+      if (inFlightDelivered !== undefined && inFlightDelivered.size < LOOK_BACK) {
+        inFlightDelivered.add(transaction.signature);
+      }
     }
     sampled = batchSampled;
     let skipped = 0;
