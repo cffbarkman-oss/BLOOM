@@ -46,68 +46,78 @@ async function runQuote(
   process.stdout.write(renderOrder(order, null) + String.fromCharCode(10));
 }
 
+async function runWithArgv<T>(argv: readonly string[], fn: () => Promise<T>): Promise<T> {
+  const previous = process.argv;
+  process.argv = [...argv];
+  try {
+    return await fn();
+  } finally {
+    process.argv = previous;
+  }
+}
+
 async function main(): Promise<void> {
-  const args: Args | null = legacyArgs(process.argv.slice(2));
+  const argv = [...process.argv];
+  const args: Args | null = legacyArgs(argv.slice(2));
   if (args === null) return;
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "resolve") {
-    await (await import("./commands/resolve.js")).commandResolve(args);
+    const mod = await import("./commands/resolve.js"); await runWithArgv(argv, () => mod.commandResolve(args));
     return;
   }
 
   if (args.command === "page") {
-    await (await import("./commands/page.js")).commandPage(args);
+    const mod = await import("./commands/page.js"); await runWithArgv(argv, () => mod.commandPage(args));
     return;
   }
 
   if (args.command === "sentiment") {
-    await (await import("./commands/sentiment.js")).commandSentiment(args);
+    const mod = await import("./commands/sentiment.js"); await runWithArgv(argv, () => mod.commandSentiment(args));
     return;
   }
 
   if (args.command === "pnlcard") {
-    await (await import("./commands/pnlcard.js")).commandPnlcard(args);
+    const mod = await import("./commands/pnlcard.js"); await runWithArgv(argv, () => mod.commandPnlcard(args));
     return;
   }
 
   if (args.command === "leaderboard") {
-    await (await import("./commands/leaderboard.js")).commandLeaderboard(args);
+    const mod = await import("./commands/leaderboard.js"); await runWithArgv(argv, () => mod.commandLeaderboard(args));
     return;
   }
 
   if (args.command === "liqalert") {
-    await (await import("./commands/liqalert.js")).commandLiqalert(args);
+    const mod = await import("./commands/liqalert.js"); await runWithArgv(argv, () => mod.commandLiqalert(args));
     return;
   }
 
   if (args.command === "believe") {
-    await (await import("./commands/believe.js")).commandBelieve(args);
+    const mod = await import("./commands/believe.js"); await runWithArgv(argv, () => mod.commandBelieve(args));
     return;
   }
 
   if (args.command === "alerts") {
-    const argv = [...process.argv];
     // `alerts from` reads holders from any --rpc endpoint it is given: the same opt-in applies to each one.
     if (args.target === "from") {
       argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(argv[index + 1] ?? ""); });
     }
-    await (await import("./commands/alerts.js")).commandAlerts(args, argv);
+    const mod = await import("./commands/alerts.js"); await runWithArgv(argv, () => mod.commandAlerts(args, argv));
     return;
   }
 
   if (args.command === "label") {
-    await (await import("./commands/label.js")).commandLabel(args);
+    const mod = await import("./commands/label.js"); await runWithArgv(argv, () => mod.commandLabel(args));
     return;
   }
 
   if (args.command === "lag") {
-    await (await import("./commands/lag.js")).commandLag(args);
+    const mod = await import("./commands/lag.js"); await runWithArgv(argv, () => mod.commandLag(args));
     return;
   }
 
   if (args.command === "basis") {
-    await (await import("./commands/basis.js")).commandBasis(args);
+    const mod = await import("./commands/basis.js"); await runWithArgv(argv, () => mod.commandBasis(args));
     return;
   }
 
@@ -120,35 +130,35 @@ async function main(): Promise<void> {
 
   try {
     if (args.command === "capture") {
-      await (await import("./commands/capture.js")).commandCapture(args, rpc);
+      const mod = await import("./commands/capture.js"); await runWithArgv(argv, () => mod.commandCapture(args, rpc));
       return;
     }
     if (args.command === "curve") {
-      await (await import("./commands/curve.js")).commandCurve(args, rpc);
+      const mod = await import("./commands/curve.js"); await runWithArgv(argv, () => mod.commandCurve(args, rpc));
       return;
     }
     if (args.command === "prices") {
-      await (await import("./commands/prices.js")).commandPrices(args, rpc);
+      const mod = await import("./commands/prices.js"); await runWithArgv(argv, () => mod.commandPrices(args, rpc));
       return;
     }
     if (args.command === "launchlab") {
-      await (await import("./commands/launchlab.js")).commandLaunchlab(args, rpc);
+      const mod = await import("./commands/launchlab.js"); await runWithArgv(argv, () => mod.commandLaunchlab(args, rpc));
       return;
     }
     if (args.command === "moonshot") {
-      await (await import("./commands/moonshot.js")).commandMoonshot(args, rpc);
+      const mod = await import("./commands/moonshot.js"); await runWithArgv(argv, () => mod.commandMoonshot(args, rpc));
       return;
     }
     if (args.command === "origin") {
-      await (await import("./commands/origin.js")).commandOrigin(args, rpc);
+      const mod = await import("./commands/origin.js"); await runWithArgv(argv, () => mod.commandOrigin(args, rpc));
       return;
     }
     if (args.command === "demo") {
-      await (await import("./commands/demo.js")).commandDemo(args);
+      const mod = await import("./commands/demo.js"); await runWithArgv(argv, () => mod.commandDemo(args));
       return;
     }
     if (args.command === "holders") {
-      await (await import("./commands/holders.js")).commandHolders(args, rpc);
+      const mod = await import("./commands/holders.js"); await runWithArgv(argv, () => mod.commandHolders(args, rpc));
       return;
     }
     if (args.command === "quote") {
@@ -162,15 +172,15 @@ async function main(): Promise<void> {
       return;
     }
     if (args.command === "risk") {
-      await (await import("./commands/risk.js")).commandRisk(args);
+      const mod = await import("./commands/risk.js"); await runWithArgv(argv, () => mod.commandRisk(args));
       return;
     }
     if (args.command === "pool") {
-      await (await import("./commands/pool.js")).commandPool(args, rpc);
+      const mod = await import("./commands/pool.js"); await runWithArgv(argv, () => mod.commandPool(args, rpc));
       return;
     }
     if (args.command === "watch") {
-      await (await import("./commands/watch.js")).commandWatch(args, rpcUrl);
+      const mod = await import("./commands/watch.js"); await runWithArgv(argv, () => mod.commandWatch(args, rpcUrl));
       return;
     }
     fail("unknown command: " + args.command + String.fromCharCode(10) + USAGE, 2);
