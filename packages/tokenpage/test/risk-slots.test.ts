@@ -633,3 +633,16 @@ test("contract: malformed fee and extension fields are refused on a present find
   refused({ "transfer-fee": { ...base, feeCap: -1n } }, /feeCap/);
   refused({ "transfer-fee": { ...base, extensionPresent: "false" } }, /extensionPresent/);
 });
+
+test("contract: LP disagreement source labels are controlled", () => {
+  const lp = row(build({ "lp-lock": { state: "unknown", reason: "sources-disagree", source: "lp-read", observedAt: AT,
+    values: [{ source: "GoPlus: LP is not currently locked", value: "x" }, { source: "b", value: "y" }] } } as never), "lp-lock");
+  assert.deepEqual(lp.values.map((item) => item.source), ["source 1", "source 2"]);
+});
+
+test("contract: malformed optional curve slot and commitment are refused", () => {
+  const curve = { state: "lp", poolType: "bonding-curve", pool: "pool", source: "lp-read", observedAt: AT, parts: [], otherPoolsNotChecked: 0 };
+  refused({ "lp-lock": { ...curve, slot: -1 } }, /slot/);
+  refused({ "lp-lock": { ...curve, slot: "9" } }, /slot/);
+  refused({ "lp-lock": { ...curve, commitment: "processed" } }, /commitment/);
+});

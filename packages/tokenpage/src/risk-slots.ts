@@ -688,7 +688,7 @@ const LP_UNLOCKED_WORDING = /unlocked|not\s+locked|(?<![0-9.])0+(?:\.0+)?\s*%[^.
 function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
   if (!Array.isArray(raw) || raw.length < 2) fail(id, "sources-disagree needs values from two or more sources");
   for (let at = 0; at < raw.length; at++) if (!Object.hasOwn(raw, at)) fail(id, "values must not be sparse");
-  const listed = raw.map((item: unknown) => {
+  const listed = raw.map((item: unknown, listedIndex: number) => {
     if (!isRecord(item)) return fail(id, "each value must be an object");
     const value = requireText(item, "value", id);
     const source = requireText(item, "source", id);
@@ -698,7 +698,7 @@ function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
       if (id === "lp-lock" && LP_UNLOCKED_WORDING.test(shown.normalize("NFKC"))) fail(id, "an LP disagreement value reads unlocked (RS L-3)");
     }
     // RS L-3: LP disagreement data never carries caller wording, so it cannot read unlocked.
-    if (id === "lp-lock") return { source, value: "not known" };
+    if (id === "lp-lock") return { source: "source " + String(listedIndex + 1), value: "not known" };
     return { source, value };
   });
   listed.forEach((item, at) => {
@@ -831,6 +831,8 @@ function lpRow(id: RiskSlotId, record: Record<string, unknown>, now: number): Ri
     refuseField(record, "total", id, "is refused for a bonding curve");
     refuseField(record, "unknownReason", id, "is refused for a bonding curve");
     if (partsIn.length !== 0) fail(id, "a bonding curve has no LP token to burn or lock");
+    if (record.slot !== undefined && (typeof record.slot !== "number" || !Number.isSafeInteger(record.slot) || record.slot < 0)) fail(id, "slot must be a nonnegative integer");
+    if (record.commitment !== undefined && record.commitment !== "confirmed" && record.commitment !== "finalized") fail(id, "commitment must be confirmed or finalized");
     const lp: LpLockDetail = { pool, poolType, source, observedAt, total: null, parts: [], notKnownAmount: null, otherPoolsNotChecked: others };
     return { ...base, state: "unavailable", reason: "no-lp-token", text: RISK_SLOT_REASON_TEXT["no-lp-token"] + othersNote, source: null, observedAt: null, lp };
   }
