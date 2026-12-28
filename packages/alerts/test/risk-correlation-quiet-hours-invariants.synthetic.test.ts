@@ -4,7 +4,6 @@
  * Synthetic data only, with no clock and no network. The sibling suites cover the main behaviour.
  * This one adds exhaustive tables, exact boundaries and integer oracles.
  *
- * Cases marked "current behaviour" pin a known limit of the source. A fix must update them.
  * Tests stay at the top level, where the package test count can see them.
  */
 import assert from "node:assert/strict";
@@ -193,15 +192,18 @@ test("quiet hours: an out-of-range paced release is refused, pace unchanged", ()
   assert.equal(releaseDue(records, max).due.length, 3);
 });
 
-test("quiet hours, current behaviour: the last window can end beyond the accepted range", () => {
-  // nextOpen does not bound its result, unlike the paced path above.
-  // Such a record can never become due. A follow-up should refuse it.
+test("quiet hours: an alert is refused if its window ends beyond the range", () => {
+  // The window ends at 07:00 on the next day, which releaseDue can never be asked about.
   const hours = utcWindow(23 * 60, 7 * 60);
-  const records = hours.schedule([candidate("r", QUIET_HOURS_MAX_SECONDS - 100)]);
+  const input = candidate("r", QUIET_HOURS_MAX_SECONDS - 100);
+  const records = hours.schedule([input]);
+  assert.deepEqual(records, [
+    { status: "refused", delivery: input.delivery, alertClass: "trade", reason: "release time out of range" },
+  ]);
+  assert.deepEqual(releaseDue(records, QUIET_HOURS_MAX_SECONDS), { due: [], waiting: [] });
   const beyond = QUIET_HOURS_MAX_SECONDS + 1 + 7 * 3600;
-  assert.deepEqual(records.map(release), [[beyond, "quiet-hours"]]);
-  assert.equal(releaseDue(records, QUIET_HOURS_MAX_SECONDS).waiting.length, 1);
   assert.throws(() => releaseDue(records, beyond), /release time must be whole Unix seconds/);
+  assert.throws(() => hours.nextOpen(input.delivery.at), { name: "RangeError", message: /^release time out of range/ });
 });
 
 test("quiet hours: the applied policy is a private copy of the caller's objects", () => {
@@ -250,13 +252,14 @@ test("liquidity drop: basis points match integer rounding away from half points"
   assert.ok(checked > 180_000, String(checked));
 });
 
-test("liquidity drop, current behaviour: float rounding can round a half down", () => {
-  // Exact halves that floating point holds exactly round up.
+test("liquidity drop: an exact half rounds up, also where float division falls short", () => {
+  // Floating point holds the first two halves exactly.
   assert.equal(liquidityDrop({ previousUsd: 32, currentUsd: 31 }).dropBps, 313);
   assert.equal(liquidityDrop({ previousUsd: 32, currentUsd: 29 }).dropBps, 938);
-  // The exact value is 7887.5, so integers round up to 7888.
+  // The exact value is 7887.5, and dividing doubles gives slightly less.
+  assert.ok(((800 - 169) / 800) * 10_000 < 7887.5);
   assert.deepEqual(exactDrop(800, 169), { bps: 7888, half: true });
-  assert.equal(liquidityDrop({ previousUsd: 800, currentUsd: 169 }).dropBps, 7887);
+  assert.equal(liquidityDrop({ previousUsd: 800, currentUsd: 169 }).dropBps, 7888);
 });
 
 test("liquidity drop: each threshold is inclusive and nothing below it alerts", () => {
@@ -298,15 +301,17 @@ test("liquidity drop: bad baselines and readings throw, never calm nulls", () =>
   assert.equal(liquidityDrop({ previousUsd: Number.MIN_VALUE, currentUsd: 0 }).dropBps, 10_000);
 });
 
-test("liquidity drop: a NaN or negative threshold is refused, and zero still alerts on a rise", () => {
+test("liquidity drop: a NaN or negative threshold is refused, and zero never alerts on a rise", () => {
   const drained = { previousUsd: 10_000, currentUsd: 0 };
   const rose = { previousUsd: 10_000, currentUsd: 12_000 };
   // A NaN threshold would silence even a full drain, and a negative one would alert on a rise.
   assert.throws(() => liquidityDropAlert(MINT, drained, { minDropBps: Number.NaN }), RangeError);
   assert.throws(() => liquidityDropAlert(MINT, rose, { minDropBps: -1 }), RangeError);
-  // Current behaviour: a zero threshold alerts on a rise.
-  const raised = liquidityDropAlert(MINT, rose, { minDropBps: 0 });
-  assert.equal(raised?.message, MINT + " liquidity fell 0.0% (from 10000 to 12000 USD)");
+  // A zero threshold asks for every drop, and a rise is not one.
+  assert.deepEqual(liquidityDrop(rose, { minDropBps: 0 }), { dropBps: 0, triggered: false, ...rose });
+  assert.equal(liquidityDropAlert(MINT, rose, { minDropBps: 0 }), null);
+  assert.equal(liquidityDropAlert(MINT, drained, { minDropBps: 0 })?.message,
+    MINT + " liquidity fell 100.0% (from 10000 to 0 USD)");
 });
 
 test("liquidity drop: the deepest pair is the same in any order, and unknown is not zero", () => {
