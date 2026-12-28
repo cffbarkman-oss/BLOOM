@@ -226,7 +226,7 @@ const BASE = {
   "x-frame-options": "DENY",
 };
 const EXPOSED = "X-Request-Id, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After, WWW-Authenticate, " +
-  "X-Bark-History-Partial, X-Bark-History-Cursor, X-Bark-History-Stale";
+  "X-Bark-History-Partial, X-Bark-History-Cursor, X-Bark-History-Stale, X-Bark-Chart-Unavailable, X-Bark-History-Unpriced-Trades";
 
 test("the static CSP is exactly seven closed directives, with only one hashed style", () => {
   const directives = STATIC_DOCUMENT_CSP.split("; ").map(directive => directive.split(" "));

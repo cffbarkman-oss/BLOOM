@@ -15,11 +15,19 @@ export interface SeriesFlags {
  * The behaviour was unified first; this unifies the surface. A flag that exists on one metric
  * command and not another is a small inconsistency that becomes a support question, so the parse
  * lives here and each command decides only what to do with the values.
+ *
+ * Only an absent path or server flag gets its default. Without that rule, a bare
+ * `lag --summary` starts a live watch. `--out --watch 10` would write to a file named "--watch".
  */
 export function readSeriesFlags(argv: string[], defaults: { watchSeconds: number; server: string }): SeriesFlags {
-  const valueOf = (flag: string): string => {
+  const valueOf = (flag: string, absent: string): string => {
     const index = argv.indexOf(flag);
-    return index >= 0 ? (argv[index + 1] ?? "") : "";
+    if (index < 0) return absent;
+    const value = argv[index + 1];
+    if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
+      throw new Error(flag + " requires a value");
+    }
+    return value;
   };
   const watchAt = argv.indexOf("--watch");
   const watchValue = watchAt >= 0 ? argv[watchAt + 1] : undefined;
@@ -32,12 +40,11 @@ export function readSeriesFlags(argv: string[], defaults: { watchSeconds: number
       throw new Error("--watch requires a duration greater than zero and at most 3600 seconds");
     }
   }
-  return {
-    summaryPath: valueOf("--summary"),
-    outPath: valueOf("--out"),
-    watchSeconds: watch,
-    server: valueOf("--server").length > 0 ? valueOf("--server") : defaults.server,
-  };
+  // Fixed order: with several bad flags, the first refusal is always the same.
+  const summaryPath = valueOf("--summary", "");
+  const outPath = valueOf("--out", "");
+  const server = valueOf("--server", defaults.server);
+  return { summaryPath, outPath, watchSeconds: watch, server };
 }
 
 /**

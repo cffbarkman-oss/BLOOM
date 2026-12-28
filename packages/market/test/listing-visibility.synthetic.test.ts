@@ -132,6 +132,8 @@ test("non-test legacy listing effects and stale market publication refuse Q05, n
       assert.throws(() => service.search(asset.address), { code: "compliance-pending" });
       assert.throws(() => snapshot.search(""), { code: "compliance-pending" }, "retained local index must not publish stale results");
       assert.throws(() => new MarketSearchIndex(documents), { code: "compliance-pending" });
+      assert.throws(() => snapshot.revise(new Set(["alpha"]), []), { code: "compliance-pending" });
+      assert.throws(() => snapshot.revise(new Set(["missing"]), []), { code: "compliance-pending" });
       const current = new MarketService(options);
       assert.deepEqual(current.project("alpha"), project);
       assert.throws(() => current.discovery(), { code: "compliance-pending" });

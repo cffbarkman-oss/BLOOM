@@ -48,6 +48,10 @@ interface RecordState {
 }
 
 const MAX_ANNOUNCEMENTS = 512;
+/** Proposed value. One owner's share of the places above, across all of that
+ * owner's projects. Records cannot be deleted, so a used place stays used for
+ * the life of the process: this is a lifetime limit, not a rate limit. */
+const MAX_ANNOUNCEMENTS_PER_OWNER = 64;
 const MAX_REVISIONS = 32;
 const MAX_RETRIES = MAX_ANNOUNCEMENTS * (MAX_REVISIONS + 1);
 const MAX_TEXT = 4000;
@@ -185,6 +189,12 @@ export class AnnouncementScheduler {
     // needs a new announcement id, not a replacement of the recorded version.
     if (state?.publication || body.expectedVersion !== previous.length) return fail("conflict");
     if (previous.length >= MAX_REVISIONS || (!state && this.records.size >= MAX_ANNOUNCEMENTS)) fail("unavailable");
+    if (!state) {
+      // Only a new announcement takes a place; edits of existing ones go on.
+      let owned = 0;
+      for (const record of this.records.values()) if (record.owner === principalId) owned++;
+      if (owned >= MAX_ANNOUNCEMENTS_PER_OWNER) fail("unavailable");
+    }
     const revision: AnnouncementRevision = {
       version: previous.length + 1, createdAt: now, text: body.text, publishAt: body.publishAt,
     };

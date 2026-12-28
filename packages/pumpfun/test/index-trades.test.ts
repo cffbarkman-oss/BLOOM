@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { fromHex, PublicKey } from "@bark/solana";
+import { fromHex, NATIVE_SOL_MINT, PublicKey } from "@bark/solana";
 import { TradeIndexError, toIndexableTrade } from "../src/index-trades.js";
 import { decodePumpfunTransactionDetailed } from "../src/decode-transaction.js";
 import { decodeCreateEvent, decodeTradeEvent, type TradeEventV1, type TradeEventV2 } from "../src/events.js";
@@ -29,6 +29,9 @@ function event(overrides: Partial<TradeEventV2> = {}): TradeEventV2 {
     fee: 10n,
     creatorFee: 3n,
     feeBasisPoints: 95,
+    cashback: 0n,
+    quoteTransferFee: 0n,
+    block0FeeRaw: null,
     quoteMint: null,
     quoteAmount: 1_000n,
     ...overrides,
@@ -68,9 +71,66 @@ test("non-SOL v2 trades use the quote amount and retain its denomination", () =>
     trader: captured.user.toBase58(),
     side: "sell",
   };
+  // The captured fees exceed this synthetic quote.
   assert.deepEqual(toIndexableTrade(tradeEvent), expected);
   assert.deepEqual(toIndexableTrade({ ...tradeEvent, solAmount: 0n }), expected);
+  // Buyback is part of fee.
+  const payable = { ...tradeEvent, fee: 10n, creatorFee: 3n, buybackFee: 5n };
+  assert.deepEqual(toIndexableTrade(payable), { ...expected, walletQuoteSize: "187" });
   assert.throws(() => toIndexableTrade({ ...tradeEvent, quoteAmount: 0n }), /no quote/);
+});
+
+test("captured pump.fun trades keep curve prices and exact wallet amounts", () => {
+  for (const [hex, side, baseSize, quoteSize, walletQuoteSize] of [
+    [TRADE_CAPTURE.tradeEventHex, "sell", 30_428_421_475_159n, 1_559_679_685n, "1540183687"],
+    [LAUNCH_CAPTURE.buyEventHex, "buy", 8_741_264_595_445n, 246_404_309n, "249484363"],
+  ] as const) {
+    const raw = decodeTradeEvent(fromHex(hex));
+    const logMessages = syntheticPumpTrace.frame(programData(hex));
+    assert.deepEqual(decodePumpfunTransactionDetailed({ meta: { err: null, logMessages } }).trades, [{
+      mint: raw.mint.toBase58(), trader: raw.user.toBase58(), side, baseSize, quoteSize, walletQuoteSize,
+      quoteMint: NATIVE_SOL_MINT, price: Number(quoteSize) / Number(baseSize),
+    }]);
+    // Synthetic zero Block-0 suffix on the same captured trade.
+    const zeroBlock0 = decodeTradeEvent(fromHex(hex + "00".repeat(8)));
+    assert.equal(zeroBlock0.layout, "v2");
+    assert.equal(toIndexableTrade(zeroBlock0).walletQuoteSize, walletQuoteSize);
+  }
+});
+
+test("unproven wallet amounts leave the curve trade intact", () => {
+  const bytes = Buffer.from(fromHex(TRADE_CAPTURE.tradeEventHex));
+  const captured = decodeTradeEvent(bytes);
+  assert.equal(captured.layout, "v2");
+  const extended = decodeTradeEvent(Buffer.concat([bytes, Buffer.alloc(9)]));
+  assert.equal(extended.layout, "extended-unknown");
+  for (const raw of [
+    extended, { ...captured, cashback: 1n }, { ...captured, quoteTransferFee: 1n },
+    decodeTradeEvent(Buffer.concat([bytes, Buffer.alloc(7), Buffer.of(1)])),
+  ]) {
+    const trade = toIndexableTrade(raw);
+    assert.equal(Object.hasOwn(trade, "walletQuoteSize"), false);
+    assert.equal(trade.quoteSize, 1_559_679_685n);
+    assert.equal(trade.price, 1_559_679_685 / 30_428_421_475_159);
+  }
+});
+
+test("synthetic wallet amounts respect u64 boundaries and reject malformed fees", () => {
+  const max = (1n << 64n) - 1n;
+  for (const invalid of [
+    { isBuy: false, solAmount: 13n }, { isBuy: false, solAmount: 12n },
+    { solAmount: max - 12n }, { fee: -1n }, { creatorFee: -1n },
+    { fee: undefined }, { creatorFee: 3 as unknown as bigint },
+    { quoteTransferFee: undefined }, { cashback: undefined }, { quoteMint: undefined },
+    { block0FeeRaw: undefined }, { block0FeeRaw: new Uint8Array(7) },
+    { isBuy: undefined }, { isBuy: false, solAmount: max + 1n },
+  ]) {
+    assert.equal(Object.hasOwn(toIndexableTrade(event(invalid)), "walletQuoteSize"), false);
+  }
+  const buy = toIndexableTrade(event({ solAmount: max - 13n, quoteTransferFee: null }));
+  assert.equal(buy.walletQuoteSize, "18446744073709551615");
+  assert.equal(toIndexableTrade(event({ fee: 0n, creatorFee: 0n })).walletQuoteSize, "1000");
+  assert.equal(toIndexableTrade(event({ isBuy: false, solAmount: 14n })).walletQuoteSize, "1");
 });
 
 test("SOL-quoted v2 and legacy v1 trades retain lamport pricing", () => {
@@ -97,7 +157,9 @@ test("SOL-quoted v2 and legacy v1 trades retain lamport pricing", () => {
     const indexed = toIndexableTrade(decoded);
     assert.equal(indexed.price, Number(decoded.solAmount) / Number(decoded.tokenAmount));
     assert.equal(indexed.quoteSize, decoded.solAmount);
+    assert.equal(indexed.walletQuoteSize, "1540183687");
   }
+  assert.equal(toIndexableTrade({ ...legacy, isBuy: true }).walletQuoteSize, "1579175683");
 });
 
 // decoders-02: exec-02 binds a keeper price to its pool, and a pump.fun trade's pool is its bonding

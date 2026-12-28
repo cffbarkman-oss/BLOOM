@@ -188,8 +188,9 @@ test("model harness is deterministic for a seed and rejects invalid seeds", () =
 // F4 journal sessions (frontier-reconcile) on every recorded seed in
 // scripts/frontier-reconcile-kit.synthetic.mjs, run by
 // packages/frontier-reconcile/test/kits.synthetic.test.ts, which npm test runs; this folder
-// may not import that package (frontier-boundary gate). Only admissions are measured there:
-// newlyGraduated comes from observeGraduation, which always denies without F6/F7 evidence, and
-// protectedPrincipalReleased is a hardcoded 0n, so graduation-reconciliation never fires and
-// departure-principal cannot fail. The departure rule keeps its own renamed todo in
-// ./table.test.ts (F4-QUALIFICATION no-principal-release).
+// may not import that package (frontier-boundary gate). Only admissions are measured there,
+// including a matched attempt that either worker submits again. newlyGraduated comes from
+// observeGraduation, which always denies without F6/F7 evidence, and protectedPrincipalReleased
+// is a hardcoded 0n. So graduation-reconciliation and single-graduation never fire, and
+// neither departure-principal nor protected-principal can fail. The departure rule keeps its own
+// renamed todo in ./table.test.ts (F4-QUALIFICATION no-principal-release).

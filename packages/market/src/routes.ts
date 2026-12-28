@@ -131,19 +131,47 @@ function routeSteps(steps: readonly RouteQuoteStep[]): readonly RouteQuoteStep[]
   });
 }
 
+/** Proposed default, not a measured venue latency. */
+const PREVIEW_DEADLINE_MS = 2_000;
+
+/** Bounds the wait, not the work: the venue port has no abort signal, so its own
+ * request keeps running. A late answer or failure is ignored. */
+async function withinDeadline<T>(work: Promise<T>, deadlineMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("venue quote deadline")), deadlineMs);
+  });
+  try { return await Promise.race([work, late]); } finally { clearTimeout(timer); }
+}
+
+/** Exact input only: the guaranteed output cannot exceed the quoted output, and a
+ * reported route must take the input mint and deliver the output mint. */
+function consistentQuote(request: RouteQuoteRequest, quote: VenueQuoteReport["quote"]): boolean {
+  const { outAmount, otherAmountThreshold, routePlan } = quote;
+  if (outAmount != null && otherAmountThreshold != null && otherAmountThreshold > outAmount) return false;
+  if (routePlan == null || routePlan.length === 0) return true;
+  return routePlan.some(step => step.inputMint === request.inputMint) &&
+    routePlan.some(step => step.outputMint === request.outputMint);
+}
+
 /** Observation only. No provider fallback, pricing, route selection or fee computation. */
 export class RouteQuoteService {
-  constructor(private readonly venue: ReadOnlyQuoteVenue | undefined, private readonly tools: EvidenceTools) {}
+  constructor(private readonly venue: ReadOnlyQuoteVenue | undefined, private readonly tools: EvidenceTools,
+    private readonly deadlineMs = PREVIEW_DEADLINE_MS) {
+    if (!Number.isInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 10_000)
+      throw new RangeError("preview deadline must be 1 to 10000 ms");
+  }
 
   async preview(input: RouteQuoteRequest): Promise<RouteQuotePreview> {
     const request = requestCopy(input);
     if (!this.venue) return this.view(request, { state: "unknown" });
     try {
-      const response = await this.venue.quote(marketCopy(request));
+      const response = await withinDeadline(this.venue.quote(marketCopy(request)), this.deadlineMs);
       if (response.state === "observed") {
         // An observation needs provenance and an exact echo of the request.
         if (response.context == null || !sameRequest(request, response.value.request) ||
-            (response.value.quote.inAmount != null && response.value.quote.inAmount !== request.amount))
+            (response.value.quote.inAmount != null && response.value.quote.inAmount !== request.amount) ||
+            !consistentQuote(request, response.value.quote))
           return this.view(request, { state: "unavailable" });
       } else if (response.state !== "unknown" && response.state !== "unavailable") {
         return this.view(request, { state: "unavailable" });
@@ -159,6 +187,10 @@ export class RouteQuoteService {
     const context = observation.context;
     const report = observation.state === "observed" ? observation.value : undefined;
     const missing = observation.state === "unavailable" ? "unavailable" : "unknown";
+    // Evidence screens wording before `field` checks the format, so a mint that hides a
+    // character would blank only itself. Such a mint discredits the report: withdraw it all.
+    const feeMint = report?.fees?.feeMint;
+    if (feeMint != null && text(feeMint) && !address(feeMint)) throw new TypeError("Invalid fee mint");
     const field = <T>(name: string, value: T | null | undefined, valid: (value: T) => boolean): Evidence<T> => {
       const entry = this.tools.evidence("fact", "venue.route-quote." + name,
         value == null ? { state: missing } : { state: "observed", value }, context);
@@ -178,7 +210,7 @@ export class RouteQuoteService {
     };
     const fees = {
       feeBps: field("feeBps", report?.fees?.feeBps, basisPoints),
-      feeMint: field("feeMint", report?.fees?.feeMint, address),
+      feeMint: field("feeMint", feeMint, address),
       signatureFeeLamports: field("signatureFeeLamports", report?.fees?.signatureFeeLamports, units),
       prioritizationFeeLamports: field("prioritizationFeeLamports", report?.fees?.prioritizationFeeLamports, units),
       rentFeeLamports: field("rentFeeLamports", report?.fees?.rentFeeLamports, units),

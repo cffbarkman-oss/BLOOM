@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, test } from "node:test";
+import type { EventEnvelope } from "@bark/stream";
 import { indexTransactions, type DecodedTrade, type RpcTransaction } from "../src/indexer.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -129,6 +133,61 @@ test("a decoder can attribute a trade to a wallet and a side", () => {
   assert.equal(payload.side, "buy");
 });
 
+test("the indexer omits invalid or unproven wallet amounts", () => {
+  const trade = { mint: MINT, baseSize: 10n, quoteSize: 15n, price: 1.5 };
+  const invalid = [undefined, null, 15, 15n, "", "0", "01", "-1", "+1", "1.5", "1e2", "1\n", "18446744073709551616"];
+  const trades: DecodedTrade[] = [
+    ...invalid.map(value => ({ ...trade, walletQuoteSize: value as string })),
+    { ...trade, layout: "extended-unknown", walletQuoteSize: "16" },
+    { ...trade, price: null, quoteMint: "unknown", walletQuoteSize: "16" },
+  ];
+  const { events } = indexTransactions([tx()], { source: "pumpfun", decode: () => trades });
+  assert.equal(events.length, trades.length);
+  for (const [index, event] of events.entries()) {
+    assert.equal(Object.hasOwn(event.payload as object, "walletQuoteSize"), false, String(index));
+    assert.equal((event.payload as { quoteSize: bigint }).quoteSize, 15n);
+  }
+});
+
+test("synthetic wallet amounts survive storage and enrich legacy rows on replay", async t => {
+  // Load the built store without introducing a runtime dependency cycle.
+  const { FileEventStore } = await import(new URL("../../../runner/dist/src/store.js", import.meta.url).href) as {
+    FileEventStore: new (path: string) => {
+      append(events: EventEnvelope[]): { added: number; duplicates: number };
+      all(): EventEnvelope[];
+      historyStatus(): { conflicts: number };
+    };
+  };
+  const dir = mkdtempSync(join(tmpdir(), "bark-wallet-quote-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "events.synthetic.jsonl");
+  const payload = {
+    price: 1, baseSize: 9_007_199_254_740_992n, quoteSize: 9_007_199_254_740_992n,
+    quoteMint: "synthetic-quote", trader: "synthetic-wallet", side: "buy" as const,
+  };
+  const walletQuoteSize = "9007199254740993";
+  const index = (signature: string, extra: { walletQuoteSize?: string }) =>
+    indexTransactions([tx({ signature })], {
+      source: "pumpfun", decode: () => [{ mint: MINT, ...payload, ...extra }],
+    }).events;
+  const legacy = index("synthetic-legacy", {});
+  const fresh = index("synthetic-fresh", { walletQuoteSize });
+  assert.deepEqual(new FileEventStore(path).append([...legacy, ...fresh]), { added: 2, duplicates: 0 });
+  const store = new FileEventStore(path);
+  const expected = { ...payload, walletQuoteSize };
+  assert.deepEqual(store.all().map(row => row.payload), [payload, expected]);
+  const replay = index("synthetic-legacy", { walletQuoteSize });
+  assert.deepEqual(store.append(replay), { added: 0, duplicates: 1 });
+  const journal = readFileSync(path, "utf8");
+  assert.deepEqual(store.append([...legacy, ...replay]), { added: 0, duplicates: 2 });
+  assert.equal(readFileSync(path, "utf8"), journal);
+  const reopened = new FileEventStore(path);
+  assert.deepEqual(reopened.all().map(row => [row.id, row.payload]), [
+    ["synthetic-legacy:pumpfun:trade:0", expected], ["synthetic-fresh:pumpfun:trade:0", expected],
+  ]);
+  assert.equal(reopened.historyStatus().conflicts, 0);
+});
+
 test("a mint present in the account keys is verified, absent is counted, never skipped", () => {
   const present = indexTransactions([tx({ transaction: { message: { accountKeys: [MINT, "B"] } } })], {
     source: "pumpfun",
@@ -248,6 +307,7 @@ describe("decoders-02: the indexer stores the pool the real decoders name", () =
     assert.equal(events.length, 1);
     assert.deepEqual([events[0]?.source, events[0]?.mint, events[0]?.pool], ["pumpswap", mints.baseMint, AMM_CAPTURE.pool]);
     assert.equal((events[0]?.payload as { quoteMint?: string }).quoteMint, mints.quoteMint);
+    assert.equal((events[0]?.payload as { walletQuoteSize?: string }).walletQuoteSize, "8331276320");
   });
 
   test("a pump.fun trade is stored under its curve, or under no pool", async () => {
@@ -264,6 +324,7 @@ describe("decoders-02: the indexer stores the pool the real decoders name", () =
     assert.equal(shown.events.length, 1);
     assert.deepEqual([shown.events[0]?.mint, shown.events[0]?.pool], [mint, curve]);
     assert.equal(shown.stats.unverifiedMint, 0);
+    assert.equal((shown.events[0]?.payload as { walletQuoteSize?: string }).walletQuoteSize, "249484363");
     // the curve not in the account list: the trade is still indexed, with no pool rather than a guessed one
     const unshown = index(launch([creator, mint]));
     assert.equal(unshown.events.length, 1);

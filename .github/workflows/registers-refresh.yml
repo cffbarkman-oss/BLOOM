@@ -1,7 +1,18 @@
 name: Nightly register refresh
 # Zero-Waste (22 Dec 2026): per-PR docs/registers.d/*.json commits are decoupled.
-# Refreshes docs/registers.d/*.json and aggregate registers once nightly on main via [skip ci],
-# 17 minutes before the 01:17 UTC nightly CI run.
+# Once nightly, 17 minutes before the 01:17 UTC nightly CI run, this job renders docs/registers.d/*.json and the
+# aggregate registers from main. It never pushes main: the main ruleset requires pull requests, so the direct push
+# was rejected on 25, 26 and 27 Dec 2026.
+#
+# Instead it keeps ONE refresh branch, t3/registers-refresh-nightly, and opens or updates ONE pull request from it:
+# - the branch is brought up to date by merging origin/main (a fast-forward push, never a force-push); a conflict in
+#   a generated register file is resolved from main and rendered again, any other conflict stops the job;
+# - the refresh commit is ci(docs-registers-refresh), the queue item whose declared areas are the register files,
+#   and carries no [skip ci], so the pull request's CI runs;
+# - at most 2 refresh pull requests (head t3/registers-refresh-*) are opened per UTC day, counted over every state.
+# Pull requests and pushes made with GITHUB_TOKEN do not start pull_request or push workflows, so after the branch
+# is pushed the job dispatches CI, Bark workflow verification and Bloom static quality on the branch. Those runs
+# check the same commit, and CI dispatched by hand runs the full tier.
 on:
   schedule:
     - cron: "0 1 * * *"
@@ -9,10 +20,16 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: registers-refresh-main
   cancel-in-progress: false
+
+env:
+  BRANCH: t3/registers-refresh-nightly
+  AGG: README.md docs/package-index.md docs/architecture.md docs/state-of-the-project.md docs/research/bark-map.md
 
 jobs:
   refresh:
@@ -27,18 +44,117 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The refresh script loads typescript through scripts/package-sections.mjs; without an install it
+      # fails with ERR_MODULE_NOT_FOUND (scheduled runs 51269259858 and 51530925882).
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Update the single refresh branch from main
+        id: branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"; then
+            git checkout -q -B "$BRANCH" "origin/$BRANCH"
+            if ! git merge-base --is-ancestor origin/main HEAD; then
+              if ! git merge -q --no-edit origin/main; then
+                conflicts=$(git diff --name-only --diff-filter=U)
+                for f in $conflicts; do
+                  case "$f" in
+                    docs/registers.d/*|README.md|docs/package-index.md|docs/architecture.md|docs/state-of-the-project.md|docs/research/bark-map.md)
+                      if git cat-file -e "origin/main:$f" 2>/dev/null; then
+                        git checkout -q origin/main -- "$f"
+                      else
+                        git rm -q -- "$f"
+                      fi ;;
+                    *)
+                      echo "::error::merge of main into $BRANCH conflicts in $f; not a generated register file"
+                      git merge --abort
+                      exit 1 ;;
+                  esac
+                done
+                git add -A -- docs/registers.d $AGG
+                git commit -q --no-edit
+              fi
+            fi
+          else
+            git checkout -q -B "$BRANCH" origin/main
+          fi
       - name: Refresh fragments and aggregate registers
         run: |
           node scripts/registers-refresh.mjs
           node scripts/registers-refresh.mjs --check
-      - name: Commit and push nightly refresh [skip ci]
+      - name: Commit the refresh on the branch
+        id: commit
         run: |
-          if [ -z "$(git status --porcelain -- docs/registers.d README.md docs/package-index.md docs/architecture.md docs/state-of-the-project.md docs/research/bark-map.md)" ]; then
-            echo "Registers already current; nothing to commit."
+          set -euo pipefail
+          changed=$(git status --porcelain -- docs/registers.d $AGG)
+          if [ -n "$changed" ]; then
+            outside=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vxE 'docs/registers\.d/.*|README\.md|docs/package-index\.md|docs/architecture\.md|docs/state-of-the-project\.md|docs/research/bark-map\.md' || true)
+            if [ -n "$outside" ]; then
+              echo "::error::refresh changed files outside the registers: $outside"
+              exit 1
+            fi
+            git add docs/registers.d $AGG
+            git commit -q -m "ci(docs-registers-refresh): nightly register refresh" \
+              -m "node scripts/registers-refresh.mjs on the nightly refresh branch, merged up to main $(git rev-parse --short=8 origin/main)."
+          fi
+          mb=$(git merge-base origin/main HEAD)
+          outside_branch=$(git diff --name-only --no-renames "$mb" HEAD | grep -vxE 'docs/registers\.d/.*|README\.md|docs/package-index\.md|docs/architecture\.md|docs/state-of-the-project\.md|docs/research/bark-map\.md' || true)
+          if [ -n "$outside_branch" ]; then
+            echo "::error::refresh branch changes files outside the registers relative to its merge base with main: $outside_branch"
+            exit 1
+          fi
+          if git diff --quiet origin/main HEAD; then
+            echo "Registers on main are current; no refresh pull request needed."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Push the refresh branch (fast-forward only)
+        if: steps.commit.outputs.needed == 'true'
+        id: push
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/remotes/origin/$BRANCH" >/dev/null && git diff --quiet "origin/$BRANCH" HEAD; then
+            echo "Branch $BRANCH already up to date."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          else
+            git push origin "HEAD:refs/heads/$BRANCH"
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open or update the single refresh pull request
+        if: steps.commit.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefName,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository == false) | select(.headRefName | startswith("t3/registers-refresh-"))][0].number // empty')
+          if [ -n "$open" ]; then
+            echo "Refresh pull request #$open is open; not opening another."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/registers.d README.md docs/package-index.md docs/architecture.md docs/state-of-the-project.md docs/research/bark-map.md
-          git commit -m "ci(docs-registers-refresh): nightly register refresh [skip ci]"
-          git push origin main
+          today=$(date -u +%F)
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 200 --json headRefName,createdAt \
+            --jq "[.[] | select(.headRefName | startswith(\"t3/registers-refresh-\")) | select(.createdAt | startswith(\"$today\"))] | length")
+          if [ "$count" -ge 2 ]; then
+            echo "Already $count refresh pull requests opened on $today (UTC); cap is 2 per day. Branch $BRANCH is pushed for the next run."
+            exit 0
+          fi
+          main8=$(git rev-parse --short=8 origin/main)
+          if ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "ci(docs-registers-refresh): nightly register refresh at $main8" \
+            --body "Opened by .github/workflows/registers-refresh.yml. Output of node scripts/registers-refresh.mjs on main $main8 plus this branch's merge of main. Only docs/registers.d/*.json and the five aggregate registers change. The branch t3/registers-refresh-nightly is reused and updated by later nightly runs (fast-forward only), at most 2 refresh pull requests per UTC day."; then
+            echo "::warning::Could not open the refresh pull request with GITHUB_TOKEN (repository setting 'Allow GitHub Actions to create and approve pull requests'). Branch $BRANCH is pushed; the queue opens the pull request from it."
+          fi
+      - name: Start CI on the refresh branch
+        if: steps.commit.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # GITHUB_TOKEN pushes do not start workflows; workflow_dispatch does.
+          for wf in ci.yml bark-workflow-v2.yml quality.yml; do
+            gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          done

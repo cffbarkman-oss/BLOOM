@@ -33,6 +33,8 @@ interface TradeIdentity {
   mint: string;
   pool?: string;
   baseSize: bigint;
+  /** Trader's debit or credit in raw quote units after venue fees. */
+  walletQuoteSize?: string;
   /** The wallet that traded, when the program exposes it. */
   trader?: string;
   side?: "buy" | "sell";
@@ -61,6 +63,22 @@ interface VenuePause {
     | { readonly kind: "account"; readonly address: string };
 }
 
+/**
+ * Trades the batch may have lost. Only transactions given to the decoder are counted, including those
+ * a venue pause withholds. All zeros is not proof of completeness. A decoder that returns a bare array
+ * or null reports no counts, so only its cut-off logs show here.
+ */
+interface IncompleteEvidence {
+  /** Transactions with at least one cause below. Each may also be indexed or unclassified. */
+  transactions: number;
+  /** Transactions whose logs the runtime cut off. How much is missing is unknown. */
+  truncatedLogs: number;
+  /** Program data lines decoders reported as unreadable, summed over the batch. */
+  unreadable: number;
+  /** Trade events decoders reported as unpriceable, summed over the batch. */
+  unpriceable: number;
+}
+
 /** Observed trades can retain activity when their quote asset is unknown.
  * Such rows must not supply a price or fabricate a missing amount. */
 export type DecodedTrade = TradeIdentity & (
@@ -87,6 +105,10 @@ export type DecodeOutcome = {
    * counted even when the decoder reports nothing here.
    */
   extendedUnknown?: { events?: number; accounts?: number };
+  /** Program data lines the decoder could not read. Any of them may have been a trade. */
+  unreadable?: number;
+  /** Trade events the decoder read but could not price. */
+  unpriceable?: number;
 };
 export type TradeDecoder = (tx: RpcTransaction) => DecodedTrade[] | DecodeOutcome | null;
 
@@ -144,6 +166,8 @@ export interface IndexResult {
    * Off mainnet it stays "observed"; drift shows in `stats.extendedUnknown` and on the trade payloads.
    */
   venue: { state: "observed" } | VenuePause;
+  /** Transactions whose evidence was incomplete, so `events` may understate what happened in them. */
+  incomplete: IncompleteEvidence;
 }
 
 /**
@@ -165,6 +189,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     unverifiedMint: 0,
     extendedUnknown: {},
   };
+  const incomplete: IncompleteEvidence = { transactions: 0, truncatedLogs: 0, unreadable: 0, unpriceable: 0 };
   const mainnet = options.network === "mainnet";
   const paused = options.pausedVenues ?? {};
   let pause = mainnet ? paused[options.source] : undefined;
@@ -189,6 +214,15 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     }
 
     const decoded = options.decode(tx);
+    const reported = decoded !== null && !Array.isArray(decoded) ? decoded : undefined;
+    const unreadable = count(reported?.unreadable);
+    const unpriceable = count(reported?.unpriceable);
+    // The runtime's own marker is the whole line; a program printing the same words gets "Program log: ".
+    const truncated = Array.isArray(tx.meta.logMessages) && tx.meta.logMessages.includes("Log truncated");
+    if (truncated) incomplete.truncatedLogs += 1;
+    incomplete.unreadable += unreadable;
+    incomplete.unpriceable += unpriceable;
+    if (truncated || unreadable > 0 || unpriceable > 0) incomplete.transactions += 1;
     // a decoder may report the wire format it observed; an array means it did not look
     const trades = decoded === null ? null : Array.isArray(decoded) ? decoded : decoded.trades;
     const version = decoded !== null && !Array.isArray(decoded) && decoded.version !== undefined ? decoded.version : null;
@@ -239,6 +273,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     }
     const transactionIndex = transactionPosition(tx);
     trades.forEach((trade, index) => {
+      const walletQuoteSize = walletAmount(trade);
       events.push({
         id: eventId(tx.signature, index, options.source, "trade"),
         kind: "trade",
@@ -255,6 +290,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
           price: trade.price,
           baseSize: trade.baseSize,
           ...(trade.quoteSize === undefined ? {} : { quoteSize: trade.quoteSize }),
+          ...(walletQuoteSize === undefined ? {} : { walletQuoteSize }),
           ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
           ...(trade.trader === undefined ? {} : { trader: trade.trader }),
           ...(trade.side === undefined ? {} : { side: trade.side }),
@@ -267,7 +303,15 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
 
   const unique = dedupe(orderEvents(events));
   stats.deduped = events.length - unique.length;
-  return { events: unique, stats, venue: pause ?? { state: "observed" } };
+  return { events: unique, stats, venue: pause ?? { state: "observed" }, incomplete };
+}
+
+/** The JSON store needs canonical positive u64 strings. */
+function walletAmount(trade: DecodedTrade): string | undefined {
+  const value = trade.walletQuoteSize;
+  if (typeof value !== "string" || !/^[1-9][0-9]{0,19}$/.test(value)) return undefined;
+  if (trade.layout !== undefined || trade.price === null || trade.quoteMint === "unknown") return undefined;
+  return BigInt(value) <= 0xffff_ffff_ffff_ffffn ? value : undefined;
 }
 
 /** Unknown-layout events and accounts in one transaction. A flagged trade counts even when unreported. */

@@ -1,27 +1,28 @@
 import { LiquidityWatch, withLockedLiquidityState } from "@bark/alerts";
 import { measureDexScreenerPairs } from "@bark/venues";
 import { readFileSync } from "node:fs";
-import { type Args, fail, serializeJson } from "./shared.js";
+import { type Args, fail, numericFlag, serializeJson } from "./shared.js";
 
-async function commandLiqalert(args: Args): Promise<void> {
-    const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
+async function commandLiqalert(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const valueOf = (flag: string): string => { const index = argv.indexOf(flag); return index >= 0 ? (argv[index + 1] ?? "") : ""; };
     const mint = args.target;
     if (mint.length < 32) fail("liqalert: needs a mint", 2);
-    const recoverBaseline = process.argv.includes("--recover-baseline");
+    const recoverBaseline = argv.includes("--recover-baseline");
     if (recoverBaseline) {
       // Recovery must be intentional; the legacy flag scanner cannot distinguish
       // a flag-shaped argument from a missing value on a preceding option.
-      for (const [index, flag] of process.argv.entries()) {
+      for (const [index, flag] of argv.entries()) {
         if (!["--state", "--fixture", "--min-drop-bps"].includes(flag)) continue;
-        const value = process.argv[index + 1];
+        const value = argv[index + 1];
         if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
           fail("liqalert: " + flag + " needs a value before recovering a baseline", 2);
         }
       }
     }
     const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
-    const minDrop = Number(valueOf("--min-drop-bps"));
-    const options = Number.isFinite(minDrop) && minDrop > 0 ? { minDropBps: minDrop } : {};
+    // Checked before the state file is locked or read. The watch itself holds the default threshold.
+    const minDropBps = numericFlag(argv, "liqalert", "--min-drop-bps", "a number of bps within 0..10000", (bps) => bps >= 0 && bps <= 10_000);
+    const options = minDropBps === undefined ? {} : { minDropBps };
     let usd: number | null;
     let alert: ReturnType<LiquidityWatch["observe"]>;
     try {

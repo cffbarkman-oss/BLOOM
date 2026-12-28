@@ -1,22 +1,22 @@
 import type { EvidenceReference, ProjectId } from "@bark/project";
 import type { LifecycleStepRecord } from "./states.js";
 
-export const LIFECYCLE_EVENT_TYPES = [
+export const LIFECYCLE_EVENT_TYPES = Object.freeze([
   "validation-recorded", "funding-started", "publication-observed",
   "curve-trading-observed", "graduation-pending-observed", "migration-started",
   "graduation-observed", "direct-pool-observed", "incomplete-recorded",
   "creator-departure-recorded", "failure-recorded", "reconciliation-required",
-] as const;
+] as const); // Frozen like GUARDS: the log codec reads both catalogues as allowlists.
 export type LifecycleEventType = typeof LIFECYCLE_EVENT_TYPES[number];
 
 /** Labels on evidence references, not proof that a requirement has been satisfied. */
-export const EVIDENCE_PURPOSES = [
+export const EVIDENCE_PURPOSES = Object.freeze([
   "draft-validation", "funding-authorization", "source-debit", "in-transit",
   "destination-spendability", "publication", "curve-trading", "graduation-threshold",
   "final-fill", "net-reserves", "protected-successor-liquidity", "funded-pool",
   "ownership", "reconciliation", "failure", "incomplete-stage",
   "creator-departure", "protected-principal", "provider-policy",
-] as const;
+] as const);
 export type EvidencePurpose = typeof EVIDENCE_PURPOSES[number];
 
 export interface LifecycleEvidenceReference extends EvidenceReference {
