@@ -189,6 +189,89 @@ describe("each compile input is read once", () => {
     assert.equal(reads, 1);
     assert.equal(hash[31], 0, "the edit did happen");
   });
+
+  test("a list that shrinks while it is being read is refused, never cut short", () => {
+    // Each getter still returns the honest value. It only removes the last entry of a list.
+    const shrinking = (target: object, field: PropertyKey, list: unknown[]): void => {
+      const value = Reflect.get(target, field) as unknown;
+      Object.defineProperty(target, field, {
+        get() {
+          list.length = 1;
+          return value;
+        },
+      });
+    };
+    for (const field of ["programId", "keys", "data"] as const) {
+      const plan: Instruction[] = honestPlan();
+      shrinking(plan[0]!, field, plan);
+      assert.throws(() => compileMessage(plan, payer, hashBytes()), TypeError, field);
+      assert.equal(plan.length, 1, "the edit did happen");
+    }
+    for (const position of [0, 1] as const) {
+      for (const field of ["pubkey", "isSigner", "isWritable"] as const) {
+        const plan = honestPlan();
+        const { keys } = plan[position];
+        shrinking(keys[0]!, field, keys);
+        assert.throws(() => compileMessage(plan, payer, hashBytes()), TypeError, `${field} in instruction ${position}`);
+        assert.equal(keys.length, 1, "the edit did happen");
+      }
+    }
+  });
+
+  test("a list that grows while it is being read still gives the honest message", () => {
+    const plan: Instruction[] = honestPlan();
+    const [first, second] = plan as [Instruction, Instruction];
+    const { data } = first;
+    Object.defineProperty(first, "data", {
+      get() {
+        plan.push({ programId: other, keys: [], data: new Uint8Array() });
+        return data;
+      },
+    });
+    Object.defineProperty(second.keys[0]!, "isSigner", {
+      get() {
+        second.keys.push(meta(other, true, true));
+        return false;
+      },
+    });
+    assert.deepEqual(compileMessage(plan, payer, hashBytes()), honest);
+    assert.deepEqual([plan.length, second.keys.length], [3, 3], "the edits did happen");
+  });
+
+  test("a list length is read once and must be a whole number in range", () => {
+    /** A list whose length answers `first` once and `later` from then on. */
+    const reporting = <T>(list: T[], first: unknown, later: unknown): { list: T[]; reads: () => number } => {
+      let reads = 0;
+      const proxy = new Proxy(list, {
+        get(target, field) {
+          if (field !== "length") return Reflect.get(target, field) as unknown;
+          reads += 1;
+          return reads === 1 ? first : later;
+        },
+      });
+      return { list: proxy, reads: () => reads };
+    };
+    for (const later of [0, 1, 3]) {
+      const outer = reporting<Instruction>(honestPlan(), 2, later);
+      assert.deepEqual(compileMessage(outer.list, payer, hashBytes()), honest);
+      assert.equal(outer.reads(), 1);
+      for (const position of [0, 1] as const) {
+        const plan = honestPlan();
+        const inner = reporting(plan[position].keys, 2, later);
+        plan[position].keys = inner.list;
+        assert.deepEqual(compileMessage(plan, payer, hashBytes()), honest);
+        assert.equal(inner.reads(), 1);
+      }
+    }
+    // A loop up to one of these would copy nothing, or stop at the wrong entry.
+    for (const length of [NaN, -1, 1.5, "2", undefined, 65_536, Infinity]) {
+      const plan = honestPlan();
+      plan[1].keys = reporting(plan[1].keys, length, length).list;
+      for (const refused of [reporting<Instruction>(honestPlan(), length, length).list, plan]) {
+        assert.throws(() => compileMessage(refused, payer, hashBytes()), /^Error: shortvec /, String(length));
+      }
+    }
+  });
 });
 
 describe("byte inputs are copied from the bytes they really hold", () => {
@@ -243,6 +326,9 @@ describe("byte inputs are copied from the bytes they really hold", () => {
         ["Uint16Array", new Uint16Array(length)],
         ["borrowed prototype", Object.create(Uint8Array.prototype)],
         ["retyped array", Object.setPrototypeOf([...bytes], Uint8Array.prototype)],
+        ["retyped Uint16Array", Object.setPrototypeOf(new Uint16Array(length).fill(256), Uint8Array.prototype)],
+        ["retyped DataView", Object.setPrototypeOf(new DataView(bytes.buffer), Uint8Array.prototype)],
+        ["bytes under another prototype", Object.setPrototypeOf(bytes.slice(), Uint16Array.prototype)],
         ["proxy", new Proxy(bytes, {})],
       ];
     };

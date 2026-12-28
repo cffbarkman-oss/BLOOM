@@ -17,6 +17,7 @@
  * transaction, which is the next honest step.
  */
 
+import { isUint8Array } from "node:util/types";
 import { pubkeyBytes } from "./instructions.js";
 import type { AccountMeta, Instruction } from "./instructions.js";
 
@@ -63,38 +64,47 @@ export interface CompiledMessage {
 /**
  * Copies a byte view.
  *
- * A borrowed prototype passes `instanceof` as well, so the view itself is also checked. The
- * constructor copies the bytes the view really holds; it never asks the caller's `length` or
- * iterator.
+ * A borrowed prototype passes `instanceof` as well, even on a view with wider elements that would be
+ * cut to bytes, so the real type is also checked. The constructor copies the bytes the view really
+ * holds; it never asks the caller's `length` or iterator.
  */
 function copyBytes(value: unknown, name: string): Uint8Array {
-  if (!(value instanceof Uint8Array) || !ArrayBuffer.isView(value)) {
+  if (!(value instanceof Uint8Array) || !isUint8Array(value)) {
     throw new MessageError(name + " must be a Uint8Array");
   }
   return new Uint8Array(value);
 }
 
-/** Copies an account list. Each entry and each of its fields is read once. */
-function copyAccounts(keys: AccountMeta[]): AccountMeta[] {
-  if (!Array.isArray(keys)) throw new TypeError("instruction keys must be an array");
-  const copies: AccountMeta[] = [];
-  for (const { pubkey, isSigner, isWritable } of keys) copies.push({ pubkey, isSigner, isWritable });
+/**
+ * Copies a list by index, reading its length and each position once.
+ *
+ * An iterator asks for the length again at every step, so a list that shrinks while it is being read
+ * would lose its last entries without an error. Here the missing entry reaches `copy`, which raises
+ * a TypeError.
+ */
+function copyList<T>(list: T[], name: string, copy: (entry: T) => T): T[] {
+  if (!Array.isArray(list)) throw new TypeError(name + " must be an array");
+  const { length } = list;
+  // A proxy can report any length. This refuses one that is not a whole number or does not fit.
+  shortVec(length);
+  const copies: T[] = [];
+  for (let index = 0; index < length; index += 1) copies.push(copy(list[index]!));
   return copies;
 }
 
-/** Copies a plan. Each instruction and each of its fields is read once. */
+/** Copies an account list. Each field of an entry is read once. */
+function copyAccounts(keys: AccountMeta[]): AccountMeta[] {
+  return copyList(keys, "instruction keys", ({ pubkey, isSigner, isWritable }) => ({ pubkey, isSigner, isWritable }));
+}
+
+/** Copies a plan. Each field of an instruction is read once. */
 function copyInstructions(instructions: Instruction[]): Instruction[] {
-  if (!Array.isArray(instructions)) throw new TypeError("instructions must be an array");
-  const copies: Instruction[] = [];
-  for (const instruction of instructions) {
-    // Each field is copied as it is read, so reading the next one cannot change it.
-    copies.push({
-      programId: instruction.programId,
-      keys: copyAccounts(instruction.keys),
-      data: copyBytes(instruction.data, "instruction data"),
-    });
-  }
-  return copies;
+  // Each field is copied as it is read, so reading the next one cannot change it.
+  return copyList(instructions, "instructions", (instruction) => ({
+    programId: instruction.programId,
+    keys: copyAccounts(instruction.keys),
+    data: copyBytes(instruction.data, "instruction data"),
+  }));
 }
 
 /**
