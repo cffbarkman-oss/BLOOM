@@ -56,11 +56,14 @@ export interface VenueRow {
 
 export interface PageHtmlView {
   mint: string;
-  /** Where the token trades, when the caller supplied a venue snapshot. */
+  /** Where the token trades. Absent means no snapshot was supplied; an empty list is a snapshot that held no rows. */
   venues?: VenueRow[];
-  /** The price spread the venues disagree by, printed rather than averaged. */
+  /**
+   * The price spread the venues disagree by, printed rather than averaged. Null means it was looked for
+   * and fewer than two venues quoted a price; absent means the caller supplied no result either way.
+   */
   spread?: { low: number; high: number; lowVenue: string; highVenue: string; ratio: number } | null;
-  /** When the venue snapshot was taken; a page that prints prices must print their age. */
+  /** When the venue snapshot was taken; a page that prints prices must print their age, or say it has none. */
   venuesCapturedAt?: string;
   /** Rendered label/value pairs, in the order a reader should meet them. */
   facts: Array<{ label: string; value: string }>;
@@ -126,9 +129,13 @@ function assertVenueNumbers(view: PageHtmlView): void {
   if (!Number.isFinite((spread.ratio - 1) * 100)) throw new RangeError("spread.ratio is too large to print as a percentage");
 }
 
-/** Whole US dollars with thousands separators; adding +0 turns a negative zero into 0, never "-0". */
+/**
+ * Whole US dollars with thousands separators; adding +0 turns a negative zero into 0, never "-0".
+ * A positive amount that rounds to 0 is no measured zero: it prints as "less than 1".
+ */
 function wholeUsd(value: number): string {
-  return (Math.round(value) + 0).toLocaleString("en-US");
+  const rounded = Math.round(value) + 0;
+  return rounded === 0 && value > 0 ? "less than 1" : rounded.toLocaleString("en-US");
 }
 
 /**
@@ -136,13 +143,51 @@ function wholeUsd(value: number): string {
  *
  * With no known pair the stored total measures nothing, so no number is printed. With some unknown the
  * total is a lower bound and is rounded down: rounding 1,234.5 up to "at least 1,235" would claim more
- * than was measured. The zero test comes first, so a row with 0 pairs is a plain zero, not unknown.
+ * than was measured, and a floor below 1 is "at least 0", the only whole-dollar bound that holds. The
+ * zero test comes first, so a row with 0 pairs is a plain zero, not unknown.
  */
 function liquidityText(venue: VenueRow): string {
   const unknown = venue.liquidityUnknownPairs ?? 0;
   if (unknown === 0) return wholeUsd(venue.liquidityUsd) + " USD liquidity";
   if (unknown === venue.pairs) return "liquidity unknown";
   return "at least " + wholeUsd(Math.floor(venue.liquidityUsd)) + " USD liquidity (" + unknown + " pair(s) unknown)";
+}
+
+/** The spread sentence under the venue table: "measured, none found" and "not supplied" stay apart. */
+function spreadText(spread: PageHtmlView["spread"]): string {
+  if (spread === undefined) return '    <p class="muted">No spread measured: no spread result was supplied.</p>';
+  if (spread === null) return '    <p class="muted">No spread measured: fewer than two venues quoted a price.</p>';
+  return "    <p>Spread " + ((spread.ratio - 1) * 100).toFixed(2) + "% between " +
+    escapeHtml(spread.lowVenue) + " (low " + escapeHtml(String(spread.low)) + ") and " +
+    escapeHtml(spread.highVenue) + " (high " + escapeHtml(String(spread.high)) + "). Reported, not averaged.</p>";
+}
+
+/**
+ * The Venues section, or no lines at all when no snapshot was supplied.
+ *
+ * An empty snapshot is evidence that somebody looked, so it gets a sentence of its own; with no rows
+ * there is nothing a spread could describe. Either way the section states the snapshot's age or that
+ * the age is missing: undated prices must not read as current ones.
+ */
+function venuesSection(view: PageHtmlView): string[] {
+  // Captured JSON may carry a null the type forbids; assertVenueNumbers also reads it as absent.
+  if (view.venues === undefined || view.venues === null) return [];
+  const body = view.venues.length === 0
+    ? ['    <p class="muted">The supplied snapshot held no venue rows.</p>']
+    : [
+      "    <table>",
+      ...view.venues.map((venue) =>
+        "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + escapeHtml(String(venue.pairs)) + " pair(s), " +
+        liquidityText(venue) + ", " +
+        wholeUsd(venue.volume24hUsd) + " USD 24h</td></tr>",
+      ),
+      "    </table>",
+      spreadText(view.spread),
+    ];
+  const captured = view.venuesCapturedAt === undefined
+    ? "Snapshot time not supplied."
+    : "Snapshot captured " + escapeHtml(view.venuesCapturedAt) + ".";
+  return ["  <section>", "    <h2>Venues</h2>", ...body, '    <p class="muted">' + captured + "</p>", "  </section>"];
 }
 
 const CHART_MISSING_PREFIX = "chart (";
@@ -193,16 +238,6 @@ export function renderHtmlPage(view: PageHtmlView): string {
     '      <li class="risk ' + escapeHtml(risk.severity) + '"><strong>' + escapeHtml(risk.severity) + "</strong> " + escapeHtml(risk.id) + ": " + escapeHtml(risk.sentence) + "</li>",
   );
   const missing = view.missing.map((item) => "      <li>" + escapeHtml(item) + "</li>");
-  const venueRows = (view.venues ?? []).map((venue) =>
-    "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + escapeHtml(String(venue.pairs)) + " pair(s), " +
-    liquidityText(venue) + ", " +
-    wholeUsd(venue.volume24hUsd) + " USD 24h</td></tr>",
-  );
-  const spreadLine = view.spread === null || view.spread === undefined
-    ? '    <p class="muted">No spread measured: fewer than two venues quoted a price.</p>'
-    : "    <p>Spread " + ((view.spread.ratio - 1) * 100).toFixed(2) + "% between " +
-      escapeHtml(view.spread.lowVenue) + " (low " + escapeHtml(String(view.spread.low)) + ") and " +
-      escapeHtml(view.spread.highVenue) + " (high " + escapeHtml(String(view.spread.high)) + "). Reported, not averaged.</p>";
   // Trades that could not be charted are not "no trades": a stated reason replaces that sentence.
   const chartReason = view.svg === null ? chartMissingReason(view.missing) : null;
   const chart = view.svg !== null
@@ -244,7 +279,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
     "    </table>",
     "  </section>",
   ]
-    .concat(venueRows.length > 0 ? ["  <section>", "    <h2>Venues</h2>", "    <table>", ...venueRows, "    </table>", spreadLine, ...(view.venuesCapturedAt !== undefined ? ['    <p class="muted">Snapshot captured ' + escapeHtml(view.venuesCapturedAt) + ".</p>"] : []), "  </section>"] : [])
+    .concat(venuesSection(view))
     .concat(riskItems.length > 0 ? ['  <section>', "    <h2>Risks (supplied, not fetched)</h2>", "    <ul>", ...riskItems, "    </ul>", "  </section>"] : [])
     .concat([
       "  <section>",
