@@ -235,7 +235,7 @@ export class OrderReconciler {
       }
       const absence = record.absence;
       const contradiction = record.contradiction;
-      const release = record.history.findIndex(step => step.note === ABSENCE_MESSAGE);
+      const release = record.history.map(step => step.note).indexOf(ABSENCE_MESSAGE);
       let after = record.history[release + 1];
       if (record.handoff && record.signature && record.replaceable === false &&
           after?.state === "unknown-pending-reconciliation" && after.note === CHANGED_MESSAGE) after = record.history[release + 2];
