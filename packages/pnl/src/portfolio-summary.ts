@@ -11,8 +11,9 @@
  * - Realized PnL: the sum of periodReport.periods, a window from the first period's start to the
  *   last period's end. Realized PnL before or after that window is not included. The report's
  *   oversold, orderUnknown and timestampConflict flags carry over, so provisional figures stay marked.
- * - Fees: venue fees are already inside each fill's quoteSize (docs/pnl.md, "What it does not do"),
- *   so they are inside realized PnL and are never subtracted again. Network and priority fees are
+ * - Fees: the snapshot leaves venue fees to the supplied realized PnL. Indexed walletQuoteSize
+ *   amounts include them. Gross fills lack that adjustment (see grossQuote in docs/pnl.md).
+ *   This period report alone cannot establish venue fee coverage. Network and priority fees are
  *   paid in lamports, outside the trade amounts themselves; the net subtracts them only when the fee
  *   summary shows every fill quoted in native SOL with 9 decimals, the unit realized PnL is then in.
  *   A complete zero needs no unit. With no fee summary the fees are unavailable, never 0.
@@ -141,7 +142,8 @@ export interface PortfolioRiskSnapshot {
   readonly feesAvailable: boolean;
   /** Network plus priority fees from the fee summary, in lamports; null when no summary was given. */
   readonly transactionFeesLamports: FeeTotal | null;
-  /** Venue fees sit inside realized PnL already, so no figure here subtracts them. */
+  /** Calculation policy only. The snapshot makes no separate venue fee deduction.
+   * Check grossQuote at extraction before claiming full venue fee coverage. */
   readonly venueFeeTreatment: "inside-realized-pnl";
   readonly netRealizedAfterFees: NetRealizedAfterFees;
 }

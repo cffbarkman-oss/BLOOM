@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { summarizePnlFeeAttribution } from "../src/fee-attribution-audit.js";
+import { positionFees, type FeeAmount } from "../src/fee-breakdown.js";
 import { fillsFromEvents, type TradeEventLike } from "../src/fills.js";
+import { realizedPnlByPeriod } from "../src/period.js";
 import { computePosition } from "../src/pnl.js";
+import { computePortfolioRiskSnapshot } from "../src/portfolio-summary.js";
 
 const WALLET = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -79,7 +83,9 @@ test("incomplete or invalid trade amounts are counted instead of converted into 
   ];
   for (const amounts of malformedAmounts) {
     const result = fillsFromEvents([event({ payload: { ...attributed, ...amounts } })], WALLET);
-    assert.deepEqual(result, { fills: [], missingTrader: 0, missingSide: 0, malformed: 1, unknownCost: 1 }, String(amounts.baseSize) + " / " + String(amounts.quoteSize));
+    assert.deepEqual(result, {
+      fills: [], missingTrader: 0, missingSide: 0, malformed: 1, unknownCost: 1, grossQuote: 0,
+    }, String(amounts.baseSize) + " / " + String(amounts.quoteSize));
   }
 });
 
@@ -91,6 +97,7 @@ test("null and non-object trade payloads are counted without throwing", () => {
       missingSide: 0,
       malformed: 1,
       unknownCost: 1,
+      grossQuote: 0,
     });
   }
 });
@@ -98,7 +105,7 @@ test("null and non-object trade payloads are counted without throwing", () => {
 test("a null or non-string trader cannot produce an attributed fill", () => {
   for (const trader of [null, 1, {}]) {
     const result = fillsFromEvents([event({ payload: { price: 1, baseSize: 1n, quoteSize: 1n, trader, side: "buy" } })]);
-    assert.deepEqual(result, { fills: [], missingTrader: 1, missingSide: 0, malformed: 0, unknownCost: 0 });
+    assert.deepEqual(result, { fills: [], missingTrader: 1, missingSide: 0, malformed: 0, unknownCost: 0, grossQuote: 0 });
   }
 });
 
@@ -131,7 +138,7 @@ test("filtering by wallet keeps only that wallet's fills", () => {
 });
 
 test("extracted fills drive a position end to end", () => {
-  const { fills } = fillsFromEvents([
+  const { fills, grossQuote } = fillsFromEvents([
     event({ id: "buy", payload: { price: 10, baseSize: 100n, quoteSize: 1_000n, trader: WALLET, side: "buy" } }),
     event({
       id: "sell",
@@ -142,6 +149,104 @@ test("extracted fills drive a position end to end", () => {
   const position = computePosition(fills, WALLET, MINT);
   assert.equal(position.baseHeld, 0n);
   assert.equal(position.realizedPnl, 500n);
+  assert.equal(grossQuote, 2);
+});
+
+function syntheticRoundTrip(): [TradeEventLike, TradeEventLike] {
+  const trade = { baseSize: 100n, trader: WALLET, quoteMint: "synthetic-quote", quoteDecimals: 9 };
+  const buy = event({
+    id: "buy",
+    signature: "synthetic-buy",
+    payload: { ...trade, side: "buy", price: 10_000_000, quoteSize: 1_000_000_000n, walletQuoteSize: "1012500000" },
+  });
+  const sell = event({
+    id: "sell",
+    signature: "synthetic-sell",
+    blockTime: buy.blockTime + 1,
+    payload: { ...trade, side: "sell", price: 10_100_000, quoteSize: 1_010_000_000n, walletQuoteSize: "997375000" },
+  });
+  return [buy, sell];
+}
+
+test("synthetic round trip loses 15,125,000 at 95 + 30 bps", () => {
+  const result = fillsFromEvents(syntheticRoundTrip(), WALLET);
+  const position = computePosition(result.fills, WALLET, MINT);
+  assert.equal(position.realizedPnl, -15_125_000n);
+  assert.equal(position.baseHeld, 0n);
+  assert.deepEqual(result.fills.map(fill => fill.quoteSize), [1_012_500_000n, 997_375_000n]);
+  assert.equal(result.grossQuote, 0);
+});
+
+test("fee audit and portfolio snapshot count venue fees once", () => {
+  const [buy, sell] = syntheticRoundTrip();
+  const known = (amount: bigint): FeeAmount => ({ status: "known", amount });
+  const fills = fillsFromEvents([buy, sell], WALLET).fills.map(fill => ({
+    ...fill,
+    fees: { network: known(0n), priority: known(0n), venue: known(fill.side === "buy" ? 12_500_000n : 12_625_000n) },
+  }));
+  const audit = summarizePnlFeeAttribution({ fills, wallet: WALLET });
+  assert.equal(audit.bark.bps, 0);
+  assert.deepEqual(audit.fees.venue[0]?.total, { status: "complete", amount: 25_125_000n });
+  assert.equal(audit.realizedPnl, -15_125_000n);
+
+  const periodReport = realizedPnlByPeriod(fills, WALLET, MINT, {
+    timeZone: "UTC", unit: "day", from: buy.blockTime, to: sell.blockTime + 1,
+  });
+  const snapshot = computePortfolioRiskSnapshot({
+    equity: [], periodReport, feeSummary: positionFees(fills, WALLET, MINT),
+  });
+  assert.deepEqual(snapshot.netRealizedAfterFees, { status: "complete", amount: -15_125_000n });
+});
+
+test("grossQuote counts only returned legacy fills in mixed history", () => {
+  const legacy = event();
+  const trade = legacy.payload as object;
+  const result = fillsFromEvents([
+    legacy,
+    event({
+      id: "sell",
+      blockTime: legacy.blockTime + 1,
+      payload: { ...trade, side: "sell", quoteSize: 160n, walletQuoteSize: "157" },
+    }),
+    event({ id: "other", payload: { ...trade, trader: "other-wallet" } }),
+    event({ id: "bad", payload: { ...trade, price: 0 } }),
+    event({ kind: "graduation" }),
+  ], WALLET);
+  assert.deepEqual(result.fills.map(fill => fill.quoteSize), [150n, 157n]);
+  assert.equal(computePosition(result.fills, WALLET, MINT).realizedPnl, 7n);
+  assert.equal(result.grossQuote, 1);
+  assert.equal(result.malformed, 1);
+  assert.equal(result.unknownCost, 0);
+});
+
+test("wallet amounts preserve zero and integers beyond Number precision", () => {
+  const trade = event().payload as object;
+  const result = fillsFromEvents([
+    event({ id: "large", payload: { ...trade, walletQuoteSize: "9007199254740993" } }),
+    event({ id: "zero", payload: { ...trade, side: "sell", walletQuoteSize: "0" } }),
+  ]);
+  assert.deepEqual(result.fills.map(fill => fill.quoteSize), [9_007_199_254_740_993n, 0n]);
+  assert.equal(result.grossQuote, 0);
+});
+
+test("malformed wallet amounts never fall back to valid gross amounts", () => {
+  const trade = event().payload as object;
+  for (const walletQuoteSize of ["01", "-1", "", 1, 1n, undefined, null, " 1", "1\n", "+1", "1.0", "1e2", ["1"]]) {
+    const result = fillsFromEvents([event({ payload: { ...trade, walletQuoteSize } })]);
+    assert.deepEqual(result, {
+      fills: [], missingTrader: 0, missingSide: 0, malformed: 1, unknownCost: 1, grossQuote: 0,
+    }, typeof walletQuoteSize + " " + String(walletQuoteSize));
+  }
+});
+
+test("wallet amounts cannot make mixed quote mints comparable", () => {
+  const trade = { ...(event().payload as object), walletQuoteSize: "151", quoteDecimals: 6 };
+  const { fills } = fillsFromEvents([
+    event({ id: "buy", payload: { ...trade, quoteMint: "quote-a" } }),
+    event({ id: "sell", payload: { ...trade, side: "sell", quoteMint: "quote-b" } }),
+  ]);
+  assert.deepEqual(fills.map(fill => fill.quoteMint), ["quote-a", "quote-b"]);
+  assert.throws(() => computePosition(fills, WALLET, MINT), /mixed quote denominations/);
 });
 
 test("same-second events preserve FIFO order across slots, transactions and event ordinals", () => {
