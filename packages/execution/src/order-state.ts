@@ -18,9 +18,10 @@
  * the same state machine runs in a browser, a server, or a test.
  */
 
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createPublicKey, randomUUID, verify } from "node:crypto";
 import { requireOwnerDecision } from "@bark/frontier";
-import { isDeepStrictEqual } from "node:util";
+import { decodeBase58, encodeBase58, isBase58, isOnCurve } from "@bark/solana";
+import { isDeepStrictEqual, types } from "node:util";
 import { handedToWallet, orderRecordDefect, WALLET_HANDOFF_NOTE } from "./order-record.js";
 import type { OrderPersister } from "./order-store.js";
 
@@ -48,6 +49,13 @@ interface RecoveryTerms {
   startSlot: number;
   /** Units outstanding when this transaction was quoted. */
   remainingQuantity: bigint;
+}
+
+interface WalletAnswer {
+  /** Exact serialized bytes signed by the wallet. */
+  message: Uint8Array;
+  /** Base58 public key. Must equal the payer recorded at registration. */
+  signer: string;
 }
 
 interface FreshConsent {
@@ -120,6 +128,8 @@ export function isTerminal(state: OrderState): boolean {
 }
 
 const UNKNOWN_MESSAGE = "Outcome unknown. Don't retry.";
+// Stored history marker. The original expiry cannot release an order with this step.
+const CHANGED_MESSAGE = "wallet signed a different message, awaiting chain reconciliation";
 const ABSENCE_MESSAGE = "Finalized reconciliation found no execution.";
 const CONTRADICTION_MESSAGE = "Chain status contradicts the absence release; incident recorded. Don't retry.";
 /** The longest a fresh priced review stays open (rev12-w-009), as long as a chat order proposal. */
@@ -138,6 +148,51 @@ function present(record: OrderRecord): OrderRecord {
 
 function validSlot(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function canonicalBase58(text: string, size: 32 | 64): Uint8Array | null {
+  if (typeof text !== "string" || text.length > (size === 32 ? 44 : 88) || !isBase58(text)) return null;
+  const bytes = decodeBase58(text);
+  return bytes.length === size && encodeBase58(bytes) === text ? bytes : null;
+}
+
+// Same signingPoint check as packages/frontier-wallet/src/proof.ts (private there).
+// Node's Ed25519 verifier alone need not reject small-order points. Check both the
+// public key and R. For points of order dividing eight, 4P has y = ±1.
+function signingPoint(bytes: Uint8Array): boolean {
+  if (!isOnCurve(bytes)) return false;
+  const prime = (1n << 255n) - 19n;
+  const d = 37095705934669439343138083508754565189542113879843219016388785533085940283555n;
+  const encoded = Buffer.from(bytes);
+  encoded[31] &= 127;
+  let y = BigInt("0x" + encoded.reverse().toString("hex")), z = 1n;
+  for (let i = 0; i < 2; i++) {
+    const yy = y * y % prime, zz = z * z % prime;
+    const mixed = 2n * yy * zz, fourth = d * yy * yy;
+    y = (fourth + mixed - zz * zz) % prime;
+    z = (zz * zz + d * mixed - fourth) % prime;
+  }
+  return z !== 0n && (y - z) % prime !== 0n && (y + z) % prime !== 0n;
+}
+
+/** Hash the same private copy that passed Ed25519 verification. */
+function verifiedMessageDigest(payer: string | undefined, signature: string, answer?: WalletAnswer): string | null {
+  try {
+    const { signer, message } = answer ?? {};
+    if (payer === undefined || signer !== payer || !types.isUint8Array(message)) return null;
+    const keyBytes = canonicalBase58(payer, 32);
+    const sig = canonicalBase58(signature, 64);
+    if (!keyBytes || !sig || !signingPoint(keyBytes) || !signingPoint(sig.subarray(0, 32))) return null;
+    const key = createPublicKey({ format: "jwk", key: {
+      kty: "OKP", crv: "Ed25519", x: Buffer.from(keyBytes).toString("base64url"),
+    } });
+    const bytes = new Uint8Array(message);
+    if (!bytes.length || !verify(null, bytes, key, sig)) return null;
+    return createHash("sha256").update(bytes).digest("hex");
+  } catch {
+    // Unreadable answers and crypto failures provide no evidence. Never echo wallet input.
+    return null;
+  }
 }
 
 /**
@@ -180,14 +235,14 @@ export class OrderReconciler {
       }
       const absence = record.absence;
       const contradiction = record.contradiction;
-      // The release is the step with the absence note, and the last step, unless a chain status contradicted it (rev12-w-007): then
-      // the step that records that status follows it directly. With no signature (exec-06), the release needs the hand-off's message digest.
       const release = record.history.map(step => step.note).indexOf(ABSENCE_MESSAGE);
-      const after = record.history[release + 1];
+      let after = record.history[release + 1];
+      if (record.handoff && record.signature && record.replaceable === false &&
+          after?.state === "unknown-pending-reconciliation" && after.note === CHANGED_MESSAGE) after = record.history[release + 2];
       if (absence !== undefined && (!absence || !terms || !(record.signature || record.handoff) ||
           record.history[release]?.state !== "rejected" || (contradiction === undefined ? after !== undefined
             : after?.note !== CONTRADICTION_MESSAGE || !["landed", "failed", "pending"].includes(after.state)) ||
-          !record.history.some(step => step.state === "unknown-pending-reconciliation") ||
+          !record.history.some((step, index) => index < release && step.state === "unknown-pending-reconciliation") ||
           // A contradicted order's slot is the later status, not the one known at the release.
           !validSlot(absence.slot) || absence.slot < Math.max(terms.startSlot, contradiction === undefined ? record.slot ?? 0 : 0) ||
           !validSlot(absence.historyFromSlot) || absence.historyFromSlot > terms.startSlot ||
@@ -492,36 +547,58 @@ export class OrderReconciler {
   }
 
   /**
-   * The taker signed; the transaction is ready to send.
+   * For a message hand-off, verify the registered payer's Ed25519 signature over the answer bytes.
+   * Only a digest match permits sending. A changed message may already be on chain.
+   * Hold it and poll its signature. Hand-offs without bytes keep the legacy path.
    *
    * A signature that arrives for an order already held after a wallet hand-off (the wallet answered
    * late, or the signature was found another way) is recorded on that order. The order stays held:
    * only chain status or the absence proofs resolve it.
    *
    * Such a signature may also arrive after the absence proofs released the order (exec-06). It is
-   * recorded then too, as order-contract SPEC §1.4 asks. No step is added: the release stays the
-   * last step, so the order still reads as released. A chain status for that signature contradicts
-   * the release (contradict, rev12-w-007), exactly as for an order released with its signature.
+   * recorded then too, as order-contract SPEC §1.4 asks. A matching answer leaves the release intact.
+   * A changed message restores the hold because the proofs covered only the original bytes.
+   * A chain status for either signature contradicts the release (contradict, rev12-w-007).
    */
-  markSigned(requestId: string, signature: string, now = Date.now()): OrderRecord {
-    if (signature.length === 0) {
+  markSigned(requestId: string, signature: string, now = Date.now(), answer?: WalletAnswer): OrderRecord {
+    const record = this.orders.get(requestId);
+    if (record?.handoff === undefined && signature.length === 0) {
       throw new OrderStateError("A signed order needs a signature");
     }
-    const record = this.orders.get(requestId);
     const late = record?.state === "unknown-pending-reconciliation" && record.signature === null && handedToWallet(record);
     // Released with no signature (releaseUnanswered). No status could contradict that release: it needs a signature.
     const released = record?.signature === null && record.absence !== undefined;
     if (record?.state !== "quoted" && !late && !released) {
       throw new OrderStateError("Can only sign a quoted order: " + requestId);
     }
+    let digest: string | null = null;
+    if (record.handoff !== undefined) {
+      digest = verifiedMessageDigest(record.recoveryTerms?.payer, signature, answer);
+      if (digest === null) throw new OrderStateError("A wallet answer needs a valid payer signature over its message");
+      // Reading an answer can run a getter. Preserve any intervening transition.
+      if (this.orders.get(requestId) !== record) throw new OrderStateError("Order changed during wallet verification");
+    }
     // A signature names one transaction. Another order that holds it may already be on chain, so
     // recording it twice would count one transaction as two orders.
     for (const previous of this.orders.values()) {
-      if (previous.requestId !== requestId && previous.signature === signature) {
+      if (previous.requestId === requestId) continue;
+      if (previous.signature === signature) {
         throw new OrderStateError("signature already recorded on another order");
       }
+      if (digest !== null && previous.handoff?.messageSha256 === digest) {
+        throw new OrderStateError("message already handed to a wallet for another order");
+      }
     }
-    if (released) return this.commit({ ...record, signature, updatedAt: now });
+    const changed = digest !== null && digest !== record.handoff?.messageSha256;
+    if (released) {
+      if (!changed) return this.commit({ ...record, signature, updatedAt: now });
+      const state = "unknown-pending-reconciliation";
+      return this.commit({ ...record, state, signature, replaceable: false, updatedAt: now,
+        history: [...record.history, { state, at: now, note: CHANGED_MESSAGE }] });
+    }
+    if (changed) {
+      return this.transition(requestId, "unknown-pending-reconciliation", now, CHANGED_MESSAGE, { signature });
+    }
     if (late) {
       return this.transition(requestId, "unknown-pending-reconciliation", now,
         "signature recorded after the wallet hand-off; awaiting reconciliation", { signature });
@@ -529,7 +606,7 @@ export class OrderReconciler {
     // A wallet's answer to a hand-off is recorded even under a hold: the hold was checked at the
     // hand-off, and the signature names a transaction that already exists. It is checked again
     // before the send (markSubmitted). The fresh-consent rule (requireReplacement) was checked there too.
-    if (record && !handedToWallet(record)) {
+    if (!handedToWallet(record)) {
       this.requireNoHold(record);
       this.requireReplacement(record);
     }
@@ -608,11 +685,11 @@ export class OrderReconciler {
     }
     const observed = status != null && Number.isSafeInteger(status.slot) && status.slot >= 0 &&
       ["processed", "confirmed", "finalized"].includes(status.confirmationStatus ?? "") && status.err !== undefined;
-    if (isTerminal(record.state)) {
-      // A status for an order released as absent contradicts the release (rev12-w-007). An empty or
-      // unreadable lookup is no evidence either way, so the release stands.
-      return record.state === "reconciled-absent" && observed ? this.contradict(requestId, status, now) : record;
+    if (record.absence !== undefined && record.contradiction === undefined) {
+      // An empty lookup preserves the release or the hold on a changed message.
+      return observed ? this.contradict(requestId, status, now) : record;
     }
+    if (isTerminal(record.state)) return record;
 
     if (!observed) {
       return this.transition(requestId, "unknown-pending-reconciliation", now, UNKNOWN_MESSAGE);
@@ -686,9 +763,11 @@ export class OrderReconciler {
    *
    * These are the two proofs of owner pick B2: the block height read at finality is past the
    * order's height, so it can no longer land; and nothing matching it executed in the window. They
-   * release any held order that has a signature, whether it was held after a recorded send, after a
-   * sender refused it, or after its height passed with no send recorded. A held order with no
-   * signature (a wallet hand-off with no answer) has its own evidence, which is bound to the message
+   * cover signed orders held after a send, a refusal or expiry without a recorded send.
+   * A changed wallet message may have a different blockhash. The original height cannot prove
+   * its expiry. Only chain status can resolve that hold.
+   *
+   * A held order with no signature has its own evidence, which is bound to the message
    * that was handed over (releaseUnanswered). Nor is an order released before: a chain status
    * contradicted that release (rev12-w-007), so these proofs were wrong once. Both paths pass the N1
    * fence first. */
@@ -698,6 +777,7 @@ export class OrderReconciler {
     const terms = record?.recoveryTerms;
     if (record?.signature === null) return this.releaseUnanswered(record, evidence, now);
     if (!record || record.state !== "unknown-pending-reconciliation" || !terms || !record.signature || record.absence !== undefined ||
+        (record.handoff !== undefined && record.history.some(step => step.note === CHANGED_MESSAGE)) ||
         evidence?.synthetic !== true || evidence.profile !== "test" ||
         evidence.signature !== record.signature || evidence.commitment !== "finalized" ||
         evidence.status !== null || typeof evidence.blockHeight !== "bigint" ||
@@ -732,6 +812,8 @@ export class OrderReconciler {
   private releaseUnanswered(record: OrderRecord, evidence: Readonly<Record<string, unknown>>, now: number): OrderRecord {
     const { synthetic, profile, messageSha256, commitment, blockHeight, slot, historyFromSlot, payer, matchingMessage,
       signature, status, matchingDebit, matchingCredit } = evidence ?? {};
+    // An evidence getter may have delivered the wallet's answer.
+    if (this.orders.get(record.requestId) !== record) throw new OrderStateError("Order changed during absence reconciliation");
     const terms = record.recoveryTerms;
     if (record.state !== "unknown-pending-reconciliation" || !terms || !record.handoff ||
         synthetic !== true || profile !== "test" || messageSha256 !== record.handoff.messageSha256 ||
