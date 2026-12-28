@@ -22,6 +22,10 @@ export interface Repository<T extends { readonly id: string }> {
    * a caller gets the same object, neither the record nor its history changed. A
    * repository that cannot promise this omits it or returns undefined. */
   stored?(id: string): VersionedRecord<T> | undefined;
+  /** Optional: grows with every stored revision of any id. While a caller reads the
+   * same number, no record and no history changed. A repository that cannot promise
+   * this omits it or returns undefined. */
+  readonly revision?: number | undefined;
 }
 
 export class VersionConflictError extends Error {
@@ -199,6 +203,7 @@ function deepFreeze<V>(value: V): V {
 
 export class InMemoryRepository<T extends { readonly id: string }> implements Repository<T> {
   private readonly versions = new Map<string, VersionedRecord<T>[]>();
+  private revisions = 0;
 
   constructor(private readonly clock: Clock) {}
 
@@ -234,6 +239,7 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
     if (record.version !== history.length + 1) throw new Error(`Noncontiguous version for ${record.id}`);
     history.push(record);
     this.versions.set(record.id, history);
+    this.revisions++;
   }
 
   get(id: string): VersionedRecord<T> | undefined {
@@ -250,6 +256,12 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
     // A host that replaces a read decides what is current; `versions` does not.
     if (this.get !== InMemoryRepository.prototype.get || this.history !== InMemoryRepository.prototype.history) return undefined;
     return deepFreeze(this.versions.get(id)?.at(-1));
+  }
+
+  /** Withheld, like `stored`, once a host has replaced one of the three reads. */
+  get revision(): number | undefined {
+    const { get, history, all } = InMemoryRepository.prototype;
+    return this.get === get && this.history === history && this.all === all ? this.revisions : undefined;
   }
 
   all(): readonly VersionedRecord<T>[] {
