@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import {
   PRIVACY_STORES, PrivacyRequests, PrivacyTombstones, SyntheticPrivacyStore,
 } from "../src/index.js";
 import type {
-  PrivacyExportRow, PrivacyStoreId, PrivacyStorePort,
+  PrivacyExportRow, PrivacyJsonScalar, PrivacyRequestRecord, PrivacyStoreId, PrivacyStorePort,
 } from "../src/index.js";
 
 // All subjects, data, stores, clocks and configured windows in these tests are
@@ -341,6 +341,250 @@ test("non-synthetic service and unavailable clock deny", () => {
   const req = jobs.create(alice, "delete", 20n);
   assert.throws(() => jobs.run(req.id, 19n), /clock unavailable/);
   assert.deepEqual(data.tombstoneSnapshot(), []);
+});
+
+/** One subject-only row for alice. */
+function aliceRow(values: Readonly<Record<string, PrivacyJsonScalar>>): PrivacyExportRow {
+  return { fields: Object.entries(values).map(([name, value]) =>
+    ({ name, value, subject: alice, disclosure: "subject-only" as const })) };
+}
+
+/** Exports alice's search rows through the whole service. */
+function searchExport(rows: readonly PrivacyExportRow[]) {
+  const adapters = allStores();
+  adapters.find(s => s.id === "search")!.exportRows = () => rows;
+  const jobs = service(adapters);
+  const request = jobs.create(alice, "export", 20n);
+  assert.equal(jobs.run(request.id, 20n)?.status, "complete");
+  const bundle = jobs.bundle(alice, request.id, 20n)!;
+  return {
+    rows: bundle.stores.find(s => s.storeId === "search")!.rows,
+    sha256: bundle.manifest.stores.find(s => s.storeId === "search")!.sha256,
+  };
+}
+
+/** Seeded generator: every run makes the same choices. */
+function lcg(seed: number): (below: number) => number {
+  let state = seed >>> 0;
+  return below => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return Math.floor(state / 2 ** 32 * below);
+  };
+}
+
+describe("export row order", () => {
+  // Rows sort by their serialized text, by UTF-16 code unit. The comments name
+  // the neighbours that another plausible order would swap.
+  const ordered: readonly (readonly [Readonly<Record<string, PrivacyJsonScalar>>, string])[] = [
+    [{ a: "\u{1f415}" }, '{"a":"\u{1f415}"}'], // a surrogate pair: last of these two by code point
+    [{ a: "\uff5e" }, '{"a":"\uff5e"}'],
+    [{ a: 10 }, '{"a":10}'], // numbers compare as text
+    [{ a: 9 }, '{"a":9}'],
+    [{ a: null }, '{"a":null}'],
+    [{ b: "Z" }, '{"b":"Z"}'],
+    [{ b: "\n" }, '{"b":"\\n"}'], // compared as its escape, so between "Z" and "a"
+    [{ b: "a" }, '{"b":"a"}'],
+    [{ id: "a!" }, '{"id":"a!"}'], // "!" sorts before the quote that closes "a"
+    [{ id: "a", kind: 1 }, '{"id":"a","kind":1}'],
+    [{ id: "a", kind: 1 }, '{"id":"a","kind":1}'], // an exact duplicate is kept
+    [{ id: "a" }, '{"id":"a"}'], // the comma of a longer row sorts before "}"
+    [{ id: "z" }, '{"id":"z"}'],
+    [{ id: "\u00e9" }, '{"id":"\u00e9"}'], // a locale order puts this before "z"
+  ];
+  const texts = ordered.map(([, text]) => text);
+
+  test("rows come out in one exact order for any store order", () => {
+    const next = lcg(1);
+    const rows = ordered.map(([row]) => row);
+    const inputs = [rows, [...rows].reverse()];
+    for (let round = 0; round < 20; round++) {
+      const shuffled = [...rows];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = next(i + 1);
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      inputs.push(shuffled);
+    }
+    for (const input of inputs) {
+      const result = searchExport(input.map(aliceRow));
+      assert.deepEqual(result.rows.map(row => JSON.stringify(row)), texts);
+      assert.equal(result.sha256, createHash("sha256").update(`[${texts.join(",")}]`, "utf8").digest("hex"));
+      assert.ok(Object.isFrozen(result.rows) && result.rows.every(row => Object.isFrozen(row)));
+    }
+  });
+
+  test("no rows and one row need no comparison", () => {
+    assert.deepEqual(searchExport([]).rows, []);
+    assert.deepEqual(searchExport([aliceRow({ id: "only" })]).rows, [{ id: "only" }]);
+  });
+
+  test("each row is serialized once for sorting", t => {
+    const size = 200;
+    const input = Array.from({ length: size }, (_, i) => aliceRow({ id: String(size - i).padStart(3, "0") }));
+    const spy = t.mock.method(JSON, "stringify");
+    const { rows } = searchExport(input);
+    const calls = spy.mock.calls.map(call => call.arguments[0] as unknown);
+    spy.mock.restore();
+    assert.equal(rows.length, size);
+    const counts = new Map<unknown, number>(rows.map(row => [row, 0]));
+    for (const value of calls) {
+      const count = counts.get(value);
+      if (count !== undefined) counts.set(value, count + 1);
+    }
+    assert.deepEqual([...new Set(counts.values())], [1]);
+  });
+});
+
+describe("request index by subject", () => {
+  /** The rule before the index: scan every record and keep the subject's own. */
+  function scannedRows(records: Iterable<PrivacyRequestRecord>, subject: string) {
+    const rows = [...records].filter(record => record.subject === subject).flatMap(record => [
+      { createdAt: String(record.createdAt), kind: record.kind, requestId: record.id,
+        status: record.status, updatedAt: String(record.updatedAt) },
+      ...record.stores.map(s => ({ ...(s.reason === undefined ? {} : { reason: s.reason }),
+        requestId: record.id, status: s.status, storeId: s.storeId })),
+    ]);
+    return rows.map(row => JSON.stringify(row)).sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+  }
+
+  test("own rows match a full scan after inserts, updates and deletions", () => {
+    // Names that would hit a prototype if the index were a plain object, and
+    // one that is a prefix of another.
+    const subjects = [alice, `${alice}-2`, bob, "__proto__", "constructor"];
+    const adapters = allStores();
+    const search = adapters.find(s => s.id === "search")!;
+    let searchFails = false;
+    search.exportRows = () => {
+      if (searchFails) throw new Error("synthetic outage");
+      return [];
+    };
+    const jobs = service(adapters, config(1000n));
+    const model = new Map<string, PrivacyRequestRecord>();
+    const deleted = new Set<string>();
+    const live = new Map<string, string>(); // bundle id -> subject
+    const next = lcg(7);
+    let compared = 0;
+    let withUpdates = 0;
+    let withdrawn = 0;
+    for (let step = 0; step < 400; step++) {
+      const now = BigInt(20 + step);
+      const subject = subjects[next(subjects.length)];
+      // Late and rare, so every subject first collects a history.
+      if (step >= 200 && deleted.size < 3 && next(20) === 0) {
+        const request = jobs.create(subject, "delete", now);
+        model.set(request.id, request);
+        deleted.add(subject);
+        for (const [id, owner] of live) {
+          assert.equal(jobs.bundle(owner, id, now) === null, owner === subject);
+          if (owner === subject) { live.delete(id); withdrawn++; }
+        }
+        model.set(request.id, jobs.run(request.id, now)!);
+        continue;
+      }
+      searchFails = next(3) === 0;
+      const request = jobs.create(subject, "export", now);
+      model.set(request.id, request);
+      const wanted = scannedRows(model.values(), subject);
+      const result = jobs.run(request.id, now)!;
+      model.set(request.id, result);
+      const bundle = jobs.bundle(subject, request.id, now);
+      assert.equal(result.status, searchFails || deleted.has(subject) ? "review-required" : "complete");
+      assert.equal(bundle !== null, result.status === "complete");
+      if (bundle === null) continue;
+      live.set(request.id, subject);
+      const own = bundle.stores.find(s => s.storeId === "privacy-requests")!.rows;
+      assert.deepEqual(own.map(row => JSON.stringify(row)), wanted);
+      compared++;
+      if (wanted.some(row => row.includes("adapter-failed"))) withUpdates++;
+    }
+    assert.equal(deleted.size, 3);
+    assert.ok(compared > 100, `compared ${compared}`);
+    assert.ok(withUpdates > 10, `withUpdates ${withUpdates}`);
+    assert.ok(withdrawn > 3, `withdrawn ${withdrawn}`);
+    // Every subject, deleted or not, still reads only its own records.
+    for (const record of model.values()) {
+      for (const subject of subjects) {
+        assert.deepEqual(jobs.get(subject, record.id), subject === record.subject ? record : null);
+      }
+    }
+  });
+
+  test("a deletion request withdraws all live bundles of that subject alone", () => {
+    const jobs = service(allStores());
+    const exported = (subject: string) => {
+      const request = jobs.create(subject, "export", 20n);
+      assert.equal(jobs.run(request.id, 20n)?.status, "complete");
+      return request.id;
+    };
+    const own = [exported(alice), exported(alice), exported(alice)];
+    const foreign = [exported(bob), exported(bob)];
+    assert.equal(new Set([...own, ...foreign]).size, 5);
+    assert.ok(own.every(id => jobs.bundle(alice, id, 20n) !== null));
+    jobs.create(alice, "delete", 20n);
+    assert.ok(own.every(id => jobs.bundle(alice, id, 20n) === null));
+    assert.ok(foreign.every(id => jobs.bundle(bob, id, 20n) !== null));
+  });
+
+  /** Counts the records of other subjects that any Map hands out during `work`. */
+  function foreignReads(subject: string, work: () => void): number {
+    let reads = 0;
+    const see = (value: unknown) => {
+      const record = value as Partial<PrivacyRequestRecord> | null | undefined;
+      if (typeof record === "object" && typeof record?.subject === "string" &&
+          record.kind !== undefined && record.subject !== subject) reads++;
+    };
+    const proto = Map.prototype;
+    const { get, values, entries, forEach } = proto;
+    const iterator = proto[Symbol.iterator];
+    function* seen<T>(items: Iterable<T>, pick: (item: T) => unknown) {
+      for (const item of items) { see(pick(item)); yield item; }
+    }
+    proto.get = function (key) { const value: unknown = get.call(this, key); see(value); return value; };
+    proto.values = function (this: Map<unknown, unknown>) { return seen(values.call(this), v => v); } as typeof values;
+    proto.entries = function (this: Map<unknown, unknown>) { return seen(entries.call(this), e => e[1]); } as typeof entries;
+    proto[Symbol.iterator] = function (this: Map<unknown, unknown>) {
+      return seen(iterator.call(this) as Iterable<[unknown, unknown]>, e => e[1]);
+    } as typeof iterator;
+    proto.forEach = function (visit, self) {
+      forEach.call(this, (value, key, map) => { see(value); visit.call(self, value, key, map); });
+    };
+    try {
+      work();
+    } finally {
+      Object.assign(proto, { get, values, entries, forEach });
+      proto[Symbol.iterator] = iterator;
+    }
+    return reads;
+  }
+
+  test("export and deletion never read the records of other subjects", () => {
+    const jobs = service(allStores());
+    const others = Array.from({ length: 50 }, (_, i) => jobs.create(`synthetic-other-${i}`, "export", 20n));
+    for (const { id } of others) assert.equal(jobs.run(id, 20n)?.status, "complete");
+    // The counter does see a scan, through every way to read a Map.
+    const control = new Map(others.map(record => [record.id, record]));
+    assert.equal(foreignReads(alice, () => {
+      control.get(others[0].id);
+      control.forEach(() => {});
+      for (const scan of [control, control.values(), control.entries()]) {
+        for (const item of scan) assert.ok(item);
+      }
+    }), 201);
+
+    let bundle: unknown;
+    assert.equal(foreignReads(alice, () => {
+      const request = jobs.create(alice, "export", 20n);
+      jobs.run(request.id, 20n);
+      bundle = jobs.bundle(alice, request.id, 20n);
+    }), 0);
+    assert.ok(bundle);
+    let deletion: PrivacyRequestRecord | null = null;
+    assert.equal(foreignReads(alice, () => {
+      deletion = jobs.run(jobs.create(alice, "delete", 20n).id, 20n);
+    }), 0);
+    assert.ok(deletion!.stores.some(s => s.status === "purged"));
+    assert.ok(others.every(({ id, subject }) => jobs.bundle(subject, id, 20n) !== null));
+  });
 });
 
 test.todo("TODO(frontier: F14): approve and qualify real retention, rights and erasure adapters (Q05/Q08)");

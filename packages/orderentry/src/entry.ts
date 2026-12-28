@@ -58,6 +58,7 @@ export function preview(quote: Quote, expectedOutAtQuote: bigint): Preview {
       !isAmount(minOut, 1n) || !isAmount(totalLamports, 0n)) {
     throw new OrderEntryError("a preview needs positive u64 outputs and a u64 lamport total");
   }
+  if (minOut > expectedOut) throw new OrderEntryError("minimum output cannot exceed expected output");
   const gap = expectedOutAtQuote - minOut;
   const slippageBps = gap <= 0n ? 0 : Number((gap * 10_000n + expectedOutAtQuote - 1n) / expectedOutAtQuote);
   return {

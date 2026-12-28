@@ -79,6 +79,19 @@ export class SocialBackend {
         isRemovedFromListings: target => currentWorkspace()?.isRemovedFromListings(target) ?? false,
         isPostingRestricted: principalId => currentWorkspace()?.isPostingRestricted(principalId) ?? false,
         labels: target => currentWorkspace()?.labels(target) ?? [],
+        view: () => {
+          if (!moderation) throw new Error("Social moderation unavailable");
+          const workspaceView = currentWorkspace()?.view(), legacyView = moderation.view();
+          return {
+            isHidden: target => {
+              // As above: a legacy hide never skips the workspace's own checks.
+              const workspaceHidden = workspaceView?.isHidden(target) ?? false;
+              return legacyView.isHidden(target) || workspaceHidden;
+            },
+            isRemovedFromListings: target => workspaceView?.isRemovedFromListings(target) ?? false,
+            labels: target => workspaceView?.labels(target) ?? [],
+          };
+        },
       },
     });
     moderation = new SocialModerationService(repositories.moderation, target => this.service.ownerOf(target), clock, options.reviewers);

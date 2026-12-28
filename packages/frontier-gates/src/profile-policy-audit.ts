@@ -22,7 +22,7 @@ const KNOWN_FLAGS: readonly string[] = Array.from({ length: 17 }, (_, i) => "F" 
 // decisions.ts accepts an answered owner row only from this source.
 const OWNER_SOURCE = "Charlie via T3";
 const PROFILES: readonly unknown[] = ["test", "localnet", "devnet"];
-// The register fields the gates read, plus `restriction`, which scripts/frontier-gates.mjs demands.
+// The register fields the gates read.
 const CATALOG_FIELDS = ["id", "question", "profiles", "source", "assumed", "restriction", "decision"];
 const RECORD_FIELDS = ["question", "status", "source", "answeredOn", "fenceRelease"];
 const ANSWER_FIELDS = ["id", "qid", "status", "source", "date", "note"];
@@ -234,8 +234,8 @@ function decisionVerdict(profile: Profile | null, question: unknown): GateDecisi
   return { question: subject, verdict: "pending", reason: "owner-decision-pending" };
 }
 
-// Copies the named fields of every row. Stricter than decisions.ts: a hole, an element that is no
-// keyed object, or a field that a row only inherits refuses every assumption.
+// Copies the named fields of every row. As in decisions.ts, one element that is no keyed object refuses
+// every assumption. So does a hole or a field that a row only inherits, which parsed JSON never holds.
 function registerRows(value: unknown, fields: readonly string[]): readonly Row[] | undefined {
   const rows = list(value);
   if (rows === undefined) return undefined;
@@ -266,15 +266,14 @@ function decisionRecordReason(record: Row): GateAssumptionReason | null {
   return complete ? null : "decision-record-incomplete";
 }
 
-// decisions.ts `recorded`, which takes any truthy date. An existing test pins that for both gates.
+// decisions.ts `recorded`: an answered row needs a dated owner answer, an open one a note.
 function ownerAnswerRecorded(answer: Row): boolean {
-  if (answer.status === "answered") return answer.source === OWNER_SOURCE && !!answer.date;
+  if (answer.status === "answered") return answer.source === OWNER_SOURCE && filled(answer.date);
   return answer.status === "unanswered" && filled(answer.note);
 }
 
-// requireAssumption's conditions in its own order, with the explicit profile. Stricter in the row
-// shape, as scripts/frontier-gates.mjs is: a row must name a question from Q01 to Q17, a restriction,
-// its owner decision and only supported profiles. Without that, two absent ids would match each other.
+// requireAssumption's conditions with the explicit profile. Each has its own reason. Over registers parsed
+// from JSON both give the same verdict: assumption-register-shape.synthetic.test.ts compares them.
 function assumptionVerdict(profile: Profile | null, id: unknown,
   registers: Registers | "registers-unavailable" | "registers-malformed"): GateAssumptionVerdict {
   const subject = typeof id === "string" ? id : null;
