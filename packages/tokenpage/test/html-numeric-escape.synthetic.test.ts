@@ -190,7 +190,7 @@ test("a malformed spread is refused even when no venue row would print it", () =
   assert.match(renderHtmlPage({ ...view, venues: [venue] }), /No spread measured/);
 });
 
-test("a well-formed venue snapshot renders exactly the rows it rendered before", () => {
+test("a well-formed venue snapshot renders its exact rows, sub-dollar volume included", () => {
   const html = renderHtmlPage({
     ...view,
     venues: [
@@ -200,7 +200,7 @@ test("a well-formed venue snapshot renders exactly the rows it rendered before",
     spread: { low: 0.000002056, high: 0.000002719, lowVenue: "orca", highVenue: "raydium", ratio: 1.3225 },
   });
   assert.ok(html.includes("    <tr><th>orca</th><td>10 pair(s), 392,847 USD liquidity, 311,355 USD 24h</td></tr>"));
-  assert.ok(html.includes("    <tr><th>raydium</th><td>1 pair(s), 1,235 USD liquidity, 0 USD 24h</td></tr>"));
+  assert.ok(html.includes("    <tr><th>raydium</th><td>1 pair(s), 1,235 USD liquidity, less than 1 USD 24h</td></tr>"));
   assert.ok(html.includes("    <p>Spread 32.25% between orca (low 0.000002056) and raydium (high 0.000002719). Reported, not averaged.</p>"));
 });
 
