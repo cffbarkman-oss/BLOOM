@@ -36,9 +36,11 @@ export class MessagingRateLimited extends Error {
 function invalid(): never { throw new MessagingInputError(); }
 function denied(): never { throw new MessagingDenied(); }
 function conflict(): never { throw new MessagingConflict(); }
+/** With the `u` flag the surrogate range matches only an unpaired surrogate. No
+ * page cursor can name such an id. */
 function id(value: unknown): asserts value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 256 ||
-      /[\s\u0000-\u001f\u007f-\u009f]/u.test(value)) invalid();
+      /[\s\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value)) invalid();
 }
 function time(value: unknown): asserts value is number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) invalid();
@@ -47,6 +49,10 @@ function positive(value: unknown): asserts value is number {
   time(value);
   if (value === 0) invalid();
 }
+/** The last second a JavaScript Date can show. A later clock reading is a host fault. */
+const LAST_SECOND = 8_640_000_000_000;
+/** Up to this retention, `at + retentionSeconds` is a safe integer for every clock reading. */
+const MAX_RETENTION_SECONDS = Number.MAX_SAFE_INTEGER - LAST_SECOND;
 function exact(value: unknown, keys: readonly string[]): asserts value is Record<string, unknown> {
   if (value === null || typeof value !== "object" ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
@@ -433,12 +439,19 @@ export function messagingPageScope(viewer: string, scope: MessageScope, list: "m
   return "messaging:" + createHash("sha256").update(JSON.stringify([viewer, scope.kind, scope.id, list])).digest("hex");
 }
 
-function page<T extends { readonly id: string }>(items: T[], options: MessagingPageOptions, viewer: string,
-  scope: MessageScope, list: "messages" | "events"): Page<T> {
-  const cursorScope = messagingPageScope(viewer, scope, list);
+/** The entries after the cursor. `all` is the whole list of one scope, before any
+ * entry is hidden from this viewer. So a position still holds when its own entry
+ * has since been hidden. A cursor that names no entry of this list restarts it.
+ * `page` refuses a malformed cursor or one of another list. */
+function afterCursor<T extends { readonly id: string }>(all: T[], options: MessagingPageOptions, cursorScope: string): T[] {
+  const position = options.after === undefined ? null : decodeCursor(options.after, cursorScope);
+  return position === null ? all : all.slice(all.findIndex(entry => entry.id === position) + 1);
+}
+/** One page of `items`, which already start after the cursor. */
+function page<T extends { readonly id: string }>(items: T[], options: MessagingPageOptions, cursorScope: string): Page<T> {
   if (options.after !== undefined && decodeCursor(options.after, cursorScope) === null) invalid();
   if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > MAX_LIMIT)) invalid();
-  return structuredClone(paginate(items, options.limit ?? 50, options.after, cursorScope));
+  return structuredClone(paginate(items, options.limit ?? 50, undefined, cursorScope));
 }
 
 /** Private local reference service over one append-only journal. Trusted
@@ -458,6 +471,8 @@ export class MessagingService {
   constructor(private readonly repository: CommunityRepository<MessagingRecord>, private readonly clock: () => number,
     options: MessagingOptions) {
     for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"] as const) positive(options[k]);
+    // A deadline that can overflow is a fault of this setting, never of a sender.
+    if (options.retentionSeconds > MAX_RETENTION_SECONDS) invalid();
     if (options.requestMax >= options.accountMax || typeof options.relationship !== "function" ||
         typeof options.eligibility !== "function" || (options.moderationSnapshot !== undefined && options.moderation === undefined)) invalid();
     validateAllowedHosts(options.allowedHosts ?? []);
@@ -480,7 +495,7 @@ export class MessagingService {
     // A bad clock reading is a host fault, not caller input. It must never
     // surface as MessagingInputError (HTTP 400, stored against the idempotency key).
     const at = this.clock();
-    if (!Number.isSafeInteger(at) || at < 0) throw new Error("Messaging clock unavailable");
+    if (!Number.isSafeInteger(at) || at < 0 || at > LAST_SECOND) throw new Error("Messaging clock unavailable");
     return at;
   }
   private requireCertain(): void {
@@ -833,7 +848,7 @@ export class MessagingService {
     this.scopeAccess(s, identity, scope, at);
     if (s.messages.has(messageId)) conflict();
     const content = sanitized(text, this.hosts), expiresAt = at + this.options.retentionSeconds;
-    time(expiresAt); this.budget(s, principal, at, scope);
+    this.budget(s, principal, at, scope);
     const message: Message = { id: messageId, scope: structuredClone(scope), authorId: principal,
       createdAt: at, updatedAt: at, expiresAt, revision: 1, state: "active", content };
     const abuse = this.abuse(s, identity, at, message);
@@ -906,22 +921,25 @@ export class MessagingService {
   messages(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<Message> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const hidden = this.listModeration(), items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden));
+    const hidden = this.listModeration(), cursorScope = messagingPageScope(principal, scope, "messages");
+    const all = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope));
+    const items = afterCursor(all, options, cursorScope).filter(m => this.messageVisible(s, identity, m, hidden));
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
-    return page(items, options, principal, scope, "messages");
+    return page(items, options, cursorScope);
   }
   events(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<MessageEvent> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const hidden = this.listModeration(), items = s.events.slice().reverse().filter(event => {
+    const hidden = this.listModeration(), cursorScope = messagingPageScope(principal, scope, "events");
+    const all = s.events.slice().reverse().filter(event => {
       const m = s.messages.get(event.messageId)!;
       // Retain only the current content-free tombstone for nonactive messages.
       // Historical event positions are not available after withdrawal/expiry.
-      return sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden) &&
-        (m.state === "active" || event.revision === m.revision);
+      return sameScope(m.scope, scope) && (m.state === "active" || event.revision === m.revision);
     });
+    const items = afterCursor(all, options, cursorScope).filter(event => this.messageVisible(s, identity, s.messages.get(event.messageId)!, hidden));
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
-    return page(items, options, principal, scope, "events");
+    return page(items, options, cursorScope);
   }
 
   /** Private synthetic staff hand-off; aggregate and review views carry only
