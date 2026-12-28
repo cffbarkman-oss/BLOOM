@@ -20,13 +20,20 @@ function syntheticSink(sink: Sink): asserts sink is typeof lane {
 // Replay from the explicit, fixture-funded genesis. An absent account is unknown.
 export function checkHistory(genesis: readonly Balance[], history: readonly Frame[], scope: Scope, complete = true) {
   syntheticSink(scope);
-  const values = new Map(genesis.map(b => [key(b.account, b.asset), b.closing]));
+  const values = new Map(genesis.map(({ account, asset, closing }) => {
+    assert.ok(typeof closing === "bigint" && closing >= 0n, "invalid genesis closing");
+    return [key(account, asset), closing] as const;
+  }));
   assert.equal(values.size, genesis.length);
   if (complete) assert.equal(history.length, boundaries.length, "unknown stage");
   for (const [i, frame] of history.entries()) {
+    // Check labels first for diagnostics. A missing label matches an out-of-range lookup.
     assert.equal(frame.stage, boundaries[i]);
+    assert.ok(i < boundaries.length, "unknown stage");
     assert.deepEqual([frame.project, frame.path, frame.column], [scope.project, scope.path, scope.column], "foreign history");
     assert.deepEqual([frame.synthetic, frame.profile, frame.lane], [true, "test", "synthetic"]);
+    if (!Array.isArray(frame.movements)) throw new TypeError("frame.movements must be an array");
+    if (!Array.isArray(frame.balances)) throw new TypeError("frame.balances must be an array");
     const closing = new Map(values);
     for (const m of frame.movements) {
       assert.ok(typeof m.amount === "bigint" && m.amount >= 0n);
