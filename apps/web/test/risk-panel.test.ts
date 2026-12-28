@@ -75,7 +75,7 @@ test("unknown and unavailable render different words and different states", () =
   }
 });
 
-// The panel's wording screen is a copy of neutralText; a detail it admits is shown, any other is withheld.
+// The panel shows a detail its wording screen admits and withholds any other.
 function admitted(text: string): boolean {
   const shown = riskRow(fact({state: "observed", value: {present: true, detail: text}})).reading;
   if (shown === "Present · " + text) return true;
@@ -83,18 +83,46 @@ function admitted(text: string): boolean {
   return false;
 }
 
-test("the copied wording screen agrees with neutralText from @bark/evidence", () => {
+// The panel is stricter than neutralText in one way: it withholds any text that holds a format character (\p{Cf}).
+// neutralText admits those that only draw nothing, because emoji and Persian need them.
+const expected = (text: string): boolean => neutralText(text) && !/\p{Cf}/u.test(text);
+
+test("the panel withholds every format character and otherwise agrees with neutralText from @bark/evidence", () => {
   const samples = [
     "", " ", "\t", "\n", "a delegate exists", "no transfer fee extension", "Safe", "unsafe", "SCAM", "CleanUp",
-    "trusted source", "ｓａｆｅ", "ＳＣＡＭ", "ſafe", "ﬆrusted", "safe", "sa fe", "s​afe",
-    "line\nbreak", "tab\there", "bell\u0007", "del\u007F", "\u0000", "nbsp ", "\u0085next line", "é", "Ⅻ",
+    "trusted source", "ｓａｆｅ", "ＳＣＡＭ", "ſafe", "ﬆrusted", "safe", "sa fe",
+    "line\nbreak", "tab\there", "bell\u0007", "del\u007F", "\u0000", "nbsp ", "é", "Ⅻ",
   ];
   for (const text of samples) assert.equal(admitted(text), neutralText(text), JSON.stringify(text));
+  // Both screens refuse a split listed word, a blank text and a character that breaks or reorders the line.
+  for (const text of ["s\u200bafe", "s\ufe0fafe", "s\u2800afe", "\u3164", "\u200b", "\u0085next line", "a\u2028b", "a\u202eb"]) {
+    assert.equal(neutralText(text), false, JSON.stringify(text));
+    assert.equal(admitted(text), false, JSON.stringify(text));
+  }
+  // Both admit these. A variation selector is not a format character.
+  for (const text of ["\u2764\ufe0f", "caf\u00e9"]) {
+    assert.equal(neutralText(text), true, JSON.stringify(text));
+    assert.equal(admitted(text), true, JSON.stringify(text));
+  }
+  // Only the panel withholds these: each holds a format character that draws nothing.
+  for (const text of ["Mead\u200bow", "\u{1f9d1}\u200d\u{1f4bb}", "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"]) {
+    assert.equal(neutralText(text), true, JSON.stringify(text));
+    assert.equal(admitted(text), false, JSON.stringify(text));
+  }
+  // Every character either screen treats specially, inside wording, inside a listed word and alone.
+  const special = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u;
+  for (let code = 0; code <= 0x10ffff; code++) {
+    const c = String.fromCodePoint(code);
+    if (!special.test(c)) continue;
+    for (const text of ["one" + c + "two", "s" + c + "afe", c]) assert.equal(admitted(text), expected(text), code.toString(16));
+  }
   for (const seed of [20261215, 42, 314159]) {
     fc.assert(fc.property(fc.oneof(fc.string({unit: "binary", maxLength: 24}),
       fc.constantFrom("safe", "clean", "trusted", "scam", "ｓａｆｅ", "ſafe").chain(word =>
-        fc.tuple(fc.string({maxLength: 6}), fc.string({maxLength: 6})).map(([a, b]) => a + word + b))),
-    text => admitted(text) === neutralText(text)), {seed, numRuns: 400});
+        fc.tuple(fc.string({maxLength: 6}), fc.string({maxLength: 6})).map(([a, b]) => a + word + b)),
+      fc.array(fc.constantFrom("s", "a", "f", "e", "safe", "\u200b", "\u200d", "\ufe0f", "\u2800", "\u3164", "\u202e", "\u2028", " "),
+        {maxLength: 10}).map(parts => parts.join(""))),
+    text => admitted(text) === expected(text)), {seed, numRuns: 400});
   }
 });
 

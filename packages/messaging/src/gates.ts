@@ -33,98 +33,140 @@ export interface GateConfig {
 
 const yes: Eligibility = Object.freeze({ eligible: true, reason: "eligible" });
 function no(reason: Extract<Eligibility, { eligible: false }>["reason"]): Eligibility {
-  return { eligible: false, reason };
+  return Object.freeze({ eligible: false, reason });
+}
+type FieldOf<T> = T extends object ? Extract<keyof T, string> : never;
+type ValueOf<T, K> = T extends object ? K extends keyof T ? T[K] : undefined : undefined;
+/** An own data field, or undefined. Every field that decides access is read
+ * this way: a value from a prototype (or a polluted `Object.prototype`) is not
+ * a grant or an observation, and an accessor could answer each read differently. */
+function own<T, K extends FieldOf<T>>(value: T, key: K): ValueOf<T, K> | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const field = Object.getOwnPropertyDescriptor(value, key);
+  return field !== undefined && Object.hasOwn(field, "value") ? field.value : undefined;
 }
 const validReference = (s: unknown): s is string => typeof s === "string" && !!s.trim();
 // Scope identifiers are matched exactly, so padding would be a silent mismatch.
-const validScopeId = (s: unknown): boolean => validReference(s) && s === s.trim();
-function requireObject(value: unknown, name: "config" | "room" | "ports"): void {
+const validScopeId = (s: unknown): s is string => typeof s === "string" && s !== "" && s === s.trim();
+/** A missing, non-finite, future or older observation time is never fresh. */
+function fresh(observedAt: number | null | undefined, now: number, limitSeconds: number): boolean {
+  return freshness(observedAt ?? null, now, limitSeconds).state === "fresh";
+}
+function requireObject(value: unknown, name: "config" | "room" | "ports" | "identity"): void {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new TypeError(`Invalid gate ${name}: expected an object`);
 }
 
 /** Validate explicit local config. No hidden default or public launch policy. */
 export function validateGateConfig(config: GateConfig): void {
   requireObject(config, "config");
-  for (const limit of [config.holderFreshnessSeconds, config.subscriptionFreshnessSeconds]) {
-    if (!Number.isSafeInteger(limit) || limit < 0) throw new Error("Invalid gate freshness limit");
+  for (const limit of [own(config, "holderFreshnessSeconds"), own(config, "subscriptionFreshnessSeconds")]) {
+    if (limit === undefined || !Number.isSafeInteger(limit) || limit < 0) throw new Error("Invalid gate freshness limit");
   }
+}
+
+/** The caller's read grant, bound once before any source is asked. */
+function requireReader(identity: CommunityIdentity): Pick<CommunityIdentity, "principalId" | "chatProjects"> {
+  requireObject(identity, "identity");
+  const credential = own(identity, "credential");
+  const reader = {
+    principalId: own(identity, "principalId"), chatProjects: own(identity, "chatProjects"), roles: [],
+    credential: { id: own(credential, "id"), scopes: own(credential, "scopes") },
+  } as unknown as CommunityIdentity;
+  requireRead(reader);
+  if (!validScopeId(reader.principalId)) throw new TypeError("Invalid gate identity principalId: expected a non-empty trimmed string");
+  return reader;
 }
 
 /** Classify using the room kind already bound to the trusted local service.
  * Ordinary group/project grants are not an approved holder or tier rule. */
 export function requireRoomCompliance(gate: RoomGate): void {
   requireObject(gate, "room");
-  const kind: unknown = gate.kind;
+  const kind: unknown = own(gate, "kind");
   if (kind === "holder-gated" || kind === "tier-gated")
     requireReconCompliance("eligibility-restricted");
   else if (kind !== "group" && kind !== "project") throw new TypeError("Unknown gate room kind");
 }
 
 /** Eligibility is a read-time, content-only decision. No subscription, holder
- * status or room membership can grant moderation or trading authority. */
+ * status or room membership can grant moderation or trading authority. The
+ * caller, the room scope and the freshness limits are bound before a source is
+ * asked, so nothing that runs during the lookup can move the decision to
+ * another room, principal or limit. */
 export function evaluateGate(gate: RoomGate, identity: CommunityIdentity, now: number,
   config: GateConfig, ports: GatePorts): Eligibility {
   validateGateConfig(config);
+  const { holderFreshnessSeconds, subscriptionFreshnessSeconds } = config;
   requireObject(ports, "ports");
-  requireRead(identity);
+  const { principalId, chatProjects } = requireReader(identity);
   requireRoomCompliance(gate);
   if (!Number.isSafeInteger(now) || now < 0) throw new Error("Invalid gate clock");
   if (gate.kind === "group") return yes;
   // Checked outside the try below, so a malformed room is an error, not "unavailable".
-  if (!validScopeId(gate.projectId)) throw new TypeError("Invalid gate projectId: expected a non-empty trimmed string");
-  if (gate.kind === "holder-gated" && !validScopeId(gate.assetId)) throw new TypeError("Invalid gate assetId: expected a non-empty trimmed string");
+  const projectId = own(gate, "projectId"), assetId = gate.kind === "holder-gated" ? own(gate, "assetId") : undefined;
+  if (!validScopeId(projectId)) throw new TypeError("Invalid gate projectId: expected a non-empty trimmed string");
+  if (gate.kind === "holder-gated" && !validScopeId(assetId)) throw new TypeError("Invalid gate assetId: expected a non-empty trimmed string");
   if (gate.kind === "project") {
-    return identity.chatProjects.includes(gate.projectId) ? yes : no("project-grant-required");
+    // A string has `includes` too, and would admit every project id inside it.
+    if (!Array.isArray(chatProjects)) throw new TypeError("Invalid gate identity chatProjects: expected an array");
+    return chatProjects.includes(projectId) ? yes : no("project-grant-required");
   }
   try {
     if (gate.kind === "tier-gated") {
-      const status = ports.subscription?.(identity.principalId);
+      const status = ports.subscription?.(principalId);
       requireRoomCompliance(gate);
-      if (!status || status.kind !== "subscription-status" || status.principalId !== identity.principalId) return no("eligibility-unknown");
-      const observation = status.observation;
-      if (observation.state !== "observed") return no(observation.state === "unavailable" ? "unavailable" : "eligibility-unknown");
-      if (!validReference(observation.evidenceReference)) return no("eligibility-unknown");
-      const age = freshness(observation.observedAt, now, config.subscriptionFreshnessSeconds).state;
-      if (age !== "fresh") return no("eligibility-unknown");
-      return observation.status === "subscribed" ? yes :
-        no(observation.status === "not-subscribed" ? "not-subscribed" : "eligibility-unknown");
+      if (own(status, "kind") !== "subscription-status" || own(status, "principalId") !== principalId) return no("eligibility-unknown");
+      const observation = own(status, "observation"), state = own(observation, "state");
+      if (state !== "observed") return no(state === "unavailable" ? "unavailable" : "eligibility-unknown");
+      if (!validReference(own(observation, "evidenceReference")) ||
+          !fresh(own(observation, "observedAt"), now, subscriptionFreshnessSeconds)) return no("eligibility-unknown");
+      const observed = own(observation, "status");
+      return observed === "subscribed" ? yes : no(observed === "not-subscribed" ? "not-subscribed" : "eligibility-unknown");
     }
-    if (gate.kind !== "holder-gated") return no("eligibility-unknown");
-    const binding = ports.holders?.(gate.projectId, gate.assetId, identity.principalId);
+    if (gate.kind !== "holder-gated" || assetId === undefined) return no("eligibility-unknown");
+    const binding = ports.holders?.(projectId, assetId, principalId);
     requireRoomCompliance(gate);
-    if (!binding || binding.projectId !== gate.projectId || binding.assetId !== gate.assetId ||
-        binding.principalId !== identity.principalId || !Array.isArray(binding.ownerIds) ||
-        binding.ownerIds.length === 0 || !Array.from(binding.ownerIds).every(validReference)) return no("eligibility-unknown");
-    const e = binding.snapshot;
-    if (e.kind !== "fact" || e.method !== "projection.holderDistribution") return no("eligibility-unknown");
-    if (e.state !== "observed") return no(e.state === "unavailable" ? "unavailable" : "eligibility-unknown");
-    if (!validReference(e.source) || !validReference(e.value.snapshotReference)) return no("eligibility-unknown");
-    const age = freshness(e.observedAt, now, config.holderFreshnessSeconds).state;
-    if (age !== "fresh") return no("eligibility-unknown");
-    const rows = e.value.accounts;
-    if (e.value.population !== "token-accounts" || !Array.isArray(rows) ||
-        e.coverage.examined !== rows.length || typeof e.value.truncated !== "boolean" ||
-        (e.coverage.total !== null && (!Number.isSafeInteger(e.coverage.total) || e.coverage.total < rows.length))) return no("eligibility-unknown");
+    const ownerIds = own(binding, "ownerIds");
+    // Array.from makes a hole in a sparse list an explicit, refused undefined.
+    const owners: readonly unknown[] = Array.isArray(ownerIds) ? Array.from(ownerIds) : [];
+    if (own(binding, "projectId") !== projectId || own(binding, "assetId") !== assetId || own(binding, "principalId") !== principalId ||
+        owners.length === 0 || !owners.every(validScopeId)) return no("eligibility-unknown");
+    const e = own(binding, "snapshot"), state = own(e, "state");
+    if (own(e, "kind") !== "fact" || own(e, "method") !== "projection.holderDistribution") return no("eligibility-unknown");
+    if (state !== "observed") return no(state === "unavailable" ? "unavailable" : "eligibility-unknown");
+    const value = own(e, "value"), coverage = own(e, "coverage");
+    if (!validReference(own(e, "source")) || !validReference(own(value, "snapshotReference")) ||
+        !fresh(own(e, "observedAt"), now, holderFreshnessSeconds)) return no("eligibility-unknown");
+    const rows = own(value, "accounts"), truncated = own(value, "truncated"), total = own(coverage, "total");
+    if (own(value, "population") !== "token-accounts" || !Array.isArray(rows) ||
+        own(coverage, "examined") !== rows.length || typeof truncated !== "boolean" || total === undefined ||
+        (total !== null && (!Number.isSafeInteger(total) || total < rows.length))) return no("eligibility-unknown");
     const addresses = new Set<string>();
-    let observedAmount = 0n;
-    for (const row of rows) {
-      if (!validReference(row.address) || addresses.has(row.address) ||
-          (row.owner !== null && !validReference(row.owner)) || typeof row.amount !== "bigint" || row.amount < 0n) return no("eligibility-unknown");
-      addresses.add(row.address);
-      observedAmount += row.amount;
+    let observedAmount = 0n, holds = false, unattributed = false;
+    for (const row of rows as readonly HolderDistribution["accounts"][number][]) {
+      // A snapshot can hold many thousands of rows. One read of each own field
+      // gives the same guarantee as own() without a descriptor per field.
+      if (typeof row !== "object" || row === null || !Object.hasOwn(row, "address") || !Object.hasOwn(row, "owner") ||
+          !Object.hasOwn(row, "amount")) return no("eligibility-unknown");
+      const { address, owner, amount } = row;
+      if (!validScopeId(address) || addresses.has(address) || (owner !== null && !validScopeId(owner)) ||
+          typeof amount !== "bigint" || amount < 0n) return no("eligibility-unknown");
+      addresses.add(address);
+      observedAmount += amount;
+      if (owner === null) unattributed = true;
+      else if (!holds && amount > 0n && owners.includes(owner)) holds = true;
     }
     // A structural consistency check only: do not use a contradictory snapshot
     // as a content-access observation. No holder distribution or claim is calculated.
-    if (typeof e.value.observedSupply !== "bigint" || e.value.observedSupply !== observedAmount) return no("eligibility-unknown");
-    const supply = e.value.totalSupply;
-    if (!supply || !["observed", "unknown", "unavailable"].includes(supply.state) ||
-        (supply.state === "observed" && (typeof supply.value !== "bigint" || supply.value < observedAmount))) return no("eligibility-unknown");
+    const observedSupply = own(value, "observedSupply");
+    if (typeof observedSupply !== "bigint" || observedSupply !== observedAmount) return no("eligibility-unknown");
+    const supply = own(value, "totalSupply"), supplyState = own(supply, "state"), supplied = own(supply, "value");
+    if ((supplyState !== "observed" && supplyState !== "unknown" && supplyState !== "unavailable") ||
+        (supplyState === "observed" && (typeof supplied !== "bigint" || supplied < observedAmount))) return no("eligibility-unknown");
     // An observed positive account for a bound owner is sufficient even if
     // other accounts were truncated. Absence is only established by complete
     // attributed coverage, not lower bounds or missing owner metadata.
-    if (rows.some(row => row.owner !== null && binding.ownerIds.includes(row.owner) && row.amount > 0n)) return yes;
-    if (e.value.truncated || e.coverage.total !== rows.length || rows.some(row => row.owner === null)) return no("eligibility-unknown");
-    return no("not-holder");
+    if (holds) return yes;
+    return no(truncated || total !== rows.length || unattributed ? "eligibility-unknown" : "not-holder");
   } catch (cause) {
     if (cause instanceof CompliancePendingError) throw cause;
     // Source failures cannot be converted into a known zero balance.

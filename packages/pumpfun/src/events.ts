@@ -162,6 +162,17 @@ export type TradeEvent = TradeEventV1 | TradeEventV2;
 
 export class EventDecodeError extends Error {
   public override readonly name = "EventDecodeError";
+
+  /**
+   * True when the refused record also has bytes past the layout this decoder knows.
+   *
+   * No event is returned to carry that flag, so the refusal carries it. The venue program has
+   * probably changed (owner pick A8), and the caller must count the drift. The `cause` is then the
+   * drifted layout with its tail evidence. A cut or partial record is never drift.
+   */
+  public get extendedUnknown(): boolean {
+    return (this.cause as Partial<EventLayout<string>> | null | undefined)?.layout === "extended-unknown";
+  }
 }
 
 /** Preserve the public decoder error contract for bounds-checked reads. */
@@ -176,14 +187,35 @@ function withEventDecodeError<T>(decode: () => T): T {
   }
 }
 
-function readCommon(reader: ByteReader): TradeEventBase {
+/**
+ * Narrows a decoded u64 or i64 to its public `number` field, or refuses the whole record.
+ *
+ * Beyond the safe integer range one double stands for several integers, so a plain Number() would
+ * report a rate or time that the bytes do not hold. Such a value is never rounded or clamped.
+ *
+ * Call this only after the whole record is read. A changed program can shift any bytes into these
+ * slots, so the refusal has to say whether the layout drifted.
+ */
+function exactNumber(value: bigint, field: string, layout: EventLayout<string>): number {
+  const narrowed = Number(value);
+  if (!Number.isSafeInteger(narrowed)) {
+    throw new EventDecodeError(
+      field + " is not a safe integer: " + value,
+      layout.layout === "extended-unknown" ? { cause: layout } : undefined,
+    );
+  }
+  return narrowed;
+}
+
+/** The shared prefix as read, with its timestamp not yet narrowed. */
+function readCommon(reader: ByteReader): Omit<TradeEventBase, "timestamp"> & { timestamp: bigint } {
   return {
     mint: new PublicKey(reader.bytes(32)),
     solAmount: reader.u64(),
     tokenAmount: reader.u64(),
     isBuy: reader.bool(),
     user: new PublicKey(reader.bytes(32)),
-    timestamp: Number(reader.i64()),
+    timestamp: reader.i64(),
     virtualSolReserves: reader.u64(),
     virtualTokenReserves: reader.u64(),
     realSolReserves: reader.u64(),
@@ -250,7 +282,10 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
     reader.skip(8); // fee_basis_points
     const feeAmount = reader.u64();
     reader.skip(32 + 8); // creator and creator_fee_basis_points
-    return { ...base, layout: "v1", feeAmount, creatorFee: reader.u64() };
+    const creatorFee = reader.u64();
+    const layout = { layout: "v1" } as const;
+    const timestamp = exactNumber(base.timestamp, "TradeEvent timestamp", layout);
+    return { ...base, timestamp, ...layout, feeAmount, creatorFee };
   }
 
   if (bodyLength < TRADE_EVENT_V2_MIN_BODY_LENGTH) {
@@ -259,21 +294,21 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
     );
   }
 
-  const feeBasisPoints = Number(reader.u64());
+  const feeBasisPoints = reader.u64();
   const fee = reader.u64();
   const creator = new PublicKey(reader.bytes(32));
-  const creatorFeeBasisPoints = Number(reader.u64());
+  const creatorFeeBasisPoints = reader.u64();
   const creatorFee = reader.u64();
   const trackVolume = reader.bool();
   const totalUnclaimedTokens = reader.u64();
   const totalClaimedTokens = reader.u64();
   const currentSolVolume = reader.u64();
-  const lastUpdateTimestamp = Number(reader.i64());
+  const lastUpdateTimestamp = reader.i64();
   const ixName = readString(reader);
   const mayhemMode = reader.bool();
-  const cashbackFeeBasisPoints = Number(reader.u64());
+  const cashbackFeeBasisPoints = reader.u64();
   const cashback = reader.u64();
-  const buybackFeeBasisPoints = Number(reader.u64());
+  const buybackFeeBasisPoints = reader.u64();
   const buybackFee = reader.u64();
 
   const shareholderCount = reader.u32();
@@ -309,7 +344,7 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
     quoteAmount: reader.u64(),
     virtualQuoteReserves: reader.u64(),
     realQuoteReserves: reader.u64(),
-    holderRewardsBps: Number(reader.u64()),
+    holderRewardsBps: reader.u64(),
     holderRewards: reader.u64(),
     creatorFeeUnclaimed: reader.u64(),
     quoteTransferFee: readOptionalU64(reader, "quote_transfer_fee"),
@@ -320,7 +355,19 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
 
   // ByteReader.rest copies the remaining bytes, including for Buffer inputs.
   const trailing = reader.rest();
-  return { ...event, ...eventLayout("v2", trailing), trailing };
+  const layout = eventLayout("v2", trailing);
+  return {
+    ...event,
+    timestamp: exactNumber(event.timestamp, "TradeEvent timestamp", layout),
+    feeBasisPoints: exactNumber(event.feeBasisPoints, "TradeEvent fee_basis_points", layout),
+    creatorFeeBasisPoints: exactNumber(event.creatorFeeBasisPoints, "TradeEvent creator_fee_basis_points", layout),
+    lastUpdateTimestamp: exactNumber(event.lastUpdateTimestamp, "TradeEvent last_update_timestamp", layout),
+    cashbackFeeBasisPoints: exactNumber(event.cashbackFeeBasisPoints, "TradeEvent cashback_fee_basis_points", layout),
+    buybackFeeBasisPoints: exactNumber(event.buybackFeeBasisPoints, "TradeEvent buyback_fee_basis_points", layout),
+    holderRewardsBps: exactNumber(event.holderRewardsBps, "TradeEvent holder_rewards_bps", layout),
+    ...layout,
+    trailing,
+  };
 }
 
 /** Emitted once when a curve is created. */
@@ -376,7 +423,7 @@ function readCreateEvent(data: Uint8Array): CreateEvent {
   const bondingCurve = new PublicKey(reader.bytes(32));
   const user = new PublicKey(reader.bytes(32));
   const creator = new PublicKey(reader.bytes(32));
-  const timestamp = Number(reader.i64());
+  const timestamp = reader.i64();
   const virtualTokenReserves = reader.u64();
   const virtualSolReserves = reader.u64();
   const realTokenReserves = reader.u64();
@@ -390,6 +437,7 @@ function readCreateEvent(data: Uint8Array): CreateEvent {
   const isHolderReward = reader.bool();
   const depth = reader.u8();
   const trailing = reader.rest();
+  const layout = eventLayout("known", trailing);
 
   return {
     name,
@@ -399,7 +447,7 @@ function readCreateEvent(data: Uint8Array): CreateEvent {
     bondingCurve,
     user,
     creator,
-    timestamp,
+    timestamp: exactNumber(timestamp, "CreateEvent timestamp", layout),
     virtualTokenReserves,
     virtualSolReserves,
     realTokenReserves,
@@ -412,7 +460,7 @@ function readCreateEvent(data: Uint8Array): CreateEvent {
     creatorFeeBps,
     isHolderReward,
     depth,
-    ...eventLayout("known", trailing),
+    ...layout,
     trailing,
   };
 }
@@ -430,16 +478,17 @@ function readCompleteEvent(data: Uint8Array): CompleteEvent {
   const user = new PublicKey(reader.bytes(32));
   const mint = new PublicKey(reader.bytes(32));
   const bondingCurve = new PublicKey(reader.bytes(32));
-  const timestamp = Number(reader.i64());
+  const timestamp = reader.i64();
   const quoteMintBytes = reader.bytes(32);
   const trailing = reader.rest();
+  const layout = eventLayout("known", trailing);
   return {
     user,
     mint,
     bondingCurve,
-    timestamp,
+    timestamp: exactNumber(timestamp, "CompleteEvent timestamp", layout),
     quoteMint: isZero(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
-    ...eventLayout("known", trailing),
+    ...layout,
     trailing,
   };
 }
@@ -529,7 +578,7 @@ function readPostCompleteBuyEvent(data: Uint8Array): PostCompleteBuyEvent {
   const mint = new PublicKey(reader.bytes(32));
   const bondingCurve = new PublicKey(reader.bytes(32));
   const quoteMintBytes = reader.bytes(32);
-  const timestamp = Number(reader.i64());
+  const timestamp = reader.i64();
   const baseOut = reader.u64();
   const quoteIn = reader.u64();
   const feeBasisPoints = reader.u64();
@@ -544,12 +593,13 @@ function readPostCompleteBuyEvent(data: Uint8Array): PostCompleteBuyEvent {
   // Kept raw like TradeEvent's block0FeeRaw; the F3 marker in readTradeEvent covers its meaning.
   const block0FeeRaw = readOptionalRaw8(reader, "block0_fee", "PostCompleteBuyEvent");
   const trailing = reader.rest();
+  const layout = eventLayout("known", trailing);
   return {
     user,
     mint,
     bondingCurve,
     quoteMint: isZero(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
-    timestamp,
+    timestamp: exactNumber(timestamp, "PostCompleteBuyEvent timestamp", layout),
     baseOut,
     quoteIn,
     feeBasisPoints,
@@ -562,7 +612,7 @@ function readPostCompleteBuyEvent(data: Uint8Array): PostCompleteBuyEvent {
     poolBaseReservesAfter,
     poolQuoteReservesAfter,
     block0FeeRaw,
-    ...eventLayout("known", trailing),
+    ...layout,
     trailing,
   };
 }

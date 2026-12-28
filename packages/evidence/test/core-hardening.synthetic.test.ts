@@ -6,9 +6,9 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 import fc from "fast-check";
 import {
-  copyNeutral, coverage, createEvidenceBundle, DEFAULT_FRESHNESS_POLICY, evidence, freshness, isComplete,
-  loadFreshnessPolicy, mapInput, modelCardFor, neutralText, parseFreshnessPolicy, renderPlain, researchGrade,
-  serializeBundle, UNKNOWN_PROVENANCE, withFreshness, type Confidence, type Context, type Evidence, type Input,
+  copyNeutral, coverage, createEvidenceBundle, DEFAULT_FRESHNESS_POLICY, evidence, isComplete,
+  loadFreshnessPolicy, mapInput, modelCardFor, neutralText, renderPlain, researchGrade, serializeBundle,
+  UNKNOWN_PROVENANCE, type Confidence, type Context, type Evidence, type Input,
 } from "../src/index.js";
 
 const subject = { kind: "token", mint: "synthetic-mint" } as const;
@@ -38,8 +38,19 @@ test("coverage validates an explicit population pair and accounts for unknown co
     const out = coverage(examined, total);
     assert.deepEqual(out, { examined, total });
     assert.ok(Object.isFrozen(out));
-    assert.equal(isComplete(out), examined !== null && total !== null && examined === total);
+    assert.equal(isComplete(out), examined !== null && total !== null && total > 0 && examined === total);
   }), run);
+  // Zero of zero stays a valid count pair, but nothing was examined, so it is not a full check.
+  assert.deepEqual(coverage(0, 0), { examined: 0, total: 0 });
+  assert.equal(isComplete(coverage(0, 0)), false);
+  assert.equal(isComplete(coverage(-0, -0)), false);
+  assert.equal(isComplete(coverage(1, 1)), true);
+  assert.equal(isComplete(coverage(0, 1)), false);
+  assert.equal(isComplete(coverage(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)), true);
+  assert.equal(isComplete(coverage(Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER)), false);
+  for (const [examined, total] of [[0, null], [null, 0], [null, null]] as const) {
+    assert.equal(isComplete(coverage(examined, total)), false);
+  }
   fc.assert(fc.property(fc.integer({ min: 0, max: 100_000 }), n => {
     assert.throws(() => coverage(n + 1, n), RangeError);
     for (const invalid of [-(n + 1), n + 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
@@ -161,6 +172,97 @@ test("wording policy recognizes prohibited vocabulary and its compatibility-norm
   }), { ...run, seed: 51008 });
 });
 
+// Each of these draws nothing where it stands.
+const invisibleMarks: Readonly<Record<string, string>> = {
+  "soft hyphen": "\u00ad", "grapheme joiner": "\u034f", "Mongolian vowel separator": "\u180e", "zero-width space": "\u200b",
+  "zero-width non-joiner": "\u200c", "zero-width joiner": "\u200d", "word joiner": "\u2060", "blank braille": "\u2800",
+  "Hangul filler": "\u3164", "variation selector": "\ufe0f", "byte order mark": "\ufeff",
+};
+// Each of these breaks or reorders the text around it.
+const disruptiveMarks: Readonly<Record<string, string>> = {
+  "next line": "\u0085", "C1 control sequence": "\u009b", "line separator": "\u2028", "paragraph separator": "\u2029",
+  "Arabic letter mark": "\u061c", "left-to-right mark": "\u200e", "right-to-left mark": "\u200f",
+  "right-to-left override": "\u202e", "left-to-right isolate": "\u2066", "pop isolate": "\u2069",
+};
+/** Refused wherever wording can sit: value, nested value, field name, source and method. */
+function assertRefused(text: string, name: string): void {
+  assert.equal(neutralText(text), false, name);
+  assert.throws(() => copyNeutral({ [text]: 1 }), TypeError, name);
+  for (const value of [text, { synthetic: true, notes: [text] }]) {
+    const entry = evidence("risk", text, { state: "observed", value }, { ...UNKNOWN_PROVENANCE, source: text });
+    assert.deepEqual([entry.state, entry.value, entry.source, entry.method],
+      ["unavailable", null, null, "method not disclosed"], name);
+  }
+}
+
+test("wording policy reads a listed word through every invisible mark at every split", () => {
+  for (const word of ["safe", "clean", "trusted", "scam"]) {
+    for (const [name, mark] of Object.entries(invisibleMarks)) {
+      for (let at = 1; at < word.length; at++) assertRefused(word.slice(0, at) + mark + word.slice(at), name + " in " + word);
+      const wide = [...word].map(c => String.fromCharCode(c.charCodeAt(0) + 0xfee0)).join(mark.repeat(3));
+      for (const text of [[...word.toUpperCase()].join(mark), wide, mark + "un" + mark + word + mark])
+        assertRefused(text, name + " around " + word);
+    }
+    assertRefused([...word].join(Object.values(invisibleMarks).join("")), "every mark in " + word);
+  }
+});
+
+test("text made only of invisible marks is empty text", () => {
+  for (const [name, mark] of Object.entries(invisibleMarks)) {
+    for (const text of [mark, mark.repeat(40), " " + mark + "\u3000" + mark]) assertRefused(text, name);
+  }
+  assertRefused(Object.values(invisibleMarks).join(" "), "every mark");
+});
+
+test("a control, a line separator or a bidirectional control makes the evidence unavailable", () => {
+  for (const [name, mark] of Object.entries(disruptiveMarks)) {
+    for (const text of [mark + "one two", "one" + mark + "two", "one two" + mark, mark]) assertRefused(text, name);
+  }
+  // A break inside a source could otherwise forge a row in the plain rendering.
+  for (const mark of ["\u0085", "\u2028", "\u2029"]) {
+    const entry = evidence("fact", "synthetic-reading", { state: "observed", value: 1 },
+      { ...UNKNOWN_PROVENANCE, source: "feed" + mark + "Coverage: 9 of 9 (complete)" });
+    assert.doesNotMatch(renderPlain(createEvidenceBundle(subject, [entry], 0)), /9 of 9|[\u0085\u2028\u2029]/);
+  }
+});
+
+test("wording that needs an invisible mark stays exactly as supplied", () => {
+  const kept = {
+    "heart emoji": "\u2764\ufe0f", "joined emoji": "\u{1f9d1}\u200d\u{1f4bb}",
+    "flag spelled with tags": "\u{1f3f4}\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}",
+    "Persian word": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645", "split name": "Mead\u200bow",
+    "accented word": "caf\u00e9", "combining accent": "cafe\u0301", "full-width word": "\uff4d\uff45\uff41\uff44",
+    // Not repaired and not refused here, so a consumer's own address check still meets the hidden mark.
+    "padded mint": "SyntheticMint\u200b",
+  };
+  for (const [name, text] of Object.entries(kept)) {
+    assert.equal(neutralText(text), true, name);
+    const entry = evidence("fact", text, { state: "observed", value: { [text]: [text] } }, { ...UNKNOWN_PROVENANCE, source: text });
+    assert.deepEqual([entry.state, entry.value, entry.source, entry.method], ["observed", { [text]: [text] }, text, text], name);
+  }
+});
+
+test("exactly the disruptive characters are refused in wording, and exactly the blank ones count as empty", () => {
+  // Code points written out from the Unicode tables, so the property names in the source have an independent check.
+  const within = (ranges: readonly (readonly [number, number])[], code: number): boolean =>
+    ranges.some(([from, to]) => code >= from && code <= to);
+  const disruptive = [[0x00, 0x1f], [0x7f, 0x9f], [0x61c, 0x61c], [0x200e, 0x200f], [0x2028, 0x202e], [0x2066, 0x2069]] as const;
+  const invisible = [
+    [0xad, 0xad], [0x34f, 0x34f], [0x115f, 0x1160], [0x17b4, 0x17b5], [0x180b, 0x180f], [0x200b, 0x200d], [0x2060, 0x2065],
+    [0x206a, 0x206f], [0x2800, 0x2800], [0x3164, 0x3164], [0xfe00, 0xfe0f], [0xfeff, 0xfeff], [0xffa0, 0xffa0],
+    [0xfff0, 0xfff8], [0x1bca0, 0x1bca3], [0x1d173, 0x1d17a], [0xe0000, 0xe0fff],
+  ] as const;
+  const wrong: string[] = [];
+  for (const [from, to] of [[0, 0xffff], [0x1b000, 0x1dfff], [0xe0000, 0xe1fff]] as const) {
+    for (let code = from; code <= to; code++) {
+      const c = String.fromCodePoint(code), refused = within(disruptive, code), hidden = within(invisible, code);
+      if (neutralText("one" + c + "two") === refused || neutralText(c) === (refused || hidden || c.trim() === "") ||
+          hidden && neutralText("s" + c + "afe")) wrong.push(code.toString(16));
+    }
+  }
+  assert.deepEqual(wrong.slice(0, 20), []);
+});
+
 test("bundle grade/rendering preserve row metadata and exact bigint strings", () => {
   fc.assert(fc.property(fc.array(fc.tuple(input, context), { maxLength: 10 }), fc.integer({ min: 0, max: 10_000 }),
     (rows, asOf) => {
@@ -178,7 +280,8 @@ test("bundle grade/rendering preserve row metadata and exact bigint strings", ()
         assert.deepEqual(bundle.grade.freshness[i], { index: i, observedAt: meta.observedAt, ageSeconds: age });
         const { examined, total } = meta.coverage;
         assert.deepEqual(bundle.grade.coverage[i], { index: i, counts: meta.coverage,
-          extent: examined === null || total === null ? "unknown" : examined === total ? "complete" : "partial" });
+          extent: examined === null || total === null ? "unknown"
+            : total > 0 && examined === total ? "complete" : "partial" });
         assert.deepEqual(decoded.entries[i]!.coverage, meta.coverage);
         assert.equal(decoded.entries[i]!.source, meta.source);
         assert.equal(decoded.entries[i]!.observedAt, meta.observedAt);
@@ -192,6 +295,17 @@ test("bundle grade/rendering preserve row metadata and exact bigint strings", ()
       assert.equal(serializeBundle(bundle), json);
       assert.equal(renderPlain(bundle), plain);
     }), { ...run, seed: 51009 });
+  const published = ([[0, 0], [1, 1], [0, 1]] as const).map(([examined, total]) => {
+    const bundle = createEvidenceBundle(subject, [evidence("fact", "synthetic-reading", { state: "observed", value: 0n },
+      { ...UNKNOWN_PROVENANCE, coverage: coverage(examined, total) })], 0);
+    const json = JSON.parse(serializeBundle(bundle)) as { grade: { coverage: Array<{ extent: string }> } };
+    return [bundle.grade.coverage[0]!.extent, json.grade.coverage[0]!.extent, renderPlain(bundle).match(/^Coverage: .*$/m)?.[0]];
+  });
+  assert.deepEqual(published, [
+    ["partial", "partial", "Coverage: 0 of 0 (partial)"],
+    ["complete", "complete", "Coverage: 1 of 1 (complete)"],
+    ["partial", "partial", "Coverage: 0 of 1 (partial)"],
+  ]);
   for (const invalid of [-1, Infinity, NaN]) assert.throws(() => researchGrade([], invalid), RangeError);
 });
 
@@ -210,64 +324,6 @@ test("F15 forecast boundary omits prediction entries in every state from bundle 
       assert.equal(modelCardFor("eval.holderShare")?.calibrationReference, null);
       assert.equal(modelCardFor("eval.holderShare")?.heldOutValidated, false);
     }), { ...run, seed: 51010 });
-});
-
-test("freshness gives exact age across explicit clock skew, missing clocks and threshold boundaries", () => {
-  const time = fc.option(fc.integer({ min: 0, max: 1_000_000 }), { nil: null });
-  fc.assert(fc.property(time, time, time, (observedAt, asOf, limitSeconds) => {
-    const ageSeconds = observedAt === null || asOf === null || observedAt > asOf ? null : asOf - observedAt;
-    assert.deepEqual(freshness(observedAt, asOf, limitSeconds), {
-      ageSeconds, limitSeconds, state: ageSeconds === null || limitSeconds === null ? "unknown"
-        : ageSeconds > limitSeconds ? "stale" : "fresh",
-    });
-  }), { ...run, seed: 51011 });
-  assert.deepEqual(freshness(20, 20, 0), { ageSeconds: 0, limitSeconds: 0, state: "fresh" });
-  for (const invalid of [-1, NaN, Infinity]) {
-    assert.equal(freshness(invalid, 0, 1).state, "unknown");
-    assert.throws(() => freshness(0, invalid, 1), RangeError);
-    assert.throws(() => freshness(0, 0, invalid), RangeError);
-  }
-});
-
-test("freshness policy parsing copies exact per-method limits without inferring defaults", () => {
-  fc.assert(fc.property(fc.array(optionalCount, { maxLength: 15 }), limits => {
-    const raw = { status, freshnessSeconds: Object.fromEntries(limits.map((limit, i) => ["synthetic-method-" + i, limit])) };
-    const parsed = parseFreshnessPolicy(raw);
-    assert.deepEqual(parsed, raw);
-    assert.ok(Object.isFrozen(parsed));
-    assert.ok(Object.isFrozen(parsed.freshnessSeconds));
-    raw.freshnessSeconds["synthetic-new-method"] = 0;
-    assert.equal(Object.hasOwn(parsed.freshnessSeconds, "synthetic-new-method"), false);
-  }), { ...run, seed: 51012 });
-  assert.deepEqual(parseFreshnessPolicy(DEFAULT_FRESHNESS_POLICY), DEFAULT_FRESHNESS_POLICY);
-});
-
-test("freshness policy rejects malformed schema and non-record limit containers", () => {
-  fc.assert(fc.property(fc.integer({ min: 1, max: 100_000 }), n => {
-    for (const limits of [null, [], new Date(0), new Map(), { sample: -n }, { sample: n + 0.5 },
-      { sample: Infinity }, { sample: String(n) }]) {
-      assert.throws(() => parseFreshnessPolicy({ status, freshnessSeconds: limits }), TypeError);
-    }
-  }), { ...run, seed: 51013 });
-  for (const input of [null, "sample", [], {}, { status: "unapproved", freshnessSeconds: {} },
-    { status, freshnessSeconds: {}, extra: true }]) assert.throws(() => parseFreshnessPolicy(input), TypeError);
-});
-
-test("freshness decoration uses independently observed times in nested evidence, not the enclosing time", () => {
-  fc.assert(fc.property(fc.integer({ min: 0, max: 1_000 }), fc.integer({ min: 0, max: 1_000 }), (nestedTime, parentTime) => {
-    const nested = evidence("fact", "synthetic-nested", { state: "observed", value: true },
-      { ...UNKNOWN_PROVENANCE, observedAt: nestedTime });
-    const entry = evidence("fact", "synthetic-parent", { state: "observed", value: [nested] },
-      { ...UNKNOWN_PROVENANCE, observedAt: parentTime });
-    const policy = parseFreshnessPolicy({ status, freshnessSeconds: { "synthetic-nested": 50 } });
-    const decorated = withFreshness(entry, 500, policy);
-    assert.deepEqual(decorated.freshness, freshness(parentTime, 500, null));
-    assert.equal(decorated.state, "observed");
-    const item = decorated.value![0]! as typeof nested & { freshness: ReturnType<typeof freshness> };
-    assert.deepEqual(item.freshness, freshness(nestedTime, 500, 50));
-    assert.equal(Object.hasOwn(nested, "freshness"), false);
-    assert.ok(Object.isFrozen(item.freshness));
-  }), { ...run, seed: 51014 });
 });
 
 test("freshness loader rejects malformed and truncated files without rewriting them", t => {

@@ -79,9 +79,9 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
   process.stdout.write(renderCurve(curve) + String.fromCharCode(10));
 }
 
-async function commandCurve(args: Args, rpc: SolanaRpc): Promise<void> {
-      const accountAt = process.argv.indexOf("--account");
-    await runCurve(rpc, args.target, args.json, accountAt >= 0 ? (process.argv[accountAt + 1] ?? "") : "");
+async function commandCurve(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
+      const accountAt = argv.indexOf("--account");
+    await runCurve(rpc, args.target, args.json, accountAt >= 0 ? (argv[accountAt + 1] ?? "") : "");
       return;
     }
 

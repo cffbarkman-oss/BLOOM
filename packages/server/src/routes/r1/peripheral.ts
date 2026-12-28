@@ -242,6 +242,8 @@ function historyView(item: SupportCaseHistory): R1SupportEntry {
     case "opened":
       return { ...base, summary: string(item.summary!), financialImpact: impact(item.financialImpact!) };
     case "note":
+      // Keep staff notes and AI drafts private.
+      return base;
     case "response-recorded":
       return { ...base, summary: string(item.text!) };
     case "financial-impact-recorded":
@@ -278,7 +280,8 @@ function supportCase(record: SupportCaseRecord, entries: readonly SupportCaseHis
     paymentInstructions: record.paymentInstructions.map(payment),
     flags: record.flags.map(flag => choose(flag, ["compliance-review-required"])),
     intendedNotifications: record.intendedNotifications.map(() => ({ state: "intended", delivery: "unknown" })),
-    version: integer(record.version), history: entries.slice(0, SNAPSHOT_LIMIT).map(historyView),
+    // The window keeps the newest entries, oldest first, because the view has no continuation.
+    version: integer(record.version), history: entries.slice(-SNAPSHOT_LIMIT).map(historyView),
     historyCoverage: entries.length > SNAPSHOT_LIMIT ? "truncated" : "observed",
     ...(record.status === "resolved" ? { resolution: { summary: string(record.resolution!.summary) } } : {}),
   };

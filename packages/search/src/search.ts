@@ -3,7 +3,7 @@ import type { PrivacyExportRow } from "@bark/compliance";
 import { privacySubjectActive, type PrivacyVisibility } from "@bark/projection";
 import {
   MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, MAX_QUERY_LENGTH, MAX_TEXT_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH,
-  confusableSkeleton, foldText, tokenize, wellFormed,
+  confusableSkeleton, foldText, tokenize, tokenizeBody, wellFormed,
 } from "./tokenizer.js";
 import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchHit,
   type SearchKind, type SearchResponse } from "./types.js";
@@ -57,8 +57,8 @@ function lowerBound(items: readonly string[], target: string): number {
 }
 
 /** Inverted term postings, with a lazy sorted vocabulary for prefix ranges.
- * Replacements and deletions touch only the record's own postings. The
- * vocabulary is re-sorted only when the distinct terms change, not per query.
+ * Replacements and deletions touch only the record's own postings. Bulk loads
+ * belong before the first prefix query, which sorts once; later changes splice.
  */
 class Postings {
   readonly #terms = new Map<string, Set<string>>();
@@ -69,7 +69,7 @@ class Postings {
     if (existing) existing.add(id);
     else {
       this.#terms.set(term, new Set([id]));
-      this.#vocabulary = null;
+      this.#vocabulary?.splice(lowerBound(this.#vocabulary, term), 0, term);
     }
   }
 
@@ -79,7 +79,7 @@ class Postings {
     existing.delete(id);
     if (existing.size === 0) {
       this.#terms.delete(term);
-      this.#vocabulary = null;
+      this.#vocabulary?.splice(lowerBound(this.#vocabulary, term), 1);
     }
   }
 
@@ -124,7 +124,7 @@ function indexing(doc: Readonly<SearchDocument>): IndexedDocument {
     }
   }
   if (doc.text !== doc.address) {
-    for (const token of tokenize(doc.text)) terms.add(token);
+    for (const token of tokenizeBody(doc.text)) terms.add(token);
   }
   return { doc, terms, skeletonTerms, names, skeletonNames };
 }

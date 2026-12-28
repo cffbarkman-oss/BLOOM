@@ -1,134 +1,11 @@
 #!/usr/bin/env node
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { legacyArgs, USAGE } from "./legacy-args.js";
 import { SolanaRpc } from "@bark/solana";
 import { JupiterSwapV2Venue } from "@bark/venues";
 import { renderOrder } from "./providers.js";
 import { fail, type Args } from "./commands/shared.js";
-import { commandResolve } from "./commands/resolve.js";
-import { commandPage } from "./commands/page.js";
-import { commandSentiment } from "./commands/sentiment.js";
-import { commandPnlcard } from "./commands/pnlcard.js";
-import { commandLeaderboard } from "./commands/leaderboard.js";
-import { commandLiqalert } from "./commands/liqalert.js";
-import { commandBelieve } from "./commands/believe.js";
-import { commandAlerts } from "./commands/alerts.js";
-import { commandLabel } from "./commands/label.js";
-import { commandLag } from "./commands/lag.js";
-import { commandBasis } from "./commands/basis.js";
-import { commandCapture } from "./commands/capture.js";
-import { commandCurve } from "./commands/curve.js";
-import { commandPrices } from "./commands/prices.js";
-import { commandLaunchlab } from "./commands/launchlab.js";
-import { commandMoonshot } from "./commands/moonshot.js";
-import { commandOrigin } from "./commands/origin.js";
-import { commandDemo } from "./commands/demo.js";
-import { commandHolders } from "./commands/holders.js";
-import { commandRisk } from "./commands/risk.js";
-import { commandPool } from "./commands/pool.js";
-import { commandWatch } from "./commands/watch.js";
-
-const USAGE = [
-  "bark-recon - inspect pump.fun activity on Solana",
-  "",
-  "Usage:",
-  "  bark-recon capture <signature> [--rpc <url>] [--json]",
-  "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--account <file>] [--json]",
-  "  bark-recon holders <mint> [--rpc <url>] [--full] [--fixture <file>] [--json]",
-  "  bark-recon prices SOL/USDC [--rpc <url>]   four on-chain venue prices with the spread",
-  "  bark-recon launchlab <pool> [--rpc <url>] [--fixture <file>] [--json]   graduation progress",
-  "  bark-recon moonshot <curve> [--rpc <url>] [--fixture <file>] [--json]   curve supply and sold share",
-  "  bark-recon origin <address> [--rpc <url>] [--pages 3] [--json]   oldest reachable programs",
-  "  bark-recon demo [--mint <mint>] [--wallet <address>] [--server URL] [--out file]   thin demo page",
-  "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
-  "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
-  "  bark-recon risk <mint> [--json]",
-  "  bark-recon watch [--seconds 30] [--json]",
-  "  bark-recon basis <pair> [--chain] [--watch 60] [--out <path>]  e.g. SOL/USDC",
-  "  bark-recon basis --summary <file.jsonl>        summarise a recorded series",
-  "  bark-recon lag [--server http://127.0.0.1:8080] [--watch 60] [--out lag.jsonl]",
-  "  bark-recon lag --summary <file.jsonl>",
-  "  bark-recon label add <mint> --verdict rug|survivor|unclear --notes <text> [--file labels.jsonl]",
-  "  bark-recon label status [--file labels.jsonl] [--target 200]",
-  "  bark-recon label export --store events.jsonl --labels labels.jsonl [--out dataset.jsonl]",
-  "  bark-recon label audit --dataset dataset.jsonl",
-  "  bark-recon label cost [--file labels.jsonl] [--target 200]",
-  "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
-  "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
-  "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--venues-file pairs.json] [--out chart.svg] [--html page.html]",
-  "  bark-recon believe <record.json> [--out page.html] [--json]   coin page from an observed record",
-  "  bark-recon liqalert <mint> [--state f] [--fixture pairs.json] [--min-drop-bps 3000] [--recover-baseline] [--json]",
-  "  bark-recon leaderboard <fills.jsonl> [--top 10] [--json]   wallets ranked by realized PnL",
-  "  bark-recon sentiment <posts.jsonl> [--min-followers 0] [--since 0] [--json]",
-  "  bark-recon pnlcard <fills.jsonl> --wallet <w> [--out card.svg]   PnL card from fills",
-  "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
-  "",
-  "Environment:",
-  "  SOLANA_RPC_URL     endpoint to use when --rpc is omitted (default: the public devnet root)",
-  "  BARK_MAINNET_READ  exact 1 allows a mainnet or other non-devnet endpoint, for public reads only",
-  "",
-  "Exit codes: 0 ok, 1 request failed, 2 usage error",
-].join(String.fromCharCode(10));
-
-function parseArgs(argv: string[]): Args {
-  const positional: string[] = [];
-  let rpcUrl = process.env.SOLANA_RPC_URL ?? "";
-  let json = false;
-  let seconds = 30;
-  let taker = "11111111111111111111111111111111";
-  let watchSeconds = 0;
-  let outPath = "";
-
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i] as string;
-    if (arg === "--json") {
-      json = true;
-      continue;
-    }
-    if (arg === "--rpc") {
-      rpcUrl = argv[i + 1] ?? "";
-      i += 1;
-      continue;
-    }
-    if (arg === "--seconds") {
-      seconds = Number(argv[i + 1] ?? "30");
-      i += 1;
-      continue;
-    }
-    if (arg === "--watch") {
-      watchSeconds = Number(argv[i + 1] ?? "60");
-      i += 1;
-      continue;
-    }
-    if (arg === "--out") {
-      outPath = argv[i + 1] ?? "";
-      i += 1;
-      continue;
-    }
-    if (arg === "--taker") {
-      taker = argv[i + 1] ?? taker;
-      i += 1;
-      continue;
-    }
-    if (arg === "--help" || arg === "-h") {
-      positional.push("help");
-      continue;
-    }
-    positional.push(arg);
-  }
-
-  return {
-    command: positional[0] ?? "help",
-    target: positional[1] ?? "",
-    extra: positional.slice(2),
-    rpcUrl,
-    json,
-    seconds: Number.isFinite(seconds) && seconds > 0 ? seconds : 30,
-    taker,
-    watchSeconds: Number.isFinite(watchSeconds) && watchSeconds > 0 ? watchSeconds : 0,
-    outPath,
-  };
-}
 
 // TODO(frontier: F16) AUD-033: the protected quote adapter below still uses
 // its legacy exact-string formatting. The read-only command modules use
@@ -170,91 +47,68 @@ async function runQuote(
 }
 
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv.slice(2));
-
-  // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
-  // plausible run; the guard lists what it does know so the mistake is one line away from fixed
-  if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--believe", "--state", "--recover-baseline", "--min-drop-bps", "--top", "--min-followers", "--since", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
-    const unknown: string[] = [];
-    for (let index = 2; index < process.argv.length; index += 1) {
-      const argument = process.argv[index] ?? "";
-      if (!argument.startsWith("--") || argument === "--") continue;
-      if (!known.has(argument)) unknown.push(argument);
-    }
-    if (unknown.length > 0) {
-      process.stderr.write("unknown flag(s): " + unknown.join(", ") + String.fromCharCode(10));
-      process.stderr.write("known flags: " + [...known].join(" ") + String.fromCharCode(10));
-      process.exit(2);
-    }
-  }
-
-  const needsTarget = !["watch", "help", "lag", "label", "alerts"].includes(args.command);
-  if (args.command === "help" || (needsTarget && args.target.length === 0)) {
-    process.stdout.write(USAGE + String.fromCharCode(10));
-    if (args.command !== "help") {
-      process.exit(2);
-    }
-    return;
-  }
+  // One snapshot per invocation: handlers read it, so overlapping invocations cannot see each other's arguments.
+  const argv: readonly string[] = Object.freeze([...process.argv]);
+  const args: Args | null = legacyArgs(argv.slice(2));
+  if (args === null) return;
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "resolve") {
-    await commandResolve(args);
+    const mod = await import("./commands/resolve.js"); await mod.commandResolve(args, argv);
     return;
   }
 
   if (args.command === "page") {
-    await commandPage(args);
+    const mod = await import("./commands/page.js"); await mod.commandPage(args, argv);
     return;
   }
 
   if (args.command === "sentiment") {
-    await commandSentiment(args);
+    const mod = await import("./commands/sentiment.js"); await mod.commandSentiment(args, argv);
     return;
   }
 
   if (args.command === "pnlcard") {
-    await commandPnlcard(args);
+    const mod = await import("./commands/pnlcard.js"); await mod.commandPnlcard(args, argv);
     return;
   }
 
   if (args.command === "leaderboard") {
-    await commandLeaderboard(args);
+    const mod = await import("./commands/leaderboard.js"); await mod.commandLeaderboard(args, argv);
     return;
   }
 
   if (args.command === "liqalert") {
-    await commandLiqalert(args);
+    const mod = await import("./commands/liqalert.js"); await mod.commandLiqalert(args, argv);
     return;
   }
 
   if (args.command === "believe") {
-    await commandBelieve(args);
+    const mod = await import("./commands/believe.js"); await mod.commandBelieve(args, argv);
     return;
   }
 
   if (args.command === "alerts") {
     // `alerts from` reads holders from any --rpc endpoint it is given: the same opt-in applies to each one.
     if (args.target === "from") {
-      process.argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(process.argv[index + 1] ?? ""); });
+      argv.forEach((flag, index) => { if (flag === "--rpc") readableEndpoint(argv[index + 1] ?? ""); });
     }
-    await commandAlerts(args);
+    const mod = await import("./commands/alerts.js"); await mod.commandAlerts(args, argv);
     return;
   }
 
   if (args.command === "label") {
-    await commandLabel(args);
+    const mod = await import("./commands/label.js"); await mod.commandLabel(args, argv);
     return;
   }
 
   if (args.command === "lag") {
-    await commandLag(args);
+    const mod = await import("./commands/lag.js"); await mod.commandLag(args, argv);
     return;
   }
 
   if (args.command === "basis") {
-    await commandBasis(args);
+    const mod = await import("./commands/basis.js"); await mod.commandBasis(args, argv);
     return;
   }
 
@@ -267,35 +121,35 @@ async function main(): Promise<void> {
 
   try {
     if (args.command === "capture") {
-      await commandCapture(args, rpc);
+      const mod = await import("./commands/capture.js"); await mod.commandCapture(args, rpc);
       return;
     }
     if (args.command === "curve") {
-      await commandCurve(args, rpc);
+      const mod = await import("./commands/curve.js"); await mod.commandCurve(args, rpc, argv);
       return;
     }
     if (args.command === "prices") {
-      await commandPrices(args, rpc);
+      const mod = await import("./commands/prices.js"); await mod.commandPrices(args, rpc, argv);
       return;
     }
     if (args.command === "launchlab") {
-      await commandLaunchlab(args, rpc);
+      const mod = await import("./commands/launchlab.js"); await mod.commandLaunchlab(args, rpc, argv);
       return;
     }
     if (args.command === "moonshot") {
-      await commandMoonshot(args, rpc);
+      const mod = await import("./commands/moonshot.js"); await mod.commandMoonshot(args, rpc, argv);
       return;
     }
     if (args.command === "origin") {
-      await commandOrigin(args, rpc);
+      const mod = await import("./commands/origin.js"); await mod.commandOrigin(args, rpc, argv);
       return;
     }
     if (args.command === "demo") {
-      await commandDemo(args);
+      const mod = await import("./commands/demo.js"); await mod.commandDemo(args, argv);
       return;
     }
     if (args.command === "holders") {
-      await commandHolders(args, rpc);
+      const mod = await import("./commands/holders.js"); await mod.commandHolders(args, rpc, argv);
       return;
     }
     if (args.command === "quote") {
@@ -309,15 +163,15 @@ async function main(): Promise<void> {
       return;
     }
     if (args.command === "risk") {
-      await commandRisk(args);
+      const mod = await import("./commands/risk.js"); await mod.commandRisk(args);
       return;
     }
     if (args.command === "pool") {
-      await commandPool(args, rpc);
+      const mod = await import("./commands/pool.js"); await mod.commandPool(args, rpc);
       return;
     }
     if (args.command === "watch") {
-      await commandWatch(args, rpcUrl);
+      const mod = await import("./commands/watch.js"); await mod.commandWatch(args, rpcUrl);
       return;
     }
     fail("unknown command: " + args.command + String.fromCharCode(10) + USAGE, 2);
