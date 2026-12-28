@@ -90,6 +90,8 @@ export interface PumpswapTrade {
   baseSize: bigint;
   /** Amount of `quoteMint` traded against it. */
   quoteSize: bigint;
+  /** Trader's debit or credit in raw quote units after venue fees. */
+  walletQuoteSize?: string;
   trader: string;
   /** Present only when the event contains undecoded suffix bytes. */
   layout?: "extended-unknown";
@@ -238,6 +240,13 @@ export function decodePumpswapTransaction(
     // Pool-base going in is a token sell only when the token is the pool's base. On a SOL-base
     // pool the same event is SOL in and token out: a token buy.
     const baseGoesIn = event.side === "sell";
+    // On exact-in buys, quoteAmountIn includes all three fees.
+    const walletAmount = event.side === "sell" ? event.userQuoteAmountOut : event.quoteAmountIn;
+    const walletKnown = tokenIsBase && mints.baseMint !== NATIVE_SOL_MINT && event.layout === event.side
+      && event.cashback === 0n && event.quoteTransferFee === 0n
+      && (event.side === "sell"
+        || event.quoteAmountIn === event.userQuoteAmountIn + event.lpFee + event.protocolFee + event.coinCreatorFee)
+      && walletAmount > 0n && walletAmount <= poolQuoteAmount;
     result.trades.push({
       mint: orientation.mint,
       quoteMint: orientation.quoteMint,
@@ -245,6 +254,7 @@ export function decodePumpswapTransaction(
       price,
       baseSize,
       quoteSize,
+      ...(walletKnown ? { walletQuoteSize: walletAmount.toString() } : {}),
       trader: event.user.toBase58(),
       side: baseGoesIn === tokenIsBase ? "sell" : "buy",
       ...(event.layout === "extended-unknown" ? { layout: event.layout, unknownTail: event.unknownTail } : {}),
