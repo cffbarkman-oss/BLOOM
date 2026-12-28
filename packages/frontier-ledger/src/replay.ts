@@ -10,12 +10,13 @@ import { isDeepStrictEqual } from "node:util";
 import { ledgerContract, openSimulation, type Policy } from "./session.js";
 
 type Session = ReturnType<typeof openSimulation>;
-type Operation = "accrue" | "collect" | "close" | "reserve" | "settle" | "release" | "reserveExpenses" | "recordExpense" | "reserveBatch" | "handoff";
+type Operation = "accrue" | "accrueNonTradeEarning" | "collect" | "close" | "reserve" | "settle" | "release" | "reserveExpenses" | "recordExpense" | "reserveBatch" | "handoff";
 export type Command = { [K in Operation]: { kind: K; args: Parameters<Session[K]> } }[Operation];
 
 function apply(session: Session, command: Command) {
   switch (command.kind) {
     case "accrue": return session.accrue(...command.args);
+    case "accrueNonTradeEarning": return session.accrueNonTradeEarning(...command.args);
     case "collect": return session.collect(...command.args);
     case "close": return session.close(...command.args);
     case "reserve": return session.reserve(...command.args);
@@ -28,8 +29,11 @@ function apply(session: Session, command: Command) {
     default: throw new Error("unknown operation");
   }
 }
+// JSON drops a field that has no JSON value. A trade witness key is kept, as null: without it, an earning whose
+// witness came back undefined would reach the ledger as a non-trade one, which a direct session refuses.
 function encode(value: unknown): string {
-  return JSON.stringify(value, (_k, v: unknown) => typeof v === "bigint" ? { integer: v.toString() } : v);
+  return JSON.stringify(value, (key, v: unknown) => typeof v === "bigint" ? { integer: v.toString() } :
+    key === "trade" && ["undefined", "function", "symbol"].includes(typeof v) ? null : v);
 }
 function decode(value: string) {
   return JSON.parse(value, (_k, v: unknown) => {
