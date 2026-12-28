@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { getEventListeners } from "node:events";
 import { describe, mock, test } from "node:test";
 import { encodeBase58 } from "@bark/solana";
-import { askOnce, parseReply, readBaseUnits, readNumberText } from "../src/bridge-ask.js";
+import { askOnce, isAbsent, parseReply, readBaseUnits, readInteger, readNumberText } from "../src/bridge-ask.js";
 import type { BridgeAskSettings, BridgeQuery, BridgeReply, BridgeTransport } from "../src/bridge-ask.js";
 import { checkBridgeTrade } from "../src/bridge-trade.js";
 import type { BridgeTrade } from "../src/bridge-trade.js";
@@ -120,6 +120,25 @@ function best(quotes: Json[], asked = TO_SOLANA) {
 
 /** Never answers and never looks at the abort signal. */
 const SILENT: BridgeTransport = { get: () => new Promise(() => {}) };
+const ANSWERING: BridgeTransport = { get: async () => reply([swift()]) };
+
+/** An object that gives the `first` values once and the `later` ones after that. It counts the reads. */
+function changing<T extends object>(first: T, later: Partial<T>): { value: T; reads: Record<string, number> } {
+  const reads: Record<string, number> = {};
+  const value = {} as T;
+  for (const name of Object.keys(first) as (keyof T & string)[]) {
+    reads[name] = 0;
+    Object.defineProperty(value, name, {
+      enumerable: true,
+      get() {
+        const count = (reads[name] ?? 0) + 1;
+        reads[name] = count;
+        return count > 1 && name in later ? later[name] : first[name];
+      },
+    });
+  }
+  return { value, reads };
+}
 
 function timers(): number {
   return process.getActiveResourcesInfo().filter((name) => name === "Timeout").length;
@@ -235,6 +254,28 @@ describe("a good Mayan Swift reply", () => {
     assert.equal(best([swift({ minReceived: wire("1.165784360") })]).minReceive, 1_165_784_360n);
     const long = wire("1." + "2".repeat(78));
     assert.equal(best([swift({ expectedAmountOut: long, minAmountOut: long })]).orderMinimum, 1_222_222_220n);
+  });
+
+  test("accepts every exact spelling of a whole number", () => {
+    const plain = best([swift()]);
+    const spellings: [name: string, texts: string[]][] = [
+      ["swiftAuctionMode", ["2.0", "2e0", "0.2E+1", "20e-1"]], ["gasDrop", ["0.0", "-0", "-0.00", "0e5", "0E-400"]],
+      ["slippageBps", ["300.0", "300.000", "3e2", "3.00E+2", "3000e-1"]], ["referrerBps", ["0.0", "-0.0", "0e0"]],
+      ["protocolBps", ["3.0", "0.3e1"]],
+    ];
+    for (const [name, texts] of spellings) {
+      for (const text of texts) assert.deepEqual(best([swift({ [name]: wire(text) })]), plain, name + " " + text);
+    }
+    for (const name of ["wChainId", "decimals"] as const) {
+      for (const tail of [".0", ".00", "e0", "0e-1"]) {
+        const fromToken = { ...BASE_TOKEN, [name]: wire(BASE_TOKEN[name] + tail) };
+        const toToken = { ...SOLANA_OUT, [name]: wire(SOLANA_OUT[name] + tail) };
+        assert.deepEqual(best([swift({ fromToken, toToken })]), plain, name + " " + tail);
+      }
+    }
+    assert.equal(best([swift({ swiftAuctionMode: wire("3.0") })]).auctionMode, 3);
+    assert.equal(best([swift({ protocolBps: wire("10000.0") })]).protocolBps, 10_000);
+    assert.equal(best([swift({ protocolBps: wire("-0.0") })]).protocolBps, 0);
   });
 
   test("accepts twenty quotes", () => {
@@ -384,6 +425,9 @@ describe("a Mayan Swift reply is refused", () => {
       ["swiftAuctionMode", "2.00000000000000001", "unsupported-order"], ["gasDrop", "1e-400", "unsupported-order"],
       ["slippageBps", "300.00000000000000001", "trade-mismatch"], ["referrerBps", "1e-400", "fee-present"],
       ["protocolBps", "3.00000000000000001", "malformed"], ["protocolBps", "10000.0000000000001", "malformed"],
+      ["gasDrop", "0." + "0".repeat(400) + "1", "unsupported-order"], ["slippageBps", "300000000000000000001e-18", "trade-mismatch"],
+      ["slippageBps", "-300.0", "trade-mismatch"], ["slippageBps", "30.0", "trade-mismatch"],
+      ["protocolBps", "1e400", "malformed"], ["protocolBps", "10001.0", "malformed"], ["protocolBps", "-3.0", "malformed"],
     ];
     for (const [name, text, reason] of rounded) refuses(swift({ [name]: wire(text) }), reason, name);
     const near = (token: Json, name: string) => ({ ...token, [name]: wire(String(token[name]) + ".00000000000000001") });
@@ -487,6 +531,60 @@ describe("requestMayanSwiftQuote", () => {
       await assert.rejects(requestMayanSwiftQuote("not a trade", options), TypeError, JSON.stringify(change));
       assert.equal(calls.length, 0);
     }
+  });
+});
+
+describe("settings that change while they are used", () => {
+  const first = { transport: SILENT, budgetMs: 20, signal: undefined, nowSeconds: () => NOW };
+  const later = { transport: ANSWERING, budgetMs: 3_000, signal: AbortSignal.abort(), nowSeconds: () => Number.NaN };
+  /** Answers after 60 ms. Only the later budget waits that long. */
+  const slow: BridgeTransport = {
+    get: (_path, _query, signal) => new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(reply([swift()])), 60);
+      signal.addEventListener("abort", () => clearTimeout(timer));
+    }),
+  };
+  const timeout = { ok: false, reason: "timeout" };
+  const once = { transport: 1, budgetMs: 1, signal: 1 };
+
+  test("requestMayanSwiftQuote reads each of them once", async () => {
+    const all = changing<MayanSwiftOptions>(first, later);
+    assert.deepEqual(await requestMayanSwiftQuote(TO_SOLANA, all.value), { ...timeout, field: null });
+    assert.deepEqual(all.reads, { ...once, nowSeconds: 1 });
+    const budget = changing<MayanSwiftOptions>({ ...first, transport: slow }, { budgetMs: 3_000 });
+    assert.deepEqual(await requestMayanSwiftQuote(TO_SOLANA, budget.value), { ...timeout, field: null });
+    const good = changing<MayanSwiftOptions>({ ...first, transport: ANSWERING, budgetMs: 1_000 }, { ...later, transport: SILENT });
+    assert.ok((await requestMayanSwiftQuote(TO_SOLANA, good.value)).ok);
+    assert.deepEqual(good.reads, { ...once, nowSeconds: 1 });
+  });
+
+  test("askOnce reads each of them once", async () => {
+    const { nowSeconds: _unused, ...settings } = first;
+    const all = changing<BridgeAskSettings>(settings, later);
+    assert.deepEqual(await askOnce("/path", {}, all.value), timeout);
+    assert.deepEqual(all.reads, once);
+    const budget = changing<BridgeAskSettings>({ ...settings, transport: slow }, { budgetMs: 3_000 });
+    assert.deepEqual(await askOnce("/path", {}, budget.value), timeout);
+  });
+
+  test("the checked get function is the one that is called", async () => {
+    for (const run of [
+      (transport: BridgeTransport) => requestMayanSwiftQuote(TO_SOLANA, { ...first, budgetMs: 1_000, transport }),
+      (transport: BridgeTransport) => askOnce("/path", {}, { budgetMs: 1_000, transport }),
+    ]) {
+      const { value, reads } = changing<BridgeTransport>(ANSWERING, { get: () => { throw new Error("another one"); } });
+      assert.ok((await run(value)).ok);
+      assert.deepEqual(reads, { get: 1 });
+    }
+  });
+
+  test("the transport and the clock keep their own object", async () => {
+    class Host implements BridgeTransport {
+      readonly answer = reply([swift()]);
+      async get(): Promise<BridgeReply> { return this.answer; }
+    }
+    const options = { transport: new Host(), budgetMs: 1_000, now: NOW, nowSeconds() { return this.now; } };
+    assert.ok((await requestMayanSwiftQuote(TO_SOLANA, options)).ok);
   });
 });
 
@@ -640,12 +738,15 @@ test("base units are plain digits, and absent is null", () => {
   assert.equal(read("0"), 0n);
   assert.equal(read("9".repeat(78)), BigInt("9".repeat(78)));
   assert.equal(read(null), null);
-  assert.equal(read(undefined), null);
   assert.equal(readBaseUnits({}, "value"), null);
+  assert.equal(readBaseUnits(null, "value"), null);
   assert.equal(readBaseUnits(Object.create({ value: "1" }), "value"), null);
-  for (const value of ["", " 1", "1 ", "1\n", "+1", "-1", "00", "01", "1.0", "1e3", "0x1", "١", "9".repeat(79), 1, 1n, true, ["1"]]) {
+  for (const value of ["", " 1", "1 ", "1\n", "+1", "-1", "00", "01", "1.0", "1e3", "0x1", "١", "9".repeat(79), 1, 1n, true, ["1"], undefined]) {
     assert.equal(read(value), "malformed", String(value));
   }
+  // Undefined is a value here, not a missing field. An inherited one is missing.
+  const absent = [{}, null, { value: null }, Object.create({ value: 1 }), { value: undefined }, { value: 0 }, { value: "" }];
+  assert.deepEqual(absent.map((source) => isAbsent(source, "value")), [true, true, true, true, false, false, false]);
 });
 
 test("numbers keep the text of the reply", () => {
@@ -655,5 +756,50 @@ test("numbers keep the text of the reply", () => {
   const list = (body as { b: unknown }).b;
   assert.deepEqual([readNumberText(list, "0"), readNumberText(list, "1")], ["1.0e0", "-0"]);
   assert.equal(readNumberText({ a: 1 }, "a"), null);
+  // An object that only inherits from a number is not one.
+  const three = parseReply("3") as object;
+  assert.deepEqual([readNumberText({ three }, "three"), readInteger({ three }, "three")], ["3", 3]);
+  const heir = { three: Object.create(three) };
+  assert.deepEqual([readNumberText(heir, "three"), readInteger(heir, "three")], [null, null]);
   for (const text of [undefined, null, 1, {}, "", "{", "NaN"]) assert.equal(parseReply(text), undefined, String(text));
+});
+
+/** The integer in a JSON number, by bigint alone: digits x 10^exponent must leave no remainder. */
+function wholeNumber(sign: string, whole: string, fraction: string, exponent: number): number | null {
+  const digits = BigInt(whole + fraction);
+  const power = exponent - fraction.length;
+  const unit = 10n ** BigInt(Math.abs(power));
+  if (power < 0 && digits % unit !== 0n) return null;
+  const size = power < 0 ? digits / unit : digits * unit;
+  if (size > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return size === 0n || sign === "" ? Number(size) : -Number(size);
+}
+
+test("integers agree with a bigint calculation", () => {
+  const read = (text: string) => readInteger(parseReply('{"n":' + text + "}"), "n");
+  const wholes = ["0", "2", "3", "10", "47", "300", "3000", "10000", "10001", "9007199254740991", "9007199254740992", "3" + "0".repeat(20)];
+  const fractions = ["", "0", "00", "5", "50", "05", "3", "300", "0".repeat(20), "0".repeat(20) + "1", "9".repeat(20)];
+  const exponents = [0, 1, 2, 3, 18, 20, 21, 400, -1, -2, -4, -18, -20, -21, -400];
+  let whole = 0;
+  let refused = 0;
+  for (const sign of ["", "-"]) {
+    for (const digits of wholes) {
+      for (const fraction of fractions) {
+        for (const exponent of exponents) {
+          const mark = exponent === 0 ? "" : "e" + (exponent > 0 && fraction === "" ? "+" : "") + exponent;
+          const text = sign + digits + (fraction === "" ? "" : "." + fraction) + mark;
+          const want = wholeNumber(sign, digits, fraction, exponent);
+          assert.equal(read(text), want, text);
+          if (want === null) refused += 1;
+          else whole += 1;
+        }
+      }
+    }
+  }
+  assert.ok(whole > 500 && refused > 500, whole + " whole, " + refused + " refused");
+  // Exponents no bigint can hold.
+  const huge = "9".repeat(400);
+  assert.deepEqual(["0e" + huge, "0e-" + huge, "1e" + huge, "1e-" + huge].map(read), [0, 0, null, null]);
+  // Too small for a JavaScript number, with more zeros than its exponent has left.
+  assert.equal(read("1" + "0".repeat(500) + "e-900"), null);
 });

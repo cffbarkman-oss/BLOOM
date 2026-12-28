@@ -48,19 +48,24 @@ export type BridgeAnswer =
 
 const MAX_BUDGET_MS = 30_000;
 
-/** Throws a TypeError for a setting no request should start with. */
-export function checkAskSettings(settings: BridgeAskSettings): void {
+/**
+ * A copy of the settings, to be used from here on. Throws a TypeError for a setting no request
+ * should start with. Each setting is read once. A getter could otherwise pass the check with one
+ * value and send the request with another.
+ */
+export function checkAskSettings(settings: BridgeAskSettings): BridgeAskSettings {
   const { transport, budgetMs, signal } = settings;
-  if (typeof transport?.get !== "function") throw new TypeError("transport must have a get function");
+  const get = transport?.get;
+  if (typeof get !== "function") throw new TypeError("transport must have a get function");
   if (!Number.isInteger(budgetMs) || budgetMs < 1 || budgetMs > MAX_BUDGET_MS) {
     throw new TypeError("budgetMs must be an integer from 1 to " + MAX_BUDGET_MS);
   }
   if (signal !== undefined && !(signal instanceof AbortSignal)) throw new TypeError("signal must be an AbortSignal");
+  return { transport: { get: (path, query, abort) => get.call(transport, path, query, abort) }, budgetMs, signal };
 }
 
 export async function askOnce(path: string, query: BridgeQuery, settings: BridgeAskSettings): Promise<BridgeAnswer> {
-  checkAskSettings(settings);
-  const { transport, budgetMs, signal } = settings;
+  const { transport, budgetMs, signal } = checkAskSettings(settings);
   if (signal?.aborted) return fault("cancelled");
 
   const deadline = performance.now() + budgetMs;
@@ -135,22 +140,42 @@ export function parseReply(text: unknown): unknown {
 
 /** The text of an own JSON number. Null for anything else, also for a string of digits. */
 export function readNumberText(source: unknown, name: string): string | null {
-  const value = ownValue(source, name);
-  if (typeof value !== "object" || value === null) return null;
-  const text = (value as { readonly [NUMBER_TEXT]?: unknown })[NUMBER_TEXT];
+  const text = ownValue(ownValue(source, name), NUMBER_TEXT);
   return typeof text === "string" ? text : null;
 }
 
+const NUMBER_PARTS = /^-?([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/;
+
+/**
+ * The integer an own JSON number stands for. Its spelling does not matter: 300, 300.0 and 3e2 are
+ * the same number.
+ * Null for anything else, also when only rounding makes it whole, and beyond 2^53 - 1.
+ */
+export function readInteger(source: unknown, name: string): number | null {
+  const text = readNumberText(source, name);
+  const parts = text === null ? null : NUMBER_PARTS.exec(text);
+  if (parts === null) return null;
+  const value = Number(text);
+  if (!Number.isSafeInteger(value)) return null;
+  // Number() may have rounded. The text is whole when only zeros follow its decimal point.
+  const [, whole = "", fraction = "", exponent = "0"] = parts;
+  const point = Math.max(0, whole.length + Number(exponent));
+  if (/[1-9]/.test((whole + fraction).slice(point))) return null;
+  return value === 0 ? 0 : value; // Never -0.
+}
+
+function hasOwn(source: unknown, name: PropertyKey): source is Readonly<Record<PropertyKey, unknown>> {
+  return typeof source === "object" && source !== null && Object.hasOwn(source, name);
+}
+
 /** An own property's value. Undefined when it is missing, or when the source is not an object. */
-export function ownValue(source: unknown, name: string): unknown {
-  if (typeof source !== "object" || source === null || !Object.hasOwn(source, name)) return undefined;
-  return (source as Record<string, unknown>)[name];
+export function ownValue(source: unknown, name: PropertyKey): unknown {
+  return hasOwn(source, name) ? source[name] : undefined;
 }
 
 /** True when the provider did not report the field: it is missing or null. */
 export function isAbsent(source: unknown, name: string): boolean {
-  const value = ownValue(source, name);
-  return value === undefined || value === null;
+  return !hasOwn(source, name) || source[name] === null;
 }
 
 /** Decimal digits without sign, spaces or leading zeros. 78 digits hold every u256. */

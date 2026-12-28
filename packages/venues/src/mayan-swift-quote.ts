@@ -1,5 +1,5 @@
 import {
-  askOnce, checkAskSettings, isAbsent, ownValue, parseReply, readBaseUnits, readNumberText,
+  askOnce, checkAskSettings, isAbsent, ownValue, parseReply, readBaseUnits, readInteger, readNumberText,
 } from "./bridge-ask.js";
 import type { BridgeAskFault, BridgeAskSettings, BridgeQuery, BridgeReply } from "./bridge-ask.js";
 import { checkBridgeTrade } from "./bridge-trade.js";
@@ -133,15 +133,17 @@ const EVM_SWIFT = "0x40ffe85a28dc9993541449464d7529a922142960";
 
 /** Checks the settings and the trade, asks Mayan once, and reads the clock after the reply. */
 export async function requestMayanSwiftQuote(input: unknown, options: MayanSwiftOptions): Promise<MayanSwiftResult> {
-  checkAskSettings(options);
-  if (typeof options.nowSeconds !== "function") throw new TypeError("nowSeconds must be a function");
+  // From here on only the checked copies count. Reading an option again could give another value.
+  const settings = checkAskSettings(options);
+  const { nowSeconds } = options;
+  if (typeof nowSeconds !== "function") throw new TypeError("nowSeconds must be a function");
   const checked = checkBridgeTrade(input);
   if (!checked.ok) return { ok: false, reason: "invalid-trade", field: checked.field };
 
   const { path, query } = mayanSwiftRequest(checked.trade);
-  const answer = await askOnce(path, query, options);
+  const answer = await askOnce(path, query, settings);
   if (!answer.ok) return { ok: false, reason: answer.reason, field: null };
-  return readMayanSwiftReply(answer.reply, checked.trade, options.nowSeconds());
+  return readMayanSwiftReply(answer.reply, checked.trade, nowSeconds.call(options));
 }
 
 /** The one GET for this trade. It leaves out the owner's wallet, which Mayan does not need for a quote. */
@@ -216,18 +218,19 @@ function isBetter(quote: MayanSwiftQuote, best: MayanSwiftQuote): boolean {
 function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSeconds: number): MayanSwiftReading {
   const no = (reason: MayanSwiftRefusal, name: string): MayanSwiftReading => refuse(reason, path + "." + name);
   const field = (name: string): unknown => ownValue(raw, name);
-  // Whole numbers are compared as text. As a JavaScript number, 1e-400 is the same as 0.
-  const number = (name: string): string | null => readNumberText(raw, name);
+  // Both are exact. As a JavaScript number, 1e-400 is the same as 0.
+  const integer = (name: string): number | null => readInteger(raw, name);
+  const amount = (name: string): Decimal | null => readDecimal(readNumberText(raw, name));
 
   // The kind of order.
   if (field("swiftVersion") !== "V2") return no("unsupported-order", "swiftVersion");
-  const auctionMode = number("swiftAuctionMode");
-  if (auctionMode !== "2" && auctionMode !== "3") return no("unsupported-order", "swiftAuctionMode");
+  const auctionMode = integer("swiftAuctionMode");
+  if (auctionMode !== 2 && auctionMode !== 3) return no("unsupported-order", "swiftAuctionMode");
   if (field("gasless") !== false) return no("unsupported-order", "gasless");
-  if (number("gasDrop") !== "0") return no("unsupported-order", "gasDrop");
+  if (integer("gasDrop") !== 0) return no("unsupported-order", "gasDrop");
 
   // The trade that was asked for.
-  if (number("slippageBps") !== String(trade.slippageBps)) return no("trade-mismatch", "slippageBps");
+  if (integer("slippageBps") !== trade.slippageBps) return no("trade-mismatch", "slippageBps");
   if (field("effectiveAmountIn64") !== trade.amount.toString()) return no("trade-mismatch", "effectiveAmountIn64");
   if (field("fromChain") !== MAYAN_CHAINS[trade.sourceChain].name) return no("trade-mismatch", "fromChain");
   if (field("toChain") !== MAYAN_CHAINS[trade.destinationChain].name) return no("trade-mismatch", "toChain");
@@ -239,7 +242,7 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   // Nobody else is paid, and the money goes straight into the Swift contract. A fee that is not
   // reported is not a fee of 0, so the first two must be there.
   if (field("submitRelayerFee64") !== "0") return no("fee-present", "submitRelayerFee64");
-  if (number("referrerBps") !== "0") return no("fee-present", "referrerBps");
+  if (integer("referrerBps") !== 0) return no("fee-present", "referrerBps");
   for (const name of ["referrer", "referrers"]) {
     if (!isAbsent(raw, name)) return no("fee-present", name);
   }
@@ -259,11 +262,11 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   if (deadline === null || deadline === "malformed" || deadline <= BigInt(nowSeconds)) return no("expired", "deadline64");
 
   // What the recipient gets. The slippage check runs on the exact amounts, before any rounding.
-  const expected = readDecimal(number("expectedAmountOut"));
+  const expected = amount("expectedAmountOut");
   if (expected === null) return no("malformed", "expectedAmountOut");
-  const minimum = readDecimal(number("minAmountOut"));
+  const minimum = amount("minAmountOut");
   if (minimum === null) return no("malformed", "minAmountOut");
-  const received = readDecimal(number("minReceived"));
+  const received = amount("minReceived");
   if (received === null) return no("malformed", "minReceived");
   const receivedUnits = readBaseUnits(raw, "minReceivedBaseUnits");
   if (receivedUnits === "malformed") return no("malformed", "minReceivedBaseUnits");
@@ -286,7 +289,7 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   if (minReceive < trade.minReceive) return no("below-floor", "minReceived");
 
   // What Mayan takes, from the trade or from a refund.
-  const protocolBps = field("protocolBps") === undefined ? null : readBps(number("protocolBps"));
+  const protocolBps = field("protocolBps") === undefined ? null : readBps(integer("protocolBps"));
   if (protocolBps === "malformed") return no("malformed", "protocolBps");
   const cancelUnits = readBaseUnits(raw, "cancelRelayerFee64");
   if (cancelUnits === "malformed") return no("malformed", "cancelRelayerFee64");
@@ -309,7 +312,7 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
       minReceive,
       orderMinimum,
       deadline,
-      auctionMode: auctionMode === "2" ? 2 : 3,
+      auctionMode,
       protocolBps,
       cancelFee,
       refundFee,
@@ -335,8 +338,8 @@ function requireTrade(trade: BridgeTrade): BridgeTrade {
 
 /** The part of a quoted token that is not the trade's, or null when it is the same token. */
 function tokenMismatch(token: unknown, chain: BridgeChain, decimals: number, address: string): string | null {
-  if (readNumberText(token, "wChainId") !== String(MAYAN_CHAINS[chain].wormholeId)) return "wChainId";
-  if (readNumberText(token, "decimals") !== String(decimals)) return "decimals";
+  if (readInteger(token, "wChainId") !== MAYAN_CHAINS[chain].wormholeId) return "wChainId";
+  if (readInteger(token, "decimals") !== decimals) return "decimals";
   const name = chain === "solana" ? "mint" : "contract";
   return addressText(chain, ownValue(token, name)) === address ? null : name;
 }
@@ -346,8 +349,8 @@ function addressText(chain: BridgeChain, value: unknown): unknown {
   return typeof value === "string" && chain !== "solana" ? value.toLowerCase() : value;
 }
 
-function readBps(text: string | null): number | "malformed" {
-  return text !== null && /^(?:0|[1-9][0-9]{0,3}|10000)$/.test(text) ? Number(text) : "malformed";
+function readBps(value: number | null): number | "malformed" {
+  return value !== null && value >= 0 && value <= 10_000 ? value : "malformed";
 }
 
 /** Exactly digits / 10^scale. */
