@@ -52,8 +52,10 @@ A mismatch leaves the current quote and preview intact.
 The object identifies which quote the caller displayed.
 It cannot prove that the user saw it or consented.
 
-The standalone helper `preview(quote, expectedOutAtQuote)` accepts a separate positive u64 baseline.
-It validates the displayed amounts individually. A minimum above the baseline yields zero slippage.
+The standalone helper `preview(quote, expectedOutAtQuote)` checks the u64 amounts first.
+Like `receiveQuote`, it requires `0 < quote.minOut <= quote.expectedOut`.
+The separate positive u64 baseline `expectedOutAtQuote` only measures slippage.
+A valid minimum at or above that baseline yields zero slippage.
 Loss rounds up to whole basis points using bigint arithmetic.
 The sentence includes the minimum output and total wallet requirement.
 
@@ -84,6 +86,7 @@ The offline suites in `packages/orderentry/test/` cover the signing path.
 - `entry-preview-required.synthetic.test.ts` checks identity, expiry precedence, single reads and u64 bounds.
 - `entry-preview-state-invariants.synthetic.test.ts` exercises every status, including preview after replacement.
 - `entry-preview-lifecycle-edges.synthetic.test.ts` checks adjacent heights, rounding boundaries and fee disclosures.
+- `preview-min-bound.synthetic.test.ts` checks the minimum against the quote across changing baselines.
 
 Synthetic trades in `packages/harness/test/scenarios.test.ts` reuse the original preview.
 The submitted state blocks a second signing attempt.
