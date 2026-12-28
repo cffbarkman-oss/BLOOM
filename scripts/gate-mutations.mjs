@@ -115,12 +115,12 @@ function childEnvironment(home) {
 
 /**
  * True when check-all's own index, counts and map gates report package-derived aggregate drift
- * as a notice: a CI push to main (scripts/counts.mjs registersDriftNoticeOnly). There, main's
+ * as a notice: a CI push to main or the nightly run (counts.mjs registersDriftNoticeOnly). There, main's
  * aggregates may lag behind its fragments until the next registers refresh lands. The copies run without
  * GITHUB_EVENT_NAME and GITHUB_REF (childEnvironment), so their gates stay strict. Only in that
  * case runMutation renders the copy's aggregates from its fragments before the clean control,
  * so the planted case is the only drift the control and the mutated run meet. Wherever the real
- * gates are strict (pull requests, nightly, dispatch and local runs), the copy stays exactly as checked out.
+ * gates are strict (pull requests, dispatch and local runs), the copy stays exactly as checked out.
  */
 export function copyNeedsRegistersRefresh({ source = process.cwd(), env = process.env, mode } = {}) {
   return registersDriftNoticeOnly({ mode: registersMode({ root: source, env, mode }), env }); // throws on an unknown explicit mode

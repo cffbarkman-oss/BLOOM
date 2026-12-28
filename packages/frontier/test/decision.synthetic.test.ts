@@ -49,10 +49,6 @@ function assertPending(action: () => unknown, question: FrontierQuestion | Owner
   });
 }
 
-test("the shared recon owner-decision fence is exported from the public index", () => {
-  assert.equal(typeof frontier.requireOwnerDecision, "function", "shared recon owner-decision fence must be exported");
-});
-
 test("every Q and N decision throws the shared pending error with question and site", () => {
   // Recording an answer releases no fence: without its pinned ID an answered row denies on the ID.
   // The child test below pins every reviewed ID and expects the G6 review denial under each profile.

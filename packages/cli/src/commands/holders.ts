@@ -83,9 +83,9 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
   process.stdout.write(renderHolders(mint, snapshot, report, supply.decimals, observation) + String.fromCharCode(10));
 }
 
-async function commandHolders(args: Args, rpc: SolanaRpc): Promise<void> {
-      const fixtureAt = process.argv.indexOf("--fixture");
-    await runHolders(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "", process.argv.includes("--full"));
+async function commandHolders(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
+      const fixtureAt = argv.indexOf("--fixture");
+    await runHolders(rpc, args.target, args.json, fixtureAt >= 0 ? (argv[fixtureAt + 1] ?? "") : "", argv.includes("--full"));
       return;
     }
 

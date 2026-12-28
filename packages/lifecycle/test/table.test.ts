@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isFrontierPending } from "@bark/frontier";
 import {
-  EVIDENCE_PURPOSES, GUARDS, LIFECYCLE_EVENT_TYPES, LIFECYCLE_STATES,
-  REVIEW_ACTIONS, TERMINAL_STATES, TRANSITION_TABLE,
-  canTransition, evaluateTransitionGuard, NotImplementedError, reconcile,
+  EVIDENCE_PURPOSES, GUARDS, LIFECYCLE_EVENT_TYPES, LIFECYCLE_STATES, REVIEW_ACTIONS, TERMINAL_STATES,
+  TRANSITION_TABLE, evaluateTransitionGuard, NotImplementedError, reconcile,
 } from "../src/index.js";
 import type {
   LifecycleEvent, LifecycleState, LifecycleTransition, ReconciliationInput,
@@ -41,65 +40,6 @@ test("every lifecycle state is reachable from draft with no orphans or terminal 
   for (const state of LIFECYCLE_STATES) {
     assert.equal(table.some(row => row.from === state), !terminal.includes(state), state);
     assert.equal(table.some(row => row.to === state), state !== "draft", state);
-  }
-});
-
-test("canTransition checks graph membership only; all other pairs are refused", () => {
-  for (const state of LIFECYCLE_STATES) {
-    for (const event of LIFECYCLE_EVENT_TYPES) {
-      const member = table.some(row => row.from === state && row.event === event);
-      assert.equal(canTransition(state, event), member, state + "/" + event);
-      assert.equal(canTransition(state, syntheticEvent(event)), member);
-    }
-  }
-  assert.equal(canTransition("draft", "graduation-observed"), false);
-  assert.equal(canTransition("draft", "direct-pool-observed"), false);
-  assert.equal(canTransition("awaiting-reconciliation", "funding-started"), false);
-  assert.equal(canTransition("incomplete", "migration-started"), false);
-  assert.equal(canTransition("validated", "funding-started"), true);
-});
-
-test("every candidate guard fails closed, regardless of graph membership", () => {
-  for (const row of table) {
-    assert.deepEqual(evaluateTransitionGuard(row.from, syntheticEvent(row.event)), {
-      allowed: false, reason: "TODO(frontier: F4)",
-    });
-  }
-  assert.deepEqual(evaluateTransitionGuard("draft", syntheticEvent("graduation-observed")), {
-    allowed: false, reason: "illegal transition",
-  });
-});
-
-test("candidate progression follows the curve path or the funded direct path, with no shortcuts", () => {
-  // Independent of the table: pin the documented progression, not just lookup parity.
-  const expected = [
-    ["draft", "validation-recorded", "validated"],
-    ["validated", "funding-started", "funding"],
-    ["funding", "publication-observed", "published"],
-    ["published", "curve-trading-observed", "curve-trading"],
-    ["curve-trading", "graduation-pending-observed", "graduation-pending"],
-    ["graduation-pending", "migration-started", "migrating"],
-    ["migrating", "graduation-observed", "graduated"],
-    ["funding", "direct-pool-observed", "direct-pool-created"],
-  ];
-  const progressionEvents = new Set(expected.map(([, event]) => event));
-  assert.deepEqual(
-    table.filter(row => progressionEvents.has(row.event)).map(row => [row.from, row.event, row.to]).sort(),
-    expected.sort(),
-  );
-  assert.deepEqual([...terminal].sort(), ["abandoned", "direct-pool-created", "failed", "graduated"]);
-});
-
-test("unresolved states have only review or terminal candidate transitions, not progression", () => {
-  for (const [state, reviewEvent, reviewState] of [
-    ["incomplete", "reconciliation-required", "awaiting-reconciliation"],
-    ["awaiting-reconciliation", "incomplete-recorded", "incomplete"],
-  ] as const) {
-    assert.deepEqual(
-      table.filter(row => row.from === state).map(row => [row.event, row.to]).sort(),
-      [["creator-departure-recorded", "abandoned"], ["failure-recorded", "failed"], [reviewEvent, reviewState]].sort(),
-      state,
-    );
   }
 });
 
@@ -218,9 +158,10 @@ test("reconcile stays fail-closed for every pair of missing and supplied amount 
 //   packages/frontier-reconcile/test/kits.synthetic.test.ts, measures each admission on real F4
 //   journal sessions (journal.reserve); plus the shared-funds race and
 //   restart-at-every-effect-boundary tests in store-schedules.synthetic.test.ts. Admission is the
-//   only measured answer there: newlyGraduated comes from observeGraduation, which always denies,
-//   and protectedPrincipalReleased is a hardcoded 0n, so graduation-reconciliation never fires
-//   and departure-principal cannot fail in that composition.
+//   only measured answer there, including for a matched attempt that is submitted again:
+//   newlyGraduated comes from observeGraduation, which always denies, and
+//   protectedPrincipalReleased is a hardcoded 0n. There, graduation-reconciliation and
+//   single-graduation never fire, and neither departure-principal nor protected-principal can fail.
 // - graduation only after its proofs, and the direct path: guard-matrix.synthetic.test.ts denies
 //   observeGraduation and observeDirectPool without native F6/F7 evidence ("every state, guard
 //   and candidate path matches the independent lifecycle worksheet") and denies

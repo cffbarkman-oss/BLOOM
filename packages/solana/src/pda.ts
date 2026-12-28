@@ -8,6 +8,9 @@ export const MAX_SEED_LENGTH = 32;
 /** The literal marker the runtime appends when hashing a PDA candidate. */
 export const PDA_MARKER = "ProgramDerivedAddress";
 
+/** PDA_MARKER as the bytes that are hashed. */
+const MARKER_BYTES = new TextEncoder().encode(PDA_MARKER);
+
 export class PdaNotFoundError extends Error {
   public override readonly name = "PdaNotFoundError";
 }
@@ -26,7 +29,7 @@ function hashCandidate(seeds: Uint8Array[], programId: PublicKey): Uint8Array {
     hasher.update(seed);
   }
   hasher.update(programId.toBytes());
-  hasher.update(new TextEncoder().encode(PDA_MARKER));
+  hasher.update(MARKER_BYTES);
   return new Uint8Array(hasher.digest());
 }
 
@@ -55,18 +58,28 @@ export interface ProgramAddress {
   bump: number;
 }
 
-/** Finds the highest valid bump seed, scanning downward from 255. */
+/**
+ * Finds the highest valid bump seed, scanning downward from 255.
+ *
+ * About half of all candidates are on the curve, so meeting one is the normal
+ * case: the search moves to the next bump without building an error. An
+ * over-long seed throws its own error before the search. Seeds or a program id
+ * that cannot be hashed fail at every bump and end as PdaNotFoundError.
+ */
 export function findProgramAddress(
   seeds: Array<Uint8Array | string>,
   programId: PublicKey,
 ): ProgramAddress {
   const encoded = seeds.map(seedBytes);
   for (let bump = 255; bump >= 0; bump -= 1) {
+    let candidate: Uint8Array;
     try {
-      const address = createProgramAddress([...encoded, new Uint8Array([bump])], programId);
-      return { address, bump };
+      candidate = hashCandidate([...encoded, new Uint8Array([bump])], programId);
     } catch {
       continue;
+    }
+    if (!isOnCurve(candidate)) {
+      return { address: new PublicKey(candidate), bump };
     }
   }
   throw new PdaNotFoundError("Unable to find a viable program address bump");

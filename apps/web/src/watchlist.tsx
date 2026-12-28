@@ -3,6 +3,7 @@ import type { Watchlist } from "@bark/market";
 import type { ProjectId } from "@bark/project";
 import { StateBanner } from "./components.js";
 import { RiskPanel, riskRow, type RiskEvidence, type RiskFact } from "./risk-panel.js";
+import { isUtcTime, neutral } from "./text-screen.js";
 
 // An exact, preformatted indicative price; the screen never scales, sums or rounds it.
 export type WatchPrice = {readonly decimal: string; readonly quote: string};
@@ -24,14 +25,11 @@ export type WatchlistRead =
   | {readonly status: "ready"; readonly list: Watchlist | null; readonly observations: readonly WatchObservation[]};
 
 const INVALID = "Unknown — reading invalid and not used";
-const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;
 const DECIMAL = /^(?:0|[1-9][0-9]{0,63})(?:\.[0-9]{1,64})?$/;
 
-// The wording screen of neutralText (@bark/evidence), as in risk-panel.tsx. It cannot be imported
-// at run time: that package reads files through node:fs, which the browser bundle cannot load.
-function neutral(text: unknown): text is string {
-  return typeof text === "string" && text.trim().length > 0 && text.length <= 128 &&
-    !/safe|clean|trusted|scam/i.test(text.normalize("NFKC")) && !/[\u0000-\u001f\u007f]/.test(text);
+// The risk panel's wording screen, with a length cap: a watchlist cell is one short label.
+function short(text: unknown): text is string {
+  return neutral(text) && text.length <= 128;
 }
 function field(value: unknown, key: string): unknown {
   return value !== null && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined;
@@ -48,7 +46,7 @@ export function priceText(reading: Input<WatchPrice>): string {
   const gap = missing(reading);
   if (gap !== null) return gap;
   const value = field(reading, "value"), decimal = field(value, "decimal"), quote = field(value, "quote");
-  return typeof decimal === "string" && DECIMAL.test(decimal) && neutral(quote) ? decimal + " " + quote : INVALID;
+  return typeof decimal === "string" && DECIMAL.test(decimal) && short(quote) ? decimal + " " + quote : INVALID;
 }
 
 export function changeText(reading: Input<WatchChange>): string {
@@ -96,12 +94,12 @@ export function WatchlistTable({read, caption}: {read: WatchlistRead; caption: s
   const observations = Array.isArray(read.observations) ? read.observations : [];
   return <><p><strong>{watched.length} watched {watched.length === 1 ? "project" : "projects"}</strong> · indicative prices, not quotes.
     A missing reading is unknown, not zero and not a pass.</p>
-    <table className="watchlist"><caption>{neutral(caption) ? caption : "Watchlist"}</caption><thead><tr>
+    <table className="watchlist"><caption>{short(caption) ? caption : "Watchlist"}</caption><thead><tr>
       <th scope="col">Project</th><th scope="col">Indicative price</th><th scope="col">Change</th><th scope="col">Risk facts</th>
       <th scope="col">Source</th><th scope="col">Observed at (UTC)</th></tr></thead>
       <tbody>{watched.map(id => {
         const seen = observations.find(item => field(item, "projectId") === id);
-        const label = seen !== undefined && neutral(seen.name) ? seen.name + " · " + id : id;
+        const label = seen !== undefined && short(seen.name) ? seen.name + " · " + id : id;
         if (seen === undefined) return <tr key={id} data-state="unknown">
           <th scope="row"><span className="mobile-label" aria-hidden="true">Project</span>{id}</th>
           <td colSpan={5}>No observation for this project · price, change and risk facts unknown</td></tr>;
@@ -110,8 +108,8 @@ export function WatchlistTable({read, caption}: {read: WatchlistRead; caption: s
           <td><span className="mobile-label" aria-hidden="true">Indicative price</span>{priceText(seen.price)}</td>
           <td><span className="mobile-label" aria-hidden="true">Change</span>{changeText(seen.change)}</td>
           <td><span className="mobile-label" aria-hidden="true">Risk facts</span><RiskBadge facts={seen.risk} project={label}/></td>
-          <td><span className="mobile-label" aria-hidden="true">Source</span>{neutral(seen.source) ? seen.source : "Source unknown"}</td>
+          <td><span className="mobile-label" aria-hidden="true">Source</span>{short(seen.source) ? seen.source : "Source unknown"}</td>
           <td><span className="mobile-label" aria-hidden="true">Observed at (UTC)</span>
-            {typeof seen.observedAt === "string" && UTC.test(seen.observedAt) ? seen.observedAt : "Time unknown"}</td></tr>;
+            {isUtcTime(seen.observedAt) ? seen.observedAt : "Time unknown"}</td></tr>;
       })}</tbody></table></>;
 }

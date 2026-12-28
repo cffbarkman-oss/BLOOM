@@ -460,12 +460,6 @@ test("clampLimit is bounded, idempotent and monotonic for any number", () => {
     assert.equal(clampLimit(size), size);
     if (Number.isFinite(first) && Number.isFinite(second) && first <= second) assert.ok(size <= clampLimit(second));
   }), { seed: 110906, numRuns: 500 });
-  // Untyped callers: a non-number is never coerced into a page size.
-  const rows = Array.from({ length: MAX_LIMIT + 1 }, (_, n) => ({ id: "row-" + n }));
-  for (const limit of ["7", null, true, [7], { valueOf: () => 7 }] as unknown as number[]) {
-    assert.equal(clampLimit(limit), DEFAULT_LIMIT, String(limit));
-    assert.equal(paginate(rows, limit).items.length, DEFAULT_LIMIT, String(limit));
-  }
 });
 
 /**
@@ -760,7 +754,7 @@ test("any page size follows the one contract: clamp a finite number, default the
     [201, 200], [2 ** 32, 200], [Number.MAX_SAFE_INTEGER + 1, 200], [Number.MAX_VALUE, 200],
     // Anything else counts as no limit, so an infinity never asks for the largest page.
     [undefined, 50], [Number.NaN, 50], [Number.POSITIVE_INFINITY, 50], [Number.NEGATIVE_INFINITY, 50], [null, 50],
-    ["200", 50], ["1e3", 50], [200n, 50], [new Number(7), 50], [false, 50], [{}, 50],
+    ["200", 50], ["1e3", 50], [200n, 50], [new Number(7), 50], [false, 50], [true, 50], [{}, 50], [[7], 50], [{ valueOf: () => 7 }, 50],
   ];
   for (const [input, size] of table) {
     assert.equal(clampLimit(input as number), size, String(input));

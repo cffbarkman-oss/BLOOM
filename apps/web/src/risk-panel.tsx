@@ -1,4 +1,5 @@
 import type { Input } from "@bark/evidence";
+import { isUtcTime, neutral } from "./text-screen.js";
 
 // One plain token risk fact. Present or not present is the observation; the panel never rates it.
 export type RiskFinding = {readonly present: boolean; readonly detail: string};
@@ -15,27 +16,25 @@ export const riskStateWords: Readonly<Record<RiskEvidence, string>> = {
   observed: "Observed", unknown: "Unknown — no observation", unavailable: "Unavailable — source could not supply this read",
 };
 const INVALID = "Unknown — reading invalid and not used";
-const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;
 
-// The wording screen of neutralText (@bark/evidence). It cannot be imported at run time: that
-// package reads files through node:fs, which the browser bundle cannot load.
-function neutral(text: string): boolean {
-  return text.trim().length > 0 && !/safe|clean|trusted|scam/i.test(text.normalize("NFKC")) && !/[\u0000-\u001f\u007f]/.test(text);
-}
 function wording(text: unknown, fallback: string): string {
-  return typeof text === "string" && neutral(text) ? text : fallback;
+  return neutral(text) ? text : fallback;
+}
+// An own field of an untrusted record. An inherited field is not part of the reading.
+function own(record: unknown, key: string): unknown {
+  return record !== null && typeof record === "object" && Object.hasOwn(record, key) ? (record as Record<string, unknown>)[key] : undefined;
 }
 
 // Anything that is not a well-formed observation reads as unknown, never as observed or absent.
 export function riskRow(fact: RiskFact): {state: RiskEvidence; stateText: string; reading: string} {
   const reading: unknown = fact.reading;
-  const state: unknown = reading !== null && typeof reading === "object" ? (reading as {state?: unknown}).state : undefined;
+  const state = own(reading, "state");
   if (state === "unknown" || state === "unavailable") return {state, stateText: riskStateWords[state], reading: "Not established"};
   if (state === "observed") {
-    const value: unknown = (reading as {value?: unknown}).value;
-    const present: unknown = value !== null && typeof value === "object" ? (value as {present?: unknown}).present : undefined;
+    const value = own(reading, "value");
+    const present = own(value, "present");
     if (typeof present === "boolean") {
-      const detail = wording((value as {detail?: unknown}).detail, "Detail withheld by evidence policy");
+      const detail = wording(own(value, "detail"), "Detail withheld by evidence policy");
       return {state, stateText: riskStateWords.observed, reading: (present ? "Present" : "Not present") + " · " + detail};
     }
   }
@@ -57,6 +56,6 @@ export function RiskPanel({facts, caption}: {facts: readonly RiskFact[]; caption
         <td><span className="mobile-label" aria-hidden="true">Reading</span>{reading}</td>
         <td><span className="mobile-label" aria-hidden="true">Source</span>{wording(fact.source, "Source unknown")}</td>
         <td><span className="mobile-label" aria-hidden="true">Observed at (UTC)</span>
-          {typeof fact.observedAt === "string" && UTC.test(fact.observedAt) ? fact.observedAt : "Time unknown"}</td>
+          {isUtcTime(fact.observedAt) ? fact.observedAt : "Time unknown"}</td>
       </tr>)}</tbody></table></>;
 }

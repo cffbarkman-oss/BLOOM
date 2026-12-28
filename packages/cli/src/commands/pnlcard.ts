@@ -3,9 +3,9 @@ import { existsSync, writeFileSync } from "node:fs";
 import { type Args, fail } from "./shared.js";
 import { readFills } from "./fill-input.js";
 
-async function commandPnlcard(args: Args): Promise<void> {
-    const walletAt = process.argv.indexOf("--wallet");
-    const cardWallet = walletAt >= 0 ? (process.argv[walletAt + 1] ?? "") : "";
+async function commandPnlcard(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const walletAt = argv.indexOf("--wallet");
+    const cardWallet = walletAt >= 0 ? (argv[walletAt + 1] ?? "") : "";
     if (cardWallet.length === 0) fail("pnlcard: --wallet is required", 2);
     if (!existsSync(args.target)) fail("pnlcard: no such fills file: " + args.target, 2);
     let input: ReturnType<typeof readFills>;
@@ -27,9 +27,9 @@ async function commandPnlcard(args: Args): Promise<void> {
       process.stderr.write("pnlcard: no price source; unrealized PnL is unknown for "
         + result.unvalued.length + " held mint(s)" + String.fromCharCode(10));
     }
-    const outAt = process.argv.indexOf("--out");
+    const outAt = argv.indexOf("--out");
     if (outAt >= 0) {
-      const out = process.argv[outAt + 1] ?? "";
+      const out = argv[outAt + 1] ?? "";
       if (out.length === 0) fail("pnlcard: --out needs a path", 2);
       writeFileSync(out, card + String.fromCharCode(10));
       process.stdout.write("wrote " + out + String.fromCharCode(10));

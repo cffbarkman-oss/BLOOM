@@ -19,9 +19,16 @@ export interface WalletBuy {
 }
 
 export interface BundleOptions {
-  /** Maximum transaction-index distance inside a slot. Default 5. */
+  /**
+   * Largest transaction-index distance between neighbouring buys inside one slot.
+   * It applies to wallets with no shared funder. Default 5.
+   */
   maxTxGap?: number;
-  /** Slots a single bundle may span when wallets share a funder. Default 1. */
+  /**
+   * Largest slot distance between neighbouring buys that share a funder, at any
+   * transaction index. 0 links buys inside one slot only. The limit is per step,
+   * so a chain of buys can span more slots. Default 1.
+   */
   funderSlotWindow?: number;
   /** Minimum wallets to report a bundle. Default 2. */
   minWallets?: number;
@@ -172,11 +179,9 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
         continue;
       }
       const previous = run[run.length - 1];
-      const adjacent =
-        previous !== undefined &&
-        (buy.slot === previous.slot
-          ? buy.txIndex - previous.txIndex <= maxTxGap
-          : buy.slot - previous.slot <= slotWindow);
+      // The shared funder is the link, so the transaction index does not count.
+      // Spreading the buys across a block must not hide them.
+      const adjacent = previous !== undefined && buy.slot - previous.slot <= slotWindow;
       if (previous !== undefined && adjacent) {
         run.push(buy);
       } else {

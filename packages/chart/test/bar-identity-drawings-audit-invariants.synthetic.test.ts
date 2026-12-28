@@ -429,14 +429,17 @@ test("the text bound and control character rule hold on add and on retext", () =
   for (const text of ["x".repeat(281), "\u{1F680}".repeat(141)]) {
     for (const edit of both(text)) assert.throws(() => applyDrawingEdit(base, edit), /longer than 280/);
   }
-  for (const code of [...Array.from({ length: 32 }, (_, i) => i), 127]) {
+  // C0, DEL and C1 controls.
+  for (const code of [...Array.from({ length: 32 }, (_, i) => i), ...Array.from({ length: 33 }, (_, i) => 127 + i)]) {
     for (const edit of both("a" + String.fromCharCode(code) + "b")) {
-      assert.throws(() => applyDrawingEdit(base, edit), /control characters/, "code " + code);
+      assert.throws(() => applyDrawingEdit(base, edit), /must not contain control characters/, "code " + code);
     }
   }
-  // Current behavior (follow-up): C1 controls and bidirectional overrides are still accepted.
-  for (const text of ["a\u0085b", "a\u202eb"]) {
-    for (const edit of both(text)) assert.doesNotThrow(() => applyDrawingEdit(base, edit));
+  // Bidirectional marks, embeddings, overrides and isolates.
+  for (const code of [0x061c, 0x200e, 0x200f, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069]) {
+    for (const edit of both("a" + String.fromCharCode(code) + "b")) {
+      assert.throws(() => applyDrawingEdit(base, edit), /must not contain bidirectional control characters/, "code " + code);
+    }
   }
 });
 

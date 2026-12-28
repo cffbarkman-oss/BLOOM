@@ -238,14 +238,14 @@ export class FileBucketStore implements BucketStore {
 
 function refill(state: BucketState | undefined, policy: Required<BucketPolicy>, at: number): BucketState {
   const full = capacity(policy);
-  if (state && (state.max !== policy.max || state.windowSeconds !== policy.windowSeconds || state.refill !== policy.refill))
-    throw new Error("Bucket policy changed; use a reviewed store migration");
   if (!state || at >= state.resetAt) {
-    return {
-      ...policy, units: full, lastAt: at,
-      resetAt: policy.refill === "window" ? addTime(at, policy.windowSeconds) : at,
-    };
+    const resetAt = policy.refill === "window" ? addTime(at, policy.windowSeconds) : at;
+    return { ...policy, units: full, lastAt: at, resetAt };
   }
+  // Only a live bucket holds spend that a changed policy could reset or reprice.
+  // An expired one is full again, and prune deletes it under the same condition.
+  if (state.max !== policy.max || state.windowSeconds !== policy.windowSeconds || state.refill !== policy.refill)
+    throw new Error("Bucket policy changed; use a reviewed store migration");
   if (policy.refill === "window") return { ...state, lastAt: at };
   // Before resetAt, this product is bounded by the unfilled capacity.
   const units = Math.min(full, state.units + (at - state.lastAt) * policy.max);

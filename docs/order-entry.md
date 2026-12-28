@@ -13,27 +13,49 @@ submission belongs to @bark/execution; this layer ends at submission.
 ## The state machine
 
 ~~~text
-idle -> quoting -> quoted -> signing -> submitted
-            |         |
-            |         +-> cancelled   (quote expired)
-            +-> cancelled               (user backed out)
+idle -> quoting -> quoted -> signing -> signed -> submitted
+          |          |          |
+          |          |          +-> cancelled (definitive wallet decline)
+          |          +-> cancelled (cancel or expiry)
+          +-> cancelled (cancel)
+
+cancelled -> quoting (new request)
 ~~~
 
-One rule does most of the work: **an expired quote cannot be signed**, however eager the user is.
-Expiry is checked against lastValidBlockHeight, not a timer, because a timer and a blockchain
-disagree exactly when it matters.
+Pass the generation from `requestQuote()` to `receiveQuote(quote, generation)`.
+A late response cannot fill a new request. Each delivery uses one snapshot.
+`expectedOut`, `minOut` and `lastValidBlockHeight` must be positive u64 bigints.
+The minimum cannot exceed the expected output. `totalLamports` is a u64 bigint and may be zero.
 
-Pass the generation returned by `requestQuote()` to `receiveQuote(quote, generation)`. A delayed completion from a cancelled request cannot fill a later request.
+While `quoted`, call `previewQuote()` and display the returned preview.
+Keep that object for `beginSigning(currentBlockHeight, shown)`.
+Signing checks the state and height first.
+An unavailable height leaves the quote ready for another check.
+The last valid block still permits signing.
+A later block cancels the entry even without a preview.
 
-When the quote has expired the entry cancels and discards the quote, so no later code path can sign
-it. That invariant - a cancelled entry holds nothing signable - is what the tests check.
+Cancellation before signing, expiry and definitive wallet decline discard both quote and preview.
+A timeout leaves the entry in `signing`. Reconcile an unknown outcome before retrying.
+Only `markSigned()` permits `markSubmitted()`.
 
 ---
 
 ## The preview states the worst case
 
-preview(quote, expectedOutAtQuote) returns expected output, minimum output, slippage in basis points,
-and the total lamports the wallet needs. The maximum slippage rounds up to whole basis points. The sentence it produces is the confirmation text:
+`previewQuote()` returns one frozen object per accepted quote.
+It uses the held expected output as the slippage baseline.
+Repeated calls return the same object while `quoted`.
+Signing rejects copies, standalone previews and previews from other entries.
+Even an identical replacement needs its own preview.
+A mismatch leaves the current quote and preview intact.
+
+The object identifies which quote the caller displayed.
+It cannot prove that the user saw it or consented.
+
+The standalone helper `preview(quote, expectedOutAtQuote)` accepts a separate positive u64 baseline.
+It validates the displayed amounts individually. A minimum above the baseline yields zero slippage.
+Loss rounds up to whole basis points using bigint arithmetic.
+The sentence includes the minimum output and total wallet requirement.
 
 > receive about 1000000, at least 970000 (up to 300 bps of slippage); wallet needs 3000000 lamports
 
@@ -46,8 +68,7 @@ rent on a 1 SOL trade.
 ## What it deliberately does not do
 
 - **Fetch quotes.** The caller supplies them; this module holds no network code.
-- **Read a clock or an RPC.** beginSigning(currentBlockHeight) takes the height as an argument, so
-  the guard is testable and the module cannot silently disagree with the chain.
+- **Read a clock or an RPC.** The caller supplies the current block height to `beginSigning`.
 - **Track the order after submission.** @bark/execution has the lifecycle and the settlement
   reconciliation; duplicating it here would create two sources of truth.
 - **Render.** No components, no hotkeys. Those are a design decision, and the state machine is what
@@ -57,7 +78,12 @@ rent on a 1 SOL trade.
 
 ## Tests
 
-Tests cover the happy path, expiry blocking the signature and cancelling, signing at exactly
-the expiry block, an unrequested quote, submission before signing, an impossible expiry, cancel and
-reuse, the preview's slippage and cost sentence, a minimum above the quote not producing negative
-slippage, a zero expectation being refused, stale responses in both delivery orders, and conservative slippage rounding.
+The offline suites in `packages/orderentry/test/` cover the signing path.
+
+- `entry.test.ts` covers submission, stale generations, cancellation and quote copies.
+- `entry-preview-required.synthetic.test.ts` checks identity, expiry precedence, single reads and u64 bounds.
+- `entry-preview-state-invariants.synthetic.test.ts` exercises every status, including preview after replacement.
+- `entry-preview-lifecycle-edges.synthetic.test.ts` checks adjacent heights, rounding boundaries and fee disclosures.
+
+Synthetic trades in `packages/harness/test/scenarios.test.ts` reuse the original preview.
+The submitted state blocks a second signing attempt.
