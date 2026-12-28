@@ -277,6 +277,33 @@ test("a refused replay leaves the kept state as it was", () => {
   assert.equal(port.full, 1);
 });
 
+test("a refused record in the confirming answer leaves the kept state as it was", () => {
+  // First comes a good removal, seen while loading or after the clock was read. The invalid record comes with the answer that confirms it.
+  for (const late of [false, true]) {
+    let inside: (() => void) | undefined;
+    const w = world(), port = counted(w.journal), since = port.since;
+    const clock = () => { const once = inside; inside = undefined; once?.(); return w.at; };
+    const { service } = w.open(port, { clock } as Partial<MessagingOptions>), scope = room(service), other = w.open().service;
+    assert.equal(service.messages(ben, scope).items.length, 4);
+    const kept = w.journal.all().length, remove = () => { other.setMembership(ann, scope.id, ben.principalId, false); };
+    if (late) inside = remove; else remove();
+    let asked: number[] = [];
+    port.since = (count, last, all) => {
+      asked.push(count);
+      return count > kept ? [{ id: "synthetic-bad", at: w.at, kind: "expired", messageId: "synthetic-missing" }] : since(count, last, all);
+    };
+    for (let round = 0; round < 3; round++) {
+      asked = [];
+      assert.throws(() => service.messages(ben, scope), /Invalid messaging journal/);
+      assert.deepEqual(asked, late && round === 0 ? [kept, kept, kept + 1] : [kept, kept + 1], `late ${late}, round ${round}`);
+    }
+    port.since = since;
+    assert.throws(() => service.messages(ben, scope), /Messaging access denied/);
+    assert.equal(service.messages(ann, scope).items.length, 4);
+    assert.equal(port.full, 1);
+  }
+});
+
 test("neither a host hook nor a caller can change what the service keeps", () => {
   const w = world({ abuse: policy }), rooms: unknown[] = [], stored: MessagingRecord[] = [];
   const port = counted(w.journal);
@@ -405,7 +432,7 @@ test("a replaced reader is read in full on every call, and nothing that it retur
   once(() => withoutLeave().map(r => r.kind === "room" ? { ...r, room: { ...r.room, title: "Altered" } } : r));
   assert.deepEqual([shown(), shown()], [{ refused: "Error: Invalid messaging journal" }, denied]);
   once(withoutLeave);
-  assert.equal(service.abuseMetrics(staff).total, 0); // takes one look only, and nothing of it is kept
+  assert.equal(service.abuseMetrics(staff).total, 0); // does not read the clock, and nothing of the other reader is kept
   assert.deepEqual(shown(), denied);
 });
 
@@ -553,7 +580,7 @@ test("what the port did not vouch for is not kept, even when it later vouches fo
   assert.equal(title(), "Unsure title");
   const unsure = port.full;
   assert.equal(service.abuseMetrics(staff).total, 0);
-  assert.equal(port.full, unsure + 1, "a refusal after a full read does not start another");
+  assert.equal(port.full, unsure + 2, "a refusal after a full read starts exactly one more");
   sure = true;
   const before = port.full;
   assert.equal(title(), "Synthetic");
@@ -679,7 +706,8 @@ test("a removal that arrives inside any look at the journal applies to the call 
   };
   const shown = (s: MessagingService, scope: MessageScope) => [s.messages(ann, scope), s.memberships(ann, scope.id), outcome(() => s.room(ben, scope.id))];
   // The second way misses the journal's list, so `since` refuses and names nothing.
-  for (const behind of [false, true]) for (const reopened of [false, true]) for (const [name, call] of Object.entries(calls)) {
+  // With the third, the port hands on its own reader. So `since` refuses from the start.
+  for (const way of ["listed", "behind", "refusing"]) for (const reopened of [false, true]) for (const [name, call] of Object.entries(calls)) {
     let at = 1;
     for (;; at++) {
       let looks = 0, armed = false, wrote = false;
@@ -693,13 +721,13 @@ test("a removal that arrives inside any look at the journal applies to the call 
         wrote = true;
         const record: MessagingRecord = { id: "synthetic-remove", at: w.at, actorId: ann.principalId, kind: "membership",
           membership: { roomId: scope.id, principalId: ben.principalId, state: "left", updatedAt: w.at } };
-        if (behind) (w.journal as unknown as { records: { append(record: MessagingRecord, version: 0): void } }).records.append(record, 0);
+        if (way === "behind") (w.journal as unknown as { records: { append(record: MessagingRecord, version: 0): void } }).records.append(record, 0);
         else w.journal.append(record);
       };
-      port.since = (...given) => { look(); return since(...given); };
+      port.since = (count, last, reader) => { look(); return way === "refusing" ? w.journal.since!(count, last, reader) : since(count, last, reader); };
       port.all = () => { look(); return all(); };
       let instance = w.open(port);
-      const scope = room(instance.service), label = `${name}, look ${at}, behind ${behind}, reopened ${reopened}`;
+      const scope = room(instance.service), label = `${name}, look ${at}, ${way}, reopened ${reopened}`;
       w.at += RETENTION - 1;
       instance.service.send(ben, scope, "Synthetic mine", "synthetic-mine");
       other.send(ann, scope, "Synthetic pending", "synthetic-pending"); // so the first look finds something
@@ -715,13 +743,14 @@ test("a removal that arrives inside any look at the journal applies to the call 
       assert.deepEqual(shown(instance.service, scope), shown(w.open().service, scope), label);
     }
     // Two looks to load, one after the clock, one for each expiry and a last one. A write looks twice more.
-    assert.equal(at - 1, (name === "send" ? 10 : 8) - (reopened ? 1 : 0), name);
+    // After each refusal the whole journal is read, and that is a look too. Nothing is kept, so loading starts with such a read.
+    assert.equal(at - 1, way === "refusing" ? (name === "send" ? 18 : 15) : (name === "send" ? 10 : 8) - (reopened ? 1 : 0), `${name}, ${way}`);
   }
 });
 
 test("records that arrive with the last look of a sweep meet its deadline and clock checks", () => {
   /** The clock read adds one harmless record, so that the sweep has something to confirm in its last look. */
-  const swept = (late: (w: World, scope: MessageScope) => MessagingRecord) => {
+  const swept = (refusing: boolean, late: (w: World, scope: MessageScope) => MessagingRecord) => {
     let armed = false, looks = 0;
     const w = world(), port = counted(w.journal), since = port.since, scope = { kind: "room", id: "synthetic-room" } as const;
     const clock = () => {
@@ -732,7 +761,7 @@ test("records that arrive with the last look of a sweep meet its deadline and cl
     const instance = w.open(port, { clock } as Partial<MessagingOptions>);
     instance.service.createRoom(ann, { kind: "group", title: "Synthetic" }, scope.id);
     instance.service.room(ann, scope.id);
-    port.since = (...given) => { if (armed && ++looks === 3) w.journal.append(late(w, scope)); return since(...given); };
+    port.since = (...given) => { if (armed && ++looks === 3) w.journal.append(late(w, scope)); return refusing ? undefined : since(...given); };
     w.at += RETENTION;
     armed = true;
     const during = outcome(() => instance.service.messages(ann, scope).items);
@@ -740,20 +769,22 @@ test("records that arrive with the last look of a sweep meet its deadline and cl
     assert.ok(looks >= 3 && w.journal.get("synthetic-last"));
     return { w, port, instance, scope, during };
   };
-  const old = swept((_, scope) => ({ id: "synthetic-last", at: START, actorId: ann.principalId, kind: "sent", original: "Synthetic old",
-    message: { id: "synthetic-old", scope, authorId: ann.principalId, createdAt: START, updatedAt: START, expiresAt: START + RETENTION,
-      revision: 1, state: "active", content: [{ kind: "text", text: "Synthetic old" }] } }));
-  const items = (old.during as { value: { state: string; content?: unknown }[] }).value;
-  assert.deepEqual(items.map(m => [m.state, m.content]), [["expired", undefined]], "past its deadline on arrival");
-  assert.equal(old.w.journal.all().filter(r => r.kind === "expired").length, 1);
-  assert.deepEqual(reads(old.instance, [old.scope], ["synthetic-old"]), reads(old.w.open(plain(old.w.journal)), [old.scope], ["synthetic-old"]));
+  for (const refusing of [false, true]) {
+    const old = swept(refusing, (_, scope) => ({ id: "synthetic-last", at: START, actorId: ann.principalId, kind: "sent", original: "Synthetic old",
+      message: { id: "synthetic-old", scope, authorId: ann.principalId, createdAt: START, updatedAt: START, expiresAt: START + RETENTION,
+        revision: 1, state: "active", content: [{ kind: "text", text: "Synthetic old" }] } }));
+    const items = (old.during as { value: { state: string; content?: unknown }[] }).value;
+    assert.deepEqual(items.map(m => [m.state, m.content]), [["expired", undefined]], "past its deadline on arrival");
+    assert.equal(old.w.journal.all().filter(r => r.kind === "expired").length, 1);
+    assert.deepEqual(reads(old.instance, [old.scope], ["synthetic-old"]), reads(old.w.open(plain(old.w.journal)), [old.scope], ["synthetic-old"]));
 
-  const ahead = swept((w, scope) => ({ id: "synthetic-last", at: w.at + 1, actorId: ann.principalId, kind: "membership",
-    membership: { roomId: scope.id, principalId: ben.principalId, state: "left", updatedAt: w.at + 1 } }));
-  assert.deepEqual(ahead.during, { refused: "Error: Messaging clock moved backwards" });
-  ahead.w.at += 1;
-  assert.deepEqual(ahead.instance.service.memberships(ann, ahead.scope.id).map(m => m.state), ["active", "left"]);
-  assert.deepEqual([old.port.full, ahead.port.full], [1, 1]);
+    const ahead = swept(refusing, (w, scope) => ({ id: "synthetic-last", at: w.at + 1, actorId: ann.principalId, kind: "membership",
+      membership: { roomId: scope.id, principalId: ben.principalId, state: "left", updatedAt: w.at + 1 } }));
+    assert.deepEqual(ahead.during, { refused: "Error: Messaging clock moved backwards" });
+    ahead.w.at += 1;
+    assert.deepEqual(ahead.instance.service.memberships(ann, ahead.scope.id).map(m => m.state), ["active", "left"]);
+    if (!refusing) assert.deepEqual([old.port.full, ahead.port.full], [1, 1]);
+  }
 });
 
 test("a call still ends when the journal grows at every look", () => {

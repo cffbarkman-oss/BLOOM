@@ -16,8 +16,8 @@ kept copy costs about 1.5 MB per 1,000 messages.
   written anywhere. It sits in a private `#` field, so a logged or serialized
   service does not show it.
 - **Currency:** on every call the repository must first confirm the kept
-  records and name the ones that came after. Without that, nothing is kept and
-  the next call reads the whole journal again.
+  records and name the ones that came after. Without that, nothing is kept.
+  Both this call and the next one then read the whole journal again.
 
 One more set lives only while a single replay runs. It holds references to
 edit-history containers and no user data of its own. The store group, its

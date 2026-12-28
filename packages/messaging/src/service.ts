@@ -244,8 +244,6 @@ interface Replayed {
   readonly state: State;
   readonly records: MessagingRecord[];
   readonly reader: () => readonly MessagingRecord[];
-  /** Read in full, with nothing from `since` added yet. */
-  whole: boolean;
 }
 
 /** Validate every historical transition, including superseded content. External
@@ -499,13 +497,13 @@ export class MessagingService {
     return this.repository.since?.(from.records.length, from.records.at(-1)?.id ?? "", from.reader);
   }
   private extend(from: Replayed, added: readonly MessagingRecord[]): Replayed {
-    return { state: replay(added, copyState(from.state)), records: [...from.records, ...added], reader: from.reader, whole: false };
+    return { state: replay(added, copyState(from.state)), records: [...from.records, ...added], reader: from.reader };
   }
   /** Read the whole journal. It must still start with the records in `prefix`. */
   private readAll(prefix: readonly MessagingRecord[] = []): Replayed {
     const reader = this.repository.all, records = [...reader.call(this.repository)];
     if (prefix.some((record, i) => !isDeepStrictEqual(records[i], record))) throw new Error("Invalid messaging journal");
-    return { state: replay(records), records, reader, whole: true };
+    return { state: replay(records), records, reader };
   }
   /** The replay of the whole journal as it is now. The kept replay is only a
    * start: on every call the repository must confirm it and name what came
@@ -517,14 +515,15 @@ export class MessagingService {
   }
   /** Keep `from` if the repository vouches for it, and return what is current.
    * The repository is host code, so the journal can grow inside this question
-   * too. So the records that it names are applied to the result. After a refusal
-   * the journal is read in full, unless `from` already is such a read. It asks
-   * only once, so a busy journal cannot hold a call here. */
+   * too, whatever it answers. So the named records are applied to the result
+   * before anything is kept. If one of them is refused, the kept replay stays as
+   * it was. After a refusal to answer, nothing is kept and the journal is read in
+   * full, even if `from` was just read that way. It asks only once, so a busy
+   * journal cannot hold a call here. */
   private confirm(from: Replayed): Replayed {
-    const added = this.added(from);
+    const added = this.added(from), current = added && added.length > 0 ? this.extend(from, added) : from;
     this.#kept = added && from;
-    if (added) return added.length > 0 ? this.extend(from, added) : from;
-    return from.whole ? from : this.readAll(from.records);
+    return added ? current : this.readAll(from.records);
   }
   private base(at: number, actorId: string) { return { id: "message-event-" + randomUUID(), at, actorId }; }
   private append(record: MessagingRecord): void {
@@ -600,7 +599,6 @@ export class MessagingService {
           if (!added) { now = this.readAll(now.records); return; }
           replay(added, now.state);
           for (const record of added) now.records.push(record);
-          now.whole = false;
         });
         if (now.state.messages.get(next.id)?.state !== "expired") throw new Error("Invalid messaging journal");
       }
