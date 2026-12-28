@@ -7,7 +7,8 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 
-type ReportRow = { id: string; verdict: string };
+type Side = { [field: string]: unknown };
+type ReportRow = { id: string; verdict: string; oracle: Side; implementation: Side };
 type Entry = { finding: string; fromCount: number; toCount: number; resolvedBy: string; ruleRef: string };
 type Cohort = {
   area: string; cohort: string; count: number; finding?: string; idsSha256: string; ids: string[];
@@ -30,25 +31,35 @@ const childEnv = {
 };
 
 /**
+ * What the implementation returns for a row that disagrees again. After a real fix, both sides of the row are
+ * equal. So the verdict alone is no witness: the evidence check reads the values of findings 001 and 003.
+ */
+function disagreeing({ id, oracle }: ReportRow): Side {
+  if (/^f2\.dbc\.synthetic\.\d+\.0\./.test(id)) return { ...oracle, sqrt: { $bigint: "0" } };
+  if (/^f3\.[AB]\./.test(id)) return { ...oracle, idealRate: { unavailable: "synthetic witness" } };
+  return { unavailable: "synthetic witness" };
+}
+
+/**
  * A disposable Git repository with the reports, the index and the finding rows in their frozen state: rows
- * that a recorded resolution already closed disagree again, and no entry is left. So these tests start from
- * the frozen counts whatever has been resolved since.
+ * that a recorded resolution in `source` already closed disagree again, and no entry is left. So these tests
+ * start from the frozen counts whatever has been resolved since.
  */
 class Repo {
   readonly root = mkdtempSync(join(tmpdir(), "round4-resolution-"));
   readonly frozen: Index;
 
-  constructor() {
+  constructor(source = ".") {
     // Empty stand-ins for the per-area freshness checks, which have their own tests: a
     // hand-edited report copy would fail them before the cohort comparison is reached.
     mkdirSync(join(this.root, "scripts"));
     for (const name of ["oracle-diff", "oracle-diff-f1", "oracle-diff-f2", "oracle-diff-f3", "oracle-diff-f4", "oracle-diff-f5"]) {
       writeFileSync(join(this.root, "scripts", name + ".mjs"), "");
     }
-    const current = readJson<Index>(".", indexPath);
+    const current = readJson<Index>(source, indexPath);
     for (const path of [indexPath, findingsPath, ...current.areas.map(area => area.report)]) {
       mkdirSync(dirname(join(this.root, path)), { recursive: true });
-      writeFileSync(join(this.root, path), readFileSync(path));
+      writeFileSync(join(this.root, path), readFileSync(join(source, path)));
     }
     for (const row of current.triage) this.#setVerdicts(row.area, row.resolution?.resolvedIds ?? [], "disagree");
     this.entries([]);
@@ -95,6 +106,7 @@ class Repo {
       const row = rows.find(item => item.id === id);
       assert.ok(row && row.verdict !== verdict, id);
       row.verdict = verdict;
+      row.implementation = verdict === "agree" ? row.oracle : disagreeing(row);
     }
     writeFileSync(join(this.root, report), JSON.stringify(rows, null, 2) + "\n");
   }
@@ -277,42 +289,61 @@ test("round-four open finding register matches recorded synthetic report evidenc
   }
 });
 
-test("round-four checks accept a changed cohort only through its exact, self-citing resolution entry", t => {
-  const repo = new Repo();
-  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
-  const findings = readFileSync(join(repo.root, findingsPath), "utf8");
-  // One cohort loses two rows and another loses all, like the two fixes behind the owner rule.
-  for (const [finding, keep] of [["R4-ORACLE-006", 27], ["R4-ORACLE-001", 0]] as const) {
-    const cohort = repo.row(finding);
-    const resolved = cohort.ids.slice(keep);
-    repo.reset("fix-" + finding);
-    repo.agree(cohort.area, resolved);
-    repo.entries([entry(finding, cohort.count, keep)]);
-    repo.passes([differ], "regenerate the index");
-    repo.commit("fix(review-synthetic-fix): resolve rows of one cohort");
-    for (const args of [["--check"], [finding]]) repo.passes([evidence, ...args], finding);
-    repo.passes([differ, "--check"], finding);
+test("round-four checks accept a changed cohort only through its exact, self-citing resolution entry", async t => {
+  const recorded = new Repo();
+  t.after(() => rmSync(recorded.root, { recursive: true, force: true }));
+  // The state after every finding is fixed: both sides of each row are equal and every witness is still there.
+  const cohorts = recorded.frozen.triage.filter(row => row.finding !== undefined);
+  assert.equal(cohorts.length, 10);
+  recorded.reset("all-fixed");
+  for (const row of cohorts) recorded.agree(row.area, row.ids);
+  recorded.entries(cohorts.map(row => entry(row.finding!, row.count, 0)));
+  recorded.passes([differ], "regenerate the index");
+  recorded.commit("fix(review-synthetic-fix): resolve every finding");
+  for (const command of [[differ, "--check"], [evidence, "--check"]]) recorded.passes(command, "every finding resolved");
 
-    const index = readJson<Index>(repo.root, indexPath);
-    const live = repo.row(finding, index);
-    assert.equal(live.count, keep);
-    assert.deepEqual(live.ids, cohort.ids.slice(0, keep));
-    assert.equal(live.idsSha256, sha256(JSON.stringify(live.ids)));
-    assert.deepEqual(live.resolution, {
-      fromCount: cohort.count, toCount: keep, resolvedBy: "synthetic-fix", ruleRef: "owner 2026-12-17 B4 A", resolvedIds: resolved,
+  // These tests must hold on the pull requests that resolve the findings, so they also start from that state.
+  for (const [start, source] of [["the recorded reports", "."], ["reports with every finding resolved", recorded.root]] as const) {
+    await t.test("starting from " + start, t => {
+      const repo = new Repo(source);
+      t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+      assert.deepEqual(repo.frozen, recorded.frozen);
+      repo.passes([evidence, "--check"], "the frozen state");
+      const findings = readFileSync(join(repo.root, findingsPath), "utf8");
+      // One cohort loses two rows and the others lose all or most, like the fixes behind the owner rule.
+      for (const [finding, keep] of [["R4-ORACLE-006", 27], ["R4-ORACLE-001", 0], ["R4-ORACLE-003", 1]] as const) {
+        const cohort = repo.row(finding);
+        const resolved = cohort.ids.slice(keep);
+        repo.reset("fix-" + finding);
+        repo.agree(cohort.area, resolved);
+        repo.entries([entry(finding, cohort.count, keep)]);
+        repo.passes([differ], "regenerate the index");
+        repo.commit("fix(review-synthetic-fix): resolve rows of one cohort");
+        for (const args of [["--check"], [finding]]) repo.passes([evidence, ...args], finding);
+        repo.passes([differ, "--check"], finding);
+
+        const index = readJson<Index>(repo.root, indexPath);
+        const live = repo.row(finding, index);
+        assert.equal(live.count, keep);
+        assert.deepEqual(live.ids, cohort.ids.slice(0, keep));
+        assert.equal(live.idsSha256, sha256(JSON.stringify(live.ids)));
+        assert.deepEqual(live.resolution, {
+          fromCount: cohort.count, toCount: keep, resolvedBy: "synthetic-fix", ruleRef: "owner 2026-12-17 B4 A", resolvedIds: resolved,
+        });
+        assert.equal(index.disagree, repo.frozen.disagree - resolved.length);
+        // Every other cohort keeps its bytes, and the frozen finding rows are untouched.
+        assert.deepEqual(index.triage.filter(row => row.finding !== finding), repo.frozen.triage.filter(row => row.finding !== finding));
+        assert.equal(readFileSync(join(repo.root, findingsPath), "utf8"), findings);
+
+        // The entry still counts once the pull request is merged under a subject that names no item.
+        repo.git("checkout", "--quiet", "main");
+        repo.git("checkout", "--quiet", "-B", "trunk-" + finding);
+        repo.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request from synthetic", "fix-" + finding);
+        repo.passes([differ, "--check"], finding + " after the merge");
+        repo.passes([evidence, "--check"], finding + " after the merge");
+        repo.git("checkout", "--quiet", "main");
+      }
     });
-    assert.equal(index.disagree, repo.frozen.disagree - resolved.length);
-    // Every other cohort keeps its bytes, and the frozen finding rows are untouched.
-    assert.deepEqual(index.triage.filter(row => row.finding !== finding), repo.frozen.triage.filter(row => row.finding !== finding));
-    assert.equal(readFileSync(join(repo.root, findingsPath), "utf8"), findings);
-
-    // The entry still counts once the pull request is merged under a subject that names no item.
-    repo.git("checkout", "--quiet", "main");
-    repo.git("checkout", "--quiet", "-B", "trunk-" + finding);
-    repo.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request from synthetic", "fix-" + finding);
-    repo.passes([differ, "--check"], finding + " after the merge");
-    repo.passes([evidence, "--check"], finding + " after the merge");
-    repo.git("checkout", "--quiet", "main");
   }
 });
 
@@ -351,7 +382,7 @@ test("round-four checks refuse every other count, entry or frozen-row change", a
   repo.agree(cohort.area, cohort.ids.slice(28));
   repo.entries([entry(finding, 29, 28)]);
   repo.passes([differ], "regenerate the index");
-  repo.commit("fix(review-synthetic-fix): resolve one row");
+  const fix = repo.commit("fix(review-synthetic-fix): resolve one row");
   repo.passes([differ, "--check"], "control");
   repo.passes([evidence, "--check"], "control");
 
@@ -420,9 +451,44 @@ test("round-four checks refuse every other count, entry or frozen-row change", a
     repo.disagree(cohort.area, cohort.ids.slice(28));
     repo.passes([differ], "regenerate the index");
     repo.commit("fix(review-synthetic-later): swap one row at the same count");
-    const swapped = /R4-ORACLE-006 resolution entry was added by commit [0-9a-f]{40} without the present disagreeing ids/;
+    const swapped = /R4-ORACLE-006 resolution entry was added by commit [0-9a-f]{40}, but the present disagreeing ids came from another pull request, in commit [0-9a-f]{40} that names synthetic-later;/;
     for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.refuses(command, swapped, "a later same-count swap");
     repo.git("checkout", "--quiet", "main");
+  });
+
+  await t.test("a committed index that the area reports do not bear out", () => {
+    const both = (reason: RegExp, label: string): void => {
+      for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.refuses(command, reason, label);
+    };
+    repo.git("checkout", "--quiet", "--force", "--detach", fix);
+    // The entry and the index still say 28, but all 29 reviewed rows disagree in the report.
+    repo.disagree(cohort.area, cohort.ids.slice(28));
+    both(/R4-ORACLE-006 has a resolution entry, but its count is still the frozen 29/, "the resolved row disagrees again");
+    // The count is right again, but the index and the reports name different rows.
+    repo.agree(cohort.area, cohort.ids.slice(0, 1));
+    both(/round-four index (?:is )?(?:stale|differs)/, "another row is resolved");
+    // Without an entry, a frozen index does not hide a changed cohort either.
+    repo.reset("stale-index");
+    repo.agree(cohort.area, cohort.ids.slice(28));
+    both(changed, "a frozen index");
+    repo.git("checkout", "--quiet", "--force", "main");
+  });
+
+  await t.test("a reviewed row that is deleted or renamed instead of resolved", () => {
+    const dbc = repo.row("R4-ORACLE-001");
+    const report = join(repo.root, repo.frozen.areas.find(area => area.area === dbc.area)!.report);
+    const gone = /DBC synthetic terminal price boundary reviewed row is gone from the F2 report \(f2\.dbc\.synthetic\./;
+    for (const [label, keep, change] of [
+      ["every row deleted", 0, rows => rows.filter(row => !dbc.ids.includes(row.id))],
+      ["one row deleted", 39, rows => rows.filter(row => row.id !== dbc.ids[39])],
+      ["one row renamed", 39, rows => rows.map(row => row.id === dbc.ids[39] ? { ...row, id: row.id + "-renamed", verdict: "agree" } : row)],
+    ] as [string, number, (rows: ReportRow[]) => ReportRow[]][]) {
+      repo.reset("gone");
+      writeFileSync(report, JSON.stringify(change(JSON.parse(readFileSync(report, "utf8")) as ReportRow[]), null, 2) + "\n");
+      repo.entries([entry("R4-ORACLE-001", 40, keep)]);
+      for (const command of [[differ], [differ, "--check"], [evidence, "--check"]]) repo.refuses(command, gone, label);
+    }
+    repo.git("checkout", "--quiet", "--force", "main");
   });
 
   await t.test("a change to a cohort that has no finding", () => {
@@ -469,21 +535,34 @@ test("round-four checks refuse a resolution entry that its own pull request did 
     if (item === "synthetic-other") repo.refuses([differ, "--check"], reason, subject);
   }
 
-  // Added first without the index that records its rows, then followed by the index.
+  // One pull request may add the entry first and the index that records its rows in a later commit.
+  const later = /R4-ORACLE-006 resolution entry was added by commit [0-9a-f]{40}, but the present disagreeing ids came from another pull request/;
   repo.reset("entry-first");
   repo.entries([entry(finding, 29, 28)]);
   repo.commit("ci(synthetic-fix): the entry alone");
+  both(/R4-ORACLE-006 has a resolution entry, but its count is still the frozen 29/, "the entry without its change");
   repo.agree(cohort.area, cohort.ids.slice(28));
   repo.passes([differ], "regenerate the index");
-  repo.commit("ci(synthetic-fix): the change it records");
-  both(/without the present disagreeing ids/, "the entry came before its change");
-  // The way out that the message names: remove the entry and add it back beside the index.
-  repo.entries([]);
-  repo.commit("ci(synthetic-fix): remove the early entry");
-  repo.entries([entry(finding, 29, 28)]);
-  repo.commit("ci(synthetic-fix): record the change");
-  repo.passes([differ, "--check"], "the entry added with its change");
-  repo.passes([evidence, "--check"], "the entry added with its change");
+  both(/R4-ORACLE-006 resolution entry has its present disagreeing ids only in an uncommitted/, "no commit holds the index yet");
+  const change = repo.commit("fix(review-synthetic-fix): the change it records");
+  for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.passes(command, "the entry before its index");
+  // The commit with the index must name the cited item too.
+  repo.git("checkout", "--quiet", "--detach", "entry-first~1");
+  repo.git("checkout", "--quiet", change, "--", ".");
+  repo.commit("ci(synthetic-other): the change it records");
+  both(later, "the index from another queue item");
+
+  // Merged, both commits still belong to one pull request.
+  repo.git("checkout", "--quiet", "-B", "trunk", "main");
+  repo.commit("ci(synthetic-other): the trunk moves on");
+  repo.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request from synthetic", "entry-first");
+  for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.passes(command, "both commits merged");
+  // A later pull request does not, even when it reuses the queue item id.
+  repo.agree(cohort.area, cohort.ids.slice(0, 1));
+  repo.disagree(cohort.area, cohort.ids.slice(28));
+  repo.passes([differ], "regenerate the index");
+  repo.commit("fix(review-synthetic-fix): swap one row at the same count");
+  both(later, "a swap under the same queue item after the merge");
 });
 
 test("round-four resolution entries have one exact shape and the frozen counts stay as reviewed", async t => {

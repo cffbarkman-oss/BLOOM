@@ -2,7 +2,7 @@
 // Read-only reproduction of report evidence, not an execution or recovery test.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkCitations, matchResolutions, readResolutions } from "../../../scripts/oracle-diff-round4.mjs";
+import { checkCitations, reviewedIndex } from "../../../scripts/oracle-diff-round4.mjs";
 
 const read = file => JSON.parse(readFileSync(file, "utf8"));
 const args = process.argv.slice(2);
@@ -18,9 +18,11 @@ assert.equal(report.synthetic, true);
 assert.equal(report.qualification, false);
 assert.deepEqual(findings.map(item => item.id), review.map(item => item.finding));
 // The finding rows are frozen (G8). Owner decision of 17 Dec 2026, B4 A: a cohort count may differ from
-// its frozen row only through one self-citing resolution entry that records exactly that change.
-const accepted = matchResolutions(readResolutions(), report.triage);
-checkCitations(accepted, report.triage);
+// its frozen row only through one self-citing resolution entry that records exactly that change. Live
+// counts and ids come from the area reports, never from the committed index.
+const { index, accepted } = reviewedIndex();
+assert.deepEqual(report, index, "round-four index differs from the area reports; regenerate after review");
+checkCitations(accepted, index.triage);
 const selected = args[0]?.startsWith("R4-ORACLE-") ? findings.filter(item => item.id === args[0]) : findings;
 assert.ok(selected.length > 0, "unknown finding");
 for (const item of selected) {

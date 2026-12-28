@@ -59,13 +59,34 @@ function main() {
     throw new Error("round-four oracle comparisons require the synthetic test profile");
   }
 
-  const ids = rules.map(() => []);
-  const summaries = areas.map(([area, script, report]) => {
+  const path = INDEX_PATH;
+  const { index, accepted } = reviewedIndex((area, script) => {
     // Invoke the unchanged individual freshness checks, not effectful APIs.
     const result = spawnSync(process.execPath, [script, "--check"], {
       encoding: "utf8", env: { ...process.env, BARK_FRONTIER_PROFILE: "test" },
     });
     if (result.status !== 0) throw new Error(area + " report check failed: " + (result.stderr || result.error || result.status));
+  });
+  const rendered = JSON.stringify(index, null, 2) + "\n";
+  if (args[0] === "--check") {
+    if (readFileSync(path, "utf8") !== rendered) throw new Error("round-four index stale; regenerate after review");
+    checkCitations(accepted, index.triage);
+  } else {
+    writeFileSync(path, rendered);
+  }
+  console.log("round-four synthetic report rows: " + index.total + ", " + index.agree + " agree, " + index.disagree + " disagree");
+}
+
+/**
+ * The index of the area reports as they are now, with the resolution entries it accepts. It throws on a cohort
+ * that is neither in its reviewed state nor covered by an entry. Both round-four checks compare the committed
+ * index with this one, so neither takes a count or an id from that file alone.
+ */
+export function reviewedIndex(checkReport = () => {}) {
+  const ids = rules.map(() => []);
+  const agreeing = {};
+  const summaries = areas.map(([area, script, report]) => {
+    checkReport(area, script);
     const records = JSON.parse(readFileSync(report, "utf8"));
     if (!Array.isArray(records) || records.length === 0) throw new Error(area + " report is empty");
     const distinct = new Set();
@@ -80,6 +101,7 @@ function main() {
       if (matched.length !== 1) throw new Error(area + " disagreement has no unique review disposition");
       ids[matched[0]].push(row.id);
     }
+    agreeing[area] = records.filter(row => row.verdict === "agree").map(row => row.id);
     return { area, report, total: records.length, agree: records.length - disagree, disagree };
   });
   const triage = rules.map(({ pattern, ...rule }, i) => {
@@ -94,7 +116,7 @@ function main() {
     const entry = accepted.find(({ finding }) => finding === row.finding);
     if (entry) {
       const { finding, ...recorded } = entry;
-      row.resolution = { ...recorded, resolvedIds: resolvedIds(row) };
+      row.resolution = { ...recorded, resolvedIds: resolvedIds(row, agreeing[row.area]) };
     } else if (row.idsSha256 !== reviewedIdSets[row.cohort]) {
       throw new Error(row.cohort + " disagreeing id set differs from the reviewed set (sha256 " + row.idsSha256 +
         "); review before recording a new disposition");
@@ -109,15 +131,7 @@ function main() {
     areas: summaries,
     triage,
   };
-  const path = INDEX_PATH;
-  const rendered = JSON.stringify(index, null, 2) + "\n";
-  if (args[0] === "--check") {
-    if (readFileSync(path, "utf8") !== rendered) throw new Error("round-four index stale; regenerate after review");
-    checkCitations(accepted, triage);
-  } else {
-    writeFileSync(path, rendered);
-  }
-  console.log("round-four synthetic report rows: " + index.total + ", " + index.agree + " agree, " + index.disagree + " disagree");
+  return { index, accepted };
 }
 
 const INDEX_PATH = "docs/oracles/round4-diff-index.synthetic.json";
@@ -133,7 +147,7 @@ const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const SUBJECT_ITEM = [/^fix\(review-([a-z0-9-]+)\): /, /^review\(([^()]+)\): /, /^ci\(([^()]+)\): /];
 
 /** The entries on disk, each of the exact shape. No file means no entries, so no changed count is accepted. */
-export function readResolutions() {
+function readResolutions() {
   let text;
   try {
     text = readFileSync(RESOLUTIONS_PATH, "utf8");
@@ -141,9 +155,9 @@ export function readResolutions() {
     if (error.code === "ENOENT") return [];
     throw error;
   }
-  const entries = entriesOf(text);
+  const entries = parsed(text);
   // One canonical rendering, so a repeated JSON key or an odd number form cannot show a reviewer another value.
-  if (entries === null || text !== JSON.stringify(entries, null, 2) + "\n") {
+  if (!Array.isArray(entries) || text !== JSON.stringify(entries, null, 2) + "\n") {
     throw new Error(RESOLUTIONS_PATH + " must be a JSON array, rendered with two-space indentation and one final newline");
   }
   entries.forEach((entry, i) => {
@@ -153,12 +167,11 @@ export function readResolutions() {
   return entries;
 }
 
-function entriesOf(text) {
+function parsed(text) {
   try {
-    const value = JSON.parse(text);
-    return Array.isArray(value) ? value : null;
+    return JSON.parse(text);
   } catch {
-    return null;
+    return undefined;
   }
 }
 
@@ -199,7 +212,8 @@ export function matchResolutions(entries, triage) {
 
 // The reviewed ids of a changed cohort that agree now. The index lists the live and the resolved ids of
 // a cohort, and together they must hash to the frozen pin, so an edited index cannot widen the set.
-function resolvedIds(row) {
+// A resolved id must still be in its area report: deleting or renaming a witness resolves nothing.
+function resolvedIds(row, agreeing) {
   const recorded = JSON.parse(readFileSync(INDEX_PATH, "utf8")).triage?.find(({ cohort }) => cohort === row.cohort);
   const reviewed = [...recorded?.ids ?? [], ...recorded?.resolution?.resolvedIds ?? []].sort();
   if (idSetDigest(reviewed) !== reviewedIdSets[row.cohort]) {
@@ -209,35 +223,52 @@ function resolvedIds(row) {
   if (added !== undefined) {
     throw new Error(row.cohort + " has a disagreeing id outside the reviewed set (" + added + "); a resolution entry covers removed rows only");
   }
-  return reviewed.filter(id => !row.ids.includes(id));
+  const resolved = reviewed.filter(id => !row.ids.includes(id));
+  const missing = resolved.find(id => !agreeing.includes(id));
+  if (missing !== undefined) {
+    throw new Error(row.cohort + " reviewed row is gone from the " + row.area + " report (" + missing +
+      "); a resolved row stays there with the verdict agree");
+  }
+  return resolved;
 }
 
 /**
- * The self-citation: the subject of the commit that added an entry must name its queue item. That
- * commit must also hold the index with the cohort's present id set, so a later same-count swap needs its own entry.
+ * The self-citation: the subject of the commit that added an entry must name its queue item. The
+ * present id set of the cohort must come from the same pull request, so a later same-count swap needs its own entry.
  */
 export function checkCitations(accepted, triage) {
   const root = process.cwd();
+  const itemOf = commit => {
+    const subject = registerGit(root, ["show", "-s", "--format=%s", commit]).toString("utf8").trim();
+    return SUBJECT_ITEM.map(pattern => pattern.exec(subject)?.[1]).find(Boolean) ?? "no queue item";
+  };
   for (const entry of accepted) {
     const refuse = reason => { throw new Error(entry.finding + " resolution entry " + reason); };
-    const same = text => (entriesOf(text) ?? []).some(other => JSON.stringify(other) === JSON.stringify(entry));
-    let commit;
-    try {
-      ({ commit } = resolveSelfRow(root, RESOLUTIONS_PATH, same));
-    } catch (error) {
-      refuse("has no readable introducing commit: " + error.message);
-    }
-    if (commit === null) refuse("is not committed yet, so no commit shows which queue item added it");
-    const subject = registerGit(root, ["show", "-s", "--format=%s", commit]).toString("utf8").trim();
-    const item = SUBJECT_ITEM.map(pattern => pattern.exec(subject)?.[1]).find(Boolean);
-    if (item !== entry.resolvedBy) {
-      refuse("cites " + entry.resolvedBy + ", but commit " + commit + " that added it names " + (item ?? "no queue item"));
-    }
-    const index = readGitFile(root, commit, INDEX_PATH);
-    const recorded = index && JSON.parse(index.toString("utf8")).triage?.find(({ finding }) => finding === entry.finding);
-    if (recorded?.idsSha256 !== triage.find(({ finding }) => finding === entry.finding).idsSha256) {
-      refuse("was added by commit " + commit + " without the present disagreeing ids in " + INDEX_PATH +
-        "; remove it, then add an entry in the commit that holds the regenerated index");
+    const introduction = (path, holds) => {
+      try {
+        return resolveSelfRow(root, path, holds);
+      } catch (error) {
+        return refuse("has no readable introducing commit in " + path + ": " + error.message);
+      }
+    };
+    const added = introduction(RESOLUTIONS_PATH, text => {
+      const entries = parsed(text);
+      return Array.isArray(entries) && entries.some(other => JSON.stringify(other) === JSON.stringify(entry));
+    });
+    if (added.commit === null) refuse("is not committed yet, so no commit shows which queue item added it");
+    const item = itemOf(added.commit);
+    if (item !== entry.resolvedBy) refuse("cites " + entry.resolvedBy + ", but commit " + added.commit + " that added it names " + item);
+
+    const { idsSha256 } = triage.find(({ finding }) => finding === entry.finding);
+    const holdsPresentIds = text => parsed(text)?.triage?.find(({ finding }) => finding === entry.finding)?.idsSha256 === idsSha256;
+    if (holdsPresentIds(readGitFile(root, added.commit, INDEX_PATH)?.toString("utf8"))) continue;
+    // The index may follow its entry inside one pull request: the same queue item, brought to HEAD by the same merges.
+    const indexed = introduction(INDEX_PATH, holdsPresentIds);
+    if (indexed.commit === null) refuse("has its present disagreeing ids only in an uncommitted " + INDEX_PATH);
+    const indexItem = itemOf(indexed.commit);
+    if (indexItem !== entry.resolvedBy || indexed.mergedOnto.join() !== added.mergedOnto.join()) {
+      refuse("was added by commit " + added.commit + ", but the present disagreeing ids came from another pull request, in commit " +
+        indexed.commit + " that names " + indexItem + "; a pull request that changes them adds its own entry");
     }
   }
 }
