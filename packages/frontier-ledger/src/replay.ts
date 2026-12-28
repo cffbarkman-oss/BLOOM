@@ -73,7 +73,7 @@ function unpack(value: unknown, above: readonly unknown[] = []): unknown {
     case "date": return new Date(unpack(data) as number);
   }
   check(type === "array" || type === "object", "unknown evidence form");
-  const made = type === "array" ? new Array(data as number) : {};
+  const made: object = type === "array" ? Object.assign([], { length: data }) : {};
   for (const [key, v] of fields) {
     Object.defineProperty(made, key, { value: unpack(v, [...above, made]), enumerable: true, writable: true, configurable: true });
   }
