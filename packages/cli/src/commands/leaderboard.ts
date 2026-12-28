@@ -3,9 +3,9 @@ import { existsSync } from "node:fs";
 import { type Args, fail, serializeJson } from "./shared.js";
 import { readFills } from "./fill-input.js";
 
-async function commandLeaderboard(args: Args): Promise<void> {
-    const topAt = process.argv.indexOf("--top");
-    const top = topAt >= 0 ? Number(process.argv[topAt + 1] ?? "10") : 10;
+async function commandLeaderboard(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const topAt = argv.indexOf("--top");
+    const top = topAt >= 0 ? Number(argv[topAt + 1] ?? "10") : 10;
     if (!Number.isInteger(top) || top < 0) fail("leaderboard: --top must be a non-negative integer", 2);
     if (!existsSync(args.target)) fail("leaderboard: no such fills file: " + args.target, 2);
     let input: ReturnType<typeof readFills>;

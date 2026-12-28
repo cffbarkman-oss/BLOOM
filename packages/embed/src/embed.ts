@@ -27,6 +27,12 @@ export interface EmbedPartner {
   origins: string[];
 }
 
+/**
+ * Freeze every level (policy, partners, each partner and each origins array) and the verifier
+ * checks the configuration once instead of on every request. To change a frozen policy, for
+ * example to switch a partner off, build a new one and pass that. Any level left unfrozen keeps
+ * the full check on each call, so an edit in place always takes effect.
+ */
 export interface EmbedPolicy {
   /** HMAC-SHA-256 key material: at least 32 bytes of UTF-8 (256 bits). */
   secret: string;
@@ -72,6 +78,11 @@ export type EmbedFailure =
 export type EmbedResult = { ok: true } | { ok: false; reason: EmbedFailure };
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const MINT_BYTES = 32;
+
+/** With the `u` flag this matches only an unpaired surrogate; a valid pair reads as one character. */
+const LONE_SURROGATE = /\p{Surrogate}/u;
 
 /** Minimum HMAC-SHA-256 key length in UTF-8 bytes (256 bits). */
 const MIN_SECRET_BYTES = 32;
@@ -99,6 +110,30 @@ function isStrongSecret(value: unknown): value is string {
   return isNonblankString(value) && Buffer.from(value, "utf8").length >= MIN_SECRET_BYTES;
 }
 
+/**
+ * Base58 text that decodes to exactly 32 bytes, the size of a Solana address.
+ * Character count alone does not prove that. A text of 44 characters can overflow 32 bytes,
+ * and one of 32 can fall short. The regular expression bounds the work first.
+ */
+function isMintAddress(value: string): boolean {
+  if (!BASE58.test(value)) return false;
+  // Big-endian multiply-and-add, one digit at a time. A carry out of the first byte means the value is too large.
+  const bytes = new Uint8Array(MINT_BYTES);
+  for (const digit of value) {
+    let carry = BASE58_ALPHABET.indexOf(digit);
+    for (let i = MINT_BYTES - 1; i >= 0; i--) {
+      carry += bytes[i] * 58;
+      bytes[i] = carry & 0xff;
+      carry >>= 8;
+    }
+    if (carry !== 0) return false;
+  }
+  // Each leading "1" is one leading zero byte, so the length is 32 only if both runs end together.
+  let zeros = 0;
+  while (bytes[zeros] === 0 && value[zeros] === "1") zeros++;
+  return bytes[zeros] !== 0 && value[zeros] !== "1";
+}
+
 function isUnixSecond(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
@@ -115,26 +150,52 @@ function isOrigin(value: unknown): value is string {
   }
 }
 
+/**
+ * Verdicts for policies that can never change again, valid or not. It holds no copy of the
+ * configuration, and the weak keys let a replaced policy be collected.
+ */
+const settledVerdicts = new WeakMap<object, boolean>();
+
 function isPolicy(value: unknown): value is EmbedPolicy {
-  if (!isRecord(value) || !isStrongSecret(ownValue(value, "secret"))) return false;
+  if (value === null || typeof value !== "object") return false;
+  const settled = settledVerdicts.get(value);
+  if (settled !== undefined) return settled;
+  const { valid, immutable } = inspectPolicy(value);
+  if (immutable) settledVerdicts.set(value, valid);
+  return valid;
+}
+
+/**
+ * Checks a policy and reports whether every object behind the verdict is frozen.
+ * Object.freeze is shallow, so each object is tested before it is read, in the same pass that
+ * validates it. A nested object that could still change is therefore never missed.
+ */
+function inspectPolicy(value: object): { valid: boolean; immutable: boolean } {
+  let immutable = Object.isFrozen(value);
+  const verdict = (valid: boolean) => ({ valid, immutable });
+
+  if (!isRecord(value) || !isStrongSecret(ownValue(value, "secret"))) return verdict(false);
   const maxLifetime = ownValue(value, "maxLifetimeSeconds");
   if (maxLifetime !== undefined
-    && !(typeof maxLifetime === "number" && Number.isSafeInteger(maxLifetime) && maxLifetime > 0)) return false;
+    && !(typeof maxLifetime === "number" && Number.isSafeInteger(maxLifetime) && maxLifetime > 0)) return verdict(false);
   const partners = ownValue(value, "partners");
-  if (!isRecord(partners)) return false;
+  immutable &&= Object.isFrozen(partners);
+  if (!isRecord(partners)) return verdict(false);
   for (const partnerId of Object.getOwnPropertyNames(partners)) {
     const partner = partners[partnerId];
+    immutable &&= Object.isFrozen(partner);
     if (!isNonblankString(partnerId) || !isRecord(partner)
-      || typeof ownValue(partner, "enabled") !== "boolean") return false;
+      || typeof ownValue(partner, "enabled") !== "boolean") return verdict(false);
     const origins = ownValue(partner, "origins");
-    if (!Array.isArray(origins)) return false;
+    immutable &&= Object.isFrozen(origins);
+    if (!Array.isArray(origins)) return verdict(false);
     // Array.every would skip missing elements; sparse configuration is not valid.
     for (let i = 0; i < origins.length; i++) {
       const descriptor = Object.getOwnPropertyDescriptor(origins, i);
-      if (descriptor === undefined || !Object.hasOwn(descriptor, "value") || !isOrigin(descriptor.value)) return false;
+      if (descriptor === undefined || !Object.hasOwn(descriptor, "value") || !isOrigin(descriptor.value)) return verdict(false);
     }
   }
-  return true;
+  return verdict(true);
 }
 
 /**
@@ -185,7 +246,7 @@ export function verifyEmbed(request: unknown, policy: unknown, nowSeconds: unkno
 
   const mint = ownValue(request, "mint");
   if (mint === undefined || mint === "") return { ok: false, reason: "missing-mint" };
-  if (typeof mint !== "string" || !BASE58.test(mint)) return { ok: false, reason: "invalid-mint" };
+  if (typeof mint !== "string" || !isMintAddress(mint)) return { ok: false, reason: "invalid-mint" };
   const expiresAt = ownValue(request, "expiresAt");
   if (!isUnixSecond(expiresAt)) return { ok: false, reason: "invalid-expiry" };
   if (!isUnixSecond(nowSeconds)) return { ok: false, reason: "invalid-clock" };
@@ -272,6 +333,8 @@ function httpsOriginBase(base: unknown): string {
  * so the signature and the URL always describe the same values.
  * A field of the wrong type throws TypeError.
  * A value that verifyEmbed would refuse throws RangeError.
+ * So does a partnerId with a lone surrogate. The signature would cover it, but a query string
+ * can only carry U+FFFD in its place. Such a URL could never verify.
  * Messages name the field but never repeat its value.
  */
 function signableRequest(request: unknown): Omit<EmbedRequest, "signature" | "origin"> {
@@ -282,8 +345,9 @@ function signableRequest(request: unknown): Omit<EmbedRequest, "signature" | "or
   const expiresAt = ownValue(request, "expiresAt");
   if (typeof partnerId !== "string") throw new TypeError("embed partnerId must be a string");
   if (!isNonblankString(partnerId)) throw new RangeError("embed partnerId must not be blank");
+  if (LONE_SURROGATE.test(partnerId)) throw new RangeError("embed partnerId must be well-formed Unicode");
   if (typeof mint !== "string") throw new TypeError("embed mint must be a string");
-  if (!BASE58.test(mint)) throw new RangeError("embed mint must be 32 to 44 base58 characters");
+  if (!isMintAddress(mint)) throw new RangeError("embed mint must be base58 for exactly 32 bytes");
   if (typeof theme !== "string") throw new TypeError("embed theme must be a string");
   if (theme !== "light" && theme !== "dark") throw new RangeError("embed theme must be light or dark");
   if (typeof expiresAt !== "number") throw new TypeError("embed expiresAt must be a number");
@@ -294,7 +358,7 @@ function signableRequest(request: unknown): Omit<EmbedRequest, "signature" | "or
 /**
  * Builds the iframe URL a partner embeds, signature included.
  * Both checks run before signing. `base` must be an https origin (see httpsOriginBase).
- * The request must have the shape that verifyEmbed accepts,
+ * The request must have the shape that verifyEmbed accepts and survive URL encoding unchanged,
  * so the issuer never signs a URL that the verifier refuses on shape alone.
  */
 export function embedUrl(base: string, request: Omit<EmbedRequest, "signature" | "origin">, secret: string): string {

@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { evaluate, loadEligibilityMatrix, reviewRetention } from "../src/index.js";
-import type { DenialReason, EligibilityContext } from "../src/index.js";
-import type { DataClass, RetentionRule } from "../src/retention.js";
+import type { DataClass, DenialReason, EligibilityContext, RetentionRule } from "../src/index.js";
 
 // Fail-closed pins for retention review and eligibility. All data is fictitious.
 const HASH = "ab".repeat(32);

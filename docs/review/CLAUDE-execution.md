@@ -159,11 +159,16 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-007
 
-**Fix status:** partly fixed in bark-recon #39 (partial quotes and a missing height fail closed, and `receiveQuote` requires `0 < minOut <= expectedOut`); `preview` still takes a separate `expectedOutAtQuote`, and called on its own still accepts `minOut = 0` and a `minOut` above the expected output (`packages/orderentry/src/entry.ts:47-51`), open.
+**Fix status:** partly fixed in bark-recon #39 and w32-04-c6-orderentry-require-preview.
+Partial quotes and missing heights fail closed. Both preview paths now reject zero minima and amounts above u64.
+`receiveQuote` requires `0 < minOut <= expectedOut`.
+Signing requires the current quote's frozen preview. It uses `quote.expectedOut` as its baseline.
+Standalone `preview` still takes a separate baseline and accepts `minOut > expectedOut`
+(`packages/orderentry/test/entry.test.ts:198-201`). That case remains open.
 
 **Severity:** medium
 
-**Location:** `packages/orderentry/src/entry.ts:85-115`, `packages/orderentry/src/entry.ts:47-63`
+**Location:** `packages/orderentry/src/entry.ts:51-72`, `packages/orderentry/src/entry.ts:97-150`
 
 **What is wrong:** The module's one rule, "an expired quote cannot be signed", fails open on missing values. `receiveQuote` checks only `lastValidBlockHeight <= 0n`, which is false for `undefined`. `beginSigning` checks only `current > lastValid`. No other quote field is validated. `preview` computes `slippageBps` from a separate `expectedOutAtQuote` argument while printing `quote.expectedOut`, and accepts `minOut = 0` or `minOut > expectedOut`.
 

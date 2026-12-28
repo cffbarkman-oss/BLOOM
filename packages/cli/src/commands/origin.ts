@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { findOriginPrograms, labelPrograms } from "@bark/market-intel";
 import { type Args, fail, serializeJson } from "./shared.js";
 
-async function commandOrigin(args: Args, rpc: SolanaRpc): Promise<void> {
-      const pagesAt = process.argv.indexOf("--pages");
-      const pages = pagesAt >= 0 ? Number(process.argv[pagesAt + 1] ?? "3") : 3;
+async function commandOrigin(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
+      const pagesAt = argv.indexOf("--pages");
+      const pages = pagesAt >= 0 ? Number(argv[pagesAt + 1] ?? "3") : 3;
       if (!Number.isInteger(pages) || pages <= 0) fail("usage: bark-recon origin <address> [--pages 3] [--json]", 2);
       const result = await findOriginPrograms(rpc, args.target, pages);
       const labelled = labelPrograms(result.programs);

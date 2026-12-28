@@ -114,6 +114,22 @@ function attributesAllowed(source: string, rules: AttributeRules): boolean {
   return true;
 }
 
+// The renderer writes the same two shapes for every candle, and reading them one attribute at a time
+// costs more than drawing them. This pattern takes such a shape whole. It must stay narrower than the
+// attribute rules above. It fixes the order, the paint form and the digit count, so every number is
+// finite and in range without parsing it. A miss is no verdict: the attribute rules then decide.
+const COORDINATE = String.raw`-?\d{1,4}(?:\.\d\d)?`;
+/** At most 3999.99, below MAX_DIMENSION. */
+const LENGTH = String.raw`[1-3]?\d{1,3}(?:\.\d\d)?`;
+const HEX_PAINT = String.raw`#(?:[a-fA-F\d]{3,4}|[a-fA-F\d]{6}|[a-fA-F\d]{8})`;
+const CANDLE_SHAPE = new RegExp(
+  `<(?:line x1="${COORDINATE}" y1="${COORDINATE}" x2="${COORDINATE}" y2="${COORDINATE}"` +
+  ` stroke="${HEX_PAINT}" stroke-width="1"` +
+  `|rect x="${COORDINATE}" y="${COORDINATE}" width="${LENGTH}" height="${LENGTH}"` +
+  ` fill="${HEX_PAINT}"(?: opacity="0\\.\\d\\d")?)/>`,
+  "y",
+);
+
 /**
  * Validate the deliberately small static chart markup contract before inlining it in HTML.
  * This is not a general SVG parser or sanitizer: only the renderer's root, shapes and text
@@ -125,16 +141,24 @@ export function isStaticChartSvg(value: unknown): value is string {
   if (root === null || !attributesAllowed(root[1]!, rootAttributes)) return false;
   const child = /<(rect|line)([^<>]*)\/>|<text([^<>]*)>([^<>]*)<\/text>/y;
   const end = value.length - "</svg>".length;
-  child.lastIndex = root[0].length;
-  while (child.lastIndex < end) {
+  // Kept here because a sticky pattern that misses resets its own lastIndex to 0.
+  let position = root[0].length;
+  while (position < end) {
+    CANDLE_SHAPE.lastIndex = position;
+    if (CANDLE_SHAPE.test(value)) {
+      position = CANDLE_SHAPE.lastIndex;
+      continue;
+    }
+    child.lastIndex = position;
     const match = child.exec(value);
     if (match === null) return false;
     if (match[1] !== undefined) {
       if (!attributesAllowed(match[2]!, match[1] === "rect" ? rectangleAttributes : lineAttributes)) return false;
     } else if (!attributesAllowed(match[3]!, textAttributes) ||
       !/^(?:[a-zA-Z\d .:+-]|&(?:amp|lt|gt|quot|apos);)*$/.test(match[4]!)) return false;
+    position = child.lastIndex;
   }
-  return child.lastIndex === end;
+  return position === end;
 }
 
 /**
@@ -194,11 +218,7 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
   // For a varying scale preserve the exact endpoints even for subnormal ranges.
   const ticks = flat
     ? [{ fraction: 0.5, label: "Flat price: " + high }]
-    : [
-        { fraction: 0, label: formatPrice(high) },
-        { fraction: 0.5, label: formatPrice(high - range / 2) },
-        { fraction: 1, label: formatPrice(low) },
-      ];
+    : tickLabels([high, high - range / 2, low]).map((label, index) => ({ fraction: index / 2, label }));
   for (const { fraction, label } of ticks) {
     const y = padding + plotHeight * fraction;
     parts.push(
@@ -233,11 +253,14 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
     );
 
     if (maxVolume > 0n) {
-      const barHeight = Number((candle.volumeQuote * BigInt(Math.round(volumeHeight))) / maxVolume);
-      const y = height - padding - Math.min(volumeHeight, Math.max(0, barHeight));
+      // The ratio stays exact in bigint, down to a hundredth of a pixel. Traded volume then gets at
+      // least one pixel, as a candle body does: an empty strip has to mean that nothing traded.
+      const scaled = Number((candle.volumeQuote * BigInt(Math.round(volumeHeight * 100))) / maxVolume) / 100;
+      const barHeight = candle.volumeQuote > 0n ? Math.min(volumeHeight, Math.max(1, scaled)) : 0;
+      const y = height - padding - barHeight;
       parts.push(
         '<rect x="' + (x - bodyWidth / 2).toFixed(2) + '" y="' + y.toFixed(2) +
-          '" width="' + bodyWidth.toFixed(2) + '" height="' + Math.min(volumeHeight, Math.max(0, barHeight)).toFixed(2) +
+          '" width="' + bodyWidth.toFixed(2) + '" height="' + barHeight.toFixed(2) +
           '" fill="' + color + '" opacity="0.35"/>',
       );
     }
@@ -278,4 +301,26 @@ export function formatPrice(price: number): string {
   if (abs >= 1) return price.toFixed(2);
   if (abs >= 0.01) return price.toFixed(4);
   return price.toExponential(2);
+}
+
+/**
+ * Labels for the ticks of a varying price scale.
+ *
+ * formatPrice stands whenever it already tells the ticks apart. When two labels match, every tick is
+ * rewritten with the fewest significant digits that separate them all.
+ * The digits are shared, so the reader compares like with like. 17 digits identify any double: ticks
+ * that still match there are the same float and keep the same label.
+ */
+function tickLabels(prices: readonly number[]): string[] {
+  let labels = prices.map((price) => formatPrice(price));
+  // More digits cannot improve the "-" of a price that is not a finite number.
+  if (!prices.every((price) => Number.isFinite(price))) return labels;
+  // One notation for the whole scale, or 0.01000 and 1.000e-2 would pass for two different prices.
+  // That is the exponent form only when formatPrice uses it for every tick.
+  const exponent = prices.every((price) => price < 0.01);
+  // formatPrice shows at least three significant digits, so four is the first step up.
+  for (let digits = 4; digits <= 17 && labels.some((label, index) => labels.indexOf(label) !== index); digits += 1) {
+    labels = prices.map((price) => (exponent ? price.toExponential(digits - 1) : price.toPrecision(digits)));
+  }
+  return labels;
 }

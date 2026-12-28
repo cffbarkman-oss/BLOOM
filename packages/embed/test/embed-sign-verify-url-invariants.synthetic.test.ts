@@ -369,11 +369,19 @@ test("hostile partner IDs are escaped and survive the URL round trip", () => {
   }
 });
 
-test("a lone surrogate partner ID yields a URL that cannot verify", () => {
-  // Current behavior, worth a follow-up: signing keeps the surrogate, the query string replaces it.
+test("a lone surrogate partner ID is refused because its URL could never verify", () => {
   const partnerId = "a\ud800b";
-  const url = embedUrl(BASE, { ...FIELDS, partnerId }, SECRET);
-  const rebuilt = fromUrl(url);
+  assert.throws(() => embedUrl(BASE, { ...FIELDS, partnerId }, SECRET), {
+    name: "RangeError",
+    message: "embed partnerId must be well-formed Unicode",
+  });
+  // The URL that embedUrl used to build: the signature keeps the surrogate, the query string replaces it.
+  const request = signed({ partnerId });
+  const query = new URLSearchParams({
+    partner: request.partnerId, mint: request.mint, theme: request.theme,
+    exp: String(request.expiresAt), sig: request.signature as string,
+  });
+  const rebuilt = fromUrl(`${BASE}/embed?${query}`);
   assert.equal(rebuilt.partnerId, "a\ufffdb");
   assert.deepEqual(verifyEmbed(rebuilt, policyFor({ [partnerId]: open() }), NOW), refused("unknown-partner"));
   // Registering the replacement ID fails too: the signature covers the surrogate.
