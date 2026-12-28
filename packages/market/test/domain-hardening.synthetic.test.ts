@@ -422,7 +422,8 @@ test("route preview keeps unbound or malformed venue reports unavailable", async
   }) as VenueQuoteObservation;
   // Without this check an omitted context would read as observed, with no source.
   const { context: _context, ...unsourced } = report({}) as Extract<VenueQuoteObservation, { state: "observed" }>;
-  const cases: Readonly<Record<string, VenueQuoteObservation>> = {
+  const feeReport = (feeMint: unknown) => report({ fees: { feeBps: 25, feeMint } });
+  const cases: Record<string, VenueQuoteObservation> = {
     "echo adds a taker": report({ request: { ...previewRequest, taker: "synthetic-taker" } }),
     "echo adds a referral": report({ request: { ...previewRequest, referralAccount: "synthetic-referral" } }),
     "echo changes network": report({ request: { ...previewRequest, network: "devnet" } }),
@@ -435,12 +436,35 @@ test("route preview keeps unbound or malformed venue reports unavailable", async
     "sparse route plan": report({ quote: { routePlan: new Array(2) } }),
     "route plan is text": report({ quote: { routePlan: "" } }),
     "hidden fee mint": report({ fees: { feeMint: previewRequest.inputMint + "\u200b" } }),
+    "fee mint of one invisible mark": feeReport("\u200b"),
+    "fee mint of one bidi control": feeReport("\u202e"),
+    "fee mint with a split listed word": feeReport("Sa\u200bfeMint"),
   };
+  // Evidence refuses these marks itself, so the report must be withdrawn before that.
+  const marks: Readonly<Record<string, string>> = {
+    "null": "\u0000", "C1 control": "\u009b", "next line": "\u0085", "line separator": "\u2028",
+    "paragraph separator": "\u2029", "Arabic letter mark": "\u061c", "left-to-right mark": "\u200e",
+    "right-to-left override": "\u202e", "right-to-left isolate": "\u2067", "pop isolate": "\u2069",
+  };
+  for (const [name, mark] of Object.entries(marks)) {
+    cases[name + " before the fee mint"] = feeReport(mark + "SyntheticFeeMint");
+    cases[name + " inside the fee mint"] = feeReport("Synthetic" + mark + "FeeMint");
+    cases[name + " after the fee mint"] = feeReport("SyntheticFeeMint" + mark);
+  }
   for (const [name, observation] of Object.entries(cases)) {
     const preview = await new RouteQuoteService({ quote: async () => observation }, tools).preview(previewRequest);
     assert.equal(preview.state, "unavailable", name);
     for (const entry of previewEntries(preview)) assert.deepEqual([entry.state, entry.value], ["unavailable", null], name);
     assert.deepEqual(preview.request, previewRequest, name);
+  }
+  // A blank or missing fee mint names no other asset, so only its own field stays empty.
+  for (const [feeMint, state] of [
+    ["", "unavailable"], [" \t", "unavailable"], ["\u2028", "unavailable"], [null, "unknown"], [undefined, "unknown"],
+  ] as const) {
+    const { quote, fees } = await new RouteQuoteService({ quote: async () => feeReport(feeMint) }, tools).preview(previewRequest);
+    const name = "fee mint " + JSON.stringify(feeMint);
+    assert.deepEqual([fees.feeMint.state, fees.feeMint.value], [state, null], name);
+    assert.deepEqual([quote.outAmount.value, fees.feeBps.value], [5n, 25], name);
   }
   const valid = await new RouteQuoteService({ quote: async () => report({
     quote: { routePlan: [{ ...step, taker: "synthetic-taker" }] }, fees: { referralAccount: "synthetic-referral" },
