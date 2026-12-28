@@ -53,57 +53,87 @@ function fieldsOf(wallet: unknown): { [Field in keyof WalletCapabilities]?: unkn
   return isObject(wallet) ? wallet : {};
 }
 
-interface OwnEntries {
-  entries: { position: number; value: unknown }[];
+interface OwnPositions {
+  /** Ascending, whatever order the list gives its keys in. */
+  positions: number[];
   /** False when a place in the list has no entry of its own. */
   complete: boolean;
 }
 
 /**
- * The entries a list holds itself, in order and each read only once. The list's iterator is never
- * asked, and an inherited entry does not count, so neither can fill a hole.
+ * The places where a list says it holds an entry itself. No entry is read here; ownEntry does that.
  *
  * It goes through the keys and not the length, because a list can declare billions of holes.
  */
-function ownEntries(list: readonly unknown[]): OwnEntries {
+function ownPositions(list: readonly unknown[]): OwnPositions {
   const length = list.length;
-  const entries = Object.getOwnPropertyNames(list)
+  const positions = Object.getOwnPropertyNames(list)
     .map((key) => ({ key, position: Number(key) >>> 0 }))
     .filter(({ key, position }) => String(position) === key && position < length)
-    .map(({ position }): OwnEntries["entries"][number] => ({ position, value: list[position] }));
-  return { entries, complete: entries.length === length };
+    .map(({ position }) => position)
+    .sort((a, b) => a - b);
+  return { positions, complete: positions.length === length };
+}
+
+/**
+ * Reads one place in a list, or gives undefined when the list holds no entry there now.
+ *
+ * Ownership is asked again right before the read. An earlier getter can have removed the entry. The
+ * list can also name a key it never held. An inherited entry would then answer instead.
+ */
+function ownEntry(list: readonly unknown[], position: number): unknown {
+  return Object.hasOwn(list, position) ? list[position] : undefined;
 }
 
 /**
  * A copy of a list of strings, or an empty list for anything else. A string is refused because its
  * includes matches substrings. An object is refused because its includes can answer anything. One
- * hole refuses the list, as any other non-string does.
+ * hole refuses the list, as any other non-string does. The list's own iterator is never asked.
  */
 function textList(value: unknown): readonly string[] {
   if (!Array.isArray(value)) return [];
-  const { entries, complete } = ownEntries(value);
-  const items = entries.map((entry) => entry.value);
-  return complete && items.every((item): item is string => typeof item === "string") ? items : [];
+  const { positions, complete } = ownPositions(value);
+  if (!complete) return [];
+  const items = Array.from(positions, (position) => ownEntry(value, position));
+  return items.every((item): item is string => typeof item === "string") ? items : [];
 }
 
-/** The wallet's own account object with its address as read once. Its chains still need textList. */
+/** The wallet's own account object, with its address and chain list as read once. */
 interface ReadAccount {
   account: WalletAccount;
   address: string;
+  /** Empty when the account declares no chains or its chain list cannot be read. */
+  chains: readonly string[];
 }
 
-/** Reads one account entry, or gives null when it is not an object with a text address, valid or not. */
-function readAccount(entry: unknown): ReadAccount | null {
-  if (!isObject(entry)) return null;
-  const address = entry["address"];
-  return typeof address === "string" ? { account: entry as unknown as WalletAccount, address } : null;
+/** The chains one account declares. A chain list that throws declares nothing, like a malformed one. */
+function chainsOf(account: Record<string, unknown>): readonly string[] {
+  try { return textList(account["chains"]); } catch { return []; }
 }
 
-/** The accounts in a list without the unreadable entries. */
+/**
+ * Reads one account entry, or gives null when it is not an object with a text address, valid or not.
+ *
+ * An entry or address that throws is just as unreadable. The catch keeps that failure inside its own
+ * account. Uncaught, it would take the accounts beside it along.
+ */
+function readAccount(list: readonly unknown[], position: number): ReadAccount | null {
+  try {
+    const entry = ownEntry(list, position);
+    if (!isObject(entry)) return null;
+    const address = entry["address"];
+    if (typeof address !== "string") return null;
+    return { account: entry as unknown as WalletAccount, address, chains: chainsOf(entry) };
+  } catch {
+    return null;
+  }
+}
+
+/** The accounts in a list without the unreadable entries, in the list's order. */
 function readableAccounts(value: unknown): ReadAccount[] {
   if (!Array.isArray(value)) return [];
-  return ownEntries(value).entries
-    .map((entry) => readAccount(entry.value))
+  return ownPositions(value).positions
+    .map((position) => readAccount(value, position))
     .filter((read): read is ReadAccount => read !== null);
 }
 
@@ -146,12 +176,12 @@ export function validateWallet(wallet: WalletCapabilities): WalletError[] {
     errors.push({ code: "invalid-address", message: "accounts is not a list, so no address can be read" });
     return errors;
   }
-  const { entries, complete } = ownEntries(accounts);
+  const { positions, complete } = ownPositions(accounts);
   if (!complete) {
     errors.push({ code: "invalid-address", message: "accounts has a hole, so not every address can be read" });
   }
-  for (const { position, value } of entries) {
-    const read = readAccount(value);
+  for (const position of positions) {
+    const read = readAccount(accounts, position);
     if (read === null) {
       errors.push({ code: "invalid-address", message: "account entry " + position + " has no readable address" });
       continue;
@@ -159,7 +189,7 @@ export function validateWallet(wallet: WalletCapabilities): WalletError[] {
     if (!validAddress(read.address)) {
       errors.push({ code: "invalid-address", message: "account " + read.address + " is not a valid address" });
     }
-    if (textList(read.account.chains).length === 0) {
+    if (read.chains.length === 0) {
       errors.push({ code: "account-without-chains", message: "account " + read.address + " declares no chains" });
     }
   }
@@ -212,7 +242,7 @@ function readCompatibility(wallet: unknown, chain: string, required: readonly st
   const missing = required.filter((feature) => !features.includes(feature));
   const usable = named
     ? readableAccounts(declared.accounts)
-      .filter(({ account, address }) => textList(account.chains).includes(chain) && validAddress(address))
+      .filter(({ address, chains }) => chains.includes(chain) && validAddress(address))
     : [];
   const warnings: string[] = [];
 
@@ -252,7 +282,8 @@ interface Candidate {
  * compatible or cannot be read.
  *
  * A field can be a getter that throws, or the wallet a revoked proxy. The catch keeps such a failure
- * inside the one wallet that caused it. Uncaught, it would take every other wallet off the list.
+ * inside the one wallet that caused it. Uncaught, it would take every other wallet off the list. One
+ * unreadable account does not get this far: readAccount drops it and its siblings still count.
  */
 function candidateFor(wallet: WalletCapabilities, chain: string): Candidate | null {
   try {

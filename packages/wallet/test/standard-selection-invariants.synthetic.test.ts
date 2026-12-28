@@ -72,6 +72,11 @@ function holed(...entries: unknown[]): unknown[] {
   return list;
 }
 
+/** A list whose prototype holds the given entries too. A plain read finds them in its holes. */
+function inheriting(list: unknown[], entries: unknown[]): unknown[] {
+  return Object.setPrototypeOf(list, Object.assign(Object.create(Array.prototype) as object, entries)) as unknown[];
+}
+
 test("the trade requirements pin four exact feature identifiers", () => {
   assert.deepEqual(REQUIRED_FEATURES, TRADE);
 });
@@ -142,6 +147,26 @@ test("usable accounts preserve declaration order within each chain", () => {
   const declared = wallet({ accounts: [local, dual, dev] });
   assert.deepEqual(checkCompatibility(declared, DEV).usableAccounts, [dual, dev]);
   assert.deepEqual(checkCompatibility(declared, LOCAL).usableAccounts, [local, dual]);
+
+  // A list can give its keys in any order. Only the position of an entry counts.
+  const reversed = <Entry>(list: Entry[]): Entry[] =>
+    new Proxy(Object.freeze(list) as Entry[], { ownKeys: target => Reflect.ownKeys(target).reverse() });
+  const backwards = wallet({ features: reversed([...TRADE]), accounts: reversed([local, dual, dev]) });
+  assert.deepEqual(Object.getOwnPropertyNames(backwards.accounts), ["length", "2", "1", "0"]);
+  for (const [chain, expected] of [[DEV, [dual, dev]], [LOCAL, [local, dual]]] as const) {
+    const { ok, usableAccounts } = checkCompatibility(backwards, chain);
+    assert.equal(ok, true, chain);
+    assert.equal(usableAccounts.length, expected.length, chain);
+    usableAccounts.forEach((usable, index) => assert.equal(usable, expected[index], chain));
+  }
+  // Positions compare as numbers. As text, the tenth would come before the second.
+  const many = Array.from({ length: 12 }, () => account(A, DEV));
+  const { usableAccounts } = checkCompatibility(wallet({ accounts: reversed([...many]) }), DEV);
+  assert.deepEqual(usableAccounts.map(usable => many.indexOf(usable)), [...many.keys()]);
+  // Faults come in the same order too.
+  const faulty = [account("bad", DEV), account(B), account("worse", DEV)];
+  assert.deepEqual(validateWallet(wallet({ accounts: reversed([...faulty]) })), validateWallet(wallet({ accounts: faulty })));
+  assert.deepEqual(codes(wallet({ accounts: reversed(faulty) })), ["invalid-address", "account-without-chains", "invalid-address"]);
 });
 
 test("editing one compatibility report cannot change subsequent reports", () => {
@@ -372,8 +397,6 @@ test("a wallet that throws when read loses only its own place", () => {
   revokedList.revoke();
   const hostile: [string, WalletCapabilities][] = [
     ...["name", "features", "accounts"].map((field): [string, WalletCapabilities] => [field, throwing(rich("Bad"), field)]),
-    ...["address", "chains"].map((field): [string, WalletCapabilities] =>
-      ["account " + field, wallet({ accounts: [account(A, DEV), throwing(account(B, DEV), field)] })]),
     ["revoked wallet", revoked.proxy],
     ["revoked features", wallet({ features: revokedList.proxy })],
     ["one feature", malformedFeatures(Object.defineProperty([...TRADE], 0, { get: fail }))],
@@ -386,6 +409,59 @@ test("a wallet that throws when read loses only its own place", () => {
       assert.equal(ranked.length, 1, label);
       assert.equal(ranked[0], good, label);
     }
+  }
+});
+
+test("an account that throws when read loses only its own place", () => {
+  const good = wallet({ name: "Good" });
+  const sibling = account(B, DEV);
+  const fail = (): never => { throw new Error("hostile getter"); };
+  const throwing = <Holder extends object>(holder: Holder, key: string): Holder =>
+    Object.defineProperty(holder, key, { get: fail, enumerable: true });
+  const revoked = <Target extends object>(target: Target): Target => {
+    const { proxy, revoke } = Proxy.revocable(target, {});
+    revoke();
+    return proxy;
+  };
+  const unreadable = (position: number): WalletError =>
+    ({ code: "invalid-address", message: "account entry " + position + " has no readable address" });
+  const chainless = (): WalletError => ({ code: "account-without-chains", message: "account " + A + " declares no chains" });
+  /** Each plants one unreadable account at a position in the list. */
+  const faults: [string, (list: WalletAccount[], position: number) => unknown, (position: number) => WalletError][] = [
+    ["account slot", (list, position) => throwing(list, String(position)), unreadable],
+    ["address", (list, position) => { list[position] = throwing(account(A, DEV), "address"); }, unreadable],
+    ["revoked account", (list, position) => { list[position] = revoked(account(A, DEV)); }, unreadable],
+    ["chains", (list, position) => { list[position] = throwing(account(A, DEV), "chains"); }, chainless],
+    ["revoked chains", (list, position) => { list[position] = { address: A, chains: revoked([DEV]) }; }, chainless],
+    ["one chain", (list, position) => { list[position] = { address: A, chains: throwing([DEV, DEV], "1") }; }, chainless],
+  ];
+  for (const [label, plant, expected] of faults) {
+    for (const position of [0, 1]) {
+      const accounts = [sibling, sibling];
+      plant(accounts, position);
+      const mixed = untyped({ accounts }, rich("Mixed"));
+      assert.deepEqual(validateWallet(mixed), [expected(position)], label);
+      const check = checkCompatibility(mixed, DEV);
+      assert.equal(check.ok, true, label);
+      assert.equal(check.usableAccounts.length, 1, label);
+      assert.equal(check.usableAccounts[0], sibling, label);
+      const ranked = selectWallet([good, mixed], DEV);
+      assert.equal(ranked.length, 2, label);
+      assert.equal(ranked[0], mixed, label);
+      // The stored choice follows the readable account only.
+      const plain = untyped({ accounts }, wallet({ name: "Mixed" }));
+      const rival = rich("Rival");
+      assert.equal(selectWallet([rival, plain], DEV, { name: "Mixed", address: B })[0], plain, label);
+      assert.equal(selectWallet([rival, plain], DEV, { name: "Mixed", address: A })[0], rival, label);
+    }
+    // Without a readable sibling the wallet has no usable account. Only that wallet is left out.
+    const lone = [sibling];
+    plant(lone, 0);
+    const bad = untyped({ accounts: lone }, rich("Bad"));
+    assert.deepEqual(checkCompatibility(bad, DEV).usableAccounts, [], label);
+    const left = selectWallet([bad, good], DEV, { name: "Bad", address: A });
+    assert.equal(left.length, 1, label);
+    assert.equal(left[0], good, label);
   }
 });
 
@@ -457,8 +533,6 @@ test("neither inherited entries nor a forged iterator can fill a hole in a list"
   const good = wallet({ name: "Good" });
   const usable = account(A, DEV);
   const full = [...TRADE, ...OPTIONAL];
-  const inheriting = (list: unknown[], entries: unknown[]): unknown[] =>
-    Object.setPrototypeOf(list, Object.assign(Object.create(Array.prototype) as object, entries)) as unknown[];
   const iterating = (list: unknown[], entries: unknown[]): unknown[] =>
     Object.assign(list, { [Symbol.iterator]: () => entries.values() });
   /** Lists with a hole. Each seems to hold all the given entries when it is asked another way. */
@@ -511,6 +585,58 @@ test("neither inherited entries nor a forged iterator can fill a hole in a list"
   assert.deepEqual(codes(complete), []);
   assert.equal(checkCompatibility(complete, DEV).ok, true);
   assert.equal(selectWallet([good, complete], DEV)[0], complete);
+});
+
+test("an entry a list no longer holds is not read from its prototype", () => {
+  const good = wallet({ name: "Good" });
+  const full = [...TRADE, ...OPTIONAL];
+  const usable = account(A, DEV);
+  const hidden = account(B, DEV);
+  /** Holds every entry until the first one is read. That read removes the last, which stays inherited. */
+  const shrinking = (entries: unknown[]): unknown[] => {
+    const list = inheriting([...entries], entries);
+    return Object.defineProperty(list, 0, {
+      get: () => { delete list[entries.length - 1]; return entries[0]; },
+    });
+  };
+  /** Holds nothing, yet names every place as its own. Each entry is only inherited. */
+  const misnaming = (entries: unknown[]): unknown[] =>
+    new Proxy(inheriting(new Array<unknown>(entries.length), entries), {
+      ownKeys: target => [...entries.keys()].map(String).concat(Reflect.ownKeys(target) as string[]),
+    });
+  const unreadable = (position: number): WalletError =>
+    ({ code: "invalid-address", message: "account entry " + position + " has no readable address" });
+
+  // The traps are real. A plain read finds entries the list does not hold.
+  const probe = shrinking(full);
+  assert.equal(probe[0], full[0]);
+  assert.equal(Object.hasOwn(probe, full.length - 1), false);
+  assert.equal(probe[full.length - 1], full.at(-1));
+  assert.deepEqual(Object.getOwnPropertyNames(misnaming([DEV])), ["0", "length"]);
+  assert.equal(misnaming([DEV])[0], DEV);
+
+  // A shrinking list changes once it is read, so every call below gets a new one.
+  for (const [label, trap] of [["shrinking", shrinking], ["misnaming", misnaming]] as const) {
+    const unfeatured = (): WalletCapabilities => untyped({ features: trap(full) }, rich("Bad"));
+    assert.deepEqual(codes(unfeatured()), ["no-features"], label);
+    assert.deepEqual(checkCompatibility(unfeatured(), DEV).missing, TRADE, label);
+    assert.deepEqual(selectWallet([unfeatured(), good], DEV, { name: "Bad", address: A }), [good], label);
+
+    const chainless = (): WalletCapabilities => untyped({ accounts: [{ address: A, chains: trap([LOCAL, DEV]) }] }, rich("Bad"));
+    assert.deepEqual(codes(chainless()), ["account-without-chains"], label);
+    assert.deepEqual(checkCompatibility(chainless(), DEV).usableAccounts, [], label);
+    assert.deepEqual(selectWallet([chainless(), good], DEV, { name: "Bad", address: A }), [good], label);
+
+    // An account that is still there counts. The missing one cannot sign or claim the stored choice.
+    const gone = (first: WalletAccount): WalletCapabilities => untyped({ accounts: trap([first, hidden]) }, wallet({ name: "Mixed" }));
+    const kept = label === "shrinking";
+    assert.deepEqual(validateWallet(gone(usable)), kept ? [unreadable(1)] : [unreadable(0), unreadable(1)], label);
+    assert.deepEqual(checkCompatibility(gone(usable), DEV).usableAccounts, kept ? [usable] : [], label);
+    const names = (list: WalletCapabilities[]): string[] =>
+      selectWallet(list, DEV, { name: "Mixed", address: B }).map(entry => entry.name);
+    assert.deepEqual(names([gone(usable), rich("Rival")]), kept ? ["Rival", "Mixed"] : ["Rival"], label);
+    assert.deepEqual(names([gone(account(C, LOCAL)), good]), ["Good"], label);
+  }
 });
 
 test("every malformed field is reported at once in field order", () => {
