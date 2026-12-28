@@ -53,25 +53,59 @@ function fieldsOf(wallet: unknown): { [Field in keyof WalletCapabilities]?: unkn
   return isObject(wallet) ? wallet : {};
 }
 
+interface OwnEntries {
+  entries: { position: number; value: unknown }[];
+  /** False when a place in the list has no entry of its own. */
+  complete: boolean;
+}
+
+/**
+ * The entries a list holds itself, in order and each read only once. The list's iterator is never
+ * asked, and an inherited entry does not count, so neither can fill a hole.
+ *
+ * It goes through the keys and not the length, because a list can declare billions of holes.
+ */
+function ownEntries(list: readonly unknown[]): OwnEntries {
+  const length = list.length;
+  const entries: OwnEntries["entries"] = [];
+  for (const key of Object.getOwnPropertyNames(list)) {
+    const position = Number(key) >>> 0;
+    if (String(position) === key && position < length) entries.push({ position, value: list[position] });
+  }
+  return { entries, complete: entries.length === length };
+}
+
 /**
  * A copy of a list of strings, or an empty list for anything else. A string is refused because its
- * includes matches substrings. An object is refused because its includes can answer anything.
- * Array.from turns a hole into undefined, so one hole refuses the list as any other non-string does.
+ * includes matches substrings. An object is refused because its includes can answer anything. One
+ * hole refuses the list, as any other non-string does.
  */
 function textList(value: unknown): readonly string[] {
   if (!Array.isArray(value)) return [];
-  const items: unknown[] = Array.from(value);
-  return items.every((item): item is string => typeof item === "string") ? items : [];
+  const { entries, complete } = ownEntries(value);
+  const items = entries.map((entry) => entry.value);
+  return complete && items.every((item): item is string => typeof item === "string") ? items : [];
 }
 
-/** Whether an entry can be judged at all: an object with a text address, valid or not. */
-function isReadableAccount(entry: unknown): entry is WalletAccount {
-  return isObject(entry) && typeof entry["address"] === "string";
+/** The wallet's own account object with its address as read once. Its chains still need textList. */
+interface ReadAccount {
+  account: WalletAccount;
+  address: string;
 }
 
-/** The wallet's own account objects without the unreadable entries. Their chains still need textList. */
-function readableAccounts(value: unknown): WalletAccount[] {
-  return Array.isArray(value) ? Array.from<unknown>(value).filter(isReadableAccount) : [];
+/** Reads one account entry, or gives null when it is not an object with a text address, valid or not. */
+function readAccount(entry: unknown): ReadAccount | null {
+  if (!isObject(entry)) return null;
+  const address = entry["address"];
+  return typeof address === "string" ? { account: entry as unknown as WalletAccount, address } : null;
+}
+
+/** The accounts in a list without the unreadable entries. */
+function readableAccounts(value: unknown): ReadAccount[] {
+  if (!Array.isArray(value)) return [];
+  return ownEntries(value).entries
+    .map((entry) => readAccount(entry.value))
+    .filter((read): read is ReadAccount => read !== null);
 }
 
 /** What Bark requires to complete a trade: connect, listen, and sign a transaction. */
@@ -97,7 +131,8 @@ const OPTIONAL_FEATURES: readonly string[] = [
  * there is none.
  *
  * A malformed field gives the same code as an empty one. Accounts that are not a list give
- * invalid-address. So does each account entry that cannot be read.
+ * invalid-address. So does each account entry that cannot be read. Holes in the list are reported
+ * once, however many there are.
  */
 export function validateWallet(wallet: WalletCapabilities): WalletError[] {
   const errors: WalletError[] = [];
@@ -112,16 +147,21 @@ export function validateWallet(wallet: WalletCapabilities): WalletError[] {
     errors.push({ code: "invalid-address", message: "accounts is not a list, so no address can be read" });
     return errors;
   }
-  for (const [position, account] of Array.from<unknown>(accounts).entries()) {
-    if (!isReadableAccount(account)) {
+  const { entries, complete } = ownEntries(accounts);
+  if (!complete) {
+    errors.push({ code: "invalid-address", message: "accounts has a hole, so not every address can be read" });
+  }
+  for (const { position, value } of entries) {
+    const read = readAccount(value);
+    if (read === null) {
       errors.push({ code: "invalid-address", message: "account entry " + position + " has no readable address" });
       continue;
     }
-    if (!validAddress(account.address)) {
-      errors.push({ code: "invalid-address", message: "account " + account.address + " is not a valid address" });
+    if (!validAddress(read.address)) {
+      errors.push({ code: "invalid-address", message: "account " + read.address + " is not a valid address" });
     }
-    if (textList(account.chains).length === 0) {
-      errors.push({ code: "account-without-chains", message: "account " + account.address + " declares no chains" });
+    if (textList(read.account.chains).length === 0) {
+      errors.push({ code: "account-without-chains", message: "account " + read.address + " declares no chains" });
     }
   }
   return errors;
@@ -151,19 +191,35 @@ export function checkCompatibility(
   chain: string,
   required: readonly string[] = REQUIRED_FEATURES,
 ): Compatibility {
+  return readCompatibility(wallet, chain, required).check;
+}
+
+/** A compatibility check with the values it was decided on. */
+interface CompatibilityReading {
+  check: Compatibility;
+  features: readonly string[];
+  /** The addresses of check.usableAccounts, in the same order. */
+  addresses: string[];
+}
+
+/**
+ * Does the work of checkCompatibility and reads each field once. The ranking uses the values given
+ * back here. A second read could answer differently, and nothing would have checked that answer.
+ */
+function readCompatibility(wallet: unknown, chain: string, required: readonly string[]): CompatibilityReading {
   const named = typeof chain === "string" && chain.length > 0;
   const declared = fieldsOf(wallet);
   const features = textList(declared.features);
   const missing = required.filter((feature) => !features.includes(feature));
-  const usableAccounts = named
+  const usable = named
     ? readableAccounts(declared.accounts)
-      .filter((account) => textList(account.chains).includes(chain) && validAddress(account.address))
+      .filter(({ account, address }) => textList(account.chains).includes(chain) && validAddress(address))
     : [];
   const warnings: string[] = [];
 
   if (!named) {
     warnings.push("no chain was named, so no account can be used");
-  } else if (usableAccounts.length === 0) {
+  } else if (usable.length === 0) {
     warnings.push("wallet has no account on " + chain);
   }
   if (!features.includes("solana:signMessage")) {
@@ -171,10 +227,14 @@ export function checkCompatibility(
   }
 
   return {
-    ok: missing.length === 0 && usableAccounts.length > 0,
-    missing,
-    usableAccounts,
-    warnings,
+    check: {
+      ok: missing.length === 0 && usable.length > 0,
+      missing,
+      usableAccounts: usable.map((read) => read.account),
+      warnings,
+    },
+    features,
+    addresses: usable.map((read) => read.address),
   };
 }
 
@@ -200,14 +260,13 @@ function candidateFor(wallet: WalletCapabilities, chain: string): Candidate | nu
     if (!isObject(wallet)) return null;
     const name: unknown = wallet.name;
     if (typeof name !== "string") return null;
-    const check = checkCompatibility(wallet, chain);
+    const { check, features, addresses } = readCompatibility(wallet, chain, REQUIRED_FEATURES);
     if (!check.ok) return null;
-    const features = textList(wallet.features);
     return {
       wallet,
       name,
       optional: OPTIONAL_FEATURES.filter((feature) => features.includes(feature)).length,
-      addresses: check.usableAccounts.map((account) => account.address),
+      addresses,
     };
   } catch {
     return null;
