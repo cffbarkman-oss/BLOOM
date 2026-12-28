@@ -313,7 +313,9 @@ test("every single-character tamper of a signed embed URL is refused", () => {
   }
   for (let i = 0; i < genuine.mint.length; i++) {
     const tampered = { ...genuine, mint: swapCharAt(genuine.mint, i, BASE58) };
-    assert.deepEqual(verifyEmbed(tampered, policy, NOW), { ok: false, reason: "bad-signature" }, `mint ${i}`);
+    // A leading "1" adds a zero byte, so that one tamper is not even a 32-byte address.
+    const reason = i === 0 ? "invalid-mint" : "bad-signature";
+    assert.deepEqual(verifyEmbed(tampered, policy, NOW), { ok: false, reason }, `mint ${i}`);
   }
   const expiry = String(genuine.expiresAt);
   for (let i = 0; i < expiry.length; i++) {
