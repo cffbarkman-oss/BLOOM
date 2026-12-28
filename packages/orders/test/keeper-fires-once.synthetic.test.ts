@@ -43,6 +43,33 @@ test("an expiry blocks repeats even if the clock rewinds", () => {
   repeat(open, market(20), again, "expired");
 });
 
+test("fires and expiries record the identity used for evaluation", () => {
+  const due = order("due", { expiresAt: 20 });
+  for (const [now, status] of [[20, "fired"], [21, "expired"]] as const) {
+    let ids = 0;
+    let mints = 0;
+    // These reads used to supply the terminal write alone.
+    const changing = {
+      ...due,
+      get id() { return ++ids === 10 ? "other" : due.id; },
+      get mint() { return ++mints === 5 ? "other-mint" : mint; },
+    };
+    const first = tick([changing], market(now), emptyState());
+    assert.deepEqual(first[status].map(({ order }) => [order.id, order.mint]), [["due", mint]]);
+    assert.deepEqual(first.state.terminal, { due: { mint, status } });
+    repeat(due, market(now), first.state, status);
+  }
+});
+
+test("duplicate checks and reporting share the first identity", () => {
+  let reads = 0;
+  const changing = { ...order("due"), get id() { return ++reads === 1 ? "due" : "other"; } };
+  const result = tick([changing, order("due")], market(20), emptyState());
+  assert.deepEqual(result.fired, []);
+  assert.deepEqual(result.refused.map(({ order }) => order.id), ["due", "due"]);
+  assert.deepEqual(result.state, emptyState());
+});
+
 test("legacy marks survive a fire and refused repeats", () => {
   const stop = order("stop", { trailing: { distanceBps: 500 }, expiresAt: 22 });
   const legacy = { trailing: { stop: { mint, quote, highWater: 100, distanceBps: 500 } } };
@@ -60,6 +87,50 @@ test("legacy marks survive a fire and refused repeats", () => {
   assert.equal(legacy.trailing.stop.highWater, 100);
   assert.equal(legacy.trailing.stop.quote.pool, "synthetic-pool");
   assert.deepEqual(hit.state, { ...legacy, terminal: { stop: { mint, status: "fired" } } });
+});
+
+test("an empty tick preserves non-enumerable mark and decision fields", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const mark = { mint, quote: { ...quote }, highWater: 100, distanceBps: 500 };
+  const decision = { mint, status: "expired" as const };
+  Object.defineProperty(mark, "highWater", { enumerable: false });
+  Object.defineProperty(mark.quote, "pool", { enumerable: false });
+  Object.defineProperty(decision, "status", { enumerable: false });
+  const carried = { trailing: { stop: mark }, terminal: { late: decision } };
+  Object.defineProperty(carried.trailing, "stop", { enumerable: false });
+  assert.deepEqual(summarizeOrderBatch([stop], market(21, 95), undefined, carried).fireable, ["stop"]);
+  const { state } = tick([], market(20), carried);
+  const next = tick([stop, order("late")], market(21, 95), state);
+  assert.deepEqual(next.fired.map(({ order }) => order.id), ["stop"]);
+  assert.match(next.refused[0].evaluation.reason, /already expired/);
+  assert.notEqual(state.trailing.stop.quote, mark.quote);
+  assert.notEqual(state.terminal!.late, decision);
+});
+
+test("a proxied quote survives a tick for another order", () => {
+  const binding = new Proxy({ ...quote }, {});
+  const mark = { mint, quote: binding, highWater: 100, distanceBps: 500 };
+  const result = tick([order("due")], market(20), { trailing: { stop: mark } });
+  assert.deepEqual(result.fired.map(({ order }) => order.id), ["due"]);
+  binding.pool = "changed";
+  assert.deepEqual(result.state.trailing.stop.quote, quote);
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  assert.equal(tick([stop], market(21, 95), result.state).fired.length, 1);
+});
+
+test("malformed fields stay detached and still cause refusals", () => {
+  const damaged = { value: 100 };
+  const mark = { mint, quote, highWater: damaged, distanceBps: 500 };
+  const carried = { trailing: { stop: mark }, terminal: { late: { mint, status: damaged } } } as unknown as KeeperState;
+  const { state } = tick([], market(20), carried);
+  damaged.value = 0;
+  assert.deepEqual(state.trailing.stop.highWater, { value: 100 });
+  assert.deepEqual(state.terminal!.late.status, { value: 100 });
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const result = tick([stop, order("late")], market(21, 95), state);
+  assert.deepEqual(result.refused.map(({ evaluation }) => evaluation.reason), [
+    "keeper decision record cannot be read", "carried trailing state has no valid high-water mark",
+  ]);
 });
 
 test("absent and closed stops retain their decisions across mints", () => {
@@ -122,6 +193,34 @@ test("summary refuses recorded stops before expiry and price checks", () => {
     ]);
   }
   assert.deepEqual(first.state, before);
+});
+
+test("summary cannot switch identities to bypass a recorded stop", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const started = tick([stop], market(20), emptyState());
+  const hit = tick([stop], market(21, 95), started.state);
+  for (const changeAt of [6, 2]) {
+    let reads = 0;
+    const changing = { ...stop, get id() { return ++reads === changeAt ? "other" : stop.id; } };
+    const summary = summarizeOrderBatch([changing], market(22, 90), undefined, hit.state);
+    assert.deepEqual(summary.fireable, []);
+    assert.deepEqual(summary.refused.map(({ orderId }) => orderId), ["stop"]);
+    assert.equal(summary.results[0].decision, "refuse");
+  }
+});
+
+test("summary refuses identity changes between counting and evaluation", () => {
+  for (const field of ["id", "mint"]) {
+    let reads = 0;
+    const due = order("due");
+    const initial = field === "id" ? due.id : due.mint;
+    Object.defineProperty(due, field, { get: () => ++reads === 2 ? "other" : initial });
+    const summary = summarizeOrderBatch([due], market(20));
+    assert.deepEqual(summary.fireable, []);
+    assert.deepEqual(summary.refused, [
+      { position: 0, orderId: "due", reason: "order identity changed while reading the batch" },
+    ]);
+  }
 });
 
 test("waiting and refused orders remain eligible alongside repeats", () => {

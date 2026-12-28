@@ -13,6 +13,7 @@
  * price from another.
  */
 
+import { types } from "node:util";
 import { usablePrice, evaluate, evaluateTrailing, type Evaluation, type Market, type Order, type TrailingState } from "./orders.js";
 
 export interface KeeperState {
@@ -56,6 +57,55 @@ export interface TickResult {
 
 export function emptyState(): KeeperState {
   return { trailing: {} };
+}
+
+// Malformed values must stay detached and unreadable across ticks.
+function copyMalformed<T>(value: T): T {
+  try {
+    return structuredClone(value);
+  } catch {
+    return null as T;
+  }
+}
+
+// Read scalar fields even on proxies and non-enumerable legacy records.
+// Keep absent fields absent so damaged entries retain their refusals.
+function copyScalars<T extends object>(entry: T, fields: readonly (keyof T)[]): T {
+  if (typeof entry !== "object" || entry === null) return entry;
+  const copy = {} as T;
+  for (const field of fields) {
+    const value = entry[field];
+    if (value === undefined && !(field in entry)) continue;
+    copy[field] = typeof value === "object" && value !== null ? copyMalformed(value) : value;
+  }
+  return copy;
+}
+
+function copyMark(mark: KeeperState["trailing"][string]): KeeperState["trailing"][string] {
+  if (typeof mark !== "object" || mark === null) return mark;
+  const copy = copyScalars(mark, ["mint", "highWater", "distanceBps"]);
+  const quote = mark.quote;
+  if (quote !== undefined || "quote" in mark) copy.quote = copyScalars(quote, ["quoteMint", "venue", "pool"]);
+  return copy;
+}
+
+// Only id and mint are pinned. The evaluator reads other fields as needed.
+function bindIdentity(entry: Order): Order {
+  if (typeof entry !== "object" || entry === null) return entry;
+  return Object.create(entry, { id: { value: entry.id }, mint: { value: entry.mint } });
+}
+
+// Preserve references when the original still reports the captured identity.
+function reportedOrder(bound: Order): Order {
+  if (typeof bound !== "object" || bound === null) return bound;
+  const original: Order = Object.getPrototypeOf(bound);
+  const { id, mint } = bound;
+  if (!types.isProxy(original) && Object.getOwnPropertyDescriptor(original, "id")?.value === id &&
+      Object.getOwnPropertyDescriptor(original, "mint")?.value === mint) return original;
+  return Object.create(Object.getPrototypeOf(original), {
+    ...Object.getOwnPropertyDescriptors(original),
+    id: { value: id, enumerable: true }, mint: { value: mint, enumerable: true },
+  });
 }
 
 /**
@@ -102,19 +152,22 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
   const refused: TickResult["refused"] = [];
   const waiting: TickResult["waiting"] = [];
   // Null prototypes make writes safe even for an id of "__proto__".
-  const trailing: KeeperState["trailing"] = Object.assign(Object.create(null), state.trailing);
+  const trailing: KeeperState["trailing"] = Object.create(null);
+  const marks = state.trailing;
+  for (const id of Object.getOwnPropertyNames(marks ?? {})) trailing[id] = copyMark(marks[id]);
   const prior = Object.hasOwn(state, "terminal") ? state.terminal : undefined;
   const unreadable = prior !== undefined && Object.prototype.toString.call(prior) !== "[object Object]";
   const terminal: NonNullable<KeeperState["terminal"]> = Object.create(null);
   if (prior && !unreadable) {
     // Include non-enumerable own ids so copying cannot silently reopen an order.
-    for (const id of Object.getOwnPropertyNames(prior)) terminal[id] = prior[id];
+    for (const id of Object.getOwnPropertyNames(prior)) terminal[id] = copyScalars(prior[id], ["mint", "status"]);
   }
   // An input with a missing or empty mint speaks for no order at all.
   const named = typeof market === "object" && market !== null && typeof market.mint === "string" && market.mint !== "";
   // How often each readable id is passed in this tick, closed entries included.
   const passed: Record<string, number> = Object.create(null);
-  for (const order of orders) {
+  const entries = Array.from(orders, bindIdentity);
+  for (const order of entries) {
     if (typeof order === "object" && order !== null && typeof order.id === "string") passed[order.id] = (passed[order.id] ?? 0) + 1;
   }
   const carriedFor = (id: string): unknown => (Object.hasOwn(trailing, id) ? trailing[id] : undefined);
@@ -123,7 +176,7 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
   // the others, and one with no string id is compared as "". Both are refused below.
   const createdOf = (order: Order): number => (Number.isSafeInteger(order?.createdAt) ? order.createdAt : Infinity);
   const idOf = (order: Order): string => (typeof order?.id === "string" ? order.id : "");
-  const sorted = [...orders].sort((a, b) =>
+  const sorted = entries.sort((a, b) =>
     createdOf(a) === createdOf(b) ? idOf(a).localeCompare(idOf(b)) : createdOf(a) - createdOf(b),
   );
 
@@ -259,11 +312,13 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
   // Record final outcomes only. A trailing stop can wait despite a firing base trigger.
   for (const { order } of fired) terminal[order.id] = { mint: order.mint, status: "fired" };
   for (const { order } of expired) terminal[order.id] = { mint: order.mint, status: "expired" };
-  const next: KeeperState = { trailing };
-  if (unreadable) next.terminal = prior;
-  else if (Object.keys(terminal).length > 0) next.terminal = terminal;
-  // Detach carried entries too, including nested quote bindings.
-  return { fired, expired, refused, waiting, state: structuredClone(next) };
+  for (const list of [fired, expired, refused, waiting]) {
+    for (const item of list) item.order = reportedOrder(item.order);
+  }
+  const next: KeeperState = { trailing: { ...trailing } };
+  if (unreadable) next.terminal = copyMalformed(prior);
+  else if (Object.keys(terminal).length > 0) next.terminal = { ...terminal };
+  return { fired, expired, refused, waiting, state: next };
 }
 
 /**

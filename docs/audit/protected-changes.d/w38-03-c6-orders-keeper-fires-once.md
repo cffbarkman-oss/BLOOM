@@ -4,3 +4,5 @@
 | --- | --- | --- | --- | --- |
 | packages/orders/src/keeper.ts#tick | b5527d54dbafa44068858f3cbf685be2fede798c36dc81b6530881061294e99a | self | Refuse repeated fires and expiries before evaluating open orders | frontier review: pending |
 | whole:packages/orders/src/keeper.ts | 36e961f825716a4ec27ad370e910c129f50d42913b1c728bf2317ff2c6e8f21a | self | Carry the first terminal outcome and mint per order id | frontier review: pending |
+| packages/orders/src/keeper.ts#tick | 009442793b2c4b827e8bc3f0b181b40bf1989320ec697b7efd7ed672a0cd6183 | self | Bind keeper decisions to the identity used for duplicate checks | frontier review: pending |
+| whole:packages/orders/src/keeper.ts | f791439640e9d6071ad1328752cc5adf2e853b58d6a86402e326766098237b3f | self | Preserve readable marks and terminal fields in detached snapshots | frontier review: pending |

@@ -88,17 +88,6 @@ function checkWholeSeconds(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-/** The entry's id when it is a string; undefined when there is none or it cannot be read. */
-function selectOrderId(entry: unknown): string | undefined {
-  try {
-    if (typeof entry !== "object" || entry === null) return undefined;
-    const id: unknown = (entry as { id?: unknown }).id;
-    return typeof id === "string" ? id : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * The batch's age limit, or a refusal when the settings cannot be read. Undefined settings, or
  * settings with no `maxPriceAgeSeconds`, set no limit. Anything else must be whole seconds.
@@ -123,7 +112,7 @@ function buildAgeLimitedOrder(entry: unknown, limit: number | undefined): unknow
   if (typeof settings !== "object" || settings === null) return entry;
   const own: unknown = (settings as OrderSettings).maxPriceAgeSeconds;
   if (!checkWholeSeconds(own) || own <= limit) return entry;
-  return { ...order, settings: { ...order.settings, maxPriceAgeSeconds: limit } };
+  return Object.create(order, { settings: { value: { ...order.settings, maxPriceAgeSeconds: limit } } });
 }
 
 /**
@@ -136,7 +125,7 @@ function copyCarriedMarks(carried: unknown): Record<string, unknown> | null {
     if (typeof carried !== "object" || carried === null) return null;
     const marks: unknown = (carried as { trailing?: unknown }).trailing;
     if (typeof marks !== "object" || marks === null || Array.isArray(marks)) return null;
-    return { ...marks };
+    return Object.fromEntries(Object.getOwnPropertyNames(marks).map(id => [id, (marks as Record<string, unknown>)[id]]));
   } catch {
     return null;
   }
@@ -234,10 +223,21 @@ export function summarizeOrderBatch(
   const marks = carried === undefined ? undefined : copyCarriedMarks(carried);
   // One id is one order (exec-03, H3): count each readable id, closed entries included.
   const seen: Record<string, number> = Object.create(null);
-  for (let position = 0; position < orders.length; position += 1) {
-    const id = selectOrderId(orders[position]);
-    if (id !== undefined) seen[id] = (seen[id] ?? 0) + 1;
-  }
+  const entries = Array.from(orders, (entry) => {
+    if (typeof entry !== "object" || entry === null) return { entry, order: entry, orderId: "" };
+    let orderId = "";
+    try {
+      const id = entry.id;
+      if (typeof id === "string") {
+        orderId = id;
+        seen[id] = (seen[id] ?? 0) + 1;
+      }
+      const order: Order = Object.create(entry, { id: { value: id }, mint: { value: entry.mint } });
+      return { entry, order, orderId };
+    } catch {
+      return { entry, order: entry, orderId, unreadable: true };
+    }
+  });
   const timesPassed = (id: string): number => seen[id] ?? 0;
 
   const fireable: string[] = [];
@@ -246,17 +246,20 @@ export function summarizeOrderBatch(
   const closed: string[] = [];
   const refused: { orderId: string; reason: string; position: number }[] = [];
   const results: OrderBatchResult[] = [];
-  for (let position = 0; position < orders.length; position += 1) {
-    const entry: unknown = orders[position];
-    const orderId = selectOrderId(entry) ?? "";
+  for (const [position, { entry, order, orderId, unreadable }] of entries.entries()) {
     let verdict: Verdict;
     try {
-      if ("refusal" in batch) {
+      // Refuse changes since counting. Only the pinned identity reaches the keeper.
+      if (unreadable) {
+        verdict = { decision: "refuse", reason: "the order or the market input threw when read" };
+      } else if (entry !== order && (!Object.is(entry.id, order.id) || !Object.is(entry.mint, order.mint))) {
+        verdict = { decision: "refuse", reason: "order identity changed while reading the batch" };
+      } else if ("refusal" in batch) {
         // A closed order stays closed; no other order is decided under settings that cannot be read.
-        const evaluation = evaluate(entry as Order, market);
+        const evaluation = evaluate(order, market);
         verdict = evaluation.decision === "cancelled" ? evaluation : { decision: "refuse", reason: batch.refusal };
       } else {
-        verdict = summarizeEntry(entry, market, batch.limit, timesPassed, marks, carried);
+        verdict = summarizeEntry(order, market, batch.limit, timesPassed, marks, carried);
       }
     } catch {
       verdict = { decision: "refuse", reason: "the order or the market input threw when read" };
@@ -272,5 +275,5 @@ export function summarizeOrderBatch(
     else refused.push({ orderId, reason: verdict.reason, position });
     results.push({ position, orderId, decision: verdict.decision, reason: verdict.reason });
   }
-  return { total: orders.length, fireable, waiting, expired, closed, refused, results };
+  return { total: entries.length, fireable, waiting, expired, closed, refused, results };
 }
