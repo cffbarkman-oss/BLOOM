@@ -65,21 +65,28 @@ const NATIVE_COINS: readonly string[] = [
 export function checkBridgeTrade(input: unknown): BridgeTradeCheck {
   if (!hasTradeFields(input)) return bad("trade");
   // Each field is read once, so a getter cannot pass the check with one value and be copied with another.
-  const { sourceChain, destinationChain, sourceDecimals, destinationDecimals, amount, slippageBps, minReceive } = input;
+  // It is read only when its turn comes, so the first bad field is the one that is named.
+  const sourceChain = readField(input, "sourceChain");
   if (!isChain(sourceChain)) return bad("sourceChain");
+  const destinationChain = readField(input, "destinationChain");
   if (!isChain(destinationChain) || destinationChain === sourceChain) return bad("destinationChain");
-  const sourceToken = addressOn(sourceChain, input.sourceToken);
+  const sourceToken = addressOn(sourceChain, readField(input, "sourceToken"));
   if (sourceToken === null) return bad("sourceToken");
+  const sourceDecimals = readField(input, "sourceDecimals");
   if (!isIntegerUpTo(MAX_DECIMALS, sourceDecimals)) return bad("sourceDecimals");
-  const destinationToken = addressOn(destinationChain, input.destinationToken);
+  const destinationToken = addressOn(destinationChain, readField(input, "destinationToken"));
   if (destinationToken === null) return bad("destinationToken");
+  const destinationDecimals = readField(input, "destinationDecimals");
   if (!isIntegerUpTo(MAX_DECIMALS, destinationDecimals)) return bad("destinationDecimals");
+  const amount = readField(input, "amount");
   if (!isAmountOn(sourceChain, amount)) return bad("amount");
-  const owner = walletOn(sourceChain, input.owner);
+  const owner = walletOn(sourceChain, readField(input, "owner"));
   if (owner === null || owner === sourceToken) return bad("owner");
-  const recipient = walletOn(destinationChain, input.recipient);
+  const recipient = walletOn(destinationChain, readField(input, "recipient"));
   if (recipient === null || recipient === destinationToken) return bad("recipient");
+  const slippageBps = readField(input, "slippageBps");
   if (!isIntegerUpTo(MAX_SLIPPAGE_BPS, slippageBps)) return bad("slippageBps");
+  const minReceive = readField(input, "minReceive");
   if (!isAmountOn(destinationChain, minReceive)) return bad("minReceive");
 
   return {
@@ -97,9 +104,23 @@ function bad(field: BridgeTradeField): BridgeTradeCheck {
 
 /** Exactly the eleven own fields. Symbols and hidden properties count as extra ones. */
 function hasTradeFields(input: unknown): input is Record<keyof BridgeTrade, unknown> {
-  return typeof input === "object" && input !== null
-    && Reflect.ownKeys(input).length === FIELDS.length
-    && FIELDS.every((field) => Object.prototype.propertyIsEnumerable.call(input, field));
+  if (typeof input !== "object" || input === null) return false;
+  try {
+    return Reflect.ownKeys(input).length === FIELDS.length
+      && FIELDS.every((field) => Object.prototype.propertyIsEnumerable.call(input, field));
+  } catch {
+    // A proxy refused to be looked at. Its error may hold input values, so it stops here.
+    return false;
+  }
+}
+
+/** The field's value. Undefined when its getter throws, and no field accepts undefined. */
+function readField(input: Record<keyof BridgeTrade, unknown>, field: keyof BridgeTrade): unknown {
+  try {
+    return input[field];
+  } catch {
+    return undefined;
+  }
 }
 
 function isChain(value: unknown): value is BridgeChain {

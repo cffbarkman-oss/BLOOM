@@ -1,4 +1,6 @@
-import { askOnce, checkAskSettings, isAbsent, ownValue, readBaseUnits } from "./bridge-ask.js";
+import {
+  askOnce, checkAskSettings, isAbsent, ownValue, parseReply, readBaseUnits, readNumberText,
+} from "./bridge-ask.js";
 import type { BridgeAskFault, BridgeAskSettings, BridgeQuery, BridgeReply } from "./bridge-ask.js";
 import { checkBridgeTrade } from "./bridge-trade.js";
 import type { BridgeChain, BridgeTrade, BridgeTradeField } from "./bridge-trade.js";
@@ -15,14 +17,13 @@ import type { BridgeChain, BridgeTrade, BridgeTradeField } from "./bridge-trade.
  * A refusal names a path that Bark wrote. It never repeats provider text.
  *
  * Money. All sums are bigint. Mayan sends its output amounts as JSON numbers in whole tokens.
- * String() returns the shortest decimal for such a number. A JavaScript server writes the same text.
+ * Bark reads their digits from the reply's own text, because a JavaScript number would round them.
  * A Swift order stores amounts with at most 8 decimals, so every output amount is rounded down to
  * that grid. Bark therefore never shows more than the order can promise.
  *
  * The two refund costs use the same grid, but for the source token. When that token has more than 8
- * decimals, the Swift contract multiplies them by 10^(decimals - 8) before it pays them. It also
- * refuses an order when they reach its amount on that grid. So both costs are given here in source
- * base units, and are held to that limit.
+ * decimals, the Swift contract multiplies them by 10^(decimals - 8) before it pays them. So both
+ * costs are given here in source base units. Their sum must stay below the amount.
  *
  * Sources, read on 28 Dec 2026. Only facts were used, no code was copied:
  *   - Mayan's Quote API and Fetching Quotes pages: request fields, reply fields, 406 codes.
@@ -34,7 +35,8 @@ import type { BridgeChain, BridgeTrade, BridgeTradeField } from "./bridge-trade.
  *   - The recipient. No reply names it, hence `recipientCheck`.
  *   - The refund. Its token can differ from the source token, and a quote does not prove
  *     that a refund works, hence `refundToken` and `refundCheck`.
- *   - Whether the order's amounts fit the contract's u64 fields. Whatever builds an order checks that.
+ *   - Whether the contract takes the order. Its amounts must fit u64 fields, and it compares the
+ *     refund costs with the amount rounded down to 8 decimals. Whatever builds an order checks both.
  */
 
 export interface MayanSwiftRequest {
@@ -175,10 +177,10 @@ export function readMayanSwiftReply(reply: BridgeReply, trade: BridgeTrade, nowS
   if (!Number.isSafeInteger(nowSeconds) || nowSeconds < 0) throw new TypeError("nowSeconds must be whole Unix seconds");
 
   const status = ownValue(reply, "status");
-  const body = ownValue(reply, "body");
   if (status === 429) return refuse("busy", "status");
+  if (status !== 200 && status !== 406) return refuse("provider-error", "status");
+  const body = parseReply(ownValue(reply, "body"));
   if (status === 406) return refuse(refusalOf(ownValue(body, "code")), "body.code");
-  if (status !== 200) return refuse("provider-error", "status");
 
   const quotes = ownValue(body, "quotes");
   if (!Array.isArray(quotes) || quotes.length > MAX_QUOTES) return refuse("malformed", "body.quotes");
@@ -214,16 +216,18 @@ function isBetter(quote: MayanSwiftQuote, best: MayanSwiftQuote): boolean {
 function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSeconds: number): MayanSwiftReading {
   const no = (reason: MayanSwiftRefusal, name: string): MayanSwiftReading => refuse(reason, path + "." + name);
   const field = (name: string): unknown => ownValue(raw, name);
+  // Whole numbers are compared as text. As a JavaScript number, 1e-400 is the same as 0.
+  const number = (name: string): string | null => readNumberText(raw, name);
 
   // The kind of order.
   if (field("swiftVersion") !== "V2") return no("unsupported-order", "swiftVersion");
-  const auctionMode = field("swiftAuctionMode");
-  if (auctionMode !== 2 && auctionMode !== 3) return no("unsupported-order", "swiftAuctionMode");
+  const auctionMode = number("swiftAuctionMode");
+  if (auctionMode !== "2" && auctionMode !== "3") return no("unsupported-order", "swiftAuctionMode");
   if (field("gasless") !== false) return no("unsupported-order", "gasless");
-  if (field("gasDrop") !== 0) return no("unsupported-order", "gasDrop");
+  if (number("gasDrop") !== "0") return no("unsupported-order", "gasDrop");
 
   // The trade that was asked for.
-  if (field("slippageBps") !== trade.slippageBps) return no("trade-mismatch", "slippageBps");
+  if (number("slippageBps") !== String(trade.slippageBps)) return no("trade-mismatch", "slippageBps");
   if (field("effectiveAmountIn64") !== trade.amount.toString()) return no("trade-mismatch", "effectiveAmountIn64");
   if (field("fromChain") !== MAYAN_CHAINS[trade.sourceChain].name) return no("trade-mismatch", "fromChain");
   if (field("toChain") !== MAYAN_CHAINS[trade.destinationChain].name) return no("trade-mismatch", "toChain");
@@ -235,14 +239,15 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   // Nobody else is paid, and the money goes straight into the Swift contract. A fee that is not
   // reported is not a fee of 0, so the first two must be there.
   if (field("submitRelayerFee64") !== "0") return no("fee-present", "submitRelayerFee64");
-  if (field("referrerBps") !== 0) return no("fee-present", "referrerBps");
+  if (number("referrerBps") !== "0") return no("fee-present", "referrerBps");
   for (const name of ["referrer", "referrers"]) {
     if (!isAbsent(raw, name)) return no("fee-present", name);
   }
   for (const name of ["mpsDepositAddress", "mpsIntegratorId", "mpsUserId"]) {
     if (!isAbsent(raw, name)) return no("deposit-address", name);
   }
-  if (!isAbsent(raw, "swiftInputContract")
+  // Null does not count as left out here, nor for protocolBps.
+  if (field("swiftInputContract") !== undefined
     && addressText(trade.sourceChain, field("swiftInputContract")) !== trade.sourceToken) {
     return no("source-swap", "swiftInputContract");
   }
@@ -254,11 +259,11 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   if (deadline === null || deadline === "malformed" || deadline <= BigInt(nowSeconds)) return no("expired", "deadline64");
 
   // What the recipient gets. The slippage check runs on the exact amounts, before any rounding.
-  const expected = readDecimal(field("expectedAmountOut"));
+  const expected = readDecimal(number("expectedAmountOut"));
   if (expected === null) return no("malformed", "expectedAmountOut");
-  const minimum = readDecimal(field("minAmountOut"));
+  const minimum = readDecimal(number("minAmountOut"));
   if (minimum === null) return no("malformed", "minAmountOut");
-  const received = readDecimal(field("minReceived"));
+  const received = readDecimal(number("minReceived"));
   if (received === null) return no("malformed", "minReceived");
   const receivedUnits = readBaseUnits(raw, "minReceivedBaseUnits");
   if (receivedUnits === "malformed") return no("malformed", "minReceivedBaseUnits");
@@ -281,8 +286,8 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   if (minReceive < trade.minReceive) return no("below-floor", "minReceived");
 
   // What Mayan takes, from the trade or from a refund.
-  const protocolBps = isAbsent(raw, "protocolBps") ? null : field("protocolBps");
-  if (protocolBps !== null && !isBps(protocolBps)) return no("malformed", "protocolBps");
+  const protocolBps = field("protocolBps") === undefined ? null : readBps(number("protocolBps"));
+  if (protocolBps === "malformed") return no("malformed", "protocolBps");
   const cancelUnits = readBaseUnits(raw, "cancelRelayerFee64");
   if (cancelUnits === "malformed") return no("malformed", "cancelRelayerFee64");
   const refundUnits = readBaseUnits(raw, "refundRelayerFee64");
@@ -291,7 +296,7 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   const cancelFee = cancelUnits === null ? null : cancelUnits * inputUnit;
   const refundFee = refundUnits === null ? null : refundUnits * inputUnit;
   // A cost that is not reported stays null in the quote. Only the reported ones can be added up.
-  if ((cancelFee ?? 0n) + (refundFee ?? 0n) >= roundDown(trade.amount, inputUnit)) {
+  if ((cancelFee ?? 0n) + (refundFee ?? 0n) >= trade.amount) {
     return no("refund-cost", "cancelRelayerFee64");
   }
 
@@ -304,7 +309,7 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
       minReceive,
       orderMinimum,
       deadline,
-      auctionMode,
+      auctionMode: auctionMode === "2" ? 2 : 3,
       protocolBps,
       cancelFee,
       refundFee,
@@ -330,8 +335,8 @@ function requireTrade(trade: BridgeTrade): BridgeTrade {
 
 /** The part of a quoted token that is not the trade's, or null when it is the same token. */
 function tokenMismatch(token: unknown, chain: BridgeChain, decimals: number, address: string): string | null {
-  if (ownValue(token, "wChainId") !== MAYAN_CHAINS[chain].wormholeId) return "wChainId";
-  if (ownValue(token, "decimals") !== decimals) return "decimals";
+  if (readNumberText(token, "wChainId") !== String(MAYAN_CHAINS[chain].wormholeId)) return "wChainId";
+  if (readNumberText(token, "decimals") !== String(decimals)) return "decimals";
   const name = chain === "solana" ? "mint" : "contract";
   return addressText(chain, ownValue(token, name)) === address ? null : name;
 }
@@ -341,8 +346,8 @@ function addressText(chain: BridgeChain, value: unknown): unknown {
   return typeof value === "string" && chain !== "solana" ? value.toLowerCase() : value;
 }
 
-function isBps(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 10_000;
+function readBps(text: string | null): number | "malformed" {
+  return text !== null && /^(?:0|[1-9][0-9]{0,3}|10000)$/.test(text) ? Number(text) : "malformed";
 }
 
 /** Exactly digits / 10^scale. */
@@ -351,11 +356,12 @@ interface Decimal {
   readonly scale: number;
 }
 
-const PLAIN_DECIMAL = /^([0-9]+)(?:\.([0-9]+))?$/;
+/** Digits with an optional fraction. 78 digits hold every u256. The bound keeps the sums small. */
+const PLAIN_DECIMAL = /^([0-9]{1,78})(?:\.([0-9]{1,78}))?$/;
 
-/** A positive JSON number, exactly as JSON writes it. Null for anything else, exponents included. */
-function readDecimal(value: unknown): Decimal | null {
-  const match = typeof value === "number" ? PLAIN_DECIMAL.exec(String(value)) : null;
+/** The positive number in a JSON number's text, exactly. Null for anything else, exponents included. */
+function readDecimal(text: string | null): Decimal | null {
+  const match = text === null ? null : PLAIN_DECIMAL.exec(text);
   if (match === null) return null;
   const fraction = match[2] ?? "";
   const digits = BigInt((match[1] as string) + fraction);

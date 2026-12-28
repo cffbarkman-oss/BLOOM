@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { getEventListeners } from "node:events";
 import { describe, mock, test } from "node:test";
 import { encodeBase58 } from "@bark/solana";
-import { askOnce, readBaseUnits } from "../src/bridge-ask.js";
+import { askOnce, parseReply, readBaseUnits, readNumberText } from "../src/bridge-ask.js";
 import type { BridgeAskSettings, BridgeQuery, BridgeReply, BridgeTransport } from "../src/bridge-ask.js";
 import { checkBridgeTrade } from "../src/bridge-trade.js";
 import type { BridgeTrade } from "../src/bridge-trade.js";
@@ -94,9 +94,14 @@ function swiftToBnb(changes: Json = {}): Json {
   });
 }
 
-/** A reply as JSON.parse would give it. */
+/** A reply as it comes over the wire. */
 function reply(quotes: unknown, status = 200): BridgeReply {
-  return { status, body: JSON.parse(JSON.stringify({ quotes, minimumSdkVersion: [7, 0, 0] })) };
+  return { status, body: JSON.stringify({ quotes, minimumSdkVersion: [7, 0, 0] }) };
+}
+
+/** A number that JSON.stringify writes exactly like this. */
+function wire(text: string): unknown {
+  return (JSON as unknown as { rawJSON(text: string): unknown }).rawJSON(text);
 }
 
 function refuses(quote: Json, reason: MayanSwiftRefusal, field: string, asked = TO_SOLANA): void {
@@ -190,13 +195,13 @@ describe("a good Mayan Swift reply", () => {
     }
   });
 
-  test("accepts null for each absent field, and mode 3", () => {
+  test("accepts null where it means absent, and mode 3", () => {
     const nothing = Object.fromEntries([
-      "referrer", "referrers", "mpsDepositAddress", "mpsIntegratorId", "mpsUserId", "swiftInputContract",
-      "minReceivedBaseUnits", "protocolBps", "cancelRelayerFee64", "refundRelayerFee64",
+      "referrer", "referrers", "mpsDepositAddress", "mpsIntegratorId", "mpsUserId",
+      "minReceivedBaseUnits", "cancelRelayerFee64", "refundRelayerFee64",
     ].map((name) => [name, null]));
     const quote = best([swift({ ...nothing, swiftAuctionMode: 3 })]);
-    assert.deepEqual([quote.auctionMode, quote.protocolBps, quote.cancelFee, quote.refundFee], [3, null, null, null]);
+    assert.deepEqual([quote.auctionMode, quote.cancelFee, quote.refundFee], [3, null, null]);
   });
 
   test("a cost that is left out is null, a cost of 0 is 0", () => {
@@ -223,6 +228,15 @@ describe("a good Mayan Swift reply", () => {
     assert.equal(best([{ type: "FAST_MCTP" }, swift(), { type: "swift" }]).minReceive, 1_165_784_360n);
   });
 
+  test("reads plain decimals as they were written", () => {
+    const tiny = wire("0.0000001");
+    const quote = best([swift({ expectedAmountOut: tiny, minAmountOut: tiny, minReceived: tiny })], trade({ minReceive: 1n }));
+    assert.deepEqual([quote.expectedReceive, quote.minReceive, quote.orderMinimum], [100n, 100n, 100n]);
+    assert.equal(best([swift({ minReceived: wire("1.165784360") })]).minReceive, 1_165_784_360n);
+    const long = wire("1." + "2".repeat(78));
+    assert.equal(best([swift({ expectedAmountOut: long, minAmountOut: long })]).orderMinimum, 1_222_222_220n);
+  });
+
   test("accepts twenty quotes", () => {
     assert.ok(best([...Array.from({ length: 19 }, () => ({ type: "WH" })), swift()]));
   });
@@ -246,17 +260,23 @@ describe("a Mayan Swift reply is refused", () => {
       ["SDK_VERSION_TOO_OLD", "client-outdated"], ["route_not_found", "provider-error"], ["", "provider-error"],
       [406, "provider-error"], [null, "provider-error"],
     ];
-    for (const [code, reason] of codes) refusesReply({ status: 406, body: { code, msg: "secret text" } }, reason, "body.code");
-    for (const body of [undefined, null, "ROUTE_NOT_FOUND", Object.create({ code: "ROUTE_NOT_FOUND" })]) {
+    const refusal = (code: unknown) => JSON.stringify({ code, msg: "secret text" });
+    for (const [code, reason] of codes) refusesReply({ status: 406, body: refusal(code) }, reason, "body.code");
+    for (const body of ["", "null", "ROUTE_NOT_FOUND", '"ROUTE_NOT_FOUND"', '{"__proto__":{"code":"ROUTE_NOT_FOUND"}}']) {
       refusesReply({ status: 406, body }, "provider-error", "body.code");
     }
   });
 
   test("without a usable list of quotes", () => {
-    const inherited = Object.create({ quotes: [swift()] });
-    for (const body of [undefined, null, "{}", [], {}, { quotes: null }, { quotes: { 0: swift() } }, inherited]) {
-      refusesReply({ status: 200, body }, "malformed", "body.quotes");
+    for (const given of [null, "{}", [], {}, { quotes: null }, { quotes: { 0: swift() } }]) {
+      refusesReply({ status: 200, body: JSON.stringify(given) }, "malformed", "body.quotes");
     }
+    const { body } = reply([swift()]);
+    for (const text of ["", "<html>", body.slice(1), body + "}", '{"__proto__":' + body + "}", "[".repeat(100_000)]) {
+      refusesReply({ status: 200, body: text }, "malformed", "body.quotes");
+    }
+    // A body that was already parsed has lost its digits.
+    refusesReply({ status: 200, body: JSON.parse(body) }, "malformed", "body.quotes");
     refusesReply(reply(Array.from({ length: 21 }, () => swift())), "malformed", "body.quotes");
     refusesReply(reply([]), "no-route", "body.quotes");
     refusesReply(reply([{ type: "WH" }, { type: "FAST_MCTP" }]), "no-route", "body.quotes");
@@ -327,7 +347,7 @@ describe("a Mayan Swift reply is refused", () => {
   });
 
   test("when it swaps first or names a strange contract", () => {
-    for (const value of [EVM_WALLET, "0x" + "0".repeat(40), "", 0]) {
+    for (const value of [EVM_WALLET, "0x" + "0".repeat(40), "", 0, null]) {
       refuses(swift({ swiftInputContract: value }), "source-swap", "swiftInputContract");
     }
     refuses(swiftToBnb({ swiftInputContract: SOLANA_TOKEN.toLowerCase() }), "source-swap", "swiftInputContract", TO_BNB);
@@ -347,11 +367,29 @@ describe("a Mayan Swift reply is refused", () => {
   });
 
   test("when an amount is not a plain positive number", () => {
+    const exponents = ["1e0", "1E0", "1.2e0", "12e-1", "1e-7", "1e+21"].map(wire);
+    const others = ["0.0", "-0", "-1.2", "9".repeat(79), "1." + "2".repeat(79)].map(wire);
     for (const name of ["expectedAmountOut", "minAmountOut", "minReceived"]) {
-      for (const value of [0, -1, "1.2", 1e21, 1e-7, null, undefined, [1.2]]) refuses(swift({ [name]: value }), "malformed", name);
+      for (const value of [0, -1, "1.2", null, undefined, [1.2], { source: "1.2" }, ...exponents, ...others]) {
+        refuses(swift({ [name]: value }), "malformed", name);
+      }
     }
     for (const value of ["1.5", "-1", "+1", " 1", "01", "", "0x1", "9".repeat(79), 1_165_784_360, {}]) {
       refuses(swift({ minReceivedBaseUnits: value }), "malformed", "minReceivedBaseUnits");
+    }
+  });
+
+  test("when a whole number only rounds to the right one", () => {
+    const rounded: [name: string, text: string, reason: MayanSwiftRefusal][] = [
+      ["swiftAuctionMode", "2.00000000000000001", "unsupported-order"], ["gasDrop", "1e-400", "unsupported-order"],
+      ["slippageBps", "300.00000000000000001", "trade-mismatch"], ["referrerBps", "1e-400", "fee-present"],
+      ["protocolBps", "3.00000000000000001", "malformed"], ["protocolBps", "10000.0000000000001", "malformed"],
+    ];
+    for (const [name, text, reason] of rounded) refuses(swift({ [name]: wire(text) }), reason, name);
+    const near = (token: Json, name: string) => ({ ...token, [name]: wire(String(token[name]) + ".00000000000000001") });
+    for (const name of ["wChainId", "decimals"]) {
+      refuses(swift({ fromToken: near(BASE_TOKEN, name) }), "trade-mismatch", "fromToken." + name);
+      refuses(swift({ toToken: near(SOLANA_OUT, name) }), "trade-mismatch", "toToken." + name);
     }
   });
 
@@ -364,7 +402,7 @@ describe("a Mayan Swift reply is refused", () => {
   });
 
   test("when a cost is malformed or eats the amount", () => {
-    for (const value of [-1, 0.5, 10_001, "3", [], true]) refuses(swift({ protocolBps: value }), "malformed", "protocolBps");
+    for (const value of [-1, 0.5, 10_001, "3", [], true, null]) refuses(swift({ protocolBps: value }), "malformed", "protocolBps");
     for (const name of ["cancelRelayerFee64", "refundRelayerFee64"]) {
       for (const value of ["-1", "1.5", "01", "", 711, false]) refuses(swift({ [name]: value }), "malformed", name);
     }
@@ -482,14 +520,44 @@ describe("askOnce", () => {
     }
   });
 
+  /** Keeps the process busy, so that no timer can run. */
+  function block(ms: number): void {
+    const end = performance.now() + ms;
+    while (performance.now() < end);
+  }
+
+  test("refuses what comes after the budget but before the timer", async () => {
+    const before = timers();
+    const signals: AbortSignal[] = [];
+    const late: BridgeTransport["get"][] = [
+      () => { block(45); return Promise.resolve({ status: 200, body: "{}" }); },
+      async () => { await null; block(45); return { status: 200, body: "{}" }; },
+      async () => { await null; block(45); throw new Error("late"); },
+    ];
+    for (const get of late) {
+      const transport: BridgeTransport = { get: (path, query, signal) => { signals.push(signal); return get(path, query, signal); } };
+      assert.deepEqual(await ask({ transport, budgetMs: 20 }), { ok: false, reason: "timeout" });
+      assert.equal(timers(), before);
+    }
+    assert.deepEqual(signals.map((signal) => signal.aborted), [true, true, true]);
+  });
+
+  test("keeps the caller's reason when the process is busy", async () => {
+    const caller = new AbortController();
+    const waiting = ask({ signal: caller.signal, budgetMs: 20 });
+    caller.abort();
+    block(45);
+    assert.deepEqual(await waiting, { ok: false, reason: "cancelled" });
+  });
+
   test("leaves no timer or listener behind", async () => {
     const before = timers();
     const caller = new AbortController();
     const settings: Partial<BridgeAskSettings>[] = [
-      { transport: { get: async () => ({ status: 200, body: null }) } },
+      { transport: { get: async () => ({ status: 200, body: "" }) } },
       { transport: { get: () => { throw new Error("at once"); } } },
       { transport: { get: async () => { throw new Error("later"); } } },
-      { transport: { get: async () => ({ status: 0, body: null }) } },
+      { transport: { get: async () => ({ status: 0, body: "" }) } },
       { budgetMs: 1 },
     ];
     for (const change of settings) {
@@ -533,7 +601,7 @@ describe("askOnce", () => {
         let finish = (): void => {};
         const transport: BridgeTransport = {
           get: () => new Promise((resolve, reject) => {
-            finish = () => late === "reply" ? resolve({ status: 200, body: null }) : reject(new Error("late"));
+            finish = () => late === "reply" ? resolve({ status: 200, body: "" }) : reject(new Error("late"));
           }),
         };
         const answer = await ask({ transport, budgetMs: 1 });
@@ -549,16 +617,18 @@ describe("askOnce", () => {
 
   test("returns every status with its body, and copies the reply", async () => {
     for (const status of [100, 200, 406, 429, 599]) {
-      const given = { status, body: { code: "X" }, extra: 1 };
+      const given = { status, body: '{"code":1.0}', extra: 1 };
       const answer = await ask({ transport: { get: async () => given } });
-      assert.deepEqual(answer, { ok: true, reply: { status, body: { code: "X" } } });
+      assert.deepEqual(answer, { ok: true, reply: { status, body: '{"code":1.0}' } });
       assert.ok(answer.ok && Object.isFrozen(answer.reply));
     }
   });
 
-  test("calls a reply without a status a failed transport", async () => {
-    const wrong = [undefined, null, "200", {}, { status: "200" }, { status: 99 }, { status: 600 }, { status: 200.5 }];
-    for (const given of [...wrong, Object.create({ status: 200 })]) {
+  test("calls a reply without status or text a failed transport", async () => {
+    const statuses = [undefined, "200", 99, 600, 200.5].map((status) => ({ status, body: "" }));
+    const bodies = [undefined, null, {}, 1].map((body) => ({ status: 200, body }));
+    const inherited = Object.create({ status: 200, body: "" });
+    for (const given of [undefined, null, "200", {}, { status: 200 }, ...statuses, ...bodies, inherited]) {
       const transport = { get: async () => given };
       assert.deepEqual(await ask({ transport }), { ok: false, reason: "transport-failed" });
     }
@@ -576,4 +646,14 @@ test("base units are plain digits, and absent is null", () => {
   for (const value of ["", " 1", "1 ", "1\n", "+1", "-1", "00", "01", "1.0", "1e3", "0x1", "١", "9".repeat(79), 1, 1n, true, ["1"]]) {
     assert.equal(read(value), "malformed", String(value));
   }
+});
+
+test("numbers keep the text of the reply", () => {
+  const body = parseReply('{"a":0.99999999999999999,"b":[1.0e0,-0],"c":"1","d":{"source":"1"},"e":1,"e":2.0}');
+  const texts = ["a", "c", "d", "e", "missing"].map((name) => readNumberText(body, name));
+  assert.deepEqual(texts, ["0.99999999999999999", null, null, "2.0", null]);
+  const list = (body as { b: unknown }).b;
+  assert.deepEqual([readNumberText(list, "0"), readNumberText(list, "1")], ["1.0e0", "-0"]);
+  assert.equal(readNumberText({ a: 1 }, "a"), null);
+  for (const text of [undefined, null, 1, {}, "", "{", "NaN"]) assert.equal(parseReply(text), undefined, String(text));
 });

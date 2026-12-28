@@ -5,8 +5,8 @@
  * that answers 429 wants fewer requests. Every status, also 406 and 429, comes back with its body,
  * because providers explain a refusal there. JsonHttpClient in http.ts does neither.
  *
- * There is no default transport and no host name here. The transport owns the host and the JSON
- * parsing. Its `body` is what JSON.parse returned. For a reply that is not JSON it can be anything.
+ * There is no default transport and no host name here. The transport owns the host. Its `body` is
+ * the reply's text, not parsed: JSON.parse alone rounds amounts to JavaScript numbers.
  *
  * The readers below serve every bridge provider's reply. They read own properties only, so an
  * inherited value never stands in for a field the provider left out.
@@ -17,7 +17,8 @@ export type BridgeQuery = Readonly<Record<string, string>>;
 
 export interface BridgeReply {
   readonly status: number;
-  readonly body: unknown;
+  /** The text as it came. parseReply() reads it. */
+  readonly body: string;
 }
 
 export interface BridgeTransport {
@@ -37,7 +38,7 @@ export interface BridgeAskSettings {
  * Why there is no reply.
  * - `timeout`: the budget ran out.
  * - `cancelled`: the caller's signal fired.
- * - `transport-failed`: the transport threw, or its reply had no HTTP status.
+ * - `transport-failed`: the transport threw, or its reply had no HTTP status or no text.
  */
 export type BridgeAskFault = "timeout" | "cancelled" | "transport-failed";
 
@@ -62,6 +63,7 @@ export async function askOnce(path: string, query: BridgeQuery, settings: Bridge
   const { transport, budgetMs, signal } = settings;
   if (signal?.aborted) return fault("cancelled");
 
+  const deadline = performance.now() + budgetMs;
   const request = new AbortController();
   let timer: NodeJS.Timeout | undefined;
   let onCancel: (() => void) | undefined;
@@ -75,8 +77,14 @@ export async function askOnce(path: string, query: BridgeQuery, settings: Bridge
     onCancel = () => stop("cancelled");
     signal?.addEventListener("abort", onCancel);
   });
+  // When the process is busy, a late reply can arrive before the timer had its turn.
+  const sent = send(transport, path, query, request.signal).then((answer) => {
+    if (performance.now() < deadline) return answer;
+    request.abort();
+    return fault("timeout");
+  });
   try {
-    return await Promise.race([stopped, send(transport, path, query, request.signal)]);
+    return await Promise.race([stopped, sent]);
   } finally {
     clearTimeout(timer);
     if (onCancel !== undefined) signal?.removeEventListener("abort", onCancel);
@@ -93,7 +101,9 @@ async function send(
     if (typeof status !== "number" || !Number.isInteger(status) || status < 100 || status > 599) {
       return fault("transport-failed");
     }
-    return { ok: true, reply: Object.freeze({ status, body: ownValue(reply, "body") }) };
+    const body = ownValue(reply, "body");
+    if (typeof body !== "string") return fault("transport-failed");
+    return { ok: true, reply: Object.freeze({ status, body }) };
   } catch {
     // The error can name the host or quote the provider, so it stops here.
     return fault("transport-failed");
@@ -102,6 +112,33 @@ async function send(
 
 function fault(reason: BridgeAskFault): BridgeAnswer {
   return { ok: false, reason };
+}
+
+/** Marks a number from parseReply(). No JSON text can write a symbol, so no provider can fake one. */
+const NUMBER_TEXT = Symbol("JSON number");
+
+/**
+ * The reply's JSON, or undefined when the text is not JSON.
+ * Each number keeps the text the provider wrote, for readNumberText(). JavaScript numbers round:
+ * 0.99999999999999999 would become 1, and 1e-400 would become 0.
+ */
+export function parseReply(text: unknown): unknown {
+  if (typeof text !== "string") return undefined;
+  const keepText = (_name: string, value: unknown, context?: { readonly source?: string }): unknown =>
+    typeof value === "number" ? { [NUMBER_TEXT]: context?.source } : value;
+  try {
+    return JSON.parse(text, keepText);
+  } catch {
+    return undefined;
+  }
+}
+
+/** The text of an own JSON number. Null for anything else, also for a string of digits. */
+export function readNumberText(source: unknown, name: string): string | null {
+  const value = ownValue(source, name);
+  if (typeof value !== "object" || value === null) return null;
+  const text = (value as { readonly [NUMBER_TEXT]?: unknown })[NUMBER_TEXT];
+  return typeof text === "string" ? text : null;
 }
 
 /** An own property's value. Undefined when it is missing, or when the source is not an object. */

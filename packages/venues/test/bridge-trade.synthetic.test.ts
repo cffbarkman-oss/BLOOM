@@ -226,4 +226,27 @@ describe("checkBridgeTrade refuses", () => {
     }
     assert.ok(checkBridgeTrade(wrong).ok);
   });
+
+  test("a getter that throws, without its message", () => {
+    const fail = (): never => { throw new Error("secret input text"); };
+    for (const field of Object.keys(TO_SOLANA) as (keyof BridgeTrade)[]) {
+      const input = Object.defineProperty({ ...TO_SOLANA }, field, { enumerable: true, get: fail });
+      refused(input, field, field);
+    }
+    // An earlier bad field ends the check before the getter runs.
+    let reads = 0;
+    const get = (): never => { reads += 1; return fail(); };
+    refused(Object.defineProperty({ ...TO_SOLANA, sourceChain: "wrong" }, "amount", { enumerable: true, get }), "sourceChain", "order");
+    assert.equal(reads, 0);
+  });
+
+  test("a proxy that throws when looked at", () => {
+    const fail = (): never => { throw new Error("secret input text"); };
+    refused(new Proxy({ ...TO_SOLANA }, { ownKeys: fail }), "trade", "ownKeys");
+    refused(new Proxy({ ...TO_SOLANA }, { getOwnPropertyDescriptor: fail }), "trade", "getOwnPropertyDescriptor");
+    refused(new Proxy({ ...TO_SOLANA }, { get: fail }), "sourceChain", "get");
+    const { proxy, revoke } = Proxy.revocable({ ...TO_SOLANA }, {});
+    revoke();
+    refused(proxy, "trade", "revoked");
+  });
 });
