@@ -296,6 +296,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/bench-api.synthetic.test.mjs](../../scripts/bench-api.synthetic.test.mjs)
 - [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs)
 - [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs)
+- [scripts/blockers-check.synthetic.test.mjs](../../scripts/blockers-check.synthetic.test.mjs)
 - [scripts/calibration.mjs](../../scripts/calibration.mjs)
 - [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs)
 - [scripts/capture-tx.synthetic.test.mjs](../../scripts/capture-tx.synthetic.test.mjs)
