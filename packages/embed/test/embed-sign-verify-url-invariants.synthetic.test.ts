@@ -105,17 +105,23 @@ test("canonical payload keeps hostile partner IDs exact and distinct", () => {
   });
 });
 
-test("non-finite expiry serializes as null, never verifies and builds no URL", () => {
-  // Current behavior: signing skips shape checks, so NaN and null collide.
-  // The verifier rejects both before comparing any signature, so neither passes.
+test("NaN and null expiries share a payload, so signing refuses both", () => {
+  // The serializer checks nothing: JSON writes NaN as null, so the two payloads are the same bytes.
   const nan = { ...FIELDS, expiresAt: Number.NaN };
   const nul = { ...FIELDS, expiresAt: null } as unknown as Signable;
   assert.equal(canonicalPayload(nan), canonicalPayload(nul));
-  assert.throws(() => embedUrl(BASE, nan, SECRET), RangeError);
-  assert.throws(() => embedUrl(BASE, nul, SECRET), TypeError);
-  for (const request of [nan, nul]) {
-    const signature = signEmbed(request, SECRET);
-    assert.deepEqual(verifyEmbed({ ...request, signature }, policyFor(), NOW), refused("invalid-expiry"));
+  const refusals: Array<[Signable, { name: string; message: string }]> = [
+    [nan, { name: "RangeError", message: "embed expiresAt must be a nonnegative safe integer" }],
+    [nul, { name: "TypeError", message: "embed expiresAt must be a number" }],
+  ];
+  for (const [request, refusal] of refusals) {
+    assert.throws(() => signEmbed(request, SECRET), refusal);
+    assert.throws(() => embedUrl(BASE, request, SECRET), refusal);
+    // A genuine signature does not help: the verifier still refuses the expiry itself.
+    assert.deepEqual(
+      verifyEmbed({ ...request, signature: SIGNATURE_VECTOR }, policyFor(), NOW),
+      refused("invalid-expiry"),
+    );
   }
 });
 
