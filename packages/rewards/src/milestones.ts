@@ -60,9 +60,11 @@ export function validateCreatorFeeSchedule(schedule: CreatorFeeSchedule): Milest
 
   let previousVolume = -1n;
   let previousRate = -1;
-  for (const milestone of schedule.milestones) {
-    if (milestone.minVolumeLamports <= previousVolume) {
-      errors.push({ code: "milestones-not-ascending", message: "milestones must ascend by volume" });
+  for (const [i, milestone] of schedule.milestones.entries()) {
+    // NaN and Infinity compare as if they ascended, and 1.5 lamports do not exist.
+    // The first step is already held to exactly 0n above, so it keeps its single error.
+    if ((i > 0 && typeof milestone.minVolumeLamports !== "bigint") || milestone.minVolumeLamports <= previousVolume) {
+      errors.push({ code: "milestones-not-ascending", message: "milestones must ascend by whole lamports of volume" });
     }
     if (!Number.isInteger(milestone.creatorFeeBps) || milestone.creatorFeeBps < 0 || milestone.creatorFeeBps > schedule.maxCreatorFeeBps) {
       errors.push({
