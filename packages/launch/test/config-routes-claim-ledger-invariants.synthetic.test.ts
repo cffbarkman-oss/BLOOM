@@ -248,10 +248,11 @@ test("a malformed zero-weight recipient blocks both policies and payouts", () =>
   assert.throws(() => routePayout(0n, invalid), /destination-unspecified/);
 });
 
-test("a sparse seed list currently yields a bare PDA prefix", () => {
-  // Characterization only. Array.every skips holes in the destination check.
+test("a sparse seed list cannot authorize a bare PDA prefix", () => {
   const sparse = routes.map(route => route.id === "holders"
     ? { ...route, destination: { kind: "pda" as const, seeds: new Array<string>(1) } } : route);
-  assert.deepEqual(validateRoutes(sparse), []);
-  assert.equal(toClaimPolicies(sparse).get("holders")?.canonicalDestination, "pda:");
+  assert.deepEqual(validateRoutes(sparse).map(error => error.code), ["destination-malformed"]);
+  assert.throws(() => assertRoutes(sparse), /destination-malformed/);
+  assert.throws(() => toClaimPolicies(sparse), /destination-malformed/);
+  assert.throws(() => routePayout(0n, sparse), /destination-malformed/);
 });

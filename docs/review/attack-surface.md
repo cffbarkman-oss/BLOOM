@@ -296,6 +296,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/bench-api.synthetic.test.mjs](../../scripts/bench-api.synthetic.test.mjs)
 - [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs)
 - [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs)
+- [scripts/blockers-check.synthetic.test.mjs](../../scripts/blockers-check.synthetic.test.mjs)
 - [scripts/calibration.mjs](../../scripts/calibration.mjs)
 - [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs)
 - [scripts/capture-tx.synthetic.test.mjs](../../scripts/capture-tx.synthetic.test.mjs)
@@ -470,6 +471,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/project-docs.test.mjs](../../scripts/project-docs.test.mjs)
 - [scripts/protected-changes-index.mjs](../../scripts/protected-changes-index.mjs)
 - [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs)
+- [scripts/r3-audit-status.synthetic.test.mjs](../../scripts/r3-audit-status.synthetic.test.mjs)
 - [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs)
 - [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs)
 - [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs)
@@ -487,6 +489,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/review-surface.mjs](../../scripts/review-surface.mjs)
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
 - [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs)
+- [scripts/routes-doc.synthetic.test.mjs](../../scripts/routes-doc.synthetic.test.mjs)
 - [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs)
 - [scripts/runner-preflight.synthetic.test.mjs](../../scripts/runner-preflight.synthetic.test.mjs)
 - [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs)
@@ -742,7 +745,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs) | `mkdirSync(dirname(join(root, path)))`, `mkdtempSync(join(tmpdir(), "bark-register.synthetic."))`, `rmSync(root)`, `writeFileSync(join(root, path))` |
 | [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs) | `mkdirSync(join(root, PROTECTED_FRAGMENTS))`, `writeFileSync(join(root, path))` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `writeFileSync(path)` |
-| [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `writeFileSync(join(ROOT, "docs/routes.md"))` |
+| [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `writeFileSync(join(root, "docs/routes.md"))` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `appendFileSync(file)` |
 | [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs) | `appendFileSync(file)` |
 | [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs) | `appendFileSync(file)` |
@@ -1319,6 +1322,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
 | [packages/paper/src/records.ts](../../packages/paper/src/records.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeHistoryCursor`, `encodeHistoryCursor` |
+| [packages/pnl/src/fills.ts](../../packages/pnl/src/fills.ts) | `BigInt` |
 | [packages/pnl/src/reporting-cost.ts](../../packages/pnl/src/reporting-cost.ts) | `JSON.stringify` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `decodeFileRepositoryRecord`, `encode` |
 | [packages/project/src/validate.ts](../../packages/project/src/validate.ts) | `validateProjectConfig` |
@@ -1570,7 +1574,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `JSON.parse`, `json` |
-| [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `JSON.parse` |
+| [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `JSON.parse`, `validateRoutesDoc` |
 | [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs) | `Buffer.from`, `JSON.stringify`, `parseStatus` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |

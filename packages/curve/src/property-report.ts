@@ -14,12 +14,14 @@
  *
  * A refused record or unreadable params leave every later check `not-run`, and only an all-pass case
  * passes, so missing, refused or pending evidence never reads as a pass. A pending harness result is
- * searched for a violation behind it first; see `hiddenViolation`. Nothing here solves a curve, rounds,
- * converts a quote asset or composes a fee. A pass is evidence about one synthetic engine and one case list only;
- * it is not an economic, provider or real-funds approval.
+ * first searched for a violation hidden behind it. See `classifyHarnessError`, which the audit matrix in
+ * `property-audit-matrix.ts` shares. Nothing here solves a curve, rounds, converts a quote asset or
+ * composes a fee. A pass is evidence about one synthetic engine and one case list only; it is not an
+ * economic, provider or real-funds approval.
  */
 import fc from "fast-check";
 import { isFrontierPending } from "@bark/frontier";
+import type { FrontierPendingError } from "@bark/frontier";
 import { parseConfigurationA } from "./config.js";
 import type { ConfigurationA } from "./config.js";
 import { compareRationals, runCurveProperties } from "./harness.js";
@@ -314,26 +316,50 @@ function skippingPending(engine: CurveEngineUnderTest): CurveEngineUnderTest {
  * pending runs skipped: a counterexample that is left is a real failure. Any other outcome, too many
  * skipped runs included, has found no violation and leaves the check pending.
  */
-function hiddenViolation(engine: CurveEngineUnderTest, params: CurveParams, seed: number): CurveCheck | undefined {
+function hiddenViolation(engine: CurveEngineUnderTest, params: CurveParams, seed: number): Error | undefined {
   try {
     runCurveProperties(skippingPending(engine), params, seed);
   } catch (error) {
-    if (isCounterexample(error)) return violation(error, "\nFound with frontier-pending runs skipped.");
+    if (isCounterexample(error)) return error;
   }
   return undefined;
 }
 
+/** What an error thrown by `runCurveProperties` shows about the engine. */
+export type HarnessErrorClass =
+  /** An unimplemented call, with no violation found behind it. `error` is what that call threw. */
+  | { readonly kind: "pending"; readonly error: FrontierPendingError }
+  /**
+   * A failure. `behindPending` means that `error` is not the given error, which was pending, but the
+   * counterexample that the same seed still finds with frontier-pending runs skipped.
+   */
+  | { readonly kind: "failure"; readonly error: unknown; readonly behindPending: boolean };
+
 /**
- * Pending only when an engine call threw the shared pending error itself, directly or inside a
- * counterexample. An engine error that only names a pending error as its cause is a plain failure.
+ * The pending rule that this report and the audit matrix share. Pending only when an engine call
+ * threw the shared pending error itself, directly or inside a counterexample. An engine error that
+ * only names a pending error as its cause is a plain failure. The engine, params and seed must be
+ * those of the run that threw `error`: a pending counterexample is run again. Reading a
+ * hostile `error` can throw; the caller must count that as a failure.
  */
-function harnessFailure(engine: CurveEngineUnderTest, params: CurveParams, seed: number, error: unknown): CurveCheck {
+export function classifyHarnessError(
+  engine: CurveEngineUnderTest, params: CurveParams, seed: number, error: unknown,
+): HarnessErrorClass {
   const counterexample = isCounterexample(error);
   const origin: unknown = counterexample ? error.cause : error;
-  if (!isFrontierPending(origin)) return violation(error);
-  return (counterexample ? hiddenViolation(engine, params, seed) : undefined) ??
-    result("harness", "frontier-pending", (origin.item ?? "owner decision") + " pending at " + origin.site +
-      (origin.question === undefined ? "" : " (" + origin.question + ")"));
+  if (!isFrontierPending(origin)) return { kind: "failure", error, behindPending: false };
+  const hidden = counterexample ? hiddenViolation(engine, params, seed) : undefined;
+  return hidden === undefined ? { kind: "pending", error: origin } : { kind: "failure", error: hidden, behindPending: true };
+}
+
+function harnessFailure(engine: CurveEngineUnderTest, params: CurveParams, seed: number, thrown: unknown): CurveCheck {
+  const found = classifyHarnessError(engine, params, seed, thrown);
+  if (found.kind === "failure") {
+    return violation(found.error, found.behindPending ? "\nFound with frontier-pending runs skipped." : "");
+  }
+  const { item, site, question } = found.error;
+  return result("harness", "frontier-pending", (item ?? "owner decision") + " pending at " + site +
+    (question === undefined ? "" : " (" + question + ")"));
 }
 
 function harness(engine: CurveEngineUnderTest, params: CurveParams, seed: number): CurveCheck {

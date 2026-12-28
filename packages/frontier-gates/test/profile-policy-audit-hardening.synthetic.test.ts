@@ -214,8 +214,7 @@ test("each malformed field of a register row has its own refusal", () => {
     ["ownerAnswers", "qid", blank, "owner-answer-missing", "Q08"],
     ["ownerAnswers", "status", [...blank, "Answered", "unanswered"], "owner-answer-unrecorded", "Q08"],
     ["ownerAnswers", "source", [...blank, "charlie via t3"], "owner-answer-unrecorded", "Q08"],
-    // A truthy date passes here as in decisions.ts, which an older test pins for both gates.
-    ["ownerAnswers", "date", [undefined, null, "", 0, false], "owner-answer-unrecorded", "Q08"],
+    ["ownerAnswers", "date", [...blank, false, 20261223], "owner-answer-unrecorded", "Q08"],
   ];
   for (const [name, field, values, reason, question] of cases) {
     for (const value of values) {

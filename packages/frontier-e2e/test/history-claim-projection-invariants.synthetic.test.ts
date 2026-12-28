@@ -292,12 +292,12 @@ describe("history wire", () => {
   });
 
   test("genesis values no wire can carry are never restored", () => {
-    // The replay trusts genesis values as given. The wire does not.
     for (const closing of [-5n, 5 as unknown as bigint]) {
       const genesis: Balance[] = [{ account: "a", asset: "q", opening: 0n, closing }];
       const history = balanceHistory(genesis, scope);
-      history.record("curve");
-      const wire = serializeHistory(genesis, history.snapshot(), scope);
+      assert.throws(() => history.record("curve"), { name: "AssertionError", message: "invalid genesis closing" });
+      assert.deepEqual(history.snapshot(), []);
+      const wire = rawWire([{ ...scope, stage: "curve", balances: [{ ...genesis[0], opening: closing }], movements: [] }]);
       assert.throws(() => importHistory(genesis, wire, scope), { name: "AssertionError", message: "invalid wire amount" });
     }
   });
@@ -316,7 +316,10 @@ describe("history scope and genesis binding", () => {
       checked++;
     };
     for (let j = 0; j < pairs.length; j++) {
-      for (const delta of [-1n, 1n]) refused(alter(g => { g[j].closing += delta; }), { message: /^discontinuous opening/ });
+      for (const delta of [-1n, 1n]) {
+        const message = start[j] + delta < 0n ? /^invalid genesis closing/ : /^discontinuous opening/;
+        refused(alter(g => { g[j].closing += delta; }), { message });
+      }
       refused(alter(g => { g.splice(j, 1); }), { message: /^unknown or duplicate balance/ });
       refused(alter(g => { g[j].account += "-2"; }), { message: /^unknown or duplicate balance/ });
       refused(alter(g => { g[j].asset += "-2"; }), { message: /^unknown or duplicate balance/ });
@@ -572,20 +575,21 @@ describe("claim projection", () => {
     assert.ok(moved > 1000, "the sample must move funds");
   });
 
-  test("current behaviour: what the import and the projection leave out", () => {
-    // Known limits, kept for a follow-up fix.
+  test("import preserves extra fields but requires real lists before projection", () => {
     // Unlisted wire fields pass the import but never reach a projection.
     const genesis = fundedGenesis(), wire = serializeHistory(genesis, fullHistory(), scope);
     const extended = JSON.parse(wire);
     extended[last].note = "extra";
     extended[last].movements[0].memo = "extra";
+    extended[last].movements[0].index = "0";
+    extended[last].balances[0].note = "extra";
     const restored = importHistory(genesis, JSON.stringify(extended), scope);
     assert.equal((restored[last] as unknown as { note: string }).note, "extra");
+    assert.equal(serializeHistory(genesis, restored, scope), JSON.stringify(extended));
     assert.deepEqual(projectClaim(genesis, restored, scope), expected);
-    // An empty text stands in for an empty movement list.
     const hollow = JSON.parse(wire);
     hollow[0].movements = "";
-    assert.equal(importHistory(genesis, JSON.stringify(hollow), scope)[0].movements, "");
+    assert.throws(() => importHistory(genesis, JSON.stringify(hollow), scope), TypeError);
     // The projection names no asset and no recipient.
     const other = recorded(last);
     other.record("claim", [move("curve", "payer", 7n, "base")]);

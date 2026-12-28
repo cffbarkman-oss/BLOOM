@@ -193,9 +193,10 @@ function abuseWrite(s: State, r: GuardedWrite, message: Message): void {
 function throttleKey(roomId: string, actorId: string): string {
   return JSON.stringify([roomId, actorId]);
 }
-function appealReason(reason: string): void {
+/** As in `storedContent`, a stored reason keeps every check except the current content policy. */
+function appealReason(reason: string, enforceContentPolicy = true): void {
   if (typeof reason !== "string" || reason.length > 2000) invalid();
-  sanitized(reason, []);
+  sanitized(reason, [], enforceContentPolicy);
 }
 function validateConversation(s: State, conversation: Conversation, at: number, expected: readonly [string, string], origin: Conversation["origin"]): void {
   exact(conversation, ["id", "participants", "origin", "createdAt"]);
@@ -417,7 +418,7 @@ function replay(records: readonly MessagingRecord[], s: State = emptyState()): S
         exact(r.appeal, ["id", "actionId", "appellantId", "reason", "createdAt"]);
         if (r.appeal.id !== r.id || r.appeal.actionId !== hold || r.appeal.appellantId !== r.actorId ||
             r.appeal.createdAt !== r.at) invalid();
-        appealReason(r.appeal.reason);
+        appealReason(r.appeal.reason, false);
         s.abuseEvidence.set(hold, pendingAbuseAppeal(prior));
         s.abuseAppeals.set(r.id, { state: "pending", appeal: r.appeal });
         break;

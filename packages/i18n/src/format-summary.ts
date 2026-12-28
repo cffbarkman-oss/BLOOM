@@ -12,11 +12,17 @@ export interface LocaleContext {
   readonly fallbackUsed: boolean;
 }
 
-// The three constants below mirror negotiateLocale in locale.ts. The
-// cross-check tests pin each one against negotiateLocale itself.
+// The rules below mirror negotiateLocale in locale.ts. The cross-check tests
+// compare the two. Change both together.
 const HEADER_LIMIT = 4096;
 const TAG_LIMIT = 100;
-const RANGE = /^\s*([A-Za-z0-9-]+|\*)\s*(?:;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?\s*$/i;
+/** Reading stops after this many refused English or Swedish tags in one header. */
+const MAX_REFUSED_TAGS = 16;
+/** Only space and tab are HTTP white space, so "sv\n" and "sv\u00a0" are
+ * malformed. The last white space part stays inside the group, because two
+ * white space parts in a row would make the match quadratic. */
+const RANGE = /^[ \t]*([A-Za-z0-9-]+|\*)[ \t]*(?:;[ \t]*q[ \t]*=[ \t]*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)[ \t]*)?$/i;
+const CONTROL = /\p{Cc}/u;
 
 function supportedLanguage(tag: string): Locale | undefined {
   if (tag.length > TAG_LIMIT) return undefined;
@@ -28,44 +34,59 @@ function supportedLanguage(tag: string): Locale | undefined {
   }
 }
 
-/** Whether the header selects a supported language under negotiateLocale's
- * rules. Only positivity matters here, not ranking: a language counts
- * when its own ranges, or the wildcard when it has none, reach a quality above
- * zero. negotiateLocale keeps the highest quality per range, so one positive
- * range is enough, and an explicit q=0 range excludes the wildcard for it. */
-function headerSelects(acceptLanguage: string): boolean {
-  let enListed = false, enPositive = false;
-  let svListed = false, svPositive = false;
-  let wildcardPositive = false;
-  for (const range of acceptLanguage.split(",")) {
-    const match = RANGE.exec(range);
+/** The language that a tag's first subtag promises. This cheap step runs before
+ * the costly Intl.Locale check. No other first subtag resolves to either language. */
+function promisedLanguage(tag: string): Locale | undefined {
+  switch (tag.split("-", 1)[0]!.toLowerCase()) {
+    case "en": case "eng": return "en";
+    case "sv": case "swe": return "sv";
+    default: return undefined;
+  }
+}
+
+/** Whether the header gives English a quality above zero, by its best valid
+ * range or else by the wildcard. Only called once negotiateLocale returned
+ * "en", so a header without that chose nothing. Swedish ranges still matter:
+ * refused ones count towards the limit. */
+function headerChoosesEnglish(acceptLanguage: string): boolean {
+  const ranges: { tag: string; promised: Locale; quality: number }[] = [];
+  let wildcard = 0;
+  for (const part of acceptLanguage.split(",")) {
+    const match = RANGE.exec(part);
     if (!match) continue;
-    const positive = match[2] === undefined || Number(match[2]) > 0;
+    const quality = match[2] === undefined ? 1 : Number(match[2]);
     if (match[1] === "*") {
-      wildcardPositive ||= positive;
+      wildcard = Math.max(wildcard, quality);
       continue;
     }
-    const language = supportedLanguage(match[1]!);
-    if (language === "en") {
-      enListed = true;
-      enPositive ||= positive;
-    } else if (language === "sv") {
-      svListed = true;
-      svPositive ||= positive;
-    }
+    const promised = promisedLanguage(match[1]!);
+    if (promised !== undefined) ranges.push({ tag: match[1]!, promised, quality });
   }
-  return (enListed ? enPositive : wildcardPositive) || (svListed ? svPositive : wildcardPositive);
+  let swedishFound = false;
+  let refused = 0;
+  // Best weight first, then header order: the reading order of negotiateLocale.
+  for (const { tag, promised, quality } of ranges.sort((a, b) => b.quality - a.quality)) {
+    if (promised === "sv" && swedishFound) continue;
+    if (supportedLanguage(tag) === promised) {
+      if (promised === "en") return quality > 0;
+      swedishFound = true;
+    } else if ((refused += 1) === MAX_REFUSED_TAGS) break;
+  }
+  return wildcard > 0;
 }
 
 /** Resolves the request locale with negotiateLocale (the only source of the
  * returned `locale`) and reports whether the default was used. A supported
- * preference wins, then weighted header ranges; q=0 ranges are excluded, and
- * a malformed header or one over 4096 characters falls back to "en". */
+ * preference wins, then weighted header ranges. A preference with a control
+ * character is ignored; q=0 ranges are excluded; and a malformed header or one
+ * over 4096 characters falls back to "en". Any locale other than "en" was
+ * chosen by an input, so it is never reported as the fallback. */
 export function selectLocaleContext(preference?: string | null, acceptLanguage?: string | null): LocaleContext {
   const locale = negotiateLocale(preference, acceptLanguage);
-  const fromPreference = typeof preference === "string" && supportedLanguage(preference.trim()) !== undefined;
-  const fromHeader = typeof acceptLanguage === "string" && acceptLanguage.length <= HEADER_LIMIT && headerSelects(acceptLanguage);
-  return Object.freeze({ locale, fallbackUsed: !fromPreference && !fromHeader });
+  const chosen = locale !== "en"
+    || (typeof preference === "string" && !CONTROL.test(preference) && supportedLanguage(preference.trim()) !== undefined)
+    || (typeof acceptLanguage === "string" && acceptLanguage.length <= HEADER_LIMIT && headerChoosesEnglish(acceptLanguage));
+  return Object.freeze({ locale, fallbackUsed: !chosen });
 }
 
 /** Same guard as format.ts: a value cast to `Locale` throws instead of letting
