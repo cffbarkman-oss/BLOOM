@@ -1441,6 +1441,9 @@ describe("synthetic order recovery in the test profile", () => {
   const walletTerms = { ...terms, payer: wallet.signer };
   const answer = { message: handedMessage, signer: wallet.signer };
   const signature = wallet.signature(handedMessage);
+  const changedAnswer = { ...answer, message: otherMessage };
+  const changedSignature = wallet.signature(otherMessage);
+  const changedNote = "wallet signed a different message, awaiting chain reconciliation";
 
   function handOff(r: OrderReconciler, payer = wallet.signer) {
     r.register({ requestId: "bound", lastValidBlockHeight: EXPIRY, recoveryTerms: { ...terms, payer }, now: 1 });
@@ -1584,6 +1587,14 @@ describe("synthetic order recovery in the test profile", () => {
     assert.equal(held.signature, signature);
     assert.deepEqual(r.inFlight(), [held]);
     assert.equal(r.reconcileAbsence("bound", { ...proof, signature, payer: wallet.signer }, 6).state, "reconciled-absent");
+
+    const late = new OrderReconciler();
+    expireHandOff(late);
+    const changed = late.markSigned("bound", changedSignature, 5, changedAnswer);
+    assert.equal(changed.history.at(-1)?.note, changedNote);
+    assert.throws(() => late.reconcileAbsence("bound", { ...proof, signature: changedSignature, payer: wallet.signer }, 6),
+      /inconclusive finalized reconciliation/);
+    assert.deepEqual(late.inFlight(), [changed]);
   });
 
   /** SHA-256 as lowercase hex, computed apart from the reconciler (WebCrypto). */
@@ -1602,6 +1613,86 @@ describe("synthetic order recovery in the test profile", () => {
   /** Both proofs of B2 for an unanswered hand-off, read at finalized and bound to its message. */
   const unanswered = (messageSha256: string) => ({ synthetic: true, profile: "test", messageSha256, commitment: "finalized",
     slot: 9, blockHeight: EXPIRY + 1n, historyFromSlot: 2, payer: "payer", matchingMessage: false });
+
+  function expireHandOff(r: OrderReconciler) {
+    const handed = handOff(r);
+    r.expireStale(EXPIRY + 1n, 3);
+    return { ...unanswered(handed.handoff!.messageSha256), payer: wallet.signer };
+  }
+
+  test("another order's answer is refused before and after release", () => {
+    for (const released of [false, true]) {
+      const r = new OrderReconciler();
+      r.register({ requestId: "other", lastValidBlockHeight: EXPIRY + 100n, recoveryTerms: walletTerms, now: 1 });
+      r.markHandedToWallet("other", 2, otherMessage);
+      if (released) r.reconcileAbsence("bound", expireHandOff(r), 4);
+      else handOff(r);
+      const before = r.all();
+      assert.throws(() => r.markSigned("bound", changedSignature, 5, changedAnswer), OrderStateError);
+      assert.deepEqual(r.all(), before);
+      assert.equal(r.markSigned("other", changedSignature, 6, changedAnswer).state, "signed");
+      const own = r.markSigned("bound", signature, 7, answer);
+      assert.equal(own.state, released ? "reconciled-absent" : "signed");
+      assert.equal(own.signature, signature);
+    }
+  });
+
+  test("reading absence evidence cannot erase a verified wallet answer", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "wallet-evidence-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    const r = open();
+    const evidence = expireHandOff(r);
+    assert.throws(() => r.reconcileAbsence("bound", {
+      ...evidence,
+      get matchingMessage() {
+        r.markSigned("bound", changedSignature, 4, changedAnswer);
+        return false;
+      },
+    }, 5), /Order changed during absence reconciliation/);
+    const held = r.get("bound")!;
+    assert.equal(held.signature, changedSignature);
+    assert.equal(held.state, "unknown-pending-reconciliation");
+    assert.equal(held.absence, undefined);
+    assert.deepEqual(open().inFlight(), [held]);
+  });
+
+  test("a changed answer after release blocks consent and replacement", () => {
+    const r = new OrderReconciler();
+    r.reconcileAbsence("bound", expireHandOff(r), 4);
+    const replaces = consentFor(r, "bound", 5);
+    r.markSigned("bound", changedSignature, 6, changedAnswer);
+    needsConsent(() => r.register({ requestId: "retry", lastValidBlockHeight: EXPIRY + 100n,
+      recoveryTerms: walletTerms, replaces, now: 7 }));
+    assert.throws(() => r.requestFreshConsent("bound", 30n, 70_000, 60_006), /fresh priced review unavailable/);
+  });
+
+  test("a changed answer after release stays pollable and can contradict it", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "wallet-release-")), "orders.synthetic.json");
+    const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
+    const r = open();
+    const released = r.reconcileAbsence("bound", expireHandOff(r), 4);
+    r.register({ requestId: "retry", lastValidBlockHeight: EXPIRY + 100n, recoveryTerms: walletTerms,
+      replaces: consentFor(r, "bound", 5), now: 6 });
+    const retry = { ...answer, message: Uint8Array.of(1, 2, 3) };
+    r.markHandedToWallet("retry", 7, retry.message);
+    r.markSigned("retry", wallet.signature(retry.message), 7, retry);
+    const held = r.markSigned("bound", changedSignature, 8, changedAnswer);
+    assert.equal(held.state, "unknown-pending-reconciliation");
+    assert.equal(held.signature, changedSignature);
+    assert.equal(held.replaceable, false);
+    assert.deepEqual(held.absence, released.absence);
+    assert.deepEqual(held.history.at(-1), { state: held.state, at: 8, note: changedNote });
+    const restarted = open();
+    assert.deepEqual(restarted.inFlight(), [held]);
+    assert.throws(() => restarted.markSubmitted("bound", 9), /Can only submit a signed order/);
+    assert.throws(() => restarted.markSubmitted("retry", 9), /Outcome unknown/);
+    assert.deepEqual(restarted.applyChainStatus("bound", null, EXPIRY + 2n, 10), held);
+    const landed = restarted.applyChainStatus("bound", { slot: 11, err: null, confirmationStatus: "finalized" },
+      EXPIRY + 2n, 11);
+    assert.equal(landed.state, "landed");
+    assert.deepEqual(landed.contradiction, { slot: 11, commitment: "finalized", at: 11, replacement: "retry" });
+    assert.deepEqual(open().get("bound"), landed);
+  });
 
   test("exec-06: both finalized proofs for the message that was handed over release an unanswered wallet hand-off", async () => {
     const digest = await sha256Hex(handedMessage);
