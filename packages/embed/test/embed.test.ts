@@ -87,3 +87,122 @@ test("the exact expiry second is excluded", () => {
   assert.deepEqual(verifyEmbed(signed, policy(), signed.expiresAt - 1), { ok: true });
   assert.deepEqual(verifyEmbed(signed, policy(), signed.expiresAt), { ok: false, reason: "expired" });
 });
+
+test("a lone surrogate in the partner ID is refused before signing", () => {
+  const fields = { partnerId: "token-page\ud800", mint: MINT, theme: "dark" as const, expiresAt: 2_000_000_000 };
+  assert.throws(() => embedUrl("https://bark.example", fields, SECRET), {
+    name: "RangeError",
+    message: "embed partnerId must be well-formed Unicode",
+  });
+  // A valid pair is ordinary text and still signs.
+  const url = embedUrl("https://bark.example", { ...fields, partnerId: "token-page\u{1f436}" }, SECRET);
+  assert.equal(new URL(url).searchParams.get("partner"), "token-page\u{1f436}");
+});
+
+test("a 44-character mint that overflows 32 bytes is invalid", () => {
+  const fields = { partnerId: "token-page", mint: "z".repeat(44), theme: "dark" as const, expiresAt: 2_000_000_000 };
+  const signed = { ...fields, signature: signEmbed(fields, SECRET) };
+  assert.deepEqual(verifyEmbed(signed, policy(), NOW), { ok: false, reason: "invalid-mint" });
+  assert.throws(() => embedUrl("https://bark.example", fields, SECRET), RangeError);
+});
+
+type Level = "policy" | "partners" | "partner" | "origins" | "hidden partner";
+
+/** Three partners, one of them not enumerable. Every level is frozen except those named. */
+function layered(loose: readonly Level[] = []): EmbedPolicy {
+  const freeze = <T>(level: Level, value: T): T => (loose.includes(level) ? value : Object.freeze(value));
+  const partners: EmbedPolicy["partners"] = {
+    "token-page": Object.freeze({ enabled: true, origins: Object.freeze(["https://example.com"]) as string[] }),
+    last: freeze("partner", { enabled: true, origins: freeze("origins", ["https://last.example"]) }),
+  };
+  Object.defineProperty(partners, "hidden", {
+    configurable: true,
+    enumerable: false,
+    value: freeze("hidden partner", { enabled: true, origins: Object.freeze(["https://hidden.example"]) as string[] }),
+  });
+  return freeze("policy", { secret: SECRET, partners: freeze("partners", partners) });
+}
+
+/** The verdict on a request, with the number of URLs parsed to reach it. */
+function parsesFor(candidate: unknown, embed: EmbedRequest = request()): [string, number] {
+  const RealUrl = globalThis.URL;
+  let parses = 0;
+  globalThis.URL = class extends RealUrl {
+    constructor(url: string | URL, base?: string | URL) {
+      parses += 1;
+      super(url, base);
+    }
+  };
+  try {
+    const result = verifyEmbed(embed, candidate, NOW);
+    return [result.ok ? "ok" : result.reason, parses];
+  } finally {
+    globalThis.URL = RealUrl;
+  }
+}
+
+test("a frozen policy is validated once and an unfrozen one on every call", () => {
+  const frozen = layered();
+  assert.deepEqual(parsesFor(frozen), ["ok", 3]);
+  for (let call = 0; call < 3; call++) assert.deepEqual(parsesFor(frozen), ["ok", 0]);
+
+  const plain = structuredClone(frozen);
+  for (let call = 0; call < 3; call++) assert.deepEqual(parsesFor(plain), ["ok", 2]);
+
+  // Only the verdict on the policy is kept. Each request is still judged on its own.
+  assert.deepEqual(parsesFor(frozen, { ...request(), theme: "light" }), ["bad-signature", 0]);
+  assert.deepEqual(parsesFor(frozen, request({ partnerId: "stranger" })), ["unknown-partner", 0]);
+  // The one parse left is the request's own observed origin.
+  assert.deepEqual(parsesFor(frozen, request({ origin: "https://example.com" })), ["ok", 1]);
+  assert.deepEqual(parsesFor(frozen, request({ origin: "https://last.example" })), ["origin-not-allowed", 1]);
+});
+
+test("one unfrozen level keeps the full check, so edits in place take effect", () => {
+  type Partners = Record<string, { enabled: unknown; origins: string[] } | null>;
+  type Loose = { secret: string; partners: Partners };
+  const hidden = (policy: Loose) => policy.partners.hidden as { enabled: unknown };
+  const last = (policy: Loose) => policy.partners.last as { enabled: unknown; origins: string[] };
+  const edits: Record<Level, { damage: (policy: Loose) => void; repair: (policy: Loose) => void }> = {
+    policy: { damage: (p) => { p.secret = "short"; }, repair: (p) => { p.secret = SECRET; } },
+    partners: { damage: (p) => { p.partners.extra = null; }, repair: (p) => { delete p.partners.extra; } },
+    partner: { damage: (p) => { last(p).enabled = "yes"; }, repair: (p) => { last(p).enabled = true; } },
+    origins: { damage: (p) => { last(p).origins.push("https://*.example"); }, repair: (p) => { last(p).origins.pop(); } },
+    "hidden partner": { damage: (p) => { hidden(p).enabled = 1; }, repair: (p) => { hidden(p).enabled = false; } },
+  };
+  for (const [level, { damage, repair }] of Object.entries(edits) as Array<[Level, (typeof edits)[Level]]>) {
+    const loose = layered([level]);
+    const editable = loose as unknown as Loose;
+    const verdicts = [parsesFor(loose)[0]];
+    for (const edit of [damage, repair, damage]) {
+      edit(editable);
+      verdicts.push(parsesFor(loose)[0]);
+    }
+    assert.deepEqual(verdicts, ["ok", "invalid-policy", "ok", "invalid-policy"], level);
+    // The same edit on a fully frozen policy is impossible, so its kept verdict cannot go stale.
+    const frozen = layered();
+    assert.deepEqual(parsesFor(frozen), ["ok", 3], level);
+    assert.throws(() => damage(frozen as unknown as Loose), TypeError, level);
+    assert.deepEqual(parsesFor(frozen), ["ok", 0], level);
+  }
+});
+
+test("a frozen invalid policy stays refused without parsing its origins again", () => {
+  const origins = Object.freeze(["https://example.com", "https://example.com/path"]);
+  const partners = Object.freeze({ "token-page": Object.freeze({ enabled: true, origins }) });
+  const broken = Object.freeze({ secret: SECRET, partners });
+  assert.deepEqual(parsesFor(broken), ["invalid-policy", 2]);
+  assert.deepEqual(parsesFor(broken), ["invalid-policy", 0]);
+  // The verdict belongs to the whole policy: another one with the same parts is checked itself.
+  assert.deepEqual(parsesFor(Object.freeze({ secret: SECRET, partners })), ["invalid-policy", 2]);
+});
+
+test("replacing a frozen policy applies the kill switch and a new secret at once", () => {
+  const before = layered();
+  assert.deepEqual(parsesFor(before)[0], "ok");
+  const off = Object.freeze({ enabled: false, origins: before.partners["token-page"].origins });
+  const contained = Object.freeze({ ...before, partners: Object.freeze({ ...before.partners, "token-page": off }) });
+  assert.equal(parsesFor(contained)[0], "partner-disabled");
+  assert.equal(parsesFor(Object.freeze({ ...before, secret: SECRET.slice(0, 31) + "1" }))[0], "bad-signature");
+  assert.equal(parsesFor(Object.freeze({ ...before, secret: SECRET.slice(0, 31) }))[0], "invalid-policy");
+  assert.equal(parsesFor(before)[0], "ok");
+});
