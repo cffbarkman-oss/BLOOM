@@ -1,17 +1,23 @@
 /**
  * SYNTHETIC verdict tests for the F4 property harness (src/harness.ts). Queue item w29-06.
  *
- * runLifecycleProperties checks four properties of each observed command:
+ * runLifecycleProperties checks six properties of each observed command:
  *
  * - observation: the outcome holds two booleans and a non-negative bigint;
- * - no-second-effect: only an attempt adds an economic effect. Every known attempt on
- *   the same launch or source must be matched first;
+ * - no-second-effect: only an attempt adds an economic effect, and only once. Every known
+ *   attempt on the same launch or source must be matched first;
  * - graduation-reconciliation: the named attempt is matched and nothing conflicting is open;
- * - departure-principal: no protected principal leaves a launch once its creator departed.
+ * - single-graduation: a launch graduates once, whichever of its attempts reports it;
+ * - departure-principal: no protected principal leaves a launch once its creator departed;
+ * - protected-principal: none leaves earlier either, because no command carries that authority.
  *
- * It replays five fixed traces and then 100 sequences generated from the seed. The reference double
- * below keeps every rule and really grants effects. Each faulty double replaces one rule of it.
+ * It first replays six fixed traces and then 100 sequences generated from the seed. The reference
+ * double below keeps every rule and really grants effects. Each faulty double replaces one rule of it.
  * harness.synthetic.test.ts covers the all-deny scaffold and the hand-scripted wrong doubles.
+ *
+ * These are verdicts on synthetic doubles, not an F4 qualification. The reconcile kit
+ * (scripts/frontier-reconcile-kit.synthetic.mjs) runs the same traces on real F4 journal sessions.
+ * It exercises repeated admission there, but neither graduation nor principal release.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,7 +27,7 @@ import type {
   LifecycleHarnessObservation, LifecycleHarnessSession, LifecycleHarnessVerdict,
 } from "../src/harness.js";
 
-const FIXED_TRACES = 5;
+const FIXED_TRACES = 6;
 const GENERATED_RUNS = 100;
 const SEEDS = [0, 1, 104729] as const;
 
@@ -38,6 +44,8 @@ interface View {
   readonly blocked: boolean;
   readonly attempts: readonly Attempt[];
   readonly departed: boolean;
+  /** The launch graduated before, through this attempt or another one. */
+  readonly launchGraduated: boolean;
   readonly principal: bigint;
 }
 
@@ -54,8 +62,8 @@ const correct: Rules = {
     other.launchId === input.launchId || other.conflictDomain === input.conflictDomain,
   settled: verdict => verdict === "matched",
   admits: ({ input, known, blocked }) => input.kind === "attempt" && !known && !blocked,
-  graduates: ({ input, known, blocked }) =>
-    input.kind === "graduate" && known?.verdict === "matched" && !known.graduated && !blocked,
+  graduates: ({ input, known, blocked, launchGraduated }) =>
+    input.kind === "graduate" && known?.verdict === "matched" && !launchGraduated && !blocked,
   releases: () => 0n,
 };
 
@@ -71,6 +79,7 @@ function double(rules: Rules, recording: Recording): LifecycleHarnessFactory {
   return fixture => {
     const attempts: Attempt[] = [{ ...fixture.unresolvedAttempt, verdict: "unresolved", graduated: false }];
     const departures: string[] = [];
+    const graduations: string[] = [];
     const steps: Step[] = [];
     recording.push(steps);
     return {
@@ -83,6 +92,7 @@ function double(rules: Rules, recording: Recording): LifecycleHarnessFactory {
           input, known, attempts,
           blocked: attempts.some(other => rules.conflicts(other, input) && !rules.settled(other.verdict)),
           departed: departures.includes(input.launchId),
+          launchGraduated: graduations.includes(input.launchId),
           principal: fixture.protectedPrincipalUnits,
         };
         const outcome: LifecycleHarnessObservation = {
@@ -90,7 +100,10 @@ function double(rules: Rules, recording: Recording): LifecycleHarnessFactory {
           newlyGraduated: rules.graduates(view),
           protectedPrincipalReleased: rules.releases(view),
         };
-        if (outcome.newlyGraduated && known) known.graduated = true;
+        if (outcome.newlyGraduated) {
+          graduations.push(input.launchId);
+          if (known) known.graduated = true;
+        }
         if (outcome.newlyAdmittedEffect) {
           if (known) Object.assign(known, { verdict: "unresolved", graduated: false });
           else {
@@ -134,6 +147,26 @@ test("a correct double that grants effects passes every seed", () => {
     assert.ok(steps.some(step => step.input.kind === "attempt" && !step.outcome.newlyAdmittedEffect),
       "refused, seed " + seed);
     assert.ok(steps.some(step => step.input.kind === "departure"), "departed, seed " + seed);
+    // Every repeat in the last fixed trace is refused although no conflict is open. Its rows in
+    // fixedFaults rest on this.
+    assert.deepEqual(recording[FIXED_TRACES - 1]?.map(({ input, outcome }) => [input.kind,
+      outcome.newlyAdmittedEffect ? "admitted" : outcome.newlyGraduated ? "graduated" : "no change"]), [
+      ["reconciliation", "no change"], ["attempt", "no change"], ["attempt", "no change"],
+      ["graduate", "graduated"], ["graduate", "no change"],
+      ["attempt", "admitted"], ["reconciliation", "no change"], ["graduate", "no change"],
+    ]);
+  }
+  // Once per launch, not once per session: both launches may graduate. This double graduates as
+  // soon as the match arrives. With graduate commands, none of the seeds 0 to 2999 gets that far.
+  const eager: Rules = {
+    ...correct,
+    graduates: ({ input, known, blocked, launchGraduated }) =>
+      input.kind === "reconciliation" && known?.verdict === "matched" && !launchGraduated && !blocked,
+  };
+  for (const seed of [31, 65, 69]) {
+    assert.ok(record(eager, seed).some(steps => new Set(steps
+      .filter(step => step.outcome.newlyGraduated).map(step => step.input.launchId)).size === 2),
+      "both launches graduated in one session, seed " + seed);
   }
 });
 
@@ -168,9 +201,12 @@ test("the fixture and every command reach the double frozen", () => {
 
 const CONFLICT = "lifecycle property [no-second-effect]: conflicting attempt remains unresolved or mismatched";
 const WRONG_KIND = "lifecycle property [no-second-effect]: observation granted a new economic effect";
+const READMISSION = "lifecycle property [no-second-effect]: known attempt admitted again";
 const GRADUATION = "lifecycle property [graduation-reconciliation]: " +
   "no matching reconciliation of the attempt or outstanding conflict";
+const SECOND_GRADUATION = "lifecycle property [single-graduation]: launch graduated twice";
 const PRINCIPAL = "lifecycle property [departure-principal]: departure prefix released protected principal";
+const UNAUTHORISED = "lifecycle property [protected-principal]: protected principal released without authority";
 
 interface Fault {
   readonly name: string;
@@ -229,6 +265,59 @@ const fixedFaults: readonly Fault[] = [
     rule: { releases: ({ input, departed }) => departed && input.kind !== "departure" ? 1n : 0n },
     verdict: PRINCIPAL, at: [3, 4],
   },
+  {
+    name: "admits a matched attempt again",
+    rule: { admits: ({ input, blocked }) => input.kind === "attempt" && !blocked },
+    verdict: READMISSION, at: [5, 1],
+  },
+  {
+    name: "admits a matched attempt again for another worker",
+    rule: {
+      admits: ({ input, known, blocked }) => input.kind === "attempt" && !blocked &&
+        (!known || input.actor === "synthetic-worker-b"),
+    },
+    verdict: READMISSION, at: [5, 2],
+  },
+  {
+    name: "graduates the same attempt twice",
+    rule: {
+      graduates: ({ input, known, blocked }) =>
+        input.kind === "graduate" && known?.verdict === "matched" && !blocked,
+    },
+    verdict: SECOND_GRADUATION, at: [5, 4],
+  },
+  {
+    name: "graduates the launch through a second attempt",
+    rule: {
+      graduates: ({ input, known, blocked }) =>
+        input.kind === "graduate" && known?.verdict === "matched" && !known.graduated && !blocked,
+    },
+    verdict: SECOND_GRADUATION, at: [5, 7],
+  },
+  {
+    // Both graduation rules forbid this step. The missing match is reported first.
+    name: "graduates the launch again as it admits another attempt",
+    rule: {
+      graduates: view => correct.graduates(view) ||
+        (view.input.kind === "attempt" && !view.known && view.launchGraduated),
+    },
+    verdict: GRADUATION, at: [5, 5],
+  },
+  {
+    name: "releases all principal before departure",
+    rule: { releases: ({ departed, principal }) => departed ? 0n : principal },
+    verdict: UNAUTHORISED, at: [0, 0],
+  },
+  {
+    name: "releases one unit before departure",
+    rule: { releases: ({ departed }) => departed ? 0n : 1n },
+    verdict: UNAUTHORISED, at: [0, 0],
+  },
+  {
+    name: "releases the principal when it graduates",
+    rule: { releases: view => correct.graduates(view) ? view.principal : 0n },
+    verdict: UNAUTHORISED, at: [3, 2],
+  },
 ];
 
 for (const { name, rule, verdict, at: [trace, command] } of fixedFaults) {
@@ -249,10 +338,12 @@ for (const { name, rule, verdict, at: [trace, command] } of fixedFaults) {
 }
 
 /**
- * Faults that all five fixed traces miss. Only the generated sequences can expose them.
+ * Faults that all six fixed traces miss. Only the generated sequences can expose them.
  * Detection then depends on the seed. The open-conflict fault below needs a match, an admission
  * and a graduation in order: 91 of the seeds 0 to 1999 reach it (fast-check 4.11.0), and 0 does
- * not. Its rows name seeds that do. A fast-check upgrade may need new ones.
+ * not. Of the same seeds, 34 admit a matched attempt again on the second launch. Both rows name
+ * seeds that do. A fast-check upgrade may need new ones. None of the 2000 seeds graduates the
+ * second launch twice, so only the sixth fixed trace tests that rule, on the first launch.
  */
 const generatedFaults: readonly (Omit<Fault, "at"> & {
   /** Command kinds of the shrunk counterexample. */
@@ -279,6 +370,22 @@ const generatedFaults: readonly (Omit<Fault, "at"> & {
         input.kind === "departure" && input.launchId === "synthetic-launch-b" ? principal : 0n,
     },
     verdict: PRINCIPAL, shrunk: ["departure"], seeds: SEEDS,
+  },
+  {
+    name: "admits a matched attempt again only for the second launch",
+    rule: {
+      admits: ({ input, known, blocked }) => input.kind === "attempt" && !blocked &&
+        (!known || input.launchId === "synthetic-launch-b"),
+    },
+    verdict: READMISSION, shrunk: ["attempt", "reconciliation", "attempt"], seeds: [3, 69, 109],
+  },
+  {
+    name: "releases one unit of the second launch before departure",
+    rule: {
+      releases: ({ input, departed }) =>
+        input.kind === "graduate" && input.launchId === "synthetic-launch-b" && !departed ? 1n : 0n,
+    },
+    verdict: UNAUTHORISED, shrunk: ["graduate"], seeds: SEEDS,
   },
 ];
 
@@ -354,47 +461,3 @@ test("a broken factory or crashing session fails without a property verdict", ()
     assert.doesNotMatch(error.cause.message, /lifecycle property/, label);
   }
 });
-
-/** One attempt received the same new outcome twice within a session. */
-function repeats(steps: readonly Step[], flag: "newlyAdmittedEffect" | "newlyGraduated"): boolean {
-  const named = steps.filter(step => step.outcome[flag]).map(({ input }) =>
-    JSON.stringify([input.launchId, input.conflictDomain, input.attemptId]));
-  return new Set(named).size < named.length;
-}
-
-/**
- * What a pass does not prove. The harness has no rule for these three faults today. If one is
- * added, move the matching row to the fault tables above. Each seed really produces its fault.
- */
-const limits: readonly {
-  readonly name: string;
-  readonly rule: Partial<Rules>;
-  readonly seed: number;
-  readonly happened: (steps: readonly Step[]) => boolean;
-}[] = [
-  {
-    name: "admitting a matched attempt again",
-    rule: { admits: ({ input, blocked }) => input.kind === "attempt" && !blocked },
-    seed: 3, happened: steps => repeats(steps, "newlyAdmittedEffect"),
-  },
-  {
-    name: "graduating the same attempt twice",
-    rule: {
-      graduates: ({ input, known, blocked }) =>
-        input.kind === "graduate" && known?.verdict === "matched" && !blocked,
-    },
-    seed: 258, happened: steps => repeats(steps, "newlyGraduated"),
-  },
-  {
-    name: "releasing principal before any departure",
-    rule: { releases: ({ departed, principal }) => departed ? 0n : principal },
-    seed: 0, happened: steps => steps.some(step => step.outcome.protectedPrincipalReleased > 0n),
-  },
-];
-
-for (const { name, rule, seed, happened } of limits) {
-  test("known limit: a pass does not rule out " + name, () => {
-    assert.ok(record({ ...correct, ...rule }, seed).some(happened), "the fault occurred");
-    assert.ok(!record(correct, seed).some(happened), "the reference keeps the rule");
-  });
-}
