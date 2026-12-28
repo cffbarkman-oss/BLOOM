@@ -15,9 +15,11 @@
  *
  * `summarizeBatchOutcome` counts what one bounded batch did and checks the replay guarantees that
  * its result claims. Every delivered transaction lies after the cursor and is delivered once. The new
- * checkpoint lists exactly the processed signatures of its slot. It mutates nothing it is given.
+ * checkpoint lists exactly the processed signatures of its slot and resumes after the latest one. It
+ * mutates nothing it is given.
  */
 
+import { transactionPosition } from "@bark/stream";
 import {
   CHECKPOINT_VERSION,
   CheckpointError,
@@ -178,6 +180,7 @@ function detailOf(report: Omit<CheckpointRecoveryReport, "detail">): string {
 
 /**
  * Inspects a loaded checkpoint state against the slot-signature bound (default MAX_SLOT_SIGNATURES).
+ * A batch on a FileCheckpointStore runs under the lower of its own bound and the store's, so pass that.
  * Pass what loading gave: the checkpoint, null when none was written, or the error the load threw.
  * A batch-input refusal (invalid-transaction, not-after-checkpoint) says nothing about the stored
  * checkpoint, so it gets a TypeError here. A CheckpointLimitError reads as a load refusal;
@@ -224,12 +227,30 @@ export function inspectCheckpointState(
 }
 
 /**
+ * Whether `a` comes after `b` in one slot: known positions in order, then unknown positions by
+ * signature. This restates the checkpoint's own rule instead of calling it, so that the summary
+ * does not check a result with the code that produced it.
+ */
+function isLaterInSlot(a: CheckpointTransaction, b: CheckpointTransaction): boolean {
+  const known = transactionPosition(a);
+  const other = transactionPosition(b);
+  if (known === other) return a.signature > b.signature;
+  if (known === "unknown-position") return true;
+  return other !== "unknown-position" && known > other;
+}
+
+/**
  * Counts what one `runBoundedCheckpointedBatch` result did and re-checks the replay guarantees it
- * claims. Each processed transaction must lie after the cursor, and no signature may appear twice.
+ * claims. Each processed transaction must lie after the cursor, and no signature may appear twice
+ * or be one the cursor lists, at any slot. A fresh start has nothing to skip.
  * After a nonempty batch the checkpoint sits at the latest processed slot and lists exactly the
- * processed signatures of that slot, plus the cursor's own when the slot did not move. An empty
- * batch leaves the cursor's checkpoint in place, unwritten. A result that breaks any of these
- * throws a RangeError instead of being counted. `bounds` is the bound the next run will use.
+ * processed signatures of that slot, plus the cursor's own when the slot did not move. Its `until`
+ * signature is the latest processed one there. An empty batch leaves the cursor's checkpoint in
+ * place, unwritten. A result that breaks any of these throws a RangeError instead of being counted.
+ *
+ * Out of order means a delivery behind the cursor, or a checkpoint that does not resume after the
+ * latest delivery. The order of `pending` itself is free: it is the caller's input order, often newest
+ * first from RPC, and the checkpoint does not depend on it. `bounds` is the bound the next run will use.
  */
 export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
   batch: BoundedCheckpointedBatch<T, R>,
@@ -249,12 +270,13 @@ export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
   if (cursor?.kind === "start") from = null;
   else if (cursor?.kind === "after") from = checkLoaded(cursor.checkpoint, (why) => broken("cursor checkpoint: " + why));
   else throw broken("cursor is neither start nor after");
+  if (from === null && skipped > 0) throw broken("a fresh start skipped " + skipped + " transactions, but nothing covers them");
   const next = checkpoint === null ? null : checkLoaded(checkpoint, (why) => broken("checkpoint: " + why));
 
   const covered = new Set(from === null ? [] : from.slotSignatures);
   const delivered = new Set<string>();
   let sameSlot = 0;
-  let latest = -1;
+  let until: CheckpointTransaction | null = null;
   for (const tx of pending as readonly unknown[]) {
     const { slot, signature } = (tx ?? {}) as Partial<CheckpointTransaction>;
     if (!isCount(slot) || typeof signature !== "string" || signature.length === 0) {
@@ -262,17 +284,19 @@ export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
     }
     if (delivered.has(signature)) throw broken("signature " + signature + " was processed twice");
     delivered.add(signature);
-    if (from !== null && (slot < from.slot || (slot === from.slot && covered.has(signature)))) {
+    if (from !== null && (slot < from.slot || covered.has(signature))) {
       throw broken("signature " + signature + " at slot " + slot + " was already covered by the cursor");
     }
     if (from !== null && slot === from.slot) sameSlot += 1;
-    if (slot > latest) latest = slot;
+    const delivery = tx as CheckpointTransaction;
+    if (until === null || slot > until.slot || (slot === until.slot && isLaterInSlot(delivery, until))) until = delivery;
   }
 
-  if (pending.length === 0) {
+  if (until === null) {
     if (written) throw broken("an empty batch wrote a checkpoint");
     if (!sameCheckpoint(from, next)) throw broken("an empty batch moved the checkpoint");
   } else {
+    const latest = until.slot;
     if (!written || next === null) throw broken("a nonempty batch did not write its checkpoint");
     if (next.slot !== latest) throw broken("the checkpoint slot " + next.slot + " is not the latest processed slot " + latest);
     // Exact set equality: each expected signature is listed and the list holds nothing else.
@@ -289,6 +313,9 @@ export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
     }
     if (next.slotSignatures.length !== expected) {
       throw broken("the checkpoint lists " + next.slotSignatures.length + " signatures for slot " + latest + ", not " + expected);
+    }
+    if (next.signature !== until.signature) {
+      throw broken("the checkpoint resumes after " + next.signature + ", not after the latest processed signature " + until.signature);
     }
   }
 

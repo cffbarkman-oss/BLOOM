@@ -35,30 +35,39 @@ export function refreshRegisters({ root = process.cwd(), check = false } = {}) {
   return [...writtenFragments, ...writtenAggregates];
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  if (!(args.length === 0 || (args.length === 1 && args[0] === "--check"))) {
-    console.error("usage: node scripts/registers-refresh.mjs [--check]");
-    process.exitCode = 2;
-    return;
+/** Same contract as `node scripts/registers-refresh.mjs ...`, callable in-process for tests. */
+export function runRefreshCli({
+  root = process.cwd(),
+  argv = process.argv.slice(2),
+  stdout = process.stdout,
+  stderr = process.stderr,
+} = {}) {
+  if (!(argv.length === 0 || (argv.length === 1 && argv[0] === "--check"))) {
+    stderr.write("usage: node scripts/registers-refresh.mjs [--check]\n");
+    return 2;
   }
   try {
-    if (args[0] === "--check") {
-      const problems = refreshRegisters({ check: true });
+    if (argv[0] === "--check") {
+      const problems = refreshRegisters({ root, check: true });
       if (problems.length > 0) {
-        console.error("registers refresh check failed:\n  - " + problems.join("\n  - "));
-        process.exitCode = 1;
-        return;
+        stderr.write("registers refresh check failed:\n  - " + problems.join("\n  - ") + "\n");
+        return 1;
       }
-      console.log("registers ok: fragments and aggregate registers match the package sources");
-      return;
+      stdout.write("registers ok: fragments and aggregate registers match the package sources\n");
+      return 0;
     }
-    const written = refreshRegisters();
-    console.log(written.length === 0 ? "registers already current; nothing written" : "refreshed " + written.join(", "));
+    const written = refreshRegisters({ root });
+    stdout.write((written.length === 0 ? "registers already current; nothing written" : "refreshed " + written.join(", ")) + "\n");
+    return 0;
   } catch (error) {
-    console.error("registers refresh failed: " + error.message);
-    process.exitCode = 1;
+    stderr.write("registers refresh failed: " + error.message + "\n");
+    return 1;
   }
+}
+
+function main() {
+  const code = runRefreshCli();
+  if (code) process.exitCode = code;
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();

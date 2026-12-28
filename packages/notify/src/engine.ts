@@ -70,12 +70,19 @@ function requireId(id: unknown): asserts id is string {
 }
 interface EventIdentity { readonly category: NotificationCategory; readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number }
 interface CurrentOccurrence { readonly subjectId: string; readonly observedAt: number; readonly eventId: string }
+/** The key and expiry of the dedupe window that a stored row opened. A later
+ * window on the same key always ends later. The pair therefore names one
+ * opener. It is private bookkeeping and never part of a listed item. */
+interface OpenedWindow { readonly suppressionKey: string; readonly expiresAt: number }
 interface PrivateInboxRow {
   readonly userId: string; readonly item: InboxItem; readonly notBefore: number; readonly expiresAt: number;
+  readonly opened?: OpenedWindow;
   readonly wallet?: CurrentOccurrence;
   readonly market?: CurrentOccurrence;
 }
-interface PrivateOutboxRow { readonly message: OutboxMessage; readonly expiresAt: number; readonly market?: CurrentOccurrence }
+interface PrivateOutboxRow {
+  readonly message: OutboxMessage; readonly expiresAt: number; readonly opened?: OpenedWindow; readonly market?: CurrentOccurrence;
+}
 interface MarketWebhookReceipt extends CurrentOccurrence { readonly synthetic: true; readonly userId: string; readonly expiresAt: number }
 
 /** A bounded, single-process synthetic store. No network, worker, durable or
@@ -157,6 +164,10 @@ export class NotificationEngine {
 
   /** Missing preference is not permission. Revocation cancels pending in-app
    * rows and all external intents; already visible history remains until expiry.
+   * Cancelling a notice nobody saw closes its dedupe window. The next event
+   * after a new opt-in is then delivered. A visible notice keeps its window,
+   * and so does a cancelled market webhook receipt. The cancelled event stays
+   * refused on replay.
    * Quiet-hour/digest edits affect future notification rows only. S118
    * webhook attempts also check the current preference. */
   setPreference(userId: string, preference: Preference): void {
@@ -172,23 +183,39 @@ export class NotificationEngine {
       }
       if (checked.channel === "in-app") {
         for (const [id, row] of this.#inbox) {
-          if (row.userId === userId && row.item.category === checked.category && row.notBefore > this.#lastTime) this.#inbox.delete(id);
+          if (row.userId === userId && row.item.category === checked.category && row.notBefore > this.#lastTime) {
+            this.#inbox.delete(id);
+            this.#closeWindow(row.opened);
+          }
         }
       } else {
         for (const [id, row] of this.#outbox) {
           const message = row.message;
-          if (message.userId === userId && message.category === checked.category && message.channel === checked.channel) this.#outbox.delete(id);
+          if (message.userId === userId && message.category === checked.category && message.channel === checked.channel) {
+            this.#outbox.delete(id);
+            this.#closeWindow(row.opened);
+          }
         }
       }
     }
   }
 
+  /** Close the window of a removed row that nobody saw. By now a later notice
+   * may own a newer window on this key. That window stays. */
+  #closeWindow(opened: OpenedWindow | undefined): void {
+    if (opened !== undefined && this.#dedupe.get(opened.suppressionKey) === opened.expiresAt) this.#dedupe.delete(opened.suppressionKey);
+  }
+
   #capacity(): never { throw new Error("Synthetic notification capacity reached"); }
 
   /** Apply explicit retention to data and replay/suppression bookkeeping. An
-   * expired observation cannot be reinserted even after its ID record expires. */
+   * expired observation cannot be reinserted even after its ID record expires.
+   * Withdrawing an unseen row early also closes its dedupe window.
+   * Expiry itself never shortens a window. */
   prune(nowSeconds: number): void {
     if (!isNotificationTime(nowSeconds) || nowSeconds < this.#lastTime) throw new Error("Invalid notification clock");
+    // Every read prunes first. No read has shown a row due after the previous clock.
+    const previousTime = this.#lastTime;
     this.#lastTime = nowSeconds;
     for (const [id, row] of this.#eventIdentities) if (row.expiresAt <= nowSeconds) this.#eventIdentities.delete(id);
     for (const [id, expiry] of this.#seen) if (expiry <= nowSeconds) this.#seen.delete(id);
@@ -200,13 +227,20 @@ export class NotificationEngine {
     const currentMarket = (userId: string, occurrence: CurrentOccurrence): boolean =>
       this.marketAlertOccurrence(userId, occurrence.subjectId, occurrence.observedAt, occurrence.eventId) !== null;
     for (const [id, row] of this.#inbox) {
-      if (row.expiresAt <= nowSeconds || (row.wallet !== undefined &&
+      const expired = row.expiresAt <= nowSeconds;
+      if (expired || (row.wallet !== undefined &&
         !this.#allowsWallet(row.userId, row.wallet.subjectId, row.wallet.observedAt, row.wallet.eventId)) ||
-        (marketAllowed && row.market !== undefined && !currentMarket(row.userId, row.market))) this.#inbox.delete(id);
+        (marketAllowed && row.market !== undefined && !currentMarket(row.userId, row.market))) {
+        this.#inbox.delete(id);
+        if (!expired && row.notBefore > previousTime) this.#closeWindow(row.opened);
+      }
     }
     for (const [id, row] of this.#outbox) {
-      if (row.expiresAt <= nowSeconds || (marketAllowed && row.market !== undefined &&
-        !currentMarket(row.message.userId, row.market))) this.#outbox.delete(id);
+      const expired = row.expiresAt <= nowSeconds;
+      if (expired || (marketAllowed && row.market !== undefined && !currentMarket(row.message.userId, row.market))) {
+        this.#outbox.delete(id);
+        if (!expired) this.#closeWindow(row.opened);
+      }
     }
     for (const [id, row] of this.#marketWebhooks) {
       if (row.expiresAt <= nowSeconds || (marketAllowed && !currentMarket(row.userId, row))) this.#marketWebhooks.delete(id);
@@ -303,13 +337,16 @@ export class NotificationEngine {
         }
         const common = { synthetic: true as const, id: idFor(userId, event.eventId, channel), category: rule.category,
           title: localizedRule.title, body: marketBody ?? localizedRule.body, href: market?.sourceHref ?? link, createdAt: nowSeconds };
+        const opened: OpenedWindow | undefined = this.#config.dedupeWindowSeconds > 0
+          ? { suppressionKey, expiresAt: nowSeconds + this.#config.dedupeWindowSeconds } : undefined;
         if (channel === "in-app") {
-          inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt,
+          inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt, ...(opened ? { opened } : {}),
             ...(event.kind === "wallet-activity" ? { wallet: occurrence } : {}), ...(market ? { market: occurrence } : {}) });
         } else {
-          outbox.push({ message: Object.freeze({ ...common, userId, channel, notBefore, state: "disabled" }), expiresAt, ...(market ? { market: occurrence } : {}) });
+          outbox.push({ message: Object.freeze({ ...common, userId, channel, notBefore, state: "disabled" }), expiresAt,
+            ...(opened ? { opened } : {}), ...(market ? { market: occurrence } : {}) });
         }
-        if (this.#config.dedupeWindowSeconds > 0) dedupeUpdates.set(suppressionKey, nowSeconds + this.#config.dedupeWindowSeconds);
+        if (opened) dedupeUpdates.set(suppressionKey, opened.expiresAt);
       }
     }
     // All-or-nothing insertion; no recipient receives a partial event on capacity failure.

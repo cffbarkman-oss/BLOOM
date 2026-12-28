@@ -51,8 +51,10 @@ get a baseline - so a later pair appearing will seed rather than alert. That is 
 tests, now demonstrated end to end.
 
 An alert needs a real drop between two runs. The watchlist is the scheduler the earlier section said was
-missing: persistence, sequential polling, failure isolation per mint, and a provider injected so the package
-keeps no HTTP client.
+missing: persistence, rounds that never overlap, failure isolation per mint, and a provider injected so the
+package keeps no HTTP client. Within a round it reads at most four mints at once. Baselines, readings, alerts
+and failures are applied in list order after the last read settles, so a slow provider cannot reorder them.
+Each round still sends one request per mint, in bursts of up to four.
 
 `--iterations` and `--interval` turn the script into a loop that prints only what each round saw:
 

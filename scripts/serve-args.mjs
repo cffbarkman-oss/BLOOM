@@ -1,5 +1,9 @@
 // Pure startup option parsing: no store, scheduler, credentials or server.
+// Every refusal is a plain Error; the launcher prints its message and exits 2.
 export function parseServeArgs(argv) {
+  // An object, a number or a Set has no length, so the loop below would never run.
+  // The caller would silently get the defaults.
+  if (!Array.isArray(argv)) throw new Error("startup arguments must be an array of strings");
   const valueFlags = new Set(["--port", "--data", "--interval", "--fetcher"]);
   const values = new Map();
   let selfTest = false;
@@ -16,7 +20,8 @@ export function parseServeArgs(argv) {
     if (!valueFlags.has(flag)) throw new Error("unknown startup flag or unexpected positional argument");
     if (values.has(flag)) throw new Error("duplicate " + flag);
     const value = argv[i + 1];
-    if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
+    // A boxed string would pass every later check and be returned as an object.
+    if (typeof value !== "string" || value.trim().length === 0 || value.startsWith("--")) {
       throw new Error(flag + " requires a value");
     }
     values.set(flag, value);

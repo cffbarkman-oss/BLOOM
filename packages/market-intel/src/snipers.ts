@@ -214,6 +214,22 @@ interface Tally {
   untimed: number;
 }
 
+/**
+ * A supplied cluster and the early buyers found in it. There is one of these per
+ * supplied cluster, never per cluster id, because two clusters can carry one id.
+ */
+interface ClusterMembers {
+  cluster: WalletCluster;
+  /** Early buyers in the cluster, in entry order. Internal: a report gets copies. */
+  wallets: string[];
+  /** The tallies of those wallets, in the same order. */
+  tallies: Tally[];
+  /** Set with the first early buyer. Null when the creator is not known. */
+  withCreator: boolean | null;
+  /** True once the cluster was considered for a group. */
+  reported: boolean;
+}
+
 function absent(value: unknown): value is undefined | null {
   return value === undefined || value === null;
 }
@@ -299,17 +315,19 @@ function dustOf(tokens: SniperEvidence<bigint>, totalSupply: bigint | null, dust
   return { state: "observed", value: tokens.value * PPM < dustPpm * totalSupply };
 }
 
-function clusterLookup(clusters: readonly WalletCluster[]): Record<string, WalletCluster | undefined> {
-  const byWallet = Object.create(null) as Record<string, WalletCluster | undefined>;
+/** Finds the cluster of a wallet. Every wallet of one supplied cluster leads to the same object. */
+function clusterLookup(clusters: readonly WalletCluster[]): Record<string, ClusterMembers | undefined> {
+  const byWallet = Object.create(null) as Record<string, ClusterMembers | undefined>;
   for (const cluster of clusters) {
     requireName("cluster id", cluster?.id);
     if (!Array.isArray(cluster.wallets) || !Array.isArray(cluster.funders)) {
       throw new TypeError("cluster wallets and funders must be arrays");
     }
+    const members: ClusterMembers = { cluster, wallets: [], tallies: [], withCreator: null, reported: false };
     for (const wallet of cluster.wallets) {
       requireName("cluster wallet", wallet);
       if (byWallet[wallet] !== undefined) throw new Error("wallet appears in more than one cluster");
-      byWallet[wallet] = cluster;
+      byWallet[wallet] = members;
     }
   }
   return byWallet;
@@ -432,9 +450,16 @@ export function findEarlySlotBuyers(input: EarlySlotInput, options: EarlySlotOpt
     return compareText(a.wallet, b.wallet);
   });
 
-  const earlyInCluster = (cluster: WalletCluster): string[] =>
-    early.filter(tally => byWallet?.[tally.wallet] === cluster).map(tally => tally.wallet);
-  const clusterLists = (cluster: WalletCluster): boolean | null => creator === null ? null : cluster.wallets.includes(creator);
+  // One walk in entry order collects the early buyers of every cluster, so neither the
+  // buyers nor the groups below search the whole list again. The output itself still grows
+  // with the square of one large cluster, because each member lists all the others.
+  for (const tally of early) {
+    const members = byWallet?.[tally.wallet];
+    if (members === undefined) continue;
+    if (members.wallets.length === 0 && creator !== null) members.withCreator = members.cluster.wallets.includes(creator);
+    members.wallets.push(tally.wallet);
+    members.tallies.push(tally);
+  }
 
   const buyers: EarlySlotBuyer[] = early.map(tally => {
     const head = first(tally);
@@ -458,11 +483,11 @@ export function findEarlySlotBuyers(input: EarlySlotInput, options: EarlySlotOpt
         : {
             state: "observed",
             value: {
-              clusterId: found.id,
-              clusterSize: found.wallets.length,
-              funders: [...found.funders],
-              otherEarlyBuyers: earlyInCluster(found).filter(wallet => wallet !== tally.wallet),
-              withCreator: clusterLists(found),
+              clusterId: found.cluster.id,
+              clusterSize: found.cluster.wallets.length,
+              funders: [...found.cluster.funders],
+              otherEarlyBuyers: found.wallets.filter(wallet => wallet !== tally.wallet),
+              withCreator: found.withCreator,
             },
           };
     }
@@ -512,16 +537,13 @@ export function findEarlySlotBuyers(input: EarlySlotInput, options: EarlySlotOpt
   });
 
   const groups: EarlyBuyerGroup[] = [];
-  const reported: WalletCluster[] = [];
   for (const tally of early) {
-    const cluster = byWallet?.[tally.wallet];
-    if (cluster === undefined || reported.includes(cluster)) continue;
-    reported.push(cluster);
-    const wallets = earlyInCluster(cluster);
-    const withCreator = clusterLists(cluster);
+    const members = byWallet?.[tally.wallet];
+    if (members === undefined || members.reported) continue;
+    members.reported = true;
+    const { cluster, wallets, withCreator } = members;
     if (wallets.length < 2 && !(withCreator === true && wallets[0] !== creator)) continue;
-    const members = early.filter(member => wallets.includes(member.wallet)).flatMap(member => member.buys);
-    const tokens = sumTokens(members);
+    const tokens = sumTokens(members.tallies.flatMap(member => member.buys));
     const supplyShare = shareOf(tokens, totalSupply);
     const facts = [wallets.length + " early " + (wallets.length === 1 ? "buyer is" : "buyers are") + " in cluster "
       + cluster.id + " (" + cluster.wallets.length + " wallets)"];
@@ -533,7 +555,7 @@ export function findEarlySlotBuyers(input: EarlySlotInput, options: EarlySlotOpt
       clusterId: cluster.id,
       clusterSize: cluster.wallets.length,
       funders: [...cluster.funders],
-      wallets,
+      wallets: [...wallets],
       withCreator,
       tokens,
       supplyShare,
