@@ -1290,6 +1290,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeLine` |
 | [packages/lifecycle/src/policy.ts](../../packages/lifecycle/src/policy.ts) | `.decode`, `JSON.parse`, `TextDecoder`, `URL`, `parseLifecyclePolicy`, `text` |
 | [packages/market-intel/src/clusters.ts](../../packages/market-intel/src/clusters.ts) | `JSON.stringify` |
+| [packages/market-intel/src/concentration-report.ts](../../packages/market-intel/src/concentration-report.ts) | `BigInt` |
 | [packages/market-intel/src/dev.ts](../../packages/market-intel/src/dev.ts) | `BigInt` |
 | [packages/market-intel/src/holders.ts](../../packages/market-intel/src/holders.ts) | `BigInt`, `parseHolderAmount` |
 | [packages/market-intel/src/lookalike.ts](../../packages/market-intel/src/lookalike.ts) | `normalizeTokenText` |
