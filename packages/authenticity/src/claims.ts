@@ -73,12 +73,20 @@ export function claimMessage(claim: Omit<CreatorClaim, "signature">): Uint8Array
  * seed: that would turn one wallet's statement into another's.
  *
  * The claim is copied once, and that copy is checked, signed and returned. So a field that reads
- * differently the second time cannot be checked as one creator and signed as another. The errors
- * do not repeat the creator: a seed pasted there by mistake would leak.
+ * differently the second time cannot be checked as one creator and signed as another. The copy
+ * holds every signed field, however the claim holds it. A website left out of the signature would
+ * be lost without a word. The errors do not repeat the creator, because a seed pasted there by
+ * mistake would leak.
  */
 export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Array): CreatorClaim {
   const keypair = keypairFromSeed(seed);
-  const fields = { ...claim };
+  let fields = { ...claim };
+  for (const name of ["version", "mint", "creator", "name", "symbol", "website", "signedAt"] as const) {
+    // The spread skips a field that is inherited (a class getter) or not enumerable.
+    if (Object.hasOwn(fields, name)) continue;
+    const value = claim?.[name];
+    if (value !== undefined) fields = { ...fields, [name]: value };
+  }
   let creatorKey: Uint8Array;
   try {
     creatorKey = pubkeyBytes(fields.creator);

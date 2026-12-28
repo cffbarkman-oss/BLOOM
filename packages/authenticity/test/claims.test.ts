@@ -210,9 +210,63 @@ test("signClaim signs only for the creator whose key the seed derives", async (t
     for (const [label, creator] of MALFORMED) {
       refusesToSign({ ...claim(), creator }, SEED, NOT_A_KEY, label);
     }
-    // The result holds own fields only, so an inherited creator would be signed but not returned.
-    refusesToSign(Object.create(claim()), SEED, NOT_A_KEY, "inherited");
     refusesToSign(null, SEED, NOT_A_KEY, "no claim");
+  });
+
+  await t.test("every field is signed and returned, however the claim holds it", () => {
+    const FIELDS = ["version", "mint", "creator", "name", "symbol", "website", "signedAt"] as const;
+    const SITE = { website: "https://example.invalid" };
+    /** `values` as a claim that keeps `held` where a spread does not look, and counts every read. */
+    const holding = (
+      values: Omit<CreatorClaim, "signature">, held: readonly string[], where: "own" | "inherited",
+    ): { unsigned: Omit<CreatorClaim, "signature">; reads: Map<string, number> } => {
+      const reads = new Map<string, number>();
+      const prototype = {};
+      const unsigned = Object.create(prototype) as Omit<CreatorClaim, "signature">;
+      for (const [name, value] of Object.entries(values)) {
+        const hidden = held.includes(name);
+        Object.defineProperty(hidden && where === "inherited" ? prototype : unsigned, name, {
+          enumerable: !hidden,
+          get: () => {
+            reads.set(name, (reads.get(name) ?? 0) + 1);
+            return value;
+          },
+        });
+      }
+      return { unsigned: Object.freeze(unsigned), reads };
+    };
+
+    for (const values of [claim(), claim(SITE)]) {
+      const names = FIELDS.filter((name) => name in values);
+      const signature = Buffer.from(KEYPAIR.sign(claimMessage(values))).toString("base64");
+      for (const held of [[], ...names.map((name) => [name]), names]) {
+        for (const where of ["own", "inherited"] as const) {
+          const label = where + " " + held.join();
+          const { unsigned, reads } = holding(values, held, where);
+          const signed = signClaim(unsigned, SEED);
+          assert.deepEqual(Object.fromEntries(reads), Object.fromEntries(names.map((name) => [name, 1])), label);
+          assert.deepEqual(signed, { ...values, signature }, label);
+          // A claim is published as JSON, and JSON keeps own enumerable fields only.
+          const published = JSON.parse(JSON.stringify(signed)) as CreatorClaim;
+          assert.deepEqual(verifyClaim(published, { now: NOW, expectedCreator: CREATOR }), { valid: true }, label);
+          const stranger = holding({ ...values, creator: OTHER_CREATOR }, held, where);
+          refusesToSign(stranger.unsigned, SEED, NOT_THIS_SEED, label);
+        }
+      }
+    }
+
+    class Launch {
+      readonly version = 1;
+      readonly mint = MINT;
+      readonly creator = CREATOR;
+      readonly name = "Bonk";
+      readonly symbol = "BONK";
+      readonly signedAt = NOW - 100;
+      get website(): string {
+        return SITE.website;
+      }
+    }
+    assert.deepEqual(signClaim(new Launch(), SEED), signClaim(claim(SITE), SEED));
   });
 
   await t.test("a creator that changes between reads is checked, signed and returned as one value", () => {

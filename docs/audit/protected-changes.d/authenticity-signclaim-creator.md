@@ -9,6 +9,8 @@ No protected region itself changes, so the table at the end of this file has no 
 `signClaim` now derives the public key of the seed and compares it with `claim.creator`, as 32 bytes.
 If they differ, or if `claim.creator` is not a base58 public key, it throws a `TypeError` and signs nothing.
 The claim is copied once, and that copy is checked, signed and returned.
+The copy also takes signed fields that an object spread skips, such as a class getter.
+Before this change those fields were signed but missing from the returned claim.
 For a matching key, the signed bytes and the signature do not change.
 
 ## What did not change
