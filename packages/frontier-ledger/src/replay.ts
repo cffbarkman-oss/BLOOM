@@ -6,7 +6,7 @@ import type { MatrixSource } from "@bark/frontier-compliance/hooks";
 import { createHash } from "node:crypto";
 import { check } from "./exact.js";
 import { ClockRollback, ClockUnavailable, TrustedClock, type ClockEvent } from "./clock.js";
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, types } from "node:util";
 import { ledgerContract, openSimulation, type Policy } from "./session.js";
 
 type Session = ReturnType<typeof openSimulation>;
@@ -43,23 +43,61 @@ function decode(value: string) {
     return v;
   });
 }
-/** A structured copy as plain JSON data. An object that JSON would read back as another value (an encoded integer,
- * a boxed flag, a date) becomes its text, which the ledger never takes for an amount, a flag or a verdict. */
-function plain(value: unknown): unknown {
+/** A structured copy of evidence as JSON data that unpack() turns back into the same evidence. Plain data stays as it is.
+ * What JSON would lose is written as { typed: [...] }: an absent value, a number that is not finite, a boxed value, a date,
+ * an array with gaps or named fields, a cycle, and an object with a key that would read as an encoded value. Any
+ * other object, a map for example, keeps its enumerable fields. The ledger reads nothing else of it. */
+function pack(value: unknown, above: readonly unknown[] = []): unknown {
+  if (value === undefined) return { typed: ["undefined"] };
+  if (typeof value === "number" && !Number.isFinite(value)) return { typed: ["number", String(value)] };
   if (value === null || typeof value !== "object") return value;
-  if (Array.isArray(value)) return value.map(v => plain(v));
-  if (Object.getPrototypeOf(value) !== Object.prototype || "integer" in value) return encode(value);
-  return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, plain(v)]));
+  if (above.includes(value)) return { typed: ["above", above.indexOf(value)] };
+  if (types.isBoxedPrimitive(value)) return { typed: ["boxed", pack(value.valueOf())] };
+  if (types.isDate(value)) return { typed: ["date", pack(value.getTime())] };
+  const fields = Object.entries(value).map(([key, v]) => [key, pack(v, [...above, value])] as const);
+  if (Array.isArray(value)) {
+    return fields.length === value.length && fields.every(([key], i) => key === String(i)) ? fields.map(([, v]) => v) :
+      { typed: ["array", value.length, fields] };
+  }
+  return "integer" in value || "typed" in value ? { typed: ["object", 0, fields] } : Object.fromEntries(fields);
 }
-/** Reads a live non-trade earning once, by structuredClone as the session does, so custom serialization never
- * decides what the ledger sees. JSON has no undefined: a witness key without a value stays as null, because the
- * key alone refuses the earning. What cannot be copied is refused by a direct session too, and journaled as null. */
-function capture(command: Command): Command {
+function unpack(value: unknown, above: readonly unknown[] = []): unknown {
+  if (value === null || typeof value !== "object") return value;
+  const [type, data, fields] = (Array.isArray(value) ? ["array", value.length, Object.entries(value)] :
+    "typed" in value ? value.typed : ["object", 0, Object.entries(value)]) as [string, unknown, [string, unknown][]];
+  switch (type) {
+    case "undefined": return undefined;
+    case "number": return Number(data);
+    case "above": return above[data as number];
+    case "boxed": return Object(unpack(data));
+    case "date": return new Date(unpack(data) as number);
+  }
+  check(type === "array" || type === "object", "unknown evidence form");
+  const made = type === "array" ? new Array(data as number) : {};
+  for (const [key, v] of fields) {
+    Object.defineProperty(made, key, { value: unpack(v, [...above, made]), enumerable: true, writable: true, configurable: true });
+  }
+  return made;
+}
+/** The fields of a live command, each read once, so the kind that decides how it is read is the kind that is journaled
+ * and dispatched. JSON does not read a list, a boxed value or a custom toJSON by its fields, so those go to it whole. */
+function fieldsOnce(command: Command): Command {
+  return command === null || typeof command !== "object" || Array.isArray(command) || types.isBoxedPrimitive(command) ||
+    "toJSON" in command ? command : { ...command };
+}
+/** Reads a live non-trade earning once, by structuredClone, just as the session does. Custom serialization therefore never
+ * decides what the ledger sees. The clone drops a witness that is inherited or not enumerable. Its key is therefore looked
+ * up on the earning itself, without reading it, and the key alone refuses the earning. Arguments that are not an array are
+ * journaled as null, and so is an earning that cannot be copied. The ledger refuses null. */
+function capture(args: unknown): Command {
   let earning: unknown = null;
   try {
-    const copy = plain(structuredClone(command.args[0])) as { trade?: unknown };
-    if ("trade" in copy) copy.trade ??= null;
-    earning = copy;
+    check(Array.isArray(args), "missing arguments");
+    const [live] = [...args];
+    const witnessed = "trade" in live;
+    const copy = structuredClone(live);
+    if (witnessed) copy.trade ??= null;
+    earning = pack(copy);
   } catch { /* No readable earning: the ledger refuses null. */ }
   return { kind: "accrueNonTradeEarning", args: [earning] } as Command;
 }
@@ -139,7 +177,7 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
     let outcome: "accepted" | "refused" = "accepted";
     try {
       check(dispatched || copy.kind !== "accrueNonTradeEarning", "unknown operation");
-      apply(session, copy);
+      apply(session, dispatched ? { ...copy, args: [unpack(copy.args[0])] } as Command : copy);
     } catch (error) {
       if (error instanceof ClockRollback || error instanceof ClockUnavailable) throw error;
       outcome = "refused";
@@ -149,8 +187,9 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
     return outcome;
   }
   function append(command: Command) {
-    const nonTrade = command?.kind === "accrueNonTradeEarning";
-    return admit(nonTrade ? capture(command) : command, nonTrade);
+    const live = fieldsOnce(command);
+    const nonTrade = live !== command && live.kind === "accrueNonTradeEarning";
+    return admit(nonTrade ? capture(live.args) : live, nonTrade);
   }
   function snapshot() {
     return { ...session.snapshot(), sourceJournalHead: head };

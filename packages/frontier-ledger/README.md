@@ -28,7 +28,12 @@ Each row denies the other eight roles. Holder, creator and operator are read-onl
 
 Test profile only. The fixture host models authority and evidence. Actual identity, approved policy and delivery qualification remain open. G5 is pending external reviewer.
 
-The journaled history books every call in the table. It reads a live non-trade earning once, as a direct session does. A custom `toJSON`, a boxed flag or an already encoded integer therefore never changes what the ledger sees.
+The journaled history books every call in the table. It reads a live non-trade earning once, as a direct session does, and journals it so that the same evidence comes back:
+
+- Evidence that JSON would change is written under a `typed` key. Examples are a boxed flag, a date, an absent value, a cycle, and a field that is itself named `integer` or `typed`.
+- A trade witness refuses the earning even when it is inherited or not enumerable. A direct session sees only a copy, so the history is stricter here.
+- The arguments must be an array. Anything else is journaled as a refusal.
+- The kind of a command is read once. That reading is journaled and dispatched, for every operation.
 
 Before item `fl-history-nontrade-01` (28 Dec 2026) the history did not know `accrueNonTradeEarning` and recorded that call as refused. Since then each non-trade record carries `dispatched: true` in its frame. A non-trade record without that mark is such an old refusal:
 

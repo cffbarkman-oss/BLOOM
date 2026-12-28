@@ -239,6 +239,8 @@ describe("F5 history keeps the two earning paths apart", () => {
     const amount = (creator: unknown) => ({ ...bare, creator });
     const four = { integer: "4" }, one = { integer: "1" }, zero = { integer: "0" };
     const later = { ...bare, ...occurrence("later") };
+    const cycle: { self?: unknown } = {};
+    cycle.self = cycle;
     const throwing = Object.defineProperty({ ...bare }, "creator", { enumerable: true, get() { throw new Error("unreadable"); } });
     // Each list is sent in order to a history and to a direct session.
     const sent: [label: string, outcomes: string, held: boolean, earnings: unknown[]][] = [
@@ -262,6 +264,13 @@ describe("F5 history keeps the two earning paths apart", () => {
       // Contradictory evidence holds the scope, however its amount looks.
       ["mismatch with an encoded amount", "refused refused", true, [{ ...amount({ numerator: four, denominator: 1n }), verdict: "mismatched" }, later]],
       ["mismatch with an undefined note", "refused refused", true, [{ ...bare, verdict: "mismatched", note: undefined }, later]],
+      ["mismatch with a field named integer", "refused refused", true, [{ ...bare, verdict: "mismatched", integer: 1 }, later]],
+      ["mismatch with a field named typed", "refused refused", true, [{ ...bare, verdict: "mismatched", typed: ["undefined"] }, later]],
+      ["mismatch with a boxed amount", "refused refused", true, [{ ...amount({ numerator: Object(4n), denominator: 1n }), verdict: "mismatched" }, later]],
+      ["mismatch with a cycle", "refused refused", true, [{ ...bare, verdict: "mismatched", note: cycle }, later]],
+      // The effect id is the text of the signature. A boxed flag is not that text. A boxed text is.
+      ["boxed flag as the signature", "refused", false, [{ ...bare, ...occurrence("false"), manifest: { ...occurrence("false").manifest, signature: Object(false) } }]],
+      ["boxed text as the signature", "accepted accepted", false, [1, 2].map(() => ({ ...bare, manifest: { ...bare.manifest, signature: Object("earn") } }))],
       // A good earning books its real amount, and its retry books nothing.
       ["class toJSON inflates the amount", "accepted accepted", false,
         [new Custom(bare, amount({ numerator: 1_000_000n, denominator: 1n })), bare]],
@@ -270,6 +279,9 @@ describe("F5 history keeps the two earning paths apart", () => {
         [{ ...bare, manifest: { ...bare.manifest, trade: undefined } }, bare]],
       ["date note", "accepted accepted", false, [{ ...bare, note: new Date(0) }, { ...bare, note: new Date(0) }]],
       ["another date", "accepted refused", true, [{ ...bare, note: new Date(0) }, { ...bare, note: new Date(1) }]],
+      ["a date and its text", "accepted accepted", false, [{ ...bare, note: new Date(0) }, { ...bare, note: new Date(0).toJSON() }]],
+      ["a field named integer", "accepted accepted", false, [1, 2].map(() => ({ ...bare, integer: 1 }))],
+      ["another value named integer", "accepted refused", true, [{ ...bare, integer: 1 }, { ...bare, integer: "1" }]],
       ["encoded notes", "accepted accepted", false, [1, 2].map(() => ({ ...bare, note: [four, { integer: "x" }] }))]];
     for (const [label, outcomes, held, earnings] of sent) {
       const h = openHistory(p, now, matrix), direct = reference(p, now), d = openDurableHistory(p, now, matrix);
@@ -285,6 +297,118 @@ describe("F5 history keeps the two earning paths apart", () => {
         const recovered = recoverDurableHistory(p, from.bytes, from.digest, rest.bytes, rest.head, now, matrix, matrix);
         assert.deepEqual(accounting(recovered.snapshot()), direct.state(), label);
       }
+    }
+  });
+
+  it("every kind of evidence value reaches the ledger as a direct session reads it", () => {
+    const { trade: _witness, ...bare } = earning(4n);
+    const cycle: unknown[] = [];
+    cycle.push({ cycle });
+    const named = Object.assign([1n], { numerator: 4n, denominator: 1n });
+    const values: unknown[] = [undefined, null, true, false, "", "matched", 0, -0, 1, NaN, Infinity, -Infinity, 0n, 4n, [], {}, [undefined], new Array(2),
+      Object.assign(new Array(1), { x: 1 }), named, cycle, ...[true, false, "matched", "P", "M", 4, NaN, 4n].map(v => Object(v)),
+      new Date(0), new Date(NaN), new Map([[1, 2]]), new Set([1]), /x/g, new Uint8Array([4]), new Error("x"), { integer: "4" }, { integer: 4n },
+      { integer: { integer: "4" } }, { typed: ["boxed", true] }, { typed: ["object", 0, []], integer: 1 }, { a: { typed: ["undefined"] }, b: undefined },
+      JSON.parse('{"__proto__":{"trade":1}}')];
+    /** The same earning with one value at one place. The effect id follows the evidence where it has a text. */
+    const sites: ((value: unknown, at: ReturnType<typeof occurrence>) => object)[] = [
+      ...["note", "synthetic", "finalized", "verdict", "project", "occurrence", "creator", "asset", "manifest"].map(key =>
+        (value: unknown, at: object) => ({ ...bare, ...at, [key]: value })),
+      (value, at) => ({ ...bare, ...at, creator: { numerator: value, denominator: 1n } }),
+      (value, at) => ({ ...bare, ...at, asset: { ...bare.asset, note: value } }),
+      ...["succeeded", "checkpoint"].map(key => (value: unknown, at: ReturnType<typeof occurrence>) =>
+        ({ ...bare, ...at, manifest: { ...at.manifest, [key]: value } })),
+      (value, at) => {
+        let text = "";
+        try { text = JSON.stringify([value, at.manifest.invocation]); } catch { /* A direct session cannot read it either. */ }
+        return { ...bare, effectId: text, manifest: { ...at.manifest, signature: value } };
+      },
+      (value, at) => ({ ...bare, ...at, verdict: "mismatched", note: value })];
+    const seen = { accepted: 0, refused: 0 };
+    values.forEach((value, n) => {
+      const h = openHistory(p, now, matrix), d = openDurableHistory(p, now, matrix), direct = reference(p, now), image = d.save();
+      sites.forEach((site, i) => {
+        const command = nonTrade(site(value, occurrence("v" + n, String(i)))), label = "value " + n + " at site " + i;
+        const outcome = direct.append(command);
+        assert.deepEqual([h.append(command), d.append(command)], [outcome, outcome], label);
+        assert.deepEqual(accounting(h.snapshot()), direct.state(), label);
+        seen[outcome as keyof typeof seen]++;
+      });
+      // The last site is contradictory evidence, so every history ends on hold, and every restore must too.
+      assert.equal(h.snapshot().held, true, "value " + n);
+      restores(p, now, h);
+      const tail = d.tailSince(image.head), saved = d.save();
+      for (const [from, bytes] of [[image, tail.bytes], [saved, new Uint8Array()]] as const) {
+        const recovered = recoverDurableHistory(p, from.bytes, from.digest, bytes, tail.head, now, matrix, matrix);
+        assert.deepEqual(accounting(recovered.snapshot()), direct.state(), "value " + n);
+      }
+    });
+    assert.ok(seen.accepted > 100 && seen.refused > 500, JSON.stringify(seen));
+  });
+
+  it("a witness that a copy would drop still refuses the earning", () => {
+    const { trade: witness, ...bare } = earning(4n);
+    const unread = { get() { throw new Error("the witness was read"); } };
+    class Fill { get trade() { return unread.get(); } }
+    const hidden: [string, object][] = [
+      ["not enumerable", Object.defineProperty({ ...bare }, "trade", { value: witness })],
+      ["getter that is not enumerable", Object.defineProperty({ ...bare }, "trade", unread)],
+      ["inherited", Object.assign(Object.create({ trade: witness }), bare)], ["class getter", Object.assign(new Fill(), bare)]];
+    const h = openHistory(p, now, matrix), d = openDurableHistory(p, now, matrix), image = d.save();
+    const empty = accounting(h.snapshot());
+    for (const [label, e] of hidden) {
+      assert.deepEqual([h.append(nonTrade(e)), d.append(nonTrade(e))], ["refused", "refused"], label);
+      assert.deepEqual(accounting(h.snapshot()), empty, label);
+    }
+    const tail = d.tailSince(image.head), saved = d.save();
+    const recovered = [[image, tail.bytes], [saved, new Uint8Array()]] as const;
+    // No refusal claimed the effect. The same earning without a witness then books once, both live and restored.
+    for (const writer of [h, ...restores(p, now, h), ...recovered.map(([from, bytes]) =>
+      recoverDurableHistory(p, from.bytes, from.digest, bytes, tail.head, now, matrix, matrix))]) {
+      assert.deepEqual(accounting(writer.snapshot()), empty);
+      assert.equal(writer.append(nonTrade(bare)), "accepted");
+      assert.deepEqual(rows(writer.snapshot().lots), [[bare.effectId, "Alice", "creator", "non-trade", exact(4n)]]);
+    }
+  });
+
+  it("arguments that are not an array are journaled as one refusal", () => {
+    const inherited = Object.setPrototypeOf([], [third]);
+    const shapes: [string, unknown][] = [["numbered object", { 0: third }], ["array-like object", { 0: third, length: 1 }], ["set", new Set([third])],
+      ["the earning itself", third], ["text", "x"], ["null", null], ["undefined", undefined], ["boxed text", Object("x")],
+      ["empty array", []], ["array with a gap", new Array(1)], ["array that only inherits the earning", inherited]];
+    for (const [label, args] of shapes) {
+      const command = { kind: "accrueNonTradeEarning", args } as unknown as Command;
+      const h = openHistory(p, now, matrix), d = openDurableHistory(p, now, matrix), image = d.save();
+      assert.deepEqual([h.append(command), d.append(command)], ["refused", "refused"], label);
+      // The clock writes the first frame. The second refuses an earning that nobody could read.
+      const { bytes } = h.checkpoint(), clock = bytes.subarray(0, bytes.indexOf("\n") + 1);
+      const refusal = oldJournal(sha256(clock), [[nonTrade(null), "refused"]], { time: 3n, dispatched: true });
+      assert.deepEqual(bytes, Buffer.concat([clock, refusal.bytes]), label);
+      const tail = d.tailSince(image.head);
+      for (const writer of [...restores(p, now, h), recoverDurableHistory(p, image.bytes, image.digest, tail.bytes, tail.head, now, matrix, matrix)]) {
+        assert.deepEqual([writer.snapshot().held, writer.snapshot().lots], [false, []], label);
+        assert.equal(writer.append(nonTrade(third)), "accepted", label);
+      }
+    }
+    // A real argument array may carry more than the earning, as it may in a direct call.
+    const h = openHistory(p, now, matrix);
+    assert.equal(h.append({ kind: "accrueNonTradeEarning", args: [third, "more"] } as unknown as Command), "accepted");
+  });
+
+  it("the first reading of a changing kind is journaled and dispatched", () => {
+    const changing = (first: string, then: string, args: unknown[]) => {
+      let reads = 0;
+      return { get kind() { return reads++ === 0 ? first : then; }, args } as unknown as Command;
+    };
+    const received = collection(3n), fill = earning(4n), nt = "accrueNonTradeEarning";
+    for (const [first, then, evidence, outcome] of [["unknown", "collect", received, "refused"], ["unknown", "accrue", fill, "refused"],
+      ["unknown", nt, third, "refused"], ["collect", nt, third, "refused"], [nt, "collect", received, "refused"], [nt, "accrue", fill, "refused"],
+      ["collect", "unknown", received, "accepted"], ["accrue", nt, fill, "accepted"], [nt, "unknown", third, "accepted"]] as const) {
+      const h = openHistory(p, now, matrix), steady = openHistory(p, now, matrix), label = first + " then " + then;
+      assert.equal(h.append(changing(first, then, [evidence])), outcome, label);
+      assert.equal(steady.append({ kind: first, args: [evidence] } as unknown as Command), outcome, label);
+      assert.deepEqual(h.checkpoint(), steady.checkpoint(), label);
+      for (const writer of [h, ...restores(p, now, h)]) assert.deepEqual(writer.snapshot(), steady.snapshot(), label);
     }
   });
 
@@ -456,6 +580,29 @@ describe("journals written before the history knew non-trade earnings", () => {
       oldJournal(start, [[nonTrade(third), "refused"]], { dispatched: true }),
       ...["true", 1, false, null].map(dispatched => oldJournal(start, [[nonTrade(third), "refused"]], { dispatched }))]) {
       assert.throws(() => restore(wrong), /inconsistent frame/);
+    }
+    // Evidence in a form that this reader does not know is refused, never read as something else.
+    for (const [form, outcome] of [["object", "accepted"], ["later-form", "refused"], [undefined, "refused"]] as const) {
+      const journal = oldJournal(start, [[nonTrade({ typed: [form, 0, Object.entries(third)] }), outcome]], { dispatched: true });
+      assert.equal(restore(journal).snapshot().lots.length, outcome === "accepted" ? 1 : 0);
+    }
+  });
+
+  it("a command that JSON does not read by its fields is written as before", () => {
+    const received = collect(3n), refused = "refused", accepted = "accepted";
+    class Wrapped { toJSON() { return received; } }
+    const commands: [label: string, live: unknown, journaled: unknown, outcome: "accepted" | "refused"][] = [
+      ["list with a kind", Object.assign([], received), [], refused], ["boxed text with a kind", Object.assign(Object("x"), received), "x", refused],
+      ["class toJSON", new Wrapped(), received, accepted], ["own toJSON", { kind: "unknown", args: [], toJSON: () => received }, received, accepted],
+      // Its own toJSON speaks for the whole command, and it can never name the non-trade operation.
+      ["non-trade fields", { ...nonTrade(third), toJSON: () => received }, received, accepted],
+      ["non-trade toJSON", { ...nonTrade(third), toJSON: () => nonTrade(third) }, nonTrade(third), refused]];
+    for (const [label, live, journaled, outcome] of commands) {
+      const h = openHistory(p, now, matrix), old = oldJournal(start, [[journaled as Command, outcome]]);
+      assert.equal(h.append(live as Command), outcome, label);
+      assert.deepEqual(h.checkpoint().bytes, old.bytes, label);
+      assert.deepEqual(restore(old).snapshot(), h.snapshot(), label);
+      assert.deepEqual([h.snapshot().lots, h.snapshot().journal.length], [[], outcome === accepted ? 1 : 0], label);
     }
   });
 
