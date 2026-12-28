@@ -1128,6 +1128,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | Source | Parser/serializer symbols and primitives |
 | --- | --- |
 | [packages/alerts/src/delivery.ts](../../packages/alerts/src/delivery.ts) | `JSON.stringify` |
+| [packages/alerts/src/liquidity-drop.ts](../../packages/alerts/src/liquidity-drop.ts) | `BigInt` |
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
 | [packages/alerts/src/market-alerts.ts](../../packages/alerts/src/market-alerts.ts) | `BigInt`, `JSON.stringify` |
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `.text`, `JSON.stringify`, `URL` |
