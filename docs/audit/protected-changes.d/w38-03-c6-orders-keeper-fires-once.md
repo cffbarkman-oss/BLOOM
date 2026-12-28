@@ -1,0 +1,6 @@
+# Protected source changes: w38-03-c6-orders-keeper-fires-once
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| packages/orders/src/keeper.ts#tick | b5527d54dbafa44068858f3cbf685be2fede798c36dc81b6530881061294e99a | self | Refuse repeated fires and expiries before evaluating open orders | frontier review: pending |
+| whole:packages/orders/src/keeper.ts | 36e961f825716a4ec27ad370e910c129f50d42913b1c728bf2317ff2c6e8f21a | self | Carry the first terminal outcome and mint per order id | frontier review: pending |

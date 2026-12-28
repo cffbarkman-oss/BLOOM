@@ -25,6 +25,7 @@
  * the carried state the summary does not hold that mark, so the stop is never listed as fireable.
  * It waits, with the state "high-water-mark-unknown": the condition was not checked. With the
  * carried state, the stop gets the decision and the reason that `tick` would give it:
+ * - the keeper refuses any id it already fired or expired;
  * - it fires or waits as "not-met" on its own mark, raised first by a higher price;
  * - with no mark yet, it starts from this input's price, as on the keeper's first tick;
  * - it is refused on a mark for another mint, quote mint, venue or pool, or with no valid
@@ -143,19 +144,20 @@ function copyCarriedMarks(carried: unknown): Record<string, unknown> | null {
 
 /**
  * The keeper's own decision on one open trailing stop: `tick` on that order alone, with a state
- * that holds only that order's mark. The caller has already applied the two batch rules `tick`
- * cannot see here, the age limit and the repeated id. Marks that cannot be read (null) are passed
+ * that holds only that id's mark or terminal decision. Unreadable marks (null) are passed
  * on as an entry that cannot be read, so `tick` refuses the stop with its own reason.
  */
-function decideTrailing(order: Order, market: Market, marks: Readonly<Record<string, unknown>> | null): Verdict {
+function decideTrailing(
+  order: Order, market: Market, marks: Readonly<Record<string, unknown>> | null, terminal?: KeeperState["terminal"],
+): Verdict {
   const id = order.id;
   const own = marks === null ? { [id]: null } : Object.hasOwn(marks, id) ? { [id]: marks[id] } : {};
   try {
-    const { fired, expired, refused, waiting } = tick([order], market, { trailing: own as KeeperState["trailing"] });
+    const { fired, expired, refused, waiting } = tick([order], market, { trailing: own as KeeperState["trailing"], terminal });
     const decided = fired[0] ?? expired[0] ?? refused[0] ?? waiting[0];
     return decided?.evaluation ?? { decision: "refuse", reason: "the keeper gives this trailing stop no decision" };
   } catch {
-    // evaluate() has already read this order and input, so what threw is a field of the mark.
+    // The carried entry may throw when read.
     return { decision: "refuse", reason: "carried trailing state cannot be read" };
   }
 }
@@ -170,10 +172,22 @@ function summarizeEntry(
   limit: number | undefined,
   timesPassed: (id: string) => number,
   marks: Readonly<Record<string, unknown>> | null | undefined,
+  carried?: KeeperState,
 ): Verdict {
   const order = buildAgeLimitedOrder(entry, limit) as Order;
   const evaluation = evaluate(order, market);
-  if (evaluation.decision === "cancelled" || evaluation.decision === "refuse") return evaluation;
+  if (evaluation.decision === "cancelled") return evaluation;
+  // The keeper rejects a replay before expiry or price checks. No mark is needed for it.
+  if (carried && order?.trailing !== undefined && typeof order.id === "string" && Object.hasOwn(carried, "terminal")) {
+    const terminal = carried.terminal;
+    if (terminal !== undefined && Object.prototype.toString.call(terminal) !== "[object Object]") {
+      return decideTrailing(order, market, {}, terminal);
+    }
+    if (terminal && Object.hasOwn(terminal, order.id)) {
+      return decideTrailing(order, market, {}, { [order.id]: terminal[order.id] });
+    }
+  }
+  if (evaluation.decision === "refuse") return evaluation;
   // evaluate() admitted the order, so its id is a non-empty string and its trailing field is
   // absent or an object.
   if (timesPassed(order.id) > 1) {
@@ -242,7 +256,7 @@ export function summarizeOrderBatch(
         const evaluation = evaluate(entry as Order, market);
         verdict = evaluation.decision === "cancelled" ? evaluation : { decision: "refuse", reason: batch.refusal };
       } else {
-        verdict = summarizeEntry(entry, market, batch.limit, timesPassed, marks);
+        verdict = summarizeEntry(entry, market, batch.limit, timesPassed, marks, carried);
       }
     } catch {
       verdict = { decision: "refuse", reason: "the order or the market input threw when read" };

@@ -5,8 +5,8 @@
  * complete keeper: given orders, a market snapshot and the state carried from last time, decide what
  * fires, what expires and what waits - without reading a clock, a price feed or a database.
  *
- * The only state that must persist between ticks is the trailing high-water mark. Everything else is
- * derivable from the order and the market, which is why this function can be replayed in a test.
+ * Carry the returned state into each successive tick. It holds trailing high-water marks and
+ * remembers terminal decisions even when the caller leaves an order open.
  * The mark records the mint it was built from (exec-03, H3), so a mark can never move from one
  * token's order to another's, and the quote mint, venue and pool of the prices that built it
  * (exec-02, H1), so a mark in one quote asset's units or from one pool is never compared with a
@@ -24,13 +24,19 @@ export interface KeeperState {
    * (a caller that drops it restarts the stop from the next usable price).
    */
   trailing: Record<string, TrailingState & { mint: string; quote: NonNullable<Order["quote"]> }>;
+  /**
+   * First fire or expiry by order id. Legacy snapshots have no record.
+   * Closing an order drops its mark but keeps this history against stale replays.
+   */
+  terminal?: Record<string, { mint: string; status: "fired" | "expired" }>;
 }
 
 export interface TickResult {
   fired: Array<{ order: Order; evaluation: Evaluation }>;
   expired: Array<{ order: Order; evaluation: Evaluation }>;
   /**
-   * Orders this tick would not evaluate. Closed orders are never listed. The market input is
+   * Orders this tick would not evaluate. Closed orders are never listed. The keeper already
+   * fired or expired this id, its decision record cannot be read, or the market input is
    * for another mint, names no mint, or has no valid clock or event time; the order itself
    * cannot be read (its status included); it is a trailing buy or a price-dependent order with
    * no maximum price age or no quote binding; the price is from another quote asset, venue or
@@ -60,7 +66,7 @@ export function emptyState(): KeeperState {
  * stop trusting a trading system.
  *
  * The market input describes exactly one mint (CLAUDE-execution-003). An order for any other
- * mint, unless it is closed, is refused before anything else is looked at: it does not fire,
+ * mint, unless it is closed, is refused before evaluation: it does not fire,
  * does not expire and its trailing state is left as carried, so one token's price or event can
  * never move another token's order. The caller ticks each mint's orders with that mint's own
  * input.
@@ -86,8 +92,8 @@ export function emptyState(): KeeperState {
  * entries' statuses and mints, refuses every entry with that id that is not closed: none fires,
  * expires, waits or moves trailing state, so two orders never share one high-water mark. The
  * trailing state of a closed order is dropped in the first tick that is passed that order closed,
- * alone under its id and with state built from its own mint and quote binding; a later order that
- * reuses the id then starts from a fresh mark. State is never dropped for an order that is not
+ * alone under its id and with state built from its own mint and quote binding. A terminal id
+ * stays reserved across mints. State is never dropped for an order that is not
  * passed: the caller ticks one mint at a time, so an absent id is not a closed one.
  */
 export function tick(orders: Order[], market: Market, state: KeeperState): TickResult {
@@ -95,7 +101,15 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
   const expired: TickResult["expired"] = [];
   const refused: TickResult["refused"] = [];
   const waiting: TickResult["waiting"] = [];
-  const trailing: KeeperState["trailing"] = { ...state.trailing };
+  // Null prototypes make writes safe even for an id of "__proto__".
+  const trailing: KeeperState["trailing"] = Object.assign(Object.create(null), state.trailing);
+  const prior = Object.hasOwn(state, "terminal") ? state.terminal : undefined;
+  const unreadable = prior !== undefined && Object.prototype.toString.call(prior) !== "[object Object]";
+  const terminal: NonNullable<KeeperState["terminal"]> = Object.create(null);
+  if (prior && !unreadable) {
+    // Include non-enumerable own ids so copying cannot silently reopen an order.
+    for (const id of Object.getOwnPropertyNames(prior)) terminal[id] = prior[id];
+  }
   // An input with a missing or empty mint speaks for no order at all.
   const named = typeof market === "object" && market !== null && typeof market.mint === "string" && market.mint !== "";
   // How often each readable id is passed in this tick, closed entries included.
@@ -127,6 +141,17 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
           sameQuote((closedMark as { quote?: unknown }).quote, order.quote)) {
         delete trailing[order.id];
       }
+      continue;
+    }
+
+    // A different mint or a later expiry cannot reopen this id.
+    if (unreadable || (typeof order.id === "string" && Object.hasOwn(terminal, order.id))) {
+      const previous = unreadable ? undefined : terminal[order.id];
+      const reason = (previous?.status === "fired" || previous?.status === "expired") &&
+        typeof previous.mint === "string" && previous.mint !== ""
+        ? `keeper already ${previous.status} this order id for mint ${previous.mint}`
+        : "keeper decision record cannot be read";
+      refused.push({ order, evaluation: { decision: "refuse", reason } });
       continue;
     }
 
@@ -189,9 +214,7 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
         else refused.push({ order, evaluation: { decision: "refuse", reason: "trailing stop has no usable price" } });
         continue;
       }
-      // Only the high-water mark is carried between ticks. The distance is read from the order
-      // every time, so a stop the user tightens or loosens applies from this tick on, and the
-      // reason below reports the distance that was actually used.
+      // Use the carried peak with the order's current distance.
       const previous = { highWater: running?.highWater ?? market.price, distanceBps: order.trailing.distanceBps };
       const result = evaluateTrailing(previous, market.price);
       // evaluate() admitted this order only with a readable binding that matches the input's price
@@ -233,7 +256,14 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
     }
   }
 
-  return { fired, expired, refused, waiting, state: { trailing } };
+  // Record final outcomes only. A trailing stop can wait despite a firing base trigger.
+  for (const { order } of fired) terminal[order.id] = { mint: order.mint, status: "fired" };
+  for (const { order } of expired) terminal[order.id] = { mint: order.mint, status: "expired" };
+  const next: KeeperState = { trailing };
+  if (unreadable) next.terminal = prior;
+  else if (Object.keys(terminal).length > 0) next.terminal = terminal;
+  // Detach carried entries too, including nested quote bindings.
+  return { fired, expired, refused, waiting, state: structuredClone(next) };
 }
 
 /**

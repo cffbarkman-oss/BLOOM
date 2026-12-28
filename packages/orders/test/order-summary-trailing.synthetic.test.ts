@@ -399,17 +399,23 @@ test("every mix of price, mark, distance and age matches the keeper", () => {
 
 test("before each tick of a price path the summary predicts what the keeper does", () => {
   const batch = [stop("tight", 100), stop("wide", 1_000), order("limit", { trigger: { kind: "price", op: "below", price: 90 } })];
-  let carried = emptyState();
-  const fired: string[][] = [];
-  [100, 104, 103, 102.96, 120, 119, 108, 107, 90].forEach((price, step) => {
-    const input = priced(price, 5, NOW + step * 10);
-    const summary = summarizeOrderBatch(batch, input, undefined, carried);
-    decide(batch, input, carried);
-    const result = tick(batch, input, carried);
-    assert.deepEqual([...summary.fireable].sort(), result.fired.map((f) => f.order.id).sort(), "price " + price);
-    fired.push([...summary.fireable]);
-    carried = result.state;
-  });
+  function predictions(shape: "legacy" | "current"): string[][] {
+    let carried = emptyState();
+    const fired: string[][] = [];
+    [100, 104, 103, 102.96, 120, 119, 108, 107, 90].forEach((price, step) => {
+      const input = priced(price, 5, NOW + step * 10);
+      const summary = summarizeOrderBatch(batch, input, undefined, carried);
+      decide(batch, input, carried);
+      const result = tick(batch, input, carried);
+      assert.deepEqual([...summary.fireable].sort(), result.fired.map((f) => f.order.id).sort(), "price " + price);
+      fired.push([...summary.fireable]);
+      carried = shape === "legacy" ? carry(result.state.trailing) : result.state;
+    });
+    return fired;
+  }
+  assert.deepEqual(predictions("current"), [[], [], [], ["tight"], [], [], ["wide"], [], ["limit"]]);
+  // Legacy snapshots hold only the marks.
+  const fired = predictions("legacy");
   // 1 % below 104 is 102.96; 1 % and 10 % below 120 are 118.8 and 108
   assert.deepEqual(fired, [[], [], [], ["tight"], [], [], ["tight", "wide"], ["tight", "wide"], ["tight", "wide", "limit"]]);
 });

@@ -214,8 +214,9 @@ test("replaying a tick sequence reproduces every transition through the exact st
 
   const results = replay();
   assert.deepEqual(replay(), results);
-  assert.deepEqual(results.map(result => result.state), [80, 100, 100, 100, 100].map(highWater => ({
+  assert.deepEqual(results.map(result => result.state), [80, 100, 100, 100, 100].map((highWater, step) => ({
     trailing: { trail: { highWater, distanceBps: 3_400, mint, quote } },
+    ...(step === 4 ? { terminal: { trail: { mint, status: "fired" } } } : {}),
   })));
   assert.deepEqual(results.map(result => result.fired.map(({ order }) => order.id)), [[], [], [], [], ["trail"]]);
   assert.deepEqual(results.map(result => result.waiting.map(({ evaluation }) => evaluation.state)),
@@ -239,6 +240,9 @@ test("fired and cancelled orders drop their marks once and stay closed", () => {
   // The caller persists the status after a fire.
   const orders = [{ ...stop, status: "fired" as const }, closed];
   const next = tick(orders, market(60, 22), hit.state);
-  assert.deepEqual(next, { fired: [], expired: [], refused: [], waiting: [], state: emptyState() });
+  assert.deepEqual(next, {
+    fired: [], expired: [], refused: [], waiting: [],
+    state: { trailing: {}, terminal: { trail: { mint, status: "fired" } } },
+  });
   assert.deepEqual(tick(orders, market(60, 22), next.state), next);
 });
