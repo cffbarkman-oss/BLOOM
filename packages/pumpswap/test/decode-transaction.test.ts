@@ -167,6 +167,29 @@ test("a captured PumpSwap buy decodes as a buy", async (t) => {
   });
 });
 
+test("a synthetic exact-out buy keeps pricing without a wallet amount", () => {
+  const bytes = Buffer.from(AMM_BUY_CAPTURE.buyEventHex, "hex");
+  // Swap gross and net inputs, then shorten the length-prefixed instruction name.
+  bytes.writeBigUInt64LE(buyEvent.userQuoteAmountIn, 8 + 7 * 8);
+  bytes.writeBigUInt64LE(buyEvent.quoteAmountIn, 8 + 13 * 8);
+  const name = Buffer.from("buy");
+  const start = bytes.indexOf(buyEvent.ixName);
+  bytes.writeUInt32LE(name.length, start - 4);
+  const exactOut = Buffer.concat([bytes.subarray(0, start), name, bytes.subarray(start + buyEvent.ixName.length)]);
+  const event = decodeBuyEvent(exactOut);
+  assert.equal(event.layout, "buy");
+  assert.equal(event.ixName, "buy");
+  assert.equal(event.quoteAmountIn, 37_462_797_176n);
+  assert.equal(event.userQuoteAmountIn, 37_575_185_568n);
+
+  const logMessages = syntheticAmmTrace.frame(logFor(exactOut.toString("hex")));
+  const { trades } = decodePumpswapTransaction({ meta: { err: null, logMessages } }, options);
+  assert.equal(trades.length, 1);
+  assert.equal(trades[0]!.quoteSize, 37_462_797_176n);
+  assert.equal(trades[0]!.price, 37_462_797_176 / Number(buyEvent.baseAmountOut));
+  assert.equal(Object.hasOwn(trades[0]!, "walletQuoteSize"), false);
+});
+
 test("synthetic fee and layout changes withhold only the wallet amount", () => {
   for (const [hex, original] of [
     [AMM_CAPTURE.sellEventHex, decodeSell(options).trades[0]!],

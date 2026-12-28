@@ -240,10 +240,12 @@ export function decodePumpswapTransaction(
     // Pool-base going in is a token sell only when the token is the pool's base. On a SOL-base
     // pool the same event is SOL in and token out: a token buy.
     const baseGoesIn = event.side === "sell";
-    // On buys the wallet pays gross input. userQuoteAmountIn excludes fees.
+    // On exact-in buys, quoteAmountIn includes all three fees.
     const walletAmount = event.side === "sell" ? event.userQuoteAmountOut : event.quoteAmountIn;
     const walletKnown = tokenIsBase && mints.baseMint !== NATIVE_SOL_MINT && event.layout === event.side
       && event.cashback === 0n && event.quoteTransferFee === 0n
+      && (event.side === "sell"
+        || event.quoteAmountIn === event.userQuoteAmountIn + event.lpFee + event.protocolFee + event.coinCreatorFee)
       && walletAmount > 0n && walletAmount <= poolQuoteAmount;
     result.trades.push({
       mint: orientation.mint,

@@ -50,8 +50,12 @@ const U64_MAX = (1n << 64n) - 1n;
 function walletAmount(event: TradeEvent, quoteSize: bigint): string | undefined {
   if (event.layout !== "v1" && event.layout !== "v2") return undefined;
   if (event.layout === "v2") {
-    // Block-0 bytes remain uninterpreted (F3).
-    if (event.cashback !== 0n || event.block0FeeRaw !== null) return undefined;
+    if (event.cashback !== 0n) return undefined;
+    // Nonzero Block-0 bytes remain uninterpreted (F3).
+    const block0 = event.block0FeeRaw;
+    if (block0 !== null && (!(block0 instanceof Uint8Array) || block0.length !== 8 || block0.some((b) => b !== 0))) {
+      return undefined;
+    }
     // Historical layouts predate the transfer fee field.
     if (event.quoteTransferFee !== null && event.quoteTransferFee !== 0n) return undefined;
   }

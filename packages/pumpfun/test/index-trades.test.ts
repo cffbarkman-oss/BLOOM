@@ -91,6 +91,10 @@ test("captured pump.fun trades keep curve prices and exact wallet amounts", () =
       mint: raw.mint.toBase58(), trader: raw.user.toBase58(), side, baseSize, quoteSize, walletQuoteSize,
       quoteMint: NATIVE_SOL_MINT, price: Number(quoteSize) / Number(baseSize),
     }]);
+    // Synthetic zero Block-0 suffix on the same captured trade.
+    const zeroBlock0 = decodeTradeEvent(fromHex(hex + "00".repeat(8)));
+    assert.equal(zeroBlock0.layout, "v2");
+    assert.equal(toIndexableTrade(zeroBlock0).walletQuoteSize, walletQuoteSize);
   }
 });
 
@@ -102,9 +106,7 @@ test("unproven wallet amounts leave the curve trade intact", () => {
   assert.equal(extended.layout, "extended-unknown");
   for (const raw of [
     extended, { ...captured, cashback: 1n }, { ...captured, quoteTransferFee: 1n },
-    // Block-0 bytes have no established fee meaning, even when zero.
-    decodeTradeEvent(Buffer.concat([bytes, Buffer.alloc(8)])),
-    decodeTradeEvent(Buffer.concat([bytes, Buffer.alloc(8, 1)])),
+    decodeTradeEvent(Buffer.concat([bytes, Buffer.alloc(7), Buffer.of(1)])),
   ]) {
     const trade = toIndexableTrade(raw);
     assert.equal(Object.hasOwn(trade, "walletQuoteSize"), false);
@@ -120,6 +122,7 @@ test("synthetic wallet amounts respect u64 boundaries and reject malformed fees"
     { solAmount: max - 12n }, { fee: -1n }, { creatorFee: -1n },
     { fee: undefined }, { creatorFee: 3 as unknown as bigint },
     { quoteTransferFee: undefined }, { cashback: undefined }, { quoteMint: undefined },
+    { block0FeeRaw: undefined }, { block0FeeRaw: new Uint8Array(7) },
     { isBuy: undefined }, { isBuy: false, solAmount: max + 1n },
   ]) {
     assert.equal(Object.hasOwn(toIndexableTrade(event(invalid)), "walletQuoteSize"), false);
