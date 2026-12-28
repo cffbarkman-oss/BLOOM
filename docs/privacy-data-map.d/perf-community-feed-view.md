@@ -17,4 +17,4 @@ or logged, and there is no new subject, field or file. So the store groups and r
 | --- | --- | --- |
 | `moderation-workspace` | `packages/community/src/moderation-workspace.ts` | `b6fcfa631dc3a38b-3c6f63822aa2809a-c2a85a2873c28753-1057ab5809164763` |
 | `social-moderation` | `packages/community/src/social-moderation.ts` | `c37b72622700cf3d-75a068e3d0f436e4-126952e4f1fb74ae-e6b3aef2ce886ab0` |
-| `social-domain` | `packages/community/src/social.ts` | `0b71c129508b16e3-cf1a4d80644ca6fb-11fa31a61c2a93c1-5ab125cb45240158` |
+| `social-domain` | `packages/community/src/social.ts` | `765857a604755177-55c8b3ac1b57632e-731da50be418b91f-23c0703eacedfbc6` |
