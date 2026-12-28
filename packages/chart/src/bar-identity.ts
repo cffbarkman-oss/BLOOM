@@ -173,7 +173,9 @@ export function sameBarIdentity(left: BarIdentity, right: BarIdentity): boolean 
 /**
  * Throws unless the series is a valid identified series: a valid identity, candles that pass
  * `assertCandles`, every bar aligned to the identity's interval, and every bar carrying exactly the
- * identity's quote mint and quote precision (a bar that does not say its quote is refused).
+ * identity's quote mint and quote precision (a bar that does not say its quote is refused). A trade
+ * count may be absent, because an untyped source may not report one. A present count must be a
+ * nonnegative safe integer. NaN never equals itself, so such a bar would conflict with its own copy.
  */
 export function assertBarSeries(series: BarSeries): void {
   if (typeof series !== "object" || series === null || !Array.isArray(series.bars)) {
@@ -190,6 +192,9 @@ export function assertBarSeries(series: BarSeries): void {
     }
     if (bar.quoteDecimals !== identity.quoteDecimals) {
       throw new Error("bar at " + bar.time + " does not carry the identity's quote precision");
+    }
+    if (bar.trades !== undefined && (!Number.isSafeInteger(bar.trades) || bar.trades < 0)) {
+      throw new Error("bar at " + bar.time + " trade count must be a nonnegative safe integer");
     }
   }
 }
