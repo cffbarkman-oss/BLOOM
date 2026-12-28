@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { decodeCursor, paginate } from "@bark/api";
+import { clampLimit, decodeCursor, paginate } from "@bark/api";
 import { CompliancePendingError, reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import { assertTime, requireRead } from "./moderation.js";
@@ -422,26 +422,37 @@ export class SocialService {
       .map(item => ({ walletId: item.walletId, association: "user-statement" as const })),
       ...(moderationLabels.length ? { moderationLabels } : {}) });
   }
-  private labels(target: SocialTarget) {
-    return (this.moderation.labels?.(target) ?? []).map(ground => ({ ground, status: "reported-not-verified" as const }));
+  /** One read of moderation, for a call that asks about a whole list. A port
+   * without views is asked live. An incomplete view is refused: without its
+   * answer, a removed post would read as "not removed". */
+  private moderationView(): SocialVisibility {
+    const view = this.moderation.view?.();
+    if (!view) return this.moderation;
+    if ((this.moderation.isRemovedFromListings && !view.isRemovedFromListings) || (this.moderation.labels && !view.labels)) {
+      throw new Error("Social moderation view is incomplete");
+    }
+    return view;
   }
-  private postView(post: Post): Post {
-    const moderationLabels = this.labels({ kind: "post", id: post.id });
+  private labels(target: SocialTarget, moderation = this.moderation) {
+    return (moderation.labels?.(target) ?? []).map(ground => ({ ground, status: "reported-not-verified" as const }));
+  }
+  private postView(post: Post, moderation = this.moderation): Post {
+    const moderationLabels = this.labels({ kind: "post", id: post.id }, moderation);
     return structuredClone({ ...post, ...(moderationLabels.length ? { moderationLabels } : {}) });
   }
   private excluded(s: State, viewer: string, owner: string): boolean {
     return blocked(s, viewer, owner) || muted(s, viewer, owner);
   }
-  private visible(s: State, viewer: string, owner: string, shown: Visibility): boolean {
-    if (this.excluded(s, viewer, owner) || this.moderation.isHidden({ kind: "profile", id: owner }) !== false) return false;
+  private visible(s: State, viewer: string, owner: string, shown: Visibility, moderation = this.moderation): boolean {
+    if (this.excluded(s, viewer, owner) || moderation.isHidden({ kind: "profile", id: owner }) !== false) return false;
     return viewer === owner || shown === "public" ||
       (shown === "followers" && follows(s, viewer, owner)) ||
       (shown === "friends" && friendship(s, viewer, owner)?.state === "accepted");
   }
-  private postVisible(s: State, viewer: string, post: Post): boolean {
+  private postVisible(s: State, viewer: string, post: Post, moderation = this.moderation): boolean {
     // Historic structurally valid records remain replayable. Policy-held
     // revisions, like moderated revisions, cannot appear in a normal view.
-    return !s.holds.has(post.id) && this.visible(s, viewer, post.authorId, post.visibility) && this.moderation.isHidden({ kind: "post", id: post.id }) === false &&
+    return !s.holds.has(post.id) && this.visible(s, viewer, post.authorId, post.visibility, moderation) && moderation.isHidden({ kind: "post", id: post.id }) === false &&
       contentAllowed(post.content, this.hosts);
   }
   private assess(s: State, post: Post): AbuseAssessment | undefined {
@@ -658,21 +669,38 @@ export class SocialService {
     else if (kind === "profile" || kind === "asset") identifier(targetId);
     else invalid();
     const scope = socialFeedScope(viewer, kind, targetId);
-    if (options.cursor !== undefined && decodeCursor(options.cursor, scope) === null) invalid();
+    const { cursor } = options, limit = options.limit ?? 50;
+    const last = cursor === undefined ? undefined : decodeCursor(cursor, scope);
+    if (last === null) invalid();
     const s = this.state();
+    // The walk and the page items read this one view. It ends with the call.
+    const moderation = this.moderationView();
     // Stable newest-created order (append ordinal breaks equal timestamps); edits
-    // do not reorder old posts. Visibility filtering precedes cursor selection.
+    // do not reorder old posts.
     const ordered = [...s.posts.values()].reverse().map(history => history.at(-1)!)
-      .filter(post => reconCompliance("publication").state === "allow" && (kind === "home" ? follows(s, viewer, post.authorId) :
-        kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
-        this.postVisible(s, viewer, post) &&
-        this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
-        this.moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true);
-    const page = paginate(ordered, options.limit ?? 50, options.cursor, scope);
-    const items = page.items.map(post => this.postView(post));
+      .filter(post => kind === "home" ? follows(s, viewer, post.authorId) :
+        kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId);
+    const listed = (post: Post) => reconCompliance("publication").state === "allow" &&
+      this.postVisible(s, viewer, post, moderation) &&
+      moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
+      moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true;
+    // Walk only as far as this page needs: its own posts and one more, which
+    // tells paginate() that a next page exists. While the viewer may still see
+    // the cursor's post, the walk starts there. Otherwise it starts at the
+    // newest post, as paginate() does for an unknown cursor.
+    const found: Post[] = [];
+    const resume = last === undefined ? -1 : ordered.findIndex(post => post.id === last);
+    if (resume >= 0 && listed(ordered[resume]!)) found.push(ordered[resume]!);
+    const enough = found.length + clampLimit(limit) + 1;
+    for (let i = found.length ? resume + 1 : 0; i < ordered.length && found.length < enough; i++) {
+      const post = ordered[i]!;
+      if (listed(post)) found.push(post);
+    }
+    const page = paginate(found, limit, cursor, scope);
+    const items = page.items.map(post => this.postView(post, moderation));
     // Host projection callbacks cannot restore an earlier permitted view.
     return reconCompliance("publication").state === "allow" ? { ...page, items } :
-      paginate([], options.limit ?? 50, options.cursor, scope);
+      paginate([], limit, cursor, scope);
   }
 
   /** Trusted host only: independent of visibility, so an appeal can identify its affected author. */
