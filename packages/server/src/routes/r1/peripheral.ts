@@ -242,6 +242,8 @@ function historyView(item: SupportCaseHistory): R1SupportEntry {
     case "opened":
       return { ...base, summary: string(item.summary!), financialImpact: impact(item.financialImpact!) };
     case "note":
+      // Keep staff notes and AI drafts private.
+      return base;
     case "response-recorded":
       return { ...base, summary: string(item.text!) };
     case "financial-impact-recorded":
