@@ -76,7 +76,7 @@ function copyBytes(value: unknown, name: string): Uint8Array {
 }
 
 /**
- * Copies a list by index, reading its length and each position once.
+ * Copies a list by index. Its length and each position are read once.
  *
  * An iterator asks for the length again at every step, so a list that shrinks while it is being read
  * would lose its last entries without an error. Here the missing entry reaches `copy`, which raises

@@ -239,7 +239,7 @@ describe("each compile input is read once", () => {
   });
 
   test("a list length is read once and must be a whole number in range", () => {
-    /** A list whose length answers `first` once and `later` from then on. */
+    /** The list with a false length: `first` on the first read, then `later`. */
     const reporting = <T>(list: T[], first: unknown, later: unknown): { list: T[]; reads: () => number } => {
       let reads = 0;
       const proxy = new Proxy(list, {
