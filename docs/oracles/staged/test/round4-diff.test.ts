@@ -5,11 +5,125 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 
 type ReportRow = { id: string; verdict: string };
-type Cohort = { area: string; cohort: string; count: number; finding?: string; idsSha256: string; ids: string[] };
+type Entry = { finding: string; fromCount: number; toCount: number; resolvedBy: string; ruleRef: string };
+type Cohort = {
+  area: string; cohort: string; count: number; finding?: string; idsSha256: string; ids: string[];
+  resolution?: Omit<Entry, "finding"> & { resolvedIds: string[] };
+};
+type Index = { disagree: number; areas: { area: string; report: string }[]; triage: Cohort[] };
 const indexPath = "docs/oracles/round4-diff-index.synthetic.json";
+const findingsPath = "docs/audit/R4-FINDINGS.json";
+const resolutionsPath = "docs/audit/R4-ORACLE-RESOLUTIONS.json";
+const differ = resolve("scripts/oracle-diff-round4.mjs");
+const evidence = resolve("docs/audit/r4-repros/check-reported-evidence.synthetic.mjs");
 const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+const readJson = <T>(root: string, path: string): T => JSON.parse(readFileSync(join(root, path), "utf8")) as T;
+// Without inherited repository variables (a Git hook sets them), so every Git command stays in the disposable one.
+const childEnv = {
+  ...process.env, GIT_DIR: undefined, GIT_WORK_TREE: undefined, GIT_INDEX_FILE: undefined,
+  BARK_FRONTIER_PROFILE: "test", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1",
+  GIT_AUTHOR_NAME: "synthetic", GIT_AUTHOR_EMAIL: "synthetic@example.invalid", GIT_AUTHOR_DATE: "2026-12-17T12:00:00Z",
+  GIT_COMMITTER_NAME: "synthetic", GIT_COMMITTER_EMAIL: "synthetic@example.invalid", GIT_COMMITTER_DATE: "2026-12-17T12:00:00Z",
+};
+
+/**
+ * A disposable Git repository with the reports, the index and the finding rows in their frozen state: rows
+ * that a recorded resolution already closed disagree again, and no entry is left. So these tests start from
+ * the frozen counts whatever has been resolved since.
+ */
+class Repo {
+  readonly root = mkdtempSync(join(tmpdir(), "round4-resolution-"));
+  readonly frozen: Index;
+
+  constructor() {
+    // Empty stand-ins for the per-area freshness checks, which have their own tests: a
+    // hand-edited report copy would fail them before the cohort comparison is reached.
+    mkdirSync(join(this.root, "scripts"));
+    for (const name of ["oracle-diff", "oracle-diff-f1", "oracle-diff-f2", "oracle-diff-f3", "oracle-diff-f4", "oracle-diff-f5"]) {
+      writeFileSync(join(this.root, "scripts", name + ".mjs"), "");
+    }
+    const current = readJson<Index>(".", indexPath);
+    for (const path of [indexPath, findingsPath, ...current.areas.map(area => area.report)]) {
+      mkdirSync(dirname(join(this.root, path)), { recursive: true });
+      writeFileSync(join(this.root, path), readFileSync(path));
+    }
+    for (const row of current.triage) this.#setVerdicts(row.area, row.resolution?.resolvedIds ?? [], "disagree");
+    this.entries([]);
+    this.git("init", "--quiet", "--initial-branch=main");
+    this.passes([differ], "the frozen state regenerates");
+    this.commit("ci(synthetic-base): the frozen state");
+    this.frozen = readJson<Index>(this.root, indexPath);
+  }
+
+  git(...args: string[]): string {
+    const run = spawnSync("git", args, { cwd: this.root, encoding: "utf8", env: childEnv });
+    assert.equal(run.status, 0, "git " + args.join(" ") + ": " + run.stderr);
+    return run.stdout.trim();
+  }
+
+  commit(subject: string): string {
+    this.git("add", "--all");
+    this.git("commit", "--quiet", "--allow-empty", "-m", subject);
+    return this.git("rev-parse", "HEAD");
+  }
+
+  /** Checks out the tree of `commit` as a new commit on the frozen one, under another subject. */
+  recommit(commit: string, subject: string): string {
+    const copy = this.git("commit-tree", commit + "^{tree}", "-p", "main", "-m", subject);
+    this.git("checkout", "--quiet", "--force", "--detach", copy);
+    return copy;
+  }
+
+  /** Back to the frozen commit with a clean tree, on a new branch. */
+  reset(branch: string): void {
+    this.git("checkout", "--quiet", "--force", "-B", branch, "main");
+  }
+
+  row(finding: string, index: Index = this.frozen): Cohort {
+    const row = index.triage.find(item => item.finding === finding);
+    assert.ok(row, finding);
+    return row;
+  }
+
+  #setVerdicts(area: string, ids: string[], verdict: "agree" | "disagree"): void {
+    const report = readJson<Index>(this.root, indexPath).areas.find(item => item.area === area)!.report;
+    const rows = readJson<ReportRow[]>(this.root, report);
+    for (const id of ids) {
+      const row = rows.find(item => item.id === id);
+      assert.ok(row && row.verdict !== verdict, id);
+      row.verdict = verdict;
+    }
+    writeFileSync(join(this.root, report), JSON.stringify(rows, null, 2) + "\n");
+  }
+
+  agree(area: string, ids: string[]): void { this.#setVerdicts(area, ids, "agree"); }
+  disagree(area: string, ids: string[]): void { this.#setVerdicts(area, ids, "disagree"); }
+
+  entries(entries: unknown[]): void {
+    writeFileSync(join(this.root, resolutionsPath), JSON.stringify(entries, null, 2) + "\n");
+  }
+
+  run([script, ...args]: string[]) {
+    return spawnSync(process.execPath, [script!, ...args], { cwd: this.root, encoding: "utf8", env: childEnv });
+  }
+
+  passes(command: string[], label: string): void {
+    const run = this.run(command);
+    assert.equal(run.status, 0, label + ": " + run.stderr);
+  }
+
+  refuses(command: string[], reason: RegExp, label: string): void {
+    const run = this.run(command);
+    assert.equal(run.status, 1, label);
+    assert.match(run.stderr, reason, label);
+  }
+}
+
+const entry = (finding: string, fromCount: number, toCount: number, resolvedBy = "synthetic-fix"): Entry =>
+  ({ finding, fromCount, toCount, resolvedBy, ruleRef: "owner 2026-12-17 B4 A" });
 
 test("round-four differential index is current and covers triage of every disagreement", () => {
   const run = spawnSync(process.execPath, ["scripts/oracle-diff-round4.mjs", "--check"], {
@@ -41,61 +155,42 @@ test("round-four differential index is current and covers triage of every disagr
   assert.deepEqual(pinned.sort(), disagreeing.sort());
 });
 
-test("round-four differential index refuses a same-count change to a cohort's disagreeing ids", () => {
-  const index = JSON.parse(readFileSync(indexPath, "utf8"));
-  const cohort = (index.triage as Cohort[]).find(item => item.finding === "R4-ORACLE-001");
-  assert.ok(cohort && cohort.count === 40);
+test("round-four differential index refuses a same-count change to a cohort's disagreeing ids", t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const cohort = repo.row("R4-ORACLE-001");
+  assert.equal(cohort.count, 40);
   const report = "docs/oracles/f2-diffs.synthetic.json";
   const inCohort = (id: string): boolean => /^f2\.dbc\.synthetic\.\d+\.0\./.test(id);
-  const root = mkdtempSync(join(tmpdir(), "round4-id-set-"));
-  try {
-    // Empty stand-ins for the per-area freshness checks, which have their own tests: a
-    // hand-edited report copy would fail them before the cohort comparison is reached.
-    mkdirSync(join(root, "scripts"));
-    for (const name of ["oracle-diff", "oracle-diff-f1", "oracle-diff-f2", "oracle-diff-f3", "oracle-diff-f4", "oracle-diff-f5"]) {
-      writeFileSync(join(root, "scripts", name + ".mjs"), "");
+  const setRefusal = /DBC synthetic terminal price boundary disagreeing id set differs from the reviewed set/;
+  const mutations: [string, number, (copy: ReportRow[]) => void, RegExp][] = [
+    ["swap one disagreeing id for an agreeing one in the cohort", cohort.count, copy => {
+      const out = copy.find(row => row.id === cohort.ids[0])!;
+      const into = copy.find(row => row.verdict === "agree" && inCohort(row.id))!;
+      out.verdict = "agree";
+      into.verdict = "disagree";
+    }, setRefusal],
+    ["rename one disagreeing id inside the cohort pattern", cohort.count, copy => {
+      copy.find(row => row.id === cohort.ids[0])!.id += "-renamed";
+    }, setRefusal],
+    ["drop one disagreement: the count check still refuses first", cohort.count - 1, copy => {
+      copy.find(row => row.id === cohort.ids[0])!.verdict = "agree";
+    }, /DBC synthetic terminal price boundary count changed; review before recording a new disposition/],
+  ];
+  repo.passes([differ, "--check"], "control");
+  const before = readFileSync(join(repo.root, indexPath), "utf8");
+  const frozenReport = readFileSync(join(repo.root, report), "utf8");
+  for (const [label, expectedCount, mutate, refusal] of mutations) {
+    const copy = JSON.parse(frozenReport) as ReportRow[];
+    mutate(copy);
+    const changed = copy.filter(row => row.verdict === "disagree" && inCohort(row.id)).map(row => row.id).sort();
+    assert.notDeepEqual(changed, cohort.ids, label);
+    assert.equal(changed.length, expectedCount, label);
+    writeFileSync(join(repo.root, report), JSON.stringify(copy));
+    for (const args of [["--check"], []]) {
+      repo.refuses([differ, ...args], refusal, label);
+      assert.equal(readFileSync(join(repo.root, indexPath), "utf8"), before, label);
     }
-    for (const path of [indexPath, ...(index.areas as { report: string }[]).map(area => area.report)]) {
-      mkdirSync(dirname(join(root, path)), { recursive: true });
-      writeFileSync(join(root, path), readFileSync(path));
-    }
-    const run = (args: string[]) => spawnSync(process.execPath, [resolve("scripts/oracle-diff-round4.mjs"), ...args], {
-      cwd: root, encoding: "utf8", env: { ...process.env, BARK_FRONTIER_PROFILE: "test" },
-    });
-    const control = run(["--check"]);
-    assert.equal(control.status, 0, control.stderr);
-
-    const setRefusal = /DBC synthetic terminal price boundary disagreeing id set differs from the reviewed set/;
-    const mutations: [string, number, (copy: ReportRow[]) => void, RegExp][] = [
-      ["swap one disagreeing id for an agreeing one in the cohort", cohort.count, copy => {
-        const out = copy.find(row => row.id === cohort.ids[0])!;
-        const into = copy.find(row => row.verdict === "agree" && inCohort(row.id))!;
-        out.verdict = "agree";
-        into.verdict = "disagree";
-      }, setRefusal],
-      ["rename one disagreeing id inside the cohort pattern", cohort.count, copy => {
-        copy.find(row => row.id === cohort.ids[0])!.id += "-renamed";
-      }, setRefusal],
-      ["drop one disagreement: the count check still refuses first", cohort.count - 1, copy => {
-        copy.find(row => row.id === cohort.ids[0])!.verdict = "agree";
-      }, /DBC synthetic terminal price boundary count changed/],
-    ];
-    for (const [label, expectedCount, mutate, refusal] of mutations) {
-      const copy = JSON.parse(readFileSync(report, "utf8")) as ReportRow[];
-      mutate(copy);
-      const changed = copy.filter(row => row.verdict === "disagree" && inCohort(row.id)).map(row => row.id).sort();
-      assert.notDeepEqual(changed, cohort.ids, label);
-      assert.equal(changed.length, expectedCount, label);
-      writeFileSync(join(root, report), JSON.stringify(copy));
-      for (const args of [["--check"], []]) {
-        const result = run(args);
-        assert.notEqual(result.status, 0, label);
-        assert.match(result.stderr, refusal, label);
-        assert.equal(readFileSync(join(root, indexPath), "utf8"), readFileSync(indexPath, "utf8"), label);
-      }
-    }
-  } finally {
-    rmSync(root, { recursive: true, force: true });
   }
 });
 
@@ -180,4 +275,270 @@ test("round-four open finding register matches recorded synthetic report evidenc
     assert.equal(item.kind, item.id === "R4-G7b-r4-001" ? "design-gap" : outputContract ? "output-contract" : "coverage-gap");
     assert.ok(item.reproduction.endsWith(".md"));
   }
+});
+
+test("round-four checks accept a changed cohort only through its exact, self-citing resolution entry", t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const findings = readFileSync(join(repo.root, findingsPath), "utf8");
+  // One cohort loses two rows and another loses all, like the two fixes behind the owner rule.
+  for (const [finding, keep] of [["R4-ORACLE-006", 27], ["R4-ORACLE-001", 0]] as const) {
+    const cohort = repo.row(finding);
+    const resolved = cohort.ids.slice(keep);
+    repo.reset("fix-" + finding);
+    repo.agree(cohort.area, resolved);
+    repo.entries([entry(finding, cohort.count, keep)]);
+    repo.passes([differ], "regenerate the index");
+    repo.commit("fix(review-synthetic-fix): resolve rows of one cohort");
+    for (const args of [["--check"], [finding]]) repo.passes([evidence, ...args], finding);
+    repo.passes([differ, "--check"], finding);
+
+    const index = readJson<Index>(repo.root, indexPath);
+    const live = repo.row(finding, index);
+    assert.equal(live.count, keep);
+    assert.deepEqual(live.ids, cohort.ids.slice(0, keep));
+    assert.equal(live.idsSha256, sha256(JSON.stringify(live.ids)));
+    assert.deepEqual(live.resolution, {
+      fromCount: cohort.count, toCount: keep, resolvedBy: "synthetic-fix", ruleRef: "owner 2026-12-17 B4 A", resolvedIds: resolved,
+    });
+    assert.equal(index.disagree, repo.frozen.disagree - resolved.length);
+    // Every other cohort keeps its bytes, and the frozen finding rows are untouched.
+    assert.deepEqual(index.triage.filter(row => row.finding !== finding), repo.frozen.triage.filter(row => row.finding !== finding));
+    assert.equal(readFileSync(join(repo.root, findingsPath), "utf8"), findings);
+
+    // The entry still counts once the pull request is merged under a subject that names no item.
+    repo.git("checkout", "--quiet", "main");
+    repo.git("checkout", "--quiet", "-B", "trunk-" + finding);
+    repo.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request from synthetic", "fix-" + finding);
+    repo.passes([differ, "--check"], finding + " after the merge");
+    repo.passes([evidence, "--check"], finding + " after the merge");
+    repo.git("checkout", "--quiet", "main");
+  }
+});
+
+test("round-four resolution entry is replaced by a later fix and removed by a revert", t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const finding = "R4-ORACLE-006";
+  const cohort = repo.row(finding);
+  const frozenIndex = readFileSync(join(repo.root, indexPath), "utf8");
+  repo.reset("fix");
+  for (const [keep, item] of [[28, "synthetic-fix"], [26, "synthetic-later"]] as const) {
+    repo.agree(cohort.area, cohort.ids.slice(keep, keep === 28 ? undefined : 28));
+    repo.entries([entry(finding, 29, keep, item)]);
+    repo.passes([differ], "regenerate the index");
+    repo.commit("fix(review-" + item + "): resolve more rows");
+    for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.passes(command, item);
+    // The resolved rows are counted from the frozen set, not from the previous fix.
+    assert.deepEqual(repo.row(finding, readJson<Index>(repo.root, indexPath)).resolution?.resolvedIds, cohort.ids.slice(keep));
+  }
+  repo.disagree(cohort.area, cohort.ids.slice(26));
+  repo.refuses([differ], /R4-ORACLE-006 has a resolution entry, but its count is still the frozen 29/, "a revert that keeps the entry");
+  repo.entries([]);
+  repo.passes([differ], "regenerate the index");
+  assert.equal(readFileSync(join(repo.root, indexPath), "utf8"), frozenIndex);
+  repo.passes([evidence, "--check"], "the frozen state again");
+});
+
+test("round-four checks refuse every other count, entry or frozen-row change", async t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const finding = "R4-ORACLE-006";
+  const cohort = repo.row(finding);
+  assert.equal(cohort.count, 29);
+  // One row of the cohort is resolved, so 28 rows still disagree.
+  repo.reset("fix");
+  repo.agree(cohort.area, cohort.ids.slice(28));
+  repo.entries([entry(finding, 29, 28)]);
+  repo.passes([differ], "regenerate the index");
+  repo.commit("fix(review-synthetic-fix): resolve one row");
+  repo.passes([differ, "--check"], "control");
+  repo.passes([evidence, "--check"], "control");
+
+  const changed = /Table D complete retry comparison contract count changed; review before recording a new disposition/;
+  await t.test("a changed count without exactly one matching entry", () => {
+    for (const [label, entries, reason] of [
+      ["no entry", [], changed],
+      ["toCount one too low", [entry(finding, 29, 27)], changed],
+      ["fromCount one too high", [entry(finding, 30, 28)], changed],
+      ["fromCount one too low", [entry(finding, 29 - 1, 27)], changed],
+      ["the right counts on another finding", [entry("R4-ORACLE-005", 29, 28)], /R4-ORACLE-005 has a resolution entry, but its count is still the frozen 14/],
+      ["the same entry twice", [entry(finding, 29, 28), entry(finding, 29, 28)], /R4-ORACLE-006 has 2 resolution entries/],
+      ["a second entry chained on the first", [entry(finding, 29, 28), entry(finding, 28, 27)], /R4-ORACLE-006 has 2 resolution entries/],
+      ["an extra entry for an unchanged cohort", [entry(finding, 29, 28), entry("R4-ORACLE-004", 3, 2)],
+        /R4-ORACLE-004 has a resolution entry, but its count is still the frozen 3/],
+      ["an extra entry for an unknown finding", [entry(finding, 29, 28), entry("R4-ORACLE-011", 2, 1)], /names no round-four finding cohort: "R4-ORACLE-011"/],
+    ] as [string, Entry[], RegExp][]) {
+      repo.entries(entries);
+      for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.refuses(command, reason, label);
+    }
+    // Writing is no way around the rule: without the entry the index is not regenerated either.
+    rmSync(join(repo.root, resolutionsPath));
+    const index = readFileSync(join(repo.root, indexPath), "utf8");
+    for (const command of [[differ, "--check"], [differ], [evidence, "--check"]]) repo.refuses(command, changed, "no resolutions file");
+    assert.equal(readFileSync(join(repo.root, indexPath), "utf8"), index);
+  });
+
+  await t.test("a frozen row edited to fit, alone or with an entry", () => {
+    repo.reset("frozen-row");
+    const findings = readFileSync(join(repo.root, findingsPath), "utf8");
+    const edit = (count: number): void => {
+      const edited = findings.replace('"disagreementRows": 29', '"disagreementRows": ' + count);
+      assert.notEqual(edited, findings);
+      writeFileSync(join(repo.root, findingsPath), edited);
+    };
+    for (const count of [28, 30]) {
+      edit(count);
+      repo.refuses([evidence, "--check"], /R4-ORACLE-006 frozen row count/, "the row alone");
+    }
+    repo.entries([entry(finding, 30, 29)]);
+    repo.refuses([evidence, "--check"], /R4-ORACLE-006 has a resolution entry, but its count is still the frozen 29/, "with an entry from the edited row");
+    repo.git("checkout", "--quiet", "--force", "fix");
+    for (const count of [28, 30]) {
+      edit(count);
+      repo.refuses([evidence, "--check"], /R4-ORACLE-006 frozen row count/, "the row of a resolved cohort");
+    }
+  });
+
+  await t.test("disagreeing ids other than the reviewed ones the entry accounts for", () => {
+    const rows = readJson<ReportRow[]>(".", "docs/oracles/f3-diffs.synthetic.json");
+    const agreeing = rows.find(row => row.id.startsWith("f3.d.") && row.verdict === "agree" && !cohort.ids.includes(row.id))!.id;
+    repo.reset("outside");
+    repo.agree(cohort.area, cohort.ids.slice(27));
+    repo.disagree(cohort.area, [agreeing]);
+    repo.entries([entry(finding, 29, 28)]);
+    repo.refuses([differ], /has a disagreeing id outside the reviewed set/, "two rows resolved and a new one disagrees");
+    // The index is where the reviewed ids are read from, so listing the new id there must not help.
+    const index = readJson<Index>(repo.root, indexPath);
+    repo.row(finding, index).ids.push(agreeing);
+    writeFileSync(join(repo.root, indexPath), JSON.stringify(index, null, 2) + "\n");
+    repo.refuses([differ], /reviewed id set is not in docs\/oracles\/round4-diff-index\.synthetic\.json/, "an index that lists the new id");
+
+    // After the fix: another row is resolved and the first one disagrees again, at the same count.
+    repo.git("checkout", "--quiet", "--force", "fix");
+    repo.agree(cohort.area, cohort.ids.slice(0, 1));
+    repo.disagree(cohort.area, cohort.ids.slice(28));
+    repo.passes([differ], "regenerate the index");
+    repo.commit("fix(review-synthetic-later): swap one row at the same count");
+    const swapped = /R4-ORACLE-006 resolution entry was added by commit [0-9a-f]{40} without the present disagreeing ids/;
+    for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.refuses(command, swapped, "a later same-count swap");
+    repo.git("checkout", "--quiet", "main");
+  });
+
+  await t.test("a change to a cohort that has no finding", () => {
+    repo.reset("ambiguity");
+    const ambiguous = repo.frozen.triage.find(row => row.cohort === "Unavailable versus unknown scalar status")!;
+    repo.agree(ambiguous.area, ambiguous.ids.slice(2));
+    repo.refuses([differ], /Unavailable versus unknown scalar status count changed/, "no entry can name it");
+  });
+});
+
+test("round-four checks refuse a resolution entry that its own pull request did not add", t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const finding = "R4-ORACLE-006";
+  const cohort = repo.row(finding);
+  const both = (reason: RegExp, label: string): void => {
+    for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.refuses(command, reason, label);
+  };
+
+  repo.reset("fix");
+  repo.agree(cohort.area, cohort.ids.slice(28));
+  repo.entries([entry(finding, 29, 28)]);
+  repo.passes([differ], "regenerate the index");
+  both(/R4-ORACLE-006 resolution entry is not committed/, "no commit adds the entry yet");
+  const fix = repo.commit("fix(review-synthetic-fix): resolve one row");
+
+  // Both checks share the citation rule, so the subject forms use the faster one.
+  for (const subject of ["fix(review-synthetic-fix): x", "ci(synthetic-fix): x", "review(synthetic-fix): x"]) {
+    repo.recommit(fix, subject);
+    repo.passes([evidence, "--check"], subject);
+  }
+  repo.commit("ci(synthetic-later): unrelated");
+  repo.passes([evidence, "--check"], "a later commit does not take the entry over");
+  for (const [subject, item] of [
+    ["fix(review-synthetic-fix-2): an id that only starts with the cited one", "synthetic-fix-2"],
+    ["ci(synthetic): an id that the cited one starts with", "synthetic"],
+    ["ci: synthetic-fix resolves one row", "no queue item"],
+    ["resolve one row, ci(synthetic-fix): quoted later in the subject", "no queue item"],
+    ["fix(review-synthetic-other): resolve one row", "synthetic-other"],
+  ] as const) {
+    const commit = repo.recommit(fix, subject);
+    const reason = new RegExp("cites synthetic-fix, but commit " + commit + " that added it names " + item + "\\n");
+    repo.refuses([evidence, "--check"], reason, subject);
+    if (item === "synthetic-other") repo.refuses([differ, "--check"], reason, subject);
+  }
+
+  // Added first without the index that records its rows, then followed by the index.
+  repo.reset("entry-first");
+  repo.entries([entry(finding, 29, 28)]);
+  repo.commit("ci(synthetic-fix): the entry alone");
+  repo.agree(cohort.area, cohort.ids.slice(28));
+  repo.passes([differ], "regenerate the index");
+  repo.commit("ci(synthetic-fix): the change it records");
+  both(/without the present disagreeing ids/, "the entry came before its change");
+  // The way out that the message names: remove the entry and add it back beside the index.
+  repo.entries([]);
+  repo.commit("ci(synthetic-fix): remove the early entry");
+  repo.entries([entry(finding, 29, 28)]);
+  repo.commit("ci(synthetic-fix): record the change");
+  repo.passes([differ, "--check"], "the entry added with its change");
+  repo.passes([evidence, "--check"], "the entry added with its change");
+});
+
+test("round-four resolution entries have one exact shape and the frozen counts stay as reviewed", async t => {
+  const rules = await import(pathToFileURL(differ).href) as {
+    matchResolutions(entries: Entry[], triage: Pick<Cohort, "cohort" | "finding" | "count">[]): Entry[];
+  };
+  const frozen: Record<string, number> = {
+    "R4-ORACLE-001": 40, "R4-ORACLE-002": 100, "R4-ORACLE-003": 21, "R4-ORACLE-004": 3, "R4-ORACLE-005": 14,
+    "R4-ORACLE-006": 29, "R4-ORACLE-007": 7, "R4-ORACLE-008": 41, "R4-ORACLE-009": 2, "R4-ORACLE-010": 2,
+  };
+  const rows = readJson<{ id: string; disagreementRows: number }[]>(".", findingsPath).filter(row => row.id.startsWith("R4-ORACLE-"));
+  assert.deepEqual(Object.fromEntries(rows.map(row => [row.id, row.disagreementRows])), frozen);
+  // Every finding cohort, not only the ones above: only the exact entry accounts for a change.
+  const names = readJson<Index>(".", indexPath).triage;
+  for (const [finding, from] of Object.entries(frozen)) {
+    const { cohort } = names.find(row => row.finding === finding)!;
+    assert.deepEqual(rules.matchResolutions([], [{ cohort, finding, count: from }]), [], finding);
+    for (const live of [0, from - 1]) {
+      const exact = entry(finding, from, live);
+      assert.deepEqual(rules.matchResolutions([exact], [{ cohort, finding, count: live }]), [exact], finding);
+      assert.throws(() => rules.matchResolutions([], [{ cohort, finding, count: live }]), /count changed.*no resolution entry/, finding);
+      assert.throws(() => rules.matchResolutions([exact], [{ cohort, finding, count: live + 1 }]), /count changed|still the frozen/, finding);
+    }
+    assert.throws(() => rules.matchResolutions([entry(finding, from, from - 1)], [{ cohort, finding, count: from }]), /still the frozen/, finding);
+  }
+
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const good = entry("R4-ORACLE-006", 29, 28);
+  const { ruleRef, ...missing } = good;
+  const text = (value: unknown): string => JSON.stringify(value, null, 2) + "\n";
+  const shape = /entry 1: needs exactly the fields finding, fromCount, toCount, resolvedBy, ruleRef, in that order/;
+  const canonical = /must be a JSON array, rendered with two-space indentation and one final newline/;
+  for (const [label, content, reason] of [
+    ["missing field", text([missing]), shape],
+    ["extra field", text([{ ...good, note: "x" }]), shape],
+    ["other field order", text([{ ruleRef, ...missing }]), shape],
+    ["null entry", text([null]), shape],
+    ["array entry", text([Object.values(good)]), shape],
+    ["count as text", text([{ ...good, toCount: "28" }]), /counts must be whole numbers/],
+    ["fraction", text([{ ...good, toCount: 27.5 }]), /counts must be whole numbers/],
+    ["negative count", text([{ ...good, toCount: -1 }]), /counts must be whole numbers/],
+    ["no change", text([{ ...good, toCount: 29 }]), /toCount must be below fromCount/],
+    ["more disagreements", text([{ ...good, toCount: 30 }]), /toCount must be below fromCount/],
+    ["empty item", text([{ ...good, resolvedBy: "" }]), /resolvedBy must be a queue item id/],
+    ["item with a space", text([{ ...good, resolvedBy: "synthetic fix" }]), /resolvedBy must be a queue item id/],
+    ["another rule", text([{ ...good, ruleRef: "owner 2026-12-17 B4 B" }]), /ruleRef must be "owner 2026-12-17 B4 A"/],
+    ["not an array", text({}), canonical],
+    ["not JSON", "[", canonical],
+    ["empty file", "", canonical],
+    ["no final newline", "[]", canonical],
+    ["repeated key", text([good]).replace('"toCount": 28', '"toCount": 28,\n    "toCount": 28'), canonical],
+  ] as const) {
+    writeFileSync(join(repo.root, resolutionsPath), content);
+    repo.refuses([evidence, "--check"], reason, label);
+  }
+  repo.refuses([differ, "--check"], canonical, "the last case, through the other check");
 });

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Offline index of the independent, already-generated synthetic reports.
-// No runtime activation; retain per-area files so the original report checks stay valid.
+// Offline index of the generated synthetic reports. No runtime activation; per-area files keep their own checks.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { readGitFile, registerGit, resolveSelfRow } from "./register-self-row.mjs";
 const areas = [
   ["rational", "scripts/oracle-diff.mjs", "docs/audit/R4-ORACLE-DIFFS.json"],
   ...[1, 2, 3, 4, 5].map(n => [
@@ -82,15 +82,21 @@ function main() {
     }
     return { area, report, total: records.length, agree: records.length - disagree, disagree };
   });
-  for (let i = 0; i < rules.length; i++) {
-    if (ids[i].length !== rules[i].count) throw new Error(rules[i].cohort + " count changed; review before recording a new disposition");
-  }
+  const triage = rules.map(({ pattern, ...rule }, i) => {
+    const live = ids[i].sort();
+    return { ...rule, count: live.length, idsSha256: idSetDigest(live), ids: live };
+  });
+  const accepted = matchResolutions(readResolutions(), triage);
   // A count alone lets a same-size swap of disagreeing ids through (rev11-005), so each
-  // cohort's sorted id set must also hash to its reviewed pin, in both modes.
-  const digests = ids.map(cohortIds => idSetDigest(cohortIds.sort()));
-  for (let i = 0; i < rules.length; i++) {
-    if (digests[i] !== reviewedIdSets[rules[i].cohort]) {
-      throw new Error(rules[i].cohort + " disagreeing id set differs from the reviewed set (sha256 " + digests[i] +
+  // cohort's sorted id set must also hash to its reviewed pin, in both modes. A cohort
+  // with an accepted resolution must be that reviewed set with rows removed, never added.
+  for (const row of triage) {
+    const entry = accepted.find(({ finding }) => finding === row.finding);
+    if (entry) {
+      const { finding, ...recorded } = entry;
+      row.resolution = { ...recorded, resolvedIds: resolvedIds(row) };
+    } else if (row.idsSha256 !== reviewedIdSets[row.cohort]) {
+      throw new Error(row.cohort + " disagreeing id set differs from the reviewed set (sha256 " + row.idsSha256 +
         "); review before recording a new disposition");
     }
   }
@@ -101,16 +107,139 @@ function main() {
     synthetic: true, qualification: false,
     total: sum("total"), agree: sum("agree"), disagree: sum("disagree"),
     areas: summaries,
-    triage: rules.map(({ pattern, ...rule }, i) => ({ ...rule, idsSha256: digests[i], ids: ids[i] })),
+    triage,
   };
-  const path = "docs/oracles/round4-diff-index.synthetic.json";
+  const path = INDEX_PATH;
   const rendered = JSON.stringify(index, null, 2) + "\n";
   if (args[0] === "--check") {
     if (readFileSync(path, "utf8") !== rendered) throw new Error("round-four index stale; regenerate after review");
+    checkCitations(accepted, triage);
   } else {
     writeFileSync(path, rendered);
   }
   console.log("round-four synthetic report rows: " + index.total + ", " + index.agree + " agree, " + index.disagree + " disagree");
+}
+
+const INDEX_PATH = "docs/oracles/round4-diff-index.synthetic.json";
+// Owner decision of 17 Dec 2026, B4 A. A finding cohort's count in `rules`, its pin in
+// `reviewedIdSets` and its R4-FINDINGS.json row all stay frozen. A pull request that fixes rows
+// of such a cohort adds one entry to this file instead, and the entry cites that pull request's
+// queue item. docs/gates.md has the rule for authors.
+const RESOLUTIONS_PATH = "docs/audit/R4-ORACLE-RESOLUTIONS.json";
+const RULE_REF = "owner 2026-12-17 B4 A";
+const ENTRY_FIELDS = ["finding", "fromCount", "toCount", "resolvedBy", "ruleRef"];
+const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// The queue item a commit subject names, in the three forms scripts/check-commit-scope.mjs accepts for queue work.
+const SUBJECT_ITEM = [/^fix\(review-([a-z0-9-]+)\): /, /^review\(([^()]+)\): /, /^ci\(([^()]+)\): /];
+
+/** The entries on disk, each of the exact shape. No file means no entries, so no changed count is accepted. */
+export function readResolutions() {
+  let text;
+  try {
+    text = readFileSync(RESOLUTIONS_PATH, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+  const entries = entriesOf(text);
+  // One canonical rendering, so a repeated JSON key or an odd number form cannot show a reviewer another value.
+  if (entries === null || text !== JSON.stringify(entries, null, 2) + "\n") {
+    throw new Error(RESOLUTIONS_PATH + " must be a JSON array, rendered with two-space indentation and one final newline");
+  }
+  entries.forEach((entry, i) => {
+    const problem = entryProblem(entry);
+    if (problem) throw new Error(RESOLUTIONS_PATH + " entry " + (i + 1) + ": " + problem);
+  });
+  return entries;
+}
+
+function entriesOf(text) {
+  try {
+    const value = JSON.parse(text);
+    return Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function entryProblem(entry) {
+  if (entry === null || typeof entry !== "object" || Object.keys(entry).join() !== ENTRY_FIELDS.join()) {
+    return "needs exactly the fields " + ENTRY_FIELDS.join(", ") + ", in that order";
+  }
+  if (![entry.fromCount, entry.toCount].every(count => Number.isSafeInteger(count) && count >= 0)) return "counts must be whole numbers";
+  if (entry.toCount >= entry.fromCount) return "a resolution removes disagreements, so toCount must be below fromCount";
+  if (typeof entry.resolvedBy !== "string" || !ITEM_ID.test(entry.resolvedBy)) return "resolvedBy must be a queue item id";
+  if (entry.ruleRef !== RULE_REF) return "ruleRef must be " + JSON.stringify(RULE_REF);
+  return null;
+}
+
+/**
+ * The entries that account for the changed cohorts of `triage` (index rows with their live count).
+ * Throws unless every changed count has exactly one entry from the frozen count to the live count,
+ * and every entry belongs to such a change.
+ */
+export function matchResolutions(entries, triage) {
+  const unknown = entries.find(entry => !triage.some(row => row.finding === entry.finding));
+  if (unknown) throw new Error(RESOLUTIONS_PATH + " names no round-four finding cohort: " + JSON.stringify(unknown.finding));
+  return triage.flatMap(row => {
+    const frozen = rules.find(rule => rule.cohort === row.cohort)?.count;
+    const own = row.finding === undefined ? [] : entries.filter(entry => entry.finding === row.finding);
+    if (own.length > 1) throw new Error(row.finding + " has " + own.length + " resolution entries; exactly one may record its change");
+    if (row.count === frozen) {
+      if (own.length) throw new Error(row.finding + " has a resolution entry, but its count is still the frozen " + frozen);
+      return [];
+    }
+    if (own.length !== 1 || own[0].fromCount !== frozen || own[0].toCount !== row.count) {
+      throw new Error(row.cohort + " count changed; review before recording a new disposition (frozen " + frozen + ", live " + row.count +
+        (own.length ? ", resolution entry " + own[0].fromCount + " to " + own[0].toCount : ", no resolution entry") + ")");
+    }
+    return own;
+  });
+}
+
+// The reviewed ids of a changed cohort that agree now. The index lists the live and the resolved ids of
+// a cohort, and together they must hash to the frozen pin, so an edited index cannot widen the set.
+function resolvedIds(row) {
+  const recorded = JSON.parse(readFileSync(INDEX_PATH, "utf8")).triage?.find(({ cohort }) => cohort === row.cohort);
+  const reviewed = [...recorded?.ids ?? [], ...recorded?.resolution?.resolvedIds ?? []].sort();
+  if (idSetDigest(reviewed) !== reviewedIdSets[row.cohort]) {
+    throw new Error(row.cohort + " reviewed id set is not in " + INDEX_PATH + "; restore that file from the base branch, then regenerate");
+  }
+  const added = row.ids.find(id => !reviewed.includes(id));
+  if (added !== undefined) {
+    throw new Error(row.cohort + " has a disagreeing id outside the reviewed set (" + added + "); a resolution entry covers removed rows only");
+  }
+  return reviewed.filter(id => !row.ids.includes(id));
+}
+
+/**
+ * The self-citation: the subject of the commit that added an entry must name its queue item. That
+ * commit must also hold the index with the cohort's present id set, so a later same-count swap needs its own entry.
+ */
+export function checkCitations(accepted, triage) {
+  const root = process.cwd();
+  for (const entry of accepted) {
+    const refuse = reason => { throw new Error(entry.finding + " resolution entry " + reason); };
+    const same = text => (entriesOf(text) ?? []).some(other => JSON.stringify(other) === JSON.stringify(entry));
+    let commit;
+    try {
+      ({ commit } = resolveSelfRow(root, RESOLUTIONS_PATH, same));
+    } catch (error) {
+      refuse("has no readable introducing commit: " + error.message);
+    }
+    if (commit === null) refuse("is not committed yet, so no commit shows which queue item added it");
+    const subject = registerGit(root, ["show", "-s", "--format=%s", commit]).toString("utf8").trim();
+    const item = SUBJECT_ITEM.map(pattern => pattern.exec(subject)?.[1]).find(Boolean);
+    if (item !== entry.resolvedBy) {
+      refuse("cites " + entry.resolvedBy + ", but commit " + commit + " that added it names " + (item ?? "no queue item"));
+    }
+    const index = readGitFile(root, commit, INDEX_PATH);
+    const recorded = index && JSON.parse(index.toString("utf8")).triage?.find(({ finding }) => finding === entry.finding);
+    if (recorded?.idsSha256 !== triage.find(({ finding }) => finding === entry.finding).idsSha256) {
+      refuse("was added by commit " + commit + " without the present disagreeing ids in " + INDEX_PATH +
+        "; remove it, then add an entry in the commit that holds the regenerated index");
+    }
+  }
 }
 
 // sha256 of JSON.stringify(ids) for the cohort's disagreeing ids sorted in code-unit order;
@@ -137,7 +266,10 @@ const reviewedIdSets = {
   "Quarantine scope and clearance": "4c4cd549bb547d0c1adfdf2e262d37176683938c005f042a0d6674b30a7b55df",
 };
 
-try { main(); } catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+// Compared as real paths: through a symlinked checkout, a plain comparison would skip main() and exit zero.
+if (process.argv[1] && import.meta.filename === realpathSync(process.argv[1])) {
+  try { main(); } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

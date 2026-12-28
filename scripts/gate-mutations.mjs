@@ -205,7 +205,7 @@ export function renderGateGuide(root = process.cwd()) {
     "", ...cadenceGuide(), "", "## Gates and planted violations", "",
     "| Gate | What the gate checks | Synthetic planted violation | Required mutation evidence |",
     "| --- | --- | --- | --- |",
-    ...rows, "", ...openGaps(),
+    ...rows, "", ...resolutionRule(), "", ...openGaps(),
     "",
   ].join("\n");
 }
@@ -290,6 +290,58 @@ function cadenceGuide() {
     "- **Unknown.** No run was made at that commit. A run at another commit does not carry over.",
     "",
     "A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing.",
+  ];
+}
+
+function resolutionRule() {
+  const gate = "unit tests";
+  gateNumber(gate);
+  return [
+    "## Recording a resolved round-four oracle cohort",
+    "",
+    "Dated owner rule (17 Dec 2026, B4 A): a pull request that fixes round-four oracle disagreements may add a",
+    "resolution entry that cites the pull request itself. The checks accept a changed cohort count only when",
+    "such an entry matches the change exactly. The frozen round-four rows never change: neither the finding rows",
+    "in `docs/audit/R4-FINDINGS.json` nor the counts and id-set pins in `scripts/oracle-diff-round4.mjs`.",
+    "",
+    "Entries live in `docs/audit/R4-ORACLE-RESOLUTIONS.json`, a JSON array rendered with two-space indentation:",
+    "",
+    "```json",
+    "[",
+    "  {",
+    '    "finding": "R4-ORACLE-001",',
+    '    "fromCount": 40,',
+    '    "toCount": 0,',
+    '    "resolvedBy": "<queue item id>",',
+    '    "ruleRef": "owner 2026-12-17 B4 A"',
+    "  }",
+    "]",
+    "```",
+    "",
+    "To record a fix:",
+    "",
+    "1. Regenerate the area reports with their scripts and add the entry. `fromCount` is the frozen count",
+    "   and `toCount` is the count now. A resolution only removes disagreements, so `toCount` is the lower one.",
+    "2. Run `node scripts/oracle-diff-round4.mjs`. The index then lists the live rows and the entry, with the",
+    "   reviewed rows that agree now as its `resolvedIds`.",
+    "3. Commit the entry and the index together. The subject names the cited queue item in a form that the",
+    "   `commit scope` gate accepts: `fix(review-<id>): `, `review(<id>): ` or `ci(<id>): `.",
+    "4. Run both checks on that commit. An entry that is not committed yet fails them.",
+    "",
+    "`scripts/oracle-diff-round4.mjs --check` and `docs/audit/r4-repros/check-reported-evidence.synthetic.mjs`",
+    "apply the rule, and the `" + gate + "` gate runs both. They still refuse:",
+    "",
+    "- a changed count with no entry, or with an entry for other counts;",
+    "- a second entry for the same finding;",
+    "- an entry for an unknown finding, or for a cohort whose count is still the frozen one;",
+    "- a disagreeing row outside the reviewed set, even if the count is right;",
+    "- an entry whose commit names another queue item or none;",
+    "- a row that disagrees again while another one is resolved, at the same count;",
+    "- any change to a cohort triaged as a documentation ambiguity, because it has no finding to cite.",
+    "",
+    "When a later pull request changes the same cohort again, it replaces the entry. The new one starts at the",
+    "frozen count again and cites the later item. An entry that was committed too early, or under a wrong",
+    "subject, is removed in one commit and added again in the next.",
   ];
 }
 
