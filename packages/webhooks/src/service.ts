@@ -38,6 +38,7 @@ export interface WebhookServiceOptions {
   readonly maxAttempts?: number;
   readonly baseDelaySeconds?: number;
   readonly maxDelaySeconds?: number;
+  /** Shared by all owners, default 100. Each owner is also limited to MAX_SUBSCRIPTIONS_PER_OWNER. */
   readonly maxSubscriptions?: number;
   readonly maxDeliveries?: number;
   readonly maxBatch?: number;
@@ -133,6 +134,10 @@ export class WebhookService {
     need(!this.#checkingPermission);
     const normalized = this.#input(input);
     need(this.#subscriptions.size < this.#maxSubscriptions);
+    // The shared limit alone would let one owner take every place.
+    let owned = 0;
+    for (const row of this.#subscriptions.values()) if (row.ownerId === ownerId) owned++;
+    need(owned < Math.min(this.#maxSubscriptions, MAX_SUBSCRIPTIONS_PER_OWNER));
     const id = randomUUID();
     need(!this.#subscriptions.has(id));
     const secret = this.#secret(id);
@@ -423,3 +428,6 @@ function finishedAt(delivery: DeliveryRow): number {
 const FINISHED_PER_SUBSCRIPTION = 100;
 const FINISHED_RETENTION_SECONDS = 86_400;
 const OWNER_ATTEMPTS_PER_TICK = 10;
+/** Most subscriptions one owner can hold at the same time, so that one owner cannot use up the shared
+ * `maxSubscriptions`. A smaller `maxSubscriptions` wins. Also a local model limit, not an approved policy. */
+const MAX_SUBSCRIPTIONS_PER_OWNER = 20;
