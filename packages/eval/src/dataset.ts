@@ -26,10 +26,14 @@ export interface DatasetRow {
   lastTradeAt: number | null;
 }
 
+/** Every list is in mint order: by UTF-16 code unit, never by locale. */
 export interface DatasetJoin {
   rows: DatasetRow[];
   /** Labels whose mint has no stored trades: a verdict without trade observations. */
   labelsWithoutTrades: string[];
+  /** Labels whose mint the store supplied, but only in refused rows (stored twice, malformed or
+   * conflicting). Those rows are counted in malformedStoreLines; repair the store, not the label. */
+  labelsWithRejectedTrades: string[];
   /** Mints with stored trades but no label: the labelling backlog, in mint order. */
   unlabelledMints: string[];
   /** Labels marked unclear, excluded because a benchmark cannot score a shrug. */
@@ -48,6 +52,8 @@ export interface StoredMints {
   mints: StoredMint[];
   malformed: number;
   conflictingTrades: number;
+  /** Mints named by refused trade lines only, in mint order. Absent when there are none. */
+  rejectedMints?: string[];
 }
 
 const SOURCES = new Set<EventSource>(["pumpfun", "pumpswap", "bags", "raydium", "meteora", "bark"]);
@@ -85,10 +91,16 @@ function validTrade(record: Partial<EventEnvelope>): boolean {
   return true;
 }
 
+/** The one order of mints here. localeCompare would let the machine's locale and ICU version decide. */
+function byCodeUnit(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /** Group a store's JSONL into per-mint trade counts. Replay retains the first accepted
  * occurrence; contradictions are counted as malformed (so protected export also fails closed). */
 export function readStoredMints(text: string): StoredMints {
   const byMint = new Map<string, StoredMint>();
+  const refusedMints = new Set<string>();
   const seenTradeIds = new Map<string, Record<string, unknown>>();
   let malformed = 0;
   let conflictingTrades = 0;
@@ -108,8 +120,14 @@ export function readStoredMints(text: string): StoredMints {
           malformed += 1;
           continue;
       }
-      if (!validTrade(record) || !isUnitMint(record.mint)) {
+      const mint = record.mint;
+      if (!isUnitMint(mint)) {
         malformed += 1;
+        continue;
+      }
+      if (!validTrade(record)) {
+        malformed += 1;
+        refusedMints.add(mint);
         continue;
       }
       // Only an absent or explicitly unknown blockTime permits a fallback; malformed time
@@ -117,10 +135,10 @@ export function readStoredMints(text: string): StoredMints {
       const timestamp = record.blockTime ?? record.payload?.timestamp ?? null;
       if (timestamp !== null && !isObservationTime(timestamp)) {
         malformed += 1;
+        refusedMints.add(mint);
         continue;
       }
       const at = timestamp;
-      const mint = record.mint;
       // Full occurrence metadata can supply a canonical ID even for a lightweight writer.
       const rawId = record.id ?? (record.signature !== undefined && record.source !== undefined && record.index !== undefined
         ? eventId(record.signature, record.index, record.source, "trade") : undefined);
@@ -135,6 +153,7 @@ export function readStoredMints(text: string): StoredMints {
           if (conflicting) {
             malformed += 1;
             conflictingTrades += 1;
+            refusedMints.add(mint);
           } else {
             // Track compatible metadata for future conflict detection, without changing first
             // accepted dataset counts or the timestamp selected by that first occurrence.
@@ -157,7 +176,8 @@ export function readStoredMints(text: string): StoredMints {
       malformed += 1;
     }
   }
-  return { mints: [...byMint.values()], malformed, conflictingTrades };
+  const rejectedMints = [...refusedMints].filter(mint => !byMint.has(mint)).sort(byCodeUnit);
+  return { mints: [...byMint.values()], malformed, conflictingTrades, ...(rejectedMints.length > 0 ? { rejectedMints } : {}) };
 }
 
 /** Keep only unambiguous units; duplicate rows are diagnosed rather than counted twice. */
@@ -178,8 +198,11 @@ export function joinDataset(stored: StoredMints, labels: LabelRecord[] | LabelFi
     && (entry.lastTradeAt === null || isObservationTime(entry.lastTradeAt)));
   const storedUnits = uniqueUnits(validStored);
   const byMint = new Map(storedUnits.rows.map(entry => [entry.mint, entry]));
+  // Read only for mints without a usable row, so naming a kept mint here is harmless.
+  const suppliedMints = new Set([...stored.mints.map(entry => entry?.mint), ...(stored.rejectedMints ?? [])]);
   const rows: DatasetRow[] = [];
   const labelsWithoutTrades: string[] = [];
+  const labelsWithRejectedTrades: string[] = [];
   const labelledMints = new Set(validLabels.map(label => label.mint));
   let unclear = 0;
 
@@ -190,16 +213,17 @@ export function joinDataset(stored: StoredMints, labels: LabelRecord[] | LabelFi
     }
     const observed = byMint.get(label.mint);
     if (observed === undefined) {
-      labelsWithoutTrades.push(label.mint);
+      (suppliedMints.has(label.mint) ? labelsWithRejectedTrades : labelsWithoutTrades).push(label.mint);
       continue;
     }
     rows.push({ mint: label.mint, label: label.verdict, trades: observed.trades, lastTradeAt: observed.lastTradeAt });
   }
 
-  const unlabelledMints = storedUnits.rows.map(entry => entry.mint).filter(mint => !labelledMints.has(mint)).sort();
-  rows.sort((a, b) => a.mint.localeCompare(b.mint));
+  const unlabelledMints = storedUnits.rows.map(entry => entry.mint).filter(mint => !labelledMints.has(mint));
+  rows.sort((a, b) => byCodeUnit(a.mint, b.mint));
+  for (const mints of [labelsWithoutTrades, labelsWithRejectedTrades, unlabelledMints]) mints.sort(byCodeUnit);
   return {
-    rows, labelsWithoutTrades, unlabelledMints, unclear,
+    rows, labelsWithoutTrades, labelsWithRejectedTrades, unlabelledMints, unclear,
     malformedStoreLines: stored.malformed + stored.mints.length - storedUnits.rows.length,
     conflictingTrades: stored.conflictingTrades,
     rejectedLabelRows: records.length - units.rows.length + (Array.isArray(labels) ? 0 : labels.problems.length),
@@ -215,6 +239,7 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
     "  rows            " + join.rows.length + " (rug " + join.rows.filter((row) => row.label === "rug").length +
       ", survivor " + join.rows.filter((row) => row.label === "survivor").length + ")",
     "  labels w/o data " + join.labelsWithoutTrades.length,
+    ...(join.labelsWithRejectedTrades.length > 0 ? ["  labels w/ rejected data " + join.labelsWithRejectedTrades.length] : []),
     "  unlabelled      " + join.unlabelledMints.length,
     "  unclear         " + join.unclear,
     "  malformed store " + join.malformedStoreLines + " line(s)",
@@ -222,14 +247,18 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
   lines.push("  conflicting trades " + join.conflictingTrades,
     "  rejected labels " + join.rejectedLabelRows
       + (join.labelImportDiagnostics === "not-provided" ? " (supplied rows only; upstream import count unavailable)" : ""));
-  if (join.malformedStoreLines > 0 || join.rejectedLabelRows > 0 || join.labelsWithoutTrades.length > 0) {
+  if (join.malformedStoreLines > 0 || join.rejectedLabelRows > 0 || join.labelsWithoutTrades.length > 0
+    || join.labelsWithRejectedTrades.length > 0) {
     lines.push("  partial data: rejected or unmatched evidence");
   }
-  if (join.labelsWithoutTrades.length > 0) {
-    lines.push("", "  a label naming a mint the store never saw is not a data point; neither is a label without stored trades:");
-    for (const mint of join.labelsWithoutTrades.slice(0, 5)) lines.push("    " + mint);
-    if (join.labelsWithoutTrades.length > 5) lines.push("    ... and " + (join.labelsWithoutTrades.length - 5) + " more");
-  }
+  const listLabels = (reason: string, mints: readonly string[]): void => {
+    if (mints.length === 0) return;
+    lines.push("", "  " + reason + ":");
+    for (const mint of mints.slice(0, 5)) lines.push("    " + mint);
+    if (mints.length > 5) lines.push("    ... and " + (mints.length - 5) + " more");
+  };
+  listLabels("a label naming a mint the store never saw is not a data point; neither is a label without stored trades", join.labelsWithoutTrades);
+  listLabels("labelled mints that the store holds only in rejected rows (duplicate, malformed or conflicting)", join.labelsWithRejectedTrades);
   return lines.join(NL);
 }
 
@@ -296,6 +325,7 @@ export function auditJoinedDataset(join: DatasetJoin, minimum = 40): DatasetAudi
   // TODO(frontier: F16) The protected CLI export must pass the parsed LabelFile, not discard diagnostics.
   if (join.labelImportDiagnostics === "not-provided") sourceBlockers.push("label import diagnostics unavailable");
   if (join.labelsWithoutTrades.length > 0) sourceBlockers.push(join.labelsWithoutTrades.length + " labels without observations");
+  if (join.labelsWithRejectedTrades.length > 0) sourceBlockers.push(join.labelsWithRejectedTrades.length + " labels with only rejected observations");
   return { ...audit, blockers: [...sourceBlockers, ...audit.blockers] };
 }
 
