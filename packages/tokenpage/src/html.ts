@@ -44,8 +44,14 @@ export function escapeHtml(value: string): string {
 export interface VenueRow {
   venue: string;
   pairs: number;
+  /** Summed over the pairs that publish a figure: only a floor when `liquidityUnknownPairs` is above 0. */
   liquidityUsd: number;
   volume24hUsd: number;
+  /**
+   * How many of `pairs` have no known USD liquidity; summariseDexVenues (@bark/venues) sets it.
+   * Absent or 0 means every pair was measured, and only then is a `liquidityUsd` of 0 a real zero.
+   */
+  liquidityUnknownPairs?: number;
 }
 
 export interface PageHtmlView {
@@ -61,6 +67,7 @@ export interface PageHtmlView {
   risks: RiskFactor[];
   /** Supplied caller verdict and cautions, never inferred by the renderer. */
   authenticity?: { verified: boolean; warnings: string[] };
+  /** What the page could not show. With no `svg`, a "chart (<reason>)" entry is the chart section's text. */
   missing: string[];
   /** Static output of @bark/chart (or an empty SVG placeholder); not arbitrary markup. */
   svg: string | null;
@@ -92,12 +99,19 @@ function assertVenueNumbers(view: PageHtmlView): void {
     const field = "venues[" + at + "]";
     const venue: unknown = venues[at];
     if (venue === null || typeof venue !== "object") throw new TypeError(field + " must be an object, got " + kindOf(venue));
-    const { pairs, liquidityUsd, volume24hUsd } = venue as Record<string, unknown>;
+    const { pairs, liquidityUsd, volume24hUsd, liquidityUnknownPairs } = venue as Record<string, unknown>;
     const count = requireNumber(pairs, field + ".pairs");
     if (!Number.isSafeInteger(count) || count < 0) throw new RangeError(field + ".pairs must be a nonnegative safe integer");
     for (const [name, value] of [["liquidityUsd", liquidityUsd], ["volume24hUsd", volume24hUsd]] as const) {
       const usd = requireNumber(value, field + "." + name);
       if (!Number.isFinite(usd) || usd < 0) throw new RangeError(field + "." + name + " must be a finite nonnegative number");
+    }
+    // Only undefined counts as absent: a captured null is malformed, not a claim that every pair is known.
+    if (liquidityUnknownPairs !== undefined) {
+      const unknown = requireNumber(liquidityUnknownPairs, field + ".liquidityUnknownPairs");
+      if (!Number.isSafeInteger(unknown) || unknown < 0 || unknown > count) {
+        throw new RangeError(field + ".liquidityUnknownPairs must be a safe integer from 0 to pairs");
+      }
     }
   }
   const spread = view.spread;
@@ -115,6 +129,35 @@ function assertVenueNumbers(view: PageHtmlView): void {
 /** Whole US dollars with thousands separators; adding +0 turns a negative zero into 0, never "-0". */
 function wholeUsd(value: number): string {
   return (Math.round(value) + 0).toLocaleString("en-US");
+}
+
+/**
+ * A venue's liquidity cell, which never prints a missing figure as a measured one.
+ *
+ * With no known pair the stored total measures nothing, so no number is printed. With some unknown the
+ * total is a lower bound and is rounded down: rounding 1,234.5 up to "at least 1,235" would claim more
+ * than was measured. The zero test comes first, so a row with 0 pairs is a plain zero, not unknown.
+ */
+function liquidityText(venue: VenueRow): string {
+  const unknown = venue.liquidityUnknownPairs ?? 0;
+  if (unknown === 0) return wholeUsd(venue.liquidityUsd) + " USD liquidity";
+  if (unknown === venue.pairs) return "liquidity unknown";
+  return "at least " + wholeUsd(Math.floor(venue.liquidityUsd)) + " USD liquidity (" + unknown + " pair(s) unknown)";
+}
+
+const CHART_MISSING_PREFIX = "chart (";
+
+/**
+ * Why there is no chart, from the caller's own "chart (<reason>)" entry in `missing`.
+ *
+ * The wrapper is removed only when it is closed and holds some text; any other entry with the prefix is
+ * returned whole, so nothing the caller supplied is lost. Null when the caller named no chart reason.
+ */
+function chartMissingReason(missing: readonly string[]): string | null {
+  const entry = missing.find((item) => item.startsWith(CHART_MISSING_PREFIX));
+  if (entry === undefined) return null;
+  const reason = entry.endsWith(")") ? entry.slice(CHART_MISSING_PREFIX.length, -1).trim() : "";
+  return reason === "" ? entry : reason;
 }
 
 /** The first `count` code points: a short label never splits a surrogate pair into lone halves. */
@@ -152,7 +195,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
   const missing = view.missing.map((item) => "      <li>" + escapeHtml(item) + "</li>");
   const venueRows = (view.venues ?? []).map((venue) =>
     "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + escapeHtml(String(venue.pairs)) + " pair(s), " +
-    wholeUsd(venue.liquidityUsd) + " USD liquidity, " +
+    liquidityText(venue) + ", " +
     wholeUsd(venue.volume24hUsd) + " USD 24h</td></tr>",
   );
   const spreadLine = view.spread === null || view.spread === undefined
@@ -160,9 +203,13 @@ export function renderHtmlPage(view: PageHtmlView): string {
     : "    <p>Spread " + ((view.spread.ratio - 1) * 100).toFixed(2) + "% between " +
       escapeHtml(view.spread.lowVenue) + " (low " + escapeHtml(String(view.spread.low)) + ") and " +
       escapeHtml(view.spread.highVenue) + " (high " + escapeHtml(String(view.spread.high)) + "). Reported, not averaged.</p>";
+  // Trades that could not be charted are not "no trades": a stated reason replaces that sentence.
+  const chartReason = view.svg === null ? chartMissingReason(view.missing) : null;
   const chart = view.svg !== null
     ? "  <section>" + NL + "    <h2>Chart</h2>" + NL + '    <div class="chart">' + view.svg + "</div>" + NL + "  </section>"
-    : '  <section><h2>Chart</h2><p class="muted">No trades for this mint in this store.</p></section>';
+    : '  <section><h2>Chart</h2><p class="muted">' +
+      (chartReason === null ? "No trades for this mint in this store." : "Not shown: " + escapeHtml(chartReason)) +
+      "</p></section>";
 
   return [
     "<!doctype html>",
