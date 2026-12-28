@@ -27,14 +27,17 @@
  *   the best). "Not crossed" is only claimed when the latest usable
  *   observation is at most `maxObservationAgeMs` old at `atMs`; otherwise the
  *   result is `undecided: stale-price`. Missing evidence is never "not crossed".
- * - Unknown and unavailable entries carry no time: they never fire, never
- *   refresh freshness and stay distinct reasons when no price was observed.
+ * - Unknown and unavailable entries carry no time: they never fire and never
+ *   refresh freshness. An entry placed before an observation from before
+ *   creation provably predates the order and is ignored; every other one
+ *   counts. When no price was observed since creation, the counted entries stay
+ *   distinct reasons: unavailable first, then unknown, else `no-price`.
  *   When a price was observed, a "not crossed" or stale answer still carries
- *   them: `unknownEntries` and `unavailableEntries` count every such entry
- *   placed after the last observation from before creation (an entry with no
- *   time is counted unless the series proves it predates the order), and
+ *   them as `unknownEntries` and `unavailableEntries`, and
  *   `missingSinceLastObservation` counts those after the latest usable
  *   observation, so a feed whose latest reading was missing is never hidden.
+ * - Coverage. `longestGapMs` spans creation to `atMs`: the time before the first
+ *   usable observation, between two of them, and after the latest one.
  * - Rounding is against the user: a buy rounds paid cents up, a sell rounds
  *   received cents down. A sell that rounds to 0 cents is rejected.
  * - Fees. Bark's fee is 0 bps. Venue, network and other costs are not
@@ -95,7 +98,7 @@ export interface PaperTriggerReceipt extends PaperResult {
 
 export interface PaperTriggerCoverage {
   readonly lastObservedAtMs: number;
-  /** Longest time since creation with no observation; prices inside it are unknown. */
+  /** Longest time with no observation from creation to `atMs`; prices inside it are unknown. */
   readonly longestGapMs: number;
   /** Unknown entries not proven to predate the order (see the header). */
   readonly unknownEntries: number;
@@ -180,12 +183,10 @@ export function evaluatePaperTrigger(
   // Read the whole series before deciding anything: a bad entry after the
   // crossing still refuses, so the answer never depends on where the bad entry sits.
   let lastTime = -1;
-  let sawUnknown = false;
-  let sawUnavailable = false;
   for (let position = 0; position < observations.length; position += 1) {
     const entry = observations[position];
-    if (entry?.status === "unknown") { sawUnknown = true; continue; }
-    if (entry?.status === "unavailable" && nonempty(entry.reason)) { sawUnavailable = true; continue; }
+    if (entry?.status === "unknown") continue;
+    if (entry?.status === "unavailable" && nonempty(entry.reason)) continue;
     if (entry?.status !== "observed" || !usablePoint(entry.value)) return refuse("invalid-observation", position);
     const point = entry.value;
     if (point.baseAssetId !== order.baseAssetId) return refuse("asset-mismatch", position);
@@ -244,13 +245,15 @@ export function evaluatePaperTrigger(
   }
 
   if (previous !== null) {
+    const ageMs = policy.atMs - previous;
     const coverage: PaperTriggerCoverage = {
-      lastObservedAtMs: previous, longestGapMs, unknownEntries, unavailableEntries, missingSinceLastObservation,
+      lastObservedAtMs: previous, longestGapMs: Math.max(longestGapMs, ageMs),
+      unknownEntries, unavailableEntries, missingSinceLastObservation,
     };
-    return policy.atMs - previous <= policy.maxObservationAgeMs
+    return ageMs <= policy.maxObservationAgeMs
       ? { ...base, status: "waiting", reason: "not-crossed", ...coverage }
       : { ...base, status: "undecided", reason: "stale-price", ...coverage };
   }
-  const reason = sawUnavailable ? "unavailable-price" : sawUnknown ? "unknown-price" : "no-price";
+  const reason = unavailableEntries > 0 ? "unavailable-price" : unknownEntries > 0 ? "unknown-price" : "no-price";
   return { ...base, status: "undecided", reason };
 }
