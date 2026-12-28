@@ -1,7 +1,7 @@
 # w16-10-compliance-privacy-sort-schwartzian: index privacy requests by subject
 
 `PrivacyRequests` in `privacy.ts` now keeps `#subjectRequests`, a private Map from a subject to the ids of its own
-privacy requests, oldest first. Both values are already in the request records that the same object holds. The Map
+privacy requests, oldest first. Both values are already in the request records that the same object holds. It
 adds no new kind of data and no new subject. It only lets an export or a deletion find one subject's requests without
 reading the records of other subjects.
 
