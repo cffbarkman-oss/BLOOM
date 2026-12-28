@@ -29,11 +29,8 @@ function apply(session: Session, command: Command) {
     default: throw new Error("unknown operation");
   }
 }
-// JSON drops a field that has no JSON value. A trade witness key is kept, as null: without it, an earning whose
-// witness came back undefined would reach the ledger as a non-trade one, which a direct session refuses.
 function encode(value: unknown): string {
-  return JSON.stringify(value, (key, v: unknown) => typeof v === "bigint" ? { integer: v.toString() } :
-    key === "trade" && ["undefined", "function", "symbol"].includes(typeof v) ? null : v);
+  return JSON.stringify(value, (_k, v: unknown) => typeof v === "bigint" ? { integer: v.toString() } : v);
 }
 function decode(value: string) {
   return JSON.parse(value, (_k, v: unknown) => {
@@ -45,6 +42,26 @@ function decode(value: string) {
     }
     return v;
   });
+}
+/** A structured copy as plain JSON data. An object that JSON would read back as another value (an encoded integer,
+ * a boxed flag, a date) becomes its text, which the ledger never takes for an amount, a flag or a verdict. */
+function plain(value: unknown): unknown {
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map(v => plain(v));
+  if (Object.getPrototypeOf(value) !== Object.prototype || "integer" in value) return encode(value);
+  return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, plain(v)]));
+}
+/** Reads a live non-trade earning once, by structuredClone as the session does, so custom serialization never
+ * decides what the ledger sees. JSON has no undefined: a witness key without a value stays as null, because the
+ * key alone refuses the earning. What cannot be copied is refused by a direct session too, and journaled as null. */
+function capture(command: Command): Command {
+  let earning: unknown = null;
+  try {
+    const copy = plain(structuredClone(command.args[0])) as { trade?: unknown };
+    if ("trade" in copy) copy.trade ??= null;
+    earning = copy;
+  } catch { /* No readable earning: the ledger refuses null. */ }
+  return { kind: "accrueNonTradeEarning", args: [earning] } as Command;
 }
 function hash(content: string | Uint8Array) {
   return createHash("sha256").update(content).digest("hex");
@@ -73,7 +90,7 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
   let replayTime: bigint | undefined = recovery && 0n;
 
   let hydrating = !!image;
-  function record(event: ClockEvent | { kind: "command"; payload: string; time: bigint; outcome: "accepted" | "refused" }) {
+  function record(event: ClockEvent | { kind: "command"; payload: string; time: bigint; outcome: "accepted" | "refused"; dispatched?: true }) {
     if (hydrating) return;
     const frame = encode({ ...ledgerContract, parent: head, ...event }) + "\n";
     head = hash(frame);
@@ -113,17 +130,27 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
     return value ?? undefined;
   };
   const session = openSimulation(policy, clock, durable ? authority : matrix);
-  function append(command: Command) {
+  /** A dispatched non-trade record says so in its frame. Without that mark it dates from before the history knew the
+   * operation: it stays the refusal it was and the ledger never reads it, so every save position restores one state. */
+  function admit(command: Command, dispatched: boolean) {
     evidence = [];
     const payload = encode(command);
     const copy = decode(payload) as Command;
     let outcome: "accepted" | "refused" = "accepted";
-    try { apply(session, copy); } catch (error) {
+    try {
+      check(dispatched || copy.kind !== "accrueNonTradeEarning", "unknown operation");
+      apply(session, copy);
+    } catch (error) {
       if (error instanceof ClockRollback || error instanceof ClockUnavailable) throw error;
       outcome = "refused";
     }
-    record({ kind: "command", payload, time: clock.highWaterMark, outcome, ...(durable && { evidence }) });
+    record({ kind: "command", payload, time: clock.highWaterMark, outcome, ...(dispatched && { dispatched }),
+      ...(durable && { evidence }) });
     return outcome;
+  }
+  function append(command: Command) {
+    const nonTrade = command?.kind === "accrueNonTradeEarning";
+    return admit(nonTrade ? capture(command) : command, nonTrade);
   }
   function snapshot() {
     return { ...session.snapshot(), sourceJournalHead: head };
@@ -152,14 +179,16 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
           replayTime = BigInt(frame.observed);
           try { clock.read(); } catch (error) { if (!(error instanceof ClockRollback)) throw error; }
           break;
-        case "command":
+        case "command": {
           if (durable) {
             check(Array.isArray(frame.evidence), "missing historical authority");
             historical = frame.evidence;
           }
-          append(decode(frame.payload));
+          const command = decode(frame.payload) as Command;
+          admit(command, frame.dispatched === true && command?.kind === "accrueNonTradeEarning");
           historical = undefined;
           break;
+        }
         default: throw new Error("unknown frame");
       }
       check(frames.length === start + 1 && frames[start] === raw + "\n", "inconsistent frame");

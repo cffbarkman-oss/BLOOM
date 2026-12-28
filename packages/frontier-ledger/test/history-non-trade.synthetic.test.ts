@@ -3,6 +3,7 @@
 // only: no fee amount, rate or split changes. Nothing here is cleared for real funds.
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
+import { deserialize, serialize } from "node:v8";
 import assert from "node:assert/strict";
 import { ClockRollback } from "../src/clock.js";
 import { exact } from "../src/exact.js";
@@ -50,6 +51,7 @@ function restores(p: Policy, now: () => bigint, history: Pick<ReturnType<typeof 
   return restored;
 }
 
+const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const wire = (value: unknown) =>
   JSON.stringify(value, (_key, v: unknown) => typeof v === "bigint" ? { integer: v.toString() } : v);
 /**
@@ -60,7 +62,7 @@ function oldJournal(parent: string, records: readonly (readonly [Command, "accep
   let head = parent, text = "";
   for (const [command, outcome] of records) {
     const frame = wire({ ...ledgerContract, parent: head, kind: "command", payload: wire(command), time: 0n, outcome, ...extra }) + "\n";
-    head = createHash("sha256").update(frame).digest("hex");
+    head = sha256(frame);
     text += frame;
   }
   return { bytes: Buffer.from(text), head };
@@ -226,6 +228,77 @@ describe("F5 history keeps the two earning paths apart", () => {
     }
   });
 
+  it("serialization never changes what the ledger reads", () => {
+    const { trade: witness, ...bare } = earning(4n);
+    /** Its class serializes to something else. A structured copy reads the real fields. */
+    class Custom {
+      readonly #json: unknown;
+      constructor(real: object, json: unknown) { Object.assign(this, real); this.#json = json; }
+      toJSON() { return this.#json; }
+    }
+    const amount = (creator: unknown) => ({ ...bare, creator });
+    const four = { integer: "4" }, one = { integer: "1" }, zero = { integer: "0" };
+    const later = { ...bare, ...occurrence("later") };
+    const throwing = Object.defineProperty({ ...bare }, "creator", { enumerable: true, get() { throw new Error("unreadable"); } });
+    // Each list is sent in order to a history and to a direct session.
+    const sent: [label: string, outcomes: string, held: boolean, earnings: unknown[]][] = [
+      // The witness is there, whatever the object says about itself.
+      ["own toJSON hides the witness", "refused", false, [{ ...bare, trade: witness, toJSON: () => bare }]],
+      ["class toJSON hides the witness", "refused", false, [new Custom({ ...bare, trade: witness }, bare)]],
+      ["class toJSON hides an undefined witness", "refused", false, [new Custom({ ...bare, trade: undefined }, bare)]],
+      // The journal's own form of an integer is not an integer.
+      ["encoded numerator", "refused", false, [amount({ numerator: four, denominator: 1n })]],
+      ["encoded denominator", "refused", false, [amount({ numerator: 4n, denominator: one })]],
+      ["encoded time", "refused", false, [{ ...bare, occurrence: zero }]],
+      ["invalid encoded numerator", "refused", false, [amount({ numerator: { integer: "x" }, denominator: 1n })]],
+      ["nested encoded numerator", "refused", false, [amount({ numerator: { integer: 4n }, denominator: 1n })]],
+      // A boxed value is not the value. JSON would unwrap it.
+      ["boxed flag", "refused", false, [{ ...bare, finalized: Object(true) }]],
+      ["boxed manifest flag", "refused", false, [{ ...bare, manifest: { ...bare.manifest, complete: Object(true) } }]],
+      ["boxed verdict", "refused", false, [{ ...bare, verdict: Object("matched") }]],
+      ["boxed amount", "refused", false, [amount({ numerator: Object(4n), denominator: 1n })]],
+      // Neither can be copied, so a direct session refuses both.
+      ["proxy", "refused", false, [new Proxy({ ...bare }, {})]], ["unreadable field", "refused", false, [throwing]],
+      // Contradictory evidence holds the scope, however its amount looks.
+      ["mismatch with an encoded amount", "refused refused", true, [{ ...amount({ numerator: four, denominator: 1n }), verdict: "mismatched" }, later]],
+      ["mismatch with an undefined note", "refused refused", true, [{ ...bare, verdict: "mismatched", note: undefined }, later]],
+      // A good earning books its real amount, and its retry books nothing.
+      ["class toJSON inflates the amount", "accepted accepted", false,
+        [new Custom(bare, amount({ numerator: 1_000_000n, denominator: 1n })), bare]],
+      ["undefined note", "accepted accepted", false, [{ ...bare, note: undefined }, bare]],
+      ["undefined trade key inside the manifest", "accepted accepted", false,
+        [{ ...bare, manifest: { ...bare.manifest, trade: undefined } }, bare]],
+      ["date note", "accepted accepted", false, [{ ...bare, note: new Date(0) }, { ...bare, note: new Date(0) }]],
+      ["another date", "accepted refused", true, [{ ...bare, note: new Date(0) }, { ...bare, note: new Date(1) }]],
+      ["encoded notes", "accepted accepted", false, [1, 2].map(() => ({ ...bare, note: [four, { integer: "x" }] }))]];
+    for (const [label, outcomes, held, earnings] of sent) {
+      const h = openHistory(p, now, matrix), direct = reference(p, now), d = openDurableHistory(p, now, matrix);
+      const image = d.save();
+      for (const writer of [direct, h, d]) assert.equal(earnings.map(e => writer.append(nonTrade(e))).join(" "), outcomes, label);
+      const { lots, ...state } = h.snapshot();
+      assert.equal(state.held, held, label);
+      assert.deepEqual(rows(lots), outcomes.startsWith("accepted") ? [[bare.effectId, "Alice", "creator", "non-trade", exact(4n)]] : [], label);
+      assert.deepEqual(accounting(h.snapshot()), direct.state(), label);
+      restores(p, now, h);
+      const saved = d.save(), tail = d.tailSince(image.head), none = d.tailSince(saved.head);
+      for (const [from, rest] of [[image, tail], [saved, none]] as const) {
+        const recovered = recoverDurableHistory(p, from.bytes, from.digest, rest.bytes, rest.head, now, matrix, matrix);
+        assert.deepEqual(accounting(recovered.snapshot()), direct.state(), label);
+      }
+    }
+  });
+
+  it("a command that becomes a non-trade earning only when serialized is refused", () => {
+    let reads = 0;
+    const disguised = [{ kind: "collect", args: [], toJSON: () => nonTrade(third) },
+      { get kind() { return reads++ === 0 ? "collect" : "accrueNonTradeEarning"; }, args: [third] }, null];
+    const h = openHistory(p, now, matrix);
+    for (const command of disguised) assert.equal(h.append(command as unknown as Command), "refused");
+    for (const writer of [h, ...restores(p, now, h)]) {
+      assert.deepEqual([writer.snapshot().held, writer.snapshot().lots], [false, []]);
+    }
+  });
+
   it("an operation that the history does not know stays refused, live and restored", () => {
     const h = openHistory(p, now, matrix);
     const before = accounting(h.snapshot());
@@ -308,54 +381,98 @@ describe("journals written before the history knew non-trade earnings", () => {
   const p = policy(), now = () => 0n;
   const start = openHistory(p, now, matrix).checkpoint().head;
   const mismatch = nonTrade({ ...third, verdict: "mismatched" });
+  type Records = Parameters<typeof oldJournal>[1];
   const restore = (j: ReturnType<typeof oldJournal>) => restoreHistory(p, j.bytes, j.head, now, matrix);
-  /** The detached snapshot that the old writer saved: nothing booked, and nothing held. */
-  const detached = (j: ReturnType<typeof oldJournal>) => importSnapshot(p,
-    { ...openHistory(p, now, matrix).snapshot(), sourceJournalHead: j.head },
-    { ...ledgerContract, sourceJournalHead: j.head, head: j.head, highWaterMark: 0n, bytes: j.bytes }, j.head, now, matrix);
-  const durable = (command: Command) => {
-    const image = openDurableHistory(p, now, matrix).save();
-    const tail = oldJournal(image.head, [[command, "refused"]], { evidence: [] });
-    return () => recoverDurableHistory(p, image.bytes, image.digest, tail.bytes, tail.head, now, matrix, matrix);
-  };
+  /** The first refusal would book today, the second would hold the scope, and the third stays a refusal. */
+  const refusals: Records = [[nonTrade(third), "refused"], [mismatch, "refused"], [nonTrade(earning(4n)), "refused"]];
+  const records: Records = [[trade(earning(5n)), "accepted"], ...refusals, [trade({ ...earning(2n), ...occurrence("fill") }), "accepted"]];
 
-  it("a recorded refusal that would book today stops recovery and is never booked", () => {
-    const old = oldJournal(start, [[nonTrade(third), "refused"]]);
-    for (const recover of [() => restore(old), () => detached(old), durable(nonTrade(third))]) assert.throws(recover, /inconsistent frame/);
-    // The same record with today's outcome is an ordinary journal, so the outcome alone stops it.
-    const today = oldJournal(start, [[nonTrade(third), "accepted"]]);
-    assert.deepEqual(rows(restore(today).snapshot().lots), [[third.effectId, "Alice", "creator", "non-trade", exact(1n, 3n)]]);
-    // The old caller could still book that effect as a trade. That journal stops at its first record too.
-    const both = oldJournal(start, [[nonTrade(nonTradeEarning(5n)), "refused"], [trade(earning(5n)), "accepted"]]);
-    assert.throws(() => restore(both), /inconsistent frame/);
-  });
+  /**
+   * Every durable save that the old writer could make along these records, with the tail to the last one. A refusal
+   * never changed its state, so an image holds the state of the accepted records and the head of all of them.
+   */
+  function saves(all: Records) {
+    const journal = (n: number) => oldJournal(start, all.slice(0, n), { evidence: [] });
+    const { bytes: whole, head } = journal(all.length);
+    return Array.from({ length: all.length + 1 }, (_, cut) => {
+      const writer = openDurableHistory(p, now, matrix), at = journal(cut);
+      for (const [command, outcome] of all.slice(0, cut)) if (outcome === "accepted") assert.equal(writer.append(command), outcome);
+      const image = serialize({ ...deserialize(writer.save().bytes), head: at.head });
+      return () => recoverDurableHistory(p, image, sha256(image), whole.subarray(at.bytes.length), head, now, matrix, matrix);
+    });
+  }
 
-  it("recorded contradictory evidence restores as a held scope", () => {
-    const old = oldJournal(start, [[mismatch, "refused"]]);
-    for (const h of [restore(old), durable(mismatch)()]) {
-      assert.deepEqual([h.snapshot().held, h.snapshot().lots], [true, []]);
-      assert.equal(h.append(nonTrade(fiveThirds)), "refused");
+  it("an old refusal restores to one state from every save position", () => {
+    const booked = [["fill", 2n], ["earn", 5n]].map(([label, n]) =>
+      [occurrence(label as string).effectId, "Alice", "creator", "trade", exact(n as bigint)]).sort();
+    for (const recover of saves(records)) {
+      const recovered = recover();
+      assert.equal(recovered.snapshot().sourceJournalHead, oldJournal(start, records, { evidence: [] }).head);
+      assert.deepEqual([recovered.snapshot().held, rows(recovered.snapshot().lots).sort()], [false, booked]);
+      // The effect was never booked, so it books once now. The contradictory evidence holds the scope once it is read.
+      const later = nonTrade({ ...fiveThirds, verdict: "mismatched" });
+      assert.deepEqual([nonTrade(third), nonTrade(third), later].map(recovered.append), ["accepted", "accepted", "refused"]);
+      const { held, lots } = recovered.snapshot();
+      assert.deepEqual([held, rows(lots.filter(l => l.kind === "non-trade"))],
+        [true, [[third.effectId, "Alice", "creator", "non-trade", exact(1n, 3n)]]]);
     }
-    // The old snapshot says "not held", so importing it is refused.
-    assert.throws(() => detached(old), /snapshot provenance or accounting mismatch/);
-    // Work that the old writer accepted afterwards does not replay.
-    assert.throws(() => restore(oldJournal(start, [[mismatch, "refused"], [trade(earning(5n)), "accepted"]])), /inconsistent frame/);
   });
 
-  it("a recorded earning for an already closed period restores as a held scope", () => {
+  it("an old refusal restores unchanged from its journal and from its detached snapshot", () => {
+    for (const record of refusals) {
+      const old = oldJournal(start, [record]);
+      // The snapshot that the old writer saved: nothing booked, and nothing held.
+      const snapshot = { ...openHistory(p, now, matrix).snapshot(), sourceJournalHead: old.head };
+      const detached = { ...ledgerContract, sourceJournalHead: old.head, head: old.head, highWaterMark: 0n, bytes: old.bytes };
+      for (const h of [restore(old), importSnapshot(p, snapshot, detached, old.head, now, matrix)]) {
+        assert.deepEqual(h.snapshot(), snapshot);
+        assert.deepEqual(h.checkpoint().bytes, old.bytes);
+      }
+    }
+    // The old caller could still book that effect as a trade. The non-trade kind then contradicts it.
+    const both = restore(oldJournal(start, [[nonTrade(nonTradeEarning(5n)), "refused"], [trade(earning(5n)), "accepted"]]));
+    assert.deepEqual([both.snapshot().held, both.snapshot().lots.map(l => l.kind)], [false, ["trade"]]);
+    assert.equal(both.append(nonTrade(nonTradeEarning(5n))), "refused");
+    assert.equal(both.snapshot().held, true);
+  });
+
+  it("an old refusal for a closed period leaves the scope open", () => {
     const h = openHistory(p, () => DAY, matrix);
     assert.equal(h.append(closing), "accepted");
     const c = h.checkpoint(), tail = oldJournal(c.head, [[nonTrade(third), "refused"]], { time: DAY });
-    const restored = restoreHistory(p, Buffer.concat([c.bytes, tail.bytes]), tail.head, () => DAY, matrix).snapshot();
-    assert.deepEqual([h.snapshot().held, restored.held, restored.lots], [false, true, []]);
+    const restored = restoreHistory(p, Buffer.concat([c.bytes, tail.bytes]), tail.head, () => DAY, matrix);
+    assert.deepEqual(accounting(restored.snapshot()), accounting(h.snapshot()));
+    assert.deepEqual([restored.append(nonTrade(third)), restored.snapshot().held], ["refused", true]);
   });
 
-  it("a recorded refusal that is still refused restores unchanged", () => {
-    const old = oldJournal(start, [[nonTrade(earning(4n)), "refused"], [nonTrade({ ...third, verdict: "unknown" }), "refused"],
-      [trade(earning(5n)), "accepted"]]);
-    const h = restore(old);
-    assert.equal(h.checkpoint().head, old.head);
-    assert.deepEqual([h.snapshot().held, rows(h.snapshot().lots)], [false, [[earning(5n).effectId, "Alice", "creator", "trade", exact(5n)]]]);
-    assert.equal(durable(nonTrade(earning(4n)))().snapshot().held, false);
+  it("only a dispatched record books, and only a non-trade record carries that mark", () => {
+    const h = openHistory(p, now, matrix);
+    assert.deepEqual([nonTrade(third), mismatch].map(h.append), ["accepted", "refused"]);
+    const dispatched = oldJournal(start, [[nonTrade(third), "accepted"], [mismatch, "refused"]], { dispatched: true });
+    assert.deepEqual(h.checkpoint().bytes, dispatched.bytes);
+    assert.deepEqual(restore(dispatched).snapshot(), h.snapshot());
+    const collected: Records = [[collect(1n), "accepted"]];
+    for (const wrong of [oldJournal(start, [[nonTrade(third), "accepted"]]), oldJournal(start, collected, { dispatched: true }),
+      oldJournal(start, [[nonTrade(third), "refused"]], { dispatched: true }),
+      ...["true", 1, false, null].map(dispatched => oldJournal(start, [[nonTrade(third), "refused"]], { dispatched }))]) {
+      assert.throws(() => restore(wrong), /inconsistent frame/);
+    }
+  });
+
+  it("an accepted record of another operation is written, restored and retried as before", () => {
+    const received = collection(3n);
+    // JSON drops these keys, so the old writer booked this collection without them.
+    const sent = { ...received, trade: undefined, manifest: { ...received.manifest, trade: undefined } };
+    const command: Command = { kind: "collect", args: [sent] };
+    const old = oldJournal(start, [[command, "accepted"]]);
+    const h = openHistory(p, now, matrix);
+    assert.equal(h.append(command), "accepted");
+    assert.deepEqual(h.checkpoint().bytes, old.bytes);
+    for (const writer of [restore(old), ...saves([[command, "accepted"]]).map(recover => recover())]) {
+      const before = accounting(writer.snapshot());
+      for (const retry of [command, collect(3n)]) assert.equal(writer.append(retry), "accepted");
+      assert.deepEqual(accounting(writer.snapshot()), before);
+      assert.deepEqual([before.held, before.journal.length], [false, 1]);
+    }
   });
 });

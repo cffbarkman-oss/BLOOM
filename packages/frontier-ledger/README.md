@@ -28,13 +28,15 @@ Each row denies the other eight roles. Holder, creator and operator are read-onl
 
 Test profile only. The fixture host models authority and evidence. Actual identity, approved policy and delivery qualification remain open. G5 is pending external reviewer.
 
-The journaled history books every call in the table. Before item `fl-history-nontrade-01` (28 Dec 2026) it did not know `accrueNonTradeEarning` and recorded that call as refused. Restoring such an old record never books it:
+The journaled history books every call in the table. It reads a live non-trade earning once, as a direct session does. A custom `toJSON`, a boxed flag or an already encoded integer therefore never changes what the ledger sees.
 
-- An earning that the ledger accepts today no longer matches its recorded outcome. Recovery stops with `inconsistent frame`.
-- An earning that holds the scope today stays refused, and the restored scope is now held. That covers contradictory evidence and an earning for a closed period. The old writer never read that evidence. If it accepted new work afterwards, recovery stops with `inconsistent frame`.
-- Any other refused record restores unchanged.
+Before item `fl-history-nontrade-01` (28 Dec 2026) the history did not know `accrueNonTradeEarning` and recorded that call as refused. Since then each non-trade record carries `dispatched: true` in its frame. A non-trade record without that mark is such an old refusal:
 
-The history runs in the synthetic test profile only. It has no production storage, so there is no migration.
+- It restores as the refusal it was. The ledger never reads it, so it books nothing and holds nothing.
+- Every durable save restores the same state at the same head, whether it was taken before or after the refusal.
+- Its evidence counts only when it is sent again. A good earning then books once, and contradictory evidence then holds the scope.
+
+An older reader stops at a dispatched record with `inconsistent frame`. All other records keep their exact bytes. The history runs in the synthetic test profile only. It has no production storage, so there is no migration.
 
 ## Frontier markers
 
