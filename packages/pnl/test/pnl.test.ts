@@ -253,3 +253,79 @@ test("a portfolio sums realized and reports unvalued mints", () => {
   assert.equal(single.realizedPnl, 300n);
   assert.deepEqual(single.unvalued, [MINT, OTHER]);
 });
+
+test("a mint named like an inherited property is unvalued until it has a price of its own", () => {
+  // Every name a plain object inherits. A plain lookup finds something under each of them.
+  const names = Object.getOwnPropertyNames(Object.prototype);
+  for (const name of ["constructor", "toString", "hasOwnProperty", "__proto__"]) assert.ok(names.includes(name), name);
+  const price = { numerator: 12n, denominator: 1n };
+  for (const mint of names) {
+    const held = [fill({ mint })];
+    for (const result of [portfolio(held, WALLET), portfolio(held, WALLET, {}), portfolio(held, WALLET, Object.create(null))]) {
+      assert.deepEqual(result.unvalued, [mint]);
+      assert.equal(result.unrealizedPnl, 0n, mint);
+      assert.equal(result.positions[0]?.costBasis, 1_000n, mint);
+    }
+    // A computed key makes an own property, for "__proto__" too.
+    const valued = portfolio(held, WALLET, { [mint]: price });
+    assert.deepEqual(valued.unvalued, []);
+    assert.equal(valued.unrealizedPnl, 200n, mint);
+  }
+  // The rule is own keys, not a list of names: an ordinary mint takes no inherited price either.
+  const inherited = portfolio([fill()], WALLET, Object.create({ [MINT]: price }));
+  assert.deepEqual([inherited.unvalued, inherited.unrealizedPnl], [[MINT], 0n]);
+});
+
+test("a negative price is refused and a zero price is a total loss", () => {
+  const position = computePosition([fill()], WALLET, MINT);
+  const refusal = { name: "PnlError", message: "price numerator must not be negative" };
+  // The last price is so small that the value would truncate to zero and hide the sign.
+  for (const price of [{ numerator: -20n, denominator: 1n }, { numerator: -1n, denominator: 1n }, { numerator: -1n, denominator: 10n ** 30n }]) {
+    assert.throws(() => valuePosition(position, price), refusal);
+    assert.throws(() => valuePosition({ ...position, baseHeld: 0n, costBasis: 0n }, price), refusal);
+    // A good price for the other mint does not help.
+    assert.throws(() => portfolio([fill(), fill({ id: "f-2", mint: OTHER })], WALLET,
+      { [MINT]: { numerator: 50n, denominator: 1n }, [OTHER]: price }), refusal);
+  }
+  // Two minus signs do not make a price.
+  assert.throws(() => valuePosition(position, { numerator: -20n, denominator: -1n }),
+    { name: "PnlError", message: "price denominator must be positive" });
+
+  const zero = { numerator: 0n, denominator: 1n };
+  assert.deepEqual(valuePosition(position, zero), { marketValue: 0n, unrealizedPnl: -1_000n });
+  const worthless = portfolio([fill()], WALLET, { [MINT]: zero });
+  assert.deepEqual([worthless.unvalued, worthless.unrealizedPnl], [[], -1_000n]);
+});
+
+test("a portfolio of interleaved mints matches each mint computed alone", () => {
+  const fills = [
+    fill({ id: "a", baseSize: 10n, quoteSize: 100n, at: 1 }),
+    fill({ id: "b", mint: "constructor", baseSize: 4n, quoteSize: 40n, at: 2 }),
+    fill({ id: "c", mint: OTHER, baseSize: 5n, quoteSize: 50n, at: 3 }),
+    fill({ id: "x", wallet: "someone-else", baseSize: 1_000n, quoteSize: 1n, at: 3 }),
+    fill({ id: "d", side: "sell", baseSize: 4n, quoteSize: 60n, at: 4 }),
+    fill({ id: "e", mint: "constructor", side: "sell", baseSize: 1n, quoteSize: 7n, at: 5 }),
+    fill({ id: "f", mint: OTHER, side: "sell", baseSize: 5n, quoteSize: 45n, at: 6 }),
+    fill({ id: "g", mint: "toString", baseSize: 2n, quoteSize: 9n, at: 7 }),
+  ];
+  const prices = {
+    [MINT]: { numerator: 15n, denominator: 1n },
+    constructor: { numerator: 8n, denominator: 1n },
+    // Sold out, so this price counts for nothing.
+    [OTHER]: { numerator: 99n, denominator: 1n },
+  };
+  for (const list of [fills, fills.slice().reverse()]) {
+    const result = portfolio(list, WALLET, prices);
+    assert.deepEqual(result.positions.map((each) => [each.mint, each.baseHeld, each.costBasis, each.realizedPnl]), [
+      [MINT, 6n, 60n, 20n], [OTHER, 0n, 0n, -5n], ["constructor", 3n, 30n, -3n], ["toString", 2n, 9n, 0n],
+    ]);
+    assert.deepEqual(result.positions, result.positions.map((each) => computePosition(list, WALLET, each.mint)));
+    assert.equal(result.realizedPnl, 20n - 5n - 3n);
+    // Six units at 15 cost 60, and three units at 8 cost 30.
+    assert.equal(result.unrealizedPnl, (90n - 60n) + (24n - 30n));
+    assert.deepEqual(result.unvalued, ["toString"]);
+    // With no prices at all, only the mints still held are missing one.
+    const unpriced = portfolio(list, WALLET);
+    assert.deepEqual([unpriced.unvalued, unpriced.unrealizedPnl], [[MINT, "constructor", "toString"], 0n]);
+  }
+});
