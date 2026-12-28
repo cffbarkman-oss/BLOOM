@@ -114,6 +114,22 @@ function attributesAllowed(source: string, rules: AttributeRules): boolean {
   return true;
 }
 
+// The renderer writes the same two shapes for every candle, and reading them one attribute at a time
+// costs more than drawing them. This pattern takes such a shape whole. It must stay narrower than the
+// attribute rules above. It fixes the order, the paint form and the digit count, so every number is
+// finite and in range without parsing it. A miss is no verdict: the attribute rules then decide.
+const COORDINATE = String.raw`-?\d{1,4}(?:\.\d\d)?`;
+/** At most 3999.99, below MAX_DIMENSION. */
+const LENGTH = String.raw`[1-3]?\d{1,3}(?:\.\d\d)?`;
+const HEX_PAINT = String.raw`#(?:[a-fA-F\d]{3,4}|[a-fA-F\d]{6}|[a-fA-F\d]{8})`;
+const CANDLE_SHAPE = new RegExp(
+  `<(?:line x1="${COORDINATE}" y1="${COORDINATE}" x2="${COORDINATE}" y2="${COORDINATE}"` +
+  ` stroke="${HEX_PAINT}" stroke-width="1"` +
+  `|rect x="${COORDINATE}" y="${COORDINATE}" width="${LENGTH}" height="${LENGTH}"` +
+  ` fill="${HEX_PAINT}"(?: opacity="0\\.\\d\\d")?)/>`,
+  "y",
+);
+
 /**
  * Validate the deliberately small static chart markup contract before inlining it in HTML.
  * This is not a general SVG parser or sanitizer: only the renderer's root, shapes and text
@@ -125,16 +141,24 @@ export function isStaticChartSvg(value: unknown): value is string {
   if (root === null || !attributesAllowed(root[1]!, rootAttributes)) return false;
   const child = /<(rect|line)([^<>]*)\/>|<text([^<>]*)>([^<>]*)<\/text>/y;
   const end = value.length - "</svg>".length;
-  child.lastIndex = root[0].length;
-  while (child.lastIndex < end) {
+  // Kept here because a sticky pattern that misses resets its own lastIndex to 0.
+  let position = root[0].length;
+  while (position < end) {
+    CANDLE_SHAPE.lastIndex = position;
+    if (CANDLE_SHAPE.test(value)) {
+      position = CANDLE_SHAPE.lastIndex;
+      continue;
+    }
+    child.lastIndex = position;
     const match = child.exec(value);
     if (match === null) return false;
     if (match[1] !== undefined) {
       if (!attributesAllowed(match[2]!, match[1] === "rect" ? rectangleAttributes : lineAttributes)) return false;
     } else if (!attributesAllowed(match[3]!, textAttributes) ||
       !/^(?:[a-zA-Z\d .:+-]|&(?:amp|lt|gt|quot|apos);)*$/.test(match[4]!)) return false;
+    position = child.lastIndex;
   }
-  return child.lastIndex === end;
+  return position === end;
 }
 
 /**
