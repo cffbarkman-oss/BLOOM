@@ -119,7 +119,9 @@ function requireText(value: string): void {
   if (typeof value !== "string" || !wellFormed(value) || value.length > MAX_TEXT_LENGTH) throw new RangeError("invalid search text");
 }
 
-export function foldText(value: string): string {
+/** Compatibility and case folding of text within the raw limit. The result can
+ * be longer than the input, so every caller has to apply its own bound. */
+function fold(value: string): string {
   requireText(value);
   if (/^[\x00-\x7F]*$/.test(value)) return value.toLowerCase();
   let folded = "";
@@ -132,16 +134,39 @@ export function foldText(value: string): string {
       folded += FULL_FOLDS.get(char) ?? char.toLowerCase();
     }
   }
-  return bounded(folded.normalize("NFKC"));
+  return folded.normalize("NFKC");
 }
 
+export function foldText(value: string): string {
+  return bounded(fold(value));
+}
+
+const WORD = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu;
+
 function words(value: string): string[] {
-  return value.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu) ?? [];
+  return value.match(WORD) ?? [];
 }
 
 /** Unicode words. Preserve combining marks instead of erasing distinctions. */
 export function tokenize(value: string): string[] {
   return words(foldText(value));
+}
+
+/** Unicode words of body text. Folding can lengthen a body that passed the raw
+ * limit: "\u2026" becomes "...". Such a body is not refused. Keep the whole words
+ * that end within MAX_TEXT_LENGTH folded units, and never a part of a word.
+ * Body text is not a name, so leaving words out cannot make two names compare
+ * as equal.
+ */
+export function tokenizeBody(value: string): string[] {
+  const folded = fold(value);
+  if (folded.length <= MAX_TEXT_LENGTH) return words(folded);
+  const kept: string[] = [];
+  for (const match of folded.matchAll(WORD)) {
+    if (match.index + match[0].length > MAX_TEXT_LENGTH) break;
+    kept.push(match[0]);
+  }
+  return kept;
 }
 
 const GROUPS: Readonly<Record<string, string>> = {
@@ -181,7 +206,7 @@ export function confusableSkeleton(value: string): string {
 /** The input bound alone does not bound the output: NFKC can turn one code unit
  * into 18 (U+FDFA). A skeleton can also turn one unit into two (U+1F50). Refuse the
  * text rather than truncate it, since truncation could make two distinct names
- * compare as equal.
+ * compare as equal. Only tokenizeBody may leave words out.
  */
 function bounded(result: string): string {
   if (result.length > MAX_TEXT_LENGTH) throw new RangeError("invalid search text");
