@@ -215,6 +215,26 @@ test("file replay rejects malformed or omitted adopted guard evidence", () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("room abuse backend remains synthetic-only", t => {
+  const f = setup();
+  // Exercise the trusted backend option, not request-provided state.
+  const social = SocialBackend.memory(f.clock);
+  const options = { ...f.options, holderFreshnessSeconds: 60, subscriptionFreshnessSeconds: 60 };
+  const composed = MessagingBackend.memory(social, f.clock, options);
+  const scope = room(composed.service);
+  composed.service.send(member, scope, mentionText);
+  assert.deepEqual(composed.service.messages(owner, scope).items, []);
+  const previous = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => {
+    if (previous === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = previous;
+  });
+  process.env.BARK_FRONTIER_PROFILE = "devnet";
+  assert.throws(() => MessagingBackend.memory(social, f.clock, options), { code: "compliance-pending" });
+  assert.throws(() => composed.service.messages(owner, scope), { code: "compliance-pending" });
+  assert.throws(() => composed.service.abuseReviewExport(staff), { code: "compliance-pending" });
+});
+
 // The link check has become stricter over time. An earlier build accepted both names in a reason.
 const OUTGROWN = ["evil.xn--p1ai", "डेटा.com"].flatMap(name => [name, "mistaken over " + name]);
 
@@ -318,24 +338,4 @@ test("a damaged appeal record is rejected whatever its reason is", () => {
     assert.equal(open(records).service.ownAbuseAppeals(member).length, 1);
     assert.equal(f.repo.all().length, records.length);
   }
-});
-
-test("room abuse backend remains synthetic-only", t => {
-  const f = setup();
-  // Exercise the trusted backend option, not request-provided state.
-  const social = SocialBackend.memory(f.clock);
-  const options = { ...f.options, holderFreshnessSeconds: 60, subscriptionFreshnessSeconds: 60 };
-  const composed = MessagingBackend.memory(social, f.clock, options);
-  const scope = room(composed.service);
-  composed.service.send(member, scope, mentionText);
-  assert.deepEqual(composed.service.messages(owner, scope).items, []);
-  const previous = process.env.BARK_FRONTIER_PROFILE;
-  t.after(() => {
-    if (previous === undefined) delete process.env.BARK_FRONTIER_PROFILE;
-    else process.env.BARK_FRONTIER_PROFILE = previous;
-  });
-  process.env.BARK_FRONTIER_PROFILE = "devnet";
-  assert.throws(() => MessagingBackend.memory(social, f.clock, options), { code: "compliance-pending" });
-  assert.throws(() => composed.service.messages(owner, scope), { code: "compliance-pending" });
-  assert.throws(() => composed.service.abuseReviewExport(staff), { code: "compliance-pending" });
 });
