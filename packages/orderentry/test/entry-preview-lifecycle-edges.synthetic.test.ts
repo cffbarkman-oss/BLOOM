@@ -33,7 +33,7 @@ test("the last valid block and its predecessor both permit signing", () => {
     for (const height of [lastValidBlockHeight - 1n, lastValidBlockHeight]) {
       const entry = new OrderEntry();
       entry.receiveQuote(terms, entry.requestQuote());
-      entry.beginSigning(height);
+      entry.beginSigning(height, entry.previewQuote());
       assert.deepEqual(snapshot(entry), { status: "signing", quote: terms });
       entry.markSigned();
       assert.deepEqual(snapshot(entry), { status: "signed", quote: terms });
@@ -47,13 +47,14 @@ test("one block past expiry clears the quote and blocks callbacks", () => {
     const expired = entry.requestQuote();
     entry.receiveQuote({ ...quote, lastValidBlockHeight }, expired);
     const now = lastValidBlockHeight + 1n;
-    assert.throws(() => entry.beginSigning(now), (error: unknown) => {
+    const shown = entry.previewQuote();
+    assert.throws(() => entry.beginSigning(now, shown), (error: unknown) => {
       assert.ok(error instanceof OrderEntryError);
       assert.match(error.message, new RegExp(`expired at block ${lastValidBlockHeight}\\b`));
       return true;
     });
     assert.deepEqual(snapshot(entry), { status: "cancelled", quote: null });
-    refused(entry, () => entry.beginSigning(lastValidBlockHeight - 1n));
+    refused(entry, () => entry.beginSigning(lastValidBlockHeight - 1n, shown));
     refused(entry, () => entry.markSigned());
     refused(entry, () => entry.markSubmitted());
 
@@ -62,7 +63,7 @@ test("one block past expiry clears the quote and blocks callbacks", () => {
     const current = entry.requestQuote();
     refused(entry, () => entry.receiveQuote(renewed, expired));
     entry.receiveQuote(renewed, current);
-    entry.beginSigning(now);
+    entry.beginSigning(now, entry.previewQuote());
     assert.deepEqual(snapshot(entry), { status: "signing", quote: renewed });
   }
 });
@@ -71,7 +72,8 @@ test("out-of-order calls preserve the pending request and submitted terms", () =
   const entry = new OrderEntry();
   const last = quote.lastValidBlockHeight;
   assert.deepEqual(snapshot(entry), { status: "idle", quote: null });
-  refused(entry, () => entry.beginSigning(last));
+  const standalone = preview(quote, quote.expectedOut);
+  refused(entry, () => entry.beginSigning(last, standalone));
   refused(entry, () => entry.markSubmitted());
 
   const generation = entry.requestQuote();
@@ -82,12 +84,13 @@ test("out-of-order calls preserve the pending request and submitted terms", () =
   assert.deepEqual(snapshot(entry), { status: "quoted", quote });
   refused(entry, () => entry.markSigned());
   refused(entry, () => entry.markSubmitted());
-  refused(entry, () => entry.beginSigning(-1n));
+  const shown = entry.previewQuote();
+  refused(entry, () => entry.beginSigning(-1n, shown));
 
-  entry.beginSigning(last);
+  entry.beginSigning(last, shown);
   refused(entry, () => entry.markSubmitted());
   refused(entry, () => entry.cancel());
-  refused(entry, () => entry.beginSigning(last + 1n));
+  refused(entry, () => entry.beginSigning(last + 1n, shown));
   entry.markSigned();
   refused(entry, () => entry.markSigningDeclined());
   refused(entry, () => entry.cancel());
@@ -96,7 +99,7 @@ test("out-of-order calls preserve the pending request and submitted terms", () =
   assert.deepEqual(snapshot(entry), { status: "submitted", quote });
   refused(entry, () => entry.requestQuote());
   refused(entry, () => entry.receiveQuote({ ...quote, minOut: 1n }, generation));
-  refused(entry, () => entry.beginSigning(last + 1n));
+  refused(entry, () => entry.beginSigning(last + 1n, shown));
   refused(entry, () => entry.markSigned());
   refused(entry, () => entry.markSigningDeclined());
   refused(entry, () => entry.markSubmitted());
@@ -108,24 +111,25 @@ test("cancellation and wallet decline both discard the signable quote", () => {
     const entry = new OrderEntry();
     const generation = entry.requestQuote();
     entry.receiveQuote(quote, generation);
+    const shown = entry.previewQuote();
     if (decline) {
-      entry.beginSigning(quote.lastValidBlockHeight);
+      entry.beginSigning(quote.lastValidBlockHeight, shown);
       entry.markSigningDeclined();
     } else {
       entry.cancel();
     }
     assert.deepEqual(snapshot(entry), { status: "cancelled", quote: null });
     refused(entry, () => entry.receiveQuote(quote, generation));
-    refused(entry, () => entry.beginSigning(quote.lastValidBlockHeight));
+    refused(entry, () => entry.beginSigning(quote.lastValidBlockHeight, shown));
     refused(entry, () => entry.markSigningDeclined());
     refused(entry, () => entry.markSigned());
     refused(entry, () => entry.markSubmitted());
   }
 });
 
-test("u64 and u128 previews distinguish adjacent units around half loss", () => {
-  // Both maxima are odd. Their two middle units straddle exactly 5,000 bps.
-  for (const expectedOut of [U64_MAX, U128_MAX]) {
+test("u64 previews distinguish adjacent units around half loss", () => {
+  // Both amounts are odd. Their two middle units straddle exactly 5,000 bps.
+  for (const expectedOut of [(1n << 53n) + 1n, U64_MAX]) {
     const half = expectedOut / 2n;
     for (const [minOut, slippageBps] of [
       [expectedOut, 0], [expectedOut - 1n, 1], [half + 1n, 5_000], [half, 5_001], [1n, 10_000],
@@ -141,21 +145,30 @@ test("u64 and u128 previews distinguish adjacent units around half loss", () => 
 });
 
 test("drift uses the original baseline across an exact basis point", () => {
-  const basisPoint = 3n * 10n ** 34n;
+  const basisPoint = U64_MAX / 10_000n;
   const baseline = basisPoint * 10_000n;
   for (const [minOut, bps] of [
     [baseline + 1n, 0], [baseline, 0], [baseline - 1n, 1],
     [baseline - basisPoint, 1], [baseline - basisPoint - 1n, 2],
   ] as const) {
-    const result = preview({ ...quote, expectedOut: U128_MAX, minOut }, baseline);
-    assert.equal(result.expectedOut, U128_MAX);
+    const result = preview({ ...quote, expectedOut: U64_MAX, minOut }, baseline);
+    assert.equal(result.expectedOut, U64_MAX);
     assert.equal(result.slippageBps, bps, `minimum ${minOut}`);
   }
 });
 
-test("zero minimum shows full loss but cannot enter a signable quote", () => {
+test("standalone previews refuse every amount above u64", () => {
+  for (const overflow of [U64_MAX + 1n, U128_MAX]) {
+    for (const field of ["expectedOut", "minOut", "totalLamports"] as const) {
+      assert.throws(() => preview({ ...quote, [field]: overflow }, quote.expectedOut), OrderEntryError, field);
+    }
+    assert.throws(() => preview(quote, overflow), OrderEntryError);
+  }
+});
+
+test("a zero minimum fails both preview and quote delivery", () => {
   const zero = { ...quote, minOut: 0n, totalLamports: 0n };
-  assert.equal(preview(zero, quote.expectedOut).slippageBps, 10_000);
+  assert.throws(() => preview(zero, quote.expectedOut), OrderEntryError);
   for (const baseline of [0n, -1n, -U128_MAX]) {
     assert.throws(() => preview(quote, baseline), OrderEntryError);
   }

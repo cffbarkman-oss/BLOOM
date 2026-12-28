@@ -71,7 +71,7 @@ function refused(call: () => unknown, ...classes: readonly Refusal[]): boolean {
   return false;
 }
 
-/** Quote, sign and submit one order through order entry and the order reconciler. */
+/** Preview, sign and submit a synthetic order. */
 function submittedOrder(ctx: ActionContext, side: TradeSide) {
   const trade = trades[side];
   const requestId = ctx.nextId(side + "-order");
@@ -83,12 +83,13 @@ function submittedOrder(ctx: ActionContext, side: TradeSide) {
   }, entry.requestQuote());
   const reconciler = new OrderReconciler();
   reconciler.register({ requestId, lastValidBlockHeight: LAST_VALID_BLOCK_HEIGHT, now: ctx.now() });
-  entry.beginSigning(LAST_VALID_BLOCK_HEIGHT - 1n);
+  const shown = entry.previewQuote();
+  entry.beginSigning(LAST_VALID_BLOCK_HEIGHT - 1n, shown);
   entry.markSigned();
   reconciler.markSigned(requestId, signature, ctx.now());
   entry.markSubmitted();
   reconciler.markSubmitted(requestId, ctx.now());
-  return { trade, requestId, signature, entry, reconciler };
+  return { trade, requestId, signature, entry, shown, reconciler };
 }
 
 /**
@@ -107,14 +108,14 @@ function submittedOrder(ctx: ActionContext, side: TradeSide) {
  * released order's replacement, runs in packages/harness/test/scenarios.test.ts (releaseHalf).
  */
 function secondEffects(ctx: ActionContext, order: ReturnType<typeof submittedOrder>) {
-  const { trade, requestId, signature, entry, reconciler } = order;
+  const { trade, requestId, signature, entry, shown, reconciler } = order;
   const again = { requestId, lastValidBlockHeight: LAST_VALID_BLOCK_HEIGHT, now: ctx.now() };
   const other = ctx.nextId("second-order");
   reconciler.register({ ...again, requestId: other });
   const routes: readonly (readonly [string, () => boolean])[] = [
     ["entry-cancel", () => refused(() => entry.cancel(), OrderEntryError)],
     ["entry-requote", () => refused(() => entry.requestQuote(), OrderEntryError)],
-    ["entry-sign", () => refused(() => entry.beginSigning(LAST_VALID_BLOCK_HEIGHT - 1n), OrderEntryError)],
+    ["entry-sign", () => refused(() => entry.beginSigning(LAST_VALID_BLOCK_HEIGHT - 1n, shown), OrderEntryError)],
     ["entry-submit", () => refused(() => entry.markSubmitted(), OrderEntryError)],
     ["register-again", () => refused(() => reconciler.register(again), OrderStateError)],
     ["sign-again", () => refused(() => reconciler.markSigned(requestId, ctx.nextId("second-signature"), ctx.now()), OrderStateError)],
