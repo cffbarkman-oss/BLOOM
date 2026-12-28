@@ -9,10 +9,12 @@ const PAYER = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const BLOCKHASH = new Uint8Array(32).fill(7);
 
-test("shortvec encodes small counts and refuses large ones", () => {
+test("shortvec encodes one to three bytes and refuses counts above u16", () => {
   assert.deepEqual(Array.from(shortVec(0)), [0]);
   assert.deepEqual(Array.from(shortVec(127)), [127]);
-  assert.throws(() => shortVec(128), /above 127/);
+  assert.deepEqual(Array.from(shortVec(128)), [0x80, 0x01]);
+  assert.deepEqual(Array.from(shortVec(16_384)), [0x80, 0x80, 0x01]);
+  assert.throws(() => shortVec(65_536), /above 65535/);
 });
 
 test("the message header counts signers and read-only keys", () => {

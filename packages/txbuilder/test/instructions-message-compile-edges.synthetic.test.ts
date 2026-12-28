@@ -32,7 +32,7 @@ const freeze = address(170);
 const successor = address(190);
 const blockhash = bytes(200);
 const badKey = { name: "Error", message: "invalid base58 public key: expected 32 bytes" };
-const tooLong = /shortvec values above 127/;
+const tooLong = /shortvec values above 65535/;
 
 test("u64 and MintTo agree with independent little-endian amounts", () => {
   const amounts = [
@@ -194,10 +194,15 @@ test("unregistered programs and accounts cannot alias index zero", () => {
   }
 });
 
-test("shortVec rejects every multi-byte boundary before narrowing", () => {
+test("shortVec keeps every width boundary and rejects overflow before narrowing", () => {
   assert.deepEqual(shortVec(0), Uint8Array.of(0));
   assert.deepEqual(shortVec(127), Uint8Array.of(0x7f));
-  for (const count of [128, 16_383, 16_384, 65_535, 65_536, 2 ** 32, Number.MAX_SAFE_INTEGER]) {
+  assert.deepEqual(shortVec(128), Uint8Array.of(0x80, 0x01));
+  assert.deepEqual(shortVec(16_383), Uint8Array.of(0xff, 0x7f));
+  assert.deepEqual(shortVec(16_384), Uint8Array.of(0x80, 0x80, 0x01));
+  assert.deepEqual(shortVec(65_535), Uint8Array.of(0xff, 0xff, 0x03));
+  // Narrowed to 16 bits first, 65,537 would look like one.
+  for (const count of [65_536, 65_537, 2 ** 32, 2 ** 32 + 1, Number.MAX_SAFE_INTEGER]) {
     assert.throws(() => shortVec(count), tooLong, String(count));
   }
   const invalid: unknown[] = [-1, 0.5, 127.5, NaN, Infinity, -Infinity, "1", Object(1)];
@@ -206,7 +211,7 @@ test("shortVec rejects every multi-byte boundary before narrowing", () => {
   }
 });
 
-test("all four compact lengths reach 127 and fail independently at 128", () => {
+test("accounts stop at 127 while the other three lengths widen at 128 and stop at 65535", () => {
   // Count limits belong to compilation. Packet size is checked at assembly.
   const signer = (pubkey: string): AccountMeta => ({ pubkey, isSigner: true, isWritable: true });
   const signers = Array.from({ length: 125 }, (_, i) => signer(address(i)));
@@ -223,16 +228,30 @@ test("all four compact lengths reach 127 and fail independently at 128", () => {
     126, 127, ...signers.map((_, i) => i + 1), 0, 1, 127, ...payload,
   ]));
 
-  const overflow = {
-    accounts: [...prefix, { ...last, keys: [...signers, signer(payer), signer(successor)] }],
-    instructions: [...prefix, empty, last],
-    operands: [...prefix, { ...last, keys: [...keys, signer(payer)] }],
-    data: [...prefix, { ...last, data: new Uint8Array(128) }],
+  // One more of each keeps the same accounts, so only the widened length and its content move.
+  const table = [...result.bytes.subarray(0, 4 + 128 * 32)];
+  const operands = [...signers.map((_, i) => i + 1), 0, 1];
+  const wider = (plan: Instruction[], count: number[], tail: number[]) => {
+    freezePlan(plan);
+    assert.deepEqual(compileMessage(plan, payer, blockhash).bytes, Uint8Array.from([
+      ...table, ...count, ...prefix.flatMap(() => [126, 0, 0]), ...tail,
+    ]));
   };
-  for (const [field, plan] of Object.entries(overflow)) {
+  wider([...prefix, empty, last], [0x80, 1], [126, 0, 0, 126, 127, ...operands, 127, ...payload]);
+  wider([...prefix, { ...last, keys: [...keys, signer(payer)] }], [127], [126, 0x80, 1, ...operands, 0, 127, ...payload]);
+  wider([...prefix, { ...last, data: new Uint8Array(128) }], [127], [126, 127, ...operands, 0x80, 1, ...new Uint8Array(128)]);
+
+  const accountLimit = { name: "MessageError", message: "a message lists at most 127 accounts, got 128" };
+  const overflow = {
+    accounts: { plan: [...prefix, { ...last, keys: [...signers, signer(payer), signer(successor)] }], refusal: accountLimit },
+    instructions: { plan: Array<Instruction>(65_536).fill(empty), refusal: tooLong },
+    operands: { plan: [...prefix, { ...last, keys: Array<AccountMeta>(65_536).fill(signer(payer)) }], refusal: tooLong },
+    data: { plan: [...prefix, { ...last, data: new Uint8Array(65_536) }], refusal: tooLong },
+  };
+  for (const [field, { plan, refusal }] of Object.entries(overflow)) {
     freezePlan(plan);
     const before = structuredClone(plan);
-    assert.throws(() => compileMessage(plan, payer, blockhash), tooLong, field);
+    assert.throws(() => compileMessage(plan, payer, blockhash), refusal, field);
     assert.deepEqual(plan, before, field);
   }
 });

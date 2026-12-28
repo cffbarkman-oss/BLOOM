@@ -147,15 +147,20 @@ test("u64 never wraps at either end", () => {
   }
 });
 
-test("shortVec emits exactly one byte across its supported range", () => {
+test("shortVec emits exactly one byte from zero to 127", () => {
   for (let count = 0; count <= 127; count++) {
     assert.deepEqual(shortVec(count), Uint8Array.of(count));
   }
 });
 
-test("shortVec refuses unsupported multi-byte compact-u16 counts and overflow", () => {
-  for (const count of [128, 16_383, 16_384, 65_535, 65_536, 2 ** 32]) {
-    assert.throws(() => shortVec(count), /above 127/);
+test("shortVec writes multi-byte compact-u16 counts and refuses overflow", () => {
+  const wide: Array<[number, number[]]> = [
+    [128, [0x80, 0x01]], [300, [0xac, 0x02]], [16_383, [0xff, 0x7f]],
+    [16_384, [0x80, 0x80, 0x01]], [65_535, [0xff, 0xff, 0x03]],
+  ];
+  for (const [count, expected] of wide) assert.deepEqual(shortVec(count), Uint8Array.from(expected));
+  for (const count of [65_536, 65_664, 2 ** 32]) {
+    assert.throws(() => shortVec(count), /above 65535/);
   }
 });
 
@@ -203,14 +208,23 @@ test("compiled launch matches the complete legacy message byte for byte", () => 
   ]));
 });
 
-test("compilation refuses oversized data and malformed blockhash lengths", () => {
+test("compilation widens the data length but refuses oversized data and malformed blockhash lengths", () => {
   const { params, plan, blockhash } = launch();
   const instructions = plan.map(step => step.instruction);
   for (const length of [31, 33]) {
     assert.throws(() => compileMessage(instructions, params.payer, new Uint8Array(length)), /blockhash must be 32 bytes/);
   }
-  instructions[0].data = new Uint8Array(128);
-  assert.throws(() => compileMessage(instructions, params.payer, blockhash), /above 127/);
+  const usual = compileMessage(instructions, params.payer, blockhash).bytes;
+  // Before the first data length: the header, the key count, eight keys, the blockhash and the
+  // instruction count. Then the first instruction's program index, operand count and two operands.
+  const lengthAt = 3 + 1 + 8 * 32 + 32 + 1 + 4;
+  assert.equal(usual[lengthAt], 52);
+  instructions[0].data = new Uint8Array(128).fill(0xee);
+  assert.deepEqual(compileMessage(instructions, params.payer, blockhash).bytes, Uint8Array.from([
+    ...usual.subarray(0, lengthAt), 0x80, 0x01, ...instructions[0].data, ...usual.subarray(lengthAt + 1 + 52),
+  ]));
+  instructions[0].data = new Uint8Array(65_536);
+  assert.throws(() => compileMessage(instructions, params.payer, blockhash), /above 65535/);
 });
 
 test("synthetic launches reproduce both signature slots and the signed message", () => {
