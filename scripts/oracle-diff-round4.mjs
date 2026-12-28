@@ -3,7 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { readGitFile, registerGit, resolveSelfRow } from "./register-self-row.mjs";
+import { registerGit, resolveSelfRow } from "./register-self-row.mjs";
 const areas = [
   ["rational", "scripts/oracle-diff.mjs", "docs/audit/R4-ORACLE-DIFFS.json"],
   ...[1, 2, 3, 4, 5].map(n => [
@@ -235,6 +235,7 @@ function resolvedIds(row, agreeing) {
 /**
  * The self-citation: the subject of the commit that added an entry must name its queue item. The
  * present id set of the cohort must come from the same pull request, so a later same-count swap needs its own entry.
+ * Both are traced back from HEAD without a gap, because a later pull request can restore ids the entry's commit once held.
  */
 export function checkCitations(accepted, triage) {
   const root = process.cwd();
@@ -261,8 +262,7 @@ export function checkCitations(accepted, triage) {
 
     const { idsSha256 } = triage.find(({ finding }) => finding === entry.finding);
     const holdsPresentIds = text => parsed(text)?.triage?.find(({ finding }) => finding === entry.finding)?.idsSha256 === idsSha256;
-    if (holdsPresentIds(readGitFile(root, added.commit, INDEX_PATH)?.toString("utf8"))) continue;
-    // The index may follow its entry inside one pull request: the same queue item, brought to HEAD by the same merges.
+    // One pull request may add them in two commits: the same queue item, brought to HEAD by the same merges.
     const indexed = introduction(INDEX_PATH, holdsPresentIds);
     if (indexed.commit === null) refuse("has its present disagreeing ids only in an uncommitted " + INDEX_PATH);
     const indexItem = itemOf(indexed.commit);

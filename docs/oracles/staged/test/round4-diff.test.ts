@@ -504,8 +504,10 @@ test("round-four checks refuse a resolution entry that its own pull request did 
   t.after(() => rmSync(repo.root, { recursive: true, force: true }));
   const finding = "R4-ORACLE-006";
   const cohort = repo.row(finding);
-  const both = (reason: RegExp, label: string): void => {
-    for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.refuses(command, reason, label);
+  const both = (reason: RegExp | null, label: string): void => {
+    for (const command of [[differ, "--check"], [evidence, "--check"]]) {
+      if (reason) repo.refuses(command, reason, label); else repo.passes(command, label);
+    }
   };
 
   repo.reset("fix");
@@ -563,6 +565,83 @@ test("round-four checks refuse a resolution entry that its own pull request did 
   repo.passes([differ], "regenerate the index");
   repo.commit("fix(review-synthetic-fix): swap one row at the same count");
   both(later, "a swap under the same queue item after the merge");
+
+  // An id set that comes back is not the one the entry stands for, even when the entry's own commit held it once.
+  const swap = (resolved: string[], open: string[], subject: string): void => {
+    repo.agree(cohort.area, resolved);
+    repo.disagree(cohort.area, open);
+    repo.passes([differ], "regenerate the index");
+    repo.commit(subject);
+  };
+  const [first, last] = [cohort.ids.slice(0, 1), cohort.ids.slice(28)];
+  repo.git("checkout", "--quiet", "--force", "-B", "switched", fix);
+  swap(first, last, "fix(review-synthetic-fix): resolve another row instead");
+  both(null, "a switch inside one pull request");
+  repo.git("checkout", "--quiet", "-B", "trunk", "main");
+  repo.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request from synthetic", "switched");
+  both(null, "the switch after the merge");
+  for (const [start, item] of [["switched", "synthetic-later"], ["trunk", "synthetic-later"], ["trunk", "synthetic-fix"]] as const) {
+    repo.git("checkout", "--quiet", "--detach", start);
+    swap(last, first, "fix(review-" + item + "): restore the first choice");
+    both(later, "the first choice is back on " + start + " from " + item);
+  }
+  // The later pull request may do so with an entry of its own.
+  repo.entries([entry(finding, 29, 28, "synthetic-later")]);
+  repo.passes([differ], "regenerate the index");
+  repo.commit("fix(review-synthetic-later): cite this pull request");
+  both(later, "the entry names another item than the index");
+  repo.git("checkout", "--quiet", "--detach", "trunk");
+  repo.entries([entry(finding, 29, 28, "synthetic-later")]);
+  swap(last, first, "fix(review-synthetic-later): restore the first choice with its own entry");
+  both(null, "a later pull request with its own entry");
+});
+
+test("round-four resolution entry survives a corrected subject or a fix merged in parallel", t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const [one, other] = [repo.row("R4-ORACLE-006"), repo.row("R4-ORACLE-001")];
+  const entries = [entry("R4-ORACLE-006", 29, 28, "synthetic-one"), entry("R4-ORACLE-001", 40, 39, "synthetic-other")];
+  const both = (label: string): void => {
+    for (const command of [[differ, "--check"], [evidence, "--check"]]) repo.passes(command, label);
+  };
+
+  // A wrong subject: the index belongs to that commit as well, so taking back the entry alone is not enough.
+  repo.reset("one");
+  repo.agree(one.area, one.ids.slice(28));
+  repo.entries(entries.slice(0, 1));
+  repo.passes([differ], "regenerate the index");
+  repo.commit("ci: resolve one row");
+  repo.entries([]);
+  repo.commit("ci(synthetic-one): take the entry back");
+  repo.entries(entries.slice(0, 1));
+  repo.commit("ci(synthetic-one): add the entry again");
+  repo.refuses([evidence, "--check"], /present disagreeing ids came from another pull request, in commit [0-9a-f]{40} that names no queue item/, "the entry alone");
+  repo.git("checkout", "--quiet", "main", "--", indexPath, resolutionsPath);
+  repo.commit("ci(synthetic-one): take the entry and the index back");
+  repo.entries(entries.slice(0, 1));
+  repo.passes([differ], "regenerate the index");
+  repo.commit("ci(synthetic-one): add both again");
+  both("a corrected subject");
+
+  // Two pull requests resolve different cohorts. The second to merge regenerates the index in its merge of the trunk.
+  repo.reset("other");
+  repo.agree(other.area, other.ids.slice(39));
+  repo.entries(entries.slice(1));
+  repo.passes([differ], "regenerate the index");
+  repo.commit("fix(review-synthetic-other): resolve one row");
+  repo.git("checkout", "--quiet", "-B", "trunk", "main");
+  repo.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request from synthetic one", "one");
+  repo.git("checkout", "--quiet", "other");
+  repo.git("merge", "--quiet", "--no-ff", "--no-commit", "-X", "ours", "trunk");
+  repo.git("checkout", "--quiet", "trunk", "--", indexPath);
+  repo.entries(entries);
+  repo.passes([differ], "regenerate the index");
+  repo.commit("Merge trunk into other");
+  both("the trunk merged into the second pull request");
+  repo.git("checkout", "--quiet", "trunk");
+  repo.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request from synthetic other", "other");
+  both("both pull requests merged");
+  assert.deepEqual(readJson<Index>(repo.root, indexPath).triage.flatMap(row => row.resolution?.resolvedBy ?? []), ["synthetic-other", "synthetic-one"]);
 });
 
 test("round-four resolution entries have one exact shape and the frozen counts stay as reviewed", async t => {

@@ -189,8 +189,11 @@ so a stale index passes neither. They still refuse:
 - any change to a cohort triaged as a documentation ambiguity, because it has no finding to cite.
 
 When a later pull request changes the same cohort again, it replaces the entry. The new one starts at the
-frozen count again and cites the later item. An entry that was committed under a wrong subject is removed
-in one commit and added again in the next.
+frozen count again and cites the later item. That holds even if the change only restores ids that the
+earlier pull request once recorded. An entry or index that was committed under a wrong subject is taken
+back in one commit, both files together as they are on the base branch, and both are added again in the
+next. If a merge of the base branch conflicts in the index, regenerate the index before you commit that
+merge.
 
 ## Open items
 
