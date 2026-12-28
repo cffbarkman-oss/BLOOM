@@ -25,7 +25,7 @@ const send = (fetch: FetchLike, options: Partial<HttpChannelOptions> = {}) =>
 /** Lets every settled promise run its reactions; setImmediate is never mocked here. */
 const turn = () => new Promise<void>(resolve => { setImmediate(resolve); });
 
-/** The outcome of a running send, readable before and after a tick. */
+/** The outcome of a running send, readable at any time. */
 function watch(pending: Promise<DeliveryResult>): () => DeliveryResult | "pending" | { threw: unknown } {
   let outcome: DeliveryResult | "pending" | { threw: unknown } = "pending";
   pending.then(result => { outcome = result; }, (threw: unknown) => { outcome = { threw }; });
