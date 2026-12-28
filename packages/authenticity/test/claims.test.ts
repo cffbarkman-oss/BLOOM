@@ -269,6 +269,86 @@ test("signClaim signs only for the creator whose key the seed derives", async (t
     assert.deepEqual(signClaim(new Launch(), SEED), signClaim(claim(SITE), SEED));
   });
 
+  await t.test("signed fields are read once, in message order", () => {
+    const SITE = "https://example.invalid";
+    // Reading `name` loads the metadata that holds the website, and `website` comes first in the claim.
+    for (const fallback of [undefined, "https://fallback.invalid"]) {
+      const loading = (): Omit<CreatorClaim, "signature"> => {
+        let site: string | undefined = fallback;
+        return Object.freeze({
+          get website() {
+            return site;
+          },
+          get name() {
+            site = SITE;
+            return "Bonk";
+          },
+          version: 1 as const,
+          mint: MINT,
+          creator: CREATOR,
+          symbol: "BONK",
+          signedAt: NOW - 100,
+        });
+      };
+      const signed = signClaim(loading(), SEED);
+      assert.equal(signed.signature, Buffer.from(KEYPAIR.sign(claimMessage(loading()))).toString("base64"));
+      assert.deepEqual(signed, signClaim(claim({ website: SITE }), SEED));
+      assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: CREATOR }), { valid: true });
+    }
+
+    // The same holds for any order of the keys, wherever each one lives. Extra fields are read after
+    // the message, and they come back as before.
+    const MARK = Symbol("mark");
+    const extras = { note: "kept", [MARK]: 7 };
+    const values = { ...extras, ...claim({ website: SITE }) };
+    const keys = Reflect.ownKeys(values) as Array<keyof typeof values>;
+    const logged = (order: typeof keys, hidden: number): { unsigned: typeof values; log: PropertyKey[] } => {
+      const log: PropertyKey[] = [];
+      const prototype = {};
+      const unsigned = Object.create(prototype) as typeof values;
+      order.forEach((key, index) => {
+        // Extras stay own and enumerable. The fields take turns: ordinary, not enumerable, inherited.
+        const place = Object.hasOwn(extras, key) ? 0 : (index + hidden) % 3;
+        Object.defineProperty(place === 2 ? prototype : unsigned, key, {
+          enumerable: place !== 1,
+          get: () => {
+            log.push(key);
+            return values[key];
+          },
+        });
+      });
+      return { unsigned: Object.freeze(unsigned), log };
+    };
+    const message = logged(keys, 0);
+    const signature = Buffer.from(KEYPAIR.sign(claimMessage(message.unsigned))).toString("base64");
+    assert.equal(message.log.length, 7);
+    for (const base of [keys, [...keys].reverse()]) {
+      for (let turn = 0; turn < base.length; turn += 1) {
+        for (const hidden of [0, 1, 2]) {
+          const { unsigned, log } = logged([...base.slice(turn), ...base.slice(0, turn)], hidden);
+          assert.deepEqual(signClaim(unsigned, SEED), { ...values, signature });
+          assert.deepEqual(log, [...message.log, "note", MARK]);
+        }
+      }
+    }
+  });
+
+  await t.test("a website that is not there stays absent", () => {
+    const bare = signClaim(claim(), SEED);
+    assert.equal(Object.hasOwn(bare, "website"), false);
+    for (const website of [undefined, null]) {
+      const empty = { value: website, enumerable: false };
+      const hidden = Object.defineProperty(claim(), "website", empty);
+      const inherited = Object.assign(Object.create(Object.defineProperty({}, "website", empty)), claim());
+      for (const unsigned of [hidden, inherited]) {
+        assert.deepEqual(signClaim(unsigned, SEED), bare);
+      }
+      // As an ordinary field it comes back as given.
+      assert.deepEqual(signClaim({ ...claim(), website } as never, SEED), { ...bare, website });
+    }
+    assert.deepEqual(verifyClaim(bare, { now: NOW, expectedCreator: CREATOR }), { valid: true });
+  });
+
   await t.test("a creator that changes between reads is checked, signed and returned as one value", () => {
     const shifting = (first: string, later: string): Omit<CreatorClaim, "signature"> => {
       let reads = 0;

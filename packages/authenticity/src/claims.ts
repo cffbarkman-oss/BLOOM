@@ -72,32 +72,36 @@ export function claimMessage(claim: Omit<CreatorClaim, "signature">): Uint8Array
  * claim too, but only later, far from the mistake. The creator is never rewritten to fit the
  * seed: that would turn one wallet's statement into another's.
  *
- * The claim is copied once, and that copy is checked, signed and returned. So a field that reads
- * differently the second time cannot be checked as one creator and signed as another. The copy
- * holds every signed field, however the claim holds it. A website left out of the signature would
- * be lost without a word. The errors do not repeat the creator, because a seed pasted there by
- * mistake would leak.
+ * Each signed field is read once, and those values are checked, signed and returned. So a field that
+ * reads differently the second time cannot be checked as one creator and signed as another. The
+ * reads follow the order of `claimMessage`, not that of the claim's own keys. One getter may
+ * prepare what a later one returns. In any other order a different website could be signed without
+ * a word. The errors do not repeat the creator, because a seed pasted there by mistake would leak.
  */
 export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Array): CreatorClaim {
   const keypair = keypairFromSeed(seed);
-  let fields = { ...claim };
-  for (const name of ["version", "mint", "creator", "name", "symbol", "website", "signedAt"] as const) {
-    // The spread skips a field that is inherited (a class getter) or not enumerable.
-    if (Object.hasOwn(fields, name)) continue;
-    const value = claim?.[name];
-    if (value !== undefined) fields = { ...fields, [name]: value };
-  }
+  const { version, mint, creator, name, symbol, website, signedAt } = claim ?? {};
   let creatorKey: Uint8Array;
   try {
-    creatorKey = pubkeyBytes(fields.creator);
+    creatorKey = pubkeyBytes(creator);
   } catch {
     throw new TypeError("cannot sign: claim.creator is not a base58 public key");
   }
   if (!Buffer.from(creatorKey).equals(keypair.publicKey)) {
     throw new TypeError("cannot sign: claim.creator is not the public key of this seed");
   }
-  const signature = keypair.sign(claimMessage(fields));
-  return { ...fields, signature: Buffer.from(signature).toString("base64") };
+  const read = { version, mint, creator, name, symbol, website, signedAt };
+  const signature = Buffer.from(keypair.sign(claimMessage(read))).toString("base64");
+
+  // Any other field a spread would copy is returned as well. A rest pattern above is not safe here.
+  // V8 can run the getter of a field that the pattern leaves out a second time.
+  const spread = Reflect.ownKeys(claim).filter((key) => Object.prototype.propertyIsEnumerable.call(claim, key));
+  const others = spread.filter((key) => !Object.hasOwn(read, key));
+  const extras = Object.fromEntries(others.map((key) => [key, claim[key as keyof typeof claim]]));
+  const signed: CreatorClaim = { ...read, ...extras, signature };
+  // A website that is not there stays absent.
+  if ((website ?? null) === null && !spread.includes("website")) delete signed.website;
+  return signed;
 }
 
 /**
