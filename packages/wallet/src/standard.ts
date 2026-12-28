@@ -67,11 +67,10 @@ interface OwnEntries {
  */
 function ownEntries(list: readonly unknown[]): OwnEntries {
   const length = list.length;
-  const entries: OwnEntries["entries"] = [];
-  for (const key of Object.getOwnPropertyNames(list)) {
-    const position = Number(key) >>> 0;
-    if (String(position) === key && position < length) entries.push({ position, value: list[position] });
-  }
+  const entries = Object.getOwnPropertyNames(list)
+    .map((key) => ({ key, position: Number(key) >>> 0 }))
+    .filter(({ key, position }) => String(position) === key && position < length)
+    .map(({ position }): OwnEntries["entries"][number] => ({ position, value: list[position] }));
   return { entries, complete: entries.length === length };
 }
 
