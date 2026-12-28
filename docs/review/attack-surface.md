@@ -850,7 +850,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/oracle-diff-f3.mjs](../../scripts/oracle-diff-f3.mjs) | `../docs/oracles/f3-diffs.synthetic.json` |
 | [scripts/oracle-diff-f4.mjs](../../scripts/oracle-diff-f4.mjs) | `../docs/oracles/f4-diffs.synthetic.json` |
 | [scripts/oracle-diff-f5.mjs](../../scripts/oracle-diff-f5.mjs) | `../docs/oracles/f5-diffs.synthetic.json` |
-| [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `-diffs.synthetic.json`, `docs/audit/R4-ORACLE-DIFFS.json`, `docs/oracles/round4-diff-index.synthetic.json` |
+| [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `-diffs.synthetic.json`, `docs/audit/R4-ORACLE-DIFFS.json`, `docs/audit/R4-ORACLE-RESOLUTIONS.json`, `docs/oracles/round4-diff-index.synthetic.json` |
 | [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `../docs/audit/R4-ORACLE-DIFFS.json` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `docs/audit/protected-regions.json`, `package.json` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `../dist/perf-budgets-report.synthetic.json`, `../docs/perf-budgets.json` |
