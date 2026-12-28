@@ -143,8 +143,9 @@ function scopedRows(subject: string, rows: readonly PrivacyExportRow[]): Privacy
     }
   }
   // Stable ordering makes the bytes hashed by a manifest consumer reproducible.
-  result.sort((a, b) => lexical(JSON.stringify(a), JSON.stringify(b)));
-  return Object.freeze(result);
+  // Each key is built once, not once per comparison.
+  return Object.freeze(result.map(row => ({ row, key: JSON.stringify(row) }))
+    .sort((a, b) => lexical(a.key, b.key)).map(({ row }) => row));
 }
 
 /**
@@ -191,6 +192,11 @@ export class PrivacyRequests {
   readonly #adapters = new Map<PrivacyStoreId, PrivacyStorePort>();
   readonly #retention = new Map<string, bigint>();
   readonly #records = new Map<string, PrivacyRequestRecord>();
+  /**
+   * Request ids per subject, oldest first. Only create() adds one, together
+   * with its record. An update keeps the id, so an entry cannot go stale.
+   */
+  readonly #subjectRequests = new Map<string, string[]>();
   readonly #bundles = new Map<string, PrivacyExportBundle>();
   readonly #active = new Map<string, string>();
   readonly #retentionRefs = new Map<string, string>();
@@ -237,6 +243,9 @@ export class PrivacyRequests {
       createdAt: now, updatedAt: now, stores: Object.freeze([]),
     });
     this.#records.set(record.id, record);
+    const requests = this.#subjectRequests.get(subject);
+    if (requests) requests.push(record.id);
+    else this.#subjectRequests.set(subject, [record.id]);
     this.#active.set(activeKey, record.id);
     if (kind === "delete") this.#withdrawBundles(subject);
     return record;
@@ -336,13 +345,12 @@ export class PrivacyRequests {
   }
 
   #withdrawBundles(subject: string): void {
-    for (const id of this.#bundles.keys()) {
-      if (this.#records.get(id)?.subject === subject) this.#bundles.delete(id);
-    }
+    for (const id of this.#subjectRequests.get(subject) ?? []) this.#bundles.delete(id);
   }
 
   #ownRows(subject: string): readonly PrivacyExportRow[] {
-    return [...this.#records.values()].filter(record => record.subject === subject).flatMap(record => {
+    return (this.#subjectRequests.get(subject) ?? []).flatMap(id => {
+      const record = this.#records.get(id)!;
       const row = (entries: readonly (readonly [string, PrivacyJsonScalar | bigint])[]): PrivacyExportRow => ({
         fields: entries.map(([name, value]) => ({ name, value, subject, disclosure: "subject-only" })),
       });
