@@ -9,11 +9,13 @@ authorized for merge, including after all CI jobs pass.
 [.github/workflows/ci.yml](../.github/workflows/ci.yml) runs on pull requests
 (activity types `opened`, `synchronize`, `reopened` and `labeled`), pushes to
 main, a nightly schedule (`cron: "17 1 * * *"`, 01:17 UTC) and manual
-dispatches (`workflow_dispatch`, without inputs). It has seven jobs: `changes`
+dispatches (`workflow_dispatch`, without inputs). It has eight jobs: `changes`
 picks the tier, `light` runs the light gate subset, four jobs (`build`, `unit`,
-`system`, `gates`) each have a Node 22 and a Node 24 leg, and `CI result`
-combines them. Every run that is not label-only reports the same eleven check
-names: `changes`, `light`, `build (22)` ... `gates (24)` and `CI result`. Which
+`system`, `gates`) each have a Node 22 and a Node 24 leg, `shards` runs the
+gates on parallel machines (see [Gate shards](#gate-shards-ci-30)), and
+`CI result` combines them. Every run that is not label-only reports the same
+eleven check names: `changes`, `light`, `build (22)` ... `gates (24)` and
+`CI result`, plus one `shards (<node>, <shard>)` check per shard that ran. Which
 legs do work depends on the tier (see [Two tiers (t296)](#two-tiers-t296);
 earlier: owner pick Q3 of 9 Dec 2026 late, CPU plan B of 10 Dec 2026, ci-05;
 T3 decisions t226 and t229 of 11 Dec 2026 and t247 of 12 Dec 2026).
@@ -26,8 +28,8 @@ is no longer special.
 | Run | Tier | Checks that do work | Synthetic performance measurement |
 | --- | --- | --- | --- |
 | Pull request that changes only light-eligible Markdown, without `full-ci` | light | `changes` (classifier), `light`, `CI result` | no |
-| Any other pull request without `full-ci`, draft or not | heavy | `changes` (classifier), `build (22)`, `gates (22)`, `CI result` | no (`BARK_PERF_RUN=0`) |
-| Pull request labelled `full-ci`, draft or not | full | `build`, `system` (e2e script only) and `gates` on 22 and 24, `CI result` | yes (`BARK_PERF_RUN=1`) |
+| Any other pull request without `full-ci`, draft or not | heavy | `changes` (classifier), `build (22)`, the Node 22 `shards`, `gates (22)`, `CI result` | no (`BARK_PERF_RUN=0`) |
+| Pull request labelled `full-ci`, draft or not | full | `build`, `system` (e2e script only), `shards` and `gates` on 22 and 24, `CI result` | yes (`BARK_PERF_RUN=1`) |
 | Push to `main` | full | as for `full-ci` | yes |
 | Nightly schedule, manual dispatch | full | as for `full-ci`, plus `unit (22)`, `unit (24)` and `system`'s `npm run test:system` | yes |
 | Label-only run: a `labeled` event that adds any label other than `full-ci` | none | none: all seven jobs skip at the job level | no |
@@ -183,8 +185,8 @@ local aggregate.
 **`CI result`** (`ci.yml:315-332`) needs every other job and runs after a
 failure too (`always()`, except on label-only runs). Its one step fails unless
 `changes` succeeded, the tier is `light`, `heavy` or `full`, the jobs that tier
-needs succeeded (light: `light`; heavy: `build`, `gates`; full: `build`,
-`system`, `gates`, `unit`), and no job failed or was cancelled. It prints the
+needs succeeded (light: `light`; heavy: `build`, `shards`, `gates`; full:
+`build`, `system`, `shards`, `gates`, `unit`), and no job failed or was cancelled. It prints the
 tier and every job's result. A skipped job counts as success only when the tier
 does not need it.
 
@@ -306,11 +308,10 @@ last stderr line is `failed: <name>, <name>, ...`, every failed gate in order.
 A red gate, such as `protected-regions` on the trunk on 9 Dec 2026, no
 longer hides the 41 gates after it. A failed run now takes as long as a
 passing one, and one gate's failure can leave state that fails a later gate.
-A full run must fit the `gates` job's time limit, which is 60 minutes (owner
-decision on #69, 9 Dec 2026; the other automatic jobs keep 30). All 80 gates
-took about 27 minutes on netcup on 9 Dec 2026. A run cut off at the limit
-prints no `failed:` line and leaves the summary at `running`, so it never
-counts as a pass.
+In CI each shard has 30 minutes, and the `gates` legs, which only read the
+results, have 10. (Before ci-30 one `gates` leg ran every gate and had 60, owner
+decision on #69, 9 Dec 2026.) A shard cut off at the limit uploads no result, so
+each of its gates fails in the `gates` leg.
 
 **Nightly full run and browser tests (ci-05, ci-07).** Since ci-07 the
 workflow has a `schedule:` trigger (`cron: "17 1 * * *"`, `ci.yml:10-11`), so the
@@ -331,6 +332,39 @@ repository. The browser tests
 (`npm --prefix apps/web run test:browser`) belong to full runs only (owner
 pick Q2 C of 10 Dec 2026), but they are not in the workflow yet: they need a
 browser download, which comes in its own supply-chain-checked pull request.
+
+## Gate shards (ci-30)
+
+Until ci-30 one machine per Node version ran all gates of
+`scripts/check-all.mjs` in a row. `scripts/gate-shards.mjs` now spreads them:
+
+| Shard | Gates |
+| --- | --- |
+| `unit-1` ... `unit-4` | `unit tests`, one part of the test files each (`BARK_TEST_SHARD`, `scripts/test-shards.mjs`) |
+| `selftest` | `selftest`, which edits tracked files while it runs |
+| `audit`, `cli` | the slow gates that must run alone on their machine |
+| `pool` | every other gate, up to four at once where `POOL_SAFE_GATES` allows it; also any gate nobody placed |
+| `perf` | `perf-budgets` alone, on full runs only; on a heavy run it reports `not-run` in `cli` |
+
+Each shard uploads `dist/gate-shard.json`: status and time per gate, and for a
+failed gate the excerpt that its own job log shows. `gates (22)` and `gates (24)`
+start no gate. They read these files and print, in `GATES` order, what one
+`npm run check` prints, with the same `failed:` line, summary and exit code. A
+gate passes there only with exactly one valid result from its shard, Node version
+and run mode. The four unit parts must also name the same file list and add up to
+it. A shard that crashed, was cancelled or is missing therefore fails its gates.
+
+A shard with a failed gate is red too, so "Re-run failed jobs" runs those gates
+again and judges them again. Locally nothing changes: `npm run check` still runs
+every gate on one machine. To repeat one shard after a build:
+`node scripts/gate-shards.mjs run unit-2`.
+
+A checkout that stalls (under 1000 bytes/s for 20 s) fails and
+`actions/checkout` tries again, up to 3 times (`GIT_HTTP_LOW_SPEED_LIMIT` and
+`GIT_HTTP_LOW_SPEED_TIME` in `ci.yml`), so one hung fetch does not hold the run.
+
+To add a shard, change the plan in `scripts/gate-shards.mjs` and the two matrix
+lists in `ci.yml`. The workflow schema fails until they are equal.
 
 ## Self-hosted runner execution policy (9 Dec 2026)
 
@@ -538,9 +572,9 @@ updates existing settings nor opens, approves or merges PRs.
 
 ## Gate artifacts
 
-Each `gates` leg that does work uploads only individually named reports, with
-a seven-day retention window: both legs on a full run, `gates (22)` alone on
-a heavy run. A light run uploads no artifact (the `light` job keeps its gate
+The shards and the `gates` legs upload only individually named reports, with
+a seven-day retention window: for Node 22 and 24 on a full run, for Node 22 alone
+on a heavy run. A light run uploads no artifact (the `light` job keeps its gate
 summary in the job log only). Read each artifact as evidence for **that run** and
 revision, not a stable release certificate.
 
@@ -550,7 +584,8 @@ revision, not a stable release certificate.
 | `open-node-` | `docs/audit/OPEN.md` | Unresolved audit findings; not an assertion that all findings are closed. |
 | `perf-budgets-node-` | `dist/perf-budgets-report.synthetic.json` | Advisory synthetic performance comparison, not a production latency SLO. Measured on full runs only; on a heavy run the report records `not-run`. |
 | `sbom-node-` | `dist/sbom.cdx.json` | Lockfile/inventory SBOM, not an independent licence or security audit. |
-| `gate-summary-node-` | `dist/gate-summary.json` | Gate execution summary; an omitted or unrun gate is not successful. |
+| `gate-summary-node-` | `dist/gate-summary.json` | Gate execution summary, from the `gates` leg; an omitted or unrun gate is not successful. `unit tests` shows the sum of its parts' times. |
+| `gate-shard-node-` (then also `-<shard>`) | `dist/gate-shard.json` | One shard's results, which the `gates` leg reads. |
 
 Report uploads are attempted after failure as well as success where possible;
 failure or cancellation before report generation can leave an artifact absent.

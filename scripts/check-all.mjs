@@ -239,7 +239,11 @@ export function gateJobs(env = process.env) {
 // Both drivers pass a fresh copy of the same options, so a pooled gate's process captures output exactly as a
 // 1-job run does. The TAP output of the full workspace now exceeds spawnSync's default 1 MiB buffer. Keep a
 // bounded capture for failure diagnostics without truncating a passing test run or ending it before its summary.
-const gateSpawnOptions = () => ({ stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+const gateSpawnOptions = (env = process.env) => {
+  if (!Object.hasOwn(env, "BARK_TEST_SHARD")) return { stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024 };
+  const { BARK_TEST_SHARD: _ignored, ...clean } = env;
+  return { stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024, env: clean };
+};
 
 // The pooled spawner runs the very same spawnSync call (command, arguments, options) on a worker thread. The
 // worker inherits this process's environment and working directory, so each gate starts exactly as in a
@@ -275,9 +279,15 @@ export function spawnInWorker(command, args, options) {
   });
 }
 
-/** One finished gate's console output, exactly as the 1-job run has always written it: [stdout, stderr]. */
-function gateOutput(name, run, ms) {
+/** One finished gate's console output, exactly as the 1-job run has always written it: [stdout, stderr].
+ * ci-30: a result that scripts/gate-shards.mjs merges carries `rendered`, the text this function wrote after the
+ * status line on the machine that ran the gate. A spawned process never has that field. */
+export function gateOutput(name, run, ms) {
   const lf = String.fromCharCode(10);
+  if (typeof run.rendered === "string") {
+    return [(run.status === 0 && !run.error ? "ok   " : "FAIL ") + name + " (" + ms + "ms)" + lf + run.rendered,
+      run.error ? "gate process error: " + run.error.message + lf : ""];
+  }
   if (run.status === 0 && !run.error) {
     // Advisory measurements must remain visible on a successful gate exit.
     return ["ok   " + name + " (" + ms + "ms)" + lf + (name === "perf-budgets" ? run.stdout ?? "" : ""), ""];
@@ -526,6 +536,9 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, ligh
 /** The command line. The pool size comes from the environment (gateJobs). A refused BARK_GATE_JOBS is an
  * invalid request, like an unknown gate: the old summary is discarded, no gate runs and the exit code is 2. */
 export function checkAll({ env = process.env, ...options } = {}) {
+  if (env.BARK_TEST_SHARD !== undefined) {
+    return runChecks({ ...options, refusal: "BARK_TEST_SHARD cannot be set on check-all; use scripts/gate-shards.mjs" });
+  }
   const pool = gateJobs(env);
   return pool.error !== undefined ? runChecks({ ...options, refusal: pool.error }) : runChecks({ ...options, jobs: pool.jobs });
 }

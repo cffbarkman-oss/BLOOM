@@ -17,7 +17,7 @@ permissions:
 # pull request. Any other `labeled` run gets its own concurrency group, so
 # it never cancels or queues behind the pull request's real run, and every job
 # skips at the job level (its skipped check is named `changes`, `build`, `unit`,
-# `system` or `gates`, or keeps the unexpanded matrix name for `light` and
+# `system`, `shards` or `gates`, or keeps the unexpanded matrix name for `light` and
 # `CI result`; never one of the real check names below).
 concurrency:
   group: ${{ format('ci-{0}', github.event.pull_request.number || github.ref) }}
@@ -26,13 +26,13 @@ concurrency:
 # Two tiers (ci-07, T3 t296, 13 Dec 2026, on top of owner pick Q3, CPU plan B,
 # T3 t226/t229 and t247; see docs/ci.md). The `changes` job picks the tier:
 # - full: a push to main, the nightly schedule, a manual dispatch, or a pull
-#   request labelled full-ci (BARK_CI_TRUNK). build, system and gates work on
-#   Node 22 and 24, gates with the perf measurement; system runs the e2e
-#   script. unit and system's test:system work only on the schedule and on a
-#   dispatch: gates' npm run check already runs both suites on every full run.
+#   request labelled full-ci (BARK_CI_TRUNK). build, system, shards and gates
+#   work on Node 22 and 24, shards with the perf measurement; system runs the
+#   e2e script. unit and system's test:system work only on the schedule and on
+#   a dispatch: the shards already run both suites on every full run.
 # - heavy: any other pull request whose changes are not all light-eligible
-#   Markdown (scripts/ci-tier.mjs; any doubt is heavy): build (22) and
-#   gates (22), which runs every gate and suite.
+#   Markdown (scripts/ci-tier.mjs; any doubt is heavy): build (22), the Node 22
+#   shards, which run every gate and suite, and gates (22), which judges them.
 # - light: a pull request that changes only light-eligible Markdown: the
 #   `light` job compiles packages/support only and runs
 #   `check-all.mjs --tier light` (LIGHT_GATES), without npm run build.
@@ -41,6 +41,10 @@ concurrency:
 # cancelled.
 env:
   BARK_CI_TRUNK: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')) && '1' || '0' }}
+  # A stalled fetch (under 1000 bytes/s for 20 s) fails, and actions/checkout
+  # tries it again, up to 3 times. Without this one hung checkout holds the run.
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+  GIT_HTTP_LOW_SPEED_TIME: "20"
 
 jobs:
   changes:
@@ -231,11 +235,90 @@ jobs:
       - run: node scripts/e2e.mjs
         if: needs.changes.outputs.tier == 'full'
 
-  gates:
+  # Every gate of the aggregate, spread over parallel machines (ci-30,
+  # scripts/gate-shards.mjs): the unit suite in four parts, the slow gates on
+  # machines of their own, everything else in `pool`, and on a full run the perf
+  # measurement alone on its machine. `gates` below judges the results.
+  shards:
     needs: changes
     if: ${{ needs.changes.outputs.tier == 'heavy' || needs.changes.outputs.tier == 'full' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ fromJSON(needs.changes.outputs.tier == 'full' && '[22, 24]' || '[22]') }}
+        shard: ${{ fromJSON(needs.changes.outputs.tier == 'full' && '["unit-1", "unit-2", "unit-3", "unit-4", "selftest", "audit", "cli", "pool", "perf"]' || '["unit-1", "unit-2", "unit-3", "unit-4", "selftest", "audit", "cli", "pool"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/gate-shards.mjs run ${{ matrix.shard }}
+        env:
+          BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}
+          BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+          BARK_SECRET_SCAN_EVENT: ${{ github.event_name }}
+          BARK_SECRET_SCAN_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+          BARK_GATE_JOBS: 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-shard-node-${{ matrix.node }}-${{ matrix.shard }}
+          path: dist/gate-shard.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == (needs.changes.outputs.tier == 'full' && 'perf' || 'cli')
+        with:
+          name: perf-budgets-node-${{ matrix.node }}
+          path: dist/perf-budgets-report.synthetic.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 'cli'
+        with:
+          name: sbom-node-${{ matrix.node }}
+          path: dist/sbom.cdx.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 'audit'
+        with:
+          name: status-node-${{ matrix.node }}
+          path: docs/frontier/STATUS.md
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 'audit'
+        with:
+          name: open-node-${{ matrix.node }}
+          path: docs/audit/OPEN.md
+          if-no-files-found: warn
+          retention-days: 7
+
+  # The verdict on every gate. No gate runs here: the shard results replace the
+  # processes, so the log, the `failed:` line, the summary and the exit code are
+  # those of `npm run check`, and a missing or incomplete result fails its gates.
+  gates:
+    needs: [changes, shards]
+    if: ${{ !cancelled() && (needs.changes.outputs.tier == 'heavy' || needs.changes.outputs.tier == 'full') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -244,65 +327,23 @@ jobs:
       - uses: actions/checkout@v4
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
-          ref: refs/heads/main
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
-        with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
           persist-credentials: false
-      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
-        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
       - uses: actions/setup-node@v4
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
-      - run: node scripts/lockfile-check.mjs
+      - uses: actions/download-artifact@v4
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
-      - run: npm ci
+        with:
+          pattern: gate-shard-node-${{ matrix.node }}-*
+          path: dist/gate-shards
+      # The queue runner reads this step by name.
+      - name: Run npm run check
         if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
-      - run: npm run build
-        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
-      # The complete aggregate, with its own runs of the workspace, system and
-      # e2e suites: on every pull request that is not light, and on every full run.
-      - run: npm run check
-        if: needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)
+        run: node scripts/gate-shards.mjs merge dist/gate-shards
         env:
           BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}
-          BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
-          BARK_SECRET_SCAN_EVENT: ${{ github.event_name }}
-          BARK_SECRET_SCAN_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
-      - uses: actions/upload-artifact@v4
-        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
-        with:
-          name: perf-budgets-node-${{ matrix.node }}
-          path: dist/perf-budgets-report.synthetic.json
-          if-no-files-found: warn
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
-        with:
-          name: sbom-node-${{ matrix.node }}
-          path: dist/sbom.cdx.json
-          if-no-files-found: warn
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
-        with:
-          name: status-node-${{ matrix.node }}
-          path: docs/frontier/STATUS.md
-          if-no-files-found: warn
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
-        with:
-          name: open-node-${{ matrix.node }}
-          path: docs/audit/OPEN.md
-          if-no-files-found: warn
-          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && (needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22))
         with:
@@ -313,7 +354,7 @@ jobs:
 
   ci-result:
     name: ${{ matrix.check }}
-    needs: [changes, light, build, unit, system, gates]
+    needs: [changes, light, build, unit, system, shards, gates]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -328,4 +369,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} changes=${{ needs.changes.result }} light=${{ needs.light.result }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} system=${{ needs.system.result }} gates=${{ needs.gates.result }}
+      - run: node scripts/ci-tier.mjs --result tier=${{ needs.changes.outputs.tier }} changes=${{ needs.changes.result }} light=${{ needs.light.result }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} system=${{ needs.system.result }} shards=${{ needs.shards.result }} gates=${{ needs.gates.result }}

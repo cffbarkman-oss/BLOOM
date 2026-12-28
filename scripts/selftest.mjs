@@ -563,7 +563,7 @@ mutation(
   "duplicate ci step",
   {
     file: ".github/workflows/ci.yml",
-    to: (original) => original + "      - run: npm run check" + String.fromCharCode(10),
+    to: (original) => original + "      - run: node scripts/gate-shards.mjs merge dist/gate-shards" + String.fromCharCode(10),
   },
   null,
   "verify-index.mjs --check",
@@ -682,10 +682,23 @@ function withoutCiStep(original, firstLine) {
 const ciRunStep = command => new RegExp("^ {6}- run: " + command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\n", "m");
 
 // CI must use the complete aggregate unchanged, not resume from a later gate or a stale copy.
-mutation("CI skips the start of local gates", {
+mutation("CI replaces the shards with a later start of the local gates", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("- run: npm run check", "- run: npm run check -- --from map"),
+  to: (original) => original.replace("- run: node scripts/gate-shards.mjs run ${{ matrix.shard }}", "- run: npm run check -- --from map"),
 }, null, "verify-index.mjs --check", "CI/local gate mismatch fails");
+// ci-30: the matrix must hold the whole shard plan, and only the merged results may decide.
+mutation("CI drops a gate shard", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replaceAll('"unit-3", ', ""),
+}, null, "verify-index.mjs --check", "every shard of the plan runs");
+mutation("CI gates ignore the shard results", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("run: node scripts/gate-shards.mjs merge dist/gate-shards", "run: node scripts/gate-shards.mjs merge dist/gate-shards || true"),
+}, null, "verify-index.mjs --check", "a failed gate fails the gates leg");
+mutation("a gate in no CI shard", {
+  file: "scripts/gate-shards.mjs",
+  to: (original) => original.replace('?? "pool"', '?? "none"'),
+}, null, "verify-index.mjs --check", "every gate of the manifest is in a shard");
 mutation("CI commit-scope event range missing", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace(/^ *BARK_COMMIT_SCOPE_BASE:.*\n/m, ""),
@@ -745,7 +758,7 @@ mutation("CI event checkout credentials persisted", {
 // Intentional overlap (ci-05, narrowed by ci-07/T3 t296): the direct unit job and
 // system's test:system step run on the nightly schedule and on a dispatch, next to
 // the aggregate; system's e2e script runs on every full run. On every other run the
-// aggregate in the gates legs is the only run of the workspace, system and offline
+// aggregate in the shards is the only run of the workspace, system and offline
 // e2e dry-run suites, so it must keep each of them.
 for (const command of ["npm test", "npm run test:system", "node scripts/e2e.mjs"]) {
   mutation("CI direct suite missing: " + command, {
@@ -757,13 +770,13 @@ for (const [gate, command] of [["unit tests", '["npm", "test"]'], ["system tests
   mutation("CI aggregate loses its " + gate + " gate", {
     file: "scripts/check-all.mjs",
     to: (original) => original.replace('  ["' + gate + '", ' + command + '],\n', ""),
-  }, null, "verify-index.mjs --check", "on other pull requests, gates (22) is the only run of this suite");
+  }, null, "verify-index.mjs --check", "on other pull requests, the Node 22 shards are the only run of this suite");
 }
 const heavyOrFull = "needs.changes.outputs.tier == 'full' || (needs.changes.outputs.tier == 'heavy' && matrix.node == 22)";
 mutation("CI pull requests skip the aggregate", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("      - run: npm run check\n        if: " + heavyOrFull + "\n", "      - run: npm run check\n        if: needs.changes.outputs.tier == 'full'\n"),
-}, null, "verify-index.mjs --check", "gates (22) runs every gate on every pull request that is not light");
+  to: (original) => original.replace("      - name: Run npm run check\n        if: " + heavyOrFull + "\n", "      - name: Run npm run check\n        if: needs.changes.outputs.tier == 'full'\n"),
+}, null, "verify-index.mjs --check", "gates (22) judges every gate on every pull request that is not light");
 mutation("CI measures perf on every pull request", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}", 'BARK_PERF_RUN: "1"'),

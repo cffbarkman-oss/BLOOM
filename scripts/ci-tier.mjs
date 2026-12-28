@@ -168,12 +168,12 @@ export function classifyRange(args, options = {}) {
   }
 }
 
-export const RESULT_JOBS = Object.freeze(["changes", "light", "build", "unit", "system", "gates"]);
+export const RESULT_JOBS = Object.freeze(["changes", "light", "build", "unit", "system", "shards", "gates"]);
 /** The jobs each tier needs to have succeeded (T3 t296). */
 export const REQUIRED_BY_TIER = Object.freeze({
   light: Object.freeze(["changes", "light"]),
-  heavy: Object.freeze(["changes", "build", "gates"]),
-  full: Object.freeze(["changes", "build", "system", "gates", "unit"]),
+  heavy: Object.freeze(["changes", "build", "shards", "gates"]),
+  full: Object.freeze(["changes", "build", "system", "shards", "gates", "unit"]),
 });
 
 /** The values GitHub gives `needs.<job>.result`. */
