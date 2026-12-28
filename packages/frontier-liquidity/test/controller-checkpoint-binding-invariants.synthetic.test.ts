@@ -17,7 +17,8 @@ const half = 1n << 63n;
 const binding: Binding = {
   ...labels, program: address(1), binaryHash: digest(payload), genesis: address(2), state: address(3),
   principalMint: address(4), feeMint: address(5), fees: address(6), intake: address(7), source: address(8),
-  principal: 101n, accrued: 2n * half - 3n, initialFeeBalance: 2n * half - 1n,
+  // Leave one unit of supply for the intake surplus.
+  principal: 101n, accrued: 2n * half - 4n, initialFeeBalance: 2n * half - 2n,
 };
 
 function deployment(program: string): [Account, Account] {
@@ -93,6 +94,7 @@ function bank(index: number, slot: number, amounts: { remaining: bigint; reserve
   state.writeBigInt64LE(1n, 272);
   state.writeBigUInt64LE(b.accrued, 280);
   const mint = Buffer.alloc(82);
+  mint.writeBigUInt64LE(2n * half - 1n, 36);
   mint[45] = 1;
   return {
     ...labels, index, slot, genesis: b.genesis,
@@ -109,10 +111,10 @@ function bank(index: number, slot: number, amounts: { remaining: bigint; reserve
 
 // The two middle claims round to the same Number. Two units remain outside the lot.
 const lastSlot = Number.MAX_SAFE_INTEGER;
-const middle = { remaining: half - 3n, reserve: half - 1n, intake: half };
+const middle = { remaining: half - 4n, reserve: half - 2n, intake: half };
 const opening = bank(0, 0, { remaining: binding.accrued, reserve: binding.initialFeeBalance, intake: 0n });
 const first = bank(1, lastSlot - 1, middle);
-const second = bank(2, lastSlot - 1, { remaining: half - 4n, reserve: half - 2n, intake: half + 1n });
+const second = bank(2, lastSlot - 1, { remaining: half - 5n, reserve: half - 3n, intake: half + 1n });
 const settled = bank(3, lastSlot, { remaining: 0n, reserve: 2n, intake: binding.accrued });
 const prefixes = [opening, first, second, settled];
 const expected: Checkpoint[] = [0n, half, half + 1n, binding.accrued].map(claimed => ({ position, claimed }));
@@ -154,6 +156,8 @@ test("verifyPrefixes binds each claim even with surplus in custody", () => {
   const funded = bank(1, first.slot, { ...middle, intake: half + 1n });
   const banks = [opening, funded, second, settled];
   assert.deepEqual(verifyPrefixes(binding, expected, banks).quarantinedSurplus[1], { ...noSurplus, intake: 1n });
+  const overflow = bank(1, first.slot, { ...middle, intake: half + 2n });
+  assert.throws(() => verifyPrefixes(binding, expected, [opening, overflow, second, settled]), refusal);
   const overstated = [expected[0], expected[2], expected[2], expected[3]];
   assert.throws(() => verifyPrefixes(binding, overstated, banks), refusal);
   for (const delta of [-1n, 1n]) {
