@@ -16,7 +16,7 @@
 
 import { detectTransactionVersion, programDataLines, type PublicKey, type TransactionVersion } from "@bark/solana";
 import { deriveBondingCurveAddress } from "./derive.js";
-import { decodePumpEvent, type PostCompleteBuyEvent } from "./events.js";
+import { decodePumpEvent, EventDecodeError, type PostCompleteBuyEvent } from "./events.js";
 import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import { toIndexableTrade, type IndexableTrade } from "./index-trades.js";
 
@@ -43,7 +43,10 @@ export interface DecodeResult {
    * How the indexer records it is a later decision (res-pump-effective-reserves F2).
    */
   postCompleteBuys: PostCompleteBuyEvent[];
-  /** Program data lines that were not decodable, e.g. truncated by the RPC. */
+  /**
+   * Program data lines that were not decodable, e.g. truncated by the RPC, or refused because a rate
+   * or time is not exactly a `number`. A refused line of an unknown layout counts below as well.
+   */
   unreadable: number;
   /** Data lines outside an established accepted program invocation. */
   unattributed: number;
@@ -54,6 +57,7 @@ export interface DecodeResult {
    * decoder knows ("extended-unknown"), priced or not. The venue program has probably changed (owner
    * pick A8): the indexer counts this and pauses the venue on the mainnet path. In the shape the
    * indexer's `DecodeOutcome.extendedUnknown` takes; this decoder reads logs, never accounts.
+   * An event refused for an inexact rate or time counts too.
    */
   extendedUnknown: { events: number };
   /** True when the transaction reverted; logs are not evidence of anything. */
@@ -163,9 +167,11 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
       }
       const pool = curveInTransaction(decoded.event.mint, accounts);
       result.trades.push(pool === undefined ? trade : { ...trade, pool });
-    } catch {
+    } catch (error) {
       // a truncated payload reaches here; one bad line must not discard the batch
       result.unreadable += 1;
+      // A refused value hides the event, not the drift: without this count the A8 pause is missed.
+      if (error instanceof EventDecodeError && error.extendedUnknown) result.extendedUnknown.events += 1;
     }
   }
 

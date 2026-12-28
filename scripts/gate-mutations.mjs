@@ -9,6 +9,8 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { GATES } from "./check-all.mjs";
+import { registersDriftNoticeOnly, registersMode } from "./counts.mjs";
+import { refreshRegisters } from "./registers-refresh.mjs";
 import { CASES as early } from "./gate-mutations-early.mjs";
 import { CASES as middle } from "./gate-mutations-middle.mjs";
 import { CASES as late } from "./gate-mutations-late.mjs";
@@ -18,21 +20,21 @@ export const DEFAULT_GATES = ["lockfile integrity", "counts", "frontier TODO reg
 const MAX_OUTPUT = 16 * 1024 * 1024, COPY = constants.COPYFILE_FICLONE;
 export const COMMAND_TIMEOUT_MS = 900_000; // per command, every case: fits a full `npm test` on a loaded host
 
+/** The catalogue is evidence only while every aggregate gate has exactly one usable case, in GATES order.
+ * This refuses a repeated, unknown, missing or misplaced case, and each case that could be reported as
+ * evidence though the gate rejected nothing: no mutation callback, a matcher that accepts a run
+ * that prints nothing, or an advisory label on a gate that has to fail. The full run, the guide and the
+ * default tests all start here, so a bad catalogue stops them before any copy is made.
+ */
 export function validateCases(cases = CASES, gates = GATES) {
   const names = cases.map(item => item.gate);
   const expected = gates.map(([name]) => name);
   if (new Set(names).size !== names.length || JSON.stringify(names) !== JSON.stringify(expected)) {
-    throw new Error("mutation manifest must match the ordered aggregate exactly");
+    throw new Error("mutation manifest must match the ordered aggregate exactly: " + manifestProblem(names, expected));
   }
   for (const item of cases) {
-    if (typeof item.description !== "string" || !item.description.trim() ||
-        typeof item.mutate !== "function" || !(item.expect instanceof RegExp) ||
-        item.expect.global || item.expect.sticky ||
-        (item.expectedStatus !== undefined && item.expectedStatus !== 0) ||
-        (item.expectedStatus === 0 && !item.advisory) ||
-        (item.command && !item.evidence)) {
-      throw new Error("invalid mutation case: " + item.gate);
-    }
+    const problem = caseProblem(item);
+    if (problem) throw new Error("invalid mutation case: " + item.gate + ": " + problem);
   }
 }
 
@@ -111,6 +113,19 @@ function childEnvironment(home) {
   return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
 }
 
+/**
+ * True when check-all's own index, counts and map gates report package-derived aggregate drift
+ * as a notice: a CI push to main or the nightly run (counts.mjs registersDriftNoticeOnly). There, main's
+ * aggregates may lag behind its fragments until the next registers refresh lands. The copies run without
+ * GITHUB_EVENT_NAME and GITHUB_REF (childEnvironment), so their gates stay strict. Only in that
+ * case runMutation renders the copy's aggregates from its fragments before the clean control,
+ * so the planted case is the only drift the control and the mutated run meet. Wherever the real
+ * gates are strict (pull requests, dispatch and local runs), the copy stays exactly as checked out.
+ */
+export function copyNeedsRegistersRefresh({ source = process.cwd(), env = process.env, mode } = {}) {
+  return registersDriftNoticeOnly({ mode: registersMode({ root: source, env, mode }), env }); // throws on an unknown explicit mode
+}
+
 function invoke(command, cwd, settings) {
   const [file, ...args] = command;
   const run = spawnSync(file === "node" ? process.execPath : file, args, {
@@ -118,7 +133,7 @@ function invoke(command, cwd, settings) {
   });
   return {
     status: run.status,
-    error: run.error?.code ?? run.signal,
+    signal: run.signal, error: run.error && String(run.error.code ?? run.error),
     output: (run.stdout ?? "") + "\n" + (run.stderr ?? ""),
   };
 }
@@ -126,13 +141,14 @@ function invoke(command, cwd, settings) {
 /** A nonzero status alone is not evidence: control must succeed and the
  * mutated command must finish with its expected, case-specific diagnostic. */
 export function assessMutation(control, mutated, item) {
-  if (control.error || control.status !== 0) return { result: "error", reason: "clean control did not pass" };
-  if (mutated.error || mutated.status === null) return { result: "error", reason: "mutated process did not complete" };
-  const statusMatches = item.expectedStatus === 0 ? mutated.status === 0 : mutated.status !== 0;
-  if (!statusMatches || !item.expect.test(mutated.output)) {
+  const unusable = evidenceProblem(control, mutated, item);
+  if (unusable) return { result: "error", reason: unusable };
+  const advisory = item.expectedStatus === 0, passed = mutated.status === 0;
+  if (passed && !advisory) return { result: "missed", reason: "mutated command passed: the planted violation was not rejected" };
+  if (passed !== advisory || !item.expect.test(mutated.output)) {
     return { result: "missed", reason: "exit/diagnostic did not match the planted case" };
   }
-  return { result: item.expectedStatus === 0 ? "advisory" : "caught" };
+  return { result: advisory ? "advisory" : "caught" };
 }
 
 export function runMutation(item, { source = process.cwd() } = {}) {
@@ -146,9 +162,10 @@ export function runMutation(item, { source = process.cwd() } = {}) {
     mkdirSync(home);
     writeFileSync(join(home, ".npmrc"), "update-notifier=false\n"); // npm reads HOME/.npmrc: no registry check for a newer npm
     copyTree(source, root);
+    if (copyNeedsRegistersRefresh({ source })) refreshRegisters({ root });
     const settings = childEnvironment(home);
     const control = invoke(command, root, settings);
-    if (control.error || control.status !== 0) {
+    if (controlProblem(control)) {
       return { gate: item.gate, ...assessMutation(control, {}, item), controlStatus: control.status,
         diagnostic: control.output.split("\n").slice(-12).join("\n") };
     }
@@ -171,8 +188,7 @@ export function renderGateGuide(root = process.cwd()) {
   const metadata = JSON.parse(readFileSync(join(root, "docs/verification.json"), "utf8")).entries;
   const rows = GATES.map(([name, command], index) => {
     const item = CASES[index];
-    const entry = metadata.find(candidate => candidate.command === command.join(" "));
-    if (!entry) throw new Error("verification metadata missing for " + name);
+    const entry = gateMetadata(metadata, name, command);
     const evidence = item.expectedStatus === 0 ? "Advisory (exit 0)" : "Nonzero exit";
     return "| " + [name, entry.proves, item.description, evidence + "; " + (item.evidence ?? "actual gate command")].map(cell).join(" | ") + " |";
   });
@@ -240,6 +256,81 @@ function main() {
   console.log("synthetic gate mutations: " + count("caught") + " caught, " + count("advisory") +
     " advisory, " + count("missed") + " missed, " + count("error") + " errors (" + results.length + " cases)");
   if (count("missed") || count("error")) process.exitCode = 1;
+}
+
+const filled = value => typeof value === "string" && value.trim() !== "";
+/** The gates whose own contract is exit zero with a warning. For any other gate an advisory label would
+ * report a mutated run that passed as evidence, so adding a name here needs its own review. */
+const ADVISORY_GATES = ["validator"];
+
+/** Names what differs between the case list and the aggregate, once validateCases has found that they differ. */
+function manifestProblem(names, expected) {
+  const problems = [
+    ...names.filter((name, index) => names.indexOf(name) !== index).map(name => "duplicate case: " + name),
+    ...names.filter(name => !expected.includes(name)).map(name => "unknown gate: " + name),
+    ...expected.filter(name => !names.includes(name)).map(name => "no case for gate: " + name),
+  ];
+  return problems.join("; ") || "the order differs or the aggregate repeats a gate";
+}
+
+/** What makes one catalogue case unusable, or null. */
+function caseProblem(item) {
+  if (!filled(item.description)) return "missing description";
+  if (typeof item.mutate !== "function") return "missing mutation callback";
+  const matcher = matcherProblem(item.expect);
+  if (matcher) return matcher;
+  const advisory = item.expectedStatus === 0;
+  if (item.expectedStatus !== undefined && !advisory) return "expectedStatus must be 0 or absent";
+  if (advisory !== (item.advisory === true)) return "advisory: true and expectedStatus: 0 must be set together";
+  if (advisory && !ADVISORY_GATES.includes(item.gate)) return "only these gates may be advisory: " + ADVISORY_GATES.join(", ");
+  if ((advisory || item.command !== undefined) && !filled(item.evidence)) return "missing evidence text";
+  return null;
+}
+
+/** An expected-failure matcher is evidence only if it can fail. A command that prints nothing still yields
+ * the newline invoke() puts between stdout and stderr, so a matcher that accepts that accepts every run. */
+function matcherProblem(expect) {
+  if (!(expect instanceof RegExp)) return "expected-failure matcher is not a RegExp";
+  if (expect.global || expect.sticky) return "expected-failure matcher is stateful (g or y flag)";
+  if (expect.test("") || expect.test("\n")) return "expected-failure matcher is empty: it accepts a run that prints nothing";
+  return null;
+}
+
+/** Why a child run gives no result, or null. A run that was killed or timed out proves nothing, even when its
+ * output already holds the expected text. sh and npm report a killed child as exit 128 plus the signal number. */
+function unfinished(run) {
+  if (run.error) return String(run.error);
+  if (run.signal) return String(run.signal);
+  if (!Number.isInteger(run.status) || typeof run.output !== "string") return "no exit status or output";
+  if (run.status > 128 && run.status <= 128 + 64) return "exit " + run.status + ": killed by signal " + (run.status - 128);
+  return null;
+}
+
+function controlProblem(control) {
+  const cause = unfinished(control) ?? (control.status === 0 ? null : "exit " + control.status);
+  return cause && "clean control did not pass (" + cause + ")";
+}
+
+/** Why a control and mutated pair supports no verdict at all, or null. The control must also be silent about
+ * the planted violation: a diagnostic it already prints does not show what made the mutated run fail. An
+ * advisory gate is exempt, because on a host without its toolchain it prints the same warning both times. */
+function evidenceProblem(control, mutated, item) {
+  const failed = controlProblem(control);
+  if (failed) return failed;
+  const cut = unfinished(mutated);
+  if (cut) return "mutated process did not complete (" + cut + ")";
+  const matcher = matcherProblem(item.expect);
+  if (matcher) return matcher;
+  if (item.expectedStatus !== 0 && item.expect.test(control.output)) return "clean control already prints the expected diagnostic";
+  return null;
+}
+
+/** The one verification entry for a gate's command. With two, the guide would depend on their order. */
+function gateMetadata(metadata, name, command) {
+  const matches = metadata.filter(entry => entry.command === command.join(" "));
+  if (matches.length !== 1) throw new Error("verification metadata " + (matches.length ? "repeated" : "missing") + " for " + name);
+  if (!filled(matches[0].proves)) throw new Error("verification metadata has no proves text for " + name);
+  return matches[0];
 }
 
 /** The hand-written sections of the generated guide: when the full suite is run

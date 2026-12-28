@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { decodeCursor, paginate } from "@bark/api";
+import { clampLimit, decodeCursor, paginate } from "@bark/api";
 import { CompliancePendingError, reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import { assertTime, requireRead } from "./moderation.js";
@@ -28,17 +28,20 @@ const defaults: SocialVisibility = { isHidden: () => false };
 type Preference = Extract<SocialRecord, { kind: "preference" }>;
 type Hold = { readonly postId: string; readonly authorId: string; readonly evidence: AbuseEvidence };
 
+/** Read-only: a caller may still hold one state while the service moves on to the next. */
 interface State {
-  profiles: Map<string, ProfileData>;
-  wallets: Map<string, Extract<SocialRecord, { kind: "wallet" }>>;
-  follows: Map<string, Follow>;
-  friendships: Map<string, Friendship>;
-  preferences: Map<string, Preference>;
-  posts: Map<string, Post[]>;
-  holds: Map<string, Hold>;
-  abuseAppeals: Map<string, AppealRecord>;
-  guarded: boolean;
-  lastAt: number;
+  readonly ids: ReadonlySet<string>;
+  readonly lastId: string;
+  readonly profiles: ReadonlyMap<string, ProfileData>;
+  readonly wallets: ReadonlyMap<string, Extract<SocialRecord, { kind: "wallet" }>>;
+  readonly follows: ReadonlyMap<string, Follow>;
+  readonly friendships: ReadonlyMap<string, Friendship>;
+  readonly preferences: ReadonlyMap<string, Preference>;
+  readonly posts: ReadonlyMap<string, readonly Post[]>;
+  readonly holds: ReadonlyMap<string, Hold>;
+  readonly abuseAppeals: ReadonlyMap<string, AppealRecord>;
+  readonly guarded: boolean;
+  readonly lastAt: number;
 }
 
 function invalid(): never { throw new SocialInputError("Invalid social input"); }
@@ -225,17 +228,20 @@ function transitionFriendship(s: State, actor: string, target: string, action: F
 
 /** Pure replay validates every entry (including superseded revisions), exact DTO
  * shape, cross-record identity/state transitions and sanitizer consistency.
- * A valid local journal is not evidence of external identity or authorization. */
-function replay(records: readonly SocialRecord[]): State {
-  const state: State = {
-    profiles: new Map(), wallets: new Map(), follows: new Map(), friendships: new Map(),
-    preferences: new Map(), posts: new Map(), holds: new Map(), abuseAppeals: new Map(), guarded: false, lastAt: 0,
+ * A valid local journal is not evidence of external identity or authorization.
+ * `from`, the replay of every earlier record, is copied and never changed:
+ * entries are replaced, not edited, so copying the containers is enough. */
+function replay(records: readonly SocialRecord[], from?: State): State {
+  const state = {
+    ids: new Set(from?.ids), lastId: from?.lastId ?? "",
+    profiles: new Map(from?.profiles), wallets: new Map(from?.wallets), follows: new Map(from?.follows),
+    friendships: new Map(from?.friendships), preferences: new Map(from?.preferences), posts: new Map(from?.posts),
+    holds: new Map(from?.holds), abuseAppeals: new Map(from?.abuseAppeals), guarded: from?.guarded ?? false, lastAt: from?.lastAt ?? 0,
   };
-  const ids = new Set<string>();
   for (const record of records) {
     identifier(record.id); time(record.at);
-    if (ids.has(record.id) || record.at < state.lastAt) invalid();
-    ids.add(record.id); state.lastAt = record.at;
+    if (state.ids.has(record.id) || record.at < state.lastAt) invalid();
+    state.ids.add(record.id); state.lastId = record.id; state.lastAt = record.at;
     const base = { id: record.id, at: record.at };
     let canonical: SocialRecord;
     switch (record.kind) {
@@ -351,6 +357,7 @@ export class SocialService {
   private readonly moderation: SocialVisibility;
   private readonly abuse?: AbusePolicy;
   private writeFailed = false;
+  private kept?: State;
   constructor(private readonly repository: CommunityRepository<SocialRecord>, private readonly clock: () => number, options: SocialOptions = {}) {
     const hosts = options.allowedHosts ?? [];
     validateAllowedHosts(hosts);
@@ -370,8 +377,20 @@ export class SocialService {
 
   private state(): State {
     if (this.writeFailed) throw new Error("Social journal write failed; reopen and validate before reads or writes");
-    try { return replay(this.repository.all()); }
+    try { return this.load(); }
     catch (error) { throw new Error("Invalid social journal", { cause: error }); }
+  }
+  /** The replay of the whole journal as it is now. The kept replay is only a
+   * start: on every call the journal must confirm it ends where that replay
+   * ended, and names what came after. Without that, everything is replayed.
+   * A refused record leaves the kept replay as it was, so it is refused again. */
+  private load(): State {
+    const kept = this.kept, reader = this.repository.all; // the one used is the one vouched for
+    const since = (s: State) => this.repository.since?.(s.ids.size, s.lastId, reader);
+    const added = kept && since(kept);
+    const s = !added ? replay(reader.call(this.repository)) : added.length ? replay(added, kept) : kept;
+    if (added ?? since(s)) this.kept = s;
+    return s;
   }
   private actor(identity: CommunityIdentity): string {
     try { requireRead(identity); identifier(identity.principalId); }
@@ -384,7 +403,7 @@ export class SocialService {
     return { id: "social-event-" + randomUUID(), at };
   }
   private append(record: SocialRecord, publication = false): void {
-    replay([...this.repository.all(), record]);
+    replay([record], this.load());
     // A current policy check must precede the effect even after the journal
     // adapter has run. A refusal is not an uncertain append acknowledgment.
     if (publication) requireReconCompliance("publication");
@@ -403,26 +422,37 @@ export class SocialService {
       .map(item => ({ walletId: item.walletId, association: "user-statement" as const })),
       ...(moderationLabels.length ? { moderationLabels } : {}) });
   }
-  private labels(target: SocialTarget) {
-    return (this.moderation.labels?.(target) ?? []).map(ground => ({ ground, status: "reported-not-verified" as const }));
+  /** One read of moderation, for a call that asks about a whole list. A port
+   * without views is asked live. An incomplete view is refused: without its
+   * answer, a removed post would read as "not removed". */
+  private moderationView(): SocialVisibility {
+    const view = this.moderation.view?.();
+    if (!view) return this.moderation;
+    if ((this.moderation.isRemovedFromListings && !view.isRemovedFromListings) || (this.moderation.labels && !view.labels)) {
+      throw new Error("Social moderation view is incomplete");
+    }
+    return view;
   }
-  private postView(post: Post): Post {
-    const moderationLabels = this.labels({ kind: "post", id: post.id });
+  private labels(target: SocialTarget, moderation = this.moderation) {
+    return (moderation.labels?.(target) ?? []).map(ground => ({ ground, status: "reported-not-verified" as const }));
+  }
+  private postView(post: Post, moderation = this.moderation): Post {
+    const moderationLabels = this.labels({ kind: "post", id: post.id }, moderation);
     return structuredClone({ ...post, ...(moderationLabels.length ? { moderationLabels } : {}) });
   }
   private excluded(s: State, viewer: string, owner: string): boolean {
     return blocked(s, viewer, owner) || muted(s, viewer, owner);
   }
-  private visible(s: State, viewer: string, owner: string, shown: Visibility): boolean {
-    if (this.excluded(s, viewer, owner) || this.moderation.isHidden({ kind: "profile", id: owner }) !== false) return false;
+  private visible(s: State, viewer: string, owner: string, shown: Visibility, moderation = this.moderation): boolean {
+    if (this.excluded(s, viewer, owner) || moderation.isHidden({ kind: "profile", id: owner }) !== false) return false;
     return viewer === owner || shown === "public" ||
       (shown === "followers" && follows(s, viewer, owner)) ||
       (shown === "friends" && friendship(s, viewer, owner)?.state === "accepted");
   }
-  private postVisible(s: State, viewer: string, post: Post): boolean {
+  private postVisible(s: State, viewer: string, post: Post, moderation = this.moderation): boolean {
     // Historic structurally valid records remain replayable. Policy-held
     // revisions, like moderated revisions, cannot appear in a normal view.
-    return !s.holds.has(post.id) && this.visible(s, viewer, post.authorId, post.visibility) && this.moderation.isHidden({ kind: "post", id: post.id }) === false &&
+    return !s.holds.has(post.id) && this.visible(s, viewer, post.authorId, post.visibility, moderation) && moderation.isHidden({ kind: "post", id: post.id }) === false &&
       contentAllowed(post.content, this.hosts);
   }
   private assess(s: State, post: Post): AbuseAssessment | undefined {
@@ -639,21 +669,39 @@ export class SocialService {
     else if (kind === "profile" || kind === "asset") identifier(targetId);
     else invalid();
     const scope = socialFeedScope(viewer, kind, targetId);
-    if (options.cursor !== undefined && decodeCursor(options.cursor, scope) === null) invalid();
+    const { cursor } = options, limit = options.limit ?? 50;
+    const last = cursor === undefined ? undefined : decodeCursor(cursor, scope);
+    if (last === null) invalid();
     const s = this.state();
+    // The walk and the page items read this one view. It ends with the call.
+    const moderation = this.moderationView();
     // Stable newest-created order (append ordinal breaks equal timestamps); edits
-    // do not reorder old posts. Visibility filtering precedes cursor selection.
-    const ordered = [...s.posts.values()].reverse().map(history => history.at(-1)!)
-      .filter(post => reconCompliance("publication").state === "allow" && (kind === "home" ? follows(s, viewer, post.authorId) :
-        kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
-        this.postVisible(s, viewer, post) &&
-        this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
-        this.moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true);
-    const page = paginate(ordered, options.limit ?? 50, options.cursor, scope);
-    const items = page.items.map(post => this.postView(post));
+    // do not reorder old posts. Only ids here: the walk opens a post when it gets there.
+    const newest = [...s.posts.keys()].reverse();
+    const listed = (post: Post) => (kind === "home" ? follows(s, viewer, post.authorId) :
+      kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
+      reconCompliance("publication").state === "allow" &&
+      this.postVisible(s, viewer, post, moderation) &&
+      moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
+      moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true;
+    // Walk only as far as this page needs: its own posts and one more, which
+    // tells paginate() that a next page exists. The walk starts at the cursor's
+    // post while this feed still shows it. Otherwise it starts at the newest
+    // post, as paginate() does for an unknown cursor.
+    const found: Post[] = [];
+    const visit = (id: string) => {
+      const post = s.posts.get(id)!.at(-1)!;
+      if (listed(post)) found.push(post);
+    };
+    const resume = last === undefined ? -1 : newest.indexOf(last);
+    if (resume >= 0) visit(newest[resume]!);
+    const enough = found.length + clampLimit(limit) + 1;
+    for (let i = found.length ? resume + 1 : 0; i < newest.length && found.length < enough; i++) visit(newest[i]!);
+    const page = paginate(found, limit, cursor, scope);
+    const items = page.items.map(post => this.postView(post, moderation));
     // Host projection callbacks cannot restore an earlier permitted view.
     return reconCompliance("publication").state === "allow" ? { ...page, items } :
-      paginate([], options.limit ?? 50, options.cursor, scope);
+      paginate([], limit, cursor, scope);
   }
 
   /** Trusted host only: independent of visibility, so an appeal can identify its affected author. */

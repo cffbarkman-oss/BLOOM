@@ -3,8 +3,36 @@ import { isStaticChartSvg } from "@bark/chart";
 
 const NL = String.fromCharCode(10);
 
-/** Everything user-supplied passes through here; a token symbol is not trusted markup. */
+/** A UTF-16 surrogate half without its partner: not a character, so no HTML encoder can write it. */
+function hasLoneSurrogate(value: string): boolean {
+  for (let at = 0; at < value.length; at += 1) {
+    const unit = value.charCodeAt(at);
+    if (unit >= 0xdc00 && unit <= 0xdfff) return true;
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      // charCodeAt past the end is NaN, which fails both comparisons: a trailing high half is lone.
+      const next = value.charCodeAt(at + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      at += 1;
+    }
+  }
+  return false;
+}
+
+/**
+ * Everything user-supplied passes through here; a token symbol is not trusted markup.
+ *
+ * Input the encoder cannot write faithfully is refused rather than repaired: a non-string (captured
+ * JSON is not a TypeScript guarantee, and an object's own `replace` would bypass the escaping), a NUL
+ * (the HTML parser swaps it for U+FFFD, so the reader would not see what was supplied) and a lone
+ * surrogate (no character at all; the UTF-8 encoder would emit U+FFFD instead). The message names the
+ * rule and never the value, so a refusal cannot echo the untrusted text.
+ */
 export function escapeHtml(value: string): string {
+  if (typeof value !== "string") {
+    throw new TypeError("escapeHtml expects a string, got " + (value === null ? "null" : typeof value));
+  }
+  if (value.includes("\u0000")) throw new RangeError("escapeHtml refuses a NUL character");
+  if (hasLoneSurrogate(value)) throw new RangeError("escapeHtml refuses a lone UTF-16 surrogate");
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -16,28 +44,174 @@ export function escapeHtml(value: string): string {
 export interface VenueRow {
   venue: string;
   pairs: number;
+  /** Summed over the pairs that publish a figure: only a floor when `liquidityUnknownPairs` is above 0. */
   liquidityUsd: number;
   volume24hUsd: number;
+  /**
+   * How many of `pairs` have no known USD liquidity; summariseDexVenues (@bark/venues) sets it.
+   * Absent or 0 means every pair was measured, and only then is a `liquidityUsd` of 0 a real zero.
+   */
+  liquidityUnknownPairs?: number;
 }
 
 export interface PageHtmlView {
   mint: string;
-  /** Where the token trades, when the caller supplied a venue snapshot. */
+  /** Where the token trades. Absent means no snapshot was supplied; an empty list is a snapshot that held no rows. */
   venues?: VenueRow[];
-  /** The price spread the venues disagree by, printed rather than averaged. */
+  /**
+   * The price spread the venues disagree by, printed rather than averaged. Null means it was looked for
+   * and fewer than two venues quoted a price; absent means the caller supplied no result either way.
+   */
   spread?: { low: number; high: number; lowVenue: string; highVenue: string; ratio: number } | null;
-  /** When the venue snapshot was taken; a page that prints prices must print their age. */
+  /** When the venue snapshot was taken; a page that prints prices must print their age, or say it has none. */
   venuesCapturedAt?: string;
   /** Rendered label/value pairs, in the order a reader should meet them. */
   facts: Array<{ label: string; value: string }>;
   risks: RiskFactor[];
   /** Supplied caller verdict and cautions, never inferred by the renderer. */
   authenticity?: { verified: boolean; warnings: string[] };
+  /** What the page could not show. With no `svg`, a "chart (<reason>)" entry is the chart section's text. */
   missing: string[];
   /** Static output of @bark/chart (or an empty SVG placeholder); not arbitrary markup. */
   svg: string | null;
   store: string;
   generatedAt: string;
+}
+
+function kindOf(value: unknown): string {
+  return value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+}
+
+function requireNumber(value: unknown, field: string): number {
+  if (typeof value !== "number") throw new TypeError(field + " must be a number, got " + kindOf(value));
+  return value;
+}
+
+/**
+ * Venue and spread numbers are checked before anything is printed: NaN, an infinity or a negative
+ * total would otherwise render as a confident "NaN USD liquidity" or "Spread Infinity%". The rules are
+ * the invariants summariseDexVenues (@bark/venues) already guarantees, so a well-formed snapshot
+ * renders as before. A spread is checked even when no venue row prints it: the whole view is valid,
+ * or no page renders.
+ */
+function assertVenueNumbers(view: PageHtmlView): void {
+  const venues: unknown = view.venues ?? [];
+  if (!Array.isArray(venues)) throw new TypeError("venues must be an array, got " + kindOf(venues));
+  // An index loop, not forEach: a hole in a sparse list is an invalid row and is never skipped.
+  for (let at = 0; at < venues.length; at += 1) {
+    const field = "venues[" + at + "]";
+    const venue: unknown = venues[at];
+    if (venue === null || typeof venue !== "object") throw new TypeError(field + " must be an object, got " + kindOf(venue));
+    const { pairs, liquidityUsd, volume24hUsd, liquidityUnknownPairs } = venue as Record<string, unknown>;
+    const count = requireNumber(pairs, field + ".pairs");
+    if (!Number.isSafeInteger(count) || count < 0) throw new RangeError(field + ".pairs must be a nonnegative safe integer");
+    for (const [name, value] of [["liquidityUsd", liquidityUsd], ["volume24hUsd", volume24hUsd]] as const) {
+      const usd = requireNumber(value, field + "." + name);
+      if (!Number.isFinite(usd) || usd < 0) throw new RangeError(field + "." + name + " must be a finite nonnegative number");
+    }
+    // Only undefined counts as absent: a captured null is malformed, not a claim that every pair is known.
+    if (liquidityUnknownPairs !== undefined) {
+      const unknown = requireNumber(liquidityUnknownPairs, field + ".liquidityUnknownPairs");
+      if (!Number.isSafeInteger(unknown) || unknown < 0 || unknown > count) {
+        throw new RangeError(field + ".liquidityUnknownPairs must be a safe integer from 0 to pairs");
+      }
+    }
+  }
+  const spread = view.spread;
+  if (spread === null || spread === undefined) return;
+  for (const name of ["low", "high", "ratio"] as const) {
+    const value = requireNumber(spread[name], "spread." + name);
+    if (!Number.isFinite(value) || value <= 0) throw new RangeError("spread." + name + " must be a finite positive number");
+  }
+  if (spread.low > spread.high) throw new RangeError("spread.low must not exceed spread.high");
+  if (spread.ratio < 1) throw new RangeError("spread.ratio must be at least 1");
+  // A finite ratio near Number.MAX_VALUE still overflows once it becomes a percentage.
+  if (!Number.isFinite((spread.ratio - 1) * 100)) throw new RangeError("spread.ratio is too large to print as a percentage");
+}
+
+/**
+ * Whole US dollars with thousands separators; adding +0 turns a negative zero into 0, never "-0".
+ * A positive amount that rounds to 0 is no measured zero: it prints as "less than 1".
+ */
+function wholeUsd(value: number): string {
+  const rounded = Math.round(value) + 0;
+  return rounded === 0 && value > 0 ? "less than 1" : rounded.toLocaleString("en-US");
+}
+
+/**
+ * A venue's liquidity cell, which never prints a missing figure as a measured one.
+ *
+ * With no known pair the stored total measures nothing, so no number is printed. With some unknown the
+ * total is a lower bound and is rounded down: rounding 1,234.5 up to "at least 1,235" would claim more
+ * than was measured, and a floor below 1 is "at least 0", the only whole-dollar bound that holds. The
+ * zero test comes first, so a row with 0 pairs is a plain zero, not unknown.
+ */
+function liquidityText(venue: VenueRow): string {
+  const unknown = venue.liquidityUnknownPairs ?? 0;
+  if (unknown === 0) return wholeUsd(venue.liquidityUsd) + " USD liquidity";
+  if (unknown === venue.pairs) return "liquidity unknown";
+  return "at least " + wholeUsd(Math.floor(venue.liquidityUsd)) + " USD liquidity (" + unknown + " pair(s) unknown)";
+}
+
+/** The spread sentence under the venue table: "measured, none found" and "not supplied" stay apart. */
+function spreadText(spread: PageHtmlView["spread"]): string {
+  if (spread === undefined) return '    <p class="muted">No spread measured: no spread result was supplied.</p>';
+  if (spread === null) return '    <p class="muted">No spread measured: fewer than two venues quoted a price.</p>';
+  return "    <p>Spread " + ((spread.ratio - 1) * 100).toFixed(2) + "% between " +
+    escapeHtml(spread.lowVenue) + " (low " + escapeHtml(String(spread.low)) + ") and " +
+    escapeHtml(spread.highVenue) + " (high " + escapeHtml(String(spread.high)) + "). Reported, not averaged.</p>";
+}
+
+/**
+ * The Venues section, or no lines at all when no snapshot was supplied.
+ *
+ * An empty snapshot is evidence that somebody looked, so it gets a sentence of its own; with no rows
+ * there is nothing a spread could describe. Either way the section states the snapshot's age or that
+ * the age is missing: undated prices must not read as current ones.
+ */
+function venuesSection(view: PageHtmlView): string[] {
+  // Captured JSON may carry a null the type forbids; assertVenueNumbers also reads it as absent.
+  if (view.venues === undefined || view.venues === null) return [];
+  const body = view.venues.length === 0
+    ? ['    <p class="muted">The supplied snapshot held no venue rows.</p>']
+    : [
+      "    <table>",
+      ...view.venues.map((venue) =>
+        "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + escapeHtml(String(venue.pairs)) + " pair(s), " +
+        liquidityText(venue) + ", " +
+        wholeUsd(venue.volume24hUsd) + " USD 24h</td></tr>",
+      ),
+      "    </table>",
+      spreadText(view.spread),
+    ];
+  const captured = view.venuesCapturedAt === undefined
+    ? "Snapshot time not supplied."
+    : "Snapshot captured " + escapeHtml(view.venuesCapturedAt) + ".";
+  return ["  <section>", "    <h2>Venues</h2>", ...body, '    <p class="muted">' + captured + "</p>", "  </section>"];
+}
+
+const CHART_MISSING_PREFIX = "chart (";
+
+/**
+ * Why there is no chart, from the caller's own "chart (<reason>)" entry in `missing`.
+ *
+ * The wrapper is removed only when it is closed and holds some text; any other entry with the prefix is
+ * returned whole, so nothing the caller supplied is lost. Null when the caller named no chart reason.
+ */
+function chartMissingReason(missing: readonly string[]): string | null {
+  const entry = missing.find((item) => item.startsWith(CHART_MISSING_PREFIX));
+  if (entry === undefined) return null;
+  const reason = entry.endsWith(")") ? entry.slice(CHART_MISSING_PREFIX.length, -1).trim() : "";
+  return reason === "" ? entry : reason;
+}
+
+/** The first `count` code points: a short label never splits a surrogate pair into lone halves. */
+function leadingCodePoints(value: string, count: number): string {
+  let end = 0;
+  for (let seen = 0; seen < count && end < value.length; seen += 1) {
+    end += (value.codePointAt(end) as number) > 0xffff ? 2 : 1;
+  }
+  return value.slice(0, end);
 }
 
 /**
@@ -51,6 +225,7 @@ export interface PageHtmlView {
  */
 export function renderHtmlPage(view: PageHtmlView): string {
   if (view.svg !== null && !isStaticChartSvg(view.svg)) throw new Error("invalid chart SVG");
+  assertVenueNumbers(view);
   const authenticity = view.authenticity;
   const cautionFacts = authenticity === undefined || (!authenticity.verified && authenticity.warnings.length === 0)
     ? [{ label: "authenticity", value: "cautions unavailable" }]
@@ -63,19 +238,13 @@ export function renderHtmlPage(view: PageHtmlView): string {
     '      <li class="risk ' + escapeHtml(risk.severity) + '"><strong>' + escapeHtml(risk.severity) + "</strong> " + escapeHtml(risk.id) + ": " + escapeHtml(risk.sentence) + "</li>",
   );
   const missing = view.missing.map((item) => "      <li>" + escapeHtml(item) + "</li>");
-  const venueRows = (view.venues ?? []).map((venue) =>
-    "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + escapeHtml(String(venue.pairs)) + " pair(s), " +
-    Math.round(venue.liquidityUsd).toLocaleString("en-US") + " USD liquidity, " +
-    Math.round(venue.volume24hUsd).toLocaleString("en-US") + " USD 24h</td></tr>",
-  );
-  const spreadLine = view.spread === null || view.spread === undefined
-    ? '    <p class="muted">No spread measured: fewer than two venues quoted a price.</p>'
-    : "    <p>Spread " + ((view.spread.ratio - 1) * 100).toFixed(2) + "% between " +
-      escapeHtml(view.spread.lowVenue) + " (low " + escapeHtml(String(view.spread.low)) + ") and " +
-      escapeHtml(view.spread.highVenue) + " (high " + escapeHtml(String(view.spread.high)) + "). Reported, not averaged.</p>";
+  // Trades that could not be charted are not "no trades": a stated reason replaces that sentence.
+  const chartReason = view.svg === null ? chartMissingReason(view.missing) : null;
   const chart = view.svg !== null
     ? "  <section>" + NL + "    <h2>Chart</h2>" + NL + '    <div class="chart">' + view.svg + "</div>" + NL + "  </section>"
-    : '  <section><h2>Chart</h2><p class="muted">No trades for this mint in this store.</p></section>';
+    : '  <section><h2>Chart</h2><p class="muted">' +
+      (chartReason === null ? "No trades for this mint in this store." : "Not shown: " + escapeHtml(chartReason)) +
+      "</p></section>";
 
   return [
     "<!doctype html>",
@@ -83,7 +252,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
     "  <head>",
     '    <meta charset="utf-8">',
     '    <meta name="viewport" content="width=device-width, initial-scale=1">',
-    "    <title>" + escapeHtml(view.mint.slice(0, 8)) + " - Bark</title>",
+    "    <title>" + escapeHtml(leadingCodePoints(view.mint, 8)) + " - Bark</title>",
     "    <style>",
     "      body { background: #12100e; color: #efe6d8; font: 15px/1.5 ui-sans-serif, system-ui; margin: 2rem auto; max-width: 960px; padding: 0 1rem; }",
     "      h1 { font-weight: 600; letter-spacing: -0.01em; }",
@@ -110,7 +279,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
     "    </table>",
     "  </section>",
   ]
-    .concat(venueRows.length > 0 ? ["  <section>", "    <h2>Venues</h2>", "    <table>", ...venueRows, "    </table>", spreadLine, ...(view.venuesCapturedAt !== undefined ? ['    <p class="muted">Snapshot captured ' + escapeHtml(view.venuesCapturedAt) + ".</p>"] : []), "  </section>"] : [])
+    .concat(venuesSection(view))
     .concat(riskItems.length > 0 ? ['  <section>', "    <h2>Risks (supplied, not fetched)</h2>", "    <ul>", ...riskItems, "    </ul>", "  </section>"] : [])
     .concat([
       "  <section>",

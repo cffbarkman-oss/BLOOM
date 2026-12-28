@@ -2,12 +2,19 @@
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { isClaimFact } from "./claim-facts.js";
 import { decodeRecord, encodeRecord, parseRecord } from "./codec.js";
-import type { LedgerRecord } from "./types.js";
+import type { BeneficiaryId, ClaimReceipt, JournalEntry, LedgerRecord, ProjectId } from "./types.js";
 
 export interface LedgerReadStore {
   /** Detached records in append order, not an authoritative or complete history. */
   records(): readonly LedgerRecord[];
+  /**
+   * Optional scoped read: detached matching records in append order, exactly the facts that a caller
+   * would select from records(). It throws whenever records() would throw. An empty result means no
+   * record matched, never a zero balance. A store without it is read through records().
+   */
+  claimFacts?(projectId: ProjectId, beneficiary: BeneficiaryId): readonly (JournalEntry | ClaimReceipt)[];
 }
 
 export interface LedgerStore extends LedgerReadStore {
@@ -47,6 +54,12 @@ export class InMemoryLedgerStore implements LedgerStore {
   records(): readonly LedgerRecord[] {
     this.assertOpen();
     return structuredClone(this.log);
+  }
+
+  claimFacts(projectId: ProjectId, beneficiary: BeneficiaryId): readonly (JournalEntry | ClaimReceipt)[] {
+    this.assertOpen();
+    // Select before copying, so the copy grows with the matches, not with the log.
+    return structuredClone(this.log.filter(record => isClaimFact(record, projectId, beneficiary)));
   }
 
   private assertUnique(record: LedgerRecord): void {

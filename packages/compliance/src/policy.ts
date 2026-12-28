@@ -10,7 +10,8 @@ export function exactRecord(value: unknown, keys: readonly string[]): value is R
   if (prototype !== Object.prototype && prototype !== null) return false;
   return Reflect.ownKeys(value).length === keys.length && keys.every(key => {
     const field = Object.getOwnPropertyDescriptor(value, key);
-    return field !== undefined && field.enumerable && "value" in field;
+    // `in` would also find a planted Object.prototype.value and pass an accessor.
+    return field !== undefined && field.enumerable && Object.hasOwn(field, "value");
   });
 }
 
@@ -72,7 +73,7 @@ function decode(input: unknown): EligibilityMatrix {
   }
   for (let i = 0; i < entries.length; i++) {
     const field = Object.getOwnPropertyDescriptor(entries, String(i));
-    if (!field || !field.enumerable || !("value" in field)) throw new Error("invalid matrix row array");
+    if (!field || !field.enumerable || !Object.hasOwn(field, "value")) throw new Error("invalid matrix row array");
     const decoded = row(field.value);
     const key = JSON.stringify([decoded.service, decoded.country, decoded.ageTier, decoded.verificationLevel]);
     if (scopes.has(key)) throw new Error("duplicate matrix scope");

@@ -3,6 +3,7 @@ import { hasRole, requireRead, type ReviewerAssignment } from "./moderation.js";
 import { conservativeContentDecision } from "./policy.js";
 import { sanitize } from "./sanitize.js";
 import type { CommunityRepository } from "./repository.js";
+import type { SocialVisibility } from "./social-types.js";
 import { MODERATION_GROUNDS, type CommunityIdentity, type MarkupNode, type ModerationGround } from "./types.js";
 
 export type ModerationWorkspaceIdentity = CommunityIdentity;
@@ -193,8 +194,9 @@ function appealInput(input: unknown, review = false): void {
   identifier(input.id); identifier(input.reportId); reason(input.reason);
   if (review) choice(input.outcome, ["upheld", "overturned"]);
 }
-function sameTarget(a: ModerationWorkspaceTarget, b: ModerationWorkspaceTarget): boolean {
-  return a.kind === b.kind && a.id === b.id;
+/** No target kind contains a colon, so two targets never share a key. */
+function targetKey(target: ModerationWorkspaceTarget): string {
+  return target.kind + ":" + target.id;
 }
 function financial(target: ModerationWorkspaceTarget): boolean {
   return target.kind === "token" || target.kind === "launch";
@@ -248,11 +250,17 @@ interface CaseState {
   appeal?: AppealEvent;
   review?: ReviewEvent;
 }
+/** The decided cases that no appeal overturned, by target key, in report order. */
+type InForce = ReadonlyMap<string, readonly CaseState[]>;
 interface Snapshot {
   readonly checkpoint: AuditCheckpoint;
   readonly events: Map<string, ModerationAuditEvent>;
   readonly cases: Map<string, CaseState>;
   readonly lastAt: number;
+}
+/** Each reported ground once, in report order. */
+function grounds(items: readonly CaseState[]): readonly ModerationGround[] {
+  return [...new Set(items.map(item => item.report.reasonCode))];
 }
 function hasConflict(item: CaseState, principal: string): boolean {
   return principal === item.report.reporterId || principal === item.report.affectedId;
@@ -584,10 +592,20 @@ export class ModerationWorkspace {
     }
     return count;
   }
-  private active(target: ModerationWorkspaceTarget, action: WorkspaceDecision["action"]): readonly CaseState[] {
+  private inForce(): InForce {
+    const byTarget = new Map<string, CaseState[]>();
+    for (const item of this.snapshot().cases.values()) {
+      if (!item.decision || item.review?.outcome === "overturned") continue;
+      const key = targetKey(item.report.target), others = byTarget.get(key);
+      if (others) others.push(item);
+      else byTarget.set(key, [item]);
+    }
+    return byTarget;
+  }
+  /** Reads the journal, unless the caller brings the cases from its own read. */
+  private active(target: ModerationWorkspaceTarget, action: WorkspaceDecision["action"], inForce?: InForce): readonly CaseState[] {
     if (financial(target)) return [];
-    const items = [...this.snapshot().cases.values()].filter(item => sameTarget(item.report.target, target) &&
-      item.decision?.action === action && item.review?.outcome !== "overturned");
+    const items = ((inForce ?? this.inForce()).get(targetKey(target)) ?? []).filter(item => item.decision?.action === action);
     if (items.some(item => this.options.ownerOf(item.report.target) !== item.report.affectedId)) unavailable();
     return items;
   }
@@ -602,7 +620,17 @@ export class ModerationWorkspace {
   }
   /** Neutral reported grounds, not verified safety or misconduct findings. */
   labels(target: ModerationWorkspaceTarget): readonly ModerationGround[] {
-    return [...new Set(this.active(target, "label").map(item => item.report.reasonCode))];
+    return grounds(this.active(target, "label"));
+  }
+  /** The visibility effects now, from one read of the journal. As in the live
+   * reads, a case whose owner no longer matches refuses only its own target. */
+  view(): Required<Pick<SocialVisibility, "isHidden" | "isRemovedFromListings" | "labels">> {
+    const inForce = this.inForce();
+    return {
+      isHidden: target => this.active(target, "hide", inForce).length > 0,
+      isRemovedFromListings: target => this.active(target, "remove-from-listing", inForce).length > 0,
+      labels: target => grounds(this.active(target, "label", inForce)),
+    };
   }
   auditCheckpoint(): AuditCheckpoint {
     return this.snapshot().checkpoint;

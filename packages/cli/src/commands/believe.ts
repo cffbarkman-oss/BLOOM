@@ -2,9 +2,9 @@ import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { type Args, fail, serializeJson } from "./shared.js";
 
-async function commandBelieve(args: Args): Promise<void> {
-    const outIndex = process.argv.indexOf("--out");
-    const out = outIndex >= 0 ? (process.argv[outIndex + 1] ?? "") : "";
+async function commandBelieve(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const outIndex = argv.indexOf("--out");
+    const out = outIndex >= 0 ? (argv[outIndex + 1] ?? "") : "";
     if (args.target.length === 0) fail("believe: needs a record file", 2);
     if (!existsSync(args.target)) fail("believe: no such record: " + args.target, 2);
     let record;

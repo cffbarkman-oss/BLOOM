@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, wr
 import { dirname, join, resolve } from "node:path";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { appendFileSync as appendLabel } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, numericFlag } from "./shared.js";
 
 async function runLabel(args: string[]): Promise<void> {
   const valueOf = (flag: string): string => {
@@ -87,11 +87,11 @@ async function runLabel(args: string[]): Promise<void> {
   }
 
   if (sub === "cost") {
+    const target = labelTarget(args, "label cost");
     const path = valueOf("--file").length > 0 ? valueOf("--file") : "labels.jsonl";
     const text = existsSync(path) ? readFileSync(path, "utf8") : "";
     const parsed = parseLabels(text);
     if (parsed.problems.length > 0) fail("label cost: malformed label file\n  " + parsed.problems.join("\n  "), 1);
-    const target = Number(valueOf("--target"));
     const cost = labellingCost(parsed.records);
     process.stdout.write(renderCost(cost, parsed.records.length, Number.isFinite(target) && target > 0 ? target : 200) + String.fromCharCode(10));
     return;
@@ -115,9 +115,9 @@ async function runLabel(args: string[]): Promise<void> {
   }
 
   if (sub === "status") {
+    const target = labelTarget(args, "label status");
     const text = existsSync(file) ? readFileSync(file, "utf8") : "";
     const parsed = parseLabels(text);
-    const target = Number(valueOf("--target"));
     for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
     process.stdout.write(renderProgress(labellingProgress(parsed.records, Number.isFinite(target) && target > 0 ? target : 200), file) + String.fromCharCode(10));
     if (parsed.problems.length > 0) process.exitCode = 1;
@@ -126,8 +126,13 @@ async function runLabel(args: string[]): Promise<void> {
   fail("label: use add or status", 2);
 }
 
-async function commandLabel(args: Args): Promise<void> {
-    await runLabel(process.argv.slice(2));
+/** The target given with the flag, or 0 when it is absent and the caller's default applies. */
+function labelTarget(args: string[], command: string): number {
+  return numericFlag(args, command, "--target", "a whole number of at least 1", (labels) => Number.isSafeInteger(labels) && labels >= 1) ?? 0;
+}
+
+async function commandLabel(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    await runLabel(argv.slice(2));
     return;
   }
 

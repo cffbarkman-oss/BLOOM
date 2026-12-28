@@ -146,13 +146,13 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
   if (replay.orderUnknown) process.stdout.write("  event-time order uses uncertain chain-order fallback" + String.fromCharCode(10));
 }
 
-async function commandAlerts(args: Args): Promise<void> {
+async function commandAlerts(args: Args, argv: readonly string[] = process.argv): Promise<void> {
     const valueOf = (flag: string): string => {
-      const index = process.argv.indexOf(flag);
-      return index >= 0 ? (process.argv[index + 1] ?? "") : "";
+      const index = argv.indexOf(flag);
+      return index >= 0 ? (argv[index + 1] ?? "") : "";
     };
     if (args.target === "from") {
-      const mint = process.argv[process.argv.indexOf("from") + 1] ?? "";
+      const mint = argv[argv.indexOf("from") + 1] ?? "";
       if (mint.length < 32) fail("alerts from needs a mint", 2);
       await runPropose(mint, valueOf("--holders"), valueOf("--labels"), valueOf("--out"), args.json, valueOf("--rpc"));
       return;

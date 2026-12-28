@@ -129,6 +129,7 @@ interface State {
   readonly abuseHolds: Map<string, string>;
   readonly abuseAppeals: Map<string, AppealRecord>;
   readonly throttleUntil: Map<string, number>;
+  readonly recordIds: Set<string>;
   abuseConfigured: boolean;
   lastAt: number;
 }
@@ -145,11 +146,17 @@ function messageEvent(s: State, event: MessagingRecord, message: Message, kind: 
   s.messages.set(message.id, message);
   s.events.push({ id: event.id, messageId: message.id, revision: message.revision, state: message.state, kind, at: event.at });
 }
-function rememberContent(s: State, message: Message, source: ContentRevision): void {
+/** Copied states share the inner history maps. A replay therefore copies such a
+ * map before adding a revision. `own` holds these copies, which no other state has. */
+function rememberContent(s: State, own: WeakSet<object>, message: Message, source: ContentRevision): void {
   s.content.set(message.id, source);
-  const history = s.contentHistory.get(message.id) ?? new Map<number, ContentRevision>();
+  let history = s.contentHistory.get(message.id);
+  if (!history || !own.has(history)) {
+    history = new Map(history);
+    own.add(history);
+    s.contentHistory.set(message.id, history);
+  }
   history.set(message.revision, source);
-  s.contentHistory.set(message.id, history);
 }
 function charge(s: State, r: GuardedWrite, message: Message): void {
   s.charges.push({ at: r.at, actorId: r.actorId,
@@ -211,20 +218,45 @@ function requestDecision(prior: MessageRequest, by: string, decision: Exclude<Re
   return prior.state === "pending" && by === prior.recipientId && (decision === "accepted" || decision === "declined");
 }
 
-/** Validate every historical transition, including superseded content. External
- * grants/evidence are checked at live access; replay is not proof that they
- * were authentic in the past. No raw journal returned to participants. */
-function replay(records: readonly MessagingRecord[]): State {
-  const s: State = {
+function emptyState(): State {
+  return {
     rooms: new Map(), memberships: new Map(), conversations: new Map(), pairConversations: new Map(),
     requests: new Map(), pairRequests: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [],
-    abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), abuseConfigured: false, lastAt: 0,
+    abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), recordIds: new Set(), abuseConfigured: false, lastAt: 0,
   };
-  const ids = new Set<string>();
+}
+/** The same facts in new containers, for `replay` to extend. States may share the
+ * facts, because replay replaces a fact and never edits it. The inner history
+ * maps are shared as well: see `rememberContent`. */
+function copyState(s: State): State {
+  return {
+    rooms: new Map(s.rooms), memberships: new Map(s.memberships), conversations: new Map(s.conversations), pairConversations: new Map(s.pairConversations),
+    requests: new Map(s.requests), pairRequests: new Map(s.pairRequests), messages: new Map(s.messages), content: new Map(s.content),
+    contentHistory: new Map(s.contentHistory), events: [...s.events], charges: [...s.charges],
+    abuseEvidence: new Map(s.abuseEvidence), abuseHolds: new Map(s.abuseHolds), abuseAppeals: new Map(s.abuseAppeals),
+    throttleUntil: new Map(s.throttleUntil), recordIds: new Set(s.recordIds), abuseConfigured: s.abuseConfigured, lastAt: s.lastAt,
+  };
+}
+/** `state` is the replay of exactly `records`, the detached copies that the
+ * repository handed out while `reader` was its reader. Not changed once
+ * another call can hold it. */
+interface Replayed {
+  readonly state: State;
+  readonly records: MessagingRecord[];
+  readonly reader: () => readonly MessagingRecord[];
+}
+
+/** Validate every historical transition, including superseded content. External
+ * grants/evidence are checked at live access; replay is not proof that they
+ * were authentic in the past. No raw journal returned to participants.
+ * `s` is extended in place with the same checks when given; after a throw it
+ * is partly updated and must be discarded. */
+function replay(records: readonly MessagingRecord[], s: State = emptyState()): State {
+  const own = new WeakSet<object>();
   for (const r of records) {
     id(r.id); time(r.at);
-    if (r.at < s.lastAt || ids.has(r.id)) invalid();
-    ids.add(r.id); s.lastAt = r.at;
+    if (r.at < s.lastAt || s.recordIds.has(r.id)) invalid();
+    s.recordIds.add(r.id); s.lastAt = r.at;
     const base = ["id", "at", "kind"];
     if (r.kind !== "expired") { id(r.actorId); base.push("actorId"); }
     switch (r.kind) {
@@ -309,7 +341,7 @@ function replay(records: readonly MessagingRecord[]): State {
           ...prior, revision: prior.revision + 1, updatedAt: r.at, content: m.content,
         })) invalid();
         abuseWrite(s, r, m);
-        rememberContent(s, m, { original: r.original, content: m.content });
+        rememberContent(s, own, m, { original: r.original, content: m.content });
         messageEvent(s, r, m, r.kind); charge(s, r, m);
         break;
       }
@@ -323,7 +355,7 @@ function replay(records: readonly MessagingRecord[]): State {
         if (!source) invalid();
         const message: Message = { ...prior, content: source.content, revision: prior.revision + 1, updatedAt: r.at };
         abuseWrite(s, r, message);
-        rememberContent(s, message, source);
+        rememberContent(s, own, message, source);
         messageEvent(s, r, message, "reverted");
         charge(s, r, message);
         break;
@@ -355,7 +387,7 @@ function replay(records: readonly MessagingRecord[]): State {
           if (!source) invalid();
           const message: Message = { ...prior, content: source.content, revision, state: "active", updatedAt: r.at };
           abuseWrite(s, r, message);
-          rememberContent(s, message, source);
+          rememberContent(s, own, message, source);
           messageEvent(s, r, message, "restored");
           charge(s, r, message);
         }
@@ -413,7 +445,12 @@ function page<T extends { readonly id: string }>(items: T[], options: MessagingP
  * No network transport, credentials, payments or moderation grants inferred. */
 export class MessagingService {
   private uncertain = false;
+  private sweeping = false;
   private lastClock = 0;
+  /** The last validated replay that the repository vouched for. Another call may
+   * still hold it, so it is replaced and never changed. It holds private text:
+   * a # field stays out of a serialized or logged service. */
+  #kept?: Replayed;
   private readonly options: MessagingOptions;
   private readonly hosts: readonly string[];
 
@@ -438,47 +475,144 @@ export class MessagingService {
   }
   /** Conservative wait for a replayed quota refusal lacking its original delay. */
   get rateWindowSeconds(): number { return this.options.windowSeconds; }
-  private now(s: State): number {
-    const at = this.clock(); time(at);
-    if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
-    this.lastClock = at;
+  private reading(): number {
+    // A bad clock reading is a host fault, not caller input. It must never
+    // surface as MessagingInputError (HTTP 400, stored against the idempotency key).
+    const at = this.clock();
+    if (!Number.isSafeInteger(at) || at < 0) throw new Error("Messaging clock unavailable");
     return at;
   }
-  private rawState(): State {
+  private requireCertain(): void {
     if (this.uncertain) throw new Error("Messaging journal outcome unknown; reopen and validate");
-    try { return replay(this.repository.all()); }
+  }
+  private rawState(): State {
+    this.requireCertain();
+    try { return this.load().state; }
     catch { throw new Error("Invalid messaging journal"); }
+  }
+  /** The records after `from`, or undefined when the repository does not vouch
+   * that its present reader starts with exactly the records of `from`. */
+  private added(from: Replayed): readonly MessagingRecord[] | undefined {
+    if (this.repository.all !== from.reader) return undefined;
+    return this.repository.since?.(from.records.length, from.records.at(-1)?.id ?? "", from.reader);
+  }
+  private extend(from: Replayed, added: readonly MessagingRecord[]): Replayed {
+    return { state: replay(added, copyState(from.state)), records: [...from.records, ...added], reader: from.reader };
+  }
+  /** Read the whole journal. It must still start with the records in `prefix`. */
+  private readAll(prefix: readonly MessagingRecord[] = []): Replayed {
+    const reader = this.repository.all, records = [...reader.call(this.repository)];
+    if (prefix.some((record, i) => !isDeepStrictEqual(records[i], record))) throw new Error("Invalid messaging journal");
+    return { state: replay(records), records, reader };
+  }
+  /** The replay of the whole journal as it is now. The kept replay is only a
+   * start: on every call the repository must confirm it and name what came
+   * after. A refused record leaves it as it was, so it is refused again. */
+  private load(): Replayed {
+    const kept = this.#kept, added = kept && this.added(kept);
+    if (kept && added?.length === 0) return kept;
+    return this.confirm(kept && added ? this.extend(kept, added) : this.readAll());
+  }
+  /** Keep `from` if the repository vouches for it, and return what is current.
+   * The repository is host code, so the journal can grow inside this question
+   * too, whatever it answers. So the named records are applied to the result
+   * before anything is kept. If one of them is refused, the kept replay stays as
+   * it was. After a refusal to answer, nothing is kept and the journal is read in
+   * full, even if `from` was just read that way. It asks only once, so a busy
+   * journal cannot hold a call here. */
+  private confirm(from: Replayed): Replayed {
+    const added = this.added(from), current = added && added.length > 0 ? this.extend(from, added) : from;
+    this.#kept = added && from;
+    return added ? current : this.readAll(from.records);
   }
   private base(at: number, actorId: string) { return { id: "message-event-" + randomUUID(), at, actorId }; }
   private append(record: MessagingRecord): void {
-    replay([...this.repository.all(), record]);
+    replay([record], copyState(this.load().state));
     if (Object.hasOwn(record, "abuse") || record.kind === "abuse-throttled" || record.kind === "abuse-appeal")
       requireReconCompliance("privacy");
-    try { this.repository.append(record); }
+    this.persist(record);
+  }
+  private persist(record: MessagingRecord): void {
+    // The repository is host code, and an edited message shares its scope with
+    // the kept state. So the repository gets a copy.
+    const detached = structuredClone(record);
+    try { this.repository.append(detached); }
     catch { this.uncertain = true; throw new Error("Messaging journal outcome unknown; reopen and validate"); }
   }
   private state(): State & { readonly at: number } {
-    const s = this.rawState(), at = this.now(s);
-    return { ...(this.sweep(s, at) === 0 ? s : this.rawState()), at };
+    const { s, at } = this.sweep();
+    return { ...s, at };
   }
-  private sweep(s: State, at: number): number {
-    let count = 0;
-    for (const m of s.messages.values()) {
-      if (m.state !== "expired" && at >= m.expiresAt) {
-        this.append({ id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id });
-        count++;
-      }
+  /** Host code reached from `read` keeps its own refusal of a nested sweep. */
+  private journal<T>(read: () => T): T {
+    try { return read(); }
+    catch (error) {
+      if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
+      throw new Error("Invalid messaging journal");
     }
-    return count;
+  }
+  private exclusive<T>(run: () => T): T {
+    if (this.sweeping) throw new Error("Messaging expiry already in progress");
+    this.sweeping = true;
+    try { return run(); } finally { this.sweeping = false; }
+  }
+  /** One durable record per expired message. The clock is host code that can
+   * call this service or write this journal, so the journal is loaded before
+   * it is read and asked again afterwards. Each expiry is read back from the
+   * store and validated against one private copy of the state, so that copy
+   * stays equal to a replay of the journal. A failure throws: records before
+   * it stay durable, and the caller never sees the copy, nor is it kept.
+   * The repository is host code too: a call it makes while records are being
+   * written must not record an expiry that this sweep also records. */
+  private sweep(): { readonly s: State; readonly at: number; readonly expired: number } {
+    this.requireCertain();
+    const loaded = this.exclusive(() => this.journal(() => this.load()));
+    const at = this.reading();
+    this.requireCertain();
+    return this.exclusive(() => {
+      let now = this.journal(() => {
+        const added = this.added(loaded);
+        return !added ? this.readAll(loaded.records) : added.length > 0 ? this.extend(loaded, added) : loaded;
+      });
+      if (at < now.state.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+      this.lastClock = at;
+      let expired = 0, confirmed = now === loaded;
+      for (;;) {
+        const next = [...now.state.messages.values()].find(m => m.state !== "expired" && at >= m.expiresAt);
+        if (at < now.state.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+        if (!next) {
+          if (confirmed) break;
+          // Records that arrive with the answer get the same two checks as all others.
+          const last = now;
+          now = this.journal(() => this.confirm(last));
+          if (now === last) break;
+          confirmed = true;
+          continue;
+        }
+        confirmed = false;
+        // Copied once. From here on `now` belongs to this sweep alone and grows in place.
+        if (expired === 0) now = { ...now, state: copyState(now.state), records: [...now.records] };
+        this.persist({ id: "message-event-" + randomUUID(), at, kind: "expired", messageId: next.id });
+        expired += 1;
+        this.journal(() => {
+          const added = this.added(now);
+          if (!added) { now = this.readAll(now.records); return; }
+          replay(added, now.state);
+          for (const record of added) now.records.push(record);
+        });
+        if (now.state.messages.get(next.id)?.state !== "expired") throw new Error("Invalid messaging journal");
+      }
+      return { s: now.state, at, expired };
+    });
   }
 
   /** TODO(Q05): actual retention/erasure, legal hold, audit minimization and
    * backups require an approved policy. Expiration permanently suppresses
    * content in every local read/review, but raw append-only text stays private
-   * in the journal until an independently approved erasure design. */
+   * in the journal, and in the records kept here in memory, until an
+   * independently approved erasure design. */
   expire(): number {
-    const s = this.rawState();
-    return this.sweep(s, this.now(s));
+    return this.sweep().expired;
   }
   private roomMetadata(s: State, roomId: string, principalId: string): Room {
     id(roomId);
@@ -488,7 +622,7 @@ export class MessagingService {
   }
   private gate(room: Room, identity: CommunityIdentity, at: number): Eligibility {
     requireRoomCompliance(room);
-    const eligibility = this.options.eligibility(room, identity, at);
+    const eligibility = this.options.eligibility(structuredClone(room), identity, at);
     requireRoomCompliance(room);
     return eligibility;
   }
@@ -794,12 +928,12 @@ export class MessagingService {
   abuseMetrics(identity: CommunityIdentity) {
     actor(identity);
     if (!hasRole(identity, "bark-moderator", "")) denied();
-    return abuseMetrics(identity, [...this.rawState().abuseEvidence.values()]);
+    return abuseMetrics(identity, structuredClone([...this.rawState().abuseEvidence.values()]));
   }
   abuseReviewExport(identity: CommunityIdentity) {
     actor(identity);
     if (!hasRole(identity, "bark-moderator", "")) denied();
-    return abuseReviewExport(identity, [...this.rawState().abuseEvidence.values()]);
+    return abuseReviewExport(identity, structuredClone([...this.rawState().abuseEvidence.values()]));
   }
 
   /** The affected owner can discover and appeal a held submission without

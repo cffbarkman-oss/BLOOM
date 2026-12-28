@@ -136,8 +136,9 @@ export function replaySocialModeration(records: readonly SocialModerationRecord[
   return { actions: projection.actions, appeals: projection.appeals };
 }
 
-function sameTarget(a: SocialTarget, b: SocialTarget): boolean {
-  return a.kind === b.kind && a.id === b.id;
+/** Neither target kind contains a colon, so two targets never share a key. */
+function targetKey(target: SocialTarget): string {
+  return target.kind + ":" + target.id;
 }
 
 function requireIdentity(identity: CommunityIdentity): void {
@@ -197,7 +198,16 @@ export class SocialModerationService implements SocialVisibility {
 
   isHidden(target: SocialTarget): boolean {
     assertTarget(target);
-    return [...this.snapshot().actions.values()].some(entry => entry.state === "active" && sameTarget(entry.action.target, target));
+    return this.view().isHidden(target);
+  }
+
+  /** The targets hidden now, from one read of the journal. */
+  view(): SocialVisibility {
+    const hidden = new Set<string>();
+    for (const { state, action } of this.snapshot().actions.values()) {
+      if (state === "active") hidden.add(targetKey(action.target));
+    }
+    return { isHidden: target => { assertTarget(target); return hidden.has(targetKey(target)); } };
   }
 
   moderate(identity: CommunityIdentity, input: SocialModerationInput): SocialModerationAction {

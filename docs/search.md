@@ -29,8 +29,10 @@ local deterministic reference configuration, not approved Q09 policy.
 ## Matching and ranking
 
 Unicode text is NFKC-normalized and folded without a locale, then split
-into Unicode letter/number words (retaining combining marks). Every query
-word must match a term or its prefix. Names and tickers additionally use
+into Unicode letter/number words (retaining combining marks). Body text
+that folding makes longer is indexed up to the last whole word that fits
+in 4,096 folded units. Every query word must match a term or its prefix.
+Names and tickers additionally use
 a conservative confusable skeleton: common Greek/Cyrillic look-alikes,
 compatibility forms and default-ignorable characters. The full-fold
 exceptions come from the local Unicode 15.1 database; base Unicode

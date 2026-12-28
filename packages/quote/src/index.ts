@@ -5,3 +5,4 @@ export * from "./freshness.js";
 export * from "./hash.js";
 export * from "./interfaces.js";
 export * from "./stubs.js";
+export * from "./preflight.js";
