@@ -244,6 +244,8 @@ interface Replayed {
   readonly state: State;
   readonly records: MessagingRecord[];
   readonly reader: () => readonly MessagingRecord[];
+  /** Read in full, with nothing from `since` added yet. */
+  whole: boolean;
 }
 
 /** Validate every historical transition, including superseded content. External
@@ -497,13 +499,13 @@ export class MessagingService {
     return this.repository.since?.(from.records.length, from.records.at(-1)?.id ?? "", from.reader);
   }
   private extend(from: Replayed, added: readonly MessagingRecord[]): Replayed {
-    return { state: replay(added, copyState(from.state)), records: [...from.records, ...added], reader: from.reader };
+    return { state: replay(added, copyState(from.state)), records: [...from.records, ...added], reader: from.reader, whole: false };
   }
   /** Read the whole journal. It must still start with the records in `prefix`. */
   private readAll(prefix: readonly MessagingRecord[] = []): Replayed {
     const reader = this.repository.all, records = [...reader.call(this.repository)];
     if (prefix.some((record, i) => !isDeepStrictEqual(records[i], record))) throw new Error("Invalid messaging journal");
-    return { state: replay(records), records, reader };
+    return { state: replay(records), records, reader, whole: true };
   }
   /** The replay of the whole journal as it is now. The kept replay is only a
    * start: on every call the repository must confirm it and name what came
@@ -511,12 +513,18 @@ export class MessagingService {
   private load(): Replayed {
     const kept = this.#kept, added = kept && this.added(kept);
     if (kept && added?.length === 0) return kept;
-    const loaded = kept && added ? this.extend(kept, added) : this.readAll();
-    this.keep(loaded);
-    return loaded;
+    return this.confirm(kept && added ? this.extend(kept, added) : this.readAll());
   }
-  private keep(loaded: Replayed): void {
-    this.#kept = this.added(loaded) === undefined ? undefined : loaded;
+  /** Keep `from` if the repository vouches for it, and return what is current.
+   * The repository is host code, so the journal can grow inside this question
+   * too. So the records that it names are applied to the result. After a refusal
+   * the journal is read in full, unless `from` already is such a read. It asks
+   * only once, so a busy journal cannot hold a call here. */
+  private confirm(from: Replayed): Replayed {
+    const added = this.added(from);
+    this.#kept = added && from;
+    if (added) return added.length > 0 ? this.extend(from, added) : from;
+    return from.whole ? from : this.readAll(from.records);
   }
   private base(at: number, actorId: string) { return { id: "message-event-" + randomUUID(), at, actorId }; }
   private append(record: MessagingRecord): void {
@@ -569,11 +577,20 @@ export class MessagingService {
       });
       if (at < now.state.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
       this.lastClock = at;
-      let expired = 0;
+      let expired = 0, confirmed = now === loaded;
       for (;;) {
         const next = [...now.state.messages.values()].find(m => m.state !== "expired" && at >= m.expiresAt);
-        if (!next) break;
         if (at < now.state.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+        if (!next) {
+          if (confirmed) break;
+          // Records that arrive with the answer get the same two checks as all others.
+          const last = now;
+          now = this.journal(() => this.confirm(last));
+          if (now === last) break;
+          confirmed = true;
+          continue;
+        }
+        confirmed = false;
         // Copied once. From here on `now` belongs to this sweep alone and grows in place.
         if (expired === 0) now = { ...now, state: copyState(now.state), records: [...now.records] };
         this.persist({ id: "message-event-" + randomUUID(), at, kind: "expired", messageId: next.id });
@@ -583,11 +600,10 @@ export class MessagingService {
           if (!added) { now = this.readAll(now.records); return; }
           replay(added, now.state);
           for (const record of added) now.records.push(record);
+          now.whole = false;
         });
         if (now.state.messages.get(next.id)?.state !== "expired") throw new Error("Invalid messaging journal");
       }
-      if (at < now.state.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
-      if (now !== loaded) this.journal(() => this.keep(now));
       return { s: now.state, at, expired };
     });
   }
