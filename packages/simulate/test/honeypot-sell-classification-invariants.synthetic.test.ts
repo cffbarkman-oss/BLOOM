@@ -193,19 +193,20 @@ test("one more request per second crosses the safe integer limit", () => {
   assert.deepEqual([refused.budget, refused.tokens, refused.blocked], [null, [], true]);
 });
 
-test("a large fractional rate exposes one extra simulation from rounding", () => {
-  // The intermediate multiplication by 60 rounds before the final floor.
-  const eighths = (1n << 52n) - 1n;
-  const requestsPerSecond = Number(eighths) / 8;
-  const exactFloor = Number(eighths * 12n / 8n);
-  assert.equal(simulationCapacity(requestsPerSecond), exactFloor + 1);
-  const matrix = summarizeHoneypotRiskMatrix([candidate(1, run(1n), "none")], { ...OPTIONS, requestsPerSecond });
-  assert.equal(matrix.budget?.perMinute, exactFloor + 1);
+test("a large fractional rate gets the exact floor, not a simulation from rounding", () => {
+  // 12 times each rate ends in one half. As a double it rounds to the even neighbor, up for the second.
+  for (const eighths of [(1n << 52n) - 1n, (1n << 52n) - 3n]) {
+    const requestsPerSecond = Number(eighths) / 8;
+    const exactFloor = Number(eighths * 12n / 8n);
+    assert.equal(simulationCapacity(requestsPerSecond), exactFloor);
+    const matrix = summarizeHoneypotRiskMatrix([candidate(1, run(1n), "none")], { ...OPTIONS, requestsPerSecond });
+    assert.equal(matrix.budget?.perMinute, exactFloor);
+  }
 });
 
 test("nonfinite capacities never reach a matrix budget", () => {
-  // The raw helper propagates NaN and positive overflow. The matrix rejects both.
-  for (const [requestsPerSecond, raw] of [[NaN, NaN], [Infinity, Infinity], [Number.MAX_VALUE, Infinity]] as const) {
+  // The raw helper has no budget for NaN and propagates positive overflow. The matrix rejects both.
+  for (const [requestsPerSecond, raw] of [[NaN, 0], [Infinity, Infinity], [Number.MAX_VALUE, Infinity]] as const) {
     assert.equal(simulationCapacity(requestsPerSecond), raw);
     const matrix = summarizeHoneypotRiskMatrix([candidate(1, run(1n), "none")], { ...OPTIONS, requestsPerSecond });
     assert.deepEqual([matrix.budget, matrix.tokens, matrix.worst, matrix.blocked],
