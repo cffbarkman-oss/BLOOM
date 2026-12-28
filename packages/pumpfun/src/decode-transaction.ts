@@ -14,7 +14,7 @@
  *    line, and a line that throws is counted and skipped rather than failing the batch.
  */
 
-import { detectTransactionVersion, programDataLines, type PublicKey, type TransactionVersion } from "@bark/solana";
+import { detectTransactionVersion, programDataLines, type TransactionVersion } from "@bark/solana";
 import { deriveBondingCurveAddress } from "./derive.js";
 import { decodePumpEvent, type PostCompleteBuyEvent } from "./events.js";
 import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
@@ -161,7 +161,7 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
         result.unpriceable += 1;
         continue;
       }
-      const pool = curveInTransaction(decoded.event.mint, accounts);
+      const pool = curveInTransaction(trade.mint, accounts);
       result.trades.push(pool === undefined ? trade : { ...trade, pool });
     } catch {
       // a truncated payload reaches here; one bad line must not discard the batch
@@ -189,8 +189,35 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
  * transaction's account list holds it. With no list, or a list without it (a curve at any other
  * address included), the trade names no pool rather than a guessed one.
  */
-function curveInTransaction(mint: PublicKey, accounts: readonly unknown[]): string | undefined {
+function curveInTransaction(mint: string, accounts: readonly unknown[]): string | undefined {
   if (accounts.length === 0) return undefined;
-  const curve = deriveBondingCurveAddress(mint).address.toBase58();
+  const curve = curveAddress(mint);
   return accounts.includes(curve) ? curve : undefined;
+}
+
+/** New mints never stop arriving, so only a cap bounds what a long ingestion run keeps. */
+const MAX_CURVE_ADDRESSES = 4_096;
+
+/**
+ * Derived curve addresses by mint, both base58, least recently used first.
+ *
+ * A derivation runs a SHA-256 hash and a BigInt curve check per bump it tries, and an active mint trades
+ * many times. The address depends on the mint alone, so an entry never goes stale. It is only that
+ * computation, never an observation: each trade is still checked against its transaction's accounts.
+ */
+const curveAddresses = new Map<string, string>();
+
+function curveAddress(mint: string): string {
+  let curve = curveAddresses.get(mint);
+  if (curve !== undefined) {
+    curveAddresses.delete(mint); // set again below, as the most recently used
+  } else {
+    // Derive before touching the map: a mint that throws is never kept, and drops no other.
+    curve = deriveBondingCurveAddress(mint).address.toBase58();
+    if (curveAddresses.size >= MAX_CURVE_ADDRESSES) {
+      curveAddresses.delete(curveAddresses.keys().next().value as string);
+    }
+  }
+  curveAddresses.set(mint, curve);
+  return curve;
 }
