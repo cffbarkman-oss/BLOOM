@@ -11,7 +11,9 @@ export function privacyWorker(options: PrivacyRequestsOptions, matrix?: MatrixSo
   const adapters: PrivacyRequestsOptions["adapters"] = options.adapters.map(adapter => {
     const def = PRIVACY_STORES.find(store => store.id === adapter.id);
     if (!def) throw Error("unknown privacy store");
-    return { id: adapter.id, synthetic: adapter.synthetic,
+    // The base service rereads the label each time a run reaches this store, so it is passed on live.
+    // The id is fixed to the store found above, because every check below asks about that store.
+    return { id: def.id, get synthetic() { return adapter.synthetic; },
       exportRows(subject) { check(def, "export", subject, "exportRows"); return adapter.exportRows(subject); },
       retentionFacts(subject) { check(def, "delete", subject, "retentionFacts"); return adapter.retentionFacts(subject); },
       tombstone(subject) { check(def, "delete", subject, "tombstone"); adapter.tombstone(subject); },
