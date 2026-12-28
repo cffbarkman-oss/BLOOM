@@ -57,6 +57,7 @@ function evidence(claims = [0n, 3n, 7n], principal = 100n): Evidence {
     data.writeBigInt64LE(1_700_000_000n, 272);
     data.writeBigUInt64LE(binding.accrued, 280);
     const mint = Buffer.alloc(82);
+    mint.writeBigUInt64LE(max64, 36);
     mint[45] = 1;
     const rows: [string, string, Buffer][] = [
       [program, loader, Buffer.concat([Buffer.from([2, 0, 0, 0]), decodeBase58(programData)])],
