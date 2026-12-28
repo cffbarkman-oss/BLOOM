@@ -145,7 +145,15 @@ export function webhookPreviewOrigin(destination: string): string {
   }
 }
 
-export type FetchLike = (input: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ status: number; text(): Promise<string> }>;
+export type FetchLike = (input: string, init: {
+  method: string;
+  headers: Record<string, string>;
+  body: string;
+  /** Aborted at the deadline, so a transport can release its connection. */
+  signal?: AbortSignal;
+  /** "error" on every send: a redirect would post the alert to an address nobody configured. */
+  redirect?: "error";
+}) => Promise<{ status: number; text(): Promise<string> }>;
 
 export interface HttpChannelOptions {
   /** Where the JSON body is posted. */
@@ -153,6 +161,37 @@ export interface HttpChannelOptions {
   /** Optional channel-specific transform, e.g. a Telegram bot URL. */
   build?: (delivery: Delivery) => { url: string; body: unknown };
   fetch: FetchLike;
+  /** Bounds one send, from the request to the last byte of a failure body. Default: 10 seconds. */
+  timeoutMs?: number;
+}
+
+const DEFAULT_TIMEOUT_MS = 10_000;
+/** setTimeout turns a longer delay into one millisecond, and every send would then fail at once. */
+const LONGEST_TIMEOUT_MS = 2_147_483_647;
+
+const REDACTED_URL = "[redacted URL]";
+/** A shorter piece of a URL is no token. Removing it would eat ordinary words and markup. */
+const SHORTEST_SECRET = 8;
+
+/**
+ * Removes the destination from text that came from outside. Everything after the origin
+ * may be a token. Servers echo the path alone, or escape it, so each longer piece is removed as well.
+ */
+function redactDestination(text: string, destination: unknown): string {
+  requireString(text, "message text");
+  const raw = String(destination ?? "");
+  const spellings = [raw];
+  try {
+    const url = new URL(raw);
+    const path = url.pathname + url.search;
+    const pieces = [url.username, url.password, path, url.hash].join("/").split(/%[0-9a-f]{2}|[^\w.~-]/i);
+    spellings.push(url.href, path, url.pathname, ...pieces);
+  } catch {
+    // Not a URL: a transport can still quote the raw text.
+  }
+  return spellings.filter(spelling => spelling.length >= SHORTEST_SECRET)
+    .sort((a, b) => b.length - a.length)
+    .reduce((rest, spelling) => rest.replaceAll(spelling, REDACTED_URL), text);
 }
 
 /** The result text of a send that the Q05 compliance hook refused before any network call. */
@@ -167,8 +206,19 @@ const COMPLIANCE_PENDING_ERROR = "compliance-pending (Q05)";
  * hook runs on every send, before any payload is built or fetched. A refusal is a
  * failed result, never a throw. Outside the synthetic test profile, no alert is posted before Q05
  * has an answer. Nothing is cached, so a profile change takes effect on the next send.
+ *
+ * Channels are sent one after another, so a hung platform must cost only its own alert. One deadline
+ * covers the request and the body. The signal lets a transport stop; the race holds even when a
+ * transport ignores it. A timeout is no proof of a lost alert: the platform may still have it.
  */
 export function httpChannel(channel: Channel, options: HttpChannelOptions): AlertChannel {
+  const timeoutMs = options.timeoutMs === undefined ? DEFAULT_TIMEOUT_MS : options.timeoutMs;
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > LONGEST_TIMEOUT_MS) {
+    throw new RangeError("timeoutMs must be a positive number of milliseconds, at most " + LONGEST_TIMEOUT_MS);
+  }
+  const failed = (error: unknown, destination: unknown): DeliveryResult => ({
+    channel, ok: false, error: redactDestination(String(error instanceof Error ? error.message : error), destination),
+  });
   return {
     channel,
     async send(delivery: Delivery): Promise<DeliveryResult> {
@@ -180,22 +230,47 @@ export function httpChannel(channel: Channel, options: HttpChannelOptions): Aler
         return { channel, ok: false, error: error instanceof Error ? error.message : String(error) };
       }
       let request: { url: string; body: unknown };
+      let destination: unknown;
       try {
         request = options.build ? options.build(delivery) : { url: options.url, body: delivery };
+        // Read here, so a builder that returned nothing is a failed result as well.
+        destination = request.url;
       } catch (error) {
-        return { channel, ok: false, error: error instanceof Error ? error.message : String(error) };
+        return failed(error, options.url);
       }
-      try {
+      const abort = new AbortController();
+      let status: number | null = null;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const expired = new Promise<DeliveryResult>(resolve => {
+        timer = setTimeout(() => {
+          const error = status === null
+            ? "no response within " + timeoutMs + " ms; delivery is unconfirmed"
+            : "HTTP " + status + ": the response body did not end within " + timeoutMs + " ms";
+          // Settle first, so the abort cannot replace this result with the transport's own error.
+          resolve({ channel, ok: false, error });
+          abort.abort();
+        }, timeoutMs);
+      });
+      const exchange = async (): Promise<DeliveryResult> => {
         const response = await options.fetch(request.url, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(request.body),
+          signal: abort.signal,
+          redirect: "error",
         });
-        if (response.status >= 200 && response.status < 300) return { channel, ok: true, error: null };
+        status = response.status;
+        if (status >= 200 && status < 300) return { channel, ok: true, error: null };
         const text = await response.text();
-        return { channel, ok: false, error: "HTTP " + response.status + ": " + clampMessage(text, 200) };
+        // Redact before the trim: a trim through the middle of the URL would leave part of a token.
+        return { channel, ok: false, error: "HTTP " + status + ": " + clampMessage(redactDestination(text, destination), 200) };
+      };
+      try {
+        return await Promise.race([exchange(), expired]);
       } catch (error) {
-        return { channel, ok: false, error: error instanceof Error ? error.message : String(error) };
+        return failed(error, destination);
+      } finally {
+        clearTimeout(timer);
       }
     },
   };
