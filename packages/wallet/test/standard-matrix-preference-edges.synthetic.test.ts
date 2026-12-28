@@ -295,7 +295,6 @@ test("every short list of conflicting wallets ranks as hand-written facts say", 
     { value: wallet({ features: TRADE.slice(0, 3) }), claim: null, chains: [], optional: 0, offered: false },
     { value: { ...wallet(), accounts: null }, claim: null, chains: [], optional: 0, offered: false },
   ];
-  const broken = pool.at(-1);
   const preferences: [unknown, string | null][] = [
     [undefined, null], [null, null], [STORED, "Usual/first"], [{ name: "Usual", address: SECOND }, "Usual/second"],
     [{ name: "Alpha", address: SECOND }, "Alpha/second"],
@@ -309,7 +308,6 @@ test("every short list of conflicting wallets ranks as hand-written facts say", 
   for (const entries of lists) {
     // A fresh object for each position, so a repeated wallet is a duplicate and not the same object.
     const list = entries.map((entry) => ({ ...(entry.value as WalletCapabilities) }));
-    const readable = entries.flatMap((entry, at) => entry === broken ? [] : [at]);
     for (const chain of [DEV, LOCAL, MAINNET]) {
       const ranks = entries.flatMap((entry, at) => entry.chains.includes(chain) ? [{ ...entry, at }] : []);
       for (const [preferred, wanted] of preferences) {
@@ -328,7 +326,7 @@ test("every short list of conflicting wallets ranks as hand-written facts say", 
         assert.deepEqual(matrix.preference, { outcome, candidates });
         assert.deepEqual(matrix.ranking, ranking.map((entry) => entry.at));
         assert.deepEqual(matrix.choices, chain === MAINNET ? [] : ranking.filter((entry) => entry.offered).map((entry) => entry.at));
-        const bare = selectWallet(readable.map((at) => list[at] as WalletCapabilities), chain, (preferred ?? undefined) as typeof STORED | undefined);
+        const bare = selectWallet(list, chain, (preferred ?? undefined) as typeof STORED | undefined);
         assert.deepEqual(bare.map((ranked) => list.indexOf(ranked)), matrix.ranking);
         tally[matrix.preference.outcome] += 1;
       }

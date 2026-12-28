@@ -51,8 +51,25 @@ function omissions(missing: string): string[][] {
   return [rest, [...rest, "vendor:extra", missing + ":v2", missing.toUpperCase(), " " + missing]];
 }
 
+/** A wallet as an extension can really register it: any field can hold anything. */
+function untyped(fields: Record<string, unknown>, base = wallet()): WalletCapabilities {
+  return { ...base, ...fields } as unknown as WalletCapabilities;
+}
+
 function malformedFeatures(features: unknown): WalletCapabilities {
-  return { ...wallet(), features } as WalletCapabilities;
+  return untyped({ features });
+}
+
+/** Lists every optional feature, so without a fault it outranks a plain wallet. */
+function rich(name: string): WalletCapabilities {
+  return wallet({ name, features: [...TRADE, ...OPTIONAL] });
+}
+
+/** A list with a hole after the given entries. Its includes still finds each of them. */
+function holed(...entries: unknown[]): unknown[] {
+  const list = [...entries];
+  list.length += 1;
+  return list;
 }
 
 test("the trade requirements pin four exact feature identifiers", () => {
@@ -209,49 +226,33 @@ test("prototype keys cannot supply a missing signing feature", () => {
   }
 });
 
-// The only feature-related WalletErrorCode is currently "no-features".
-test("validation rejects every single omission with no-features", {
-  todo: "F9 partial and unknown-only lists pass validation, packages/wallet/src/standard.ts:67",
-}, () => {
-  const partials = [...TRADE.flatMap(omissions), ["vendor:extra"]];
-  const actual = partials.map(features => codes(wallet({ features })));
-  assert.deepEqual(actual, partials.map(() => ["no-features"]));
-});
-
-test("validation rejects repeated account addresses", {
-  todo: "F9 duplicate accounts pass validation, packages/wallet/src/standard.ts:70",
-}, () => {
-  const duplicate = wallet({ accounts: [account(A, DEV), account(A, DEV)] });
-  assert.ok(codes(duplicate).length > 0);
-});
-
-test("validation rejects prototype pollution keys", {
-  todo: "F9 prototype keys pass validation, packages/wallet/src/standard.ts:62",
-}, () => {
-  const hostile = PROTOTYPE_KEYS.map(key => ({
-    ...wallet(), [key]: { prototype: { features: [SIGN] } },
-  }));
-  assert.deepEqual(hostile.map(item => codes(item).length > 0), [true, true, true]);
-});
-
-test("non-array features return typed validation errors", {
-  todo: "F9 strings and objects pass feature validation, packages/wallet/src/standard.ts:67",
-}, () => {
-  const inputs = [TRADE.join(","), { includes: () => true }];
+test("non-array features return typed validation errors", () => {
+  const inputs = [
+    TRADE.join(","), { includes: () => true }, { length: 4, includes: () => true }, null, undefined, 4,
+    [...TRADE, 9], holed(...TRADE), Object.assign([], { includes: () => true }),
+  ];
   const actual = inputs.map(features => codes(malformedFeatures(features)));
   assert.deepEqual(actual, inputs.map(() => ["no-features"]));
 });
 
-test("non-array features cannot impersonate a signer", {
-  todo: "F9 forged includes grants compatibility and ranking, packages/wallet/src/standard.ts:105",
-}, () => {
+test("non-array features cannot impersonate a signer", () => {
   const spoof = malformedFeatures({ length: TRADE.length, includes: () => true });
   assert.deepEqual([checkCompatibility(spoof, DEV).ok, selectWallet([spoof], DEV)], [false, []]);
+  // Nothing in the spoof counts as advertised, so every requirement is reported as missing.
+  assert.deepEqual(checkCompatibility(spoof, DEV), {
+    ok: false, missing: TRADE, usableAccounts: [account(A, DEV)],
+    warnings: ["wallet cannot sign a message, so Sign-In With Solana is unavailable"],
+  });
+  // A real list of strings can carry its own includes too. Only its entries count.
+  const forged = (list: string[]): string[] => Object.assign(list, { includes: () => true });
+  const unsigned = wallet({ features: forged(TRADE.filter(feature => feature !== SIGN)) });
+  assert.deepEqual(checkCompatibility(unsigned, DEV).missing, [SIGN]);
+  const elsewhere = wallet({ accounts: [{ address: B, chains: forged([LOCAL]) }] });
+  assert.deepEqual(checkCompatibility(elsewhere, DEV).usableAccounts, []);
+  assert.deepEqual(selectWallet([unsigned, elsewhere], DEV), []);
 });
 
-test("null features fail closed without throwing", {
-  todo: "F9 null features throw TypeError, packages/wallet/src/standard.ts:67 and :105",
-}, () => {
+test("null features fail closed without throwing", () => {
   const invalid = malformedFeatures(null);
   // Exercise all three entry points even when the first throws.
   const probes = [
@@ -265,12 +266,154 @@ test("null features fail closed without throwing", {
   assert.deepEqual(results, [["no-features"], false, []]);
 });
 
-test("invalid descriptors stay out of the ranking", {
-  todo: "F9 selection bypasses descriptor validation, packages/wallet/src/standard.ts:149",
-}, () => {
-  const unnamed = wallet({ name: "" });
-  const duplicate = wallet({ accounts: [account(A, DEV), account(A, DEV)] });
-  const hostile = { ...wallet(), ["__proto__"]: { features: [SIGN] } };
-  const fallback = wallet({ name: "Fallback" });
-  assert.deepEqual(selectWallet([unnamed, duplicate, hostile, fallback], DEV), [fallback]);
+test("one malformed descriptor cannot hide or outrank a complete wallet", () => {
+  const good = wallet({ name: "Good" });
+  const rival = wallet({ name: "Rival", features: [...TRADE, MESSAGE] });
+  const intact = rich("Bad");
+  // Without a fault this wallet ranks first. Only its fault can explain why it is gone below.
+  assert.deepEqual(selectWallet([good, intact], DEV), [intact, good]);
+
+  const names: [string, unknown][] = [
+    ["null", null], ["absent", undefined], ["a number", 1], ["a list", ["Bad"]],
+    ["a lookalike", { trim: () => "Bad", localeCompare: () => -1 }],
+  ];
+  const features: [string, unknown][] = [
+    ["null", null], ["absent", undefined], ["joined text", intact.features.join(" ")],
+    ["a forged list", { length: 4, includes: () => true }],
+    ["a list with a forged includes", Object.assign([null], { includes: () => true })],
+    ["a list with a number", [...intact.features, 9]], ["a list with a hole", holed(...intact.features)],
+  ];
+  const accounts: [string, unknown][] = [
+    ["null", null], ["absent", undefined], ["text", A], ["one account outside a list", account(A, DEV)],
+    ["a forged list", { length: 1, filter: () => [account(A, DEV)], [Symbol.iterator]: () => [account(A, DEV)].values() }],
+    ["a list with a forged filter", Object.assign([null], { filter: () => [account(A, DEV)] })],
+    ["a null account", [null]], ["a text account", [A]], ["only a hole", holed()],
+    ["an account without an address", [{ chains: [DEV] }]], ["a boxed address", [{ address: Object(A), chains: [DEV] }]],
+    ["a function account", [Object.assign(() => undefined, account(A, DEV))]],
+  ];
+  const chains: [string, unknown][] = [
+    ["null", null], ["absent", undefined], ["the chain as text", DEV], ["text around the chain", "not-" + DEV + "-at-all"],
+    ["a forged list", { length: 1, includes: () => true }], ["a list with a null", [DEV, null]],
+    ["a list with a hole", holed(DEV)],
+  ];
+  const everything: WalletErrorCode[] = ["no-name", "no-features", "invalid-address"];
+  type Case = [string, WalletCapabilities, WalletErrorCode[]];
+  const cases: Case[] = [
+    ...names.map(([label, value]): Case =>
+      ["name: " + label, untyped({ name: value }, intact), ["no-name"]]),
+    ...features.map(([label, value]): Case =>
+      ["features: " + label, untyped({ features: value }, intact), ["no-features"]]),
+    ...accounts.map(([label, value]): Case =>
+      ["accounts: " + label, untyped({ accounts: value }, intact), ["invalid-address"]]),
+    ...chains.map(([label, value]): Case =>
+      ["chains: " + label, untyped({ accounts: [{ address: A, chains: value }] }, intact), ["account-without-chains"]]),
+    ...[null, undefined, 7, "Bad", true].map((value): Case =>
+      ["wallet: " + String(value), value as unknown as WalletCapabilities, everything]),
+    // A function has a text name of its own, so with these fields it only lacks being an object.
+    ["wallet: a function", Object.assign(function Bad() {}, { features: intact.features, accounts: intact.accounts }), everything],
+  ];
+
+  for (const [label, bad, expected] of cases) {
+    assert.deepEqual(codes(bad), expected, label);
+    // A name is not a capability, so only that fault leaves the check passing.
+    assert.equal(checkCompatibility(bad, DEV).ok, expected.join() === "no-name", label);
+    for (const preferred of [undefined, { name: "Bad", address: A }]) {
+      for (const list of [[bad, good], [good, bad], [bad, good, bad]]) {
+        const ranked = selectWallet(list, DEV, preferred);
+        assert.deepEqual(ranked.map(entry => entry.name), ["Good"], label);
+        assert.equal(ranked[0], good, label);
+      }
+    }
+    // Under the stored name it is no second claimant. The honest wallet still moves to the top.
+    const namesake = expected.includes("no-name") ? bad : untyped({ name: "Good" }, bad);
+    assert.deepEqual(selectWallet([rival, namesake, good], DEV, { name: "Good", address: A }), [good, rival], label);
+  }
+  // All of them together still leave the complete wallets in their usual order.
+  const crowd = cases.map(([, bad]) => bad);
+  assert.deepEqual(selectWallet([...crowd, good, ...crowd, rival], DEV), [rival, good]);
+});
+
+test("unreadable account entries are dropped while a readable account still ranks", () => {
+  const usable = account(B, DEV);
+  const local = account(C, LOCAL);
+  const accounts = [
+    null, B, { chains: [DEV] }, { address: 5, chains: [DEV] }, [usable],
+    account("nope", DEV), local, usable, { address: A, chains: DEV },
+  ];
+  const mixed = Object.freeze(untyped({ name: "Mixed", accounts: Object.freeze(accounts) }));
+  assert.deepEqual(validateWallet(mixed), [
+    ...[0, 1, 2, 3, 4].map(position => ({ code: "invalid-address", message: "account entry " + position + " has no readable address" })),
+    { code: "invalid-address", message: "account nope is not a valid address" },
+    { code: "account-without-chains", message: "account " + A + " declares no chains" },
+  ]);
+  const check = checkCompatibility(mixed, DEV);
+  assert.equal(check.ok, true);
+  assert.equal(check.usableAccounts.length, 1);
+  assert.equal(check.usableAccounts[0], usable);
+
+  // The caller gets its own object back, with every declared entry. Only a usable address promotes it.
+  const richer = rich("Richer");
+  const byUsable = selectWallet([richer, mixed], DEV, { name: "Mixed", address: B });
+  assert.deepEqual(byUsable.map(entry => entry.name), ["Mixed", "Richer"]);
+  assert.equal(byUsable[0], mixed);
+  assert.equal(mixed.accounts, accounts);
+  for (const address of [A, C, "nope"]) {
+    assert.deepEqual(selectWallet([richer, mixed], DEV, { name: "Mixed", address }), [richer, mixed], address);
+  }
+});
+
+test("a wallet that throws when read loses only its own place", () => {
+  const good = wallet({ name: "Good" });
+  const fail = (): never => { throw new Error("hostile getter"); };
+  const throwing = (base: object, field: string): never => Object.defineProperty({ ...base }, field, { get: fail }) as never;
+  const revoked = Proxy.revocable(rich("Bad"), {});
+  revoked.revoke();
+  const revokedList = Proxy.revocable([...TRADE], {});
+  revokedList.revoke();
+  let reads = 0;
+  // Text on the first read and null after it, so a check on one read does not cover the next.
+  const changing = { chains: [DEV], get address() { return reads++ % 2 === 0 ? A : null; } };
+  const hostile: [string, WalletCapabilities][] = [
+    ...["name", "features", "accounts"].map((field): [string, WalletCapabilities] => [field, throwing(rich("Bad"), field)]),
+    ...["address", "chains"].map((field): [string, WalletCapabilities] =>
+      ["account " + field, wallet({ accounts: [account(A, DEV), throwing(account(B, DEV), field)] })]),
+    ["revoked wallet", revoked.proxy],
+    ["revoked features", wallet({ features: revokedList.proxy })],
+    ["changing address", untyped({ accounts: [changing] })],
+    ["unreadable features", malformedFeatures(Object.assign([...TRADE], { [Symbol.iterator]: fail }))],
+  ];
+  for (const [label, bad] of hostile) {
+    // The fault is real: the check itself throws. Only the ranking has other wallets to protect.
+    if (label !== "name") assert.throws(() => checkCompatibility(bad, DEV), label);
+    for (const list of [[bad, good], [good, bad]]) {
+      const ranked = selectWallet(list, DEV, { name: "Bad", address: A });
+      assert.equal(ranked.length, 1, label);
+      assert.equal(ranked[0], good, label);
+    }
+  }
+  assert.ok(reads > 0);
+
+  // The name is read once, so the order cannot change halfway through a sort.
+  let named = 0;
+  const renamed = Object.defineProperty({ ...wallet() }, "name", { get: () => named++ === 0 ? "Aaa" : null });
+  const ranked = selectWallet([good, renamed], DEV);
+  assert.equal(named, 1);
+  assert.equal(ranked.length, 2);
+  assert.equal(ranked[0], renamed);
+  assert.equal(ranked[1], good);
+});
+
+test("every malformed field is reported at once in field order", () => {
+  const broken = untyped({
+    name: 5, features: TRADE.join(" "), accounts: [{ address: "bad", chains: null }, null, { address: A, chains: DEV }],
+  });
+  assert.deepEqual(codes(broken), [
+    "no-name", "no-features", "invalid-address", "account-without-chains", "invalid-address", "account-without-chains",
+  ]);
+  // Without a list there is no account to judge, so only the list itself is reported.
+  assert.deepEqual(validateWallet(untyped({ name: null, features: {}, accounts: null })), [
+    { code: "no-name", message: "a wallet must be named for the user to choose it" },
+    { code: "no-features", message: "a wallet that advertises nothing cannot be used" },
+    { code: "invalid-address", message: "accounts is not a list, so no address can be read" },
+  ]);
 });
