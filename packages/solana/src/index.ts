@@ -27,8 +27,9 @@ export * from "./ws.js";
 
 export * from "./denomination.js";
 
-// Devnet rehearsal readers for steps D9 and D11, exported by name.
-// New helpers in either module stay internal until listed here.
+// Devnet rehearsal readers, exported by name. Receipts are step D9 and the outcome is D11.
+// The dry run serves all of Phase D. The worst-case payer debit is section 4.2.
+// New helpers in these modules stay internal until listed here.
 export { RECEIPT_READ_CONFIG, replayReceipts } from "./receipt-replay.js";
 export type {
   BalanceObservation, BarkFeeLegEntry, LamportDelta, ReceiptDisposition, ReceiptReadConfig, ReceiptReason, ReceiptReplay,
@@ -38,3 +39,13 @@ export { MAX_WATCHED_ACCOUNTS, OutcomeReadError, observeOutcome, readBalanceSnap
 export type {
   BalanceSnapshot, ObservedSignatureStatus, OutcomeAttempt, OutcomeObservation, OutcomeRead, OutcomeReadMethod, WatchedBalance,
 } from "./outcome-observer.js";
+export { SIMULATED_NOT_PROOF, readSimulationDryRun, simulationReadConfig } from "./simulation-read.js";
+export type {
+  ComputeUnitCheck, DryRunDisposition, DryRunOutcome, DryRunReason, SimulatedAccount, SimulatedPayerDelta, SimulationDryRun,
+  SimulationError, SimulationReadConfig, SimulationReadInput,
+} from "./simulation-read.js";
+export { compareWithPlan, messageWorstCase } from "./message-worst-case.js";
+export type {
+  AssociatedTokenAccountRent, DeclaredDebit, MessageWorstCase, MessageWorstCaseOptions, PlanComparison, PlanRefusal,
+  WorstCaseCategory, WorstCasePart, WorstCaseReason, WorstCaseReasonCode, WorstCaseTotals,
+} from "./message-worst-case.js";
