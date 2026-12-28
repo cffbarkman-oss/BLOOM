@@ -450,6 +450,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/project-docs.test.mjs](../../scripts/project-docs.test.mjs)
 - [scripts/protected-changes-index.mjs](../../scripts/protected-changes-index.mjs)
 - [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs)
+- [scripts/r3-audit-status.synthetic.test.mjs](../../scripts/r3-audit-status.synthetic.test.mjs)
 - [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs)
 - [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs)
 - [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs)
