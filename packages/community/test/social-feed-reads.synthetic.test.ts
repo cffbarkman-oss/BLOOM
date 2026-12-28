@@ -128,6 +128,42 @@ test("a page asks about no post past the first one that it leaves for the next p
   }
 });
 
+test("a page opens no post past the first one that it leaves for the next page, in any feed", () => {
+  const domain = new InMemoryCommunityRepository<SocialRecord>(iso);
+  const service = new SocialService(domain, clock);
+  provision(service);
+  service.follow(viewer, author.principalId, true);
+  // n[0] is the newest post. Every third one, from n[1] on, belongs to none of the three feeds.
+  const n = ids(Array.from({ length: 60 }, (_, i) => i % 3 === 1 ? publish(service, second, "synthetic " + i, assets[1]) :
+    publish(service, author, "synthetic " + i))).reverse();
+  service.feed(viewer, "home");
+  // The kept replay is what every feed reads now. From here on each opened history is noted.
+  const { posts } = (service as unknown as { kept: { posts: Map<string, readonly Post[]> } }).kept;
+  assert.deepEqual([...posts.keys()].reverse(), n);
+  const opened = new Set<string>();
+  for (const [id, history] of posts) {
+    posts.set(id, new Proxy(history, { get: (target, key) => { opened.add(id); return Reflect.get(target, key) as unknown; } }));
+  }
+  const span = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  const cases = [
+    { name: "first page", limit: 5, after: undefined, shown: [0, 2, 3, 5, 6], opened: span(0, 8), next: 6 },
+    { name: "from a cursor", limit: 5, after: 30, shown: [32, 33, 35, 36, 38], opened: span(30, 39), next: 38 },
+    { name: "last page", limit: 5, after: 56, shown: [57, 59], opened: span(56, 59), next: undefined },
+    { name: "a cursor of another feed restarts", limit: 1, after: 31, shown: [0], opened: [31, 0, 1, 2], next: 0 },
+    { name: "an unknown cursor restarts", limit: 1, after: -1, shown: [0], opened: [0, 1, 2], next: 0 },
+  ];
+  for (const [kind, targetId] of [["asset", assets[0]], ["profile", author.principalId], ["home", undefined]] as const) {
+    const at = (i: number) => cursorOf(viewer, kind, targetId, n[i] ?? "synthetic-missing");
+    for (const c of cases) {
+      opened.clear();
+      const page = service.feed(viewer, kind, targetId, { limit: c.limit, ...(c.after === undefined ? {} : { cursor: at(c.after) }) });
+      assert.deepEqual([...opened], c.opened.map(i => n[i]), `${kind}: ${c.name}, posts opened`);
+      assert.deepEqual(ids(page.items), c.shown.map(i => n[i]), `${kind}: ${c.name}`);
+      assert.equal(page.nextCursor, c.next === undefined ? undefined : at(c.next), `${kind}: ${c.name}, next cursor`);
+    }
+  }
+});
+
 test("random pages show exactly what a plain model and listedPost show", () => {
   const count = { pages: 0, shown: 0, withheld: 0, labelled: 0, resumed: 0, restarted: 0 };
   for (const seed of [1, 2]) {

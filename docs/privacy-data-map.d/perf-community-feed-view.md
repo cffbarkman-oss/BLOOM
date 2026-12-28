@@ -6,8 +6,9 @@ A feed call now takes one view of each moderation journal and drops it when it r
   with the id).
 - `moderation-workspace.ts` groups decided cases by the same kind of key. It leaves out overturned ones.
   The case rows are the ones each read already built from the journal.
-- `social.ts` collects the posts of one page, the cursor's post and one more. It looks up the
-  cursor's position in the ordered posts. Before, the same call collected every post the viewer could see.
+- `social.ts` lists the post ids, newest first. It finds the cursor's id there and then opens posts
+  one by one. It collects the posts of one page, the cursor's post and one more. Before, the same
+  call collected every post the viewer could see.
 
 All of it is process memory and ends with the call. Nothing is kept between calls, written to disk
 or logged, and there is no new subject, field or file. So the store groups and retention keys still fit.

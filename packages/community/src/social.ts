@@ -676,26 +676,27 @@ export class SocialService {
     // The walk and the page items read this one view. It ends with the call.
     const moderation = this.moderationView();
     // Stable newest-created order (append ordinal breaks equal timestamps); edits
-    // do not reorder old posts.
-    const ordered = [...s.posts.values()].reverse().map(history => history.at(-1)!)
-      .filter(post => kind === "home" ? follows(s, viewer, post.authorId) :
-        kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId);
-    const listed = (post: Post) => reconCompliance("publication").state === "allow" &&
+    // do not reorder old posts. Only ids here: the walk opens a post when it gets there.
+    const newest = [...s.posts.keys()].reverse();
+    const listed = (post: Post) => (kind === "home" ? follows(s, viewer, post.authorId) :
+      kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
+      reconCompliance("publication").state === "allow" &&
       this.postVisible(s, viewer, post, moderation) &&
       moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
       moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true;
     // Walk only as far as this page needs: its own posts and one more, which
-    // tells paginate() that a next page exists. While the viewer may still see
-    // the cursor's post, the walk starts there. Otherwise it starts at the
-    // newest post, as paginate() does for an unknown cursor.
+    // tells paginate() that a next page exists. The walk starts at the cursor's
+    // post while this feed still shows it. Otherwise it starts at the newest
+    // post, as paginate() does for an unknown cursor.
     const found: Post[] = [];
-    const resume = last === undefined ? -1 : ordered.findIndex(post => post.id === last);
-    if (resume >= 0 && listed(ordered[resume]!)) found.push(ordered[resume]!);
-    const enough = found.length + clampLimit(limit) + 1;
-    for (let i = found.length ? resume + 1 : 0; i < ordered.length && found.length < enough; i++) {
-      const post = ordered[i]!;
+    const visit = (id: string) => {
+      const post = s.posts.get(id)!.at(-1)!;
       if (listed(post)) found.push(post);
-    }
+    };
+    const resume = last === undefined ? -1 : newest.indexOf(last);
+    if (resume >= 0) visit(newest[resume]!);
+    const enough = found.length + clampLimit(limit) + 1;
+    for (let i = found.length ? resume + 1 : 0; i < newest.length && found.length < enough; i++) visit(newest[i]!);
     const page = paginate(found, limit, cursor, scope);
     const items = page.items.map(post => this.postView(post, moderation));
     // Host projection callbacks cannot restore an earlier permitted view.
