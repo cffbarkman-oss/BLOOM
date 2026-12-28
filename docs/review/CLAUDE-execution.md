@@ -159,12 +159,12 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-007
 
-**Fix status:** partly fixed in bark-recon #39 and w32-04-c6-orderentry-require-preview.
+**Fix status:** fixed in bark-recon #39, w32-04-c6-orderentry-require-preview and w37-01-c6-orderentry-preview-min-bound.
 Partial quotes and missing heights fail closed. Both preview paths now reject zero minima and amounts above u64.
 `receiveQuote` requires `0 < minOut <= expectedOut`.
 Signing requires the current quote's frozen preview. It uses `quote.expectedOut` as its baseline.
-Standalone `preview` still takes a separate baseline and accepts `minOut > expectedOut`
-(`packages/orderentry/test/entry.test.ts:198-201`). That case remains open.
+Standalone `preview` now rejects `minOut > quote.expectedOut` for every valid baseline.
+The separate baseline only measures slippage (see `packages/orderentry/test/preview-min-bound.synthetic.test.ts`).
 
 **Severity:** medium
 
