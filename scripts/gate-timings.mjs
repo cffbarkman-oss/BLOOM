@@ -9,13 +9,20 @@
  *
  * Nothing here is committed. Run it when a gate feels slow or before adding one.
  *
+ * It exits 1 when a gate exits non-zero, is killed by a signal, cannot start or has no valid duration.
+ * Importing it runs nothing.
+ *
  * Usage: node scripts/gate-timings.mjs
  */
 
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { GATES } from "./check-all.mjs";
+import { validateWorkflowSchema } from "./ci-workflow-schema.mjs";
 
-const gates = [
+// scripts/verify-index.mjs reads this list as text: keep one ["name", ["script", "argument"]] entry per line
+export const gates = [
   ["claims", ["scripts/claims.mjs", "--check"]],
   ["index", ["scripts/index.mjs", "--check"]],
   ["map", ["scripts/map-check.mjs"]],
@@ -27,34 +34,91 @@ const gates = [
   ["cli", ["scripts/cli-check.mjs"]],
 ];
 
-const rows = [];
-let failed = 0;
-for (const [name, args] of gates) {
-  const started = process.hrtime.bigint();
-  const result = spawnSync(process.execPath, args, { encoding: "utf8" });
-  const ms = Number(process.hrtime.bigint() - started) / 1e6;
-  rows.push({ name, ms, code: result.status });
-  if (result.status !== 0) failed += 1;
+// why a gate stopped: its exit code, its signal or the spawn error. "unknown" when it reported none of them
+function exitLabel(result) {
+  if (result?.error) return typeof result.error.code === "string" ? result.error.code : "error";
+  if (result?.signal) return String(result.signal);
+  return Number.isInteger(result?.status) ? String(result.status) : "unknown";
 }
 
-rows.sort((a, b) => b.ms - a.ms);
-console.log("gate".padEnd(14) + "ms".padStart(9) + "  exit");
-for (const row of rows) {
-  console.log(row.name.padEnd(14) + row.ms.toFixed(0).padStart(9) + "  " + row.code);
+/** Rows (slowest first), total and exit code for `runs`, a list of { name, ms, result } where result has the
+ * status, signal and error of spawnSync. A run passes only with status 0, no signal, no error and a finite
+ * duration of at least 0 ms. An invalid duration becomes null, sorts first and makes the total null: a sum
+ * that silently leaves a gate out would read as a measurement. No runs at all is a failure, not an empty success. */
+export function summarizeTimings(runs) {
+  const rows = runs.map(({ name, ms, result }) => {
+    const measured = Number.isFinite(ms) && ms >= 0;
+    const clean = result?.status === 0 && !result.signal && !result.error;
+    return { name, ms: measured ? ms : null, exit: exitLabel(result), ok: measured && clean };
+  });
+  // equal durations fall back to the name, never to run order. So do two invalid ones, as Infinity - Infinity is NaN
+  rows.sort((a, b) => (b.ms ?? Infinity) - (a.ms ?? Infinity) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const failed = rows.filter((row) => !row.ok).length;
+  return {
+    rows,
+    totalMs: rows.some((row) => row.ms === null) ? null : rows.reduce((sum, row) => sum + row.ms, 0),
+    failed,
+    exitCode: failed > 0 || rows.length === 0 ? 1 : 0,
+  };
 }
-const total = rows.reduce((sum, row) => sum + row.ms, 0);
-console.log("".padEnd(14) + total.toFixed(0).padStart(9) + "  total");
 
-if (failed > 0) {
-  console.log("");
-  console.log(failed + " gate(s) failed; timings above include the failure");
-  process.exit(1);
+/** Runs the gates in order, one at a time, then summarizes them all. A failed gate does not stop the rest,
+ * and a runner that throws fails its own gate. Tests inject `run`, which maps script arguments to a spawnSync
+ * result, and `clock`, which returns nanoseconds as a bigint. */
+export function runGateTimings({
+  timed = gates,
+  run = (args) => spawnSync(process.execPath, args, { encoding: "utf8" }),
+  clock = process.hrtime.bigint,
+} = {}) {
+  return summarizeTimings(timed.map(([name, args]) => {
+    const started = clock();
+    let result;
+    try {
+      result = run(args);
+    } catch (error) {
+      result = { status: null, error };
+    }
+    return { name, ms: Number(clock() - started) / 1e6, result };
+  }));
 }
 
-// the not-timed list is derived from the shared CI/local gate manifest, because a hand-written list stops being true the moment a
-// gate is added - nine gates were timed and twenty-five ran
-const ciCommands = ["node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck", ...GATES.map(([, args]) => args.join(" "))];
-const timedCommands = new Set(gates.map(([, args]) => "node " + args.join(" ")));
-const notTimed = ciCommands.filter((command) => !timedCommands.has(command));
-console.log("");
-console.log("not timed: " + notTimed.join(" | "));
+/** Every command CI runs, from the validated workflow text and the shared CI/local gate manifest, as
+ * scripts/verify-index.mjs expands it. Throws when the workflow does not match its schema. */
+export function ciCommands(workflow, manifest = GATES) {
+  const { jobs } = validateWorkflowSchema("automatic", workflow);
+  const direct = ["build", "unit", "system", "gates"]
+    .flatMap((name) => jobs[name].steps.flatMap((step) => (step.run ? [step.run] : [])))
+    .filter((command) => command !== "npm run check");
+  return [...direct, ...manifest.map(([, args]) => args.join(" "))];
+}
+
+/** The commands that no timed gate covers, each listed once, in their first order. The whole
+ * command must match, because the same script with other arguments is a different check altogether. */
+export function findUntimedCommands(commands, timed = gates) {
+  const timedCommands = new Set(timed.map(([, args]) => "node " + args.join(" ")));
+  return [...new Set(commands)].filter((command) => !timedCommands.has(command));
+}
+
+/** The console report. A failed run ends at its failure and does not list the untimed commands. */
+export function formatReport({ rows, totalMs, failed }, untimed) {
+  const line = (name, ms, last) => name.padEnd(14) + (ms === null ? "invalid" : ms.toFixed(0)).padStart(9) + "  " + last;
+  const lines = [
+    "gate".padEnd(14) + "ms".padStart(9) + "  exit",
+    ...rows.map((row) => line(row.name, row.ms, row.exit)),
+    line("", totalMs, "total"),
+    "",
+  ];
+  if (rows.length === 0) lines.push("no gates timed");
+  else if (failed > 0) lines.push(failed + " gate(s) failed; timings above include the failure");
+  else lines.push("not timed: " + untimed.join(" | "));
+  return lines.join("\n");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // the not-timed list is derived from the workflow and the gate manifest, because a hand-written list stops being
+  // true the moment a gate is added. It is read first, so a workflow that cannot be read fails before any gate runs
+  const untimed = findUntimedCommands(ciCommands(readFileSync(".github/workflows/ci.yml", "utf8")));
+  const summary = runGateTimings();
+  console.log(formatReport(summary, untimed));
+  process.exitCode = summary.exitCode;
+}
