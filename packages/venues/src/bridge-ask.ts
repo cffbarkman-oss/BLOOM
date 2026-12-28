@@ -1,0 +1,127 @@
+/**
+ * One question to one bridge provider, inside a fixed time budget.
+ *
+ * askOnce() sends a single GET through a transport the caller injects. It never retries: a provider
+ * that answers 429 wants fewer requests. Every status, also 406 and 429, comes back with its body,
+ * because providers explain a refusal there. JsonHttpClient in http.ts does neither.
+ *
+ * There is no default transport and no host name here. The transport owns the host and the JSON
+ * parsing. Its `body` is what JSON.parse returned. For a reply that is not JSON it can be anything.
+ *
+ * The readers below serve every bridge provider's reply. They read own properties only, so an
+ * inherited value never stands in for a field the provider left out.
+ */
+
+/** Query fields in the order they are sent. */
+export type BridgeQuery = Readonly<Record<string, string>>;
+
+export interface BridgeReply {
+  readonly status: number;
+  readonly body: unknown;
+}
+
+export interface BridgeTransport {
+  /** Sends one GET. It should stop on `signal`. askOnce holds its budget either way. */
+  get(path: string, query: BridgeQuery, signal: AbortSignal): Promise<BridgeReply>;
+}
+
+export interface BridgeAskSettings {
+  readonly transport: BridgeTransport;
+  /** An integer from 1 to 30,000. It covers the whole request, the body included. */
+  readonly budgetMs: number;
+  /** Lets the caller give up early. */
+  readonly signal?: AbortSignal | undefined;
+}
+
+/**
+ * Why there is no reply.
+ * - `timeout`: the budget ran out.
+ * - `cancelled`: the caller's signal fired.
+ * - `transport-failed`: the transport threw, or its reply had no HTTP status.
+ */
+export type BridgeAskFault = "timeout" | "cancelled" | "transport-failed";
+
+export type BridgeAnswer =
+  | { readonly ok: true; readonly reply: BridgeReply }
+  | { readonly ok: false; readonly reason: BridgeAskFault };
+
+const MAX_BUDGET_MS = 30_000;
+
+/** Throws a TypeError for a setting no request should start with. */
+export function checkAskSettings(settings: BridgeAskSettings): void {
+  const { transport, budgetMs, signal } = settings;
+  if (typeof transport?.get !== "function") throw new TypeError("transport must have a get function");
+  if (!Number.isInteger(budgetMs) || budgetMs < 1 || budgetMs > MAX_BUDGET_MS) {
+    throw new TypeError("budgetMs must be an integer from 1 to " + MAX_BUDGET_MS);
+  }
+  if (signal !== undefined && !(signal instanceof AbortSignal)) throw new TypeError("signal must be an AbortSignal");
+}
+
+export async function askOnce(path: string, query: BridgeQuery, settings: BridgeAskSettings): Promise<BridgeAnswer> {
+  checkAskSettings(settings);
+  const { transport, budgetMs, signal } = settings;
+  if (signal?.aborted) return fault("cancelled");
+
+  const request = new AbortController();
+  let timer: NodeJS.Timeout | undefined;
+  let onCancel: (() => void) | undefined;
+  const stopped = new Promise<BridgeAnswer>((resolve) => {
+    // Resolve first, so a transport that fails on the abort cannot change the reason.
+    const stop = (reason: BridgeAskFault): void => {
+      resolve(fault(reason));
+      request.abort();
+    };
+    timer = setTimeout(() => stop("timeout"), budgetMs);
+    onCancel = () => stop("cancelled");
+    signal?.addEventListener("abort", onCancel);
+  });
+  try {
+    return await Promise.race([stopped, send(transport, path, query, request.signal)]);
+  } finally {
+    clearTimeout(timer);
+    if (onCancel !== undefined) signal?.removeEventListener("abort", onCancel);
+  }
+}
+
+/** Never rejects, so a failure after the budget cannot become an unhandled rejection. */
+async function send(
+  transport: BridgeTransport, path: string, query: BridgeQuery, signal: AbortSignal,
+): Promise<BridgeAnswer> {
+  try {
+    const reply: unknown = await transport.get(path, query, signal);
+    const status = ownValue(reply, "status");
+    if (typeof status !== "number" || !Number.isInteger(status) || status < 100 || status > 599) {
+      return fault("transport-failed");
+    }
+    return { ok: true, reply: Object.freeze({ status, body: ownValue(reply, "body") }) };
+  } catch {
+    // The error can name the host or quote the provider, so it stops here.
+    return fault("transport-failed");
+  }
+}
+
+function fault(reason: BridgeAskFault): BridgeAnswer {
+  return { ok: false, reason };
+}
+
+/** An own property's value. Undefined when it is missing, or when the source is not an object. */
+export function ownValue(source: unknown, name: string): unknown {
+  if (typeof source !== "object" || source === null || !Object.hasOwn(source, name)) return undefined;
+  return (source as Record<string, unknown>)[name];
+}
+
+/** True when the provider did not report the field: it is missing or null. */
+export function isAbsent(source: unknown, name: string): boolean {
+  const value = ownValue(source, name);
+  return value === undefined || value === null;
+}
+
+/** Decimal digits without sign, spaces or leading zeros. 78 digits hold every u256. */
+const BASE_UNITS = /^(?:0|[1-9][0-9]{0,77})$/;
+
+/** A base-unit string as a bigint. Null means not reported, which is never the same as 0. */
+export function readBaseUnits(source: unknown, name: string): bigint | null | "malformed" {
+  if (isAbsent(source, name)) return null;
+  const value = ownValue(source, name);
+  return typeof value === "string" && BASE_UNITS.test(value) ? BigInt(value) : "malformed";
+}
