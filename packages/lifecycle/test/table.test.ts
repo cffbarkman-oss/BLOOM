@@ -158,9 +158,10 @@ test("reconcile stays fail-closed for every pair of missing and supplied amount 
 //   packages/frontier-reconcile/test/kits.synthetic.test.ts, measures each admission on real F4
 //   journal sessions (journal.reserve); plus the shared-funds race and
 //   restart-at-every-effect-boundary tests in store-schedules.synthetic.test.ts. Admission is the
-//   only measured answer there: newlyGraduated comes from observeGraduation, which always denies,
-//   and protectedPrincipalReleased is a hardcoded 0n, so graduation-reconciliation never fires
-//   and departure-principal cannot fail in that composition.
+//   only measured answer there, including for a matched attempt that is submitted again:
+//   newlyGraduated comes from observeGraduation, which always denies, and
+//   protectedPrincipalReleased is a hardcoded 0n. There, graduation-reconciliation and
+//   single-graduation never fire, and neither departure-principal nor protected-principal can fail.
 // - graduation only after its proofs, and the direct path: guard-matrix.synthetic.test.ts denies
 //   observeGraduation and observeDirectPool without native F6/F7 evidence ("every state, guard
 //   and candidate path matches the independent lifecycle worksheet") and denies
