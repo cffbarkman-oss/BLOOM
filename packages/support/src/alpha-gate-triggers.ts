@@ -386,8 +386,9 @@ export function createAlphaGateTriggers(pauses: GatePauseSink, clock: () => stri
         const before = head();
         const pauseRecord = pause(input);
         held.push(pauseRecord);
-        // The registry returns the active record for a repeat and appends nothing.
-        // So the chain head moves to this record only when the pause is new.
+        // For a repeat the registry returns the active pause. It may append a linked
+        // `repeat` record, and that also moves the head. So the head moves to this
+        // record only when the pause is new.
         if (before !== head() && pauseRecord.hash === head() && pauseRecord.previousHash === before) {
           record({
             kind: "owner-page", gate: checked.gate, scope: pauseRecord.scope, scopeId: pauseRecord.id,

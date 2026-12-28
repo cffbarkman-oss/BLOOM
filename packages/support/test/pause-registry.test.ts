@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createAlphaGateTriggers } from "../src/alpha-gate-triggers.js";
 import {
   AlphaPauseError, FRESH_REVIEW_LABEL, PAUSE_CHAIN_GENESIS, PAUSE_SCOPE_ORDER,
   createAlphaPauses, pauseRecordHash, replayAlphaPauses,
@@ -409,32 +410,144 @@ test("a reason must be well-formed Unicode", () => {
   assert.throws(() => replayAlphaPauses(forged, stepClock(10)), code("tampered", 1));
 });
 
+test("a clock that steps back never blocks a pause", () => {
+  const last = "2026-12-18T09:00:05.000Z";
+  let reading: unknown = last;
+  const pauses = createAlphaPauses(() => reading as string);
+  const venue = pauses.pause(venueHalt);
+  const halt = { scope: "alpha", id: "alpha", gate: "G11", reason: "Open S1 incident." } as const;
+  const access: PauseQuery = { action: "access", participant: "p-ann", token: null, venue: null };
+  assert.equal(pauses.isPaused(access), false);
+
+  // One millisecond behind, then years behind: both stop the whole alpha at the last record's time.
+  reading = "2026-12-18T09:00:04.999Z";
+  const bySystem = pauses.pause({ ...halt, actor: "system" });
+  assert.equal(pauses.isPaused(access), bySystem);
+  reading = "1970-01-01T00:00:00.000Z";
+  const byOwner = pauses.pause({ ...halt, gate: "G1", actor: "owner" });
+  assert.deepEqual([bySystem, byOwner].map(record => [record.kind, record.actor, record.at, record.sequence]),
+    [["pause", "system", last, 1], ["pause", "owner", last, 2]]);
+
+  // A repeat links at that time too. The same actor and incident again still appends nothing.
+  const repeat = { ...halt, actor: "agent", incidentId: "inc-9", reason: "Agent saw it too." } as const;
+  assert.equal(pauses.pause(repeat), bySystem);
+  assert.equal(pauses.pause(repeat), bySystem);
+  assert.deepEqual(pauses.repeats(bySystem.hash).map(record => [record.actor, record.at, record.sequence]), [["agent", last, 3]]);
+  assert.deepEqual(pauses.active(), [venue, bySystem, byOwner]);
+  assert.equal(pauses.history().length, 4);
+  const stored = pauses.history().map(record => ({ ...record }));
+  assert.deepEqual(replayAlphaPauses(stored, () => last, pauses.head()).history(), stored);
+
+  // The last record's time stands in for a clock that is behind, never for a broken one.
+  const readings = ["", "yesterday", "2026-12-18 09:00", "2026-13-40T00:00:00.000Z", "2026-12-18T09:00:04.999+00:00",
+    null, undefined, 0, Number.NaN, new Date(0)];
+  for (const broken of readings) {
+    reading = broken;
+    assert.throws(() => pauses.pause({ ...halt, gate: "G2", actor: "owner" }), code("invalid"));
+    assert.throws(() => pauses.pause({ ...halt, actor: "owner" }), code("invalid"));
+  }
+  assert.deepEqual(pauses.history(), stored);
+  let down = false;
+  const failing = createAlphaPauses(() => {
+    if (down) throw new Error("clock down");
+    return last;
+  });
+  failing.pause(venueHalt);
+  down = true;
+  assert.throws(() => failing.pause({ ...halt, actor: "system" }), /clock down/u);
+  assert.throws(() => failing.pause({ ...venueHalt, actor: "agent" }), /clock down/u);
+  assert.equal(failing.history().length, 1);
+
+  // The clock wins again once it catches up, at the same instant or later.
+  reading = "2026-12-18T09:00:05Z";
+  assert.equal(pauses.pause({ ...halt, gate: "G2", actor: "owner" }).at, "2026-12-18T09:00:05Z");
+  reading = "2026-12-18T09:00:05.001Z";
+  assert.equal(pauses.pause({ ...halt, gate: "G3", actor: "owner" }).at, "2026-12-18T09:00:05.001Z");
+  assert.equal(pauses.pause({ ...halt, actor: "owner" }), bySystem);
+  assert.equal(pauses.repeats(bySystem.hash)[1].at, "2026-12-18T09:00:05.001Z");
+  assert.equal(replayAlphaPauses(pauses.history(), () => last, pauses.head()).head(), pauses.head());
+});
+
+test("a cluster-check trigger pauses and pages while the clock is behind", () => {
+  let reading = "2026-12-18T09:00:05Z";
+  const pauses = createAlphaPauses(() => reading);
+  const triggers = createAlphaGateTriggers(pauses, () => reading);
+  pauses.pause(venueHalt);
+  reading = "2026-12-18T09:00:04.999Z";
+  const signal = { kind: "cluster-check-failed", signalId: "sig-g5", actor: "system" } as const;
+  const outcome = triggers.trigger(signal);
+  // The last record's time is copied as it was written, here without milliseconds.
+  assert.deepEqual(outcome.pauses.map(record => [record.scope, record.id, record.at]),
+    ["claim", "launch", "trade"].map(id => ["feature", id, "2026-12-18T09:00:05Z"]));
+  assert.deepEqual(outcome.pages.map(page => [page.kind, page.at]),
+    outcome.pauses.map(record => ["owner-page", record.at]));
+  assert.deepEqual(pauses.isPaused(tradeQuery), pauses.history()[0]);
+  assert.equal(pauses.isPaused({ ...tradeQuery, venue: null }), outcome.pauses[2]);
+
+  // Another incident appends linked repeats, which move the head. Those pages are merged, not new.
+  const again = triggers.trigger({ ...signal, signalId: "sig-g5-b", incidentId: "inc-5" });
+  assert.deepEqual(again.pauses, outcome.pauses);
+  assert.deepEqual(again.pages.map(page => page.kind), Array(3).fill("owner-page-merged"));
+  assert.deepEqual(pauses.history().map(record => record.kind),
+    ["pause", "pause", "pause", "pause", "repeat", "repeat", "repeat"]);
+  assert.equal(replayAlphaPauses(pauses.history(), () => reading, pauses.head()).head(), pauses.head());
+});
+
 test("record times never go backwards", () => {
-  // Live: a clock that steps back is refused and nothing is appended.
-  const times = ["2026-12-18T09:00:05.000Z", "2026-12-18T09:00:05.000Z", "2026-12-18T09:00:04.999Z",
-    "2026-12-18T09:00:04.000Z", "2026-12-18T09:00:03.000Z", "2026-12-18T09:00:06.000Z"];
-  const pauses = createAlphaPauses(() => times.shift() ?? "2026-12-18T09:00:07.000Z");
+  // Live: an unpause is refused while the clock is behind, and nothing is appended.
+  const last = "2026-12-18T09:00:05.000Z";
+  let reading = last;
+  const pauses = createAlphaPauses(() => reading);
   const root = pauses.pause(venueHalt);
   // Equal time is allowed.
   assert.equal(pauses.pause({ ...venueHalt, actor: "agent" }), root);
   assert.equal(pauses.history().length, 2);
-  assert.throws(() => pauses.pause({ ...venueHalt, gate: "G11" }), code("invalid"));
-  assert.throws(() => pauses.pause({ ...venueHalt, actor: "owner" }), code("invalid"));
+  for (const behind of ["2026-12-18T09:00:04.999Z", "2026-12-18T09:00:04Z", "1970-01-01T00:00:00.000Z"]) {
+    reading = behind;
+    assert.throws(() => pauses.unpause(lift(root.hash)), code("invalid"));
+    assert.equal(pauses.history().length, 2);
+    assert.equal(pauses.isPaused(tradeQuery), root);
+  }
+  // A pause made while the clock is behind opens no way around that.
+  const other = pauses.pause({ ...venueHalt, gate: "G11" });
+  assert.equal(other.at, last);
   assert.throws(() => pauses.unpause(lift(root.hash)), code("invalid"));
-  assert.equal(pauses.history().length, 2);
-  assert.equal(pauses.unpause(lift(root.hash)).at, "2026-12-18T09:00:06.000Z");
+  assert.throws(() => pauses.unpause(lift(other.hash)), code("invalid"));
+  // The refusals did not use up the review reference.
+  reading = last;
+  assert.equal(pauses.unpause(lift(root.hash)).at, last);
 
-  // Replay: a decreasing time is tampering, even with recomputed hashes.
+  // A future-dated record still blocks the owner's unpause until the clock gets there. Pauses go through.
+  reading = "2027-12-18T09:00:00.000Z";
+  const ahead = pauses.pause({ scope: "token", id: "tok-a", gate: "G8", actor: "system", reason: "Clock ran ahead." });
+  reading = "2026-12-18T09:00:06.000Z";
+  assert.throws(() => pauses.unpause(lift(ahead.hash, "rev-fix-2")), code("invalid"));
+  assert.equal(pauses.pause({ ...venueHalt, gate: "G5" }).at, ahead.at);
+  assert.throws(() => pauses.unpause(lift(ahead.hash, "rev-fix-2")), code("invalid"));
+  reading = "2027-12-18T09:00:00.001Z";
+  assert.equal(pauses.unpause(lift(ahead.hash, "rev-fix-2")).at, reading);
+
+  // Replay: a decreasing time is tampering, even with recomputed hashes, for every kind of record.
   const { chain } = sample();
   const clock = stepClock(10);
-  const back = relink(chain.map((record, i) => (i === 2 ? { ...record, at: "2026-12-18T09:00:00.999Z" } : record)));
-  assert.throws(() => replayAlphaPauses(back, clock), code("tampered", 2));
+  const early = (records: PauseChainRecord[], index: number): PauseChainRecord[] => relink(records.map((record, i) =>
+    (i === index ? { ...record, at: new Date(Date.parse(records[index - 1].at) - 1).toISOString() } : record)));
+  assert.deepEqual([chain[2].kind, chain[3].kind], ["unpause", "pause"]);
+  assert.throws(() => replayAlphaPauses(early(chain, 2), clock), code("tampered", 2));
+  assert.throws(() => replayAlphaPauses(early(chain, 3), clock), code("tampered", 3));
+  const repeated = withRepeats().chain;
+  assert.equal(repeated[2].kind, "repeat");
+  assert.throws(() => replayAlphaPauses(early(repeated, 2), clock), code("tampered", 2));
   const same = relink(chain.map((record, i) => (i === 2 ? { ...record, at: chain[1].at } : record)));
   assert.equal(replayAlphaPauses(same, clock).history().length, 4);
-  // A replayed chain keeps the rule for live calls after it.
+
+  // A replayed chain keeps both rules for live calls after it.
   const replayed = replayAlphaPauses(chain, stepClock(0));
-  assert.throws(() => replayed.pause({ ...venueHalt, gate: "G11" }), code("invalid"));
+  const token = replayed.active()[1];
+  assert.throws(() => replayed.unpause(lift(token.hash, "rev-fix-2")), code("invalid"));
   assert.equal(replayed.history().length, 4);
+  assert.equal(replayed.pause({ ...venueHalt, gate: "G11" }).at, chain[3].at);
+  assert.equal(replayed.history().length, 5);
 });
 
 test("pause and unpause hashes keep the first chain format", () => {

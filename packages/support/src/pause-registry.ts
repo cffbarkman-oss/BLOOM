@@ -16,6 +16,9 @@
  * previous record's hash, so `replayAlphaPauses` detects edits, gaps and reordering.
  * Every rule is checked again on replay, so a forged record with recomputed hashes still fails.
  * Record times never decrease along the chain, live or on replay.
+ * Stopping is the safe direction, so a clock step back never blocks a pause. The pause or
+ * repeat then takes the last record's time. An unpause is refused while the clock is behind.
+ * A clock that throws or returns no valid time still refuses every record.
  * Without a trusted head (`expectedHead`), replay cannot see a cut-off tail.
  *
  * Boundaries: the `actor` value is asserted by the trusted host. This module does
@@ -69,6 +72,11 @@ export interface PauseQuery {
 
 interface Linked {
   readonly sequence: number;
+  /**
+   * Chain time, ISO-8601 UTC: never earlier than the record before. It is the clock's reading,
+   * except on a pause or repeat made while the clock was behind the chain. That one carries
+   * the last record's time, so `at` can be later than the real moment of the call.
+   */
   readonly at: string;
   readonly previousHash: string;
   readonly hash: string;
@@ -283,6 +291,15 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
     if (clock === null) return fail("invalid");
     return checkedAt(clock());
   };
+  /**
+   * The time for a live pause or repeat: the clock, or the last record's time while the clock is behind it.
+   * The reading is checked first, so a broken clock still refuses. Unpause and replay never use this.
+   */
+  const stopTime = (): string => {
+    const at = now();
+    const last = chain[chain.length - 1];
+    return last !== undefined && timestamp(at) < timestamp(last.at) ? last.at : at;
+  };
 
   /** Every record, live or replayed, goes through here: `at` may equal the last record's time, never precede it. */
   function link<T extends PauseChainRecord>(body: Omit<T, keyof Linked>, at: string): T {
@@ -320,7 +337,7 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
   return {
     pause(input) {
       const fields = pauseFields(input);
-      const at = now();
+      const at = stopTime();
       const target = existing(fields);
       if (target === undefined) {
         const record = link<PauseRecord>({ kind: "pause", ...fields }, at);
@@ -410,7 +427,8 @@ function build(clock: (() => string) | null): AlphaPauses & { replayOne(raw: unk
 
 /**
  * A new, empty pause chain. `clock` returns ISO-8601 UTC (`2026-12-18T09:00:00.000Z`).
- * A clock reading earlier than the last record's time is refused as `invalid`, and nothing is appended.
+ * While it reads earlier than the last record, a pause or repeat takes that record's time, and
+ * an unpause is refused as `invalid`. A clock that throws or returns no valid time appends nothing.
  */
 export function createAlphaPauses(clock: () => string): AlphaPauses {
   if (typeof clock !== "function") fail("invalid");
