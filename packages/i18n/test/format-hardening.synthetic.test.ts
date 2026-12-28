@@ -128,3 +128,129 @@ test("formatAmount keeps the sign of a sub-unit negative amount", () => {
   assert.equal(formatAmount(0n, 3, "SOL", "sv"), "0,000 SOL");
   assert.equal(formatAmount(-1500n, 3, "SOL", "en"), "-1.500 SOL");
 });
+
+/** Counts regular expression runs. Parsing a placeholder needs several; a
+ * template served from the cache needs none. */
+function regexRuns(run: () => unknown): number {
+  const original = RegExp.prototype.exec;
+  let runs = 0;
+  RegExp.prototype.exec = function (this: RegExp, text: string) {
+    runs += 1;
+    return original.call(this, text);
+  };
+  try {
+    run();
+  } finally {
+    RegExp.prototype.exec = original;
+  }
+  return runs;
+}
+
+const LOCALES = ["en", "sv"] as const;
+const SAMPLES: readonly (number | bigint)[] = [0, -0, 0n, 1, -1, 1n, -1n, 2, 1.5, -1.5, 0.1 + 0.2, 999.999, 1e21, -1e21, 5e-21, -4e-21,
+  Number.MIN_VALUE, Number.MAX_VALUE, Number.MAX_SAFE_INTEGER, 9007199254740993n, -(10n ** 40n)];
+
+test("shared formatters match freshly built ones, in any order of use", () => {
+  for (let pass = 0; pass < 2; pass += 1) {
+    for (const value of SAMPLES) for (const locale of LOCALES) {
+      const fresh = new Intl.NumberFormat(locale, { maximumFractionDigits: 20, signDisplay: "negative" }).format(value);
+      assert.equal(formatNumber(value, locale), fresh, locale + " " + String(value));
+    }
+    for (const units of [0n, 1n, -1n, 999n, -1000n, 1234567890123456789n, -(10n ** 30n)]) for (const decimals of [0, 1, 9, 100]) {
+      for (const locale of LOCALES) {
+        const digits = (units < 0n ? -units : units).toString().padStart(decimals + 1, "0");
+        const whole = BigInt(digits.slice(0, digits.length - decimals));
+        const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(units < 0n ? (whole === 0n ? -0 : -whole) : whole);
+        const fraction = decimals === 0 ? "" : (locale === "en" ? "." : ",") + digits.slice(digits.length - decimals);
+        assert.equal(formatAmount(units, decimals, "SOL", locale), integer + fraction + " SOL");
+      }
+    }
+  }
+});
+
+test("shared plural rules match freshly built ones", () => {
+  const template = "{n, plural, one {one} other {other}}";
+  for (const value of SAMPLES) for (const locale of LOCALES) {
+    // Beyond 2^53 every category is "other", so the rounded copy is a fair oracle.
+    const fresh = new Intl.PluralRules(locale, { maximumFractionDigits: 20 }).select(Number(value));
+    assert.equal(renderMessage(template, { n: value }, locale), fresh, locale + " " + String(value));
+  }
+});
+
+test("rendering and formatting build no Intl object per call", t => {
+  const numbers = t.mock.method(Intl, "NumberFormat");
+  const plurals = t.mock.method(Intl, "PluralRules");
+  for (const locale of LOCALES) {
+    formatNumber(1234.5, locale);
+    formatAmount(-1234n, 2, "SOL", locale);
+    renderMessage("{n, plural, one {# item} other {# items}} {n, number}", { n: 3 }, locale);
+  }
+  assert.equal(numbers.mock.callCount(), 0);
+  assert.equal(plurals.mock.callCount(), 0);
+  // A cast locale still gets its own rules per call, and none are kept.
+  const french = "fr" as Locale;
+  for (let call = 0; call < 2; call += 1) assert.equal(renderMessage("{n, plural, one {a} other {b}}", { n: 0 }, french), "a");
+  assert.equal(plurals.mock.callCount(), 2);
+});
+
+test("a repeated template is parsed once and renders the same text", () => {
+  const template = "{who}: {n, plural, =0 {none} one {# coin for {who}} other {# coins}} out of {total, number}";
+  const render = (who: string, n: number, locale: Locale): string => renderMessage(template, { who, n, total: 1234.5 }, locale);
+  let first = "";
+  assert.ok(regexRuns(() => { first = render("Ada", 1, "en"); }) > 0);
+  assert.equal(first, "Ada: 1 coin for Ada out of 1,234.5");
+  // Other parameters and the other locale share the template but never the text.
+  const texts: string[] = [];
+  assert.equal(regexRuns(() => {
+    texts.push(render("Bo", 1500, "sv"), render("{n}", 0, "en"), render("Ada", 1, "en"));
+  }), 0);
+  assert.deepEqual(texts, ["Bo: 1\u00a0500 coins out of 1\u00a0234,5", "{n}: none out of 1,234.5", first]);
+});
+
+test("a cached template keeps every parameter check", () => {
+  const template = "{who} has {n, number}";
+  for (let pass = 0; pass < 2; pass += 1) {
+    assert.equal(renderMessage(template, { who: "Ada", n: 2 }, "en"), "Ada has 2");
+    assert.throws(() => renderMessage(template, { who: "Ada" }, "en"), /^Error: missing message parameter: n$/);
+    assert.throws(() => renderMessage(template, { who: "Ada", n: "2" }, "en"), /^TypeError: expected numeric parameter: n/);
+    assert.throws(() => renderMessage(template, { who: "Ada", n: Number.NaN }, "en"), /^TypeError: invalid message parameter: n$/);
+    assert.throws(() => renderMessage(template, { who: "Ada", n: 2, extra: 1 }, "en"), /^Error: unexpected message parameter: extra$/);
+  }
+});
+
+test("a refused template is refused on every call", () => {
+  for (const template of ["{n", "}", "{n, date}", "{n, plural, one {x}}", "x".repeat(16385), 7 as unknown as string]) {
+    const messages = [0, 1].map(() => {
+      try {
+        return renderMessage(template, { n: 1 }, "en");
+      } catch (error) {
+        return String(error);
+      }
+    });
+    assert.match(messages[0]!, /^Error: /);
+    assert.equal(messages[1], messages[0]);
+  }
+});
+
+test("the template cache keeps the 512 most recently used templates", () => {
+  const render = (index: number): string => renderMessage("t" + index + " {v}", { v: index }, "en");
+  const fill = (from: number, to: number): void => { for (let index = from; index < to; index += 1) assert.equal(render(index), "t" + index + " " + index); };
+  fill(0, 512);
+  assert.equal(regexRuns(() => render(0)), 0);
+  // Template 0 was just used, so a new one pushes out template 1.
+  render(512);
+  assert.equal(regexRuns(() => render(0)), 0);
+  assert.equal(regexRuns(() => render(2)), 0);
+  assert.ok(regexRuns(() => render(1)) > 0);
+  // An evicted template still renders the same text again after a full turnover.
+  fill(1000, 1512);
+  assert.ok(regexRuns(() => assert.equal(render(0), "t0 0")) > 0);
+});
+
+test("a template over 512 characters renders but is not kept", () => {
+  const sized = (length: number): string => "{v}" + "y".repeat(length - 3);
+  const render = (length: number): string => renderMessage(sized(length), { v: "z" }, "sv");
+  for (const length of [512, 513]) assert.equal(render(length), "z" + "y".repeat(length - 3));
+  assert.equal(regexRuns(() => render(512)), 0);
+  assert.ok(regexRuns(() => render(513)) > 0);
+});

@@ -217,3 +217,73 @@ test("refusal messages never echo a key or value", () => {
   assert.throws(() => formatLocalizedSummary("en", [{ key: secretish, value: Number.NaN }]),
     (error: unknown) => error instanceof TypeError && !error.message.includes("zzq") && !error.message.includes("NaN"));
 });
+
+test("header white space other than space and tab is a fallback", () => {
+  const fallback = { locale: "en", fallbackUsed: true };
+  for (const header of ["sv\n", "sv\u00a0", "\u00a0sv", "\nsv", "sv\r\n", "sv\v", "sv\f", "sv\u2003", "\ufeffsv", "sv\u0000",
+    "sv;\u00a0q=1", "sv;q\n=1", "sv;q=\u00a01", "sv;q=1\n", "en\n", "*\u00a0"]) {
+    assert.deepEqual(selectLocaleContext(null, header), fallback, JSON.stringify(header));
+    assert.equal(negotiateLocale(null, header), "en", JSON.stringify(header));
+  }
+  // Space and tab stay legal around every part, and a bad range hides no good one.
+  assert.deepEqual(selectLocaleContext(null, "\t sv \t;\tq = 1 \t"), { locale: "sv", fallbackUsed: false });
+  assert.deepEqual(selectLocaleContext(null, "sv\n,en;q=0.1"), { locale: "en", fallbackUsed: false });
+  assert.deepEqual(selectLocaleContext(null, "sv\n;q=0,*"), { locale: "en", fallbackUsed: false });
+});
+
+test("a preference with a control character is ignored as in negotiateLocale", () => {
+  for (const preference of ["sv\n", "\tsv", "en\n", "en\u0000", "\u0085en", "sv\u007f"]) {
+    const label = JSON.stringify(preference);
+    assert.deepEqual(selectLocaleContext(preference, null), { locale: "en", fallbackUsed: true }, label);
+    assert.deepEqual(selectLocaleContext(preference, "sv"), { locale: "sv", fallbackUsed: false }, label);
+    assert.deepEqual(selectLocaleContext(preference, "en"), { locale: "en", fallbackUsed: false }, label);
+  }
+  // A no-break space is no control character: the preference is trimmed and used.
+  assert.equal(negotiateLocale("sv\u00a0", null), "sv");
+  assert.deepEqual(selectLocaleContext("sv\u00a0", null), { locale: "sv", fallbackUsed: false });
+  assert.deepEqual(selectLocaleContext("en\u00a0", null), { locale: "en", fallbackUsed: false });
+});
+
+test("random headers with odd white space match the probe oracle", () => {
+  let state = 0x16092;
+  const pick = <T>(choices: readonly T[]): T => {
+    state = (Math.imul(state, 1103515245) + 12345) >>> 0;
+    return choices[(state >>> 16) % choices.length]!;
+  };
+  const spaces = ["", "", "", "", " ", "\t", " \t", "\n", "\u00a0"];
+  const tags = ["en", "sv", "EN-gb", "sv-SE", "eng", "swe", "*", "fr", "en-", "sv--x", "enm", "svx"];
+  const weights = ["", "", ";q=0", ";q=0.000", ";q=0.5", ";q=1", ";q=1.1", "; q = 0.25", ";q=", ";Q=0.9"];
+  const seen = { fallback: 0, english: 0, swedish: 0 };
+  for (let round = 0; round < 6000; round += 1) {
+    const header = Array.from({ length: 1 + round % 5 }, () => pick(spaces) + pick(tags) + pick(spaces) + pick(weights) + pick(spaces)).join(",");
+    const label = JSON.stringify(header);
+    const context = selectLocaleContext(null, header);
+    assert.equal(context.locale, negotiateLocale(null, header), label);
+    assert.equal(context.fallbackUsed, probeFallback(header), label);
+    seen[context.fallbackUsed ? "fallback" : context.locale === "en" ? "english" : "swedish"] += 1;
+  }
+  assert.ok(Math.min(seen.fallback, seen.english, seen.swedish) > 500, JSON.stringify(seen));
+});
+
+test("sixteen refused tags end the search, and a Swedish result is no fallback", () => {
+  const refused = (count: number): string => "en-,sv-,".repeat(count / 2);
+  assert.deepEqual(selectLocaleContext(null, refused(14) + "en"), { locale: "en", fallbackUsed: false });
+  assert.deepEqual(selectLocaleContext(null, refused(16) + "en"), { locale: "en", fallbackUsed: true });
+  // A better weight is read first, wherever it stands, and the wildcard still counts.
+  assert.deepEqual(selectLocaleContext(null, refused(16).replaceAll(",", ";q=0.5,") + "en;q=0.6"), { locale: "en", fallbackUsed: false });
+  assert.deepEqual(selectLocaleContext(null, refused(16) + "*;q=0.1"), { locale: "en", fallbackUsed: false });
+  // Whether or not negotiateLocale reads past the limit, both fields agree.
+  const context = selectLocaleContext(null, refused(16) + "sv");
+  assert.equal(context.locale, negotiateLocale(null, refused(16) + "sv"));
+  assert.equal(context.fallbackUsed, context.locale === "en");
+});
+
+test("the fallback check adds a bounded number of locale lookups", t => {
+  const header = "en-,".repeat(1000);
+  const spy = t.mock.method(Intl, "Locale");
+  negotiateLocale(null, header);
+  const negotiated = spy.mock.callCount();
+  assert.ok(negotiated > 0);
+  selectLocaleContext(null, header);
+  assert.equal(spy.mock.callCount() - 2 * negotiated, 16);
+});
