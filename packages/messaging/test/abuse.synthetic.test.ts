@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { FileCommunityRepository, InMemoryCommunityRepository, SocialBackend,
+import { conservativeContentDecision, FileCommunityRepository, InMemoryCommunityRepository, SocialBackend,
   type AbusePolicy, type CommunityIdentity } from "@bark/community";
 import { MessagingBackend } from "../src/backend.js";
 import { MessagingDenied, MessagingInputError, MessagingRateLimited, MessagingService } from "../src/service.js";
@@ -233,4 +233,109 @@ test("room abuse backend remains synthetic-only", t => {
   assert.throws(() => MessagingBackend.memory(social, f.clock, options), { code: "compliance-pending" });
   assert.throws(() => composed.service.messages(owner, scope), { code: "compliance-pending" });
   assert.throws(() => composed.service.abuseReviewExport(staff), { code: "compliance-pending" });
+});
+
+// The link check has become stricter over time. An earlier build accepted both names in a reason.
+const OUTGROWN = ["evil.xn--p1ai", "डेटा.com"].flatMap(name => [name, "mistaken over " + name]);
+
+/** A room with one readable note and one held note, whose author has appealed. In `records` the
+ * appeal gives `reason` instead. A messaging record carries no digest, so nothing else differs. */
+function appealed(reason: string) {
+  const f = setup(), scope = room(f.service);
+  const note = f.service.send(third, scope, "Fixture readable note");
+  const held = f.service.send(member, scope, mentionText);
+  const pending = f.service.appealAbuse(member, held.id, "Fixture mistaken hold");
+  const changed = (change: (record: Record<string, unknown>, appeal: Record<string, unknown>) => void): MessagingRecord[] =>
+    f.repo.all().map(original => {
+      if (original.kind !== "abuse-appeal") return original;
+      const record = structuredClone(original) as unknown as Record<string, unknown>, appeal = record.appeal as Record<string, unknown>;
+      appeal.reason = reason;
+      change(record, appeal);
+      return record as unknown as MessagingRecord;
+    });
+  const open = (records: readonly MessagingRecord[]) => {
+    const repo = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(f.clock() * 1000).toISOString());
+    for (const record of records) repo.append(record);
+    return { repo, service: new MessagingService(repo, f.clock, f.options) };
+  };
+  return { f, scope, note, held, changed, open, records: changed(() => {}),
+    expected: { ...pending, appeal: { ...pending.appeal, reason } } };
+}
+
+test("a room stays readable after the link check became stricter than a stored appeal", () => {
+  for (const reason of OUTGROWN) {
+    assert.equal(conservativeContentDecision([{ kind: "text", text: reason }]).decision, "hold", "today's policy holds it");
+    const { f, scope, note, held, open, records, expected } = appealed(reason);
+    const dir = mkdtempSync(join(tmpdir(), "messaging-abuse.synthetic."));
+    try {
+      const path = join(dir, "domain.synthetic.jsonl");
+      const written = new FileCommunityRepository<MessagingRecord>(path, () => new Date(f.clock() * 1000).toISOString());
+      for (const record of records) written.append(record);
+      // A service that is already open meets the record in its next read instead.
+      const early = open(records.slice(0, -1));
+      assert.deepEqual(early.service.ownAbuseAppeals(member), []);
+      early.repo.append(records.at(-1)!);
+      for (const service of [open(records).service, MessagingService.file(path, f.clock, f.options), early.service]) {
+        assert.deepEqual(service.messages(owner, scope).items, [note]);
+        assert.deepEqual(service.messages(member, scope), f.service.messages(member, scope));
+        assert.deepEqual(service.events(owner, scope), f.service.events(owner, scope));
+        assert.deepEqual(service.rooms(owner), f.service.rooms(owner));
+        assert.deepEqual(service.ownAbuseAppeals(member), [expected], "the author reads the stored words");
+        assert.deepEqual(service.ownAbuseAppeals(owner), []);
+        assert.deepEqual(service.ownAbuseHolds(member), f.service.ownAbuseHolds(member));
+        assert.equal(service.abuseMetrics(staff).pendingAppeals, 1);
+        assert.ok(!JSON.stringify(service.abuseReviewExport(staff)).includes(reason));
+        assert.throws(() => service.appealAbuse(member, held.id, "Fixture second appeal"), MessagingDenied);
+        const later = service.send(owner, scope, "Fixture later note");
+        assert.deepEqual(service.messages(third, scope).items, [later, note]);
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+});
+
+test("a stored appeal reason does not admit the same reason again", () => {
+  for (const reason of OUTGROWN) {
+    const { f, scope, open, records, expected } = appealed(reason), { repo, service } = open(records);
+    f.move(1);
+    const next = service.send(member, scope, mentionText), count = repo.all().length;
+    const state = () => service.ownAbuseHolds(member).find(hold => hold.messageId === next.id)?.evidence.appeal;
+    for (const text of OUTGROWN) {
+      assert.throws(() => service.appealAbuse(member, next.id, text), MessagingInputError, text);
+      assert.throws(() => service.send(owner, scope, text), MessagingInputError, text);
+    }
+    assert.equal(repo.all().length, count, "nothing was recorded");
+    assert.equal(state(), "unfiled");
+    const filed = service.appealAbuse(member, next.id, "Fixture mistaken hold");
+    assert.equal(repo.all().length, count + 1, "an ordinary reason was");
+    assert.equal(state(), "pending");
+    assert.deepEqual(open(repo.all()).service.ownAbuseAppeals(member), [expected, filed]);
+  }
+});
+
+test("a damaged appeal record is rejected whatever its reason is", () => {
+  for (const reason of OUTGROWN) {
+    const { f, note, changed, open, records } = appealed(reason);
+    const rejected = (journal: readonly MessagingRecord[], label: string) =>
+      assert.throws(() => open(journal), /Invalid messaging journal/, label);
+    // Only the content policy is left out. A stored reason meets every other rule.
+    assert.doesNotThrow(() => open(changed((_record, appeal) => { appeal.reason = (reason + " ").padEnd(2000, "-"); })));
+    for (const text of ["", "   ", "\u3000", (reason + " ").padEnd(2001, "-"), reason + "<b>", reason + " > all", reason + "\u0000", reason + "\u007f",
+      reason + "\u0085", reason + "\u200b", reason + "\u202e", "[" + reason + "](https://docs.example/start)",
+      "[" + reason + "](https://fixture-safe.invalid/path)", reason + " " + "0a".repeat(32), 7, null, true, [reason], { reason }]) {
+      rejected(changed((_record, appeal) => { appeal.reason = text; }), JSON.stringify(text));
+    }
+    const damages: readonly ((record: Record<string, unknown>, appeal: Record<string, unknown>) => void)[] = [
+      (_record, appeal) => { delete appeal.reason; }, (_record, appeal) => { appeal.note = "other"; }, record => { record.note = "other"; },
+      (_record, appeal) => { appeal.id = "other"; }, (_record, appeal) => { appeal.actionId = "other"; },
+      (_record, appeal) => { appeal.appellantId = owner.principalId; }, (_record, appeal) => { appeal.createdAt = fixture.at + 1; },
+      (record, appeal) => { record.actorId = appeal.appellantId = third.principalId; }, record => { record.messageId = note.id; },
+      record => { record.messageId = "other"; }, (record, appeal) => { record.at = appeal.createdAt = fixture.at - 1; },
+    ];
+    for (const damage of damages) rejected(changed(damage), String(damage));
+    const again = changed((record, appeal) => { record.id = appeal.id = "other"; }).at(-1)!;
+    rejected([...records, again], "a second appeal of one hold");
+    rejected([...records.slice(0, -2), records.at(-1)!, records.at(-2)!], "an appeal before its hold");
+    assert.equal(open(records).service.ownAbuseAppeals(member).length, 1);
+    assert.equal(f.repo.all().length, records.length);
+  }
 });
