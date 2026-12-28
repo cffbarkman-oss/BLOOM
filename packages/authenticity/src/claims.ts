@@ -64,10 +64,32 @@ export function claimMessage(claim: Omit<CreatorClaim, "signature">): Uint8Array
   return new TextEncoder().encode(JSON.stringify(fields));
 }
 
+/**
+ * Signs a claim as its creator.
+ *
+ * `claim.creator` must be the address of the key `seed` holds. Any other address, or text
+ * that is no address, throws a TypeError and nothing is signed. `verifyClaim` would refuse such a
+ * claim too, but only later, far from the mistake. The creator is never rewritten to fit the
+ * seed: that would turn one wallet's statement into another's.
+ *
+ * The claim is copied once, and that copy is checked, signed and returned. So a field that reads
+ * differently the second time cannot be checked as one creator and signed as another. The errors
+ * do not repeat the creator: a seed pasted there by mistake would leak.
+ */
 export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Array): CreatorClaim {
   const keypair = keypairFromSeed(seed);
-  const signature = keypair.sign(claimMessage(claim));
-  return { ...claim, signature: Buffer.from(signature).toString("base64") };
+  const fields = { ...claim };
+  let creatorKey: Uint8Array;
+  try {
+    creatorKey = pubkeyBytes(fields.creator);
+  } catch {
+    throw new TypeError("cannot sign: claim.creator is not a base58 public key");
+  }
+  if (!Buffer.from(creatorKey).equals(keypair.publicKey)) {
+    throw new TypeError("cannot sign: claim.creator is not the public key of this seed");
+  }
+  const signature = keypair.sign(claimMessage(fields));
+  return { ...fields, signature: Buffer.from(signature).toString("base64") };
 }
 
 /**

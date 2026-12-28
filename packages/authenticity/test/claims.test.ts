@@ -153,6 +153,86 @@ test("a signature by a different key does not verify", () => {
   assert.deepEqual(verifyClaim({ ...unsigned, signature: chosenR }, { now: NOW, expectedCreator: unsigned.creator }), refused);
 });
 
+test("signClaim signs only for the creator whose key the seed derives", async (t) => {
+  const CREATOR = toBase58(KEYPAIR.publicKey);
+  const OTHER_SEED = new Uint8Array(32).fill(9);
+  const OTHER_CREATOR = toBase58(keypairFromSeed(OTHER_SEED).publicKey);
+  const NOT_A_KEY = { name: "TypeError", message: "cannot sign: claim.creator is not a base58 public key" };
+  const NOT_THIS_SEED = { name: "TypeError", message: "cannot sign: claim.creator is not the public key of this seed" };
+
+  /** Requires the exact refusal. The call returns nothing and leaves the claim alone. */
+  const refusesToSign = (unsigned: unknown, seed: Uint8Array, error: typeof NOT_A_KEY, label: string): void => {
+    let returned: unknown = "nothing";
+    assert.throws(() => {
+      returned = signClaim(Object.freeze(unsigned) as never, seed);
+    }, error, label);
+    assert.equal(returned, "nothing", label);
+  };
+
+  await t.test("the matching seed signs the same bytes as ever, and the claim verifies under its pin", () => {
+    for (const [seed, creator] of [[SEED, CREATOR], [OTHER_SEED, OTHER_CREATOR]] as const) {
+      for (const change of [{}, { website: "https://example.invalid" }]) {
+        const unsigned = Object.freeze(claim({ creator, ...change }));
+        const signature = Buffer.from(keypairFromSeed(seed).sign(claimMessage(unsigned))).toString("base64");
+        const signed = signClaim(unsigned, seed);
+        assert.deepEqual(signed, { ...unsigned, signature });
+        assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: creator }), { valid: true });
+      }
+    }
+  });
+
+  await t.test("a creator that is some other key is refused", () => {
+    refusesToSign(claim({ creator: OTHER_CREATOR }), SEED, NOT_THIS_SEED, "another wallet as creator");
+    refusesToSign(claim({ creator: CREATOR }), OTHER_SEED, NOT_THIS_SEED, "another wallet's seed");
+    refusesToSign(claim({ creator: MINT }), SEED, NOT_THIS_SEED, "the mint as creator");
+    refusesToSign(claim({ creator: "1".repeat(32) }), SEED, NOT_THIS_SEED, "the System Program id");
+    // This address less one character is still 32 bytes. It reads as another key.
+    refusesToSign(claim({ creator: CREATOR.slice(0, -1) }), SEED, NOT_THIS_SEED, "one character short");
+  });
+
+  await t.test("a creator that is no key at all is refused", () => {
+    const MALFORMED: Array<[string, unknown]> = [
+      ["absent", undefined],
+      ["null", null],
+      ["empty", ""],
+      ["a number", 7],
+      ["not base58", "0OIl" + CREATOR.slice(4)],
+      ["two characters short, 31 bytes", CREATOR.slice(0, -2)],
+      ["one character long", CREATOR + "1"],
+      ["leading space", " " + CREATOR],
+      ["trailing newline", CREATOR + "\n"],
+      // JSON writes the next two as the right address, so the signed bytes would look genuine.
+      ["boxed", Object(CREATOR)],
+      ["an object with toJSON", { toJSON: () => CREATOR }],
+      ["a one-element array", [CREATOR]],
+      ["the raw key bytes", KEYPAIR.publicKey],
+    ];
+    for (const [label, creator] of MALFORMED) {
+      refusesToSign({ ...claim(), creator }, SEED, NOT_A_KEY, label);
+    }
+    // The result holds own fields only, so an inherited creator would be signed but not returned.
+    refusesToSign(Object.create(claim()), SEED, NOT_A_KEY, "inherited");
+    refusesToSign(null, SEED, NOT_A_KEY, "no claim");
+  });
+
+  await t.test("a creator that changes between reads is checked, signed and returned as one value", () => {
+    const shifting = (first: string, later: string): Omit<CreatorClaim, "signature"> => {
+      let reads = 0;
+      return {
+        ...claim(),
+        get creator() {
+          reads += 1;
+          return reads === 1 ? first : later;
+        },
+      };
+    };
+    const signed = signClaim(shifting(CREATOR, OTHER_CREATOR), SEED);
+    assert.deepEqual(signed, signClaim(claim(), SEED));
+    assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: CREATOR }), { valid: true });
+    refusesToSign(shifting(OTHER_CREATOR, CREATOR), SEED, NOT_THIS_SEED, "the right key only on a later read");
+  });
+});
+
 test("expiry and future dating are separate failures", async (t) => {
   const old = signClaim(claim({ signedAt: NOW - 400 * 86_400 }), SEED);
   assert.deepEqual(verifyClaim(old, { now: NOW }), { valid: false, reason: "expired" });

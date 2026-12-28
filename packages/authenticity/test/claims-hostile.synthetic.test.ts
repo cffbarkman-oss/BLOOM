@@ -5,9 +5,13 @@
  * creator pin unless the case is about the pin. With no pin, every claim is refused as
  * "creator-unpinned". That hides a broken check. So the untouched claim is shown to verify
  * first. Each refusal is pinned to its exact reason.
+ *
+ * `signClaim` signs only for the creator its seed belongs to. A forger does not use it, so claims
+ * it would refuse are signed here with the bare keypair over the same bytes.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { inspect } from "node:util";
 import { keypairFromSeed } from "@bark/txbuilder";
 import { claimMessage, signClaim, verifyClaim, type ClaimFailure, type CreatorClaim } from "../src/claims.js";
 
@@ -48,6 +52,9 @@ const UNSIGNED: Required<Unsigned> = {
 };
 const SIGNED = signClaim(UNSIGNED, SIGNER_SEED);
 const PINNED = { now: NOW, expectedCreator: CREATOR };
+/** The two refusals of `signClaim`. */
+const NOT_A_KEY = { name: "TypeError", message: "cannot sign: claim.creator is not a base58 public key" };
+const NOT_THIS_SEED = { name: "TypeError", message: "cannot sign: claim.creator is not the public key of this seed" };
 
 /** The verifier is typed for honest callers. These cases hand it what a hostile one could. */
 function verify(claim: unknown, options: unknown = PINNED): ReturnType<typeof verifyClaim> {
@@ -60,6 +67,11 @@ function refuses(claim: unknown, reason: ClaimFailure, options: unknown = PINNED
 
 function withSignature(bytes: Uint8Array): CreatorClaim {
   return { ...SIGNED, signature: Buffer.from(bytes).toString("base64") };
+}
+
+/** Signs any claim with any key, as a forger can. `signClaim` refuses to. */
+function forge(unsigned: Unsigned, signer: typeof SIGNER): CreatorClaim {
+  return { ...unsigned, signature: Buffer.from(signer.sign(claimMessage(unsigned))).toString("base64") };
 }
 
 function flipLastBit(text: string): string {
@@ -182,7 +194,8 @@ test("a signature that is not exactly the creator's is refused", async (t) => {
   });
 
   await t.test("made by another wallet over the same bytes", () => {
-    refuses(signClaim(UNSIGNED, STRANGER_SEED), "bad-signature");
+    assert.throws(() => signClaim(UNSIGNED, STRANGER_SEED), NOT_THIS_SEED);
+    refuses(forge(UNSIGNED, STRANGER), "bad-signature");
   });
 
   await t.test("made over the same fields under another domain prefix", () => {
@@ -218,9 +231,10 @@ test("a signature of the wrong length is refused as malformed", async (t) => {
 
 test("a creator that is not the signing key is refused", async (t) => {
   // Each claim is genuinely signed over its own creator text and pinned to it.
-  // Only reading the key can refuse it.
+  // Only reading the key can refuse it. The signer reads the key too, and refuses first.
   const refusesCreator = (creator: string, label: string): void => {
-    const claim = signClaim({ ...UNSIGNED, creator }, SIGNER_SEED);
+    assert.throws(() => signClaim({ ...UNSIGNED, creator }, SIGNER_SEED), NOT_A_KEY, label);
+    const claim = forge({ ...UNSIGNED, creator }, SIGNER);
     refuses(claim, "wrong-creator", { now: NOW, expectedCreator: creator }, label);
   };
   const key = SIGNER.publicKey;
@@ -249,12 +263,28 @@ test("a creator that is not the signing key is refused", async (t) => {
       flipped[bit >> 3] = (flipped[bit >> 3] as number) ^ (1 << (bit & 7));
       const creator = base58(flipped);
       refuses({ ...SIGNED, creator }, "bad-signature", { now: NOW, expectedCreator: creator }, "bit " + bit);
+      assert.throws(() => signClaim({ ...UNSIGNED, creator }, SIGNER_SEED), NOT_THIS_SEED, "bit " + bit);
     }
   });
 
   await t.test("signing with a seed that is not 32 bytes", () => {
     for (const length of [0, 16, 31, 33, 64]) {
       assert.throws(() => signClaim(UNSIGNED, new Uint8Array(length)), /seed must be 32 bytes/, length + " bytes");
+    }
+  });
+
+  await t.test("signing with a secret pasted as the creator, which the error must not repeat", () => {
+    // A seed is 32 bytes, so it reads as a key. The 64 bytes of a keypair file do not.
+    const PASTED: Array<[string, typeof NOT_A_KEY]> = [
+      [base58(SIGNER_SEED), NOT_THIS_SEED],
+      [base58(Uint8Array.from([...SIGNER_SEED, ...key])), NOT_A_KEY],
+    ];
+    for (const [creator, expected] of PASTED) {
+      assert.throws(() => signClaim({ ...UNSIGNED, creator }, SIGNER_SEED), (error: Error) => {
+        assert.deepEqual({ name: error.name, message: error.message }, expected);
+        assert.equal(inspect(error, { depth: null, showHidden: true }).includes(creator), false);
+        return true;
+      });
     }
   });
 });
