@@ -11,8 +11,8 @@ export type NotificationCategory = typeof NOTIFICATION_CATEGORIES[number];
  * delivered. A later wiring item admits it there. */
 export const ORDER_NOTIFICATION_CATEGORY = "orders";
 export type OrderNotificationCategory = typeof ORDER_NOTIFICATION_CATEGORY;
-/** The alert kinds of an order that is still open, in lifecycle order (alerts
- * SPEC 1.1). O3 outcome unknown comes first, then O4 attempt closable. */
+/** Alert kinds for an open order, in lifecycle order (SPEC 1.1). O3 outcome
+ * unknown comes first, then O4 attempt closable. */
 export const ORDER_ALERT_KINDS = Object.freeze(["order-outcome-unknown", "order-attempt-closable"] as const);
 export type OrderAlertKind = typeof ORDER_ALERT_KINDS[number];
 /** The alert kinds that end an order: O1 finalized and O2 reverted (SPEC 1.1). */

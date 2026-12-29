@@ -31,7 +31,7 @@ const rowId = (eventId: string, userId = "user-a"): string =>
   createHash("sha256").update(JSON.stringify([userId, eventId, "in-app"])).digest("hex");
 const ids = (engine: NotificationEngine, now: number, userId = "user-a"): string[] => engine.listInbox(userId, now).map(row => row.id);
 
-/** Every step that any Map or Set walk takes during one call. */
+/** Counts every step that any Map or Set walk takes during one call. */
 function walkSteps(t: test.TestContext, call: () => void): number {
   const walks = [new Map().entries(), new Set().values()].map(iterator => t.mock.method(Object.getPrototypeOf(iterator), "next"));
   try {
@@ -81,7 +81,7 @@ test("nothing for a revoked wallet comes back while the host still allows it", (
   engine.setPreference("user-a", optIn());
   engine.ingest(activity("later", "wallet-1", NOW + 3), NOW + 3);
   assert.deepEqual(ids(engine, NOW + 3), []);
-  // Long after every notice from before the revocation has expired, the answer is the same.
+  // Much later, when every earlier notice has expired, nothing has changed.
   const late = NOW + 100 * config.retentionSeconds;
   engine.ingest(activity("much-later", "wallet-1", late), late);
   assert.deepEqual(ids(engine, late), []);
@@ -90,7 +90,7 @@ test("nothing for a revoked wallet comes back while the host still allows it", (
   assert.deepEqual(ids(engine, late), [rowId("tracked-again")]);
 });
 
-test("a revocation before the first event holds, also without a host binding", () => {
+test("a revocation made before the first event holds, also without a host binding", () => {
   for (const access of [always, undefined]) {
     const engine = new NotificationEngine(config, access);
     engine.setPreference("user-a", optIn());
@@ -219,7 +219,7 @@ test("a full revocation record withdraws first, then refuses or forgets only an 
   assert.deepEqual(delivered(later + 1, "stale-host"), [rowId("stale-host-wallet-1")]);
 });
 
-test("the access index matches a plain model over revocations, host answers, cancels, acks and expiry", () => {
+test("the access index matches a plain model over revocations, host answers, opt-outs, acks, quiet hours and expiry", () => {
   const retentionSeconds = 60;
   const users = ["user-a", "user-b", "user-c"];
   const denied = new Set<string>();
@@ -236,7 +236,7 @@ test("the access index matches a plain model over revocations, host answers, can
   for (const user of users) engine.setPreference(user, optIn());
   for (let step = 0; step < 1500; step++) {
     const at = NOW + Math.floor(step / 8);
-    // Every 100 steps the four wallets are tracked again, under new record IDs.
+    // The four wallets get new record IDs every 100 steps.
     const someWallet = (): string => `wallet-${next(4)}-${Math.floor(step / 100)}`;
     const wallet = someWallet(), audience = users.filter(() => next(2) === 0);
     const observedAt = at - next(50);
@@ -326,7 +326,7 @@ function permutations<V>(items: readonly V[]): V[][] {
   return items.flatMap((item, index) => permutations(items.filter((_, other) => other !== index)).map(rest => [item, ...rest]));
 }
 
-test("both order modules give the same functions, and the package root gives all of them", () => {
+test("both order modules and the package root share the same functions", () => {
   const root: Record<string, unknown> = notify;
   const orders: Record<string, unknown> = orderModule;
   const finals: Record<string, unknown> = finalModule;
@@ -359,7 +359,7 @@ test("one order through all its events ends on the outcome, in every arrival ord
   }
 });
 
-test("the open-order merge and the full merge deliver the same threads in the same order", () => {
+test("both merges deliver the same threads of open orders in the same order", () => {
   const open: OrderNotificationEvent[] = [o3("order-b"), o4("order-b"), o3("order-z", "User-z"), o3("order-10"), o3("order-9")];
   const reference = orderModule.latestOrderAlerts(open);
   // Code units decide, so a capital comes before a small letter and 10 before 9.
@@ -378,7 +378,7 @@ test("the open-order merge and the full merge deliver the same threads in the sa
   }
 });
 
-test("one identity, history and owner rule holds for all four order alerts", () => {
+test("the same identity, history and owner rules hold for all four order alerts", () => {
   // The event ID is the category and a sha256. Both merges now refuse anything shorter.
   for (const eventId of ["orders:abc", "orders:" + "A".repeat(64), "orders:" + "a".repeat(65), "claims:" + "a".repeat(64)]) {
     const forged = { ...o3("order-a"), eventId };

@@ -121,11 +121,11 @@ export class NotificationEngine {
   /** Inbox row IDs by owner, so a listing reads only the caller's own rows. */
   readonly #inboxIdsByUser = new Map<string, Set<string>>();
   readonly #outbox = new Map<string, PrivateOutboxRow>();
-  /** IDs of all wallet and market rows, inbox and outbox, by the access they
-   * need. A revocation reads one entry. Every prune asks again whether each
+  /** IDs of all wallet and market rows, inbox and outbox, keyed by the access
+   * they need. A revocation reads one entry. Every prune asks again whether each
    * row may stay. All other rows can only expire. */
   readonly #idsByAccess = new Map<string, Set<string>>();
-  /** Revoked wallet access and the engine clock at that time, oldest first. */
+  /** Revoked wallet access with the engine clock at that time. The oldest comes first. */
   readonly #revokedWallets = new Map<string, number>();
   /** No entry of any store expires before this time. */
   #firstExpiry = Infinity;
@@ -229,11 +229,11 @@ export class NotificationEngine {
     }
   }
 
-  /** Withdraw one user's access to one tracked wallet, at once. This reads only
-   * that wallet's notices and never asks the host binding. Pending notices are
-   * cancelled and visible ones leave the inbox. No replay, new event or later
-   * read brings one back, even while the host binding still allows it. The
-   * user's preferences stay, and so do all other notices.
+  /** Withdraw one user's access to one tracked wallet, at once. It reads only
+   * that wallet's own notices and never asks the host binding. Pending notices
+   * are cancelled and visible ones leave the inbox. No replay, new event or
+   * later read brings one back, even if the host binding would still allow it.
+   * The user's preferences stay, and so do all other notices.
    * The arguments are those of a tracking store's removal hook. Repeating the
    * call changes nothing. There is no undo: tracking record IDs are never
    * reused, so the same wallet tracked again has a new ID. A withdrawal is not

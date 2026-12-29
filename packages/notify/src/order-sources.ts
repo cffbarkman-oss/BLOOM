@@ -6,8 +6,8 @@ import {
 
 /**
  * First-party order alerts O1 to O4 (owner decision 6 Dec #14, Q14 A; alerts SPEC 2.1 and 3.1).
- * This module is the only implementation of their owner, history, identity, copy and ordering
- * rules. order-final-sources.ts gives the O1 and O2 names under their earlier path.
+ * This module alone implements their rules for owner, history, identity, copy and order.
+ * order-final-sources.ts gives the O1 and O2 names under their earlier path.
  *
  * The recipient is only the account the trusted host bound to the order at order entry. Nothing
  * here looks up a wallet owner, holder or follower. No wallet field of the record is read either:
@@ -136,7 +136,7 @@ export function orderAlertOwner(record: OrderAlertSource, owner: OrderOwnerBindi
   return validId(owner.ownerId) ? owner.ownerId : null;
 }
 
-/** The alert kind of a state that ends an order on chain, or null for every other state.
+/** The alert kind of a state that ends an order on chain, else null.
  * Package-internal, like orderAlertOwner. */
 export function orderFinalKind(state: unknown): OrderFinalAlertKind | null {
   return state === "landed" ? "order-finalized" : state === "failed" ? "order-reverted" : null;
@@ -222,7 +222,7 @@ export function orderAttemptClosableEvent(record: OrderAlertSource, owner: Order
 /**
  * O1 order-finalized for a landed record, O2 order-reverted for a failed one, else null.
  *
- * A landed record must carry a null error, a failed one a non-null error (SPEC 2.1). Both need a
+ * A landed record carries a null error. A failed one carries a non-null error (SPEC 2.1). Both need a
  * signature and the slot of their status. A record that disagrees produces nothing: doubtful
  * input is never called final (SPEC H1). The alert reports the last history step. A replay of
  * the same record therefore gives the same event.
@@ -296,14 +296,14 @@ function orderThreads<E extends OrderAlertEvent>(alerts: readonly E[], kinds: re
   return Object.freeze(threads);
 }
 
-/** The threads of open orders. It takes O3 and O4 only, and throws on O1 or O2: a caller that can
- * also receive an outcome uses latestOrderAlertsWithFinal. */
+/** The threads of open orders. It takes O3 and O4. It throws on O1 or O2. A caller that can also
+ * receive an outcome uses latestOrderAlertsWithFinal. */
 export function latestOrderAlerts(alerts: readonly OrderNotificationEvent[]): readonly OrderAlertThread[] {
   return orderThreads(alerts, ORDER_ALERT_KINDS);
 }
 
-/** The threads over all four kinds. O1 or O2 replaces an earlier O3 or O4, which is kept and
- * marked superseded. */
+/** The threads over all four kinds. O1 or O2 replaces an earlier O3 or O4, which stays in the
+ * thread as superseded. */
 export function latestOrderAlertsWithFinal(alerts: readonly OrderAlertEvent[]): readonly OrderAlertThreadWithFinal[] {
   return orderThreads(alerts, ALL_KINDS);
 }

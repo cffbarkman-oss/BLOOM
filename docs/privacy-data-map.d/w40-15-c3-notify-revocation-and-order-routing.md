@@ -5,15 +5,15 @@
 - `#idsByAccess` replaces `#recheckedIds`. It maps a category, a user ID and a tracking record ID (or a
   market rule ID) to the IDs of the notices that need this access. All of them already stand in the notice
   itself. An entry leaves in the same step as its last notice.
-- `#revokedWallets` is new. It keeps each revoked pair of user ID and tracking record ID, with the engine
+- `#revokedWallets` is new. Each revoked pair of user ID and tracking record ID stays there with the engine
   clock at that time. The tracking record ID is opaque and never reused. No address, label or activity is kept.
-  This is the record that keeps later notices of that wallet away, so it does not end with the retention
-  period. `maxEntries` bounds it. When it is full, a revocation older than the retention period makes room.
+  The pair keeps later notices of that wallet away. So it stays after the retention period has ended.
+  `maxEntries` bounds the map. When it is full, a revocation older than the retention period makes room.
 
-The local names `ids` and `oldest` point into these two maps for the length of one call. Nothing is written
-to disk or logged, and nothing outlives the process. The `notifications` group already names recipient IDs
-and wallet access scope as its fields, and a preference has the same lifetime. So the group, its fields and
-its retention key do not change.
+The local names `ids` and `oldest` point into these two maps for the length of one call. Nothing goes to disk
+or into a log, and nothing outlives the process. The `notifications` group already names recipient IDs and
+wallet access scope as its fields. A saved preference in that group has the same lifetime. The group, its
+fields and its retention key therefore stay as they are.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
