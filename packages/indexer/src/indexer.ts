@@ -359,6 +359,11 @@ export interface SignatureWindow {
   announce(signature: string, slot: number): "waiting" | "repeated" | "dropped";
   /** The waiting signatures that `listed` lacks. Each call counts one more miss for them. */
   unlisted(listed: readonly { readonly signature: string }[]): readonly AnnouncedSignature[];
+  /** The waiting signatures from slot `from` to below slot `below` that `listed` lacks and no gap has reported. */
+  unreported(listed: readonly { readonly signature: string }[], from: number, below: number): readonly AnnouncedSignature[];
+  /** Remembers that a gap has reported a waiting signature. It waits on, in case a later listing shows it. */
+  report(signature: string): void;
+  isReported(signature: string): boolean;
   /** Marks a signature as done. True when it was announced and still waiting. */
   settle(signature: string, slot: number): boolean;
   /** Stops waiting for a signature that an earlier run already covered. */
@@ -372,7 +377,7 @@ export interface SignatureWindow {
 }
 
 export function createSignatureWindow(limits: { readonly maxWaiting: number; readonly maxSettled: number }): SignatureWindow {
-  const waiting = new Map<string, { readonly slot: number; misses: number }>();
+  const waiting = new Map<string, { readonly slot: number; misses: number; reported: boolean }>();
   const settled = new Map<string, number>();
   const strikes = new Map<string, number>();
   let floor = 0;
@@ -380,7 +385,7 @@ export function createSignatureWindow(limits: { readonly maxWaiting: number; rea
     announce(signature, slot) {
       if (settled.has(signature) || waiting.has(signature)) return "repeated";
       if (waiting.size >= limits.maxWaiting) return "dropped";
-      waiting.set(signature, { slot, misses: 0 });
+      waiting.set(signature, { slot, misses: 0, reported: false });
       return "waiting";
     },
     unlisted(listed) {
@@ -393,6 +398,17 @@ export function createSignatureWindow(limits: { readonly maxWaiting: number; rea
       }
       return missing;
     },
+    unreported(listed, from, below) {
+      const open = [...waiting].filter(([, { slot, reported }]) => !reported && slot >= from && slot < below);
+      if (open.length === 0) return [];
+      const found = new Set(listed.map((entry) => entry.signature));
+      return open.filter(([signature]) => !found.has(signature)).map(([signature, { slot, misses }]) => ({ signature, slot, misses }));
+    },
+    report(signature) {
+      const entry = waiting.get(signature);
+      if (entry !== undefined) entry.reported = true;
+    },
+    isReported: (signature) => waiting.get(signature)?.reported ?? false,
     settle(signature, slot) {
       const announced = waiting.delete(signature);
       strikes.delete(signature);

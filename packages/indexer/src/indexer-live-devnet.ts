@@ -12,6 +12,8 @@
  *
  * The rule that keeps the feed honest: the checkpoint passes only slots that a listing covered, or
  * that the same commit reports as a gap to fill. An outage moves nothing, so it costs time, not trades.
+ * An announced transaction that the listing lacks is reported too when the checkpoint passes it, because
+ * a restart would not remember it. This run still delivers it when it turns up.
  * Announcements come from a connection whose cluster cannot be checked. They never become events. Every
  * event comes from a transaction read over the RPC port whose genesis hash was verified.
  *
@@ -108,6 +110,8 @@ export type LiveDevnetGapReason =
   | "listing-behind"
   /** The node lists or announces the transaction but does not return it, while it does return others. */
   | "transaction-unavailable"
+  /** The subscription announced the transaction below the checkpoint, but the listing lacks it. It may still come late. */
+  | "transaction-unlisted"
   /** The node returned it without its metadata, block time or logs. */
   | "transaction-incomplete"
   /** The decoder threw. */
@@ -125,11 +129,11 @@ export interface LiveDevnetGap {
   readonly holes: readonly CheckpointHole[];
 }
 
-/** One commit: the events of some transactions, with every gap that the checkpoint passes with them. */
+/** One commit: the events of some transactions, with every gap that the checkpoint passes with them. It can hold gaps only. */
 export interface LiveDevnetBatch extends IndexResult {
   /** The id of the endpoint that supplied the transactions. */
   readonly endpoint: string;
-  /** True for transactions that turned up below the checkpoint. The checkpoint does not move for them. */
+  /** True for transactions and gaps that turned up below the checkpoint. The checkpoint does not move for them. */
   readonly late: boolean;
   readonly gaps: readonly LiveDevnetGap[];
 }
@@ -166,7 +170,8 @@ export interface LiveDevnetLimits {
   readonly requestTimeoutMs: number;
   /**
    * Most reads of one transaction per round, and most listings while the node's history ends too early.
-   * Also the rounds in which reading one transaction may fail before the feed goes on without it.
+   * Also the rounds in which reading one transaction may fail, while others can be read, before the feed goes
+   * on without it.
    */
   readonly maxAttempts: number;
   /** The first wait before a retry or a reconnect. It doubles each time, up to `backoffMaxMs`. */
@@ -284,6 +289,8 @@ const ENDPOINT_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u;
 const LONGEST_TIMER_MS = 2_147_483_647;
 /** Rows a listing asks for beyond the announced ones, so that it reaches below the checkpoint slot. */
 const OVERLAP_ROWS = 25;
+/** Most listed transactions that one failed read asks for, to tell a bad transaction from an outage. */
+const MAX_PROBES = 8;
 
 /** Default and highest value of every limit. */
 const LIMITS: { readonly [name in keyof LiveDevnetLimits]: readonly [standard: number, most: number] } = {
@@ -439,8 +446,10 @@ function gapOf(reason: LiveDevnetGapReason, range: SlotRange, holes: readonly Ch
   return Object.freeze({ reason, range: Object.freeze(range), holes: Object.freeze(holes) });
 }
 
-/** One gap per reason, for the transactions of a batch that were not delivered. */
-function transactionGaps(reads: readonly TransactionRead[], undecoded: readonly CheckpointTransaction[]): LiveDevnetGap[] {
+/** One gap per reason, for the transactions of a batch that were not delivered and those it passes unlisted. */
+function transactionGaps(
+  reads: readonly TransactionRead[], undecoded: readonly CheckpointTransaction[], unlisted: readonly CheckpointTransaction[],
+): LiveDevnetGap[] {
   const gaps: LiveDevnetGap[] = [];
   const add = (reason: LiveDevnetGapReason, lost: readonly CheckpointTransaction[]) => {
     if (lost.length === 0) return;
@@ -452,6 +461,7 @@ function transactionGaps(reads: readonly TransactionRead[], undecoded: readonly 
     add(reason, reads.filter((read) => read.missing === reason));
   }
   add("decode-failed", undecoded);
+  add("transaction-unlisted", unlisted);
   return gaps;
 }
 
@@ -628,26 +638,37 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     }
   }
 
-  /** Whether the node returns the transaction at the checkpoint, which is known to exist. */
-  async function canRead(endpoint: LiveDevnetEndpoint, signal: AbortSignal): Promise<boolean> {
-    const known = cursor;
-    if (known === null) return false;
-    try {
-      const reply = await request("read-failed", signal, (own) => endpoint.rpc.getTransaction(known.signature, own));
-      return checkTransaction(reply, known.signature, known.slot) !== null;
-    } catch (error) {
-      if (error instanceof Halted) throw error;
-      return false;
+  /**
+   * Whether the node returns another transaction than the one that failed: the one at the checkpoint, or one of
+   * a few from all over the listing. Bad ones often come in a row, and the one at the checkpoint can be bad
+   * itself. After every failure the feed asks for other rows.
+   */
+  async function canRead(
+    endpoint: LiveDevnetEndpoint, failed: string, found: readonly LiveDevnetSignature[], signal: AbortSignal,
+  ): Promise<boolean> {
+    const others = found.filter((row) => row.signature !== failed);
+    const step = Math.ceil(others.length / MAX_PROBES);
+    const probes = others.filter((_, at) => at % step === counts.failures % step);
+    for (const { signature, slot } of cursor === null ? probes : [cursor, ...probes]) {
+      try {
+        const reply = await request("read-failed", signal, (own) => endpoint.rpc.getTransaction(signature, own));
+        if (checkTransaction(reply, signature, slot) !== null) return true;
+      } catch (error) {
+        if (error instanceof Halted) throw error;
+      }
     }
+    return false;
   }
 
   /**
    * Reads a listed transaction, and again after a null, incomplete or failed reply. A node that answers can
    * miss a transaction, and that is a gap. A read that keeps failing is an outage and throws, so that no
-   * outage turns into gaps. Only when it has failed in `maxAttempts` rounds, while the node returns
-   * another transaction, is it this one that cannot be read. One bad transaction must not stop the feed.
+   * outage turns into gaps. Only when it has failed in `maxAttempts` rounds, each time while the node returned
+   * another transaction, is it this one that cannot be read. Bad transactions must not stop the feed.
    */
-  async function readListed(endpoint: LiveDevnetEndpoint, row: LiveDevnetSignature, signal: AbortSignal): Promise<TransactionRead> {
+  async function readListed(
+    endpoint: LiveDevnetEndpoint, row: LiveDevnetSignature, found: readonly LiveDevnetSignature[], signal: AbortSignal,
+  ): Promise<TransactionRead> {
     const { signature, slot } = row;
     for (let attempt = 1; ; attempt += 1) {
       let transaction: RpcTransaction | null = null;
@@ -664,7 +685,13 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
         await pause(backoff(attempt), signal);
         continue;
       }
-      if (failure !== null && (signatures.strike(signature) < limits.maxAttempts || !(await canRead(endpoint, signal)))) throw failure;
+      if (failure !== null) {
+        if (!(await canRead(endpoint, signature, found, signal))) throw failure;
+        const strikes = signatures.strike(signature);
+        if (strikes < limits.maxAttempts) throw failure;
+        // To go on without it is progress. It counts once, so a round that fails again and again still ends the feed.
+        if (strikes === limits.maxAttempts) stalled = 0;
+      }
       if (transaction === null) return { signature, slot, transaction, missing: "transaction-unavailable", listed: true };
       return { ...placeOf(transaction), transaction, missing: "transaction-incomplete", listed: true };
     }
@@ -720,17 +747,22 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
   /**
    * Indexes and commits one batch and, with `advance`, moves the checkpoint past it. A transaction that
    * this run delivered before is not delivered again, for example when only the checkpoint write failed.
-   * Returns how many of them the subscription had not announced.
+   * The commit also reports the announced transactions below its checkpoint that are not in `found`: every
+   * transaction that this round came across. Returns how many delivered ones the subscription had not announced.
    */
   async function deliver(
-    endpoint: LiveDevnetEndpoint, reads: readonly TransactionRead[], slotGaps: readonly LiveDevnetGap[], advance: boolean,
+    endpoint: LiveDevnetEndpoint, found: readonly { readonly signature: string }[], reads: readonly TransactionRead[],
+    slotGaps: readonly LiveDevnetGap[], advance: boolean,
   ): Promise<number> {
     let unannounced = 0;
+    const below = advance ? reads.at(-1)!.slot : cursor?.slot ?? 0;
     const commit = async (batch: readonly TransactionRead[]): Promise<void> => {
       // The feed may have stopped while the checkpoint was read. No commit starts after a stop.
       if (ended.signal.aborted) throw new Halted();
       const unsent = batch.filter((read) => !signatures.isSettled(read.signature));
-      if (unsent.length === 0) return;
+      // Not those in the last slot: the checkpoint names the signatures of its slot, so the others are still found.
+      const unlisted = signatures.unreported(found, lowestSlot(), below);
+      if (unsent.length === 0 && unlisted.length === 0) return;
       const undecoded: RpcTransaction[] = [];
       let sent: LiveDevnetBatch;
       try {
@@ -742,13 +774,14 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
             options.indexer.onDecodeFailure?.(transaction, error);
           },
         });
-        const gaps = Object.freeze([...slotGaps, ...transactionGaps(unsent, undecoded)]);
+        const gaps = Object.freeze([...slotGaps, ...transactionGaps(unsent, undecoded, unlisted)]);
         sent = Object.freeze({ ...result, endpoint: endpoint.id, late: !advance, gaps });
         // Not under a time limit: a commit that was given up could still land next to its retry.
         await options.commit(sent);
       } catch (cause) {
         throw new FeedFailure("commit-failed", cause);
       }
+      for (const { signature } of unlisted) signatures.report(signature);
       for (const { signature, slot, transaction, listed } of unsent) {
         if (transaction === null && !listed) {
           // Reported, but not settled: a listing that shows it later still gets it delivered.
@@ -801,23 +834,31 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     for (const signature of stored.slotSignatures) signatures.settle(signature, stored.slot);
   }
 
+  /** From this slot on, a transaction that is not settled is new to this run. An earlier run covered the slots below. */
+  function lowestSlot(): number {
+    return Math.max(startSlot ?? 0, signatures.floorSlot());
+  }
+
   /** Whether a transaction below the checkpoint belongs to this run and was never delivered. */
   function isLate({ signature, slot }: CheckpointTransaction): boolean {
-    return cursor !== null && slot < cursor.slot && slot >= Math.max(startSlot ?? 0, signatures.floorSlot())
-      && !signatures.isSettled(signature);
+    return cursor !== null && slot < cursor.slot && slot >= lowestSlot() && !signatures.isSettled(signature);
   }
 
   /** Announced, but missing from every listing so far. They are read directly and placed by their real slot. */
-  async function deliverUnlisted(endpoint: LiveDevnetEndpoint, overdue: readonly AnnouncedSignature[], newest: number): Promise<void> {
+  async function deliverUnlisted(
+    endpoint: LiveDevnetEndpoint, listed: readonly LiveDevnetSignature[], overdue: readonly AnnouncedSignature[], newest: number,
+  ): Promise<void> {
     const reads = await readAll(overdue, (entry, signal) => readAnnounced(endpoint, entry, signal));
+    const found = [...listed, ...overdue];
     const isAhead = (read: TransactionRead) => read.transaction !== null && read.slot >= (cursor?.slot ?? startSlot ?? 0);
     const ahead = reads.filter(isAhead).sort((a, b) => a.slot - b.slot);
-    const behind = reads.filter((read) => read.transaction === null || isLate(read));
-    if (behind.length > 0) await deliver(endpoint, behind, [], false);
+    // One that a commit has reported before, and that the node does not return either, is no news.
+    const behind = reads.filter((read) => (read.transaction === null ? !signatures.isReported(read.signature) : isLate(read)));
+    if (behind.length > 0) await deliver(endpoint, found, behind, [], false);
     const last = ahead.at(-1);
     if (last !== undefined) {
       const slotGaps = last.slot > newest ? [gapOf("listing-behind", { from: newest, to: last.slot })] : [];
-      await deliver(endpoint, ahead, slotGaps, true);
+      await deliver(endpoint, found, ahead, slotGaps, true);
     }
     // What is left lies below the slot where this run started: an earlier run covered it.
     for (const { signature } of overdue) signatures.dismiss(signature);
@@ -835,7 +876,12 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
 
     const read = (row: LiveDevnetSignature, signal: AbortSignal) => signatures.isSettled(row.signature)
       ? { signature: row.signature, slot: row.slot, transaction: null, missing: null, listed: true }
-      : revertedRead(row) ?? readListed(endpoint, row, signal);
+      : revertedRead(row) ?? readListed(endpoint, row, found, signal);
+    // Late ones first. A restart starts at the checkpoint, so after a stop only the newer ones would be found again.
+    // This runs once without any, too: announced transactions below the checkpoint have to be reported.
+    for (let at = 0; at === 0 || at < late.length; at += limits.maxBatch) {
+      await deliver(endpoint, found, await readAll(late.slice(at, at + limits.maxBatch), read), [], false);
+    }
     // Delivery runs oldest first. So when the oldest row is settled, all before it was delivered too.
     const isShort = short !== null && fresh.length > 0 && !signatures.isSettled(fresh[0]!.signature);
     let slotGaps = isShort ? [gapOf(short, { from, to: found.at(-1)!.slot })] : [];
@@ -843,14 +889,11 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     for (let at = 0; at < fresh.length; at += limits.maxBatch) {
       // The rest is found again after the reconnect. Nothing would announce new transactions until then.
       if (!isOpen()) return { unannounced, unlisted: false };
-      unannounced += await deliver(endpoint, await readAll(fresh.slice(at, at + limits.maxBatch), read), slotGaps, true);
+      unannounced += await deliver(endpoint, found, await readAll(fresh.slice(at, at + limits.maxBatch), read), slotGaps, true);
       slotGaps = [];
     }
-    for (let at = 0; at < late.length; at += limits.maxBatch) {
-      await deliver(endpoint, await readAll(late.slice(at, at + limits.maxBatch), read), [], false);
-    }
     const overdue = missing.filter((entry) => entry.misses >= limits.maxUnlistedRounds).slice(0, limits.maxBatch);
-    if (overdue.length > 0) await deliverUnlisted(endpoint, overdue, Math.max(from, found[0]?.slot ?? 0));
+    if (overdue.length > 0) await deliverUnlisted(endpoint, found, overdue, Math.max(from, found[0]?.slot ?? 0));
     // Every listed transaction is settled now, or else an earlier run covered it. Nobody has to wait for it.
     for (const { signature } of found) signatures.dismiss(signature);
     return { unannounced, unlisted: missing.length > 0 };

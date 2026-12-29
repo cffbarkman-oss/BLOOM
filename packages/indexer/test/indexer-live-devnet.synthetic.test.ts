@@ -231,6 +231,13 @@ async function stopCleanly(feed: LiveDevnetFeed, clock: Clock, ...nodes: readonl
   assert.equal(clock.active.size, 0, "a timer was set after the stop");
 }
 
+/** The node goes on listing these transactions, but every read of one of them fails. */
+function breakReads(node: Node, ...lost: readonly number[]): void {
+  const { read } = node;
+  const broken = new Set(lost.map(sig));
+  node.read = (signature) => (broken.has(signature) ? Promise.reject(new Error("unsupported version")) : read(signature));
+}
+
 const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 /** Transactions `from` to `to`, one per slot. The slot is ten times the number. */
 const rowsOf = (from: number, to: number) => numbers(from, to).map((n): ChainRow => ({ n, slot: n * 10, err: null }));
@@ -798,8 +805,7 @@ describe("the feed reports what it cannot deliver", () => {
 
   test("two unreadable transactions do not stop the feed", async () => {
     const node = nodeOn(rowsOf(1, 1));
-    const { read } = node;
-    node.read = (signature) => ([sig(3), sig(4)].includes(signature) ? Promise.reject(new Error("unsupported version")) : read(signature));
+    breakReads(node, 3, 4);
     const { clock, sink, feed, codes } = start([node], { limits: { maxAttempts: 3 } });
     await until(clock, () => feed.status().phase === "live", "the first round");
     node.add(...rowsOf(2, 6));
@@ -807,6 +813,104 @@ describe("the feed reports what it cannot deliver", () => {
     assert.deepEqual(sink.sold(), [1, 2, 5, 6]);
     assert.deepEqual(sink.gaps(), [{ reason: "transaction-unavailable", range: { from: 30, to: 40 }, holes: [hole(3), hole(4)] }]);
     assert.ok(codes().length >= 2 && codes().every((code) => code === "read-failed"));
+    await stopCleanly(feed, clock, node);
+  });
+
+  for (const [what, rows, broken] of [
+    ["one unreadable transaction", 10, [4]],
+    ["an unreadable first transaction", 10, [1]],
+    ["five unreadable transactions in one batch", 59, [5, 6, 7, 30, 31]],
+    ["more unreadable transactions than readable ones", 14, numbers(6, 14)],
+  ] as const) {
+    test("a fresh start gets past " + what, async () => {
+      const node = nodeOn(rowsOf(1, rows));
+      breakReads(node, ...broken);
+      const { clock, sink, store, feed, codes } = start([node]);
+      await until(clock, () => feed.status().phase === "live", "the first full round");
+      const lost: readonly number[] = broken;
+      assert.deepEqual(sink.sold(), numbers(1, rows).filter((n) => !lost.includes(n)));
+      const range = { from: lost[0]! * 10, to: lost.at(-1)! * 10 };
+      assert.deepEqual(sink.gaps(), [{ reason: "transaction-unavailable", range, holes: lost.map((n) => hole(n)) }]);
+      assert.deepEqual([(await storedAt(store))!.slot, new Set(codes())], [rows * 10, new Set(["read-failed"])]);
+      await stopCleanly(feed, clock, node);
+    });
+  }
+
+  test("five unreadable transactions in a live batch do not end the feed either", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, feed } = start([node]);
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    breakReads(node, 5, 6, 7, 30, 31);
+    node.add(...rowsOf(2, 60));
+    await until(clock, () => sink.sold().includes(60), "the trades around them");
+    assert.deepEqual(sink.sold(), numbers(1, 60).filter((n) => ![5, 6, 7, 30, 31].includes(n)));
+    assert.deepEqual(sink.gaps().flatMap((gap) => gap.holes), [5, 6, 7, 30, 31].map((n) => hole(n)));
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("the transaction at the checkpoint shows that the node can read, when nothing new can be read", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, feed, codes } = start([node], { limits: { maxAttempts: 2 } });
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    breakReads(node, ...numbers(2, 17));
+    node.add(...rowsOf(2, 17));
+    await until(clock, () => sink.gaps().length === 1, "the report");
+    assert.deepEqual(sink.gaps()[0]!.holes, numbers(2, 17).map((n) => hole(n)));
+    // One failure each at most: every round had its proof.
+    assert.ok(codes().length <= 16, codes().length + " failures");
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("an unreadable transaction at the checkpoint stops neither the feed nor a restart", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, store, feed } = start([node]);
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    breakReads(node, 2, 3, 4);
+    // Each one is given up in a commit of its own, so the checkpoint names it while the next one is read.
+    for (const n of [2, 3]) {
+      node.add(...rowsOf(n, n));
+      await until(clock, () => sink.gaps().length === n - 1 && feed.status().phase === "live", "the report of " + n);
+    }
+    assert.equal((await storedAt(store))!.signature, sig(3));
+    await stopCleanly(feed, clock, node);
+
+    node.chain.push(...rowsOf(4, 4));
+    const again = start([node], { checkpoint: store, commit: sink.commit });
+    await until(again.clock, () => again.feed.status().phase === "live", "the resumed round");
+    node.add(...rowsOf(5, 5));
+    await until(again.clock, () => sink.sold().includes(5), "the live trade");
+    assert.deepEqual([sink.sold(), sink.gaps().flatMap((gap) => gap.holes)], [[1, 5], [hole(2), hole(3), hole(4)]]);
+    await stopCleanly(again.feed, again.clock, node);
+  });
+
+  test("a transaction that recovers one round after the outage is no gap", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, feed, codes } = start([node], { limits: { maxAttempts: 3 } });
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    const { read } = node;
+    node.read = () => Promise.reject(new Error("node is down"));
+    node.add(...rowsOf(2, 3));
+    await until(clock, () => codes().length === 8, "a long outage");
+    // The node is back, and this one follows a round later. The failures of the outage do not count against it.
+    node.read = (signature) => (signature === sig(2) && codes().length < 9 ? Promise.reject(new Error("still down")) : read(signature));
+    await until(clock, () => sink.sold().length === 3, "the trades");
+    assert.deepEqual([sink.sold(), sink.gaps(), codes().length], [[1, 2, 3], [], 9]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("a failed read asks for a bounded number of other transactions", async () => {
+    const node = nodeOn(rowsOf(1, 90));
+    node.read = () => Promise.reject(new Error("node is down"));
+    const { clock, feed, codes } = start([node], { limits: { maxAttempts: 2, maxConcurrentReads: 1 } });
+    const asked: string[][] = [];
+    for (let round = 1; round <= 3; round += 1) {
+      const before = node.calls.length;
+      await until(clock, () => codes().length === round, "failure " + round);
+      asked.push(node.calls.slice(before).filter((call) => call.startsWith("read ") && call !== "read " + sig(1)));
+    }
+    // Eight rows from all over the listing, and other ones in the next round.
+    for (const calls of asked) assert.ok(calls.length > 0 && calls.length <= 8, calls.length + " probes");
+    assert.equal(new Set(asked.flat()).size, asked.flat().length);
     await stopCleanly(feed, clock, node);
   });
 
@@ -820,9 +924,189 @@ describe("the feed reports what it cannot deliver", () => {
     node.add(...rowsOf(4, 4));
     await until(clock, () => sink.sold().includes(2), "the late trade");
     await pass(clock, 100_000);
-    assert.deepEqual([sink.sold(), sink.gaps(), feed.status().counts.late], [[1, 3, 4, 2], [], 1]);
-    assert.deepEqual(sink.batches.map((batch) => batch.late), [false, false, false, true]);
+    // The late one comes first: a stop in between would lose it, but not the newer one.
+    assert.deepEqual([sink.sold(), sink.gaps(), feed.status().counts.late], [[1, 3, 2, 4], [], 1]);
+    assert.deepEqual(sink.batches.map((batch) => batch.late), [false, false, true, false]);
     assert.equal((await storedAt(store))!.slot, 40);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("a stop between a late trade and a new one loses neither", async () => {
+    const node = nodeOn(chainOf([1, 10], [3, 30]));
+    const sink = hostSink();
+    let feed: LiveDevnetFeed | undefined;
+    const run = start([node], {
+      commit: (batch) => {
+        sink.commit(batch);
+        if (sink.batches.length === 2) void feed!.stop();
+      },
+    });
+    feed = run.feed;
+    await until(run.clock, () => run.feed.status().phase === "live", "the first round");
+    node.chain.splice(1, 0, ...rowsOf(2, 2));
+    node.add(...rowsOf(4, 4));
+    await until(run.clock, () => run.feed.status().phase === "stopped", "the stop");
+    const again = start([node], { checkpoint: run.store, commit: sink.commit });
+    await until(again.clock, () => again.feed.status().phase === "live", "the resumed round");
+    assert.deepEqual([sink.sold(), sink.gaps()], [[1, 3, 2, 4], []]);
+    await stopCleanly(again.feed, again.clock, node);
+  });
+
+  const unlisted = (n: number, slot = n * 10): LiveDevnetGap => ({ reason: "transaction-unlisted", range: { from: slot, to: slot }, holes: [hole(n, slot)] });
+
+  test("the commit that passes an announced trade reports it", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const sink = hostSink();
+    let failures = 0;
+    const { clock, store, feed } = start([node], {
+      commit: (batch) => {
+        if (failures > 0) {
+          failures -= 1;
+          throw new Error("disk full");
+        }
+        sink.commit(batch);
+      },
+    });
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    // The listing shows 3 but lacks 2. The first commit fails, so nothing is reported yet.
+    failures = 1;
+    node.chain.push(...rowsOf(3, 3));
+    node.announce(...rowsOf(2, 3));
+    await until(clock, () => sink.sold().includes(3), "the newer trade");
+    assert.deepEqual([sink.batches.at(-1)!.gaps, sink.batches.at(-1)!.late], [[unlisted(2)], false]);
+    node.add(...rowsOf(4, 4));
+    await until(clock, () => sink.sold().includes(4), "another commit");
+    await pass(clock, 5_000);
+    assert.deepEqual([sink.gaps(), feed.status().counts.gaps, feed.status().waiting], [[unlisted(2)], 1, 1]);
+    await stopCleanly(feed, clock, node);
+
+    // The listing is complete now, but trade 2 lies below the checkpoint. Only the report remembers it.
+    node.chain.splice(1, 0, ...rowsOf(2, 2));
+    const again = start([node], { checkpoint: store, commit: sink.commit });
+    await until(again.clock, () => again.feed.status().phase === "live", "the resumed round");
+    await pass(again.clock, 100_000);
+    assert.deepEqual([sink.sold(), sink.gaps()], [[1, 3, 4], [unlisted(2)]]);
+    await stopCleanly(again.feed, again.clock, node);
+  });
+
+  test("a trade that was reported as unlisted is still delivered when it turns up", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, feed } = start([node]);
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    node.chain.push(...rowsOf(3, 3));
+    node.announce(...rowsOf(2, 3));
+    await until(clock, () => sink.gaps().length === 1, "the report");
+    node.chain.splice(1, 0, ...rowsOf(2, 2));
+    await until(clock, () => sink.sold().includes(2), "the late trade");
+    assert.deepEqual([sink.sold(), sink.gaps(), feed.status().waiting], [[1, 3, 2], [unlisted(2)], 0]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("an announcement that arrives during the reads of a batch is reported too", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, feed } = start([node]);
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    const { read } = node;
+    let reading = false;
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => void (release = resolve));
+    node.read = async (signature) => ((reading = true), await gate, read(signature));
+    node.add(...rowsOf(3, 3));
+    await until(clock, () => reading, "the read");
+    node.announce(...rowsOf(2, 2));
+    release();
+    await until(clock, () => sink.sold().includes(3), "the commit");
+    assert.deepEqual(sink.batches.at(-1)!.gaps, [unlisted(2)]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  for (const maxUnlistedRounds of [1, 5]) {
+    test("an announcement below the checkpoint is reported once, with a direct read in round " + maxUnlistedRounds, async () => {
+      const node = nodeOn(chainOf([1, 10], [3, 30]));
+      const { clock, sink, store, feed } = start([node], { limits: { maxUnlistedRounds } });
+      await until(clock, () => feed.status().phase === "live", "the first round");
+      node.announce(...rowsOf(2, 2));
+      await until(clock, () => sink.batches.length === 2, "the report");
+      // It does not wait for a new trade.
+      const { events, late, gaps } = sink.batches[1]!;
+      assert.deepEqual([events, late, gaps, (await storedAt(store))!.slot], [[], true, [unlisted(2)], 30]);
+      // The direct read finds nothing either. That is the same gap, not a second one.
+      await until(clock, () => feed.status().waiting === 0, "the direct read");
+      await pass(clock, 100_000);
+      assert.deepEqual([node.calls.filter((call) => call === "read " + sig(2)).length, sink.batches.length], [1, 2]);
+      await stopCleanly(feed, clock, node);
+    });
+  }
+
+  test("announcing a delivered trade again is no gap, even when the feed has forgotten it", async () => {
+    const node = nodeOn(rowsOf(1, 60));
+    const { clock, sink, feed } = start([node], { limits: { maxBatch: 5, maxSettled: 5, maxUnlistedRounds: 3 } });
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    // The listing goes back about 25 rows, so it does not show this one either.
+    node.announce(...rowsOf(1, 1));
+    assert.equal(feed.status().waiting, 1);
+    await until(clock, () => feed.status().waiting === 0, "the direct read");
+    assert.deepEqual([sink.sold(), sink.gaps()], [numbers(1, 60), []]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("an announcement in the slot of the checkpoint is no gap until the checkpoint leaves that slot", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, store, feed } = start([node]);
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    node.chain.push(...chainOf([3, 20]));
+    node.announce(...chainOf([2, 20], [3, 20]));
+    await until(clock, () => sink.sold().includes(3), "the trade next to it");
+    await pass(clock, 5_000);
+    assert.deepEqual([sink.gaps(), feed.status().waiting], [[], 1]);
+    // The checkpoint names the signatures of its slot, so a restart still finds the other one.
+    const copy = memoryStore(store.text);
+    const healed = nodeOn(chainOf([1, 10], [2, 20], [3, 20]));
+    const again = start([healed], { checkpoint: copy });
+    await until(again.clock, () => again.feed.status().phase === "live", "the resumed round");
+    assert.deepEqual([again.sink.sold(), again.sink.gaps()], [[2], []]);
+    await stopCleanly(again.feed, again.clock, healed);
+
+    node.add(...rowsOf(4, 4));
+    await until(clock, () => sink.sold().includes(4), "the next slot");
+    assert.deepEqual(sink.gaps(), [unlisted(2, 20)]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("an announcement from before this run started is no gap", async () => {
+    const node = nodeOn(rowsOf(4, 6));
+    const { clock, sink, feed } = start([node], { limits: { initialTransactions: 2 } });
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    // The page began inside slot 50 at the latest, so the run starts at slot 60.
+    node.announce(...rowsOf(3, 3));
+    node.add(...rowsOf(7, 7));
+    await until(clock, () => sink.sold().includes(7), "the live trade");
+    await pass(clock, 5_000);
+    assert.deepEqual([sink.sold(), sink.gaps()], [[6, 7], []]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("trades that only direct reads find do not count as gaps", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, feed } = start([node], { limits: { maxUnlistedRounds: 4 } });
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    node.listedTo = 10;
+    node.add(...rowsOf(2, 3));
+    await until(clock, () => sink.sold().length === 3, "the direct reads");
+    assert.deepEqual([sink.sold(), sink.gaps()], [[1, 2, 3], [{ reason: "listing-behind", range: { from: 10, to: 30 }, holes: [] }]]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("a direct read that moves the checkpoint reports the announcements it passes", async () => {
+    const node = nodeOn(rowsOf(1, 1));
+    const { clock, sink, feed } = start([node], { limits: { maxUnlistedRounds: 4 } });
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    node.listedTo = 10;
+    node.add(...rowsOf(3, 3));
+    await pass(clock, 2_500);
+    node.announce(...rowsOf(2, 2));
+    await until(clock, () => sink.sold().includes(3), "the direct read");
+    assert.deepEqual(sink.gaps(), [{ reason: "listing-behind", range: { from: 10, to: 30 }, holes: [] }, unlisted(2)]);
     await stopCleanly(feed, clock, node);
   });
 
@@ -854,7 +1138,7 @@ describe("the feed reports what it cannot deliver", () => {
     node.listedTo = Number.MAX_SAFE_INTEGER;
     node.add(...rowsOf(4, 4));
     await until(clock, () => sink.sold().length === 4, "the rest");
-    assert.deepEqual(sink.sold(), [1, 3, 4, 2]);
+    assert.deepEqual(sink.sold(), [1, 3, 2, 4]);
     await stopCleanly(feed, clock, node);
   });
 
@@ -1161,6 +1445,12 @@ describe("the parts in indexer.ts", () => {
     assert.deepEqual([window.announce("a", 1), window.announce("a", 1), window.announce("b", 2), window.announce("c", 3)], ["waiting", "repeated", "waiting", "dropped"]);
     assert.deepEqual(window.unlisted([{ signature: "a" }]), [{ signature: "b", slot: 2, misses: 1 }]);
     assert.deepEqual(window.unlisted([]).map((entry) => entry.misses), [1, 2]);
+    // From slot 1 to below slot 2, then to below slot 3, then without the one that a listing shows.
+    const unreported = (from: number, below: number, listed: string[] = []) => window.unreported(listed.map((signature) => ({ signature })), from, below).map((entry) => entry.signature);
+    assert.deepEqual([unreported(1, 2), unreported(1, 3), unreported(2, 3), unreported(1, 3, ["a"])], [["a"], ["a", "b"], ["b"], ["b"]]);
+    window.report("a");
+    window.report("never announced");
+    assert.deepEqual([unreported(1, 3), window.isReported("a"), window.isReported("b"), window.isReported("never announced"), window.waiting()], [["b"], true, false, false, 2]);
     assert.deepEqual([window.strike("a"), window.strike("a"), window.settle("a", 1), window.strike("a")], [1, 2, true, 1]);
     window.dismiss("b");
     assert.deepEqual([window.waiting(), window.settle("b", 2), window.floorSlot(), window.announce("a", 1)], [0, false, 0, "repeated"]);
@@ -1278,5 +1568,69 @@ describe("random faults lose nothing and repeat nothing", () => {
     }
     // The histories were worth something only if the faults happened.
     assert.ok(totals.failures > 200 && totals.restarts > 50 && totals.live > 200 && totals.backfilled > 200 && totals.repeated > 100, JSON.stringify(totals));
+  });
+
+  test("over fifty seeds with a listing that lacks announced trades, each one is delivered or reported", async () => {
+    const totals = { hidden: 0, reported: 0, late: 0, restarts: 0 };
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const next = random(seed);
+      const chance = (p: number) => next() < p;
+      const all = chainOf([1, 100]);
+      const node = nodeOn([...all]);
+      /** Announced, and missing from the listing for now. Some stay away until the feed reads them directly. */
+      let hidden = new Set<number>();
+      const everHidden = new Set<number>();
+      const reveal = (which: (n: number) => boolean) => {
+        hidden = new Set([...hidden].filter((n) => !which(n)));
+        node.chain = all.filter((row) => !hidden.has(row.n));
+      };
+      node.read = async (signature) => transactionOf(all.find((row) => sig(row.n) === signature)!);
+      const checkpoint = memoryStore();
+      const sink = hostSink();
+      const limits = { maxBatch: 1 + Math.floor(next() * 4), maxUnlistedRounds: 3 + Math.floor(next() * 20) };
+      const begin = async () => {
+        const run = start([node], { checkpoint, limits, commit: sink.commit });
+        await until(run.clock, () => run.feed.status().phase === "live", "a live feed for seed " + seed);
+        return run;
+      };
+      const finish = async () => {
+        totals.late += run.feed.status().counts.late;
+        await stopCleanly(run.feed, run.clock, node);
+        // The listing is complete again, so a restart finds all that lies after the checkpoint.
+        reveal(() => true);
+      };
+      let run = await begin();
+      let slot = 100;
+      for (let n = 2; n <= 40; n += 1) {
+        slot += Math.floor(next() * 3);
+        const row: ChainRow = { n, slot, err: null };
+        all.push(row);
+        if (chance(0.25)) {
+          hidden.add(n);
+          everHidden.add(n);
+        }
+        reveal(() => chance(0.1));
+        node.announce(row);
+        if (chance(0.5)) await pass(run.clock, Math.floor(next() * 3_000));
+        if (chance(0.08)) {
+          totals.restarts += 1;
+          await finish();
+          run = await begin();
+        }
+      }
+      await finish();
+      run = await begin();
+      await finish();
+      const holes = sink.gaps().flatMap((gap) => gap.holes);
+      const known = new Set([...sink.sold().map(sig), ...holes.map((entry) => entry.signature)]);
+      assert.deepEqual(all.filter((row) => !known.has(sig(row.n))), [], "seed " + seed + " lost a trade without a report");
+      assert.equal(new Set(sink.sold()).size, sink.sold().length, "seed " + seed + " delivered a trade twice");
+      assert.equal(new Set(holes.map((entry) => entry.signature)).size, holes.length, "seed " + seed + " reported a trade twice");
+      const claims = new Map(all.filter((row) => everHidden.has(row.n)).map((row) => [sig(row.n), row.slot]));
+      assert.ok(holes.every((entry) => claims.get(entry.signature) === entry.slot), "seed " + seed + " reported a trade that was listed");
+      totals.hidden += everHidden.size;
+      totals.reported += holes.length;
+    }
+    assert.ok(totals.hidden > 200 && totals.reported > 100 && totals.late > 50 && totals.restarts > 50, JSON.stringify(totals));
   });
 });
