@@ -41,7 +41,7 @@ test("when every sample is skewed the lag figures are null and the other figures
 
 test("one skewed sample alone has no measured lag", () => {
   assert.deepEqual(summarizeStream([{ eventTimeMs: 1_001, receivedAtMs: 1_000 }]), {
-    count: 1, durationMs: 0, eventsPerSecond: 0, lagP50Ms: null, lagP95Ms: null, lagMaxMs: null, clockSkewCount: 1, maxGapMs: 0,
+    count: 1, durationMs: 0, eventsPerSecond: null, lagP50Ms: null, lagP95Ms: null, lagMaxMs: null, clockSkewCount: 1, maxGapMs: 0,
   });
 });
 
@@ -66,7 +66,7 @@ test("a single measured sample among skewed ones is enough to report every lag f
 test("a genuine zero lag stays 0, alone and beside skewed samples", () => {
   const zero: ArrivalSample = { eventTimeMs: 2_590, receivedAtMs: 2_590 };
   assert.deepEqual(summarizeStream([zero]), {
-    count: 1, durationMs: 0, eventsPerSecond: 0, lagP50Ms: 0, lagP95Ms: 0, lagMaxMs: 0, clockSkewCount: 0, maxGapMs: 0,
+    count: 1, durationMs: 0, eventsPerSecond: null, lagP50Ms: 0, lagP95Ms: 0, lagMaxMs: 0, clockSkewCount: 0, maxGapMs: 0,
   });
   assert.deepEqual(summarizeStream([...ALL_SKEWED, zero]), {
     count: 4, durationMs: 600, eventsPerSecond: 5, lagP50Ms: 0, lagP95Ms: 0, lagMaxMs: 0, clockSkewCount: 3, maxGapMs: 400,
@@ -76,10 +76,10 @@ test("a genuine zero lag stays 0, alone and beside skewed samples", () => {
 test("equal receipt stamps give no rate, while their lag is null only when every one is skewed", () => {
   const skewed: ArrivalSample = { eventTimeMs: 1_030, receivedAtMs: 1_000 };
   assert.deepEqual(summarizeStream([skewed, { ...skewed }, { ...skewed }]), {
-    count: 3, durationMs: 0, eventsPerSecond: 0, lagP50Ms: null, lagP95Ms: null, lagMaxMs: null, clockSkewCount: 3, maxGapMs: 0,
+    count: 3, durationMs: 0, eventsPerSecond: null, lagP50Ms: null, lagP95Ms: null, lagMaxMs: null, clockSkewCount: 3, maxGapMs: 0,
   });
   assert.deepEqual(summarizeStream([skewed, { eventTimeMs: 1_000, receivedAtMs: 1_000 }, { eventTimeMs: 988, receivedAtMs: 1_000 }]), {
-    count: 3, durationMs: 0, eventsPerSecond: 0, lagP50Ms: 0, lagP95Ms: 12, lagMaxMs: 12, clockSkewCount: 1, maxGapMs: 0,
+    count: 3, durationMs: 0, eventsPerSecond: null, lagP50Ms: 0, lagP95Ms: 12, lagMaxMs: 12, clockSkewCount: 1, maxGapMs: 0,
   });
 });
 
@@ -105,5 +105,5 @@ test("JSON output shows null for an unmeasured lag and 0 for a measured zero", (
   assert.equal(JSON.stringify(summarizeStream([...ALL_SKEWED])), skewedJson);
   assert.equal(JSON.stringify(meterSummary(ALL_SKEWED)), skewedJson);
   assert.equal(JSON.stringify(summarizeStream([{ eventTimeMs: 0, receivedAtMs: 0 }])),
-    '{"count":1,"durationMs":0,"eventsPerSecond":0,"lagP50Ms":0,"lagP95Ms":0,"lagMaxMs":0,"clockSkewCount":0,"maxGapMs":0}');
+    '{"count":1,"durationMs":0,"eventsPerSecond":null,"lagP50Ms":0,"lagP95Ms":0,"lagMaxMs":0,"clockSkewCount":0,"maxGapMs":0}');
 });

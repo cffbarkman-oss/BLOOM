@@ -100,7 +100,8 @@ export interface GapDetector {
    * Returns the gap records that became fully filled by this call.
    */
   markFilled(source: EventSource, covered: SlotRange[]): StreamGap[];
-  counts(): GapCounts;
+  /** Totals over every source, or one source's own. A source never seen has zero observations: nothing was checked. */
+  counts(source?: EventSource): GapCounts;
 }
 
 interface SourceCursor {
@@ -133,14 +134,39 @@ function compareText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Inclusive ranges in `ranges` that `covered` does not cover. Both inputs are normalized first. */
-function subtractRanges(ranges: SlotRange[], covered: SlotRange[]): SlotRange[] {
-  const holes = normalizeSlotRanges(covered);
+function zeroCounts(): GapCounts {
+  return {
+    observations: 0,
+    detected: 0,
+    detectedByReason: { "slot-skip": 0, "sequence-skip": 0, reconnect: 0 },
+    filled: 0,
+    open: 0,
+    late: 0,
+    reordered: 0,
+    duplicates: 0,
+    reconnects: 0,
+  };
+}
+
+/** Position of the first hole that ends at or after `slot`, found by halving. `holes` must be normalized. */
+function firstEndingFrom(holes: readonly SlotRange[], slot: number): number {
+  let low = 0;
+  let high = holes.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (holes[middle].to < slot) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/** Inclusive ranges in `ranges` that `holes` does not cover. Both must already be normalized. */
+function subtractRanges(ranges: readonly SlotRange[], holes: readonly SlotRange[]): SlotRange[] {
   const result: SlotRange[] = [];
-  for (const range of normalizeSlotRanges(ranges)) {
+  for (const range of ranges) {
     let from = range.from;
-    for (const hole of holes) {
-      if (hole.to < from || hole.from > range.to) continue;
+    for (let at = firstEndingFrom(holes, from); at < holes.length && holes[at].from <= range.to; at += 1) {
+      const hole = holes[at];
       if (hole.from > from) result.push({ from, to: hole.from - 1 });
       if (hole.to >= range.to) {
         from = range.to + 1;
@@ -162,17 +188,12 @@ export function createGapDetector(): GapDetector {
   const cursors: Partial<Record<EventSource, SourceCursor>> = Object.create(null);
   // Open gaps only, per source, in detection order. markFilled drops a gap once it is fully filled.
   const openBySource: Partial<Record<EventSource, TrackedGap[]>> = Object.create(null);
-  const tally: GapCounts = {
-    observations: 0,
-    detected: 0,
-    detectedByReason: { "slot-skip": 0, "sequence-skip": 0, reconnect: 0 },
-    filled: 0,
-    open: 0,
-    late: 0,
-    reordered: 0,
-    duplicates: 0,
-    reconnects: 0,
-  };
+  const talliesBySource: Partial<Record<EventSource, GapCounts>> = Object.create(null);
+  let nextId = 0;
+
+  function tallyFor(source: EventSource): GapCounts {
+    return talliesBySource[source] ??= zeroCounts();
+  }
 
   function checkSource(source: unknown): asserts source is EventSource {
     if (typeof source !== "string" || source.length === 0) throw new TypeError("observation needs a named source");
@@ -184,7 +205,7 @@ export function createGapDetector(): GapDetector {
   ): StreamGap {
     validateSlotRange(range);
     const gap: StreamGap = {
-      id: tally.detected,
+      id: nextId,
       source,
       reason,
       range: { ...range },
@@ -195,6 +216,8 @@ export function createGapDetector(): GapDetector {
     const perSource = openBySource[source];
     if (perSource === undefined) openBySource[source] = [entry];
     else perSource.push(entry);
+    nextId += 1;
+    const tally = tallyFor(source);
     tally.detected += 1;
     tally.detectedByReason[reason] += 1;
     tally.open += 1;
@@ -234,6 +257,7 @@ export function createGapDetector(): GapDetector {
       if (sequence !== undefined && !isOrdinal(sequence)) {
         throw new RangeError("sequence must be a nonnegative safe integer");
       }
+      const tally = tallyFor(source);
       tally.observations += 1;
       const cursor = cursors[source];
       if (cursor === undefined) {
@@ -304,7 +328,7 @@ export function createGapDetector(): GapDetector {
 
     reconnect(source) {
       checkSource(source);
-      tally.reconnects += 1;
+      tallyFor(source).reconnects += 1;
       const cursor = cursors[source];
       if (cursor === undefined) return;
       cursor.reconnected = true;
@@ -337,6 +361,7 @@ export function createGapDetector(): GapDetector {
       for (const entry of entries) {
         entry.unfilled = subtractRanges(entry.unfilled, normalized);
         if (entry.unfilled.length === 0) {
+          const tally = tallyFor(source);
           tally.filled += 1;
           tally.open -= 1;
           filled.push(copyGap(entry.gap));
@@ -350,8 +375,18 @@ export function createGapDetector(): GapDetector {
       return filled;
     },
 
-    counts() {
-      return { ...tally, detectedByReason: { ...tally.detectedByReason } };
+    counts(source) {
+      if (source !== undefined) checkSource(source);
+      const total = zeroCounts();
+      for (const tally of source === undefined ? Object.values(talliesBySource) : [talliesBySource[source]]) {
+        if (tally === undefined) continue;
+        const { detectedByReason, ...plain } = tally;
+        for (const key of Object.keys(plain) as Array<keyof typeof plain>) total[key] += plain[key];
+        for (const reason of Object.keys(detectedByReason) as GapReason[]) {
+          total.detectedByReason[reason] += detectedByReason[reason];
+        }
+      }
+      return total;
     },
   };
 }
