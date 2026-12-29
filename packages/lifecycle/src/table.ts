@@ -12,11 +12,25 @@ export interface LifecycleTransition {
 }
 
 /**
+ * Freeze the table, its rows and the lists in them. Returns the same value with the same literal types.
+ * Every field is covered, so a list that is added to LifecycleTransition later is frozen too.
+ */
+function deepFrozen<T extends readonly LifecycleTransition[]>(rows: T): T {
+  for (const row of rows) {
+    for (const field of Object.values(row)) Object.freeze(field); // Text is immutable and stays as it is.
+    Object.freeze(row);
+  }
+  Object.freeze(rows);
+  return rows;
+}
+
+/**
  * Declarative candidate graph only. Every named guard denies in this scaffold.
  * Recovery is limited to reviewing evidence; no route automatically retries
  * an effect or resumes execution from an unresolved step.
+ * Frozen at runtime, so no importer can add, redirect or relabel a transition.
  */
-export const TRANSITION_TABLE = [
+export const TRANSITION_TABLE = deepFrozen([
   {
     from: "draft", event: "validation-recorded", to: "validated", guard: "validateDraft",
     evidenceRequirement: ["draft-validation", "provider-policy"],
@@ -222,6 +236,6 @@ export const TRANSITION_TABLE = [
     evidenceRequirement: ["failure", "incomplete-stage", "ownership"],
     permittedNextActions: ["inspect-record", "inspect-evidence", "review-recovery"],
   },
-] as const satisfies readonly LifecycleTransition[];
+] as const satisfies readonly LifecycleTransition[]);
 
 export type GuardName = typeof TRANSITION_TABLE[number]["guard"];

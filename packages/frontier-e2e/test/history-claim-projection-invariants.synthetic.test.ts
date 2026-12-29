@@ -11,6 +11,9 @@ type Balance = Frame["balances"][number];
 type Movement = Frame["movements"][number];
 
 const scope: Scope = { ...lane, project: "synthetic-orchard", path: "dbc-damm", column: "adapter" };
+function projectOrchard(genesis: Balance[], frames: Frame[], sink: Scope) {
+  return projectClaim(genesis, frames, { ...sink, expectedClaim: { asset: "quote", source: "vault", recipient: "holder" } });
+}
 const pairs = [["payer", "quote"], ["payer", "base"], ["curve", "quote"], ["curve", "base"], ["vault", "quote"], ["holder", "quote"]] as const;
 const start = [1000n, 0n, 0n, 800n, 0n, 0n];
 const move = (from: string, to: string, amount: bigint, asset = "quote"): Movement => ({ asset, from, to, amount });
@@ -48,7 +51,7 @@ const readers: Readonly<Record<string, Reader>> = {
   serialize: serializeHistory,
   import: (genesis, frames, sink) => importHistory(genesis, rawWire(frames), sink),
   resume: (genesis, frames, sink) => balanceHistory(genesis, sink, rawWire(frames)),
-  project: projectClaim,
+  project: projectOrchard,
 };
 type Refusal = { message?: RegExp | string; actual?: unknown; expected?: unknown };
 // Every reader must refuse by itself, whatever ran before it.
@@ -221,7 +224,7 @@ describe("history wire", () => {
       assert.equal(serializeHistory(genesis, restored, scope), wire);
       // Spacing carries no meaning.
       assert.deepEqual(importHistory(genesis, JSON.stringify(JSON.parse(wire), null, 2), scope), restored);
-      if (length < boundaries.length) assert.throws(() => projectClaim(genesis, restored, scope), { message: /^unknown stage/ });
+      if (length < boundaries.length) assert.throws(() => projectOrchard(genesis, restored, scope), { message: /^unknown stage/ });
     }
   });
 
@@ -344,7 +347,7 @@ describe("history scope and genesis binding", () => {
       const frames = fullHistory(owner);
       if (owner === sink) {
         for (const read of Object.values(readers)) assert.doesNotThrow(() => read(fundedGenesis(), frames, sink));
-        assert.equal(projectClaim(fundedGenesis(), frames, sink).project, owner.project);
+        assert.equal(projectOrchard(fundedGenesis(), frames, sink).project, owner.project);
         continue;
       }
       refusedEverywhere(fundedGenesis(), frames, sink, { message: /^foreign history/ }, JSON.stringify([owner.project, sink.project]));
@@ -382,7 +385,7 @@ describe("history scope and genesis binding", () => {
       // Broken input would give another error if it were read first.
       assert.throws(() => importHistory(fundedGenesis(), "not json", sink), required, label);
       assert.throws(() => serializeHistory([], fullHistory(), sink), required, label);
-      assert.throws(() => projectClaim(fundedGenesis(), [], sink), required, label);
+      assert.throws(() => projectOrchard(fundedGenesis(), [], sink), required, label);
       const history = balanceHistory(fundedGenesis(), sink);
       assert.throws(() => history.record("curve"), required, label);
       assert.deepEqual(history.snapshot(), []);
@@ -414,7 +417,7 @@ describe("history stage order", () => {
         else assert.throws(() => read(genesis, frames, scope), { name: "AssertionError", ...wrong }, name + " " + mask);
       }
       if (mask === 511) assert.doesNotThrow(() => checkHistory(genesis, frames, scope));
-      else for (const complete of [() => checkHistory(genesis, frames, scope), () => projectClaim(genesis, frames, scope)]) {
+      else for (const complete of [() => checkHistory(genesis, frames, scope), () => projectOrchard(genesis, frames, scope)]) {
         assert.throws(complete, { name: "AssertionError", message: /^unknown stage/ }, String(mask));
       }
       if (prefix) prefixes++;
@@ -430,7 +433,7 @@ describe("history stage order", () => {
       for (const [name, read] of partialReaders) assert.throws(() => read(genesis, frames, scope), { name: "AssertionError", ...wrong }, name + " " + stages.join());
       const whole = stages.length === boundaries.length ? wrong : { message: /^unknown stage/ };
       assert.throws(() => checkHistory(genesis, frames, scope), { name: "AssertionError", ...whole }, stages.join());
-      assert.throws(() => projectClaim(genesis, frames, scope), { name: "AssertionError", ...whole }, stages.join());
+      assert.throws(() => projectOrchard(genesis, frames, scope), { name: "AssertionError", ...whole }, stages.join());
     };
     let swaps = 0, repeats = 0, moves = 0;
     for (let i = 0; i < boundaries.length; i++) {
@@ -460,20 +463,20 @@ describe("claim projection", () => {
 
   test("the projection is exact, repeatable, frozen and detached", () => {
     const genesis = freezeDeep(fundedGenesis()), frozen = freezeDeep(fullHistory());
-    assert.deepEqual(projectClaim(genesis, frozen, scope), expected);
-    assert.deepEqual(projectClaim(genesis, frozen, scope), expected);
-    assert.deepEqual(projectClaim(genesis, importHistory(genesis, serializeHistory(genesis, frozen, scope), scope), scope), expected);
-    assert.deepEqual(projectClaim(genesis, recorded(boundaries.length).snapshot(), scope), expected);
+    assert.deepEqual(projectOrchard(genesis, frozen, scope), expected);
+    assert.deepEqual(projectOrchard(genesis, frozen, scope), expected);
+    assert.deepEqual(projectOrchard(genesis, importHistory(genesis, serializeHistory(genesis, frozen, scope), scope), scope), expected);
+    assert.deepEqual(projectOrchard(genesis, recorded(boundaries.length).snapshot(), scope), expected);
     // Row order carries no meaning.
     const reordered = fullHistory().map(frame => ({ ...frame, balances: [...frame.balances].reverse() }));
-    assert.deepEqual(projectClaim([...genesis].reverse(), reordered, scope), expected);
-    const frames = fullHistory(), claim = projectClaim(genesis, frames, scope);
+    assert.deepEqual(projectOrchard([...genesis].reverse(), reordered, scope), expected);
+    const frames = fullHistory(), claim = projectOrchard(genesis, frames, scope);
     assert.ok(Object.isFrozen(claim));
     assert.throws(() => Object.assign(claim, { amount: 8n }), { name: "TypeError" });
     frames[last].movements[0].amount = 8n;
     frames[last].project = "other";
     assert.deepEqual(claim, expected);
-    assert.throws(() => projectClaim(genesis, frames, scope), { message: /^foreign history/ });
+    assert.throws(() => projectOrchard(genesis, frames, scope), { message: /^foreign history/ });
   });
 
   test("the projected amount equals the vault debit and the holder credit", () => {
@@ -482,7 +485,7 @@ describe("claim projection", () => {
       const history = recorded(last);
       history.record("claim", [move("vault", "holder", amount)]);
       const frames = history.snapshot(), vault = row(frames[last], "vault"), holder = row(frames[last], "holder");
-      assert.equal(projectClaim(fundedGenesis(), frames, scope).amount, amount);
+      assert.equal(projectOrchard(fundedGenesis(), frames, scope).amount, amount);
       assert.deepEqual([vault.opening, vault.closing, holder.opening, holder.closing], [9n, 9n - amount, 0n, amount]);
       for (const frame of frames) for (const [asset, supply] of [["quote", 1000n], ["base", 800n]] as const) {
         assert.equal(frame.balances.filter(b => b.asset === asset).reduce((sum, b) => sum + b.closing, 0n), supply, frame.stage);
@@ -494,7 +497,7 @@ describe("claim projection", () => {
     forged[last].movements = [move("vault", "holder", 10n)];
     row(forged[last], "vault").closing = -1n;
     row(forged[last], "holder").closing = 10n;
-    assert.throws(() => projectClaim(fundedGenesis(), forged, scope), { message: /^unfunded movement/ });
+    assert.throws(() => projectOrchard(fundedGenesis(), forged, scope), { message: /^unfunded movement/ });
   });
 
   test("a claim needs exactly one delivery", () => {
@@ -504,7 +507,7 @@ describe("claim projection", () => {
       assert.equal(history.coverage(), "complete");
       const frames = history.snapshot();
       assert.doesNotThrow(() => checkHistory(fundedGenesis(), frames, scope));
-      assert.throws(() => projectClaim(fundedGenesis(), frames, scope), { message: /^expected one claim delivery/ }, String(amounts));
+      assert.throws(() => projectOrchard(fundedGenesis(), frames, scope), { message: /^expected one claim delivery/ }, String(amounts));
     }
   });
 
@@ -565,7 +568,10 @@ describe("claim projection", () => {
       assert.deepEqual(frames, model);
       const wire = serializeHistory(genesis, frames, scope), restored = importHistory(genesis, wire, scope);
       assert.deepEqual(restored, model);
-      assert.equal(projectClaim(genesis, restored, scope).amount, model[last].movements[0].amount);
+      const expectedClaim = { asset: assets[claim.asset], source: accounts[claim.from], recipient: accounts[claim.to] };
+      const project = () => projectClaim(genesis, restored, { ...scope, expectedClaim });
+      if (claim.from === claim.to) assert.throws(project, /invalid claim expectation/);
+      else assert.equal(project().amount, model[last].movements[0].amount);
       const forged = JSON.parse(wire);
       const row = forged[change.frame].balances[change.row];
       row[change.field] = String(BigInt(row[change.field]) + change.delta);
@@ -575,25 +581,20 @@ describe("claim projection", () => {
     assert.ok(moved > 1000, "the sample must move funds");
   });
 
-  test("import preserves extra fields but requires real lists before projection", () => {
-    // Unlisted wire fields pass the import but never reach a projection.
+  test("import rejects extra fields and requires real lists before projection", () => {
     const genesis = fundedGenesis(), wire = serializeHistory(genesis, fullHistory(), scope);
     const extended = JSON.parse(wire);
     extended[last].note = "extra";
     extended[last].movements[0].memo = "extra";
     extended[last].movements[0].index = "0";
     extended[last].balances[0].note = "extra";
-    const restored = importHistory(genesis, JSON.stringify(extended), scope);
-    assert.equal((restored[last] as unknown as { note: string }).note, "extra");
-    assert.equal(serializeHistory(genesis, restored, scope), JSON.stringify(extended));
-    assert.deepEqual(projectClaim(genesis, restored, scope), expected);
+    assert.throws(() => importHistory(genesis, JSON.stringify(extended), scope), /unlisted history field/);
     const hollow = JSON.parse(wire);
     hollow[0].movements = "";
     assert.throws(() => importHistory(genesis, JSON.stringify(hollow), scope), TypeError);
-    // The projection names no asset and no recipient.
     const other = recorded(last);
     other.record("claim", [move("curve", "payer", 7n, "base")]);
-    assert.deepEqual(projectClaim(genesis, other.snapshot(), scope), expected);
+    assert.throws(() => projectOrchard(genesis, other.snapshot(), scope), /claim delivery mismatch/);
     // An empty snapshot fits every genesis, and it proves nothing.
     assert.deepEqual(importHistory([], "[]", { ...scope, project: "other" }), []);
     assert.equal(balanceHistory([], scope, "[]").coverage(), "unknown");

@@ -253,3 +253,44 @@ test("non-test notification source adapters refuse launch/social publication wit
     else process.env.BARK_FRONTIER_PROFILE = prior;
   }
 });
+
+test("malformed social and moderation records give no notice and never throw", () => {
+  const reversal = { kind: "reversal", id: "fixture-reversal", actionId: action.id,
+    reversal: { actorId: action.actorId, role: "bark-moderator", reason: "Private reversal reason", createdAt: at } };
+  const appeal: Appeal = { id: "fixture-appeal", actionId: action.id, appellantId: action.affectedId, reason: "Private appeal reason", createdAt: at };
+  const decision = { kind: "appeal-decision", id: "fixture-decision", appealId: appeal.id,
+    decision: { reviewerId: "fixture-reviewer", outcome: "upheld", reason: "Private reviewer reasoning", createdAt: at } };
+  const social = (record: unknown): unknown =>
+    socialNotificationEvent(record as SocialRecord, source((record as SocialRecord | null)?.id ?? "fixture-id", "user-a"));
+  const moderated = (record: unknown, association: unknown = { action, appeal }): unknown =>
+    moderationNotificationEvent(record as SocialModerationRecord, source((record as SocialModerationRecord | null)?.id ?? "fixture-id", action.affectedId),
+      association as { readonly action: SocialModerationAction });
+  // Controls: each base record gives a notice, so every null below comes from its one broken part.
+  for (const record of [post, follow]) assert.notEqual(social(record), null);
+  for (const record of [moderation, reversal, decision]) assert.notEqual(moderated(record), null);
+  const broken = [undefined, null, 0, "text", true];
+  for (const value of [...broken, [], {}, { kind: "unlisted" }]) {
+    assert.equal(social(value), null);
+    assert.equal(moderated(value), null);
+  }
+  for (const value of [...broken, {}]) {
+    assert.equal(social({ ...post, post: value }), null);
+    assert.equal(social({ ...follow, follow: value }), null);
+    assert.equal(moderated({ ...moderation, action: value }), null);
+    assert.equal(moderated({ ...reversal, reversal: value }), null);
+    assert.equal(moderated({ ...decision, decision: value }), null);
+    assert.equal(moderated(reversal, { action: value }), null);
+    assert.equal(moderated(decision, { action, appeal: value }), null);
+  }
+  for (const record of [reversal, decision]) for (const value of broken) if (value !== undefined) assert.equal(moderated(record, value), null);
+  // An unknown actor could be the recipient. So no kind of record gives a notice.
+  for (const actorId of [undefined, null, "", 7]) {
+    const unattributed = { ...action, actorId };
+    assert.equal(moderated({ ...moderation, action: unattributed }), null);
+    for (const record of [reversal, decision]) assert.equal(moderated(record, { action: unattributed, appeal }), null);
+  }
+  // Only a known shared visibility reaches anyone. An unknown one is treated as private.
+  const shown = (visibility: unknown) => social({ ...post, post: { ...post.post, visibility } });
+  for (const visibility of ["public", "followers", "friends"]) assert.notEqual(shown(visibility), null);
+  for (const visibility of ["private", "PUBLIC", "everyone", "", undefined, null, 0, ["public"]]) assert.equal(shown(visibility), null);
+});

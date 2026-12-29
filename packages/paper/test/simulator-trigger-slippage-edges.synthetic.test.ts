@@ -64,7 +64,7 @@ test("either timestamp can exhaust the reference fill delay", () => {
   const simulator = new ReferenceSimulator(seed);
   for (const clock of ["order", "quote"] as const) {
     const run = (time: number) => simulator.simulate(
-      clock === "order" ? { ...order, createdAtMs: time } : order,
+      { ...order, createdAtMs: clock === "order" ? time : time - 1 }, // a quote must stay near its order
       observed(clock === "quote" ? { ...quote, quotedAtMs: time } : quote),
     );
     const edge = run(lastSafeStart);

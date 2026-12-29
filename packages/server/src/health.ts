@@ -77,15 +77,13 @@ function publicHistory(value: HistoryStatus): HistoryStatus | null {
     conflicts: value.conflicts, quarantined: value.quarantined, orderingUncertain: value.orderingUncertain };
 }
 
-function coverageProblem(history: HistoryStatus | null): boolean {
+export function coverageProblem(history: HistoryStatus | null): boolean {
   return history !== null && (history.unknownExtent || history.unknownIntervals.length > 0 ||
     history.malformedRows > 0 || history.conflicts > 0 || history.quarantined > 0);
 }
 
-/** Each probe is independent. A thrown status read indicates a degraded component;
- * it never escapes to the public response as diagnostic text (AUD-084).
- */
-export function healthSnapshot({ store, indexer, pipeline, now }: HealthOptions) {
+/** Read the journal independently of any indexer history shown by /health. */
+export function readStoreHealth(store: FileEventStore) {
   let storeState: State | "stale-unknown" = "unknown";
   let storeHistory: HistoryStatus | null = null;
   let events: number | null = null;
@@ -105,7 +103,14 @@ export function healthSnapshot({ store, indexer, pipeline, now }: HealthOptions)
   } catch {
     storeState = "degraded";
   }
+  return { storeState, storeHistory, events, lastAppendedAt, newestEventTime };
+}
 
+/** Each probe is independent. A thrown status read indicates a degraded component;
+ * it never escapes to the public response as diagnostic text (AUD-084).
+ */
+export function healthSnapshot({ store, indexer, pipeline, now }: HealthOptions) {
+  const { storeState, storeHistory, events, lastAppendedAt, newestEventTime } = readStoreHealth(store);
   let indexerState: IndexerState = "unknown";
   let indexerHistory: HistoryStatus | null = null;
   const readIndexer = () => {

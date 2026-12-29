@@ -1,11 +1,12 @@
 import type { NotificationEvent, WalletActivityAccess } from "@bark/notify";
 import type { EventSource } from "@bark/projection";
-import { walletActivityFeed, type WalletActivityFeedItem, type WalletActivityFeedPage } from "./activity-feed.js";
+import { walletActivityFeed, type WalletActivityFeedItem, type WalletActivityFeedOptions,
+  type WalletActivityFeedPage } from "./activity-feed.js";
 import { walletActivityNotificationAccess, walletActivityNotificationEvent } from "./alerts.js";
 import { readPortfolioCandleClose, type PortfolioCandleInterval, type PortfolioCandleSource } from "./portfolio-candles.js";
 import type { PortfolioPriceObservation } from "./portfolio.js";
 import { isWalletAddress, WalletTrackingInputError, type WalletTrackingStore } from "./store.js";
-import type { TrackingChain, TrackingPageOptions } from "./types.js";
+import type { TrackingChain } from "./types.js";
 
 /** Host-observed precision for one traded mint. It is never inferred from a
  * trade, a feed item or another mint. */
@@ -26,7 +27,7 @@ export interface WalletTrackingCandleOptions {
   readonly markets: readonly WalletTrackingCandleMarket[];
 }
 
-export interface WalletTrackingSnapshotOptions extends TrackingPageOptions {
+export interface WalletTrackingSnapshotOptions extends WalletActivityFeedOptions {
   /** Notices the host already holds for this user, such as one inbox page.
    * Each one is checked again against current membership and observation. */
   readonly notices?: readonly NotificationEvent[];
@@ -57,10 +58,11 @@ export interface WalletTrackingSnapshotItem {
   readonly close: WalletTrackingCandleClose;
 }
 
-/** One page of the caller's own private tracking view. Feed coverage is
- * carried unchanged: an empty snapshot never proves inactivity. */
+/** One page of the caller's own private tracking view. Feed coverage, freshness and
+ * conflicts are carried unchanged: an empty snapshot never proves inactivity. */
 export interface WalletTrackingSnapshot
-  extends Pick<WalletActivityFeedPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage" | "nextCursor"> {
+  extends Pick<WalletActivityFeedPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage" |
+    "freshness" | "conflicts" | "conflictsTruncated" | "nextCursor"> {
   readonly synthetic: true;
   readonly chain: TrackingChain;
   /** The feed's own order: slot descending, then occurrence identifier. */
@@ -201,19 +203,20 @@ function heldNotice(tracking: WalletTrackingStore, access: WalletActivityAccess 
  * keep their own checks, and their failures are not hidden. */
 export function summarizeWalletTrackingSnapshot(tracking: WalletTrackingStore, userId: string, source: EventSource,
   options: WalletTrackingSnapshotOptions = {}): WalletTrackingSnapshot {
-  // The feed checks limit and cursor itself; this checks the rest.
-  if (!plainObject(options as unknown) || !onlyKeys(options, ["limit", "cursor", "notices", "candles"])) {
+  // The feed checks limit, cursor and freshness itself; this checks the rest.
+  if (!plainObject(options as unknown) || !onlyKeys(options, ["limit", "cursor", "freshness", "notices", "candles"])) {
     // No user, address or visibility selector: the host binds the principal.
     refuse("Invalid wallet tracking snapshot request");
   }
-  const { limit, cursor, notices, candles } = options;
+  const { limit, cursor, freshness, notices, candles } = options;
   if (notices !== undefined && (!Array.isArray(notices) || notices.length > MAX_HOST_ROWS)) {
     refuse("Invalid wallet tracking notices");
   }
   const lookup = candleLookup(candles);
 
   const page = walletActivityFeed(tracking, userId, source,
-    { ...(limit === undefined ? {} : { limit }), ...(cursor === undefined ? {} : { cursor }) });
+    { ...(limit === undefined ? {} : { limit }), ...(cursor === undefined ? {} : { cursor }),
+      ...(freshness === undefined ? {} : { freshness }) });
   const chain = tracking.chain;
   const readings: Record<string, WalletTrackingCandleClose | undefined> = Object.create(null);
   const listed = page.items.map(activity => Object.freeze({
@@ -245,6 +248,7 @@ export function summarizeWalletTrackingSnapshot(tracking: WalletTrackingStore, u
     synthetic: true, chain, order: "slot-descending", blockTimes,
     coverage: page.coverage, window: page.window, gaps: page.gaps, gapsTruncated: page.gapsTruncated,
     attributionCoverage: page.attributionCoverage,
+    freshness: page.freshness, conflicts: page.conflicts, conflictsTruncated: page.conflictsTruncated,
     items: Object.freeze(listed), sides: Object.freeze(sides),
     notices: Object.freeze({ allowed: Object.freeze(allowed), withheld }),
     ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { FixtureEvent } from "@bark/projection";
 import { requireAssumption } from "@bark/frontier-gates/decisions";
@@ -40,8 +41,14 @@ type PositionIssue =
   | { kind: "unmatched-position"; signature: string; slot: number; transactionIndex: number | null }
   | { kind: "unmatched-intent"; intent: string; signature: string | null };
 
+function compareText(a: string, b: string) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function opening(window: Window, records: readonly RecordedTrade[], intents: readonly Intent[]) {
-  if (window.startSlot < 0n || window.endSlot <= window.startSlot || window.topK < 1n ||
+  if (typeof window.startSlot !== "bigint" || typeof window.endSlot !== "bigint" ||
+      typeof window.topK !== "bigint" || typeof window.decimals !== "bigint" ||
+      window.startSlot < 0n || window.endSlot <= window.startSlot || window.topK < 1n ||
       window.decimals < 0n || window.decimals > 255n || window.chain !== "synthetic") throw Error("Invalid opening window");
   let complete = window.complete === true;
   const positions = new Map<string, Set<string>>();
@@ -60,7 +67,7 @@ function opening(window: Window, records: readonly RecordedTrade[], intents: rea
   for (const { projection: e, receipt, evidenceStatus, phase } of records) {
     if (e.synthetic !== true || e.chain !== window.chain || e.projectId !== window.projectId || e.mint !== window.mint ||
         e.programId !== window.programId || e.pool !== window.pool || phase !== window.phase || !Number.isSafeInteger(e.slot) || e.slot < 0 ||
-        !e.signature || !Number.isSafeInteger(e.index) || e.index < 0 || e.payload.type !== "trade") {
+        typeof e.signature !== "string" || !e.signature || !Number.isSafeInteger(e.index) || e.index < 0 || e.payload.type !== "trade") {
       complete = false;
       continue;
     }
@@ -97,9 +104,9 @@ function opening(window: Window, records: readonly RecordedTrade[], intents: rea
   }
   const issues: PositionIssue[] = [];
   const matched = new Set<string>();
-  for (const [signature, locations] of [...bySignature].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [signature, locations] of [...bySignature].sort(([a], [b]) => compareText(a, b))) {
     const owners = claimants.get(signature) ?? [];
-    for (const [position, location] of [...locations].sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [position, location] of [...locations].sort(([a], [b]) => compareText(a, b))) {
       if (location.transactionIndex !== null && locations.size === 1 && positions.get(position)?.size === 1 && owners.length === 1) {
         matched.add(owners[0].id);
       } else {
@@ -171,11 +178,20 @@ function cohorts(rows: readonly Intent[], provenance: Provenance, candidate?: Co
     unknownEligibility: cohort(rows.filter(row => row.eligible === null), provenance, candidate),
   };
 }
-export function researchReport(window: Window, trades: readonly RecordedTrade[], assignments: readonly Intent[]) {
+function verdict(status: string, issues: readonly PositionIssue[]): "clean" | "incomplete" {
+  return status === "observed" && issues.length === 0 ? "clean" : "incomplete";
+}
+
+export function researchReport(input: Window, trades: readonly RecordedTrade[], assignments: readonly Intent[]) {
   const assumption = requireAssumption("DECISION-Q04-CONDUCT");
+  // Measure and publish the same window, even for caller-supplied accessors.
+  const { projectId, chain, mint, decimals, pool, programId, phase, startSlot, endSlot, complete, topK } = input;
+  const window = { projectId, chain, mint, decimals, pool, programId, phase, startSlot, endSlot, complete, topK };
   const distinct = new Map<string, Intent>();
   for (const row of assignments) {
-    if (!row.id || (row.finalizedSignature !== undefined && (typeof row.finalizedSignature !== "string" || !row.finalizedSignature || row.submitted !== true)) || ![true, false, null].includes(row.eligible) || !validOutcome(row) ||
+    if (typeof row.id !== "string" || !row.id ||
+        (row.finalizedSignature !== undefined && (typeof row.finalizedSignature !== "string" || !row.finalizedSignature || row.submitted !== true)) ||
+        ![true, false, null].includes(row.eligible) || !validOutcome(row) ||
         (row.attempts !== null && (typeof row.attempts !== "bigint" || row.attempts < 0n || (row.submitted && row.attempts === 0n))) ||
         Object.values(row.paired).some(value => !value || !validOutcome(value))) throw Error("Invalid intent evidence");
     const prior = distinct.get(row.id);
@@ -183,13 +199,13 @@ export function researchReport(window: Window, trades: readonly RecordedTrade[],
       if (!isDeepStrictEqual(prior, row)) throw Error("Conflicting intent evidence");
     } else distinct.set(row.id, row);
   }
-  const rows = [...distinct.values()].sort((a, b) => a.id < b.id ? -1 : 1);
+  const rows = [...distinct.values()].sort((a, b) => compareText(a.id, b.id));
   const { metrics, issues } = opening(window, trades, rows);
   const provenance = simulationProvenance(assumption.profile);
-  return freezeReport({
+  const report = {
     ...provenance,
-    verdict: issues.length || metrics.status !== "observed" ? "incomplete" : "clean", issues: issues.map(issue => ({ ...issue, provenance })),
-    schemaVersion: 2n, baselineLane: "rpc", assumption: assumption.id, status: assumption.status, window: { ...window, provenance },
+    verdict: verdict(metrics.status, issues), issues: issues.map(issue => ({ ...issue, provenance })),
+    schemaVersion: 3n, baselineLane: "rpc", assumption: assumption.id, status: assumption.status, window: { ...window, provenance },
     opening: { ...metrics, provenance },
     baseline: { provenance, ...cohorts(rows, provenance),
       attemptsPerIntent: rows.map(r => ({ provenance, intent: r.id, attempts: r.attempts })) },
@@ -201,7 +217,8 @@ export function researchReport(window: Window, trades: readonly RecordedTrade[],
       "Ordered triples are sandwich-pattern interpretations. Intent, causal harm and field precision remain unknown.",
       "Candidate outcomes replay scripted fixture pairs. Native fees, admission, relay delivery and efficacy remain unmeasured.",
     ],
-  } as const);
+  } as const;
+  return freezeReport({ ...report, measurementDigest: measurementDigest(report) } as const);
 }
 
 // Version of the offline projection/receipt adapter used by opening().
@@ -221,6 +238,25 @@ function freezeReport<T>(value: T): T {
 }
 
 type Report = ReturnType<typeof researchReport>;
+
+// Detached reports lack the source receipts. Even a different total can
+// yield identical shares, and no issue list proves its own completeness.
+// Bind the original measurements across clones and JSON round trips.
+// This checksum detects edits. It does not authenticate the producer.
+function measurementDigest(report: object): string {
+  function content(value: unknown): unknown {
+    if (typeof value === "bigint") return value.toString();
+    if (Array.isArray(value)) return Array.from({ length: value.length }, (_, i) => content(value[i]));
+    if (value === null || typeof value !== "object") return value;
+    // Read data directly so toJSON cannot conceal a prior edit.
+    // Profile labels are checked separately at every provenance site.
+    const keys = Object.keys(value).filter(key => key !== "toJSON" && key !== "provenance" &&
+      !(value === report && (key === "measurementDigest" || key === "profile")));
+    return Object.fromEntries(keys.sort().map(key => [key, content((value as Record<string, unknown>)[key])]));
+  }
+  return createHash("sha256").update("bark/f11/measurement/v3\0").update(JSON.stringify(content(report))).digest("hex");
+}
+
 export function validateWindowProvenance(window: Pick<Report["window"], "chain" | "provenance">, profile: Profile): void {
   if (!["test", "localnet", "devnet"].includes(profile) || window?.chain !== "synthetic" ||
       !isDeepStrictEqual(window.provenance, simulationProvenance(profile))) {
@@ -244,9 +280,66 @@ export function validateReportProvenance(report: Report): void {
   if (!evidence.every(row => isDeepStrictEqual(row.provenance, expected))) throw new TypeError("Invalid F11 evidence provenance");
 }
 
-export function serializeReport(report: Report): string {
+function unsigned(value: unknown): bigint {
+  if (typeof value === "bigint" && value >= 0n) return value;
+  if (typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value)) return BigInt(value);
+  throw new TypeError("Invalid F11 measurement integer");
+}
+
+// The reduced denominator must divide the original scale.
+function fitsTotal(share: ReturnType<typeof fraction>, scale: bigint) {
+  if (scale === 0n) return share === null;
+  if (!share) return false;
+  const numerator = unsigned(share.numerator);
+  const denominator = unsigned(share.denominator);
+  return numerator > 0n && numerator <= denominator && scale % denominator === 0n;
+}
+
+function checkComparisons({ baseline, comparisons }: Report) {
+  const attempts = baseline.attemptsPerIntent;
+  if (!Array.isArray(attempts) || unsigned(baseline.assigned.intents) !== BigInt(attempts.length) ||
+      !Array.isArray(comparisons) || comparisons.length !== controls.length) {
+    throw new TypeError("Incomplete F11 comparison groups");
+  }
+  for (const [i, control] of controls.entries()) {
+    const { candidate, pairs, assigned } = comparisons[i];
+    if (candidate !== control || !Array.isArray(pairs) || pairs.length !== attempts.length ||
+        unsigned(assigned.intents) !== BigInt(attempts.length) ||
+        pairs.some((pair, j) => pair.intent !== attempts[j].intent)) {
+      throw new TypeError("Inconsistent F11 measurement pairs");
+    }
+  }
+}
+
+function checkMeasurements(report: Report): string {
   validateReportProvenance(report);
+  const { window, opening, issues } = report;
+  if (unsigned(report.schemaVersion) !== 3n || unsigned(window.endSlot) <= unsigned(window.startSlot) ||
+      !Array.isArray(issues) || report.verdict !== verdict(opening.status, issues)) {
+    throw new TypeError("Inconsistent F11 measurement report");
+  }
+  checkComparisons(report);
+  if (opening.status === "observed") {
+    const total = unsigned(opening.totalUnits);
+    if (window.complete !== true || !fitsTotal(opening.topShare, total) || !fitsTotal(opening.hhi, total * total)) {
+      throw new TypeError("Inconsistent F11 opening measurements");
+    }
+  } else if (opening.status !== "unknown" || opening.totalUnits !== null || opening.topShare !== null ||
+      opening.hhi !== null || opening.patternWindows !== null) {
+    throw new TypeError("Invalid F11 withheld measurements");
+  }
+  const digest = measurementDigest(report);
+  if (report.measurementDigest !== digest) throw new TypeError("Changed F11 measurements");
+  return digest;
+}
+
+export function serializeReport(report: Report): string {
+  const digest = checkMeasurements(report);
+  const profile = report.profile;
   const json = JSON.stringify(report, (_, value) => typeof value === "bigint" ? value.toString() : value, 2);
-  validateReportProvenance(JSON.parse(json));
+  const written = JSON.parse(json);
+  if (checkMeasurements(written) !== digest || written.profile !== profile) {
+    throw new TypeError("F11 measurements changed during serialization");
+  }
   return json;
 }

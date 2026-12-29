@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { PnlError, computePosition, type Fill } from "../src/pnl.js";
-import { MAX_PNL_PERIODS, MAX_PNL_PERIOD_TIME, realizedPnlByPeriod, type PnlPeriodOptions } from "../src/period.js";
+import {
+  MAX_PNL_PERIODS, MAX_PNL_PERIOD_TIME, realizedPnlByPeriod, type PnlPeriodOptions, type PnlPeriodReport,
+} from "../src/period.js";
 
 const WALLET = "wallet-1";
 const MINT = "mint-1";
@@ -334,5 +336,290 @@ describe("realized PnL by local calendar period", () => {
     for (const period of result.periods) assert.equal(period.realizedPnl, expected[period.label] ?? 0n, period.label);
     assert.deepEqual([result.realizedBefore, result.realizedAfter, result.timestampConflict], [0n, 0n, false]);
     assert.equal(result.realizedPnl, previous);
+  });
+});
+
+const DAY = 24 * HOUR;
+
+/** Deterministic Park-Miller generator: whole numbers in [0, bound). */
+function generator(seed: number): (bound: number) => number {
+  let state = seed;
+  return (bound) => {
+    state = (state * 48271) % 2147483647;
+    return state % bound;
+  };
+}
+
+/**
+ * The report rebuilt the slow way: computePosition from scratch on the fills before every boundary, and a
+ * comparison of every two slotted fills. Only the period layout (label, start, end) is taken as given.
+ */
+function replayed(fills: Fill[], options: PnlPeriodOptions,
+  layout: PnlPeriodReport = realizedPnlByPeriod([], WALLET, MINT, options)): PnlPeriodReport {
+  const own = fills.filter((entry) => entry.wallet === WALLET && entry.mint === MINT);
+  const whole = computePosition(own, WALLET, MINT);
+  let orderUnknown = whole.orderUnknown;
+  const before = (instant: number) => {
+    const prefix = own.filter((entry) => entry.at < instant);
+    const position = computePosition(prefix, WALLET, MINT);
+    orderUnknown ||= position.orderUnknown;
+    const net = prefix.reduce((sum, entry) => sum + (entry.side === "buy" ? entry.baseSize : -entry.baseSize), 0n);
+    return { fills: prefix.length, realizedPnl: position.realizedPnl, unmatched: position.baseHeld - net };
+  };
+  const periods = layout.periods.map(({ label, start, end }) => {
+    const opening = before(start);
+    const closing = before(end);
+    return { label, start, end, fills: closing.fills - opening.fills,
+      realizedPnl: closing.realizedPnl - opening.realizedPnl, oversold: closing.unmatched !== opening.unmatched };
+  });
+  const last = periods[periods.length - 1]!;
+  const edges = [...periods.map((period) => period.start), last.end];
+  const periodOf = (instant: number) => edges.filter((edge) => edge <= instant).length;
+  const slotted = own.filter((entry) => Number.isSafeInteger(entry.slot) && entry.slot! >= 0);
+  const timestampConflict = slotted.some((a) => slotted.some((b) => a.slot === b.slot
+    ? periodOf(a.at) !== periodOf(b.at)
+    : a.slot! < b.slot! && periodOf(a.at) > periodOf(b.at)));
+  return {
+    wallet: WALLET, mint: MINT, timeZone: layout.timeZone, unit: layout.unit, periods,
+    realizedBefore: before(periods[0]!.start).realizedPnl,
+    realizedAfter: whole.realizedPnl - before(last.end).realizedPnl,
+    realizedPnl: whole.realizedPnl, oversold: whole.oversold, orderUnknown, timestampConflict,
+  };
+}
+
+/** Copies of the fills whose base amounts count how often they are read. */
+function counted(fills: Fill[]): { fills: Fill[]; reads: () => number } {
+  let reads = 0;
+  return {
+    fills: fills.map((entry) => ({ ...entry, get baseSize() { reads += 1; return entry.baseSize; } })),
+    reads: () => reads,
+  };
+}
+
+describe("one FIFO sweep across all period boundaries", () => {
+  test("a fill on a boundary instant belongs to the period that starts there", () => {
+    const fills = [
+      fill("b1", "buy", 7n, 100n, "2026-03-28T22:59:59Z"), // the last second of 28 March in Stockholm
+      fill("s1", "sell", 2n, 40n, "2026-03-28T23:00:00Z"), // the first instant of 29 March: 40 - 28 = 12
+      fill("s2", "sell", 2n, 40n, "2026-03-29T21:59:59Z"), // its last second: 40 - floor(72 * 2 / 5) = 12
+      { ...fill("s3", "sell", 1n, 20n, "2026-03-29T21:59:59Z"), at: at("2026-03-29T22:00:00Z") - 0.25 }, // 20 - 14 = 6
+      fill("s4", "sell", 1n, 20n, "2026-03-29T22:00:00Z"), // the first instant of 30 March: 20 - 15 = 5
+      fill("s5", "sell", 3n, 60n, "2026-04-02T22:00:00Z"), // 3 April, one of three held: 20 - 15 = 5
+    ];
+    const options: PnlPeriodOptions = { timeZone: "Europe/Stockholm", unit: "day",
+      from: at("2026-03-27T12:00:00Z"), to: at("2026-04-05T12:00:00Z") };
+    const result = realizedPnlByPeriod(fills, WALLET, MINT, options);
+    assert.deepEqual(result.periods.map((period) => [period.label, period.fills, period.realizedPnl, period.oversold]), [
+      ["2026-03-27", 0, 0n, false], ["2026-03-28", 1, 0n, false], ["2026-03-29", 3, 30n, false],
+      ["2026-03-30", 1, 5n, false], ["2026-03-31", 0, 0n, false], ["2026-04-01", 0, 0n, false],
+      ["2026-04-02", 0, 0n, false], ["2026-04-03", 1, 5n, true], ["2026-04-04", 0, 0n, false],
+      ["2026-04-05", 0, 0n, false],
+    ]);
+    assert.deepEqual([result.realizedBefore, result.realizedAfter, result.realizedPnl], [0n, 0n, 40n]);
+    assert.deepEqual(result, replayed(fills, options));
+    // The range edges follow the same rule: s4 is the first fill inside a range that starts on it.
+    const later = realizedPnlByPeriod(fills, WALLET, MINT, { ...options, from: at("2026-03-29T22:00:00Z"),
+      to: at("2026-04-02T22:00:00Z") });
+    assert.deepEqual([later.realizedBefore, later.realizedAfter], [30n, 5n]);
+    assert.deepEqual(later.periods.map((period) => period.fills), [1, 0, 0, 0]);
+  });
+
+  test("random histories match computePosition replayed at every boundary", () => {
+    const next = generator(20261228);
+    const pick = <T>(values: T[]): T => values[next(values.length)]!;
+    const from = at("2026-03-10T12:00:00Z");
+    const to = at("2026-04-20T12:00:00Z");
+    const seen = { empty: 0, onEdge: 0, oversold: 0, conflict: 0, slotOrderOnly: 0, slotlessLater: 0, known: 0 };
+    for (let round = 0; round < 200; round += 1) {
+      const unit = pick<PnlPeriodOptions["unit"]>(["day", "day", "week", "month"]);
+      const options: PnlPeriodOptions = { timeZone: pick(["Europe/Stockholm", "UTC", "America/St_Johns"]), unit, from, to };
+      const layout = realizedPnlByPeriod([], WALLET, MINT, options).periods;
+      const edges = [...layout.map((period) => period.start), layout[layout.length - 1]!.end];
+      const instants = Array.from({ length: next(60) }, () => next(2) === 0
+        ? pick(edges) + pick([-1, -0.5, 0, 0, 0, 1])
+        : from - 5 * DAY + next(to - from + 10 * DAY)).sort((a, b) => a - b);
+      // Kind 0 gives every fill a slot, 1 gives none, 2 gives some; 3 and 4 also move timestamps.
+      const kind = round % 5;
+      const exactOrder = next(2) === 0;
+      let slot = 100;
+      let fills = instants.map((instant, index): Fill => {
+        if (exactOrder || index === 0 || instants[index - 1] !== instant || next(2) === 0) slot += 1 + next(3);
+        const entry: Fill = { id: "f" + index, wallet: WALLET, mint: MINT, side: pick(["buy", "sell"]),
+          baseSize: 1n + BigInt(next(12)), quoteSize: BigInt(next(200)), at: instant };
+        // Amounts far beyond 2^53 share the history with single units.
+        if (next(8) === 0) entry.baseSize *= 10n ** 24n;
+        if (next(8) === 0) entry.quoteSize = entry.quoteSize * 10n ** 24n + 1n;
+        if (kind === 1 || (kind === 2 && next(instants.length) < 2)) return entry;
+        entry.slot = slot;
+        if (exactOrder || next(3) > 0) entry.transactionIndex = next(3);
+        if (!exactOrder && next(2) === 0) entry.index = next(3);
+        if (!exactOrder && next(2) === 0) entry.source = pick(["a", "b"]);
+        if (next(3) === 0) entry.signature = "sig-" + (exactOrder ? next(200) : next(4));
+        if (next(6) === 0) entry.reportSequence = next(4);
+        return entry;
+      });
+      if (kind >= 3) fills = fills.map((entry) => (next(8) === 0 ? { ...entry, at: pick(instants) } : entry));
+      // The input order must not matter, apart from full ties, which it breaks in both computations.
+      for (let index = fills.length - 1; index > 0; index -= 1) {
+        const other = next(index + 1);
+        [fills[index], fills[other]] = [fills[other]!, fills[index]!];
+      }
+      const others = fills.slice(0, 3)
+        .map((entry, index) => ({ ...entry, ...(index === 0 ? { mint: "mint-2" } : { wallet: "wallet-2" }) }));
+      const input = Object.freeze([...others, ...fills].map((entry) => Object.freeze(entry))) as Fill[];
+
+      const result = realizedPnlByPeriod(input, WALLET, MINT, options);
+      assert.deepEqual(result, replayed(input, options), "round " + round);
+      const inside = result.periods.reduce((sum, period) => sum + period.realizedPnl, 0n);
+      assert.equal(result.realizedBefore + inside + result.realizedAfter, computePosition(input, WALLET, MINT).realizedPnl);
+
+      seen.empty += result.periods.filter((period) => period.fills === 0).length;
+      seen.onEdge += fills.filter((entry) => edges.includes(entry.at)).length;
+      seen.oversold += result.periods.filter((period) => period.oversold).length;
+      if (result.timestampConflict) seen.conflict += 1;
+      const firstSlotless = Math.min(...fills.filter((entry) => entry.slot === undefined).map((entry) => entry.at));
+      if (firstSlotless === Infinity && fills.length > 0) seen.slotOrderOnly += 1;
+      if (edges.some((edge) => edge <= firstSlotless && fills.some((entry) => entry.at < edge))
+        && edges.some((edge) => edge > firstSlotless)) seen.slotlessLater += 1;
+      if (fills.length > 1 && !result.orderUnknown) seen.known += 1;
+    }
+    // Every case the sweep treats differently was really generated.
+    for (const [name, times] of Object.entries(seen)) assert.ok(times >= 20, name + " occurred " + times + " times");
+  });
+
+  test("short histories with contradictory chain evidence match the replay as well", () => {
+    const next = generator(5551212);
+    const pick = <T>(values: T[]): T => values[next(values.length)]!;
+    const from = at("2026-07-01T00:00:00Z");
+    const options: PnlPeriodOptions = { timeZone: "UTC", unit: "day", from, to: from + 4 * DAY };
+    const layout = realizedPnlByPeriod([], WALLET, MINT, options);
+    let known = 0;
+    let onlyBetween = 0;
+    let conflicts = 0;
+    for (let round = 0; round < 1800; round += 1) {
+      // Few distinct values, so that slots, transactions, signatures and amounts often collide or disagree.
+      const evidence = (["complete", "partial", "slotless"] as const)[round % 3]!;
+      const fills = Array.from({ length: 2 + next(4) }, (_, index): Fill => {
+        const entry: Fill = { id: "f" + index, wallet: WALLET, mint: MINT, side: pick(["buy", "buy", "sell"]),
+          baseSize: BigInt(1 + next(3)), quoteSize: BigInt(next(20)), at: from - DAY + next(24) * 6 * HOUR };
+        if (evidence === "complete") {
+          // Only a signature can contradict these positions.
+          Object.assign(entry, { slot: next(8), transactionIndex: next(2), index, source: "a" });
+        } else {
+          // A slot that is no ordinal counts as absent, and so do the positions within it.
+          if (evidence === "partial") entry.slot = next(6) === 0 ? pick([-1, 1.5, Number.NaN]) : next(4);
+          else entry.at = from + next(2) * DAY;
+          if (next(4) > 0) entry.transactionIndex = next(2);
+          if (next(4) > 0) entry.index = next(3);
+          if (next(4) > 0) entry.source = pick(["a", "a", "b", ""]);
+        }
+        if (next(2) === 0) entry.signature = pick(["x", "y", ""]);
+        if (next(4) === 0) entry.reportSequence = next(3);
+        return entry;
+      });
+      const result = realizedPnlByPeriod(fills, WALLET, MINT, options);
+      assert.deepEqual(result, replayed(fills, options, layout), "round " + round);
+      if (!result.orderUnknown) known += 1;
+      else if (!computePosition(fills, WALLET, MINT).orderUnknown) onlyBetween += 1;
+      if (result.timestampConflict) conflicts += 1;
+    }
+    for (const times of [known, onlyBetween, conflicts]) assert.ok(times >= 10, [known, onlyBetween, conflicts].join());
+  });
+
+  test("a slotless fill switches the earlier fills from slot order to time order", () => {
+    const fills = [
+      // On 1 July the slots say buy then sell, and the timestamps say the reverse.
+      fill("s1", "sell", 1n, 6n, "2026-07-01T10:00:00Z", { slot: 11, transactionIndex: 0 }),
+      fill("b1", "buy", 1n, 4n, "2026-07-01T12:00:00Z", { slot: 10, transactionIndex: 0 }),
+      fill("b2", "buy", 1n, 9n, "2026-07-02T12:00:00Z"),
+      fill("s2", "sell", 1n, 7n, "2026-07-03T12:00:00Z", { slot: 12, transactionIndex: 0 }),
+    ];
+    const options: PnlPeriodOptions = { timeZone: "UTC", unit: "day", from: at("2026-07-01T00:00:00Z"),
+      to: at("2026-07-04T00:00:00Z") };
+    const result = realizedPnlByPeriod(fills, WALLET, MINT, options);
+    // Before b2 the sell is covered: 6 - 4 = 2. With b2 in the history time decides, the sell of 1 July is
+    // unmatched and its 2 is taken back. On 3 July the oldest lot is b1 again: 7 - 4 = 3.
+    assert.deepEqual(result.periods.map((period) => [period.label, period.fills, period.realizedPnl, period.oversold]),
+      [["2026-07-01", 2, 2n, false], ["2026-07-02", 1, -2n, true], ["2026-07-03", 1, 3n, false]]);
+    assert.deepEqual([result.realizedPnl, result.oversold, result.orderUnknown, result.timestampConflict],
+      [3n, true, true, false]);
+    assert.deepEqual(result, replayed(fills, options));
+  });
+
+  test("an order that is unknown only at one boundary still marks the report", () => {
+    // One signature in two slots contradicts itself. The fill of slot 2 separates them once it arrives.
+    const fills = [
+      fill("b1", "buy", 4n, 40n, "2026-07-01T10:00:00Z", { slot: 1, transactionIndex: 0, signature: "sig-1" }),
+      fill("s1", "sell", 2n, 30n, "2026-07-01T11:00:00Z", { slot: 3, transactionIndex: 0, signature: "sig-1" }),
+      fill("s2", "sell", 1n, 13n, "2026-07-02T10:00:00Z", { slot: 2, transactionIndex: 0, signature: "sig-2" }),
+    ];
+    const options: PnlPeriodOptions = { timeZone: "UTC", unit: "day", from: at("2026-07-02T00:00:00Z"),
+      to: at("2026-07-04T00:00:00Z") };
+    const result = realizedPnlByPeriod(fills, WALLET, MINT, options);
+    assert.equal(computePosition(fills, WALLET, MINT).orderUnknown, false);
+    assert.deepEqual([result.orderUnknown, result.timestampConflict, result.realizedBefore], [true, true, 10n]);
+    assert.deepEqual(result, replayed(fills, options));
+    // A range from 3 July on never looks between the two days, so its order is known.
+    const after = realizedPnlByPeriod(fills, WALLET, MINT, { ...options, from: at("2026-07-03T00:00:00Z") });
+    assert.deepEqual([after.orderUnknown, after.timestampConflict, after.realizedBefore], [false, false, 13n]);
+  });
+
+  test("more periods never read the fills again", () => {
+    const start = at("2025-01-01T00:00:00Z");
+    const history = Array.from({ length: 360 }, (_, index): Fill => ({ id: "f" + index, wallet: WALLET, mint: MINT,
+      side: index % 3 === 2 ? "sell" : "buy", baseSize: 5n, quoteSize: BigInt(index), at: start + index * DAY, slot: index,
+      transactionIndex: 0 }));
+    const reads = (fills: Fill[], unit: PnlPeriodOptions["unit"]) => {
+      const input = counted(fills);
+      const result = realizedPnlByPeriod(input.fills, WALLET, MINT,
+        { timeZone: "UTC", unit, from: start, to: start + 360 * DAY });
+      assert.equal(result.periods.reduce((sum, period) => sum + period.fills, 0), 360);
+      assert.equal(result.periods.length, unit === "day" ? 360 : 12);
+      return input.reads();
+    };
+    const once = reads(history, "month");
+    assert.ok(once >= 360 && once <= 360 * 20, "monthly reads: " + once);
+    assert.equal(reads(history, "day"), once);
+    const legacy = history.map(({ slot: _slot, transactionIndex: _index, ...entry }) => entry);
+    assert.equal(reads(legacy, "day"), reads(legacy, "month"));
+    // One slotless fill or one late timestamp starts the sweep over once, not on every later day.
+    const mixed = history.map((entry, index) => (index === 180 ? legacy[180]! : entry));
+    const late = history.map((entry, index) => (index === 90 ? { ...entry, at: start + 200 * DAY } : entry));
+    for (const fills of [mixed, late]) {
+      const daily = reads(fills, "day");
+      assert.ok(daily < 2 * once, "daily reads: " + daily + ", one sweep: " + once);
+    }
+  });
+
+  test("a fill computePosition refuses is refused for every range", () => {
+    const good = fill("b1", "buy", 5n, 10n, "2026-07-01T10:00:00Z");
+    const bad: [Partial<Record<keyof Fill, unknown>>, RegExp][] = [
+      [{ at: Number.NaN }, /timestamp/], [{ at: -1 }, /timestamp/], [{ side: "swap" }, /side must be/],
+      [{ baseSize: 5 }, /unknown base amount/], [{ quoteSize: undefined }, /unknown quote amount/],
+      [{ baseSize: 0n }, /non-positive size/], [{ quoteSize: -1n }, /negative quote amount/],
+      [{ quoteMint: "unknown" }, /unknown quote denomination/], [{ quoteMint: "quote-2" }, /mixed quote denominations/],
+    ];
+    for (const [change, message] of bad) {
+      const fills = [good, { ...good, id: "x1", at: at("2026-07-05T10:00:00Z"), ...change } as Fill];
+      const refused = (run: () => unknown) => {
+        try {
+          run();
+        } catch (error) {
+          assert.ok(error instanceof PnlError);
+          assert.match(error.message, message);
+          return error.message;
+        }
+        return assert.fail("accepted " + message);
+      };
+      const expected = refused(() => computePosition(fills, WALLET, MINT));
+      // The bad fill lies after the first of these days, on the second and before the third.
+      for (const day of ["2026-07-02", "2026-07-05", "2026-07-08"]) {
+        assert.equal(refused(() => report(fills, "UTC", "day", "2026-07-01T00:00:00Z", day + "T12:00:00Z")), expected);
+        assert.equal(refused(() => report(fills, "UTC", "day", day + "T00:00:00Z", day + "T12:00:00Z")), expected);
+      }
+      // Another wallet's fills are never validated here.
+      assert.equal(report([good, { ...fills[1]!, wallet: "wallet-2" }], "UTC", "day", "2026-07-01T00:00:00Z",
+        "2026-07-02T00:00:00Z").periods[0]!.fills, 1);
+    }
   });
 });

@@ -278,7 +278,7 @@ export class PaperRecords {
       // TODO(frontier: F15) Limit intent is only a record. No trigger, expiry or fill model.
       this.#fail("limit-unavailable", "Limit orders are records only");
     }
-    const result = this.#simulator.simulate(row, quote);
+    const result = this.#simulator.simulate(row, quote, atMs);
     if (result.status === "rejected") {
       return this.#finish(row, "rejected", atMs ?? this.#latestAt(accountId), result.reason);
     }

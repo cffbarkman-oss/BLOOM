@@ -54,7 +54,8 @@ export type PresetMatrixFindingKind =
   | "record-rejected"
   | "record-misdecoded"
   | "truncation-accepted"
-  | "malformed-accepted";
+  | "malformed-accepted"
+  | "malformed-unchecked";
 
 export interface PresetMatrixFinding {
   readonly kind: PresetMatrixFindingKind;
@@ -76,6 +77,7 @@ export interface PresetMatrixCounts {
   readonly truncations: number;
   readonly rejectedTruncations: number;
   readonly malformedLines: number;
+  /** Malformed lines the codec was given and refused. A case without a string line is not one. */
   readonly rejectedMalformed: number;
 }
 
@@ -241,7 +243,11 @@ export function auditProjectPresetMatrix(
 
   let rejectedMalformed = 0;
   for (const item of input.malformedLines) {
-    if (rejects(subjects, item.line)) rejectedMalformed++;
+    // The codec throws on a value that is not text, which would pass for a real refusal.
+    const line: unknown = item.line;
+    if (typeof line !== "string") {
+      findings.push({ kind: "malformed-unchecked", label: item.label, detail: "line is not a string (" + typeof line + ")" });
+    } else if (rejects(subjects, line)) rejectedMalformed++;
     else findings.push({ kind: "malformed-accepted", label: item.label, detail: "malformed line decoded" });
   }
 

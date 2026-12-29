@@ -7,7 +7,7 @@ import test from "node:test";
 import {
   DEFAULT_FUZZY_LIMIT, MAX_FUZZY_DISTANCE, MAX_FUZZY_KEY_LENGTH, MAX_FUZZY_LIMIT, MAX_FUZZY_TOKENS, MAX_QUERY_LENGTH,
   MAX_REFERENCE_SYMBOLS, MAX_TITLE_LENGTH,
-  boundedEditDistance, fuzzyBound, fuzzyKey, fuzzyTokenSearch, prepareFuzzyTokens, tokenize, wellFormed,
+  boundedEditDistance, confusableSkeleton, fuzzyBound, fuzzyKey, fuzzyTokenSearch, prepareFuzzyTokens, tokenize, wellFormed,
   type FuzzyField, type FuzzyHit, type FuzzyMatch, type FuzzyResponse, type FuzzyToken, type ReferenceCheck,
   type ReferenceSymbol,
 } from "../src/index.js";
@@ -53,24 +53,58 @@ const RANK: Record<FuzzyMatch, number> = { "exact-mint": 4, exact: 3, skeleton: 
 const byText = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 const lookalike = (key: string) => key.replaceAll("rn", "m").replaceAll("0", "o").replaceAll("1", "l").replaceAll("i", "l");
 
+/** Words cut again around each Han character, so a brand is a run of parts. */
+const partsOf = (words: string): string[] =>
+  words.split(" ").flatMap(word => word.split(/(\p{Script=Han})/u)).filter(part => part !== "");
+
 /** The reference verdict, read off the plain list, without any groups. */
 function oldReference(item: FuzzyToken, references: readonly ReferenceSymbol[]): ReferenceCheck {
   if (references.length === 0) return { state: "unchecked" };
   const key = item.symbol === null ? "" : fuzzyKey(item.symbol);
-  if (key === "") return { state: "unknown" };
   const keyed = references.map(entry => ({ ...entry, key: fuzzyKey(entry.symbol) }));
   const same = keyed.filter(entry => entry.key === key);
-  const listed = same.length > 0 ? same
-    : keyed.filter(entry => lookalike(entry.key) === lookalike(key)).sort((a, b) => byText(a.key, b.key));
-  if (listed.length === 0) return { state: "not-listed" };
+  const matching = (text: string) => {
+    const exact = keyed.filter(entry => entry.key === text);
+    return exact.length > 0 ? exact
+      : keyed.filter(entry => lookalike(entry.key) === lookalike(text)).sort((a, b) => byText(a.key, b.key));
+  };
+  const listed = matching(key);
   // A symbol is shown in the first spelling the list gives for its key.
   const spelling = (chosen: string) => keyed.find(entry => entry.key === chosen)!.symbol;
+  const mintsIn = (entries: typeof keyed) => [...new Set(entries.map(entry => entry.mint))].sort(byText);
+  if (listed.length === 0) {
+    let skeleton: string;
+    try { skeleton = confusableSkeleton(item.name); } catch { return { state: "unknown" }; }
+    // Try every run of parts, the longest first, and go on after a match.
+    const parts = partsOf(skeleton), found: (typeof keyed)[] = [];
+    for (let from = 0; from < parts.length; from++) {
+      for (let to = parts.length; to > from; to--) {
+        const entries = matching(parts.slice(from, to).join(""));
+        if (entries.length === 0) continue;
+        found.push(entries);
+        from = to - 1;
+        break;
+      }
+    }
+    const spelt = partsOf(tokenize(item.name).join(" "));
+    const mentions = found.map(entries => ({
+      symbol: spelling(entries[0]!.key), referenceMints: mintsIn(entries),
+      via: entries.every(entry => entry.key === entries[0]!.key) && entries.some(entry => {
+        const own = partsOf(tokenize(entry.symbol).join(" "));
+        return spelt.some((_, at) => own.every((part, i) => spelt[at + i] === part));
+      }) ? "exact" as const : "skeleton" as const,
+    }));
+    const once = mentions.filter((entry, at) =>
+      mentions.findIndex(other => JSON.stringify(other) === JSON.stringify(entry)) === at);
+    return once.length > 0 ? { state: "name-mentions-reference", mentions: once }
+      : { state: key === "" ? "unknown" : "not-listed" };
+  }
   const own = listed.find(entry => entry.mint === item.mint);
   if (own !== undefined) return { state: "reference", symbol: spelling(own.key) };
   const words = tokenize(item.symbol!).join(" ");
   return {
     state: "impersonation", symbol: spelling(listed[0]!.key),
-    referenceMints: [...new Set(listed.map(entry => entry.mint))].sort(byText),
+    referenceMints: mintsIn(listed),
     via: same.some(entry => tokenize(entry.symbol).join(" ") === words) ? "exact" : "skeleton",
   };
 }

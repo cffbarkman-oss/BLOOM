@@ -23,7 +23,7 @@ export interface AppealRecord {
   readonly reasonRef: string;
   readonly disposition: "pending" | "upheld" | "overturned";
 }
-export const controls = ["scheduled-opening", "native-fee-decay", "restricted-admission", "exclusive-relay"] as const;
+export const controls = Object.freeze(["scheduled-opening", "native-fee-decay", "restricted-admission", "exclusive-relay"] as const);
 export type Control = typeof controls[number];
 export type PlannerOptions = Readonly<Partial<Record<Control, boolean>>>;
 

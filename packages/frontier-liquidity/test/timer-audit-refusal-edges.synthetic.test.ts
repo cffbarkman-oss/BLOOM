@@ -133,6 +133,7 @@ function evidence(secondsFromMigration: readonly bigint[]): LiquidityTimerBucket
   data.writeBigUInt64LE(cliff, 264);
   data.writeBigInt64LE(1n, 272);
   const mint = Buffer.alloc(82);
+  mint.writeBigUInt64LE(sealedBasis, 36);
   mint[45] = 1;
   function balance(asset: string, owner: string, units: bigint) {
     const bytes = Buffer.alloc(165);
