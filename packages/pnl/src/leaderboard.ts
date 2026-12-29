@@ -7,15 +7,7 @@
  * refused with PnlError before any ranking. The caller's array and fills are never modified.
  */
 
-import { computePosition, PnlError, type Fill, type Position } from "./pnl.js";
-
-const NATIVE_SOL_MINT = "So11111111111111111111111111111111111111112";
-
-/** The quote identity (quoteMint, quoteDecimals) of a fill, by the same rule computePosition applies. */
-function quoteIdentity(fill: Fill): string {
-  const decimals = fill.quoteDecimals ?? (fill.quoteMint === NATIVE_SOL_MINT ? 9 : null);
-  return (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|" + (decimals ?? "unobserved");
-}
+import { copyFill, hasOtherQuote, IncrementalFifo, MixedQuoteError, PnlError, type Fill, type Position } from "./pnl.js";
 
 export interface WalletRank {
   wallet: string;
@@ -70,7 +62,7 @@ function checkedFill(fills: readonly Fill[], i: number): Fill {
   const { wallet, mint } = fill as Partial<Fill>;
   if (typeof wallet !== "string") throw new PnlError("fill at index " + i + " has no string wallet");
   if (typeof mint !== "string") throw new PnlError("fill at index " + i + " has no string mint");
-  return fill as Fill;
+  return copyFill(fill as Fill, wallet, mint);
 }
 
 /**
@@ -99,27 +91,23 @@ export function walletLeaderboard(fills: readonly Fill[], options: LeaderboardOp
     let realizedPnl = 0n;
     let volume = 0n;
     let incomplete = false;
-    let countedQuote: string | undefined;
+    let countedQuote: Fill | undefined;
     for (const mint of mints) {
       const mintFills = byMint[mint]!;
-      const quote = quoteIdentity(mintFills[0]!);
+      const quote = mintFills[0]!;
       let position: Position;
       try {
-        position = computePosition(mintFills, wallet, mint);
+        position = new IncrementalFifo(wallet, mint, mintFills).snapshot();
       } catch (error) {
-        // Only the mixed-denomination refusal is absorbed. Any other invalid fill fails as before.
-        if (mintFills.every((fill) => quoteIdentity(fill) === quote)) throw error;
-        // computePosition checks each fill before it compares denominations, so on a mixed mint the error caught
-        // here can still be a bad fill. One fill has one denomination, so checking each alone refuses a bad one
-        // (a negative or non-bigint quote would otherwise reach the volume sum below).
-        for (const fill of mintFills) computePosition([fill], wallet, mint);
+        // The engine validates all amounts before it diagnoses mixed denominations.
+        if (!(error instanceof MixedQuoteError)) throw error;
         incomplete = true;
         continue;
       }
       realizedPnl += position.realizedPnl;
       if (position.oversold || position.orderUnknown) incomplete = true;
       // A counted mint has one quote identity. A sum over two of them is not in one unit.
-      if (countedQuote !== undefined && countedQuote !== quote) incomplete = true;
+      if (countedQuote !== undefined && hasOtherQuote(countedQuote, quote)) incomplete = true;
       countedQuote = quote;
     }
     for (const fill of walletFills) volume += fill.quoteSize;
