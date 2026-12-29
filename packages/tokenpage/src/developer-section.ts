@@ -31,6 +31,8 @@
  * 8.3. The attribution methodology itself stays an open question (spec section 4.6, open Decision 1).
  */
 
+import { isPlainLine, readsAs } from "./risk-slots.js";
+
 /** Activity kinds a read can report or cover (spec section 4.6). */
 export const DEVELOPER_ACTIVITY_KINDS = ["trade", "liquidity-withdrawal", "authority-change"] as const;
 export type DeveloperActivityKind = (typeof DEVELOPER_ACTIVITY_KINDS)[number];
@@ -244,7 +246,6 @@ const DAY_SECONDS = 86_400;
  * back on the page. Identifiers (mints, addresses) are not wording and are not screened.
  */
 const RETIRED_STATUS_LABEL = /abandon|inactiv|\bactive\b/i;
-const CONTROL = /[\u0000-\u001f\u007f]/;
 
 const KIND_TEXT: Record<DeveloperActivityKind, { one: string; many: string }> = {
   "trade": { one: "trade", many: "trades" },
@@ -266,7 +267,7 @@ function record(value: unknown, field: string): Record<string, unknown> {
 }
 
 function identifier(value: unknown, field: string): string {
-  if (typeof value !== "string" || value.trim().length === 0 || CONTROL.test(value)) {
+  if (typeof value !== "string" || !isPlainLine(value)) {
     fail(field, "must be a non-empty string without control characters");
   }
   return value;
@@ -274,7 +275,7 @@ function identifier(value: unknown, field: string): string {
 
 function wording(value: unknown, field: string): string {
   const text = identifier(value, field);
-  if (RETIRED_STATUS_LABEL.test(text.normalize("NFKC"))) fail(field, "uses a retired status label");
+  if (readsAs(RETIRED_STATUS_LABEL, text)) fail(field, "uses a retired status label");
   return text;
 }
 

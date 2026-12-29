@@ -26,9 +26,16 @@ export function marketCopy<T>(value: T): T {
   return structuredClone(value);
 }
 
-function plain(item: object): boolean {
+export function plain(item: object): boolean {
   const prototype: unknown = Object.getPrototypeOf(item);
   return Array.isArray(item) ? prototype === Array.prototype : prototype === Object.prototype || prototype === null;
+}
+
+/** True when no part of the value can ever change. An accessor can answer
+ * differently on every read, even on a frozen object, so it never qualifies. */
+export function immutable(value: unknown): boolean {
+  return typeof value !== "object" || value === null || Object.isFrozen(value) &&
+    Object.values(Object.getOwnPropertyDescriptors(value)).every(property => "value" in property && immutable(property.value));
 }
 
 /** Evidence arrives already constructed by @bark/evidence; validate its state

@@ -27,8 +27,21 @@
  *
  * Fail closed. Every input is checked before anything is judged. These all throw: a reading whose
  * counts and rates disagree, a negative or non-finite sample, a budget key such as p95Ms that
- * percentiles.ts never computes, and a malformed limit. A forged or corrupt input cannot read as
- * healthy.
+ * percentiles.ts never computes, and a malformed limit. A budget must be a plain object. A limit in
+ * a Map, under a symbol or on a prototype would never be applied, so it is refused, not dropped.
+ * A forged or corrupt input cannot read as healthy.
+ *
+ * Collected readings. `judgeCollectedSloHealth` turns what a process collected into one status for
+ * an operator view. It takes the rate reading and one latency reading for each event the counter
+ * counted, stamped with the same time. A reading from before the window proves nothing about it and is
+ * left out. Each of these keeps the status from being "healthy":
+ *
+ *   invalid-latency      a reading in the window has no usable latency, or no usable time to place it by
+ *   unmatched-latency    the window holds more or fewer latency readings than counted events
+ *   later-latency        a reading is newer than the window, so the rate reading is out of date
+ *
+ * It needs both objectives, since one status speaks for both. It never throws. Input it cannot judge
+ * gives "unknown" and the reason.
  *
  * Pure. Nothing here reads a clock, a file, the network, or the process environment. Equal
  * inputs always give equal snapshots, and the inputs themselves are never changed.
@@ -75,7 +88,7 @@ export interface SloHealthInput {
   readonly rateReading: SlidingRateReading;
   /** Latencies of the window in milliseconds, each finite and nonnegative. May be empty. */
   readonly latencySamplesMs: readonly number[];
-  /** Upper bounds for p50, p90 and p99 in milliseconds. Any other key is refused. */
+  /** Upper bounds for p50, p90 and p99 in milliseconds, in a plain object. Any other key is refused. */
   readonly latencyBudget: Budget;
   /** Largest allowed error ratio, a fraction from 0 to 1 in steps of 0.0001 (one basis point). */
   readonly maxErrorRatio?: number;
@@ -97,8 +110,62 @@ export interface SloHealthSnapshot {
   readonly maxErrorRatioBps: number | null;
 }
 
+/** One counted event's latency, as collected. */
+export interface CollectedLatencyReading {
+  /** The time given to the rate counter for the same event, in whole milliseconds. */
+  readonly atMs: number;
+  /** Milliseconds, or null when no duration could be established. Null is never read as 0. */
+  readonly latencyMs: number | null;
+}
+
+export interface CollectedSloInput {
+  /** The counter's reading of the window to judge. */
+  readonly rateReading: SlidingRateReading;
+  /** One reading for each event the counter counted, in any order. Older ones may still be listed. */
+  readonly latencyReadings: readonly CollectedLatencyReading[];
+  /** As in SloHealthInput, and it must bound at least one percentile. */
+  readonly latencyBudget: Budget;
+  /** As in SloHealthInput, but required. A limit of 1 tolerates every error, and says so. */
+  readonly maxErrorRatio: number;
+}
+
+/** Why collected readings cannot show a healthy window; the file header explains each. */
+export type SloCollectionGap = "invalid-latency" | "unmatched-latency" | "later-latency";
+
+/** Where each collected latency reading went. The four counts add up to the readings given. */
+export interface CollectedLatencyCounts {
+  /** In the window with a usable latency. These are the samples behind the percentiles. */
+  readonly measured: number;
+  /** In the window without a usable latency, or with no usable time to place it by. */
+  readonly invalid: number;
+  /** Older than the window, and left out. */
+  readonly earlier: number;
+  /** Newer than the window. */
+  readonly later: number;
+}
+
+/** Collected readings that could be judged. */
+export interface CollectedSloJudgement extends Omit<SloHealthSnapshot, "evidenceGaps"> {
+  /** The snapshot's gaps, then the collection gaps in the order SloCollectionGap lists them. */
+  readonly evidenceGaps: readonly (SloEvidenceGap | SloCollectionGap)[];
+  readonly latencyReadings: CollectedLatencyCounts;
+}
+
+/** Collected readings that could not be judged. It holds no figure, since none can be trusted. */
+export interface CollectedSloRefusal {
+  readonly status: "unknown";
+  /** Which check failed, for the operator. */
+  readonly refusal: string;
+}
+
+export type CollectedSloHealth = CollectedSloJudgement | CollectedSloRefusal;
+
 function isWholeMs(value: unknown): value is number {
   return Number.isSafeInteger(value) && (value as number) >= 0;
+}
+
+function isLatencyMs(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
 /** Checks that the reading is one a SlidingRateCounter could report, and returns a copy of it. */
@@ -145,7 +212,7 @@ function checkLatencySamples(list: readonly number[]): number[] {
   // An index loop, not every(): a hole in a sparse array reads as undefined and is refused.
   for (let at = 0; at < list.length; at += 1) {
     const value: unknown = list[at];
-    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    if (!isLatencyMs(value)) {
       throw new RangeError(`latencySamplesMs[${at}] must be a finite, nonnegative number of milliseconds`);
     }
     copy.push(value === 0 ? 0 : value);
@@ -153,21 +220,31 @@ function checkLatencySamples(list: readonly number[]): number[] {
   return copy;
 }
 
-/** Checks the budget even when there are no samples, so a broken budget never waits for traffic. */
+/**
+ * Checks the budget even when there are no samples, so a broken budget never waits for traffic.
+ * Refuses any budget holding a limit that would not be applied, since `breaches` sees only the copy
+ * made here.
+ */
 function checkLatencyBudget(budget: Budget): Budget {
   if (typeof budget !== "object" || budget === null || Array.isArray(budget)) {
     throw new TypeError("latencyBudget must be an object");
   }
-  for (const key of Object.keys(budget)) {
-    if (!(BUDGET_KEYS as readonly string[]).includes(key)) {
-      throw new RangeError(`latencyBudget.${key} is never checked here: a budget bounds only p50Ms, p90Ms and p99Ms`);
+  // Neither a Map entry nor an inherited limit shows up among the own keys checked below.
+  const prototype: unknown = Object.getPrototypeOf(budget);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("latencyBudget must be a plain object, not a Map, a class instance or an object inheriting limits");
+  }
+  // Reflect.ownKeys, not Object.keys, because a symbol or non-enumerable key would be dropped unseen.
+  for (const key of Reflect.ownKeys(budget)) {
+    if (!BUDGET_KEYS.some((known) => key === known)) {
+      throw new RangeError(`latencyBudget.${String(key)} is never checked here: a budget bounds only p50Ms, p90Ms and p99Ms`);
     }
   }
   const checked: Budget = {};
   for (const key of BUDGET_KEYS) {
     const value: unknown = budget[key];
     if (value === undefined) continue;
-    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    if (!isLatencyMs(value)) {
       throw new RangeError(`latencyBudget.${key} must be a finite, nonnegative number of milliseconds`);
     }
     checked[key] = value;
@@ -228,4 +305,65 @@ export function computeSloHealthSnapshot(input: SloHealthInput): SloHealthSnapsh
   const status: SloHealthStatus =
     found.length > 0 ? "degraded" : evidenceGaps.length > 0 ? "insufficient-window" : "healthy";
   return { status, breaches: found, evidenceGaps, rate, latency, latencyBudget, maxErrorRatioBps };
+}
+
+/** Splits collected latency readings by the window the rate reading covers. */
+function placeLatencyReadings(
+  list: readonly CollectedLatencyReading[],
+  { fromMs, toMs }: SlidingRateReading,
+): { latencySamplesMs: number[]; counts: CollectedLatencyCounts } {
+  if (!Array.isArray(list)) {
+    throw new TypeError("latencyReadings must be an array of collected latency readings");
+  }
+  const latencySamplesMs: number[] = [];
+  let invalid = 0;
+  let earlier = 0;
+  let later = 0;
+  // An index loop, not for-each: a hole in a sparse array is a lost measurement and counts as one.
+  for (let at = 0; at < list.length; at += 1) {
+    const reading: unknown = list[at];
+    const { atMs, latencyMs }: { atMs?: unknown; latencyMs?: unknown } =
+      typeof reading === "object" && reading !== null ? reading : {};
+    // Without a usable time it may belong to this window, so it counts against this window.
+    if (!isWholeMs(atMs)) invalid += 1;
+    else if (atMs < fromMs) earlier += 1;
+    else if (atMs > toMs) later += 1;
+    else if (!isLatencyMs(latencyMs)) invalid += 1;
+    else latencySamplesMs.push(latencyMs);
+  }
+  return { latencySamplesMs, counts: { measured: latencySamplesMs.length, invalid, earlier, later } };
+}
+
+/**
+ * One health status for an operator view, from a rate reading and the latencies collected beside it.
+ * "healthy" needs a healthy snapshot and a usable latency for every counted event. A breach among
+ * the usable readings is always "degraded", whatever else is missing. Input that cannot be judged is
+ * "unknown", with the reason. Never throws, and leaves its input unchanged.
+ */
+export function judgeCollectedSloHealth(input: CollectedSloInput): CollectedSloHealth {
+  try {
+    if (typeof input !== "object" || input === null) {
+      throw new TypeError("input must be an object");
+    }
+    // The same copy of the reading places the latencies and is then judged.
+    const rateReading = checkRateReading(input.rateReading);
+    const { latencySamplesMs, counts } = placeLatencyReadings(input.latencyReadings, rateReading);
+    const { latencyBudget, maxErrorRatio } = input;
+    const snapshot = computeSloHealthSnapshot({ rateReading, latencySamplesMs, latencyBudget, maxErrorRatio });
+    if (snapshot.maxErrorRatioBps === null || Object.keys(snapshot.latencyBudget).length === 0) {
+      throw new RangeError("collected readings need both objectives: a latency budget percentile and maxErrorRatio");
+    }
+    const gaps: SloCollectionGap[] = [];
+    if (counts.invalid > 0) gaps.push("invalid-latency");
+    if (counts.measured + counts.invalid !== rateReading.events) gaps.push("unmatched-latency");
+    if (counts.later > 0) gaps.push("later-latency");
+    return {
+      ...snapshot,
+      status: snapshot.status === "healthy" && gaps.length > 0 ? "insufficient-window" : snapshot.status,
+      evidenceGaps: [...snapshot.evidenceGaps, ...gaps],
+      latencyReadings: counts,
+    };
+  } catch (error) {
+    return { status: "unknown", refusal: error instanceof Error ? error.message : "the input could not be read" };
+  }
 }
