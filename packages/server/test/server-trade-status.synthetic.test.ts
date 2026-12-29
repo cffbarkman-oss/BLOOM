@@ -18,7 +18,6 @@ const NOW = 1_700_000_000;
 const SIGNATURE = "4x".repeat(44);
 const PRIVATE = "https://rpc.synthetic.invalid/?token=synthetic-private";
 const STREAM = "text/event-stream";
-const OPTIONS = { timeout: 60_000 };
 
 const owner = issueKey({ scopes: ["read"], label: "synthetic-owner", now: NOW - 10 });
 const other = issueKey({ scopes: ["read"], label: "synthetic-other", now: NOW - 10 });
@@ -133,7 +132,7 @@ function drive(orders: OrderReconciler, id: string, signature: string,
   }
 }
 
-test("every recorded step of a trade has one status, a reason and an explanation", OPTIONS, async t => {
+test("every recorded step of a trade has one status, a reason and an explanation", { timeout: 60_000 }, async t => {
   const { orders, store, snapshot } = await host(t);
   const reverted = { InstructionError: [0, PRIVATE] };
   const sent = ["hand", "sign", "send"] as const;
@@ -176,7 +175,7 @@ test("every recorded step of a trade has one status, a reason and an explanation
     ["awaiting-review", "confirmed", "expired", "failed", "finalized", "processed", "submitted", "unknown"]);
 });
 
-test("an absence release is not final, and a later chain answer is shown as a contradiction", OPTIONS, async t => {
+test("an absence release is not final, and a later chain answer is shown as a contradiction", { timeout: 60_000 }, async t => {
   const at = NOW * 1000;
   const file = join(folder(t), "orders.json");
   const store = new FileOrderStore(file);
@@ -258,7 +257,7 @@ test("a signature field that is not a transaction id is withheld", () => {
   }
 });
 
-test("only an Accept header that names a progress type changes the order route", OPTIONS, async t => {
+test("only an Accept header that names a progress type changes the order route", { timeout: 60_000 }, async t => {
   for (const [accept, chosen] of [
     [undefined, "order"], ["", "order"], ["*/*", "order"], ["application/json", "order"], ["text/*", "order"],
     [STREAM, "stream"], ["Text/Event-Stream; charset=utf-8", "stream"], [TRADE_STATUS_TYPE, "snapshot"],
@@ -279,7 +278,7 @@ test("only an Accept header that names a progress type changes the order route",
   }
 });
 
-test("a stream follows the trade from review to its final state, then ends", OPTIONS, async t => {
+test("a stream follows the trade from review to its final state, then ends", { timeout: 60_000 }, async t => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { orders, stream, snapshot, reads } = await host(t);
   drive(orders, "trade", SIGNATURE, []);
@@ -319,7 +318,7 @@ test("a stream follows the trade from review to its final state, then ends", OPT
   assert.equal(await again.raw(), null);
 });
 
-test("an old read never moves an open stream backwards", OPTIONS, async t => {
+test("an old read never moves an open stream backwards", { timeout: 60_000 }, async t => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const current: { order: OrderRecord | null } = { order: null };
   const { store, orders, stream } = await host(t, { orders: { get: () => current.order } });
@@ -339,7 +338,7 @@ test("an old read never moves an open stream backwards", OPTIONS, async t => {
   assert.equal(await live.bye(), "final");
 });
 
-test("both forms refuse every caller the order itself refuses, with the same answer", OPTIONS, async t => {
+test("both forms refuse every caller the order itself refuses, with the same answer", { timeout: 60_000 }, async t => {
   const { orders, ask, text, port } = await host(t);
   drive(orders, "trade", SIGNATURE, ["sign", "send"]);
   orders.register({ requestId: "nobody", lastValidBlockHeight: 20n, now: NOW * 1000 });
@@ -369,7 +368,7 @@ test("both forms refuse every caller the order itself refuses, with the same ans
   assert.equal((await bare.ask(STREAM)).statusCode, 501);
 });
 
-test("an open stream stops before it shows anything to a caller who lost access", OPTIONS, async t => {
+test("an open stream stops before it shows anything to a caller who lost access", { timeout: 60_000 }, async t => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   for (const lose of ["key", "binding", "order", "store"] as const) {
     const changed: { get?: (order: OrderRecord) => OrderRecord | null } = {};
@@ -394,7 +393,7 @@ test("an open stream stops before it shows anything to a caller who lost access"
   }
 });
 
-test("a disconnected client leaves no poll and no taken place behind", OPTIONS, async t => {
+test("a disconnected client leaves no poll and no taken place behind", { timeout: 60_000 }, async t => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { server, port, orders, ask, text, stream, reads } = await host(t);
   drive(orders, "trade", SIGNATURE, ["sign", "send"]);
@@ -457,7 +456,7 @@ test("stream places are bounded per key and per server, and are released once", 
   assert.deepEqual([...open], [["key-new", 1]], "a key with no stream is forgotten");
 });
 
-test("a quiet stream ends before its deadline and resumes with a snapshot frame", OPTIONS, async t => {
+test("a quiet stream ends before its deadline and resumes with a snapshot frame", { timeout: 60_000 }, async t => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { orders, stream } = await host(t);
   drive(orders, "trade", SIGNATURE, ["sign", "send"]);
@@ -481,7 +480,7 @@ test("a quiet stream ends before its deadline and resumes with a snapshot frame"
   assert.equal((await resumed.status()).status, "confirmed");
 });
 
-test("tighter host limits shorten the heartbeat and the stream age", OPTIONS, async t => {
+test("tighter host limits shorten the heartbeat and the stream age", { timeout: 60_000 }, async t => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { orders, stream } = await host(t, { httpLimits: { idleTimeoutMs: 3_000, headersTimeoutMs: 6_000, requestTimeoutMs: 6_000 } });
   drive(orders, "trade", SIGNATURE, []);
@@ -525,7 +524,7 @@ test("a slow reader gets no backlog, only the newest status once it reads again"
   assert.deepEqual(written, []);
 });
 
-test("a graceful shutdown ends an open stream without waiting", OPTIONS, async t => {
+test("a graceful shutdown ends an open stream without waiting", { timeout: 60_000 }, async t => {
   const { server, orders, stream } = await host(t);
   drive(orders, "trade", SIGNATURE, ["sign", "send"]);
   const live = await stream();
@@ -536,7 +535,7 @@ test("a graceful shutdown ends an open stream without waiting", OPTIONS, async t
   assert.equal((await closed).drained, true);
 });
 
-test("an open stream does not count as route latency", OPTIONS, async t => {
+test("an open stream does not count as route latency", { timeout: 60_000 }, async t => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   let clock = 0;
   t.mock.method(performance, "now", () => clock);
