@@ -126,7 +126,7 @@ export interface FeedMeasurement {
   /** `summarizeStream` of its arrivals, or null when nothing arrived. */
   benchmark: StreamBenchmark | null;
   /** `GapDetector.counts(source)`, or null when its gaps were not tracked. */
-  gaps: Pick<GapCounts, "observations" | "detected"> | null;
+  gaps: Pick<GapCounts, "observations" | "detected" | "duplicates" | "late"> | null;
 }
 
 /** The compared figures and the evidence behind them. Null means not measured, never zero. Lower is better. */
@@ -135,7 +135,10 @@ export interface FeedFigures {
   samples: number;
   /** 95th percentile lag of the samples that are not skewed, ms. */
   lagP95Ms: number | null;
-  /** Detected gaps per observation that could reveal one: every observation after the first. */
+  /**
+   * Detected gaps per observation that could reveal one: all after the first, without duplicates and late arrivals.
+   * A feed therefore gains nothing by repeating numbered messages. Repeats without a sequence number look new and count.
+   */
   gapRate: number | null;
   /** Share of samples stamped ahead of their receipt, from 0 to 1 inclusive. */
   skewShare: number | null;
@@ -146,7 +149,7 @@ export type FeedRefusal =
   | "lag-unknown"
   /** More than half of the samples are skewed, so the lag of the others proves little. */
   | "mostly-skewed"
-  /** Gaps were not tracked, or fewer than two observations were checked. */
+  /** Gaps were not tracked, or no observation could have revealed one. */
   | "gaps-unknown";
 
 export interface RankedFeed {
@@ -203,10 +206,13 @@ function checkedFeed(feed: unknown, position: number): { source: string; figures
 
   if (gaps !== null) {
     if (typeof gaps !== "object") throw new TypeError(where + "gaps must be gap counts or null");
-    const { observations, detected } = gaps as Record<string, unknown>;
-    if (!isCount(observations) || !isCount(detected)) throw new RangeError(where + "gap counts must be nonnegative safe integers");
-    if (detected > Math.max(0, observations - 1)) throw new RangeError(where + "has more gaps than observations that could reveal one");
-    if (observations > 1) figures.gapRate = detected / (observations - 1);
+    const { observations, detected, duplicates, late } = gaps as Record<string, unknown>;
+    if (!isCount(observations) || !isCount(detected) || !isCount(duplicates) || !isCount(late)) {
+      throw new RangeError(where + "gap counts must be nonnegative safe integers");
+    }
+    const revealing = Math.max(0, observations - 1) - duplicates - late;
+    if (detected > revealing) throw new RangeError(where + "has more gaps than observations that could reveal one");
+    if (revealing > 0) figures.gapRate = detected / revealing;
   }
   if (figures.gapRate === null) refusals.push("gaps-unknown");
   return { source, figures, refusals };

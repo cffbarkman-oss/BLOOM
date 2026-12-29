@@ -36,8 +36,13 @@ function benchmark(count: number, clockSkewCount: number, lagP95Ms: number | nul
   return { count, durationMs: 1_000, eventsPerSecond: count - 1, lagP50Ms: lagP95Ms, lagP95Ms, lagMaxMs: lagP95Ms, clockSkewCount, maxGapMs: 10 };
 }
 
+/** Hand-made gap counts without repeats or late arrivals. */
+function gapCounts(observations: number, detected: number): NonNullable<FeedMeasurement["gaps"]> {
+  return { observations, detected, duplicates: 0, late: 0 };
+}
+
 function feed(source: string, lagP95Ms: number | null, detected: number, clockSkewCount = 0): FeedMeasurement {
-  return { source, benchmark: benchmark(100, clockSkewCount, lagP95Ms), gaps: { observations: 101, detected } };
+  return { source, benchmark: benchmark(100, clockSkewCount, lagP95Ms), gaps: gapCounts(101, detected) };
 }
 
 function order(card: FeedScorecard): string[] {
@@ -70,20 +75,22 @@ test("measured synthetic feeds are ranked on lag, gaps and skew from the summary
 });
 
 test("a feed without evidence is refused with every reason and null for unknown figures", () => {
-  const tracked = { observations: 101, detected: 0 };
+  const tracked = gapCounts(101, 0);
   const allSkewed = summarizeStream([{ eventTimeMs: 1_010, receivedAtMs: 1_000 }]);
   const card = scoreFeeds([
     { source: "silent", benchmark: null, gaps: null },
     { source: "skewed", benchmark: allSkewed, gaps: tracked },
     { source: "overflowed", benchmark: benchmark(10, 0, null), gaps: tracked },
     { source: "untracked", benchmark: benchmark(10, 0, 5), gaps: null },
-    { source: "one-observation", benchmark: benchmark(10, 0, 5), gaps: { observations: 1, detected: 0 } },
-    { source: "no-observation", benchmark: benchmark(10, 0, 5), gaps: { observations: 0, detected: 0 } },
-    { source: "worst-but-measured", benchmark: benchmark(2, 1, 9_000), gaps: { observations: 2, detected: 1 } },
+    { source: "one-observation", benchmark: benchmark(10, 0, 5), gaps: gapCounts(1, 0) },
+    { source: "no-observation", benchmark: benchmark(10, 0, 5), gaps: gapCounts(0, 0) },
+    { source: "only-repeats", benchmark: benchmark(10, 0, 5), gaps: { observations: 5, detected: 0, duplicates: 3, late: 1 } },
+    { source: "worst-but-measured", benchmark: benchmark(2, 1, 9_000), gaps: gapCounts(2, 1) },
   ]);
   assert.deepEqual(card.refused, [
     { source: "no-observation", refusals: ["gaps-unknown"], figures: { samples: 10, lagP95Ms: 5, gapRate: null, skewShare: 0 } },
     { source: "one-observation", refusals: ["gaps-unknown"], figures: { samples: 10, lagP95Ms: 5, gapRate: null, skewShare: 0 } },
+    { source: "only-repeats", refusals: ["gaps-unknown"], figures: { samples: 10, lagP95Ms: 5, gapRate: null, skewShare: 0 } },
     { source: "overflowed", refusals: ["lag-unknown"], figures: { samples: 10, lagP95Ms: null, gapRate: 0, skewShare: 0 } },
     { source: "silent", refusals: ["lag-unknown", "gaps-unknown"], figures: { samples: 0, lagP95Ms: null, gapRate: null, skewShare: null } },
     { source: "skewed", refusals: ["lag-unknown", "mostly-skewed"], figures: { samples: 1, lagP95Ms: null, gapRate: 0, skewShare: 1 } },
@@ -94,6 +101,31 @@ test("a feed without evidence is refused with every reason and null for unknown 
     source: "worst-but-measured", rank: 1, figures: { samples: 2, lagP95Ms: 9_000, gapRate: 1, skewShare: 0.5 }, places: { lag: 1, gaps: 1, skew: 1 },
   }]);
   assert.deepEqual(scoreFeeds([]), { ranked: [], refused: [] });
+});
+
+test("a feed that repeats numbered messages scores the same on gaps as one that does not", () => {
+  const detector = createGapDetector();
+  // Each feed sends 100 numbered messages and loses every tenth. `resent` and `recovered` say how often it resends a
+  // delivered message and how often it sends the lost one afterwards.
+  const measure = (source: EventSource, resent: number, recovered: number): FeedMeasurement => {
+    const deliver = (sequence: number) => detector.observe({ source, slot: 1_000 + sequence, sequence });
+    for (let sequence = 0; sequence < 100; sequence += 1) {
+      if (sequence % 10 === 5) continue;
+      for (let copy = 0; copy <= resent; copy += 1) deliver(sequence);
+      if (sequence % 10 === 6) for (let copy = 0; copy < recovered; copy += 1) deliver(sequence - 1);
+    }
+    return { source, benchmark: benchmark(90, 0, 5), gaps: detector.counts(source) };
+  };
+  const feeds = [measure("bags", 0, 0), measure("meteora", 1, 0), measure("pumpfun", 0, 20), measure("raydium", 3, 2)];
+  assert.deepEqual(feeds.map(({ gaps }) => [gaps?.observations, gaps?.detected, gaps?.duplicates, gaps?.late]), [
+    [90, 10, 0, 0], [180, 10, 90, 0], [290, 10, 0, 200], [380, 10, 270, 20],
+  ]);
+  const card = scoreFeeds(feeds);
+  assert.deepEqual(order(card), ["bags", "meteora", "pumpfun", "raydium"], "tied feeds are listed by name");
+  for (const { source, figures, places } of card.ranked) {
+    assert.equal(figures.gapRate, 10 / 89, source);
+    assert.equal(places.gaps, 1, source);
+  }
 });
 
 test("exactly half skewed is still ranked and one more skewed sample is refused", () => {
@@ -177,8 +209,16 @@ test("a malformed, inconsistent or repeated feed throws instead of being scored"
   for (const clockSkewCount of [-1, 11, 0.5, Number.NaN, undefined]) assert.throws(withBenchmark({ clockSkewCount }), /^RangeError: feed "bad": clockSkewCount/);
   for (const lagP95Ms of [-1, Number.NaN, Number.POSITIVE_INFINITY, "5", undefined]) assert.throws(withBenchmark({ lagP95Ms }), /^RangeError: feed "bad": lagP95Ms/);
   assert.throws(withBenchmark({ clockSkewCount: 10 }), /although every sample is skewed/);
-  for (const gaps of [{ observations: -1, detected: 0 }, { observations: 3, detected: 0.5 }, { observations: 3 }, {}]) assert.throws(bad({ gaps }), /nonnegative safe integers/);
-  for (const gaps of [{ observations: 3, detected: 3 }, { observations: 0, detected: 1 }]) assert.throws(bad({ gaps }), /more gaps than observations/);
+  const withGaps = (change: Record<string, unknown>) => bad({ gaps: { observations: 6, detected: 2, duplicates: 2, late: 1, ...change } });
+  assert.doesNotThrow(withGaps({}), "the largest consistent counts are accepted");
+  for (const key of ["observations", "detected", "duplicates", "late"]) {
+    for (const value of [-1, 0.5, Number.NaN, "1", undefined]) assert.throws(withGaps({ [key]: value }), /nonnegative safe integers/);
+  }
+  for (const change of [{ observations: 5 }, { detected: 3 }, { duplicates: 3 }, { late: 2 }]) assert.throws(withGaps(change), /more gaps than observations/);
+  const noGaps = { detected: 0, duplicates: 0, late: 0 };
+  for (const change of [{ detected: 1 }, { duplicates: 1 }, { late: 1 }]) {
+    for (const observations of [0, 1]) assert.throws(withGaps({ ...noGaps, observations, ...change }), /more gaps than observations/);
+  }
   assert.throws(() => scoreFeeds([good, feed("x", 1, 0), { ...good }]), /^Error: feed "good" is listed more than once$/);
   const holed = [good, good];
   delete holed[0];
@@ -190,7 +230,7 @@ test("scoring reads each field once and leaves the frozen feeds in order, unchan
   let reads = 0;
   const shifting = Object.defineProperty(benchmark(10, 0, 5), "lagP95Ms", { get: () => { reads += 1; return reads === 1 ? 5 : Number.NaN; } });
   const feeds = Object.freeze([
-    Object.freeze({ source: "z", benchmark: Object.freeze(shifting), gaps: Object.freeze({ observations: 2, detected: 0 }) }),
+    Object.freeze({ source: "z", benchmark: Object.freeze(shifting), gaps: Object.freeze(gapCounts(2, 0)) }),
     Object.freeze(feed("a", 9, 0)),
   ]);
   const card = scoreFeeds(feeds);
