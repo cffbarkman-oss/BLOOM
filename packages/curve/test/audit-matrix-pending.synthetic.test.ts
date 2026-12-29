@@ -165,10 +165,15 @@ test("an engine error behind a pending call is unclassified, even when it names 
   }
 });
 
-test("the stub engine is unchanged: pending at solve after one single engine call", () => {
-  let calls = 0;
+test("the stub stays pending after independent price and deduction probes", () => {
+  let solves = 0, prices = 0, deductions = 0;
   class CountedStub extends StubCurveEngine {
-    override solve(params: CurveParams): CurveState { calls++; return super.solve(params); }
+    override solve(params: CurveParams): CurveState { solves++; return super.solve(params); }
+    override priceAt(params: CurveParams, sold: bigint) { prices++; return super.priceAt(params, sold); }
+    override recalibrateForDeductions(params: CurveParams, input: ProviderDeductions) {
+      deductions++;
+      return super.recalibrateForDeductions(params, input);
+    }
   }
   const detail = "frontier F1 pending at @bark/curve.StubCurveEngine.solve (Q01)";
   const summary = summarizeCurvePropertyAudit([scenario("default"), scenario("counted", new CountedStub())]);
@@ -176,8 +181,9 @@ test("the stub engine is unchanged: pending at solve after one single engine cal
     ["default", "pending", null, detail], ["counted", "pending", null, detail],
   ]);
   assert.deepEqual([summary.verdict, summary.pending, summary.failingProperties], ["pending", 2, []]);
-  // Nothing can hide behind a call that is pending outside a counterexample, so there is no rerun.
-  assert.equal(calls, 1);
+  assert.equal(solves, 1);
+  assert.ok(prices > 0);
+  assert.ok(deductions > 0);
 });
 
 test("partly implemented engines without a violation stay pending with the exact same detail", () => {
