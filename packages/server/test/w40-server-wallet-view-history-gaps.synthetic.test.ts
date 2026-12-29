@@ -1,7 +1,7 @@
 // Synthetic journals and in-process requests only.
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -49,7 +49,8 @@ function host(t: TestContext, indexer?: ServerOptions["indexer"]) {
     assert.ok(!text.includes(PRIVATE), "internal diagnostics must stay private");
     return JSON.parse(text) as T;
   }
-  const health = () => get<{ status: string; history: HistoryStatus | null }>("/health");
+  const health = () => get<{ status: string; history: HistoryStatus | null;
+    components: { store: { state: string } } }>("/health");
   const wallet = (address = WALLET) => get<{ missing: string[]; fills: number; realizedPnl: string;
     positions: { baseHeld: string; costBasis: string }[] }>("/wallets/" + address);
   return { store, health, wallet, path };
@@ -72,7 +73,7 @@ test("synthetic wallet follows pending gaps and recovery without changing amount
   assert.deepEqual(wallet(), before);
 });
 
-test("synthetic wallet distinguishes gaps from ordering and write failures", (t) => {
+test("synthetic wallet distinguishes uncertain ordering from gaps and failed writes", (t) => {
   const { store, health, wallet } = host(t);
   const clean = store.healthObservation();
   const cases: Partial<HistoryStatus>[] = [
@@ -92,6 +93,23 @@ test("synthetic wallet distinguishes gaps from ordering and write failures", (t)
   assert.deepEqual(wallet().missing, BASE);
   store.healthObservation = () => ({ ...clean, state: "degraded" });
   assert.equal(health().status, "degraded");
+  assert.deepEqual(wallet().missing, [...BASE, GAP]);
+});
+
+test("synthetic wallet follows store health after a failed append and retry", (t) => {
+  const { store, health, wallet, path } = host(t);
+  const before = health();
+  const batch = [trade(1, { walletQuoteSize: "11" })];
+  mkdirSync(path);
+  assert.throws(() => store.append(batch), { code: "EISDIR" });
+  rmdirSync(path);
+  const failed = health();
+  assert.equal(failed.status, "degraded");
+  assert.equal(failed.components.store.state, "degraded");
+  assert.deepEqual(failed.history, before.history);
+  assert.deepEqual(wallet().missing, [...BASE, GAP]);
+  store.append(batch);
+  assert.equal(health().status, "ok");
   assert.deepEqual(wallet().missing, BASE);
 });
 

@@ -1041,7 +1041,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
     if (extraction.grossQuote > 0) missing.push("exact PnL (venue fees not included)");
     if (storeHistory === null) missing.push("exact PnL and holdings (trade history unknown)");
-    else if (coverageProblem(storeHistory)) missing.push("exact PnL and holdings (trade history has known gaps)");
+    else if (storeState === "degraded" || coverageProblem(storeHistory)) missing.push("exact PnL and holdings (trade history has known gaps)");
     if (stale) missing.push("history (last verified view; freshness unknown)");
 
     json(
