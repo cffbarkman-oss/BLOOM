@@ -343,16 +343,19 @@ test("a malformed budget is refused, even with no traffic", () => {
       message: "budget.p90Us must be a nonnegative safe integer of microseconds",
     });
   }
-  for (const budget of [{}, { p99Us: undefined }, Object.create({ p99Us: 1 })]) {
+  for (const budget of [{}, { p99Us: undefined }, Object.create(null)]) {
     assert.throws(run(budget), { name: "RangeError", message: "a latency SLO needs at least one budgeted percentile" });
   }
   // The budget is checked first, so a bad budget wins over bad parts.
   assert.throws(() => summarizeTelemetryLatencySlo({ parts: "x" as never, budget: {} }), {
     name: "RangeError", message: "a latency SLO needs at least one budgeted percentile",
   });
-  // An inherited key is ignored, and -0 is stored as 0.
-  const own = Object.assign(Object.create({ p90Us: 1 }), { p50Us: 7, p99Us: -0 }) as LatencySloBudget;
-  const checked = summarizeTelemetryLatencySlo({ parts, budget: own }).budget;
+  // An inherited threshold would never be judged, so it is refused even next to own ones.
+  for (const budget of [Object.create({ p99Us: 1 }), Object.assign(Object.create({ p90Us: 1 }), { p50Us: 7 })]) {
+    assert.throws(run(budget), { name: "TypeError", message: /^budget must be a plain object/ });
+  }
+  // -0 is stored as 0.
+  const checked = summarizeTelemetryLatencySlo({ parts, budget: { p50Us: 7, p99Us: -0 } }).budget;
   assert.deepEqual(checked, { p50Us: 7, p99Us: 0 });
   assert.ok(Object.is(checked.p99Us, 0));
 });
