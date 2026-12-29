@@ -307,4 +307,10 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
   return { points, failures, unmeasured, lateReads };
 }
 
-export * from "./coverage-summary.js";
+export {
+  resampleCoverageRefusal,
+  summarizeResampleCoverage,
+  type ResampleCoverageRefusal,
+  type ResampleCoverageRefusalReason,
+  type ResampleCoverageSummary,
+} from "./coverage-summary.js";
