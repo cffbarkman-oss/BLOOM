@@ -176,7 +176,8 @@ test("a stageless tenth frame cannot move funds after the claim", () => {
   const forged = JSON.stringify(frames, (_, value) => typeof value === "bigint" ? String(value) : value);
   assert.throws(() => importHistory(genesis, forged, scope), /: unknown stage/);
   assert.throws(() => checkHistory(genesis, frames, scope), /: unknown stage/);
-  assert.throws(() => projectClaim(genesis, frames, scope), /: unknown stage/);
+  const expectedClaim = { asset: "quote", source: "owed", recipient: "creator" };
+  assert.throws(() => projectClaim(genesis, frames, { ...scope, expectedClaim }), /: unknown stage/);
 });
 
 test("a repeated genesis pair is refused, while lookalike names stay distinct", () => {
