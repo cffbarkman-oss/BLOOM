@@ -1,9 +1,8 @@
-import { orderAlertText, orderFinalEvent, type OrderAlertText, type OrderFinalAlertSource,
-  type OrderFinalNotificationEvent } from "./order-final-sources.js";
-import type { OrderOwnerBinding } from "./order-sources.js";
+import { orderAlertOwner, orderAlertText, orderFinalEvent, orderFinalKind, type OrderAlertText, type OrderFinalAlertSource,
+  type OrderOwnerBinding } from "./order-sources.js";
 import { isNotificationTime, nextNotificationTime, parsePreference } from "./preferences.js";
 import { NOTIFICATION_CHANNELS, ORDER_NOTIFICATION_CATEGORY, type NotificationCategory, type NotificationChannel,
-  type OrderNotificationCategory, type Preference } from "./types.js";
+  type OrderFinalNotificationEvent, type OrderNotificationCategory, type Preference } from "./types.js";
 
 /**
  * Routing preview for the first-party order alerts O1 "Transaction finalized" and O2 "Transaction
@@ -91,17 +90,6 @@ export interface OrderFinalRoutingPreview {
  */
 const TIMING_CATEGORY: NotificationCategory = "lifecycle";
 const PREFERENCE_KEYS: readonly string[] = ["category", "channel", "enabled", "quietHours", "digest", "digestAt", "digestTimeZone"];
-const FINAL_STATES: readonly string[] = ["landed", "failed"];
-
-const validId = (value: unknown): value is string => typeof value === "string" &&
-  /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
-
-/** The owner rule of orderFinalEvent, repeated only to name the refusal. */
-function ownerBound(record: OrderFinalAlertSource, owner: OrderOwnerBinding): boolean {
-  if (!record || typeof record !== "object" || !owner || typeof owner !== "object" || owner.synthetic !== true) return false;
-  return validId(record.requestId) && owner.requestId === record.requestId && typeof record.principal === "string" &&
-    record.principal !== "" && owner.principal === record.principal && validId(owner.ownerId);
-}
 
 /** One read of a caller-owned orders preference, checked as parsePreference checks its own
  * input: a plain object with only known, enumerable data keys. The result is the engine
@@ -177,8 +165,8 @@ export function previewOrderFinalRouting(record: OrderFinalAlertSource, owner: O
   settings: OrderRoutingSettings, now: number): OrderFinalRoutingPreview {
   if (!isNotificationTime(now)) throw new Error("Invalid notification clock");
   const { ownerId, byChannel } = checkSettings(settings);
-  if (!ownerBound(record, owner)) return refused("unbound-owner");
-  if (!FINAL_STATES.includes(record.state)) return refused("not-final");
+  if (orderAlertOwner(record, owner) === null) return refused("unbound-owner");
+  if (orderFinalKind(record.state) === null) return refused("not-final");
   const event = orderFinalEvent(record, owner);
   if (event === null) return refused("inconsistent-record");
   if (event.observedAt > now) throw new Error("Invalid notification clock");

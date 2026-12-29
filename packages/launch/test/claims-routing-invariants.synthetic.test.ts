@@ -49,6 +49,7 @@ test("a private vault cannot authorize its own withdrawal", () => {
 
 test("invalid amounts cannot borrow from another bucket", () => {
   const ledger = funded();
+  ledger.setPolicy("leftover", owner);
   ledger.accrue("leftover", 1n);
   for (const amount of [-1n, 0n, 8n]) {
     assert.deepEqual(ledger.claim("creator", "payer", "vault", amount),
@@ -106,12 +107,15 @@ test("draining a private bucket cannot enable public collection", () => {
   assert.deepEqual(ledger.claim("creator", "owner", "vault"), { ok: true, amount: 7n });
 });
 
-test("unowned accrual prevents late policy declaration", () => {
+test("refusing unowned surplus leaves the bucket open for declaration", () => {
   const ledger = new ClaimLedger();
-  ledger.accrue("surplusCreator", 1n);
-  assert.throws(() => ledger.setPolicy("surplusCreator", owner), /cannot be declared after funds/);
+  assert.throws(() => ledger.accrue("surplusCreator", 1n), /surplusCreator without a declared owner/);
   assert.deepEqual(ledger.claim("surplusCreator", "owner", "vault"), { ok: false, reason: "unknown-bucket" });
-  assert.equal(ledger.balance("surplusCreator"), 1n);
+  assert.equal(ledger.balance("surplusCreator"), 0n);
+  ledger.setPolicy("surplusCreator", owner);
+  ledger.accrue("surplusCreator", 2n);
+  assert.deepEqual(ledger.claim("surplusCreator", "payer", "vault"), { ok: true, amount: 2n });
+  assert.equal(ledger.total(), 0n);
 });
 
 const amounts = [0n, 1n, 7n, 999_999_999_997n, 10n ** 15n, 2n ** 64n - 1n];

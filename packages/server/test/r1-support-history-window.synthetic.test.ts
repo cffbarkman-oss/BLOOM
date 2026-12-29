@@ -90,6 +90,34 @@ for (const [length, first, coverage] of [
   });
 }
 
+test("requesters see note metadata and the complete reply", async () => {
+  const history = journal(4);
+  const staff = { ...history[1]!, type: "note", actorKind: "human", text: "synthetic-staff-only" } as const;
+  const draft = { ...history[2]!, type: "note", actorKind: "ai", actorId: "private-assistant",
+    text: "synthetic-unapproved-draft" } as const;
+  const reply = { ...history[3]!, text: "Synthetic reply\nKeep the “second line” intact." };
+  const { items, wire } = await shown(bindingFor([history[0]!, staff, draft, reply]));
+  for (const forbidden of [staff.text, draft.text, draft.actorId]) assert.ok(!wire.includes(forbidden), forbidden);
+  assert.deepEqual(items[0]!.history.slice(1), [
+    { id: staff.id, role: staff.role, at: staff.at, type: "note" },
+    { id: draft.id, role: draft.role, at: draft.at, type: "note" },
+    { id: reply.id, role: reply.role, at: reply.at, type: "response-recorded", summary: reply.text },
+  ]);
+});
+
+test("notes at both window edges ignore extra summary fields", async () => {
+  const history = journal(limit + 1);
+  for (const index of [1, limit]) {
+    history[index] = { ...history[index]!, type: "note", text: "synthetic-private-body", summary: "synthetic-private-summary" };
+  }
+  const { items, wire, coverage } = await shown(bindingFor(history));
+  assert.equal(coverage, "truncated");
+  assert.deepEqual(items[0]!.history.map(entry => entry.id), ids(1, limit + 1));
+  assert.deepEqual(items[0]!.history.filter(entry => entry.type === "note"),
+    [1, limit].map(index => ({ id: entryId(index), role: "support-agent", at: at(index), type: "note" })));
+  assert.ok(!wire.includes("synthetic-private-"));
+});
+
 test("the last entry shown for a long case is its resolution", async () => {
   const history = altered(120, 119, { type: "status-changed", role: "reviewer", status: "resolved", text: undefined,
     resolution: { summary: "synthetic resolution" } });
@@ -134,6 +162,7 @@ test("one foreign or non-synthetic entry suppresses the result inside or outside
   for (const index of [0, 1, 69, 70, 119]) {
     await assertSuppressed(bindingFor(altered(120, index, { caseId: "synthetic-foreign-case" })), `foreign entry ${index}`);
     await assertSuppressed(bindingFor(altered(120, index, { synthetic: undefined })), `non-synthetic entry ${index}`);
+    await assertSuppressed(bindingFor(altered(120, index, { type: "note", synthetic: undefined })), `non-synthetic note ${index}`);
   }
   // The smallest journal with a hidden entry.
   await assertSuppressed(bindingFor(altered(51, 0, { synthetic: undefined })), "hidden opening entry");

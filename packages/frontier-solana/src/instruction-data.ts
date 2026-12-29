@@ -1,3 +1,4 @@
+import { types } from "node:util";
 import { requireAssumption } from "@bark/frontier-gates/decisions";
 
 import { checkPlannerOptions, type PlannerOptions } from "./conduct.js";
@@ -131,8 +132,10 @@ const swaps = new Map([
 
 export function inspectLaunchSwap(program: string, data: Uint8Array, indices: readonly number[]) {
   requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
-  if (program !== launchLab || data.length !== 32) return { status: "unsupported" } as const;
-  const bytes = Buffer.from(data);
+  if (program !== launchLab || !types.isUint8Array(data) || data.length !== 32) return { status: "unsupported" } as const;
+  // Copy the view without consulting valueOf. Check its real length too.
+  const bytes = Buffer.copyBytesFrom(data);
+  if (bytes.length !== 32) return { status: "unsupported" } as const;
   const action = swaps.get(bytes.subarray(0, 8).toString("hex"));
   if (!action) return { status: "unsupported" } as const;
   const shareFeeRate = bytes.readBigUInt64LE(24);

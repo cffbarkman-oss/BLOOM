@@ -5,7 +5,7 @@ import {
   type PaperLifetimeObservation, type PaperObservation, type PaperPerformance, type PaperPosition,
   type PaperReportingObservation, type PaperResult, type PaperWeightedAveragePosition, type ReturnRatio,
 } from "./types.js";
-import { checkAccount, checkContext, nonempty, validId, validTime } from "./validation.js";
+import { checkAccount, checkContext, identifier, nonempty, validId, validTime } from "./validation.js";
 
 /** Inject the existing @bark/pnl implementation; no new runtime dependencies. */
 export type PaperPnlReader = Pick<typeof import("@bark/pnl"), "portfolio" | "weightedAverageCost" | "roundTrips" | "xirr">;
@@ -98,8 +98,8 @@ function fillRecords(account: PaperAccount, end: number, fills: readonly PaperFi
   return fills.map((fill: PaperFill, index: number) => {
     checkContext(fill, account.disclosure.seed);
     if (fill.accountId !== account.id || !validId(fill.id, "paper:fill:") ||
-        !validId(fill.orderId, "paper:order:") || !nonempty(fill.quoteRequestId) ||
-        !nonempty(fill.baseAssetId) || fill.baseAssetId === PAPER_QUOTE_ASSET ||
+        !validId(fill.orderId, "paper:order:") || !identifier(fill.quoteRequestId) ||
+        !identifier(fill.baseAssetId) || fill.baseAssetId === PAPER_QUOTE_ASSET ||
         (fill.side !== "buy" && fill.side !== "sell") ||
         typeof fill.baseUnits !== "bigint" || fill.baseUnits <= 0n ||
         typeof fill.quoteUnits !== "bigint" || fill.quoteUnits <= 0n ||
@@ -122,7 +122,7 @@ function markRecords(marks: readonly PaperMark[]): Record<string, ReturnRatio> {
   const prices: Record<string, ReturnRatio> = Object.create(null) as Record<string, ReturnRatio>;
   const ids = new Set<string>();
   for (const mark of marks) {
-    if (mark == null || !nonempty(mark.baseAssetId) || mark.baseAssetId === PAPER_QUOTE_ASSET ||
+    if (mark == null || !identifier(mark.baseAssetId) || mark.baseAssetId === PAPER_QUOTE_ASSET ||
         ids.has(mark.baseAssetId)) throw new TypeError("Invalid paper mark");
     ids.add(mark.baseAssetId);
     const price = read(mark.price, markPrice);

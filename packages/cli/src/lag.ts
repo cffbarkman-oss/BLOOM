@@ -14,16 +14,47 @@ export function lagMetricMismatch(text: string): string | null {
   return null;
 }
 
-/** One HTTP read of /health. Injected fetch so the read is testable without a server. */
+/** The longest delay a Node timer holds. A longer one is cut to 1 ms, so it would fail every read at once. */
+const LONGEST_TIMER_MS = 2_147_483_647;
+
+/**
+ * One HTTP read of /health, given up after `timeoutMs`. Injected fetch so the read is testable without a server.
+ *
+ * The limit covers the whole read, body included, and does not rely on the transport to honour the signal.
+ * A read that runs out of time rejects like any other failed read. It never becomes a lag value.
+ */
 export async function fetchHealth(options: {
   server: string;
-  fetchImpl: (url: string) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
+  fetchImpl: (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
+  /** A positive whole number of milliseconds, 10,000 when omitted. */
+  timeoutMs?: number;
 }): Promise<HealthReading> {
-  const response = await options.fetchImpl(options.server + "/health");
-  if (!response.ok) {
-    throw new Error("health: HTTP " + response.status);
+  const { timeoutMs = 10_000 } = options;
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > LONGEST_TIMER_MS) {
+    throw new RangeError("health: timeoutMs must be a whole number from 1 to " + LONGEST_TIMER_MS);
   }
-  return parseHealth(await response.json());
+  const signal = AbortSignal.timeout(timeoutMs);
+  let expire = (): void => {};
+  const expired = new Promise<never>((_resolve, reject) => {
+    expire = () => reject(new Error("health: no answer within " + timeoutMs + " ms"));
+  });
+  // Added before the transport sees the signal, so a transport that honours it cannot reject first in its own words.
+  signal.addEventListener("abort", expire, { once: true });
+  const read = async (): Promise<HealthReading> => {
+    const response = await options.fetchImpl(options.server + "/health", { signal });
+    if (!response.ok) {
+      throw new Error("health: HTTP " + response.status);
+    }
+    return parseHealth(await response.json());
+  };
+  try {
+    const reading = read();
+    // After the deadline nobody waits for this promise, and it may still reject.
+    reading.catch(() => {});
+    return await Promise.race([reading, expired]);
+  } finally {
+    signal.removeEventListener("abort", expire);
+  }
 }
 
 export interface HealthReading {

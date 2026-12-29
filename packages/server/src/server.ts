@@ -984,29 +984,42 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const mints = [...fillsByMint.keys()].sort();
     // Quote amounts add up only inside one quote identity (quoteMint, quoteDecimals), by the rule
     // computePosition applies: an absent mint is its own identity and the native mint establishes 9.
-    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }): string =>
-      (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|"
-        + (fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : "unobserved"));
-    const positions: ReturnType<typeof computePosition>[] = [];
+    // The caller is told the same pair. There null means the trades never said, and never means SOL.
+    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }) => ({
+      mint: fill.quoteMint ?? null,
+      decimals: fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : null),
+    });
+    type Quote = ReturnType<typeof quoteOf>;
+    // The precision is the text after the last "|", so no mint spelling can forge another identity.
+    const identityOf = (quote: Quote): string =>
+      (quote.mint === null ? "absent" : "mint:" + quote.mint) + "|" + (quote.decimals ?? "unobserved");
+    const positions: (ReturnType<typeof computePosition> & { quote: Quote })[] = [];
+    // One total per quote identity, in order of first appearance.
+    const totals = new Map<string, { quote: Quote; positions: number; realizedPnl: bigint }>();
     let mixedQuoteMint = false;
-    let mixedQuoteTotal = false;
-    let totalQuote: string | undefined;
     for (const mint of mints) {
       const mintFills = fillsByMint.get(mint)!;
       const quote = quoteOf(mintFills[0]!);
+      const identity = identityOf(quote);
+      let position: ReturnType<typeof computePosition>;
       try {
-        positions.push(computePosition(mintFills, address, mint));
+        position = computePosition(mintFills, address, mint);
       } catch (error) {
         // A mint traded against two quote assets has no PnL in any unit. It is left out and named
         // below, so one such mint cannot fail the request. Any other failure is not absorbed.
-        if (mintFills.every((fill) => quoteOf(fill) === quote)) throw error;
+        if (mintFills.every((fill) => identityOf(quoteOf(fill)) === identity)) throw error;
         mixedQuoteMint = true;
         continue;
       }
-      if (totalQuote !== undefined && totalQuote !== quote) mixedQuoteTotal = true;
-      totalQuote = quote;
+      positions.push({ ...position, quote });
+      const total = totals.get(identity);
+      if (total === undefined) totals.set(identity, { quote, positions: 1, realizedPnl: position.realizedPnl });
+      else {
+        total.positions += 1;
+        total.realizedPnl += position.realizedPnl;
+      }
     }
-    // The wire contract carries one total. Across quote assets it is not in one unit; see `missing`.
+    // The older single total stays on the wire. Across quote assets it is not in one unit; see `missing`.
     const realizedPnl = positions.reduce((sum, position) => sum + position.realizedPnl, 0n);
 
     // labels are served only when a store exists; null means "no store", never "unlabelled"
@@ -1018,7 +1031,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
     if (mixedQuoteMint) missing.push("exact PnL (mixed quote denominations)");
     if (positions.some((position) => position.oversold)) missing.push("exact PnL (sells exceed recorded buys)");
-    if (mixedQuoteTotal) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
+    if (totals.size > 1) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
     if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
     if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
     if (stale) missing.push("history (last verified view; freshness unknown)");
@@ -1035,6 +1048,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         unknownCostTrades: extraction.unknownCost,
         positions,
         realizedPnl,
+        realizedPnlByQuote: [...totals.values()],
         // labels are null only when no store exists; a zero unrealised figure would read as a
         // valuation nobody computed, so that field is absent and named instead
         labels,

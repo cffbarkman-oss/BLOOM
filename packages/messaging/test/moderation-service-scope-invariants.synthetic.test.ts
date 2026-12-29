@@ -1231,27 +1231,29 @@ test("hostile cursors are rejected and no cursor grants access", () => {
   rejectedWithoutWrite(h, () => s.events(mallory, roomA, { after: "!!" }), MessagingDenied, "bad cursor");
 });
 
-test("current behaviour: a hidden boundary message restarts paging", () => {
-  // The pure list helper restarts when it cannot find the position. A client
-  // can therefore see an entry twice after a hide. Pinned for a follow-up.
+test("paging continues past a hidden boundary message without a repeat", () => {
+  // The pure list helper restarts when it cannot find the position. So the
+  // service finds the position before it withholds the hidden entries.
   const h = host(), s = h.service;
   for (const id of ["first", "second", "third"]) s.send(alice, roomA, "Synthetic note", id);
   const page = s.messages(bob, roomA, { limit: 2 });
   assert.deepEqual(page.items.map(message => message.id), ["third", "second"]);
   h.hidden.add("second");
-  assert.deepEqual(s.messages(bob, roomA, { limit: 2, after: page.nextCursor }).items.map(message => message.id),
-    ["third", "first"]);
+  const rest = s.messages(bob, roomA, { limit: 2, after: page.nextCursor });
+  assert.deepEqual(rest.items.map(message => message.id), ["first"]);
+  assert.equal(rest.nextCursor, undefined);
 });
 
-test("current behaviour: a lone surrogate message id breaks a page boundary", () => {
-  // The id check admits a lone surrogate that the cursor encoder then refuses.
-  // The error is therefore untyped. Only an in-process host chooses ids today.
+test("a lone surrogate message id is refused at send and breaks no page boundary", () => {
+  // The cursor encoder refuses such an id with an untyped error, so it is never stored.
   const h = host(), s = h.service;
-  for (const id of ["older", "bad-\uD800", "newer"]) s.send(alice, roomA, "Synthetic note", id);
-  assert.equal(s.messages(bob, roomA, { limit: 1 }).items[0]?.id, "newer");
-  assert.equal(s.messages(bob, roomA, { limit: 3 }).items.length, 3);
+  s.send(alice, roomA, "Synthetic note", "older");
+  rejectedWithoutWrite(h, () => s.send(alice, roomA, "Synthetic note", "bad-\uD800"), MessagingInputError, "lone surrogate");
+  s.send(alice, roomA, "Synthetic note", "newer");
   for (const viewer of [alice, bob]) {
-    assert.throws(() => s.messages(viewer, roomA, { limit: 2 }), { name: "RangeError", message: /lone UTF-16 surrogate/ });
+    const page = s.messages(viewer, roomA, { limit: 1 });
+    assert.deepEqual(page.items.map(message => message.id), ["newer"]);
+    assert.deepEqual(s.messages(viewer, roomA, { limit: 1, after: page.nextCursor }).items.map(message => message.id), ["older"]);
   }
 });
 
@@ -1286,7 +1288,7 @@ test("hostile identifiers are refused by every id-taking call", () => {
   s.send(alice, roomA, "Synthetic note", "note");
   const request = s.request(erin, alice.principalId, "request-1");
   const hostile: readonly unknown[] = [
-    "", " ", "a b", "a\tb", "a\n", "a\u0000", "a\u007f", "a\u009f", "a\u00a0", "x".repeat(257), 42, null, {},
+    "", " ", "a b", "a\tb", "a\n", "a\u0000", "a\u007f", "a\u009f", "a\u00a0", "a\ud800", "\udc00a", "x".repeat(257), 42, null, {},
   ];
   for (const value of hostile) {
     const bad = value as string;

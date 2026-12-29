@@ -266,15 +266,25 @@ test("signClaim repeats itself and leaves its inputs alone", () => {
 });
 
 test("a claim verifies for the key that signed it and for no other", () => {
-  const keys = SEEDS.map((seed) => ({ seed, creator: base58(keypairFromSeed(seed).publicKey) }));
+  // `signClaim` refuses every mismatched pair, so the bare keypair signs here.
+  const keys = SEEDS.map((seed) => {
+    const keypair = keypairFromSeed(seed);
+    return { seed, keypair, creator: base58(keypair.publicKey) };
+  });
   assert.equal(new Set(keys.map(({ creator }) => creator)).size, SEEDS.length);
-  for (const [signerIndex, { seed }] of keys.entries()) {
+  for (const [signerIndex, { seed, keypair }] of keys.entries()) {
     for (const [creatorIndex, { creator }] of keys.entries()) {
       const label = "seed " + signerIndex + ", creator " + creatorIndex;
-      const claim = signClaim({ ...UNSIGNED, creator }, seed);
+      const unsigned = { ...UNSIGNED, creator };
+      const claim = { ...unsigned, signature: Buffer.from(keypair.sign(claimMessage(unsigned))).toString("base64") };
       const pin = { now: NOW, expectedCreator: creator };
-      if (signerIndex === creatorIndex) accepts(claim, label, pin);
-      else refuses(claim, "bad-signature", label, pin);
+      if (signerIndex === creatorIndex) {
+        accepts(claim, label, pin);
+        assert.deepEqual(signClaim(unsigned, seed), claim, label);
+      } else {
+        refuses(claim, "bad-signature", label, pin);
+        assert.throws(() => signClaim(unsigned, seed), /claim\.creator is not the public key of this seed/, label);
+      }
     }
   }
 });

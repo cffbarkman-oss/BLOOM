@@ -9,8 +9,10 @@
  * Last, `runCurveProperties` runs the scenario engine, or else the fail-closed `StubCurveEngine`.
  *
  * Verdicts stay distinct. A frontier-pending engine is "pending" and an empty list is "empty";
- * neither ever reads as "passed". A harness error that names no known property is
- * "unclassified", and it still counts as a failure.
+ * neither ever reads as "passed". `classifyHarnessError` in `property-report.ts` decides what is
+ * pending, here and in that report alike. A defect that only names a pending error as
+ * its cause, or that hides behind a pending call, is "failed".
+ * A harness error that names no known property is "unclassified", and it still counts as a failure.
  * The output is a synthetic, same-model test artefact, not an audit, a quote or a provider qualification.
  */
 import { isFrontierPending } from "@bark/frontier";
@@ -19,6 +21,7 @@ import { ConfigurationError, parseConfigurationA } from "./config.js";
 import { StubCurveEngine } from "./engine.js";
 import { compareRationals, runCurveProperties } from "./harness.js";
 import type { CurveEngineUnderTest } from "./harness.js";
+import { classifyHarnessError } from "./property-report.js";
 import type { CurveParams, ExactRational } from "./types.js";
 
 /** The property identifiers that `runCurveProperties` names in its failure messages, sorted. */
@@ -84,7 +87,7 @@ export interface CurvePropertyAuditRow {
   /**
    * refused: not judged, and the engine was never called.
    * failed: a harness property failed, or an ordering claim was violated.
-   * pending: the engine reached a frontier-pending boundary.
+   * pending: an engine call threw the frontier-pending error itself, with no violation found behind it.
    * passed: none of the above.
    */
   readonly status: CurvePropertyAuditStatus;
@@ -221,27 +224,30 @@ function namedFailure(value: unknown): { readonly property: CurvePropertyId; rea
 }
 
 /** The harness throws its own message directly, or fast-check wraps it and keeps it as `cause`. */
-function classifyHarnessError(error: unknown): HarnessOutcome {
+function failedOutcome(error: unknown, note: string): HarnessOutcome {
   const cause = error instanceof Error ? error.cause : undefined;
   for (const candidate of [error, cause]) {
-    if (isFrontierPending(candidate)) return { status: "pending", failingProperty: null, detail: pendingDetail(candidate) };
     const failure = namedFailure(candidate);
-    if (failure !== null) return { status: "failed", failingProperty: failure.property, detail: failure.detail };
+    if (failure !== null) return { status: "failed", failingProperty: failure.property, detail: failure.detail + note };
   }
-  const innermost = cause ?? error;
+  // A pending cause is only background here. Naming it would make the failed row read as pending.
+  const reported = isFrontierPending(cause) ? error : cause ?? error;
   return {
     status: "failed",
     failingProperty: "unclassified",
-    detail: innermost instanceof Error ? innermost.name + ": " + innermost.message : "non-Error value thrown",
+    detail: (reported instanceof Error ? reported.name + ": " + reported.message : "non-Error value thrown") + note,
   };
 }
 
 function runHarness(engine: CurveEngineUnderTest, params: CurveParams, seed: number): HarnessOutcome {
   try {
     runCurveProperties(engine, params, seed);
-  } catch (error) {
+  } catch (thrown) {
     try {
-      return classifyHarnessError(error);
+      const found = classifyHarnessError(engine, params, seed, thrown);
+      return found.kind === "pending"
+        ? { status: "pending", failingProperty: null, detail: pendingDetail(found.error) }
+        : failedOutcome(found.error, found.behindPending ? " (found with frontier-pending runs skipped)" : "");
     } catch {
       // An error object whose own fields throw on read is still a failure, never a pass.
       return { status: "failed", failingProperty: "unclassified", detail: "unreadable error thrown" };

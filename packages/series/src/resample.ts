@@ -130,7 +130,35 @@ export class ResampleError extends Error {
  */
 export const RESAMPLE_MAX_BUCKETS = 1_000_000;
 
-function positiveSafeInteger(value: unknown): value is number {
+/** The target buckets that touch a range. Bucket `i` starts at `firstStartMs + i * targetMs`. */
+export interface ResampleGrid {
+  firstStartMs: number;
+  /** End (exclusive) of the last bucket. Not a safe integer when the range ends too late. */
+  lastEndMs: number;
+  /** Exact whenever `lastEndMs` is a safe integer. */
+  bucketCount: number;
+}
+
+/**
+ * The one rule for which buckets a result holds. `resampleOhlcv` builds its list from this grid.
+ * `summarizeResampleCoverage` refuses any other list.
+ *
+ * The range must pass `isResampleRange`, and `targetMs` must be a positive safe integer.
+ */
+export function resampleGrid(startMs: number, endMs: number, targetMs: number): ResampleGrid {
+  const firstStartMs = startMs - (startMs % targetMs);
+  const endRemainder = endMs % targetMs;
+  const lastEndMs = endRemainder === 0 ? endMs : endMs - endRemainder + targetMs;
+  return { firstStartMs, lastEndMs, bucketCount: (lastEndMs - firstStartMs) / targetMs };
+}
+
+/** A usable observed range: not empty, from the epoch on, with both ends on base interval boundaries. */
+export function isResampleRange(startMs: unknown, endMs: unknown, baseMs: number): boolean {
+  return nonNegativeSafeInteger(startMs) && nonNegativeSafeInteger(endMs) &&
+    startMs < endMs && startMs % baseMs === 0 && endMs % baseMs === 0;
+}
+
+export function positiveSafeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
@@ -196,9 +224,7 @@ export function resampleOhlcv(bars: readonly OhlcvBar[], options: ResampleOption
 
   const window = options.window;
   if (window !== undefined) {
-    if (typeof window !== "object" || window === null ||
-        !nonNegativeSafeInteger(window.startMs) || !nonNegativeSafeInteger(window.endMs) ||
-        window.startMs >= window.endMs || window.startMs % baseMs !== 0 || window.endMs % baseMs !== 0) {
+    if (typeof window !== "object" || window === null || !isResampleRange(window.startMs, window.endMs, baseMs)) {
       throw new ResampleError("invalid-window", "window must be a nonempty range with both ends on base interval boundaries");
     }
   }
@@ -240,13 +266,10 @@ export function resampleOhlcv(bars: readonly OhlcvBar[], options: ResampleOption
     ? { startMs: window.startMs, endMs: window.endMs, from: "window" }
     : { startMs: ordered[0]!.bar.startMs, endMs: ordered[ordered.length - 1]!.bar.startMs + baseMs, from: "bars" };
 
-  const firstStart = coverage.startMs - (coverage.startMs % targetMs);
-  const endRemainder = coverage.endMs % targetMs;
-  const lastEnd = endRemainder === 0 ? coverage.endMs : coverage.endMs - endRemainder + targetMs;
-  if (!Number.isSafeInteger(lastEnd)) {
+  const { firstStartMs, lastEndMs, bucketCount } = resampleGrid(coverage.startMs, coverage.endMs, targetMs);
+  if (!Number.isSafeInteger(lastEndMs)) {
     throw new ResampleError("too-many-buckets", "the last target bucket ends beyond the safe integer range");
   }
-  const bucketCount = (lastEnd - firstStart) / targetMs;
   if (bucketCount > RESAMPLE_MAX_BUCKETS) {
     throw new ResampleError("too-many-buckets", bucketCount + " target buckets exceed the limit of " + RESAMPLE_MAX_BUCKETS);
   }
@@ -254,7 +277,7 @@ export function resampleOhlcv(bars: readonly OhlcvBar[], options: ResampleOption
   const expectedSourceBars = targetMs / baseMs;
   const out: ResampledBucket[] = [];
   let next = 0;
-  for (let startMs = firstStart; startMs < lastEnd; startMs += targetMs) {
+  for (let startMs = firstStartMs; startMs < lastEndMs; startMs += targetMs) {
     const endMs = startMs + targetMs;
     const partial = startMs < coverage.startMs || endMs > coverage.endMs;
     const head = ordered[next]?.bar;

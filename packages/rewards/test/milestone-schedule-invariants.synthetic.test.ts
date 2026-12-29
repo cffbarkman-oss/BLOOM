@@ -49,14 +49,18 @@ test("a fractional opening threshold cannot stand in for zero", () => {
   expectRefusal(input, "first-milestone-not-zero");
 });
 
-test("later thresholds must be whole lamports", {
-  todo: "F16 fractional and nonfinite thresholds pass validation, packages/rewards/src/milestones.ts:64",
-}, () => {
+test("later thresholds must be whole lamports", () => {
+  // The same steps with a bigint are valid, so only the threshold's type is refused below.
+  assert.deepEqual(validateCreatorFeeSchedule(schedule(4, [[0n, 1], [5n, 4]])), []);
+  assert.deepEqual(validateCreatorFeeSchedule(schedule(4, [[0n, 1], [1n, 2], [5n, 4]])), []);
   // Simulate JavaScript callers bypassing the bigint annotation.
-  for (const volume of [1.5, NaN, Infinity]) {
-    const input = schedule(4, [[0n, 1], [volume as unknown as bigint, 4]]);
-    expectRefusal(input, "milestones-not-ascending");
+  for (const value of [1.5, 5, "5", NaN, Infinity]) {
+    const volume = value as unknown as bigint;
+    expectRefusal(schedule(4, [[0n, 1], [volume, 4]]), "milestones-not-ascending");
+    expectRefusal(schedule(4, [[0n, 1], [1n, 2], [volume, 4]]), "milestones-not-ascending");
   }
+  // Nothing orders against NaN, so the next step must not restart at zero.
+  expectRefusal(schedule(4, [[0n, 1], [NaN as unknown as bigint, 2], [0n, 4]]), "milestones-not-ascending");
 });
 
 test("a future step cannot exceed the global cap", () => {

@@ -2,17 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { conservativeContentDecision, type MarkupNode } from "../src/index.js";
 
-// Synthetic text only. The link hold must decide exactly as the expressions it replaced,
-// kept here as they were, and must read a long text in linear time.
+// Synthetic text only. The link hold must decide exactly as the plain expressions below, which
+// read every start and every label, and must read a long text in linear time. A rule added to
+// the policy on purpose is added here too, in the same plain form.
 const OLD = [
   /[a-z][a-z0-9+.-]*:\/\/|www\./i,
-  /(?<![\p{L}\p{N}-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,63}(?![\p{L}\p{N}-])/u,
+  /(?<![\p{L}\p{N}-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+(?:\p{L}{2,63}|[xX][nN][-]{2}[A-Za-z0-9-]{0,58}[A-Za-z0-9])(?![\p{L}\p{N}-])/u,
   /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?=[:/])/,
 ] as const;
 const oldDecision = (content: readonly MarkupNode[], structured: boolean): string => {
   const visible = content.map(node => node.text).join("").normalize("NFKC")
     .replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}]/gu, "").replace(/[\u3002\uff0e\uff61]/g, ".");
-  return content.some(node => node.kind === "link" && !structured) || OLD.some(pattern => pattern.test(visible)) ? "hold" : "allow";
+  return content.some(node => node.kind === "link" && !structured) || OLD.some(pattern => pattern.test(visible)) ||
+    OLD[1].test(visible.replace(/\p{M}/gu, "")) ? "hold" : "allow";
 };
 const nodes = (text: string): MarkupNode[] => [{ kind: "text", text }];
 
@@ -58,10 +60,27 @@ test("synthetic: every string of up to six link characters is decided as before"
   assert.ok(held > 1000);
 });
 
+test("synthetic: each short xn-- tail is decided as before", () => {
+  const alphabet = ["x", "N", "-", ".", "1"];
+  let level = [""], held = 0, ascii = 0;
+  for (let length = 1; length <= 6; length++) {
+    level = level.flatMap(head => alphabet.map(tail => head + tail));
+    for (const tail of level) {
+      if (!same("a." + tail)) continue;
+      held++;
+      if (/^xN--[xN1-]*$/.test(tail)) ascii++;
+    }
+  }
+  // One character gives three endings; two characters give four times three.
+  assert.equal(ascii, 3 + 4 * 3);
+  assert.ok(held > 500, "names are covered: " + held);
+});
+
 test("synthetic: seeded texts built from link parts, unicode and long runs are decided as before", () => {
   const parts = [
     "a", "Z", "w", "www", "WWW.", "www.", "http", "https://", "x+y-z.1", "1", "9", "-", "+", ".", "..", ":", "/", "//", "://", ":/",
     " ", "\n", "_", "@", "com", "co", "e.g.", "end.Start", "1.2.3.4", "255.255.255.255", "1234", ":80",
+    "xn--", "XN--", "xn", "--", ".xn--p1ai", "evil.xn--90ae", "ｘｎ－－", "\u20dd", "\u093f", "डेटा", ".भारत",
     "ö", "é", "e\u0301", "привет", "例え", "中", "٣", "𝐚", "𐐷", "😀", "\ud83d", "\ude00", "K", "\u212a", "\u017f", "ﬁ", "㎭", "㏂", "⒈", "ﷺ",
     "\u200b", "\u200d", "\u00ad", "\ufe0f", "\u3002", "\uff0e", "\uff61", "\uff1a", "\uff0f", "\u2024", "\u2025", "½",
     ...[1, 2, 61, 62, 63, 64, 65].flatMap(n => ["a".repeat(n), "é".repeat(n), "a" + "-".repeat(n), "1".repeat(n)]),
@@ -91,7 +110,13 @@ test("synthetic: length boundaries and long near misses are decided as before", 
       }
     }
   }
+  for (const n of [0, 1, 2, 57, 58, 59, 60, 61, 64]) {
+    for (const start of ["a.xn--", "a.XN--", ".xn--", "a.xn-", "é.xn--", "a".repeat(63) + ".xn--", "a".repeat(64) + ".xn--"]) {
+      for (const c of ["a", "1", "-", "é", "a-"]) for (const after of ["", "a", "-", "é", ".", ".a", ".co", "/", ":80"]) same(start + c.repeat(n) + after);
+    }
+  }
   for (const unit of ["a", "a.", "é", "1.", "a-"]) for (const after of ["", ".co", "://", "1.a"]) same(unit.repeat(3000) + after);
+  for (const unit of ["xn--", "a.xn--", "xn--a."]) for (const after of ["", ".co", ".xn--a", ".xn--a-"]) same(unit.repeat(500) + after);
 });
 
 // What reaches normalize() decides what sorting the marks can cost.
@@ -116,7 +141,7 @@ test("synthetic: normalization never sees a long run of marks, and other text re
 
 test("synthetic: long runs of marks around link parts are decided as before", () => {
   const next = random(20261227), pick = <T>(from: readonly T[]) => from[Math.floor(next() * from.length)]!;
-  const parts = ["a", "w", "ww", "www", ".", "a.co", "http", "://", ":", "/", "1", "1.2.3.4", "-", "é", "ǟ", "ß", "か", "ｶ", "\u1100", "\u1161", "\u11a8", "가",
+  const parts = ["a", "w", "ww", "www", ".", "a.co", "xn--", "a.xn--p1ai", "a.xn--", "ट", ".भारत", "http", "://", ":", "/", "1", "1.2.3.4", "-", "é", "ǟ", "ß", "か", "ｶ", "\u1100", "\u1161", "\u11a8", "가",
     "\u09c7", "\u{16d63}", "\u{16d67}", "=", "¨", " ", "\u2167", "\u034f", "\ufe0f", "\u200d", "\u00ad", "\ud800"];
   const marks = ["\u0301", "\u0300", "\u0327", "\u0334", "\u0344", "\u0345", "\u0338", "\u0308", "\u3099", "\uff9e", "\uff9f", "\u09be", "\u09c7", "\u0dcf", "\u20dd", "\u{1d165}", "\u05b0", "\u0f71"];
   let held = 0;
@@ -143,7 +168,10 @@ test("the Unicode facts the mark cap rests on hold for every code point of this 
   for (let code = 0; code <= 0x10ffff; code++) {
     if (code >= 0xd800 && code < 0xe000) continue;
     const char = String.fromCodePoint(code), name = code.toString(16), first = String.fromCodePoint(char.normalize("NFKD").codePointAt(0)!);
-    if (mark.test(char)) assert.ok(marks(char.normalize("NFKD")) && marks(char.normalize("NFKC")), name + ": a mark stays a mark");
+    if (mark.test(char)) {
+      assert.ok(marks(char.normalize("NFKD")) && marks(char.normalize("NFKC")), name + ": a mark stays a mark");
+      assert.equal(char.normalize("NFKC").replace(/\p{M}/gu, ""), "", name + ": removing the marks leaves nothing of it");
+    }
     else assert.ok(!sorted(first), name + ": sorting never crosses the end of a run");
     if (sorted(char)) sortable++;
     const pieces = [...char.normalize("NFD")];
@@ -230,7 +258,8 @@ function steps(pattern: RegExp, text: string): number {
 }
 
 test("synthetic: the cost of a long text grows linearly", () => {
-  const shapes = ["a", "a.", "1", "1.", "a-", "-", ".", "w", "ww", "www", "a1+", "http:/", "a:", "1.2.3.", "a".repeat(63) + ".", "a".repeat(64) + ".", "é.", "word "];
+  const shapes = ["a", "a.", "1", "1.", "a-", "-", ".", "w", "ww", "www", "a1+", "http:/", "a:", "1.2.3.", "a".repeat(63) + ".", "a".repeat(64) + ".", "é.", "word ",
+    "xn--", "a.xn--", "xn--a.", "a.xn--a-", "a.xn--" + "a-".repeat(29)];
   const fill = (unit: string, length: number) => unit.repeat(Math.ceil(length / unit.length)).slice(0, length - 1) + "1";
   const growth = (pattern: RegExp, unit: string) => steps(pattern, fill(unit, 1000)) / steps(pattern, fill(unit, 250));
   for (const pattern of NOW) for (const unit of shapes) {

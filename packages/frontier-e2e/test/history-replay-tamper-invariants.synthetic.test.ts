@@ -166,22 +166,18 @@ test("skipped, swapped, repeated and suffix-only stages are refused", () => {
   assert.throws(() => partial(genesis, overlong), { name: "AssertionError", actual: "claim", expected: undefined });
 });
 
-test("current behaviour: partial mode accepts a stageless tenth frame", () => {
-  // Known gap, kept for a follow-up fix.
-  // A missing label matches the missing tenth boundary.
-  // The extra frame even moves funds.
-  // Complete mode and claim projection still refuse it.
+test("a stageless tenth frame cannot move funds after the claim", () => {
   const genesis = fundedGenesis();
   const balances = fullHistory()[8].balances.map((b, j) => ({ ...b, opening: b.closing, closing: [600n, 240n, 240n, 560n, 6n, 154n, 0n][j] }));
   const extra = { ...scope, balances, movements: [move("successor", "creator", 150n)] } as unknown as Frame;
   const frames = [...fullHistory(), extra];
-  assert.doesNotThrow(() => partial(genesis, frames));
-  const restored = importHistory(genesis, serializeHistory(genesis, frames, scope), scope);
-  assert.equal(restored.length, 10);
-  assert.equal(restored[9].stage, undefined);
-  assert.deepEqual(restored[9].movements, [move("successor", "creator", 150n)]);
+  refused(genesis, frames, /^unknown stage/);
+  assert.throws(() => serializeHistory(genesis, frames, scope), /: unknown stage/);
+  const forged = JSON.stringify(frames, (_, value) => typeof value === "bigint" ? String(value) : value);
+  assert.throws(() => importHistory(genesis, forged, scope), /: unknown stage/);
   assert.throws(() => checkHistory(genesis, frames, scope), /: unknown stage/);
-  assert.throws(() => projectClaim(genesis, frames, scope), /: unknown stage/);
+  const expectedClaim = { asset: "quote", source: "owed", recipient: "creator" };
+  assert.throws(() => projectClaim(genesis, frames, { ...scope, expectedClaim }), /: unknown stage/);
 });
 
 test("a repeated genesis pair is refused, while lookalike names stay distinct", () => {
@@ -352,13 +348,11 @@ test("replaying a tampered wire snapshot is refused field by field", () => {
   }
 });
 
-test("current behaviour: genesis values are trusted as given", () => {
-  // Known gap, kept for a follow-up fix.
-  // Untouched genesis balances get no range check.
-  // Their type is not checked either.
+test("untouched genesis closings must also be non-negative bigints", () => {
   for (const closing of [-5n, 5 as unknown as bigint]) {
     const genesis = holdings(["a", closing]);
-    assert.doesNotThrow(() => checkHistory(genesis, idle(genesis), scope));
+    assert.throws(() => checkHistory(genesis, idle(genesis), scope),
+      { name: "AssertionError", message: "invalid genesis closing" });
   }
   // Replay starts from genesis closing values.
   // The genesis opening field is ignored.

@@ -26,12 +26,14 @@ export function parsePair(input: string): { base: string; quote: string } {
  * and what the comparison is not. A number without its source is a rumour with more digits.
  */
 export function renderBasis(basis: BackpackBasis, capturedAt: string): string {
+  // When it cannot measure, the venue returns 0 and a reason. That is not a flat basis.
+  const measured = basis.reason === null && isUsablePrice(basis.spotPrice) && isUsablePrice(basis.perpPrice) && Number.isFinite(basis.basisBps);
   const lines = [
     "backpack " + basis.spotSymbol + " / " + basis.perpSymbol,
     "",
-    "  spot       " + basis.spotPrice.toFixed(2),
-    "  perpetual  " + basis.perpPrice.toFixed(2),
-    "  basis      " + (basis.basisBps > 0 ? "+" : "") + basis.basisBps.toFixed(1) + " bps  (" + basis.direction + ")",
+    "  spot       " + priceText(basis.spotPrice),
+    "  perpetual  " + priceText(basis.perpPrice),
+    "  basis      " + (measured ? (basis.basisBps > 0 ? "+" : "") + basis.basisBps.toFixed(1) + " bps  (" + basis.direction + ")" : "unavailable"),
   ];
   if (basis.reason !== null) {
     lines.push("  note       " + basis.reason);
@@ -56,6 +58,15 @@ export interface ChainBasis {
 
 function isUsablePrice(value: number): boolean {
   return Number.isFinite(value) && value > 0;
+}
+
+/** Two decimals from 1 up and four significant digits below 1, so a small price never prints as 0.00. */
+function priceText(price: number): string {
+  if (!isUsablePrice(price)) return "unavailable";
+  if (price >= 1) return price.toFixed(2);
+  // toPrecision alone switches to exponent notation below 0.000001. toFixed does not, but stops at 100 decimals.
+  const decimals = 3 - Number(price.toExponential(3).split("e")[1]);
+  return decimals <= 100 ? price.toFixed(decimals) : price.toPrecision(4);
 }
 
 function measuredBps(venuePrice: number, chainPrice: number): number | null {

@@ -97,14 +97,14 @@ export interface EntityMergeOptions {
  * The output depends only on the records' values, never on their input order or the host locale.
  * Neither the input list nor its records are modified, and the output shares no object with them.
  *
- * @throws {TypeError} if `records` is not an array, `options` is not an object, or `now` or
- *   `ttlSeconds` is present but not a number.
+ * @throws {TypeError} if `records` is not an array, `options` is not a plain object (arrays, Maps and
+ *   class instances are not), or `now` or `ttlSeconds` is present but not a number.
  * @throws {RangeError} if `now` is not finite, or `ttlSeconds` is negative or not finite.
  */
 export function mergeEntityLabels(records: readonly LabelRecord[], options: EntityMergeOptions = {}): MergedEntityLabels {
   if (!Array.isArray(records)) throw new TypeError("mergeEntityLabels: records must be an array");
-  if (typeof options !== "object" || options === null) {
-    throw new TypeError("mergeEntityLabels: options must be an object");
+  if (!isPlainObject(options)) {
+    throw new TypeError("mergeEntityLabels: options must be an object; an array or a class instance is refused");
   }
   const { now, ttlSeconds } = options;
   if (now !== undefined) {
@@ -162,6 +162,13 @@ export function mergeEntityLabels(records: readonly LabelRecord[], options: Enti
       addresses: entities.length,
     },
   };
+}
+
+/** True for an object literal or a null-prototype object. Anything else could hide a clock that is never read. */
+function isPlainObject(value: unknown): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
 }
 
 /** The checked copy of a usable claim, or all reasons the value is unusable. */

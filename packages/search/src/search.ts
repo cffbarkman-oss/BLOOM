@@ -3,7 +3,7 @@ import type { PrivacyExportRow } from "@bark/compliance";
 import { privacySubjectActive, type PrivacyVisibility } from "@bark/projection";
 import {
   MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, MAX_QUERY_LENGTH, MAX_TEXT_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH,
-  confusableSkeleton, foldText, tokenize, wellFormed,
+  confusableSkeleton, foldText, tokenize, tokenizeBody, wellFormed,
 } from "./tokenizer.js";
 import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchHit,
   type SearchKind, type SearchResponse } from "./types.js";
@@ -124,7 +124,7 @@ function indexing(doc: Readonly<SearchDocument>): IndexedDocument {
     }
   }
   if (doc.text !== doc.address) {
-    for (const token of tokenize(doc.text)) terms.add(token);
+    for (const token of tokenizeBody(doc.text)) terms.add(token);
   }
   return { doc, terms, skeletonTerms, names, skeletonNames };
 }
