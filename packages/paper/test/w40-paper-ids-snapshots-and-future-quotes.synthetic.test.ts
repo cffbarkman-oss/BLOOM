@@ -462,6 +462,45 @@ test("one far-future quote ends only its own order", () => {
   }
 });
 
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+test("a record quote about a day after the supplied event time is refused and leaves the account usable", () => {
+  const records = new PaperRecords(SEED);
+  const account = records.createAccount("synthetic-future-owner", 1_000);
+  const order = records.createOrder(intent(account, 1_100));
+  const before = records.snapshot(account.id);
+  const atMs = 1_200;
+  // Within the one-day fallback measured from the order's creation, but far beyond the supplied event time.
+  const quotedAtMs = order.createdAtMs + DAY_MS;
+  assert.ok(quotedAtMs - atMs > DAY_MS - 1_000 && quotedAtMs - atMs <= DAY_MS);
+  const refused = records.simulate(account.id, order.id, recordQuote(order, quotedAtMs), atMs);
+  assert.deepEqual([refused.status, refused.reason, refused.updatedAtMs, refused.fill],
+    ["rejected", "invalid-quote", atMs, null]);
+  assert.deepEqual(records.snapshot(account.id), before);
+
+  const nextAtMs = atMs + HOUR_MS;
+  const next = records.createOrder(intent(account, nextAtMs));
+  const filled = records.simulate(account.id, next.id, recordQuote(next, nextAtMs), nextAtMs);
+  assert.deepEqual([filled.status, filled.fill?.filledAtMs, filled.fill?.quoteUnits],
+    ["filled", nextAtMs + DELAY, 100n]);
+  assert.equal(records.reset(account.id, atMs + 12 * HOUR_MS).archive.snapshot.status, "retired");
+});
+
+test("a record quote at the supplied event time fills a two-day-old order", () => {
+  const records = new PaperRecords(SEED);
+  const account = records.createAccount("synthetic-late-owner", 1_000);
+  const order = records.createOrder(intent(account, 1_100));
+  const before = records.snapshot(account.id);
+  const atMs = order.createdAtMs + 2 * DAY_MS;
+  const filled = records.simulate(account.id, order.id, recordQuote(order, atMs), atMs);
+  assert.deepEqual([filled.status, filled.reason, filled.updatedAtMs, filled.fill?.filledAtMs, filled.fill?.quoteUnits],
+    ["filled", null, atMs + DELAY, atMs + DELAY, 100n]);
+  const after = records.snapshot(account.id);
+  assert.deepEqual(after.fills.map(fill => fill.orderId), [order.id]);
+  assert.equal(after.balance.quoteUnits, before.balance.quoteUnits - 100n);
+});
+
 test("the ledger still records a trigger fill long after its order was created", () => {
   const { ledger, account } = setup();
   const observedAtMs = 1_100 + 30 * 86_400_000;

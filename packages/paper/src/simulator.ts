@@ -14,8 +14,8 @@ export const PAPER_QUOTE_MAX_LEAD_MS = 60_000;
 /** Without a current time, a quote may be dated at most this long after its order's creation.
  * One day is deliberately wide, because refusing an honest late quote ends the order. It still
  * bounds the harm: a wrong quote time holds an account back for about a day at most.
- * `PaperRecords` relies on this limit. Its event time is never before the order's creation, so
- * a quote more than a day after that event time is always refused there too.
+ * `PaperRecords` passes its event time to the simulator: with `atMs`, a quote may be at most
+ * `PAPER_QUOTE_MAX_LEAD_MS` after `atMs`, whatever the order's age. Only without `atMs` does it use this limit.
  */
 export const PAPER_QUOTE_MAX_ORDER_LAG_MS = 86_400_000;
 
