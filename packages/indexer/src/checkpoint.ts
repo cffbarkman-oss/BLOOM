@@ -77,6 +77,37 @@ export class CheckpointError extends Error {
   }
 }
 
+/**
+ * Default bound on `slotSignatures`: 65,536 signatures in one slot. A block's compute-cost limit
+ * keeps a real slot far below that. Only a malformed or hostile feed should reach it. At the
+ * 128-character signature limit a checkpoint file then stays under about 8.6 MB.
+ */
+export const MAX_SLOT_SIGNATURES = 65_536;
+
+export interface CheckpointBoundOptions {
+  /** Most processed signatures one checkpoint slot may hold; defaults to MAX_SLOT_SIGNATURES. */
+  readonly maxSlotSignatures?: number;
+}
+
+export type CheckpointLimitErrorCode =
+  /** The checkpoint slot would list more processed signatures than the bound. */
+  | "slot-signatures-over-limit"
+  /** The checkpoint file is larger than any checkpoint within the bound can be. */
+  | "file-over-limit";
+
+/** A refusal because a checkpoint would exceed its configured size. Raise the bound to continue. */
+export class CheckpointLimitError extends Error {
+  constructor(
+    readonly code: CheckpointLimitErrorCode,
+    readonly limit: number,
+    readonly actual: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "CheckpointLimitError";
+  }
+}
+
 export interface CheckpointedBatch<T extends CheckpointTransaction, R> {
   /** The cursor the batch resumed from. */
   readonly cursor: ResumeCursor;
