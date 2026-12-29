@@ -6,3 +6,5 @@
 | whole:packages/orders/src/keeper.ts | 36e961f825716a4ec27ad370e910c129f50d42913b1c728bf2317ff2c6e8f21a | self | Carry the first terminal outcome and mint per order id | frontier review: pending |
 | packages/orders/src/keeper.ts#tick | 009442793b2c4b827e8bc3f0b181b40bf1989320ec697b7efd7ed672a0cd6183 | self | Bind keeper decisions to the identity used for duplicate checks | frontier review: pending |
 | whole:packages/orders/src/keeper.ts | f791439640e9d6071ad1328752cc5adf2e853b58d6a86402e326766098237b3f | self | Preserve readable marks and terminal fields in detached snapshots | frontier review: pending |
+| packages/orders/src/keeper.ts#tick | c4aa6837fb16e435fd9f6e2917901e4efa420f450417800c32bad83aac3c6468 | self | Preserve own terminal ids and isolate historical mark failures | frontier review: pending |
+| whole:packages/orders/src/keeper.ts | 83c31db3a214cfc098b870abaa803bdd549f83876375668a28d8fddc6599b4db | self | Keep original getter receivers and detach malformed state fields | frontier review: pending |

@@ -33,6 +33,7 @@
  * The raised mark is not returned. Only the keeper moves its state.
  */
 
+import { types } from "node:util";
 import { tick, type KeeperState } from "./keeper.js";
 import { OrderError, evaluate, usablePrice, type Decision, type Evaluation, type Market, type Order, type OrderSettings } from "./orders.js";
 
@@ -131,6 +132,17 @@ function copyCarriedMarks(carried: unknown): Record<string, unknown> | null {
   }
 }
 
+// Slice plain records without invoking getters. The keeper validates other containers.
+function terminalFor(carried: KeeperState, id: string): KeeperState["terminal"] {
+  const prior = Object.hasOwn(carried, "terminal") ? carried.terminal : undefined;
+  if (!prior || types.isProxy(prior)) return prior;
+  const prototype = Object.getPrototypeOf(prior);
+  if (prototype !== Object.prototype && prototype !== null) return prior;
+  const entry = Object.getOwnPropertyDescriptor(prior, id);
+  if (!entry) return undefined;
+  return "value" in entry ? { [id]: entry.value } : prior;
+}
+
 /**
  * The keeper's own decision on one open trailing stop: `tick` on that order alone, with a state
  * that holds only that id's mark or terminal decision. Unreadable marks (null) are passed
@@ -165,26 +177,19 @@ function summarizeEntry(
 ): Verdict {
   const order = buildAgeLimitedOrder(entry, limit) as Order;
   const evaluation = evaluate(order, market);
-  if (evaluation.decision === "cancelled") return evaluation;
-  // The keeper rejects a replay before expiry or price checks. No mark is needed for it.
-  if (carried && order?.trailing !== undefined && typeof order.id === "string" && Object.hasOwn(carried, "terminal")) {
-    const terminal = carried.terminal;
-    if (terminal !== undefined && Object.prototype.toString.call(terminal) !== "[object Object]") {
-      return decideTrailing(order, market, {}, terminal);
-    }
-    if (terminal && Object.hasOwn(terminal, order.id)) {
-      return decideTrailing(order, market, {}, { [order.id]: terminal[order.id] });
-    }
-  }
-  if (evaluation.decision === "refuse") return evaluation;
-  // evaluate() admitted the order, so its id is a non-empty string and its trailing field is
-  // absent or an object.
-  if (timesPassed(order.id) > 1) {
+  if (evaluation.decision === "cancelled" || (evaluation.decision === "refuse" && !carried)) return evaluation;
+  const trailing = order?.trailing;
+  const terminal = carried && trailing !== undefined && typeof order.id === "string"
+    ? terminalFor(carried, order.id) : undefined;
+  // A recorded id takes precedence over duplicate, expiry and price checks.
+  if (evaluation.decision === "refuse" && terminal === undefined) return evaluation;
+  if (timesPassed(order.id) > 1 && !(terminal && Object.hasOwn(terminal, order.id))) {
+    if (evaluation.decision === "refuse") return evaluation;
     return { decision: "refuse", reason: "order id " + order.id + " is passed more than once in this batch" };
   }
-  if (order.trailing !== undefined && evaluation.decision !== "expire") {
-    if (marks !== undefined) return decideTrailing(order, market, marks);
-    const distanceBps: unknown = order.trailing.distanceBps;
+  if (trailing !== undefined && (terminal !== undefined || evaluation.decision !== "expire")) {
+    if (marks !== undefined) return decideTrailing(order, market, marks, terminal);
+    const distanceBps: unknown = trailing.distanceBps;
     if (typeof distanceBps !== "number" || !Number.isInteger(distanceBps) || distanceBps <= 0 || distanceBps > 10_000) {
       return { decision: "refuse", reason: "invalid trailing distance " + String(distanceBps) + " bps" };
     }
@@ -223,7 +228,8 @@ export function summarizeOrderBatch(
   const marks = carried === undefined ? undefined : copyCarriedMarks(carried);
   // One id is one order (exec-03, H3): count each readable id, closed entries included.
   const seen: Record<string, number> = Object.create(null);
-  const entries = Array.from(orders, (entry) => {
+  const entries = Array.from({ length: orders.length }, (_, position) => {
+    const entry = orders[position];
     if (typeof entry !== "object" || entry === null) return { entry, order: entry, orderId: "" };
     let orderId = "";
     try {
@@ -232,7 +238,17 @@ export function summarizeOrderBatch(
         orderId = id;
         seen[id] = (seen[id] ?? 0) + 1;
       }
-      const order: Order = Object.create(entry, { id: { value: id }, mint: { value: entry.mint } });
+      const status = entry.status;
+      if (status === "fired" || status === "cancelled" || status === "expired") {
+        return { entry, order: entry, orderId, closed: status };
+      }
+      // Keep the original receiver under tighter batch limits.
+      const order = new Proxy({ id, mint: entry.mint } as Order, {
+        get(target, field) {
+          if (field === "trailing" && !Object.hasOwn(target, field)) target.trailing = entry.trailing;
+          return Object.hasOwn(target, field) ? Reflect.get(target, field) : Reflect.get(entry, field);
+        },
+      });
       return { entry, order, orderId };
     } catch {
       return { entry, order: entry, orderId, unreadable: true };
@@ -246,11 +262,13 @@ export function summarizeOrderBatch(
   const closed: string[] = [];
   const refused: { orderId: string; reason: string; position: number }[] = [];
   const results: OrderBatchResult[] = [];
-  for (const [position, { entry, order, orderId, unreadable }] of entries.entries()) {
+  for (const [position, { entry, order, orderId, closed: status, unreadable }] of entries.entries()) {
     let verdict: Verdict;
     try {
       // Refuse changes since counting. Only the pinned identity reaches the keeper.
-      if (unreadable) {
+      if (status !== undefined) {
+        verdict = { decision: "cancelled", reason: "order is " + status };
+      } else if (unreadable) {
         verdict = { decision: "refuse", reason: "the order or the market input threw when read" };
       } else if (entry !== order && (!Object.is(entry.id, order.id) || !Object.is(entry.mint, order.mint))) {
         verdict = { decision: "refuse", reason: "order identity changed while reading the batch" };

@@ -255,3 +255,155 @@ test("damaged decision records fail closed across ticks", () => {
     assert.deepEqual(summary.refused, [{ orderId: open.id, position: 0, reason: "keeper decision record cannot be read" }]);
   }
 });
+
+test("tagged records keep hidden fires across empty ticks", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const running = tick([stop], market(20), emptyState());
+  const hit = tick([stop], market(21, 95), running.state);
+  const record = hit.state.terminal!;
+  Object.defineProperty(record, "stop", { enumerable: false });
+  Object.defineProperty(record, Symbol.toStringTag, { value: "History" });
+  const carried = tick([], market(22), hit.state).state;
+  assert.deepEqual(carried.terminal, { stop: { mint, status: "fired" } });
+  repeat(stop, market(23, 90), carried, "fired");
+  assert.match(summarizeOrderBatch([stop], market(23, 90), undefined, hit.state).refused[0].reason, /already fired/);
+});
+
+test("unreadable histories stay refused even under misleading tags", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const running = tick([stop], market(20), emptyState());
+  const records = new Map([["stop", { mint, status: "fired" }]]);
+  Object.defineProperty(records, Symbol.toStringTag, { value: "Object" });
+  const broken = (): never => { throw new Error("unreadable"); };
+  for (const terminal of [
+    records, new Proxy(records, {}), new Proxy({}, { ownKeys: broken }),
+    { get stop(): never { return broken(); } },
+    { stop: { mint, get status(): never { return broken(); } } },
+  ]) {
+    const carried = { ...running.state, terminal } as KeeperState;
+    const next = tick([], market(21), carried).state;
+    for (const state of [carried, next]) {
+      const result = tick([stop], market(22, 95), state);
+      assert.equal(result.refused[0].evaluation.reason, "keeper decision record cannot be read");
+      const summary = summarizeOrderBatch([stop], market(22, 95), undefined, state);
+      assert.equal(summary.refused[0].reason, result.refused[0].evaluation.reason);
+    }
+  }
+});
+
+test("stop getters keep their receiver under both age limits", () => {
+  const stop = {
+    ...order("stop"), positionId: "position",
+    settings: { ...order("stop").settings, maxPriceAgeSeconds: 30 },
+    get trailing(): Order["trailing"] { return Object.hasOwn(this, "positionId") ? { distanceBps: 500 } : undefined; },
+  };
+  const running = tick([stop], market(20), emptyState());
+  assert.equal(running.waiting[0]?.order, stop);
+  const hit = tick([stop], market(21, 95), running.state);
+  assert.equal(hit.fired[0]?.order, stop);
+  for (const settings of [undefined, { maxPriceAgeSeconds: 10 }]) {
+    const first = summarizeOrderBatch([stop], market(20), settings, emptyState());
+    assert.deepEqual(first.waiting, ["stop"]);
+    const replay = summarizeOrderBatch([stop], market(22, 90), settings, hit.state);
+    assert.deepEqual(replay.fireable, []);
+    assert.match(replay.refused[0].reason, /already fired/);
+  }
+});
+
+test("reported proxy orders retain readable fields", () => {
+  const due = order("due", { positionId: "position" });
+  const proxy = new Proxy({} as Order, { get: (_, field) => Reflect.get(due, field) });
+  const result = tick([proxy], market(20), emptyState());
+  const reported = result.fired[0].order;
+  assert.equal(reported.trigger, due.trigger);
+  assert.equal(reported.positionId, due.positionId);
+  assert.equal(reported.status, due.status);
+  assert.equal(reported.sizeLamports, due.sizeLamports);
+  due.id = "changed";
+  assert.equal(reported.id, "due");
+});
+
+test("changing trailing access cannot hide a recorded fire", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const running = tick([stop], market(20), emptyState());
+  const hit = tick([stop], market(21, 95), running.state);
+  assert.equal(hit.fired.length, 1);
+  let reads = 0;
+  const changing = { ...stop, get trailing() { return ++reads === 6 ? undefined : stop.trailing; } };
+  const summary = summarizeOrderBatch([changing], market(22, 90), undefined, hit.state);
+  assert.deepEqual(summary.fireable, []);
+  assert.match(summary.refused[0].reason, /already fired/);
+  assert.equal(reads, 1);
+});
+
+test("unneeded mark fields cannot cancel fires or expiries", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const late = { ...stop, id: "late", expiresAt: 19 };
+  const mark = { mint, quote, highWater: 100, distanceBps: 500 };
+  const carried = { trailing: {
+    stop: { ...mark, get distanceBps(): never { throw new Error("old distance"); } },
+    late: { ...mark, get highWater(): never { throw new Error("old peak"); } },
+    absent: { ...mark, get quote(): never { throw new Error("old binding"); } },
+  } };
+  const result = tick([stop, order("due"), late], market(20, 95), carried);
+  assert.deepEqual(result.fired.map(({ order }) => order.id), ["due", "stop"]);
+  assert.deepEqual(result.expired.map(({ order }) => order.id), ["late"]);
+  assert.deepEqual(result.state.trailing.stop, mark);
+  assert.equal(result.state.trailing.late.mint, mint);
+  assert.equal(result.state.trailing.absent.highWater, 100);
+  assert.deepEqual(summarizeOrderBatch([stop], market(20, 95), undefined, carried).fireable, ["stop"]);
+  const marks = { ...carried.trailing, get broken(): never { throw new Error("old mark"); } };
+  const isolated = tick([stop, { ...stop, id: "broken" }], market(20, 95), { trailing: marks });
+  assert.equal(isolated.fired[0].order, stop);
+  assert.equal(isolated.refused[0].order.id, "broken");
+  assert.equal(isolated.state.trailing.broken, null);
+});
+
+test("function values detach without reopening malformed records", () => {
+  const damaged = () => 100;
+  const mark = { mint, quote, highWater: damaged, distanceBps: 500 };
+  const carried = {
+    trailing: { stop: mark, other: damaged, broken: { ...mark, quote: damaged } },
+    terminal: { late: { mint, status: damaged }, due: damaged },
+  } as unknown as KeeperState;
+  const { state } = tick([], market(20), carried);
+  assert.notEqual(state.trailing.stop.highWater, damaged);
+  assert.notEqual(state.trailing.other, damaged);
+  assert.notEqual(state.trailing.broken.quote, damaged);
+  assert.notEqual(state.terminal!.late.status, damaged);
+  assert.notEqual(state.terminal!.due, damaged);
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const result = tick([stop, { ...stop, id: "other" }, order("due"), order("late")], market(21), state);
+  assert.deepEqual(result.refused.map(({ order }) => order.id), ["due", "late", "other", "stop"]);
+  assert.match(result.refused[3].evaluation.reason, /no valid high-water mark/);
+});
+
+test("closed entries without eligible marks need no mint", () => {
+  for (const status of ["fired", "cancelled", "expired"] as const) {
+    const closed = { ...order("closed", { status }), get mint(): never { throw new Error("unused mint"); } };
+    const batch = [closed, order("due")];
+    const result = tick(batch, market(20), emptyState());
+    assert.deepEqual(result.fired.map(({ order }) => order.id), ["due"]);
+    assert.deepEqual(result.refused, []);
+    const summary = summarizeOrderBatch(batch, market(20));
+    assert.deepEqual(summary.closed, ["closed"]);
+    assert.deepEqual(summary.fireable, ["due"]);
+    const carried = { trailing: { closed: { mint, quote, highWater: 100, distanceBps: 500 } } };
+    const twins = [closed, order("closed")];
+    const duplicate = tick(twins, market(20), carried);
+    assert.deepEqual(duplicate.state, carried);
+    assert.match(duplicate.refused[0].evaluation.reason, /more than once/);
+    assert.deepEqual(summarizeOrderBatch(twins, market(20)).closed, ["closed"]);
+    assert.deepEqual(tick([order("closed", { status })], market(20), carried).state, emptyState());
+  }
+});
+
+test("batch positions survive a shortened iterator", () => {
+  const batch = [order("due"), order("due")];
+  Object.defineProperty(batch, Symbol.iterator, { value: function* () { yield batch[0]; } });
+  const summary = summarizeOrderBatch(batch, market(20));
+  assert.equal(summary.total, 2);
+  assert.deepEqual(summary.fireable, []);
+  assert.deepEqual(summary.refused.map(({ position }) => position), [0, 1]);
+  for (const refusal of summary.refused) assert.match(refusal.reason, /more than once/);
+});

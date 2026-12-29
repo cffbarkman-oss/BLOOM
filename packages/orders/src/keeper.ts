@@ -68,31 +68,71 @@ function copyMalformed<T>(value: T): T {
   }
 }
 
+// Unreadable entries must stay reserved.
+function readEntry<T>(entries: Record<string, T>, id: string): T {
+  try {
+    return entries[id];
+  } catch {
+    return null as T;
+  }
+}
+
 // Read scalar fields even on proxies and non-enumerable legacy records.
 // Keep absent fields absent so damaged entries retain their refusals.
 function copyScalars<T extends object>(entry: T, fields: readonly (keyof T)[]): T {
+  if (typeof entry === "function") return copyMalformed(entry);
   if (typeof entry !== "object" || entry === null) return entry;
   const copy = {} as T;
   for (const field of fields) {
-    const value = entry[field];
-    if (value === undefined && !(field in entry)) continue;
-    copy[field] = typeof value === "object" && value !== null ? copyMalformed(value) : value;
+    try {
+      const value = entry[field];
+      if (value === undefined && !(field in entry)) continue;
+      copy[field] = typeof value === "object" || typeof value === "function" ? copyMalformed(value) : value;
+    } catch {
+      // One damaged field must not discard the readable ones.
+      copy[field] = null as T[keyof T];
+    }
   }
   return copy;
 }
 
 function copyMark(mark: KeeperState["trailing"][string]): KeeperState["trailing"][string] {
-  if (typeof mark !== "object" || mark === null) return mark;
   const copy = copyScalars(mark, ["mint", "highWater", "distanceBps"]);
-  const quote = mark.quote;
-  if (quote !== undefined || "quote" in mark) copy.quote = copyScalars(quote, ["quoteMint", "venue", "pool"]);
+  if (typeof mark !== "object" || mark === null) return copy;
+  try {
+    const quote = mark.quote;
+    if (quote !== undefined || "quote" in mark) copy.quote = copyScalars(quote, ["quoteMint", "venue", "pool"]);
+  } catch {
+    // A missing binding still refuses the stop.
+  }
   return copy;
 }
 
-// Only id and mint are pinned. The evaluator reads other fields as needed.
+// Ignore display tags on records. Collections do not expose their entries as own ids.
+function isDecisionRecord(value: unknown): value is NonNullable<KeeperState["terminal"]> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  // Node's internal brand checks alone miss proxied collections.
+  if (types.isProxy(value) && (value instanceof Map || value instanceof Set ||
+      value instanceof WeakMap || value instanceof WeakSet)) return false;
+  return !types.isMap(value) && !types.isSet(value) && !types.isWeakMap(value) && !types.isWeakSet(value) &&
+    !types.isDate(value) && !types.isRegExp(value) && !types.isBoxedPrimitive(value) && !types.isNativeError(value) &&
+    !types.isAnyArrayBuffer(value) && !types.isArrayBufferView(value) && !types.isPromise(value);
+}
+
+// Pin the id for counting. Capture mint and trailing only on first use.
+// Read getters on the original order, including fields supplied by proxies.
 function bindIdentity(entry: Order): Order {
   if (typeof entry !== "object" || entry === null) return entry;
-  return Object.create(entry, { id: { value: entry.id }, mint: { value: entry.mint } });
+  const bound: Order = Object.create(entry, { id: { value: entry.id } });
+  return new Proxy(bound, {
+    get(target, field) {
+      if (field === "mint" || field === "trailing") {
+        if (!Object.hasOwn(target, field)) Object.defineProperty(target, field, { value: entry[field] });
+        return target[field];
+      }
+      return field === "id" ? target.id : Reflect.get(entry, field);
+    },
+  });
 }
 
 // Preserve references when the original still reports the captured identity.
@@ -102,10 +142,17 @@ function reportedOrder(bound: Order): Order {
   const { id, mint } = bound;
   if (!types.isProxy(original) && Object.getOwnPropertyDescriptor(original, "id")?.value === id &&
       Object.getOwnPropertyDescriptor(original, "mint")?.value === mint) return original;
-  return Object.create(Object.getPrototypeOf(original), {
-    ...Object.getOwnPropertyDescriptors(original),
-    id: { value: id, enumerable: true }, mint: { value: mint, enumerable: true },
-  });
+  const report = { id, mint } as Order;
+  const fields = ["side", "sizeLamports", "trigger", "positionId", "settings", "createdAt", "expiresAt", "status", "trailing", "quote"] as const;
+  for (const field of fields) {
+    try {
+      const value = bound[field];
+      if (value !== undefined || field in original) Object.assign(report, { [field]: value });
+    } catch {
+      // An unreadable optional field cannot undo the decision.
+    }
+  }
+  return report;
 }
 
 /**
@@ -154,13 +201,22 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
   // Null prototypes make writes safe even for an id of "__proto__".
   const trailing: KeeperState["trailing"] = Object.create(null);
   const marks = state.trailing;
-  for (const id of Object.getOwnPropertyNames(marks ?? {})) trailing[id] = copyMark(marks[id]);
-  const prior = Object.hasOwn(state, "terminal") ? state.terminal : undefined;
-  const unreadable = prior !== undefined && Object.prototype.toString.call(prior) !== "[object Object]";
+  // Decide against the carried marks first. Detach the survivors after evaluation.
+  for (const id of Object.getOwnPropertyNames(marks ?? {})) trailing[id] = readEntry(marks, id);
+  let prior: unknown;
+  let unreadable = false;
   const terminal: NonNullable<KeeperState["terminal"]> = Object.create(null);
-  if (prior && !unreadable) {
-    // Include non-enumerable own ids so copying cannot silently reopen an order.
-    for (const id of Object.getOwnPropertyNames(prior)) terminal[id] = copyScalars(prior[id], ["mint", "status"]);
+  try {
+    prior = Object.hasOwn(state, "terminal") ? state.terminal : undefined;
+    if (isDecisionRecord(prior)) {
+      for (const id of Object.getOwnPropertyNames(prior)) {
+        terminal[id] = copyScalars(readEntry(prior, id), ["mint", "status"]);
+      }
+    } else unreadable = prior !== undefined;
+  } catch {
+    // Unknown ids must stay blocked on subsequent ticks too.
+    prior = null;
+    unreadable = true;
   }
   // An input with a missing or empty mint speaks for no order at all.
   const named = typeof market === "object" && market !== null && typeof market.mint === "string" && market.mint !== "";
@@ -315,8 +371,9 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
   for (const list of [fired, expired, refused, waiting]) {
     for (const item of list) item.order = reportedOrder(item.order);
   }
+  for (const id of Object.keys(trailing)) trailing[id] = copyMark(trailing[id]);
   const next: KeeperState = { trailing: { ...trailing } };
-  if (unreadable) next.terminal = copyMalformed(prior);
+  if (unreadable) next.terminal = copyMalformed(prior) as KeeperState["terminal"];
   else if (Object.keys(terminal).length > 0) next.terminal = { ...terminal };
   return { fired, expired, refused, waiting, state: next };
 }
