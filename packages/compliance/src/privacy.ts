@@ -224,8 +224,14 @@ export class PrivacyRequests {
     }
   }
 
-  #observe(now: bigint): void {
+  /** Refuses an invalid time and one before the last observed time. Moves nothing. */
+  #checkTime(now: bigint): void {
     if (!isTime(now) || now < this.#lastTime) throw new RangeError("privacy clock unavailable");
+  }
+
+  /** Moves the clock and drops expired bundles. A call with an unknown id must not get here. */
+  #observe(now: bigint): void {
+    this.#checkTime(now);
     this.#lastTime = now;
     for (const [id, bundle] of this.#bundles) {
       if (now >= BigInt(bundle.manifest.expiresAt)) this.#bundles.delete(id);
@@ -265,20 +271,31 @@ export class PrivacyRequests {
     return this.#records.get(id) ?? null;
   }
 
+  /**
+   * An id of another subject is as unknown here as one never issued.
+   * Both answer null without moving the clock, so neither shows that it exists.
+   */
   bundle(subject: string, id: string, now: bigint): PrivacyExportBundle | null {
     requireReconCompliance("privacy");
     if (!isTime(now) || now < this.#lastTime) return null;
+    const record = this.get(subject, id);
+    if (record === null) return null;
     this.#observe(now);
-    if (this.get(subject, id)?.kind !== "export") return null;
-    return this.#bundles.get(id) ?? null;
+    return record.kind === "export" ? this.#bundles.get(id) ?? null : null;
   }
 
-  /** Trusted worker: no requester-submitted subject, rule, clock or adapter. */
+  /**
+   * Trusted worker: no requester-submitted subject, rule, clock or adapter.
+   * An invalid or earlier time is refused for every id. An unknown id then
+   * answers null without moving the clock.
+   */
   run(id: string, now: bigint): PrivacyRequestRecord | null {
     requireReconCompliance("privacy");
-    this.#observe(now);
+    this.#checkTime(now);
     const record = this.#records.get(id);
-    if (!record || record.status === "complete") return record ?? null;
+    if (!record) return null;
+    this.#observe(now);
+    if (record.status === "complete") return record;
     return record.kind === "export" ? this.#runExport(record, now) : this.#runDelete(record, now);
   }
 
