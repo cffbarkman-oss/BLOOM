@@ -777,6 +777,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/api-client/src/generated.ts](../../packages/api-client/src/generated.ts) | `data` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `state.json` |
 | [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `data` |
+| [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `config` |
 | [packages/cli/src/backup.ts](../../packages/cli/src/backup.ts) | `checkpoint.synthetic.json`, `manifest.synthetic.json` |
 | [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `.bark-basis.jsonl` |
 | [packages/cli/src/commands/demo.ts](../../packages/cli/src/commands/demo.ts) | `.bark-demo.html` |
