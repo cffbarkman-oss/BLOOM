@@ -2,6 +2,7 @@ import { requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
 import type { ProjectId, Repository, Timestamp, VersionedRecord } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionPolicy, type AdmissionSubject } from "./admission.js";
+import { immutable } from "./data.js";
 
 export type ListingStatus = "listed" | "pending" | "refused" | "delisted";
 export const DELIST_REASONS = ["owner-request", "listing-policy", "source-unavailable", "administrative"] as const;
@@ -85,11 +86,6 @@ function validateRecord(record: ListingRecord, projectId: ProjectId, previous: L
     ...("synthetic" in record && record.synthetic === true ? { synthetic: true } : {}),
   };
   if (!isDeepStrictEqual(record, normalized)) throw new TypeError("Invalid listing fields");
-}
-
-/** True when no part of the value can ever change. */
-function immutable(value: unknown): boolean {
-  return typeof value !== "object" || value === null || Object.isFrozen(value) && Object.values(value).every(immutable);
 }
 
 /** Use a dedicated @bark/project repository instance for listing snapshots.
