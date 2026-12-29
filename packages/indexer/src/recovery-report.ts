@@ -21,23 +21,22 @@
  * A batch drops a transaction below the cursor slot as processed, but the checkpoint lists only its
  * own slot, so nothing proves it. Hand the summary the batch's input list too, and it reports these
  * older skips as `reconcile`. Without that list they are unknown, and only `skipped` includes them.
+ * `runBoundedCheckpointedBatch` makes this summary itself, with the list, and returns it as `outcome`.
  */
 
 import { transactionPosition } from "@bark/stream";
 import {
   CHECKPOINT_VERSION,
   CheckpointError,
+  CheckpointLimitError,
+  MAX_SLOT_SIGNATURES,
+  type CheckpointBoundOptions,
   type CheckpointErrorCode,
+  type CheckpointLimitErrorCode,
   type CheckpointTransaction,
   type IndexerCheckpoint,
 } from "./checkpoint.js";
-import {
-  CheckpointLimitError,
-  MAX_SLOT_SIGNATURES,
-  type BoundedCheckpointedBatch,
-  type CheckpointBoundOptions,
-  type CheckpointLimitErrorCode,
-} from "./checkpoint-file.js";
+import type { BoundedCheckpointedBatch } from "./checkpoint-file.js";
 
 /** What the next bounded batch does with the loaded checkpoint state. */
 export type CheckpointRecoveryStatus =
