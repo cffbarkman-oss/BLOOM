@@ -807,6 +807,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/frontier/src/decision.ts](../../packages/frontier/src/decision.ts) | `./decisions.json` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `../../../../docs/frontier-todos.md` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `../../config/harness.synthetic.json` |
+| [packages/harness/src/devnet-rehearsal-scenarios.ts](../../packages/harness/src/devnet-rehearsal-scenarios.ts) | `.devnet.json` |
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `.synthetic.json` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `ledger.synthetic.jsonl` |
 | [packages/harness/src/seed.ts](../../packages/harness/src/seed.ts) | `dataset.synthetic.json` |
