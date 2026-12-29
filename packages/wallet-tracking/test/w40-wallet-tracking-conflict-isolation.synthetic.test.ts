@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { createProgramRegistry, decodePipelineEvent, projectEvents, type EventSource, type FixtureEvent, type FixturePayload } from "@bark/projection";
-import { encodeBase58 } from "@bark/solana";
+import { encodeBase58, PublicKey } from "@bark/solana";
 import {
   PORTFOLIO_FRESHNESS_REASONS, PortfolioStore, WALLET_FEED_FRESHNESS_REASONS, walletActivityFeed,
   walletActivityNotificationAccess, walletActivityNotificationEvent, WalletTrackingInputError, WalletTrackingStore,
@@ -134,10 +134,19 @@ describe("a contradicted record is isolated in the tracking store", () => {
     const steady = fixture(1, trade(ALICE));
     const { store, pageOf, reasons, slots } = world([steady, event]);
     const first = pageOf("alice");
-    for (const changed of [{ payload: trade(BOB) }, { slot: 3 }, { blockTime: epoch + 9 }, { mint: M2, projectId: "project-two" }]) {
-      read(store, [steady, { ...event, ...changed }]);
+    const feed = (source: readonly FixtureEvent[]) => {
+      const { items, freshness } = walletActivityFeed(store, "alice", raw(source), { freshness: { asOf: epoch + 20, maxAgeSeconds: 60 } });
+      return [items.map(item => [item.provenance.slot, item.side]), freshness.level];
+    };
+    assert.deepEqual(feed([steady, event]), [[[2, "buy"], [1, "buy"]], "current"]);
+    for (const changed of [{ payload: trade(BOB) }, { slot: 3 }, { blockTime: epoch + 9 }, { mint: M2, projectId: "project-two" },
+      { payload: trade(ALICE, "sell") }, { payload: { ...trade(ALICE), baseSize: 18n } }, { payload: { ...trade(ALICE), quoteSize: 24n } },
+      { payload: { ...trade(ALICE), price: 2 } }, { payload: { ...trade(ALICE), quoteMint: QUOTE } }] as Partial<FixtureEvent>[]) {
+      const source = [steady, { ...event, ...changed }];
+      read(store, source);
       assert.deepEqual([slots("alice"), reasons("alice")], [[1], [[event.id, "conflicting-replay"]]]);
-      assert.deepEqual(reasons("bob"), "payload" in changed ? [[event.id, "conflicting-replay"]] : []);
+      assert.deepEqual(reasons("bob"), changed.payload?.type === "trade" && changed.payload.trader === BOB ? [[event.id, "conflicting-replay"]] : []);
+      assert.deepEqual(feed(source), [[[1, "buy"]], "partial"]);
       // The wallet that the record was accepted for still hears of it after a snapshot without it.
       read(store, [steady]);
       assert.deepEqual(reasons("alice"), []);
@@ -146,6 +155,33 @@ describe("a contradicted record is isolated in the tracking store", () => {
       read(store, [event, steady]);
       assert.deepEqual(pageOf("alice"), first);
     }
+  });
+
+  test("every kind of payload is compared on replay, but the order of its keys is not", () => {
+    const events = replayFixture().filter(event => event.commitment === "finalized");
+    const reversed = (value: unknown): unknown => Array.isArray(value) ? value.map(reversed) : value === null || typeof value !== "object" ? value :
+      Object.fromEntries(Object.entries(value).reverse().map(([key, inner]) => [key, reversed(inner)]));
+    const other = (payload: FixturePayload): FixturePayload => {
+      switch (payload.type) {
+        case "stage": return { ...payload, stage: "draft" };
+        case "migration": return { ...payload, fromCurve: wallet(33) };
+        case "trade": return { ...payload, quoteSize: payload.quoteSize + 1n };
+        case "holders": return { ...payload, accounts: payload.accounts.map((row, at) => at === 0 ? { ...row, amount: row.amount + "0" } : row) };
+        case "account": case "pump-trade": return { ...payload, dataHex: payload.dataHex + "00" };
+        default: throw new Error(payload.type);
+      }
+    };
+    const { store } = world(events);
+    assert.deepEqual(read(store, events.map(event => ({ ...event, payload: reversed(event.payload) as FixturePayload }))).conflicts, []);
+    // A field that is present but undefined states nothing.
+    const blank = (payload: FixturePayload) => ({ ...payload, trader: undefined, actorAddress: undefined }) as unknown as FixturePayload;
+    assert.deepEqual(read(store, events.map(event => ({ ...event, payload: blank(event.payload) }))).conflicts, []);
+    for (const event of events) {
+      const report = read(store, events.map(item => item === event ? { ...event, payload: other(event.payload) } : item));
+      assert.deepEqual(report.conflicts.map(({ eventId, reason }) => [eventId, reason]), [[event.id, "conflicting-replay"]]);
+    }
+    assert.deepEqual([...new Set(events.map(event => event.payload.type))].sort(), ["account", "holders", "migration", "pump-trade", "stage", "trade"]);
+    assert.deepEqual(read(store, events).conflicts, []);
   });
 
   test("a contradicted first sight pins nothing, so a correction is accepted", () => {
@@ -208,6 +244,34 @@ describe("a contradicted record is isolated in the tracking store", () => {
     assert.deepEqual([slots("alice"), slots("bob"), slots("carol")], [[1], [], [3]]);
   });
 
+  test("a new record that agrees with the accepted ones survives a bogus neighbour", () => {
+    const curve = replayFixture().find(event => event.slot === 101)!;
+    const pump = { projectId: curve.projectId, mint: curve.mint };
+    const onCurve = curve.payload.type === "account" ? curve.payload.address : "";
+    for (const [accepted, genuine, bogus] of [
+      [fixture(1, migration(CAROL)), fixture(3, migration(ALICE)), fixture(2, migration(BOB, wallet(33)))],
+      [fixture(1, migration(CAROL)), fixture(2, migration(ALICE)), fixture(3, migration(BOB), { pool: wallet(34) })],
+      [fixture(1, launch(ALICE)), fixture(3, launch(ALICE), { blockTime: epoch + 1 }), fixture(2, launch(BOB))],
+      // The accepted record is a decoded curve account. It says nothing about a pool.
+      [curve, fixture(3, migration(ALICE, onCurve), pump), fixture(2, migration(BOB, wallet(33)), pump)],
+    ] as const) {
+      for (const order of permutations([accepted, genuine, bogus])) {
+        const { store, reasons, slots } = world([accepted]);
+        assert.deepEqual(read(store, order).conflicts.map(({ eventId, reason }) => [eventId, reason]), [[bogus.id, "projection-conflict"]]);
+        assert.ok(slots("alice").includes(genuine.slot));
+        assert.deepEqual([reasons("alice"), slots("bob"), reasons("bob")], [[], [], [[bogus.id, "projection-conflict"]]]);
+      }
+    }
+    // Two new pools fit the accepted curve equally well, so neither is shown. The refuted curve does not matter.
+    const pools = [fixture(2, migration(ALICE, onCurve), pump), fixture(3, migration(BOB, onCurve), { ...pump, pool: wallet(34) })];
+    const { store, slots } = world([curve]);
+    const report = read(store, [curve, ...pools, fixture(4, migration(CAROL, wallet(33)), pump)]);
+    assert.equal(report.conflicts.length, 3);
+    assert.deepEqual([slots("alice"), slots("bob"), slots("carol")], [[], [], []]);
+    read(store, [curve, pools[0]!, fixture(4, migration(CAROL, wallet(33)), pump)]);
+    assert.deepEqual([slots("alice"), slots("carol")], [[2], []]);
+  });
+
   test("accepted records that contradict each other are all withheld", () => {
     for (const [a, b] of [
       [fixture(1, trade(ALICE)), fixture(2, trade(BOB), { mint: M2 })], [fixture(1, launch(ALICE)), fixture(2, launch(BOB))],
@@ -238,14 +302,15 @@ describe("a contradicted record is isolated in the tracking store", () => {
     assert.deepEqual(read(store, [...events, wrong]).conflicts.map(conflict => conflict.eventId), [wrong.id]);
   });
 
+  const conflicts = (events: readonly FixtureEvent[]) => {
+    try { projectEvents(raw(events)); } catch (error) { return /^Conflicting /.test((error as Error).message); }
+    return false;
+  };
+  const seeded = (state: number) => (limit: number) => (state = (state * 48271) % 2147483647) % limit;
+
   /** Seeded worlds, checked against the projection on every pair of events. */
   test("random identity contradictions withhold exactly the entangled records", () => {
-    let state = 40;
-    const below = (limit: number) => (state = (state * 48271) % 2147483647) % limit;
-    const conflicts = (events: readonly FixtureEvent[]) => {
-      try { projectEvents(raw(events)); } catch (error) { return /^Conflicting /.test((error as Error).message); }
-      return false;
-    };
+    const below = seeded(40);
     let contradicted = 0;
     for (let round = 0; round < 60; round++) {
       const events = Array.from({ length: 4 + below(6) }, (_, at) => {
@@ -266,6 +331,47 @@ describe("a contradicted record is isolated in the tracking store", () => {
       assert.equal(conflicts(events.filter(event => !withheld.has(event.id))), false);
     }
     assert.ok(contradicted > 20 && contradicted < 60, String(contradicted));
+  });
+
+  /** One project in two snapshots. A decoded account states only its own part of the route. */
+  test("random second snapshots lose only what is refuted or stays unsettled", () => {
+    const below = seeded(41);
+    const accounts = [101, 107].map(slot => replayFixture().find(event => event.slot === slot)!);
+    const [curve, pool] = accounts.map(({ payload }) => payload.type === "account" ? payload.address : "") as [string, string];
+    // The same pool with another quote mint, at byte 75 of its account.
+    const paired = accounts.map(event => event.payload.type !== "account" || event.slot !== 107 ? event : { ...event,
+      payload: { ...event.payload, dataHex: event.payload.dataHex.slice(0, 150) + "33".repeat(32) + event.payload.dataHex.slice(214) } })[1]!;
+    assert.ok(conflicts([accounts[1]!, { ...paired, signature: "synthetic-w40-paired", id: "synthetic-w40-paired:0" }]));
+    const pump = { projectId: accounts[0]!.projectId, mint: accounts[0]!.mint };
+    // The same curve address under another program, with this project's mint in the account.
+    const meteora = replayFixture().find(event => event.slot === 201)!;
+    const hex = (address: string) => Buffer.from(new PublicKey(address).toBytes()).toString("hex");
+    const foreign = meteora.payload.type !== "account" ? meteora : { ...meteora, ...pump,
+      payload: { ...meteora.payload, address: curve, dataHex: meteora.payload.dataHex.replace(hex(meteora.mint), hex(pump.mint)) } };
+    assert.ok(conflicts([accounts[0]!, foreign]));
+    const claim = (event: FixtureEvent) => event.payload.type === "launch" ? "launch" : "route";
+    let rescued = 0, unsettled = 0;
+    for (let round = 0; round < 400; round++) {
+      const events = Array.from({ length: 4 + below(5) }, (_, at) => {
+        const who = [ALICE, BOB, CAROL][below(3)]!, kind = below(4);
+        if (kind === 0) return fixture(at + 1, launch(below(3) === 0 ? who : ALICE), { ...pump, blockTime: epoch });
+        if (kind === 1) return { ...[...accounts, paired, foreign][below(4)]!, signature: "synthetic-w40-account-" + at, id: "synthetic-w40-account-" + at + ":0", slot: at + 1 };
+        return fixture(at + 1, migration(who, below(4) === 0 ? wallet(33) : curve), { ...pump, pool: below(4) === 0 ? wallet(34) : pool });
+      });
+      const store = new WalletTrackingStore({ enabled: true });
+      const early = events.filter((_, at) => (at + round) % 3 === 0);
+      const refused = new Set(read(store, early).conflicts.map(conflict => conflict.eventId.split(":")[0]));
+      const known = early.filter(event => !refused.has(event.signature));
+      const incoming = events.filter(event => !known.includes(event));
+      const refuted = incoming.filter(event => known.some(other => conflicts([other, event])));
+      const open = incoming.filter(event => !refuted.includes(event));
+      const doubted = new Set(open.filter(a => open.some(b => a !== b && conflicts([a, b]))).map(claim));
+      const lost = [...refuted, ...open.filter(event => doubted.has(claim(event)))].map(event => event.signature).sort();
+      assert.deepEqual(read(store, events).conflicts.map(conflict => conflict.eventId.split(":")[0]).sort(), lost, `round ${round}`);
+      if (open.some(event => !doubted.has(claim(event)) && refuted.some(other => claim(other) === claim(event)))) rescued++;
+      if (doubted.size > 0 && refuted.length > 0) unsettled++;
+    }
+    assert.ok(rescued > 60 && unsettled > 20, `${rescued} ${unsettled}`);
   });
 
   test("attribution read from one event equals the projection's", () => {
@@ -352,7 +458,8 @@ describe("a withheld record raises no activity alert", () => {
     const held = () => summarizeWalletTrackingSnapshot(store, "alice", raw([event]), { notices: [notice] }).notices;
     assert.deepEqual([allowed(), held().allowed.length, held().withheld], [true, 1, 0]);
     for (const events of [[event, { ...event, payload: trade(BOB) }], [{ ...event, payload: trade(BOB) }],
-      [event, { ...event, blockTime: epoch + 6 }]]) {
+      [event, { ...event, blockTime: epoch + 6 }], [{ ...event, payload: trade(ALICE, "sell") }],
+      [{ ...event, payload: { ...trade(ALICE), baseSize: 18n } as FixturePayload }]]) {
       read(store, events);
       assert.equal(walletActivityNotificationEvent(store, "alice", own, activityId), null);
       assert.equal(walletActivityNotificationEvent(store, "bob", bobs, activityId), null);

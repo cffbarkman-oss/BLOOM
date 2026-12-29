@@ -10,6 +10,10 @@ Without it, that wallet could not learn that a later snapshot contradicts the
 record it saw. The activity feed already held the same pseudonymous address. It has the
 lifetime and the size limit of the occurrence index it is part of.
 
+An occurrence keeps a digest of its accepted facts. It now covers the payload as
+well. A replay that changes the side or a size can therefore be told apart. The
+index keeps that one SHA-256 digest, and no amount, side or holder list.
+
 The portfolio store remembers which observation times are contested. The key is
 the public wallet address and mint, or the mint alone for a price. It keeps no rejected value. Each
 contested time belongs to a stored observation, and at most one contested
@@ -23,4 +27,4 @@ state, so both groups stay as they are.
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `wallet-portfolio` | `packages/wallet-tracking/src/portfolio.ts` | `970373c38f3a48fb-6be0d54ee6a89be3-4b6c7f02d27c6231-b2ee80909a819228` |
-| `wallet-tracking` | `packages/wallet-tracking/src/store.ts` | `a0f91ba082679cfe-3d5bb8687ab90691-c7b069d705505cd5-1d1fb4a901888b3d` |
+| `wallet-tracking` | `packages/wallet-tracking/src/store.ts` | `37020ec0f6a266ca-0382964d5a5baad2-c1492eca80e77bb0-7fc5dee2f422ed51` |

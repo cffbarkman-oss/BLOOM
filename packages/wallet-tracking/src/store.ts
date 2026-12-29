@@ -461,7 +461,18 @@ interface Reading {
   readonly address: string | null;
   readonly fingerprint: string;
 }
-/** Read from the event alone, so that no other record can change it. */
+/** One text for equal payloads, whatever the order of their keys. A bigint is written bare with an
+ * "n", which no other value can produce. An undefined field states nothing, so it is left out. */
+function payloadText(value: unknown): string {
+  if (typeof value === "bigint") return value + "n";
+  if (Array.isArray(value)) return "[" + value.map(payloadText).join() + "]";
+  if (value === null || typeof value !== "object") return String(JSON.stringify(value));
+  const fields = Object.entries(value).filter(([, field]) => field !== undefined).sort(([a], [b]) => a < b ? -1 : 1);
+  return "{" + fields.map(([key, field]) => JSON.stringify(key) + ":" + payloadText(field)).join() + "}";
+}
+/** Read from the event alone, so that no other record can change it. The digest covers the payload,
+ * so a replay with another side or size differs. It leaves out the transaction position, which may
+ * become known later and which no view shows. */
 function readEvent(event: FixtureEvent, programs: ProgramRegistry, venues: VenueRegistry): Reading {
   const venue = venues.get(event.programId);
   const admitted = decodePipelineEvent("wallet-tracking-source", event, programs, venue).status === "decoded";
@@ -479,7 +490,7 @@ function readEvent(event: FixtureEvent, programs: ProgramRegistry, venues: Venue
     default: break;
   }
   const address = isWalletAddress(participant) ? participant : null;
-  return { admitted, category, address, fingerprint: identity(payload.type, admitted ? "decoded" : "unknown", category,
+  return { admitted, category, address, fingerprint: identity(payloadText(payload), admitted ? "decoded" : "unknown", category,
     address, event.projectId, event.mint, event.programId, event.pool ?? null, event.slot, event.blockTime) };
 }
 
@@ -505,12 +516,25 @@ function identityClaim({ payload }: FixtureEvent): "launch" | "route" | null {
   }
 }
 
+/** The few claims that state everything which these agreeing claims of one project state. For each
+ * identity fact the projection names the record it was read from. A new claim that contradicts any
+ * of the claims also contradicts one of these, so each test can stay small. */
+function identityWitnesses(claims: readonly FixtureEvent[], venues: VenueRegistry): readonly FixtureEvent[] {
+  const [project] = projectEvents({ synthetic: true, read: () => claims }, venues).projects.values();
+  if (project === undefined) return claims;
+  const { launch, curveId, curveProgramId, poolId, poolProgramId, poolLinks } = project.finalized;
+  const facts = [launch, curveId, curveProgramId, poolId, poolProgramId, ...poolLinks.map(link => link.poolEvidence)];
+  const named = new Set(facts.map(fact => fact.evidence?.id));
+  return claims.filter(claim => named.has(claim.id));
+}
+
 /** The events to withhold because the projection finds their identities contradictory.
  *
  * Records accepted by an earlier refresh stay, as saved records do in the projection, unless
- * they contradict each other. The projection then admits new events one by one, so the first in
- * replay order wins. A replaced snapshot gives no such order of trust, so all of the new
- * sides are withheld. The work is linear in the events, and only a contradictory snapshot costs more. */
+ * they contradict each other. A new record that contradicts them is withheld alone. The projection
+ * admits the other new events one by one, so the first in replay order wins. A replaced snapshot
+ * gives no such order of trust. If those events still contradict each other, all are withheld.
+ * The work is linear in the events, and only a contradictory snapshot costs more. */
 function identityConflicts(events: readonly FixtureEvent[], venues: VenueRegistry,
   known: (event: FixtureEvent) => boolean): readonly FixtureEvent[] {
   if (!contradictory(events, venues)) return [];
@@ -535,8 +559,15 @@ function identityConflicts(events: readonly FixtureEvent[], venues: VenueRegistr
     for (const claim of ["launch", "route"] as const) {
       const claims = group.filter(event => identityClaim(event) === claim);
       if (claims.length < 2 || !contradictory(claims, venues)) continue;
-      const settled = !contradictory(claims.filter(known), venues);
-      for (const event of claims) if (!settled || !known(event)) withheld.add(event.id);
+      const accepted = claims.filter(known);
+      let doubted: readonly FixtureEvent[] = claims;
+      if (accepted.length > 0 && !contradictory(accepted, venues)) {
+        const witnesses = identityWitnesses(accepted, venues);
+        for (const event of claims) if (!known(event) && contradictory([...witnesses, event], venues)) withheld.add(event.id);
+        const open = claims.filter(event => !withheld.has(event.id));
+        doubted = contradictory(open, venues) ? open.filter(event => !known(event)) : [];
+      }
+      for (const event of doubted) withheld.add(event.id);
     }
   }
   // What these rules do not separate still fails the refresh.
