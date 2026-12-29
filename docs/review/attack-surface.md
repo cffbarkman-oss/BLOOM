@@ -1436,6 +1436,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/backpack.ts](../../packages/venues/src/backpack.ts) | `parseBackpackAssets`, `parseBackpackMarkets`, `parseBackpackTicker` |
 | [packages/venues/src/bonkswap.ts](../../packages/venues/src/bonkswap.ts) | `BigInt`, `decodeBonkswapPool` |
 | [packages/venues/src/boop.ts](../../packages/venues/src/boop.ts) | `BigInt`, `decodeBoopBondingCurve` |
+| [packages/venues/src/bridge-ask.ts](../../packages/venues/src/bridge-ask.ts) | `BigInt`, `JSON.parse`, `parseReply` |
 | [packages/venues/src/dexscreener-pairs.ts](../../packages/venues/src/dexscreener-pairs.ts) | `parseDexScreenerPairs` |
 | [packages/venues/src/goplus-evm.ts](../../packages/venues/src/goplus-evm.ts) | `BigInt`, `decodeGoPlusEvmTokenSecurity` |
 | [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `decode`, `decodeGoPlusTokenSecurity`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
@@ -1447,6 +1448,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/launchlab-launch-ix.ts](../../packages/venues/src/launchlab-launch-ix.ts) | `TextEncoder` |
 | [packages/venues/src/launchlab-platform-profile.ts](../../packages/venues/src/launchlab-platform-profile.ts) | `decodeLaunchLabPlatformConfig` |
 | [packages/venues/src/launchlab-trade-event.ts](../../packages/venues/src/launchlab-trade-event.ts) | `decodeLaunchLabTradeEvent` |
+| [packages/venues/src/mayan-swift-quote.ts](../../packages/venues/src/mayan-swift-quote.ts) | `BigInt` |
 | [packages/venues/src/meteora-dlmm-quote.ts](../../packages/venues/src/meteora-dlmm-quote.ts) | `BigInt`, `decodeDlmmFeeParameters`, `validateFees` |
 | [packages/venues/src/meteora-dlmm.ts](../../packages/venues/src/meteora-dlmm.ts) | `BigInt`, `decodeMeteoraLbPair` |
 | [packages/venues/src/moonshot.ts](../../packages/venues/src/moonshot.ts) | `BigInt`, `decodeMoonshotCurve` |
