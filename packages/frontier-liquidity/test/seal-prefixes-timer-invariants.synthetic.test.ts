@@ -62,12 +62,15 @@ function bankAt(b: Binding, step: Checkpoint, binary?: Uint8Array): Account[] {
   state.writeBigUInt64LE(cliff, 264);
   state.writeBigInt64LE(1_700_000_000n, 272);
   state.writeBigUInt64LE(b.accrued, 280);
-  const mint = Buffer.alloc(82);
-  mint[45] = 1;
   return [
     ...deployment(b.program, binary),
     { address: b.state, owner: b.program, executable: false, data: state },
-    ...[b.principalMint, b.feeMint].map(address => ({ address, owner: token, executable: false, data: Buffer.from(mint) })),
+    ...[b.principalMint, b.feeMint].map(address => {
+      const data = Buffer.alloc(82);
+      data.writeBigUInt64LE((address === b.principalMint ? b.principal : b.initialFeeBalance) + 1_000n, 36);
+      data[45] = 1;
+      return { address, owner: token, executable: false, data };
+    }),
     ...[vaultA, vaultB].map(vault => tokenRow(vault, b.principalMint, owner, vault === step.position ? b.principal : 0n)),
     tokenRow(b.fees, b.feeMint, owner, b.initialFeeBalance - step.claimed),
     tokenRow(b.intake, b.feeMint, receiver, step.claimed),
@@ -148,23 +151,26 @@ test("missing, coerced or reformatted seal fields never verify", () => {
   }
 });
 
-test("a short program id passes only the standalone seal", () => {
-  // Current behavior: verifySealedProgram never checks that the id has 32 bytes. Every real address
-  // does, so only invented rows can reach this. verifyPrefixes refuses the same id when it derives custody.
+test("the seal and state require full 32-byte addresses", () => {
+  // Matching loader links and custody PDAs cannot legitimize short seeds.
+  const history = historyOf();
   for (const size of [0, 31]) {
     const program = key(2, size);
-    assert.equal(verifySealedProgram({ ...labels, program, binaryHash: base.binaryHash }, deployment(program)), base.binaryHash);
-    const history = historyOf();
+    assert.throws(() => verifySealedProgram({ ...base, program }, deployment(program)), refusal, String(size));
     assert.throws(() => verify({ ...history, b: { ...history.b, program } }), /Invalid public key/, String(size));
+    assert.throws(() => verify(historyOf({ state: key(3, size) })), refusal, String(size));
   }
-  assert.throws(() => verifySealedProgram({ ...labels, program: key(2, 33), binaryHash: base.binaryHash }, deployment(base.program)), /32 bytes/);
-  // Current behavior: a short state address passes too, because no account stores it for comparison here.
-  const state = key(3, 31);
-  assert.equal(verify(historyOf({ state })).pool.address, state);
+  for (const invalid of [key(0, 33), key(2, 33), "0".repeat(32)]) {
+    assert.throws(() => verifySealedProgram({ ...base, program: invalid }, deployment(base.program)), refusal);
+    assert.throws(() => verify({ ...history, b: { ...history.b, state: invalid } }), refusal);
+  }
+  const program = key(0);
+  assert.equal(verifySealedProgram({ ...base, program }, deployment(program)), base.binaryHash);
+  assert.equal(verify(historyOf({ state: key(0) })).pool.address, key(0));
   assert.throws(() => verify(historyOf({ genesis: key(1, 33) })), refusal);
 });
 
-// The half-open byte ranges the verifiers read in each account. Token amounts are floors and have their own tests.
+// Fixed evidence fields. Token balances and mint supplies have separate boundary tests.
 type Ranges = [from: number, to: number][];
 const tokenRanges: Ranges = [[0, 64], [72, 76], [108, 113], [129, 133]];
 const mintRanges: Ranges = [[0, 4], [45, 50]];
@@ -192,12 +198,11 @@ test("flipping the top bit of any evidence byte refuses the bank", () => {
 });
 
 test("bytes outside the evidence ranges change only the bank reference", () => {
-  // Current behavior: nothing reads the deploy slot, the reserved header, the state padding, the delegated amount
-  // or the keys behind unset options. Mint supply and decimals are unread too, so a supply below the principal passes.
+  // Mint decimals, state padding and keys behind unset options remain unread.
   const history = replaced();
   const clean = verify(history);
   for (const [name, address, ranges] of evidence) {
-    const amount: Ranges = ranges === tokenRanges ? [[64, 72]] : [];
+    const amount: Ranges = ranges === tokenRanges ? [[64, 72]] : ranges === mintRanges ? [[36, 44]] : [];
     let unread = 0;
     const proof = verify(withBytes(history, 1, address, data => {
       for (let offset = 0; offset < data.length; offset++) {

@@ -434,6 +434,7 @@ test("history reads pass redirect error to the transport beside the signal", asy
       assert.deepEqual(init, {
         method: "POST", headers: { "content-type": "application/json" }, redirect: "error", ...options,
       }, method);
+      if ("signal" in options) assert.strictEqual(init.signal, signal, method);
     }
   }
 });

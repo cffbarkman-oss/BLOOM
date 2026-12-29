@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { requireReconCompliance } from "@bark/compliance";
 import { isWalletAddress, WalletTrackingInputError, WalletTrackingStore } from "./store.js";
-import type { TrackedWallet, TrackingChain } from "./types.js";
+import type { TrackedWallet, TrackingChain, WalletFreshnessLevel } from "./types.js";
 
 type Unknown = "unknown";
 
@@ -95,6 +95,48 @@ export interface PortfolioSnapshot {
   readonly totalValueBaseUnits: string | Unknown;
   readonly excludedCount: number;
 }
+
+/** Every reason why a portfolio is not current, with the level it gives. The first reason in this
+ * order that applies decides the level: missing or withheld facts outrank old ones. */
+export const PORTFOLIO_FRESHNESS_REASONS = Object.freeze({
+  /** No holding was observed, which is not an empty portfolio. */
+  "coverage-unknown": "unknown",
+  /** Observations of one time contradict each other, so the fact they state is withheld. */
+  "conflicting-observations": "partial",
+  /** The tracking store withholds a contradicted record that names this wallet. */
+  "conflicting-activity": "partial",
+  "amount-unknown": "partial",
+  "price-unknown": "partial",
+  /** An amount or a price is older than the age limit. */
+  "stale-amount": "stale",
+  "stale-price": "stale",
+} as const satisfies Record<string, WalletFreshnessLevel>);
+export type PortfolioFreshnessReason = keyof typeof PORTFOLIO_FRESHNESS_REASONS;
+
+export interface PortfolioFreshness {
+  /** "current" when there is no reason against it. The coverage stays partial even then. */
+  readonly level: WalletFreshnessLevel;
+  /** In PORTFOLIO_FRESHNESS_REASONS order. */
+  readonly reasons: readonly PortfolioFreshnessReason[];
+  readonly asOf: number;
+  /** A fact of exactly this age is still fresh. */
+  readonly maxAgeSeconds: number;
+}
+
+/** One fact that the view withholds, because observations of it contradict each other. It
+ * names neither claim. */
+export interface PortfolioConflict {
+  readonly synthetic: true;
+  readonly mint: string;
+  readonly fact: "amount" | "decimals" | "price";
+}
+
+/** The live view. Recorded closes keep the plain snapshot, in which a withheld fact is unknown. */
+export interface PortfolioView extends PortfolioSnapshot {
+  readonly freshness: PortfolioFreshness;
+  /** By mint, then amount, decimals, price. */
+  readonly conflicts: readonly PortfolioConflict[];
+}
 export interface PortfolioStoreOptions {
   readonly tracking: WalletTrackingStore;
   readonly quoteMint: string;
@@ -115,6 +157,7 @@ const MAX_HISTORY_PER_TRACKING = 200;
 const MAX_ENTRIES = 100000;
 const MAX_SNAPSHOTS = 5000;
 const labels = { synthetic: true, indicative: true } as const;
+const FRESHNESS_REASONS = Object.keys(PORTFOLIO_FRESHNESS_REASONS) as readonly PortfolioFreshnessReason[];
 
 function fail(message: string): never {
   throw new WalletTrackingInputError("bad_request", message);
@@ -157,6 +200,38 @@ function lowerBound(history: readonly { readonly observedAt: number }[], time: n
 function allowedKeys(value: object, allowed: readonly string[]): boolean {
   return Reflect.ownKeys(value).every(key => typeof key === "string" && allowed.includes(key));
 }
+/** Where a contested time belongs: a wallet's position in one mint, or a mint's price. */
+function positionKey(address: string, mint: string): string {
+  return address + ":" + mint;
+}
+/** What an observation claims at its time. The source is not part of the claim, so
+ * two sources that agree are never a contradiction. */
+function claimOf(observation: PositionObservation | PortfolioPriceObservation): readonly unknown[] {
+  if (!("kind" in observation)) return [observation.decimals, observation.numerator, observation.denominator];
+  return observation.kind === "balance" ? [observation.kind, observation.amountBaseUnits]
+    : [observation.kind, observation.from, observation.deltaBaseUnits, observation.complete];
+}
+
+/** How far one snapshot can be relied on, judged from the snapshot alone. It also reads a recorded
+ * close. The age limit is the store's own `staleSeconds`; `withheld` adds what the snapshot
+ * cannot show, and the store's view passes it. */
+export function portfolioFreshness(snapshot: PortfolioSnapshot, maxAgeSeconds: number,
+  withheld: { readonly observations?: boolean; readonly activity?: boolean } = {}): PortfolioFreshness {
+  if (!validTime(maxAgeSeconds)) fail("Invalid portfolio age limit");
+  const { asOf, holdings } = snapshot;
+  const held: Partial<Record<PortfolioFreshnessReason, boolean>> = {
+    "coverage-unknown": snapshot.coverage === "unknown",
+    "conflicting-observations": withheld.observations === true,
+    "conflicting-activity": withheld.activity === true,
+    "amount-unknown": holdings.some(holding => holding.amountBaseUnits === "unknown"),
+    "price-unknown": holdings.some(holding => holding.price === "unknown"),
+    "stale-amount": holdings.some(holding => asOf - holding.observedAt > maxAgeSeconds),
+    "stale-price": holdings.some(({ price }) => price !== "unknown" && asOf - price.observedAt > maxAgeSeconds),
+  };
+  const reasons = Object.freeze(FRESHNESS_REASONS.filter(reason => held[reason] === true));
+  return Object.freeze({ level: reasons[0] === undefined ? "current" : PORTFOLIO_FRESHNESS_REASONS[reasons[0]],
+    reasons, asOf, maxAgeSeconds });
+}
 const observationKeys = ["synthetic", "chain", "mint", "source", "observedAt"] as const;
 const positionKeys = [...observationKeys, "address", "decimals"] as const;
 const priceKeys = [...observationKeys, "decimals", "numerator", "denominator", "quoteMint", "quoteDecimals", "candleClosed"] as const;
@@ -177,6 +252,11 @@ export class PortfolioStore {
   readonly #prices = new Map<string, readonly PortfolioPriceObservation[]>();
   readonly #histories = new Map<string, Map<string, readonly PortfolioSnapshot[]>>();
   readonly #tombstones = new Set<string>();
+  /** Times with contradictory claims, by position or mint. Each one is the time of a stored
+   * observation, so the observation limit bounds them too. */
+  readonly #contested = new Map<string, Set<number>>();
+  /** The latest refused observation of another precision, by position. */
+  readonly #contestedDecimals = new Map<string, number>();
   #observations = 0;
   #snapshotCount = 0;
 
@@ -219,15 +299,19 @@ export class PortfolioStore {
 
   /** Commit only accepted, non-contradictory facts. Same timestamps cannot
    * be resolved by arrival order, lexical source order or hidden tie-breaks.
-   * Returns false for an exact repeat and throws before any change.
+   * Returns false for an exact repeat and throws before any stored fact changes.
+   * A refused contradiction still marks that time as contested. The first claim to
+   * arrive need not be the true one, so a snapshot shows neither until a later fact.
    * Histories stay in time order and never leave this class.
    * Adding in place is therefore safe. */
-  #insert<T extends ObservationMetadata>(history: readonly T[], observation: T): boolean {
+  #insert<T extends PositionObservation | PortfolioPriceObservation>(key: string, history: readonly T[],
+    observation: T): boolean {
     const place = lowerBound(history, observation.observedAt);
     const existing = history[place];
     if (existing?.observedAt === observation.observedAt) {
-      if (!isDeepStrictEqual(existing, observation)) fail("Conflicting synthetic portfolio observation");
-      return false;
+      if (isDeepStrictEqual(existing, observation)) return false;
+      this.#contest(key, history, observation);
+      fail("Conflicting synthetic portfolio observation");
     }
     if (this.#observations >= this.#maxEntries) capacity();
     // The only writer: everywhere else a history is read-only.
@@ -237,16 +321,29 @@ export class PortfolioStore {
     return true;
   }
 
+  /** Mark the time of a refused observation when a stored one claims something else for it. */
+  #contest(key: string, history: readonly (PositionObservation | PortfolioPriceObservation)[],
+    refused: PositionObservation | PortfolioPriceObservation): void {
+    const stored = history[lowerBound(history, refused.observedAt)];
+    if (stored?.observedAt !== refused.observedAt || isDeepStrictEqual(claimOf(stored), claimOf(refused))) return;
+    this.#contested.set(key, (this.#contested.get(key) ?? new Set<number>()).add(refused.observedAt));
+  }
+
   #position(observation: PositionObservation): void {
     const positions = this.#positions.get(observation.address) ?? new Map<string, readonly PositionObservation[]>();
     const history = positions.get(observation.mint) ?? [];
+    const key = positionKey(observation.address, observation.mint);
     if (!positions.has(observation.mint) && positions.size >= MAX_POSITIONS) capacity();
     if (observation.decimals !== "unknown") {
       // Stored known precisions all agree, so the first one speaks for the rest.
       const known = history.find(entry => entry.decimals !== "unknown");
-      if (known && known.decimals !== observation.decimals) fail("Conflicting portfolio mint precision");
+      if (known && known.decimals !== observation.decimals) {
+        this.#contest(key, history, observation);
+        this.#contestedDecimals.set(key, Math.max(observation.observedAt, this.#contestedDecimals.get(key) ?? 0));
+        fail("Conflicting portfolio mint precision");
+      }
     }
-    if (!this.#insert(history, observation)) return;
+    if (!this.#insert(key, history, observation)) return;
     positions.set(observation.mint, history);
     this.#positions.set(observation.address, positions);
     this.#observations++;
@@ -294,7 +391,7 @@ export class PortfolioStore {
       normalized = { ...meta, decimals: observation.decimals, numerator: observation.numerator, denominator: observation.denominator };
     }
     const marks = this.#prices.get(observation.mint) ?? [];
-    if (!this.#insert(marks, normalized)) return;
+    if (!this.#insert(observation.mint, marks, normalized)) return;
     this.#prices.set(observation.mint, marks);
     this.#observations++;
   }
@@ -305,7 +402,8 @@ export class PortfolioStore {
     return this.tracking.get(userId, trackingId);
   }
 
-  #snapshot(tracked: TrackedWallet, now: number): PortfolioSnapshot {
+  #snapshot(tracked: TrackedWallet, now: number): Pick<PortfolioView, "conflicts"> & { readonly snapshot: PortfolioSnapshot } {
+    const conflicts: PortfolioConflict[] = [];
     const holdings: PortfolioHolding[] = [];
     let total = 0n;
     let included = 0;
@@ -318,6 +416,15 @@ export class PortfolioStore {
       while (start > 0 && entries[start]!.kind !== "balance") start--;
       const anchor = entries[start]!;
       let amount: bigint | Unknown = anchor.kind === "balance" ? anchor.amountBaseUnits : "unknown";
+      const key = positionKey(tracked.address, mint);
+      const contested = this.#contested.get(key);
+      if (contested !== undefined && [...contested].some(time => time >= anchor.observedAt && time <= now)) {
+        amount = "unknown";
+        conflicts.push({ synthetic: true, mint, fact: "amount" });
+      }
+      // A precision is timeless, so any refused one counts until a later observation states it again.
+      const decimals = (this.#contestedDecimals.get(key) ?? -1) >= latest.observedAt ? "unknown" : latest.decimals;
+      if (decimals !== latest.decimals) conflicts.push({ synthetic: true, mint, fact: "decimals" });
       // Only transfers follow. Once one breaks the chain, the amount stays unknown.
       for (let next = start + 1; next < end && amount !== "unknown"; next++) {
         const entry = entries[next]!;
@@ -334,35 +441,46 @@ export class PortfolioStore {
       let valueBaseUnits: string | Unknown = "unknown";
       const marks = this.#prices.get(mint) ?? [];
       const mark = marks[lowerBound(marks, now + 1) - 1];
-      if (mark && latest.decimals !== "unknown" && mark.decimals === latest.decimals &&
+      const priceContested = mark !== undefined && this.#contested.get(mint)?.has(mark.observedAt) === true;
+      if (priceContested) conflicts.push({ synthetic: true, mint, fact: "price" });
+      if (mark && !priceContested && decimals !== "unknown" && mark.decimals === decimals &&
           mark.numerator !== "unknown") {
         const stale = now - mark.observedAt > this.#staleSeconds;
         price = Object.freeze({ ...labels, source: mark.source, observedAt: mark.observedAt,
           stale, numerator: mark.numerator.toString(), denominator: mark.denominator.toString() });
         if (!stale && amount !== "unknown") {
-          const value = amount * mark.numerator / (mark.denominator * 10n ** BigInt(latest.decimals));
+          const value = amount * mark.numerator / (mark.denominator * 10n ** BigInt(decimals));
           valueBaseUnits = value.toString();
           total += value;
           included++;
         }
       }
-      holdings.push(Object.freeze({ ...labels, mint, decimals: latest.decimals,
+      holdings.push(Object.freeze({ ...labels, mint, decimals,
         amountBaseUnits: amount === "unknown" ? amount : amount.toString(), observedAt: latest.observedAt,
         source: latest.source, price, valueBaseUnits }));
     }
     holdings.sort((a, b) => a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0);
-    return Object.freeze({ ...labels, trackingId: tracked.id, address: tracked.address, chain: this.tracking.chain,
+    // A stable sort, so one mint keeps the order in which its facts were read above.
+    conflicts.sort((a, b) => a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0);
+    const snapshot: PortfolioSnapshot = Object.freeze({ ...labels, trackingId: tracked.id, address: tracked.address,
+      chain: this.tracking.chain,
       asOf: now, coverage: holdings.length === 0 ? "unknown" : "partial", holdings: Object.freeze(holdings),
       quoteMint: this.#quoteMint, quoteDecimals: this.#quoteDecimals,
       totalValueBaseUnits: included === 0 ? "unknown" : total.toString(), excludedCount: holdings.length - included });
+    return { snapshot, conflicts: Object.freeze(conflicts.map(conflict => Object.freeze(conflict))) };
   }
 
-  view(userId: string, trackingId: string, now: number): PortfolioSnapshot | null {
+  /** The current snapshot with its freshness and the facts it withholds. A contradiction, here
+   * or in the tracking store, always lowers the level, so such a portfolio never reads as current. */
+  view(userId: string, trackingId: string, now: number): PortfolioView | null {
     requireReconCompliance("privacy");
     const tracked = this.#membership(userId, trackingId);
     if (!tracked) return null;
     if (!validTime(now)) fail("Invalid portfolio timestamp");
-    return this.#snapshot(tracked, now);
+    const { snapshot, conflicts } = this.#snapshot(tracked, now);
+    const activity = this.tracking.activity(userId, trackingId, { limit: 1 });
+    return Object.freeze({ ...snapshot, conflicts, freshness: portfolioFreshness(snapshot, this.#staleSeconds,
+      { observations: conflicts.length > 0, activity: activity === null || activity.conflicts.length > 0 }) });
   }
 
   /** Record exactly once per accepted candle close, after the host stages
@@ -391,7 +509,7 @@ export class PortfolioStore {
     if (old.length && close.closedAt < old[old.length - 1]!.asOf) fail("Out-of-order portfolio candle close");
     const full = old.length >= MAX_HISTORY_PER_TRACKING;
     if (!full && this.#snapshotCount >= this.#maxSnapshots) capacity();
-    const next = this.#snapshot(tracked, close.closedAt);
+    const next = this.#snapshot(tracked, close.closedAt).snapshot;
     owned.set(trackingId, Object.freeze([...(full ? old.slice(1) : old), next]));
     this.#histories.set(userId, owned);
     if (!full) this.#snapshotCount++;

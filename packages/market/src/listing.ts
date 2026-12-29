@@ -1,7 +1,8 @@
 import { requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
-import type { ProjectId, Repository, Timestamp } from "@bark/project";
+import type { ProjectId, Repository, Timestamp, VersionedRecord } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionPolicy, type AdmissionSubject } from "./admission.js";
+import { immutable } from "./data.js";
 
 export type ListingStatus = "listed" | "pending" | "refused" | "delisted";
 export const DELIST_REASONS = ["owner-request", "listing-policy", "source-unavailable", "administrative"] as const;
@@ -91,6 +92,10 @@ function validateRecord(record: ListingRecord, projectId: ProjectId, previous: L
  * The host supplies origin evidence, the review actor and clock; no request can override policy.
  */
 export class ListingService {
+  /** Stored revisions that agreed with a full `get` of this project. Weak: an entry
+   * goes away with its revision. */
+  private readonly checked = new WeakMap<VersionedRecord<ListingRecord>, ProjectId>();
+
   constructor(
     private readonly repository: Repository<ListingRecord>,
     private readonly policy: AdmissionPolicy = barkOnlyAdmission,
@@ -103,6 +108,21 @@ export class ListingService {
     for (let i = 0; i < history.length; i++) validateRecord(history[i], projectId, history[i - 1]);
     if (!isDeepStrictEqual(history.at(-1), current.value)) throw new TypeError("Invalid listing revision history");
     return structuredClone({ record: current.value, history });
+  }
+
+  /** The status `get` reports. The repository is asked every time. The checks of
+   * `get` are skipped only for the same immutable revision that passed them for
+   * this project before. Anything else is a full `get`, also when the stored object
+   * cannot be read: a saved write must not fail on this shortcut. */
+  status(projectId: ProjectId): ListingStatus | undefined {
+    let stored: VersionedRecord<ListingRecord> | null | undefined;
+    try { if (this.get === ListingService.prototype.get) stored = this.repository.stored?.(projectId); } catch { /* `get` decides. */ }
+    if (stored && this.checked.get(stored) === projectId) return stored.value.status;
+    const detail = this.get(projectId);
+    try {
+      if (stored && detail !== null && isDeepStrictEqual(stored.value, detail.record) && immutable(stored)) this.checked.set(stored, projectId);
+    } catch { /* Not marked as checked, so the next read is a full one too. */ }
+    return detail?.record.status;
   }
 
   review(subject: AdmissionSubject, actorId: string, at: Timestamp): ListingHistory {

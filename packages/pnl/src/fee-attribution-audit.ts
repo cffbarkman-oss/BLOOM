@@ -24,8 +24,9 @@
  * observation. Otherwise "reconciled".
  *
  * Units: PnL figures and venue fees are in the wallet's single quote denomination (`quote`). Network
- * and priority fees are in lamports. Venue fees sit inside each fill's quoteSize, so realized PnL
- * already includes them and nothing here subtracts them again.
+ * and priority fees are in lamports. Indexed fills reflect venue fees when walletQuoteSize
+ * supplies the amount paid or received. The grossQuote count from fillsFromEvents marks the gap.
+ * This audit reconciles fee totals separately. It neither adjusts PnL nor proves venue fee coverage.
  *
  * The wallet total is periodFees over [0, Number.MAX_VALUE). A fill timed at exactly Number.MAX_VALUE
  * falls outside that window, and the audit then reports the wallet total as unbalanced.

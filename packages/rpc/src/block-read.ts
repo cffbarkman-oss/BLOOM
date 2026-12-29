@@ -30,17 +30,30 @@ export interface BlockRead {
   transactions: Map<string, BlockTransaction>;
 }
 
+const QUOTE = 0x22;
+const BACKSLASH = 0x5c;
+/** The names on the way to the list, by the depth of the object that holds them. */
+const PATH = [undefined, "result", "transactions"] as const;
+const LIST = PATH.length;
+
 /**
- * Cut `{"result":{"transactions":[{...},{...}]}}` into its transactions and the rest.
+ * Cut the elements of `result.transactions` out of an answer, wherever its chunks end.
  *
- * Every object at depth 3 inside a list is handed out and leaves a `0` behind. The rest is then a
- * small JSON document of its own. Its list must hold as many zeros as objects were handed out, so an
- * object taken from any other list shows.
+ * Each element must be an object. It is handed out and leaves a `0` behind, and the rest is then a small
+ * JSON document of its own, to be parsed as usual. Only the list under exactly that path counts, once: the
+ * same objects in another list stay in the rest.
  */
 function createSplitter(onTransaction: (text: Buffer, index: number) => void) {
   // 0 outside a string, 1 inside one, 2 just behind a backslash.
   let text = 0;
   let depth = 0;
+  /** How many containers around this byte are on the way to the list. LIST: the innermost of them is the list. */
+  let onPath = 0;
+  /** The last string outside the list, while it can still be a name on the path. */
+  let string = "";
+  /** The string before the last colon. */
+  let name = "";
+  let listed = false;
   let count = 0;
   /** The pieces so far of the transaction that the last chunk cut off. */
   let taken: Buffer[] | undefined;
@@ -56,21 +69,41 @@ function createSplitter(onTransaction: (text: Buffer, index: number) => void) {
         const byte = chunk[at]!;
         if (inText !== 0) {
           if (inText === 2) inText = 1;
-          else if (byte === 0x5c) inText = 2; // backslash
-          else if (byte === 0x22) inText = 0; // quote
-        } else if (byte === 0x22) {
+          else if (byte === BACKSLASH) inText = 2;
+          else if (byte === QUOTE) inText = 0;
+          // An escaped name keeps its backslash here. It then matches nothing, and the block is refused.
+          if (inText !== 0 && level < LIST && string.length < 16) string += String.fromCharCode(byte);
+          continue;
+        }
+        const opens = byte === 0x7b || byte === 0x5b; // { [
+        const inList = level === LIST && onPath === LIST;
+        if (inList && !(byte === 0x7b || byte === 0x5d || byte === 0x2c || byte <= 0x20)) { // { ] ,
+          throw new Error("block lists something that is not an object");
+        }
+        if (byte === QUOTE) {
           inText = 1;
-        } else if (byte === 0x7b || byte === 0x5b) { // { [
-          if (level === 3 && byte === 0x7b) {
+          string = "";
+        } else if (byte === 0x3a) { // colon
+          if (level < LIST) name = string;
+        } else if (opens) {
+          if (inList) {
             // Copies, here and below: a view would keep the whole chunk in memory.
             rest.push(new Uint8Array(chunk.subarray(from, at)), ZERO);
             from = at;
             taken = [];
+          } else if (level === onPath && level < LIST && (level === 0 || name === PATH[level])
+            && byte === (level + 1 === LIST ? 0x5b : 0x7b)) {
+            onPath += 1;
+            if (onPath === LIST) {
+              if (listed) throw new Error("block has two lists of transactions");
+              listed = true;
+            }
           }
           level += 1;
         } else if (byte === 0x7d || byte === 0x5d) { // } ]
           level -= 1;
-          if (level === 3 && taken !== undefined) {
+          if (level < onPath) onPath = level;
+          if (level === LIST && taken !== undefined) {
             const end = chunk.subarray(from, at + 1);
             onTransaction(taken.length === 0 ? end : Buffer.concat([...taken, end]), count);
             from = at + 1;
@@ -94,8 +127,10 @@ export async function readBlock(options: {
   address: string;
   slot: number;
   signal: AbortSignal;
+  /** The provider sent this HTTP status or RPC error code instead of a block. */
+  onFailure?: (code: number) => void;
 }): Promise<BlockRead> {
-  const { url, fetchImpl, address, slot, signal } = options;
+  const { url, fetchImpl, address, slot, signal, onFailure } = options;
   const response = await fetchImpl(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -111,6 +146,7 @@ export async function readBlock(options: {
     signal,
     redirect: "error",
   });
+  if (!response.ok) onFailure?.(response.status);
   const body = (response as { body?: ReadableStream<Uint8Array> | null }).body;
   if (body == null) throw new Error("block body is not a stream");
   const reader = body.getReader();
@@ -145,7 +181,10 @@ export async function readBlock(options: {
       }
     }
     const { rest, count } = splitter.end();
-    const block = readJsonRpcResult(rest, 1, (kind) => { throw new Error(kind); });
+    const block = readJsonRpcResult(rest, 1, (kind, code) => {
+      if (code !== undefined) onFailure?.(code);
+      throw new Error(kind);
+    });
     const list = isReadRecord(block) ? block.transactions : undefined;
     if (!isReadRecord(block) || !Array.isArray(list) || list.length !== count || !list.every((entry) => entry === 0)) {
       throw new Error("block is not a list of transactions");

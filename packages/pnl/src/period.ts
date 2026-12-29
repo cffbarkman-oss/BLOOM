@@ -15,7 +15,7 @@
  * months are calendar months, both made of those local days. The process time zone is never read.
  */
 
-import { PnlError, computePosition, type Fill, type Position } from "./pnl.js";
+import { IncrementalFifo, PnlError, type Fill } from "./pnl.js";
 
 export type PnlPeriodUnit = "day" | "week" | "month";
 
@@ -207,17 +207,13 @@ function periodLabel(unit: PnlPeriodUnit, first: number): string {
   return unit === "month" ? yearMonth : yearMonth + "-" + twoDigits(date);
 }
 
-function hasSlot(fill: Fill): boolean {
-  return fill.slot !== undefined && Number.isSafeInteger(fill.slot) && fill.slot >= 0;
-}
-
 /**
  * Buckets the realized PnL of one wallet's position in one mint into local calendar periods.
  *
- * Fills are validated by computePosition, whose errors (mixed quote denominations, unknown amounts,
+ * Fills use computePosition's validation. Its errors (mixed quote denominations, unknown amounts,
  * bad timestamps) propagate unchanged. Options are checked here and refused with a PnlError.
  */
-export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string, options: PnlPeriodOptions): PnlPeriodReport {
+export function realizedPnlByPeriod(fills: readonly Fill[], wallet: string, mint: string, options: PnlPeriodOptions): PnlPeriodReport {
   const unit = options?.unit;
   if (unit !== "day" && unit !== "week" && unit !== "month") {
     throw new PnlError("period unit must be day, week or month");
@@ -241,83 +237,21 @@ export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string,
     start = end;
   }
 
-  const whole = computePosition(fills, wallet, mint);
-  const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
-  const byTime = [...relevant].sort((a, b) => a.at - b.at);
-  const times = byTime.map((fill) => fill.at);
-  /** netBase[count]: bought minus sold base of the position's first `count` fills by time. */
-  const netBase = [0n];
-  for (const fill of byTime) netBase.push(netBase[netBase.length - 1]! + (fill.side === "buy" ? fill.baseSize : -fill.baseSize));
-  /** Number of the position's fills with at < instant. */
-  function countBefore(instant: number): number {
-    let low = 0;
-    let high = times.length;
-    while (low < high) {
-      const middle = (low + high) >>> 1;
-      if (times[middle]! < instant) low = middle + 1;
-      else high = middle;
-    }
-    return low;
-  }
-
-  // One computePosition per distinct prefix; the same prefix always gives the same position.
-  const byCount: Record<number, Position | undefined> = Object.create(null);
-  let orderUnknown = whole.orderUnknown;
-  function before(instant: number): Position {
-    const count = countBefore(instant);
-    let position = byCount[count];
-    if (position === undefined) {
-      position = count === relevant.length
-        ? whole
-        : computePosition(relevant.filter((fill) => fill.at < instant), wallet, mint);
-      byCount[count] = position;
-      orderUnknown ||= position.orderUnknown;
-    }
-    return position;
-  }
-
-  /**
-   * Base that FIFO sold without holdings before an instant: a prefix holds its net base plus the
-   * unmatched part of its sells, because FIFO drops exactly that part of an oversold sell.
-   */
-  function unmatchedBefore(instant: number): bigint {
-    return before(instant).baseHeld - netBase[countBefore(instant)]!;
-  }
-
-  for (const period of periods) {
-    const opening = before(period.start);
-    const closing = before(period.end);
-    period.fills = countBefore(period.end) - countBefore(period.start);
+  // The periods tile the timeline, so each one's end is the next one's start.
+  const edges = [...periods.map((period) => period.start), periods[periods.length - 1]!.end];
+  const { boundaries, whole, orderUnknown, timestampConflict } = IncrementalFifo.atBoundaries(fills, wallet, mint, edges);
+  periods.forEach((period, index) => {
+    const opening = boundaries[index]!;
+    const closing = boundaries[index + 1]!;
+    period.fills = closing.fills - opening.fills;
     period.realizedPnl = closing.realizedPnl - opening.realizedPnl;
     // Exact per period, also after an earlier oversold period; computePosition's flag only says
     // whether any sell before the instant was oversold.
-    period.oversold = unmatchedBefore(period.end) !== unmatchedBefore(period.start);
-  }
-
-  // The prefixes are FIFO prefixes only if no fill sorts into an earlier period than a fill before it
-  // in slot order. Fills in one slot share a block, so they must also share a period.
-  const edges = [...periods.map((period) => period.start), periods[periods.length - 1]!.end];
-  function periodOf(at: number): number {
-    let low = 0;
-    let high = edges.length;
-    while (low < high) {
-      const middle = (low + high) >>> 1;
-      if (edges[middle]! <= at) low = middle + 1;
-      else high = middle;
-    }
-    return low;
-  }
-  const slotted = relevant.filter(hasSlot).sort((a, b) => a.slot! - b.slot!);
-  const timestampConflict = slotted.some((fill, index) => {
-    if (index === 0) return false;
-    const previous = slotted[index - 1]!;
-    const earlier = periodOf(previous.at);
-    const later = periodOf(fill.at);
-    return previous.slot === fill.slot ? earlier !== later : earlier > later;
+    period.oversold = closing.unmatchedBase !== opening.unmatchedBase;
   });
 
-  const realizedBefore = before(periods[0]!.start).realizedPnl;
-  const realizedAfter = whole.realizedPnl - before(periods[periods.length - 1]!.end).realizedPnl;
+  const realizedBefore = boundaries[0]!.realizedPnl;
+  const realizedAfter = whole.realizedPnl - boundaries[boundaries.length - 1]!.realizedPnl;
   return {
     wallet,
     mint,

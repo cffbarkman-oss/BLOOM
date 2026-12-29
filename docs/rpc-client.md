@@ -6,7 +6,7 @@ indexer reads, and an **injected fetch** so every test runs offline.
 ~~~ts
 getSignaturesForAddress({ url, address, limit, before, until, fetchImpl })
 getTransaction({ url, signature, fetchImpl })
-createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs })
+createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs, spareAfterMs, catchUp })
 ~~~
 
 ---
@@ -24,7 +24,9 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
 | exactly one page of new rows and more: whole blocks, refusals, limits, waiting rows, gaps and random histories; reverted rows; waiting after status 429 | synthetic fixture |
+| blocks that lack rows, logs or times, rows in odd places of a listing, and listings longer than asked for | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
+| a stalled, trickling or slow read, with and without a spare copy | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
 That last row is the point of the split. The client is verified; the network is the remaining unknown,
@@ -80,6 +82,39 @@ ignores cancellation. The deadline does not preempt synchronous JavaScript or bo
 signature-list and JSON transaction reads. Outer cancellation still rejects the poll without marking
 transactions as delivered.
 
+`spareAfterMs` shortens the wait for a stalled signature-list or JSON transaction read. When such a
+read is quiet for that long, the fetcher can send a spare copy of it. The first complete answer wins
+and the other connection is closed. Quiet means fewer than 1,024 body bytes in the period, so a slow
+but moving download gets no spare.
+
+- A spare is sent only after ten fast answers in a row, over all lists and transactions. Fast means
+  never quiet for more than a fifth of `spareAfterMs`. A slower answer, a failure, an incomplete
+  spare or a refusal (HTTP 429, or RPC error 429, -32429 or -32005) starts the count
+  again. A provider that is always slow, or limits requests, is therefore read exactly as without the
+  option.
+- All reads share one spare at a time. While it is under way, and for a while after it is closed,
+  the fetcher sends four transactions ahead instead of five.
+- A spare transaction wins only with its block time, inner instructions and full logs. A spare list
+  wins only if it is not shorter or older than the last list used. Otherwise the read itself decides:
+  it still fails, retries and leaves gap evidence as without the option.
+- A silent spare is replaced, each time after a longer wait.
+- A spare makes its poll late, and a spare list is newer than the one it replaces, so rows can be
+  missed. Every poll keeps its normal list. Once the provider was fast ten times in a row again, one
+  extra list asks for 1,000 rows, back to the last list before the spare. The fetcher does not wait for
+  it, but a provider that serves one request at a time makes the next poll wait. There is one such list
+  per spare episode, and none after one has failed, until the fetcher is created again. While the
+  provider is fast, each poll then reads at most five of the rows it found, beside its own page. Rows that wait are counted in `status().unresolved`. They are not
+  `historyGaps`, because nobody has tried to read them.
+- If the extra list fails, takes longer than `spareAfterMs` or does not reach back far enough, rows can
+  stay missing, as without the option. The next batch then carries one loss row in `historyGaps`,
+  `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing. So does the batch after each
+  later spare. A process that stops while the list is under way records nothing.
+
+The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
+five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
+provider that suddenly turns very slow, handles one request at a time and works on after a request is
+closed also has to work off the spare. Trades then arrive up to one read later than without the option.
+
 Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
 query strings, fragments or user information. The bounded provider-body diagnostic is entirely
 redacted: arbitrary provider prose is not assumed free of private data. An unavailable body
@@ -92,37 +127,51 @@ WebSocket receive/open paths still require F16 review.
 From the second poll on, the fetcher asks for `limit + 1` rows and reads the newest `limit`. The extra row only
 shows whether the page starts right after the last one, so exactly `limit` new rows are not a loss. When none
 of the rows shown is known, rows in between were not read, or that cannot be ruled out (a short page, or
-`limit` 1000, which has no room for the extra row). By default they stay unread. The batch then carries
-gaps without a signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
-each such poll the slots on both sides of the stretch. After 1,000 of those a process adds no more, because
+`limit` 1000, which has no room for the extra row). By default they stay unread. The batch then carries gaps without a
+signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
+each such poll the known skipped slot(s) of the stretch. A process records strictly at most 1,000 loss rows, because
 every health check reads the gap journal. A first poll, a failed listing, an empty answer and a node that is
-behind the last listing leave no such gap.
+behind the last listing leave no such gap. A listing longer than asked for is cut before any row is read. What
+is cut off leaves such a gap, also in the first poll.
 
-**`catchUp: true`** reads them instead (`BARK_RPC_CATCH_UP=1` for `scripts/fetcher-rpc.mjs`; any value but
-`1`, `0` or empty stops the start). It is off by default for two reasons. On a busy address it costs up to
-about 530 MB per minute before compression. And the event store keeps every event in memory, so it fills up
-to 25 times sooner.
+**The most requests of one poll** are `2 * limit + 1` (the listing, and a transaction and a position for each row
+of a full page) plus one version sample per `versionSampleEvery` rows of a page: 22 for `scripts/fetcher-rpc.mjs`.
+A sample that is due beyond that number waits for the next poll. Two requests come on top for each row left over from an
+earlier poll: failed reads, and at most five rows found by looking back. Spare copies and the one list that looks
+back also come on top, but only with a provider that was fast until then. Nothing here needs a larger plan with a provider.
 
-With it, the poll lists the missing rows (up to 1,000, one request) and reads them within the number of
-requests that a full page of new rows costs anyway: `2 * limit + 1` and the version samples. Retries of
-earlier failed reads come on top, as before.
+**`catchUp: true`** also reads the rows that a page does not show (`BARK_RPC_CATCH_UP=1` for
+`scripts/fetcher-rpc.mjs`; any value but `1`, `0` or empty stops the start). It is off by default for two reasons.
+On a busy address it costs up to about 530 MB per minute before compression. And the event store keeps every
+event in memory, so it fills up to 25 times sooner. It does not raise the number of requests above.
 
-- If single reads fit, nothing else changes. If not, the slots with the most rows are read as **whole
-  blocks**, one request each. The body is taken apart while it arrives and only transactions that mention
-  the address are parsed. A block is megabytes, so three are in flight at most, and reading stops at 16 MiB.
+- The poll lists the missing rows (one request, up to 1,000 rows). If single reads fit, nothing else changes. If not,
+  the slots with the most rows are read as **whole blocks**, one request each. The body is taken apart while it
+  arrives, and only transactions that mention the address are parsed. A block is megabytes, so three are in
+  flight at most, and reading stops at 16 MiB.
+- Only the objects directly in `result.transactions` count as transactions. Anything else in that list refuses
+  the block, and so do the same objects under another name.
 - The first block of a poll has 2 seconds, the others 5 together. If the first one fails or is not in order,
   or if the time runs out with fewer than `3 * limit` rows read, blocks are left alone for 5 minutes (10
   seconds if they worked before), doubling up to an hour. The poll goes on with single reads, and lists
   older rows only if it can read some.
+- **A block is believed as far as it goes.** A listed success that it shows without metadata, logs or block time, or
+  with an error, is read alone. If that answer has no logs or time either, the read counts as failed: it is
+  retried, and after `maxReadAttempts` there is a gap. It is never taken as seen.
+- **Positions of a slot come from one list.** If a block lacks a signature that must be in the slot, or has one at
+  another position than it was delivered with, all its positions are dropped. A complete signature list replaces
+  them if a row of the slot is read alone in the same poll. Otherwise they stay unknown.
 - **Newest first.** What does not fit waits for later polls, at most `maxUnresolved` rows and 750 slots
-  (5 minutes). `status().unresolved` counts it.
+  (5 minutes). `status().unresolved` counts it. After a failed poll the rows that were already in hand wait too,
+  under the same limit.
 - **Waiting is on record.** Each poll puts the slots of all waiting rows on the batch, or on the error of a
-  failed poll, as `waitingGaps`. The scheduler keeps them in `<events>.pending.json` between polls, so
-  `/health` says `degraded` from the end of the poll that leaves rows waiting until they are stored. A stop or
-  a crash leaves the file. The next process cannot read those rows any more and records them as gaps for good.
-  What a poll listed when a stop cut it off, before it ended, is on no record.
-- Rows that are given up, or that the listing did not reach, leave the same gaps as above.
-- If the listing fails, the page is read as before and the loss is recorded.
+  failed poll, as `waitingGaps` (`{ slot, reason: "fetch-unavailable" }`). The scheduler keeps them in
+  `<events>.pending.json` between polls, so `/health` says `degraded` from the end of the poll that leaves rows
+  waiting until they are stored. A stop or a crash leaves the file. The next process cannot read those rows any
+  more and records them as gaps for good. What a poll listed when a stop cut it off, before it ended, is on no
+  record.
+- Rows that are given up, or that the listing did not reach, leave gaps without a signature: the slots at both ends
+  of the stretch. If the listing fails, the page is read as before and the loss is recorded.
 
 Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and
 no logs or accounts, and the indexer counts them as `failed`.

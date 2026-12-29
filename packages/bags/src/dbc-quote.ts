@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { isProxy } from "node:util/types";
+import { findProgramAddress, NATIVE_SOL_MINT, PublicKey, SYSTEM_PROGRAM } from "@bark/solana";
 import type { DbcQuotePool } from "./index.js";
 
 /**
@@ -38,7 +41,7 @@ import type { DbcQuotePool } from "./index.js";
  *   - a pool before its activation point (conservative: the program's own check is not verified here);
  *   - a migrated pool, and a pool whose state the curve cannot hold.
  * The first-swap minimum fee only applies to a swap bundled with initialize_pool, which this quote is not.
- * Slippage bounds are not computed: this module builds no instruction.
+ * quoteDbcBoundedExactIn adds the minimum output for a slippage tolerance. This module builds no instruction.
  */
 
 /** Fee numerators are over 1e9. */
@@ -262,7 +265,12 @@ function liveCurve(config: DbcQuoteConfig): DbcCurvePoint[] | Refusal {
   return live;
 }
 
-function configProblem(config: DbcQuoteConfig | null, pool: DbcQuotePool): Refusal | null {
+/** Avoid coercion hooks on malformed caller data. */
+function flagText(value: unknown): string {
+  return typeof value === "number" ? String(value) : "unknown";
+}
+
+function configProblem(config: DbcQuoteConfig | null, pool: PricingPool): Refusal | null {
   if (config === null || typeof config !== "object") return refuse("unknown-config", "no config was supplied");
   if (typeof config.address !== "string" || config.address !== pool.config) {
     return refuse("config-mismatch", "the config is not the pool's config account");
@@ -278,21 +286,21 @@ function configProblem(config: DbcQuoteConfig | null, pool: DbcQuotePool): Refus
     return refuse("unknown-config", "migrationQuoteThreshold must be a non-zero u64 bigint");
   }
   if (config.collectFeeMode !== 0 && config.collectFeeMode !== 1) {
-    return refuse("unknown-collect-fee-mode", "collect_fee_mode " + String(config.collectFeeMode) + " is not 0 or 1");
+    return refuse("unknown-collect-fee-mode", "collect_fee_mode " + flagText(config.collectFeeMode) + " is not 0 or 1");
   }
   if (config.activationType !== 0 && config.activationType !== 1) {
-    return refuse("unknown-activation-type", "activation_type " + String(config.activationType) + " is not 0 or 1");
+    return refuse("unknown-activation-type", "activation_type " + flagText(config.activationType) + " is not 0 or 1");
   }
   if (config.quoteTokenFlag === 1) return refuse("unsupported-quote-token", "a Token-2022 quote mint is not quoted");
   if (config.quoteTokenFlag !== 0) {
-    return refuse("unknown-quote-token", "quote_token_flag " + String(config.quoteTokenFlag) + " is not 0 or 1");
+    return refuse("unknown-quote-token", "quote_token_flag " + flagText(config.quoteTokenFlag) + " is not 0 or 1");
   }
 
   const baseFee = config.baseFee;
   if (baseFee === null || typeof baseFee !== "object") return refuse("unknown-config", "no base fee config was supplied");
   if (baseFee.baseFeeMode === RATE_LIMITER) return refuse("unsupported-base-fee-mode", "the rate-limiter base fee is not quoted");
   if (baseFee.baseFeeMode !== FEE_SCHEDULER_LINEAR && baseFee.baseFeeMode !== FEE_SCHEDULER_EXPONENTIAL) {
-    return refuse("unknown-base-fee-mode", "base_fee_mode " + String(baseFee.baseFeeMode) + " is not 0, 1 or 2");
+    return refuse("unknown-base-fee-mode", "base_fee_mode " + flagText(baseFee.baseFeeMode) + " is not 0, 1 or 2");
   }
   if (!isUint(baseFee.cliffFeeNumerator, DBC_FEE_DENOMINATOR - 1n)) {
     return refuse("unknown-fee-config", "cliffFeeNumerator must be a bigint below 1e9");
@@ -303,7 +311,7 @@ function configProblem(config: DbcQuoteConfig | null, pool: DbcQuotePool): Refus
   const dynamicFee = config.dynamicFee;
   if (dynamicFee === null || typeof dynamicFee !== "object") return refuse("unknown-config", "no dynamic fee config was supplied");
   if (dynamicFee.initialized !== 0 && dynamicFee.initialized !== 1) {
-    return refuse("unknown-fee-config", "dynamic fee initialized " + String(dynamicFee.initialized) + " is not 0 or 1");
+    return refuse("unknown-fee-config", "dynamic fee initialized " + flagText(dynamicFee.initialized) + " is not 0 or 1");
   }
   if (!isUint(dynamicFee.binStep, U16_MAX) || !isUint(dynamicFee.variableFeeControl, U32_MAX)) {
     return refuse("unknown-fee-config", "the dynamic fee bin step and control must be a u16 and a u32 bigint");
@@ -311,7 +319,7 @@ function configProblem(config: DbcQuoteConfig | null, pool: DbcQuotePool): Refus
   return null;
 }
 
-function poolProblem(pool: DbcQuotePool, baseTransferFee: DbcQuoteRequest["baseTransferFee"]): Refusal | null {
+function poolProblem(pool: PricingPool, baseTransferFee: DbcQuoteRequest["baseTransferFee"]): Refusal | null {
   if (pool === null || typeof pool !== "object") return refuse("invalid-pool", "no pool was supplied");
   const fields: [string, unknown, bigint][] = [
     ["baseReserve", pool.baseReserve, U64_MAX],
@@ -325,7 +333,7 @@ function poolProblem(pool: DbcQuotePool, baseTransferFee: DbcQuoteRequest["baseT
   }
   if (typeof pool.isMigrated !== "boolean") return refuse("invalid-pool", "pool.isMigrated is not a boolean");
   if (pool.poolType !== 0 && pool.poolType !== 1) {
-    return refuse("unknown-pool-type", "pool_type " + String(pool.poolType) + " is not 0 or 1");
+    return refuse("unknown-pool-type", "pool_type " + flagText(pool.poolType) + " is not 0 or 1");
   }
   if (baseTransferFee === "charged") return refuse("unsupported-transfer-fee", "a base mint transfer fee is not quoted");
   if (pool.poolType === 1 && baseTransferFee !== "none") {
@@ -477,9 +485,69 @@ function feeOn(amount: bigint, numerator: bigint): bigint {
   return ceilDiv(amount * numerator, DBC_FEE_DENOMINATOR);
 }
 
-/** An exact-in DBC curve trade: what the trader pays and receives, from the decoded pool and config. */
+const PRICING_POOL_FIELDS = [
+  "config", "baseReserve", "quoteReserve", "sqrtPrice", "activationPoint", "poolType", "volatilityAccumulator", "isMigrated",
+] as const;
+type PricingPool = Pick<DbcQuotePool, typeof PRICING_POOL_FIELDS[number]>;
+type PricingFields = Omit<DbcQuoteRequest, "pool" | "amountIn" | "side"> & { pool: PricingPool };
+
+function ownData<T extends object, K extends keyof T>(source: T, key: K): T[K] {
+  const field = Object.getOwnPropertyDescriptor(source, key);
+  if (!field?.enumerable || !("value" in field)) throw new TypeError("expected own data");
+  return field.value;
+}
+
+function requireRecord(value: unknown): void {
+  if (!value || typeof value !== "object" || isProxy(value) || Array.isArray(value)) throw new TypeError("expected record");
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) throw new TypeError("expected plain data");
+}
+
+/** Copy only the requested fields. The binding requires own data, including at the leaves. */
+function pick<T extends object, K extends keyof T>(source: T, keys: readonly K[], strict: boolean): Pick<T, K> {
+  if (source === null || typeof source !== "object") return source;
+  if (strict) requireRecord(source);
+  const copy = {} as Pick<T, K>;
+  for (const key of keys) copy[key] = strict ? ownData(source, key) : source[key];
+  return copy;
+}
+
+/** @internal Capture pricing inputs once per request or ladder. */
+export function snapshotDbcPricing(source: PricingFields, strict = false): PricingFields {
+  const { pool, config, clock, baseTransferFee } = pick(source, ["pool", "config", "clock", "baseTransferFee"], strict);
+  const snapshot = pick(pool, PRICING_POOL_FIELDS, strict);
+  const settings = config == null ? config : pick(config, [
+    "address", "collectFeeMode", "activationType", "quoteTokenFlag", "migrationQuoteThreshold",
+    "migrationSqrtPrice", "sqrtStartPrice", "curve", "baseFee", "dynamicFee",
+  ], strict);
+  if (settings !== null && typeof settings === "object") {
+    settings.baseFee = pick(settings.baseFee, [
+      "cliffFeeNumerator", "firstFactor", "secondFactor", "thirdFactor", "baseFeeMode",
+    ], strict);
+    settings.dynamicFee = pick(settings.dynamicFee, ["initialized", "binStep", "variableFeeControl"], strict);
+    const points = settings.curve;
+    if (strict && isProxy(points)) throw new TypeError("expected curve data");
+    const count = Array.isArray(points) ? points.length : 0;
+    const curve: DbcCurvePoint[] = [];
+    if (Number.isSafeInteger(count) && count > 0 && count <= DBC_MAX_CURVE_POINTS) {
+      for (let i = 0; i < count; ++i) {
+        const point = strict ? ownData(points, i) : points[i];
+        curve.push(pick(point, ["sqrtPrice", "liquidity"], strict));
+      }
+    }
+    settings.curve = curve;
+  }
+  return { pool: snapshot, config: settings, clock: pick(clock, ["slot", "unixTimestamp"], strict), baseTransferFee };
+}
+
+/** Price an exact-in DBC trade. */
 export function quoteDbcExactIn(request: DbcQuoteRequest): DbcQuoteResult {
   if (request === null || typeof request !== "object") return refuse("invalid-amount", "no request was supplied");
+  return priceDbcSnapshot({ ...snapshotDbcPricing(request), side: request.side, amountIn: request.amountIn });
+}
+
+/** @internal Price only the detached snapshot. */
+export function priceDbcSnapshot(request: PricingFields & Pick<DbcQuoteRequest, "side" | "amountIn">): DbcQuoteResult {
   const { pool, config, side, amountIn, clock, baseTransferFee } = request;
   const poolRefusal = poolProblem(pool, baseTransferFee);
   if (poolRefusal !== null) return poolRefusal;
@@ -541,4 +609,357 @@ export function quoteDbcExactIn(request: DbcQuoteRequest): DbcQuoteResult {
       baseTransferFee: pool.poolType === 1 ? "none" : "not-applicable",
     },
   };
+}
+
+/** At 10,000 bps every minimum output is 0, which bounds nothing. */
+const MAX_SLIPPAGE_BPS = 9_999;
+
+function validSlippage(bps: number): boolean {
+  return Number.isInteger(bps) && bps >= 0 && bps <= MAX_SLIPPAGE_BPS;
+}
+
+export type DbcBoundedQuoteErrorCode =
+  | DbcQuoteErrorCode
+  /** slippageBps is missing, or is not a whole number from 0 to 9,999. */
+  | "invalid-slippage"
+  /** The minimum output rounds down to 0, which would bound nothing. */
+  | "zero-minimum-out";
+
+export interface DbcBoundedQuoteError {
+  code: DbcBoundedQuoteErrorCode;
+  message: string;
+}
+
+export type DbcBoundedQuoteResult =
+  | {
+    ok: true;
+    /** quoteDbcExactIn's quote, unchanged. */
+    quote: DbcQuote;
+    /** The least output the trader accepts. Same units as quote.amountOut. */
+    minimumOut: bigint;
+  }
+  | { ok: false; error: DbcBoundedQuoteError };
+
+/**
+ * An exact-in DBC quote with the least output the trader accepts:
+ * minimumOut = floor(amountOut x (10,000 - slippageBps) / 10,000).
+ *
+ * The bound is on amountOut, which is after every venue fee. slippageBps is the caller's choice and has no default.
+ * It is checked before the quote runs. A quote refusal is returned as quoteDbcExactIn gave it. Rounding down can
+ * loosen the bound by less than one base unit, which is a large share of a very small output: 2 units at 1 bps
+ * give a minimum of 1.
+ */
+export function quoteDbcBoundedExactIn(request: DbcQuoteRequest, slippageBps: number): DbcBoundedQuoteResult {
+  if (!validSlippage(slippageBps)) {
+    return { ok: false, error: { code: "invalid-slippage", message: "slippageBps must be a whole number from 0 to 9,999" } };
+  }
+  const result = quoteDbcExactIn(request);
+  if (!result.ok) return result;
+  return boundOutput(result.quote, slippageBps);
+}
+
+function boundOutput(quote: DbcQuote, slippageBps: number): DbcBoundedQuoteResult {
+  const minimumOut = (quote.amountOut * (BASIS_POINTS - BigInt(slippageBps))) / BASIS_POINTS;
+  if (minimumOut === 0n) {
+    return { ok: false, error: { code: "zero-minimum-out", message: "the minimum output rounds down to 0 at this slippage" } };
+  }
+  return { ok: true, quote, minimumOut };
+}
+
+/** One unsigned exact-in consent. Changing the digest layout requires a new schema. */
+export const DBC_BOUND_QUOTE_SCHEMA = "bark.dbc-bound-quote.v1";
+export const METEORA_DBC_PROGRAM_ID = "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN";
+
+export type DbcNetwork = "devnet" | "localnet";
+
+export interface DbcNetworkCost {
+  networkFeeLamports: bigint;
+  priorityFeeLamports: bigint;
+  rentLamports: bigint;
+}
+
+export interface DbcBindRequest {
+  /** Price the decoded pool directly. A detached amount cannot establish pool identity. */
+  quote: DbcQuoteRequest;
+  programId: string;
+  poolAddress: string;
+  /** From PoolConfig. The virtual pool itself omits this mint. */
+  quoteMint: string;
+  network: DbcNetwork;
+  recipient: string;
+  slippageBps: number;
+  /** Supply both expiry fields from the same blockhash read. */
+  blockhash: string;
+  lastValidBlockHeight: bigint;
+  /** Unknown costs refuse binding. Explicit zero priority and rent are allowed. */
+  networkCost: DbcNetworkCost | null;
+}
+
+export interface DbcBoundMarket {
+  readonly programId: typeof METEORA_DBC_PROGRAM_ID;
+  readonly pool: string;
+  readonly config: string;
+  readonly baseMint: string;
+  readonly quoteMint: string;
+  readonly baseVault: string;
+  readonly quoteVault: string;
+}
+
+export interface DbcBoundQuote extends Readonly<Omit<DbcQuote, "fee" | "barkFeeBps">> {
+  readonly schema: typeof DBC_BOUND_QUOTE_SCHEMA;
+  readonly network: DbcNetwork;
+  readonly market: DbcBoundMarket;
+  readonly recipient: string;
+  readonly blockhash: string;
+  readonly lastValidBlockHeight: bigint;
+  readonly slippageBps: number;
+  readonly minimumOut: bigint;
+  readonly charges: {
+    readonly bark: { readonly bps: 0; readonly amount: 0n };
+    readonly venue: Readonly<DbcFeeSplit>;
+    readonly network: Readonly<DbcNetworkCost> & { readonly totalLamports: bigint };
+  };
+  /** Wrapped SOL input counts toward lamports. Other inputs retain their own units. */
+  readonly totalPotentialDebit: {
+    readonly lamports: bigint;
+    readonly baseUnits: bigint;
+    readonly quoteUnits: bigint;
+  };
+  readonly digest: string;
+}
+
+export interface DbcBoundQuoteCheck {
+  /** Independently supplied expectations and current confirmed block height. */
+  network: DbcNetwork;
+  recipient: string;
+  blockHeight: bigint;
+  /** Retain the confirmed digest separately from the presented quote. */
+  consentedDigest: string;
+  /** Include every previously handed-off consent, even for an unknown outcome. */
+  consumedDigests: readonly string[];
+}
+
+export type DbcBindErrorCode = DbcBoundedQuoteErrorCode
+  | "invalid-request" | "invalid-network" | "invalid-market" | "pool-mismatch"
+  | "invalid-recipient" | "invalid-expiry" | "missing-charge" | "invalid-charge" | "invalid-quote";
+
+export type DbcCheckErrorCode =
+  | "invalid-check-input" | "altered" | "not-consented" | "network-mismatch" | "recipient-mismatch"
+  | "expired" | "reused";
+
+type BindingResult<C> = { ok: true; bound: DbcBoundQuote } | { ok: false; error: { code: C; message: string } };
+export type DbcBindResult = BindingResult<DbcBindErrorCode>;
+export type DbcCheckResult = BindingResult<DbcCheckErrorCode>;
+
+function denied<C extends DbcBindErrorCode | DbcCheckErrorCode>(code: C, message: string) {
+  return { ok: false as const, error: { code, message } };
+}
+
+function isNetwork(value: unknown): value is DbcNetwork {
+  return value === "devnet" || value === "localnet";
+}
+
+function isDigest(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+}
+
+function isAddress(value: unknown): value is string {
+  if (typeof value !== "string" || value.length < 32 || value.length > 44) return false;
+  try {
+    const key = new PublicKey(value);
+    return !key.equals(SYSTEM_PROGRAM) && key.toBase58() === value;
+  } catch {
+    return false;
+  }
+}
+
+// docs/frontier/meteora-raydium-transactions.md, M9. Sort raw mint bytes for the pool only.
+// Each vault uses its own mint, regardless of trade direction.
+function matchesPool(market: DbcBoundMarket): boolean {
+  const program = new PublicKey(METEORA_DBC_PROGRAM_ID);
+  const base = new PublicKey(market.baseMint).toBytes();
+  const quote = new PublicKey(market.quoteMint).toBytes();
+  const [greater, lesser] = Buffer.compare(base, quote) > 0 ? [base, quote] : [quote, base];
+  const pool = findProgramAddress(["pool", new PublicKey(market.config).toBytes(), greater, lesser], program).address;
+  const vault = (mint: Uint8Array) => findProgramAddress(["token_vault", mint, pool.toBytes()], program).address;
+  return pool.equals(market.pool) && vault(base).equals(market.baseVault) && vault(quote).equals(market.quoteVault);
+}
+
+/** LaunchLab canonical JSON on this closed schema. All keys and strings are ASCII words. */
+function canonicalText(value: unknown): string {
+  if (typeof value === "bigint") return '"' + value.toString(10) + '"';
+  if (typeof value === "number" && Number.isSafeInteger(value)) return value.toString(10);
+  if (typeof value === "string" && /^[A-Za-z0-9.-]+$/.test(value)) return '"' + value + '"';
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    const record = value as Record<string, unknown>;
+    return "{" + Object.keys(record).sort().map(key => canonicalText(key) + ":" + canonicalText(record[key])).join(",") + "}";
+  }
+  throw new TypeError("unsupported DBC binding field");
+}
+
+type Consent = Pick<DbcBindRequest, "network" | "recipient" | "blockhash" | "lastValidBlockHeight" | "slippageBps">;
+
+/** Rebuild all derived terms for both entry points. Only detached values reach this function. */
+function assemble(
+  consent: Consent, market: DbcBoundMarket, quote: DbcQuote, cost: DbcNetworkCost | null,
+): DbcBindResult {
+  const { network, recipient, blockhash, lastValidBlockHeight, slippageBps } = consent;
+  if (!isNetwork(network)) return denied("invalid-network", "expected devnet or localnet");
+  if (!isAddress(recipient)) return denied("invalid-recipient", "expected a recipient address");
+  if (!isAddress(blockhash) || !isUint(lastValidBlockHeight, U64_MAX) || lastValidBlockHeight === 0n) {
+    return denied("invalid-expiry", "expected a blockhash and positive u64 expiry height");
+  }
+  const { programId, pool, config, baseMint, quoteMint, baseVault, quoteVault } = market;
+  if (programId !== METEORA_DBC_PROGRAM_ID || baseMint === quoteMint ||
+      ![pool, config, baseMint, quoteMint, baseVault, quoteVault].every(isAddress)) {
+    return denied("invalid-market", "expected the DBC program, canonical addresses and distinct mints");
+  }
+  if (!matchesPool(market)) return denied("pool-mismatch", "pool or vault address disagrees with config and mints");
+  if (!validSlippage(slippageBps) || Object.is(slippageBps, -0)) {
+    return denied("invalid-slippage", "expected whole basis points from 0 to 9,999");
+  }
+  const { side, amountIn, curveAmountIn, curveAmountOut, amountOut, nextSqrtPrice, baseTransferFee, fee } = quote;
+  if ((side !== "buy" && side !== "sell") || !isUint(nextSqrtPrice, U128_MAX) || nextSqrtPrice === 0n ||
+      ![amountIn, curveAmountIn, curveAmountOut, amountOut].every(v => isUint(v, U64_MAX) && v > 0n) ||
+      (baseTransferFee !== "none" && baseTransferFee !== "not-applicable")) {
+    return denied("invalid-quote", "invalid DBC amounts, side or transfer fee evidence");
+  }
+  const { token, numerator, total, trading, protocol, referral } = fee;
+  const inputFee = side === "buy" && token === "quote";
+  if ((token !== "quote" && !(side === "buy" && token === "base")) ||
+      !isUint(numerator, DBC_MAX_FEE_NUMERATOR) || total !== feeOn(inputFee ? amountIn : curveAmountOut, numerator) ||
+      protocol !== total * PROTOCOL_FEE_PERCENT / 100n || trading !== total - protocol || referral !== 0n ||
+      curveAmountIn !== amountIn - (inputFee ? total : 0n) || amountOut !== curveAmountOut - (inputFee ? 0n : total) ||
+      quote.barkFeeBps !== 0) {
+    return denied("invalid-charge", "venue split, fee token or net amounts disagree");
+  }
+  const bounded = boundOutput(quote, slippageBps);
+  if (!bounded.ok) return bounded;
+  if (cost == null) return denied("missing-charge", "network costs are required");
+  const { networkFeeLamports, priorityFeeLamports, rentLamports } = cost;
+  const costs = [networkFeeLamports, priorityFeeLamports, rentLamports];
+  if (costs.some(v => v == null) || networkFeeLamports === 0n) return denied("missing-charge", "missing network charge");
+  if (!costs.every(v => isUint(v, U64_MAX))) return denied("invalid-charge", "expected u64 lamport charges");
+  const totalLamports = networkFeeLamports + priorityFeeLamports + rentLamports;
+  const nativeInput = (side === "buy" ? quoteMint : baseMint) === NATIVE_SOL_MINT;
+  const lamports = totalLamports + (nativeInput ? amountIn : 0n);
+  if (lamports > U64_MAX) return denied("invalid-charge", "lamport debit exceeds u64");
+
+  const fields: Omit<DbcBoundQuote, "digest"> = {
+    schema: DBC_BOUND_QUOTE_SCHEMA, network, recipient, blockhash, lastValidBlockHeight,
+    market: Object.freeze({ programId, pool, config, baseMint, quoteMint, baseVault, quoteVault }),
+    side, amountIn, curveAmountIn, curveAmountOut, amountOut, nextSqrtPrice, baseTransferFee,
+    slippageBps, minimumOut: bounded.minimumOut,
+    charges: Object.freeze({
+      bark: Object.freeze({ bps: 0, amount: 0n }),
+      venue: Object.freeze({ token, numerator, total, trading, protocol, referral }),
+      network: Object.freeze({ networkFeeLamports, priorityFeeLamports, rentLamports, totalLamports }),
+    }),
+    totalPotentialDebit: Object.freeze({
+      lamports,
+      baseUnits: !nativeInput && side === "sell" ? amountIn : 0n,
+      quoteUnits: !nativeInput && side === "buy" ? amountIn : 0n,
+    }),
+  };
+  const digest = createHash("sha256").update(canonicalText(fields), "utf8").digest("hex");
+  return { ok: true, bound: Object.freeze({ ...fields, digest }) };
+}
+
+/** One shallow data snapshot per record. Keep extra keys for exact comparison during verification. */
+function record<T extends object>(input: T, allowed?: readonly (keyof T)[]): T {
+  requireRecord(input);
+  const copy = Object.create(null);
+  for (const key of Reflect.ownKeys(input)) {
+    if (typeof key !== "string" || (allowed && !allowed.includes(key as keyof T))) throw new TypeError("unknown field");
+    copy[key] = ownData(input, key as keyof T);
+  }
+  return copy;
+}
+
+/**
+ * Price and bind one caller-supplied snapshot. No RPC, clock read, signature or transaction.
+ * The caller remains responsible for account ownership, cluster evidence and freshness.
+ */
+export function bindDbcQuote(request: DbcBindRequest): DbcBindResult {
+  try {
+    const input = record(request, [
+      "quote", "programId", "poolAddress", "quoteMint", "network", "recipient",
+      "slippageBps", "blockhash", "lastValidBlockHeight", "networkCost",
+    ]);
+    const quote = record(input.quote, ["pool", "config", "clock", "baseTransferFee", "amountIn", "side"]);
+    const pool = record(quote.pool);
+    const pricing = snapshotDbcPricing({ ...quote, pool }, true);
+    const result = priceDbcSnapshot({ ...pricing, side: quote.side, amountIn: quote.amountIn });
+    if (!result.ok) return result;
+    if (input.programId !== METEORA_DBC_PROGRAM_ID) return denied("invalid-market", "expected the DBC program");
+    const { config, baseMint, baseVault, quoteVault } = pool;
+    const cost = input.networkCost == null ? null :
+      record(input.networkCost, ["networkFeeLamports", "priorityFeeLamports", "rentLamports"]);
+    return assemble(input, {
+      programId: input.programId, pool: input.poolAddress, config, baseMint, quoteMint: input.quoteMint, baseVault, quoteVault,
+    }, result.quote, cost);
+  } catch {
+    return denied("invalid-request", "expected plain DBC quote data");
+  }
+}
+
+/** Compare the detached records, including types, derived amounts and every key. */
+function sameFields(actual: unknown, expected: unknown): boolean {
+  if (expected === null || typeof expected !== "object") return Object.is(actual, expected);
+  if (actual === null || typeof actual !== "object") return false;
+  const keys = Object.keys(expected);
+  return Object.keys(actual).length === keys.length && keys.every(key => Object.hasOwn(actual, key) &&
+    sameFields((actual as Record<string, unknown>)[key], (expected as Record<string, unknown>)[key]));
+}
+
+/**
+ * Return only the rebuilt frozen quote. A digest by itself cannot authenticate consent.
+ * The caller must record consumption before handing off the returned data.
+ */
+export function checkBoundDbcQuote(bound: DbcBoundQuote, context: DbcBoundQuoteCheck): DbcCheckResult {
+  const invalid = denied("invalid-check-input", "expected independent consent, height, recipient, network and usage data");
+  let check: DbcBoundQuoteCheck;
+  let reused = false;
+  try {
+    check = record(context);
+    const { network, recipient, blockHeight, consentedDigest, consumedDigests } = check;
+    if (!isNetwork(network) || !isAddress(recipient) || !isUint(blockHeight, U64_MAX) || !isDigest(consentedDigest) ||
+        isProxy(consumedDigests) || !Array.isArray(consumedDigests)) return invalid;
+    const count = consumedDigests.length;
+    for (let i = 0; i < count; i++) {
+      const digest = ownData(consumedDigests, i);
+      if (!isDigest(digest)) return invalid;
+      if (digest === consentedDigest) reused = true;
+    }
+  } catch {
+    return invalid;
+  }
+
+  const altered = denied("altered", "the supplied fields do not reproduce the bound quote");
+  try {
+    const value = record(bound);
+    const charges = record(value.charges);
+    const bark = record(charges.bark);
+    const venue = record(charges.venue);
+    const network = record(charges.network);
+    const market = record(value.market);
+    const totalPotentialDebit = record(value.totalPotentialDebit);
+    const rebuilt = assemble(value, market, {
+      side: value.side, amountIn: value.amountIn, curveAmountIn: value.curveAmountIn, curveAmountOut: value.curveAmountOut,
+      amountOut: value.amountOut, nextSqrtPrice: value.nextSqrtPrice, baseTransferFee: value.baseTransferFee,
+      fee: venue, barkFeeBps: bark.bps,
+    }, network);
+    if (!rebuilt.ok || !sameFields({
+      ...value, market, totalPotentialDebit, charges: { ...charges, bark, venue, network },
+    }, rebuilt.bound)) return altered;
+    const verified = rebuilt.bound;
+    if (verified.network !== check.network) return denied("network-mismatch", "different network");
+    if (verified.recipient !== check.recipient) return denied("recipient-mismatch", "different recipient");
+    if (verified.digest !== check.consentedDigest) return denied("not-consented", "the operator confirmed a different digest");
+    if (reused) return denied("reused", "consent already used");
+    if (check.blockHeight >= verified.lastValidBlockHeight) return denied("expired", "the expiry height has been reached");
+    return rebuilt;
+  } catch {
+    return altered;
+  }
 }

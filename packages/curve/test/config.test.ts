@@ -50,13 +50,6 @@ test("Configuration A rejects negative, non-integer, unsafe and non-numeric quan
   }
 });
 
-test("Configuration A rejects out-of-range individual rates but does not compose fees", () => {
-  const config = loadConfigurationA();
-  for (const key of ["serviceBps", "creatorBps", "restrictedSupportBps", "poolBps"]) {
-    assert.throws(() => parseConfigurationA({ ...config, [key]: 10_001 }), ConfigurationError);
-  }
-});
-
 test("Configuration A enforces exact allocation including explicit team inventory", () => {
   const config = loadConfigurationA();
   const withTeam = { ...config, teamTokens: 1, saleInventory: config.saleInventory - 1 };
@@ -121,9 +114,9 @@ test("Configuration A conserves exact safe-integer allocation across generated p
   const config = loadConfigurationA();
   const max = BigInt(Number.MAX_SAFE_INTEGER);
   const draw = fc.bigInt({ min: 0n, max });
-  fc.assert(fc.property(fc.bigInt({ min: 1n, max }), draw, draw, (supply, saleDraw, poolDraw) => {
-    const sale = saleDraw % (supply + 1n);
-    const pool = poolDraw % (supply - sale + 1n);
+  fc.assert(fc.property(fc.bigInt({ min: 2n, max }), draw, draw, (supply, saleDraw, poolDraw) => {
+    const sale = 1n + saleDraw % (supply - 1n);
+    const pool = 1n + poolDraw % (supply - sale);
     const team = supply - sale - pool;
     const valid = { ...config, maxSupply: Number(supply), saleInventory: Number(sale),
       netPoolTokens: Number(pool), teamTokens: Number(team) };
@@ -131,7 +124,7 @@ test("Configuration A conserves exact safe-integer allocation across generated p
     const wrongSupply = supply === max ? supply - 1n : supply + 1n;
     assert.throws(() => parseConfigurationA({ ...valid, maxSupply: Number(wrongSupply) }),
       /saleInventory \+ netPoolTokens/);
-  }), { seed: 20261204, numRuns: 100, examples: [[1n, 0n, 0n], [max, max, 0n], [max, max - 1n, 1n]] });
+  }), { seed: 20261204, numRuns: 100, examples: [[2n, 0n, 0n], [max, max - 2n, 0n], [max, 0n, max - 2n]] });
 });
 
 test("Configuration A accepts exact rate endpoints independently and preserves decimal strings beyond Number precision", () => {

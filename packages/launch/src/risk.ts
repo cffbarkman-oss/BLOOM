@@ -14,6 +14,9 @@
 import { BOUNDS, type LaunchConfig } from "./config.js";
 import type { MigrationConfig } from "./migration.js";
 
+const BPS = 10_000;
+const HALF_BPS = BPS / 2;
+
 export type FindingSeverity = "low" | "medium" | "high";
 
 export interface RiskFinding {
@@ -30,6 +33,9 @@ export interface RiskFinding {
  *
  * Deliberately not a score. A creator is told which question their configuration raises, so they can
  * either change it or explain it - and a buyer can see the explanation.
+ *
+ * The configuration is read as given, not validated. Validate it first with validateLaunchConfig and
+ * validateMigrationConfig: for a configuration they refuse, an empty list says nothing.
  */
 export function assessLaunchRisk(config: LaunchConfig, migration?: MigrationConfig): RiskFinding[] {
   const findings: RiskFinding[] = [];
@@ -57,12 +63,21 @@ export function assessLaunchRisk(config: LaunchConfig, migration?: MigrationConf
       });
     } else {
       const first = rounds[0];
-      if (first !== undefined && first.shareBps > 5_000) {
+      const second = rounds[1];
+      if (first !== undefined && first.shareBps > HALF_BPS) {
         findings.push({
           id: "reserve-front-loaded",
           severity: "medium",
           question: "does the first unlock hand over more than half the reserve?",
           finding: "the first round releases " + (first.shareBps / 100).toFixed(1) + "% of the reserve at once",
+        });
+      } else if (first !== undefined && second !== undefined && first.shareBps + second.shareBps > HALF_BPS) {
+        // Every two-round reserve that is not front-loaded lands here: all of it is out by round two.
+        findings.push({
+          id: "reserve-released-by-second-round",
+          severity: "medium",
+          question: "is more than half the reserve out by the second unlock?",
+          finding: "the first two rounds together release " + exactPercent(first.shareBps + second.shareBps) + " of the reserve",
         });
       }
     }
@@ -75,6 +90,13 @@ export function assessLaunchRisk(config: LaunchConfig, migration?: MigrationConf
         severity: "high",
         question: "can the creator withdraw the liquidity after graduation?",
         finding: "no liquidity is locked, so the pool can be drained by whoever holds the LP",
+      });
+    } else if (migration.lockBps > 0 && migration.lockBps < BPS) {
+      findings.push({
+        id: "partial-liquidity-lock",
+        severity: "medium",
+        question: "how much of the liquidity can still be withdrawn after graduation?",
+        finding: exactPercent(BPS - migration.lockBps) + " of the liquidity is not locked, so it can be withdrawn by whoever holds that LP",
       });
     }
     if (migration.feeKeyOwner === "platform") {
@@ -104,7 +126,21 @@ function severityRank(severity: FindingSeverity): number {
   return severity === "high" ? 3 : severity === "medium" ? 2 : 1;
 }
 
-/** The highest severity present, or null when a configuration raises nothing. */
+/**
+ * A basis-point share as a percentage, never rounded. One basis point reads "0.01%", not "0.0%".
+ * Whole basis points need at most two decimals, and a quotient that short always prints as itself.
+ */
+function exactPercent(bps: number): string {
+  return bps / 100 + "%";
+}
+
+/** The highest severity present, in whatever order the findings come, or null when there are none. */
 export function worstFinding(findings: RiskFinding[]): FindingSeverity | null {
-  return findings.length === 0 ? null : findings[0]!.severity;
+  let worst: FindingSeverity | null = null;
+  for (const { severity } of findings) {
+    if (worst === null || severityRank(severity) > severityRank(worst)) {
+      worst = severity;
+    }
+  }
+  return worst;
 }

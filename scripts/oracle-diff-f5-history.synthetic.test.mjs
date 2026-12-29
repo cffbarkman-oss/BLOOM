@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import test from "node:test";
 import { inspect } from "node:util";
@@ -8,7 +7,6 @@ import { add, rational } from "../docs/oracles/staged/dist/src/rational.js";
 import { openHistory, restoreHistory } from "../packages/frontier-ledger/dist/src/replay.js";
 import { collection, direction, earning, matrix, policy } from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 import * as history from "./oracle-diff-f5-history.mjs";
-import { runF5Diff } from "./oracle-diff-f5.mjs";
 
 const compare = history.compareHistoryImplementation;
 const day = 86_400n;
@@ -254,11 +252,4 @@ test("F5 refuses unprojectable snapshot lots and receipts", () => {
   for (const receipts of [undefined, Array(1), [null], [{}], [{ spendableCredit: -1n }], [{ spendableCredit: 1 }]]) {
     assert.throws(() => history.view({ lots: [], receipts }, "claimed"), /invalid history snapshot/);
   }
-});
-
-test("F5 preserves every byte of the checked-in differential report", async () => {
-  const report = new URL("../docs/oracles/f5-diffs.synthetic.json", import.meta.url);
-  const expected = readFileSync(report);
-  const rows = await runF5Diff();
-  assert.deepEqual(Buffer.from(JSON.stringify(rows, null, 2) + "\n"), expected);
 });

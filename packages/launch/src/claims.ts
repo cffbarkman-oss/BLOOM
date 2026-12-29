@@ -45,10 +45,9 @@ export class ClaimLedger {
   /**
    * Declares who owns a bucket. Must be set before anything accrues into it.
    *
-   * Once funds have accrued the owner is fixed, even after the balance is claimed down to zero:
-   * otherwise whoever can declare a policy could redirect earned fees. A declared owner cannot
-   * be replaced, and a bucket that received funds while it had no owner cannot be given one
-   * afterwards. Declaring the same policy again is accepted and changes nothing.
+   * The first positive accrual fixes the policy. Otherwise a later declaration
+   * could redirect earned fees. Claiming the entire balance leaves the policy
+   * locked. Declaring the same policy again is accepted and changes nothing.
    */
   setPolicy(bucket: FeeBucket, policy: ClaimPolicy): void {
     if (policy.canonicalDestination.length === 0 || policy.claimer.length === 0) {
@@ -73,11 +72,9 @@ export class ClaimLedger {
   }
 
   /**
-   * Records fees earned into a bucket.
-   *
-   * Funds accrued into a bucket that has no owner stay unclaimable: `setPolicy` will not assign
-   * an owner afterwards. Refusing such an accrual outright is the stricter rule and is not made
-   * here, because the package's own claims test still accrues into an undeclared bucket.
+   * Records fees only after the bucket has a declared owner.
+   * A positive balance would otherwise lock the bucket without a claimant.
+   * Zero needs no policy and leaves the ledger unchanged.
    */
   accrue(bucket: FeeBucket, amount: bigint): void {
     // Text would be joined onto the balance instead of added: 7n and "5" would become "75".
@@ -89,6 +86,9 @@ export class ClaimLedger {
     }
     // Accruing nothing leaves no entry, so it does not fix the owner.
     if (amount === 0n) return;
+    if (!this.policies.has(bucket)) {
+      throw new Error(`cannot accrue into ${bucket} without a declared owner`);
+    }
     this.balances.set(bucket, (this.balances.get(bucket) ?? 0n) + amount);
   }
 

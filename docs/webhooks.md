@@ -156,7 +156,11 @@ Retries are at-least-once deliveries, not exactly-once network effects.
 The in-memory prototype has hard capacity limits for subscriptions and retained
 occurrences, an atomic capacity check on fan-out, and bounded attempts/batch.
 It refuses overflow rather than evicting dedupe history or partially fanning
-out. There is no durable queue, persistence, cross-process claim, automatic
+out. One owner can hold at most 20 subscriptions, or `maxSubscriptions` if that
+is smaller. All owners still share `maxSubscriptions` (default 100). A create
+over either limit is refused and changes nothing. Updating needs no free place,
+and deleting a subscription frees one.
+There is no durable queue, persistence, cross-process claim, automatic
 retention policy or recovery after process restart. Logs are private and only
 cover actual attempt/cancellation records, not delivery acknowledgements from
 other systems. Time windows and caps are test mechanics, not owner-approved

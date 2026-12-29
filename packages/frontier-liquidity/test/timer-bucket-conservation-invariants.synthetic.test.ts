@@ -26,8 +26,9 @@ const offsets = [0n, 1n, cliff - 1n, cliff, cliff + 1n, 1n << 128n];
 const rejection = { name: "Error", message: "Incomplete synthetic principal evidence" };
 const refusal = (code: LiquidityAuditRefusalCode, index: number | null = null) => ({ code, index });
 
-function mint() {
+function mint(supply: bigint) {
   const data = Buffer.alloc(82);
+  data.writeBigUInt64LE(supply, 36);
   data[45] = 1;
   return data;
 }
@@ -67,7 +68,7 @@ function evidence(principal = 1n << 53n, binary = payload) {
     const owner = custody.address.toString();
     const rows: [string, string, Buffer][] = [
       [program, loader, executable], [programData, loader, deployed], [state, program, data],
-      [binding.principalMint, token, mint()], [binding.feeMint, token, mint()],
+      [binding.principalMint, token, mint(max64)], [binding.feeMint, token, mint(0n)],
       [binding.fees, token, balance(binding.feeMint, owner, 0n)],
       [binding.intake, token, balance(binding.feeMint, receiver, 0n)],
     ];

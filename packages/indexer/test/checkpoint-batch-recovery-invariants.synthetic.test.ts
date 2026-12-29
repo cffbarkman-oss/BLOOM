@@ -414,11 +414,14 @@ test("a same-slot hole is recovered, an older hole is not", async () => {
   const late = [tx("s-a", 10), tx("s-b", 11), tx("s-c", 12), tx("s-d", 12)];
   const batch = await runBoundedCheckpointedBatch(memory.store, late, (pending) => sigs(pending));
   assert.deepEqual(batch.result, ["s-d"], "the slot list finds the missed same-slot entry");
-  // Current behaviour: an older hole is silent. Nothing flags it.
-  const summary = summarizeBatchOutcome(batch);
+  // s-a was processed and s-b was lost. The checkpoint cannot tell them apart, so both are reported.
+  const summary = summarizeBatchOutcome(batch, {}, late);
   assert.equal(summary.skipped, 3);
-  assert.equal(summary.next.status, "resumable");
-  assert.equal(summary.next.refusal, null);
+  assert.deepEqual(summary.reconcile, { reason: "skipped-below-cursor", count: 2, lowestSlot: 10, highestSlot: 11 });
+  assert.equal(summary.next.status, "reconcile");
+  // The mark changes no commit. The checkpoint advanced as before, and the next batch runs.
+  assert.deepEqual(decodeCheckpoint(memory.text()), { version: 1, slot: 12, signature: "s-d", slotSignatures: ["s-c", "s-d"] });
+  assert.deepEqual([summary.next.canResume, summary.next.refusal], [true, null]);
 });
 
 test("a callback that rewrites its input cannot change the commit", async () => {

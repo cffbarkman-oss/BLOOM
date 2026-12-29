@@ -17,17 +17,19 @@
  * - Open, close and source counts must match the first bar, the last bar and the number of bars.
  * - Grid: status, coverage, bucket bounds, `partial` and `expectedSourceBars` must match what
  *   `resampleOhlcv` gives for these bars, intervals and window, when the result names one.
- * - The coverage summary of the result comes from `summarizeResampleCoverage`, so gaps
- *   stay gaps: they are counted, never filled, and add no volume.
+ * - The coverage figures count what the result's own bucket list holds, by the same rules as
+ *   `summarizeResampleCoverage`, so gaps stay gaps: they are counted, never filled, and add no
+ *   volume. That function refuses a list that contradicts the reported range. The audit reports
+ *   each contradiction as a finding instead. Its figures may then not describe that range.
  *
  * Fail closed. Source bars `resampleOhlcv` refuses (misaligned, duplicate, inconsistent, outside
  * the result's window) throw its `ResampleError`. A result shape the resampler could never
- * produce throws a `TypeError` or `RangeError`. An empty audit is not "safe": it says only that
- * nothing was observed.
+ * produce, such as an `empty` result with buckets, throws a `TypeError` or `RangeError`. An empty
+ * audit is not "safe": it says only that nothing was observed.
  *
  * Pure: no clock, no I/O, inputs are not mutated.
  */
-import { summarizeResampleCoverage, type ResampleCoverageSummary } from "./coverage-summary.js";
+import { tallyResampleBuckets, type ResampleCoverageSummary } from "./coverage-summary.js";
 import { resampleOhlcv, type OhlcvBar, type ResampleOptions, type ResampleResult } from "./resample.js";
 
 export type ResampleAuditFindingCode =
@@ -73,7 +75,7 @@ export interface ResampleAuditFinding {
 export interface OhlcvResampleAudit {
   /** Status of the audited result. */
   status: ResampleResult["status"];
-  /** Bucket coverage of the audited result, from `summarizeResampleCoverage`. */
+  /** What the audited bucket list holds. With findings present it may not describe the reported range. */
   coverage: ResampleCoverageSummary;
   /** Source bars supplied. */
   sourceBars: number;
@@ -158,7 +160,7 @@ function referenceOptions(result: ResampleResult): ResampleOptions {
  */
 export function summarizeOhlcvResampleAudit(bars: readonly OhlcvBar[], result: ResampleResult): OhlcvResampleAudit {
   // Shape checks first: status, bucket array, holes, kinds, partial flags and bar volumes.
-  const coverage = summarizeResampleCoverage(result);
+  const coverage = tallyResampleBuckets(result);
   // Validates every source bar and both intervals, and gives the bucket grid the result must match.
   const reference = resampleOhlcv(bars, referenceOptions(result));
 

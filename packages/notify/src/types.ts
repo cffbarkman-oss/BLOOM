@@ -11,10 +11,13 @@ export type NotificationCategory = typeof NOTIFICATION_CATEGORIES[number];
  * delivered. A later wiring item admits it there. */
 export const ORDER_NOTIFICATION_CATEGORY = "orders";
 export type OrderNotificationCategory = typeof ORDER_NOTIFICATION_CATEGORY;
-/** The orders category's alert kinds, in lifecycle order (alerts SPEC 1.1).
- * O3 outcome unknown comes first, then O4 attempt closable. */
+/** Alert kinds for an open order, in lifecycle order (SPEC 1.1). O3 outcome
+ * unknown comes first, then O4 attempt closable. */
 export const ORDER_ALERT_KINDS = Object.freeze(["order-outcome-unknown", "order-attempt-closable"] as const);
 export type OrderAlertKind = typeof ORDER_ALERT_KINDS[number];
+/** The alert kinds that end an order: O1 finalized and O2 reverted (SPEC 1.1). */
+export const ORDER_FINAL_ALERT_KINDS = Object.freeze(["order-finalized", "order-reverted"] as const);
+export type OrderFinalAlertKind = typeof ORDER_FINAL_ALERT_KINDS[number];
 export const NOTIFICATION_CHANNELS = Object.freeze(["in-app", "email", "push", "webhook"] as const);
 export type NotificationChannel = typeof NOTIFICATION_CHANNELS[number];
 export type ExternalChannel = Exclude<NotificationChannel, "in-app">;
@@ -35,13 +38,14 @@ export interface NotificationEvent {
  * uses its own `kind` field for the category, so this type calls the category
  * `category`, like InboxItem and Preference. The engine's existing categories
  * carry no alert kind: each has one fixed copy. For orders the kind is
- * required: without one an orders alert has no copy. */
-export interface OrderNotificationEvent {
+ * required: without one an orders alert has no copy. All four kinds share this
+ * shape. Without a type argument it is an open order's alert (O3 or O4). */
+export interface OrderNotificationEvent<K extends OrderAlertKind | OrderFinalAlertKind = OrderAlertKind> {
   readonly synthetic: true;
   /** "orders:" plus a sha256 of (request ID, alert kind, signature, step) (SPEC D6). */
   readonly eventId: string;
   readonly category: OrderNotificationCategory;
-  readonly kind: OrderAlertKind;
+  readonly kind: K;
   /** The order's request ID, never a token, project or wallet ID (SPEC D5). */
   readonly subjectId: string;
   /** Exactly the one owner the host bound to the order at order entry. */
@@ -53,6 +57,10 @@ export interface OrderNotificationEvent {
    * clock comparison (SPEC H10). */
   readonly step: number;
 }
+/** An O1 or O2 alert. */
+export type OrderFinalNotificationEvent = OrderNotificationEvent<OrderFinalAlertKind>;
+/** Any order alert, O1 to O4. */
+export type OrderAlertEvent = OrderNotificationEvent | OrderFinalNotificationEvent;
 
 export interface NotificationRule {
   readonly category: NotificationCategory;
@@ -95,6 +103,8 @@ export interface NotificationConfig {
  * subjectId is an opaque, non-reusable tracking record ID, NOT an address.
  * Check the current membership incarnation and original event time. No
  * wallet-to-person attribution or public audience is established here.
+ * The engine asks again on every read. A host that withdraws access calls
+ * NotificationEngine.revokeWalletAccess, which does not wait for that.
  * TODO(Q14): only an explicitly enabled synthetic data-layer host may bind.
  */
 export interface WalletActivityAccess {

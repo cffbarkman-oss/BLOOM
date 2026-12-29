@@ -28,7 +28,7 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
     durationMs: watchSeconds * 1000,
     read: async () => {
       current = null;
-      current = await fetchHealth({ server, fetchImpl: (url) => fetch(url) });
+      current = await fetchHealth({ server, fetchImpl: (url, init) => fetch(url, init) });
       return current.lagSeconds;
     },
     onPoint: (point) => {
@@ -45,8 +45,8 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
   process.stdout.write(runNotes(run));
 }
 
-async function commandLag(args: Args): Promise<void> {
-    const flags = readSeriesFlags(process.argv.slice(2), { watchSeconds: 30, server: "http://127.0.0.1:8080" });
+async function commandLag(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    const flags = readSeriesFlags(argv.slice(2), { watchSeconds: 30, server: "http://127.0.0.1:8080" });
     await runLag(flags.server, flags.watchSeconds, flags.outPath, flags.summaryPath);
     return;
   }

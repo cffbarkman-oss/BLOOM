@@ -189,7 +189,11 @@ export function completionQuoteReserves(params: CurveParams = DEFAULT_CURVE_PARA
   return k / gap - params.initialVirtualQuoteReserves;
 }
 
-/** Fraction of the completion threshold already raised, clamped to [0, 1]. */
+/**
+ * Fraction of the completion threshold already raised, clamped to [0, 1].
+ * Assumes the default launch parameters unless `params` is given; for a
+ * decoded curve the rule is curveGraduation() in progress.ts.
+ */
 export function graduationProgress(
   state: CurveState,
   params: CurveParams = DEFAULT_CURVE_PARAMS,

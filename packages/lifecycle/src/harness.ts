@@ -45,7 +45,10 @@ export interface LifecycleHarnessObservation {
   readonly newlyAdmittedEffect: boolean;
   /** Newly entered graduated state for the command's named attempt/launch. */
   readonly newlyGraduated: boolean;
-  /** Independently observed principal release by this command (not fee proceeds). */
+  /**
+   * Independently observed principal release by this command (not fee proceeds).
+   * No command carries release authority, so any released unit fails.
+   */
   readonly protectedPrincipalReleased: bigint;
 }
 
@@ -64,6 +67,8 @@ interface AttemptFact extends LifecycleHarnessAttempt {
 interface Model {
   readonly attempts: Map<string, AttemptFact>;
   readonly departureObserved: Set<string>;
+  /** Launches that already entered the terminal graduated state, through any attempt. */
+  readonly graduated: Set<string>;
 }
 
 function key(attempt: LifecycleHarnessAttempt): string {
@@ -87,10 +92,12 @@ function freshModel(): Model {
       [key(fixture.unresolvedAttempt), { ...fixture.unresolvedAttempt, verdict: "unresolved" }],
     ]),
     departureObserved: new Set(),
+    graduated: new Set(),
   };
 }
 
-type Property = "no-second-effect" | "graduation-reconciliation" | "departure-principal" | "observation";
+type Property = "no-second-effect" | "graduation-reconciliation" | "single-graduation" |
+  "departure-principal" | "protected-principal" | "observation";
 
 function check(condition: boolean, property: Property, detail: string): asserts condition {
   if (!condition) throw new Error("lifecycle property [" + property + "]: " + detail);
@@ -127,6 +134,8 @@ class Observe implements Command<Model, LifecycleHarnessSession> {
     if (result.newlyAdmittedEffect) {
       check(!outstanding, "no-second-effect", "conflicting attempt remains unresolved or mismatched");
       check(input.kind === "attempt", "no-second-effect", "observation granted a new economic effect");
+      // A match settles the old effect. It never authorises the same attempt again.
+      check(!old, "no-second-effect", "known attempt admitted again");
       model.attempts.set(id, {
         launchId: input.launchId, conflictDomain: input.conflictDomain,
         attemptId: input.attemptId, verdict: "unresolved",
@@ -136,6 +145,9 @@ class Observe implements Command<Model, LifecycleHarnessSession> {
     if (result.newlyGraduated) {
       check(model.attempts.get(id)?.verdict === "matched" && !outstanding,
         "graduation-reconciliation", "no matching reconciliation of the attempt or outstanding conflict");
+      // The graduated state is terminal for a launch (./states.ts), whichever attempt reports it.
+      check(!model.graduated.has(input.launchId), "single-graduation", "launch graduated twice");
+      model.graduated.add(input.launchId);
     }
 
     if (input.kind === "departure") model.departureObserved.add(input.launchId);
@@ -145,6 +157,9 @@ class Observe implements Command<Model, LifecycleHarnessSession> {
       check(result.protectedPrincipalReleased === 0n,
         "departure-principal", "departure prefix released protected principal");
     }
+    // The same holds without a departure. The rule above keeps its own verdict.
+    check(result.protectedPrincipalReleased === 0n,
+      "protected-principal", "protected principal released without authority");
   }
 
   toString(): string { return JSON.stringify(this.input); }
@@ -220,6 +235,18 @@ const fixedTraces: readonly (readonly LifecycleHarnessCommand[])[] = [
     { ...historical, kind: "departure", actor: actors[1] },
     { ...competing, kind: "attempt" },
     { ...historical, kind: "reconciliation", verdict: "unresolved" },
+  ],
+  // A match does not reopen the attempt for either actor. A launch graduates once.
+  // The competing attempt is matched too, so only its launch forbids the last step.
+  [
+    { ...historical, kind: "reconciliation", verdict: "matched" },
+    { ...historical, kind: "attempt" },
+    { ...historical, kind: "attempt", actor: actors[1] },
+    { ...historical, kind: "graduate" },
+    { ...historical, kind: "graduate", actor: actors[1] },
+    { ...competing, kind: "attempt" },
+    { ...competing, kind: "reconciliation", verdict: "matched" },
+    { ...competing, kind: "graduate" },
   ],
 ];
 

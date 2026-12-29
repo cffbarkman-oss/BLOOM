@@ -244,6 +244,35 @@ function clusterMembership(clusters: readonly HoldersClusterFact[]): Record<stri
   return owner;
 }
 
+interface ClusterTally {
+  amount: bigint;
+  holdingMembers: number;
+}
+
+/**
+ * Totals every cluster in one walk over the holders, so the cost is holders plus clusters rather than
+ * their product. A cluster with no holding member has no key. The object has no prototype, so an id
+ * such as "__proto__" is an ordinary key.
+ */
+function tallyByCluster(
+  holders: readonly HoldersFact[],
+  membership: Record<string, string | undefined>,
+): Record<string, ClusterTally | undefined> {
+  const tally: Record<string, ClusterTally | undefined> = Object.create(null);
+  for (const holder of holders) {
+    const id = membership[holder.address];
+    if (id === undefined) continue;
+    const running = tally[id];
+    if (running === undefined) {
+      tally[id] = { amount: holder.amount, holdingMembers: 1 };
+    } else {
+      running.amount += holder.amount;
+      running.holdingMembers += 1;
+    }
+  }
+  return tally;
+}
+
 function byAmountThenAddress(a: HoldersFact, b: HoldersFact): number {
   if (a.amount !== b.amount) return a.amount > b.amount ? -1 : 1;
   return a.address < b.address ? -1 : a.address > b.address ? 1 : 0;
@@ -349,15 +378,9 @@ export function composeHoldersSection(input: HoldersSectionInput): HoldersSectio
     clusters = { state: "unknown", reason: "no cluster evidence was gathered" };
   } else {
     const list: HoldersSectionClusterRow[] = [];
+    const tally = tallyByCluster(holders, membership);
     for (const cluster of input.clusters) {
-      let amount = 0n;
-      let holdingMembers = 0;
-      for (const holder of holders) {
-        if (membership[holder.address] === cluster.id) {
-          amount += holder.amount;
-          holdingMembers += 1;
-        }
-      }
+      const { amount, holdingMembers } = tally[cluster.id] ?? { amount: 0n, holdingMembers: 0 };
       const shareBps = shareOf(amount, supply);
       const prefix = bound === "exact" ? "" : "at least ";
       list.push({

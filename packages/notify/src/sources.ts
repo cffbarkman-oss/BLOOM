@@ -41,6 +41,10 @@ const validId = (value: unknown): value is string => typeof value === "string" &
   /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
 const sourceId = (value: unknown): value is string => typeof value === "string" && value.length > 0 &&
   value.length <= 1024 && Buffer.from(value, "utf8").toString("utf8") === value;
+/** A journal record can lack a nested part. That is no notice, never a crash. */
+const isObject = (value: unknown): boolean => typeof value === "object" && value !== null;
+/** Post visibilities that can reach another person. Private, missing and unknown values notify nobody. */
+const SHARED_VISIBILITIES: readonly unknown[] = ["public", "followers", "friends"];
 const validTime = (value: unknown): value is number => typeof value === "number" &&
   Number.isSafeInteger(value) && value >= 0 && Number.isFinite(new Date(value * 1000).getTime());
 
@@ -140,8 +144,10 @@ export function supportNotificationEvent(record: CaseEntry, snapshot: Pick<Case,
  * passed the host's current visibility check. Never notify on profile data,
  * wallet sharing, mute/block feedback or friendship revocation. */
 export function socialNotificationEvent(record: SocialRecord, audience: SourceAudience): NotificationEvent | null {
+  if (!isObject(record)) return null;
   switch (record.kind) {
     case "post":
+      if (!isObject(record.post)) return null;
       // Heuristic-held content is pending review, even if a stale host
       // audience still names recipients. No notice is fabricated.
       if (Object.hasOwn(record, "abuse")) {
@@ -150,9 +156,9 @@ export function socialNotificationEvent(record: SocialRecord, audience: SourceAu
       }
       // Do not enumerate followers or infer the audience from a public visibility label.
       return event("social", [record.id], record.id, "social", record.post.authorId, record.at, audience,
-        recipient => recipient !== record.post.authorId && record.post.visibility !== "private");
+        recipient => recipient !== record.post.authorId && SHARED_VISIBILITIES.includes(record.post.visibility));
     case "follow":
-      if (record.follow.enabled !== true) return null;
+      if (!isObject(record.follow) || record.follow.enabled !== true) return null;
       return event("social", [record.id], record.id, "social", record.follow.followerId, record.at, audience,
         recipient => recipient === record.follow.targetId && recipient !== record.follow.followerId);
     case "friendship":
@@ -171,29 +177,32 @@ export function moderationNotificationEvent(
   record: SocialModerationRecord, audience: SourceAudience,
   association?: { readonly action: SocialModerationAction; readonly appeal?: Appeal },
 ): NotificationEvent | null {
+  if (!isObject(record)) return null;
   let action: SocialModerationAction | undefined;
   let at: number;
   switch (record.kind) {
     case "moderation":
       action = record.action;
+      if (!isObject(action) || record.id !== action.id) return null;
       at = action.createdAt;
-      if (record.id !== action.id) return null;
       break;
     case "reversal":
       action = association?.action;
-      if (!action || action.id !== record.actionId) return null;
+      if (!isObject(record.reversal) || !action || action.id !== record.actionId) return null;
       at = record.reversal.createdAt;
       break;
     case "appeal-decision": {
       action = association?.action;
       const appeal = association?.appeal;
-      if (!action || !appeal || appeal.id !== record.appealId || appeal.actionId !== action.id ||
+      if (!isObject(record.decision) || !action || !appeal || appeal.id !== record.appealId || appeal.actionId !== action.id ||
           appeal.appellantId !== action.affectedId) return null;
       at = record.decision.createdAt;
       break;
     }
     default: return null;
   }
+  // Without a known actor, nobody can rule out that the actor is the recipient.
+  if (!sourceId(action.actorId)) return null;
   return event("moderation", [record.id], record.id, "moderation", action.id, at, audience,
     recipient => recipient === action.affectedId && recipient !== action.actorId);
 }

@@ -5,6 +5,10 @@
  * of one catch-up, and the first page's ids until the stream is known to reach them. The trades
  * themselves live in the caller's store.
  *
+ * Every connection must begin with a `hello`. On a resumed one, the `id:` of that hello is the position
+ * the stream continues from. Only the exact id that was sent proves the resume. After another id or none,
+ * trades may be missing, so one catch-up runs. A proxy that drops Last-Event-ID causes exactly that.
+ *
  * Known limits: a trade stored late at an older chain position stays missing until a full reload, and
  * a held older version of a trade can show briefly before its newer frame arrives. */
 import { catchUpDelayMs, failuresAfter, reconnectDelayMs } from "./reconnect-delay.js";
@@ -177,7 +181,9 @@ export function startTradeStream<T extends { readonly id: string }>(options: Tra
     const onFrame = (frame: SseFrame): void => {
       if (frame.event === "hello") {
         open = true; openedAt = nowMs(); greeted = true;
-        if (sentId === undefined) owe(); else if (due) void catchUp();
+        // Started fresh, or nothing proves that the server continues where this feed stopped.
+        if (sentId === undefined || frame.id !== sentId) owe();
+        else if (due) void catchUp();
       } else if (frame.event === "trade") {
         // An unreadable trade is a gap. Replaying it would fail forever.
         try { batch.push(options.read(frame.data ?? "")); } catch { flush(); owe(); }

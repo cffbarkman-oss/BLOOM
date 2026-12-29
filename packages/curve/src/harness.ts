@@ -1,5 +1,6 @@
 /** Development-only conformance checks. Never import this module in a trading path. */
 import fc from "fast-check";
+import { isFrontierPending } from "@bark/frontier";
 import type { CurveEngine } from "./engine.js";
 import type { CurveParams, CurveState, ExactRational, Quote, QuoteInput } from "./types.js";
 
@@ -37,12 +38,13 @@ function exactParts(value: unknown): readonly [numerator: bigint, denominator: b
 
 /** Check structural evidence only; no chosen unit convention or applicable fee policy. */
 function hasResolvedUnits(params: CurveParams): boolean {
-  return nonNegative(params.netQuoteTarget) &&
+  return nonNegative(params.netQuoteTarget) && params.netQuoteTarget > 0n &&
     typeof params.quoteAsset?.assetId === "string" && params.quoteAsset.assetId.trim().length > 0 &&
-    [params.tokenDecimals, params.quoteAsset?.decimals,
-      params.feeRates?.serviceBps, params.feeRates?.creatorBps,
-      params.feeRates?.restrictedSupportBps, params.feeRates?.poolBps]
+    [params.tokenDecimals, params.quoteAsset.decimals]
       .every(value => Number.isSafeInteger(value) && value >= 0) &&
+    [params.feeRates?.serviceBps, params.feeRates?.creatorBps,
+      params.feeRates?.restrictedSupportBps, params.feeRates?.poolBps]
+      .every(value => Number.isSafeInteger(value) && value >= 0 && value <= 10_000) &&
     [params.openingPrice, params.terminalPrice].every(value => exactParts(value) !== null);
 }
 
@@ -108,39 +110,77 @@ export interface CurveEngineUnderTest extends CurveEngine {
   maxDeduction?(params: CurveParams): bigint;
 }
 
+/** Capture the declared fields once, before comparisons, engine calls or replays. */
+export function snapshotCurveParams(params: CurveParams): CurveParams {
+  const { maxSupply, saleInventory, teamTokens, netPoolTokens, grossPoolTokens, netQuoteTarget,
+    tokenDecimals, quoteAsset, feeRates, openingPrice, terminalPrice } = { ...params };
+  const { assetId, decimals } = { ...quoteAsset };
+  const { serviceBps, creatorBps, restrictedSupportBps, poolBps } = { ...feeRates };
+  const price = (value: ExactRational) => {
+    if (value === null || typeof value !== "object") return value;
+    const { numerator, denominator } = { ...value };
+    return Object.freeze({ numerator, denominator });
+  };
+  return Object.freeze({
+    maxSupply, saleInventory, teamTokens, netPoolTokens, grossPoolTokens, netQuoteTarget, tokenDecimals,
+    quoteAsset: Object.freeze({ assetId, decimals }),
+    feeRates: Object.freeze({ serviceBps, creatorBps, restrictedSupportBps, poolBps }),
+    openingPrice: price(openingPrice), terminalPrice: price(terminalPrice),
+  });
+}
+
 /**
  * Test one admissible, unit-resolved parameter set using reproducible generated cases.
  * Throws (with fast-check seed, path and counterexample) on any failed property.
  * Exact output is an engine-supplied witness, not an independent curve oracle.
  */
 export function runCurveProperties(engine: CurveEngineUnderTest, params: CurveParams, seed: number): void {
-  // Work with immutable snapshots so an engine cannot mutate a "before" value into its own result.
-  const p = Object.freeze({
-    ...params,
-    feeRates: Object.freeze({ ...params.feeRates }),
-    quoteAsset: Object.freeze({ ...params.quoteAsset }),
-    openingPrice: Object.freeze({ ...params.openingPrice }),
-    terminalPrice: Object.freeze({ ...params.terminalPrice }),
-  });
+  runCurvePropertyStages(params, seed, stage => stage(engine));
+}
+
+/**
+ * The direct harness propagates throws. Reports can capture each stage independently.
+ * Every valid bound admits deductions of zero and one.
+ */
+export function runCurvePropertyStages(
+  params: CurveParams, seed: number, run: <T>(stage: (engine: CurveEngineUnderTest) => T) => T | undefined,
+): void {
+  const p = snapshotCurveParams(params);
   check(Number.isSafeInteger(seed), "test-domain", "integer seed required");
   check([p.maxSupply, p.saleInventory, p.teamTokens, p.netPoolTokens, p.grossPoolTokens].every(nonNegative) &&
     p.saleInventory > 1n && p.netPoolTokens > 0n && p.grossPoolTokens >= p.netPoolTokens &&
     p.saleInventory + p.grossPoolTokens + p.teamTokens === p.maxSupply,
     "test-domain", "need explicit inventory allocation with room for a positive deduction and sale");
   check(hasResolvedUnits(p), "test-domain", "need explicit unit-resolved parameters");
-  // Leave a nonempty sale allocation. This is a structural test domain, not a provider policy.
-  // An engine may narrow it to what its own allocation policy admits; see CurveEngineUnderTest.
-  const maxDeduction: unknown = engine.maxDeduction === undefined ? p.saleInventory - 1n
-    : typeof engine.maxDeduction === "function" ? engine.maxDeduction(p) : null;
-  check(typeof maxDeduction === "bigint" && maxDeduction > 0n && maxDeduction < p.saleInventory,
-    "test-domain", "maxDeduction must return a bigint in [1, saleInventory - 1]");
-  const opening = Object.freeze({ ...engine.solve(p) });
-  stateBounds(p, opening);
-  check(opening.tokensSold === 0n, "quote-contract", "solve must return an opening position");
-  const budget = engine.graduationThreshold(p, opening);
-  check(nonNegative(budget) && budget > 0n, "test-domain", "need a positive opening buy budget");
-
+  const maxDeduction = run(engine => {
+    const method = engine.maxDeduction;
+    const limit: unknown = method === undefined ? p.saleInventory - 1n
+      : typeof method === "function" ? method.call(engine, p) : null;
+    check(typeof limit === "bigint" && limit > 0n && limit < p.saleInventory,
+      "test-domain", "maxDeduction must return a bigint in [1, saleInventory - 1]");
+    return limit;
+  });
   const options = { seed, numRuns: 100 };
+  const trades = run(engine => {
+    const opening = Object.freeze({ ...engine.solve(p) });
+    stateBounds(p, opening);
+    check(opening.tokensSold === 0n, "quote-contract", "solve must return an opening position");
+    const budget = engine.graduationThreshold(p, opening);
+    check(nonNegative(budget) && budget > 0n, "test-domain", "need a positive opening buy budget");
+    return { opening, budget };
+  });
+  if (trades) run(engine => checkTrades(engine, p, options, trades.opening, trades.budget));
+  run(engine => checkPrices(engine, p, options));
+  // An unavailable bound leaves only the mandatory domain. Never infer a refusal threshold.
+  run(engine => checkDeductions(engine, p, options, maxDeduction ?? 1n));
+  if (maxDeduction !== undefined && maxDeduction < p.saleInventory - 1n) {
+    run(engine => checkRefusals(engine, p, options, maxDeduction));
+  }
+}
+
+type RunOptions = { readonly seed: number; readonly numRuns: number };
+
+function checkTrades(engine: CurveEngine, p: CurveParams, options: RunOptions, opening: CurveState, budget: bigint): void {
   let exercisedRoundTrip = false;
   fc.assert(fc.property(fc.bigInt({ min: 1n, max: budget }), amountIn => {
     const buyInput = Object.freeze({ side: "buy", amountIn, rounding: "floor" } as const);
@@ -158,7 +198,9 @@ export function runCurveProperties(engine: CurveEngineUnderTest, params: CurvePa
     if (paid > 0n) exercisedRoundTrip = true;
   }), { ...options, examples: [[1n], [budget]] });
   check(exercisedRoundTrip, "test-domain", "no paid positive-output buy/sell round trip exercised");
+}
 
+function checkPrices(engine: CurveEngine, p: CurveParams, options: RunOptions): void {
   const positions = fc.bigInt({ min: 0n, max: p.saleInventory });
   fc.assert(fc.property(positions, positions, (a, b) => {
     const [earlier, later] = a <= b ? [a, b] : [b, a];
@@ -171,27 +213,31 @@ export function runCurveProperties(engine: CurveEngineUnderTest, params: CurvePa
       check(order <= 0, "monotonic-price", "price decreased as sold position increased");
     }
   }), { ...options, examples: [[0n, p.saleInventory], [0n, 0n], [p.saleInventory, p.saleInventory]] });
+}
 
+function checkDeductions(engine: CurveEngine, p: CurveParams, options: RunOptions, maxDeduction: bigint): void {
   fc.assert(fc.property(fc.bigInt({ min: 0n, max: maxDeduction }), poolTokens => {
-    const revised = engine.recalibrateForDeductions(p, Object.freeze({ poolTokens }));
-    check(revised.maxSupply === p.maxSupply && revised.netPoolTokens >= p.netPoolTokens,
+    const revised = snapshotCurveParams(engine.recalibrateForDeductions(p, Object.freeze({ poolTokens })));
+    check(revised.maxSupply === p.maxSupply && nonNegative(revised.netPoolTokens) && revised.netPoolTokens >= p.netPoolTokens,
       "recalibration", "net pool inventory lowered or fixed supply changed");
-    check([revised.saleInventory, revised.netPoolTokens, revised.grossPoolTokens, revised.teamTokens].every(nonNegative) &&
+    check(nonNegative(revised.saleInventory) && revised.saleInventory > 0n && nonNegative(revised.grossPoolTokens) &&
       revised.teamTokens === p.teamTokens &&
       revised.grossPoolTokens - revised.netPoolTokens >= p.grossPoolTokens - p.netPoolTokens + poolTokens &&
       revised.saleInventory + revised.grossPoolTokens + revised.teamTokens === revised.maxSupply,
       "recalibration", "gross inventory did not cover deductions or allocations do not conserve supply");
     check(hasResolvedUnits(revised), "recalibration", "revised parameters need explicit resolved units");
   }), { ...options, examples: [[0n], [1n], [maxDeduction]] });
+}
 
+function checkRefusals(engine: CurveEngine, p: CurveParams, options: RunOptions, maxDeduction: bigint): void {
   // A declared bound is checked, not trusted. Every deduction above it that still leaves a sale
   // must be refused, so a narrower domain exempts no answered parameter set from the checks above.
-  if (maxDeduction === p.saleInventory - 1n) return;
   fc.assert(fc.property(fc.bigInt({ min: maxDeduction + 1n, max: p.saleInventory - 1n }), poolTokens => {
     let refused = false;
     try {
       engine.recalibrateForDeductions(p, Object.freeze({ poolTokens }));
-    } catch {
+    } catch (error) {
+      if (isFrontierPending(error) || fc.PreconditionFailure.isFailure(error)) throw error;
       refused = true;
     }
     check(refused, "recalibration", "engine answered a deduction above its declared bound");

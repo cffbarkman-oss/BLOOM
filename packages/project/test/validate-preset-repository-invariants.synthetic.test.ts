@@ -5,9 +5,11 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decodeFileRepositoryRecord, InMemoryRepository, VersionConflictError } from "../src/repository.js";
+// Through the package root, so that dropping a re-export fails here.
+import {
+  decodeFileRepositoryRecord, InMemoryRepository, quickPreset, validateProjectConfig, VersionConflictError, walletVisibility,
+} from "../src/index.js";
 import type { Amount, ProjectConfiguration, TeamVestingPolicy, WalletAssociation } from "../src/types.js";
-import { quickPreset, validateProjectConfig, walletVisibility } from "../src/validate.js";
 import { fixture } from "./fixtures/project.synthetic.js";
 
 const time = "2026-01-01T00:00:00.000Z";
@@ -56,14 +58,15 @@ test("quickPreset yields zero issues across asset kinds and supply extremes", ()
   assert.equal(checked, 12);
 });
 
-test("quickPreset shares only its inputs and a frozen unknown between results", () => {
+test("quickPreset copies its inputs, so results share only a frozen unknown", () => {
   const identity = { ...fixture.identity };
-  const fixedSupply = { ...fixture.fixedSupply };
+  const fixedSupply = { ...fixture.fixedSupply, asset: { ...fixture.fixedSupply.asset } };
   const first = quickPreset({ identity, fixedSupply });
   const second = quickPreset({ identity, fixedSupply });
-  // Current behaviour: inputs are held by reference (caller edits show through).
-  assert.equal(first.identity, identity);
-  assert.equal(first.supply.fixedSupply, fixedSupply);
+  // Equal by value; edits to either side are covered in preset-visibility-audit.synthetic.test.ts.
+  assert.deepEqual([first.identity, first.supply.fixedSupply], [identity, fixedSupply]);
+  const records = [first, second].flatMap(({ identity: shown, supply }) => [shown, supply.fixedSupply, supply.fixedSupply.asset]);
+  assert.equal(new Set<object>([identity, fixedSupply, fixedSupply.asset, ...records]).size, 9);
   assert.ok(Object.isFrozen(first.warnings));
   assert.equal(Reflect.set(first.warnings, "status", "observed"), false);
   (first.layout.sectionOrder as string[]).length = 0;
@@ -148,13 +151,14 @@ test("only plain objects are read (null prototypes included)", () => {
   assert.equal(reads, 0);
 });
 
-test("current behaviour: an accessor evidence status is read and may throw", () => {
+test("an accessor evidence status is an issue and is never read", () => {
   let reads = 0;
   const counted = { get status() { reads++; return "unknown"; } };
-  assert.deepEqual(issuesOf({ ...quick(), warnings: counted }), ["warnings.status | expected an enumerable data field"]);
-  assert.equal(reads, 1);
-  const hostile = { get status(): string { throw new Error("synthetic accessor"); } };
-  assert.throws(() => validateProjectConfig({ ...quick(), warnings: hostile }), /synthetic accessor/);
+  const hostile = { get status(): string { reads++; throw new Error("synthetic accessor"); } };
+  for (const warnings of [counted, hostile]) {
+    assert.deepEqual(issuesOf({ ...quick(), warnings }), ["warnings.status | expected an enumerable data field"]);
+  }
+  assert.equal(reads, 0);
 });
 
 test("text filter refuses each active form and keeps ordinary punctuation", () => {
@@ -207,10 +211,10 @@ test("walletVisibility is public only for the exact lowercase string", () => {
     assert.equal(walletVisibility(association), "private", String(visibility));
   }
   assert.equal(walletVisibility(Object.freeze({ ...wallet, visibility: "public" as const })), "public");
-  // Current behaviour: a visibility inherited from the prototype still counts.
+  // The exact string counts only as an own field.
   const inherited = Object.create({ visibility: "public" }) as WalletAssociation;
-  assert.equal(Object.hasOwn(inherited, "visibility"), false);
-  assert.equal(walletVisibility(inherited), "public");
+  assert.equal(inherited.visibility, "public");
+  assert.equal(walletVisibility(inherited), "private");
 });
 
 test("stale, repeated and future writes throw VersionConflictError and preserve all state", () => {

@@ -124,11 +124,13 @@ test("spliced terms keep code-unit order for non-ASCII text", () => {
   }
 });
 
+/** Refused as a name only: the title of a post is indexed up to the limit. */
+const LONG_NAME = "title that expands past the folded limit";
 /** Replacements with a usable identity that are still refused. */
 const MALFORMED: readonly (readonly [string, Record<string, unknown>])[] = [
   ["blank title", { title: " " }],
   ["title past its limit", { title: "a".repeat(MAX_TITLE_LENGTH + 1) }],
-  ["title that expands past the folded limit", { title: "\u{FDFA}".repeat(MAX_TITLE_LENGTH) }],
+  [LONG_NAME, { title: "\u{FDFA}".repeat(MAX_TITLE_LENGTH) }],
   ["ticker past its limit", { ticker: "a".repeat(MAX_TICKER_LENGTH + 1) }],
   ["text with a lone surrogate", { text: "\u{D800}" }],
   ["missing text", { text: undefined }],
@@ -221,7 +223,8 @@ test("random updates match a freshly built index", () => {
         index.upsert({ ...doc, ...(below(2) ? { state: "hidden" } : { visibility: "private" }) });
       } else if (operation < 15) {
         if (live.delete(key)) performed.malformed++;
-        assert.throws(() => index.upsert(malformed(kind, id, { ...doc, ...pick(MALFORMED)[1], kind })), RangeError);
+        const refused = MALFORMED.filter(([name]) => kind !== "post" || name !== LONG_NAME);
+        assert.throws(() => index.upsert(malformed(kind, id, { ...doc, ...pick(refused)[1], kind })), RangeError);
       } else if (operation < 19) {
         performed[live.delete(key) ? "remove" : "absent"]++;
         index.remove(kind, id);
@@ -251,34 +254,21 @@ test("random updates match a freshly built index", () => {
   for (const [name, count] of Object.entries(performed)) assert.ok(count >= 10, name + " ran only " + count + " times");
 });
 
-test("alternating updates and prefix queries at 10k and 100k terms", t => {
-  // Timings are printed for information. Only the results are asserted.
+test("alternating updates and prefix queries at 100k terms", () => {
   // An odd multiplier permutes 32-bit numbers: distinct, scattered terms.
   const term = (i: number) => "t" + ((i * 2_654_435_761) >>> 0).toString(36).padStart(7, "0");
-  const perDocument = 100, pairs = 100;
-  for (const size of [10_000, 100_000]) {
-    const terms = Array.from({ length: size }, (_, i) => term(i));
-    const index = new SearchIndex();
-    for (let i = 0; i < size; i += perDocument) {
-      index.upsert(document("bulk-" + i, { text: terms.slice(i, i + perDocument).join(" ") }));
-    }
-    let start = performance.now();
-    assert.deepEqual(ids(index, terms[0]!), ["project:bulk-0"]);
-    const first = performance.now() - start;
-
-    start = performance.now();
-    for (let i = 0; i < pairs; i++) {
-      index.upsert(document("moving", { text: term(size + i) }));
-      assert.deepEqual(ids(index, term(size + i)), ["project:moving"]);
-    }
-    const pair = (performance.now() - start) / pairs;
-    assert.deepEqual(ids(index, term(size)), [], "a replaced term must be gone");
-    assert.equal(index.search("t", audience).total, size / perDocument + 1);
-
-    start = performance.now();
-    terms.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
-    const sort = performance.now() - start;
-    t.diagnostic(size + " terms: first query " + first.toFixed(1) + " ms; upsert and query " +
-      pair.toFixed(3) + " ms; one full sort " + sort.toFixed(1) + " ms");
+  const perDocument = 100, size = 100_000;
+  const terms = Array.from({ length: size }, (_, i) => term(i));
+  const index = new SearchIndex();
+  for (let i = 0; i < size; i += perDocument) {
+    index.upsert(document("bulk-" + i, { text: terms.slice(i, i + perDocument).join(" ") }));
   }
+  index.upsert(document("bulk-tail", { text: "tzzzzzzz" }));
+  assert.deepEqual(ids(index, terms[0]!), ["project:bulk-0"]);
+  for (let i = 0; i < 100; i++) {
+    index.upsert(document("moving", { text: term(size + i) }));
+    assert.deepEqual(ids(index, term(size + i)), ["project:moving"]);
+  }
+  assert.deepEqual(ids(index, term(size)), [], "a replaced term must be gone");
+  assert.equal(index.search("t", audience).total, size / perDocument + 2);
 });

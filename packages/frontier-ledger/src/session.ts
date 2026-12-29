@@ -361,7 +361,16 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
       return true;
     } catch { return false; }
   }
+  // reserve reads the caller's request, price and grant once, as collect and accrue already read theirs.
+  // One structuredClone copies all three together, so a request that the grant also holds is read once
+  // as well. Only that copy reaches bookReservation. The hook scope, the key replay check, plan(), the
+  // locked parts, the moved liability, the consumed grant and the stored claim then see one value of
+  // each field. A getter or proxy therefore cannot lock one amount and move or store another.
   function reserve(r: ClaimRequest, price: Price, grant: Grant) {
+    const copy = structuredClone({ request: r, price, grant });
+    bookReservation(copy.request, copy.price, copy.grant);
+  }
+  function bookReservation(r: ClaimRequest, price: Price, grant: Grant) {
     requireHook("claim-reserve", { request: r, price, grant }, matrix);
     const old = claims.get(r.idempotencyKey);
     if (old) {

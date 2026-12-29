@@ -233,7 +233,7 @@ function keepBest(best: Candidate[], candidate: Candidate, limit: number): void 
  * the caller are indexed; listing filtering is performed before constructing it.
  */
 export class MarketSearchIndex {
-  private readonly documents: readonly SearchDocument[];
+  private documents: readonly SearchDocument[];
 
   constructor(documents: readonly SearchDocument[]) {
     if (!Array.isArray(documents)) throw new TypeError("Search documents require an array");
@@ -257,6 +257,18 @@ export class MarketSearchIndex {
         },
       });
     }).sort((a, b) => compareText(a.id, b.id));
+  }
+
+  /** A new index of the documents held here under `keep`, which were validated and
+   * detached when this index was built, and of `added`, which are validated now. */
+  revise(keep: ReadonlySet<ProjectId>, added: readonly SearchDocument[]): MarketSearchIndex {
+    if (keep.size > 0 || added.length > 0 || this.documents.length > 0) requireReconCompliance("promotion");
+    const next = new MarketSearchIndex(added);
+    const kept = this.documents.filter(document => keep.has(document.id));
+    if (kept.length !== keep.size || next.documents.some(document => keep.has(document.id)))
+      throw new TypeError("Invalid or duplicate project id");
+    next.documents = [...kept, ...next.documents].sort((a, b) => compareText(a.id, b.id));
+    return next;
   }
 
   snapshot(id: string): SearchIndexSnapshot {

@@ -44,6 +44,8 @@ test("a captured PumpSwap sell decodes with its pool resolved to a mint", async 
   assert.equal(trade.quoteMint, WSOL);
   assert.equal(trade.baseSize, sellEvent.baseAmountIn);
   assert.equal(trade.quoteSize, sellEvent.quoteAmountOut);
+  assert.equal(trade.quoteSize, 8_415_430_628n);
+  assert.equal(trade.walletQuoteSize, "8331276320");
   assert.equal(trade.price, Number(sellEvent.quoteAmountOut) / Number(sellEvent.baseAmountIn));
   assert.match(trade.trader, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 
@@ -58,6 +60,7 @@ test("a captured PumpSwap sell decodes with its pool resolved to a mint", async 
     assert.equal(trade.side, "buy");
     assert.equal(trade.baseSize, sellEvent.quoteAmountOut, "token size is the pool-quote amount");
     assert.equal(trade.quoteSize, sellEvent.baseAmountIn, "money size is the pool-base amount");
+    assert.equal(Object.hasOwn(trade, "walletQuoteSize"), false);
     assert.equal(trade.price, Number(sellEvent.baseAmountIn) / Number(sellEvent.quoteAmountOut));
     // the reciprocal of what the pool-side reading would have reported
     const natural = decodeSell(options).trades[0]!;
@@ -70,11 +73,13 @@ test("a captured PumpSwap sell decodes with its pool resolved to a mint", async 
     assert.equal(usdc.mint, MINT);
     assert.equal(usdc.quoteMint, USDC);
     assert.equal(usdc.side, "sell");
+    assert.equal(usdc.walletQuoteSize, "8331276320");
 
     const usdcBase = decodeSell({ mintsForPool: () => ({ baseMint: USDC, quoteMint: MINT }) }).trades[0]!;
     assert.equal(usdcBase.mint, MINT);
     assert.equal(usdcBase.quoteMint, USDC);
     assert.equal(usdcBase.side, "buy");
+    assert.equal(Object.hasOwn(usdcBase, "walletQuoteSize"), false);
   });
 
   await t.test("when the quote assets do not decide it, the pool's own base and quote stand", () => {
@@ -85,6 +90,7 @@ test("a captured PumpSwap sell decodes with its pool resolved to a mint", async 
     // both sides are known quote assets
     const both = decodeSell({ mintsForPool: () => ({ baseMint: WSOL, quoteMint: USDC }) }).trades[0]!;
     assert.deepEqual([both.mint, both.quoteMint, both.side], [WSOL, USDC, "sell"]);
+    assert.equal(Object.hasOwn(both, "walletQuoteSize"), false);
     // a caller-supplied quote set changes which side is money
     const trade = decodeSell({
       mintsForPool: () => ({ baseMint: OTHER, quoteMint: MINT }),
@@ -131,6 +137,10 @@ test("a captured PumpSwap buy decodes as a buy", async (t) => {
   assert.equal(result.trades[0]!.quoteMint, WSOL);
   assert.equal(result.trades[0]!.baseSize, buyEvent.baseAmountOut);
   assert.equal(result.trades[0]!.quoteSize, buyEvent.quoteAmountIn);
+  assert.equal(result.trades[0]!.quoteSize, 37_575_185_568n);
+  assert.equal(result.trades[0]!.price, 37_575_185_568 / Number(buyEvent.baseAmountOut));
+  assert.equal(result.trades[0]!.walletQuoteSize, "37575185568");
+  assert.equal(buyEvent.userQuoteAmountIn, 37_462_797_176n);
 
   await t.test("a pool-base-out swap on a SOL-base pool is a token sell priced in SOL", () => {
     const result = decodeBuy(solBase);
@@ -141,6 +151,7 @@ test("a captured PumpSwap buy decodes as a buy", async (t) => {
     assert.equal(trade.side, "sell");
     assert.equal(trade.baseSize, buyEvent.quoteAmountIn);
     assert.equal(trade.quoteSize, buyEvent.baseAmountOut);
+    assert.equal(Object.hasOwn(trade, "walletQuoteSize"), false);
     // rev11-002 / research-03 F1: priced in SOL per token, not token per SOL
     assert.equal(trade.price, Number(buyEvent.baseAmountOut) / Number(buyEvent.quoteAmountIn));
     // the reciprocal of what the pool-side reading would have reported
@@ -154,6 +165,69 @@ test("a captured PumpSwap buy decodes as a buy", async (t) => {
     assert.equal(trade.pool, buyEvent.pool.toBase58());
     assert.notEqual(trade.pool, AMM_CAPTURE.pool);
   });
+});
+
+test("a synthetic exact-out buy keeps pricing without a wallet amount", () => {
+  const bytes = Buffer.from(AMM_BUY_CAPTURE.buyEventHex, "hex");
+  // Swap gross and net inputs, then shorten the length-prefixed instruction name.
+  bytes.writeBigUInt64LE(buyEvent.userQuoteAmountIn, 8 + 7 * 8);
+  bytes.writeBigUInt64LE(buyEvent.quoteAmountIn, 8 + 13 * 8);
+  const name = Buffer.from("buy");
+  const start = bytes.indexOf(buyEvent.ixName);
+  bytes.writeUInt32LE(name.length, start - 4);
+  const exactOut = Buffer.concat([bytes.subarray(0, start), name, bytes.subarray(start + buyEvent.ixName.length)]);
+  const event = decodeBuyEvent(exactOut);
+  assert.equal(event.layout, "buy");
+  assert.equal(event.ixName, "buy");
+  assert.equal(event.quoteAmountIn, 37_462_797_176n);
+  assert.equal(event.userQuoteAmountIn, 37_575_185_568n);
+
+  const logMessages = syntheticAmmTrace.frame(logFor(exactOut.toString("hex")));
+  const { trades } = decodePumpswapTransaction({ meta: { err: null, logMessages } }, options);
+  assert.equal(trades.length, 1);
+  assert.equal(trades[0]!.quoteSize, 37_462_797_176n);
+  assert.equal(trades[0]!.price, 37_462_797_176 / Number(buyEvent.baseAmountOut));
+  assert.equal(Object.hasOwn(trades[0]!, "walletQuoteSize"), false);
+});
+
+test("synthetic fee and layout changes withhold only the wallet amount", () => {
+  for (const [hex, original] of [
+    [AMM_CAPTURE.sellEventHex, decodeSell(options).trades[0]!],
+    [AMM_BUY_CAPTURE.buyEventHex, decodeBuy(options).trades[0]!],
+  ] as const) {
+    // Both events end with the same fields from cashback onwards.
+    const cashback = Buffer.from(hex, "hex");
+    cashback.writeBigUInt64LE(1n, cashback.length - 81);
+    const transfer = Buffer.from(hex, "hex");
+    transfer.writeBigUInt64LE(1n, transfer.length - 8);
+    const decode = original.side === "buy" ? decodeBuyEvent : decodeSellEvent;
+    assert.equal(decode(cashback).cashback, 1n);
+    assert.equal(decode(transfer).quoteTransferFee, 1n);
+    const logMessages = syntheticAmmTrace.frame(
+      logFor(cashback.toString("hex")), logFor(transfer.toString("hex")), logFor(hex + "01"), logFor(hex),
+    );
+    const result = decodePumpswapTransaction({ meta: { err: null, logMessages } }, options);
+    assert.equal(result.extendedUnknown.events, 1);
+    assert.equal(result.trades.length, 4);
+    for (const trade of result.trades.slice(0, 3)) {
+      assert.equal(Object.hasOwn(trade, "walletQuoteSize"), false);
+      assert.equal(trade.price, original.price);
+      assert.equal(trade.quoteSize, original.quoteSize);
+    }
+    assert.deepEqual(result.trades[3], original);
+  }
+});
+
+test("synthetic sell proceeds must be positive and within gross output", () => {
+  for (const amount of [0n, sellEvent.quoteAmountOut + 1n]) {
+    const bytes = Buffer.from(AMM_CAPTURE.sellEventHex, "hex");
+    bytes.writeBigUInt64LE(amount, 8 + 13 * 8);
+    assert.equal(decodeSellEvent(bytes).userQuoteAmountOut, amount);
+    const logMessages = syntheticAmmTrace.frame(logFor(bytes.toString("hex")));
+    const { trades } = decodePumpswapTransaction({ meta: { err: null, logMessages } }, options);
+    assert.equal(trades[0]?.quoteSize, 8_415_430_628n);
+    assert.equal(Object.hasOwn(trades[0]!, "walletQuoteSize"), false);
+  }
 });
 
 test("an unknown pool is counted, never guessed into a trade", async (t) => {

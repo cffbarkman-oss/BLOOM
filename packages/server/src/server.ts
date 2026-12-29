@@ -13,8 +13,8 @@ import { currentLocale, negotiateLocale, translate, withLocale, type Locale } fr
 import { createServer as createHttpServer, IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, LIMIT_POLICY_V1, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope, type VerifyFailure } from "@bark/auth";
-import { deriveTokenMetrics } from "@bark/market-intel";
-import { computePosition, fillsFromEvents } from "@bark/pnl";
+import { deriveTokenMetrics, TokenMetricsFold } from "@bark/market-intel";
+import { computePosition, fillsFromEvents, type ExtractionResult } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
 import { renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
@@ -44,7 +44,7 @@ import { createRateLimiter, keySubject, type RateLimiterOptions } from "./rate-l
 import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
   renderOperationalHealthMetrics,
   type Logger, type ObservabilityMetrics, type PipelineHealth } from "@bark/telemetry";
-import { healthMetricsSnapshot, healthSnapshot } from "./health.js";
+import { coverageProblem, healthMetricsSnapshot, healthSnapshot, readStoreHealth } from "./health.js";
 import { createHttpSecurity, type HttpSecurityOptions } from "./http-security.js";
 import { resolveHttpMethod } from "./http-methods.js";
 import { bodyLimitExceeded, declaredBodyTooLarge, hasFramedBody, markRequestExpired, resolveHttpLimits, setBodyLimit, type HttpLimitsOptions } from "./http-limits.js";
@@ -826,6 +826,9 @@ function viewMayBeStale(store: FileEventStore): boolean {
   return store.markerHistoryPage("", 1).stale === true;
 }
 
+/** One function for every request: the store recognises a kept fold by it. */
+const createTokenMetrics = (mint: string): TokenMetricsFold => new TokenMetricsFold(mint);
+
 /** The same stale marker as the history routes, for routes whose body has no `stale` field. */
 function staleViewHeaders(stale: boolean): Record<string, string> {
   return stale ? { "x-bark-history-stale": "true", "cache-control": "no-store" } : {};
@@ -959,35 +962,69 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/wallets/:address") {
     const address = params.address ?? "";
     // fills come from the same events the rest of the server reads; a trade without a trader is
-    // counted as unattributed rather than silently dropped
-    const extraction = fillsFromEvents([...store.snapshot()], address);
-    const stale = viewMayBeStale(store);
-    const mints = [...new Set(extraction.fills.map((fill) => fill.mint))].sort();
+    // counted as unattributed rather than silently dropped. The counts cover every event, so every
+    // event is read; each is judged on its own, so the batches add up to one read of the whole store.
+    const extraction: Required<ExtractionResult> = {
+      fills: [], missingTrader: 0, missingSide: 0, malformed: 0, unknownCost: 0, grossQuote: 0,
+    };
+    store.snapshotBatches((events) => {
+      const batch = fillsFromEvents(events, address);
+      for (const fill of batch.fills) extraction.fills.push(fill);
+      extraction.missingTrader += batch.missingTrader;
+      extraction.missingSide += batch.missingSide;
+      extraction.malformed += batch.malformed;
+      extraction.unknownCost += batch.unknownCost;
+      extraction.grossQuote += batch.grossQuote;
+    });
+    const { storeState, storeHistory } = readStoreHealth(store);
+    // Keep the stale marker even if the coverage probe failed.
+    const stale = storeState === "stale-unknown" || (storeHistory === null && viewMayBeStale(store));
+    // One pass groups the fills by mint; each group keeps the extraction order.
+    const fillsByMint = new Map<string, typeof extraction.fills>();
+    for (const fill of extraction.fills) {
+      const group = fillsByMint.get(fill.mint);
+      if (group === undefined) fillsByMint.set(fill.mint, [fill]);
+      else group.push(fill);
+    }
+    const mints = [...fillsByMint.keys()].sort();
     // Quote amounts add up only inside one quote identity (quoteMint, quoteDecimals), by the rule
     // computePosition applies: an absent mint is its own identity and the native mint establishes 9.
-    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }): string =>
-      (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|"
-        + (fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : "unobserved"));
-    const positions: ReturnType<typeof computePosition>[] = [];
+    // The caller is told the same pair. There null means the trades never said, and never means SOL.
+    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }) => ({
+      mint: fill.quoteMint ?? null,
+      decimals: fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : null),
+    });
+    type Quote = ReturnType<typeof quoteOf>;
+    // The precision is the text after the last "|", so no mint spelling can forge another identity.
+    const identityOf = (quote: Quote): string =>
+      (quote.mint === null ? "absent" : "mint:" + quote.mint) + "|" + (quote.decimals ?? "unobserved");
+    const positions: (ReturnType<typeof computePosition> & { quote: Quote })[] = [];
+    // One total per quote identity, in order of first appearance.
+    const totals = new Map<string, { quote: Quote; positions: number; realizedPnl: bigint }>();
     let mixedQuoteMint = false;
-    let mixedQuoteTotal = false;
-    let totalQuote: string | undefined;
     for (const mint of mints) {
-      const mintFills = extraction.fills.filter((fill) => fill.mint === mint);
+      const mintFills = fillsByMint.get(mint)!;
       const quote = quoteOf(mintFills[0]!);
+      const identity = identityOf(quote);
+      let position: ReturnType<typeof computePosition>;
       try {
-        positions.push(computePosition(mintFills, address, mint));
+        position = computePosition(mintFills, address, mint);
       } catch (error) {
         // A mint traded against two quote assets has no PnL in any unit. It is left out and named
         // below, so one such mint cannot fail the request. Any other failure is not absorbed.
-        if (mintFills.every((fill) => quoteOf(fill) === quote)) throw error;
+        if (mintFills.every((fill) => identityOf(quoteOf(fill)) === identity)) throw error;
         mixedQuoteMint = true;
         continue;
       }
-      if (totalQuote !== undefined && totalQuote !== quote) mixedQuoteTotal = true;
-      totalQuote = quote;
+      positions.push({ ...position, quote });
+      const total = totals.get(identity);
+      if (total === undefined) totals.set(identity, { quote, positions: 1, realizedPnl: position.realizedPnl });
+      else {
+        total.positions += 1;
+        total.realizedPnl += position.realizedPnl;
+      }
     }
-    // The wire contract carries one total. Across quote assets it is not in one unit; see `missing`.
+    // The older single total stays on the wire. Across quote assets it is not in one unit; see `missing`.
     const realizedPnl = positions.reduce((sum, position) => sum + position.realizedPnl, 0n);
 
     // labels are served only when a store exists; null means "no store", never "unlabelled"
@@ -999,9 +1036,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
     if (mixedQuoteMint) missing.push("exact PnL (mixed quote denominations)");
     if (positions.some((position) => position.oversold)) missing.push("exact PnL (sells exceed recorded buys)");
-    if (mixedQuoteTotal) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
+    if (totals.size > 1) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
     if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
     if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
+    if (extraction.grossQuote > 0) missing.push("exact PnL (venue fees not included)");
+    if (storeHistory === null) missing.push("exact PnL and holdings (trade history unknown)");
+    else if (storeState === "degraded" || coverageProblem(storeHistory)) missing.push("exact PnL and holdings (trade history has known gaps)");
     if (stale) missing.push("history (last verified view; freshness unknown)");
 
     json(
@@ -1016,6 +1056,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         unknownCostTrades: extraction.unknownCost,
         positions,
         realizedPnl,
+        realizedPnlByQuote: [...totals.values()],
         // labels are null only when no store exists; a zero unrealised figure would read as a
         // valuation nobody computed, so that field is absent and named instead
         labels,
@@ -1035,21 +1076,19 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       return;
     }
     const cursor = url.searchParams.get("cursor") ?? undefined;
-    if (url.searchParams.getAll("cursor").length > 1 ||
-        (cursor !== undefined && decodeCursor(cursor, path) === null)) {
+    const after = cursor === undefined ? undefined : decodeCursor(cursor, path);
+    if (url.searchParams.getAll("cursor").length > 1 || after === null) {
       const failure = mapRequestError("invalid_cursor", requestId);
       json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
       return;
     }
 
-    // The store retains discovery summaries for the current accepted event view.
-    // Refresh and replay invalidation are owned by the store, not the HTTP process.
-    const summaries = store.tradeObservationSummaries();
+    // The store keeps the ordered discovery facts of the current accepted event view and copies only
+    // this page, plus the one row that tells paginate that more follow. Refresh and replay are owned
+    // by the store, not the HTTP process.
+    const observed = store.newestTradeObservations(clampLimit(limitParam) + 1, after);
     const stale = viewMayBeStale(store);
-    const ordered = summaries
-      .sort((a, b) => b.firstTradeAt - a.firstTradeAt || (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0))
-      .map(draft => ({ id: draft.mint, draft }));
-    const { items, nextCursor } = paginate(ordered, limitParam, cursor, path);
+    const { items, nextCursor } = paginate(observed.items.map(draft => ({ id: draft.mint, draft })), limitParam, undefined, path);
     const launches = items
       .map(({ draft }) => ({
         mint: draft.mint,
@@ -1065,7 +1104,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       200,
       {
         launches,
-        total: summaries.length,
+        total: observed.total,
         ...(nextCursor === undefined ? {} : { nextCursor }),
         // named rather than omitted: a null creator means no launch event is indexed, not "no creator"
         missing: launches.some((launch) => launch.creator === null) ? ["creator (no launch event indexed)"] : [],
@@ -1084,22 +1123,19 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
     // search over what is indexed: a mint with trades. Identity is not in the event stream, so a
     // result names the mint and its activity rather than inventing a symbol nobody stored.
-    const summaries = store.tradeObservationSummaries();
+    const { items, total } = store.searchTradeObservations(query, limit);
     const stale = viewMayBeStale(store);
-    const results = summaries
-      .filter(({ mint }) => query.length === 0 || mint.includes(query))
-      .map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }))
-      .sort((a, b) => b.trades - a.trades || a.mint.localeCompare(b.mint))
-      .slice(0, limit);
-    json(res, 200, { query, results, total: summaries.length }, { ...headers, ...staleViewHeaders(stale) });
+    const results = items.map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }));
+    json(res, 200, { query, results, total }, { ...headers, ...staleViewHeaders(stale) });
     return;
   }
 
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
     const mint = params.mint ?? "";
-    const trades = store.tradeSnapshotFor(mint);
-    json(res, 200, deriveTokenMetrics(trades, mint), { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
+    const { fold, trades } = store.tradeFoldFor(mint, createTokenMetrics);
+    const metrics = fold === undefined ? deriveTokenMetrics(trades, mint) : fold.result();
+    json(res, 200, metrics, { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
     return;
   }
 

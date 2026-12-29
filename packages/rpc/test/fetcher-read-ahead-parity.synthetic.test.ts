@@ -139,7 +139,7 @@ function failure(result: Result | undefined): unknown {
   assert.ok("error" in result, "the poll was rejected");
   return result.error;
 }
-const gapsOf = (value: unknown): readonly RpcHistoryGap[] => (value as RpcFetchBatch).historyGaps ?? [];
+const gapsOf = (value: unknown): readonly RpcHistoryGap[] => ((value as RpcFetchBatch).historyGaps ?? []).filter((g): g is RpcHistoryGap => "signature" in g);
 const attemptsOf = (value: unknown) => gapsOf(value).map(({ signature, reason, attempts }) => [signature, reason, attempts]);
 const widest = (requests: readonly Request[]) => Math.max(...requests.map(({ beside }) => beside + 1));
 

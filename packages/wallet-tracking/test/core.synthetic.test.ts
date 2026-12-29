@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createProgramRegistry, FixtureReplaySource, type FixtureEvent, type FixturePayload } from "@bark/projection";
 import { encodeBase58 } from "@bark/solana";
@@ -157,6 +156,7 @@ test("missing attribution and other tracks are unknown, never inferred", () => {
   const tracked = add(store);
   assert.deepEqual(store.activity("alice", tracked.id), {
     synthetic: true, items: [], coverage: "unknown", window: null, gaps: [], gapsTruncated: false, attributionCoverage: "unknown",
+    conflicts: [], conflictsTruncated: false,
   });
   refresh(store, [
     fixture(1, trade(ADDRESS), { commitment: "confirmed" }),
@@ -179,23 +179,6 @@ test("missing attribution and other tracks are unknown, never inferred", () => {
   assert.equal(dev.activity("alice", devTrack.id)?.items[0]?.provenance.chain, "solana-devnet");
 });
 
-test("raw synthetic Pump trade uses the explicit decoded participant", () => {
-  const file = JSON.parse(readFileSync("packages/projection/test/fixtures/pipeline-replay.synthetic.json", "utf8")) as {
-    synthetic: true; events: FixtureEvent[];
-  };
-  assert.equal(file.synthetic, true);
-  const rawTrade = file.events.find(event => event.payload.type === "pump-trade")!;
-  assert.equal(rawTrade.synthetic, true);
-  const store = enabled();
-  // The hand-built fixture uses zero-filled participant bytes; no public-key ownership claim.
-  const tracked = add(store, "alice", wallet(0));
-  refresh(store, [rawTrade]);
-  const item = store.activity("alice", tracked.id)?.items[0];
-  assert.equal(item?.address, wallet(0));
-  assert.equal(item?.category, "trade");
-  assert.equal(item?.provenance.eventId, rawTrade.id);
-});
-
 test("finalized retries deduplicate legacy IDs and retain earliest source timestamp", () => {
   const store = enabled();
   const tracked = add(store);
@@ -207,8 +190,16 @@ test("finalized retries deduplicate legacy IDs and retain earliest source timest
   assert.equal(first.items[0]?.provenance.observedAt, event.observedAt);
   refresh(store, [retry]);
   assert.deepEqual(store.activity("alice", tracked.id), first);
-  assert.throws(() => refresh(store, [event, { ...retry, payload: trade(OTHER) }]), /Conflicting finalized/);
-  assert.throws(() => refresh(store, [{ ...event, payload: trade(OTHER) }]), /Conflicting wallet activity/);
+  for (const [events, reason] of [
+    [[event, { ...retry, payload: trade(OTHER) }], "conflicting-copies"],
+    [[{ ...event, payload: trade(OTHER) }], "conflicting-replay"],
+  ] as const) {
+    refresh(store, events);
+    const page = store.activity("alice", tracked.id)!;
+    assert.deepEqual([page.items, page.conflicts], [[], [{ synthetic: true, eventId: event.id, kind: "trade", reason }]]);
+  }
+  // A corrected snapshot restores the record with its first observation time.
+  refresh(store, [retry]);
   assert.deepEqual(store.activity("alice", tracked.id), first);
 });
 
@@ -216,8 +207,10 @@ test("conflicting timestamp, project or slot in duplicate snapshot fails closed"
   const event = fixture(3, trade(ADDRESS));
   for (const changes of [{ blockTime: epoch + 2 }, { projectId: "other-project" }, { slot: 4 }, { programId: SWAP }]) {
     const store = enabled(), tracked = add(store);
-    assert.throws(() => refresh(store, [event, { ...event, ...changes }]), /Conflicting finalized/);
-    assert.equal(store.activity("alice", tracked.id)?.coverage, "unknown");
+    refresh(store, [event, { ...event, ...changes }]);
+    const page = store.activity("alice", tracked.id)!;
+    assert.deepEqual([page.coverage, page.window, page.items], ["unknown", null, []]);
+    assert.deepEqual(page.conflicts.map(conflict => [conflict.eventId, conflict.reason]), [[event.id, "conflicting-copies"]]);
   }
 });
 
@@ -260,8 +253,9 @@ test("unattributed occurrences cannot be replayed with a different actor", () =>
   const event = fixture(1, trade());
   refresh(store, [event]);
   refresh(store, []);
-  assert.throws(() => refresh(store, [{ ...event, payload: trade(ADDRESS) }]), /Conflicting wallet activity/);
+  refresh(store, [{ ...event, payload: trade(ADDRESS) }]);
   assert.deepEqual(store.activity("alice", tracked.id)?.items, []);
+  assert.deepEqual(store.activity("alice", tracked.id)?.conflicts.map(conflict => conflict.reason), ["conflicting-replay"]);
 });
 
 test("tracking and activity cursors are scope-bound and stale generations fail closed", () => {

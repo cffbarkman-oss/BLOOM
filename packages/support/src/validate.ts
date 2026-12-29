@@ -1,6 +1,6 @@
 /** Strict structural checks on the local record format, not identity or evidence verification. */
 import { CASE_CATEGORIES } from "./types.js";
-import type { CaseEntry, EvidenceCitation, PaymentInstruction, ReferenceLink } from "./types.js";
+import type { ActorKind, CaseEntry, CaseRole, EvidenceCitation, PaymentInstruction, ReferenceLink } from "./types.js";
 
 function invalid(): never { throw new Error("Invalid support record"); }
 
@@ -106,16 +106,33 @@ function payment(value: PaymentInstruction): void {
   // Deliberately no approval, funds, entitlement, amount, or role separation policy.
 }
 
+/** Who may record `status-changed` to `resolved` (support spec section 1.4, S-3).
+ * Never an AI actor, `system` or the requester. Any case: a `support-agent` or `reviewer`.
+ * A money case (`hasMoneyHistory`): a `reviewer` only. Role and kind are host-supplied facts,
+ * not identity checks; an unknown role or kind is refused.
+ *
+ * `validateEntry` sees one entry, so it applies the any-case rule. The money rule is for
+ * the case gate. Today `case.ts` refuses every money resolution until F10/F15 qualify.
+ * Whatever opens that gate must also call this with `moneyCase` true.
+ */
+export function mayResolve(author: { readonly role: CaseRole; readonly actorKind?: ActorKind }, moneyCase: boolean): boolean {
+  if (author.actorKind !== undefined && author.actorKind !== "human") return false;
+  return author.role === "reviewer" || (!moneyCase && author.role === "support-agent");
+}
+
 export function validateEntry(entry: CaseEntry): void {
   object(entry);
   const shape = (...extra: string[]) =>
-    fields(entry, ["id", "caseId", "type", "actorId", "role", "at", ...extra], ["synthetic"]);
+    fields(entry, ["id", "caseId", "type", "actorId", "role", "at", ...extra], ["synthetic", "actorKind"]);
   text(entry.id);
   text(entry.caseId);
   text(entry.actorId);
   oneOf(entry.role, ["requester", "support-agent", "reviewer", "system"]);
   timestamp(entry.at);
   if (Object.hasOwn(entry, "synthetic") && entry.synthetic !== true) invalid();
+  if (Object.hasOwn(entry, "actorKind")) oneOf(entry.actorKind, ["human", "ai"]);
+  // S-2: AI actors write notes only. They never write in the requester role, because an AI may not act as the user.
+  if (entry.actorKind === "ai" && (entry.type !== "note" || entry.role === "requester")) invalid();
 
   switch (entry.type) {
     case "opened":
@@ -153,6 +170,7 @@ export function validateEntry(entry: CaseEntry): void {
     case "status-changed":
       oneOf(entry.status, ["open", "in-progress", "waiting-on-user", "resolved"]);
       if (entry.status === "resolved") {
+        if (!mayResolve(entry, false)) invalid();
         shape("status", "resolution");
         fields(entry.resolution, ["summary", "evidence"]);
         text(entry.resolution.summary);

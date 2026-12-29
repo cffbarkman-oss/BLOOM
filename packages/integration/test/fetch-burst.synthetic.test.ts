@@ -22,7 +22,7 @@ for (const catchUp of [false, true]) test("a stretch that was never listed is re
     const result = method === "getSignaturesForAddress"
       ? Array.from({ length: Math.min(newest, params[1].limit) }, (_, at) => ({ signature: "s" + (newest - at), slot: newest - at, blockTime: 1, err: null }))
       : method === "getTransaction"
-        ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } }
+        ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null, logMessages: ["log"] } }
         : null;
     return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
   };
@@ -48,8 +48,11 @@ for (const catchUp of [false, true]) test("a stretch that was never listed is re
   assert.equal(runs, 3, "the poll itself succeeds");
   assert.equal(afterFullPage, false, "ten new rows fit in a page");
   assert.equal(history?.unknownExtent, true);
-  // Switched on, 90 is listed too, and the request for older rows leaves none to read 91 in this poll.
-  assert.deepEqual(history?.unknownIntervals, [{ from: 20, to: 20, status: "unknown" }, { from: catchUp ? 90 : 91, to: 91, status: "unknown" }]);
+  // Off, the row next to the page is known as lost for good. On, 90 is listed too, and the requests for older
+  // rows and for one block leave none for 91 in this poll.
+  assert.deepEqual(history?.unknownIntervals, catchUp
+    ? [{ from: 20, to: 20, status: "unknown" }, { from: 90, to: 91, status: "unknown" }]
+    : [{ from: 90, to: 90, status: "unknown" }]);
   assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, history?.unknownIntervals);
 });
 
@@ -68,7 +71,7 @@ test("rows that wait are on record after the poll that leaves them, also after a
     const result = method === "getSignaturesForAddress"
       ? Array.from({ length: top - bottom }, (_, at) => ({ signature: "s" + (top - at), slot: top - at, blockTime: 1, err: null }))
       : method === "getTransaction"
-        ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null } }
+        ? { slot: Number(params[0].slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null, logMessages: ["log"] } }
         : null;
     return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
   };
@@ -112,19 +115,39 @@ test("rows that wait are on record after the poll that leaves them, also after a
 
 /** Runs in its own process, as serve.mjs does: the script reads the environment when it loads. */
 const served = `
-  const rows = Array.from({ length: 200 }, (_, at) => ({ signature: "s" + at, slot: 200 - at, blockTime: 1, err: at === 7 ? { e: 1 } : null }));
+  // Fifty rows in each slot, listed in pages and served in blocks, as a node does. The first poll sees ten.
+  const signatures = Array.from({ length: 250 }, (_, at) => "s" + at);
+  const slotOf = (signature) => 1000 + Math.floor(Number(signature.slice(1)) / 50);
+  let shown = 50;
+  const record = (signature) => ({
+    transaction: { signatures: [signature], message: { accountKeys: ["fixture-address"] } }, meta: { err: null, logMessages: ["log"] },
+  });
+  const answers = {
+    getSignaturesForAddress(_address, { limit, before, until }) {
+      const end = before === undefined ? shown : signatures.indexOf(before);
+      const start = Math.max(until === undefined ? 0 : signatures.indexOf(until) + 1, end - limit);
+      return signatures.slice(start, end).reverse()
+        .map((signature) => ({ signature, slot: slotOf(signature), blockTime: 1, err: signature === "s242" ? "AccountInUse" : null }));
+    },
+    getTransaction: (signature) => ({ slot: slotOf(signature), blockTime: 1, ...record(signature) }),
+    getBlock(slot, { transactionDetails }) {
+      const own = signatures.filter((signature) => slotOf(signature) === slot);
+      return transactionDetails === "full" ? { blockTime: 1, transactions: own.map(record) } : { signatures: own };
+    },
+  };
+  let requests = 0;
   globalThis.fetch = async (_url, init) => {
+    requests += 1;
     const { method, params } = JSON.parse(init.body);
-    const result = method === "getSignaturesForAddress" ? rows : method === "getBlock" ? null : {
-      slot: 200 - Number(params[0].slice(1)), blockTime: 1, meta: { err: null, logMessages: [] },
-      transaction: { message: { accountKeys: ["A"] } },
-    };
-    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: answers[method](...params) }));
   };
   // Time that jumps, so that every decode counts as a long one.
   let clock = 0;
   performance.now = () => (clock += 5);
   const { fetchBatch, decode } = await import(process.argv[1]);
+  await fetchBatch();
+  shown = 250;
+  requests = 0;
   let turns = 0;
   let running = true;
   const count = () => { turns += 1; if (running) setImmediate(count); };
@@ -133,7 +156,8 @@ const served = `
   running = false;
   const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
   console.log(JSON.stringify({
-    turns, length: batch.length, reason: decode(batch[0]).reason,
+    turns, requests, length: batch.length, reason: decode(batch.at(-1)).reason,
+    lost: (batch.historyGaps ?? []).length > 0,
     equal: batch.filter((row) => same(decode(row), decode({ ...row }))).length,
     ahead: batch.filter((row) => decode(row) === decode(row)).length,
   }));
@@ -144,15 +168,16 @@ const environment = (setting: string | undefined): NodeJS.ProcessEnv => ({
   BARK_RPC_URL: "https://rpc.invalid", BARK_ADDRESS: "fixture-address", ...setting === undefined ? {} : { BARK_RPC_CATCH_UP: setting },
 });
 
-for (const [setting, ahead] of [["1", 199], ["0", 0], ["", 0], [undefined, 0]] as const) {
-  test("BARK_RPC_CATCH_UP " + JSON.stringify(setting) + ": same outcomes, " + ahead + " of 200 decoded ahead with room for web requests", () => {
+for (const [setting, length, ahead] of [["1", 200, 199], ["0", 10, 0], ["", 10, 0], [undefined, 10, 0]] as const) {
+  test("BARK_RPC_CATCH_UP " + JSON.stringify(setting) + ": of 200 new trades " + length + " arrive, " + ahead + " decoded ahead with room for web requests", () => {
     const result = spawnSync(process.execPath, ["--input-type=module", "--eval", served, script.href], {
       env: environment(setting), encoding: "utf8", timeout: 20_000,
     });
     assert.equal(result.status, 0, result.stderr);
-    const { turns, reason, ...counts } = JSON.parse(result.stdout) as Record<string, number | string>;
+    const { turns, requests, reason, ...counts } = JSON.parse(result.stdout) as Record<string, number | string>;
     // One of them reverted, and is never decoded.
-    assert.deepEqual(counts, { length: 200, equal: 200, ahead });
+    assert.deepEqual(counts, { length, equal: length, ahead, lost: length < 200 });
+    assert.ok(Number(requests) <= 22, "within the listing, ten reads, ten positions and one version sample: " + requests);
     assert.ok(Number(turns) >= ahead, turns + " turns");
     assert.equal(typeof reason, "string");
   });

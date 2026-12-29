@@ -33,6 +33,8 @@ interface TradeIdentity {
   mint: string;
   pool?: string;
   baseSize: bigint;
+  /** Trader's debit or credit in raw quote units after venue fees. */
+  walletQuoteSize?: string;
   /** The wallet that traded, when the program exposes it. */
   trader?: string;
   side?: "buy" | "sell";
@@ -271,6 +273,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     }
     const transactionIndex = transactionPosition(tx);
     trades.forEach((trade, index) => {
+      const walletQuoteSize = walletAmount(trade);
       events.push({
         id: eventId(tx.signature, index, options.source, "trade"),
         kind: "trade",
@@ -287,6 +290,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
           price: trade.price,
           baseSize: trade.baseSize,
           ...(trade.quoteSize === undefined ? {} : { quoteSize: trade.quoteSize }),
+          ...(walletQuoteSize === undefined ? {} : { walletQuoteSize }),
           ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
           ...(trade.trader === undefined ? {} : { trader: trade.trader }),
           ...(trade.side === undefined ? {} : { side: trade.side }),
@@ -300,6 +304,14 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
   const unique = dedupe(orderEvents(events));
   stats.deduped = events.length - unique.length;
   return { events: unique, stats, venue: pause ?? { state: "observed" }, incomplete };
+}
+
+/** The JSON store needs canonical positive u64 strings. */
+function walletAmount(trade: DecodedTrade): string | undefined {
+  const value = trade.walletQuoteSize;
+  if (typeof value !== "string" || !/^[1-9][0-9]{0,19}$/.test(value)) return undefined;
+  if (trade.layout !== undefined || trade.price === null || trade.quoteMint === "unknown") return undefined;
+  return BigInt(value) <= 0xffff_ffff_ffff_ffffn ? value : undefined;
 }
 
 /** Unknown-layout events and accounts in one transaction. A flagged trade counts even when unreported. */

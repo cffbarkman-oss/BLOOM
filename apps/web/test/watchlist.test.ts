@@ -3,7 +3,7 @@ import test from "node:test";
 import fc from "fast-check";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { RiskFact } from "../src/risk-panel.js";
+import { RiskPanel, riskRow, type RiskFact } from "../src/risk-panel.js";
 import { ReleaseScreen, titles, type Page } from "../src/screens.js";
 import { changeText, priceText, riskBadge, WatchlistTable, type WatchlistRead, type WatchObservation } from "../src/watchlist.js";
 import { WatchlistExample, watchlistExample } from "../src/watchlist.synthetic.js";
@@ -173,6 +173,85 @@ test("the risk badge only counts row states and never says safe", () => {
     if (facts.length > 0) assert.match(html, /<details><summary>.*<\/summary>.*<caption>Risk facts · Test project · project-risk<\/caption>/s);
     else assert.doesNotMatch(html, /<details>/);
   }
+});
+
+// One watched project with a risk fact, read back cell by cell from the rendered table.
+function shown(extra: Partial<Record<keyof WatchObservation, unknown>>, caption = "Test watchlist") {
+  const html = table(ready(["project-a"], [observation("project-a", {risk: [riskFact({state: "unknown"})], ...extra} as Partial<WatchObservation>)]), caption);
+  const cell = (label: string): string => {
+    const match = [...html.matchAll(/aria-hidden="true">([^<]*)<\/span>([^<]*)<\/td>/g)].filter(found => found[1] === label).at(-1);
+    assert.ok(match, "the row renders a cell for " + label);
+    return match[2];
+  };
+  return {html, name: rows(html)[0], price: cell("Indicative price"), source: cell("Source"), time: cell("Observed at (UTC)"),
+    captions: [...html.matchAll(/<caption>([^<]*)<\/caption>/g)].map(match => match[1])};
+}
+const quoted = (quote: unknown) => ({price: {state: "observed", value: {decimal: "2.5", quote}}});
+const code = (text: string) => [...text].map(char => "U+" + char.codePointAt(0)!.toString(16)).join(" ");
+
+test("hidden characters and impossible times are withheld in every watchlist cell", () => {
+  const plain = shown({});
+  assert.deepEqual({...plain, html: ""}, {html: "", name: "Test project · project-a", price: "2.5 fixture-credit", source: "Test record", time: at,
+    captions: ["Test watchlist", "Risk facts · Test project · project-a"]});
+  // In order: C1 control, soft hyphen, zero-width space, direction override, line separator, variation selector,
+  // blank braille cell inside a listed word, blank filler on its own.
+  for (const text of ["Amber\u0085Wren", "Amber\u00adWren", "Amber\u200bWren", "\u202eAmber Wren\u202c", "Amber\u2028Wren",
+    "s\ufe0fafe", "tru\u2800sted", "\u3164"]) {
+    // One field at a time: the bad text goes and every other cell stays the same.
+    for (const [extra, caption, cells] of [
+      [{name: text}, undefined, {name: "project-a", captions: ["Test watchlist", "Risk facts · project-a"]}],
+      [{source: text}, undefined, {source: "Source unknown"}],
+      [quoted(text), undefined, {price: INVALID}],
+      [{}, text, {captions: ["Watchlist", plain.captions[1]]}],
+    ] as const) {
+      const row = shown(extra, caption);
+      assert.deepEqual({...row, html: ""}, {...plain, html: "", ...cells}, code(text));
+      assert.ok(!row.html.includes(text), code(text));
+    }
+  }
+  for (const time of ["2026-99-99T99:99:99Z", "2026-02-30T12:00:00Z", "2026-02-29T00:00:00Z", "2026-12-16T24:00:00Z"]) {
+    const row = shown({observedAt: time});
+    assert.deepEqual({...row, html: ""}, {...plain, html: "", time: "Time unknown"}, time);
+    assert.ok(!row.html.includes(time), time);
+  }
+  for (const time of ["2028-02-29T00:00:00Z", "2026-12-16T09:00Z"]) assert.equal(shown({observedAt: time}).time, time);
+});
+
+test("visible wording within the length cap is shown unchanged in every watchlist cell", () => {
+  for (const text of ["Wren d\u2019été", "Преобразование", "مفوض دائم", "永久代理", "수수료 없음", "a\u00a0b", "\u2764\ufe0f Wren", "x".repeat(128)]) {
+    const row = shown({name: text, source: text, ...quoted(text)}, text);
+    assert.deepEqual({...row, html: ""}, {html: "", name: text + " · project-a", price: "2.5 " + text, source: text, time: at,
+      captions: [text, "Risk facts · " + text + " · project-a"]}, code(text));
+  }
+  // The cap is the watchlist's own, and a value that is not text is never printed.
+  const withheld = {html: "", name: "project-a", price: INVALID, source: "Source unknown", time: at, captions: ["Watchlist", "Risk facts · project-a"]};
+  for (const value of ["x".repeat(129), "", " ", null, undefined, 7, true, {}, ["Amber Wren"]]) {
+    assert.deepEqual({...shown({name: value, source: value, ...quoted(value)}, (value ?? null) as string), html: ""}, withheld, String(JSON.stringify(value)));
+  }
+});
+
+test("the watchlist and the risk panel admit the same text and the same times", () => {
+  const seen = {shown: 0, withheld: 0, real: 0, impossible: 0};
+  const odd = fc.constantFrom("\u0000", "\u0085", "\u00ad", "\u200d", "\u2029", "\u2066", "\ufeff", "\ufe0f", "\u034f", "\u2800", "\u{e0041}", " ", "-", "é");
+  const text = fc.oneof(fc.string({unit: "binary", maxLength: 24}), fc.string({unit: "grapheme", maxLength: 24}),
+    fc.tuple(fc.constantFrom("safe", "Clean", "TRUSTED", "scam", "ｓａｆｅ", "wren"), fc.nat({max: 3}), odd)
+      .map(([word, at, char]) => word.slice(0, at) + char + word.slice(at)));
+  fc.assert(fc.property(text, value => {
+    const watch = price(observedPrice({decimal: "1", quote: value})) === "1 " + value;
+    const panel = riskRow(riskFact({state: "observed", value: {present: true, detail: value}})).reading === "Present · " + value;
+    seen[watch ? "shown" : "withheld"]++;
+    assert.equal(watch, panel, code(value));
+  }), {seed: 20261227, numRuns: 2000});
+  const part = (max: number) => fc.nat({max}).map(value => String(value).padStart(2, "0"));
+  fc.assert(fc.property(fc.integer({min: 1900, max: 2199}), part(13), part(32), part(24), part(60), (year, month, day, hour, minute) => {
+    const observedAt = year + "-" + month + "-" + day + "T" + hour + ":" + minute + "Z";
+    const {time} = shown({observedAt});
+    const panel = renderToStaticMarkup(createElement(RiskPanel, {facts: [{...riskFact({state: "unknown"}), observedAt}], caption: "Test risk facts"}));
+    seen[time === observedAt ? "real" : "impossible"]++;
+    assert.ok(time === observedAt || time === "Time unknown", observedAt);
+    assert.ok(panel.includes(">" + (time === observedAt ? observedAt : "Time unknown") + "</td>"), observedAt);
+  }), {seed: 20261227, numRuns: 500});
+  assert.ok(Math.min(...Object.values(seen)) > 50, JSON.stringify(seen));
 });
 
 test("rows follow list order, duplicates are removed and off-list observations are not shown", () => {

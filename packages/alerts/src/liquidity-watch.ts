@@ -40,6 +40,9 @@ export interface LiquidityWatchOptions extends LiquidityDropOptions {
   minAlertIntervalSeconds?: number;
 }
 
+/** Provider reads in flight at once within one round. The provider may be a public service. */
+const MAX_READS_IN_FLIGHT = 4;
+
 export class LiquidityWatch {
   private readonly entries = new Map<string, WatchEntry>();
   private readonly lastAlertAt = new Map<string, number>();
@@ -144,8 +147,10 @@ export class LiquidityWatch {
   }
 
   /**
-   * Reads mints sequentially, including across overlapping calls. The timestamp is the
-   * caller's round observation time; earlier timestamps never replace newer baselines.
+   * Reads at most four mints at once, then applies the results in input order. Overlapping calls
+   * queue: a round starts only after every read of the round before it has settled, so a provider
+   * that never settles holds up all later rounds. The timestamp is the caller's round observation
+   * time; earlier timestamps never replace newer baselines.
    */
   poll(
     mints: string[],
@@ -164,12 +169,32 @@ export class LiquidityWatch {
     provider: (mint: string) => Promise<number | null>,
     now: number,
   ): Promise<PollResult> {
+    // By input position. Undefined marks a failed read; null stays a real answer, "no pair".
+    const results: (number | null | undefined)[] = [];
+    // The readers share this iterator, so each one takes the next unread mint as soon as it is free.
+    const unread = mints.entries();
+    const reader = async (): Promise<void> => {
+      for (const [index, mint] of unread) {
+        try {
+          results[index] = await provider(mint);
+        } catch {
+          results[index] = undefined;
+        }
+      }
+    };
+    // A reader never rejects, so no read is still in flight once this settles.
+    await Promise.all(Array.from({ length: MAX_READS_IN_FLIGHT }, reader));
+
     const alerts: LiquidityDropAlert[] = [];
     const failed: string[] = [];
     const readings: PollReading[] = [];
-    for (const mint of mints) {
+    for (const [index, mint] of mints.entries()) {
+      const usd = results[index];
+      if (usd === undefined) {
+        failed.push(mint);
+        continue;
+      }
       try {
-        const usd = await provider(mint);
         const alert = this.observe(mint, usd, now);
         if (usd !== null) readings.push({ mint, usd, observedAt: now });
         if (alert !== null) alerts.push(alert);
