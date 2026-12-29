@@ -16,6 +16,7 @@ const DOLLAR = "synthetic-quote-dollar";
 const WALLET = "synthetic-wallet-quote-units";
 const MIXED_TOTAL = "total PnL (positions in more than one quote denomination; not in a single unit)";
 const MIXED_MINT = "exact PnL (mixed quote denominations)";
+const FEES = "exact PnL (venue fees not included)";
 const quiet = { log() {} };
 
 interface Quote { mint: string | null; decimals: number | null }
@@ -133,12 +134,12 @@ test("synthetic: the older total and its note stay as they were", (t) => {
   const two = read(t, [...round("mint-a", 100n, 150n, { quoteMint: NATIVE }), ...round("mint-b", 150n, 100n, { quoteMint: DOLLAR })]);
   assert.equal(two.realizedPnl, "0");
   assert.deepEqual(two.realizedPnlByQuote.map((total) => total.realizedPnl), ["50", "-50"]);
-  assert.deepEqual(two.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)", MIXED_TOTAL]);
+  assert.deepEqual(two.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)", MIXED_TOTAL, FEES]);
   // One asset, whether the precision is written or implied by the native mint: no note.
   const one = read(t, [...round("mint-a", 100n, 150n, { quoteMint: NATIVE }), ...round("mint-b", 150n, 100n, { quoteMint: NATIVE, quoteDecimals: 9 })]);
   assert.equal(one.realizedPnl, "0");
   assert.deepEqual(one.realizedPnlByQuote, [{ quote: { mint: NATIVE, decimals: 9 }, positions: 2, realizedPnl: "0" }]);
-  assert.deepEqual(one.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)"]);
+  assert.deepEqual(one.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)", FEES]);
 });
 
 test("synthetic: assets that only look alike are never added together", (t) => {
@@ -175,7 +176,7 @@ test("synthetic: a mint traded in two assets is in neither list; open and overso
   // The left-out mint names no asset either, so nothing is left to total and the total note stays away.
   const alone = read(t, mixed);
   assert.deepEqual([alone.fills, alone.positions, alone.realizedPnlByQuote, alone.realizedPnl], [2, [], [], "0"]);
-  assert.deepEqual(alone.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)", MIXED_MINT]);
+  assert.deepEqual(alone.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)", MIXED_MINT, FEES]);
 });
 
 test("synthetic: a wallet with no trades gives an empty list, not a zero total in some asset", (t) => {

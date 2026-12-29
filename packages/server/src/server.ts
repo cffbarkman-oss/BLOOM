@@ -44,7 +44,7 @@ import { createRateLimiter, keySubject, type RateLimiterOptions } from "./rate-l
 import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
   renderOperationalHealthMetrics,
   type Logger, type ObservabilityMetrics, type PipelineHealth } from "@bark/telemetry";
-import { healthMetricsSnapshot, healthSnapshot } from "./health.js";
+import { coverageProblem, healthMetricsSnapshot, healthSnapshot, readStoreHealth } from "./health.js";
 import { createHttpSecurity, type HttpSecurityOptions } from "./http-security.js";
 import { resolveHttpMethod } from "./http-methods.js";
 import { bodyLimitExceeded, declaredBodyTooLarge, hasFramedBody, markRequestExpired, resolveHttpLimits, setBodyLimit, type HttpLimitsOptions } from "./http-limits.js";
@@ -964,7 +964,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     // fills come from the same events the rest of the server reads; a trade without a trader is
     // counted as unattributed rather than silently dropped. The counts cover every event, so every
     // event is read; each is judged on its own, so the batches add up to one read of the whole store.
-    const extraction: ExtractionResult = { fills: [], missingTrader: 0, missingSide: 0, malformed: 0, unknownCost: 0 };
+    const extraction: Required<ExtractionResult> = {
+      fills: [], missingTrader: 0, missingSide: 0, malformed: 0, unknownCost: 0, grossQuote: 0,
+    };
     store.snapshotBatches((events) => {
       const batch = fillsFromEvents(events, address);
       for (const fill of batch.fills) extraction.fills.push(fill);
@@ -972,8 +974,11 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       extraction.missingSide += batch.missingSide;
       extraction.malformed += batch.malformed;
       extraction.unknownCost += batch.unknownCost;
+      extraction.grossQuote += batch.grossQuote;
     });
-    const stale = viewMayBeStale(store);
+    const { storeState, storeHistory } = readStoreHealth(store);
+    // Keep the stale marker even if the coverage probe failed.
+    const stale = storeState === "stale-unknown" || (storeHistory === null && viewMayBeStale(store));
     // One pass groups the fills by mint; each group keeps the extraction order.
     const fillsByMint = new Map<string, typeof extraction.fills>();
     for (const fill of extraction.fills) {
@@ -1034,6 +1039,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     if (totals.size > 1) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
     if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
     if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
+    if (extraction.grossQuote > 0) missing.push("exact PnL (venue fees not included)");
+    if (storeHistory === null) missing.push("exact PnL and holdings (trade history unknown)");
+    else if (coverageProblem(storeHistory)) missing.push("exact PnL and holdings (trade history has known gaps)");
     if (stale) missing.push("history (last verified view; freshness unknown)");
 
     json(
