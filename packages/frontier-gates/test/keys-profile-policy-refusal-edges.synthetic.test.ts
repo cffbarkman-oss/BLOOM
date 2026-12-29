@@ -84,11 +84,12 @@ interface Outcome {
   started: string[];
   /** How often the key path was opened. */
   opens: number;
-  /** Descriptors left open. */
+  /** Descriptors left open on the deny-list or on a file the case names. No other descriptor counts. */
   leaked: number;
 }
 
 // Runs in a child process, since a profile is read once. The module under test is the built one.
+// The patches made here end with that process, as does any handle left open.
 const harness = `
   import { syncBuiltinESMExports } from "node:module";
   import { basename, dirname } from "node:path";
@@ -97,7 +98,7 @@ const harness = `
   import childProcess from "node:child_process";
   const { at, module, solanaModule, deniedFile, approved, pkcs8, cases } = JSON.parse(fs.readFileSync(0, "utf8"));
   const { encodeBase58 } = await import(solanaModule);
-  const { lstatSync, openSync } = fs;
+  const { closeSync, fstatSync, lstatSync, openSync, constants } = fs;
   const { spawnSync } = childProcess;
   let one = {}, result = {};
   // The host's temporary root may be writable by others. Only what lies above the scratch directory is simulated.
@@ -127,7 +128,16 @@ const harness = `
     return { status: 0, stdout: encodeBase58(sign(null, message, secret)) + "\\n" };
   };
   syncBuiltinESMExports();
-  const open = () => fs.readdirSync("/proc/self/fd").length;
+  // Device and inode tell which file a descriptor has open. Numbers are reused, and paths can be renamed or removed.
+  const identity = fd => { const { dev, ino } = fstatSync(fd, { bigint: true }); return dev + ":" + ino; };
+  const openOn = files => fs.readdirSync("/proc/self/fd").filter(fd => {
+    try { return files.has(identity(Number(fd))); }
+    catch (error) { if (error.code === "EBADF") return false; throw error; } // closed since it was listed
+  }).length;
+  const hold = path => {
+    try { return [openSync(path, constants.O_RDONLY | constants.O_NONBLOCK)]; }
+    catch (error) { if (error.code === "ENOENT") return []; throw error; }
+  };
   const outcomes = [];
   for (const [i, next] of cases.entries()) {
     one = next;
@@ -135,14 +145,17 @@ const harness = `
     outcomes.push(result);
     if (one.denied === null) fs.rmSync(deniedFile);
     else if (one.denied !== undefined) fs.writeFileSync(deniedFile, one.denied);
-    let keys;
-    try { keys = await import(module + (one.denied === undefined ? "" : "?" + i)); }
-    catch (error) { result.refusal = "module: " + (error.code ?? error.name); continue; }
-    const setting = one.setting === undefined ? one.path : one.setting;
-    if (typeof setting === "string") process.env.BARK_DEVNET_KEYPAIR = setting;
-    else delete process.env.BARK_DEVNET_KEYPAIR;
-    const before = open();
+    // The harness opens each file of the case itself. No new file can take over their inodes until the count is done.
+    const held = [one.path, one.setting, one.swap, deniedFile].filter(path => typeof path === "string").flatMap(hold);
+    const files = new Set(held.map(identity));
+    const before = openOn(files);
     try {
+      let keys;
+      try { keys = await import(module + (one.denied === undefined ? "" : "?" + i)); }
+      catch (error) { result.refusal = "module: " + (error.code ?? error.name); continue; }
+      const setting = one.setting === undefined ? one.path : one.setting;
+      if (typeof setting === "string") process.env.BARK_DEVNET_KEYPAIR = setting;
+      else delete process.env.BARK_DEVNET_KEYPAIR;
       const pin = one.pin === undefined ? approved : one.pin;
       const signer = keys[one.entry ?? "loadPathSignerForTest"](one.path, one.directory ?? at + "/bin", pin);
       result.address = signer.publicKey;
@@ -155,7 +168,10 @@ const harness = `
       }
       signer.close();
     } catch (error) { result.refusal = error.message; }
-    result.leaked = open() - before;
+    finally {
+      result.leaked = openOn(files) - before;
+      for (const fd of held) closeSync(fd);
+    }
   }
   process.stdout.write(JSON.stringify(outcomes));
 `;
@@ -194,6 +210,51 @@ function copyRepository(at: string): URL {
   symlinkSync(fileURLToPath(new URL("../../", solanaModule)), join(root, "node_modules", "@bark", "solana"));
   put(join(root, "docs", "frontier", "denied-public-keys.json"), JSON.stringify([SYSTEM_PROGRAM]));
   return pathToFileURL(join(target, "dist", "src", "keys.js"));
+}
+/** A handle that a faulty signer never closes. It is on the opened key, the deny-list, or the path reopened by close. */
+type Forgotten = "key" | "list" | "path";
+/** Runs a copied keys module over a forgetful `node:fs`. The module itself is unchanged.
+ *  Each time the key is opened, that many `unrelated` descriptors are first added, or released when negative. */
+function faultySigner(module: URL, forgotten: readonly Forgotten[], unrelated: readonly number[] = []): URL {
+  const path = new URL("./faulty-" + (forgotten.join("-") || "nothing") + ".js", module);
+  put(fileURLToPath(path), `
+    import fs from "node:fs";
+    import { syncBuiltinESMExports } from "node:module";
+    const forgotten = ${JSON.stringify(forgotten)}, unrelated = ${JSON.stringify(unrelated)};
+    const { closeSync, openSync, readFileSync } = fs;
+    const other = () => openSync("/dev/null");
+    const others = [];
+    let wanted, key, asPlanned;
+    // Node opens and closes module files through these two as well. Only the key is treated differently.
+    fs.openSync = (path, ...rest) => {
+      if (path !== wanted) return openSync(path, ...rest);
+      const change = unrelated.shift(), filled = [];
+      for (let i = 0; i < change; i++) others.push(other());
+      // Every number below the released ones is taken first. So the key gets a number that was in use before the case.
+      if (change < 0) do filled.push(other()); while (filled.at(-1) < Math.max(...others));
+      const released = others.splice(0, -change);
+      for (const fd of released) closeSync(fd);
+      key = openSync(path, ...rest);
+      for (const fd of filled) closeSync(fd);
+      asPlanned = change > 0 || released.includes(key);
+      return key;
+    };
+    fs.closeSync = fd => { if (fd !== key || !forgotten.includes("key")) closeSync(fd); };
+    fs.readFileSync = (path, ...rest) =>
+      readFileSync(forgotten.includes("list") && String(path).endsWith("/denied-public-keys.json") ? openSync(path) : path, ...rest);
+    syncBuiltinESMExports();
+    const keys = await import("./keys.js");
+    export function loadPathSignerForTest(path, ...rest) {
+      wanted = path;
+      const signer = keys.loadPathSignerForTest(path, ...rest);
+      if (!asPlanned) throw new Error("The unrelated descriptors did not change as planned");
+      return Object.freeze({ ...signer, close() {
+        if (forgotten.includes("path")) openSync(path);
+        signer.close();
+      } });
+    }
+  `);
+  return path;
 }
 
 test("only an undamaged approved key file loads", () => inScratch(at => {
@@ -298,6 +359,36 @@ test("a deny-list that is damaged or missing refuses every key", () => inScratch
   table["missing"] = listed(null, { refusal: "module: ENOENT", started: [], opens: 0 });
   assert.equal(Object.keys(table).length, 20);
   check(at, table, module);
+}));
+
+test("a handle left open on a file of the case is counted, and no other descriptor is", () => inScratch(at => {
+  const module = copyRepository(at);
+  // Three unrelated descriptors appear in the first case, and one goes away in each later case.
+  const unrelated = [3, -1, -1, -1];
+  const run = (forgotten: Forgotten[], leaked: number[]) => {
+    const folder = mkdtempSync(join(at, "keys-"));
+    const file = (name: string, text = KEY.text) => put(join(folder, name), text);
+    const opens = forgotten.includes("path") ? 2 : 1;
+    check(at, {
+      "first": [{ path: file("first.json") }, { ...loaded, opens, leaked: leaked[0] }],
+      "second": [{ path: file("second.json") }, { ...loaded, opens, leaked: leaked[1] }],
+      "refused": [{ path: file("other.json", STRANGER.text) }, { refusal: REFUSED, leaked: leaked[2] }],
+      // The rename removes the file that the signer opened. The path then names the other one.
+      "swapped": [{ path: file("swapped.json"), swap: file("new.json", STRANGER.text) }, { ...loaded, opens, leaked: leaked[3] }],
+    }, faultySigner(module, forgotten, unrelated));
+  };
+  run([], [0, 0, 0, 0]);
+  run(["key"], [1, 1, 1, 1]);
+  run(["path"], [1, 1, 0, 1]);
+  // Only the first case loads the module, which reads the list.
+  run(["list"], [1, 0, 0, 0]);
+  run(["key", "list", "path"], [3, 2, 1, 2]);
+  // A list that stops the module from loading can be left open too.
+  put(join(at, "repository", "docs", "frontier", "denied-public-keys.json"), "[");
+  const path = put(join(at, "key.json"), KEY.text);
+  for (const [forgotten, leaked] of [[[], 0], [["list"], 1]] as const)
+    check(at, { "damaged list": [{ path }, { refusal: "module: SyntaxError", started: [], opens: 0, leaked }] },
+      faultySigner(module, forgotten));
 }));
 
 test("a signer stays with the file it opened and notices a changed key", () => inScratch(at => {
