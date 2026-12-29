@@ -70,6 +70,18 @@ export interface PrivacyStorePort {
   pseudonymize(subject: string, receiptRef: string): void;
 }
 
+/** Why a disposal kept a request. "request-open" means that it is not complete. */
+export type PrivacyDisposalReason = "request-open" | PrivacyRetentionBlock;
+
+/** Counts only. It holds no subject, request id, time or content. */
+export interface PrivacyDisposalSummary {
+  readonly synthetic: true;
+  readonly disposed: number;
+  readonly retained: number;
+  /** The retained requests by reason. A reason that kept no request is absent. */
+  readonly reasons: Readonly<Partial<Record<PrivacyDisposalReason, number>>>;
+}
+
 /** Explicit per-store durations in seconds. Unknown/absent is never zero. */
 export type PrivacyRetentionConfig = Readonly<Partial<Record<string, bigint | "unresolved">>>;
 
@@ -109,6 +121,16 @@ function sha256(value: unknown): string {
 function outcome(storeId: PrivacyStoreId, status: PrivacyStoreStatus,
   reason?: PrivacyStoreReason): PrivacyStoreOutcome {
   return Object.freeze({ storeId, status, ...(reason === undefined ? {} : { reason }) });
+}
+type PrivacyRetentionBlock = Extract<PrivacyStoreReason, "retention-unresolved" |
+  "legal-hold" | "hold-unknown" | "trigger-unknown" | "retention-window">;
+/** The one retention rule: the reason to keep data at `now`, or undefined if there is none. */
+function retentionBlock({ triggerAt, hold }: PrivacyRetentionFacts, duration: bigint | undefined,
+  now: bigint): PrivacyRetentionBlock | undefined {
+  if (duration === undefined) return "retention-unresolved";
+  if (hold !== false) return hold === true ? "legal-hold" : "hold-unknown";
+  if (!isTime(triggerAt) || triggerAt > now) return "trigger-unknown";
+  return now < triggerAt + duration ? "retention-window" : undefined;
 }
 /** Names the receipt reference of one store within one request. */
 function refKey(requestId: string, storeId: PrivacyStoreId): string {
@@ -197,8 +219,9 @@ export class PrivacyRequests {
   readonly #retention = new Map<string, bigint>();
   readonly #records = new Map<string, PrivacyRequestRecord>();
   /**
-   * Request ids per subject, oldest first. Only create() adds one, together
-   * with its record. An update keeps the id, so an entry cannot go stale.
+   * Request ids per subject, oldest first. Only create() adds one and only
+   * disposeExpired() removes one, each together with its record. An update
+   * keeps the id, so an entry cannot go stale.
    */
   readonly #subjectRequests = new Map<string, string[]>();
   readonly #bundles = new Map<string, PrivacyExportBundle>();
@@ -297,6 +320,51 @@ export class PrivacyRequests {
     this.#observe(now);
     if (record.status === "complete") return record;
     return record.kind === "export" ? this.#runExport(record, now) : this.#runDelete(record, now);
+  }
+
+  /**
+   * Explicit disposal by a trusted admin, never a step of run(). The facts are
+   * the outcome of the review that this store's disposition asks for. They go
+   * through the same rule and configured window as every other store. A request
+   * counts from its completion if that is later than the trigger, so it never
+   * goes before its own bundle expires.
+   *
+   * An open request stays, whatever the facts say. It is only counted, like a
+   * status read. A deletion request never completes here. So it stays, and with
+   * it the export interlock. All expired requests leave in one step, and only
+   * after every check has passed.
+   */
+  disposeExpired(subject: string, facts: PrivacyRetentionFacts, now: bigint): PrivacyDisposalSummary {
+    if (!isSubject(subject)) throw new TypeError("invalid privacy subject");
+    this.#checkTime(now);
+    const { triggerAt, hold } = facts;
+    const duration = this.#retention.get("retention.privacy-requests.seconds");
+    const requests = this.#subjectRequests.get(subject) ?? [];
+    const expired: PrivacyRequestRecord[] = [];
+    const reasons: Partial<Record<PrivacyDisposalReason, number>> = {};
+    for (const id of requests) {
+      const record = this.#records.get(id)!;
+      // A finished request only replays: run() checks the compliance approval,
+      // moves the clock and changes nothing in the request. A subclass with a
+      // stricter run() thereby guards disposal as well.
+      const reason = record.status !== "complete" || this.run(id, now)?.status !== "complete" ? "request-open"
+        : retentionBlock({ hold, triggerAt: isTime(triggerAt) && triggerAt < record.updatedAt
+          ? record.updatedAt : triggerAt }, duration, now);
+      if (reason === undefined) expired.push(record);
+      else reasons[reason] = (reasons[reason] ?? 0) + 1;
+    }
+    // No other code runs from here on, so nobody sees a request half removed.
+    for (const { id, kind } of expired) {
+      const activeKey = JSON.stringify([subject, kind]);
+      if (this.#active.get(activeKey) === id) this.#active.delete(activeKey);
+      this.#bundles.delete(id);
+      this.#records.delete(id);
+    }
+    const retained = requests.filter(id => this.#records.has(id));
+    if (retained.length > 0) this.#subjectRequests.set(subject, retained);
+    else this.#subjectRequests.delete(subject);
+    return Object.freeze({ synthetic: true, disposed: expired.length, retained: retained.length,
+      reasons: Object.freeze(reasons) });
   }
 
   #adapter(def: PrivacyStoreDefinition): PrivacyStorePort | undefined {
@@ -440,17 +508,9 @@ export class PrivacyRequests {
       let tombstoned = previous?.status === "tombstoned";
       try {
         requireReconCompliance("privacy");
-        const facts = adapter.retentionFacts(record.subject);
-        if (facts.hold !== false) {
-          stores.push(blocked(facts.hold === true ? "legal-hold" : "hold-unknown"));
-          continue;
-        }
-        if (!isTime(facts.triggerAt) || facts.triggerAt > now) {
-          stores.push(blocked("trigger-unknown"));
-          continue;
-        }
-        if (now < facts.triggerAt + duration) {
-          stores.push(blocked("retention-window"));
+        const kept = retentionBlock(adapter.retentionFacts(record.subject), duration, now);
+        if (kept !== undefined) {
+          stores.push(blocked(kept));
           continue;
         }
         requireReconCompliance("privacy");
