@@ -112,19 +112,24 @@ function copyMark(mark: Mark, failed: () => void): Mark {
 // Proxy enumeration can silently omit configurable own ids, even on an empty tick.
 // Collection entries are not own ids either. Display tags say nothing about either property.
 function isDecisionRecord(value: unknown): value is Decisions {
-  return typeof value === "object" && value !== null && !types.isProxy(value) && !Array.isArray(value) &&
-    !types.isMap(value) && !types.isSet(value) && !types.isWeakMap(value) && !types.isWeakSet(value) &&
-    !types.isDate(value) && !types.isRegExp(value) && !types.isBoxedPrimitive(value) && !types.isNativeError(value) &&
-    !types.isAnyArrayBuffer(value) && !types.isArrayBufferView(value) && !types.isPromise(value);
+  if (typeof value !== "object" || value === null || types.isProxy(value) || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === null || (!types.isProxy(prototype) && Object.getPrototypeOf(prototype) === null);
 }
 
-function captureHistory(state: KeeperState | undefined): { terminal: Decisions; damaged?: unknown } {
+type SnapshotMode = "tick" | "summary";
+
+function captureHistory(state: KeeperState | undefined, mode: SnapshotMode): { terminal: Decisions; damaged?: unknown } {
   const terminal: Decisions = Object.create(null);
+  // A state proxy can mask the entire record, including its descriptor.
+  if (types.isProxy(state) || (mode === "tick" && (typeof state !== "object" || state === null))) {
+    return { terminal, damaged: null };
+  }
   try {
     const prior: unknown = state?.terminal;
     if (prior === undefined) {
       // Legacy snapshots omit history or store undefined directly.
-      if (state && (types.isProxy(state) || hasUncertainAbsence(state, "terminal"))) {
+      if (state && hasUncertainAbsence(state, "terminal")) {
         return { terminal, damaged: null };
       }
       return { terminal };
@@ -132,6 +137,8 @@ function captureHistory(state: KeeperState | undefined): { terminal: Decisions; 
     if (!isDecisionRecord(prior)) {
       // Keep damaged evidence. A collection must never serialize as empty history.
       const damaged = copyMalformed(prior);
+      // Cloning a class can strip its private storage and prototype.
+      if (isDecisionRecord(damaged)) return { terminal, damaged: null };
       if (typeof damaged === "object" && damaged !== null && !Array.isArray(damaged)) {
         Object.defineProperty(damaged, "toJSON", { value: () => null });
       }
@@ -152,12 +159,15 @@ function captureHistory(state: KeeperState | undefined): { terminal: Decisions; 
   }
 }
 
-function captureMarks(state: KeeperState | undefined) {
+function captureMarks(state: KeeperState | undefined, mode: SnapshotMode) {
   const trailing: KeeperState["trailing"] = Object.create(null);
   const unreadable: Record<string, boolean> = Object.create(null);
-  let brokenEntry = false;
   try {
     const marks = state?.trailing;
+    if (mode === "tick" && marks === undefined && typeof state === "object" && state !== null &&
+        !types.isProxy(state) && !hasUncertainAbsence(state, "trailing")) {
+      return { trailing, unreadable, incomplete: false };
+    }
     if (typeof marks !== "object" || marks === null || Array.isArray(marks)) {
       return { trailing, unreadable, incomplete: true };
     }
@@ -165,11 +175,11 @@ function captureMarks(state: KeeperState | undefined) {
       try {
         trailing[id] = copyMark(marks[id], () => { unreadable[id] = true; });
       } catch {
-        brokenEntry = true;
+        unreadable[id] = true;
         trailing[id] = null as never;
       }
     }
-    return { trailing, unreadable, incomplete: false, brokenEntry };
+    return { trailing, unreadable, incomplete: false };
   } catch {
     return { trailing, unreadable, incomplete: true };
   }
@@ -203,6 +213,12 @@ function captureFields<T>(source: T, fields: readonly string[], failed: (field: 
 const orderFields = ["id", "status", "createdAt", "mint", "trailing", "quote", "settings", "trigger",
   "side", "sizeLamports", "positionId", "expiresAt"] as const;
 const quoteFields = ["quoteMint", "venue", "pool"] as const;
+const nestedFields = {
+  trigger: ["kind", "op", "price", "event", "at"],
+  settings: ["priorityLamports", "slippageBps", "maxPriceAgeSeconds"],
+  quote: quoteFields,
+  trailing: ["distanceBps"],
+} as const;
 
 function captureOrder(source: Order): { order: Order; source: Order; original?: Order; problem?: string } {
   let problem: string | undefined;
@@ -210,17 +226,18 @@ function captureOrder(source: Order): { order: Order; source: Order; original?: 
   const order = captureFields(source, orderFields, failed);
   if (typeof order !== "object" || order === null) return { order, source, original: undefined, problem };
   const original = { ...order };
-  if (order.trigger !== undefined) order.trigger = captureFields(order.trigger, ["kind", "op", "price", "event", "at"], failed);
+  if (order.trigger !== undefined) order.trigger = captureFields(order.trigger, nestedFields.trigger, failed);
   if (order.settings !== undefined) {
-    order.settings = captureFields(order.settings, ["priorityLamports", "slippageBps", "maxPriceAgeSeconds"], failed);
+    order.settings = captureFields(order.settings, nestedFields.settings, failed);
   }
   if (order.quote !== undefined) order.quote = captureFields(order.quote, quoteFields, failed);
   if (order.trailing !== undefined) {
-    order.trailing = captureFields(order.trailing, ["distanceBps"], failed);
-  } else {
+    order.trailing = captureFields(order.trailing, nestedFields.trailing, failed);
+  }
+  for (const key of ["trailing", "expiresAt"] as const) {
+    if (order[key] !== undefined) continue;
     try {
-      if (hasUncertainAbsence(source, "trailing") ||
-          (Object.hasOwn(order, "trailing") && !("trailing" in source))) failed();
+      if (hasUncertainAbsence(source, key) || (Object.hasOwn(order, key) && !(key in source))) failed();
     } catch {
       failed();
     }
@@ -231,15 +248,15 @@ function captureOrder(source: Order): { order: Order; source: Order; original?: 
 
 // Check references after the last order getter has run.
 // Never invoke an accessor or proxy to construct a report.
-function matchesData(source: unknown, captured: unknown): boolean {
+function matchesData(source: unknown, captured: unknown, fields: readonly string[]): boolean {
   if (typeof source !== "object" || source === null || typeof captured !== "object" || captured === null) {
     return Object.is(source, captured);
   }
   if (types.isProxy(source)) return false;
-  if (Object.keys(source).some(key => !Object.hasOwn(captured, key))) return false;
-  return Object.entries(captured).every(([key, value]) => {
+  return fields.every(key => {
     const descriptor = Object.getOwnPropertyDescriptor(source, key);
-    return descriptor ? "value" in descriptor && Object.is(descriptor.value, value) : value === undefined;
+    if (!Object.hasOwn(captured, key)) return descriptor === undefined;
+    return descriptor !== undefined && "value" in descriptor && Object.is(descriptor.value, Reflect.get(captured, key));
   });
 }
 
@@ -257,28 +274,50 @@ function finishOrder({ order, source, original, problem }: ReturnType<typeof cap
   }
   const report = { ...order };
   for (const key of ["settings", "trigger", "quote", "trailing"] as const) {
-    if (Object.hasOwn(original, key) && matchesData(original[key], order[key])) {
+    if (Object.hasOwn(original, key) && matchesData(original[key], order[key], nestedFields[key])) {
       Object.assign(report, { [key]: original[key] });
     }
   }
-  return { order, report: !problem && matchesData(source, report) ? source : report, problem };
+  return { order, report: !problem && matchesData(source, report, orderFields) ? source : report, problem };
 }
 
 /** @internal Shared boundary for the keeper and the read-only batch summary. */
-export function snapshotKeeperBatch(orders: readonly Order[], input: Market, state?: KeeperState) {
-  const { terminal, damaged } = captureHistory(state);
-  const { trailing, unreadable, incomplete, brokenEntry } = captureMarks(state);
-  let marketProblem: string | undefined;
-  const failed = () => { marketProblem = unreadableInput; };
+export function snapshotKeeperBatch(orders: readonly Order[], input: Market, state?: KeeperState, mode: SnapshotMode = "summary") {
+  const { terminal, damaged } = captureHistory(state, mode);
+  const { trailing, unreadable, incomplete } = captureMarks(state, mode);
+  const failures = new Set<string>();
+  const failed = (field: string) => failures.add(field);
   const market = captureFields(input, ["mint", "now", "price", "priceSlot", "priceObservedAt",
     ...quoteFields, "lastEvent", "migrationSupport"], failed);
   if (market?.lastEvent !== undefined) market.lastEvent = captureFields(market.lastEvent, ["kind", "at"], failed);
+  const marketProblem = ["mint", "now", "lastEvent", "at"].some(field => failures.has(field)) ? unreadableInput : undefined;
+
+  function evaluateCaptured(order: Order): Evaluation {
+    const outcome = evaluate(order, market);
+    // Validation and clock-based expiry precede price and event triggers.
+    if (!failures.size || (outcome.decision !== "fire" && outcome.decision !== "wait")) return outcome;
+    if (outcome.decision === "wait" && outcome.state !== "not-met") {
+      if ((outcome.state === "no-price" && failures.has("price")) ||
+          (outcome.state === "price-age-unknown" && (failures.has("priceSlot") || failures.has("priceObservedAt")))) {
+        return { decision: "refuse", reason: unreadableInput };
+      }
+      return outcome;
+    }
+    if (order.trigger.kind === "event" && (failures.has("kind") ||
+        (order.trigger.event === "migration" && failures.has("migrationSupport")))) {
+      return { decision: "refuse", reason: unreadableInput };
+    }
+    return outcome;
+  }
 
   const passed: Record<string, number> = Object.create(null);
+  const captured = new WeakMap<Order, ReturnType<typeof captureOrder>>();
   const entries = Array.from({ length: orders.length }, (_, position) => {
     let entry;
     try {
-      entry = captureOrder(orders[position]);
+      const source = orders[position];
+      entry = captured.get(source) ?? captureOrder(source);
+      if (typeof source === "object" && source !== null) captured.set(source, entry);
     } catch {
       const order = {} as Order;
       entry = { order, source: order, original: undefined, problem: unreadableInput };
@@ -298,15 +337,17 @@ export function snapshotKeeperBatch(orders: readonly Order[], input: Market, sta
       : unreadableHistory;
   }
 
-  function decideTrailing(order: Order, evaluation: Evaluation, mode: "tick" | "summary"): ReturnType<typeof decideStop> {
-    // The summary requires a readable set of marks. Tick can retain individual damaged entries.
-    if (incomplete || unreadable[order.id] || (mode === "summary" && brokenEntry)) {
+  function decideTrailing(order: Order, evaluation: Evaluation): ReturnType<typeof decideStop> {
+    if (incomplete || unreadable[order.id]) {
       return { evaluation: { decision: "refuse", reason: unreadableMark } };
     }
     return decideStop(order, market, evaluation, trailing[order.id]);
   }
 
-  return { entries, market, marketProblem, passed, terminal, damaged, trailing, replayRefusal, decideTrailing };
+  return {
+    entries, market, marketProblem, passed, terminal, damaged, trailing, incomplete,
+    replayRefusal, evaluateCaptured, decideTrailing,
+  };
 }
 
 /**
@@ -352,17 +393,21 @@ export function tick(orders: Order[], input: Market, state: KeeperState): TickRe
   const expired: TickResult["expired"] = [];
   const refused: TickResult["refused"] = [];
   const waiting: TickResult["waiting"] = [];
-  const { entries, market, marketProblem, passed, terminal, damaged, trailing, replayRefusal, decideTrailing } =
-    snapshotKeeperBatch(orders, input, state);
+  const {
+    entries, market, marketProblem, passed, terminal, damaged, trailing, incomplete,
+    replayRefusal, evaluateCaptured, decideTrailing,
+  } = snapshotKeeperBatch(orders, input, state, "tick");
   const named = typeof market === "object" && market !== null && typeof market.mint === "string" && market.mint !== "";
 
   // Sorting must not be what loses a tick: an entry with no integer creation time is placed after
   // the others, and one with no string id is compared as "". Both are refused below.
   const createdOf = (order: Order): number => (Number.isSafeInteger(order?.createdAt) ? order.createdAt : Infinity);
   const idOf = (order: Order): string => (typeof order?.id === "string" ? order.id : "");
-  const sorted = entries.sort(({ order: a }, { order: b }) =>
-    createdOf(a) === createdOf(b) ? idOf(a).localeCompare(idOf(b)) : createdOf(a) - createdOf(b),
-  );
+  const sorted = entries.sort(({ order: a }, { order: b }) => {
+    // Native array sorting places undefined entries last.
+    if (a === undefined || b === undefined) return Number(a === undefined) - Number(b === undefined);
+    return createdOf(a) === createdOf(b) ? idOf(a).localeCompare(idOf(b)) : createdOf(a) - createdOf(b);
+  });
 
   for (const { order, report, problem } of sorted) {
     // An entry that is no order at all is reported like any other order that cannot be read.
@@ -411,7 +456,7 @@ export function tick(orders: Order[], input: Market, state: KeeperState): TickRe
     // evaluate() checks the clock, the last event's time and every field of the order before it
     // decides anything. Its refusal is taken here, before the trailing branch, so that a trailing
     // stop is held to the same checks and nothing below reads a value that was not checked.
-    const evaluation = evaluate(order, market);
+    const evaluation = evaluateCaptured(order);
     if (evaluation.decision === "refuse") {
       refused.push({ order: report, evaluation });
       continue;
@@ -419,7 +464,7 @@ export function tick(orders: Order[], input: Market, state: KeeperState): TickRe
 
     // Only the stop can fire a protective sell, regardless of its base trigger.
     const decision = order.trailing !== undefined && evaluation.decision !== "expire"
-      ? decideTrailing(order, evaluation, "tick") : { evaluation };
+      ? decideTrailing(order, evaluation) : { evaluation };
     if (decision.mark) trailing[order.id] = decision.mark;
     const outcome = decision.evaluation;
     if (outcome.decision === "fire" || outcome.decision === "expire") {
@@ -433,7 +478,8 @@ export function tick(orders: Order[], input: Market, state: KeeperState): TickRe
     }
   }
 
-  const next: KeeperState = { trailing: { ...trailing } };
+  // Preserve unreadable input as null through storage until repaired.
+  const next: KeeperState = { trailing: incomplete ? null as never : { ...trailing } };
   if (damaged !== undefined) next.terminal = damaged as KeeperState["terminal"];
   else if (Object.keys(terminal).length > 0) next.terminal = { ...terminal };
   return { fired, expired, refused, waiting, state: next };

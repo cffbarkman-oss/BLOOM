@@ -274,8 +274,6 @@ test("a carried state that cannot be read refuses each open stop and nothing els
     ["a throwing field", { get trailing(): never { return boom(); } }],
     ["a throwing proxy", new Proxy({}, { get: boom })],
     ["marks that cannot be listed", { trailing: new Proxy({}, { ownKeys: boom }) }],
-    // The summary needs a readable set of marks.
-    ["one mark that throws", { trailing: { trail: mark(), get other(): never { return boom(); } } }],
   ];
   for (const [label, carried] of states) {
     for (const input of [priced(50), { ...priced(50), price: undefined }] as Market[]) {
@@ -301,6 +299,9 @@ test("a mark whose fields throw refuses its own stop only", () => {
   const carried = carry({ broken, trail: mark() });
   assert.deepEqual(decide(batch, priced(95), carried), [refuse(UNREADABLE), fires(95, 500, 100)]);
   assert.deepEqual(tick(batch, priced(95), carried).state.terminal, { trail: { mint: MINT, status: "fired" } });
+  const entries = carry({ get broken(): never { throw new Error("unreadable entry"); }, trail: mark() });
+  assert.deepEqual(decide(batch, priced(95), entries), [refuse(UNREADABLE), fires(95, 500, 100)]);
+  assert.deepEqual(decide([stop("trail")], priced(95), entries), [fires(95, 500, 100)]);
 });
 
 test("an order that closes itself while it is read is refused, not dropped", () => {

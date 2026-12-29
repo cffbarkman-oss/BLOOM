@@ -10,3 +10,5 @@
 | whole:packages/orders/src/keeper.ts | 83c31db3a214cfc098b870abaa803bdd549f83876375668a28d8fddc6599b4db | self | Keep original getter receivers and detach malformed state fields | frontier review: pending |
 | packages/orders/src/keeper.ts#tick | bc5816985f9ddbe872656c104c89578a154c909d0d7d43239f77e4225db67ed6 | self | Decide and report from the same captured order and market | frontier review: pending |
 | whole:packages/orders/src/keeper.ts | b1ebed59591871bfe15f4d78bf630f7aab6be9744551deda7b6895003f803aed | self | Share one keeper snapshot and preserve refusals across empty ticks | frontier review: pending |
+| packages/orders/src/keeper.ts#tick | 17b3ff54b9b420cbe8120551e9fce3b82b137416ddadaa53137b53b5adb16bec | self | Keep unreadable marks across ticks and restore reporting order | frontier review: pending |
+| whole:packages/orders/src/keeper.ts | b6dec6db37cfb352a61bf94c76212f7686bcf5751b92f62b02e6a298327df1e2 | self | Reject masked history and capture shared orders once per batch | frontier review: pending |

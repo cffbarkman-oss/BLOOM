@@ -33,7 +33,7 @@
  */
 
 import { snapshotKeeperBatch, type KeeperState } from "./keeper.js";
-import { OrderError, evaluate, usablePrice, type Decision, type Evaluation, type Market, type Order, type OrderSettings } from "./orders.js";
+import { OrderError, usablePrice, type Decision, type Evaluation, type Market, type Order, type OrderSettings } from "./orders.js";
 
 /**
  * What a waiting order waits on. The evaluator's own states, and one more: a trailing stop whose
@@ -127,13 +127,13 @@ function summarizeEntry(
 ): Verdict {
   const { market, passed, decideTrailing } = snapshot;
   const order = buildAgeLimitedOrder(entry, limit) as Order;
-  const evaluation = evaluate(order, market);
+  const evaluation = snapshot.evaluateCaptured(order);
   if (evaluation.decision === "cancelled" || evaluation.decision === "refuse") return evaluation;
   if (passed[order.id] > 1) {
     return { decision: "refuse", reason: "order id " + order.id + " is passed more than once in this batch" };
   }
   if (order.trailing !== undefined && evaluation.decision !== "expire") {
-    if (hasState) return decideTrailing(order, evaluation, "summary").evaluation;
+    if (hasState) return decideTrailing(order, evaluation).evaluation;
     const distanceBps: unknown = order.trailing.distanceBps;
     if (typeof distanceBps !== "number" || !Number.isInteger(distanceBps) || distanceBps <= 0 || distanceBps > 10_000) {
       return { decision: "refuse", reason: "invalid trailing distance " + String(distanceBps) + " bps" };
@@ -189,10 +189,10 @@ export function summarizeOrderBatch(
         verdict = { decision: "cancelled", reason: "order is " + status };
       } else if (replay !== undefined) {
         verdict = { decision: "refuse", reason: replay };
-      } else if (problem) {
-        verdict = { decision: "refuse", reason: problem };
       } else if ("refusal" in batch) {
         verdict = { decision: "refuse", reason: batch.refusal };
+      } else if (problem) {
+        verdict = { decision: "refuse", reason: problem };
       } else if (marketProblem) {
         verdict = { decision: "refuse", reason: marketProblem };
       } else {

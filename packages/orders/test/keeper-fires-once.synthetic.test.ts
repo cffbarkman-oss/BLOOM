@@ -154,7 +154,7 @@ test("absent and closed stops retain their decisions across mints", () => {
 test("prototype names work as own marks and terminal ids", () => {
   for (const id of ["__proto__", "toString", "constructor"]) {
     const stop = order(id, { trailing: { distanceBps: 500 } });
-    const inherited = { [id]: { mint, status: "expired" } };
+    const inherited = Object.assign(Object.create(null), { [id]: { mint, status: "expired" } });
     const initial = { trailing: Object.create({ [id]: null }), terminal: Object.create(inherited) };
     const started = tick([stop], market(20), initial);
     assert.deepEqual(started.waiting.map(({ order }) => order.id), [id]);
@@ -472,6 +472,202 @@ test("filtered terminal enumeration cannot reopen orders after serialization", (
   }
 });
 
+test("missing tick state cannot repeat decisions", () => {
+  const batch = [order("due"), order("late", { expiresAt: 20 })];
+  const input = market(21);
+  const first = tick(batch, input, emptyState());
+  assert.deepEqual([first.fired.length, first.expired.length], [1, 1]);
+  for (const missing of [null, undefined, 0]) {
+    const result = tick(batch, input, missing as never);
+    assert.deepEqual([result.fired, result.expired, result.waiting], [[], [], []]);
+    assert.deepEqual(result.refused.map(r => r.evaluation.reason), [unknownHistory, unknownHistory]);
+    checkReplay(batch, JSON.parse(JSON.stringify(result.state)), [unknownHistory, unknownHistory]);
+  }
+});
+
+test("masked state history stays refused through empty ticks", () => {
+  const { batch, state } = recordedStops();
+  const masked = new Proxy(state, {
+    get: (target, key) => key === "terminal" ? {} : Reflect.get(target, key),
+  });
+  assert.equal(Object.getOwnPropertyDescriptor(masked, "terminal")?.value, state.terminal);
+  const after = tick([], market(20), masked).state;
+  for (const carried of [masked, after, JSON.parse(JSON.stringify(after))]) {
+    checkReplay(batch, carried, [unknownHistory, unknownHistory]);
+  }
+});
+
+test("unsupported history containers stay refused after serialization", () => {
+  const { batch, state } = recordedStops();
+  const records = new Map(Object.entries(state.terminal!));
+  class Stored {
+    #history = records;
+    get(id: string) { return this.#history.get(id); }
+  }
+  for (const terminal of [
+    records.entries(), new Stored(), new URLSearchParams("hit=fired&late=expired"),
+    new Headers({ hit: "fired", late: "expired" }), new WeakRef(records),
+  ]) {
+    const prior = { ...state, terminal } as unknown as KeeperState;
+    const after = tick([], market(20), prior).state;
+    for (const carried of [prior, after, JSON.parse(JSON.stringify(after))]) {
+      checkReplay(batch, carried, [unknownHistory, unknownHistory]);
+    }
+  }
+});
+
+test("duplicate references share one captured id per batch", () => {
+  const state = tick([order("hit")], market(20), emptyState()).state;
+  for (const carried of [emptyState(), state]) {
+    let reads = 0;
+    const changing = { ...order("hit"), get id() { return ++reads === 1 ? "hit" : "other"; } };
+    const batch = [changing, changing];
+    const result = tick(batch, market(21), carried);
+    assert.equal(reads, 1);
+    assert.deepEqual(result.fired, []);
+    assert.deepEqual(result.refused.map(r => r.order.id), ["hit", "hit"]);
+    assert.deepEqual(result.state, carried);
+    reads = 0;
+    const summary = summarizeOrderBatch(batch, market(21), undefined, carried);
+    assert.equal(reads, 1);
+    assert.deepEqual(summary.refused.map(r => r.orderId), ["hit", "hit"]);
+    const reason = carried.terminal ? /already fired/ : /more than once/;
+    for (const r of result.refused) assert.match(r.evaluation.reason, reason);
+    for (const r of summary.refused) assert.match(r.reason, reason);
+  }
+});
+
+test("legacy tick state starts a new mark immediately", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const started = tick([stop], market(20), {} as KeeperState);
+  assert.equal(started.state.trailing.stop.highWater, 100);
+  assert.equal(tick([stop], market(21, 95), started.state).fired.length, 1);
+});
+
+test("unreadable marks cannot restart a stop after JSON restoration", () => {
+  const stop = order("stop", { trailing: { distanceBps: 500 } });
+  const started = tick([stop], market(20), emptyState());
+  const broken = (): never => { throw new Error("unreadable marks"); };
+  for (const state of [
+    { get trailing(): never { return broken(); } },
+    { trailing: new Proxy(started.state.trailing, { ownKeys: broken }) },
+  ]) {
+    for (const orders of [[], [stop]]) {
+      const first = tick(orders, market(21, 95), state);
+      assert.equal(first.refused.length, orders.length);
+      const restored = JSON.parse(JSON.stringify(first.state));
+      const next = tick([stop], market(22, 95), restored);
+      assert.equal(next.state.trailing, null);
+      assert.equal(next.refused[0].evaluation.reason, "carried trailing state cannot be read");
+      assert.equal(summarizeOrderBatch([stop], market(22, 95), undefined, restored).refused.length, 1);
+    }
+  }
+  assert.equal(tick([stop], market(22, 95), started.state).fired.length, 1);
+});
+
+test("an absent first expiry read cannot authorize a fire", () => {
+  for (const inherited of [false, true]) {
+    let reads = 0;
+    const entry = order("late");
+    const holder = inherited ? Object.create(Object.prototype) : entry;
+    Object.defineProperty(holder, "expiresAt", { get: () => ++reads === 1 ? undefined : 11 });
+    if (inherited) Object.setPrototypeOf(entry, holder);
+    const result = tick([entry], market(21), emptyState());
+    assert.equal(reads, 1);
+    assert.deepEqual(result.fired, []);
+    assert.equal(result.refused.length, 1);
+    assert.notEqual(result.refused[0].order, entry);
+    assert.equal(result.refused[0].order.expiresAt, undefined);
+    assert.equal(reads, 1);
+    reads = 0;
+    const summary = summarizeOrderBatch([entry], market(21), undefined, emptyState());
+    assert.equal(reads, 1);
+    assert.deepEqual(summary.results.map(r => r.decision), ["refuse"]);
+  }
+});
+
+test("reports detach inherited accessors even when initially undefined", () => {
+  let reads = 0;
+  class Stored {
+    get positionId() { return ++reads === 1 ? undefined : "changed"; }
+  }
+  const due = Object.assign(new Stored(), order("due"));
+  const reported = tick([due], market(21), emptyState()).fired[0].order;
+  assert.notEqual(reported, due);
+  assert.equal(reported.positionId, undefined);
+  assert.equal(reads, 1);
+});
+
+test("extended orders retain their metadata and original identity", () => {
+  class Stored {
+    owner = "synthetic-owner";
+  }
+  const stop = Object.assign(new Stored(), order("stop"), {
+    settings: { ...order("stop").settings, label: "settings" },
+    trigger: { kind: "immediate" as const, label: "trigger" },
+    quote: { ...quote, label: "quote" },
+    trailing: { distanceBps: 500, label: "stop" },
+  });
+  const started = tick([stop], market(20), emptyState());
+  assert.equal(started.waiting[0].order, stop);
+  const hit = tick([stop], market(21, 95), started.state);
+  assert.equal(hit.fired[0].order, stop);
+  hit.fired[0].order.status = "fired";
+  assert.equal(stop.status, "fired");
+});
+
+test("price failures spare immediate orders and expired stops", () => {
+  const batch = [order("due"), order("late", { expiresAt: 20, trailing: { distanceBps: 500 } }),
+    order("limit", { trigger: { kind: "price", op: "above", price: 90 } })];
+  for (const field of ["price", "priceSlot", "priceObservedAt", "quoteMint", "pool", "venue"]) {
+    let reads = 0;
+    const input = Object.defineProperty(market(21), field, { get() { reads++; throw new Error(field); } });
+    const result = tick(batch, input, emptyState());
+    assert.deepEqual(result.fired.map(r => r.order.id), ["due"]);
+    assert.deepEqual(result.expired.map(r => r.order.id), ["late"]);
+    assert.deepEqual(result.refused.map(r => r.order.id), ["limit"]);
+    assert.deepEqual(summarizeOrderBatch(batch, input, undefined, emptyState()).results.map(r => r.decision),
+      ["fire", "expire", "refuse"]);
+    assert.equal(reads, 2);
+  }
+});
+
+test("event field failures affect only dependent triggers", () => {
+  const migration = order("migration", { trigger: { kind: "event", event: "migration" } });
+  const batch = [order("due"), migration, { ...migration, id: "late", expiresAt: 20 }];
+  const broken = (): never => { throw new Error("unreadable event"); };
+  for (const input of [
+    { ...market(21), lastEvent: { at: 20, get kind(): never { return broken(); } } },
+    { ...market(21), lastEvent: { at: 20, kind: "migration" as const }, get migrationSupport(): never { return broken(); } },
+  ]) {
+    const result = tick(batch, input, emptyState());
+    assert.deepEqual(result.fired.map(r => r.order.id), ["due"]);
+    assert.deepEqual(result.expired.map(r => r.order.id), ["late"]);
+    assert.deepEqual(result.refused.map(r => r.order.id), ["migration"]);
+    assert.deepEqual(summarizeOrderBatch(batch, input).results.map(r => r.decision), ["fire", "refuse", "expire"]);
+  }
+});
+
+test("undefined and sparse entries sort after malformed orders", () => {
+  const malformed = { id: "z" } as Order;
+  const sparse = new Array<Order>(2);
+  sparse[1] = malformed;
+  for (const batch of [sparse, [undefined as never, malformed]]) {
+    const result = tick(batch, market(21), emptyState());
+    assert.deepEqual(result.refused.map(r => r.order), [malformed, undefined]);
+  }
+});
+
+test("invalid settings precede unreadable fields on unrecorded orders", () => {
+  const { batch, state } = recordedStops();
+  const broken = { ...order("new"), get expiresAt(): never { throw new Error("expiry"); } };
+  const orders = [...batch, broken, order("closed", { status: "cancelled" })];
+  const summary = summarizeOrderBatch(orders, market(21), { maxPriceAgeSeconds: -1 }, state);
+  assert.deepEqual(summary.closed, ["closed"]);
+  assert.deepEqual(summary.refused.map(r => r.reason),
+    [...recordedReasons, "batch maximum price age must be whole seconds, 0 or more"]);
+});
+
 test("an absent first trailing read cannot authorize an immediate sale", () => {
   const { batch, state } = recordedStops();
   function changing() {
@@ -601,18 +797,19 @@ test("seeded mixed batches reserve every outcome through JSON replays", () => {
   }
   const totals = { fired: 0, expired: 0, waiting: 0, refused: 0 };
   for (let run = 0; run < 128; run++) {
-    const batch = Array.from({ length: 16 }, () => {
+    const batch: Order[] = Array.from({ length: 16 }, () => {
       const id = ["__proto__", "constructor", "toString"][draw(5)] ?? "id-" + draw(16);
       const triggers: Order["trigger"][] = [
         { kind: "immediate" }, { kind: "price", op: draw(2) ? "above" : "below", price: 95 },
         { kind: "time", at: 20 + draw(5) }, { kind: "event", event: "graduation" },
       ];
-      return order(id, {
+      const entry = order(id, {
         createdAt: 10 + draw(6), expiresAt: draw(3) ? undefined : 18 + draw(6),
         trigger: triggers[draw(4)], status: draw(7) ? "open" : "cancelled",
         trailing: draw(3) ? undefined : { distanceBps: [0, 100, 500, 10000][draw(4)] },
         mint: draw(8) ? mint : "foreign",
       });
+      return Object.assign(entry, { owner: "synthetic-owner", settings: { ...entry.settings, label: "synthetic" } });
     });
     let state: KeeperState = { trailing: { constructor: { mint, quote, highWater: 100, distanceBps: 500 } } };
     const recorded: NonNullable<KeeperState["terminal"]> = {};
@@ -624,6 +821,7 @@ test("seeded mixed batches reserve every outcome through JSON replays", () => {
         totals[list] += result[list].length;
         for (const { order: entry, evaluation } of result[list]) {
           const position = batch.indexOf(entry);
+          assert.notEqual(position, -1);
           assert.equal(summary.results[position].decision, evaluation.decision);
           if (list === "fired" || list === "expired") {
             assert.equal(Object.hasOwn(recorded, entry.id), false, entry.id);
