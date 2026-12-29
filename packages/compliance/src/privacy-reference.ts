@@ -24,7 +24,14 @@ export class SyntheticPrivacyStore implements PrivacyStorePort {
   readonly #subjectRefs = new Map<string, string>();
   readonly #facts = new Map<string, PrivacyRetentionFacts>();
   readonly #history: SyntheticPrivacyHistoryEntry[] = [];
-  #rows: PrivacyExportRow[] = [];
+  /** Stored rows by an id that only goes up and is never used twice. */
+  readonly #rows = new Map<number, PrivacyExportRow>();
+  /**
+   * The ids of the rows that name each subject, oldest first. A row leaves
+   * only with its last subject, so no entry of another subject goes stale.
+   */
+  readonly #subjectRows = new Map<string, number[]>();
+  #nextRow = 0;
 
   constructor(readonly id: PrivacyStoreId, tombstones = new PrivacyTombstones()) {
     const def = PRIVACY_STORES.find(store => store.id === id);
@@ -43,8 +50,9 @@ export class SyntheticPrivacyStore implements PrivacyStorePort {
     const fields = row.fields.filter(field => !this.#tombstones.has(field.subject))
       .map(field => Object.freeze({ ...field }));
     if (fields.length === 0) return;
+    const subjects = [...new Set(fields.map(field => field.subject))];
     if (this.#disposition === "retain-history") {
-      const refs = [...new Set(fields.map(field => field.subject))].map(subject => {
+      const refs = subjects.map(subject => {
         let ref = this.#subjectRefs.get(subject);
         if (ref === undefined) {
           ref = randomUUID();
@@ -56,12 +64,18 @@ export class SyntheticPrivacyStore implements PrivacyStorePort {
         kind: "record", recordRef: randomUUID(), subjectRefs: Object.freeze(refs),
       }));
     }
-    this.#rows.push(Object.freeze({ fields: Object.freeze(fields) }));
+    const rowId = this.#nextRow++;
+    this.#rows.set(rowId, Object.freeze({ fields: Object.freeze(fields) }));
+    for (const subject of subjects) {
+      const rowIds = this.#subjectRows.get(subject);
+      if (rowIds) rowIds.push(rowId);
+      else this.#subjectRows.set(subject, [rowId]);
+    }
   }
 
   exportRows(subject: string): readonly PrivacyExportRow[] {
     if (this.#tombstones.has(subject)) return [];
-    return Object.freeze(this.#rows.filter(row => row.fields.some(field => field.subject === subject)));
+    return Object.freeze((this.#subjectRows.get(subject) ?? []).map(rowId => this.#rows.get(rowId)!));
   }
 
   retentionFacts(subject: string): PrivacyRetentionFacts {
@@ -75,9 +89,12 @@ export class SyntheticPrivacyStore implements PrivacyStorePort {
 
   #dropSidecar(subject: string): void {
     if (!this.#tombstones.has(subject)) throw new Error("tombstone required");
-    this.#rows = this.#rows.map(row => Object.freeze({
-      fields: Object.freeze(row.fields.filter(field => field.subject !== subject)),
-    })).filter(row => row.fields.length > 0);
+    for (const rowId of this.#subjectRows.get(subject) ?? []) {
+      const fields = this.#rows.get(rowId)!.fields.filter(field => field.subject !== subject);
+      if (fields.length > 0) this.#rows.set(rowId, Object.freeze({ fields: Object.freeze(fields) }));
+      else this.#rows.delete(rowId);
+    }
+    this.#subjectRows.delete(subject);
   }
 
   purge(subject: string): void {

@@ -816,6 +816,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/messaging/src/gates.ts](../../packages/messaging/src/gates.ts) | `config` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `../../../../config/paper.json` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `pipeline-state.bin` |
+| [packages/pumpswap/src/jupiter-router-build.ts](../../packages/pumpswap/src/jupiter-router-build.ts) | `data` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
@@ -1352,6 +1353,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpfun/src/watch.ts](../../packages/pumpfun/src/watch.ts) | `Buffer.from` |
 | [packages/pumpswap/src/decode-transaction.ts](../../packages/pumpswap/src/decode-transaction.ts) | `Buffer.from`, `decodePumpswapTransaction` |
 | [packages/pumpswap/src/events.ts](../../packages/pumpswap/src/events.ts) | `.decode`, `TextDecoder`, `decode`, `decodeBuyEvent`, `decodeCreatePoolEvent`, `decodeSellEvent`, `decodeSwapEvent` |
+| [packages/pumpswap/src/jupiter-router-build.ts](../../packages/pumpswap/src/jupiter-router-build.ts) | `BigInt`, `parseBlockhashMetadata`, `parseInstruction`, `parseLookupTables`, `parseRouterBuild`, `parseUnits` |
 | [packages/pumpswap/src/markers.ts](../../packages/pumpswap/src/markers.ts) | `Buffer.from`, `decodePumpswapMarkers` |
 | [packages/pumpswap/src/math.ts](../../packages/pumpswap/src/math.ts) | `BigInt` |
 | [packages/pumpswap/src/parse.ts](../../packages/pumpswap/src/parse.ts) | `Buffer.from`, `decodeBase64`, `parseAmmTransaction` |
