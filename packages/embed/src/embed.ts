@@ -204,18 +204,48 @@ function inspectPolicy(value: object): { valid: boolean; immutable: boolean } {
  * A JSON array rather than a joined string, because a separator that appears in a field makes two
  * different requests sign identically - a test caught exactly that with partnerId "a|b" and mint
  * "b|...". JSON escaping removes the ambiguity, and array order is fixed here.
+ *
+ * A pure serializer: it checks nothing. JSON writes NaN and null alike, so only fields that
+ * signEmbed accepts have a payload of their own.
  */
 export function canonicalPayload(request: Omit<EmbedRequest, "signature" | "origin">): string {
   return JSON.stringify([request.partnerId, request.mint, request.theme, request.expiresAt]);
 }
 
 /**
- * Signs an embed request. Returns base64url without padding. Throws when the secret is shorter
- * than 32 bytes of UTF-8, so a weak key cannot sign either.
+ * The four signed fields, read once from a plain data record, so what was checked is what gets signed.
+ * A field of the wrong type throws TypeError. A value outside its type's accepted set throws
+ * RangeError: a blank partnerId, another theme, or an expiry that is not a nonnegative safe integer.
+ * Messages name the field but never repeat its value.
+ *
+ * The mint needs only to be a string here. Any string has a payload of its own, so mint text that is
+ * no address stays signable; embedUrl refuses it before signing and verifyEmbed refuses it after.
+ */
+function signedFields(request: unknown): Omit<EmbedRequest, "signature" | "origin"> {
+  if (!isRecord(request)) throw new TypeError("embed request must be a plain data record");
+  const partnerId = ownValue(request, "partnerId");
+  const mint = ownValue(request, "mint");
+  const theme = ownValue(request, "theme");
+  const expiresAt = ownValue(request, "expiresAt");
+  if (typeof partnerId !== "string") throw new TypeError("embed partnerId must be a string");
+  if (!isNonblankString(partnerId)) throw new RangeError("embed partnerId must not be blank");
+  if (typeof mint !== "string") throw new TypeError("embed mint must be a string");
+  if (typeof theme !== "string") throw new TypeError("embed theme must be a string");
+  if (theme !== "light" && theme !== "dark") throw new RangeError("embed theme must be light or dark");
+  if (typeof expiresAt !== "number") throw new TypeError("embed expiresAt must be a number");
+  if (!isUnixSecond(expiresAt)) throw new RangeError("embed expiresAt must be a nonnegative safe integer");
+  return { partnerId, mint, theme, expiresAt };
+}
+
+/**
+ * Signs an embed request. Returns base64url without padding. Throws before any signature is computed
+ * when a field is malformed (see signedFields), so an ambiguous payload such as a NaN expiry is never
+ * signed. Then throws when the secret is shorter than 32 bytes of UTF-8, so a weak key cannot sign either.
  */
 export function signEmbed(request: Omit<EmbedRequest, "signature" | "origin">, secret: string): string {
+  const fields = signedFields(request);
   if (!isStrongSecret(secret)) throw new RangeError("embed signing secret must be at least 32 bytes");
-  return createHmac("sha256", secret).update(canonicalPayload(request)).digest("base64url");
+  return createHmac("sha256", secret).update(canonicalPayload(fields)).digest("base64url");
 }
 
 /** Constant-time comparison; a cheap signature check that leaks timing is not a check. */
@@ -329,30 +359,16 @@ function httpsOriginBase(base: unknown): string {
 }
 
 /**
- * The fields embedUrl signs, read once from a plain data record,
- * so the signature and the URL always describe the same values.
- * A field of the wrong type throws TypeError.
- * A value that verifyEmbed would refuse throws RangeError.
- * So does a partnerId with a lone surrogate. The signature would cover it, but a query string
- * can only carry U+FFFD in its place. Such a URL could never verify.
- * Messages name the field but never repeat its value.
+ * The fields embedUrl signs, read once, so the signature and the URL always describe the same values.
+ * On top of the checks in signedFields, two values that could never verify from a URL throw RangeError:
+ * a mint that is not a 32-byte address, and a partnerId with a lone surrogate. The signature would
+ * cover the surrogate, but a query string can only carry U+FFFD in its place.
  */
 function signableRequest(request: unknown): Omit<EmbedRequest, "signature" | "origin"> {
-  if (!isRecord(request)) throw new TypeError("embed request must be a plain data record");
-  const partnerId = ownValue(request, "partnerId");
-  const mint = ownValue(request, "mint");
-  const theme = ownValue(request, "theme");
-  const expiresAt = ownValue(request, "expiresAt");
-  if (typeof partnerId !== "string") throw new TypeError("embed partnerId must be a string");
-  if (!isNonblankString(partnerId)) throw new RangeError("embed partnerId must not be blank");
-  if (LONE_SURROGATE.test(partnerId)) throw new RangeError("embed partnerId must be well-formed Unicode");
-  if (typeof mint !== "string") throw new TypeError("embed mint must be a string");
-  if (!isMintAddress(mint)) throw new RangeError("embed mint must be base58 for exactly 32 bytes");
-  if (typeof theme !== "string") throw new TypeError("embed theme must be a string");
-  if (theme !== "light" && theme !== "dark") throw new RangeError("embed theme must be light or dark");
-  if (typeof expiresAt !== "number") throw new TypeError("embed expiresAt must be a number");
-  if (!isUnixSecond(expiresAt)) throw new RangeError("embed expiresAt must be a nonnegative safe integer");
-  return { partnerId, mint, theme, expiresAt };
+  const fields = signedFields(request);
+  if (LONE_SURROGATE.test(fields.partnerId)) throw new RangeError("embed partnerId must be well-formed Unicode");
+  if (!isMintAddress(fields.mint)) throw new RangeError("embed mint must be base58 for exactly 32 bytes");
+  return fields;
 }
 
 /**
