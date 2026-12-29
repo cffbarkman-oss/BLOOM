@@ -6,7 +6,7 @@ import {
   type SimulatedResultsDisclosure,
 } from "./types.js";
 import { ReferenceSimulator, type FillRejectionReason, type PaperQuoteInput } from "./simulator.js";
-import { nonempty, validTime } from "./validation.js";
+import { identifier, nonempty, validTime } from "./validation.js";
 
 /** Model id recorded in every disclosure and receipt this module produces. */
 export const CONSTANT_PRODUCT_IMPACT_MODEL = "constant-product-exact-base-v1" as const;
@@ -117,18 +117,20 @@ export function constantProductQuoteUnits(
 function wellFormed(reserves: ConstantProductReserves): boolean {
   return typeof reserves.baseReserve === "bigint" && reserves.baseReserve > 0n &&
     typeof reserves.quoteReserve === "bigint" && reserves.quoteReserve > 0n &&
-    nonempty(reserves.baseAssetId) && nonempty(reserves.sourceReference) && validTime(reserves.observedAtMs);
+    identifier(reserves.baseAssetId) && nonempty(reserves.sourceReference) && validTime(reserves.observedAtMs);
 }
 
 /** Reference quote checks and seeded delay, then constant-product impact from the supplied
  * reserves. Missing, unknown or unavailable reserves reject; there is no fallback to the
  * quote or to mid. No partial fills, fees, queueing or price movement during the delay.
+ * `atMs` is the optional current time of the reference model's quote time limit.
  */
 export function simulateConstantProductFill(
   seed: number, order: PaperOrder, quote: PaperQuoteInput, reserves: ConstantProductReservesInput,
+  atMs?: number,
 ): ConstantProductSimulationResult {
   const disclosure = constantProductDisclosure(seed);
-  const reference = new ReferenceSimulator(seed).simulate(order, quote);
+  const reference = new ReferenceSimulator(seed).simulate(order, quote, atMs);
   const result = { mode: "paper" as const, disclosure, accountId: reference.accountId, orderId: reference.orderId };
   const reject = (reason: ConstantProductRejectionReason): ConstantProductSimulationResult =>
     ({ ...result, status: "rejected", reason });

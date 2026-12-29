@@ -47,7 +47,7 @@ import {
   type PaperAccountId, type PaperFill, type PaperObservation, type PaperOrder,
   type PaperOrderId, type PaperResult, type SimulatedResultsDisclosure,
 } from "./types.js";
-import { checkContext, checkOrder, nonempty, validTime } from "./validation.js";
+import { checkContext, checkOrder, identifier, nonempty, validTime } from "./validation.js";
 
 /** Bark's fee on a simulated trigger receipt (zero-fee policy). */
 export const PAPER_TRIGGER_BARK_FEE_BPS = 0 as const;
@@ -135,7 +135,7 @@ function checkTriggerOrder(order: PaperTriggerOrder): SimulatedResultsDisclosure
 }
 
 function usablePoint(point: PaperPricePoint | null | undefined): point is PaperPricePoint {
-  return point != null && nonempty(point.baseAssetId) && nonempty(point.source) &&
+  return point != null && identifier(point.baseAssetId) && nonempty(point.source) &&
     typeof point.baseUnits === "bigint" && point.baseUnits > 0n &&
     typeof point.quoteUnits === "bigint" && point.quoteUnits > 0n && validTime(point.observedAtMs);
 }
