@@ -52845,6 +52845,38 @@
                 },
                 "orderUnknown": {
                   "type": "boolean"
+                },
+                "quote": {
+                  "type": "object",
+                  "properties": {
+                    "mint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "decimals": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mint",
+                    "decimals"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The quote asset of these amounts. Null means the indexed trades never said; it is not SOL and not zero."
                 }
               },
               "required": [
@@ -52855,7 +52887,8 @@
                 "averageCost",
                 "realizedPnl",
                 "oversold",
-                "orderUnknown"
+                "orderUnknown",
+                "quote"
               ],
               "additionalProperties": false
             }
@@ -52864,6 +52897,62 @@
             "type": "string",
             "pattern": "^-?(0|[1-9][0-9]*)$",
             "description": "Exact integer base units, not a display amount or JSON number."
+          },
+          "realizedPnlByQuote": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quote": {
+                  "type": "object",
+                  "properties": {
+                    "mint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "decimals": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mint",
+                    "decimals"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The quote asset of these amounts. Null means the indexed trades never said; it is not SOL and not zero."
+                },
+                "positions": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "realizedPnl": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]*)$",
+                  "description": "Exact integer base units, not a display amount or JSON number."
+                }
+              },
+              "required": [
+                "quote",
+                "positions",
+                "realizedPnl"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Realized PnL per quote asset, in the order the positions first name them. Never add two entries: each has its own unit. With a null mint the asset of that total is unknown."
           },
           "labels": {
             "anyOf": [
@@ -53081,6 +53170,7 @@
           "unknownCostTrades",
           "positions",
           "realizedPnl",
+          "realizedPnlByQuote",
           "labels",
           "missing"
         ],

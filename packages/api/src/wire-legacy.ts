@@ -8,6 +8,9 @@ const units: WireSchema = { ...decimal, pattern: "^(0|[1-9][0-9]*)$" };
 const lamports: WireSchema = { ...units, description: "Exact lamports (native SOL base units, 9 decimals)." };
 const signedLamports: WireSchema = { ...decimal, description: "Exact signed lamports (native SOL base units, 9 decimals)." };
 const denomination = obj({ mint: str, decimals: nullable(nonnegative) });
+// The quote asset of a wallet amount. Unlike `denomination`, its mint can be unknown too.
+const walletQuote: WireSchema = { ...obj({ mint: nullable(str), decimals: nullable(nonnegative) }),
+  description: "The quote asset of these amounts. Null means the indexed trades never said; it is not SOL and not zero." };
 const price = obj({ open: num, last: num, high: num, low: num });
 const source = choices("pumpfun", "pumpswap", "bags", "raydium", "meteora", "bark");
 const interval = choices("1m", "5m", "15m", "1h", "4h", "1d");
@@ -81,8 +84,11 @@ export const legacySchemas = {
     creator: nullable(str), sources: array(source) })), total: nonnegative, missing: array(str), nextCursor: str }, ["nextCursor"]),
   LegacyWallet: obj({ wallet: str, fills: nonnegative, unattributedTrades: nonnegative, malformedTrades: nonnegative, unknownCostTrades: nonnegative,
     positions: array(obj({ mint: str, wallet: str, baseHeld: units, costBasis: units, averageCost: units,
-      realizedPnl: decimal, oversold: bool, orderUnknown: bool })),
-    realizedPnl: decimal, labels: nullable(obj({ best: nullable(label), conflicts: array(label), stale: bool,
+      realizedPnl: decimal, oversold: bool, orderUnknown: bool, quote: walletQuote })),
+    realizedPnl: decimal,
+    realizedPnlByQuote: { ...array(obj({ quote: walletQuote, positions: nonnegative, realizedPnl: decimal })),
+      description: "Realized PnL per quote asset, in the order the positions first name them. Never add two entries: each has its own unit. With a null mint the asset of that total is unknown." },
+    labels: nullable(obj({ best: nullable(label), conflicts: array(label), stale: bool,
       considered: array(label), coverage: obj({ status: choices("no-rejections", "partial"),
         acceptedRows: nonnegative, rejectedRows: nonnegative, duplicateRows: nonnegative }) }, ["coverage"])), missing: array(str) }),
   // The route answers only the API key that created the order (packages/server/src/server.ts).
