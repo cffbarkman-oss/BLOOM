@@ -5,11 +5,14 @@
  * own fee assumptions and the difference is unauditable.
  */
 
-export * from "./pnl.js";
+export {
+  IncrementalFifo, PnlError, computePosition, portfolio, valuePosition,
+  type Fill, type Lot, type Portfolio, type Position, type Valuation,
+} from "./pnl.js";
 export * from "./fills.js";
 export * from "./leaderboard.js";
 export * from "./card.js";
-// Separate reporting-only analytics; the legacy FIFO paths are unchanged.
+// Separate reporting-only analytics.
 export * from "./reporting-cost.js";
 export * from "./xirr.js";
 export * from "./fee-breakdown.js";
