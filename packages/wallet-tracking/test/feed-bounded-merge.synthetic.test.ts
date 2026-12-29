@@ -18,7 +18,9 @@ import {
 // Oracle. The feed before the bounded merge, copied byte for byte from
 // origin/main 8525982e. Only its name changed (walletActivityFeed is
 // oracleFeed here). It reads every page of every tracked wallet, then sorts.
+// It predates the freshness and conflict reports, so its page type omits them.
 // ---------------------------------------------------------------------------
+type ListedPage = Omit<WalletActivityFeedPage, "freshness" | "conflicts" | "conflictsTruncated">;
 interface TradeEvidence {
   readonly event: FixtureEvent;
   readonly side: WalletFeedSide;
@@ -120,7 +122,7 @@ function feedItem(trackingId: string, activity: WalletActivity, evidence: TradeE
  * once. Order inside one slot is not a chronological claim. A snapshot with
  * conflicting finalized duplicates is refused, as the store refuses it. */
 function oracleFeed(tracking: WalletTrackingStore, userId: string, source: EventSource,
-  options: TrackingPageOptions = {}): WalletActivityFeedPage {
+  options: TrackingPageOptions = {}): ListedPage {
   if (!(tracking instanceof WalletTrackingStore)) throw new TypeError("Expected a wallet tracking store");
   // The store checks the enable flag and the principal before any read.
   const wallets = ownWallets(tracking, userId);
@@ -378,14 +380,14 @@ const mixed = once(() => world({ start: 4, wallets: 9, slots: 500, mixed: true,
 
 interface Run {
   readonly outcome: string;
-  readonly page: WalletActivityFeedPage | undefined;
+  readonly page: ListedPage | undefined;
   readonly reads: number;
 }
 function described(error: unknown): string {
   if (error instanceof WalletTrackingInputError) return `${error.name} ${error.code}: ${error.message}`;
   return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
-function run(store: Counted, read: () => WalletActivityFeedPage): Run {
+function run(store: Counted, read: () => ListedPage): Run {
   store.reads = 0;
   try {
     const page = read();
@@ -394,10 +396,16 @@ function run(store: Counted, read: () => WalletActivityFeedPage): Run {
     return { outcome: described(error), page: undefined, reads: store.reads };
   }
 }
-/** One request to both feeds: a byte-identical page, or the same refusal. */
+/** The listing alone. These worlds hold no contradiction, and none of them passes a clock at all. */
+function listing({ freshness, conflicts, conflictsTruncated, ...page }: WalletActivityFeedPage): ListedPage {
+  assert.deepEqual([conflicts, conflictsTruncated], [[], false]);
+  assert.ok(freshness.reasons.includes("clock-missing") && freshness.level !== "current");
+  return page;
+}
+/** One request to both feeds: a byte-identical listing, or the same refusal. */
 function differential(store: Counted, user: string, source: EventSource, options: TrackingPageOptions = {}) {
   const want = run(store, () => oracleFeed(store, user, source, options));
-  const got = run(store, () => walletActivityFeed(store, user, source, options));
+  const got = run(store, () => listing(walletActivityFeed(store, user, source, options)));
   assert.equal(got.outcome, want.outcome);
   assert.deepStrictEqual(got.page, want.page);
   for (const item of got.page?.items ?? []) assert.ok(Object.isFrozen(item));
@@ -629,7 +637,8 @@ describe("wallet activity feed bounded merge", () => {
 // ---------------------------------------------------------------------------
 // A store whose pages are scripted, for cases the real store never produces.
 // ---------------------------------------------------------------------------
-type Coverage = Pick<WalletActivityPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage">;
+type Coverage = Pick<WalletActivityPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage" |
+  "conflicts" | "conflictsTruncated">;
 interface Script {
   readonly items: readonly WalletActivity[];
   readonly coverage: Coverage;
@@ -637,7 +646,7 @@ interface Script {
   readonly lostPage?: number;
 }
 const PARTIAL: Coverage = { coverage: "partial", window: { from: 1, to: 1000 }, gaps: [], gapsTruncated: false,
-  attributionCoverage: "unknown" };
+  attributionCoverage: "unknown", conflicts: [], conflictsTruncated: false };
 const LANE_OWNER = address(7, 7);
 
 class ScriptedStore extends WalletTrackingStore {

@@ -4,11 +4,11 @@ import { decodeCursor, encodeCursor } from "@bark/api";
 import { requireReconCompliance } from "@bark/compliance";
 import {
   assertFixtureEvent, createProgramRegistry, createVenueRegistry, decodePipelineEvent, prepareReplay, projectEvents,
-  type EventSource, type FixtureEvent,
+  type EventSource, type FixtureEvent, type ProgramRegistry, type VenueRegistry,
 } from "@bark/projection";
 import { PublicKey } from "@bark/solana";
 import type { TrackedWallet, TrackingChain, TrackingPage, TrackingPageOptions, TrackWalletInput,
-  WalletActivity, WalletActivityPage } from "./types.js";
+  WalletActivity, WalletActivityConflict, WalletActivityPage, WalletConflictReason, WalletTrackingRefresh } from "./types.js";
 
 const MAX_TIME = 253402041599;
 const MAX_PAGE = 200;
@@ -38,9 +38,7 @@ function occurrenceId(event: FixtureEvent): string {
 }
 function sameFinalizedFact(a: FixtureEvent, b: FixtureEvent): boolean {
   return a.slot === b.slot && a.blockTime === b.blockTime && a.projectId === b.projectId &&
-    a.mint === b.mint && a.programId === b.programId && a.pool === b.pool &&
-    (a.transactionIndex === undefined || b.transactionIndex === undefined || a.transactionIndex === b.transactionIndex) &&
-    isDeepStrictEqual(a.payload, b.payload);
+    a.mint === b.mint && a.programId === b.programId && a.pool === b.pool && isDeepStrictEqual(a.payload, b.payload);
 }
 function validId(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
@@ -92,11 +90,13 @@ interface Retry {
 }
 interface Occurrence {
   readonly fingerprint: string;
+  readonly address: string | null;
   readonly firstRevision: number;
   readonly firstObservedAt: string;
 }
 interface Feed {
   readonly items: readonly WalletActivity[];
+  readonly conflicts: readonly WalletActivityConflict[];
   readonly positions: ReadonlyMap<string, number>;
 }
 
@@ -264,7 +264,7 @@ export class WalletTrackingStore {
     if (!tracked) return null;
     const feed = this.#feeds.get(tracked.address);
     const scope = identity("wallet-tracking-activity-page", this.#namespace, userId, id);
-    return { synthetic: true, ...structuredClone(this.#coverage),
+    return { synthetic: true, ...structuredClone(this.#coverage), ...bounded(feed?.conflicts ?? []),
       ...page(feed?.items ?? [], options, scope, itemId => feed?.positions.get(itemId)) };
   }
 
@@ -287,87 +287,74 @@ export class WalletTrackingStore {
 
   /** Read accepted finalized fixture observations; absence and non-attribution
    * never imply a wallet was inactive. No chain reads, subscriptions or effects.
-   * Replacements are atomic; an inconsistent input throws without changing views. */
-  refresh(source: EventSource): void {
+   * Replacements are atomic; an inconsistent input throws without changing views.
+   *
+   * One contradicted record does not fail the rest. As in the projection it is isolated: no
+   * view or alert shows it, its slot no longer counts as observed, and the feeds of the
+   * wallets it names report it, as does the result. Nothing of it is retained, so a
+   * corrected snapshot restores it. */
+  refresh(source: EventSource): WalletTrackingRefresh {
     this.#assertEnabled();
     if (!source || source.synthetic !== true) throw new Error("Expected synthetic wallet tracking source");
     const snapshot = source.read();
     if (!Array.isArray(snapshot)) throw new Error("Expected synthetic projection events");
     if (snapshot.length > this.#maxEntries) this.#capacity();
     const detached = structuredClone(snapshot);
-    // Refuse conflicting finalized duplicates before the normal projection dedupe.
     // Legacy and qualified IDs refer to the same occurrence, not two observations.
     // Observation timestamps can differ on retries; retain the earliest source time.
-    const originals = new Map<string, FixtureEvent>();
+    // Scope one chain, never combine slots.
+    const scoped: FixtureEvent[] = [];
     const earliest = new Map<string, string>();
     for (const event of detached) {
       assertFixtureEvent(event);
       if (event.chain !== this.chain || event.commitment !== "finalized") continue;
-      const id = occurrenceId(event);
-      const previous = originals.get(id);
-      if (previous && !sameFinalizedFact(previous, event)) throw new Error("Conflicting finalized wallet activity occurrence");
-      originals.set(id, previous ?? event);
+      scoped.push(event);
+      const id = sourceEventId(event);
       const first = earliest.get(id);
       if (first === undefined || Date.parse(event.observedAt) < Date.parse(first)) earliest.set(id, event.observedAt);
     }
-    // Scope one chain, never combine slots.
-    const { events, streamCoverage } = prepareReplay(detached);
-    const finalized = events.filter(event => event.chain === this.chain && event.commitment === "finalized");
-    const programRegistry = createProgramRegistry();
-    const venueRegistry = createVenueRegistry();
-    const accepted = finalized.filter(event => decodePipelineEvent("wallet-tracking-source", event, programRegistry,
-      venueRegistry.get(event.programId)).status === "decoded");
-    const acceptedIds = new Set(accepted.map(event => event.id));
-    const projection = projectEvents({ synthetic: true, read: () => accepted }, venueRegistry);
-    const byEvent = new Map<string, string>();
-    for (const { finalized: track } of projection.projects.values()) {
-      if (track.tradeHistory.status === "observed") {
-        for (const trade of track.tradeHistory.value) {
-          if (isWalletAddress(trade.value.trader)) byEvent.set(trade.evidence.id, trade.value.trader);
-        }
-      }
-      for (const migration of track.migrationObservations) {
-        if ("actorAddress" in migration.value && isWalletAddress(migration.value.actorAddress)) {
-          byEvent.set(migration.evidence.id, migration.value.actorAddress);
-        }
-      }
+    // A withheld record affects each wallet that one of its copies names, and the wallet it was
+    // accepted for before. None of them learns of another.
+    const withheld = new Map<string, { readonly conflict: WalletActivityConflict; readonly wallets: ReadonlySet<string | null> }>();
+    const withhold = (event: FixtureEvent, reason: WalletConflictReason, named: Iterable<string | null>) => {
+      const eventId = sourceEventId(event);
+      const conflict: WalletActivityConflict = Object.freeze({ synthetic: true, eventId, kind: event.kind, reason });
+      withheld.set(eventId, { conflict, wallets: new Set([this.#occurrences.get(occurrenceId(event))?.address ?? null, ...named]) });
+    };
+    // Compare the copies before the normal projection dedupe, which keeps the first one.
+    for (const { event, wallets } of conflictingCopies(scoped).values()) withhold(event, "conflicting-copies", wallets);
+    let replay = prepareReplay(withheld.size === 0 ? scoped : scoped.filter(event => !withheld.has(sourceEventId(event))));
+    const programs = createProgramRegistry();
+    const venues = createVenueRegistry();
+    const readings = new Map<string, Reading>();
+    const accepted: FixtureEvent[] = [];
+    for (const event of replay.events) {
+      const reading = readEvent(event, programs, venues);
+      // Known non-attributed observations also retain replay identity, so a
+      // conflicting retry cannot be treated as new activity for another list.
+      const known = this.#occurrences.get(occurrenceId(event));
+      if (known !== undefined && known.fingerprint !== reading.fingerprint) withhold(event, "conflicting-replay", [reading.address]);
+      else if (reading.admitted) accepted.push(event);
+      readings.set(event.id, reading);
     }
+    for (const event of identityConflicts(accepted, venues, event => this.#occurrences.has(occurrenceId(event)))) {
+      withhold(event, "projection-conflict", [readings.get(event.id)!.address]);
+    }
+    if (withheld.size > 0) replay = prepareReplay(replay.events.filter(event => !withheld.has(event.id)));
     // Store only occurrence identifiers, neutral fields and first-observation timestamps,
     // never raw financial quantities or holder account lists.
     const revision = this.#revision + 1;
     const occurrences = new Map(this.#occurrences);
     const activities = new Map<string, WalletActivity>();
     const byAddress = new Map<string, WalletActivity[]>();
-    for (const event of finalized) {
-      let category: WalletActivity["category"] | null = null;
-      let address: string | null = null;
-      const admitted = acceptedIds.has(event.id);
-      if (admitted) switch (event.payload.type) {
-        case "launch":
-          category = "launch";
-          address = isWalletAddress(event.payload.creatorAddress) ? event.payload.creatorAddress : null;
-          break;
-        case "trade": case "pump-trade":
-          category = "trade";
-          address = byEvent.get(event.id) ?? null;
-          break;
-        case "migration":
-          category = "migration";
-          address = byEvent.get(event.id) ?? null;
-          break;
-        default: break;
-      }
-      // Known non-attributed observations also retain replay identity, so a
-      // conflicting retry cannot be treated as new activity for another list.
+    for (const event of replay.events) {
+      const { category, address, fingerprint } = readings.get(event.id)!;
       const id = occurrenceId(event);
-      const fingerprint = identity(event.payload.type, admitted ? "decoded" : "unknown", category, address,
-        event.projectId, event.mint, event.programId, event.pool ?? null, event.slot, event.blockTime);
       let occurrence = occurrences.get(id);
-      if (occurrence && occurrence.fingerprint !== fingerprint) throw new Error("Conflicting wallet activity occurrence");
-      const first = earliest.get(id)!;
+      const first = earliest.get(event.id)!;
       if (!occurrence) {
         if (occurrences.size >= this.#maxEntries) this.#capacity();
-        occurrence = { fingerprint, firstRevision: revision, firstObservedAt: first };
+        occurrence = { fingerprint, address, firstRevision: revision, firstObservedAt: first };
         occurrences.set(id, occurrence);
       } else if (Date.parse(first) < Date.parse(occurrence.firstObservedAt)) {
         occurrence = { ...occurrence, firstObservedAt: first };
@@ -386,12 +373,25 @@ export class WalletTrackingStore {
       if (items) items.push(activity);
       else byAddress.set(address, [activity]);
     }
-    const feeds = new Map<string, Feed>();
-    for (const [address, items] of byAddress) {
-      items.sort((a, b) => b.provenance.slot - a.provenance.slot || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-      feeds.set(address, { items, positions: new Map(items.map((item, index) => [item.id, index])) });
+    const conflicts: WalletActivityConflict[] = [];
+    const conflictsOf = new Map<string, WalletActivityConflict[]>();
+    for (const { conflict, wallets } of withheld.values()) {
+      conflicts.push(conflict);
+      for (const address of wallets) {
+        if (address === null) continue;
+        const listed = conflictsOf.get(address);
+        if (listed) listed.push(conflict);
+        else conflictsOf.set(address, [conflict]);
+      }
     }
-    const window = streamCoverage.find(item => item.chain === this.chain && item.commitment === "finalized");
+    const feeds = new Map<string, Feed>();
+    for (const address of new Set([...byAddress.keys(), ...conflictsOf.keys()])) {
+      const items = byAddress.get(address) ?? [];
+      items.sort((a, b) => b.provenance.slot - a.provenance.slot || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      feeds.set(address, { items, positions: new Map(items.map((item, index) => [item.id, index])),
+        conflicts: (conflictsOf.get(address) ?? []).sort(byEventId) });
+    }
+    const window = replay.streamCoverage.find(item => item.chain === this.chain && item.commitment === "finalized");
     const coverage: FeedCoverage = window ? {
       coverage: "partial", window: window.window,
       gaps: window.gaps.slice(0, MAX_PAGE).map(({ from, to }) => ({ from, to, status: "unknown" })),
@@ -402,6 +402,7 @@ export class WalletTrackingStore {
     this.#activityById = activities;
     this.#occurrences = occurrences;
     this.#revision = revision;
+    return { synthetic: true, ...bounded(conflicts.sort(byEventId)) };
   }
 }
 
@@ -414,3 +415,131 @@ export function walletTrackingReleaseStatus(): { readonly state: "unavailable"; 
 /** Proposed limit on retry keys one user may hold per process, counting label edits
  * and removed wallets. Declared last so reviewed line numbers hold. */
 const MAX_RETRIES_PER_USER = 1000;
+
+/** The identifier that replay gives an event, whichever identifier format its source used. */
+function sourceEventId(event: FixtureEvent): string {
+  return event.signature + ":" + event.source + ":" + event.kind + ":" + event.index;
+}
+function byEventId(a: WalletActivityConflict, b: WalletActivityConflict): number {
+  return a.eventId < b.eventId ? -1 : a.eventId > b.eventId ? 1 : 0;
+}
+function bounded(conflicts: readonly WalletActivityConflict[]): Pick<WalletActivityPage, "conflicts" | "conflictsTruncated"> {
+  return { conflicts: conflicts.slice(0, MAX_PAGE), conflictsTruncated: conflicts.length > MAX_PAGE };
+}
+/** The events that share a key, in source order. */
+function grouped(events: readonly FixtureEvent[], key: (event: FixtureEvent) => string): readonly FixtureEvent[][] {
+  const groups = new Map<string, FixtureEvent[]>();
+  for (const event of events) {
+    const group = groups.get(key(event));
+    if (group) group.push(event);
+    else groups.set(key(event), [event]);
+  }
+  return [...groups.values()];
+}
+
+/** Records of which two finalized copies state different facts, by canonical event identifier.
+ * Each comes with its first copy and the wallets that any copy names. A copy that the store would
+ * not admit names nobody. Pass the events of one chain only. A copy without a transaction position
+ * agrees with any position, so all known positions are compared together. The order of the copies
+ * therefore never decides the verdict. An observation time may differ on a retry. */
+export function conflictingCopies(events: readonly FixtureEvent[]):
+  ReadonlyMap<string, { readonly event: FixtureEvent; readonly wallets: ReadonlySet<string> }> {
+  const contradicted = grouped(events, sourceEventId).filter(copies =>
+    new Set(copies.flatMap(copy => copy.transactionIndex ?? [])).size > 1 ||
+    !copies.every(copy => sameFinalizedFact(copies[0]!, copy)));
+  if (contradicted.length === 0) return new Map();
+  const programs = createProgramRegistry();
+  const venues = createVenueRegistry();
+  return new Map(contradicted.map(copies => [sourceEventId(copies[0]!), { event: copies[0]!,
+    wallets: new Set(copies.flatMap(copy => readEvent(copy, programs, venues).address ?? [])) }]));
+}
+
+/** What one event says about a wallet, and a digest of its accepted facts. */
+interface Reading {
+  readonly admitted: boolean;
+  readonly category: WalletActivity["category"] | null;
+  readonly address: string | null;
+  readonly fingerprint: string;
+}
+/** Read from the event alone, so that no other record can change it. */
+function readEvent(event: FixtureEvent, programs: ProgramRegistry, venues: VenueRegistry): Reading {
+  const venue = venues.get(event.programId);
+  const admitted = decodePipelineEvent("wallet-tracking-source", event, programs, venue).status === "decoded";
+  const payload = event.payload;
+  let category: WalletActivity["category"] | null = null;
+  let participant: string | undefined;
+  if (admitted) switch (payload.type) {
+    case "launch": category = "launch"; participant = payload.creatorAddress; break;
+    case "trade": category = "trade"; participant = payload.trader; break;
+    case "pump-trade":
+      category = "trade";
+      participant = venue?.decodeTrade?.(event, Buffer.from(payload.dataHex, "hex")).trader;
+      break;
+    case "migration": category = "migration"; participant = payload.actorAddress; break;
+    default: break;
+  }
+  const address = isWalletAddress(participant) ? participant : null;
+  return { admitted, category, address, fingerprint: identity(payload.type, admitted ? "decoded" : "unknown", category,
+    address, event.projectId, event.mint, event.programId, event.pool ?? null, event.slot, event.blockTime) };
+}
+
+/** The projector names a contradicted identity only by message, and each of those starts with
+ * this word. Any other failure is not about one record, so it still fails the refresh. */
+function contradictory(events: readonly FixtureEvent[], venues: VenueRegistry): boolean {
+  try { projectEvents({ synthetic: true, read: () => events }, venues); } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Conflicting ")) return true;
+    throw error;
+  }
+  return false;
+}
+
+/** The identity that a record states inside its project, if any. Launches can contradict only
+ * launches, and curve and pool records only each other. Trades, stages, holders and global
+ * accounts state none of these, so they stay. */
+function identityClaim({ payload }: FixtureEvent): "launch" | "route" | null {
+  switch (payload.type) {
+    case "launch": return "launch";
+    case "account": return payload.accountKind === "global" ? null : "route";
+    case "migration": case "venue-instruction": return "route";
+    default: return null;
+  }
+}
+
+/** The events to withhold because the projection finds their identities contradictory.
+ *
+ * Records accepted by an earlier refresh stay, as saved records do in the projection, unless
+ * they contradict each other. The projection then admits new events one by one, so the first in
+ * replay order wins. A replaced snapshot gives no such order of trust, so all of the new
+ * sides are withheld. The work is linear in the events, and only a contradictory snapshot costs more. */
+function identityConflicts(events: readonly FixtureEvent[], venues: VenueRegistry,
+  known: (event: FixtureEvent) => boolean): readonly FixtureEvent[] {
+  if (!contradictory(events, venues)) return [];
+  const withheld = new Set<string>();
+  const kept = () => events.filter(event => !withheld.has(event.id));
+  // A project has one mint, and a mint has one project. Drop what an accepted record refutes
+  // first, so that it cannot cast doubt on anything else.
+  const bindings = [["projectId", "mint"], ["mint", "projectId"]] as const;
+  for (const [key, fact] of bindings) {
+    for (const group of grouped(events, event => event[key])) {
+      const settled = new Set(group.filter(known).map(event => event[fact]));
+      if (settled.size === 1) for (const event of group) if (!settled.has(event[fact])) withheld.add(event.id);
+    }
+  }
+  const open = kept();
+  for (const [key, fact] of bindings) {
+    for (const group of grouped(open, event => event[key])) {
+      if (group.some(event => event[fact] !== group[0]![fact])) for (const event of group) withheld.add(event.id);
+    }
+  }
+  for (const group of grouped(kept(), event => event.projectId)) {
+    for (const claim of ["launch", "route"] as const) {
+      const claims = group.filter(event => identityClaim(event) === claim);
+      if (claims.length < 2 || !contradictory(claims, venues)) continue;
+      const settled = !contradictory(claims.filter(known), venues);
+      for (const event of claims) if (!settled || !known(event)) withheld.add(event.id);
+    }
+  }
+  // What these rules do not separate still fails the refresh.
+  projectEvents({ synthetic: true, read: kept }, venues);
+  return events.filter(event => withheld.has(event.id));
+}
