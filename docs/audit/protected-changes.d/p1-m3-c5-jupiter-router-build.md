@@ -6,7 +6,8 @@ No registered protected region changes. The approval table is empty.
 - `packages/pumpswap/src/jupiter-router-build.ts` accepts a devnet or localnet
   test transport. The host must enforce isolation and disable redirects.
   There is one GET attempt with a 1,500 ms deadline.
-- The query admits only mints, base units, taker and optional slippage.
+- Callers supply only mints, base units, taker and optional slippage.
+  The adapter always sends `transactionVersion=0` in the query.
   Bark adds zero bps. Conflicting platform fee evidence invalidates the response.
   Pool costs and network costs remain separate.
 - Only v0 instructions are returned. The swap must name the requested

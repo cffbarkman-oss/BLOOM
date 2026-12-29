@@ -3,7 +3,8 @@
 `packages/pumpswap/src/jupiter-router-build.ts` is a stateless adapter.
 The taker address can link a wallet to a proposed swap.
 The injected transport receives that address, both mints, the amount
-and optional slippage. Use synthetic addresses only.
+and optional slippage. The adapter fixes `transactionVersion` at `"0"`.
+Use synthetic addresses only.
 The adapter supplies no host and opens no network connection.
 
 The caller receives the quote, account addresses and unsigned instructions.

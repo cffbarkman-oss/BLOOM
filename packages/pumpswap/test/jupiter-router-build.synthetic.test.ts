@@ -67,7 +67,7 @@ test("synthetic GET returns only bound unsigned v0 build data", async () => {
     },
   });
   assert.deepEqual(calls, [
-    { method: "GET", path: "/swap/v2/build", query: request, redirect: "error" },
+    { method: "GET", path: "/swap/v2/build", query: { ...request, transactionVersion: "0" }, redirect: "error" },
   ]);
   assert.deepEqual(result, {
     ok: true,
@@ -123,6 +123,12 @@ test("forbidden fields always fail before transport, even when undefined", async
   assert.equal(reads, 0);
 });
 
+test("caller-supplied transaction versions fail before transport", async () => {
+  for (const transactionVersion of ["0", "1", 0, 1, undefined]) {
+    await refused({ ...request, transactionVersion });
+  }
+});
+
 test("rejects malformed keys, self swaps and unsupported clusters", async () => {
   for (const field of ["inputMint", "outputMint", "taker"]) {
     for (const value of [null, undefined, 1, [key(1)], "1".repeat(31), "1".repeat(33), "0".repeat(32),
@@ -161,7 +167,7 @@ test("slippage accepts whole bps only and preserves both endpoints", async () =>
         return { status: 200, body };
       },
     });
-    assert.deepEqual(sent, { ...input, slippageBps: String(slippageBps) });
+    assert.deepEqual(sent, { ...input, slippageBps: String(slippageBps), transactionVersion: "0" });
     assert.ok(result.ok);
     assert.equal(result.build.otherAmountThreshold, body.otherAmountThreshold);
   }

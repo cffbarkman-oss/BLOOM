@@ -13,7 +13,10 @@ export interface JupiterRouterBuildRequest {
   readonly slippageBps?: number;
 }
 
-type Query = Readonly<Omit<JupiterRouterBuildRequest, "slippageBps"> & { slippageBps?: string }>;
+type Query = Readonly<Omit<JupiterRouterBuildRequest, "slippageBps"> & {
+  slippageBps?: string;
+  transactionVersion: "0";
+}>;
 
 export interface JupiterRouterTransport {
   readonly cluster: "localnet" | "devnet";
@@ -109,6 +112,7 @@ function buildQuery(request: JupiterRouterBuildRequest): Query {
     Number.isInteger(slippageBps) && slippageBps >= 0 && slippageBps <= 10_000));
   return Object.freeze({
     inputMint: publicKey(inputMint), outputMint: publicKey(outputMint), amount, taker: publicKey(taker),
+    transactionVersion: "0",
     ...(slippageBps === undefined ? {} : { slippageBps: String(slippageBps) }),
   });
 }
