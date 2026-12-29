@@ -112,13 +112,16 @@ export class ListingService {
 
   /** The status `get` reports. The repository is asked every time. The checks of
    * `get` are skipped only for the same immutable revision that passed them for
-   * this project before. Anything else is a full `get`. */
+   * this project before. Anything else is a full `get`, also when the stored object
+   * cannot be read: a saved write must not fail on this shortcut. */
   status(projectId: ProjectId): ListingStatus | undefined {
-    const stored = this.get === ListingService.prototype.get ? this.repository.stored?.(projectId) : undefined;
-    if (stored !== undefined && this.checked.get(stored) === projectId) return stored.value.status;
+    let stored: VersionedRecord<ListingRecord> | null | undefined;
+    try { if (this.get === ListingService.prototype.get) stored = this.repository.stored?.(projectId); } catch { /* `get` decides. */ }
+    if (stored && this.checked.get(stored) === projectId) return stored.value.status;
     const detail = this.get(projectId);
-    if (stored !== undefined && detail !== null && isDeepStrictEqual(stored.value, detail.record) && immutable(stored))
-      this.checked.set(stored, projectId);
+    try {
+      if (stored && detail !== null && isDeepStrictEqual(stored.value, detail.record) && immutable(stored)) this.checked.set(stored, projectId);
+    } catch { /* Not marked as checked, so the next read is a full one too. */ }
     return detail?.record.status;
   }
 

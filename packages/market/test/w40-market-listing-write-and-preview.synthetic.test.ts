@@ -325,6 +325,47 @@ test("a market write still refuses a broken listing and never shows one delisted
   assert.deepEqual(stale.found(), ["alpha"]);
 });
 
+test("a market write succeeds when a stored object cannot be read, and checks that listing in full", () => {
+  type Stored = VersionedRecord<ListingRecord> | undefined;
+  const failure = (): never => { throw new Error("synthetic read failure"); };
+  const answers: Readonly<Record<string, () => Stored>> = {
+    "an error": failure,
+    "null": () => null as unknown as Stored,
+    "an object that fails when read": () => Object.freeze(Object.defineProperty({}, "value", { enumerable: true, get: failure })) as Stored,
+  };
+  for (const [answer, unusable] of Object.entries(answers)) for (const target of ["alpha", "delta"]) for (const times of [1, Infinity]) {
+    const name = `${answer}, ${target}, ${times}`;
+    let left = 0;
+    const { inner, service, taken, found, saved } = market(kept => ({
+      stored: id => id === target && left > 0 ? (left--, unusable()) : kept.stored(id) }));
+    /** One write of delta while the object of `target` is unusable. */
+    const during = <T>(write: () => T): T => {
+      taken();
+      left = times;
+      const result = write();
+      assert.equal(left, times - 1, `${name}: the write asked for it`);
+      assert.deepEqual(taken(), target === "delta" ? ["delta"] : ["alpha", "delta"], name);
+      return result;
+    };
+    const latest = () => { const row = inner.get("delta")!; return [row.version, row.value.status]; };
+    for (const id of ["alpha", "beta"]) service.review(id, "synthetic-admin", serviceTime);
+
+    const reviewed = during(() => service.review("delta", "synthetic-admin", serviceTime));
+    assert.deepEqual([reviewed?.state, reviewed?.record.status, latest()], ["observed", "listed", [1, "listed"]], name);
+    assert.deepEqual([found(), saved()], [["alpha", "delta"], ["alpha", "delta"]], name);
+
+    const delisted = during(() => service.delist("delta", "administrative", "synthetic-admin", serviceTime));
+    assert.deepEqual([delisted?.state, delisted?.record.status, latest()], ["observed", "delisted", [2, "delisted"]], name);
+    assert.deepEqual([found(), saved()], [["alpha"], ["alpha"]], name);
+
+    // The full check is a real one: a broken history is still refused.
+    const { value, version } = inner.get(target)!;
+    inner.append({ ...value, delistReason: "owner-request" }, version);
+    left = times;
+    assert.throws(() => service.review("beta", "synthetic-admin", serviceTime), /Invalid listing (admission )?history/, name);
+  }
+});
+
 // ---- Route preview ----
 
 const asked = preview.request;
