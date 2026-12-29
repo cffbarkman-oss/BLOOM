@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import {
   createHyperliquidLiveData, createHyperliquidMarketData,
-  type HyperliquidLiveData, type HyperliquidLiveOptions, type HyperliquidLiveProblem, type HyperliquidReply,
-  type HyperliquidRequest, type HyperliquidSocket,
+  type HyperliquidLiveData, type HyperliquidLiveOptions, type HyperliquidLiveProblem, type HyperliquidLiveStatus,
+  type HyperliquidReply, type HyperliquidRequest, type HyperliquidSocket,
 } from "../src/index.js";
 import { reconnectDelayMs } from "../src/reconnect-delay.js";
 
@@ -252,6 +252,31 @@ test("a lost connection takes every number with it until new snapshots have arri
     assert.deepEqual(reasons("BTC"), ["observed", "no-snapshot", "observed"]);
     await second.push(book("BTC", clock.now()));
     assert.deepEqual([reasons("BTC"), reasons("ETH")], [OBSERVED, WAITING]);
+  });
+});
+
+test("a connection that breaks while a coin is removed never counts as live", async (t) => {
+  const cases: [string, Setup, HyperliquidLiveStatus][] = [
+    ["with retries", {}, { kind: "waiting", problem: "closed", retryInMs: 1_000 }],
+    ["without retries", { maxRetries: 0 }, { kind: "failed", problem: "closed" }],
+    ["closed by the callback", { onChange: (live) => { if (live.status().kind === "waiting") live.close(); } }, { kind: "closed" }],
+  ];
+  for (const [name, setup, expected] of cases) await t.test(name, async (t) => {
+    const { live, first, clock, sockets, open, calls, reasons } = await served(t, ["BTC", "ETH"], setup);
+    first.broken = true;
+    live.follow(["BTC"]);                             // the first request to unsubscribe ETH fails
+    assert.deepEqual([live.status(), first.closed, reasons("BTC")], [expected, 1, WAITING]);
+    if (expected.kind === "waiting") {
+      assert.deepEqual((await open()).take(), asked("subscribe", "BTC"));
+      assert.deepEqual(live.status(), { kind: "live" });
+      return;
+    }
+    // It stays that way, and a closed client ignores other coins.
+    calls.length = 0;
+    live.follow(["SOL"]);
+    await clock.advance(3_600_000);
+    assert.deepEqual([live.status(), sockets.length, clock.timers.size], [expected, 1, 0]);
+    assert.deepEqual([calls, reasons("SOL")[0]], expected.kind === "closed" ? [[], "not-followed"] : [[undefined], "no-snapshot"]);
   });
 });
 

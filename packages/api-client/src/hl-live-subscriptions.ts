@@ -257,9 +257,10 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
     for (const type of streams) send(at, { method, subscription: { type, coin } });
   };
 
-  /** Matches the subscriptions to the market list. Waits for both the open socket and the list. */
+  /** Matches the subscriptions to the market list. Waits for both the open socket and the list.
+   * Does nothing for a connection that has ended, whose status is already set. */
   const arrange = (at: Link): void => {
-    if (at.openedAtMs === undefined || at.list === undefined) return;
+    if (link !== at || at.openedAtMs === undefined || at.list === undefined) return;
     status = { kind: "live" };
     for (const feed of at.feeds) {
       feed.market = at.list.find(({ coin }) => coin === feed.coin) ?? null;
