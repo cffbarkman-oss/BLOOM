@@ -11,7 +11,7 @@ import type { ProjectId } from "@bark/project";
 import { assertFixtureEvent, assertFixtureMetadata, type Commitment, type EventSource, type FixtureEvent, type FixtureObservation } from "./source.js";
 import { createVenueRegistry, decodeVenueInstruction, type VenueDefinition, type VenueRegistry } from "./accounts.js";
 import { holderFact } from "./holders.js";
-import { projectEvents, type Projection } from "./projection.js";
+import { IncrementalDiscoveryProjection, projectEvents, type Projection } from "./projection.js";
 import { discover, type DiscoveryRow } from "./discovery.js";
 import { observePipeline, PipelineObserver, type ObservedPipelineTip } from "./pipeline-observer.js";
 
@@ -483,16 +483,22 @@ function checkedState(store: PipelineStore, registry: ProgramRegistry): Pipeline
   return state;
 }
 
+/** Projects a complete event snapshot. Every implementation gives the result of `projectEvents`. */
+type Projector = (events: readonly FixtureEvent[]) => Projection;
+const fullProjector = (venues: VenueRegistry): Projector => events => projectEvents({synthetic: true, read: () => events}, venues);
+const enabledVenues = (registry: ProgramRegistry): VenueRegistry =>
+  new Map([...createVenueRegistry()].filter(([id]) => registry.get(id)?.enabled));
+
 /** The pure, detached read model folds only decoded records. Same decoders used at ingest
  * rebuild immutable observations, never create a trade or graduation from a missing result. */
 export function buildPipelineReadModel(state: PipelineState, registry: ProgramRegistry): PipelineResult {
+  return readModel(state, registry, fullProjector(enabledVenues(registry)));
+}
+function readModel(state: PipelineState, registry: ProgramRegistry, project: Projector): PipelineResult {
   validatePipelineState(state);
   assertSameRegistry(state, registry);
   const records = structuredClone(state.records);
-  const venues = createVenueRegistry();
-  const enabled = new Map([...venues].filter(([id]) => registry.get(id)?.enabled));
-  const events = records.flatMap(row => row.status === "decoded" ? [row.event] : []);
-  const projection = projectEvents({synthetic: true, read: () => events}, enabled);
+  const projection = project(records.flatMap(row => row.status === "decoded" ? [row.event] : []));
   const pages = discoveryPages(projection);
   return {synthetic: true, projection, records, checkpoints: structuredClone(state.checkpoints),
     coverage: reportPipelineCoverage(records, state.windows), unknownPrograms: countPrograms(records, "unknown-program"),
@@ -563,22 +569,24 @@ const isIdentityConflict = (error: unknown): boolean => error instanceof Error &
  *
  * The identity checks compare events in pairs, so no part of a set that projects can conflict.
  * Bisection can thus find k conflicting projects out of P with about k log P projections. If all n
- * events of a project conflict, it takes up to 2n. */
-function isolateIdentityConflicts(saved: readonly PipelineRecord[], incoming: PipelineRecord[], venues: VenueRegistry): void {
-  const project = (candidates: readonly PipelineRecord[]): void => {
-    const events = normalizePipelineRecords([...saved, ...candidates]).flatMap(row => row.status === "decoded" ? [row.event] : []);
+ * events of a project conflict, it takes up to 2n.
+ *
+ * Only the first projection, of all incoming events, uses `first`. The later ones try parts of them. */
+function isolateIdentityConflicts(saved: readonly PipelineRecord[], incoming: PipelineRecord[], venues: VenueRegistry, first: Projector): void {
+  const full = fullProjector(venues);
+  const project = (candidates: readonly PipelineRecord[], using = full): void => {
     // Decoded records name only enabled programs. The read model's map of enabled venues
     // therefore gives the same lookups as this full one.
-    projectEvents({synthetic: true, read: () => events}, venues);
+    using(normalizePipelineRecords([...saved, ...candidates]).flatMap(row => row.status === "decoded" ? [row.event] : []));
   };
-  const conflicts = (candidates: readonly PipelineRecord[]): boolean => {
-    try { project(candidates); } catch (error) {
+  const conflicts = (candidates: readonly PipelineRecord[], using = full): boolean => {
+    try { project(candidates, using); } catch (error) {
       if (isIdentityConflict(error)) return true;
       throw error;
     }
     return false;
   };
-  if (!incoming.some(row => row.status === "decoded") || !conflicts(incoming)) return;
+  if (!incoming.some(row => row.status === "decoded") || !conflicts(incoming, first)) return;
   project([]);
 
   // Replay keeps one copy of an event that several sources report: that of the source sorting first.
@@ -637,11 +645,14 @@ function isolateIdentityConflicts(saved: readonly PipelineRecord[], incoming: Pi
  * A retry skips durable event identities (including quarantines); a newly discovered identity
  * below a checkpoint is still processed, rather than silently discarded as an old slot. */
 export function runPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, registry: ProgramRegistry, options: PipelineOptions): PipelineResult {
+  return observedRun(source, store, registry, options);
+}
+function observedRun(source: EventSource<EventEnvelope, true>, store: PipelineStore, registry: ProgramRegistry, options: PipelineOptions, project?: Projector): PipelineResult {
   const observer = options.telemetry ?? new PipelineObserver();
   return withRequestId(currentRequestId() ?? newRequestId(), () => {
     observePipeline(() => observer.started());
     try {
-      const result = processPipeline(source, store, registry, options, observer);
+      const result = processPipeline(source, store, registry, options, observer, project);
       observePipeline(() => observer.completed(result, options));
       return result;
     } catch (error) {
@@ -651,12 +662,13 @@ export function runPipeline(source: EventSource<EventEnvelope, true>, store: Pip
   });
 }
 
-function processPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, callerRegistry: ProgramRegistry, options: PipelineOptions, observer: PipelineObserver): PipelineResult {
+function processPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, callerRegistry: ProgramRegistry, options: PipelineOptions, observer: PipelineObserver, shared?: Projector): PipelineResult {
   if (source.synthetic !== true) throw new Error("Only synthetic fixture replay is supported; real-data admission not established");
   if (!text(options.sourceId) || !slot(options.from) || !slot(options.to) || options.from > options.to) throw new Error("Invalid pipeline source or slot range");
   // A caller-owned Map can change during source.read() or store/observer
   // callbacks. Use the same validated, detached registry for the entire run.
   const registry = parseProgramRegistry(registryEntries(callerRegistry));
+  const project = shared ?? fullProjector(enabledVenues(registry));
   const state = checkedState(store, registry);
   const snapshot = structuredClone(source.read());
   if (!Array.isArray(snapshot)) throw new Error("Expected a fixture event array");
@@ -681,7 +693,7 @@ function processPipeline(source: EventSource<EventEnvelope, true>, store: Pipeli
     durable.set(key, raw);
   }
   observePipeline(() => observer.stage("deduplicated", duplicates));
-  isolateIdentityConflicts(state.records, incoming, venues);
+  isolateIdentityConflicts(state.records, incoming, venues, project);
   observePipeline(() => {
     // Aggregate the classified inputs once per stage and allowlisted venue,
     // not per program/address or per event. Never log quarantined payloads.
@@ -702,7 +714,7 @@ function processPipeline(source: EventSource<EventEnvelope, true>, store: Pipeli
   // Identity conflicts of incoming events are already isolated per event, as quarantined records.
   // Any other projection failure still fails closed here, before a state that the read model could
   // not rebuild is saved.
-  buildPipelineReadModel(durableState, registry);
+  readModel(durableState, registry, project);
   store.save(durableState); // AUD-002: records (including quarantine) before any new checkpoint.
   observePipeline(() => observer.stage("persisted", incoming.length));
   const checkpointed = sealCheckpoints(durableState, advanceCheckpoints(durableState.records, durableState.checkpoints, durableState.windows));
@@ -712,7 +724,7 @@ function processPipeline(source: EventSource<EventEnvelope, true>, store: Pipeli
     const advanced = checkpointed.checkpoints.filter(cp => previous.get(checkpointKey(cp)) !== cp.lastFinalizedSlot).length;
     observer.checkpointed(advanced, checkpointed.checkpoints.length);
   });
-  const result = readPipeline(store, registry);
+  const result = readModel(checkedState(store, registry), registry, project);
   observePipeline(() => observer.stage("projected", result.records.filter(row => row.status === "decoded").length));
   return result;
 }
@@ -723,17 +735,26 @@ export type ProjectionSubscriber = (result: PipelineResult) => void;
  * No provider acquisition or concurrent datastore/event-bus decision (Q08/Q09).
  * A subscriber receives a detached, complete replacement snapshot, not a delta.
  * Replay and run are explicit host actions; no import-time I/O or polling.
+ *
+ * The feed keeps its last projection, so a run or replay folds only the projects that gained
+ * events since then. Every result still comes from the snapshot in the store: records that
+ * changed or disappeared there cause a full rebuild. Projects in a result are deeply frozen.
  */
 export class ProjectionPipelineFeed {
   private readonly subscribers = new Set<ProjectionSubscriber>();
   private readonly registry: ProgramRegistry;
   private publishing = false;
   private lastObserver: PipelineObserver;
+  private readonly project: Projector;
 
   constructor(private readonly store: PipelineStore, registry: ProgramRegistry, private readonly observer = new PipelineObserver()) {
     this.registry = parseProgramRegistry(registryEntries(registry));
     this.lastObserver = observer;
+    const discovery = new IncrementalDiscoveryProjection(enabledVenues(this.registry));
+    this.project = events => discovery.update({synthetic: true, read: () => events}).projection;
   }
+
+  private read(): PipelineResult { return readModel(checkedState(this.store, this.registry), this.registry, this.project); }
 
   /** Most recent run observation; replay/publication is not checkpoint advancement. */
   status(): PipelineHealth { return this.lastObserver.status(); }
@@ -746,7 +767,7 @@ export class ProjectionPipelineFeed {
       throw new Error("Invalid projection subscription");
     this.publishing = true;
     try {
-      listener(readPipeline(this.store, this.registry));
+      listener(this.read());
       this.subscribers.add(listener);
     } finally {
       this.publishing = false;
@@ -762,12 +783,12 @@ export class ProjectionPipelineFeed {
   run(source: EventSource<EventEnvelope, true>, options: PipelineOptions): PipelineResult {
     return withRequestId(currentRequestId() ?? newRequestId(), () => this.publish(() => {
       this.lastObserver = options.telemetry ?? this.observer;
-      return runPipeline(source, this.store, this.registry, {...options, telemetry: this.lastObserver});
+      return observedRun(source, this.store, this.registry, {...options, telemetry: this.lastObserver}, this.project);
     }));
   }
 
   replay(): PipelineResult {
-    return this.publish(() => readPipeline(this.store, this.registry));
+    return this.publish(() => this.read());
   }
 
   private publish(read: () => PipelineResult): PipelineResult {
