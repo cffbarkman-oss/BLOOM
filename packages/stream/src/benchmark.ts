@@ -181,7 +181,7 @@ function checkedFeed(feed: unknown, position: number): { source: string; figures
   if (typeof feed !== "object" || feed === null) throw new TypeError("feed " + position + " must be an object");
   const { source, benchmark, gaps } = feed as Record<string, unknown>;
   if (typeof source !== "string" || source.length === 0) throw new TypeError("feed " + position + " needs a named source");
-  const where = "feed " + JSON.stringify(source) + ": ";
+  const where = 'feed "' + source + '": ';
   const figures: FeedFigures = { samples: 0, lagP95Ms: null, gapRate: null, skewShare: null };
   const refusals: FeedRefusal[] = [];
 
@@ -236,7 +236,7 @@ export function scoreFeeds(feeds: readonly FeedMeasurement[]): FeedScorecard {
   checked.sort((a, b) => (a.source < b.source ? -1 : a.source > b.source ? 1 : 0));
   for (let at = 1; at < checked.length; at += 1) {
     if (checked[at]!.source === checked[at - 1]!.source) {
-      throw new Error("feed " + JSON.stringify(checked[at]!.source) + " is listed more than once");
+      throw new Error('feed "' + checked[at]!.source + '" is listed more than once');
     }
   }
   const refused = checked.filter((feed) => feed.refusals.length > 0)
