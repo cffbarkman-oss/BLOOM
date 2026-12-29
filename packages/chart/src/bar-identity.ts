@@ -18,7 +18,15 @@
  * Everything here is pure and deterministic. Solana only: mints are base58 public keys.
  */
 
-import { assertCandles, bucketStart, INTERVAL_SECONDS, isInterval, type Candle, type Interval } from "./candles.js";
+import {
+  assertCandles,
+  bucketStart,
+  INTERVAL_SECONDS,
+  isInterval,
+  sameCandle,
+  type Candle,
+  type Interval,
+} from "./candles.js";
 
 export interface BarIdentity {
   /** Base token mint (base58). */
@@ -173,9 +181,7 @@ export function sameBarIdentity(left: BarIdentity, right: BarIdentity): boolean 
 /**
  * Throws unless the series is a valid identified series: a valid identity, candles that pass
  * `assertCandles`, every bar aligned to the identity's interval, and every bar carrying exactly the
- * identity's quote mint and quote precision (a bar that does not say its quote is refused). A trade
- * count may be absent, because an untyped source may not report one. A present count must be a
- * nonnegative safe integer. NaN never equals itself, so such a bar would conflict with its own copy.
+ * identity's quote mint and quote precision (a bar that does not say its quote is refused).
  */
 export function assertBarSeries(series: BarSeries): void {
   if (typeof series !== "object" || series === null || !Array.isArray(series.bars)) {
@@ -193,23 +199,7 @@ export function assertBarSeries(series: BarSeries): void {
     if (bar.quoteDecimals !== identity.quoteDecimals) {
       throw new Error("bar at " + bar.time + " does not carry the identity's quote precision");
     }
-    if (bar.trades !== undefined && (!Number.isSafeInteger(bar.trades) || bar.trades < 0)) {
-      throw new Error("bar at " + bar.time + " trade count must be a nonnegative safe integer");
-    }
   }
-}
-
-function sameBar(left: Candle, right: Candle): boolean {
-  return left.time === right.time
-    && left.open === right.open
-    && left.high === right.high
-    && left.low === right.low
-    && left.close === right.close
-    && left.volumeBase === right.volumeBase
-    && left.volumeQuote === right.volumeQuote
-    && left.trades === right.trades
-    && left.quoteMint === right.quoteMint
-    && left.quoteDecimals === right.quoteDecimals;
 }
 
 /**
@@ -238,7 +228,7 @@ export function combineBarSeries(left: BarSeries, right: BarSeries): BarSeriesCo
       bars.push({ ...b });
       j += 1;
     } else {
-      if (!sameBar(a, b)) times.push(a.time);
+      if (!sameCandle(a, b)) times.push(a.time);
       bars.push({ ...a });
       i += 1;
       j += 1;
