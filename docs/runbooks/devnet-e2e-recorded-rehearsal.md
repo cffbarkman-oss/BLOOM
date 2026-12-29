@@ -280,15 +280,26 @@ rehearse receipt --target devnet --step receipt
 
 ## 7. Claim drill (D10)
 
-With a 0% Bark fee nothing accrues, so this step reads the claim balance and sends nothing.
+This step reads the claim balance and sends nothing.
+With a 0% Bark fee, nothing accrues to Bark. A venue-side creator or LP claim may still be above 0.
+Expect one on Meteora DBC, where the creator fee is at least 0.20% of each trade.
 
 ```sh
 rehearse claim --target devnet --step claim
 ```
 
 - **Record:** `D10-claim.devnet.json` with the claim source, the observed amount and the action `none`.
-- **Check:** the amount was read and is 0, and the record says "nothing to claim".
-- **Stop:** a negative or unreadable amount, or an unknown amount shown as 0.
+- **Check:** the amount was read, and the record matches its row:
+
+| Observed amount | The record says | What you do |
+| --- | --- | --- |
+| 0 | "nothing to claim" | Go on. |
+| Above 0 | The exact amount, as an accrued claim. Never 0 or "nothing to claim". | Do not claim it. Log the source and the amount, tell Charlie, then go on. |
+
+The specification allows a claim only when the plan lists it, and today's plan format has no claim step.
+An accrued claim is preserved, even when it is too small to pay out. Never drop it or round it down to 0.
+
+- **Stop:** a negative or unreadable amount, an unknown amount shown as 0, an accrued claim recorded as 0 or "nothing to claim", or a claim sent that the plan does not list.
 
 ## 8. Outcome-unknown recovery (D11)
 
