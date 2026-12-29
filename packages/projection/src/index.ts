@@ -11,6 +11,10 @@ export * from "./discovery.js";
 export * from "./holders.js";
 export * from "./policy.js";
 export * from "./sources/rpc.js";
+export type {
+  BalanceFailureReason, BalanceGap, BalanceReadMethod, LiveBalanceChain, LiveBalanceSnapshot, LiveBalanceView,
+  SolBalance, StaleReason, TokenBalance, TokenMintFacts, TokenProgram, TradingWarning, TransferFeeTerms,
+} from "./projection-live-balances.js";
 
 export * from "./pipeline.js";
 export * from "./pipeline-store.js";
