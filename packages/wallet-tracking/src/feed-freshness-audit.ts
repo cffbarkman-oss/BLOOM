@@ -25,7 +25,8 @@
  * it is not a signal, rating or recommendation.
  */
 import type { EventSource, FixtureEvent } from "@bark/projection";
-import { walletActivityFeed, type WalletActivityFeedItem, type WalletActivityFeedPage } from "./activity-feed.js";
+import { walletActivityFeed, walletTradeFreshness, walletTradesFreshness, type WalletActivityFeedItem, type WalletActivityFeedPage,
+  type WalletFeedFreshness } from "./activity-feed.js";
 import { isWalletAddress, walletTrackingReleaseStatus, WalletTrackingInputError, type WalletTrackingStore } from "./store.js";
 import type { TrackingChain } from "./types.js";
 import { walletStats, type WalletStats, type WalletStatsFill } from "./wallet-stats.js";
@@ -40,6 +41,8 @@ export const WALLET_FEED_PROBLEM_KINDS = Object.freeze({
   "duplicate-address": "contradiction",
   /** Well formed, but not on this user's list. The feed cannot cover it, and its fills are not read. */
   "not-tracked": "gap",
+  /** The feed withholds a trade of this wallet, because its records contradict each other. */
+  "conflicting-activity": "contradiction",
   /** Tracked, with no trade in the audited part of the feed. This is not evidence of inactivity. */
   "no-observed-trade": "gap",
   /** A trade is stamped, or was first observed, after `asOf`. */
@@ -102,9 +105,7 @@ export interface WalletTrackingFeedAuditInput {
   readonly maxTrades?: number;
 }
 
-/** "future" wins over the others, since two clocks that disagree cannot date anything. "unknown" means
- * that no trade was observed. */
-export type WalletFeedFreshness = "fresh" | "stale" | "future" | "unknown";
+export type { WalletFeedFreshness };
 
 /** What the audited trades say about time:
  * - unknown: there are no trades;
@@ -138,7 +139,8 @@ export interface WalletFeedAuditRow {
 }
 
 export interface WalletFeedAuditTotals
-  extends Pick<WalletActivityFeedPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage"> {
+  extends Pick<WalletActivityFeedPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage" |
+    "conflicts" | "conflictsTruncated"> {
   /** Audited trades of every wallet on the list. `fresh`, `stale` and `future` add up to it. */
   readonly trades: number;
   readonly fresh: number;
@@ -257,12 +259,6 @@ function trackedAddresses(tracking: WalletTrackingStore, userId: string): readon
   return found.sort();
 }
 
-/** One trade against the clock. It is dated by its block; a first observation after `asOf`
- * still makes it a future trade, because one of the two clocks is wrong. */
-function tradeFreshness(trade: WalletActivityFeedItem, asOf: number, maxAgeSeconds: number): Exclude<WalletFeedFreshness, "unknown"> {
-  if (trade.blockTime > asOf || Math.floor(Date.parse(trade.provenance.observedAt) / 1000) > asOf) return "future";
-  return asOf - trade.blockTime > maxAgeSeconds ? "stale" : "fresh";
-}
 function newestOf(trades: readonly WalletActivityFeedItem[]): number | null {
   return trades.reduce<number | null>((at, { blockTime }) => at === null || blockTime > at ? blockTime : at, null);
 }
@@ -281,16 +277,21 @@ function checkedStats(address: string, fills: readonly WalletStatsFill[], chain:
 
 /** Audit one user's wallet activity feed for freshness, address validity and release status.
  *
- * Throws where the feed itself would: for a disabled store, a bad principal or a conflicting
- * snapshot there is nothing to report on. Bad clocks, limits and list shapes are refused as
- * `bad_request`. Bad entries inside a list are findings instead, so one of them hides nothing. */
+ * Throws where the feed itself would. For a disabled store or a bad principal there is nothing
+ * to report on. A trade that the feed withholds is a finding, and the rest is audited. Bad
+ * clocks, limits and list shapes are refused as `bad_request`. Bad entries inside a list are
+ * findings instead, so one of them hides nothing. */
 export function summarizeWalletTrackingFeedAudit(input: WalletTrackingFeedAuditInput): WalletTrackingFeedAudit {
   const { tracking, userId, source, addresses, fills, quoteMint, asOf, maxAgeSeconds, maxTrades } = checkedInput(input);
   const { first, trades, truncated } = newestTrades(tracking, userId, source, maxTrades);
+  const clock = { asOf, maxAgeSeconds };
   const chain = tracking.chain;
   const listed = trackedAddresses(tracking, userId);
   const isListed = byAddress<true>();
   for (const address of listed) isListed[address] = true;
+
+  const isContested = byAddress<true>();
+  for (const { address } of first.conflicts) isContested[address] = true;
 
   const named = addresses.map(value => isWalletAddress(value) ? value : null);
   const timesNamed = byAddress<number>();
@@ -313,8 +314,7 @@ export function summarizeWalletTrackingFeedAudit(input: WalletTrackingFeedAuditI
     const tracked = isListed[address] === true;
     const own = tradesOf[address] ?? [];
     const newestTradeAt = newestOf(own);
-    const ages = own.map(trade => tradeFreshness(trade, asOf, maxAgeSeconds));
-    const freshness = ages.includes("future") ? "future" : ages.includes("fresh") ? "fresh" : own.length > 0 ? "stale" : "unknown";
+    const freshness = walletTradesFreshness(own, clock);
     const stats = tracked ? checkedStats(address, fillsOf[address] ?? [], chain, quoteMint) : null;
     const lastFillAt = stats?.span?.last ?? null;
     return {
@@ -323,6 +323,7 @@ export function summarizeWalletTrackingFeedAudit(input: WalletTrackingFeedAuditI
       held: {
         "duplicate-address": timesNamed[address] !== 1,
         "not-tracked": !tracked,
+        "conflicting-activity": isContested[address] === true,
         "no-observed-trade": tracked && own.length === 0,
         "future-trade": freshness === "future",
         "stale-feed": freshness === "stale",
@@ -353,11 +354,11 @@ export function summarizeWalletTrackingFeedAudit(input: WalletTrackingFeedAuditI
     if (sameSlot) sharedSlots++;
     if (sameSlot ? newer.blockTime !== older.blockTime : newer.blockTime < older.blockTime) blockTimeContradictions++;
   }
-  const ages = trades.map(trade => tradeFreshness(trade, asOf, maxAgeSeconds));
+  const ages = trades.map(trade => walletTradeFreshness(trade, clock));
   const countOf = (freshness: WalletFeedFreshness) => ages.filter(age => age === freshness).length;
-  const { coverage, window, gaps, gapsTruncated, attributionCoverage } = first;
+  const { coverage, window, gaps, gapsTruncated, attributionCoverage, conflicts, conflictsTruncated } = first;
   const feed: WalletFeedAuditTotals = {
-    coverage, window, gaps, gapsTruncated, attributionCoverage,
+    coverage, window, gaps, gapsTruncated, attributionCoverage, conflicts, conflictsTruncated,
     trades: trades.length, fresh: countOf("fresh"), stale: countOf("stale"), future: countOf("future"), truncated,
     newestTradeAt: newestOf(trades), oldestTradeAt: oldestOf(trades),
     order: trades.length === 0 ? "unknown" : blockTimeContradictions > 0 ? "contradicted"
@@ -371,6 +372,8 @@ export function summarizeWalletTrackingFeedAudit(input: WalletTrackingFeedAuditI
   const held: Held<WalletFeedFlag> = {
     // A future trade counts even when its wallet has no row of its own.
     "future-trade": feed.future > 0,
+    // So does a withheld one, and a cut list may hide more of them.
+    "conflicting-activity": conflicts.length > 0 || conflictsTruncated,
     "unaudited-wallet": unaudited.length > 0,
     "unmatched-fill": unmatchedFills > 0,
     "block-time-contradiction": blockTimeContradictions > 0,

@@ -2,6 +2,7 @@ import { requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
 import type { ProjectId, Repository, Timestamp, VersionedRecord } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionPolicy, type AdmissionSubject } from "./admission.js";
+import { immutable } from "./data.js";
 
 export type ListingStatus = "listed" | "pending" | "refused" | "delisted";
 export const DELIST_REASONS = ["owner-request", "listing-policy", "source-unavailable", "administrative"] as const;
@@ -87,11 +88,6 @@ function validateRecord(record: ListingRecord, projectId: ProjectId, previous: L
   if (!isDeepStrictEqual(record, normalized)) throw new TypeError("Invalid listing fields");
 }
 
-/** True when no part of the value can ever change. */
-function immutable(value: unknown): boolean {
-  return typeof value !== "object" || value === null || Object.isFrozen(value) && Object.values(value).every(immutable);
-}
-
 /** Use a dedicated @bark/project repository instance for listing snapshots.
  * The host supplies origin evidence, the review actor and clock; no request can override policy.
  */
@@ -116,13 +112,16 @@ export class ListingService {
 
   /** The status `get` reports. The repository is asked every time. The checks of
    * `get` are skipped only for the same immutable revision that passed them for
-   * this project before. Anything else is a full `get`. */
+   * this project before. Anything else is a full `get`, also when the stored object
+   * cannot be read: a saved write must not fail on this shortcut. */
   status(projectId: ProjectId): ListingStatus | undefined {
-    const stored = this.get === ListingService.prototype.get ? this.repository.stored?.(projectId) : undefined;
-    if (stored !== undefined && this.checked.get(stored) === projectId) return stored.value.status;
+    let stored: VersionedRecord<ListingRecord> | null | undefined;
+    try { if (this.get === ListingService.prototype.get) stored = this.repository.stored?.(projectId); } catch { /* `get` decides. */ }
+    if (stored && this.checked.get(stored) === projectId) return stored.value.status;
     const detail = this.get(projectId);
-    if (stored !== undefined && detail !== null && isDeepStrictEqual(stored.value, detail.record) && immutable(stored))
-      this.checked.set(stored, projectId);
+    try {
+      if (stored && detail !== null && isDeepStrictEqual(stored.value, detail.record) && immutable(stored)) this.checked.set(stored, projectId);
+    } catch { /* Not marked as checked, so the next read is a full one too. */ }
     return detail?.record.status;
   }
 

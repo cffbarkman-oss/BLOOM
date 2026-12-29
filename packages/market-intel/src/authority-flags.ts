@@ -239,6 +239,12 @@ const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SOURCE_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9 ._-]{0,62}[A-Za-z0-9])?$/;
 /** The evidence package's lexical backstop (S-6): a source name is shown in Bark's wording. */
 const FORBIDDEN = /safe|clean|trusted|scam/i;
+/**
+ * Characters that draw nothing or that break or reorder the text around them:
+ * the INVISIBLE and DISRUPTIVE classes of the evidence package. Such a source
+ * name can look right on screen, so the error names the real cause.
+ */
+const HIDDEN = /[\p{Default_Ignorable_Code_Point}\u2800\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u;
 const U64_MAX = 18_446_744_073_709_551_615n;
 /** Largest Unix second a JavaScript date can show. */
 const MAX_SECONDS = 8_640_000_000_000;
@@ -342,6 +348,9 @@ function checkHookFacts(name: string, value: unknown): TransferHookFacts {
 function checkSource(name: string, value: unknown): FactSource {
   const record = asRecord(name, value);
   const { kind, source } = record;
+  if (typeof source === "string" && HIDDEN.test(source)) {
+    throw new TypeError(name + ".source must not hold hidden characters");
+  }
   if (typeof source !== "string" || !SOURCE_NAME.test(source) || FORBIDDEN.test(source)) {
     throw new TypeError(name + ".source must be a short neutral source name");
   }

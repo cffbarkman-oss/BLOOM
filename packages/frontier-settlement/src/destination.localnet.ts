@@ -42,7 +42,45 @@ export function localFeeDestination(receipt: LocalSettlementReceipt, destination
       instructionRevision:r.journal, remainingRight:[r.vaultUnits,1n], authorizedDestination:r.destination,
       occurrenceAllocation:collectionProof}]
   };
-  return {assess: contract => isDeepStrictEqual(expected,contract) ? "synthetic-bound" : "denied"};
+  return {
+    assess(contract) {
+      let snapshot: unknown;
+      try {
+        snapshot = snapshotRights(contract, expected);
+      } catch {
+        // A throwing getter or proxy supplies no evidence.
+        return "denied";
+      }
+      return isDeepStrictEqual(expected, snapshot) ? "synthetic-bound" : "denied";
+    },
+  };
+}
+
+// Deep comparison can read array entries twice. Give it only private copies.
+// The receipt-derived shape bounds recursion. Its leaves are all defined primitives.
+function snapshotRights(input: unknown, shape: unknown, seen = new Set<object>()): unknown {
+  if (shape === null || typeof shape !== "object") return typeof input === typeof shape ? input : undefined;
+  if (input === null || typeof input !== "object" || seen.has(input)) return;
+  // Each container has a distinct role. Never reread one as another.
+  seen.add(input);
+  const array = Array.isArray(shape);
+  if (Array.isArray(input) !== array || Object.getPrototypeOf(input) !== Object.getPrototypeOf(shape)) return;
+  if (array && Reflect.get(input, "length") !== shape.length) return;
+
+  // Reject extra enumerable keys, including symbols, without calling their getters.
+  const keys = Reflect.ownKeys(input);
+  for (const key of keys) {
+    if (!Object.hasOwn(shape, key) && Object.prototype.propertyIsEnumerable.call(input, key)) return;
+  }
+  const copy = array ? [] : {};
+  for (const [key, child] of Object.entries(shape)) {
+    const own = Object.getOwnPropertyDescriptor(input, key);
+    if (!keys.includes(key) || !own || (!array && !own.enumerable)) return;
+    const value = snapshotRights(Reflect.get(input, key), child, seen);
+    if (value === undefined) return;
+    Reflect.set(copy, key, value);
+  }
+  return copy;
 }
 
 function isIdentifier(value: unknown): value is string {

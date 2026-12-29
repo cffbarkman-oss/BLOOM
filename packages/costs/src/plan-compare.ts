@@ -9,13 +9,14 @@
  *   has no known price ranks after all the fully priced ones, because an unknown price is not a cheap one.
  * - `compareHeliusRpcPlans` runs one weighted RPC workload against every Helius plan, Free
  *   included, with `estimateRpcBudget`. It prices the paid plans' extra credits and picks the cheapest plan that
- *   fits. A per-second limit cannot be bought off, so passing one rules the plan out.
+ *   fits. A per-second limit cannot be bought off, so passing one rules the plan out. Each plan also carries a
+ *   read-only breakdown: which methods use most of each limit, and which methods the plan does not offer.
  *
  * Planning only: it holds no keys, makes no network calls, has no fee code and is no measured bill.
  */
 
 import { HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION, HELIUS_PLANS, monthlyCost, type CostReport, type LineItem, type Profile } from "./costs.js";
-import { HELIUS_RPC_TERMS, estimateRpcBudget, type RpcBudgetReport, type RpcWorkload } from "./rpc-budget.js";
+import { HELIUS_RPC_TERMS, estimateRpcBudget, explainRpcBudget, type RpcBudgetBreakdown, type RpcBudgetReport, type RpcWorkload } from "./rpc-budget.js";
 
 export type HeliusPlanName = keyof typeof HELIUS_PLANS;
 
@@ -85,6 +86,8 @@ export interface RpcPlanOption {
   basis: "published" | "estimate" | "unavailable";
   blockers: RpcPlanBlocker[];
   budget: RpcBudgetReport;
+  /** Which methods use most of each limit of this plan, and which it does not offer. Present on blocked plans too. */
+  readonly breakdown: RpcBudgetBreakdown;
 }
 
 export interface RpcPlanComparison {
@@ -318,6 +321,7 @@ function planOption(plan: string, budget: RpcBudgetReport, mainnetStreaming: boo
     basis: blocked ? "unavailable" : extraCredits > 0 ? "estimate" : "published",
     blockers,
     budget,
+    breakdown: explainRpcBudget(budget),
   };
 }
 

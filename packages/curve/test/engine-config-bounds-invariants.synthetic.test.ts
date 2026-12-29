@@ -40,14 +40,14 @@ test("safe quantities and nearly equal decimal prices survive a detached snapsho
   assert.deepEqual(result, synthetic);
 });
 
-test("each allocation can hold the sole token at either quote bound", () => {
+test("one token cannot fund both reserves at either quote bound", () => {
   for (const field of allocations) {
     for (const netQuoteEquivalent of [1, limit]) {
       const input = {
         ...synthetic, maxSupply: 1, saleInventory: 0, teamTokens: 0, netPoolTokens: 0,
         [field]: 1, netQuoteEquivalent,
       };
-      assert.deepEqual(parseConfigurationA({ ...input }), input);
+      expectRejection(input, field === "saleInventory" ? "netPoolTokens:" : "saleInventory:");
     }
   }
 });

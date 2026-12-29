@@ -131,10 +131,13 @@ test("empty result: zero counts and a null ratio", () => {
   assert.notEqual(summary.gapRatioBps, 0);
 });
 
-test("resampled result with no buckets has a null ratio", () => {
-  const summary = summarizeResampleCoverage(handBuilt([]));
-  assert.equal(summary.totalBuckets, 0);
-  assert.equal(summary.gapRatioBps, null);
+test("resampled result with no buckets is refused", () => {
+  const { status } = handBuilt([]);
+  assert.equal(status, "resampled");
+  // The resampler refuses an empty range, and any other range touches a bucket.
+  assert.throws(() => summarizeResampleCoverage(handBuilt([])), { name: "RangeError", message: /coverage must be a nonempty range/ });
+  const ranged = { ...handBuilt([gap(0), gap(1)]), buckets: [] };
+  assert.throws(() => summarizeResampleCoverage(ranged), { name: "RangeError", message: /bucket count must be 2 for the coverage range, got 0/ });
 });
 
 test("volume above 2^53 sums exactly in bigint", () => {
@@ -198,19 +201,16 @@ test("ratio matches the bigint reference for every small split", () => {
 
 test("one gap reaches one basis point at exactly ten thousand buckets", () => {
   for (const [total, expected] of [[9_999, 1], [10_000, 1], [10_001, 0]] as const) {
-    const buckets = Array<ResampledBucket>(total).fill(filledBar(0, 1n));
-    buckets[0] = gap(0);
+    const buckets = Array.from({ length: total }, (_, index) => (index === 0 ? gap(0) : filledBar(index, 1n)));
     assert.equal(summarizeResampleCoverage(handBuilt(buckets)).gapRatioBps, expected, "1 of " + total);
   }
 });
 
 test("ratio stays exact at a million buckets", () => {
   const total = 1_000_000;
-  const shared = gap(0);
-  const one = filledBar(0, 1n);
   for (const gaps of [99, 999_999]) {
     const buckets: ResampledBucket[] = [];
-    for (let index = 0; index < total; index += 1) buckets.push(index < gaps ? shared : one);
+    for (let index = 0; index < total; index += 1) buckets.push(index < gaps ? gap(index) : filledBar(index, 1n));
     const summary = summarizeResampleCoverage(handBuilt(buckets));
     assert.equal(summary.gapRatioBps, referenceBps(gaps, total), String(gaps));
     assert.equal(summary.barCount, total - gaps);

@@ -32,8 +32,8 @@ test("portfolio: unknown mint precision and absent price remain visible and excl
   const { p, view } = setup();
   assert.deepEqual(view(), {
     ...local, indicative: true, trackingId: view().trackingId, address: ADDRESS, asOf: 120,
-    coverage: "unknown", holdings: [], quoteMint: QUOTE, quoteDecimals: 6,
-    totalValueBaseUnits: "unknown", excludedCount: 0,
+    coverage: "unknown", holdings: [], quoteMint: QUOTE, quoteDecimals: 6, totalValueBaseUnits: "unknown", excludedCount: 0,
+    freshness: { level: "unknown", reasons: ["coverage-unknown"], asOf: 120, maxAgeSeconds: 60 }, conflicts: [],
   });
   p.observeBalance(balance(A, 100n, 2));
   p.observeBalance(balance(B, 500n, "unknown"));
@@ -175,8 +175,8 @@ test("portfolio: evidence rejects wrong chain, denomination, conflicts and overc
   assert.throws(() => p.observePrice(price(A, 1n, 0n)));
   p.observePrice(price(A, 7n, 1n));
   assert.throws(() => p.observeBalance(balance(B, 5n, 1)));
-  assert.equal(view().totalValueBaseUnits, "7");
-  assert.equal(view().holdings.length, 1);
+  assert.deepEqual([view().totalValueBaseUnits, view().holdings.length], ["unknown", 1]);
+  assert.deepEqual(view().conflicts.map(conflict => conflict.fact), ["amount", "decimals"]); // Neither first claim wins.
   assert.throws(() => p.privacyTrackingIds("alice\n"));
 });
 

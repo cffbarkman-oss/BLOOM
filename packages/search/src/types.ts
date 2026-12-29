@@ -1,3 +1,5 @@
+import type { LaunchOrigin } from "@bark/market";
+
 /** Synthetic search projection. Unknown facts remain null/unknown, never inferred. */
 export const SEARCH_KINDS = ["token", "project", "profile", "post", "room"] as const;
 export type SearchKind = typeof SEARCH_KINDS[number];
@@ -34,12 +36,14 @@ export interface SearchAudience {
   readonly canView: (doc: Readonly<SearchDocument>) => boolean;
 }
 
+/** 3: exact name/ticker; 2: all exact words; 1: prefix or skeleton; 0: address only. */
+export type SearchTextMatch = 0 | 1 | 2 | 3;
+
 /** Ordinal match categories, not learned or weighted scores. */
 export interface SearchComponents {
   readonly verifiedMatch: boolean;
   readonly exactAddress: boolean;
-  /** 3: exact name/ticker; 2: all exact words; 1: prefix or skeleton; 0: address only. */
-  readonly textMatch: number;
+  readonly textMatch: SearchTextMatch;
   readonly recency: number | null;
   readonly barkLaunched: boolean | null;
 }
@@ -56,10 +60,32 @@ export interface SearchHit {
   readonly components: SearchComponents;
 }
 
+/** Hit counts by result type and by the categories a hit already shows. They
+ * are computed from `items` alone, after every visibility check. So they tell
+ * the viewer nothing new. Each group lists all its categories and adds up to
+ * `total`. A category without a hit has 0. When a host pages `items`, the
+ * counts still cover all pages.
+ */
+export interface SearchFacets {
+  readonly kind: Readonly<Record<SearchKind, number>>;
+  /** By `components.textMatch`. */
+  readonly textMatch: Readonly<Record<SearchTextMatch, number>>;
+  /** By `components.barkLaunched`. A null origin counts as `unknown`, never as
+   * `external`. Posts, profiles and rooms from `SearchSources` have no origin. */
+  readonly origin: Readonly<Record<LaunchOrigin | "unknown", number>>;
+}
+
+export interface SearchFacetOptions {
+  /** Only `true` adds the counts. Items, order, total and suggestions stay the same. */
+  readonly facets?: boolean;
+}
+
 export interface SearchResponse {
   readonly synthetic: true;
   readonly rankingVersion: string;
   readonly items: SearchHit[];
   readonly total: number;
   readonly suggestions: string[];
+  /** Present only when the caller asked for it. */
+  readonly facets?: SearchFacets;
 }

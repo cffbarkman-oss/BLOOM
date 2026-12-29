@@ -10,3 +10,4 @@ export * from "./indexer.js";
 export * from "./checkpoint.js";
 export * from "./checkpoint-file.js";
 export * from "./recovery-report.js";
+export * from "./checkpoint-gap-audit.js";

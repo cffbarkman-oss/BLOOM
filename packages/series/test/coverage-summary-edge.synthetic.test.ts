@@ -33,15 +33,17 @@ function filled(volume: unknown, partial: unknown = false): object {
 }
 
 /** A resampled result around any bucket list, well formed or not. */
-function around(buckets: unknown): ResampleResult {
+function around(buckets: unknown, minutes = 1): ResampleResult {
   return {
     status: "resampled", baseIntervalMs: MINUTE, targetIntervalMs: MINUTE,
-    coverage: { startMs: T0, endMs: T0 + MINUTE, from: "window" }, buckets,
+    coverage: { startMs: T0, endMs: T0 + minutes * MINUTE, from: "window" }, buckets,
   } as unknown as ResampleResult;
 }
 
-function summarizeBuckets(buckets: unknown): ResampleCoverageSummary {
-  return summarizeResampleCoverage(around(buckets));
+/** Summarizes the buckets as consecutive minutes from T0, over a range that fits them. */
+function summarizeBuckets(buckets: readonly object[]): ResampleCoverageSummary {
+  const placed = buckets.map((bucket, at) => ({ ...bucket, startMs: T0 + at * MINUTE, endMs: T0 + (at + 1) * MINUTE }));
+  return summarizeResampleCoverage(around(placed, placed.length));
 }
 
 function split(gaps: number, total: number): object[] {
@@ -60,10 +62,11 @@ function refuses(result: unknown, kind: typeof TypeError | typeof RangeError, me
   }, label);
 }
 
-test("an empty status and an empty bucket list both give zero counts and a null ratio", () => {
+test("an empty status gives zero counts and a null ratio, an empty bucket list is refused", () => {
   const empty = { status: "empty", baseIntervalMs: MINUTE, targetIntervalMs: MINUTE } as const;
   assert.deepEqual(summarizeResampleCoverage(empty), NOTHING);
-  assert.deepEqual(summarizeBuckets([]), NOTHING);
+  // Only the status can say that nothing was observed: a reported range always touches a bucket.
+  refuses(around([]), RangeError, "bucket count must be 1 for the coverage range, got 0", "no buckets");
   // Each call builds its own summary, so editing one cannot change the next.
   const first = summarizeResampleCoverage(empty);
   first.barCount = 9;
@@ -242,7 +245,7 @@ test("two halves add up to the whole at every cut", () => {
   assert.equal(all.gapCount, 27);
   assert.equal(all.barCount, 33);
   assert.equal(all.gapRatioBps, 4_500);
-  for (let cut = 0; cut <= whole.length; cut += 1) {
+  for (let cut = 1; cut < whole.length; cut += 1) {
     const left = summarizeBuckets(whole.slice(0, cut));
     const right = summarizeBuckets(whole.slice(cut));
     assert.deepEqual({

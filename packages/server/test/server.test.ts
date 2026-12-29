@@ -625,8 +625,9 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
     assert.equal(body.realizedPnl, "500", "bigints survive as strings");
     assert.equal(body.positions[0]?.mint, MINT);
     assert.equal(body.positions[0]?.baseHeld, "0");
-    // One denomination, complete history: none of the denomination or oversell gaps is named.
-    assert.deepEqual(body.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)"]);
+    // Both legacy rows lack signatures. The journal flags gaps despite balanced fills.
+    assert.deepEqual(body.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)",
+      "exact PnL (venue fees not included)", "exact PnL and holdings (trade history has known gaps)"]);
   } finally {
     own.close();
   }
@@ -658,11 +659,13 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
       quoted.close();
     }
   };
-  const gaps = (body: { missing: string[] }) => body.missing.filter((entry) => /PnL \(/.test(entry));
+  const gaps = (body: { missing: string[] }) => body.missing.filter((entry) => entry.includes("PnL "));
   const mixedMint = "exact PnL (mixed quote denominations)";
   const oversold = "exact PnL (sells exceed recorded buys)";
   const mixedTotal = "total PnL (positions in more than one quote denomination; not in a single unit)";
   const unpriced = "unrealised PnL (no price source)";
+  const fees = "exact PnL (venue fees not included)";
+  const history = "exact PnL and holdings (trade history has known gaps)";
 
   // The review's scenario: 100 base bought for 1 SOL and sold for 150 USDC. Before: 200 with
   // realizedPnl "-850000000" and no entry in `missing`. After: no position, no total, the gap named.
@@ -673,7 +676,7 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
   assert.equal(solUsdc.fills, 2);
   assert.deepEqual(solUsdc.positions, []);
   assert.equal(solUsdc.realizedPnl, "0");
-  assert.deepEqual(gaps(solUsdc), [unpriced, mixedMint]);
+  assert.deepEqual(gaps(solUsdc), [unpriced, mixedMint, fees, history]);
 
   // One mixed mint does not fail the request or hide the others: it is left out of the total, an
   // oversold position is named, and so is a total that spans two quote assets.
@@ -689,7 +692,7 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
   assert.deepEqual(several.positions.map((position) => [position.mint, position.realizedPnl, position.oversold]),
     [[THIRD, "50", true], [SECOND, "500", false]]);
   assert.equal(several.realizedPnl, "550", "the mixed mint adds nothing; the wire contract still carries one total");
-  assert.deepEqual(gaps(several), [unpriced, mixedMint, oversold, mixedTotal]);
+  assert.deepEqual(gaps(several), [unpriced, mixedMint, oversold, mixedTotal, fees, history]);
 
   // Two mints in one denomination are summed as before, with no denomination entry.
   const single = await serve([
@@ -699,7 +702,7 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
     [SECOND, "sell", 100n, 1_500n, USDC, 6],
   ]);
   assert.equal(single.realizedPnl, "700");
-  assert.deepEqual(gaps(single), [unpriced]);
+  assert.deepEqual(gaps(single), [unpriced, fees, history]);
 });
 
 test("wallet PnL uses indexed same-second order and discloses unresolved fill order", async (t) => {
