@@ -326,7 +326,8 @@ test("instruction data cut at any byte, extended or retagged is unsupported for 
       data[at]! ^= 1;
       refuse(data.toString("hex"), "with discriminator byte " + at + " changed");
     }
-    refuse("zz" + dataHex.slice(2), "with text that is not hex");
+    assert.throws(() => decodeCase(item, {type: "venue-instruction", dataHex: "zz" + dataHex.slice(2), accounts}),
+      {name: "VenueInstructionHexError", code: "not-hex"}, item.name + " with text that is not hex");
   }
 });
 
@@ -357,8 +358,8 @@ test("an account list that is short, unresolved or not a list is unsupported for
   }
 });
 
-// Buffer.from(text, "hex") stops at the first bad digit. A valid prefix with a broken tail would
-// decode if it reached the decoder. Payload admission is the guard in both replay paths.
+// Buffer.from(text, "hex") stops at the first bad digit, so a broken tail would leave a valid prefix.
+// Payload admission is the first guard in both replay paths. decodeVenueInstruction has its own.
 test("both replay paths refuse a malformed instruction payload at admission", () => {
   const programs = createProgramRegistry();
   for (const item of CASES) {
