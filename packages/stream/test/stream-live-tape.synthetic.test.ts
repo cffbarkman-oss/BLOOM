@@ -347,14 +347,85 @@ describe("live tape: bounds", () => {
     assert.deepEqual(signatures(tape), ["sig-new"]);
   });
 
-  test("a rollback reopens only the slots above it", () => {
+  test("an evicted finalized trade cannot come back through a copy without its position", () => {
+    const old = { status: "ignored", reason: "older-than-tape" };
+    const tape = tapeWith({ maxTrades: 2 });
+    tape.observe(seen(trade("sig-z", { slot: 100, at: 5 }), "finalized"));
+    tape.observe(seen(trade("sig-c", { slot: 100, at: 8 }), "finalized"));
+    tape.observe(seen(trade("sig-y", { slot: 101, at: 0 }), "finalized"));
+    const late = (): void => {
+      assert.deepEqual(tape.observe(seen(trade("sig-z", { slot: 100, at: 5 }))), old);
+      // An unknown position sorts after every known one, so the order alone does not show that this one left.
+      assert.deepEqual(tape.observe(seen(trade("sig-z", { slot: 100 }))), old);
+      assert.deepEqual(tape.observe(seen(trade("sig-z", { slot: 100 }), "confirmed")), old);
+      assert.deepEqual(tape.observeFailure(failure("sig-z")), old);
+    };
+    late();
+    assert.deepEqual(shown(tape), ["sig-y buy finalized", "sig-c buy finalized"]);
+    // Neither rollback can undo what was final, also not the one that names the trade's own slot.
+    for (const slot of [100, 99]) {
+      tape.rollback({ slot });
+      late();
+    }
+    assert.deepEqual(shown(tape), ["sig-y buy finalized", "sig-c buy finalized"]);
+    // A newer slot is open to a trade without a position.
+    assert.equal(tape.observe(seen(trade("sig-e", { slot: 101 }))).status, "applied");
+    assert.deepEqual(shown(tape), ["sig-e buy processed", "sig-y buy finalized"]);
+    // sig-y leaves first and then sig-e, which has no position and sorts below a copy of sig-y without one.
+    tape.observe(seen(trade("sig-f", { slot: 102 })));
+    tape.observe(seen(trade("sig-g", { slot: 102 })));
+    assert.deepEqual(tape.observe(seen(trade("sig-y", { slot: 101 }))), old);
+  });
+
+  test("a trade without a position is refused only where it may have left before", () => {
     const tape = tapeWith({ maxTrades: 1 });
-    for (const slot of [100, 101, 102]) tape.observe(seen(trade("sig-" + slot, { slot, at: 0 })));
-    tape.rollback({ slot: 100 });
-    assert.deepEqual(tape.observe(seen(trade("sig-late", { slot: 100, at: 999 }))), { status: "ignored", reason: "older-than-tape" });
-    // It sorts below the evicted trade of slot 101, which the rollback abandoned.
-    assert.equal(tape.observe(seen(trade("sig-100b", { slot: 101, at: 0 }))).status, "applied");
-    assert.deepEqual(signatures(tape), ["sig-100b"]);
+    // A feed that never knows positions: the signature orders the slot, and each newer one is taken.
+    for (const signature of ["sig-a", "sig-b", "sig-c"]) {
+      assert.equal(tape.observe(seen(trade(signature, { slot: 100 }))).status, "applied");
+    }
+    for (const [signature, at] of [["sig-d", 3], ["sig-e", 7], ["sig-f", 9]] as const) {
+      assert.equal(tape.observe(seen(trade(signature, { slot: 101, at }))).status, "applied");
+    }
+    // This rollback abandons nothing at slot 101, so what left there stays closed.
+    tape.rollback({ slot: 101 });
+    assert.deepEqual(tape.observe(seen(trade("sig-d", { slot: 101 }))), { status: "ignored", reason: "older-than-tape" });
+    assert.deepEqual(signatures(tape), ["sig-f"]);
+  });
+
+  test("a dead fork's copy does not bring an evicted finalized trade back at a lower level", () => {
+    const deliveries: Array<(tape: LiveTape) => unknown> = [
+      (tape) => tape.observe(seen(trade("sig-a", { slot: 100, at: 5 }), "confirmed")),
+      (tape) => tape.observe(seen(trade("sig-a", { slot: 100 }), "confirmed")),
+      (tape) => tape.notice(status("sig-a", "confirmed", 100)),
+    ];
+    for (const deliver of deliveries) {
+      const tape = tapeWith({ maxTrades: 2 });
+      const page = subscribeTo(tape);
+      tape.observe(seen(trade("sig-a", { slot: 100, at: 5 }), "finalized"));
+      tape.observe(seen(trade("sig-b", { slot: 100, at: 8 }), "finalized"));
+      tape.observe(seen(trade("sig-c", { slot: 101, at: 0 }), "finalized"));
+      tape.observe(seen(trade("sig-a", { slot: 102 })));
+      assert.deepEqual(shown(tape), ["sig-a buy processed", "sig-c buy finalized"]);
+      page.take();
+      assert.deepEqual(deliver(tape), { status: "applied", revision: 5 });
+      assert.deepEqual([shown(tape), tape.awaiting(), tape.counts().transactions], [["sig-c buy finalized"], [], 1]);
+      const read = page.take();
+      assert.deepEqual(read.status === "updates" && read.updates[0]!.changes,
+        [{ type: "remove", id: "sig-a:pumpfun:trade:0", reason: "evicted" }]);
+      assert.deepEqual(tape.observe(seen(trade("sig-a", { slot: 100 }))), { status: "ignored", reason: "older-than-tape" });
+    }
+  });
+
+  test("a rollback reopens only the slots above it", () => {
+    for (const position of [{ at: 0 }, {}]) {
+      const tape = tapeWith({ maxTrades: 1 });
+      for (const slot of [100, 101, 102]) tape.observe(seen(trade("sig-" + slot, { slot, at: 0 })));
+      tape.rollback({ slot: 100 });
+      assert.deepEqual(tape.observe(seen(trade("sig-late", { slot: 100, at: 999 }))), { status: "ignored", reason: "older-than-tape" });
+      // With a position it sorts below the evicted trade of slot 101, which the rollback abandoned.
+      assert.equal(tape.observe(seen(trade("sig-100b", { slot: 101, ...position }))).status, "applied");
+      assert.deepEqual(signatures(tape), ["sig-100b"]);
+    }
   });
 
   test("hidden and awaited transactions count against the bound", () => {
@@ -632,10 +703,13 @@ describe("live tape: random synthetic traffic", () => {
         const roll = next(20);
         if (roll < 13) {
           const commitment = levels[next(4)]!;
-          if (fails(n, slot)) tape.observeFailure(failure(signature, { slot, commitment }));
+          // Every transaction has one position in its block, and only some copies know it.
+          const known = next(2) === 0;
+          if (fails(n, slot)) tape.observeFailure(failure(signature, { slot, commitment, ...(known ? { transactionIndex: n } : {}) }));
           else {
             const index = next(2);
-            tape.observe(seen(trade(signature, { slot, index, payload: { baseSize: amount(n, slot, index) } }), commitment));
+            const payload = { baseSize: amount(n, slot, index) };
+            tape.observe(seen(trade(signature, { slot, index, payload, ...(known ? { at: n } : {}) }), commitment));
           }
         } else if (roll < 16) tape.notice(status(signature, levels[next(4)]!, slot, tip));
         else if (roll < 19) { tip += 1; tape.notice(clock(tip)); }

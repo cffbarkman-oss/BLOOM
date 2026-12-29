@@ -29,9 +29,11 @@
  * Bounds. The tape holds at most maxTrades trades. A transaction whose trades are hidden or awaited still counts,
  * as at least one. The oldest transactions in chain order go first, and nothing that sorts at or below an evicted
  * one is taken again, unless a rollback abandoned those slots. So a late copy from an old block cannot come back,
- * and no memory of old ids is needed. One limit remains: after an eviction, a dead fork's copy from a newer block
- * looks like a new trade. It shows as processed and leaves through maxUnfinalizedSlots. There are at most
- * maxSubscribers subscribers with at most maxQueuedUpdates waiting updates each.
+ * and no memory of old ids is needed. A copy without a position could be of any transaction in its slot. If one
+ * with a known position was evicted from that slot, only a finalized copy without one is taken. Two limits remain.
+ * That finalized copy can show an evicted trade again, as finalized. And after an eviction, a dead fork's copy from
+ * a newer block looks like a new trade. It shows as processed and leaves through maxUnfinalizedSlots. There are at
+ * most maxSubscribers subscribers with at most maxQueuedUpdates waiting updates each.
  *
  * Subscribers. The first read is a snapshot, and later reads are updates for applyLiveTapeUpdate. A subscriber
  * that falls behind loses its queue, not its place: its next read is a fresh snapshot with `resync: true`.
@@ -128,7 +130,9 @@ export interface LiveTapeFailedRow extends LiveTapeRowBase {
 export type LiveTapeRow = LiveTapeTradeRow | LiveTapeFailedRow;
 
 /**
- * Why a row left. evicted: newer trades took its place. moved: the transaction landed in another block.
+ * Why a row left.
+ * evicted: newer trades took its place, or it landed in a block too old for the tape.
+ * moved: the transaction landed in another block.
  * not-finalized: see maxUnfinalizedSlots; its outcome is unknown.
  */
 export type LiveTapeRemoval = "evicted" | "rolled-back" | "moved" | "not-finalized";
@@ -156,7 +160,7 @@ export interface LiveTapeSnapshot {
 /**
  * Why an input changed nothing:
  * - not-a-trade: another event kind.
- * - older-than-tape: at or below a transaction that was evicted.
+ * - older-than-tape: at or below a transaction that was evicted, or it may be one: its position is unknown.
  * - unknown-signature: a status for a transaction the tape does not hold. Deliver the trade itself.
  * - slot-conflict: another slot at the same or a fixed level (see commitment.ts).
  * - superseded: a weaker copy from a block that a stronger commitment replaced.
@@ -448,6 +452,13 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
   let floor: EventOrderKey | undefined;
   /** The highest finalized one. A rollback cannot make it valid to take that trade again. */
   let finalizedFloor: EventOrderKey | undefined;
+  /**
+   * The highest slot that gave up a transaction with a known position, or -1. A copy without one sorts after every
+   * known position, so the floor does not stop it.
+   */
+  let positionedSlot = -1;
+  /** The same for finalized ones, which a rollback cannot reopen. */
+  let finalizedPositionedSlot = -1;
   let revision = 0;
   let latest: LiveTapeSnapshot | undefined;
   let subscribers = 0;
@@ -481,9 +492,12 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
       letGo(oldest, "evicted");
       evicted.push(oldest);
       const key = keyOf(oldest);
+      const positioned = key.transactionIndex === undefined ? -1 : key.slot;
       if (floor === undefined || compareEvents(key, floor) > 0) floor = key;
-      if (oldest.track.phase === "finalized"
-        && (finalizedFloor === undefined || compareEvents(key, finalizedFloor) > 0)) finalizedFloor = key;
+      positionedSlot = Math.max(positionedSlot, positioned);
+      if (oldest.track.phase !== "finalized") continue;
+      if (finalizedFloor === undefined || compareEvents(key, finalizedFloor) > 0) finalizedFloor = key;
+      finalizedPositionedSlot = Math.max(finalizedPositionedSlot, positioned);
     }
     return evicted;
   }
@@ -562,10 +576,17 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
       return ignored("unknown-signature");
     }
 
-    if (known === undefined) {
-      if (floor !== undefined && compareEvents(orderKey(signature, slot, transactionIndex), floor) <= 0) {
-        return ignored("older-than-tape");
+    if (known === undefined || moved) {
+      const below = floor !== undefined && compareEvents(orderKey(signature, slot, transactionIndex), floor) <= 0;
+      const maybeEvicted = transactionIndex === undefined && slot <= positionedSlot;
+      if (below || (maybeEvicted && level !== "finalized")) {
+        if (known === undefined) return ignored("older-than-tape");
+        // Its real block is one the tape has given up, where it may have been final. The row of the dead block goes.
+        letGo(known, "evicted");
+        return publish([known]);
       }
+    }
+    if (known === undefined) {
       const added: HeldTransaction = {
         signature, track, transactionIndex, sightings, disputed, rows: [], gone: undefined,
       };
@@ -701,6 +722,7 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
         floor = { id: "", signature: "", index: 0, slot: slot + 1, transactionIndex: 0 };
         if (finalizedFloor !== undefined && compareEvents(finalizedFloor, floor) > 0) floor = finalizedFloor;
       }
+      if (positionedSlot > slot) positionedSlot = finalizedPositionedSlot;
       publish(abandoned);
       return { revision, removed, finalizedAboveSlot };
     },
