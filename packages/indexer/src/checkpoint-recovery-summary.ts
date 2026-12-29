@@ -103,7 +103,7 @@ export interface CheckpointRecoverySummary {
   readonly end: ResumeCursor;
   /** Still after the end cursor and in no commit, by slot and then signature. */
   readonly outstanding: readonly RecoveryPosition[];
-  /** Behind the end cursor, never committed and never indexed, by slot and then signature. */
+  /** Behind the end cursor, never committed and never indexed, by slot and then signature. `recordCheckpointHoles` takes these. */
   readonly missed: readonly RecoveryPosition[];
   /**
    * Distinct transactions older than the start checkpoint. The checkpoint contract treats them as
