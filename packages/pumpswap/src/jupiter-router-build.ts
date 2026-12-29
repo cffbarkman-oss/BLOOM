@@ -1,7 +1,7 @@
 /**
  * Jupiter Router v2, ExactIn. Only a host-supplied test transport can run.
- * The result contains untrusted instructions for inspection. Instruction
- * semantics and actual on-chain fees still need independent verification.
+ * The result contains untrusted instructions for checkJupiterRouterBuild.
+ * Actual on-chain effects still need independent verification.
  */
 import { applyBps, PublicKey } from "@bark/solana";
 
@@ -132,22 +132,36 @@ function checkFees(body: Record<string, unknown>): void {
 }
 
 function list<T>(value: unknown, item: (entry: unknown) => T): T[] {
-  check(Array.isArray(value) && value.length <= 256);
-  return Array.from({ length: value.length }, (_, index) => {
+  check(Array.isArray(value) && Object.getPrototypeOf(value) === Array.prototype);
+  const length: number = Object.getOwnPropertyDescriptor(value, "length")!.value;
+  // Only dense JSON arrays. Never discard attached signatures or fee fields.
+  check(length <= 256 && Reflect.ownKeys(value).length === length + 1);
+  return Array.from({ length }, (_, index) => {
     const entry = Object.getOwnPropertyDescriptor(value, index);
-    check(entry && "value" in entry);
+    check(entry && "value" in entry && entry.enumerable);
     return item(entry.value);
   });
 }
 
-// Route descriptions never become instructions. Still refuse platform fees on any hop.
+// Check discarded metadata too. Only the documented containers may nest.
+const FEE_FIELDS = ["platformFee", "platformFeeBps", "platformFeeAmount", "feeBps"];
+
+function routeFields(value: unknown, scalars: string[], containers: string[] = []) {
+  const data = fields(value, [...scalars, ...containers, ...FEE_FIELDS]);
+  checkFees(data);
+  for (const name of scalars) {
+    const field = data[name];
+    check(field === undefined || field === null || typeof field === "string" || Number.isFinite(field));
+  }
+  return data;
+}
+
 function checkRoutePlan(value: unknown): void {
   list(value, step => {
-    const hop = fields(step);
-    checkFees(hop);
-    checkFees(fields(hop.swapInfo));
+    const hop = routeFields(step, ["percent", "bps", "usdValue", "hopSlippageBps"], ["swapInfo", "candidateSwaps"]);
+    routeFields(hop.swapInfo, ["ammKey", "label", "inputMint", "outputMint", "inAmount", "outAmount", "feeAmount", "feeMint"]);
     if (hop.candidateSwaps != null) {
-      list(hop.candidateSwaps, candidate => checkFees(fields(candidate)));
+      list(hop.candidateSwaps, candidate => routeFields(candidate, ["ammKey", "label", "outAmount", "bps"]));
     }
   });
 }
@@ -178,7 +192,11 @@ function parseLookupTables(value: unknown): JupiterRouterBuild["addressesByLooku
 }
 
 function parseBlockhashMetadata(value: unknown): JupiterRouterBuild["blockhashWithMetadata"] {
-  const { blockhash, lastValidBlockHeight } = fields(value, ["blockhash", "lastValidBlockHeight", "fetchedAt"]);
+  const { blockhash, lastValidBlockHeight, fetchedAt } = fields(value, ["blockhash", "lastValidBlockHeight", "fetchedAt"]);
+  if (fetchedAt != null) {
+    const time = fields(fetchedAt, ["secs_since_epoch", "nanos_since_epoch"]);
+    check(Number.isSafeInteger(time.secs_since_epoch) && Number.isSafeInteger(time.nanos_since_epoch));
+  }
   check(typeof lastValidBlockHeight === "number" && Number.isSafeInteger(lastValidBlockHeight) && lastValidBlockHeight > 0);
   const bytes = list(blockhash, byte => {
     check(typeof byte === "number" && Number.isInteger(byte) && byte >= 0 && byte <= 255);
@@ -193,9 +211,10 @@ function parseRouterBuild(value: unknown, query: Query): JupiterRouterBuild {
     "inputMint", "outputMint", "inAmount", "taker", "swapMode", "slippageBps", "outAmount", "otherAmountThreshold",
     "transactionVersion", "priceImpactPct", "routePlan", "computeBudgetInstructions", "setupInstructions",
     "swapInstruction", "cleanupInstruction", "otherInstructions", "tipInstruction", "addressesByLookupTableAddress",
-    "blockhashWithMetadata", "platformFee", "platformFeeBps", "platformFeeAmount", "feeBps",
+    "blockhashWithMetadata", ...FEE_FIELDS,
   ]);
   checkFees(body);
+  if ("priceImpactPct" in body) check(typeof body.priceImpactPct === "string");
   if ("routePlan" in body) checkRoutePlan(body.routePlan);
   const { inputMint, outputMint, taker, amount } = query;
   const { outAmount, otherAmountThreshold, slippageBps } = body;
@@ -224,6 +243,22 @@ function parseRouterBuild(value: unknown, query: Query): JupiterRouterBuild {
     addressesByLookupTableAddress: parseLookupTables(body.addressesByLookupTableAddress),
     blockhashWithMetadata: parseBlockhashMetadata(body.blockhashWithMetadata),
   };
+}
+
+/** @internal Recheck the adapter output and host inputs at the point of inspection. */
+export function snapshotRouterCheckInputs(request: JupiterRouterBuildRequest, value: unknown, policy: unknown) {
+  const query = buildQuery(request);
+  const { cluster, payer, barkFeeAccounts } = fields(policy, ["cluster", "payer", "barkFeeAccounts"]);
+  check(cluster === "devnet" || cluster === "localnet");
+  check(payer === query.taker);
+  const accounts = list(barkFeeAccounts, publicKey);
+  check(accounts.length > 0);
+
+  // Only the adapter supplies barkFeeBps. Never accept that field on the wire.
+  const { barkFeeBps, ...body } = fields(value);
+  check(barkFeeBps === 0 && body.taker === query.taker && body.tipInstruction === null);
+  const build = parseRouterBuild(body, query);
+  return { build, payer: query.taker, barkFeeAccounts: accounts };
 }
 
 /** No default host, signing, submission or alternative route. Errors omit provider and wallet data. */

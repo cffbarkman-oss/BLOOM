@@ -606,7 +606,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:15`, `scripts/frontier-curve-contract.synthetic.mjs:39` |
 | `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/src/main.ts:199`, `packages/cli/test/lazy-commands.test.ts:43`, `packages/cli/test/lazy-commands.test.ts:48`, `packages/cli/test/lazy-commands.test.ts:71`, `packages/cli/test/lazy-commands.test.ts:72`, `packages/eval/test/sampler-provider.test.ts:118`, `packages/eval/test/sampler-provider.test.ts:119`, `packages/market-intel/src/metadata-authority-read.ts:260`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:392`, `scripts/sample-launchlab.mjs:19`, `scripts/sample-launchpads.mjs:18`, `scripts/sample-pump-launches.mjs:19`, `scripts/score-authorities.mjs:19`, `scripts/score-combined.mjs:17`, `scripts/score-holders.mjs:18`, `scripts/score-owner-count.mjs:17`, `scripts/score-signals.mjs:21` |
-| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
+| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:308`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:171` |
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:172` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
@@ -807,6 +807,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/frontier/src/decision.ts](../../packages/frontier/src/decision.ts) | `./decisions.json` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `../../../../docs/frontier-todos.md` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `../../config/harness.synthetic.json` |
+| [packages/harness/src/devnet-rehearsal-scenarios.ts](../../packages/harness/src/devnet-rehearsal-scenarios.ts) | `.devnet.json` |
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `.synthetic.json` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `ledger.synthetic.jsonl` |
 | [packages/harness/src/seed.ts](../../packages/harness/src/seed.ts) | `dataset.synthetic.json` |
@@ -1078,6 +1079,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
 | [packages/cli/src/quiet-fetch.ts](../../packages/cli/src/quiet-fetch.ts) | `fetch(url)` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
+| [packages/frontier-settlement/src/devnet-send-confirm.ts](../../packages/frontier-settlement/src/devnet-send-confirm.ts) | `fetch(url)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
@@ -1324,6 +1326,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/notify/src/lifecycle-kinds.ts](../../packages/notify/src/lifecycle-kinds.ts) | `JSON.stringify`, `text` |
 | [packages/notify/src/preferences.ts](../../packages/notify/src/preferences.ts) | `parseNotificationConfig`, `parsePreference` |
 | [packages/notify/src/sources.ts](../../packages/notify/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/orderentry/src/hyperliquid-order-preview.ts](../../packages/orderentry/src/hyperliquid-order-preview.ts) | `BigInt` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
@@ -1396,8 +1399,10 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/server/src/routes/r2/social.ts](../../packages/server/src/routes/r2/social.ts) | `text` |
 | [packages/server/src/routes/search/http.ts](../../packages/server/src/routes/search/http.ts) | `JSON.stringify` |
 | [packages/server/src/routes/social/http.ts](../../packages/server/src/routes/social/http.ts) | `JSON.stringify` |
+| [packages/server/src/server-trade-status.ts](../../packages/server/src/server-trade-status.ts) | `JSON.stringify` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `JSON.parse`, `JSON.stringify`, `URL`, `json` |
 | [packages/simulate/src/honeypot.ts](../../packages/simulate/src/honeypot.ts) | `JSON.stringify` |
+| [packages/simulate/src/hyperliquid-liquidation-view.ts](../../packages/simulate/src/hyperliquid-liquidation-view.ts) | `BigInt` |
 | [packages/solana/src/account-data.ts](../../packages/solana/src/account-data.ts) | `Buffer.from`, `decodeAccountData` |
 | [packages/solana/src/base58.ts](../../packages/solana/src/base58.ts) | `BigInt`, `Number.parseInt`, `decodeBase58`, `encodeBase58` |
 | [packages/solana/src/bytes.ts](../../packages/solana/src/bytes.ts) | `BigInt`, `Buffer.from`, `Number.parseInt`, `TextEncoder` |
