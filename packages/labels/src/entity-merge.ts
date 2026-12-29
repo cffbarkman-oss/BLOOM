@@ -13,6 +13,9 @@
  * Nothing is dropped silently. A record `validateLabel` refuses goes to `rejected` with its index and
  * every reason. The `coverage` counts always add up to the input length. A wallet absent from
  * `entities` has no accepted claim; that is not a finding about it.
+ *
+ * `explainEntityLabels` runs the same merge and adds its history per wallet: which input rows state
+ * each claim, which claims share a label, what decided the badge, and which labels disagree.
  */
 
 import { KIND_TO_TAG, toArkhamRecords, type ArkhamEntityRecord, type ArkhamTag } from "./arkham.js";
@@ -21,6 +24,7 @@ import {
   validateLabel,
   type LabelCoverage,
   type LabelErrorCode,
+  type LabelKind,
   type LabelRecord,
 } from "./labels.js";
 
@@ -86,6 +90,65 @@ export interface EntityMergeOptions {
   ttlSeconds?: number;
 }
 
+/** One accepted claim and the input rows behind it. */
+export interface ExplainedClaim {
+  /** Equal to the claim in the entity's `considered`, confidence included. */
+  readonly claim: Readonly<LabelRecord>;
+  /** Every input position that states this claim, ascending. Several mean that exact duplicates merged. */
+  readonly rows: readonly number[];
+}
+
+/** One entry of the entity's `arkham.labels`, with the claims that merged into it. */
+export interface ExplainedLabel {
+  readonly label: string;
+  readonly kind: LabelKind;
+  readonly tag: ArkhamTag;
+  /** The highest confidence among `claims`. Agreement between sources never raises it. */
+  readonly confidence: number;
+  /** Each contributing source once, in UTF-16 code-unit order. */
+  readonly sources: readonly string[];
+  /** The claims with this label and kind, strongest first. Never empty. */
+  readonly claims: readonly ExplainedClaim[];
+}
+
+/** Claims of one kind that name the wallet differently. The conflict rule is the one `resolve` applies. */
+export interface ExplainedConflict {
+  readonly kind: LabelKind;
+  /** The strongest claim of this kind. */
+  readonly strongest: ExplainedClaim;
+  /** Claims of this kind with another label within the confidence band, strongest first. Never empty. */
+  readonly rivals: readonly ExplainedClaim[];
+}
+
+export interface EntityExplanation {
+  readonly address: string;
+  /** The claim behind the badge, equal to the entity's `best`. */
+  readonly best: ExplainedClaim;
+  /** The first field, in `resolve` order, that puts `best` ahead of the runner-up. "only-claim" without one. */
+  readonly decidedBy: (typeof RANKING_FIELDS)[number] | "only-claim";
+  /** One node per entry of the entity's `arkham.labels`, order included. */
+  readonly labels: readonly ExplainedLabel[];
+  /**
+   * Every kind whose claims disagree, ordered by the rank of its strongest claim. The entity's own
+   * `conflicts` covers only the kind of `best`; a dispute within any other kind shows up only here.
+   */
+  readonly conflicts: readonly ExplainedConflict[];
+}
+
+export interface ExplainedEntityLabels extends MergedEntityLabels {
+  /** One explanation per entity, in the same order. Deeply frozen, with its own copy of each claim. */
+  explanations: readonly EntityExplanation[];
+}
+
+/** The fields by which `resolve` ranks the claims of one wallet, first to last. */
+const RANKING_FIELDS = ["confidence", "observedAt", "source", "label", "kind", "evidence"] as const;
+
+/** A distinct accepted claim and every input position that states it. Positions ascend. */
+interface SourcedClaim {
+  claim: LabelRecord;
+  rows: number[];
+}
+
 /**
  * Merges label records from any number of sources into one entity per wallet.
  *
@@ -102,24 +165,52 @@ export interface EntityMergeOptions {
  * @throws {RangeError} if `now` is not finite, or `ttlSeconds` is negative or not finite.
  */
 export function mergeEntityLabels(records: readonly LabelRecord[], options: EntityMergeOptions = {}): MergedEntityLabels {
-  if (!Array.isArray(records)) throw new TypeError("mergeEntityLabels: records must be an array");
+  return mergeClaims("mergeEntityLabels", records, options).merged;
+}
+
+/**
+ * `mergeEntityLabels` plus the history of each entity: input rows, then distinct claims, then labels.
+ *
+ * `entities`, `rejected` and `coverage` equal what `mergeEntityLabels` returns for the same arguments,
+ * and each record field is still read once. The explanation only reports. It changes no confidence,
+ * ranks nothing anew and fetches nothing.
+ *
+ * Input positions in `rows` follow the input order; everything else depends only on the records'
+ * values. A refused row reaches no explanation: `rejected` holds it with its reasons, and
+ * `coverage.status` is then "partial". An empty `conflicts` says only that no accepted claims disagree
+ * within the confidence band.
+ *
+ * @throws as `mergeEntityLabels` does.
+ */
+export function explainEntityLabels(records: readonly LabelRecord[], options: EntityMergeOptions = {}): ExplainedEntityLabels {
+  const { merged, groups } = mergeClaims("explainEntityLabels", records, options);
+  return { ...merged, explanations: Object.freeze(merged.entities.map((entity, at) => explainEntity(entity, groups[at]!))) };
+}
+
+/** The merge itself. `groups` holds the sourced claims of each entity, sorted by `compareClaims`. */
+function mergeClaims(
+  caller: string,
+  records: readonly LabelRecord[],
+  options: EntityMergeOptions,
+): { merged: MergedEntityLabels; groups: SourcedClaim[][] } {
+  if (!Array.isArray(records)) throw new TypeError(caller + ": records must be an array");
   if (!isPlainObject(options)) {
-    throw new TypeError("mergeEntityLabels: options must be an object; an array or a class instance is refused");
+    throw new TypeError(caller + ": options must be an object; an array or a class instance is refused");
   }
   const { now, ttlSeconds } = options;
   if (now !== undefined) {
-    if (typeof now !== "number") throw new TypeError("mergeEntityLabels: now must be a number");
-    if (!Number.isFinite(now)) throw new RangeError("mergeEntityLabels: now must be finite");
+    if (typeof now !== "number") throw new TypeError(caller + ": now must be a number");
+    if (!Number.isFinite(now)) throw new RangeError(caller + ": now must be finite");
   }
   if (ttlSeconds !== undefined) {
-    if (typeof ttlSeconds !== "number") throw new TypeError("mergeEntityLabels: ttlSeconds must be a number");
+    if (typeof ttlSeconds !== "number") throw new TypeError(caller + ": ttlSeconds must be a number");
     if (!Number.isFinite(ttlSeconds) || ttlSeconds < 0) {
-      throw new RangeError("mergeEntityLabels: ttlSeconds must be finite and at least 0");
+      throw new RangeError(caller + ": ttlSeconds must be finite and at least 0");
     }
   }
 
   const inputRows = records.length;
-  const accepted: LabelRecord[] = [];
+  const accepted: SourcedClaim[] = [];
   const rejected: RejectedLabel[] = [];
   for (let index = 0; index < inputRows; index += 1) {
     // A hole is a missing record; `Object.hasOwn` also ignores indices inherited from Array.prototype.
@@ -130,37 +221,32 @@ export function mergeEntityLabels(records: readonly LabelRecord[], options: Enti
     const value: unknown = records[index];
     const checked = checkClaim(value, now);
     if (Array.isArray(checked)) rejected.push({ index, record: value, errors: checked });
-    else accepted.push(checked);
+    else accepted.push({ claim: checked, rows: [index] });
   }
 
   // Sorting on every field puts exact duplicates side by side and each wallet's claims in one run.
-  accepted.sort(compareClaims);
-  const distinct: LabelRecord[] = [];
-  for (const claim of accepted) {
-    const previous = distinct[distinct.length - 1];
-    if (previous === undefined || compareClaims(previous, claim) !== 0) distinct.push(claim);
-  }
-
-  const entities: MergedEntity[] = [];
-  for (let start = 0; start < distinct.length;) {
-    const address = distinct[start]!.address;
-    let end = start + 1;
-    while (end < distinct.length && distinct[end]!.address === address) end += 1;
-    entities.push(buildEntity(distinct.slice(start, end), address, now, ttlSeconds));
-    start = end;
-  }
+  // The sort is stable, so the positions within a run of duplicates stay ascending.
+  accepted.sort((a, b) => compareClaims(a.claim, b.claim));
+  const distinct = splitRuns(accepted, (a, b) => compareClaims(a.claim, b.claim))
+    .map((run) => (run.length === 1 ? run[0]! : { claim: run[0]!.claim, rows: run.flatMap((sourced) => sourced.rows) }));
+  const groups = splitRuns(distinct, (a, b) => codeUnitOrder(a.claim.address, b.claim.address));
+  const entities = groups.map((group) =>
+    buildEntity(group.map((sourced) => sourced.claim), group[0]!.claim.address, now, ttlSeconds));
 
   return {
-    entities,
-    rejected,
-    coverage: {
-      status: rejected.length > 0 ? "partial" : "no-rejections",
-      inputRows,
-      acceptedRows: distinct.length,
-      rejectedRows: rejected.length,
-      duplicateRows: accepted.length - distinct.length,
-      addresses: entities.length,
+    merged: {
+      entities,
+      rejected,
+      coverage: {
+        status: rejected.length > 0 ? "partial" : "no-rejections",
+        inputRows,
+        acceptedRows: distinct.length,
+        rejectedRows: rejected.length,
+        duplicateRows: accepted.length - distinct.length,
+        addresses: entities.length,
+      },
     },
+    groups,
   };
 }
 
@@ -232,13 +318,84 @@ function buildEntity(
     conflicts: resolution.conflicts,
     freshness: now === undefined ? "unknown" : resolution.stale ? "stale" : "fresh",
     considered: resolution.considered,
-    sources: resolution.considered
-      .map((claim) => claim.source)
-      .sort(codeUnitOrder)
-      .filter((source, at, sorted) => at === 0 || sorted[at - 1] !== source),
+    sources: distinctSources(resolution.considered),
     // One address with at least one claim gives exactly one Arkham entity record.
     arkham: toArkhamRecords(resolution.considered)[0]!,
   };
+}
+
+/** Explains one entity from its own claims. `group` is what the entity was built from. */
+function explainEntity(entity: MergedEntity, group: readonly SourcedClaim[]): EntityExplanation {
+  const known: ExplainedClaim[] = group.map(({ claim, rows }) =>
+    Object.freeze({ claim: Object.freeze({ ...claim }), rows: Object.freeze([...rows]) }));
+  const explained = (claim: LabelRecord): ExplainedClaim => known[positionOf(known, claim)]!;
+  const ranked = entity.considered.map(explained);
+  const best = ranked[0]!;
+  const runnerUp = ranked[1];
+
+  // Both sorts below are stable, so every run keeps its claims strongest first.
+  const byLabel = (a: ExplainedClaim, b: ExplainedClaim): number =>
+    codeUnitOrder(a.claim.label, b.claim.label) || codeUnitOrder(a.claim.kind, b.claim.kind);
+  const labels = splitRuns([...ranked].sort(byLabel), byLabel).map((claims): ExplainedLabel => {
+    const { label, kind, confidence } = claims[0]!.claim;
+    const sources = distinctSources(claims.map(({ claim }) => claim));
+    return Object.freeze({
+      label, kind, tag: KIND_TO_TAG[kind], confidence, sources: Object.freeze(sources), claims: Object.freeze(claims),
+    });
+  });
+  // The entry order of `toArkhamRecords`: confidence descending, then label, then tag.
+  labels.sort((a, b) => numberOrder(b.confidence, a.confidence) || codeUnitOrder(a.label, b.label) || codeUnitOrder(a.tag, b.tag));
+
+  // `resolve` sees the claims of one kind at a time, so its conflict rule covers each kind.
+  const byKind = (a: ExplainedClaim, b: ExplainedClaim): number => codeUnitOrder(a.claim.kind, b.claim.kind);
+  const conflicts = splitRuns([...ranked].sort(byKind), byKind)
+    .sort((a, b) => ranked.indexOf(a[0]!) - ranked.indexOf(b[0]!))
+    .map((claims): ExplainedConflict => {
+      const rivals = resolve(claims.map(({ claim }) => claim), entity.address, 0).conflicts.map(explained);
+      return Object.freeze({ kind: claims[0]!.claim.kind, strongest: claims[0]!, rivals: Object.freeze(rivals) });
+    })
+    .filter((conflict) => conflict.rivals.length > 0);
+
+  return Object.freeze({
+    address: entity.address,
+    best,
+    // Two distinct claims of one wallet always differ in one of these fields.
+    decidedBy: runnerUp === undefined ? "only-claim"
+      : RANKING_FIELDS.find((field) => best.claim[field] !== runnerUp.claim[field])!,
+    labels: Object.freeze(labels),
+    conflicts: Object.freeze(conflicts),
+  });
+}
+
+/** Binary search for a claim that `sorted`, in `compareClaims` order without duplicates, does contain. */
+function positionOf(sorted: readonly ExplainedClaim[], claim: LabelRecord): number {
+  let low = 0;
+  let high = sorted.length - 1;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (compareClaims(sorted[middle]!.claim, claim) < 0) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/** Splits a sorted list into its runs of equal items. */
+function splitRuns<T>(sorted: readonly T[], compare: (a: T, b: T) => number): T[][] {
+  const runs: T[][] = [];
+  for (const item of sorted) {
+    const run = runs[runs.length - 1];
+    if (run !== undefined && compare(run[0]!, item) === 0) run.push(item);
+    else runs.push([item]);
+  }
+  return runs;
+}
+
+/** Each source once, in UTF-16 code-unit order. */
+function distinctSources(claims: readonly LabelRecord[]): string[] {
+  return claims
+    .map((claim) => claim.source)
+    .sort(codeUnitOrder)
+    .filter((source, at, sorted) => at === 0 || sorted[at - 1] !== source);
 }
 
 /** A total order over all seven fields: two claims compare equal only when they are exact duplicates. */
