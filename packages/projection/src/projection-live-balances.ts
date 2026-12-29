@@ -93,8 +93,8 @@ export type TradingWarning =
   | { readonly code: "transfer-hook"; readonly effect: "restricted"; readonly program: string | null }
   /** `delegate` can move or burn these tokens without the owner. */
   | { readonly code: "permanent-delegate"; readonly effect: "restricted"; readonly delegate: string }
-  /** The mint can be paused. Whether it is paused now is not decoded. */
-  | { readonly code: "pausable"; readonly effect: "unknown" }
+  /** `blocked`: the mint is paused now. `restricted`: an authority can pause it. `unknown`: the setting could not be read. */
+  | { readonly code: "pausable"; readonly effect: "blocked" | "restricted" | "unknown" }
   /** Extension types from a newer token program: they may restrict transfers. */
   | { readonly code: "extension-unrecognised"; readonly effect: "unknown"; readonly types: readonly number[] }
   /** The Token-2022 mint could not be read, so its transfer rules are not known. */
@@ -383,6 +383,17 @@ export interface BankRead {
 const charges = (fee: TransferFeeTerms): boolean => fee.basisPoints > 0 && fee.maximumFee > 0n;
 const terms = (fee: Token2022TransferFee): TransferFeeTerms => ({ basisPoints: fee.basisPoints, maximumFee: fee.maximumFee });
 
+/** Pausable holds its authority (32 bytes, all zero when nobody has it), then a flag that is true for every byte but zero. */
+const PAUSED_OFFSET = 32;
+
+function pauseWarnings(mint: Token2022Mint): TradingWarning[] {
+  if (!mint.extensions.some(extension => extension.name === "Pausable")) return [];
+  const value = mint.undecoded.find(extension => extension.name === "Pausable")?.value;
+  if (value?.length !== PAUSED_OFFSET + 1) return [{ code: "pausable", effect: "unknown" }];
+  if (value[PAUSED_OFFSET] !== 0) return [{ code: "pausable", effect: "blocked" }];
+  return value.some(byte => byte !== 0) ? [{ code: "pausable", effect: "restricted" }] : [];
+}
+
 function mintWarnings(mint: Token2022Mint, epoch: bigint): TradingWarning[] {
   const warnings: TradingWarning[] = [];
   if (mint.nonTransferable) warnings.push({ code: "non-transferable", effect: "blocked" });
@@ -403,7 +414,7 @@ function mintWarnings(mint: Token2022Mint, epoch: bigint): TradingWarning[] {
   }
   const delegate = mint.permanentDelegate?.delegate ?? null;
   if (delegate !== null) warnings.push({ code: "permanent-delegate", effect: "restricted", delegate: delegate.toBase58() });
-  if (mint.extensions.some(extension => extension.name === "Pausable")) warnings.push({ code: "pausable", effect: "unknown" });
+  warnings.push(...pauseWarnings(mint));
   const types = mint.extensions.filter(extension => extension.name === null).map(extension => extension.type);
   if (types.length > 0) warnings.push({ code: "extension-unrecognised", effect: "unknown", types });
   return warnings;

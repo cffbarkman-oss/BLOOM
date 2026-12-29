@@ -348,7 +348,13 @@ test("each Token-2022 transfer restriction becomes its own trading warning", asy
     { name: "hook that nobody can set", mint: [entry(14, concatBytes(none, none))], expected: [] },
     { name: "permanent delegate", mint: [entry(12, bytes32(62))], expected: [{ code: "permanent-delegate", effect: "restricted", delegate: at(62) }] },
     { name: "permanent delegate given up", mint: [entry(12, none)], expected: [] },
-    { name: "pausable", mint: [entry(26, new Uint8Array(33))], expected: [{ code: "pausable", effect: "unknown" }] },
+    { name: "paused now", mint: [entry(26, concatBytes(bytes32(63), on))], expected: [{ code: "pausable", effect: "blocked" }] },
+    // Every byte but zero reads as true, and without an authority nobody can ever resume the mint.
+    { name: "paused for good", mint: [entry(26, concatBytes(none, Uint8Array.of(2)))], expected: [{ code: "pausable", effect: "blocked" }] },
+    { name: "not paused, but it can be", mint: [entry(26, concatBytes(bytes32(63), off))], expected: [{ code: "pausable", effect: "restricted" }] },
+    { name: "not paused, and nobody can pause it", mint: [entry(26, concatBytes(none, off))], expected: [] },
+    { name: "a pause setting without its flag", mint: [entry(26, bytes32(63))], expected: [{ code: "pausable", effect: "unknown" }] },
+    { name: "a longer pause setting", mint: [entry(26, new Uint8Array(34))], expected: [{ code: "pausable", effect: "unknown" }] },
     { name: "newer mint extension", mint: [entry(900, on)], expected: [{ code: "extension-unrecognised", effect: "unknown", types: [900] }] },
     { name: "newer account extension", account: [entry(901, on)], expected: [{ code: "extension-unrecognised", effect: "unknown", types: [901] }] },
   ];
@@ -653,6 +659,49 @@ test("a refresh never goes back to an older bank", async () => {
   assert.equal(snapshotOf(feed.read()).slots.to, 1_010);
 });
 
+test("after a failed bank read, an older node cannot replace what the newer first replies showed", async () => {
+  const SOL = "getBalance", LISTS = "getTokenAccountsByOwner";
+  const cases: [string, (request: Request) => boolean][] = [
+    ["all first replies", () => true],
+    ["getBalance alone", ({ method }) => method === SOL],
+    ["the classic list alone", ({ method, params }) => method === LISTS && (params[1] as { programId: string }).programId === SPL],
+    // An empty list has no row to date the snapshot by, but it still says that the tokens are gone.
+    ["the empty Token-2022 list alone", ({ method, params }) => method === LISTS && (params[1] as { programId: string }).programId === T22],
+  ];
+  for (const [name, ahead] of cases) {
+    const chain = wallet();
+    const feed = feedOn(chain);
+    feed.view(ALICE);
+    await feed.refresh();
+    assert.equal(feed.read().status, "live", name);
+
+    // The Token-2022 account is closed at slot 2000. The node that serves the bank read is not there yet.
+    const closed = chain.accounts.get(at(21))!;
+    chain.accounts.delete(at(21));
+    for (const method of [SOL, LISTS]) {
+      chain.hooks[method] = (request, next) => ahead(request) ? { ...(next() as object), context: { slot: 2_000 } } : next();
+    }
+    await feed.refresh();
+    const view = feed.read(), newer = snapshotOf(view);
+    assert.deepEqual([view.status, newer.coverage, newer.gaps.map(({ scope, reason }) => [scope, reason])], ["live", "partial", [["bank", "node-behind"]]], name);
+    assert.deepEqual(newer.tokens.map(token => token.account), [at(20)], name);
+
+    for (const method of Object.keys(chain.hooks)) delete chain.hooks[method];
+    chain.accounts.set(at(21), closed);
+    chain.slot = 1_500;
+    await feed.refresh();
+    const older = feed.read();
+    assert.equal(older.status, "stale", name);
+    assert.equal(snapshotOf(older), newer, name);
+    assert.deepEqual(older.status === "stale" && [older.reasons, older.failure?.reason], [["refresh-failed"], "node-behind"], name);
+    assert.equal((chain.sent(SOL).at(-1)!.params[1] as { minContextSlot?: number }).minContextSlot, 2_000, name);
+
+    chain.slot = 2_000;
+    await feed.refresh();
+    assert.equal(feed.read().status, "live", name);
+  }
+});
+
 test("a reset local validator starts again, without the balances of the old chain", async () => {
   const chain = wallet();
   const feed = feedOn(chain);
@@ -691,6 +740,25 @@ test("a wallet that needs several requests is read again until every chunk is fr
   const apart = await run(9);
   assert.equal(chain.sent("getMultipleAccounts").length, 6, "three tries of two chunks, then no more");
   assert.deepEqual([apart.coherent, apart.slots, apart.coverage], [false, { from: 1_020, to: 1_021 }, "complete"]);
+});
+
+test("after chunks from two slots, the next round starts from the newer one", async () => {
+  const chain = new Chain().put(ALICE, SYSTEM, new Uint8Array(0), 1n);
+  for (let index = 0; index < 60; index++) chain.put(at(70, index), SPL, mintBytes(0)).token(at(71, index), SPL, tokenBytes(at(70, index), ALICE, 1n));
+  let calls = 0;
+  chain.hooks.getMultipleAccounts = ({ params }) => chain.bank(params[0] as string[], 1_000 + 10 * Math.floor(calls / 2) + calls++ % 2);
+  const feed = feedOn(chain);
+  feed.view(ALICE);
+  await feed.refresh();
+  const snapshot = snapshotOf(feed.read());
+  assert.deepEqual(snapshot.slots, { from: 1_020, to: 1_021 });
+  delete chain.hooks.getMultipleAccounts;
+  for (const [slot, status] of [[1_020, "stale"], [1_021, "live"]] as const) {
+    chain.slot = slot;
+    await feed.refresh();
+    assert.equal(feed.read().status, status, String(slot));
+    assert.equal(snapshotOf(feed.read()) === snapshot, status === "stale", String(slot));
+  }
 });
 
 test("a lost chunk leaves its mints unread and says how many accounts are missing", async () => {

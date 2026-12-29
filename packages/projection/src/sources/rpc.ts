@@ -577,6 +577,7 @@ export type LiveBalanceListener = (view: LiveBalanceView) => void;
 /** What one round found. `genesisHash` null: the cluster was not admitted, and no address was sent. */
 interface BalanceRound {
   readonly genesisHash: string | null;
+  /** The newest slot used from this chain so far, by any of the reads. */
   readonly bankSlot: number;
   readonly snapshot: LiveBalanceSnapshot | null;
   readonly failure: BalanceGap | null;
@@ -613,7 +614,7 @@ export class LiveBalanceFeed {
   #failure: BalanceGap | null = null;
   /** The round under way. Only this one may publish. */
   #round: { readonly controller: AbortController; readonly done: Promise<void> } | undefined;
-  /** The cluster of the last admitted round, with the newest bank slot used. */
+  /** The cluster of the last admitted round, with the newest slot used from it. */
   #cluster: { readonly genesisHash: string; readonly bankSlot: number } | undefined;
   #lastStart: number | undefined;
   #requestId = 0;
@@ -758,7 +759,7 @@ export class LiveBalanceFeed {
     const cluster = await this.#read(signal, "getGenesisHash", [], value => genesisChain(value, this.#loopback));
     if (!cluster.ok) return { genesisHash: null, bankSlot: 0, snapshot: null, failure: gap("cluster", "getGenesisHash", cluster) };
     const { genesisHash, chain } = cluster.value;
-    // Never go back: ask for a bank at least as new as the last one used from this chain.
+    // Never go back: ask for a bank at least as new as the newest one used from this chain.
     const floor = this.#cluster?.genesisHash === genesisHash ? this.#cluster.bankSlot : 0;
     const observedAt = new Date(this.#now()).toISOString();
 
@@ -785,7 +786,8 @@ export class LiveBalanceFeed {
     ];
     const snapshot = balanceSnapshot({ address, chain, genesisHash, commitment: this.#commitment, observedAt,
       quick: quick.ok ? quick.value : null, listSlots: lists.map(read => read.slot), listed: chosen, bank, gaps });
-    return { genesisHash, bankSlot: Math.max(floor, bankSlot), snapshot, failure: snapshot === null ? gaps[0] ?? null : null };
+    // `newest` counts even without a bank read, because the first replies are published then.
+    return { genesisHash, bankSlot: Math.max(newest, bankSlot), snapshot, failure: snapshot === null ? gaps[0] ?? null : null };
   }
 
   #from(minSlot: number): { readonly commitment: Commitment; readonly minContextSlot?: number } {
@@ -820,7 +822,7 @@ export class LiveBalanceFeed {
       for (const [index, read] of reads.entries()) {
         if (read.ok) for (const [at, image] of read.value.images.entries()) found.set(chunks[index]![at]!, { slot: read.value.slot, image });
       }
-      return { bank: { ...first.value.clock, at: account => found.get(account) }, bankSlot: first.value.slot, gaps };
+      return { bank: { ...first.value.clock, at: account => found.get(account) }, bankSlot: Math.max(...slots), gaps };
     }
   }
 }
