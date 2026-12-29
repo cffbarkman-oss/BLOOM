@@ -1,5 +1,5 @@
 /** Exact structural JSONL codec for the event contract; no evidence verification. */
-import { types } from "node:util";
+import { isDeepStrictEqual, types } from "node:util";
 import type { Amount, AssetIdentity, Evidence, EvidenceReference } from "@bark/project";
 import { EVIDENCE_PURPOSES, LIFECYCLE_EVENT_TYPES } from "./events.js";
 import type { LifecycleEvent, LifecycleEvidenceReference } from "./events.js";
@@ -131,7 +131,7 @@ function assetIdentity(value: unknown): AssetIdentity {
     : { kind, assetId: text(v.assetId), chain, decimals };
 }
 
-function amount(value: unknown): Amount {
+export function amount(value: unknown): Amount {
   const v = record(value, ["asset", "units"]);
   const units = text(v.units);
   if (!/^(0|-?[1-9][0-9]*)(?![\s\S])/.test(units)) return invalid("base units");
@@ -210,6 +210,18 @@ export function encodeJSON(value: unknown): string {
     return invalid("acyclic JSON value");
   }
   return encoded ?? invalid("JSON value");
+}
+
+/**
+ * A detached copy, taken through the stored JSON form. It throws unless that form holds exactly this value,
+ * so nothing is converted on the way: a string passed as an Amount.units bigint is refused.
+ */
+export function exactCopy<T>(value: T, name: string, parse: (entry: unknown) => T): T {
+  const copy = parse(JSON.parse(encodeJSON(value)));
+  if (!isDeepStrictEqual(copy, value)) {
+    throw new LifecycleLogError(name + " does not match lifecycle data contract");
+  }
+  return copy;
 }
 
 /** Count the object names in a parsed JSON value. Not recursive, so that nesting cannot exhaust the stack. */
