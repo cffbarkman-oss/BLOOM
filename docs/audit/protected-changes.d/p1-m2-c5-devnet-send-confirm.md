@@ -2,4 +2,4 @@
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
-| whole:packages/frontier-settlement/ | dac8ca0ecb5ad7518644552273a65dde42a9594907a67aab9b9ebba5c3ccb214 | self | Check finalized devnet receipts once and preserve unknown outcomes | frontier review: pending |
+| whole:packages/frontier-settlement/ | eeb64cdbe9fd0d368d9fab2ec283731f7de7d881c2d70040c28a32ad1875b7ec | self | Check finalized devnet receipts once and preserve unknown outcomes | frontier review: pending |

@@ -139,19 +139,34 @@ test("non-devnet labels are refused before any read", async () => {
 });
 
 test("a devnet label cannot override mainnet or unknown genesis", async () => {
-  for (const genesis of [MAINNET, TESTNET, null, "invalid", encodeBase58(new Uint8Array(32).fill(8))]) {
+  for (const genesis of [MAINNET, TESTNET, encodeBase58(new Uint8Array(32).fill(8))]) {
     const { calls, transport } = synthetic(() => Response.json({ result: receipt }), genesis);
     await assert.rejects(confirmDevnetSend("devnet", submitted, transport), ClusterNotAllowed);
     assert.deepEqual(calls, [genesisRead]);
   }
 });
 
-test("a failed genesis read is refused once without exposing the error", async () => {
-  let calls = 0;
-  const fetch: FetchLike = async () => { calls++; throw Error("synthetic transport detail"); };
-  await assert.rejects(confirmDevnetSend("devnet", submitted, { endpoint, fetch }),
-    { name: "ClusterNotAllowed", message: "Cluster identity unavailable or disallowed" });
-  assert.equal(calls, 1);
+test("missing or malformed genesis hashes leave the outcome unknown", async () => {
+  for (const genesis of [null, "invalid"]) {
+    const { calls, transport } = synthetic(() => Response.json({ result: receipt }), genesis);
+    assert.deepEqual(await confirmDevnetSend("devnet", submitted, transport), expectedUnknown);
+    assert.deepEqual(calls, [genesisRead]);
+  }
+});
+
+test("failed genesis reads stay unknown without retry or receipt lookup", async () => {
+  for (const reply of [
+    () => { throw Error("synthetic transport detail"); },
+    () => new Response(null, { status: 429 }),
+  ]) {
+    const methods: string[] = [];
+    const fetch: FetchLike = async (_, init) => {
+      methods.push(JSON.parse(String(init?.body)).method);
+      return reply();
+    };
+    assert.deepEqual(await confirmDevnetSend("devnet", submitted, { endpoint, fetch }), expectedUnknown);
+    assert.deepEqual(methods, ["getGenesisHash"]);
+  }
 });
 
 test("both reads use the original endpoint and transport", async () => {

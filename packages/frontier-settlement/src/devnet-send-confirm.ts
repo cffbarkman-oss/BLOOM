@@ -72,6 +72,7 @@ export async function confirmDevnetSend(
 
   // Pin both reads to one transport. A redirect could bypass the genesis check.
   let rpc: SolanaRpc;
+  let genesis: string;
   try {
     const { endpoint, fetch } = transport;
     if (typeof endpoint !== "string" || !endpoint || typeof fetch !== "function") return UNKNOWN;
@@ -79,11 +80,12 @@ export async function confirmDevnetSend(
       endpoint, maxRetries: 0,
       fetch: (url, init) => fetch(url, { ...init, redirect: "error" }),
     });
+    genesis = await rpc.getGenesisHash();
   } catch {
     return UNKNOWN;
   }
 
-  await requireCluster(rpc, "devnet");
+  await requireCluster({ getGenesisHash: async () => genesis }, "devnet");
   try {
     return classify(await rpc.getFinalizedReceipt(signature), signature);
   } catch {
