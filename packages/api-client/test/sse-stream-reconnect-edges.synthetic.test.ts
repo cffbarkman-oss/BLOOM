@@ -294,7 +294,7 @@ test("a replay after a reconnect is upserted by id without a page read", async (
   await feed.pass();
   assert.deepEqual(feed.sentIds, [undefined, "102"]);
   // The feed passes replays on in stream order. The store keeps one row per id: the last.
-  await feed.body().send(hello + trade(101, "newer") + trade(102) + trade(103) + trade(101, "newest"));
+  await feed.body().send("event: hello\nid: 102\ndata: {}\n\n" + trade(101, "newer") + trade(102) + trade(103) + trade(101, "newest"));
   assert.deepEqual(feed.applied.slice(1), [["t101", "t102"], ["t101", "t102", "t103", "t101"]]);
   assert.equal(feed.store.size, 103);
   assert.deepEqual(feed.store.get("t101"), { id: "t101", note: "newest" });
@@ -380,7 +380,7 @@ test("one whole life of a feed reports every status with its exact wait", async 
   await feed.body().end();
   await feed.pass();                                  // 503: second failure, Retry-After is the floor
   await feed.pass();
-  await feed.body().send(hello);
+  await feed.body().send("event: hello\nid: 100\ndata: {}\n\n");
   feed.clock.now += 30_000;                           // just long enough to be healthy
   await feed.body().end();
   await feed.pass();
