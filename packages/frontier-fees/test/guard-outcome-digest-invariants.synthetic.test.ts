@@ -115,7 +115,7 @@ test("each debit and receipt amount is checked before arithmetic", () => {
   }
 });
 
-test("one base unit of withholding is recorded as proceeds expense", () => {
+test("a withholding of one base unit is still an expense", () => {
   for (const withholding of [0n, 1n]) {
     const row = { destination: "recipient/Y", gross: 1n, withholding, minimum: 0n };
     const result = outcome({ ...empty, receipts: [row] });
@@ -153,10 +153,27 @@ test("unknown branches and missing collections cannot produce an empty outcome",
   }
 });
 
-test("an empty string cannot stand in for principal", {
-  todo: "F3 accepts empty string principal as zero, packages/frontier-fees/src/outcome.ts:13",
-}, () => {
-  assert.throws(() => outcome({ ...empty, principal: "" as unknown as Branch["principal"] }));
+test("only an array can state that there is no principal", () => {
+  const refusal = new TypeError("principal must be an array");
+  // The other collections are known, so accepting one would report the charge as the whole debit.
+  const known: Branch = { ...empty, charges: [debit("sponsor/G", 3n)], receipts: [receipt] };
+  const row = debit("payer/X", 8n);
+  const refused: [string, unknown][] = [
+    ["empty string", ""], ["empty Set", new Set()], ["empty Map", new Map()],
+    ["empty bytes", new Uint8Array()], ["plain object", {}],
+    // These pass a length or instanceof test but are not arrays.
+    ["array-like", { length: 0 }], ["array prototype", Object.create(Array.prototype)],
+    ["empty iterator", [].values()], ["Set of debits", new Set([row])], ["text", "x"],
+    ["null", null], ["undefined", undefined], ["zero", 0n],
+  ];
+  for (const [name, principal] of refused) {
+    for (const branch of [empty, known]) {
+      assert.throws(() => outcome({ ...branch, principal: principal as Branch["principal"] }), refusal, name);
+    }
+  }
+  // An empty array still states zero principal, and a listed debit is still counted.
+  assert.deepEqual(outcome({ ...known, principal: Object.freeze([]) }).gross, known.charges);
+  assert.deepEqual(outcome({ ...known, principal: Object.freeze([row]) }).gross, [row, ...known.charges]);
 });
 
 async function reserveMaximum(id: string) {

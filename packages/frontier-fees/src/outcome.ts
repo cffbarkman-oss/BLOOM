@@ -9,6 +9,9 @@ export interface Branch {
   readonly receipts: readonly { destination: string; gross: bigint; withholding: bigint; minimum: bigint }[];
 }
 export function outcome(branch: Branch) {
+  // An empty string or Set spreads to nothing, which would read as no principal.
+  // The cast keeps the debits typed: Array.isArray narrows a readonly list to any[].
+  if (!Array.isArray(branch.principal as unknown)) throw new TypeError("principal must be an array");
   const gross: Debit[] = [];
   for (const line of [...branch.principal, ...branch.charges, ...branch.reserves]) {
     check(line.resource.trim(), "missing source");
