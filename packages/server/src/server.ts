@@ -47,8 +47,11 @@ import { createLogger, newRequestId, currentRequestId, withRequestId, observabil
 import { coverageProblem, healthMetricsSnapshot, healthSnapshot, readStoreHealth } from "./health.js";
 import { createHttpSecurity, type HttpSecurityOptions } from "./http-security.js";
 import { resolveHttpMethod } from "./http-methods.js";
-import { bodyLimitExceeded, declaredBodyTooLarge, hasFramedBody, markRequestExpired, resolveHttpLimits, setBodyLimit, type HttpLimitsOptions } from "./http-limits.js";
+import { bodyLimitExceeded, declaredBodyTooLarge, hasFramedBody, markRequestExpired, resolveHttpLimits, setBodyLimit, type HttpLimits, type HttpLimitsOptions } from "./http-limits.js";
+import { orderRepresentation, streamTradeStatus, takeStreamPlace, TRADE_STATUS_TYPE, tradeStatus } from "./server-trade-status.js";
 import type { Duplex } from "node:stream";
+
+export { TRADE_STATUS_TYPE, type TradeStatus, type TradeStatusName, type TradeStatusReason } from "./server-trade-status.js";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -156,6 +159,8 @@ export interface ServerOptions {
   /**
    * Persisted orders, when this process has a store. Absent means the order route answers 501 with
    * that reason rather than 404 - "no store here" and "no such order" are different facts.
+   * The route also serves trade progress from this port, as a snapshot or a stream (server-trade-status.ts).
+   * An open stream calls get() twice a second, so it must be a cheap local read.
    */
   orders?: { get(requestId: string): OrderRecord | null };
   /**
@@ -180,6 +185,16 @@ interface RouteContext {
   metricsEnabled: boolean;
   indexer: { status(): SchedulerStatus } | null;
   pipeline: { status(): PipelineHealth } | null;
+  streams: {
+    /** Open trade-status streams by key id, over the whole server. */
+    readonly open: Map<string, number>;
+    readonly limits: HttpLimits;
+    /** Whether the credential of this request would still pass now. */
+    readonly authorized: () => boolean;
+    readonly closing: () => boolean;
+    /** The response is under way; the time it stays open is not a request latency. */
+    readonly answered: () => void;
+  };
 }
 
 /** Bigints become strings: JSON has no integer wide enough for lamports. */
@@ -331,6 +346,8 @@ export function createServer(options: ServerOptions): Server {
   const webhooks = createWebhookHandler(options.keys, options.webhooks, limiter.consumeRoute, now);
 
   let inFlight = 0;
+  const openStreams = new Map<string, number>();
+  let listened = false;
 
   // Used only to avoid writing parser-level errors in the middle of a response.
   const activeSockets = new WeakMap<Duplex, number>();
@@ -366,6 +383,7 @@ export function createServer(options: ServerOptions): Server {
     let started = false;
     let finished = false;
     let sentHeaders = false;
+    let answeredMs: number | undefined;
     let at = Date.now() / 1000;
     let headers: Record<string, string> = {};
     const start = () => {
@@ -448,7 +466,9 @@ export function createServer(options: ServerOptions): Server {
       observe(() => logger.log(status >= 500 ? "error" : status >= 400 || outcome === "aborted" ? "warn" : "info",
         "request.end", { method, route, status: sentHeaders ? status : null, durationMs, errorCode, outcome }));
       // Aborts have observed duration but no completed HTTP status.
-      observe(() => observability.request(route, outcome === "finished" ? status : Number.NaN, durationMs));
+      // A stream counts with the time to its answer, so its open time cannot distort route latency.
+      const latencyMs = answeredMs ?? durationMs;
+      observe(() => observability.request(route, outcome === "finished" ? status : Number.NaN, latencyMs));
       // Preserve legacy completion-observer semantics.
       if (outcome === "aborted") return;
       const record: RequestRecord = Object.freeze({
@@ -456,7 +476,7 @@ export function createServer(options: ServerOptions): Server {
         method,
         route,
         status,
-        durationMs,
+        durationMs: latencyMs,
         at: at * 1000,
       });
       observe(() => limiter.completed(req, status, now));
@@ -668,6 +688,7 @@ export function createServer(options: ServerOptions): Server {
 
       // Verify once, before selecting the caller's quota. Rejected credentials remain anonymous.
       let keyId: string | null = null;
+      let authorized = () => false;
       let authError: string | null = null;
       let authStatus = 401;
       if (match?.route.auth === "key") {
@@ -680,9 +701,15 @@ export function createServer(options: ServerOptions): Server {
           } else {
             // writes need trade scope; reads need only read
             const requiredScope: Scope = match.route.requiredScope ?? match.route.intelScope ?? (method === "POST" ? "trade" : "read");
-            const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
-            if (verified.ok) keyId = verified.key.id;
-            else {
+            const keys = options.keys;
+            const verified = keys.verify(parsed.key, { now: at, requiredScope });
+            if (verified.ok) {
+              keyId = verified.key.id;
+              authorized = () => {
+                const again = keys.verify(parsed.key, { now: now(), requiredScope });
+                return again.ok && again.key.id === keyId;
+              };
+            } else {
               authError = translate("error.key-verification", { reason: authReason(verified.reason) });
               // A valid key without the explicit administrative grant is forbidden.
               if (match.route.requiredScope === "admin" && verified.reason === "insufficient-scope") authStatus = 403;
@@ -742,6 +769,8 @@ export function createServer(options: ServerOptions): Server {
         pipeline: options.pipeline ?? null,
         orders: options.orders ?? null,
         labels: options.labels ?? null,
+        streams: { open: openStreams, limits, authorized, closing: () => listened && !server.listening,
+          answered: () => { answeredMs = performance.now() - startedAt; } },
       };
       dispatch(match.route.path, ctx, requestId, headers, keyId);
     } catch {
@@ -749,6 +778,7 @@ export function createServer(options: ServerOptions): Server {
     }
   })));
 
+  server.on("listening", () => { listened = true; });
   server.setTimeout(limits.idleTimeoutMs);
   // Never silently truncate headers at the count boundary. The parser's finite
   // byte ceiling bounds the list and permits duplicate-header validation.
@@ -943,14 +973,41 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       );
       return;
     }
-    const record = ctx.orders.get(params.requestId ?? "");
+    const orders = ctx.orders;
     // An order answers only to the key that created it. Another key's order, an order bound to no
     // key (principal null: stored before the binding existed, or registered without a key) and an
     // unknown id all get this one answer, so a caller cannot learn which ids exist
     // (CLAUDE-server-api-008, owner pick P11 of 9 Dec 2026).
-    const owner = record === null ? null : record.principal;
-    if (record === null || principal === null || typeof owner !== "string" || owner === "" || owner !== principal) {
+    const ownOrder = (): OrderRecord | null => {
+      const found = orders.get(params.requestId ?? "");
+      const owner = found === null ? null : found.principal;
+      return typeof owner !== "string" || owner === "" || owner !== principal ? null : found;
+    };
+    const record = ownOrder();
+    if (record === null || principal === null) {
       json(res, 404, apiError("not_found", translate("error.order-not-found"), requestId), { ...headers, "cache-control": "no-store" });
+      return;
+    }
+    const representation = orderRepresentation(ctx.req.headers.accept);
+    if (representation === "snapshot") {
+      json(res, 200, tradeStatus(record),
+        { ...headers, "content-type": TRADE_STATUS_TYPE, "content-language": "en", "cache-control": "no-store" });
+      return;
+    }
+    if (representation === "stream") {
+      const { open, limits, authorized, closing, answered } = ctx.streams;
+      const release = takeStreamPlace(open, principal);
+      if (release === null) {
+        tooManyRequests(res, requestId, { ...headers, "Retry-After": "5", "cache-control": "no-store" });
+        return;
+      }
+      streamTradeStatus({ res, headers, first: tradeStatus(record), closing, limits, release,
+        // Every read repeats the key check and the ownership check, so a revoked key gets nothing more.
+        read: () => {
+          const current = authorized() ? ownOrder() : null;
+          return current === null ? null : tradeStatus(current);
+        } });
+      answered();
       return;
     }
     // An order record changes as the order progresses; never serve it from a cache. The body is a
