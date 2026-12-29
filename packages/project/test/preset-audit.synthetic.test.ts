@@ -211,11 +211,17 @@ test("visibility inherited from a prototype or served by a getter is flagged as 
   let reads = 0;
   const accessor = { chain: "synthetic-localnet", address: "synthetic-wallet-address" } as WalletAssociation;
   Object.defineProperty(accessor, "visibility", { enumerable: true, get: () => (reads++ === 0 ? "public" : "private") });
-  const report = auditProjectPresetMatrix({ ...matrix, wallets: [
+  const odd: PresetMatrixInput = { ...matrix, wallets: [
     { label: "inherited", association: inherited },
     { label: "accessor", association: accessor },
-  ] });
-  assert.equal(walletVisibility(inherited), "public", "the package function trusts inherited fields");
+  ] };
+  const own = auditProjectPresetMatrix(odd);
+  assert.deepEqual(own.findings, [], "the package function trusts own data fields only");
+  assert.deepEqual([own.counts.publicWallets, own.counts.privateWallets, reads], [0, 2, 0]);
+
+  // A plain property read is the fault that the widening check exists for.
+  const trusting: typeof walletVisibility = association => association.visibility === "public" ? "public" : "private";
+  const report = auditProjectPresetMatrix(odd, subjects({ walletVisibility: trusting }));
   assert.deepEqual(report.findings.map(finding => finding.kind + ":" + finding.label), [
     "visibility-widened:inherited", "visibility-widened:accessor",
   ]);

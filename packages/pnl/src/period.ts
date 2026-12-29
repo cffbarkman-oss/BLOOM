@@ -15,7 +15,7 @@
  * months are calendar months, both made of those local days. The process time zone is never read.
  */
 
-import { PnlError, computePosition, type Fill, type Position } from "./pnl.js";
+import { PnlError, computePosition, type Fill, type Lot } from "./pnl.js";
 
 export type PnlPeriodUnit = "day" | "week" | "month";
 
@@ -207,8 +207,147 @@ function periodLabel(unit: PnlPeriodUnit, first: number): string {
   return unit === "month" ? yearMonth : yearMonth + "-" + twoDigits(date);
 }
 
+// computePosition's sort order and lot matching, repeated because pnl.ts exports neither its comparator nor
+// the open lots. period.test.ts compares every boundary with computePosition, so a rule changed in only one
+// of the two files fails there.
+
+function isOrdinal(value: number | undefined): value is number {
+  return value !== undefined && Number.isSafeInteger(value) && value >= 0;
+}
+
 function hasSlot(fill: Fill): boolean {
-  return fill.slot !== undefined && Number.isSafeInteger(fill.slot) && fill.slot >= 0;
+  return isOrdinal(fill.slot);
+}
+
+function compareOrdinal(a: number | undefined, b: number | undefined): number {
+  const left = isOrdinal(a) ? a : Infinity;
+  const right = isOrdinal(b) ? b : Infinity;
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+function compareSize(a: bigint, b: bigint): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Chain position; slotless fills sort last. */
+function compareChainOrder(a: Fill, b: Fill): number {
+  return compareOrdinal(a.slot, b.slot)
+    || (hasSlot(a) ? compareOrdinal(a.transactionIndex, b.transactionIndex) || compareOrdinal(a.index, b.index) : 0);
+}
+
+/** The reproducible tie break for fills whose order the chain position leaves open. */
+function compareProvisional(a: Fill, b: Fill): number {
+  return compareOrdinal(a.reportSequence, b.reportSequence)
+    || (a.side === b.side ? 0 : a.side === "buy" ? -1 : 1)
+    || compareSize(a.baseSize, b.baseSize)
+    || compareSize(a.quoteSize, b.quoteSize);
+}
+
+/** What FIFO made of the fills before one instant. */
+interface Boundary {
+  /** Number of fills with at < the instant. */
+  fills: number;
+  realizedPnl: bigint;
+  /** Base that sells took beyond the recorded holdings. */
+  unmatchedBase: bigint;
+}
+
+/**
+ * The position's FIFO result just before each instant: at every one, what computePosition gives for the
+ * fills with at < instant alone. `byChain` holds the validated fills in chain order, slotless fills last;
+ * `instants` must not decrease.
+ *
+ * The fills are sorted once and each instant only adds the fills since the one before it. FIFO starts over
+ * in two cases, because the order of fills it already took has changed:
+ * - The first slotless fill arrives. computePosition orders a history by chain position while every fill in
+ *   it has a slot, and by time otherwise. Slotless fills never leave, so this happens at most once.
+ * - A fill arrives that precedes a fill already taken on the chain. Its timestamp contradicts its slot, so the
+ *   report sets timestampConflict. This happens at most once per instant.
+ *
+ * `unknownPairs` is true when two neighbours in one of the chain orders used have no established order.
+ * Orders by time are not checked: each is the start of the whole history's order, so whatever is unknown in
+ * one is unknown in computePosition's result for the whole history as well.
+ */
+function sweepBoundaries(byChain: Fill[], instants: number[]): { boundaries: Boundary[]; unknownPairs: boolean } {
+  // Fills are named by rank, their position in byChain. byTime lists the ranks by timestamp, then rank.
+  const byTime = byChain.map((_, rank) => rank).sort((a, b) => byChain[a]!.at - byChain[b]!.at || a - b);
+  let unknownPairs = false;
+  let slotOrder = true;
+  /** Number of fills taken; in slot order, nextRank follows the last of them. */
+  let taken = 0;
+  let nextRank = 0;
+  let lots: Lot[] = [];
+  /** Index of the oldest lot still open. */
+  let firstOpen = 0;
+  let realizedPnl = 0n;
+  let unmatchedBase = 0n;
+  let previous: Fill | undefined;
+
+  function startOver(): void {
+    taken = 0;
+    nextRank = 0;
+    lots = [];
+    firstOpen = 0;
+    realizedPnl = 0n;
+    unmatchedBase = 0n;
+    previous = undefined;
+  }
+
+  function take(fill: Fill): void {
+    taken += 1;
+    // For two slotted fills computePosition's flag is exactly whether their order is established.
+    if (slotOrder && previous !== undefined) {
+      unknownPairs ||= computePosition([previous, fill], fill.wallet, fill.mint).orderUnknown;
+    }
+    previous = fill;
+
+    if (fill.side === "buy") {
+      lots.push({ baseSize: fill.baseSize, quoteCost: fill.quoteSize });
+      return;
+    }
+    let remaining = fill.baseSize;
+    while (remaining > 0n && firstOpen < lots.length) {
+      const lot = lots[firstOpen]!;
+      const matched = remaining < lot.baseSize ? remaining : lot.baseSize;
+      // Pro rata and floored, from what the lot has left, so the slice that empties it takes the exact rest.
+      const cost = (lot.quoteCost * matched) / lot.baseSize;
+      realizedPnl -= cost;
+      lot.baseSize -= matched;
+      lot.quoteCost -= cost;
+      remaining -= matched;
+      if (lot.baseSize === 0n) firstOpen += 1;
+    }
+    // Proceeds are floored once per fill and credited only for the matched base.
+    realizedPnl += (fill.quoteSize * (fill.baseSize - remaining)) / fill.baseSize;
+    unmatchedBase += remaining;
+  }
+
+  let count = 0;
+  const boundaries = instants.map((instant): Boundary => {
+    let slotless = false;
+    let precedes = false;
+    while (count < byTime.length && byChain[byTime[count]!]!.at < instant) {
+      const rank = byTime[count]!;
+      if (!hasSlot(byChain[rank]!)) slotless = true;
+      if (rank < nextRank) precedes = true;
+      count += 1;
+    }
+    if (slotOrder && (slotless || precedes)) {
+      startOver();
+      slotOrder = !slotless;
+    }
+    while (taken < count) {
+      if (!slotOrder) {
+        take(byChain[byTime[taken]!]!);
+        continue;
+      }
+      const fill = byChain[nextRank]!;
+      nextRank += 1;
+      if (fill.at < instant) take(fill);
+    }
+    return { fills: count, realizedPnl, unmatchedBase };
+  });
+  return { boundaries, unknownPairs };
 }
 
 /**
@@ -242,61 +381,23 @@ export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string,
   }
 
   const whole = computePosition(fills, wallet, mint);
-  const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
-  const byTime = [...relevant].sort((a, b) => a.at - b.at);
-  const times = byTime.map((fill) => fill.at);
-  /** netBase[count]: bought minus sold base of the position's first `count` fills by time. */
-  const netBase = [0n];
-  for (const fill of byTime) netBase.push(netBase[netBase.length - 1]! + (fill.side === "buy" ? fill.baseSize : -fill.baseSize));
-  /** Number of the position's fills with at < instant. */
-  function countBefore(instant: number): number {
-    let low = 0;
-    let high = times.length;
-    while (low < high) {
-      const middle = (low + high) >>> 1;
-      if (times[middle]! < instant) low = middle + 1;
-      else high = middle;
-    }
-    return low;
-  }
-
-  // One computePosition per distinct prefix; the same prefix always gives the same position.
-  const byCount: Record<number, Position | undefined> = Object.create(null);
-  let orderUnknown = whole.orderUnknown;
-  function before(instant: number): Position {
-    const count = countBefore(instant);
-    let position = byCount[count];
-    if (position === undefined) {
-      position = count === relevant.length
-        ? whole
-        : computePosition(relevant.filter((fill) => fill.at < instant), wallet, mint);
-      byCount[count] = position;
-      orderUnknown ||= position.orderUnknown;
-    }
-    return position;
-  }
-
-  /**
-   * Base that FIFO sold without holdings before an instant: a prefix holds its net base plus the
-   * unmatched part of its sells, because FIFO drops exactly that part of an oversold sell.
-   */
-  function unmatchedBefore(instant: number): bigint {
-    return before(instant).baseHeld - netBase[countBefore(instant)]!;
-  }
-
-  for (const period of periods) {
-    const opening = before(period.start);
-    const closing = before(period.end);
-    period.fills = countBefore(period.end) - countBefore(period.start);
+  const byChain = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint)
+    .sort((a, b) => compareChainOrder(a, b) || compareProvisional(a, b));
+  // The periods tile the timeline, so each one's end is the next one's start.
+  const edges = [...periods.map((period) => period.start), periods[periods.length - 1]!.end];
+  const { boundaries, unknownPairs } = sweepBoundaries(byChain, edges);
+  periods.forEach((period, index) => {
+    const opening = boundaries[index]!;
+    const closing = boundaries[index + 1]!;
+    period.fills = closing.fills - opening.fills;
     period.realizedPnl = closing.realizedPnl - opening.realizedPnl;
     // Exact per period, also after an earlier oversold period; computePosition's flag only says
     // whether any sell before the instant was oversold.
-    period.oversold = unmatchedBefore(period.end) !== unmatchedBefore(period.start);
-  }
+    period.oversold = closing.unmatchedBase !== opening.unmatchedBase;
+  });
 
   // The prefixes are FIFO prefixes only if no fill sorts into an earlier period than a fill before it
   // in slot order. Fills in one slot share a block, so they must also share a period.
-  const edges = [...periods.map((period) => period.start), periods[periods.length - 1]!.end];
   function periodOf(at: number): number {
     let low = 0;
     let high = edges.length;
@@ -307,7 +408,7 @@ export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string,
     }
     return low;
   }
-  const slotted = relevant.filter(hasSlot).sort((a, b) => a.slot! - b.slot!);
+  const slotted = byChain.filter(hasSlot);
   const timestampConflict = slotted.some((fill, index) => {
     if (index === 0) return false;
     const previous = slotted[index - 1]!;
@@ -316,8 +417,8 @@ export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string,
     return previous.slot === fill.slot ? earlier !== later : earlier > later;
   });
 
-  const realizedBefore = before(periods[0]!.start).realizedPnl;
-  const realizedAfter = whole.realizedPnl - before(periods[periods.length - 1]!.end).realizedPnl;
+  const realizedBefore = boundaries[0]!.realizedPnl;
+  const realizedAfter = whole.realizedPnl - boundaries[boundaries.length - 1]!.realizedPnl;
   return {
     wallet,
     mint,
@@ -328,7 +429,7 @@ export function realizedPnlByPeriod(fills: Fill[], wallet: string, mint: string,
     realizedAfter,
     realizedPnl: whole.realizedPnl,
     oversold: whole.oversold,
-    orderUnknown,
+    orderUnknown: whole.orderUnknown || unknownPairs,
     timestampConflict,
   };
 }

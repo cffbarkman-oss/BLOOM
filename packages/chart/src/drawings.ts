@@ -150,6 +150,11 @@ function assertText(text: unknown): asserts text is string {
   if (BIDI_CONTROL.test(text)) throw new Error("drawing text must not contain bidirectional control characters");
 }
 
+/** A frozen copy of the anchors that holds only their time and price. */
+function copyAnchors(anchors: readonly DrawingAnchor[]): readonly DrawingAnchor[] {
+  return Object.freeze(anchors.map((anchor) => Object.freeze({ time: anchor.time, price: anchor.price })));
+}
+
 /** Validates the anchors (and text) of one drawing; returns a frozen copy of the anchors. */
 function checkShape(kind: DrawingKind, anchors: readonly DrawingAnchor[], text: unknown): readonly DrawingAnchor[] {
   if (!isDrawingKind(kind)) throw new Error("unsupported drawing kind");
@@ -166,13 +171,24 @@ function checkShape(kind: DrawingKind, anchors: readonly DrawingAnchor[], text: 
   }
   if (kind === "text") assertText(text);
   else if (text !== undefined) throw new Error("only text drawings carry text");
-  return Object.freeze(anchors.map((anchor) => Object.freeze({ time: anchor.time, price: anchor.price })));
+  return copyAnchors(anchors);
+}
+
+/** The one size rule, shared by an addition, the document reader and the start of a history. */
+function assertDrawingCount(count: number): void {
+  if (count > MAX_DRAWINGS) throw new Error("a drawing set holds at most " + MAX_DRAWINGS);
 }
 
 function freezeDrawing(drawing: Drawing): Drawing {
   return Object.freeze({ ...drawing });
 }
 
+/** A frozen copy that shares nothing with the input and holds only the fields of the model. */
+function copyDrawing({ id, kind, anchors, text }: Drawing): Drawing {
+  return Object.freeze({ id, kind, anchors: copyAnchors(anchors), ...(text === undefined ? {} : { text }) });
+}
+
+/** Freezes the set and its list. The drawings are shared, so an edit copies only the one it changes. */
 function freezeSet(set: DrawingSet): DrawingSet {
   return Object.freeze({
     series: Object.freeze({ mint: set.series.mint, quoteMint: set.series.quoteMint }),
@@ -201,7 +217,7 @@ function positionOf(set: DrawingSet, id: string): number {
 export function applyDrawingEdit(set: DrawingSet, edit: DrawingEdit): DrawingSet {
   switch (edit.type) {
     case "add": {
-      if (set.drawings.length >= MAX_DRAWINGS) throw new Error("a drawing set holds at most " + MAX_DRAWINGS);
+      assertDrawingCount(set.drawings.length + 1);
       if (!Number.isSafeInteger(set.nextId) || set.nextId < 1) throw new Error("drawing id counter exhausted");
       const anchors = checkShape(edit.kind, edit.anchors, edit.text);
       const drawing: Drawing = {
@@ -240,9 +256,16 @@ export function applyDrawingEdit(set: DrawingSet, edit: DrawingEdit): DrawingSet
   }
 }
 
-/** A history whose present is the given set, with nothing to undo or redo. */
+/**
+ * A history whose present is a copy of the given set, with nothing to undo or redo. A set may be
+ * hand-built, so each drawing and its anchors are copied and frozen too. Later changes by the
+ * caller then reach neither the present nor an undo step. A set over `MAX_DRAWINGS` is refused.
+ */
 export function startHistory(set: DrawingSet): DrawingHistory {
-  return Object.freeze({ past: Object.freeze([]), present: freezeSet(set), future: Object.freeze([]) });
+  const { series, nextId, drawings } = set;
+  assertDrawingCount(drawings.length);
+  const present = freezeSet({ series, nextId, drawings: drawings.map(copyDrawing) });
+  return Object.freeze({ past: Object.freeze([]), present, future: Object.freeze([]) });
 }
 
 /**
@@ -379,7 +402,7 @@ export function readDrawingsDocument(raw: unknown, expected: DrawingSeries): Dra
       throw new Error("nextId must be a positive safe integer");
     }
     if (!Array.isArray(raw.drawings)) throw new Error("drawings must be an array");
-    if (raw.drawings.length > MAX_DRAWINGS) throw new Error("a drawing set holds at most " + MAX_DRAWINGS);
+    assertDrawingCount(raw.drawings.length);
     const drawings: Drawing[] = [];
     for (const item of raw.drawings) {
       const previous = drawings[drawings.length - 1];

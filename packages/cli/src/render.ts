@@ -1,8 +1,8 @@
 import type { ParsedPumpTransaction, PumpTrade, TradeSettlement } from "@bark/pumpfun";
-import { completionQuoteReserves, spotPrice, DEFAULT_CURVE_PARAMS } from "@bark/pumpfun";
+import { curveGraduation, formatGraduation, spotPrice } from "@bark/pumpfun";
 import type { BondingCurveAccount } from "@bark/pumpfun";
 import { NATIVE_SOL_MINT, quoteDenomination, type Denomination, type PublicKey } from "@bark/solana";
-import { formatAmount, formatPercent, formatSol, shortKey, terminalText } from "./format.js";
+import { formatAmount, formatSol, shortKey, terminalText } from "./format.js";
 
 /**
  * The pump.fun decoders document a null (zeroed) quote mint as the native SOL
@@ -83,16 +83,32 @@ function renderTrade(trade: PumpTrade): string {
   return head + String.fromCharCode(10) + fees + String.fromCharCode(10) + who;
 }
 
+/**
+ * The curve's spot price, or why it has none. A complete curve no longer
+ * trades (migration zeroes its reserves), and an empty virtual reserve prices
+ * nothing. spotPrice returns 0 for empty reserves, which looks like a price.
+ */
+function curvePrice(curve: BondingCurveAccount): string {
+  if (curve.complete) {
+    return "unavailable (curve complete)";
+  }
+  if (curve.virtualTokenReserves <= 0n || curve.virtualQuoteReserves <= 0n) {
+    return "unavailable (empty virtual reserves)";
+  }
+  return spotPrice(curve, 0, 0).toExponential(4) + " quote base units per token base unit";
+}
+
 /** Renders a decoded curve with derived pricing. Pure. */
 export function renderCurve(curve: BondingCurveAccount): string {
   const lines: string[] = [];
   const quote = curveQuote(curve.quoteMint);
   // The curve account does not carry the token mint or its precision.
   const token = quoteDenomination(undefined);
-  const nativeQuote = quote.mint === NATIVE_SOL_MINT;
-  // The default completion target is a native SOL amount; it says nothing about other quotes.
-  const target = completionQuoteReserves(DEFAULT_CURVE_PARAMS);
-  const progress = target === 0n ? 0 : Number(curve.realQuoteReserves) / Number(target);
+  // The one rule for decoded curves. It reads the curve's own reserves, so it
+  // holds for any quote and any launch parameters, and it rounds down so an
+  // open curve never reads 100%.
+  const graduation = curveGraduation(curve);
+  const noTarget = graduation.status === "unknown" && quote.mint !== NATIVE_SOL_MINT;
 
   lines.push("curve      " + curve.address.toBase58());
   lines.push("layout     " + curve.layout);
@@ -100,8 +116,8 @@ export function renderCurve(curve: BondingCurveAccount): string {
   lines.push("virtual    " + formatAmount(curve.virtualQuoteReserves, quote) + " / " +
     formatAmount(curve.virtualTokenReserves, token, 4));
   lines.push("real       " + formatAmount(curve.realQuoteReserves, quote));
-  lines.push("price      " + spotPrice(curve, 0, 0).toExponential(4) + " quote base units per token base unit");
-  lines.push("progress   " + (nativeQuote ? formatPercent(Math.min(1, progress)) : "n/a (no completion target for this quote)"));
+  lines.push("price      " + curvePrice(curve));
+  lines.push("progress   " + (noTarget ? "n/a (no completion target for this quote)" : formatGraduation(graduation)));
   if (curve.creator !== null) {
     lines.push("creator    " + curve.creator.toBase58());
   }

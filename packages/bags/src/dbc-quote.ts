@@ -38,7 +38,7 @@ import type { DbcQuotePool } from "./index.js";
  *   - a pool before its activation point (conservative: the program's own check is not verified here);
  *   - a migrated pool, and a pool whose state the curve cannot hold.
  * The first-swap minimum fee only applies to a swap bundled with initialize_pool, which this quote is not.
- * Slippage bounds are not computed: this module builds no instruction.
+ * quoteDbcBoundedExactIn adds the minimum output for a slippage tolerance. This module builds no instruction.
  */
 
 /** Fee numerators are over 1e9. */
@@ -541,4 +541,51 @@ export function quoteDbcExactIn(request: DbcQuoteRequest): DbcQuoteResult {
       baseTransferFee: pool.poolType === 1 ? "none" : "not-applicable",
     },
   };
+}
+
+/** At 10,000 bps every minimum output is 0, which bounds nothing. */
+const MAX_SLIPPAGE_BPS = 9_999;
+
+export type DbcBoundedQuoteErrorCode =
+  | DbcQuoteErrorCode
+  /** slippageBps is missing, or is not a whole number from 0 to 9,999. */
+  | "invalid-slippage"
+  /** The minimum output rounds down to 0, which would bound nothing. */
+  | "zero-minimum-out";
+
+export interface DbcBoundedQuoteError {
+  code: DbcBoundedQuoteErrorCode;
+  message: string;
+}
+
+export type DbcBoundedQuoteResult =
+  | {
+    ok: true;
+    /** quoteDbcExactIn's quote, unchanged. */
+    quote: DbcQuote;
+    /** The least output the trader accepts. Same units as quote.amountOut. */
+    minimumOut: bigint;
+  }
+  | { ok: false; error: DbcBoundedQuoteError };
+
+/**
+ * An exact-in DBC quote with the least output the trader accepts:
+ * minimumOut = floor(amountOut x (10,000 - slippageBps) / 10,000).
+ *
+ * The bound is on amountOut, which is after every venue fee. slippageBps is the caller's choice and has no default.
+ * It is checked before the quote runs. A quote refusal is returned as quoteDbcExactIn gave it. Rounding down can
+ * loosen the bound by less than one base unit, which is a large share of a very small output: 2 units at 1 bps
+ * give a minimum of 1.
+ */
+export function quoteDbcBoundedExactIn(request: DbcQuoteRequest, slippageBps: number): DbcBoundedQuoteResult {
+  if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > MAX_SLIPPAGE_BPS) {
+    return { ok: false, error: { code: "invalid-slippage", message: "slippageBps must be a whole number from 0 to 9,999" } };
+  }
+  const result = quoteDbcExactIn(request);
+  if (!result.ok) return result;
+  const minimumOut = (result.quote.amountOut * (BASIS_POINTS - BigInt(slippageBps))) / BASIS_POINTS;
+  if (minimumOut === 0n) {
+    return { ok: false, error: { code: "zero-minimum-out", message: "the minimum output rounds down to 0 at this slippage" } };
+  }
+  return { ok: true, quote: result.quote, minimumOut };
 }

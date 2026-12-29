@@ -20,19 +20,34 @@ function supportedLocale(locale: Locale): Locale {
   }
 }
 
+function localeFormats(locale: Locale) {
+  return {
+    /** `signDisplay: "negative"` keeps the sign of every negative value and
+     * drops it for negative zero, both -0 itself and a negative that rounds to
+     * zero at 20 fraction digits, so neither renders as "-0". */
+    number: new Intl.NumberFormat(locale, { maximumFractionDigits: 20, signDisplay: "negative" }),
+    integer: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
+    decimalSeparator: new Intl.NumberFormat(locale).formatToParts(0.1).find(part => part.type === "decimal")!.value,
+  } as const;
+}
+
+/** Building an Intl.NumberFormat costs far more than one format() call. So each
+ * supported locale has one fixed set, built when the module loads. The options
+ * never vary, so the table cannot grow. Index it only with a checked locale. */
+const FORMATS: Readonly<Record<Locale, ReturnType<typeof localeFormats>>> = { en: localeFormats("en"), sv: localeFormats("sv") };
+
 /** Unicode control characters (C0, DEL, C1) and bidirectional formatting
  * characters. Either can break a display line or make a unit read as a
  * different unit (U+202E turns "LOS" into "SOL" on screen). */
 const UNIT_FORBIDDEN = /[\p{Cc}\p{Bidi_Control}]/u;
 
-/** `signDisplay: "negative"` keeps the sign of every negative value and drops
- * it for negative zero, both -0 itself and a negative that rounds to zero at
- * 20 fraction digits, so neither renders as "-0". */
+/** Locale grouping with up to 20 fraction digits. Negative zero renders as "0".
+ * So does a negative value that rounds to zero. */
 export function formatNumber(value: number | bigint, locale: Locale = currentLocale()): string {
   if (typeof value !== "bigint" && (typeof value !== "number" || !Number.isFinite(value))) {
     throw new TypeError("expected a finite number or bigint");
   }
-  return new Intl.NumberFormat(supportedLocale(locale), { maximumFractionDigits: 20, signDisplay: "negative" }).format(value);
+  return FORMATS[supportedLocale(locale)].number.format(value);
 }
 
 /** Exact fixed-scale display only. No rounding, inferred units, conversions,
@@ -46,13 +61,12 @@ export function formatAmount(baseUnits: bigint, decimals: number, unit: string, 
   if (typeof unit !== "string") throw new TypeError("explicit amount unit required");
   if (UNIT_FORBIDDEN.test(unit)) throw new TypeError("amount unit must not contain control or bidirectional formatting characters");
   if (unit.trim() === "" || unit !== unit.trim()) throw new TypeError("explicit amount unit required");
-  const checkedLocale = supportedLocale(locale);
+  const { integer, decimalSeparator } = FORMATS[supportedLocale(locale)];
   const magnitude = baseUnits < 0n ? -baseUnits : baseUnits;
   const digits = magnitude.toString().padStart(decimals + 1, "0");
   const integral = BigInt(decimals === 0 ? digits : digits.slice(0, -decimals));
   const signed = baseUnits < 0n ? (integral === 0n ? -0 : -integral) : integral;
-  const number = new Intl.NumberFormat(checkedLocale, { maximumFractionDigits: 0 }).format(signed);
+  const number = integer.format(signed);
   if (decimals === 0) return number + " " + unit;
-  const separator = new Intl.NumberFormat(checkedLocale).formatToParts(0.1).find(part => part.type === "decimal")!.value;
-  return number + separator + digits.slice(-decimals) + " " + unit;
+  return number + decimalSeparator + digits.slice(-decimals) + " " + unit;
 }

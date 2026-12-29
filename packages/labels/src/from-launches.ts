@@ -12,7 +12,7 @@ import { EVIDENCE_THRESHOLD, type LabelRecord } from "./labels.js";
 
 export interface LaunchRecord {
   mint: string;
-  /** Symbol when known; used in the label text, never as identity. */
+  /** Symbol when known; used in the label text, never as identity. Null or blank text reads as unknown. */
   symbol?: string;
   /** The wallet that created the mint, base58. */
   creator: string;
@@ -30,7 +30,9 @@ export function labelsFromLaunches(launches: LaunchRecord[]): LabelRecord[] {
   const records: LabelRecord[] = [];
   for (const launch of launches) {
     if (launch.creator.length === 0 || launch.mint.length === 0) continue;
-    const suffix = launch.symbol === undefined ? "" : " (" + launch.symbol + ")";
+    // A JSON null or a blank symbol names nothing, so it adds no suffix. Other text stays as given.
+    const symbol = "" + (launch.symbol ?? "");
+    const suffix = symbol.trim() === "" ? "" : " (" + symbol + ")";
     records.push({
       address: launch.creator,
       label: "creator of " + launch.mint.slice(0, 6) + "..." + suffix,

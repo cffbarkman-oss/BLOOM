@@ -6,6 +6,8 @@
  * distribution to a user that the risk model reasoned over.
  */
 
+import { giniOfAscending, shareRatio, sortedConcentration } from "./concentration-report.js";
+
 export type HolderIdentity = "owner" | "token-account";
 export type HolderIdentityScope = HolderIdentity | "mixed" | "unknown";
 
@@ -97,22 +99,7 @@ export interface ConcentrationReport {
  */
 
 export function giniCoefficient(values: number[]): number {
-  const sorted = values.filter((value) => value > 0).sort((a, b) => a - b);
-  const count = sorted.length;
-  if (count === 0) {
-    return 0;
-  }
-  let total = 0;
-  let weighted = 0;
-  for (let i = 0; i < count; i += 1) {
-    const value = sorted[i] as number;
-    total += value;
-    weighted += (i + 1) * value;
-  }
-  if (total === 0) {
-    return 0;
-  }
-  return (2 * weighted) / (count * total) - (count + 1) / count;
+  return giniOfAscending(values.filter((value) => value > 0).sort((a, b) => a - b));
 }
 
 /** Herfindahl-Hirschman index over shares that sum to ~1. */
@@ -138,20 +125,6 @@ function mergeBalances(holders: HolderBalance[]): HolderBalance[] {
   return [...merged.values()];
 }
 
-/** Convert a decimal share (including scientific notation) into an exact rational. */
-function shareRatio(share: number): { numerator: bigint; denominator: bigint } {
-  if (!Number.isFinite(share) || share < 0 || share > 1) {
-    throw new RangeError("whaleShare must be finite and within [0, 1]");
-  }
-  const [decimal = "0", exponent = "0"] = share.toString().split("e");
-  const [whole = "0", fractional = ""] = decimal.split(".");
-  const numerator = BigInt(whole + fractional);
-  const scale = fractional.length - Number(exponent);
-  return scale < 0
-    ? { numerator: numerator * 10n ** BigInt(-scale), denominator: 1n }
-    : { numerator, denominator: 10n ** BigInt(scale) };
-}
-
 /**
  * Produces a concentration report.
  *
@@ -167,71 +140,15 @@ export function analyseConcentration(
   options: ConcentrationOptions = {},
 ): ConcentrationReport {
   const exclude = new Set(options.exclude ?? []);
-  const cuts = options.topCuts ?? [1, 5, 10, 20];
-  const whaleRatio = shareRatio(options.whaleShare ?? 0.01);
+  // An invalid share is refused before any fault in the balances.
+  shareRatio(options.whaleShare ?? 0.01);
 
   const snapshotSupply = assertHolderConservation(holders.map(holder => holder.amount), totalSupply);
   if (totalSupply === null) throw new RangeError("total supply unavailable");
   if (totalSupply === 0n) throw new RangeError("total supply is zero; concentration unavailable");
-  const merged = mergeBalances(holders);
-  const entries: HolderBalance[] = [];
-  let observed = 0n;
-  for (const { owner, amount, identity } of merged) {
-    if (amount <= 0n) {
-      continue;
-    }
-    if (exclude.has(owner)) {
-      continue;
-    }
-    entries.push({ owner, amount, identity });
-    observed += amount;
-  }
+  const entries = mergeBalances(holders).filter(({ owner, amount }) => amount > 0n && !exclude.has(owner));
   entries.sort((a, b) => (a.amount === b.amount ? 0 : a.amount > b.amount ? -1 : 1));
 
-  const denominator = totalSupply;
-  const divisor = Number(denominator);
-  if (!Number.isFinite(divisor)) throw new RangeError("total supply cannot be represented for concentration ratios");
-
-  const shares: HolderShare[] = entries.map((entry) => ({
-    owner: entry.owner,
-    identity: entry.identity ?? "owner",
-    amount: entry.amount,
-    share: Number(entry.amount) / divisor,
-  }));
-
-  const topShares: Record<string, number> = {};
-  for (const cut of cuts) {
-    let sum = 0;
-    for (let i = 0; i < Math.min(cut, shares.length); i += 1) {
-      sum += (shares[i] as HolderShare).share;
-    }
-    topShares[String(cut)] = sum;
-  }
-
-  const shareValues = shares.map((entry) => entry.share);
-  const hhi = herfindahlIndex(shareValues);
-  const thresholdNumerator = whaleRatio.numerator * denominator;
-  const whaleThreshold = (thresholdNumerator + whaleRatio.denominator - 1n) / whaleRatio.denominator;
-
-  let whaleCount = 0;
-  for (const entry of entries) {
-    if (denominator > 0n && entry.amount * whaleRatio.denominator >= thresholdNumerator) {
-      whaleCount += 1;
-    }
-  }
-
-  return {
-    identity: holderIdentityScope(entries),
-    holderCount: entries.length,
-    snapshotSupply,
-    observedSupply: observed,
-    totalSupply: denominator,
-    top: shares.slice(0, 50),
-    topShares,
-    hhi,
-    effectiveHolders: hhi === 0 ? 0 : 1 / hhi,
-    gini: giniCoefficient(shareValues),
-    whaleThreshold,
-    whaleCount,
-  };
+  // Conservation covers the excluded owners as well, so the snapshot supply keeps their balances.
+  return { ...sortedConcentration(entries, totalSupply, options), snapshotSupply };
 }

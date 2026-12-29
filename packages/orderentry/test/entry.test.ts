@@ -195,9 +195,8 @@ test("the preview states the worst case before signing", () => {
   assert.match(result.sentence, /wallet needs 3000000 lamports/);
 });
 
-test("a minimum above the quote is not negative slippage", () => {
-  const result = preview(quote({ minOut: 1_100_000n }), 1_000_000n);
-  assert.equal(result.slippageBps, 0);
+test("preview refuses a minimum above the quoted output", () => {
+  assert.throws(() => preview(quote({ minOut: 1_100_000n }), 1_000_000n), OrderEntryError);
 });
 
 test("AUD-008: cancelled completions cannot occupy a new request", () => {

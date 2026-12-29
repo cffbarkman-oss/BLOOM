@@ -14,12 +14,28 @@ const unknown = Object.freeze({ status: "unknown" } as const);
 /** Shown identity must be the stored string. The blank Braille cell (U+2800) is not default-ignorable. */
 const invisibleText = /[\p{Default_Ignorable_Code_Point}\p{Cc}\u2800]/u;
 
+/**
+ * Copies the own fields as descriptors onto the same prototype, so no accessor runs and
+ * validation refuses the copy wherever it would refuse the original.
+ * `nested` names a data field whose value is copied too.
+ */
+function copyOwnFields<T>(value: T, nested?: string): T {
+  // Never a valid section, whatever it holds: validation must still see it as it is.
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+  const fields: Record<string, PropertyDescriptor> = Object.getOwnPropertyDescriptors(value);
+  const inner = nested === undefined ? undefined : fields[nested];
+  // Before the copy exists, because a frozen input gives fields that cannot be redefined.
+  if (inner && "value" in inner) inner.value = copyOwnFields<unknown>(inner.value);
+  return Object.create(Object.getPrototypeOf(value) as object | null, fields) as T;
+}
+
+/** Holds copies of its inputs: a later edit by the caller never reaches the configuration. */
 export function quickPreset(input: {
   identity: IdentityDisclosure;
   fixedSupply: Amount;
 }): ProjectConfiguration {
   return {
-    identity: input.identity,
+    identity: copyOwnFields(input.identity),
     warnings: unknown,
     authority: {
       creatorMintAuthority: "none", creatorFreezeAuthority: "none",
@@ -29,7 +45,7 @@ export function quickPreset(input: {
     requiredDisclosures: { identity: true, warnings: true, authority: true, fees: true },
     layout: { sectionOrder: [...SECTIONS], hiddenSections: [] },
     content: [],
-    supply: { fixedSupply: input.fixedSupply, team: { kind: "none", allocationBps: 0 }, ecosystemBps: 0 },
+    supply: { fixedSupply: copyOwnFields(input.fixedSupply, "asset"), team: { kind: "none", allocationBps: 0 }, ecosystemBps: 0 },
     creatorBuy: false,
     path: {
       kind: "curve", quoteReference: unknown, poolId: unknown, lpControl: unknown,
@@ -38,9 +54,14 @@ export function quickPreset(input: {
   };
 }
 
-/** Never infer a public association from missing visibility. */
+/**
+ * Public only from an own data field equal to "public". An accessor never runs and counts as
+ * private, like a missing or inherited field. A null association throws, because nothing was checked.
+ */
 export function walletVisibility(association: WalletAssociation): "private" | "public" {
-  return association.visibility === "public" ? "public" : "private";
+  const field = Object.getOwnPropertyDescriptor(association, "visibility");
+  return typeof association === "object" && field !== undefined && "value" in field && field.value === "public"
+    ? "public" : "private";
 }
 
 type Dict = Record<string, unknown>;
@@ -126,7 +147,13 @@ class StructuralChecks {
   }
 
   evidence(value: unknown, path: string, check: Check): void {
-    const status = (value as Dict | null)?.status;
+    const field = value === null || value === undefined ? undefined : Object.getOwnPropertyDescriptor(value, "status");
+    if (field && !("value" in field)) {
+      // Never run it: it may throw, or answer differently for the next reader.
+      this.reject(path + ".status", "expected an enumerable data field");
+      return;
+    }
+    const status: unknown = field?.value;
     if (status === "unknown") {
       this.object(value, path, ["status"]);
     } else if (status === "unavailable") {

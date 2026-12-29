@@ -7,6 +7,7 @@ import {
   type PaperAccount, type PaperAccountId, type PaperFill, type PaperOrder,
   type PaperOrderId, type PaperReceiptId, type PaperResult, type SimulatedResultsDisclosure,
 } from "./types.js";
+import { validId } from "./validation.js";
 
 interface ReceiptBase extends PaperResult {
   readonly id: PaperReceiptId;
@@ -77,10 +78,6 @@ function nonempty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function namespaced(value: unknown, prefix: string): boolean {
-  return typeof value === "string" && value.startsWith(prefix) && nonempty(value.slice(prefix.length));
-}
-
 function timestamp(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
@@ -143,7 +140,7 @@ export class PaperLedger {
   }
 
   #events(accountId: PaperAccountId): PaperReceipt[] {
-    if (!namespaced(accountId, "paper:account:")) {
+    if (!validId(accountId, "paper:account:")) {
       this.#fail("invalid-input", "Expected a paper account id");
     }
     const receipts = this.#log.filter((receipt) => receipt.accountId === accountId);
@@ -189,7 +186,7 @@ export class PaperLedger {
    * history. It refuses the same ids as snapshot() and derives status and units by the same rules.
    */
   #view(accountId: PaperAccountId, orderId?: PaperOrderId, baseAssetId?: string): AccountView {
-    if (!namespaced(accountId, "paper:account:")) {
+    if (!validId(accountId, "paper:account:")) {
       this.#fail("invalid-input", "Expected a paper account id");
     }
     let creatorId: string | undefined;
@@ -260,7 +257,7 @@ export class PaperLedger {
 
   registerOrder(input: PaperOrder): PaperReceipt {
     this.#validateResult(input);
-    if (!namespaced(input.id, "paper:order:") ||
+    if (!validId(input.id, "paper:order:") ||
         !nonempty(input.baseAssetId) || input.baseAssetId === PAPER_QUOTE_ASSET ||
         !nonempty(input.quoteRequestId) || (input.side !== "buy" && input.side !== "sell") ||
         typeof input.baseUnits !== "bigint" || input.baseUnits <= 0n || !timestamp(input.createdAtMs)) {
@@ -288,7 +285,7 @@ export class PaperLedger {
    */
   recordFill(input: PaperFill): PaperReceipt {
     this.#validateResult(input);
-    if (!namespaced(input.id, "paper:fill:") || !namespaced(input.orderId, "paper:order:") ||
+    if (!validId(input.id, "paper:fill:") || !validId(input.orderId, "paper:order:") ||
         !nonempty(input.baseAssetId) || input.baseAssetId === PAPER_QUOTE_ASSET ||
         !nonempty(input.quoteRequestId) || (input.side !== "buy" && input.side !== "sell") ||
         typeof input.baseUnits !== "bigint" || input.baseUnits <= 0n ||

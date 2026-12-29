@@ -102,6 +102,12 @@ export interface SocialVisibility {
   isRemovedFromListings?(target: SocialTarget): boolean;
   isPostingRestricted?(principalId: string): boolean;
   labels?(target: SocialTarget): readonly ModerationGround[];
+  /** Optional: the answers above from one read of the state behind them, for a
+   * call that asks about many targets. A view must answer every question that
+   * its port answers. Only isPostingRestricted may be missing: a write asks
+   * that live. A view never sees a later change, so it ends with the call that
+   * took it. */
+  view?(): SocialVisibility;
 }
 export type SocialFeedKind = "home" | "profile" | "asset";
 

@@ -187,6 +187,10 @@ export class RouteQuoteService {
     const context = observation.context;
     const report = observation.state === "observed" ? observation.value : undefined;
     const missing = observation.state === "unavailable" ? "unavailable" : "unknown";
+    // Evidence screens wording before `field` checks the format, so a mint that hides a
+    // character would blank only itself. Such a mint discredits the report: withdraw it all.
+    const feeMint = report?.fees?.feeMint;
+    if (feeMint != null && text(feeMint) && !address(feeMint)) throw new TypeError("Invalid fee mint");
     const field = <T>(name: string, value: T | null | undefined, valid: (value: T) => boolean): Evidence<T> => {
       const entry = this.tools.evidence("fact", "venue.route-quote." + name,
         value == null ? { state: missing } : { state: "observed", value }, context);
@@ -206,7 +210,7 @@ export class RouteQuoteService {
     };
     const fees = {
       feeBps: field("feeBps", report?.fees?.feeBps, basisPoints),
-      feeMint: field("feeMint", report?.fees?.feeMint, address),
+      feeMint: field("feeMint", feeMint, address),
       signatureFeeLamports: field("signatureFeeLamports", report?.fees?.signatureFeeLamports, units),
       prioritizationFeeLamports: field("prioritizationFeeLamports", report?.fees?.prioritizationFeeLamports, units),
       rentFeeLamports: field("rentFeeLamports", report?.fees?.rentFeeLamports, units),

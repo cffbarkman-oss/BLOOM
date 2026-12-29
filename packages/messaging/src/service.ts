@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { decodeCursor, paginate, MAX_LIMIT, rollingBudget, type Page } from "@bark/api";
+import { decodeCursor, encodeCursor, paginate, MAX_LIMIT, rollingBudget, type Page } from "@bark/api";
 import { requireReconCompliance } from "@bark/compliance";
 import {
   FileCommunityRepository, InMemoryCommunityRepository, hasRole, requireRead,
@@ -12,8 +12,9 @@ import {
 import { detectSecret } from "@bark/support";
 import { requireRoomCompliance, type Eligibility } from "./gates.js";
 import type {
-  Conversation, Membership, Message, MessageEvent, MessageModerationPort, MessageRequest, MessageScope,
-  MessageTarget, MessagingOptions, MessagingPageOptions, MessagingRecord, RequestState, Room, RoomInput,
+  ChannelDigest, ChannelDigestAuthor, ChannelDigestWindow, Conversation, ConversationSummary, Membership, Message, MessageEvent,
+  MessageModerationPort, MessageRequest, MessageScope, MessageTarget, MessagingOptions, MessagingPageOptions, MessagingRecord,
+  RequestState, Room, RoomInput,
 } from "./types.js";
 
 export class MessagingDenied extends Error {
@@ -36,9 +37,11 @@ export class MessagingRateLimited extends Error {
 function invalid(): never { throw new MessagingInputError(); }
 function denied(): never { throw new MessagingDenied(); }
 function conflict(): never { throw new MessagingConflict(); }
+/** With the `u` flag the surrogate range matches only an unpaired surrogate. No
+ * page cursor can name such an id. */
 function id(value: unknown): asserts value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 256 ||
-      /[\s\u0000-\u001f\u007f-\u009f]/u.test(value)) invalid();
+      /[\s\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value)) invalid();
 }
 function time(value: unknown): asserts value is number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) invalid();
@@ -47,6 +50,10 @@ function positive(value: unknown): asserts value is number {
   time(value);
   if (value === 0) invalid();
 }
+/** The last second a JavaScript Date can show. A later clock reading is a host fault. */
+const LAST_SECOND = 8_640_000_000_000;
+/** Up to this retention, `at + retentionSeconds` is a safe integer for every clock reading. */
+const MAX_RETENTION_SECONDS = Number.MAX_SAFE_INTEGER - LAST_SECOND;
 function exact(value: unknown, keys: readonly string[]): asserts value is Record<string, unknown> {
   if (value === null || typeof value !== "object" ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
@@ -146,11 +153,17 @@ function messageEvent(s: State, event: MessagingRecord, message: Message, kind: 
   s.messages.set(message.id, message);
   s.events.push({ id: event.id, messageId: message.id, revision: message.revision, state: message.state, kind, at: event.at });
 }
-function rememberContent(s: State, message: Message, source: ContentRevision): void {
+/** Copied states share the inner history maps. A replay therefore copies such a
+ * map before adding a revision. `own` holds these copies, which no other state has. */
+function rememberContent(s: State, own: WeakSet<object>, message: Message, source: ContentRevision): void {
   s.content.set(message.id, source);
-  const history = s.contentHistory.get(message.id) ?? new Map<number, ContentRevision>();
+  let history = s.contentHistory.get(message.id);
+  if (!history || !own.has(history)) {
+    history = new Map(history);
+    own.add(history);
+    s.contentHistory.set(message.id, history);
+  }
   history.set(message.revision, source);
-  s.contentHistory.set(message.id, history);
 }
 function charge(s: State, r: GuardedWrite, message: Message): void {
   s.charges.push({ at: r.at, actorId: r.actorId,
@@ -187,9 +200,10 @@ function abuseWrite(s: State, r: GuardedWrite, message: Message): void {
 function throttleKey(roomId: string, actorId: string): string {
   return JSON.stringify([roomId, actorId]);
 }
-function appealReason(reason: string): void {
+/** As in `storedContent`, a stored reason keeps every check except the current content policy. */
+function appealReason(reason: string, enforceContentPolicy = true): void {
   if (typeof reason !== "string" || reason.length > 2000) invalid();
-  sanitized(reason, []);
+  sanitized(reason, [], enforceContentPolicy);
 }
 function validateConversation(s: State, conversation: Conversation, at: number, expected: readonly [string, string], origin: Conversation["origin"]): void {
   exact(conversation, ["id", "participants", "origin", "createdAt"]);
@@ -219,6 +233,28 @@ function emptyState(): State {
     abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), recordIds: new Set(), abuseConfigured: false, lastAt: 0,
   };
 }
+/** The same facts in new containers, for `replay` to extend. States may share the
+ * facts, because replay replaces a fact and never edits it. The inner history
+ * maps are shared as well: see `rememberContent`. */
+function copyState(s: State): State {
+  return {
+    rooms: new Map(s.rooms), memberships: new Map(s.memberships), conversations: new Map(s.conversations), pairConversations: new Map(s.pairConversations),
+    requests: new Map(s.requests), pairRequests: new Map(s.pairRequests), messages: new Map(s.messages), content: new Map(s.content),
+    contentHistory: new Map(s.contentHistory), events: [...s.events], charges: [...s.charges],
+    abuseEvidence: new Map(s.abuseEvidence), abuseHolds: new Map(s.abuseHolds), abuseAppeals: new Map(s.abuseAppeals),
+    throttleUntil: new Map(s.throttleUntil), recordIds: new Set(s.recordIds), abuseConfigured: s.abuseConfigured, lastAt: s.lastAt,
+  };
+}
+/** `state` is the replay of exactly `records`, the detached copies that the
+ * repository handed out while `reader` was its reader. Not changed once
+ * another call can hold it. */
+interface Replayed {
+  readonly state: State;
+  readonly records: MessagingRecord[];
+  readonly reader: () => readonly MessagingRecord[];
+}
+/** What one call works with: the state at `at`, and the replay it came from. */
+type Snapshot = State & { readonly at: number; readonly from: Replayed };
 
 /** Validate every historical transition, including superseded content. External
  * grants/evidence are checked at live access; replay is not proof that they
@@ -226,6 +262,7 @@ function emptyState(): State {
  * `s` is extended in place with the same checks when given; after a throw it
  * is partly updated and must be discarded. */
 function replay(records: readonly MessagingRecord[], s: State = emptyState()): State {
+  const own = new WeakSet<object>();
   for (const r of records) {
     id(r.id); time(r.at);
     if (r.at < s.lastAt || s.recordIds.has(r.id)) invalid();
@@ -314,7 +351,7 @@ function replay(records: readonly MessagingRecord[], s: State = emptyState()): S
           ...prior, revision: prior.revision + 1, updatedAt: r.at, content: m.content,
         })) invalid();
         abuseWrite(s, r, m);
-        rememberContent(s, m, { original: r.original, content: m.content });
+        rememberContent(s, own, m, { original: r.original, content: m.content });
         messageEvent(s, r, m, r.kind); charge(s, r, m);
         break;
       }
@@ -328,7 +365,7 @@ function replay(records: readonly MessagingRecord[], s: State = emptyState()): S
         if (!source) invalid();
         const message: Message = { ...prior, content: source.content, revision: prior.revision + 1, updatedAt: r.at };
         abuseWrite(s, r, message);
-        rememberContent(s, message, source);
+        rememberContent(s, own, message, source);
         messageEvent(s, r, message, "reverted");
         charge(s, r, message);
         break;
@@ -360,7 +397,7 @@ function replay(records: readonly MessagingRecord[], s: State = emptyState()): S
           if (!source) invalid();
           const message: Message = { ...prior, content: source.content, revision, state: "active", updatedAt: r.at };
           abuseWrite(s, r, message);
-          rememberContent(s, message, source);
+          rememberContent(s, own, message, source);
           messageEvent(s, r, message, "restored");
           charge(s, r, message);
         }
@@ -390,7 +427,7 @@ function replay(records: readonly MessagingRecord[], s: State = emptyState()): S
         exact(r.appeal, ["id", "actionId", "appellantId", "reason", "createdAt"]);
         if (r.appeal.id !== r.id || r.appeal.actionId !== hold || r.appeal.appellantId !== r.actorId ||
             r.appeal.createdAt !== r.at) invalid();
-        appealReason(r.appeal.reason);
+        appealReason(r.appeal.reason, false);
         s.abuseEvidence.set(hold, pendingAbuseAppeal(prior));
         s.abuseAppeals.set(r.id, { state: "pending", appeal: r.appeal });
         break;
@@ -405,12 +442,22 @@ export function messagingPageScope(viewer: string, scope: MessageScope, list: "m
   return "messaging:" + createHash("sha256").update(JSON.stringify([viewer, scope.kind, scope.id, list])).digest("hex");
 }
 
-function page<T extends { readonly id: string }>(items: T[], options: MessagingPageOptions, viewer: string,
-  scope: MessageScope, list: "messages" | "events"): Page<T> {
-  const cursorScope = messagingPageScope(viewer, scope, list);
+/** The entries after the cursor. `all` is the whole list of one scope, before any
+ * entry is hidden from this viewer. So a position still holds when its own entry
+ * has since been hidden. A cursor that names no entry of this list restarts it.
+ * `page` refuses a malformed cursor or one of another list. */
+function afterCursor<T extends { readonly id: string }>(all: T[], options: MessagingPageOptions, cursorScope: string): T[] {
+  const position = options.after === undefined ? null : decodeCursor(options.after, cursorScope);
+  return position === null ? all : all.slice(all.findIndex(entry => entry.id === position) + 1);
+}
+function pageLimit(limit: number | undefined): number {
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT)) invalid();
+  return limit ?? 50;
+}
+/** One page of `items`, which already start after the cursor. */
+function page<T extends { readonly id: string }>(items: T[], options: MessagingPageOptions, cursorScope: string): Page<T> {
   if (options.after !== undefined && decodeCursor(options.after, cursorScope) === null) invalid();
-  if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > MAX_LIMIT)) invalid();
-  return structuredClone(paginate(items, options.limit ?? 50, options.after, cursorScope));
+  return structuredClone(paginate(items, pageLimit(options.limit), undefined, cursorScope));
 }
 
 /** Private local reference service over one append-only journal. Trusted
@@ -420,12 +467,18 @@ export class MessagingService {
   private uncertain = false;
   private sweeping = false;
   private lastClock = 0;
+  /** The last validated replay that the repository vouched for. Another call may
+   * still hold it, so it is replaced and never changed. It holds private text:
+   * a # field stays out of a serialized or logged service. */
+  #kept?: Replayed;
   private readonly options: MessagingOptions;
   private readonly hosts: readonly string[];
 
   constructor(private readonly repository: CommunityRepository<MessagingRecord>, private readonly clock: () => number,
     options: MessagingOptions) {
     for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"] as const) positive(options[k]);
+    // A deadline that can overflow is a fault of this setting, never of a sender.
+    if (options.retentionSeconds > MAX_RETENTION_SECONDS) invalid();
     if (options.requestMax >= options.accountMax || typeof options.relationship !== "function" ||
         typeof options.eligibility !== "function" || (options.moderationSnapshot !== undefined && options.moderation === undefined)) invalid();
     validateAllowedHosts(options.allowedHosts ?? []);
@@ -448,7 +501,7 @@ export class MessagingService {
     // A bad clock reading is a host fault, not caller input. It must never
     // surface as MessagingInputError (HTTP 400, stored against the idempotency key).
     const at = this.clock();
-    if (!Number.isSafeInteger(at) || at < 0) throw new Error("Messaging clock unavailable");
+    if (!Number.isSafeInteger(at) || at < 0 || at > LAST_SECOND) throw new Error("Messaging clock unavailable");
     return at;
   }
   private requireCertain(): void {
@@ -456,131 +509,147 @@ export class MessagingService {
   }
   private rawState(): State {
     this.requireCertain();
-    try { return replay(this.repository.all()); }
+    try { return this.load().state; }
     catch { throw new Error("Invalid messaging journal"); }
   }
+  /** Whether the repository can name the records that came after a known one. */
+  private get incremental(): boolean { return typeof this.repository.since === "function"; }
+  /** The records after `from`, or undefined when the repository does not vouch
+   * that its present reader starts with exactly the records of `from`. A
+   * repository without `since` vouches for nothing. So its journal is read once
+   * and held against `from`, whose replay then serves the whole call. */
+  private added(from: Replayed): readonly MessagingRecord[] | undefined {
+    if (!this.incremental) return this.rows(from.records).slice(from.records.length);
+    if (this.repository.all !== from.reader) return undefined;
+    return this.repository.since?.(from.records.length, from.records.at(-1)?.id ?? "", from.reader);
+  }
+  private extend(from: Replayed, added: readonly MessagingRecord[]): Replayed {
+    return { state: replay(added, copyState(from.state)), records: [...from.records, ...added], reader: from.reader };
+  }
+  /** Read the whole journal. It must still start with the records in `prefix`. */
+  private rows(prefix: readonly MessagingRecord[], reader = this.repository.all): MessagingRecord[] {
+    const records = [...reader.call(this.repository)];
+    if (prefix.some((record, i) => !isDeepStrictEqual(records[i], record))) throw new Error("Invalid messaging journal");
+    return records;
+  }
+  private readAll(prefix: readonly MessagingRecord[] = []): Replayed {
+    const reader = this.repository.all, records = this.rows(prefix, reader);
+    return { state: replay(records), records, reader };
+  }
+  /** The replay of the whole journal as it is now. The kept replay is only a
+   * start: on every call the repository must confirm it and name what came
+   * after. A refused record leaves it as it was, so it is refused again.
+   * Without `since` nothing is kept, and one read is the journal as it is now. */
+  private load(): Replayed {
+    if (!this.incremental) return this.readAll();
+    const kept = this.#kept, added = kept && this.added(kept);
+    if (kept && added?.length === 0) return kept;
+    return this.confirm(kept && added ? this.extend(kept, added) : this.readAll());
+  }
+  /** Keep `from` if the repository vouches for it, and return what is current.
+   * The repository is host code, so the journal can grow inside this question
+   * too, whatever it answers. So the named records are applied to the result
+   * before anything is kept. If one of them is refused, the kept replay stays as
+   * it was. After a refusal to answer, nothing is kept and the journal is read in
+   * full, even if `from` was just read that way. It asks only once, so a busy
+   * journal cannot hold a call here. */
+  private confirm(from: Replayed): Replayed {
+    const added = this.added(from), current = added && added.length > 0 ? this.extend(from, added) : from;
+    this.#kept = added && from;
+    return added ? current : this.readAll(from.records);
+  }
   private base(at: number, actorId: string) { return { id: "message-event-" + randomUUID(), at, actorId }; }
-  private append(record: MessagingRecord): void {
-    replay([...this.repository.all(), record]);
+  /** The last look before a write. Host code has run since `s` was read. If it
+   * wrote a removal, this record must be refused, because a record behind such
+   * a removal would make the whole journal invalid for good. */
+  private append(s: Snapshot, record: MessagingRecord): void {
+    const added = this.incremental ? undefined : this.added(s.from);
+    const now = !added ? this.load() : added.length > 0 ? this.extend(s.from, added) : s.from;
+    replay([record], copyState(now.state));
     if (Object.hasOwn(record, "abuse") || record.kind === "abuse-throttled" || record.kind === "abuse-appeal")
       requireReconCompliance("privacy");
     this.persist(record);
   }
   private persist(record: MessagingRecord): void {
-    try { this.repository.append(record); }
+    // The repository is host code, and an edited message shares its scope with
+    // the kept state. So the repository gets a copy.
+    const detached = structuredClone(record);
+    try { this.repository.append(detached); }
     catch { this.uncertain = true; throw new Error("Messaging journal outcome unknown; reopen and validate"); }
   }
-  private state(): State & { readonly at: number } {
-    const { s, at } = this.sweep();
-    return { ...s, at };
+  private state(): Snapshot {
+    const { now, at } = this.sweep();
+    return { ...now.state, at, from: now };
+  }
+  /** Host code reached from `read` keeps its own refusal of a nested sweep. */
+  private journal<T>(read: () => T): T {
+    try { return read(); }
+    catch (error) {
+      if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
+      throw new Error("Invalid messaging journal");
+    }
+  }
+  private exclusive<T>(run: () => T): T {
+    if (this.sweeping) throw new Error("Messaging expiry already in progress");
+    this.sweeping = true;
+    try { return run(); } finally { this.sweeping = false; }
   }
   /** One durable record per expired message. The clock is host code that can
-   * call this service or write this journal, so it is read before the journal.
-   * Each record is then validated against that one validated state and
-   * persisted, and `s` stays equal to a replay of the journal. A failure
-   * throws: records before it stay durable and the caller never sees `s`.
+   * call this service or write this journal, so the journal is loaded before
+   * it is read and asked again afterwards. Each expiry is read back from the
+   * store and validated against one private copy of the state, so that copy
+   * stays equal to a replay of the journal. A failure throws: records before
+   * it stay durable, and the caller never sees the copy, nor is it kept.
    * The repository is host code too: a call it makes while records are being
    * written must not record an expiry that this sweep also records. */
-  private sweep(): { readonly s: State; readonly at: number; readonly expired: number } {
+  private sweep(): { readonly now: Replayed; readonly at: number; readonly expired: number } {
     this.requireCertain();
-    if (this.sweeping) throw new Error("Messaging expiry already in progress");
-    let initial: readonly MessagingRecord[];
-    let readAll: () => readonly MessagingRecord[];
-    let s: State;
-    this.sweeping = true;
-    try {
-      try {
-        readAll = this.repository.all;
-        initial = readAll.call(this.repository);
-        s = replay(initial);
-      } catch (error) {
-        if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
-        throw new Error("Invalid messaging journal");
-      }
-    } finally { this.sweeping = false; }
+    const loaded = this.exclusive(() => this.journal(() => this.load()));
     const at = this.reading();
     this.requireCertain();
-    if (this.sweeping) throw new Error("Messaging expiry already in progress");
-    this.sweeping = true;
-    try {
-      const verified: MessagingRecord[] = [...initial];
-      const assertPrefix = (latest: readonly MessagingRecord[]): void => {
-        if (latest.length < verified.length) throw new Error("Invalid messaging journal");
-        for (let i = 0; i < verified.length; i += 1) {
-          if (!isDeepStrictEqual(latest[i], verified[i])) {
-            throw new Error("Invalid messaging journal");
-          }
-        }
-      };
-      let expectedCount: number;
-      let activeReader = this.repository.all;
-      try {
-        const sameReader = readAll === activeReader;
-        const delta = sameReader ? this.repository.since?.(initial.length, initial.at(-1)?.id ?? "", readAll) : undefined;
-        if (delta !== undefined) {
-          if (delta.length > 0) {
-            replay(delta, s);
-            verified.push(...delta);
-          }
-          expectedCount = initial.length + delta.length;
-        } else {
-          const latest = activeReader.call(this.repository);
-          assertPrefix(latest);
-          s = replay(latest);
-          verified.push(...latest.slice(verified.length));
-          expectedCount = latest.length;
-        }
-      } catch (error) {
-        if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
-        throw new Error("Invalid messaging journal");
-      }
-      if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+    return this.exclusive(() => {
+      let now = this.journal(() => {
+        const added = this.added(loaded);
+        return !added ? this.readAll(loaded.records) : added.length > 0 ? this.extend(loaded, added) : loaded;
+      });
+      if (at < now.state.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
       this.lastClock = at;
-      let expired = 0;
+      let expired = 0, confirmed = now === loaded;
       for (;;) {
-        const next = [...s.messages.values()].find(m => m.state !== "expired" && at >= m.expiresAt);
-        if (!next) break;
-        if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
-        const record: MessagingRecord = { id: "message-event-" + randomUUID(), at, kind: "expired", messageId: next.id };
-        this.persist(record);
-        expectedCount += 1;
-        expired += 1;
-        try {
-          const currentReader = this.repository.all;
-          const after = currentReader === activeReader
-            ? this.repository.since?.(expectedCount, record.id, activeReader)
-            : undefined;
-          if (after !== undefined) {
-            replay([record], s);
-            verified.push(record);
-            if (after.length > 0) {
-              replay(after, s);
-              verified.push(...after);
-              expectedCount += after.length;
-            }
-          } else {
-            activeReader = currentReader;
-            const latest = activeReader.call(this.repository);
-            assertPrefix(latest);
-            s = replay(latest);
-            verified.push(...latest.slice(verified.length));
-            expectedCount = latest.length;
-          }
-        } catch (error) {
-          if (error instanceof Error && error.message === "Messaging expiry already in progress") throw error;
-          throw new Error("Invalid messaging journal");
+        const next = [...now.state.messages.values()].find(m => m.state !== "expired" && at >= m.expiresAt);
+        if (at < now.state.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+        if (!next) {
+          // Without `since`, `now` is already all that the last read returned.
+          if (confirmed || !this.incremental) break;
+          // Records that arrive with the answer get the same two checks as all others.
+          const last = now;
+          now = this.journal(() => this.confirm(last));
+          if (now === last) break;
+          confirmed = true;
+          continue;
         }
-        if (s.messages.get(next.id)?.state !== "expired") throw new Error("Invalid messaging journal");
+        confirmed = false;
+        // Copied once. From here on `now` belongs to this sweep alone and grows in place.
+        if (expired === 0) now = { ...now, state: copyState(now.state), records: [...now.records] };
+        this.persist({ id: "message-event-" + randomUUID(), at, kind: "expired", messageId: next.id });
+        expired += 1;
+        this.journal(() => {
+          const added = this.added(now);
+          if (!added) { now = this.readAll(now.records); return; }
+          replay(added, now.state);
+          for (const record of added) now.records.push(record);
+        });
+        if (now.state.messages.get(next.id)?.state !== "expired") throw new Error("Invalid messaging journal");
       }
-      if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
-      return { s, at, expired };
-    } finally { this.sweeping = false; }
+      return { now, at, expired };
+    });
   }
 
   /** TODO(Q05): actual retention/erasure, legal hold, audit minimization and
    * backups require an approved policy. Expiration permanently suppresses
    * content in every local read/review, but raw append-only text stays private
-   * in the journal until an independently approved erasure design. */
+   * in the journal, and in the records kept here in memory, until an
+   * independently approved erasure design. */
   expire(): number {
     return this.sweep().expired;
   }
@@ -592,7 +661,7 @@ export class MessagingService {
   }
   private gate(room: Room, identity: CommunityIdentity, at: number): Eligibility {
     requireRoomCompliance(room);
-    const eligibility = this.options.eligibility(room, identity, at);
+    const eligibility = this.options.eligibility(structuredClone(room), identity, at);
     requireRoomCompliance(room);
     return eligibility;
   }
@@ -621,14 +690,31 @@ export class MessagingService {
       if (!conversation || !this.conversationAllowed(s, identity, conversation)) denied();
     }
   }
-  private messageVisible(s: State, identity: CommunityIdentity, m: Message, hidden = this.options.moderation): boolean {
+  /** `scopeAccess` as an answer. Any other failure still throws, such as
+   * compliance that is pending. */
+  private mayRead(s: State, identity: CommunityIdentity, scope: MessageScope, at: number): boolean {
+    try { this.scopeAccess(s, identity, scope, at); return true; }
+    catch (error) { if (error instanceof MessagingDenied) return false; throw error; }
+  }
+  private messageVisible(s: State, identity: CommunityIdentity, m: Message, hidden = this.options.moderation,
+    blocked = (authorId: string) => this.relationship(identity, authorId) === "blocked"): boolean {
     // A global social block also suppresses affected room messages. Unknown
     // relationship isn't a room membership grant or a fact about the author.
-    return !s.abuseHolds.has(m.id) && (m.scope.kind !== "room" || m.authorId === identity.principalId ||
-      this.relationship(identity, m.authorId) !== "blocked") &&
+    return !s.abuseHolds.has(m.id) && (m.scope.kind !== "room" || m.authorId === identity.principalId || !blocked(m.authorId)) &&
       (hidden === undefined || hidden(m.id) === false);
   }
-  private abuse(s: State, identity: CommunityIdentity, at: number, message: Message & { state: "active" }): NonNullable<GuardedWrite["abuse"]> | undefined {
+  /** Whether a message counts in the summary and the digest: active, and shown
+   * to this reader by `messages`. One read asks the host once per author. */
+  private counted(s: State, identity: CommunityIdentity): (m: Message) => boolean {
+    const hidden = this.listModeration(), asked = new Map<string, boolean>();
+    const blocked = (authorId: string): boolean => {
+      const known = asked.get(authorId) ?? this.relationship(identity, authorId) === "blocked";
+      asked.set(authorId, known);
+      return known;
+    };
+    return m => m.state === "active" && this.messageVisible(s, identity, m, hidden, blocked);
+  }
+  private abuse(s: Snapshot, identity: CommunityIdentity, at: number, message: Message & { state: "active" }): NonNullable<GuardedWrite["abuse"]> | undefined {
     // No heuristic collection or new evidence for private DMs. Existing
     // content and moderation policy still applies to them independently.
     if (message.scope.kind !== "room") return undefined;
@@ -663,7 +749,7 @@ export class MessagingService {
       // the recorded retry deadline. Repeated refusals cannot extend quotas
       // or amplify the moderation journal in that interval.
       if ((s.throttleUntil.get(throttleKey(roomId, principal)) ?? 0) <= at)
-        this.append({ ...this.base(at, principal), kind: "abuse-throttled", roomId, assessment });
+        this.append(s, { ...this.base(at, principal), kind: "abuse-throttled", roomId, assessment });
       throw new MessagingRateLimited(assessment.retryAfterSeconds, at);
     }
     return { synthetic: true, accountCreatedAt: created, assessment };
@@ -701,7 +787,7 @@ export class MessagingService {
     requireRoomCompliance(data);
     if (s.rooms.has(roomId)) conflict();
     const room: Room = { ...data, id: roomId, ownerId: principal, createdAt: at };
-    this.append({ ...this.base(at, principal), kind: "room", room });
+    this.append(s, { ...this.base(at, principal), kind: "room", room });
     return structuredClone(room);
   }
   setMembership(identity: CommunityIdentity, roomId: string, principalId: string, active: boolean): Membership {
@@ -726,7 +812,7 @@ export class MessagingService {
     }
     if (state === prior?.state) return structuredClone(prior);
     const membership = { roomId, principalId, state, updatedAt: at } as const;
-    this.append({ ...this.base(at, by), kind: "membership", membership });
+    this.append(s, { ...this.base(at, by), kind: "membership", membership });
     return structuredClone(membership);
   }
   room(identity: CommunityIdentity, roomId: string): Room {
@@ -753,7 +839,7 @@ export class MessagingService {
     if (this.relationship(identity, peerId) !== "friends" || s.pairRequests.get(k)?.state === "blocked") denied();
     if (s.pairConversations.has(k) || s.conversations.has(conversationId)) conflict();
     const conversation = { id: conversationId, participants: pair(principal, peerId), createdAt: at, origin: "friends" } as const;
-    this.append({ ...this.base(at, principal), kind: "conversation", conversation });
+    this.append(s, { ...this.base(at, principal), kind: "conversation", conversation });
     return structuredClone(conversation);
   }
   conversations(identity: CommunityIdentity): readonly Conversation[] {
@@ -767,7 +853,7 @@ export class MessagingService {
     if (s.pairRequests.has(k) || s.requests.has(requestId)) conflict();
     this.budget(s, principal, at, undefined, true);
     const request: MessageRequest = { id: requestId, senderId: principal, recipientId: peerId, createdAt: at, updatedAt: at, state: "pending" };
-    this.append({ ...this.base(at, principal), kind: "request", request });
+    this.append(s, { ...this.base(at, principal), kind: "request", request });
     return structuredClone(request);
   }
   requests(identity: CommunityIdentity): readonly MessageRequest[] {
@@ -793,7 +879,7 @@ export class MessagingService {
       conversation = { id: conversationId, participants: pair(principal, peer), createdAt: at, origin: "request" };
     }
     // Request acceptance and conversation creation are one durable record.
-    this.append({ ...this.base(at, principal), kind: "request-decision", request, conversation });
+    this.append(s, { ...this.base(at, principal), kind: "request-decision", request, conversation });
     return structuredClone(request);
   }
   send(identity: CommunityIdentity, scope: MessageScope, text: string, messageId = "msg-" + randomUUID()): Message {
@@ -802,11 +888,11 @@ export class MessagingService {
     this.scopeAccess(s, identity, scope, at);
     if (s.messages.has(messageId)) conflict();
     const content = sanitized(text, this.hosts), expiresAt = at + this.options.retentionSeconds;
-    time(expiresAt); this.budget(s, principal, at, scope);
+    this.budget(s, principal, at, scope);
     const message: Message = { id: messageId, scope: structuredClone(scope), authorId: principal,
       createdAt: at, updatedAt: at, expiresAt, revision: 1, state: "active", content };
     const abuse = this.abuse(s, identity, at, message);
-    this.append({ ...this.base(at, principal), kind: "sent", message, original: text, ...(abuse === undefined ? {} : { abuse }) });
+    this.append(s, { ...this.base(at, principal), kind: "sent", message, original: text, ...(abuse === undefined ? {} : { abuse }) });
     return structuredClone(message);
   }
   edit(identity: CommunityIdentity, scope: MessageScope, messageId: string, text: string): Message {
@@ -819,7 +905,7 @@ export class MessagingService {
     const content = sanitized(text, this.hosts); this.budget(s, principal, at, scope);
     const message: Message = { ...prior, revision: prior.revision + 1, updatedAt: at, content };
     const abuse = this.abuse(s, identity, at, message);
-    this.append({ ...this.base(at, principal), kind: "edited", message, original: text, ...(abuse === undefined ? {} : { abuse }) });
+    this.append(s, { ...this.base(at, principal), kind: "edited", message, original: text, ...(abuse === undefined ? {} : { abuse }) });
     return structuredClone(message);
   }
   /** Undo an edit by recording a new revision referring to an earlier active
@@ -838,7 +924,7 @@ export class MessagingService {
     this.budget(s, principal, at, scope);
     const message = { ...prior, content, revision: prior.revision + 1, updatedAt: at };
     const abuse = this.abuse(s, identity, at, message);
-    this.append({ ...this.base(at, principal), kind: "reverted", messageId, targetRevision: revision, ...(abuse === undefined ? {} : { abuse }) });
+    this.append(s, { ...this.base(at, principal), kind: "reverted", messageId, targetRevision: revision, ...(abuse === undefined ? {} : { abuse }) });
     return structuredClone(message);
   }
   private validateHistoricalContent(source: ContentRevision): readonly MarkupNode[] {
@@ -857,7 +943,7 @@ export class MessagingService {
       // Authors can withdraw their own content after losing room/DM access,
       // without reading it or disclosing any other message.
       if (prior.state === "deleted") return;
-      this.append({ ...this.base(at, principal), kind: "deleted", messageId });
+      this.append(s, { ...this.base(at, principal), kind: "deleted", messageId });
     } else {
       this.scopeAccess(s, identity, scope, at);
       if (!this.messageVisible(s, identity, prior)) denied();
@@ -869,28 +955,85 @@ export class MessagingService {
       const content = this.validateHistoricalContent(source);
       const message = { ...prior, state: "active" as const, content, revision: prior.revision + 1, updatedAt: at };
       const abuse = this.abuse(s, identity, at, message);
-      this.append({ ...this.base(at, principal), kind: "restored", messageId, ...(abuse === undefined ? {} : { abuse }) });
+      this.append(s, { ...this.base(at, principal), kind: "restored", messageId, ...(abuse === undefined ? {} : { abuse }) });
     }
   }
   messages(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<Message> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const hidden = this.listModeration(), items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden));
+    const hidden = this.listModeration(), cursorScope = messagingPageScope(principal, scope, "messages");
+    const all = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope));
+    const items = afterCursor(all, options, cursorScope).filter(m => this.messageVisible(s, identity, m, hidden));
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
-    return page(items, options, principal, scope, "messages");
+    return page(items, options, cursorScope);
   }
   events(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<MessageEvent> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const hidden = this.listModeration(), items = s.events.slice().reverse().filter(event => {
+    const hidden = this.listModeration(), cursorScope = messagingPageScope(principal, scope, "events");
+    const all = s.events.slice().reverse().filter(event => {
       const m = s.messages.get(event.messageId)!;
       // Retain only the current content-free tombstone for nonactive messages.
       // Historical event positions are not available after withdrawal/expiry.
-      return sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden) &&
-        (m.state === "active" || event.revision === m.revision);
+      return sameScope(m.scope, scope) && (m.state === "active" || event.revision === m.revision);
     });
+    const items = afterCursor(all, options, cursorScope).filter(event => this.messageVisible(s, identity, s.messages.get(event.messageId)!, hidden));
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
-    return page(items, options, principal, scope, "events");
+    return page(items, options, cursorScope);
+  }
+  /** How much of one channel this reader can see and has not read, for a badge
+   * or a channel list. `readCursor` is a cursor of the `messages` list, from a
+   * page or from an earlier summary. Nothing about the reader is stored. */
+  conversationSummary(identity: CommunityIdentity, scope: MessageScope, readCursor?: string): ConversationSummary {
+    const principal = actor(identity);
+    scopeCheck(scope);
+    const channel: MessageScope = { kind: scope.kind, id: scope.id }, cursorScope = messagingPageScope(principal, channel, "messages");
+    const position = readCursor === undefined ? null : decodeCursor(readCursor, cursorScope);
+    if (readCursor !== undefined && position === null) invalid();
+    const s = this.state(), at = s.at;
+    const closed: ConversationSummary = { scope: channel, observedAt: at, readable: false, visible: null, unread: null, latestVisibleAt: null, readCursor: null };
+    if (!this.mayRead(s, identity, channel, at)) return closed;
+    const counts = this.counted(s, identity);
+    let visible = 0, unread = 0, passed = false, latestVisibleAt: number | null = null, last: string | null = null;
+    for (const m of s.messages.values()) {
+      if (!sameScope(m.scope, channel)) continue;
+      if (counts(m)) {
+        visible += 1; latestVisibleAt = m.createdAt; last = m.id;
+        if (passed && m.authorId !== principal) unread += 1;
+      }
+      // The position holds even if its own message can no longer be seen.
+      if (m.id === position) { passed = true; last = m.id; }
+    }
+    // The host has answered questions since the first check, so access is checked again.
+    if (!this.mayRead(s, identity, channel, at)) return closed;
+    return { scope: channel, observedAt: at, readable: true, visible, unread: passed ? unread : null, latestVisibleAt,
+      readCursor: last === null ? null : encodeCursor(last, cursorScope) };
+  }
+  /** Who wrote in one channel during a time window, for a reader who may see it
+   * now. It has at most `limit` authors, and no text. */
+  channelDigest(identity: CommunityIdentity, scope: MessageScope, window: ChannelDigestWindow): ChannelDigest {
+    actor(identity);
+    scopeCheck(scope);
+    if (window === null || typeof window !== "object") invalid();
+    const channel: MessageScope = { kind: scope.kind, id: scope.id }, { from, to } = window, limit = pageLimit(window.limit);
+    time(from); time(to);
+    if (from >= to) invalid();
+    const s = this.state(), at = s.at;
+    this.scopeAccess(s, identity, channel, at);
+    const counts = this.counted(s, identity), authors = new Map<string, ChannelDigestAuthor>();
+    let messageCount = 0;
+    for (const m of s.messages.values()) {
+      if (m.createdAt < from || m.createdAt >= to || !sameScope(m.scope, channel) || !counts(m)) continue;
+      const prior = authors.get(m.authorId);
+      messageCount += 1;
+      authors.set(m.authorId, { authorId: m.authorId, messages: (prior?.messages ?? 0) + 1,
+        firstAt: prior?.firstAt ?? m.createdAt, latestAt: m.createdAt, latestMessageId: m.id });
+    }
+    // The host has answered questions since the first check, so access is checked again.
+    this.scopeAccess(s, identity, channel, at);
+    const ranked = [...authors.values()].sort((a, b) => b.messages - a.messages || b.latestAt - a.latestAt || (a.authorId < b.authorId ? -1 : 1));
+    return { scope: channel, from, to, observedAt: at, partial: to > at || from <= at - this.options.retentionSeconds,
+      messageCount, authorCount: authors.size, authors: ranked.slice(0, limit) };
   }
 
   /** Private synthetic staff hand-off; aggregate and review views carry only
@@ -898,12 +1041,12 @@ export class MessagingService {
   abuseMetrics(identity: CommunityIdentity) {
     actor(identity);
     if (!hasRole(identity, "bark-moderator", "")) denied();
-    return abuseMetrics(identity, [...this.rawState().abuseEvidence.values()]);
+    return abuseMetrics(identity, structuredClone([...this.rawState().abuseEvidence.values()]));
   }
   abuseReviewExport(identity: CommunityIdentity) {
     actor(identity);
     if (!hasRole(identity, "bark-moderator", "")) denied();
-    return abuseReviewExport(identity, [...this.rawState().abuseEvidence.values()]);
+    return abuseReviewExport(identity, structuredClone([...this.rawState().abuseEvidence.values()]));
   }
 
   /** The affected owner can discover and appeal a held submission without
@@ -923,7 +1066,7 @@ export class MessagingService {
     if (!hold || s.messages.get(messageId)?.authorId !== principal || s.abuseEvidence.get(hold)?.appeal !== "unfiled") denied();
     const base = this.base(s.at, principal);
     const appeal = { id: base.id, actionId: hold, appellantId: principal, reason, createdAt: s.at };
-    this.append({ ...base, kind: "abuse-appeal", messageId, appeal });
+    this.append(s, { ...base, kind: "abuse-appeal", messageId, appeal });
     return { state: "pending", appeal };
   }
   ownAbuseAppeals(identity: CommunityIdentity): readonly AppealRecord[] {
@@ -952,8 +1095,7 @@ export class MessagingService {
         actor(identity); id(messageId);
         const s = this.state(), at = s.at, m = s.messages.get(messageId);
         if (!m || m.state !== "active") return null;
-        try { this.scopeAccess(s, identity, m.scope, at); }
-        catch (error) { if (error instanceof MessagingDenied) return null; throw error; }
+        if (!this.mayRead(s, identity, m.scope, at)) return null;
         const visible = this.messageVisible(s, identity, m);
         if (m.scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
         return visible ? structuredClone(this.target(s, messageId)) : null;

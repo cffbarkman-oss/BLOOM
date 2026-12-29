@@ -252,9 +252,14 @@ export interface Valuation {
   unrealizedPnl: bigint;
 }
 
-/** Values a position at a price expressed as a rational, to keep the arithmetic exact. */
+/**
+ * Values a position at a price expressed as a rational. The arithmetic stays exact.
+ *
+ * Zero is a valid price. A negative one is refused, since a holding cannot be worth less than nothing.
+ */
 export function valuePosition(position: Position, price: { numerator: bigint; denominator: bigint }): Valuation {
   if (price.denominator <= 0n) throw new PnlError("price denominator must be positive");
+  if (price.numerator < 0n) throw new PnlError("price numerator must not be negative");
   const marketValue = (position.baseHeld * price.numerator) / price.denominator;
   return { marketValue, unrealizedPnl: marketValue - position.costBasis };
 }
@@ -273,7 +278,8 @@ export interface Portfolio {
  * Aggregates per-mint positions into a portfolio.
  *
  * A mint with no price is reported as unvalued rather than valued at zero: a portfolio that silently
- * prices an asset at nothing will happily report a total loss.
+ * prices an asset at nothing will happily report a total loss. Only an own key of `prices` is a price. A mint
+ * can carry any name, and a plain object inherits values under names such as "constructor" and "toString".
  *
  * The totals are single numbers, so the wallet's fills must share one quote denomination. A wallet
  * whose mints are quoted in different assets is refused instead of summed into a total in no unit.
@@ -308,12 +314,11 @@ export function portfolio(
   const unvalued: string[] = [];
   for (const position of positions) {
     realized += position.realizedPnl;
-    const price = prices[position.mint];
-    if (price === undefined || position.baseHeld === 0n) continue;
-    unrealized += valuePosition(position, price).unrealizedPnl;
-  }
-  for (const position of positions) {
-    if (position.baseHeld > 0n && prices[position.mint] === undefined) unvalued.push(position.mint);
+    // Looked up once, so a held mint is either in the total or in `unvalued`, never both or neither.
+    const price = Object.hasOwn(prices, position.mint) ? prices[position.mint] : undefined;
+    if (position.baseHeld === 0n) continue;
+    if (price === undefined) unvalued.push(position.mint);
+    else unrealized += valuePosition(position, price).unrealizedPnl;
   }
   return { wallet, positions, realizedPnl: realized, unrealizedPnl: unrealized, unvalued };
 }
