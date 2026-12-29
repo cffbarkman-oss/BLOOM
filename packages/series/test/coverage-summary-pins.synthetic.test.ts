@@ -3,7 +3,7 @@
  *
  * The sibling files pin single examples and full occupancy grids. This file sweeps four cases
  * where a coverage figure is easiest to get wrong: nothing observed, one sample, a run of missing
- * buckets of any length, and buckets or samples that arrive out of time order.
+ * buckets of any length, and samples that arrive out of time order. Buckets out of order are refused.
  *
  * Every figure goes through `figures`, which refuses NaN, Infinity, fractions and a ratio outside
  * 0..10000 bps (0..1). Every bar is made up here. No network, no clock, no environment, no files.
@@ -62,8 +62,8 @@ function orderings<T>(items: readonly T[]): T[][] {
 }
 
 test("an empty series is unknown without a window and all gaps with one", () => {
-  // A bucket list with nothing in it divides by zero unless it is caught, so it is unknown too.
-  assert.deepEqual(figures(around([]), "no buckets"), NOTHING);
+  // A result that claims a range but lists no buckets is a contradiction, not an unknown.
+  assert.throws(() => summarizeResampleCoverage(around([])), RangeError);
   for (const factor of [1, 2, 5, 60, DAY]) {
     // Nobody said what was watched, so there is no ratio at any interval.
     assert.deepEqual(figures(resampleOhlcv([], rollUp(factor)), "no window, factor " + factor), NOTHING);
@@ -146,25 +146,32 @@ test("samples in any arrival order give one coverage summary", () => {
   }
 });
 
-test("buckets out of time order are each counted once and left where they were", () => {
+test("buckets count only in time order, and a refused list stays as it was", () => {
   const span = (minute: number, partial: boolean) => ({ startMs: T0 + minute * MINUTE, endMs: T0 + (minute + 1) * MINUTE, partial });
   const bar = (minute: number, volume: bigint, partial: boolean): ResampledBucket =>
     ({ kind: "bar", ...span(minute, partial), open: 7n, high: 9n, low: 5n, close: 6n, volume, sourceBars: 1, expectedSourceBars: 1 });
   const gap = (minute: number, partial: boolean): ResampledBucket => ({ kind: "gap", ...span(minute, partial) });
-  // Two buckets share minute 3. The summary counts what the list holds and does not merge by time.
-  const buckets = [bar(0, BIG, true), gap(1, false), bar(2, 5n, false), gap(3, false), bar(3, 70n, false), gap(5, true)];
+  const buckets = [bar(0, BIG, true), gap(1, false), bar(2, 5n, false), gap(3, false), bar(4, 70n, false), gap(5, true)];
   const orders = orderings(buckets);
   assert.equal(orders.length, 720);
+  let accepted = 0;
   for (const [at, order] of orders.entries()) {
     const arrival = [...order];
-    assert.deepEqual(figures(around(order), "order " + at), {
-      barCount: 3, gapCount: 3, partialCount: 2, totalBuckets: 6, totalVolume: BIG + 75n, gapRatioBps: 5_000,
-    }, "order " + at);
+    const label = "order " + at;
+    if (order.every((bucket, position) => bucket === buckets[position])) {
+      accepted += 1;
+      assert.deepEqual(figures(around(order), label), {
+        barCount: 3, gapCount: 3, partialCount: 2, totalBuckets: 6, totalVolume: BIG + 75n, gapRatioBps: 5_000,
+      }, label);
+    } else {
+      assert.throws(() => summarizeResampleCoverage(around(order)), { name: "RangeError", message: /before the previous bucket/ }, label);
+    }
     assert.equal(order.length, arrival.length);
     for (const [position, bucket] of arrival.entries()) {
-      assert.equal(order[position], bucket, "order " + at + " position " + position);
+      assert.equal(order[position], bucket, label + " position " + position);
     }
   }
+  assert.equal(accepted, 1);
 });
 
 test("no write reaches the result, its bucket list or any bucket, even on refusal", () => {
