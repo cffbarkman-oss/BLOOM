@@ -292,6 +292,44 @@ test("a reconciliation waits for input or is denied, and the explanation says wh
   }
 });
 
+test("a reconciliation without a usable launch or step id says so, also for a denied step", () => {
+  const event = labelled("publication-observed", NEEDS);
+  const both = amounts(seen(SYNTHETIC_AMOUNT), seen(SYNTHETIC_AMOUNT));
+  const { launchId: _launch, ...noLaunch } = both;
+  const { stepId: _step, ...noStep } = both;
+  const { launchId: _both, ...noIds } = noStep;
+  type Gaps = readonly (readonly ["launchId" | "stepId", "absent" | "malformed"])[];
+  const cases: readonly (readonly [string, object, Gaps])[] = [
+    ["no launch", noLaunch, [["launchId", "absent"]]],
+    ["no step", noStep, [["stepId", "absent"]]],
+    ["neither id", noIds, [["launchId", "absent"], ["stepId", "absent"]]],
+    ["null and undefined", { ...both, launchId: null, stepId: undefined }, [["launchId", "absent"], ["stepId", "absent"]]],
+    ["empty launch", { ...both, launchId: "" }, [["launchId", "malformed"]]],
+    ["empty step", { ...both, stepId: "" }, [["stepId", "malformed"]]],
+    ["other types", { ...both, launchId: 7, stepId: [LAUNCH] }, [["launchId", "malformed"], ["stepId", "malformed"]]],
+    ["mixed", { ...noLaunch, stepId: {} }, [["launchId", "absent"], ["stepId", "malformed"]]],
+  ];
+  for (const [label, given, gaps] of cases) {
+    const input = deepFreeze(given) as Partial<ReconciliationInput>;
+    const missing = gaps.map(([name, status]) => ({ input: name, status }));
+    assert.deepEqual(explainReconciliation(input, { state: "funding", event }), {
+      verdict: "unresolved", cause: "missing-input", missing,
+      reason: "missing input: " + gaps.map(([name, status]) => name + " (" + status + ")").join(", "),
+    }, label);
+    // An id cannot lift a denial. It stays the cause and the gap is listed.
+    assert.deepEqual(explainReconciliation(input, { state: "draft", event }), {
+      verdict: "unresolved", cause: "denied-transition", missing,
+      reason: "denied transition: publication-observed starts from funding, not from draft",
+    }, label + ", denied");
+  }
+  const nothing = ["launchId", "stepId", "state", "event", "expected", "observed"];
+  assert.deepEqual(explainReconciliation({}, {}), {
+    verdict: "unresolved", cause: "missing-input",
+    reason: "missing input: " + nothing.map(name => name + " (absent)").join(", "),
+    missing: nothing.map(input => ({ input, status: "absent" })),
+  });
+});
+
 test("equal, different and zero amounts get the same open explanation", () => {
   const context = { state: "funding", event: labelled("publication-observed", NEEDS) } as const;
   const units = (value: bigint) => seen({ ...SYNTHETIC_AMOUNT, units: value });

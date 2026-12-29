@@ -28,7 +28,7 @@ export function reconcile(_input: ReconciliationInput): ReconciliationRecord {
 }
 
 export interface ReconciliationGap {
-  readonly input: TransitionExplanation["missing"][number] | "expected" | "observed";
+  readonly input: TransitionExplanation["missing"][number] | keyof ReconciliationInput;
   /** Absent was never supplied. Unknown and unavailable are what the supplied evidence itself says. */
   readonly status: "absent" | "unknown" | "unavailable" | "malformed";
 }
@@ -40,6 +40,12 @@ export interface ReconciliationExplanation {
   readonly reason: string;
   /** Everything still missing, also for another cause. Supplying it does not lift a denied transition. */
   readonly missing: readonly ReconciliationGap[];
+}
+
+/** Same rule as the log codec: a nonempty string. */
+function idGap(input: "launchId" | "stepId", value: unknown): ReconciliationGap[] {
+  if (value === undefined || value === null) return [{ input, status: "absent" }];
+  return typeof value === "string" && value.length > 0 ? [] : [{ input, status: "malformed" }];
 }
 
 function amountGap(input: "expected" | "observed", value: unknown): ReconciliationGap[] {
@@ -61,6 +67,7 @@ export function explainReconciliation(
 ): ReconciliationExplanation {
   const transition = explainTransition(state, event);
   const missing: ReconciliationGap[] = [
+    ...idGap("launchId", input.launchId), ...idGap("stepId", input.stepId),
     ...transition.missing.map((name): ReconciliationGap => ({ input: name, status: "absent" })),
     ...amountGap("expected", input.expected), ...amountGap("observed", input.observed),
   ];
