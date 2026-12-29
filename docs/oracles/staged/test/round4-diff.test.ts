@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 
@@ -14,12 +14,14 @@ type Cohort = {
   area: string; cohort: string; count: number; finding?: string; idsSha256: string; ids: string[];
   resolution?: Omit<Entry, "finding"> & { resolvedIds: string[] };
 };
-type Index = { disagree: number; areas: { area: string; report: string }[]; triage: Cohort[] };
+type Finding = { id: string; disagreementRows: number; [field: string]: unknown };
+type Index = { total: number; agree: number; disagree: number; areas: { area: string; report: string }[]; triage: Cohort[] };
 const indexPath = "docs/oracles/round4-diff-index.synthetic.json";
 const findingsPath = "docs/audit/R4-FINDINGS.json";
 const resolutionsPath = "docs/audit/R4-ORACLE-RESOLUTIONS.json";
 const differ = resolve("scripts/oracle-diff-round4.mjs");
 const evidence = resolve("docs/audit/r4-repros/check-reported-evidence.synthetic.mjs");
+const cliSuite = resolve("scripts/oracle-diff-round4.synthetic.test.mjs");
 const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
 const readJson = <T>(root: string, path: string): T => JSON.parse(readFileSync(join(root, path), "utf8")) as T;
 // Without inherited repository variables (a Git hook sets them), so every Git command stays in the disposable one.
@@ -29,6 +31,32 @@ const childEnv = {
   GIT_AUTHOR_NAME: "synthetic", GIT_AUTHOR_EMAIL: "synthetic@example.invalid", GIT_AUTHOR_DATE: "2026-12-17T12:00:00Z",
   GIT_COMMITTER_NAME: "synthetic", GIT_COMMITTER_EMAIL: "synthetic@example.invalid", GIT_COMMITTER_DATE: "2026-12-17T12:00:00Z",
 };
+
+/**
+ * The frozen finding rows (G8), each with its count and the sha256 of the complete row. The evidence check has its
+ * own copy of the digests, so an edited row needs a change in both places. A fix changes neither.
+ */
+const frozenRows: Record<string, [count: number, sha256: string]> = {
+  "R4-ORACLE-001": [40, "0f33175d87c7319e558b6b0960416970c9b21f4c085de6a6fdc30fa81c94c838"],
+  "R4-ORACLE-002": [100, "c450c2a56e0c06e1ff66ff91a229a44309d93ab0e2e1d6da0969a4c333cc2d8c"],
+  "R4-ORACLE-003": [21, "0798a2b7f8187ed6a2458df538218df468c8af16da2dcec06e4ad00949cf39e5"],
+  "R4-ORACLE-004": [3, "7dd2aeb1f4d7c0bd91da8dddda3f90142699077c184ad26a8153d05e9d6e1859"],
+  "R4-ORACLE-005": [14, "1a009086be0acf82d36a14807291bfe564d4beaa046d2bfb9ba279f7ecde0c11"],
+  "R4-ORACLE-006": [29, "a73f7859b629b7dd16b97e31c04c76f14457a4ca206f47aba637c783db51c9b1"],
+  "R4-ORACLE-007": [7, "1020926777d3a12a96e501f1b16c80c2cae53e028f1c91761358bfb1ebceeaab"],
+  "R4-ORACLE-008": [41, "c7222d4a316cdc8564866d6ea7affa15598aff476c3b9ad0a6fadbfd0163cb27"],
+  "R4-ORACLE-009": [2, "f4396cbef151fb462e99819d000a610403e738193456abf2efc3bdc03c9f7a0a"],
+  "R4-ORACLE-010": [2, "50b1964b628a917eac062a02fc6f5301c8bf4f96b4fe60b6de57fdbb2d7dce53"],
+};
+
+/** Refuses a finding register whose oracle rows differ from the frozen ones in any way that a reader could see. */
+function assertFrozenRows(text: string): void {
+  const register = JSON.parse(text) as Finding[];
+  assert.equal(text, JSON.stringify(register, null, 2) + "\n", "canonical rendering");
+  const rows = register.filter(row => row.id.startsWith("R4-ORACLE-"));
+  assert.deepEqual(Object.fromEntries(rows.map(row => [row.id, [row.disagreementRows, sha256(JSON.stringify(row))]])), frozenRows);
+  assert.equal(rows.length, Object.keys(frozenRows).length, "one row per finding");
+}
 
 /**
  * What the implementation returns for a row that disagrees again. After a real fix, both sides of the row are
@@ -99,16 +127,24 @@ class Repo {
     return row;
   }
 
-  #setVerdicts(area: string, ids: string[], verdict: "agree" | "disagree"): void {
+  /** Changes the named rows of one area report. */
+  edit(area: string, ids: string[], change: (row: ReportRow) => void): void {
     const report = readJson<Index>(this.root, indexPath).areas.find(item => item.area === area)!.report;
     const rows = readJson<ReportRow[]>(this.root, report);
     for (const id of ids) {
       const row = rows.find(item => item.id === id);
-      assert.ok(row && row.verdict !== verdict, id);
-      row.verdict = verdict;
-      row.implementation = verdict === "agree" ? row.oracle : disagreeing(row);
+      assert.ok(row, id);
+      change(row);
     }
     writeFileSync(join(this.root, report), JSON.stringify(rows, null, 2) + "\n");
+  }
+
+  #setVerdicts(area: string, ids: string[], verdict: "agree" | "disagree"): void {
+    this.edit(area, ids, row => {
+      assert.notEqual(row.verdict, verdict, row.id);
+      row.verdict = verdict;
+      row.implementation = verdict === "agree" ? row.oracle : disagreeing(row);
+    });
   }
 
   agree(area: string, ids: string[]): void { this.#setVerdicts(area, ids, "agree"); }
@@ -431,6 +467,43 @@ test("round-four checks refuse every other count, entry or frozen-row change", a
     }
   });
 
+  await t.test("any other edit to a frozen row", () => {
+    repo.git("checkout", "--quiet", "--force", "main");
+    const findings = readFileSync(join(repo.root, findingsPath), "utf8");
+    assertFrozenRows(findings);
+    const pinned = /R4-ORACLE-006 differs from its frozen row in docs\/audit\/R4-FINDINGS\.json/;
+    const rewrite = (change: (row: Finding) => Finding): string =>
+      JSON.stringify((JSON.parse(findings) as Finding[]).map(row => row.id === finding ? change(row) : row), null, 2) + "\n";
+    const status = '"status": "open"';
+    const own = findings.indexOf(status, findings.indexOf('"id": "' + finding + '"'));
+    const edits: [string, string, RegExp][] = [
+      ["status fixed", rewrite(row => ({ ...row, status: "fixed" })), pinned],
+      ["a lower severity", rewrite(row => ({ ...row, severity: "low" })), pinned],
+      ["another follow-up text", rewrite(row => ({ ...row, requiredFollowup: "None." })), pinned],
+      ["one file less", rewrite(row => ({ ...row, files: (row["files"] as string[]).slice(1) })), pinned],
+      ["a field added", rewrite(row => ({ ...row, resolvedBy: "synthetic-fix" })), pinned],
+      ["a field removed", rewrite(({ design: _design, ...row }) => row), pinned],
+      ["another field order", rewrite(({ id, ...row }) => ({ ...row, id })), pinned],
+      // JSON.parse returns the frozen value here, but a reader sees the first one.
+      ["a second status before the frozen one", findings.slice(0, own) + '"status": "fixed",\n    ' + findings.slice(own), /R4-FINDINGS\.json must stay rendered/],
+    ];
+    for (const [start, branch] of [["frozen", "main"], ["resolved", "fix"]] as const) {
+      repo.git("checkout", "--quiet", "--force", branch);
+      // The resolved cohort needs no second pass over every edit: the pin does not depend on the entry.
+      for (const [label, text, reason] of start === "frozen" ? edits : edits.slice(0, 1)) {
+        assert.throws(() => assertFrozenRows(text), assert.AssertionError, label);
+        writeFileSync(join(repo.root, findingsPath), text);
+        repo.refuses([evidence, "--check"], reason, start + ": " + label);
+      }
+      // A run for another finding compares all frozen rows too.
+      writeFileSync(join(repo.root, findingsPath), edits[0]![1]);
+      repo.refuses([evidence, "R4-ORACLE-003"], pinned, start + ": status fixed, seen from another finding");
+      writeFileSync(join(repo.root, findingsPath), findings);
+      repo.passes([evidence, "--check"], start + ": the row restored");
+    }
+    repo.git("checkout", "--quiet", "--force", "main");
+  });
+
   await t.test("disagreeing ids other than the reviewed ones the entry accounts for", () => {
     const rows = readJson<ReportRow[]>(".", "docs/oracles/f3-diffs.synthetic.json");
     const agreeing = rows.find(row => row.id.startsWith("f3.d.") && row.verdict === "agree" && !cohort.ids.includes(row.id))!.id;
@@ -497,6 +570,107 @@ test("round-four checks refuse every other count, entry or frozen-row change", a
     repo.agree(ambiguous.area, ambiguous.ids.slice(2));
     repo.refuses([differ], /Unavailable versus unknown scalar status count changed/, "no entry can name it");
   });
+});
+
+test("round-four evidence check requires a witness from each live row of a cohort", async t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  const price = repo.row("R4-ORACLE-001");
+  const parity = repo.row("R4-ORACLE-002");
+  const waterfall = repo.row("R4-ORACLE-003");
+  const inverse = repo.frozen.triage.find(row => row.cohort === "Pure inverse at zero")!;
+  assert.deepEqual([price.count, parity.count, waterfall.count, inverse.count], [40, 100, 21, 1]);
+
+  // Finding 002 goes from 100 rows to 99, and one of those 99 now returns a wrong sqrt, just like the rows of finding
+  // 001. A row outside finding 003 also reports an unavailable ideal rate. Neither belongs to the other cohort.
+  repo.reset("neighbours");
+  repo.agree(parity.area, parity.ids.slice(99));
+  repo.edit(parity.area, parity.ids.slice(0, 1), row => { row.implementation = { ...row.oracle, sqrt: { $bigint: "1" } }; });
+  repo.edit(inverse.area, inverse.ids, row => { row.implementation = { idealRate: { unavailable: "synthetic witness" } }; });
+  repo.entries([entry("R4-ORACLE-002", 100, 99)]);
+  repo.passes([differ], "regenerate the index");
+  repo.commit("fix(review-synthetic-fix): represent one fee-bearing row");
+  repo.passes([differ, "--check"], "the index does not read the values");
+  for (const selected of ["--check", "R4-ORACLE-001", "R4-ORACLE-002", "R4-ORACLE-003"]) {
+    await t.test("rows outside the cohort are not counted: " + selected, () => repo.passes([evidence, selected], selected));
+  }
+
+  // So they do not make up for a row that lost its witness either. The verdicts and the index stay the same.
+  const [first, last] = [price.ids[0]!, price.ids[39]!];
+  const noSqrt = /R4-ORACLE-001 live row has no sqrt witness on both sides: /;
+  const noRate = /R4-ORACLE-003 live row does not show the ideal rate as unavailable: /;
+  for (const [label, { area }, id, change, reason] of [
+    ["no implementation sqrt", price, first, row => { delete row.implementation["sqrt"]; }, noSqrt],
+    ["no implementation sqrt in the last row", price, last, row => { delete row.implementation["sqrt"]; }, noSqrt],
+    ["no oracle sqrt", price, first, row => { delete row.oracle["sqrt"]; }, noSqrt],
+    ["a sqrt that is no whole number", price, first, row => { row.implementation["sqrt"] = { $bigint: "1.5" }; }, noSqrt],
+    ["a padded copy of the oracle sqrt", price, first, row => {
+      row.implementation["sqrt"] = { $bigint: "0" + (row.oracle["sqrt"] as { $bigint: string }).$bigint };
+    }, noSqrt],
+    ["the same sqrt on both sides", price, first, row => { row.implementation["sqrt"] = row.oracle["sqrt"]; },
+      /R4-ORACLE-001 live row has equal sqrt values: /],
+    ["no ideal rate", waterfall, waterfall.ids[0]!, row => { delete row.implementation["idealRate"]; }, noRate],
+    ["no oracle ideal rate", waterfall, waterfall.ids[20]!, row => { delete row.oracle["idealRate"]; },
+      /R4-ORACLE-003 live row has no oracle ideal rate: /],
+  ] as [string, Cohort, string, (row: ReportRow) => void, RegExp][]) {
+    await t.test("rows outside the cohort do not replace a witness: " + label, () => {
+      repo.git("checkout", "--quiet", "--force", "neighbours");
+      repo.edit(area, [id], change);
+      // The message names the one row that is wrong.
+      repo.refuses([evidence, "--check"], new RegExp(reason.source + id.replaceAll(".", "\\.") + "\\n"), label);
+    });
+  }
+});
+
+test("round-four CLI suite stays green after rows are resolved", t => {
+  const repo = new Repo();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+  // The suite finds the repository through its own path, so it must run as a copy. The script uses the current directory.
+  const copy = join(repo.root, "scripts", basename(cliSuite));
+  copyFileSync(cliSuite, copy);
+  symlinkSync(differ, join(repo.root, "scripts", basename(differ)));
+  repo.commit("ci(synthetic-base): the CLI suite");
+  const suite = (...args: string[]) => spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...args, copy], {
+    cwd: repo.root, encoding: "utf8", env: { ...childEnv, NODE_TEST_CONTEXT: undefined },
+  });
+  const totals = (resolved: number): string => {
+    const { total, agree, disagree } = repo.frozen;
+    return "round-four synthetic report rows: " + total + ", " + (agree + resolved) + " agree, " + (disagree - resolved) + " disagree\n";
+  };
+  const green = (label: string): void => {
+    const run = suite();
+    assert.equal(run.status, 0, label + ": " + run.stdout);
+    assert.match(run.stdout, /^# pass [1-9][0-9]*\n# fail 0\n# cancelled 0\n# skipped 0$/m, label);
+  };
+  // States that must stay red: only the test that reads the real files runs.
+  const red = (reason: RegExp, label: string): void => {
+    const run = suite("--test-name-pattern=repeats the real summary");
+    assert.equal(run.status, 1, label);
+    assert.match(run.stdout, reason, label);
+  };
+
+  // One row of finding 006 comes first. A second pull request resolves all 40 rows of finding 001.
+  const [retry, price] = [repo.row("R4-ORACLE-006"), repo.row("R4-ORACLE-001")];
+  const entries = [entry("R4-ORACLE-006", 29, 28), entry("R4-ORACLE-001", 40, 0, "Synthetic.later")];
+  repo.reset("fix");
+  repo.agree(retry.area, retry.ids.slice(28));
+  repo.entries(entries.slice(0, 1));
+  repo.passes([differ], "regenerate the index");
+  // The suite commits its own copies, and that must not hide an entry which no real commit holds yet.
+  red(/R4-ORACLE-006 resolution entry is not committed yet/, "an uncommitted entry");
+  repo.commit("fix(review-synthetic-fix): resolve one row");
+  assert.equal(repo.run([differ, "--check"]).stdout, totals(1));
+  green("one row resolved");
+
+  repo.agree(price.area, price.ids);
+  repo.entries(entries);
+  repo.passes([differ], "regenerate the index");
+  repo.commit("ci(Synthetic.later): resolve a whole cohort");
+  assert.equal(repo.run([differ, "--check"]).stdout, totals(41));
+  green("two entries from two queue items");
+
+  repo.entries(entries.slice(1));
+  red(/Table D complete retry comparison contract count changed.*no resolution entry/, "a change without its entry");
 });
 
 test("round-four checks refuse a resolution entry that its own pull request did not add", t => {
@@ -648,15 +822,10 @@ test("round-four resolution entries have one exact shape and the frozen counts s
   const rules = await import(pathToFileURL(differ).href) as {
     matchResolutions(entries: Entry[], triage: Pick<Cohort, "cohort" | "finding" | "count">[]): Entry[];
   };
-  const frozen: Record<string, number> = {
-    "R4-ORACLE-001": 40, "R4-ORACLE-002": 100, "R4-ORACLE-003": 21, "R4-ORACLE-004": 3, "R4-ORACLE-005": 14,
-    "R4-ORACLE-006": 29, "R4-ORACLE-007": 7, "R4-ORACLE-008": 41, "R4-ORACLE-009": 2, "R4-ORACLE-010": 2,
-  };
-  const rows = readJson<{ id: string; disagreementRows: number }[]>(".", findingsPath).filter(row => row.id.startsWith("R4-ORACLE-"));
-  assert.deepEqual(Object.fromEntries(rows.map(row => [row.id, row.disagreementRows])), frozen);
+  assertFrozenRows(readFileSync(findingsPath, "utf8"));
   // Every finding cohort, not only the ones above: only the exact entry accounts for a change.
   const names = readJson<Index>(".", indexPath).triage;
-  for (const [finding, from] of Object.entries(frozen)) {
+  for (const [finding, [from]] of Object.entries(frozenRows)) {
     const { cohort } = names.find(row => row.finding === finding)!;
     assert.deepEqual(rules.matchResolutions([], [{ cohort, finding, count: from }]), [], finding);
     for (const live of [0, from - 1]) {
