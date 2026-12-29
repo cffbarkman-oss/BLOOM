@@ -4,8 +4,7 @@
  * One pass over an order batch and one mint's market input. An API, UI or runner reads what
  * would fire, what waits and on what, what expired, what is closed and what is refused, and why.
  * Every order is decided by `evaluate` from `./orders.js`, the evaluator the keeper uses. When the
- * caller also passes the keeper's carried state, `tick` from `./keeper.js` decides each trailing
- * stop on its own.
+ * caller supplies keeper state, both paths use the same snapshot and stop evaluator.
  *
  * The summary is pure. It reads no clock, price feed or store, and it never changes the batch, an
  * order, the input or the carried state. Its lists keep the batch order, so one input always gives
@@ -33,8 +32,7 @@
  * The raised mark is not returned. Only the keeper moves its state.
  */
 
-import { types } from "node:util";
-import { tick, type KeeperState } from "./keeper.js";
+import { snapshotKeeperBatch, type KeeperState } from "./keeper.js";
 import { OrderError, evaluate, usablePrice, type Decision, type Evaluation, type Market, type Order, type OrderSettings } from "./orders.js";
 
 /**
@@ -96,7 +94,12 @@ function checkWholeSeconds(value: unknown): value is number {
 function checkBatchSettings(settings: unknown): { limit: number | undefined } | { refusal: string } {
   if (settings === undefined) return { limit: undefined };
   if (typeof settings !== "object" || settings === null) return { refusal: "batch settings cannot be read" };
-  const limit: unknown = (settings as OrderBatchSettings).maxPriceAgeSeconds;
+  let limit: unknown;
+  try {
+    limit = (settings as OrderBatchSettings).maxPriceAgeSeconds;
+  } catch {
+    return { refusal: "batch settings cannot be read" };
+  }
   if (limit === undefined) return { limit: undefined };
   if (!checkWholeSeconds(limit)) return { refusal: "batch maximum price age must be whole seconds, 0 or more" };
   return { limit };
@@ -113,83 +116,25 @@ function buildAgeLimitedOrder(entry: unknown, limit: number | undefined): unknow
   if (typeof settings !== "object" || settings === null) return entry;
   const own: unknown = (settings as OrderSettings).maxPriceAgeSeconds;
   if (!checkWholeSeconds(own) || own <= limit) return entry;
-  return Object.create(order, { settings: { value: { ...order.settings, maxPriceAgeSeconds: limit } } });
+  return { ...order, settings: { ...order.settings, maxPriceAgeSeconds: limit } };
 }
 
-/**
- * A shallow copy of the carried trailing marks, by order id; null when they cannot be read. It is
- * the same copy that `tick` takes, but made once per batch. An array is refused: it has no order ids,
- * and read as "no marks yet" it would restart every stop from the current price.
- */
-function copyCarriedMarks(carried: unknown): Record<string, unknown> | null {
-  try {
-    if (typeof carried !== "object" || carried === null) return null;
-    const marks: unknown = (carried as { trailing?: unknown }).trailing;
-    if (typeof marks !== "object" || marks === null || Array.isArray(marks)) return null;
-    return Object.fromEntries(Object.getOwnPropertyNames(marks).map(id => [id, (marks as Record<string, unknown>)[id]]));
-  } catch {
-    return null;
-  }
-}
-
-// Slice plain records without invoking getters. The keeper validates other containers.
-function terminalFor(carried: KeeperState, id: string): KeeperState["terminal"] {
-  const prior = Object.hasOwn(carried, "terminal") ? carried.terminal : undefined;
-  if (!prior || types.isProxy(prior)) return prior;
-  const prototype = Object.getPrototypeOf(prior);
-  if (prototype !== Object.prototype && prototype !== null) return prior;
-  const entry = Object.getOwnPropertyDescriptor(prior, id);
-  if (!entry) return undefined;
-  return "value" in entry ? { [id]: entry.value } : prior;
-}
-
-/**
- * The keeper's own decision on one open trailing stop: `tick` on that order alone, with a state
- * that holds only that id's mark or terminal decision. Unreadable marks (null) are passed
- * on as an entry that cannot be read, so `tick` refuses the stop with its own reason.
- */
-function decideTrailing(
-  order: Order, market: Market, marks: Readonly<Record<string, unknown>> | null, terminal?: KeeperState["terminal"],
-): Verdict {
-  const id = order.id;
-  const own = marks === null ? { [id]: null } : Object.hasOwn(marks, id) ? { [id]: marks[id] } : {};
-  try {
-    const { fired, expired, refused, waiting } = tick([order], market, { trailing: own as KeeperState["trailing"], terminal });
-    const decided = fired[0] ?? expired[0] ?? refused[0] ?? waiting[0];
-    return decided?.evaluation ?? { decision: "refuse", reason: "the keeper gives this trailing stop no decision" };
-  } catch {
-    // The carried entry may throw when read.
-    return { decision: "refuse", reason: "carried trailing state cannot be read" };
-  }
-}
-
-/**
- * Decides one entry the way the keeper's tick would. `marks` is undefined when the caller passed
- * no carried state; then a trailing stop with a usable price is left undecided.
- */
 function summarizeEntry(
-  entry: unknown,
-  market: Market,
+  entry: Order,
+  snapshot: ReturnType<typeof snapshotKeeperBatch>,
   limit: number | undefined,
-  timesPassed: (id: string) => number,
-  marks: Readonly<Record<string, unknown>> | null | undefined,
-  carried?: KeeperState,
+  hasState: boolean,
 ): Verdict {
+  const { market, passed, decideTrailing } = snapshot;
   const order = buildAgeLimitedOrder(entry, limit) as Order;
   const evaluation = evaluate(order, market);
-  if (evaluation.decision === "cancelled" || (evaluation.decision === "refuse" && !carried)) return evaluation;
-  const trailing = order?.trailing;
-  const terminal = carried && trailing !== undefined && typeof order.id === "string"
-    ? terminalFor(carried, order.id) : undefined;
-  // A recorded id takes precedence over duplicate, expiry and price checks.
-  if (evaluation.decision === "refuse" && terminal === undefined) return evaluation;
-  if (timesPassed(order.id) > 1 && !(terminal && Object.hasOwn(terminal, order.id))) {
-    if (evaluation.decision === "refuse") return evaluation;
+  if (evaluation.decision === "cancelled" || evaluation.decision === "refuse") return evaluation;
+  if (passed[order.id] > 1) {
     return { decision: "refuse", reason: "order id " + order.id + " is passed more than once in this batch" };
   }
-  if (trailing !== undefined && (terminal !== undefined || evaluation.decision !== "expire")) {
-    if (marks !== undefined) return decideTrailing(order, market, marks, terminal);
-    const distanceBps: unknown = trailing.distanceBps;
+  if (order.trailing !== undefined && evaluation.decision !== "expire") {
+    if (hasState) return decideTrailing(order, evaluation, "summary").evaluation;
+    const distanceBps: unknown = order.trailing.distanceBps;
     if (typeof distanceBps !== "number" || !Number.isInteger(distanceBps) || distanceBps <= 0 || distanceBps > 10_000) {
       return { decision: "refuse", reason: "invalid trailing distance " + String(distanceBps) + " bps" };
     }
@@ -212,9 +157,9 @@ function summarizeEntry(
  * `market` is one mint's input, as for the keeper. `settings` can set a batch-wide maximum price
  * age, which only tightens each order's own. Settings that cannot be read refuse every order that
  * is not already closed. `carried` is the state from the keeper's last tick; with it, each trailing
- * stop is decided as the next tick would decide it. A carried state that cannot be read refuses
- * every open trailing stop that has not expired. It changes no other order. A batch that is not an
- * array is a caller error: it throws an `OrderError`. Any other input is reported per order, never
+ * stop uses the keeper's evaluator. Terminal history takes precedence for every open id.
+ * Unreadable history blocks all open orders. Unreadable marks block unexpired stops.
+ * A non-array batch throws an `OrderError`. Any other input is reported per order, never
  * thrown, even an order, input or carried state whose fields throw.
  */
 export function summarizeOrderBatch(
@@ -224,37 +169,9 @@ export function summarizeOrderBatch(
   carried?: KeeperState,
 ): OrderBatchSummary {
   if (!Array.isArray(orders)) throw new OrderError("an order batch must be an array");
+  const snapshot = snapshotKeeperBatch(orders, market, carried);
+  const { entries, marketProblem, replayRefusal } = snapshot;
   const batch = checkBatchSettings(settings);
-  const marks = carried === undefined ? undefined : copyCarriedMarks(carried);
-  // One id is one order (exec-03, H3): count each readable id, closed entries included.
-  const seen: Record<string, number> = Object.create(null);
-  const entries = Array.from({ length: orders.length }, (_, position) => {
-    const entry = orders[position];
-    if (typeof entry !== "object" || entry === null) return { entry, order: entry, orderId: "" };
-    let orderId = "";
-    try {
-      const id = entry.id;
-      if (typeof id === "string") {
-        orderId = id;
-        seen[id] = (seen[id] ?? 0) + 1;
-      }
-      const status = entry.status;
-      if (status === "fired" || status === "cancelled" || status === "expired") {
-        return { entry, order: entry, orderId, closed: status };
-      }
-      // Keep the original receiver under tighter batch limits.
-      const order = new Proxy({ id, mint: entry.mint } as Order, {
-        get(target, field) {
-          if (field === "trailing" && !Object.hasOwn(target, field)) target.trailing = entry.trailing;
-          return Object.hasOwn(target, field) ? Reflect.get(target, field) : Reflect.get(entry, field);
-        },
-      });
-      return { entry, order, orderId };
-    } catch {
-      return { entry, order: entry, orderId, unreadable: true };
-    }
-  });
-  const timesPassed = (id: string): number => seen[id] ?? 0;
 
   const fireable: string[] = [];
   const waiting: string[] = [];
@@ -262,22 +179,24 @@ export function summarizeOrderBatch(
   const closed: string[] = [];
   const refused: { orderId: string; reason: string; position: number }[] = [];
   const results: OrderBatchResult[] = [];
-  for (const [position, { entry, order, orderId, closed: status, unreadable }] of entries.entries()) {
+  for (const [position, { order, problem }] of entries.entries()) {
+    const orderId = typeof order?.id === "string" ? order.id : "";
+    const status = order?.status;
+    const replay = replayRefusal(orderId);
     let verdict: Verdict;
     try {
-      // Refuse changes since counting. Only the pinned identity reaches the keeper.
-      if (status !== undefined) {
+      if (status === "fired" || status === "expired" || status === "cancelled") {
         verdict = { decision: "cancelled", reason: "order is " + status };
-      } else if (unreadable) {
-        verdict = { decision: "refuse", reason: "the order or the market input threw when read" };
-      } else if (entry !== order && (!Object.is(entry.id, order.id) || !Object.is(entry.mint, order.mint))) {
-        verdict = { decision: "refuse", reason: "order identity changed while reading the batch" };
+      } else if (replay !== undefined) {
+        verdict = { decision: "refuse", reason: replay };
+      } else if (problem) {
+        verdict = { decision: "refuse", reason: problem };
       } else if ("refusal" in batch) {
-        // A closed order stays closed; no other order is decided under settings that cannot be read.
-        const evaluation = evaluate(order, market);
-        verdict = evaluation.decision === "cancelled" ? evaluation : { decision: "refuse", reason: batch.refusal };
+        verdict = { decision: "refuse", reason: batch.refusal };
+      } else if (marketProblem) {
+        verdict = { decision: "refuse", reason: marketProblem };
       } else {
-        verdict = summarizeEntry(order, market, batch.limit, timesPassed, marks, carried);
+        verdict = summarizeEntry(order, snapshot, batch.limit, carried !== undefined);
       }
     } catch {
       verdict = { decision: "refuse", reason: "the order or the market input threw when read" };

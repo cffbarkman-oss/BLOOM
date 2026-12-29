@@ -8,3 +8,5 @@
 | whole:packages/orders/src/keeper.ts | f791439640e9d6071ad1328752cc5adf2e853b58d6a86402e326766098237b3f | self | Preserve readable marks and terminal fields in detached snapshots | frontier review: pending |
 | packages/orders/src/keeper.ts#tick | c4aa6837fb16e435fd9f6e2917901e4efa420f450417800c32bad83aac3c6468 | self | Preserve own terminal ids and isolate historical mark failures | frontier review: pending |
 | whole:packages/orders/src/keeper.ts | 83c31db3a214cfc098b870abaa803bdd549f83876375668a28d8fddc6599b4db | self | Keep original getter receivers and detach malformed state fields | frontier review: pending |
+| packages/orders/src/keeper.ts#tick | bc5816985f9ddbe872656c104c89578a154c909d0d7d43239f77e4225db67ed6 | self | Decide and report from the same captured order and market | frontier review: pending |
+| whole:packages/orders/src/keeper.ts | b1ebed59591871bfe15f4d78bf630f7aab6be9744551deda7b6895003f803aed | self | Share one keeper snapshot and preserve refusals across empty ticks | frontier review: pending |
