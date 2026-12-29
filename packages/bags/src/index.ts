@@ -1,6 +1,16 @@
 import { decodeBase58, encodeBase58 } from "@bark/solana";
+import { METEORA_DBC_PROGRAM_ID } from "./dbc-quote.js";
 
-export * from "./dbc-quote.js";
+export {
+  DBC_BOUND_QUOTE_SCHEMA, DBC_FEE_DENOMINATOR, DBC_MAX_CURVE_POINTS, DBC_MAX_FEE_NUMERATOR,
+  METEORA_DBC_PROGRAM_ID, bindDbcQuote, checkBoundDbcQuote, quoteDbcBoundedExactIn, quoteDbcExactIn,
+} from "./dbc-quote.js";
+export type {
+  DbcBaseFeeConfig, DbcBindErrorCode, DbcBindRequest, DbcBindResult, DbcBoundMarket, DbcBoundQuote,
+  DbcBoundQuoteCheck, DbcBoundedQuoteError, DbcBoundedQuoteErrorCode, DbcBoundedQuoteResult, DbcCheckErrorCode,
+  DbcCheckResult, DbcCurvePoint, DbcDynamicFeeConfig, DbcFeeSplit, DbcNetwork, DbcNetworkCost,
+  DbcQuote, DbcQuoteConfig, DbcQuoteError, DbcQuoteErrorCode, DbcQuoteRequest, DbcQuoteResult,
+} from "./dbc-quote.js";
 
 /**
  * The two Meteora programs bags.fm actually runs on, decoded from Meteora's official IDLs.
@@ -17,7 +27,6 @@ export * from "./dbc-quote.js";
  */
 
 export const METEORA_DAMM_V2_PROGRAM_ID = "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG";
-export const METEORA_DBC_PROGRAM_ID = "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN";
 
 /** Account discriminators, first eight bytes of every account, from the IDLs. */
 export const ACCOUNT_DISCRIMINATORS = {
