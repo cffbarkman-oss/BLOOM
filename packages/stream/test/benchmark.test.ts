@@ -12,7 +12,7 @@ test("throughput and lag are computed from arrival samples", () => {
   const summary = summarizeStream(samples);
   assert.equal(summary.count, 4);
   assert.equal(summary.durationMs, 330);
-  assert.equal(Math.round(summary.eventsPerSecond), 9);
+  assert.equal(Math.round(summary.eventsPerSecond ?? 0), 9);
   assert.equal(summary.lagP50Ms, 20);
   assert.equal(summary.lagMaxMs, 40);
   assert.equal(summary.maxGapMs, 110);
