@@ -440,9 +440,11 @@ export async function recoverCheckpointHoles<T extends CheckpointTransaction>(
 
   while (untried.length > 0 && fetches < maxFetches) {
     const slots = new Set(untried.map((hole) => hole.slot));
-    const from = untried[0]!.slot;
+    // Grows both ways, because a feed often lists its holes newest first.
+    let from = untried[0]!.slot;
     let to = from;
     while (to - from + 1 < maxSlots && slots.has(to + 1)) to += 1;
+    while (to - from + 1 < maxSlots && slots.has(from - 1)) from -= 1;
     const range = Object.freeze({ from, to });
     const wanted = untried.filter((hole) => hole.slot >= from && hole.slot <= to);
     untried = untried.filter((hole) => hole.slot < from || hole.slot > to);

@@ -266,6 +266,30 @@ describe("targeted recovery", () => {
     assert.deepEqual([idle.fetches, ranges.length], [0, 2], "without holes nothing is fetched");
   });
 
+  test("neighbours share a fetch in any recorded order, and the slot bound still holds", async () => {
+    const all = Array.from({ length: 40 }, (_, slot) => hole(slot, "s-" + slot));
+    const newestFirst = [...all].reverse();
+    const fromTheMiddle = [...all.slice(20), ...all.slice(0, 20)];
+    const cases: [name: string, order: CheckpointHole[], maxSlotsPerFetch: number, ranges: number[][]][] = [
+      ["oldest first", all, 500, [[0, 39]]],
+      ["newest first", newestFirst, 500, [[0, 39]]],
+      ["from the middle", fromTheMiddle, 500, [[0, 39]]],
+      ["newest first, one slot too many", newestFirst, 39, [[1, 39], [0, 0]]],
+      ["newest first, bounded", newestFirst, 16, [[24, 39], [8, 23], [0, 7]]],
+      ["from the middle, bounded", fromTheMiddle, 24, [[16, 39], [0, 15]]],
+      ["newest first, slot 5 has no hole", newestFirst.filter((entry) => entry.slot !== 5), 500, [[6, 39], [0, 4]]],
+    ];
+    for (const [name, order, maxSlotsPerFetch, expected] of cases) {
+      const holes = holeStore(order);
+      const { ranges, source } = sourceOf(all);
+      const seen: string[] = [];
+      const report = await recoverCheckpointHoles(holes.store, source, (list) => void seen.push(...sigs(list)), { maxSlotsPerFetch });
+      assert.deepEqual(ranges, expected, name);
+      assert.deepEqual([report.failures, report.open, holes.open()], [[], [], []], name);
+      assert.deepEqual([...seen].sort(), sigs(order).sort(), name + ": each one is handed over once");
+    }
+  });
+
   test("both bounds hold exactly, and the next calls finish the rest", async () => {
     const history = Array.from({ length: 7 }, (_, i) => tx(TOP - 6 + i, "s-" + i));
     const holes = holeStore(history.map((entry) => hole(entry.slot, entry.signature)));
