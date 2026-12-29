@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from bark_rules_contract import check_rules  # noqa: E402
+from bark_rules_contract import FOUR_MEME_DISCLOSURE, INDEX_HEADING, INDEX_LINES, LOG_LINK, MAX_ROOT_BYTES, check_rules  # noqa: E402
 
 FILES = ['AGENTS.md', 'CLAUDE.md', 'docs/history/AGENTS-2026-12-07-pre-rewrite.md', 'docs/history/CLAUDE-2026-12-07-pre-rewrite.md',
          'docs/bark/context/DECISIONS.md', 'docs/bark/workflow-v2/RETIRED-2026-12-07.md', 'docs/bark/context/ARCHIVE-SHAS.md']
@@ -59,6 +59,172 @@ class RulesContract(unittest.TestCase):
         self.edit('AGENTS.md', lambda t: t + '\n' + 'gh' + 'p_' + 'A' * 36 + '\n')
         self.edit('CLAUDE.md', lambda t: t + '\n' + 'gh' + 'p_' + 'A' * 36 + '\n')
         self.assertTrue(any('credential-shaped' in e for e in check_rules(self.tmp)))
+
+    def edit_both(self, old, new):
+        """Make the same edit in both rule files, so only the rule under test can fail."""
+        for name in ('AGENTS.md', 'CLAUDE.md'):
+            self.assertIn(old, (self.tmp / name).read_text())
+            self.edit(name, lambda t: t.replace(old, new))
+
+    def drop_index_lines(self, phrase):
+        """Remove each CLAUDE.md line that holds the phrase and return how many there were."""
+        kept, dropped = [], 0
+        for line in (self.tmp / 'CLAUDE.md').read_text().splitlines(keepends=True):
+            if phrase in line:
+                dropped += 1
+            else:
+                kept.append(line)
+        (self.tmp / 'CLAUDE.md').write_text(''.join(kept))
+        return dropped
+
+    def test_missing_index_fails(self):
+        self.edit('CLAUDE.md', lambda t: t.replace(INDEX_HEADING + '\n', ''))
+        self.assertEqual(check_rules(self.tmp), ['CLAUDE.md lacks the active decisions index: ' + repr(INDEX_HEADING)])
+
+    def test_emptied_index_fails_for_the_link_and_every_line(self):
+        def empty(t):
+            start = t.index(INDEX_HEADING) + len(INDEX_HEADING)
+            return t[:start] + '\n\n' + t[t.index('\n# ', start) + 1:]
+        self.edit('CLAUDE.md', empty)
+        errs = check_rules(self.tmp)
+        self.assertEqual(len(errs), 1 + len(INDEX_LINES), errs)
+
+    def test_missing_log_link_fails(self):
+        self.edit('CLAUDE.md', lambda t: t.replace(LOG_LINK, 'the decision log'))
+        self.assertEqual(check_rules(self.tmp), ['the active decisions index must link docs/bark/context/DECISIONS.md'])
+
+    def test_log_link_outside_the_index_does_not_count(self):
+        self.edit('CLAUDE.md', lambda t: t.replace(LOG_LINK, 'the decision log') + '\n' + LOG_LINK + '\n')
+        self.assertEqual(check_rules(self.tmp), ['the active decisions index must link docs/bark/context/DECISIONS.md'])
+
+    def test_each_missing_safety_line_fails(self):
+        original = (self.tmp / 'CLAUDE.md').read_text()
+        for phrase, decision in INDEX_LINES:
+            with self.subTest(decision=decision):
+                (self.tmp / 'CLAUDE.md').write_text(original)
+                self.assertEqual(self.drop_index_lines(phrase), 1)
+                errs = check_rules(self.tmp)
+                self.assertTrue(any(repr(phrase) in e for e in errs), errs)
+                self.assertTrue(all('active decisions index lacks' in e for e in errs), errs)
+
+    def test_safety_line_without_its_decision_fails(self):
+        self.edit('CLAUDE.md', lambda t: t.replace(' (N7, 8 Dec)', ''))
+        errs = check_rules(self.tmp)
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn('N7, 8 Dec', errs[0])
+
+    def test_safety_line_moved_out_of_the_index_fails(self):
+        phrase = 'Never use a venue mode that takes custody of user funds'
+        self.assertEqual(self.drop_index_lines(phrase), 1)
+        self.edit('CLAUDE.md', lambda t: t + '\n- ' + phrase + ' (B1, 8 Dec evening).\n')
+        errs = check_rules(self.tmp)
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn(phrase, errs[0])
+
+    def test_weakened_safety_line_fails(self):
+        original = (self.tmp / 'CLAUDE.md').read_text()
+        for old, new in [
+            ('0 bps Bark fee', '10 bps Bark fee'),
+            ('capped at 10,000 bps', 'capped at 100,000 bps'),
+            ('"unknown", never 0', '0 until it is known'),
+            ('at most 1.5 SOL per run', 'at most 15 SOL per run'),
+            (', and block buys and sells, with no delay', ', with no delay'),
+            ('and did not execute', 'or did not execute'),
+            ('Never use a venue mode', 'Avoid a venue mode'),
+        ]:
+            with self.subTest(new=new):
+                self.assertEqual(original.count(old), 1)
+                (self.tmp / 'CLAUDE.md').write_text(original.replace(old, new))
+                errs = check_rules(self.tmp)
+                self.assertEqual(len(errs), 1, errs)
+                self.assertIn('active decisions index lacks', errs[0])
+
+    def test_eager_import_of_the_log_fails(self):
+        for line in ('@docs/bark/context/DECISIONS.md', '@./docs/bark/context/DECISIONS.md'):
+            with self.subTest(line=line):
+                shutil.copy(ROOT / 'CLAUDE.md', self.tmp / 'CLAUDE.md')
+                self.edit('CLAUDE.md', lambda t: t.replace(INDEX_HEADING, line + '\n\n' + INDEX_HEADING))
+                errs = check_rules(self.tmp)
+                self.assertEqual(len(errs), 1, errs)
+                self.assertIn('must not import docs/bark/context/DECISIONS.md', errs[0])
+
+    def test_readme_and_vision_stay_imported(self):
+        for name in ('README.md', 'VISION.md'):
+            with self.subTest(name=name):
+                shutil.copy(ROOT / 'CLAUDE.md', self.tmp / 'CLAUDE.md')
+                self.edit('CLAUDE.md', lambda t: t.replace('@docs/bark/context/' + name + '\n', ''))
+                self.assertEqual(check_rules(self.tmp), ['CLAUDE.md must import docs/bark/context/' + name])
+
+    def test_index_quotes_the_newest_disclosure_in_the_log(self):
+        rows = [line for line in (ROOT / 'docs/bark/context/DECISIONS.md').read_text().splitlines() if 'Venue admin: a 3-of-7 multisig' in line]
+        self.assertTrue(rows[-1].startswith('| D2 | '), rows[-1])
+        self.assertIn('"' + FOUR_MEME_DISCLOSURE + '"', rows[-1])
+
+    def test_merge_authority_wording(self):
+        for old, new, expected in [
+            ('an uncertain PR stays with Charlie', 'T3 decides an uncertain PR', 'an uncertain PR stays with Charlie'),
+            ('Mainnet, custody and spending money still require Charlie', 'T3 decides the rest', 'Mainnet, custody and spending money still require Charlie'),
+            ('with green CI and clean reviews on the exact head', 'at any time', 'T3 may merge a'),
+            ('Agents other than T3 never merge.', 'Agents may merge.', 'Agents other than T3 never merge'),
+            ('Charlie merges. T3 may', 'Charlie is the only one who merges. T3 may', 'only one who merges'),
+        ]:
+            with self.subTest(new=new):
+                for name in ('AGENTS.md', 'CLAUDE.md'):
+                    shutil.copy(ROOT / name, self.tmp / name)
+                self.edit_both(old, new)
+                errs = check_rules(self.tmp)
+                self.assertEqual(len(errs), 2, errs)
+                self.assertTrue(all(expected in e for e in errs), errs)
+
+    def test_retired_models_in_an_active_rule_fail(self):
+        for rule, model in [('C5 uses Fable 5.2 review.', 'Fable'), ('C1 uses Sonnet 5.6.', 'Sonnet'), ('Fallback: sonnet.', 'Sonnet')]:
+            with self.subTest(rule=rule):
+                for name in ('AGENTS.md', 'CLAUDE.md'):
+                    shutil.copy(ROOT / name, self.tmp / name)
+                self.edit_both('- ROUTINE: ', '- ' + rule + '\n- ROUTINE: ')
+                self.assertEqual(check_rules(self.tmp), [name + ' has an active rule that names the retired model ' + model for name in ('AGENTS.md', 'CLAUDE.md')])
+
+    def test_current_models_and_max_limits_are_required(self):
+        for old, expected in [('Opus 5.6', "'Opus 5.6'"), ('Astra 6.3', "'Astra 6.3'"), ('Haiku, Sonnet 5.6, and Fable are not used. ', "'Fable are not used'"),
+                              ('max_tokens 128k and a lane timeout of at least 90 minutes', 'max_tokens 128k')]:
+            with self.subTest(old=old):
+                for name in ('AGENTS.md', 'CLAUDE.md'):
+                    shutil.copy(ROOT / name, self.tmp / name)
+                self.edit_both(old, '')
+                errs = check_rules(self.tmp)
+                self.assertEqual(len(errs), 2, errs)
+                self.assertTrue(all(expected in e for e in errs), errs)
+
+    def test_rule_files_over_the_size_limit_fail(self):
+        size = (self.tmp / 'CLAUDE.md').stat().st_size
+        self.edit('CLAUDE.md', lambda t: t + 'x' * (MAX_ROOT_BYTES - size))
+        self.assertEqual(check_rules(self.tmp), [])
+        self.edit('CLAUDE.md', lambda t: t + 'x')
+        errs = check_rules(self.tmp)
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn('must stay short', errs[0])
+
+    def test_context_pack_agrees_with_the_rules(self):
+        context = ROOT / 'docs/bark/context'
+        readme = (context / 'README.md').read_text()
+        self.assertNotIn('imports README, DECISIONS and VISION', readme)
+        self.assertIn('imports README and VISION, and it carries the active decisions index', readme)
+        for text in (readme, (ROOT / 'AGENTS.md').read_text(), (context / 'DECISIONS.md').read_text()):
+            self.assertIn('Only T3 and Bark — Research & Engineering Intelligence write bark-queue prompts. Claude Code, Codex and OpenCode never write them', text)
+        seats = [line.split(' | ')[1] for line in (context / 'ROLES.md').read_text().splitlines() if line.startswith('| ') and not line.startswith(('| Seat ', '| --- '))]
+        self.assertEqual(len(seats), 5)
+        for model in seats:
+            self.assertIn('claude-opus-5-6', model)
+            self.assertNotRegex(model, r'(?i)fable|sonnet|haiku|opus-5-5')
+
+    def test_log_records_the_december_decisions(self):
+        log = (ROOT / 'docs/bark/context/DECISIONS.md').read_text()
+        for row, date, text in [('MERGE1', '10 Dec 2026 01:21', '`ready-to-merge` with green CI'), ('PROMPT1', '19 Dec 2026 19:15 CET', 'never write them'),
+                                ('MODEL1', '23 Dec 2026 06:21 and 06:24 CET', 'Zero Sonnet 5.6'), ('MODEL2', '27 Dec 2026', 'Zero Fable')]:
+            with self.subTest(row=row):
+                found = [line for line in log.splitlines() if line.startswith(f'| {row} | {date} | ')]
+                self.assertEqual(len(found), 1)
+                self.assertIn(text, found[0])
 
 
 if __name__ == '__main__':

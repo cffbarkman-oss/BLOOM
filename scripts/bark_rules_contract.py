@@ -1,4 +1,7 @@
-"""Check the active Bark rule set (root AGENTS.md / CLAUDE.md) against the owner decision of 7 Dec 2026 17:26.
+"""Check the active Bark rule set (root AGENTS.md / CLAUDE.md) against the owner decision of 7 Dec 2026 17:26 and the later dated decisions it now carries.
+
+CLAUDE.md does not import the full decision log. It carries an active decisions index that links the log, and this check keeps the index, the link and
+its safety lines in place.
 
 It replaces the retired 13-worker / DeepSeek roster assertion. Returns a list of error strings; an empty list means the contract holds.
 """
@@ -6,13 +9,19 @@ from pathlib import Path
 import re
 
 REQUIRED = [
-    'only one who merges',
+    'T3 may merge a `ready-to-merge` PR with green CI and clean reviews on the exact head',
+    'standing permission of 10 Dec 2026',
+    'an uncertain PR stays with Charlie',
+    'Mainnet, custody and spending money still require Charlie',
+    'Agents other than T3 never merge',
     'named human reviewer',
     'payments owner up to devnet',
     'outside security audit',
     'same-model review',
-    'Fable 5.2',
-    'Opus 5.5',
+    'Opus 5.6',
+    'Astra 6.3',
+    'Fable are not used',
+    'max_tokens 128k and a lane timeout of at least 90 minutes',
     '75% of weekly',
     'at most 3',
     'netcup is primary',
@@ -45,9 +54,64 @@ FORBIDDEN = [
     'cross-family',
     'ChatGPT Work controls',
     '60% of',
+    'only one who merges',
+    'Opus 5.5',
+]
+# The only sentences that may name the retired models. Any other mention is an active rule that uses them.
+RETIRED_MODEL_NOTES = [
+    'zero Sonnet 5.6 and zero Fable anywhere',
+    'zero Sonnet and zero Fable anywhere',
+    'Haiku, Sonnet 5.6, and Fable are not used',
+]
+IMPORTS = ['@docs/bark/context/README.md', '@docs/bark/context/VISION.md']
+INDEX_HEADING = '## Active decisions index'
+LOG_LINK = '[docs/bark/context/DECISIONS.md](docs/bark/context/DECISIONS.md)'
+FOUR_MEME_DISCLOSURE = ('Venue admin: a 3-of-7 multisig can upgrade this contract, withdraw the BNB and tokens held by the curve, '
+                        'and block buys and sells, with no delay.')
+# (rule text, decision ID): one index line must hold both, exactly as written.
+INDEX_LINES = [
+    ('**Zero Bark fees on v1**: 0 bps Bark fee', 'F1, F2, 8 Dec'),
+    ("Any change to a fee amount, rate or split needs Charlie's own sign-off", 'F-all, 8 Dec'),
+    ('Show "Outcome unknown. Don\'t retry." Before any retry, prove that the transaction can no longer land and did not execute', 'B2, 8 Dec evening'),
+    ('Never use a venue mode that takes custody of user funds', 'B1, 8 Dec evening'),
+    ('Slippage is capped at 10,000 bps everywhere', 'N7, 8 Dec'),
+    ('An unreported venue fee is "unknown", never 0', 'F5, 8 Dec'),
+    ('Pause a venue when its program changes', 'A8, 8 Dec evening'),
+    ('quotes and trading stay paused until a CRITICAL-reviewed re-baseline merges', 'D1, 9 Dec evening'),
+    ('"' + FOUR_MEME_DISCLOSURE + '"', 'D2, 9 Dec evening'),
+    ('go to Charlie one by one, never in a batch approval', '9 Dec 21:04'),
+    ('Legal answers come before anything public', 'B9, 8 Dec evening'),
+    ('Token pages show facts only, with no "safe" or "protected" badge', 'M1, 9 Dec night'),
+    ('labelled provider warning, never a Bark verdict', 'M3, 9 Dec night'),
+    ('at most 1.5 SOL per run and 0.5 SOL per transaction, a 2.0 SOL floor, a plan approved by digest', 'R1–R11, 8 Dec'),
+    ("Charlie's sign-off before the first send", 'M6, 9 Dec night'),
+    ('Every open PR has exactly one status label', '8 Dec 22:18'),
+    ('Protected rows: "Rebase and merge"', 'N4, 8 Dec'),
 ]
 SECRET_PATTERNS = [rb'gh[pousr]_[A-Za-z0-9]{30,}', rb'github_pat_[A-Za-z0-9_]{30,}', rb'-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----', rb'\bsk-[A-Za-z0-9_-]{32,}', rb'sk-ant-[A-Za-z0-9_-]{20,}']
 MAX_ROOT_BYTES = 12000
+
+
+def check_index(text):
+    """Errors for the CLAUDE.md part that stands in for an eager import of the decision log."""
+    errors = []
+    lines = text.splitlines()
+    for name in IMPORTS:
+        if name not in lines:
+            errors.append('CLAUDE.md must import ' + name[1:])
+    if re.search(r'@\S*DECISIONS\.md', text):
+        errors.append('CLAUDE.md must not import docs/bark/context/DECISIONS.md; it links the log from the active decisions index')
+    if INDEX_HEADING not in lines:
+        return errors + ['CLAUDE.md lacks the active decisions index: ' + repr(INDEX_HEADING)]
+    index = lines[lines.index(INDEX_HEADING) + 1:]
+    end = next((at for at, line in enumerate(index) if line.startswith('#')), len(index))
+    index = index[:end]
+    if not any(LOG_LINK in line for line in index):
+        errors.append('the active decisions index must link docs/bark/context/DECISIONS.md')
+    for phrase, decision in INDEX_LINES:
+        if not any(phrase in line and decision in line for line in index):
+            errors.append(f'the active decisions index lacks {phrase!r} with its decision ({decision})')
+    return errors
 
 
 def check_rules(root):
@@ -70,14 +134,20 @@ def check_rules(root):
         for phrase in FORBIDDEN:
             if phrase.lower() in t.lower():
                 errors.append(f'{name} contains retired rule text: {phrase!r}')
+        active = t
+        for note in RETIRED_MODEL_NOTES:
+            active = active.replace(note, '')
+        for model in ('Fable', 'Sonnet'):
+            if model.lower() in active.lower():
+                errors.append(f'{name} has an active rule that names the retired model {model}')
         if any(re.search(pat, raw) for pat in SECRET_PATTERNS):
             errors.append(f'{name} contains a credential-shaped string')
     if len(texts) == 2:
         body = texts['AGENTS.md'].strip()
         if body not in texts['CLAUDE.md']:
             errors.append('CLAUDE.md must contain the full AGENTS.md rule text (the two rule sets must not diverge)')
-        if '@docs/bark/context/DECISIONS.md' not in texts['CLAUDE.md']:
-            errors.append('CLAUDE.md must import docs/bark/context/DECISIONS.md')
+    if 'CLAUDE.md' in texts:
+        errors += check_index(texts['CLAUDE.md'])
     hist = root / 'docs/history'
     for name, marker in (('AGENTS-2026-12-07-pre-rewrite.md', 'V2 remains inactive'), ('CLAUDE-2026-12-07-pre-rewrite.md', 'V2 remains inactive')):
         p = hist / name
