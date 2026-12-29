@@ -509,3 +509,12 @@ Source: Charlie, 15 Dec 2026 (message t250u, relayed by T3): "let's change that 
 | OS4 | Stop and ask Charlie: MPL-2.0, LGPL, EPL, Ms-PL, CC-BY (code), Unlicense, CC0, a declared licence with no licence file, custom licences (for example Orca Whirlpools, Metaplex), unknown provenance. |
 | OS5 | Never copied: GPL and AGPL (Raydium SDK V2, Yellowstone gRPC, PancakeSwap GPL venues stay invoke-only, P7), SSPL, BUSL and other source-available licences, non-commercial and no-derivatives licences (the Meteora on-chain program repositories stay held, 6 Dec N2), leaked or proprietary code, AstraSol source. Copyleft would force Bark to publish its source; non-commercial terms forbid its business. Reading such code stays allowed. The forbidden-source gate is unchanged. |
 | OS6 | Replaces the case-by-case licence clearance of 6 Dec decision N2 (#6) for the six licences in OS2 only. 6 Dec N3 (#11, CC-BY documentation) and the B9 legal gate for any public release are unchanged. Own code stays all rights reserved. No gate script, workflow or CI file changes with this decision; a licence-gate lane for adopted code next to package source is a separate follow-up item. |
+
+## Owner decision 24 Dec 2026 06:50 (bridge custody and provider order)
+
+Source: Charlie, 24 Dec 2026 06:50 CET (relayed by T3).
+
+| # | Decision |
+| --- | --- |
+| BRIDGE1 | Bridging may use only bridge escrow the user can recover. Bark takes no custody. Whether escrow that needs validator signatures to unlock counts as recoverable, and whether a refund in a different token is acceptable, remain open. |
+| BRIDGE2 | Mayan Swift is the first bridge provider, and deBridge DLN is the second. This approves scope only: live bridging, signing, custody and mainnet sends stay gated, and provider terms need the B9 legal gate before anything user-facing. |
