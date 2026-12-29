@@ -160,6 +160,7 @@ export interface DevnetRehearsalReport {
   readonly runId: string;
   /** One verdict per listed scenario, in run order, whether or not it was recorded. */
   readonly verdicts: readonly DevnetRehearsalVerdict[];
+  /** True when all six exit checks passed. It is not a passed run and not a sign-off. */
   readonly allPassed: boolean;
   /** Always pending. No input changes it, because only Charlie signs off. */
   readonly signOff: { readonly by: "Charlie"; readonly status: "pending" };
