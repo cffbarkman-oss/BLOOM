@@ -8,6 +8,17 @@ import {
 } from "./types.js";
 import { checkOrder, validTime } from "./validation.js";
 
+/** With a supplied current time, a quote may be dated at most this long after it (clock skew only). */
+export const PAPER_QUOTE_MAX_LEAD_MS = 60_000;
+
+/** Without a current time, a quote may be dated at most this long after its order's creation.
+ * One day is deliberately wide, because refusing an honest late quote ends the order. It still
+ * bounds the harm: a wrong quote time holds an account back for about a day at most.
+ * `PaperRecords` relies on this limit. Its event time is never before the order's creation, so
+ * a quote more than a day after that event time is always refused there too.
+ */
+export const PAPER_QUOTE_MAX_ORDER_LAG_MS = 86_400_000;
+
 /** Caller-supplied all-in quote for exactly this order's base units, in fictional USD cents.
  * No network, fees, FX, or price discovery; the total already includes all quoted costs.
  */
@@ -19,6 +30,7 @@ export interface PaperQuote extends Pick<Quote, "requestId"> {
   readonly side: PaperOrder["side"];
   readonly baseUnits: bigint;
   readonly allInQuoteUnits: bigint;
+  /** Unix milliseconds. A time too far ahead is an `invalid-quote`; see the two limits above. */
   readonly quotedAtMs: number;
 }
 
@@ -34,11 +46,18 @@ export type SimulationResult = PaperResult & {
 );
 
 export interface FillSimulator {
-  simulate(order: PaperOrder, quote: PaperQuoteInput): SimulationResult;
+  /** `atMs` is the caller's current time in Unix milliseconds; no clock is read here. */
+  simulate(order: PaperOrder, quote: PaperQuoteInput, atMs?: number): SimulationResult;
 }
 
 /** Exact quoted all-in price (never better), plus a fixed seed-selected simulated delay.
  * No additional market impact, liquidity modelling, queueing, actual waiting or repricing.
+ *
+ * A fill inherits the quote's time, and paper history only moves forward, so a quote dated far
+ * ahead would refuse every later order. Such a quote is rejected as `invalid-quote`: more than
+ * `PAPER_QUOTE_MAX_LEAD_MS` after `atMs`, or, when the caller supplies no `atMs`, more than
+ * `PAPER_QUOTE_MAX_ORDER_LAG_MS` after the order's creation. Both limits are inclusive.
+ * Old quotes still fill: there is no expiry model.
  */
 export class ReferenceSimulator implements FillSimulator {
   readonly #disclosure;
@@ -47,8 +66,11 @@ export class ReferenceSimulator implements FillSimulator {
     this.#disclosure = referenceDisclosure(seed);
   }
 
-  simulate(order: PaperOrder, quote: PaperQuoteInput): SimulationResult {
+  simulate(order: PaperOrder, quote: PaperQuoteInput, atMs?: number): SimulationResult {
     checkOrder(order, this.#disclosure.seed);
+    if (atMs !== undefined && (!validTime(atMs) || atMs < order.createdAtMs)) {
+      throw new TypeError("Invalid paper simulation time");
+    }
     const result = {
       mode: "paper" as const, disclosure: this.#disclosure,
       accountId: order.accountId, orderId: order.id,
@@ -59,15 +81,22 @@ export class ReferenceSimulator implements FillSimulator {
     if (quote.status === "unavailable") return reject("unavailable-quote");
     if (quote.status !== "observed" || quote.value == null) return reject("invalid-quote");
     const q = quote.value;
+    // Read once: the amount and time that pass the checks are the ones the fill carries.
+    const { allInQuoteUnits, quotedAtMs } = q;
     if (q.mode !== "paper" || q.accountId !== order.accountId || q.orderId !== order.id ||
         q.requestId !== order.quoteRequestId || q.baseAssetId !== order.baseAssetId ||
         q.side !== order.side || q.baseUnits !== order.baseUnits) {
       return reject("quote-mismatch");
     }
-    if (typeof q.allInQuoteUnits !== "bigint" || q.allInQuoteUnits <= 0n || !validTime(q.quotedAtMs)) {
+    if (typeof allInQuoteUnits !== "bigint" || allInQuoteUnits <= 0n || !validTime(quotedAtMs)) {
       return reject("invalid-quote");
     }
-    const filledAtMs = Math.max(order.createdAtMs, q.quotedAtMs) + this.#disclosure.latencyModel.delayMs;
+    // Subtract, never add: the difference of two valid times is always exact.
+    const tooFarAhead = atMs === undefined
+      ? quotedAtMs - order.createdAtMs > PAPER_QUOTE_MAX_ORDER_LAG_MS
+      : quotedAtMs - atMs > PAPER_QUOTE_MAX_LEAD_MS;
+    if (tooFarAhead) return reject("invalid-quote");
+    const filledAtMs = Math.max(order.createdAtMs, quotedAtMs) + this.#disclosure.latencyModel.delayMs;
     if (!validTime(filledAtMs)) return reject("invalid-quote");
 
     const fill: PaperFill = {
@@ -75,7 +104,7 @@ export class ReferenceSimulator implements FillSimulator {
       id: `paper:fill:${order.id.slice("paper:order:".length)}`,
       orderId: order.id, accountId: order.accountId, quoteRequestId: order.quoteRequestId,
       baseAssetId: order.baseAssetId, side: order.side, baseUnits: order.baseUnits,
-      quoteUnits: q.allInQuoteUnits, filledAtMs,
+      quoteUnits: allInQuoteUnits, filledAtMs,
     };
     return { ...result, status: "filled", fill };
   }
