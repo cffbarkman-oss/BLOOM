@@ -32,12 +32,17 @@ export interface DevnetCluster extends GenesisProvider {
   observeFee(message: Uint8Array): Promise<bigint | null>;
 }
 
+// Read the native view length before copying. Callers can shadow length.
+function viewLength(bytes: Uint8Array): number {
+  return Reflect.get(Uint8Array.prototype, "length", bytes);
+}
+
 function snapshot(preview: DevnetPreview, payer: string) {
   try {
     const { chain, recentHashHex, message, networkFeeLamports } = preview;
     if (chain !== "solana:devnet" || typeof recentHashHex !== "string" || !/^[0-9a-f]{64}$/.test(recentHashHex)
         || (profile === "test" && recentHashHex !== fixtureBlockhash)
-        || !isUint8Array(message) || message.length > 1232 - 65) throw Error();
+        || !isUint8Array(message) || viewLength(message) > 1232 - 65) throw Error();
     const expected = new Uint8Array(message);
     // Supply one empty signature slot to the existing legacy/v0 transfer reader.
     const header = new Uint8Array(65);
@@ -63,7 +68,8 @@ export function createDevnetSignerSession(preview: DevnetPreview, cluster: Devne
       const { expected, recentHashHex, networkFeeLamports } = pending;
       pending = undefined; // Consume before calling out, even on failure.
       const requireUnchanged = () => {
-        if (!isUint8Array(message) || !bytesEqual(expected, message)) throw Error("Preview message changed");
+        if (!isUint8Array(message) || viewLength(message) !== expected.length
+            || !bytesEqual(expected, new Uint8Array(message))) throw Error("Preview message changed");
       };
       requireUnchanged();
 

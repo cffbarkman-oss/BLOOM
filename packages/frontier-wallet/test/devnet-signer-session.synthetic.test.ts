@@ -126,6 +126,9 @@ test("every changed byte, truncation or extension fails before signing", async (
     }
     await refuse(message.subarray(1));
     await refuse(Buffer.concat([message, Uint8Array.of(0)]));
+    const extended = new Uint8Array([...message, 0]);
+    Object.defineProperty(extended, "length", { value: message.length });
+    await refuse(extended);
     await refuse([...message] as unknown as Uint8Array);
     const session = createDevnetSignerSession(preview, cluster);
     message[36] ^= 1;
@@ -137,11 +140,15 @@ test("every changed byte, truncation or extension fails before signing", async (
 test("the preview requires a qualified transfer from the pinned payer", () => {
   const { preview, cluster, message } = rehearsal();
   const foreign = transferCandidate("legacy", publicBytes(fixtureKey(1).key.publicKey), fixtureBlockhash, 1n);
-  for (const invalid of [foreign.message, new Uint8Array(), new Uint8Array(1233),
+  const oversized = new Uint8Array(1233);
+  let lengthReads = 0;
+  Object.defineProperty(oversized, "length", { get() { lengthReads++; return message.length; } });
+  for (const invalid of [foreign.message, new Uint8Array(), oversized,
     rehearsal("legacy", 0n).message, rehearsal(0, 499_995_001n).message,
     rehearsal("legacy", (1n << 64n) - 1n).message, [...message], null]) {
     assert.throws(() => createDevnetSignerSession({ ...preview, message: invalid as Uint8Array }, cluster), /preview/i);
   }
+  assert.equal(lengthReads, 0);
   const malformed = new Uint8Array(message);
   malformed[132] = 2;
   assert.throws(() => createDevnetSignerSession({ ...preview, message: malformed }, cluster), /preview/i);
