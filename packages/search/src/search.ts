@@ -3,10 +3,10 @@ import type { PrivacyExportRow } from "@bark/compliance";
 import { privacySubjectActive, type PrivacyVisibility } from "@bark/projection";
 import {
   MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, MAX_QUERY_LENGTH, MAX_TEXT_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH,
-  confusableSkeleton, foldText, tokenize, tokenizeBody, wellFormed,
+  confusableSkeleton, foldTitle, tokenize, tokenizeBody, wellFormed,
 } from "./tokenizer.js";
-import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchHit,
-  type SearchKind, type SearchResponse } from "./types.js";
+import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchFacetOptions,
+  type SearchFacets, type SearchHit, type SearchKind, type SearchResponse } from "./types.js";
 
 /** Explicit synthetic lexicographic order, without product/economic weights.
  * TODO(frontier: F15): Q09 popularity/safety signals and production rank policy.
@@ -112,9 +112,11 @@ function indexing(doc: Readonly<SearchDocument>): IndexedDocument {
   // never a normalized text field or a source of prefix/skeleton matches.
   for (const field of [doc.title, doc.ticker]) {
     if (field === null || field === doc.address) continue;
-    const tokens = tokenize(field);
+    // Post titles are snippets, not names or identities, and help titles are
+    // indexed as post titles. One that folds past the bound is cut like a body.
+    // A name or ticker is still refused.
+    const tokens = doc.kind === "post" ? tokenizeBody(field) : tokenize(field);
     for (const token of tokens) terms.add(token);
-    // Post titles are snippets, not names or identities.
     if (doc.kind === "post") continue;
     if (tokens.length) names.add(tokens.join(" "));
     const skeleton = confusableSkeleton(field);
@@ -174,6 +176,23 @@ function compareHits(a: SearchHit, b: SearchHit): number {
     compareNullableDescending(left.recency, right.recency) ||
     compareNullableDescending(left.barkLaunched, right.barkLaunched) ||
     compare(a.id, b.id);
+}
+
+/** Count `values` by category. A category without a value gets 0. */
+function countByCategory<K extends string | number>(categories: readonly K[], values: readonly K[]): Readonly<Record<K, number>> {
+  const counts = Object.fromEntries(categories.map(category => [category, 0])) as Record<K, number>;
+  for (const value of values) counts[value]++;
+  return Object.freeze(counts);
+}
+
+/** Reads the hits alone. A record that is not a hit cannot reach a count. */
+function facetsOf(items: readonly SearchHit[]): SearchFacets {
+  return Object.freeze({
+    kind: countByCategory(SEARCH_KINDS, items.map(item => item.kind)),
+    textMatch: countByCategory([3, 2, 1, 0], items.map(item => item.components.textMatch)),
+    origin: countByCategory(["bark-launched", "external", "unknown"], items.map(({ components: { barkLaunched } }) =>
+      barkLaunched === null ? "unknown" : barkLaunched ? "bark-launched" : "external")),
+  });
 }
 
 /** Single-process reference index. Source adapters apply accepted updates,
@@ -272,7 +291,7 @@ export class SearchIndex {
     return removed;
   }
 
-  search(query: string, audience: SearchAudience): SearchResponse {
+  search(query: string, audience: SearchAudience, options?: SearchFacetOptions): SearchResponse {
     if (typeof query !== "string" || query.length === 0 || query.length > MAX_QUERY_LENGTH ||
         !wellFormed(query)) throw new RangeError("invalid search query");
     const words = tokenize(query);
@@ -282,9 +301,12 @@ export class SearchIndex {
     if (queryWords.length === 0 && !skeletonName) throw new RangeError("empty search query");
     const addressMatches = this.#addresses.exact(query);
 
-    const empty = (): SearchResponse => ({ synthetic: true, rankingVersion: RANKING_VERSION, items: [], total: 0, suggestions: [] });
+    const respond = (items: SearchHit[], suggestions: string[]): SearchResponse => ({
+      synthetic: true, rankingVersion: RANKING_VERSION, items, total: items.length, suggestions,
+      ...(options?.facets === true ? { facets: facetsOf(items) } : {}),
+    });
     if (!audience || !(audience.viewerId === null || identity(audience.viewerId)) ||
-        typeof audience.canView !== "function") return empty();
+        typeof audience.canView !== "function") return respond([], []);
 
     // Run an all-word prefix intersection. Name/ticker skeleton matches can
     // contribute alongside ordinary text; never pass an address to the word index.
@@ -366,7 +388,7 @@ export class SearchIndex {
     for (const item of items) {
       for (const value of [item.title, item.ticker]) {
         if (value === null) continue;
-        const key = foldText(value);
+        const key = foldTitle(value);
         if (!seen.has(key)) {
           seen.add(key);
           suggestions.push(value);
@@ -375,6 +397,6 @@ export class SearchIndex {
       }
       if (suggestions.length === MAX_SUGGESTIONS) break;
     }
-    return { synthetic: true, rankingVersion: RANKING_VERSION, items, total: items.length, suggestions };
+    return respond(items, suggestions);
   }
 }
