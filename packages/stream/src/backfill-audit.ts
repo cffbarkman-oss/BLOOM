@@ -279,7 +279,8 @@ function auditChunks<T>(chunks: unknown, plan: readonly BackfillBatch[], report:
     }
     const range = { from: chunk.range.from, to: chunk.range.to } as SlotRange;
     const replied = [...(chunk.events as EventEnvelopeLike<T>[])];
-    backfilled.push(...replied);
+    // One push per event: spreading a large reply into call arguments overflows the stack.
+    for (const event of replied) backfilled.push(event);
     const batch = isSlot(range.from) ? rangeHolding(plan, range.from) : undefined;
     if (batch === undefined || !sameRange(batch, range)) {
       fail({ code: "unplanned-chunk", message: "chunk " + at + " does not answer exactly one planned batch", range });
