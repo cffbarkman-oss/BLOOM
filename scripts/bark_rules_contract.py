@@ -68,25 +68,35 @@ INDEX_HEADING = '## Active decisions index'
 LOG_LINK = '[docs/bark/context/DECISIONS.md](docs/bark/context/DECISIONS.md)'
 FOUR_MEME_DISCLOSURE = ('Venue admin: a 3-of-7 multisig can upgrade this contract, withdraw the BNB and tokens held by the curve, '
                         'and block buys and sells, with no delay.')
-# (rule text, decision ID): one index line must hold both, exactly as written.
+# Each entry is one whole index line, compared exactly. A fragment would let the subject, the approval or the limit of a rule change unnoticed.
+# A new owner decision on one of these rules changes the line here and in CLAUDE.md together.
 INDEX_LINES = [
-    ('**Zero Bark fees on v1**: 0 bps Bark fee', 'F1, F2, 8 Dec'),
-    ("Any change to a fee amount, rate or split needs Charlie's own sign-off", 'F-all, 8 Dec'),
-    ('Show "Outcome unknown. Don\'t retry." Before any retry, prove that the transaction can no longer land and did not execute', 'B2, 8 Dec evening'),
-    ('Never use a venue mode that takes custody of user funds', 'B1, 8 Dec evening'),
-    ('Slippage is capped at 10,000 bps everywhere', 'N7, 8 Dec'),
-    ('An unreported venue fee is "unknown", never 0', 'F5, 8 Dec'),
-    ('Pause a venue when its program changes', 'A8, 8 Dec evening'),
-    ('quotes and trading stay paused until a CRITICAL-reviewed re-baseline merges', 'D1, 9 Dec evening'),
-    ('"' + FOUR_MEME_DISCLOSURE + '"', 'D2, 9 Dec evening'),
-    ('go to Charlie one by one, never in a batch approval', '9 Dec 21:04'),
-    ('Legal answers come before anything public', 'B9, 8 Dec evening'),
-    ('Token pages show facts only, with no "safe" or "protected" badge', 'M1, 9 Dec night'),
-    ('labelled provider warning, never a Bark verdict', 'M3, 9 Dec night'),
-    ('at most 1.5 SOL per run and 0.5 SOL per transaction, a 2.0 SOL floor, a plan approved by digest', 'R1–R11, 8 Dec'),
-    ("Charlie's sign-off before the first send", 'M6, 9 Dec night'),
-    ('Every open PR has exactly one status label', '8 Dec 22:18'),
-    ('Protected rows: "Rebase and merge"', 'N4, 8 Dec'),
+    '- **Devnet/localnet only & zero real funds**: no mainnet, real funds, custody or live trading until the outside security audit and Charlie approve; '
+    'devnet signing uses only the capped wallet `FFJ3...pv` (cap 10 devnet SOL, genesis-checked); '
+    'public read-only mainnet data only via `BARK_MAINNET_READ=1`.',
+    '- **Zero Bark fees on v1**: 0 bps Bark fee (no platform fee, no fee-split override) until Charlie decides otherwise (F1, F2, 8 Dec); '
+    "fee previews refuse non-zero Bark fees. Any change to a fee amount, rate or split needs Charlie's own sign-off (F-all, 8 Dec).",
+    '- Show "Outcome unknown. Don\'t retry." Before any retry, prove that the transaction can no longer land and did not execute '
+    '(expiry alone is not enough), then get fresh consent (6 Dec #7; B2, 8 Dec evening).',
+    '- Never use a venue mode that takes custody of user funds (B1, 8 Dec evening). '
+    'Bridges use only escrow the user can recover (BRIDGE1, 24 Dec).',
+    '- Slippage is capped at 10,000 bps everywhere (N7, 8 Dec).',
+    '- An unreported venue fee is "unknown", never 0 (F5, 8 Dec).',
+    '- Pause a venue when its program changes. On mainnet-read data, an unknown layout shows "unavailable: venue program changed" '
+    'until a reviewed decoder update (A8, 8 Dec evening). After an EVM venue upgrade, quotes and trading stay paused until a CRITICAL-reviewed '
+    're-baseline merges; an authority change pauses read-only data too (D1, 9 Dec evening).',
+    '- Four.meme / OpenFour disclosure, exact text: "' + FOUR_MEME_DISCLOSURE + '" (D2, 9 Dec evening)',
+    '- Money choices (fees, prices, plans, spend, custody, signing and on-chain authority) go to Charlie one by one, '
+    'never in a batch approval (9 Dec 21:04).',
+    '- Legal answers come before anything public, private alpha included; the Meteora answer gates the devnet rehearsal (B9, 8 Dec evening).',
+    '- Token pages show facts only, with no "safe" or "protected" badge (M1, 9 Dec night). '
+    "A provider's address flag is a labelled provider warning, never a Bark verdict (M3, 9 Dec night).",
+    '- Devnet rehearsal: at most 1.5 SOL per run and 0.5 SOL per transaction, a 2.0 SOL floor, a plan approved by digest, '
+    "and Charlie's sign-off before the first `--send` (R1–R11, 8 Dec). Public EVM testnets need the same: caps, a plan approved by digest, "
+    "and Charlie's sign-off before the first send (M6, 9 Dec night).",
+    '- Every open PR has exactly one status label: `ready-to-merge`, `needs-owner-decision`, `in-progress`, `needs-attention` or `on-hold` (8 Dec 22:18).',
+    '- Protected rows: "Rebase and merge" applied only until the history gates became merge-aware (N4, 8 Dec). '
+    'They are now, so use "Create a merge commit"; a rebase can drop a recorded row (`docs/audit/README.md`).',
 ]
 SECRET_PATTERNS = [rb'gh[pousr]_[A-Za-z0-9]{30,}', rb'github_pat_[A-Za-z0-9_]{30,}', rb'-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----', rb'\bsk-[A-Za-z0-9_-]{32,}', rb'sk-ant-[A-Za-z0-9_-]{20,}']
 MAX_ROOT_BYTES = 12000
@@ -108,9 +118,9 @@ def check_index(text):
     index = index[:end]
     if not any(LOG_LINK in line for line in index):
         errors.append('the active decisions index must link docs/bark/context/DECISIONS.md')
-    for phrase, decision in INDEX_LINES:
-        if not any(phrase in line and decision in line for line in index):
-            errors.append(f'the active decisions index lacks {phrase!r} with its decision ({decision})')
+    for line in INDEX_LINES:
+        if line not in index:
+            errors.append(f'the active decisions index lacks this exact line: {line!r}')
     return errors
 
 

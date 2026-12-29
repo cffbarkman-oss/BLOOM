@@ -99,13 +99,11 @@ class RulesContract(unittest.TestCase):
 
     def test_each_missing_safety_line_fails(self):
         original = (self.tmp / 'CLAUDE.md').read_text()
-        for phrase, decision in INDEX_LINES:
-            with self.subTest(decision=decision):
+        for line in INDEX_LINES:
+            with self.subTest(line=line):
                 (self.tmp / 'CLAUDE.md').write_text(original)
-                self.assertEqual(self.drop_index_lines(phrase), 1)
-                errs = check_rules(self.tmp)
-                self.assertTrue(any(repr(phrase) in e for e in errs), errs)
-                self.assertTrue(all('active decisions index lacks' in e for e in errs), errs)
+                self.assertEqual(self.drop_index_lines(line), 1)
+                self.assertEqual(check_rules(self.tmp), [f'the active decisions index lacks this exact line: {line!r}'])
 
     def test_safety_line_without_its_decision_fails(self):
         self.edit('CLAUDE.md', lambda t: t.replace(' (N7, 8 Dec)', ''))
@@ -114,30 +112,63 @@ class RulesContract(unittest.TestCase):
         self.assertIn('N7, 8 Dec', errs[0])
 
     def test_safety_line_moved_out_of_the_index_fails(self):
-        phrase = 'Never use a venue mode that takes custody of user funds'
-        self.assertEqual(self.drop_index_lines(phrase), 1)
-        self.edit('CLAUDE.md', lambda t: t + '\n- ' + phrase + ' (B1, 8 Dec evening).\n')
-        errs = check_rules(self.tmp)
-        self.assertEqual(len(errs), 1, errs)
-        self.assertIn(phrase, errs[0])
+        line = next(line for line in INDEX_LINES if 'takes custody of user funds' in line)
+        self.assertEqual(self.drop_index_lines(line), 1)
+        self.edit('CLAUDE.md', lambda t: t + '\n' + line + '\n')
+        self.assertEqual(check_rules(self.tmp), [f'the active decisions index lacks this exact line: {line!r}'])
 
     def test_weakened_safety_line_fails(self):
+        """Every case keeps the decision IDs and the surrounding text. The cases are written out here, not derived from INDEX_LINES,
+        and together they must reach every required line, so dropping a line from the checker fails too."""
         original = (self.tmp / 'CLAUDE.md').read_text()
+        reached = set()
         for old, new in [
+            ('no mainnet, real funds, custody or live trading until', 'no mainnet until'),
+            ('audit and Charlie approve; devnet signing', 'audit or Charlie approves; devnet signing'),
+            ('uses only the capped wallet `FFJ3...pv` (cap 10 devnet SOL', 'uses any wallet (cap 100 devnet SOL'),
             ('0 bps Bark fee', '10 bps Bark fee'),
+            ('fee previews refuse non-zero Bark fees', 'fee previews accept non-zero Bark fees'),
+            ("rate or split needs Charlie's own sign-off", "rate or split needs T3's own sign-off"),
+            ('and did not execute', 'or did not execute'),
+            (', then get fresh consent', ''),
+            ('Never use a venue mode', 'Avoid a venue mode'),
+            ('only escrow the user can recover', 'any escrow'),
             ('capped at 10,000 bps', 'capped at 100,000 bps'),
             ('"unknown", never 0', '0 until it is known'),
-            ('at most 1.5 SOL per run', 'at most 15 SOL per run'),
+            ('Pause a venue when its program changes', 'Review a venue when its program changes'),
+            ('quotes and trading stay paused until', 'quotes stay paused until'),
             (', and block buys and sells, with no delay', ', with no delay'),
-            ('and did not execute', 'or did not execute'),
-            ('Never use a venue mode', 'Avoid a venue mode'),
+            ('Money choices (fees, prices, plans, spend, custody, signing and on-chain authority) go', 'Naming choices go'),
+            ('custody, signing and on-chain authority) go to Charlie', 'custody and signing) go to Charlie'),
+            ('go to Charlie one by one', 'go to T3 one by one'),
+            (', private alpha included', ', private alpha excluded'),
+            ('the Meteora answer gates the devnet rehearsal', 'the Meteora answer can follow the devnet rehearsal'),
+            ('no "safe" or "protected" badge', 'no "protected" badge'),
+            ('never a Bark verdict', 'or a Bark verdict'),
+            ('at most 1.5 SOL per run', 'at most 15 SOL per run'),
+            (", and Charlie's sign-off before the first `--send`", ''),
+            ('Public EVM testnets need the same', 'Solana devnet tests need the same'),
+            ("a plan approved by digest, and Charlie's sign-off before the first send", "and Charlie's sign-off before the first send"),
+            ("and Charlie's sign-off before the first send (M6", "and T3's sign-off before the first send (M6"),
+            ('exactly one status label', 'a status label'),
+            ('applied only until the history gates became merge-aware', 'applies'),
+            ('so use "Create a merge commit"', 'so use any merge button'),
         ]:
             with self.subTest(new=new):
                 self.assertEqual(original.count(old), 1)
+                reached |= {line for line in original.splitlines() if old in line}
                 (self.tmp / 'CLAUDE.md').write_text(original.replace(old, new))
                 errs = check_rules(self.tmp)
                 self.assertEqual(len(errs), 1, errs)
                 self.assertIn('active decisions index lacks', errs[0])
+        self.assertEqual(reached, set(INDEX_LINES))
+
+    def test_exception_added_to_a_safety_line_fails(self):
+        original = (self.tmp / 'CLAUDE.md').read_text()
+        for line in INDEX_LINES:
+            with self.subTest(line=line):
+                (self.tmp / 'CLAUDE.md').write_text(original.replace(line, line + ' T3 may waive this.'))
+                self.assertEqual(check_rules(self.tmp), [f'the active decisions index lacks this exact line: {line!r}'])
 
     def test_eager_import_of_the_log_fails(self):
         for line in ('@docs/bark/context/DECISIONS.md', '@./docs/bark/context/DECISIONS.md'):
