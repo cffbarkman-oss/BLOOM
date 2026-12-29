@@ -5,7 +5,7 @@ No registered protected region changes. The approval table stays empty.
 ## Caller contract
 
 [Router path R](../../bark/backend/jupiter-zero-fee-paths.md) supplies
-[raw instructions](https://developers.jup.ag/docs/swap/build).
+raw instructions.
 The adapter result is untrusted. It has no compiled message.
 Pass the original request and successful result's `build` to
 `checkJupiterRouterBuild` in `packages/pumpswap/src/jupiter-router-build-check.ts`.
@@ -23,10 +23,9 @@ The swap requires that signer in its transfer authority slot.
 - Localnet or devnet, v0, ExactIn. Bark charges zero bps.
   The adapter rechecks the request, minimum and all declared platform fees.
   Route metadata cannot introduce additional fee accounts.
-- The [Jupiter Swap program interface](https://developers.jup.ag/docs/swap/advanced/attested-swaps)
-  distinguishes ordinary V2 instructions from attested variants.
-  The checker accepts only [RouteV2](https://nolimitnodes.com/products/program-streams/jupiter_swap/route_v2)
-  and [SharedAccountsRouteV2](https://nolimitnodes.com/products/program-streams/jupiter_swap/shared_accounts_route_v2).
+- The Jupiter Swap program interface
+  distinguishes ordinary V2 instructions from their attested variants.
+  The checker accepts only RouteV2 and SharedAccountsRouteV2.
   It compares both u64 amounts, slippage, mints and user token accounts.
   Platform and positive slippage rates must both be zero.
   Only selected fixed-width [Swap variants](https://docs.rs/jupiter-solana-client/1.0.2/jupiter_solana_client/types/enum.Swap.html)
