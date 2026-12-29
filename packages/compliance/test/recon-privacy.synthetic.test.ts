@@ -21,8 +21,8 @@ test("Q05: direct worker refuses create, completed replay, run and bundle outsid
     for (const profile of ["localnet", "devnet", "production", "", "unknown"]) {
       process.env.BARK_FRONTIER_PROFILE = profile;
       const denied = { code: "compliance-pending", question: "Q05" };
-      assert.throws(() => jobs.create(subject, "export", 13n), denied);
-      assert.throws(() => jobs.create(subject, "delete", 13n), denied);
+      for (const kind of ["export", "delete"] as const) assert.throws(() => jobs.create(subject, kind, 13n), denied);
+      assert.throws(() => jobs.disposeExpired(subject, { triggerAt: 1n, hold: false }, 900n), denied);
       assert.throws(() => jobs.run(done.id, 13n), denied);
       assert.throws(() => jobs.run(pending.id, 13n), denied);
       assert.throws(() => jobs.bundle("synthetic-other", other.id, 13n), denied);
