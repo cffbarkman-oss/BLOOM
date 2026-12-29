@@ -497,6 +497,46 @@ test("masked state history stays refused through empty ticks", () => {
   }
 });
 
+test("inherited proxies cannot mask terminal history", () => {
+  const { batch, state } = recordedStops();
+  let reads = 0;
+  const masked = new Proxy(state, {
+    get(target, key) {
+      if (key !== "terminal") return Reflect.get(target, key);
+      reads++;
+      return {};
+    },
+  });
+  const wrapped = Object.create(masked);
+  const after = tick([], market(20), wrapped).state;
+  for (const carried of [wrapped, after, JSON.parse(JSON.stringify(after))]) {
+    checkReplay(batch, carried, [unknownHistory, unknownHistory]);
+  }
+  assert.equal(reads, 0);
+});
+
+test("a terminal getter cannot replace its own history during capture", () => {
+  const { batch, state } = recordedStops();
+  let reads = 0;
+  function wrapped() {
+    return {
+      trailing: state.trailing,
+      get terminal() {
+        reads++;
+        Object.defineProperty(this, "terminal", { value: state.terminal });
+        return {};
+      },
+    };
+  }
+  const input = market(21, 95);
+  const reasons = [unknownHistory, unknownHistory];
+  assert.deepEqual(tick(batch, input, wrapped()).refused.map(r => r.evaluation.reason), reasons);
+  assert.deepEqual(summarizeOrderBatch(batch, input, undefined, wrapped()).refused.map(r => r.reason), reasons);
+  const after = tick([], input, wrapped()).state;
+  checkReplay(batch, JSON.parse(JSON.stringify(after)), reasons);
+  assert.equal(reads, 3);
+});
+
 test("unsupported history containers stay refused after serialization", () => {
   const { batch, state } = recordedStops();
   const records = new Map(Object.entries(state.terminal!));
@@ -507,6 +547,8 @@ test("unsupported history containers stay refused after serialization", () => {
   for (const terminal of [
     records.entries(), new Stored(), new URLSearchParams("hit=fired&late=expired"),
     new Headers({ hit: "fired", late: "expired" }), new WeakRef(records),
+    Object.setPrototypeOf(new Map(records), null), Object.setPrototypeOf(records.entries(), null),
+    Object.setPrototypeOf(new Set(records.keys()), null), Object.setPrototypeOf(new Set(records.keys()).values(), null),
   ]) {
     const prior = { ...state, terminal } as unknown as KeeperState;
     const after = tick([], market(20), prior).state;
@@ -586,6 +628,28 @@ test("an absent first expiry read cannot authorize a fire", () => {
   }
 });
 
+test("proxy descriptors cannot conceal a stop or expiry", () => {
+  for (const field of ["trailing", "expiresAt"] as const) {
+    let reads = 0;
+    const target = Object.defineProperty(order("guarded"), field, {
+      configurable: true,
+      get() { return ++reads === 1 ? undefined : field === "trailing" ? { distanceBps: 500 } : 11; },
+    });
+    const guarded = new Proxy(target, {
+      getOwnPropertyDescriptor: (source, key) => key === field
+        ? { configurable: true, value: undefined } : Reflect.getOwnPropertyDescriptor(source, key),
+    });
+    const result = tick([guarded], market(21), emptyState());
+    assert.deepEqual(result.refused.map(r => r.order.id), ["guarded"]);
+    assert.deepEqual(result.state, emptyState());
+    assert.equal(reads, 1);
+    reads = 0;
+    const summary = summarizeOrderBatch([guarded], market(21), undefined, emptyState());
+    assert.deepEqual(summary.results.map(r => r.decision), ["refuse"]);
+    assert.equal(reads, 1);
+  }
+});
+
 test("reports detach inherited accessors even when initially undefined", () => {
   let reads = 0;
   class Stored {
@@ -656,6 +720,23 @@ test("undefined and sparse entries sort after malformed orders", () => {
     const result = tick(batch, market(21), emptyState());
     assert.deepEqual(result.refused.map(r => r.order), [malformed, undefined]);
   }
+});
+
+test("callable entries cannot claim ids or interrupt valid orders", () => {
+  const broken = (): never => { throw new Error("unexpected callable field"); };
+  const unreadable = Object.defineProperties(() => {}, {
+    id: { get: broken }, status: { get: broken }, createdAt: { get: broken },
+  });
+  const duplicate = Object.assign(() => {}, { id: "due", status: "expired" });
+  const due = order("due");
+  const batch = [unreadable as never, duplicate as never, due];
+  const result = tick(batch, market(21), emptyState());
+  assert.deepEqual(result.fired.map(r => r.order), [due]);
+  assert.deepEqual(result.refused.map(r => r.order), [unreadable, duplicate]);
+  assert.deepEqual(result.refused.map(r => r.evaluation.reason), ["not an order", "not an order"]);
+  const summary = summarizeOrderBatch(batch, market(21));
+  assert.deepEqual(summary.fireable, ["due"]);
+  assert.deepEqual(summary.refused, [0, 1].map(position => ({ position, orderId: "", reason: "not an order" })));
 });
 
 test("invalid settings precede unreadable fields on unrecorded orders", () => {
@@ -789,6 +870,85 @@ test("unknown history and damaged own ids survive JSON", () => {
   }
 });
 
+test("shared triggers give both orders the same captured price", () => {
+  for (const throws of [false, true]) {
+    let reads = 0;
+    const trigger = {
+      kind: "price" as const, op: "above" as const,
+      get price() {
+        if (++reads === 1) {
+          if (throws) throw new Error("price");
+          return 90;
+        }
+        return 110;
+      },
+    };
+    const batch = [order("a", { trigger }), order("b", { trigger })];
+    const result = tick(batch, market(21), emptyState());
+    assert.equal(reads, 1);
+    assert.deepEqual(result[throws ? "refused" : "fired"].map(r => r.order.id), ["a", "b"]);
+    reads = 0;
+    const summary = summarizeOrderBatch(batch, market(21));
+    assert.equal(reads, 1);
+    assert.deepEqual(summary.results.map(r => r.decision), throws ? ["refuse", "refuse"] : ["fire", "fire"]);
+  }
+});
+
+test("shared marks and order quotes use one reading per batch", () => {
+  for (const summary of [false, true]) {
+    let peaks = 0;
+    let pools = 0;
+    const binding = { ...quote, get pool() { return ++pools === 1 ? quote.pool : "changed"; } };
+    const mark = { mint, quote: binding, distanceBps: 500, get highWater() { return ++peaks === 1 ? 100 : 95; } };
+    const state = { trailing: { a: mark, b: mark } };
+    const batch = ["a", "b"].map(id => order(id, { trailing: { distanceBps: 500 }, quote: binding }));
+    const fired = summary ? summarizeOrderBatch(batch, market(21, 95), undefined, state).fireable
+      : tick(batch, market(21, 95), state).fired.map(r => r.order.id);
+    assert.deepEqual(fired, ["a", "b"]);
+    assert.deepEqual([peaks, pools], [1, 1]);
+  }
+});
+
+test("batch settings reuse the captured order age and read failures", () => {
+  for (const throws of [false, true]) {
+    let reads = 0;
+    const settings = {
+      ...order("limit").settings,
+      get maxPriceAgeSeconds() {
+        if (++reads > 1) return -1;
+        if (throws) throw new Error("age");
+        return 10;
+      },
+    };
+    const trigger = { kind: "price" as const, op: "above" as const, price: 90 };
+    const batch = [order("a", { settings, trigger }), order("b", { settings, trigger }), order("due")];
+    const summary = summarizeOrderBatch(batch, market(21), settings);
+    assert.equal(reads, 1);
+    if (throws) {
+      assert.deepEqual(summary.refused.map(r => r.reason), batch.map(() => "batch settings cannot be read"));
+    } else {
+      assert.deepEqual(summary.fireable, ["a", "b", "due"]);
+    }
+  }
+});
+
+test("malformed history cannot prevent persistence of a new fire", () => {
+  const cycle: Record<string, unknown> = {};
+  cycle.self = cycle;
+  for (const invalid of [1n, { nested: 1n }, cycle]) {
+    const carried = {
+      trailing: {}, terminal: { broken: { mint, status: invalid }, other: { mint: invalid, status: "expired" } },
+    } as unknown as KeeperState;
+    const batch = [order("broken"), order("new"), order("other")];
+    const result = tick(batch, market(21), carried);
+    assert.deepEqual(result.fired.map(r => r.order.id), ["new"]);
+    const restored = JSON.parse(JSON.stringify(result.state));
+    assert.equal(restored.terminal.broken.status, null);
+    assert.equal(restored.terminal.other.mint, null);
+    checkReplay(batch, restored, [unknownHistory, recordedReasons[0], unknownHistory]);
+  }
+});
+
 test("seeded mixed batches reserve every outcome through JSON replays", () => {
   let seed = 1151;
   function draw(limit: number) {
@@ -853,4 +1013,18 @@ test("later entries cannot change a captured trigger or its report", () => {
   });
   const replay = summarizeOrderBatch([order("first"), order("next")], market(21), undefined, result.state);
   assert.deepEqual(replay.refused.map(({ reason }) => reason), [recordedReasons[0], recordedReasons[0]]);
+
+  const early = order("early");
+  const later = {
+    ...order("later"),
+    get trigger(): Order["trigger"] {
+      Object.setPrototypeOf(early, { expiresAt: 11, trailing: { distanceBps: 500 } });
+      return { kind: "immediate" };
+    },
+  };
+  const reported = tick([early, later], market(21), emptyState()).fired[0].order;
+  assert.notEqual(reported, early);
+  assert.equal(reported.expiresAt, undefined);
+  assert.equal(reported.trailing, undefined);
+  assert.deepEqual(summarizeOrderBatch([reported], market(21)).fireable, ["early"]);
 });

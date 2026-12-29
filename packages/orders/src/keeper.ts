@@ -68,68 +68,78 @@ const unreadableMark = "carried trailing state cannot be read";
 // Malformed values must stay detached and unreadable across ticks.
 function copyMalformed<T>(value: T): T {
   try {
-    return structuredClone(value);
+    const copy = structuredClone(value);
+    // Structured cloning accepts cycles and bigints. Neither survives JSON storage.
+    JSON.stringify(copy);
+    return copy;
   } catch {
     return null as T;
   }
 }
 
-// Read scalar fields even on proxies and non-enumerable legacy records.
-// Keep absent fields absent so damaged entries retain their refusals.
-function copyScalars<T extends object>(
-  entry: T, fields: readonly (keyof T)[], onError?: (field: keyof T) => void,
+// Share the captured fields, but detach each persisted entry from orders and other ids.
+function copyStateEntry<T>(
+  nested: NestedSnapshots, key: "decision" | "mark" | "quote", entry: T, failed?: () => void,
 ): T {
-  if (typeof entry === "function") return copyMalformed(entry);
-  if (typeof entry !== "object" || entry === null) return entry;
-  const copy = {} as T;
-  for (const field of fields) {
-    try {
-      const value = entry[field];
-      if (value === undefined && !(field in entry)) continue;
-      copy[field] = typeof value === "object" || typeof value === "function" ? copyMalformed(value) : value;
-    } catch {
-      copy[field] = null as T[keyof T];
-      onError?.(field);
-    }
-  }
-  return copy;
-}
-
-function copyMark(mark: Mark, failed: () => void): Mark {
-  const copy = copyScalars(mark, ["mint", "highWater", "distanceBps"], field => {
-    if (field !== "distanceBps") failed();
+  if (typeof entry !== "object" || entry === null) return copyMalformed(entry);
+  const copy: Record<string, unknown> = {};
+  const fields = captureNested(nested, key, entry, field => {
+    if (field !== "quote") copy[field] = null;
+    if (field !== "distanceBps") failed?.();
   });
-  if (typeof mark !== "object" || mark === null) return copy;
-  try {
-    const quote = mark.quote;
-    if (quote !== undefined || "quote" in mark) copy.quote = copyScalars(quote, quoteFields, failed);
-  } catch {
-    failed();
+  for (const [field, value] of Object.entries(fields)) {
+    if (field === "quote") copy.quote = copyStateEntry(nested, "quote", value, failed);
+    else copy[field] = typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+      ? value : copyMalformed(value);
   }
-  return copy;
+  return copy as T;
 }
 
 // Proxy enumeration can silently omit configurable own ids, even on an empty tick.
 // Collection entries are not own ids either. Display tags say nothing about either property.
 function isDecisionRecord(value: unknown): value is Decisions {
   if (typeof value !== "object" || value === null || types.isProxy(value) || Array.isArray(value)) return false;
+  // Removing a prototype leaves internal collection entries invisible to enumeration.
+  if (types.isMap(value) || types.isSet(value) || types.isWeakMap(value) || types.isWeakSet(value) ||
+      types.isMapIterator(value) || types.isSetIterator(value) || types.isGeneratorObject(value) ||
+      types.isAnyArrayBuffer(value) || types.isArrayBufferView(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   return prototype === null || (!types.isProxy(prototype) && Object.getPrototypeOf(prototype) === null);
 }
 
+// Undefined means absent. Null means a proxy intervened before the lookup finished.
+function lookupField(source: object, key: string) {
+  for (let owner: object | null = source; owner !== null; owner = Object.getPrototypeOf(owner)) {
+    if (types.isProxy(owner)) return null;
+    const descriptor = Object.getOwnPropertyDescriptor(owner, key);
+    if (descriptor) return { owner, descriptor };
+  }
+  return undefined;
+}
+
 type SnapshotMode = "tick" | "summary";
 
-function captureHistory(state: KeeperState | undefined, mode: SnapshotMode): { terminal: Decisions; damaged?: unknown } {
+function captureHistory(
+  state: KeeperState | undefined, mode: SnapshotMode, nested: NestedSnapshots,
+): { terminal: Decisions; damaged?: unknown } {
   const terminal: Decisions = Object.create(null);
-  // A state proxy can mask the entire record, including its descriptor.
-  if (types.isProxy(state) || (mode === "tick" && (typeof state !== "object" || state === null))) {
+  if (mode === "tick" && (typeof state !== "object" || state === null)) {
     return { terminal, damaged: null };
   }
   try {
-    const prior: unknown = state?.terminal;
+    if (state == null) return { terminal };
+    const before = lookupField(state, "terminal");
+    if (before === null) return { terminal, damaged: null };
+    const prior: unknown = state.terminal;
+    // A getter can install real history while returning an empty record.
+    const after = lookupField(state, "terminal");
+    if (after === null || before?.owner !== after?.owner || before?.descriptor.get !== after?.descriptor.get ||
+        (after && "value" in after.descriptor && !Object.is(after.descriptor.value, prior))) {
+      return { terminal, damaged: null };
+    }
     if (prior === undefined) {
       // Legacy snapshots omit history or store undefined directly.
-      if (state && hasUncertainAbsence(state, "terminal")) {
+      if (before && (before.owner !== state || !("value" in before.descriptor))) {
         return { terminal, damaged: null };
       }
       return { terminal };
@@ -148,7 +158,7 @@ function captureHistory(state: KeeperState | undefined, mode: SnapshotMode): { t
       try {
         // JSON must retain the id even when its value is unreadable.
         const entry = prior[id];
-        terminal[id] = entry && typeof entry === "object" ? copyScalars(entry, ["mint", "status"]) : null as never;
+        terminal[id] = entry && typeof entry === "object" ? copyStateEntry(nested, "decision", entry) : null as never;
       } catch {
         terminal[id] = null as never;
       }
@@ -159,7 +169,7 @@ function captureHistory(state: KeeperState | undefined, mode: SnapshotMode): { t
   }
 }
 
-function captureMarks(state: KeeperState | undefined, mode: SnapshotMode) {
+function captureMarks(state: KeeperState | undefined, mode: SnapshotMode, nested: NestedSnapshots) {
   const trailing: KeeperState["trailing"] = Object.create(null);
   const unreadable: Record<string, boolean> = Object.create(null);
   try {
@@ -173,7 +183,7 @@ function captureMarks(state: KeeperState | undefined, mode: SnapshotMode) {
     }
     for (const id of Object.getOwnPropertyNames(marks)) {
       try {
-        trailing[id] = copyMark(marks[id], () => { unreadable[id] = true; });
+        trailing[id] = copyStateEntry(nested, "mark", marks[id], () => { unreadable[id] = true; });
       } catch {
         unreadable[id] = true;
         trailing[id] = null as never;
@@ -186,11 +196,12 @@ function captureMarks(state: KeeperState | undefined, mode: SnapshotMode) {
 }
 
 // Do not probe a getter twice to distinguish absence from a masked value.
-function hasUncertainAbsence(source: object, key: string): boolean {
-  if (typeof source !== "object" || source === null) return false;
-  const descriptor = Object.getOwnPropertyDescriptor(source, key);
-  if (!descriptor) return key in source;
-  return !("value" in descriptor) || descriptor.value !== undefined;
+function hasUncertainAbsence(source: object, key: string, wasPresent = false): boolean {
+  // Proxy descriptors cannot prove that a present field was undefined.
+  if (types.isProxy(source)) return wasPresent || key in source || Object.hasOwn(source, key);
+  const found = lookupField(source, key);
+  if (found === undefined) return wasPresent;
+  return !found || found.owner !== source || !("value" in found.descriptor) || found.descriptor.value !== undefined;
 }
 
 // Use normal property access with the original receiver, including class getters.
@@ -214,30 +225,50 @@ const orderFields = ["id", "status", "createdAt", "mint", "trailing", "quote", "
   "side", "sizeLamports", "positionId", "expiresAt"] as const;
 const quoteFields = ["quoteMint", "venue", "pool"] as const;
 const nestedFields = {
+  decision: ["mint", "status"],
+  mark: ["mint", "highWater", "distanceBps", "quote"],
   trigger: ["kind", "op", "price", "event", "at"],
   settings: ["priorityLamports", "slippageBps", "maxPriceAgeSeconds"],
   quote: quoteFields,
   trailing: ["distanceBps"],
 } as const;
 
-function captureOrder(source: Order): { order: Order; source: Order; original?: Order; problem?: string } {
+type NestedKey = keyof typeof nestedFields;
+type NestedSnapshots = WeakMap<object, Partial<Record<NestedKey, { value: unknown; failures: string[] }>>>;
+
+// Each role reads its own fields once, including failures shared by several orders.
+function captureNested<T>(snapshots: NestedSnapshots, key: NestedKey, source: T, failed: (field: string) => void): T {
+  if (typeof source !== "object" || source === null) return source;
+  let roles = snapshots.get(source);
+  if (!roles) {
+    roles = {};
+    snapshots.set(source, roles);
+  }
+  let snapshot = roles[key];
+  if (!snapshot) {
+    const failures: string[] = [];
+    const value = captureFields(source, nestedFields[key], field => failures.push(field));
+    snapshot = { value, failures };
+    roles[key] = snapshot;
+  }
+  for (const field of snapshot.failures) failed(field);
+  return snapshot.value as T;
+}
+
+function captureOrder(source: Order, nested: NestedSnapshots): { order: Order; source: Order; original?: Order; problem?: string } {
   let problem: string | undefined;
   const failed = () => { problem = unreadableInput; };
   const order = captureFields(source, orderFields, failed);
   if (typeof order !== "object" || order === null) return { order, source, original: undefined, problem };
   const original = { ...order };
-  if (order.trigger !== undefined) order.trigger = captureFields(order.trigger, nestedFields.trigger, failed);
-  if (order.settings !== undefined) {
-    order.settings = captureFields(order.settings, nestedFields.settings, failed);
-  }
-  if (order.quote !== undefined) order.quote = captureFields(order.quote, quoteFields, failed);
-  if (order.trailing !== undefined) {
-    order.trailing = captureFields(order.trailing, nestedFields.trailing, failed);
-  }
+  if (order.trigger !== undefined) order.trigger = captureNested(nested, "trigger", order.trigger, failed);
+  if (order.settings !== undefined) order.settings = captureNested(nested, "settings", order.settings, failed);
+  if (order.quote !== undefined) order.quote = captureNested(nested, "quote", order.quote, failed);
+  if (order.trailing !== undefined) order.trailing = captureNested(nested, "trailing", order.trailing, failed);
   for (const key of ["trailing", "expiresAt"] as const) {
     if (order[key] !== undefined) continue;
     try {
-      if (hasUncertainAbsence(source, key) || (Object.hasOwn(order, key) && !(key in source))) failed();
+      if (hasUncertainAbsence(source, key, Object.hasOwn(order, key))) failed();
     } catch {
       failed();
     }
@@ -254,8 +285,8 @@ function matchesData(source: unknown, captured: unknown, fields: readonly string
   }
   if (types.isProxy(source)) return false;
   return fields.every(key => {
+    if (!Object.hasOwn(captured, key)) return lookupField(source, key) === undefined;
     const descriptor = Object.getOwnPropertyDescriptor(source, key);
-    if (!Object.hasOwn(captured, key)) return descriptor === undefined;
     return descriptor !== undefined && "value" in descriptor && Object.is(descriptor.value, Reflect.get(captured, key));
   });
 }
@@ -283,8 +314,9 @@ function finishOrder({ order, source, original, problem }: ReturnType<typeof cap
 
 /** @internal Shared boundary for the keeper and the read-only batch summary. */
 export function snapshotKeeperBatch(orders: readonly Order[], input: Market, state?: KeeperState, mode: SnapshotMode = "summary") {
-  const { terminal, damaged } = captureHistory(state, mode);
-  const { trailing, unreadable, incomplete } = captureMarks(state, mode);
+  const nested: NestedSnapshots = new WeakMap();
+  const { terminal, damaged } = captureHistory(state, mode, nested);
+  const { trailing, unreadable, incomplete } = captureMarks(state, mode, nested);
   const failures = new Set<string>();
   const failed = (field: string) => failures.add(field);
   const market = captureFields(input, ["mint", "now", "price", "priceSlot", "priceObservedAt",
@@ -316,16 +348,22 @@ export function snapshotKeeperBatch(orders: readonly Order[], input: Market, sta
     let entry;
     try {
       const source = orders[position];
-      entry = captured.get(source) ?? captureOrder(source);
+      entry = captured.get(source) ?? captureOrder(source, nested);
       if (typeof source === "object" && source !== null) captured.set(source, entry);
     } catch {
       const order = {} as Order;
       entry = { order, source: order, original: undefined, problem: unreadableInput };
     }
-    const id = entry.order?.id;
+    const id = typeof entry.order === "object" ? entry.order?.id : undefined;
     if (typeof id === "string") passed[id] = (passed[id] ?? 0) + 1;
     return entry;
   }).map(finishOrder);
+
+  function batchSettings(settings?: Pick<Order["settings"], "maxPriceAgeSeconds">) {
+    const snapshot = settings && nested.get(settings)?.settings;
+    if (!snapshot) return settings;
+    return snapshot.failures.includes("maxPriceAgeSeconds") ? null : snapshot.value;
+  }
 
   function replayRefusal(id: string): string | undefined {
     if (damaged !== undefined) return unreadableHistory;
@@ -346,7 +384,7 @@ export function snapshotKeeperBatch(orders: readonly Order[], input: Market, sta
 
   return {
     entries, market, marketProblem, passed, terminal, damaged, trailing, incomplete,
-    replayRefusal, evaluateCaptured, decideTrailing,
+    replayRefusal, evaluateCaptured, decideTrailing, batchSettings,
   };
 }
 
@@ -401,8 +439,10 @@ export function tick(orders: Order[], input: Market, state: KeeperState): TickRe
 
   // Sorting must not be what loses a tick: an entry with no integer creation time is placed after
   // the others, and one with no string id is compared as "". Both are refused below.
-  const createdOf = (order: Order): number => (Number.isSafeInteger(order?.createdAt) ? order.createdAt : Infinity);
-  const idOf = (order: Order): string => (typeof order?.id === "string" ? order.id : "");
+  const createdOf = (order: Order): number =>
+    typeof order === "object" && Number.isSafeInteger(order?.createdAt) ? order.createdAt : Infinity;
+  const idOf = (order: Order): string =>
+    typeof order === "object" && typeof order?.id === "string" ? order.id : "";
   const sorted = entries.sort(({ order: a }, { order: b }) => {
     // Native array sorting places undefined entries last.
     if (a === undefined || b === undefined) return Number(a === undefined) - Number(b === undefined);

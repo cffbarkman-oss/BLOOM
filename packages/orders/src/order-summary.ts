@@ -171,7 +171,7 @@ export function summarizeOrderBatch(
   if (!Array.isArray(orders)) throw new OrderError("an order batch must be an array");
   const snapshot = snapshotKeeperBatch(orders, market, carried);
   const { entries, marketProblem, replayRefusal } = snapshot;
-  const batch = checkBatchSettings(settings);
+  const batch = checkBatchSettings(snapshot.batchSettings(settings));
 
   const fireable: string[] = [];
   const waiting: string[] = [];
@@ -180,8 +180,9 @@ export function summarizeOrderBatch(
   const refused: { orderId: string; reason: string; position: number }[] = [];
   const results: OrderBatchResult[] = [];
   for (const [position, { order, problem }] of entries.entries()) {
-    const orderId = typeof order?.id === "string" ? order.id : "";
-    const status = order?.status;
+    const entry = typeof order === "object" ? order : undefined;
+    const orderId = typeof entry?.id === "string" ? entry.id : "";
+    const status = entry?.status;
     const replay = replayRefusal(orderId);
     let verdict: Verdict;
     try {
