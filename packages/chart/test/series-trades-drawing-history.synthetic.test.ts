@@ -98,15 +98,17 @@ test("an absent count still conflicts with any reported count, zero included", (
 });
 
 test("a bar that breaks an older rule as well is still refused by the older rule", () => {
+  assert.throws(() => assertBarSeries(series({ ...bar(60, NaN), volumeBase: -1n })), /volumes must be nonnegative bigints/);
+  // The count is a rule of every candle since w40-05, so it now comes before the rules of an identity.
   const other = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
   const cases: [Partial<Candle>, RegExp][] = [
-    [{ volumeBase: -1n }, /volumes must be nonnegative bigints/],
     [{ time: 61 }, /not aligned to the 1m interval/],
     [{ quoteMint: other }, /quote mint/],
     [{ quoteDecimals: 6 }, /quote precision/],
   ];
   for (const [change, message] of cases) {
-    assert.throws(() => assertBarSeries(series({ ...bar(60, NaN), ...change })), message);
+    assert.throws(() => assertBarSeries(series({ ...bar(60, NaN), ...change })), /trade count/);
+    assert.throws(() => assertBarSeries(series({ ...bar(60), ...change })), message);
   }
 });
 
