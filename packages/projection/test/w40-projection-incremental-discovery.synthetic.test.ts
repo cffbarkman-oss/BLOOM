@@ -8,10 +8,11 @@ import type { EventEnvelope } from "@bark/stream";
 import { createObservabilityMetrics } from "@bark/telemetry";
 import {
   createProgramRegistry, createVenueRegistry, decodePipelineEvent, decodeVenueInstruction, discover, DISCOVERY_SORTS,
-  emptyPipelineState, IncrementalDiscoveryProjection, PipelineObserver, projectEvents, ProjectionPipelineFeed, readPipeline,
-  runPipeline, summarizeDiscoveryCoverage, validatePipelineState, VenueInstructionHexError,
+  emptyPipelineState, IncrementalDiscoveryProjection, parseProgramRegistry, PipelineObserver, projectEvents,
+  ProjectionPipelineFeed, readPipeline, runPipeline, summarizeDiscoveryCoverage, summarizePipelineDiscoveryCoverage,
+  validatePipelineState, VenueInstructionHexError,
   type Commitment, type DiscoveryRow, type EventSource, type FixtureEvent, type FixturePayload, type InstructionPayload,
-  type PipelineState, type PipelineStore, type Projection, type ProjectionRebuildReason, type ProjectionUpdate,
+  type PipelineRecord, type PipelineResult, type PipelineState, type PipelineStore, type Projection, type ProjectionRebuildReason, type ProjectionUpdate,
   type StreamCoverage, type VenueDefinition, type VenueInstructionInput, type VenueRegistry,
 } from "../src/index.js";
 import { summarizeProjectionCoverage } from "../src/coverage-diagnostics.js";
@@ -553,6 +554,87 @@ test("incremental and rebuilt results share one coverage summary, and each strea
   const many = Array.from({length: 50}, (_, at) => ({...row!, id: "project-" + at, streamCoverage: stream}));
   assert.equal(summarizeDiscoveryCoverage(many, {window: {from: 10, to: 12}}).projects.partial, 50);
   assert.equal(reads, 1);
+});
+
+const swapDisabled = parseProgramRegistry([...programs.values()].map(entry =>
+  entry.programId === PUMP_SWAP ? {...entry, enabled: false} : entry));
+const resultOf = (events: readonly FixtureEvent[]): PipelineResult =>
+  runPipeline(pipelineSource(events), new MemoryStore(), swapDisabled, {...window("one"), telemetry: quiet()});
+/** One event for each way in which the pipeline drops an event unread. */
+const unreadWays: readonly (readonly [string, PipelineRecord["status"], (name: string, overrides?: Overrides) => FixtureEvent])[] = [
+  ["an account that does not decode", "quarantined", (name, overrides) => fixture("bad-account-" + name, 10,
+    {type: "account", accountKind: "curve", address: key(100), dataHex: "00"}, of(name, overrides))],
+  ["an identity conflict", "quarantined", (name, overrides) =>
+    trade("bad-mint-" + name, 10, {...of(name), mint: "synthetic-mint-kept", ...overrides})],
+  ["an unknown program", "unknown-program", (name, overrides) => trade("bad-program-" + name, 10, of(name, {programId: key(77), ...overrides}))],
+  ["a disabled program", "disabled-program", (name, overrides) =>
+    trade("off-program-" + name, 10, of(name, {programId: PUMP_SWAP, source: "pumpswap", ...overrides}))],
+];
+
+test("a pipeline summary is not complete when a project event was dropped unread", () => {
+  const requested = {window: {from: 10, to: 10}};
+  const read = [stage("kept", 10, of("kept")), stage("a", 10, of("a"))];
+  const control = summarizePipelineDiscoveryCoverage(resultOf(read), "confirmed", requested);
+  assert.deepEqual([control.coverage, control.projects, control.projectsWithoutRow], ["complete", {complete: 2, partial: 0, unknown: 0}, []]);
+  assert.deepEqual(control, {...summarizeDiscoveryCoverage(resultOf(read).discovery.confirmed, requested), projectsWithoutRow: []});
+
+  for (const [label, status, unread] of unreadWays) {
+    const result = resultOf([...read, unread("a")]);
+    assert.deepEqual(result.records.filter(row => row.status !== "decoded").map(row => [row.status, row.event.projectId]),
+      [[status, "project-a"]], label + " control");
+    const before = structuredClone(result);
+    const summary = summarizePipelineDiscoveryCoverage(deepFreeze(result), "confirmed", requested);
+    assert.equal(summary.coverage, "partial", label);
+    assert.deepEqual(summary.rows.map(({id, coverage, limits}) => [id, coverage, limits]),
+      [["project-a", "partial", ["unsupported-events"]], ["project-kept", "complete", []]], label);
+    assert.deepEqual(summary.projects, {complete: 1, partial: 1, unknown: 0}, label);
+    assert.deepEqual(summary.projectsWithoutRow, [], label);
+    assert.deepEqual(result, before, label + " leaves its input alone");
+    assert.deepEqual(summarizePipelineDiscoveryCoverage(before, "confirmed", requested), summary, label + " detached copy");
+  }
+});
+
+test("a project whose events were all dropped has no row and still keeps the pipeline summary partial", () => {
+  const requested = {window: {from: 10, to: 10}};
+  for (const [label, status, unread] of unreadWays) {
+    // Project z comes first in the replay, but last by ID.
+    const result = resultOf([stage("kept", 10, of("kept")), unread("z", {slot: 9}), unread("x")]);
+    assert.equal(result.records.filter(row => row.status === status).length, 2, label + " control");
+    const summary = summarizePipelineDiscoveryCoverage(result, "confirmed", requested);
+    assert.deepEqual(summary.rows.map(({id, coverage}) => [id, coverage]), [["project-kept", "complete"]], label);
+    assert.deepEqual(summary.projectsWithoutRow, ["project-x", "project-z"], label);
+    assert.equal(summary.coverage, "partial", label);
+  }
+  // With nothing read at all, or nothing in the window, the result is unknown.
+  const [, , unknownProgram] = unreadWays[2]!;
+  const nothing = summarizePipelineDiscoveryCoverage(resultOf([unknownProgram("z")]), "confirmed", requested);
+  assert.deepEqual([nothing.coverage, nothing.rows, nothing.projectsWithoutRow], ["unknown", [], ["project-z"]]);
+  const elsewhere = summarizePipelineDiscoveryCoverage(resultOf([stage("kept", 20, of("kept")), unknownProgram("z")]), "confirmed", requested);
+  assert.deepEqual([elsewhere.coverage, elsewhere.projectsWithoutRow], ["unknown", ["project-z"]]);
+});
+
+test("unread events count at any slot of their own commitment, beside the other limits", () => {
+  const both = (event: FixtureEvent) => COMMITMENTS.map(commitment => ({...event, commitment}));
+  const [, , unread] = unreadWays[2]!;
+  const events = [...both(stage("a", 10, of("a"))), ...both(trade("b", 12, of("b"))),
+    unread("a", {commitment: "finalized", slot: 40}), unread("b", {commitment: "finalized"}), unread("c", {commitment: "finalized"})];
+  const result = resultOf(events);
+  const seen = (commitment: Commitment, requested?: {from: number; to: number}) => {
+    const {coverage, rows, projectsWithoutRow} = summarizePipelineDiscoveryCoverage(result, commitment, {window: requested});
+    return [coverage, ...rows.map(row => [row.id, ...row.limits]), projectsWithoutRow];
+  };
+  assert.deepEqual(seen("confirmed", {from: 10, to: 10}), ["partial", ["project-a"], ["project-b", "stage-not-observed"], []]);
+  assert.deepEqual(seen("finalized", {from: 10, to: 10}), ["partial", ["project-a", "unsupported-events"],
+    ["project-b", "unsupported-events", "stage-not-observed"], ["project-c"]]);
+  assert.deepEqual(seen("finalized", {from: 10, to: 12}), ["partial", ["project-a", "missing-slots", "unsupported-events"],
+    ["project-b", "missing-slots", "unsupported-events", "stage-not-observed"], ["project-c"]]);
+  assert.deepEqual(seen("finalized"), ["partial", ["project-a", "no-requested-window", "unsupported-events"],
+    ["project-b", "no-requested-window", "unsupported-events", "stage-not-observed"], ["project-c"]]);
+
+  const unlabelled = {...result, synthetic: undefined} as unknown as PipelineResult;
+  assert.throws(() => summarizePipelineDiscoveryCoverage(unlabelled, "confirmed"), /synthetic/);
+  assert.throws(() => summarizePipelineDiscoveryCoverage(result, "processed" as Commitment), /Explicit commitment required/);
+  assert.throws(() => summarizePipelineDiscoveryCoverage(result, "confirmed", {window: {from: 2, to: 1}}), RangeError);
 });
 
 test("a coverage summary refuses an invalid window and any row without synthetic provenance", () => {

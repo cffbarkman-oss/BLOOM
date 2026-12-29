@@ -137,7 +137,7 @@ export type DiscoveryFact = typeof DISCOVERY_FACTS[number];
  * - `not-observed`: no observation at this commitment, or none in the requested window.
  * - `no-requested-window`: the caller did not say which slots the result should cover.
  * - `missing-slots`: the requested window holds slots without any observation.
- * - `unsupported-events`: events of this project were seen but could not be read.
+ * - `unsupported-events`: events of this project were seen but not read.
  * - `stage-not-observed`: the stage behind the row's group is unknown or unavailable. */
 export type DiscoveryCoverageLimit =
   "not-observed" | "no-requested-window" | "missing-slots" | "unsupported-events" | "stage-not-observed";
@@ -165,10 +165,13 @@ export interface DiscoveryCoverageSummary {
 
 /** Say how much of the wanted data stands behind the given discovery rows. A page that has a next cursor does
  * not speak for the rest. "complete" is a claim about the requested window alone. Each of its slots holds
- * an observation, every event seen for the project was read, and its stage is known. It never says anything
- * about trade history, holders, risk or slots outside the window. */
+ * an observation, each project event that reached the projection was read, and the stage is known.
+ * It never says anything about trade history, holders, risk or slots outside the window.
+ *
+ * Rows know nothing of events dropped before the projection. The pipeline drops each one that it could not or
+ * may not read, so use `summarizePipelineDiscoveryCoverage` for its rows. `unread` names the projects of such events. */
 export function summarizeDiscoveryCoverage(rows: readonly DiscoveryRow[],
-  options: { readonly window?: SlotRange } = {}): DiscoveryCoverageSummary {
+  options: { readonly window?: SlotRange; readonly unread?: ReadonlySet<ProjectId> } = {}): DiscoveryCoverageSummary {
   const requested = options.window === undefined ? undefined : {from: options.window.from, to: options.window.to};
   const slotsOf = windowCoverageReader(requested);
   const covered = rows.map((item): DiscoveryRowCoverage => {
@@ -178,7 +181,7 @@ export function summarizeDiscoveryCoverage(rows: readonly DiscoveryRow[],
     if (slots.coverage === "unknown") limits.push("not-observed");
     else if (requested === undefined) limits.push("no-requested-window");
     else if (slots.coverage === "partial") limits.push("missing-slots");
-    if (item.facts.unavailableEvents.length > 0) limits.push("unsupported-events");
+    if (item.facts.unavailableEvents.length > 0 || options.unread?.has(item.id)) limits.push("unsupported-events");
     if (item.facts.stage.status !== "observed") limits.push("stage-not-observed");
     return {id: item.id, commitment: item.commitment, missingSlots: slots.missingSlots, limits,
       coverage: slots.coverage === "unknown" ? "unknown" : limits.length === 0 ? "complete" : "partial"};

@@ -12,7 +12,7 @@ import { assertFixtureEvent, assertFixtureMetadata, type Commitment, type EventS
 import { createVenueRegistry, decodeVenueInstruction, type VenueDefinition, type VenueRegistry } from "./accounts.js";
 import { holderFact } from "./holders.js";
 import { IncrementalDiscoveryProjection, projectEvents, type Projection } from "./projection.js";
-import { discover, type DiscoveryRow } from "./discovery.js";
+import { discover, summarizeDiscoveryCoverage, type DiscoveryCoverageSummary, type DiscoveryRow } from "./discovery.js";
 import { observePipeline, PipelineObserver, type ObservedPipelineTip } from "./pipeline-observer.js";
 
 export type ProgramDecoder = "pumpfun" | "pumpswap" | "meteora-dbc" | "meteora-damm-v2" | "raydium-launchlab" | "raydium-cpmm";
@@ -507,6 +507,30 @@ function readModel(state: PipelineState, registry: ProgramRegistry, project: Pro
 }
 export function readPipeline(store: PipelineStore, registry: ProgramRegistry): PipelineResult {
   return buildPipelineReadModel(checkedState(store, registry), registry);
+}
+
+export interface PipelineDiscoveryCoverageSummary extends DiscoveryCoverageSummary {
+  /** Projects with an unread event at this commitment and no decoded event at all, in ID order. They have
+   * no row and `projects` does not count them. While there is one, `coverage` is never "complete". */
+  readonly projectsWithoutRow: readonly ProjectId[];
+}
+/** `summarizeDiscoveryCoverage` for all rows of a pipeline result at one commitment. Quarantined, unknown-program
+ * and disabled-program records never reach the projection. Its rows cannot show them. Here such a record,
+ * at any slot, keeps its project from being complete. `result.coverage` has the reasons, but for both
+ * commitments together. */
+export function summarizePipelineDiscoveryCoverage(result: PipelineResult, commitment: Commitment,
+  options: { readonly window?: SlotRange } = {}): PipelineDiscoveryCoverageSummary {
+  if (result.synthetic !== true) throw new Error("Only explicit synthetic pipeline results are supported");
+  if (commitment !== "confirmed" && commitment !== "finalized") throw new Error("Explicit commitment required");
+  const unread = new Set<ProjectId>();
+  for (const row of result.records) {
+    if (row.status !== "decoded" && row.event.commitment === commitment) unread.add(row.event.projectId);
+  }
+  const summary = summarizeDiscoveryCoverage(result.discovery[commitment], {window: options.window, unread});
+  for (const row of summary.rows) unread.delete(row.id);
+  const projectsWithoutRow = [...unread].sort(compareText);
+  return {...summary, projectsWithoutRow,
+    coverage: projectsWithoutRow.length > 0 && summary.coverage === "complete" ? "partial" : summary.coverage};
 }
 
 export interface PipelineOptions extends SlotRange {
