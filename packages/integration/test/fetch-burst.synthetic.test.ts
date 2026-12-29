@@ -183,6 +183,65 @@ for (const [setting, length, ahead] of [["1", 200, 199], ["0", 10, 0], ["", 10, 
   });
 }
 
+/** Loads the script anew for each case, in one process, and polls once if it loads. */
+const guarded = `
+  let hosts = [];
+  globalThis.fetch = async (url, init) => {
+    hosts.push(new URL(url).host);
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: [] }));
+  };
+  const outcomes = [];
+  for (const [at, [url, permission, catchUp]] of JSON.parse(process.argv[2]).entries()) {
+    hosts = [];
+    process.env.BARK_RPC_URL = url;
+    for (const [name, value] of [["BARK_MAINNET_READ", permission], ["BARK_RPC_CATCH_UP", catchUp]]) {
+      if (value === null) delete process.env[name]; else process.env[name] = value;
+    }
+    try {
+      const { fetchBatch } = await import(process.argv[1] + "?case=" + at);
+      await fetchBatch();
+      outcomes.push({ hosts });
+    } catch (error) {
+      outcomes.push({ hosts, message: error.message });
+    }
+  }
+  console.log(JSON.stringify(outcomes));
+`;
+
+test("without the exact BARK_MAINNET_READ=1 an endpoint that may be mainnet gets no request at all", () => {
+  const never = ["http://localhost:8899", "http://127.0.0.1:8899", "http://[::1]:8899", "https://api.devnet.solana.com", "https://rpc.invalid"];
+  const maybe = [
+    "https://api.mainnet-beta.solana.com", "https://rpc.example/hidden?key=hidden", "https://api.devnet.solana.com.example",
+    "http://api.devnet.solana.com", "https://api.devnet.solana.com:8443", "https://localhost.example",
+  ];
+  const cases = [null, "", "0", "true", " 1", "1"].flatMap((permission) => [null, "1"].flatMap((catchUp) =>
+    [...never, ...maybe].map((url) => ({ url, permission, catchUp, allowed: permission === "1" || never.includes(url) }))));
+  const result = spawnSync(process.execPath, ["--input-type=module", "--eval", guarded, script.href,
+    JSON.stringify(cases.map(({ url, permission, catchUp }) => [url, permission, catchUp]))], {
+    env: environment(undefined), encoding: "utf8", timeout: 20_000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const outcomes = JSON.parse(result.stdout) as Array<{ hosts: string[]; message?: string }>;
+  assert.equal(outcomes.length, cases.length);
+  for (const [at, { url, allowed, ...rest }] of cases.entries()) {
+    const label = JSON.stringify({ url, ...rest });
+    assert.deepEqual(outcomes[at]!.hosts, allowed ? [new URL(url).host] : [], label);
+    assert.equal(outcomes[at]!.message === undefined, allowed, label);
+    if (!allowed) assert.match(outcomes[at]!.message!, /may be mainnet; set BARK_MAINNET_READ=1/);
+    assert.doesNotMatch(outcomes[at]!.message ?? "", /hidden|example/, "the endpoint stays out of the message");
+  }
+});
+
+test("an endpoint that is not a URL is refused as well", () => {
+  const result = spawnSync(process.execPath, ["--input-type=module", "--eval", guarded, script.href, JSON.stringify([["localhost", null, null]])], {
+    env: environment(undefined), encoding: "utf8", timeout: 20_000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const [outcome] = JSON.parse(result.stdout) as Array<{ hosts: string[]; message?: string }>;
+  assert.deepEqual(outcome!.hosts, []);
+  assert.match(outcome!.message!, /may be mainnet/);
+});
+
 test("serve.mjs does not start with any other value", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

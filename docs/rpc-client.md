@@ -25,6 +25,7 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
 | exactly one page of new rows and more: whole blocks, refusals, limits, waiting rows, gaps and random histories; reverted rows; waiting after status 429 | synthetic fixture |
 | blocks that lack rows, logs or times, rows in odd places of a listing, and listings longer than asked for | synthetic fixture |
+| `scripts/fetcher-rpc.mjs` against localnet, devnet, mainnet and unknown hosts, with and without the mainnet opt-in | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
 | a stalled, trickling or slow read, with and without a spare copy | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
@@ -194,6 +195,10 @@ implied is a bug.**
 BARK_RPC_URL=https://... BARK_ADDRESS=... \
   node scripts/serve.mjs --fetcher ./scripts/fetcher-rpc.mjs
 ~~~
+
+The script reads a local validator (a loopback host), the public devnet root or a reserved `.invalid` name. Any other
+endpoint may be mainnet. For those the import throws before the first request, unless `BARK_MAINNET_READ` is exactly `1`.
+The CLI has the same rule. It covers every mode of the script, and it allows public read-only data only.
 
 `/health` then reports `lastBatch` from real transactions. Until someone runs that against a provider,
 the claim stays in the unverified list with its blocker named.

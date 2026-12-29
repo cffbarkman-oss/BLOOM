@@ -25,6 +25,23 @@ const catchUp = catchUpSetting === "1";
 if (!url || !address) {
   throw new Error("set BARK_RPC_URL and BARK_ADDRESS to use the rpc fetcher");
 }
+if (process.env.BARK_MAINNET_READ !== "1" && !cannotBeMainnet(url)) {
+  // The URL itself may hold a credential, so it is not repeated here.
+  throw new Error("BARK_RPC_URL is not a local validator or the public devnet root, so it may be mainnet;" +
+    " set BARK_MAINNET_READ=1 to allow public read-only mainnet data");
+}
+
+/**
+ * The rule of the CLI (readableEndpoint in packages/cli/src/main.ts): a loopback host, the public devnet root
+ * or a reserved `.invalid` name, because that never resolves. A URL does not prove any other provider's cluster.
+ */
+function cannotBeMainnet(endpoint) {
+  if (!URL.canParse(endpoint)) return false;
+  const { protocol, hostname, port } = new URL(endpoint);
+  if (protocol !== "http:" && protocol !== "https:") return false;
+  return ["127.0.0.1", "localhost", "[::1]"].includes(hostname) || hostname.endsWith(".invalid")
+    || (protocol === "https:" && hostname === "api.devnet.solana.com" && port === "");
+}
 
 // A read that is quiet for this long gets a spare copy, if the provider was fast until then. Without
 // it, one stalled response stops indexing until fetch gives up after five minutes. A shorter wait
