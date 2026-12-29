@@ -10,7 +10,7 @@ export interface HelpContentSearchResult {
   readonly items: readonly HelpContentRevision[];
   readonly total: number;
   readonly suggestions: readonly string[];
-  /** Counts of `items` by article or checklist, which add up to `total`. Present
+  /** Counts of `items` by article or checklist. They add up to `total`. Present
    * only when the caller asked for it. */
   readonly facets?: { readonly kind: Readonly<Record<HelpContentKind, number>> };
 }

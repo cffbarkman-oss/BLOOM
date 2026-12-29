@@ -195,7 +195,7 @@ test("the raw body limit and lone surrogates are still refused", () => {
   }
 });
 
-test("a name or query that folds past the bound is still refused", () => {
+test("a name or query that folds past the bound is refused", () => {
   const body = numbered(ELLIPSIS);
   for (const read of [foldText, tokenize, confusableSkeleton]) assert.throws(() => read(body), refused, read.name);
   const title = "Orchard " + LIGATURE.repeat(300);

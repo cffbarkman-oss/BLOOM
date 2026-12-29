@@ -49,7 +49,7 @@ function publish(store: HelpContentStore, slug: string, fields: Partial<HelpCont
 test("one help title full of expanding characters cannot break help search", () => {
   const store = new HelpContentStore();
   publish(store, "wallet-safety");
-  // 6 + 215 * 19 units, then one more Arabic word, end within unit 4096.
+  // 6 + 215 * 19 units and one more word fit the bound.
   const title = "Guide " + (LIGATURE + " ").repeat(250) + "tail";
   assert.ok(title.length <= MAX_TITLE_LENGTH);
   assert.throws(() => foldText(title), refused, "the folded title really exceeds the bound");
@@ -61,7 +61,7 @@ test("one help title full of expanding characters cannot break help search", () 
   assert.deepEqual(slugs("wallet"), ["short-title", "wallet-safety"]);
   assert.deepEqual(slugs("recipient"), ["long-title", "wallet-safety"]);
   assert.deepEqual(slugs("twice"), ["long-title"]);
-  // The kept words of the title are searchable, the word past the bound is not.
+  // The kept words of the title are searchable. The word past the bound is not.
   assert.deepEqual(slugs("guide"), ["long-title", "short-title"]);
   assert.deepEqual(slugs(LIGATURE_WORD), ["long-title"]);
   assert.deepEqual(slugs("tail"), []);
@@ -70,7 +70,7 @@ test("one help title full of expanding characters cannot break help search", () 
   assert.equal(search("twice").items[0]!.title, title);
 });
 
-test("a post title keeps the whole words that end within 4096 folded units", () => {
+test("a post title keeps the whole words within 4096 folded units", () => {
   const lead = (LIGATURE + " ").repeat(215); // Folds to 4085 units.
   assert.equal(foldText(lead).length, 4085);
   for (const [word, kept] of [["abcdefghijk", true], ["abcdefghijkl", false]] as const) {
@@ -91,7 +91,7 @@ test("a post title keeps the whole words that end within 4096 folded units", () 
 });
 
 test("any post title within the raw limit is accepted and searchable", () => {
-  // Characters that grow by compatibility forms, by case folding, by both or not at all.
+  // Characters that grow by compatibility forms, by case folding or not at all.
   const others = fc.constantFrom("\u2026", "\u00DF", "\u0130", "\u1F52", "\u00BD", "\u{1D400}", "\u{20000}", "a", " ", "-");
   const pieces = fc.oneof(fc.constant(LIGATURE), others);
   let long = 0, short = 0;
@@ -118,7 +118,7 @@ test("any post title within the raw limit is accepted and searchable", () => {
 
 test("suggestions tell long titles apart and still merge spellings", () => {
   const base = "Elm " + LIGATURE.repeat(300);
-  // These titles differ only in the last word, far past unit 4096.
+  // These titles differ only in the last word, past unit 4096.
   const rows = [row("a", { title: base + " one" }), row("b", { title: base + " two" }), row("c", { title: "ELM" + base.slice(3) + " ONE" })];
   const result = indexOf(rows).search("elm", viewer);
   assert.deepEqual(result.items.map(item => item.subjectId), ["a", "b", "c"]);
@@ -265,7 +265,7 @@ test("records the viewer cannot see reach no facet", () => {
   }
 });
 
-test("facets equal a recount of the items for random rows and audiences", () => {
+test("facets equal a recount of the items for random rows", () => {
   const item = fc.record({
     kind: fc.constantFrom(...SEARCH_KINDS), title: fc.constantFrom("Cedar", "Cedar Grove", "Cedarwood", "\u0421edar", "Birch"),
     address: fc.constantFrom(null, "cedar", "Cedar", "MintOther"), barkLaunched: fc.constantFrom(null, true, false),
