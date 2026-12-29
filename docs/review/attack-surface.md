@@ -1078,6 +1078,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
 | [packages/cli/src/quiet-fetch.ts](../../packages/cli/src/quiet-fetch.ts) | `fetch(url)` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
+| [packages/frontier-settlement/src/devnet-send-confirm.ts](../../packages/frontier-settlement/src/devnet-send-confirm.ts) | `fetch(url)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
