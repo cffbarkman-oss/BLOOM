@@ -13,6 +13,8 @@
  * and non-http(s) schemes are refused).
  */
 
+import { MAX_QUERY_LENGTH } from "./tokenizer.js";
+
 /** Upper bound on pasted text, in UTF-16 code units. Venue links with tracking queries stay well below it. */
 export const MAX_PASTE_LENGTH = 2048;
 
@@ -240,4 +242,22 @@ function pickSwapMint(output: string | undefined, input: string | undefined): Fo
 
 function refuse(reason: PasteRefusal, source?: PasteSource): PasteResolution {
   return source === undefined ? { kind: "not-recognised", reason } : { kind: "not-recognised", reason, source };
+}
+
+/** Asset search input: an address, a refused link, or words to look up. */
+export type AssetQuery = PasteResolution | { readonly kind: "text"; readonly text: string };
+
+/**
+ * Read one search box value. A mint or a venue link becomes an address. A link
+ * that gives no address keeps its refusal, because its host and path words are
+ * not a name. Anything else, also a bare "pump.fun" or "AC/DC", is text.
+ */
+export function resolveAssetQuery(input: string): AssetQuery {
+  if (typeof input !== "string" || input.length > MAX_PASTE_LENGTH) throw new RangeError("invalid search query");
+  const pasted = resolvePaste(input);
+  if (pasted.kind !== "not-recognised" || input.includes("://") ||
+      (pasted.source !== undefined && input.includes("/"))) return pasted;
+  const text = input.trim();
+  if (text.length === 0 || text.length > MAX_QUERY_LENGTH) throw new RangeError("invalid search query");
+  return { kind: "text", text };
 }
