@@ -183,7 +183,8 @@ describe("RPC budget arithmetic pins", () => {
       const terms = termsWith(100, 4, 2, { odd: { weight: { kind: "fixed", credits }, rateLimits: ["all"] } });
       for (const callsPerMonth of [0, 1, MAX_SAFE]) {
         assert.throws(() => estimate(terms, [{ method: "odd", callsPerMonth }]),
-          { message: "credits for odd exceed the safe integer range" }, credits + " x " + callsPerMonth);
+          { name: "RangeError", message: "Example method odd weight.credits must be finite and non-negative, got " + credits },
+          credits + " x " + callsPerMonth);
       }
     }
   });
@@ -196,18 +197,16 @@ describe("RPC budget arithmetic pins", () => {
     assert.equal(report.firstLimitHit?.id, "all");
   });
 
-  test("peaks whose sum overflows a double still read as exceeded, never as NaN", () => {
-    // Known gap: peak sums have no upper guard, so usage is not finite here. That value is
-    // deliberately not pinned, so a later refusal only has to replace this test.
-    const report = estimate(termsWith(100, 4, 2), [
-      { method: "one", callsPerMonth: 1, peakCallsPerSecond: Number.MAX_VALUE },
-      { method: "ten", callsPerMonth: 1, peakCallsPerSecond: Number.MAX_VALUE },
+  test("peaks whose sum overflows a double are refused, never reported as usage", () => {
+    const peaks = (one: number, ten: number) => estimate(termsWith(100, 4, 2), [
+      { method: "one", callsPerMonth: 1, peakCallsPerSecond: one },
+      { method: "ten", callsPerMonth: 1, peakCallsPerSecond: ten },
     ]);
-    for (const limit of report.limits) {
-      for (const value of [limit.usage, limit.headroom, limit.share]) assert.ok(!Number.isNaN(value), limit.id);
-    }
-    assert.equal(limitOf(report, "all").exceeded, true);
-    assert.equal(report.firstLimitHit?.id, "all");
+    assert.throws(() => peaks(Number.MAX_VALUE, Number.MAX_VALUE),
+      { name: "RangeError", message: "peak calls per second for limit all add up past the finite number range" });
+    // Two halves add up to the largest double exactly, so they still price.
+    const report = peaks(Number.MAX_VALUE / 2, Number.MAX_VALUE / 2);
+    assert.deepEqual([limitOf(report, "all").usage, limitOf(report, "all").exceeded], [Number.MAX_VALUE, true]);
     assert.equal(limitOf(report, "monthly-credits").usage, 11, "the credit total is unaffected");
   });
 
