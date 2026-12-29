@@ -59,6 +59,18 @@ function href(rule: NotificationRule, subjectId: string): string {
   }
 }
 function key(...parts: readonly string[]): string { return JSON.stringify(parts); }
+/** The access a wallet or market notice needs: this user's, to this tracked wallet or alert rule. */
+function accessKey(category: AccessCategory, userId: string, subjectId: string): string { return key(category, userId, subjectId); }
+/** Keep an ID index exact: an entry goes with its last ID. */
+function addId(index: Map<string, Set<string>>, entry: string, id: string): void {
+  const ids = index.get(entry);
+  if (ids) ids.add(id);
+  else index.set(entry, new Set([id]));
+}
+function removeId(index: Map<string, Set<string>>, entry: string, id: string): void {
+  const ids = index.get(entry);
+  if (ids?.delete(id) && ids.size === 0) index.delete(entry);
+}
 function idFor(userId: string, eventId: string, channel: NotificationChannel): string {
   return createHash("sha256").update(key(userId, eventId, channel)).digest("hex");
 }
@@ -70,6 +82,10 @@ function requireId(id: unknown): asserts id is string {
 }
 interface EventIdentity { readonly category: NotificationCategory; readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number }
 interface CurrentOccurrence { readonly subjectId: string; readonly observedAt: number; readonly eventId: string }
+/** Categories whose notices stay only while the recipient keeps access. */
+type AccessCategory = "wallet-activity" | "market-alert";
+/** An occurrence with the access key its notice depends on. */
+interface AccessOccurrence extends CurrentOccurrence { readonly access: string }
 /** The key and expiry of the dedupe window that a stored row opened. A later
  * window on the same key always ends later. The pair therefore names one
  * opener. It is private bookkeeping and never part of a listed item. */
@@ -77,11 +93,11 @@ interface OpenedWindow { readonly suppressionKey: string; readonly expiresAt: nu
 interface PrivateInboxRow {
   readonly userId: string; readonly item: InboxItem; readonly notBefore: number; readonly expiresAt: number;
   readonly opened?: OpenedWindow;
-  readonly wallet?: CurrentOccurrence;
-  readonly market?: CurrentOccurrence;
+  readonly wallet?: AccessOccurrence;
+  readonly market?: AccessOccurrence;
 }
 interface PrivateOutboxRow {
-  readonly message: OutboxMessage; readonly expiresAt: number; readonly opened?: OpenedWindow; readonly market?: CurrentOccurrence;
+  readonly message: OutboxMessage; readonly expiresAt: number; readonly opened?: OpenedWindow; readonly market?: AccessOccurrence;
 }
 interface MarketWebhookReceipt extends CurrentOccurrence { readonly synthetic: true; readonly userId: string; readonly expiresAt: number }
 
@@ -105,9 +121,12 @@ export class NotificationEngine {
   /** Inbox row IDs by owner, so a listing reads only the caller's own rows. */
   readonly #inboxIdsByUser = new Map<string, Set<string>>();
   readonly #outbox = new Map<string, PrivateOutboxRow>();
-  /** IDs of all wallet and market rows of all users, inbox and outbox. Every
-   * prune asks again whether they may stay. All other rows can only expire. */
-  readonly #recheckedIds = new Set<string>();
+  /** IDs of all wallet and market rows, inbox and outbox, by the access they
+   * need. A revocation reads one entry. Every prune asks again whether each
+   * row may stay. All other rows can only expire. */
+  readonly #idsByAccess = new Map<string, Set<string>>();
+  /** Revoked wallet access and the engine clock at that time, oldest first. */
+  readonly #revokedWallets = new Map<string, number>();
   /** No entry of any store expires before this time. */
   #firstExpiry = Infinity;
   #lastTime = 0;
@@ -132,7 +151,9 @@ export class NotificationEngine {
     } catch { return "en"; }
   }
 
-  #allowsWallet(userId: string, subjectId: string, observedAt: number, eventId: string): boolean {
+  /** A revocation outranks the host binding, which may still hold an old answer. */
+  #allowsWallet(userId: string, { access, subjectId, observedAt, eventId }: AccessOccurrence): boolean {
+    if (this.#revokedWallets.has(access)) return false;
     try { return this.#walletAccess?.(userId, subjectId, observedAt, eventId) === true; }
     catch { return false; }
   }
@@ -197,15 +218,46 @@ export class NotificationEngine {
           }
         }
       } else {
-        for (const [id, row] of this.#outbox) {
+        for (const row of this.#outbox.values()) {
           const message = row.message;
           if (message.userId === userId && message.category === checked.category && message.channel === checked.channel) {
-            this.#dropOutbox(id);
+            this.#dropOutbox(row);
             this.#closeWindow(row.opened);
           }
         }
       }
     }
+  }
+
+  /** Withdraw one user's access to one tracked wallet, at once. This reads only
+   * that wallet's notices and never asks the host binding. Pending notices are
+   * cancelled and visible ones leave the inbox. No replay, new event or later
+   * read brings one back, even while the host binding still allows it. The
+   * user's preferences stay, and so do all other notices.
+   * The arguments are those of a tracking store's removal hook. Repeating the
+   * call changes nothing. There is no undo: tracking record IDs are never
+   * reused, so the same wallet tracked again has a new ID. A withdrawal is not
+   * a publication, so no publication check can hold it back.
+   * Revocations are kept until their bounded record is full. Then the oldest
+   * makes room, if everything taken in before it has expired. From then on the
+   * host binding alone decides about it. If none is that old, this throws after
+   * the notices are gone, and the host must repeat the call. */
+  revokeWalletAccess(userId: string, subjectId: string): void {
+    requireId(userId);
+    requireId(subjectId);
+    const access = accessKey("wallet-activity", userId, subjectId);
+    for (const id of this.#idsByAccess.get(access) ?? []) {
+      const row = this.#inbox.get(id)!;
+      this.#dropInbox(row);
+      this.#closeWindow(row.opened);
+    }
+    if (this.#revokedWallets.has(access)) return;
+    if (this.#revokedWallets.size >= this.#config.maxEntries) {
+      const [oldest, revokedAt] = this.#revokedWallets.entries().next().value!;
+      if (revokedAt + this.#config.retentionSeconds > this.#lastTime) this.#capacity();
+      this.#revokedWallets.delete(oldest);
+    }
+    this.#revokedWallets.set(access, this.#lastTime);
   }
 
   /** Close the window of a removed row that nobody saw. By now a later notice
@@ -218,28 +270,27 @@ export class NotificationEngine {
   #storeInbox(row: PrivateInboxRow): void {
     const id = row.item.id;
     this.#inbox.set(id, row);
-    const ids = this.#inboxIdsByUser.get(row.userId);
-    if (ids) ids.add(id);
-    else this.#inboxIdsByUser.set(row.userId, new Set([id]));
-    if (row.wallet !== undefined || row.market !== undefined) this.#recheckedIds.add(id);
+    addId(this.#inboxIdsByUser, row.userId, id);
+    const occurrence = row.wallet ?? row.market;
+    if (occurrence !== undefined) addId(this.#idsByAccess, occurrence.access, id);
   }
 
   #dropInbox(row: PrivateInboxRow): void {
     const id = row.item.id;
     this.#inbox.delete(id);
-    this.#recheckedIds.delete(id);
-    const ids = this.#inboxIdsByUser.get(row.userId);
-    if (ids?.delete(id) && ids.size === 0) this.#inboxIdsByUser.delete(row.userId);
+    removeId(this.#inboxIdsByUser, row.userId, id);
+    const occurrence = row.wallet ?? row.market;
+    if (occurrence !== undefined) removeId(this.#idsByAccess, occurrence.access, id);
   }
 
   #storeOutbox(row: PrivateOutboxRow): void {
     this.#outbox.set(row.message.id, row);
-    if (row.market !== undefined) this.#recheckedIds.add(row.message.id);
+    if (row.market !== undefined) addId(this.#idsByAccess, row.market.access, row.message.id);
   }
 
-  #dropOutbox(id: string): void {
-    this.#outbox.delete(id);
-    this.#recheckedIds.delete(id);
+  #dropOutbox(row: PrivateOutboxRow): void {
+    this.#outbox.delete(row.message.id);
+    if (row.market !== undefined) removeId(this.#idsByAccess, row.market.access, row.message.id);
   }
 
   #capacity(): never { throw new Error("Synthetic notification capacity reached"); }
@@ -261,11 +312,10 @@ export class NotificationEngine {
     const marketAllowed = notificationCategoryAllows("market-alert");
     const currentMarket = (userId: string, occurrence: CurrentOccurrence): boolean =>
       this.marketAlertOccurrence(userId, occurrence.subjectId, occurrence.observedAt, occurrence.eventId) !== null;
-    for (const id of this.#recheckedIds) {
+    for (const ids of this.#idsByAccess.values()) for (const id of ids) {
       const row = this.#inbox.get(id);
       if (row !== undefined) {
-        if ((row.wallet !== undefined &&
-          !this.#allowsWallet(row.userId, row.wallet.subjectId, row.wallet.observedAt, row.wallet.eventId)) ||
+        if ((row.wallet !== undefined && !this.#allowsWallet(row.userId, row.wallet)) ||
           (marketAllowed && row.market !== undefined && !currentMarket(row.userId, row.market))) {
           this.#dropInbox(row);
           if (row.notBefore > previousTime) this.#closeWindow(row.opened);
@@ -274,7 +324,7 @@ export class NotificationEngine {
       }
       const intent = this.#outbox.get(id);
       if (marketAllowed && intent?.market !== undefined && !currentMarket(intent.message.userId, intent.market)) {
-        this.#dropOutbox(id);
+        this.#dropOutbox(intent);
         this.#closeWindow(intent.opened);
       }
     }
@@ -296,7 +346,7 @@ export class NotificationEngine {
     for (const [id, expiry] of this.#seen) if (expired(expiry)) this.#seen.delete(id);
     for (const [id, expiry] of this.#dedupe) if (expired(expiry)) this.#dedupe.delete(id);
     for (const row of this.#inbox.values()) if (expired(row.expiresAt)) this.#dropInbox(row);
-    for (const [id, row] of this.#outbox) if (expired(row.expiresAt)) this.#dropOutbox(id);
+    for (const row of this.#outbox.values()) if (expired(row.expiresAt)) this.#dropOutbox(row);
     for (const [id, row] of this.#marketWebhooks) if (expired(row.expiresAt)) this.#marketWebhooks.delete(id);
     this.#firstExpiry = first;
   }
@@ -320,8 +370,11 @@ export class NotificationEngine {
     let recipientIds = [...new Set(event.recipientIds)];
     if (!recipientIds.every(validId)) throw new Error("Invalid synthetic notification audience");
     this.prune(nowSeconds);
+    const occurrence: CurrentOccurrence = { subjectId: event.subjectId, observedAt: event.observedAt, eventId: event.eventId };
+    const occurrenceFor = (category: AccessCategory, userId: string): AccessOccurrence =>
+      ({ ...occurrence, access: accessKey(category, userId, occurrence.subjectId) });
     if (event.kind === "wallet-activity") {
-      recipientIds = recipientIds.filter(userId => this.#allowsWallet(userId, event.subjectId, event.observedAt, event.eventId));
+      recipientIds = recipientIds.filter(userId => this.#allowsWallet(userId, occurrenceFor("wallet-activity", userId)));
     }
     const marketFires = new Map<string, MarketAlertFire>();
     if (event.kind === "market-alert") {
@@ -364,7 +417,6 @@ export class NotificationEngine {
       // firing. A vanished/unqualified firing cannot become generic copy.
       if (market && marketBody == null) continue;
       pairs.push(eventKey);
-      const occurrence: CurrentOccurrence = { subjectId: event.subjectId, observedAt: event.observedAt, eventId: event.eventId };
       for (const channel of NOTIFICATION_CHANNELS) {
         // Wallet tracking creates only local in-app notices. Even disabled
         // external intents would unnecessarily retain a tracking association.
@@ -395,10 +447,11 @@ export class NotificationEngine {
           ? { suppressionKey, expiresAt: nowSeconds + this.#config.dedupeWindowSeconds } : undefined;
         if (channel === "in-app") {
           inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt, ...(opened ? { opened } : {}),
-            ...(event.kind === "wallet-activity" ? { wallet: occurrence } : {}), ...(market ? { market: occurrence } : {}) });
+            ...(event.kind === "wallet-activity" ? { wallet: occurrenceFor("wallet-activity", userId) } : {}),
+            ...(market ? { market: occurrenceFor("market-alert", userId) } : {}) });
         } else {
           outbox.push({ message: Object.freeze({ ...common, userId, channel, notBefore, state: "disabled" }), expiresAt,
-            ...(opened ? { opened } : {}), ...(market ? { market: occurrence } : {}) });
+            ...(opened ? { opened } : {}), ...(market ? { market: occurrenceFor("market-alert", userId) } : {}) });
         }
         if (opened) dedupeUpdates.set(suppressionKey, opened.expiresAt);
       }

@@ -324,7 +324,7 @@ test("dedupe refuses conflicting final outcomes and forged alerts", () => {
     [["order-a", "order-finalized", 1], ["order-b", "order-outcome-unknown", 0]]);
   assert(Object.isFrozen(threads) && Object.isFrozen(threads[0]) && Object.isFrozen(threads[0].superseded));
   assert.deepEqual(latestOrderAlertsWithFinal([]), []);
-  // The O3 and O4 merge in order-sources still refuses O1 until the wiring item folds the two.
+  // One implementation serves both merges, and the open-order merge still takes only O3 and O4.
   assert.throws(() => latestOrderAlerts([final as unknown as OrderNotificationEvent]), /Invalid order notification event/);
 });
 

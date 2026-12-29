@@ -2,6 +2,10 @@ export * from "./types.js";
 export { parseNotificationConfig, parsePreference, nextNotificationTime } from "./preferences.js";
 export { NOTIFICATION_RULES, NotificationEngine, notificationCategoryAllows, notificationReleaseStatus } from "./engine.js";
 export * from "./sources.js";
-export * from "./order-sources.js";
+export {
+  ORDER_ALERT_COPY, ORDER_ALERT_TEST_LABEL, ORDER_FINAL_ALERT_COPY, latestOrderAlerts, latestOrderAlertsWithFinal, orderAlertHref,
+  orderAlertText, orderAttemptClosableEvent, orderFinalEvent, orderOutcomeUnknownEvent, type OrderAlertSource, type OrderAlertText,
+  type OrderAlertThread, type OrderAlertThreadWithFinal, type OrderFinalAlertSource, type OrderOwnerBinding,
+} from "./order-sources.js";
 export * from "./delivery.js";
 export * from "./order-routing-preview.js";
