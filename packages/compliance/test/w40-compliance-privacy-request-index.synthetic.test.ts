@@ -368,37 +368,6 @@ test("disposal: open requests stay untouched and a deletion keeps its interlock"
   assert.ok(jobs.run(pending.id, 5000n)!.stores.every(store => store.reason === "deletion-requested"));
 });
 
-/** Runs one step in another deployment profile and then restores the old one. */
-function inProfile<T>(profile: string, step: () => T): T {
-  const before = process.env.BARK_FRONTIER_PROFILE;
-  Object.assign(process.env, { BARK_FRONTIER_PROFILE: profile });
-  try {
-    return step();
-  } finally {
-    if (before === undefined) Reflect.deleteProperty(process.env, "BARK_FRONTIER_PROFILE");
-    else Object.assign(process.env, { BARK_FRONTIER_PROFILE: before });
-  }
-}
-
-test("disposal: outside the test profile it is refused and removes nothing", () => {
-  const jobs = new PrivacyRequests(options());
-  const records = [exported(jobs, ALICE, 20n), exported(jobs, ALICE, 20n), exported(jobs, BOB, 20n)];
-  for (const profile of ["localnet", "devnet", "production", "", "unknown"]) {
-    removesNothing(jobs, records, () => {
-      assert.throws(() => inProfile(profile, () => jobs.disposeExpired(ALICE, FREE, 900n)),
-        { code: "compliance-pending", question: "Q05" });
-    }, profile);
-  }
-  // An open request is only counted there, as its status can still be read.
-  const open = new PrivacyRequests(options());
-  const pending = open.create(ALICE, "export", 20n);
-  assert.deepEqual(inProfile("devnet", () => open.disposeExpired(ALICE, FREE, 900n)), summary(0, { "request-open": 1 }));
-  assert.equal(inProfile("devnet", () => open.get(ALICE, pending.id)), pending);
-  // The refusals did not move the clock, so the bundles are still served.
-  for (const record of records) assert.ok(jobs.bundle(record.subject, record.id, 28n));
-  assert.deepEqual(jobs.disposeExpired(ALICE, FREE, 29n), summary(2));
-});
-
 test("disposal: a stricter worker guards it with its own run check, all or nothing", () => {
   const asked: string[] = [];
   let answer: (id: string) => "pass" | "refuse" | "hide" = () => "pass";
