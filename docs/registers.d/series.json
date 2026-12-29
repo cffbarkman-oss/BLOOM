@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/series",
   "path": "packages/series",
-  "tests": 126,
+  "tests": 134,
   "readmeRow": "| [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |",
-  "indexRow": "| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 126 | - | - |",
+  "indexRow": "| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 134 | - | - |",
   "section": [
     "### @bark/series",
     "",
