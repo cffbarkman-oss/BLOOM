@@ -74,19 +74,24 @@ function checkJsonTokens(text: string): void {
 
 /** Structural validation only. Does not compose fees, solve curves or convert quote assets. */
 export function parseConfigurationA(value: unknown): ConfigurationA {
-  if (value === null || typeof value !== "object" ||
-      (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
+  if (value === null || typeof value !== "object") {
     throw new ConfigurationError("expected a plain configuration object");
   }
-  const record = value as Record<string, unknown>;
-  for (const key of Reflect.ownKeys(record)) {
-    if (!fields.some(field => field === key)) {
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new ConfigurationError("expected a plain configuration object");
+  }
+  // Capture data descriptors once. A proxy's subsequent reads could disagree.
+  const record: Record<string, unknown> = Object.create(null);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string" || !fields.some(field => field === key)) {
       throw new ConfigurationError("unknown key: " + String(key));
     }
-    const descriptor = Object.getOwnPropertyDescriptor(record, key);
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (!descriptor?.enumerable || !("value" in descriptor)) {
-      throw new ConfigurationError("expected enumerable data field: " + String(key));
+      throw new ConfigurationError("expected enumerable data field: " + key);
     }
+    record[key] = descriptor.value;
   }
   for (const field of fields) {
     if (!Object.hasOwn(record, field)) throw new ConfigurationError("missing key: " + field);
@@ -96,9 +101,9 @@ export function parseConfigurationA(value: unknown): ConfigurationA {
   }
 
   const maxSupply = integer(record.maxSupply, "maxSupply", 1);
-  const saleInventory = integer(record.saleInventory, "saleInventory");
+  const saleInventory = integer(record.saleInventory, "saleInventory", 1);
   const teamTokens = integer(record.teamTokens, "teamTokens");
-  const netPoolTokens = integer(record.netPoolTokens, "netPoolTokens");
+  const netPoolTokens = integer(record.netPoolTokens, "netPoolTokens", 1);
   // Use exact integers even when validating sums of large, individually safe JSON numbers.
   if (BigInt(saleInventory) + BigInt(netPoolTokens) !== BigInt(maxSupply) - BigInt(teamTokens)) {
     throw new ConfigurationError("saleInventory + netPoolTokens must equal maxSupply - teamTokens");
@@ -107,6 +112,7 @@ export function parseConfigurationA(value: unknown): ConfigurationA {
     throw new ConfigurationError("graduatedPoolFeeNote: expected a non-empty string");
   }
 
+  // All leaves are primitives. One freeze covers the entire snapshot.
   return Object.freeze({
     status: record.status,
     maxSupply,
