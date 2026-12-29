@@ -17,6 +17,10 @@
  * its result claims. Every delivered transaction lies after the cursor and is delivered once. The new
  * checkpoint lists exactly the processed signatures of its slot and resumes after the latest one. It
  * mutates nothing it is given.
+ *
+ * A batch drops a transaction below the cursor slot as processed, but the checkpoint lists only its
+ * own slot, so nothing proves it. Hand the summary the batch's input list too, and it reports these
+ * older skips as `reconcile`. Without that list they are unknown, and only `skipped` includes them.
  */
 
 import { transactionPosition } from "@bark/stream";
@@ -96,6 +100,27 @@ export interface CheckpointRecoveryReport {
   readonly detail: string;
 }
 
+/** Why a batch needs an operator: it may have lost transactions that no later batch delivers. */
+interface ReconcileMark {
+  /** Skipped at a slot below the cursor, where no evidence shows that a batch processed them. */
+  readonly reason: "skipped-below-cursor";
+  /** How many distinct transactions were skipped there. They are part of `skipped`. */
+  readonly count: number;
+  /** The lowest slot of these transactions. */
+  readonly lowestSlot: number;
+  /** The highest slot of these transactions, always below the cursor slot. */
+  readonly highestSlot: number;
+}
+
+/**
+ * The checkpoint report after a batch. Here "reconcile" replaces "resumable" and "at-capacity" when
+ * the batch left a `reconcile` mark. `canResume` stays true, because the next batch does run. It does
+ * not deliver the skipped transactions, so running on alone repairs nothing.
+ */
+interface ReportAfterBatch extends Omit<CheckpointRecoveryReport, "status"> {
+  readonly status: CheckpointRecoveryStatus | "reconcile";
+}
+
 /** What one bounded batch did, counted from its result. */
 export interface BatchOutcomeSummary {
   /** Transactions handed to the batch: processed + deduplicated + skipped. */
@@ -104,7 +129,7 @@ export interface BatchOutcomeSummary {
   readonly processed: number;
   /** Later copies of a signature already in the batch, dropped before the callback. */
   readonly deduplicated: number;
-  /** Transactions a committed batch already covered, left out by the cursor. */
+  /** Transactions the cursor left out as covered. `reconcile` counts those that nothing proves covered. */
   readonly skipped: number;
   /** Processed transactions in the cursor's own slot, kept exact by its signature list. */
   readonly sameSlot: number;
@@ -116,8 +141,14 @@ export interface BatchOutcomeSummary {
   readonly toSlot: number | null;
   /** Whether the batch wrote its checkpoint; false exactly when nothing was processed. */
   readonly written: boolean;
-  /** The checkpoint after the batch, inspected as the next run will find it. */
-  readonly next: CheckpointRecoveryReport;
+  /** The checkpoint after the batch, inspected as the next run will find it. The mark below can change its status. */
+  readonly next: ReportAfterBatch;
+  /**
+   * Present only when the input list was given and holds a transaction below the cursor slot. Without
+   * the list, a missing mark means "not checked". The checkpoint does not store the mark. A restarted
+   * host reads "resumable" again, so record the mark or act on it.
+   */
+  readonly reconcile?: ReconcileMark;
 }
 
 function boundOf(bounds: CheckpointBoundOptions): number {
@@ -251,10 +282,16 @@ function isLaterInSlot(a: CheckpointTransaction, b: CheckpointTransaction): bool
  * Out of order means a delivery behind the cursor, or a checkpoint that does not resume after the
  * latest delivery. The order of `pending` itself is free: it is the caller's input order, often newest
  * first from RPC, and the checkpoint does not depend on it. `bounds` is the bound the next run will use.
+ *
+ * `transactions` is the list the batch was handed, repeats included. The result alone cannot tell an
+ * older skip from an ordinary overlap, so pass the list to get `reconcile`. It must be the same list.
+ * One with other counts, signatures or slots throws a RangeError too. A live buffer that grew is one.
+ * A batch without older skips gives the same summary with and without it.
  */
 export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
   batch: BoundedCheckpointedBatch<T, R>,
   bounds: CheckpointBoundOptions = {},
+  transactions?: readonly CheckpointTransaction[],
 ): BatchOutcomeSummary {
   boundOf(bounds);
   const broken = (why: string) => new RangeError("not a consistent bounded batch result: " + why);
@@ -274,7 +311,7 @@ export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
   const next = checkpoint === null ? null : checkLoaded(checkpoint, (why) => broken("checkpoint: " + why));
 
   const covered = new Set(from === null ? [] : from.slotSignatures);
-  const delivered = new Set<string>();
+  const delivered = new Map<string, number>();
   let sameSlot = 0;
   let until: CheckpointTransaction | null = null;
   for (const tx of pending as readonly unknown[]) {
@@ -283,7 +320,7 @@ export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
       throw broken("a processed transaction has no valid slot and signature");
     }
     if (delivered.has(signature)) throw broken("signature " + signature + " was processed twice");
-    delivered.add(signature);
+    delivered.set(signature, slot);
     if (from !== null && (slot < from.slot || covered.has(signature))) {
       throw broken("signature " + signature + " at slot " + slot + " was already covered by the cursor");
     }
@@ -319,6 +356,15 @@ export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
     }
   }
 
+  const report = inspectCheckpointState(next, bounds);
+  let reconcile: ReconcileMark | null = null;
+  if (transactions !== undefined) {
+    if (!Array.isArray(transactions)) throw broken("the input list is not an array");
+    if (transactions.length !== received) {
+      throw broken("the input list holds " + transactions.length + " transactions, but the batch received " + received);
+    }
+    reconcile = findOlderSkips(transactions, from, covered, delivered, skipped, broken);
+  }
   return Object.freeze({
     received,
     processed: pending.length,
@@ -329,8 +375,65 @@ export function summarizeBatchOutcome<T extends CheckpointTransaction, R>(
     fromSlot: from === null ? null : from.slot,
     toSlot: next === null ? null : next.slot,
     written,
-    next: inspectCheckpointState(next, bounds),
+    next: reconcile === null || from === null ? report : withMark(report, reconcile, from.slot),
+    ...(reconcile === null ? {} : { reconcile }),
   });
+}
+
+/**
+ * Finds the skipped transactions below the cursor slot in the batch's input list. Every signature in
+ * it must be delivered at the same slot, listed by the cursor for its slot, or below that slot. Every
+ * delivered one must be in it, and the skip count must match. Another list could hide a hole, so it is
+ * refused.
+ */
+function findOlderSkips(
+  transactions: readonly unknown[],
+  from: IndexerCheckpoint | null,
+  covered: ReadonlySet<string>,
+  delivered: ReadonlyMap<string, number>,
+  skipped: number,
+  refuse: (why: string) => Error,
+): ReconcileMark | null {
+  const slotOf = new Map<string, number>();
+  let processed = 0;
+  let count = 0;
+  let lowestSlot = Number.MAX_SAFE_INTEGER;
+  let highestSlot = 0;
+  for (const tx of transactions) {
+    const { slot, signature } = (tx ?? {}) as Partial<CheckpointTransaction>;
+    if (!isCount(slot) || typeof signature !== "string" || signature.length === 0) {
+      throw refuse("an input list transaction has no valid slot and signature");
+    }
+    const seen = slotOf.get(signature) ?? delivered.get(signature);
+    if (seen !== undefined && seen !== slot) throw refuse("signature " + signature + " is at slot " + seen + " and at slot " + slot);
+    if (slotOf.has(signature)) continue;
+    slotOf.set(signature, slot);
+    if (delivered.has(signature)) {
+      processed += 1;
+      continue;
+    }
+    // The cursor covers a listed signature at its own slot, and an unlisted one only below it.
+    const older = from !== null && slot < from.slot;
+    if (from === null || slot > from.slot || covered.has(signature) === older) {
+      throw refuse("signature " + signature + " at slot " + slot + " was neither processed nor covered");
+    }
+    if (!older) continue;
+    count += 1;
+    lowestSlot = Math.min(lowestSlot, slot);
+    highestSlot = Math.max(highestSlot, slot);
+  }
+  if (processed !== delivered.size) throw refuse("the input list lacks a processed transaction");
+  const left = slotOf.size - processed;
+  if (left !== skipped) throw refuse("the input list has " + left + " skipped transactions, but the batch result has " + skipped);
+  return count === 0 ? null : Object.freeze({ reason: "skipped-below-cursor", count, lowestSlot, highestSlot });
+}
+
+/** Marks the report for reconciliation. A refused one keeps its status: that already stops the host. */
+function withMark(report: CheckpointRecoveryReport, mark: ReconcileMark, cursorSlot: number): ReportAfterBatch {
+  if (!report.canResume) return report;
+  const detail = "Reconcile first: the batch skipped transactions below cursor slot " + cursorSlot + ", from slot " + mark.lowestSlot
+    + " to slot " + mark.highestSlot + ": " + mark.count + ". Nothing shows that they were processed, and the next batch will not deliver them. ";
+  return Object.freeze({ ...report, status: "reconcile", detail: detail + report.detail });
 }
 
 /** Equal checkpoints by value; both null counts as equal. */
