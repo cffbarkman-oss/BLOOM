@@ -41,7 +41,10 @@ export interface BundleOptions {
    * so a chain of buys can span more slots. Default 1.
    */
   funderSlotWindow?: number;
-  /** Minimum wallets for a bundle. The ones in its nextTo count too. Default 2. */
+  /**
+   * Minimum wallets for a bundle. For a low bundle, every wallet in its unbroken
+   * run of neighbouring buys counts, even if another bundle lists it. Default 2.
+   */
   minWallets?: number;
   /**
    * Labels already held for funders. Sharing a labelled exchange or service is
@@ -65,9 +68,9 @@ export interface Bundle {
   confidence: BundleConfidence;
   reasons: string[];
   /**
-   * Wallets of shared-funder bundles that bought in the same unbroken run of
-   * neighbouring transactions. Their buys are not part of this bundle's amounts.
-   * Absent when there are none.
+   * Wallets of shared-funder bundles with a buy in this slot, at most maxTxGap
+   * transactions away from a buy of this bundle. Their buys are not part of this
+   * bundle's amounts. Absent when there are none.
    */
   nextTo?: string[];
 }
@@ -266,26 +269,41 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
   const funded = new Set(claimed);
   const adjacent = (previous: WalletBuy, next: WalletBuy): boolean =>
     previous.slot === next.slot && next.txIndex - previous.txIndex <= maxTxGap;
-  const neighbourhoods: { run: WalletBuy[]; nextTo: string[] }[] = [];
-  eachRun(grouped, adjacent, () => true, (run) => {
-    neighbourhoods.push({ run, nextTo: walletsOf(run).filter((wallet) => funded.has(wallet)) });
+  const neighbourhoods: { all: WalletBuy[]; fundedBuys: WalletBuy[] }[] = [];
+  eachRun(grouped, adjacent, () => true, (all) => {
+    neighbourhoods.push({ all, fundedBuys: all.filter((buy) => funded.has(buy.wallet)) });
   });
+  // The funded buys within reach of a run. No step inside a run is longer than
+  // maxTxGap, so whatever lies between its two ends is within reach.
+  const besideRun = (run: WalletBuy[], fundedBuys: WalletBuy[]): WalletBuy[] => {
+    const from = run[0]!.txIndex - maxTxGap;
+    const to = run[run.length - 1]!.txIndex + maxTxGap;
+    return fundedBuys.filter((buy) => buy.txIndex >= from && buy.txIndex <= to);
+  };
 
   // First the wallets that are neighbours without the help of a funded wallet.
-  for (const { run: all, nextTo } of neighbourhoods) {
+  for (const { all, fundedBuys } of neighbourhoods) {
     eachRun(all, adjacent, isOpen, (run) => {
       const wallets = walletsOf(run);
       if (wallets.length >= minWallets) {
-        report(run, wallets, "slot", nextTo);
+        report(run, wallets, "slot", walletsOf(besideRun(run, fundedBuys)));
       }
     });
   }
   // Then the wallets that only a funded wallet connects. They stay outside its
-  // bundle: standing next to it is weaker evidence than sharing its funder.
-  for (const { run: all, nextTo } of neighbourhoods) {
-    const rest = all.filter((buy) => isOpen(buy.wallet));
-    if (nextTo.length > 0 && rest.length > 0 && walletsOf(all).length >= minWallets) {
-      report(rest, walletsOf(rest), "neighbour", nextTo);
+  // bundle: standing next to it is weaker evidence than sharing its funder. A run
+  // that only touches a wallet of another bundle has no such neighbour.
+  for (const { all, fundedBuys } of neighbourhoods) {
+    const rest: { run: WalletBuy[]; beside: WalletBuy[] }[] = [];
+    eachRun(all, adjacent, isOpen, (run) => {
+      const beside = besideRun(run, fundedBuys);
+      if (beside.length > 0) {
+        rest.push({ run, beside });
+      }
+    });
+    if (rest.length > 0 && walletsOf(all).length >= minWallets) {
+      const buysLeft = rest.flatMap(({ run }) => run);
+      report(buysLeft, walletsOf(buysLeft), "neighbour", walletsOf(rest.flatMap(({ beside }) => beside)));
     }
   }
 

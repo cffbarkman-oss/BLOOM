@@ -11,7 +11,9 @@
  *
  * An exchange or a service funds many people who have nothing to do with each
  * other. So a funder labelled as one by the caller links nobody. Its
- * transfers stay on record, but they never join two wallets.
+ * transfers count in the funders and the total of a cluster, but they never
+ * join two wallets. A wallet with no other link is in no cluster, because its
+ * links are not known to be absent.
  */
 
 /** Label kinds of an address that funds many unrelated wallets. */
@@ -109,6 +111,8 @@ export class WalletClusterer {
   private readonly fundedBy = new Map<string, Set<string>>();
   private readonly lamports = new Map<string, bigint>();
   private readonly fundingObservations = new Map<string, string>();
+  /** Both sides of every transfer from or to a labelled exchange or service. */
+  private readonly sharedParties = new Set<string>();
   private readonly shared: ReturnType<typeof sharedFunders>;
 
   constructor(options: WalletClustererOptions = {}) {
@@ -176,8 +180,10 @@ export class WalletClusterer {
       this.union(edge.wallet, edge.funder);
     } else {
       // Withdrawals share an exchange, and so do deposits. Neither shows a common owner.
-      this.ensure(edge.wallet);
-      this.ensure(edge.funder);
+      for (const party of [edge.wallet, edge.funder]) {
+        this.ensure(party);
+        this.sharedParties.add(party);
+      }
     }
     const existing = this.fundedBy.get(edge.wallet) ?? new Set<string>();
     existing.add(edge.funder);
@@ -202,6 +208,12 @@ export class WalletClusterer {
     return this.nodes.size;
   }
 
+  /**
+   * The linked wallets, largest cluster first. A one-wallet cluster tells callers
+   * "looked up, no links". A wallet that a labelled exchange or service funded, or
+   * that sent funds to one, does have a link. That link was only left out. So
+   * without another link it is not listed, and callers keep it as unknown.
+   */
   clusters(): WalletCluster[] {
     const grouped = new Map<string, string[]>();
     for (const wallet of this.nodes.keys()) {
@@ -213,6 +225,9 @@ export class WalletClusterer {
 
     const out: WalletCluster[] = [];
     for (const [root, wallets] of grouped) {
+      if (wallets.length === 1 && this.sharedParties.has(root)) {
+        continue;
+      }
       const funders = new Set<string>();
       let total = 0n;
       for (const wallet of wallets) {
@@ -236,6 +251,7 @@ export class WalletClusterer {
     return out;
   }
 
+  /** The cluster of clusters() that lists the wallet. Null when none does. */
   clusterOf(wallet: string): WalletCluster | null {
     const root = this.find(wallet);
     if (root === null) return null;

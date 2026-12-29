@@ -148,6 +148,59 @@ describe("neighbours of a shared-funder bundle", () => {
     }
   });
 
+  test("a dense slot names only the funded wallets within reach", () => {
+    // Every tenth wallet has the funder f. All buys are three transactions apart, so the whole slot is one run.
+    const dense = (count: number): WalletBuy[] =>
+      Array.from({ length: count }, (_, i) => buy("w" + i, S, 3 * i, i % 10 === 9 ? "f" : undefined));
+    const [shared, ...beside] = detectBundles(dense(100)).bundles;
+    assert.equal(shared?.wallets.length, 10);
+    assert.deepEqual(beside.map((bundle) => [bundle.wallets[0], bundle.wallets.length, bundle.confidence, bundle.nextTo]),
+      Array.from({ length: 10 }, (_, k) => ["w" + 10 * k, 9, "medium", k === 0 ? ["w9"] : ["w" + (10 * k - 1), "w" + (10 * k + 9)]]));
+    // The lists grow with the slot, not with its square.
+    const names = detectBundles(dense(2_000)).bundles.reduce((sum, bundle) => sum + (bundle.nextTo?.length ?? 0), 0);
+    assert.equal(names, 399);
+  });
+
+  test("a wallet of another bundle is no funded neighbour", () => {
+    // m bought twice. Its first buy puts it in a bundle with p. Its second buy stands between z and the funded a.
+    const before = [buy("m", S, 0), buy("p", S, 2)];
+    const later = [buy("z", S + 9, 0), buy("m", S + 9, 4), buy("a", S + 9, 8, "f"), buy("b", S + 9, 700, "f")];
+    const found = (buys: WalletBuy[]) => detectBundles(buys).bundles.slice(1).map((bundle) => [bundle.wallets, bundle.confidence, bundle.reasons, bundle.nextTo]);
+    const pair = [["m", "p"], "medium", ["same slot"], undefined];
+    assert.deepEqual(found([...before, ...later]), [pair]);
+    // Only w is within reach of a, so z is not listed beside it.
+    assert.deepEqual(found([...before, ...later, buy("w", S + 9, 12)]), [
+      pair,
+      [["w"], "low", ["same slot", "next to a wallet of a shared-funder bundle"], ["a"]],
+    ]);
+    // The same holds for direct neighbours, which are a bundle on their own.
+    assert.deepEqual(found([...before, ...later, buy("y", S + 9, 1)]), [pair, [["z", "y"], "medium", ["same slot"], undefined]]);
+  });
+
+  test("nextTo is every funded wallet within reach and no other", () => {
+    const seen = { named: 0, leftOut: 0 };
+    fc.assert(fc.property(crowd(9), fc.boolean(), settings, (drafts, repeats, options) => {
+      const buys = repeats ? drafts : drafts.map((draft, i) => ({ ...draft, wallet: "w" + i }));
+      const { bundles } = detectBundles(buys, options);
+      const shared = new Set(bundles.filter((bundle) => bundle.reasons.includes("shared funding source")).flatMap((bundle) => bundle.wallets));
+      for (const bundle of bundles.filter((entry) => !entry.reasons.includes("shared funding source"))) {
+        const slot = buys.filter((entry) => entry.slot === bundle.firstSlot);
+        const own = slot.filter((entry) => bundle.wallets.includes(entry.wallet));
+        const inReach = new Set(slot.filter((entry) => shared.has(entry.wallet) &&
+          own.some((mine) => Math.abs(mine.txIndex - entry.txIndex) <= options.maxTxGap)).map((entry) => entry.wallet));
+        // With one buy per wallet the bundle holds all its buys in the slot, so the lists are equal.
+        // A repeat buyer can have one more buy outside the bundle, so then only nothing false may be named.
+        const named = bundle.nextTo ?? [];
+        assert.equal(new Set(named).size, named.length);
+        assert.ok(named.every((wallet) => inReach.has(wallet)), named.join(", "));
+        if (!repeats) assert.equal(named.length, inReach.size);
+        if (named.length > 0) seen.named += 1;
+        if ([...shared].some((wallet) => !inReach.has(wallet) && slot.some((entry) => entry.wallet === wallet))) seen.leftOut += 1;
+      }
+    }), { seed: 4_022, numRuns: 1_500 });
+    assert.ok(seen.named > 100 && seen.leftOut > 100, JSON.stringify(seen));
+  });
+
   test("two low bundles never share a list of neighbours", () => {
     const report = detectBundles([buy("x", S, 1), buy("y", S, 2), buy("a", S, 5, "f"), buy("z", S, 9), buy("b", S, 400, "f")]);
     report.bundles[1]!.nextTo!.push("edited");
@@ -327,11 +380,10 @@ describe("clusters with a labelled funder", () => {
     assert.deepEqual(clustersOf(build([])), [[["a", "b", "c", "hot"], ["b", "hot"], 13n, 2]]);
     for (const kind of SHARED_FUNDER_KINDS) {
       const labelled = build([label("hot", kind)]);
-      assert.deepEqual(clustersOf(labelled), [
-        [["a"], ["hot"], 5n, 1],
-        [["b", "c"], ["b", "hot"], 8n, 2],
-        [["hot"], [], 0n, 0],
-      ]);
+      // The only link of a is the left-out one. Listing a alone would say that it has no links.
+      assert.deepEqual(clustersOf(labelled), [[["b", "c"], ["b", "hot"], 8n, 2]]);
+      assert.equal(labelled.clusterOf("a"), null);
+      assert.equal(labelled.clusterOf("hot"), null);
       assert.equal(labelled.size, 4);
       assert.notEqual(labelled.find("a"), labelled.find("b"));
     }
@@ -342,10 +394,42 @@ describe("clusters with a labelled funder", () => {
   test("deposits to an exchange join nobody, and co-signing still does", () => {
     const deposits: FundingEdge[] = [{ wallet: "hot", funder: "d", lamports: 2n }, { wallet: "hot", funder: "e", lamports: 3n }];
     const clusterer = build([label("hot")], deposits);
-    assert.equal(clusterer.clusterOf("d")?.wallets.length, 1);
-    assert.deepEqual(clusterer.clusterOf("hot")?.funders, ["d", "e"]);
+    assert.deepEqual(clusterer.clusters().map((cluster) => cluster.wallets), [["b", "c"]]);
     clusterer.addCoSigners(["a", "d"]);
     assert.deepEqual(clusterer.clusterOf("a")?.wallets, ["a", "d"]);
+    assert.deepEqual(clusterer.clusterOf("a")?.funders, ["hot"]);
+    assert.equal(clusterer.clusterOf("e"), null);
+  });
+
+  test("a transfer to itself does not hide the left-out link of a wallet", () => {
+    const itself: FundingEdge = { wallet: "a", funder: "a" };
+    const alone = new WalletClusterer({ funderLabels: [label("hot")] });
+    alone.addFunding(itself);
+    assert.deepEqual(alone.clusters().map((cluster) => cluster.wallets), [["a"]]);
+    for (const order of [[itself, edges[0]!], [edges[0]!, itself]]) {
+      const clusterer = new WalletClusterer({ funderLabels: [label("hot")] });
+      for (const edge of order) clusterer.addFunding(edge);
+      assert.deepEqual(clusterer.clusters(), []);
+    }
+  });
+
+  test("a labelled transfer groups the wallets exactly like no transfer", () => {
+    const names = ["a", "b", "c", "d", "hot"];
+    const pairs = fc.uniqueArray(fc.constantFrom(...names), { minLength: 2, maxLength: 2 });
+    const grouped = (transfers: string[][], funderLabels: FunderLabel[] = []) => {
+      const clusterer = new WalletClusterer({ funderLabels });
+      for (const [wallet, funder] of transfers) clusterer.addFunding({ wallet: wallet!, funder: funder! });
+      return clusterer.clusters().map((cluster) => cluster.wallets).sort();
+    };
+    const seen = { left: 0 };
+    fc.assert(fc.property(fc.array(pairs, { maxLength: 6 }), (transfers) => {
+      const rest = transfers.filter((pair) => !pair.includes("hot"));
+      const found = grouped(frozen(transfers), [label("hot")]);
+      assert.deepEqual(found, grouped(rest));
+      assert.ok(found.every((wallets) => wallets.length > 1));
+      if (rest.length < transfers.length && found.length > 0) seen.left += 1;
+    }), { seed: 4_022, numRuns: 300 });
+    assert.ok(seen.left > 100, JSON.stringify(seen));
   });
 
   test("replays and conflicting occurrences keep their rules", () => {
@@ -357,7 +441,7 @@ describe("clusters with a labelled funder", () => {
     assert.throws(() => clusterer.addFunding({ ...edges[1]!, occurrenceId: "t:1" }), /conflicting funding occurrence/);
   });
 
-  test("two customers of one exchange are no wash-trading pair and no early group", () => {
+  test("two customers of one exchange stay unknown to the trade checks", () => {
     const leg = (id: string, trader: string, side: "buy" | "sell", blockTime: number): WashTradeLeg =>
       ({ id, trader, side, baseSize: 1_000n, quoteSize: 50n, quoteMint: "quote", quoteDecimals: 9, blockTime, slot: S + blockTime, transactionIndex: 0, index: 0 });
     const legs = [leg("t1", "a", "buy", 1), leg("t2", "b", "sell", 2)];
@@ -365,14 +449,35 @@ describe("clusters with a labelled funder", () => {
       creation: { slot: S }, totalSupply: 1_000n,
       buys: ["a", "b"].map((wallet, i) => ({ id: "t" + i, wallet, slot: S, txIndex: i, tokens: 10n })),
     };
-    const outcome = (funderLabels: FunderLabel[]) => {
-      const clusters = build(funderLabels).clusters();
-      const report = findEarlySlotBuyers({ ...early, clusters });
-      assert.equal(report.state, "observed");
-      return [detectWashTrades(legs, { clusters }).roundTrips.length, report.state === "observed" ? report.groups.length : -1];
+    const outcome = (funderLabels: FunderLabel[], transfers: FundingEdge[]) => {
+      const clusterer = new WalletClusterer({ funderLabels });
+      for (const transfer of transfers) clusterer.addFunding(transfer);
+      const clusters = clusterer.clusters();
+      const wash = detectWashTrades(legs, { clusters });
+      const slots = observed(findEarlySlotBuyers({ ...early, clusters }));
+      const summary = observed(summarizeEarlyBuyerClusters({ ...early, clusters }));
+      return {
+        wash: [wash.finding, wash.roundTrips.length, wash.clusterUncovered],
+        limit: wash.limits.find((text) => text.includes("in no supplied cluster")),
+        buyers: slots.buyers.map((buyer) => buyer.cluster.state),
+        groups: [slots.groups.length, summary.clusters.length, summary.withoutCluster],
+      };
     };
-    assert.deepEqual(outcome([]), [1, 1]);
-    assert.deepEqual(outcome([label("hot")]), [0, 0]);
+    const funded = edges.slice(0, 2);
+    assert.deepEqual(outcome([], funded), {
+      wash: ["observed", 1, 0], limit: undefined, buyers: ["observed", "observed"], groups: [1, 1, 0],
+    });
+    const unknown = {
+      wash: ["unknown", 0, 2],
+      limit: "2 traders in no supplied cluster: cross-wallet round trips not examined for them",
+      buyers: ["unknown", "unknown"],
+      groups: [0, 0, 2],
+    };
+    for (const kind of SHARED_FUNDER_KINDS) assert.deepEqual(outcome([label("hot", kind)], funded), unknown);
+    // Taking the exchange link away leaves the same answer as no transfer at all.
+    assert.deepEqual(outcome([], []), unknown);
+    // The same holds when both sent funds to the exchange.
+    assert.deepEqual(outcome([label("hot")], funded.map(({ wallet, funder }) => ({ wallet: funder, funder: wallet }))), unknown);
   });
 });
 
