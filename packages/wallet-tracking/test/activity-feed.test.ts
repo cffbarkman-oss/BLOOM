@@ -126,6 +126,9 @@ describe("wallet activity feed", () => {
     assert.equal(bob.items.find(item => item.address === ADDRESS)?.id, own.items[0]?.id);
     assert.deepEqual(feed(store, "carol", events), {
       synthetic: true, coverage: "unknown", window: null, gaps: [], gapsTruncated: false, attributionCoverage: "unknown", items: [],
+      freshness: { level: "unknown", reasons: ["coverage-unknown", "no-observed-trade", "clock-missing"],
+        asOf: null, maxAgeSeconds: null, newestTradeAt: null, ageSeconds: null },
+      conflicts: [], conflictsTruncated: false,
     });
   });
 
@@ -213,7 +216,7 @@ describe("wallet activity feed", () => {
 
   test("side evidence binds to the stored occurrence only", () => {
     const store = enabled();
-    track(store, "alice", ADDRESS, "own");
+    const own = track(store, "alice", ADDRESS, "own");
     const event = fixture(2, trade(ADDRESS, "buy"));
     store.refresh(new FixtureReplaySource([event]));
     const side = (events: readonly FixtureEvent[]) => {
@@ -228,16 +231,25 @@ describe("wallet activity feed", () => {
     assert.deepEqual(side([{ ...event, chain: "solana-devnet" }]), ["unknown", "unknown"]);
     assert.deepEqual(side([event, { ...event, commitment: "confirmed", payload: trade(ADDRESS, "sell") }]), ["buy", MINT]);
     assert.deepEqual(side([{ ...event, commitment: "confirmed" }]), ["unknown", "unknown"]);
-    // Two duplicates that each match the first copy but disagree with each other are refused in any order.
+    // Copies that disagree lend no evidence in any order, and the trade is reported.
+    // Two of these each match the first copy.
+    const disputed = (events: readonly FixtureEvent[]) => {
+      assert.deepEqual(side(events), ["unknown", "unknown"]);
+      assert.deepEqual(feed(store, "alice", events).conflicts, [{ synthetic: true, eventId: event.id, kind: "trade",
+        reason: "conflicting-copies", trackingId: own.id, address: ADDRESS }]);
+    };
     const positioned = [event, { ...event, transactionIndex: 1 }, { ...event, transactionIndex: 2 }];
     for (const order of [positioned, [...positioned].reverse(), [positioned[1]!, positioned[0]!, positioned[2]!]]) {
-      assert.throws(() => feed(store, "alice", order), /Conflicting finalized/);
+      disputed(order);
     }
     const legacySell = { ...event, id: event.signature + ":" + event.index, payload: trade(ADDRESS, "sell") };
-    assert.throws(() => feed(store, "alice", [event, legacySell]), /Conflicting finalized/);
-    assert.throws(() => feed(store, "alice", [legacySell, event]), /Conflicting finalized/);
-    assert.throws(() => store.refresh(new FixtureReplaySource([event, { ...event, payload: trade(ADDRESS, "sell") }])),
-      /Conflicting finalized/);
+    disputed([event, legacySell]);
+    disputed([legacySell, event]);
+    // Once the store itself has read them, the trade is gone from the feed and named once.
+    const contradiction = [event, { ...event, payload: trade(ADDRESS, "sell") }];
+    store.refresh(new FixtureReplaySource(contradiction));
+    const page = feed(store, "alice", contradiction);
+    assert.deepEqual([page.items, page.conflicts.length], [[], 1]);
   });
 
   test("pages walk the merged feed once with stable cursors", () => {

@@ -10,6 +10,7 @@
 
 import { believeBadges } from "./believe-badges.js";
 import type { BelieveCoinRecord } from "./believe-record.js";
+import { escapeHtml } from "./html.js";
 
 export interface DemoAlertSample {
   title: string;
@@ -25,10 +26,6 @@ export interface DemoOptions {
   believe?: BelieveCoinRecord;
   /** Optional alert deliveries, so the page has an alerts view without a running rule engine. */
   alerts?: DemoAlertSample[];
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 /** A base origin and optional path prefix, not an endpoint containing credentials or query data. */

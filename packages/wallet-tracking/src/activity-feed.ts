@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, encodeCursor } from "@bark/api";
 import { assertFixtureEvent, prepareReplay, projectEvents, type EventSource, type FixtureEvent } from "@bark/projection";
-import { isWalletAddress, WalletTrackingInputError, WalletTrackingStore } from "./store.js";
-import type { TrackedWallet, TrackingPageOptions, WalletActivity, WalletActivityPage } from "./types.js";
+import { conflictingCopies, isWalletAddress, WalletTrackingInputError, WalletTrackingStore } from "./store.js";
+import type { TrackedWallet, TrackingPageOptions, WalletActivity, WalletActivityConflict, WalletActivityPage,
+  WalletFreshnessLevel } from "./types.js";
 
 type Unknown = "unknown";
 
@@ -31,6 +31,59 @@ export interface WalletActivityFeedItem {
   readonly coverage: "observed";
 }
 
+/** The reader's clock and age limit, both in integer seconds. */
+export interface WalletFeedClock {
+  readonly asOf: number;
+  /** A newest trade of exactly this age is still fresh. */
+  readonly maxAgeSeconds: number;
+}
+export interface WalletActivityFeedOptions extends TrackingPageOptions {
+  /** Without a clock the feed cannot be called stale or current. */
+  readonly freshness?: WalletFeedClock;
+}
+
+/** Observed trades against a clock. "future" wins over the others, since two clocks that disagree
+ * cannot date anything. "unknown" means that no trade was observed. */
+export type WalletFeedFreshness = "fresh" | "stale" | "future" | "unknown";
+
+/** Every reason why a feed is not current, with the level it gives. The first reason in this
+ * order that applies decides the level: withheld data outranks an old or missing clock. */
+export const WALLET_FEED_FRESHNESS_REASONS = Object.freeze({
+  /** The store reports no observation window. */
+  "coverage-unknown": "unknown",
+  /** A record that names a wallet on the list is contradicted and withheld. */
+  "conflicting-activity": "partial",
+  /** Slots inside the window were not observed. */
+  "slot-gaps": "partial",
+  /** No trade is listed, which is not evidence of inactivity. */
+  "no-observed-trade": "unknown",
+  "clock-missing": "unknown",
+  /** The newest trade of some wallet is stamped, or was first observed, after `asOf`. */
+  "future-trade": "unknown",
+  "stale-feed": "stale",
+} as const satisfies Record<string, WalletFreshnessLevel>);
+export type WalletFeedFreshnessReason = keyof typeof WALLET_FEED_FRESHNESS_REASONS;
+
+/** The whole feed against the clock, so every page of one snapshot carries the same report. */
+export interface WalletFeedFreshnessReport {
+  /** "current" when there is no reason against it. The window stays partial even then. */
+  readonly level: WalletFreshnessLevel;
+  /** In WALLET_FEED_FRESHNESS_REASONS order. */
+  readonly reasons: readonly WalletFeedFreshnessReason[];
+  readonly asOf: number | null;
+  readonly maxAgeSeconds: number | null;
+  /** Latest block time among each wallet's highest-slot trade. */
+  readonly newestTradeAt: number | null;
+  /** `asOf - newestTradeAt`, so negative for a trade stamped after `asOf`. */
+  readonly ageSeconds: number | null;
+}
+
+/** A withheld trade of a wallet on the caller's own list. */
+export interface WalletActivityFeedConflict extends WalletActivityConflict {
+  readonly trackingId: string;
+  readonly address: string;
+}
+
 /** Store coverage is carried unchanged: a partial window with unknown gaps
  * and unknown attribution. An empty feed is never proof of inactivity. */
 export interface WalletActivityFeedPage
@@ -38,6 +91,11 @@ export interface WalletActivityFeedPage
   readonly synthetic: true;
   readonly items: readonly WalletActivityFeedItem[];
   readonly nextCursor?: string;
+  readonly freshness: WalletFeedFreshnessReport;
+  /** Trades that no page lists because their records are contradicted, in event identifier order.
+   * The same on every page. */
+  readonly conflicts: readonly WalletActivityFeedConflict[];
+  readonly conflictsTruncated: boolean;
 }
 
 interface TradeEvidence {
@@ -67,6 +125,8 @@ const MAX_PAGE = 200;
 const DEFAULT_PAGE = 50;
 /** The tracking store's own maximum snapshot size. */
 const MAX_SOURCE_EVENTS = 100000;
+const MAX_TIME = 253402041599;
+const FRESHNESS_REASONS = Object.keys(WALLET_FEED_FRESHNESS_REASONS) as readonly WalletFeedFreshnessReason[];
 
 function fail(code: WalletTrackingInputError["code"], message: string): never {
   throw new WalletTrackingInputError(code, message);
@@ -75,21 +135,30 @@ function byText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** The store's occurrence identity within one chain: signature, source, kind and index. */
-function compareOccurrence(a: FixtureEvent, b: FixtureEvent): number {
-  return byText(a.signature, b.signature) || byText(a.source, b.source) || byText(a.kind, b.kind) || a.index - b.index;
+function plainObject(value: unknown): value is Readonly<Record<string, unknown>> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
 }
-function sameFinalizedFact(a: FixtureEvent, b: FixtureEvent): boolean {
-  return a.slot === b.slot && a.blockTime === b.blockTime && a.projectId === b.projectId &&
-    a.mint === b.mint && a.programId === b.programId && a.pool === b.pool &&
-    (a.transactionIndex === undefined || b.transactionIndex === undefined || a.transactionIndex === b.transactionIndex) &&
-    isDeepStrictEqual(a.payload, b.payload);
+function seconds(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_TIME;
 }
 
-function pageRequest(options: TrackingPageOptions): { readonly limit: number; readonly cursor: string | undefined } {
-  if (options === null || typeof options !== "object" || Array.isArray(options) ||
-      (Object.getPrototypeOf(options) !== Object.prototype && Object.getPrototypeOf(options) !== null) ||
-      !Reflect.ownKeys(options).every(key => key === "limit" || key === "cursor")) {
+/** A clock that cannot be read is refused, never taken as a missing one. */
+function feedClock(value: unknown): WalletFeedClock | null {
+  if (value === undefined) return null;
+  if (!plainObject(value) || !Reflect.ownKeys(value).every(key => key === "asOf" || key === "maxAgeSeconds")) {
+    fail("bad_request", "Invalid wallet activity feed clock");
+  }
+  const { asOf, maxAgeSeconds } = value;
+  if (!seconds(asOf) || !seconds(maxAgeSeconds)) fail("bad_request", "Invalid wallet activity feed clock");
+  return { asOf, maxAgeSeconds };
+}
+function pageRequest(options: WalletActivityFeedOptions): {
+  readonly limit: number; readonly cursor: string | undefined; readonly clock: WalletFeedClock | null;
+} {
+  if (!plainObject(options as unknown) ||
+      !Reflect.ownKeys(options).every(key => key === "limit" || key === "cursor" || key === "freshness")) {
     // No user, address or visibility selector: the host binds the principal.
     fail("bad_request", "Invalid wallet activity feed request");
   }
@@ -98,7 +167,37 @@ function pageRequest(options: TrackingPageOptions): { readonly limit: number; re
   if (options.cursor !== undefined && typeof options.cursor !== "string") {
     fail("invalid_cursor", "Invalid or unavailable cursor");
   }
-  return { limit, cursor: options.cursor };
+  return { limit, cursor: options.cursor, clock: feedClock(options.freshness) };
+}
+
+/** One trade is dated by its block. A first observation after `asOf` still makes it a future
+ * trade, because one of the two clocks is wrong. */
+export function walletTradeFreshness(trade: Pick<WalletActivity, "blockTime" | "provenance">,
+  { asOf, maxAgeSeconds }: WalletFeedClock): Exclude<WalletFeedFreshness, "unknown"> {
+  if (trade.blockTime > asOf || Math.floor(Date.parse(trade.provenance.observedAt) / 1000) > asOf) return "future";
+  return asOf - trade.blockTime > maxAgeSeconds ? "stale" : "fresh";
+}
+/** Several trades together: a single future trade spoils the clock, and one fresh trade is enough. */
+export function walletTradesFreshness(trades: readonly Pick<WalletActivity, "blockTime" | "provenance">[],
+  clock: WalletFeedClock): WalletFeedFreshness {
+  const ages = trades.map(trade => walletTradeFreshness(trade, clock));
+  return ages.includes("future") ? "future" : ages.includes("fresh") ? "fresh" : ages.length > 0 ? "stale" : "unknown";
+}
+
+function feedFreshness(newest: readonly WalletActivity[], clock: WalletFeedClock | null,
+  known: Partial<Record<WalletFeedFreshnessReason, boolean>>): WalletFeedFreshnessReport {
+  const age = clock === null ? "unknown" : walletTradesFreshness(newest, clock);
+  const held: Partial<Record<WalletFeedFreshnessReason, boolean>> = {
+    ...known, "no-observed-trade": newest.length === 0, "clock-missing": clock === null,
+    "future-trade": age === "future", "stale-feed": age === "stale",
+  };
+  const reasons = Object.freeze(FRESHNESS_REASONS.filter(reason => held[reason] === true));
+  const newestTradeAt = newest.reduce<number | null>((at, { blockTime }) => at === null || blockTime > at ? blockTime : at, null);
+  return Object.freeze({
+    level: reasons[0] === undefined ? "current" : WALLET_FEED_FRESHNESS_REASONS[reasons[0]], reasons,
+    asOf: clock?.asOf ?? null, maxAgeSeconds: clock?.maxAgeSeconds ?? null, newestTradeAt,
+    ageSeconds: clock === null || newestTradeAt === null ? null : clock.asOf - newestTradeAt,
+  });
 }
 
 /** Every current generation on the caller's own list, through the store's
@@ -231,14 +330,41 @@ function nextOccurrence(tracking: WalletTrackingStore, userId: string, heap: Wal
   return kept;
 }
 
+/** Add what the supplied source contradicts and the store did not report, which happens when the
+ * source is not the snapshot the store was refreshed from. A copy counts only when it
+ * names a wallet on the caller's own list. What it says about any other wallet is dropped. */
+function addSourceConflicts(conflicts: WalletActivityFeedConflict[], wallets: readonly TrackedWallet[],
+  disputed: ReturnType<typeof conflictingCopies>): void {
+  const own: Record<string, TrackedWallet | undefined> = Object.create(null);
+  for (const wallet of wallets) own[wallet.address] = wallet;
+  const reported: Record<string, true | undefined> = Object.create(null);
+  for (const { eventId, trackingId } of conflicts) reported[trackingId + eventId] = true;
+  for (const [eventId, { event, wallets: named }] of disputed) {
+    if (event.kind !== "trade") continue;
+    for (const address of named) {
+      const wallet = own[address];
+      if (wallet === undefined || reported[wallet.id + eventId] === true) continue;
+      reported[wallet.id + eventId] = true;
+      conflicts.push({ synthetic: true, eventId, kind: "trade", reason: "conflicting-copies",
+        trackingId: wallet.id, address: wallet.address });
+    }
+  }
+}
+
 /** Read-only buy/sell feed across the host-bound user's own private tracking
  * list. The host supplies the trusted principal and the accepted synthetic
  * snapshot the store was refreshed from; nothing is fetched, retained,
  * signed, sent or copied. Launch and migration activity is not a trade and
  * is left out. Ordering is slot descending, then occurrence identifier, so
  * the result does not depend on source or list order; one occurrence appears
- * once. Order inside one slot is not a chronological claim. A snapshot with
- * conflicting finalized duplicates is refused, as the store refuses it.
+ * once. Order inside one slot is not a chronological claim.
+ *
+ * A contradicted record costs the feed that record only. The store withholds
+ * it from every wallet it names. `conflicts` reports it once for each of those
+ * wallets on the caller's list. If the supplied source contradicts itself about a trade
+ * the store does list, that trade keeps its place, but its side and mint are
+ * unknown and it is reported too. `freshness` is never "current" while either
+ * kind is present.
  *
  * Reads are bounded by the page, not by history. The store lists each
  * wallet's activity in merge order, so a k-way merge holds at most one store
@@ -251,11 +377,11 @@ function nextOccurrence(tracking: WalletTrackingStore, userId: string, heap: Wal
  * mint evidence is derived for listed items only. Every snapshot event is
  * checked, but only theirs are replayed. */
 export function walletActivityFeed(tracking: WalletTrackingStore, userId: string, source: EventSource,
-  options: TrackingPageOptions = {}): WalletActivityFeedPage {
+  options: WalletActivityFeedOptions = {}): WalletActivityFeedPage {
   if (!(tracking instanceof WalletTrackingStore)) throw new TypeError("Expected a wallet tracking store");
   // The store checks the enable flag and the principal before any read.
   const wallets = ownWallets(tracking, userId);
-  const { limit, cursor } = pageRequest(options);
+  const { limit, cursor, clock } = pageRequest(options);
   if (!source || source.synthetic !== true || typeof source.read !== "function") {
     throw new Error("Expected synthetic wallet tracking source");
   }
@@ -264,17 +390,8 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
   if (snapshot.length > MAX_SOURCE_EVENTS) fail("conflict", "Synthetic wallet tracking capacity reached");
   const detached: FixtureEvent[] = structuredClone(snapshot);
   for (const event of detached) assertFixtureEvent(event);
-  const scoped = detached.filter(event => event.chain === tracking.chain && event.commitment === "finalized")
-    .sort(compareOccurrence);
-  for (let start = 0, end = 1; start < scoped.length; start = end, end = start + 1) {
-    while (end < scoped.length && compareOccurrence(scoped[start]!, scoped[end]!) === 0) end++;
-    // Every pair, so the verdict cannot depend on which duplicate arrived first.
-    for (let i = start; i < end; i++) {
-      for (let j = i + 1; j < end; j++) {
-        if (!sameFinalizedFact(scoped[i]!, scoped[j]!)) throw new Error("Conflicting finalized wallet trade occurrence");
-      }
-    }
-  }
+  const scoped = detached.filter(event => event.chain === tracking.chain && event.commitment === "finalized");
+  const disputed = conflictingCopies(scoped);
 
   const scope = createHash("sha256").update("wallet-activity-feed\u0000" + tracking.chain + "\u0000" + userId).digest("hex");
   // A malformed or foreign cursor, or one naming no occurrence, is refused before any activity read.
@@ -289,15 +406,28 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
   let coverage: Pick<WalletActivityFeedPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage"> =
     { coverage: "unknown", window: null, gaps: [], gapsTruncated: false, attributionCoverage: "unknown" };
   const heap: WalletLane[] = [];
+  const conflicts: WalletActivityFeedConflict[] = [];
+  let conflictsTruncated = false;
   for (const wallet of wallets) {
     const read = tracking.activity(userId, wallet.id, { limit: MAX_PAGE });
     if (read === null) continue;
     coverage = { coverage: read.coverage, window: read.window, gaps: read.gaps, gapsTruncated: read.gapsTruncated,
       attributionCoverage: read.attributionCoverage };
+    for (const conflict of read.conflicts) {
+      if (conflict.kind === "trade") conflicts.push({ ...conflict, trackingId: wallet.id, address: wallet.address });
+    }
+    conflictsTruncated ||= read.conflictsTruncated;
     const lane: WalletLane = { trackingId: wallet.id, address: wallet.address,
       page: inMergeOrder(read.items, undefined), at: 0, next: read.nextCursor };
     if (settle(tracking, userId, lane)) heap.push(lane);
   }
+  addSourceConflicts(conflicts, wallets, disputed);
+  conflicts.sort((a, b) => byText(a.eventId, b.eventId) || byText(a.trackingId, b.trackingId));
+  conflictsTruncated ||= conflicts.length > MAX_PAGE;
+  const freshness = feedFreshness(heap.map(headOf), clock, {
+    "coverage-unknown": coverage.coverage === "unknown", "slot-gaps": coverage.gaps.length > 0,
+    "conflicting-activity": conflicts.length > 0 || conflictsTruncated,
+  });
   for (let at = (heap.length >> 1) - 1; at >= 0; at--) siftDown(heap, at);
 
   // Walk the merged order past the cursor's occurrence, then take one item
@@ -326,10 +456,11 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
     // The same replay preparation as the store: canonical identifiers, one event per identifier.
     // It sees only the events of listed items. The match is on the canonical identifier that the
     // replay assigns. Events with a legacy identifier are therefore kept. The first observation of
-    // an occurrence still wins. The sort of `scoped` is stable. Duplicates of one occurrence
-    // therefore keep their source order.
-    const listedEvents = scoped.filter(event =>
-      wanted[event.signature + ":" + event.source + ":" + event.kind + ":" + event.index] === true);
+    // an occurrence still wins. Copies that disagree lend no evidence at all.
+    const listedEvents = scoped.filter(event => {
+      const eventId = event.signature + ":" + event.source + ":" + event.kind + ":" + event.index;
+      return wanted[eventId] === true && !disputed.has(eventId);
+    });
     for (const event of prepareReplay(listedEvents).events) {
       if (event.payload.type !== "trade" && event.payload.type !== "pump-trade") continue;
       const evidence = tradeEvidence(event);
@@ -339,7 +470,8 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
   const listed = shown.map(({ trackingId, activity }) =>
     feedItem(trackingId, activity, evidenceById[activity.provenance.eventId]));
   return {
-    synthetic: true, ...coverage, items: listed,
+    synthetic: true, ...coverage, items: listed, freshness,
+    conflicts: Object.freeze(conflicts.slice(0, MAX_PAGE).map(conflict => Object.freeze(conflict))), conflictsTruncated,
     ...(listed.length && collected.length > limit ? { nextCursor: encodeCursor(listed.at(-1)!.id, scope) } : {}),
   };
 }

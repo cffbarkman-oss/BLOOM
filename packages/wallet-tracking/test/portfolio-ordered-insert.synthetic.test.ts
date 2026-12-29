@@ -3,7 +3,8 @@ import { test, type TestContext } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { encodeBase58 } from "@bark/solana";
 import { PortfolioStore, type PortfolioBalanceObservation, type PortfolioCandleClose, type PortfolioHolding,
-  type PortfolioPriceObservation, type PortfolioSnapshot, type PortfolioTransferObservation } from "../src/portfolio.js";
+  type PortfolioConflict, type PortfolioPriceObservation, type PortfolioSnapshot,
+  type PortfolioTransferObservation } from "../src/portfolio.js";
 import { WalletTrackingInputError, WalletTrackingStore } from "../src/store.js";
 import type { TrackedWallet } from "../src/types.js";
 
@@ -46,26 +47,40 @@ function refuse([code, message]: readonly [typeof CONFLICT[0] | typeof CAPACITY[
   throw new WalletTrackingInputError(code, message);
 }
 
+/** What an observation says at its time, whoever said it. */
+const saying = (fact: Stored | PortfolioPriceObservation) =>
+  Object.entries(fact).filter(([name]) => !["source", "observedAt", "candleClosed", ...("kind" in fact ? ["decimals"] : [])].includes(name));
+
 /** The store's logic before this change, kept as the reference.
  * It copies and sorts on every insert.
- * Every read folds the whole history and scans every price. */
+ * Every read folds the whole history and scans every price.
+ * Refusals that contradict a stored fact are listed, and every read searches that list. */
 class Original {
   readonly positions = new Map<string, Map<string, readonly Stored[]>>();
   readonly prices = new Map<string, readonly PortfolioPriceObservation[]>();
   readonly histories = new Map<string, readonly PortfolioSnapshot[]>();
   readonly maxEntries: number;
+  readonly refused: { readonly what: "fact" | "decimals"; readonly address?: string; readonly mint: string; readonly at: number }[] = [];
   observations = 0;
   snapshots = 0;
   constructor(maxEntries: number) { this.maxEntries = maxEntries; }
 
-  insert<T extends { readonly observedAt: number }>(old: readonly T[], observation: T): readonly T[] {
+  insert<T extends Stored | PortfolioPriceObservation>(old: readonly T[], observation: T): readonly T[] {
     const existing = old.find(entry => entry.observedAt === observation.observedAt);
     if (existing) {
-      if (!isDeepStrictEqual(existing, observation)) refuse(CONFLICT);
-      return old;
+      if (isDeepStrictEqual(existing, observation)) return old;
+      this.doubt(existing, observation);
+      refuse(CONFLICT);
     }
     if (this.observations >= this.maxEntries) refuse(CAPACITY);
     return [...old, observation].sort((a, b) => a.observedAt - b.observedAt);
+  }
+
+  /** Two claims for one time leave both open. */
+  doubt(existing: Stored | PortfolioPriceObservation, observation: Stored | PortfolioPriceObservation): void {
+    if (isDeepStrictEqual(saying(existing), saying(observation))) return;
+    this.refused.push({ what: "fact", mint: observation.mint, at: observation.observedAt,
+      ...("address" in observation ? { address: observation.address } : {}) });
   }
 
   position(observation: Stored): void {
@@ -73,7 +88,12 @@ class Original {
     const old = positions.get(observation.mint) ?? [];
     if (!positions.has(observation.mint) && positions.size >= MAX_MINTS) refuse(CAPACITY);
     if (observation.decimals !== "unknown" && old.some(entry =>
-      entry.decimals !== "unknown" && entry.decimals !== observation.decimals)) refuse(PRECISION);
+      entry.decimals !== "unknown" && entry.decimals !== observation.decimals)) {
+      const existing = old.find(entry => entry.observedAt === observation.observedAt);
+      if (existing) this.doubt(existing, observation);
+      this.refused.push({ what: "decimals", mint: observation.mint, address: observation.address, at: observation.observedAt });
+      refuse(PRECISION);
+    }
     const next = this.insert(old, observation);
     if (next === old) return;
     positions.set(observation.mint, next);
@@ -89,16 +109,23 @@ class Original {
     this.observations++;
   }
 
-  snapshot(tracked: TrackedWallet, now: number): PortfolioSnapshot {
+  snapshot(tracked: TrackedWallet, now: number, withheld: PortfolioConflict[] = []): PortfolioSnapshot {
     const labels = { synthetic: true, indicative: true } as const;
+    const contested = (at: number, mint: string, address?: string) => this.refused.some(claim =>
+      claim.what === "fact" && claim.at === at && claim.mint === mint && claim.address === address);
+    const withhold = (mint: string, fact: PortfolioConflict["fact"]) => withheld.push({ synthetic: true, mint, fact });
     const holdings: PortfolioHolding[] = [];
     let total = 0n;
     let included = 0;
     for (const [mint, entries] of this.positions.get(tracked.address) ?? []) {
       let amount: bigint | "unknown" = "unknown";
       let latest: Stored | undefined;
+      let open = false;
       for (const entry of entries) {
         if (entry.observedAt > now) break;
+        // Only a balance that nothing contradicts settles an earlier contradiction.
+        if (contested(entry.observedAt, mint, tracked.address)) open = true;
+        else if (entry.kind === "balance") open = false;
         if (entry.kind === "balance") {
           amount = entry.amountBaseUnits;
         } else if (entry.complete && latest && entry.from === latest.observedAt && amount !== "unknown") {
@@ -110,6 +137,15 @@ class Original {
         latest = entry;
       }
       if (!latest) continue;
+      if (open) {
+        amount = "unknown";
+        withhold(mint, "amount");
+      }
+      const { observedAt } = latest;
+      const doubted = latest.decimals !== "unknown" && this.refused.some(claim => claim.what === "decimals" &&
+        claim.mint === mint && claim.address === tracked.address && claim.at >= observedAt);
+      const decimals = doubted ? "unknown" : latest.decimals;
+      if (doubted) withhold(mint, "decimals");
       let shown: PortfolioHolding["price"] = "unknown";
       let valueBaseUnits = "unknown";
       let mark: PortfolioPriceObservation | undefined;
@@ -117,18 +153,20 @@ class Original {
         if (candidate.observedAt > now) break;
         mark = candidate;
       }
-      if (mark && latest.decimals !== "unknown" && mark.decimals === latest.decimals && mark.numerator !== "unknown") {
+      const priced = mark !== undefined && !contested(mark.observedAt, mint);
+      if (mark && !priced) withhold(mint, "price");
+      if (mark && priced && decimals !== "unknown" && mark.decimals === decimals && mark.numerator !== "unknown") {
         const stale = now - mark.observedAt > STALE;
         shown = { ...labels, source: mark.source, observedAt: mark.observedAt, stale,
           numerator: mark.numerator.toString(), denominator: mark.denominator.toString() };
         if (!stale && amount !== "unknown") {
-          const value = amount * mark.numerator / (mark.denominator * 10n ** BigInt(latest.decimals));
+          const value = amount * mark.numerator / (mark.denominator * 10n ** BigInt(decimals));
           valueBaseUnits = value.toString();
           total += value;
           included++;
         }
       }
-      holdings.push({ ...labels, mint, decimals: latest.decimals, amountBaseUnits: amount.toString(),
+      holdings.push({ ...labels, mint, decimals, amountBaseUnits: amount.toString(),
         observedAt: latest.observedAt, source: latest.source, price: shown, valueBaseUnits });
     }
     holdings.sort((a, b) => a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0);
@@ -166,7 +204,7 @@ const refusal = ([code, message]: readonly [string, string]): Outcome => ({ code
 const ACCEPTED: Outcome = { value: undefined };
 
 /** The store and the reference, always given the same input and compared after it. */
-function pair(maxEntries = 100_000) {
+function pair(maxEntries = 100_000, onWithheld: (fact: PortfolioConflict["fact"]) => void = () => {}) {
   const tracking = new WalletTrackingStore({ enabled: true });
   const store = new PortfolioStore({ tracking, ...quote, staleSeconds: STALE, maxEntries });
   const original = new Original(maxEntries);
@@ -190,9 +228,14 @@ function pair(maxEntries = 100_000) {
     const seen: PortfolioSnapshot[] = [];
     for (const now of times) {
       for (const [user, tracked] of users) {
-        const actual = store.view(user, tracked.id, now)!;
-        assert.deepEqual(actual, original.snapshot(tracked, now));
+        const { freshness, conflicts, ...actual } = store.view(user, tracked.id, now)!;
+        const withheld: PortfolioConflict[] = [];
+        assert.deepEqual(actual, original.snapshot(tracked, now, withheld));
+        assert.deepEqual(conflicts, withheld.sort((a, b) => a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0));
+        assert.equal(freshness.reasons.includes("conflicting-observations"), withheld.length > 0);
+        assert.ok(withheld.length === 0 || freshness.level === "partial");
         seen.push(actual);
+        withheld.forEach(({ fact }) => onWithheld(fact));
       }
     }
     return seen;
@@ -249,7 +292,8 @@ function priceHistory(random: Random, mint: string, times: readonly number[], de
 }
 /** An accepted fact's time again, with something else changed. */
 function contradiction(random: Random, { op, fact }: Step): Step {
-  if (op === "price") return { op, fact: { ...fact, source: "contradiction" } };
+  if (op === "price") return random.pick<Step>([{ op, fact: { ...fact, source: "contradiction" } },
+    { op, fact: price(fact.observedAt, 123_457n, fact.mint, fact.decimals === "unknown" ? 2 : fact.decimals) }]);
   const { observedAt, decimals, mint, address } = fact;
   return { op, fact: random.pick<Stored>([
     { ...fact, source: "contradiction" },
@@ -280,7 +324,8 @@ function compareSequences(arrange: (random: Random, steps: Step[]) => Step[]): v
     });
     const steps = arrange(random, [...positions, ...prices].sort(byTime));
     // Every third store fills up part way through its sequence.
-    const { apply, views, record } = pair(seed % 3 === 0 ? 5 + random.below(steps.length - 10) : undefined);
+    const { apply, views, record } = pair(seed % 3 === 0 ? 5 + random.below(steps.length - 10) : undefined,
+      fact => count(`withheld: ${fact}`));
     const accepted: Step[] = [];
     for (const step of steps) {
       const result = apply(step);
@@ -293,8 +338,10 @@ function compareSequences(arrange: (random: Random, steps: Step[]) => Step[]): v
       if (random.chance(15)) note("repeat", apply({ ...earlier, fact: { ...earlier.fact } } as Step));
       if (random.chance(15)) note("contradiction", apply(contradiction(random, earlier)));
       if (random.chance(15) && earlier.op === "position" && earlier.fact.decimals !== "unknown") {
-        note("precision", apply({ op: "position", fact: { ...earlier.fact, decimals: earlier.fact.decimals + 1,
-          observedAt: earlier.fact.observedAt + random.pick([0, 1_000]) } }));
+        const { address, mint, observedAt: before } = earlier.fact;
+        const claimed = random.pick<Stored>([earlier.fact, balance(before, 12_345n, 2, mint, address)]);
+        note("precision", apply({ op: "position", fact: { ...claimed, decimals: earlier.fact.decimals + 1,
+          observedAt: before + random.pick([0, 1_000]) } }));
       }
       if (random.chance(25)) {
         const { observedAt: closedAt, mint } = random.pick(prices).fact;
@@ -320,6 +367,7 @@ function compareSequences(arrange: (random: Random, steps: Step[]) => Step[]): v
     "close: accepted", `close: ${UNBOUND[1]}`, `close: ${OUT_OF_ORDER[1]}`,
     "view: nothing yet", "view: holdings", "amount: unknown", "amount: known from balances",
     "amount: known from transfers", "price: unknown", "price: stale", "price: fresh", "value: unknown", "value: known",
+    "withheld: amount", "withheld: decimals", "withheld: price",
   ]) assert.ok((seen.get(label) ?? 0) >= 10, `${label} came up ${seen.get(label) ?? 0} times`);
 }
 
@@ -377,8 +425,11 @@ test("a known precision is found behind unknown ones", () => {
   // The agreed precision passes that check, so an existing time reads as a conflict.
   assert.deepEqual(position(balance(20, 1n, 6)), refusal(CONFLICT));
   assert.deepEqual(position(balance(5, 1n, 6)), ACCEPTED);
+  // The latest refused precision is from 50, so only a later observation settles it.
   assert.deepEqual(views([5, 10, 40]).filter(view => view.address === ADDRESS)
-    .map(view => view.holdings[0]!.decimals), [6, "unknown", 6]);
+    .map(view => view.holdings[0]!.decimals), ["unknown", "unknown", "unknown"]);
+  assert.deepEqual(position(balance(51, 1n, 6)), ACCEPTED);
+  assert.deepEqual(views([51]).filter(view => view.address === ADDRESS).map(view => view.holdings[0]!.decimals), [6]);
 });
 
 test("the first and last allowed times are ordinary places", () => {
@@ -475,7 +526,10 @@ test("a refused observation changes nothing that is stored", t => {
   assert.deepEqual([...outer.keys()], [ADDRESS]);
   assert.deepEqual([...outer.get(ADDRESS)!.keys()], [MINT]);
   assert.deepEqual([...prices.keys()], [MINT]);
-  assert.equal(store.view("alice", alice.id, 60)!.totalValueBaseUnits, "1");
+  // The stored facts stay, but which claim is true is unknown. So the view withholds them.
+  const contested = store.view("alice", alice.id, 60)!;
+  assert.equal(contested.totalValueBaseUnits, "unknown");
+  assert.deepEqual(contested.conflicts.map(conflict => conflict.fact), ["amount", "decimals", "price"]);
 });
 
 test("an accepted observation joins the stored array in time order", t => {

@@ -22,6 +22,7 @@ const fullView: Required<PageHtmlView> = {
   venues: [{ venue: "venue a", pairs: 2, liquidityUsd: 500, volume24hUsd: 10, liquidityUnknownPairs: 1 }],
   spread: { low: 0.5, high: 0.75, lowVenue: "venue a", highVenue: "venue b", ratio: 1.5 },
   venuesCapturedAt: "2026-12-28T12:00:00.000Z",
+  observedAt: "2026-12-29T00:00:30.000Z",
   facts: [{ label: "trades", value: "3" }],
   risks: [{ id: "mint-authority", severity: "high", sentence: "synthetic risk sentence" }],
   authenticity: { verified: false, warnings: ["synthetic caution"] },
@@ -128,6 +129,7 @@ describe("HTML escaping", () => {
       "spread.lowVenue": 1,
       "spread.highVenue": 1,
       venuesCapturedAt: 1,
+      observedAt: 0, // read as a time, never printed as text
       "facts.0.label": 1,
       "facts.0.value": 1,
       "risks.0.id": 1,
