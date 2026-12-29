@@ -20,6 +20,9 @@ import type { Delivery } from "./delivery.js";
  * one rule leaves at the rule's pace, not as one burst at 07:00. A throttle that pushes a release
  * into the next quiet window waits for that window to end too. Nothing is dropped.
  *
+ * Every release time is one that `releaseDue` accepts. An alert held past QUIET_HOURS_MAX_SECONDS could
+ * never come due, so it is refused with that reason given.
+ *
  * This module produces delivery records only. It sends nothing, keeps no state between calls and
  * reads no clock: the caller passes the times. Unknown inputs are refused per record with a reason,
  * never guessed; a policy the host cannot apply (unknown zone, bad minutes) throws.
@@ -28,8 +31,10 @@ import type { Delivery } from "./delivery.js";
 /** Minutes in a day; quiet-window bounds are minutes after local midnight. */
 export const MINUTES_PER_DAY = 1440;
 
-/** Latest delivery time accepted, in Unix seconds (9999-12-31T23:59:59Z). */
+/** Latest delivery and release time accepted, in Unix seconds (9999-12-31T23:59:59Z). */
 export const QUIET_HOURS_MAX_SECONDS = 253_402_300_799;
+
+const RELEASE_OUT_OF_RANGE = "release time out of range";
 
 export interface QuietHoursPolicy {
   /** IANA time zone of the user, e.g. "Europe/Stockholm". */
@@ -58,7 +63,10 @@ export type QuietRecord =
     delivery: Delivery;
     alertClass: string;
     urgent: boolean;
-    /** Unix seconds at which the delivery may go out; equal to `delivery.at` when nothing held it. */
+    /**
+     * Unix seconds at which the delivery may go out; equal to `delivery.at` when nothing held it.
+     * Never past QUIET_HOURS_MAX_SECONDS.
+     */
     deliverAt: number;
     /** Seconds between `delivery.at` and `deliverAt`. */
     heldSeconds: number;
@@ -86,7 +94,10 @@ export interface QuietHours {
   readonly policy: Readonly<Required<QuietHoursPolicy>>;
   /** True when the local wall clock at `at` (Unix seconds) is inside the quiet window. */
   isQuiet(at: number): boolean;
-  /** The first instant at or after `at` outside the quiet window (`at` itself when outside). */
+  /**
+   * The first instant at or after `at` that is outside the quiet window (`at` itself when outside).
+   * Throws a RangeError when that is past QUIET_HOURS_MAX_SECONDS.
+   */
   nextOpen(at: number): number;
   /** Local wall clock at `at`, `YYYY-MM-DDTHH:MM:SS`, for records and tests. */
   localTime(at: number): string;
@@ -184,8 +195,8 @@ export function createQuietHours(policy: QuietHoursPolicy): QuietHours {
     if (!isKnownSeconds(at)) throw new Error("time must be whole Unix seconds from 0 to " + QUIET_HOURS_MAX_SECONDS);
   };
 
-  const nextOpen = (at: number): number => {
-    requireSeconds(at);
+  /** The first instant outside the window, which can be past the accepted range. `at` itself must be in range. */
+  const firstOpen = (at: number): number => {
     let cursor = at;
     // Each step either lands on the local end of the window or on a zone transition; real zones
     // change offset at most twice in a window shorter than a day, so four steps always suffice.
@@ -215,7 +226,14 @@ export function createQuietHours(policy: QuietHoursPolicy): QuietHours {
       requireSeconds(at);
       return quietAt(at);
     },
-    nextOpen,
+    nextOpen(at) {
+      requireSeconds(at);
+      const open = firstOpen(at);
+      if (!isKnownSeconds(open)) {
+        throw new RangeError(RELEASE_OUT_OF_RANGE + ": the quiet window ends after " + QUIET_HOURS_MAX_SECONDS);
+      }
+      return open;
+    },
     localTime(at) {
       requireSeconds(at);
       const clock = wall(at);
@@ -263,19 +281,20 @@ export function createQuietHours(policy: QuietHoursPolicy): QuietHours {
         if (urgent) {
           // Urgent alerts bypass the window; the engine already throttled them at fire time.
         } else {
-          const open = nextOpen(deliverAt);
+          const open = firstOpen(deliverAt);
           if (open > deliverAt) deferredBy.push("quiet-hours");
           deliverAt = open;
           if (previous !== undefined && throttle > 0 && deliverAt - previous < throttle) {
             deferredBy.push("throttle");
             const paced = previous + throttle;
-            if (!isKnownSeconds(paced)) {
-              out[position] = { status: "refused", delivery, alertClass, reason: "release time out of range" };
-              continue;
-            }
-            deliverAt = nextOpen(paced);
+            deliverAt = isKnownSeconds(paced) ? firstOpen(paced) : paced;
             if (deliverAt > paced && !deferredBy.includes("quiet-hours")) deferredBy.push("quiet-hours");
           }
+        }
+        // Refused before the pace moves: an alert that never leaves must not delay the next one.
+        if (!isKnownSeconds(deliverAt)) {
+          out[position] = { status: "refused", delivery, alertClass, reason: RELEASE_OUT_OF_RANGE };
+          continue;
         }
         lastByRule[delivery.ruleId] = previous === undefined ? deliverAt : Math.max(previous, deliverAt);
         out[position] = {
