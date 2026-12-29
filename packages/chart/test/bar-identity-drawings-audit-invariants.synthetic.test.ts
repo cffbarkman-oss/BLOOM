@@ -258,11 +258,12 @@ test("the slot cap holds for every interval and limits windows, not series lengt
   assert.equal(combined.status === "combined" ? combined.series.bars.length : -1, MAX_BAR_SLOTS + 1);
 });
 
-test("a non-numeric trade count passes series checks but never matches itself", () => {
-  // Current behavior (follow-up): assertCandles does not check `trades`, and NaN !== NaN.
+test("a non-numeric trade count fails the series checks and never reaches a combination", () => {
+  // NaN !== NaN, so an admitted bar would be reported as a conflict with its own copy.
   const series: BarSeries = { identity: IDENTITY, bars: [bar(60, { trades: NaN })] };
-  assert.doesNotThrow(() => assertBarSeries(series));
-  assert.deepEqual(combineBarSeries(series, series), { status: "refused", reason: "conflicting-bars", times: [60] });
+  const refused = { message: "bar at 60 trade count must be a nonnegative safe integer" };
+  assert.throws(() => assertBarSeries(series), refused);
+  assert.throws(() => combineBarSeries(series, series), refused);
 });
 
 const SERIES: DrawingSeries = Object.freeze({ mint: "SyntheticMintA", quoteMint: null });
@@ -355,7 +356,7 @@ test("every edit kind leaves its frozen input intact and returns a frozen set", 
   }
 });
 
-test("starting a history shallow-copies a set and freezes the copied arrays", () => {
+test("starting a history copies a set and freezes every copied drawing and array", () => {
   const stored: Drawing = { id: "d1", kind: "vertical-line", anchors: [{ time: 1, price: 1 }] };
   const drawings: Drawing[] = [stored];
   const set: DrawingSet = { series: { mint: "SyntheticMintA", quoteMint: null }, nextId: 2, drawings };
@@ -368,9 +369,16 @@ test("starting a history shallow-copies a set and freezes the copied arrays", ()
   set.series.mint = "SyntheticMintB";
   assert.equal(history.present.drawings.length, 1);
   assert.equal(history.present.series.mint, "SyntheticMintA");
-  // Current behavior (follow-up): drawings in a hand-built set are shared, not copied or frozen.
-  assert.equal(history.present.drawings[0], stored);
-  assert.equal(Object.isFrozen(stored), false);
+  // The caller's own drawing is copied too, and only that copy is frozen.
+  const copied = history.present.drawings[0]!;
+  assert.notEqual(copied, stored);
+  assert.notEqual(copied.anchors, stored.anchors);
+  assert.notEqual(copied.anchors[0], stored.anchors[0]);
+  assert.ok(Object.isFrozen(copied) && Object.isFrozen(copied.anchors) && Object.isFrozen(copied.anchors[0]));
+  assert.ok(!Object.isFrozen(stored) && !Object.isFrozen(stored.anchors) && !Object.isFrozen(stored.anchors[0]));
+  stored.anchors[0]!.price = 99;
+  stored.kind = "horizontal-line";
+  assert.deepEqual(copied, { id: "d1", kind: "vertical-line", anchors: [{ time: 1, price: 1 }] });
 
   assert.ok(Object.isFrozen(history) && Object.isFrozen(history.present));
   assert.deepEqual([history.past.length, history.future.length], [0, 0]);
@@ -395,11 +403,12 @@ test("a full set refuses only additions, including through a history", () => {
   assert.throws(() => editHistory(history, { type: "add", kind: "text", ...SHAPES.text }), /at most 500/);
   assert.deepEqual([history.past.length, history.present.nextId], [0, 501]);
 
-  // Current behavior: startHistory does not check the bound; the next addition still refuses.
+  // A set over the bound cannot start a history. An addition to it gives the same error.
   const extra: Drawing = { ...set.drawings[0]!, id: "d501" };
-  const over = startHistory({ series: SERIES, nextId: 502, drawings: [...set.drawings, extra] });
-  assert.equal(over.present.drawings.length, 501);
-  assert.throws(() => addKind(over.present, "text"), /at most 500/);
+  const over: DrawingSet = { series: SERIES, nextId: 502, drawings: [...set.drawings, extra] };
+  const refused = { message: "a drawing set holds at most 500" };
+  assert.throws(() => startHistory(over), refused);
+  assert.throws(() => addKind(over, "text"), refused);
 });
 
 test("an exhausted id counter refuses, and its last set cannot be read back", () => {
