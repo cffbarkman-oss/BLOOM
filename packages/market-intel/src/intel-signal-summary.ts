@@ -18,6 +18,9 @@
  *   weighted, and no concern hides a gap.
  * - Belief is community opinion, not evidence. It is reported beside the nine
  *   checks and never raises, lowers or completes them.
+ * - Sharing a funder that the caller has labelled as an exchange or a service is
+ *   no bundle, because such an address funds many unrelated wallets. It is not an
+ *   answer either: with no bundle found, the check then reads "not known".
  * - Token amounts use exact bigint maths, and every share is integer basis points.
  *
  * Inputs are checked before use and malformed input throws: buys, votes and
@@ -39,19 +42,21 @@ import {
   type SourcedAuthorityFacts,
 } from "./authority-flags.js";
 import { beliefSplit, type BeliefSplit } from "./belief-sentiment.js";
-import { detectBundles, type Bundle, type BundleConfidence, type WalletBuy } from "./bundles.js";
+import { detectBundles, type Bundle, type BundleConfidence, type ServiceFunding, type WalletBuy } from "./bundles.js";
+import type { FunderLabel } from "./clusters.js";
 
 /** The nine risk checks: the eight authority flags, then bundled entry. */
 export type IntelCheckId = AuthorityFlagId | "bundled-entry";
 
-/** The spec's reason codes plus three this summary adds for its own inputs. */
-export type IntelReason = FlagReason | "no-buys-examined" | "funders-unresolved" | "no-votes";
+/** The spec's reason codes plus four this summary adds for its own inputs. */
+export type IntelReason = FlagReason | "no-buys-examined" | "funders-unresolved" | "service-funder" | "no-votes";
 
 /** Exact display text per reason code. The spec's codes keep the spec's words. */
 export const INTEL_REASON_TEXT: Readonly<Record<IntelReason, string>> = Object.freeze({
   ...FLAG_REASON_TEXT,
   "no-buys-examined": "Not known: no early buys were examined.",
   "funders-unresolved": "Not known: no bundle found, but some funders are unresolved.",
+  "service-funder": "Not known: no bundle found, but wallets share an exchange or service funder.",
   "no-votes": "Not known: no believers or doubters yet.",
 });
 
@@ -74,6 +79,8 @@ export interface TokenIntelSignalInput {
   authoritySources: readonly SourcedAuthorityFacts[];
   /** The mint's early buys (about its first block or two), or the reason they are missing. */
   earlyBuys: Fact<readonly WalletBuy[]>;
+  /** Labels already held for the funders of those buys. A labelled exchange or service makes no bundle. */
+  funderLabels?: readonly FunderLabel[];
   /** The belief vote counts, or why they are missing. */
   belief: Fact<BeliefVotes>;
 }
@@ -96,6 +103,8 @@ export interface BundledEntryFacts {
   lastSlot: number;
   /** The detector's bundles, in its order. */
   bundles: Bundle[];
+  /** Shared exchange or service funding that a label kept out of the bundles, and out of every number here. */
+  serviceFunding: ServiceFunding[];
   bundledWallets: number;
   largestBundle: number;
   /** Null when no bundle was found. */
@@ -235,6 +244,20 @@ function checkBuys(name: string, value: unknown): WalletBuy[] {
   return checked;
 }
 
+function checkFunderLabels(name: string, value: unknown): FunderLabel[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new TypeError(name + " must be an array");
+  // Array.from also visits the holes of a sparse array, so they are refused.
+  return Array.from(value, (item: unknown, position) => {
+    const label = name + "[" + position + "]";
+    const { address, kind, source } = asRecord(label, item);
+    for (const [field, text] of Object.entries({ kind, source })) {
+      if (typeof text !== "string" || text.trim().length === 0) throw new TypeError(label + "." + field + " must be a nonempty string");
+    }
+    return { address: requireAddress(label + ".address", address), kind: kind as string, source: source as string };
+  });
+}
+
 function checkVotes(name: string, value: unknown): BeliefVotes {
   const record = asRecord(name, value);
   const believers = requireCount(name + ".believers", record.believers, MAX_BELIEF_VOTES);
@@ -287,7 +310,7 @@ function percentText(bps: number): string {
   return Math.floor(bps / 100) + "." + String(bps % 100).padStart(2, "0") + "%";
 }
 
-function bundledEntrySignal(earlyBuys: Fact<WalletBuy[]>): BundledEntrySignal {
+function bundledEntrySignal(earlyBuys: Fact<WalletBuy[]>, funderLabels: readonly FunderLabel[]): BundledEntrySignal {
   if (earlyBuys.status !== "observed") {
     return { id: "bundled-entry", status: earlyBuys.status, reason: earlyBuys.reason, text: INTEL_REASON_TEXT[earlyBuys.reason], facts: null };
   }
@@ -297,7 +320,8 @@ function bundledEntrySignal(earlyBuys: Fact<WalletBuy[]>): BundledEntrySignal {
   if (first === undefined || last === undefined) {
     return { id: "bundled-entry", status: "unknown", reason: "no-buys-examined", text: INTEL_REASON_TEXT["no-buys-examined"], facts: null };
   }
-  const report = detectBundles(ordered);
+  const report = detectBundles(ordered, { funderLabels });
+  const serviceFunding = report.serviceFunding ?? [];
   let examinedTokens = 0n;
   let buysWithoutFunder = 0;
   for (const buy of ordered) {
@@ -318,6 +342,7 @@ function bundledEntrySignal(earlyBuys: Fact<WalletBuy[]>): BundledEntrySignal {
     firstSlot: first.slot,
     lastSlot: last.slot,
     bundles: report.bundles,
+    serviceFunding,
     bundledWallets: report.bundledWallets,
     largestBundle: report.largestBundle,
     highestConfidence,
@@ -338,10 +363,14 @@ function bundledEntrySignal(earlyBuys: Fact<WalletBuy[]>): BundledEntrySignal {
       text += " " + grouped(buysWithoutFunder) + " of " + grouped(facts.buysExamined) +
         " buys have no resolved funder, so more shared-funder bundles may exist.";
     }
+    if (serviceFunding.length > 0) text += " Shared funding from an exchange or service is not counted as a link.";
     return { id: "bundled-entry", status: "observed-true", reason: null, text, facts };
   }
   if (buysWithoutFunder > 0) {
     return { id: "bundled-entry", status: "unknown", reason: "funders-unresolved", text: INTEL_REASON_TEXT["funders-unresolved"], facts };
+  }
+  if (serviceFunding.length > 0) {
+    return { id: "bundled-entry", status: "unknown", reason: "service-funder", text: INTEL_REASON_TEXT["service-funder"], facts };
   }
   return {
     id: "bundled-entry",
@@ -388,17 +417,18 @@ function headlineText(headline: IntelHeadline, checks: IntelCheckCounts): string
 /**
  * Summarizes the authority, bundled-entry and belief signals for one mint.
  *
- * Throws on malformed input: an invalid mint, authority source, buy, vote
- * count, or a non-observed fact without a reason from its state's table. The
- * authority rules are `assessAuthorityFlags`'s own. Bundles use the detector's
- * default settings, so every summary means the same thing.
+ * Throws on malformed input, such as an invalid mint, authority source, buy,
+ * funder label or vote count. A non-observed fact needs a reason from the table of its
+ * state, or it throws too. The authority rules are `assessAuthorityFlags`'s own. Bundles use
+ * the detector's default settings, so every summary means the same thing.
  */
 export function summarizeTokenIntelSignals(input: TokenIntelSignalInput): TokenIntelSignalSummary {
   const record = asRecord("input", input);
   const earlyBuys = checkFact("input.earlyBuys", record.earlyBuys, (value) => checkBuys("input.earlyBuys.value", value));
+  const funderLabels = checkFunderLabels("input.funderLabels", record.funderLabels);
   const belief = checkFact("input.belief", record.belief, (value) => checkVotes("input.belief.value", value));
   const authority = assessAuthorityFlags(record.mint as string, record.authoritySources as readonly SourcedAuthorityFacts[]);
-  const bundledEntry = bundledEntrySignal(earlyBuys);
+  const bundledEntry = bundledEntrySignal(earlyBuys, funderLabels);
 
   const concerns: IntelSignalLine[] = [];
   const gaps: IntelSignalLine[] = [];
