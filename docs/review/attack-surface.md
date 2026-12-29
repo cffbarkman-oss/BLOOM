@@ -393,6 +393,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs)
 - [scripts/gate-mutations.synthetic.test.mjs](../../scripts/gate-mutations.synthetic.test.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
+- [scripts/gate-timings.synthetic.test.mjs](../../scripts/gate-timings.synthetic.test.mjs)
 - [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs)
 - [scripts/gen-api-changelog.synthetic.test.mjs](../../scripts/gen-api-changelog.synthetic.test.mjs)
 - [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs)
