@@ -174,6 +174,11 @@ test("only an array can state that there is no principal", () => {
   // An empty array still states zero principal, and a listed debit is still counted.
   assert.deepEqual(outcome({ ...known, principal: Object.freeze([]) }).gross, known.charges);
   assert.deepEqual(outcome({ ...known, principal: Object.freeze([row]) }).gross, [row, ...known.charges]);
+  // A changing getter: the list that passed the check must be the list that is counted.
+  let reads = 0;
+  const changing = { ...known, get principal() { return (reads++ === 0 ? [row] : "") as Branch["principal"]; } };
+  assert.deepEqual(outcome(changing).gross, [row, ...known.charges]);
+  assert.equal(reads, 1);
 });
 
 async function reserveMaximum(id: string) {
