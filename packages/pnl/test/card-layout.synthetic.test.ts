@@ -124,7 +124,7 @@ test("the width grows with the first character that does not fit, up to 2000", (
   assert.equal(card(book({ wallet: "w".repeat(58) })).width, 480);
   assert.equal(card(book({ wallet: "w".repeat(59) })).width, 487);
   // Any other code point counts one em, also when it is a surrogate pair. At 12 px, 36 of them fill 432 px.
-  for (const char of ["\u{1F436}", "\u72d7", "\u0080"]) {
+  for (const char of ["\u{1F436}", "\u72d7", "\u00a0"]) {
     assert.equal(card(book({ wallet: char.repeat(36) })).width, 480, char);
     assert.equal(card(book({ wallet: char.repeat(37) })).width, 492, char);
   }

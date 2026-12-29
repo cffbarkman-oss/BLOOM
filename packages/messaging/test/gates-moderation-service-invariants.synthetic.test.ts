@@ -502,11 +502,13 @@ test("journal faults surface as host errors and not caller errors", () => {
   assert.throws(() => s.rooms(alice), hostFault("Messaging journal outcome unknown; reopen and validate"));
 });
 
-test("current behaviour: a retention overflow surfaces as caller input", () => {
-  // Pinned, not endorsed. The service accepts this host setting and then blames
-  // the sender at send time. A follow-up should refuse it in the constructor.
-  const h = host({ retentionSeconds: Number.MAX_SAFE_INTEGER });
-  refusedCleanly(h.repo, () => h.service.send(alice, roomA, "Synthetic note"), MessagingInputError, "overflow");
+test("a retention overflow is refused at construction and never at send", () => {
+  // The host learns about its own bad setting. No sender is blamed for it.
+  for (const retentionSeconds of [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER - fixture.now]) {
+    assert.throws(() => host({ retentionSeconds }), MessagingInputError, String(retentionSeconds));
+  }
+  const h = host({ retentionSeconds: 4_000_000_000 });
+  assert.equal(h.service.send(alice, roomA, "Synthetic note").expiresAt, fixture.now + 4_000_000_000);
 });
 
 // ---------------------------------------------------------------------------

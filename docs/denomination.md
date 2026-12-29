@@ -32,7 +32,7 @@ the keeper adapter is protected under F16/F17 and unchanged.
 | `pnl/src/pnl.ts` `computePosition` | Filters wallet/base mint, orders fills; consumes base lots, releases proportional cost, adds matched sale proceeds, sums remaining basis/holdings and computes average cost. Quote dimension absent; need per-(wallet, base mint, quote mint) positions before existing FIFO arithmetic. **Open**; no FIFO formula changed. |
 | `pnl/src/pnl.ts` `valuePosition`, `portfolio` | Rational mark times holdings, subtracts cost basis, sums realized/unrealized across base mints and uses marks keyed only by base mint. Must require compatible marked denomination and report separate quote totals, not a cross-currency scalar. **Open**. |
 | `pnl/src/leaderboard.ts` `walletLeaderboard` | Sums realized and traded raw quote volume across mints per wallet, then compares/ranks wallets by realized/volume. Cannot rank unlike raw quotes. **Open**. `pnl/src/card.ts` displays totals with caller-provided unit text; cannot establish currency. No UI work. |
-| `server/src/server.ts` wallet report | Extracts fills, builds positions per mint and reduces realized PnL across positions; shares the PnL residual. **Open**. `paper/src/performance.ts` (simulated account reporting) is an adjacent PnL consumer; only its explicitly isolated paper unit may be used, never inferred as native SOL. No paper/settlement changes. |
+| `server/src/server.ts` wallet report | Extracts fills and builds one position per mint. **Patched** for realized PnL (28 Dec 2026): each position names its `quote` (mint and decimals), and `realizedPnlByQuote` gives one total per quote identity. Null is unobserved, never SOL. A mint traded in two quote assets is left out of both lists and named in `missing`. The older `realizedPnl` is still one sum over all positions; `missing` says when it spans more than one identity. Positions without a mint share one identity, so that total has no known unit. **Open:** valuation, since the route has no price source. `paper/src/performance.ts` (simulated account reporting) is an adjacent PnL consumer; only its explicitly isolated paper unit may be used, never inferred as native SOL. No paper/settlement changes. |
 | `market-intel/src/metrics.ts` `deriveTokenMetrics` | Formerly summed raw quoteSize and compared prices across every trade of a base mint. **Patched**: group known mint/precision keys, exact per-key volume and time/replay-ordered open/last/high/low; no global price/volume for mixed or unknown quote identity; no zero for missing quote size. Net base concentration is still aggregated within the one base mint; trade/attribution counts remain common across quotes. |
 | `market-intel/src/dev.ts` `isCollapsed`, `buildDevProfile` | Peak/current market-cap ratio, minimum peak filter, median of peaks (number conversion). No explicit asset contract on generic market-cap values. **Open** for separately establishing comparable units; not an indexed-trade amount adapter. |
 | `market-intel/src/clusters.ts` `addFunding` / cluster report | Sum funding edge lamports per wallet then across cluster. Native lamport contract, not generic quote size. Missing funding evidence has separate caveat in evidence adapter; not changed. |
@@ -112,7 +112,9 @@ quote adapter and keeper remain unchanged.
   its exact decimal-string observations. No settlement figures were
   changed, and missing mint/precision is not invented.
 
-Per-denomination wallet grouping/valuation, legacy observation provenance,
+Per-denomination wallet valuation, legacy observation provenance,
 multi-quote chart selection and coverage, and protected quote reporting
-remain F16. See [prompt 47](handoff/wave3-47-remaining-lows.md) for local
-regression status and remaining boundaries.
+remain F16. The wallet route has grouped realized PnL by quote asset since
+28 Dec 2026 (see the wallet report row above). See
+[prompt 47](handoff/wave3-47-remaining-lows.md) for local regression status
+and remaining boundaries.

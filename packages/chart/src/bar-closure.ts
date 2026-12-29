@@ -1,6 +1,7 @@
 /**
  * Bar closure (CH01-BARS, CH05-STUDIES): which bars are closed and which one is still forming at
- * an as-of time, and the update policy that keeps study values off a bar that has not closed.
+ * an as-of time, the update policy that keeps study values off a bar that has not closed, and the
+ * revision of a bar that had closed already.
  *
  * `buildCandles` has no clock. It turns every trade it is given into a bar, so the newest bar of a
  * live series is still changing and looks exactly like a finished one. A study drawn on it repaints:
@@ -18,9 +19,13 @@
  *     closed-bar points are computed from the closed bars only; the forming bar never reaches them.
  *   - A bar stream (`openBarStream`, `streamTrade`, `advanceBarStream`) builds the same bars trade
  *     by trade with a clock. A trade after the as-of time is refused (no look-ahead). A trade for a
- *     closed bucket is refused too (no repaint). The caller then rebuilds from the batch path.
- *     Refusing late trades is a `proposal`: the chart catalogue does not yet say how a live chart
- *     revises a closed bar when a late trade arrives (open question).
+ *     closed bucket is refused too (no repaint). The caller then takes the revision path.
+ *   - Revision (`reviseClosedBars`, `reviseStudyAsOf`). Only a correction of the trade history changes
+ *     a closed bar. A trade came late, came back changed, or was dropped by a reorganisation. The
+ *     result names each changed bar, before and after. It marks each study point that read a changed
+ *     input. A chart can then say "revised" instead of moving a final value unseen.
+ *   - Late start (`seedBarStream`). A subscriber that joins late seeds its stream from the ordered
+ *     trade history, corrected or not, and goes on from the bars an early subscriber holds.
  *
  * Streaming and batch agree: the bars a stream holds as of `asOf` are the bars `buildCandles` makes
  * from the same trades in the same arrival order, and a close_only value is the value the batch
@@ -39,11 +44,15 @@ import {
   assertCandles,
   bucketStart,
   buildCandles,
+  correctTrades,
   INTERVAL_SECONDS,
   isInterval,
+  sameCandle,
   type Candle,
+  type IdentifiedTrade,
   type Interval,
   type Trade,
+  type TradeCorrections,
 } from "./candles.js";
 import {
   computeStudy,
@@ -116,6 +125,49 @@ export interface AsOfStudyResult {
   lines: AsOfStudyLine[];
 }
 
+/** A closed bar that a correction changed, added or took away. */
+export type RevisedBar =
+  | { time: number; change: "changed"; before: Candle; after: Candle }
+  /** The bucket had closed without a bar. */
+  | { time: number; change: "added"; before: null; after: Candle }
+  /** The bucket lost its last trade. It has no bar now, which is not a bar with zero volume. */
+  | { time: number; change: "removed"; before: Candle; after: null };
+
+/** What a trade correction did to the bars, as of one instant in time. */
+export interface BarRevision {
+  interval: Interval;
+  asOf: number;
+  /** Start of the forming bucket. Its bar is still open, so a change to it is not a revision. */
+  formingTime: number;
+  /** Closed bars that changed, in time order. Empty when no closed bar did. Copies. */
+  revised: RevisedBar[];
+  /** All bars before and after the correction, closed then forming, as `buildCandles` makes them. */
+  before: Candle[];
+  after: Candle[];
+  /** The corrected history in time order: the input for `seedBarStream` and for the next correction. */
+  trades: IdentifiedTrade[];
+}
+
+/**
+ * One study point after a revision. `revised` is true when the point depends on a revised bar: its
+ * value was computed from an input that changed, or its state changed. The value can still be equal,
+ * for example after rounding. `before` holds the earlier point, so a surface can tell.
+ */
+export type RevisedStudyPoint =
+  | (AsOfStudyPoint & { revised: false })
+  | (AsOfStudyPoint & { revised: true; before: AsOfStudyPoint });
+
+export interface RevisedStudyLine {
+  name: StudyLineName;
+  /** The same buckets as `AsOfStudyLine.points`. */
+  points: RevisedStudyPoint[];
+}
+
+/** `studyAsOf` over the corrected bars, with every dependent point marked. */
+export interface RevisedStudyResult extends Omit<AsOfStudyResult, "lines"> {
+  lines: RevisedStudyLine[];
+}
+
 /** A stream's forming bar, with the timestamps that decide its open and close. */
 export interface FormingBar {
   bar: Readonly<Candle>;
@@ -131,7 +183,7 @@ export interface StreamQuote {
   quoteDecimals: number | null;
 }
 
-/** Bars built trade by trade up to a clock. Make one with `openBarStream`; never edit it. */
+/** Bars built trade by trade up to a clock. Make one with `openBarStream` or `seedBarStream`; never edit it. */
 export interface BarStream {
   readonly interval: Interval;
   /** The stream's clock: no trade after it has been accepted. */
@@ -277,6 +329,25 @@ export function studyAsOf(
   asOf: number,
   policy: UpdatePolicy,
 ): AsOfStudyResult {
+  return runAsOf(candles, interval, spec, from, asOf, policy).result;
+}
+
+/** A study result, with what it was computed from. */
+interface AsOfRun {
+  result: AsOfStudyResult;
+  /** One input per closed bucket of the window. */
+  inputs: StudySample[];
+  forming: Candle | null;
+}
+
+function runAsOf(
+  candles: readonly Candle[],
+  interval: Interval,
+  spec: ClosureStudySpec,
+  from: number,
+  asOf: number,
+  policy: UpdatePolicy,
+): AsOfRun {
   checkedPolicy(policy);
   const pinned = checkedStudySpec(spec);
   const bars = barsAsOf(candles, interval, asOf);
@@ -315,7 +386,129 @@ export function studyAsOf(
     return { name: line.name, points };
   });
 
-  return { spec: closedRun.spec, policy, interval, asOf, from, formingTime: bars.formingTime, lines };
+  return {
+    result: { spec: closedRun.spec, policy, interval, asOf, from, formingTime: bars.formingTime, lines },
+    inputs: closedSamples,
+    forming: bars.forming,
+  };
+}
+
+function assertNotAfter(trade: Trade, asOf: number): void {
+  if (trade.timestamp > asOf) {
+    throw new Error("trade at " + trade.timestamp + " is after the as-of time " + asOf);
+  }
+}
+
+/** The closed buckets where two bar lists differ. Both lists are in strictly increasing time order. */
+function closedChanges(before: readonly Candle[], after: readonly Candle[], formingTime: number): RevisedBar[] {
+  const changed: RevisedBar[] = [];
+  let i = 0;
+  let j = 0;
+  for (;;) {
+    const time = Math.min(before[i]?.time ?? Infinity, after[j]?.time ?? Infinity);
+    if (time >= formingTime) return changed;
+    const old = before[i]?.time === time ? before[i] : undefined;
+    const now = after[j]?.time === time ? after[j] : undefined;
+    if (old !== undefined) i += 1;
+    if (now !== undefined) j += 1;
+    if (old === undefined) changed.push({ time, change: "added", before: null, after: { ...now! } });
+    else if (now === undefined) changed.push({ time, change: "removed", before: { ...old }, after: null });
+    else if (!sameCandle(old, now)) changed.push({ time, change: "changed", before: { ...old }, after: { ...now } });
+  }
+}
+
+/**
+ * Corrects a trade history and reports every closed bar that changes, as of `asOf`.
+ *
+ * `history` is what the current bars were built from. It holds each trade once. `corrections` holds the
+ * trades that arrived late, again or changed. It also holds the ids that a reorganisation dropped (see
+ * `correctTrades`).
+ * An identical copy of a known trade changes nothing, so it revises nothing. The revised bars are
+ * exactly the bars `buildCandles` makes from the corrected history.
+ *
+ * Refuses a trade after `asOf` (no look-ahead), and everything `correctTrades` and `buildCandles`
+ * refuse. The inputs are not changed.
+ */
+export function reviseClosedBars(
+  history: readonly IdentifiedTrade[],
+  corrections: TradeCorrections,
+  interval: Interval,
+  asOf: number,
+): BarRevision {
+  checkedInterval(interval);
+  checkedAsOf(asOf);
+  const trades = correctTrades(history, corrections);
+  for (const trade of [...history, ...corrections.trades]) assertNotAfter(trade, asOf);
+  const before = buildCandles([...history], interval);
+  const after = buildCandles(trades, interval);
+  const formingTime = bucketStart(asOf, interval);
+  return { interval, asOf, formingTime, revised: closedChanges(before, after, formingTime), before, after, trades };
+}
+
+/** Why a point says nothing about its inputs, or null when it does. "flat" does: no price moved. */
+function silence(point: AsOfStudyPoint): AsOfUnavailableReason | null {
+  return point.status === "available" || point.reason === "flat" ? null : point.reason;
+}
+
+/**
+ * For each bucket of a window, the position of the oldest input that a value there reads. The last
+ * entry is the forming bucket. sma and bb read `period` inputs. ema and rsi carry the whole run of known inputs.
+ */
+function oldestInputs(inputs: readonly StudySample[], spec: ClosureStudyEcho): number[] {
+  const wholeRun = spec.formula === EMA_FORMULA || spec.formula === RSI_FORMULA;
+  let runStart = 0;
+  return Array.from({ length: inputs.length + 1 }, (_, position) => {
+    if (inputs[position]?.value === null) runStart = position + 1;
+    return wholeRun ? runStart : Math.max(runStart, position - spec.period + 1);
+  });
+}
+
+/**
+ * Computes a study over the corrected bars of a revision and marks each point that depends on a
+ * revised bar. Window, policy and refusals are those of `studyAsOf`; without the marks, so is the
+ * result.
+ *
+ * A study reads one field of a bar. A revision that leaves this field alone, for example a late trade
+ * inside the range for a study of the close, changes no input and marks no point. sma and bb forget a
+ * revised input after `period` buckets. ema and rsi never do: they mark every point up to the next gap.
+ *
+ * The provisional value of an intrabar study can depend on a revised bar as well, and is marked then.
+ * A change to the forming bar alone marks nothing: that bar has not closed.
+ */
+export function reviseStudyAsOf(
+  revision: BarRevision,
+  spec: ClosureStudySpec,
+  from: number,
+  policy: UpdatePolicy,
+): RevisedStudyResult {
+  if (typeof revision !== "object" || revision === null) throw new Error("bar revision must come from reviseClosedBars");
+  const { interval, asOf } = revision;
+  const old = runAsOf(revision.before, interval, spec, from, asOf, policy);
+  const now = runAsOf(revision.after, interval, spec, from, asOf, policy);
+  const oldOldest = oldestInputs(old.inputs, old.result.spec);
+  const nowOldest = oldestInputs(now.inputs, now.result.spec);
+  // The newest changed input at or before each position, or -1. The forming bar is not an input here.
+  let newest = -1;
+  const newestChange = nowOldest.map((_, position) => {
+    if (old.inputs[position]?.value !== now.inputs[position]?.value) newest = position;
+    return newest;
+  });
+  const sameForming = (old.forming === null) === (now.forming === null);
+
+  const lines = now.result.lines.map((line, index): RevisedStudyLine => ({
+    name: line.name,
+    points: line.points.map((point, position): RevisedStudyPoint => {
+      const before = old.result.lines[index]!.points[position]!;
+      const change = newestChange[position]!;
+      const [was, is] = [silence(before), silence(point)];
+      const read = (was === null && change >= oldOldest[position]!) || (is === null && change >= nowOldest[position]!);
+      // Without a value on either side, the reason can still differ, as when a gap is filled. A forming
+      // bar that has just appeared changes its own reason too, and that is no revision.
+      const restated = was !== null && is !== null && was !== is && (point.bar === "closed" || sameForming);
+      return read || restated ? { ...point, revised: true, before } : { ...point, revised: false };
+    }),
+  }));
+  return { ...now.result, lines };
 }
 
 /** Starts an empty stream whose clock reads `asOf`. */
@@ -323,6 +516,54 @@ export function openBarStream(interval: Interval, asOf: number): BarStream {
   checkedInterval(interval);
   checkedAsOf(asOf);
   return Object.freeze({ interval, asOf, closed: Object.freeze([]), forming: null, quote: null });
+}
+
+/** The earliest bar any study window can reach once `formingTime` is the forming bucket. */
+function earliestReach(formingTime: number, interval: Interval): number {
+  return formingTime - (MAX_STUDY_SAMPLES - 1) * INTERVAL_SECONDS[interval];
+}
+
+/**
+ * Starts a stream from an ordered trade history, for a subscriber that joins late. The stream equals
+ * one that took the same trades live, one by one. Both go on with the same bars.
+ *
+ * The history must be in time order, oldest first, and trades with equal timestamps in the order they
+ * happened. It is not sorted here: many sources answer newest first, and sorting such a list would
+ * swap the open and the close of trades in one second. Also refuses a trade after `asOf`, and
+ * everything `buildCandles` refuses. The history is not changed.
+ */
+export function seedBarStream(history: readonly Trade[], interval: Interval, asOf: number): BarStream {
+  const empty = openBarStream(interval, asOf);
+  if (!Array.isArray(history)) throw new Error("trade history must be an array");
+  for (const trade of history) {
+    if (typeof trade !== "object" || trade === null) throw new Error("trade must be an object");
+  }
+  const bars = buildCandles([...history], interval);
+  history.forEach((trade: Trade, position) => {
+    const earlier = history[position - 1] as Trade | undefined;
+    if (earlier !== undefined && trade.timestamp < earlier.timestamp) {
+      throw new Error("trade history must be in time order, oldest first: " + trade.timestamp + " follows " +
+        earlier.timestamp);
+    }
+    assertNotAfter(trade, asOf);
+  });
+  const first = history[0] as Trade | undefined;
+  if (first === undefined) return empty;
+
+  const formingTime = bucketStart(asOf, interval);
+  const reach = earliestReach(formingTime, interval);
+  const last = history.at(-1) as Trade;
+  const newest = bars.at(-1) as Candle;
+  const opening = (history as readonly Trade[]).find((trade) => trade.timestamp >= formingTime);
+  return Object.freeze({
+    interval,
+    asOf,
+    closed: Object.freeze(bars.filter((bar) => bar.time >= reach && bar.time < formingTime).map((bar) => Object.freeze(bar))),
+    forming: opening === undefined
+      ? null
+      : Object.freeze({ bar: Object.freeze(newest), openAt: opening.timestamp, closeAt: last.timestamp }),
+    quote: Object.freeze({ quoteMint: first.quoteMint, quoteDecimals: first.quoteDecimals ?? null }),
+  });
 }
 
 function checkedStream(stream: BarStream): BarStream {
@@ -338,7 +579,7 @@ function checkedStream(stream: BarStream): BarStream {
  * Adds one trade to the forming bar. The trade is validated exactly as `buildCandles` validates it.
  * It refuses three more:
  *   - a trade after the clock (advance the stream first);
- *   - a late trade, whose bucket has closed (rebuild from the batch path);
+ *   - a late trade, whose bucket has closed (`reviseClosedBars`, then `seedBarStream`);
  *   - a trade in a different quote mint or precision.
  *
  * Trades may arrive out of timestamp order inside the forming bucket. The open is the earliest
@@ -412,7 +653,7 @@ export function advanceBarStream(stream: BarStream, asOf: number): BarStream {
 
   const all = stream.forming === null ? stream.closed : [...stream.closed, stream.forming.bar];
   // The earliest window studyAsOf accepts from now on starts here; nothing before it can be read again.
-  const reach = formingTime - (MAX_STUDY_SAMPLES - 1) * INTERVAL_SECONDS[interval];
+  const reach = earliestReach(formingTime, interval);
   return Object.freeze({
     interval,
     asOf,

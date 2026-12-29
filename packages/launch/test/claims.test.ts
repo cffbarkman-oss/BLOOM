@@ -140,24 +140,22 @@ test("claiming an empty bucket is refused rather than sending zero", () => {
 
 test("an undeclared bucket cannot be claimed at all", () => {
   const l = ledger();
-  l.accrue("leftover", 10n);
+  // CLAUDE-money-curve-003: refusing the credit leaves no funds to capture later.
+  assert.throws(() => l.accrue("leftover", 10n), /leftover without a declared owner/);
+  assert.equal(l.balance("leftover"), 0n);
+  assert.equal(l.total(), 0n);
   assert.deepEqual(l.claim("leftover", CREATOR, CREATOR), { ok: false, reason: "unknown-bucket" });
-
-  // characterization, not qualification: CLAUDE-money-curve-003 (the accrual half, still a todo in its
-  // review test). An accrual into a bucket with no declared owner is accepted, not refused. The funds
-  // count in the ledger total, nobody can claim them, and the bucket cannot be given an owner later,
-  // not even the owner it should have had.
-  assert.equal(l.balance("leftover"), 10n);
-  assert.equal(l.total(), 10n);
   for (const [requester, destination] of [[CREATOR, CREATOR], [STRANGER, STRANGER], [PROTOCOL, PROTOCOL], [STRANGER, CREATOR]] as const) {
     assert.deepEqual(l.claim("leftover", requester, destination, 1n), { ok: false, reason: "unknown-bucket" });
   }
-  for (const late of [{ claimer: CREATOR, permissionless: true, canonicalDestination: CREATOR },
-    { claimer: STRANGER, permissionless: false, canonicalDestination: STRANGER }]) {
-    assert.throws(() => l.setPolicy("leftover", late), /a claim policy cannot be declared after funds have accrued into the bucket/);
-  }
-  assert.deepEqual(l.claim("leftover", CREATOR, CREATOR), { ok: false, reason: "unknown-bucket" });
-  assert.equal(l.balance("leftover"), 10n);
+
+  l.setPolicy("leftover", { claimer: CREATOR, permissionless: true, canonicalDestination: CREATOR });
+  assert.deepEqual(l.claim("leftover", CREATOR, CREATOR), { ok: false, reason: "non-positive-amount" });
+  l.accrue("leftover", 3n);
+  assert.throws(() => l.setPolicy("leftover", { claimer: STRANGER, permissionless: false, canonicalDestination: STRANGER }),
+    /cannot change after funds have accrued/);
+  assert.deepEqual(l.claim("leftover", STRANGER, CREATOR), { ok: true, amount: 3n });
+  assert.equal(l.total(), 0n);
 });
 
 test("accrual is additive across trades", () => {

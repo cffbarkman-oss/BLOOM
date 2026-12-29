@@ -2,12 +2,21 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import { requireReconCompliance } from "@bark/compliance";
 import type { MarketAlertFire } from "@bark/alerts";
 import { NotificationEngine } from "@bark/notify";
-import { WEBHOOK_SCOPES, type DeliveryLog, type SubscriptionInput, type WebhookEvent, type WebhookScope, type WebhookSubscription } from "./types.js";
+import { WEBHOOK_SCOPES, type DeliveryLog, type SubscriptionInput, type WebhookEvent, type WebhookScope, type WebhookSubscription, type WebhookSubscriptionUsage } from "./types.js";
 import { signWebhook, validWebhookTime } from "./signatures.js";
 import { createWebhookTransport, validateWebhookUrl, type WebhookTransport } from "./transport.js";
 
 export class WebhookInputError extends Error {
-  constructor() { super("Invalid webhook input or capacity unavailable"); this.name = "WebhookInputError"; }
+  constructor(message = "Invalid webhook input or capacity unavailable") { super(message); this.name = "WebhookInputError"; }
+}
+/** `create` refused valid input because this owner already holds all the subscriptions that one owner may hold.
+ * Deleting one makes room. It extends WebhookInputError, so a host that knows only that class still answers with
+ * "bad request" and not with an internal error. */
+export class WebhookSubscriptionLimitError extends WebhookInputError {
+  constructor(readonly usage: WebhookSubscriptionUsage) {
+    super("Webhook subscription limit reached");
+    this.name = "WebhookSubscriptionLimitError";
+  }
 }
 
 const validId = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
@@ -60,6 +69,8 @@ interface DeliveryRow {
   readonly logs: DeliveryLog[];
   attempts: number;
   due: number | null;
+  /** An update replaced the URL while this row still waited. The row is then only ever cancelled, never sent. */
+  urlReplaced: boolean;
 }
 
 /** Bounded, in-memory synthetic reference. No production sender, persistent
@@ -69,7 +80,8 @@ interface DeliveryRow {
  * and durable storage policy and independent qualification before any release. */
 export class WebhookService {
   readonly #subscriptions = new Map<string, SubscriptionRow>();
-  readonly #deliveries = new Map<string, DeliveryRow>();
+  // In queue order. One occurrence can have a row per URL after an update; the last one decides about duplicates.
+  readonly #deliveries = new Set<DeliveryRow>();
   // An ephemeral per-instance derivation key is held only in private process
   // memory. Subscription rows store ONLY a non-reversible digest of their
   // shown-once signing secret. Digest alone cannot produce a signature.
@@ -133,17 +145,27 @@ export class WebhookService {
     this.#owner(ownerId);
     need(!this.#checkingPermission);
     const normalized = this.#input(input);
+    // The owner's own limit comes first: the shared one alone would let one owner take every place. A full shared
+    // limit stays the general error, because this owner has not reached a limit of its own.
+    const usage = this.#usage(ownerId);
+    if (usage.used >= usage.allowed) throw new WebhookSubscriptionLimitError(usage);
     need(this.#subscriptions.size < this.#maxSubscriptions);
-    // The shared limit alone would let one owner take every place.
-    let owned = 0;
-    for (const row of this.#subscriptions.values()) if (row.ownerId === ownerId) owned++;
-    need(owned < Math.min(this.#maxSubscriptions, MAX_SUBSCRIPTIONS_PER_OWNER));
     const id = randomUUID();
     need(!this.#subscriptions.has(id));
     const secret = this.#secret(id);
     const subscription: WebhookSubscription = { synthetic: true, id, ...normalized };
     this.#subscriptions.set(id, { ownerId, subscription, secretHash: hash(secret), version: 0 });
     return { subscription: clone(subscription), secret };
+  }
+  #usage(ownerId: string): WebhookSubscriptionUsage {
+    let used = 0;
+    for (const row of this.#subscriptions.values()) if (row.ownerId === ownerId) used++;
+    return Object.freeze({ synthetic: true, used, allowed: Math.min(this.#maxSubscriptions, MAX_SUBSCRIPTIONS_PER_OWNER) });
+  }
+  /** Read-only view of the places this owner uses and may use. `create` applies these two numbers. */
+  usage(ownerId: string): WebhookSubscriptionUsage {
+    this.#owner(ownerId);
+    return this.#usage(ownerId);
   }
   list(ownerId: string): WebhookSubscription[] {
     this.#owner(ownerId);
@@ -160,13 +182,17 @@ export class WebhookService {
     const subscription: WebhookSubscription = { synthetic: true, id, ...this.#input(input) };
     // Old queues cannot silently deliver to a new URL or after revocation.
     this.#subscriptions.set(id, { ...row, subscription, version: row.version + 1 });
+    // Both are canonical, so another spelling of the same URL is no change. Rows that have finished keep their outcome.
+    if (subscription.url !== row.subscription.url) {
+      for (const delivery of this.#deliveries) if (delivery.subscriptionId === id && delivery.due !== null) delivery.urlReplaced = true;
+    }
     return clone(subscription);
   }
   delete(ownerId: string, id: string): boolean {
     const row = this.#find(ownerId, id);
     if (row === undefined) return false;
     need(!this.#checkingPermission && this.#activeSubscription !== id);
-    for (const [key, delivery] of this.#deliveries) if (delivery.subscriptionId === id) this.#deliveries.delete(key);
+    for (const delivery of this.#deliveries) if (delivery.subscriptionId === id) this.#deliveries.delete(delivery);
     return this.#subscriptions.delete(id);
   }
   logs(ownerId: string, id: string): DeliveryLog[] | null {
@@ -187,9 +213,9 @@ export class WebhookService {
   // reappear under their original IDs. Discard their queued copy and history.
   // An already in-flight effect cannot be undone.
   #pruneMarketDeliveries(): void {
-    for (const [id, delivery] of this.#deliveries) {
+    for (const delivery of this.#deliveries) {
       if (delivery.event.marketAlert === true && this.#activeSubscription !== delivery.subscriptionId &&
-          !this.#marketCurrent(delivery.event.recipientIds[0]!, delivery.event)) this.#deliveries.delete(id);
+          !this.#marketCurrent(delivery.event.recipientIds[0]!, delivery.event)) this.#deliveries.delete(delivery);
     }
   }
   #marketEligible(ownerId: string, event: WebhookEvent, now: number): MarketAlertFire | null {
@@ -228,6 +254,13 @@ export class WebhookService {
    * - Rows queued before other owners subscribed stay queued until they finish, even above the new share.
    * - An owner with more matching subscriptions than its share never has room, even with nothing pending.
    *
+   * A URL update never moves a queued row to the new URL by itself. The host has to enqueue the same event again:
+   * - Rows that waited when the URL changed are cancelled first, also if the call then throws. They hold no place.
+   * - Only an occurrence cancelled for that reason is queued again, for the current URL and under the same delivery
+   *   ID. The new row deduplicates like any other, so each URL change allows at most one such repeat per occurrence.
+   * - Rows that were delivered, dead-lettered or revoked, or cancelled by an update that kept the URL, still
+   *   deduplicate after a later URL change.
+   *
    * Returns the number of rows queued for sending. Dead-lettered rows are not in it. */
   enqueue(event: WebhookEvent, now: number): number {
     requireReconCompliance("publication");
@@ -240,7 +273,10 @@ export class WebhookService {
     need((event.marketAlert === undefined || marked) && marked === event.id.startsWith("market-alert:"));
     if (marked) need(event.kind === "alert.fired" && /^market-alert:[0-9a-f]{64}$/.test(event.id) && event.recipientIds.length === 1);
     this.#time(now);
-    this.#pruneMarketDeliveries(); this.#evictFinished(now);
+    this.#pruneMarketDeliveries(); this.#evictFinished(now); this.#cancelReplaced(now);
+    // The last retained row of each occurrence, by delivery ID.
+    const latest: Record<string, DeliveryRow> = Object.create(null);
+    for (const delivery of this.#deliveries) if (delivery.event.id === event.id) latest[delivery.id] = delivery;
     const pending: DeliveryRow[] = [];
     for (const row of this.#subscriptions.values()) {
       const { subscription, ownerId, version } = row;
@@ -253,12 +289,15 @@ export class WebhookService {
       const body = JSON.stringify({ synthetic: true, deliveryId: id, eventId: scoped.id, kind: scoped.kind,
         subjectId: scoped.subjectId, observedAt: scoped.observedAt,
         ...(market ? { message: market.message, sourceHref: market.sourceHref } : {}) });
-      const previous = this.#deliveries.get(id);
-      if (previous !== undefined) { need(previous.body === body); continue; }
+      const previous: DeliveryRow | undefined = latest[id];
+      if (previous !== undefined) {
+        need(previous.body === body);
+        if (!previous.urlReplaced) continue;
+      }
       const allowed = this.#permitted(ownerId, scoped, now);
       requireReconCompliance("publication");
       if (!allowed) continue;
-      pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now });
+      pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now, urlReplaced: false });
     }
     // Per owner: rows already pending plus the new ones. No prototype, because "constructor" is a valid owner ID.
     const load: Record<string, number> = Object.create(null);
@@ -274,7 +313,7 @@ export class WebhookService {
     need(pending.length === 0 || admitted > 0);
     need(admitted + this.#pendingCount() <= this.#maxDeliveries);
     for (const delivery of pending) {
-      this.#deliveries.set(delivery.id, delivery);
+      this.#deliveries.add(delivery);
       // Through #finish, so that these rows keep the FINISHED_PER_SUBSCRIPTION limit too.
       if (!hasRoom(delivery)) this.#finish(delivery, now, "dead-letter");
     }
@@ -310,7 +349,7 @@ export class WebhookService {
     try {
       for (const delivery of [...this.#deliveries.values()]) { // Snapshot: queue writes during a tick wait for the next.
         if (processed >= this.#maxBatch) break;
-        if (!this.#deliveries.has(delivery.id) || delivery.due === null || delivery.due > now) continue;
+        if (!this.#deliveries.has(delivery) || delivery.due === null || delivery.due > now) continue;
         requireReconCompliance("publication");
         const row = this.#subscriptions.get(delivery.subscriptionId);
         if (row !== undefined && (attempts[row.ownerId] ?? 0) >= perOwner) continue;
@@ -384,8 +423,9 @@ export class WebhookService {
    * FINISHED_PER_SUBSCRIPTION finished deliveries of its subscription (oldest finish time evicted first, and at equal
    * times the one queued first).
    * One eviction is enough: rows are queued unfinished and only this method finishes them, also those that `enqueue`
-   * dead-letters. Each call leaves at most FINISHED_PER_SUBSCRIPTION per subscription. The next one therefore finds at
-   * most that many others. They are counted anew each time, because `enqueue` can finish rows while a send is awaited. */
+   * dead-letters or cancels. Each call leaves at most FINISHED_PER_SUBSCRIPTION per subscription. The next one therefore
+   * finds at most that many others. They are counted anew each time, because `enqueue` can finish rows while a send is
+   * awaited. */
   #finish(delivery: DeliveryRow, at: number, outcome: Exclude<DeliveryLog["outcome"], "retry">, status?: number): void {
     delivery.due = null;
     this.#log(delivery, at, outcome, status);
@@ -396,12 +436,16 @@ export class WebhookService {
       // Strictly less: the walk is in queue order, so the row queued first wins a tie.
       if (oldest === undefined || finishedAt(other) < finishedAt(oldest)) oldest = other;
     }
-    if (oldest !== undefined && others > FINISHED_PER_SUBSCRIPTION - 1) this.#deliveries.delete(oldest.id);
+    if (oldest !== undefined && others > FINISHED_PER_SUBSCRIPTION - 1) this.#deliveries.delete(oldest);
+  }
+  /** Settle the rows that still wait for a URL which an update has replaced. `runDue` would cancel them at the next tick. */
+  #cancelReplaced(now: number): void {
+    for (const delivery of this.#deliveries) if (delivery.due !== null && delivery.urlReplaced) this.#finish(delivery, now, "cancelled");
   }
   /** Drop finished deliveries whose last attempt is FINISHED_RETENTION_SECONDS or more before `now`. */
   #evictFinished(now: number): void {
-    for (const [id, delivery] of this.#deliveries) {
-      if (delivery.due === null && finishedAt(delivery) <= now - FINISHED_RETENTION_SECONDS) this.#deliveries.delete(id);
+    for (const delivery of this.#deliveries) {
+      if (delivery.due === null && finishedAt(delivery) <= now - FINISHED_RETENTION_SECONDS) this.#deliveries.delete(delivery);
     }
   }
 }
@@ -414,7 +458,8 @@ function finishedAt(delivery: DeliveryRow): number {
  * retention periods (Q05, see the frontier TODO on WebhookService).
  *
  * Finished deliveries (delivered, dead-lettered or cancelled) no longer count against `maxDeliveries`; only
- * pending ones do. They stay readable through `logs()` and keep deduplicating a repeated `enqueue` while retained:
+ * pending ones do. They stay readable through `logs()` and keep deduplicating a repeated `enqueue` while retained,
+ * except for the one repeat that `enqueue` allows after a URL update:
  * - at most FINISHED_PER_SUBSCRIPTION (100) per subscription, oldest finish time evicted first when another finishes;
  * - and for FINISHED_RETENTION_SECONDS (86,400 = one day) after their last attempt, measured with the injected
  *   `now` of `enqueue`/`runDue` (evicted at the next call, not by a timer).

@@ -158,12 +158,14 @@ function clockTime(value: unknown): asserts value is number {
 function choice<T extends string>(value: unknown, values: readonly T[]): asserts value is T {
   if (typeof value !== "string" || !values.includes(value as T)) invalid();
 }
-function reason(value: unknown): asserts value is string {
+/** `enforceContentPolicy` is off only for stored reasons, which were admitted under the
+ * policy of their time. A stricter one must not make an intact journal unreadable. */
+function reason(value: unknown, enforceContentPolicy: boolean): asserts value is string {
   // Existing structural content policy also applies to human-entered reasons.
   // No full classifier, markup, live links, or externally fetched evidence.
   if (typeof value !== "string" || value.length > 2000 || !value.trim() ||
       /[<>\u0000-\u001f\u007f]/u.test(value) ||
-      conservativeContentDecision([{ kind: "text", text: value }]).decision !== "allow") invalid();
+      (enforceContentPolicy && conservativeContentDecision([{ kind: "text", text: value }]).decision !== "allow")) invalid();
   try { sanitize(value); } catch { invalid(); }
 }
 function target(value: unknown): asserts value is ModerationWorkspaceTarget {
@@ -185,13 +187,13 @@ function reportInput(input: unknown): asserts input is ReportInput {
   identifier(input.id); target(input.target); choice(input.reasonCode, MODERATION_GROUNDS);
   choice(input.policyArea, POLICY_AREAS); evidence(input.evidenceRefs);
 }
-function decisionInput(input: unknown): asserts input is DecisionInput {
+function decisionInput(input: unknown, enforceContentPolicy = true): asserts input is DecisionInput {
   shape(input, ["id", "reportId", "action", "reason"]);
-  identifier(input.id); identifier(input.reportId); choice(input.action, actions); reason(input.reason);
+  identifier(input.id); identifier(input.reportId); choice(input.action, actions); reason(input.reason, enforceContentPolicy);
 }
-function appealInput(input: unknown, review = false): void {
+function appealInput(input: unknown, review = false, enforceContentPolicy = true): void {
   shape(input, ["id", "reportId", "reason", ...(review ? ["outcome"] : [])]);
-  identifier(input.id); identifier(input.reportId); reason(input.reason);
+  identifier(input.id); identifier(input.reportId); reason(input.reason, enforceContentPolicy);
   if (review) choice(input.outcome, ["upheld", "overturned"]);
 }
 /** No target kind contains a colon, so two targets never share a key. */
@@ -268,7 +270,8 @@ function hasConflict(item: CaseState, principal: string): boolean {
 function escalationId(reportId: string): string {
   return "sla:" + createHash("sha256").update(reportId).digest("hex");
 }
-function validateEvent(event: ModerationAuditEvent): void {
+/** A new event meets the current content policy as well. A stored one meets every other rule. */
+function validateEvent(event: ModerationAuditEvent, enforceContentPolicy = true): void {
   if (!event || typeof event !== "object") invalid();
   const kind = Object.getOwnPropertyDescriptor(event, "kind");
   if (!kind?.enumerable || !("value" in kind)) invalid();
@@ -282,7 +285,7 @@ function validateEvent(event: ModerationAuditEvent): void {
       break;
     case "decision":
       shape(event, [...base, "reportId", "action", "reason", "reviewerId", "policyVersion", "requestedAction", "admission", "authority"]);
-      decisionInput({ id: event.id, reportId: event.reportId, action: event.requestedAction, reason: event.reason });
+      decisionInput({ id: event.id, reportId: event.reportId, action: event.requestedAction, reason: event.reason }, enforceContentPolicy);
       identifier(event.reviewerId); choice(event.action, ["hide", "label", "restrict-posting", "remove-from-listing", POLICY_PENDING]);
       choice(event.admission, ["allow", "hold", "deny", "unavailable"]);
       if (event.authority !== "bark-moderator") invalid();
@@ -290,12 +293,12 @@ function validateEvent(event: ModerationAuditEvent): void {
       break;
     case "appeal":
       shape(event, [...base, "reportId", "appellantId", "reason"]);
-      appealInput({ id: event.id, reportId: event.reportId, reason: event.reason });
+      appealInput({ id: event.id, reportId: event.reportId, reason: event.reason }, false, enforceContentPolicy);
       identifier(event.appellantId);
       break;
     case "appeal-review":
       shape(event, [...base, "reportId", "reviewerId", "reason", "outcome", "authority"]);
-      appealInput({ id: event.id, reportId: event.reportId, reason: event.reason, outcome: event.outcome }, true);
+      appealInput({ id: event.id, reportId: event.reportId, reason: event.reason, outcome: event.outcome }, true, enforceContentPolicy);
       identifier(event.reviewerId);
       if (event.authority !== "independent-reviewer") invalid();
       break;
@@ -350,7 +353,7 @@ function replay(entries: readonly ModerationAuditEntry[]): Snapshot {
     shape(entry, ["synthetic", "id", "sequence", "previousHash", "hash", "event"]);
     if (entry.synthetic !== true || entry.sequence !== count + 1 || entry.previousHash !== head) invalid();
     validateHash(entry.hash);
-    validateEvent(entry.event);
+    validateEvent(entry.event, false);
     if (entry.id !== entry.event.id || events.has(entry.id) || entry.event.createdAt < lastAt) invalid();
     if (digest({ synthetic: true, id: entry.id, sequence: entry.sequence, previousHash: entry.previousHash, event: entry.event }) !== entry.hash) invalid();
     project(cases, entry.event);

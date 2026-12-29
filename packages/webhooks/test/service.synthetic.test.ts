@@ -166,7 +166,7 @@ test("non-test profiles deny subscriptions and delivery before effects", async (
   service.enqueue(event, 10);
   process.env.BARK_FRONTIER_PROFILE = "production";
   try {
-    assert.throws(() => service.list("alice"), { code: "compliance-pending" });
+    for (const read of ["list", "usage"] as const) assert.throws(() => service[read]("alice"), { code: "compliance-pending" });
     assert.throws(() => service.create("alice", input), { code: "compliance-pending" });
     await assert.rejects(service.runDue(10), { code: "compliance-pending" });
     process.env.BARK_FRONTIER_PROFILE = "test";

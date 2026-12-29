@@ -134,15 +134,16 @@ test("a page opens no post past the first one that it leaves for the next page, 
   provision(service);
   service.follow(viewer, author.principalId, true);
   // n[0] is the newest post. Every third one, from n[1] on, belongs to none of the three feeds.
+  const foreign = (i: number) => i % 3 === 1;
   const n = ids(Array.from({ length: 60 }, (_, i) => i % 3 === 1 ? publish(service, second, "synthetic " + i, assets[1]) :
     publish(service, author, "synthetic " + i))).reverse();
   service.feed(viewer, "home");
   // The kept replay is what every feed reads now. From here on each opened history is noted.
-  const { posts } = (service as unknown as { kept: { posts: Map<string, readonly Post[]> } }).kept;
+  const { posts } = (service as unknown as { kept: { posts: Map<string, { readonly revisions: readonly Post[] }> } }).kept;
   assert.deepEqual([...posts.keys()].reverse(), n);
   const opened = new Set<string>();
-  for (const [id, history] of posts) {
-    posts.set(id, new Proxy(history, { get: (target, key) => { opened.add(id); return Reflect.get(target, key) as unknown; } }));
+  for (const [id, entry] of posts) {
+    posts.set(id, { ...entry, revisions: new Proxy(entry.revisions, { get: (target, key) => { opened.add(id); return Reflect.get(target, key) as unknown; } }) });
   }
   const span = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const cases = [
@@ -157,7 +158,10 @@ test("a page opens no post past the first one that it leaves for the next page, 
     for (const c of cases) {
       opened.clear();
       const page = service.feed(viewer, kind, targetId, { limit: c.limit, ...(c.after === undefined ? {} : { cursor: at(c.after) }) });
-      assert.deepEqual([...opened], c.opened.map(i => n[i]), `${kind}: ${c.name}, posts opened`);
+      // Only the home feed looks through the posts of others. An asset or profile feed
+      // walks its own list, and opens a foreign post only when that is the cursor.
+      const expected = kind === "home" ? c.opened : c.opened.filter(i => !foreign(i) || i === c.after);
+      assert.deepEqual([...opened], expected.map(i => n[i]), `${kind}: ${c.name}, posts opened`);
       assert.deepEqual(ids(page.items), c.shown.map(i => n[i]), `${kind}: ${c.name}`);
       assert.equal(page.nextCursor, c.next === undefined ? undefined : at(c.next), `${kind}: ${c.name}, next cursor`);
     }

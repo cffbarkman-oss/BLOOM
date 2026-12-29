@@ -102,11 +102,11 @@ test("invalid closing fills and price denominators fail through both APIs", () =
   }
 });
 
-test("portfolio currently looks up inherited price keys", () => {
+test("portfolio looks up own price keys only", () => {
   const fills = [trade(1, "buy", 3n, 10n, "constructor")];
-  // The default price map currently supplies Object.prototype.constructor by mistake.
-  assert.throws(() => portfolio(fills, wallet), TypeError);
-  assert.deepEqual(portfolio(fills, wallet, Object.create(null)).unvalued, ["constructor"]);
+  // Object.prototype.constructor is not a price, so a plain map without that key acts like a bare one.
+  assert.deepEqual(portfolio(fills, wallet).unvalued, ["constructor"]);
+  assert.deepEqual(portfolio(fills, wallet), portfolio(fills, wallet, Object.create(null)));
   assert.equal(portfolio(fills, wallet, { constructor: mark }).unrealizedPnl, 1n);
 });
 
