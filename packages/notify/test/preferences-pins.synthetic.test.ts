@@ -214,7 +214,8 @@ test("a revoked channel stays silent through reads, repeated opt-outs and refuse
       for (const enabled of ["true", 1, undefined, null]) {
         refuses(() => engine.setPreference("user-a", optIn({ channel, enabled: enabled as unknown as boolean })), PREFERENCE, String(enabled));
       }
-      engine.setPreference("user-a", optIn({ channel, enabled: false }));
+      // Only every other step repeats the opt-out. The next event after a skipped step shows a read or refused edit that undid it.
+      if (missed.length % 2 === 0) engine.setPreference("user-a", optIn({ channel, enabled: false }));
     }
     assert.equal(missed.length, 12);
 
