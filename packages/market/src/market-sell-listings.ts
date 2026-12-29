@@ -269,8 +269,9 @@ function exactFields<K extends string>(record: unknown, keys: readonly K[]): Rea
   return Object.fromEntries(keys.map(key => [key, ownValue(record, key)])) as Record<K, unknown>;
 }
 
+/** The length comes first: decoding base58 costs far more than linear time, and a request can carry any text. */
 function isAddress(value: unknown): value is string {
-  if (typeof value !== "string") return false;
+  if (typeof value !== "string" || value.length < 32 || value.length > 44) return false;
   try { new PublicKey(value); return true; } catch { return false; }
 }
 

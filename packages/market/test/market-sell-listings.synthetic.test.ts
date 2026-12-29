@@ -219,6 +219,30 @@ test("a request that is not plain data is refused unread", () => {
   assert.equal(ran, 0);
 });
 
+test("an address of any length is refused before it is decoded", () => {
+  const { alice, sales, show } = setup();
+  const long = "z".repeat(262_144); // decoding this takes most of a minute of CPU time
+  const refusedQuickly = (name: string, refusal: () => void): void => {
+    const start = process.cpuUsage();
+    refusal();
+    const { user, system } = process.cpuUsage(start);
+    assert.ok(user + system < 2_000_000, `${name} used ${(user + system) / 1000} ms of CPU time`);
+  };
+  refusedQuickly("tokenMint", () =>
+    assert.deepEqual(problemsOf(alice.prepare(create({ tokenMint: long }))), ["not-in-marketplace:project"]));
+  refusedQuickly("seller", () => assert.throws(() => sales.forSeller(long), { name: "TypeError", message: "Invalid seller identity" }));
+  refusedQuickly("quoteMints", () => assert.throws(() => setup({ quoteMints: [long] }), TypeError));
+  for (const field of ["seller", "tokenMint", "quoteMint"]) {
+    show(listed({ [field]: long }));
+    refusedQuickly("observed " + field, () =>
+      assert.equal((sales.listing("listing-1") as { reason?: string }).reason, "unreadable"));
+  }
+
+  const shortest = "1".repeat(32), longest = address(255);
+  assert.deepEqual([shortest.length, longest.length], [32, 44]);
+  for (const seller of [shortest, longest]) assert.equal(sales.forSeller(seller).seller, seller, "both ends of the range still pass");
+});
+
 test("a listing that cannot be bought is unavailable everywhere, for the same reason", () => {
   const cases: readonly (readonly [string, SellListingUnavailableReason, object, ((s: ReturnType<typeof setup>) => void)?])[] = [
     ["sold", "sold", { soldUnits: 100n, removed: true }],
