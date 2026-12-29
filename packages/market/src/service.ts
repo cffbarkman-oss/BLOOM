@@ -244,7 +244,9 @@ export class MarketService {
       throw new ListingConflictError("Use listing workflow for managed assets; canonical identity is required");
   }
 
-  private updateIndex(rows: ReadonlyMap<ProjectId, DiscoveryRow>): void {
+  /** `quick` is for a listing write: only listings with a new stored revision are read
+   * in full. Search still confirms each project it shows with a full read. */
+  private updateIndex(rows: ReadonlyMap<ProjectId, DiscoveryRow>, quick = false): void {
     if (!this.options.searchStore) return;
     if (reconCompliance("promotion").state !== "allow") {
       // No publication or persistence in non-test profiles. Discard derived
@@ -254,7 +256,7 @@ export class MarketService {
       return;
     }
     this.indexUnavailable = true;
-    const listed = this.listed(rows);
+    const listed = this.listed(rows, quick);
     // Do not publish an in-memory index before its local snapshot is acknowledged.
     this.index = this.options.searchStore.rebuild(listed.map(row => this.document(row)));
     this.indexedIds = new Set(listed.map(row => row.id));
@@ -553,7 +555,7 @@ export class MarketService {
     if (!row) return null;
     this.assertLegacyMutationAllowed(row);
     const detail = this.options.listings.review({ projectId, origin: this.inputs.get(projectId)?.origin ?? { status: "unknown" } }, actorId, at);
-    this.updateIndex(this.rows);
+    this.updateIndex(this.rows, true);
     return marketCopy({ ...detail, state: "observed" as const, coverage: { examined: detail.history.length, total: null } });
   }
 
@@ -564,7 +566,7 @@ export class MarketService {
     if (!row) return null;
     this.assertLegacyMutationAllowed(row);
     const detail = this.options.listings.delist(projectId, reason, actorId, at);
-    if (detail !== null) this.updateIndex(this.rows);
+    if (detail !== null) this.updateIndex(this.rows, true);
     return detail === null ? null : marketCopy({ ...detail, state: "observed" as const, coverage: { examined: detail.history.length, total: null } });
   }
 }
