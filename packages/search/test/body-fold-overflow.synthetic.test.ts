@@ -195,12 +195,12 @@ test("the raw body limit and lone surrogates are still refused", () => {
   }
 });
 
-test("a name, title or query that folds past the bound is still refused", () => {
+test("a name or query that folds past the bound is still refused", () => {
   const body = numbered(ELLIPSIS);
   for (const read of [foldText, tokenize, confusableSkeleton]) assert.throws(() => read(body), refused, read.name);
   const title = "Orchard " + LIGATURE.repeat(300);
   assert.ok(title.length <= MAX_TITLE_LENGTH);
-  for (const kind of ["project", "token", "profile", "post"] as const) {
+  for (const kind of ["project", "token", "profile", "room"] as const) {
     const index = new SearchIndex();
     index.upsert(row({ kind, text: body }));
     assert.equal(index.search("orchard", everyone).total, 1, kind);

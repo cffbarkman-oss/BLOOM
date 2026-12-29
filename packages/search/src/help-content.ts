@@ -1,5 +1,6 @@
-import { HelpContentStore, type HelpContentRevision } from "@bark/community";
+import { HelpContentStore, type HelpContentKind, type HelpContentRevision } from "@bark/community";
 import { SearchIndex } from "./search.js";
+import type { SearchFacetOptions } from "./types.js";
 
 /** Trusted backend result, not a public wire DTO. The route maps revisions
  * to public fields and removes editorial identities. */
@@ -9,6 +10,9 @@ export interface HelpContentSearchResult {
   readonly items: readonly HelpContentRevision[];
   readonly total: number;
   readonly suggestions: readonly string[];
+  /** Counts of `items` by article or checklist, which add up to `total`. Present
+   * only when the caller asked for it. */
+  readonly facets?: { readonly kind: Readonly<Record<HelpContentKind, number>> };
 }
 
 /** Dedicated prompt-64 text index, rebuilt from the current published view.
@@ -30,8 +34,14 @@ export interface HelpContentSearchResult {
  * well-formedness and terms stay the index contract. An empty,
  * whitespace-only or term-less punctuation query is refused with a
  * RangeError, never answered as an empty match, and the route answers 400.
- * The result is a frozen five-field envelope, and its two arrays are frozen too. */
-export function searchHelpContent(store: HelpContentStore, locale: string, q: string): HelpContentSearchResult {
+ * The result is a frozen five-field envelope, and its two arrays are frozen too.
+ * `facets: true` adds a sixth field, frozen as well.
+ *
+ * A title or body that folding makes too long is indexed up to the last whole
+ * word that fits. So one article cannot stop the search for its locale. */
+export function searchHelpContent(
+  store: HelpContentStore, locale: string, q: string, options?: SearchFacetOptions,
+): HelpContentSearchResult {
   // Read `list` once: a getter cannot hand the check and the call different values.
   const list: unknown = store !== null && typeof store === "object" ? (store as { readonly list?: unknown }).list : undefined;
   if (typeof list !== "function") throw new TypeError("help content search: store must be an object with a list method");
@@ -56,10 +66,14 @@ export function searchHelpContent(store: HelpContentStore, locale: string, q: st
     viewerId: null,
     canView: doc => doc.kind === "post" && bySlug.has(doc.id),
   });
+  const items = Object.freeze(result.items.map(hit => bySlug.get(hit.subjectId)!));
+  const count = (kind: HelpContentKind) => items.filter(row => row.kind === kind).length;
   const page: HelpContentSearchResult = {
-    synthetic: true, rankingVersion: result.rankingVersion,
-    items: Object.freeze(result.items.map(hit => bySlug.get(hit.subjectId)!)),
+    synthetic: true, rankingVersion: result.rankingVersion, items,
     total: result.total, suggestions: Object.freeze([...result.suggestions]),
+    ...(options?.facets === true ? { facets: Object.freeze({
+      kind: Object.freeze({ article: count("article"), checklist: count("checklist") }),
+    }) } : {}),
   };
   return Object.freeze(page);
 }
