@@ -807,6 +807,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/frontier/src/decision.ts](../../packages/frontier/src/decision.ts) | `./decisions.json` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `../../../../docs/frontier-todos.md` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `../../config/harness.synthetic.json` |
+| [packages/harness/src/devnet-rehearsal-scenarios.ts](../../packages/harness/src/devnet-rehearsal-scenarios.ts) | `.devnet.json` |
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `.synthetic.json` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `ledger.synthetic.jsonl` |
 | [packages/harness/src/seed.ts](../../packages/harness/src/seed.ts) | `dataset.synthetic.json` |
@@ -1325,6 +1326,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/notify/src/lifecycle-kinds.ts](../../packages/notify/src/lifecycle-kinds.ts) | `JSON.stringify`, `text` |
 | [packages/notify/src/preferences.ts](../../packages/notify/src/preferences.ts) | `parseNotificationConfig`, `parsePreference` |
 | [packages/notify/src/sources.ts](../../packages/notify/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/orderentry/src/hyperliquid-order-preview.ts](../../packages/orderentry/src/hyperliquid-order-preview.ts) | `BigInt` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
@@ -1400,6 +1402,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/server/src/routes/social/http.ts](../../packages/server/src/routes/social/http.ts) | `JSON.stringify` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `JSON.parse`, `JSON.stringify`, `URL`, `json` |
 | [packages/simulate/src/honeypot.ts](../../packages/simulate/src/honeypot.ts) | `JSON.stringify` |
+| [packages/simulate/src/hyperliquid-liquidation-view.ts](../../packages/simulate/src/hyperliquid-liquidation-view.ts) | `BigInt` |
 | [packages/solana/src/account-data.ts](../../packages/solana/src/account-data.ts) | `Buffer.from`, `decodeAccountData` |
 | [packages/solana/src/base58.ts](../../packages/solana/src/base58.ts) | `BigInt`, `Number.parseInt`, `decodeBase58`, `encodeBase58` |
 | [packages/solana/src/bytes.ts](../../packages/solana/src/bytes.ts) | `BigInt`, `Buffer.from`, `Number.parseInt`, `TextEncoder` |
