@@ -1,5 +1,5 @@
 /**
- * Pre-flight health check for the next indexer batch.
+ * Pre-flight health check for the next indexer batch, and the repair of holes below its cursor.
  *
  * `summarizeIndexerCheckpointHealth` takes what an indexer holds before it processes anything: the
  * stored checkpoint text and the transactions its feed delivered. It walks the steps of
@@ -18,18 +18,28 @@
  * "consistent" does not mean complete. A batch cannot show a transaction that the feed left out.
  * `overlap` says what is known about the seam between the cursor and the batch.
  *
- * Pure: it opens no store, changes no input and has no clock. It is async because resumeCursor is.
+ * The audit is pure: it opens no store, changes no input and has no clock. It is async because
+ * resumeCursor is. `runCheckedCheckpointedBatch` runs it first and stops the batch when it refuses.
+ *
+ * A hole is a transaction below the cursor slot that nothing proves processed. The normal batch never
+ * delivers it. `recordCheckpointHoles` keeps holes in a separate store that the host injects. The
+ * checkpoint format does not change. `recoverCheckpointHoles` fetches their slots again and clears a
+ * hole only after the host's callback has processed its whole slot.
  */
 
-import { MAX_SLOT_SIGNATURES, withoutRepeats, type CheckpointBoundOptions } from "./checkpoint-file.js";
+import type { SlotRange } from "@bark/stream";
+import { runBoundedCheckpointedBatch, withoutRepeats, type BoundedBatchResult } from "./checkpoint-file.js";
 import {
   CheckpointError,
+  MAX_SLOT_SIGNATURES,
   advanceCheckpoint,
   decodeCheckpoint,
   encodeCheckpoint,
   pendingAfter,
   resumeCursor,
+  type CheckpointBoundOptions,
   type CheckpointErrorCode,
+  type CheckpointStore,
   type CheckpointTransaction,
   type IndexerCheckpoint,
   type ResumeCursor,
@@ -227,4 +237,263 @@ export async function summarizeIndexerCheckpointHealth(input: CheckpointHealthIn
   known = { ...known, slotSignatures: next === null ? 0 : next.slotSignatures.length };
   if (next !== null && next.slotSignatures.length > limit) return refused(overLimit("next", next, limit));
   return Object.freeze({ status: "consistent", refusal: null, ...known, next });
+}
+
+/** The pre-batch check refused. The batch did not run: nothing was processed and nothing was written. */
+export class CheckpointHealthError extends Error {
+  constructor(readonly code: CheckpointHealthCode, readonly health: CheckpointHealth, detail: string) {
+    super("the pre-batch check stopped the batch (" + code + "): " + detail);
+    this.name = "CheckpointHealthError";
+  }
+}
+
+export interface CheckedBatchOptions extends CheckpointBoundOptions {
+  /**
+   * The latest checkpoint the host knows was committed: `checkpoint` of its last batch, or null when it
+   * knows that none was. A host that does not know must say undefined. A restored checkpoint then goes
+   * unnoticed, and `health.lineage` reads "not-checked".
+   */
+  readonly lastCommitted: IndexerCheckpoint | null | undefined;
+}
+
+export interface CheckedBatchResult<T extends CheckpointTransaction, R> extends BoundedBatchResult<T, R> {
+  /** The report the batch passed. Its `overlap` and `lineage` say what the check could not see. */
+  readonly health: CheckpointHealth;
+}
+
+/**
+ * `runBoundedCheckpointedBatch` behind the health check. Any refusal is thrown as a
+ * CheckpointHealthError before the callback runs, and the store stays untouched. Its `code` is
+ * "cursor-regression" for a restored checkpoint and "slot-regression" for a transaction below the
+ * cursor slot. The batch alone lets both pass. An error from reading the store is thrown unchanged.
+ */
+export async function runCheckedCheckpointedBatch<T extends CheckpointTransaction, R>(
+  store: CheckpointStore,
+  transactions: readonly T[],
+  handle: (pending: T[]) => R | Promise<R>,
+  options: CheckedBatchOptions,
+): Promise<CheckedBatchResult<T, R>> {
+  const { lastCommitted, maxSlotSignatures } = options;
+  const bounds = maxSlotSignatures === undefined ? {} : { maxSlotSignatures };
+  // Copied before the first await, so the batch runs on exactly the list that was checked.
+  const delivered = Array.isArray(transactions) ? [...transactions] : transactions;
+  const stored = await store.read();
+  const health = await summarizeIndexerCheckpointHealth({ stored, transactions: delivered, lastCommitted, ...bounds });
+  if (health.refusal !== null) throw new CheckpointHealthError(health.refusal.code, health, health.refusal.detail);
+  // The batch resumes from the checked text, even if a second read would return another one.
+  // The derived object keeps its class, so a FileCheckpointStore still applies its own bound.
+  const checked: CheckpointStore = Object.create(store, {
+    read: { value: () => stored },
+    write: { value: (text: string) => store.write(text) },
+  });
+  return { ...(await runBoundedCheckpointedBatch(checked, delivered, handle, bounds)), health };
+}
+
+/** A transaction below the cursor slot that nothing proves processed. No later batch delivers it. */
+export interface CheckpointHole {
+  readonly slot: number;
+  readonly signature: string;
+}
+
+/**
+ * Persistence for the open holes. The host injects it, like the CheckpointStore. The holes are plain
+ * JSON data. One writer per store: never record and recover on it at the same time.
+ */
+export interface HoleStore {
+  /** The stored holes, or null when none were ever written. */
+  read(): readonly CheckpointHole[] | null | Promise<readonly CheckpointHole[] | null>;
+  /** Replace the stored holes atomically. */
+  write(holes: readonly CheckpointHole[]): void | Promise<void>;
+}
+
+/** Fresh copies that hold only the slot and the signature, each signature once. Throws on bad data. */
+function holesOf(list: readonly CheckpointTransaction[]): CheckpointHole[] {
+  const copies = Array.from(list, (entry) => Object.freeze({ slot: entry?.slot, signature: entry?.signature }));
+  return withoutRepeats(copies);
+}
+
+/** Reads the open holes. Damaged data is refused: reading it as "no holes" would lose them. */
+async function openHoles(store: HoleStore): Promise<CheckpointHole[]> {
+  const stored: unknown = await store.read();
+  if (stored === null) return [];
+  if (!Array.isArray(stored)) throw new CheckpointError("corrupt", "stored holes refused: not a list");
+  try {
+    return holesOf(stored);
+  } catch (error) {
+    throw new CheckpointError("corrupt", "stored holes refused: " + refusalFrom("stored", error).detail);
+  }
+}
+
+/**
+ * Adds transactions to the open holes, for example `olderSkipped` of a batch, and returns all open
+ * holes. One that is already open is not added again. Leave out what the sink is known to hold: the
+ * checkpoint cannot tell a lost transaction from an old one that a feed page repeats. A signature
+ * at two different slots is refused, and then nothing is written.
+ */
+export async function recordCheckpointHoles(
+  store: HoleStore,
+  found: readonly CheckpointTransaction[],
+): Promise<readonly CheckpointHole[]> {
+  const added = holesOf(found);
+  const open = await openHoles(store);
+  const all = holesOf([...open, ...added]);
+  if (all.length > open.length) await store.write(Object.freeze(all));
+  return Object.freeze(all);
+}
+
+/**
+ * The injected data source: every finalized transaction in the slot range, both ends included. It is
+ * called like the provider of `runBackfill` in @bark/stream. It must throw when it cannot read the
+ * whole range. A reply that lacks a recorded hole is refused. Any other gap in it stays invisible.
+ */
+export type HoleSource<T extends CheckpointTransaction> = (range: SlotRange) => readonly T[] | Promise<readonly T[]>;
+
+export interface HoleRecoveryOptions {
+  /** Most slots in one fetch; defaults to 500. A lower value splits a range that keeps failing. */
+  readonly maxSlotsPerFetch?: number;
+  /** Most fetches in one call, failed ones included; defaults to 16. */
+  readonly maxFetches?: number;
+}
+
+export interface HoleRecoveryFailure {
+  readonly range: SlotRange;
+  /**
+   * - "fetch-failed": the source threw. `cause` is what it threw.
+   * - "reply-invalid": the reply is no list of transactions in the range, or it contradicts itself or a hole.
+   * - "reply-incomplete": the reply lacks a hole, so its slot was not read in full.
+   */
+  readonly reason: "fetch-failed" | "reply-invalid" | "reply-incomplete";
+  /** The holes that stay open because of this failure. */
+  readonly holes: readonly CheckpointHole[];
+  /** One plain line. It never repeats the text of `cause`. */
+  readonly detail: string;
+  /** Only for "fetch-failed". It can name an endpoint, so redact it before logging. */
+  readonly cause?: unknown;
+}
+
+export interface HoleRecovery {
+  /** Fetches made, failed ones included. */
+  readonly fetches: number;
+  /** Transactions the callback received. */
+  readonly delivered: number;
+  /** Holes cleared by this call, each after its slot was processed. */
+  readonly recovered: readonly CheckpointHole[];
+  readonly failures: readonly HoleRecoveryFailure[];
+  /** Holes still open: failed, or not tried within `maxFetches`. Empty means that all are repaired. */
+  readonly open: readonly CheckpointHole[];
+}
+
+function positive(name: string, value: number): number {
+  if (!Number.isSafeInteger(value) || value < 1) throw new RangeError(name + " must be a positive safe integer");
+  return value;
+}
+
+/** The transactions of the reply, each one once, or the reason why the reply is refused. */
+function checkReply<T extends CheckpointTransaction>(reply: unknown, range: SlotRange, slotOf: ReadonlyMap<string, number>): T[] | string {
+  if (!Array.isArray(reply)) return "the reply is not a list of transactions";
+  let once: T[];
+  try {
+    once = withoutRepeats(reply as T[]);
+  } catch (error) {
+    return refusalFrom("batch", error).detail;
+  }
+  for (const { slot, signature } of once) {
+    if (slot < range.from || slot > range.to) return "the reply holds a transaction at slot " + slot + ", outside the range";
+    const recorded = slotOf.get(signature);
+    if (recorded !== undefined && recorded !== slot) return "a hole recorded at slot " + recorded + " came back at slot " + slot;
+  }
+  return once;
+}
+
+/**
+ * Fetches the slots that hold open holes, hands their transactions to `handle` and clears the holes.
+ *
+ * Only slots with a hole are fetched. Neighbouring ones share a fetch, and both options bound the work
+ * of one call. A slot is handed over whole or not at all: the reply must hold every hole recorded in
+ * it. Its holes are cleared once `handle` has completed. Then the next fetch starts, so a later failure
+ * never repeats a cleared slot.
+ *
+ * A failed fetch or a refused reply is reported, its holes stay open, and the other holes go on. When
+ * the budget ends first, failed holes move behind the ones not tried yet. So a range that always
+ * fails cannot block the rest. An error from `handle` or the store is thrown at once.
+ *
+ * `handle` can be the sink of the normal batch. It needs the same idempotence by event id. A slot
+ * can hold transactions that were processed before, next to the lost one. A crash between `handle` and
+ * the write delivers that range again.
+ */
+export async function recoverCheckpointHoles<T extends CheckpointTransaction>(
+  store: HoleStore,
+  source: HoleSource<T>,
+  handle: (transactions: T[]) => unknown,
+  options: HoleRecoveryOptions = {},
+): Promise<HoleRecovery> {
+  const maxSlots = positive("maxSlotsPerFetch", options.maxSlotsPerFetch ?? 500);
+  const maxFetches = positive("maxFetches", options.maxFetches ?? 16);
+  let open = await openHoles(store);
+  let untried = open;
+  const slotOf = new Map(open.map((hole) => [hole.signature, hole.slot]));
+  const failed = new Set<string>();
+  const failures: HoleRecoveryFailure[] = [];
+  const recovered: CheckpointHole[] = [];
+  let fetches = 0;
+  let delivered = 0;
+
+  while (untried.length > 0 && fetches < maxFetches) {
+    const slots = new Set(untried.map((hole) => hole.slot));
+    const from = untried[0]!.slot;
+    let to = from;
+    while (to - from + 1 < maxSlots && slots.has(to + 1)) to += 1;
+    const range = Object.freeze({ from, to });
+    const wanted = untried.filter((hole) => hole.slot >= from && hole.slot <= to);
+    untried = untried.filter((hole) => hole.slot < from || hole.slot > to);
+    const fail = (failure: Omit<HoleRecoveryFailure, "range">): void => {
+      for (const hole of failure.holes) failed.add(hole.signature);
+      failures.push(Object.freeze({ range, ...failure, holes: Object.freeze([...failure.holes]) }));
+    };
+
+    fetches += 1;
+    let reply: unknown;
+    try {
+      reply = await source({ from, to });
+    } catch (cause) {
+      fail({ reason: "fetch-failed", holes: wanted, detail: "the source could not read the range", cause });
+      continue;
+    }
+    const transactions = checkReply<T>(reply, range, slotOf);
+    if (typeof transactions === "string") {
+      fail({ reason: "reply-invalid", holes: wanted, detail: transactions });
+      continue;
+    }
+    const found = new Set(transactions.map((tx) => tx.signature));
+    const lacking = wanted.filter((hole) => !found.has(hole.signature));
+    const partial = new Set(lacking.map((hole) => hole.slot));
+    if (lacking.length > 0) {
+      const detail = "the reply lacks " + lacking.length + " of " + wanted.length + " recorded holes";
+      fail({ reason: "reply-incomplete", holes: wanted.filter((hole) => partial.has(hole.slot)), detail });
+    }
+    const repaired = wanted.filter((hole) => !partial.has(hole.slot));
+    if (repaired.length === 0) continue;
+
+    const whole = transactions.filter((tx) => !partial.has(tx.slot));
+    delivered += whole.length;
+    await handle(whole);
+    // Read again: a hole recorded while the slot was fetched or processed must not be overwritten.
+    const cleared = new Set(repaired.map((hole) => hole.signature));
+    open = (await openHoles(store)).filter((hole) => !cleared.has(hole.signature));
+    await store.write(Object.freeze([...open]));
+    for (const hole of repaired) recovered.push(hole);
+  }
+
+  if (failed.size > 0 && untried.length > 0) {
+    const now = await openHoles(store);
+    open = [...now.filter((hole) => !failed.has(hole.signature)), ...now.filter((hole) => failed.has(hole.signature))];
+    await store.write(Object.freeze([...open]));
+  }
+  return Object.freeze({
+    fetches,
+    delivered,
+    recovered: Object.freeze(recovered),
+    failures: Object.freeze(failures),
+    open: Object.freeze(open),
+  });
 }
