@@ -37,7 +37,7 @@ const ODD_FIELDS: readonly Record<string, unknown>[] = [
 ];
 
 /** The rule written the slow way: copy every event, then filter all fills once per mint. */
-function reference(events: readonly EventEnvelope[], wallet: string, stale: boolean): unknown {
+function reference(events: readonly EventEnvelope[], wallet: string, stale: boolean, gaps: boolean): unknown {
   const extraction = fillsFromEvents([...events], wallet);
   const identity = (fill: Quote) => JSON.stringify([fill.quoteMint ?? null,
     fill.quoteDecimals ?? (fill.quoteMint === NATIVE ? 9 : null)]);
@@ -75,6 +75,9 @@ function reference(events: readonly EventEnvelope[], wallet: string, stale: bool
       ...(totals.size > 1 ? ["total PnL (positions in more than one quote denomination; not in a single unit)"] : []),
       ...(extraction.malformed > 0 ? ["exact PnL (malformed trades)"] : []),
       ...(extraction.unknownCost > 0 ? ["exact PnL (unknown trade costs excluded)"] : []),
+      ...(extraction.grossQuote > 0 ? ["exact PnL (venue fees not included)"] : []),
+      ...(gaps ? ["exact PnL and holdings (trade history has known gaps)"] : []),
+      ...(stale ? ["exact PnL and holdings (trade history unknown)"] : []),
       ...(stale ? ["history (last verified view; freshness unknown)"] : []),
     ],
   }, (_key, value) => typeof value === "bigint" ? value.toString() : value));
@@ -121,8 +124,11 @@ function check(h: Host, seen?: Set<string>): void {
   for (const wallet of [...WALLETS, EMPTY]) {
     const { status, headers, body } = h.get(wallet);
     const stale = h.store.markerHistoryPage("", 1).stale === true;
+    const history = h.store.historyStatus();
+    const gaps = !stale && (history.unknownExtent || history.unknownIntervals.length > 0 ||
+      history.malformedRows > 0 || history.conflicts > 0 || history.quarantined > 0);
     assert.equal(status, 200);
-    assert.deepEqual(body, reference(before, wallet, stale));
+    assert.deepEqual(body, reference(before, wallet, stale, gaps));
     assert.equal(headers["x-bark-history-stale"], stale ? "true" : undefined);
     if (wallet === EMPTY) assert.equal(body.fills, 0);
     for (const entry of body.missing) seen?.add(entry);
@@ -202,6 +208,8 @@ test("synthetic: wallet reads equal the copying reference across appends, enrich
   assert.deepEqual([...seen].sort(), [
     "exact PnL (malformed trades)", "exact PnL (mixed quote denominations)", "exact PnL (sells exceed recorded buys)",
     "exact PnL (unknown fill order)", "exact PnL (unknown trade costs excluded)",
+    "exact PnL (venue fees not included)", "exact PnL and holdings (trade history has known gaps)",
+    "exact PnL and holdings (trade history unknown)",
     "history (last verified view; freshness unknown)", "labels (no label store on this server)",
     "more than two quote totals", "position in a quote without decimals", "position in an unnamed quote", "position in mint __proto__",
     "total PnL (positions in more than one quote denomination; not in a single unit)", "total over several positions",
