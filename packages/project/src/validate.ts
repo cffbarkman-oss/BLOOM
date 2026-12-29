@@ -76,7 +76,7 @@ const notData = Symbol("not a data field");
 class Captured {
   /** Refused wherever it stands while "other". Only a complete read of plain data changes that. */
   shape: "record" | "list" | "other" = "other";
-  /** Own string-named fields of a record. For "other", at most the tags that choose the message. */
+  /** Own string-named fields. For "other" they may be incomplete and only choose the message. */
   readonly fields = Object.create(null) as Dict;
   /** Elements of a dense array that has no other fields. */
   readonly items: unknown[] = [];
