@@ -484,8 +484,8 @@ export class SearchIndex {
     if (input.kind === "not-recognised") return { query: input, loaded, total: 0, items: [] };
     const found = this.liveText().search(input.kind === "text" ? input.text : input.kind === "mint" ? input.mint : input.address, {
       viewerId: audience?.viewerId ?? null,
-      // A missing or malformed audience throws here, and that denies.
-      canView: doc => audience.canView(this.#liveAssets.get(doc.id)!.asset!) === true,
+      // `search` denies any answer but true, and a missing audience, which throws here.
+      canView: doc => audience.canView(this.#liveAssets.get(doc.id)!.asset!),
     });
     const matches = input.kind === "text" ? found.items : found.items.filter(item => item.components.exactAddress);
     const assets = matches.map(item => this.#liveAssets.get(item.subjectId)!.asset!);

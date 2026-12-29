@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { RpcEventSource, type PrivacyVisibility } from "@bark/projection";
 import {
   DEFAULT_LIVE_ASSET_LIMIT, MAX_LIVE_ASSET_BATCH, MAX_LIVE_ASSET_LIMIT, MAX_LIVE_ASSETS, MAX_PASTE_LENGTH, MAX_QUERY_LENGTH,
-  SearchIndex, isMintAddress, type LiveAsset, type LiveAssetAudience, type LiveAssetObservation, type LiveAssetResponse,
+  SearchIndex, isMintAddress, resolveAssetQuery, type LiveAsset, type LiveAssetAudience, type LiveAssetObservation, type LiveAssetResponse,
   type LiveAssetSearchOptions, type SearchDocument,
 } from "../src/index.js";
 
@@ -140,6 +140,11 @@ test("the newest slot wins and a rename withdraws the old words", () => {
   assert.equal(index.observeLiveAssets([asset(1, { slot: 105, name: "Maple", symbol: "MAPLE" }), asset(1, { slot: 104 })]).superseded, 1);
   assert.equal(find(index, "cedar").total, 0);
   assert.deepEqual(find(index, "maple").items.map(item => [item.name.value, item.slot]), [["Maple", 105]]);
+  // Each label is compared by itself.
+  index.observeLiveAssets([asset(1, { slot: 106, name: "Birch", symbol: "MAPLE" })]);
+  assert.equal(find(index, "birch").total, 1);
+  index.observeLiveAssets([asset(1, { slot: 107, name: "Birch", symbol: "BIR" })]);
+  assert.equal(find(index, "maple").total, 0);
 });
 
 test("viewer checks run before totals and flags, and deny on failure", () => {
@@ -234,6 +239,7 @@ test("query, page and batch bounds hold", () => {
   assert.equal(find(index, link + "y".repeat(MAX_PASTE_LENGTH - link.length)).total, 1);
   for (const query of ["", " ", "$", "c".repeat(MAX_QUERY_LENGTH + 1), link + "y".repeat(MAX_PASTE_LENGTH - link.length + 1), "\uD800", 7])
     assert.throws(() => find(index, query as string), RangeError);
+  assert.throws(() => resolveAssetQuery("c".repeat(MAX_QUERY_LENGTH + 1)), RangeError);
   for (const extra of [{ limit: 0 }, { limit: MAX_LIVE_ASSET_LIMIT + 1 }, { limit: 1.5 }, { now: -1 }, { now: Number.NaN },
     { freshnessLimitSeconds: -1 }, { freshnessLimitSeconds: Infinity }]) assert.throws(() => find(index, "cedar", extra), RangeError);
   assert.throws(() => index.observeLiveAssets(Array.from({ length: MAX_LIVE_ASSET_BATCH + 1 }, () => asset(1))), RangeError);
@@ -307,6 +313,15 @@ test("a deleted owner's live assets leave search, export and memory", () => {
     assert.equal(index.observeLiveAssets([asset(3)]).withheld, 1);
     assert.deepEqual(mints(find(index, "cedar")), [mint(2)]);
   }
+});
+
+test("an owner removal without a sidecar leaves nothing behind", () => {
+  const index = indexOf(asset(1, { ownerId: "alice" }));
+  assert.equal(index.removeOwner("alice").length, 1);
+  assert.equal(find(index, "cedar").loaded, false);
+  // The host decides whether the owner may return. The same read is then indexed in full.
+  assert.equal(index.observeLiveAssets([asset(1, { ownerId: "alice" })]).indexed, 1);
+  assert.equal(find(index, "cedar").total, 1);
 });
 
 test("outside the test profile only assets with a known external origin are found", async () => {
