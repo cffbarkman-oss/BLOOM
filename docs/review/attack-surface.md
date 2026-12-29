@@ -611,9 +611,9 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:172` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
 | `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts:101` |
-| `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
-| `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
-| `BARK_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/ci-optional.mjs:16`, `scripts/fetcher-rpc.mjs:14`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:170`, `scripts/record-rpc.mjs:189` |
+| `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:52`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
+| `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:39` |
+| `BARK_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:28`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/ci-optional.mjs:16`, `scripts/fetcher-rpc.mjs:14`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/program-drift.mjs:170`, `scripts/record-rpc.mjs:189` |
 | `BARK_SECRET_SCAN_BEFORE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/security-scan-io.mjs:101` |
 | `BARK_SECRET_SCAN_EVENT` | `.github/workflows/ci.yml (environment declaration)`, `scripts/security-scan-io.mjs:85`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts:9` |
@@ -1079,7 +1079,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/quiet-fetch.ts](../../packages/cli/src/quiet-fetch.ts) | `fetch(url)` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
-| [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
+| [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)`, `fetchImpl(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
 | [packages/rpc/src/read-plan.ts](../../packages/rpc/src/read-plan.ts) | `fetchImpl(url)` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `createHttpServer((handler/options))` |
@@ -1339,9 +1339,10 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/projection/src/indexer-adapter.ts](../../packages/projection/src/indexer-adapter.ts) | `text` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `Buffer.from`, `deserialize` |
 | [packages/projection/src/pipeline.ts](../../packages/projection/src/pipeline.ts) | `Buffer.from`, `JSON.stringify`, `decode`, `decodePipelineEvent`, `normalizePipelineRecords`, `parseProgramRegistry`, `text`, `validatePipelineState` |
+| [packages/projection/src/projection-live-balances.ts](../../packages/projection/src/projection-live-balances.ts) | `BigInt`, `Buffer.from` |
 | [packages/projection/src/projection.ts](../../packages/projection/src/projection.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/projection/src/source.ts](../../packages/projection/src/source.ts) | `Buffer.from`, `text` |
-| [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `Buffer.from`, `URL` |
+| [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `.decode`, `.text`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL` |
 | [packages/pumpfun/src/accounts.ts](../../packages/pumpfun/src/accounts.ts) | `decodeBondingCurve`, `decodeGlobalConfig` |
 | [packages/pumpfun/src/curve.ts](../../packages/pumpfun/src/curve.ts) | `BigInt` |
 | [packages/pumpfun/src/decode-transaction.ts](../../packages/pumpfun/src/decode-transaction.ts) | `Buffer.from`, `decodePumpfunTransaction`, `decodePumpfunTransactionDetailed` |
