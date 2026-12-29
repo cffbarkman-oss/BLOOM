@@ -20,6 +20,9 @@ const CAPTURED = "2026-12-27T12:00:00.000Z";
 const EMPTY_LINE = '    <p class="muted">The supplied snapshot held no venue rows.</p>';
 const UNDATED_LINE = '    <p class="muted">Snapshot time not supplied.</p>';
 const DATED_LINE = '    <p class="muted">Snapshot captured ' + CAPTURED + ".</p>";
+// The page is generated twelve hours after the capture.
+const STALE_LINE = "    <p><strong>Stale</strong>: this snapshot is more than 60 s old, so it may be outdated.</p>";
+const AGE_LINE = '    <p class="muted">Snapshot age 12 h 0 min at 2026-12-28T00:00:00.000Z.</p>';
 const TABLE_LINES = [
   "    <table>",
   "    <tr><th>venue a</th><td>2 pair(s), 500 USD liquidity, 10 USD 24h</td></tr>",
@@ -31,9 +34,9 @@ const SPREADS: Array<{ name: string; value: PageHtmlView["spread"]; line: string
   { name: "null", value: null, line: '    <p class="muted">No spread measured: fewer than two venues quoted a price.</p>' },
   { name: "valid", value: spread, line: "    <p>Spread 50.00% between venue a (low 0.5) and venue b (high 0.75). Reported, not averaged.</p>" },
 ];
-const CAPTURES = [
-  { name: "undated", value: undefined, line: UNDATED_LINE },
-  { name: "dated", value: CAPTURED, line: DATED_LINE },
+const CAPTURES: Array<{ name: string; value: string | undefined; label: string[]; lines: string[] }> = [
+  { name: "undated", value: undefined, label: [], lines: [UNDATED_LINE] },
+  { name: "dated", value: CAPTURED, label: [STALE_LINE], lines: [DATED_LINE, AGE_LINE] },
 ];
 
 /** Every line of the Venues section, tags included, or null when the page has no such section. */
@@ -62,7 +65,7 @@ test("an empty snapshot says it held no rows, with no table and no spread", () =
     for (const capture of CAPTURES) {
       assert.deepEqual(
         venueLines({ ...view, venues: [], spread: held.value, venuesCapturedAt: capture.value }),
-        section(EMPTY_LINE, capture.line),
+        section(...capture.label, EMPTY_LINE, ...capture.lines),
         "spread " + held.name + ", " + capture.name,
       );
     }
@@ -74,7 +77,7 @@ test("a filled snapshot states its spread result and its capture time in every c
     for (const capture of CAPTURES) {
       assert.deepEqual(
         venueLines({ ...view, venues: [venue], spread: held.value, venuesCapturedAt: capture.value }),
-        section(...TABLE_LINES, held.line, capture.line),
+        section(...capture.label, ...TABLE_LINES, held.line, ...capture.lines),
         "spread " + held.name + ", " + capture.name,
       );
     }
