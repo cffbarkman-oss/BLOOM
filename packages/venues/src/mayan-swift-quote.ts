@@ -2,7 +2,7 @@ import {
   askOnce, checkAskSettings, isAbsent, ownValue, parseReply, readBaseUnits, readInteger, readNumberText,
 } from "./bridge-ask.js";
 import type { BridgeAskFault, BridgeAskSettings, BridgeQuery, BridgeReply } from "./bridge-ask.js";
-import { checkBridgeTrade } from "./bridge-trade.js";
+import { checkBridgeTrade, maxAmountOn } from "./bridge-trade.js";
 import type { BridgeChain, BridgeTrade, BridgeTradeField } from "./bridge-trade.js";
 
 /**
@@ -77,7 +77,7 @@ export interface MayanSwiftQuote {
  * - `amount-out-of-range`: the amount is too small or too large for Mayan.
  * - `client-outdated`: Mayan wants a newer SDK version than the one Bark names.
  * - `provider-error`: any other refusal by Mayan.
- * - `malformed`: a field has the wrong form.
+ * - `malformed`: a field has the wrong form or exceeds the destination range.
  * - `unsupported-order`: a Swift order of a kind Bark does not offer.
  * - `trade-mismatch`: the quote is for another trade.
  * - `fee-present`: a submit fee or a referrer. Bark asked for neither.
@@ -282,6 +282,8 @@ function readSwiftQuote(raw: unknown, path: string, trade: BridgeTrade, nowSecon
   const decimals = trade.destinationDecimals;
   const outputUnit = orderUnit(decimals);
   const expectedReceive = roundDown(toBaseUnits(expected, decimals), outputUnit);
+  // Both quoted minimums are bounded by the estimate. Check its rounded value before ranking.
+  if (expectedReceive > maxAmountOn(trade.destinationChain)) return no("malformed", "expectedAmountOut");
   const orderMinimum = roundDown(toBaseUnits(minimum, decimals), outputUnit);
   let minReceive = lower(expectedReceive, orderMinimum);
   minReceive = lower(minReceive, roundDown(toBaseUnits(received, decimals), outputUnit));

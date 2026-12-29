@@ -164,18 +164,24 @@ export function readInteger(source: unknown, name: string): number | null {
   return value === 0 ? 0 : value; // Never -0.
 }
 
-function hasOwn(source: unknown, name: PropertyKey): source is Readonly<Record<PropertyKey, unknown>> {
-  return typeof source === "object" && source !== null && Object.hasOwn(source, name);
+/** Inspect once. An own undefined value stays distinct from a missing optional field. */
+function readOwn(source: unknown, name: PropertyKey, missing: null | undefined): unknown {
+  if (typeof source !== "object" || source === null) return missing;
+  const descriptor = Object.getOwnPropertyDescriptor(source, name);
+  if (descriptor === undefined) return missing;
+  if (Object.hasOwn(descriptor, "value")) return descriptor.value;
+  const get = descriptor.get;
+  return get === undefined ? undefined : Reflect.apply(get, source, []);
 }
 
 /** An own property's value. Undefined when it is missing, or when the source is not an object. */
 export function ownValue(source: unknown, name: PropertyKey): unknown {
-  return hasOwn(source, name) ? source[name] : undefined;
+  return readOwn(source, name, undefined);
 }
 
 /** True when the provider did not report the field: it is missing or null. */
 export function isAbsent(source: unknown, name: string): boolean {
-  return !hasOwn(source, name) || source[name] === null;
+  return readOwn(source, name, null) === null;
 }
 
 /** Decimal digits without sign, spaces or leading zeros. 78 digits hold every u256. */
@@ -183,7 +189,7 @@ const BASE_UNITS = /^(?:0|[1-9][0-9]{0,77})$/;
 
 /** A base-unit string as a bigint. Null means not reported, which is never the same as 0. */
 export function readBaseUnits(source: unknown, name: string): bigint | null | "malformed" {
-  if (isAbsent(source, name)) return null;
-  const value = ownValue(source, name);
+  const value = readOwn(source, name, null);
+  if (value === null) return null;
   return typeof value === "string" && BASE_UNITS.test(value) ? BigInt(value) : "malformed";
 }

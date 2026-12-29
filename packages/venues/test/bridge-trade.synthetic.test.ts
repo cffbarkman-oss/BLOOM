@@ -108,15 +108,18 @@ describe("checkBridgeTrade accepts", () => {
   });
 
   test("each field on its only read", () => {
-    for (const field of Object.keys(TO_SOLANA) as (keyof BridgeTrade)[]) {
-      let reads = 0;
-      const input = Object.defineProperty({ ...TO_SOLANA }, field, {
-        enumerable: true,
-        get: () => { reads += 1; return reads === 1 ? TO_SOLANA[field] : "changed"; },
-      });
-      assert.deepEqual(accepted(input), accepted(TO_SOLANA), field);
-      assert.equal(reads, 1, field);
-    }
+    const reads: PropertyKey[] = [];
+    const input = new Proxy({ ...TO_SOLANA }, {
+      get() { throw new Error("unexpected property lookup"); },
+      getOwnPropertyDescriptor(target, field) {
+        const descriptor = Reflect.getOwnPropertyDescriptor(target, field);
+        reads.push(field);
+        Reflect.set(target, field, "changed");
+        return descriptor;
+      },
+    });
+    assert.deepEqual(accepted(input), accepted(TO_SOLANA));
+    assert.deepEqual(reads, Object.keys(TO_SOLANA));
   });
 });
 
@@ -227,11 +230,24 @@ describe("checkBridgeTrade refuses", () => {
     assert.ok(checkBridgeTrade(wrong).ok);
   });
 
+  test("accessors without invoking them", () => {
+    let reads = 0;
+    for (const field of Object.keys(TO_SOLANA) as (keyof BridgeTrade)[]) {
+      const input = Object.defineProperty({ ...TO_SOLANA }, field, {
+        enumerable: true,
+        get: () => { reads += 1; return TO_SOLANA[field]; },
+      });
+      refused(input, "trade", field);
+      refused(Object.defineProperty({ ...TO_SOLANA }, field, { set() {}, enumerable: true }), "trade", field);
+    }
+    assert.equal(reads, 0);
+  });
+
   test("a getter that throws, without its message", () => {
     const fail = (): never => { throw new Error("secret input text"); };
     for (const field of Object.keys(TO_SOLANA) as (keyof BridgeTrade)[]) {
       const input = Object.defineProperty({ ...TO_SOLANA }, field, { enumerable: true, get: fail });
-      refused(input, field, field);
+      refused(input, "trade", field);
     }
     // An earlier bad field ends the check before the getter runs.
     let reads = 0;
@@ -244,9 +260,22 @@ describe("checkBridgeTrade refuses", () => {
     const fail = (): never => { throw new Error("secret input text"); };
     refused(new Proxy({ ...TO_SOLANA }, { ownKeys: fail }), "trade", "ownKeys");
     refused(new Proxy({ ...TO_SOLANA }, { getOwnPropertyDescriptor: fail }), "trade", "getOwnPropertyDescriptor");
-    refused(new Proxy({ ...TO_SOLANA }, { get: fail }), "sourceChain", "get");
     const { proxy, revoke } = Proxy.revocable({ ...TO_SOLANA }, {});
     revoke();
     refused(proxy, "trade", "revoked");
+  });
+
+  test("a minimum lost during descriptor inspection", () => {
+    let inheritedReads = 0;
+    const prototype = { get minReceive() { inheritedReads += 1; return 1n; } };
+    const target = Object.setPrototypeOf({ ...TO_SOLANA }, prototype);
+    const input = new Proxy(target, {
+      getOwnPropertyDescriptor(object, field) {
+        if (field === "amount") Reflect.deleteProperty(object, "minReceive");
+        return Reflect.getOwnPropertyDescriptor(object, field);
+      },
+    });
+    refused(input, "trade", "missing minimum");
+    assert.equal(inheritedReads, 0);
   });
 });

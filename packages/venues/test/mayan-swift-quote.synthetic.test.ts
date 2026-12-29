@@ -520,6 +520,26 @@ describe("requestMayanSwiftQuote", () => {
     assert.equal(calls.length, 0);
   });
 
+  test("refuses a getter that would expose an inherited minimum", async () => {
+    const { calls, log, options } = client(() => reply([swift()]));
+    let getters = 0;
+    const prototype = { get minReceive() { getters += 1; return 1n; } };
+    const input = Object.setPrototypeOf({
+      ...TO_SOLANA,
+      minReceive: 2_000_000_000n,
+      get amount() {
+        getters += 1;
+        Reflect.deleteProperty(this, "minReceive");
+        return TO_SOLANA.amount;
+      },
+    }, prototype);
+    const result = await requestMayanSwiftQuote(input, options);
+    assert.deepEqual(result, { ok: false, reason: "invalid-trade", field: "trade" });
+    assert.equal(getters, 0);
+    assert.equal(calls.length, 0);
+    assert.deepEqual(log, []);
+  });
+
   test("throws for wrong settings, before it looks at the trade", async () => {
     const wrong: Json[] = [
       ...[0, -1, 1.5, 30_001, Number.NaN, "20", undefined].map((budgetMs) => ({ budgetMs })),
@@ -747,6 +767,30 @@ test("base units are plain digits, and absent is null", () => {
   // Undefined is a value here, not a missing field. An inherited one is missing.
   const absent = [{}, null, { value: null }, Object.create({ value: 1 }), { value: undefined }, { value: 0 }, { value: "" }];
   assert.deepEqual(absent.map((source) => isAbsent(source, "value")), [true, true, true, true, false, false, false]);
+});
+
+test("base units use the first own value exactly once", () => {
+  for (const [first, expected] of [["123", 123n], ["01", "malformed"], [undefined, "malformed"], [null, null]] as const) {
+    const { value, reads } = changing<{ units: unknown }>({ units: first }, { units: "7" });
+    assert.equal(readBaseUnits(value, "units"), expected);
+    assert.deepEqual(reads, { units: 1 });
+  }
+});
+
+test("amounts cannot fall through to inherited values after inspection", () => {
+  const first = parseReply('{"expectedAmountOut":1.234,"minReceivedBaseUnits":"123"}') as Json;
+  const later = parseReply('{"expectedAmountOut":9,"minReceivedBaseUnits":"900"}') as Json;
+  const source = new Proxy(Object.setPrototypeOf(first, later), {
+    getOwnPropertyDescriptor(target, field) {
+      const descriptor = Reflect.getOwnPropertyDescriptor(target, field);
+      Reflect.deleteProperty(target, field);
+      return descriptor;
+    },
+  });
+  assert.equal(readNumberText(source, "expectedAmountOut"), "1.234");
+  assert.equal(readBaseUnits(source, "minReceivedBaseUnits"), 123n);
+  assert.equal(readNumberText(source, "expectedAmountOut"), null);
+  assert.equal(readBaseUnits(source, "minReceivedBaseUnits"), null);
 });
 
 test("numbers keep the text of the reply", () => {
