@@ -142,6 +142,8 @@ export interface TokenAccountFacts {
   cpiGuard: boolean;
   /** On: an incoming transfer without a memo fails. */
   memoRequired: boolean;
+  /** The confidential transfer extension refuses every ordinary incoming transfer, so a buy into this account fails. */
+  incomingTransfersOff: boolean;
   /** Extension types on this account without a reviewed effect on transfers. */
   unreviewedExtensions: number[];
 }
@@ -192,14 +194,19 @@ const SYSTEM_PROGRAM = "11111111111111111111111111111111";
  * ConfidentialMintBurn (24) and PermissionedBurn (28) have a name but no review.
  */
 const REVIEWED_MINT_TYPES: readonly number[] = [1, 3, 4, 6, 9, 10, 12, 14, 16, 18, 19, 20, 21, 22, 23, 25, 26];
+const CONFIDENTIAL_ACCOUNT = 5;
+const CONFIDENTIAL_ACCOUNT_LENGTH = 295;
+/** `allow_non_confidential_credits` in that value. The program refuses ordinary incoming transfers while it is zero. */
+const ORDINARY_CREDITS_OFFSET = 262;
 const MEMO_TRANSFER = 8;
 const CPI_GUARD = 11;
 /**
- * Token account extension types with a reviewed effect. 8 and 11 are read below.
- * 13 and 27 mirror mint settings that have their own check. 2, 5, 7, 15 and 17
- * hold withheld fees, confidential balances and markers, and stop no transfer.
+ * Token account extension types with a reviewed effect. 5, 8 and 11 can stop a
+ * transfer, so the parser below reads them. 13 and 27 mirror mint settings that
+ * have their own check. 2, 7, 15 and 17 hold withheld fees and markers, and stop
+ * no transfer.
  */
-const REVIEWED_ACCOUNT_TYPES: readonly number[] = [2, 5, 7, MEMO_TRANSFER, CPI_GUARD, 13, 15, 17, 27];
+const REVIEWED_ACCOUNT_TYPES: readonly number[] = [2, CONFIDENTIAL_ACCOUNT, 7, MEMO_TRANSFER, CPI_GUARD, 13, 15, 17, 27];
 /** A longer Token-2022 account holds its type in the byte after the base layout; 2 is a token account. */
 const ACCOUNT_TYPE_TOKEN = 2;
 const MULTISIG_LENGTH = 355;
@@ -244,6 +251,7 @@ function tokenAccountOf(address: string, bytes: Uint8Array, program: string): { 
   const seen: number[] = [];
   let cpiGuard = false;
   let memoRequired = false;
+  let incomingTransfersOff = false;
   while (reader.remaining >= 2) {
     const type = reader.u16();
     if (type === 0) break;
@@ -252,6 +260,11 @@ function tokenAccountOf(address: string, bytes: Uint8Array, program: string): { 
     if (reader.remaining < length || seen.includes(type)) return null;
     seen.push(type);
     const value = reader.bytes(length);
+    if (type === CONFIDENTIAL_ACCOUNT) {
+      if (length !== CONFIDENTIAL_ACCOUNT_LENGTH) return null;
+      incomingTransfersOff = value[ORDINARY_CREDITS_OFFSET] === 0;
+      continue;
+    }
     if (type !== CPI_GUARD && type !== MEMO_TRANSFER) continue;
     if (length !== 1) return null;
     // The program reads every byte but zero as on.
@@ -270,6 +283,7 @@ function tokenAccountOf(address: string, bytes: Uint8Array, program: string): { 
       wrappedSol: nativeTag === 1,
       cpiGuard,
       memoRequired,
+      incomingTransfersOff,
       unreviewedExtensions: seen.filter((type) => !REVIEWED_ACCOUNT_TYPES.includes(type)),
     },
   };
@@ -344,6 +358,7 @@ function accountReadings(address: string, fact: Fact<TokenAccountFacts | null>, 
   const settings = [
     ...(account.cpiGuard ? ["CPI Guard is on, so a swap program cannot move the tokens here"] : []),
     ...(account.memoRequired ? ["Incoming transfers fail without a memo"] : []),
+    ...(account.incomingTransfersOff ? ["Ordinary incoming transfers are off, so a buy into this account cannot succeed"] : []),
   ];
   const unreviewed = account.unreviewedExtensions.map((type) => ({ type, name: null }));
   return [

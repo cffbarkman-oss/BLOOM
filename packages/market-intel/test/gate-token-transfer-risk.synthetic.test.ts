@@ -83,6 +83,12 @@ const hook = (authority: Uint8Array, program: Uint8Array): Uint8Array => entry(1
 type Fee = [epoch: bigint, cap: bigint, bps: number];
 const fee = (authority: Uint8Array, older: Fee, newer: Fee): Uint8Array =>
   entry(1, concat(authority, NOBODY, u64(0n), ...[older, newer].map(([epoch, cap, bps]) => concat(u64(epoch), u64(cap), u16(bps)))));
+/**
+ * Account extension 5 with its byte for ordinary incoming transfers.
+ * All other bytes are the opposite, so a wrong offset fails a test.
+ */
+const confidential = (credits: number, length = 295): Uint8Array =>
+  entry(5, new Uint8Array(length).fill(credits === 0 ? 1 : 0).fill(credits, 262, 263));
 
 interface AccountEdit {
   mint?: Uint8Array;
@@ -336,14 +342,14 @@ test("a local validator is asked for its genesis hash first", async () => {
 
 test("a named token account is read in the same request and shown exactly", async () => {
   const amount = 9_007_199_254_740_993n;
-  const extensions = [entry(7), entry(2, u64(3n)), entry(11, Uint8Array.of(0)), entry(8, Uint8Array.of(0))];
+  const extensions = [entry(7), entry(2, u64(3n)), entry(11, Uint8Array.of(0)), entry(8, Uint8Array.of(0)), confidential(1)];
   const { rpc, sent } = client([{ bytes: mint2022([]) }, clock(), { bytes: tokenAccount({ amount, extensions }) }]);
   const risk = await readTokenTransferRisk(MINT, options(rpc, { tokenAccount: ACCOUNT }));
   assert.deepEqual(sent.map((one) => one.params[0]), [[MINT, CLOCK_SYSVAR, ACCOUNT]]);
   assert.deepEqual([risk.scope, risk.status, risk.blocked], ["mint-and-account", "none-observed", false]);
   assert.deepEqual(risk.checks.map((one) => one.id), [...MINT_IDS, ...ACCOUNT_IDS]);
   assert.deepEqual(risk.tokenAccount, { address: ACCOUNT, owner: address(HOLDER), amount, frozen: false, delegate: null,
-    closeAuthority: null, wrappedSol: false, cpiGuard: false, memoRequired: false, unreviewedExtensions: [] });
+    closeAuthority: null, wrappedSol: false, cpiGuard: false, memoRequired: false, incomingTransfersOff: false, unreviewedExtensions: [] });
   assert.equal(check(risk, "account-frozen").text, "This token account is not frozen. Scope: token account " + ACCOUNT + ", " + READ);
 });
 
@@ -355,6 +361,8 @@ test("frozen, delegated and guarded token accounts block", async () => {
     ["one unit delegated", { delegate: bytes32(OTHER), delegated: 1n }, "account-delegate", /up to 1 base units/],
     ["CPI Guard", { extensions: [entry(11, Uint8Array.of(1))] }, "account-settings", /^CPI Guard is on/],
     ["CPI Guard with another true byte", { extensions: [entry(11, Uint8Array.of(255))] }, "account-settings", /^CPI Guard is on/],
+    ["ordinary incoming transfers off", { extensions: [confidential(0)] }, "account-settings",
+      /^Ordinary incoming transfers are off, so a buy into this account cannot succeed\. Scope: token account /],
     ["memo required", { extensions: [entry(8, Uint8Array.of(1)), entry(29)] }, "account-settings", /^Incoming transfers fail without a memo/],
   ];
   for (const [name, edit, id, text] of cases) {
@@ -363,10 +371,35 @@ test("frozen, delegated and guarded token accounts block", async () => {
     assert.deepEqual([risk.status, risk.blocked], ["blocking", true], name);
     assert.match(check(risk, id).text, text, name);
   }
+  // One buy can meet more than one refusal, and the text names each.
+  const both = await readAccount({ bytes: tokenAccount({ extensions: [confidential(0), entry(8, Uint8Array.of(1))] }) });
+  assert.match(check(both, "account-settings").text, /^Incoming transfers fail without a memo\. Ordinary incoming transfers are off/);
   // The same goes for a classic account of a classic mint.
   const classic = { owner: TOKEN_PROGRAM, bytes: classicMint() };
   const frozen = { owner: TOKEN_PROGRAM, bytes: tokenAccount({ lifecycle: 2 }) };
   assert.deepEqual(findings(await readAccount(frozen, classic)), { "account-frozen": "blocking" });
+});
+
+test("a confidential account blocks a buy unless it takes ordinary transfers", async () => {
+  // Only such a mint has accounts with this extension.
+  const mint = { bytes: mint2022([entry(4, new Uint8Array(65))]) };
+  for (const credits of [0, 1, 255]) {
+    const risk = await readAccount({ bytes: tokenAccount({ extensions: [confidential(credits)] }) }, mint);
+    const off = credits === 0;
+    assert.deepEqual([risk.status, risk.blocked, risk.tokenAccount?.incomingTransfersOff], [off ? "blocking" : "none-observed", off, off]);
+    assert.equal(assessRisk({ ...HEALTHY, transfer: risk }).level, off ? "critical" : "low");
+  }
+});
+
+test("every account extension type outside the reviewed list blocks", async () => {
+  // Bytes that the reader accepts for its sized types, with every restriction off.
+  const sized: Record<number, Uint8Array> = { 5: confidential(1), 8: entry(8, Uint8Array.of(0)), 11: entry(11, Uint8Array.of(0)) };
+  const types = [...Array.from({ length: 64 }, (_, index) => index + 1), 255, 256, 65_535];
+  const unblocked: number[] = [];
+  await Promise.all(types.map(async (type) => {
+    if (!(await readAccount({ bytes: tokenAccount({ extensions: [sized[type] ?? entry(type)] }) })).blocked) unblocked.push(type);
+  }));
+  assert.deepEqual(unblocked.sort((a, b) => a - b), [2, 5, 7, 8, 11, 13, 15, 17, 27]);
 });
 
 test("a delegate with nothing left and a closer that needs an empty account do not block", async () => {
@@ -411,6 +444,9 @@ test("an unreadable or foreign token account is unknown", async () => {
     ["an entry without a length", { bytes: tokenAccount({ extensions: [Uint8Array.of(7, 0)] }) }],
     ["a repeated entry", { bytes: tokenAccount({ extensions: [entry(11, Uint8Array.of(0)), entry(11, Uint8Array.of(1))] }) }],
     ["a CPI Guard without its byte", { bytes: tokenAccount({ extensions: [entry(11)] }) }],
+    ["confidential state without its bytes", { bytes: tokenAccount({ extensions: [entry(5)] }) }],
+    ["confidential state one byte short", { bytes: tokenAccount({ extensions: [confidential(1, 294)] }) }],
+    ["confidential state one byte long", { bytes: tokenAccount({ extensions: [confidential(1, 296)] }) }],
     ["too long", { bytes: tokenAccount({ extensions: [entry(7), new Uint8Array(4_096)] }) }],
   ];
   for (const [name, account] of cases) {
