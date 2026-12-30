@@ -1,4 +1,4 @@
-/** Synthetic project projection and opt-in read-only RPC ingestion. */
+/** Synthetic project projection, a separate live one for devnet and localnet, and opt-in read-only RPC ingestion. */
 export type { ProjectId, CanonicalTokenId, PoolId, EvidenceReference } from "@bark/project";
 export type { LaunchStage } from "@bark/lifecycle";
 export * from "./source.js";
@@ -15,6 +15,11 @@ export type {
   BalanceFailureReason, BalanceGap, BalanceReadMethod, LiveBalanceChain, LiveBalanceSnapshot, LiveBalanceView,
   SolBalance, StaleReason, TokenBalance, TokenMintFacts, TokenProgram, TradingWarning, TransferFeeTerms,
 } from "./projection-live-balances.js";
+
+export type {
+  LiveBalanceChange, LiveChain, LiveGap, LiveNetwork, LiveObservation, LiveProject, LiveProjectTrack, LiveReadModel,
+  LiveStreamCoverage, LiveTokenBalance, LiveTradeBatch, LiveTradeFact, LiveTradeFacts, LiveTradeRecord, LiveTransactionReading,
+} from "./projection-live-trade-pipeline.js";
 
 export * from "./pipeline.js";
 export * from "./pipeline-store.js";
