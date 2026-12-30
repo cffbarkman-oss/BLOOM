@@ -213,7 +213,7 @@ test("every way a step can fall short ends the run without a second call", async
       assert.ok(report.stoppedAt.reasons.length > 0);
       assert.ok(report.text.includes("Result: stopped at step " + (NAMES.indexOf(name) + 1) + " of 5"));
       // Without proof that the send settled, the reader must never think of a retry.
-      if (name !== "discover-listing" && call !== "received") assert.ok(report.text.includes("Outcome unknown. Don't retry."), name + ": " + way);
+      if (call !== "received") assert.ok(report.text.includes("Outcome unknown. Don't retry."), name + ": " + way);
     }
   }
 });
@@ -401,6 +401,22 @@ test("the report says what to do next, by what is proven about the transaction",
   assert.match((await next("discover-listing", { listed: "unknown" }))!, /^This step only reads/);
 });
 
+test("the report never says that a listing sent nothing unless it proved that nothing was signed", async () => {
+  const cases: [string, (reply: Reply) => unknown, string, RegExp][] = [
+    ["a recorded signature", reply => { reply.conditions["nothing-signed"] = "failed"; return reply; }, "failed", /^Next: Don't retry\. Prove what happened/m],
+    ["no word about signing", reply => { delete reply.conditions["nothing-signed"]; return reply; }, "unknown", /^Next: Outcome unknown\. Don't retry\./m],
+    ["an error", () => { throw new Error("lost"); }, "unknown", /^Next: Outcome unknown\. Don't retry\./m],
+    ["a bad answer", reply => ({ ...reply, extra: 1 }), "unknown", /^Next: Outcome unknown\. Don't retry\./m],
+  ];
+  for (const [what, answer, outcome, next] of cases) {
+    const { recording } = await rehearse({ answers: { "discover-listing": answer } });
+    assert.equal(stepOf(recording, "discover-listing").conditions["nothing-signed"], outcome, what);
+    const { text } = replayM2Rehearsal(stored(recording));
+    assert.match(text, next, what);
+    assert.doesNotMatch(text, /sent nothing|start a new run id/, what);
+  }
+});
+
 test("the signature of a sent transaction survives a bad answer", async () => {
   class Answer { constructor(readonly conditions: object, readonly facts: object) {} }
   for (const answer of [(reply: Reply) => ({ ...reply, extra: 1 }), (reply: Reply) => new Answer(reply.conditions, reply.facts)]) {
@@ -421,7 +437,7 @@ test("a crash during a step leaves a recording that says so", async () => {
     if (during) {
       assert.equal(report.stoppedAt?.name, name);
       assert.deepEqual([report.stoppedAt?.call, report.stoppedAt?.result], ["started", "unknown"]);
-      if (name !== "discover-listing") assert.ok(report.text.includes("Outcome unknown. Don't retry."), name);
+      assert.ok(report.text.includes("Outcome unknown. Don't retry."), name);
     } else if (at < snapshots.length - 1) {
       assert.deepEqual([report.stoppedAt?.name, report.stoppedAt?.call], [NAMES[Math.floor(at / 2) + 1], "not-reached"]);
     } else assert.equal(report.status, "all-steps-passed");
@@ -432,7 +448,13 @@ test("no step runs when the recorder fails", async () => {
   // Each case breaks one save. Saves alternate: before a step, then after it.
   for (const [broken, name] of [[1, "launch"], [2, "discover-listing"], [3, "discover-listing"], [5, "buy"], [9, "recovery-drill"]] as const) {
     let saves = 0;
-    const { recording, calls, saved } = await rehearse({ ports: { record: async () => { if (++saves === broken) throw new Error("disk full"); } } });
+    const firsts: unknown[] = [];
+    const { recording, calls, saved } = await rehearse({ ports: { record: async (_recording: unknown, first: unknown) => {
+      firsts.push(first);
+      if (++saves === broken) throw new Error("disk full");
+    } } });
+    // Only a save that worked ends the first one, so a failed first save is still a first save when it is repeated.
+    assert.deepEqual(firsts, firsts.map((_, at) => at === 0 || at === 1 && broken === 1), "save " + broken);
     assert.deepEqual(results(recording), stoppedAt(name, "not-run"), "save " + broken);
     assert.equal(stepOf(recording, name).call, "recorder-unavailable");
     assert.ok(!calls.includes(name));
@@ -443,6 +465,36 @@ test("no step runs when the recorder fails", async () => {
   const last = await rehearse({ ports: { record: async () => { if (++saves === 10) throw new Error("disk full"); } } });
   assert.deepEqual(results(last.recording), NAMES.map(() => "passed"));
   assert.equal(last.saved, false, "the caller learns that the final recording is not stored");
+});
+
+test("a reused run id runs no step and keeps the first recording intact", async () => {
+  // A store that keeps the contract: a first save creates, and only a later one replaces.
+  const kept = new Map<string, string>();
+  let crashed = false;
+  const record = async (recording: M2Recording, first: boolean) => {
+    if (crashed) throw new Error("the process is gone");
+    if (first && kept.has(recording.runId)) throw new Error("EEXIST");
+    kept.set(recording.runId, JSON.stringify(recording));
+  };
+  await rehearse({ ports: { record }, answers: { buy: reply => { crashed = true; return reply; } } });
+  crashed = false;
+  const evidence = kept.get(RUN)!;
+  assert.deepEqual([replayM2Rehearsal(JSON.parse(evidence)).stoppedAt?.name, replayM2Rehearsal(JSON.parse(evidence)).stoppedAt?.call], ["buy", "started"]);
+
+  let time = START + 86_400_000;
+  const again: [string, Parameters<typeof rehearse>[0], string][] = [
+    ["a day later", { now: () => time += 1000, ports: { record } }, "recorder-unavailable"],
+    ["on another cluster", { ports: { record, genesisHash: async () => MAINNET } }, "cluster-not-verified"],
+    ["with a broken clock", { now: () => NaN, ports: { record } }, "clock-unusable"],
+  ];
+  for (const [what, options, call] of again) {
+    const { recording, calls, saved } = await rehearse(options);
+    assert.deepEqual(calls.filter(called => called !== "genesis"), [], what + ": no step is called");
+    assert.deepEqual([results(recording), stepOf(recording, "launch").call, saved], [NAMES.map(() => "not-run"), call, false], what);
+    assert.equal(kept.get(RUN), evidence, what + ": the first recording is unchanged");
+  }
+  // Another run id is not affected.
+  assert.equal((await rehearse({ runId: "devnet-e2e-20261230T0929Z", ports: { record } })).saved, true);
 });
 
 test("a clock that breaks costs no record, and an unusable one starts no step", async () => {

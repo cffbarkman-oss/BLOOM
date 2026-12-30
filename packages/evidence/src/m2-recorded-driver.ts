@@ -72,10 +72,13 @@ export interface M2RehearsalPorts {
   /** `getGenesisHash` of the connection that every other port uses. */
   readonly genesisHash: (signal: AbortSignal) => Promise<string>;
   /**
-   * Stores the whole recording so far, replacing the previous one of this run. It is called before each step
-   * (which then reads as `started`) and after it. If a save fails, no further step runs (S10).
+   * Stores the whole recording so far. It is called before each step (which then reads as `started`) and after it.
+   * `first` is true until one save of this call has succeeded. A first save must create the recording exclusively:
+   * it fails, and changes nothing, if the run id already has one. Without this, a reused run id would send again and
+   * erase the evidence of an unknown outcome (spec 3.1). A later save replaces the recording that this call stored.
+   * If a save fails, no further step runs (S10).
    */
-  readonly record: (recording: M2Recording, signal: AbortSignal) => Promise<void>;
+  readonly record: (recording: M2Recording, first: boolean, signal: AbortSignal) => Promise<void>;
   readonly launch: Port<M2StepInput, "finalized" | "expected-signers" | "admitted-programs" | "accounts-read-back" | "no-hard-stop", M2LaunchFacts>;
   /** Read-only. */
   readonly discoverListing: Port<M2TokenInput, "listed" | "nothing-signed" | "no-hard-stop", M2ListingFacts>;
@@ -130,7 +133,10 @@ export interface M2Recording {
 }
 export interface M2RehearsalRun {
   readonly recording: M2Recording;
-  /** False when the recorder did not take this final recording, and always false for a dry run. Then store it yourself. */
+  /**
+   * False when the recorder did not take this final recording, and always false for a dry run.
+   * Then store it yourself, but never over an existing recording: the run id may be reused.
+   */
   readonly saved: boolean;
 }
 /** Shaped like DevnetRehearsalResult of the harness. */
@@ -497,8 +503,12 @@ export async function runM2Rehearsal(options: M2RehearsalOptions): Promise<M2Reh
     const instant = new Date(time).toISOString();
     return latest = instant > latest ? instant : latest;
   };
-  const save = async (steps: readonly M2RecordedStep[]) =>
-    (await bounded(HOUSEKEEPING_MS, signal => ports.record!(recordingOf(run, steps), signal))).call === "received";
+  let first = true;
+  const save = async (steps: readonly M2RecordedStep[]) => {
+    const taken = (await bounded(HOUSEKEEPING_MS, signal => ports.record!(recordingOf(run, steps), first, signal))).call === "received";
+    if (taken) first = false;
+    return taken;
+  };
 
   /** Runs the step after `done`, or records why it cannot run. */
   const next = async (done: readonly M2RecordedStep[]): Promise<M2RecordedStep> => {
@@ -592,7 +602,8 @@ const CALL_TEXT: Readonly<Record<M2Call, string>> = {
 /** What to do about the step that stopped the run. */
 function advice(step: M2RecordedStep, sends: boolean): string {
   if (step.result === "not-run") return "This step sent nothing. Fix the cause, then start a new run id.";
-  if (!sends) return "This step only reads, so it sent nothing. Fix the cause, then start a new run id.";
+  // A step that should only read is believed only when it proved that it signed nothing.
+  if (!sends && step.conditions["nothing-signed"] === "held") return "This step only reads, so it sent nothing. Fix the cause, then start a new run id.";
   if (step.conditions.finalized === "held") return "The transaction is final. Don't send it again. Settle the open checks first.";
   if (step.call === "received" && step.result === "failed" && step.conditions.finalized !== "unknown")
     return "Don't retry. Prove what happened to each transaction first. A new attempt needs fresh consent.";
