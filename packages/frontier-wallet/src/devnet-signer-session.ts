@@ -32,8 +32,48 @@ export interface DevnetCluster extends GenesisProvider {
   observeFee(message: Uint8Array): Promise<bigint | null>;
 }
 
+/** The preview a session still holds for signing. The message is a detached copy. */
+export interface AcceptedPreview {
+  readonly payer: string;
+  readonly message: Uint8Array;
+  readonly recentHashHex: string;
+}
+
+const present = Symbol("present the accepted preview");
+
+/** Made only by createDevnetSignerSession. */
+export interface DevnetSignerSession {
+  /** Signs the accepted message once. Any attempt consumes the preview. */
+  sign(message: Uint8Array, key: DevnetTestKey): Promise<Uint8Array>;
+  /** Module-private. A look-alike fails to compile and is refused at run time. */
+  readonly [present]: () => void;
+}
+
+// Written only by a session of this module, while acceptedPreview is asking it.
+let presented: { readonly by: DevnetSignerSession; readonly preview: AcceptedPreview } | undefined;
+function takePresented() {
+  const answer = presented;
+  presented = undefined;
+  return answer;
+}
+
+/**
+ * Undefined once signing has started, and for anything that is not itself a session made here.
+ * A copy, proxy or derived object may reach the real session. The answer then names that session, not the caller.
+ */
+export function acceptedPreview(session: DevnetSignerSession): AcceptedPreview | undefined {
+  takePresented();
+  try {
+    session[present]();
+  } catch {
+    // Not a session. The caller's object can throw anything.
+  }
+  const answer = takePresented();
+  return answer !== undefined && answer.by === session ? answer.preview : undefined;
+}
+
 // Read the native view length before copying. Callers can shadow length.
-function viewLength(bytes: Uint8Array): number {
+export function viewLength(bytes: Uint8Array): number {
   return Reflect.get(Uint8Array.prototype, "length", bytes);
 }
 
@@ -58,11 +98,16 @@ function snapshot(preview: DevnetPreview, payer: string) {
 }
 
 /** One reviewed transfer per session. Returns only a detached Ed25519 signature. */
-export function createDevnetSignerSession(preview: DevnetPreview, cluster: DevnetCluster) {
+export function createDevnetSignerSession(preview: DevnetPreview, cluster: DevnetCluster): DevnetSignerSession {
   qualificationOnly();
   const payer = profile === "test" ? fixturePayer : devnetPayer;
   let pending: ReturnType<typeof snapshot> | undefined = snapshot(preview, payer);
-  return Object.freeze({
+  const session: DevnetSignerSession = Object.freeze({
+    [present]() {
+      if (!pending) return;
+      const { expected, recentHashHex } = pending;
+      presented = { by: session, preview: { payer, message: expected.slice(), recentHashHex } };
+    },
     async sign(message: Uint8Array, key: DevnetTestKey): Promise<Uint8Array> {
       if (!pending) throw Error("Devnet preview consumed");
       const { expected, recentHashHex, networkFeeLamports } = pending;
@@ -102,4 +147,5 @@ export function createDevnetSignerSession(preview: DevnetPreview, cluster: Devne
       return signature;
     },
   });
+  return session;
 }
