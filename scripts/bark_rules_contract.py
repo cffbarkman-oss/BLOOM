@@ -9,13 +9,6 @@ from pathlib import Path
 import re
 
 REQUIRED = [
-    'T3 may merge a `ready-to-merge` PR with green CI and clean reviews on the exact head',
-    'standing permission of 10 Dec 2026',
-    'an uncertain PR stays with Charlie',
-    'Mainnet, custody and spending money still require Charlie',
-    'Agents other than T3 never merge',
-    'named human reviewer',
-    'payments owner up to devnet',
     'outside security audit',
     'same-model review',
     'Opus 5.6',
@@ -38,6 +31,17 @@ REQUIRED = [
     'Missing evidence is never',
     'Rate each bug from 1 to 10',
     'Do not design for rare or future cases nobody asked about',
+]
+# Who decides and who merges. Each entry is one whole line of both rule files, compared exactly, because a changed joining word
+# ("under" to "or per", "included" to "excepted") is enough to turn a condition into an alternative.
+# A new owner decision on authority changes the line here and in both files.
+AUTHORITY_LINES = [
+    "- Charlie decides Bark's product, architecture, permissions, money and release, and is the named human reviewer and "
+    'the payments owner up to devnet.',
+    '- Charlie merges. T3 may merge a `ready-to-merge` PR with green CI and clean reviews on the '
+    "exact head, under Charlie's standing permission of 10 Dec 2026; an uncertain PR stays with Charlie. "
+    'Mainnet, custody and spending money still require Charlie.',
+    '- Agents other than T3 never merge. No agent, T3 included, approves an owner-merge ask or pushes to `main` or the integration branch.',
 ]
 # Retired statements that must not come back into the active rule files.
 FORBIDDEN = [
@@ -141,6 +145,10 @@ def check_rules(root):
         for phrase in REQUIRED:
             if phrase.lower() not in t.lower():
                 errors.append(f'{name} lacks required rule text: {phrase!r}')
+        lines = t.splitlines()
+        for line in AUTHORITY_LINES:
+            if line not in lines:
+                errors.append(f'{name} lacks this exact authority line: {line!r}')
         for phrase in FORBIDDEN:
             if phrase.lower() in t.lower():
                 errors.append(f'{name} contains retired rule text: {phrase!r}')

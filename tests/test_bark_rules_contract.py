@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from bark_rules_contract import FOUR_MEME_DISCLOSURE, INDEX_HEADING, INDEX_LINES, LOG_LINK, MAX_ROOT_BYTES, check_rules  # noqa: E402
+from bark_rules_contract import AUTHORITY_LINES, FOUR_MEME_DISCLOSURE, INDEX_HEADING, INDEX_LINES, LOG_LINK, MAX_ROOT_BYTES, check_rules  # noqa: E402
 
 FILES = ['AGENTS.md', 'CLAUDE.md', 'docs/history/AGENTS-2026-12-07-pre-rewrite.md', 'docs/history/CLAUDE-2026-12-07-pre-rewrite.md',
          'docs/bark/context/DECISIONS.md', 'docs/bark/workflow-v2/RETIRED-2026-12-07.md', 'docs/bark/context/ARCHIVE-SHAS.md']
@@ -191,21 +191,49 @@ class RulesContract(unittest.TestCase):
         self.assertTrue(rows[-1].startswith('| D2 | '), rows[-1])
         self.assertIn('"' + FOUR_MEME_DISCLOSURE + '"', rows[-1])
 
-    def test_merge_authority_wording(self):
-        for old, new, expected in [
-            ('an uncertain PR stays with Charlie', 'T3 decides an uncertain PR', 'an uncertain PR stays with Charlie'),
-            ('Mainnet, custody and spending money still require Charlie', 'T3 decides the rest', 'Mainnet, custody and spending money still require Charlie'),
-            ('with green CI and clean reviews on the exact head', 'at any time', 'T3 may merge a'),
-            ('Agents other than T3 never merge.', 'Agents may merge.', 'Agents other than T3 never merge'),
-            ('Charlie merges. T3 may', 'Charlie is the only one who merges. T3 may', 'only one who merges'),
+    def test_weakened_authority_line_fails_in_both_files(self):
+        """Both files get the same edit, so the no-divergence rule stays silent here.
+        The cases are written out by hand and together must reach every required line."""
+        original = (ROOT / 'AGENTS.md').read_text()
+        reached = set()
+        for old, new in [
+            ('permissions, money and release, and is', 'and permissions, and is'),
+            ('is the named human reviewer', 'is a human reviewer'),
+            ('the payments owner up to devnet', 'the payments owner'),
+            ('a `ready-to-merge` PR with', 'any PR with'),
+            ('with green CI and clean reviews on the exact head', 'at any time'),
+            ('green CI and clean reviews', 'green CI or clean reviews'),
+            (' on the exact head, under', ', under'),
+            (", under Charlie's standing permission", " or per Charlie's standing permission"),
+            ('an uncertain PR stays with Charlie', 'T3 decides an uncertain PR'),
+            ('Mainnet, custody and spending money still require Charlie', 'Mainnet still requires Charlie'),
+            ('spending money still require Charlie', 'spending money still require Charlie or T3'),
+            ('Agents other than T3 never merge.', 'Agents may merge.'),
+            ('T3 included', 'T3 excepted'),
+            ('approves an owner-merge ask or pushes', 'pushes'),
+            ('pushes to `main` or the integration branch', 'pushes to `main`'),
         ]:
             with self.subTest(new=new):
+                self.assertEqual(original.count(old), 1)
+                line = next(line for line in original.splitlines() if old in line)
+                reached.add(line)
                 for name in ('AGENTS.md', 'CLAUDE.md'):
                     shutil.copy(ROOT / name, self.tmp / name)
                 self.edit_both(old, new)
-                errs = check_rules(self.tmp)
-                self.assertEqual(len(errs), 2, errs)
-                self.assertTrue(all(expected in e for e in errs), errs)
+                self.assertEqual(check_rules(self.tmp), [f'{name} lacks this exact authority line: {line!r}' for name in ('AGENTS.md', 'CLAUDE.md')])
+        self.assertEqual(reached, set(AUTHORITY_LINES))
+
+    def test_exception_added_to_an_authority_line_fails(self):
+        for line in AUTHORITY_LINES:
+            with self.subTest(line=line):
+                for name in ('AGENTS.md', 'CLAUDE.md'):
+                    shutil.copy(ROOT / name, self.tmp / name)
+                self.edit_both(line, line + ' T3 may waive this.')
+                self.assertEqual(check_rules(self.tmp), [f'{name} lacks this exact authority line: {line!r}' for name in ('AGENTS.md', 'CLAUDE.md')])
+
+    def test_retired_sole_merger_rule_fails(self):
+        self.edit_both('- Charlie merges. T3 may', '- Charlie is the only one who merges.\n- Charlie merges. T3 may')
+        self.assertEqual(check_rules(self.tmp), [name + " contains retired rule text: 'only one who merges'" for name in ('AGENTS.md', 'CLAUDE.md')])
 
     def test_retired_models_in_an_active_rule_fail(self):
         for rule, model in [('C5 uses Fable 5.2 review.', 'Fable'), ('C1 uses Sonnet 5.6.', 'Sonnet'), ('Fallback: sonnet.', 'Sonnet')]:
