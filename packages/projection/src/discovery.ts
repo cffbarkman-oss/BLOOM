@@ -7,6 +7,7 @@ import type { Projection, ProjectState, ProjectTrack } from "./projection.js";
 import { windowCoverageReader, type DataCoverage, type StreamCoverage } from "./coverage.js";
 import type { ObservationTally } from "./coverage-diagnostics.js";
 import { holderAge, type HolderAge } from "./holders.js";
+import type { LiveNetwork, LiveProjectTrack, LiveReadModel, LiveStreamCoverage } from "./projection-live-trade-pipeline.js";
 
 export type DiscoveryGroup = "new" | "near-graduation" | "graduated" | "unknown";
 export interface GroupInterpretation {
@@ -77,23 +78,33 @@ function group(stage: ProjectTrack["stage"]): GroupInterpretation {
   }
 }
 
-function row(project: ProjectState, projection: Projection, query: DiscoveryQuery): DiscoveryRow {
-  const commitment = query.commitment;
-  const { risk, ...facts } = project[commitment];
-  const chain = value(facts.tokenId)?.chain;
+/** What a row says about the facts, the same for synthetic and live ones. */
+function interpreted(id: ProjectId, facts: Pick<ProjectTrack, "stage" | "lastObservedActivity" | "migrationTime"> &
+  { readonly holderSnapshot: Observation<unknown> }, query: DiscoveryQuery): Pick<DiscoveryRow, "interpretation" | "sortKeys"> {
   return {
-    synthetic: projection.synthetic, id: project.id, commitment, facts, risk, interpretation: {...group(facts.stage),
+    interpretation: {...group(facts.stage),
       holderAge: holderAge(facts.holderSnapshot, query.asOf, query.holderFreshnessLimitSeconds)},
-    streamCoverage: projection.streamCoverage.find(c => c.chain === chain && c.commitment === commitment) ?? null,
-    sortKeys: {projectId: project.id, lastObservedActivity: value(facts.lastObservedActivity),
+    sortKeys: {projectId: id, lastObservedActivity: value(facts.lastObservedActivity),
       migrationTime: value(facts.migrationTime),
       stageObservedAt: facts.stage.status === "observed" ? facts.stage.observedAt : null},
   };
 }
 
+function row(project: ProjectState, projection: Projection, query: DiscoveryQuery): DiscoveryRow {
+  const commitment = query.commitment;
+  const { risk, ...facts } = project[commitment];
+  const chain = value(facts.tokenId)?.chain;
+  const {interpretation, sortKeys} = interpreted(project.id, facts, query);
+  return {
+    synthetic: projection.synthetic, id: project.id, commitment, facts, risk, interpretation,
+    streamCoverage: projection.streamCoverage.find(c => c.chain === chain && c.commitment === commitment) ?? null,
+    sortKeys,
+  };
+}
+
 const compareText = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
-function compareRows(a: DiscoveryRow, b: DiscoveryRow, key: DiscoverySortKey): number {
+function compareRows(a: Pick<DiscoveryRow, "id" | "sortKeys">, b: Pick<DiscoveryRow, "id" | "sortKeys">, key: DiscoverySortKey): number {
   const left = a.sortKeys[key], right = b.sortKeys[key];
   if (left === null && right !== null) return 1;
   if (left !== null && right === null) return -1;
@@ -104,28 +115,66 @@ function compareRows(a: DiscoveryRow, b: DiscoveryRow, key: DiscoverySortKey): n
   return compareText(a.id, b.id);
 }
 
+/** Check the query, then filter, sort and page the rows. `programs` names the venue programs of a row. */
+function discoveryPage<Row extends Pick<DiscoveryRow, "id" | "sortKeys" | "interpretation"> & {
+  readonly facts: Pick<ProjectTrack, "tokenId">;
+}>(query: DiscoveryQuery, rows: () => readonly Row[], programs: (item: Row) => readonly (string | null)[]): Page<Row> {
+  const sort = query.sort ?? "lastObservedActivity";
+  if (!DISCOVERY_SORTS.some(option => option.key === sort)) throw new Error("Unknown discovery sort");
+  if (query.commitment !== "confirmed" && query.commitment !== "finalized") throw new Error("Explicit commitment required");
+  const all = rows();
+  // Validate the caller's freshness policy even when there is no row to interpret.
+  if (all.length === 0) holderAge(unknown(query.commitment), query.asOf, query.holderFreshnessLimitSeconds);
+  const matching = all.filter(item => {
+    if (query.groups && !query.groups.includes(item.interpretation.group)) return false;
+    if (query.chain !== undefined && value(item.facts.tokenId)?.chain !== query.chain) return false;
+    if (query.programIds && !programs(item).some(programId => programId !== null && query.programIds!.includes(programId))) return false;
+    return true;
+  }).sort((a, b) => compareRows(a, b, sort));
+  return paginate(matching, clampLimit(query.limit), query.cursor);
+}
+
 /** The same replay, commitment, filters and sort yield stable ID-cursor pages.
  * As in @bark/api, an unknown cursor starts at the first page. A changed replay
  * may change the sort order; no cross-snapshot pagination guarantee is made.
  */
 export function discover(projection: Projection, query: DiscoveryQuery): DiscoveryPage {
   if (projection.synthetic !== true) throw new Error("Only explicit synthetic projection provenance is supported");
-  const sort = query.sort ?? "lastObservedActivity";
-  if (!DISCOVERY_SORTS.some(option => option.key === sort)) throw new Error("Unknown discovery sort");
-  if (query.commitment !== "confirmed" && query.commitment !== "finalized") throw new Error("Explicit commitment required");
-  // Validate the caller's freshness policy even when there is no row to interpret.
-  if (projection.projects.size === 0) {
-    holderAge(unknown(query.commitment), query.asOf, query.holderFreshnessLimitSeconds);
-  }
-  const rows = [...projection.projects.values()].map(project => row(project, projection, query))
-    .filter(item => {
-      if (query.groups && !query.groups.includes(item.interpretation.group)) return false;
-      if (query.chain !== undefined && value(item.facts.tokenId)?.chain !== query.chain) return false;
-      if (query.programIds && ![value(item.facts.curveProgramId), value(item.facts.poolProgramId)]
-        .some(programId => programId !== null && query.programIds!.includes(programId))) return false;
-      return true;
-    }).sort((a, b) => compareRows(a, b, sort));
-  return { ...paginate(rows, clampLimit(query.limit), query.cursor), synthetic: projection.synthetic };
+  const page = discoveryPage(query, () => [...projection.projects.values()].map(project => row(project, projection, query)),
+    item => [value(item.facts.curveProgramId), value(item.facts.poolProgramId)]);
+  return { ...page, synthetic: projection.synthetic };
+}
+
+export interface LiveDiscoveryRow extends Omit<DiscoveryRow, "synthetic" | "facts" | "streamCoverage"> {
+  readonly synthetic: false;
+  readonly network: LiveNetwork;
+  readonly facts: Omit<LiveProjectTrack, "risk">;
+  readonly streamCoverage: LiveStreamCoverage | null;
+}
+export interface LiveDiscoveryPage extends Page<LiveDiscoveryRow> {
+  readonly synthetic: false;
+  readonly network: LiveNetwork;
+  /** Of the read model. Pages of different revisions can repeat or miss a row. */
+  readonly revision: number;
+}
+
+/** `discover` for a live read model: the same query, groups, order and cursors.
+ *
+ * A token without an observation at the requested commitment has no row, so a finalized page never names
+ * a token that only a confirmed transaction has shown. `programIds` matches every program with a trade in
+ * the track, since a live token can trade on several.
+ */
+export function discoverLive(model: LiveReadModel, query: DiscoveryQuery): LiveDiscoveryPage {
+  if (model.synthetic !== false) throw new Error("Only an explicit live read model is supported");
+  const { network, revision } = model;
+  const commitment = query.commitment;
+  const page = discoveryPage(query, () => [...model.projects.values()].flatMap((project): LiveDiscoveryRow[] => {
+    const { risk, ...facts } = project[commitment];
+    if (facts.tokenId.status !== "observed") return [];
+    return [{synthetic: false, network, id: project.id, commitment, facts, risk, ...interpreted(project.id, facts, query),
+      streamCoverage: model.streamCoverage.find(coverage => coverage.commitment === commitment) ?? null}];
+  }), item => (value(item.facts.tradeHistory) ?? []).map(trade => trade.programId));
+  return { ...page, synthetic: false, network, revision };
 }
 
 /** The facts that discovery groups, filters or sorts by, or interprets. */
