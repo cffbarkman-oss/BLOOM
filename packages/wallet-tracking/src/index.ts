@@ -10,5 +10,9 @@ export {
   type WalletFeedClock, type WalletFeedFreshness, type WalletFeedFreshnessReason, type WalletFeedFreshnessReport,
   type WalletFeedSide,
 } from "./activity-feed.js";
-export * from "./market-activity.js";
+export {
+  portfolioMarketActivity, type MarketTradeRecord, type PortfolioMarketActivity, type PortfolioMarketActivityOptions,
+  type PortfolioMarketTrade, type PortfolioMarketTradeStatus,
+} from "./market-activity.js";
+export * from "./wallet-portfolio-market-positions.js";
 export * from "./wallet-stats.js";
