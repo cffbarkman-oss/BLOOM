@@ -44,7 +44,7 @@ The endpoint is fixed to `api.devnet.solana.com`. No option changes it and redir
 | `platform-identity` | The address is the PDA of Bark's recorded administrator, and the wallets and texts match the profile. |
 | `platform-zero-fee` | Every platform and creator take is exactly 0. |
 | `platform-unrestricted` | No allowlist, launch-parameter rule or unreviewed padding byte is set. |
-| `graduation-route` | The platform names CPMM AmmConfig index 0. That account is readable. |
+| `graduation-route` | The platform names CPMM AmmConfig index 0. That account is readable, and pool creation is enabled in it (`disable_create_pool` is 0). |
 | `global-config` | The wrapped-SOL constant-product config at index 0 is readable. |
 | `graduation-target` | The target is at least `min_quote_fund_raising` and at most Bark's 0.5 SOL limit. |
 | `curve-parameters` | Supply, base sold, base left, locked base and virtual reserves follow the published rules. |

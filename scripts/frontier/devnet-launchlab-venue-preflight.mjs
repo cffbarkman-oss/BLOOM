@@ -513,6 +513,9 @@ function judgeRoute(context, { settle, report }, platform, state) {
   if (named.verdict !== "match") return void settle("graduation-route", "unsupported", "the platform does not graduate to CPMM AmmConfig index 0", state.slot);
   if (!reviewed) return void settle("graduation-route", "unknown", "the live CPMM deployment is not the reviewed one", state.slot);
   const readable = report.venueFees.cpmmAmmConfig.createPoolFee.state === "observed";
+  // Byte 9 is disable_create_pool. While it is set, CPMM refuses initialize_with_permission, the call a migration makes.
+  if (readable && state.ammConfig.data[9] !== 0)
+    return void settle("graduation-route", "unsupported", "CPMM pool creation is disabled in AmmConfig index 0", state.slot);
   settle("graduation-route", readable ? "supported" : "unsupported", readable ? "graduates to CPMM through AmmConfig index 0"
     : "CPMM AmmConfig index 0 is absent or unreadable", state.slot);
 }

@@ -418,6 +418,17 @@ test("a CPMM AmmConfig that cannot be read blocks the graduation route", async (
   }
 });
 
+test("a CPMM AmmConfig that has switched off pool creation blocks the graduation route", async () => {
+  // CPMM refuses initialize_with_permission while the flag is set, so the curve could not graduate.
+  for (const flag of ["1", "2", "255"]) {
+    const report = await check(changed(state => { state.accounts[layouts.ammConfig.address] = encode(layouts.ammConfig, { disable_create_pool: flag }); }));
+    assertOpen(report, { "graduation-route": "unsupported" }, flag);
+    assert.match(reason(report, "graduation-route"), /pool creation is disabled/, flag);
+    // The account was read, so its fee stays observed.
+    assert.deepEqual([report.migrationCosts.createPoolFee.state, report.migrationCosts.createPoolFee.value], ["observed", "150000000"], flag);
+  }
+});
+
 // ---- The keeper ----
 
 const withHistory = (rows: Row[], transactions: Record<string, unknown>) => changed(state => Object.assign(state, { history: rows, transactions }));
