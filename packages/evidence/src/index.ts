@@ -11,3 +11,4 @@ export * from "./holders.js";
 export * from "./intelligence.js";
 export * from "./freshness.js";
 export * from "./astrasol-conformance.js";
+export * from "./m2-recorded-driver.js";

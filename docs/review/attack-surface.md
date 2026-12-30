@@ -1224,13 +1224,14 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/curve/src/config.ts](../../packages/curve/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parseConfigurationA` |
 | [packages/embed/src/embed.ts](../../packages/embed/src/embed.ts) | `Buffer.from`, `JSON.stringify`, `URL`, `URLSearchParams` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
-| [packages/eval/src/dataset.ts](../../packages/eval/src/dataset.ts) | `JSON.parse` |
 | [packages/eval/src/labelling.ts](../../packages/eval/src/labelling.ts) | `JSON.parse`, `parseLabels` |
 | [packages/eval/src/protocol.ts](../../packages/eval/src/protocol.ts) | `JSON.parse`, `JSON.stringify`, `parseHoldoutLabels`, `validateEvalProtocol` |
+| [packages/eval/src/replay-capture-records.ts](../../packages/eval/src/replay-capture-records.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/eval/src/signal-cache.ts](../../packages/eval/src/signal-cache.ts) | `JSON.parse` |
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `parseAstraSolRequest`, `parseAstraSolResponse`, `text` |
 | [packages/evidence/src/astrasol-modelcard.ts](../../packages/evidence/src/astrasol-modelcard.ts) | `validateAstraSolModelCards` |
 | [packages/evidence/src/freshness.ts](../../packages/evidence/src/freshness.ts) | `JSON.parse`, `URL`, `parseFreshnessPolicy` |
+| [packages/evidence/src/m2-recorded-driver.ts](../../packages/evidence/src/m2-recorded-driver.ts) | `BigInt`, `Buffer.from`, `JSON.stringify` |
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `JSON.parse`, `URL`, `parseModelCardHoldoutReport` |
 | [packages/evidence/src/render.ts](../../packages/evidence/src/render.ts) | `JSON.stringify`, `json` |
 | [packages/evidence/test-kit/repository.ts](../../packages/evidence/test-kit/repository.ts) | `JSON.parse` |
