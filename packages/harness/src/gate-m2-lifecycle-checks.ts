@@ -21,6 +21,11 @@ const GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const CAP = 10_000_000_000n, FLOOR = 2_000_000_000n, RUN_MAX = 1_500_000_000n;
 const TX_MAX = 500_000_000n, TARGET_MAX = 500_000_000n, PRIORITY_MAX = 10_000_000n;
 const ORDER = ["D5", "D6", "D7", "D8", "post-graduation-trade", "D11"] as const;
+const STAGES = [
+  ["graduation", "D8 graduation"],
+  ["postGraduationTrade", "Post-graduation trade"],
+  ["claim", "D10 claim"],
+] as const;
 const PENDING = Object.freeze({ by: "Charlie", status: "pending" } as const);
 
 interface Observation {
@@ -306,12 +311,17 @@ function checkBalances(report: M2RehearsalReport, evidence: M2LifecycleEvidence)
 
 function check(report: M2RehearsalReport, runId: string, evidence?: M2LifecycleEvidence): Issue | null {
   if (report.runId !== runId || report.target !== "devnet" || report.mode !== "send") return failed("Wrong devnet send run");
+  // A failed stage stops the run before later steps or receipts can exist.
+  for (const [stage, label] of STAGES) {
+    const status: unknown = evidence?.[stage]?.status;
+    if (status === "failed") return unverified(label, status);
+  }
   if (report.status !== "all-steps-passed") {
     const stop = report.stoppedAt!;
     return { status: stop.result === "failed" ? "failed" : "unknown", reason: stop.name + " " + stop.result };
   }
   if (!evidence) return { status: "not-recorded", reason: "Missing lifecycle evidence" };
-  for (const stage of ["graduation", "postGraduationTrade", "claim"] as const) {
+  for (const [stage] of STAGES) {
     if (!Object.hasOwn(evidence, stage) || evidence[stage] === null)
       return { status: "not-recorded", reason: stage + " not recorded" };
   }
@@ -323,9 +333,8 @@ function check(report: M2RehearsalReport, runId: string, evidence?: M2LifecycleE
   // The legacy judge validates every scenario name and condition at runtime.
   const scenarios = assessDevnetRehearsal(runId, [evidence.preflight,
     ...report.scenarioResults as readonly DevnetRehearsalResult[], evidence.receipt]);
-  for (const verdict of scenarios.verdicts) {
-    if (verdict.status !== "passed") return { status: verdict.status, reason: verdict.step + " " + verdict.reasons[0] };
-  }
+  const verdict = scenarios.verdicts.find(v => v.status === "failed") ?? scenarios.verdicts.find(v => v.status !== "passed");
+  if (verdict && verdict.status !== "passed") return { status: verdict.status, reason: verdict.step + " " + verdict.reasons[0] };
   if (evidence.planApproved !== true || evidence.barkFeeBps !== 0 || typeof evidence.planSha256 !== "string" ||
       !/^[0-9a-f]{64}$/.test(evidence.planSha256)) return failed("D0 plan or Bark fee mismatch");
   return checkBalances(report, evidence);

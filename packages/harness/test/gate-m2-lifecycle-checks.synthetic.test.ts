@@ -133,6 +133,43 @@ function refuses(recording: M2Recording, edit: (data: Proof) => void, label: str
   return result;
 }
 
+for (const later of ["not-run", null] as const) {
+  test(`D8 failure survives truncated receipts and ${later} later stages`, async () => {
+    const { recording } = await recorded();
+    const result = refuses(recording, data => {
+      data.transactions.length = 3; // Only D5 through D7 landed.
+      Reflect.set(data.graduation, "status", "failed");
+      for (const stage of ["postGraduationTrade", "claim"])
+        Reflect.set(data, stage, later === null ? null : { status: later });
+    }, "failed graduation");
+    assert.equal(result.status, "failed");
+    assert.equal(result.reason, "D8 graduation failed");
+  });
+}
+
+test("unfinished recovery never masks a recorded stage failure", async () => {
+  const { interrupted } = await recorded();
+  for (const [stage, reason] of [
+    ["graduation", "D8 graduation failed"],
+    ["postGraduationTrade", "Post-graduation trade failed"],
+    ["claim", "D10 claim failed"],
+  ] as const) {
+    const result = refuses(interrupted, data => { Reflect.set(data, stage, { status: "failed" }); }, stage);
+    assert.equal(result.status, "failed", stage);
+    assert.equal(result.reason, reason);
+  }
+});
+
+test("a failed D9 takes precedence over an unknown D0", async () => {
+  const { recording } = await recorded();
+  const result = refuses(recording, data => {
+    Reflect.set(data.preflight.conditions, "cluster", "unknown");
+    Reflect.set(data.receipt.conditions, "all-matched", "failed");
+  }, "receipt failure");
+  assert.equal(result.status, "failed");
+  assert.equal(result.reason, "D9 all-matched: failed");
+});
+
 test("replay stays unsigned across a restart and a later partial read", async () => {
   const { recording, interrupted } = await recorded();
   const proof = evidence();
