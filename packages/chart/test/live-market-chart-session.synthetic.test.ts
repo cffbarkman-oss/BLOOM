@@ -367,6 +367,80 @@ test("a listing takes out weaker trades that it lacks, and dead forks stay out",
   assert.deepEqual(brief(other.view()).slice(2, 4), ["120 read -", "180 read 1@6"]);
 });
 
+test("a confirmed listing takes out a confirmed trade that it lacks, when the rollback notice was lost", async () => {
+  const chart = await running([]);
+  const at = (n: number, second: number, commitment: LiveChartTrade["commitment"]) => trade(n, second, BigInt(n) * 1_000n, { commitment });
+  chart.update(set(at(1, 245, "finalized")), set(at(2, 250, "confirmed")), set(at(3, 260, "confirmed")));
+  chart.link().send({ status: "ended" });
+  await flush();
+  await chart.pass(1);
+  chart.restart();
+  // The new stream knows nothing of trade 2: its block died while nobody listened.
+  await chart.link().open(T0 + 292);
+  assert.deepEqual(brief(chart.view()).slice(-1), ["240 gap 3@3"]);
+  assert.deepEqual([chart.ask().request.from, chart.ask().request.to >= T0 + 290], [T0 + 250, true]);
+  // Trade 4 comes during the read, so the listing says nothing about it.
+  chart.update(set(at(4, 270, "confirmed")));
+  await chart.ask().answer(listing([at(3, 260, "confirmed")], 291, { commitment: "confirmed" }));
+  chart.link().send(clock(292));
+  assert.deepEqual(brief(chart.view()).slice(-1), ["240 read 3@4"]);
+  assert.equal(chart.view().slots[4]!.candle?.volumeQuote, 8_000n, "trades 1, 3 and 4, without the dead one");
+});
+
+test("a listing with pages of both levels counts at the weaker one", async () => {
+  const [old, young, older] = [trade(1, 200, 5_000n), trade(2, 210, 9_000n, { commitment: "confirmed" }), trade(3, 100, 6_000n)];
+  const open = async (): Promise<Live> => {
+    const chart = live(290, { pageSize: 2 });
+    chart.session.select(MARKET, "1m");
+    await chart.link().open(T0 + 291);
+    return chart;
+  };
+  const chart = await open();
+  await chart.ask().answer(listing([old, young], 290, { commitment: "confirmed", next: "a" }));
+  assert.equal(chart.ask().request.cursor, "a");
+  await chart.ask().answer(listing([older], 290));
+  // The finalized page is older. It cannot tell whether the confirmed trade of the first page is dead.
+  assert.deepEqual(brief(chart.view()), ["0 read -", "60 read 1@6", "120 read -", "180 read 2@9", "240 read -"]);
+  assert.deepEqual(chart.view().slots.map(({ finality }) => finality), ["unknown", "finalized", "unknown", "provisional", "unknown"]);
+  assert.equal(chart.view().history, "ready");
+  // So a later trade in those seconds is not refused either.
+  chart.update(set(trade(4, 215, 7_000n, { commitment: "confirmed" })));
+  assert.deepEqual(brief(chart.view())[3], "180 read 3@7");
+
+  // A doubt that came up between the pages stays. The confirmed page may be older.
+  const torn = await open();
+  await torn.ask().answer(listing([old, young], 290, { commitment: "confirmed", next: "a" }));
+  torn.update(gone(2));
+  await torn.ask().answer(listing([older], 290));
+  assert.deepEqual(brief(torn.view())[3], "180 gap 1@5");
+  assert.equal(torn.view().slots[3]!.finality, "provisional");
+
+  // In the other order, only the newer page is finalized. A dead fork cannot come back there.
+  const mixed = await open();
+  await mixed.ask().answer(listing([old, trade(5, 250, 8_000n)], 290, { next: "a" }));
+  await mixed.ask().answer(listing([trade(6, 110, 4_000n, { commitment: "confirmed" }), older], 290, { commitment: "confirmed" }));
+  mixed.update(set(young), set(trade(7, 120, 3_000n, { commitment: "confirmed" })));
+  assert.deepEqual(brief(mixed.view()), ["0 read -", "60 read 2@4", "120 read 1@3", "180 read 1@5", "240 read 1@8"]);
+});
+
+test("a later page that ends before the page above it began leaves a gap between them", async () => {
+  const chart = live(290, { pageSize: 2 });
+  chart.session.select(MARKET, "1m");
+  await chart.link().open(T0 + 291);
+  const [first, held, last] = [220, 236, 238].map((second, n) => trade(n + 1, second, BigInt(n + 1) * 1_000n, { commitment: "confirmed" }));
+  await chart.ask().fail(new Error("node down"));
+  chart.update(set(held!));
+  await chart.pass(1);
+  await chart.ask().answer(listing([last!, trade(4, 250, 9_000n)], 290, { commitment: "confirmed", next: "a" }));
+  // The finalized source knows nothing after second 230 yet, so it cannot tell about the trade at 236.
+  await chart.ask().answer(listing([{ ...first!, commitment: "finalized" }], 230));
+  assert.deepEqual(brief(chart.view()), ["0 read -", "60 read -", "120 read -", "180 gap 3@3", "240 gap 1@9"]);
+  await chart.pass(2);
+  assert.deepEqual([chart.ask().request.from, chart.ask().request.cursor], [T0 + 231, undefined]);
+  await chart.ask().answer(listing([held!, last!], 293, { commitment: "confirmed" }));
+  assert.deepEqual(brief(chart.view())[3], "180 read 3@3");
+});
+
 test("a bucket is final only when it is closed and read, with every trade final and undisputed", async () => {
   const chart = live(290);
   chart.session.select(MARKET, "1m");
@@ -907,8 +981,11 @@ test("property: a bucket is read exactly when every second of it was claimed and
   }), { numRuns: 150 });
 });
 
+/** How the history of the simulated chain is read. mixed: the first page is confirmed, and older ones are finalized. */
+type Listings = "finalized" | "confirmed" | "mixed";
+
 /** A small chain with forks and losses, and two honest sources that watch it. Everything follows from the seed. */
-async function simulate(seed: number, level: "processed" | "confirmed"): Promise<{ final: number; forks: number; losses: number }> {
+async function simulate(seed: number, level: "processed" | "confirmed", listings: Listings): Promise<{ final: number; forks: number; losses: number }> {
   let state = seed;
   const random = (): number => {
     state = (state + 0x6d2b79f5) | 0;
@@ -917,7 +994,7 @@ async function simulate(seed: number, level: "processed" | "confirmed"): Promise
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
   };
   const chance = (p: number): boolean => random() < p;
-  const chart = live(0, { maxBars: 6 });
+  const chart = live(0, { maxBars: 6, ...(listings === "finalized" ? {} : { pageSize: 10, maxPages: 60 }) });
   /** The chain as it is now, by id. A trade is final once it is 13 seconds old. */
   const chain = new Map<string, LiveChartTrade>();
   const FINAL = 13;
@@ -926,6 +1003,20 @@ async function simulate(seed: number, level: "processed" | "confirmed"): Promise
   const pending: { asked: Asked; due: number; page: LiveChartHistoryPage }[] = [];
   let [known, connection] = [0, 0];
 
+  const page = ({ from, to, limit, cursor }: LiveChartHistoryRequest): LiveChartHistoryPage => {
+    const final = listings === "finalized" || (listings === "mixed" && cursor !== undefined);
+    const through = final ? now - FINAL : now;
+    // Newest first. The cursor is the last trade of the page before.
+    const place = (row: LiveChartTrade): number => (row.blockTime - T0) * 10_000 + row.transactionIndex!;
+    const rows = [...chain.values()]
+      .filter((row) => row.blockTime >= from && row.blockTime <= Math.min(to, T0 + through) && place(row) < Number(cursor ?? Infinity))
+      .sort((a, b) => place(b) - place(a));
+    const trades = rows.slice(0, limit).map((row): LiveChartTrade =>
+      ({ ...row, commitment: row.blockTime <= T0 + now - FINAL ? "finalized" : "confirmed" }));
+    return listing(trades, through, {
+      commitment: final ? "finalized" : "confirmed", ...(rows.length > limit ? { next: String(place(trades.at(-1)!)) } : {}),
+    });
+  };
   /** Each bucket that the chart calls final must hold exactly the trades on chain. */
   const check = (): void => {
     const view = chart.view();
@@ -981,10 +1072,7 @@ async function simulate(seed: number, level: "processed" | "confirmed"): Promise
     }
     for (; known < chart.asked.length; known += 1) {
       const asked = chart.asked[known]!;
-      const { from, to } = asked.request;
-      const through = Math.min(to, T0 + now - FINAL);
-      const trades = [...chain.values()].filter(({ blockTime }) => blockTime >= from && blockTime <= through);
-      pending.push({ asked, due: now + Math.floor(random() * 5), page: listing(trades, now - FINAL) });
+      pending.push({ asked, due: now + Math.floor(random() * 5), page: page(asked.request) });
     }
     for (const entry of pending.splice(0)) {
       if (entry.due > now) pending.push(entry);
@@ -1001,7 +1089,8 @@ async function simulate(seed: number, level: "processed" | "confirmed"): Promise
   }
   // Without further faults the chart finds the truth by itself.
   chart.session.select(MARKET, "1m");
-  for (let at = 0; at < 70; at += 1) await step(true);
+  // Dozens of pages take longer.
+  for (let at = 0; at < (listings === "finalized" ? 70 : 140); at += 1) await step(true);
   const view = chart.view();
   assert.equal(view.stream, "live", "seed " + seed);
   for (const { time, finality, candle, coverage } of view.slots) {
@@ -1009,7 +1098,9 @@ async function simulate(seed: number, level: "processed" | "confirmed"): Promise
     assert.equal(candle?.trades ?? 0, inside.length, "seed " + seed + " at " + (time - T0));
     assert.equal(candle?.volumeQuote ?? 0n, inside.reduce((sum, { quoteSize }) => sum + quoteSize!, 0n));
     assert.equal(coverage, "read", "seed " + seed + " at " + (time - T0));
-    assert.ok(finality === "unknown" || finality === "finalized" || time - T0 + 60 > now - FINAL, "seed " + seed + ": not final at " + (time - T0));
+    // Nobody reads a confirmed trade again when the notice of its finality was lost, so its bucket stays provisional.
+    assert.ok(finality === "unknown" || finality === "finalized" || time - T0 + 60 > now - FINAL || listings !== "finalized",
+      "seed " + seed + ": not final at " + (time - T0));
   }
   chart.session.close();
   return seen;
@@ -1018,11 +1109,22 @@ async function simulate(seed: number, level: "processed" | "confirmed"): Promise
 test("random forks, losses and late answers never make a wrong bucket final, and the chart recovers", async () => {
   const total = { final: 0, forks: 0, losses: 0 };
   for (let seed = 1; seed <= 24; seed += 1) {
-    const seen = await simulate(seed, seed % 2 === 0 ? "processed" : "confirmed");
+    const seen = await simulate(seed, seed % 2 === 0 ? "processed" : "confirmed", "finalized");
     for (const key of ["final", "forks", "losses"] as const) total[key] += seen[key];
   }
   // The faults really happened, and the chart called many buckets final.
   assert.ok(total.final > 1_000 && total.forks > 100 && total.losses > 100, JSON.stringify(total));
+});
+
+test("confirmed pages, also with finalized ones below them, never make a wrong bucket final or keep a dead trade", async () => {
+  for (const listings of ["confirmed", "mixed"] as const) {
+    const total = { final: 0, forks: 0, losses: 0 };
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const seen = await simulate(seed, seed % 2 === 0 ? "processed" : "confirmed", listings);
+      for (const key of ["final", "forks", "losses"] as const) total[key] += seen[key];
+    }
+    assert.ok(total.final > 500 && total.forks > 50 && total.losses > 50, listings + " " + JSON.stringify(total));
+  }
 });
 
 test("the renderer keeps empty places, and refuses a window that does not fit", () => {

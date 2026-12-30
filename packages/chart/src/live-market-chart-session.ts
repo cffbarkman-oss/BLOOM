@@ -20,7 +20,9 @@
  *   - The id decides. The history and the stream must give one trade the same id, its canonical event id.
  *   - A copy at a stronger commitment replaces a weaker one, never the reverse. At the same commitment, the
  *     copy that was sent last wins. So a history read cannot undo what the stream said after it began.
- *   - A listing is the truth for the seconds it covers. A trade at a weaker commitment that it lacks leaves.
+ *   - A listing is the truth for the seconds it covers. An unfinalized trade that it lacks leaves. Only a finalized
+ *     listing can judge a trade that came while it was read.
+ *   - A listing of several pages counts at the level of its weakest page.
  *   - A finalized trade never leaves for a rollback. The contradiction makes its second unread.
  *
  * Prices are the exact ratio of the two traded amounts, rounded once for drawing. `priceRatios` keeps them
@@ -144,13 +146,16 @@ export interface LiveChartHistoryRequest {
 
 export interface LiveChartHistoryPage {
   readonly network: LiveChartNetwork;
-  /** The level the listing was read at. No trade in it is weaker. */
+  /** The level this page was read at. No trade in it is weaker. */
   readonly commitment: "confirmed" | "finalized";
   /** Newest first. The order inside one second is free. */
   readonly trades: readonly LiveChartTrade[];
   /** The source knows every trade from this block time on. 0 when it knows the whole history. */
   readonly since: number;
-  /** The source knows every trade up to this second, itself included. Never a guess: use an earlier time then. */
+  /**
+   * The source knows every trade up to this second, itself included. Never a guess: use an earlier time then.
+   * Each page states its own: an older page may come from a source that lags more.
+   */
   readonly through: number;
   /** Absent on the last page. */
   readonly next?: string;
@@ -983,9 +988,11 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       { version: feed.version, removed: Object.create(null) as Record<string, true>, removals: 0, doubtful: [], slot: Infinity };
     run.during = during;
     let cursor: string | undefined;
-    let top = 0;
+    let top = span.to;
     let bottom = span.to + 1;
     let oldest = Infinity;
+    // The seconds of all pages count together, so one confirmed page makes the whole listing confirmed.
+    let final = true;
     for (let page = 0; page < limits.maxPages; page += 1) {
       const answer = await inTime(() => source.history({
         network, market: feed.market, from: span.from, to: span.to, limit: limits.pageSize,
@@ -994,7 +1001,8 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       if (run !== current) return;
       const { commitment, readings, next, ...bounds } = readPage(answer, feed, oldest, clock() + MAX_AHEAD_SECONDS);
       oldest = bounds.oldest;
-      if (page === 0) top = Math.min(bounds.through, span.to);
+      // A page that ends below the one before it leaves unread seconds between them. The claim goes on under those.
+      if (bounds.through < bottom - 1) top = bounds.through;
       for (const reading of readings) {
         // The listing may be older than a removal by the stream. A finalized trade is certain.
         const outdated = reading.commitment !== "finalized"
@@ -1006,10 +1014,10 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       const done = next === undefined || oldest < start;
       // The oldest second of a page can go on in the next one.
       bottom = done ? start : Math.max(start, Math.min(bottom, oldest + 1));
+      final &&= commitment === "finalized";
       if (bottom <= top) {
-        const final = commitment === "finalized";
         for (const trade of Object.values(feed.held)) {
-          if (RANK[trade.commitment] < RANK[commitment] && trade.timestamp >= bottom && trade.timestamp <= top
+          if (trade.commitment !== "finalized" && trade.timestamp >= bottom && trade.timestamp <= top
             && (final || trade.version <= during.version)) drop(feed, trade);
         }
         feed.doubtful = withoutSpan(feed.doubtful, bottom, top);
