@@ -188,14 +188,21 @@ export function replayCommunity(records: readonly CommunityRecord[]): CommunityS
   return { posts, actions: moderation.actions, appeals: moderation.appeals, abuseHolds, abuseEvidence, abuseAppeals };
 }
 
-export function isVisible(state: CommunityState, post: CommunityPost): boolean {
-  return !state.abuseHolds.has(post.id) && ![...state.actions.values()].some(entry => entry.state === "active" &&
+/** A moderator's active hide or removal of this post. A heuristic hold does not count here. */
+export function isRemoved(state: CommunityState, post: CommunityPost): boolean {
+  return [...state.actions.values()].some(entry => entry.state === "active" &&
     entry.action.projectId === post.projectId &&
     entry.action.target.kind === "post" && entry.action.target.postId === post.id);
 }
 
-export function isRestricted(state: CommunityState, projectId: string, principalId: string): boolean {
+export function isVisible(state: CommunityState, post: CommunityPost): boolean {
+  return !state.abuseHolds.has(post.id) && !isRemoved(state, post);
+}
+
+/** With a role, only the restrictions that a moderator placed in that role count. */
+export function isRestricted(state: CommunityState, projectId: string, principalId: string, role?: ModerationRole): boolean {
   return [...state.actions.values()].some(entry => entry.state === "active" &&
+    (role === undefined || entry.action.role === role) &&
     entry.action.projectId === projectId && entry.action.target.kind === "participant" &&
     entry.action.target.principalId === principalId);
 }
