@@ -1034,6 +1034,9 @@ test("chosen trade sizes are all answered, refusals included", async () => {
     [6_060_606_060_607n, 2_000_000_000_000n], [6_060_606_060_608n, "exceeds-curve"], [U64, "exceeds-curve"],
   ]);
   assert.equal(open(sell).trades.length, 6, "the side without a list keeps the default sizes");
+  const most = Array.from({ length: BAGS_MARKET_MAX_TRADE_SIZES }, (_, index) => 1_000n * BigInt(index + 1));
+  const full = await detailOf(cluster(), { tradeSizes: { buy: most, sell: most } });
+  for (const side of [full.buy, full.sell]) assert.deepEqual(open(side).trades.map(trade => [trade.amountIn, trade.status]), most.map(size => [size, "quoted"]));
 });
 
 test("a nearly empty curve gets no default size below its minimum", async () => {
