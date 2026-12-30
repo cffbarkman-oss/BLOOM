@@ -35,6 +35,7 @@ import {
   MAX_CAPTURE_BYTES, captureRecord, createCaptureWriter, replayCaptureRecords, resumeCaptureWriter,
   type CaptureMark, type CaptureRecord, type CaptureReplay, type CaptureWindowMark, type CaptureWriter,
 } from "./replay-capture-records.js";
+import { isObservationTime } from "./units.js";
 
 /** Limits of one live capture. They are stored in it, so a resumed run and a replay use the same ones. */
 export type DetectionPolicy = Pick<CaptureWindowMark, "windowSeconds" | "maxEvents" | "maxBytes">;
@@ -59,8 +60,9 @@ export interface ObservedEvent {
 }
 
 /**
- * A call that throws has changed nothing. When the capture is full, `observe` and `decide` throw a RangeError:
- * end the capture and start another one.
+ * A call that throws has changed nothing, with one exception. An event that does not fit makes the capture full for
+ * good, and from then on `observe` and `decide` throw a RangeError. End the capture then, and start the next one with
+ * that same event. The event belongs there. If more events are offered to the full capture, it ends as partial.
  */
 export interface LiveDetection<R> {
   /** Append this before any other text. */
@@ -73,7 +75,7 @@ export interface LiveDetection<R> {
   lost(at: number): string;
   /** The feed is back. Without an earlier `lost`, the hole starts at the last time in the capture. */
   resume(at: number): string;
-  /** The last line of the capture. */
+  /** The last line of the capture. In a full one, a mark for the events that it turned away may come first. */
   end(): string;
 }
 
@@ -147,7 +149,10 @@ function openLive<R>(writer: CaptureWriter, events: EventWindow, detect: Detecto
       }
       const checked = record === null ? "not a JSON object" : events.check(record, at);
       if (record === null || typeof checked === "string") {
-        return { status: "refused", reason: String(checked), text: mark({ kind: "capture-dropped", at }) };
+        // A later decision can miss this event at its own time, not only at its arrival.
+        const blockTime = record?.blockTime;
+        const text = mark({ kind: "capture-dropped", at, ...(isObservationTime(blockTime) ? { blockTime } : {}) });
+        return { status: "refused", reason: String(checked), text };
       }
       const text = writer.record(record, at);
       events.mark({ kind: "capture-clock", at });

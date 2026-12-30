@@ -404,11 +404,16 @@ export function renderAudit(audit: DatasetAudit, path: string): string {
   return lines.join(NL);
 }
 
-/** A range of event times, both ends included, in which a detection window may lack events. */
+/**
+ * A range of event times, both ends included, in which a detection window may lack events. Nobody knows the event
+ * times of what a lost feed would have sent. The same goes for an event without a usable time. Their arrival times
+ * stand in.
+ */
 export interface WindowGap {
   /**
    * - `not-started`: the capture began inside the window.
-   * - `missed`: the capture says that it was interrupted, lost its feed or could not keep an event.
+   * - `missed`: the capture says that it was interrupted, lost its feed or could not keep an event. For such an
+   *   event the range reaches from its arrival to its own time, but never further ahead than an event may be.
    * - `evicted`: the window held too many events and gave up the oldest.
    */
   readonly cause: "not-started" | "missed" | "evicted";
@@ -532,10 +537,16 @@ export function createEventWindow(policy: { readonly at: number; readonly window
       first = 0;
     }
   };
+  /** Notes a hole. Every hole starts at or before the clock, so the list stays in order and without overlaps. */
   const missed = (from: number, to: number): void => {
     let start = from;
-    while (gaps.length > 0 && gaps.at(-1)!.to >= start) start = Math.min(start, gaps.pop()!.from);
-    gaps.push({ from: start, to });
+    let end = to;
+    while (gaps.length > 0 && gaps.at(-1)!.to >= start) {
+      const known = gaps.pop()!;
+      start = Math.min(start, known.from);
+      end = Math.max(end, known.to);
+    }
+    gaps.push({ from: start, to: end });
     // Too many holes to list: the two oldest become one that covers both.
     if (gaps.length > MAX_GAPS) gaps.splice(0, 2, { from: gaps[0]!.from, to: gaps[1]!.to });
   };
@@ -593,10 +604,14 @@ export function createEventWindow(policy: { readonly at: number; readonly window
       return "conflicting";
     },
 
-    mark({ kind, at }) {
-      if (kind === "capture-lost") lostAt ??= at;
-      else if (kind === "capture-dropped") missed(at, at);
-      else if (kind === "capture-resume") {
+    mark(mark) {
+      const { at } = mark;
+      if (mark.kind === "capture-lost") lostAt ??= at;
+      else if (mark.kind === "capture-dropped") {
+        const time = mark.blockTime ?? at;
+        // Without this limit, a single absurd time would keep all later decisions partial.
+        missed(Math.min(at, time), Math.min(Math.max(at, time), at + windowSeconds));
+      } else if (mark.kind === "capture-resume") {
         missed(lostAt ?? clock, at);
         lostAt = null;
       }

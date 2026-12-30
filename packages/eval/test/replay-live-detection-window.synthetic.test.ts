@@ -240,7 +240,8 @@ test("random runs with stops and restarts match the replay and an independent mo
   let conflicts = 0;
   let restarts = 0;
   let late = 0;
-  for (let seed = 1; seed <= 150; seed += 1) {
+  let ahead = 0;
+  for (let seed = 1; seed <= 300; seed += 1) {
     const next = mulberry32Uint32(seed);
     const roll = (sides: number): number => next() % sides;
     const small = seed % 3 === 0;
@@ -286,8 +287,11 @@ test("random runs with stops and restarts match the replay and an independent mo
         if (lostAt === null) { run.lost(clock); lostAt = clock; }
         else { run.resume(clock); holes.push({ from: lostAt, to: clock, length: run.text().length }); lostAt = null; }
       } else if (action === 18) {
-        assert.equal(run.observe({ ...trade("M0", clock), slot: -1 }, clock), "refused");
-        holes.push({ from: clock, to: clock, length: run.text().length });
+        const time = clock - 10 + roll(40);
+        assert.equal(run.observe({ ...trade("M0", time), slot: -1 }, clock), "refused");
+        const to = Math.min(Math.max(clock, time), clock + policy.windowSeconds);
+        if (to > clock) ahead += 1;
+        holes.push({ from: Math.min(clock, time), to, length: run.text().length - 1 });
       } else if (roll(2) === 0) {
         // The process dies. Its file keeps everything, or loses at most the last 300 characters.
         const text = run.text();
@@ -296,8 +300,9 @@ test("random runs with stops and restarts match the replay and an independent mo
         const resumed = resumeLiveDetection(stored, clock += roll(4), detect);
         const prefix = Buffer.from(stored, "utf8").subarray(0, resumed.keepBytes).toString("utf8");
         history = history.filter((entry) => entry.length <= prefix.length);
+        holes = holes.filter((entry) => entry.length <= prefix.length);
         run = host(resumed, prefix, run.storedBy(prefix.length));
-        // The resume mark covers whatever the lost end said about holes.
+        // The resume mark covers the arrivals in the lost end.
         holes.push({ from: 0, to: clock, length: 0 });
         lostAt = null;
         restarts += 1;
@@ -309,7 +314,7 @@ test("random runs with stops and restarts match the replay and an independent mo
     assert.equal(replay.capture.status === "complete", holes.length === 1 && lostAt === null, "seed " + seed);
     assert.deepEqual(replay.detections, run.detections(), "seed " + seed);
   }
-  for (const [name, count] of Object.entries({ decisions, partial, whole: decisions - partial, conflicts, restarts, late })) {
+  for (const [name, count] of Object.entries({ decisions, partial, whole: decisions - partial, conflicts, restarts, late, ahead })) {
     assert.ok(count > 100, name + " happened only " + count + " times");
   }
 });
@@ -400,19 +405,65 @@ test("unusable provider data is recorded as missing and does not stop the run", 
     const seen = session.observe(event as object, 100);
     assert.equal(seen.status, "refused", String(reason));
     assert.match(seen.reason!, reason);
-    assert.equal(seen.text, "{\"kind\":\"capture-dropped\",\"at\":100}\n", String(reason));
+    // The mark names the event's own time if the event was readable and has a usable one.
+    const { blockTime } = (/JSON object/.test(seen.reason!) ? {} : event) as { blockTime?: unknown };
+    const own = typeof blockTime === "number" ? ",\"blockTime\":" + blockTime : "";
+    assert.equal(seen.text, "{\"kind\":\"capture-dropped\",\"at\":100" + own + "}\n", String(reason));
   }
   const live = begin(60);
   live.observe(trade("A", 94), 99);
   live.observe(bad[11]![0] as object, 100);
   assert.equal(live.observe(once, 101), "added");
   const near = live.decide("A", 102);
-  assert.deepEqual([near.events, near.gaps, reads], [2, [{ cause: "missed", from: 100, to: 100 }], 1]);
+  assert.deepEqual([near.events, near.gaps, reads], [2, [{ cause: "missed", from: 95, to: 100 }], 1]);
   assert.equal(live.decide("A", 130).partial, false);
   live.end();
   const replay = replayLiveDetection(live.text(), detect);
   assert.deepEqual([replay.capture.status, replay.capture.reason], ["partial", "line 5: an event could not be kept"]);
   assert.deepEqual(replay.detections, live.detections());
+});
+
+test("a refused event leaves a hole that reaches its own time", () => {
+  const broken = (blockTime: unknown): object => ({ ...trade("A", 95), slot: -1, blockTime });
+  // The event arrives at 100. Decision times follow, each with the hole that it reports.
+  type Hole = readonly [from: number, to: number] | null;
+  const cases: Array<[object, Array<[at: number, hole: Hole]>]> = [
+    [broken(103), [[100, [100, 100]], [102, [100, 102]], [132, [102, 103]], [133, null]]],
+    [broken(90), [[110, [90, 100]], [125, [95, 100]], [130, null]]],
+    // No event may be that far ahead, so this time must be wrong. The hole ends at the last time that could be right.
+    [trade("A", 131), [[131, [101, 130]], [135, [105, 130]], [159, [129, 130]], [160, null]]],
+    [broken(1_700_000_000_000), [[131, [101, 130]], [159, [129, 130]], [160, null]]],
+    // Without a usable time only the arrival is known.
+    ...[null, undefined, "103", 0, -5, 1e13].map((time): [object, Array<[number, Hole]>] => [broken(time), [[129, [100, 100]], [130, null]]]),
+  ];
+  for (const [event, decisions] of cases) {
+    const live = begin(60);
+    assert.equal(live.observe(event, 100), "refused");
+    const stored = live.text();
+    const expected = decisions.map(([, hole]) => (hole === null ? [] : [{ cause: "missed", from: hole[0], to: hole[1] }]));
+    const found = decisions.map(([at]) => live.decide("A", at));
+    assert.deepEqual(found.map(({ gaps }) => gaps), expected, stored);
+    assert.deepEqual(found.map(({ partial }) => partial), expected.map((gaps) => gaps.length > 0), stored);
+    live.end();
+    const replay = replayLiveDetection(live.text(), detect);
+    assert.deepEqual([replay.capture.status, replay.detections], ["partial", live.detections()]);
+    // A restart reads the same hole from the file.
+    const resumed = host(resumeLiveDetection(stored, 100, detect), stored);
+    assert.deepEqual(decisions.map(([at]) => resumed.decide("A", at).gaps), expected, stored);
+  }
+
+  // A later hole that ends earlier must not shorten the one before it.
+  const live = begin(60);
+  live.observe(broken(120), 100);
+  live.observe(broken(104), 104);
+  live.lost(105);
+  live.resume(106);
+  assert.deepEqual(live.decide("A", 121).gaps, [{ cause: "missed", from: 100, to: 120 }]);
+  live.observe(broken(125), 125);
+  assert.deepEqual(live.decide("A", 126).gaps, [{ cause: "missed", from: 100, to: 120 }, { cause: "missed", from: 125, to: 125 }]);
+  assert.deepEqual(live.decide("A", 150).gaps, [{ cause: "missed", from: 125, to: 125 }]);
+  live.end();
+  assert.deepEqual(replayLiveDetection(live.text(), detect).detections, live.detections());
 });
 
 test("a call with a wrong time or a wrong token throws and changes nothing", () => {
@@ -517,28 +568,80 @@ test("a contradiction between copies outlives the older of their times", () => {
   }
 });
 
-test("a full capture throws, can still be resumed, and ends within its limit", () => {
+test("a full capture is complete if it ends at once and partial if more events come", () => {
   const policy = { ...POLICY, maxBytes: 4_000 };
-  const session = startLiveDetection(policy, 60, detect);
-  const live = host(session);
+  const events = [95, 96, 97].map((time) => trade("A", time));
+  // Too long for what is left. The events after it would still fit.
+  const long = trade("A", 98, {}, { note: "x".repeat(2_300) });
+  const fill = () => {
+    const session = startLiveDetection(policy, 60, detect);
+    const live = host(session);
+    for (const event of events) live.observe(event, event.blockTime);
+    assert.equal(live.decide("A", 97).partial, false);
+    assert.throws(() => live.observe(long, 98), /the capture is full/);
+    // This decision would lack the event at 98.
+    assert.throws(() => session.decide("A", 98), /the capture is full/);
+    return { session, live };
+  };
+  const verdict = (live: ReturnType<typeof host>) => {
+    live.end();
+    assert.ok(Buffer.byteLength(live.text()) <= policy.maxBytes, "the capture has " + Buffer.byteLength(live.text()) + " bytes");
+    const { capture, detections } = replayLiveDetection(live.text(), detect);
+    assert.deepEqual(detections, live.detections());
+    const { mints, malformed } = readStoredMints(live.text());
+    return [capture.status, capture.reason, capture.records, mints, malformed];
+  };
+
+  const closed = fill().live;
+  assert.deepEqual(verdict(closed), ["complete", null, 3, [{ mint: "A", trades: 3, lastTradeAt: 97 }], 0]);
+  // The event that did not fit opens the next capture. So the two hold every event.
+  const next = begin(98, policy);
+  assert.equal(next.observe(long, 98), "added");
+  assert.deepEqual(verdict(next), ["complete", null, 1, [{ mint: "A", trades: 1, lastTradeAt: 98 }], 0]);
+
+  // A feed loop that catches each error goes on offering events. They are lost, and the capture says so.
+  const carried = fill();
+  for (let time = 99; time < 140; time += 1) assert.throws(() => carried.live.observe(trade("A", time), time), /the capture is full/);
+  assert.throws(() => carried.session.decide("A", 140), /the capture is full/);
+  const marked = carried.live.text().length;
+  assert.deepEqual(verdict(carried.live), ["partial", "line 10: an event could not be kept", 3, [], 1]);
+  assert.match(carried.live.text().slice(marked), /^\{"kind":"capture-dropped","at":97\}\n\{"kind":"capture-end",[^\n]+\}\n$/);
+
+  // The other marks still fit, up to the room for the end line. The loss stays visible then too.
+  const noisy = fill().live;
+  noisy.lost(99);
+  noisy.resume(100);
+  assert.throws(() => { for (;;) noisy.observe({}, 101); }, /the capture is full/);
+  assert.throws(() => noisy.observe(trade("A", 101), 101), /the capture is full/);
+  const filled = noisy.text().length;
+  assert.deepEqual(verdict(noisy).slice(0, 2), ["partial", "line 10: the feed was lost"]);
+  // Another mark would use room that is kept for the longest end line.
+  assert.match(noisy.text().slice(filled), /^\{"kind":"capture-end",[^\n]+\}\n$/);
+
+  // A decision that does not fit loses no event.
+  const quiet = begin(60, policy);
+  assert.throws(() => { for (;;) quiet.decide("A", 100); }, /the capture is full/);
+  assert.ok(quiet.detections().length > 5);
+  assert.deepEqual(verdict(quiet).slice(0, 3), ["complete", null, 0]);
+});
+
+test("a full capture can be resumed and ends within its limit", () => {
+  const policy = { ...POLICY, maxBytes: 4_000 };
+  const live = host(startLiveDetection(policy, 60, detect));
   let stored = 0;
   assert.throws(() => { for (; ; stored += 1) live.observe(trade("A", 95 + stored), 95 + stored); }, /the capture is full/);
   assert.ok(stored > 5);
-  // A decision line is shorter, so a few still fit.
-  assert.throws(() => { for (; ;) live.decide("A", 400); }, /the capture is full/);
   const before = live.text();
-  assert.throws(() => session.observe(trade("A", 400), 400), /the capture is full/);
-  assert.throws(() => session.decide("A", 400), /the capture is full/);
-
-  const next = host(resumeLiveDetection(before + "{\"kind\":\"tr", 400, detect), before, live.storedBy(before.length));
-  assert.throws(() => next.decide("A", 401), /the capture is full/);
+  const next = host(resumeLiveDetection(before + "{\"kind\":\"tr", 400, detect), before);
+  // A decision line is shorter than an event, so a few may still fit. They know of the interruption.
+  assert.throws(() => { for (;;) assert.equal(next.decide("A", 401).partial, true); }, /the capture is full/);
   next.lost(402);
   // Garbage cannot use up the room for the end line.
   assert.throws(() => { for (; ;) next.observe({}, 403); }, /the capture is full/);
   next.end();
   assert.ok(Buffer.byteLength(next.text()) <= policy.maxBytes, "the capture has " + Buffer.byteLength(next.text()) + " bytes");
   const replay = replayLiveDetection(next.text(), detect);
-  assert.deepEqual([replay.capture.status, replay.detections], ["partial", live.detections()]);
+  assert.deepEqual([replay.capture.status, replay.detections], ["partial", next.detections()]);
   const longest = JSON.stringify({ kind: "capture-end", version: 1, records: Number.MAX_SAFE_INTEGER, sha256: "f".repeat(64) }) + "\n";
   assert.ok(longest.length <= 160);
   for (const read of [replayLiveDetection, (text: string) => resumeLiveDetection(text, 1, detect)]) {
@@ -575,6 +678,7 @@ test("a replay refuses marks that contradict what they stand for", () => {
     [[OPEN, { ...decision, at: "110" }], "line 3: a capture mark without a usable time"],
     [[OPEN, { ...decision, mint: "A B" }], "line 3: a decision without a usable mint"],
     [[OPEN, { ...decision, mint: undefined }], "line 3: a decision without a usable mint"],
+    ...[null, "110", 0].map((blockTime): [object[], string] => [[OPEN, { kind: "capture-dropped", at: 110, blockTime }], "line 3: a dropped event with an unusable time"]),
     [[clock, decision], "line 3: a decision without a detection window"],
     [[clock, { ...OPEN, at: 110 }, decision], "line 3: a detection window that does not open the capture", 2],
     [[OPEN, OPEN], "line 3: a detection window that does not open the capture"],

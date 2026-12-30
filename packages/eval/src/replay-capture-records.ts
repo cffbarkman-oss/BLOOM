@@ -21,7 +21,8 @@
  *   {"kind":"capture-decision","at":T,"mint":M}   a detector judged M, from the lines above alone
  *   {"kind":"capture-lost","at":T}                the feed stopped
  *   {"kind":"capture-resume","at":T}              the feed is back, and what came in between is missing
- *   {"kind":"capture-dropped","at":T}             an event arrived at T that could not be kept
+ *   {"kind":"capture-dropped","at":T}             an event arrived at T that could not be kept. "blockTime" is its
+ *                                                 own time, if it had a usable one
  *
  * `at` is the arrival clock in Unix seconds, and it never goes back. The last three make a capture partial for good.
  * Marks are not records: the end line does not count them and a record reader never sees them.
@@ -58,7 +59,8 @@ export interface CaptureWindowMark {
 export type CaptureMark =
   | CaptureWindowMark
   | { readonly kind: "capture-decision"; readonly at: number; readonly mint: string }
-  | { readonly kind: "capture-clock" | "capture-lost" | "capture-resume" | "capture-dropped"; readonly at: number };
+  | { readonly kind: "capture-dropped"; readonly at: number; readonly blockTime?: number }
+  | { readonly kind: "capture-clock" | "capture-lost" | "capture-resume"; readonly at: number };
 
 /** Every mark kind. The text says what a mark of that kind proves missing, null for nothing. */
 const MARKS: Readonly<Record<CaptureMark["kind"], string | null>> = {
@@ -126,6 +128,8 @@ function markProblem(mark: CaptureRecord, position: Position): string | null {
   } else if (kind === "capture-decision") {
     if (!position.window) return "a decision without a detection window";
     if (!isUnitMint(mark.mint)) return "a decision without a usable mint";
+  } else if (kind === "capture-dropped" && mark.blockTime !== undefined && !isObservationTime(mark.blockTime)) {
+    return "a dropped event with an unusable time";
   }
   return null;
 }
@@ -274,28 +278,33 @@ export interface CaptureWriter {
   readonly start: string;
   /**
    * The line for one record. Throws for a value that would not replay as a record. With `receivedAt`, a clock
-   * mark comes before it if the clock has moved. A call that throws changes nothing.
+   * mark comes before it if the clock has moved. A call that throws changes nothing, with one exception. A record
+   * that does not fit makes the capture full. After that, it refuses any record, decision or clock mark, even a short one.
    */
   record(value: object, receivedAt?: number): string;
   /** The line for one mark. Throws for a mark that would not replay. */
   mark(mark: CaptureMark): string;
-  /** The last line. Call it only after reading the source to its end. An interrupted run has to resume first. */
+  /**
+   * The last line. Call it only after reading the source to its end. An interrupted run has to resume first.
+   * The record that made the capture full belongs in the next one instead. If more came after it, a mark says so here.
+   */
   end(): string;
 }
 
 function openWriter(start: string, digest: Hash, position: Position): CaptureWriter {
   let ended = false;
+  /** Records that were turned away because the capture is full. */
+  let turnedAway = 0;
   const requireOpen = (): void => {
     if (ended) throw new Error("capture writer: the capture has ended");
   };
-  /** Every check comes before the first change. A refused line never reaches the digest. */
-  const append = (content: string, spare: number, maxBytes = position.maxBytes): string => {
-    const size = Buffer.byteLength(content, "utf8");
-    if (position.bytes + size + spare > maxBytes) {
-      throw new RangeError("capture writer: the capture is full, so end it and start another one");
-    }
+  const fits = (content: string, spare: number, maxBytes = position.maxBytes): boolean =>
+    position.bytes + Buffer.byteLength(content, "utf8") + spare <= maxBytes;
+  const full = (): RangeError => new RangeError("capture writer: the capture is full, so end it and start another one");
+  /** Every check comes before this. A refused line never reaches the digest. */
+  const append = (content: string): string => {
     digest.update(content);
-    position.bytes += size;
+    position.bytes += Buffer.byteLength(content, "utf8");
     return content;
   };
   const checkedMark = (mark: CaptureMark): CaptureMark => {
@@ -316,7 +325,13 @@ function openWriter(start: string, digest: Hash, position: Position): CaptureWri
       }
       const clock = receivedAt === undefined ? null : checkedMark({ kind: "capture-clock", at: receivedAt });
       const moved = clock !== null && clock.at !== position.clock;
-      const content = append((moved ? JSON.stringify(clock) + "\n" : "") + JSON.stringify(written) + "\n", SPARE_BYTES);
+      const content = (moved ? JSON.stringify(clock) + "\n" : "") + JSON.stringify(written) + "\n";
+      // A shorter record may still fit. Taking it would hide that this one is missing.
+      if (turnedAway > 0 || !fits(content, SPARE_BYTES)) {
+        turnedAway += 1;
+        throw full();
+      }
+      append(content);
       if (moved) passMark(clock, position);
       position.records += 1;
       position.lines += 1;
@@ -326,15 +341,21 @@ function openWriter(start: string, digest: Hash, position: Position): CaptureWri
       requireOpen();
       const checked = checkedMark(mark);
       const maxBytes = checked.kind === "capture-window" ? checked.maxBytes : position.maxBytes;
+      const content = JSON.stringify(checked) + "\n";
       // What is missing must still fit into a capture that is full of records.
-      const content = append(JSON.stringify(checked) + "\n", MARKS[checked.kind] === null ? SPARE_BYTES : END_BYTES, maxBytes);
+      const loss = MARKS[checked.kind] !== null;
+      if ((turnedAway > 0 && !loss) || !fits(content, loss ? END_BYTES : SPARE_BYTES, maxBytes)) throw full();
+      append(content);
       passMark(checked, position);
       return content;
     },
     end() {
       requireOpen();
       ended = true;
-      return JSON.stringify({ kind: END, version: VERSION, records: position.records, sha256: digest.digest("hex") }) + "\n";
+      const dropped = JSON.stringify({ kind: "capture-dropped", at: position.clock }) + "\n";
+      // Without room for this mark, earlier marks have used it up. Each of those makes the capture partial already.
+      const loss = turnedAway > 1 && fits(dropped, END_BYTES) ? append(dropped) : "";
+      return loss + JSON.stringify({ kind: END, version: VERSION, records: position.records, sha256: digest.digest("hex") }) + "\n";
     },
   };
 }
