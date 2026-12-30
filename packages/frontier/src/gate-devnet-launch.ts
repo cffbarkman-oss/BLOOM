@@ -9,6 +9,11 @@
  * answers no owner question, releases no fence and grants no mainnet, custody, signing or spending.
  * The records are the caller's claims. This module does not authenticate who wrote them, open the
  * artefact behind a digest or read a clock, a file, the environment or the network.
+ *
+ * A report is one snapshot. It cannot know that evidence was revoked or that an older record came back.
+ * Before a launch, call `evaluateLaunchReadiness` of `gate-evidence-revocation.ts`, which checks both.
+ *
+ * `index.ts` names the public exports. All other exports here are helpers for that second module only.
  */
 import { isProxy } from "node:util/types";
 
@@ -153,7 +158,7 @@ function isPlainTarget(value: unknown): value is object {
  * Copy an object that has exactly `keys`, each a data property with a value, or return undefined.
  * A list never matches, because it always owns `length`.
  */
-function copyExact<K extends string>(value: unknown, keys: readonly K[]): Readonly<Record<K, unknown>> | undefined {
+export function copyExact<K extends string>(value: unknown, keys: readonly K[]): Readonly<Record<K, unknown>> | undefined {
   if (!isPlainTarget(value) || Reflect.ownKeys(value).length !== keys.length) return undefined;
   const copy = Object.create(null) as Record<K, unknown>;
   for (const key of keys) {
@@ -164,7 +169,7 @@ function copyExact<K extends string>(value: unknown, keys: readonly K[]): Readon
 }
 
 /** Copy a list of at most `max` values, or return undefined for holes, getters or extra properties. */
-function copyList(value: unknown, max: number): readonly unknown[] | undefined {
+export function copyList(value: unknown, max: number): readonly unknown[] | undefined {
   if (!isPlainTarget(value) || !Array.isArray(value) || value.length > max) return undefined;
   // Every index plus `length` itself.
   if (Reflect.ownKeys(value).length !== value.length + 1) return undefined;
@@ -173,19 +178,19 @@ function copyList(value: unknown, max: number): readonly unknown[] | undefined {
 }
 
 /** Lower-case hex of an exact length. All zeros is refused: tools print that for a missing object. */
-function isDigest(value: unknown, length: 40 | 64): value is string {
+export function isDigest(value: unknown, length: 40 | 64): value is string {
   return typeof value === "string" && value.length === length && /^[0-9a-f]+$/.test(value) && /[^0]/.test(value);
 }
 
 /** Exactly the `toISOString` form, so two instants compare correctly as strings. */
-function isInstant(value: unknown): value is string {
+export function isInstant(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
   const date = new Date(value);
   // The round trip refuses a date that `Date` would move, for example 30 February.
   return Number.isFinite(date.getTime()) && date.toISOString() === value;
 }
 
-function isGateId(value: unknown): value is LaunchGateId {
+export function isGateId(value: unknown): value is LaunchGateId {
   return LAUNCH_GATES.some(({ id }) => id === value);
 }
 
@@ -194,7 +199,7 @@ function isReviewer(value: unknown): value is LaunchReviewer {
 }
 
 /** Read one record into a frozen copy, or undefined when it breaks the contract. */
-function readEvidence(value: unknown): LaunchEvidence | undefined {
+export function readEvidence(value: unknown): LaunchEvidence | undefined {
   const raw = copyExact(value, ["gate", "result", "build", "evidenceSha256", "issuedAt", "expiresAt", "reviewers"]);
   if (raw === undefined) return undefined;
   const { gate: id, result, build, evidenceSha256, issuedAt, expiresAt } = raw;
@@ -218,32 +223,46 @@ function readClaim(value: unknown): Claim {
   return { gate: isGateId(id) ? id : undefined, evidence: readEvidence(value) };
 }
 
+/** What one record says against itself, without looking at other records of its gate. */
+export type LaunchRecordProblem = Extract<LaunchGateProblem, "failed" | "not-yet-valid" | "expired" | "different-build" | "unreviewed">;
+
+export function recordProblems(
+  { reviewers }: LaunchGate,
+  record: LaunchEvidence,
+  build: string,
+  now: string,
+): readonly LaunchRecordProblem[] {
+  const found: Readonly<Record<LaunchRecordProblem, boolean>> = {
+    failed: record.result === "failed",
+    "not-yet-valid": now < record.issuedAt,
+    expired: now >= record.expiresAt,
+    "different-build": record.build !== build,
+    unreviewed: record.result === "passed" && !reviewers.every(kind => record.reviewers.includes(kind)),
+  };
+  return (Object.keys(found) as LaunchRecordProblem[]).filter(problem => found[problem]);
+}
+
 /** Judge every record that names the gate, so a good record never hides a bad one. */
 function problemsOf(
-  { reviewers }: LaunchGate,
+  required: LaunchGate,
   claimed: number,
   evidence: readonly LaunchEvidence[],
   build: string,
   now: string,
 ): readonly LaunchGateProblem[] {
-  const some = (test: (record: LaunchEvidence) => boolean) => evidence.some(test);
-  const found: Readonly<Record<LaunchGateProblem, boolean>> = {
-    "not-evaluated": false,
-    missing: claimed === 0,
-    malformed: evidence.length < claimed,
-    duplicate: claimed > 1,
-    conflicting: some(record => record.result !== evidence[0]?.result),
-    failed: some(record => record.result === "failed"),
-    "not-yet-valid": some(record => now < record.issuedAt),
-    expired: some(record => now >= record.expiresAt),
-    "different-build": some(record => record.build !== build),
-    unreviewed: some(record => record.result === "passed" && !reviewers.every(kind => record.reviewers.includes(kind))),
-  };
-  return PROBLEMS.filter(problem => found[problem]);
+  const found: readonly LaunchGateProblem[] = [
+    ...(claimed === 0 ? ["missing"] as const : []),
+    ...(evidence.length < claimed ? ["malformed"] as const : []),
+    ...(claimed > 1 ? ["duplicate"] as const : []),
+    ...(evidence.some(record => record.result !== evidence[0]?.result) ? ["conflicting"] as const : []),
+    ...evidence.flatMap(record => recordProblems(required, record, build, now)),
+  ];
+  return PROBLEMS.filter(problem => found.includes(problem));
 }
 
 /**
  * Report which launch gates block a devnet launch of one build, and why.
+ * Use `evaluateLaunchReadiness` for a launch decision: this snapshot does not know about revocations.
  *
  * Pass a `LaunchRequest`, for example from `JSON.parse`. The function never throws: unreadable input
  * gives a report that is not ready. Refuse JSON text with repeated keys before you parse
