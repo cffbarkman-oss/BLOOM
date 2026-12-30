@@ -12,6 +12,7 @@
  * nothing to the credit total and marks that total as a lower bound, never as zero.
  *
  * `explainRpcBudget` turns a report into a read-only breakdown: which methods use most of each limit.
+ * `readRpcPlan` hands the same checked terms to gate-rpc-budget.ts, which holds live requests to them.
  */
 
 /** How many credits one call of a method costs. */
@@ -403,6 +404,25 @@ function checkWorkload(workload: unknown): { name: string; lines: RpcWorkloadLin
     }
   }
   return { name, lines };
+}
+
+/** One plan's limits and every method's terms. A checked copy, so later edits of the terms do not reach it. */
+export interface RpcPlanLimits {
+  readonly provider: string;
+  readonly plan: string;
+  readonly usdPerMonth: number;
+  readonly monthlyCredits: number;
+  /** The plan's per-second limits, in its own order. */
+  readonly requestsPerSecond: readonly (readonly [id: string, limit: number])[];
+  readonly methods: Readonly<Record<string, RpcMethodTerms>>;
+}
+
+/** Reads one plan of a provider's terms with the same checks as `estimateRpcBudget`. The price is checked too. */
+export function readRpcPlan(terms: RpcProviderTerms, plan: string): RpcPlanLimits {
+  checkTerms(terms);
+  const { monthlyCredits, requestsPerSecond } = checkPlan(terms, plan);
+  const usdPerMonth = requireLimit(terms.plans[plan]?.usdPerMonth, terms.provider + " plan " + plan + " price");
+  return { provider: terms.provider, plan, usdPerMonth, monthlyCredits, requestsPerSecond, methods: checkMethods(terms) };
 }
 
 function priceLine(terms: RpcMethodTerms | undefined, plan: string, line: RpcWorkloadLine): RpcBudgetLine {
