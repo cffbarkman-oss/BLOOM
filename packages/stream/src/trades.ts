@@ -128,3 +128,57 @@ export function tradesFromEvents(events: EventEnvelope<TradePayload>[]): Trade[]
   }
   return orderEvents(priced).map(tradeFromEvent);
 }
+
+/** What one swap did, exactly as its decoder reported it, for a surface that lists single trades. */
+export interface TradeFacts {
+  /** Which side the trader took. Absent means the decoder could not determine it. */
+  side?: "buy" | "sell";
+  /** As in TradePayload. Null, never 0, means the quote asset is unknown and there is no price. */
+  price: number | null;
+  baseSize: bigint;
+  /** Absent only on an unpriced trade whose quote amount is unknown. */
+  quoteSize?: bigint;
+  quoteMint?: string;
+  /** Absent when unknown. */
+  quoteDecimals?: number;
+  trader?: string;
+  /** The decoder met bytes past the layout it knows, so the venue program may have changed. */
+  layout?: "extended-unknown";
+}
+
+/**
+ * Reads the facts of one trade event, priced or unpriced, and refuses anything else.
+ *
+ * A chart needs only price and size, so tradeFromEvent drops the side and the trader, and this keeps them. Every
+ * field that both return passes the same checks, because they run in tradeFromEvent. An unpriced trade
+ * (`price: null`) may also lack its quote size. Each field is read once. Nothing refers to the event afterwards.
+ */
+export function tradeFactsFromEvent(event: EventEnvelope): TradeFacts {
+  if (!isObject(event)) throw new TypeError("a trade event must be an object, got " + typeName(event));
+  const { id, kind, blockTime, payload } = event;
+  const label = "trade " + String(id);
+  if (!isObject(payload)) throw new TypeError(label + " needs a payload object, got " + typeName(payload));
+  const { side, price, baseSize, quoteSize, quoteMint, quoteDecimals, trader, layout } =
+    payload as { [field in keyof TradeFacts]: unknown };
+  if (side !== undefined && side !== "buy" && side !== "sell") throw new RangeError(label + " side must be buy or sell");
+  if (quoteMint !== undefined && typeof quoteMint !== "string") throw new TypeError(label + " quote mint must be a string");
+  if (trader !== undefined && typeof trader !== "string") throw new TypeError(label + " trader must be a string");
+  if (layout !== undefined && layout !== "extended-unknown") throw new RangeError(label + " has an unknown layout flag");
+  const unpriced = price === null;
+  const quoteUnknown = unpriced && quoteSize === undefined;
+  // The stand-ins only let an unpriced trade through the shared checks. They never reach the result.
+  const checked = tradeFromEvent({
+    id, kind, blockTime,
+    payload: { price: unpriced ? 1 : price, baseSize, quoteSize: quoteUnknown ? 0n : quoteSize, quoteDecimals },
+  } as EventEnvelope<TradePayload>);
+  return {
+    ...(side === undefined ? {} : { side }),
+    price: unpriced ? null : checked.price,
+    baseSize: checked.baseSize,
+    ...(quoteUnknown ? {} : { quoteSize: checked.quoteSize }),
+    ...(quoteMint === undefined ? {} : { quoteMint }),
+    ...(checked.quoteDecimals === undefined || checked.quoteDecimals === null ? {} : { quoteDecimals: checked.quoteDecimals }),
+    ...(trader === undefined ? {} : { trader }),
+    ...(layout === undefined ? {} : { layout }),
+  };
+}
