@@ -279,7 +279,7 @@ export interface CaptureWriter {
   record(value: object, receivedAt?: number): string;
   /** The line for one mark. Throws for a mark that would not replay. */
   mark(mark: CaptureMark): string;
-  /** The last line. Call it only after reading the source to its end. An interrupted run must not have one. */
+  /** The last line. Call it only after reading the source to its end. An interrupted run has to resume first. */
   end(): string;
 }
 
