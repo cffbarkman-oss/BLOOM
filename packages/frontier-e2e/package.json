@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./recorded-rehearsal-summary": {
+      "types": "./dist/src/recorded-rehearsal-summary.d.ts",
+      "default": "./dist/src/recorded-rehearsal-summary.js"
     }
   },
   "files": [
