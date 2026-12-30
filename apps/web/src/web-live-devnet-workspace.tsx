@@ -87,9 +87,10 @@ export type LiveTransport = {
   readonly getGenesisHash: (signal: AbortSignal) => Promise<string>;
   /**
    * Runs the unsigned bytes on devnet without any effect, and keeps their own blockhash. So a blockhash of another
-   * network fails here. The lamports are the wallet's SOL before and after the run.
+   * network fails here. The lamports are all the SOL that these accounts hold together before and after the run, with
+   * their rent. An account that does not exist holds 0.
    */
-  readonly simulate: (transaction: Uint8Array, wallet: string, signal: AbortSignal) =>
+  readonly simulate: (transaction: Uint8Array, accounts: readonly string[], signal: AbortSignal) =>
     Promise<{readonly status: "succeeded"; readonly lamportsBefore: bigint; readonly lamportsAfter: bigint} | {readonly status: "failed" | "unknown"}>;
   /** Submits once, without retries. Only reads may follow. */
   readonly sendAndConfirm: (signed: Uint8Array, options: {readonly signal: AbortSignal; readonly maxRetries: 0; readonly skipPreflight: false}) =>
@@ -170,6 +171,10 @@ export type CheckedTransaction = {
   readonly minimumOut: bigint;
   readonly networkFee: bigint;
   readonly newAccounts: number;
+  /** The accounts whose SOL the test run adds up: the wallet, and its wrapped SOL account when the trade pays from it or closes it. */
+  readonly solAccounts: readonly string[];
+  /** SOL to add to what the run shows as taken: a sale's least proceeds, which must arrive, or a payment from an account that is not counted. */
+  readonly credit: bigint;
 };
 /**
  * Reads the unsigned bytes and compares them with the reviewed trade. It throws the reason for a refusal.
@@ -222,18 +227,26 @@ export function readUnsigned(input: Uint8Array, trade: TransactionRequest, venue
     side === "buy" && data.length === 12 && little(data.subarray(0, 4)) === 2n && from === wallet && to === solAccount && to !== wallet && more.length === 0
       ? sum + little(data.subarray(4)) : refuse("The transaction moves SOL outside this trade."), 0n);
   if (wrapped > terms.amountIn) refuse("The transaction moves more SOL than this trade spends.");
-  const closed = by(...TOKEN_PROGRAMS).map(({accounts: [account, to, owner], data}) => {
-    const plain = data.length === 1 && account === solAccount;
+  const closed = by(...TOKEN_PROGRAMS).map(call => {
+    const {accounts: [account, to, owner], data} = call, plain = data.length === 1 && account === solAccount;
     if (plain && data[0] === 17) return false;
-    return plain && data[0] === 9 && to === wallet && owner === wallet ? true : refuse("The transaction changes a token account outside this trade.");
+    // The close must be the last use of the account. Opened again, it could keep SOL that this page calls returned.
+    const last = calls.filter(({accounts}) => accounts.includes(solAccount)).at(-1) === call;
+    return plain && data[0] === 9 && to === wallet && owner === wallet && last ? true : refuse("The transaction changes a token account outside this trade.");
   }).includes(true);
   const stranger = calls.find(({program}) => program !== found.venue.programId && ![SYSTEM, COMPUTE_BUDGET, ASSOCIATED_TOKEN, ...TOKEN_PROGRAMS].includes(program));
   if (stranger) refuse("The transaction calls a program that this page does not know: " + stranger.program);
 
   const fresh = created.map(row => row.account).filter((account, index, all) => all.indexOf(account) === index
     && !tokens.some(row => row.account === account) && !(closed && account === solAccount));
+  // SOL that comes back in the same transaction must not hide a debit. So count the wrapped account too, with all it held
+  // before, and expect a sale's proceeds. Proceeds above the minimum can still cover an equal debit: the wallet then ends
+  // with at least the minimum less the debit, which is what the page says.
+  const both = solAccount !== wallet && (closed || side === "buy" && tokens.some(row => row.status === "observed" && row.account === solAccount));
+  const credit = side === "sell" ? (closed || solAccount === wallet ? terms.minimumOut : 0n) : both || solAccount === wallet ? 0n : terms.amountIn - wrapped;
   return {wire, payerAt, blockhash, venue: found.venue.name, venueProgram: found.venue.programId, amountIn: terms.amountIn,
-    minimumOut: terms.minimumOut, networkFee: SIGNATURE_FEE + priority, newAccounts: fresh.length};
+    minimumOut: terms.minimumOut, networkFee: SIGNATURE_FEE + priority, newAccounts: fresh.length,
+    solAccounts: both ? [wallet, solAccount] : [wallet], credit};
 }
 
 /** The wallet may only fill its own signature slot. Any other change gives different terms, so it is refused. */
@@ -537,12 +550,12 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
       const funds = held.status === "observed" ? held.lamports : 0n;
       if (held.status === "unavailable") return refuse("Your SOL balance could not be read, so the trade cannot be checked.");
       if (funds < known) refuse("This trade can take " + sol(known) + " and your wallet holds " + sol(funds) + ".");
-      const run = await within(READ_MS, signal => transport.simulate(checked.wire.slice(), account.address, signal)).catch(() => ({status: "unknown"} as const));
+      const run = await within(READ_MS, signal => transport.simulate(checked.wire.slice(), checked.solAccounts, signal)).catch(() => ({status: "unknown"} as const));
       if (!open()) return;
       if (run.status !== "succeeded") return refuse(run.status === "failed" ? "The transaction failed in a devnet test run, so there is nothing to sign."
         : "The transaction could not be test-run on devnet, so there is nothing to sign.");
       if (typeof run.lamportsBefore !== "bigint" || typeof run.lamportsAfter !== "bigint") return refuse("The test run did not report your SOL, so there is nothing to sign.");
-      const taken = run.lamportsBefore - run.lamportsAfter, rent = taken > known ? taken - known : 0n;
+      const taken = run.lamportsBefore + checked.credit - run.lamportsAfter, rent = taken > known ? taken - known : 0n;
       if (rent > (rentFee ?? BigInt(checked.newAccounts) * MAX_ACCOUNT_RENT)) refuse("In a test run the transaction took " + sol(rent) + " more than the trade and its fees.");
       const stale = staleReview(before);
       if (stale !== null) return refuse(stale);

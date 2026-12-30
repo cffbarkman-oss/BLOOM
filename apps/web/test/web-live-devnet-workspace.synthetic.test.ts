@@ -382,6 +382,8 @@ class Devnet {
   readonly built: TransactionRequest[] = [];
   readonly sent: Uint8Array[] = [];
   readonly lookups: string[] = [];
+  /** The accounts that each test run added up. */
+  readonly counted: (readonly string[])[] = [];
   genesisReads = 0;
   balanceReads = 0;
   /** Replaces the answer of the reads whose path matches. */
@@ -389,7 +391,9 @@ class Devnet {
   rows: Json[] = [row(MOTH, "MOTH", "Moth Lamp"), row(FERN, "FERN", "Fern Bell")];
   onGenesis: () => Promise<string> = async () => this.genesis;
   onBalances: () => Promise<void> = async () => {};
-  onBuild: (request: TransactionRequest) => Promise<Uint8Array> = async request => compile(request.wallet, callsFor(request));
+  /** The calls that the builder answers with, and that the test run and the landing carry out. */
+  plan: (request: TransactionRequest) => Call[] = callsFor;
+  onBuild: (request: TransactionRequest) => Promise<Uint8Array> = async request => compile(request.wallet, this.plan(request));
   onSimulate: (lamports: bigint, after: bigint) => ReturnType<NonNullable<LiveDevnetPorts["transport"]>["simulate"]> =
     async (lamportsBefore, lamportsAfter) => ({status: "succeeded", lamportsBefore, lamportsAfter});
   onSend: (signature: string) => Promise<LiveConfirmation | "timeout" | "unknown"> = async signature => ({signature, confirmationStatus: "finalized", execution: "succeeded"});
@@ -448,10 +452,25 @@ class Devnet {
     };
     return {ok: true, status: 200, text: async () => JSON.stringify({jsonrpc: "2.0", id, result: answers[method]!()})};
   };
-  /** What a trade does to the accounts. A sell pays out what a buy costs. */
-  effect({wallet, side, amount}: TransactionRequest) {
-    const units = BigInt(amount), fresh = side === "buy" && !this.holdings[HOLDER];
-    return {lamports: this.sol[wallet]! + (side === "buy" ? -units : units / 32n) - FEE - (fresh ? RENT : 0n), tokens: (this.holdings[HOLDER]?.amount ?? 0n) + (side === "buy" ? units * 32n : -units)};
+  /** Every lamport of an account. A token account holds its rent, and a wrapped one its SOL on top. */
+  lamports(address: string): bigint {
+    const holding = this.holdings[address];
+    return holding ? RENT + (holding.mint === WRAPPED_SOL ? holding.amount : 0n) : this.sol[address] ?? 0n;
+  }
+  /** What the plan does to the lamports, by the rules of each program. Closing pays out all that an account holds. */
+  effect(request: TransactionRequest): (address: string) => bigint {
+    const after: Record<string, bigint> = {}, at = (address: string) => after[address] ?? this.lamports(address);
+    const move = (from: string, to: string, lamports: bigint) => { after[from] = at(from) - lamports; after[to] = at(to) + lamports; };
+    after[request.wallet] = at(request.wallet) - FEE;
+    for (const {program, accounts, data} of this.plan(request)) {
+      const [first, second, third] = accounts as [string, string, string], bytes = Buffer.from(data);
+      if (program === CREATE && at(second) === 0n) move(first, second, RENT);
+      if (program === SYSTEM) move(first, second, bytes.readBigUInt64LE(4));
+      if (program === TOKENS && bytes[0] === 9) move(first, second, at(first));
+      // A sell pays out what a buy costs.
+      if (program === VENUE) request.side === "buy" ? after[second] = at(second) - bytes.readBigUInt64LE(1) : after[third] = at(third) + bytes.readBigUInt64LE(1) / 32n;
+    }
+    return at;
   }
   readonly ports: LiveDevnetPorts = {
     market: liveReads("https://bark.test", this.fetch),
@@ -460,7 +479,12 @@ class Devnet {
     builder: {build: async request => { this.built.push(request); return this.onBuild(request); }},
     transport: {
       getGenesisHash: async () => { this.genesisReads++; return this.onGenesis(); },
-      simulate: async (transaction, wallet) => { assert.ok(transaction.subarray(1, 65).every(byte => byte === 0)); return this.onSimulate(this.sol[wallet]!, this.effect(this.built.at(-1)!).lamports); },
+      simulate: async (transaction, accounts) => {
+        assert.ok(transaction.subarray(1, 65).every(byte => byte === 0));
+        this.counted.push(accounts);
+        const after = this.effect(this.built.at(-1)!), sum = (at: (address: string) => bigint) => accounts.reduce((total, address) => total + at(address), 0n);
+        return this.onSimulate(sum(address => this.lamports(address)), sum(after));
+      },
       sendAndConfirm: async (signed, {maxRetries, skipPreflight}) => {
         assert.deepEqual([maxRetries, skipPreflight], [0, false]);
         this.sent.push(signed);
@@ -472,9 +496,11 @@ class Devnet {
     },
   };
   land() {
-    const trade = this.built.at(-1)!, {lamports, tokens} = this.effect(trade);
-    this.sol[trade.wallet] = lamports;
-    this.holdings[HOLDER] = {owner: trade.wallet, mint: trade.side === "buy" ? trade.outputMint : trade.inputMint, amount: tokens};
+    const trade = this.built.at(-1)!, {wallet, side} = trade, units = BigInt(trade.amount), after = this.effect(trade), wrapped = after(WRAPPED);
+    this.sol[wallet] = after(wallet);
+    this.holdings[HOLDER] = {owner: wallet, mint: side === "buy" ? trade.outputMint : trade.inputMint, amount: (this.holdings[HOLDER]?.amount ?? 0n) + (side === "buy" ? units * 32n : -units)};
+    if (wrapped === 0n) delete this.holdings[WRAPPED];
+    else this.holdings[WRAPPED] = {owner: wallet, mint: WRAPPED_SOL, amount: wrapped - RENT};
   }
 }
 
@@ -1046,6 +1072,22 @@ test("the check refuses any transaction other than the reviewed trade", () => {
   assert.equal(check(compile(wallet, [account, swap(wallet, {...plan, from: wallet})])).networkFee, 5_000n);
   assert.equal(check(compile(wallet, [swap(wallet, {...plan, from: wallet, least: 15_840_000_001n})]), buy, held).minimumOut, 15_840_000_001n);
   assert.equal(check(compile(wallet, callsFor(sell)), sell, held).newAccounts, 0);
+  // The test run counts the wrapped account when SOL can come back through it. What it cannot see there is the credit.
+  const wrappedSol: Tokens = [holding(1_000_000_000n, {account: WRAPPED, mint: WRAPPED_SOL})], paid = swap(wallet, {from: HOLDER, to: wallet, input: MOTH, output: WRAPPED_SOL, amount: 4_000_000_000n, least: 123_750_000n});
+  const counts: readonly (readonly [string, readonly Call[], TransactionRequest, Tokens, readonly string[], bigint])[] = [
+    ["a buy that closes the account", callsFor(buy), buy, [], [wallet, WRAPPED], 0n],
+    ["a buy that closes an account from before", callsFor(buy), buy, wrappedSol, [wallet, WRAPPED], 0n],
+    ["a buy from an open account", [account, trade], buy, wrappedSol, [wallet, WRAPPED], 0n],
+    ["a buy from an account that was not read", [wrap, account, transfer(wallet, WRAPPED, 100_000_000n), synced, trade], buy, [], [wallet], 400_000_000n],
+    ["a buy from the wallet itself", [account, swap(wallet, {...plan, from: wallet})], buy, wrappedSol, [wallet], 0n],
+    ["a sell that closes the account", callsFor(sell), sell, held, [wallet, WRAPPED], 123_750_000n],
+    ["a sell to the wallet itself", [paid], sell, held, [wallet], 123_750_000n],
+    ["a sell that leaves its SOL wrapped", callsFor(sell).slice(0, -1), sell, held, [wallet], 0n],
+  ];
+  for (const [name, calls, request, tokens, solAccounts, credit] of counts) {
+    const checked = check(compile(wallet, calls), request, tokens);
+    assert.deepEqual([checked.solAccounts, checked.credit], [solAccounts, credit], name);
+  }
   // The highest priority fee is 0.01 SOL. It is rounded up to whole lamports.
   assert.equal(check(compile(wallet, [limit(1_000_000n), price(10_000_000n), ...rest])).networkFee, 10_005_000n);
   assert.equal(check(compile(wallet, [limit(1n), price(1n), ...rest])).networkFee, 5_001n);
@@ -1087,6 +1129,8 @@ test("the check refuses any transaction other than the reviewed trade", () => {
     ["a new account owner", [...rest, {program: TOKENS, accounts: [WRAPPED, wallet], data: [6, 2, 1, ...bytesOf(STRANGER)]}], foreign],
     ["a closed account that pays a stranger", [...rest.slice(0, 5), close(WRAPPED, STRANGER, wallet)], foreign],
     ["a closed token account", [...rest, close(HOLDER, wallet)], foreign],
+    ["a wrapped account that opens again after its close", [...rest, wrap], foreign],
+    ["a wrapped account closed before the trade", [unwrap, wrap, account, fund, synced, trade], foreign],
     ["an unknown program", [...rest, {program: STRANGER, accounts: [wallet], data: []}], "The transaction calls a program that this page does not know: " + STRANGER],
     ["a priority fee above the limit", [limit(1_400_000n), price(7_142_858n), ...rest], "The priority fee of 0.010000002 devnet SOL is higher than the limit of 0.01 devnet SOL."],
     ["a priority fee without its units", [micro, ...rest], "The transaction sets a priority fee without its limit."],
@@ -1163,6 +1207,50 @@ test("the test run and the balances decide whether there is anything to sign", a
   // The same review still counts, and an honest answer goes through.
   press(PREPARE);
   await until(MATCHES);
+});
+
+test("the test run finds a debit that the trade's own SOL would hide", async t => {
+  const debit = "Most SOL this can take", more = (amount: string) => `In a test run the transaction took ${amount} devnet SOL more than the trade and its fees.`;
+  const direct = ({wallet, inputMint, outputMint, amount, minimumOut}: TransactionRequest) =>
+    [limit(200_000n), price(50_000n), swap(wallet, {from: HOLDER, to: wallet, input: inputMint, output: outputMint, amount: BigInt(amount), least: BigInt(minimumOut)})];
+  const unwrapped = (request: TransactionRequest) => callsFor(request).filter(({program, data}) => program !== SYSTEM && !(program === TOKENS && data[0] === 9));
+  const sale = "0.000015 devnet SOL | Network fee 15000 lamports · new account rent 0 lamports";
+  const purchase = "0.50205428 devnet SOL | Network fee 15000 lamports · new account rent 2039280 lamports · your payment";
+  // A sell pays out 0.125 SOL here, and at least 0.12375 was reviewed. So the first 0.00125 SOL is still a better price.
+  const cases: readonly {readonly name: string; readonly side: "buy" | "sell"; readonly wrapped?: true; readonly plan?: Devnet["plan"]; readonly shown: string; readonly after: string;
+    readonly hidden: readonly (readonly [bigint, string])[]}[] = [
+    {name: "a sell", side: "sell", shown: sale, after: "2.124985 devnet SOL",
+      hidden: [[1_250_001n, "0.000000001"], [50_000_000n, "0.04875"], [124_000_000n, "0.12275"], [125_000_000n, "0.12375"]]},
+    {name: "a sell paid to the wallet itself", side: "sell", plan: direct, shown: sale, after: "2.124985 devnet SOL", hidden: [[1_250_001n, "0.000000001"], [125_000_000n, "0.12375"]]},
+    {name: "a sell that closes a wrapped account from before", side: "sell", wrapped: true, shown: sale, after: "3.12702428 devnet SOL", hidden: [[1_250_001n, "0.000000001"], [900_000_000n, "0.89875"]]},
+    {name: "a buy that closes a wrapped account from before", side: "buy", wrapped: true, shown: purchase, after: "2.499985 devnet SOL", hidden: [[1n, "0.002039281"], [900_000_000n, "0.90203928"]]},
+    {name: "a buy that spends wrapped SOL and leaves the account open", side: "buy", wrapped: true, plan: unwrapped, shown: purchase, after: "1.99794572 devnet SOL", hidden: [[1n, "0.002039281"], [400_000_000n, "0.40203928"]]},
+  ];
+  for (const {name, side, wrapped, plan, shown, after, hidden} of cases) await t.test(name, async t => {
+    const net = new Devnet(), {alice} = net.wallet, honest = net.onSimulate;
+    if (side === "sell") net.holdings[HOLDER] = {owner: alice.address, mint: MOTH, amount: 16_000_000_000n};
+    if (wrapped) net.holdings[WRAPPED] = {owner: alice.address, mint: WRAPPED_SOL, amount: 1_000_000_000n};
+    if (plan) net.plan = plan;
+    await openToken(t, net);
+    await connect(net);
+    if (side === "sell") choose("Side", "sell");
+    await quote(...(side === "sell" ? ["4000", SELL] : ["0.5"]));
+    await reviewIt(side);
+    for (const [extra, amount] of hidden) {
+      net.onSimulate = async (lamportsBefore, lamportsAfter) => ({status: "succeeded", lamportsBefore, lamportsAfter: lamportsAfter - extra});
+      assert.equal(await refusal(PREPARE), more(amount), String(extra));
+      assert.ok(!offers(SIGN), String(extra));
+    }
+    assertNothingSent(net);
+    net.onSimulate = honest;
+    press(PREPARE);
+    await until(MATCHES);
+    assert.equal(facts("Check and sign")[debit], shown);
+    assert.deepEqual(net.counted.at(-1), plan === direct ? [alice.address] : [alice.address, WRAPPED]);
+    press(SIGN);
+    await until("The trade succeeded and is final.");
+    await until("the new balances", () => facts("Your wallet").SOL === after);
+  });
 });
 
 test("an expired quote closes the ticket, the check and the sending", async t => {
