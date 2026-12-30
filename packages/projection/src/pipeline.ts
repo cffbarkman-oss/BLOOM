@@ -10,10 +10,18 @@ import { currentRequestId, newRequestId, withRequestId, type PipelineHealth } fr
 import type { ProjectId } from "@bark/project";
 import { assertFixtureEvent, assertFixtureMetadata, type Commitment, type EventSource, type FixtureEvent, type FixtureObservation } from "./source.js";
 import { createVenueRegistry, decodeVenueInstruction, type VenueDefinition, type VenueRegistry } from "./accounts.js";
-import { holderFact } from "./holders.js";
+import { holderFact, liveHolderFact, readTransactionBalances } from "./holders.js";
 import { IncrementalDiscoveryProjection, projectEvents, type Projection } from "./projection.js";
 import { discover, summarizeDiscoveryCoverage, type DiscoveryCoverageSummary, type DiscoveryRow } from "./discovery.js";
 import { observePipeline, PipelineObserver, type ObservedPipelineTip } from "./pipeline-observer.js";
+import { frozen } from "./projection-live-balances.js";
+import { liveTradeFromIndexer, type LiveTradeRefusal } from "./indexer-adapter.js";
+import {
+  addChange, assertLive, compareAge, isSlot, isTransactionSignature, joinCopies, joinTrades, liveChain, liveProjectId, liveTrack,
+  liveTradeView, mergeSlotRanges, transactionCopy, type LiveBalanceChange, type LiveChain, type LiveGap,
+  type LiveNetwork, type LiveObservation, type LiveProject, type LiveReadModel, type LiveTradeBatch, type LiveTradeRecord, type LiveTradeView,
+  type LiveTransactionCopy, type LiveTransactionReading,
+} from "./projection-live-trade-pipeline.js";
 
 export type ProgramDecoder = "pumpfun" | "pumpswap" | "meteora-dbc" | "meteora-damm-v2" | "raydium-launchlab" | "raydium-cpmm";
 export interface ProgramConfig {
@@ -272,13 +280,13 @@ function checkCheckpoints(checkpoints: readonly PipelineCheckpoint[], backed: Re
 function quarantine(sourceId: string, event: FixtureObservation, reason: DecoderFailureReason): PipelineRecord {
   return {sourceId, event, status: "quarantined", reason};
 }
+/** The event sources that may name each venue's program. */
+const venueSources: Readonly<Record<ProgramDecoder, readonly EventEnvelope["source"][]>> = {
+  "pumpfun": ["pumpfun"], "pumpswap": ["pumpswap"], "meteora-dbc": ["meteora", "bags"], "meteora-damm-v2": ["meteora", "bags"],
+  "raydium-launchlab": ["raydium"], "raydium-cpmm": ["raydium"],
+};
 function matchingSource(config: ProgramConfig, event: FixtureObservation): boolean {
-  switch (config.venue) {
-    case "pumpfun": return event.source === "pumpfun";
-    case "pumpswap": return event.source === "pumpswap";
-    case "meteora-dbc": case "meteora-damm-v2": return event.source === "meteora" || event.source === "bags";
-    case "raydium-launchlab": case "raydium-cpmm": return event.source === "raydium";
-  }
+  return venueSources[config.venue].includes(event.source);
 }
 /** Decode the supplied account/log with the same existing decoders the projector uses. A
  * deterministic event failure is recorded, not thrown into the persistence/scheduler lane. */
@@ -835,4 +843,592 @@ export class ProjectionPipelineFeed {
       this.publishing = false;
     }
   }
+}
+
+/** Bounds on what one live feed keeps in memory. Each is a whole number of at least 1. */
+export interface LiveProjectionLimits {
+  /** A confirmed transaction that is not finalized this many slots later is dropped. A blockhash lasts about as long. */
+  readonly maxUnfinalizedSlots: number;
+  /** Unfinalized transactions, and separately finalized ones that are remembered to refuse late confirmed copies. */
+  readonly maxTransactions: number;
+  readonly maxTokens: number;
+  /** Trades that each track of a token shows. */
+  readonly maxTradesPerToken: number;
+  /** Token accounts, empty ones included, that each token keeps. */
+  readonly maxAccountsPerToken: number;
+  /** Reported slot ranges and, separately, missing transactions. */
+  readonly maxGaps: number;
+}
+export const LIVE_PROJECTION_LIMITS: LiveProjectionLimits = Object.freeze({
+  maxUnfinalizedSlots: 150, maxTransactions: 20_000, maxTokens: 1_000, maxTradesPerToken: 200, maxAccountsPerToken: 1_000, maxGaps: 1_000,
+});
+
+export interface LiveProjectionOptions {
+  /** The cluster that every connected source reads. The source must check it, as `startLiveDevnetFeed` does. */
+  readonly network: LiveNetwork;
+  /** Programs that may supply trades. Default: every program that Bark has a decoder for. */
+  readonly registry?: ProgramRegistry;
+  readonly limits?: Partial<LiveProjectionLimits>;
+  /** Epoch milliseconds, for the time of observation. */
+  readonly now?: () => number;
+  readonly telemetry?: PipelineObserver;
+}
+
+/** The two callbacks a live indexer needs. They can be passed on without their object. */
+export interface LiveProjectionPort<Transaction, Outcome> {
+  /** The given decoder. It also notes the token balances of the transaction for the commit that follows. */
+  readonly decode: (transaction: Transaction) => Outcome;
+  /** Take one finalized batch. It throws, and changes nothing, if the batch as a whole is not usable. */
+  readonly commit: (batch: LiveTradeBatch) => void;
+}
+
+export interface LiveProjectionChange {
+  /** New and changed tokens. */
+  readonly changed: readonly ProjectId[];
+  /** Tokens without any observation left, after a rollback, an expiry or a limit. */
+  readonly removed: readonly ProjectId[];
+}
+export type LiveProjectionSubscriber = (model: LiveReadModel, change: LiveProjectionChange) => void;
+
+/** Work done since the start. Unlike the read model, these counts grow with repeated deliveries. */
+export interface LiveProjectionCounts {
+  /** Transactions with a trade, counted once per delivery. */
+  readonly transactions: number;
+  /** Deliveries that added nothing, the copies refused below included. */
+  readonly repeated: number;
+  /** Events that no token shows, by reason. */
+  readonly refused: Readonly<Record<LiveTradeRefusal | "failed-transaction", number>>;
+  /** Confirmed copies that came after the finalized one. */
+  readonly superseded: number;
+  /** Confirmed copies dropped because they were not finalized in time or because of `maxTransactions`. */
+  readonly expired: number;
+  readonly rolledBack: number;
+  /** Finalized copies refused because the transaction is final in another slot. */
+  readonly contradictory: number;
+  /** Copies refused for a token that `maxTokens` pushed out. */
+  readonly forgotten: number;
+  /** Transactions whose evidence the decoder could not read in full. */
+  readonly incomplete: number;
+  readonly subscriberFailures: number;
+}
+export interface LiveProjectionStatus {
+  readonly network: LiveNetwork;
+  readonly revision: number;
+  readonly finalizedSlot: number | null;
+  readonly tokens: number;
+  readonly unfinalizedTransactions: number;
+  readonly counts: LiveProjectionCounts;
+}
+
+interface LiveToken {
+  /** Finalized trades by id. */
+  readonly trades: Map<string, LiveTradeRecord>;
+  /** Finalized balance changes by token account. */
+  readonly accounts: Map<string, readonly LiveBalanceChange[]>;
+  /** Unfinalized transactions that trade this token. */
+  readonly unfinalized: Set<string>;
+  lastSlot: number;
+  /** Older trades were dropped, or may have been when the token itself was. */
+  tradesDropped: boolean;
+  /** The newest slot of an account that was dropped, or -1. Nothing older may add an account: it could be outdated.
+   * So once this is set, an account with a balance can be missing. */
+  accountFloor: number;
+}
+
+/** A limit was reached: drop to nine tenths of it, so that the next drop takes a while. */
+const keepBelow = (limit: number): number => Math.max(1, Math.floor(limit * 0.9));
+
+/**
+ * Discovery, recent trades and holders of live devnet or localnet tokens, kept up to date by transaction.
+ *
+ * ```ts
+ * const live = new LiveProjectionFeed({ network: "devnet" });
+ * const pump = live.connect({ programId: PUMP_PROGRAM_ID.toString(), decode: decodePumpfunTransaction });
+ * startLiveDevnetFeed({ cluster: "devnet", indexer: { source: "pumpfun", decode: pump.decode }, commit: pump.commit, ... });
+ * discoverLive(live.read(), { commitment: "finalized" });
+ * ```
+ *
+ * `observe` also takes confirmed transactions, and `rollback` removes those of an abandoned fork.
+ *
+ * - The same observations give the same read model in any order, repeated or not. Only a limit can make
+ *   the order matter. It then decides what is left out, and never makes a shown value wrong.
+ * - The transaction is the unit. A finalized copy replaces every confirmed one, also when it has no trade.
+ *   Among confirmed copies the newest slot counts, since a transaction can land again on another fork.
+ * - After a rollback a transaction can be observed and shown again. So a source must report
+ *   a rollback in its own order, after what the abandoned fork delivered and before what replaces it.
+ *
+ * The state is in memory only. A new process must replay its stored events with `observe` before the source
+ * resumes from a checkpoint. Stored events have no token balances, so holders stay unknown until new trades.
+ */
+export class LiveProjectionFeed {
+  readonly synthetic = false as const;
+  private readonly network: LiveNetwork;
+  private readonly chain: LiveChain;
+  private readonly registry: ProgramRegistry;
+  private readonly limits: LiveProjectionLimits;
+  private readonly now: () => number;
+  private readonly observer: PipelineObserver | undefined;
+  private readonly curves: ReadonlySet<string>;
+
+  private readonly tokens = new Map<string, LiveToken>();
+  /** Confirmed copies by signature, newest slot first. */
+  private readonly unfinalized = new Map<string, readonly LiveTransactionCopy[]>();
+  /** The slot of each recently finalized transaction. */
+  private readonly finalized = new Map<string, number>();
+  private readonly projects = new Map<string, LiveProject>();
+  /** Records never change, so a token with one new trade reuses the views of all its others. */
+  private readonly views = new WeakMap<LiveTradeRecord, LiveTradeView>();
+  private readonly touched = new Set<string>();
+  private gaps: readonly SlotRange[] = [];
+  private readonly missing = new Map<string, number>();
+  private finalizedWindow: SlotRange | null = null;
+  private finalizedSlot = -1;
+  /** Confirmed copies at or below this slot are too old. */
+  private horizon = -1;
+  /** The newest slot of a token that was pushed out. Nothing older may bring a token back. */
+  private tokenFloor = -1;
+  private revision = 0;
+  private stale = false;
+
+  private readonly subscribers = new Set<LiveProjectionSubscriber>();
+  private busy = false;
+  private readonly counts = {
+    transactions: 0, repeated: 0, superseded: 0, expired: 0, rolledBack: 0, contradictory: 0, forgotten: 0, incomplete: 0, subscriberFailures: 0,
+    refused: {"invalid-event": 0, "unsupported-kind": 0, "venue-source-mismatch": 0, "failed-transaction": 0},
+  };
+
+  constructor(options: LiveProjectionOptions) {
+    this.chain = liveChain(options.network);
+    this.network = options.network;
+    this.registry = parseProgramRegistry(registryEntries(options.registry ?? createProgramRegistry()));
+    this.curves = new Set([...createVenueRegistry().values()].filter(venue => venue.role === "curve").map(venue => venue.programId));
+    this.limits = {...LIVE_PROJECTION_LIMITS, ...options.limits};
+    for (const [name, limit] of Object.entries(this.limits)) {
+      if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError("Live projection limit must be a positive whole number: " + name);
+    }
+    this.now = options.now ?? Date.now;
+    this.observer = options.telemetry;
+  }
+
+  /** Callbacks for one finalized source of one program, in the form `startLiveDevnetFeed` of @bark/indexer takes. */
+  connect<Transaction, Outcome>(source: { readonly programId: string; readonly decode: (transaction: Transaction) => Outcome }):
+  LiveProjectionPort<Transaction, Outcome> {
+    const {programId, decode} = source;
+    this.program(programId);
+    const readings: LiveReadings = new Map();
+    return {
+      decode: transaction => {
+        assertLive(transaction, "transaction");
+        const outcome = decode(transaction);
+        if (readings.size < this.limits.maxTransactions) noteReading(readings, transaction);
+        return outcome;
+      },
+      commit: batch => {
+        assertLive(batch, "batch");
+        this.accept({...batch, commitment: "finalized", programId}, readings);
+        readings.clear();
+      },
+    };
+  }
+
+  /** Take confirmed or finalized observations of one program, also those replayed from a durable event store.
+   * It throws, and changes nothing, if the observation as a whole is not usable. */
+  observe(observation: LiveObservation): void {
+    assertLive(observation, "observation");
+    const {transactions = []} = observation;
+    if (!Array.isArray(transactions)) throw new TypeError("Live transactions must be an array");
+    const readings: LiveReadings = new Map();
+    for (const transaction of transactions as readonly unknown[]) {
+      assertLive(transaction, "transaction");
+      noteReading(readings, transaction);
+    }
+    this.accept(observation, readings);
+  }
+
+  /** The cluster has finalized this slot. Without this notice, only finalized trades show how far finality is. On
+   * a quiet program, a confirmed transaction that never finalizes would then stay. */
+  finalizedThrough(slot: number): void {
+    if (!isSlot(slot)) throw new RangeError("Finalized slot must be a nonnegative safe integer");
+    this.publish(() => this.advance(slot));
+  }
+
+  /** Remove the confirmed transactions above `slot`, which stays valid itself. Finalized ones cannot be rolled back. They
+   * stay, and the result counts the recent ones that contradict the notice. */
+  rollback(notice: { readonly slot: number }): { readonly removed: number; readonly finalizedAboveSlot: number } {
+    const {slot} = notice;
+    if (!isSlot(slot)) throw new RangeError("Rollback slot must be a nonnegative safe integer");
+    let removed = 0;
+    this.publish(() => {
+      removed = this.drop(copy => copy.slot > slot);
+      this.counts.rolledBack += removed;
+    });
+    return {removed, finalizedAboveSlot: [...this.finalized.values()].filter(at => at > slot).length};
+  }
+
+  /** The current read model. Its projects are frozen and shared; the map belongs to the caller. */
+  read(): LiveReadModel {
+    const {network, chain, revision} = this;
+    const unfinalized = [...this.unfinalized.values()].flat().map(copy => copy.slot);
+    const {finalizedWindow} = this;
+    const oldest = [...(finalizedWindow ? [finalizedWindow.from] : []), ...unfinalized].reduce((a, b) => Math.min(a, b), Infinity);
+    const newest = [...(finalizedWindow ? [finalizedWindow.to] : []), ...unfinalized].reduce((a, b) => Math.max(a, b), -1);
+    const gaps = mergeSlotRanges([...this.gaps, ...[...this.missing.values()].map(at => ({from: at, to: at}))], Infinity);
+    const coverage = {chain, coverage: "partial", gaps, missingTransactions: this.missing.size} as const;
+    const projects = [...this.projects.values()].sort((a, b) => compareText(a.id, b.id));
+    return {synthetic: false, network, chain, revision, finalizedSlot: this.finalizedSlot < 0 ? null : this.finalizedSlot,
+      projects: new Map(projects.map(project => [project.id, project])),
+      streamCoverage: [{...coverage, commitment: "confirmed", window: newest < 0 ? null : {from: oldest, to: newest}},
+        {...coverage, commitment: "finalized", window: finalizedWindow && {...finalizedWindow}}]};
+  }
+
+  /** Hear the current model at once and then every new one. If the first call throws, the listener is not added. What it
+   * throws later is only counted: the observation is stored already, so its source must not deliver it again. A
+   * listener may read the feed but not change it. */
+  subscribe(listener: LiveProjectionSubscriber): () => void {
+    if (typeof listener !== "function" || this.subscribers.has(listener)) throw new Error("Invalid projection subscription");
+    this.exclusively(() => {
+      const model = this.read();
+      listener(model, {changed: [...model.projects.keys()], removed: []});
+      this.subscribers.add(listener);
+    });
+    return () => { this.subscribers.delete(listener); };
+  }
+
+  status(): LiveProjectionStatus {
+    return {network: this.network, revision: this.revision, finalizedSlot: this.finalizedSlot < 0 ? null : this.finalizedSlot,
+      tokens: this.projects.size, unfinalizedTransactions: this.unfinalized.size, counts: structuredClone(this.counts)};
+  }
+
+  private program(programId: string): ProgramConfig {
+    const entry = this.registry.get(programId);
+    if (!entry?.enabled) throw new Error("Unknown or disabled live program");
+    return entry;
+  }
+
+  /** Read the whole delivery first. Only then change anything. */
+  private accept(observation: LiveObservation, readings: LiveReadings): void {
+    const {programId, commitment, events, gaps = [], incomplete} = observation;
+    const {venue} = this.program(programId);
+    if (commitment !== "confirmed" && commitment !== "finalized") throw new RangeError("Live observations need an explicit commitment");
+    if (!Array.isArray(events) || !Array.isArray(gaps)) throw new TypeError("Live events and gaps must be arrays");
+    const observedAt = this.now();
+    if (Number.isNaN(new Date(observedAt).getTime())) throw new RangeError("Live projection clock is not a valid time");
+    const binding = {programId, sources: venueSources[venue], commitment, observedAt};
+    const refused = {...this.counts.refused};
+    const copies = new Map<string, LiveTransactionCopy>();
+    let read = 0;
+    for (const event of events as readonly EventEnvelope[]) {
+      const trade = liveTradeFromIndexer(event, binding);
+      if (typeof trade === "string") refused[trade]++;
+      else {
+        const replies = readings.get(trade.signature) ?? [];
+        if (replies.some(reply => reply.failed)) { refused["failed-transaction"]++; continue; }
+        read++;
+        // Joining also settles an event or a transaction that one delivery holds twice.
+        const key = JSON.stringify([trade.signature, trade.slot]);
+        for (const reply of replies.length > 0 ? replies : [undefined]) {
+          const copy = transactionCopy(trade, reply), previous = copies.get(key);
+          copies.set(key, previous ? joinCopies(previous, copy) : copy);
+        }
+      }
+    }
+    const ranges: SlotRange[] = [];
+    const holes: {readonly signature: string; readonly slot: number}[] = [];
+    for (const {range, holes: named = []} of gaps as readonly LiveGap[]) {
+      if (!isSlot(range?.from) || !isSlot(range.to) || range.from > range.to || !Array.isArray(named)) throw new RangeError("Invalid live gap");
+      const usable = named.length > 0 && named.every(hole => isTransactionSignature(hole?.signature) && isSlot(hole.slot));
+      if (usable) holes.push(...named);
+      else ranges.push({from: range.from, to: range.to});
+    }
+
+    this.publish(() => {
+      this.counts.refused = refused;
+      this.counts.incomplete += isSlot(incomplete?.transactions) ? incomplete.transactions : 0;
+      let repeated = 0;
+      for (const copy of copies.values()) {
+        this.counts.transactions++;
+        if (!(commitment === "finalized" ? this.settle(copy) : this.confirm(copy))) repeated++;
+      }
+      this.counts.repeated += repeated;
+      this.report(ranges, holes);
+      if (commitment === "finalized") {
+        // A transaction without any trade was delivered too. It is no longer missing, and its confirmed copies do not
+        // count any more. They came from a fork that lost, or the source of another program will deliver the trade.
+        for (const [signature, replies] of readings) {
+          this.deliver(signature, replies[0]!.slot);
+          this.forget(signature, () => true);
+        }
+        this.advance([...copies.values()].reduce((newest, copy) => Math.max(newest, copy.slot), this.finalizedSlot));
+      }
+      this.limitTransactions();
+      this.limitTokens();
+      if (this.observer) {
+        const observer = this.observer;
+        observePipeline(() => observer.stage("decoded", read, venue));
+        observePipeline(() => observer.stage("quarantined", events.length - read, venue));
+        observePipeline(() => observer.stage("deduplicated", repeated, venue));
+      }
+    });
+  }
+
+  private token(mint: string, slot: number): LiveToken | null {
+    let token = this.tokens.get(mint);
+    if (!token) {
+      if (slot <= this.tokenFloor) return null;
+      // Once tokens were pushed out, this one may have been here before, with more trades and with newer balances
+      // than an old transaction would now bring.
+      token = {trades: new Map(), accounts: new Map(), unfinalized: new Set(), lastSlot: slot, tradesDropped: this.tokenFloor >= 0,
+        accountFloor: this.tokenFloor};
+      this.tokens.set(mint, token);
+    }
+    token.lastSlot = Math.max(token.lastSlot, slot);
+    return token;
+  }
+
+  /** Keep a confirmed copy. Returns whether it changed anything. */
+  private confirm(copy: LiveTransactionCopy): boolean {
+    // The trades say it as well, for as long as they are kept, after the signature itself was let go.
+    if (this.finalized.has(copy.signature) || copy.trades.some(trade => this.tokens.get(trade.mint)?.trades.has(trade.id))) {
+      this.counts.superseded++;
+      return false;
+    }
+    if (copy.slot <= this.horizon) { this.counts.expired++; return false; }
+    const copies = this.unfinalized.get(copy.signature) ?? [];
+    const previous = copies.find(other => other.slot === copy.slot);
+    const joined = previous ? joinCopies(previous, copy) : copy;
+    if (joined === previous) return false;
+    let known = false;
+    for (const mint of mintsOf(joined)) {
+      const token = this.token(mint, copy.slot);
+      if (!token) continue;
+      known = true;
+      token.unfinalized.add(copy.signature);
+    }
+    if (!known) { this.counts.forgotten++; return false; }
+    this.unfinalized.set(copy.signature, [...copies.filter(other => other !== previous), joined].sort((a, b) => b.slot - a.slot));
+    this.touch([joined, ...copies]);
+    return true;
+  }
+
+  /** Fold a finalized copy into its tokens. Returns whether it changed anything. */
+  private settle(copy: LiveTransactionCopy): boolean {
+    const slot = this.finalized.get(copy.signature);
+    if (slot !== undefined && slot !== copy.slot) { this.counts.contradictory++; return false; }
+    this.deliver(copy.signature, copy.slot);
+    const {finalizedWindow} = this;
+    if (!finalizedWindow || copy.slot < finalizedWindow.from || copy.slot > finalizedWindow.to) {
+      this.finalizedWindow = {from: Math.min(finalizedWindow?.from ?? copy.slot, copy.slot), to: Math.max(finalizedWindow?.to ?? copy.slot, copy.slot)};
+      this.stale = true;
+    }
+    let changed = this.forget(copy.signature, () => true) > 0;
+    let known = false;
+    for (const mint of mintsOf(copy)) {
+      const token = this.token(mint, copy.slot);
+      if (!token) continue;
+      known = true;
+      let updated = false;
+      for (const trade of copy.trades) {
+        if (trade.mint === mint && this.addTrade(token, trade)) updated = true;
+      }
+      for (const change of copy.changes ?? []) {
+        if (change.mint === mint && addToAccounts(token.accounts, change, token.accountFloor)) updated = true;
+      }
+      this.limitAccounts(token);
+      if (updated) { this.touched.add(mint); changed = true; }
+    }
+    if (!known) this.counts.forgotten++;
+    return changed;
+  }
+
+  /** A finalized transaction has arrived, with or without trades. */
+  private deliver(signature: string, slot: number): void {
+    if (!this.finalized.has(signature)) this.finalized.set(signature, slot);
+    if (this.missing.delete(signature)) this.stale = true;
+  }
+
+  /** Remove the matching confirmed copies of one transaction. Returns how many there were. */
+  private forget(signature: string, matches: (copy: LiveTransactionCopy) => boolean): number {
+    const copies = this.unfinalized.get(signature);
+    if (!copies) return 0;
+    const kept = copies.filter(copy => !matches(copy));
+    if (kept.length === copies.length) return 0;
+    this.touch(copies);
+    if (kept.length > 0) this.unfinalized.set(signature, kept);
+    else this.unfinalized.delete(signature);
+    const mints = new Set(kept.flatMap(mintsOf));
+    for (const mint of copies.flatMap(mintsOf)) if (!mints.has(mint)) this.tokens.get(mint)?.unfinalized.delete(signature);
+    return copies.length - kept.length;
+  }
+  private drop(matches: (copy: LiveTransactionCopy) => boolean): number {
+    let dropped = 0;
+    for (const signature of [...this.unfinalized.keys()]) dropped += this.forget(signature, matches);
+    return dropped;
+  }
+  private touch(copies: readonly LiveTransactionCopy[]): void {
+    for (const mint of copies.flatMap(mintsOf)) this.touched.add(mint);
+    this.stale = true; // The window of the confirmed stream can move without a visible trade.
+  }
+
+  private advance(slot: number): void {
+    if (slot <= this.finalizedSlot) return;
+    this.finalizedSlot = slot;
+    this.stale = true;
+    this.expire(slot - this.limits.maxUnfinalizedSlots);
+    // One transaction can land on two forks a blockhash lifetime apart. Remember it for that long as well.
+    const oldest = this.horizon - this.limits.maxUnfinalizedSlots;
+    for (const [signature, at] of this.finalized) if (at <= oldest) this.finalized.delete(signature);
+  }
+  private expire(horizon: number): void {
+    if (horizon <= this.horizon) return;
+    this.horizon = horizon;
+    this.counts.expired += this.drop(copy => copy.slot <= horizon);
+  }
+
+  private report(ranges: readonly SlotRange[], holes: readonly {readonly signature: string; readonly slot: number}[]): void {
+    let added = [...ranges];
+    for (const {signature, slot} of holes) {
+      if (this.finalized.has(signature) || this.missing.has(signature)) continue;
+      this.missing.set(signature, slot);
+      this.stale = true;
+    }
+    if (this.missing.size > this.limits.maxGaps) {
+      // Too many to wait for one by one. Their slots stay reported.
+      const oldest = [...this.missing].sort(([, a], [, b]) => a - b).slice(0, this.missing.size - keepBelow(this.limits.maxGaps));
+      for (const [signature] of oldest) this.missing.delete(signature);
+      added = [...added, ...oldest.map(([, at]) => ({from: at, to: at}))];
+    }
+    if (added.length === 0) return;
+    const merged = mergeSlotRanges([...this.gaps, ...added], this.limits.maxGaps);
+    if (!isDeepStrictEqual(merged, this.gaps)) this.stale = true;
+    this.gaps = merged;
+  }
+
+  private limitTransactions(): void {
+    const {maxTransactions} = this.limits;
+    const cutoff = (slots: readonly number[]): number => slots.length <= maxTransactions ? -1
+      : [...slots].sort((a, b) => a - b)[slots.length - keepBelow(maxTransactions) - 1]!;
+    this.expire(cutoff([...this.unfinalized.values()].flat().map(copy => copy.slot)));
+    const oldest = cutoff([...this.finalized.values()]);
+    if (oldest < 0) return;
+    // Without these, a late confirmed copy would look new.
+    this.expire(oldest);
+    for (const [signature, at] of this.finalized) if (at <= oldest) this.finalized.delete(signature);
+  }
+  /** Keep a finalized trade among the newest ones. Returns whether it changed anything. */
+  private addTrade(token: LiveToken, trade: LiveTradeRecord): boolean {
+    const {trades} = token;
+    const previous = trades.get(trade.id);
+    if (previous) {
+      const joined = joinTrades(previous, trade);
+      trades.set(trade.id, joined);
+      return joined !== previous;
+    }
+    if (trades.size >= this.limits.maxTradesPerToken) {
+      const oldest = [...trades.values()].reduce((a, b) => compareAge(a, b) <= 0 ? a : b);
+      const first = !token.tradesDropped;
+      token.tradesDropped = true;
+      if (compareAge(trade, oldest) < 0) return first;
+      trades.delete(oldest.id);
+    }
+    trades.set(trade.id, trade);
+    return true;
+  }
+  /** Empty accounts go first, then small ones. */
+  private limitAccounts(token: LiveToken): void {
+    const {maxAccountsPerToken} = this.limits;
+    if (token.accounts.size <= maxAccountsPerToken) return;
+    const rows = [...token.accounts].map(([address, history]) => {
+      const slot = Math.max(...history.map(change => change.slot));
+      const amount = history.reduce((most, {slot: at, after}) => at === slot && after > most ? after : most, 0n);
+      return {address, slot, amount};
+    }).sort((a, b) => a.amount === b.amount ? a.slot - b.slot || compareText(a.address, b.address) : a.amount < b.amount ? -1 : 1);
+    for (const {address, slot} of rows.slice(0, rows.length - keepBelow(maxAccountsPerToken))) {
+      token.accounts.delete(address);
+      token.accountFloor = Math.max(token.accountFloor, slot);
+    }
+  }
+  private limitTokens(): void {
+    const {maxTokens} = this.limits;
+    if (this.tokens.size <= maxTokens) return;
+    const oldest = [...this.tokens].sort(([a, left], [b, right]) => left.lastSlot - right.lastSlot || compareText(a, b));
+    for (const [mint, token] of oldest.slice(0, this.tokens.size - keepBelow(maxTokens))) {
+      this.tokens.delete(mint);
+      this.tokenFloor = Math.max(this.tokenFloor, token.lastSlot);
+      this.touched.add(mint);
+    }
+  }
+
+  private view(record: LiveTradeRecord): LiveTradeView {
+    let view = this.views.get(record);
+    if (!view) this.views.set(record, view = frozen(liveTradeView(record)));
+    return view;
+  }
+  private project(mint: string, token: LiveToken): LiveProject | null {
+    const overlay = [...token.unfinalized].flatMap(signature => this.unfinalized.get(signature)?.[0] ?? []);
+    const finalizedTrades = [...token.trades.values()];
+    const confirmedTrades = [...finalizedTrades, ...overlay.flatMap(copy => copy.trades).filter(trade => trade.mint === mint)];
+    if (confirmedTrades.length === 0) return null;
+    const accounts = new Map(token.accounts);
+    for (const change of overlay.flatMap(copy => copy.changes ?? [])) if (change.mint === mint) addToAccounts(accounts, change, token.accountFloor);
+    const track = (commitment: Commitment, trades: readonly LiveTradeRecord[], balances: LiveToken["accounts"]) => liveTrack({
+      chain: this.chain, mint, commitment, trades, maxTrades: this.limits.maxTradesPerToken, tradesDropped: token.tradesDropped,
+      isCurve: programId => this.curves.has(programId), view: record => this.view(record),
+      holders: unreadTrades => liveHolderFact([...balances.values()], {commitment, truncated: token.accountFloor >= 0, unreadTrades}),
+    });
+    return frozen({synthetic: false, id: liveProjectId(this.chain, mint), network: this.network,
+      confirmed: track("confirmed", confirmedTrades, accounts), finalized: track("finalized", finalizedTrades, token.accounts)});
+  }
+
+  /** Nothing may change the feed while it changes already or while a subscriber reads. */
+  private exclusively(action: () => void): void {
+    if (this.busy) throw new Error("Reentrant projection publication");
+    this.busy = true;
+    try { action(); } finally { this.busy = false; }
+  }
+  /** Change the state, rebuild the touched tokens and tell the subscribers. */
+  private publish(change: () => void): void {
+    this.exclusively(() => {
+      change();
+      const changed: ProjectId[] = [], removed: ProjectId[] = [];
+      for (const mint of [...this.touched].sort(compareText)) {
+        const token = this.tokens.get(mint);
+        if (token && token.trades.size === 0 && token.unfinalized.size === 0) this.tokens.delete(mint);
+        const project = token ? this.project(mint, token) : null;
+        if (project) {
+          this.projects.set(mint, project);
+          changed.push(project.id);
+        } else if (this.projects.delete(mint)) removed.push(liveProjectId(this.chain, mint));
+      }
+      this.touched.clear();
+      if (changed.length === 0 && removed.length === 0 && !this.stale) return;
+      this.stale = false;
+      this.revision++;
+      for (const listener of [...this.subscribers]) {
+        if (!this.subscribers.has(listener)) continue;
+        try { listener(this.read(), {changed: [...changed], removed: [...removed]}); }
+        catch { this.counts.subscriberFailures++; }
+      }
+    });
+  }
+}
+
+/** What the replies to one delivery say, by signature. Equal replies are kept once. */
+type LiveReadings = Map<string, readonly LiveTransactionReading[]>;
+function noteReading(readings: LiveReadings, transaction: unknown): void {
+  const reading = readTransactionBalances(transaction);
+  if (!reading) return;
+  const replies = readings.get(reading.signature) ?? [];
+  if (!replies.some(reply => isDeepStrictEqual(reply, reading))) readings.set(reading.signature, [...replies, reading]);
+}
+
+const mintsOf = (copy: LiveTransactionCopy): readonly string[] => [...new Set(copy.trades.map(trade => trade.mint))];
+
+/** Add one change to its account. Returns whether it changed anything. */
+function addToAccounts(accounts: Map<string, readonly LiveBalanceChange[]>, change: LiveBalanceChange, floor: number): boolean {
+  const history = accounts.get(change.address);
+  if (!history && change.slot <= floor) return false;
+  const next = addChange(history ?? [], change);
+  if (next === history) return false;
+  accounts.set(change.address, next);
+  return true;
 }
