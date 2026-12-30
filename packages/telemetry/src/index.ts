@@ -11,6 +11,7 @@ export * from "./percentiles.js";
 export * from "./histogram.js";
 export * from "./operation-latency.js";
 export * from "./logger.js";
+export { redactLogFields, redactLogUrl, type RedactedLogValue } from "./gate-log-redaction.js";
 export * from "./observability.js";
 export * from "./product-events.js";
 export * from "./product-analytics.js";

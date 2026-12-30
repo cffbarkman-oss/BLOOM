@@ -1,5 +1,5 @@
 import { decodeBase58, encodeBase58 } from "@bark/solana";
-import { METEORA_DBC_PROGRAM_ID } from "./dbc-quote.js";
+import { DBC_MAX_CURVE_POINTS, METEORA_DBC_PROGRAM_ID, type DbcCurvePoint, type DbcQuoteConfig } from "./dbc-quote.js";
 
 export {
   DBC_BOUND_QUOTE_SCHEMA, DBC_FEE_DENOMINATOR, DBC_MAX_CURVE_POINTS, DBC_MAX_FEE_NUMERATOR,
@@ -11,6 +11,12 @@ export type {
   DbcCheckResult, DbcCurvePoint, DbcDynamicFeeConfig, DbcFeeSplit, DbcNetwork, DbcNetworkCost,
   DbcQuote, DbcQuoteConfig, DbcQuoteError, DbcQuoteErrorCode, DbcQuoteRequest, DbcQuoteResult,
 } from "./dbc-quote.js";
+export { BAGS_MARKET_MAX_TRADE_SIZES, createBagsMarketFeed } from "./bags-devnet-market-data.js";
+export type {
+  BagsMarketAccount, BagsMarketAsset, BagsMarketClosedReason, BagsMarketDetail, BagsMarketFeed, BagsMarketFeedOptions,
+  BagsMarketPhase, BagsMarketPrice, BagsMarketReads, BagsMarketSide, BagsMarketUnavailable,
+  BagsMarketUnavailableReason, BagsMarketUnknownReason, BagsMarketView, BagsTradeEstimate,
+} from "./bags-devnet-market-data.js";
 
 /**
  * The two Meteora programs bags.fm actually runs on, decoded from Meteora's official IDLs.
@@ -32,12 +38,14 @@ export const METEORA_DAMM_V2_PROGRAM_ID = "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6m
 export const ACCOUNT_DISCRIMINATORS = {
   pool: "f19a6d0411b16dbc",
   virtualPool: "d5e005d16245775c",
+  poolConfig: "1a6c0e7b74e6812b",
 } as const;
 
 /** Full account sizes; decoders require the known prefix, not the entire account. */
 export const ACCOUNT_SIZES = {
   pool: 1112,
   virtualPool: 424,
+  poolConfig: 1048,
 } as const;
 
 /** Absolute byte offsets, including the eight-byte discriminator. */
@@ -75,6 +83,31 @@ export const DBC_VIRTUAL_POOL_OFFSETS = {
 } as const;
 
 /**
+ * Absolute byte offsets in the DBC PoolConfig account: the fields a curve quote needs. They come from the full IDL
+ * in the pinned DBC SDK tarball (SHA-256 in ../idl/README.md). The excerpt in ../idl leaves this account out, so the
+ * market data test walks the IDL's field list and compares.
+ */
+export const DBC_POOL_CONFIG_OFFSETS = {
+  quote_mint: 8,
+  "pool_fees.base_fee.cliff_fee_numerator": 104,
+  "pool_fees.base_fee.second_factor": 112,
+  "pool_fees.base_fee.third_factor": 120,
+  "pool_fees.base_fee.first_factor": 128,
+  "pool_fees.base_fee.base_fee_mode": 130,
+  "pool_fees.dynamic_fee.initialized": 136,
+  "pool_fees.dynamic_fee.variable_fee_control": 148,
+  "pool_fees.dynamic_fee.bin_step": 152,
+  collect_fee_mode: 232,
+  activation_type: 234,
+  token_decimal: 235,
+  quote_token_flag: 238,
+  migration_quote_threshold: 264,
+  migration_sqrt_price: 280,
+  sqrt_start_price: 392,
+  curve: 408,
+} as const;
+
+/**
  * Instruction discriminators. swap is shared by both programs, which is why a swap cannot be
  * attributed to one of them from its data alone - the program id in the message decides.
  */
@@ -95,17 +128,15 @@ function hex(bytes: Uint8Array, offset: number, length: number): string {
   return out;
 }
 
-function u64(bytes: Uint8Array, offset: number): bigint {
+/** A little-endian unsigned integer of `length` bytes. */
+function uint(bytes: Uint8Array, offset: number, length: number): bigint {
   let value = 0n;
-  for (let i = 7; i >= 0; i -= 1) value = (value << 8n) | BigInt(bytes[offset + i] as number);
+  for (let i = length - 1; i >= 0; i -= 1) value = (value << 8n) | BigInt(bytes[offset + i] as number);
   return value;
 }
 
-function u128(bytes: Uint8Array, offset: number): bigint {
-  let value = 0n;
-  for (let i = 15; i >= 0; i -= 1) value = (value << 8n) | BigInt(bytes[offset + i] as number);
-  return value;
-}
+const u64 = (bytes: Uint8Array, offset: number): bigint => uint(bytes, offset, 8);
+const u128 = (bytes: Uint8Array, offset: number): bigint => uint(bytes, offset, 16);
 
 function pubkey(bytes: Uint8Array, offset: number): string {
   return encodeBase58(bytes.slice(offset, offset + 32));
@@ -219,6 +250,52 @@ export function decodeDbcQuotePool(data: Uint8Array): DbcQuotePool {
     activationPoint: u64(data, offsets.activation_point),
     poolType: data[offsets.pool_type] as number,
     volatilityAccumulator: u128(data, offsets["volatility_tracker.volatility_accumulator"]),
+  };
+}
+
+/** A DBC PoolConfig: what the curve quote reads, and two facts that tie it to its mints. */
+export interface DbcPoolConfig extends DbcQuoteConfig {
+  quoteMint: string;
+  /** token_decimal: the decimals of every base mint launched from this config. */
+  tokenDecimal: number;
+}
+
+/**
+ * Meteora DBC PoolConfig account (1048 bytes), read from `address`. Mode and flag bytes stay raw: quoteDbcExactIn
+ * refuses the ones it does not know. The caller checks the account's owner.
+ */
+export function decodeDbcPoolConfig(address: string, data: Uint8Array): DbcPoolConfig {
+  const offsets = DBC_POOL_CONFIG_OFFSETS;
+  if (data.length < ACCOUNT_SIZES.poolConfig) throw new MeteoraDecodeError("DBC pool config account is truncated: " + data.length + " bytes");
+  if (hex(data, 0, 8) !== ACCOUNT_DISCRIMINATORS.poolConfig) throw new MeteoraDecodeError("Not a Meteora DBC PoolConfig account");
+  const curve: DbcCurvePoint[] = [];
+  for (let i = 0; i < DBC_MAX_CURVE_POINTS; i += 1) {
+    const at = offsets.curve + 32 * i;
+    curve.push({ sqrtPrice: u128(data, at), liquidity: u128(data, at + 16) });
+  }
+  return {
+    address,
+    quoteMint: pubkey(data, offsets.quote_mint),
+    tokenDecimal: data[offsets.token_decimal] as number,
+    collectFeeMode: data[offsets.collect_fee_mode] as number,
+    activationType: data[offsets.activation_type] as number,
+    quoteTokenFlag: data[offsets.quote_token_flag] as number,
+    migrationQuoteThreshold: u64(data, offsets.migration_quote_threshold),
+    migrationSqrtPrice: u128(data, offsets.migration_sqrt_price),
+    sqrtStartPrice: u128(data, offsets.sqrt_start_price),
+    curve,
+    baseFee: {
+      cliffFeeNumerator: u64(data, offsets["pool_fees.base_fee.cliff_fee_numerator"]),
+      firstFactor: uint(data, offsets["pool_fees.base_fee.first_factor"], 2),
+      secondFactor: u64(data, offsets["pool_fees.base_fee.second_factor"]),
+      thirdFactor: u64(data, offsets["pool_fees.base_fee.third_factor"]),
+      baseFeeMode: data[offsets["pool_fees.base_fee.base_fee_mode"]] as number,
+    },
+    dynamicFee: {
+      initialized: data[offsets["pool_fees.dynamic_fee.initialized"]] as number,
+      binStep: uint(data, offsets["pool_fees.dynamic_fee.bin_step"], 2),
+      variableFeeControl: uint(data, offsets["pool_fees.dynamic_fee.variable_fee_control"], 4),
+    },
   };
 }
 
