@@ -70,7 +70,8 @@ export interface BridgeTransferTerms extends SharedTerms {
   readonly sent: DisclosureAmount;
   /** The account that pays, and that a refund goes to. */
   readonly sender: string | DisclosureGap;
-  /** The last Unix second in which the order can be filled. Null when the order has no time limit. */
+  /** The last Unix second in which the order can be filled. A Mayan Swift order always has one, so its null is
+   * read as unknown. A deBridge DLN order has none: null says so, and a date is refused. */
   readonly deadline: bigint | null | DisclosureGap;
   /** The `BridgeRecoveryControl` of @bark/messaging: who controls each account, as the host found out itself. */
   readonly control: {
@@ -311,8 +312,8 @@ const FAMILIES = {
 
 /** The refund rules are those of `bridge-recovery-notice.ts` in @bark/messaging. Change both together. */
 const PROVIDERS = {
-  "mayan-swift": { name: "Mayan Swift", rule: "disclosure.risk.mayan-swift", cost: "disclosure.risk.mayan-swift-cost" },
-  "debridge-dln": { name: "deBridge DLN", rule: "disclosure.risk.debridge-dln", cost: "disclosure.risk.debridge-dln-cost" },
+  "mayan-swift": { name: "Mayan Swift", timeLimit: true, rule: "disclosure.risk.mayan-swift", cost: "disclosure.risk.mayan-swift-cost" },
+  "debridge-dln": { name: "deBridge DLN", timeLimit: false, rule: "disclosure.risk.debridge-dln", cost: "disclosure.risk.debridge-dln-cost" },
 } as const;
 
 /** Wrapped SOL has the same mint on every Solana network, so its name does not depend on a creator. */
@@ -569,8 +570,10 @@ function bridgeTransfer(terms: unknown, locale: Locale): ConfirmationDisclosure 
   out.add("provider", out.say("disclosure.label.provider"), same(provider.name));
   addSwap(out, swap, terms, "disclosure.label.pays-bridge");
   const deadline = own(terms, "deadline");
-  // Null is an answer here: the order has no time limit. Only a missing field is unknown.
-  if (deadline === null) out.add("expiry", out.say("disclosure.label.deadline"), same(out.say("disclosure.value.no-deadline")));
+  // Here a date would promise a refund that does not come by itself.
+  if (!provider.timeLimit && gapOf(deadline) === undefined) throw refused("time limit");
+  if (!provider.timeLimit && deadline === null)
+    out.add("expiry", out.say("disclosure.label.deadline"), same(out.say("disclosure.value.no-deadline")));
   else out.term("expiry", out.say("disclosure.label.deadline"), deadline, value => readTime(value, "time limit"));
   out.term("refund-recipient", out.say("disclosure.label.refund-recipient"), own(terms, "sender"), value =>
     same(readAddress(paid.network, value, "sender address")));

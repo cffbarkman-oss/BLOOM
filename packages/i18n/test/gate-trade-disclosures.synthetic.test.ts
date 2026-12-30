@@ -152,6 +152,31 @@ test("a bridge transfer shows the route, both accounts and the refund rules", ()
   assert.ok(risks(mayan).includes("The refund costs come out of the refund, so it can be less than you sent."));
 });
 
+test("a Mayan Swift order without a known time limit never reads as open forever", () => {
+  const words = { en: "Unknown", sv: "Okänt" } as const;
+  for (const locale of LOCALES) for (const deadline of [null, undefined, "unknown"]) {
+    const shown = confirmationDisclosure(change(bridge, { provider: "mayan-swift", deadline }), locale), line = lineOf(shown, "expiry");
+    const { messages } = DISCLOSURE_CATALOGUES[locale];
+    assert.equal(line.value, words[locale]);
+    assert.equal(line.spoken, line.label + ": " + words[locale] + ".");
+    assert.equal(line.status, "unknown");
+    assert.deepEqual(shown.missing, ["expiry"]);
+    assert.ok(!shown.visualText.includes(messages["disclosure.value.no-deadline"]));
+    assert.ok(risks(shown).includes(messages["disclosure.risk.mayan-swift"]));
+    assert.equal(risks(shown).at(-1), messages["disclosure.risk.missing"]);
+  }
+});
+
+test("a deBridge DLN order with a time limit is refused", () => {
+  // Only a cancellation refunds this order. A date would read as a refund that comes by itself.
+  for (const deadline of [1_798_534_800n, 1_798_534_800, 0n, "2026-12-29", {}]) refuses(change(bridge, { deadline }), /^disclosure refused: time limit$/);
+  for (const gap of ["unknown", "unavailable", "stale"] as const) {
+    const shown = confirmationDisclosure(change(bridge, { deadline: gap }), "en");
+    assert.equal(lineOf(shown, "expiry").status, gap);
+    assert.deepEqual(shown.missing, ["expiry"]);
+  }
+});
+
 test("a perp order shows its exact terms and the liquidation risk", () => {
   const shown = confirmationDisclosure(perp, "en");
   assert.equal(shown.title, "Buy BTC perpetual");
@@ -401,7 +426,7 @@ test("terms that must not be confirmed are refused without repeating them", () =
     [buy, { recipient: EVM_USER }, /recipient address/], [bridge, { recipient: TRADER }, /recipient address/], [bridge, { sender: EVM_USER }, /sender address/],
     [buy, { recipient: TRADER + "\n" }, /recipient address/], [perp, { account: TRADER }, /account address/],
     [buy, { venueFeeBps: -1 }, /venue fee/], [buy, { venueFeeBps: 10_001 }, /venue fee/], [buy, { venueFeeBps: NaN }, /venue fee/],
-    [buy, { expiresAt: 0 }, /quote expiry/], [buy, { expiresAt: 1_798_534_830_000 }, /quote expiry/], [bridge, { deadline: 2n ** 64n }, /time limit/],
+    [buy, { expiresAt: 0 }, /quote expiry/], [buy, { expiresAt: 1_798_534_830_000 }, /quote expiry/], [bridge, { provider: "mayan-swift", deadline: 2n ** 64n }, /time limit/],
     [bridge, { provider: "wormhole" }, /bridge provider/], [bridge, { provider: "constructor" }, /bridge provider/],
     [perp, { coin: "dex:BTC" }, /coin/], [perp, { size: "0" }, /size/], [perp, { size: 0.25 }, /size/], [perp, { limitPrice: "1e5" }, /limit price/],
     [perp, { orderValue: "-1" }, /order value/], [perp, { margin: "-1" }, /margin/], [perp, { marginMode: "portfolio" }, /margin mode/],
