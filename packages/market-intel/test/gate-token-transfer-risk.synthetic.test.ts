@@ -349,7 +349,8 @@ test("a named token account is read in the same request and shown exactly", asyn
   assert.deepEqual([risk.scope, risk.status, risk.blocked], ["mint-and-account", "none-observed", false]);
   assert.deepEqual(risk.checks.map((one) => one.id), [...MINT_IDS, ...ACCOUNT_IDS]);
   assert.deepEqual(risk.tokenAccount, { address: ACCOUNT, owner: address(HOLDER), amount, frozen: false, delegate: null,
-    closeAuthority: null, wrappedSol: false, cpiGuard: false, memoRequired: false, incomingTransfersOff: false, unreviewedExtensions: [] });
+    closeAuthority: null, wrappedSol: false, nonTransferable: false, cpiGuard: false, memoRequired: false, incomingTransfersOff: false,
+    unreviewedExtensions: [] });
   assert.equal(check(risk, "account-frozen").text, "This token account is not frozen. Scope: token account " + ACCOUNT + ", " + READ);
 });
 
@@ -363,6 +364,8 @@ test("frozen, delegated and guarded token accounts block", async () => {
     ["CPI Guard with another true byte", { extensions: [entry(11, Uint8Array.of(255))] }, "account-settings", /^CPI Guard is on/],
     ["ordinary incoming transfers off", { extensions: [confidential(0)] }, "account-settings",
       /^Ordinary incoming transfers are off, so a buy into this account cannot succeed\. Scope: token account /],
+    ["marked non-transferable", { extensions: [entry(7), entry(13)] }, "account-settings",
+      /^This account is marked non-transferable, so no token in it can be sold\. Scope: token account /],
     ["memo required", { extensions: [entry(8, Uint8Array.of(1)), entry(29)] }, "account-settings", /^Incoming transfers fail without a memo/],
   ];
   for (const [name, edit, id, text] of cases) {
@@ -378,6 +381,11 @@ test("frozen, delegated and guarded token accounts block", async () => {
   const classic = { owner: TOKEN_PROGRAM, bytes: classicMint() };
   const frozen = { owner: TOKEN_PROGRAM, bytes: tokenAccount({ lifecycle: 2 }) };
   assert.deepEqual(findings(await readAccount(frozen, classic)), { "account-frozen": "blocking" });
+  // A mint that closed at zero supply can return without its non-transferable setting. Older accounts keep the marker.
+  const returned = { bytes: mint2022([entry(3, bytes32(ADMIN))]) };
+  const marked = await readAccount({ bytes: tokenAccount({ extensions: [entry(7), entry(13)] }) }, returned);
+  assert.deepEqual([check(marked, "non-transferable").status, marked.blocked, marked.tokenAccount?.nonTransferable], ["none-observed", true, true]);
+  assert.equal(assessRisk({ ...HEALTHY, transfer: marked }).level, "critical");
 });
 
 test("a confidential account blocks a buy unless it takes ordinary transfers", async () => {
@@ -399,7 +407,7 @@ test("every account extension type outside the reviewed list blocks", async () =
   await Promise.all(types.map(async (type) => {
     if (!(await readAccount({ bytes: tokenAccount({ extensions: [sized[type] ?? entry(type)] }) })).blocked) unblocked.push(type);
   }));
-  assert.deepEqual(unblocked.sort((a, b) => a - b), [2, 5, 7, 8, 11, 13, 15, 17, 27]);
+  assert.deepEqual(unblocked.sort((a, b) => a - b), [2, 5, 7, 8, 11, 15, 17, 27]);
 });
 
 test("a delegate with nothing left and a closer that needs an empty account do not block", async () => {
@@ -447,6 +455,7 @@ test("an unreadable or foreign token account is unknown", async () => {
     ["confidential state without its bytes", { bytes: tokenAccount({ extensions: [entry(5)] }) }],
     ["confidential state one byte short", { bytes: tokenAccount({ extensions: [confidential(1, 294)] }) }],
     ["confidential state one byte long", { bytes: tokenAccount({ extensions: [confidential(1, 296)] }) }],
+    ["a non-transferable marker with a value", { bytes: tokenAccount({ extensions: [entry(13, Uint8Array.of(0))] }) }],
     ["too long", { bytes: tokenAccount({ extensions: [entry(7), new Uint8Array(4_096)] }) }],
   ];
   for (const [name, account] of cases) {

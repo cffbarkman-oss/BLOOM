@@ -138,6 +138,8 @@ export interface TokenAccountFacts {
   /** A key set to close the account. Only a wrapped SOL account can close while it still holds a balance. */
   closeAuthority: string | null;
   wrappedSol: boolean;
+  /** The token program refuses every transfer out of a marked account, whatever its mint says now. */
+  nonTransferable: boolean;
   /** On: a program cannot use the owner's signature to move tokens, so swaps fail. */
   cpiGuard: boolean;
   /** On: an incoming transfer without a memo fails. */
@@ -200,13 +202,18 @@ const CONFIDENTIAL_ACCOUNT_LENGTH = 295;
 const ORDINARY_CREDITS_OFFSET = 262;
 const MEMO_TRANSFER = 8;
 const CPI_GUARD = 11;
+const NON_TRANSFERABLE_ACCOUNT = 13;
 /**
- * Token account extension types with a reviewed effect. 5, 8 and 11 can stop a
- * transfer, so the parser below reads them. 13 and 27 mirror mint settings that
- * have their own check. 2, 7, 15 and 17 hold withheld fees and markers, and stop
- * no transfer.
+ * Token account extension types with a reviewed effect.
+ * - 5, 8, 11 and 13 can stop a transfer on their own, so the parser below reads them.
+ *   13 can outlive the mint setting it came from: a mint closed at zero supply can
+ *   be created again at the same address without it.
+ * - 2, 15 and 27 only refuse a transfer sent without the mint. The mint settings
+ *   behind them have their own checks.
+ * - 7 and 17 stop no transfer.
  */
-const REVIEWED_ACCOUNT_TYPES: readonly number[] = [2, CONFIDENTIAL_ACCOUNT, 7, MEMO_TRANSFER, CPI_GUARD, 13, 15, 17, 27];
+const REVIEWED_ACCOUNT_TYPES: readonly number[] =
+  [2, CONFIDENTIAL_ACCOUNT, 7, MEMO_TRANSFER, CPI_GUARD, NON_TRANSFERABLE_ACCOUNT, 15, 17, 27];
 /** A longer Token-2022 account holds its type in the byte after the base layout; 2 is a token account. */
 const ACCOUNT_TYPE_TOKEN = 2;
 const MULTISIG_LENGTH = 355;
@@ -249,6 +256,7 @@ function tokenAccountOf(address: string, bytes: Uint8Array, program: string): { 
   if (extended && reader.u8() !== ACCOUNT_TYPE_TOKEN) return null;
 
   const seen: number[] = [];
+  let nonTransferable = false;
   let cpiGuard = false;
   let memoRequired = false;
   let incomingTransfersOff = false;
@@ -263,6 +271,12 @@ function tokenAccountOf(address: string, bytes: Uint8Array, program: string): { 
     if (type === CONFIDENTIAL_ACCOUNT) {
       if (length !== CONFIDENTIAL_ACCOUNT_LENGTH) return null;
       incomingTransfersOff = value[ORDINARY_CREDITS_OFFSET] === 0;
+      continue;
+    }
+    if (type === NON_TRANSFERABLE_ACCOUNT) {
+      // The marker has no value.
+      if (length !== 0) return null;
+      nonTransferable = true;
       continue;
     }
     if (type !== CPI_GUARD && type !== MEMO_TRANSFER) continue;
@@ -281,6 +295,7 @@ function tokenAccountOf(address: string, bytes: Uint8Array, program: string): { 
       delegate: delegate === null ? null : { address: delegate, amount: delegatedAmount },
       closeAuthority,
       wrappedSol: nativeTag === 1,
+      nonTransferable,
       cpiGuard,
       memoRequired,
       incomingTransfersOff,
@@ -356,6 +371,7 @@ function accountReadings(address: string, fact: Fact<TokenAccountFacts | null>, 
     ...(closer === null ? [] : ["Close authority " + closer + " can take the wrapped SOL in this account"]),
   ];
   const settings = [
+    ...(account.nonTransferable ? ["This account is marked non-transferable, so no token in it can be sold"] : []),
     ...(account.cpiGuard ? ["CPI Guard is on, so a swap program cannot move the tokens here"] : []),
     ...(account.memoRequired ? ["Incoming transfers fail without a memo"] : []),
     ...(account.incomingTransfersOff ? ["Ordinary incoming transfers are off, so a buy into this account cannot succeed"] : []),
