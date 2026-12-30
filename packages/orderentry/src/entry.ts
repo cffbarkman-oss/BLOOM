@@ -11,6 +11,9 @@
  * Lifecycle after signing belongs to @bark/execution; this layer ends at submission.
  */
 
+import { readMarketBuyQuote, type MarketBuyPreview, type MarketBuyQuote, type MarketBuyReview } from "./market-buy-ticket.js";
+export type { MarketBuyPreview, MarketBuyQuote, MarketBuyReview, MarketBuyTicket } from "./market-buy-ticket.js";
+
 export interface Quote {
   requestId: string;
   /** Expected output in base units. */
@@ -78,6 +81,34 @@ export class OrderEntry {
   #quote: Quote | null = null;
   #currentPreview: Readonly<Preview> | null = null;
 
+  /**
+   * Display the returned preview, then pass that same object to prepareTicket.
+   * Quote edits require a fresh review. Cancel the previous one first.
+   * The review exposes no signing or submission methods.
+   */
+  static marketBuy(input: MarketBuyQuote): MarketBuyReview {
+    const quote = readMarketBuyQuote(input);
+    if (!isAmount(quote.amount, 1n)) throw new OrderEntryError("buy amount must be a positive u64");
+    const entry = new OrderEntry();
+    entry.receiveQuote(quote, entry.requestQuote());
+    const costs = preview(quote, quote.expectedOut);
+    const snapshot = Object.freeze({
+      ...quote, ...costs,
+      sentence: `spend ${quote.amount} base units of ${quote.quoteMint}, ${costs.sentence} for fees and rent`,
+    });
+    entry.#currentPreview = snapshot;
+    return Object.freeze({
+      preview: snapshot,
+      prepareTicket(currentBlockHeight: bigint, nowSeconds: number, shown: MarketBuyPreview) {
+        entry.#requireFreshPreview(currentBlockHeight, shown, { nowSeconds, expiresAt: snapshot.expiresAt });
+        return Object.freeze({
+          ...snapshot, status: "unsigned" as const, checkedAt: nowSeconds, checkedBlockHeight: currentBlockHeight,
+        });
+      },
+      cancel: () => entry.cancel(),
+    });
+  }
+
   getStatus(): EntryStatus {
     return this.#status;
   }
@@ -132,10 +163,16 @@ export class OrderEntry {
    * reads a clock or an RPC.
    */
   beginSigning(currentBlockHeight: bigint, shown: Readonly<Preview>): void {
+    this.#requireFreshPreview(currentBlockHeight, shown);
+    this.#status = "signing";
+  }
+
+  #requireFreshPreview(currentBlockHeight: bigint, shown: Readonly<Preview>,
+    venue?: { nowSeconds: number; expiresAt: number }): void {
     if (this.#status !== "quoted" || this.#quote === null) {
-      throw new OrderEntryError("nothing to sign");
+      throw new OrderEntryError(venue ? "buy review cancelled" : "nothing to sign");
     }
-    // Without a current height freshness is unknown, so signing is refused (the quote is kept).
+    // Missing evidence leaves the quote available for another check.
     if (typeof currentBlockHeight !== "bigint" || currentBlockHeight < 0n) {
       throw new OrderEntryError("current block height unavailable; cannot check the quote expiry");
     }
@@ -144,10 +181,18 @@ export class OrderEntry {
       this.#drop();
       throw new OrderEntryError("quote expired at block " + expiredAt.toString() + "; request a new one");
     }
-    if (this.#currentPreview === null || shown !== this.#currentPreview) {
-      throw new OrderEntryError("preview the current quote before signing");
+    if (venue) {
+      if (!Number.isSafeInteger(venue.nowSeconds) || venue.nowSeconds < this.#quote.quotedAt) {
+        throw new OrderEntryError("current time unavailable or before the quote");
+      }
+      if (venue.nowSeconds >= venue.expiresAt) {
+        this.#drop();
+        throw new OrderEntryError("buy quote expired, request a new one");
+      }
     }
-    this.#status = "signing";
+    if (this.#currentPreview === null || shown !== this.#currentPreview) {
+      throw new OrderEntryError(venue ? "buy ticket requires the exact quote preview" : "preview the current quote before signing");
+    }
   }
 
   markSigned(): void {

@@ -5,6 +5,12 @@ import {
   MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, MAX_QUERY_LENGTH, MAX_TEXT_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH,
   confusableSkeleton, foldTitle, tokenize, tokenizeBody, wellFormed,
 } from "./tokenizer.js";
+import { resolveAssetQuery } from "./paste-resolve.js";
+import {
+  MAX_LIVE_ASSETS, MAX_LIVE_ASSET_BATCH, liveAssetDocument, liveAssetHit, liveAssetOptions, readLiveAsset, symbolKey,
+  type LiveAsset, type LiveAssetAudience, type LiveAssetIntake, type LiveAssetObservation, type LiveAssetRefusal,
+  type LiveAssetResponse, type LiveAssetSearchOptions,
+} from "./search-live-assets.js";
 import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchFacetOptions,
   type SearchFacets, type SearchHit, type SearchKind, type SearchResponse } from "./types.js";
 
@@ -209,6 +215,7 @@ export class SearchIndex {
       throw new Error("Invalid privacy binding");
     }
     this.#privacy = privacy;
+    this.#liveText?.bindPrivacy(privacy);
   }
 
   private subjectActive(ownerId: string | null): boolean {
@@ -218,6 +225,12 @@ export class SearchIndex {
   readonly #words = new Postings();
   readonly #skeletons = new Postings();
   readonly #addresses = new Postings();
+  /** Live assets by chain and mint. `asset` is null after a withdrawal: the slot
+   * stays, so that a late older observation cannot bring the asset back. */
+  readonly #liveAssets = new Map<string, { readonly slot: number; readonly asset: LiveAsset | null }>();
+  /** Text rows of the shown live assets. They are kept apart from `#documents`,
+   * so `search` never returns one. Created on first use. */
+  #liveText: SearchIndex | undefined;
 
   upsert(doc: SearchDocument): void {
     if (!doc || doc.synthetic !== true || !kindSet.has(doc.kind) || !identity(doc.id))
@@ -274,6 +287,7 @@ export class SearchIndex {
         { name: "visibility", subject: ownerId, disclosure: "subject-only", value: doc.visibility },
       ] });
     }
+    if (this.#liveText) for (const row of this.#liveText.privacyRows(ownerId)) rows.push(row);
     return rows;
   }
 
@@ -287,6 +301,10 @@ export class SearchIndex {
       if (doc.ownerId !== ownerId) continue;
       this.remove(doc.kind, doc.id);
       removed.push({ kind: doc.kind, id: doc.id });
+    }
+    if (this.#liveText) for (const row of this.#liveText.removeOwner(ownerId)) {
+      this.#liveAssets.delete(row.id);
+      removed.push(row);
     }
     return removed;
   }
@@ -398,5 +416,88 @@ export class SearchIndex {
       if (suggestions.length === MAX_SUGGESTIONS) break;
     }
     return respond(items, suggestions);
+  }
+
+  private liveText(): SearchIndex {
+    if (this.#liveText === undefined) {
+      const text = new SearchIndex();
+      if (this.#privacy !== undefined) text.bindPrivacy(this.#privacy);
+      this.#liveText = text;
+    }
+    return this.#liveText;
+  }
+
+  /** Take what a trusted host read about devnet or localnet assets. One bad
+   * row is reported and does not stop the others. An observation that may not be
+   * shown always withdraws the asset; it then needs a newer slot to come back.
+   * An asset missing from a batch is left alone: it goes stale, not away. */
+  observeLiveAssets(batch: readonly LiveAssetObservation[]): LiveAssetIntake {
+    if (!Array.isArray(batch) || batch.length > MAX_LIVE_ASSET_BATCH) throw new RangeError("invalid live asset batch");
+    const text = this.liveText();
+    const refused: { index: number; reason: LiveAssetRefusal }[] = [];
+    let indexed = 0, withheld = 0, superseded = 0;
+    for (let index = 0; index < batch.length; index++) {
+      const reading = readLiveAsset(batch[index]!);
+      const prior = reading.id === null ? undefined : this.#liveAssets.get(reading.id);
+      if (reading.asset === null) {
+        // As in upsert: a malformed update cannot leave stale content searchable.
+        if (reading.id !== null && prior !== undefined) {
+          text.remove("token", reading.id);
+          this.#liveAssets.set(reading.id, { slot: prior.slot, asset: null });
+        }
+        refused.push({ index, reason: reading.reason });
+        continue;
+      }
+      const { id, asset } = reading;
+      const doc = liveAssetDocument(asset);
+      const shown = asset.state === "visible" && asset.visibility !== "private" && asset.visibility !== "unknown" &&
+        this.subjectActive(asset.ownerId) && searchDocumentAllows(doc);
+      if (shown && !reading.finalized) {
+        refused.push({ index, reason: "commitment" });
+      } else if (prior === undefined && this.#liveAssets.size >= MAX_LIVE_ASSETS) {
+        refused.push({ index, reason: "full" });
+      } else if (!shown) {
+        text.remove("token", id);
+        this.#liveAssets.set(id, { slot: Math.max(asset.slot, prior?.slot ?? 0), asset: null });
+        withheld++;
+      } else if (prior !== undefined && (asset.slot < prior.slot || (prior.asset === null && asset.slot === prior.slot))) {
+        superseded++;
+      } else {
+        const old = prior?.asset;
+        if (!old || old.name.value !== asset.name.value || old.symbol.value !== asset.symbol.value ||
+            old.origin !== asset.origin || old.ownerId !== asset.ownerId || old.visibility !== asset.visibility) text.upsert(doc);
+        this.#liveAssets.set(id, { slot: asset.slot, asset });
+        indexed++;
+      }
+    }
+    return { indexed, withheld, superseded, refused };
+  }
+
+  /** Find live assets by name, symbol, exact mint or venue link. Visibility comes
+   * first, as in `search`: an asset the viewer may not see changes no result,
+   * total or symbol flag. An address finds only the asset with that mint, never
+   * one that has the address in its name or symbol. Order: `LIVE_ASSET_ORDER`. */
+  searchLiveAssets(query: string, audience: LiveAssetAudience, options: LiveAssetSearchOptions): LiveAssetResponse {
+    const checked = liveAssetOptions(options);
+    const input = resolveAssetQuery(query);
+    const loaded = this.#liveAssets.size > 0;
+    if (input.kind === "not-recognised") return { query: input, loaded, total: 0, items: [] };
+    const found = this.liveText().search(input.kind === "text" ? input.text : input.kind === "mint" ? input.mint : input.address, {
+      viewerId: audience?.viewerId ?? null,
+      // `search` denies any answer but true, and a missing audience, which throws here.
+      canView: doc => audience.canView(this.#liveAssets.get(doc.id)!.asset!),
+    });
+    const matches = input.kind === "text" ? found.items : found.items.filter(item => item.components.exactAddress);
+    const assets = matches.map(item => this.#liveAssets.get(item.subjectId)!.asset!);
+    const symbols = new Map<string, number>();
+    const keys = assets.map(symbolKey);
+    for (const key of keys) if (key !== null) symbols.set(key, (symbols.get(key) ?? 0) + 1);
+    return {
+      query: input, loaded, total: matches.length,
+      items: assets.slice(0, checked.limit).map((asset, i) => {
+        const key = keys[i]!;
+        return liveAssetHit(asset, matches[i]!.components, key !== null && symbols.get(key)! > 1, checked);
+      }),
+    };
   }
 }

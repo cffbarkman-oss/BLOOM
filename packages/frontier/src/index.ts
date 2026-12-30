@@ -56,4 +56,5 @@ export function frontierDeny(item: FrontierItem, reason?: string): FrontierDenia
 }
 export * from "./registry.js";
 export * from "./gate.js";
+export * from "./gate-devnet-launch.js";
 export { requireOwnerDecision } from "./decision.js";
