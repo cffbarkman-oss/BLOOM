@@ -1,13 +1,15 @@
 /** Draft notice about whether a bridge transfer can still be refunded.
  *
  *   const timeline = bridgeTransferTimeline(transfer, observations); // @bark/lifecycle
- *   bridgeRecoveryNotice({ provider, transferId, nowMs }, { timeline, control });
+ *   bridgeRecoveryNotice({ provider, transferId, nowMs, refundDeadline: true }, { timeline, control });
  *
  * The result is text for an in-app view. Nothing here sends or stores a message, opens a connection
  * or reads a clock. It cannot cancel, claim, sign or move anything.
  *
  * - The text is made of fixed wording, two network names and one time. No id, address, amount, evidence
  *   text or other input is repeated, so no secret and no signed payload can get into it.
+ * - With `refundDeadline`, the notice also says whether the order's time limit has passed. It then tells the
+ *   user what a refund needs. It does not print the deadline: the one time is that of the oldest reading.
  * - A missing, new, contradictory or old state is "unknown". It never reads as refunded.
  * - The notice says that Bark does not hold the escrow. So it needs evidence for that, and it is refused
  *   when Bark controls the escrow, the recipient or the refund, or when nobody knows who does.
@@ -21,6 +23,9 @@
  * Known limits: the text is in English. The notice trusts the timeline and does not check the evidence.
  * Showing it to users waits for the legal answer on provider terms (BRIDGE2, 24 Dec 2026). */
 import { OUTCOME_UNKNOWN } from "@bark/support";
+import {
+  debridgeDlnRefundDeadline, mayanSwiftRefundDeadline, type BridgeRefundDeadline,
+} from "./messaging-bridge-refund-deadline.js";
 
 /** The transfer that the view shows. */
 export interface BridgeRecoveryNoticeRequest {
@@ -28,6 +33,9 @@ export interface BridgeRecoveryNoticeRequest {
   /** The provider's order id, compared exactly and never printed. */
   readonly transferId: string;
   readonly nowMs: number;
+  /** True to add whether the time limit has passed and what the user has to do. Without it, the notice gives
+   * the rule of the bridge only. */
+  readonly refundDeadline?: boolean;
 }
 
 /** The parts of a `BridgeTimeline` of @bark/lifecycle that the notice reads. Pass the timeline unchanged. */
@@ -37,12 +45,18 @@ export interface BridgeRecoveryTimeline {
     readonly transferId: string;
     readonly sent: { readonly asset: { readonly chain: string } };
     readonly minimumReceived: { readonly asset: { readonly chain: string } };
+    /** The last Unix second in which the order can be filled. Null when the order has no time limit. */
+    readonly deadline: bigint | null;
   };
   readonly reason: string;
   /** Source base units that were sent and did not come back. */
   readonly refundShortfall: bigint | null;
   /** One entry each for the payment, the delivery, the time limit and the refund. */
-  readonly steps: readonly { readonly evidence: { readonly observedAt: string } | null }[];
+  readonly steps: readonly {
+    readonly step: string;
+    readonly status: string;
+    readonly evidence: { readonly observedAt: string } | null;
+  }[];
 }
 
 /** Who controls the accounts of the transfer, as the host found out itself. The provider's answer is no
@@ -82,7 +96,12 @@ export type BridgeRecoveryNoticeProblem =
 
 export type BridgeRecoveryNotice =
   /** `recovery` is the code to switch on. The text has one statement per line. */
-  | { readonly state: "notice"; readonly recovery: BridgeRecovery; readonly text: string }
+  | {
+    readonly state: "notice"; readonly recovery: BridgeRecovery; readonly text: string;
+    /** Only when the request asks for it, and only while `recovery` is "recoverable" or "unknown". After a
+     * delivery or a refund was seen, there is no deadline left to wait for. */
+    readonly refundDeadline?: BridgeRefundDeadline;
+  }
   | { readonly state: "unavailable"; readonly reason: BridgeRecoveryNoticeProblem };
 
 /** Older than this, a transfer that was still open may have been delivered or refunded since. */
@@ -91,8 +110,9 @@ const MAX_AGE_MS = 60_000;
 const AHEAD_MS = 2_000;
 /** Payment, delivery, time limit and refund. */
 const STEP_COUNT = 4;
+const TIME_LIMIT_STEP = 2;
 
-/** `refund` says what a refund waits for and what it costs. `to` is the name of the destination network. */
+/** `refund` says what a refund waits for, and then what it costs. `to` is the name of the destination network. */
 const PROVIDERS = {
   "mayan-swift": {
     name: "Mayan Swift",
@@ -100,6 +120,7 @@ const PROVIDERS = {
       "Mayan Swift refunds an order only after its time limit, if nobody filled it.",
       "The refund costs come out of the refund, so it can be less than you sent.",
     ],
+    deadline: mayanSwiftRefundDeadline,
   },
   "debridge-dln": {
     name: "deBridge DLN",
@@ -107,6 +128,7 @@ const PROVIDERS = {
       "deBridge DLN refunds an order only after you cancel it.",
       "You cancel on " + to + ", and that costs a fee.",
     ],
+    deadline: debridgeDlnRefundDeadline,
   },
 } as const;
 
@@ -196,23 +218,36 @@ function row<T>(table: Readonly<Record<string, T>>, key: unknown): T | undefined
 /** A date, a time and a zone. A time without a zone would be read in the zone of this machine. */
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
-/** The time of each reading, with null where a step has no evidence. Undefined when the steps are malformed. */
-function readTimes(steps: unknown): readonly (number | null)[] | undefined {
+interface Step {
+  /** When the evidence was read. Null for a step without evidence. */
+  readonly time: number | null;
+  /** The name and the status, both unchecked. */
+  readonly step: unknown;
+  readonly status: unknown;
+}
+
+/** Undefined when the steps are malformed. */
+function readSteps(steps: unknown): readonly Step[] | undefined {
   if (!Array.isArray(steps) || steps.length !== STEP_COUNT) return undefined;
-  const times: (number | null)[] = [];
+  const read: Step[] = [];
   for (let at = 0; at < STEP_COUNT; at += 1) {
-    const evidence = own(own(steps, at), "evidence");
-    if (evidence === null) {
-      times.push(null);
-      continue;
+    const entry = own(steps, at), evidence = own(entry, "evidence");
+    let time: number | null = null;
+    if (evidence !== null) {
+      const observedAt = own(evidence, "observedAt");
+      if (typeof observedAt !== "string" || !TIMESTAMP.test(observedAt)) return undefined;
+      time = Date.parse(observedAt);
+      if (Number.isNaN(time)) return undefined;
     }
-    const observedAt = own(evidence, "observedAt");
-    if (typeof observedAt !== "string" || !TIMESTAMP.test(observedAt)) return undefined;
-    const time = Date.parse(observedAt);
-    if (Number.isNaN(time)) return undefined;
-    times.push(time);
+    read.push({ time, step: own(entry, "step"), status: own(entry, "status") });
   }
-  return times;
+  return read;
+}
+
+/** False as well for an age of NaN, from a missing reading or an unusable clock. */
+function isRecent(time: number | null, nowMs: number): boolean {
+  const age = nowMs - (time ?? Number.NaN);
+  return age >= -AHEAD_MS && age <= MAX_AGE_MS;
 }
 
 function findingFor(reason: unknown, times: readonly (number | null)[], nowMs: number): Finding {
@@ -234,7 +269,9 @@ export function bridgeRecoveryNotice(
   if ([escrow, recipient, refund].includes("bark")) return unavailable("bark-controlled");
   if (escrow !== "provider" || recipient !== "user" || refund !== "user") return unavailable("unverified-control");
 
-  const providerId = own(request, "provider"), transferId = own(request, "transferId"), nowMs = own(request, "nowMs");
+  const providerId = own(request, "provider"), transferId = own(request, "transferId"), now = own(request, "nowMs");
+  const nowMs = typeof now === "number" ? now : Number.NaN;
+  const asksDeadline = own(request, "refundDeadline") === true;
   const provider = row(PROVIDERS, providerId);
   if (provider === undefined || typeof transferId !== "string" || transferId === "") {
     return unavailable("unsupported-transfer");
@@ -242,15 +279,24 @@ export function bridgeRecoveryNotice(
 
   const timeline = own(reading, "timeline"), transfer = own(timeline, "transfer");
   const readProvider = own(transfer, "provider"), readId = own(transfer, "transferId");
-  const reason = own(timeline, "reason"), times = readTimes(own(timeline, "steps"));
+  const reason = own(timeline, "reason"), steps = readSteps(own(timeline, "steps"));
   if (typeof readProvider !== "string" || typeof readId !== "string") return unavailable("invalid-timeline");
   if (readProvider !== providerId || readId !== transferId) return unavailable("transfer-mismatch");
-  if (typeof reason !== "string" || times === undefined) return unavailable("invalid-timeline");
+  if (typeof reason !== "string" || steps === undefined) return unavailable("invalid-timeline");
   const chainOf = (side: string): unknown => own(own(own(transfer, side), "asset"), "chain");
   const from = row(NETWORKS, chainOf("sent")), to = row(NETWORKS, chainOf("minimumReceived"));
   if (from === undefined || to === undefined) return unavailable("unsupported-network");
 
-  const { recovery, final, fact } = findingFor(reason, times, typeof nowMs === "number" ? nowMs : Number.NaN);
+  const times = steps.map(({ time }) => time), limit = steps[TIME_LIMIT_STEP];
+  // Both reasons mean a payment without a delivery. The deadline has its own lines then, which can say "unknown".
+  const told = asksDeadline && reason === "time-limit-passed" ? "in-transit" : reason;
+  const { recovery, final, fact } = findingFor(told, times, nowMs);
+  const deadline = asksDeadline && (recovery === "recoverable" || recovery === "unknown")
+    ? provider.deadline({
+      reason, deadline: own(transfer, "deadline"), step: limit.step, status: limit.status,
+      recent: isRecent(limit.time, nowMs), nowMs,
+    }) : undefined;
+  const [refundRule, refundCost] = provider.refund(to);
   const lines = [
     provider.name + " bridge transfer",
     "Route: " + from + " to " + to,
@@ -258,7 +304,11 @@ export function bridgeRecoveryNotice(
     fact(from, to),
   ];
   if (recovery === "recoverable") {
-    lines.push(...provider.refund(to), "A refund is not certain. It also needs signatures from validators outside Bark.");
+    lines.push(refundRule, ...(deadline === undefined ? [] : [deadline.fact, deadline.need]), refundCost,
+      "A refund is not certain. It also needs signatures from validators outside Bark.");
+  } else if (deadline !== undefined) {
+    // The state is unknown, so the text gives the rule but asks for no action.
+    lines.push(refundRule, deadline.fact);
   }
   if (recovery === "refunded") {
     const shortfall = own(timeline, "refundShortfall");
@@ -271,5 +321,7 @@ export function bridgeRecoveryNotice(
   const seen = times.filter(time => time !== null);
   lines.push("Oldest reading: " + (seen.length === 0 ? "none"
     : new Date(Math.min(...seen)).toISOString().replace("T", " ").replace(/\..*$/, " UTC")));
-  return { state: "notice", recovery, text: lines.join("\n") };
+  const text = lines.join("\n");
+  return deadline === undefined ? { state: "notice", recovery, text }
+    : { state: "notice", recovery, refundDeadline: deadline.refundDeadline, text };
 }

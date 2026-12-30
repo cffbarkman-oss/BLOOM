@@ -1,5 +1,7 @@
 import { decodeBase58, encodeBase58 } from "@bark/solana";
-import { DBC_MAX_CURVE_POINTS, METEORA_DBC_PROGRAM_ID, type DbcCurvePoint, type DbcQuoteConfig } from "./dbc-quote.js";
+import {
+  DBC_MAX_CURVE_POINTS, METEORA_DBC_PROGRAM_ID, type DbcCurvePoint, type DbcDynamicFeeConfig, type DbcQuoteConfig,
+} from "./dbc-quote.js";
 
 export {
   DBC_BOUND_QUOTE_SCHEMA, DBC_FEE_DENOMINATOR, DBC_MAX_CURVE_POINTS, DBC_MAX_FEE_NUMERATOR,
@@ -14,9 +16,10 @@ export type {
 export { BAGS_MARKET_MAX_TRADE_SIZES, createBagsMarketFeed } from "./bags-devnet-market-data.js";
 export type {
   BagsMarketAccount, BagsMarketAsset, BagsMarketClosedReason, BagsMarketDetail, BagsMarketFeed, BagsMarketFeedOptions,
-  BagsMarketPhase, BagsMarketPrice, BagsMarketReads, BagsMarketSide, BagsMarketUnavailable,
+  BagsMarketPhase, BagsMarketPrice, BagsMarketReads, BagsMarketSide, BagsMarketSuccessor, BagsMarketUnavailable,
   BagsMarketUnavailableReason, BagsMarketUnknownReason, BagsMarketView, BagsTradeEstimate,
 } from "./bags-devnet-market-data.js";
+export type { DammV2QuoteErrorCode } from "./bags-graduated-market-data.js";
 
 /**
  * The two Meteora programs bags.fm actually runs on, decoded from Meteora's official IDLs.
@@ -50,13 +53,28 @@ export const ACCOUNT_SIZES = {
 
 /** Absolute byte offsets, including the eight-byte discriminator. */
 export const DAMM_V2_POOL_OFFSETS = {
+  "pool_fees.base_fee.base_fee_info.data": 8,
+  "pool_fees.protocol_fee_percent": 48,
+  "pool_fees.dynamic_fee.initialized": 56,
+  "pool_fees.dynamic_fee.variable_fee_control": 68,
+  "pool_fees.dynamic_fee.bin_step": 72,
+  "pool_fees.dynamic_fee.volatility_accumulator": 120,
+  "pool_fees.init_sqrt_price": 152,
   token_a_mint: 168,
   token_b_mint: 200,
   token_a_vault: 232,
   token_b_vault: 264,
   liquidity: 360,
+  sqrt_min_price: 424,
+  sqrt_max_price: 440,
   sqrt_price: 456,
+  activation_point: 472,
+  activation_type: 480,
   pool_status: 481,
+  token_a_flag: 482,
+  token_b_flag: 483,
+  collect_fee_mode: 484,
+  fee_version: 486,
   creator: 648,
   token_a_amount: 680,
   token_b_amount: 688,
@@ -83,7 +101,7 @@ export const DBC_VIRTUAL_POOL_OFFSETS = {
 } as const;
 
 /**
- * Absolute byte offsets in the DBC PoolConfig account: the fields a curve quote needs. They come from the full IDL
+ * Absolute byte offsets in the DBC PoolConfig account: what quotes and migrations need. They come from the full IDL
  * in the pinned DBC SDK tarball (SHA-256 in ../idl/README.md). The excerpt in ../idl leaves this account out, so the
  * market data test walks the IDL's field list and compares.
  */
@@ -98,9 +116,11 @@ export const DBC_POOL_CONFIG_OFFSETS = {
   "pool_fees.dynamic_fee.variable_fee_control": 148,
   "pool_fees.dynamic_fee.bin_step": 152,
   collect_fee_mode: 232,
+  migration_option: 233,
   activation_type: 234,
   token_decimal: 235,
   quote_token_flag: 238,
+  migration_fee_option: 243,
   migration_quote_threshold: 264,
   migration_sqrt_price: 280,
   sqrt_start_price: 392,
@@ -190,6 +210,80 @@ export function decodeDammV2Pool(data: Uint8Array): DammV2Pool {
     tokenBAmount: u64(data, offsets.token_b_amount),
     layoutVersion,
     poolStatus: decodeDammV2PoolStatus(data[offsets.pool_status] as number, layoutVersion),
+  };
+}
+
+/**
+ * The stored BaseFeeInfo of a DAMM v2 pool. base_fee_mode decides what the fields mean. By time: 0 linear, 1
+ * exponential. By price: 3 linear, 4 exponential. 2 is the rate limiter.
+ */
+export interface DammV2BaseFee {
+  baseFeeMode: number;
+  cliffFeeNumerator: bigint;
+  /** number_of_period (u16). */
+  numberOfPeriod: bigint;
+  /**
+   * Eight bytes, kept raw. By time: period_frequency. By price: sqrt_price_step_bps is the low half.
+   * scheduler_expiration_duration is the high one.
+   */
+  secondFactor: bigint;
+  reductionFactor: bigint;
+}
+
+/** A DAMM v2 Pool plus what its swap quote reads (src/bags-graduated-market-data.ts). Flags and modes stay raw. */
+export interface DammV2QuotePool extends DammV2Pool {
+  baseFee: DammV2BaseFee;
+  dynamicFee: DbcDynamicFeeConfig;
+  volatilityAccumulator: bigint;
+  /** Percent of the venue fee that goes to the protocol. */
+  protocolFeePercent: bigint;
+  /** 0 caps the fee at 50%, 1 at 99%. */
+  feeVersion: number;
+  initSqrtPrice: bigint;
+  sqrtMinPrice: bigint;
+  sqrtMaxPrice: bigint;
+  activationPoint: bigint;
+  /** 0 slot, 1 unix timestamp. */
+  activationType: number;
+  /** 0 is an SPL Token mint, 1 a Token-2022 one. */
+  tokenAFlag: number;
+  tokenBFlag: number;
+  /** 0 fees in the output token, 1 in token B, 2 in token B with a part that stays in the pool ("compounding"). */
+  collectFeeMode: number;
+}
+
+/**
+ * decodeDammV2Pool and the quote fields. All of them lie inside the same 697-byte prefix. BaseFeeInfo's own fields are
+ * in the full IDL: PodAlignedFeeTimeScheduler and PodAlignedFeeMarketCapScheduler.
+ */
+export function decodeDammV2QuotePool(data: Uint8Array): DammV2QuotePool {
+  const offsets = DAMM_V2_POOL_OFFSETS;
+  const baseFee = offsets["pool_fees.base_fee.base_fee_info.data"];
+  return {
+    ...decodeDammV2Pool(data),
+    baseFee: {
+      cliffFeeNumerator: u64(data, baseFee),
+      baseFeeMode: data[baseFee + 8] as number,
+      numberOfPeriod: uint(data, baseFee + 14, 2),
+      secondFactor: u64(data, baseFee + 16),
+      reductionFactor: u64(data, baseFee + 24),
+    },
+    dynamicFee: {
+      initialized: data[offsets["pool_fees.dynamic_fee.initialized"]] as number,
+      binStep: uint(data, offsets["pool_fees.dynamic_fee.bin_step"], 2),
+      variableFeeControl: uint(data, offsets["pool_fees.dynamic_fee.variable_fee_control"], 4),
+    },
+    volatilityAccumulator: u128(data, offsets["pool_fees.dynamic_fee.volatility_accumulator"]),
+    protocolFeePercent: uint(data, offsets["pool_fees.protocol_fee_percent"], 1),
+    feeVersion: data[offsets.fee_version] as number,
+    initSqrtPrice: u128(data, offsets["pool_fees.init_sqrt_price"]),
+    sqrtMinPrice: u128(data, offsets.sqrt_min_price),
+    sqrtMaxPrice: u128(data, offsets.sqrt_max_price),
+    activationPoint: u64(data, offsets.activation_point),
+    activationType: data[offsets.activation_type] as number,
+    tokenAFlag: data[offsets.token_a_flag] as number,
+    tokenBFlag: data[offsets.token_b_flag] as number,
+    collectFeeMode: data[offsets.collect_fee_mode] as number,
   };
 }
 
