@@ -1,0 +1,207 @@
+/**
+ * One exact-input sell of a launchpad token. The host resolves the listed mint,
+ * supplies devnet observations and reads its clock in Unix seconds.
+ * Start a new review after each requote or edit.
+ * This module has no wallet, transport or signing authority.
+ */
+export interface MarketSellRequest {
+  readonly network: "devnet";
+  readonly side: "sell";
+  readonly requestId: string;
+  readonly tokenMint: string;
+  readonly quoteMint: string;
+  /** Token base units. */
+  readonly amount: bigint;
+  /** Bark's entire share, separate from venue and network costs. */
+  readonly barkFeeBps: number | bigint;
+}
+
+type Missing = { readonly state: "unknown" | "unavailable" } | null;
+
+/** Normalized venue observation for this request. All amounts are base units. */
+export type MarketSellQuote = Missing | {
+  readonly state: "observed";
+  readonly network: "devnet";
+  readonly side: "sell";
+  readonly requestId: string;
+  readonly quoteId: string;
+  readonly inputMint: string;
+  readonly outputMint: string;
+  readonly inAmount: bigint;
+  readonly expectedOutput: bigint;
+  readonly worstOutput: bigint;
+  readonly barkFeeBps: number | bigint;
+  readonly quotedAt: number;
+  /** First invalid second, supplied by the source. */
+  readonly expiresAt: number;
+};
+
+/** The seller's spendable balance at ticket preparation, in token base units. */
+export type MarketSellBalance = Missing | {
+  readonly state: "observed";
+  readonly network: "devnet";
+  readonly tokenMint: string;
+  readonly available: bigint;
+};
+
+/** Marketplace consumers read integer base units as decimal text. */
+interface SellTerms extends Omit<MarketSellRequest, "amount" | "barkFeeBps"> {
+  readonly amount: string;
+  readonly barkFeeBps: 0;
+  readonly quote: {
+    readonly state: "observed";
+    readonly quoteId: string;
+    readonly expectedOutput: string;
+    readonly worstOutput: string;
+    readonly quotedAt: number;
+    readonly expiresAt: number;
+  };
+}
+
+export interface MarketSellPreview extends SellTerms {
+  readonly previewedAt: number;
+}
+
+export interface MarketSellTicket extends SellTerms {
+  readonly unsigned: true;
+  readonly preview: MarketSellPreview;
+}
+
+export type MarketSellRefusal =
+  | "invalid-request" | "network-not-devnet" | "not-sell" | "invalid-mint" | "invalid-amount"
+  | "bark-fee-unknown" | "bark-fee-not-zero"
+  | "quote-unknown" | "quote-unavailable" | "quote-mismatch" | "invalid-output"
+  | "invalid-clock" | "quote-expired" | "preview-mismatch"
+  | "balance-unknown" | "balance-unavailable" | "balance-mismatch" | "insufficient-balance";
+
+type Refused = { readonly ok: false; readonly reason: MarketSellRefusal };
+export type MarketSellReview = Refused | {
+  readonly ok: true;
+  readonly preview: MarketSellPreview;
+  readonly prepareTicket: (shown: MarketSellPreview, balance: MarketSellBalance, now: number) =>
+    Refused | { readonly ok: true; readonly ticket: MarketSellTicket };
+};
+
+const refused = (reason: MarketSellRefusal): Refused => ({ ok: false, reason });
+const U64_MAX = (1n << 64n) - 1n;
+const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+function units(value: unknown, minimum: 0n | 1n = 1n): value is bigint {
+  return typeof value === "bigint" && value >= minimum && value <= U64_MAX;
+}
+
+function second(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function identifier(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
+}
+
+/** Check the decoded width without retaining address bytes. Each leading '1' adds a zero byte. */
+function mint(value: unknown): value is string {
+  if (typeof value !== "string" || value.length < 32 || value.length > 44) return false;
+  let bytes = 0;
+  let decoded = 0n;
+  for (const character of value) {
+    const digit = BASE58.indexOf(character);
+    if (digit < 0) return false;
+    if (decoded === 0n && digit === 0) bytes++;
+    decoded = decoded * 58n + BigInt(digit);
+  }
+  if (decoded === 0n) return false; // System program.
+  while (decoded > 0n) {
+    decoded >>= 8n;
+    bytes++;
+  }
+  return bytes === 32;
+}
+
+/** Snapshot only plain data. Reject accessors and unexpected fields, including other fee or signing inputs. */
+function snapshot(value: unknown, allowed: readonly string[]): Record<string, unknown> | null {
+  if (value === null || typeof value !== "object") return null;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return null;
+    const copy: Record<string, unknown> = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+      if (typeof key !== "string" || !allowed.includes(key)) return null;
+      const field = Object.getOwnPropertyDescriptor(value, key);
+      if (!field?.enumerable || !Object.hasOwn(field, "value")) return null;
+      copy[key] = field.value;
+    }
+    return copy;
+  } catch {
+    return null;
+  }
+}
+
+function feeProblem(value: unknown): MarketSellRefusal | null {
+  if (value === 0n || value === 0) return null;
+  return typeof value === "bigint" || Number.isFinite(value) ? "bark-fee-not-zero" : "bark-fee-unknown";
+}
+
+/**
+ * Display the frozen preview. Pass that same object back to prepareTicket.
+ * Each review has its own identity, even with identical prices.
+ * A ticket records the terms only. It grants no consent.
+ */
+export function previewMarketSell(request: MarketSellRequest, quote: MarketSellQuote, now: number): MarketSellReview {
+  if (!second(now)) return refused("invalid-clock");
+  const intent = snapshot(request, ["network", "side", "requestId", "tokenMint", "quoteMint", "amount", "barkFeeBps"]);
+  if (!intent || !identifier(intent.requestId)) return refused("invalid-request");
+  const { requestId, tokenMint, quoteMint, amount } = intent;
+  if (intent.network !== "devnet") return refused("network-not-devnet");
+  if (intent.side !== "sell") return refused("not-sell");
+  if (!mint(tokenMint) || !mint(quoteMint) || tokenMint === quoteMint) return refused("invalid-mint");
+  if (!units(amount)) return refused("invalid-amount");
+  const requestFee = feeProblem(intent.barkFeeBps);
+  if (requestFee) return refused(requestFee);
+
+  const observation = snapshot(quote, [
+    "state", "network", "side", "requestId", "quoteId", "inputMint", "outputMint", "inAmount",
+    "expectedOutput", "worstOutput", "barkFeeBps", "quotedAt", "expiresAt",
+  ]);
+  if (observation?.state === "unavailable") return refused("quote-unavailable");
+  if (observation?.state !== "observed") return refused("quote-unknown");
+  const { quoteId, quotedAt, expiresAt, expectedOutput, worstOutput } = observation;
+  if (observation.network !== "devnet") return refused("network-not-devnet");
+  if (observation.side !== "sell") return refused("not-sell");
+  if (observation.requestId !== requestId || observation.inputMint !== tokenMint ||
+      observation.outputMint !== quoteMint || observation.inAmount !== amount) return refused("quote-mismatch");
+  const quoteFee = feeProblem(observation.barkFeeBps);
+  if (quoteFee) return refused(quoteFee);
+  if (!identifier(quoteId) || !second(quotedAt) || !second(expiresAt) ||
+      quotedAt > now || expiresAt <= quotedAt) return refused("quote-unknown");
+  if (now >= expiresAt) return refused("quote-expired");
+  if (!units(expectedOutput) || !units(worstOutput) || worstOutput > expectedOutput) return refused("invalid-output");
+
+  const terms: SellTerms = {
+    network: "devnet", side: "sell", requestId, tokenMint, quoteMint, amount: String(amount), barkFeeBps: 0,
+    quote: Object.freeze({
+      state: "observed", quoteId, quotedAt, expiresAt,
+      expectedOutput: String(expectedOutput), worstOutput: String(worstOutput),
+    }),
+  };
+  return reviewTerms(terms, now);
+}
+
+/** Retain only validated terms and the preview time. */
+function reviewTerms(terms: SellTerms, previewedAt: number): MarketSellReview {
+  const preview = Object.freeze({ ...terms, previewedAt });
+  return Object.freeze({
+    ok: true,
+    preview,
+    prepareTicket(shown: MarketSellPreview, balance: MarketSellBalance, current: number) {
+      if (shown !== preview) return refused("preview-mismatch");
+      if (!second(current) || current < previewedAt) return refused("invalid-clock");
+      if (current >= terms.quote.expiresAt) return refused("quote-expired");
+      const reading = snapshot(balance, ["state", "network", "tokenMint", "available"]);
+      if (reading?.state === "unavailable") return refused("balance-unavailable");
+      if (reading?.state !== "observed" || !units(reading.available, 0n)) return refused("balance-unknown");
+      if (reading.network !== "devnet" || reading.tokenMint !== terms.tokenMint) return refused("balance-mismatch");
+      if (BigInt(preview.amount) > reading.available) return refused("insufficient-balance");
+      return { ok: true as const, ticket: Object.freeze({ ...terms, preview, unsigned: true }) };
+    },
+  });
+}
