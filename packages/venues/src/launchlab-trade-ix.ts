@@ -47,7 +47,8 @@ import { decodeRaydiumLaunchPool } from "./raydium-launchlab.js";
  * Evidence: the three finalized devnet trades recorded in packages/frontier-solana/test/fixtures/recorded/devnet/,
  * two buy_exact_in and one sell_exact_in. The builders reproduce the data bytes and every recorded account address,
  * with one exception. The third trade, a buy inside a launch transaction, passed legacy fee vaults. The program still
- * accepted those then. Trades from after the upgrade are in launchlab-devnet-layout-535460444.json. Devnet program evidence, not a qualification of the mainnet program.
+ * accepted those then. Trades from after the upgrade are in launchlab-devnet-layout-535460444.json.
+ * Devnet program evidence, not a qualification of the mainnet program.
  *
  * Refused on purpose (fail closed):
  *   - share_fee_rate other than 0: Bark takes no referral share, so no share_fee_receiver account is passed and

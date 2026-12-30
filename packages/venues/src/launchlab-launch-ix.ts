@@ -64,7 +64,8 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *     launchlab-trade-ix.ts), metadata_account (findMetadataAddress of @bark/solana);
  *   - fixed: both token programs, the metadata program, the system program, the rent sysvar and LaunchLab itself.
  * The GlobalConfig address must be the PDA of its own quote_mint, curve_type and index, so the bytes and the address
- * cannot come from two different accounts. The account stores index little-endian; the seed is big-endian. The PlatformConfig PDA is seeded by its admin, which the account does not
+ * cannot come from two different accounts. The account stores index little-endian; the seed is big-endian.
+ * The PlatformConfig PDA is seeded by its admin, which the account does not
  * store; the plan's address binds it instead. The caller checks that LaunchLab owns both accounts it read.
  *
  * Evidence: the recorded devnet launch uQWk7SAg...vpTu5Ebf (packages/solana/test/receipt-replay.synthetic.test.ts,
@@ -76,7 +77,8 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *   - any quote mint but wrapped SOL, the plan's quote, whose token program is SPL Token;
  *   - creator vesting (total_locked_amount stays 0), Token-2022 base mints (initialize_with_token_2022) and
  *     amm_fee_on other than QuoteToken (zero-fee profile section 4.4);
- *   - token text that is empty (the deployed program refuses an empty name, symbol or uri), longer than the Metaplex limits, ill-formed or carrying control or
+ *   - token text that is empty (the deployed program refuses an empty name, symbol or uri), longer than the
+ *     Metaplex limits, ill-formed or carrying control or
  *     bidirectional-format characters, which could disguise a name;
  *   - a curve with a zero amount, or one that sells the whole supply and leaves no base for the CPMM pool;
  *   - an account in two roles, except payer with creator, or the two token programs.
