@@ -103,7 +103,7 @@ function publication(): Json {
       { id: "post-1", projectId: "alpha", authorId: "synthetic-owner", kind: "announcement", authorRole: "creator", createdAt: 1767225600,
         content: [{ kind: "text", text: "hello " }, { kind: "link", text: "the site", href: "https://synthetic.example/?ref=synthetic-owner" }],
         attribution: { origin: "x", ...statement, post: { postId: "123", claimedHandle: "synthetic" },
-          verification: { state: "observed", evidenceReference: "synthetic-evidence", observedAt: 1767225590 } } },
+          verification: { state: "unavailable" } } },
       { id: "post-2", projectId: "alpha", authorId: "synthetic-member", kind: "chat", createdAt: 1767225601,
         content: [{ kind: "strong", text: "hi" }],
         attribution: { origin: "bark", ...statement, verification: { state: "unknown" } } },
@@ -116,7 +116,7 @@ const publicPublication = {
     { id: "post-1", projectId: "alpha", kind: "announcement", authorRole: "creator", createdAt: 1767225600,
       content: [{ kind: "text", text: "hello " }, { kind: "link", text: "the site" }],
       attribution: { origin: "x", ...statement, post: { postId: "123", claimedHandle: "synthetic" },
-        verification: { state: "observed", evidenceReference: "synthetic-evidence", observedAt: 1767225590 } } },
+        verification: { state: "unavailable" } } },
     { id: "post-2", projectId: "alpha", kind: "chat", createdAt: 1767225601, content: [{ kind: "strong", text: "hi" }],
       attribution: { origin: "bark", ...statement, verification: { state: "unknown" } } },
   ],
@@ -176,12 +176,15 @@ test("each surface keeps exactly its public fields at every level", () => {
   }
 });
 
-test("a portfolio view holds nothing that points back to its wallet", () => {
-  const shown = JSON.stringify(publicView("portfolio", portfolio()).body);
+test("a portfolio view withholds the address, tracking id, amounts, values and amount times", () => {
+  const { body } = publicView("portfolio", portfolio());
+  const shown = JSON.stringify(body);
   for (const secret of [WALLET, "synthetic-tracking", "98765", "424242", "transfer-source", "balance-source", ":61", ":62"]) {
     assert.ok(JSON.stringify(portfolio()).includes(secret), secret);
     assert.ok(!shown.includes(secret), secret);
   }
+  // The held mints stay, and they can identify a wallet. So this view is not anonymous.
+  assert.deepEqual(body.holdings.map(holding => holding.mint), ["mint-a", "mint-b"]);
   const { freshness: _, conflicts: __, ...recorded } = portfolio();
   assert.deepEqual(Object.keys(publicView("portfolio", recorded).body).filter(name => name === "freshness" || name === "conflicts"), []);
 });
@@ -308,10 +311,19 @@ test("a record holds exactly what the state it claims allows", () => {
   const { attribution: x } = (publication().items as Json[])[0]! as { attribution: Json };
   for (const [change, attribution, extra] of [
     [{ origin: "bark" }, { ...x, origin: "bark", post: undefined }, 1],
-    [{ verification: { ...x.verification as Json, state: "unknown" } }, { ...x, verification: { state: "unknown" } }, 2],
+    [{ verification: { state: "unknown", evidenceReference: PRIVATE, observedAt: 1767225590 } }, { ...x, verification: { state: "unknown" } }, 2],
   ] as const) {
     const view = publicView("publication", replaced(publication(), ["items", 0, "attribution"], { ...x, ...change }));
     assert.deepEqual([view.body.items[0]?.attribution, view.withheld], [fresh(attribution), 3 + extra]);
+  }
+});
+
+test("an observed verification refuses the view and keeps its evidence out of the error", () => {
+  const evidence = { state: "observed", evidenceReference: PRIVATE, observedAt: 1767225590 };
+  // The first post has the origin x and the second has the origin bark. The error is checked for PRIVATE.
+  for (const index of [0, 1]) {
+    const path = ["items", index, "attribution", "verification"];
+    refuses("publication", replaced(publication(), path, evidence), "unexpected-value", spell(path) + ".state");
   }
 });
 

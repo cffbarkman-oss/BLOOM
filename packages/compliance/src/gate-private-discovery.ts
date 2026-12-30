@@ -110,7 +110,9 @@ const stream = record({
 
 const attribution = {
   statement: one("creator-statement", "user-statement"), endorsement: one("not-implied"),
-  verification: by("state", { unknown: {}, unavailable: {}, observed: { evidenceReference: text, observedAt: number } }),
+  // An observed verification refuses the view. Community replay refuses it too, and the R1 and
+  // R2 community views never show one.
+  verification: record({ state: one("unknown", "unavailable") }),
 };
 const post = {
   id: text, projectId: text, createdAt: number,
@@ -137,11 +139,13 @@ const SURFACES = {
     })),
   }),
   /**
-   * PortfolioStore.view and its recorded snapshots, without the wallet. The address and
-   * the tracking id are withheld. So are each amount and value, and the time and source of
-   * an amount. Balances and transfers are public on chain, so one exact amount or second is
-   * enough to find the wallet. Publishing them needs a sharing policy first (Q14).
-   * `freshness` still says when an amount is unknown or stale.
+   * PortfolioStore.view and its recorded snapshots. This view is not anonymous. Holders are
+   * public on chain, so the list of held mints, and each change to it between views, can
+   * still identify the wallet. Do not publish it before a sharing policy is approved (Q14).
+   *
+   * It withholds what points to the wallet directly: the address, the tracking id, each
+   * amount and value, and the time and source of an amount. One exact amount or second can
+   * be enough on its own. `freshness` still says when an amount is unknown or stale.
    */
   portfolio: record({
     synthetic: one(true), indicative: one(true), chain: text, asOf: number, coverage: one("partial", "unknown"),
@@ -310,9 +314,9 @@ function readRecord(walk: Walk, shape: Extract<Shape, { readonly is: "record" | 
 }
 
 /**
- * Returns the part of a response that anyone may see, or throws a PublicViewError. There is
- * no partial answer. Each public field is read once. The input never changes, and none of its
- * code runs.
+ * Returns the public fields of a response, or throws a PublicViewError. There is no partial
+ * answer. Each public field is read once. The input never changes, and none of its code runs.
+ * A portfolio view is not anonymous: its list of mints can still identify the wallet.
  */
 export function publicView<S extends PublicSurface>(surface: S, response: unknown): PublicView<S> {
   if (typeof surface !== "string" || !Object.hasOwn(SURFACES, surface)) throw new TypeError("unknown public surface");
