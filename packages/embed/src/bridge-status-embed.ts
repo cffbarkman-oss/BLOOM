@@ -23,8 +23,11 @@
 
 import { isObject, isUnixSecond, ownValue } from "./market-ticket-embed.js";
 
+// The tables, texts and helpers exported below also serve embed-dln-recovery-view.ts. The package index
+// does not export them.
+
 /** The bridges in scope (BRIDGE2). `refundRule` says what the refund of an open order waits for. */
-const PROVIDERS = {
+export const PROVIDERS = {
   "mayan-swift": {
     name: "Mayan Swift",
     refundRule: "Mayan Swift refunds an undelivered order after its time limit.",
@@ -37,7 +40,7 @@ const PROVIDERS = {
 export type BridgeStatusProvider = keyof typeof PROVIDERS;
 
 /** The test networks of @bark/lifecycle. A mainnet has no entry here. */
-const NETWORKS = {
+export const NETWORKS = {
   "solana:devnet": "Solana devnet",
   "solana:testnet": "Solana testnet",
   "solana:localnet": "Solana localnet",
@@ -87,10 +90,10 @@ export interface BridgeStatusReading {
 }
 
 /**
- * - recoverable: paid, with no delivery or refund seen. A later delivery ends this.
+ * - recoverable: paid, with no delivery or refund seen. A later delivery ends this, unless the order was cancelled.
  * - refunding: a refund was seen, but it is not confirmed.
  * - refunded: a refund to the paying account is confirmed.
- * - delivered: the delivery is confirmed. Nothing is left to recover.
+ * - delivered: the delivery is confirmed, or deBridge DLN reports it. Nothing is left to recover.
  * - unknown: the evidence does not settle it.
  */
 export type BridgeRecovery = "recoverable" | "refunding" | "refunded" | "delivered" | "unknown";
@@ -107,9 +110,11 @@ export type BridgeStatusUnavailableReason =
   | "bark-holds-escrow"
   /** There is no timeline, or it names no transfer. */
   | "invalid-timeline"
-  /** The timeline is about another order or another bridge. */
+  /** There is no DLN reading, or it does not say what was asked for. */
+  | "invalid-reading"
+  /** The evidence is about another order or another bridge. */
   | "other-transfer"
-  /** The timeline is about another source or destination network. */
+  /** The evidence is about another source or destination network. */
   | "other-network";
 
 /** A stable id to switch on, and its name to show. */
@@ -131,7 +136,7 @@ export type BridgeStatusEmbedView =
     /** What the user must know next to the headline, one line each and the most important first. */
     readonly details: readonly string[];
     /**
-     * Unix second of the oldest reading. Null unless all four readings have a usable time. Show it with
+     * Unix second of the oldest reading. Null unless every reading has a usable time. Show it with
      * its date, because an old check has to look old.
      */
     readonly observedAt: number | null;
@@ -169,7 +174,21 @@ const UNAVAILABLE_MESSAGE = `Bridge status unavailable. ${OUTCOME_UNKNOWN}` as c
 
 const DO_NOT_RESEND = "Don't send this transfer again.";
 const REFUND_UNKNOWN = "It is unknown whether a refund is still possible.";
-const DELIVERY_ENDS_REFUND = "After a delivery, a refund is no longer possible.";
+export const REFUND_POSSIBLE = "A refund is still possible.";
+export const REFUND_UNCONFIRMED = "A refund was seen, but it is not confirmed.";
+export const DELIVERY_ENDS_REFUND = "After a delivery, a refund is no longer possible.";
+
+/** What settled evidence says. `answerView` decides whether it still counts. */
+export type BridgeAnswer = {
+  /** Nothing can change the answer any more, so its age does not matter. */
+  readonly final: boolean;
+  /** What was seen. It is also shown when the answer itself may not be. */
+  readonly fact: string;
+} & ({ readonly recovery: "unknown" } | {
+  readonly recovery: Exclude<BridgeRecovery, "unknown">;
+  readonly headline: string;
+  readonly details: readonly string[];
+});
 
 interface Outcome {
   /** The timeline's status for this reason. Any other status contradicts the reason. */
@@ -225,12 +244,12 @@ const OUTCOMES: Readonly<Record<string, Outcome>> = {
   },
 };
 
-function unavailable(reason: BridgeStatusUnavailableReason): BridgeStatusEmbedView {
+export function unavailable(reason: BridgeStatusUnavailableReason): BridgeStatusEmbedView {
   return Object.freeze({ state: "unavailable", reason, message: UNAVAILABLE_MESSAGE });
 }
 
 /** A nested own data field. Undefined when any part of the path is missing, inherited or an accessor. */
-function at(value: unknown, ...path: readonly string[]): unknown {
+export function at(value: unknown, ...path: readonly string[]): unknown {
   return path.reduce<unknown>((part, key) => isObject(part) ? ownValue(part, key) : undefined, value);
 }
 
@@ -240,6 +259,11 @@ function isListed<Id extends string>(table: Readonly<Record<Id, unknown>>, id: u
 
 function label<Id extends string>(id: Id, name: string): BridgeStatusLabel<Id> {
   return Object.freeze({ id, name });
+}
+
+/** Whether a reading can have this Unix second. One that lies ahead of the clock is no usable time. */
+export function isReadingTime(second: unknown, now: number): second is number {
+  return isUnixSecond(second) && second <= now + MAX_AHEAD_SECONDS;
 }
 
 /** A date, a time and a zone. A time without a zone would be read in the zone of this machine. */
@@ -253,7 +277,7 @@ function oldestReading(steps: unknown, now: number): number | null {
     const observedAt = at(steps, index, "evidence", "observedAt");
     if (typeof observedAt !== "string" || !TIMESTAMP.test(observedAt)) return null;
     const second = Math.floor(Date.parse(observedAt) / 1000);
-    if (!isUnixSecond(second) || second > now + MAX_AHEAD_SECONDS) return null;
+    if (!isReadingTime(second, now)) return null;
     oldest = Math.min(oldest, second);
   }
   return oldest;
@@ -268,43 +292,46 @@ function refundTexts(shortfall: unknown): readonly [headline: string, amount: st
   return ["A refund was paid.", "It is unknown whether the full amount came back."];
 }
 
-/**
- * The view of one bridge transfer at `nowSeconds`, a Unix second from the trusted server clock.
- *
- * `transfer` is the transfer that the page is about. A timeline of any other transfer is not shown.
- * The inputs may be decoded data, so each field is read once and checked. Malformed input gives a
- * reason or an unknown status, and does not throw. The result is frozen plain JSON data.
- */
-export function bridgeStatusEmbedView(
-  reading: BridgeStatusReading, transfer: BridgeStatusTransfer, nowSeconds: number,
-): BridgeStatusEmbedView {
-  if (!isUnixSecond(nowSeconds)) return unavailable("invalid-clock");
+/** What a view needs besides the evidence itself. `now` and the transfer are checked. */
+export interface BridgeViewBasis {
+  readonly now: number;
+  readonly transfer: BridgeStatusTransfer;
+  /** The host's finding. Only the exact word "user-recoverable" supports an open refund. */
+  readonly escrow: unknown;
+}
+
+/** The checks that come before any evidence is read, or the reason why nothing is shown. */
+export function viewBasis(
+  reading: unknown, transfer: unknown, now: unknown,
+): BridgeViewBasis | BridgeStatusUnavailableReason {
+  if (!isUnixSecond(now)) return "invalid-clock";
 
   const provider = at(transfer, "provider"), transferId = at(transfer, "transferId");
-  const source = at(transfer, "sourceNetwork"), destination = at(transfer, "destinationNetwork");
-  if (!isListed(PROVIDERS, provider)) return unavailable("unsupported-bridge");
-  if (!isListed(NETWORKS, source) || !isListed(NETWORKS, destination)) return unavailable("unsupported-network");
-  if (typeof transferId !== "string" || transferId === "" || source === destination) return unavailable("invalid-transfer");
+  const sourceNetwork = at(transfer, "sourceNetwork"), destinationNetwork = at(transfer, "destinationNetwork");
+  if (!isListed(PROVIDERS, provider)) return "unsupported-bridge";
+  if (!isListed(NETWORKS, sourceNetwork) || !isListed(NETWORKS, destinationNetwork)) return "unsupported-network";
+  if (typeof transferId !== "string" || transferId === "" || sourceNetwork === destinationNetwork) return "invalid-transfer";
 
   const escrow = at(reading, "escrow");
-  if (escrow === "bark") return unavailable("bark-holds-escrow");
+  if (escrow === "bark") return "bark-holds-escrow";
+  return { now, transfer: { provider, transferId, sourceNetwork, destinationNetwork }, escrow };
+}
 
-  const timeline = at(reading, "timeline");
-  const seen = at(timeline, "transfer");
-  if (!isObject(seen)) return unavailable("invalid-timeline");
-  if (at(seen, "provider") !== provider || at(seen, "transferId") !== transferId) return unavailable("other-transfer");
-  if (at(seen, "sent", "asset", "chain") !== source
-    || at(seen, "minimumReceived", "asset", "chain") !== destination) return unavailable("other-network");
-
-  const { name, refundRule } = PROVIDERS[provider];
-  const observedAt = oldestReading(at(timeline, "steps"), nowSeconds);
+/**
+ * Shows `answer` while its reading counts. Evidence that settles nothing, has no usable time or is too
+ * old reads as unknown, and so does an open refund from escrow that the user does not provably control.
+ */
+export function answerView(
+  { now, transfer, escrow }: BridgeViewBasis, observedAt: number | null, answer: BridgeAnswer | undefined,
+): BridgeStatusEmbedView {
+  const { provider, sourceNetwork, destinationNetwork } = transfer;
   const show = (
     recovery: BridgeRecovery, staleAt: number | null, headline: string, ...details: readonly string[]
   ): BridgeStatusEmbedView => Object.freeze({
     state: "status",
-    bridge: label(provider, name),
-    source: label(source, NETWORKS[source]),
-    destination: label(destination, NETWORKS[destination]),
+    bridge: label(provider, PROVIDERS[provider].name),
+    source: label(sourceNetwork, NETWORKS[sourceNetwork]),
+    destination: label(destinationNetwork, NETWORKS[destinationNetwork]),
     recovery,
     headline,
     details: Object.freeze(details),
@@ -315,33 +342,68 @@ export function bridgeStatusEmbedView(
   const showUnknown = (staleAt: number | null, ...facts: readonly string[]): BridgeStatusEmbedView =>
     show("unknown", staleAt, OUTCOME_UNKNOWN, REFUND_UNKNOWN, ...facts);
 
-  const reason = at(timeline, "reason");
-  const outcome = isListed(OUTCOMES, reason) ? OUTCOMES[reason] : undefined;
-  if (outcome === undefined || at(timeline, "status") !== outcome.status) {
-    return showUnknown(null, "The evidence does not show where the funds are.");
-  }
+  if (answer === undefined) return showUnknown(null, "The evidence does not show where the funds are.");
   if (observedAt === null) return showUnknown(null, "It is unknown when this transfer was last checked.");
-  if (!outcome.final && nowSeconds >= observedAt + MAX_AGE_SECONDS) {
+  if (!answer.final && now >= observedAt + MAX_AGE_SECONDS) {
     return showUnknown(null, "The last check is too old to rely on.");
   }
 
-  const staleAt = outcome.final ? null : observedAt + MAX_AGE_SECONDS;
-  const fact = outcome.fact(NETWORKS[source], NETWORKS[destination]);
-  const caution = outcome.final ? [] : [DO_NOT_RESEND];
-  switch (outcome.recovery) {
+  const staleAt = answer.final ? null : observedAt + MAX_AGE_SECONDS;
+  if (answer.recovery === "unknown") return showUnknown(staleAt, answer.fact);
+  if (answer.recovery === "recoverable" && escrow !== "user-recoverable") {
+    return showUnknown(staleAt, answer.fact, "It is not verified that you can get a refund.");
+  }
+  return show(answer.recovery, staleAt, answer.headline, ...(answer.final ? [] : [DO_NOT_RESEND]), ...answer.details);
+}
+
+/** The answer of a timeline whose status and reason belong together. */
+function timelineAnswer(
+  { recovery, final, fact: factOf }: Outcome, { provider, sourceNetwork, destinationNetwork }: BridgeStatusTransfer,
+  refundShortfall: unknown,
+): BridgeAnswer {
+  const fact = factOf(NETWORKS[sourceNetwork], NETWORKS[destinationNetwork]);
+  switch (recovery) {
     case "unknown":
-      return showUnknown(staleAt, fact);
+      return { recovery, final, fact };
     case "recoverable":
-      return escrow === "user-recoverable"
-        ? show("recoverable", staleAt, "A refund is still possible.", ...caution, refundRule, fact, DELIVERY_ENDS_REFUND)
-        : showUnknown(staleAt, fact, "It is not verified that you can get a refund.");
+      return { recovery, final, fact, headline: REFUND_POSSIBLE,
+        details: [PROVIDERS[provider].refundRule, fact, DELIVERY_ENDS_REFUND] };
     case "refunding":
-      return show("refunding", staleAt, "A refund was seen, but it is not confirmed.", ...caution, fact);
+      return { recovery, final, fact, headline: REFUND_UNCONFIRMED, details: [fact] };
     case "refunded": {
-      const [headline, amount] = refundTexts(at(timeline, "refundShortfall"));
-      return show("refunded", staleAt, headline, ...caution, fact, amount);
+      const [headline, amount] = refundTexts(refundShortfall);
+      return { recovery, final, fact, headline, details: [fact, amount] };
     }
     case "delivered":
-      return show("delivered", staleAt, "The funds were delivered.", ...caution, fact, DELIVERY_ENDS_REFUND);
+      return { recovery, final, fact, headline: "The funds were delivered.", details: [fact, DELIVERY_ENDS_REFUND] };
   }
+}
+
+/**
+ * The view of one bridge transfer at `nowSeconds`, a Unix second from the trusted server clock.
+ *
+ * `transfer` is the transfer that the page is about. A timeline of any other transfer is not shown.
+ * The inputs may be decoded data, so each field is read once and checked. Malformed input gives a
+ * reason or an unknown status, and does not throw. The result is frozen plain JSON data.
+ */
+export function bridgeStatusEmbedView(
+  reading: BridgeStatusReading, transfer: BridgeStatusTransfer, nowSeconds: number,
+): BridgeStatusEmbedView {
+  const basis = viewBasis(reading, transfer, nowSeconds);
+  if (typeof basis === "string") return unavailable(basis);
+  const { provider, transferId, sourceNetwork, destinationNetwork } = basis.transfer;
+
+  const timeline = at(reading, "timeline");
+  const seen = at(timeline, "transfer");
+  if (!isObject(seen)) return unavailable("invalid-timeline");
+  if (at(seen, "provider") !== provider || at(seen, "transferId") !== transferId) return unavailable("other-transfer");
+  if (at(seen, "sent", "asset", "chain") !== sourceNetwork
+    || at(seen, "minimumReceived", "asset", "chain") !== destinationNetwork) return unavailable("other-network");
+
+  const observedAt = oldestReading(at(timeline, "steps"), basis.now);
+  const reason = at(timeline, "reason");
+  const outcome = isListed(OUTCOMES, reason) ? OUTCOMES[reason] : undefined;
+  const settled = outcome !== undefined && at(timeline, "status") === outcome.status;
+  return answerView(basis, observedAt,
+    settled ? timelineAnswer(outcome, basis.transfer, at(timeline, "refundShortfall")) : undefined);
 }
