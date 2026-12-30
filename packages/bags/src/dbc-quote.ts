@@ -763,7 +763,8 @@ function isDigest(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 }
 
-function isAddress(value: unknown): value is string {
+/** @internal The canonical base58 text of 32 bytes, except the system program. */
+export function isAddress(value: unknown): value is string {
   if (typeof value !== "string" || value.length < 32 || value.length > 44) return false;
   try {
     const key = new PublicKey(value);
@@ -775,7 +776,8 @@ function isAddress(value: unknown): value is string {
 
 // docs/frontier/meteora-raydium-transactions.md, M9. Sort raw mint bytes for the pool only.
 // Each vault uses its own mint, regardless of trade direction.
-function matchesPool(market: DbcBoundMarket): boolean {
+/** @internal Whether the pool and both vaults are the program's own addresses for this config and these mints. */
+export function matchesPool(market: Omit<DbcBoundMarket, "programId">): boolean {
   const program = new PublicKey(METEORA_DBC_PROGRAM_ID);
   const base = new PublicKey(market.baseMint).toBytes();
   const quote = new PublicKey(market.quoteMint).toBytes();
