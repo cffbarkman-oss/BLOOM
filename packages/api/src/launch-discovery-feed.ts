@@ -70,7 +70,10 @@ export interface LaunchRecord {
    * shown either, but then the list says that it is partial. */
   readonly publication: "public" | "private" | "removed";
   /** What was observed, not what a user claims. A fact that is left out is unknown. `tokenId` is required: without
-   * it nobody can tell the network. Give each token once: if two records name one token, neither is shown. */
+   * it nobody can tell the network. Its `chain` is "solana-devnet", "solana-localnet", "solana-testnet",
+   * "solana-mainnet" or "bsc-mainnet". Any other name, such as "solana-unverified" or "solana:devnet", tells no
+   * network either: a public launch with one is not shown, and the list says that it is partial.
+   * Give each token once: if two records name one token, neither is shown. */
   readonly facts: Partial<LaunchFacts>;
 }
 
@@ -163,6 +166,8 @@ const MAX_TEXT_LENGTH = 256;
 const LONE_SURROGATE = /[\uD800-\uDFFF]/u;
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/u;
 const NOT_LAUNCHED: readonly string[] = ["draft", "validated", "funding"] satisfies typeof launchStages[number][];
+/** The names that tell a network. A token of another one in this list is certainly not on the network of the feed. */
+const KNOWN_CHAINS: readonly string[] = [...LAUNCH_FEED_NETWORKS, "solana-testnet", "solana-mainnet", "bsc-mainnet"];
 /** The same groups as in the plain JSON. A stage that is not named here is in "unknown". */
 const GROUP_OF: Readonly<Record<string, LaunchFeedGroup | undefined>> = {
   published: "new", "curve-trading": "new", "graduation-pending": "near-graduation", migrating: "near-graduation", graduated: "graduated",
@@ -294,11 +299,11 @@ function readRecord(record: unknown, network: LaunchFeedNetwork, { commitment, s
     const fact = open(facts);
     const stage = fact("stage"), token = fact("tokenId").value;
     // One project can have a token on another chain too. That record is not about this network at all.
-    if (token !== null && token.chain !== network) return { keys: [], launch: null, unread: false };
+    if (token !== null && token.chain !== network && KNOWN_CHAINS.includes(token.chain)) return { keys: [], launch: null, unread: false };
     const keys = ["id:" + id, ...(token === null ? [] : ["token:" + token.address])];
     if (publication === "private" || publication === "removed" || (stage.value !== null && NOT_LAUNCHED.includes(stage.value)))
       return { keys, launch: null, unread: false };
-    if (publication !== "public" || (synthetic !== undefined && synthetic !== false) || observedAs !== commitment || token === null)
+    if (publication !== "public" || (synthetic !== undefined && synthetic !== false) || observedAs !== commitment || token?.chain !== network)
       return { keys, launch: null, unread: true };
     return { keys, unread: false, launch: { id, at: sortTime(fact, sort), fact,
       group: stage.value === null ? "unknown" : GROUP_OF[stage.value] ?? "unknown" } };

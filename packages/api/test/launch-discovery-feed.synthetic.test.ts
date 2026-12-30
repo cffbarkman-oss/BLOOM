@@ -205,7 +205,10 @@ test("private drafts, removed tokens and tokens of other networks leave no trace
     launch(5, { stage: seen("draft") }), launch(6, { stage: seen("validated") }), launch(7, { stage: seen("funding") }),
     launch(8, { tokenId: UNKNOWN, stage: UNKNOWN, launchedAt: UNKNOWN }, { publication: "private" }),
     launch(9, { tokenId: token(9, "solana-mainnet") }), launch(10, { tokenId: token(10, "solana-localnet") }),
-    launch(11, { tokenId: seen({ chain: "bsc-mainnet", address: "0x" + "ab".repeat(20) }) }),
+    launch(11, { tokenId: seen({ chain: "bsc-mainnet", address: "0x" + "ab".repeat(20) }) }), launch(12, { tokenId: token(12, "solana-testnet") }),
+    // Whatever name its network has, a private or removed one is not even counted as missing.
+    launch(13, { tokenId: token(13, "solana-unverified") }, { publication: "private" }),
+    launch(14, { tokenId: token(14, "solana:devnet") }, { publication: "removed" }),
     // The same project and even the same address on another chain do not touch the devnet token.
     launch(1, { tokenId: token(1, "solana-mainnet") }),
   ];
@@ -217,7 +220,7 @@ test("private drafts, removed tokens and tokens of other networks leave no trace
     assert.deepEqual(first, await body(source(() => reading(shown)), { limit: "1" }), record.id);
   }
   assert.deepEqual(await body(source(() => reading([...hidden, ...shown]))), plain);
-  const alone = await body(source(() => reading(hidden.slice(0, 9))));
+  const alone = await body(source(() => reading(hidden.slice(0, -1))));
   assert.deepEqual([items(alone), alone.evidence.coverage], [[], "observed"]);
 });
 
@@ -239,6 +242,7 @@ test("a removed token never comes back through a second record", async () => {
     [launch(1), launch(2, { tokenId: token(1) }, { publication: "removed" })],
     [launch(1), launch(2, { tokenId: token(1), stage: seen("graduated") })],
     [launch(1), launch(1, { tokenId: token(2) })],
+    [launch(1), launch(2, { tokenId: token(1, "solana:devnet") }, { publication: "removed" })],
   ]) for (const list of [[...pair, other], [other, ...pair.reverse()]]) {
     const sent = await body(source(() => reading(list)));
     assert.deepEqual([ids(sent), sent.status, sent.evidence.coverage], [["project-3"], "partial", "partial"]);
@@ -325,6 +329,9 @@ test("a record that cannot be read is left out, and the list says that it is par
     { ...launch(1), facts: null }, launch(1, { tokenId: UNKNOWN }), launch(1, { tokenId: UNAVAILABLE }),
     launch(1, { tokenId: seen({ chain: "solana-devnet", address: "0".repeat(40) }) }),
     launch(1, { tokenId: seen({ chain: undefined as unknown as string, address: mint(1) }) }),
+    // A name that tells no network may well stand for this one.
+    ...["solana-unverified", "solana:devnet", "solana", "devnet", "Solana-Devnet", " solana-devnet", "constructor"]
+      .map(chain => launch(1, { tokenId: token(1, chain) })),
   ];
   for (const record of unread) {
     const sent = await body(source(() => reading([record as LaunchRecord, launch(2)])));
