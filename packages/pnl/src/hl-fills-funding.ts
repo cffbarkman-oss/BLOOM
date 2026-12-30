@@ -66,7 +66,7 @@ export interface HyperliquidAccountHistoryOptions {
  * crowded-moment: the records of one millisecond fill a page, so more can be hidden.
  * changed: a page did not repeat the end of the page before it, so the venue's data changed in between.
  * position-gap: the position moved, but no fill explains it. This affects only that coin. In a portfolio,
- * the last fill is also compared with the position that the venue shows.
+ * the fills must also match the positions that the venue shows.
  */
 export type HyperliquidHistoryProblem =
   | "read-failed" | "page-limit" | "venue-limit" | "crowded-moment" | "changed" | "position-gap";
@@ -173,7 +173,7 @@ export interface HyperliquidAccountHistory {
   readonly untilMs: number;
   /**
    * Every perpetual that has a fill or a funding payment, sorted by name. In a portfolio also those that
-   * only have an open position.
+   * only have an open position, or had one since the account was opened.
    */
   readonly coins: readonly HyperliquidCoinResult[];
   /** Oldest first. */
@@ -450,6 +450,38 @@ export interface PositionsAtMoment {
   readonly positions: readonly { readonly coin: string; readonly side: "long" | "short"; readonly size: string }[];
 }
 
+/** A position with its sign: `size` is negative for a short. */
+export interface SignedPosition {
+  readonly coin: string;
+  readonly size: string;
+}
+
+/**
+ * What a session has shown of an account so far. Without it, a position that has no fill in the history could
+ * only be compared with itself. So nobody would notice that it changed.
+ */
+export interface ShownBefore {
+  /** The first answer of each dex. */
+  readonly first: readonly PositionsAtMoment[];
+  /** The portfolio that is shown now. */
+  readonly last: {
+    readonly accounts: readonly PositionsAtMoment[];
+    readonly unlistedPositions: readonly SignedPosition[];
+    readonly history: Pick<HyperliquidAccountHistory, "coins">;
+  } | null;
+}
+const NOTHING_SHOWN: ShownBefore = { first: [], last: null };
+
+/** The signed position in an answer, which is zero when it is not listed. Undefined without an answer. */
+function sizeIn(account: PositionsAtMoment | undefined, coin: string): bigint | undefined {
+  if (account === undefined) return undefined;
+  const open = account.positions.find((position) => position.coin === coin);
+  return open === undefined ? 0n : signedSize({ side: open.side === "long" ? "buy" : "sell", size: open.size });
+}
+
+const accountOf = (accounts: readonly PositionsAtMoment[], coin: string): PositionsAtMoment | undefined =>
+  accounts.find(({ dex }) => dex === dexOf(coin));
+
 /** Whether every fill up to the end was read. Without the newest fills, they say nothing about a position. */
 export const reachesEnd = (problems: readonly HyperliquidHistoryProblem[]): boolean =>
   problems.every((problem) => problem === "venue-limit" || problem === "position-gap");
@@ -464,15 +496,33 @@ function positionAt(fills: readonly HyperliquidFill[], atMs: number): bigint | u
   return last === undefined ? undefined : units(last.positionBefore) + signedSize(last);
 }
 
-/** Positions that the fills leave open, but that the venue does not show. `size` is signed. */
+/** The position before the first fill. Undefined when nothing shows it. */
+function startOf(
+  coin: string, fills: readonly HyperliquidFill[], sinceMs: number, { first }: ShownBefore,
+): bigint | undefined {
+  // Every account began without a position.
+  if (sinceMs === 0) return 0n;
+  const [oldest] = fills, account = accountOf(first, coin);
+  // A fill from before that answer shows an earlier position. The venue can have stored it late.
+  const isEarlier = account !== undefined && !(oldest !== undefined && oldest.timeMs <= account.venueTimeMs);
+  return isEarlier ? sizeIn(account, coin) : oldest && units(oldest.positionBefore);
+}
+
+/**
+ * Positions that the venue does not show, although the fills leave them open. Without any fill, the position
+ * that was shown last must still be there.
+ */
 export function unlistedPositions(
-  { fills }: Pick<HyperliquidAccountHistory, "fills">, accounts: readonly PositionsAtMoment[],
-): readonly { readonly coin: string; readonly size: string }[] {
+  { coins, fills }: Pick<HyperliquidAccountHistory, "coins" | "fills">, accounts: readonly PositionsAtMoment[],
+  { last }: ShownBefore,
+): readonly SignedPosition[] {
   if (!reachesEnd(fills.problems)) return [];
-  return byCoin(fills.records.map((fill) => ({ coin: fill.coin, fill }))).flatMap((lines) => {
-    const { coin } = lines[0]!, account = accounts.find(({ dex }) => dex === dexOf(coin));
+  return coins.flatMap(({ coin }) => {
+    const account = accountOf(accounts, coin);
     if (account === undefined || account.positions.some((position) => position.coin === coin)) return [];
-    const size = positionAt(lines.map(({ fill }) => fill), account.venueTimeMs)!;
+    const unlisted = last?.unlistedPositions.find((position) => position.coin === coin);
+    const before = unlisted === undefined ? sizeIn(accountOf(last?.accounts ?? [], coin), coin) : units(unlisted.size);
+    const size = positionAt(fills.records.filter((fill) => fill.coin === coin), account.venueTimeMs) ?? before ?? 0n;
     return size === 0n ? [] : [{ coin, size: shown(size) }];
   });
 }
@@ -481,6 +531,7 @@ export function unlistedPositions(
 function toResult(lines: readonly CoinLine[], known: {
   readonly sinceMs: number;
   readonly accounts: readonly PositionsAtMoment[];
+  readonly before: ShownBefore;
   readonly fillProblems: readonly HyperliquidHistoryProblem[];
   readonly fundingProblems: readonly HyperliquidHistoryProblem[];
 }): HyperliquidCoinResult {
@@ -490,19 +541,19 @@ function toResult(lines: readonly CoinLine[], known: {
   // The closed PnL is in the collateral of the dex. Fees are charged in it too.
   if (fills.some(({ feeAsset }) => feeAsset !== asset)) refuse("the fees of a coin are not in its collateral");
 
-  // Each fill must start where the last one left the position. Every account began without a position.
-  let position = known.sinceMs === 0 ? 0n : units(fills[0]?.positionBefore ?? "0"), hasGap = false;
+  const start = startOf(coin, fills, known.sinceMs, known.before);
+  // Only a fill can explain a gap, also when the position is back where it was.
+  let position = start, hasGap = fills.length === 0 && (known.before.last?.history.coins ?? []).some((line) =>
+    line.coin === coin && line.fees.status === "incomplete" && line.fees.problems.includes("position-gap"));
+  // Each fill must start where the last one left the position.
   for (const fill of fills) {
     const before = units(fill.positionBefore);
     if (before !== position) hasGap = true;
     position = before + signedSize(fill);
   }
-  const account = known.accounts.find(({ dex }) => dex === dexOf(coin));
+  const account = accountOf(known.accounts, coin), size = sizeIn(account, coin);
   if (account !== undefined && reachesEnd(known.fillProblems)) {
-    const open = account.positions.find((candidate) => candidate.coin === coin);
-    const size = open === undefined ? 0n : signedSize({ side: open.side === "long" ? "buy" : "sell", size: open.size });
-    const expected = positionAt(fills, account.venueTimeMs) ?? (known.sinceMs === 0 ? 0n : size);
-    if (expected !== size) hasGap = true;
+    if ((positionAt(fills, account.venueTimeMs) ?? start ?? size) !== size) hasGap = true;
   }
   const fillProblems = hasGap ? [...known.fillProblems, "position-gap" as const] : known.fillProblems;
   const bothProblems = [
@@ -579,14 +630,15 @@ const better = <T>(held: ReadPart<T> | undefined, next: ReadPart<T>): ReadPart<T
   held !== undefined && held.problems.length === 0 && next.problems.length > 0 ? held : next;
 
 export type HistoryReader = (
-  untilMs: number, accounts?: readonly PositionsAtMoment[],
+  untilMs: number, accounts?: readonly PositionsAtMoment[], before?: ShownBefore,
 ) => Promise<HyperliquidAccountHistory>;
 
 /**
  * Reads the history of one account again and again. It keeps the records, so a later call only asks for
  * what is new. Call it one at a time. Throws a `PnlError` for bad options.
  *
- * `accounts` are compared with the fills. They must not be newer than `untilMs`.
+ * `accounts` are compared with the fills and with everything that was shown `before`. They must not be newer
+ * than `untilMs`.
  */
 export function createHistoryReader(options: Omit<HyperliquidAccountHistoryOptions, "nowMs">): HistoryReader {
   const { read, user: address, network = "testnet", sinceMs = 0, maxPages = 10, signal } = options;
@@ -611,7 +663,7 @@ export function createHistoryReader(options: Omit<HyperliquidAccountHistoryOptio
   };
 
   let heldFills: ReadPart<HyperliquidFill> | undefined, heldFunding: ReadPart<HyperliquidFundingPayment> | undefined;
-  return async (endMs, accounts = []) => {
+  return async (endMs, accounts = [], before = NOTHING_SHOWN) => {
     // Two dexes answer at slightly different times, so the end can lie just before the last one.
     const untilMs = Math.max(endMs, heldFills?.untilMs ?? 0, heldFunding?.untilMs ?? 0);
     if (sinceMs > untilMs) refuse("the start must be the start of a UTC day that has begun");
@@ -634,7 +686,9 @@ export function createHistoryReader(options: Omit<HyperliquidAccountHistoryOptio
       ...fills.map((fill) => ({ coin: fill.coin, fill })),
       ...payments.map((payment) => ({ coin: payment.coin, payment })),
       ...accounts.flatMap(({ positions }) => positions.map(({ coin }) => ({ coin }))),
-    ]).map((lines) => toResult(lines, { sinceMs, accounts, fillProblems, fundingProblems: fundingPart.problems }));
+      // A position that is gone without a fill keeps its line.
+      ...(before.last?.history.coins ?? []).map(({ coin }) => ({ coin })),
+    ]).map((lines) => toResult(lines, { sinceMs, accounts, before, fillProblems, fundingProblems: fundingPart.problems }));
     // A gap leaves the results of other coins alone, but the list of fills is not complete.
     const hasGap = coins.some(({ fees }) => fees.status === "incomplete" && fees.problems.includes("position-gap"));
     return {

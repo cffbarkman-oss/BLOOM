@@ -11,6 +11,7 @@
  *   - The account is read first. Fills and funding are then read up to the venue's time of that answer.
  *     The fills must lead to exactly the positions shown, and a difference is marked as a gap. In a sample on
  *     the public testnet on 30 Dec 2026, they did so for every account whose fills could all be read.
+ *     With a later `sinceMs`, the fills must lead on from the position that was shown first.
  *   - A refresh is used as a whole or not at all. When a request fails, the last good portfolio stays, but it
  *     is "stale". The same goes for an answer that is older than the one before.
  *   - Each account has its own records and requests. An answer that arrives after a switch is dropped.
@@ -28,7 +29,7 @@
 import {
   createHistoryReader, decimal, dexOf, fields, list, unlistedPositions,
   type HistoryReader, type HyperliquidAccountHistory, type HyperliquidAccountHistoryOptions,
-  type HyperliquidAccountRequest, type HyperliquidHistoryProblem,
+  type HyperliquidAccountRequest, type HyperliquidHistoryProblem, type PositionsAtMoment, type ShownBefore,
 } from "./hl-fills-funding.js";
 import {
   hyperliquidPositionsView, type HyperliquidPositionMark, type HyperliquidPositionView,
@@ -73,7 +74,10 @@ export interface HyperliquidAccountPortfolioOptions
   readonly requestTimeoutMs?: number;
 }
 
-/** `dex:NAME` is the account on a builder's dex. */
+/**
+ * `dex:NAME` is the account on a builder's dex. `open-orders` is also named when the orders could be read, but
+ * not their details. Each order then has the type "unknown".
+ */
 export type HyperliquidPortfolioPart =
   | "account" | "fills" | "funding" | "open-orders" | "marks" | "collateral" | "balances" | `dex:${string}`;
 
@@ -127,8 +131,9 @@ export interface HyperliquidAccountPortfolio {
   /** Realized results, fills, funding and open orders, up to the newest account answer. */
   readonly history: HyperliquidAccountHistory;
   /**
-   * Positions that the fills leave open, but that the venue does not show. Nobody can say whether they are
-   * closed, so never show them as zero. `size` is negative for a short.
+   * Positions that the venue does not show, although the fills leave them open. Or they were shown before, and
+   * have no fill at all. Nobody can say whether they are closed, so never show them as zero. `size` is negative
+   * for a short.
    */
   readonly unlistedPositions: readonly { readonly coin: string; readonly size: string }[];
   /** The parts that could not be read. More gaps are listed in the `problems` of `history`. */
@@ -200,6 +205,10 @@ interface OpenAccount {
   readonly user: string;
   readonly ended: AbortController;
   readonly readHistory: HistoryReader;
+  /** Whether the last request for the details of the orders failed. The history does not say so. */
+  readonly orderDetails: { failed: boolean };
+  /** The first answer of each dex that was shown. */
+  first: readonly PositionsAtMoment[];
   portfolio: HyperliquidAccountPortfolio | null;
   problem: HyperliquidPortfolioProblem | null;
   running: Promise<void> | undefined;
@@ -303,7 +312,10 @@ export function createHyperliquidAccountPortfolio(
 
   let opened: OpenAccount | undefined;
 
-  const load = async ({ user, ended, readHistory, portfolio: held }: OpenAccount): Promise<HyperliquidAccountPortfolio> => {
+  const load = async (
+    { user, ended, readHistory, orderDetails, first, portfolio: held }: OpenAccount,
+  ): Promise<HyperliquidAccountPortfolio> => {
+    const before: ShownBefore = { first, last: held };
     /** Undefined when the request failed. */
     const attempt = async <T>(run: () => Promise<T>): Promise<T | undefined> => {
       try {
@@ -328,8 +340,8 @@ export function createHyperliquidAccountPortfolio(
       const { venueTimeMs, positions } = hyperliquidPositionsView({ account: answer, marks: marks ?? [] });
       // A reader that ignores `dex` would count the main account twice.
       if (positions.some(({ coin }) => dexOf(coin) !== dex)) refuse("a position is on another dex");
-      const before = held?.accounts.find((account) => account.dex === dex);
-      if (before !== undefined && venueTimeMs < before.venueTimeMs) {
+      const shown = held?.accounts.find((account) => account.dex === dex);
+      if (shown !== undefined && venueTimeMs < shown.venueTimeMs) {
         throw new Unusable({ kind: "answer-older", parts: [dex === null ? "account" : `dex:${dex}`] });
       }
       const { marginSummary, crossMaintenanceMarginUsed, withdrawable } = fields(answer, "the account");
@@ -351,7 +363,7 @@ export function createHyperliquidAccountPortfolio(
         if (account !== undefined) accounts.push(account);
       }
       const newestMs = Math.max(...accounts.map(({ venueTimeMs }) => venueTimeMs));
-      return { accounts, history: await readHistory(newestMs, accounts) };
+      return { accounts, history: await readHistory(newestMs, accounts, before) };
     };
 
     const known = dexesOf(held?.history);
@@ -372,7 +384,7 @@ export function createHyperliquidAccountPortfolio(
         .map((dex) => `dex:${dex}` as const),
       ...(isUnread(history.fills.problems) ? ["fills" as const] : []),
       ...(isUnread(history.funding.problems) ? ["funding" as const] : []),
-      ...(isUnread(history.mainDexOpenOrders.problems) ? ["open-orders" as const] : []),
+      ...(isUnread(history.mainDexOpenOrders.problems) || orderDetails.failed ? ["open-orders" as const] : []),
       ...(marks === undefined ? ["marks" as const] : []),
       ...(mode === "unknown" ? ["collateral" as const] : []),
       ...("balances" in collateral && collateral.balances === null ? ["balances" as const] : []),
@@ -385,7 +397,7 @@ export function createHyperliquidAccountPortfolio(
           : history.coins.find(({ coin, asset }) => asset !== null && dexOf(coin) === account.dex)?.asset ?? null,
         ...(mode === "separate" ? {} : { accountValue: hidden, withdrawable: hidden }),
       })),
-      collateral, history, unlistedPositions: unlistedPositions(history, accounts), unread,
+      collateral, history, unlistedPositions: unlistedPositions(history, accounts, before), unread,
     };
   };
 
@@ -393,12 +405,18 @@ export function createHyperliquidAccountPortfolio(
     try {
       const { portfolio: held } = account, next = await load(account);
       // A part that is shown now must not disappear. So this refresh must have all of them.
-      const lost = held === null ? [] : next.unread.filter((part) => !held.unread.includes(part));
+      // Orders without their details are still shown, so they count as such a part.
+      const hadOrders = held !== null && !isUnread(held.history.mainDexOpenOrders.problems);
+      const losesOrders = hadOrders && isUnread(next.history.mainDexOpenOrders.problems);
+      const lost = held === null ? [] : next.unread.filter((part) =>
+        !held.unread.includes(part) || (part === "open-orders" && losesOrders));
       if (lost.length > 0) {
         const { fills, funding } = next.history;
         const isOlder = [...fills.problems, ...funding.problems].includes("changed");
         throw new Unusable({ kind: isOlder ? "answer-older" : "read-failed", parts: lost });
       }
+      const added = next.accounts.filter(({ dex }) => !account.first.some((shown) => shown.dex === dex));
+      account.first = [...account.first, ...added];
       account.portfolio = next;
       account.problem = null;
     } catch (error) {
@@ -435,12 +453,22 @@ export function createHyperliquidAccountPortfolio(
 
   return {
     open(address) {
-      const ended = new AbortController();
+      const ended = new AbortController(), orderDetails = { failed: false };
       const readHistory = createHistoryReader({
-        user: address, network, sinceMs, maxPages, signal: ended.signal, read: (request) => send(request, ended.signal),
+        user: address, network, sinceMs, maxPages, signal: ended.signal,
+        read: async (request) => {
+          if (request.type !== "frontendOpenOrders") return send(request, ended.signal);
+          orderDetails.failed = true;
+          const reply = await send(request, ended.signal);
+          orderDetails.failed = false;
+          return reply;
+        },
       });
       close();
-      opened = { user: address.toLowerCase(), ended, readHistory, portfolio: null, problem: null, running: undefined };
+      opened = {
+        user: address.toLowerCase(), ended, readHistory, orderDetails, first: [], portfolio: null, problem: null,
+        running: undefined,
+      };
     },
     async refresh() {
       const account = opened;

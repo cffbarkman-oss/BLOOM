@@ -37,12 +37,14 @@ interface Account {
   fills: Json[];
   funding: Json[];
   orders: Json[];
+  /** What `frontendOpenOrders` says about the orders. */
+  details: Json[];
   /** Positions of each dex. The main dex is "". */
   dexes: Record<string, Json[]>;
   accountValue: unknown;
 }
 const accountWith = (more: Partial<Account> = {}): Account => ({
-  mode: "default", spot: { balances: [] }, fills: [], funding: [], orders: [], dexes: { "": [] }, accountValue: "1000.25", ...more,
+  mode: "default", spot: { balances: [] }, fills: [], funding: [], orders: [], details: [], dexes: { "": [] }, accountValue: "1000.25", ...more,
 });
 
 /** A long of 2 ETH, opened by one fill, with one funding payment. */
@@ -73,7 +75,7 @@ function venue(accounts: Record<string, Account>) {
       case "userAbstraction": return account.mode;
       case "spotClearinghouseState": return account.spot;
       case "openOrders": return account.orders;
-      case "frontendOpenOrders": return [];
+      case "frontendOpenOrders": return account.details;
       default: {
         const records = request.type === "userFillsByTime" ? account.fills : account.funding;
         return records.filter(({ time }) => (time as number) >= request.startTime && (time as number) <= request.endTime)
@@ -204,7 +206,7 @@ test("before the first answer, nothing looks like an empty account", async () =>
 test("a failed or partial refresh keeps the last good portfolio and labels it stale", async () => {
   const parts = {
     clearinghouseState: ["account"], userFillsByTime: ["fills"], userFunding: ["funding"], openOrders: ["open-orders"],
-    userAbstraction: ["collateral"],
+    frontendOpenOrders: ["open-orders"], userAbstraction: ["collateral"],
   };
   for (const [type, names] of Object.entries(parts)) {
     const account = trader(), { from, session } = opened(account);
@@ -226,6 +228,36 @@ test("a failed or partial refresh keeps the last good portfolio and labels it st
     // The failure did not cost the records from before. Only the newest are read again.
     assert.ok(from.requests.every((request) => !("startTime" in request) || request.startTime >= START - HOUR), type);
   }
+});
+
+test("a stop order keeps its trigger price when the order details cannot be read", async () => {
+  const order = { coin: "ETH", side: "A", limitPx: "2700.0", sz: "2.0", oid: 801, timestamp: START - 500, reduceOnly: true };
+  const details = [{ ...order, isTrigger: true, triggerPx: "2800.0", orderType: "Stop Market" }];
+  const { from, session } = opened(trader({ orders: [order], details }));
+  const refreshed = async (...failing: string[]) => {
+    from.now += 1_000;
+    from.failing.splice(0, Infinity, ...failing);
+    return session.refresh();
+  };
+  const ordersOf = (view: HyperliquidPortfolioView) =>
+    portfolioOf(view).history.mainDexOpenOrders.records.map(({ type, triggerPrice }) => [type, triggerPrice]);
+  const lost = { kind: "read-failed", parts: ["open-orders"] };
+
+  const good = await refreshed();
+  assert.deepEqual([good.status, ordersOf(good)], ["current", [["stop-market", "2800.0"]]]);
+  const failed = await refreshed("frontendOpenOrders");
+  assert.deepEqual([failed.status, failed.problem, failed.portfolio === good.portfolio], ["stale", lost, true]);
+
+  // At the first refresh there is nothing better to show than an order of an unknown type.
+  session.open(USER);
+  const first = await refreshed("frontendOpenOrders");
+  assert.deepEqual([first.status, first.problem, portfolioOf(first).unread, ordersOf(first)],
+    ["partial", null, ["open-orders"], [["unknown", null]]]);
+  // Now the list itself fails. The order that is shown does not disappear for that.
+  const worse = await refreshed("openOrders", "frontendOpenOrders");
+  assert.deepEqual([worse.status, worse.problem, worse.portfolio === first.portfolio], ["stale", lost, true]);
+  const whole = await refreshed();
+  assert.deepEqual([whole.status, whole.problem, ordersOf(whole)], ["current", null, [["stop-market", "2800.0"]]]);
 });
 
 test("failed marks keep the last good portfolio too, and a missing mark is unknown", async () => {
@@ -267,6 +299,104 @@ test("a missing position is not shown as zero", async () => {
   const after = await session.refresh();
   assert.deepEqual([after.status, portfolioOf(after).unlistedPositions], ["current", []]);
   assert.deepEqual(portfolioOf(after).history.coins[0]!.closedPnl, complete("7.5"));
+});
+
+/** A long of 2, opened the day before. A history from `TODAY` on has no fill of it. */
+function openedBefore(coin: string, sinceMs: number) {
+  const dex = coin.includes(":") ? "abc" : "";
+  const account = accountWith({
+    fills: [fillOf(coin, TODAY - HOUR, "B", "2.0", "0.0")], funding: [paymentOf(coin, START - 1_000, "-0.25")],
+    dexes: { "": [], [dex]: [positionOf(coin, "2.0")] },
+  });
+  const { from, session } = opened(account, { sinceMs });
+  /** Reads again a second later, when the venue shows this position. */
+  const next = async (szi?: string) => {
+    from.now += 1_000;
+    account.dexes[dex] = szi === undefined ? [] : [positionOf(coin, szi)];
+    const view = await session.refresh(), { history, unlistedPositions } = portfolioOf(view);
+    const result = history.coins.find((line) => line.coin === coin)!.realizedResult;
+    return [view.status, unlistedPositions, history.fills.problems, result.status];
+  };
+  return { account, from, session, next };
+}
+const CASES = [["ETH", 0], ["ETH", TODAY], ["abc:X", TODAY]] as const;
+const CLEAN = ["current", [], [], "complete"], GAP = ["partial", [], ["position-gap"], "incomplete"];
+
+test("a position from before the start that goes missing without a fill is never zero", async () => {
+  for (const [coin, sinceMs] of CASES) {
+    const { account, from, session, next } = openedBefore(coin, sinceMs), label = coin + " since " + sinceMs;
+    assert.deepEqual(await next("2.0"), CLEAN, label);
+    const missing = ["partial", [{ coin, size: "2" }], ["position-gap"], "incomplete"];
+    for (let round = 1; round <= 3; round += 1) assert.deepEqual(await next(), missing, label + " round " + round);
+    account.fills.push(fillOf(coin, from.now + 1, "A", "2.0", "2.0"));
+    assert.deepEqual(await next(), CLEAN, label);
+
+    // `open` starts over. A later history knows nothing about the position then.
+    account.fills.pop();
+    session.open(USER);
+    assert.deepEqual(await next("2.0"), CLEAN, label);
+    assert.deepEqual(await next(), missing, label);
+    session.open(USER);
+    from.now += 1_000;
+    assert.equal((await session.refresh()).status, sinceMs === 0 ? "partial" : "current", label);
+  }
+});
+
+test("a position from before the start that changes without a fill is marked until one explains it", async () => {
+  for (const [coin, sinceMs] of CASES) {
+    const { account, from, next } = openedBefore(coin, sinceMs), label = coin + " since " + sinceMs;
+    assert.deepEqual(await next("2.0"), CLEAN, label);
+    const missedAt = from.now + 500;
+    for (let round = 1; round <= 3; round += 1) assert.deepEqual(await next("-7.0"), GAP, label + " round " + round);
+    // This fill begins at the new size, so it does not say how the position got there.
+    account.fills.push(fillOf(coin, from.now + 1, "B", "1.0", "-7.0"));
+    for (let round = 1; round <= 2; round += 1) assert.deepEqual(await next("-6.0"), GAP, label + " later " + round);
+    // The venue stored the sale late.
+    account.fills.splice(1, 0, fillOf(coin, missedAt, "A", "9.0", "2.0"));
+    assert.deepEqual(await next("-6.0"), CLEAN, label);
+  }
+});
+
+test("with a later start, every other change without a fill is marked too", async () => {
+  // It moved away and back, so two fills are missing.
+  const back = openedBefore("ETH", TODAY);
+  assert.deepEqual([await back.next("2.0"), await back.next("3.0"), await back.next("2.0"), await back.next("2.0")], [CLEAN, GAP, GAP, GAP]);
+
+  // The first fill that is read does not begin where the position was.
+  const jump = openedBefore("ETH", TODAY);
+  assert.deepEqual(await jump.next("2.0"), CLEAN);
+  jump.account.fills.push(fillOf("ETH", jump.from.now + 1, "A", "1.0", "5.0"));
+  assert.deepEqual([await jump.next("4.0"), await jump.next("4.0")], [GAP, GAP]);
+
+  // A position that was not there at first comes and goes. Both starts tell the same.
+  for (const sinceMs of [0, TODAY]) {
+    const account = accountWith(), { from, session } = opened(account, { sinceMs });
+    assert.equal((await session.refresh()).status, "current");
+    const seen: unknown[] = [];
+    for (const positions of [[positionOf("BTC", "0.1")], [], []]) {
+      account.dexes[""] = positions;
+      from.now += 1_000;
+      const view = await session.refresh();
+      seen.push([view.status, portfolioOf(view).unlistedPositions]);
+    }
+    const missing = ["partial", [{ coin: "BTC", size: "0.1" }]];
+    assert.deepEqual(seen, [["partial", []], missing, missing], "since " + sinceMs);
+  }
+});
+
+test("with a later start, a position that the fills explain gets no mark", async () => {
+  // The venue stored the fill late, and it is older than the first answer.
+  const late = openedBefore("ETH", TODAY);
+  assert.deepEqual(await late.next("2.0"), CLEAN);
+  late.account.fills = [fillOf("ETH", START - 5_000, "B", "2.0", "0.0")];
+  assert.deepEqual(await late.next("2.0"), CLEAN);
+
+  const { account, from, next } = openedBefore("ETH", TODAY);
+  assert.deepEqual(await next("2.0"), CLEAN);
+  for (const [side, size, before, after] of [["B", "1.0", "2.0", "3.0"], ["A", "3.0", "3.0", undefined], ["A", "4.0", "0.0", "-4.0"]] as const) {
+    account.fills.push(fillOf("ETH", from.now + 1, side, size, before));
+    assert.deepEqual(await next(after), CLEAN, side + size);
+  }
 });
 
 test("a position that no fill explains is shown, and marks the results of its coin only", async () => {
@@ -754,7 +884,7 @@ test("a reader that throws or gives no reply counts as a failed request", async 
 
 test("in a long random session, a current portfolio always equals a fresh read", async () => {
   const COINS = ["ETH", "BTC", "abc:X"], PARTS: readonly string[] = [
-    "clearinghouseState", "clearinghouseState:abc", "userFillsByTime", "userFunding", "openOrders", "userAbstraction",
+    "clearinghouseState", "clearinghouseState:abc", "userFillsByTime", "userFunding", "openOrders", "frontendOpenOrders", "userAbstraction",
   ];
   let kept = 0, used = 0;
   for (let seed = 1; seed <= 20; seed += 1) {
