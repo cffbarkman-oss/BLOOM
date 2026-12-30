@@ -50,7 +50,7 @@ function setup(t: TestContext) {
         fail = reject;
       });
       const scheduler = startScheduler({
-        store, source: "pumpfun", intervalMs: 10, decode: () => [],
+        store, source: "pumpfun", intervalMs: 10, decode: () => [], logger: { log() {} },
         fetchBatch: async () => {
           const next = left.shift()!;
           const answer = typeof next === "function" ? next() : next;
@@ -261,8 +261,10 @@ test("lost reads fill at most a thousand rows of the journal, each signature onc
     })),
   });
   const cut = { trades: [], unreadable: 1, unpriceable: 1 };
+  // 900 runs would print more than a megabyte of log lines.
+  const logger = { log() {} };
   for (let round = 0; round < 300; round += 1) {
-    for (const attempts of [1, 2, 3]) runOnce(store, missing(10 * round, attempts), "pumpfun", () => cut);
+    for (const attempts of [1, 2, 3]) runOnce(store, missing(10 * round, attempts), "pumpfun", () => cut, { logger });
     if (round === 9) assert.equal(rows().length, 110, "ten that were never read and one that was not readable, per round");
   }
   assert.equal(rows().length, 1_000);

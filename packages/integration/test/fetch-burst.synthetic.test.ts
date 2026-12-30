@@ -356,7 +356,7 @@ for (const catchUp of [false, true]) {
       let done!: () => void;
       const finished = new Promise<void>((resolve) => { done = resolve; });
       const scheduler = startScheduler({
-        store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [],
+        store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [], logger: { log() {} },
         sleep: () => {
           polls += 1;
           if (polls <= 20) chain.newest += 100;
