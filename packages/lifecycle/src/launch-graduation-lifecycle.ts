@@ -170,6 +170,10 @@ export interface LaunchGraduationLifecycle {
 }
 
 export interface LaunchGraduationOptions {
+  /**
+   * The host may record its own validation and funding of a launch here. From the publication on, only the
+   * follower's records carry chain facts. A launch with another record there is not followed.
+   */
   readonly log: LifecycleEventLog;
   readonly network: LaunchNetwork;
   readonly venues: readonly AdmittedLaunchVenue[];

@@ -228,7 +228,11 @@ test("later trades and later pool readings leave a launch where it is", () => {
   for (const slot of [900, 212]) {
     assert.equal(codeOf(lifecycle.record(chain("successor-pool", { slot }))), "unchanged no-transition");
   }
-  assert.deepEqual(view(lifecycle.status(LAUNCH)), AT["successor-pool"]);
+  // A later pause is reported to the caller. The status keeps saying at which slot the pool was seen open.
+  const paused = lifecycle.record(chain("successor-pool", { slot: 950, swapsEnabled: false }));
+  assert.equal(codeOf(paused), "unproven swaps-not-enabled");
+  assert.ok(paused.outcome === "unproven" && paused.reason.startsWith("the pool does not accept swaps at slot 950"));
+  assert.deepEqual(view(paused.status), AT["successor-pool"]);
   assert.equal(log.replay().length, 7);
 });
 
