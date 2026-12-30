@@ -15,11 +15,12 @@
     "**Public API:**",
     "",
     "- `@bark/indexer` ([src/index.ts](../packages/indexer/src/index.ts))",
-    "  - From [src/indexer.ts](../packages/indexer/src/indexer.ts): `DecodeOutcome`, `DecodedTrade`, `IndexResult`, `IndexStats`, `IndexerOptions`, `RpcTransaction`, `TradeDecoder`, `indexTransactions`.",
+    "  - From [src/indexer.ts](../packages/indexer/src/indexer.ts): `AnnouncedSignature`, `DecodeOutcome`, `DecodedTrade`, `IndexResult`, `IndexStats`, `IndexerOptions`, `RpcTransaction`, `SignatureWindow`, `TradeDecoder`, `createSignatureWindow`, `indexTransactions`.",
     "  - From [src/checkpoint.ts](../packages/indexer/src/checkpoint.ts): `CHECKPOINT_VERSION`, `CheckpointBoundOptions`, `CheckpointError`, `CheckpointErrorCode`, `CheckpointLimitError`, `CheckpointLimitErrorCode`, `CheckpointStore`, `CheckpointTransaction`, `CheckpointedBatch`, `IndexerCheckpoint`, `MAX_SLOT_SIGNATURES`, `ResumeCursor`, `advanceCheckpoint`, `decodeCheckpoint`, `encodeCheckpoint`, `pendingAfter`, `resumeCursor`, `runCheckpointedBatch`.",
     "  - From [src/checkpoint-file.ts](../packages/indexer/src/checkpoint-file.ts): `BoundedBatchOptions`, `BoundedBatchResult`, `BoundedCheckpointedBatch`, `CheckpointBoundOptions`, `CheckpointLimitError`, `CheckpointLimitErrorCode`, `FileCheckpointStore`, `MAX_SLOT_SIGNATURES`, `runBoundedCheckpointedBatch`, `withoutRepeats`.",
     "  - From [src/recovery-report.ts](../packages/indexer/src/recovery-report.ts): `BatchOutcomeSummary`, `CheckpointRecoveryReport`, `CheckpointRecoveryStatus`, `CheckpointRefusal`, `inspectCheckpointState`, `summarizeBatchOutcome`.",
     "  - From [src/checkpoint-gap-audit.ts](../packages/indexer/src/checkpoint-gap-audit.ts): `CheckedBatchOptions`, `CheckedBatchResult`, `CheckpointHealth`, `CheckpointHealthCode`, `CheckpointHealthCounts`, `CheckpointHealthError`, `CheckpointHealthInput`, `CheckpointHealthRefusal`, `CheckpointHealthSource`, `CheckpointHole`, `HoleRecovery`, `HoleRecoveryFailure`, `HoleRecoveryOptions`, `HoleSource`, `HoleStore`, `recordCheckpointHoles`, `recoverCheckpointHoles`, `runCheckedCheckpointedBatch`, `summarizeIndexerCheckpointHealth`.",
+    "  - From [src/indexer-live-devnet.ts](../packages/indexer/src/indexer-live-devnet.ts): `LiveDevnetBatch`, `LiveDevnetCluster`, `LiveDevnetCounts`, `LiveDevnetEndpoint`, `LiveDevnetFailure`, `LiveDevnetFailureCode`, `LiveDevnetFeed`, `LiveDevnetFeedOptions`, `LiveDevnetGap`, `LiveDevnetGapReason`, `LiveDevnetLimits`, `LiveDevnetNotification`, `LiveDevnetRpc`, `LiveDevnetSignature`, `LiveDevnetStatus`, `LiveDevnetSubscriptions`, `LiveDevnetTimers`, `startLiveDevnetFeed`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/compliance",
   "path": "packages/compliance",
-  "tests": 190,
+  "tests": 207,
   "readmeRow": "| [@bark/compliance](packages/compliance) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | @bark/frontier |",
-  "indexRow": "| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 190 | @bark/frontier | - |",
+  "indexRow": "| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 207 | @bark/frontier | - |",
   "section": [
     "### @bark/compliance",
     "",
@@ -33,6 +33,8 @@
     "  - From [src/alpha-eligibility.ts](../packages/compliance/src/alpha-eligibility.ts): `ALPHA_ADULT_AGE_TIER`, `ALPHA_ADULT_SELF_CONFIRMED`, `ALPHA_SERVICE`, `alphaEligibility`.",
     "  - Types only from [src/alpha-notice.ts](../packages/compliance/src/alpha-notice.ts): `AlphaNoticeAgreement`, `AlphaNoticeCheck`, `AlphaNoticePoint`, `AlphaNoticePointStatus`.",
     "  - From [src/alpha-notice.ts](../packages/compliance/src/alpha-notice.ts): `ALPHA_NOTICE_LANGUAGE`, `ALPHA_NOTICE_PENDING_POINTS`, `ALPHA_NOTICE_POINTS`, `ALPHA_NOTICE_SOURCE`, `ALPHA_NOTICE_VERSION`, `alphaNoticeCanonicalText`, `alphaNoticeVersion`, `checkNoticeAgreement`, `noticeAgreed`.",
+    "  - Types only from [src/gate-private-discovery.ts](../packages/compliance/src/gate-private-discovery.ts): `PublicBody`, `PublicSurface`, `PublicView`, `PublicViewRefusal`.",
+    "  - From [src/gate-private-discovery.ts](../packages/compliance/src/gate-private-discovery.ts): `PublicViewError`, `publicView`.",
     "",
     "**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (7 markers).",
     ""

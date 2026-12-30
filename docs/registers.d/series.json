@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/series",
   "path": "packages/series",
-  "tests": 147,
+  "tests": 179,
   "readmeRow": "| [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |",
-  "indexRow": "| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 147 | - | - |",
+  "indexRow": "| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 179 | - | - |",
   "section": [
     "### @bark/series",
     "",
@@ -17,6 +17,7 @@
     "- `@bark/series` ([src/index.ts](../packages/series/src/index.ts))",
     "  - Declared: `Gap`, `MetricScan`, `ParsedSeries`, `Sample`, `SampleOptions`, `SampleRun`, `SampledPoint`, `Summary`, `detectGaps`, `detectMetric`, `parseSeries`, `sampleFor`, `summarize`.",
     "  - From [src/coverage-summary.ts](../packages/series/src/coverage-summary.ts): `ResampleCoverageRefusal`, `ResampleCoverageRefusalReason`, `ResampleCoverageSummary`, `resampleCoverageRefusal`, `summarizeResampleCoverage`.",
+    "  - From [src/hl-funding-trends.ts](../packages/series/src/hl-funding-trends.ts): `HYPERLIQUID_FUNDING_MAX_HOURS`, `HyperliquidCurrentFunding`, `HyperliquidFundingBucket`, `HyperliquidFundingCost`, `HyperliquidFundingError`, `HyperliquidFundingEstimate`, `HyperliquidFundingHour`, `HyperliquidFundingOptions`, `HyperliquidFundingPosition`, `HyperliquidFundingProblem`, `HyperliquidFundingReader`, `HyperliquidFundingReading`, `HyperliquidFundingReply`, `HyperliquidFundingRequest`, `HyperliquidFundingSpan`, `HyperliquidFundingTrends`, `estimateHyperliquidFunding`, `hyperliquidFundingPayer`, `readHyperliquidFundingTrends`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
