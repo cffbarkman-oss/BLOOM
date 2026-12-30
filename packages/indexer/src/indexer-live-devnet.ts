@@ -223,8 +223,9 @@ export interface LiveDevnetGroup {
    * Called before the listing of each round, with endpoint id and checkpoint slot. The feed calls the
    * result when the round is complete: all that the listing showed is committed or was reported as a gap. `open` is
    * the lowest slot of an announced transaction that the listing lacked and no gap reported. Null means none.
+   * Undefined means that the round proves nothing: its listing lacked the checkpoint, so the node has fallen behind.
    */
-  startRound(endpoint: string, checkpoint: number | null): (open: number | null) => void;
+  startRound(endpoint: string, checkpoint: number | null): (open: number | null | undefined) => void;
 }
 
 export interface LiveDevnetFeedOptions {
@@ -295,8 +296,9 @@ export interface LiveDevnetFeed {
   /**
    * Lists once more while `commit` holds a batch, and changes nothing. The round itself cannot: it goes on only
    * after that commit. Returns the lowest slot of a transaction that has to come after the batch, or null when there
-   * is none. Undefined means that nothing is proved: no batch is held, the feed was stopped, or the listing failed or
-   * lacks the batch.
+   * is none. When the batch lies deeper than one page, that is the last slot of the batch: more follows, but the page
+   * does not show where. Undefined means that nothing is proved: no batch is held, the feed was stopped, the listing
+   * failed, or the node has fallen behind the batch.
    */
   peek(): Promise<number | null | undefined>;
   /** Resolves with the final status when the feed has stopped or has failed. It never rejects. */
@@ -970,7 +972,13 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     if (overdue.length > 0) await deliverUnlisted(endpoint, found, overdue, Math.max(from, found[0]?.slot ?? 0));
     // Every listed transaction is settled now, or else an earlier run covered it. Nobody has to wait for it.
     for (const { signature } of found) signatures.dismiss(signature);
-    if (complete !== undefined) complete(lowestSlotOf(signatures.unreported(found, lowestSlot(), Number.MAX_SAFE_INTEGER)));
+    if (complete !== undefined) {
+      // New rows have moved the checkpoint to the newest of them. So a listing without the checkpoint was no news:
+      // the node has fallen behind, and answers with older rows or with none.
+      const last = cursor?.signature;
+      const isCurrent = last === undefined || found.some((row) => row.signature === last);
+      complete(isCurrent ? lowestSlotOf(signatures.unreported(found, lowestSlot(), Number.MAX_SAFE_INTEGER)) : undefined);
+    }
     return { unannounced, unlisted: missing.length > 0 };
   }
 
@@ -982,8 +990,8 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
       const reply = await readPort("read-failed", ended.signal, (signal) => endpoint.rpc.getSignaturesForAddress(query, signal));
       const page = checkPage(reply, limits.pageSize, undefined);
       const at = page.map((row) => row.signature).indexOf(last.signature);
-      // Without the end of the batch, the node has fallen behind or the page is too short to show more.
-      if (at === -1) return undefined;
+      // Without the end of the batch, the node has fallen behind, or the page is full of newer transactions.
+      if (at === -1) return page.length > 0 && page[0]!.slot > last.slot ? last.slot : undefined;
       return lowestSlotOf([...page.slice(0, at), ...signatures.unreported(page, last.slot, Number.MAX_SAFE_INTEGER)]);
     } catch (error) {
       if (!(error instanceof Halted)) report(error);

@@ -6,10 +6,11 @@
  * bonding curve or a program. The host injects the same read-only ports as for a single feed, plus `getSlot`.
  *
  * Order. An event leaves as soon as every market is complete up to its slot. A batch or a listing proves that
- * for the market it belongs to. A quiet market has neither, so the feed asks the node for its newest finalized
- * slot and then lists that market again. This happens only while an event waits for it. So a quiet stream costs
- * nothing extra, and a busy one costs a listing or two per market each time it moves on. A longer
- * `marketLimits.roundIntervalMs` trades speed for fewer reads.
+ * for the market it belongs to, unless the listing lacks the market's own checkpoint: that node has fallen behind.
+ * A quiet market has neither, so the feed asks the node for its newest finalized slot and then lists that market
+ * again. This happens only while an event waits for it. So a quiet stream costs nothing extra, and a busy one costs
+ * a listing or two per market each time it moves on. A longer `marketLimits.roundIntervalMs` trades speed for
+ * fewer reads.
  *
  * `through` in a batch is the frontier: all markets are complete up to that slot, except those in `behind` and
  * the reported gaps. An event at or below an earlier frontier has already missed its place. It is delivered at
@@ -109,8 +110,9 @@ export interface MultiMarketLimits {
   /** Most event ids kept to recognise a transaction that belongs to several markets. */
   readonly maxDelivered: number;
   /**
-   * Longest time that the stream waits for a market that proves nothing new. Make it longer than one listing
-   * of every market takes with `maxConcurrentReads`, or healthy markets are set aside too.
+   * Longest time that the stream waits for a market that proves nothing new. Every batch proves something. Make it
+   * longer than one listing of every market takes with `maxConcurrentReads`, and longer than the reads of one batch
+   * of every market take, or healthy markets are set aside too.
    */
   readonly maxStallMs: number;
   /**
@@ -441,6 +443,8 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
           const market = markets.find((other) => other.address === address)!;
           market.answer?.stored();
           market.answer = null;
+          // A market with more to read is not watched while its batch waits. From here on its next one is due.
+          hurry([market]);
         }
       }
       for (const market of markets) if (market.leaving !== null || phase !== "running") letGo(market);
@@ -575,6 +579,8 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
       commit: (batch) => new Promise((resolve, reject) => {
         // Throws, and so rejects, once the market has been let go.
         merge.hold(address, batch);
+        // A backfill can go on for longer than `maxStallMs`. Each of its batches is progress.
+        if (batch.slots !== null) calm(market);
         market.answer = { stored: resolve, dropped: () => reject(new Error("the market was given up")), hasMore: false };
         pump();
       }),
@@ -587,7 +593,8 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
           const tip = tipOf(endpoint).slot;
           return (open) => {
             market.inRound = false;
-            prove(market, tip, open);
+            if (open === undefined) hurry([market]);
+            else prove(market, tip, open);
           };
         },
       },

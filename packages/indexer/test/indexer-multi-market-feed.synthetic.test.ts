@@ -940,6 +940,107 @@ describe("a failure costs time, not trades", () => {
     await feed.stop();
   });
 
+  describe("a backfill that is longer than a listing page and than the longest wait", () => {
+    const limits = { maxStallMs: 6_000 };
+    const marketLimits = { pageSize: 20, initialTransactions: 20, maxPages: 100, maxBatch: 5, maxFailures: 1_000 };
+
+    /** All markets have a checkpoint, and then trades come while the feed is down. Reading a transaction takes `readMs`. */
+    async function restarted(markets: readonly string[], backlog: readonly Row[], readMs: number) {
+      const node = nodeOn(markets.map((address, i) => row(i + 1, i + 1, address)));
+      const [sink, stores] = [hostSink(), {} as Stores];
+      const first = start([node], { markets, sink, stores });
+      await until(first.clock, () => markets.every((address) => stores[address]!.writes > 0), "the first checkpoints");
+      await stopCleanly(first.feed, first.clock, node);
+      node.addQuiet(...[...backlog].sort((a, b) => a.slot - b.slot));
+      node.tip = 10_000;
+      const clock = virtualTimers();
+      const { read } = node;
+      node.read = async (signature) => {
+        await new Promise<void>((resolve) => void clock.timers.set(resolve, readMs));
+        return read(signature);
+      };
+      return { ...start([node], { markets, sink, stores, limits, marketLimits, timers: clock.timers }), node, clock };
+    }
+
+    for (const [what, markets, backlog] of [
+      ["next to a market that waits", [A, B], [...numbers(1, 60).map((n) => row(10 + n, 100 + n, A)), row(80, 200, B)]],
+      // Market A holds each batch for a long time, because market B has many more trades in the same slots.
+      ["next to a denser one", [A, B, C], [
+        ...numbers(1, 40).map((n) => row(100 + n, 90 + 10 * n, A)),
+        ...numbers(1, 150).map((n) => row(200 + n, 100 + Math.floor(n / 4), B)),
+        row(400, 5_000, C),
+      ]],
+    ] as const) {
+      test("it keeps its place in the order " + what, async () => {
+        const { clock, sink, feed, node, codes } = await restarted(markets, backlog, 1_000);
+        const total = markets.length + backlog.length;
+        await until(clock, () => sink.sold().length === total, "all trades");
+        assert.ok(clock.now() > 3 * limits.maxStallMs, "the backfill was too short to show anything");
+        assert.deepEqual([sink.batches.filter((batch) => batch.late || batch.behind.length > 0), codes()], [[], []]);
+        await stopCleanly(feed, clock, node);
+      });
+    }
+
+    test("a market that gets stuck after a batch has left is still set aside in time", async () => {
+      const backlog = [...numbers(1, 40).map((n) => row(10 + n, 100 + n, A)), row(60, 105, C), row(70, 400, B)];
+      const { clock, sink, feed, node, place } = await restarted([A, B, C], backlog, 10);
+      const { read } = node;
+      let isHeld = true;
+      node.read = async (signature) => {
+        if (signature === sig(16)) throw new Error("rate limit");
+        // Market C answers late. Until then the first batch of market A waits, and a listing shows that more follows.
+        if (signature === sig(60)) while (isHeld) await new Promise<void>((resolve) => void clock.timers.set(resolve, 500));
+        return read(signature);
+      };
+      await pass(clock, 4_000);
+      assert.deepEqual([sink.sold().includes(11), place(A)], [false, "in-order"]);
+      isHeld = false;
+      await until(clock, () => sink.sold().includes(15), "the first batch of market A");
+      const before = clock.now();
+      await until(clock, () => sink.sold().includes(70), "the trade that waits for market A");
+      assert.ok(clock.now() - before <= limits.maxStallMs, "it took " + (clock.now() - before) + " ms");
+      assert.deepEqual(sink.batches.at(-1)!.behind, [A]);
+      await stopCleanly(feed, clock, node);
+    });
+  });
+
+  for (const [what, isShown] of [["is empty", () => false], ["ends before the checkpoint", (entry: LiveDevnetSignature) => entry.slot < 1_900]] as const) {
+    test("a listing that " + what + " never makes its market complete", async () => {
+      const node = nodeOn([row(1, 1_890, B), row(2, 1_895, A), row(3, 1_900, B)]);
+      node.tip = 1_900;
+      const { clock, sink, feed, place, isLive } = start([node], { limits: { maxStallMs: 9_000 } });
+      await until(clock, () => sink.sold().length === 3 && isLive(), "the backfill");
+      const { list } = node;
+      const failing: typeof list = (address, ...query) => list(address, ...query).filter((entry) => address === A || isShown(entry));
+      const through = () => feed.status().markets[1]!.through;
+      node.list = failing;
+      // This trade of market B is not announced. The node has fallen behind the checkpoint of that market.
+      node.addQuiet(row(4, 2_000, B));
+      node.add(row(5, 2_010, A));
+      node.tip = 2_100;
+      const before = node.count("list B");
+      await pass(clock, 6_000);
+      assert.deepEqual([sink.sold(), through(), feed.status().bufferedEvents], [[1, 2, 3], 1_900, 1]);
+      assert.ok(node.count("list B") - before <= 7, "it lists again once in each round interval");
+      node.list = list;
+      await until(clock, () => sink.sold().length === 5, "both trades");
+      assert.deepEqual([sink.sold(), feed.status().counts.late], [[1, 2, 3, 4, 5], 0]);
+
+      // This time the node stays behind for too long.
+      await pass(clock, 5_000);
+      node.list = failing;
+      node.addQuiet(row(6, 3_000, B));
+      node.add(row(7, 3_010, A));
+      node.tip = 3_100;
+      await until(clock, () => sink.sold().length === 6, "the trade of the healthy market");
+      assert.deepEqual([sink.sold().at(-1), sink.batches.at(-1)!.behind, place(B), through()! < 3_000], [7, [B], "behind", true]);
+      node.list = list;
+      await until(clock, () => sink.sold().length === 7 && place(B) === "in-order", "the recovery");
+      assert.deepEqual([sink.sold().at(-1), sink.batches.at(-1)!.late, sink.gaps()], [6, true, []]);
+      await stopCleanly(feed, clock, node);
+    });
+  }
+
   test("a market whose checkpoint is damaged fails alone and never counts as complete", async () => {
     const node = nodeOn([row(1, 10, A), row(2, 20, B), row(3, 30, A)]);
     const sink = hostSink();
@@ -1452,6 +1553,7 @@ describe("random faults lose nothing and repeat nothing", () => {
       const chain = markets.map((address, i) => row(i + 1, 100 + i, address));
       const nodes = [nodeOn(chain, "a"), nodeOn(chain, "b")];
       let faults = true;
+      let hasCheckpoints = false;
       for (const node of nodes) {
         // Below all later slots: a finalized slot gets no more trades.
         node.tip = 110;
@@ -1460,7 +1562,8 @@ describe("random faults lose nothing and repeat nothing", () => {
           if (faults && chance(p)) throw new Error("fault");
         };
         node.read = async (signature) => (flaky(0.05), faults && chance(0.05) ? null : read(signature));
-        node.list = (...query) => (flaky(0.05), list(...query));
+        // A node without its history answers with an empty listing. Only a checkpoint can tell.
+        node.list = (...query) => (flaky(0.05), hasCheckpoints && faults && chance(0.05) ? [] : list(...query));
         node.subscribe = async () => flaky(0.1);
         node.slot = async () => (flaky(0.1), node.tip);
       }
@@ -1469,7 +1572,11 @@ describe("random faults lose nothing and repeat nothing", () => {
       const begin = (watched: readonly string[]) => start(nodes, {
         sink, stores, markets: watched,
         limits: { settleSlots: 4, maxStallMs: allStay ? 3_000_000 : chance(0.5) ? 3_000 : 30_000 },
-        marketLimits: { maxAttempts: 8, maxFailures: 500, maxBatch: 1 + Math.floor(next() * 4), maxUnlistedRounds: 500 },
+        marketLimits: {
+          maxAttempts: 8, maxFailures: 500, maxBatch: 1 + Math.floor(next() * 4), maxUnlistedRounds: 500,
+          // Pages this short leave a backlog, and even a single batch, deeper than one of them.
+          pageSize: 3, initialTransactions: 3, maxPages: 1_000,
+        },
         commit: (batch) => {
           if (faults && chance(0.1)) throw new Error("commit");
           sink.commit(batch);
@@ -1483,6 +1590,7 @@ describe("random faults lose nothing and repeat nothing", () => {
       // Without a checkpoint a removal is a new start, so the first ones have to exist.
       const isReady = () => markets.every((address) => (stores[address]?.writes ?? 0) > 0);
       await until(run.clock, isReady, "the first checkpoints of seed " + seed);
+      hasCheckpoints = true;
 
       let slot = 110;
       const away = new Set<string>();
