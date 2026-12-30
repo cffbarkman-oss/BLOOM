@@ -25,6 +25,7 @@ export * from "./views/r2/market.js";
 export * from "./views/r2/social.js";
 export * from "./views/r2/paper.js";
 export * from "./views/r2/conditional.js";
+export * from "./jupiter-zero-fee-preview.js";
 
 export type { NotificationInboxItem, NotificationInboxPage, NotificationAcknowledgement } from "./wire-notify.js";
 export * from "./wire-watchlists.js";

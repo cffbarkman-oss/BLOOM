@@ -1147,6 +1147,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
 | [packages/api-client/src/hl-live-subscriptions.ts](../../packages/api-client/src/hl-live-subscriptions.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `.json`, `.text`, `JSON.stringify`, `URL` |
+| [packages/api/src/jupiter-zero-fee-preview.ts](../../packages/api/src/jupiter-zero-fee-preview.ts) | `BigInt` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `JSON.parse`, `JSON.stringify`, `validateSerializedKey` |
 | [packages/api/src/pagination.ts](../../packages/api/src/pagination.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeCursor`, `encodeCursor` |
 | [packages/api/src/routes.ts](../../packages/api/src/routes.ts) | `matchRoute` |
