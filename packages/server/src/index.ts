@@ -13,6 +13,11 @@ export * from "./routes/launchpad/identity.js";
 export type * from "./routes/launchpad/ports.js";
 export * from "./routes/launchpad/idempotency.js";
 export type { MarketOptions } from "./routes/market/http.js";
+export { LIVE_MARKET_TYPE, LIVE_PORTFOLIO_TYPE } from "./server-live-market-portfolio.js";
+export type {
+  LiveFeedReport, LiveMarketBody, LiveMarketRow, LiveMarketSource, LiveNetwork, LivePortfolioBody, LivePortfolioSource,
+  LiveStaleReason, LiveWalletGap, LiveWalletSnapshot, LiveWalletToken, LiveWalletView,
+} from "./server-live-market-portfolio.js";
 export type { IntelOptions } from "./routes/intel/read.js";
 export type { SocialOptions, SocialPrincipalBinding } from "./routes/social/http.js";
 
