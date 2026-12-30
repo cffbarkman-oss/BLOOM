@@ -314,3 +314,25 @@ export {
   type ResampleCoverageRefusalReason,
   type ResampleCoverageSummary,
 } from "./coverage-summary.js";
+
+export {
+  estimateHyperliquidFunding,
+  HYPERLIQUID_FUNDING_MAX_HOURS,
+  HyperliquidFundingError,
+  hyperliquidFundingPayer,
+  readHyperliquidFundingTrends,
+  type HyperliquidCurrentFunding,
+  type HyperliquidFundingBucket,
+  type HyperliquidFundingCost,
+  type HyperliquidFundingEstimate,
+  type HyperliquidFundingHour,
+  type HyperliquidFundingOptions,
+  type HyperliquidFundingPosition,
+  type HyperliquidFundingProblem,
+  type HyperliquidFundingReader,
+  type HyperliquidFundingReading,
+  type HyperliquidFundingReply,
+  type HyperliquidFundingRequest,
+  type HyperliquidFundingSpan,
+  type HyperliquidFundingTrends,
+} from "./hl-funding-trends.js";
