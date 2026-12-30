@@ -11,3 +11,4 @@ export * from "./from-launches.js";
 export * from "./from-trades.js";
 export * from "./arkham.js";
 export * from "./entity-merge.js";
+export * from "./gate-creator-label-trust.js";
