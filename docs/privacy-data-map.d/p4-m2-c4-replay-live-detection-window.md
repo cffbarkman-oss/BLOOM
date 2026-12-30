@@ -8,7 +8,8 @@ The window lives in memory for one run. Events leave it when they are older than
 there are more than `maxEvents` of them. A short list of time ranges says where events are missing.
 
 The module writes no file. It returns lines that the caller appends to its own capture, as the capture
-writer already did. A line holds the event, or a mark with a time and, for a decision, the token.
+writer already did. A line holds the event, or a mark with a time. A decision mark also holds the token, and
+the mark for a refused event also holds that event's own time.
 
 The `eval-cache` group still fits. It covers label and dataset inputs with token identifiers.
 Its retention key and purge rule stay the same.
