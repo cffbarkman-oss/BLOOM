@@ -242,6 +242,9 @@ export function explainEntityLabels(records: readonly ProvenancedLabel[], option
  * without evidence or with a future time. The order of the rows only shows in the positions that
  * `rejected` names.
  *
+ * A malformed withdrawal is refused like any other row, so it withdraws nothing. `coverage.status` is
+ * then "partial". Read `rejected` before you rely on `verified`.
+ *
  * Bark verifies nothing here. `verified` is the caller's own word, and one weaker row takes it away.
  *
  * @throws as `mergeEntityLabels` does, and {TypeError} without `options.now`.
