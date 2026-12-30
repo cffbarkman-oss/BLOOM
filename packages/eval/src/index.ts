@@ -18,6 +18,7 @@ export * from "./dataset.js";
 export * from "./decay.js";
 export * from "./capture.js";
 export * from "./replay-capture-records.js";
+export * from "./replay-live-detection-window.js";
 export * from "./scoring.js";
 export * from "./audit.js";
 export * from "./pacing.js";

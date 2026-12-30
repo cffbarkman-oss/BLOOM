@@ -1,5 +1,5 @@
-import { canonicalEventId, eventId, mergeReplayOccurrence, type EventEnvelope, type EventKind, type EventSource } from "@bark/stream";
-import { replayCaptureRecords, type CaptureReplay, type CaptureStatus } from "./replay-capture-records.js";
+import { canonicalEventId, compareEvents, eventId, mergeReplayOccurrence, validateEvent, type EventEnvelope, type EventKind, type EventSource } from "@bark/stream";
+import { replayCaptureRecords, type CaptureMark, type CaptureRecord, type CaptureReplay, type CaptureStatus } from "./replay-capture-records.js";
 import { isUnitMint, isObservationTime } from "./units.js";
 import type { LabelRecord, LabelFile } from "./labelling.js";
 
@@ -267,7 +267,7 @@ export function joinDataset(stored: StoredMints, labels: LabelRecord[] | LabelFi
 
 /** The verdict when the capture is known to be unusable, not merely unproven. */
 function brokenCapture(capture: CaptureReplay | undefined): CaptureReplay | undefined {
-  return capture?.status === "truncated" || capture?.status === "corrupt" ? capture : undefined;
+  return capture === undefined || capture.status === "complete" || capture.status === "unframed" ? undefined : capture;
 }
 
 function describeCapture(capture: CaptureReplay | undefined): string {
@@ -404,3 +404,233 @@ export function renderAudit(audit: DatasetAudit, path: string): string {
   return lines.join(NL);
 }
 
+/** A range of event times, both ends included, in which a detection window may lack events. */
+export interface WindowGap {
+  /**
+   * - `not-started`: the capture began inside the window.
+   * - `missed`: the capture says that it was interrupted, lost its feed or could not keep an event.
+   * - `evicted`: the window held too many events and gave up the oldest.
+   */
+  readonly cause: "not-started" | "missed" | "evicted";
+  readonly from: number;
+  readonly to: number;
+}
+
+/** What was known about one token at one moment. It is frozen: a live window keeps using the same events. */
+export interface DetectionWindow {
+  readonly mint: string;
+  /** Every event time in the window is after `from` and not after `at`. */
+  readonly from: number;
+  readonly at: number;
+  /** Each event once, in shared replay order. Copies are merged, and null fields are left out as unknown. */
+  readonly events: readonly EventEnvelope[];
+  /** Known holes. Empty does not prove that a silent provider sent everything. */
+  readonly gaps: readonly WindowGap[];
+  /** Events of this token that are left out, because their copies contradict each other. */
+  readonly conflicting: number;
+  /** Whether `gaps` or `conflicting` name anything. */
+  readonly partial: boolean;
+}
+
+/**
+ * - `added`: a new event that a decision can use from its event time on.
+ * - `unattributed`: a new event that names no token. No decision uses it unless a copy names one.
+ * - `repeated`: a copy of a known event. It may have added fields.
+ * - `conflicting`: a copy that contradicts the known one. No decision uses either of them.
+ * - `late`: the event is too old for a later decision, or for a window that was full.
+ */
+export type WindowOutcome = "added" | "unattributed" | "repeated" | "conflicting" | "late";
+
+/** The events that the next decisions can use. Memory only, bounded by time and by count. */
+export interface EventWindow {
+  /** The event in the form that the window holds, or why it is unusable. Changes nothing. */
+  check(record: CaptureRecord, at: number): EventEnvelope | string;
+  /** Takes what `check` returned. */
+  add(event: EventEnvelope): WindowOutcome;
+  /** Moves the clock and notes what the mark says is missing. */
+  mark(mark: CaptureMark): void;
+  /** Throws for a time before the newest mark: the window already holds later data. */
+  read(mint: string, at: number): DetectionWindow;
+}
+
+interface HeldEvent {
+  readonly id: string;
+  /** Its event time. Contradictory copies can name two, so these are the earliest and the latest. */
+  since: number;
+  time: number;
+  /** Null once two copies contradict each other. */
+  event: EventEnvelope | null;
+  readonly mints: Set<string>;
+}
+
+/** Real payloads are almost flat. The limit keeps every recursive walk far away from the end of the stack. */
+const MAX_NESTING = 32;
+/** Every decision lists its holes, so the list stays short. */
+const MAX_GAPS = 20;
+
+/** A frozen copy with sorted keys. So it does not matter which copy came first. */
+function settled(value: unknown, depth = MAX_NESTING): unknown {
+  if (typeof value !== "object" || value === null) return value;
+  if (depth === 0) throw new RangeError("nested too deeply");
+  if (Array.isArray(value)) return Object.freeze(value.map((item) => settled(item, depth - 1)));
+  const fields = Object.entries(value).sort(([a], [b]) => byCodeUnit(a, b));
+  return Object.freeze(Object.fromEntries(fields.map(([name, item]) => [name, settled(item, depth - 1)])));
+}
+
+/**
+ * The window that a live detector and its replay share. Both feed it the same lines in the same order, so both
+ * read the same events. Within a decision the order of arrival does not matter: events are merged and sorted.
+ *
+ * An event that `check` accepts is also valid for `readStoredMints`.
+ */
+export function createEventWindow(policy: { readonly at: number; readonly windowSeconds: number; readonly maxEvents: number }): EventWindow {
+  const { at: startedAt, windowSeconds, maxEvents } = policy;
+  const byId = new Map<string, HeldEvent>();
+  const byMint = new Map<string, Set<HeldEvent>>();
+  /** Every held event, oldest first, from `first` on. Released ones leave in blocks: one at a time would move the whole list. */
+  const order: HeldEvent[] = [];
+  let first = 0;
+  const gaps: { from: number; to: number }[] = [];
+  let clock = startedAt;
+  let lostAt: number | null = null;
+  /** The newest event given up for space. Nothing up to it may come back. */
+  let evicted: { readonly time: number; readonly id: string } | null = null;
+
+  const compare = (a: { time: number; id: string }, b: { time: number; id: string }): number =>
+    a.time - b.time || byCodeUnit(a.id, b.id);
+  /** Where an event is, or belongs, in `order`. */
+  const place = (event: { time: number; id: string }): number => {
+    let low = first;
+    let high = order.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (compare(order[middle]!, event) < 0) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  const attribute = (held: HeldEvent, mint: string | undefined): void => {
+    if (mint === undefined) return;
+    held.mints.add(mint);
+    const known = byMint.get(mint);
+    if (known === undefined) byMint.set(mint, new Set([held]));
+    else known.add(held);
+  };
+  /** Forget the oldest `count` events. */
+  const release = (count: number): void => {
+    for (let left = count; left > 0; left -= 1, first += 1) {
+      const held = order[first]!;
+      byId.delete(held.id);
+      for (const mint of held.mints) {
+        const known = byMint.get(mint)!;
+        known.delete(held);
+        if (known.size === 0) byMint.delete(mint);
+      }
+    }
+    if (first * 2 >= order.length) {
+      order.splice(0, first);
+      first = 0;
+    }
+  };
+  const missed = (from: number, to: number): void => {
+    let start = from;
+    while (gaps.length > 0 && gaps.at(-1)!.to >= start) start = Math.min(start, gaps.pop()!.from);
+    gaps.push({ from: start, to });
+    // Too many holes to list: the two oldest become one that covers both.
+    if (gaps.length > MAX_GAPS) gaps.splice(0, 2, { from: gaps[0]!.from, to: gaps[1]!.to });
+  };
+
+  return {
+    check(record, at) {
+      const event = record as unknown as EventEnvelope;
+      if (!isUnitMint(event.signature)) return "an event without a usable signature";
+      const [error] = validateEvent(event);
+      if (error !== undefined) return "an invalid event: " + error.code;
+      if (event.mint != null && !isUnitMint(event.mint)) return "an event without a usable mint";
+      if (event.kind === "trade" && !validTrade(event)) return "a malformed trade";
+      // Without this limit, a few far-future events would fill the window for good.
+      if (!isObservationTime(event.blockTime) || event.blockTime > at + windowSeconds) return "an event time too far ahead of its arrival";
+      try {
+        return settled({ ...knownFields(record), kind: event.kind, id: canonicalEventId(event) }) as EventEnvelope;
+      } catch {
+        return "an event nested too deeply";
+      }
+    },
+
+    add(event) {
+      const { id, blockTime: time, mint } = event;
+      if (time <= clock - windowSeconds || (evicted !== null && compare({ time, id }, evicted) <= 0)) return "late";
+      const held = byId.get(id);
+      if (held === undefined) {
+        const added: HeldEvent = { id, since: time, time, event, mints: new Set() };
+        byId.set(id, added);
+        attribute(added, mint);
+        order.splice(place(added), 0, added);
+        const outcome = mint === undefined ? "unattributed" : "added";
+        if (order.length - first <= maxEvents) return outcome;
+        const { time: oldest, id: oldestId } = order[first]!;
+        evicted = { time: oldest, id: oldestId };
+        release(1);
+        return oldestId === id ? "late" : outcome;
+      }
+      if (held.event !== null) {
+        const merged = mergeReplayOccurrence(held.event, event);
+        if (merged.conflictFields.length === 0) {
+          held.event = settled(merged.event) as EventEnvelope;
+          attribute(held, mint);
+          return "repeated";
+        }
+      }
+      // Which copy is right is unknown, so the choice must not depend on which one came first.
+      held.event = null;
+      held.since = Math.min(held.since, time);
+      attribute(held, mint);
+      if (time > held.time) {
+        order.splice(place(held), 1);
+        held.time = time;
+        order.splice(place(held), 0, held);
+      }
+      return "conflicting";
+    },
+
+    mark({ kind, at }) {
+      if (kind === "capture-lost") lostAt ??= at;
+      else if (kind === "capture-dropped") missed(at, at);
+      else if (kind === "capture-resume") {
+        missed(lostAt ?? clock, at);
+        lostAt = null;
+      }
+      clock = at;
+      const start = clock - windowSeconds;
+      let expired = 0;
+      while (first + expired < order.length && order[first + expired]!.time <= start) expired += 1;
+      if (expired > 0) release(expired);
+      while (gaps.length > 0 && gaps[0]!.to <= start) gaps.shift();
+    },
+
+    read(mint, at) {
+      if (!isUnitMint(mint)) throw new TypeError("detection window: a decision needs a usable mint");
+      if (!isObservationTime(at) || at < clock) throw new RangeError("detection window: a decision cannot be older than the data it would use");
+      const from = at - windowSeconds;
+      const events: EventEnvelope[] = [];
+      let conflicting = 0;
+      for (const { since, time, event } of byMint.get(mint) ?? []) {
+        if (time <= from || since > at) continue;
+        if (event === null) conflicting += 1;
+        else events.push(event);
+      }
+      const holes: WindowGap[] = [];
+      const hole = (cause: WindowGap["cause"], since: number, to: number): void => {
+        if (to > from) holes.push(Object.freeze({ cause, from: Math.max(since, from), to: Math.min(to, at) }));
+      };
+      hole("not-started", from, startedAt);
+      for (const gap of gaps) hole("missed", gap.from, gap.to);
+      if (lostAt !== null) hole("missed", lostAt, at);
+      if (evicted !== null) hole("evicted", from, evicted.time);
+      return Object.freeze({
+        mint, from, at, events: Object.freeze(events.sort(compareEvents)), gaps: Object.freeze(holes), conflicting,
+        partial: holes.length > 0 || conflicting > 0,
+      });
+    },
+  };
+}
