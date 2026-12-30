@@ -599,6 +599,9 @@ test("only the creator's exact signature over the exact bytes is accepted", asyn
 
     // With a known S, R = S * B verifies once the hash cancels the key.
     const keyless = Buffer.concat([SIGNER.publicKey, toLe(scalar % GROUP_ORDER)]);
+    // Node 22 accepts points of small order in crypto.verify. Node 24 refuses them there already.
+    // The gate must refuse every forgery on both, so only the plain ed25519 checks use this.
+    const nodeAcceptsIdentityKey = verifySignature(new Uint8Array(0), keyless, toLe(1n));
     let acceptedByPlainEd25519 = 0;
     for (const encoding of encodings) {
       const creator = base58(encoding);
@@ -613,7 +616,9 @@ test("only the creator's exact signature over the exact bytes is accepted", asyn
         assert.deepEqual(verdict, { valid: false, reason: "bad-signature" });
       }
     }
-    assert.ok(acceptedByPlainEd25519 >= encodings.length, "the forgeries are real: " + acceptedByPlainEd25519);
+    if (nodeAcceptsIdentityKey) {
+      assert.ok(acceptedByPlainEd25519 >= encodings.length, "the forgeries are real: " + acceptedByPlainEd25519);
+    }
 
     // The holder of a real key can still pick R of small order. With R = identity, the equation
     // holds for S = hash times scalar. Only the check on R refuses it.
@@ -621,7 +626,7 @@ test("only the creator's exact signature over the exact bytes is accepted", asyn
     const message = networkClaimMessage(UNSIGNED);
     const h = fromLe(sha512(identity, SIGNER.publicKey, message)) % GROUP_ORDER;
     const chosen = Buffer.concat([identity, toLe((h * scalar) % GROUP_ORDER)]);
-    assert.equal(verifySignature(message, chosen, SIGNER.publicKey), true);
+    assert.equal(verifySignature(message, chosen, SIGNER.publicKey), nodeAcceptsIdentityKey);
     refuses(withSignature(chosen), "bad-signature");
     for (const encoding of encodings) {
       refuses(withSignature(Buffer.concat([encoding, signature.subarray(32)])), "bad-signature");
