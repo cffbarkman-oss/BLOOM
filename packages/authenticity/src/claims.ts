@@ -7,6 +7,10 @@
  *
  * The signing primitive already existed: @bark/txbuilder has ed25519 over raw bytes. This module
  * defines what gets signed and what verification means, and refuses to be clever about either.
+ *
+ * A version 1 claim names no network, so `verifyClaim` cannot tell a devnet claim from any other.
+ * `gateSignedCreator` (gate-signed-creators.ts) checks a version 2 claim, which is bound to one
+ * network, mint and period. Neither function accepts the other's version.
  */
 
 import { keypairFromSeed, pubkeyBytes, verifySignature } from "@bark/txbuilder";
