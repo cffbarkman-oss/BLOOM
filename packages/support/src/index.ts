@@ -39,3 +39,7 @@ export type {
 } from "./openers.js";
 export { B2_STEP_LABELS, OUTCOME_UNKNOWN, b2View } from "./b2-states.js";
 export type { B2OrderSource, B2Step, B2View, Commitment, HeightReading, HistoryReading, ProofView } from "./b2-states.js";
+export { BRIDGE_TEST_LABEL, summarizeBridgeRecovery } from "./bridge-recovery-case.js";
+export type {
+  BridgeRecovery, BridgeRecoveryCase, BridgeRecoveryRecord, BridgeRecoveryRefusal, BridgeRecoverySummary,
+} from "./bridge-recovery-case.js";
