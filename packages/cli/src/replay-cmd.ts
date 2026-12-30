@@ -4,6 +4,9 @@ import type { ReplayOptions } from "./replay.js";
 export const REPLAY_USAGE = [
   "Replay (offline synthetic journals; scratch output only):",
   "  bark-recon replay --from <slot> --to <slot> --target projection|search|views|notifications --dry-run --journal <file.synthetic.jsonl> --live-dir <dir> --source-id <id> [--scratch-parent <dir>] [--programs <file>] [--context <file.synthetic.json>] [--source fixtures|rpc] [--json]",
+  "",
+  "Saved M2 rehearsal recordings (offline, read-only; exit 0 only when all five steps passed):",
+  "  bark-recon replay m2-rehearsal <recording.json> [--json]",
 ].join("\n");
 
 class UsageError extends Error {}
@@ -65,12 +68,27 @@ function parse(argv: readonly string[]): { options: ReplayOptions; source: "fixt
   } };
 }
 
+/** `replay m2-rehearsal`: one file and an optional --json, in either order. A path that begins with "-" needs "./". */
+function parseRehearsal(argv: readonly string[]): { path: string; json: boolean } {
+  const [path = "", ...extra] = argv.filter(arg => arg !== "--json");
+  if (!path.trim() || path.startsWith("-") || extra.length > 0 || argv.length > 2) {
+    throw new UsageError("replay m2-rehearsal takes one recording file and an optional --json");
+  }
+  return { path, json: argv.includes("--json") };
+}
+
 /** Isolated parser; legacy CLI option handling is not used here. */
 export async function runReplayCommand(argv: readonly string[]): Promise<number> {
   try {
     if (argv.length === 1 && (argv[0] === "--help" || argv[0] === "-h")) {
       process.stdout.write(REPLAY_USAGE + "\n");
       return 0;
+    }
+    if (argv[0] === "m2-rehearsal") {
+      if (argv.length === 2 && (argv[1] === "--help" || argv[1] === "-h")) return runReplayCommand(["--help"]);
+      const { path, json } = parseRehearsal(argv.slice(1));
+      const { runGateRehearsalReplay } = await import("./gate-rehearsal-replay-cli.js");
+      return runGateRehearsalReplay(path, json);
     }
 
     const { options, source } = parse(argv);
