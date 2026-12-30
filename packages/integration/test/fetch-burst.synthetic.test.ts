@@ -1,13 +1,13 @@
 // Synthetic and offline: more new rows than the fetcher can list or read must reach the health history.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createRpcFetcher, type FetchLike } from "@bark/rpc";
-import { FileEventStore, startScheduler } from "@bark/runner";
+import { FileEventStore, runOnce, startScheduler, type HistoryBatch } from "@bark/runner";
 
 for (const catchUp of [false, true]) test("a stretch that was never listed is recorded as unknown history, and survives a restart, catchUp " + catchUp, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
@@ -254,5 +254,48 @@ test("serve.mjs does not start with any other value", (t) => {
     assert.equal(result.status, 1, setting);
     assert.match(result.stderr, /BARK_RPC_CATCH_UP must be 1 \(on\), or 0, empty or unset \(off\)/);
     assert.doesNotMatch(result.stdout, /127\.0\.0\.1:/);
+  }
+});
+
+test("the served decoder keeps readable evidence and persists unreadable event data as a history gap", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-fetch-partial-synthetic-"));
+  try {
+    const code = [
+      'const program = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";',
+      'const logs = ["Program " + program + " invoke [1]", "Program data: AA==", "Program " + program + " success"];',
+      'globalThis.fetch = async (_url, init) => {',
+      ' const { method } = JSON.parse(init.body);',
+      ' const result = method === "getSignaturesForAddress"',
+      '  ? [{ signature: "partial", slot: 100, blockTime: 105, err: null }]',
+      '  : method === "getTransaction"',
+      '   ? { slot: 100, blockTime: 105, transaction: { signatures: ["partial"], message: { accountKeys: ["fixture-address"] } },',
+      '       meta: { err: null, logMessages: logs, innerInstructions: [] } }',
+      '   : { signatures: ["partial"] };',
+      ' return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));',
+      '};',
+      'const adapter = await import(process.argv[1]);',
+      'const batch = await adapter.fetchBatch();',
+      'const { FileEventStore, runOnce } = await import(process.argv[2]);',
+      'runOnce(new FileEventStore(process.argv[3]), batch, "pumpfun", adapter.decode);',
+      'console.log(JSON.stringify(adapter.decode(batch[0])));',
+    ].join("\n");
+    for (const catchUp of ["0", "1"]) {
+      const result = spawnSync(process.execPath, ["--input-type=module", "--eval", code,
+        script.href, new URL("../../../runner/dist/src/index.js", import.meta.url).href, join(dir, catchUp + ".jsonl")],
+        { env: environment(catchUp), encoding: "utf8", timeout: 20_000 });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal((JSON.parse(result.stdout) as { unreadable: number }).unreadable, 1);
+      const journal = readFileSync(join(dir, catchUp + ".jsonl.history-gaps.jsonl"), "utf8");
+      assert.ok(journal.includes('"signature":"partial"'), journal);
+      assert.equal(new FileEventStore(join(dir, catchUp + ".jsonl")).historyStatus().unknownIntervals.length, 1);
+    }
+    // A complete decode adds no gap.
+    const file = join(dir, "complete.jsonl");
+    const complete: HistoryBatch = [{ signature: "complete", slot: 101, blockTime: 105,
+      transaction: { message: { accountKeys: ["fixture-address"] } }, meta: { err: null, logMessages: ["log"] } }];
+    runOnce(new FileEventStore(file), complete, "pumpfun", () => ({ trades: [], unreadable: 0 }));
+    assert.equal(new FileEventStore(file).historyStatus().unknownIntervals.length, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

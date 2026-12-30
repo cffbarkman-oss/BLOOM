@@ -256,6 +256,15 @@ function parseTransaction(
     throw protocolError(options, status, result);
   }
 
+  // Older compatible responses omit the signature list. An explicit list must identify the
+  // transaction that was requested; never relabel another transaction as seen.
+  if (Object.hasOwn(result.transaction, "signatures")) {
+    const signatures = result.transaction.signatures;
+    if (!Array.isArray(signatures) || signatures.length === 0 || signatures[0] !== signature) {
+      throw protocolError(options, status, result);
+    }
+  }
+
   // Raw JSON contains static account keys; loaded addresses follow them in
   // writable-then-readonly order. jsonParsed account-key objects already
   // contain the expanded list, so do not append those addresses twice.
@@ -416,8 +425,8 @@ export interface RpcWaitingGap {
 /** Diagnostics are separate from the delivered transactions (including for an empty batch). */
 export type RpcFetchBatch = RpcTransactionLike[] & {
   readonly historyGaps?: readonly RpcGap[];
-  /** Delivered by the plain window without enough evidence to classify them. The runner persists these as gaps. */
-  readonly incompleteGaps?: readonly RpcHistoryGap[];
+  /** Delivered transactions without enough evidence to classify every trade. The runner persists these as gaps. */
+  readonly incompleteGaps?: readonly RpcGap[];
   /** With `catchUp`: the slots of all rows that wait for a later poll. Each poll replaces the last list. */
   readonly waitingGaps?: readonly RpcWaitingGap[];
 };
@@ -706,6 +715,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   const older = new Map<string, SignatureInfo>();
   const lost: RpcLossGap[] = [];
   let lossRows = 0;
+  let incompleteRows = 0;
   const recordRecoveryLoss = (): void => {
     if (lossRows >= MAX_LOSS_ROWS) return;
     lossRows += 1;
@@ -716,11 +726,21 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
 
   const readList = async (list: RpcReadOptions & { address: string; limit?: number }): Promise<SignatureInfo[]> => {
     const sparesBefore = spares?.sent() ?? 0;
-    const rows = await read(list.signal, (signal, onBytes) => getSignaturesForAddress({ ...list, signal, onBytes, onRefused }),
+    const received = await read(list.signal, (signal, onBytes) => getSignaturesForAddress({ ...list, signal, onBytes, onRefused }),
       (spare) => spare.length >= lastLength && (spare[0]?.slot ?? 0) >= newestSlot);
+    // Providers are expected to list newest first. Decide continuity from the newest slot,
+    // not from a first row that an out-of-order provider happened to put there.
+    let rows = received;
+    if (received.some((row, index) => index > 0 && row.slot > received[index - 1]!.slot)) {
+      rows = [...received].sort((a, b) => b.slot - a.slot);
+    }
     const spareSentDuring = (spares?.sent() ?? 0) > sparesBefore;
     if (spareSentDuring) seedEpisodeDelivered();
     const limit = list.limit ?? pageSize;
+    if (options.catchUp === true && rows.length > limit) {
+      // Do not advance the cursor or schedule any read from a listing that ignored its limit.
+      throw withGaps(protocolError(list, 200, "signature listing exceeds the requested limit"), lossEvidence([]));
+    }
     const boundedRows = rows.length > limit ? rows.slice(0, limit) : rows;
     pendingLastLength = boundedRows.length;
     pendingNewestSlot = boundedRows[0]?.slot;
@@ -883,7 +903,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   let lastDropped = new Set<string>();
   /** Only with `catchUp`: listed, not asked for yet. At most maxUnresolved, newest first. */
   let waiting = new Map<string, PendingRead>();
-  /** Only with `catchUp`: what earlier polls delivered from the slots of outstanding rows, with which position. */
+  /** Only with `catchUp`: a bounded record of recently delivered signatures and their positions. */
   let deliveredBeside = new Map<number, Array<[string, number | undefined]>>();
   const olderPages = createPause(300_000, 10_000);
   const wholeBlocks = createPause(300_000, 10_000);
@@ -1216,9 +1236,31 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       return lostSlots.length === 0 ? [] : [Math.min(...lostSlots), Math.max(...lostSlots)];
     };
     const newlyExpired: RpcHistoryGap[] = [];
-    const incompleteDefault: RpcHistoryGap[] = [];
+    const incompleteDefault: RpcGap[] = [];
     const oversizedLost: RpcHistoryGap[] = [];
     let unknownOversizedLoss = false;
+    const boundIncomplete = (gaps: readonly RpcGap[]): RpcGap[] => {
+      const out: RpcGap[] = [];
+      for (const entry of gaps) {
+        // These losses have their own bound, so they cannot use up the listing-loss records.
+        if (incompleteRows < MAX_LOSS_ROWS - 1) {
+          incompleteRows += 1;
+          out.push(entry);
+        } else {
+          if (incompleteRows === MAX_LOSS_ROWS - 1) {
+            incompleteRows += 1;
+            out.push({ slot: null, reason: "fetch-expired" });
+          }
+          break;
+        }
+      }
+      return out;
+    };
+    const boundOversized = (): RpcGap[] => {
+      const out = boundIncomplete(oversizedLost);
+      if (unknownOversizedLoss) out.push(...lossEvidence([]));
+      return out;
+    };
     const transactions: RpcFetchBatch = [];
     let batchSampled = sampled;
     let samplesLeft = samplesPerPoll;
@@ -1270,8 +1312,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
             commitPageContinuity();
             const retained = retainPending(stage, newlyExpired);
             const kept = keepPage(true);
-            const gaps: RpcGap[] = [...retained, ...kept, ...oversizedLost,
-              ...unknownOversizedLoss ? [{ slot: null, reason: "fetch-expired" as const }] : []];
+            const gaps: RpcGap[] = [...retained, ...kept, ...boundOversized()];
             throw error instanceof Error ? withWaiting(withGaps(error, gaps)) : error;
           }
           continue;
@@ -1351,6 +1392,12 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
           continue;
         }
         ahead = mayReadAhead && positions !== undefined;
+        // Block positions and single-read positions are different evidence. A block can omit an
+        // unrelated transaction and still contain every expected one, shifting all its indexes.
+        if (positions === undefined && (burst?.fromBlocks.get(slot)?.length ?? 0) > 0) {
+          for (const transaction of group) delete transaction.transactionIndex;
+          continue;
+        }
         if (positions === undefined && !burst?.doubtful.has(slot)) continue;
         const expected = burst?.expected.get(slot) ?? new Map(deliveredBeside.get(slot));
         if (positions === undefined || !agrees(expected, (signature) => positions.get(signature))) {
@@ -1372,6 +1419,26 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     } finally {
       metadata.close();
       unused.abort();
+    }
+    // Never deliver two transactions of one slot at the same position, including across polls.
+    const deliveredSlots = new Map<number, RpcTransactionLike[]>();
+    for (const transaction of transactions) {
+      const group = deliveredSlots.get(transaction.slot);
+      if (group === undefined) deliveredSlots.set(transaction.slot, [transaction]);
+      else group.push(transaction);
+    }
+    for (const [slot, group] of deliveredSlots) {
+      const occupied = new Map<number, string>();
+      let conflict = false;
+      const claim = (signature: string, index: number | undefined): void => {
+        if (index === undefined) return;
+        const previous = occupied.get(index);
+        if (previous !== undefined && previous !== signature) conflict = true;
+        else occupied.set(index, signature);
+      };
+      for (const [signature, index] of deliveredBeside.get(slot) ?? []) claim(signature, index);
+      for (const transaction of group) claim(transaction.signature, transaction.transactionIndex);
+      if (conflict) for (const transaction of group) delete transaction.transactionIndex;
     }
     // Only mark successful deliveries seen; expiry is explicit gap evidence, not a deliverable
     // transaction. On cancellation no staged deliveries or attempt changes are committed.
@@ -1406,10 +1473,10 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     rejectedTransactionPoll = false;
     const retained = retainPending(stage, newlyExpired);
     const kept = keepPage(false);
-    const evidence: RpcGap[] = [...retained, ...kept, ...oversizedLost,
-      ...unknownOversizedLoss ? [{ slot: null, reason: "fetch-expired" as const }] : []];
+    const evidence: RpcGap[] = [...retained, ...kept, ...boundOversized()];
     const result = withWaiting(withGaps(transactions, evidence));
-    if (incompleteDefault.length > 0) Object.defineProperty(result, "incompleteGaps", { value: incompleteDefault });
+    const incomplete = boundIncomplete(incompleteDefault);
+    if (incomplete.length > 0) Object.defineProperty(result, "incompleteGaps", { value: incomplete });
     return result;
   };
 

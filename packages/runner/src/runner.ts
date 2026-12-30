@@ -95,6 +95,9 @@ export function decodeAttemptLimit(options: RunOptions): number {
   return attempts;
 }
 
+/** Decoded partial losses are bounded separately for each store, as health reads the whole journal. */
+const partialDecodeGaps = new WeakMap<FileEventStore, number>();
+
 /** Prepare a batch once, then retry its writes without re-running the decoder. */
 export function prepareRun(
   store: FileEventStore,
@@ -123,6 +126,7 @@ export function prepareRun(
     const failures: DecodeFailure[] = [];
     try {
       const fetchGaps = fetchEvidence(transactions, source);
+      const partial = new Map<string, RpcTransaction>();
       const { events, stats } = indexTransactions(transactions, {
         source,
         decode(tx) {
@@ -130,7 +134,13 @@ export function prepareRun(
           // unsupported record hold up the rest of the batch indefinitely.
           for (let attempt = 0; attempt < attempts; attempt += 1) {
             try {
-              return decode(tx);
+              const outcome = decode(tx);
+              if (tx.meta?.err === null && (Array.isArray(tx.meta.logMessages) && tx.meta.logMessages.includes("Log truncated")
+                  || (outcome !== null && !Array.isArray(outcome) && typeof outcome.unreadable === "number"
+                    && Number.isFinite(outcome.unreadable) && outcome.unreadable > 0))) {
+                partial.set(tx.signature, tx);
+              }
+              return outcome;
             } catch {
               // Preserve only refetchable identity and a stable reason, not arbitrary exception text.
             }
@@ -139,6 +149,22 @@ export function prepareRun(
           return { trades: [], reason: "decode-error" };
         },
       });
+      // Keep the trades that were readable, and persist a gap for those that were not.
+      const recorded = new Set(fetchGaps.map((gap) => gap.signature).filter((signature) => signature !== undefined));
+      for (const tx of partial.values()) {
+        if (recorded.has(tx.signature)) continue;
+        const count = partialDecodeGaps.get(store) ?? 0;
+        if (count < 999) {
+          fetchGaps.push({ source, signature: tx.signature, slot: tx.slot, reason: "fetch-expired" });
+          partialDecodeGaps.set(store, count + 1);
+        } else {
+          if (count === 999) {
+            fetchGaps.push({ source, slot: null, reason: "fetch-expired" });
+            partialDecodeGaps.set(store, count + 1);
+          }
+          break;
+        }
+      }
       stage("legacy-decoded", stats.indexed);
       stage("legacy-deduplicated", stats.deduped);
       if (failures.length > 0) stage("legacy-quarantined", failures.length, "pipeline.quarantine", "warn");

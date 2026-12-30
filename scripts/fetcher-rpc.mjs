@@ -10,7 +10,7 @@
 
 import { setImmediate as letOthersRun } from "node:timers/promises";
 import { createRpcFetcher } from "../packages/rpc/dist/src/fetcher.js";
-import { decodePumpfunTransaction, decodePumpfunTransactionDetailed } from "../packages/pumpfun/dist/src/decode-transaction.js";
+import { decodePumpfunTransactionDetailed } from "../packages/pumpfun/dist/src/decode-transaction.js";
 
 const url = process.env.BARK_RPC_URL;
 const address = process.env.BARK_ADDRESS;
@@ -91,10 +91,11 @@ export function decode(transaction) {
 }
 
 function decodeNow(transaction) {
-  const trades = decodePumpfunTransaction(transaction);
+  const detailed = decodePumpfunTransactionDetailed(transaction);
+  const trades = detailed.trades;
   // report the sampled format when checked, and why when there is no trade to report
-  const outcome = { trades };
+  const outcome = { trades, unreadable: detailed.unreadable };
   if (transaction.version !== undefined) outcome.version = String(transaction.version);
-  if (trades.length === 0) outcome.reason = decodePumpfunTransactionDetailed(transaction).reason;
+  if (trades.length === 0) outcome.reason = detailed.reason;
   return outcome;
 }

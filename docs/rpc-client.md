@@ -132,8 +132,13 @@ of the rows shown is known, rows in between were not read, or that cannot be rul
 signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
 each such poll the known skipped slot(s) of the stretch. A process records strictly at most 1,000 loss rows, because
 every health check reads the gap journal. A first poll, a failed listing, an empty answer and a node that is
-behind the last listing leave no such gap. A listing longer than asked for is cut before any row is read. What
-is cut off leaves such a gap, also in the first poll.
+behind the last listing leave no such gap. With catch-up on, a listing longer than asked for is refused before any transaction is read, and the next poll
+can read a valid listing from the same place. With catch-up off, it is cut before any row is read. What
+is cut off leaves such a gap, also in the first poll. Listings are put in newest-slot order before continuity is checked.
+A delivered transaction whose event data cannot be decoded keeps its readable trades and leaves a history gap.
+Incomplete delivered transactions and the additional oversized-listing losses have a separate limit of 1,000 rows
+per fetcher process; unreadable decoded events have a limit of 1,000 rows per store in the runner process.
+When either limit is reached, a final row with a null slot records the unknown extent.
 
 **The most requests of one poll** are `2 * limit + 1` (the listing, and a transaction and a position for each row
 of a full page) plus one version sample per `versionSampleEvery` rows of a page: 22 for `scripts/fetcher-rpc.mjs`.

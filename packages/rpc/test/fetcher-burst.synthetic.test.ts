@@ -714,9 +714,21 @@ test("a block whose rewards look like its transactions is not believed", async (
 
 for (const catchUp of [false, true]) {
   test("200 listed rows instead of ten cost no more than a full page, catchUp " + catchUp, async (t) => {
-    const { chain, poll, fetcher } = setup(t, (call, world) => call.method !== "getSignaturesForAddress" ? undefined
+    let oversized = true;
+    const { chain, poll, fetcher } = setup(t, (call, world) => !oversized || call.method !== "getSignaturesForAddress" ? undefined
       : reply(json(world.rows.slice(-200).reverse().map((row) => ({ ...row, blockTime: 1 })))), catchUp);
     chain.grow(300);
+    if (catchUp) {
+      const refused = await poll();
+      assert.ok(refused.error instanceof RpcError);
+      assert.deepEqual(refused.calls.map((call) => call.method), ["getSignaturesForAddress"]);
+      assert.equal(fetcher.seen(), 0);
+      oversized = false;
+      const recovered = await poll();
+      assert.equal(recovered.error, undefined);
+      assert.ok(recovered.batch.length > 0);
+      return;
+    }
     const told = new Set<string>();
     let lost = 0;
     for (const count of [0, 0, 5, 40, 0, 0, 0, 0, 0, 0]) {
@@ -939,7 +951,7 @@ for (const catchUp of [false, true]) {
         assert.ok(namedGaps(batch).some((entry) => entry.signature === signature && entry.reason === "fetch-unavailable"),
           "retryable gap for mode " + mode);
       } else {
-        assert.ok((batch.incompleteGaps ?? []).some((entry) => entry.signature === signature && entry.reason === "fetch-expired"),
+        assert.ok((batch.incompleteGaps ?? []).some((entry) => "signature" in entry && entry.signature === signature && entry.reason === "fetch-expired"),
           "explicit gap for mode " + mode);
       }
       if (catchUp) {
@@ -953,28 +965,29 @@ for (const catchUp of [false, true]) {
   });
 }
 
-test("rows beyond an oversized listing are recorded when initial catch-up pagination omits them", async (t) => {
+test("catch-up rejects an oversized listing before scheduling reads and recovers on the next poll", async (t) => {
   let oversized = false;
-  const { chain, poll } = setup(t, (call, world) => {
+  const { chain, poll, fetcher } = setup(t, (call, world) => {
     if (!oversized || call.method !== "getSignaturesForAddress") return undefined;
-    if (call.params[1].before !== undefined) {
-      // The older page omits the unseen row that followed the requested first page.
-      const row = world.rows[29]!;
-      return reply(json([{ ...row, blockTime: row.slot + 5 }]));
-    }
     return reply(json(world.rows.slice(30).reverse().map((row) => ({ ...row, blockTime: row.slot + 5 }))));
   }, true);
   chain.grow(30);
   await poll();
   chain.grow(32);
   oversized = true;
+  const refused = await poll();
+  assert.ok(refused.error instanceof RpcError);
+  assert.deepEqual(refused.calls.map((call) => call.method), ["getSignaturesForAddress"]);
+  assert.equal(fetcher.seen(), 10);
+  oversized = false;
   const { batch } = await poll();
   const delivered = new Set(names(batch));
-  const gaps = new Set(namedGaps(batch).filter((entry) => entry.reason === "fetch-expired").map((entry) => entry.signature));
+  const gaps = new Set(namedGaps(batch).map((entry) => entry.signature));
   for (const row of chain.rows.slice(30)) {
-    assert.ok(delivered.has(row.signature) || gaps.has(row.signature), row.signature + " is delivered or recorded as lost");
+    assert.ok(delivered.has(row.signature) || gaps.has(row.signature) || fetcher.status().unresolved > 0,
+      row.signature + " is delivered, waiting or recorded as lost");
   }
-  assert.ok(gaps.has("s30"));
+  assert.ok(delivered.size > 0);
 });
 
 for (const catchUp of [false, true]) {
@@ -1043,4 +1056,87 @@ test("a later burst remembers position evidence after a poll with nothing outsta
   assert.equal(second.length, 25);
   assert.equal(full, 1);
   assert.ok(second.every((row) => row.transactionIndex === undefined), "the contradictory block gives no positions");
+});
+
+for (const catchUp of [false, true]) {
+  test("a transaction explicitly signed for another request is never marked seen, catchUp " + catchUp, async (t) => {
+    let wrong = true;
+    const { chain, poll, fetcher } = setup(t, (call, world) => {
+      if (!wrong || call.method !== "getTransaction" || call.params[1].encoding === "base64") return undefined;
+      const row = world.rows[Number(call.target.slice(1))]!;
+      return reply(json({ slot: row.slot, blockTime: row.slot + 5, ...world.record(world.rows[0]!) }));
+    }, catchUp);
+    chain.grow(1);
+    const initial = await poll();
+    assert.equal(initial.batch.length, 1);
+    chain.grow(1);
+    const failed = await poll();
+    assert.equal(failed.batch.length, 0);
+    assert.equal(fetcher.seen(), 1);
+    wrong = false;
+    const recovered = await poll();
+    assert.deepEqual(names(recovered.batch), ["s1"]);
+  });
+
+  test("an older first row does not hide rows dropped from an out-of-order listing, catchUp " + catchUp, async (t) => {
+    let disordered = false;
+    const { chain, poll, fetcher } = setup(t, (call, world) => {
+      if (!disordered || call.method !== "getSignaturesForAddress") return undefined;
+      if (call.params[1].before !== undefined) return reply(json([world.rows[29]!].map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+      return reply(json([world.rows[19]!, ...world.rows.slice(30, 40).reverse()].map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+    }, catchUp);
+    chain.grow(30);
+    await poll();
+    chain.grow(10);
+    disordered = true;
+    const first = await poll();
+    disordered = false;
+    chain.grow(10);
+    const second = await poll();
+    const delivered = new Set([...names(first.batch), ...names(second.batch)]);
+    assert.ok(delivered.has("s30"), "sorting delivers the newest ten rows instead of an already delivered old row");
+    assert.equal(fetcher.status().unresolved, 0);
+  });
+}
+
+test("mixed block and fallback reads leave positions unknown without a complete signature list", async (t) => {
+  const { chain, poll } = setup(t, (call, world) => {
+    if (world.rows.length <= 30) return undefined;
+    if (call.method === "getBlock" && call.full) {
+      const block = world.block(Number(call.target));
+      return streamed(json({ ...block, transactions: block.transactions.slice(1).map((item) => {
+        const signatures = (item.transaction as { signatures: string[] }).signatures;
+        return signatures[0] === "s39" ? { ...item, meta: null } : item;
+      }) }));
+    }
+    if (call.method === "getBlock") return reply(json(null));
+    if (call.method === "getTransaction" && call.params[1].encoding === "json") {
+      const row = world.rows[Number(call.target.slice(1))]!;
+      return reply(json({ slot: row.slot, blockTime: row.slot + 5, transactionIndex: world.position(row), ...world.record(row) }));
+    }
+    return undefined;
+  }, true);
+  chain.grow(30);
+  await poll();
+  chain.grow(25, 25);
+  const { batch, calls } = await poll();
+  assert.equal(fullReads(calls), 1);
+  assert.equal(batch.length, 25);
+  assert.ok(calls.some((call) => call.method === "getTransaction" && call.target === "s39"));
+  assert.ok(batch.every((row) => row.transactionIndex === undefined));
+});
+
+test("incomplete transaction gaps stay bounded", async (t) => {
+  const { chain, poll } = setup(t, (call, world) => {
+    if (call.method !== "getTransaction" || call.params[1].encoding === "base64") return undefined;
+    const row = world.rows[Number(call.target.slice(1))]!;
+    return reply(json({ slot: row.slot, blockTime: null, ...world.record(row) }));
+  }, false);
+  const gaps: unknown[] = [];
+  for (let round = 0; round < 102; round += 1) {
+    chain.grow(10);
+    gaps.push(...(await poll()).batch.incompleteGaps ?? []);
+  }
+  assert.equal(gaps.length, 1_000);
+  assert.deepEqual(gaps.at(-1), { slot: null, reason: "fetch-expired" });
 });
