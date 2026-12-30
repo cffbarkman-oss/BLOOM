@@ -33,6 +33,7 @@ export interface FetchHistoryGap {
 
 export type HistoryBatch = RpcTransaction[] & {
   readonly historyGaps?: readonly FetchHistoryGap[];
+  readonly incompleteGaps?: readonly FetchHistoryGap[];
   /** Transactions that the fetcher listed and has not read yet. Replaces what an earlier batch said. */
   readonly waitingGaps?: readonly FetchHistoryGap[];
 };
@@ -44,7 +45,14 @@ export function unknownFetchGap(source: EventSource): HistoryGap {
 /** Only identity and stable reason codes may be persisted, never provider exception text. */
 export function fetchEvidence(value: unknown, source: EventSource, field: "historyGaps" | "waitingGaps" = "historyGaps"): HistoryGap[] {
   if (typeof value !== "object" || value === null) return [];
-  const evidence = (value as Record<string, unknown>)[field];
+  const record = value as Record<string, unknown>;
+  let evidence = record[field];
+  if (field === "historyGaps" && record.incompleteGaps !== undefined) {
+    const incomplete = record.incompleteGaps;
+    if (!Array.isArray(incomplete)) return [unknownFetchGap(source)];
+    if (evidence === undefined) evidence = incomplete;
+    else if (Array.isArray(evidence)) evidence = [...evidence, ...incomplete];
+  }
   if (evidence === undefined) return [];
   if (!Array.isArray(evidence)) return [unknownFetchGap(source)];
   return evidence.map((row: unknown): HistoryGap => {

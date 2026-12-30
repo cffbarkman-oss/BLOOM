@@ -913,3 +913,134 @@ test("after something worked, the first pause is short", (t) => {
     assert.ok(!pause.active());
   }
 });
+
+for (const catchUp of [false, true]) {
+  test("incomplete, truncated and contradictory transaction reads are never silently accepted, catchUp " + catchUp, async (t) => {
+    let mode = 0;
+    const { chain, poll } = setup(t, (call, world) => {
+      if (mode === 0 || call.method !== "getTransaction" || call.params[1].encoding === "base64") return undefined;
+      const row = world.rows[Number(call.target.slice(1))]!;
+      const record = world.record(row);
+      const meta = mode === 1 ? null
+        : mode === 2 ? { ...record.meta, logMessages: ["log", "Log truncated"] }
+        : mode === 3 ? { ...record.meta, err: false }
+        : mode === 4 ? { ...record.meta, err: "AccountInUse" }
+        : record.meta;
+      return reply(json({ slot: row.slot, blockTime: mode === 5 ? null : row.slot + 5, ...record, meta }));
+    }, catchUp);
+    chain.grow(1);
+    await poll();
+    for (mode = 1; mode <= 5; mode += 1) {
+      chain.grow(1);
+      const signature = chain.rows.at(-1)!.signature;
+      const { batch } = await poll();
+      if (catchUp) {
+        assert.ok(!names(batch).includes(signature), "incomplete mode " + mode);
+        assert.ok(namedGaps(batch).some((entry) => entry.signature === signature && entry.reason === "fetch-unavailable"),
+          "retryable gap for mode " + mode);
+      } else {
+        assert.ok((batch.incompleteGaps ?? []).some((entry) => entry.signature === signature && entry.reason === "fetch-expired"),
+          "explicit gap for mode " + mode);
+      }
+      if (catchUp) {
+        const failedMode = mode;
+        mode = 6;
+        const recovered = await poll();
+        mode = failedMode;
+        assert.deepEqual(names(recovered.batch), [signature], "a complete later read recovers mode " + mode);
+      }
+    }
+  });
+}
+
+test("rows beyond an oversized listing are recorded when initial catch-up pagination omits them", async (t) => {
+  let oversized = false;
+  const { chain, poll } = setup(t, (call, world) => {
+    if (!oversized || call.method !== "getSignaturesForAddress") return undefined;
+    if (call.params[1].before !== undefined) {
+      // The older page omits the unseen row that followed the requested first page.
+      const row = world.rows[29]!;
+      return reply(json([{ ...row, blockTime: row.slot + 5 }]));
+    }
+    return reply(json(world.rows.slice(30).reverse().map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+  }, true);
+  chain.grow(30);
+  await poll();
+  chain.grow(32);
+  oversized = true;
+  const { batch } = await poll();
+  const delivered = new Set(names(batch));
+  const gaps = new Set(namedGaps(batch).filter((entry) => entry.reason === "fetch-expired").map((entry) => entry.signature));
+  for (const row of chain.rows.slice(30)) {
+    assert.ok(delivered.has(row.signature) || gaps.has(row.signature), row.signature + " is delivered or recorded as lost");
+  }
+  assert.ok(gaps.has("s30"));
+});
+
+for (const catchUp of [false, true]) {
+  test("position requests for unexpected transaction slots stay within the request ceiling, catchUp " + catchUp, async (t) => {
+    const { chain, poll } = setup(t, (call, world) => {
+      if (call.method === "getTransaction" && call.params[1].encoding !== "base64") {
+        const row = world.rows[Number(call.target.slice(1))]!;
+        return reply(json({ slot: 5_000 + Number(call.target.slice(1)), blockTime: row.slot + 5, ...world.record(row) }));
+      }
+      if (call.method === "getBlock" && !call.full) {
+        return reply(json({ signatures: world.rows.map((row) => row.signature) }));
+      }
+      return undefined;
+    }, catchUp);
+    chain.grow(PAGE, PAGE);
+    const { batch, calls } = await poll();
+    assert.equal(batch.length, PAGE);
+    assert.ok(calls.length <= FULL_PAGE_COST, calls.length + " requests");
+    assert.ok(calls.some((call) => call.method === "getBlock"));
+  });
+}
+
+test("a later burst remembers position evidence after a poll with nothing outstanding", async () => {
+  interface Entry { signature: string; slot: number }
+  const rows: Entry[] = [];
+  let omit = false;
+  const add = (count: number): void => {
+    for (let i = 0; i < count; i += 1) rows.push({ signature: "s" + rows.length, slot: 100 });
+  };
+  const record = (row: Entry) => ({
+    transaction: { signatures: [row.signature], message: { accountKeys: [ADDRESS] } },
+    meta: { err: null, logMessages: ["log"], innerInstructions: [] },
+  });
+  let full = 0;
+  const fetcher = createRpcFetcher({
+    url, address: ADDRESS, limit: PAGE, catchUp: true,
+    fetchImpl: async (_url, init) => {
+      const { method, params } = JSON.parse(init.body) as { method: string; params: [string | number, Record<string, unknown>] };
+      if (method === "getSignaturesForAddress") {
+        const before = params[1].before;
+        const until = params[1].until;
+        const end = before === undefined ? rows.length : rows.findIndex((row) => row.signature === before);
+        const start = until === undefined ? 0 : rows.findIndex((row) => row.signature === until) + 1;
+        return reply(json(rows.slice(Math.max(0, end - Number(params[1].limit)), end).reverse()
+          .map((row) => ({ ...row, err: null, blockTime: 105 }))));
+      }
+      if (method === "getTransaction") {
+        const row = rows.find((entry) => entry.signature === params[0])!;
+        return reply(json({ slot: row.slot, blockTime: 105, ...record(row) }));
+      }
+      const visible = rows.filter((row) => !omit || row.signature !== "s0");
+      if (params[1].transactionDetails === "full") {
+        full += 1;
+        return streamed(json({ blockhash: "h", blockTime: 105, transactions: visible.map(record) }));
+      }
+      return reply(json({ signatures: visible.map((row) => row.signature) }));
+    },
+  });
+  add(10);
+  const first = await fetcher.fetchBatch();
+  assert.equal(first.length, 10);
+  assert.equal(fetcher.status().unresolved, 0);
+  omit = true;
+  add(25);
+  const second = await fetcher.fetchBatch();
+  assert.equal(second.length, 25);
+  assert.equal(full, 1);
+  assert.ok(second.every((row) => row.transactionIndex === undefined), "the contradictory block gives no positions");
+});
