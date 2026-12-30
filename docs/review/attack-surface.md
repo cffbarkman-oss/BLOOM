@@ -1390,6 +1390,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/search/src/search.ts](../../packages/search/src/search.ts) | `text`, `validateDocument` |
 | [packages/search/src/sources.ts](../../packages/search/src/sources.ts) | `JSON.stringify` |
 | [packages/series/src/hl-funding-trends.ts](../../packages/series/src/hl-funding-trends.ts) | `BigInt` |
+| [packages/series/src/hl-live-candle-history.ts](../../packages/series/src/hl-live-candle-history.ts) | `BigInt` |
 | [packages/series/src/index.ts](../../packages/series/src/index.ts) | `JSON.parse`, `parseSeries`, `parseTime` |
 | [packages/server/src/http-limits.ts](../../packages/server/src/http-limits.ts) | `BigInt` |
 | [packages/server/src/http-security.ts](../../packages/server/src/http-security.ts) | `URL` |
