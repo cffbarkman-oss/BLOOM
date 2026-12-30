@@ -9,3 +9,4 @@ export type {
   BridgeRecovery, BridgeRecoveryControl, BridgeRecoveryNotice, BridgeRecoveryNoticeProblem, BridgeRecoveryNoticeRequest,
   BridgeRecoveryReading, BridgeRecoveryTimeline,
 } from "./bridge-recovery-notice.js";
+export type { BridgeRefundDeadline } from "./messaging-bridge-refund-deadline.js";
