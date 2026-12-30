@@ -9,11 +9,12 @@ import type { LaunchLabSeedAddress, LaunchLabTradeSeed } from "./launchlab-trade
  * Rehearsal script: scripts/frontier/devnet-e2e-rehearsal.mjs (R5, OD5).
  *
  * The answer is a balance in quote base units, or why there is none:
- *   - observed: every vault found passed each check; `amount` is the total.
+ *   - observed: every vault found passed each check. `amount` is what both vaults hold.
+ *     `claimable` is the part a claim can move now: the current vault's balance.
  *   - unknown: an account is there, but not a trusted fee vault.
  *   - unavailable: no vault at all, or a failed or malformed read.
  * Only observed carries an amount, so nothing else passes for 0.
- * An observed 0 means nothing to claim.
+ * An observed `claimable` of 0 means nothing to claim. The deployed program then refuses the claim (2505).
  *
  * Nothing here claims, builds an instruction, signs or sends.
  * No fee is charged on this path.
@@ -22,16 +23,17 @@ import type { LaunchLabSeedAddress, LaunchLabTradeSeed } from "./launchlab-trade
  * Checking them is the caller's job.
  *
  * Two addresses per vault. The 2026-12-07 release moved both fee vaults to prefixed seeds.
- * Until the 2026-12-21 13:00 UTC upgrade, trades and both claims accept either address.
- * After it, the admin moves each legacy balance with MigrateFeeVault, which also closes the legacy vault.
- * Until that move, fees can sit at either address.
- * So this module reads both and adds them up.
- * A read of the current vault alone would report 0 while the legacy vault holds the fees.
+ * Until the 2026-12-21 upgrade, trades and both claims accepted either address.
+ * The admin moved legacy balances with MigrateFeeVault, which also closes the legacy vault.
+ * The deployed program (LAUNCHLAB_REVIEWED_DEPLOYMENT) has no MigrateFeeVault and claims from the current vault only.
+ * So a balance left at a legacy address counts in `amount`, not in `claimable`.
+ * A read of the current vault alone would hide that balance.
  * The recorded devnet vaults in the synthetic test show that case.
+ * On 2026-12-30 no pool's legacy vault was open on devnet (docs/frontier/devnet-launchlab-layout-review.md).
  *
  * Read order: the legacy vault first, then the current one.
- * MigrateFeeVault moves the balance and closes the legacy vault at once.
- * So a migration between the two reads can count the moved balance twice, but never drop it.
+ * MigrateFeeVault moved the balance and closed the legacy vault at once.
+ * Such a migration between the two reads can count the moved balance twice, but never drop it.
  * That holds while the port never answers from an older slot than before.
  *
  * Sources at LAUNCHLAB_DOCS_COMMIT (launchlab-trade-ix.ts), cited, not copied, per packages/venues/idl/NOTICE:
@@ -130,7 +132,14 @@ export type LaunchLabVaultRead = { readonly derivation: LaunchLabVaultDerivation
 
 /** The claim balance of one owner and quote mint. `vaults` lists the current vault, then the legacy one. */
 export type LaunchLabClaimRead =
-  | { readonly state: "observed"; readonly amount: bigint; readonly vaults: readonly LaunchLabVaultRead[] }
+  | {
+    readonly state: "observed";
+    /** What both vaults hold together. */
+    readonly amount: bigint;
+    /** What the current vault holds: the only vault the deployed program pays a claim from. Never above `amount`. */
+    readonly claimable: bigint;
+    readonly vaults: readonly LaunchLabVaultRead[];
+  }
   | { readonly state: "unknown"; readonly reason: LaunchLabClaimUnknownReason; readonly vaults: readonly LaunchLabVaultRead[] }
   | { readonly state: "unavailable"; readonly reason: LaunchLabClaimUnavailableReason; readonly vaults: readonly LaunchLabVaultRead[] };
 
@@ -153,7 +162,7 @@ export interface LaunchLabClaimReadPort {
 export interface LaunchLabFeeVaultAddresses {
   /** Where trades pay fees now. */
   readonly current: string;
-  /** The address before 2026-12-07. Absent once never used, or once MigrateFeeVault closed it. */
+  /** The address before 2026-12-07. Absent if never used, or once MigrateFeeVault closed it. No claim reaches it now. */
   readonly legacy: string;
   /** The PDA that must own the tokens in both vaults. */
   readonly authority: string;
@@ -340,8 +349,9 @@ function claimBalance(current: LaunchLabVaultRead, legacy: LaunchLabVaultRead): 
     if (vault.state === "unavailable") return { state: "unavailable", reason: vault.reason, vaults };
   }
   if (current.state === "absent" && legacy.state === "absent") return { state: "unavailable", reason: "no-fee-vault", vaults };
-  const amount = heldBy(current) + heldBy(legacy);
+  const claimable = heldBy(current);
+  const amount = claimable + heldBy(legacy);
   // Both vaults hold one mint, and a mint's supply fits in a u64.
   if (amount > U64_MAX) return { state: "unknown", reason: "oversized-amount", vaults };
-  return { state: "observed", amount, vaults };
+  return { state: "observed", amount, claimable, vaults };
 }
