@@ -1173,6 +1173,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
 | [packages/chart/src/observed-samples.ts](../../packages/chart/src/observed-samples.ts) | `BigInt` |
 | [packages/chart/src/svg.ts](../../packages/chart/src/svg.ts) | `BigInt` |
+| [packages/chart/src/trade-graduation-markers.ts](../../packages/chart/src/trade-graduation-markers.ts) | `text` |
 | [packages/cli/src/alert-replay.ts](../../packages/cli/src/alert-replay.ts) | `BigInt`, `JSON.parse`, `parseTrade` |
 | [packages/cli/src/asset-cache.ts](../../packages/cli/src/asset-cache.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/cli/src/backup-cmd.ts](../../packages/cli/src/backup-cmd.ts) | `JSON.stringify`, `parse` |
