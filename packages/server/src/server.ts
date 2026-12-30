@@ -313,6 +313,7 @@ export function createServer(options: ServerOptions): Server {
   // every configured marketplace/search projection.
   if (options.listing?.synthetic === true &&
       ((options.market !== undefined && options.market.service.listingWorkflow !== options.listing.workflow) ||
+       (options.market?.live !== undefined && options.market.live.service.listingWorkflow !== options.listing.workflow) ||
        (options.r2?.synthetic === true && options.r2.market !== undefined &&
         options.r2.market.service.listingWorkflow !== options.listing.workflow) ||
        (options.search?.synthetic === true && (options.search.sources?.listingWorkflow !== options.listing.workflow ||

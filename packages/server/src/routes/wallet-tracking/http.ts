@@ -13,6 +13,7 @@ import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
 import { checkKeys } from "../launchpad/read.js";
+import { asksForLive, createLivePortfolio, LIVE_PORTFOLIO_TYPE, type LivePortfolioSource } from "../../server-live-market-portfolio.js";
 
 /** Host-only grant, never inferred from trade/admin authority or supplied by a request. */
 export interface WalletTrackingPrincipalBinding {
@@ -25,6 +26,9 @@ export interface WalletTrackingOptions {
   readonly backend: WalletTrackingStore;
   /** Optional synthetic reporting model, bound to the very same tracking store. */
   readonly portfolio?: PortfolioStore;
+  /** Default off. Serves the portfolio route as LIVE_PORTFOLIO_TYPE. It needs `portfolio` too, because that
+   * store decides who may read: it also refuses a deleted subject. */
+  readonly livePortfolio?: LivePortfolioSource;
   readonly bind: (credentialId: string) => WalletTrackingPrincipalBinding | null;
 }
 
@@ -78,6 +82,7 @@ const noStore = { "cache-control": "no-store", "referrer-policy": "no-referrer" 
 
 export function createWalletTrackingHandler(keys: KeyStore | undefined, options: WalletTrackingOptions | undefined,
   consumeWindow: ConsumeRouteWindow, clock: () => number) {
+  const live = options?.livePortfolio === undefined ? null : createLivePortfolio(options.livePortfolio, options.backend.chain);
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number, requestId: string): Promise<LaunchpadResponse> => {
     const authorization = req.headersDistinct?.authorization;
     const parsed = authorization?.length === 1 ? parseAuthorization(authorization[0]) : null;
@@ -126,6 +131,10 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       const portfolio = options.portfolio;
       if (portfolioRead && (!(portfolio instanceof PortfolioStore) || portfolio.tracking !== options.backend))
         return error(501, "not_implemented", translate("error.synthetic-indicative-portfolio-service-is-not-enabled"));
+      const asksLive = portfolioView && asksForLive(req.headers.accept, LIVE_PORTFOLIO_TYPE);
+      // A missing live source is never answered from the synthetic model.
+      if (asksLive && live === null)
+        return error(501, "not_implemented", translate("error.route-specified-but-not-implemented-by-this-server"));
       const trackingId = match.params.trackingId;
       if (!track && !list && !/^[0-9a-f]{64}$/.test(trackingId ?? "")) return badInput();
 
@@ -136,13 +145,15 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       if (!track && keyValues !== undefined) return badInput();
 
       try { decodeURIComponent(url.search); } catch { return badInput(); }
-      if (!write && !portfolioRead && url.searchParams.getAll("cursor").length > 1)
+      if (!write && (!portfolioRead || asksLive) && url.searchParams.getAll("cursor").length > 1)
         throw new LaunchpadInputError("invalid_cursor", "invalid cursor");
-      checkKeys(url, write || portfolioRead ? [] : ["limit", "cursor"]);
+      checkKeys(url, asksLive ? ["limit", "cursor", "resume"] : write || portfolioRead ? [] : ["limit", "cursor"]);
       const limitText = url.searchParams.get("limit");
       if (limitText !== null && (!/^[1-9][0-9]{0,2}$/.test(limitText) || Number(limitText) > 200)) return badInput();
       const cursor = url.searchParams.get("cursor") ?? undefined;
       const page = { limit: limitText === null ? 50 : Number(limitText), ...(cursor === undefined ? {} : { cursor }) };
+      const resume = url.searchParams.get("resume") ?? undefined;
+      if (cursor !== undefined && resume !== undefined) return badInput();
 
       const { body, hasBody } = await readBody(req);
       if (track !== hasBody) return badInput();
@@ -173,6 +184,12 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       if (portfolioRead && portfolio) {
         // Recheck the deployment gate at the actual read, after the body await.
         requireReconCompliance("privacy");
+        if (asksLive && live !== null) {
+          const wallet = portfolio.history(userId, trackingId!) === null ? null : backend.get(userId, trackingId!);
+          if (wallet === null) return notFound();
+          const response = reply(200, live(wallet, { ...page, resume }, currentAt));
+          return { ...response, headers: { ...headers, "content-type": LIVE_PORTFOLIO_TYPE } };
+        }
         if (portfolioView) {
           const snapshot = portfolio.view(userId, trackingId!, Math.floor(currentAt));
           return snapshot === null ? notFound() : reply(200, wirePortfolio(snapshot));
