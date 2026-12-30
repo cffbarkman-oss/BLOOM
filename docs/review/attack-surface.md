@@ -1223,6 +1223,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/community/src/social.ts](../../packages/community/src/social.ts) | `JSON.stringify`, `URL`, `text` |
 | [packages/compliance/src/policy.ts](../../packages/compliance/src/policy.ts) | `BigInt`, `JSON.stringify`, `decode` |
 | [packages/compliance/src/privacy.ts](../../packages/compliance/src/privacy.ts) | `BigInt`, `JSON.stringify` |
+| [packages/costs/src/gate-rpc-budget.ts](../../packages/costs/src/gate-rpc-budget.ts) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/curve/src/config.ts](../../packages/curve/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parseConfigurationA` |
 | [packages/embed/src/embed.ts](../../packages/embed/src/embed.ts) | `Buffer.from`, `JSON.stringify`, `URL`, `URLSearchParams` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
