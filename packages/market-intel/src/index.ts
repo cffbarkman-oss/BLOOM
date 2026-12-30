@@ -3,8 +3,9 @@
  *
  * Functions over typed inputs, with no hidden provider scores: every number a
  * user sees can be reproduced. Most are pure and deterministic. The readers
- * (`fetchFullHolders`, `findOriginPrograms`, `readMintFacts`) reach the network
- * only through the RPC client the caller injects, and they send read requests only.
+ * (`fetchFullHolders`, `findOriginPrograms`, `readMintFacts`, `readTokenTransferRisk`)
+ * reach the network only through the RPC client the caller injects, and they send
+ * read requests only.
  */
 
 export * from "./bundles.js";
@@ -32,3 +33,4 @@ export * from "./volume-profile.js";
 export * from "./risk-explain.js";
 export * from "./authority-flags.js";
 export * from "./mint-facts-read.js";
+export * from "./gate-token-transfer-risk.js";
